@@ -697,9 +697,166 @@ def build_stage_mesh(comps, lod):
     return mb
 
 
+# ---------------------------------------------------- stage LODs (mach-slice2b)
+# The stage assets are drawn by the hundred along three 327-ft lines, so their lower LODs follow
+# the guide (world_scene.md: lod1 about 30 %, lod2 about 8 % of lod0) rather than reusing the
+# component LODs (which stay as they are for the part.model_t.* assets):
+# - stage lod1: every component at its own lod2, then components raised to their lod1 in the
+#   order of STAGE_LOD1_ORDER while the stage stays within STAGE_LOD1_SHARE of its lod0;
+# - stage lod2: far meshes (FAR below): each component as a handful of boxes, 6-8 sided
+#   cylinders and one ring per wheel, same frames and mount sockets.
+STAGE_LOD1_SHARE = 0.36
+STAGE_LOD1_ORDER = ["wheel_front", "wheel_rear", "motor", "dash", "axle_rear", "axle_front", "springs", "tank",
+                    "front_guards", "radiator", "muffler", "frame", "brackets", "pans"]
+
+
+def _far_frame(mb):
+    yo = FR_W / 2
+    for s in (-1, 1):
+        mb.box_between((FR_REAR, min(s * yo, s * (yo - FR_FL)), FR_TOP - FR_D), (FR_FRONT, max(s * yo, s * (yo - FR_FL)), FR_TOP), JAPAN)
+    mb.box_between((FR_FRONT - 4.5, -yo, FR_TOP - FR_D - 1.5), (FR_FRONT - 0.5, yo, FR_TOP - FR_D + 1.0), JAPAN)
+    mb.box_between((FR_REAR + 0.5, -yo, FR_TOP - 4.5), (FR_REAR + 5.0, yo, FR_TOP), JAPAN)
+    mb.box_between((10.0, -yo, FR_TOP - 3.0), (12.0, yo, FR_TOP - 1.0), JAPAN)
+
+
+def _far_brackets(mb):
+    pass   # 1.5-in irons: below a pixel beyond the lod2 distance
+
+
+def _far_springs(mb):
+    for x, yh, z, c, w in ((WB / 2, 15.0, AXLE_Z + 2.2, 2.6, 2.0), (-WB / 2, 22.0, AXLE_Z + 3.5, 4.2, 2.25)):
+        mb.box_between((x - w / 2, -yh, z), (x + w / 2, yh, z + c * 0.6 + 1.0), ROLLED)
+
+
+def _far_axle_front(mb):
+    zc = AXLE_Z
+    mb.box_between((-0.9, -GAUGE / 2 - 2.5, zc - 1.5), (0.9, GAUGE / 2 + 2.5, zc + 1.0), JAPAN)
+    for s in (-1, 1):
+        mb.rod((0.5, s * (GAUGE / 2 - 5.5), zc - 0.2), (-BALL_X + 0.6, s * 0.6, zc - 1.0), 0.55, 3, JAPAN, caps=False)
+
+
+def _far_axle_rear(mb):
+    zc = AXLE_Z
+    mb.lathe([(0.0001, -5.5), (4.4, -4.2), (6.0, 0.0), (4.4, 4.2), (0.0001, 5.5)], 6, IRON, tr(0, 0, zc) @ rotx(90), False, False)
+    mb.box_between((-1.7, -GAUGE / 2 - 3.0, zc - 1.7), (1.7, GAUGE / 2 + 3.0, zc + 1.7), JAPAN)
+    mb.rod((0, 0, zc), (TORQUE_REAR_TO_UJ, 0, zc), 1.8, 4, JAPAN, caps=False)
+    for s in (-1, 1):
+        mb.rod((0, s * (GAUGE / 2 - 5.5), zc - 1.0), (TORQUE_REAR_TO_UJ - 9.0, s * 1.4, zc + 0.4), 0.5, 3, JAPAN, caps=False)
+
+
+def _far_front_guards(mb):
+    for s in (-1, 1):
+        yc = s * GAUGE / 2
+        _arc_xz(mb, WB / 2, AXLE_Z, WHEEL_D / 2 + 2.0, WHEEL_D / 2 + 2.12, math.radians(15), math.radians(165), 3,
+                yc - 3.5, yc + 3.5, JAPAN)
+        mb.box_between((WB / 2 - 20.0, yc - 3.5, FR_TOP - 3.0), (WB / 2 - 16.0, yc + 3.5, FR_TOP - 2.88), JAPAN)
+
+
+def _far_tank(mb):
+    mb.rod((0, -TANK_L / 2, 0), (0, TANK_L / 2, 0), TANK_D / 2, 6, TERNE)
+
+
+def _far_motor(mb):
+    mb.box_between((-21.0, -4.5, -6.5), (25.0, 4.5, 0.6), JAPAN)          # pan / crankcase
+    mb.box_between((0.0, -4.1, 0.6), (22.3, 4.1, 13.2), IRON)             # block and head
+    mb.box_between((-17.5, -4.5, 0.6), (-1.0, 4.5, 8.5), IRON)            # transmission cover
+    mb.rod((-18.5, 0, 0), (-9.0, 0, 0), 8.2, 6, JAPAN)                    # flywheel housing
+    mb.box_between((22.0, -3.6, -2.0), (25.0, 3.6, 8.0), IRON)            # timing cover
+
+
+def _far_dash(mb):
+    mb.box_between((-1.0, -17.0, 0.0), (0.0, 17.0, 15.0), JAPAN)
+    yl = FR_W / 2 - 3.0
+    gear = Vector((8.0, yl, -1.0))
+    top = Vector((-24.0, yl - 2.0, 26.0))
+    mb.rod(tuple(gear), tuple(top), 0.75, 3, STEEL, caps=False)
+    d = (top - gear).normalized()
+    q = Vector((0, 0, 1)).rotation_difference(d)
+    mw = Matrix.Translation(top) @ q.to_matrix().to_4x4()
+    mb.cyl(STEER_WHEEL_D / 2, 1.0, 6, WOOD, mw, z0=-0.5)
+
+
+def _far_muffler(mb):
+    y = -(FR_W / 2 - 5.0)
+    zc = FR_TOP - FR_D - 4.5
+    mb.rod((-32.0, y, zc), (-10.0, y, zc), 3.0, 6, ROLLED)
+    mb.rod((-10.0, y, zc), (ENGINE_MOUNT_X - 3.0, -6.5, FR_TOP - FR_D + 2.0), 0.9, 3, ROLLED, caps=False)
+
+
+def _far_pans(mb):
+    pans_mesh(mb, 2)
+
+
+def _far_wheel(mb, tyre):
+    R = WHEEL_D / 2
+    r_rim = R - tyre
+    rs = tyre / 2
+    m = rotx(-90)
+    mb.lathe([(r_rim, -rs), (R, 0.0), (r_rim, rs)], 8, RUBBER, m, False, False)
+    mb.cyl(r_rim, 0.6, 8, JAPAN, m, z0=-0.3)
+
+
+def _far_radiator(mb):
+    W, Hc, D = 20.0, 22.0, 4.0
+    mb.box_between((-D / 2 - 0.4, -W / 2, 0.5), (D / 2 + 0.4, W / 2, 2.5 + Hc + 4.5), BRASS)
+    mb.box_between((D / 2 + 0.4, -W / 2 + 1.2, 2.5), (D / 2 + 0.5, W / 2 - 1.2, 2.5 + Hc), CORE)
+
+
+FAR = {"frame": _far_frame, "brackets": _far_brackets, "springs": _far_springs, "axle_front": _far_axle_front,
+       "axle_rear": _far_axle_rear, "front_guards": _far_front_guards, "tank": _far_tank, "motor": _far_motor,
+       "dash": _far_dash, "muffler": _far_muffler, "pans": _far_pans,
+       "wheel_front": lambda mb: _far_wheel(mb, TYRE_F), "wheel_rear": lambda mb: _far_wheel(mb, TYRE_R),
+       "radiator": _far_radiator}
+
+
+def _stage_from(comps, level_of):
+    """Stage mesh with each component at its own level: an int = component LOD, 'far' = FAR mesh."""
+    mb = MeshBuilder()
+    for c in comps:
+        fn, keys = COMPONENTS[c]
+        lvl = level_of(c)
+        part = MeshBuilder()
+        if lvl == "far":
+            FAR[c](part)
+        else:
+            fn(part, lvl)
+        for k in keys:
+            mb.extend(part, mount_mtx(k) if k else None)
+    return mb
+
+
+def stage_lod_mesh(comps, lod):
+    """Mesh of a chassis stage at its own LOD (see the block comment above)."""
+    if lod == 0:
+        return build_stage_mesh(comps, 0)
+    if lod == 2:
+        return _stage_from(comps, lambda c: "far")
+    t0 = build_stage_mesh(comps, 0).tris()
+    one = set()
+    cost = {c: (comp(COMPONENTS[c][0], 1).tris() - comp(COMPONENTS[c][0], 2).tris()) * len(COMPONENTS[c][1])
+            for c in comps}
+    total = _stage_from(comps, lambda c: 2).tris()
+    for c in STAGE_LOD1_ORDER:
+        if c in comps and total + cost[c] <= STAGE_LOD1_SHARE * t0:
+            one.add(c)
+            total += cost[c]
+    return _stage_from(comps, lambda c: 1 if c in one else 2)
+
+
+def stage_pick_box(comps):
+    """Pick proxy of a stage: the lod0 mesh's bounding box plus 1 in (Blender inches)."""
+    mb = build_stage_mesh(comps, 0)
+    lo = [min(v[i] for v in mb.verts) - 1.0 for i in range(3)]
+    hi = [max(v[i] for v in mb.verts) + 1.0 for i in range(3)]
+    return (tuple(lo), tuple(hi))
+
+
 def stage_sockets(key, comps):
     out = [("ground", (0, 0, -AXLE_SEAT)), ("rail_front", (WB / 2, 0, 0)), ("rail_rear", (-WB / 2, 0, 0)),
-           ("frame_seat", (0, 0, FR_TOP - FR_D))]   # underside of the side rails (stages before the axles)
+           ("frame_seat", (0, 0, FR_TOP - FR_D)),   # underside of the side rails (stages before the axles)
+           # a point on solid geometry of every stage (top face of the middle cross member): aim a scripted
+           # click here, not at the origin plus a fixed height (above a bare frame that misses it)
+           ("pick", (11.0, 0, FR_TOP - 1.0))]
     for k in NEXT_MOUNTS[key]:
         (x, y, z), rz = MOUNT[k]
         out.append(("mount_" + k, (x, y, z), rz))
@@ -742,11 +899,17 @@ def _reg_stage(aid, key, state, idx, n, name, op, comps):
         notes += " Also shown for milestone 'driven_off' (op 05). No body: it is dropped later."
     photos = ["R007", "R011", "R013", "R016", "R017"] if state == "B" else ["R057"]
 
-    @asset(aid, "AB" if state == "B" else "A", photos, dims, notes)
+    notes += (" Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross "
+              "member's top face, on solid geometry at every stage.")
+    lod_note = ("Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, "
+                "motor, dash, axles, springs, tank, guards, radiator while the stage stays within %d %% of lod0; lod2 = "
+                "far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, "
+                "brackets) are boxes already and cannot reach the 8 %% guide." % round(100 * STAGE_LOD1_SHARE))
+
+    @asset(aid, "AB" if state == "B" else "A", photos, dims, notes, lod_note=lod_note)
     def fn(lod, _c=comps, _k=key):
-        mb = build_stage_mesh(_c, lod)
-        return {"mesh": mb, "sockets": stage_sockets(_k, _c),
-                "pick": ((FR_REAR, -GAUGE / 2 - 4, -AXLE_SEAT), (FR_FRONT, GAUGE / 2 + 4, FR_TOP + 30))}
+        mb = stage_lod_mesh(_c, lod)
+        return {"mesh": mb, "sockets": stage_sockets(_k, _c), "pick": stage_pick_box(_c)}
     return fn
 
 
@@ -1410,6 +1573,328 @@ def _wheel_rack(lod):
     return {"mesh": mb, "sockets": socks, "pick": ((-L / 2, -Wd / 2 - 1.5, 0), (L / 2, Wd / 2 + 1.5, 34))}
 
 
+# ======================================================= SLICE 2b (mach-slice2b)
+# Side lines (ops 1-2), the side-line press, the line shaft at the drive end, the starter end's
+# exhaust hood and drain boxes, a narrow radiator landing. Block level; every size an estimate
+# unless cited.
+
+def flat_strip(mb, p0, p1, w, t, mat):
+    """Flat belt strand from p0 to p1 (both in a plane y = const), width w across Y, thickness t."""
+    a, b = Vector(p0), Vector(p1)
+    d = (b - a)
+    d.y = 0.0
+    d.normalize()
+    n = Vector((-d.z, 0.0, d.x)) * (t / 2)
+    hw = Vector((0.0, w / 2, 0.0))
+    v = [a - n - hw, b - n - hw, b - n + hw, a - n + hw, a + n - hw, b + n - hw, b + n + hw, a + n + hw]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 4, 7, 3)]
+    mb.add([tuple(x) for x in v], f, mat)
+
+
+# existing slots only (lib_mach.MATERIALS; world/materials/library.json binds them at runtime)
+LEATHER = "mat.belt_canvas"        # belt: the slot slice 1 uses for its drive belts (canvas or leather)
+SHEET = "mat.sheet_steel"
+PIPE = "mat.pipe_painted"
+SHAFT_MAT = STEEL
+HOSE = ROLLED                      # flexible metal hose, dark
+
+# ------------------------------------------------------------- side line
+SIDE_TOP = 24.0     # rail top = the frame's 'frame_seat' (underside of the side rails) on the side line
+SIDE_G = 30.0       # rail centres: under the frame side rails (32 in outside, flanges inward)
+SIDE_LEN = 96.0     # one 8-ft piece
+SIDE_CHAIN = SIDE_TOP - 2.0   # chain pitch line: clears the front cross member (1.5 in below the rails' underside)
+SIDE_RETURN = 9.5
+
+D_SIDE_HEIGHT = DE("rail top (frame seat)", SIDE_TOP, "in",
+                   "ESTIMATE: R009 (S001 leaf 164 upper, 'Mounting Chassis Frames on Springs') shows the frames worked "
+                   "on a low timber bench, its top at about the upper thigh of the standing men, about 24-30 in; 24 in "
+                   "taken so the frame top (28 in) is at a bent man's hands and so it equals the runtime's side-line "
+                   "seat (world/src/chassisLayout.ts SIDE_SEAT_FT 2.0, itself an estimate). Confidence low")
+D_SIDE_TRACK = DE("side-line track", "two timber stringers 4 x 6 in capped by 2 x 2 in steel angles at %g in centres "
+                  "under the frame's side rails; a timber trestle every 8 ft; a chain between the rails, top strand "
+                  "%g in below the rail top, return strand on the lower tie" % (SIDE_G, SIDE_TOP - SIDE_CHAIN), "in",
+                  "S001 p.141 caption (leaf 164): 'the north end of the chain-driven chassis-and-springs assembling "
+                  "line, on which the chassis frames are carried to the south'; p.142 ops 1-2 'on a side line, work "
+                  "moving from north to south' (ops 2: 'On moving line fix rear spring'). Form ESTIMATE (R009: timber "
+                  "bench construction); gauge set by the 32-in frame (itself an estimate). Note: the layout file and "
+                  "the simulation call the side line a hand slide (chassis_B.json kind 'hand_slide'); S001 says "
+                  "chain-driven. The chain is drawn, static")
+D_SIDE_POS = DE("side-line position and length", "two side lines, 90 ft, X 761 and 752, Y 330 to 240", "ft",
+                "world/layout/chassis_B.json transports chassis.B.side1/2 (gap G9: not on the p.672 plan; estimate, "
+                "low). The pieces follow that polyline")
+
+
+@asset("mach.chassis.side_track", "B", ["R009", "R010"], [D_SIDE_HEIGHT, D_SIDE_TRACK, D_SIDE_POS],
+       "One 8-ft piece of the side-line track (ops 1-2, frames with brackets and springs). Local +X along the line, "
+       "origin at floor level on the line axis; the piece is symmetric end to end. Socket 'frame_seat' = rail top "
+       "on the axis (%g in): put a frame stage's socket 'frame_seat' there. Instance scale along X may absorb +-10 %%. "
+       "A frame at stage 'springs' has its spring eyes 2.5-3.8 in below the frame underside where the springs cross "
+       "the rails (both springs are wider than the rail gauge): they pass through the rail caps by up to 3.8 in at "
+       "that stage only (the unit then leaves for the transfer stack)." % SIDE_TOP, uv2=128)
+def _side_track(lod):
+    mb = MeshBuilder()
+    L = SIDE_LEN
+    for s in (-1, 1):
+        y = s * SIDE_G / 2
+        mb.box_between((-L / 2, y - 2.0, SIDE_TOP - 6.5), (L / 2, y + 2.0, SIDE_TOP - 0.25), WOOD)      # stringer
+        mb.box_between((-L / 2, y - 1.0, SIDE_TOP - 0.25), (L / 2, y + 1.0, SIDE_TOP), ROLLED)          # angle, flat leg
+        yo = y + s * 1.0
+        mb.box_between((-L / 2, min(yo, yo + s * 0.25), SIDE_TOP - 2.0), (L / 2, max(yo, yo + s * 0.25), SIDE_TOP), ROLLED)
+        # trestle legs under the stringer, splayed foot block
+        mb.box_between((-2.0, y - 2.0, 0.0), (2.0, y + 2.0, SIDE_TOP - 6.5), WOOD)
+        if lod < 2:
+            mb.box_between((-5.0, y - 3.0, 0.0), (5.0, y + 3.0, 2.0), WOOD)
+            mb.rod((-2.0, y, 4.0), (-14.0, y, SIDE_TOP - 7.0), 1.0, 4, WOOD)   # knee braces along the line
+            mb.rod((2.0, y, 4.0), (14.0, y, SIDE_TOP - 7.0), 1.0, 4, WOOD)
+    # cross ties: top (carries the chain guide) and low (return strand)
+    mb.box_between((-2.0, -SIDE_G / 2 - 2.0, SIDE_TOP - 10.5), (2.0, SIDE_G / 2 + 2.0, SIDE_TOP - 6.5), WOOD)
+    mb.box_between((-2.0, -SIDE_G / 2, SIDE_RETURN - 4.0), (2.0, SIDE_G / 2, SIDE_RETURN - 0.7), WOOD)
+    # chain guide between the rails and its posts on the top tie
+    mb.box_between((-L / 2, -2.0, SIDE_CHAIN - 1.3), (L / 2, 2.0, SIDE_CHAIN - 0.7), ROLLED)
+    if lod < 2:
+        for s in (-1, 1):
+            mb.box_between((-L / 2, s * 2.0 - 0.2, SIDE_CHAIN - 2.5), (L / 2, s * 2.0 + 0.2, SIDE_CHAIN - 0.7), ROLLED)
+        mb.box_between((-1.5, -2.0, SIDE_TOP - 6.5), (1.5, 2.0, SIDE_CHAIN - 2.5), ROLLED)
+    chain_run(mb, lod, -L / 2, L / 2, SIDE_CHAIN)
+    if lod < 2:
+        chain_run(mb, 1, -L / 2, L / 2, SIDE_RETURN)
+    return {"mesh": mb, "sockets": [("frame_seat", (0, 0, SIDE_TOP)), ("chain", (0, 0, SIDE_CHAIN))],
+            "pick": ((-L / 2, -SIDE_G / 2 - 3, 0), (L / 2, SIDE_G / 2 + 3, SIDE_TOP))}
+
+
+# ------------------------------------------------------------- side-line press
+SHAFT_Z = CEIL - 17.0        # the drive's 'shaft_pulley' height: one height for every line shaft of the room
+SHAFT_D = 2.4375
+PR_BED = 36.0
+PR_FLY_R, PR_FLY_X, PR_FLY_Y, PR_FLY_Z = 22.0, -6.0, 18.5, 84.0
+PR_PULLEY_R = 12.0           # mach.shafting.pulley.d24 on the line shaft above
+D_PRESS = DE("side-line press", "C-frame (gap) flywheel press: base 34 x 28 in, bed %g in, crown 96 in; flywheel "
+             "%g in dia on the right side, axis across, centre %g in; open leather belt 4 in up to a 24-in pulley on "
+             "the line shaft at %g in; foot treadle" % (PR_BED, 2 * PR_FLY_R, PR_FLY_Z, SHAFT_Z), "in",
+             "S001 p.142 op 1 ('one press man and two chassis-frame handlers. Fix mud-guard brackets, 5 on each side, "
+             "to the chassis frame'), p.142-144 (one press per two main lines, 'two presses and 18 men' for three); "
+             "R010 (S001 leaf 164 lower: 'Press Operator Fixing Fender and Run-Board Brackets', a large flywheel press "
+             "about 1.5 times a man's height, the flywheel at the top). Sizes ESTIMATES by proportion to the men "
+             "(5.6 ft) on R010; belt drive from overhead shafting assumed (period practice; R010 shows no motor)")
+
+
+@asset("mach.chassis.side_press", "B", ["R010"], [D_PRESS, D_SIDE_POS],
+       "Bracket press at the north end of a side line, block level. Origin at floor level under the bed centre; +X = "
+       "the front (die opening, where the frame rail is presented and the press man stands), flywheel on the +Y "
+       "side. Sockets: 'feed' (bed top), 'operator' (the press man's floor point), 'shaft' (where the line shaft "
+       "passes along local Y, at %g in: put mach.chassis.line_shaft and a mach.shafting.pulley.d24 there)." % SHAFT_Z,
+       uv2=128)
+def _side_press(lod):
+    mb = MeshBuilder()
+    # base and the C-frame: column at the back, lower arm with the bed, upper arm (crown)
+    mb.box_between((-20.0, -14.0, 0.0), (14.0, 14.0, 6.0), IRON)
+    mb.box_between((-20.0, -10.0, 6.0), (-8.0, 10.0, 96.0), IRON)
+    mb.box_between((-20.0, -9.0, PR_BED - 10.0), (12.0, 9.0, PR_BED - 2.0), IRON)
+    mb.box_between((-6.0, -11.0, PR_BED - 2.0), (12.0, 11.0, PR_BED), IRON)           # bolster
+    mb.box_between((-20.0, -9.0, 74.0), (12.0, 9.0, 96.0), IRON)                      # crown
+    mb.box_between((-3.0, -4.5, 52.0), (7.0, 4.5, 74.0), STEEL)                        # ram
+    if lod < 2:
+        mb.box_between((-1.0, -3.0, 46.0), (5.0, 3.0, 52.0), STEEL)                    # punch holder
+        mb.box_between((-1.0, -3.5, PR_BED), (5.0, 3.5, PR_BED + 3.0), STEEL)          # die
+        for s in (-1, 1):                                                              # gibs
+            mb.box_between((-3.5, s * 4.5 - (0.8 if s < 0 else 0), 52.0), (-2.0, s * 4.5 + (0.8 if s > 0 else 0), 74.0), IRON)
+        mb.box_between((-20.0, -8.0, 40.0), (-8.0, 8.0, 74.0), IRON)                   # web between the arms (back)
+    # crankshaft across, flywheel on +Y, a clutch hub on -Y
+    mb.rod((PR_FLY_X, -13.0, PR_FLY_Z), (PR_FLY_X, PR_FLY_Y + 3.0, PR_FLY_Z), 2.5, seg(lod, 10, 8, 6), STEEL)
+    mb.box_between((PR_FLY_X - 5.0, -11.0, PR_FLY_Z - 5.0), (PR_FLY_X + 5.0, 11.0, PR_FLY_Z + 5.0), IRON)   # bearings
+    fm = tr(PR_FLY_X, PR_FLY_Y, PR_FLY_Z) @ rotx(-90)
+    if lod < 2:
+        mb.lathe([(PR_FLY_R - 3.0, -2.5), (PR_FLY_R, -2.5), (PR_FLY_R, 2.5), (PR_FLY_R - 3.0, 2.5), (PR_FLY_R - 3.0, -2.5)],
+                 seg(lod, 28, 16, 10), IRON, fm, False, False)                         # rim
+        mb.lathe([(0.0001, -2.0), (4.0, -2.0), (4.0, 2.0), (0.0001, 2.0)], seg(lod, 10, 8, 6), IRON, fm, False, False)
+        for k in range(6):                                                             # six arms
+            a = 2 * math.pi * k / 6
+            mb.rod((PR_FLY_X + 4.0 * math.cos(a), PR_FLY_Y, PR_FLY_Z + 4.0 * math.sin(a)),
+                   (PR_FLY_X + (PR_FLY_R - 3.0) * math.cos(a), PR_FLY_Y, PR_FLY_Z + (PR_FLY_R - 3.0) * math.sin(a)),
+                   1.0, seg(lod, 6, 4, 4), IRON, caps=False)
+        mb.cyl(5.0, 4.0, seg(lod, 12, 8, 6), IRON, tr(PR_FLY_X, -13.0, PR_FLY_Z) @ rotx(90), z0=-2.0)   # clutch
+        # foot treadle and its rod to the clutch
+        mb.box_between((12.0, -6.0, 3.0), (30.0, 6.0, 4.5), ROLLED)
+        mb.rod((-4.0, -12.0, 4.0), (-4.0, -12.0, PR_FLY_Z - 6.0), 0.5, 4, STEEL)
+    else:
+        mb.cyl(PR_FLY_R, 5.0, 12, IRON, fm, z0=-2.5)
+    # open belt: flywheel rim up to the 24-in pulley on the line shaft
+    for sx in (-1, 1):
+        flat_strip(mb, (PR_FLY_X + sx * PR_FLY_R, PR_FLY_Y, PR_FLY_Z), (PR_FLY_X + sx * PR_PULLEY_R, PR_FLY_Y, SHAFT_Z),
+                   4.0, 0.25, LEATHER)
+    return {"mesh": mb,
+            "sockets": [("feed", (2.0, 0, PR_BED)), ("operator", (30.0, 0, 0)), ("shaft", (PR_FLY_X, PR_FLY_Y, SHAFT_Z))],
+            "pick": ((-20.0, -14.0, 0), (30.0, PR_FLY_Y + 3.0, PR_FLY_Z + PR_FLY_R))}
+
+
+# ------------------------------------------------------------- line shaft
+D_SHAFT = DE("line shaft", "Ø %g in shaft in 10-ft lengths at %g in (the drive casings' pulley head, 12 ft ceiling), "
+             "drop hangers to the slab soffit, flange couplings" % (SHAFT_D, SHAFT_Z), "in",
+             "R016 and R017 show overhead line shafting with spoked pulleys and drop hangers under the slab at the "
+             "drive end (dossier sec.5 'Overhead line shafting and pulleys at the drive end', medium); S001 p.148 "
+             "caption: casings 'enclosing the chain-driving belt' from the shaft down to the line. Diameter as the "
+             "slice 1 line shaft (mach.shafting.line_shaft.20ft, estimate); height = the drive asset's shaft_pulley "
+             "socket so the shaft runs through the three casing heads. Where this shaft takes its power is not "
+             "shown in a plate I can resolve (R017: a dark box hung under the slab, perhaps a motor): not built")
+
+
+@asset("mach.chassis.line_shaft", "B", ["R016", "R017"], [D_SHAFT],
+       "One 10-ft length of line shaft. Local +X along the shaft; origin at floor level under the length's centre; the "
+       "shaft at %g in, a flange coupling at the +X end. Instance scale along X fits a run (any factor: the shaft is "
+       "plain). Hangers are separate (mach.chassis.shaft_hanger). Socket 'shaft' = shaft centre." % SHAFT_Z)
+def _line_shaft(lod):
+    mb = MeshBuilder()
+    L = 120.0
+    mb.rod((-L / 2, 0, SHAFT_Z), (L / 2, 0, SHAFT_Z), SHAFT_D / 2, seg(lod, 10, 8, 6), SHAFT_MAT)
+    if lod < 2:
+        mb.cyl(3.5, 3.0, seg(lod, 12, 8, 6), IRON, tr(L / 2 - 2.0, 0, SHAFT_Z) @ roty(90), z0=-1.5)
+    return {"mesh": mb, "sockets": [("shaft", (0, 0, SHAFT_Z))]}
+
+
+@asset("mach.chassis.shaft_hanger", "B", ["R016", "R017"], [D_SHAFT],
+       "Drop hanger for mach.chassis.line_shaft: a cast yoke from a plate on the slab soffit (%g in) down to a bearing "
+       "box at the shaft. Local +X along the shaft; origin at floor level under the bearing. Socket 'shaft'." % CEIL)
+def _shaft_hanger(lod):
+    mb = MeshBuilder()
+    mb.box_between((-5.0, -6.0, CEIL - 1.0), (5.0, 6.0, CEIL), IRON)
+    for s in (-1, 1):
+        mb.box_between((-1.5, s * 4.5 - 0.8, SHAFT_Z + 3.0), (1.5, s * 4.5 + 0.8, CEIL - 1.0), IRON)
+    mb.box_between((-1.5, -5.3, SHAFT_Z + 3.0), (1.5, 5.3, SHAFT_Z + 4.5), IRON)
+    mb.box_between((-3.0, -2.8, SHAFT_Z - 2.8), (3.0, 2.8, SHAFT_Z + 3.0), IRON)          # bearing box
+    if lod < 2:
+        mb.box_between((-3.5, -4.0, SHAFT_Z - 3.4), (3.5, 4.0, SHAFT_Z - 2.8), IRON)      # cap flange
+        mb.cyl(0.5, 1.5, 6, BRASS, tr(0, 0, SHAFT_Z + 3.0))                             # oil cup
+    return {"mesh": mb, "sockets": [("shaft", (0, 0, SHAFT_Z))]}
+
+
+# ---------------------------------------------------- exhaust hood, drain box
+HD_W, HD_D, HD_H = 40.0, 18.0, 60.0
+HOSE_PTS = [(-10.0, HD_D / 2, 30.0), (-12.0, 12.0, 26.0), (-14.0, 15.0, 16.0), (-16.0, 17.0, 6.0), (-18.0, 19.0, 2.0),
+            (-20.0, 20.0, 1.5)]
+D_HOOD = DE("exhaust hood and hose", "sheet-steel hood %g x %g x %g in on a pipe frame, a %g-in stack to the slab, a "
+            "2.5-in flexible hose from the hood to the floor beside the line" % (HD_W, HD_D, HD_H, 10), "in",
+            "S001 p.150 op 44: two men 'lift rear wheels off starting friction-wheels and attach exhaust hose'; p.147 "
+            "caption (R014): 'The figure at the right is handling the exhaust hose'. Hood form from R018 (LoC print 197: "
+            "a sheet-metal box on a pipe frame beside a chassis on floor friction rollers, a vertical duct to the "
+            "ceiling, a hose looping to the car): R018's date (late 1913 to early 1914) and room are uncertain, so "
+            "the hood on these lines is an ESTIMATE, low. Sizes by proportion to the men and the 30-in wheels on R018")
+D_DRAIN = DE("drain box", "cast-iron grated box 24 x 18 in, top flush with the floor", "in",
+             "S106 p.672 plan: 'Drain' marks past the starter (dossier sec.1.3, s about 372 ft; sec.5 'small boxes "
+             "past the starter (plan)', low). Purpose assumed (radiator water spilled at op 44); size ESTIMATE")
+
+
+@asset("mach.chassis.exhaust_hood", "B", ["R014", "R018"], [D_HOOD],
+       "Exhaust hood with its stack and a flexible hose, block level, beside the motor-starting drive. Origin at floor "
+       "level under the hood centre; +X along the line (travel), the hose side (+Y) towards the line. The hose lies "
+       "in its rest pose; socket 'hose_end' is its free end on the floor, 'hose_inlet' the hood side, for a runtime "
+       "that moves the end to a car's tail pipe (part.chassis stages: the pipe ends 10 in ahead of the rear axle, "
+       "11 in right of the centre line, 16.5 in above the ground on wheels).", uv2=64)
+def _exhaust_hood(lod):
+    mb = MeshBuilder()
+    w, d, h = HD_W / 2, HD_D / 2, HD_H
+    mb.box_between((-w, -d, 6.0), (w, d, h), SHEET)
+    if lod < 2:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                mb.cyl(0.75, h + 2.0, seg(lod, 8, 6, 4), PIPE, tr(sx * (w + 0.75), sy * (d + 0.75), 0.0))
+        for z in (h + 1.0,):
+            for sy in (-1, 1):
+                mb.rod((-w - 0.75, sy * (d + 0.75), z), (w + 0.75, sy * (d + 0.75), z), 0.75, seg(lod, 8, 6, 4), PIPE)
+        mb.cyl(2.0, 3.0, seg(lod, 10, 6, 4), SHEET, tr(*HOSE_PTS[0]) @ rotx(-90), z0=-1.0)   # inlet collar
+    mb.cyl(5.0, CEIL - h, seg(lod, 12, 8, 6), SHEET, tr(0, 0, h), caps=False)                # stack
+    if lod < 2:
+        mb.box_between((-8.0, -8.0, CEIL - 0.5), (8.0, 8.0, CEIL), SHEET)
+    pts = HOSE_PTS if lod == 0 else HOSE_PTS[::2] + [HOSE_PTS[-1]]
+    for a, b in zip(pts[:-1], pts[1:]):
+        mb.rod(a, b, 1.25, seg(lod, 8, 6, 4), HOSE, caps=False)
+    return {"mesh": mb, "sockets": [("hose_inlet", HOSE_PTS[0]), ("hose_end", HOSE_PTS[-1])],
+            "pick": ((-w - 2, -d - 2, 0), (w + 2, HOSE_PTS[-1][1] + 2, h + 3))}
+
+
+@asset("mach.chassis.drain_box", "B", [], [D_DRAIN],
+       "Floor drain past the motor-starting drive: cast frame and grate flush with the floor (top 0.25 in above it). "
+       "Origin at floor level at the centre; +X along the line.")
+def _drain_box(lod):
+    mb = MeshBuilder()
+    L, W = 24.0, 18.0
+    for s in (-1, 1):
+        mb.box_between((-L / 2, s * W / 2 - (1.5 if s > 0 else 0), 0.0), (L / 2, s * W / 2 + (0 if s > 0 else 1.5), 0.25), IRON)
+        mb.box_between((s * L / 2 - (1.5 if s > 0 else 0), -W / 2, 0.0), (s * L / 2 + (0 if s > 0 else 1.5), W / 2, 0.25), IRON)
+    mb.box_between((-L / 2 + 1.5, -W / 2 + 1.5, 0.0), (L / 2 - 1.5, W / 2 - 1.5, 0.05), CORE)   # the dark opening
+    if lod < 2:
+        for k in range(7):
+            x = -L / 2 + 1.5 + (k + 1) * (L - 3.0) / 8
+            mb.box_between((x - 0.35, -W / 2 + 1.5, 0.0), (x + 0.35, W / 2 - 1.5, 0.2), IRON)
+    return {"mesh": mb, "sockets": []}
+
+
+# ---------------------------------------------- narrow radiator landing
+NR_W, NR_L = 24.0, 168.0
+D_RAD_NARROW = DE("radiator landing between the lines", "deck %g x %g in at %g in on six posts, railings both sides, "
+                  "ladder at the north end, a short cantilevered slide to each neighbouring line ending at 36 in, "
+                  "18 in out from the deck edge (no foot post: the chassis there run on their wheels)"
+                  % (NR_W, NR_L, RP_Z), "in",
+                  "S106 p.672 (plant.json finalAssembly.platforms.radiator.landings): two landings 14 ft long and about "
+                  "2 ft wide north of the radiator platform's north bar, one between Lines 1 and 2 (X 807) and one "
+                  "about 5 ft west of Line 3 (X 783.9). Deck height as mach.chassis.radiator_platform (estimate, G13); "
+                  "slides from R012 (form). Between Lines 1 and 2 the wheeled chassis leave 7 ft between their hubs: the "
+                  "landing is set midway (X 806.67) with 30 in clear each side")
+
+
+@asset("mach.chassis.radiator_platform.narrow", "B", ["R012", "R013"], [D_RAD_NARROW, D_RADPLAT, D_RAD],
+       "Narrow radiator landing for the gap between Lines 1 and 2. Origin at floor level under the deck centre; +X "
+       "along the lines (travel), ladder at the +X (north) end. Slides: '_l' leaves the +Y edge, '_r' the -Y edge, "
+       "at x = +-24 in. Sockets slot_00..05 = radiator places on the deck (part.model_t.radiator origin), "
+       "slide_top_l/r and slide_foot_l/r = a radiator's path. Built, not placed (placement is the frontend's: "
+       "suggested X 806.67, s about 286.5 ft, between the plan's landing marks s 279.4-293.6).", uv2=128)
+def _rad_landing(lod):
+    mb = MeshBuilder()
+    L, W, z = NR_L, NR_W, RP_Z
+    if lod < 2:
+        for k in range(int(L // 6)):
+            x = -L / 2 + 3.0 + k * 6.0
+            mb.box_between((x - 2.9, -W / 2, z - 1.5), (x + 2.9, W / 2, z), WOOD)
+    else:   # 24-in boards: a single deck box gets a degenerate lightmap face (check_lod_uv2)
+        for k in range(int(L // 24)):
+            x = -L / 2 + 12.0 + k * 24.0
+            mb.box_between((x - 11.9, -W / 2, z - 1.5), (x + 11.9, W / 2, z), WOOD)
+    for s in (-1, 1):
+        mb.box_between((-L / 2, s * W / 2 - (3.0 if s > 0 else 0.0), z - 7.5), (L / 2, s * W / 2 + (0.0 if s > 0 else 3.0), z - 1.5), WOOD)
+    for x in (-L / 2 + 3.0, 0.0, L / 2 - 3.0):
+        for s in (-1, 1):
+            y = s * (W / 2 - 2.0)
+            mb.box_between((x - 2.0, y - 2.0, 0.0), (x + 2.0, y + 2.0, z - 7.5), WOOD)
+            if lod < 2:
+                mb.rod((x, y, z + 36.0), (x, y, z), 0.75, 6, PIPE)
+    slides = ((-24.0, 1), (24.0, -1))   # (x, side): '_l' on +Y, '_r' on -Y
+    for zz in (z + 18.0, z + 36.0):
+        for s in (-1, 1):
+            # railing along each side, broken where that side's slide leaves the deck
+            gaps = sorted(x for x, sd in slides if sd == s)
+            xs = [-L / 2 + 3.0] + [g for x in gaps for g in (x - 12.0, x + 12.0)] + [L / 2 - 3.0]
+            for a, b in zip(xs[0::2], xs[1::2]):
+                mb.rod((a, s * (W / 2 - 2.0), zz), (b, s * (W / 2 - 2.0), zz), 0.75, seg(lod, 8, 6, 4), PIPE)
+    if lod < 2:   # ladder at the +X end, within the deck width
+        for sy in (-1, 1):
+            mb.box_between((L / 2 + 2.0, sy * 9.0 - 1.0, 0.0), (L / 2 + 4.0, sy * 9.0 + 1.0, z), WOOD)
+        for k in range(int(z // 12)):
+            mb.rod((L / 2 + 3.0, -9.0, 10.0 + k * 12.0), (L / 2 + 3.0, 9.0, 10.0 + k * 12.0), 0.6, 6, WOOD)
+    socks = [("slot_%02d" % k, (-L / 2 + 24.0 + k * 24.0, 0.0, z)) for k in range(6)]
+    for x, s in slides:
+        top = Vector((x, s * W / 2, z))
+        foot = Vector((x, s * (W / 2 + 18.0), 36.0))
+        for dx in (-7.0, 7.0):
+            mb.rod(tuple(top + Vector((dx, 0, 0))), tuple(foot + Vector((dx, 0, 0))), 1.5, 4, WOOD)
+            if lod < 2:
+                mb.rod(tuple(top + Vector((dx * 1.25, 0, 5.0))), tuple(foot + Vector((dx * 1.25, 0, 5.0))), 0.75, 4, WOOD)
+        if lod < 2:   # brace from the deck edge down under the slide's foot
+            mb.rod((x, s * (W / 2 - 2.0), z - 30.0), tuple(foot + Vector((0, 0, -1.5))), 0.75, 4, ROLLED)
+        tag = "l" if s > 0 else "r"
+        socks += [("slide_top_" + tag, tuple(top)), ("slide_foot_" + tag, tuple(foot))]
+    return {"mesh": mb, "sockets": socks,
+            "pick": ((-L / 2, -W / 2 - 19.0, 0), (L / 2 + 4.0, W / 2 + 19.0, z + 36.0))}
+
+
 # ================================================================== BUILD
 
 def _mats(mb):
@@ -1506,7 +1991,7 @@ def main():
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
     entries = []
     for spec in REGISTRY:
-        if only and not spec["id"].startswith(only):
+        if only and not any(spec["id"].startswith(p) for p in only.split(",")):   # id prefixes, comma-separated
             continue
         e = build_one(spec)
         print("built %-40s tris %s" % (e["id"], e["triangles"]))

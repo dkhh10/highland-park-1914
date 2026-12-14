@@ -279,9 +279,127 @@ export function supplyEquipment(d: JohnRDerived, file: ChassisLayoutFile = CHASS
 /** Socket 'run' of mach.chassis.hoist.rail (the trolley's running plane above the floor, m); the trolley's origin goes there. */
 export const HOIST_RUN_M = 3.412;
 
+// ------------------------------------------------------------------ side lines, drive end, starter end (mach-slice2b)
+// Placement table of the assets added by build_chassis.py in mach-slice2b (manifest notes and dimensions there).
+// Positions are estimates of placement unless the line says otherwise.
+
+/** mach.chassis.side_track: 8-ft pieces; rail top 24 in = SIDE_SEAT_FT (manifest dimension 'rail top (frame seat)'). */
+export const SIDE_TRACK_FT = 8;
+/** mach.chassis.side_press: its front (local +X) faces the side line, this far beyond the line's north (entry) end. */
+export const SIDE_PRESS_BEYOND_FT = 6;
+/** Socket 'shaft' of mach.chassis.side_press (local in): flywheel plane x -6, y +18.5; and of every line shaft: 127 in. */
+export const PRESS_SHAFT_LOCAL_IN = { x: -6, y: 18.5 };
+export const SHAFT_Z_FT = 127 / 12;
+/** mach.shafting.pulley.d24 (slice 1) has its centre 8.25 ft above its origin; raised to SHAFT_Z_FT. */
+export const PULLEY_D24_CENTRE_FT = 8.25;
+/** mach.chassis.line_shaft: 10-ft lengths, scaled along X to fill a run. */
+export const SHAFT_LEN_FT = 10;
+/** Socket 'shaft_pulley' of mach.chassis.drive.*: 36 in to the drive's -Y side (plant east once turned north). */
+export const DRIVE_PULLEY_EAST_FT = 3;
+/** Drive casing head half-width across the shaft (24 x 12 in at the top; the shaft runs along its 12-in side), ft. */
+export const CASING_HALF_FT = 0.5;
+/** mach.chassis.exhaust_hood: centre east of the line axis (hub 34 in + 7 in clear + half the 18-in hood; Line 1's pipe frame then ends 0.2 in short of the east wall), north of the starter origin. */
+export const HOOD_EAST_FT = 50 / 12;
+/** The hose end (local x -20 in) at a starting chassis' tail pipe, 10 in ahead of its rear axle (= the starter origin). */
+export const HOOD_NORTH_FT = 30 / 12;
+/** S106 p.672 'Drain' marks: s about 372 ft (dossier sec.1.3, low); one per line on the axis. */
+export const DRAIN_S_FT = 372;
+
+/** Polyline length (ft). */
+function pathLength(path: { X: number; Y: number }[]): number {
+  let L = 0;
+  for (let i = 1; i < path.length; i++) L += Math.hypot(path[i].X - path[i - 1].X, path[i].Y - path[i - 1].Y);
+  return L;
+}
+
+/**
+ * Side lines (transports of kind hand_slide in chassis_B.json; S001 p.141 calls them chain-driven): track pieces
+ * along each polyline (count rounded, each scaled to fill), a press beyond the north (entry) end facing the line,
+ * and over the presses one line shaft run with hangers and a 24-in pulley above each press flywheel.
+ */
+export function sideLineHardware(file: ChassisLayoutFile = CHASSIS_LAYOUT): HardwarePlace[] {
+  const out: HardwarePlace[] = [];
+  const presses: { X: number; Y: number }[] = [];
+  for (const t of file.transports.filter((x) => x.kind === "hand_slide")) {
+    const L = pathLength(t.path);
+    const n = Math.max(1, Math.round(L / SIDE_TRACK_FT));
+    for (let i = 0; i < n; i++) {
+      const q = polylineAt(t.path, (i + 0.5) / n);
+      const a = polylineAt(t.path, i / n);
+      const b = polylineAt(t.path, (i + 1) / n);
+      const rot = (Math.atan2(b.Y - a.Y, b.X - a.X) * 180) / Math.PI;
+      out.push({ asset: "mach.chassis.side_track", X: q.X, Y: q.Y, Z: 0, rotZ: rot, sx: L / n / SIDE_TRACK_FT, line: null });
+    }
+    const p0 = t.path[0];
+    const p1 = t.path[1];
+    const len = Math.hypot(p1.X - p0.X, p1.Y - p0.Y);
+    const ux = (p1.X - p0.X) / len;
+    const uy = (p1.Y - p0.Y) / len;
+    const X = p0.X - ux * SIDE_PRESS_BEYOND_FT;
+    const Y = p0.Y - uy * SIDE_PRESS_BEYOND_FT;
+    const rotZ = (Math.atan2(uy, ux) * 180) / Math.PI; // local +X (front) along the work direction, towards the line
+    out.push({ asset: "mach.chassis.side_press", X, Y, Z: 0, rotZ, line: null });
+    const r = (rotZ * Math.PI) / 180;
+    const lx = PRESS_SHAFT_LOCAL_IN.x / 12;
+    const ly = PRESS_SHAFT_LOCAL_IN.y / 12;
+    presses.push({ X: X + lx * Math.cos(r) - ly * Math.sin(r), Y: Y + lx * Math.sin(r) + ly * Math.cos(r) });
+  }
+  if (presses.length) {
+    // one shaft run across the presses' flywheel planes (along plant X: the side lines run N-S)
+    const Y = presses.reduce((s, p) => s + p.Y, 0) / presses.length;
+    const xs = presses.map((p) => p.X);
+    out.push(...shaftRun(Math.min(...xs) - 2, Math.max(...xs) + 2, Y, [Math.min(...xs) - 1.5, (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...xs) + 1.5]));
+    for (const p of presses) out.push({ asset: "mach.shafting.pulley.d24", X: p.X, Y, Z: SHAFT_Z_FT - PULLEY_D24_CENTRE_FT, rotZ: 0, line: null });
+  }
+  return out;
+}
+
+/** A line shaft along plant X from x0 to x1 at Y (lengths of SHAFT_LEN_FT scaled to fill), hangers at hx. */
+export function shaftRun(x0: number, x1: number, Y: number, hx: number[]): HardwarePlace[] {
+  const out: HardwarePlace[] = [];
+  const n = Math.max(1, Math.round((x1 - x0) / SHAFT_LEN_FT));
+  const len = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) out.push({ asset: "mach.chassis.line_shaft", X: x0 + (i + 0.5) * len, Y, Z: 0, rotZ: 0, sx: len / SHAFT_LEN_FT, line: null });
+  for (const X of hx) out.push({ asset: "mach.chassis.shaft_hanger", X, Y, Z: 0, rotZ: 0, line: null });
+  return out;
+}
+
+/**
+ * Drive end: one line shaft across the three lines through the drive casings' pulley heads (socket shaft_pulley:
+ * 3 ft east of each line axis at the drive, 127 in), from 2.5 ft west of the westmost head to 0.25 ft short of
+ * the east wall; hangers at both ends and midway between neighbouring heads (never inside a casing). The belt
+ * from each head down to the drive is inside the casing (S001 p.148 caption) and is not drawn.
+ */
+export function driveEndHardware(d: JohnRDerived, file: ChassisLayoutFile = CHASSIS_LAYOUT): HardwarePlace[] {
+  const Y = d.southEndY + file.rails.overall.ft;
+  const heads = d.lineX.map((x) => x + DRIVE_PULLEY_EAST_FT).sort((a, b) => a - b);
+  const x0 = heads[0] - 2.5;
+  const x1 = d.eastWallInner - 0.25;
+  const hx = [x0 + 0.75, ...heads.slice(1).map((h, i) => (h + heads[i]) / 2), x1 - 0.35];
+  return shaftRun(x0, x1, Y, hx);
+}
+
+/**
+ * Starter end: per line an exhaust hood east of the axis beside the motor-starting drive (its hose end at the
+ * tail pipe of a chassis in starting position), and a drain box on the axis at the plan's 'Drain' mark.
+ */
+export function starterEndHardware(d: JohnRDerived, file: ChassisLayoutFile = CHASSIS_LAYOUT): HardwarePlace[] {
+  const starterS = file.starterSection.s.ft[1];
+  const out: HardwarePlace[] = [];
+  ([1, 2, 3] as const).forEach((line, i) => {
+    const X = d.lineX[i];
+    out.push({ asset: "mach.chassis.exhaust_hood", X: X + HOOD_EAST_FT, Y: d.southEndY + starterS + HOOD_NORTH_FT, Z: 0, rotZ: ROT_NORTH, line });
+    out.push({ asset: "mach.chassis.drain_box", X, Y: d.southEndY + DRAIN_S_FT, Z: 0, rotZ: ROT_NORTH, line });
+  });
+  return out;
+}
+
 /** Every line piece and supply prop of the room. */
 export function roomHardware(d: JohnRDerived, file: ChassisLayoutFile = CHASSIS_LAYOUT): HardwarePlace[] {
-  return [...([1, 2, 3] as const).flatMap((l) => lineHardware(d, l, file)), ...supplyEquipment(d, file)];
+  return [
+    ...([1, 2, 3] as const).flatMap((l) => lineHardware(d, l, file)), ...supplyEquipment(d, file),
+    ...sideLineHardware(file), ...driveEndHardware(d, file), ...starterEndHardware(d, file),
+  ];
 }
 
 // ------------------------------------------------------------------ picking volumes

@@ -958,6 +958,54 @@
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
+      "id": "env.bldg.johnR.exterior",
+      "file": "assets/env/env.bldg.johnR.exterior.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          226.162,
+          0,
+          -232.654
+        ],
+        "max": [
+          268.224,
+          16.054,
+          -1.006
+        ]
+      },
+      "triangles": [
+        240
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R023"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 7720,
+      "notes": "John R Street surface from the facade plane to the street's east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1's env.wall.bay_4storey roof at 59 ft (reported).",
+      "lightmapUV2": {
+        "atlasPx": 1024,
+        "islands": 2,
+        "texelsPerMetre": 4.38,
+        "uvCoverage": 0.2768,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true,
+        "baked": false
+      }
+    },
+    {
       "id": "env.bldg.johnR_fa.shell",
       "file": "assets/env/env.bldg.johnR_fa.shell.glb",
       "class": "env",
@@ -1002,54 +1050,6 @@
         "uvCoverage": 0.4088,
         "minPadPx": 2,
         "borderPx": 2,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 0,
-        "pass": true,
-        "baked": false
-      }
-    },
-    {
-      "id": "env.bldg.johnR.exterior",
-      "file": "assets/env/env.bldg.johnR.exterior.glb",
-      "class": "env",
-      "bbox_m": {
-        "min": [
-          226.162,
-          0,
-          -232.654
-        ],
-        "max": [
-          268.224,
-          16.054,
-          -1.006
-        ]
-      },
-      "triangles": [
-        240
-      ],
-      "textures": [],
-      "state": "AB",
-      "area": "area.johnR.final_assembly",
-      "sources": [
-        "S106",
-        "estimate"
-      ],
-      "photoRefs": [
-        "R023"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
-      "origin": "plant origin (geometry in plant coordinates)",
-      "instances": 1,
-      "bytes": 7720,
-      "notes": "John R Street surface from the facade plane to the street's east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1's env.wall.bay_4storey roof at 59 ft (reported).",
-      "lightmapUV2": {
-        "atlasPx": 1024,
-        "islands": 2,
-        "texelsPerMetre": 4.38,
-        "uvCoverage": 0.2768,
-        "minPadPx": 2,
-        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true,
@@ -3248,6 +3248,54 @@
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
+      "id": "mach.chassis.drain_box",
+      "file": "assets/mach/mach.chassis.drain_box.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.3048,
+          0,
+          -0.2286
+        ],
+        "max": [
+          0.3048,
+          0.0063,
+          0.2286
+        ]
+      },
+      "triangles": [
+        144,
+        144,
+        60
+      ],
+      "textures": [],
+      "materials": [
+        "mat.cast_iron",
+        "mat.hole_dark"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "drain box",
+          "value": "cast-iron grated box 24 x 18 in, top flush with the floor",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S106 p.672 plan: 'Drain' marks past the starter (dossier sec.1.3, s about 372 ft; sec.5 'small boxes past the starter (plan)', low). Purpose assumed (radiator water spilled at op 44); size ESTIMATE"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Floor drain past the motor-starting drive: cast frame and grate flush with the floor (top 0.25 in above it). Origin at floor level at the centre; +X along the line.",
+      "lodNote": "lod2 is 42 % of lod0 (60 of 144 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "bytesRaw": 28420,
+      "bytes": 9688,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
       "id": "mach.chassis.drive.l13",
       "file": "assets/mach/mach.chassis.drive.l13.glb",
       "class": "mach",
@@ -3481,6 +3529,69 @@
       },
       "bytes": 86268,
       "bytesRaw": 177752,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "mach.chassis.exhaust_hood",
+      "file": "assets/mach/mach.chassis.exhaust_hood.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.5461,
+          0,
+          -0.5359
+        ],
+        "max": [
+          0.5461,
+          3.6576,
+          0.2667
+        ]
+      },
+      "triangles": [
+        332,
+        216,
+        48
+      ],
+      "textures": [],
+      "materials": [
+        "mat.pipe_painted",
+        "mat.sheet_steel",
+        "mat.steel_rolled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R014",
+        "R018"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "exhaust hood and hose",
+          "value": "sheet-steel hood 40 x 18 x 60 in on a pipe frame, a 10-in stack to the slab, a 2.5-in flexible hose from the hood to the floor beside the line",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 p.150 op 44: two men 'lift rear wheels off starting friction-wheels and attach exhaust hose'; p.147 caption (R014): 'The figure at the right is handling the exhaust hose'. Hood form from R018 (LoC print 197: a sheet-metal box on a pipe frame beside a chassis on floor friction rollers, a vertical duct to the ceiling, a hose looping to the car): R018's date (late 1913 to early 1914) and room are uncertain, so the hood on these lines is an ESTIMATE, low. Sizes by proportion to the men and the 30-in wheels on R018"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Exhaust hood with its stack and a flexible hose, block level, beside the motor-starting drive. Origin at floor level under the hood centre; +X along the line (travel), the hose side (+Y) towards the line. The hose lies in its rest pose; socket 'hose_end' is its free end on the floor, 'hose_inlet' the hood side, for a runtime that moves the end to a car's tail pipe (part.chassis stages: the pipe ends 10 in ahead of the rear axle, 11 in right of the centre line, 16.5 in above the ground on wheels).",
+      "lodNote": "lod2 is 14 % of lod0 (48 of 332 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 4,
+        "texelsPerMetre": 10.69,
+        "uvCoverage": 0.1962,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 104,
+        "pass": true
+      },
+      "bytesRaw": 57320,
+      "bytes": 34116,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -3827,6 +3938,57 @@
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
+      "id": "mach.chassis.line_shaft",
+      "file": "assets/mach/mach.chassis.line_shaft.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -1.524,
+          3.1369,
+          -0.0889
+        ],
+        "max": [
+          1.524,
+          3.3147,
+          0.0889
+        ]
+      },
+      "triangles": [
+        80,
+        56,
+        20
+      ],
+      "textures": [],
+      "materials": [
+        "mat.cast_iron",
+        "mat.steel_machined"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R016",
+        "R017"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "line shaft",
+          "value": "Ø 2.4375 in shaft in 10-ft lengths at 127 in (the drive casings' pulley head, 12 ft ceiling), drop hangers to the slab soffit, flange couplings",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R016 and R017 show overhead line shafting with spoked pulleys and drop hangers under the slab at the drive end (dossier sec.5 'Overhead line shafting and pulleys at the drive end', medium); S001 p.148 caption: casings 'enclosing the chain-driving belt' from the shaft down to the line. Diameter as the slice 1 line shaft (mach.shafting.line_shaft.20ft, estimate); height = the drive asset's shaft_pulley socket so the shaft runs through the three casing heads. Where this shaft takes its power is not shown in a plate I can resolve (R017: a dark box hung under the slab, perhaps a motor): not built"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "One 10-ft length of line shaft. Local +X along the shaft; origin at floor level under the length's centre; the shaft at 127 in, a flange coupling at the +X end. Instance scale along X fits a run (any factor: the shaft is plain). Hangers are separate (mach.chassis.shaft_hanger). Socket 'shaft' = shaft centre.",
+      "lodNote": "lod2 is 25 % of lod0 (20 of 80 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "bytesRaw": 13156,
+      "bytes": 10836,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
       "id": "mach.chassis.platform.bent",
       "file": "assets/mach/mach.chassis.platform.bent.glb",
       "class": "mach",
@@ -4024,6 +4186,83 @@
       },
       "bytes": 51372,
       "bytesRaw": 148524,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "mach.chassis.radiator_platform.narrow",
+      "file": "assets/mach/mach.chassis.radiator_platform.narrow.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -2.1336,
+          0,
+          -0.7925
+        ],
+        "max": [
+          2.2352,
+          2.4574,
+          0.7925
+        ]
+      },
+      "triangles": [
+        1020,
+        956,
+        324
+      ],
+      "textures": [],
+      "materials": [
+        "mat.pipe_painted",
+        "mat.steel_rolled",
+        "mat.wood_oiled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R012",
+        "R013"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "radiator landing between the lines",
+          "value": "deck 24 x 168 in at 60 in on six posts, railings both sides, ladder at the north end, a short cantilevered slide to each neighbouring line ending at 36 in, 18 in out from the deck edge (no foot post: the chassis there run on their wheels)",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S106 p.672 (plant.json finalAssembly.platforms.radiator.landings): two landings 14 ft long and about 2 ft wide north of the radiator platform's north bar, one between Lines 1 and 2 (X 807) and one about 5 ft west of Line 3 (X 783.9). Deck height as mach.chassis.radiator_platform (estimate, G13); slides from R012 (form). Between Lines 1 and 2 the wheeled chassis leave 7 ft between their hubs: the landing is set midway (X 806.67) with 30 in clear each side"
+        },
+        {
+          "name": "radiator platform",
+          "value": "raised deck 96 x 60 in at 60 in on four posts, railing, ladder; an inclined slide of two timber runners from the deck edge down to 36 in beside the line",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S106 p.672 (two radiator platforms with the radiator conveyor from the west); R012 (inclined slide from the platform down to the line; 'Applying Radiator to Chassis, looking southward, showing radiator platform'); R013 taken from a platform (lens about 10 ft, dossier sec.4 and sec.6). Sizes ESTIMATES (gap G13)"
+        },
+        {
+          "name": "radiator",
+          "value": "core 20 x 22 in, 4 in deep; brass shell with top tank 4.5 in; overall 29 in high",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: brass radiator of the 1913/14 car (period general knowledge); height against the front wheel on R016 and R017 (top a little over 1.5 wheel diameters above the ground)"
+        }
+      ],
+      "dimensionsEstimated": "3 of 3",
+      "notes": "Narrow radiator landing for the gap between Lines 1 and 2. Origin at floor level under the deck centre; +X along the lines (travel), ladder at the +X (north) end. Slides: '_l' leaves the +Y edge, '_r' the -Y edge, at x = +-24 in. Sockets slot_00..05 = radiator places on the deck (part.model_t.radiator origin), slide_top_l/r and slide_foot_l/r = a radiator's path. Built, not placed (placement is the frontend's: suggested X 806.67, s about 286.5 ft, between the plan's landing marks s 279.4-293.6).",
+      "lodNote": "lod2 is 32 % of lod0 (324 of 1020 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 34,
+        "texelsPerMetre": 9.52,
+        "uvCoverage": 0.0706,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 220,
+        "pass": true
+      },
+      "bytes": 64284,
+      "bytesRaw": 197700,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4438,6 +4677,203 @@
       },
       "bytes": 90236,
       "bytesRaw": 227112,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "mach.chassis.shaft_hanger",
+      "file": "assets/mach/mach.chassis.shaft_hanger.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.127,
+          3.1394,
+          -0.1524
+        ],
+        "max": [
+          0.127,
+          3.6576,
+          0.1524
+        ]
+      },
+      "triangles": [
+        92,
+        92,
+        60
+      ],
+      "textures": [],
+      "materials": [
+        "mat.brass",
+        "mat.cast_iron"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R016",
+        "R017"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "line shaft",
+          "value": "Ø 2.4375 in shaft in 10-ft lengths at 127 in (the drive casings' pulley head, 12 ft ceiling), drop hangers to the slab soffit, flange couplings",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R016 and R017 show overhead line shafting with spoked pulleys and drop hangers under the slab at the drive end (dossier sec.5 'Overhead line shafting and pulleys at the drive end', medium); S001 p.148 caption: casings 'enclosing the chain-driving belt' from the shaft down to the line. Diameter as the slice 1 line shaft (mach.shafting.line_shaft.20ft, estimate); height = the drive asset's shaft_pulley socket so the shaft runs through the three casing heads. Where this shaft takes its power is not shown in a plate I can resolve (R017: a dark box hung under the slab, perhaps a motor): not built"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Drop hanger for mach.chassis.line_shaft: a cast yoke from a plate on the slab soffit (144 in) down to a bearing box at the shaft. Local +X along the shaft; origin at floor level under the bearing. Socket 'shaft'.",
+      "lodNote": "lod2 is 65 % of lod0 (60 of 92 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "bytesRaw": 20824,
+      "bytes": 9048,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "mach.chassis.side_press",
+      "file": "assets/mach/mach.chassis.side_press.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.7143,
+          0,
+          -0.5461
+        ],
+        "max": [
+          0.762,
+          3.2265,
+          0.381
+        ]
+      },
+      "triangles": [
+        628,
+        472,
+        172
+      ],
+      "textures": [],
+      "materials": [
+        "mat.belt_canvas",
+        "mat.cast_iron",
+        "mat.steel_machined",
+        "mat.steel_rolled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R010"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "side-line press",
+          "value": "C-frame (gap) flywheel press: base 34 x 28 in, bed 36 in, crown 96 in; flywheel 44 in dia on the right side, axis across, centre 84 in; open leather belt 4 in up to a 24-in pulley on the line shaft at 127 in; foot treadle",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 p.142 op 1 ('one press man and two chassis-frame handlers. Fix mud-guard brackets, 5 on each side, to the chassis frame'), p.142-144 (one press per two main lines, 'two presses and 18 men' for three); R010 (S001 leaf 164 lower: 'Press Operator Fixing Fender and Run-Board Brackets', a large flywheel press about 1.5 times a man's height, the flywheel at the top). Sizes ESTIMATES by proportion to the men (5.6 ft) on R010; belt drive from overhead shafting assumed (period practice; R010 shows no motor)"
+        },
+        {
+          "name": "side-line position and length",
+          "value": "two side lines, 90 ft, X 761 and 752, Y 330 to 240",
+          "unit": "ft",
+          "source": "estimate",
+          "reason": "world/layout/chassis_B.json transports chassis.B.side1/2 (gap G9: not on the p.672 plan; estimate, low). The pieces follow that polyline"
+        }
+      ],
+      "dimensionsEstimated": "2 of 2",
+      "notes": "Bracket press at the north end of a side line, block level. Origin at floor level under the bed centre; +X = the front (die opening, where the frame rail is presented and the press man stands), flywheel on the +Y side. Sockets: 'feed' (bed top), 'operator' (the press man's floor point), 'shaft' (where the line shaft passes along local Y, at 127 in: put mach.chassis.line_shaft and a mach.shafting.pulley.d24 there).",
+      "lodNote": "lod2 is 27 % of lod0 (172 of 628 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 16,
+        "texelsPerMetre": 13.43,
+        "uvCoverage": 0.1606,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 146,
+        "pass": true
+      },
+      "bytesRaw": 100824,
+      "bytes": 49248,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "mach.chassis.side_track",
+      "file": "assets/mach/mach.chassis.side_track.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -1.2299,
+          0,
+          -0.4572
+        ],
+        "max": [
+          1.2192,
+          0.6096,
+          0.4572
+        ]
+      },
+      "triangles": [
+        1308,
+        264,
+        144
+      ],
+      "textures": [],
+      "materials": [
+        "mat.steel_rolled",
+        "mat.wood_oiled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R009",
+        "R010"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "rail top (frame seat)",
+          "value": 24,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: R009 (S001 leaf 164 upper, 'Mounting Chassis Frames on Springs') shows the frames worked on a low timber bench, its top at about the upper thigh of the standing men, about 24-30 in; 24 in taken so the frame top (28 in) is at a bent man's hands and so it equals the runtime's side-line seat (world/src/chassisLayout.ts SIDE_SEAT_FT 2.0, itself an estimate). Confidence low"
+        },
+        {
+          "name": "side-line track",
+          "value": "two timber stringers 4 x 6 in capped by 2 x 2 in steel angles at 30 in centres under the frame's side rails; a timber trestle every 8 ft; a chain between the rails, top strand 2 in below the rail top, return strand on the lower tie",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 p.141 caption (leaf 164): 'the north end of the chain-driven chassis-and-springs assembling line, on which the chassis frames are carried to the south'; p.142 ops 1-2 'on a side line, work moving from north to south' (ops 2: 'On moving line fix rear spring'). Form ESTIMATE (R009: timber bench construction); gauge set by the 32-in frame (itself an estimate). Note: the layout file and the simulation call the side line a hand slide (chassis_B.json kind 'hand_slide'); S001 says chain-driven. The chain is drawn, static"
+        },
+        {
+          "name": "side-line position and length",
+          "value": "two side lines, 90 ft, X 761 and 752, Y 330 to 240",
+          "unit": "ft",
+          "source": "estimate",
+          "reason": "world/layout/chassis_B.json transports chassis.B.side1/2 (gap G9: not on the p.672 plan; estimate, low). The pieces follow that polyline"
+        }
+      ],
+      "dimensionsEstimated": "3 of 3",
+      "notes": "One 8-ft piece of the side-line track (ops 1-2, frames with brackets and springs). Local +X along the line, origin at floor level on the line axis; the piece is symmetric end to end. Socket 'frame_seat' = rail top on the axis (24 in): put a frame stage's socket 'frame_seat' there. Instance scale along X may absorb +-10 %. A frame at stage 'springs' has its spring eyes 2.5-3.8 in below the frame underside where the springs cross the rails (both springs are wider than the rail gauge): they pass through the rail caps by up to 3.8 in at that stage only (the unit then leaves for the transfer stack).",
+      "lodNote": "lod2 is 11 % of lod0 (144 of 1308 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 6,
+        "texelsPerMetre": 22.55,
+        "uvCoverage": 0.1328,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 570,
+        "pass": true
+      },
+      "bytesRaw": 150332,
+      "bytes": 60144,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5894,8 +6330,8 @@
       },
       "triangles": [
         2852,
-        1940,
-        698
+        1020,
+        188
       ],
       "textures": [],
       "materials": [
@@ -5966,10 +6402,9 @@
         }
       ],
       "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 4 of 12 of State B, milestone 'axles' (shown after chassis.B.op03 ends): frame, brackets, springs, axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 24 % of lod0 (698 of 2852 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 125768,
-      "bytesRaw": 313000,
+      "notes": "Chassis stage 4 of 12 of State B, milestone 'axles' (shown after chassis.B.op03 ends): frame, brackets, springs, axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 97456,
+      "bytesRaw": 233964,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5990,8 +6425,8 @@
       },
       "triangles": [
         276,
-        276,
-        180
+        180,
+        60
       ],
       "textures": [],
       "materials": [
@@ -6059,10 +6494,10 @@
         }
       ],
       "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 2 of 12 of State B, milestone 'brackets' (shown after chassis.B.op01 ends): frame, brackets, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 65 % of lod0 (180 of 276 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 16484,
-      "bytesRaw": 54692,
+      "notes": "Chassis stage 2 of 12 of State B, milestone 'brackets' (shown after chassis.B.op01 ends): frame, brackets, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "lodNote": "Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, motor, dash, axles, springs, tank, guards, radiator while the stage stays within 36 % of lod0; lod2 = far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, brackets) are boxes already and cannot reach the 8 % guide.",
+      "bytes": 19260,
+      "bytesRaw": 41464,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6083,8 +6518,8 @@
       },
       "triangles": [
         4880,
-        3372,
-        1142
+        1694,
+        394
       ],
       "textures": [],
       "materials": [
@@ -6186,10 +6621,10 @@
         }
       ],
       "dimensionsEstimated": "7 of 10",
-      "notes": "Chassis stage 8 of 12 of State B, milestone 'dash' (shown after chassis.B.op18 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 23 % of lod0 (1142 of 4880 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 215848,
-      "bytesRaw": 536888,
+      "notes": "Chassis stage 8 of 12 of State B, milestone 'dash' (shown after chassis.B.op18 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "lodNote": "Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, motor, dash, axles, springs, tank, guards, radiator while the stage stays within 36 % of lod0; lod2 = far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, brackets) are boxes already and cannot reach the 8 % guide.",
+      "bytes": 168472,
+      "bytesRaw": 403572,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6210,8 +6645,8 @@
       },
       "triangles": [
         132,
-        132,
-        108
+        108,
+        60
       ],
       "textures": [],
       "materials": [
@@ -6279,10 +6714,10 @@
         }
       ],
       "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 1 of 12 of State B, milestone 'frame' (shown after nothing: the frame as it reaches op 1): frame, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 82 % of lod0 (108 of 132 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 11656,
-      "bytesRaw": 30316,
+      "notes": "Chassis stage 1 of 12 of State B, milestone 'frame' (shown after nothing: the frame as it reaches op 1): frame, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "lodNote": "Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, motor, dash, axles, springs, tank, guards, radiator while the stage stays within 36 % of lod0; lod2 = far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, brackets) are boxes already and cannot reach the 8 % guide.",
+      "bytes": 14416,
+      "bytesRaw": 26300,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6303,8 +6738,8 @@
       },
       "triangles": [
         3140,
-        2148,
-        794
+        1116,
+        268
       ],
       "textures": [],
       "materials": [
@@ -6382,10 +6817,10 @@
         }
       ],
       "dimensionsEstimated": "4 of 7",
-      "notes": "Chassis stage 5 of 12 of State B, milestone 'front_guards' (shown after chassis.B.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 25 % of lod0 (794 of 3140 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 137152,
-      "bytesRaw": 344684,
+      "notes": "Chassis stage 5 of 12 of State B, milestone 'front_guards' (shown after chassis.B.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "lodNote": "Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, motor, dash, axles, springs, tank, guards, radiator while the stage stays within 36 % of lod0; lod2 = far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, brackets) are boxes already and cannot reach the 8 % guide.",
+      "bytes": 106572,
+      "bytesRaw": 259508,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6406,8 +6841,8 @@
       },
       "triangles": [
         4436,
-        3096,
-        1058
+        1586,
+        356
       ],
       "textures": [],
       "materials": [
@@ -6502,10 +6937,10 @@
         }
       ],
       "dimensionsEstimated": "6 of 9",
-      "notes": "Chassis stage 7 of 12 of State B, milestone 'motor' (shown after chassis.B.op10 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 24 % of lod0 (1058 of 4436 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 195948,
-      "bytesRaw": 492144,
+      "notes": "Chassis stage 7 of 12 of State B, milestone 'motor' (shown after chassis.B.op10 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "lodNote": "Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, motor, dash, axles, springs, tank, guards, radiator while the stage stays within 36 % of lod0; lod2 = far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, brackets) are boxes already and cannot reach the 8 % guide.",
+      "bytes": 152328,
+      "bytesRaw": 369876,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6526,8 +6961,8 @@
       },
       "triangles": [
         5048,
-        3492,
-        1214
+        1814,
+        420
       ],
       "textures": [],
       "materials": [
@@ -6636,10 +7071,10 @@
         }
       ],
       "dimensionsEstimated": "8 of 11",
-      "notes": "Chassis stage 9 of 12 of State B, milestone 'muffler' (shown after chassis.B.op19 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 24 % of lod0 (1214 of 5048 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 223704,
-      "bytesRaw": 555876,
+      "notes": "Chassis stage 9 of 12 of State B, milestone 'muffler' (shown after chassis.B.op19 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "lodNote": "Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, motor, dash, axles, springs, tank, guards, radiator while the stage stays within 36 % of lod0; lod2 = far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, brackets) are boxes already and cannot reach the 8 % guide.",
+      "bytes": 175300,
+      "bytesRaw": 420024,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6660,8 +7095,8 @@
       },
       "triangles": [
         5096,
-        3540,
-        1238
+        1814,
+        444
       ],
       "textures": [],
       "materials": [
@@ -6777,10 +7212,10 @@
         }
       ],
       "dimensionsEstimated": "9 of 12",
-      "notes": "Chassis stage 10 of 12 of State B, milestone 'pans' (shown after chassis.B.op30 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 24 % of lod0 (1238 of 5096 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 226896,
-      "bytesRaw": 564832,
+      "notes": "Chassis stage 10 of 12 of State B, milestone 'pans' (shown after chassis.B.op30 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "lodNote": "Stage LODs (mach-slice2b): lod1 = every component at its own lod2, raised to lod1 in the order wheels, motor, dash, axles, springs, tank, guards, radiator while the stage stays within 36 % of lod0; lod2 = far meshes (boxes, 6-8 sided cylinders, one ring and disc per wheel). Small early stages (frame, brackets) are boxes already and cannot reach the 8 % guide.",
+      "bytes": 177428,
+      "bytesRaw": 425620,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6801,8 +7236,8 @@
       },
       "triangles": [
         10440,
-        6116,
-        1866
+        3746,
+        708
       ],
       "textures": [],
       "materials": [
@@ -6927,10 +7362,9 @@
         }
       ],
       "dimensionsEstimated": "10 of 13",
-      "notes": "Chassis stage 12 of 12 of State B, milestone 'radiator' (shown after chassis.B.op38 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestones 'started' (op 44) and 'driven_off' (op 45).",
-      "lodNote": "lod2 is 18 % of lod0 (1866 of 10440 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 375976,
-      "bytesRaw": 949656,
+      "notes": "Chassis stage 12 of 12 of State B, milestone 'radiator' (shown after chassis.B.op38 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestones 'started' (op 44) and 'driven_off' (op 45). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 305524,
+      "bytesRaw": 752536,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -6951,8 +7385,8 @@
       },
       "triangles": [
         1496,
-        1080,
-        252
+        348,
+        84
       ],
       "textures": [],
       "materials": [
@@ -7021,10 +7455,9 @@
         }
       ],
       "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 3 of 12 of State B, milestone 'springs' (shown after chassis.B.op02 ends): frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 17 % of lod0 (252 of 1496 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 53632,
-      "bytesRaw": 154656,
+      "notes": "Chassis stage 3 of 12 of State B, milestone 'springs' (shown after chassis.B.op02 ends): frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 40832,
+      "bytesRaw": 109016,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -7045,8 +7478,8 @@
       },
       "triangles": [
         3604,
-        2364,
-        854
+        1292,
+        288
       ],
       "textures": [],
       "materials": [
@@ -7133,10 +7566,9 @@
         }
       ],
       "dimensionsEstimated": "5 of 8",
-      "notes": "Chassis stage 6 of 12 of State B, milestone 'tank' (shown after chassis.B.op08 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 24 % of lod0 (854 of 3604 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 156672,
-      "bytesRaw": 382356,
+      "notes": "Chassis stage 6 of 12 of State B, milestone 'tank' (shown after chassis.B.op08 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 123428,
+      "bytesRaw": 292488,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -7157,8 +7589,8 @@
       },
       "triangles": [
         10232,
-        5940,
-        1782
+        3662,
+        684
       ],
       "textures": [],
       "materials": [
@@ -7275,10 +7707,9 @@
         }
       ],
       "dimensionsEstimated": "9 of 12",
-      "notes": "Chassis stage 11 of 12 of State B, milestone 'wheels' (shown after chassis.B.op33 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 17 % of lod0 (1782 of 10232 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 363808,
-      "bytesRaw": 916580,
+      "notes": "Chassis stage 11 of 12 of State B, milestone 'wheels' (shown after chassis.B.op33 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 295496,
+      "bytesRaw": 729056,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -7299,8 +7730,8 @@
       },
       "triangles": [
         1356,
-        860,
-        446
+        446,
+        104
       ],
       "textures": [],
       "materials": [
@@ -7366,10 +7797,9 @@
         }
       ],
       "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 1 of 4 of State A, milestone 'axles' (shown after chassis.A.op01 ends): axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 33 % of lod0 (446 of 1356 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 73224,
-      "bytesRaw": 162000,
+      "notes": "Chassis stage 1 of 4 of State A, milestone 'axles' (shown after chassis.A.op01 ends): axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 55388,
+      "bytesRaw": 116128,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -7390,8 +7820,8 @@
       },
       "triangles": [
         10440,
-        6116,
-        1866
+        3746,
+        708
       ],
       "textures": [],
       "materials": [
@@ -7512,10 +7942,9 @@
         }
       ],
       "dimensionsEstimated": "10 of 13",
-      "notes": "Chassis stage 4 of 4 of State A, milestone 'components' (shown after chassis.A.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestone 'driven_off' (op 05). No body: it is dropped later.",
-      "lodNote": "lod2 is 18 % of lod0 (1866 of 10440 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 376048,
-      "bytesRaw": 949728,
+      "notes": "Chassis stage 4 of 4 of State A, milestone 'components' (shown after chassis.A.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestone 'driven_off' (op 05). No body: it is dropped later. Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 305600,
+      "bytesRaw": 752612,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -7536,8 +7965,8 @@
       },
       "triangles": [
         2852,
-        1940,
-        698
+        1020,
+        188
       ],
       "textures": [],
       "materials": [
@@ -7604,10 +8033,9 @@
         }
       ],
       "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 2 of 4 of State A, milestone 'frame' (shown after chassis.A.op02 ends): axle_front, axle_rear, frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 24 % of lod0 (698 of 2852 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 126244,
-      "bytesRaw": 313640,
+      "notes": "Chassis stage 2 of 4 of State A, milestone 'frame' (shown after chassis.A.op02 ends): axle_front, axle_rear, frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 98008,
+      "bytesRaw": 234604,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -7628,8 +8056,8 @@
       },
       "triangles": [
         7988,
-        4340,
-        1242
+        2604,
+        428
       ],
       "textures": [],
       "materials": [
@@ -7698,10 +8126,9 @@
         }
       ],
       "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 3 of 4 of State A, milestone 'wheels' (shown after chassis.A.op03 ends): axle_front, axle_rear, frame, brackets, springs, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up).",
-      "lodNote": "lod2 is 16 % of lod0 (1242 of 7988 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 265828,
-      "bytesRaw": 667368,
+      "notes": "Chassis stage 3 of 4 of State A, milestone 'wheels' (shown after chassis.A.op03 ends): axle_front, axle_rear, frame, brackets, springs, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 216284,
+      "bytesRaw": 535300,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {

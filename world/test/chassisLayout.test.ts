@@ -10,6 +10,8 @@ import { loadPlant } from "../src/layout";
 import { johnRDerived, lineToPlant } from "../src/johnR";
 import {
   CHASSIS_LAYOUT, FT, chainOffsetM, CHAIN_PITCH_M, lineHardware, lineOf, roomHardware, stageAssetId, stageAssetIds, stationBoxes, unitPlace, polylineAt,
+  CASING_HALF_FT, DRIVE_PULLEY_EAST_FT, HOOD_EAST_FT, PULLEY_D24_CENTRE_FT, SHAFT_LEN_FT, SHAFT_Z_FT, SIDE_PRESS_BEYOND_FT, SIDE_SEAT_FT, SIDE_TRACK_FT,
+  driveEndHardware, sideLineHardware, starterEndHardware,
 } from "../src/chassisLayout";
 import { createSim } from "../../sim/src/index";
 import { loadScenarioFiles, SCENARIO_DIR } from "../../sim/node/files";
@@ -146,5 +148,64 @@ describe("chain offset", () => {
     expect(chainOffsetM(0)).toBe(0);
     expect(chainOffsetM(CHAIN_PITCH_M * 3 + 0.01)).toBeCloseTo(0.01, 9);
     expect(chainOffsetM(-0.01)).toBeCloseTo(CHAIN_PITCH_M - 0.01, 9);
+  });
+});
+
+describe("side lines, drive end and starter end (mach-slice2b)", () => {
+  type Dim = { name: string; value: unknown; unit?: string };
+  const entry = (id: string) => (manifest.assets as { id: string; dimensions?: Dim[] }[]).find((a) => a.id === id);
+
+  it("side-line track pieces cover each side line end to end at the frames' seat height", () => {
+    const seat = entry("mach.chassis.side_track")?.dimensions?.find((x) => x.name === "rail top (frame seat)");
+    expect(seat?.unit).toBe("in");
+    expect(Number(seat?.value) / 12).toBeCloseTo(SIDE_SEAT_FT, 9);
+    const hw = sideLineHardware();
+    for (const t of CHASSIS_LAYOUT.transports.filter((x) => x.kind === "hand_slide")) {
+      const pieces = hw.filter((h) => h.asset === "mach.chassis.side_track" && Math.abs(h.X - t.path[0].X) < 1e-6);
+      const L = Math.abs(t.path[t.path.length - 1].Y - t.path[0].Y);
+      expect(pieces.length).toBe(Math.round(L / SIDE_TRACK_FT));
+      const covered = pieces.reduce((s, p) => s + SIDE_TRACK_FT * (p.sx ?? 1), 0);
+      expect(covered).toBeCloseTo(L, 6);
+      for (const p of pieces) expect(Math.abs((p.sx ?? 1) - 1)).toBeLessThan(0.1);
+      const press = hw.find((h) => h.asset === "mach.chassis.side_press" && Math.abs(h.X - t.path[0].X) < 1e-6)!;
+      expect(press.Y).toBeCloseTo(t.path[0].Y + SIDE_PRESS_BEYOND_FT, 6); // north of the entry end (work runs south)
+      expect(press.rotZ).toBeCloseTo(-90, 6); // front towards the line
+    }
+    const pulleys = hw.filter((h) => h.asset === "mach.shafting.pulley.d24");
+    expect(pulleys.length).toBe(2);
+    for (const p of pulleys) expect(p.Z + PULLEY_D24_CENTRE_FT).toBeCloseTo(SHAFT_Z_FT, 9);
+  });
+
+  it("the drive-end shaft runs through every casing head, below the slab, hangers clear of the casings", () => {
+    const hw = driveEndHardware(d);
+    const shafts = hw.filter((h) => h.asset === "mach.chassis.line_shaft");
+    const Y = d.southEndY + CHASSIS_LAYOUT.rails.overall.ft;
+    const x0 = Math.min(...shafts.map((s) => s.X - (SHAFT_LEN_FT * (s.sx ?? 1)) / 2));
+    const x1 = Math.max(...shafts.map((s) => s.X + (SHAFT_LEN_FT * (s.sx ?? 1)) / 2));
+    for (const x of d.lineX) {
+      expect(x + DRIVE_PULLEY_EAST_FT).toBeGreaterThan(x0);
+      expect(x + DRIVE_PULLEY_EAST_FT).toBeLessThan(x1);
+    }
+    expect(x1).toBeLessThan(d.eastWallInner);
+    expect(SHAFT_Z_FT).toBeLessThan(d.clearHeight);
+    for (const s of shafts) expect(s.Y).toBeCloseTo(Y, 6);
+    const hangers = hw.filter((h) => h.asset === "mach.chassis.shaft_hanger");
+    expect(hangers.length).toBe(4);
+    // hanger plate 5 in either side of its centre along the shaft
+    for (const h of hangers) for (const x of d.lineX) expect(Math.abs(h.X - (x + DRIVE_PULLEY_EAST_FT))).toBeGreaterThan(CASING_HALF_FT + 5 / 12);
+  });
+
+  it("one exhaust hood and one drain box per line at the starter end, the hoods inside the east wall", () => {
+    const hw = starterEndHardware(d);
+    const hoods = hw.filter((h) => h.asset === "mach.chassis.exhaust_hood");
+    const drains = hw.filter((h) => h.asset === "mach.chassis.drain_box");
+    expect(hoods.map((h) => h.line)).toEqual([1, 2, 3]);
+    expect(drains.map((h) => h.line)).toEqual([1, 2, 3]);
+    for (const h of hoods) {
+      expect(h.X - d.lineX[h.line! - 1]).toBeCloseTo(HOOD_EAST_FT, 9);
+      expect(h.X + 9.75 / 12).toBeLessThanOrEqual(d.eastWallInner); // pipe frame corner
+      expect(h.Y - d.southEndY).toBeGreaterThan(CHASSIS_LAYOUT.starterSection.s.ft[1]);
+    }
+    for (const h of drains) expect(h.X).toBeCloseTo(d.lineX[h.line! - 1], 9);
   });
 });

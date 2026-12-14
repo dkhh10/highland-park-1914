@@ -53,7 +53,7 @@ async function main() {
   let n = 0;
   for (const e of man.assets) {
     if (!(e.generator ?? '').includes(GENERATOR_TAG)) continue;
-    if (only && !e.id.startsWith(only)) continue;
+    if (only && !only.split(',').some((p) => e.id.startsWith(p))) continue;
     const src = rawGlb(root, e.id);
     if (!existsSync(src)) throw new Error(`missing ${src}: run world/blender/${GENERATOR_TAG} first`);
     const doc = await io.read(src);
