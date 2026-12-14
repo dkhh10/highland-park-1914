@@ -1,7 +1,7 @@
 // Compiled, immutable model produced by the loader from a scenario + parameter tables.
 // All quantities are SI (m, s, m/s) or ms where noted; counts are integers.
 
-export type TransportKind = "bench" | "hand_slide" | "paced_chain";
+export type TransportKind = "bench" | "hand_slide" | "paced_chain" | "stationary_gang";
 export type IncompletePolicy = "line_stop" | "pass_on";
 
 export interface StationDef {
@@ -12,7 +12,8 @@ export interface StationDef {
   workers: number; // initial assignment
   mode: "team" | "parallel"; // team: all men on one unit, op time / min(n, maxMen); parallel: one unit per man (bench)
   maxMen: number; // team: most men who can usefully share one unit (divisor cap, from data); bench: 0 (unused)
-  role: "work" | "repair";
+  /** carrier (sim v0.6): the component carriers of a stationary_gang floor (no operations). */
+  role: "work" | "repair" | "carrier";
   atM: number; // paced_chain: start of the work zone along the line (m)
   zoneM: number; // paced_chain: length of the work zone (m)
   consumes: { buf: number; qty: number }[];
@@ -24,6 +25,24 @@ export interface StationDef {
   removed?: boolean;
   /** Live geometry only: id of the added segment that carries this station. */
   segment?: string;
+  /** stationary_gang work station (sim v0.6): men per gang (gangs = workers / crew, the rest join gangs). */
+  crew?: number;
+  /** stationary_gang work station (sim v0.6): one-man carrier trips that bring this step's components to a location. */
+  trips?: number;
+  /** stationary_gang carrier station (sim v0.6): handling time per trip (ms, normal time) and loaded walking speed (m/s). */
+  handlingMs?: number;
+  loadedMps?: number;
+}
+
+/** Floor of fixed assembly locations worked by moving gangs (transport kind stationary_gang, sim v0.6). */
+export interface FloorDef {
+  rows: number;
+  perRow: number; // locations per row
+  spacingM: number; // centre to centre along a row; location j of a row is at (j + 0.5) x spacing
+  walkMps: number; // unloaded walking speed (gangs between locations, carriers going back)
+  stockPerRow: number; // component stock places per row, evenly spaced: place k at (k + 0.5) x row length / n
+  stockOffsetM: number; // walk across from a stock place to the row of locations
+  carrier: number; // station index of the carriers, -1 = none (components need no trips)
 }
 
 export interface TransportDef {
@@ -43,6 +62,12 @@ export interface TransportDef {
   sideParam: string | null; // list parameter giving each work station's side, in line order
   /** Line-exit buffer (sim v0.5): a finished unit leaves the line only into a free place of it; -1 = none (leaves at once). */
   exitBuf: number;
+  /** hand_slide (sim v0.6): transfer buffer a unit leaving the last position goes into; it keeps its identity and is not completed. */
+  xferOut?: number;
+  /** paced_chain (sim v0.6): transfer buffer each chain slot takes its unit from (instead of creating one). */
+  xferIn?: number;
+  /** stationary_gang (sim v0.6): the floor; `stations` lists the steps (gang kinds) in order. */
+  floor?: FloorDef;
 }
 
 export interface BufferDef {
@@ -57,9 +82,10 @@ export interface BufferDef {
    * Parts buffers (sim v0.5): "line_entry" holds the line's base part (a transport's entry),
    * "station_stock" is consumed by stations (trough compartments, tray stocks), "line_exit" is
    * filled by the line exit and emptied by a removal supply (finished rack), "parts" otherwise.
-   * "wip" for WIP buffers.
+   * "wip" for WIP buffers; "transfer" (sim v0.6) for a WIP buffer between the exit of one line
+   * and the entry of others (units keep their identity across it).
    */
-  role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip";
+  role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip" | "transfer";
   /** Live geometry only (SimState.geo): the buffer was removed by removeSegment (index kept stable). */
   removed?: boolean;
 }
@@ -105,4 +131,6 @@ export interface Model {
   boundary: { start: "line.enter"; end: "line.exit" };
   /** Every parameter id the scenario references (for the sourcing check). */
   paramRefs: string[];
+  /** Stages of completeness (sim v0.6): a unit reaches stage `id` when operation `op` ends on it. Absent = none declared. */
+  milestones?: { id: string; op: string }[];
 }

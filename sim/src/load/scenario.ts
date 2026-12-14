@@ -7,7 +7,7 @@
 
 import { indexTables, type IndexedParam, type ParamTable } from "./params";
 import { toSI, type Dimension } from "./units";
-import type { BufferDef, IncompletePolicy, Model, StationDef, SupplyDef, TransportDef, PoolDef } from "../model/types";
+import type { BufferDef, FloorDef, IncompletePolicy, Model, StationDef, SupplyDef, TransportDef, PoolDef } from "../model/types";
 
 export class LoadError extends Error {
   constructor(public readonly scenarioId: string, public readonly errors: string[]) {
@@ -19,8 +19,8 @@ export class LoadError extends Error {
 export type Ref = { param: string };
 type Json = unknown;
 
-const IMPLEMENTED_KINDS = ["bench", "hand_slide", "paced_chain"];
-const DESIGNED_KINDS = ["stationary_gang", "carrier"]; // see docs/interfaces/notes_slice2_model.md
+const IMPLEMENTED_KINDS = ["bench", "hand_slide", "paced_chain", "stationary_gang"];
+const DESIGNED_KINDS = ["carrier"]; // see docs/interfaces/notes_slice2_model.md
 
 function isObj(v: Json): v is Record<string, Json> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -224,6 +224,12 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     // A line-exit buffer (sim v0.5, "fill": "line_exit") is filled by finished units only and
     // starts empty: an "initial" is refused rather than read (state the empty start in "basis").
     const exit = b.fill === "line_exit";
+    // A transfer buffer (sim v0.6) is a WIP buffer between the exit of one or more hand_slide lines
+    // and the entry of one or more paced chains; units keep their identity across it.
+    const xfer = b.transfer === true;
+    if (b.transfer !== undefined && !xfer) err(`${w}.transfer: only true is defined`);
+    if (xfer && kind !== "wip") err(`${w}.transfer: a transfer buffer is of kind "wip"`);
+    if (xfer && b.between !== undefined) err(`${w}.transfer: a transfer buffer has no "between"`);
     if (b.fill !== undefined && !exit) err(`${w}.fill: only "line_exit" is defined`);
     if (exit && kind !== "parts") err(`${w}.fill: a line-exit buffer is of kind "parts"`);
     if (exit && b.initial !== undefined) err(`${w}.initial: a line-exit buffer starts empty (finished units only enter it from the line); remove "initial"`);
@@ -242,7 +248,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
       capacity: num(b.capacity, "count", `${w}.capacity`, nonNegInt),
       initial: kind === "parts" && !exit ? num(b.initial, "count", `${w}.initial`, nonNegInt) : 0,
       between: null,
-      role: kind === "wip" ? "wip" : exit ? "line_exit" : "parts",
+      role: xfer ? "transfer" : kind === "wip" ? "wip" : exit ? "line_exit" : "parts",
     });
   });
   const bufIdx = (bid: Json, where: string, kind?: "parts" | "wip"): number => {
@@ -270,19 +276,32 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     if (DESIGNED_KINDS.includes(kind)) return err(`${w}: transport kind "${kind}" is designed but not implemented yet (slice 2; see docs/interfaces/notes_slice2_model.md)`);
     if (!IMPLEMENTED_KINDS.includes(kind)) return err(`${w}: unknown transport kind "${kind}"`);
     let entryBuf = -1;
-    if (!isObj(t.entry)) err(`${w}.entry: required: {"buffer": id} or {"source": "unlimited"}`);
+    let xferIn = -1;
+    if (!isObj(t.entry)) err(`${w}.entry: required: {"buffer": id}, {"source": "unlimited"} or {"transfer": id}`);
     else if (t.entry.source === "unlimited") entryBuf = -1;
-    else entryBuf = bufIdx(t.entry.buffer, `${w}.entry.buffer`, "parts");
+    else if (t.entry.transfer !== undefined) {
+      if (kind !== "paced_chain") err(`${w}.entry.transfer: only a paced_chain takes its units from a transfer buffer`);
+      xferIn = bufIdx(t.entry.transfer, `${w}.entry.transfer`, "wip");
+      if (xferIn >= 0 && buffers[xferIn].role !== "transfer") err(`${w}.entry.transfer: buffer "${buffers[xferIn].id}" needs "transfer": true`);
+    } else entryBuf = bufIdx(t.entry.buffer, `${w}.entry.buffer`, "parts");
     const def: TransportDef = {
       id: tid, idx: transports.length, kind: kind as TransportDef["kind"], stations: [], entryBuf,
       speedMps: 0, pitchM: 0, lengthM: 0, policy: null, toleranceM: 0, fallback: null, repair: -1, pushOp: null, sideParam: null,
       exitBuf: -1,
     };
+    if (xferIn >= 0) def.xferIn = xferIn;
+    basis(t.basis, `${w}.basis`);
     // optional (sim v0.5): the line-exit buffer finished units go into. "whenFull" states what
     // happens when it is full; the one rule implemented is that the line holds the unit (hand
     // slide: the last man is blocked; paced chain: the chain stops), a parameter valued "yes"
     // (e.g. magneto.both.stock.finished.last_man_blocks_when_full).
-    if (t.exit !== undefined) {
+    if (isObj(t.exit) && t.exit.transfer !== undefined) {
+      if (kind !== "hand_slide") err(`${w}.exit.transfer: only a hand_slide line puts its units into a transfer buffer`);
+      const bi = bufIdx(t.exit.transfer, `${w}.exit.transfer`, "wip");
+      if (bi >= 0 && buffers[bi].role !== "transfer") err(`${w}.exit.transfer: buffer "${buffers[bi].id}" needs "transfer": true`);
+      basis(t.exit.basis, `${w}.exit.basis`);
+      if (bi >= 0) def.xferOut = bi;
+    } else if (t.exit !== undefined) {
       if (kind === "bench") err(`${w}.exit: a line-exit buffer on a bench line is not implemented`);
       else if (!isObj(t.exit)) err(`${w}.exit: expected {"buffer": id, "whenFull": {"param": id}}`);
       else {
@@ -343,6 +362,20 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
         def.pushOp = pushOp;
       }
     }
+    if (kind === "stationary_gang") {
+      const floor: FloorDef = {
+        rows: num(t.rows, "count", `${w}.rows`, posInt),
+        perRow: num(t.locationsPerRow, "count", `${w}.locationsPerRow`, posInt),
+        spacingM: num(t.locationSpacing, "length", `${w}.locationSpacing`, positive),
+        walkMps: num(t.walkSpeed, "speed", `${w}.walkSpeed`, positive),
+        stockPerRow: num(t.stockPointsPerRow, "count", `${w}.stockPointsPerRow`, posInt),
+        stockOffsetM: num(t.stockOffset, "length", `${w}.stockOffset`, nonNeg),
+        carrier: -1,
+      };
+      def.floor = floor;
+      if (transports.some((x) => x.kind === "stationary_gang")) err(`${w}: one stationary_gang floor per scenario is implemented`);
+      if (t.exit !== undefined || t.zones !== undefined || t.push !== undefined) err(`${w}: exit, zones and push do not apply to a stationary_gang floor`);
+    }
     if (kind === "paced_chain") {
       def.speedMps = num(t.speed, "speed", `${w}.speed`, positive);
       def.pitchM = num(t.pitch, "length", `${w}.pitch`, positive);
@@ -383,8 +416,12 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     if (!isObj(s.position)) err(`${w}.position: required ({"line": transportId, ...})`);
     const ti = trIdx(pos.line, `${w}.position.line`);
     const tr = ti >= 0 ? transports[ti] : undefined;
-    const role = s.role === "repair" ? "repair" : "work";
-    if (s.role !== undefined && s.role !== "repair") err(`${w}.role: only "repair" is defined`);
+    const role = s.role === "repair" ? "repair" : s.role === "carrier" ? "carrier" : "work";
+    if (s.role !== undefined && s.role !== "repair" && s.role !== "carrier") err(`${w}.role: "repair" or "carrier"`);
+    const onFloor = tr?.kind === "stationary_gang";
+    if (role === "carrier" && tr && !onFloor) err(`${w}: carriers belong to a stationary_gang floor`);
+    if (role === "repair" && onFloor) err(`${w}: no repair station on a stationary_gang floor`);
+    if (role === "carrier" && Array.isArray(s.ops) && s.ops.length > 0) err(`${w}.ops: carriers do no operations (their trips are their work)`);
     const opIds = arr(s.ops, `${w}.ops`).map((o, j) => str(o, `${w}.ops[${j}]`));
     if (role === "work" && opIds.length === 0) err(`${w}.ops: a work station needs at least one operation`);
     for (const oid of opIds) {
@@ -393,7 +430,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
         ops[oid] = { id: oid, baseS };
       }
     }
-    const mode = tr?.kind === "bench" ? "parallel" : "team";
+    const mode = tr?.kind === "bench" || role === "carrier" ? "parallel" : "team";
     let maxMen = 0;
     if (mode === "team" && tr) {
       if (s.maxEffectiveMen !== undefined) maxMen = num(s.maxEffectiveMen, "count", `${w}.maxEffectiveMen`, posInt);
@@ -406,6 +443,14 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
       mode, maxMen,
       role, atM: 0, zoneM: 0, consumes: [], side: null, sideParam: null,
     };
+    if (onFloor && role === "work") {
+      def.crew = num(s.crew, "count", `${w}.crew`, posInt);
+      def.trips = num(s.carrierTrips, "count", `${w}.carrierTrips`, nonNegInt);
+      if (opIds.length !== 1) err(`${w}.ops: a gang step on a stationary_gang floor has exactly one operation`);
+    } else if (onFloor && role === "carrier") {
+      def.handlingMs = Math.round(num(s.handling, "time", `${w}.handling`, nonNeg) * 1000);
+      def.loadedMps = num(s.loadedSpeed, "speed", `${w}.loadedSpeed`, positive);
+    } else for (const k of ["crew", "carrierTrips", "handling", "loadedSpeed"]) if (s[k] !== undefined) err(`${w}.${k}: only for a stationary_gang floor`);
     if (tr?.kind === "paced_chain" && role === "work" && trZones[ti]) {
       if (pos.at !== undefined || pos.zone !== undefined) err(`${w}.position: at/zone are set by the line's "zones" layout; remove them`);
     } else if (tr?.kind === "paced_chain" && role === "work") {
@@ -433,6 +478,9 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
         if (tr.kind !== "paced_chain") err(`${w}: a repair station belongs to a paced_chain`);
         if (tr.repair >= 0) err(`${w}: transport "${tr.id}" already has a repair station`);
         tr.repair = def.idx;
+      } else if (role === "carrier") {
+        if (tr.floor && tr.floor.carrier >= 0) err(`${w}: transport "${tr.id}" already has a carrier station`);
+        if (tr.floor) tr.floor.carrier = def.idx;
       } else tr.stations.push(def.idx);
     }
   });
@@ -465,6 +513,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   for (const t of transports) {
     if (t.kind === "bench" && t.stations.length !== 1) err(`transport "${t.id}": a bench line has exactly one station (its workers are the benches)`);
     if (t.kind !== "bench" && t.stations.length === 0) err(`transport "${t.id}": no stations`);
+    if (t.floor) for (const si of t.stations) if ((stations[si].trips ?? 0) > 0 && t.floor.carrier < 0) err(`transport "${t.id}": station "${stations[si].id}" needs carrier trips but the floor has no carrier station`);
     if (t.kind === "paced_chain") {
       const pol = t.policy === "follow" ? t.fallback : t.policy;
       if (pol === "pass_on" && t.repair < 0) err(`transport "${t.id}": pass_on needs a station with "role": "repair" on this line`);
@@ -479,6 +528,12 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   bufRaw.forEach((b, i) => {
     if (!isObj(b) || b.kind !== "wip") return;
     const w = `buffers[${i}]`;
+    if (b.transfer === true) {
+      const def = buffers.find((x) => x.id === b.id);
+      if (def && !transports.some((t) => t.xferOut === def.idx)) err(`${w}: transfer buffer "${def.id}" is the exit of no hand_slide line`);
+      if (def && !transports.some((t) => t.xferIn === def.idx)) err(`${w}: transfer buffer "${def.id}" is the entry of no paced_chain`);
+      return;
+    }
     const bw = Array.isArray(b.between) ? b.between : [];
     const a = stations.findIndex((s) => s.id === bw[0]);
     const c = stations.findIndex((s) => s.id === bw[1]);
@@ -543,6 +598,21 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     pools.push({ id: pid, size: num(p.size, "count", `${w}.size`, nonNegInt) });
   });
 
+  // ---- milestones (sim v0.6): stages of completeness, each reached when an operation ends
+  let milestones: { id: string; op: string }[] | undefined;
+  if (scn.milestones !== undefined) {
+    milestones = [];
+    arr(scn.milestones, "milestones").forEach((x, i) => {
+      const w = `milestones[${i}]`;
+      if (!isObj(x)) return err(`${w}: expected {"id": name, "op": operation id}`);
+      const mid = str(x.id, `${w}.id`), op = str(x.op, `${w}.op`);
+      if (milestones!.some((y) => y.id === mid)) err(`${w}.id: duplicate milestone "${mid}"`);
+      if (milestones!.some((y) => y.op === op)) err(`${w}.op: operation "${op}" already ends another milestone`);
+      if (op && !stations.some((d) => d.ops.includes(op))) err(`${w}.op: no station does operation "${op}"`);
+      milestones!.push({ id: mid, op });
+    });
+  }
+
   for (const k of Object.keys(badRef)) if (badRef[k].n > 1) errors[badRef[k].at] += ` [referenced in ${badRef[k].n} places]`;
   if (errors.length > 0) throw new LoadError(id, errors);
 
@@ -554,5 +624,6 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     ops, stations, transports, buffers, supplies, pools,
     boundary: { start: "line.enter", end: "line.exit" },
     paramRefs: used,
+    ...(milestones ? { milestones } : {}),
   };
 }

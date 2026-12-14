@@ -14,10 +14,10 @@
 //     operation he is working on with its start and expected end time.
 
 import type { Model, StationDef } from "./types";
-import { routeStep, type ChainRt, type Job, type Phase, type SimState } from "./state";
+import { routeStep, type ChainRt, type FloorRt, type GangPhase, type Job, type Phase, type SimState } from "./state";
 import { segmentOfStation, segmentView } from "./geometry";
 import type {
-  BufferView, Layout, StationView, TransportView, UnitPlace, UnitView, ViewState, WorkerView, WorkerViewState, OpView,
+  BufferView, FloorLayout, FloorView, Layout, StationView, TransportView, UnitPlace, UnitView, ViewState, WorkerView, WorkerViewState, OpView,
 } from "../types";
 
 export const STATE_OF: Record<Phase, WorkerViewState> = { work: "working", done: "blocked", idle: "starved", wait_part: "waiting_part", rest: "resting" };
@@ -32,11 +32,81 @@ export function workerState(m: Model, s: SimState, w: number): WorkerViewState {
   const si = s.wk[w].st;
   if (si < 0) return "off";
   const d = m.stations[si];
+  if (s.floor && m.transports[d.line].kind === "stationary_gang") return floorWorkerState(m, s.floor, d, w);
   if (d.mode !== "team") return STATE_OF[s.wk[w].job.phase];
   const st = s.st[si];
   const eff = st.job.phase === "work" ? Math.min(st.workers.length, d.maxMen) : st.workers.length;
   const k = st.workers.indexOf(w);
   return k >= 0 && k < eff ? STATE_OF[st.job.phase] : "idle";
+}
+
+export const GANG_STATE: Record<GangPhase, WorkerViewState> = { idle: "starved", walk: "walking", wait_part: "waiting_part", work: "working", rest: "resting" };
+
+/** A man of a stationary_gang floor (sim v0.6): his gang's state (beyond maxEffectiveMen while it works: idle); a carrier walks on a trip. */
+function floorWorkerState(m: Model, fl: FloorRt, d: StationDef, w: number): WorkerViewState {
+  if (d.role === "carrier") {
+    const C = fl.carriers.find((x) => x.w === w);
+    return C && C.loc >= 0 ? "walking" : "starved";
+  }
+  const G = fl.gangs.find((x) => x.st === d.idx && x.men.includes(w));
+  if (!G) return "idle";
+  if (G.phase === "work" && G.men.indexOf(w) >= d.maxMen) return "idle";
+  return GANG_STATE[G.phase];
+}
+
+/** Gang ids: "<station>.g<n>", n = 1.. in gang order within the station. */
+export function gangIds(m: Model, fl: FloorRt): string[] {
+  const n: Record<string, number> = {};
+  return fl.gangs.map((G) => {
+    const id = m.stations[G.st].id;
+    n[id] = (n[id] ?? 0) + 1;
+    return `${id}.g${n[id]}`;
+  });
+}
+
+function floorLayout(m: Model, ti: number): FloorLayout | undefined {
+  const t = m.transports[ti], f = t.floor;
+  if (!f) return undefined;
+  const span = (f.perRow * f.spacingM) / f.stockPerRow;
+  const stockPlaces: { row: number; atM: number }[] = [];
+  for (let r = 0; r < f.rows; r++) for (let k = 0; k < f.stockPerRow; k++) stockPlaces.push({ row: r, atM: (k + 0.5) * span });
+  return {
+    rows: f.rows, locationsPerRow: f.perRow, spacingM: f.spacingM, stockPlaces, stockOffsetM: f.stockOffsetM,
+    steps: t.stations.map((si) => m.stations[si].id), carrierStation: f.carrier >= 0 ? m.stations[f.carrier].id : null,
+  };
+}
+
+function floorView(m: Model, s: SimState, fl: FloorRt): FloorView {
+  const t = m.transports[fl.tr], f = t.floor as NonNullable<typeof t.floor>;
+  const ids = gangIds(m, fl);
+  const atOf = (i: number) => ((i % f.perRow) + 0.5) * f.spacingM;
+  const steps = t.stations.map((si) => m.stations[si]);
+  return {
+    transport: t.id,
+    locations: fl.locs.map((L, i) => ({
+      index: i, row: Math.floor(i / f.perRow), atM: atOf(i), unit: L.u >= 0 ? L.u : null,
+      nextStep: L.stage < steps.length ? steps[L.stage].id : null,
+      gang: L.gang >= 0 ? ids[L.gang] : null,
+      kits: steps.map((d, k) => ({ step: d.id, delivered: L.kits[k], needed: d.trips ?? 0 })),
+    })),
+    gangs: fl.gangs.map((G, g) => ({
+      id: ids[g], station: m.stations[G.st].id, men: G.men.map((w) => s.wk[w].id), state: GANG_STATE[G.phase] as FloorView["gangs"][number]["state"],
+      location: G.loc >= 0 ? G.loc : null, row: G.row, atM: G.x,
+      from: G.phase === "walk" ? { row: G.fromRow, atM: G.fromX } : null,
+      startT: G.phase === "walk" || G.phase === "work" || G.phase === "rest" ? G.t0 : null,
+      endT: G.phase === "walk" || G.phase === "work" || G.phase === "rest" ? G.t1 : null,
+      unit: G.loc >= 0 && fl.locs[G.loc].u >= 0 ? fl.locs[G.loc].u : null,
+    })),
+    carriers: fl.carriers.map((C) => {
+      const busy = C.loc >= 0;
+      return {
+        worker: s.wk[C.w].id, state: busy ? "walking" as const : "starved" as const, location: busy ? C.loc : null,
+        row: busy ? Math.floor(C.loc / f.perRow) : null, stockAtM: busy ? C.stockX : null, atM: busy ? atOf(C.loc) : null,
+        startT: busy ? C.t0 : null, deliverT: busy ? C.td : null, endT: busy ? C.t1 : null,
+      };
+    }),
+    tripsWaiting: fl.trips.length / 2,
+  };
 }
 
 function odometer(c: ChainRt, now: number): number {
@@ -68,6 +138,9 @@ export function buildLayout(m: Model, s: SimState): Layout {
       followToleranceM: t.policy === "follow" ? t.toleranceM : null,
       followFallback: t.fallback,
       pushOp: t.pushOp,
+      ...(t.xferIn !== undefined ? { entryTransfer: m.buffers[t.xferIn].id } : {}),
+      ...(t.xferOut !== undefined ? { exitTransfer: m.buffers[t.xferOut].id } : {}),
+      ...(t.floor ? { floor: floorLayout(m, t.idx) } : {}),
     })),
     stations: m.stations.filter((d) => !d.removed).map((d) => {
       const tr = m.transports[d.line];
@@ -161,9 +234,32 @@ export function buildView(m: Model, s: SimState): ViewState {
 
   // ---- stations and workers
   const workers: WorkerView[] = s.wk.map((w) => ({ id: w.id, station: null, transport: null, state: "off", unit: null, op: null, following: false }));
+  const fl = s.floor;
+  const gIds = fl ? gangIds(m, fl) : [];
   const stations: StationView[] = m.stations.filter((d) => !d.removed).map((d) => {
     const st = s.st[d.idx];
     const tr = m.transports[d.line];
+    if (fl && tr.kind === "stationary_gang") {
+      // sim v0.6: men in gangs or carriers; units sit at locations (placed below)
+      for (const w of st.workers) {
+        const v = workers[w];
+        v.station = d.id;
+        v.transport = tr.id;
+        v.state = workerState(m, s, w);
+      }
+      fl.gangs.forEach((G, g) => {
+        if (G.st !== d.idx || G.phase !== "work") return;
+        const u = fl.locs[G.loc].u;
+        const op = { id: d.ops[0], startT: G.t0, endT: G.t1 };
+        G.men.forEach((w, k) => {
+          if (k >= d.maxMen) return;
+          workers[w].unit = u;
+          workers[w].op = op;
+        });
+        void gIds[g];
+      });
+      return { id: d.id, transport: tr.id, workers: st.workers.map((w) => s.wk[w].id), target: st.target, phase: null, unit: null, op: null, queue: [], holdingChain: false };
+    }
     const zoneEnd = d.atM + d.zoneM;
     const following = (u: number): boolean => {
       const p = u >= 0 ? place[u] : null;
@@ -231,13 +327,31 @@ export function buildView(m: Model, s: SimState): ViewState {
     };
   });
 
+  const locOf: Record<string, { index: number; row: number; atM: number }> = {};
+  if (fl) {
+    const t = m.transports[fl.tr], f = t.floor as NonNullable<typeof t.floor>;
+    const rowLen = f.perRow * f.spacingM;
+    fl.locs.forEach((L, i) => {
+      if (L.u < 0 || place[L.u] !== null) return;
+      const atM = ((i % f.perRow) + 0.5) * f.spacingM;
+      place[L.u] = { kind: "transport", transport: t.id, distanceM: atM, s: atM / rowLen };
+      locOf[String(L.u)] = { index: i, row: Math.floor(i / f.perRow), atM };
+    });
+  }
+
   // ---- units in process (the same places the conservation ledger scans)
   const units: UnitView[] = [];
+  const ms = m.milestones;
   for (const u of s.units) {
     const p = place[u.id];
     if (p === null) continue; // completed: no longer in the model
-    units.push({ id: u.id, transport: m.transports[u.ln].id, createdT: u.cr, place: p, incompleteOps: u.inc });
+    const v: UnitView = { id: u.id, transport: m.transports[u.ln].id, createdT: u.cr, place: p, incompleteOps: u.inc };
+    if (ms) v.stage = u.sg !== undefined ? ms[u.sg].id : null;
+    if (fl && Object.prototype.hasOwnProperty.call(locOf, String(u.id))) v.location = locOf[String(u.id)];
+    units.push(v);
   }
   const segments = s.geo.segments.map((x) => segmentView(m, s, x));
-  return { schema: "view/0.2", t: now, geometryVersion: s.geo.version, segments, units, workers, stations, transports, buffers };
+  const view: ViewState = { schema: "view/0.2", t: now, geometryVersion: s.geo.version, segments, units, workers, stations, transports, buffers };
+  if (fl) view.floor = floorView(m, s, fl);
+  return view;
 }

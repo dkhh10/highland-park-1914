@@ -8,7 +8,8 @@
 // checked against a chassis output (units per hour, shift or day, labour minutes per car, interval).
 // The author has read documents that state such outputs (docs/decisions.md D001, D003;
 // docs/research/chassis.md section 1; docs/research/d001_evidence.md seen in a search) and did not
-// use them; docs/research/kpi_evidence_chassis.md and eval_private/ were not opened. There is no
+// use them; the chassis KPI evidence note in docs/research and the private evaluation folder were
+// not opened. There is no
 // reconciliation step: the numbers this script writes are the numbers the model runs on.
 //
 // Method in one paragraph. Work content of each 1914 operation (State B) = the element actions its
