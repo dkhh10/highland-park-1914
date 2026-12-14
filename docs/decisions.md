@@ -3411,3 +3411,55 @@ cross neighbours' chests; wrists thin with a visible notch.
    vertices hidden under other garments may be measuring the wrong
    thing; the next pass reports visible-surface penetration beside it,
    and the budget question goes to Dennis only with that evidence.
+
+## D100: light pass 21 merged; the 1 px offset was shell geometry at 14 bits; the pale floor is exposure and unoccluded reflection (2026-12-14)
+
+**Merged** `light-pass21` (7cefd4f; pushed with `main` on Dennis's word
+before my checks on it had finished; they then passed). Checked by me
+on `main`: typecheck 0; vitest 700 passed, 4 skipped; check 1 82.4
+(60.4 neutral), check 3 99.7, check 7 100, leakage 0; lod_uv2 0 of 79;
+camera clearance OK. `check:photo`: curve 20 of 20; fixed points FAIL
+at R108 only (stale reference). R003 floor_near passes again.
+
+**Cause of the offset (agent; predicted and measured agree to 0.2
+px).** Not the camera: runtime and Blender agree to 0.006 mm and 0.01
+degrees. `pack_env.ts` stored the shell's positions at 14 bits, a 15.7
+mm grid on a 257 m mesh, while UV0 stayed exact, so boards slid by up
+to 1.55 px. Second, smaller: Blender took the field of view from a
+focal length rounded to 0.1 mm. Fixed: the shell keeps float
+positions; Blender uses `hfov_deg`; references R001, R003, R004
+re-rendered; a test guards shell precision. My D098 ruling 3 named the
+camera path on the agent's inference; that was wrong, and tracing
+before fixing is what found it.
+
+**Ruling on the re-stamped hash.** The agent wrote the repacked
+shell's SHA-256 into `shop_se.lightmap.json` without a rebake.
+Accepted: lightmap UVs are bit-identical at all 1,362 vertices,
+topology is the same, and the bake was made on the exact geometry, so
+the shipped shell now matches what was baked better than before. A
+hash in that file otherwise comes only from a bake.
+
+**Pale floor, diagnosis (agent).** Share of displayed value on the
+floor: probe specular 0.34 to 0.54, key light 0.24 to 0.38, baked
+diffuse 0.12 to 0.32. Colour-mode exposure keys on the near-field
+median, mostly floor in walking views, so the floor is lifted toward
+mid-grey whatever its albedo. Probe specular is 1.1 to 4.4 times the
+baked diffuse because it is not occluded. The blotches are low
+roughness patches, not the wear mask. Albedo is not the cause.
+
+**Rulings.**
+1. Pass 22: exposure keyed on incident light times a stated reference
+   reflectance (S336), probe specular occluded by the bake, floor
+   roughness sourced or marked estimate. No value fitted to a plate.
+2. Dennis repeated the mandate today ("go ahead with what makes most
+   sense") and asked why no agents were working. Answer and change:
+   only heavy work has to stay out of a performance measurement.
+   Agents are now launched at once and read and plan until a marker
+   file says the measurement is over. D093's rule stands in that form.
+3. Under the same mandate I take the men's approach as mine to decide,
+   short of downloads: one prototype head built a different way
+   (sculpt baked to normal map, proper eye, skin shading), shown
+   beside the current head in the runtime, before any pipeline change.
+4. Slice 2 does not start: CLAUDE.md section 2 ties it to slice 1's
+   gate and that section is frozen. Preparation inside phase 0's scope
+   does start: a slice 2 build dossier from held sources.
