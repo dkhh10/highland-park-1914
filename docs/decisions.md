@@ -3562,3 +3562,38 @@ from it from now on, with `kpi_evidence_chassis.md` (D101 item 4).
 - Ceiling: 12 ft clear (estimate, range 11 to 14); the John R ground
   storey in `plant.json` goes from 16 to 13 ft floor to floor, marked
   estimate.
+
+## D104: head prototype is clearly better close up; it goes into the pipeline after crowd r19 (2026-12-14)
+
+**Not merged yet.** Branch `head-proto` (b9933ae): one prototype head
+for body b1, behind `?headproto=1`, built from the CC0 MakeHuman face
+already in the repo with closed lips, separate eyeballs, lids that
+meet and shade the eye, a sculpt baked to a normal and AO map, painted
+brows and moustache. No download.
+
+**What I saw (pairs, lit runtime).** At 1.5 m: the current head has a
+slit eye with a bright rim and a notched mouth; the prototype has an
+eye with lid, iris and shadow, a fold beside the nose, a moustache. It
+reads as a man. At R108 the middle man's face is visibly better, the
+notch gone; the gain is smaller. The agent finds no meaningful
+difference at 8 m. Still a game face: smooth skin, poor ears. Next to
+the better face the hands now stand out: pale, flat, mitten-like.
+
+**Agent figures.** Triangles 1798 to 1796. Texture fetches per head
+fragment about 16 to 2, because the face no longer runs the garment
+shader. Two 512 px textures per body. One more draw and shadow draw
+per man unless the material is branched. Ablation at 1.5 m: no single
+map carries the gain; most of it is the geometry with real eyes.
+
+**Rulings.**
+1. D099 ruling 2 is answered: the build method was the limit. The
+   prototype's method goes into all five bodies and the face variants,
+   in `char_mh_build.py`, with one shared UV layout, a lod1 head, and
+   the face branched inside the near-crowd material so no draw is
+   added. It starts when crowd r19 has handed back, because both edit
+   the same files.
+2. Hands get the same treatment in that pass (form, knuckles, nails,
+   shading), within the triangle budget.
+3. A scanned CC0 skin texture might help pores. That is a download and
+   Dennis's to approve; not asked for until the integrated heads have
+   been through a QA round.
