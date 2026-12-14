@@ -3244,3 +3244,54 @@ oldest commit included. A later run on `main` (fc71723) gave high
 not find what used the GPU; no Blender ran, and nothing was connected
 to my dev server. It supports the standing proposal to Dennis that the
 trust rule should see GPU competition: the flag said true throughout.
+
+## D096: historian r18 merged; stance goes by posture, State B is in shirt sleeves, the floor is dark with a pattern (2026-12-14)
+
+**Merged** `hist-r18` (documents only). Checked by me on `main`: check 1
+82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0. All readings
+below are the historian's, by eye, from plates already held; torso
+angles good to about 15 degrees.
+
+**Findings.**
+- State A: all men on the far side (R001, R108). Men bent over the rail
+  stand turned about 25 degrees downstream; men upright and further
+  back stand square to 65 degrees upstream; they alternate, and their
+  outlines overlap in the plates too. Depth of stagger not measurable.
+- Pitch: R001 gives 1.4 flywheel pitches a man (1.2 to 1.6), the
+  current value. New analogue in the same department: piston benches
+  14 ft long with 7 vises a side, about 24 in a man (S001 p. 106).
+- State B flash plates (31 men): shirt sleeves 48 % (to 71 %), dark
+  jacket 16 % (to 39 %), aprons 19 to 29 %; 13 of 21 heads bare. The
+  1913 plates are the opposite: coats, and caps on 14 of 16 heads.
+- Floor: wood (S001 p. 23). In R001 the floor beside the line is darker
+  than the dark jackets, the aisle about equal to them; a dark band
+  along and under the line, a lighter worn aisle 1 to 2 m out, small
+  litter. Reflectance stays 0.05 to 0.20 (S329); our 0.054 is inside.
+- Beside the lines, by frequency in 17 views: dense shafting, belts and
+  cords (14), drop cords (9), stacked parts (9), troughs, boxes and
+  crates (9), hung cloths (7), side benches (7), barrels (5), litter
+  (5), men off the line (5).
+
+**Rulings on the conflicts.**
+- C3, stance: the single turn for every man is replaced by the posture
+  rule (bent: about 25 degrees downstream; upright: 0 to 45 degrees
+  upstream; depth stagger 0.15 to 0.35 m), as an estimate, low-medium
+  confidence. Men's outlines overlapping in a plate is not men's bodies
+  overlapping: the man-against-man measure stays, and its budget too.
+  `magneto.A.station.spacing` keeps its value; the piston-bench analogue
+  goes into its notes.
+- C2, State A costume: kept as the 1913 plates show it (coats, caps).
+  The plates are cold-month and our state is September; no September
+  plate exists. Logged as an open doubt, not changed on a guess.
+- State B costume: set from the counts above, mid-values, as an
+  estimate with the ranges recorded.
+- C1 and C5, floor: one dark, oiled floor under two kinds of light is
+  the simpler reading; the "scrupulously clean" text is promotional and
+  later. The floor's mean stays; the pattern is added (dark band under
+  the line, worn aisle, litter) within the 0.05 to 0.20 range. No value
+  is fitted to a plate tone (D082).
+- C4 (four apron men in file at R003): stays open; nothing is built
+  from it.
+- Emptiness: stacked parts, tote boxes and troughs, side benches, hung
+  cloths, barrels, drop cords, in that order, when the quiet
+  performance measure gives the headroom (D093 item 4).
