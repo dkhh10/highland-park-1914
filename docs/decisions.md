@@ -3864,3 +3864,32 @@ All dimensions estimates.
 4. Frontend follow-up `fe-slice2-b`: unit picking by the pick boxes,
    narrow landing placed, per-stage seat offset on the side rails,
    wording, walking route and column collision.
+
+## D111: slice 2 viewer fixes merged; no walking route into the room until the openings are sourced (2026-12-14)
+
+**Merged** `fe-slice2-b`. Checked by me on `main`: typecheck 0; vitest
+804 passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7,
+check 7 100, leakage 0; tour hash unchanged; `check:ui` 13/13;
+`check:warm-hidden` exit 0.
+
+**What it is (agent).** Unit picking against each stage's pick box;
+narrow radiator landing placed; per-stage seat lift on the side
+rails (springs 4.25 in, frame and brackets 1.5 in, measured);
+scenario-specific wording; door D walkable to a 20 ft apron
+(estimate); column collision; State A notice states the reason.
+
+**Rulings.**
+1. No walking route from the magneto shop into the room is built:
+   the west wall is solid in the plan and which openings joined the
+   buildings is unknown (G3). "Go to" stays until the historian
+   settles G3. Not faked.
+2. Hiding the old west face's sash with its bays while in the room:
+   kept.
+3. The room renders near-black in the lit view on `main` (reported by
+   the agent, reproduced by it on the unchanged base). Expected
+   cause: the incident-light meter (D109) with no bake or probes in
+   the room; the running `light-johnr` pass supplies them. To be
+   verified by me when it lands; if the room is still dark then, it
+   is a fault of the meter outside the probe grid.
+4. Owed: springs-stage overlap in the transfer stack (stack pitch 6
+   in against 8.25 in needed); collision with line hardware.
