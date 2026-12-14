@@ -576,4 +576,19 @@ from them):
   1.04 (R004 floor_line).
 - The only failure is `FAIL fixed R108 stale reference` (unchanged, not re-rendered).
 
-CHECKS3_PLACEHOLDER
+**Checks after merging `main` be07dbf** (merge da615a4, clean; `main`'s only change to a file this
+pass touches is 4 lines in library.json). Logs: `build/pass22/*4.log`, `checkui5.log`.
+- Typecheck: exit 0.
+- `npx vitest run`: `Test Files 73 passed (73)`, `Tests 764 passed | 4 skipped (768)`.
+- `npm run tour:hash`: `5e1760b2f89e443d1e7541d5470196d8520aeab057fe7f815bd3943b5d557e04`.
+- `npm run score -- --skip-ui --no-write`: check 1 82.4 PASS, check 3 99.7 PASS, check 7 100.0
+  PASS, leakage 0 hits.
+- `npm run check:warm-hidden`: all blocks `"pass": true`.
+- `npm run check:photo`:
+  - `curve PASS (20/20, backend webgpu)`.
+  - 17 of 17 fixed points at R001, R003, R004 `ok`.
+  - Only `FAIL fixed R108 stale reference`.
+- `npm run check:ui`: the batch run failed C1a, "sim time advances at about real time": 0.259 sim ms
+  per wall ms, while other agents' Blender processes held the load average at 17 to 19. Re-run
+  alone: `check 5: 13/13 capabilities pass`, `console errors: 0, page errors: 0`. Before the merge,
+  the same tree also passed 13/13.
