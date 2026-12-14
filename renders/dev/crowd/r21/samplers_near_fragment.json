@@ -1,0 +1,63 @@
+{
+ "tool": "tools/crowd_samplers.mjs on tools/crowd_close_render.ts --shaders captures (before: main b1 glb and runtime + the who diagnostic; after: crowd-r21-head)",
+ "stateA": {
+  "modules": {
+   "before": 127,
+   "after": 127
+  },
+  "fragmentModules": {
+   "before": 81,
+   "after": 81
+  },
+  "changedFragment": {
+   "before": [
+    {
+     "textures": 11,
+     "samplers": 10,
+     "bytes": 58995
+    }
+   ],
+   "after": [
+    {
+     "textures": 13,
+     "samplers": 12,
+     "bytes": 61463
+    }
+   ]
+  },
+  "maxTexturesAnyFragment": {
+   "before": 12,
+   "after": 13
+  }
+ },
+ "stateB": {
+  "modules": {
+   "before": 129,
+   "after": 129
+  },
+  "fragmentModules": {
+   "before": 81,
+   "after": 81
+  },
+  "changedFragment": {
+   "before": [
+    {
+     "textures": 11,
+     "samplers": 10,
+     "bytes": 58995
+    }
+   ],
+   "after": [
+    {
+     "textures": 13,
+     "samplers": 12,
+     "bytes": 61463
+    }
+   ]
+  },
+  "maxTexturesAnyFragment": {
+   "before": 12,
+   "after": 13
+  }
+ }
+}

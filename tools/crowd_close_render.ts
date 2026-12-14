@@ -30,13 +30,13 @@ if (pairIdx >= 0) {
   mkdirSync(o, { recursive: true });
   const picks = JSON.parse(readFileSync(resolve(a, "picks.json"), "utf8")) as Pick[];
   for (const p of picks)
-    for (const { d } of p.poses) {
-      const name = `${p.state}_${p.body}_${p.kind}_d${Math.round(d * 100)}`;
+    for (const { d } of p.poses) for (const sfx of ["", "_photo1914"]) {
+      const name = `${p.state}_${p.body}_${p.kind}_d${Math.round(d * 100)}${sfx}`;
       const fa = resolve(a, `${name}.png`), fb = resolve(b, `${name}.png`);
       if (!existsSync(fa) || !existsSync(fb)) continue;
       const meta = await sharp(fa).metadata();
       // 1.5 m: the whole frame; 3 and 8 m: a box round the man (about 1.3 m across)
-      const box = d <= 2 ? Math.min(meta.width!, meta.height!) : Math.max(96, Math.round(1.3 * meta.width! / (2 * d * Math.tan((40 * Math.PI) / 360))));
+      const box = Math.min(meta.width!, meta.height!, d <= 2 ? 1e9 : Math.max(96, Math.round(1.3 * meta.width! / (2 * d * Math.tan((40 * Math.PI) / 360)))));
       const left = Math.round((meta.width! - box) / 2), top = Math.round((meta.height! - box) / 2);
       const H = 700;
       const crop = (f: string) => sharp(f).extract({ left, top, width: box, height: box }).resize({ width: H, height: H, kernel: d <= 2 ? "lanczos3" : "nearest" }).png().toBuffer();
