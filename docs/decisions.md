@@ -3893,3 +3893,42 @@ scenario-specific wording; door D walkable to a 20 ft apron
    is a fault of the meter outside the probe grid.
 4. Owed: springs-stage overlap in the transfer stack (stack pitch 6
    in against 8.25 in needed); collision with line hardware.
+
+## D112: John R room lit (bake, probes, meter); merged (2026-12-14)
+
+**Merged** `light-johnr`. Checked by me on `main`: typecheck 0; vitest
+808 passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7,
+check 7 100, leakage 0; tour hash unchanged; `check:photo` curve
+20/20, only stale R108 fails; `check:ui` 13/13; `check:warm-hidden`
+exit 0. Seen by me: the walk view (daylight from the east sash, form
+on columns and soffit) and the 1914 photo view (reads as a period
+plate of an empty room). This also answers D111 ruling 3: the room
+is no longer near-black once it has its own probes.
+
+**What it is (agent).** Three lightmaps, floor mask, 10 x 55 x 4
+probes; CIE overcast, 15 April 1914, 10:00, east glazing only, no
+west window (R011 stays open); adaptive sampling off; each Blender
+process under 3 GB; about 2.9 MB shipped, about 40 MB GPU memory,
+loaded with the area; no added draw calls; shop output unchanged
+within run-to-run noise (agent's comparison).
+
+**Rulings.**
+1. Faults to fix in a materials pass for this room, with its own
+   slots where the shared ones are wrong (no change to slice 1
+   output): raw timber too orange; white lining pattern repeats;
+   oiled-wood gloss correlated with albedo blotches platform
+   undersides.
+2. Key light at 16 degrees with a PCF radius tuned for the shop gives
+   hard long shadows from a window wall: per-room shadow softness is
+   allowed (estimate, viewer engineering).
+3. Meter makes the deep west side bright (exposure 426 against 72 at
+   the line). The incident rule stays; an adaptation range limit
+   (the eye does not fully adapt within one room) is to be proposed
+   by the lighting agent with a sourced or declared basis, not tuned
+   to a plate.
+4. Glazing white beyond a few feet from the windows: accepted, as in
+   the plates.
+5. Finding to verify: the shop bake never set adaptive sampling, so
+   its dark zones may have fewer samples than stated. Check at the
+   next shop rebake; no rebake for this alone.
+6. Room ends as dark cards and pendant lamps not modelled: owed.
