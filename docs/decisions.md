@@ -3295,3 +3295,33 @@ angles good to about 15 degrees.
 - Emptiness: stacked parts, tote boxes and troughs, side benches, hung
   cloths, barrels, drop cords, in that order, when the quiet
   performance measure gives the headroom (D093 item 4).
+
+## D097: light pass 19 merged; the 1914 chain runs in 6 passes instead of 10; floor pattern without a rebake (2026-12-14)
+
+**Merged** `light-pass19`. Checked by me on `main`: typecheck 0; vitest
+697 passed, 4 skipped (68 files); check 1 82.4 (60.4 neutral), check 3
+99.7, check 7 100, leakage 0; `check:photo` curve 20 of 20, fixed
+points FAIL at R108 only (stale reference, as before).
+
+**What changed (agent figures, counts not timings).** Lens blur centre
+and edge kernels share one horizontal and one vertical pass; the
+halation source is taken in the lens pass; one GTAO source pass, not
+two. No parameter or optical stage changed. At 2560x1440, high tier:
+passes 10 to 6, fetches per output pixel 107.5 to 59.3. Difference in
+1914 mode over the eight photo cameras: max 1 level, mean at most
+0.014. Colour view untouched. A kernel test (5 tests) pins the paired
+fetches to the old weights.
+
+**Rulings.**
+1. Merged. The time saved is not known until I measure it alone
+   (D093). D093 item 3 is done in its exact form; half-resolution lens
+   blur is not taken, because it would change the image.
+2. Floor pattern (D096): the mean floor albedo stays where it is, and
+   the pattern is laid with the existing floor-mask channels (oil,
+   wear, litter) so that the area mean is kept. With the mean kept the
+   bounce light is unchanged to first order, so no rebake. This is an
+   approximation: a dark band under the line does dim the undersides of
+   the men standing on it a little, and the bake will not show that.
+   Accepted and written down; it goes away at the next full rebake.
+3. Soiling does not multiply on top of the oil darkening: the mask
+   terms are re-arranged, not stacked (the double-count caveat of D089).
