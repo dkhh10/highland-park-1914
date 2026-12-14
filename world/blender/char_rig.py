@@ -1431,9 +1431,14 @@ STAGGER_CLIPS = ("wait.", "fasten.", "place.small_part", "inspect.", "work.", "p
 # low-medium (plates R001 and R108 read by eye, torso angles +- 15 deg); the values inside the D096 ranges were
 # chosen with check_workers.py --crowding / --arms / --measure (renders/dev/char/*_r19_*.json). The runtime turns
 # nothing: the rule is baked into the clips. Station pitch, layout and simulation parameters unchanged.
+# Exception (fallback of the lead's ruling, build/r19/scan_*.json): on the brace clips the upright man stays at the rail
+# (char_clips BRACE_R08 cancel_back) and takes the bent men's turn. Set back and turned upstream (35 deg with 0.25 m,
+# 45 deg with 0.19 m, 20 deg with 0.25 m, 0 deg with 0.19-0.25 m) his hand missed the brace bolt by 2.9-8.9 cm
+# (tolerance 2 cm); at the rail turned +20 the hands reached but he overlapped a neighbour in 85-100 % of pair frames.
 LINE_TURN = {"h27": float(os.environ.get("LINE_TURN_H27", "-25"))}
 LINE_TURN_SQUARE = ("place.small_part",)
-POSTURE_STANCE = {"h27": {"v1": dict(role="upright", turn=20.0, back=0.13, lean=-6.0)}}
+POSTURE_STANCE = {"h27": {"v1": dict(role="upright", turn=20.0, back=0.13, lean=-6.0,
+                                     turn_by={"fasten.brace": LINE_TURN["h27"]})}}
 
 
 def clip_line(name):

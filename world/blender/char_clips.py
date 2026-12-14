@@ -177,7 +177,11 @@ GD_POLE = {"h27": (-0.9, 0.6, -0.3), "h35": (-0.9, 0.6, -0.3)}
 # man (posture variants v0, v2) stood at the work stance with the tool head and crank against his chest, and the
 # downstream turn brought his chest over them; the set-back man (v1, 0.25 m back) had none in the forearm measure.
 # GD_DY (m) is the least set-back of every man at the geared driver on that line, his own posture set-back included.
-GD_DY = {"h27": 0.0}
+# Estimate, set by scan (build/r19/scan.py, 5 bodies, hands within 2 cm in every case): bolt 0.10 m took the bent men's
+# forearm-in-torso count from 4,056 / 3,247 (v0 / v2) to 380 / 230 vertices; screw 0.10 m from 5,906 / 5,118 to
+# 3,094 / 1,646, screw 0.18 m to 347 / 375 but raised the upright man's neighbour overlap (v1 beside v2) from 45 % to
+# 64 % of pair frames, so 0.10 m is kept for both (lead's ruling: over 50 %, the smaller set-back).
+GD_DY = {"h27": {"bolt": 0.10, "screw": 0.10}}
 # Crowd r10 (item 5): the R001 reading (D046; docs/research/hist_r09.md; sources.md S107 addition: "right hand on
 # the head, left hand on the sweep handle") is the mirror of the r08/r09 clip (left palm on the head, right hand on
 # the crank). With BRACE_HEAD_HAND "R" the whole brace set-up is mirrored across his sagittal plane: the brace
@@ -1053,7 +1057,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         dy = BP["dy"] if is_brace else 0.0
         if tool == "prop.tool.geared_driver" and GD_DY.get(hk):
             # crowd r19: every man stands at least GD_DY back from the work stance (his own set-back counts)
-            dy += max(0.0, GD_DY[hk] - cr.stagger_back(sk, "fasten.geared_driver." + hk))
+            dy += max(0.0, GD_DY[hk][kind] - cr.stagger_back(sk, "fasten.geared_driver." + hk))
         if is_brace:
             # crowd r09: per-fastener increments (the clamp screws at r 7 in stand 9 cm nearer him than the bolts)
             dx += BP.get(kind + "_dx", 0.0)

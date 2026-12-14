@@ -808,3 +808,7 @@ FOREARM_SPLIT = 0.90     # forearm skin below this (along elbow->wrist) belongs 
 # drawn, same skin colour). Estimate. HP_CHAR_CUFF_R17=1 builds the r17 split.
 if os.environ.get("HP_CHAR_CUFF_R17") != "1":
     FOREARM_SPLIT = 0.80
+# crowd r19: 0.86 measured against 0.80 (place.small_part clips, 5 bodies): shirt_long 781 -> 772, jacket 660 -> 676
+# vertex-frames, no change; the cloth in the skin lies past the cuff, not on the wrist inside it. 0.80 kept.
+if os.environ.get("HP_CHAR_FOREARM_SPLIT"):   # diagnostic scans only
+    FOREARM_SPLIT = float(os.environ["HP_CHAR_FOREARM_SPLIT"])
