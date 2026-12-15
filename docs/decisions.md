@@ -4999,3 +4999,65 @@ failing; worker variant 4 OK lines.
 2. Mid-fade a pixel can show neither man (two unrelated dissolve
    patterns). Walking and carrying men get the bench pose.
 3. Stand-in shirts read brighter and flatter than the real men's.
+
+## D136: crowd pass 24 merged: hair crack closed, five brace stances along a row; men through men not fixed (2026-12-15)
+
+**Crowd pass 24 (`crowd-r24`, merged).** Three items, two not
+fully done.
+
+1. Hair defect at R111/R112. Cause measured by the agent (asset
+   swap under `main`'s runtime): pass 22's assets; mechanism
+   `_r22_shell_lift` pulling coincident hair-shell vertices apart.
+   Fix: they move together. Open edges at the back above 1.5 m,
+   `main` to branch: 4/14/5/6/3 to 4/3/0/0/0 (b1 to b5). Seen by me
+   in the R111 crop: the vertical crack is gone; two pale specks
+   under the cap remain. Their cause is not found; the agent's
+   guess (skin-tone hair minimum through small holes) is not
+   measured.
+2. Distinct brace postures. Two new variants for the 27 in brace
+   clips (v3 low on bent knees, v4 stooped on straight legs);
+   neighbours along a row take v0, v3, v2, v1, v4 in turn. Seen by
+   me at W02: the row now reads as men standing differently, where
+   `main` repeats one stance. Brace-only overlap pooled over five
+   body rotations (agent's scan): 23.2 % on `main` (one
+   assignment), 17.4 % with the kept set. 2,903,356 B added, all in
+   body files loaded after the first view. No new clips for the
+   R001/R003 non-brace rows.
+3. Men through men at R108/W04. Not fixed. Scene check at the one
+   frame t=1800, `main` to branch: R108 pairs overlapping 1 to 3,
+   vertices inside 8 to 40, deepest 7 to 25 mm, within 30 mm 192 to
+   474; W02 the same direction; W04 0 to 0 inside, 5 to 32 within
+   30 mm. The worst new pair is v3 beside v0, one of the two bad
+   steps the agent's scan had already shown. W04 has no geometric
+   contact on either side; the agent reads it as occlusion.
+
+Must-hold, agent's figures: penetration 65.9 per frame on both;
+D113 crowding 10.1 % on both; lod0 triangles unchanged; face
+registration worst 3.49 mm, a workaround figure (features file
+regenerated and re-keyed, because `gen_char_faces --regen`
+crashes).
+
+**Why merged with item 3 worse at one frame.** The round 13 critic
+ranked identical stance per row first among the people faults; the
+pair shows that fault reduced; the pooled overlap fell; the single
+frame regression is a few vertices up to 25 mm. A judgement of
+mine, to be tested by round 14, not a measured net gain.
+
+**My error.** I ruled the stance cycle to be the remedy for men
+through men (resume message, ruling 3) before any scene measure. It
+is not, at this frame.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 851
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; lod_uv2 109 assets, 0 fail; camera
+clearance OK (strict); worker variant 4 OK lines; men's work
+default and varied 0 failing; check:ui 13/13, console errors 0 (3
+of 3400 frames over 100 ms incl. loads, 0 excl., max 117 ms);
+warm-hidden exit 0; check:photo curve 20/20, only the stale R108
+points fail.
+
+**Next crowd pass, after round 14.** Remove the v0 beside v3 step
+(other cycle order or shorter v3 elbow reach), measured by the
+scene check at R108 and W02 over several frames, not one; the two
+hair specks; fix the `--regen` crash so registration is a clean
+measure; then boots and hands as D130.
