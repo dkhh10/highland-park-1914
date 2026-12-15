@@ -5400,3 +5400,68 @@ briefs that touch the crowd or anything near men ask for the record
 comparison by id next to the pairs. A crowd hash in the render
 sidecar would make this automatic but needs an edit in
 `scorer/ui/render.ts`: a proposal for Dennis, with the others.
+
+## D143: crowd pass 25 merged: brace gaze on the work, rows alternate two stances; penetration limit missed by 0.06 and accepted (2026-12-15)
+
+**Crowd pass 25 (`crowd-r25`, merged).**
+1. Gaze. Cause measured by the agent (`diag_gaze.py`): every brace
+   stance aimed the head at a point 0.6 m down the line, so faces
+   pointed 44 to 93 degrees right of the bit in all stances; in the
+   upright v3 that was straight into the R108 lens. D137 blamed v3
+   alone; wrong. The look target is now the fastener. Mean
+   off-angle 68.7 to 37.0 degrees; the rest is the neck limits.
+   Garments keep the pass 24 fit (the clearance pass uses the old
+   gaze), so meshes are identical to `main`; only animation
+   changed.
+2. Stacked caps at R108 were two men's heads (b1 stooped and b1
+   upright behind), not a cap drawn twice. With the new row order
+   they sit side by side and still touch.
+3. Row order. Agent's scan of every ordered stance pair: every
+   step with v3 overlaps its neighbour, and every step with v1 on
+   the left. `BRACE_ROW` is now v0, v2 alternating; the first man
+   of a run keeps his own variant. The v1, v3, v4 brace clips stay
+   baked and unused in rows (about 2.9 MB of pass 24's bytes now
+   buy little).
+   Scene check, five frames, `main` to branch, means: R108 pairs
+   3.2 to 0.8, vertices inside 32.4 to 2.6, deepest 33.4 to 7.6
+   mm, within 30 mm 388 to 147; W02 and W05 the same direction. At
+   R108 t=1800 the branch reads 1 pair, 8 vertices, 7 mm: the
+   figure from before pass 24.
+
+**Must-hold, agent's figures.** Crowding 10.1 % held; lod0
+triangles unchanged; char bytes -30,660 B; registration 3.49 mm,
+still the re-keyed workaround. Penetration 66.0 per frame against
+65.9 (88,580 against 88,506 vertex-frames): the limit I set is
+missed.
+
+**Rulings.**
+1. The penetration miss (+0.08 %) is accepted, not waived as a
+   pass: the cause is the new head pose against garments fitted to
+   the old one, and the alternative is the stare. The next crowd
+   pass refits garments to the new gaze and must come back to 65.9
+   or lower.
+2. D136's variety gain is partly given back (five stances to two).
+   That is the cost of merging pass 24 before measuring the scene;
+   recorded as mine.
+3. Hand over face: rows where the man's own hand covers part of
+   his face rose from 8 to 18 of 50, chin-rule failures to 12, and
+   `clip_exclusions.json` was not regenerated. Next crowd pass,
+   first item, with the garment refit.
+
+**Seen by me.** R108 crop and full pair: stare gone, heads on the
+work, near man's face under his cap brim, two caps touching. R001:
+only far men changed. W05: back row looks at the work. W02: fewer
+arms through neighbours; the near men's heads are bowed so far that
+caps sink toward the shoulders, which reads hunched; to the critic.
+R002, R003, R004, R110, R111, R112: 0.00 % of pixels changed
+(agent's count); at R004 the per-man records are identical (61
+men). I rest those six on the count and the records (D142).
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 861
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; lod_uv2 113 assets, 0 fail; camera
+clearance OK (strict); worker variant 4 OK lines; men's work
+default and varied 0 failing; stand-in pose table up to date;
+check:ui 13/13, console errors 0 (2 of 3388 frames over 100 ms
+incl. loads, 0 excl.); warm-hidden exit 0; check:photo curve 20/20,
+only the stale R108 points fail.
