@@ -100,4 +100,23 @@ describe('John R instance expansion (world/src/johnR.ts)', () => {
       expect(t.X).toBeLessThan(822);
     }
   });
+  it('D128: builds the two west-wall shafts inside the room (not the south one at Y 185-207), clear of the lines, side lines and platforms', () => {
+    expect(set.assets[JOHNR_UNIQUE.shafts]).toHaveLength(1);
+    expect(d.westShafts.map((q) => q.Y)).toEqual([[389, 410], [588, 611]]);
+    const westRow = Math.min(...d.rowsX);
+    for (const q of d.westShafts) {
+      expect(q.X[0]).toBe(d.westWallInner);
+      expect(q.X[1] - q.X[0]).toBeCloseTo(20, 6);
+      expect(q.X[1]).toBeLessThan(westRow - 2.5); // clear of the column capitals (5-ft block)
+      expect(q.Y[0]).toBeGreaterThanOrEqual(d.builtExtent.Y[0]);
+      expect(q.Y[1]).toBeLessThanOrEqual(d.builtExtent.Y[1]);
+      expect(q.doorY[0]).toBeGreaterThan(q.Y[0]);
+      expect(q.doorY[1]).toBeLessThan(q.Y[1]);
+      expect(q.doorSetBack).toBeLessThan(q.wall);
+      expect(q.doorHeight).toBeLessThan(d.clearHeight);
+      for (const x of d.lineX) expect(x).toBeGreaterThan(q.X[1] + 20);
+    }
+    const shaftAsset = manifest.assets.find((a) => a.id === JOHNR_UNIQUE.shafts);
+    expect(shaftAsset?.area).toBe('area.johnR.final_assembly');
+  });
 });

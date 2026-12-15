@@ -572,21 +572,49 @@ export function rectDistance(X: number, Y: number, r: Rect): number {
   return Math.hypot(Math.max(r.x0 - X, 0, X - r.x1), Math.max(r.y0 - Y, 0, Y - r.y1));
 }
 
+/** Plan rectangles of the west-wall shafts (D128; johnR.ts derived westShafts). */
+export function shaftRects(d: JohnRDerived): Rect[] {
+  return (d.westShafts ?? []).map((q) => ({ x0: q.X[0], x1: q.X[1], y0: q.Y[0], y1: q.Y[1], what: `shaft ${q.id}` }));
+}
+
+/**
+ * D128 (env-johnr-shafts): a lamp whose bay-centre position comes within LAMP_CLEAR_FT of a west-wall shaft is
+ * moved along the bay (plant Y) by the smallest amount that clears it, if that position stays inside its bay
+ * [y0, y1]; otherwise it is left out (null). Lamps clear of every shaft keep their bay centre.
+ */
+export function lampClearOfShafts(d: JohnRDerived, X: number, Y: number, y0: number, y1: number): number | null {
+  const sh = shaftRects(d);
+  const hits = (y: number) => sh.some((r) => rectDistance(X, y, r) < LAMP_CLEAR_FT - 1e-9);
+  if (!hits(Y)) return Y;
+  const cand: number[] = [];
+  for (const r of sh) {
+    const dx = Math.max(r.x0 - X, 0, X - r.x1);
+    if (dx >= LAMP_CLEAR_FT) continue;
+    const dy = Math.sqrt(LAMP_CLEAR_FT * LAMP_CLEAR_FT - dx * dx);
+    cand.push(+(r.y0 - dy).toFixed(3), +(r.y1 + dy).toFixed(3));
+  }
+  const ok = cand.filter((y) => y >= y0 && y <= y1 && !hits(y)).sort((a, b) => Math.abs(a - Y) - Math.abs(b - Y));
+  return ok.length ? ok[0] : null;
+}
+
 /**
  * Pendant lamps (D114 ruling 6; form 0.7, spacing and height 0.3, matched_cameras_slice2.md sec.8): one per
  * structural bay, at the bay's centre (estimate: "about one per bay" between the columns, not measured). Bays across:
  * west wall lining to the west row, west row to the middle row, middle row to the east wall (each about 25 ft);
  * along: between neighbouring column lines (20 ft) inside the built extent. A lamp is left out where it would hang
- * within LAMP_CLEAR_FT of a deck, a landing or a tall piece (lampKeepOut). Unlit: no light goes with them.
+ * within LAMP_CLEAR_FT of a deck, a landing or a tall piece (lampKeepOut). Unlit: no light goes with them. A lamp
+ * that would hang in or beside a west-wall shaft (D128) is moved along its bay to clear it (lampClearOfShafts).
  */
 export function pendantLamps(d: JohnRDerived, hw: HardwarePlace[], platforms: PlatformsFile = PLATFORMS): HardwarePlace[] {
   const xb = [d.westWallInner, ...[...d.rowsX].sort((a, b) => a - b), d.eastWallInner];
   const keep = lampKeepOut(d, hw, platforms);
   const out: HardwarePlace[] = [];
   for (let j = 0; j + 1 < d.rowsY.length; j++) {
-    const Y = (d.rowsY[j] + d.rowsY[j + 1]) / 2;
+    const Yc = (d.rowsY[j] + d.rowsY[j + 1]) / 2;
     for (let i = 0; i + 1 < xb.length; i++) {
       const X = (xb[i] + xb[i + 1]) / 2;
+      const Y = lampClearOfShafts(d, X, Yc, d.rowsY[j], d.rowsY[j + 1]);
+      if (Y === null) continue;
       if (keep.some((r) => rectDistance(X, Y, r) < LAMP_CLEAR_FT)) continue;
       out.push({ asset: LAMP_ASSET, X, Y, Z: 0, rotZ: 0, line: null });
     }
