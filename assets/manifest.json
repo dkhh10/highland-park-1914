@@ -15282,7 +15282,7 @@
       ],
       "textures": [],
       "materials": [
-        "mat.terne_plate"
+        "mat.terne_plate_stock"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "B",
@@ -15298,11 +15298,11 @@
           "value": "runs of 15 positions, one every 12 in along the deck, behind the south rail; at each position two gasoline tanks on end (11 in dia x 26 in each, top at 136 in), one tank, or none (pattern SDLD-DSDD---LDS); upper tanks leaning 4 deg against a neighbour at L",
           "unit": "in",
           "source": "estimate",
-          "reason": "Two-high and on end: S001 p.137 caption (leaf 160), 'filled two-high, with tanks standing on end' (sourced). ESTIMATES: the tank size (part.model_t.tank: 11 x 26 in, R016/R017 proportions and a 10-gallon capacity, general knowledge); the 12-in pitch (the platform deck asset's slot pitch, an estimate); one row behind the rail (R007 shows one face of the stock only; how many rows stood across the 4.2-ft deck is not known); the run pattern of gaps, single tanks and leaning tanks, the 4-deg lean, each tank's turn, offset and texture offset (a stock drawn from as the line used it is not uniformly full; nothing sources the pattern). Tops at 136 in agree with the dossier's 'top of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle straps are drawn in the tank's terne plate (one material, one draw call per LOD level)"
+          "reason": "Two-high and on end: S001 p.137 caption (leaf 160), 'filled two-high, with tanks standing on end' (sourced). ESTIMATES: the tank size (part.model_t.tank: 11 x 26 in, R016/R017 proportions and a 10-gallon capacity, general knowledge); the 12-in pitch (the platform deck asset's slot pitch, an estimate); one row behind the rail (R007 shows one face of the stock only; how many rows stood across the 4.2-ft deck is not known); the run pattern of gaps, single tanks and leaning tanks, the 4-deg lean, each tank's turn, offset and texture offset, and the tank-to-tank tone variation of mat.terne_plate_stock (machinery pass 25; library.json) (a stock drawn from as the line used it is not uniformly full; nothing sources the pattern). Tops at 136 in agree with the dossier's 'top of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle straps are drawn in the tank's terne plate (one material, one draw call per LOD level)"
         }
       ],
       "dimensionsEstimated": "1 of 1",
-      "notes": "Staged gasoline tanks on the John R tank platform (env.johnR.platforms_B, deck top 84 in): a run of 15 positions at 12 in along local +X, centred on the origin: two tanks on end, one, or none, some upper tanks leaning against a neighbour (pattern SDLD-DSDD---LDS, an estimate). Origin on the floor under the run's centre, geometry on the deck top. NOT simulated: static stock beside the sim's tank buffer display (chassis.B.stock.tanks, one tank per slot at the deck centre, world/src/chassisArea.ts); it shows no simulated quantity. Placed by world/src/chassisLayout.ts tankStock() through roomHardware. One material (mat.terne_plate).",
+      "notes": "Staged gasoline tanks on the John R tank platform (env.johnR.platforms_B, deck top 84 in): a run of 15 positions at 12 in along local +X, centred on the origin: two tanks on end, one, or none, some upper tanks leaning against a neighbour (pattern SDLD-DSDD---LDS, an estimate). Origin on the floor under the run's centre, geometry on the deck top. NOT simulated: static stock beside the sim's tank buffer display (chassis.B.stock.tanks, one tank per slot at the deck centre, world/src/chassisArea.ts); it shows no simulated quantity. Placed by world/src/chassisLayout.ts tankStock() through roomHardware. One material (mat.terne_plate_stock: the tank's terne plate with a tone that varies from tank to tank, machinery pass 25).",
       "lodNote": "lod2 is 13 % of lod0 (1140 of 8816 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -15315,8 +15315,8 @@
         "sharedTexelFaces": 2960,
         "pass": true
       },
-      "bytes": 307460,
-      "bytesRaw": 784364,
+      "bytes": 307468,
+      "bytesRaw": 784368,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
