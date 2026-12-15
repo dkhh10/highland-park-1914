@@ -46,7 +46,7 @@ sys.path.insert(0, HERE)
 import bpy  # noqa: E402,F401
 from mathutils import Euler, Matrix, Vector  # noqa: E402
 
-from lib_mach import (IN, MeshBuilder, bbox_gltf, clear_scene, empty,  # noqa: E402
+from lib_mach import (IN, MeshBuilder, bbox_gltf, clear_scene, empty, end_grain_for,  # noqa: E402
                       export_glb, rotx, roty, rotz, to_object, tr, write_json)
 import build_paths as BP  # noqa: E402
 
@@ -2087,6 +2087,7 @@ def _mats(mb):
 def build_one(spec):
     clear_scene()
     aid = spec["id"]
+    end_grain_for(aid)   # machinery pass 25: end-grain UVs on wood boards (lib_mach.py)
     cls = aid.split(".")[0]
     root = empty(aid)
     root["state"] = spec["state"]

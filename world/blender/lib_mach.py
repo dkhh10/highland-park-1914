@@ -81,6 +81,55 @@ def material(name):
 
 # ------------------------------------------------------------- mesh builder
 
+# ---------------------------------------------------------------- end grain (machinery pass 25)
+# D123 ruling 3: the box projection gives the end face of a board the texture of its sides, read along the
+# board's width (W04 rack top: 21.5 in of long fibre streaks across the end). The wood slot's boards run along
+# the texture's U, its board seams and per-board tones lie along V (mat.mach.oiled_wood, cut 'sawn'). On the end
+# faces of a wood box at least END_GRAIN_RATIO times longer than it is wide or thick, U now follows the thickness
+# and V the width, in the same asset-frame coordinate as the V of the board's wide face: the seams and board tones
+# of the top run on down the end, and the latewood stripes cross the end at their ring pitch. The other faces keep
+# the box projection. Builders switch it off per asset with END_GRAIN["on"] = False (assets whose shipped file a
+# bake record hashes: their change waits for that bake).
+WOOD_END_GRAIN_MATS = {"mat.wood_raw", "mat.wood_oiled"}
+END_GRAIN_RATIO = 2.0
+END_GRAIN = {"on": True}
+# Held at pass 25: the shop_se background bake (assets/light/shop_se.lightmap.json background.assets) records
+# the SHA-256 of these shipped files and the runtime drops that atlas on any mismatch. Take an id out of this set
+# when the background atlas is next re-baked.
+END_GRAIN_HELD = frozenset({
+    "prop.barrel.parts", "prop.bench.work", "prop.box.tote", "prop.crate.parts", "prop.line.pipe_bench_20ft",
+    "mach.shafting.pulley.d24", "mach.shafting.pulley.d36"})
+
+
+def end_grain_for(aid):
+    """Sets END_GRAIN for the asset about to be built (see END_GRAIN_HELD)."""
+    END_GRAIN["on"] = aid not in END_GRAIN_HELD
+
+
+def _end_grain_uvs(verts, faces, face_axis, size, mtx):
+    """Per-face UVs (inches) for a box: explicit on the two end faces, None (box projection) on the others;
+    None when the box is not a board (no axis END_GRAIN_RATIO times its others) or turned near 45 deg."""
+    L = max(range(3), key=lambda i: size[i])
+    others = [i for i in range(3) if i != L]
+    if size[L] < END_GRAIN_RATIO * max(size[i] for i in others):
+        return None
+    T = min(others, key=lambda i: size[i])
+    Wd = others[1] if others[0] == T else others[0]
+    R = mtx.to_3x3() if mtx is not None else Matrix.Identity(3)
+
+    def asset_axis(i):
+        e = Vector((0, 0, 0))
+        e[i] = 1.0
+        d = R @ e
+        a = max(range(3), key=lambda k: abs(d[k]))
+        return a if abs(d[a]) > 0.9 else None
+    aT, aW = asset_axis(T), asset_axis(Wd)
+    if aT is None or aW is None or aT == aW:
+        return None
+    pts = [(mtx @ Vector(v)) if mtx is not None else Vector(v) for v in verts]
+    return [[(pts[i][aT], pts[i][aW]) for i in f] if face_axis[k] == L else None for k, f in enumerate(faces)]
+
+
 class MeshBuilder:
     """Accumulates polygons per material; positions in inches, Blender axes."""
 
@@ -121,7 +170,10 @@ class MeshBuilder:
              for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]
         f = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3),
              (0, 4, 6, 2), (1, 3, 7, 5)]
-        self.add(v, f, mat, mtx)
+        uvs = None
+        if mat in WOOD_END_GRAIN_MATS and END_GRAIN["on"]:
+            uvs = _end_grain_uvs(v, f, (2, 2, 1, 1, 0, 0), size, mtx)
+        self.add(v, f, mat, mtx, uvs)
 
     def box_between(self, a, b, mat, mtx=None):
         """Axis-aligned box from corner a to corner b."""

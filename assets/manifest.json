@@ -4115,7 +4115,7 @@
         "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 45232,
+      "bytes": 45436,
       "bytesRaw": 144372,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -4184,7 +4184,7 @@
         "sharedTexelFaces": 90,
         "pass": true
       },
-      "bytes": 51372,
+      "bytes": 51664,
       "bytesRaw": 148524,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -4261,7 +4261,7 @@
         "sharedTexelFaces": 220,
         "pass": true
       },
-      "bytes": 64284,
+      "bytes": 64524,
       "bytesRaw": 197700,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -4873,7 +4873,7 @@
         "pass": true
       },
       "bytesRaw": 150332,
-      "bytes": 60144,
+      "bytes": 60196,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -15436,7 +15436,7 @@
         "sharedTexelFaces": 78,
         "pass": true
       },
-      "bytes": 41352,
+      "bytes": 41360,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 89260
     },
@@ -15517,7 +15517,7 @@
         "sharedTexelFaces": 42,
         "pass": true
       },
-      "bytes": 7900,
+      "bytes": 7964,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 33740
     },
@@ -15964,7 +15964,7 @@
       "dimensionsEstimated": "1 of 2",
       "notes": "Motor truck. Origin at floor level under the deck centre; +X = the handle end. Sockets motor_0..4 = the engine's 'truck' socket (pan underside), engines lying crosswise (part.model_t.engine turned 90 deg about up).",
       "lodNote": "lod2 is 61 % of lod0 (204 of 332 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 24856,
+      "bytes": 24872,
       "bytesRaw": 54008,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -16015,7 +16015,7 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "",
       "lodNote": "lod2 is 40 % of lod0 (460 of 1148 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 49764,
+      "bytes": 49784,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 137596
     },
@@ -16090,7 +16090,7 @@
         "sharedTexelFaces": 4907,
         "pass": true
       },
-      "bytes": 295156,
+      "bytes": 295216,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 795908
     }

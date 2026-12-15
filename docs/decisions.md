@@ -4564,3 +4564,115 @@ by me).**
    the visible pattern is the 5-tap filter at 16 px radius. A
    9-tap filter gated to the room is deferred.
 3. Dim bulb tone: deferred (one draw).
+
+## D127: crowd pass 23, lighting pass 25, R017 note and slice 2 ends evidence merged; State A location blocked on sources (2026-12-15)
+
+**Merged** into local `main`: `crowd-r23`, `light-pass25`,
+`hist-r017-c7`, `env-slice2-stateA`. Not yet merged: `mach-pass25`
+(goes in with the inst atlas re-bake on `light-pass26`, because its
+tarpaulin UV2 change invalidates the shop_se bake record).
+
+**Crowd pass 23.** Seen by me in the pairs: the shards across the
+face at W05 are gone (the face folded along a weight step, no old
+strip was involved; my reading in D124 was wrong); the leading man
+at R001 looks at his work; the stance change at W02 is small.
+Agent figures: penetration 66.0 -> 65.9 with a measured spread of 0
+on a cold build (the 65.8 quoted in D119 was another cache);
+neighbour overlap 10.6 -> 10.1 %; registration worst 3.49 mm.
+Worse: b3 head-part stretch 3.02 -> 3.67 per frame. The agent ran
+two of its own Blender processes at once for a few minutes against
+the brief; no harm, recorded.
+
+**Lighting pass 25.** Both gaps named in D126 were faults in the
+path-traced reference, not in the runtime: the flash dose in
+`light_pass.py` read an unevaluated camera matrix (flash 25x too
+low at R111), and the two haze boxes shared a coplanar face. With
+both fixed, runtime and path trace agree within 0.82 to 1.35 in the
+lower third on all eight matched cameras (agent figures). No
+runtime code changed. **D126's findings "R111 runtime flash 4.8x
+the path trace" and "R001 colour 2.05x" are withdrawn.**
+
+**Run by me on `main` after the merges.** typecheck 0; vitest 832
+passed, 4 skipped (81 files); check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail;
+camera clearance OK (strict); worker variant 4 OK lines; men's work
+0 failing in default and varied mode; check:ui 13/13, console
+errors 0 (after the crowd merge); check:photo curve 20/20, only the
+stale R108 fixed points fail.
+
+**Rulings.**
+1. R001 and R111 print brighter than their plates in runtime and
+   path trace alike. That is now a question of scene content (the
+   path trace has no men) and of how the plates were printed, not
+   of a lighting error. Nothing moves toward a plate (D082).
+2. Haze is not in the bake (about 10 to 15 % too much daylight on
+   the floor under the haze layer, agent estimate). Not baked in
+   now: it means re-baking every part, and the extinction values
+   are themselves provisional (D049). Revisit after QA round 13.
+3. Crowd, owed next: the see-through hole behind the ear (head-part
+   cut, b1 and b5); the cap-brim sliver; the b5 neck tone step; a
+   generated last-shaped boot with sole and heel (changes far glbs
+   and VAT, accepted); one more brace stance clip first, measured
+   for bytes before a second is built. The pale eye crescent is lit
+   sclera: the next pass may lower the sclera tone if the value is
+   reasoned and marked an estimate; the AO share stays 0.35.
+4. R017: the historian's column-only solve (X 809.6, Y 546.7,
+   heading 316, HFOV 63) is the better estimate and replaces the
+   camera file's position in the next slice 2 camera pass, with a
+   render; the camera stays "roughly placed". No geometry moves for
+   it (D087). The drive casing standing in front of the lens (the
+   "column" of QA round 12) is a placement estimate about 3 ft off;
+   it is drawn from positions the frozen sim inputs share, so it
+   stays until after the judgement (D108).
+5. R008 still carries the line-2 reading in its camera file and in
+   the dossier; the historian corrects those two. The note in the
+   frozen slice 2 inputs is not touched.
+6. State A location: not built, and rightly. The dossier's C5 is
+   open (John R ground storey 0.55, Building A not ruled out) and
+   both readings share only a kind of room, no position. It needs a
+   dated 1913 plan, the 1913 negatives or Engineering Magazine
+   v.46: downloads, which are Dennis's to allow (asked, D114
+   ruling 7). Until then slice 2 State A has no place in the
+   viewer. This is the main blocker of slice 2 visuals after the
+   judgement itself.
+7. John R room ends: the plans show no end wall; the dark cards
+   stay (D114 ruling 6). The three boxes on the west wall plan (P1)
+   and the box on the east wall (P2) go to the historian: what are
+   they, and does the built plain wall at Y 389 to 410 contradict
+   the plan. The dossier and the camera notes number their
+   conflicts separately; from here I write "dossier C5" or "camera
+   C7".
+
+## D128: John R west-wall shafts are a sourced gap in the built room; index corrections merged (2026-12-15)
+
+**Merged** `hist-ends-r008` into local `main` (documents and the
+`notes` field of `world/cameras/slice2/R008.json`; no pose number
+changed, checked in the diff). Run by me after: vitest 832 passed,
+4 skipped; tour hash unchanged.
+
+**Finding (historian, `docs/research/johnr_plan_boxes.md`).** Two
+Feb 1914 plans (S106 p.20 ground floor, S001 leaf 47 second floor)
+draw three enclosures about 20 ft square against the inside of the
+west wall at Y about 196, 400 and 600. They pass through at least
+two storeys. What they are is not labelled: freight elevator with
+or without stair about 0.5, stair alone 0.25, other 0.25 (his
+estimates). The June 1914 plan does not draw that bay. The printed
+June plan stops at s about 417; that is the edge of the print, not
+the end of the building (his earlier "s 479" is withdrawn).
+
+**Rulings.**
+1. The built plain west wall is wrong by omission at Y 389 to 410
+   and 588 to 611 (both inside the built room). The next
+   environment pass builds plain enclosed shafts there: position
+   and footprint sourced from the plans (±5 ft), height full
+   storey, face treatment an estimate (whitewashed brick as the
+   wall, one plain door opening toward the room, no machinery
+   shown). No elevator or stair is modelled until a source says
+   which. The room's lightmap is re-baked with them.
+2. This is a plan-sourced change, not a fit to a plate, so D087
+   does not forbid it; no slice 2 camera is solved by it.
+3. The south enclosure (Y 185 to 207) and the east-wall box lie
+   outside the built room; recorded, not built.
+4. The two corrections the historian made beyond the brief (dossier
+   row 7, engine conveyor position in the camera notes) are
+   accepted.
