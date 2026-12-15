@@ -5465,3 +5465,50 @@ default and varied 0 failing; stand-in pose table up to date;
 check:ui 13/13, console errors 0 (2 of 3388 frames over 100 ms
 incl. loads, 0 excl.); warm-hidden exit 0; check:photo curve 20/20,
 only the stale R108 points fail.
+
+## D144: R004 camera stays; the R112 duct conflicts with the R004 plate and is not touched until R112 is re-solved (2026-12-15)
+
+**Source.** `docs/research/r004_camera_resolve.md` (historian,
+documents only, merged).
+
+**Camera.** The re-solve puts `world/cameras/R004.json` inside the
+uncertainty on every parameter (best no-lean solve at 55 degrees:
+X 606.8 +/- 1.2, Y 145.9 +/- 2.9, Z 5.08 +/- 0.63, yaw 171 +/- 6;
+file 608.57, 149.85, 5.20, 178.7). Field of view is not
+constrained; yaw and Y trade off. One misfit: the right column
+projects 10 px left of where the plate shows it, and the file's
+recorded rms 0.84 px does not reproduce. Correction to D138's W0:
+the left column is 0.032 of frame width in the plate, not 0.040;
+the two columns fix the scale, so "too far back or too wide" was
+wrong. **Ruling 1:** the camera file is not changed.
+
+**View direction open.** Nothing measured in the plate converges
+on the west vanishing point; the long overhead members run 50 to
+60 degrees off the grid. A diagonal view fits worse. "Looking
+west" stands on the caption, with the overhead unexplained.
+
+**Conflict (guardrail 3).** `bg.r112_duct.01`, built from plate
+R112, projects across R004's frame as a band about 33 px thick
+where R004's plate shows only thin members; no position satisfies
+both cameras. Historian's weights: one camera is not where the
+model puts it 0.45; duct misplaced or oversized (a 3 to 6 in pipe
+scaled up to 14 in) 0.25; different dates 0.05; undecidable 0.25.
+The historian recommends removing the duct from R004's view and
+accepting the loss at R112.
+**Ruling 2:** not yet. Removing an element one scored plate shows
+in order to fit the plate I am aiming at is the move D087 forbids,
+and the likeliest reading is a camera fault, not a duct fault.
+First R112 is re-solved as a document, same method, including its
+south-west reading. If R112's pose holds, the duct's size is
+re-read from R112 (the 14 in figure rests on a "6 in at 8 ft"
+reading) and rebuilt at what the plate supports; if R112's pose
+moves, the duct moves with the camera that sourced it.
+**Ruling 3:** the procedural 24 in pulley at (590.17, 141.5) comes
+from the slot hash, not a source, and R004's plate shows straight
+members and no disc there: it may be skipped in the next machinery
+pass, cited to this plate.
+
+**Far end.** No source shows a partition, screen or stock pile at
+or east of the line's east end; if R004 looks west its closing
+panels stand over the line's east half. D138's ruling (no far-end
+closure) stands. The two pale panels stay "not determinable".
