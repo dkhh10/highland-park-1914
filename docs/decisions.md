@@ -4833,3 +4833,80 @@ clearance OK (strict); check:ui 13/13, console errors 0.
 3. Finding (environment agent): `checkRoomBake` passes when a room
    asset is missing from the bake record. The lighting agent makes
    it fail in that case, with a test.
+
+## D133: floor oil soak and paint edge wear merged; bone decode moved to a worker; held men explained (2026-12-15)
+
+**Materials pass 24 (`mat-pass24`, merged).** Seen by me in the
+pairs: the camouflage pattern on the line B drive stand is gone
+(clear gain); at W06, W08 and W04 the floor shows a few darker
+patches at machine and trough feet, a small gain. The agent's own
+measure: soak against open floor at walking height moved from
+-0.42 to -0.54 stop at W06 and from -1.07 to -1.23 stop at W08.
+Cause of the weak soak as the agent reads it: a linear response
+smaller than the board-to-board spread, the board pattern kept
+inside the soak, operator standing places missing from the mask,
+and probe specular that is 40 to 50 % of floor radiance and halves
+any diffuse change. The first three are fixed; the last is not.
+Chipped paint by noise threshold is off; edges within reach wear to
+metal (faint). All new values are estimates with reasoning in
+`library.json`; `albedoScale` 1.0175 holds the SE room's mean floor
+albedo, so no re-bake. Plate tone, agent's figures: mean
+|log2(render/plate)| 0.347 before and after; nothing fitted.
+
+Open after this pass: floor sheen still halves soak contrast (a
+probe-specular question for a lighting pass); State B only props
+get no standing soak; edge wear is faint; in R001 the branch floor
+right of the trough shows pale flecks I did not see on `main`
+(mine, from the pair; to the QA critic).
+
+Agent's mistake, recorded: its first preview command carried
+`--render` and started a Cycles render of R001, which failed and
+overwrote three reference images; restored with `git checkout`,
+nothing from it committed, no bake run.
+
+**Frontend pass (`fe-long-frames`, merged).** Finding: every frame
+over 100 ms that check 5 counts falls before the first view
+(`ready=false`), behind the loading box: first-of-kind node builds
+in batches and GPU-process flushes. The "excl. loads" figure
+includes them because `FrameStats.quietUntil` covers only 500 ms
+after "scenario loaded". After the first view the cause on `main`
+was bone decode on the main thread (68 to 82 ms per body). Changed:
+bone decode in a module worker (fetched after the first view), the
+next body prefetched, later unit stages wait for the first body.
+No check 5 gain claimed or measured; bytes before the first view
++561.
+
+"Held" men: line men whose body is not loaded yet are not drawn.
+Since D125/D129 bodies load after the first view, so the first view
+shows the line running with nobody at it, then 14 men fade in over
+about 1 to 5 s (agent's figures at 50 Mbit: all drawn at 4.0 to
+4.2 s on the branch, 4.8 to 5.1 s on `main`).
+
+**Run by me on `main` after each merge.** After materials:
+typecheck 0; vitest 840 passed, 4 skipped; check 1 82.4, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged; lod_uv2 108
+assets, 0 fail; camera clearance OK (strict); check:ui 13/13,
+console errors 0 (8 of 3507 frames over 100 ms incl. loads, 4
+excl., max 233 ms); check:photo curve 20/20, only the stale R108
+points fail. After frontend: typecheck 0; vitest 842 passed, 4
+skipped; tour hash unchanged; check:ui twice, 13/13 both, C1a PASS
+both (10 of 3588 and 9 of 3478 frames over 100 ms incl. loads, max
+267 and 217 ms); warm-hidden exit 0; men's work varied 0 failing.
+All on a machine busy with two agents' Blender jobs.
+
+**Rulings.**
+1. The empty line at the first view is a visible fault that I
+   caused by gating all bodies (D125). Next frontend pass: draw
+   the stand-in bodies (already loaded before the first view) for
+   held line men until their body is ready, at no added bytes. The
+   3.7 MB first body is not moved before the first view.
+2. Pre-show node builds: fewer distinct node states (shared
+   material keys) is the route; a time cap was tried and made
+   things worse (builds after ready). Own pass, after round 14.
+3. `quietUntil` stays as it is until then; the scored figure counts
+   all frames either way.
+4. Scorer proposal for Dennis (third, with the two of D130): a load
+   guard on check 5's frame count like check 6's. Not edited.
+5. The agent's branch run with C1a at 0.700 (floor: more than 0.7)
+   at load about 50 is the D125 risk under load; my two runs on
+   `main` passed. Round 14 runs alone.
