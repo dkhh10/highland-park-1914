@@ -2002,6 +2002,42 @@ def _pendant_lamp(lod):
     return {"mesh": mb}
 
 
+# ---------------------------------------------- tank stock staged on the tank platform (machinery pass 24)
+# Owed from D116 ruling 3. S001 p.137 caption (leaf 160, plate R007): "The crosswise-placed gasoline-tank
+# platform is shown filled two-high, with tanks standing on end"; R007 shows the two tiers directly behind
+# the two pipe rails (matched_cameras_slice2.md sec.4.1). One column of two tanks on end per instance,
+# the tank of part.model_t.tank (11 x 26 in, an estimate there), on the built deck top.
+TS_PITCH = 12.0      # along the deck: the deck sockets' pitch of mach.chassis.platform.deck (estimate there)
+D_TANK_STOCK = DE("tank stock on the tank platform", "one row of columns of two gasoline tanks standing on end "
+                  "(%g in dia x %g in each, top at %g in), one column every %g in along the deck, behind the "
+                  "south rail" % (TANK_D, TANK_L, TP_DECK_TOP + 2 * TANK_L, TS_PITCH), "in",
+                  "Two-high and on end: S001 p.137 caption (leaf 160), 'filled two-high, with tanks standing on "
+                  "end' (sourced). ESTIMATES: the tank size (part.model_t.tank: 11 x 26 in, R016/R017 proportions "
+                  "and a 10-gallon capacity, general knowledge); the 12-in pitch (the platform deck asset's slot "
+                  "pitch, an estimate); one row behind the rail (R007 shows one face of the stock only; how many "
+                  "rows stood across the 4.2-ft deck is not known). Tops at 136 in agree with the dossier's 'top "
+                  "of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle straps are drawn in the "
+                  "tank's terne plate (one material, one draw call per LOD level)")
+
+
+@asset("prop.johnr.tank_stock", "B", ["R007"], [D_TANK_STOCK],
+       "Staged gasoline tanks on the John R tank platform (env.johnR.platforms_B, deck top %g in): one column of "
+       "two tanks on end, the upper one turned and set a little off the lower. Origin on the floor under the "
+       "column, geometry on the deck top. NOT simulated: static stock beside the sim's tank buffer display "
+       "(chassis.B.stock.tanks, one tank per slot at the deck centre, world/src/chassisArea.ts); it shows no "
+       "simulated quantity. Placed by world/src/chassisLayout.ts tankStock() through roomHardware. One material "
+       "(mat.terne_plate)." % TP_DECK_TOP, uv2=32)
+def _tank_stock(lod):
+    mb = MeshBuilder()
+    z = TP_DECK_TOP
+    for k, (dx, dy, rz) in enumerate(((0.0, 0.0, 0.0), (0.35, -0.25, 140.0))):
+        t = MeshBuilder()
+        tank_mesh(t, lod)
+        t.faces = [(f, TERNE) for f, _m in t.faces]
+        mb.extend(t, tr(dx, dy, z + TANK_L / 2 + k * TANK_L) @ rotz(rz) @ rotx(90))
+    return {"mesh": mb, "sockets": [("deck", (0, 0, z))]}
+
+
 # ================================================================== BUILD
 
 def _mats(mb):

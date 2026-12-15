@@ -15260,6 +15260,66 @@
       "lodNote": "lod2 is 10 % of lod0 (12 of 120 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
+      "id": "prop.johnr.tank_stock",
+      "file": "assets/prop/prop.johnr.tank_stock.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.1458,
+          2.1336,
+          -0.1727
+        ],
+        "max": [
+          0.1525,
+          3.4544,
+          0.1651
+        ]
+      },
+      "triangles": [
+        928,
+        432,
+        120
+      ],
+      "textures": [],
+      "materials": [
+        "mat.terne_plate"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R007"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "tank stock on the tank platform",
+          "value": "one row of columns of two gasoline tanks standing on end (11 in dia x 26 in each, top at 136 in), one column every 12 in along the deck, behind the south rail",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "Two-high and on end: S001 p.137 caption (leaf 160), 'filled two-high, with tanks standing on end' (sourced). ESTIMATES: the tank size (part.model_t.tank: 11 x 26 in, R016/R017 proportions and a 10-gallon capacity, general knowledge); the 12-in pitch (the platform deck asset's slot pitch, an estimate); one row behind the rail (R007 shows one face of the stock only; how many rows stood across the 4.2-ft deck is not known). Tops at 136 in agree with the dossier's 'top of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle straps are drawn in the tank's terne plate (one material, one draw call per LOD level)"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Staged gasoline tanks on the John R tank platform (env.johnR.platforms_B, deck top 84 in): one column of two tanks on end, the upper one turned and set a little off the lower. Origin on the floor under the column, geometry on the deck top. NOT simulated: static stock beside the sim's tank buffer display (chassis.B.stock.tanks, one tank per slot at the deck centre, world/src/chassisArea.ts); it shows no simulated quantity. Placed by world/src/chassisLayout.ts tankStock() through roomHardware. One material (mat.terne_plate).",
+      "lodNote": "lod2 is 13 % of lod0 (120 of 928 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 32,
+        "islands": 3,
+        "texelsPerMetre": 8.82,
+        "uvCoverage": 0.1034,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 316,
+        "pass": true
+      },
+      "bytesRaw": 85588,
+      "bytes": 40012,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
       "id": "prop.line.pipe_bench_20ft",
       "file": "assets/prop/prop.line.pipe_bench_20ft.glb",
       "class": "prop",
