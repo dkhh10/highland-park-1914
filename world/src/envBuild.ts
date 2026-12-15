@@ -17,7 +17,7 @@ import { loadAsset, MANIFEST_BY_ID, piecesAt, type LoadedAsset, type Piece } fro
 import { CulledInstances, type InstanceOpts } from "./instancing";
 import { lightmapSTArray } from "./lighting/lightmap";
 import { LIGHTING, LIGHTMAP_META, type Lighting } from "./lit/lit";
-import { ENV_ASSETS, expandEnvInstances, type Instance, type InstanceSet } from "./instances";
+import { ENV_ASSETS, expandEnvInstances, isEnvDrawExcluded, type Instance, type InstanceSet } from "./instances";
 import { loadPlant, type PlantLayout } from "./layout";
 import { applyLampVariation, lampVariationOf } from "./lampVariation";
 import { instanceMatrix, lampPlacement } from "./envPlace";
@@ -147,7 +147,12 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
         }
       });
       if (off) sets.push(off);
-    } else list.forEach((i, j) => inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
+    } else
+      list.forEach((i, j) => {
+        // ENV_DRAW_EXCLUSIONS (instances.ts): laid out, not drawn; the others keep their index (lightmap rects)
+        if (isEnvDrawExcluded(id, i)) return;
+        inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined);
+      });
     if (inst.size > 0 || !list.some((i) => i.state)) sets.push(inst);
     n += list.length;
   });

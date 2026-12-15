@@ -1773,6 +1773,40 @@ def duct_ns(lod):
     return mb
 
 
+# Machinery pass 28 (D145 rulings 2 and 3; docs/research/r112_camera_resolve.md sections 4-6): the member that replaces
+# mach.bg.duct_ns (no longer placed; its file stays because the background bake's hash record names it). One level
+# round member, 6 in diameter (estimate, low: the low end of R112's 7.5-10.4 in band/post reading, the nearest that
+# range comes to R004's 2-4 in), underside 9.3 ft, on the line common to R112's band and R004's member A under both
+# committed cameras (bearing 125.2 deg; build/pass28/line.mjs re-runs the document's triangulation). Its length is
+# the seen run only: from R112's band end over the post (u 466) to the south-east end R004 shows (member A at u 20);
+# not extended beyond either plate. Pale (the document's word; nature pipe or round duct n.d.): the library's light
+# paint slot, no new material or texture. Hangers are n.d. in both plates; one flat strap where the run passes
+# 0.2 ft under the bottom flange of the girder on row Y 141.5 (BE.G_UNDER, 10 ft) is an estimate. The origin is the
+# south-east end (the layer's origins stay off the magneto line envelope, background.test.ts), "strap_x" is measured
+# from it.
+R112_MEMBER = {"L": 11.588, "d_in": 6.0, "under": 9.3, "strap_x": 0.234}
+PALE = "mat.env.paint_white"
+
+
+def pipe_6in_r112(lod):
+    """mach.bg.pipe_6in_r112: a level 6-in round member R112_MEMBER["L"] ft long along local +X, underside
+    R112_MEMBER["under"] ft, both ends capped (it is drawn only as far as the plates show it), with one flat strap
+    up to the girder's bottom flange at R112_MEMBER["strap_x"]. Origin: floor point below the south-east end (where
+    R004 last shows member A); placed with rotZ so that local +X runs north-west on bearing 125.2 deg to the top of
+    R112's post."""
+    mb = MB()
+    M = R112_MEMBER
+    r = M["d_in"] / 24.0
+    z = M["under"] + r
+    n = {0: 16, 1: 10, 2: 6}[lod]
+    cyl_axis(mb, (0.0, 0.0, z), (M["L"], 0.0, z), r, n, PALE, caps=True)
+    if lod < 2:
+        x = M["strap_x"]
+        mb.box(x - 0.05, x + 0.05, -0.02, 0.02, z + r - 0.02, BE.G_UNDER, PALE)                 # strap to the flange
+        mb.box(x - 0.05, x + 0.05, -r - 0.02, r + 0.02, z + r - 0.01, z + r + 0.02, PALE)       # saddle over the top
+    return mb
+
+
 # ---- machinery pass 27 (D138 ruling 1): R004, S001 p.110 lower (leaf 133), the target plate ---------------------
 # Every size below is read off the plate (678 x 358 px crop of world/cameras/R004.json, docs/research/
 # check4_target_plate.md section 4) through the R004 camera or taken from a period standard size; all are
@@ -1948,6 +1982,7 @@ ASSETS = {
     "prop.bg.wheel_spoked": wheel_spoked,
     "prop.bg.pipe_stanchion": pipe_stanchion,
     "mach.bg.duct_ns": duct_ns,
+    "mach.bg.pipe_6in_r112": pipe_6in_r112,
     "mach.bg.pipe_lattice": pipe_lattice,
     "mach.bg.pipe_drop": pipe_drop,
     "mach.bg.pipe_column": pipe_column,
@@ -2012,6 +2047,7 @@ PHOTOS = {
     "prop.bg.wheel_spoked": ["R002"],
     "prop.bg.pipe_stanchion": ["R002"],
     "mach.bg.duct_ns": ["R112"],
+    "mach.bg.pipe_6in_r112": ["R112", "R004"],
     "mach.bg.pipe_lattice": ["R004"],
     "mach.bg.pipe_drop": ["R004"],
     "mach.bg.pipe_column": ["R004"],

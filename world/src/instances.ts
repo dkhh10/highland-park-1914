@@ -69,6 +69,29 @@ export const SHAFT_ASSETS = {
   belt: 'mach.shafting.belt_drop',
 } as const;
 
+/**
+ * Env instances that expandEnvInstances() keeps (its order and output are the bake's instance
+ * contract and the input of the dressing and background clearances) but that the runtime does not
+ * draw. Each is one explicit, cited exclusion matched by asset and exact plan position (a match
+ * tolerance of 1e-3 ft); world/test/envDrawExclusion.test.ts requires exactly one match each, so a
+ * layout change that moves the slot fails the test instead of silently skipping another instance.
+ * The pulley hash and seed are unchanged, so no other pulley, shaft or belt moves.
+ */
+export const ENV_DRAW_EXCLUSIONS: readonly { asset: string; X: number; Y: number; why: string }[] = [
+  {
+    // south-east block, girder row Y 141.5 (j 5), segment X 582.23-602.08 (i 5), first pulley slot (k 0, 8 ft x scale)
+    asset: SHAFT_ASSETS.pulley24,
+    X: 590.169231,
+    Y: 141.5,
+    why: 'Machinery pass 28, D144 ruling 3: a procedural 24-in shaft pulley from the slot hash (instances.ts), no source; R004\'s plate (S001 p.110 lower, leaf 133) shows straight members and no disc where it projects (upper left, centre about (16-51, 41-54) of the 678 x 358 crop): docs/research/r004_camera_resolve.md section 5, corner pulleys.',
+  },
+];
+
+/** True when `i` of asset `id` is one of ENV_DRAW_EXCLUSIONS (laid out, not drawn). */
+export function isEnvDrawExcluded(id: string, i: { X: number; Y: number }): boolean {
+  return ENV_DRAW_EXCLUSIONS.some((e) => e.asset === id && Math.abs(e.X - i.X) < 1e-3 && Math.abs(e.Y - i.Y) < 1e-3);
+}
+
 /** Ids retired by the second pass (removed from the manifest by the packer). */
 // bake 17: env.shop.tarpaulin_deep (the State A deep sheet of environment pass 10, replaced by the
 // band in pass 11, D070/D071) is no longer built, packed or baked.

@@ -3191,6 +3191,68 @@
       }
     },
     {
+      "id": "mach.bg.pipe_6in_r112",
+      "file": "assets/mach/mach.bg.pipe_6in_r112.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          0,
+          2.835,
+          -0.082
+        ],
+        "max": [
+          3.532,
+          3.048,
+          0.082
+        ]
+      },
+      "triangles": [
+        84,
+        60,
+        20
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R112",
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the south-east end (where R004 last shows member A); the member runs along local +X (north-west when placed, to the top of R112's post)",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.env.paint_white"
+      ],
+      "footprint_ft": [
+        0,
+        11.588,
+        -0.27,
+        0.27
+      ],
+      "height_ft": 10,
+      "bytes": 11084,
+      "notes": "Machinery pass 28 (D145 ruling 3; docs/research/r112_camera_resolve.md sections 4-6): one level round member, 6 in diameter (estimate, low: the low end of R112's 7.5-10.4 in band/post reading, nearest R004's 2-4 in), underside 9.3 ft, 11.59 ft long, on the line common to R112's band (S001 p.107 lower) and R004's member A (S001 p.110 lower) under both committed cameras, bearing 125.2 deg; drawn only over the run the two plates show (R112 band end over the post to R004's member A at u 20). Pale (the document's word): the light paint slot mat.env.paint_white. One flat strap to the girder bottom flange on row Y 141.5 (hangers not determinable in either plate; estimate). Pipe or round duct: not determinable. Background layer (D014): not simulated. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 14.62,
+        "uvCoverage": 0.0906,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 2.22,
+        "pass": true
+      },
+      "lodNote": "lod2 is 24 % of lod0 (20 of 84): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
       "id": "mach.bg.pipe_column",
       "file": "assets/mach/mach.bg.pipe_column.glb",
       "class": "mach",
