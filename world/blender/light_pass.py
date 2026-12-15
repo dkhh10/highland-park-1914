@@ -1096,7 +1096,15 @@ def add_haze(coll):
     split = h["layerSplit_ft"] * FT
     top = h["top_ft"] * FT
     boxes = []
-    for nm, za, zb, sig in (("floor", 0.01, split, h["extinction_per_m"]["floor"]), ("roof", split, top, h["extinction_per_m"]["roof"])):
+    # light pass 25: the two layers no longer share a face. With the floor box's top and the roof
+    # box's bottom coplanar at the split, R001 measured (48 spp, floor of the lower third against
+    # no haze): floor layer alone 0.87-0.89, roof layer alone 0.96-0.99, both 0.57-0.77, far below
+    # the product (Beer-Lambert multiplies); the same without the denoiser. A 1 mm gap each side.
+    GAP = 0.001
+    for nm, za, zb, sig in (("floor", 0.01, split - GAP, h["extinction_per_m"]["floor"]), ("roof", split + GAP, top, h["extinction_per_m"]["roof"])):
+        # light pass 25 diagnosis: HP_DIAG_HAZE_LAYERS=floor|roof keeps one layer (render only)
+        if os.environ.get("HP_DIAG_HAZE_LAYERS") and nm not in os.environ["HP_DIAG_HAZE_LAYERS"].split(","):
+            continue
         me = bpy.data.meshes.new(f"haze.{nm}")
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
@@ -2718,7 +2726,13 @@ def camera_setup(G, cfg, cid, flash_obj):
     up = (pc["height_m"] - co.location.z) if pc.get("height_m") is not None else pc.get("up_m", off.z)
     side = pcam.get("side_m", pc.get("side_m", 0.0))   # light pass 14: per plate side (shadow reading)
     fore = pc.get("fore_m", 0.0)
-    m3 = co.matrix_world.to_3x3()
+    # light pass 25: from the object's own rotation, not matrix_world. camera_from creates the
+    # camera object and sets location and rotation_euler; its matrix_world stays the identity until
+    # the depsgraph is evaluated (nothing does that before this point), so col[2] was world +Z, fwd
+    # normalised the zero vector to (0, 0, 0) and right was world +X. The lamp's side offset then
+    # went along world X and the dose rule's subject point sat under the lens (d_L 1.20 m at R111
+    # instead of the lamp-to-subject 6.0 m of lit.ts), so the reference flash charge was 25x low.
+    m3 = co.rotation_euler.to_matrix()
     right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()
     fwd = Vector((-m3.col[2].x, -m3.col[2].y, 0.0)).normalized()
     flash_obj.location = co.location + Vector((off.x, off.y, up)) + right * side + fwd * fore
@@ -2747,14 +2761,19 @@ def camera_setup(G, cfg, cid, flash_obj):
         flash_obj.rotation_quaternion = n.to_track_quat("-Z", "Y")
     else:
         flash_obj.data.type = "POINT"
-    log(f"flash {cid}: strength {s}, eDay {e_day:.4f}, power {flash_obj.data.energy:.3f}")
+    if os.environ.get("HP_DIAG_FLASH_SCALE"):
+        # light pass 25 diagnosis (render only): flash power multiplier, e.g. 0 for the no-flash term
+        flash_obj.data.energy *= float(os.environ["HP_DIAG_FLASH_SCALE"])
+    log(f"flash {cid}: strength {s}, eDay {e_day:.4f}, power {flash_obj.data.energy:.3f}, "
+        f"lamp at {tuple(round(v, 3) for v in flash_obj.location)}, fwd {tuple(round(v, 3) for v in fwd)}")
     return co
 
 
 def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
     sc = bpy.context.scene
     sc.render.film_transparent = False
-    sc.cycles.use_denoising = not PREVIEW_DEBUG   # debug codes (7d) must not be denoised
+    # light pass 25 diagnosis: HP_DIAG_NO_DENOISE=1 renders without the denoiser
+    sc.cycles.use_denoising = not PREVIEW_DEBUG and os.environ.get("HP_DIAG_NO_DENOISE", "") != "1"   # debug codes (7d) must not be denoised
     try:
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
