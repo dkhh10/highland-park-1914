@@ -5720,3 +5720,51 @@ assets, 0 fail; camera clearance OK (strict); check:ui 13/13,
 console errors 0 (4 of 3397 frames over 100 ms incl. loads, 0
 excl.); warm-hidden exit 0; check:photo curve 20/20, only the
 stale R108 points fail.
+
+## D149: QA round 15 at 71.7, flat; check 4 at 14.8 with 0 of 8 fooled; D137's condition is met and check 4's route goes to Dennis (2026-12-15)
+
+**Round 15 (critic, alone, on mains, `main` at 887a6903).**
+Overall 71.7 (round 14: 71.7; round 13: 66.1). Check 1 82.4 PASS
+at the fitted pace 0.75 (neutral 60.4 would fail); check 3 99.7
+PASS; check 4 14.8 FAIL (photo rubric 1.98, tour 2.34, fooled 0 of
+8, mean confidence 0.943; 8 of 20 reference photos); check 5 100
+PASS, not excellent; check 6 33.3 FAIL (2 of 6; load guard refuses
+the first-view budgets; phone not measured); check 7 100 PASS;
+leakage 0. Check 4 over rounds 12 to 15: 14.35, 14.47, 14.58,
+14.76. The critic puts its own repeatability at about +/- 0.2
+(estimated, not measured). Flat.
+
+**What six merges bought.** Gains the critic confirms: R001
+blotches gone; R108 stare and stacked caps gone; R004 stacks;
+rag; first-view swap. Regressions: W02 people 2 to 1.5 (two
+stances read as one stoop: D143's cost, larger than I judged);
+bytes before the first view +219 kB, where D140 recorded about
++15 kB and D148 said the background atlas streams after the first
+view (the scorer's request list has it before world-built: both
+statements of mine rested on agents' figures and were wrong or
+measured differently); the member's ends stop square in mid-air
+and at R004 it reads as a heavy beam; R108 faces mask-like with a
+dot pattern; scored-run hitches on two tiers, no budget lost.
+
+**R004, the target plate: confidence 0.90, unchanged.** The
+critic's three tells, most decisive first: (1) a deep, open,
+evenly lit hall with a row of lamps where the plate is shallow,
+closed and dark; (2) plank seams bright and regular where the
+plate's floor is dark and seamless; (3) crisp separate men in
+white shirts where the plate has one dark blurred group. The work
+order of D138 addressed none of these three; rulings there kept
+floor, light and closure off-limits, and the clothing count
+(D147) found no evidence to dress to. My choice of work was
+within the rules and beside the point.
+
+**Finding.** Four rounds of polish have not moved check 4 outside
+its noise. The fool rate carries up to 50 of its points and has
+been 0 throughout; the 8-of-20 photo gate blocks a pass whatever
+the score, and 9 of the 12 missing photos need the John R room
+with chassis and men (slice 2 visuals).
+
+**Ruling.** D137's condition is met. The route for check 4 is put
+to Dennis with my recommendation (see status). Until he answers,
+work continues on what does not depend on it: the bytes
+regression, check 6's first view, and the repairs the critic
+named that have sources.
