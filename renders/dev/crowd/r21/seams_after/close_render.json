@@ -1,0 +1,46 @@
+{
+ "tSec": 1800,
+ "width": 1600,
+ "hfov": 40,
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "shots": {
+  "B_b1_bare_top_d50": {
+   "id": "w7",
+   "exposure": 86.51874071453092,
+   "errors": []
+  },
+  "B_b1_bare_side_d50": {
+   "id": "w7",
+   "exposure": 98.9641262402495,
+   "errors": []
+  },
+  "B_b1_bare_back_d50": {
+   "id": "w7",
+   "exposure": 98.24513827469032,
+   "errors": []
+  }
+ },
+ "picks": [
+  {
+   "state": "B",
+   "body": "b1",
+   "kind": "bare_top",
+   "id": "w7",
+   "headwear": "none"
+  },
+  {
+   "state": "B",
+   "body": "b1",
+   "kind": "bare_side",
+   "id": "w7",
+   "headwear": "none"
+  },
+  {
+   "state": "B",
+   "body": "b1",
+   "kind": "bare_back",
+   "id": "w7",
+   "headwear": "none"
+  }
+ ]
+}

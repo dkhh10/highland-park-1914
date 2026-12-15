@@ -279,6 +279,49 @@
     "older, weathered, moustache",
     "young, grimy, moustache"
    ]
+  },
+  "skin": {
+   "albedo": "assets/char/tex/tex.char.skin.albedo.webp",
+   "packed": "assets/char/tex/tex.char.skin.packed.webp",
+   "albedoPx": [
+    512,
+    4096
+   ],
+   "packedPx": [
+    512,
+    512
+   ],
+   "tiles": 8,
+   "faces": 4,
+   "moustacheTiles": true,
+   "albedoEncoding": "sRGB (RGB; A linear)",
+   "eyeV": 0.125,
+   "neutralUV": [
+    0.3125,
+    0.0625
+   ],
+   "neutralRoughness": 0.62,
+   "bytes": {
+    "albedo": 427228,
+    "packed": 138692
+   },
+   "gpuBytes": {
+    "albedo": 8388608,
+    "packed": 1048576
+   },
+   "variantNames": [
+    "young, clean-shaven",
+    "mid-age, day's stubble",
+    "older, weathered",
+    "young, grimy",
+    "young, clean-shaven, moustache",
+    "mid-age, day's stubble, moustache",
+    "older, weathered, moustache",
+    "young, grimy, moustache"
+   ],
+   "layout": "TEXCOORD_2 of the skin vertices (TEXCOORD_0.x = (region + 0.75) / 16; the others + 0.5): head, hands, eyes, neutral block; one layout for every body (world/blender/char_head.py)",
+   "apply": "albedo tile = face + faces x moustache (look row: G of the body piece texel); colour = eyes ? A.rgb : mix(region colour x 2 A.rgb, hair colour, A.a); packed: tangent normal (x along +u, y along +v, z rebuilt), AO (min with the vertex AO), roughness (hair: mix to 0.78 by A.a)",
+   "rights": "Procedural, painted and baked from the CC0 MakeHuman base mesh fit (world/blender/char_head.py); no photograph or scan"
   }
  },
  "bytes": 577024,

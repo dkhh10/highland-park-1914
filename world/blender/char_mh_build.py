@@ -1419,6 +1419,312 @@ def _ao_at(V, N, F, vids, rays, dist=0.22):
     return out
 
 
+# crowd r21 (D117 ruling 1a, step (a)): the shared head part of char_head.py (MakeHuman CC0 head above the cut under
+# the jaw, lids that meet separate eyeballs, the skin textures of tex.char.skin.*) on body b1, lod0 only. It is spliced
+# into the FINISHED arrays (after the clearance resolve, the atlas texture coordinates and the wear), so every vertex
+# outside the head part keeps main's position, normal, weights, AO, wear and atlas coordinates. HP_CHAR_HEAD_R21=0
+# builds main's head.
+R21_HEAD = os.environ.get("HP_CHAR_HEAD_R21") != "0"
+R21_BODIES = ("b1", "b2", "b3", "b4", "b5")    # crowd r21 step (b)
+R21_SCALP_UNDER_CAP = CAP_OVER_SCALP      # m: the scalp-to-crown clearance of main's own rule (_headwear_clear)
+R21_RIGID_EYE_R0, R21_RIGID_EYE_R1 = 0.030, 0.050    # m at H 1.7 from an eyeball centre
+R21_SINK_BAND, R21_SINK = 0.040, 0.0008               # m at H 1.7 (estimates)
+R21_SKIRT = 0.012                                      # m at H 1.7 (estimate: twice the largest loop gap that is closed)
+R21_SNAP_MAX = 0.005                                   # m at H 1.7: the cut loop goes onto main's skin only within this
+R21_HAIR_EDGE_KEEP = 0.006                             # m at H 1.7: no scalp pull within this of the hair line
+R21_SCALP_UNDER_HAIR = 0.0006             # m: under main's hair shell (its feathered edge is 0.6 mm thick)
+
+
+def _r21_head(sk, b, out):
+    """Replace main's head skin above the char_head cut (skin_head triangles of the skin layer, the eyeballs and the
+    lash strips; the brow strips, hair shell, headwear, moustache card, garments and the neck ring below the cut stay)
+    with the shared head part and eyeballs. Main's vertices that only the removed triangles used are dropped; the
+    others keep their order and every attribute. The new scalp is pulled in under main's caps and hair shell (the
+    caps and the shell do not move). The per-vertex cavity of the export (char_cavity) is computed here on main's
+    arrays and frozen (CAV), so the new head cannot change it on main's vertices."""
+    import char_cavity
+    import char_head as chd
+    from mathutils.kdtree import KDTree as KD
+    R, PC = cr.R, cr.PC
+    s = sk.H / 1.7
+    cav_main = char_cavity.head_cavity(out)
+    V, F = out["V"], out["F"]
+    nv = len(V)
+    D = chd._local(sk)
+    A, n = chd._cut_plane(D)
+    above = (V - A) @ n > 0
+    body = out["PIECE"] == PC["body"]
+    lv = np.asarray(_lashes(sk, b)["V"])
+    kd = KD(len(lv))
+    for i, p in enumerate(lv):
+        kd.insert(Vector(p), i)
+    kd.balance()
+    lash = np.array([body[i] and kd.find(Vector(V[i]))[2] < 1e-7 for i in range(nv)])
+    # main's head skin: face (skin_head), scalp (hair: the skin under the hair shell) and any neck skin above the cut
+    skin = body & (out["LAYER"] == 0) & np.isin(out["REG"], [R["skin_head"], R["hair"], R["neck"]])
+    eyes = body & (out["REG"] == R["eyes"])
+    # crowd r21 fix round ("speckles" at 0.5 m, traced by region read-back in the near material): main's rebuilt
+    # eyeballs (char_eyes.eyeballs) carry the pupil and limbal ring as "boots", the iris as "hair" and the catchlight
+    # as "apron", not only "eyes"; those discs stayed and showed through the new eyeballs round the iris. All of
+    # main's eyeball vertices go: any of those regions within the fitted sphere (+2 mm) of main's sclera
+    from char_eyes import fit_sphere
+    for sg in (1, -1):
+        sc = eyes & (V[:, 0] * sg > 0)
+        if sc.sum() < 8:
+            continue
+        c_, r_ = fit_sphere(V[sc])
+        eyes |= body & np.isin(out["REG"], [R["eyes"], R["boots"], R["hair"], R["apron"]]) & \
+            (np.linalg.norm(V - c_, axis=1) < r_ + 0.002 * s)
+    gone_v = above & (skin | eyes | lash)
+    gone_f = gone_v[F].all(axis=1)
+    used_before = np.zeros(nv, dtype=bool)
+    used_before[F.ravel()] = True
+    used_after = np.zeros(nv, dtype=bool)
+    used_after[F[~gone_f].ravel()] = True
+    drop = used_before & ~used_after
+    keep = ~drop
+    print("r21 head %s: main triangles removed %d (skin %d, eyes %d, lashes %d), vertices dropped %d; straddling the cut kept %d"
+          % (sk.bt["id"], int(gone_f.sum()), int((gone_f & skin[F].all(axis=1)).sum()), int((gone_f & eyes[F].all(axis=1)).sum()),
+             int((gone_f & lash[F].all(axis=1)).sum()), int(drop.sum()),
+             int(((above & skin)[F].any(axis=1) & ~gone_f & skin[F].all(axis=1)).sum())))
+    # the new parts, split where their corner texture coordinates differ
+    hp = chd.parts(sk, 0)
+    nV, nN, nF, nW, nR, nU = [], [], [], [], [], []
+    off = 0
+    for p in hp["parts"]:
+        if p["kind"] not in ("head", "eye"):
+            continue
+        Vp, Tp, UVc = p["V"], p["T"], p["UV"]
+        Np = p["N"] if "N" in p else cr.vertex_normals(Vp, Tp)
+        key, src, uv, Fn = {}, [], [], np.zeros_like(Tp)
+        for k, t in enumerate(Tp):
+            for j in range(3):
+                kk = (int(t[j]), round(float(UVc[k, j, 0]), 6), round(float(UVc[k, j, 1]), 6))
+                if kk not in key:
+                    key[kk] = len(src)
+                    src.append(int(t[j]))
+                    uv.append(UVc[k, j])
+                Fn[k, j] = key[kk]
+        src = np.array(src, dtype=np.int64)
+        nV.append(Vp[src])
+        nN.append(Np[src])
+        nF.append(Fn + off)
+        Wq = p["W"][src]
+        nW.append(Wq / np.maximum(Wq.sum(axis=1, keepdims=True), 1e-12))
+        nR.append(np.full(len(src), p["reg"], dtype=np.int64))
+        nU.append(np.array(uv))
+        off += len(src)
+    HV, HN, HF, HW, HR, HU = (np.concatenate(nV), np.concatenate(nN), np.concatenate(nF), np.concatenate(nW),
+                              np.concatenate(nR), np.concatenate(nU))
+    # the scalp under main's caps (crown, as _headwear_clear tests it) and under main's hair shell: the head vertex moves
+    # in along its normal; the caps and the shell stay
+    scalp = HR == R["skin_head"]
+    pcs = out["PIECE"]
+    tests = []
+    for pc in cr.HEAD_PIECES:
+        Fh = F[(pcs[F] == PC[pc]).all(axis=1)]
+        if len(Fh):
+            tests.append((pc, Fh, R21_SCALP_UNDER_CAP * s, True))
+    hs_f = F[(body[F] & (out["REG"][F] == R["hair"]) & (out["LAYER"][F] == 1)).all(axis=1)]
+    hfield = hair_field(HV, b["J"], sk.bt["id"], sk.H)
+    if len(hs_f):
+        tests.append(("hair shell", hs_f, R21_SCALP_UNDER_HAIR, False))
+    moved = {}
+    stats = {}
+    for _ in range(4):
+        HN_ = cr.vertex_normals(HV, HF)
+        HN_ = np.where(np.linalg.norm(HN_, axis=1, keepdims=True) > 0, HN_, HN)
+        push = np.zeros(len(HV))
+        for name, Fh, clear, crown in tests:
+            cv = np.unique(Fh)
+            t = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in Fh])
+            lo, hi, c = V[cv][:, 2].min(), V[cv][:, 2].max(), V[cv].mean(axis=0)
+            rad = np.max(np.linalg.norm(V[cv][:, :2] - c[:2], axis=1))
+            sel = np.where(scalp)[0]
+            if not crown:
+                # crowd r21 fix round (hairline seam): only well under the hair shell, not at its edge: pulled in at
+                # the edge, the forehead left a gap under the shell's feathered edge (a light line, the shell's inside)
+                sel = sel[hfield[sel] > R21_HAIR_EDGE_KEEP * s]
+            if crown:
+                sel = sel[(HV[sel, 2] > lo + CROWN * (hi - lo)) & (np.linalg.norm(HV[sel, :2] - c[:2], axis=1) < rad)]
+            for i in sel:
+                o, nn = Vector(HV[i]), Vector(HN_[i]).normalized()
+                hit = t.ray_cast(o + nn * 1e-4, nn, clear)
+                if hit[0] is not None and (crown or hit[1].dot(nn) > 0):
+                    need = clear - hit[3]
+                else:
+                    hit = t.ray_cast(o, -nn, 0.02 * s)
+                    # the hair shell is one sheet facing out: only its outer side counts (an inward ray from the temple
+                    # otherwise met the shell's far side inside the head)
+                    if hit[0] is None or (not crown and hit[1].dot(nn) <= 0):
+                        continue
+                    need = clear + hit[3]
+                stats.setdefault(name, []).append(need)
+                if need > 0.004 and os.environ.get("HP_R21_DEBUG") == "1":
+                    print("  r21 scalp %s v%d at %s n %s need %.1f mm hit %.1f mm normal.n %.2f" % (name, i, np.round(HV[i], 3), np.round(HN_[i], 2), 1000 * need, 1000 * hit[3], hit[1].dot(nn)))
+                if need > push[i]:
+                    push[i] = need
+        if not (push > 1e-6).any():
+            break
+        # spread each pull over the neighbouring scalp (a few smoothing passes that never go below the pull itself),
+        # so the decimated scalp sinks as a smooth patch instead of single-vertex dents
+        dpush = push.copy()
+        nbr = [[] for _ in range(len(HV))]
+        for t_ in HF:
+            for j in range(3):
+                nbr[t_[j]].append(t_[(j + 1) % 3])
+                nbr[t_[j]].append(t_[(j + 2) % 3])
+        for _ in range(6):
+            sm = np.array([np.mean(dpush[nb_]) if nb_ else 0.0 for nb_ in nbr])
+            dpush = np.where(scalp, np.maximum(push, 0.5 * dpush + 0.5 * sm), 0.0)
+        # and the spread never reaches the shell's edge band
+        dpush *= np.clip((hfield - R21_HAIR_EDGE_KEEP * s) / (0.003 * s), 0.0, 1.0) if len(hs_f) else 1.0
+        HV = HV - HN_ * dpush[:, None]
+        for i in np.where(dpush > 1e-6)[0]:
+            moved[int(i)] = moved.get(int(i), 0.0) + float(dpush[i])
+    for k_, v_ in stats.items():
+        print("r21 head %s: scalp under %s: %d tests moved, most %.1f mm" % (sk.bt["id"], k_, len(v_), 1000 * max(v_)))
+    if moved:
+        print("r21 head %s: %d scalp vertices pulled in under the caps and hair shell, most %.1f mm"
+              % (sk.bt["id"], len(moved), 1000 * max(moved.values())))
+    # crowd r21 fix round: the skin round the eyes rigid on the head, like the eyeballs (the lids carried ~20 % neck
+    # weight: bent over the work, they slid up off the eyeballs, "staring eyes"); full within R21_RIGID_EYE_R0 of an
+    # eyeball centre, blending back to the dense weights by R21_RIGID_EYE_R1 (estimates: the brows and cheekbones move
+    # with the skull)
+    hi = cr.BONE_ORDER.index("head")
+    ec = [HV[HR == R["eyes"]][HV[HR == R["eyes"]][:, 0] * sg > 0].mean(axis=0) for sg in (1, -1)]
+    de = np.min([np.linalg.norm(HV - e_, axis=1) for e_ in ec], axis=0) / s
+    rig = np.clip((R21_RIGID_EYE_R1 - de) / (R21_RIGID_EYE_R1 - R21_RIGID_EYE_R0), 0, 1)
+    rig = rig * rig * (3 - 2 * rig)
+    ho = np.zeros_like(HW)
+    ho[:, hi] = 1.0
+    HW = HW * (1 - rig[:, None]) + ho * rig[:, None]
+    print("r21 head %s: %d head vertices made rigid on the head round the eyes (%d fully)" % (sk.bt["id"], int((rig > 0).sum()), int((rig >= 0.999).sum())))
+    # crowd r21 fix round (neck seam from the side: z-fighting jags where main's straddling neck triangles overlap
+    # the head part's lowest band): head vertices within R21_SINK_BAND above the cut that lie within 4 mm of main's
+    # kept head and neck skin go R21_SINK under it along their normal, so main's surface is the one seen there
+    kept_f0 = F[~gone_f]
+    ks_f = kept_f0[(body & (out["LAYER"] == 0) & keep & np.isin(out["REG"], [R["skin_head"], R["hair"], R["neck"]]))[kept_f0].all(axis=1)]
+    tks = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in ks_f])
+    HNs = cr.vertex_normals(HV, HF)
+    sunk = 0
+    for i in np.where((HR == R["skin_head"]) & ((HV - A) @ n < R21_SINK_BAND * s))[0]:
+        hit = tks.find_nearest(Vector(HV[i]), 0.004 * s)
+        if hit[0] is None:
+            continue
+        off = float(np.dot(HV[i] - np.array(hit[0]), HNs[i]))
+        if off > -R21_SINK * s:
+            HV[i] = HV[i] - HNs[i] * (off + R21_SINK * s)
+            sunk += 1
+    print("r21 head %s: %d head vertices near the cut sunk %.1f mm under main's straddling neck skin" % (sk.bt["id"], sunk, 1000 * R21_SINK * s))
+    # crowd r21 fix round (neck seam at 0.5 m, side view: a dark crack where the cut loop lay up to 8.9 mm off main's
+    # kept skin): the head part's open boundary near the cut goes onto main's kept skin surface, R21_SINK under it
+    from collections import Counter as _C
+    ecn = _C(tuple(sorted((int(t_[j]), int(t_[(j + 1) % 3])))) for t_ in HF for j in range(3))
+    hb = sorted({v_ for e_, c_ in ecn.items() if c_ == 1 for v_ in e_})
+    hb = [v_ for v_ in hb if HR[v_] == R["skin_head"] and (HV[v_] - A) @ n < 0.015 * s]
+    g0, g1 = [], []
+    for i in hb:
+        hit = tks.find_nearest(Vector(HV[i]), 0.015 * s)
+        if hit[0] is None:
+            continue
+        if os.environ.get("HP_R21_DEBUG") == "1" and hit[3] > 0.005 * s:
+            print("  r21 cut-loop v%d at %s: %.1f mm to main's skin at %s" % (i, np.round(HV[i], 3), 1000 * hit[3], np.round(np.array(hit[0]), 3)))
+        if hit[3] > R21_SNAP_MAX * s:
+            # at the nape the loop lies up to 12.5 mm inside main's kept neck, which covers it; lifted out there, the
+            # strip poked through the hair shell's lower edge (back view at 0.5 m)
+            continue
+        g0.append(hit[3])
+        HV[i] = np.array(hit[0]) - HNs[i] * R21_SINK * s
+        g1.append(tks.find_nearest(Vector(HV[i]))[3])
+    if g0:
+        print("r21 head %s: %d cut-loop vertices put on main's kept skin (within %.0f mm): distance before median %.1f / largest %.1f mm, after largest %.1f mm"
+              % (sk.bt["id"], len(g0), 1000 * R21_SNAP_MAX * s, 1000 * np.median(g0), 1000 * max(g0), 1000 * max(g1)))
+    # step (b) (b2 at 0.5 m: a dark hole under the ear where the cut loop and main's kept skin did not overlap): a
+    # skirt on the cut loop, R21_SKIRT down across the cut plane and R21_SINK under the surface, so the head part
+    # always reaches under main's kept neck skin (2 triangles a loop edge; the skirt copies the loop's attributes)
+    hbs = set(hb)
+    ecd = {}
+    for t_ in HF:
+        for j in range(3):
+            ecd[(int(t_[j]), int(t_[(j + 1) % 3]))] = True
+    bedges = [(a_, b_) for (a_, b_) in ecd if (b_, a_) not in ecd and a_ in hbs and b_ in hbs]
+    if bedges:
+        lv = sorted({v_ for e_ in bedges for v_ in e_})
+        nid = {v_: len(HV) + k for k, v_ in enumerate(lv)}
+        HNk = cr.vertex_normals(HV, HF)
+        # down along the surface (world -z in the vertex's tangent plane; the cut plane's normal tilts back at the
+        # nape and took the skirt out through the hair shell there), and under it
+        sv = []
+        for v_ in lv:
+            nk = HNk[v_] / max(np.linalg.norm(HNk[v_]), 1e-9)
+            dn = np.array([0.0, 0.0, -1.0]) - nk * (-nk[2])
+            dn = dn / max(np.linalg.norm(dn), 1e-9)
+            sv.append(HV[v_] + dn * R21_SKIRT * s - nk * 2 * R21_SINK * s)
+        sv = np.array(sv)
+        HV = np.concatenate([HV, sv])
+        HN = np.concatenate([HN, HN[lv]])
+        HW = np.concatenate([HW, HW[lv]])
+        HR = np.concatenate([HR, HR[lv]])
+        HU = np.concatenate([HU, HU[lv]])
+        sf = []
+        for a_, b_ in bedges:
+            sf += [(b_, a_, nid[a_]), (b_, nid[a_], nid[b_])]
+        HF = np.concatenate([HF, np.array(sf, dtype=HF.dtype)])
+        print("r21 head %s: skirt on the cut loop, %d edges, %d triangles, %.0f mm down" % (sk.bt["id"], len(bedges), len(sf), 1000 * R21_SKIRT * s))
+    Jn, Wn = _top4(HW)
+    m = len(HV)
+    # the seam: how far the head's cut-loop vertices lie from main's kept skin (no weld: main's vertices do not move)
+    kept_skin = body & (out["LAYER"] == 0) & keep & np.isin(out["REG"], [R["skin_head"], R["hair"], R["neck"]])
+    ks = np.where(kept_skin)[0]
+    gv = V[gone_v & skin]
+    print("r21 head %s: removed main head skin bbox %s .. %s; new head bbox %s .. %s" % (sk.bt["id"], np.round(gv.min(0), 3), np.round(gv.max(0), 3), np.round(HV.min(0), 3), np.round(HV.max(0), 3)))
+    # the cut loop: boundary vertices of the unsplit head part within 15 mm of the cut plane (the others are the eye
+    # openings); their distance to the SURFACE of main's kept head and neck skin
+    hpart = [p for p in hp["parts"] if p["kind"] == "head"][0]
+    from collections import Counter
+    ec = Counter(tuple(sorted((int(t_[j]), int(t_[(j + 1) % 3])))) for t_ in hpart["T"] for j in range(3))
+    bvs = sorted({v_ for e_, c_ in ec.items() if c_ == 1 for v_ in e_})
+    cut = [v_ for v_ in bvs if (hpart["V"][v_] - A) @ n < 0.015 * s]
+    kf = F[~gone_f][kept_skin[F[~gone_f]].all(axis=1)]
+    tk = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in kf])
+    gaps = np.array([tk.find_nearest(Vector(hpart["V"][v_]))[3] for v_ in cut])
+    gap = float(gaps.max())
+    print("r21 head %s: cut loop gap to main's kept skin surface: median %.1f mm, 90th %.1f mm" % (sk.bt["id"], 1000 * np.median(gaps), 1000 * np.percentile(gaps, 90)))
+    print("r21 head %s: %d triangles, %d vertices (eyes %d triangles); cut loop %d vertices, largest distance to main's kept skin %.1f mm"
+          % (sk.bt["id"], len(HF), m, int((HR[HF[:, 0]] == R["eyes"]).sum()), len(cut), 1000 * gap))
+    # assemble: main's kept vertices in their order, then the head
+    remap = -np.ones(nv, dtype=np.int64)
+    remap[keep] = np.arange(int(keep.sum()))
+    res = {}
+    fw_ = gone_v & skin & (out["REG"] == R["skin_head"])
+    wear_head = float(np.median(out["WEAR"][fw_])) if fw_.any() else 1.0   # r20 rule: one value, the median of main's face
+    new_vals = dict(V=HV, N=cr.vertex_normals(HV, HF), J=Jn, W=Wn, REG=HR, PIECE=np.full(m, PC["body"], dtype=np.int64),
+                    LAYER=np.zeros(m, dtype=np.int64), AO=np.ones(m),
+                    WEAR=np.where(HR == R["eyes"], 1.0, wear_head))
+    for k, v in out.items():
+        if k == "F":
+            res[k] = np.concatenate([remap[F[~gone_f]], HF + int(keep.sum())])
+        elif isinstance(v, np.ndarray) and len(v) == nv and k not in ("REF",):
+            if k in new_vals:
+                add_ = new_vals[k].astype(v.dtype) if v.dtype != object else new_vals[k]
+            elif k in ("UV2", "UV2_LEGACY"):
+                add_ = np.zeros((m,) + v.shape[1:], dtype=v.dtype)
+            elif k == "UV2_CHART":
+                add_ = np.full(m, "skin", dtype=v.dtype if v.dtype.kind == "U" and v.dtype.itemsize >= 16 else object)
+            else:
+                raise RuntimeError("r21 head: no value for per-vertex array %s" % k)
+            res[k] = np.concatenate([v[keep], add_])
+        else:
+            res[k] = v
+    res["HFL"] = np.concatenate([np.zeros(int(keep.sum()), dtype=bool), np.ones(m, dtype=bool)])
+    res["HUV"] = np.concatenate([np.zeros((int(keep.sum()), 2)), HU])
+    res["CAV"] = np.concatenate([cav_main[keep], np.ones(m)])
+    res["R21_KEPT"] = np.where(keep)[0]
+    print("r21 head %s lod0: %d triangles (main %d), %d vertices (main %d)" % (sk.bt["id"], len(res["F"]), len(F), len(res["V"]), nv))
+    return res
+
+
 # crowd pass 11: triangles added to a garment's LOD budget (char_garments.BUDGET; kept here so the
 # drape cache, keyed by char_garments.py, stays valid). The waistcoat's back at lod0 had a 0.307 m rest
 # edge on b3 after the clearance pass of the waistcoat's new weights (mesh check limit 0.30).
@@ -1502,6 +1808,9 @@ def body_arrays(sk, lod):
     # texture coordinates of the shared atlas (TEXCOORD_2; char_uv.py): splits seam vertices
     out = cu.apply(out, L, b["J"])
     out["WEAR"] = _wear(sk, b["J"], out)
+    if lod == 0 and R21_HEAD and sk.bt["id"] in R21_BODIES:
+        # crowd r21 (D117 ruling 1a): the shared head part spliced into the finished arrays; everything else as main
+        out = _r21_head(sk, b, out)
     if lod == 0 and os.environ.get("HP_CHAR_COVER") == "1":
         # crowd r15 (Part B): per-vertex mask of the pieces that hide each vertex (char_cover.py); NOT in the
         # shipped build (r15 follow-up: it removed 649 vertex-frames of penetration and left hole pixels), only

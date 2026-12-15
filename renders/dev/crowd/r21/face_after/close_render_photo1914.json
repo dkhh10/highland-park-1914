@@ -1,0 +1,230 @@
+{
+ "tSec": 1800,
+ "width": 1600,
+ "hfov": 40,
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "shots": {
+  "A_b1_cap_d50_photo1914": {
+   "id": "w7",
+   "exposure": 388.59974370807294,
+   "errors": []
+  },
+  "A_b1_cap_d150_photo1914": {
+   "id": "w7",
+   "exposure": 297.6114180639062,
+   "errors": []
+  },
+  "A_b1_cap_d300_photo1914": {
+   "id": "w7",
+   "exposure": 279.6066772036859,
+   "errors": []
+  },
+  "A_b2_cap_d50_photo1914": {
+   "id": "w8",
+   "exposure": 595.611334954838,
+   "errors": []
+  },
+  "A_b2_cap_d150_photo1914": {
+   "id": "w8",
+   "exposure": 320.84740852464927,
+   "errors": []
+  },
+  "A_b2_cap_d300_photo1914": {
+   "id": "w8",
+   "exposure": 293.17460851164685,
+   "errors": []
+  },
+  "A_b2_bare_d50_photo1914": {
+   "id": "w20",
+   "exposure": 341.10586589660613,
+   "errors": []
+  },
+  "A_b2_bare_d150_photo1914": {
+   "id": "w20",
+   "exposure": 315.44310114327186,
+   "errors": []
+  },
+  "A_b2_bare_d300_photo1914": {
+   "id": "w20",
+   "exposure": 347.83622705727015,
+   "errors": []
+  },
+  "A_b3_cap_d50_photo1914": {
+   "id": "w16",
+   "exposure": 520.1865602511125,
+   "errors": []
+  },
+  "A_b3_cap_d150_photo1914": {
+   "id": "w16",
+   "exposure": 360.3381957865256,
+   "errors": []
+  },
+  "A_b3_cap_d300_photo1914": {
+   "id": "w16",
+   "exposure": 281.16692373093633,
+   "errors": []
+  },
+  "A_b4_cap_d50_photo1914": {
+   "id": "w19",
+   "exposure": 499.82940922531225,
+   "errors": []
+  },
+  "A_b4_cap_d150_photo1914": {
+   "id": "w19",
+   "exposure": 325.6000875622838,
+   "errors": []
+  },
+  "A_b4_cap_d300_photo1914": {
+   "id": "w19",
+   "exposure": 487.6378977386022,
+   "errors": []
+  },
+  "A_b5_cap_d50_photo1914": {
+   "id": "w11",
+   "exposure": 524.3924096774825,
+   "errors": []
+  },
+  "A_b5_cap_d150_photo1914": {
+   "id": "w11",
+   "exposure": 452.4944041812592,
+   "errors": []
+  },
+  "A_b5_cap_d300_photo1914": {
+   "id": "w11",
+   "exposure": 401.031207277143,
+   "errors": []
+  },
+  "A_b5_bare_d50_photo1914": {
+   "id": "w9",
+   "exposure": 327.15751412192685,
+   "errors": []
+  },
+  "A_b5_bare_d150_photo1914": {
+   "id": "w9",
+   "exposure": 363.5523692828591,
+   "errors": []
+  },
+  "A_b5_bare_d300_photo1914": {
+   "id": "w9",
+   "exposure": 290.98858706293504,
+   "errors": []
+  },
+  "B_b1_bare_d50_photo1914": {
+   "id": "w7",
+   "exposure": 362.78319831623156,
+   "errors": []
+  },
+  "B_b1_bare_d150_photo1914": {
+   "id": "w7",
+   "exposure": 289.83788961655864,
+   "errors": []
+  },
+  "B_b1_bare_d300_photo1914": {
+   "id": "w7",
+   "exposure": 986.605286184691,
+   "errors": []
+  },
+  "B_b4_bare_d50_photo1914": {
+   "id": "bg.man.r003_bench.06",
+   "exposure": 250.6020323781847,
+   "errors": []
+  },
+  "B_b4_bare_d150_photo1914": {
+   "id": "bg.man.r003_bench.06",
+   "exposure": 225.89688595878795,
+   "errors": []
+  },
+  "B_b4_bare_d300_photo1914": {
+   "id": "bg.man.r003_bench.06",
+   "exposure": 267.4136202739186,
+   "errors": []
+  },
+  "B_b3_bare_d50_photo1914": {
+   "id": "bg.man.far_piston_bench_north.01",
+   "exposure": 340.4982818183169,
+   "errors": []
+  },
+  "B_b3_bare_d150_photo1914": {
+   "id": "bg.man.far_piston_bench_north.01",
+   "exposure": 1845.6795877762859,
+   "errors": []
+  },
+  "B_b3_bare_d300_photo1914": {
+   "id": "bg.man.far_piston_bench_north.01",
+   "exposure": 1267.2408045794605,
+   "errors": []
+  }
+ },
+ "picks": [
+  {
+   "state": "A",
+   "body": "b1",
+   "kind": "cap",
+   "id": "w7",
+   "headwear": "cap_flat_back"
+  },
+  {
+   "state": "B",
+   "body": "b1",
+   "kind": "bare",
+   "id": "w7",
+   "headwear": "none"
+  },
+  {
+   "state": "A",
+   "body": "b2",
+   "kind": "cap",
+   "id": "w8",
+   "headwear": "cap_flat"
+  },
+  {
+   "state": "A",
+   "body": "b2",
+   "kind": "bare",
+   "id": "w20",
+   "headwear": "none"
+  },
+  {
+   "state": "A",
+   "body": "b3",
+   "kind": "cap",
+   "id": "w16",
+   "headwear": "cap_flat"
+  },
+  {
+   "state": "A",
+   "body": "b4",
+   "kind": "cap",
+   "id": "w19",
+   "headwear": "cap_flat"
+  },
+  {
+   "state": "A",
+   "body": "b5",
+   "kind": "cap",
+   "id": "w11",
+   "headwear": "cap_flat"
+  },
+  {
+   "state": "A",
+   "body": "b5",
+   "kind": "bare",
+   "id": "w9",
+   "headwear": "none"
+  },
+  {
+   "state": "B",
+   "body": "b4",
+   "kind": "bare",
+   "id": "bg.man.r003_bench.06",
+   "headwear": "none"
+  },
+  {
+   "state": "B",
+   "body": "b3",
+   "kind": "bare",
+   "id": "bg.man.far_piston_bench_north.01",
+   "headwear": "none"
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+diff --git a/world/src/crowd.ts b/world/src/crowd.ts
+index 0bb9f69..938ce99 100644
+--- a/world/src/crowd.ts
++++ b/world/src/crowd.ts
+@@ -20,7 +20,7 @@
+ // no capsule stand-in), then fade in over FADE_MS (hashed dissolve, opaque pipeline).
+ 
+ import * as THREE from "three/webgpu";
+-import { attribute, float, int, ivec2, mix, normalLocal, output, positionLocal, select, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
++import { attribute, diffuseColor, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+@@ -35,11 +35,12 @@ import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./ass
+ import { clothingAlbedoMax } from "./lit/litConstants";
+ import { prof } from "./perf";
+ import { unpackBones } from "./bonesPack";
+-import { garmentAtlasNodes, garmentDetailNodes, type TilingLoader } from "./garmentDetail";
++import { garmentAtlasNodes, garmentDetailNodes, perturb, type TilingLoader } from "./garmentDetail";
+ import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
+ import { splitByPiece, wornIndex, type PieceSplit } from "./coverMask";
+ import atlasMetaRaw from "../../assets/char/tex/tex.char.atlas.json";
+ import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./lighting/occluders";
++import { HeadProto } from "./headProto"; // R21PROTO
+ 
+ /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
+ const ALBEDO_MAX = clothingAlbedoMax();
+@@ -57,6 +58,7 @@ const boneUrls = import.meta.glob("../../assets/char/vat/*.bones.bin", { query:
+ const urlEnding = (urls: Record<string, string>, tail: string) => Object.entries(urls).find(([k]) => k.endsWith(tail))?.[1] ?? null;
+ const clothAtlasUrls = import.meta.glob("../../assets/char/tex/tex.char.atlas.normal.webp", { query: "?url", import: "default", eager: true }) as Record<string, string>;
+ const faceUrls = import.meta.glob("../../assets/char/tex/tex.char.face.webp", { query: "?url", import: "default", eager: true }) as Record<string, string>;
++const skinUrls = import.meta.glob("../../assets/char/tex/tex.char.skin.*.webp", { query: "?url", import: "default", eager: true }) as Record<string, string>;
+ 
+ /**
+  * crowd r13: the cloth atlas of the near men (gen_char_cloth.py; tex.char.atlas.json binding): linear data,
+@@ -123,6 +125,48 @@ function faceTexture(): THREE.Texture | null {
+   return (faceTex = t);
+ }
+ 
++/**
++ * crowd r21 (D104, D117): the shared skin textures of the new head part (world/blender/char_head.py; tex.char.atlas.json
++ * files.skin) at TEXCOORD_2 of the vertices flagged in TEXCOORD_0.x ((region + 0.75) / 16). Albedo: one tile per face
++ * variant, stacked; RGB an albedo multiplier / 2 on the man's skin colour (absolute colour on the eyes), A a mix toward
++ * his hair colour. Packed: tangent normal x, y, AO, roughness. Linear data, glTF orientation, clamped, mipmapped.
++ */
++interface SkinMeta { albedo: string; packed: string; albedoPx: [number, number]; packedPx: [number, number]; tiles: number; faces: number; moustacheTiles?: boolean }
++const SKIN_META = ((atlasMetaRaw as unknown as { files?: { skin?: SkinMeta } }).files?.skin) ?? null;
++const skinTex: { albedo?: THREE.Texture | null; packed?: THREE.Texture | null } = {};
++const skinLoads: Promise<void>[] = [];
++function linearTexture(urls: Record<string, string>, file: string): THREE.Texture | null {
++  const url = urlEnding(urls, "/" + file);
++  // eslint-disable-next-line @typescript-eslint/no-explicit-any
++  const decode = (globalThis as any).createImageBitmap as ((b: unknown, o: object) => Promise<SwapImage>) | undefined;
++  if (!url || !decode) return null;
++  const t = new THREE.Texture();
++  t.name = file.replace(/\.webp$/, "");
++  t.flipY = false;
++  t.colorSpace = THREE.NoColorSpace;
++  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
++  t.generateMipmaps = true;
++  t.minFilter = THREE.LinearMipmapLinearFilter;
++  t.magFilter = THREE.LinearFilter;
++  t.anisotropy = 4;
++  skinLoads.push(fetch(url)
++    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
++    .then((b) => decode(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }))
++    .then((bmp) => swapTextureImage(t, bmp))
++    .catch((e: Error) => console.warn(`crowd: ${file} ${e.message}`)));
++  return t;
++}
++function skinTextures(): { albedo: THREE.Texture; packed: THREE.Texture } | null {
++  if (skinTex.albedo === undefined) {
++    skinTex.albedo = SKIN_META ? linearTexture(skinUrls, "tex.char.skin.albedo.webp") : null;
++    skinTex.packed = SKIN_META ? linearTexture(skinUrls, "tex.char.skin.packed.webp") : null;
++  }
++  return skinTex.albedo && skinTex.packed ? { albedo: skinTex.albedo, packed: skinTex.packed } : null;
++}
++/** crowd r21 eye experiment switches (?eyeexp=a,b,...; diagnosis only). */
++// eslint-disable-next-line @typescript-eslint/no-explicit-any
++const EYEEXP = new Map((new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("eyeexp") ?? "").split(",").filter(Boolean).map((k) => { const [a, b] = k.split("="); return [a, b ?? "1"] as [string, string]; }));
++
+ const MANIFEST_IDS = new Set(MANIFEST.map((e) => e.id));
+ const N_REGIONS = 16;
+ const LOOK_W = N_REGIONS + 16; // 16 region colours, then one flag texel per piece (up to 16)
+@@ -352,7 +396,7 @@ function fixedClip(f: { clip: string; phaseS: number }, mode: "clip" | "pooled"
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ type N = any;
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+-const L: Record<string, (...a: any[]) => N> = { attribute, float, int, ivec2, mix, select, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } as any;
++const L: Record<string, (...a: any[]) => N> = { attribute, float, fract, int, ivec2, max, mix, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } as any;
+ const posL = positionLocal as N;
+ const norL = normalLocal as N;
+ 
+@@ -420,11 +464,93 @@ function faceNodes(tex: THREE.Texture, base: N, look: THREE.DataTexture, row: N,
+   const s = L.texture(tex, L.vec2(tx, variant.add(ty).div(m.variants)));
+   const hairIdx = CLIPS.regions.indexOf("hair");
+   const hair = L.textureLoad(look, L.ivec2(L.int(hairIdx), r)).rgb;
+-  const ids = m.regions.map((n) => CLIPS.regions.indexOf(n)).filter((i) => i >= 0);
++  const faced = L.mix(base.mul(s.rgb.mul(2)), hair, s.a);
++  return L.mix(base, faced, headVary(regionN).x);
++}
++
++/**
++ * crowd r21: the per-vertex head switches in ONE interpolated vec3 (WebGPU allows 16 vertex outputs; one float
++ * varying each for the face texture, the skin flag and the eye took the near material to 17): x = a face-texture
++ * region (FACE_META.regions), y = a flagged skin vertex of the new head part (fract(16 uv0.x) > 0.625: 12-bit
++ * TEXCOORD_0 puts the plain vertices at 0.5 +- 0.002, the flagged at 0.75), z = the eyes region.
++ */
++const headVaryCache = new WeakMap<object, N>();
++function headVary(regionN: N): N {
++  let v = headVaryCache.get(regionN);
++  if (v) return v;
++  const ids = (FACE_META?.regions ?? []).map((n) => CLIPS.regions.indexOf(n)).filter((i) => i >= 0);
+   let on: N = L.float(0);
+   for (const i of ids) on = L.select(regionN.equal(L.int(i)), L.float(1), on);
+-  const faced = L.mix(base.mul(s.rgb.mul(2)), hair, s.a);
+-  return L.mix(base, faced, L.vertexStage(on));
++  const flag = L.select(L.fract(L.uv().x.mul(N_REGIONS)).greaterThan(0.625), L.float(1), L.float(0));
++  const eye = L.select(regionN.equal(L.int(CLIPS.regions.indexOf("eyes"))), L.float(1), L.float(0));
++  v = L.vertexStage(L.vec3(on, flag, eye));
++  headVaryCache.set(regionN, v);
++  return v;
++}
++
++/**
++ * crowd r21: the shared skin textures on the flagged vertices of the new head part (char_head.py). Branches inside
++ * the near material (no draw added): colour = eyes ? A.rgb : mix(c x 2 A.rgb, hair, A.a) with A the man's variant
++ * tile (look row: G of the body piece's flag texel); normal from the packed tile's tangent normal in the cotangent
++ * frame of uv2; roughness mix(packed.a, HAIR_ROUGHNESS, A.a); AO packed.b. Flag: fract(16 uv.x) > 0.625 (12-bit
++ * TEXCOORD_0 puts the plain vertices at 0.5 +- 0.002, the flagged at 0.75).
++ */
++const HAIR_ROUGHNESS = 0.78; // char_head.py: the prototype's hair roughness (estimate)
++interface SkinNodes { colour: N; normal: N; roughness: N; ao: N; flag: N; eye: N; aoS: N }
++function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N, other: N, normal: N, roughness: N, ao: N, look: THREE.DataTexture, row: N, regionN: N): SkinNodes {
++  const m = SKIN_META!;
++  const r = L.int(row);
++  const hv = headVary(regionN);
++  const flag = hv.y;
++  const tile = L.textureLoad(look, L.ivec2(L.int(N_REGIONS + VARIANTS.pieces.indexOf("body")), r)).g;
++  const uv2: N = L.uv(2);
++  const half = 0.5 / m.albedoPx[0];
++  const a = L.texture(tx.albedo, L.vec2(uv2.x, tile.add(uv2.y.clamp(half, 1 - half)).div(m.tiles)));
++  const pk = L.texture(tx.packed, uv2);
++  const hair = L.textureLoad(look, L.ivec2(L.int(CLIPS.regions.indexOf("hair")), r)).rgb;
++  const eye = hv.z;
++  const eyeCol = EYEEXP.has("ealb") ? L.vec3(...EYEEXP.get("ealb")!.split("/").map(Number)) : a.rgb;
++  const skinC = L.mix(L.mix(base.mul(a.rgb.mul(2)), hair, a.a), eyeCol, eye);
++  const xy = pk.rg.mul(2).sub(1);
++  const z = L.sqrt(L.max(L.float(1).sub(xy.dot(xy)), 0.0));
++  let nS: N = perturb(L.vec3(xy.x, xy.y, z), uv2, (normalView as N));
++  if (EYEEXP.has("enrm0")) nS = L.mix(nS, normalView as N, eye);
++  let rS: N = L.mix(pk.a, L.float(HAIR_ROUGHNESS), a.a);
++  if (EYEEXP.has("erough")) rS = L.mix(rS, L.float(Number(EYEEXP.get("erough"))), eye);
++  let aoS: N = pk.b;
++  if (EYEEXP.has("eao")) aoS = L.mix(aoS, L.float(Number(EYEEXP.get("eao"))), eye);
++  if (EYEEXP.has("eaoshare")) aoS = L.mix(aoS, L.float(1).sub(L.float(1).sub(pk.b).mul(Number(EYEEXP.get("eaoshare")))), eye);
++  return {
++    colour: L.mix(other, skinC, flag),
++    normal: L.mix(normal, nS, flag).normalize(),
++    roughness: L.mix(roughness, rS, flag),
++    ao: L.mix(ao, aoS, flag),
++    flag,
++    eye,
++    aoS,
++  };
++}
++
++/**
++ * Skin on the direct lights (the approved prototype's model, head-proto world/src/headProto.ts): Green's energy-
++ * conserving wrap, wider in red than in blue, added on top of three's Lambert term as the difference, on the flagged
++ * skin vertices only (weight). Wrap widths are estimates (GPU Gems 1 ch. 16).
++ */
++const WRAP = [0.45, 0.22, 0.15];
++class SkinLightingModel extends THREE.PhysicalLightingModel {
++  constructor(private readonly weight: N) {
++    super();
++  }
++  // eslint-disable-next-line @typescript-eslint/no-explicit-any
++  override direct(input: any, builder?: any): void {
++    super.direct(input, builder);
++    const { lightDirection, lightColor, reflectedLight } = input;
++    const nl: N = (normalView as N).dot(lightDirection);
++    const w = L.vec3(WRAP[0], WRAP[1], WRAP[2]);
++    const wrapped = L.vec3(nl).add(w).div(w.add(1)).clamp().pow(w.add(1));
++    const extra = L.max(wrapped.sub(nl.clamp()), L.vec3(0, 0, 0));
++    reflectedLight.directDiffuse.addAssign(extra.mul(lightColor).mul((diffuseColor as N).rgb).mul(1 / Math.PI).mul(this.weight));
++  }
+ }
+ 
+ /** Moves the vertices of a piece the worker does not wear out of the clip volume (variants.json `shader`). */
+@@ -562,10 +688,27 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
+       this.normalNode = det.normal;
+     } else if (atlas) this.normalNode = atlas.normal;
+     this.aoNode = bakedAO();
++    // crowd r21: the shared skin textures on the new head part (in this material: no draw added)
++    const skinT = NearCrowdMaterial.faceOn ? skinTextures() : null;
++    if (skinT) {
++      const sk = skinNodes(skinT, toned, this.colorNode as N, (this.normalNode as N | null) ?? (normalView as N), (this.roughnessNode as N | null) ?? L.float(this.roughness), this.aoNode as N, look, this.row, regionN);
++      this.colorNode = sk.colour;
++      this.normalNode = sk.normal;
++      this.roughnessNode = sk.roughness;
++      this.aoNode = sk.ao;
++      this.skinFlag = sk.flag;
++      if (EYEEXP.has("flat")) this.outputNode = L.vec4(sk.colour.mul(Number(EYEEXP.get("flat"))), L.float(1));
++      if (EYEEXP.has("showao")) this.outputNode = L.vec4(L.mix((output as unknown as N).rgb, L.vec3(sk.aoS).mul(Number(EYEEXP.get("showao"))), sk.flag), L.float(1));
++      if (EYEEXP.has("flateye")) this.outputNode = L.vec4(L.mix((output as unknown as N).rgb, sk.colour, sk.eye), L.float(1).sub(skinMask()));
++    }
+     this.shown = shown;
+     // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
+     this.userData.hpOccSelf = this.row;
+   }
++  private skinFlag: N = null;
++  override setupLightingModel(): THREE.PhysicalLightingModel {
++    return EYEEXP.has("wrap") && this.skinFlag ? new SkinLightingModel(this.skinFlag) : new THREE.PhysicalLightingModel();
++  }
+   /** Garment weave detail on (diagnosis switch). */
+   static detailOn = true;
+   /** crowd r13: cloth atlas (fold and seam normals, tone) on (diagnosis switch; off with ?clothatlas=0). */
+@@ -685,6 +828,8 @@ export class Crowd {
+    */
+   private who: { id: string; bg: boolean; body: string; clip: string; t: number; near: boolean; mirror: boolean; pos: number[]; yaw: number; feet: number[]; pelvis: number[]; head: number[]; d: number }[] | null = null;
+ 
++  private readonly headProto: HeadProto | null; // R21PROTO
++
+   constructor(parent: THREE.Object3D) {
+     const loc = (globalThis as unknown as { location?: { search: string } }).location;
+     if (loc && new URLSearchParams(loc.search).get("diag") === "who") {
+@@ -698,6 +843,7 @@ export class Crowd {
+     this.look.needsUpdate = true;
+     this.look.magFilter = THREE.NearestFilter;
+     this.look.minFilter = THREE.NearestFilter;
++    this.headProto = HeadProto.fromLocation(this.look, CLIPS.regions); // R21PROTO
+   }
+ 
+   private plantState: string | undefined;
+@@ -764,6 +910,7 @@ export class Crowd {
+     this.loading ??= (async () => {
+       if (NearCrowdMaterial.atlasOn) clothAtlas(); // crowd r13: fetch the cloth atlas beside the bodies
+       if (NearCrowdMaterial.faceOn) faceTexture(); // crowd r15: and the face texture
++      if (NearCrowdMaterial.faceOn) skinTextures(); // crowd r21: and the shared skin textures of the new head part
+       // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
+       for (const id of this.clipTools()) this.toolSet(id);
+       for (const b of order) {
+@@ -771,7 +918,7 @@ export class Crowd {
+         this.firstBodyDone();
+       }
+       this.firstBodyDone();
+-      await Promise.all([...Object.values(this.toolLoads), clothAtlasLoad, faceLoad]);
++      await Promise.all([...Object.values(this.toolLoads), clothAtlasLoad, faceLoad, ...skinLoads, ...(this.headProto ? [this.headProto.load()] : [])]); // R21PROTO
+     })();
+     return this.loading;
+   }
+@@ -983,8 +1130,8 @@ export class Crowd {
+         meshes.push({ mesh: m, full: m.geometry });
+         m.userData.lookRow = 0;
+         m.material = mat;
+-        m.castShadow = this.castShadowNear;
+-        m.receiveShadow = true;
++        m.castShadow = this.castShadowNear && !EYEEXP.has("nocast");
++        m.receiveShadow = !EYEEXP.has("norecv");
+         m.frustumCulled = false;
+       }
+     });
+@@ -1080,6 +1227,7 @@ export class Crowd {
+     const st: CrowdStats = { ...this.stats, held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
+     this.proxyIds = [];
+     if (this.who) this.who = [];
++    this.headProto?.beginFrame(); // R21PROTO
+     this.newNearThisFrame = 0;
+     const wallNow = performance.now();
+     for (const b of Object.values(this.bodies)) {
+@@ -1208,6 +1356,7 @@ export class Crowd {
+           man.mask = mask;
+           for (const { mesh, full } of man.meshes) mesh.geometry = wornGeometry(full, mask);
+         }
++        if (this.headProto) this.headProto.place(man.meshes.map((m) => m.mesh), x.w.id, body.id, row, body.appear.value, this.castShadowNear); // R21PROTO
+         for (const { mesh } of man.meshes) nearTris.push((mesh.geometry.index?.count ?? 0) / 3);
+         const clip = body.clips.find((c) => c.name === choice.clip) ?? body.clips.find((c) => c.name === "idle.stand");
+         if (clip) {
+diff --git a/world/src/garmentDetail.ts b/world/src/garmentDetail.ts
+index cccb093..b1c4a60 100644
+--- a/world/src/garmentDetail.ts
++++ b/world/src/garmentDetail.ts
+@@ -43,7 +43,7 @@ function kindTexture(k: { piece: number[]; region: number[] }): THREE.DataTextur
+ }
+ 
+ /** Cotangent-frame perturbation of the view normal by a tangent-space normal m sampled at coordinates uvc. */
+-function perturb(m: N, uvc: N, nV: N): N {
++export function perturb(m: N, uvc: N, nV: N): N {
+   const p: N = TSL.positionView;
+   const dp1 = T.dFdx(p);
+   const dp2 = T.dFdy(p);

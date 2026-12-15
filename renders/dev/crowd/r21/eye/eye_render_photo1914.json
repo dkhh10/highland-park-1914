@@ -1,0 +1,34 @@
+{
+ "tSec": 1800,
+ "width": 1600,
+ "hfov": 40,
+ "photo": true,
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "eye": [
+  168.75462104961946,
+  1.2941126815481512,
+  -46.40829254893494
+ ],
+ "shots": {
+  "r20base_d50_photo1914": {
+   "eyeexp": "",
+   "exposure": 501.9700499181882,
+   "errors": []
+  },
+  "r20base_d150_photo1914": {
+   "eyeexp": "",
+   "exposure": 425.86229801756963,
+   "errors": []
+  },
+  "aoshare35_d50_photo1914": {
+   "eyeexp": "eaoshare=0.35",
+   "exposure": 499.81784659322847,
+   "errors": []
+  },
+  "aoshare35_d150_photo1914": {
+   "eyeexp": "eaoshare=0.35",
+   "exposure": 425.86229801756963,
+   "errors": []
+  }
+ }
+}
