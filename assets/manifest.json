@@ -43,7 +43,7 @@
         2283,
         739
       ],
-      "bytes": 2330084,
+      "bytes": 2322484,
       "bytesRaw": 9594252,
       "skinned": true,
       "joints": 30,
@@ -175,7 +175,7 @@
         739,
         739
       ],
-      "bytes": 27056,
+      "bytes": 27072,
       "bytesRaw": 76088,
       "vatFiles": [
         "assets/char/vat/char.worker.b1.idle.vat.bin",
@@ -238,7 +238,7 @@
         2278,
         703
       ],
-      "bytes": 2285836,
+      "bytes": 2280092,
       "bytesRaw": 9587064,
       "skinned": true,
       "joints": 30,
@@ -370,7 +370,7 @@
         703,
         703
       ],
-      "bytes": 25800,
+      "bytes": 25784,
       "bytesRaw": 72208,
       "vatFiles": [
         "assets/char/vat/char.worker.b2.idle.vat.bin",
@@ -433,7 +433,7 @@
         2275,
         707
       ],
-      "bytes": 2343348,
+      "bytes": 2334696,
       "bytesRaw": 9588848,
       "skinned": true,
       "joints": 30,
@@ -565,7 +565,7 @@
         707,
         707
       ],
-      "bytes": 26252,
+      "bytes": 26260,
       "bytesRaw": 73108,
       "vatFiles": [
         "assets/char/vat/char.worker.b3.idle.vat.bin",
@@ -628,8 +628,8 @@
         2288,
         703
       ],
-      "bytes": 2327204,
-      "bytesRaw": 9584420,
+      "bytes": 2322756,
+      "bytesRaw": 9584492,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -760,8 +760,8 @@
         703,
         703
       ],
-      "bytes": 26296,
-      "bytesRaw": 73044,
+      "bytes": 26308,
+      "bytesRaw": 73096,
       "vatFiles": [
         "assets/char/vat/char.worker.b4.idle.vat.bin",
         "assets/char/vat/char.worker.b4.walk.vat.bin",
@@ -777,7 +777,7 @@
         "assets/char/vat/char.worker.b4.push.slide.vat.bin",
         "assets/char/vat/char.worker.b4.work.generic.vat.bin"
       ],
-      "vatBytes": 69426000,
+      "vatBytes": 69484000,
       "boneTexture": "assets/char/vat/char.worker.b4.bones.bin",
       "boneTextureBytes": 3828000,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -823,7 +823,7 @@
         2269,
         713
       ],
-      "bytes": 2352436,
+      "bytes": 2347816,
       "bytesRaw": 9583260,
       "skinned": true,
       "joints": 30,
@@ -955,7 +955,7 @@
         713,
         713
       ],
-      "bytes": 26164,
+      "bytes": 26172,
       "bytesRaw": 73296,
       "vatFiles": [
         "assets/char/vat/char.worker.b5.idle.vat.bin",
@@ -3194,128 +3194,6 @@
       "lodNote": "lod2 is 24 % of lod0 (20 of 84): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
-      "id": "mach.bg.pipe_r112_cap",
-      "file": "assets/mach/mach.bg.pipe_r112_cap.glb",
-      "class": "mach",
-      "bbox_m": {
-        "min": [
-          -0.009,
-          2.822,
-          -0.089
-        ],
-        "max": [
-          0.037,
-          2.999,
-          0.089
-        ]
-      },
-      "triangles": [
-        120,
-        88,
-        20
-      ],
-      "textures": [],
-      "state": "AB",
-      "sources": [
-        "S001",
-        "estimate"
-      ],
-      "photoRefs": [
-        "R004"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "as mach.bg.pipe_6in_r112 (floor point below the member's south-east end; placed with the member's transform)",
-      "simulated": false,
-      "layer": "background",
-      "materials": [
-        "mat.mach.sheet_steel"
-      ],
-      "footprint_ft": [
-        -0.03,
-        0.12,
-        -0.291,
-        0.291
-      ],
-      "height_ft": 9.841,
-      "bytes": 12960,
-      "notes": "Machinery pass 29 (QA round 15 N12): slip cap with a rolled bead closing the member's south-east end, 0.2 ft under the girder on row Y 141.5 where its strap hangs it. R004's plate (S001 p.110 lower) shows no lit member left of about u 18 on the line's continuation, and a turn up there would run into the girder, so the end is not carried further. 6.5 in over the 6-in member; added length 0.03 ft. Estimate, low. Probe-lit (not in the background bake record). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
-      "lightmapUV2": {
-        "atlasPx": 64,
-        "islands": 2,
-        "texelsPerMetre": 85.16,
-        "uvCoverage": 0.2097,
-        "minPadPx": 4,
-        "borderPx": 3,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 0,
-        "signedVolume_ft3": 0.041,
-        "pass": true
-      },
-      "lodNote": "lod2 is 17 % of lod0 (20 of 120): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
-    },
-    {
-      "id": "mach.bg.pipe_r112_drop",
-      "file": "assets/mach/mach.bg.pipe_r112_drop.glb",
-      "class": "mach",
-      "bbox_m": {
-        "min": [
-          3.373,
-          1.829,
-          -0.159
-        ],
-        "max": [
-          3.691,
-          3.005,
-          0.159
-        ]
-      },
-      "triangles": [
-        556,
-        412,
-        76
-      ],
-      "textures": [],
-      "state": "AB",
-      "sources": [
-        "S001",
-        "estimate"
-      ],
-      "photoRefs": [
-        "R112"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "as mach.bg.pipe_6in_r112 (floor point below the member's south-east end; placed with the member's transform); the drop stands at local x 11.588 (the member's north-west end)",
-      "simulated": false,
-      "layer": "background",
-      "materials": [
-        "mat.mach.sheet_steel"
-      ],
-      "footprint_ft": [
-        11.067,
-        12.109,
-        -0.521,
-        0.521
-      ],
-      "height_ft": 9.86,
-      "bytes": 31164,
-      "notes": "Machinery pass 29 (QA round 15 N12; D145 conflict b; docs/research/r112_camera_resolve.md P8, P9): R112's post under the member's north-west end, read through world/cameras/R112.json at 24.4 ft: 17-19 px = 8.2 in (7.8-8.7) round, its lit field ending at 6.0 ft (5.9-6.1), a dark mark at 7.05-7.27 ft (girth joint, n.d.) and a block 12.5 in wide at 9.15-9.33 ft (flanged joint). A floor post would stand in the magneto line, so it is a drop of the member's material ending open at 6.0 ft under a flanged reducing tee. Drop or column from the plate alone: not determinable. Estimate, low. Probe-lit (not in the background bake record). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
-      "lightmapUV2": {
-        "atlasPx": 64,
-        "islands": 2,
-        "texelsPerMetre": 42.41,
-        "uvCoverage": 0.3507,
-        "minPadPx": 3,
-        "borderPx": 3,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 183,
-        "signedVolume_ft3": 1.491,
-        "pass": true
-      },
-      "lodNote": "lod2 is 14 % of lod0 (76 of 556): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
-    },
-    {
       "id": "mach.bg.pipe_column",
       "file": "assets/mach/mach.bg.pipe_column.glb",
       "class": "mach",
@@ -3495,6 +3373,128 @@
         "signedVolume_ft3": 5.206,
         "pass": true
       }
+    },
+    {
+      "id": "mach.bg.pipe_r112_cap",
+      "file": "assets/mach/mach.bg.pipe_r112_cap.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.009,
+          2.822,
+          -0.089
+        ],
+        "max": [
+          0.037,
+          2.999,
+          0.089
+        ]
+      },
+      "triangles": [
+        120,
+        88,
+        20
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "as mach.bg.pipe_6in_r112 (floor point below the member's south-east end; placed with the member's transform)",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        -0.03,
+        0.12,
+        -0.291,
+        0.291
+      ],
+      "height_ft": 9.841,
+      "bytes": 12960,
+      "notes": "Machinery pass 29 (QA round 15 N12): slip cap with a rolled bead closing the member's south-east end, 0.2 ft under the girder on row Y 141.5 where its strap hangs it. R004's plate (S001 p.110 lower) shows no lit member left of about u 18 on the line's continuation, and a turn up there would run into the girder, so the end is not carried further. 6.5 in over the 6-in member; added length 0.03 ft. Estimate, low. Probe-lit (not in the background bake record). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 2,
+        "texelsPerMetre": 85.16,
+        "uvCoverage": 0.2097,
+        "minPadPx": 4,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.041,
+        "pass": true
+      },
+      "lodNote": "lod2 is 17 % of lod0 (20 of 120): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.pipe_r112_drop",
+      "file": "assets/mach/mach.bg.pipe_r112_drop.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          3.373,
+          1.829,
+          -0.159
+        ],
+        "max": [
+          3.691,
+          3.005,
+          0.159
+        ]
+      },
+      "triangles": [
+        556,
+        412,
+        76
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "as mach.bg.pipe_6in_r112 (floor point below the member's south-east end; placed with the member's transform); the drop stands at local x 11.588 (the member's north-west end)",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        11.067,
+        12.109,
+        -0.521,
+        0.521
+      ],
+      "height_ft": 9.86,
+      "bytes": 31164,
+      "notes": "Machinery pass 29 (QA round 15 N12; D145 conflict b; docs/research/r112_camera_resolve.md P8, P9): R112's post under the member's north-west end, read through world/cameras/R112.json at 24.4 ft: 17-19 px = 8.2 in (7.8-8.7) round, its lit field ending at 6.0 ft (5.9-6.1), a dark mark at 7.05-7.27 ft (girth joint, n.d.) and a block 12.5 in wide at 9.15-9.33 ft (flanged joint). A floor post would stand in the magneto line, so it is a drop of the member's material ending open at 6.0 ft under a flanged reducing tee. Drop or column from the plate alone: not determinable. Estimate, low. Probe-lit (not in the background bake record). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 2,
+        "texelsPerMetre": 42.41,
+        "uvCoverage": 0.3507,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 183,
+        "signedVolume_ft3": 1.491,
+        "pass": true
+      },
+      "lodNote": "lod2 is 14 % of lod0 (76 of 556): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "mach.bg.shaft_hung.20ft",
