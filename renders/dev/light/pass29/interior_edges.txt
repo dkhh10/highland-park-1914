@@ -1,0 +1,36 @@
+R001 (plate width 3916.0 px; frame/near-field figure 3.8-4.7 px, 0.97-1.20 per mille (near field)): 1221 clean steps; sharpest 2.59 px (0.66); 5th sharpest 2.74 px (0.70); 5th percentile 3.38 px (0.86); median 5.95 px (1.52) per mille; 3rd to 10th sharpest 0.69 to 0.73 per mille
+R002 (plate width 332.8 px; frame/near-field figure 5.4 px, 16.3 per mille): 37 clean steps; sharpest 1.51 px (4.54); 5th sharpest 1.81 px (5.44); 5th percentile 1.61 px (4.83); median 2.65 px (7.97) per mille; 3rd to 10th sharpest 4.83 to 6.35 per mille
+R003 (plate width 688.2 px; frame/near-field figure 6.2 px, 9.1 per mille): 47 clean steps; sharpest 1.60 px (2.32); 5th sharpest 1.70 px (2.47); 5th percentile 1.65 px (2.40); median 2.46 px (3.58) per mille; 3rd to 10th sharpest 2.40 to 2.94 per mille
+R004 (plate width 682.6 px; frame/near-field figure 4.5-6.2 px, 6.6-9.1 per mille): 61 clean steps; sharpest 1.50 px (2.20); 5th sharpest 1.86 px (2.72); 5th percentile 1.78 px (2.61); median 3.22 px (4.71) per mille; 3rd to 10th sharpest 2.36 to 3.04 per mille
+R108 (plate width 783.6 px; frame/near-field figure 5.3 px, 6.7 per mille): 82 clean steps; sharpest 1.47 px (1.87); 5th sharpest 1.65 px (2.11); 5th percentile 1.65 px (2.11); median 2.41 px (3.08) per mille; 3rd to 10th sharpest 1.97 to 2.31 per mille
+R110 (plate width 764.8 px; frame/near-field figure 6.0 px, 7.8 per mille): 137 clean steps; sharpest 1.47 px (1.92); 5th sharpest 1.77 px (2.31); 5th percentile 1.84 px (2.40); median 2.79 px (3.65) per mille; 3rd to 10th sharpest 2.15 to 2.47 per mille
+R111 (plate width 765.0 px; frame/near-field figure 6.1 px, 7.9 per mille): 55 clean steps; sharpest 1.46 px (1.91); 5th sharpest 1.63 px (2.13); 5th percentile 1.62 px (2.11); median 2.48 px (3.24) per mille; 3rd to 10th sharpest 2.09 to 2.34 per mille
+R112 (plate width 764.2 px; frame/near-field figure 5.1 px, 6.7 per mille): 108 clean steps; sharpest 1.47 px (1.92); 5th sharpest 1.64 px (2.15); 5th percentile 1.64 px (2.15); median 2.82 px (3.70) per mille; 3rd to 10th sharpest 2.10 to 2.25 per mille
+halftonePage pooled (527 clean steps): 5th sharpest 1.92 per mille (R112) -> sigma 0.750 per mille; 3rd 1.91 (R111), 10th 2.09 (R111) -> sigma 0.747 to 0.815; 5th percentile 2.18, median 3.79 per mille
+  gradient within 10 deg of an axis: 18 of the 20 sharpest, 199 of all 527 (38 %)
+  off-axis steps only (328): 5th sharpest 2.31 per mille (R108), 3rd 2.18, 10th 2.35
+  1. R108 at (611.5, 1015.9) file px: rise 1.47 px = 1.87 per mille; contrast 84 (48-132); over 4 %, under 21 %; gradient 7 deg
+  2. R108 at (623.0, 635.9) file px: rise 1.49 px = 1.91 per mille; contrast 77 (61-138); over 13 %, under 9 %; gradient 5 deg
+  3. R111 at (776.5, 390.0) file px: rise 1.46 px = 1.91 per mille; contrast 83 (15-97); over 10 %, under 7 %; gradient 179 deg
+  4. R110 at (398.8, 1200.0) file px: rise 1.47 px = 1.92 per mille; contrast 67 (35-102); over 9 %, under 17 %; gradient 79 deg
+  5. R112 at (706.8, 1017.0) file px: rise 1.47 px = 1.92 per mille; contrast 107 (20-127); over 13 %, under 5 %; gradient 103 deg
+  6. R112 at (535.9, 812.0) file px: rise 1.49 px = 1.95 per mille; contrast 71 (14-86); over 7 %, under 7 %; gradient 86 deg
+  7. R108 at (433.0, 666.5) file px: rise 1.54 px = 1.97 per mille; contrast 69 (45-115); over 7 %, under 10 %; gradient 88 deg
+  8. R111 at (777.0, 415.0) file px: rise 1.51 px = 1.98 per mille; contrast 86 (13-99); over 14 %, under 4 %; gradient 180 deg
+  9. R108 at (269.1, 635.5) file px: rise 1.62 px = 2.07 per mille; contrast 93 (31-124); over 14 %, under 8 %; gradient 84 deg
+  10. R111 at (109.0, 381.0) file px: rise 1.60 px = 2.09 per mille; contrast 84 (14-97); over 14 %, under 4 %; gradient 89 deg
+  sheet: renders/dev/light/pass29/interior_edges_halftonePage.jpg
+photographicPrint pooled (1221 clean steps): 5th sharpest 0.70 per mille (R001) -> sigma 0.273 per mille; 3rd 0.69 (R001), 10th 0.73 (R001) -> sigma 0.270 to 0.285; 5th percentile 0.86, median 1.52 per mille
+  gradient within 10 deg of an axis: 9 of the 20 sharpest, 361 of all 1221 (30 %)
+  off-axis steps only (860): 5th sharpest 0.72 per mille (R001), 3rd 0.71, 10th 0.77
+  1. R001 at (1963.1, 2573.0) file px: rise 2.59 px = 0.66 per mille; contrast 102 (41-143); over 14 %, under 5 %; gradient 93 deg
+  2. R001 at (2360.0, 1523.0) file px: rise 2.67 px = 0.68 per mille; contrast 116 (49-165); over 18 %, under 18 %; gradient 3 deg
+  3. R001 at (1749.0, 2461.0) file px: rise 2.71 px = 0.69 per mille; contrast 64 (19-83); over 10 %, under 9 %; gradient 174 deg
+  4. R001 at (1999.0, 1597.5) file px: rise 2.74 px = 0.70 per mille; contrast 129 (47-176); over 15 %, under 14 %; gradient 86 deg
+  5. R001 at (2369.0, 1590.0) file px: rise 2.74 px = 0.70 per mille; contrast 116 (48-164); over 12 %, under 15 %; gradient 134 deg
+  6. R001 at (2706.0, 2056.0) file px: rise 2.75 px = 0.70 per mille; contrast 111 (43-154); over 6 %, under 4 %; gradient 64 deg
+  7. R001 at (3240.0, 1270.0) file px: rise 2.76 px = 0.71 per mille; contrast 90 (28-118); over 10 %, under 10 %; gradient 77 deg
+  8. R001 at (1487.9, 2737.5) file px: rise 2.77 px = 0.71 per mille; contrast 89 (36-125); over 14 %, under 15 %; gradient 30 deg
+  9. R001 at (2430.7, 795.3) file px: rise 2.82 px = 0.72 per mille; contrast 62 (116-178); over 5 %, under 14 %; gradient 138 deg
+  10. R001 at (1811.0, 1950.9) file px: rise 2.86 px = 0.73 per mille; contrast 59 (19-78); over 13 %, under 1 %; gradient 177 deg
+  sheet: renders/dev/light/pass29/interior_edges_photographicPrint.jpg

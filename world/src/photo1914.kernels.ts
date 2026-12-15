@@ -1,7 +1,8 @@
 // Blur kernels of the "1914 photo" pass (light pass 19), without three.js so a Node test can pin
-// them. Implementation only: the optical model (photo1914.params.json lensSoftness, halation) and
-// every value are unchanged; this file reproduces, with fewer texture fetches, the kernels the pass
-// drew up to light pass 18 with three's GaussianBlurNode.
+// them. Implementation only: the model and its values are in photo1914.params.json (halation;
+// reproductionBlur since light pass 29, which replaced the withdrawn lensSoftness and uses the same
+// kernel size); this file reproduces, with fewer texture fetches, the kernels the pass drew up to
+// light pass 18 with three's GaussianBlurNode.
 //
 // GaussianBlurNode (three r187) with sigma S draws K = 3 + 2 S coefficients c_i = exp(-i^2 / 2 s^2),
 // s = K / 3, normalised so c_0 + 2 sum c_i = 1, and fetches the source with bilinear filtering at
@@ -121,21 +122,21 @@ export function filter1d(signal: ArrayLike<number>, f: Fetches): Float64Array {
   return out;
 }
 
-/** Lens blur and halation kernel sizes of the pass (GaussianBlurNode sigma S); unchanged since light pass 2. */
-export const LENS_S = 3;
+/** Reproduction blur (the lens blur's kernel up to light pass 28) and halation kernel sizes of the pass (GaussianBlurNode sigma S); unchanged since light pass 2. */
+export const REPRO_S = 3;
 export const HAL_S = 6;
 /** Halation blur resolution (fraction of the canvas); unchanged. */
 export const HAL_SCALE = 0.5;
 
 /**
- * Steps (texels of the target each pass works in) of the three blurs at drawing-buffer width W,
- * exactly as photo1914.ts set GaussianBlurNode's direction up to light pass 18:
- * step = sigma_px / kernel sigma, the halation's in half-resolution texels.
+ * Steps (texels of the target each pass works in) of the two blurs at drawing-buffer width W, as
+ * photo1914.ts set GaussianBlurNode's direction up to light pass 18: step = sigma_px / kernel
+ * sigma, the halation's in half-resolution texels. Light pass 29: the reproduction blur (sigma
+ * reproSigma_w of the width, photo1914.constants.ts reproSigmaFor) in place of the two lens blurs.
  */
-export function blurSteps(W: number, C: { lensSigmaCentre_w: number; lensSigmaEdge_w: number; halationRadius_w: number }) {
+export function blurSteps(W: number, C: { reproSigma_w: number; halationRadius_w: number }) {
   return {
-    lensC: (C.lensSigmaCentre_w * W) / gaussianNodeSigma(LENS_S),
-    lensE: (C.lensSigmaEdge_w * W) / gaussianNodeSigma(LENS_S),
+    repro: (C.reproSigma_w * W) / gaussianNodeSigma(REPRO_S),
     hal: (C.halationRadius_w * W * HAL_SCALE) / gaussianNodeSigma(HAL_S),
   };
 }

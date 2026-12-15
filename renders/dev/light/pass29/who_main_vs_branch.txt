@@ -1,0 +1,2 @@
+R001_A_t1800.who.json: main 55 men, identical 55, differing 0
+R004_B_t1800.who.json: main 61 men, identical 61, differing 0

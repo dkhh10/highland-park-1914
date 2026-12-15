@@ -1,0 +1,4 @@
+box [ 1159, 498, 47, 66 ] max |at0 - at1000| in box 42
+at0 -> at500 { dx: 0, dy: 0, rms: '5.3' }
+at0 -> at1000 { dx: 0, dy: 0, rms: '4.8' }
+n96 vs n384: max 3, mean 0.041, >2 levels 75 px, >5 levels 0 px of 1846400
