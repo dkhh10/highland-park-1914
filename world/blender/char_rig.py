@@ -1367,10 +1367,27 @@ VARIANTS = {
 # up. Both keep the bent men's brace turn and stand at the rail (no set-back). Baked as <clip>.v3 / .v4 for every
 # body (build_workers.py); crowd.ts spreads v0..v4 along a row of brace men. Estimates, set with
 # build/r24 scans of the hand-to-target check and the man-against-man measure (check_workers.py).
-VARIANTS["v3"] = dict(lead="R", stagger=0.24, lean=-6.0, crouch=0.08, head_tilt=8.0, head_yaw=6.0, hip=0.035,
-                      width=0.04, back=0.0, turn=0.0)
-VARIANTS["v4"] = dict(lead="L", stagger=0.02, lean=8.0, crouch=-0.03, head_tilt=-8.0, head_yaw=-6.0, hip=-0.03,
-                      width=0.10, back=0.0, turn=0.0)
+# Crowd r27 (QA round 15 N5/N12: with rows of v0 and v2 only, the near four men at W02 read as one straight-legged
+# stoop; pass 25's scan: every step with the r24 v3 or v4 on the left put an arm or head into the neighbour). The two
+# brace-only stances are re-made to keep the bent men's arm envelope and vary what a viewer sees of the legs and trunk:
+# v3 stands on deeply bent knees (68-77 deg at the knee against v0's 55-59 and v2's 37-45), trunk nearer upright (lean
+# 9-13 deg against 16-23), feet nearly level and wider, weight a little to his left; v4 takes a long step (left foot
+# 0.59-0.65 m ahead against 0.38-0.44) on mildly bent knees, trunk as v2. Both keep v0's lead foot: a right-foot lead
+# (the first try) put the man's chest and arms into the neighbour on his right in 41-43 of 64 posed pairs. Knee, lean
+# and step figures from world/blender/diag_brace_pose.py; the pair scan (world/blender/diag_brace_cycle.py on the who
+# records of R108, W02, W05 at t = 1800..1810, 64 neighbouring brace pairs, every ordered stance pair) and the row
+# order chosen from it are in world/src/crowd.ts BRACE_ROW. Arm set-up of the clip: v3 as v0, v4 as v2 (char_clips
+# _BRACE_BASE var). Estimates, chosen by that scan (renders/dev/crowd/r27/, build/r27 candidates A to I).
+VARIANTS["v3"] = dict(lead="L", stagger=0.02, lean=-3.0, crouch=0.07, head_tilt=3.0, head_yaw=3.0, hip=0.03,
+                      width=0.02, back=0.0, turn=0.0)
+VARIANTS["v4"] = dict(lead="L", stagger=0.36, lean=0.0, crouch=0.03, head_tilt=-2.0, head_yaw=-4.0, hip=0.02,
+                      width=0.02, back=0.0, turn=0.0)
+# crowd r27: diagnostic only (scans of the brace-only stances without editing this file, whose hash keys the clearance
+# cache): a JSON of variant -> entries that update VARIANTS. Unset in every build.
+if os.environ.get("HP_RIG_VAR_EXPT"):
+    import json as _json
+    for _k, _v in _json.loads(os.environ["HP_RIG_VAR_EXPT"]).items():
+        VARIANTS[_k] = dict(VARIANTS[_k], **_v)
 BRACE_ONLY_VARIANTS = ("v3", "v4")
 BRACE_ONLY_CLIPS = ("fasten.brace.",)
 BRACE_ONLY_LINE = "h27"

@@ -1,0 +1,564 @@
+{
+ "R001_A_t1800": {
+  "men": 55,
+  "changed": 8,
+  "rows": [
+   {
+    "id": "w10",
+    "body": "b1",
+    "d": 7.09,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w11",
+    "body": "b5",
+    "d": 7.61,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w12",
+    "body": "b1",
+    "d": 8.14,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w13",
+    "body": "b1",
+    "d": 8.66,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w21",
+    "body": "b2",
+    "d": 12.91,
+    "main": "fasten.brace.screw.h27.v0",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w22",
+    "body": "b2",
+    "d": 13.44,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w23",
+    "body": "b4",
+    "d": 13.98,
+    "main": "fasten.brace.screw.h27",
+    "branch": "fasten.brace.screw.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w24",
+    "body": "b4",
+    "d": 14.51,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   }
+  ]
+ },
+ "R002_B_t1800": {
+  "men": 61,
+  "changed": 0,
+  "rows": []
+ },
+ "R003_B_t1800": {
+  "men": 36,
+  "changed": 0,
+  "rows": []
+ },
+ "R004_B_t1800": {
+  "men": 61,
+  "changed": 0,
+  "rows": []
+ },
+ "R108_A_t1800": {
+  "men": 46,
+  "changed": 8,
+  "rows": [
+   {
+    "id": "w10",
+    "body": "b1",
+    "d": 2.62,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w11",
+    "body": "b5",
+    "d": 3.01,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w12",
+    "body": "b1",
+    "d": 3.44,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w13",
+    "body": "b1",
+    "d": 3.89,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w21",
+    "body": "b2",
+    "d": 7.93,
+    "main": "fasten.brace.screw.h27.v0",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w22",
+    "body": "b2",
+    "d": 8.45,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w23",
+    "body": "b4",
+    "d": 8.98,
+    "main": "fasten.brace.screw.h27",
+    "branch": "fasten.brace.screw.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w24",
+    "body": "b4",
+    "d": 9.5,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   }
+  ]
+ },
+ "R110_B_t1800": {
+  "men": 57,
+  "changed": 0,
+  "rows": []
+ },
+ "R111_B_t1800": {
+  "men": 44,
+  "changed": 0,
+  "rows": []
+ },
+ "R112_B_t1800": {
+  "men": 40,
+  "changed": 0,
+  "rows": []
+ },
+ "W02_A_t1800": {
+  "men": 50,
+  "changed": 8,
+  "rows": [
+   {
+    "id": "w10",
+    "body": "b1",
+    "d": 2.83,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w11",
+    "body": "b5",
+    "d": 3.19,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w12",
+    "body": "b1",
+    "d": 3.6,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w13",
+    "body": "b1",
+    "d": 4.04,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w21",
+    "body": "b2",
+    "d": 8,
+    "main": "fasten.brace.screw.h27.v0",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w22",
+    "body": "b2",
+    "d": 8.52,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w23",
+    "body": "b4",
+    "d": 9.04,
+    "main": "fasten.brace.screw.h27",
+    "branch": "fasten.brace.screw.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w24",
+    "body": "b4",
+    "d": 9.56,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   }
+  ]
+ },
+ "W02_A_t1805": {
+  "men": 50,
+  "changed": 4,
+  "rows": [
+   {
+    "id": "w21",
+    "body": "b2",
+    "d": 8,
+    "main": "fasten.brace.screw.h27.v0",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w22",
+    "body": "b2",
+    "d": 8.52,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w23",
+    "body": "b4",
+    "d": 9.04,
+    "main": "fasten.brace.screw.h27",
+    "branch": "fasten.brace.screw.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w24",
+    "body": "b4",
+    "d": 9.56,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   }
+  ]
+ },
+ "W02_A_t1810": {
+  "men": 50,
+  "changed": 9,
+  "rows": [
+   {
+    "id": "w10",
+    "body": "b1",
+    "d": 2.83,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w11",
+    "body": "b5",
+    "d": 3.19,
+    "main": "fasten.brace.bolt.h27.v0",
+    "branch": "fasten.brace.bolt.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w12",
+    "body": "b1",
+    "d": 3.6,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w24",
+    "body": "b4",
+    "d": 9.56,
+    "main": "fasten.brace.screw.h27",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w25",
+    "body": "b4",
+    "d": 10.09,
+    "main": "wait.h27.v2",
+    "branch": "wait.h27",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w26",
+    "body": "b1",
+    "d": 10.61,
+    "main": "fasten.wrench.h27",
+    "branch": "fasten.wrench.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w27",
+    "body": "b3",
+    "d": 11.14,
+    "main": "fasten.wrench.h27",
+    "branch": "fasten.wrench.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w28",
+    "body": "b5",
+    "d": 11.67,
+    "main": "wait.h27",
+    "branch": "wait.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w9",
+    "body": "b5",
+    "d": 2.53,
+    "main": "fasten.brace.bolt.h27.v0",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   }
+  ]
+ },
+ "W04_A_t1800": {
+  "men": 63,
+  "changed": 8,
+  "rows": [
+   {
+    "id": "w10",
+    "body": "b1",
+    "d": 15.04,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w11",
+    "body": "b5",
+    "d": 14.5,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w12",
+    "body": "b1",
+    "d": 13.97,
+    "main": "fasten.brace.bolt.h27",
+    "branch": "fasten.brace.bolt.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w13",
+    "body": "b1",
+    "d": 13.43,
+    "main": "fasten.brace.bolt.h27.v2",
+    "branch": "fasten.brace.bolt.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w21",
+    "body": "b2",
+    "d": 9.14,
+    "main": "fasten.brace.screw.h27.v0",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w22",
+    "body": "b2",
+    "d": 8.61,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w23",
+    "body": "b4",
+    "d": 8.07,
+    "main": "fasten.brace.screw.h27",
+    "branch": "fasten.brace.screw.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w24",
+    "body": "b4",
+    "d": 7.54,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   }
+  ]
+ },
+ "W05_A_t1800": {
+  "men": 35,
+  "changed": 4,
+  "rows": [
+   {
+    "id": "w21",
+    "body": "b2",
+    "d": 3.56,
+    "main": "fasten.brace.screw.h27.v0",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w22",
+    "body": "b2",
+    "d": 4.04,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v0",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w23",
+    "body": "b4",
+    "d": 4.53,
+    "main": "fasten.brace.screw.h27",
+    "branch": "fasten.brace.screw.h27.v2",
+    "what": [
+     "clip"
+    ]
+   },
+   {
+    "id": "w24",
+    "body": "b4",
+    "d": 5.03,
+    "main": "fasten.brace.screw.h27.v2",
+    "branch": "fasten.brace.screw.h27.v4",
+    "what": [
+     "clip"
+    ]
+   }
+  ]
+ }
+}

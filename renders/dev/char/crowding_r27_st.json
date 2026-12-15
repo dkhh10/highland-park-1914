@@ -1,0 +1,1447 @@
+{
+ "note": "Man against man at the station pitch, over the frames of the penetration measure (_pose_frames: key\ntimes, the deepest lean, six even frames; 15 fps grid). Body pairs b1|b2, b2|b3, b3|b4, b4|b5, b5|b1 (each\nbody in its own posture variant, as State A plays them), the second man one pitch to the first man's right\n(character -X), on the same clip at the same clip time and at half a clip later. Counted per posed pair:\nvertices of either man inside the other (CROWD_PIECES, CROWD_INSIDE_M); a pair 'overlaps' when the count\nis above zero. Returns the summary and the cells (clip, pair).",
+ "pieces": [
+  "body",
+  "jacket",
+  "trousers",
+  "cap_flat"
+ ],
+ "lod": 2,
+ "inside_m": 0.0,
+ "total": {
+  "pairs": 2506,
+  "overlapping": 356,
+  "vertices": 1145,
+  "deepest_m": 0.091,
+  "armVertices": 190,
+  "armPairs": 149,
+  "perPair": 0.46,
+  "shareOverlapping": 0.142
+ },
+ "lines": {
+  "h27": {
+   "pitch_m": 0.5385,
+   "pairs": 1246,
+   "overlapping": 132,
+   "vertices": 406,
+   "deepest_m": 0.091,
+   "armVertices": 57,
+   "armPairs": 43,
+   "perPair": 0.33,
+   "shareOverlapping": 0.106
+  },
+  "h35": {
+   "pitch_m": 0.55,
+   "pairs": 1260,
+   "overlapping": 224,
+   "vertices": 739,
+   "deepest_m": 0.078,
+   "armVertices": 133,
+   "armPairs": 106,
+   "perPair": 0.59,
+   "shareOverlapping": 0.178
+  }
+ },
+ "cells": [
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 14,
+   "vertices": 136,
+   "deepest_m": 0.05,
+   "at": "t=1.07 phase=0.0"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 14,
+   "vertices": 84,
+   "deepest_m": 0.047,
+   "at": "t=2.07 phase=0.0"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 20,
+   "vertices": 73,
+   "deepest_m": 0.032,
+   "at": "t=0.93 phase=0.0"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 20,
+   "vertices": 68,
+   "deepest_m": 0.041,
+   "at": "t=0.00 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 5,
+   "vertices": 49,
+   "deepest_m": 0.041,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 15,
+   "vertices": 45,
+   "deepest_m": 0.08,
+   "at": "t=3.13 phase=0.0"
+  },
+  {
+   "clip": "wait.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 15,
+   "vertices": 45,
+   "deepest_m": 0.057,
+   "at": "t=12.80 phase=0.0"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 3,
+   "vertices": 43,
+   "deepest_m": 0.064,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 13,
+   "vertices": 33,
+   "deepest_m": 0.044,
+   "at": "t=7.20 phase=0.5"
+  },
+  {
+   "clip": "wait.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 22,
+   "overlapping": 17,
+   "vertices": 33,
+   "deepest_m": 0.02,
+   "at": "t=6.00 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 3,
+   "vertices": 30,
+   "deepest_m": 0.023,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 11,
+   "vertices": 28,
+   "deepest_m": 0.091,
+   "at": "t=0.00 phase=0.0"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 4,
+   "vertices": 24,
+   "deepest_m": 0.05,
+   "at": "t=0.00 phase=0.0"
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 7,
+   "vertices": 22,
+   "deepest_m": 0.029,
+   "at": "t=3.57 phase=0.5"
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 8,
+   "vertices": 21,
+   "deepest_m": 0.013,
+   "at": "t=2.40 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 9,
+   "vertices": 21,
+   "deepest_m": 0.078,
+   "at": "t=4.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 21,
+   "deepest_m": 0.063,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "push.slide.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 3,
+   "vertices": 21,
+   "deepest_m": 0.03,
+   "at": "t=0.80 phase=0.5"
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 5,
+   "vertices": 20,
+   "deepest_m": 0.012,
+   "at": "t=3.38 phase=0.5"
+  },
+  {
+   "clip": "place.small_part.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 10,
+   "vertices": 19,
+   "deepest_m": 0.004,
+   "at": "t=3.60 phase=0.5"
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 5,
+   "vertices": 19,
+   "deepest_m": 0.021,
+   "at": "t=3.38 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 8,
+   "vertices": 17,
+   "deepest_m": 0.047,
+   "at": "t=2.07 phase=0.0"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 4,
+   "vertices": 16,
+   "deepest_m": 0.041,
+   "at": "t=0.00 phase=0.0"
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 6,
+   "vertices": 16,
+   "deepest_m": 0.011,
+   "at": "t=2.40 phase=0.5"
+  },
+  {
+   "clip": "wait.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 22,
+   "overlapping": 14,
+   "vertices": 16,
+   "deepest_m": 0.023,
+   "at": "t=12.80 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 6,
+   "vertices": 15,
+   "deepest_m": 0.02,
+   "at": "t=0.00 phase=0.5"
+  },
+  {
+   "clip": "wait.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 22,
+   "overlapping": 12,
+   "vertices": 15,
+   "deepest_m": 0.019,
+   "at": "t=6.00 phase=0.5"
+  },
+  {
+   "clip": "push.slide.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 2,
+   "vertices": 14,
+   "deepest_m": 0.022,
+   "at": "t=0.73 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 6,
+   "vertices": 13,
+   "deepest_m": 0.027,
+   "at": "t=0.00 phase=0.0"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 3,
+   "vertices": 12,
+   "deepest_m": 0.034,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "push.slide.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 2,
+   "vertices": 12,
+   "deepest_m": 0.034,
+   "at": "t=0.73 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 10,
+   "vertices": 11,
+   "deepest_m": 0.025,
+   "at": "t=2.07 phase=0.0"
+  },
+  {
+   "clip": "place.small_part.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 7,
+   "vertices": 9,
+   "deepest_m": 0.017,
+   "at": "t=3.60 phase=0.5"
+  },
+  {
+   "clip": "push.slide.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 2,
+   "vertices": 9,
+   "deepest_m": 0.026,
+   "at": "t=0.80 phase=0.5"
+  },
+  {
+   "clip": "wait.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 22,
+   "overlapping": 6,
+   "vertices": 9,
+   "deepest_m": 0.032,
+   "at": "t=6.00 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 5,
+   "vertices": 7,
+   "deepest_m": 0.049,
+   "at": "t=0.00 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 5,
+   "vertices": 7,
+   "deepest_m": 0.01,
+   "at": "t=2.07 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 4,
+   "vertices": 7,
+   "deepest_m": 0.006,
+   "at": "t=1.00 phase=0.0"
+  },
+  {
+   "clip": "push.slide.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 2,
+   "vertices": 7,
+   "deepest_m": 0.03,
+   "at": "t=0.80 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 4,
+   "vertices": 6,
+   "deepest_m": 0.012,
+   "at": "t=2.07 phase=0.0"
+  },
+  {
+   "clip": "push.slide.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 4,
+   "vertices": 6,
+   "deepest_m": 0.013,
+   "at": "t=0.80 phase=0.0"
+  },
+  {
+   "clip": "work.generic.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 3,
+   "vertices": 6,
+   "deepest_m": 0.008,
+   "at": "t=2.40 phase=0.5"
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 4,
+   "vertices": 5,
+   "deepest_m": 0.012,
+   "at": "t=3.20 phase=0.0"
+  },
+  {
+   "clip": "place.small_part.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 3,
+   "vertices": 5,
+   "deepest_m": 0.012,
+   "at": "t=1.20 phase=0.5"
+  },
+  {
+   "clip": "place.small_part.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 3,
+   "vertices": 5,
+   "deepest_m": 0.027,
+   "at": "t=1.20 phase=0.0"
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 3,
+   "vertices": 5,
+   "deepest_m": 0.036,
+   "at": "t=3.57 phase=0.5"
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 1,
+   "vertices": 4,
+   "deepest_m": 0.024,
+   "at": "t=0.93 phase=0.5"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 3,
+   "vertices": 4,
+   "deepest_m": 0.033,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 4,
+   "deepest_m": 0.008,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 3,
+   "vertices": 4,
+   "deepest_m": 0.023,
+   "at": "t=3.73 phase=0.5"
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 1,
+   "vertices": 3,
+   "deepest_m": 0.013,
+   "at": "t=9.60 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 3,
+   "vertices": 3,
+   "deepest_m": 0.004,
+   "at": "t=1.40 phase=0.0"
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 3,
+   "vertices": 3,
+   "deepest_m": 0.007,
+   "at": "t=3.13 phase=0.0"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 2,
+   "vertices": 2,
+   "deepest_m": 0.008,
+   "at": "t=1.27 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 2,
+   "deepest_m": 0.011,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 2,
+   "deepest_m": 0.004,
+   "at": "t=3.13 phase=0.0"
+  },
+  {
+   "clip": "place.small_part.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 2,
+   "deepest_m": 0.011,
+   "at": "t=2.40 phase=0.0"
+  },
+  {
+   "clip": "push.slide.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 1,
+   "vertices": 2,
+   "deepest_m": 0.006,
+   "at": "t=0.80 phase=0.0"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 1,
+   "vertices": 1,
+   "deepest_m": 0.001,
+   "at": "t=0.93 phase=0.5"
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 1,
+   "vertices": 1,
+   "deepest_m": 0.002,
+   "at": "t=0.93 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 1,
+   "deepest_m": 0.007,
+   "at": "t=2.00 phase=0.0"
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 1,
+   "deepest_m": 0.012,
+   "at": "t=3.73 phase=0.5"
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 1,
+   "vertices": 1,
+   "deepest_m": 0.007,
+   "at": "t=1.26 phase=0.0"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 16,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "push.slide.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "push.slide.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "push.slide.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "wait.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 22,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "wait.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 22,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "wait.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 22,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "wait.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 20,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "wait.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 22,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 12,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 14,
+   "overlapping": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  }
+ ]
+}

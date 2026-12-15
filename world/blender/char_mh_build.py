@@ -1602,6 +1602,216 @@ def _r22_shell_lift(sk, V, N, hs_f, HV, HF):
     return V
 
 
+# crowd r27 (D147 item 3; QA round 15 R111/R112, two pale specks under the cap, fourth round open). Traced
+# (world/blender/diag_hair_r26.py, diag_hair_r27.py): head-part scalp vertices at the sides of the skull (b4 lod0
+# v8524/v8527, head-local x +/-0.067) lie 0.3 mm under main's hair shell at rest and come 3.3 mm out through it when
+# posed. They sit inside the shell's edge band (hair field at or below R21_HAIR_EDGE_KEEP), so the r21 pull leaves them,
+# and they skin with the head part's own weights while the shell above them skins with main's: bent over the work the
+# two surfaces drift apart by more than the clearance. Fix at the cause, for every body (only lod0 carries the head
+# part; lod1/lod2 scalp and shell share main's weights): every head-part scalp vertex the shell covers (a ray from it
+# outwards along its normal meets the shell's inner side within R27_COVER, or it lies within R27_NEAR of the shell) takes the shell's weights at its nearest point
+# on the shell (barycentric), so scalp and hair move as one; one ring of neighbours blends half-way, so the weight step
+# does not crease the skin at the hair line. Estimates: R27_COVER covers the shell's 4.6 mm over the scalp plus the r21
+# pull; R27_NEAR the shell's feathered edge. Weights alone left a few vertices out (b2 lod0 two already 4.4 mm through
+# the shell at rest, others up to 2 mm posed): the covered vertices also sink to R27_SINK under the shell (capped at
+# R27_SINK_MAX; skin under hair, not seen), and _r27_final repeats weights and sink on the finished arrays of every LOD
+# for all body skin_head vertices (main's kept nape skin as well). 3 mm / 9 mm left b2 lod0 5 vertices out (1.5 mm),
+# 5 mm / 6 mm one (2.6 mm) (world/blender/diag_hair_r27.py --cand-main). HP_CHAR_R27_SCALP=0: off.
+R27_SCALP_FOLLOW = os.environ.get("HP_CHAR_R27_SCALP") != "0"
+R27_COVER, R27_NEAR = 0.012, 0.002     # m at H 1.7
+R27_SINK, R27_SINK_MAX = float(os.environ.get("HP_R27_SINK", "0.005")), float(os.environ.get("HP_R27_SINK_MAX", "0.006"))  # m at H 1.7, estimates (env: scans only)
+
+
+def _r27_scalp_follow(sk, out, hs_f, HV, HF, HW, HR):
+    s = sk.H / 1.7
+    V = out["V"]
+    nb = HW.shape[1]
+    Wd = np.zeros((len(V), nb))
+    for k in range(out["J"].shape[1]):
+        np.add.at(Wd, (np.arange(len(V)), out["J"][:, k]), out["W"][:, k])
+    t = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in hs_f])
+    HN_ = cr.vertex_normals(HV, HF)
+    scalp = np.where(HR == cr.R["skin_head"])[0]
+    full, sink = {}, {}
+    for i in scalp:
+        o = Vector(HV[i])
+        nn = Vector(HN_[i]).normalized()
+        hit = t.ray_cast(o + nn * 1e-5, nn, R27_COVER * s)
+        near = t.find_nearest(o, R27_NEAR * s)
+        # covered: the outward ray meets the shell's inner side (its normal against the ray), or the shell is near, or
+        # the vertex is already through it (the inward ray meets the shell's outer side within R27_COVER)
+        back0 = t.ray_cast(o - nn * 1e-5, -nn, R27_COVER * s)
+        # (inside the shell's slab: the outward ray meets its outer side and the inward ray its inner side)
+        through = back0[0] is not None and (back0[1].dot(nn) > 0 or (hit[0] is not None and hit[1].dot(nn) > 0))
+        if (hit[0] is None or hit[1].dot(nn) >= 0) and near[0] is None and not through:
+            continue
+        loc, _, fi, _ = t.find_nearest(o, R27_COVER * s)
+        if loc is None:
+            continue
+        f = hs_f[fi]
+        a, b_, c = (V[j] for j in f)
+        p = np.array(loc[:])
+        # barycentric weights of the nearest point
+        v0, v1, v2 = b_ - a, c - a, p - a
+        d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
+        den = d00 * d11 - d01 * d01
+        if abs(den) < 1e-18:
+            bc = np.array([1.0, 0.0, 0.0])
+        else:
+            y = (d11 * d20 - d01 * d21) / den
+            z = (d00 * d21 - d01 * d20) / den
+            bc = np.clip(np.array([1.0 - y - z, y, z]), 0.0, 1.0)
+            bc /= max(bc.sum(), 1e-12)
+        full[int(i)] = bc @ Wd[f]
+        # sink: the vertex goes in along its normal until it lies R27_SINK under the shell (a vertex already through
+        # the shell at rest, as b2 lod0 v8254 4.4 mm, goes in by that much more); capped at R27_SINK_MAX
+        if through:
+            gap = -back0[3]
+        elif hit[0] is not None and hit[1].dot(nn) < 0:
+            gap = hit[3]
+        else:
+            gap = near[3] if near[0] is not None else None
+        if gap is not None:
+            d = min(max(0.0, R27_SINK * s - gap), R27_SINK_MAX * s)
+            if d > 0:
+                sink[int(i)] = d
+    W = HW.copy()
+    for i, w in full.items():
+        W[i] = w
+    # one ring of neighbours half-way
+    ring = {}
+    for t_ in HF:
+        for j in range(3):
+            a_, b2 = int(t_[j]), int(t_[(j + 1) % 3])
+            for x, y_ in ((a_, b2), (b2, a_)):
+                if x in full and y_ not in full and HR[y_] == cr.R["skin_head"]:
+                    ring.setdefault(y_, []).append(full[x])
+    for i, ws in ring.items():
+        W[i] = 0.5 * HW[i] + 0.5 * np.mean(ws, axis=0)
+    W = W / np.maximum(W.sum(axis=1, keepdims=True), 1e-12)
+    dmax = float(np.abs(W - HW).sum(axis=1).max()) if len(full) else 0.0
+    # the sink, in place on HV (its neighbours outside the covered set go in half the mean of their covered neighbours)
+    rs = {}
+    for t_ in HF:
+        for j in range(3):
+            a_, b2 = int(t_[j]), int(t_[(j + 1) % 3])
+            for x, y_ in ((a_, b2), (b2, a_)):
+                if x in sink and y_ not in full and HR[y_] == cr.R["skin_head"]:
+                    rs.setdefault(y_, []).append(sink[x])
+    moves = dict(sink)
+    moves.update({i: 0.5 * float(np.mean(v)) for i, v in rs.items()})
+    for i, d in moves.items():
+        HV[i] = HV[i] - d * HN_[i] / max(np.linalg.norm(HN_[i]), 1e-12)
+    print("r27 scalp follow %s: %d head-part scalp vertices under the hair shell take its weights, %d neighbours half-way; "
+          "largest weight change %.2f; %d sunk (largest %.1f mm), %d neighbours half" % (
+              sk.bt["id"], len(full), len(ring), dmax, len(sink), 1000 * max(sink.values(), default=0.0), len(rs)))
+    return W
+
+
+def _r27_sink(sk, V, N, F, REG, hs):
+    """lod1/lod2: main's skin_head vertices the hair shell covers go in along their normal to R27_SINK under it (as the
+    sink in _r27_scalp_follow); one ring of neighbours half."""
+    s = sk.H / 1.7
+    t = BVHTree.FromPolygons([tuple(v) for v in hs["V"]], [tuple(int(i) for i in f) for f in hs["F"]])
+    V = V.copy()
+    sink = {}
+    for i in np.where(REG == cr.R["skin_head"])[0]:
+        o = Vector(V[i])
+        nn = Vector(N[i]).normalized()
+        hit = t.ray_cast(o + nn * 1e-5, nn, R27_COVER * s)
+        near = t.find_nearest(o, R27_NEAR * s)
+        back = t.ray_cast(o - nn * 1e-5, -nn, R27_COVER * s)
+        if back[0] is not None and (back[1].dot(nn) > 0 or (hit[0] is not None and hit[1].dot(nn) > 0)):
+            gap = -back[3]          # through the shell, or inside its slab
+        elif hit[0] is not None and hit[1].dot(nn) < 0:
+            gap = hit[3]
+        elif near[0] is not None:
+            gap = near[3]
+        else:
+            continue
+        d = min(max(0.0, R27_SINK * s - gap), R27_SINK_MAX * s)
+        if d > 0:
+            sink[int(i)] = d
+    rs = {}
+    for t_ in F:
+        for j in range(3):
+            a_, b_ = int(t_[j]), int(t_[(j + 1) % 3])
+            for x, y_ in ((a_, b_), (b_, a_)):
+                if x in sink and y_ not in sink and REG[y_] == cr.R["skin_head"]:
+                    rs.setdefault(y_, []).append(sink[x])
+    moves = dict(sink)
+    moves.update({i: 0.5 * float(np.mean(v)) for i, v in rs.items()})
+    for i, d in moves.items():
+        V[i] = V[i] - d * N[i] / max(np.linalg.norm(N[i]), 1e-12)
+    print("r27 sink %s: %d scalp vertices under the hair shell sunk (largest %.1f mm), %d neighbours half"
+          % (sk.bt["id"], len(sink), 1000 * max(sink.values(), default=0.0), len(rs)))
+    return V
+
+
+def _r27_final(sk, out, lod):
+    """crowd r27, on the finished arrays of every LOD: every body skin_head vertex (main's kept skin and the head part
+    alike; b2 lod0 v8262/v8627/v9037, main's skin at the nape, came 3.7 mm through with the head-part pass alone) that
+    the hair shell covers (outward ray meets its inner side within R27_COVER, within R27_NEAR of it, or through it /
+    inside its slab) takes the shell's weights at its nearest point and sinks to R27_SINK under it (capped)."""
+    s = sk.H / 1.7
+    V, F, REG, P = out["V"], out["F"], out["REG"], out["PIECE"]
+    body = P == cr.PC["body"]
+    hf = F[(body & (REG == cr.R["hair"]))[F].all(axis=1)]
+    if not len(hf):
+        return out
+    skinf = F[(body & (REG != cr.R["hair"]))[F].all(axis=1)]
+    N = cr.vertex_normals(V, skinf)
+    t = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in hf])
+    nj = int(out["J"].max()) + 1
+    Wd = np.zeros((len(V), nj))
+    for k in range(out["J"].shape[1]):
+        np.add.at(Wd, (np.arange(len(V)), out["J"][:, k]), out["W"][:, k])
+    Wn = Wd.copy()
+    V2 = np.array(V, dtype=float)
+    nsel, dmax = 0, 0.0
+    for i in np.where(body & (REG == cr.R["skin_head"]))[0]:
+        o = Vector(V[i])
+        nn = Vector(N[i]).normalized()
+        if nn.length == 0:
+            continue
+        hit = t.ray_cast(o + nn * 1e-5, nn, R27_COVER * s)
+        back = t.ray_cast(o - nn * 1e-5, -nn, R27_COVER * s)
+        near = t.find_nearest(o, R27_NEAR * s)
+        if back[0] is not None and (back[1].dot(nn) > 0 or (hit[0] is not None and hit[1].dot(nn) > 0)):
+            gap = -back[3]
+        elif hit[0] is not None and hit[1].dot(nn) < 0:
+            gap = hit[3]
+        elif near[0] is not None:
+            gap = near[3]
+        else:
+            continue
+        loc, _, fi, _ = t.find_nearest(o, R27_COVER * s)
+        if loc is None:
+            continue
+        f = hf[fi]
+        a, b_, c = (np.asarray(V[j], dtype=float) for j in f)
+        p = np.array(loc[:])
+        v0, v1, v2 = b_ - a, c - a, p - a
+        d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
+        den = d00 * d11 - d01 * d01
+        if abs(den) < 1e-18:
+            bc = np.array([1.0, 0.0, 0.0])
+        else:
+            y = (d11 * d20 - d01 * d21) / den
+            z = (d00 * d21 - d01 * d20) / den
+            bc = np.clip(np.array([1.0 - y - z, y, z]), 0.0, 1.0)
+            bc /= max(bc.sum(), 1e-12)
+        Wn[i] = bc @ Wd[f]
+        d = min(max(0.0, R27_SINK * s - gap), R27_SINK_MAX * s)
+        V2[i] = V2[i] - d * np.asarray(N[i]) / max(np.linalg.norm(N[i]), 1e-12)
+        nsel += 1
+        dmax = max(dmax, d)
+    J4, W4 = _top4(Wn)
+    print("r27 final %s lod%d: %d covered skin_head vertices take the shell's weights and sink (largest %.1f mm)"
+          % (sk.bt["id"], lod, nsel, 1000 * dmax))
+    return dict(out, V=V2.astype(np.asarray(V).dtype), J=J4.astype(out["J"].dtype), W=W4.astype(out["W"].dtype))
+
+
 def _r21_head(sk, b, out):
     """Replace main's head skin above the char_head cut (skin_head triangles of the skin layer, the eyeballs and the
     lash strips; the brow strips, hair shell, headwear, moustache card, garments and the neck ring below the cut stay)
@@ -1853,6 +2063,8 @@ def _r21_head(sk, b, out):
     if R22_HIDE_FOLLOW:
         hid = np.where(body & (out["LAYER"] == 0) & keep & np.isin(out["REG"], [R["skin_head"], R["neck"]]))[0]
         out = _r22_hidden_follow(sk, out, hid, HV, HF, HW)
+    if R27_SCALP_FOLLOW and len(hs_f):
+        HW = _r27_scalp_follow(sk, out, hs_f, HV, HF, HW, HR)
     Jn, Wn = _top4(HW)
     m = len(HV)
     # the seam: how far the head's cut-loop vertices lie from main's kept skin (no weld: main's vertices do not move)
@@ -1958,6 +2170,10 @@ def body_arrays(sk, lod):
     hs = _hair_shell(sk, b["J"], V, N, F, Wf, REG)
     if hs is not None:
         parts.append(hs)
+        if lod > 0 and R27_SCALP_FOLLOW:
+            # crowd r27: lod1/lod2 scalp and shell share main's weights; the covered scalp only sinks (lod0's head part
+            # does both in _r27_scalp_follow)
+            parts[0]["V"] = V = _r27_sink(sk, V, N, F, REG, hs)
     pcs = _headwear_clear(sk, pcs, V, N, F, REG, PCE, hs)
     if lod < 2:
         dense = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in b["bf"]])
@@ -2006,6 +2222,8 @@ def body_arrays(sk, lod):
                                          os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
         for r in rep:
             print("cover %s: %s under %s: %d of %d vertices" % (sk.bt["id"], r["inner"], r["outer"], r["covered"], r["vertices"]))
+    if R27_SCALP_FOLLOW:
+        out = _r27_final(sk, out, lod)
     print("body %s lod%d: %d triangles (budget %d)" % (sk.bt["id"], lod, len(out["F"]), BUDGET[lod]))
     _LOD[key] = out
     return out

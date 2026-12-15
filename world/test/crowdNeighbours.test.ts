@@ -42,8 +42,16 @@ describe("neighbour collisions (crowd r09, QA round 09 R001)", () => {
     const rows = [0, 1, 2].map((i) => ({ id: `w${i}`, transport: "magneto.B.line", clip: "fasten.brace.bolt.h35", own: "v0" }));
     expect(["v3", "v4"]).not.toContain(spreadNeighbourVariants(rows).get("w1"));
   });
-  it("crowd r25: the brace cycle is v0, v2 (v3 and v1 on the left went into their neighbours, D137 ruling 1)", () => {
-    expect(BRACE_ROW).toEqual(["v0", "v2"]);
+  it("crowd r27: the brace cycle is v0, v4, v2 (re-made v4, no vertex inside on any step of the pair scan)", () => {
+    expect(BRACE_ROW).toEqual(["v0", "v4", "v2"]);
+  });
+  it("crowd r27: after a first man in v1 the man on his right takes v4 and the man on his left v2", () => {
+    for (const dir of [1, -1]) {
+      const rows = [0, 1].map((i) => ({ id: `w${i}`, transport: "magneto.A.line", clip: "fasten.brace.bolt.h27", own: "v1", left: leftOf([dir * i * 0.54, 0, 0], Math.PI) }));
+      const v = spreadNeighbourVariants(rows);
+      expect(v.get("w0")).toBe("v1");
+      expect(v.get("w1"), `dir ${dir}`).toBe(rows[1].left > rows[0].left ? "v2" : "v4");
+    }
   });
   it("crowd r10: with the measured mixed table, adjacent men on different clips never take a pair worse than the best one available", () => {
     const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { mixed?: NeighbourCollisionMixed } }).neighbourCollision;

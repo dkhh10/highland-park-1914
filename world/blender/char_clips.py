@@ -179,8 +179,9 @@ _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0
                         #   v3 side -8, v4 side +8 (first try):        19.8 % pooled
                         #   v3 side 0, v4 side -6 (kept):              17.4 % (173 of 996)
                         #   v3 side +4 twist -6, v4 side 0 twist 0:    17.8 % (177 of 992)
-                        "v3": dict(crouch=0.08, flex=-6.0),
-                        "v4": dict(flex=7.0, side=-6.0, twist=-10.0, dy=-0.04)},
+                        # crowd r27 (char_rig VARIANTS v3/v4 re-made): v3 takes v0's arm set-up (no increments),
+                        # v4 v2's; the stances differ in the legs and trunk only
+                        "v4": dict(dy=-0.06, pitch=6.0, side=6.0)},
                    cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0),
                          "b3v4": dict(dy=-0.03, look=(-0.25, 0.20), face_down_max=-5.0),
                          # crowd r26: b3's gaze (look replaces, face_down_max adds to the line's 40)
