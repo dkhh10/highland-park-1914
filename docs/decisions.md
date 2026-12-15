@@ -4237,3 +4237,51 @@ on b1 to b5; no added draws; near fragment 11 -> 13 textures, 10 ->
    webgl2 and phone tiers are measured in QA round 12 (D093 item 4:
    texture memory +9 MB is not a per-frame cost, accepted).
 6. Next: QA round 12, alone, everything else stopped (D063).
+
+## D120: QA round 12 recorded at 71.6 as scored; check 6 fell on the load guard (2026-12-15)
+
+**Scores as the scorer wrote them** (`docs/qa/round-12.md`, run alone
+under D063): overall 71.6 (round 11: 77.1). Check 1 82.4 (neutral
+pace 60.4, would fail), check 3 99.7, check 4 14.4 FAIL (13.7; photo
+rubric 1.97 from 1.85, tour 2.29 from 2.28, fool rate 0 of 8),
+check 5 100, check 6 33.3 FAIL (66.7), check 7 100, leakage 0.
+
+**Why check 6 fell.** Both load budgets are refused as "not
+physically consistent": `scorer/ui/check_perf.ts` counts bytes up to
+`ready` (now 2.98 s, 13.58 MB) and tests them against the
+world-built time (0.7 s). Two things are true at once:
+- the load really is heavier before the first view since D102
+  (0.65 s and 2.66 MB before; 2.98 s and 13.58 MB now: two shop
+  lightmaps of 8.9 and 2.9 MB and the five body files come first).
+  D102 ruling 1 foresaw this;
+- the guard compares bytes at one moment with time at another. By
+  the scorer's own first-view reading (2.98 s) the load is physical
+  and inside the 8 s budget.
+
+**Rulings.**
+1. The score stands as written. I do not touch the scorer.
+2. Proposal for Dennis (scorer change, his call): the guard should
+   test the bytes counted at `ready` against the time of `ready`.
+3. Independently of 2, the frontend makes the first view lighter:
+   the first view must not wait for full-resolution lightmaps or
+   for body files it does not show. Not at the price of node builds
+   in visible frames (D102 counts must hold). This is a real gain
+   for a visitor on a slow line, not a fit to the guard.
+4. Check 4: the new heads moved R108 by +0.33 and the photo rubric
+   by +0.12; the fool rate is still 0. The critic's ranking is
+   accepted: people first (same stance along a row, men through
+   men, new head defects incl. three I had not seen: neck diamond
+   and cap slivers at W02, pale streak at W05), then materials
+   (floors without oil and wear, W04 board, cloths), then lighting
+   (R001 lower third 3.9x the plate, R111 2.2x; D087 and D082
+   stand: no fitting to plates).
+5. My brief's change list was incomplete (critic's note); the round
+   file's own list is the record.
+6. The critic stashed and restored 13 modified files of mine under
+   `renders/dev/fe/slice2b/` because the scorer demanded a clean
+   tree. They are stale output of an earlier run of mine; I now
+   restore them to the committed state so this cannot recur.
+7. Next, in parallel: crowd pass 22 (head defects, then stance
+   variety along rows); frontend load order; materials (floor oil
+   and wear, W04 board, cloths); machinery (W01 aisle boxes, R004
+   stacks, tank stock, `plant.json` rail note).
