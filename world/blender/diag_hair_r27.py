@@ -14,6 +14,10 @@ mm) and the worst vertices; writes everything as JSON.
 
     blender -b --factory-startup -P world/blender/diag_hair_r27.py -- <out.json> [--bodies b1,b4] [--lods 0,1,2]
         [--render <dir>]   workbench renders of the worst frame per body at lod0 (diag_hair_r26.render)
+        [--cand-main]      candidates from the build without the r27 scalp fix
+        [--any-side]       crowd r28: cover and through tests take either side of a shell triangle (the R111/R112
+                           cap speck, b4 lod0 v8381, lies under the shell's rim where the outward ray meets its outer
+                           side; the one-sided tests never listed it)
 
 A diagnostic: never part of a score. Uses the build's arrays and clip code, not the shipped glbs.
 """
@@ -32,27 +36,28 @@ import check_workers as cw  # noqa: E402
 from diag_hair_r26 import render, tri_bvh  # noqa: E402
 
 
-def through(X, N, hairf, idx, lim=0.01):
-    """{vertex: depth (m)} of the vertices whose inward ray meets the outer side of a hair triangle within lim."""
+def through(X, N, hairf, idx, lim=0.01, any_side=False):
+    """{vertex: depth (m)} of the vertices whose inward ray meets the outer side of a hair triangle within lim
+    (any_side: either side; the shell's winding is not one way at its rim, crowd r28)."""
     from mathutils import Vector
     bvh = tri_bvh(X, hairf)
     out = {}
     for i in idx:
         n = Vector(N[i]).normalized()
         hit = bvh.ray_cast(Vector(X[i]) - n * 1e-5, -n, lim)
-        if hit[0] is not None and hit[1].dot(n) > 0:
+        if hit[0] is not None and (any_side or hit[1].dot(n) > 0):
             out[int(i)] = float(hit[3])
     return out
 
 
-def covered(X, N, hairf, idx, lim=0.012, near=0.001):
+def covered(X, N, hairf, idx, lim=0.012, near=0.001, any_side=False):
     from mathutils import Vector
     bvh = tri_bvh(X, hairf)
     out = []
     for i in idx:
         n = Vector(N[i]).normalized()
         hit = bvh.ray_cast(Vector(X[i]) + n * 1e-5, n, lim)
-        if (hit[0] is not None and hit[1].dot(n) < 0) or bvh.find_nearest(Vector(X[i]), near)[0] is not None:
+        if (hit[0] is not None and (any_side or hit[1].dot(n) < 0)) or bvh.find_nearest(Vector(X[i]), near)[0] is not None:
             out.append(int(i))
     return out
 
@@ -64,6 +69,7 @@ def main():
     bodies = opt("--bodies", "b1,b2,b3,b4,b5").split(",")
     lods = [int(x) for x in opt("--lods", "0,1,2").split(",")]
     rdir = opt("--render", None)
+    anys = "--any-side" in argv
     ctx = cc.build_context()
     res = []
     for bid in bodies:
@@ -84,7 +90,7 @@ def main():
                 continue
             skinf = F[(body & (REG != cr.R["hair"]))[F].all(axis=1)]
             N0 = cr.vertex_normals(V, skinf)
-            under = covered(V, N0, hairf, scalp)
+            under = covered(V, N0, hairf, scalp, any_side=anys)
             if "--cand-main" in argv:
                 # the candidates of the build without the r27 scalp fix (same vertex order: the fix only moves
                 # vertices and changes weights), so the sunk scalp is still tested
@@ -96,8 +102,8 @@ def main():
                 cmb.R27_SCALP_FOLLOW = True
                 V0 = np.asarray(a0["V"])
                 assert len(V0) == len(V)
-                under = covered(V0, cr.vertex_normals(V0, skinf), hairf, scalp)
-            rest = through(V, N0, hairf, under)
+                under = covered(V0, cr.vertex_normals(V0, skinf), hairf, scalp, any_side=anys)
+            rest = through(V, N0, hairf, under, any_side=anys)
             out_rest = sorted(rest)
             worst = None
             nbad = 0
@@ -105,7 +111,7 @@ def main():
             for name, t, P_ in frames:
                 S = cr.skin_matrices(sk, P_)
                 X = np.asarray(cr.lbs(arr, S)[0], dtype=float)
-                o = through(X, cr.vertex_normals(X, skinf), hairf, under)
+                o = through(X, cr.vertex_normals(X, skinf), hairf, under, any_side=anys)
                 if o:
                     nbad += 1
                     for i, v in o.items():

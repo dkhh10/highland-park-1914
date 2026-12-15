@@ -118,27 +118,6 @@ async function main(): Promise<void> {
     Object.assign(window, {
       __hpDiag: (o: Parameters<World["diag"]>[0]) => world.diag(o),
       __hpDiagRenderer: renderer,
-      // TEMP r28 diagnosis (not shipped): what lies under a screen point (fractions, y down): every hit with its mesh, face vertices, region and piece
-      __hpR28Pick: async (fx: number, fy: number): Promise<any> => {
-        const T = await import("three");
-        const rc = new T.Raycaster();
-        rc.setFromCamera(new T.Vector2(fx * 2 - 1, 1 - fy * 2), world.rig.camera);
-        const vis = (o: any) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
-        const hits = rc.intersectObjects(world.scene.children, true).filter((h: any) => vis(h.object)).slice(0, 6);
-        return hits.map((h) => {
-          const o = h.object as any;
-          const chain: string[] = [];
-          for (let p: any = o; p; p = p.parent) chain.push(`${p.name}${p.userData.lookRow !== undefined ? `[row ${p.userData.lookRow}]` : ""}`);
-          const g = o.geometry as any;
-          const uv = g?.getAttribute("uv"), u1 = g?.getAttribute("uv1");
-          const f = h.face;
-          const vs = f ? [f.a, f.b, f.c] : [];
-          return { d: +h.distance.toFixed(4), geom: g?.name, chain: chain.slice(0, 5), verts: vs, region: vs.map((v) => (uv ? Math.floor(uv.getX(v) * 16) : null)), piece: vs.map((v) => (u1 ? Math.round(u1.getY(v)) : null)), point: h.point.toArray().map((x) => +x.toFixed(4)) };
-        });
-      },
-      __hpR28FlashBias: (b: number, nb: number, px: number) => { const sh = world.lit.flashShadow.shadow; sh.bias = b; sh.normalBias = nb; if (px > 0 && sh.mapSize.x !== px) { sh.mapSize.set(px, px); sh.map?.dispose(); (sh as { map: unknown }).map = null; } return [sh.bias, sh.normalBias, sh.mapSize.x]; },
-      // TEMP r28 diagnosis (not shipped): key and flash PCF radius
-      __hpR28Radius: (k: number, f: number) => { world.lit.key.shadow.radius = k; world.lit.flashShadow.shadow.radius = f; return [world.lit.key.shadow.radius, world.lit.flashShadow.shadow.radius]; },
       // D150 ruling 2: readback cadence switched mid-run (null = default, 0 = none: exposure holds).
       __hpReadbackEvery: (n: number | null) => (PostPass.diagReadbackEvery = n),
     });
