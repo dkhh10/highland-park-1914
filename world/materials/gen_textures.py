@@ -242,7 +242,85 @@ def woodPlank(p, R, rng, tile):
     return alb, None, h, rough, np.zeros_like(h)
 
 
+def sawnBoards(p, R, rng, tile):
+    """Materials pass 23 (QA round 12: the W04 rack top read as modern plywood): period sawn boards
+    in place of the rotary-veneer figure of woodGrain. Boards run along U (box-projected UV0: the
+    long faces of a board built along its local X); widths from p['boards_m'] (summing to the tile).
+    Per board: its own tone, ring spacing and a slow sweep of the rings (flat-sawn boards show long,
+    narrow arches; quarter-sawn ones near-straight lines); straight-grain latewood stripes; a few
+    knots with the grain deflected round them; circular-saw arcs across the face (left on sawn
+    stock, half planed off a handled top: sawMarks); seams between boards packed with dirt; oil
+    and grime soaked in from the board edges and into the latewood, and handled patches."""
+    widths = np.array(p["boards_m"], np.float32)
+    edges = np.concatenate([[0.0], np.cumsum(widths)]) / widths.sum() * tile
+    nb = len(widths)
+    u = (np.arange(R, dtype=np.float32) + 0.5) / R * tile
+    v = (np.arange(R, dtype=np.float32) + 0.5) / R * tile
+    V, U = np.meshgrid(v, u, indexing="ij")
+    bi = np.clip(np.searchsorted(edges, v, side="right") - 1, 0, nb - 1)
+    B = np.broadcast_to(bi[:, None], (R, R))
+    v0, v1 = edges[bi][:, None], edges[bi + 1][:, None]
+    fv = (V - v0) / (v1 - v0)
+    ev = np.minimum(V - v0, v1 - V)                          # metres to the nearest seam
+    tone = rng.random(nb).astype(np.float32)[B]
+    ringPitch = (p["ringPitch_m"][0] + (p["ringPitch_m"][1] - p["ringPitch_m"][0]) * rng.random(nb).astype(np.float32))[B]
+    # flat-sawn sweep: ring index changes slowly along the board (period = tile, so it tiles)
+    amp = (rng.random(nb).astype(np.float32) ** 2 * p.get("sweep_m", 0.02))[B]
+    ph = (rng.random(nb).astype(np.float32) * 2 * math.pi)[B]
+    warp = fbm(rng, R, 6, 4, aspect=8.0)
+    knot_d = np.ones((R, R), np.float32)
+    defl = np.zeros((R, R), np.float32)
+    for _ in range(int(p.get("knots", 2))):
+        kb = int(rng.integers(0, nb))
+        ku = float(rng.random() * tile)
+        kv = float(edges[kb] + (0.3 + 0.4 * rng.random()) * (edges[kb + 1] - edges[kb]))
+        kr = 0.006 + 0.012 * float(rng.random())
+        du = (U - ku + tile / 2) % tile - tile / 2
+        dv = V - kv
+        d = np.sqrt((du / 2.2) ** 2 + dv ** 2) / kr              # elongated along the grain
+        knot_d = np.minimum(knot_d, np.clip(d / 4.0, 0, 1))
+        defl += kr * 1.2 * np.exp(-(du / (kr * 6)) ** 2) * np.sign(dv) * np.exp(-np.abs(dv) / (kr * 2.5)) * (B == kb)
+    # growth rings are irregular: the stripe phase wanders across the board (irr) as well as along it
+    irr = fbm(rng, R, 40, 4, aspect=25.0)
+    ring = (V - v0) + amp * np.sin(2 * math.pi * U / tile + ph) + (warp - 0.5) * 0.004 + (irr - 0.5) * p.get("ringIrr_m", 0.02) + defl
+    late = smooth(0.55, 0.85, 0.5 + 0.5 * np.sin(2 * math.pi * ring / ringPitch))
+    late *= 0.75 + 0.5 * fbm(rng, R, 48, 3, aspect=20.0)          # latewood strength varies along
+    fibre = fbm(rng, R, 192, 2, aspect=30.0)                        # fine fibre streaks
+    c0, c1 = col(p["colors"][0]), col(p["colors"][1])
+    ts = p.get("toneSpread", 0.25)
+    base = lerp(c0, c1, np.clip(late * 0.85 + (fibre - 0.5) * 0.3, 0, 1)[..., None])
+    base *= (1 - ts / 2 + ts * tone)[..., None]
+    knot = 1 - smooth(0.15, 0.3, knot_d)
+    base = lerp(base, col(p["colors"][1]) * 0.55, (knot * 0.9)[..., None])
+    # circular-saw arcs: a blade of radius sawR_m fed along U, one arc every sawPitch_m of feed
+    sawR, sawP = p.get("sawR_m", 0.3), p.get("sawPitch_m", 0.004)
+    cvo = (rng.random(nb).astype(np.float32) - 0.5)[B] * 0.2
+    arc = U + sawR - np.sqrt(np.maximum(sawR ** 2 - (V - v0 - (v1 - v0) / 2 + cvo) ** 2, 0))
+    saw = 0.5 + 0.5 * np.sin(2 * math.pi * arc / sawP + fbm(rng, R, 12, 3) * 3)
+    sawAmt = p.get("sawMarks", 0.5) * (0.6 + 0.8 * fbm(rng, R, 5, 3))
+    base *= (1 - 0.14 * sawAmt * saw)[..., None]
+    # seams, edge soak, latewood dirt, handled patches
+    seam = 1 - smooth(p.get("seam_m", 0.0008) * 0.5, p.get("seam_m", 0.0008) * 1.8, ev)
+    oil = p.get("edgeOil", 0.5) * np.exp(-ev / p.get("edgeOil_m", 0.01))
+    oil = np.maximum(oil, p.get("grainDirt", 0.3) * late)
+    oil = np.clip(oil + p.get("handled", 0.4) * smooth(0.5, 0.85, fbm(rng, R, 5, 5, aspect=3.0)), 0, 1)
+    alb = lerp(base, col(p["oil"]), (oil * 0.8)[..., None])
+    alb = lerp(alb, col([0.03, 0.026, 0.022]), (seam * 0.85)[..., None])
+    nails = np.zeros((R, R), np.float32)
+    for k in range(nb):
+        for uu in rng.random(2) * tile:
+            d2 = ((U - uu) / 0.003) ** 2 + ((V - (edges[k] + edges[k + 1]) / 2) / 0.003) ** 2
+            nails = np.maximum(nails, np.exp(-d2))
+    alb = lerp(alb, col([0.05, 0.045, 0.04]), (nails * 0.8)[..., None])
+    h = late * 0.0003 + (fibre - 0.5) * 0.0001 + saw * sawAmt * 0.00025 - seam * 0.002 - knot * 0.0002 - nails * 0.0005 + (tone - 0.5) * 0.0004
+    r0, r1 = p["roughness"]
+    rough = lerp(r1, r0, oil) + (fibre - 0.5) * 0.06 + seam * 0.1
+    return alb, None, h, rough, np.zeros_like(h)
+
+
 def woodGrain(p, R, rng, tile):
+    if p.get("cut") == "sawn":
+        return sawnBoards(p, R, rng, tile)
     grain = fbm(rng, R, 24, 5, aspect=12.0)
     rings = 0.5 + 0.5 * np.sin(grain * 40)
     base = lerp(col(p["colors"][0]), col(p["colors"][1]), rings[..., None])

@@ -269,15 +269,15 @@
   },
   {
    "id": "mat.mach.oiled_wood",
-   "srcPx": 512,
+   "srcPx": 1024,
    "shipPx": 512,
-   "tile_m": 0.5,
+   "tile_m": 1.0,
    "files": {
     "albedo": "assets/tex/mat.mach.oiled_wood.albedo.webp",
     "normal": "assets/tex/mat.mach.oiled_wood.normal.webp",
     "orm": "assets/tex/mat.mach.oiled_wood.orm.webp"
    },
-   "bytes": 108002
+   "bytes": 118278
   },
   {
    "id": "mat.mach.sheet_steel",
@@ -328,7 +328,7 @@
    "bytes": 99222
   }
  ],
- "totalBytes": 1797262,
+ "totalBytes": 1807538,
  "detail": [
   {
    "id": "tex.cloth.woven",
