@@ -22,7 +22,7 @@ describe("neighbour variants (spreadNeighbourVariants)", () => {
 });
 
 describe("neighbour collisions (crowd r09, QA round 09 R001)", () => {
-  it("crowd r24: a row of 27 in brace men takes the five brace stances in turn, bolt and screw men alike (BRACE_ROW)", () => {
+  it("crowd r24/r25: a row of 27 in brace men takes the brace stances of BRACE_ROW in turn, bolt and screw men alike", () => {
     for (const dir of [1, -1]) for (const own of ["v0", "v1", "v2"]) {
       const rows = Array.from({ length: 11 }, (_, i) => ({ id: `w${i}`, transport: "magneto.A.line", clip: i % 4 === 3 ? "fasten.brace.screw.h27" : "fasten.brace.bolt.h27", own, left: leftOf([dir * i * 0.54, 0, 0], Math.PI) }));
       const v = rows.map((r) => spreadNeighbourVariants(rows).get(r.id)!);
@@ -30,15 +30,20 @@ describe("neighbour collisions (crowd r09, QA round 09 R001)", () => {
         expect(v[i], `${own} w${i}`).not.toBe(v[i - 1]);
         // every pair is a measured edge of the cycle, the man on the left first
         const [l, r] = rows[i].left > rows[i - 1].left ? [v[i], v[i - 1]] : [v[i - 1], v[i]];
-        expect(BRACE_ROW[(BRACE_ROW.indexOf(l) + 1) % 5], `${dir} ${own} w${i}`).toBe(r);
+        // crowd r25: the first man of a run keeps his own variant, which may lie outside the cycle (v1)
+        if (BRACE_ROW.includes(l) && BRACE_ROW.includes(r)) expect(BRACE_ROW[(BRACE_ROW.indexOf(l) + 1) % BRACE_ROW.length], `${dir} ${own} w${i}`).toBe(r);
       }
-      for (let i = 0; i + 5 <= v.length; i++) expect(new Set(v.slice(i, i + 5)).size, `${own} w${i}..`).toBe(5);
+      const n = BRACE_ROW.length;
+      for (let i = 1; i + n <= v.length; i++) expect(new Set(v.slice(i, i + n)).size, `${own} w${i}..`).toBe(n);
       expect(v[0]).toBe(own);
     }
   });
   it("crowd r24: the brace order leaves the 35 in brace clips and other clips to the measured tables", () => {
     const rows = [0, 1, 2].map((i) => ({ id: `w${i}`, transport: "magneto.B.line", clip: "fasten.brace.bolt.h35", own: "v0" }));
     expect(["v3", "v4"]).not.toContain(spreadNeighbourVariants(rows).get("w1"));
+  });
+  it("crowd r25: the brace cycle is v0, v2 (v3 and v1 on the left went into their neighbours, D137 ruling 1)", () => {
+    expect(BRACE_ROW).toEqual(["v0", "v2"]);
   });
   it("crowd r10: with the measured mixed table, adjacent men on different clips never take a pair worse than the best one available", () => {
     const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { mixed?: NeighbourCollisionMixed } }).neighbourCollision;

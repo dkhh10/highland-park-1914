@@ -1,0 +1,5277 @@
+{
+ "R108_A_t1800.who.json": {
+  "who": "build/r25/who_c2/R108_A_t1800.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 5,
+    "cloth2": 19,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 10,
+    "cloth2": 29,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 32,
+    "cloth2": 81,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 8,
+    "cloth": 120,
+    "cloth2": 258,
+    "deepest_m": 0.007
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "push.slide.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 3,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "push.slide.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "wait.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 8,
+    "cloth2": 15,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "wait.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 13,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 4,
+    "cloth2": 32,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 1,
+  "vertices": 8,
+  "cloth_m": 0.03,
+  "cloth": 183,
+  "cloth2": 473
+ },
+ "R108_A_t1802.who.json": {
+  "who": "build/r25/who_c2/R108_A_t1802.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 5,
+    "cloth2": 22,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 9,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 2,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 33,
+    "cloth2": 63,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 17,
+    "cloth2": 69,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 2,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 3,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 0,
+  "vertices": 0,
+  "cloth_m": 0.03,
+  "cloth": 58,
+  "cloth2": 183
+ },
+ "R108_A_t1805.who.json": {
+  "who": "build/r25/who_c2/R108_A_t1805.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "wait.h27.v2",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 6,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "wait.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 10,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "wait.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 11,
+    "cloth2": 28,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 2,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 50,
+    "cloth2": 120,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 40,
+    "cloth2": 91,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 2,
+    "cloth": 15,
+    "cloth2": 33,
+    "deepest_m": 0.019
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 1,
+  "vertices": 2,
+  "cloth_m": 0.03,
+  "cloth": 124,
+  "cloth2": 313
+ },
+ "R108_A_t1807.who.json": {
+  "who": "build/r25/who_c2/R108_A_t1807.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "push.slide.h27.v2",
+    "clipB": "wait.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 21,
+    "cloth2": 160,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "push.slide.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "wait.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "wait.h27",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 12,
+    "cloth2": 51,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 4,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 29,
+    "cloth2": 71,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 50,
+    "cloth2": 87,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 16,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 21,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 0,
+  "vertices": 0,
+  "cloth_m": 0.03,
+  "cloth": 113,
+  "cloth2": 417
+ },
+ "R108_A_t1810.who.json": {
+  "who": "build/r25/who_c2/R108_A_t1810.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 8,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 15,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 8,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 16,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 63,
+    "cloth2": 120,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 87,
+    "cloth2": 130,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 1,
+    "cloth": 11,
+    "cloth2": 23,
+    "deepest_m": 0.011
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "push.slide.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "push.slide.h27",
+    "clipB": "push.slide.h27.v0",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 2,
+    "cloth": 73,
+    "cloth2": 215,
+    "deepest_m": 0.012
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "push.slide.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "push.slide.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 14,
+    "cloth2": 52,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 2,
+  "vertices": 3,
+  "cloth_m": 0.03,
+  "cloth": 255,
+  "cloth2": 603
+ },
+ "W02_A_t1800.who.json": {
+  "who": "build/r25/who_c2/W02_A_t1800.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w9",
+    "b": "w10",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 14,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w9",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 5,
+    "cloth2": 19,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 10,
+    "cloth2": 29,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 32,
+    "cloth2": 81,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 8,
+    "cloth": 120,
+    "cloth2": 258,
+    "deepest_m": 0.007
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "push.slide.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 3,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "push.slide.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "wait.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 8,
+    "cloth2": 15,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "wait.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 13,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 4,
+    "cloth2": 32,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 1,
+  "vertices": 8,
+  "cloth_m": 0.03,
+  "cloth": 185,
+  "cloth2": 487
+ },
+ "W02_A_t1802.who.json": {
+  "who": "build/r25/who_c2/W02_A_t1802.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w9",
+    "b": "w10",
+    "clipA": "wait.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 70,
+    "cloth2": 143,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w9",
+    "b": "w11",
+    "clipA": "wait.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 5,
+    "cloth2": 22,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 9,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 2,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 33,
+    "cloth2": 63,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 17,
+    "cloth2": 69,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 2,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 0,
+  "vertices": 0,
+  "cloth_m": 0.03,
+  "cloth": 128,
+  "cloth2": 323
+ },
+ "W02_A_t1805.who.json": {
+  "who": "build/r25/who_c2/W02_A_t1805.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w9",
+    "b": "w10",
+    "clipA": "wait.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 4,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w9",
+    "b": "w11",
+    "clipA": "wait.h27",
+    "clipB": "wait.h27.v2",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "wait.h27.v2",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 6,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "wait.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 10,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "wait.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 11,
+    "cloth2": 28,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 2,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 50,
+    "cloth2": 120,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 40,
+    "cloth2": 91,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 2,
+    "cloth": 15,
+    "cloth2": 33,
+    "deepest_m": 0.019
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 1,
+  "vertices": 2,
+  "cloth_m": 0.03,
+  "cloth": 126,
+  "cloth2": 317
+ },
+ "W02_A_t1807.who.json": {
+  "who": "build/r25/who_c2/W02_A_t1807.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w9",
+    "b": "w10",
+    "clipA": "wait.h27",
+    "clipB": "push.slide.h27.v2",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 12,
+    "cloth2": 56,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w9",
+    "b": "w11",
+    "clipA": "wait.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "push.slide.h27.v2",
+    "clipB": "wait.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 21,
+    "cloth2": 160,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "push.slide.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "wait.h27",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "wait.h27",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 12,
+    "cloth2": 51,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 4,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 29,
+    "cloth2": 71,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 50,
+    "cloth2": 87,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 16,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 21,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 0,
+  "vertices": 0,
+  "cloth_m": 0.03,
+  "cloth": 125,
+  "cloth2": 468
+ },
+ "W02_A_t1810.who.json": {
+  "who": "build/r25/who_c2/W02_A_t1810.who.json",
+  "men": 14,
+  "pairs": [
+   {
+    "a": "w9",
+    "b": "w10",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 13,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w9",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w11",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 8,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w10",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w12",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w11",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v0",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w13",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "fasten.brace.bolt.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 15,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w12",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27.v2",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w14",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 8,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w13",
+    "b": "w15",
+    "clipA": "fasten.brace.bolt.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w15",
+    "clipA": "place.small_part.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 16,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w14",
+    "b": "w16",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w16",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 63,
+    "cloth2": 120,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w15",
+    "b": "w17",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w17",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w16",
+    "b": "w18",
+    "clipA": "place.small_part.h27.v0",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 87,
+    "cloth2": 130,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 1,
+    "cloth": 11,
+    "cloth2": 23,
+    "deepest_m": 0.011
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "push.slide.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "push.slide.h27",
+    "clipB": "push.slide.h27.v0",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 2,
+    "cloth": 73,
+    "cloth2": 215,
+    "deepest_m": 0.012
+   }
+  ],
+  "overlapping": 2,
+  "vertices": 3,
+  "cloth_m": 0.03,
+  "cloth": 242,
+  "cloth2": 564
+ },
+ "W05_A_t1800.who.json": {
+  "who": "build/r25/who_c2/W05_A_t1800.who.json",
+  "men": 13,
+  "pairs": [
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "wait.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 8,
+    "cloth2": 15,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "wait.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 13,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 4,
+    "cloth2": 32,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 4,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 18,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w27",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w27",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 25,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w28",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "work.generic.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w28",
+    "clipA": "wait.h27.v0",
+    "clipB": "work.generic.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w29",
+    "clipA": "wait.h27.v0",
+    "clipB": "place.heavy_part.unload.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w28",
+    "b": "w29",
+    "clipA": "work.generic.h27",
+    "clipB": "place.heavy_part.unload.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 0,
+  "vertices": 0,
+  "cloth_m": 0.03,
+  "cloth": 22,
+  "cloth2": 127
+ },
+ "W05_A_t1802.who.json": {
+  "who": "build/r25/who_c2/W05_A_t1802.who.json",
+  "men": 13,
+  "pairs": [
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 17,
+    "cloth2": 69,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 2,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 3,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 6,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 12,
+    "cloth2": 47,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w27",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w27",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 20,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w28",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "work.generic.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w28",
+    "clipA": "wait.h27.v0",
+    "clipB": "work.generic.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 9,
+    "cloth2": 44,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w29",
+    "clipA": "wait.h27.v0",
+    "clipB": "wait.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w28",
+    "b": "w29",
+    "clipA": "work.generic.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 0,
+  "vertices": 0,
+  "cloth_m": 0.03,
+  "cloth": 40,
+  "cloth2": 196
+ },
+ "W05_A_t1805.who.json": {
+  "who": "build/r25/who_c2/W05_A_t1805.who.json",
+  "men": 13,
+  "pairs": [
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 40,
+    "cloth2": 91,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 2,
+    "cloth": 15,
+    "cloth2": 33,
+    "deepest_m": 0.019
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 3,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 7,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 5,
+    "cloth2": 14,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w27",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w27",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "wait.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 8,
+    "cloth2": 36,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w28",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "work.generic.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w28",
+    "clipA": "wait.h27.v0",
+    "clipB": "work.generic.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 6,
+    "cloth2": 19,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w29",
+    "clipA": "wait.h27.v0",
+    "clipB": "wait.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w28",
+    "b": "w29",
+    "clipA": "work.generic.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 1,
+  "vertices": 2,
+  "cloth_m": 0.03,
+  "cloth": 77,
+  "cloth2": 211
+ },
+ "W05_A_t1807.who.json": {
+  "who": "build/r25/who_c2/W05_A_t1807.who.json",
+  "men": 13,
+  "pairs": [
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 50,
+    "cloth2": 87,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 16,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 1,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 21,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 5,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 3,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 4,
+    "cloth2": 12,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w26",
+    "clipA": "wait.h27",
+    "clipB": "fasten.wrench.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 7,
+    "cloth": 103,
+    "cloth2": 240,
+    "deepest_m": 0.015
+   },
+   {
+    "a": "w25",
+    "b": "w27",
+    "clipA": "wait.h27",
+    "clipB": "fasten.wrench.h27.v0",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w27",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "fasten.wrench.h27.v0",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 13,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w28",
+    "clipA": "fasten.wrench.h27.v2",
+    "clipB": "wait.h27.v2",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w28",
+    "clipA": "fasten.wrench.h27.v0",
+    "clipB": "wait.h27.v2",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 9,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w29",
+    "clipA": "fasten.wrench.h27.v0",
+    "clipB": "place.heavy_part.unload.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w28",
+    "b": "w29",
+    "clipA": "wait.h27.v2",
+    "clipB": "place.heavy_part.unload.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 31,
+    "cloth2": 81,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 1,
+  "vertices": 7,
+  "cloth_m": 0.03,
+  "cloth": 191,
+  "cloth2": 488
+ },
+ "W05_A_t1810.who.json": {
+  "who": "build/r25/who_c2/W05_A_t1810.who.json",
+  "men": 13,
+  "pairs": [
+   {
+    "a": "w17",
+    "b": "w18",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 87,
+    "cloth2": 130,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w17",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w18",
+    "b": "w19",
+    "clipA": "place.small_part.h27",
+    "clipB": "place.small_part.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 1,
+    "cloth": 11,
+    "cloth2": 23,
+    "deepest_m": 0.011
+   },
+   {
+    "a": "w18",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w20",
+    "clipA": "place.small_part.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w19",
+    "b": "w21",
+    "clipA": "place.small_part.h27",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w21",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "push.slide.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 1,
+    "cloth2": 11,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w20",
+    "b": "w22",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "push.slide.h27.v0",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w21",
+    "b": "w22",
+    "clipA": "push.slide.h27",
+    "clipB": "push.slide.h27.v0",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 2,
+    "cloth": 73,
+    "cloth2": 215,
+    "deepest_m": 0.012
+   },
+   {
+    "a": "w21",
+    "b": "w23",
+    "clipA": "push.slide.h27",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w23",
+    "clipA": "push.slide.h27.v0",
+    "clipB": "fasten.brace.screw.h27.v2",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 14,
+    "cloth2": 52,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w22",
+    "b": "w24",
+    "clipA": "push.slide.h27.v0",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w24",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "fasten.brace.screw.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 6,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w23",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27.v2",
+    "clipB": "wait.h27.v2",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w25",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "wait.h27.v2",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 3,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w24",
+    "b": "w26",
+    "clipA": "fasten.brace.screw.h27",
+    "clipB": "fasten.wrench.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w26",
+    "clipA": "wait.h27.v2",
+    "clipB": "fasten.wrench.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 131,
+    "cloth2": 195,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w25",
+    "b": "w27",
+    "clipA": "wait.h27.v2",
+    "clipB": "fasten.wrench.h27",
+    "mirror": [
+     true,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w27",
+    "clipA": "fasten.wrench.h27",
+    "clipB": "fasten.wrench.h27",
+    "mirror": [
+     false,
+     false
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 4,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w26",
+    "b": "w28",
+    "clipA": "fasten.wrench.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w28",
+    "clipA": "fasten.wrench.h27",
+    "clipB": "wait.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 12,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w27",
+    "b": "w29",
+    "clipA": "fasten.wrench.h27",
+    "clipB": "place.heavy_part.unload.h27",
+    "mirror": [
+     false,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 0,
+    "cloth2": 0,
+    "deepest_m": 0.0
+   },
+   {
+    "a": "w28",
+    "b": "w29",
+    "clipA": "wait.h27",
+    "clipB": "place.heavy_part.unload.h27",
+    "mirror": [
+     true,
+     true
+    ],
+    "vertices": 0,
+    "cloth": 2,
+    "cloth2": 9,
+    "deepest_m": 0.0
+   }
+  ],
+  "overlapping": 2,
+  "vertices": 3,
+  "cloth_m": 0.03,
+  "cloth": 325,
+  "cloth2": 660
+ }
+}

@@ -1045,6 +1045,7 @@ def _stance_root(pos, yaw, wid, clip):
 
 
 SCENE_CLOTH_M = 0.03
+_SCENE_ARRAYS = {}   # crowd r25: body meshes of check_scene, shared by every who record of a run (lod fixed per run)
 
 
 def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
@@ -1073,7 +1074,10 @@ def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
         if key not in cache:
             sk = cr.Skeleton(cr.BODY_TYPES[bid])
             sk.variant = var
-            arr, keep = _crowd_arrays(sk, lod)
+            # crowd r25: the mesh does not depend on the posture variant; built once per body
+            if (bid, "arrays") not in _SCENE_ARRAYS:
+                _SCENE_ARRAYS[(bid, "arrays")] = _crowd_arrays(sk, lod)
+            arr, keep = _SCENE_ARRAYS[(bid, "arrays")]
             cache[key] = (sk, cr.Solver(sk), arr, keep, {c.name: c for c in cc.make_clips(sk, ctx)}, {})
         sk, sol, arr, keep, clips, samp = cache[key]
         c = clips[name]

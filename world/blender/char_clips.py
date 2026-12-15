@@ -145,7 +145,20 @@ BRACE_SIDE["prop.tool.geared_driver"] = -22.0
 # bolt_dy +0.04 -> 37.8 % (side lean 12-20 instead of 24: worse by 15-20 points on the fallback body; elbow
 # pole down or back: worse). The rest is left to the runtime's neighbour choice
 # (clip_exclusions.json neighbourCollision, crowd.ts spreadNeighbourVariants). Estimates.
-_BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0, look=(-0.60, 0.25), crouch=0.0,
+# Crowd r25 (D137 ruling 1, QA round 14 R108: the nearest man, brace stance v3, "stares sideways at the lens"). Cause,
+# measured with world/blender/diag_gaze.py (face forward axis against the line from the eyes to the brace tip, every body
+# and stance, 15 fps): the look target (-0.60, +0.25) is a fixed point in the air 0.6 m down the line and 0.25 m above
+# the fastener, set at r09 for the bent stance. Every stance looked 44-93 deg to his right of the bit (off the work by
+# 65-76 deg mean); the bent men read as looking down only because their face is 33-38 deg below level. v3 stands low
+# (crouch) with the trunk nearer upright, so his eyes are near that point's height: the face turned 46-63 deg down the
+# line and only 12-23 deg down, into the R108 lens (which stands down the line to his right). The target is now the
+# fastener itself (look 0, 0): off the bit 32-47 deg mean per stance (the rest is the neck and face-down limits,
+# char_rig NECK_FLEX_MAX / FACE_DOWN_MAX; the eyes are rigid on the head), face 40-56 deg below level, yaw -27..+20 deg.
+# Scanned (all bodies and stances, mean off / faces with a hand in the 15 cm box, of 50 body-stance-clip rows):
+# (-0.60, 0.25) 68.7 / 8; (0, 0) 37.0 / 18; (-0.10, 0) 38.4 / 16; (-0.15, 0.05) 39.5 / 16; (-0.20, 0.05) 41.4 / 14
+# (build/r25/gaze_*.json). The face-box rule's measure rises (hands are under the eyes when he looks at the bit);
+# clip_exclusions.json is not re-made from it here (it would change who plays which stance). Estimate.
+_BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0, look=(0.0, 0.0), crouch=0.0,
                    cancel_back=1.0, bolts=(295.9, 318.4), screws=(281.0, 303.5), screw_dy=0.08, bolt_dy=0.04,
                    var={"v1": dict(dy=-0.06, pitch=-10.0), "v2": dict(dy=-0.06, pitch=6.0, side=6.0),
                         # crowd r24 (char_rig BRACE_ONLY_VARIANTS): v3 low on bent knees, trunk nearer upright;
@@ -177,6 +190,11 @@ _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0
 # measurements say (crowd r09; before, the 1.51 m head above every chin excluded them). The
 # re-authored clip measured more garment penetration there (check_workers, +746 vertex-frames).
 BRACE_R08 = {"h27": dict(_BRACE_BASE)}
+# Crowd r25: the cloth clearance pass (char_resolve.poses) samples the brace with the r24 gaze, as char_garments.
+# working_poses drapes over the pre-r08 brace (BRACE_LEGACY): with the new gaze in its pose set the collars were pushed
+# again and the outer garments with them (b2 lod0: a stray apron_half vertex 0.243 m from the body, mesh check failed;
+# triangle counts of the skin decimation moved). The garments stay as built for r24; only the baked clips take the gaze.
+BRACE_CLOTH_LOOK = {"on": False, "look": (-0.60, 0.25)}
 # crowd r24: diagnostic only (scans of the brace stances without editing this file, which would re-drape): a JSON
 # of variant -> increments that replaces those variants' entries of BRACE_R08["h27"]["var"]. Unset in every build.
 if os.environ.get("HP_BRACE_VAR_EXPT"):
@@ -1147,7 +1165,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             # b5; diag_brace). He now looks at the work from above, past the bit, head up.
             if is_brace:
                 # crowd r08: bent over the work, head to the right of the brace, eyes on the fastener
-                lx, lz = BP["look"]
+                lx, lz = BRACE_CLOTH_LOOK["look"] if BRACE_CLOTH_LOOK["on"] else BP["look"]
                 return dict(hands=hands, feet=stance, look=tup(F + V(lx, 0.0, lz)), prop=M, contacts=contacts,
                             side=BP["side"], flex=BP["flex"], crouch=BP["crouch"],
                             pelvis_rot=(0.0, BP["pitch"], 0.0),
