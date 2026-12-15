@@ -1623,6 +1623,8 @@ R27_SINK, R27_SINK_MAX = float(os.environ.get("HP_R27_SINK", "0.005")), float(os
 # crowd r28: _r27_final selects covered scalp by geometry, not by which side of a shell triangle the ray meets
 # (HP_CHAR_R28_ANY_SIDE=0: the r27 side tests)
 R28_ANY_SIDE = os.environ.get("HP_CHAR_R28_ANY_SIDE") != "0"
+R28_OUTER_MAX = float(os.environ.get("HP_CHAR_R28_OUTER_MAX", "0.005"))  # m at H 1.7: outer-side hits beyond this are not cover (env: scans only)
+R28_OUTER_GAP = float(os.environ.get("HP_CHAR_R28_OUTER_GAP", "0"))  # m at H 1.7 taken as the gap for outer-side hits (<0: the hit distance; env: scans only)
 
 
 def _r27_scalp_follow(sk, out, hs_f, HV, HF, HW, HR):
@@ -1788,8 +1790,12 @@ def _r27_final(sk, out, lod):
             # within R27_COVER (inwards: through; else outwards: covered), whichever side its triangle faces.
             if back[0] is not None:
                 gap = -back[3]
-            elif hit[0] is not None:
+            elif hit[0] is not None and hit[1].dot(nn) < 0:
                 gap = hit[3]
+            elif hit[0] is not None and hit[3] <= R28_OUTER_MAX * s:
+                # under the rim / inside the slab: the shell's inner side is not above it, so the gap to the outer
+                # side does not protect it; full sink
+                gap = R28_OUTER_GAP * s if R28_OUTER_GAP >= 0 else hit[3]
             elif near[0] is not None:
                 gap = near[3]
             else:
