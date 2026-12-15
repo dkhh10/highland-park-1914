@@ -31,6 +31,8 @@ export const JOHNR_UNIQUE = {
   shell: 'env.bldg.johnR_fa.shell',
   exterior: 'env.bldg.johnR.exterior',
   platforms: 'env.johnR.platforms_B',
+  /** D128: the two west-wall shafts inside the room (plant.json finalAssembly.westShafts). */
+  shafts: 'env.bldg.johnR_fa.shafts',
 } as const;
 
 /** Bay module of the facade (ft): the column spacing along the lines. */
@@ -87,6 +89,11 @@ export interface JohnRDerived {
   floorToFloor: number;
   storeys: number[];
   parapet: number;
+  /**
+   * D128: plan rectangles (ft) of the west-wall shafts inside the room (plant.json
+   * finalAssembly.westShafts), the door of each on its east face (Y span, height) and the wall thickness.
+   */
+  westShafts: { id: string; X: [number, number]; Y: [number, number]; doorY: [number, number]; doorHeight: number; doorSetBack: number; wall: number }[];
 }
 
 const L = (v: unknown) => lengthToFeet(v as Length);
@@ -121,6 +128,20 @@ export function johnRDerived(plant: PlantLayout, tables: ParamTable[]): JohnRDer
   if (bi < 0) throw new Error('door D lies outside the facade bays');
   const ew = fa.eastWall;
   const sh = st.storeyHeights as { ft: number[]; parapet: number };
+  const ws = fa.westShafts as {
+    shafts: { id: string; Y: [number, number] }[]; depthFromWestWallInner: Length; wall: { thickness: Length };
+    door: { width: Length; height: Length; leafSetBack: Length };
+  } | undefined;
+  const xw = fa.westWall.innerFace.X as number;
+  const westShafts = (ws?.shafts ?? []).map((q) => {
+    const dw = L(ws!.door.width);
+    const yc = q.Y[0] + (q.Y[1] - q.Y[0]) / 4; // centre of the south cell (plant.json westShafts.door.at)
+    return {
+      id: q.id, X: [xw, +(xw + L(ws!.depthFromWestWallInner)).toFixed(3)] as [number, number], Y: q.Y,
+      doorY: [+(yc - dw / 2).toFixed(3), +(yc + dw / 2).toFixed(3)] as [number, number],
+      doorHeight: L(ws!.door.height), doorSetBack: L(ws!.door.leafSetBack), wall: L(ws!.wall.thickness),
+    };
+  });
   return {
     lineX: [l1, l2, l3].map((x) => +x.toFixed(3)) as [number, number, number],
     railTop: [h13, h2, h13],
@@ -139,6 +160,7 @@ export function johnRDerived(plant: PlantLayout, tables: ParamTable[]): JohnRDer
     floorToFloor: L(fa.groundStorey.floorToFloor),
     storeys: sh.ft,
     parapet: sh.parapet,
+    westShafts,
   };
 }
 
@@ -193,6 +215,7 @@ export function expandJohnRInstances(plant: PlantLayout, tables: ParamTable[]): 
   push(JOHNR_UNIQUE.shell, inst(0, 0));
   push(JOHNR_UNIQUE.exterior, inst(0, 0));
   push(JOHNR_UNIQUE.platforms, { ...inst(0, 0), state: 'B' });
+  if (d.westShafts.length) push(JOHNR_UNIQUE.shafts, inst(0, 0));
   return { schema: 'instances/0.1', generatedFrom: 'world/layout/plant.json (bldg.johnR.finalAssembly) + sim/params/chassis_B.json', assets: A, derived: d };
 }
 

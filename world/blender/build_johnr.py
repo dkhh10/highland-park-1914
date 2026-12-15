@@ -41,6 +41,9 @@ ROOT = BE.ROOT
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 DO_RENDER = "--no-render" not in ARGS
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
+# --export a,b: build every asset (the previews need them) but write raw .glb files only for these, so a
+# pass that adds one asset does not re-export (and re-hash) the shipped others
+EXPORT = ARGS[ARGS.index("--export") + 1].split(",") if "--export" in ARGS else None
 RENDER_DIR = os.path.join(ROOT, "renders/dev/env/slice2")
 
 PLANT = BE.PLANT
@@ -97,7 +100,8 @@ INTERIOR, WOOD, ROOFING = "mat.env.interior_dark", "mat.wood_raw", "mat.env.roof
 
 # lightmap texels per instance / unique asset: nominal until the lighting agent defines an atlas
 LM_PX = {"env.johnR.column": 128, "env.johnR.bay.east": 256, "env.johnR.bay.east_door": 256, "env.johnR.bay.east_closed": 128,
-         "env.johnR.sash.16x8_5_vent": 64, "env.johnR.platforms_B": 512, "env.bldg.johnR_fa.shell": 2048, "env.bldg.johnR.exterior": 1024}
+         "env.johnR.sash.16x8_5_vent": 64, "env.johnR.platforms_B": 512, "env.bldg.johnR_fa.shell": 2048, "env.bldg.johnR.exterior": 1024,
+         "env.bldg.johnR_fa.shafts": 512}
 
 
 # ---- helpers ------------------------------------------------------------------------------
@@ -402,6 +406,51 @@ def exterior():
     return mb
 
 
+def shafts():
+    """env.bldg.johnR_fa.shafts (D128 rulings 1-3): the two west-wall shafts inside the room, plant
+    coordinates (feet), lod0 only, as the shell. Position and footprint from the Feb 1914 plans
+    (plant.json finalAssembly.westShafts: S106 p.20, S001 leaf 47, +-5 ft); everything else is an
+    estimate: a closed enclosure from the floor to the soffit (12 ft), faced as the west lining
+    (dark dado to 3 ft, light paint above), one 6 x 8-ft opening on the east face (centre of the
+    south cell) with a plain timber door set 0.5 ft into the reveal. No elevator, stair or
+    machinery. The west face stands 0.05 ft clear of the lining (never coplanar) and with the top
+    closes each shaft, so probes inside read as inside closed geometry and are refilled."""
+    mb = MB()
+    GAP = 0.05
+    for sh in D["westShafts"]:
+        xa, xb = sh["X"]
+        ya, yb = sh["Y"]
+        d0, d1 = sh["doorY"]
+        dh, sb = sh["doorHeight"], sh["doorSetBack"]
+        if not (ya + 1 < d0 < d1 < yb - 1) or sb >= sh["wall"] or dh >= CLEAR:
+            raise RuntimeError(f"shaft {sh['id']}: door {d0}-{d1} x {dh} ft does not fit")
+        xa += GAP
+        # east face (toward the room): dado and paint either side of the door, paint over it
+        for a, b in ((ya, d0), (d1, yb)):
+            quad_x(mb, a, b, 0, DADO, xb, DARK, +1)
+            quad_x(mb, a, b, DADO, CLEAR, xb, PAINT, +1)
+        quad_x(mb, d0, d1, dh, CLEAR, xb, PAINT, +1)
+        # reveals (jambs dado + paint, head) and the door leaf
+        xr = xb - sb
+        for y, f in ((d0, +1), (d1, -1)):
+            for z0, z1, m in ((0, DADO, DARK), (DADO, dh, PAINT)):
+                if f > 0:   # south jamb faces north (+Y), into the opening
+                    mb.face([(xb, y, z0), (xr, y, z0), (xr, y, z1), (xb, y, z1)], m)
+                else:
+                    mb.face([(xr, y, z0), (xb, y, z0), (xb, y, z1), (xr, y, z1)], m)
+        mb.face([(xr, d0, dh), (xr, d1, dh), (xb, d1, dh), (xb, d0, dh)], PAINT)       # head, facing down
+        quad_x(mb, d0, d1, 0, dh, xr, WOOD, +1)                                          # plank door
+        # south and north faces
+        quad_y(mb, xa, xb, 0, DADO, ya, DARK, -1)
+        quad_y(mb, xa, xb, DADO, CLEAR, ya, PAINT, -1)
+        quad_y(mb, xa, xb, 0, DADO, yb, DARK, +1)
+        quad_y(mb, xa, xb, DADO, CLEAR, yb, PAINT, +1)
+        # hidden faces that close the solid: against the lining, against the soffit
+        quad_x(mb, ya, yb, 0, CLEAR, xa, PAINT, -1)
+        quad_z(mb, xa, xb, ya, yb, CLEAR, PAINT, +1)
+    return mb
+
+
 def platforms(lod):
     """env.johnR.platforms_B: the crosswise supply platforms of State B (tank, dash, two radiator
     bars) with their side landings, as timber decks on posts, plant coordinates. Decks from the
@@ -459,7 +508,7 @@ INSTANCED = {
     "env.johnR.sash.16x8_5_vent": sash_vent,
     "env.johnR.platforms_B": platforms,
 }
-UNIQUE_LOD0 = {"env.bldg.johnR_fa.shell": shell, "env.bldg.johnR.exterior": exterior}
+UNIQUE_LOD0 = {"env.bldg.johnR_fa.shell": shell, "env.bldg.johnR.exterior": exterior, "env.bldg.johnR_fa.shafts": shafts}
 STATE = {"env.johnR.platforms_B": "B"}
 
 
@@ -487,7 +536,8 @@ def build(mats):
                     uv2[aid]["pass"] = False
             else:
                 BE.lightmap_transfer(lod_meshes[(aid, 0)], ob)
-        BE.export_selection(root, BE.raw_path(aid))
+        if EXPORT is None or aid in EXPORT:
+            BE.export_selection(root, BE.raw_path(aid))
         report[aid] = tris
         print(f"[johnr] {aid}: tris lod0/1/2 = {tris}; UV2 pass {uv2[aid]['pass']}, islands {uv2[aid].get('islands')}")
     for aid, fn in UNIQUE_LOD0.items():
@@ -502,7 +552,12 @@ def build(mats):
         info, minor = BE.lightmap_pack(ob, px)
         uv2[aid] = {"px": px, "baked": False, **info, **BE.lightmap_check(ob, px, skip=minor)}
         lod_meshes[(aid, 0)] = ob
-        BE.export_selection(root, BE.raw_path(aid))
+        if EXPORT is None or aid in EXPORT:
+            BE.export_selection(root, BE.raw_path(aid))
+        if aid == "env.bldg.johnR_fa.shafts":
+            uv2[aid]["signedVolume_ft3"] = round(BE.signed_volume(mb), 3)
+            if uv2[aid]["signedVolume_ft3"] <= 0:
+                uv2[aid]["pass"] = False
         report[aid] = [sum(len(p.vertices) - 2 for p in ob.data.polygons)]
         print(f"[johnr] {aid}: tris lod0 = {report[aid][0]}; UV2 pass {uv2[aid]['pass']}, islands {uv2[aid].get('islands')}")
     out = os.path.join(ROOT, BP.JOHNR_BUILD)
@@ -562,6 +617,11 @@ WALKS = {
     # walking views (eye 5.4 ft), not matched to any photo
     "walk1": {"position": {"X": 806.6, "Y": 215.0, "Z": 5.4}, "target": {"X": 798.0, "Y": 420.0, "Z": 5.0}, "hfov_deg": 70, "sensorAspect": 1.6},
     "walk2": {"position": {"X": 770.0, "Y": 600.0, "Z": 5.4}, "target": {"X": 812.0, "Y": 560.0, "Z": 3.0}, "hfov_deg": 70, "sensorAspect": 1.6},
+    # D128 shafts: from inside the room toward each west-wall shaft (eye 5.4 ft)
+    "shaftM_east": {"position": {"X": 786.0, "Y": 384.0, "Z": 5.4}, "target": {"X": 752.0, "Y": 399.0, "Z": 5.0}, "hfov_deg": 70, "sensorAspect": 1.6},
+    "shaftM_north": {"position": {"X": 764.0, "Y": 440.0, "Z": 5.4}, "target": {"X": 754.0, "Y": 400.0, "Z": 4.5}, "hfov_deg": 70, "sensorAspect": 1.6},
+    "shaftN_east": {"position": {"X": 784.0, "Y": 625.0, "Z": 5.4}, "target": {"X": 752.0, "Y": 600.0, "Z": 5.0}, "hfov_deg": 70, "sensorAspect": 1.6},
+    "shaftN_south": {"position": {"X": 765.0, "Y": 560.0, "Z": 5.4}, "target": {"X": 754.0, "Y": 600.0, "Z": 4.5}, "hfov_deg": 70, "sensorAspect": 1.6},
 }
 
 
