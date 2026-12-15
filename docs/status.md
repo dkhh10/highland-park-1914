@@ -1120,3 +1120,47 @@ ruling 7; push; phone run; R108 fixed-point re-pick.
 
 **Agent token log (rough, agent-reported):** frontend second brief
 ~300k; lighting pass 24 ~900k (both Opus).
+
+## State on 2026-12-15 (late night), after D127 to D130: QA round 13
+
+**Paused for power.** The Mac is on battery (14 %, about half an
+hour). No agent or job is running. Nothing heavy starts until it is
+on mains (D130 ruling 1).
+
+**QA round 13 (critic, as scored):** overall 66.1 (round 12: 71.6).
+Check 1 82.4 PASS (fitted pace 0.75; neutral 60.4 would fail);
+check 3 99.7 PASS; check 4 14.5 FAIL (photo 1.97, tour 2.31, fool
+rate 0 of 8); check 5 100 PASS; check 6 0.0 FAIL (every frame at
+33 ms on every tier while on battery at 15 %; first view 3.97 s,
+9.99 MB before it; load guard refused both budgets); check 7 100
+PASS; leakage 0.
+
+**Merged since round 12's block:** crowd 23, lighting 25 (reference
+faults only; D126's two brightness findings withdrawn), historian
+notes (R017 pose, R008, wall shafts), slice 2 ends evidence, first
+view branch, end-grain UVs. Snapshots 57 and 58. Pushed up to
+7855bc69 only.
+
+**Held:** tarpaulin re-cut and inst re-bake (`light-pass26`), rag,
+tank tone (`mach-pass25`): D129.
+
+**Not achieved:** check 4 flat for two rounds; stance variation not
+visible; State A location cannot be built from the sources on disk
+(D127 ruling 6); John R room lacks two wall shafts the plans show
+(D128).
+
+**Next, on mains:** re-measure check 6 (`npm run check:perf`);
+crowd pass 24 (distinct clips, overlap at R108 and W04, hair defect
+at R111/R112); machinery (tarpaulin mesh, draped rag, tank tone);
+materials (oil soak W06/W08, plinth paint); environment (wall
+shafts, then room re-bake).
+
+**Open with Dennis:** plug in the Mac; yes to the State A source
+downloads (D114 ruling 7); two scorer proposals (load guard against
+`ready`; record power source for check 6); slice 2 judgement; push;
+phone run; R108 fixed-point re-pick.
+
+**Agent token log (rough, agent-reported):** crowd 23 ~800k;
+lighting 25 ~250k; lighting 26 ~90k; machinery 25 ~300k; historian
+~205k + ~120k; environment ~150k; frontend merge ~45k; QA round 13
+~205k (all Opus).

@@ -4723,3 +4723,58 @@ stale R108 points failing.
 the owner's programs working in the background; I can only stop my
 own. Round 13 is run now and its check 6 is read with the
 `trustworthy` flag the perf script reports.
+
+## D130: QA round 13 recorded at 66.1; check 6 measured on battery; check 4 flat for two rounds (2026-12-15)
+
+**As scored (critic, commits 0bc24a3a and a6f0c85b, renders of
+6789d9f8).** Overall 66.1 (round 12: 71.6). Check 1 82.4 PASS
+(fitted pace 0.75; neutral pace 60.4 would fail). Check 3 99.7
+PASS. Check 4 14.5 FAIL (photo rubric 1.97, tour 2.31, fool rate
+0 of 8, mean confidence 0.94). Check 5 100 PASS. Check 6 0.0 FAIL
+(0 of 6 budgets; round 12: 33.3). Check 7 100 PASS. Leakage 0.
+
+**Check 6.** Every frame in the scored run took 33.2 to 33.5 ms on
+every tier and backend, 192 draw calls or thousands alike. The Mac
+was on battery at 15 %. The critic reads this as a 30 Hz cap from
+the power state, not rendering cost; not proven. The scored number
+stands as measured. First view 3.97 s with 9.99 MB before it
+(round 12: 2.98 s, 13.58 MB); the load guard refused both budgets
+again. Competing load in the scored run was low (peak 2.1 cores).
+
+**Check 4.** Flat: 14.4 -> 14.5 after two crowd passes, one
+materials, one machinery and two lighting passes. What moved were
+two waypoints where a named object was replaced (W01 truck, W04
+board). The stance variation of D124 and D127 is too small to be
+seen at W02, R001 or R003. New defect: pale specks and a crack in
+the back hair under the cap of the near man at R111 and R112.
+D124's wording that the hole behind the ear was closed is wrong; it
+is still there.
+
+**Rulings.**
+1. No Blender or bake work is started while the Mac is on battery
+   below 20 %; an agent that dies with the machine loses its work.
+   Work resumes when it is on mains.
+2. Check 6 is re-measured on mains with `npm run check:perf` and
+   reported beside the round's number, never in place of it. If the
+   first view is still near 4 s on mains, the first-view branch
+   made the first view slower while making it lighter, and the
+   frontend agent finds where the second went (suspect: building
+   the pre-allocated bodies and materials before the view).
+3. Proposal to Dennis (scorer change, his): record power source and
+   battery level with each check 6 run and mark a battery run
+   untrustworthy. With D120 ruling 2 (load guard against `ready`)
+   that makes two open scorer proposals.
+4. Question to the approach (guardrail 5). Fixing named small
+   defects one by one is not moving the rubric. The critic's order
+   is the same for two rounds: every man in a row holds one
+   posture, men pass through each other, hands and shoes. The next
+   crowd pass therefore drops small head leftovers and does three
+   things only: more distinct work clips per station group (not
+   offsets on one clip), men kept from overlapping at R108 and W04,
+   and the new hair defect. Boots and hands follow as their own
+   pass. Procedural stance offsets are not extended further.
+5. Materials next: oil soak under machines at W06 and W08 visible
+   at walking height; the chipped-paint pattern on machine plinths.
+6. Only 8 of the 20 reference photos the checklist asks for are
+   scored; more matched cameras need more solved plates, which
+   needs the sources of D114 ruling 7.
