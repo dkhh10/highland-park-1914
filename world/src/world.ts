@@ -600,6 +600,9 @@ export class World {
           b.setLowTier(this.tier === "low");
           b.setState(this.dressState);
           b.setVisible(this.bgOn && !this.bakedOnly);
+          // fe-firstview-bytes: the layer asked for the low bg atlas; if the full lightmaps were
+          // already due (the layer built after the "fulllm" gate fired), fetch the full one now.
+          if (this.fullLightmapsDue && World.lightmapStage(this.tier) === "full") this.lit.loadBackgroundLightmap("full");
         })
         .catch((e: unknown) => {
           this.gaps.push(`background layer not drawn: ${(e as Error).message}`);

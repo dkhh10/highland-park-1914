@@ -178,6 +178,13 @@ export class PostPass {
   private halfDepth: HalfDepthNode | null = null;
   /** Diagnosis only (`?diag=perf&ao=full`): GTAO on the full-resolution depth, bilinear upsample. */
   static diagFullDepthAO = false;
+  /**
+   * Diagnosis only (`?diag=perf&rbevery=N`, D150 ruling 2; also `window.__hpReadbackEvery(n)` under
+   * `?diag=perf`): key readback every N frames instead of the backend's default (8 WebGPU, 32
+   * WebGL2); 0 = none once the first two have arrived (exposure then holds). null = the default;
+   * no scored path sets it.
+   */
+  static diagReadbackEvery: number | null = null;
 
   /** The output node for a mode, built once and cached: only the passes it uses run each frame. */
   private outputFor(photoMode: boolean, gtao: boolean): N {
@@ -412,8 +419,8 @@ export class PostPass {
     // Key readback every 8th frame on WebGPU, every 32nd on WebGL2 (its readback stalls the
     // pipeline: check:perf webgl2 medium 1 % low 11 fps at every 8th); every frame until two
     // readbacks have arrived.
-    const every = (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 8 : 32;
-    if (!this.pending && (this.key.readbacks < 2 || this.frame % every === 0)) this.measure();
+    const every = PostPass.diagReadbackEvery ?? ((this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 8 : 32);
+    if (!this.pending && (this.key.readbacks < 2 || (every > 0 && this.frame % every === 0))) this.measure();
   }
 
   private measure(): void {
@@ -423,9 +430,13 @@ export class PostPass {
     this.keyQuad(this.gtao).render(r);
     r.setRenderTarget(prev);
     this.pending = true;
+    // Per-frame flags of the frame profiler (__hp.frameProfile(), D150 ruling 2): "readback" = the
+    // key readback was issued in this frame; "readback.done" = its pixels arrived (counted in the
+    // frame record open when the promise resolved).
     prof.add("readback", 1);
     r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, MEASURE_GRID.w, MEASURE_GRID.h)
       .then((px) => {
+        prof.add("readback.done", 1);
         const a = px as Float32Array;
         const cs: number[] = [];
         const os = new Float32Array(a.length / 4);
