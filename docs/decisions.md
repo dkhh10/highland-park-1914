@@ -5140,3 +5140,79 @@ a lower bar recorded as a spec change).
 **For Dennis (unchanged, plus one).** Phone run; the scorer
 proposals; R108 re-pick; downloads; slice 2 judgement; push. New:
 after round 15, possibly a decision on check 4's route as above.
+
+## D138: R004 is the target plate; holdout exposure recorded; the twelve unscored photos sorted (2026-12-15)
+
+**Historian notes merged** (`docs/research/check4_target_plate.md`,
+`docs/research/check4_unsolved_photos.md`; documents only).
+
+**Target plate: R004** (S001 p.110 lower, east end of the magneto
+line with the chain drive, State B, public domain). Historian's
+reasons: nearest head 0.05 of frame height (0.07 to 0.22 on the
+other seven), no legible face, the critic's giveaway names no
+person, confidence 0.90 (lowest, with R002), rubric mean 2.08
+(highest). My starting guess in D137 (R004 or R110) is now a
+reasoned choice, R004.
+
+**Work order for R004** (historian, from the plate; positions in
+the note): closed vista with two pale panels where the render shows
+an open bright hall; overhead lattice of thin pipes and drop pipes;
+tall packed pale flywheel stacks where the render's rack is sparse;
+dark floor without visible seams; dark left side; one tight group
+of men in dark coats; panelled low structure at right; drive belt;
+service pipe and collar on the left column; light sitting in many
+small pale objects.
+
+**Rulings.**
+1. Machinery pass now: overhead pipes and drop pipes, rack stacks,
+   the panelled low structure, the belt drawing in this view, the
+   column service pipe. Each from what the plate shows, marked
+   estimate where a size is read off the plate. Rack stock is
+   dressing only if it is not a sim quantity; the agent checks
+   which it is and does not script a sim state.
+2. The far-end closure is not built yet: the plate does not say
+   what the panels are (historian: not determinable). No invented
+   objects.
+3. Floor, left side and light (items 4, 5, 10) are not tuned to the
+   plate (D082). They follow from content (stacks, pipes, men) and
+   are looked at again after the machinery pass.
+4. Camera: the historian infers that R004's camera stands too far
+   back or its 55 degree field is too wide (left column foot at y
+   0.80 in the render, 0.88 or lower in the plate). No camera file
+   changes now: R004 carries fixed points in the scorer, and a
+   changed file makes them stale as at R108. Builders place by
+   world position, not by frame position. A re-solve as a document
+   is a later historian task; adopting it needs Dennis's re-pick.
+5. Clothing at R004 (dark coats, one pale apron) goes to the crowd
+   pass after pass 25.
+
+**Holdout exposure, recorded as it happened.** While locating a
+plate on S001 leaf 165 the historian's crop caught text beside the
+photograph: a sentence fragment about complete chassis assemblies
+per line per 8 hours, and operations text with a figure per 8
+hours. The historian says it recorded neither and deleted the
+crops, but its report to me names one of the two figures, so I have
+now read one number from the chassis pages. I do not repeat it
+here. Effect on the prediction of record: none possible; the
+chassis inputs are frozen at 103acb1 (D108) and nothing in sim/ has
+changed since. I will not use the figure, pass it on, or let it
+inform any ruling on slice 2. Dennis decides whether this taints my
+later slice 2 work. Rule added to historian briefs: render or crop
+the plate area only on S001 leaves 150 to 175.
+
+**The twelve unscored photos** (historian's sort; no camera solved
+in this pass): nine judged solvable from sources on disk (R017,
+P168, R011, R013, R009, P165, R008, R012, R016; all John R room,
+which has no chassis or men yet), one after a build step (R023,
+John R Street exterior), two blocked (R007 on a tank dimension from
+the D114 download list or a ruling; R006 excluded under D020). With
+all nine the count is 17, with R023 18: still under 20. The
+checklist's wording allows other public-domain plates; candidates
+on disk are listed. Any stand-in is chosen by a rule written before
+any render. Two source readings conflict with the slice 2 dossier
+(R009 background: tank tiers against window wall; R012 station);
+both stay open, to the next slice 2 historian pass.
+
+**Not decided here.** Which stand-ins; the R007 ruling; moving
+slice 2 camera files to where the scorer counts them. These wait
+for the John R room to have chassis and men.
