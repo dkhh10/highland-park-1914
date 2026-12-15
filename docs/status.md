@@ -1339,3 +1339,44 @@ fooled and check 4 under 16, check 4's route goes to Dennis
 **Agent token log (rough, agent-reported, all Opus):** historian
 R004 ~320k; historian R112 ~250k; machinery 28 ~450k; crowd 26
 ~1.0M plus ~160k for its plate count; lighting 28 ~250k.
+
+## State on 2026-12-15 (night), after D149: QA round 15
+
+**QA round 15 (critic, alone, on mains):** overall 71.7 (round 14:
+71.7; round 13: 66.1). Check 1 82.4 PASS (fitted pace 0.75;
+neutral 60.4 would fail); check 3 99.7 PASS; check 4 14.8 FAIL
+(photo 1.98, tour 2.34, fooled 0 of 8, 8 of 20 photos); check 5
+100 PASS; check 6 33.3 FAIL (2 of 6; phone not measured; load
+guard refuses the first-view budgets); check 7 100 PASS; leakage
+0. Flat: check 4 over rounds 12 to 15 reads 14.35, 14.47, 14.58,
+14.76.
+
+**Regressions named by the critic:** W02 people 2 to 1.5 (two
+stances read as one stoop); bytes before the first view +219 kB
+(my records in D140 and D148 were wrong); the new member's ends
+float; R108 faces mask-like; scored-run hitches on two tiers.
+
+**Decision put to Dennis (D137, D149): the route for check 4.**
+1. Simulate the photographic process in photo mode (time-exposure
+   motion blur, softness of the halftone reproduction), sourced,
+   photo mode only. My recommendation; no download, no spec
+   change.
+2. A different character source (needs downloads).
+3. Lower check 4's bar (change to the frozen checklist).
+4. Leave check 4 and build slice 2's visuals (the 8-of-20 photo
+   gate needs the chassis room).
+Options 1 and 4 can run together. Unanswered.
+
+**Running:** frontend, quiet A/B of the high-tier hitches (owed
+since D141; I did not run it before round 15).
+
+**Next, not depending on the answer:** bytes before the first
+view; W02 row without the R108 overlap; member ends; hair specks.
+
+**Open with Dennis:** the check 4 route above; phone run; four
+scorer proposals; R108 fixed-point re-pick; yes to the State A
+source downloads; slice 2 judgement and the D138 exposure; push
+(nothing after 7855bc69 is on GitHub).
+
+**Agent token log (rough, agent-reported):** QA round 15 ~200k
+(Opus).
