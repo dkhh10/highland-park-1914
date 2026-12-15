@@ -5372,3 +5372,31 @@ variant 4 OK lines; stand-in pose table up to date.
 3. Clips split by State: noted for the crowd pipeline, not now.
 4. Crowd pass 25 must regenerate the stand-in pose table after it
    merges `main`.
+
+## D142: no man moved across machinery pass 27; D140 open item 1 and my reading withdrawn (2026-12-15)
+
+**Finding (frontend agent, no code changed).** The agent rendered
+R108, R111 and R112 on the commit before the machinery merge and on
+the merge, and dumped the crowd's record for all 141 men on each
+side: body, final clip, clip time, phase, variant, mirror,
+position, yaw and state are identical for every man; the men array
+of `background_se.json` is byte-identical; sim state hashes are
+identical. Every changed pixel is in the upper half of the frame:
+the new pipes, drops, belt and the flywheel fill behind the bench
+men. The men's heads show as unchanged holes in the changed stacks.
+
+**Withdrawn.** D140's statement that "some background men stand
+slightly differently" (the machinery agent's and mine, by eye) and
+D141's inference that they "moved because of the added assets".
+They did not move. Dark heads against a newly pale background read
+as different silhouettes. This is the third time in this project
+that a reading of mine by eye from a small pair was wrong (D124,
+D126); the rule of D137 (open all eight pairs) does not protect
+against it.
+
+**Ruling.** Whether a man moved between two renders is decided
+from the per-man record (`tools/who.ts` dumps), not by eye. Agent
+briefs that touch the crowd or anything near men ask for the record
+comparison by id next to the pairs. A crowd hash in the render
+sidecar would make this automatic but needs an edit in
+`scorer/ui/render.ts`: a proposal for Dennis, with the others.
