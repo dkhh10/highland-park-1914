@@ -46,7 +46,7 @@ export interface SlotDef {
   /** Light pass 20: 'plant.lineFinish.plankWidth' = the board width shown is plant.json's (single source). */
   boardWidthFrom?: string;
   /** Materials pass 23: per-slot strengths of the floor mask's oil and wear (default grimeModel.floorMask). */
-  floorTerms?: { oilDarken?: number; wearLighten?: number; src?: unknown };
+  floorTerms?: { oilDarken?: number; wearLighten?: number; soak?: FloorSoak; albedoScale?: number; src?: unknown };
   src: unknown;
 }
 
@@ -78,6 +78,21 @@ export interface MaterialLibrary {
   grimeModel: GrimeModel;
 }
 
+/**
+ * Materials pass 24: where the floor's oil (mask R after film and stains) passes a threshold the
+ * boards are saturated: a paste of oil and fines hides the board-to-board tone (the texture's own
+ * value is replaced by its mean `flatten`, linear RGB of texture x cavity, times `wet`, the
+ * darkening of a saturated board, by soak x cover; every other factor kept), the soak edge is ragged along the boards (the strands sample)
+ * and at chip scale (the litter sample, both already fetched), and the soak is smoother where a
+ * fresh film stands (the stain patches): roughness + soak x (roughnessAdd + stain x wetRoughness).
+ * soak = smoothstep(from, to, oil + (0.5 sn + 0.5 n - 0.5) x rag). Mirrored in light_pass.py
+ * build_slot_material and world/tools/floor_albedo.ts.
+ */
+export interface FloorSoak { from: number; to: number; rag: number; flatten: RGB; wet: number; cover: number; roughnessAdd: number; wetRoughness: number }
+
+/** Materials pass 24 (grimeModel.handWear.edges): paint worn through at edges and corners within reach. */
+export interface PaintEdgeWear { bevelRadius_m: number; edgeFrom: number; edgeTo: number; hand: number; boot: number; low: number; amp: number; metal: number; roughnessAdd: number }
+
 export interface GrimeModel {
   aoGrime: { darken: number; roughnessAdd: number; power: number };
   heightGrime: { floorSplash_m: number; floorSplashDarken: number; splashJitter_m?: number; splashJitterScale_m?: number; sootFrom_m: number; sootTo_m: number; sootDarken: number };
@@ -92,8 +107,10 @@ export interface GrimeModel {
     /** edge: minimum width of the speck threshold in noise units; fadeFrom_m / fadeTo_m: pixel footprint on the floor over which the specks fade to their mean cover (materials pass 2). */
     litter?: { scale_m: number; cover: number; steel: RGB; steelRoughness: number; grit: RGB; gritHalo: number; edge?: number; fadeFrom_m?: number; fadeTo_m?: number };
   };
-  topGrime?: { darken: number; scale_m: number; from_m: number; to_m: number };
-  handWear?: { from_m: [number, number]; to_m: [number, number]; roughnessAdd: number; chipCover: number; bare: RGB; scale_m: number; edge?: number; boot?: { to_m: [number, number]; chipCover: number } };
+  /** roughnessAdd (materials pass 24): the oil film on the same blotches is smoother. */
+  topGrime?: { darken: number; scale_m: number; from_m: number; to_m: number; roughnessAdd?: number };
+  /** Materials pass 24: chipCover 0 and boot.chipCover 0 retire the random chips; `edges` puts the wear on edges and corners. */
+  handWear?: { from_m: [number, number]; to_m: [number, number]; roughnessAdd: number; chipCover: number; bare: RGB; scale_m: number; edge?: number; boot?: { to_m: [number, number]; chipCover: number }; edges?: PaintEdgeWear };
   macro: { texture: string; scale_m: number; amplitude: number };
 }
 

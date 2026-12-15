@@ -547,6 +547,10 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
     col = alb.outputs["Color"]
     if tint:
         col = nb.mixrgb("MULTIPLY", 1.0, col, tuple(tint))      # linear multiplier (library.ts uses the same)
+    tex_rgb = col           # materials pass 24: the texture's own value (floor soak flattening, lit.ts albedoTex)
+    a_sc = (s.get("floorTerms") or {}).get("albedoScale")
+    if a_sc:                # materials pass 24: floor slot albedo scale holding the room mean (lit.ts)
+        col = nb.mixrgb("MULTIPLY", 1.0, col, (a_sc, a_sc, a_sc))
     hm = s.get("heightMask")
     pos = world_pos(nb)
     z = pos.outputs["Z"]
@@ -642,6 +646,10 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         blot = mac_xy(nb.math("DIVIDE", pos.outputs["X"], tg["scale_m"]), nb.math("DIVIDE", pos.outputs["Y"], tg["scale_m"]))[1]
         tfac = nb.math("MULTIPLY", nb.math("MULTIPLY", nb.math("MULTIPLY", is_top, band), blot), tg["darken"])
         col = nb.mixrgb("MULTIPLY", tfac, col, (0.0, 0.0, 0.0))
+        if tg.get("roughnessAdd"):
+            # materials pass 24: the oil film on the same blotches is smoother (lit.ts)
+            rough = nb.math("MULTIPLY_ADD", nb.math("MULTIPLY", nb.math("MULTIPLY", is_top, band), blot), tg["roughnessAdd"], rough)
+    paint_metal = None     # materials pass 24: (wear factor, metalness) of the paint's worn edges
     hw = g.get("handWear")
     if hw and s["recipe"] == "paint":
         band = nb.math("MULTIPLY", nb.smooth(hw["from_m"][0], hw["from_m"][1], z), nb.math("SUBTRACT", 1.0, nb.smooth(hw["to_m"][0], hw["to_m"][1], z)))
@@ -652,7 +660,9 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         hwe = hw.get("edge", 0.02)     # materials pass 3: soft chip rim (lit.ts HWE)
         t_ = nb.math("DIVIDE", nb.math("SUBTRACT", hn, thr + 0.01 - hwe / 2), hwe, clamp=True)
         chip = nb.math("MULTIPLY", nb.math("MULTIPLY", nb.math("MULTIPLY", t_, t_), nb.math("MULTIPLY_ADD", t_, -2.0, 3.0)), band)
-        if hw.get("boot"):
+        if hw["chipCover"] <= 0:
+            chip = 0.0          # materials pass 24: a cover of 0 draws no random chip (lit.ts)
+        if hw.get("boot") and hw["boot"]["chipCover"] > 0:
             # materials pass 3: boot and truck scuffs at the foot (0 to about 1 ft), as lit.ts
             bt = hw["boot"]
             bband = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(bt["to_m"][0], bt["to_m"][1], z)), nb.math("SUBTRACT", 1.0, is_top))
@@ -662,6 +672,26 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
             chip = nb.math("MAXIMUM", chip, chip_b)
         col = nb.mixrgb("MIX", chip, col, tuple(hw["bare"]))
         rough = nb.math("MULTIPLY_ADD", band, hw["roughnessAdd"], rough)
+        he = hw.get("edges")
+        if he and USE_AO_NODE[0] and lightmap is None:
+            # materials pass 24: paint worn to metal on edges and corners within reach (lit.ts
+            # handWear.edges); the edge from the Bevel node as edgeWear (the runtime uses screen-space
+            # derivatives of the geometric normal); none on lightmapped env paint here
+            bev_p = nb.n("ShaderNodeBevel", samples=6)
+            bev_p.inputs["Radius"].default_value = he["bevelRadius_m"]
+            geo_p = nb.n("ShaderNodeNewGeometry")
+            dv_p = nb.n("ShaderNodeVectorMath", operation="DISTANCE")
+            nb.link(bev_p.outputs[0], dv_p.inputs[0])
+            nb.link(geo_p.outputs["Normal"], dv_p.inputs[1])
+            edge_p = nb.smooth(he["edgeFrom"], he["edgeTo"], dv_p.outputs["Value"])
+            r_hand = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(hw["to_m"][0], hw["to_m"][1], z)), he["hand"])
+            r_boot = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(hw["boot"]["to_m"][0], hw["boot"]["to_m"][1], z)), he["boot"]) if hw.get("boot") else 0.0
+            brk = nb.math("MULTIPLY_ADD", hn, he["amp"], he["low"], clamp=True)
+            wear_e = nb.math("MULTIPLY", nb.math("MULTIPLY", edge_p, nb.math("MAXIMUM", r_hand, r_boot)), brk)
+            ewm = g.get("edgeWear") or {}
+            col = nb.mixrgb("MIX", nb.math("MULTIPLY", wear_e, ewm.get("lighten", {}).get("metal", 0.45)), col, tuple(ewm.get("target", {}).get("metal", (0.5, 0.5, 0.48))))
+            rough = nb.math("MULTIPLY_ADD", wear_e, he["roughnessAdd"], rough)
+            paint_metal = (wear_e, he["metal"])
     if variation:
         # materials pass 2 (D057 item 4): alias `variation` (mat.parts_heap_steel), mirrored from
         # lit.ts fromSlot, same place in the chain (after hand wear, before soot). Runtime samples
@@ -714,11 +744,14 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         col = nb.mixrgb("MULTIPLY", 1.0, col, nb.math("MULTIPLY_ADD", lsep.outputs[1], 2 * la, 1 - la))
     # cavity from the packed AO channel (after the grime, as lit.ts)
     cav = nb.math("MULTIPLY_ADD", sep.outputs[0], 0.5, 0.5)
+    cav_f = cav           # materials pass 24: texture x cavity, for the floor soak's flattening
     col = nb.mixrgb("MULTIPLY", 1.0, col, cav)
     ew = GRIME.get("edgeWear")
+    paint_edges = s["recipe"] == "paint" and bool((g.get("handWear") or {}).get("edges"))
     if box and ew and USE_AO_NODE[0] and lightmap is None:
         # edge wear and cavity grime for machinery (library.json grimeModel.edgeWear); after the
-        # grime and cavity, as lit.ts
+        # grime and cavity, as lit.ts. Materials pass 24: paint slots take their edge wear from
+        # handWear.edges instead (edge factor 0 here), the cavity grime stays.
         bev = nb.n("ShaderNodeBevel", samples=6)
         bev.inputs["Radius"].default_value = ew["bevelRadius_m"]
         geo2 = nb.n("ShaderNodeNewGeometry")
@@ -726,6 +759,8 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         nb.link(bev.outputs[0], dv.inputs[0])
         nb.link(geo2.outputs["Normal"], dv.inputs[1])
         edge = nb.smooth(ew["edgeFrom"], ew["edgeTo"], dv.outputs["Value"])
+        if paint_edges:
+            edge = 0.0
         metal = s["recipe"] in ("metal", "castIron")
         lit_ = ew["lighten"]["metal" if metal else "other"]
         target = tuple(ew["target"]["metal" if metal else "other"])
@@ -774,6 +809,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         def screen1(a, b):       # 1 - (1 - a)(1 - b)
             return nb.math("SUBTRACT", 1.0, nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, a), nb.math("SUBTRACT", 1.0, b)))
         fr = None
+        st_wet = None       # materials pass 24: the stain patches (fresh film), for the soak's gloss
         if fmk.get("film"):
             fl_ = fmk["film"]
             fr = mac(fl_["scale_m"], fl_["scale_m"])[0]
@@ -788,6 +824,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
             near = nb.math("MULTIPLY_ADD", work, sg["near"] - sg["away"], sg["away"])
             st = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(sg["threshold"], sg["edge"], sn_), near), sg["strength"])
             oil_s = screen1(oil_s, st)
+            st_wet = st
         if fmk.get("strands"):
             sd_ = fmk["strands"]
             sb_ = mac(sd_["along_m"], sd_["across_m"])[2]
@@ -800,6 +837,27 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", wear_s, ftm.get("wearLighten", fmk["wearLighten"])), col, (0.55, 0.5, 0.45))
         rough = nb.math("MULTIPLY_ADD", oil_s, fmk["oilRoughness"], rough)
         rough = nb.math("MULTIPLY_ADD", wear_s, fmk["wearRoughness"], rough)
+        sk = ftm.get("soak")
+        soak = None
+        if sk:
+            # materials pass 24: saturated boards under a paste of oil and fines (library.ts
+            # FloorSoak, lit.ts): edge noise = 0.5 strands sample + 0.5 litter sample
+            sd2 = fmk["strands"]
+            en_s = mac(sd2["along_m"], sd2["across_m"])[2] if fmk.get("strands") else 0.5
+            en_l = mac(fmk["litter"]["scale_m"], fmk["litter"]["scale_m"])[2] if fmk.get("litter") else 0.5
+            en = nb.math("MULTIPLY_ADD", en_s, 0.5, nb.math("MULTIPLY", en_l, 0.5))
+            sx_ = nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", en, 0.5), sk["rag"], oil_s)
+            soak = nb.math("MULTIPLY", sstep(sk["from"], sk["to"] - sk["from"], sx_), is_floor)
+            # the board-to-board tone replaced by the texture's mean (lit.ts): col x mean / (texture x cavity)
+            t0 = nb.n("ShaderNodeVectorMath", operation="MAXIMUM")
+            nb.link(nb.mixrgb("MULTIPLY", 1.0, tex_rgb, cav_f), t0.inputs[0])
+            t0.inputs[1].default_value = (1e-3, 1e-3, 1e-3)
+            dvd = nb.n("ShaderNodeVectorMath", operation="DIVIDE")
+            nb.link(nb.mixrgb("MULTIPLY", 1.0, col, tuple(c_ * sk["wet"] for c_ in sk["flatten"])), dvd.inputs[0])
+            nb.link(t0.outputs[0], dvd.inputs[1])
+            col = nb.mixrgb("MIX", nb.math("MULTIPLY", soak, sk["cover"]), col, dvd.outputs[0])
+            wet = nb.math("MULTIPLY_ADD", st_wet, sk["wetRoughness"], sk["roughnessAdd"]) if st_wet is not None else sk["roughnessAdd"]
+            rough = nb.math("MULTIPLY_ADD", soak, wet, rough)
         if fmk.get("dust"):
             # materials pass 3: dust and swarf film from the mask's B channel, as lit.ts
             du_ = fmk["dust"]
@@ -828,6 +886,9 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
             col = nb.mixrgb("MULTIPLY", halo, col, (0.0, 0.0, 0.0))
             steel = sstep(0.47, 0.02, ln2)
             chip = nb.mixrgb("MIX", steel, tuple(lt_["grit"]), tuple(lt_["steel"]))
+            if soak is not None and fmk.get("dust"):
+                # materials pass 24: grit and chips in a soak bound into the paste (lit.ts)
+                chip = nb.mixrgb("MIX", nb.math("MULTIPLY", soak, fmk["dust"]["oilBind"]), chip, col)
             col = nb.mixrgb("MIX", speck, col, chip)
             r_chip = nb.math("MULTIPLY_ADD", steel, lt_["steelRoughness"] - 0.9, 0.9)
             rough = nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", r_chip, rough), speck, rough)
@@ -880,7 +941,10 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
     else:
         nb.link(col, bsdf.inputs["Base Color"])
     nb.link(rough, bsdf.inputs["Roughness"])
-    nb.link(sep.outputs[2], bsdf.inputs["Metallic"])
+    if paint_metal is not None:
+        nb.link(nb.math("ADD", sep.outputs[2], nb.math("MULTIPLY", paint_metal[0], nb.math("SUBTRACT", paint_metal[1], sep.outputs[2]))), bsdf.inputs["Metallic"])
+    else:
+        nb.link(sep.outputs[2], bsdf.inputs["Metallic"])
     nb.link(nm.outputs[0], bsdf.inputs["Normal"])
     nm.inputs["Strength"].default_value = nstrength
     if s.get("doubleSided") and not s.get("transmissive"):
@@ -1375,7 +1439,11 @@ def floor_mask(inst):
     for t in inst["assets"]["env.shop.column"]:
         spot(oil, t["X"], t["Y"], cl["ringR_ft"], cl["ringOil"])           # packed dirt and oil against the foot
         splat(litter, [(t["X"], t["Y"])], cl["litterR_ft"], cl["litter"])  # sweepings left against it
-    BBOX = {a_["id"]: a_["bbox_m"] for a_ in json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"] if "bbox_m" in a_}
+    MANI = json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"]
+    BBOX = {a_["id"]: a_["bbox_m"] for a_ in MANI if "bbox_m" in a_}
+    # materials pass 24: where the operator of a machine tool stands (asset socket "operator", local
+    # plant ft, operator's side towards local -Y; build_background.py)
+    OPER = {a_["id"]: a_["sockets_ft"]["operator"] for a_ in MANI if "operator" in (a_.get("sockets_ft") or {})}
 
     # ragged edges: a soak spreads along the boards and stops at seams, so its outline is broken by
     # a jitter field of its own generator (the shared rng's draws stay as they were)
@@ -1392,9 +1460,9 @@ def floor_mask(inst):
     cft = JT["cell_ft"]
     jit = (vnj(int(W * s / (cft * JT["alongBoards"])), int(H * s / cft)) - 0.5) * 2 * JT["amp_ft"]
 
-    def obox(arr, cx, cy, rot, hx, hy, ox, oy, soft, a):
+    def obox(arr, cx, cy, rot, hx, hy, ox, oy, soft, a, ragged=True):
         """Oriented flat-topped box (half sizes hx, hy ft about local centre ox, oy) with a soft,
-        ragged edge (jit)."""
+        ragged edge (jit; ragged False: smooth, the runtime soak edge breaks it up)."""
         ca, sa = math.cos(rot), math.sin(rot)
         px_, py_ = cx + ox * ca - oy * sa, cy + ox * sa + oy * ca
         w_ = win(px_, py_, math.hypot(hx, hy) + soft)
@@ -1402,7 +1470,7 @@ def floor_mask(inst):
             return
         dx_, dy_ = XX[w_] - px_, YY[w_] - py_
         lx, ly = dx_ * ca + dy_ * sa, -dx_ * sa + dy_ * ca
-        d_ = np.maximum(np.abs(lx) - hx, np.abs(ly) - hy) + jit[w_]
+        d_ = np.maximum(np.abs(lx) - hx, np.abs(ly) - hy) + (jit[w_] if ragged else 0.0)
         arr[w_] = np.maximum(arr[w_], a * np.clip(1 - d_ / soft, 0, 1))
 
     def standing(asset, X_, Y_, rotZ):
@@ -1422,6 +1490,14 @@ def floor_mask(inst):
             m_ = SD["machine"]
             obox(oil, X_, Y_, rot, hx + m_["margin_ft"], hy + m_["margin_ft"], ox, oy, m_["soft_ft"], m_["oil"])
             obox(litter, X_, Y_, rot, hx + m_["litterMargin_ft"], hy + m_["litterMargin_ft"], ox, oy, m_["litterSoft_ft"], m_["litter"])
+            op_ = m_.get("operator")
+            if op_ and asset in OPER:
+                # materials pass 24: the operator's standing place in front of the machine, soaked
+                # by the cutting oil dripping off the work and trodden in with the chips
+                sx_, sy_ = OPER[asset][0], OPER[asset][1]
+                # (smooth outline: the mask is lossless and loads before the first view, a ragged one
+                # cost bytes; the runtime soak's edge noise breaks it up at board and chip scale)
+                obox(oil, X_, Y_, rot, op_["halfAlong_ft"], op_["halfAcross_ft"], sx_, sy_, op_["soft_ft"], op_["oil"], ragged=False)
         elif "bench" in asset:
             b_ = SD["bench"]
             obox(oil, X_, Y_, rot, hx, hy, ox, oy, b_["soft_ft"], b_["underOil"])

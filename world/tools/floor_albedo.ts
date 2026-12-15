@@ -98,7 +98,10 @@ async function main() {
     let k = (m1 * 2 - 1) * MACRO.amplitude + 1;
     if (MACRO.large) k *= (samp(macro, xm / MACRO.large.scale_m, zm / MACRO.large.scale_m, bigCh, true) * 2 - 1) * MACRO.large.amplitude + 1;
     k *= ormR * 0.5 + 0.5;
+    const t0 = [r * (ormR * 0.5 + 0.5), g * (ormR * 0.5 + 0.5), b * (ormR * 0.5 + 0.5)]; // texture x cavity (soak flattening)
     r *= k; g *= k; b *= k;
+    const AS = LOADED.slots.get(slot)?.floorTerms?.albedoScale ?? 1; // materials pass 24 (lit.ts)
+    r *= AS; g *= AS; b *= AS;
     // floor mask: u = (X - X0)/W, v = (Y - Y0)/H, flipY true -> image row from the top = 1 - v
     const mu = (X - pl.X0_ft) / pl.W_ft, mv = 1 - (Y - pl.Y0_ft) / pl.H_ft;
     const mR = samp(mask, mu, mv, 0, false), mG = samp(mask, mu, mv, 1, false), mB = samp(mask, mu, mv, 2, false);
@@ -109,6 +112,7 @@ async function main() {
       const film = Math.min(Math.max(((mf - 0.5) * 2 * FM.film.mottle + 1) * FM.film.base, 0), 1);
       oilT = 1 - (1 - oilT) * (1 - film);
     }
+    let stainT = 0;
     if (FM.stain) {
       const sA = samp(macro, xm / FM.stain.scale_m, zm / FM.stain.scale_m, 1, true);
       const sc = FM.stain.scale_m * 0.37;
@@ -116,11 +120,14 @@ async function main() {
       const work = Math.min(Math.max((mR + mB) * 2, 0), 1);
       const st = sstep(FM.stain.threshold, FM.stain.threshold + FM.stain.edge, sA * 0.6 + sB * 0.4) * (FM.stain.away + (FM.stain.near - FM.stain.away) * work) * FM.stain.strength;
       oilT = 1 - (1 - oilT) * (1 - st);
+      stainT = st;
     }
     let wearT = mG;
+    let snAlong = 0.5;
     if (FM.strands) {
       const sn = samp(macro, xm / FM.strands.along_m, zm / FM.strands.across_m, 2, true);
       wearT = Math.min(Math.max(wearT * (sn * FM.strands.amp + FM.strands.low), 0), 1);
+      snAlong = sn;
     }
     const oil = oilT, wear = wearT;
     const FT_ = LOADED.slots.get(slot)?.floorTerms;
@@ -128,6 +135,17 @@ async function main() {
     r = r + (r * 0.25 - r) * od; g = g + (g * 0.22 - g) * od; b = b + (b * 0.2 - b) * od;
     const wl = wear * (FT_?.wearLighten ?? FM.wearLighten);
     r = 1 - (1 - r) * (1 - wl * 0.55); g = 1 - (1 - g) * (1 - wl * 0.5); b = 1 - (1 - b) * (1 - wl * 0.45);
+    // materials pass 24: soak (library.ts FloorSoak), the litter sample shared with the specks below
+    const litN = FM.litter ? samp(macro, xm / FM.litter.scale_m, zm / FM.litter.scale_m, 2, true) : 0.5;
+    const SK = FT_?.soak;
+    let soak = 0;
+    if (SK) {
+      soak = sstep(SK.from, SK.to, oil + (0.5 * snAlong + 0.5 * litN - 0.5) * SK.rag);
+      const c = soak * SK.cover;
+      const fr = (r * SK.flatten[0] * SK.wet) / Math.max(t0[0], 1e-3), fg = (g * SK.flatten[1] * SK.wet) / Math.max(t0[1], 1e-3), fb = (b * SK.flatten[2] * SK.wet) / Math.max(t0[2], 1e-3);
+      r += (fr - r) * c; g += (fg - g) * c; b += (fb - b) * c;
+    }
+    void stainT;
     if (FM.dust) {
       const D = FM.dust;
       const mott = FM.film ? (mf - 0.5) * 2 * D.mottle + 1 : 1;
@@ -137,7 +155,7 @@ async function main() {
     if (FM.litter) {
       const LT = FM.litter;
       const dens = mB;
-      const n = samp(macro, xm / LT.scale_m, zm / LT.scale_m, 2, true);
+      const n = litN;
       const sc2 = LT.scale_m * 0.53;
       const n2 = samp(macro, xm / sc2 + 0.43, zm / sc2 + 0.71, 0, true);
       const cover = dens * LT.cover;
@@ -149,7 +167,10 @@ async function main() {
       const halo = sstep(tH - w * 0.5, t, n) * dens * LT.gritHalo;
       r *= 1 - halo; g *= 1 - halo; b *= 1 - halo;
       const isSteel = sstep(0.47, 0.49, n2);
-      const cr = LT.grit[0] + (LT.steel[0] - LT.grit[0]) * isSteel, cg = LT.grit[1] + (LT.steel[1] - LT.grit[1]) * isSteel, cb = LT.grit[2] + (LT.steel[2] - LT.grit[2]) * isSteel;
+      let cr = LT.grit[0] + (LT.steel[0] - LT.grit[0]) * isSteel, cg = LT.grit[1] + (LT.steel[1] - LT.grit[1]) * isSteel, cb = LT.grit[2] + (LT.steel[2] - LT.grit[2]) * isSteel;
+      // materials pass 24: grit and chips in a soak bound into the paste (lit.ts)
+      const bnd = SK && FM.dust ? soak * FM.dust.oilBind : 0;
+      cr += (r - cr) * bnd; cg += (g - cg) * bnd; cb += (b - cb) * bnd;
       r += (cr - r) * speck; g += (cg - g) * speck; b += (cb - b) * speck;
     }
     return [0.2126 * r + 0.7152 * g + 0.0722 * b, oil, wear, mB];
