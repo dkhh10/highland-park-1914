@@ -9,14 +9,16 @@
 //    x = L * exposure, x / (1 + x / 4) * 1.25, sRGB. The near-field median (screen x 0.15-0.85,
 //    y 0.5-0.95) is still measured in the readback and reported as key.colour, for diagnosis only.
 //  - "1914 photo" mode, light pass 15 (D080): the period process chain of
-//    world/src/photo1914.params.json, in its `order`: orthochromatic weights, lens softness
-//    (gaussian sigma from centre to edge with r^2), vignette 1 - s r^p, halation of a backed
-//    plate (threshold x midIn on the exposed value, gaussian radius_w), exposure, negative
-//    (toe, straight line of slope gamma, shoulder), paper (the frame's negative density range
-//    fitted onto the paper's exposure scale, toe at the highlight end, abrupt maximum black),
-//    grain (sigma, cell size_w, mid-tone weighting, fixed seed), print stage (the print's range
-//    onto the paper white and black of the reproduction: halftone page or photographic print),
-//    print tone. Exposure: daylight frames put the shadowPercentile of the whole frame's
+//    world/src/photo1914.params.json, in its `order`: orthochromatic weights, time exposure
+//    (light pass 29: a paused still on a daylight time-exposure plate is the mean of sub-frames
+//    over the exposure, in the linear luminance; beginTimeExposure), vignette 1 - s r^p, halation
+//    of a backed plate (threshold x midIn on the exposed value, gaussian radius_w), exposure,
+//    negative (toe, straight line of slope gamma, shoulder), paper (the frame's negative density
+//    range fitted onto the paper's exposure scale, toe at the highlight end, abrupt maximum black),
+//    grain (sigma, cell size_w, mid-tone weighting, fixed seed), reproduction blur (light pass 29:
+//    a uniform gaussian of the copy compared with, on the printed display value; it replaced the
+//    unsourced lens softness), print stage (the print's range onto the paper white and black of
+//    the reproduction: halftone page or photographic print), print tone. Exposure: daylight frames put the shadowPercentile of the whole frame's
 //    orthochromatic luminance (after vignette and GTAO) at the negative's threshold; frames with a
 //    flash take the flash dose chain (exposure.flash, from the flash at the main subject). The
 //    print fit (light pass 17, paper.highlightKey: the 99th-percentile density, capped at the end of
@@ -35,7 +37,7 @@ import * as THREE from "three/webgpu";
 import { Fn, abs, clamp, convertToTexture, dot, exp, exp2, float, floor, fract, length, log, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { PhotoBlurNode } from "./photo1914Blur";
-import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, incidentExposure, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
+import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, incidentExposure, photoConstants, photoPrintFor, printMedium, reproSigmaFor, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { flashExposure, negativeDensity, percentileSorted, printFit, shadowExposure } from "./lighting/photo1914ref";
 import { gtaoConstants } from "./lit/litConstants";
 import { HalfDepthNode, bilateralAO } from "./lit/aoDepth";
@@ -45,7 +47,7 @@ type N = any; // TSL node
 
 export { PHOTO_PARAMS, PHOTO_PARAMS_SOURCE, REC709, COLOUR_MAP, NEAR_FIELD, photoConstants, type PhotoConstants } from "./photo1914.constants";
 
-// Lens and halation blur kernels: photo1914.kernels.ts (sizes unchanged), drawn by photo1914Blur.ts.
+// Reproduction and halation blur kernels: photo1914.kernels.ts (sizes unchanged), drawn by photo1914Blur.ts.
 /** GTAO settings: world/lighting/shop_se.json ambientOcclusion.high (litConstants.ts). */
 const GTAO = gtaoConstants();
 
@@ -148,6 +150,26 @@ export class PostPass {
     return q;
   }
 
+  /** Light pass 29: the measurement pass of a time exposure, on the mean luminance (photo mode only). */
+  private keyQuadTexp(): THREE.QuadMesh {
+    if (this.keyTexp) return this.keyTexp;
+    const res = this.texpRes!;
+    const C0 = this.C;
+    const keyMat = new THREE.MeshBasicNodeMaterial();
+    keyMat.colorNode = Fn(() => {
+      const s = screenUV;
+      const asp = vec2(this.aspect, 1);
+      const rr = s.sub(0.5).mul(asp).length().div(asp.mul(0.5).length());
+      const vig = float(1).sub(pow(rr, C0.vignettePower).mul(C0.vignetteStrength));
+      const lum: N = res.sum.r.mul(res.scale);
+      const encO = clamp(log2(max(lum.mul(vig), 1e-6)).add(20).div(24), 1 / 255, 1);
+      return vec4(0, encO, 0, 1);
+    })();
+    this.keyTexp = new THREE.QuadMesh(keyMat);
+    return this.keyTexp;
+  }
+  private keyTexp: THREE.QuadMesh | null = null;
+
   /**
    * Screen-space ambient occlusion (GTAO, high tier) from the scene pass's own depth (normals
    * reconstructed from depth, no second scene pass, so no extra draw calls), multiplied into
@@ -199,60 +221,11 @@ export class PostPass {
     let out: N;
     if (photoMode) {
       const ortho = vec3(...C.ortho);
-      // Light pass 19: the orthochromatic luminance is taken before the lens blur (the blur is
-      // linear, so this equals the old dot of the blurred RGB); with GTAO it is written once to a
-      // full-resolution target (the old pass wrote the AO-weighted RGB twice, once per lens blur).
+      // Light pass 19: the orthochromatic luminance with GTAO is written once to a full-resolution
+      // target; without GTAO the chain reads the scene colour and takes its luminance per fetch.
       const src: N = gtao ? convertToTexture(vec4(dot(lin, ortho), 0, 0, 1)) : colour;
       const lumOf = gtao ? (t: N) => t.r : (t: N) => dot(t.rgb, ortho);
-      // r: 0 at the centre, 1 at the corner.
-      const rNode: () => N = Fn(() => {
-        const p = uv().sub(0.5).mul(screenSize);
-        return length(p).div(length(screenSize.mul(0.5)));
-      });
-      const vig = (r: N) => float(1).sub(pow(r, C.vignettePower).mul(C.vignetteStrength));
-      // Exposed orthochromatic luminance after lens softness and vignette (before halation), from
-      // the centre and edge blurs of the orthochromatic luminance.
-      const exposedOf = (lc: N, le: N): N => {
-        const r = rNode();
-        return mix(lc, le, r.mul(r)).mul(vig(r)).mul(this.exposure);
-      };
-      // Halation saturates: the source is clipped at sourceCap_rel x midIn above the threshold.
-      const blurs = new PhotoBlurNode(src, lumOf, (lc: N, le: N) => clamp(exposedOf(lc, le).sub(C.halationThreshold), 0, C.halationCap), C);
-      // The node itself (not only its texture) goes into the graph, so its passes run each frame.
-      const lens: N = blurs;
-      const halBlur: N = blurs.getHalationNode();
-      const yExposed: () => N = Fn(() => exposedOf(lens.r, lens.g));
-      // The chain (photo1914.params.json negative.formula, paper.formula; photo1914ref.ts chainValue).
-      const ch = C.chain;
-      const LOG2_10 = Math.LN10 / Math.LN2;
-      const softplus = (u: N, w: number) => {
-        const a: N = u.div(w);
-        return max(a, 0).add(log(float(1).add(exp(float(0).sub(abs(a)))))).mul(w);
-      };
-      const srgbEnc = (x: N) => select(x.lessThanEqual(SRGB_OETF.cut), x.mul(SRGB_OETF.slope), pow(x, 1 / SRGB_OETF.gamma).mul(SRGB_OETF.scale).sub(SRGB_OETF.offset));
-      const curve = (y: N) => {
-        const x: N = log2(max(y, 1e-9).div(ch.threshold)).div(LOG2_10);
-        const D: N = softplus(x, ch.toeW).sub(softplus(x.sub(ch.L), ch.shoulderW)).mul(ch.gamma);
-        const t: N = clamp(this.fitHi.sub(D).div(this.fitLp), 0, 1);
-        const f: N = select(t.lessThan(ch.tau), t.mul(t).mul(ch.k / (2 * ch.tau)), t.sub(ch.tau / 2).mul(ch.k));
-        const rho: N = exp2(f.mul(-ch.dpMax * LOG2_10));
-        return srgbEnc(rho);
-      };
-      const hash = (p: N) => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453));
-      out = Fn(() => {
-        const y = yExposed().add(halBlur.r.mul(C.halationStrength));
-        const v = curve(y).toVar();
-        // Grain: one gaussian value per grain cell (size_w of the width), 4-uniform sum.
-        const cell = floor(uv().mul(screenSize).div(max(screenSize.x.mul(C.grainSize_w), 1)));
-        const s = vec2(this.seed.mul(0.618), this.seed.mul(0.381));
-        const n = hash(cell.add(s)).add(hash(cell.add(s).add(17.3))).add(hash(cell.add(s).add(41.7))).add(hash(cell.add(s).add(73.1))).sub(2).mul(Math.sqrt(3));
-        const w = float(1 - C.grainMidtoneWeight).add(v.mul(float(1).sub(v)).mul(4 * C.grainMidtoneWeight));
-        v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
-        // Print stage (params printStage): the print's range [paper black value, 1] onto the reproduction.
-        const t = clamp(v, 0, 1).sub(ch.vBlack).div(1 - ch.vBlack);
-        const p = clamp(this.printBlack.add(this.printWhite.sub(this.printBlack).mul(t)), 0, 1);
-        return vec4(vec3(...C.printTone).mul(mix(clamp(v, 0, 1), p, this.printOn)), 1);
-      })();
+      out = this.photoChain(src, lumOf);
     } else {
       const srgb = (x: N) => select(x.lessThanEqual(SRGB_OETF.cut), x.mul(SRGB_OETF.slope), pow(x, 1 / SRGB_OETF.gamma).mul(SRGB_OETF.scale).sub(SRGB_OETF.offset));
       out = Fn(() => {
@@ -266,6 +239,159 @@ export class PostPass {
     return out;
   }
 
+  /**
+   * The photo mode's chain on a luminance source (photo1914.params.json order): exposed value
+   * (luminance x vignette x exposure), halation, negative, paper and grain (PhotoBlurNode's print
+   * pass), the reproduction blur (light pass 29: after the print, in the printed display value),
+   * print stage and print tone. `src` is the scene (or its AO-weighted luminance), or the time
+   * exposure's mean (light pass 29); `lumOf` its orthochromatic luminance per fetched texel.
+   */
+  private photoChain(src: N, lumOf: (t: N) => N): N {
+    const C = this.C;
+    // r: 0 at the centre, 1 at the corner, at a uv of the frame (aspect of the drawing buffer).
+    const asp = vec2(this.aspect, 1);
+    const rAt = (u: N): N => u.sub(0.5).mul(asp).length().div(asp.mul(0.5).length());
+    const vig = (r: N) => float(1).sub(pow(r, C.vignettePower).mul(C.vignetteStrength));
+    const exposedAt = (u: N): N => lumOf(src.sample(u)).mul(vig(rAt(u))).mul(this.exposure);
+    // Halation saturates: the source is clipped at sourceCap_rel x midIn above the threshold.
+    const halSource = (y: N): N => clamp(y.sub(C.halationThreshold), 0, C.halationCap);
+    // The chain (photo1914.params.json negative.formula, paper.formula; photo1914ref.ts chainValue).
+    const ch = C.chain;
+    const LOG2_10 = Math.LN10 / Math.LN2;
+    const softplus = (u: N, w: number) => {
+      const a: N = u.div(w);
+      return max(a, 0).add(log(float(1).add(exp(float(0).sub(abs(a)))))).mul(w);
+    };
+    const srgbEnc = (x: N) => select(x.lessThanEqual(SRGB_OETF.cut), x.mul(SRGB_OETF.slope), pow(x, 1 / SRGB_OETF.gamma).mul(SRGB_OETF.scale).sub(SRGB_OETF.offset));
+    const curve = (y: N) => {
+      const x: N = log2(max(y, 1e-9).div(ch.threshold)).div(LOG2_10);
+      const D: N = softplus(x, ch.toeW).sub(softplus(x.sub(ch.L), ch.shoulderW)).mul(ch.gamma);
+      const t: N = clamp(this.fitHi.sub(D).div(this.fitLp), 0, 1);
+      const f: N = select(t.lessThan(ch.tau), t.mul(t).mul(ch.k / (2 * ch.tau)), t.sub(ch.tau / 2).mul(ch.k));
+      const rho: N = exp2(f.mul(-ch.dpMax * LOG2_10));
+      return srgbEnc(rho);
+    };
+    const hash = (p: N) => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453));
+    // Printed display value at this pixel: the chain, then the print's grain (one gaussian value per
+    // grain cell of size_w of the width, 4-uniform sum), before the reproduction.
+    const printOf = (y: N): N => {
+      const v = curve(y).toVar();
+      const cell = floor(uv().mul(screenSize).div(max(screenSize.x.mul(C.grainSize_w), 1)));
+      const s = vec2(this.seed.mul(0.618), this.seed.mul(0.381));
+      const n = hash(cell.add(s)).add(hash(cell.add(s).add(17.3))).add(hash(cell.add(s).add(41.7))).add(hash(cell.add(s).add(73.1))).sub(2).mul(Math.sqrt(3));
+      const w = float(1 - C.grainMidtoneWeight).add(v.mul(float(1).sub(v)).mul(4 * C.grainMidtoneWeight));
+      v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
+      return v;
+    };
+    const blurs = new PhotoBlurNode(src, exposedAt, halSource, printOf, C.halationStrength, { reproSigma_w: this.reproSigma_w, halationRadius_w: C.halationRadius_w });
+    this.chainNodes.add(blurs);
+    return Fn(() => {
+      // Reproduction blur, vertical half (the horizontal half is the node's last pass), then the
+      // print stage (params printStage): the print's range [paper black value, 1] onto the reproduction.
+      const v = blurs.reproV().toVar();
+      const t = clamp(v, 0, 1).sub(ch.vBlack).div(1 - ch.vBlack);
+      const p = clamp(this.printBlack.add(this.printWhite.sub(this.printBlack).mul(t)), 0, 1);
+      return vec4(vec3(...C.printTone).mul(mix(clamp(v, 0, 1), p, this.printOn)), 1);
+    })();
+  }
+
+  /** Chains built so far (live and time exposure): their kernels follow the width and the photograph's sigma. */
+  private readonly chainNodes = new Set<PhotoBlurNode>();
+  /** Light pass 29: sigma (fraction of the width) of the reproduction blur of the photograph in use (setPhoto). */
+  reproSigma_w: number = reproSigmaFor(null);
+
+  // ------------------------------------------------------------ time exposure (light pass 29)
+  //
+  // D153 ruling 2: a still on a matched camera whose plate is a daylight time exposure integrates
+  // the display over the exposure (photo1914.params.json timeExposure). World draws sub-frame i at
+  // its display time t + (i + 1/2) T / n, one per animation frame; this pass adds the frame's
+  // orthochromatic luminance (after GTAO, before anything else of the chain) to a float sum and
+  // prints the mean through the same chain. Nothing here exists until the first time exposure
+  // begins: the running view never builds it (D093 item 4).
+  private texp: { n: number; i: number; cur: number } | null = null;
+  private texpRes: { rts: [THREE.RenderTarget, THREE.RenderTarget]; prev: N; keep: N; sum: N; scale: N; steps: Map<boolean, THREE.QuadMesh>; output: N | null; chain: PhotoBlurNode | null } | null = null;
+
+  /** The time exposure in progress or done (sub-frames drawn of n), null when none. */
+  get timeExposure(): { n: number; i: number } | null {
+    return this.texp ? { n: this.texp.n, i: this.texp.i } : null;
+  }
+
+  /** Starts (or restarts) a time exposure of n sub-frames; the first is drawn in the next render(). */
+  beginTimeExposure(n: number): void {
+    if (!this.texpRes) {
+      const rt = (name: string) => {
+        const t = new THREE.RenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false });
+        t.texture.name = name;
+        return t;
+      };
+      const rts: [THREE.RenderTarget, THREE.RenderTarget] = [rt("Photo1914.exposureSumA"), rt("Photo1914.exposureSumB")];
+      this.texpRes = { rts, prev: texture(rts[0].texture), keep: uniform(0), sum: texture(rts[0].texture), scale: uniform(1), steps: new Map(), output: null, chain: null };
+    }
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    for (const t of this.texpRes.rts) if (t.width !== size.x || t.height !== size.y) t.setSize(size.x, size.y);
+    this.texp = { n: Math.max(1, Math.round(n)), i: 0, cur: 0 };
+    this.applyOutput();
+    this.remeasure();
+  }
+
+  /** Ends the time exposure (the view moved, the sim runs, another camera or mode): the live chain again, the sums released. */
+  endTimeExposure(): void {
+    if (!this.texp) return;
+    this.texp = null;
+    if (this.texpRes) {
+      for (const t of this.texpRes.rts) t.setSize(1, 1);
+      this.texpRes.chain?.release();
+    }
+    this.applyOutput();
+    this.remeasure();
+  }
+
+  /** One sub-frame: renders the scene pass (through the step quad) and adds its luminance to the sum. */
+  private stepQuad(gtao: boolean): THREE.QuadMesh {
+    const res = this.texpRes!;
+    const hit = res.steps.get(gtao);
+    if (hit) return hit;
+    const colour: N = this.colour;
+    const lin: N = gtao ? colour.rgb.mul(mix(float(1), this.aoFactor(), colour.a.clamp(0, 1))) : colour.rgb;
+    const ortho = vec3(...this.C.ortho);
+    const mat = new THREE.MeshBasicNodeMaterial();
+    mat.colorNode = Fn(() => vec4(res.prev.r.mul(res.keep).add(dot(lin, ortho)), 0, 0, 1))();
+    mat.name = "Photo1914_exposureStep";
+    const q = new THREE.QuadMesh(mat);
+    q.name = "Photo1914 time exposure step";
+    res.steps.set(gtao, q);
+    return q;
+  }
+
+  /** The output of the time exposure: the chain on the mean luminance (sum x 1 / sub-frames drawn). */
+  private texpOutput(): N {
+    const res = this.texpRes!;
+    if (!res.output) {
+      res.output = this.photoChain(res.sum, (t: N) => t.r.mul(res.scale));
+      res.chain = [...this.chainNodes].pop() ?? null;
+    }
+    return res.output;
+  }
+
+  private renderTimeExposureStep(): void {
+    const te = this.texp;
+    const res = this.texpRes;
+    if (!te || !res || te.i >= te.n) return;
+    const r = this.renderer;
+    const prev = r.getRenderTarget();
+    res.prev.value = res.rts[te.cur].texture;
+    res.keep.value = te.i === 0 ? 0 : 1;
+    r.setRenderTarget(res.rts[1 - te.cur]);
+    this.stepQuad(this.gtao).render(r);
+    r.setRenderTarget(prev);
+    te.cur = 1 - te.cur;
+    te.i++;
+    res.sum.value = res.rts[te.cur].texture;
+    res.scale.value = 1 / te.i;
+    // The plate is complete: the exposure and the print fit are keyed on it (two fresh readbacks).
+    if (te.i === te.n) this.remeasure();
+  }
+
   /** Test (rect-id debug view): the scene colour unmapped, exactly as the materials wrote it. */
   private raw = false;
   private rawOutput: N = null;
@@ -276,7 +402,8 @@ export class PostPass {
 
   private applyOutput(): void {
     if (this.raw) this.rawOutput ??= vec4(this.colour.rgb, 1);
-    const node = this.raw ? this.rawOutput : this.outputFor(this.mode.value > 0.5, this.gtao);
+    const photo = this.mode.value > 0.5;
+    const node = this.raw ? this.rawOutput : photo && this.texp ? this.texpOutput() : this.outputFor(photo, this.gtao);
     if (this.pipeline.outputNode !== node) {
       this.pipeline.outputNode = node;
       this.pipeline.needsUpdate = true;
@@ -322,6 +449,7 @@ export class PostPass {
     this.printMedium = e.medium;
     this.printWhite.value = e.white;
     this.printBlack.value = e.black;
+    this.reproSigma_w = reproSigmaFor(photoFile);
     this.photoFor = `${cameraId ?? ""}|${photoFile ?? ""}`;
   }
 
@@ -415,6 +543,15 @@ export class PostPass {
         else this.exposure.value *= Math.pow(t / this.exposure.value, 1 - Math.exp(-dt / COLOUR_ADAPT_TAU_S));
       }
     }
+    if (this.mode.value > 0.5) {
+      this.renderTimeExposureStep();
+      // Kernels for this width and the photograph's reproduction sigma; a changed fetch count
+      // rebuilds the output pass, which draws the vertical half of the reproduction blur.
+      const w = Math.max(1, this.renderer.getDrawingBufferSize(this.tmpSize).x);
+      let rebuild = false;
+      for (const b of this.chainNodes) if (b.prepare(w, this.reproSigma_w)) rebuild = true;
+      if (rebuild) this.pipeline.needsUpdate = true;
+    }
     this.pipeline.render();
     // Key readback every 8th frame on WebGPU, every 32nd on WebGL2 (its readback stalls the
     // pipeline: check:perf webgl2 medium 1 % low 11 fps at every 8th); every frame until two
@@ -423,11 +560,16 @@ export class PostPass {
     if (!this.pending && (this.key.readbacks < 2 || (every > 0 && this.frame % every === 0))) this.measure();
   }
 
+  private readonly tmpSize = new THREE.Vector2();
+  /** Generation of the measurement: a readback issued before remeasure() is dropped when it arrives. */
+  private keyGen = 0;
+
   private measure(): void {
     const r = this.renderer;
     const prev = r.getRenderTarget();
     r.setRenderTarget(this.keyRT);
-    this.keyQuad(this.gtao).render(r);
+    (this.texp && this.mode.value > 0.5 ? this.keyQuadTexp() : this.keyQuad(this.gtao)).render(r);
+    const gen = this.keyGen;
     r.setRenderTarget(prev);
     this.pending = true;
     // Per-frame flags of the frame profiler (__hp.frameProfile(), D150 ruling 2): "readback" = the
@@ -437,6 +579,7 @@ export class PostPass {
     r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, MEASURE_GRID.w, MEASURE_GRID.h)
       .then((px) => {
         prof.add("readback.done", 1);
+        if (gen !== this.keyGen) return;
         const a = px as Float32Array;
         const cs: number[] = [];
         const os = new Float32Array(a.length / 4);
@@ -463,11 +606,15 @@ export class PostPass {
 
   /** True once the exposure has been set from at least two readbacks of the current view. */
   get settled(): boolean {
-    return this.key.readbacks >= 2 || this.fixedExposure > 0;
+    // Light pass 29: a time exposure is settled only when its last sub-frame is in the sum (and,
+    // by remeasure() then, keyed on twice).
+    const te = this.texp;
+    return (this.key.readbacks >= 2 || this.fixedExposure > 0) && (!te || te.i >= te.n);
   }
 
   /** Re-measures from scratch (after a camera jump or a mode switch in a frozen render). */
   remeasure(): void {
+    this.keyGen++;
     this.key = { ...this.key, readbacks: 0 };
     this.photoTarget = null;
   }
@@ -486,6 +633,8 @@ export class PostPass {
       lumHi: s.length ? percentileSorted(s, qHi) : NaN,
       flashE: this.flashE,
       target: this.photoTarget ? { ...this.photoTarget } : null,
+      reproSigma_w: this.reproSigma_w,
+      timeExposure: this.texp ? { subframes: this.texp.n, drawn: this.texp.i } : null,
     };
   }
 }

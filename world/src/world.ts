@@ -23,7 +23,7 @@ import { buildDressing, buildEnv, envInstanceMatrices, type DressingResult, type
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
 import { MATCHED_CAMERAS } from "./cameras";
-import { printMediumFor, sceneLinearForDisplay } from "./photo1914.constants";
+import { printMediumFor, sceneLinearForDisplay, subframeOffsetMs, timeExposureFor } from "./photo1914.constants";
 import { Lighting, LIGHTMAP_META, loadTilingTexture, pendingTextures } from "./lit/lit";
 import { CLAMPED_ALBEDO, OWN_VARIANT } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, setCrowdDetailLoader, type CrowdWorker } from "./crowd";
@@ -1208,6 +1208,8 @@ export class World {
   static diagNoMsaa = false;
   /** Diagnosis only (`?diag=perf&gtao=0`, fe-hitch-ab): GTAO off on every tier. */
   static diagNoGtao = false;
+  /** Diagnosis only (`?diag=perf&texpn=&texps=&texpat=`, light pass 29): time-exposure sub-frames, exposure (s), shutter opening after t (ms); `texpshift`: a paused view drawn that many ms after t. No scored path sets it. */
+  static diagTexp: { n?: number; exposure_s?: number; start_ms?: number; shift_ms?: number } = {};
   /** Diagnosis only (`?diag=perf&near=N`, fe-hitch-ab): near-rig count instead of the tier's; null = the tier's. */
   static diagNearWorkers: number | null = null;
 
@@ -1504,7 +1506,10 @@ export class World {
     const v = f.view;
     this.lastView = v;
     const mode = motionMode(f.speed);
-    const T = mode === "pose" || !v ? (v ? v.t : 0) : f.t;
+    // Light pass 29: in a time-exposure still this frame is one sub-frame, drawn at its display
+    // time inside the exposure (the sim is not advanced; only the display's interpolation moves).
+    this.texpOffsetMs = this.timeExposureFrame(f, mode) + (f.running ? 0 : World.diagTexp.shift_ms ?? 0);
+    const T = (mode === "pose" || !v ? (v ? v.t : 0) : f.t) + this.texpOffsetMs;
     this.lastEnd = f.lastEnd ?? {};
     prof.time("upd.carry", () => this.updateCarry(v, T, mode, f.unitOps ?? {}));
     prof.time("upd.units", () => this.updateUnits(v, T, mode, f.unitOps ?? {}));
@@ -1518,6 +1523,47 @@ export class World {
     prof.time("upd.cull", () => this.updateCulling());
     // Streaming areas beyond the line (slice 2: chassisArea.ts), after culling has set the frustum.
     for (const a of this.areas) a.update({ camera: this.rig.camera, frustum: this.frustum, lod: this.settings.lod });
+  }
+
+  /** Light pass 29: display-time offset (ms) of this frame's time-exposure sub-frame; 0 outside one. */
+  private texpOffsetMs = 0;
+  /** What the time exposure in progress was begun on (view, light, load); a change restarts it. */
+  private texpKey = "";
+  /** The decorative clock as drawn this frame (s): plus the sub-frame's offset in a time exposure. */
+  private get wallS(): number {
+    return this.animClock + this.texpOffsetMs / 1000;
+  }
+
+  /**
+   * Light pass 29 (D153 ruling 2, photo1914.params.json timeExposure): a still in the 1914 photo
+   * mode on a matched camera whose plate is a daylight time exposure (R001, R004) is the mean of
+   * n sub-frames drawn at t + (i + 1/2) T / n, one per animation frame. Only while the view is
+   * paused (render stills open paused), the camera, the view time, the light and the load are
+   * unchanged and everything is in (load stage complete, nothing warming or fading in); any change
+   * restarts it, the sim running or another camera ends it. Never in the running view (D093 item 4).
+   * Returns the offset of the sub-frame to draw now (0 when there is none).
+   */
+  private timeExposureFrame(f: FrameInput, mode: "clip" | "pooled" | "pose"): number {
+    const te0 = this.photoOn && !f.running && mode !== "pose" && !this.bakedOnly && this.lit.uDebugRect.value === 0 ? timeExposureFor(this.matchedId) : null;
+    const dg = World.diagTexp;
+    const te = te0 && { exposure_s: dg.exposure_s ?? te0.exposure_s, subframes: dg.n ?? te0.subframes, start_ms: dg.start_ms ?? 0 };
+    const ready = te !== null && !!f.view && this.loadStage === "complete" && this.heldPending.size === 0 && this.crowd.stats.fading === 0;
+    if (!te || !ready) {
+      this.post.endTimeExposure();
+      this.texpKey = "";
+      return 0;
+    }
+    const cam = this.rig.camera;
+    cam.updateMatrixWorld();
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    const num = (a: ArrayLike<number>) => Array.from(a, (x) => x.toFixed(6)).join(",");
+    const key = [this.matchedId, f.view!.t, this.dressState, size.x, size.y, num(cam.matrixWorld.elements), num(cam.projectionMatrix.elements), this.flashFor, this.lit.photoFlash, this.settings.gtao, this.bgOn, this.crowd.stats.bodiesReady.length, te.exposure_s, te.subframes].join("|");
+    if (key !== this.texpKey || !this.post.timeExposure) {
+      this.post.beginTimeExposure(te.subframes);
+      this.texpKey = key;
+    }
+    const s = this.post.timeExposure!;
+    return s.i < s.n ? te.start_ms + subframeOffsetMs(s.i, s.n, te.exposure_s) : 0;
   }
 
   /** Extra areas drawn beside the line (slice 2 John R room, chassisArea.ts); empty on the default load. */
@@ -1630,7 +1676,7 @@ export class World {
     if (!v || !g?.stages) return;
     for (const w of v.workers) {
       if (w.state !== "working" || !w.op || w.unit === null || !w.transport) continue;
-      const choice = chooseClip({ id: w.id, state: w.state, op: w.op, transport: w.transport }, T, mode, this.animClock, ANIM_MAP, CLIPS);
+      const choice = chooseClip({ id: w.id, state: w.state, op: w.op, transport: w.transport }, T, mode, this.wallS, ANIM_MAP, CLIPS);
       const ph = carryPhase(choice, CLIPS, mode);
       if (!ph) continue;
       const stage = stageFor(g.stages, unitOps[w.unit]);
@@ -1982,7 +2028,7 @@ export class World {
           list.push({ w: { id: m.id, state: "idle", op: null, transport: null }, pos: m.pos, yaw: m.yaw, flow: [1, 0], fixed: { clip: m.clip, phaseS: m.phaseS, body: m.body } });
         }
       }
-      prof.time("upd.crowd", () => this.crowd.update(list, T, mode, this.animClock, this.rig.camera));
+      prof.time("upd.crowd", () => this.crowd.update(list, T, mode, this.wallS, this.rig.camera));
       prof.time("upd.occluders", () => this.updateOccluders());
       // Men whose body has not loaded yet are held back (not drawn) and fade in when it arrives
       // (Crowd.update); the capsule stand-ins of earlier passes are gone (QA round 07 N7.3).
@@ -2571,6 +2617,10 @@ export class World {
     const unwarm = this.drawWarm();
     const r0 = performance.now();
     const p0 = this.pipelineCount();
+    // Light pass 29: a finished time exposure prints its sum without drawing the scene; the draw
+    // statistics stay those of the last frame that drew it.
+    const te = this.post.timeExposure;
+    const sceneDrawn = !(this.photoOn && te && te.i >= te.n);
     prof.time("render", () => this.post.render(this.lastDt));
     if (unwarm) {
       unwarm();
@@ -2578,8 +2628,10 @@ export class World {
       prof.add("warm.frame", 1);
     }
     this.retireAfterDraw();
-    this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
-    this.stats.triangles = info.render.triangles;
+    if (sceneDrawn) {
+      this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
+      this.stats.triangles = info.render.triangles;
+    }
   }
 
   /**

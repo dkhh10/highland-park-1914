@@ -72,8 +72,8 @@ export const NEAR_FIELD = { x: [0.15, 0.85], y: [0.5, 0.95] } as const;
 export function photoConstants(p = PHOTO_PARAMS) {
   return {
     ortho: p.orthochromaticResponse.weights_linearRGB as [number, number, number],
-    lensSigmaCentre_w: p.lensSoftness.sigmaCentre_w,
-    lensSigmaEdge_w: p.lensSoftness.sigmaEdge_w,
+    /** Light pass 29: reproduction blur of the default medium (free cameras); matched cameras: reproSigmaFor. */
+    reproSigma_w: reproSigmaFor(null, p),
     vignetteStrength: p.vignette.strength,
     vignettePower: p.vignette.power,
     halationThreshold: p.halation.threshold_rel * p.negative.midIn,
@@ -165,5 +165,29 @@ export function printMediumFor(photoFile: string | null | undefined, p = PHOTO_P
   const name = (photoFile ?? "").split("/").pop() ?? "";
   for (const [prefix, m] of Object.entries(p.printStage.bySource)) if (name.startsWith(prefix)) return m as PrintMedium;
   return p.printStage.default as PrintMedium;
+}
+/**
+ * Light pass 29 (D153 ruling 1): sigma (fraction of the image width) of the reproduction blur of
+ * the photograph a view is compared with: the page's own entry (reproductionBlur.byPage, keyed by
+ * the photo file's page prefix like printStage.paperBlackByPage), else its medium's
+ * (reproductionBlur.byMedium through printMediumFor; a free camera takes printStage.default).
+ */
+export function reproSigmaFor(photoFile: string | null | undefined, p = PHOTO_PARAMS): number {
+  const name = (photoFile ?? "").split("/").pop() ?? "";
+  for (const [prefix, e] of Object.entries(p.reproductionBlur.byPage as Record<string, { sigma_w: number }>)) if (name.startsWith(prefix)) return e.sigma_w;
+  return p.reproductionBlur.byMedium[printMediumFor(photoFile, p)].sigma_w;
+}
+/**
+ * Light pass 29 (D153 ruling 2): the time exposure of a matched camera whose plate is a daylight
+ * time exposure (photo1914.params.json timeExposure.plates), else null (flash plates, free views).
+ */
+export function timeExposureFor(cameraId: string | null | undefined, p = PHOTO_PARAMS): { exposure_s: number; subframes: number } | null {
+  const t = p.timeExposure;
+  if (!cameraId || !(cameraId in t.plates)) return null;
+  return { exposure_s: t.exposure_s, subframes: t.subframes };
+}
+/** Display-time offset (ms) of sub-frame i of n over an exposure of T seconds opened at t (timeExposure.formula). */
+export function subframeOffsetMs(i: number, n: number, exposure_s: number): number {
+  return ((i + 0.5) / n) * exposure_s * 1000;
 }
 

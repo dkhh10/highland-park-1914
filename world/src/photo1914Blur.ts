@@ -1,25 +1,23 @@
-// Lens softness and halation blurs of the "1914 photo" pass in four passes (light pass 19, D093
-// ruling 3). Same optical model and values as before (photo1914.params.json lensSoftness,
-// halation; photo1914.ts); only the implementation changed. Up to light pass 18 the pass used three
-// GaussianBlurNodes: the lens blur twice over the scene's RGB (a centre and an edge sigma, each a
-// horizontal and a vertical full-resolution pass of 17 fetches, each fed by its own full-resolution
-// copy of the AO-weighted scene), a full-resolution halation source pass, and the halation blur at
-// half resolution (two passes of 29 fetches). Now:
+// The spatial passes of the "1914 photo" pass. Light pass 19 (D093 ruling 3) drew the lens and
+// halation blurs in four passes; light pass 29 (D153 ruling 1) withdrew the unsourced lens term
+// and put the reproduction blur of the copy (photo1914.params.json reproductionBlur) after the
+// print, where the copy acts. Four passes still, plus the vertical reproduction blur inside the
+// pipeline's output pass (reproV):
 //
-//   1. lens H (full res): both lens kernels at once on the orthochromatic luminance (the blur is
-//      linear, so blurring dot(rgb, ortho) equals dot(blurred rgb, ortho)); R = centre, G = edge.
-//   2. lens V (full res): both kernels on R and G; B = the halation source at this pixel, computed
-//      from the two blurred values exactly as the old source pass did.
-//   3. halation H (half res): GaussianBlurNode's own fetches on B (the old pass read a
-//      full-resolution source at half-resolution pixel centres; the same reads are kept).
-//   4. halation V (half res).
+//   1. halation H (half res): the halation source of the exposed value, computed at each fetch from
+//      the source (the old pass read a full-resolution source at the same positions).
+//   2. halation V (half res).
+//   3. print (full res): exposed value plus halation through the negative, the paper and the grain
+//      (printOf): the printed display value v.
+//   4. reproduction H (full res) on v.
+//   output (photo1914.ts): reproduction V on pass 4, then the print stage and the print tone.
 //
-// Every lens and halation-V kernel is the old kernel's weight per whole texel, drawn with one
+// Every kernel is three's GaussianBlurNode kernel as a weight per whole texel, drawn with one
 // bilinear fetch per pair of texels (photo1914.kernels.ts; the tests show the two agree).
 
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
-import { HAL_S, LENS_S, blurFetches, blurSteps, halSize, nodeFetches, type Fetches } from "./photo1914.kernels";
+import { HAL_S, REPRO_S, blurFetches, blurSteps, halSize, nodeFetches, type Fetches } from "./photo1914.kernels";
 
 type N = any; // TSL node
 const { Fn, context, float, passTexture, texture, uniform, uniformArray, uv, vec2, vec4 } = TSL as unknown as Record<string, (...a: any[]) => N>;
@@ -29,8 +27,7 @@ let state: unknown;
 
 /** Number of fetches compiled for each kernel; the shaders are rebuilt only when one changes. */
 interface Counts {
-  c: number;
-  e: number;
+  r: number;
   h: number;
   hv: number;
 }
@@ -42,18 +39,16 @@ export class PhotoBlurNode extends THREE.Node {
   static get type(): string {
     return "PhotoBlurNode";
   }
-  private readonly hRT: THREE.RenderTarget;
-  private readonly vRT: THREE.RenderTarget;
+  private readonly printRT: THREE.RenderTarget;
+  private readonly reproHRT: THREE.RenderTarget;
   private readonly halHRT: THREE.RenderTarget;
   private readonly halVRT: THREE.RenderTarget;
-  private readonly mats = { h: new THREE.NodeMaterial(), v: new THREE.NodeMaterial(), hh: new THREE.NodeMaterial(), hv: new THREE.NodeMaterial() };
+  private readonly mats = { hh: new THREE.NodeMaterial(), hv: new THREE.NodeMaterial(), p: new THREE.NodeMaterial(), rh: new THREE.NodeMaterial() };
   private readonly invFull = uniform(new THREE.Vector2(1, 1));
   private readonly invHalf = uniform(new THREE.Vector2(1, 1));
   private readonly arr = {
-    cO: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
-    cW: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
-    eO: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
-    eW: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
+    rO: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
+    rW: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
     hO: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
     hW: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
     vO: uniformArray(new Array(MAX_FETCHES).fill(0), "float"),
@@ -61,51 +56,61 @@ export class PhotoBlurNode extends THREE.Node {
   };
   private counts: Counts | null = null;
   private width = -1;
+  private sigma_w: number;
   private sharedContext: unknown = null;
-  private readonly out: N;
-  private readonly halOut: N;
+  private readonly reproHOut: N;
   /** Fetches per output pixel of the last frame's kernels (diagnosis, docs/research/light_pass19.md). */
-  fetchCounts: Counts = { c: 0, e: 0, h: 0, hv: 0 };
+  fetchCounts: Counts = { r: 0, h: 0, hv: 0 };
 
   /**
-   * @param src the source texture (the scene colour, or the AO-weighted luminance target)
-   * @param lumOf orthochromatic luminance of a fetched source texel (vec4 -> float)
-   * @param halSource halation source of a pixel from its blurred centre and edge luminance (uses uv())
-   * @param C the pass constants (lens and halation widths, fractions of the width)
+   * @param src the source texture (scene colour, the AO-weighted luminance target, or the time exposure's sum)
+   * @param exposedAt exposed orthochromatic value at a uv (luminance x vignette x exposure)
+   * @param halSource halation source of an exposed value
+   * @param printOf printed display value v of an exposed value (with halation), at this pixel (negative, paper, grain)
+   * @param C the reproduction blur sigma and the halation radius (fractions of the width)
    */
   constructor(
     private readonly src: N,
-    private readonly lumOf: (t: N) => N,
-    private readonly halSource: (lc: N, le: N) => N,
-    private readonly C: { lensSigmaCentre_w: number; lensSigmaEdge_w: number; halationRadius_w: number },
+    private readonly exposedAt: (u: N) => N,
+    private readonly halSource: (y: N) => N,
+    private readonly printOf: (y: N) => N,
+    private readonly halationStrength: number,
+    C: { reproSigma_w: number; halationRadius_w: number },
   ) {
     super("vec4");
     this.updateBeforeType = THREE.NodeUpdateType.FRAME;
+    this.sigma_w = C.reproSigma_w;
+    this.halRadius_w = C.halationRadius_w;
     const rt = (name: string) => {
       const t = new THREE.RenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType });
       t.texture.name = name;
       return t;
     };
-    this.hRT = rt("Photo1914.lensH");
-    this.vRT = rt("Photo1914.lensV");
+    this.printRT = rt("Photo1914.print");
+    this.reproHRT = rt("Photo1914.reproH");
     this.halHRT = rt("Photo1914.halH");
     this.halVRT = rt("Photo1914.halV");
-    this.out = passTexture(this as unknown as N, this.vRT.texture);
-    this.halOut = passTexture(this as unknown as N, this.halVRT.texture);
+    this.reproHOut = passTexture(this as unknown as N, this.reproHRT.texture);
   }
+  private readonly halRadius_w: number;
 
-  /** R: lens blur with the centre sigma, G: with the edge sigma (orthochromatic luminance, before vignette and exposure). */
+  /** R: the printed display value after the horizontal reproduction blur (sample it through reproV). */
   getTextureNode(): N {
-    return this.out;
-  }
-  /** R: the blurred halation source (half resolution, bilinear upsample when sampled). */
-  getHalationNode(): N {
-    return this.halOut;
+    return this.reproHOut;
   }
 
-  private kernels(W: number): { c: Fetches; e: Fetches; h: Fetches; hv: Fetches } {
-    const s = blurSteps(W, this.C);
-    return { c: blurFetches(LENS_S, s.lensC), e: blurFetches(LENS_S, s.lensE), h: nodeFetches(HAL_S, s.hal), hv: blurFetches(HAL_S, s.hal) };
+  /**
+   * The vertical reproduction blur at this pixel (the output pass draws it): R of pass 4 blurred
+   * along y. The fetch count is the one prepared for the current width and sigma (prepare()).
+   */
+  reproV(): N {
+    const n = this.counts?.r ?? this.kernels(Math.max(1, this.width)).r.offsets.length;
+    return this.axis(n, this.arr.rO, this.arr.rW, this.invFull, [0, 1], (u: N) => this.reproHOut.sample(u).r);
+  }
+
+  private kernels(W: number): { r: Fetches; h: Fetches; hv: Fetches } {
+    const s = blurSteps(W, { reproSigma_w: this.sigma_w, halationRadius_w: this.halRadius_w });
+    return { r: blurFetches(REPRO_S, s.repro), h: nodeFetches(HAL_S, s.hal), hv: blurFetches(HAL_S, s.hal) };
   }
 
   /** One axis: sum of weight x fetch(uv + offset x inv x axis), unrolled over n fetches. */
@@ -120,33 +125,29 @@ export class PhotoBlurNode extends THREE.Node {
 
   private buildMaterials(n: Counts): void {
     const A = this.arr;
-    const src = this.src;
-    const lum = (u: N) => this.lumOf(src.sample(u));
-    const hTex = texture(this.hRT.texture, uv());
-    const vTex = texture(this.vRT.texture, uv());
     const hhTex = texture(this.halHRT.texture, uv());
+    const hvTex = texture(this.halVRT.texture, uv());
+    const pTex = texture(this.printRT.texture, uv());
     const m = this.mats as Record<string, N>;
-    m.h.contextNode = context(this.sharedContext);
-    m.h.fragmentNode = Fn(() => vec4(this.axis(n.c, A.cO, A.cW, this.invFull, [1, 0], lum), this.axis(n.e, A.eO, A.eW, this.invFull, [1, 0], lum), 0, 1))();
-    m.v.fragmentNode = Fn(() => {
-      const lc = this.axis(n.c, A.cO, A.cW, this.invFull, [0, 1], (u: N) => hTex.sample(u).r).toVar();
-      const le = this.axis(n.e, A.eO, A.eW, this.invFull, [0, 1], (u: N) => hTex.sample(u).g).toVar();
-      return vec4(lc, le, this.halSource(lc, le), 1);
-    })();
-    m.hh.fragmentNode = Fn(() => vec4(this.axis(n.h, A.hO, A.hW, this.invHalf, [1, 0], (u: N) => vTex.sample(u).b), 0, 0, 1))();
+    m.hh.contextNode = context(this.sharedContext);
+    m.hh.fragmentNode = Fn(() => vec4(this.axis(n.h, A.hO, A.hW, this.invHalf, [1, 0], (u: N) => this.halSource(this.exposedAt(u))), 0, 0, 1))();
     m.hv.fragmentNode = Fn(() => vec4(this.axis(n.hv, A.vO, A.vW, this.invHalf, [0, 1], (u: N) => hhTex.sample(u).r), 0, 0, 1))();
-    m.h.name = "Photo1914_lensH";
-    m.v.name = "Photo1914_lensV";
+    m.p.contextNode = context(this.sharedContext);
+    m.p.fragmentNode = Fn(() => vec4(this.printOf(this.exposedAt(uv()).add(hvTex.sample(uv()).r.mul(this.halationStrength))), 0, 0, 1))();
+    m.rh.fragmentNode = Fn(() => vec4(this.axis(n.r, A.rO, A.rW, this.invFull, [1, 0], (u: N) => pTex.sample(u).r), 0, 0, 1))();
     m.hh.name = "Photo1914_halH";
     m.hv.name = "Photo1914_halV";
-    for (const k of ["h", "v", "hh", "hv"]) m[k].needsUpdate = true;
+    m.p.name = "Photo1914_print";
+    m.rh.name = "Photo1914_reproH";
+    for (const k of ["hh", "hv", "p", "rh"]) m[k].needsUpdate = true;
     this.counts = n;
   }
 
-  private setKernels(W: number): void {
+  /** Writes the kernels for width W; true when a fetch count changed (the shaders must be rebuilt). */
+  private setKernels(W: number): boolean {
     const K = this.kernels(W);
-    const n: Counts = { c: K.c.offsets.length, e: K.e.offsets.length, h: K.h.offsets.length, hv: K.hv.offsets.length };
-    if (Math.max(n.c, n.e, n.h, n.hv) > MAX_FETCHES) throw new Error(`photo1914 blur: kernel of ${Math.max(n.c, n.e, n.h, n.hv)} fetches exceeds ${MAX_FETCHES}`);
+    const n: Counts = { r: K.r.offsets.length, h: K.h.offsets.length, hv: K.hv.offsets.length };
+    if (Math.max(n.r, n.h, n.hv) > MAX_FETCHES) throw new Error(`photo1914 blur: kernel of ${Math.max(n.r, n.h, n.hv)} fetches exceeds ${MAX_FETCHES}`);
     const put = (o: N, w: N, f: Fetches) => {
       for (let k = 0; k < MAX_FETCHES; k++) {
         o.array[k] = k < f.offsets.length ? f.offsets[k] : 0;
@@ -154,22 +155,39 @@ export class PhotoBlurNode extends THREE.Node {
       }
     };
     const A = this.arr;
-    put(A.cO, A.cW, K.c);
-    put(A.eO, A.eW, K.e);
+    put(A.rO, A.rW, K.r);
     put(A.hO, A.hW, K.h);
     put(A.vO, A.vW, K.hv);
     this.fetchCounts = n;
     const c = this.counts;
-    if (!c || c.c !== n.c || c.e !== n.e || c.h !== n.h || c.hv !== n.hv) this.buildMaterials(n);
+    const changed = !c || c.r !== n.r || c.h !== n.h || c.hv !== n.hv;
+    if (changed && this.sharedContext !== null) this.buildMaterials(n);
+    else if (changed) this.counts = n;
+    return changed;
+  }
+
+  /**
+   * Before the frame (PostPass.render): the kernels for drawing-buffer width W and the reproduction
+   * sigma of the photograph in use. True when the reproduction fetch count changed, so the output
+   * pass that draws reproV() must be rebuilt.
+   */
+  prepare(W: number, reproSigma_w: number): boolean {
+    const r0 = this.counts?.r ?? -1;
+    if (W !== this.width || reproSigma_w !== this.sigma_w) {
+      this.width = W;
+      this.sigma_w = reproSigma_w;
+      this.setKernels(W);
+    }
+    return (this.counts?.r ?? -1) !== r0;
   }
 
   override setup(builder: N): N {
     this.sharedContext = builder.getSharedContext();
-    const size = builder.renderer.getDrawingBufferSize(new THREE.Vector2());
-    this.width = Math.max(1, size.x);
+    // The width prepare() set (PostPass.render, before the pipeline is drawn), else the drawing buffer's.
+    if (this.width < 0) this.width = Math.max(1, builder.renderer.getDrawingBufferSize(new THREE.Vector2()).x);
     this.counts = null;
     this.setKernels(this.width);
-    return this.out;
+    return this.reproHOut;
   }
 
   override updateBefore(frame: { renderer: THREE.Renderer | null }): undefined {
@@ -182,9 +200,9 @@ export class PhotoBlurNode extends THREE.Node {
       this.setKernels(w);
     }
     const [hw, hh] = halSize(w, h);
-    if (this.hRT.width !== w || this.hRT.height !== h) {
-      this.hRT.setSize(w, h);
-      this.vRT.setSize(w, h);
+    if (this.printRT.width !== w || this.printRT.height !== h) {
+      this.printRT.setSize(w, h);
+      this.reproHRT.setSize(w, h);
     }
     if (this.halHRT.width !== hw || this.halHRT.height !== hh) {
       this.halHRT.setSize(hw, hh);
@@ -199,15 +217,20 @@ export class PhotoBlurNode extends THREE.Node {
       r.setRenderTarget(t);
       quad.render(r);
     };
-    run(this.mats.h, this.hRT, "Photo1914 lens H");
-    run(this.mats.v, this.vRT, "Photo1914 lens V");
     run(this.mats.hh, this.halHRT, "Photo1914 halation H");
     run(this.mats.hv, this.halVRT, "Photo1914 halation V");
+    run(this.mats.p, this.printRT, "Photo1914 print");
+    run(this.mats.rh, this.reproHRT, "Photo1914 reproduction H");
     THREE.RendererUtils.restoreRendererState(r, state as never);
   }
 
+  /** Shrinks the targets to 1 x 1 (the time exposure's chain when the exposure ends: no memory held). */
+  release(): void {
+    for (const t of [this.printRT, this.reproHRT, this.halHRT, this.halVRT]) t.setSize(1, 1);
+  }
+
   override dispose(): void {
-    for (const t of [this.hRT, this.vRT, this.halHRT, this.halVRT]) t.dispose();
+    for (const t of [this.printRT, this.reproHRT, this.halHRT, this.halVRT]) t.dispose();
     for (const m of Object.values(this.mats)) m.dispose();
     super.dispose();
   }
