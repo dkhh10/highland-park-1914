@@ -1,0 +1,9 @@
+468 man records
+R001_A_t1800 w28 at (582.58, 153.00): drop axis 2.33 ft (surface 1.98), cap 13.82 ft
+R108_A_t1800 w28 at (582.58, 153.00): drop axis 2.33 ft (surface 1.98), cap 13.82 ft
+R001_A_t1800 w29 at (584.35, 153.00): drop axis 2.46 ft (surface 2.12), cap 12.97 ft
+R108_A_t1800 w29 at (584.35, 153.00): drop axis 2.46 ft (surface 2.12), cap 12.97 ft
+R002_B_t1800 w13 at (580.65, 149.50): drop axis 2.93 ft (surface 2.59), cap 12.40 ft
+R004_B_t1800 w13 at (580.65, 149.50): drop axis 2.93 ft (surface 2.59), cap 12.40 ft
+R110_B_t1800 w13 at (580.65, 149.50): drop axis 2.93 ft (surface 2.59), cap 12.40 ft
+R111_B_t1800 w13 at (580.65, 149.50): drop axis 2.93 ft (surface 2.59), cap 12.40 ft

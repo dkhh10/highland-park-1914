@@ -1,0 +1,9 @@
+high: atBuilt main 13188874 (185 req, list 13188874) branch 13190084 (185 req, list 13190084) diff 1210; complete main 43305833 branch 43351717
+   /assets/index.js: main 1003578 branch 1004788
+   new assets in the list at built: none
+medium: atBuilt main 10858511 (184 req, list 10858511) branch 10859721 (184 req, list 10859721) diff 1210; complete main 43305833 branch 43351717
+   /assets/index.js: main 1003578 branch 1004788
+   new assets in the list at built: none
+low: atBuilt main 10517224 (185 req, list 10517224) branch 10518434 (185 req, list 10518434) diff 1210; complete main 30327759 branch 30373643
+   /assets/index.js: main 1003578 branch 1004788
+   new assets in the list at built: none

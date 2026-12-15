@@ -1531,6 +1531,50 @@ leaf 133), both PD. Positions are through the committed `world/cameras/R112.json
 
 Confidence for all: low.
 
+## Added by machinery pass 29 (2026-12-15): the two ends of R112's overhead member
+
+No new source. Work order: QA round 15 notes N5, N6 (d) and N12 (both ends of
+`bg.r112_member.01` stop square in mid-air). Plates: **R112** (S001 p.107 lower, leaf 130) and
+**R004** (S001 p.110 lower, leaf 133), both PD. Readings: `docs/research/r112_camera_resolve.md`
+table 2 rows P8 and P9 and section 4; `docs/research/r004_camera_resolve.md` row R5. Sizes are
+plate widths converted through the committed `world/cameras/R112.json` at the member's
+north-west end point (583.284, 150.781): 24.4 ft from the lens, 2.19 px per inch
+(`renders/dev/mach/pass29/scripts/proj.mjs`). Both pieces are new assets placed with the
+member's own transform; the member's asset and placement are unchanged.
+
+- **`bg.r112_member_ends.01` (`mach.bg.pipe_r112_drop`): `estimate`, confidence low.**
+  - Diameter **8.2 in (7.8-8.7)**: the post's silhouette, 17-19 px (P9; 19 px raw, about 17
+    after 2 px of halftone blur).
+  - Lower end **6.0 ft (5.9-6.1)**: the post's lit field ends sharply at plate v 121 (P9); below
+    it only a thin line drifts off the vertical (u 456 to 450 over v 130-160), which is not the
+    post's continuation. This is the lowest point the plate shows of it.
+  - A girth joint at **7.05-7.27 ft**: the dark mark at v 87-93 on the lit field (P9); what it
+    is, is not determinable.
+  - A flanged joint **12.5 in (+-1.8) across at 9.11-9.29 ft**: the block over the post, u
+    444-472 at v 30-35 (P8; read there as "a flange, elbow or bearing block, n.d."); set 0.04 ft
+    below the plate reading so that it clears the member's underside (9.3 ft). Above it a
+    reducing tee of the drop's size takes the 6 in run.
+  - **Pipe drop, not structural post, as far as the plate and the plan can tell.** The plate
+    alone does not decide (P9: "a column with a light painted field, or a vertical drop from
+    the band. n.d."). At this point a post to the floor would stand in the magneto line: 0.7 ft
+    from the line axis (Y 151.5; State B chain X 530-590), with the line's props 0.6 to 0.8 ft
+    away in State A and 1.1 to 2.3 ft in State B (`world/layout/magneto_A.json`,
+    `magneto_B.json`, `magneto_B_early.json`), where no column of the grid stands. So
+    the piece is drawn as what the plate shows, a drop of the member's material ending open
+    at 6.0 ft. S142's "overhead hot-air ducts" (cited, not re-read) supports a duct drop in
+    kind only.
+  - Material: `mat.mach.sheet_steel`, the member's slot.
+- **`bg.r112_member_ends.02` (`mach.bg.pipe_r112_cap`): `estimate`, confidence low.** The
+  south-east end stays where machinery pass 28 put it, 0.2 ft under the bottom flange of the
+  girder on row Y 141.5 that its strap hangs from. Reasons for not carrying it further: (1)
+  along its bearing the member would run in R004's frame from u 20 to the left edge, and the
+  plate there shows no lit member on the line of member A (grey levels about 2-3 of 10 against
+  4-5 on the band at u 20-60; brightness used only to find the band's end); (2) a turn up at
+  the end would run into the girder's 7 in flange above it. Closed with a sheet-metal slip cap,
+  6.5 in across, with a rolled bead; added length 0.03 ft. Material as the member.
+
+Confidence for all: low.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

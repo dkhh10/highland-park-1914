@@ -1,0 +1,551 @@
+{
+ "R001": {
+  "size": [
+   1600,
+   1154
+  ],
+  "pxTotal": 1846400,
+  "changedPx": 110,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   110,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   1340,
+   448,
+   1505,
+   488
+  ],
+  "exposure": {
+   "main": 412.88685071340984,
+   "branch": 412.88685071340984
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "men": {
+   "main": 55,
+   "branch": 55,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R002": {
+  "size": [
+   1600,
+   1978
+  ],
+  "pxTotal": 3164800,
+  "changedPx": 5518,
+  "changedPxByQuarterTopToBottom": [
+   5506,
+   12,
+   0,
+   0
+  ],
+  "changedPxOver8": 2477,
+  "over8ByQuarter": [
+   2477,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   757,
+   204,
+   1446,
+   645
+  ],
+  "exposure": {
+   "main": 69.51577035344413,
+   "branch": 69.51577035344413
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R003": {
+  "size": [
+   1600,
+   856
+  ],
+  "pxTotal": 1369600,
+  "changedPx": 2,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   2,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   64,
+   341,
+   682,
+   380
+  ],
+  "exposure": {
+   "main": 71.87873940320206,
+   "branch": 71.87873940320206
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "men": {
+   "main": 36,
+   "branch": 36,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R004": {
+  "size": [
+   1600,
+   845
+  ],
+  "pxTotal": 1352000,
+  "changedPx": 1035890,
+  "changedPxByQuarterTopToBottom": [
+   239383,
+   286328,
+   234251,
+   275928
+  ],
+  "changedPxOver8": 8149,
+  "over8ByQuarter": [
+   3085,
+   5064,
+   0,
+   0
+  ],
+  "bbox": [
+   0,
+   0,
+   1599,
+   844
+  ],
+  "exposure": {
+   "main": 223.67194337419983,
+   "branch": 222.96690156600397
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R108": {
+  "size": [
+   1600,
+   1270
+  ],
+  "pxTotal": 2032000,
+  "changedPx": 7879,
+  "changedPxByQuarterTopToBottom": [
+   387,
+   7463,
+   29,
+   0
+  ],
+  "changedPxOver8": 3949,
+  "over8ByQuarter": [
+   0,
+   3949,
+   0,
+   0
+  ],
+  "bbox": [
+   981,
+   227,
+   1498,
+   728
+  ],
+  "exposure": {
+   "main": 71.67426829426093,
+   "branch": 71.67426829426093
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "men": {
+   "main": 46,
+   "branch": 46,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R110": {
+  "size": [
+   1600,
+   1057
+  ],
+  "pxTotal": 1691200,
+  "changedPx": 5,
+  "changedPxByQuarterTopToBottom": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   150,
+   181,
+   724,
+   220
+  ],
+  "exposure": {
+   "main": 64.88773485352826,
+   "branch": 64.88773485352826
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "men": {
+   "main": 57,
+   "branch": 57,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R111": {
+  "size": [
+   1600,
+   1104
+  ],
+  "pxTotal": 1766400,
+  "changedPx": 8570,
+  "changedPxByQuarterTopToBottom": [
+   8450,
+   120,
+   0,
+   0
+  ],
+  "changedPxOver8": 3100,
+  "over8ByQuarter": [
+   3100,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   514,
+   0,
+   1512,
+   349
+  ],
+  "exposure": {
+   "main": 69.10185715446553,
+   "branch": 69.10185715446553
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "men": {
+   "main": 44,
+   "branch": 44,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R112": {
+  "size": [
+   1600,
+   1074
+  ],
+  "pxTotal": 1718400,
+  "changedPx": 11423,
+  "changedPxByQuarterTopToBottom": [
+   11373,
+   50,
+   0,
+   0
+  ],
+  "changedPxOver8": 2548,
+  "over8ByQuarter": [
+   2548,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   269,
+   0,
+   1416,
+   479
+  ],
+  "exposure": {
+   "main": 72.43045257380602,
+   "branch": 72.43045257380602
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "men": {
+   "main": 40,
+   "branch": 40,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "W06": {
+  "size": [
+   3840,
+   2160
+  ],
+  "pxTotal": 8294400,
+  "changedPx": 31157,
+  "changedPxByQuarterTopToBottom": [
+   8390,
+   22763,
+   4,
+   0
+  ],
+  "changedPxOver8": 25831,
+  "over8ByQuarter": [
+   5481,
+   20350,
+   0,
+   0
+  ],
+  "bbox": [
+   0,
+   267,
+   1785,
+   1409
+  ],
+  "exposure": {
+   "main": 115.73637687095767,
+   "branch": 115.73637687095767
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 16
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "men": {
+   "main": 68,
+   "branch": 68,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ }
+}
