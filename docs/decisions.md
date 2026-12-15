@@ -5512,3 +5512,58 @@ pass, cited to this plate.
 or east of the line's east end; if R004 looks west its closing
 panels stand over the line's east half. D138's ruling (no far-end
 closure) stands. The two pale panels stay "not determinable".
+
+## D145: the R112 duct as built is wrong by R112's own plate; replaced by one 6 in member on the line both plates share (2026-12-15)
+
+**Source.** `docs/research/r112_camera_resolve.md` (historian,
+documents only, merged). Follows D144 ruling 2.
+
+**Camera R112.** Solved in the bench's own frame, the file pose
+holds (heading 42.3 +/- 1.2 against 40; pitch, field and distance
+inside). The south-west reading is rejected (P about 0.05). The
+bench's position in the plant is not fixed by any source: P about
+0.45 that it is within 5 ft of the model's. **Ruling 1:** no
+camera file change.
+
+**The element.** In R112's plate it is a straight level band, no
+taper, ending on top of a post, bearing 121 to 124 degrees (N-S is
+contradicted), 7.5 to 10.4 in thick if the post is 8 in, underside
+about 9.1 ft. The built 14 in N-S duct is tilted about 5 degrees
+against it, runs 77 px past its end and is 26 to 38 px thick
+against 16 to 22. The 14 in figure was never a size reading (it
+came from "about 2 deg thick" under an older camera). So the duct
+is wrong by the plate that sourced it, and removing it is a
+correction, not a fit to R004 (D087 respected).
+
+**Both plates.** R112's band and R004's thin member A triangulate
+to one level line at 9.4 to 9.6 ft, bearing about 125 degrees.
+Historian: P 0.4 that they are the same member. The plates then
+disagree on thickness: about 8 in (6 to 10) in R112's flash
+exposure, about 2 to 4 in in R004's daylight exposure.
+
+**Rulings.**
+2. `bg.r112_duct.01` is removed.
+3. One level member replaces it: underside about 9.3 ft, bearing
+   about 125 degrees, from the post top at about (583.3, 150.8)
+   south-east past (588.4, 142.3) along R004's member A; pale;
+   round. Diameter 6 in, marked `estimate`, low confidence: the
+   low end of R112's range and the nearest that range comes to
+   R004's reading. A pale object in a flash exposure blooms wider,
+   which is my reason for taking the low end; it is a reason, not a
+   measurement. R004 will still render it heavier than its plate;
+   the QA round is told.
+4. The line is re-derived if either camera file changes.
+
+**Conflicts logged, not resolved (guardrail 3).**
+a. `plant.json`'s E-W 18 in girders at 10 ft and the valley beams
+   should cross R112's upper frame up to 43 px thick; neither R112
+   nor R004 shows one. Both plates show long level members on the
+   same diagonal bearing (R112 121 to 124, R004 116 to 129
+   degrees). Either both cameras are turned against the grid, or
+   the roof framing over this bay is not what the plan gives. This
+   touches architecture and two scored cameras: a historian task
+   with the environment builder's sources, before anything is
+   built. Not for round 15.
+b. The post under the element: pass 12 named column (602.08,
+   161.5); its width says 23 to 25 ft from the lens, so it is a
+   drop pipe or the camera is about 9 ft south.
