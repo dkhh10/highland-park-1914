@@ -1575,6 +1575,28 @@ member's own transform; the member's asset and placement are unchanged.
 
 Confidence for all: low.
 
+## Added by historian (photographic process of the scored plates, 2026-12-15)
+
+See `docs/research/photo_process_plates.md` and `docs/research/photo_process_scripts/`.
+
+- **S357 Library of Congress catalogue record for S001, LCCN 15026954 (MARCXML,
+  `https://lccn.loc.gov/15026954/marcxml`, read 2026-12-15).** Rights: catalogue data, factual.
+  Good for: MARC 300 "x, 440 p.", "illus., (incl. ports., forms) fold pl., 2 fold. plans.",
+  "26 cm." (binding height, rounded up). Used to check the scan resolution of the S001 page
+  images. Confidence: high for what it states.
+- **S358 Internet Archive item metadata and scandata for S001's Google scan
+  (`fordmethodsandf00faurgoog`, read 2026-12-15).** Rights: metadata, factual; the scan is of a
+  public-domain book. Good for: page images at 133 ppi (`<dpi>133</dpi>`, metadata "ppi 133");
+  the PDF's page images are the same pages rescaled by 1.126 (measured, about 149.8 ppi).
+  Confidence: high for the stated value; the leaf measures 24.5 cm at 133 ppi against S357's
+  26 cm (implied 125.5-133 ppi).
+- **S001 additions (page images read 2026-12-15, leaves outside 150-175).** p.104, leaf 127:
+  the chapter's writer worked through "three weeks of study and photograph-taking"; p.108,
+  leaf 131: "one diagram and three photographs are shown" (the piston-and-rod job, i.e. R110,
+  R111, R112); p.227, leaf 250: "The pictures are flash, actual work, no posing." (commutator
+  chapter); p.299, leaf 322: "shown idle in this posed picture" (bushings). Confidence: high
+  (read on the page image).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
