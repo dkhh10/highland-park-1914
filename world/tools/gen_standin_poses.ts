@@ -16,6 +16,7 @@
 // clip's mean hips are, with the pelvis turned as the clip's. Derived from assets, not a sourced
 // parameter: it places a placeholder for the 1 to 5 s before a body file arrives.
 import * as fs from "node:fs";
+import { pathToFileURL } from "node:url";
 import * as THREE from "three";
 import { halfToFloat } from "../src/bonesPack";
 
@@ -128,6 +129,12 @@ function distance(a: ClipMean, b: ClipMean): number {
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const v3 = (v: THREE.Vector3): V3 => [r3(v.x), r3(v.y), r3(v.z)];
 
+/**
+ * The module text crowdStandInPoses.ts must hold for the shipped clips, with the pose report (b1).
+ * world/test/crowdStandInMan.test.ts compares it with the committed module, so a clip whose frames
+ * change (not only a clip added or removed) fails the tests until the tool is re-run.
+ */
+export function standInPosesModule(): { body: string; report: string[]; summary: string[] } {
 const { means } = clipMeans();
 const BODIES = Object.keys(cat.bodies);
 const CLIP_NAMES = [...means.keys()].sort((x, y) => x.localeCompare(y));
@@ -188,17 +195,26 @@ export const STANDIN_CLIPS: readonly string[] = ${JSON.stringify(CLIP_NAMES)};
  */
 export const STANDIN_PLACE: Readonly<Record<string, readonly number[]>> = ${JSON.stringify(place)};
 `;
+const summary = poses.map((p) => `${p.name}: ${p.members.length} seed clips; hips y ${p.mean.pos.hips.y.toFixed(3)}, head ${v3(p.mean.pos.head).join(",")}`);
+return { body, report, summary };
+}
 
-if (process.argv.includes("--check")) {
-  const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
-  if (cur !== body) {
-    console.error("world/src/crowdStandInPoses.ts is stale: run npx tsx world/tools/gen_standin_poses.ts");
-    process.exit(1);
+/** Path of the committed module (for the test). */
+export const STANDIN_POSES_MODULE_PATH = OUT;
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const { body, report, summary } = standInPosesModule();
+  if (process.argv.includes("--check")) {
+    const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
+    if (cur !== body) {
+      console.error("world/src/crowdStandInPoses.ts is stale: run npx tsx world/tools/gen_standin_poses.ts");
+      process.exit(1);
+    }
+    console.log("crowdStandInPoses.ts up to date");
+  } else {
+    fs.writeFileSync(OUT, body);
+    console.log(report.join("\n"));
+    for (const s of summary) console.log(s);
+    console.log(`wrote ${OUT} (${body.length} bytes)`);
   }
-  console.log("crowdStandInPoses.ts up to date");
-} else {
-  fs.writeFileSync(OUT, body);
-  console.log(report.join("\n"));
-  for (const p of poses) console.log(`${p.name}: ${p.members.length} seed clips; hips y ${p.mean.pos.hips.y.toFixed(3)}, head ${v3(p.mean.pos.head).join(",")}`);
-  console.log(`wrote ${OUT} (${body.length} bytes)`);
 }

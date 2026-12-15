@@ -3,6 +3,8 @@
 // piece tables; checked here for the conventions the crowd's look nodes read.
 // fe-dissolve (D137 ruling 3): three generic poses in one geometry (standInPose), placed per clip.
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { standInPosesModule, STANDIN_POSES_MODULE_PATH } from "../tools/gen_standin_poses";
 import * as THREE from "three/webgpu";
 import { standInManGeometry, standInPlacement, STANDIN_STATURE_M } from "../src/crowdStandIn";
 import { STANDIN_CLIPS, STANDIN_PLACE, STANDIN_POSES } from "../src/crowdStandInPoses";
@@ -68,5 +70,10 @@ describe("stand-in man", () => {
     expect(standInPlacement(T, "b9", "work.generic.h27", 2)).toEqual({ pose: 2, x: 0, z: 0, yaw: 0 });
     expect(standInPlacement(T, "b1", null, 2).pose).toBe(2);
     expect(standInPlacement(T, "b1", "work.generic.h27.v9", 2)).toEqual(standInPlacement(T, "b1", "work.generic.h27", 2));
+  });
+
+  it("the committed pose table matches the shipped clips (re-run world/tools/gen_standin_poses.ts when clips change)", () => {
+    const { body } = standInPosesModule();
+    expect(readFileSync(STANDIN_POSES_MODULE_PATH, "utf8") === body, "world/src/crowdStandInPoses.ts is stale: run npx tsx world/tools/gen_standin_poses.ts").toBe(true);
   });
 });
