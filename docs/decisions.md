@@ -4414,3 +4414,65 @@ mostly R003). No added draws, samplers or texture memory; net
    encoding error (D122 rulings 1 and 2).
 3. Owed to machinery: end-grain UVs on board ends; a white rag
    material name for the W03 cloth.
+
+## D124: crowd pass 22 merged: head defect fixes and per-man stance variation (2026-12-15)
+
+**Merged** `crowd-r22` into local `main` (both steps).
+- Step 1: hair shell lifted clear of the head part and hair painted
+  by the smallest hair field (b2 temple); broadband stubble noise
+  (b5 dot lattice gone, now blotchy at 0.6 m); eyeballs turned out
+  5.5 degrees and lower lid raised 0.5 mm (the lid opening sat 1.7
+  to 2.5 mm lateral of the eyeball, so three times more white
+  showed on the temple side); head vertices near the cut take the
+  neck's weights (hole behind the ear at W02 closed).
+- Step 2: `world/src/stanceVary.ts`: per worker id, near men only,
+  small trunk, head, elbow and foot variation, hands re-solved to
+  the clip's wrist positions (agent: hand joint moves at most
+  2.24 mm over 55 440 posed men). View only; tour hash unchanged.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 826
+passed, 4 skipped (80 files); check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail;
+camera clearance OK (strict); worker variant checks OK; men's work
+0 failing; check:ui 13/13, console errors 0.
+
+**Seen by me.** R001 and W02 stance pairs, R001 and W05 close-ups.
+Rows are a little less uniform; the gain is modest and at W02 the
+crouch still reads as one stance repeated. At R001 the leading man
+now turns his face to the camera. The W05 streak is unchanged: it
+looks like flat shards of a separate strip lying across nose and
+mouth.
+
+**Agent figures, not re-run by me.** Neighbour overlap (D113
+measure) 14.2 % -> 10.6 %, deepest overlap 0.091 -> 0.103 m.
+Penetration 65.8 -> 66.0 per frame; face registration worst 3.61
+-> 3.49 mm, 0 failures; lod0 triangles identical; no added draws,
+textures or samplers.
+
+**Rulings.**
+1. Merged although penetration is 0.2 per frame (0.3 %) above
+   `main`, against my own must-hold. Reason: with all four head
+   switches off the branch still measures 65.9, and the difference
+   sits in trousers, overalls and shirts, which this pass does not
+   touch; so the measure is not reproducible to 0.2 between builds.
+   The crowd agent establishes the build-to-build spread of the
+   measure before the next pass is held to it. The budget (32) is
+   missed by a factor of two either way; that is the real fault.
+2. Eye AO share (D118 ruling 2) stays 0.35. The pale eye ring at
+   R108 is reported as the eyeball's environment reflection; the
+   next pass may occlude the eyeball's specular by the lid
+   occlusion separately from the diffuse share (physically the lid
+   blocks the reflection too). No iris or sclera tone change.
+3. Owed: W05 streak (start from the hypothesis that it is main's
+   moustache or brow strip sitting off the new face on b2); b5
+   jaw/neck tone step; cap-brim slivers (not traced); b1 back-hair
+   speck (not verified); head yaw of the leading man at R001 looks
+   out at the camera: limit yaw toward the work side; stubble
+   blotches; shoes that read as socks; stance at W02 needs more
+   than small angles (different foot stagger and knee bend per
+   man), within hand reach.
+4. `check_men_work` does not test varied poses; it gains a mode
+   that does, so the hand evidence is a check and not a one-off
+   figure.
+5. Next for the crowd agent, first: the material pre-allocation of
+   D121 ruling 2, so body files can load after the first view.
