@@ -4956,3 +4956,46 @@ curve 20/20, only the stale R108 points fail.
 **Open after this.** John R column bake blotches; shaft door leaf
 tone; no haze in any bake; John R atlas was nearly full before the
 shafts (agent did not report the new margin).
+
+## D135: coarse stand-in men at the first view merged; WebGL2 no-building run to be checked quiet (2026-12-15)
+
+**Frontend pass (`fe-held-standins`, merged).** D133 ruling 1
+assumed the D125 stand-in bodies could be drawn as men. Wrong, and
+mine: they are one-triangle placeholders that only pre-build render
+states. The agent built a coarse man in code instead
+(`standInManGeometry`): one bench-work pose, colours and worn
+pieces from each man's own look row, his stance position and
+stature, no file fetched. While a man's body is not ready he is
+drawn as this figure with his contact shadow; it fades out over the
+existing 600 ms dissolve as the real man fades in; with all bodies
+in, the set is at count 0.
+
+Seen by me in the pair: at the first view the line is no longer
+empty; the figures are blocky, with flat bright shirts, no face and
+no motion, for the 1 to 4 s until bodies arrive. Better than an
+empty running line; not good.
+
+Agent's figures (own probe, 50 Mbit): held at first view 14 on
+`main`, 0 on the branch; +1.6 kB of code before the first view;
+time to all real bodies 3.5 s both; node builds over the whole load
+113 to 114, the extra one in pre-show; no new pipeline after the
+first view.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 850
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; check:ui twice, 13/13 both, console errors
+0 (3 of 3377 and 3 of 3626 frames over 100 ms incl. loads, 0 excl.,
+max 133 and 183 ms); warm-hidden exit 0; men's work varied 0
+failing; worker variant 4 OK lines.
+
+**Open.**
+1. One of the agent's two WebGL2 runs showed the first view with no
+   building, only stand-ins (39 first draws after the first view),
+   on a machine busy with Blender; not repeated on a fresh build.
+   Cause unknown; the pre-show deadline cut under load is the
+   suspect, and it may exist on `main` without this pass. I look at
+   the WebGL2 first view in the quiet `check:perf` run before round
+   14. If it repeats quiet, this merge is reverted.
+2. Mid-fade a pixel can show neither man (two unrelated dissolve
+   patterns). Walking and carrying men get the bench pose.
+3. Stand-in shirts read brighter and flatter than the real men's.
