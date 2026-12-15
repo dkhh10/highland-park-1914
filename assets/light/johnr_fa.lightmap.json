@@ -1732,7 +1732,7 @@
    "mach.chassis.hoist.trolley": "c81561c2fc61fc69ace22f4a4cd6b77b470febaab2dca3c215cce35efbdad54c",
    "mach.chassis.idler.l13": "d9beb0b73cf5ef953b764205b0e9016d0eb251bd6e117437f6d517d4a13da3c4",
    "mach.chassis.idler.l2": "08287de17a24d5612b93b2000e55e103ef1bbbbd375b5e8fcae398a5eb576c58",
-   "mach.chassis.radiator_platform": "3cfe73127b46202f69e3a7b2304954777ba95554a42a2ea3374be11380211e73",
+   "mach.chassis.radiator_platform": "86206d47cce3683900a1a9a9d09335ea199c6657067bc6102faccdf6d2dde186",
    "mach.chassis.rail_bay.l13": "3b19f4712abbae6d0ab1b61859d48ceca8ceec43751e2624f5191e37379e8595",
    "mach.chassis.rail_bay.l2": "808db621c20bf70fc104fea3ceb05f165da771b58a674beb7de68f9a7c32e189",
    "mach.chassis.roller_frame.l13": "df8a0379f24d7275098a3574a8443c761e8b60092ee3200c0cf12474d2688f63",
@@ -1740,7 +1740,19 @@
    "mach.chassis.starter.l13": "37768ce221231e42d26df8bbfd1a1e21439053bfd8b379b87fbd7b43c1fdf866",
    "mach.chassis.starter.l2": "4ef5ae81320607c82b729afbf690ecf1e94ae7462eee935c35773cbf856d8428",
    "prop.chassis.wheel_rack": "f72d08a48b1cd1aa7c659741a9804c7774f31bedaadc8adfe2e8ec2eda4eb307",
-   "prop.truck.motor": "fe49e73597b2c1580467324ccfd86d21182bf9e0d226367a8bc9d0dfe7f3f14d"
+   "prop.truck.motor": "16f87efa5b09a06be3112f62cd5f45f55dfd2d5ad4f75010906bedb9ae2b05d0"
+  },
+  "rehashed": {
+   "run": "light-pass26-2026-12-15",
+   "assets": [
+    "mach.chassis.radiator_platform",
+    "prop.truck.motor"
+   ],
+   "previous": {
+    "prop.truck.motor": "fe49e73597b2c1580467324ccfd86d21182bf9e0d226367a8bc9d0dfe7f3f14d",
+    "mach.chassis.radiator_platform": "3cfe73127b46202f69e3a7b2304954777ba95554a42a2ea3374be11380211e73"
+   },
+   "rule": "no bake: machinery pass 25 commit 0320f927 changed UV0 only. Checked (build/p26/geomcmp.ts): every node's world-space triangles per material identical to 1e-4 m (prop.truck.motor 784 = 784, mach.chassis.radiator_platform 1728 = 1728, none only in one file), materials and node JSON identical; light_johnr.py bakes hardware as flat slot means (bind_bake_materials), so UV0 is not a bake input and the bake is the one these files would give."
   }
  }
 }
