@@ -4372,3 +4372,45 @@ version). Draw and triangle counts are the agent's.
    offset into); R017's estimated camera probably sits 1 to 3 ft
    too close to the middle column row: both noted for the
    historian and materials, not acted on.
+
+## D123: materials pass 23 merged: floor wear from the layout, sawn board, cloths (2026-12-15)
+
+**Merged** `mat-pass23` into local `main`.
+- Floor mask built from the layout files (oil soak and litter under
+  machines, benches, stock, the stock truck; rings at columns;
+  truck tracks in the aisles); one mask for both states, as before.
+  Room mean floor albedo held to the fourth decimal, so the baked
+  bounce stays valid. Litter noise has its own seed now.
+- `mat.mach.oiled_wood`: sawn boards instead of a veneer-like
+  contour pattern; `mat.wood_raw` tint from orange to grey-brown
+  (estimate), which also greys raw-wood boxes and crates.
+- Canvas slots: seams, slubs, stains with rims, folds in the
+  normal map.
+- Blender reference images for R001, R003, R004 re-rendered
+  (preview only, no bake), because the fixed points compare the
+  runtime with references made with the old floor and cloth.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 823
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail;
+check:photo curve 20/20, only the stale R108 fixed points fail;
+check:ui 13/13, console errors 0. Seen by me: R001, R004 and W04
+pairs: floors calmer, the gain is modest; the W04 board still
+reads warm and its grain busy.
+
+**Agent figures, not re-run by me.** Tone against the plates, mean
+|log2| 0.349 -> 0.347 (top third 0.267 -> 0.282, slightly worse,
+mostly R003). No added draws, samplers or texture memory; net
+-4.5 kB on disk.
+
+**Rulings.**
+1. Merged. No value was fitted to a plate (D082).
+2. Owed to a lighting pass with a bake (started now as lighting
+   pass 24): the floor's baked dark rectangles where the totes
+   stood; the W10 sheet's lightmap texel density; the probe
+   specular sheen on the dark floor that hides the oil soaks at
+   walking angles (find the cause first; no fitting to plates);
+   `light_finalize.py` probes-only mode and the State B probe
+   encoding error (D122 rulings 1 and 2).
+3. Owed to machinery: end-grain UVs on board ends; a white rag
+   material name for the W03 cloth.
