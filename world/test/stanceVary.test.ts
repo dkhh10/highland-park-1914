@@ -21,6 +21,12 @@ function pose(): Pose {
   return P;
 }
 const pos = (m: THREE.Matrix4) => new THREE.Vector3().setFromMatrixPosition(m);
+// the head (and its children) turned about the vertical through the neck joint
+function turnLocal(P: Pose, deg: number): void {
+  const p = pos(P.neck);
+  const M = new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(new THREE.Matrix4().makeRotationY((deg * Math.PI) / 180)).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+  for (const n of ["neck", "head"]) P[n].premultiply(M);
+}
 const ids = Array.from({ length: 60 }, (_, i) => `w${i + 1}`);
 
 describe("stance variation", () => {
@@ -55,6 +61,25 @@ describe("stance variation", () => {
     }
     const moved = ids.map((id) => { const P = pose(); applyStance(P, stanceParams(id)); return pos(P.head).distanceTo(pos(pose().head)); });
     expect(Math.max(...moved)).toBeGreaterThan(0.01);
+  });
+  it("never turns the gaze more than GAZE.maxOff away from the hands' work point (crowd r23)", () => {
+    const lev = (v: THREE.Vector3) => new THREE.Vector3(v.x, 0, v.z);
+    const err = (P: Pose) => {
+      const g = lev(new THREE.Vector3(0, 1, 0).applyMatrix4(new THREE.Matrix4().extractRotation(P.head)));
+      const w = lev(pos(P.hand_L).add(pos(P.hand_R)).multiplyScalar(0.5).sub(pos(P.neck)));
+      return (g.angleTo(w) * 180) / Math.PI;
+    };
+    // the head's yaw alone (trunk, nod, tilt, pelvis and legs still): the clip's own gaze error e0, then the yaw may
+    // only bring it to within maxOff, or by the full yaw range toward the work when e0 is larger
+    for (const turnHead of [-8, -5, -2, 0, 2, 5, 8]) for (const headYaw of [-40, -15, 0, 15, 40]) {
+      const P0 = pose();
+      turnLocal(P0, headYaw);
+      const e0 = err(P0);
+      const P = pose();
+      turnLocal(P, headYaw);
+      applyStance(P, { spine: [0, 0, 0], head: [turnHead, 0, 0], width: 0, toe: [0, 0], stagger: 0, tuck: [0, 0] });
+      expect(err(P)).toBeLessThanOrEqual(Math.max(STANCE_VARY.gaze.maxOff, e0 - STANCE_VARY.head.yaw) + 1e-6);
+    }
   });
   it("tucks the elbows toward the midline on average", () => {
     let d = 0;

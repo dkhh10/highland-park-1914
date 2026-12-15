@@ -12,7 +12,12 @@
  *     clip's wrist, its elbow swung about the shoulder-wrist axis by a per-man tuck of 5 to 14 deg toward his own
  *     midline (elbows in: at the 21 to 27 in pitch the elbows are what reaches into the neighbour, D113). When a
  *     wrist is out of reach of the moved shoulder the trunk turn is scaled down until both are in reach.
- *  3. Head: the neck subtree turned about the neck joint: yaw +-8 deg, nod +-4 deg, tilt +-4 deg.
+ *  3. Head: the neck subtree turned about the neck joint: yaw +-8 deg, nod +-4 deg, tilt +-4 deg. Crowd r23 (D124
+ *     ruling 3, the leading man at R001 looked out at the camera): when his hands are at a work point (their mid point
+ *     at least GAZE.minWork m from the head, level), the yaw is clamped so that his level gaze ends within GAZE.maxOff
+ *     deg of the level direction from the neck joint (the turn's pivot) to that point; the yaw can only turn him toward the work, never more than GAZE.maxOff away
+ *     from it; when his hands are not at a work point (waiting), the yaw is held within GAZE.maxOff of the clip's
+ *     own gaze. Gaze: the head bone's forward axis (headF: glTF bone-local +Y, measured on b1 to b5 within 2 deg).
  *  4. Feet: toe-out -2 to 3 deg per foot (the leg turned about the vertical through its hip), then each foot moved
  *     level by two-bone leg IK: stance width -2 to +0.5 cm per foot (both in, rarely out), stagger +-4 cm (one forward,
  *     the other back); each foot keeps the clip's orientation plus its toe-out, and its height.
@@ -33,6 +38,8 @@ export const STANCE_VARY = {
   legs: { widthLo: -0.02, widthHi: 0.005, toeMin: -2, toeMax: 3, stagger: 0.04 },
   tuck: { min: 5, max: 14 },
   reach: 0.995,
+  // crowd r23: the gaze rule (step 3)
+  gaze: { maxOff: 3, minWork: 0.12 },
 } as const;
 
 function fnv1a32(s: string): number {
@@ -92,9 +99,11 @@ const sub = (b: string) => (SUB[b] ??= subtree(b));
 
 /** Model-space bone matrices (joint at the translation), by bone name. */
 export type Pose = Record<string, THREE.Matrix4>;
-export interface Axes { L: THREE.Vector3; U: THREE.Vector3; F: THREE.Vector3 }
-/** glTF model space of the worker assets: +X his left, +Y up, +Z forward. */
-export const GLTF_AXES: Axes = { L: new THREE.Vector3(1, 0, 0), U: new THREE.Vector3(0, 1, 0), F: new THREE.Vector3(0, 0, 1) };
+/** headF: the head bone's forward axis in its own frame (crowd r23 gaze rule; absent: no gaze rule). */
+export interface Axes { L: THREE.Vector3; U: THREE.Vector3; F: THREE.Vector3; headF?: THREE.Vector3 }
+/** glTF model space of the worker assets: +X his left, +Y up, +Z forward; the head bone's forward is its local +Y
+ * (crowd r23: measured on the rest pose of b1 to b5, within 2 deg of it). */
+export const GLTF_AXES: Axes = { L: new THREE.Vector3(1, 0, 0), U: new THREE.Vector3(0, 1, 0), F: new THREE.Vector3(0, 0, 1), headF: new THREE.Vector3(0, 1, 0) };
 
 const D2R = Math.PI / 180;
 const _t = new THREE.Matrix4(), _r = new THREE.Matrix4(), _ti = new THREE.Matrix4(), _m = new THREE.Matrix4();
@@ -170,8 +179,22 @@ export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES): nu
     // the hand (and fingers) back to the clip's exact transform
     restoreRot(P, `hand_${h.s}`, h.M);
   }
-  // 3. head
-  turn(P, "neck", rot3(U, sp.head[0], L, sp.head[1], F, sp.head[2]), at(P, "neck"));
+  // 3. head: tilt and nod, then the yaw (outermost, as rot3(U, yaw, L, nod, F, tilt) before r23), clamped so that the
+  // level gaze ends within GAZE.maxOff of the hands' work point when the hands are at one
+  const neck = at(P, "neck");
+  turn(P, "neck", rot(L, sp.head[1]).multiply(rot(F, sp.head[2])), neck);
+  let yaw = sp.head[0];
+  if (ax.headF) {
+    const G = STANCE_VARY.gaze;
+    const lev = (v: THREE.Vector3) => v.addScaledVector(U, -v.dot(U));
+    const g = lev(ax.headF.clone().applyMatrix4(new THREE.Matrix4().extractRotation(P.head)));
+    const w = lev(hands[0].W.clone().add(hands[1].W).multiplyScalar(0.5).sub(neck));
+    if (g.length() > 1e-6 && w.length() >= G.minWork) {
+      const tw = Math.atan2(g.clone().cross(w).dot(U), g.dot(w)) / D2R;
+      yaw = Math.max(-STANCE_VARY.head.yaw, Math.min(STANCE_VARY.head.yaw, Math.max(tw - G.maxOff, Math.min(tw + G.maxOff, yaw))));
+    } else yaw = Math.max(-G.maxOff, Math.min(G.maxOff, yaw)); // hands not at a work point (waiting): the clip's own gaze, +-maxOff
+  }
+  turn(P, "neck", rot(U, yaw), neck);
   // 4. legs: toe-out (the leg turned about the vertical through the hip: the foot keeps its height), then the foot
   // moved level by width (out or in) and stagger (forward or back) by two-bone IK from the hip, the knee kept on its
   // side; the foot turned back to the clip's orientation plus its toe-out. Offsets scaled down if out of the leg's reach.

@@ -15,7 +15,11 @@ WIDTH_LO, WIDTH_HI, STAGGER = -0.02, 0.005, 0.04     # m
 TOE_MIN, TOE_MAX = (float(x) for x in _os.environ.get("HP_R22_TOE", "-2,3").split(","))   # deg
 TUCK_MIN, TUCK_MAX = (float(x) for x in _os.environ.get("HP_R22_TUCK", "5,14").split(","))
 REACH = 0.995
+# crowd r23: the gaze rule (stanceVary.ts step 3)
+GAZE_MAX_OFF, GAZE_MIN_WORK = 3.0, 0.12
 L, U, F = Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
+# the head bone's forward in its own frame: char_rig.frame puts Z toward the bone's zhint (FRONT for the head)
+HEAD_F = Vector((0, 0, 1))
 
 
 def _fnv(s):
@@ -150,7 +154,18 @@ def apply(P, sp):
         Wc = _at(P, "hand_" + s)
         _aim(P, "forearm_" + s, E, Wc - E, h["W"] - E)
         _restore_rot(P, "hand_" + s, h["M"])
-    _turn(P, "neck", _rot3(U, sp["head"][0], L, sp["head"][1], F, sp["head"][2]), _at(P, "neck"))
+    neck = _at(P, "neck")
+    _turn(P, "neck", _rot(L, sp["head"][1]) @ _rot(F, sp["head"][2]), neck)
+    yaw = sp["head"][0]
+    lev = lambda v: v - U * v.dot(U)
+    g = lev(P["head"].to_3x3() @ HEAD_F)
+    w = lev((hands[0]["W"] + hands[1]["W"]) * 0.5 - neck)
+    if g.length > 1e-6 and w.length >= GAZE_MIN_WORK:
+        tw = math.degrees(math.atan2(g.cross(w).dot(U), g.dot(w)))
+        yaw = max(-HEAD[0], min(HEAD[0], max(tw - GAZE_MAX_OFF, min(tw + GAZE_MAX_OFF, yaw))))
+    else:
+        yaw = max(-GAZE_MAX_OFF, min(GAZE_MAX_OFF, yaw))     # hands not at a work point: the clip's own gaze
+    _turn(P, "neck", _rot(U, yaw), neck)
     for s in "LR":
         sg = 1 if s == "L" else -1
         foot = P["foot_" + s].copy()
