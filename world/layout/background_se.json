@@ -806,8 +806,8 @@
    ],
    "confidence": "low",
    "state": "AB",
-   "what": "The ends of bg.r112_member.01: an 8 in drop to 6 ft under its north-west end; a cap on its south-east end",
-   "why": "R112 (S001 p.107 lower): the band ends on top of a post 17-19 px wide (8.2 in at 24.4 ft) whose lit field ends at 6.0 ft, with a block 12.5 in wide over it (r112_camera_resolve.md P8, P9). R004 (S001 p.110 lower): no lit member left of about u 18 on the line of member A. Estimate."
+   "what": "Ends of bg.r112_member.01: 8 in drop to 6 ft (NW), cap (SE)",
+   "why": "R112 post P8, P9 (r112_camera_resolve.md); R004 shows no continuation. docs/sources.md, machinery pass 29."
   },
   {
    "id": "r004_stacks",
@@ -6191,8 +6191,7 @@
     "R004"
    ],
    "confidence": "low",
-   "group": "r112_member_ends",
-   "note": "drop at the member's north-west end (583.284, 150.781), 6.0-9.86 ft"
+   "group": "r112_member_ends"
   },
   {
    "id": "bg.r112_member_ends.02",
@@ -6210,8 +6209,7 @@
     "R004"
    ],
    "confidence": "low",
-   "group": "r112_member_ends",
-   "note": "cap on the member's south-east end"
+   "group": "r112_member_ends"
   },
   {
    "id": "bg.r004_stacks.01",
