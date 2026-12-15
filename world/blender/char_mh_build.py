@@ -1541,6 +1541,11 @@ def _r22_hidden_follow(sk, out, idx, HV, HF, HW):
 # R22_SHELL_CLEAR over the head part (at most R22_SHELL_MAX; estimates: the shell's own edge thickness is 0.6 mm).
 R22_SHELL_LIFT = os.environ.get("HP_CHAR_R22_SHELL") != "0"
 R22_SHELL_CLEAR, R22_SHELL_MAX = 0.0004, 0.004     # m
+# crowd r24 (QA round 13 R111/R112: "pale specks and a crack in the back hair under the cap"; D130 ruling 4). Traced by
+# rendering R111 with the character assets of before and after crowd r22: the defect came with r22's assets. The lift
+# moved each shell vertex by its own need along its own normal, so the shell's coincident vertices (split at seams)
+# moved apart and opened cracks onto the scalp, which r22 paints skin-toned under other bodies' shells. Welded here.
+R24_SHELL_WELD = os.environ.get("HP_CHAR_R24_SHELLWELD") != "0"
 
 
 def _r22_shell_lift(sk, V, N, hs_f, HV, HF):
@@ -1556,6 +1561,12 @@ def _r22_shell_lift(sk, V, N, hs_f, HV, HF):
     bw = np.array([(u / 4, v / 4, (4 - u - v) / 4) for u in range(5) for v in range(5 - u)])
     lift = np.zeros(len(V))
     first = None
+    # crowd r24: groups of coincident shell vertices (0.01 mm) and their mean normal
+    _, grp = np.unique(np.round(V / 1e-5).astype(np.int64), axis=0, return_inverse=True)
+    grp = grp.reshape(-1)
+    gN = np.zeros((grp.max() + 1, 3))
+    np.add.at(gN, grp, Nn)
+    gN /= np.maximum(np.linalg.norm(gN, axis=1, keepdims=True), 1e-12)
     for it in range(4):
         need = np.zeros(len(V))
         bad = 0
@@ -1576,7 +1587,15 @@ def _r22_shell_lift(sk, V, N, hs_f, HV, HF):
         if not need.any():
             break
         step = np.minimum(need, np.maximum(R22_SHELL_MAX - lift, 0.0))
-        V += Nn * step[:, None]
+        if R24_SHELL_WELD:
+            # crowd r24: coincident shell vertices (split at UV or normal seams) move together, by the largest need
+            # of the group along the group's mean normal; lifted apart they opened the crack of QA round 13
+            gmax = np.zeros(len(gN))
+            np.maximum.at(gmax, grp, step)
+            V += gN[grp] * gmax[grp][:, None]
+            step = gmax[grp]
+        else:
+            V += Nn * step[:, None]
         lift += step
     print("r22 shell lift %s: %d shell samples under %.1f mm of the head part before; %d vertices lifted, most %.2f mm; %d samples left after"
           % (sk.bt["id"], first, 1000 * R22_SHELL_CLEAR, int((lift > 0).sum()), 1000 * lift.max(), bad if need.any() else 0))
