@@ -4183,3 +4183,57 @@ under different lighting.
    Whether near faces under the present exposure rule are darker
    than the plates show is to be checked on a solved camera (R108,
    R001) before anything is changed (D082, D087).
+
+## D119: crowd r21 merged: new head on all five near bodies (2026-12-15)
+
+**What.** Branch `crowd-r21-head` merged into local `main` (58688b8).
+The near men (lod0) of bodies b1 to b5 carry the new head part
+(`world/blender/char_head.py`): modelled lids, eyeballs, nose, mouth
+and ear, a shared skin texture pair. Far men, VAT, lod1, skins and
+animations are unchanged. Hands are not touched (D117 step c).
+
+**Seen by me** (`renders/dev/crowd/r21/face_pairs`, `before`,
+`after`): at 0.5, 1.5 and 3 m every body reads as a face where `main`
+has slit eyes and a painted look. No black eyes, no speckles. In R001
+the first two men look out with rather wide eyes; in R108 (photo
+mode) the eyes still read as pale rings on two men.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 821
+passed, 4 skipped (79 files); check 1 82.4 (fitted pace 0.75; neutral
+not re-read, 60.4 at D112), check 3 99.7, check 7 100, leakage 0;
+tour hash unchanged; lod_uv2 106 assets, 0 fail; camera clearance OK
+(strict), 0 conflicts; worker variant parity and the three tone
+checks OK; men's work near 0 of 70, far 0 of 60 failing; check:ui
+13/13, console errors 0; check:photo curve 20/20, the stale R108
+fixed points still FAIL (Dennis's to re-pick).
+
+**Agent-reported, not re-run by me.** Penetration 66.1 -> 65.8 per
+frame (budget 32, still failing as on `main`); face registration 0
+failures at 4.0 mm, worst 3.61 mm (main 3.84); lod0 triangles below
+main on every body (about 12 950 against 13 400); glb diff 0 problems
+on b1 to b5; no added draws; near fragment 11 -> 13 textures, 10 ->
+12 samplers; skin textures 427 kB and 139 kB on disk.
+
+**Rulings.**
+1. Merged: the bar of D118 ruling 1 is met (not worse than `main` at
+   three distances, face clearly better) and nothing measured is
+   worse than `main`.
+2. Owed, as a small follow-up pass, not blocking QA round 12:
+   (a) b2 bare-headed: painted hair of the shared texture shows as
+   mottled stubble at the temple beside the hair shell; the hair
+   paint must follow each body's own shell or stop short of it;
+   (b) b5: light wedge at the jaw/neck seam and a regular dot
+   pattern in the cheek stubble at 0.5 m;
+   (c) eyes still rather wide on the leading men in R001 and R108;
+   (d) one light speck in b1's back hair.
+3. `renders/dev/crowd/r21` is 320 MB in git. From now on a crowd
+   pass commits at most the pairs and the plate views (target under
+   40 MB); working renders stay in the worktree's `build/`.
+4. `check_workers.py` rewrites `renders/dev/char/hand_targets.json`
+   with a different value on each run (0.0199 against the committed
+   0.0187 m). The check must not write a committed file; fix with
+   the hands pass.
+5. The 13th texture: the high tier has the sampler room (16). The
+   webgl2 and phone tiers are measured in QA round 12 (D093 item 4:
+   texture memory +9 MB is not a per-frame cost, accepted).
+6. Next: QA round 12, alone, everything else stopped (D063).

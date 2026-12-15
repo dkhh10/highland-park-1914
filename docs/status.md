@@ -970,3 +970,37 @@ run; R108 fixed-point re-pick; scorer proposals.
 **Agent token log (rough, agent-reported):** hist-slice2-cameras
 ~650k; light-johnr-mat ~490k; mach-slice2c ~200k; crowd r20 ~930k
 (Opus, held, no merge).
+
+## State on 2026-12-15, after D118 and D119
+
+**Scores as measured on `main` (58688b8), by me:** check 1 82.4
+(fitted pace 0.75; neutral 60.4 last read at D112), check 3 99.7,
+check 7 100, leakage 0; check 5 13/13; vitest 821 passed, 4 skipped;
+tour hash unchanged. check:photo curve 20/20, R108 fixed points
+stale (FAIL, Dennis's to re-pick). QA round 11 is still the last
+scored round: overall 77.1, check 4 13.7 FAIL, check 6 66.7 FAIL.
+
+**Merged since the last block:** crowd r21 (D119): new head with
+modelled eyes, lids, nose, mouth and ear on all five near bodies.
+Penetration 65.8 per frame (agent figure; main 66.1, budget 32),
+face registration worst 3.61 mm, 0 failures. D118: the black eye of
+r20 was the lighting change of light pass 22, not the head.
+
+**Known defects of r21 (D119 ruling 2):** b2 temple stubble, b5 jaw
+wedge and cheek dot pattern, wide eyes on leading men in R001 and
+R108, one speck in b1's hair.
+
+**Running:** QA round 12, alone.
+
+**Next:** r21 follow-up defects; hands (r21 step c); aprons and
+overalls penetration; r19 neighbour-overlap regression; workers for
+the John R room; shadow dither; bulb tone; tank stock and
+`plant.json` rail note; room ends.
+
+**Open with Dennis (none blocking):** slice 2 judgement; yes to
+removing old merged agent worktrees (about 85 GB; disk 11 to 16 GB
+free); yes to source downloads listed in D114 ruling 7; push; phone
+run; R108 fixed-point re-pick; scorer proposals.
+
+**Agent token log (rough, agent-reported):** crowd r21 ~900k (Opus),
+merged.
