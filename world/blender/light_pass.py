@@ -60,6 +60,8 @@ ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
 # emit the slot-texture UV or the final albedo (lit.ts debug outputs 6 and 7) and writes only
 # build/light/debug_<cam>_<mode>.png (raw: UV linear, albedo^(1/2.2)); no reference is touched
 PREVIEW_DEBUG = os.environ.get("HP_PREVIEW_DEBUG", "")
+# light pass 24 diagnosis: floor slots glossy only (build_slot_material); never set for a bake
+DIAG_FLOOR_GLOSS = os.environ.get("HP_DIAG_FLOOR_GLOSS", "") == "1"
 SAMPLES = int(ARGS[ARGS.index("--samples") + 1]) if "--samples" in ARGS else 192
 BAKE_SCALE = float(ARGS[ARGS.index("--bake-scale") + 1]) if "--bake-scale" in ARGS else 1.0
 # Pass 4: one bake part per Blender process (memory: pass 3 baked everything in one process and
@@ -870,7 +872,13 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         em.inputs["Strength"].default_value = decode
         nb.link(em.outputs[0], out.inputs["Surface"])
         return mat
-    nb.link(col, bsdf.inputs["Base Color"])
+    if DIAG_FLOOR_GLOSS and slot_id in FLOOR_MATS:
+        # light pass 24 diagnosis (env HP_DIAG_FLOOR_GLOSS=1, --render only): the floor slots keep
+        # roughness, normal map and the Principled dielectric Fresnel (IOR 1.5, F0 0.04) but have
+        # a black base colour, so a floor pixel shows its glossy reflection alone
+        bsdf.inputs["Base Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    else:
+        nb.link(col, bsdf.inputs["Base Color"])
     nb.link(rough, bsdf.inputs["Roughness"])
     nb.link(sep.outputs[2], bsdf.inputs["Metallic"])
     nb.link(nm.outputs[0], bsdf.inputs["Normal"])
@@ -2756,7 +2764,12 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
     for cid in cams or CAMERAS:
         if ONLY and cid not in ONLY:
             continue
-        cfg = json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json")))
+        cf = os.path.join(ROOT, f"world/cameras/{cid}.json")
+        if not os.path.exists(cf) and os.environ.get("HP_CAM_DIR"):
+            # light pass 24 diagnosis: a view that is not a matched camera (e.g. a tour waypoint
+            # written as a camera file under build/), never a shipped reference
+            cf = os.path.join(ROOT, os.environ["HP_CAM_DIR"], f"{cid}.json")
+        cfg = json.load(open(cf))
         for st, coll in lines.items():
             coll.hide_render = st != cfg["state"][0]
         for tg, coll in (tagged or {}).items():   # one-state env instances (state_coll)
@@ -2887,6 +2900,7 @@ def main():
         return post_only()
     if PART == "instenc":
         return inst_encode()
+    assert not (DIAG_FLOOR_GLOSS and PART), "HP_DIAG_FLOOR_GLOSS is a render diagnosis, not for a bake"
     G = run_build_env()
     log("build_env done")
     log_mem("build_env done")
@@ -2966,9 +2980,12 @@ def main():
         meta = json.load(open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")))
     report = {"unboundMaterials": unbound}
     if DO_RENDER:
-        haze = add_haze(coll)
+        # light pass 24 diagnosis: HP_DIAG_NO_HAZE=1 renders without the haze volumes
+        haze = add_haze(coll) if os.environ.get("HP_DIAG_NO_HAZE", "") != "1" else []
         setup_cycles(SAMPLES)
-        report["render_s"] = render_cameras(G, lines, flash, dress=dress, tagged=tagged)
+        # light pass 24 diagnosis: HP_RENDER_TAG suffixes the outputs (e.g. _gloss), so a
+        # diagnostic render never overwrites a reference
+        report["render_s"] = render_cameras(G, lines, flash, tag=os.environ.get("HP_RENDER_TAG", ""), dress=dress, tagged=tagged)
         for h in haze:
             h.hide_render = True
     if DO_PREVIEW and meta:
