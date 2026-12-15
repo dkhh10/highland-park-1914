@@ -1435,6 +1435,141 @@ R21_HAIR_EDGE_KEEP = 0.006                             # m at H 1.7: no scalp pu
 R21_SCALP_UNDER_HAIR = 0.0006             # m: under main's hair shell (its feathered edge is 0.6 mm thick)
 
 
+# crowd r22 (QA round 12 W02 "dark diamond on the neck", traced: build/r22/posed.ts): the head part's lowest band lies
+# under main's kept neck skin in the rest pose, but its weights come from the dense MakeHuman fit while main's neck
+# vertices carry main's own weights. Bent over the work the two surfaces drift apart (b5 fasten.brace.bolt.h27.v2:
+# up to 10.2 mm at the nape, 27 of 93 band vertices over 2 mm) and a hole opens behind the ear, through which the
+# dark inside of the collar shows. Fix: head vertices within R22_SEAM_BAND of the cut take main's skin weights at
+# their nearest point on main's kept skin (barycentric), fully within R22_SEAM_NEAR of that surface, blending back
+# to their own weights by R22_SEAM_FAR. Estimates (the band of the r21 sink rule; the 4 mm overlap of the r21 seam).
+R22_SEAM_WEIGHTS = os.environ.get("HP_CHAR_R22_SEAM") != "0"
+R22_SEAM_BAND, R22_SEAM_NEAR, R22_SEAM_FAR = 0.040, 0.004, 0.012     # m at H 1.7
+
+
+def _r22_seam_weights(sk, out, HV, HW, HR, ks_f, tks, A, n):
+    import char_head as chd
+    s = sk.H / 1.7
+    V = out["V"]
+    Wm = np.zeros((len(V), HW.shape[1]))
+    np.put_along_axis(Wm, out["J"].astype(np.int64), out["W"], axis=1)
+    HW = HW.copy()
+    sel = np.where((HR == cr.R["skin_head"]) & ((HV - A) @ n < R22_SEAM_BAND * s))[0]
+    done, full = 0, 0
+    for i in sel:
+        hit = tks.find_nearest(Vector(HV[i]), R22_SEAM_FAR * s)
+        if hit[0] is None:
+            continue
+        a, b_, c = ks_f[hit[2]]
+        w3 = chd._bary(np.array(hit[0][:]), V[a], V[b_], V[c])
+        wm = w3 @ Wm[[a, b_, c]]
+        f = float(np.clip((R22_SEAM_FAR * s - hit[3]) / ((R22_SEAM_FAR - R22_SEAM_NEAR) * s), 0.0, 1.0))
+        f = f * f * (3 - 2 * f)
+        HW[i] = HW[i] * (1 - f) + wm * f
+        done += 1
+        full += f >= 0.999
+    print("r22 seam weights %s: %d head vertices near the cut take main's neck weights (%d fully)" % (sk.bt["id"], done, full))
+    return HW
+
+
+# crowd r22 (D119 2d, W05: "a pale streak across one face", w20, body b2, fasten.brace.screw.h27.v2 at 5.26 s, seen
+# from below at 0.35 to 0.6 m). Traced (build/r22/posed.ts EMERGE=1): main's kept throat skin under the chin lies up to
+# 12.5 mm UNDER the head part at rest but carries neck and chest weights; with the head bent forward it comes out
+# 11.7 mm through the underside of the jaw, and its pale facets show across the lower face from below. Main's kept
+# skin and neck vertices that lie under the head part (deeper than R22_HIDE_NEAR, within R22_HIDE_FAR) take the head
+# part's weights at their nearest point on it, so they stay under it in every pose (blend from NEAR to 2 NEAR deep).
+R22_HIDE_FOLLOW = os.environ.get("HP_CHAR_R22_HIDE") != "0"
+R22_HIDE_NEAR, R22_HIDE_FAR = 0.001, 0.020   # m
+
+
+def _r22_hidden_follow(sk, out, idx, HV, HF, HW):
+    t = BVHTree.FromPolygons([tuple(v) for v in HV], [tuple(int(i) for i in f) for f in HF])
+    import char_head as chd
+    V = out["V"]
+    Wm = np.zeros((len(V), HW.shape[1]))
+    np.put_along_axis(Wm, out["J"].astype(np.int64), out["W"], axis=1)
+    s = sk.H / 1.7
+    hit_n, full, deep = 0, 0, 0.0
+    rows = []
+    for i in idx:
+        loc, nrm, fi, d = t.find_nearest(Vector(V[i]), R22_HIDE_FAR * s)
+        if loc is None:
+            continue
+        f = HF[fi]
+        fn = np.cross(HV[f[1]] - HV[f[0]], HV[f[2]] - HV[f[0]])
+        fn = fn / max(np.linalg.norm(fn), 1e-12)
+        sd = float(np.dot(V[i] - np.array(loc[:]), fn))
+        if sd > -R22_HIDE_NEAR * s:
+            continue
+        w3 = chd._bary(np.array(loc[:]), HV[f[0]], HV[f[1]], HV[f[2]])
+        wh = w3 @ HW[list(f)]
+        g = float(np.clip((-sd - R22_HIDE_NEAR * s) / (R22_HIDE_NEAR * s), 0.0, 1.0))
+        g = g * g * (3 - 2 * g)
+        rows.append((i, Wm[i] * (1 - g) + wh * g))
+        hit_n += 1
+        full += g >= 0.999
+        deep = max(deep, -sd)
+    if rows:
+        J, W = out["J"].copy(), out["W"].copy()
+        ii = np.array([r[0] for r in rows])
+        Jn, Wn = _top4(np.array([r[1] for r in rows]))
+        J[ii] = Jn.astype(J.dtype)
+        W[ii] = Wn.astype(W.dtype)
+        out = dict(out, J=J, W=W)
+    print("r22 hidden follow %s: %d of main's kept skin vertices under the head part take its weights (%d fully; deepest %.1f mm)"
+          % (sk.bt["id"], hit_n, full, 1000 * deep))
+    return out
+
+
+# crowd r22 (D119 2a, b2 bare-headed: "mottled stubble at the temple beside the hair shell"). Traced (build/r22/
+# shell_diag.ts, surface samples of the shell within 10 mm of the head part): the decimated head part stands above
+# main's hair shell in its feathered edge band (the r21 scalp pull stops 6 mm short of the hair line), on b2 4.1 % of
+# the samples, b3 6.7 %, b4 3.3 %, b5 2.4 %, b1 0.4 %: there the painted scalp of the shared texture shows through the
+# shell. The shell vertices go out along their normal until every sample of their triangles (15 per triangle) lies
+# R22_SHELL_CLEAR over the head part (at most R22_SHELL_MAX; estimates: the shell's own edge thickness is 0.6 mm).
+R22_SHELL_LIFT = os.environ.get("HP_CHAR_R22_SHELL") != "0"
+R22_SHELL_CLEAR, R22_SHELL_MAX = 0.0004, 0.004     # m
+
+
+def _r22_shell_lift(sk, V, N, hs_f, HV, HF):
+    V = np.array(V, dtype=np.float64, copy=True)
+    t = BVHTree.FromPolygons([tuple(v) for v in HV], [tuple(int(i) for i in f) for f in HF])
+    HNf = []
+    for f in HF:
+        nn = np.cross(HV[f[1]] - HV[f[0]], HV[f[2]] - HV[f[0]])
+        HNf.append(nn / max(np.linalg.norm(nn), 1e-12))
+    HNf = np.array(HNf)
+    Nn = np.asarray(N, dtype=np.float64)
+    Nn = Nn / np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-12)
+    bw = np.array([(u / 4, v / 4, (4 - u - v) / 4) for u in range(5) for v in range(5 - u)])
+    lift = np.zeros(len(V))
+    first = None
+    for it in range(4):
+        need = np.zeros(len(V))
+        bad = 0
+        for f in hs_f:
+            P = bw @ V[f]
+            for p in P:
+                loc, _, fi, d = t.find_nearest(Vector(p), 0.01)
+                if loc is None:
+                    continue
+                # signed: + the sample is outside the head part (along the head triangle's outward normal)
+                sd = float(np.dot(p - np.array(loc[:]), HNf[fi]))
+                if sd < R22_SHELL_CLEAR:
+                    bad += 1
+                    for v_ in f:
+                        need[v_] = max(need[v_], R22_SHELL_CLEAR - sd)
+        if first is None:
+            first = bad
+        if not need.any():
+            break
+        step = np.minimum(need, np.maximum(R22_SHELL_MAX - lift, 0.0))
+        V += Nn * step[:, None]
+        lift += step
+    print("r22 shell lift %s: %d shell samples under %.1f mm of the head part before; %d vertices lifted, most %.2f mm; %d samples left after"
+          % (sk.bt["id"], first, 1000 * R22_SHELL_CLEAR, int((lift > 0).sum()), 1000 * lift.max(), bad if need.any() else 0))
+    return V
+
+
 def _r21_head(sk, b, out):
     """Replace main's head skin above the char_head cut (skin_head triangles of the skin layer, the eyeballs and the
     lash strips; the brow strips, hair shell, headwear, moustache card, garments and the neck ring below the cut stay)
@@ -1606,6 +1741,8 @@ def _r21_head(sk, b, out):
     kept_f0 = F[~gone_f]
     ks_f = kept_f0[(body & (out["LAYER"] == 0) & keep & np.isin(out["REG"], [R["skin_head"], R["hair"], R["neck"]]))[kept_f0].all(axis=1)]
     tks = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in ks_f])
+    if R22_SEAM_WEIGHTS:
+        HW = _r22_seam_weights(sk, out, HV, HW, HR, ks_f, tks, A, n)
     HNs = cr.vertex_normals(HV, HF)
     sunk = 0
     for i in np.where((HR == R["skin_head"]) & ((HV - A) @ n < R21_SINK_BAND * s))[0]:
@@ -1672,6 +1809,9 @@ def _r21_head(sk, b, out):
             sf += [(b_, a_, nid[a_]), (b_, nid[a_], nid[b_])]
         HF = np.concatenate([HF, np.array(sf, dtype=HF.dtype)])
         print("r21 head %s: skirt on the cut loop, %d edges, %d triangles, %.0f mm down" % (sk.bt["id"], len(bedges), len(sf), 1000 * R21_SKIRT * s))
+    if R22_HIDE_FOLLOW:
+        hid = np.where(body & (out["LAYER"] == 0) & keep & np.isin(out["REG"], [R["skin_head"], R["neck"]]))[0]
+        out = _r22_hidden_follow(sk, out, hid, HV, HF, HW)
     Jn, Wn = _top4(HW)
     m = len(HV)
     # the seam: how far the head's cut-loop vertices lie from main's kept skin (no weld: main's vertices do not move)
@@ -1693,6 +1833,8 @@ def _r21_head(sk, b, out):
     print("r21 head %s: cut loop gap to main's kept skin surface: median %.1f mm, 90th %.1f mm" % (sk.bt["id"], 1000 * np.median(gaps), 1000 * np.percentile(gaps, 90)))
     print("r21 head %s: %d triangles, %d vertices (eyes %d triangles); cut loop %d vertices, largest distance to main's kept skin %.1f mm"
           % (sk.bt["id"], len(HF), m, int((HR[HF[:, 0]] == R["eyes"]).sum()), len(cut), 1000 * gap))
+    if R22_SHELL_LIFT and len(hs_f):
+        out = dict(out, V=_r22_shell_lift(sk, V, out["N"], hs_f, HV, HF))
     # assemble: main's kept vertices in their order, then the head
     remap = -np.ones(nv, dtype=np.int64)
     remap[keep] = np.arange(int(keep.sum()))
