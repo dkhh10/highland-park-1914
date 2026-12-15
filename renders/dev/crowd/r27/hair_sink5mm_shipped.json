@@ -1,0 +1,99 @@
+{
+ "tool": "world/blender/diag_hair_r27.py",
+ "rows": [
+  {
+   "body": "b2",
+   "lod": 0,
+   "under": 41,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 41,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "place.heavy_part.unload.h35",
+    "t": 5.0,
+    "out": 1,
+    "most_mm": 2.59,
+    "verts": [
+     8492
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 8492,
+     "most_mm": 2.59,
+     "rest_mm": 0.0
+    }
+   ]
+  },
+  {
+   "body": "b2",
+   "lod": 1,
+   "under": 14,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b1",
+   "lod": 0,
+   "under": 46,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b1",
+   "lod": 1,
+   "under": 18,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 3,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "fasten.brace.bolt.h35",
+    "t": 9.6,
+    "out": 1,
+    "most_mm": 6.53,
+    "verts": [
+     155
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 155,
+     "most_mm": 6.53,
+     "rest_mm": 0.0
+    }
+   ]
+  },
+  {
+   "body": "b5",
+   "lod": 0,
+   "under": 28,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b5",
+   "lod": 1,
+   "under": 12,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  }
+ ]
+}
