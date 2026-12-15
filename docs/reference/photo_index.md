@@ -237,10 +237,16 @@ rope-hauled chassis assembly was found in a public-domain source (see Gaps), exc
 - **File:** `photos/S001_leaf161_chassis-line-north-of-tank-platform.jpg`.
 - **Caption:** "The chain is in place, but not stretched. Pile of mufflers at left hand."
 - **Date:** about February 1914. State B (empty).
-- **Shows:** the elevated rail line running away from the camera for the full depth of the
-  floor (about 30+ column bays visible as receding mushroom columns at left); a pyramid of
-  mufflers at left; stock bins, barrels and benches between the columns; far end bright
-  (windows). Floor: worn wood block or plank, oil-stained.
+- **Shows:** the elevated rail line running away from the camera toward a bright far end
+  (windows); one row of flared-capital columns at left, of which about five are distinct (four
+  measured at u 580-1057 on the S106 p.675 copy, plus a far-left one at u about 355,
+  `matched_cameras_slice2.md` 4.2) before they merge into the haze (corrected 2026-12-15:
+  ~~about 30+ column bays visible~~; from a camera at Y about 282-302 to the north end of the
+  John R building at Y about 767 (S106 p.20) there are at most about 24 bays of 20 ft); a pyramid of mufflers at left; stock
+  bins, barrels and benches between the columns. Floor: dark, oil-stained, mottled, no joints
+  resolved at the scan's resolution. Corrected 2026-12-15: ~~worn wood block or plank~~; the
+  plate does not show what the floor is made of, and the texts say concrete (S001 p.23, leaf 44;
+  S147 p.23, c.1916; dossier conflict C4, which takes concrete).
 - **Camera (superseded 2026-12-15, conflict C7, D114 ruling 3):** ~~just north of the tank
   platform, at the line's left side, lens about 1.5 m, tilt about 8 deg down, looking north along
   the line; strong one-point perspective, vanishing point near the right third; HFOV about 60 deg
@@ -376,8 +382,15 @@ rope-hauled chassis assembly was found in a public-domain source (see Gaps), exc
   sees under the chassis frames), looking back up the line at about 25 deg to its axis; tilt
   about 5 deg up; HFOV about 65 deg (about 28 mm equiv.; the strong size change of the wheels
   from foreground to background shows a short lens close to the subject). Light: even,
-  probably flash plus window light from the right rear. Compass: probably looking south (the
-  run-off is at the north end per S001 p.150), medium confidence. Overall confidence: medium-high.
+  probably flash plus window light from the right rear. Compass (corrected 2026-12-15, camera
+  C8, D107 ruling 4, D127 ruling 4): looking **downstream, north-west, about 45 deg west of
+  north** (heading about 316), from between Line No.1 and Line No.2 at about X 809.6, Y 546.7,
+  lens about 4.6 ft, HFOV about 63; roughly placed, not solved, medium for the position against
+  the column grid (`docs/research/matched_cameras_slice2.md` 4.3,
+  `docs/research/r017_camera_distance.md`). Superseded: ~~probably looking south (the run-off
+  is at the north end per S001 p.150), medium confidence~~; ~~about 1.0-1.2 m high~~ and
+  ~~looking back up the line~~ in the line above are superseded with it. Overall confidence:
+  medium-high for the plate's use, low-medium for the camera.
 - **Use:** **geometry and props** at the run-off end (chain, ramp, drive casing, columns,
   ceiling), chassis model detail. Excellent matched-camera candidate. **Quality 4.**
 
