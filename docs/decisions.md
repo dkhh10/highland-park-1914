@@ -6094,3 +6094,67 @@ documents only, merged).
    and its exit condition; the member itself stays (two plates
    show it, whatever it carried).
 4. No environment or machinery task follows from this entry.
+
+## D156: lighting pass 29 merged: reproduction blur from the sharpest interior edges; time exposure withdrawn; D153's frame-border figure and my 1 s ruling were both wrong (2026-12-16)
+
+**What failed.**
+1. D153 ruling 2 (1 s time exposure at R001 and R004). Built and
+   measured: at R001 7 of 8 unoccluded line men become translucent
+   doubled figures, against the plate's sharp men and one smeared
+   hand; the hand the document measured moves about 0 px in the
+   twin's clip. At R004 0 of 28 men change visibly. Withdrawn; the
+   mechanism removed from the code. Not replaced by a shorter time:
+   that would be choosing an exposure to match the plate (D082).
+   Open as a crowd fact: the twin's men move whole bodies within a
+   second where the plate's men hold still but for a hand.
+2. D153 ruling 1 as first built (sigma 3.06 per mille from the
+   frame border). The strips showed the render far softer than the
+   plate beside it. An automated search of each plate
+   (`06_interior_edges.mjs`, addendum A1 to
+   `photo_process_plates.md`) found clean interior steps three to
+   four times sharper than the frame border on every plate: 527
+   clean steps over the seven halftone copies, 1,221 on R001. The
+   research statement "no interior edge is sharper than its frame"
+   rested on one or two hand-picked edges per plate and is wrong.
+   I ruled on it without asking how many edges it rested on.
+
+**Rule (amends D153).** A blur cannot be wider than the sharpest
+edge the copy still shows. Per medium, sigma is the smaller of
+the frame-border figure and the figure from the 5th sharpest clean
+interior step (5th, to guard against specks), 10 to 90 % rise
+divided by 2.563.
+
+**Values (per mille of plate width).** Halftone page 0.750 (3rd to
+10th sharpest: 0.747 to 0.815); photographic print, R001, 0.273
+(0.270 to 0.285); R002 its own 2.122 (1.885 to 2.478: a 333 px
+inset whose interior steps are as sharp in page px as the others;
+the pooled figure would be below what the scan resolves); cameras
+with no plate: none. The unsourced lens softness stays withdrawn.
+
+**Caveats.** 18 of the 20 sharpest halftone steps lie within 10
+deg of a pixel axis (38 % of all clean steps do): scan compression
+may sharpen there. Off-axis only: 0.90. The sharpest steps are
+near what the scans can carry, so the true blur may be smaller.
+Both stated in the addendum; the rule as written is used.
+
+**Effect, as seen by me (all eight strips opened before the
+merge).** Small. The seven halftone renders are about as sharp as
+before, a little softer; R001 a little crisper, which shows the
+faceted faces more. The plates still differ from the renders in
+kind: deep shadow over most of the frame, dense clutter on the
+benches, men in a dark mass. This pass replaces an unsourced input
+by a measured one; it does not close that gap. Route 1 of the
+check 4 question, as I put it to Dennis, has now been tried: the
+part I expected most from (time exposure) failed, and the other
+is near neutral.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 875
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 115 assets, 0 fail; camera
+clearance OK (strict); check:ui 13/13, console errors 0 (23 of
+3190 frames over 100 ms incl. loads, 19 excl., max 233 ms: a crowd
+agent's Blender build was running; not a quiet figure, to be
+re-read in round 16); warm-hidden exit 0; check:photo curve 20/20,
+only the stale R108 points fail. No time-exposure code left in
+world.ts or main.tsx. Agent's figures: bundle +3,428 bytes; live
+pass and target counts unchanged; fixed-point ratios identical.
