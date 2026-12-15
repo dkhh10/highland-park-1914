@@ -44,8 +44,10 @@
           "env.johnR.sash.16x8_5_vent": 32,
           "env.wall.sash.16x8_5": 32,
           "env.johnR.platforms_B": 512,
-          "env.bldg.johnR.exterior": 512
+          "env.bldg.johnR.exterior": 512,
+          "env.bldg.johnR_fa.shafts": 512
         },
+        "shafts_why": "D128: the two west-wall shafts (env.bldg.johnR_fa.shafts, one unique instance in plant coordinates) take one 512-px rect, as the exterior: about 140 sq m of face, about 22 px/ft on the faces seen from the room. Added by the environment pass env-johnr-shafts; not yet baked.",
         "groundSashInRoom": 128,
         "why": "one rect per instance, as the shop's instance atlas (lightmapST per instance). The ground-storey sash inside the built extent get 128 px, the upper-storey and outside ones 32 px (seen from the street only, behind dark cards)"
       }
@@ -100,9 +102,9 @@
     "overrides": {
       "rule": "John R materials pass (D112 ruling 1): the room's own material slots where the shared ones are wrong. While an asset of a row is bound to the room's light set (world/src/chassisArea.ts), a glTF material named `from` resolves to the library slot `to` instead (world/src/lit/roomLight.ts roomMaterialAs, Lighting.bind). Slice 1 never binds through a room, so its output cannot change. The same texture fetches per fragment as the shared slot (albedo, normal, ORM); the new slots' textures are new bytes (assets/tex/index.json). The bake (light_johnr.py bind_bake_materials) still binds the shared names: a rebake must apply this list first (not implemented; no rebake in this pass, reason in the table below).",
       "list": [
-        { "from": "mat.wood_raw", "to": "mat.johnr.timber", "assets": ["env.johnR.platforms_B", "prop.chassis.wheel_rack"], "why": "raw structural timber read as orange oiled hardwood (mat.wood_raw is mat.mach.oiled_wood x 1.4)" },
+        { "from": "mat.wood_raw", "to": "mat.johnr.timber", "assets": ["env.johnR.platforms_B", "prop.chassis.wheel_rack", "env.bldg.johnR_fa.shafts"], "why": "raw structural timber read as orange oiled hardwood (mat.wood_raw is mat.mach.oiled_wood x 1.4)" },
         { "from": "mat.wood_oiled", "to": "mat.johnr.timber", "assets": ["mach.chassis.platform.bent", "mach.chassis.platform.deck", "mach.chassis.side_track", "mach.chassis.radiator_platform", "mach.chassis.radiator_platform.narrow"], "why": "bents, decks, side-track woodwork and radiator platforms are the same sawn timber, handled, not oil-soaked; the motor trucks and the wooden parts of the chassis (wheels, steering wheel, dash) keep their own materials" },
-        { "from": "mat.env.paint_white", "to": "mat.johnr.lining_white", "assets": ["env.bldg.johnR_fa.shell"], "why": "the west lining's 1-m texture repeat reads as wallpaper over 440 ft; the columns keep mat.env.paint_white" }
+        { "from": "mat.env.paint_white", "to": "mat.johnr.lining_white", "assets": ["env.bldg.johnR_fa.shell", "env.bldg.johnR_fa.shafts"], "why": "the west lining's 1-m texture repeat reads as wallpaper over 440 ft; the columns keep mat.env.paint_white" }
       ]
     },
     "table": [

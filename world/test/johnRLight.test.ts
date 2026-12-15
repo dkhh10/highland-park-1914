@@ -43,6 +43,22 @@ describe('John R light set', () => {
     expect(checkRoomBake(meta, changed).ok).toBe(false);
   });
 
+  it('refuses the bake when a placed room asset is missing from its record (light pass 27)', () => {
+    const loaded: Record<string, string> = {};
+    for (const [id, rec] of Object.entries(meta.assets)) loaded[id] = rec.sha256;
+    // the shipped bake records every fabric asset the scene places
+    expect(checkRoomBake(meta, loaded, Object.keys(fabric.assets))).toEqual({ ok: true, reasons: [] });
+    // an asset the scene places but the bake never saw: refused, named in the reason
+    const r = checkRoomBake(meta, loaded, [...Object.keys(fabric.assets), 'env.johnR.not_in_bake']);
+    expect(r.ok).toBe(false);
+    expect(r.reasons.join(' ')).toContain('env.johnR.not_in_bake');
+    // a record without one of the placed assets (the D128 case: shafts added after the bake)
+    const { ['env.johnR.column']: _dropped, ...fewer } = meta.assets;
+    const r2 = checkRoomBake({ ...meta, assets: fewer }, loaded, Object.keys(fabric.assets));
+    expect(r2.ok).toBe(false);
+    expect(r2.reasons[0]).toMatch(/no recorded hash for 1 of \d+ room assets \(not in the bake\): env\.johnR\.column/);
+  });
+
   it('ships the probe grid at the size its record states, and the atlases it names', () => {
     const p = meta.probes;
     expect(statSync(repo(p.file)).size).toBe(p.dims[0] * p.dims[1] * p.dims[2] * 6 * 4);

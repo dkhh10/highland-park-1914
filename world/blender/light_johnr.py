@@ -409,7 +409,7 @@ def main():
     if PART == "floor":
         write_mask_png(mask, os.path.join(BUILD, f"{NAME}.floor_mask.png"))
     shell = split_shell(src["env.bldg.johnR_fa.shell"])
-    unique = {"env.bldg.johnR_fa.shell", "env.bldg.johnR.exterior", "env.johnR.platforms_B"}
+    unique = {"env.bldg.johnR_fa.shell", "env.bldg.johnR.exterior", "env.johnR.platforms_B", "env.bldg.johnR_fa.shafts"}
     W, H = BS["atlases"]["inst"]["px"]
     inst_assets = [a for a in BS["atlases"]["inst"]["texelsPerInstance"]]
     sizes = {a: [rect_size(a, t) for t in SCENE["fabric"][a]] for a in inst_assets}

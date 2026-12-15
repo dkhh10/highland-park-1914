@@ -94,9 +94,15 @@ export function roomSkyWeight(spec: RoomSpec, Zft: number): number {
 /**
  * Does the room bake belong to the loaded assets? Every fabric asset of the bake record must be
  * loaded with the SHA-256 the bake recorded (as bakeCheck.ts for the shop). `loaded`: id -> SHA-256.
+ * Light pass 27: `expected` lists the fabric assets the scene places (the room's lightmapped set);
+ * one that the bake does not record was not in the bake, so the bake is refused as a whole (as the
+ * shop's bake is refused for an asset without a recorded hash) instead of passing while that asset
+ * is drawn on the probes alone.
  */
-export function checkRoomBake(meta: RoomLightmapMeta, loaded: Record<string, string | null>): { ok: boolean; reasons: string[] } {
+export function checkRoomBake(meta: RoomLightmapMeta, loaded: Record<string, string | null>, expected: readonly string[] = []): { ok: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  const absent = [...new Set(expected)].filter((id) => !meta.assets?.[id]);
+  if (absent.length) reasons.push(`no recorded hash for ${absent.length} of ${new Set([...expected, ...Object.keys(meta.assets ?? {})]).size} room assets (not in the bake): ${absent.join(", ")}`);
   for (const [id, rec] of Object.entries(meta.assets ?? {})) {
     const have = loaded[id];
     if (have === undefined) reasons.push(`${id} not loaded`);

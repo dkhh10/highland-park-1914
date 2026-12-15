@@ -1515,6 +1515,53 @@
       "lodNote": "lod2 is 47 % of lod0 (206 of 442 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
     },
     {
+      "id": "env.bldg.johnR_fa.shafts",
+      "file": "assets/env/env.bldg.johnR_fa.shafts.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          226.329,
+          0,
+          -186.233
+        ],
+        "max": [
+          232.41,
+          3.658,
+          -118.567
+        ]
+      },
+      "triangles": [
+        68
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 8956,
+      "notes": "D128: the two shafts against the inside of the John R west wall that lie in the built room, X 742.5-762.5 at Y 389-410 and 588-611 (S106 v.47 p.20 ground plan and S001 leaf 47 second floor plan, both dated 20 Feb 1914; +-5 ft; plant.json finalAssembly.westShafts). Floor to the 12-ft soffit. Estimates: whitewashed brick faced as the west lining (dark dado to 3 ft), one 6 x 8-ft opening on the east face at the centre of the south cell, closed by a plain timber door 0.5 ft into the reveal. What they are (elevator, stair, chute) is not stated in any source: no elevator, stair or machinery is modelled. No plate shows them. lod0 only; float positions.",
+      "lightmapUV2": {
+        "atlasPx": 512,
+        "islands": 16,
+        "texelsPerMetre": 25.45,
+        "uvCoverage": 0.6639,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 10,
+        "pass": true,
+        "baked": false
+      }
+    },
+    {
       "id": "env.shop.column",
       "file": "assets/env/env.shop.column.glb",
       "class": "env",

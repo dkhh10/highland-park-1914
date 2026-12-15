@@ -99,4 +99,24 @@ describe("walk area", () => {
       expect(Math.hypot(x - c.x, z - c.z)).toBeGreaterThanOrEqual(c.r + 0.3 - 1e-9);
     }
   });
+  it("D128: he cannot walk into a west-wall shaft, but walks the west bay between them and round them", () => {
+    expect(d.westShafts).toHaveLength(2);
+    for (const q of d.westShafts) {
+      const yc = (q.Y[0] + q.Y[1]) / 2;
+      // walking west at the shaft's middle: stopped at its east face
+      let p = W(q.X[1] + 10, yc);
+      for (let X = q.X[1] + 10; X >= d.westWallInner; X -= 0.25) p = resolveWalk(W(X, yc)[0], p[1], area, 0.3, p);
+      expect(P(p).X).toBeGreaterThanOrEqual(q.X[1] + 0.3 / FT - 1e-6);
+      // walking north along the west bay towards the shaft: stopped at its south face
+      const xw = (d.westWallInner + q.X[1]) / 2;
+      let r = W(xw, q.Y[0] - 10);
+      for (let Y = q.Y[0] - 10; Y <= yc; Y += 0.25) r = resolveWalk(r[0], W(0, Y)[1], area, 0.3, r);
+      expect(P(r).Y).toBeLessThanOrEqual(q.Y[0] - 0.3 / FT + 1e-6);
+      // a teleport into the shaft lands outside it
+      const t = P(resolveWalk(...W(xw, yc), area, 0.3));
+      expect(t.X > q.X[1] || t.Y < q.Y[0] || t.Y > q.Y[1]).toBe(true);
+    }
+    // the bay west of the column row between the shafts is still floor
+    expect(P(resolveWalk(...W(750, 500), area, 0.3))).toEqual({ X: expect.closeTo(750, 6), Y: expect.closeTo(500, 6) });
+  });
 });

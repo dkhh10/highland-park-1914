@@ -74,6 +74,9 @@ const rectFt = (X: [number, number], Y: [number, number]): Rect => ({ min: [X[0]
 /** Depth of the walkable apron on John R Street outside door D (ft): an estimate, a short step out of the door. */
 export const DOOR_D_APRON_FT = 20;
 
+/** Overlap (ft) of the west-bay floor strips with the floor east of the shafts: more than a body's width. */
+export const SHAFT_STRIP_OVERLAP_FT = 4;
+
 /**
  * The John R Final Assembly room as a walk area:
  * - the floor between the west lining's inner face and the east wall's inner face, over the built
@@ -83,17 +86,35 @@ export const DOOR_D_APRON_FT = 20;
  *   facade bay. The plan shows the door and the street; nothing walkable joins that street to the
  *   machine shop yet, and no opening between the shop and the room is known (plant.json westWall,
  *   gap G3), so this is no route from the shop: the room is still reached by "Go to";
+ * - D128: not inside the two west-wall shafts (closed enclosures; johnR.ts derived westShafts);
  * - every interior column as a circle around its chamfered square shaft (radius to the chamfer's
  *   ends: hypot(shaft/2, shaft/2 - chamfer); plant.json finalAssembly.column.shaft, an estimate).
  */
 export function johnRWalkArea(
-  d: { rowsX: number[]; rowsY: number[]; builtExtent: { Y: [number, number] }; eastWallInner: number; eastWallThickness: number; westWallInner: number; door: { Y: [number, number] }; doorBay: [number, number] },
+  d: {
+    rowsX: number[]; rowsY: number[]; builtExtent: { Y: [number, number] }; eastWallInner: number; eastWallThickness: number; westWallInner: number;
+    door: { Y: [number, number] }; doorBay: [number, number]; westShafts?: { X: [number, number]; Y: [number, number] }[];
+  },
   shaftIn: number,
   chamferIn: number,
 ): WalkArea {
   const facade = d.eastWallInner + d.eastWallThickness;
+  // D128: the west-wall shafts are closed; the floor is the strip east of them over the whole room, plus the
+  // west bay between them (each strip overlapping the east one by SHAFT_STRIP_OVERLAP_FT, more than a body)
+  const sh = [...(d.westShafts ?? [])].sort((a, b) => a.Y[0] - b.Y[0]);
+  const floor: Rect[] = [];
+  if (!sh.length) floor.push(rectFt([d.westWallInner, d.eastWallInner], d.builtExtent.Y));
+  else {
+    const xs = Math.max(...sh.map((q) => q.X[1]));
+    floor.push(rectFt([xs, d.eastWallInner], d.builtExtent.Y));
+    let y = d.builtExtent.Y[0];
+    for (const q of [...sh, { X: [0, 0] as [number, number], Y: [d.builtExtent.Y[1], d.builtExtent.Y[1]] as [number, number] }]) {
+      if (q.Y[0] > y) floor.push(rectFt([d.westWallInner, xs + SHAFT_STRIP_OVERLAP_FT], [y, q.Y[0]]));
+      y = Math.max(y, q.Y[1]);
+    }
+  }
   const rects: Rect[] = [
-    rectFt([d.westWallInner, d.eastWallInner], d.builtExtent.Y),
+    ...floor,
     // the doorway: 2 ft into the room to 2 ft onto the street, so it overlaps both by more than a body
     rectFt([d.eastWallInner - 2, facade + 2], d.door.Y),
     rectFt([facade, facade + DOOR_D_APRON_FT], d.doorBay),
