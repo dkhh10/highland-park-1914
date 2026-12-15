@@ -1510,7 +1510,10 @@ leaf 133), both PD. Positions are through the committed `world/cameras/R112.json
     an 8 in post; R004's member A gives about 2-4 in. 6 in is the low end of R112's range and the
     nearest it comes to R004's reading; a pale object in a flash exposure blooms wider (D145's
     reason, not a measurement).
-  - Colour: pale (the document's word); the library's light paint slot `mat.env.paint_white`.
+  - Material: `mat.mach.sheet_steel` (black sheet iron, albedo 0.30, with grime), the same slot
+    as the pass-8 duct body (`mach.bg.duct_run`). The documents' "pale" is read under R112's
+    flash, which prints any near overhead object pale; it is not a paint reading, and nothing is
+    set to a plate brightness (D082). `estimate`: what such a run was in a 1914 shop.
     Section round (D145); pipe or round duct not determinable.
   - Hanger: none is resolved in either plate. One flat strap to the bottom flange of the girder
     on row Y 141.5, where the run passes 0.2 ft under it, is an `estimate`.
@@ -1519,6 +1522,12 @@ leaf 133), both PD. Positions are through the committed `world/cameras/R112.json
   slot 8 ft), not a source; R004's plate shows straight members and no disc where it projects
   (`r004_camera_resolve.md` section 5, corner pulleys; D144 ruling 3). The hash, the seed and
   the laid-out instance set are unchanged; only its drawing is skipped.
+- **Hung-shaft pulley d24 `far.far_line_bay_shafting.05` at (583.731, 149.556) not drawn** (same
+  list, layer "dressing"). An undriven 24 in filler pulley from the seeded slot order of
+  `make_background.ts` section 10, no source, no belt or machine on it. The sourced member above
+  passes through its rim; R112's plate shows the band ending cleanly on top of the post with no
+  disc (`r112_camera_resolve.md` section 4; D145 ruling 3). The dressing file and its seeds are
+  unchanged.
 
 Confidence for all: low.
 

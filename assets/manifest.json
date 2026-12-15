@@ -3227,7 +3227,7 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.env.paint_white"
+        "mat.mach.sheet_steel"
       ],
       "footprint_ft": [
         0,
@@ -3236,8 +3236,8 @@
         0.27
       ],
       "height_ft": 10,
-      "bytes": 11084,
-      "notes": "Machinery pass 28 (D145 ruling 3; docs/research/r112_camera_resolve.md sections 4-6): one level round member, 6 in diameter (estimate, low: the low end of R112's 7.5-10.4 in band/post reading, nearest R004's 2-4 in), underside 9.3 ft, 11.59 ft long, on the line common to R112's band (S001 p.107 lower) and R004's member A (S001 p.110 lower) under both committed cameras, bearing 125.2 deg; drawn only over the run the two plates show (R112 band end over the post to R004's member A at u 20). Pale (the document's word): the light paint slot mat.env.paint_white. One flat strap to the girder bottom flange on row Y 141.5 (hangers not determinable in either plate; estimate). Pipe or round duct: not determinable. Background layer (D014): not simulated. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "bytes": 11104,
+      "notes": "Machinery pass 28 (D145 ruling 3; docs/research/r112_camera_resolve.md sections 4-6): one level round member, 6 in diameter (estimate, low: the low end of R112's 7.5-10.4 in band/post reading, nearest R004's 2-4 in), underside 9.3 ft, 11.59 ft long, on the line common to R112's band (S001 p.107 lower) and R004's member A (S001 p.110 lower) under both committed cameras, bearing 125.2 deg; drawn only over the run the two plates show (R112 band end over the post to R004's member A at u 20). Material mat.mach.sheet_steel (black sheet iron with grime, the pass-8 duct body slot): the documents' pale is a flash-exposure reading, not paint. One flat strap to the girder bottom flange on row Y 141.5 (hangers not determinable in either plate; estimate). Pipe or round duct: not determinable. Background layer (D014): not simulated. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 3,

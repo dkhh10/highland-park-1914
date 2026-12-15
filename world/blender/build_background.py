@@ -1779,13 +1779,16 @@ def duct_ns(lod):
 # range comes to R004's 2-4 in), underside 9.3 ft, on the line common to R112's band and R004's member A under both
 # committed cameras (bearing 125.2 deg; renders/dev/mach/pass28/scripts/line.mjs re-runs the document's triangulation). Its length is
 # the seen run only: from R112's band end over the post (u 466) to the south-east end R004 shows (member A at u 20);
-# not extended beyond either plate. Pale (the document's word; nature pipe or round duct n.d.): the library's light
-# paint slot, no new material or texture. Hangers are n.d. in both plates; one flat strap where the run passes
+# not extended beyond either plate. Material: the documents' "pale" is a flash-exposure reading (any near overhead
+# object prints pale under the flash), not a paint reading, so the member is what such a run was in a 1914 shop:
+# black sheet-iron pipe or round duct with shop grime, the same slot as the pass-8 duct body (mach.bg.duct_run, SHEET
+# mat.mach.sheet_steel), so the two read as the same kind of object (coordinator, machinery pass 28 review); no new
+# material or texture. Pipe or round duct: n.d. Hangers are n.d. in both plates; one flat strap where the run passes
 # 0.2 ft under the bottom flange of the girder on row Y 141.5 (BE.G_UNDER, 10 ft) is an estimate. The origin is the
 # south-east end (the layer's origins stay off the magneto line envelope, background.test.ts), "strap_x" is measured
 # from it.
 R112_MEMBER = {"L": 11.588, "d_in": 6.0, "under": 9.3, "strap_x": 0.234}
-PALE = "mat.env.paint_white"
+R112_MAT = SHEET
 
 
 def pipe_6in_r112(lod):
@@ -1799,11 +1802,11 @@ def pipe_6in_r112(lod):
     r = M["d_in"] / 24.0
     z = M["under"] + r
     n = {0: 16, 1: 10, 2: 6}[lod]
-    cyl_axis(mb, (0.0, 0.0, z), (M["L"], 0.0, z), r, n, PALE, caps=True)
+    cyl_axis(mb, (0.0, 0.0, z), (M["L"], 0.0, z), r, n, R112_MAT, caps=True)
     if lod < 2:
         x = M["strap_x"]
-        mb.box(x - 0.05, x + 0.05, -0.02, 0.02, z + r - 0.02, BE.G_UNDER, PALE)                 # strap to the flange
-        mb.box(x - 0.05, x + 0.05, -r - 0.02, r + 0.02, z + r - 0.01, z + r + 0.02, PALE)       # saddle over the top
+        mb.box(x - 0.05, x + 0.05, -0.02, 0.02, z + r - 0.02, BE.G_UNDER, R112_MAT)                 # strap to the flange
+        mb.box(x - 0.05, x + 0.05, -r - 0.02, r + 0.02, z + r - 0.01, z + r + 0.02, R112_MAT)       # saddle over the top
     return mb
 
 

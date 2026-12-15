@@ -247,6 +247,8 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
         const left = farLeft.get(k) ?? 0;
         if (left > 0) farLeft.set(k, left - 1);
         if (left > 0) farN++;
+        // ENV_DRAW_EXCLUSIONS (instances.ts), dressing layer: laid out (and matched to its far.* placement), not drawn
+        if (isEnvDrawExcluded(id, i, "dressing")) continue;
         set.add(instanceMatrix(i, m), undefined, undefined, left > 0);
       }
       out.push({ tag, set });
