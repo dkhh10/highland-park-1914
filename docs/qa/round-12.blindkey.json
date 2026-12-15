@@ -1,0 +1,327 @@
+{
+  "schema": "hp-blind-key/2",
+  "round": 12,
+  "note": "The answer key of the blind test. The viewer must not open this file before the picks are written into round-NN.visual.json.",
+  "pairs": [
+    {
+      "pair": "P01",
+      "real": "right",
+      "photo": "R111",
+      "photoFile": "docs/reference/photos/S001_leaf130_piston-rod-north-bench-two-views.jpg",
+      "photoSha256": "ea4f26af395da44477ea4c7e4c4d5823c5e40118aa7f44a2dc2503eb6a6ee180",
+      "photoCrop": [
+        97,
+        155,
+        755,
+        521
+      ],
+      "plan": {
+        "photoCrop": [
+          97,
+          155,
+          755,
+          521
+        ],
+        "photoRect": [
+          97,
+          155,
+          755,
+          521
+        ],
+        "renderRect": [
+          0.07677543186173352,
+          0,
+          1599.8464491362765,
+          1104
+        ],
+        "outW": 377,
+        "outH": 260,
+        "aspect": 1.4491362763915547,
+        "photoDownscale": 2.003846153846154,
+        "renderDownscale": 4.246153846153846
+      },
+      "render": "renders/round-12/R111_B_t1800_photo1914.png",
+      "renderSha256": "d0b113bea65b7bd4a26caec7a931a104b880199abe786a11a325b3b81b3e4066"
+    },
+    {
+      "pair": "P02",
+      "real": "left",
+      "photo": "R112",
+      "photoFile": "docs/reference/photos/S001_leaf130_piston-rod-north-bench-two-views.jpg",
+      "photoSha256": "ea4f26af395da44477ea4c7e4c4d5823c5e40118aa7f44a2dc2503eb6a6ee180",
+      "photoCrop": [
+        98,
+        751,
+        754,
+        506
+      ],
+      "plan": {
+        "photoCrop": [
+          98,
+          751,
+          754,
+          506
+        ],
+        "photoRect": [
+          98.09124767225325,
+          751,
+          753.8175046554935,
+          506
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          1074
+        ],
+        "outW": 377,
+        "outH": 253,
+        "aspect": 1.48975791433892,
+        "photoDownscale": 2,
+        "renderDownscale": 4.24505928853755
+      },
+      "render": "renders/round-12/R112_B_t1800_photo1914.png",
+      "renderSha256": "4ab0645ebb36820141815e49031d34e0edb52146c0282b333a8447c24b02922a"
+    },
+    {
+      "pair": "P03",
+      "real": "left",
+      "photo": "R110",
+      "photoFile": "docs/reference/photos/S001_leaf128_piston-rod-bench-south-looking-east.jpg",
+      "photoSha256": "9011b1ffe905c4b8fa66b0d54a1e84a08fdab22c04ede946a4fba13ad84ff753",
+      "photoCrop": [
+        107,
+        754,
+        754,
+        498
+      ],
+      "plan": {
+        "photoCrop": [
+          107,
+          754,
+          754,
+          498
+        ],
+        "photoRect": [
+          107.08420056764425,
+          754,
+          753.8315988647115,
+          498
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          1057
+        ],
+        "outW": 377,
+        "outH": 249,
+        "aspect": 1.5137180700094608,
+        "photoDownscale": 2,
+        "renderDownscale": 4.244979919678715
+      },
+      "render": "renders/round-12/R110_B_t1800_photo1914.png",
+      "renderSha256": "edbf8b5e0490c146e5cbd250c823b5c319aa705e6ecde8faf8ed42744c56a0f7"
+    },
+    {
+      "pair": "P04",
+      "real": "left",
+      "photo": "R108",
+      "photoFile": "docs/reference/photos/S001_leaf040_magneto-team-work.jpg",
+      "photoSha256": "7483ecfb8f57ec9478a5579ca8b378ecda6219b4949fdde758ba94d63ed08256",
+      "photoCrop": [
+        74,
+        614,
+        774,
+        614
+      ],
+      "plan": {
+        "photoCrop": [
+          74,
+          614,
+          774,
+          614
+        ],
+        "photoRect": [
+          74.22834645669292,
+          614,
+          773.5433070866142,
+          614
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          1270
+        ],
+        "outW": 387,
+        "outH": 307,
+        "aspect": 1.2598425196850394,
+        "photoDownscale": 2,
+        "renderDownscale": 4.136807817589577
+      },
+      "render": "renders/round-12/R108_A_t1800_photo1914.png",
+      "renderSha256": "acc9ee109ded0f82e1063baf6ab508f28b8283e893230419a8401bcf09ecbdba"
+    },
+    {
+      "pair": "P05",
+      "real": "left",
+      "photo": "R002",
+      "photoFile": "docs/reference/photos/S001_leaf132_magneto-line-west-end.jpg",
+      "photoSha256": "d5fe4a9af8a103fb15395498e0b72e15718ad044c6428518a426b0114dda46ff",
+      "photoCrop": [
+        464,
+        438,
+        321,
+        397
+      ],
+      "plan": {
+        "photoCrop": [
+          464,
+          438,
+          321,
+          397
+        ],
+        "photoRect": [
+          464,
+          438,
+          321,
+          397
+        ],
+        "renderRect": [
+          0.3299748110831615,
+          0,
+          1599.3400503778337,
+          1978
+        ],
+        "outW": 160,
+        "outH": 198,
+        "aspect": 0.8085642317380353,
+        "photoDownscale": 2.005050505050505,
+        "renderDownscale": 9.98989898989899
+      },
+      "render": "renders/round-12/R002_B_t1800_photo1914.png",
+      "renderSha256": "3fea570135d0b09f630701533fecdaaac04ee06a989a950e2c88be28228ee856"
+    },
+    {
+      "pair": "P06",
+      "real": "left",
+      "photo": "R001",
+      "photoFile": "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg",
+      "photoSha256": "b2cdfb44b228f0921503456cc4f6209e0c86483295bb0f8944ade8e705322562",
+      "photoCrop": [
+        0,
+        0,
+        3916,
+        2826
+      ],
+      "plan": {
+        "photoCrop": [
+          0,
+          0,
+          3916,
+          2826
+        ],
+        "photoRect": [
+          0,
+          0,
+          3916,
+          2826
+        ],
+        "renderRect": [
+          0.44869072894550754,
+          0,
+          1599.102618542109,
+          1154
+        ],
+        "outW": 800,
+        "outH": 577,
+        "aspect": 1.3857041755130928,
+        "photoDownscale": 4.897746967071058,
+        "renderDownscale": 2
+      },
+      "render": "renders/round-12/R001_A_t1800_photo1914.png",
+      "renderSha256": "fdfc3dc39ed619b39966fad43d5da51ab336f810881a3662a24e2a5c05b46f84"
+    },
+    {
+      "pair": "P07",
+      "real": "right",
+      "photo": "R003",
+      "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+      "photoSha256": "761a0d301d18c03ebdd75006f147e7fc30af1455708030b1a8b3a49961685bf6",
+      "photoCrop": [
+        141,
+        210,
+        684,
+        366
+      ],
+      "plan": {
+        "photoCrop": [
+          141,
+          210,
+          684,
+          366
+        ],
+        "photoRect": [
+          141,
+          210,
+          684,
+          366
+        ],
+        "renderRect": [
+          0.13114754098353387,
+          0,
+          1599.737704918033,
+          856
+        ],
+        "outW": 342,
+        "outH": 183,
+        "aspect": 1.8688524590163935,
+        "photoDownscale": 2,
+        "renderDownscale": 4.6775956284153
+      },
+      "render": "renders/round-12/R003_B_t1800_photo1914.png",
+      "renderSha256": "64a94f63ea5317b51de728646e93cdfefa50a776e7824f558c99dcd411a2d5ea"
+    },
+    {
+      "pair": "P08",
+      "real": "right",
+      "photo": "R004",
+      "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+      "photoSha256": "761a0d301d18c03ebdd75006f147e7fc30af1455708030b1a8b3a49961685bf6",
+      "photoCrop": [
+        142,
+        840,
+        678,
+        358
+      ],
+      "plan": {
+        "photoCrop": [
+          142,
+          840,
+          678,
+          358
+        ],
+        "photoRect": [
+          142.0650887573965,
+          840,
+          677.869822485207,
+          357.99999999999994
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          845
+        ],
+        "outW": 337,
+        "outH": 178,
+        "aspect": 1.893491124260355,
+        "photoDownscale": 2.0112359550561796,
+        "renderDownscale": 4.747191011235955
+      },
+      "render": "renders/round-12/R004_B_t1800_photo1914.png",
+      "renderSha256": "a8ab7a958d438eca100103063c903c38cfdef9ca44f5020f6d8e8810a67295b7"
+    }
+  ]
+}

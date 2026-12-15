@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 12,
+ "critic": "QA critic, Opus 5.5, 2026-12-15; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-12/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Tone against the plate (tone_stats, same measure as rounds 09 to 11): frame 1.78 -> 1.49, top 0.85 -> 0.69, bottom 4.84 -> 3.93. The floor and lower half still print light grey planks where the plate is near black, so the order of tones is still inverted (D087); lighting holds at 1.5. People: the new head (D119) gives the leading men modelled eyes, lids, nose and darker skin; the round-11 doll face is gone, but the leading man now looks sideways with wide, white-ringed eyes, a startled stare that the plate's men do not have (renders/round-12/critic/R001_near_men_r11_r12.jpg). His sleeve is still one fold-free white shape, his apron a pale crumpled sheet with a spike at the left; same cap shape and lean down the row. People held at 1.5: faces better, stare new."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-12/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Lighting up: frame 2.33 -> 0.97 of the plate, bottom 2.38 -> 0.90; the room is now a dark room like the plate. Composition as round 11 (X-braced stand with a flywheel, large wheel at the right). Plank floor still reads as clean planks with pale specks; men spaced, one at the stand."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-12/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Lighting up: frame 2.42 -> 1.15, near field 2.93 -> 1.40. State B now in shirt sleeves and braces (D096/D099): the near men are seen from behind with identical crossed braces and the same straight back; the plate shows men facing the camera in hanging aprons. Flywheel rims still the brightest shapes."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-12/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Closest plate in tone, slightly closer still: frame 1.15 -> 1.06. The stacks right of centre that print pale on the plate (and pale in round 11) now print dark; roof still a regular empty grid with a row of domed lamps where the plate shows a dark tangle. Unchanged otherwise."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-12/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Largest gain of the round. Round 11's white heap of cut-out hands and caps is gone: the near men are dark-coated, with modelled faces and eyes, and can be followed one by one (renders/round-12/critic/R108_near_men_r11_r12.jpg). Frame 1.51 -> 0.66 of the plate (now darker than the plate; D095 ruling 1, not corrected). Still wrong: arms of the second man pass across the first man's body, fingers splay into claws, eyes read as pale rings on two men (D119 2c), and the fourth man shows a pale open-chested torso. The plate's first man is a single dark checked coat with a moustache; the render's first two men are crowded within about 2 m of the lens (D068 camera, fixed points stale)."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-12/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Lighting up: frame 1.98 -> 1.10, near field 1.70 -> 0.94; near faces are no longer flash-burnt. The trough down the bench now carries a row of pale hexagonal pieces; the bench's left part reads sparser than round 11. Near men still smooth and in one lean."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-12/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Lighting up from the round-11 low: frame 5.84 -> 2.18, bottom 7.49 -> 2.84; still the plate furthest from its photograph and still pale against the darkest plate of the set. The near man is still the brightest thing in the frame, but now a shirt with braces, an ear and a modelled back rather than a featureless mannequin. A pale, torso-like figure left of centre in the back row reads as a bare back. Bench load sparse against a packed plate."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-12/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Lighting up: frame 2.97 -> 1.01, near field 4.08 -> 1.49. Near man: shirt, braces and ear read; still the brightest shape, and his right forearm is still not visible at his side. A pale, bare-looking torso in the back row (left of centre). Roof shafting and belt drops read well."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-12/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 12; before picking had opened only renders/round-12/blind/P01..P08.png (no round-12 or earlier render, no reference photo file, no progress snapshot, no renders/dev file, not pairs.json, not the key); no tone statistics run before the picks; had read round-11.md (with its picks and per-view notes), round-11.visual.json, status.md last blocks and D063, D093, D102, D108-D119 describing the renders in words and figures; picks recorded in docs/qa/round-12.picks.md and committed (591db31) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. P05 leaned on round 11's words for the R002 pair.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "right",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P03",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P04",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P05",
+    "pick": "left",
+    "confidence": 0.85
+   },
+   {
+    "pair": "P06",
+    "pick": "left",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P07",
+    "pick": "right",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P08",
+    "pick": "right",
+    "confidence": 0.92
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-12/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Floor now reads as plank colour with a dark band under the line (light pass 22 removed the grey sheen); faces modelled. Two dark boxes still in the aisle (seventh round). Men in one bent stance along the line. Held."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-12/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Clone row: every man in the same wide-legged crouch. New head defects at this distance: a dark diamond-shaped mark on the neck behind the ear on at least three men, thin black slivers projecting from cap brims, sharp polygonal sideburns (renders/round-12/critic/W02_necks.jpg). Shoes read as socks with toes. Held at 1.5."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-12/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "The pale X on every jacket (round 11) is no longer visible. A hanging cloth beside the line is a square of blotchy low-resolution texture. One back-row man in white with a black tie-like mark. Clone row at the line. Held."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-12/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Foreground platform is a bright orange board with large swirling grain that reads as modern plywood (renders/round-12/critic/W04_platform.jpg). The line's men merge into one dark mass of overlapping coats. Held."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-12/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "People up: faces read as faces now (modelled eyes, lids, noses, varied skin), and the round-11 lid outlines and lip notch are gone (renders/round-12/critic/W05_faces.jpg, close pose renders/round-12/critic/close/w05fwd_r11_r12.jpg). Still wrong: a pale vertical streak across the nose and cheek of the top-left man (seam or texture), some faces smeared at the mouth, hands with dark pointed tips that read as talons, caps sinking into foreheads at the front of the row."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-12/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "As round 11. Floor shows soft dark blotches that read as stains or cloud shadows. Held."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-12/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Near man's face modelled; cream-shirted man at the right edge has a sharp polygonal hairline; shoes read as socks with toes. Held."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-12/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Shoes read as dark socks with modelled toes (renders/round-12/critic/W08_feet.jpg). No pale X at the chest. Held."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-12/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "As round 11. Held."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-12/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "A hanging cloth in the centre is a smeared low-resolution texture; near man's cap floats wide over a polygonal head. Held."
+  }
+ ]
+}

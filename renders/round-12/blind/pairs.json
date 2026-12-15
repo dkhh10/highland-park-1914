@@ -1,0 +1,53 @@
+{
+  "schema": "hp-blind-pairs/2",
+  "round": 12,
+  "createdAt": "2026-12-15T02:12:29.855Z",
+  "mode": "photo1914",
+  "minDownscale": 2,
+  "notPaired": [],
+  "note": "Each image shows a period photograph and a render side by side, in random order, unlabeled. Name the real one (left or right) with a confidence from 0.5 to 1 in blind.picks of docs/qa/round-NN.visual.json. Do not open the key file.",
+  "pairs": [
+    {
+      "pair": "P01",
+      "image": "renders/round-12/blind/P01.png",
+      "sha256": "7c50591f2f8f8617ef4705edc8e99f6de559cfeb38d44e0636eecb30c1608b39"
+    },
+    {
+      "pair": "P02",
+      "image": "renders/round-12/blind/P02.png",
+      "sha256": "96ba8745b0a2dd2a16e262c30d581537fc4850003d78696f355cfdf73c112f55"
+    },
+    {
+      "pair": "P03",
+      "image": "renders/round-12/blind/P03.png",
+      "sha256": "c3aa6fdf65bda757e776a472cb09270cb7c247abd421901cc1d2a6f4fc50363e"
+    },
+    {
+      "pair": "P04",
+      "image": "renders/round-12/blind/P04.png",
+      "sha256": "2512391ec2824140b15cf51bb0316f615b8230c15ebae85341b4b88601a60add"
+    },
+    {
+      "pair": "P05",
+      "image": "renders/round-12/blind/P05.png",
+      "sha256": "f1f2985f2cbd6eace3eb3b8e9799e8daee2426c8666ff99b50e92b603097fce5"
+    },
+    {
+      "pair": "P06",
+      "image": "renders/round-12/blind/P06.png",
+      "sha256": "e476b3f65f4f6b59fdf3a7dfef50c7dedeed6c75c7ceb39d38dc1ddafe2a0c28"
+    },
+    {
+      "pair": "P07",
+      "image": "renders/round-12/blind/P07.png",
+      "sha256": "7659a120726af60ecc46a18e811871eb42ca1c2ae1438cb8aaca1a721c9325b4"
+    },
+    {
+      "pair": "P08",
+      "image": "renders/round-12/blind/P08.png",
+      "sha256": "689b980175c5d30e2be5fe79f861c9802f942f84ee21a2cfbc260531c4a22307"
+    }
+  ],
+  "keyFile": "docs/qa/round-12.blindkey.json",
+  "keySha256": "939783b36997c1b89c885a1544c6afa4966c3222fdd6a2a894e4eb6ec0830e68"
+}
