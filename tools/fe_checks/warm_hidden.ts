@@ -19,7 +19,14 @@
 //   The case requires HOLD_SAMPLES samples before ready with warm-up frames among them, and,
 //   when pre-show ended by its deadline (work left over), warm-up frames after ready as well.
 //
-//   npx tsx tools/fe_checks/warm_hidden.ts [--skip-build] [--renderer webgl2] [--samples 40] [--out <dir>] [--cases after-ready,preshow]
+// - "standins" (fe-first-view, D121 ruling 2; default path, no photo hook): the men's render states
+//   are built during pre-show on stand-ins (crowd.ts preallocate) and their bone textures filled when
+//   the body files arrive. The crowd's draw audit (scene().crowd.hiddenDraws) counts every draw of a
+//   stand-in, and of a far set whose bone texture is not filled, outside the warm-up, from load to
+//   the end of the case: both must stay 0, with warm-up draws of them seen (the audit is live) and
+//   every body ready at the end.
+//
+//   npx tsx tools/fe_checks/warm_hidden.ts [--skip-build] [--renderer webgl2] [--samples 40] [--out <dir>] [--cases after-ready,preshow,standins]
 //
 // Prints JSON; exit 1 when any sample differs, or when a case saw no warm-up frame in a phase it
 // must cover (the check would prove nothing there).
@@ -37,7 +44,7 @@ const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : null)
 const renderer = opt("--renderer");
 const samples = Number(opt("--samples") ?? 40);
 const outDir = opt("--out");
-const cases = (opt("--cases") ?? "after-ready,preshow").split(",");
+const cases = (opt("--cases") ?? "after-ready,preshow,standins").split(",");
 const W = 640;
 const H = 400;
 /** Largest per-channel difference (0..255) allowed between a sample and the reference. */
@@ -84,6 +91,28 @@ try {
     )) as { max: number; over: number };
 
   for (const name of cases) {
+    if (name === "standins") {
+      const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+      const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1" });
+      if (renderer) q.set("renderer", renderer);
+      await page.goto(`${served.url}?${q}`);
+      await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000, polling: 50 });
+      await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
+      // The men drawn for a while (bodies fade in), then the audit is read.
+      await page.waitForFunction(() => (window.__hp.scene().crowd?.bodiesReady?.length ?? 0) >= 5, null, { timeout: 300000, polling: 250 }).catch(() => null);
+      await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 60 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
+      const r = (await page.evaluate(() => {
+        const c = window.__hp.scene().crowd;
+        return { hiddenDraws: c.hiddenDraws ?? null, bodiesReady: c.bodiesReady, bodiesFailed: c.bodiesFailed, far: c.far, near: c.near, gate: window.__hp.scene().warm.gate ?? null, preShow: window.__hp.scene().warm.preShow };
+      })) as { hiddenDraws: { standIn: number; unfilled: number; warm: number } | null; bodiesReady: string[]; bodiesFailed: string[]; far: number; near: number; gate: unknown; preShow: unknown };
+      const h = r.hiddenDraws;
+      const caseOk = !!h && h.standIn === 0 && h.unfilled === 0 && h.warm > 0 && r.bodiesReady.length >= 5 && r.far + r.near > 0;
+      if (!caseOk) ok = false;
+      const backend = (await page.evaluate(() => window.__hp.render().backend)) as string;
+      results.push({ case: name, backend, ...r, pass: caseOk });
+      await page.close();
+      continue;
+    }
     const pre = name === "preshow";
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", render: "1", photo: "1" });

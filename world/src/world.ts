@@ -1110,15 +1110,15 @@ export class World {
    * stages: units show the initial stage until theirs arrives), "fulllm" (full-resolution
    * lightmaps: the first view draws the low set), "dress", "bg" (dressing, background layer).
    *
-   * Held back by default: none. Measured (fe-first-view, build/fv): every kind but "stages" and
-   * "fulllm" brings render states the first view would otherwise have built behind the loading
-   * screen, so holding it moves node builds into visible frames after ready (WebGPU high, no
-   * throttle: 2 with none, 16 with bodies, 33 with crowd, 62 with all; D102 requires 2), while
-   * "stages" and "fulllm" alone leave the bytes before ready to whatever else streams in during
-   * pre-show. Each body's far material is keyed by its own bone texture, so the men's states need
-   * their files. `?fvgate=` selects kinds for A/B runs.
+   * Held back by default: "bodies", "stages", "fulllm", the kinds that bring no render state of
+   * their own after the first view (D121 ruling 2). The body files' states are built during pre-show
+   * on stand-ins of their layout (crowd.ts preallocate, crowdStandIn.ts) and the near men's texture
+   * files come with them; later unit stages and full lightmaps fill objects already drawn. Not held:
+   * "dress" and "bg", whose library materials and layouts (about 9 and 20 node builds) would need
+   * a layout table and deferred material textures to warm on stand-ins (not done); "crowd", whose
+   * tools are small and build theirs during pre-show. `?fvgate=` selects kinds for A/B runs.
    */
-  static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = [];
+  static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = ["bodies", "stages", "fulllm"];
   /** The kinds in use: FIRST_VIEW_GATE, or `?fvgate=` (diagnosis A/B only: a comma list, "none" for none). */
   static firstViewGate: ReadonlySet<FirstViewGateKind> = new Set(World.FIRST_VIEW_GATE);
   private firstViewGateOpen = false;
@@ -2553,7 +2553,6 @@ export class World {
     prof.time("render", () => this.post.render(this.lastDt));
     if (unwarm) {
       unwarm();
-      this.warmDrawing.clear(); // this frame's warm-up draws are done (the draw audit reads it)
       this.warmCost(performance.now() - r0, this.pipelineCount() - p0);
       prof.add("warm.frame", 1);
     }
