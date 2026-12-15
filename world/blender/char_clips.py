@@ -158,7 +158,18 @@ BRACE_SIDE["prop.tool.geared_driver"] = -22.0
 # (-0.60, 0.25) 68.7 / 8; (0, 0) 37.0 / 18; (-0.10, 0) 38.4 / 16; (-0.15, 0.05) 39.5 / 16; (-0.20, 0.05) 41.4 / 14
 # (build/r25/gaze_*.json). The face-box rule's measure rises (hands are under the eyes when he looks at the bit);
 # clip_exclusions.json is not re-made from it here (it would change who plays which stance). Estimate.
-_BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0, look=(0.0, 0.0), crouch=0.0,
+# Crowd r26 (D143 ruling 3: a hand before the face in 18 of the 50 rows, chin rule failing in 12; pass 24: 8 and 8).
+# diag_gaze.py scans (build/r26/gaze_scan*.json, face-covered / chin<0 / mean off the bit, of the 50 rows):
+#   look raised or moved to his right alone: (0, 0.05..0.15) 18 / 10-12; (-0.10..-0.30, 0.05..0.20) 13-17 / 12-13;
+#   neck flexion held at 35..20 deg (char_rig "neck_max"): 18-15 / 12-10; the face held at most 50 / 45 / 40 / 35 deg
+#   below level (char_rig "face_down_max", chest tilt included; the eyes do the rest): 15 / 13 / 11 / 11, chin 10-9.
+#   The rows left were the four v3 stances (covered in every setting, also with the r24 gaze: the low stance's
+#   hands are at face height) and b3 (the shortest man): b3 needs the look 0.25 m to his right and 0.20 m up and
+#   the face at most 35 deg down (v1, never played: chin rule, 30). Kept: look (0, 0.05), face at most 40 deg down,
+#   the b3 cells below: 8 face-covered (the v3 rows) / 8 chin / off the bit 53 deg mean, yaw to his right -7..+20
+#   deg (to the fastener, not down the line). Estimates.
+_BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0, look=(0.0, 0.05), crouch=0.0,
+                   face_down_max=40.0,
                    cancel_back=1.0, bolts=(295.9, 318.4), screws=(281.0, 303.5), screw_dy=0.08, bolt_dy=0.04,
                    var={"v1": dict(dy=-0.06, pitch=-10.0), "v2": dict(dy=-0.06, pitch=6.0, side=6.0),
                         # crowd r24 (char_rig BRACE_ONLY_VARIANTS): v3 low on bent knees, trunk nearer upright;
@@ -170,7 +181,11 @@ _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0
                         #   v3 side +4 twist -6, v4 side 0 twist 0:    17.8 % (177 of 992)
                         "v3": dict(crouch=0.08, flex=-6.0),
                         "v4": dict(flex=7.0, side=-6.0, twist=-10.0, dy=-0.04)},
-                   cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0), "b3v4": dict(dy=-0.03)},
+                   cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0),
+                         "b3v4": dict(dy=-0.03, look=(-0.25, 0.20), face_down_max=-5.0),
+                         # crowd r26: b3's gaze (look replaces, face_down_max adds to the line's 40)
+                         "b3v0": dict(look=(-0.25, 0.20), face_down_max=-5.0), "b3v1": dict(look=(-0.25, 0.20), face_down_max=-10.0),
+                         "b3v2": dict(look=(-0.25, 0.20), face_down_max=-5.0), "b3v3": dict(look=(-0.25, 0.20), face_down_max=-5.0)},
                    lpole=(0.4, 1.0, -0.3))
 # Crowd r17 (QA round 11, R108 near group: "arms pass through the backs of the men in front", heads under the
 # neighbour's sleeve). Cause, measured on the MakeHuman bodies at the State A pitch (0.538 m, magneto.A.station.
@@ -194,7 +209,7 @@ BRACE_R08 = {"h27": dict(_BRACE_BASE)}
 # working_poses drapes over the pre-r08 brace (BRACE_LEGACY): with the new gaze in its pose set the collars were pushed
 # again and the outer garments with them (b2 lod0: a stray apron_half vertex 0.243 m from the body, mesh check failed;
 # triangle counts of the skin decimation moved). The garments stay as built for r24; only the baked clips take the gaze.
-BRACE_CLOTH_LOOK = {"on": False, "look": (-0.60, 0.25)}
+# Crowd r26: removed (BRACE_CLOTH_LOOK); the clearance pass samples the baked gaze.
 # crowd r24: diagnostic only (scans of the brace stances without editing this file, which would re-drape): a JSON
 # of variant -> increments that replaces those variants' entries of BRACE_R08["h27"]["var"]. Unset in every build.
 if os.environ.get("HP_BRACE_VAR_EXPT"):
@@ -1165,8 +1180,9 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             # b5; diag_brace). He now looks at the work from above, past the bit, head up.
             if is_brace:
                 # crowd r08: bent over the work, head to the right of the brace, eyes on the fastener
-                lx, lz = BRACE_CLOTH_LOOK["look"] if BRACE_CLOTH_LOOK["on"] else BP["look"]
+                lx, lz = BP["look"]
                 return dict(hands=hands, feet=stance, look=tup(F + V(lx, 0.0, lz)), prop=M, contacts=contacts,
+                            neck_max=BP.get("neck_max"), face_down_max=BP.get("face_down_max"),
                             side=BP["side"], flex=BP["flex"], crouch=BP["crouch"],
                             pelvis_rot=(0.0, BP["pitch"], 0.0),
                             pelvis=(dx + 0.006 * math.sin(math.radians(phi)), dy, 0),

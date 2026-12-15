@@ -1780,13 +1780,14 @@ class Solver:
             yaw = math.degrees(math.atan2(dl.x, dl.z))
             pitch = math.degrees(math.atan2(-dl.y, math.hypot(dl.x, dl.z)))
             yaw = max(-70, min(70, yaw))
-            pitch = max(-35, min(NECK_FLEX_MAX, pitch))
+            # crowd r26: a clip may hold the head higher than the rig's limit (spec "neck_max", deg; the brace)
+            pitch = max(-35, min(spec.get("neck_max") or NECK_FLEX_MAX, pitch))
         else:
             yaw, pitch = spec.get("head_yaw", 0.0), spec.get("head_pitch", 0.0)
         # the face turns down at most FACE_DOWN_MAX below the horizontal, the chest's own tilt
         # included; the eyes do the rest (a man leaning over the work does not drop his head too)
         chest_down = math.degrees(math.asin(max(-1.0, min(1.0, -P["chest"].col[2].xyz.normalized().z))))
-        pitch = min(pitch, max(0.0, FACE_DOWN_MAX - chest_down)) + spec.get("head_pitch_add", 0.0)
+        pitch = min(pitch, max(0.0, (spec.get("face_down_max") or FACE_DOWN_MAX) - chest_down)) + spec.get("head_pitch_add", 0.0)
         yaw += spec.get("head_yaw_add", 0.0)
         P["neck"] = P["chest"] @ sk.rest_rel["neck"] @ local_rot(0.4 * pitch, 0.4 * yaw, 0)
         P["head"] = P["neck"] @ sk.rest_rel["head"] @ local_rot(0.6 * pitch, 0.6 * yaw, spec.get("head_tilt", 0.0))

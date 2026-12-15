@@ -71,7 +71,9 @@ if _P:
         APRON_MAX_PUSH[_it.split(":")[0]] = float(_it.split(":")[1])
 ORDER = ("shirt_long", "shirt_rolled", "trousers", "jacket", "overalls", "waistcoat", "braces", "apron_half",
          "apron_long")
-FAMILIES = ("idle.stand", "wait.h27", "wait.h35", "fasten.brace.bolt.h27", "fasten.brace.screw.h35",
+# crowd r26: + fasten.brace.screw.h27 (the State A brace runs both clips; with the r25/r26 gaze the bolt clip alone left
+# the measure at 65.98 per frame against the 65.9 limit)
+FAMILIES = ("idle.stand", "wait.h27", "wait.h35", "fasten.brace.bolt.h27", "fasten.brace.screw.h27", "fasten.brace.screw.h35",
             "fasten.geared_driver.bolt.h35", "fasten.geared_driver.screw.h27", "fasten.wrench.h27",
             "place.small_part.h27", "place.small_part.h35", "place.small_part.magnet.h27",
             "place.small_part.magnet.h35", "place.heavy_part.load.h27", "place.heavy_part.unload.h35",
@@ -90,21 +92,16 @@ def poses(sk, families=FAMILIES):
     sol = cr.Solver(sk)
     ctx = cc.build_context()
     out = [None]
-    # crowd r25: the brace keeps its r24 gaze here (char_clips.BRACE_CLOTH_LOOK); the clip functions read it when sampled
-    was = cc.BRACE_CLOTH_LOOK["on"]
-    cc.BRACE_CLOTH_LOOK["on"] = True
-    try:
-        for c in cc.make_clips(sk, ctx):
-            if families is not None and c.name not in families:
-                continue
-            ts, P, _, lean = cb.sample(sk, sol, c, 15)
-            idx = {int(round(i * (len(ts) - 1) / 2)) for i in range(3)}
-            idx.add(int(np.argmax(lean)))
-            for k in c.key_times:
-                idx.add(min(range(len(ts)), key=lambda i: abs(ts[i] - k)))
-            out += [P[i] for i in sorted(idx)]
-    finally:
-        cc.BRACE_CLOTH_LOOK["on"] = was
+    # crowd r26: the brace is sampled with the gaze it is baked with (r25's BRACE_CLOTH_LOOK, the r24 gaze, removed)
+    for c in cc.make_clips(sk, ctx):
+        if families is not None and c.name not in families:
+            continue
+        ts, P, _, lean = cb.sample(sk, sol, c, 15)
+        idx = {int(round(i * (len(ts) - 1) / 2)) for i in range(3)}
+        idx.add(int(np.argmax(lean)))
+        for k in c.key_times:
+            idx.add(min(range(len(ts)), key=lambda i: abs(ts[i] - k)))
+        out += [P[i] for i in sorted(idx)]
     return out
 
 

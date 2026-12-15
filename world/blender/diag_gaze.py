@@ -73,13 +73,21 @@ def cover(sk, P, S_, shown):
 def main():
     ctx = cc.build_context()
     base_look = copy.deepcopy(cc.BRACE_R08["h27"]["look"])
+    base_extra = {k: cc.BRACE_R08["h27"].get(k) for k in ("neck_max", "face_down_max")}
+    if opt("--body-over"):
+        # crowd r26: JSON body id -> values replacing BRACE_R08["h27"] for that body (brace_params "body"); a scan only
+        cc.BRACE_R08["h27"].setdefault("body", {}).update(json.loads(opt("--body-over")))
     looks = (opt("--looks") or "file").split("|")
     clips = (opt("--clips") or "fasten.brace.bolt.h27,fasten.brace.screw.h27").split(",")
     bodies = (opt("--bodies") or "b1,b2,b3,b4,b5").split(",")
     variants = (opt("--variants") or ",".join(sorted(cr.VARIANTS))).split(",")
     rows = []
     for ls in looks:
-        cc.BRACE_R08["h27"]["look"] = base_look if ls == "file" else tuple(float(x) for x in ls.split(","))
+        # crowd r26: "lx,lz[,neck_max[,face_down_max]]" (deg; 0 = the rig's limit) for a scan of the head limits
+        f = [] if ls == "file" else [float(x) for x in ls.split(",")]
+        cc.BRACE_R08["h27"]["look"] = base_look if ls == "file" else tuple(f[:2])
+        for k, i in (("neck_max", 2), ("face_down_max", 3)):
+            cc.BRACE_R08["h27"][k] = (f[i] or None) if len(f) > i else base_extra[k]
         for bid in bodies:
             sk = cr.Skeleton(cr.BODY_TYPES[bid])
             sol = cr.Solver(sk)

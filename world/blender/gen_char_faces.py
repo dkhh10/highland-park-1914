@@ -532,7 +532,9 @@ def main_texture():
                              "faces": FACES, "moustacheTiles": True, "expressions": list(EXPRESSION_OF_FACE),
                              "variantNames": [v["name"] for v in VARIANTS] + [v["name"] + ", moustache" for v in VARIANTS]}
     meta["rule"]["face"] = RULE
-    meta["bytes"] = sum(f["bytes"] for f in meta["files"].values())
+    # crowd r26: the skin entry's "bytes" is a dict per map (written by the skin texture pass); the total keeps its
+    # meaning on main (the atlas maps with one byte count each; 577,024 B before this pass), so dict entries are skipped
+    meta["bytes"] = sum(f["bytes"] for f in meta["files"].values() if isinstance(f.get("bytes"), int))
     with open(meta_p, "w") as f:
         json.dump(meta, f, indent=1)
         f.write("\n")
