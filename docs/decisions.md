@@ -6042,3 +6042,55 @@ failing, varied 0 failing; stand-in pose table up to date;
 check:ui 13/13, console errors 0 (4 of 3413 frames over 100 ms
 incl. loads, 0 excl.; a lighting agent was running); warm-hidden
 exit 0; check:photo curve 20/20, only the stale R108 points fail.
+
+## D155: the modelled east-west girders have no source and three plates contradict them; logged as a conflict, no geometry change yet (2026-12-15)
+
+**Source.** `docs/research/girders_vs_plates.md` (historian,
+documents only, merged).
+
+**Found.**
+1. No sheet or text gives the girders. The second-floor plan
+   (S001 leaf 47, dated Feb. 20 1914) draws the sawtooth glazing
+   strips and no columns, girders or trusses. Direction (east-west,
+   "across the valleys"), depth 18 in, underside 10 ft and pitch
+   20 ft are all the model's estimates.
+2. Projected through the committed cameras, the girders are "not
+   seen, should be visible" at R001, R004 (Y 141.5) and R108; too
+   dark or out of frame elsewhere. The method's positive controls
+   find the members that are there.
+3. R001's broad overhead member, earlier read as parallel to the
+   line, measures north-south (bearing 84.5 deg; 73 to 96 over the
+   open focal range). The R004/R112 diagonal is a level member at
+   123 to 130 deg in plan.
+4. Historian's weights: girders as modelled about 0.15;
+   north-south main girders with one east-west truss per tooth
+   about 0.5. R112 end object: pipe drop (as D152) 0.35, shaft
+   hanger 0.2, column 0.15, other 0.3.
+
+**Conflicts (guardrail 3).**
+(a) Model's east-west girders (estimate) against three plates and
+    against the reading of the 1911 construction photographs
+    (north-south main girders, low to medium confidence).
+(b) `magneto_location.md` section 2.3 ("girder roughly parallel to
+    the line" in R001) against the measurement (north-south).
+(c) A period article says the new portion is heated up round the
+    steel columns, not by overhead ducts; if the south-east block
+    is the new portion, that weighs against any duct or pipe
+    reading overhead, D152's drop included.
+
+**Ruling.**
+1. Reading (b) is corrected to the measurement.
+2. On (a): the modelled girders are the weaker reading and are
+   marked so, but they are not replaced now. The alternative
+   stands at about 0.5 on photographs read at low to medium
+   confidence, R004's yaw was not re-tested (D087), and the change
+   touches the roof structure of the whole block and every bake.
+   Replacing one estimate by another at that cost needs the
+   framing evidence first. What would settle it: a framing plan or
+   section of the 1911-12 addition, or larger scans of the three
+   construction photographs. Both mean a request to an archive or
+   a download: Dennis's.
+3. On (c): D152's drop keeps its "estimate, low confidence" label
+   and its exit condition; the member itself stays (two plates
+   show it, whatever it carried).
+4. No environment or machinery task follows from this entry.

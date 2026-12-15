@@ -1597,6 +1597,23 @@ See `docs/research/photo_process_plates.md` and `docs/research/photo_process_scr
   chapter); p.299, leaf 322: "shown idle in this posed picture" (bushings). Confidence: high
   (read on the page image).
 
+## Added by historian (girders vs plates, 2026-12-15)
+
+Report: `docs/research/girders_vs_plates.md`. No new source; two pages newly cited.
+
+- **S001 addition (p.283, leaf 306, OCR only, not checked on the page image).** Motor-assembling
+  floor: brake bands come down chutes from the fourth floor to "an endless belt placed on the roof
+  beams", OCR "11)2 feet long" (probably 192), which carries them to a switch overhead between the
+  two motor-assembly lines. Described for mid/late 1914; a different department from the magneto
+  line. Good for: an overhead conveyor carried on roof beams exists in the shop. Rights: public
+  domain. Confidence: medium (OCR).
+- **S142 addition (p.760, cited from `docs/research/periodicals.md` §(vi), read there on the page
+  image; not re-read here).** Heating "by overhead hot-air ducts in the old part, but in the new
+  portion it comes up around the steel columns" (American Machinist, 8 May 1913). Which part of
+  the machine shop is "old" and which "new" is not stated; the south-east sawtooth block was built
+  in 1911-12 (S343-S347). Rights: public domain (1913). Confidence: high for the wording, low for
+  which bay it covers.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
