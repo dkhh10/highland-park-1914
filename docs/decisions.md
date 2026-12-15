@@ -4642,3 +4642,37 @@ stale R108 fixed points fail.
    the plan. The dossier and the camera notes number their
    conflicts separately; from here I write "dossier C5" or "camera
    C7".
+
+## D128: John R west-wall shafts are a sourced gap in the built room; index corrections merged (2026-12-15)
+
+**Merged** `hist-ends-r008` into local `main` (documents and the
+`notes` field of `world/cameras/slice2/R008.json`; no pose number
+changed, checked in the diff). Run by me after: vitest 832 passed,
+4 skipped; tour hash unchanged.
+
+**Finding (historian, `docs/research/johnr_plan_boxes.md`).** Two
+Feb 1914 plans (S106 p.20 ground floor, S001 leaf 47 second floor)
+draw three enclosures about 20 ft square against the inside of the
+west wall at Y about 196, 400 and 600. They pass through at least
+two storeys. What they are is not labelled: freight elevator with
+or without stair about 0.5, stair alone 0.25, other 0.25 (his
+estimates). The June 1914 plan does not draw that bay. The printed
+June plan stops at s about 417; that is the edge of the print, not
+the end of the building (his earlier "s 479" is withdrawn).
+
+**Rulings.**
+1. The built plain west wall is wrong by omission at Y 389 to 410
+   and 588 to 611 (both inside the built room). The next
+   environment pass builds plain enclosed shafts there: position
+   and footprint sourced from the plans (±5 ft), height full
+   storey, face treatment an estimate (whitewashed brick as the
+   wall, one plain door opening toward the room, no machinery
+   shown). No elevator or stair is modelled until a source says
+   which. The room's lightmap is re-baked with them.
+2. This is a plan-sourced change, not a fit to a plate, so D087
+   does not forbid it; no slice 2 camera is solved by it.
+3. The south enclosure (Y 185 to 207) and the east-wall box lie
+   outside the built room; recorded, not built.
+4. The two corrections the historian made beyond the brief (dossier
+   row 7, engine conveyor position in the camera notes) are
+   accepted.
