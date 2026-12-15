@@ -1093,6 +1093,38 @@ const gR112: Group = { id: 'r112_duct', photo: ['R112'], confidence: 'low', stat
 groups.push(gR112);
 place(gR112, 'mach.bg.duct_ns', 585.2, 142.0, 90, 0, { check: false, note: 'R112 top right (u 0.53-0.80, v 0.02-0.08)' });
 
+// 18. R004, the target plate (machinery pass 27; D138 ruling 1; docs/research/check4_target_plate.md W2, W3, W9).
+// Placed by world position reasoned from the plate (S001 p.110 lower, leaf 133) and the plan, not by frame position
+// (D138 ruling 4: the R004 camera may be off); frame positions below are only what each piece shows through the
+// current world/cameras/R004.json.
+// (a) W3: the plate's tall packed pale stacks (x 0.66-0.88, y 0.38-0.62) stand where rack 1 of section 4 stands
+//     (x 0.63-0.87); the stacks of both racks are filled to the shelf above with prop.bg.rack_flywheel_fill, placed with
+//     each rack's own transform. The racks' file is in the background bake and is not changed. Static stock: the
+//     simulated finished racks (prop.rack.magneto_finished, magneto_B.json) are not touched.
+const gR004Stacks: Group = { id: 'r004_stacks', photo: ['R004'], confidence: 'low', state: 'B', what: 'R004: the flywheel racks of section 4 packed to the shelf above', why: 'R004 (S001 p.110 lower): at x 0.66-0.88, y 0.38-0.62 of the crop at least four tall stacks of pale round parts, six to seven parts high, packed edge to edge into an almost solid wall, irregular in height and lean (check4_target_plate.md W3). The static racks of section 4 showed short stacks with open gaps; seven to nine wheels per stack and shelf (seeded), on the racks\' own transforms. Estimate, low.' };
+groups.push(gR004Stacks);
+for (const r of placements.filter((p) => p.group === gFly.id)) place(gR004Stacks, 'prop.bg.rack_flywheel_fill', r.at.X, r.at.Y, r.rotZ, 0, { check: false, note: `on ${r.id}` });
+// (b) W2 and W9: the overhead pipe lattice and its drop pipes over the east end of the line bay, and the service pipe
+//     on the left column. Both states: no plate shows the room without them (rules.statesOnlyWherePhotosDiffer).
+//     Lattice segments on the valley lines X 562.4, 582.2 and 602.1 (the bay R004 looks along, the plate's top 40 %),
+//     origin on the girder row Y 141.5 (runs at Y 143.0-146.5 and 155.0-157.5, 10.6-11.2 ft; clearances in
+//     build_background.py LATTICE_RUNS). Drop pipes from the 10.6-ft runs: on Y 145.0 over the north piston bench of
+//     section 7 at X 570.0 (between its men at the vises, 1.5 ft east of the lamp at (568.5, 144.9); the plate's
+//     drop at x 0.36), and on Y 157.5 at X 588.9 north of the finished rack (the plate's drop at x 0.85, left of the
+//     right-hand column). The plate's verticals at x 0.47 and 0.52 are not given drops: the drop cords on Y 149.5
+//     (dress.cord10, x 0.47) and the lamps on the line axis (x 0.53-0.55) and the spanned drive belt (x 0.48) already
+//     stand there. The column pipe on the left column (582.231, 141.5), 0.7 ft north of its axis (plate x 0.19-0.205).
+const gR004Pipes: Group = { id: 'r004_pipes', photo: ['R004'], confidence: 'low', state: 'AB', what: 'R004: thin pipe runs at several levels over the east end of the line bay, two drop pipes, a service pipe with fittings and a collar on the left column', why: 'R004 (S001 p.110 lower; check4_target_plate.md W2, W9): the top 40 % of the plate is a dense lattice of thin horizontal members at many levels lit along their edges, vertical drop pipes (x 0.36, 0.85) and small pale fittings; the left column carries a collar and a thinner pipe beside it with fittings. Service (steam, air, water) not determinable; sizes and heights estimates reasoned from the plate through world/cameras/R004.json and the existing overhead.' };
+groups.push(gR004Pipes);
+for (const X of COLX.filter((x) => x > 560 && x < 605)) place(gR004Pipes, 'mach.bg.pipe_lattice', X, 141.5, 0, 0, { check: false, note: 'overhead lattice segment, valley line to valley line' });
+place(gR004Pipes, 'mach.bg.pipe_drop', 570.0, 145.0, 0, 0, { check: false, note: 'drop from the 10.6-ft run on Y 145.0 over the north piston bench (plate x 0.36)' });
+place(gR004Pipes, 'mach.bg.pipe_drop', 588.9, 157.5, 0, 0, { check: false, note: 'drop from the 10.6-ft run on Y 157.5 north of the finished rack (plate x 0.85)' });
+{
+  const cx = COLX.find((x) => Math.abs(x - 582.23) < 0.05);
+  if (cx === undefined) throw new Error('section 18: column X 582.23 not in the grid');
+  place(gR004Pipes, 'mach.bg.pipe_column', cx, 141.5, 0, 0, { check: false, note: 'left column of R004 (plate x 0.155-0.19); pipe 0.7 ft north of the column axis' });
+}
+
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {
   const c = cam.position, t = cam.target;

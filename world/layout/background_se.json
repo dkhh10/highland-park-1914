@@ -93,6 +93,36 @@
    "confidence": "low"
   },
   {
+   "id": "mach.bg.pipe_column",
+   "file": "assets/mach/mach.bg.pipe_column.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "mach.bg.pipe_drop",
+   "file": "assets/mach/mach.bg.pipe_drop.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "mach.bg.pipe_lattice",
+   "file": "assets/mach/mach.bg.pipe_lattice.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "mach.shafting.pulley.d24",
    "file": "assets/mach/mach.shafting.pulley.d24.glb",
    "simulated": false,
@@ -186,6 +216,16 @@
   {
    "id": "prop.bg.rack_flywheel",
    "file": "assets/prop/prop.bg.rack_flywheel.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "prop.bg.rack_flywheel_fill",
+   "file": "assets/prop/prop.bg.rack_flywheel_fill.glb",
    "simulated": false,
    "own": true,
    "photo": [
@@ -735,6 +775,26 @@
    "state": "AB",
    "what": "R112: a north-south duct at 9.4 ft over the line bay, top right of the plate",
    "why": "R112 (S001 p.107 lower; hist_r11 section 2): a light girder or duct underside across the top right; read as a N-S member at about 9.4 ft (brief, machinery pass 13). Same section as the pass-8 duct; place from the plate through the R112 camera; estimate."
+  },
+  {
+   "id": "r004_stacks",
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "R004: the flywheel racks of section 4 packed to the shelf above",
+   "why": "R004 (S001 p.110 lower): at x 0.66-0.88, y 0.38-0.62 of the crop at least four tall stacks of pale round parts, six to seven parts high, packed edge to edge into an almost solid wall, irregular in height and lean (check4_target_plate.md W3). The static racks of section 4 showed short stacks with open gaps; seven to nine wheels per stack and shelf (seeded), on the racks' own transforms. Estimate, low."
+  },
+  {
+   "id": "r004_pipes",
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "what": "R004: thin pipe runs at several levels over the east end of the line bay, two drop pipes, a service pipe with fittings and a collar on the left column",
+   "why": "R004 (S001 p.110 lower; check4_target_plate.md W2, W9): the top 40 % of the plate is a dense lattice of thin horizontal members at many levels lit along their edges, vertical drop pipes (x 0.36, 0.85) and small pale fittings; the left column carries a collar and a thinner pipe beside it with fittings. Service (steam, air, water) not determinable; sizes and heights estimates reasoned from the plate through world/cameras/R004.json and the existing overhead."
   }
  ],
  "placements": [
@@ -6080,6 +6140,150 @@
    "confidence": "low",
    "group": "r112_duct",
    "note": "R112 top right (u 0.53-0.80, v 0.02-0.08)"
+  },
+  {
+   "id": "bg.r004_stacks.01",
+   "asset": "prop.bg.rack_flywheel_fill",
+   "at": {
+    "X": 580.3,
+    "Y": 157.9,
+    "Z": 0
+   },
+   "rotZ": 90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_stacks",
+   "note": "on bg.flywheel_racks.01"
+  },
+  {
+   "id": "bg.r004_stacks.02",
+   "asset": "prop.bg.rack_flywheel_fill",
+   "at": {
+    "X": 583.8,
+    "Y": 165.3,
+    "Z": 0
+   },
+   "rotZ": 90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_stacks",
+   "note": "on bg.flywheel_racks.02"
+  },
+  {
+   "id": "bg.r004_pipes.01",
+   "asset": "mach.bg.pipe_lattice",
+   "at": {
+    "X": 562.385,
+    "Y": 141.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_pipes",
+   "note": "overhead lattice segment, valley line to valley line"
+  },
+  {
+   "id": "bg.r004_pipes.02",
+   "asset": "mach.bg.pipe_lattice",
+   "at": {
+    "X": 582.231,
+    "Y": 141.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_pipes",
+   "note": "overhead lattice segment, valley line to valley line"
+  },
+  {
+   "id": "bg.r004_pipes.03",
+   "asset": "mach.bg.pipe_lattice",
+   "at": {
+    "X": 602.077,
+    "Y": 141.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_pipes",
+   "note": "overhead lattice segment, valley line to valley line"
+  },
+  {
+   "id": "bg.r004_pipes.04",
+   "asset": "mach.bg.pipe_drop",
+   "at": {
+    "X": 570,
+    "Y": 145,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_pipes",
+   "note": "drop from the 10.6-ft run on Y 145.0 over the north piston bench (plate x 0.36)"
+  },
+  {
+   "id": "bg.r004_pipes.05",
+   "asset": "mach.bg.pipe_drop",
+   "at": {
+    "X": 588.9,
+    "Y": 157.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_pipes",
+   "note": "drop from the 10.6-ft run on Y 157.5 north of the finished rack (plate x 0.85)"
+  },
+  {
+   "id": "bg.r004_pipes.06",
+   "asset": "mach.bg.pipe_column",
+   "at": {
+    "X": 582.231,
+    "Y": 141.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r004_pipes",
+   "note": "left column of R004 (plate x 0.155-0.19); pipe 0.7 ft north of the column axis"
   }
  ],
  "men": [

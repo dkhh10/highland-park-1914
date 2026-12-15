@@ -1773,6 +1773,146 @@ def duct_ns(lod):
     return mb
 
 
+# ---- machinery pass 27 (D138 ruling 1): R004, S001 p.110 lower (leaf 133), the target plate ---------------------
+# Every size below is read off the plate (678 x 358 px crop of world/cameras/R004.json, docs/research/
+# check4_target_plate.md section 4) through the R004 camera or taken from a period standard size; all are
+# estimates. Positions are world positions reasoned from the plate and the plan (D138 ruling 4), set in
+# world/tools/make_background.ts section 18.
+# Nominal pipe sizes as outside diameters (period wrought-iron pipe, the same table as STANCHION's 1-1/2 in):
+PIPE_OD = {1.25: 1.660, 2.0: 2.375, 3.0: 3.500}   # in
+# The lattice runs: (plant Y, centre height ft, nominal size in). Origin of the segment = floor below its west end on
+# the south girder row Y 141.5. South group between the roof-frame lines Y 139.593 and 149.556, north group between
+# 149.556 and 159.519 (SE_FRAME). Heights 10.6-11.2 ft: above the 14-in duct (top 9.98 ft), the belt jacks' upper
+# strands (10.1-10.5 ft where they cross these Y) and the hung shafts' 24-in pulleys (top 11.25 ft, only at Y
+# 148.6-150.6 and 158.5-160.5), below the valley beams (from 11.5 ft) the runs pass under at every valley line.
+# Y clears the drop cords on Y 143.5, 149.5, 151.5, 153.5 and 155.5 and the duct straps on Y 144 and 154.
+# The 3-in size is dressing_se.json dimensions.pipeRun.steamDiameter, 1-1/4 in its airDiameter; 2 in is between.
+LATTICE_RUNS = [(143.0, 11.0, 3.0), (145.0, 10.6, 1.25), (146.5, 11.2, 2.0),
+                (155.0, 10.7, 1.25), (156.5, 11.1, 3.0), (157.5, 10.6, 2.0)]
+LATTICE_Y0 = 141.5
+LATTICE_STRONGBACK_X = (4.0, 14.0)   # N-S hanger bars under the chords, clear of the hung shafts' hangers at 5 and 15
+DROP_TOP_Z, DROP_END_Z = 10.6, 6.4   # drop pipes leave the 10.6-ft runs; open end with a valve above head height
+
+
+def pipe_lattice(lod):
+    """mach.bg.pipe_lattice: one tooth-width segment (SE_TOOTH, 19.846 ft, valley to valley) of the thin pipe runs
+    R004 shows overhead at many levels (plate y 0.02-0.33, lit along their edges): six E-W runs (LATTICE_RUNS, 1-1/4
+    to 3 in) in two groups either side of the line bay's hung shaft, each run on rod hangers from two N-S hanger bars
+    (strongbacks) under the roof-frame bottom chords; coupling collars at the west end and mid-span, two tees with
+    capped stubs (the plate's small pale fittings). What the pipes carried (steam, air, water) is not determinable.
+    Origin: floor below the west end on the girder row Y 141.5; runs along local +X, plant Y = 141.5 + local y."""
+    mb = MB()
+    L = SE_TOOTH
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    for k, (Y, z, size) in enumerate(LATTICE_RUNS):
+        y, r = Y - LATTICE_Y0, PIPE_OD[size] / 24.0
+        cyl_axis(mb, (0.0, y, z), (L, y, z), r, n, PIPE, caps=lod < 2)
+        if lod == 0:
+            for x in (0.12, L / 2 + 0.7 * (k % 3 - 1)):
+                cyl_axis(mb, (x - 0.09, y, z), (x + 0.09, y, z), r + 0.028, n, PIPE)        # coupling collar
+        if lod < 2:
+            for xs in LATTICE_STRONGBACK_X:
+                mb.box(xs - 0.02, xs + 0.02, y - 0.02, y + 0.02, z + r, CHORD_UNDER - 0.15, PIPE)   # hanger rod
+                mb.box(xs - 0.05, xs + 0.05, y - r - 0.03, y + r + 0.03, z - r - 0.035, z - r, PIPE)  # saddle
+    if lod < 2:
+        for xs in LATTICE_STRONGBACK_X:
+            for y0, y1 in ((139.593, 149.556), (149.556, 159.519)):
+                mb.box(xs - 0.08, xs + 0.08, y0 - LATTICE_Y0, y1 - LATTICE_Y0, CHORD_UNDER - 0.15, CHORD_UNDER, PIPE)
+    if lod == 0:
+        for k, x in ((1, 7.3), (4, 12.1)):     # tees with capped stubs on the 1-1/4 in runs
+            Y, z, size = LATTICE_RUNS[k]
+            y, r = Y - LATTICE_Y0, PIPE_OD[size] / 24.0
+            cyl_axis(mb, (x - 0.12, y, z), (x + 0.12, y, z), r + 0.03, n, PIPE)
+            cyl_axis(mb, (x, y, z), (x, y, z - 0.45), r, n, PIPE)
+            cyl_axis(mb, (x, y, z - 0.45), (x, y, z - 0.53), r + 0.03, n, PIPE)
+    return mb
+
+
+def pipe_drop(lod):
+    """mach.bg.pipe_drop: a 1-1/4 in drop pipe from a tee on a lattice run at DROP_TOP_Z down to DROP_END_Z, with a
+    globe valve (body and handwheel) near the lower end and a capped nipple below it (R004: vertical drop pipes at
+    plate x 0.36 and 0.85). Service not determinable. Origin: floor point below the drop; the run it leaves lies
+    along local X."""
+    mb = MB()
+    r = PIPE_OD[1.25] / 24.0
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    cyl_axis(mb, (0, 0, DROP_END_Z + 0.08), (0, 0, DROP_TOP_Z), r, n, PIPE, caps=lod < 2)
+    if lod < 2:
+        cyl_axis(mb, (-0.15, 0, DROP_TOP_Z), (0.15, 0, DROP_TOP_Z), r + 0.03, n, PIPE)                 # tee
+        cyl_axis(mb, (0, 0, DROP_END_Z + 0.5), (0, 0, DROP_END_Z + 0.75), r + 0.045, n, PIPE)          # valve body
+        cyl_axis(mb, (0, 0, DROP_END_Z), (0, 0, DROP_END_Z + 0.08), r + 0.02, n, PIPE)                 # cap
+    if lod == 0:
+        cyl_axis(mb, (0, 0, DROP_END_Z + 0.62), (0.2, 0, DROP_END_Z + 0.62), 0.025, 6, PIPE)           # stem
+        cyl_axis(mb, (0.2, 0, DROP_END_Z + 0.62), (0.23, 0, DROP_END_Z + 0.62), 0.13, 10, PIPE)        # handwheel
+    return mb
+
+
+# The left column of R004 (model column (582.231, 141.5), plate x 0.155-0.19): a thinner pipe beside it at plate
+# x 0.19-0.205 (about 0.35 ft wide at the column's 26 ft: a 3-in pipe, 3.5 in OD) with fittings at plate
+# y 0.31-0.37 (5.9-7.1 ft on the column plane), a clamp across column and pipe at y 0.30 (7.4 ft) and a collar on
+# the column at y about 0.40 (5.9 ft); the pipe runs on below the bright part of the shaft to the floor.
+COLPIPE = {"off": 0.7, "collar": (5.85, 6.07), "clamp": 7.4, "tee": 6.6, "union": 6.05, "col_r": 4.0 / 12}
+
+
+def pipe_column(lod):
+    """mach.bg.pipe_column: the service pipe on R004's left column, 3 in (3.5 in OD) from a floor flange to a clamp
+    under the girder (10 ft), COLPIPE["off"] ft beside the column axis towards local +Y, with a union, a tee and a
+    globe valve on a short branch towards local +X, a flat-bar clamp from the column to the pipe and a collar on the
+    column (plant.json column: 8 in round). Origin: floor point on the column axis."""
+    mb = MB()
+    C = COLPIPE
+    r, y = PIPE_OD[3.0] / 24.0, C["off"]
+    n = {0: 10, 1: 8, 2: 4}[lod]
+    top = BE.G_UNDER
+    cyl_axis(mb, (0, y, 0.0 if lod == 2 else 0.05), (0, y, top), r, n, PIPE, caps=lod < 2)
+    # collar on the column (a band round the 8-in shaft)
+    tube(mb, Vector((0, 0, C["collar"][0])), Vector((0, 0, C["collar"][1])), C["col_r"] + 0.07, C["col_r"] - 0.01, n + 4 if lod < 2 else 8, PIPE)
+    if lod < 2:
+        cyl_axis(mb, (0, y, 0.0), (0, y, 0.05), r + 0.12, n, PIPE)                                     # floor flange
+        mb.box(-0.06, 0.06, C["col_r"] - 0.02, y + r + 0.03, C["clamp"] - 0.06, C["clamp"] + 0.06, PIPE)  # clamp bar
+        cyl_axis(mb, (0, y, C["clamp"] - 0.07), (0, y, C["clamp"] + 0.07), r + 0.03, n, PIPE)         # clamp ring
+        cyl_axis(mb, (0, y, C["union"] - 0.07), (0, y, C["union"] + 0.07), r + 0.05, 6, PIPE)         # union (hex)
+        cyl_axis(mb, (0, y, C["tee"] - 0.14), (0, y, C["tee"] + 0.14), r + 0.03, n, PIPE)             # tee
+        cyl_axis(mb, (0, y, C["tee"]), (0.42, y, C["tee"]), r * 0.8, n, PIPE)                          # branch
+        cyl_axis(mb, (0.24, y, C["tee"]), (0.42, y, C["tee"]), r + 0.04, n, PIPE)                      # valve body
+        mb.box(-0.1, 0.1, y - 0.12, y + 0.12, top - 0.18, top, PIPE)                                    # top clamp
+    if lod == 0:
+        cyl_axis(mb, (0.33, y, C["tee"] + r), (0.33, y, C["tee"] + r + 0.25), 0.03, 6, PIPE)          # valve stem
+        cyl_axis(mb, (0.33, y, C["tee"] + r + 0.25), (0.33, y, C["tee"] + r + 0.28), 0.15, 10, PIPE)  # handwheel
+        for z in (2.9, 8.7):
+            cyl_axis(mb, (0, y, z - 0.08), (0, y, z + 0.08), r + 0.03, n, PIPE)                       # couplings
+    return mb
+
+
+def rack_flywheel_fill(lod):
+    """prop.bg.rack_flywheel_fill: the finished flywheels added on top of prop.bg.rack_flywheel's stacks so that each
+    shelf is packed to the shelf above (R004 right, x 0.66-0.88, y 0.38-0.62: at least four tall stacks of pale
+    round parts packed into an almost solid wall, irregular in height and lean). Same frame, shelves, stack places,
+    wheel pitch and material as rack_flywheel (placed with the same transform as each rack): wheels 7 to 9 of the
+    two lower shelves (the next shelf board 2.1 ft above leaves room for nine), 7 to 9 of the top shelf; each stack
+    drifts sideways by a seeded lean. The rack asset itself is not changed (its file is in the background bake)."""
+    FW_MAT = "mat.cast_iron_machined"
+    mb = MB()
+    L = 3.5
+    r = FW_OD_IN / 24.0
+    nw = seg(lod, 18)
+    rng = random.Random(27)
+    for si, z in enumerate((0.9, 3.0, 5.0)):
+        for k in range(4):
+            x = -L + 0.85 + k * 1.75
+            top = rng.choice((8, 9, 9)) if si < 2 else rng.choice((7, 8, 9))
+            lean = rng.uniform(-0.025, 0.025)
+            if lod == 2:
+                vcyl(mb, x + lean * 2, 0, z + 0.1 + 6 * 0.21, z + 0.1 + top * 0.21, r, 6, FW_MAT)
+                continue
+            for j in range(6, top):
+                z0 = z + 0.1 + j * 0.21
+                vcyl(mb, x + (0.03 if j % 2 else -0.02) + lean * (j - 5), 0, z0, z0 + 0.19, r, nw, FW_MAT)
+                if lod == 0 and j == top - 1:
+                    vcyl(mb, x + lean * (j - 5), 0, z0 + 0.19, z0 + 0.27, 0.2, 10, FW_MAT)   # hub on top
+    return mb
+
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -1808,6 +1948,10 @@ ASSETS = {
     "prop.bg.wheel_spoked": wheel_spoked,
     "prop.bg.pipe_stanchion": pipe_stanchion,
     "mach.bg.duct_ns": duct_ns,
+    "mach.bg.pipe_lattice": pipe_lattice,
+    "mach.bg.pipe_drop": pipe_drop,
+    "mach.bg.pipe_column": pipe_column,
+    "prop.bg.rack_flywheel_fill": rack_flywheel_fill,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -1832,7 +1976,7 @@ SOCKETS = {
 # clearance checks; measured from lod0 below and written to the build report.
 STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.pr_pile": "B", "prop.bg.line_pipe_27": "A",
          "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B", "prop.bg.cloth_draped": "A",
-         "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B"}
+         "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B", "prop.bg.rack_flywheel_fill": "B"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
     "mach.bg.drill_press": ["R001", "R113", "R118"],
@@ -1868,6 +2012,10 @@ PHOTOS = {
     "prop.bg.wheel_spoked": ["R002"],
     "prop.bg.pipe_stanchion": ["R002"],
     "mach.bg.duct_ns": ["R112"],
+    "mach.bg.pipe_lattice": ["R004"],
+    "mach.bg.pipe_drop": ["R004"],
+    "mach.bg.pipe_column": ["R004"],
+    "prop.bg.rack_flywheel_fill": ["R004"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,
