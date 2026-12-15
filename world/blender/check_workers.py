@@ -203,9 +203,16 @@ def check_grips(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), fps=30):
             "lineHeights": {k: {"rail_m": round(v["h"], 4), "standOff_m": round(v["so"], 4),
                                 "sources": v.get("source_info")} for k, v in ctx["heights"].items()},
             "worst_m": round(worst_all, 4), "rows": out}
-    os.makedirs(os.path.join(REPO, "renders", "dev", "char"), exist_ok=True)
-    with open(os.path.join(REPO, "renders", "dev", "char", "hand_targets.json"), "w") as f:
-        json.dump(meta, f, indent=1)
+    # crowd r23 (D119 ruling 4): the committed table is written only when asked (--write-hand-targets [path]);
+    # otherwise the check reads and prints, and writes nothing under renders/
+    if "--write-hand-targets" in sys.argv:
+        i = sys.argv.index("--write-hand-targets")
+        out_p = sys.argv[i + 1] if len(sys.argv) > i + 1 and not sys.argv[i + 1].startswith("--") else \
+            os.path.join(REPO, "renders", "dev", "char", "hand_targets.json")
+        os.makedirs(os.path.dirname(os.path.abspath(out_p)), exist_ok=True)
+        with open(out_p, "w") as f:
+            json.dump(meta, f, indent=1)
+        print("hand-to-target table written to %s" % out_p)
     for r in out:
         print("%-38s %-4s %-44s worst %.4f m  frames %4d  lean<=%5.1f" % (r["clip"], r["hand"], r["target"][:44], r["worst_m"], r["frames"], r["maxLean_deg"]))
     print("hand-to-target worst over all contacts: %.4f m" % worst_all)
