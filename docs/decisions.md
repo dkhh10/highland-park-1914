@@ -4676,3 +4676,50 @@ the end of the building (his earlier "s 479" is withdrawn).
 4. The two corrections the historian made beyond the brief (dossier
    row 7, engine conveyor position in the camera notes) are
    accepted.
+
+## D129: first-view branch merged; machinery pass 25 merged in part; inst re-bake held (2026-12-15)
+
+**Merged** into local `main`: `fe-first-view` (held since D121),
+and from `mach-pass25` only item 2 (end-grain UVs, commit
+0320f927) with the John R hardware hash record (a885e6c5 from
+`light-pass26`), cherry-picked by me onto `mach-pass25-partial`.
+
+**First view, measured by me on the branch level with `main`.**
+check:ui three times: 13/13 each, C1a passed each; sim rate in the
+last run 1.022 (the D125 bar was 0.9; I read only the last run's
+rate); console errors 0. check:warm-hidden pass. check:perf: first
+view about 3.3 to 3.8 s; bytes before it 9.0 MB (low tier), 10.0 to
+14.5 MB (high tier, varying by run). The run was not quiet:
+check:perf flags the machine busy (peak 9.4 competing cores), from
+programs that are not mine (Spotlight indexing, Notes, a browser,
+App Store). I cannot stop those, so the "quiet window" of D125 was
+not had; the checks passed under that load, which is the harder
+case. Frame figures from this run are not used.
+
+**Run by me on `main` after the merges.** typecheck 0; vitest 840
+passed, 4 skipped (82 files); check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; men's work varied 0 failing;
+worker variant 4 OK lines. Before the first-view merge, on the
+end-grain merge: lod_uv2 108 assets 0 fail, camera clearance OK
+(strict), check:ui 13/13, check:photo curve 20/20 with only the
+stale R108 points failing.
+
+**Held, with reasons (seen by me in the pairs).**
+1. Tarpaulin UV2 re-cut and the inst atlas re-bake
+   (`light-pass26`): the sheet at W10 is blotchier than on `main`
+   and shows tone steps at the four new strip seams (agent measure
+   0.106 -> 0.115). Texel density was not the cause. The mottling
+   is in the mesh (folds, self-occlusion). Machinery fixes the mesh
+   first; the re-bake follows that.
+2. Rag at W03: my brief was wrong, the cloth was tan, not white.
+   The change makes a pale flat block where a tan flat block hung.
+   The tone has a source; the shape is the fault. Held until the
+   cloth has a draped shape.
+3. Tank tone variation: conflicts with item 3 in
+   `world/materials/library.json`; goes in with the next machinery
+   pass. I do not resolve agent conflicts by hand.
+
+**Ruling.** A QA round's performance row needs a machine without
+the owner's programs working in the background; I can only stop my
+own. Round 13 is run now and its check 6 is read with the
+`trustworthy` flag the perf script reports.
