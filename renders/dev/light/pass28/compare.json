@@ -1,0 +1,632 @@
+{
+ "R001_A_t1800_photo1914": {
+  "size": [
+   1600,
+   1154
+  ],
+  "changedPx": 26534,
+  "changedPxByQuarterTopToBottom": [
+   20409,
+   6125,
+   0,
+   0
+  ],
+  "changedPxOver8": 725,
+  "over8ByQuarter": [
+   279,
+   446,
+   0,
+   0
+  ],
+  "maxGreyDiff": 18,
+  "bbox": [
+   76,
+   0,
+   1594,
+   509
+  ],
+  "exposure": {
+   "main": 412.88685071340984,
+   "branch": 412.88685071340984
+  },
+  "shadowLum": {
+   "main": 0.000043595478928182274,
+   "branch": 0.000043595478928182274
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 396,
+   "branch": 396
+  },
+  "triangles": {
+   "main": 1223485,
+   "branch": 1223485
+  },
+  "men": {
+   "main": 55,
+   "branch": 55,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R002_B_t1800_photo1914": {
+  "size": [
+   1600,
+   1978
+  ],
+  "changedPx": 42595,
+  "changedPxByQuarterTopToBottom": [
+   30387,
+   12208,
+   0,
+   0
+  ],
+  "changedPxOver8": 584,
+  "over8ByQuarter": [
+   520,
+   64,
+   0,
+   0
+  ],
+  "maxGreyDiff": 22,
+  "bbox": [
+   0,
+   9,
+   1599,
+   912
+  ],
+  "exposure": {
+   "main": 69.51577035344413,
+   "branch": 69.51577035344413
+  },
+  "shadowLum": {
+   "main": 0.00015946122584864497,
+   "branch": 0.00015946122584864497
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 513,
+   "branch": 513
+  },
+  "triangles": {
+   "main": 1589762,
+   "branch": 1589762
+  },
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R003_B_t1800_photo1914": {
+  "size": [
+   1600,
+   856
+  ],
+  "changedPx": 113411,
+  "changedPxByQuarterTopToBottom": [
+   26601,
+   36381,
+   25802,
+   24627
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "maxGreyDiff": 4,
+  "bbox": [
+   0,
+   0,
+   1599,
+   855
+  ],
+  "exposure": {
+   "main": 71.87873940320206,
+   "branch": 71.87873940320206
+  },
+  "shadowLum": {
+   "main": 0.00018168141832575202,
+   "branch": 0.00018168141832575202
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 393,
+   "branch": 393
+  },
+  "triangles": {
+   "main": 1570104,
+   "branch": 1570104
+  },
+  "men": {
+   "main": 36,
+   "branch": 36,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R004_B_t1800_photo1914": {
+  "size": [
+   1600,
+   845
+  ],
+  "changedPx": 1281294,
+  "changedPxByQuarterTopToBottom": [
+   326192,
+   314437,
+   308276,
+   332389
+  ],
+  "changedPxOver8": 23856,
+  "over8ByQuarter": [
+   12624,
+   6469,
+   4412,
+   351
+  ],
+  "maxGreyDiff": 59,
+  "bbox": [
+   0,
+   0,
+   1599,
+   844
+  ],
+  "exposure": {
+   "main": 218.31323804965243,
+   "branch": 223.67194337419983
+  },
+  "shadowLum": {
+   "main": 0.0000824503367766738,
+   "branch": 0.00008047500159591436
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 481,
+   "branch": 481
+  },
+  "triangles": {
+   "main": 1299127,
+   "branch": 1299127
+  },
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R108_A_t1800_photo1914": {
+  "size": [
+   1600,
+   1270
+  ],
+  "changedPx": 23042,
+  "changedPxByQuarterTopToBottom": [
+   5252,
+   17254,
+   432,
+   104
+  ],
+  "changedPxOver8": 126,
+  "over8ByQuarter": [
+   0,
+   126,
+   0,
+   0
+  ],
+  "maxGreyDiff": 10,
+  "bbox": [
+   59,
+   137,
+   1599,
+   997
+  ],
+  "exposure": {
+   "main": 71.67426829426093,
+   "branch": 71.67426829426093
+  },
+  "shadowLum": {
+   "main": 0.00014612496306654066,
+   "branch": 0.00014612496306654066
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 520,
+   "branch": 520
+  },
+  "triangles": {
+   "main": 1527422,
+   "branch": 1527422
+  },
+  "men": {
+   "main": 46,
+   "branch": 46,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R110_B_t1800_photo1914": {
+  "size": [
+   1600,
+   1057
+  ],
+  "changedPx": 109269,
+  "changedPxByQuarterTopToBottom": [
+   28571,
+   33080,
+   31315,
+   16303
+  ],
+  "changedPxOver8": 3293,
+  "over8ByQuarter": [
+   14,
+   977,
+   2302,
+   0
+  ],
+  "maxGreyDiff": 29,
+  "bbox": [
+   0,
+   0,
+   1599,
+   1056
+  ],
+  "exposure": {
+   "main": 64.88773485352826,
+   "branch": 64.88773485352826
+  },
+  "shadowLum": {
+   "main": 0.00018379121320322156,
+   "branch": 0.00018241474754177034
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 572,
+   "branch": 572
+  },
+  "triangles": {
+   "main": 1844062,
+   "branch": 1844062
+  },
+  "men": {
+   "main": 57,
+   "branch": 57,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R111_B_t1800_photo1914": {
+  "size": [
+   1600,
+   1104
+  ],
+  "changedPx": 94571,
+  "changedPxByQuarterTopToBottom": [
+   45992,
+   29336,
+   16071,
+   3172
+  ],
+  "changedPxOver8": 1360,
+  "over8ByQuarter": [
+   1136,
+   184,
+   40,
+   0
+  ],
+  "maxGreyDiff": 27,
+  "bbox": [
+   0,
+   0,
+   1599,
+   1101
+  ],
+  "exposure": {
+   "main": 69.10185715446553,
+   "branch": 69.10185715446553
+  },
+  "shadowLum": {
+   "main": 0.00006606464012293145,
+   "branch": 0.00006606464012293145
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 543,
+   "branch": 543
+  },
+  "triangles": {
+   "main": 1668968,
+   "branch": 1668968
+  },
+  "men": {
+   "main": 44,
+   "branch": 44,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R112_B_t1800_photo1914": {
+  "size": [
+   1600,
+   1074
+  ],
+  "changedPx": 124247,
+  "changedPxByQuarterTopToBottom": [
+   50119,
+   40619,
+   25011,
+   8498
+  ],
+  "changedPxOver8": 1627,
+  "over8ByQuarter": [
+   1348,
+   207,
+   72,
+   0
+  ],
+  "maxGreyDiff": 29,
+  "bbox": [
+   0,
+   0,
+   1587,
+   1073
+  ],
+  "exposure": {
+   "main": 72.43045257380602,
+   "branch": 72.43045257380602
+  },
+  "shadowLum": {
+   "main": 0.00004387463559396565,
+   "branch": 0.00004298426938476041
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 524,
+   "branch": 524
+  },
+  "triangles": {
+   "main": 1578196,
+   "branch": 1578196
+  },
+  "men": {
+   "main": 40,
+   "branch": 40,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "W02_A_t1800_colour": {
+  "size": [
+   3840,
+   2160
+  ],
+  "changedPx": 115147,
+  "changedPxByQuarterTopToBottom": [
+   39299,
+   68938,
+   6910,
+   0
+  ],
+  "changedPxOver8": 29749,
+  "over8ByQuarter": [
+   15990,
+   12860,
+   899,
+   0
+  ],
+  "maxGreyDiff": 62,
+  "bbox": [
+   0,
+   0,
+   3839,
+   1162
+  ],
+  "exposure": {
+   "main": 89.37536799414016,
+   "branch": 89.37536799414016
+  },
+  "shadowLum": {
+   "main": 0.0000460742594441399,
+   "branch": 0.0000460742594441399
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 457,
+   "branch": 457
+  },
+  "triangles": {
+   "main": 1326413,
+   "branch": 1326413
+  },
+  "men": {
+   "main": 50,
+   "branch": 50,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "W10_B_t1800_colour": {
+  "size": [
+   3840,
+   2160
+  ],
+  "changedPx": 649180,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   86365,
+   319690,
+   243125
+  ],
+  "changedPxOver8": 9571,
+  "over8ByQuarter": [
+   0,
+   1731,
+   4834,
+   3006
+  ],
+  "maxGreyDiff": 79,
+  "bbox": [
+   0,
+   769,
+   3839,
+   2159
+  ],
+  "exposure": {
+   "main": 84.870874632207,
+   "branch": 84.870874632207
+  },
+  "shadowLum": {
+   "main": 0.00004356689169071615,
+   "branch": 0.00004401907790452242
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "bake": {
+   "main": [
+    "verified",
+    "verified"
+   ],
+   "branch": [
+    "verified",
+    "verified"
+   ]
+  },
+  "drawCalls": {
+   "main": 444,
+   "branch": 444
+  },
+  "triangles": {
+   "main": 1370699,
+   "branch": 1370699
+  },
+  "men": {
+   "main": 83,
+   "branch": 83,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ }
+}

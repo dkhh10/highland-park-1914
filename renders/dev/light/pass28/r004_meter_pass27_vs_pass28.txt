@@ -1,0 +1,46 @@
+grid 64x36 = 2304 samples; P5 index 115
+before: emulated P1 4.7642e-5  P5 7.7582e-5  P99 2.6265e-3  (sidecar ortho key of the photo render: 7.5241e-5)
+after: emulated P1 5.0804e-5  P5 8.5406e-5  P99 2.6427e-3  (sidecar ortho key of the photo render: 8.2450e-5)
+ratio after/before: emulated P5 1.1008, P1 1.0664, P99 1.0062
+cells changed by more than 0.15 log2: 147 (brighter after: 93, darker after: 54); rows 0-8 of 36
+  of those, at or below the before frame's P5 (7.758e-5) before: 36; at or below it after: 9
+counterfactual P5 / before P5: only the cells that got brighter 1.1295; only the cells that got darker 0.9657; all changed cells 1.1008
+unchanged cells: median after/before 1.0000
+brightened cells in the before frame's darkest 5 % (i, j, before, after):
+  6,0  5.733e-5 -> 8.355e-5
+  30,0  7.492e-5 -> 2.798e-4
+  7,1  7.531e-5 -> 2.837e-4
+  0,2  4.540e-5 -> 1.754e-4
+  12,2  5.985e-5 -> 3.181e-4
+  31,3  6.752e-5 -> 1.938e-4
+  32,3  6.026e-5 -> 1.898e-4
+  33,3  6.326e-5 -> 1.783e-4
+  34,3  6.528e-5 -> 2.106e-4
+  35,3  6.726e-5 -> 2.513e-4
+  32,4  5.198e-5 -> 4.638e-4
+  33,4  4.831e-5 -> 3.724e-4
+  34,4  4.826e-5 -> 3.029e-4
+  35,4  4.827e-5 -> 2.942e-4
+  36,4  5.545e-5 -> 3.177e-4
+  9,5  6.261e-5 -> 2.306e-4
+  10,5  5.780e-5 -> 2.526e-4
+  11,5  7.370e-5 -> 2.722e-4
+  16,5  6.911e-5 -> 2.329e-4
+  21,5  7.296e-5 -> 2.608e-4
+  22,5  7.102e-5 -> 2.617e-4
+  23,5  7.488e-5 -> 4.203e-4
+  24,5  7.405e-5 -> 2.793e-4
+  29,5  7.395e-5 -> 2.533e-4
+  30,5  7.626e-5 -> 3.884e-4
+  31,5  6.417e-5 -> 8.396e-5
+  32,5  4.189e-5 -> 1.130e-4
+  33,5  3.573e-5 -> 4.015e-4
+  34,5  3.569e-5 -> 5.149e-4
+  35,5  3.564e-5 -> 5.922e-4
+  36,5  3.702e-5 -> 4.947e-4
+  37,5  5.016e-5 -> 4.937e-4
+  38,5  6.884e-5 -> 4.640e-4
+  41,5  7.670e-5 -> 2.290e-4
+  5,6  7.602e-5 -> 1.874e-4
+  3,8  4.765e-5 -> 2.077e-4
+photo exposure in the photo sidecars is threshold / P5: the ratio of exposures equals 1 / ratio of P5 (sidecar )
