@@ -1938,8 +1938,9 @@ export class World {
           this.discs.push(tmpM, trueColour(tcTmp.setHex(WORKER_STATE_COLOUR[w.state] ?? 0xffffff), this.post.exposure.value, tmpC));
         }
         // Contact shadow: ellipse 0.9 m across the shoulders, 0.7 m front to back, at the feet;
-        // none under a man held back until his body has loaded (QA round 07: no capsule stand-ins).
-        if (this.crowd.bodyReady(this.crowd.lookOf(w.id).body)) {
+        // none under a man not drawn (fe-held-standins: until his body is ready he is drawn as the
+        // stand-in man once that is warmed; Crowd.drawsManOf).
+        if (this.crowd.drawsManOf(this.crowd.lookOf(w.id).body)) {
           tmpM.compose(tmpP.set(pos.p[0], 0.004, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), tmpS.set(0.9, 1, 0.7));
           this.contact.push(tmpM);
         }
