@@ -925,9 +925,9 @@ export class World {
       this.lit.loadLightmaps("full");
       this.lit.loadBackgroundLightmap("full");
     }
-    this.post.setAO(this.settings.gtao);
+    this.post.setAO(this.settings.gtao && !World.diagNoGtao);
     this.arms.mesh.visible = this.settings.workerDetail === "full";
-    this.crowd.maxNear = this.settings.nearWorkers;
+    this.crowd.maxNear = World.diagNearWorkers ?? this.settings.nearWorkers;
     this.crowd.nearDistM = this.settings.nearWorkerM;
     this.crowd.farTools = this.tier !== "low";
     this.dressing?.setLowTier(this.tier === "low");
@@ -1197,6 +1197,10 @@ export class World {
 
   /** Diagnosis only (`?diag=perf&msaa=0`, scorer/ui/perf_passes.ts): scene pass without MSAA. */
   static diagNoMsaa = false;
+  /** Diagnosis only (`?diag=perf&gtao=0`, fe-hitch-ab): GTAO off on every tier. */
+  static diagNoGtao = false;
+  /** Diagnosis only (`?diag=perf&near=N`, fe-hitch-ab): near-rig count instead of the tier's; null = the tier's. */
+  static diagNearWorkers: number | null = null;
 
   /** Diagnosis only (`?warm=0`, scorer/ui/perf_profile.ts A/B runs): no load-time warm-up. */
   static warmOff = false;
@@ -2309,7 +2313,7 @@ export class World {
       this.scene.fogNode = null;
     } else this.scene.fogNode = this.savedFog as typeof this.scene.fogNode;
     this.lit.setDebugBakedOnly(o.bakedOnly);
-    this.post.setAO(!o.bakedOnly && this.settings.gtao);
+    this.post.setAO(!o.bakedOnly && this.settings.gtao && !World.diagNoGtao);
     if (this.post.frozen) this.post.remeasure();
   }
 

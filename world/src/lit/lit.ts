@@ -443,6 +443,8 @@ export interface BindReport {
 export class Lighting {
   /** Diagnosis (`?matshare=0`, A/B pixel runs): one runtime material per glTF material, as before frontend r09. */
   static shareOff = false;
+  /** Diagnosis only (`?diag=perf&shadowpx=N`, fe-hitch-ab): key-light shadow map size instead of the tier's; null = the tier's. */
+  static diagShadowPx: number | null = null;
   /** Debug override (URL ?lightmaps=unverified): use a bake that fails the check, with a warning. */
   static forceUnverified = false;
   readonly tex: Record<string, { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture }> = {};
@@ -812,7 +814,7 @@ export class Lighting {
     // Shadow map size, PCF radius and normal bias: shop_se.json keyLight.tiers; off where the data says so.
     const kt = KEY.tiers[tier];
     if (!kt.on) keyShadowHalfM = 0;
-    shadowMapSize = kt.shadowMapPx || shadowMapSize || 1024;
+    shadowMapSize = Lighting.diagShadowPx ?? (kt.shadowMapPx || shadowMapSize || 1024);
     this.key.shadow.radius = kt.pcfRadius_px;
     this.key.shadow.normalBias = kt.normalBias;
     const n = Lighting.lampCount(tier);
