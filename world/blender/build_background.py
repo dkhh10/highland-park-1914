@@ -75,6 +75,9 @@ EXTRA_MATS = {
     BABBITT: ((0.44, 0.44, 0.43), 0.55, 0.8, 1.0, False),
     # machinery pass 13: the draped cloth (closed boxes, single-sided; library alias of mat.mach.canvas_belt)
     "mat.belt_canvas": ((0.55, 0.50, 0.42), 0.9, 0.0, 1.0, False),
+    # machinery pass 24: the flywheels of prop.bg.rack_flywheel (the line's flywheel material; offline
+    # factors as world/blender/lib_mach.py MAT "mat.cast_iron_machined")
+    "mat.cast_iron_machined": ((0.40, 0.40, 0.39), 0.42, 1.0, 1.0, False),
 }
 
 
@@ -707,6 +710,11 @@ def rack_flywheel(lod):
     about 3-6.5 ft above the floor). 7 x 1.75 ft, 6.75 ft high; flywheel Ø14.63 in (S311, D023),
     2.5 in per wheel in the stack; sizes estimated. Not the simulated finished-goods racks
     (prop.rack.magneto_finished): static stock beyond them."""
+    # Machinery pass 24 (QA round 12 R004: the pale stacks print dark): the flywheels were drawn in
+    # shaft steel (metalness 1.0, lit only by probe and bake specular since light pass 22, D109).
+    # They are the same finished part as the line's flywheels, which use mat.cast_iron_machined
+    # (S319, build_magneto.py BODY), so they take that material here. Geometry and UV2 unchanged.
+    FW_MAT = "mat.cast_iron_machined"
     mb = MB()
     L, D, H = 3.5, 0.875, 6.75
     n = seg(lod, 8)
@@ -720,13 +728,13 @@ def rack_flywheel(lod):
         for k in range(4):
             x = -L + 0.85 + k * 1.75
             if lod == 2:
-                vcyl(mb, x, 0, z + 0.1, z + 0.1 + 6 * 0.21, r, 6, STEEL)
+                vcyl(mb, x, 0, z + 0.1, z + 0.1 + 6 * 0.21, r, 6, FW_MAT)
                 continue
             for j in range(6):
                 z0 = z + 0.1 + j * 0.21
-                vcyl(mb, x + (0.03 if j % 2 else -0.02), 0, z0, z0 + 0.19, r, nw, STEEL)
+                vcyl(mb, x + (0.03 if j % 2 else -0.02), 0, z0, z0 + 0.19, r, nw, FW_MAT)
                 if lod == 0 and j == 5:
-                    vcyl(mb, x, 0, z0 + 0.19, z0 + 0.27, 0.2, 10, STEEL)   # hub on top
+                    vcyl(mb, x, 0, z0 + 0.19, z0 + 0.27, 0.2, 10, FW_MAT)   # hub on top
     return mb
 
 

@@ -1326,7 +1326,7 @@ def _profile_mean(p=0.6, n=400):
     return s * s
 
 
-def heap(mb, lod, x0, x1, w, h_wall, crown, kind, seed, base=0.0):
+def heap(mb, lod, x0, x1, w, h_wall, crown, kind, seed, base=0.0, density=None):
     """Lumpy mound from base + h_wall at the walls to base + h_wall + crown in the middle (jitter of
     about a washer's thickness, smooth-shaded), then a dense
     layer of loose parts at real size on it, each type at rest in its own way."""
@@ -1349,7 +1349,7 @@ def heap(mb, lod, x0, x1, w, h_wall, crown, kind, seed, base=0.0):
     mb.add(verts, faces, mound_mat)
     if lod == 2:
         return
-    count = int(L * w * HEAP_DENSITY[lod])
+    count = int(L * w * (density or HEAP_DENSITY)[lod])   # density: pieces per sq in at lod 0 and 1 (default the troughs')
     for _ in range(count):
         u, v = rng.uniform(0.06, 0.94), rng.uniform(0.08, 0.92)
         r = rng.random()
@@ -1725,6 +1725,126 @@ def _platform_truck(lod):
                                     ("deck", (0, 0, Hd))]}
 
 
+# Machinery pass 24 (QA rounds 06-12, "aisle boxes", seven rounds): the three empty tote boxes that stood
+# against the State A line under the troughs are gone (R001 and R108 show the trough-side aisle clear and no
+# box there). What the sources do say about stock: components were counted "into suitable receptacles" with a
+# tag wired to each and delivered to the department "by crane, mono rail or otherwise" (S001 p.68, leaf 91;
+# Form 708 'Stock Advance Tag', "No. of Boxes"); before the 1914 slides parts went "into a box or can" moved by
+# a laborer (S001 p.272); presses were fed "in barrels, by truck men" (S001 p.284); stock reached the 1913
+# assembly floor by "gangs of truckers" (S142 pp.761-762). How the magneto troughs were refilled is not shown
+# (magneto_A_layout_review.md sec.5: "an aisle on the trough side suggests truckers from that side"). So: one
+# trucker's load, a platform truck with three filled, worn stock boxes, parked in that aisle.
+SL_DECK_L, SL_DECK_W = 48.0, 24.0     # deck as prop.truck.platform (estimate there)
+SL_WHEEL_R = 4.0                      # 8 in iron wheels, as prop.truck.platform
+SL_DECK_H = 2 * SL_WHEEL_R + 1.5 + 3.0   # 12.5 in: wheels under the deck, axle brackets 1.5 in, sills and boards 3 in
+SL_BOX = [  # (x centre on the deck, depth in, heap kind, heap level as a share of the depth, rotZ, seed)
+    (-17.0, 8.0, "bolts_washers", 0.78, 1.5, 241),
+    (0.0, 8.0, "clamps", 0.5, -2.0, 242),
+    (17.2, 7.0, "washers", 0.3, 2.5, 243),
+]
+SL_BOX_L, SL_BOX_W, SL_BOARD = 24.0, 16.0, 0.875       # the stock-box footprint of prop.box.tote (estimate there)
+SL_METAL = "mat.parts_heap_steel"                      # iron fittings and the parts: one metal piece (draw calls)
+SL_WOOD = "mat.wood_raw"
+
+
+def _remap(mb, to):
+    """Every face whose material is not the wood goes to `to` (one metal piece per LOD: draw calls)."""
+    mb.faces = [(f, m if m == SL_WOOD else to) for f, m in mb.faces]
+    return mb
+
+
+def _stock_box(mb, lod, mtx, D, kind, level, seed):
+    """One worn stock box (24 x 16 in, depth D) with a heap of the trough parts at `level` of its depth; the
+    boards are separate (a gap shows between them), one side board of the shallow box is split lower (wear)."""
+    L, W, t = SL_BOX_L, SL_BOX_W, SL_BOARD
+    rng = random.Random(seed)
+    mb.box_between((-L / 2, -W / 2, 0), (L / 2, W / 2, t), SL_WOOD, mtx)                       # bottom
+    for s in (-1, 1):
+        top = D - (rng.uniform(0.0, 0.25) if lod < 2 else 0.0)
+        if lod < 2 and D < 8.0 and s > 0:   # the split side board: its upper half broken away over half the length
+            mb.box_between((-L / 2, W / 2 - t, 0), (L / 2, W / 2, D * 0.55), SL_WOOD, mtx)
+            mb.box_between((-L / 2, W / 2 - t, D * 0.55), (-L / 2 + L * 0.45, W / 2, top), SL_WOOD, mtx)
+        else:
+            mb.box_between((-L / 2, s * W / 2 - (t if s > 0 else 0), 0), (L / 2, s * W / 2 + (0 if s > 0 else t), top),
+                           SL_WOOD, mtx)
+        mb.box_between((s * L / 2 - (t if s > 0 else 0), -W / 2 + t, 0), (s * L / 2 + (0 if s > 0 else t), W / 2 - t, D),
+                       SL_WOOD, mtx)
+    if lod < 2:   # iron corner straps (as prop.box.tote) and a hand hole cleat each end
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                mb.box((sx * (L / 2 + 0.03), sy * (W / 2 - 1.0), D / 2), (0.06, 2.0, D), SL_METAL, mtx)
+    # the heap: mound from wall level to a low crown, loose parts on it (build_magneto.heap, lower density)
+    h = MeshBuilder()
+    h_wall = max(0.4, level * (D - t) - 0.5)
+    heap(h, lod, -L / 2 + t + 0.1, L / 2 - t - 0.1, W - 2 * t - 0.2, h_wall, 0.8, kind, seed, base=t,
+         density=(0.3, 0.12))
+    mb.extend(_remap(h, SL_METAL), mtx)
+
+
+@asset("prop.truck.stock_load", "A", ["R001", "R108"], [
+    DE("four-wheel platform truck", "%g x %g in deck of five loose boards on two iron sills, %g in deck height, "
+       "%g in iron wheels in brackets under the deck, pull tongue down on the floor"
+       % (SL_DECK_L, SL_DECK_W, SL_DECK_H, 2 * SL_WHEEL_R), "in",
+       "ESTIMATE: deck and wheels as prop.truck.platform (common shop truck of the period, catalogue norm, not "
+       "sourced for Highland Park); the deck height follows from wheels set under the deck (wheel diameter + "
+       "1.5 in bracket + 3 in sill and board) instead of that asset's 18 in on long legs. That trucks carried "
+       "stock to the floor is sourced (S142 pp.761-762 'gangs of truckers'; S001 p.284 'barrels, by truck men'); "
+       "this truck's form is not"),
+    DE("stock boxes", "three boxes 24 x 16 in, 8, 8 and 7 in deep, 7/8 in boards with iron corner straps, set a "
+       "little off square on the deck; the shallow one has a split side board", "in",
+       "ESTIMATE: footprint as prop.box.tote (one man's carry). Boxes as the receptacles of S001 p.68 (leaf 91: "
+       "components counted 'into suitable receptacles', a tag wired to each; Form 708 'No. of Boxes'); sizes, "
+       "wear and the split board are not sourced. The wired paper tag is not modelled (one more material)"),
+    DE("contents", "the magneto troughs' parts at real size: bolts and washers (78 % of the depth), flat clamps and "
+       "support spools (50 %), washers (30 %)", "-",
+       "ESTIMATE: the kinds are what R001 shows in the troughs (bolts, washers, spool supports, flat clamps; "
+       "photo_index.md R001 correction 2026-12-09); piece sizes and resting poses as the trough heaps "
+       "(build_magneto.py heap, estimates there); the levels are illustrative and show no simulated quantity"),
+],
+       "State A: a trucker's load parked in the aisle on the trough side of the 1913 line (machinery pass 24, "
+       "replacing the three empty tote boxes under the troughs). Origin on the floor under the deck centre, deck "
+       "along local X, pull handle towards -X lying on the floor. Not simulated: no buffer, station or quantity "
+       "behind it. Two materials only (wood; one metal for the iron fittings and the parts, mat.parts_heap_steel) "
+       "so it costs two draw calls per LOD level.")
+def _stock_load(lod):
+    mb = MeshBuilder()
+    L, W, Hd, R = SL_DECK_L, SL_DECK_W, SL_DECK_H, SL_WHEEL_R
+    # deck: five loose boards with gaps; the second board's end broken back (wear)
+    nb, gap = 5, 0.25
+    bw = (W - (nb - 1) * gap) / nb
+    for k in range(nb):
+        y0 = -W / 2 + k * (bw + gap)
+        x1 = L / 2 - (2.5 if (k == 1 and lod < 2) else 0.0)
+        if lod == 2 and k:
+            continue
+        if lod == 2:
+            mb.box_between((-L / 2, -W / 2, Hd - 1.75), (L / 2, W / 2, Hd), SL_WOOD)
+        else:
+            mb.box_between((-L / 2, y0, Hd - 1.75), (x1, y0 + bw, Hd), SL_WOOD)
+    # two iron sills under the boards, a fork bracket per wheel and four iron wheels set under the deck
+    for s in (-1, 1):
+        y_in = s * (W / 2 - 2.0)
+        mb.box_between((-L / 2, min(y_in, s * (W / 2 - 0.5)), Hd - 3.0), (L / 2, max(y_in, s * (W / 2 - 0.5)), Hd - 1.75),
+                       SL_METAL)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (L / 2 - 7), sy * (W / 2 - 3.5)
+            for yy in (y - 1.25, y + 1.25):   # fork cheeks either side of the wheel
+                mb.box_between((x - 1.0, yy - 0.2, R - 0.5), (x + 1.0, yy + 0.2, Hd - 3.0), SL_METAL)
+            w = MeshBuilder()
+            wheel(w, lod, tr(x, y, R) @ rotx(90), R, 1.5, 5)
+            mb.extend(_remap(w, SL_METAL))
+    # pull tongue: a forged bar from a clevis at the -X end down to the floor, a loop grip at its end
+    tip = (-L / 2 - 26.0, 0.0, 1.2)
+    mb.rod((-L / 2 + 1.0, 0, Hd - 2.5), tip, 0.75, seg(lod, 6, 4, 4), SL_METAL)
+    if lod < 2:
+        mb.torus(3.0, 0.45, seg(lod, 10, 6, 4), 4, SL_METAL, tr(tip[0] - 2.6, 0, 1.0))
+    # the load
+    for x, D, kind, level, rz, seed in SL_BOX:
+        _stock_box(mb, lod, tr(x, 0.3 * (1 if seed % 2 else -1), Hd) @ rotz(90 + rz), D, kind, level, seed)
+    return {"mesh": mb, "sockets": [("deck", (0, 0, Hd)), ("handle", tip)]}
+
+
 @asset("prop.belt.flat", "B", ["R001", "R004"], [
     DE("belt", "4 in stitched canvas, 3/16 in", "in",
        "R001 and R004 show overhead line shafting with flat belts; width estimated for a light drive; "
@@ -1960,6 +2080,7 @@ def build_one(spec, out_root):
 UV2_PX = {
     "mach.magneto.line_b.bay": 128, "mach.magneto.line_b.pipe_bay": 128, "mach.magneto.line_b.drive": 128,
     "mach.magneto.line_b.tail": 64, "prop.skid.flywheel": 32, "prop.bench.work": 64, "prop.box.tote": 32,
+    "prop.truck.stock_load": 64,
 }
 
 
