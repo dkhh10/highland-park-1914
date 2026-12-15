@@ -1,0 +1,40 @@
+== R004 (render 1600x845; exposure in the sidecars)
+member                   (588.8, 142.9, 9.6) u   93 v   17  main  22 branch  29
+member                   (587.7, 144.6, 9.6) u  158 v   26  main  23 branch  29
+member                   (586.5, 146.2, 9.6) u  216 v   33  main  46 branch  37
+member                   (585.4, 147.8, 9.6) u  268 v   40  main  48 branch  35
+girder_bottom_141_5      (584.0, 141.5, 9.9) u  100 v   35  main  20 branch  18
+girder_bottom_141_5      (587.0, 141.5, 9.9) u   68 v   17  main  14 branch  22
+girder_bottom_141_5      (590.0, 141.5, 9.9) off frame
+girder_bottom_141_5      (593.0, 141.5, 9.9) off frame
+line_shaft_141_5         (584.0, 141.5, 8.3) u  100 v   81  main  24 branch  22
+line_shaft_141_5         (587.0, 141.5, 8.3) u   69 v   69  main  19 branch  18
+line_shaft_141_5         (593.0, 141.5, 8.3) off frame
+line_shaft_141_5         (596.0, 141.5, 8.3) off frame
+removed_duct_main_only   (585.2, 143.0, 9.4) u  131 v   44  main  42 branch  48
+removed_duct_main_only   (585.2, 145.0, 9.4) u  188 v   44  main  39 branch  33
+removed_duct_main_only   (585.2, 148.0, 9.4) u  272 v   45  main  45 branch  12
+removed_duct_main_only   (585.2, 151.0, 9.4) u  356 v   45  main   7 branch  48
+== R112 (render 1600x1074; exposure in the sidecars)
+member                   (588.8, 142.9, 9.6) u  736 v   20  main  29 branch  29
+member                   (587.7, 144.6, 9.6) u  678 v   21  main  10 branch  12
+member                   (586.5, 146.2, 9.6) u  621 v   21  main  16 branch  13
+member                   (585.4, 147.8, 9.6) u  565 v   22  main  13 branch  19
+girder_bottom_141_5      (584.0, 141.5, 9.9) off frame
+girder_bottom_141_5      (587.0, 141.5, 9.9) off frame
+girder_bottom_141_5      (590.0, 141.5, 9.9) off frame
+girder_bottom_141_5      (593.0, 141.5, 9.9) off frame
+line_shaft_141_5         (584.0, 141.5, 8.3) u  751 v   37  main  17 branch  17
+line_shaft_141_5         (587.0, 141.5, 8.3) off frame
+line_shaft_141_5         (593.0, 141.5, 8.3) off frame
+line_shaft_141_5         (596.0, 141.5, 8.3) off frame
+removed_duct_main_only   (585.2, 143.0, 9.4) u  708 v    9  main  34 branch  34
+removed_duct_main_only   (585.2, 145.0, 9.4) u  643 v   17  main  15 branch  17
+removed_duct_main_only   (585.2, 148.0, 9.4) u  559 v   27  main  13 branch  10
+removed_duct_main_only   (585.2, 151.0, 9.4) u  487 v   35  main  10 branch  25
+== coarse probe cube (luminance per face) at:
+member mid           +x 0.013 -x 0.000 +y 0.010 -y 0.000 +z 0.006 -z 0.005
+member mid z 5       +x 0.009 -x 0.000 +y 0.008 -y 0.000 +z 0.004 -z 0.004
+member mid z 11      +x 0.015 -x 0.000 +y 0.011 -y 0.000 +z 0.007 -z 0.005
+girder 141.5 x 590   +x 0.013 -x 0.000 +y 0.011 -y 0.000 +z 0.006 -z 0.005
+grid origin {"X":493,"Y":40} step 20 ft, Z levels 1, 5, 11, 15

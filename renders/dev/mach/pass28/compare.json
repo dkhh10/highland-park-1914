@@ -4,10 +4,10 @@
    1600,
    1154
   ],
-  "changedPx": 9006,
+  "changedPx": 8979,
   "changedPxByQuarterTopToBottom": [
    8940,
-   66,
+   39,
    0,
    0
   ],
@@ -19,10 +19,10 @@
    0
   ],
   "bbox": [
-   1396,
+   1360,
    4,
    1599,
-   468
+   488
   ],
   "men": {
    "main": 55,
@@ -36,16 +36,16 @@
    1600,
    1978
   ],
-  "changedPx": 17518,
+  "changedPx": 19915,
   "changedPxByQuarterTopToBottom": [
-   17518,
+   19915,
    0,
    0,
    0
   ],
-  "changedPxOver8": 9524,
+  "changedPxOver8": 8346,
   "over8ByQuarter": [
-   9524,
+   8346,
    0,
    0,
    0
@@ -68,10 +68,10 @@
    1600,
    856
   ],
-  "changedPx": 1,
+  "changedPx": 0,
   "changedPxByQuarterTopToBottom": [
    0,
-   1,
+   0,
    0,
    0
   ],
@@ -82,12 +82,7 @@
    0,
    0
   ],
-  "bbox": [
-   681,
-   380,
-   681,
-   380
-  ],
+  "bbox": null,
   "men": {
    "main": 36,
    "branch": 36,
@@ -100,16 +95,16 @@
    1600,
    845
   ],
-  "changedPx": 1336309,
+  "changedPx": 1338249,
   "changedPxByQuarterTopToBottom": [
-   335789,
-   331699,
-   331436,
-   337385
+   335496,
+   332655,
+   332746,
+   337352
   ],
-  "changedPxOver8": 78504,
+  "changedPxOver8": 71820,
   "over8ByQuarter": [
-   78504,
+   71820,
    0,
    0,
    0
@@ -132,25 +127,25 @@
    1600,
    1270
   ],
-  "changedPx": 29831,
+  "changedPx": 33629,
   "changedPxByQuarterTopToBottom": [
-   4810,
-   24997,
-   24,
+   8987,
+   24617,
+   25,
    0
   ],
-  "changedPxOver8": 19524,
+  "changedPxOver8": 15173,
   "over8ByQuarter": [
-   672,
-   18852,
+   1874,
+   13299,
    0,
    0
   ],
   "bbox": [
    1017,
-   226,
+   222,
    1599,
-   671
+   670
   ],
   "men": {
    "main": 46,
@@ -164,9 +159,9 @@
    1600,
    1057
   ],
-  "changedPx": 1803,
+  "changedPx": 1811,
   "changedPxByQuarterTopToBottom": [
-   1803,
+   1811,
    0,
    0,
    0
@@ -179,10 +174,10 @@
    0
   ],
   "bbox": [
-   569,
+   586,
    0,
-   723,
-   183
+   725,
+   185
   ],
   "men": {
    "main": 57,
@@ -196,10 +191,10 @@
    1600,
    1104
   ],
-  "changedPx": 20566,
+  "changedPx": 20527,
   "changedPxByQuarterTopToBottom": [
    20411,
-   155,
+   116,
    0,
    0
   ],
@@ -228,25 +223,25 @@
    1600,
    1074
   ],
-  "changedPx": 53872,
+  "changedPx": 55522,
   "changedPxByQuarterTopToBottom": [
-   53817,
-   55,
+   55460,
+   62,
    0,
    0
   ],
-  "changedPxOver8": 34758,
+  "changedPxOver8": 24218,
   "over8ByQuarter": [
-   34758,
+   24218,
    0,
    0,
    0
   ],
   "bbox": [
-   251,
+   276,
    0,
    1599,
-   482
+   479
   ],
   "men": {
    "main": 40,
