@@ -11,11 +11,16 @@ import char_rig as cr
 
 SPINE = (4.0, 3.0, 5.0)        # flex, side, twist (deg)
 HEAD = (8.0, 4.0, 4.0)         # yaw, nod, tilt
-WIDTH_LO, WIDTH_HI, STAGGER = -0.02, 0.005, 0.04     # m
+WIDTH_LO, WIDTH_HI, STAGGER = -0.02, 0.005, 0.06     # m (crowd r23: stagger from 0.04; see stanceVary.ts STANCE_VARY.pelvis)
 TOE_MIN, TOE_MAX = (float(x) for x in _os.environ.get("HP_R22_TOE", "-2,3").split(","))   # deg
 TUCK_MIN, TUCK_MAX = (float(x) for x in _os.environ.get("HP_R22_TUCK", "5,14").split(","))
 REACH = 0.995
+# crowd r23: the pelvis move (stanceVary.ts step 0) and the gaze rule (step 3)
+DROP_LO, DROP_HI, SHIFT_LO, SHIFT_HI, ROLL_LO, ROLL_HI, COUNTER = -0.04, 0.0, 0.0, 0.0, 1.0, 3.0, 0.8
+GAZE_MAX_OFF, GAZE_MIN_WORK = 3.0, 0.12
 L, U, F = Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
+# the head bone's forward in its own frame: char_rig.frame puts Z toward the bone's zhint (FRONT for the head)
+HEAD_F = Vector((0, 0, 1))
 
 
 def _fnv(s):
@@ -56,13 +61,18 @@ def params(wid):
             p["toe"] = (0.0, 0.0)
         elif part == "tuck":
             p["tuck"] = (0.0, 0.0)
+        elif part == "pelvis":
+            p["pelvis"] = (0.0, 0.0, 0.0)
     return p
 
 
 def _params(wid, sym, rng):
     return dict(spine=(sym(0, SPINE[0]), sym(1, SPINE[1]), sym(2, SPINE[2])), head=(sym(3, HEAD[0]), sym(4, HEAD[1]), sym(5, HEAD[2])),
                 width=rng(6, WIDTH_LO, WIDTH_HI), toe=(rng(7, TOE_MIN, TOE_MAX), rng(8, TOE_MIN, TOE_MAX)), stagger=sym(9, STAGGER),
-                tuck=(rng(10, TUCK_MIN, TUCK_MAX), rng(11, TUCK_MIN, TUCK_MAX)))
+                tuck=(rng(10, TUCK_MIN, TUCK_MAX), rng(11, TUCK_MIN, TUCK_MAX)),
+                # crowd r23 (appended keys): drop, shift, roll; shift and roll share the side
+                pelvis=(rng(12, DROP_LO, DROP_HI), (1 if u(wid, 13) < 0.5 else -1) * rng(14, SHIFT_LO, SHIFT_HI),
+                        (1 if u(wid, 13) < 0.5 else -1) * rng(15, ROLL_LO, ROLL_HI)))
 
 
 CHILDREN = {}
@@ -109,6 +119,19 @@ def _aim(P, b, pivot, a, c):
     _turn(P, b, q.to_matrix().to_4x4(), pivot)
 
 
+def _move_body(P, sp, k):
+    """Steps 0 and 1 at scale k: pelvis drop, shift, roll (spine counter-roll), then the trunk turn."""
+    pv = sp.get("pelvis")
+    if pv:
+        drop, shift, roll = pv
+        M = Matrix.Translation(U * (-drop * k) + L * (shift * k))
+        for n in _sub("hips"):
+            P[n] = M @ P[n]
+        _turn(P, "hips", _rot(F, roll * k), _at(P, "hips"))
+        _turn(P, "spine", _rot(F, -roll * k * COUNTER), _at(P, "spine"))
+    _turn(P, "spine1", _rot3(U, sp["spine"][2] * k, L, sp["spine"][0] * k, F, sp["spine"][1] * k), _at(P, "spine1"))
+
+
 def apply(P, sp):
     """Varies pose dict P (copied) by params sp; returns the new dict."""
     P = {k: v.copy() for k, v in P.items()}
@@ -117,16 +140,22 @@ def apply(P, sp):
         hands.append(dict(s=s, W=_at(P, "hand_" + s), M=P["hand_" + s].copy(),
                           a=(_at(P, "upperarm_" + s) - _at(P, "forearm_" + s)).length,
                           b=(_at(P, "forearm_" + s) - _at(P, "hand_" + s)).length))
-    piv = _at(P, "spine1")
+    feet = []
+    for s in "LR":
+        feet.append(dict(A=_at(P, "foot_" + s), M=P["foot_" + s].copy(),
+                         a=(_at(P, "thigh_" + s) - _at(P, "shin_" + s)).length,
+                         b=(_at(P, "shin_" + s) - _at(P, "foot_" + s)).length))
     k = 1.0
     for it in range(6):
-        R = _rot3(U, sp["spine"][2] * k, L, sp["spine"][0] * k, F, sp["spine"][1] * k)
-        ok = all(((R @ (_at(P, "upperarm_" + h["s"]) - piv)) + piv - h["W"]).length <= REACH * (h["a"] + h["b"]) for h in hands)
+        Q = {n: m.copy() for n, m in P.items()}
+        _move_body(Q, sp, k)
+        ok = all((_at(Q, "upperarm_" + h["s"]) - h["W"]).length <= REACH * (h["a"] + h["b"]) for h in hands) and \
+            all((_at(Q, "thigh_" + s) - f["A"]).length <= REACH * (f["a"] + f["b"]) for s, f in zip("LR", feet))
         if ok:
             break
         k = 0.0 if it == 4 else k * 0.5
     if k > 0:
-        _turn(P, "spine1", _rot3(U, sp["spine"][2] * k, L, sp["spine"][0] * k, F, sp["spine"][1] * k), piv)
+        _move_body(P, sp, k)
     mid = _at(P, "chest")
     for h in hands:
         s = h["s"]
@@ -150,15 +179,27 @@ def apply(P, sp):
         Wc = _at(P, "hand_" + s)
         _aim(P, "forearm_" + s, E, Wc - E, h["W"] - E)
         _restore_rot(P, "hand_" + s, h["M"])
-    _turn(P, "neck", _rot3(U, sp["head"][0], L, sp["head"][1], F, sp["head"][2]), _at(P, "neck"))
-    for s in "LR":
+    neck = _at(P, "neck")
+    _turn(P, "neck", _rot(L, sp["head"][1]) @ _rot(F, sp["head"][2]), neck)
+    yaw = sp["head"][0]
+    lev = lambda v: v - U * v.dot(U)
+    g = lev(P["head"].to_3x3() @ HEAD_F)
+    w = lev((hands[0]["W"] + hands[1]["W"]) * 0.5 - neck)
+    if g.length > 1e-6 and w.length >= GAZE_MIN_WORK:
+        tw = math.degrees(math.atan2(g.cross(w).dot(U), g.dot(w)))
+        yaw = max(-HEAD[0], min(HEAD[0], max(tw - GAZE_MAX_OFF, min(tw + GAZE_MAX_OFF, yaw))))
+    else:
+        yaw = max(-GAZE_MAX_OFF, min(GAZE_MAX_OFF, yaw))     # hands not at a work point: the clip's own gaze
+    _turn(P, "neck", _rot(U, yaw), neck)
+    for s, ft in zip("LR", feet):
         sg = 1 if s == "L" else -1
-        foot = P["foot_" + s].copy()
+        foot = ft["M"]
         toe = sp["toe"][0 if s == "L" else 1] * sg
         H = _at(P, "thigh_" + s)
         _turn(P, "thigh_" + s, _rot(U, toe), H)
-        K0, A0 = _at(P, "shin_" + s), _at(P, "foot_" + s)
-        a, b = (H - K0).length, (K0 - A0).length
+        # crowd r23: the target is the clip's foot (before the pelvis move)
+        K0, A0 = _at(P, "shin_" + s), ft["A"].copy()
+        a, b = ft["a"], ft["b"]
         off = L * (sp["width"] * sg) + F * (sp["stagger"] * sg)
         T = A0 + off
         it = 0

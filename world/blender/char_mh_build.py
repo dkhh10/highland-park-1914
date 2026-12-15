@@ -1428,6 +1428,19 @@ R21_HEAD = os.environ.get("HP_CHAR_HEAD_R21") != "0"
 R21_BODIES = ("b1", "b2", "b3", "b4", "b5")    # crowd r21 step (b)
 R21_SCALP_UNDER_CAP = CAP_OVER_SCALP      # m: the scalp-to-crown clearance of main's own rule (_headwear_clear)
 R21_RIGID_EYE_R0, R21_RIGID_EYE_R1 = 0.030, 0.050    # m at H 1.7 from an eyeball centre
+# crowd r23 (QA round 12 W05, "a pale streak across one face", w20 b2; D124 ruling 3). Traced (build/r23/facedump.ts,
+# headstretch.ts): no strip of main's old head lies on the face (the only kept pieces in front of the eyes are the
+# brow strips above them and the moustache card, which the runtime does not draw with the face tiles); the shards are
+# the head part's own nose and upper lip. The rigid-eye rule above made the skin round the eyes head-only while the
+# nose and upper lip kept the dense heat weights (head 0.5 to 0.9, neck up to 0.4, chest up to 0.1): bent over the
+# work, the face folded along that weight step (b2 at w20's pose: 46 head-part edges stretched over 1.6 x; on main
+# 2.4 to 3.3 such edges per posed frame over all clips of the five bodies). The face skin lies on the skull: head
+# part vertices in front of the ears (R23_FACE_Y0..Y1 behind the eyeball centres) and above the mouth line
+# (R23_FACE_Z0..Z1 about the mouth joint) take the head bone alone, blending back to their own weights over those
+# bands (estimates: the jaw and chin below keep a share of the neck, as the cut's seam rule needs). HP_CHAR_R23_FACE=0: off.
+R23_FACE_RIGID = os.environ.get("HP_CHAR_R23_FACE") != "0"
+R23_FACE_Z0, R23_FACE_Z1 = 0.005, -0.035     # m at H 1.7 about the mouth joint: full above Z0, none below Z1
+R23_FACE_Y0, R23_FACE_Y1 = 0.025, 0.055      # m at H 1.7 behind the eyeball centres: full in front of Y0, none behind Y1
 R21_SINK_BAND, R21_SINK = 0.040, 0.0008               # m at H 1.7 (estimates)
 R21_SKIRT = 0.012                                      # m at H 1.7 (estimate: twice the largest loop gap that is closed)
 R21_SNAP_MAX = 0.005                                   # m at H 1.7: the cut loop goes onto main's skin only within this
@@ -1735,6 +1748,15 @@ def _r21_head(sk, b, out):
     ho[:, hi] = 1.0
     HW = HW * (1 - rig[:, None]) + ho * rig[:, None]
     print("r21 head %s: %d head vertices made rigid on the head round the eyes (%d fully)" % (sk.bt["id"], int((rig > 0).sum()), int((rig >= 0.999).sum())))
+    if R23_FACE_RIGID:
+        ss = lambda x: np.clip(x, 0.0, 1.0) ** 2 * (3 - 2 * np.clip(x, 0.0, 1.0))
+        mz = b["J"]["mouth"].z
+        ey = 0.5 * (ec[0][1] + ec[1][1])     # front is -y
+        up = ss((HV[:, 2] - (mz + R23_FACE_Z1 * s)) / ((R23_FACE_Z0 - R23_FACE_Z1) * s))
+        fr = ss(((ey + R23_FACE_Y1 * s) - HV[:, 1]) / ((R23_FACE_Y1 - R23_FACE_Y0) * s))
+        rf = np.where(HR == R["skin_head"], up * fr, 0.0)
+        HW = HW * (1 - rf[:, None]) + ho * rf[:, None]
+        print("r23 face %s: %d head vertices made rigid on the head above the mouth (%d fully)" % (sk.bt["id"], int((rf > 0).sum()), int((rf >= 0.999).sum())))
     # crowd r21 fix round (neck seam from the side: z-fighting jags where main's straddling neck triangles overlap
     # the head part's lowest band): head vertices within R21_SINK_BAND above the cut that lie within 4 mm of main's
     # kept head and neck skin go R21_SINK under it along their normal, so main's surface is the one seen there

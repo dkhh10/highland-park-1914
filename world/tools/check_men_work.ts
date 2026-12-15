@@ -11,12 +11,26 @@
  * machine tool (mach.*) also holds a point anywhere inside its body. Benches, racks, troughs and overhead pipes do not count as work. Near men (64) must all pass;
  * the far men are reported. `root` lets the same check read another checkout's files (baseline runs).
  * Exit code 1 when a near man fails.
+ *
+ *   npx tsx world/tools/check_men_work.ts [root] --varied
+ *
+ * Crowd r23 (D124 ruling 4): the same test on the poses the near rigs draw with the per-man stance variation
+ * (world/src/stanceVary.ts, the man's own id). For every man, his clip is sampled from his body's glb (assets/char,
+ * glTF channels, linear and slerp as three's mixer) at frame 0 and at 8 times over the clip; the pose is varied by
+ * applyStance in the frame crowd.ts uses (the root bone's parent frame); the work point moves by the displacement
+ * of the joint it is measured on (work_points.ts: the brace and wrench rows on the prop joint, the others on the mid
+ * point of the two fingers_ joints) between the clip's pose and the varied one, and the moved point must pass the
+ * same holds() test with the same tolerances. Every man (near and far) must pass in this mode; the largest
+ * displacement of any hand, finger or prop joint is reported.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { WORK_PT } from './work_points';
 
-const root = resolve(process.argv[2] ?? '.');
+const VARIED = process.argv.includes('--varied');
+const SAMPLES = 8;   // --varied: clip times besides frame 0
+const VARIED_MOVED = { head: 0, hipsLo: Infinity, hipsHi: -Infinity, feet: 0 };
+const root = resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) ?? '.');
 const json = (p: string) => JSON.parse(readFileSync(resolve(root, p), 'utf8'));
 const bg = json('world/layout/background_se.json');
 const dr = json('world/layout/dressing_se.json');
@@ -51,22 +65,121 @@ const holds = (p: Pl, w: At) => {
 
 let nearN = 0, nearFail = 0, farN = 0, farFail = 0;
 const fails: string[] = [];
-for (const m of bg.men) {
-  const k = WORK_PT[m.clip];
+// crowd r23: --varied, the work point's displacement per man under the stance variation (metres, his frame)
+const shifts = VARIED ? await variedShifts() : null;
+let worstJoint = 0, worstAt = '';
+// the work point k (his frame, metres) of man m: null when a placed object holds it, else the failure line
+const test = (m: any, k: number[] | undefined): string | null => {
   const far = /\.far_/.test(m.id);
-  far ? farN++ : nearN++;
-  if (!k) { fails.push(`${m.id}: clip ${m.clip} has no work point`); far ? farFail++ : nearFail++; continue; }
+  if (!k) return `${m.id}: clip ${m.clip} has no work point`;
   const a = ((m.rotZ ?? 0) * Math.PI) / 180;
   const w = { X: m.at.X + (k[0] * Math.cos(a) + k[2] * Math.sin(a)) / FT, Y: m.at.Y + (k[0] * Math.sin(a) - k[2] * Math.cos(a)) / FT, Z: (m.at.Z ?? 0) + k[1] / FT };
-  let best: { id: string; asset: string; dz: number } | null = null;
   let near: string | null = null;
   for (const p of places) {
     const h = holds(p, w);
-    if (h?.ok) { best = { id: p.id, asset: p.asset, dz: h.dz }; break; }
+    if (h?.ok) return null;
     if (h?.inside && !near) near = `${p.id} (${p.asset}) top off by ${h.dz.toFixed(3)} ft`;
   }
-  if (!best) { far ? farFail++ : nearFail++; fails.push(`${far ? 'far ' : ''}${m.id} ${m.clip} at work point (${w.X.toFixed(2)}, ${w.Y.toFixed(2)}, ${w.Z.toFixed(2)}): ${near ?? 'nothing under it'}`); }
+  return `${far ? 'far ' : ''}${m.id} ${m.clip} at work point (${w.X.toFixed(2)}, ${w.Y.toFixed(2)}, ${w.Z.toFixed(2)}): ${near ?? 'nothing under it'}`;
+};
+for (const m of bg.men) {
+  const far = /\.far_/.test(m.id);
+  far ? farN++ : nearN++;
+  const k0 = WORK_PT[m.clip];
+  const sh = shifts?.get(m.id);
+  if (sh && sh.joint > worstJoint) { worstJoint = sh.joint; worstAt = `${m.id} ${m.clip}`; }
+  // the clip's point, or (--varied) the point moved by the variation at each sampled clip time
+  let fail: string | null = null;
+  for (const d of sh ? sh.work : [[0, 0, 0]]) {
+    fail = test(m, k0 ? [k0[0] + d[0], k0[1] + d[1], k0[2] + d[2]] : undefined);
+    if (fail) break;
+  }
+  if (fail) { far ? farFail++ : nearFail++; fails.push(fail); }
 }
 for (const f of fails) console.log('FAIL', f);
+if (VARIED) {
+  console.log(`men's work (varied poses, ${bg.men.length} men x ${SAMPLES + 1} clip times): largest hand, finger or prop joint displacement ${(1000 * worstJoint).toFixed(2)} mm (${worstAt})`);
+  console.log(`men's work (varied poses): the variation moved the head up to ${(1000 * VARIED_MOVED.head).toFixed(0)} mm, the pelvis height by ${(1000 * VARIED_MOVED.hipsLo).toFixed(0)} to ${(1000 * VARIED_MOVED.hipsHi).toFixed(0)} mm, the feet up to ${(1000 * VARIED_MOVED.feet).toFixed(0)} mm`);
+  console.log(`men's work (varied poses): near ${nearFail} of ${nearN} failing; far ${farFail} of ${farN} failing`);
+  process.exit(nearFail || farFail ? 1 : 0);
+}
 console.log(`men's work: near ${nearFail} of ${nearN} failing; far ${farFail} of ${farN} failing`);
 process.exit(nearFail ? 1 : 0);
+
+// ------------------------------------------------------------------ crowd r23: the varied poses
+async function variedShifts(): Promise<Map<string, { work: number[][]; joint: number }>> {
+  const THREE = await import('three/webgpu');
+  const { NodeIO } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
+  const { MeshoptDecoder } = await import('meshoptimizer');
+  const { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams } = await import('../src/stanceVary');
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const docs = new Map<string, any>();
+  const out = new Map<string, { work: number[][]; joint: number }>();
+  const JOINTS = ['hand_L', 'hand_R', 'fingers_L', 'fingers_R', 'fingers2_L', 'fingers2_R', 'thumb_L', 'thumb_R', 'prop'];
+  for (const m of bg.men) {
+    if (STANCE_SKIP.test(m.clip)) { out.set(m.id, { work: [[0, 0, 0]], joint: 0 }); continue; }
+    let doc = docs.get(m.body);
+    if (!doc) docs.set(m.body, (doc = await io.read(resolve(root, `assets/char/char.worker.${m.body}.glb`))));
+    const r = doc.getRoot();
+    const nodes = r.listNodes();
+    const parentOf = new Map<any, any>();
+    for (const n of nodes) for (const c of n.listChildren()) parentOf.set(c, n);
+    const byName = new Map<string, any>();
+    for (const n of Object.keys(STANCE_PARENT)) byName.set(n, nodes.find((x: any) => x.getName() === `char.worker.${m.body}/${n}`));
+    const anim = r.listAnimations().find((a: any) => a.getName() === m.clip);
+    if (!anim || [...byName.values()].some((x) => !x)) { out.set(m.id, { work: [[NaN, NaN, NaN]], joint: Infinity }); continue; }
+    // the frame of the root bone's parent and the axes in it (crowd.ts varyStance)
+    const trs = (n: any, L?: { t: number[]; r: number[]; s: number[] }) => new THREE.Matrix4().compose(new THREE.Vector3().fromArray(L?.t ?? n.getTranslation()), new THREE.Quaternion().fromArray(L?.r ?? n.getRotation()), new THREE.Vector3().fromArray(L?.s ?? n.getScale()));
+    const frame = new THREE.Matrix4();
+    for (let o = parentOf.get(byName.get('root')); o; o = parentOf.get(o)) frame.premultiply(trs(o));
+    const inv = new THREE.Matrix4().extractRotation(frame).transpose();
+    const axes = { L: GLTF_AXES.L.clone().applyMatrix4(inv), U: GLTF_AXES.U.clone().applyMatrix4(inv), F: GLTF_AXES.F.clone().applyMatrix4(inv), headF: GLTF_AXES.headF };
+    let tmax = 0;
+    for (const ch of anim.listChannels()) { const a = ch.getSampler().getInput().getArray(); tmax = Math.max(tmax, a[a.length - 1]); }
+    const sp = stanceParams(m.id);
+    const work: number[][] = [];
+    let joint = 0;
+    for (let i = 0; i <= SAMPLES; i++) {
+      const t = i === 0 ? 0 : (tmax * (i - 0.5)) / SAMPLES;
+      const local = new Map<any, { t: number[]; r: number[]; s: number[] }>();
+      for (const n of byName.values()) local.set(n, { t: [...n.getTranslation()], r: [...n.getRotation()], s: [...n.getScale()] });
+      for (const ch of anim.listChannels()) {
+        const L = local.get(ch.getTargetNode());
+        if (!L) continue;
+        const smp = ch.getSampler(), ti = smp.getInput().getArray(), vo = smp.getOutput().getArray(), k = smp.getOutput().getElementSize();
+        let j = 0;
+        while (j < ti.length - 2 && ti[j + 1] <= t) j++;
+        const a = ti.length > 1 ? Math.min(1, Math.max(0, (t - ti[j]) / Math.max(1e-9, ti[j + 1] - ti[j]))) : 0;
+        const v0 = Array.from(vo.slice(j * k, j * k + k)) as number[], v1 = ti.length > 1 ? Array.from(vo.slice((j + 1) * k, (j + 1) * k + k)) as number[] : v0;
+        const path = ch.getTargetPath();
+        if (path === 'rotation') L.r = new THREE.Quaternion().fromArray(v0).slerp(new THREE.Quaternion().fromArray(v1), a).toArray();
+        else if (path === 'translation') L.t = v0.map((x, q) => x + (v1[q] - x) * a);
+        else if (path === 'scale') L.s = v0.map((x, q) => x + (v1[q] - x) * a);
+      }
+      const P0: Record<string, any> = {};
+      for (const n of Object.keys(STANCE_PARENT)) {
+        const par = STANCE_PARENT[n];
+        const M = trs(byName.get(n), local.get(byName.get(n)));
+        P0[n] = par ? P0[par].clone().multiply(M) : M;
+      }
+      const P: Record<string, any> = {};
+      for (const n of Object.keys(P0)) P[n] = P0[n].clone();
+      applyStance(P, sp, axes);
+      const at = (Q: Record<string, any>, n: string) => new THREE.Vector3().setFromMatrixPosition(Q[n]);
+      for (const n of JOINTS) joint = Math.max(joint, at(P, n).distanceTo(at(P0, n)));
+      // that the variation acted: the head's move, the pelvis height change, the feet's move
+      VARIED_MOVED.head = Math.max(VARIED_MOVED.head, at(P, 'head').distanceTo(at(P0, 'head')));
+      const dh = at(P, 'hips').sub(at(P0, 'hips')).dot(axes.U);
+      VARIED_MOVED.hipsLo = Math.min(VARIED_MOVED.hipsLo, dh); VARIED_MOVED.hipsHi = Math.max(VARIED_MOVED.hipsHi, dh);
+      for (const f of ['foot_L', 'foot_R']) VARIED_MOVED.feet = Math.max(VARIED_MOVED.feet, at(P, f).distanceTo(at(P0, f)));
+      const wp = (Q: Record<string, any>) => /^fasten\.(brace|wrench)/.test(m.clip) ? at(Q, 'prop') : at(Q, 'fingers_L').add(at(Q, 'fingers_R')).multiplyScalar(0.5);
+      const d = wp(P).sub(wp(P0));
+      // into his frame (x left, y up, z forward): the axes of the root's parent frame
+      work.push([d.dot(axes.L), d.dot(axes.U), d.dot(axes.F)]);
+    }
+    out.set(m.id, { work, joint });
+  }
+  return out;
+}

@@ -8,6 +8,9 @@
 #
 #     sh world/blender/bake_all.sh [part ...]        (default: every part)
 #
+# Named parts are a partial bake: light_finalize.py --parts replaces only those parts' records
+# (light pass 24). inst@<state>, inst and instenc must be named together (they are one part).
+#
 # Machine limit: at most two Cycles bakes project-wide; this script runs one at a time.
 set -e
 # Cycles (Metal) grows its pool of integrator states to fill the free unified memory: 5.3 GB of
@@ -48,7 +51,12 @@ for p in $PARTS; do
   grep -E "bake part .* done" "build/light/log_$p.txt" || true
 done
 BPY=$(ls -d /Applications/Blender.app/Contents/Resources/*/python/bin/python3* 2>/dev/null | head -1)
-"${BPY:-python3}" world/blender/light_finalize.py
+if [ $# -gt 0 ]; then
+  # light pass 24 (D122 ruling 1a): a partial bake writes only the records of the parts it baked
+  "${BPY:-python3}" world/blender/light_finalize.py --parts "$(echo $PARTS | tr ' ' ',')"
+else
+  "${BPY:-python3}" world/blender/light_finalize.py
+fi
 # expand_instances.ts and build_env.py (run inside every part) write their intermediates (instance
 # lists, raw .glb exports, tris.json, uv2_report.json) under build/ (world/tools/build_paths.ts,
 # world/blender/build_paths.py), outside the trees the leakage scan reads (D017 item 5): nothing

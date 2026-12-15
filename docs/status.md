@@ -1041,3 +1041,82 @@ ruling 7; push; phone run; R108 fixed-point re-pick.
 
 **Agent token log (rough, agent-reported):** QA round 12 ~250k
 (Opus).
+
+## State on 2026-12-15 (evening), after D121 to D124
+
+**Scores as measured on `main` (893038f), by me:** check 1 82.4
+(fitted pace 0.75; neutral 60.4 at round 12), check 3 99.7, check 7
+100, leakage 0; check 5 13/13; vitest 826 passed, 4 skipped; tour
+hash unchanged; check:photo curve 20/20, only the stale R108 fixed
+points fail. Last scored round: QA round 12, overall 71.6 (check 4
+14.4 FAIL, check 6 33.3 FAIL).
+
+**Merged since round 12:** machinery pass 24 (D122: stock truck at
+W01 in place of the empty boxes, tank stock on the John R platform,
+rack flywheels cast iron, line probes re-baked); materials pass 23
+(D123: floor wear from the layout, sawn boards, canvas); crowd
+pass 22 (D124: head defect fixes, per-man stance variation;
+neighbour overlap 14.2 -> 10.6 %, agent figure). Snapshots 53 to 55.
+
+**Held:** `fe-first-view` (D121). The 4 MB first-view target was
+not reached: deferring downloads moves render-state builds into
+visible frames. D120's reading of which files load early was wrong
+and is corrected in D121.
+
+**Running (three agents, existing worktrees):** lighting pass 24
+(finalize partial mode, stale floor bake, W10 sheet, floor sheen,
+R001 lower third and R111 causes); frontend on `fe-first-view`
+(pre-allocated body, tool, dressing and background materials so the
+gate can open); crowd pass 23 (measure spread, W05 streak, eye ring,
+leftovers, stance at W02, shoes).
+
+**Next:** merge each after my checks; workers for the John R room;
+hands; QA round 13 alone.
+
+**Open with Dennis:** scorer load guard (D120 ruling 2); slice 2
+judgement; yes to removing old merged agent worktrees (about 85 GB;
+disk about 14 GB free); yes to source downloads listed in D114
+ruling 7; push; phone run; R108 fixed-point re-pick.
+
+**Agent token log (rough, agent-reported):** machinery pass 24
+~770k; materials pass 23 ~740k; frontend first view ~380k; crowd
+pass 22 ~510k (all Opus).
+
+## State on 2026-12-15 (night), after D125 and D126
+
+**Scores as measured on `main` (301ee1be), by me:** check 1 82.4
+(fitted pace 0.75; neutral 60.4 at round 12), check 3 99.7, check 7
+100, leakage 0; check 5 13/13; vitest 829 passed, 4 skipped; tour
+hash unchanged; check:photo curve 20/20, only the stale R108 fixed
+points fail. Last scored round: QA round 12, overall 71.6 (check 4
+14.4 FAIL, check 6 33.3 FAIL). Nothing since is scored.
+
+**Merged:** lighting pass 24 (D126: partial finalize, line AO and
+background re-bake). Its findings, by path-trace comparison (agent
+figures): runtime flash at R111 is 4.8x the path trace; R001 colour
+mode 2.05x; floor sheen agrees. Snapshot 56.
+
+**Held:** `fe-first-view` (D125). Bodies now build-free and the gate
+is on, but the 4 MB target is withdrawn (floor is 5.19 MB) and C1a
+failed twice under load. It merges only after a quiet run with
+everything stopped; if C1a is below 0.9 there, bone-file decoding
+moves off the main thread first.
+
+**Running (four agents, existing worktrees):** lighting pass 25
+(flash error at R111/R112, then R001 colour factor; fixes only where
+runtime and path trace disagree); crowd pass 23 (measure spread,
+W05 streak, eye ring, leftovers, stance at W02, shoes); machinery
+pass 25 (tarpaulin UV2 re-export, end grain, white rag, tank tone);
+historian (R017 camera note, index correction C7; desk work only).
+
+**Next:** merge each after my checks; then the quiet window for
+`fe-first-view`; then QA round 13 alone. After that: workers for the
+John R room, hands.
+
+**Open with Dennis:** scorer load guard (D120 ruling 2); slice 2
+judgement; yes to removing old merged agent worktrees (about 85 GB;
+disk about 14 GB free); yes to source downloads listed in D114
+ruling 7; push; phone run; R108 fixed-point re-pick.
+
+**Agent token log (rough, agent-reported):** frontend second brief
+~300k; lighting pass 24 ~900k (both Opus).

@@ -241,10 +241,30 @@ rope-hauled chassis assembly was found in a public-domain source (see Gaps), exc
   floor (about 30+ column bays visible as receding mushroom columns at left); a pyramid of
   mufflers at left; stock bins, barrels and benches between the columns; far end bright
   (windows). Floor: worn wood block or plank, oil-stained.
-- **Camera:** just north of the tank platform, at the line's left side, lens about 1.5 m, tilt
-  about 8 deg down, looking north along the line; strong one-point perspective, vanishing point
-  near the right third; HFOV about 60 deg (about 31 mm equiv.). Light: daylight from the far end
-  and the right; long, soft. Confidence: medium-high.
+- **Camera (superseded 2026-12-15, conflict C7, D114 ruling 3):** ~~just north of the tank
+  platform, at the line's left side, lens about 1.5 m, tilt about 8 deg down, looking north along
+  the line; strong one-point perspective, vanishing point near the right third; HFOV about 60 deg
+  (about 31 mm equiv.). Confidence: medium-high.~~ This reading was carried into
+  `docs/research/slice2_build_dossier.md` section 6 row 3 as "X ≈ 797 (west side of L2)" and into
+  `world/cameras/slice2/R008.json` (X 797, Y 287).
+- **Camera (corrected 2026-12-15, from `docs/research/matched_cameras_slice2.md` 4.2,
+  hypothesis H1):**
+  - The near line is probably **Line No.1** (the east line), under construction. The rails
+    further left are Line No.2, and the column row beyond them is the middle row.
+  - The camera stands **east of Line No.1, about 1 ft inside the east wall**: X about 817,
+    Y about 282-302 (s 55 or 75, two column bays possible), lens about 6 ft.
+  - It looks NNW, about 24 deg west of north, level with a shifted lens (horizon 32-33 % from the
+    top of the S106 p.675 copy). HFOV about 50 deg.
+  - Basis: four columns at u 580-1057 fit one row at 20-ft pitch. Taken as the middle row, the
+    solve puts the camera at the east wall and gives a column width of about 18 in. Reading the
+    near line as Line No.2 (H2) needs 8-in columns and a 24-deg lens and is rejected.
+  - Confidence: **low**. The solve is not stable (a leg-height check fails), and the dark strip
+    at the right edge is not explained.
+  - Light: daylight from the far end and the right (east windows); long, soft.
+- **Date note (2026-12-15):** if the near line is Line No.1, the plate shows one of the "two
+  other high lines" that were "soon installed, 24½ inches high" after the first (S001 p.139,
+  leaf 162; first high line 27 Feb 1914, S001 p.138). That makes it late February 1914 or after,
+  not the first line. Not settled.
 - **Use:** **geometry** (column rhythm, ceiling height, line length), floor material.
   Strong matched-camera candidate (empty line = easy fair comparison). **Quality 3.**
 

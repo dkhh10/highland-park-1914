@@ -11,13 +11,13 @@
  "moustacheOnNoseShareMax": 0.0113,
  "failures": 0,
  "webpSha256": "db7c3df21e4ae199557bead4a3d5fa1245b1dd9fb1341f5bac34bbd2b27d5b21",
- "skinWebpSha256": "c55158daf03de5c11826cea746163eb7ca5eeae2132dd7f3dea7f3987bc09650",
+ "skinWebpSha256": "f6c401e2dc3df31d77a37db60aa77c2a9e6e3b9c2f618318e80ac7fed4176f0a",
  "glbSha256": {
-  "b1": "655e8da8e016a78738bb7001b8a56371de4bb5ec8967fc3f83edd0603ceb81e3",
-  "b2": "001b9382c9924d1b6817b21e5e20c953641c71038b575f63b5af6e0a8d00ff9e",
-  "b3": "5cc7a96c3992ec02a6cb8099d805698bdfccd9f453a59d9628571716885d6e17",
-  "b4": "9414b1ebde72047cab26420ae535495ae51025cbaa0fbdd707283360b1b5383f",
-  "b5": "4a115de61f6e57330363aad0e1b55a229357b9534db28310b5fc5e7f87f668f3"
+  "b1": "8039d6db14108e5c627fd09be53b188937da6ad16eaece69dc684e2ccbad594f",
+  "b2": "616d89562aa5e04e9111f148fda416da384408ee209b558c87a878a6506ecd83",
+  "b3": "687a284db666858538f7627b306bcece0e93d7b3e27b7939c8849f878546112e",
+  "b4": "1fb47e0f1edc55b7d43e331069d2023f577dcab9a93a33ac573cccbb29b78b98",
+  "b5": "cadf498d1642b00e27d298107492db292e7ddb95b773f52e9dec2e666966de0f"
  },
  "rows": [
   {
@@ -25,7 +25,7 @@
    "face": 0,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.39,
+   "mm": 2.4,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0001,
    "centroid_mm": [
@@ -53,9 +53,9 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.93,
+   "mm": 2.94,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0115,
+   "belowLipLineShare": 0.0116,
    "centroid_mm": [
     -0.1,
     -134.9,
@@ -81,9 +81,9 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.84,
+   "mm": 2.85,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0406,
+   "belowLipLineShare": 0.0408,
    "centroid_mm": [
     -0.2,
     -133.6,
@@ -109,7 +109,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.41,
+   "mm": 2.42,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -256,11 +256,11 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.86,
+   "mm": 2.87,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0085,
    "centroid_mm": [
-    -0.1,
+    -0.0,
     -143.7,
     -2.9
    ]
@@ -284,9 +284,9 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.8,
+   "mm": 2.81,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0361,
+   "belowLipLineShare": 0.0362,
    "centroid_mm": [
     -0.1,
     -142.4,
@@ -312,11 +312,11 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.23,
+   "mm": 2.24,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
-    0.0,
+    -0.0,
     -146.8,
     -2.2
    ]
@@ -459,7 +459,7 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 3.33,
+   "mm": 3.34,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0058,
    "centroid_mm": [
@@ -487,9 +487,9 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 3.07,
+   "mm": 3.08,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0295,
+   "belowLipLineShare": 0.0297,
    "centroid_mm": [
     -0.1,
     -141.8,
@@ -515,7 +515,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 3.06,
+   "mm": 3.07,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -634,7 +634,7 @@
    "face": 0,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 0.95,
+   "mm": 0.96,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -662,7 +662,7 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 1.21,
+   "mm": 1.22,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0034,
    "centroid_mm": [
@@ -690,9 +690,9 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 0.95,
-   "onNoseShare": 0.0049,
-   "belowLipLineShare": 0.0257,
+   "mm": 0.96,
+   "onNoseShare": 0.0047,
+   "belowLipLineShare": 0.0258,
    "centroid_mm": [
     -0.2,
     -143.5,
@@ -718,13 +718,13 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 1.15,
+   "mm": 1.16,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
     -0.0,
     -147.5,
-    -1.1
+    -1.2
    ]
   },
   {
@@ -865,7 +865,7 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.23,
+   "mm": 2.24,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0001,
    "centroid_mm": [
@@ -893,13 +893,13 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.16,
+   "mm": 2.17,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0059,
    "centroid_mm": [
     -0.2,
     -129.4,
-    -2.1
+    -2.2
    ]
   },
   {
@@ -921,7 +921,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 1.71,
+   "mm": 1.72,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [

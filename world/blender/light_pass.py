@@ -60,6 +60,8 @@ ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
 # emit the slot-texture UV or the final albedo (lit.ts debug outputs 6 and 7) and writes only
 # build/light/debug_<cam>_<mode>.png (raw: UV linear, albedo^(1/2.2)); no reference is touched
 PREVIEW_DEBUG = os.environ.get("HP_PREVIEW_DEBUG", "")
+# light pass 24 diagnosis: floor slots glossy only (build_slot_material); never set for a bake
+DIAG_FLOOR_GLOSS = os.environ.get("HP_DIAG_FLOOR_GLOSS", "") == "1"
 SAMPLES = int(ARGS[ARGS.index("--samples") + 1]) if "--samples" in ARGS else 192
 BAKE_SCALE = float(ARGS[ARGS.index("--bake-scale") + 1]) if "--bake-scale" in ARGS else 1.0
 # Pass 4: one bake part per Blender process (memory: pass 3 baked everything in one process and
@@ -870,7 +872,13 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         em.inputs["Strength"].default_value = decode
         nb.link(em.outputs[0], out.inputs["Surface"])
         return mat
-    nb.link(col, bsdf.inputs["Base Color"])
+    if DIAG_FLOOR_GLOSS and slot_id in FLOOR_MATS:
+        # light pass 24 diagnosis (env HP_DIAG_FLOOR_GLOSS=1, --render only): the floor slots keep
+        # roughness, normal map and the Principled dielectric Fresnel (IOR 1.5, F0 0.04) but have
+        # a black base colour, so a floor pixel shows its glossy reflection alone
+        bsdf.inputs["Base Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    else:
+        nb.link(col, bsdf.inputs["Base Color"])
     nb.link(rough, bsdf.inputs["Roughness"])
     nb.link(sep.outputs[2], bsdf.inputs["Metallic"])
     nb.link(nm.outputs[0], bsdf.inputs["Normal"])
@@ -1088,7 +1096,15 @@ def add_haze(coll):
     split = h["layerSplit_ft"] * FT
     top = h["top_ft"] * FT
     boxes = []
-    for nm, za, zb, sig in (("floor", 0.01, split, h["extinction_per_m"]["floor"]), ("roof", split, top, h["extinction_per_m"]["roof"])):
+    # light pass 25: the two layers no longer share a face. With the floor box's top and the roof
+    # box's bottom coplanar at the split, R001 measured (48 spp, floor of the lower third against
+    # no haze): floor layer alone 0.87-0.89, roof layer alone 0.96-0.99, both 0.57-0.77, far below
+    # the product (Beer-Lambert multiplies); the same without the denoiser. A 1 mm gap each side.
+    GAP = 0.001
+    for nm, za, zb, sig in (("floor", 0.01, split - GAP, h["extinction_per_m"]["floor"]), ("roof", split + GAP, top, h["extinction_per_m"]["roof"])):
+        # light pass 25 diagnosis: HP_DIAG_HAZE_LAYERS=floor|roof keeps one layer (render only)
+        if os.environ.get("HP_DIAG_HAZE_LAYERS") and nm not in os.environ["HP_DIAG_HAZE_LAYERS"].split(","):
+            continue
         me = bpy.data.meshes.new(f"haze.{nm}")
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
@@ -2710,7 +2726,13 @@ def camera_setup(G, cfg, cid, flash_obj):
     up = (pc["height_m"] - co.location.z) if pc.get("height_m") is not None else pc.get("up_m", off.z)
     side = pcam.get("side_m", pc.get("side_m", 0.0))   # light pass 14: per plate side (shadow reading)
     fore = pc.get("fore_m", 0.0)
-    m3 = co.matrix_world.to_3x3()
+    # light pass 25: from the object's own rotation, not matrix_world. camera_from creates the
+    # camera object and sets location and rotation_euler; its matrix_world stays the identity until
+    # the depsgraph is evaluated (nothing does that before this point), so col[2] was world +Z, fwd
+    # normalised the zero vector to (0, 0, 0) and right was world +X. The lamp's side offset then
+    # went along world X and the dose rule's subject point sat under the lens (d_L 1.20 m at R111
+    # instead of the lamp-to-subject 6.0 m of lit.ts), so the reference flash charge was 25x low.
+    m3 = co.rotation_euler.to_matrix()
     right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()
     fwd = Vector((-m3.col[2].x, -m3.col[2].y, 0.0)).normalized()
     flash_obj.location = co.location + Vector((off.x, off.y, up)) + right * side + fwd * fore
@@ -2739,14 +2761,19 @@ def camera_setup(G, cfg, cid, flash_obj):
         flash_obj.rotation_quaternion = n.to_track_quat("-Z", "Y")
     else:
         flash_obj.data.type = "POINT"
-    log(f"flash {cid}: strength {s}, eDay {e_day:.4f}, power {flash_obj.data.energy:.3f}")
+    if os.environ.get("HP_DIAG_FLASH_SCALE"):
+        # light pass 25 diagnosis (render only): flash power multiplier, e.g. 0 for the no-flash term
+        flash_obj.data.energy *= float(os.environ["HP_DIAG_FLASH_SCALE"])
+    log(f"flash {cid}: strength {s}, eDay {e_day:.4f}, power {flash_obj.data.energy:.3f}, "
+        f"lamp at {tuple(round(v, 3) for v in flash_obj.location)}, fwd {tuple(round(v, 3) for v in fwd)}")
     return co
 
 
 def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
     sc = bpy.context.scene
     sc.render.film_transparent = False
-    sc.cycles.use_denoising = not PREVIEW_DEBUG   # debug codes (7d) must not be denoised
+    # light pass 25 diagnosis: HP_DIAG_NO_DENOISE=1 renders without the denoiser
+    sc.cycles.use_denoising = not PREVIEW_DEBUG and os.environ.get("HP_DIAG_NO_DENOISE", "") != "1"   # debug codes (7d) must not be denoised
     try:
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
@@ -2756,7 +2783,12 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
     for cid in cams or CAMERAS:
         if ONLY and cid not in ONLY:
             continue
-        cfg = json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json")))
+        cf = os.path.join(ROOT, f"world/cameras/{cid}.json")
+        if not os.path.exists(cf) and os.environ.get("HP_CAM_DIR"):
+            # light pass 24 diagnosis: a view that is not a matched camera (e.g. a tour waypoint
+            # written as a camera file under build/), never a shipped reference
+            cf = os.path.join(ROOT, os.environ["HP_CAM_DIR"], f"{cid}.json")
+        cfg = json.load(open(cf))
         for st, coll in lines.items():
             coll.hide_render = st != cfg["state"][0]
         for tg, coll in (tagged or {}).items():   # one-state env instances (state_coll)
@@ -2887,6 +2919,7 @@ def main():
         return post_only()
     if PART == "instenc":
         return inst_encode()
+    assert not (DIAG_FLOOR_GLOSS and PART), "HP_DIAG_FLOOR_GLOSS is a render diagnosis, not for a bake"
     G = run_build_env()
     log("build_env done")
     log_mem("build_env done")
@@ -2966,9 +2999,12 @@ def main():
         meta = json.load(open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")))
     report = {"unboundMaterials": unbound}
     if DO_RENDER:
-        haze = add_haze(coll)
+        # light pass 24 diagnosis: HP_DIAG_NO_HAZE=1 renders without the haze volumes
+        haze = add_haze(coll) if os.environ.get("HP_DIAG_NO_HAZE", "") != "1" else []
         setup_cycles(SAMPLES)
-        report["render_s"] = render_cameras(G, lines, flash, dress=dress, tagged=tagged)
+        # light pass 24 diagnosis: HP_RENDER_TAG suffixes the outputs (e.g. _gloss), so a
+        # diagnostic render never overwrites a reference
+        report["render_s"] = render_cameras(G, lines, flash, tag=os.environ.get("HP_RENDER_TAG", ""), dress=dress, tagged=tagged)
         for h in haze:
             h.hide_render = True
     if DO_PREVIEW and meta:

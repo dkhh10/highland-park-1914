@@ -263,6 +263,26 @@
           "dash": [{"X": [779.0, 784.0], "s": [171.0, 175.0]}],
           "src": {"source": "estimate", "reason": "Wheel chutes: S106 p.672 draws two small rectangles about 6 ft long between Lines 1 and 2 and between Lines 2 and 3 about 6-12 ft south of the column at s 276 (read 2026-12-14, low); the openings are 3 ft wide (a 30-in wheel) above them, kept off the chassis paths. Dash chute: no plan mark; put over the dash platform west of Line 3 (estimate, low)."}
         },
+        "ends": {
+          "value": "The built extent ends at column rows Y 203.3 (south) and Y 643.3 (north), each closed by a dark card standing for the rest of the ground storey (D114 ruling 6). Environment pass env-slice2-stateA (2026-12-15) re-read the two plans for end walls, doors and openings: neither draws a wall across the building at either end of the room, and no plate looks at either end. Nothing was built at the ends; what the plans do show is recorded below for a ruling.",
+          "south": {
+            "value": "S106 p.20 (20 Feb 1914) draws the REAR AXLE ASSEMBLY / FINAL ASSEMBLY boundary as one line across the building, in the same weight it uses for department boundaries inside the one-storey shop and for outer walls: the plan does not say whether it is a wall, a partition or only a department limit. The c. June 1914 plan (S106 p.672; S001 leaf 163) draws the east wall and the column rows to about 9 ft south of the rails' south end and simply stops there (no cross wall). Further south on p.20: a monorail crosses the building east-west at about Y 49, then the FRONT AXLE ASSEMBLY strip.",
+            "departmentLineY": {"Y": 208, "src": {"source": "S106", "locator": "v.47 Apr 1914 p.20 ground plan, scaled (architecture.md section 1.3.1; bldg.johnR.final_assembly footprint)", "code": "S", "confidence": "medium"}},
+            "planDrawnTo": {"s_ft": -9, "src": {"source": "S001, S106", "locator": "S001 leaf 163 (p.140) at 3.84 px/ft and S106 v.47 p.672 at 3.56 px/ft: last column circles and the end of the east wall line about 9 ft south of the rails' south end (s = 0), read 2026-12-15", "code": "S", "confidence": "low"}}
+          },
+          "north": {
+            "value": "By June 1914 there was no wall at the Feb 1914 FINAL ASSEMBLY / RECEIVING line (Y 585): the starter section, drain boxes and door D lie north of it (dossier C10). Both copies of the c. June 1914 plan stop drawing at about s 416-417 (Y about 643-644): the east wall segment north of door D ends there with a jamb-like tick, the last column circles stand at the same s, and no cross wall is drawn. The built extent ends on that row. architecture.md section 3.1 step 2 reads 'columns continue north of D to at least s about 479'; on both images measured here the drawing stops at about s 417. North of it on p.20 (Feb 1914): RECEIVING DEPT to the building end (about Y 767), crossed east-west by a monorail at about Y 704.",
+            "departmentLineY": {"Y": 585, "src": {"source": "S106", "locator": "v.47 Apr 1914 p.20 ground plan, scaled (architecture.md section 1.3.1)", "code": "S", "confidence": "medium"}},
+            "planDrawnTo": {"s_ft": 417, "src": {"source": "S001, S106", "locator": "S001 leaf 163 (p.140) at 3.84 px/ft: east wall segment north of D s about 397-417, last column circles at s about 417; S106 v.47 p.672 at 3.56 px/ft: the same at s about 416 (Y = 227 + s). Read 2026-12-15", "code": "S", "confidence": "medium"}}
+          },
+          "planBoxes": {
+            "value": "S106 p.20 draws three unlabelled two-cell boxes against the inside of the John R building's west wall, about 20 ft square and about 200 ft apart: one just south of the Rear Axle / Final Assembly line, one in mid-room level with the dash platform, one just north of the Final Assembly / Receiving line. Building A's east strip carries similar multi-cell boxes, read by the historian as elevator symbols (architecture.md section 1.3 table). Their nature (stair, elevator, chute, lavatory) is not known and nothing is built for them: the west wall of the room is modelled plain. A fourth, smaller box straddles the east wall line just south of the Final Assembly / Receiving line, as the tank conveyor's box does at Y about 277.",
+            "westWall": [{"Y": [185, 207]}, {"Y": [389, 410]}, {"Y": [588, 611]}],
+            "depthFromWestWall": {"ft": 20},
+            "eastWall": {"Y": [566, 577]},
+            "src": {"source": "S106", "locator": "v.47 Apr 1914 p.20 (docs/reference/architecture/EM1914-04_p020_ground_plan_feb1914.jpg), read 2026-12-15 at 4x by the environment builder. Y by linear scale between the department lines at Y 208 and 585 (0.889 px/ft on the 200-dpi image; the building's ends fall at Y 4 and 769 and the tank conveyor box at Y 268-285 on the same scale, against 5, 767 and 276-287 in plant.json), +-5 ft", "code": "S", "confidence": "medium that the boxes are drawn; low for size; nature unknown"}
+          }
+        },
         "area": {"id": "area.johnR.final_assembly", "box": {"X": [741, 880], "Y": [3.3, 763.3]}, "loadRadius": {"ft": 120}, "unloadRadius": {"ft": 180},
           "src": {"source": "estimate", "reason": "Streaming area (world_scene.md section 11: everything beyond the first slice streams by distance): the John R building with the street; load when the visitor's camera comes within 120 ft of the box or a State B John R camera or waypoint is chosen, unload beyond 180 ft (hysteresis). The runtime wiring is the frontend's (not done on env-slice2)."}}
       }
@@ -280,6 +300,7 @@
     "Storey heights of the Manchester wing and the John R building.",
     "Whether the Manchester wing's north face was an exterior wall (with sash) or a partition.",
     "Layout of these areas in September 1913 (State A): assumed equal to the 20 Feb 1914 plan.",
+    "State A chassis floor (September 1913): not built (environment pass env-slice2-stateA, 2026-12-15). Where it stood is held open (dossier C5; D103, D114 ruling 5): best reading the John R ground storey at 0.55, Building A not excluded. Under the John R reading the two 600-ft rows (S001 p.136) need about 600 of the building's 760 ft, i.e. the floor of the Feb 1914 REAR AXLE ASSEMBLY and RECEIVING as well as FINAL ASSEMBLY; under the Building A reading it is another building. What both readings share is a kind of room (flat slab on flared capitals, a long window wall over a dark dado, R057), which the John R assets already provide, but no position, length or end. Also open for the layout: dossier C6 (12-ft centres against about one chassis per column bay in R057) and the clear height (camera notes C1, matched_cameras_slice2.md section 6). Would settle it: a dated 1913 plan or Sanborn sheet, the 1913 negatives, Engineering Magazine v.46 (dossier G1).",
     "Lamp types in the old shop (pendant reflectors visible in R001)."
   ]
 }

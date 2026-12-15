@@ -1,0 +1,20 @@
+{
+ "note": "crowd r23 item 1 (D124 ruling 1): spread of the penetration measure. Main 893038f9 built from cold caches (drape and resolve caches moved aside) with world/blender/build_workers.py and world/tools/pack_char.ts; then check_workers.py --measure --no-foot --no-crowd run twice on that build. The second cold build was skipped because the first was already byte-identical to the committed main assets and to the earlier caches (below), so a second build could only repeat the same inputs.",
+ "build": {
+  "git_diff_assets_vs_main": "empty (every committed glb, bin, json and webp under assets/char byte-identical)",
+  "resolve_cache_npz_identical_to_earlier_cache": "10 of 10",
+  "drape_cache_npz_identical_to_earlier_cache": "5 of 5",
+  "real_s": 2628.6,
+  "max_rss_bytes": 1457946624
+ },
+ "measure": {
+  "run_1": {"vertex_frames": 88595, "frames": 1343, "per_frame": 66.0},
+  "run_2": {"vertex_frames": 88595, "frames": 1343, "per_frame": 66.0},
+  "json_equal": true,
+  "spread": 0
+ },
+ "finding": "No nondeterminism in build or measure: spread 0. D124 quoted main at 65.8 and the r22 branch at 66.0; main built in this session measures 66.0, so the 0.2 difference in D124 came from comparing against a main built at another time or from another cache, not from the measure.",
+ "crowding_main_stance_on": "2506 posed pairs, 265 overlapping (10.6 %), 1009 vertices inside the neighbour, deepest 0.103 m",
+ "face_registration_main": "worst 3.49 mm (tolerance 4.0), 0 failures",
+ "lod0_triangles_main": {"b1": 12959, "b2": 12990, "b3": 12993, "b4": 12932, "b5": 12965}
+}

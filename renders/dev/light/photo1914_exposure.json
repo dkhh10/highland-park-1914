@@ -1,98 +1,18 @@
 {
- "R001": {
-  "medium": "photographicPrint",
-  "rule": "shadowThreshold",
-  "key": 6e-06,
-  "exposureScale": 3145.0746,
-  "fit": {
-   "dHi": 1.7515,
-   "lp": 1.7491
-  }
- },
- "R003": {
-  "medium": "halftonePage",
-  "rule": "flashDoseChain",
-  "key": 0.078672,
-  "exposureScale": 71.8787,
-  "fit": {
-   "dHi": 1.1507,
-   "lp": 1.1507
-  }
- },
- "R004": {
-  "medium": "halftonePage",
-  "rule": "shadowThreshold",
-  "key": 1.2e-05,
-  "exposureScale": 1486.9374,
-  "fit": {
-   "dHi": 1.7516,
-   "lp": 1.7502
-  }
- },
- "R006": {
-  "medium": "halftonePage",
-  "rule": "shadowThreshold",
-  "key": 8e-06,
-  "exposureScale": 2257.7612,
-  "fit": {
-   "dHi": 1.6,
-   "lp": 1.5968
-  }
- },
- "R108": {
-  "medium": "halftonePage",
-  "rule": "flashDoseChain",
-  "key": 0.078897,
-  "exposureScale": 243.6267,
-  "fit": {
-   "dHi": 1.5997,
-   "lp": 1.5996
-  }
- },
- "R002": {
-  "medium": "halftonePage",
-  "rule": "flashDoseChain",
-  "key": 0.081347,
-  "exposureScale": 236.2897,
-  "fit": {
-   "dHi": 1.593,
-   "lp": 1.5929
-  }
- },
- "R110": {
-  "medium": "halftonePage",
-  "rule": "flashDoseChain",
-  "key": 0.087148,
-  "exposureScale": 220.5587,
-  "fit": {
-   "dHi": 0.5861,
-   "lp": 0.7
-  }
- },
- "R111": {
-  "medium": "halftonePage",
-  "rule": "flashDoseChain",
-  "key": 0.081834,
-  "exposureScale": 234.8828,
-  "fit": {
-   "dHi": 0.825,
-   "lp": 0.825
-  }
- },
- "R112": {
-  "medium": "halftonePage",
-  "rule": "flashDoseChain",
-  "key": 0.078073,
-  "exposureScale": 246.197,
-  "fit": {
-   "dHi": 1.5959,
-   "lp": 1.5959
-  }
- },
  "colour_R001": {
   "incident": {
    "meter": 0.010403,
    "exposure": 96.1291
+  }
+ },
+ "R001": {
+  "medium": "photographicPrint",
+  "rule": "shadowThreshold",
+  "key": 3.9e-05,
+  "exposureScale": 458.821,
+  "fit": {
+   "dHi": 1.7461,
+   "lp": 1.7134
   }
  },
  "colour_R003": {
@@ -101,10 +21,126 @@
    "exposure": 97.7568
   }
  },
+ "R003": {
+  "medium": "halftonePage",
+  "rule": "flashDoseChain",
+  "key": 0.078672,
+  "exposureScale": 71.8787,
+  "fit": {
+   "dHi": 1.0686,
+   "lp": 1.0273
+  }
+ },
  "colour_R004": {
   "incident": {
    "meter": 0.008752,
    "exposure": 114.2598
+  }
+ },
+ "R004": {
+  "medium": "halftonePage",
+  "rule": "shadowThreshold",
+  "key": 5.8e-05,
+  "exposureScale": 311.5645,
+  "fit": {
+   "dHi": 1.6064,
+   "lp": 1.5665
+  }
+ },
+ "colour_R006": {
+  "incident": {
+   "meter": 0.009594,
+   "exposure": 104.2322
+  }
+ },
+ "R006": {
+  "medium": "halftonePage",
+  "rule": "shadowThreshold",
+  "key": 4.5e-05,
+  "exposureScale": 402.0325,
+  "fit": {
+   "dHi": 1.7425,
+   "lp": 1.6895
+  }
+ },
+ "colour_R108": {
+  "incident": {
+   "meter": 0.010401,
+   "exposure": 96.1461
+  }
+ },
+ "R108": {
+  "medium": "halftonePage",
+  "rule": "flashDoseChain",
+  "key": 0.078897,
+  "exposureScale": 71.6743,
+  "fit": {
+   "dHi": 1.7404,
+   "lp": 1.6755
+  }
+ },
+ "colour_R002": {
+  "incident": {
+   "meter": 0.010644,
+   "exposure": 93.9482
+  }
+ },
+ "R002": {
+  "medium": "halftonePage",
+  "rule": "flashDoseChain",
+  "key": 0.081347,
+  "exposureScale": 69.5158,
+  "fit": {
+   "dHi": 1.751,
+   "lp": 1.7462
+  }
+ },
+ "colour_R110": {
+  "incident": {
+   "meter": 0.011685,
+   "exposure": 85.5768
+  }
+ },
+ "R110": {
+  "medium": "halftonePage",
+  "rule": "flashDoseChain",
+  "key": 0.087148,
+  "exposureScale": 64.8877,
+  "fit": {
+   "dHi": 1.2364,
+   "lp": 1.1527
+  }
+ },
+ "colour_R111": {
+  "incident": {
+   "meter": 0.010811,
+   "exposure": 92.4994
+  }
+ },
+ "R111": {
+  "medium": "halftonePage",
+  "rule": "flashDoseChain",
+  "key": 0.081834,
+  "exposureScale": 69.1019,
+  "fit": {
+   "dHi": 1.2258,
+   "lp": 1.1874
+  }
+ },
+ "colour_R112": {
+  "incident": {
+   "meter": 0.010204,
+   "exposure": 98.0004
+  }
+ },
+ "R112": {
+  "medium": "halftonePage",
+  "rule": "flashDoseChain",
+  "key": 0.078073,
+  "exposureScale": 72.4304,
+  "fit": {
+   "dHi": 1.7503,
+   "lp": 1.7416
   }
  }
 }

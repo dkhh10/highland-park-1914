@@ -12,10 +12,23 @@
  *     clip's wrist, its elbow swung about the shoulder-wrist axis by a per-man tuck of 5 to 14 deg toward his own
  *     midline (elbows in: at the 21 to 27 in pitch the elbows are what reaches into the neighbour, D113). When a
  *     wrist is out of reach of the moved shoulder the trunk turn is scaled down until both are in reach.
- *  3. Head: the neck subtree turned about the neck joint: yaw +-8 deg, nod +-4 deg, tilt +-4 deg.
+ *  3. Head: the neck subtree turned about the neck joint: yaw +-8 deg, nod +-4 deg, tilt +-4 deg. Crowd r23 (D124
+ *     ruling 3, the leading man at R001 looked out at the camera): when his hands are at a work point (their mid point
+ *     at least GAZE.minWork m from the head, level), the yaw is clamped so that his level gaze ends within GAZE.maxOff
+ *     deg of the level direction from the neck joint (the turn's pivot) to that point; the yaw can only turn him toward the work, never more than GAZE.maxOff away
+ *     from it; when his hands are not at a work point (waiting), the yaw is held within GAZE.maxOff of the clip's
+ *     own gaze. Gaze: the head bone's forward axis (headF: glTF bone-local +Y, measured on b1 to b5 within 2 deg).
  *  4. Feet: toe-out -2 to 3 deg per foot (the leg turned about the vertical through its hip), then each foot moved
  *     level by two-bone leg IK: stance width -2 to +0.5 cm per foot (both in, rarely out), stagger +-4 cm (one forward,
  *     the other back); each foot keeps the clip's orientation plus its toe-out, and its height.
+ *  0. Crowd r23 (D124 ruling 3, "the crouch repeated" at W02): before 1, the pelvis (hips subtree) moves per man:
+ *     down by PELVIS.dropLo..dropHi m (knees bent more or less: hip height differs), sideways toward one leg by
+ *     PELVIS.shiftLo..shiftHi m and rolled by PELVIS.rollLo..rollHi deg so the hip over that leg rises (weight on one leg,
+ *     the other knee looser); the spine counter-rolls by PELVIS.counter of it so the shoulders stay near level. The
+ *     feet are then put back by the leg IK of 4 (flat, the clip's orientation and height), the hands by the arm IK of 2;
+ *     the whole move and the trunk turn are scaled down together until both wrists and both feet are in reach.
+ *     Widths and stagger of 4 widened in r23 (width -2..+3 cm per foot, stagger +-8 cm). Estimates (no source), the
+ *     ranges checked on the man-against-man measure (D113) and on check_men_work --varied.
  *  The ranges of 4 and the tuck of 2 were set on the man-against-man measure (check_workers.py --crowding with
  *  HP_R22_STANCE=1, D113): a toe-out of 2 to 9 deg alone took it from 14.2 to 25.7 %, the boots reaching into the
  *  neighbour at the 21 to 27 in pitch; the elbow tuck alone took it to 11.9 %.
@@ -30,9 +43,15 @@ import * as THREE from "three/webgpu";
 export const STANCE_VARY = {
   spine: { flex: 4, side: 3, twist: 5 },
   head: { yaw: 8, nod: 4, tilt: 4 },
-  legs: { widthLo: -0.02, widthHi: 0.005, toeMin: -2, toeMax: 3, stagger: 0.04 },
+  legs: { widthLo: -0.02, widthHi: 0.005, toeMin: -2, toeMax: 3, stagger: 0.06 },
   tuck: { min: 5, max: 14 },
   reach: 0.995,
+  // crowd r23: the pelvis move (step 0) and the gaze rule (step 3). Pelvis raise only (drop -0.04 .. 0 m: the
+  // knees straighten; a drop splayed them into the neighbour, man-against-man overlap 11.1 -> 22.4 % with drop
+  // -0.03 .. 0.06, side shift 0.005 .. 0.035, width to 0.03, stagger 0.08), no side shift, roll 1 .. 3 deg; width
+  // as r22, stagger 0.06 (fore-aft). Measured with world/blender/check_workers.py --crowding, HP_R22_STANCE=1.
+  pelvis: { dropLo: -0.04, dropHi: 0, shiftLo: 0, shiftHi: 0, rollLo: 1, rollHi: 3, counter: 0.8 },
+  gaze: { maxOff: 3, minWork: 0.12 },
 } as const;
 
 function fnv1a32(s: string): number {
@@ -58,8 +77,9 @@ export function stanceU(id: string, k: number): number {
 const sym = (id: string, k: number, a: number) => (2 * stanceU(id, k) - 1) * a;
 const rng = (id: string, k: number, lo: number, hi: number) => lo + (hi - lo) * stanceU(id, k);
 
-export interface StanceParams { spine: [number, number, number]; head: [number, number, number]; width: number; toe: [number, number]; stagger: number; tuck: [number, number] }
-/** Degrees: spine [flex, side, twist], head [yaw, nod, tilt], toe [L, R], tuck [L, R]; metres: width, stagger. */
+export interface StanceParams { spine: [number, number, number]; head: [number, number, number]; width: number; toe: [number, number]; stagger: number; tuck: [number, number]; pelvis: { drop: number; shift: number; roll: number } }
+/** Degrees: spine [flex, side, twist], head [yaw, nod, tilt], toe [L, R], tuck [L, R], pelvis.roll; metres: width,
+ * stagger, pelvis.drop (down), pelvis.shift (toward his left when > 0; the roll has the same sign: that hip up). */
 export function stanceParams(id: string): StanceParams {
   const V = STANCE_VARY;
   return {
@@ -69,6 +89,11 @@ export function stanceParams(id: string): StanceParams {
     toe: [rng(id, 7, V.legs.toeMin, V.legs.toeMax), rng(id, 8, V.legs.toeMin, V.legs.toeMax)],
     stagger: sym(id, 9, V.legs.stagger),
     tuck: [rng(id, 10, V.tuck.min, V.tuck.max), rng(id, 11, V.tuck.min, V.tuck.max)],
+    // crowd r23 (appended keys: no earlier pick changes)
+    pelvis: (() => {
+      const side = stanceU(id, 13) < 0.5 ? 1 : -1;
+      return { drop: rng(id, 12, V.pelvis.dropLo, V.pelvis.dropHi), shift: side * rng(id, 14, V.pelvis.shiftLo, V.pelvis.shiftHi), roll: side * rng(id, 15, V.pelvis.rollLo, V.pelvis.rollHi) };
+    })(),
   };
 }
 
@@ -92,9 +117,11 @@ const sub = (b: string) => (SUB[b] ??= subtree(b));
 
 /** Model-space bone matrices (joint at the translation), by bone name. */
 export type Pose = Record<string, THREE.Matrix4>;
-export interface Axes { L: THREE.Vector3; U: THREE.Vector3; F: THREE.Vector3 }
-/** glTF model space of the worker assets: +X his left, +Y up, +Z forward. */
-export const GLTF_AXES: Axes = { L: new THREE.Vector3(1, 0, 0), U: new THREE.Vector3(0, 1, 0), F: new THREE.Vector3(0, 0, 1) };
+/** headF: the head bone's forward axis in its own frame (crowd r23 gaze rule; absent: no gaze rule). */
+export interface Axes { L: THREE.Vector3; U: THREE.Vector3; F: THREE.Vector3; headF?: THREE.Vector3 }
+/** glTF model space of the worker assets: +X his left, +Y up, +Z forward; the head bone's forward is its local +Y
+ * (crowd r23: measured on the rest pose of b1 to b5, within 2 deg of it). */
+export const GLTF_AXES: Axes = { L: new THREE.Vector3(1, 0, 0), U: new THREE.Vector3(0, 1, 0), F: new THREE.Vector3(0, 0, 1), headF: new THREE.Vector3(0, 1, 0) };
 
 const D2R = Math.PI / 180;
 const _t = new THREE.Matrix4(), _r = new THREE.Matrix4(), _ti = new THREE.Matrix4(), _m = new THREE.Matrix4();
@@ -128,22 +155,38 @@ function restoreRot(P: Pose, b: string, target: THREE.Matrix4): void {
  * Applies the man's variation to a sampled pose in place. Returns the trunk scale actually used (1 = full; less when a
  * wrist would be out of reach). The hands' joints keep their position and rotation exactly.
  */
+/** Step 0 and 1 at scale k: the pelvis move (drop, shift, roll and the spine's counter-roll), then the trunk turn. */
+function moveBody(P: Pose, sp: StanceParams, ax: Axes, k: number): void {
+  const { L, U, F } = ax;
+  const pv = sp.pelvis;
+  if (pv) {
+    const d = U.clone().multiplyScalar(-pv.drop * k).addScaledVector(L, pv.shift * k);
+    _m.makeTranslation(d.x, d.y, d.z);
+    for (const n of sub("hips")) if (P[n]) P[n].premultiply(_m);
+    turn(P, "hips", rot(F, pv.roll * k), at(P, "hips"));
+    turn(P, "spine", rot(F, -pv.roll * k * STANCE_VARY.pelvis.counter), at(P, "spine"));
+  }
+  turn(P, "spine1", rot3(U, sp.spine[2] * k, L, sp.spine[0] * k, F, sp.spine[1] * k), at(P, "spine1"));
+}
+
 export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES): number {
   const { L, U, F } = ax;
   const hands = ["L", "R"].map((s) => ({ s, sign: s === "L" ? 1 : -1, W: at(P, `hand_${s}`), M: P[`hand_${s}`].clone(), a: at(P, `upperarm_${s}`).distanceTo(at(P, `forearm_${s}`)), b: at(P, `forearm_${s}`).distanceTo(at(P, `hand_${s}`)) }));
-  // 1. trunk, scaled down until both wrists are in reach of the moved shoulders
-  const piv = at(P, "spine1");
+  // the clip's feet (crowd r23: the pelvis move takes them along; step 4 puts them back)
+  const feet = ["L", "R"].map((s) => ({ A: at(P, `foot_${s}`), M: P[`foot_${s}`].clone(), a: at(P, `thigh_${s}`).distanceTo(at(P, `shin_${s}`)), b: at(P, `shin_${s}`).distanceTo(at(P, `foot_${s}`)) }));
+  // 0 and 1. pelvis and trunk, scaled down together until both wrists are in reach of the moved shoulders and both
+  // clip feet in reach of the moved hips
   let k = 1;
   for (let it = 0; it < 6; it++) {
-    const R = rot3(U, sp.spine[2] * k, L, sp.spine[0] * k, F, sp.spine[1] * k);
-    const ok = hands.every((h) => {
-      const S = at(P, `upperarm_${h.s}`).sub(piv).applyMatrix4(R).add(piv);
-      return S.distanceTo(h.W) <= STANCE_VARY.reach * (h.a + h.b);
-    });
+    const Q: Pose = {};
+    for (const n of Object.keys(P)) Q[n] = P[n].clone();
+    moveBody(Q, sp, ax, k);
+    const ok = hands.every((h) => at(Q, `upperarm_${h.s}`).distanceTo(h.W) <= STANCE_VARY.reach * (h.a + h.b)) &&
+      feet.every((f, i) => at(Q, `thigh_${i ? "R" : "L"}`).distanceTo(f.A) <= STANCE_VARY.reach * (f.a + f.b));
     if (ok) break;
     k = it === 4 ? 0 : k * 0.5;
   }
-  if (k > 0) turn(P, "spine1", rot3(U, sp.spine[2] * k, L, sp.spine[0] * k, F, sp.spine[1] * k), piv);
+  if (k > 0) moveBody(P, sp, ax, k);
   // 2. arms: two-bone IK to the clip's wrist, elbow swung toward his midline by the tuck
   const mid = at(P, "chest");
   for (const h of hands) {
@@ -170,19 +213,34 @@ export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES): nu
     // the hand (and fingers) back to the clip's exact transform
     restoreRot(P, `hand_${h.s}`, h.M);
   }
-  // 3. head
-  turn(P, "neck", rot3(U, sp.head[0], L, sp.head[1], F, sp.head[2]), at(P, "neck"));
+  // 3. head: tilt and nod, then the yaw (outermost, as rot3(U, yaw, L, nod, F, tilt) before r23), clamped so that the
+  // level gaze ends within GAZE.maxOff of the hands' work point when the hands are at one
+  const neck = at(P, "neck");
+  turn(P, "neck", rot(L, sp.head[1]).multiply(rot(F, sp.head[2])), neck);
+  let yaw = sp.head[0];
+  if (ax.headF) {
+    const G = STANCE_VARY.gaze;
+    const lev = (v: THREE.Vector3) => v.addScaledVector(U, -v.dot(U));
+    const g = lev(ax.headF.clone().applyMatrix4(new THREE.Matrix4().extractRotation(P.head)));
+    const w = lev(hands[0].W.clone().add(hands[1].W).multiplyScalar(0.5).sub(neck));
+    if (g.length() > 1e-6 && w.length() >= G.minWork) {
+      const tw = Math.atan2(g.clone().cross(w).dot(U), g.dot(w)) / D2R;
+      yaw = Math.max(-STANCE_VARY.head.yaw, Math.min(STANCE_VARY.head.yaw, Math.max(tw - G.maxOff, Math.min(tw + G.maxOff, yaw))));
+    } else yaw = Math.max(-G.maxOff, Math.min(G.maxOff, yaw)); // hands not at a work point (waiting): the clip's own gaze, +-maxOff
+  }
+  turn(P, "neck", rot(U, yaw), neck);
   // 4. legs: toe-out (the leg turned about the vertical through the hip: the foot keeps its height), then the foot
   // moved level by width (out or in) and stagger (forward or back) by two-bone IK from the hip, the knee kept on its
   // side; the foot turned back to the clip's orientation plus its toe-out. Offsets scaled down if out of the leg's reach.
   for (const s of ["L", "R"] as const) {
     const sg = s === "L" ? 1 : -1;
-    const foot = P[`foot_${s}`].clone();
+    const foot = feet[s === "L" ? 0 : 1].M;
     const toe = sp.toe[s === "L" ? 0 : 1] * sg;
     const H = at(P, `thigh_${s}`);
     turn(P, `thigh_${s}`, rot(U, toe), H);
-    const K0 = at(P, `shin_${s}`), A0 = at(P, `foot_${s}`);
-    const a = H.distanceTo(K0), b = K0.distanceTo(A0);
+    // crowd r23: the target is the clip's foot (before the pelvis move), not where the move took it
+    const K0 = at(P, `shin_${s}`), A0 = feet[s === "L" ? 0 : 1].A.clone();
+    const { a, b } = feet[s === "L" ? 0 : 1];
     const off = L.clone().multiplyScalar(sp.width * sg).addScaledVector(F, sp.stagger * sg);
     let T = A0.clone().add(off);
     for (let it = 0; it < 4 && T.distanceTo(H) > 0.999 * (a + b); it++) T = A0.clone().addScaledVector(off, 0.5 ** (it + 1));

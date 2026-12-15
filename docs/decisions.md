@@ -4476,3 +4476,91 @@ textures or samplers.
    figure.
 5. Next for the crowd agent, first: the material pre-allocation of
    D121 ruling 2, so body files can load after the first view.
+
+## D125: first view: bodies made build-free, gate on for three kinds; still held for a quiet run (2026-12-15)
+
+**Agent result (branch `fe-first-view`, 790843a; busy machine, bytes
+and counts only, not re-run by me).** Body bone textures and far and
+near materials are allocated and warmed on stand-in geometry before
+their files arrive (`world/src/crowdStandIn.ts`, layout tested
+against all five body glbs); builds after `ready` from bodies 14 ->
+0 and from contact shadows 2 -> 0 on the high tier. Gate on by
+default for bodies, later unit stages and full lightmaps. Bytes
+before `ready` under the check 6 throttle: 9.98 MB against 21.09 MB
+on `main` in the same runs (round 12 measured 13.58 MB on a quiet
+machine); builds after `ready` at or below `main` in all 12 paired
+runs. No stand-in drawn outside warm-up (new check case).
+
+**Not reached.** 4 MB. With dressing and background also deferred
+the content before `ready` is 5.19 MB (code 0.99, first-view
+textures 1.90, light 0.95, glb 1.20), so my 4 MB target (D120
+ruling 3) was not reachable without changing what the first view
+shows; it is withdrawn. Dressing and background stay as they are:
+honest stand-ins need a generated layout table and deferred library
+texture fetches, not worth it now.
+
+**Risk.** check:ui capability C1a (sim time at about real time in
+the first seconds) failed twice on the branch at load averages over
+100 (rate 0.68 and 0.57 against a floor of 0.7) and passed at lower
+load (0.82; `main` 0.98): body and lightmap decoding now falls into
+the window C1a samples.
+
+**Rulings.**
+1. Still held. It is merged only after, in a quiet window with
+   everything stopped (D063, D102): check:ui three times at 13/13
+   with the C1a rate reported, check:perf byte and build counts,
+   and check:warm-hidden. If C1a's rate on a quiet machine is
+   below 0.9, the decoding of bone files moves off the main thread
+   or is spread over frames before merge.
+2. The quiet window is taken when lighting pass 24 and crowd
+   pass 23 have handed back; then QA round 13.
+
+## D126: lighting pass 24 merged: partial finalize, line AO and background re-bake; flash lead at R111 (2026-12-15)
+
+**Merged** `light-pass24` into local `main`.
+- `light_finalize.py` has an honest partial mode (`--parts`,
+  `--probes-only`) with a test; `bake_all.sh <parts>` uses it.
+- The dark rectangles where the totes stood were in the per-state
+  line AO, not the floor atlas (my D122 ruling 3 and D123 ruling 2
+  named the wrong map). Line AO and the background atlas re-baked;
+  the hand-written rehash note of D122 is gone.
+- State B probe error 0.162 -> 0.244 is one face below the encoding
+  floor; run noise, no change.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 829
+passed, 4 skipped (81 files); check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail;
+check:photo curve 20/20, only the stale R108 fixed points fail;
+check:ui 13/13, console errors 0.
+
+**Findings without a change (agent, Cycles comparisons, not re-run
+by me).**
+- Floor sheen: a path trace with the same roughness and F0 gives the
+  same or a larger gloss share than the runtime at R001, W03, W04.
+  The sheen is not a runtime error; F0 0.04 and roughness stay.
+- R001 lower third: a path trace through the same print chain prints
+  0.377; runtime 0.322; plate 0.082. Not a runtime model error under
+  our exposure rule. But in colour mode at the same incident meter
+  the runtime lower third is 2.05 times the path trace: not
+  explained.
+- R111 (flash plate): same exposure and flash dose in both chains,
+  yet the runtime is 4.8 times the path trace over the frame and 7
+  times in the lower third; the runtime flash term carries the
+  lower third. Likely a physical error in the runtime flash (units,
+  fall-off or shadowing).
+- W10 sheet: smears are structure in the bake, not sampling noise
+  (1024 samples change nothing); the sheet's UV2 chart fills 22.7 %
+  of its rect at about 20 texels per metre. Needs a re-export of
+  `env.shop.tarpaulin` (machinery/environment), not a bake setting.
+
+**Rulings.**
+1. The lighting agent goes on at once, same branch: isolate the
+   runtime flash against the path trace at R111 and R112 (flash
+   plates) and fix it if it is a model error; then the factor 2.05
+   at R001 in colour mode. A fix is allowed only where runtime and
+   path trace of the same scene disagree; never to move a render
+   toward a plate (D082).
+2. John R shadow dither: closed as "already rotated per pixel";
+   the visible pattern is the 5-tap filter at 16 px radius. A
+   9-tap filter gated to the room is deferred.
+3. Dim bulb tone: deferred (one draw).
