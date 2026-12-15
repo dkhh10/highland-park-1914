@@ -188,6 +188,24 @@ def _noise3(P, scale, seed):
     return out / math.sqrt(6)
 
 
+def _noise3b(P, scale, seed, waves=48, lo=0.55, hi=1.8):
+    """crowd r22 (D119 2b, "a regular dot pattern in the cheek stubble at 0.5 m"): _noise3's 12 plane waves of nearly
+    one wavelength (0.7 .. 1.4 x scale) interfere into a lattice of dots. Broadband: 48 waves, wavelengths spread
+    log-uniform over lo .. hi x scale, amplitude falling with frequency (1/f): an irregular field, zero mean, unit
+    standard deviation."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(len(P))
+    amp2 = 0.0
+    for _ in range(waves):
+        k = rng.normal(size=3)
+        lam = scale * math.exp(rng.uniform(math.log(lo), math.log(hi)))
+        a = lam / scale
+        k = k / np.linalg.norm(k) * (2 * math.pi / lam)
+        out += a * np.sin(P @ k + rng.uniform(0, 2 * math.pi))
+        amp2 += 0.5 * a * a
+    return out / math.sqrt(amp2)
+
+
 def _bary(p, a, b, c):
     v0, v1, v2 = b - a, c - a, p - a
     d00, d01, d11 = v0 @ v0, v0 @ v1, v1 @ v1
@@ -268,7 +286,10 @@ LID_UPPER_COVER = 0.0025      # m of the iris under the upper lid
 # failed, 4.03 mm); a body that reaches it keeps a little more iris under the lid (b4: about 3.4 mm of 11.7, b3 about
 # 3 mm, still "looking down at the work")
 LID_MAX_LIFT = 0.0025         # m at H 1.7
-LID_LOWER_AT = 0.0            # m: the lower margin this far under the iris's lower edge
+# crowd r22 (D119 2c, "pale eye rings" at R108): with the margin AT the iris's lower edge the round iris left a white
+# crescent under it on every body (11 to 19 mm2 in the iris band, build/r22/eyeopen.ts). The clinical MRD2 quoted
+# above (about 5 to 5.5 mm from the pupil centre) puts the margin 0.25 to 0.75 mm over the iris's edge: 0.5 mm.
+LID_LOWER_AT = -0.0005        # m: the lower margin this far under the iris's lower edge (negative: over it)
 
 
 def _visible_ball(Vc, F, c, r, s):
@@ -775,9 +796,25 @@ def _cornea_lift(theta_deg, s):
     return CORNEA_MM * 0.001 * s * np.cos(t * np.pi / 2) ** 2
 
 
+# crowd r22 (D119 2c, QA round 12 "the R001 leading man stares sideways"). Measured (build/r22/eyeopen.ts, rest pose,
+# seen from the front): on every body the lid opening is centred 1.7 to 2.5 mm LATERAL of the fitted eyeball centre
+# (b1 left eye: x -6.5 .. +11.9 mm), so the iris, on the forward axis, sat in the medial part of the opening with three
+# times as much white on the temple side as on the nose side (b1 59 against 18 mm2): turned to the nose, read as a
+# sideways stare from three-quarter views. The eyeball is turned out about its centre by EYE_OUT_DEG (the iris centre
+# 1.5 mm lateral, about 1 mm medial of the opening's centre, a relaxed eye in primary gaze; estimate).
+EYE_OUT_DEG = 5.5
+
+
+def _eye_frame(c):
+    """Forward axis and the two UV axes of the eyeball at centre c, turned out by EYE_OUT_DEG (left eye at +X)."""
+    a = math.radians(EYE_OUT_DEG) * (1.0 if c[0] > 0 else -1.0)
+    Rz = np.array([[math.cos(a), -math.sin(a), 0.0], [math.sin(a), math.cos(a), 0.0], [0.0, 0.0, 1.0]])
+    return Rz @ np.array([0.0, -1.0, 0.0]), Rz @ np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]), Rz
+
+
 def eyeball(c, r, s, lod, u0):
-    """One eyeball (rings round the forward axis -Y) with UVs in its eye square at u0."""
-    axis, ex, ez = np.array([0.0, -1.0, 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0])
+    """One eyeball (rings round its forward axis, -Y turned out by EYE_OUT_DEG) with UVs in its eye square at u0."""
+    axis, ex, ez, _ = _eye_frame(c)
     seg = EYE_SEG[lod]
     V, UV, F, rows = [], [], [], []
     for th in EYE_RINGS[lod]:
@@ -1130,7 +1167,8 @@ class HeadFields:
             d[sel] -= front[sel] * brk * 0.12 * mm * _g(z[sel] - brow_z - zl_ * s - wav, 0.7 * mm) * _g(x[sel], 0.035 * s)
         sel = (ax < 0.012 * s) & (z > E[2] + 0.002 * s) & (z < E[2] + 0.024 * s)
         d[sel] -= front[sel] * 0.14 * mm * _g(ax[sel] - 0.0055 * s, 0.6 * mm)
-        d += 0.06 * mm * _noise3(P, 0.004 * s, 3) * front
+        # crowd r22 (D119 2b): the skin relief broadband (_noise3b, 3 .. 9 mm), not 12 waves at 4 mm (a lattice of bumps)
+        d += 0.06 * mm * _noise3b(P, 0.005 * s, 3, lo=0.6) * front
         return d
 
     def moustache(self, P, k):
@@ -1427,6 +1465,7 @@ def bake_textures(out_dir=None, dev=None):
         return out
     bh["ao"], bh["cav"] = at_high(bh, aoH), at_high(bh, cavH)
     log("head bake: %d texels, %d missed; displacement %.2f .. %.2f mm; %.0f s" % (len(bh["k"]), bh["miss"], 1000 * dh.min(), 1000 * dh.max(), time.time() - t0))
+    hf_cap = _hair_field_min(ref, bh) if R22_HAIR_MIN else None
     # ---- left hand high mesh
     kt = ref["hand"]["topo"]
     usedk = np.unique(kt["T"])
@@ -1491,6 +1530,8 @@ def bake_textures(out_dir=None, dev=None):
         Pn = (np.outer(X, [1, 0, 0]) + np.outer(Z, [0, 0, 1]) + np.outer(Yd, [0, -1, 0])) / r
         theta = np.arccos(np.clip(-Pn[:, 1], -1, 1))
         phi = np.arctan2(Pn[:, 2], Pn[:, 0])
+        # crowd r22: the texel's point on the eyeball as built (turned out by EYE_OUT_DEG), for the AO rays
+        Pn = Pn @ _eye_frame(c)[3].T
         Pe = c + Pn * (r + _cornea_lift(np.degrees(theta), s))[:, None]
         aoE = _ao_rays(occ, Pe, Pn, 0.03 * s, 32, seed=13, eps=0.0002)
         eye_px[sd] = (yy, xx, theta, phi, aoE)
@@ -1508,7 +1549,7 @@ def bake_textures(out_dir=None, dev=None):
         face, mo = t % FACES, t >= FACES
         alb = np.zeros((H, W, 4))
         alb[...] = (0.5, 0.5, 0.5, 0.0)
-        alb[bh["ys"], bh["xs"]] = _paint_head(bh["hp"], bh["hn"], bh["cav"], fl, gf.VARIANTS[face], face if mo else None, fade_h, D)
+        alb[bh["ys"], bh["xs"]] = _paint_head(bh["hp"], bh["hn"], bh["cav"], fl, gf.VARIANTS[face], face if mo else None, fade_h, D, hf_cap)
         if t == 0:
             for k_, v_ in _paint_head.features.items():
                 feat[k_] = np.zeros((H, W))
@@ -1528,6 +1569,34 @@ def bake_textures(out_dir=None, dev=None):
     return _write(pk, albedo, ref, time.time() - t0, dev, feat)
 
 
+# crowd r22 (D119 2a, b2 bare-headed: painted hair as mottled stubble at the temple beside the shell). The shared texture
+# painted the scalp from REF's (b1's) hair field; every body's own shell follows its own field, and at the same texel the
+# fields differ by -18 .. +8 mm (5th .. 95th percentile, build/r22/hf_bodies.py): b2 had 308, b4 984 of b1's 8606
+# painted texels more than the paint's 2.5 mm lead outside its own shell. The paint now follows the smallest of the
+# five fields at each texel (each body's field evaluated on its own head part: texel -> low triangle + barycentrics ->
+# the body's low vertices), so it stops at or short of every body's shell; under the other bodies' shells the scalp is
+# then skin tone, which their opaque shell covers (char_mh_build._r22_shell_lift keeps the head part under it).
+R22_HAIR_MIN = os.environ.get("HP_CHAR_R22_HAIRMIN") != "0"
+
+
+def _hair_field_min(ref, bk):
+    import char_mh_build as cmb
+    T = ref["head"]["T"]
+    s_ref = ref["D"]["s"]
+    ht = ref["head"]["topo"]
+    out = None
+    for bid in ON_BODIES:
+        sk = cr.Skeleton(cr.BODY_TYPES[bid])
+        D = ref["D"] if bid == REF else _local(sk)
+        Vh = _zip_positions(D["V"], ht["up"], ht["lo"], D["s"])
+        hv, _ = _eval_map(ref["head"]["map"], Vh, ht["T"], D["s"] / s_ref)
+        P = (bk["bc"][:, :, None] * hv[T[bk["k"]]]).sum(axis=1)
+        hf = cmb.hair_field(P, D["J"], bid, D["H"]) * (s_ref / D["s"])
+        out = hf if out is None else np.minimum(out, hf)
+    log("hair paint: the smallest hair field of %d bodies at each texel" % len(ON_BODIES))
+    return out
+
+
 def _head_rough(P, N, cav, fl):
     s, E = fl.s, fl.D["E"]
     x, z = P[:, 0], P[:, 2]
@@ -1542,7 +1611,7 @@ def _head_rough(P, N, cav, fl):
     return np.clip(r, 0.3, 0.9)
 
 
-def _paint_head(P, N, cav, fl, v, mo_face, fade, D):
+def _paint_head(P, N, cav, fl, v, mo_face, fade, D, hf_cap=None):
     """RGB: albedo multiplier / 2 on the man's skin colour (0.5 = his colour); A: mix toward his hair colour.
     Prototype amounts (head_proto_build.paint_skin), with the variant's redness, stubble, creases, under-eye, grime,
     brows and hairline from gen_char_faces.VARIANTS (estimates: a visual rule, no source). Low contrast on purpose:
@@ -1587,7 +1656,8 @@ def _paint_head(P, N, cav, fl, v, mo_face, fade, D):
     fh = sum(_g(z - brow_z - zl * s, 0.0008 * s) for zl in (0.016, 0.026, 0.037)) * _g(x, 0.035 * s) * front
     tint(v["crease"] * np.clip(fh, 0, 1), 0.95, 0.94, 0.95)
     mul *= (0.90 + 0.10 * cav)[:, None]
-    mul *= (1 + 0.035 * _noise3(P, 0.012 * s, 21) + 0.018 * (0.6 + 0.6 * v["age"]) * _noise3(P, 0.003 * s, 22))[:, None]
+    # crowd r22: the fine term broadband (_noise3b) and no finer than 3 mm at its shortest (about 5 texels at the cheek)
+    mul *= (1 + 0.035 * _noise3(P, 0.012 * s, 21) + 0.018 * (0.6 + 0.6 * v["age"]) * _noise3b(P, 0.0045 * s, 22, lo=0.7))[:, None]
     # grime: oil and dust in patches, more in the creases (the "grimy" variant); browner and darker
     if v["grime"] > 0:
         g = v["grime"] * np.clip(0.5 + 0.8 * _noise3(P, 0.02 * s, 61), 0, 1) * (0.6 + 0.4 * (1 - cav))
@@ -1615,8 +1685,12 @@ def _paint_head(P, N, cav, fl, v, mo_face, fade, D):
     beard = _ss(st[2] + 0.030 * s, st[2] + 0.012 * s, z - 0.25 * (ax - fl.xc)) * (z > st[2] - 0.060 * s) * (1 - br)
     beard *= np.clip((P[:, 1] - (E[1] + 0.085 * s)) / (-0.01 * s), 0, 1)
     beard *= 1 - _ss(-0.0005 * s, 0.0005 * s, up_b - z) * _ss(-0.0005 * s, 0.0005 * s, z - lo_b) * (xn < 1)
-    A = np.maximum(A, beard * v["stubble"] * (0.8 + 0.4 * _noise3(P, 0.002 * s, 41)))
+    # crowd r22 (D119 2b): the stubble's variation was 12 waves at 2 mm (about 3 texels: near Nyquist, a regular lattice of
+    # dots at 0.5 m) at +-0.4; now broadband 2.5 .. 8 mm (_noise3b) at +-0.15 (one standard deviation)
+    A = np.maximum(A, beard * v["stubble"] * np.clip(0.9 + 0.15 * _noise3b(P, 0.0045 * s, 41), 0.6, 1.2))
     hf = cmb.hair_field(P, D["J"], D["bid"], D["H"])
+    if hf_cap is not None:
+        hf = np.minimum(hf, hf_cap)
     # the scalp under the hair shell: hair colour with strands (the shell samples these texels too)
     # crowd r21 fix round ("hairline seam", a light line under main's hair-shell edge): the hair colour now starts
     # 2.5 mm below the shell's zero line (it started 1.5 mm below), so the skin that shows under the shell's feathered

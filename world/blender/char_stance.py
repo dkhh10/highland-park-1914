@@ -1,0 +1,183 @@
+"""crowd r22: the per-man stance variation of world/src/stanceVary.ts, in Python, for check_workers.py's man-against-man
+measure (HP_R22_STANCE=1). Same parameters, same hash, same steps; poses are char_bake.sample dicts (bone ->
+armature-space Matrix, Blender frame: +X his left, +Z up, -Y forward). Kept in step with the TypeScript by
+world/test/stanceVary.test.ts (parameter table) and by build use only: the runtime never reads this file."""
+import math
+import os as _os
+
+from mathutils import Matrix, Vector
+
+import char_rig as cr
+
+SPINE = (4.0, 3.0, 5.0)        # flex, side, twist (deg)
+HEAD = (8.0, 4.0, 4.0)         # yaw, nod, tilt
+WIDTH_LO, WIDTH_HI, STAGGER = -0.02, 0.005, 0.04     # m
+TOE_MIN, TOE_MAX = (float(x) for x in _os.environ.get("HP_R22_TOE", "-2,3").split(","))   # deg
+TUCK_MIN, TUCK_MAX = (float(x) for x in _os.environ.get("HP_R22_TUCK", "5,14").split(","))
+REACH = 0.995
+L, U, F = Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
+
+
+def _fnv(s):
+    h = 0x811c9dc5
+    for ch in s:
+        h ^= ord(ch) & 0xFF
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def _fmix(h):
+    h ^= h >> 16
+    h = (h * 0x85ebca6b) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 0xc2b2ae35) & 0xFFFFFFFF
+    h ^= h >> 16
+    return h
+
+
+def u(wid, k):
+    return _fmix((_fnv(wid) ^ ((0x9e3779b9 * (k + 1)) & 0xFFFFFFFF)) & 0xFFFFFFFF) / 4294967296.0
+
+
+def params(wid):
+    sym = lambda k, a: (2 * u(wid, k) - 1) * a
+    rng = lambda k, lo, hi: lo + (hi - lo) * u(wid, k)
+    p = _params(wid, sym, rng)
+    import os
+    for part in filter(None, os.environ.get("HP_R22_STANCE_OFF", "").split(",")):
+        # diagnosis: one component off (spine, head, legs, toe, tuck)
+        if part == "spine":
+            p["spine"] = (0.0, 0.0, 0.0)
+        elif part == "head":
+            p["head"] = (0.0, 0.0, 0.0)
+        elif part == "legs":
+            p["width"], p["stagger"] = 0.0, 0.0
+        elif part == "toe":
+            p["toe"] = (0.0, 0.0)
+        elif part == "tuck":
+            p["tuck"] = (0.0, 0.0)
+    return p
+
+
+def _params(wid, sym, rng):
+    return dict(spine=(sym(0, SPINE[0]), sym(1, SPINE[1]), sym(2, SPINE[2])), head=(sym(3, HEAD[0]), sym(4, HEAD[1]), sym(5, HEAD[2])),
+                width=rng(6, WIDTH_LO, WIDTH_HI), toe=(rng(7, TOE_MIN, TOE_MAX), rng(8, TOE_MIN, TOE_MAX)), stagger=sym(9, STAGGER),
+                tuck=(rng(10, TUCK_MIN, TUCK_MAX), rng(11, TUCK_MIN, TUCK_MAX)))
+
+
+CHILDREN = {}
+for c, p in cr.PARENT.items():
+    if p:
+        CHILDREN.setdefault(p, []).append(c)
+
+
+def _sub(b):
+    out = [b]
+    i = 0
+    while i < len(out):
+        out += CHILDREN.get(out[i], [])
+        i += 1
+    return out
+
+
+def _rot(axis, deg):
+    return Matrix.Rotation(math.radians(deg), 4, axis)
+
+
+def _rot3(a1, d1, a2, d2, a3, d3):
+    return _rot(a1, d1) @ _rot(a2, d2) @ _rot(a3, d3)
+
+
+def _turn(P, b, R, p):
+    M = Matrix.Translation(p) @ R @ Matrix.Translation(-p)
+    for n in _sub(b):
+        P[n] = M @ P[n]
+
+
+def _at(P, b):
+    return P[b].translation.copy()
+
+
+def _restore_rot(P, b, target):
+    cur = P[b].to_3x3()
+    want = target.to_3x3()
+    _turn(P, b, (want @ cur.transposed()).to_4x4(), _at(P, b))
+
+
+def _aim(P, b, pivot, a, c):
+    q = a.normalized().rotation_difference(c.normalized())
+    _turn(P, b, q.to_matrix().to_4x4(), pivot)
+
+
+def apply(P, sp):
+    """Varies pose dict P (copied) by params sp; returns the new dict."""
+    P = {k: v.copy() for k, v in P.items()}
+    hands = []
+    for s in "LR":
+        hands.append(dict(s=s, W=_at(P, "hand_" + s), M=P["hand_" + s].copy(),
+                          a=(_at(P, "upperarm_" + s) - _at(P, "forearm_" + s)).length,
+                          b=(_at(P, "forearm_" + s) - _at(P, "hand_" + s)).length))
+    piv = _at(P, "spine1")
+    k = 1.0
+    for it in range(6):
+        R = _rot3(U, sp["spine"][2] * k, L, sp["spine"][0] * k, F, sp["spine"][1] * k)
+        ok = all(((R @ (_at(P, "upperarm_" + h["s"]) - piv)) + piv - h["W"]).length <= REACH * (h["a"] + h["b"]) for h in hands)
+        if ok:
+            break
+        k = 0.0 if it == 4 else k * 0.5
+    if k > 0:
+        _turn(P, "spine1", _rot3(U, sp["spine"][2] * k, L, sp["spine"][0] * k, F, sp["spine"][1] * k), piv)
+    mid = _at(P, "chest")
+    for h in hands:
+        s = h["s"]
+        S, E0 = _at(P, "upperarm_" + s), _at(P, "forearm_" + s)
+        axis = h["W"] - S
+        d = min(max(axis.length, abs(h["a"] - h["b"]) + 1e-4), (h["a"] + h["b"]) * 0.9995)
+        axis.normalize()
+        tuck = sp["tuck"][0 if s == "L" else 1]
+        lat = lambda p: abs((p - mid).dot(L))
+        c1 = (Matrix.Rotation(math.radians(tuck), 3, axis) @ (E0 - S)) + S
+        c2 = (Matrix.Rotation(math.radians(-tuck), 3, axis) @ (E0 - S)) + S
+        pole = c1 if lat(c1) <= lat(c2) else c2
+        cosA = max(-1.0, min(1.0, (h["a"] ** 2 + d * d - h["b"] ** 2) / (2 * h["a"] * d)))
+        perp = pole - S
+        perp = perp - axis * perp.dot(axis)
+        if perp.length < 1e-6:
+            continue
+        perp.normalize()
+        E = S + axis * (h["a"] * cosA) + perp * (h["a"] * math.sqrt(max(0.0, 1 - cosA * cosA)))
+        _aim(P, "upperarm_" + s, S, E0 - S, E - S)
+        Wc = _at(P, "hand_" + s)
+        _aim(P, "forearm_" + s, E, Wc - E, h["W"] - E)
+        _restore_rot(P, "hand_" + s, h["M"])
+    _turn(P, "neck", _rot3(U, sp["head"][0], L, sp["head"][1], F, sp["head"][2]), _at(P, "neck"))
+    for s in "LR":
+        sg = 1 if s == "L" else -1
+        foot = P["foot_" + s].copy()
+        toe = sp["toe"][0 if s == "L" else 1] * sg
+        H = _at(P, "thigh_" + s)
+        _turn(P, "thigh_" + s, _rot(U, toe), H)
+        K0, A0 = _at(P, "shin_" + s), _at(P, "foot_" + s)
+        a, b = (H - K0).length, (K0 - A0).length
+        off = L * (sp["width"] * sg) + F * (sp["stagger"] * sg)
+        T = A0 + off
+        it = 0
+        while it < 4 and (T - H).length > 0.999 * (a + b):
+            T = A0 + off * (0.5 ** (it + 1))
+            it += 1
+        if (T - H).length > 0.999 * (a + b):
+            T = A0.copy()
+        axis = T - H
+        d = min(max(axis.length, abs(a - b) + 1e-4), (a + b) * 0.9995)
+        axis.normalize()
+        perp = K0 - H
+        perp = perp - axis * perp.dot(axis)
+        if perp.length > 1e-6:
+            perp.normalize()
+            cosA = max(-1.0, min(1.0, (a * a + d * d - b * b) / (2 * a * d)))
+            K = H + axis * (a * cosA) + perp * (a * math.sqrt(max(0.0, 1 - cosA * cosA)))
+            _aim(P, "thigh_" + s, H, K0 - H, K - H)
+            Ac = _at(P, "foot_" + s)
+            _aim(P, "shin_" + s, K, Ac - K, T - K)
+        _restore_rot(P, "foot_" + s, _rot(U, toe) @ foot.to_3x3().to_4x4())
+    return P
