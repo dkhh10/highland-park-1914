@@ -1405,6 +1405,33 @@ Detail in `docs/research/matched_cameras_slice2.md`. No new source; additions to
   45 deg west of north, lens about 4.6 ft, X about 809, Y about 549 (analytic, wheel size
   estimated). Confidence: medium (direction), low (position).
 
+## Correction by historian (C7, R008, 2026-12-15)
+
+Detail: `docs/reference/photo_index.md` R008 and `docs/research/matched_cameras_slice2.md` 4.2.
+No new source.
+
+- **S001 / S106 correction (R008: S001 p.138, leaf 161; same halftone S106 v.47 p.675).**
+  - **Superseded reading** (photo index, 2026-12-08; dossier section 6 row 3, 2026-12-14): camera
+    "at the line's left side", looking north; dossier "X ≈ 797 (west side of L2)". Carried into
+    `world/cameras/slice2/R008.json` (X 797, Y 287), which is not edited here.
+  - **Corrected reading** (D114 ruling 3): the near line is probably **Line No.1**, under
+    construction, with Line No.2 further left. The camera stands east of Line No.1, about 1 ft
+    inside the east wall (X about 817, Y about 282 or 302), looking NNW about 24 deg west of
+    north, lens about 6 ft, HFOV about 50 deg.
+  - Basis: a 20-ft column row solve on the 300-dpi S106 copy. The Line No.2 reading needs 8-in
+    columns.
+  - Date consequence (not settled): Line No.1 would be one of the "two other high lines" installed
+    after the first, "24½ inches high" (S001 p.139, leaf 162).
+  - Parameters that cite this plate: `chassis.B.stock.mufflers.capacity`, `.initial`, `.lot` and
+    `.reorder_point` (`sim/params/chassis_estimates.json`, "pile of mufflers beside the lines;
+    one pile per line"). They name no line, so they are unaffected.
+  - Not parameters, but they cite the plate: `world/lighting/johnr_fa.json` (diffuse light, floor
+    oil) and the `photoRefs` of `env.johnR.column` and `env.bldg.johnR_fa.shell`. Unaffected.
+  - Affected: the R008 camera file (line 2 assumed). Also the slice2_inputs.md rail-stand reading
+    of "the near line" (stand spacing not established, no parameter); under H1 those are
+    Line No.1's stands (24½-in rails, not 26¾).
+  - Rights: PD (may ship). Confidence: low (H1 is not a stable solve).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
