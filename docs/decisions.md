@@ -5061,3 +5061,82 @@ points fail.
 scene check at R108 and W02 over several frames, not one; the two
 hair specks; fix the `--regen` crash so registration is a clean
 measure; then boots and hands as D130.
+
+## D137: QA round 14 recorded at 71.7; check 4 flat for three rounds; the passes are re-aimed (2026-12-15)
+
+**As scored (critic, alone, on mains at 100 %).** Overall 71.7
+(round 13: 66.1; round 12: 71.6). Check 1 82.4 PASS at fitted pace
+0.75 (neutral pace 60.4 would fail); check 3 99.7 PASS; check 4
+14.6 FAIL (photo rubric 1.95, tour 2.34, fooled 0 of 8, mean
+confidence 0.94); check 5 100 PASS, not excellent (3 of 3387 frames
+over 100 ms, all during loads; held men 14 to 0); check 6 33.3 FAIL
+(2 of 6: 59.9 fps median, 1 % low 47.8 fps against 45; first view
+3.05 s with 9,997,896 bytes before it; both load budgets refused by
+the guard; phone not measured); check 7 100 PASS; leakage 0.
+
+**Reading.** All of the +5.6 is check 6 measured on mains. Against
+round 12 the build is flat: 71.6 to 71.7. Check 4 has read 14.5,
+14.5, 14.6 over three rounds, and the fool rate has been 0 for
+seven. About 4 million agent tokens went into rounds 13 and 14
+between them.
+
+**What this round's work did, by the critic's eye and mine.**
+- Gains: W02 stances (people 1.5 to 2); W08 floor and W06 stands
+  (materials +0.5 each); W03 rag (props 2.5 to 3); first view no
+  longer an empty line.
+- Losses, both merged by me on a pair that did not show them:
+  R108 near group (people 2 to 1.5): the nearest man, now in the
+  upright v3 stance, stares sideways at the lens, two caps stack,
+  forearms through neighbours; R001 floor (materials 2 to 1.5): a
+  row of pale square-edged blotches right of the trough, the flecks
+  I noted in D133 and let through.
+- Unchanged: hair specks, W10 sheet, tone against the plates
+  (0.347 to 0.350), John R column blotches.
+
+**My errors.** I merged crowd pass 24 on the W02 pair and did not
+look hard at the R108 pair, where the stare is plain. I merged
+materials pass 24 having seen the R001 flecks. D087-style rule for
+myself from here: before a merge I open the pair for every camera
+the QA round scores (the 8 plates), not only the views the pass
+aimed at.
+
+**Question the approach (guardrail 5).** The rubric means move by
+tenths while half of check 4 is a fool rate stuck at 0. The picks
+are decided by people and by clutter (identical braces from behind,
+one cap and one lean, tidy benches), and each crowd pass fixes one
+defect and adds another. Broad polish passes are not converging on
+the gate. Three changes:
+1. Aim at the pick, not the rubric. One plate is chosen as the
+   target for a first fooled pick; passes are judged on that pair
+   first. The historian names the plate where people are smallest
+   in frame and the scene content is closest; my starting guess is
+   R004 or R110, to be confirmed from the critic's picks file.
+2. Crowd work stops adding variety and fixes what the last pass
+   broke, measured on the scene over several frames.
+3. The 12 of 20 reference photos without a solved camera block a
+   pass whatever the score. They get a historian pass now: per
+   photo, what blocks a camera, and a solve where the sources on
+   disk allow.
+I do not claim this reaches the gate. If round 15 still reads 0 of
+8 and under 16, the honest statement to Dennis is that check 4's
+threshold is out of reach by this route for slice 1, and the
+options are his (a different character source needing downloads, or
+a lower bar recorded as a spec change).
+
+**Rulings for the next block.**
+1. Crowd: head and gaze on the work in v3 (no stare at the lens);
+   no stacked caps at R108; the v0 beside v3 step; scene check at
+   R108, W02, W05 over at least five frames, branch against `main`.
+   Nothing else.
+2. Materials: remove the R001 blotches (find the cause first);
+   dirty the rag; no new floor mechanism.
+3. Frontend: one complementary dissolve, real man starts where the
+   stand-in stood; the three 33 ms hitches on the high tier.
+4. Machinery: bench and floor clutter at the target plate and at
+   R110/R112/R003, from what the plates show, no bake.
+5. Historian: the target plate and the 12 unsolved photos.
+6. W10 sheet, John R columns, haze: not now.
+
+**For Dennis (unchanged, plus one).** Phone run; the scorer
+proposals; R108 re-pick; downloads; slice 2 judgement; push. New:
+after round 15, possibly a decision on check 4's route as above.
