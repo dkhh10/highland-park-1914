@@ -2008,33 +2008,73 @@ def _pendant_lamp(lod):
 # the two pipe rails (matched_cameras_slice2.md sec.4.1). One column of two tanks on end per instance,
 # the tank of part.model_t.tank (11 x 26 in, an estimate there), on the built deck top.
 TS_PITCH = 12.0      # along the deck: the deck sockets' pitch of mach.chassis.platform.deck (estimate there)
-D_TANK_STOCK = DE("tank stock on the tank platform", "one row of columns of two gasoline tanks standing on end "
-                  "(%g in dia x %g in each, top at %g in), one column every %g in along the deck, behind the "
-                  "south rail" % (TANK_D, TANK_L, TP_DECK_TOP + 2 * TANK_L, TS_PITCH), "in",
+# Machinery pass 24 follow-up (chief: "a wall of identical cylinders"): one instance is now a RUN of 15
+# positions, irregular inside the source's two-high-on-end: D = two tanks, S = one tank (the upper one taken),
+# - = an empty position (gaps of one to three), L = two tanks with the upper one leaning about 4 deg against its
+# +x neighbour (its foot pushed back on the lower tank's head). Each tank gets its own turn about its axis (seam
+# and filler cap position), a small offset and its own UV0 offset (tone of the terne-plate texture), all from a
+# fixed seed. The layout (chassisLayout.ts tankStock) places three runs, each turned 0 or 180 deg by a hash, so
+# the pattern does not repeat in step. One material, one draw call per LOD level as before.
+TS_RUN = "SDLD-DSDD---LDS"   # ESTIMATE: which positions are full, single, empty or leaning (no source)
+TS_LEAN_DEG = 4.0            # ESTIMATE: lean of an upper tank resting against its neighbour
+TS_SEED = 24
+D_TANK_STOCK = DE("tank stock on the tank platform", "runs of %d positions, one every %g in along the deck, behind "
+                  "the south rail; at each position two gasoline tanks on end (%g in dia x %g in each, top at %g in), "
+                  "one tank, or none (pattern %s); upper tanks leaning %g deg against a neighbour at L"
+                  % (len(TS_RUN), TS_PITCH, TANK_D, TANK_L, TP_DECK_TOP + 2 * TANK_L, TS_RUN, TS_LEAN_DEG), "in",
                   "Two-high and on end: S001 p.137 caption (leaf 160), 'filled two-high, with tanks standing on "
                   "end' (sourced). ESTIMATES: the tank size (part.model_t.tank: 11 x 26 in, R016/R017 proportions "
                   "and a 10-gallon capacity, general knowledge); the 12-in pitch (the platform deck asset's slot "
                   "pitch, an estimate); one row behind the rail (R007 shows one face of the stock only; how many "
-                  "rows stood across the 4.2-ft deck is not known). Tops at 136 in agree with the dossier's 'top "
-                  "of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle straps are drawn in the "
-                  "tank's terne plate (one material, one draw call per LOD level)")
+                  "rows stood across the 4.2-ft deck is not known); the run pattern of gaps, single tanks and "
+                  "leaning tanks, the 4-deg lean, each tank's turn, offset and texture offset (a stock drawn from "
+                  "as the line used it is not uniformly full; nothing sources the pattern). Tops at 136 in agree "
+                  "with the dossier's 'top of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle "
+                  "straps are drawn in the tank's terne plate (one material, one draw call per LOD level)")
+
+
+def _tank_copy(lod, du, dv):
+    """One tank of part.model_t.tank in terne plate, its UV0 shifted by (du, dv) inches (texture tone)."""
+    t = MeshBuilder()
+    tank_mesh(t, lod)
+    t.faces = [(f, TERNE) for f, _m in t.faces]
+    t.uvs = [None if uv is None else [(u + du, v + dv) for u, v in uv] for uv in t.uvs]
+    return t
 
 
 @asset("prop.johnr.tank_stock", "B", ["R007"], [D_TANK_STOCK],
-       "Staged gasoline tanks on the John R tank platform (env.johnR.platforms_B, deck top %g in): one column of "
-       "two tanks on end, the upper one turned and set a little off the lower. Origin on the floor under the "
-       "column, geometry on the deck top. NOT simulated: static stock beside the sim's tank buffer display "
-       "(chassis.B.stock.tanks, one tank per slot at the deck centre, world/src/chassisArea.ts); it shows no "
-       "simulated quantity. Placed by world/src/chassisLayout.ts tankStock() through roomHardware. One material "
-       "(mat.terne_plate)." % TP_DECK_TOP, uv2=32)
+       "Staged gasoline tanks on the John R tank platform (env.johnR.platforms_B, deck top %g in): a run of %d "
+       "positions at %g in along local +X, centred on the origin: two tanks on end, one, or none, some upper tanks "
+       "leaning against a neighbour (pattern %s, an estimate). Origin on the floor under the run's centre, geometry "
+       "on the deck top. NOT simulated: static stock beside the sim's tank buffer display (chassis.B.stock.tanks, one "
+       "tank per slot at the deck centre, world/src/chassisArea.ts); it shows no simulated quantity. Placed by "
+       "world/src/chassisLayout.ts tankStock() through roomHardware. One material (mat.terne_plate)."
+       % (TP_DECK_TOP, len(TS_RUN), TS_PITCH, TS_RUN), uv2=128)
 def _tank_stock(lod):
+    import random
+    rng = random.Random(TS_SEED)
     mb = MeshBuilder()
     z = TP_DECK_TOP
-    for k, (dx, dy, rz) in enumerate(((0.0, 0.0, 0.0), (0.35, -0.25, 140.0))):
-        t = MeshBuilder()
-        tank_mesh(t, lod)
-        t.faces = [(f, TERNE) for f, _m in t.faces]
-        mb.extend(t, tr(dx, dy, z + TANK_L / 2 + k * TANK_L) @ rotz(rz) @ rotx(90))
+    n = len(TS_RUN)
+    stand = tr(0, 0, TANK_L / 2) @ rotx(90)          # tank on end, foot at the origin
+    for i, c in enumerate(TS_RUN):
+        x = (i - (n - 1) / 2) * TS_PITCH
+        # draw every random number whatever the position holds, so the pattern can change without reshuffling
+        lo = (rng.uniform(-0.2, 0.2), rng.uniform(-0.4, 0.4), rng.uniform(0, 360), rng.uniform(0, 40), rng.uniform(0, 40))
+        up = (rng.uniform(-0.3, 0.3), rng.uniform(-0.5, 0.5), rng.uniform(0, 360), rng.uniform(0, 40), rng.uniform(0, 40))
+        if c == "-":
+            continue
+        mb.extend(_tank_copy(lod, lo[3], lo[4]), tr(x + lo[0], lo[1], z) @ rotz(lo[2]) @ stand)
+        if c == "S":
+            continue
+        if c == "L":
+            # foot pushed back so the leaning top just meets the neighbour (1 in between tanks at the 12-in pitch)
+            top = TANK_L * math.sin(math.radians(TS_LEAN_DEG))
+            back = top - (TS_PITCH - TANK_D) * 0.9
+            mb.extend(_tank_copy(lod, up[3], up[4]),
+                      tr(x + lo[0] - back, lo[1] + up[1] * 0.5, z + TANK_L) @ roty(TS_LEAN_DEG) @ rotz(up[2]) @ stand)
+        else:
+            mb.extend(_tank_copy(lod, up[3], up[4]), tr(x + lo[0] + up[0], lo[1] + up[1], z + TANK_L) @ rotz(up[2]) @ stand)
     return {"mesh": mb, "sockets": [("deck", (0, 0, z))]}
 
 
