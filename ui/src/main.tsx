@@ -16,7 +16,7 @@ import { installHooks } from "./hooks";
 import { readUrl, writeUrl } from "./url";
 import { App } from "./panels/App";
 import { createRenderer, defaultTier } from "../../world/src/renderer";
-import { World } from "../../world/src/world";
+import { World, type FirstViewGateKind } from "../../world/src/world";
 import { PostPass } from "../../world/src/photo1914";
 import { Lighting } from "../../world/src/lit/lit";
 import { buildGeometry } from "../../world/src/lineLayout";
@@ -41,7 +41,7 @@ options.debounceRendering = (cb: () => void) => queueMicrotask(() => prof.time("
  * default from the build-time variable VITE_HP_DIAG_QUERY (a query string; unset in normal builds),
  * so a whole scripted check (npm run check:ui) can run on an A/B bundle without URL changes.
  */
-function diagParam(name: "preshow" | "shadowcolour" | "longlog"): string | null {
+function diagParam(name: "preshow" | "shadowcolour" | "longlog" | "fvgate"): string | null {
   const own = new URLSearchParams(location.search).get(name);
   if (own !== null) return own;
   const env = (import.meta.env as Record<string, string | undefined>).VITE_HP_DIAG_QUERY;
@@ -71,6 +71,11 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
   if (new URLSearchParams(location.search).get("warmdefer") === "0") World.warmDeferOff = true; // diagnosis A/B only
   if (diagParam("preshow") === "0") World.preShowOff = true; // diagnosis A/B only (fe-first-draws)
+  {
+    // Diagnosis A/B only (fe-first-view): which second-stage downloads wait for the first view.
+    const g = diagParam("fvgate");
+    if (g !== null) World.firstViewGate = new Set(g === "none" ? [] : (g.split(",").filter((k) => ["crowd", "bodies", "stages", "fulllm", "dress", "bg"].includes(k)) as FirstViewGateKind[]));
+  }
   // Diagnosis (VITE_HP_DIAG_QUERY longlog=1): every frame over 100 ms with its profile rows, sent to the preview server.
   const longLogOn = diagParam("longlog") === "1";
   {

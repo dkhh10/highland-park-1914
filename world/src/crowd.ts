@@ -42,6 +42,7 @@ import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
 import { splitByPiece, wornIndex, type PieceSplit } from "./coverMask";
 import atlasMetaRaw from "../../assets/char/tex/tex.char.atlas.json";
 import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./lighting/occluders";
+import { BODY_FAR_LAYOUT, standInGeometry, standInNearMan } from "./crowdStandIn";
 import { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams, type Pose, type StanceParams } from "./stanceVary";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
@@ -69,6 +70,11 @@ const skinUrls = import.meta.glob("../../assets/char/tex/tex.char.skin.*.webp", 
  * the image arrives into it (lit/textureSwap.ts).
  */
 let clothAtlasTex: THREE.Texture | null | undefined;
+/**
+ * fe-first-view: the near men's texture files are fetched once this settles (Crowd.load sets it to the
+ * body gate): the textures exist and are bound at once, their images arrive with the bodies.
+ */
+let charFilesAfter: Promise<void> = Promise.resolve();
 let clothAtlasLoad: Promise<void> = Promise.resolve();
 function clothAtlas(): THREE.Texture | null {
   if (clothAtlasTex !== undefined) return clothAtlasTex;
@@ -85,7 +91,7 @@ function clothAtlas(): THREE.Texture | null {
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.anisotropy = 4;
-  clothAtlasLoad = fetch(url)
+  clothAtlasLoad = charFilesAfter.then(() => fetch(url))
     .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
     .then((b) => decode(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }))
     .then((bmp) => swapTextureImage(t, bmp))
@@ -119,7 +125,7 @@ function faceTexture(): THREE.Texture | null {
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.anisotropy = 4;
-  faceLoad = fetch(url)
+  faceLoad = charFilesAfter.then(() => fetch(url))
     .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
     .then((b) => decode(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }))
     .then((bmp) => swapTextureImage(t, bmp))
@@ -151,7 +157,7 @@ function linearTexture(urls: Record<string, string>, file: string, srgb = false)
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.anisotropy = 4;
-  skinLoads.push(fetch(url)
+  skinLoads.push(charFilesAfter.then(() => fetch(url))
     .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
     .then((b) => decode(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }))
     .then((bmp) => swapTextureImage(t, bmp))
@@ -756,6 +762,11 @@ export interface CrowdStats {
    * holding it). The world counts each carried unit's draws from this (sceneInfo.carried).
    */
   carryDrawn: Record<string, "near" | "far" | "none">;
+  /**
+   * fe-first-view: draws outside the load-time warm-up of a stand-in (crowdStandIn.ts) or of a far
+   * set whose bone texture is not filled yet, since load (must stay 0; tools/fe_checks/warm_hidden.ts).
+   */
+  hiddenDraws: { standIn: number; unfilled: number; warm: number };
 }
 
 export class Crowd {
@@ -774,7 +785,9 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], loadLog: [], carryDrawn: {} };
+  stats: CrowdStats = { held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], loadLog: [], carryDrawn: {}, hiddenDraws: { standIn: 0, unfilled: 0, warm: 0 } };
+  /** Set by the world: true while `o` is drawn by its load-time warm-up (fe-first-view draw audit). */
+  isWarmDraw: (o: THREE.Object3D) => boolean = () => false;
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -902,17 +915,20 @@ export class Crowd {
   }
 
   /** Starts loading the bodies the given workers use, most-used first (progressive; never throws). */
-  load(workerIds: string[]): Promise<void> {
+  load(workerIds: string[], bodiesAfter: Promise<void> = Promise.resolve()): Promise<void> {
     const need: Record<string, number> = {};
     for (const id of workerIds) need[this.lookOf(id).body] = (need[this.lookOf(id).body] ?? 0) + 1;
     for (const b of Object.keys(CLIPS.bodies)) need[b] ??= 0;
     const order = Object.keys(need).sort((a, b) => need[b] - need[a]);
     this.loading ??= (async () => {
+      charFilesAfter = bodiesAfter; // fe-first-view: the near men's texture files come with the bodies
+      this.preallocate(); // fe-first-view: the men's render states before their files (crowdStandIn.ts)
       if (NearCrowdMaterial.atlasOn) clothAtlas(); // crowd r13: fetch the cloth atlas beside the bodies
       if (NearCrowdMaterial.faceOn) faceTexture(); // crowd r15: and the face texture
       if (NearCrowdMaterial.faceOn) skinTextures(); // crowd r21: and the shared skin textures of the new head part
       // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
       for (const id of this.clipTools()) this.toolSet(id);
+      await bodiesAfter; // fe-first-view: body files may wait for the first view (world.ts FIRST_VIEW_GATE "bodies")
       for (const b of order) {
         await this.loadBody(b);
         this.firstBodyDone();
@@ -984,6 +1000,62 @@ export class Crowd {
   /** Resolves when the first body has loaded (or failed): later downloads wait for it (world.ts). */
   readonly firstBody: Promise<void> = new Promise<void>((ok) => (this.firstBodyDone = ok));
 
+  /** A body's bone texture: RGBA float, nearest; without data it draws as three's 1x1 default until filled. */
+  private static boneTexture(W: number, H: number): THREE.DataTexture {
+    const t = new THREE.DataTexture(null, W, H, THREE.RGBAFormat, THREE.FloatType);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    return t;
+  }
+
+  /** fe-first-view: per body, allocated before its files (preallocate); filled by loadBody. */
+  private readonly preBodies: Record<string, { bones: THREE.DataTexture; far: [FarSet, FarSet]; appear: { value: number } }> = {};
+  private preallocated = false;
+  /** Near-man stand-ins (plain, mirrored): kept, never drawn but by the warm-up, so their node states stay cached. */
+  private readonly nearStandIns: THREE.SkinnedMesh[] = [];
+
+  /**
+   * fe-first-view (D121 ruling 2): every body's bone texture (sizes from char.worker.anim.json, no
+   * data yet), its two far sets and the shared near material, built on stand-in geometry of the
+   * body files' layout (crowdStandIn.ts) and queued for the load-time warm-up. The body files can
+   * then arrive after the first view: loadBody fills the texture and swaps in the geometry, and
+   * its men's first frames build no node state.
+   */
+  preallocate(): void {
+    if (this.preallocated) return;
+    this.preallocated = true;
+    const objs: THREE.Object3D[] = [];
+    for (const [id, info] of Object.entries(CLIPS.bodies)) {
+      const bones = Crowd.boneTexture(info.bones.width, info.bones.height);
+      const appear = { value: this.fadeMs > 0 ? 0 : 1 };
+      const src = standInGeometry(BODY_FAR_LAYOUT, `crowd.standin.${id}`);
+      const far: [FarSet, FarSet] = [this.makeFar(id, this.farGeometry(src, false), bones, false, appear), this.makeFar(id, this.farGeometry(src, true), bones, true, appear)];
+      this.preBodies[id] = { bones, far, appear };
+      for (const fs of far) this.audit(fs.mesh, () => (bones.image.data ? null : "unfilled"));
+      objs.push(far[0].mesh, far[1].mesh);
+    }
+    const mat = (this.nearMat ??= new NearCrowdMaterial(this.look));
+    for (const mirrored of [false, true]) {
+      const m = standInNearMan(mat, CLIPS.joints.length, mirrored, this.castShadowNear);
+      this.audit(m, () => "standIn");
+      this.group.add(m);
+      this.nearStandIns.push(m);
+      objs.push(m);
+    }
+    this.warmList.push({ objs });
+  }
+
+  /** Counts each draw of `o` (stats.hiddenDraws): by the warm-up, or outside it when `kind` names a fault. */
+  private audit(o: THREE.Object3D, kind: () => "standIn" | "unfilled" | null): void {
+    o.onBeforeRender = () => {
+      if (this.isWarmDraw(o)) this.stats.hiddenDraws.warm++;
+      else {
+        const k = kind();
+        if (k) this.stats.hiddenDraws[k]++;
+      }
+    };
+  }
+
   private async loadBody(id: string): Promise<void> {
     const t0 = performance.now();
     const info = CLIPS.bodies[id];
@@ -1003,9 +1075,12 @@ export class Crowd {
       if (half.length !== W * H * 4) throw new Error(`bones.bin has ${half.length} halfs, expected ${W * H * 4}`);
       const bonesF = new Float32Array(half.length);
       for (let i = 0; i < half.length; i++) bonesF[i] = halfToFloat(half[i]);
-      const bones = new THREE.DataTexture(bonesF, W, H, THREE.RGBAFormat, THREE.FloatType);
-      bones.magFilter = THREE.NearestFilter;
-      bones.minFilter = THREE.NearestFilter;
+      // fe-first-view: the body's texture was allocated (without data) and warmed before the files
+      // arrived; filled here. Its node states do not change (keyed by the texture object).
+      const pre = this.preBodies[id];
+      const bones = pre?.bones ?? Crowd.boneTexture(W, H);
+      if (bones.image.width !== W || bones.image.height !== H) throw new Error(`bones.bin is ${W}x${H}, the allocated texture ${bones.image.width}x${bones.image.height}`);
+      bones.image = { data: bonesF, width: W, height: H };
       bones.needsUpdate = true;
       let lod2: THREE.SkinnedMesh | null = null;
       let skinned: THREE.SkinnedMesh | null = null;
@@ -1023,10 +1098,14 @@ export class Crowd {
       const body: Body = {
         id, ready: false, failed: null, scene, clips: gltf.animations as unknown as THREE.AnimationClip[], bones, bonesF, width: W, propBind,
         spheres: bodySphereTemplates(far.geometry, CLIPS.joints, N_REGIONS, CLIPS.regions),
-        far: [] as unknown as [FarSet, FarSet], nearPool: [], readyAt: 0, appear: { value: this.fadeMs > 0 ? 0 : 1 },
+        far: [] as unknown as [FarSet, FarSet], nearPool: [], readyAt: 0, appear: pre?.appear ?? { value: this.fadeMs > 0 ? 0 : 1 },
         bytes: glbBuf.byteLength + binBuf.byteLength, ms: 0,
       };
-      body.far = [this.makeFar(id, far.geometry, bones, false, body.appear), this.makeFar(id, far.geometry, bones, true, body.appear)];
+      if (pre) {
+        // The far sets built on the stand-in take the body's geometry (same layout: no rebuild).
+        for (const [i, fs] of pre.far.entries()) fs.mesh.geometry = this.farGeometry(far.geometry, i === 1);
+        body.far = pre.far;
+      } else body.far = [this.makeFar(id, this.farGeometry(far.geometry, false), bones, false, body.appear), this.makeFar(id, this.farGeometry(far.geometry, true), bones, true, body.appear)];
       body.ms = performance.now() - t0;
       this.bodies[id] = body;
       // Warm-up: both far sets and two near men per body, one plain and one mirrored (a mirrored
@@ -1060,8 +1139,10 @@ export class Crowd {
     }
   }
 
-  private makeFar(id: string, src: THREE.BufferGeometry, bones: THREE.DataTexture, mirrored: boolean, appear: { value: number }): FarSet {
+  /** The far sets' geometry from a body mesh (or its stand-in): skinning attributes, wear packed into uv1. */
+  private farGeometry(src: THREE.BufferGeometry, mirrored: boolean): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
+    g.name = `${src.name}.far${mirrored ? ".mirrored" : ""}`;
     for (const k of ["position", "normal", "uv", "uv1", "skinIndex", "skinWeight"]) {
       const a = src.getAttribute(k);
       if (a) g.setAttribute(k, a);
@@ -1084,6 +1165,11 @@ export class Crowd {
       if (mirrored) for (let i = 0; i < arr.length; i += 3) [arr[i + 1], arr[i + 2]] = [arr[i + 2], arr[i + 1]];
       g.setIndex(new THREE.BufferAttribute(arr, 1));
     }
+    if (src.boundingSphere) g.boundingSphere = src.boundingSphere.clone();
+    return g;
+  }
+
+  private makeFar(id: string, g: THREE.BufferGeometry, bones: THREE.DataTexture, mirrored: boolean, appear: { value: number }): FarSet {
     const cap = 256;
     const anim = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
     anim.setUsage(THREE.DynamicDrawUsage);

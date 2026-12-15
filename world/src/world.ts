@@ -81,6 +81,9 @@ export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 /** "background": an item of the background layer (D014, not simulated; world/src/background.ts). */
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer" | "background";
 
+/** Second-stage downloads that can wait for the first view (World.FIRST_VIEW_GATE). */
+export type FirstViewGateKind = "crowd" | "bodies" | "stages" | "fulllm" | "dress" | "bg";
+
 /** An extra streaming area (slice 2: world/src/chassisArea.ts): updated after culling, picked and ringed with the line. */
 export interface WorldAreaHook {
   update(u: { camera: THREE.Camera; frustum: THREE.Frustum; lod: LodBands }): void;
@@ -349,6 +352,7 @@ export class World {
     this.makeWorkerMeshes();
     setCrowdDetailLoader(loadTilingTexture);
     this.crowd = new Crowd(this.roots.crowd);
+    this.crowd.isWarmDraw = (o) => this.warmDrawing.has(o); // fe-first-view draw audit (crowd stats.hiddenDraws)
     this.crowd.occluders = this.occluders;
   }
 
@@ -388,9 +392,13 @@ export class World {
     })();
     cm.polygonOffset = true;
     cm.polygonOffsetFactor = -2;
-    this.contact = new Instances(cg, cm, 64, this.roots.crowd, "crowd.contact_shadow", false);
+    // fe-first-view: allocated at the far crowd's capacity (256), so it does not grow (64 -> 128 -> 256,
+    // a node build each, `?diag=pipes`) while the men come in after the first view.
+    this.contact = new Instances(cg, cm, 256, this.roots.crowd, "crowd.contact_shadow", false);
     this.contact.mesh.receiveShadow = false;
     this.contact.mesh.renderOrder = 1;
+    // fe-first-view: its state built in the load-time warm-up, not when the first man stands (2 builds).
+    this.queueWarm([this.contact.mesh]);
   }
 
   private lodLevel(): number {
@@ -484,14 +492,17 @@ export class World {
     for (const id of firstStages) if (A[id]) this.stageAssets[id] = A[id];
     for (const id of firstStages) if (!A[id]) this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
     this.pendingStages = laterStages.length;
-    for (const id of laterStages) {
-      void loadAsset(id, this.assetErrors).then((a) => {
-        if (seq !== this.buildSeq) return;
-        this.pendingStages--;
-        if (a) this.stageAssets[id] = a;
-        else this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
-      });
-    }
+    // fe-first-view: fetched once the first view is shown (FIRST_VIEW_GATE "stages").
+    this.afterFirstView("stages", () => {
+      for (const id of laterStages) {
+        void loadAsset(id, this.assetErrors).then((a) => {
+          if (seq !== this.buildSeq) return;
+          this.pendingStages--;
+          if (a) this.stageAssets[id] = a;
+          else this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
+        });
+      }
+    });
     const initial = geom.stages ? A[geom.stages.initial] : undefined;
     if (initial) this.stock = new AssetInstances(initial, lvl, this.roots.flow, "flow.stock", 48);
     if (!Object.keys(this.stageAssets).length) {
@@ -563,27 +574,33 @@ export class World {
     // Full-resolution lightmaps (12.6 MB on high and medium) wait for the first worker body, so the
     // first men are not queued behind them; the low tier stays on the quarter-resolution lossy set
     // (D037 item 6). A tier switch to medium or high fetches the full set then (applyTier).
-    void Promise.race([this.crowd.firstBody, new Promise((ok) => setTimeout(ok, 8000))]).then(() => this.streamFullLightmaps());
-    this.dressingPromise ??= buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps)
-      .then((d) => {
-        this.dressing = d;
-        d.setLowTier(this.tier === "low");
-        d.setState(this.dressState);
-      })
-      .catch((e: unknown) => {
-        this.gaps.push(`dressing not drawn: ${(e as Error).message}`);
-      });
-    this.backgroundPromise ??= buildBackground(this.roots.mach, this.assetErrors, this.gaps, { state: this.dressState, visible: this.bgOn }, this.lit)
-      .then((b) => {
-        this.background = b;
-        b.setLowTier(this.tier === "low");
-        b.setState(this.dressState);
-        b.setVisible(this.bgOn && !this.bakedOnly);
-      })
-      .catch((e: unknown) => {
-        this.gaps.push(`background layer not drawn: ${(e as Error).message}`);
-        this.backgroundFailed = true;
-      });
+    // fe-first-view: and, like the rest of this stage, the first view being shown (FIRST_VIEW_GATE).
+    this.afterFirstView("fulllm", () => void Promise.race([this.crowd.firstBody, new Promise((ok) => setTimeout(ok, 8000))]).then(() => this.streamFullLightmaps()));
+    this.afterFirstView("dress", () => {
+      this.dressingPromise ??= buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps)
+        .then((d) => {
+          this.dressing = d;
+          d.setLowTier(this.tier === "low");
+          d.setState(this.dressState);
+        })
+        .catch((e: unknown) => {
+          this.gaps.push(`dressing not drawn: ${(e as Error).message}`);
+        })
+        .finally(() => (this.dressingSettled = true));
+    });
+    this.afterFirstView("bg", () => {
+      this.backgroundPromise ??= buildBackground(this.roots.mach, this.assetErrors, this.gaps, { state: this.dressState, visible: this.bgOn }, this.lit)
+        .then((b) => {
+          this.background = b;
+          b.setLowTier(this.tier === "low");
+          b.setState(this.dressState);
+          b.setVisible(this.bgOn && !this.bakedOnly);
+        })
+        .catch((e: unknown) => {
+          this.gaps.push(`background layer not drawn: ${(e as Error).message}`);
+          this.backgroundFailed = true;
+        });
+    });
   }
   private backgroundFailed = false;
   private fullLightmapsDue = false;
@@ -1082,8 +1099,63 @@ export class World {
 
   private preShowActive(): boolean {
     if (this.preShow && (World.preShowOff || (!World.preShowHeld && performance.now() > this.preShowUntil))) this.preShow = false;
+    if (!this.preShow) this.openFirstViewGate();
     return this.preShow;
   }
+
+  /**
+   * fe-first-view (D120 ruling 3): second-stage downloads can be held until the first view is
+   * shown. Pre-show (whenFirstViewWarmed) waits for whatever arrives while it builds, so on a slow
+   * line everything fetched meanwhile lands before the first view (QA round 12: 13.6 MB, a worker
+   * body of 3.7 MB the largest). Kinds: "crowd" (tools, textures and bodies of the men; they fade
+   * in), "bodies" (body files only; tools and textures still before), "stages" (later unit build
+   * stages: units show the initial stage until theirs arrives), "fulllm" (full-resolution
+   * lightmaps: the first view draws the low set), "dress", "bg" (dressing, background layer).
+   *
+   * Held back by default: "bodies", "stages", "fulllm", the kinds that bring no render state of
+   * their own after the first view (D121 ruling 2). The body files' states are built during pre-show
+   * on stand-ins of their layout (crowd.ts preallocate, crowdStandIn.ts) and the near men's texture
+   * files come with them; later unit stages and full lightmaps fill objects already drawn. Not held:
+   * "dress" and "bg", whose library materials and layouts (about 9 and 20 node builds) would need
+   * a layout table and deferred material textures to warm on stand-ins (not done); "crowd", whose
+   * tools are small and build theirs during pre-show. `?fvgate=` selects kinds for A/B runs.
+   */
+  static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = ["bodies", "stages", "fulllm"];
+  /** The kinds in use: FIRST_VIEW_GATE, or `?fvgate=` (diagnosis A/B only: a comma list, "none" for none). */
+  static firstViewGate: ReadonlySet<FirstViewGateKind> = new Set(World.FIRST_VIEW_GATE);
+  private firstViewGateOpen = false;
+  private readonly firstViewWaiters: (() => void)[] = [];
+  /** Navigation ms at which the gate opened (null while closed); sceneInfo().warm.gateOpenedMs. */
+  private gateOpenedMs: number | null = null;
+
+  /** Runs `fn` now, or once the first view is shown when `kind` is held back. */
+  private afterFirstView(kind: FirstViewGateKind, fn: () => void): void {
+    if (this.firstViewGateOpen || World.preShowOff || World.warmOff || !World.firstViewGate.has(kind)) fn();
+    else this.firstViewWaiters.push(fn);
+  }
+
+  private openFirstViewGate(): void {
+    if (this.firstViewGateOpen) return;
+    this.firstViewGateOpen = true;
+    this.gateOpenedMs = Math.round(performance.now());
+    for (const f of this.firstViewWaiters.splice(0)) f();
+  }
+
+  /**
+   * What the first view draws besides the building and the line, fetched during pre-show: the
+   * low-resolution lightmaps (else instances light from the probes and brighten when theirs
+   * arrive), and, when the gate holds anything back, the dressing and background layer unless
+   * held themselves (with nothing held, pre-show ends as before: when its queue is empty).
+   */
+  private firstViewInputsIn(): boolean {
+    const lm = this.lit.lmState;
+    if (this.lit.bakeUsable && (lm.floor === "none" || lm.inst === "none" || (this.lit.shellBaked && lm.shell === "none"))) return false;
+    if (World.firstViewGate.size === 0) return true;
+    if (!World.firstViewGate.has("dress") && this.dressingPromise && !this.dressingSettled) return false;
+    if (!World.firstViewGate.has("bg") && this.backgroundPromise && !this.background && !this.backgroundFailed) return false;
+    return true;
+  }
+  private dressingSettled = false;
 
   /**
    * Resolves once the first view's warm-up queue is empty (building, line and whatever else has
@@ -1094,6 +1166,7 @@ export class World {
     const t0 = performance.now();
     if (World.warmOff || World.preShowOff || !this.preShow) {
       this.preShow = false;
+      this.openFirstViewGate();
       return Promise.resolve();
     }
     return new Promise((ok) => {
@@ -1102,10 +1175,11 @@ export class World {
           setTimeout(tick, 30);
           return;
         }
-        const settled = this.built && this.builtAtRender >= 0 && this.renderCount - this.builtAtRender >= 3 && this.heldPending.size === 0 && this.warmQueue.length === 0 && this.warmAsyncPending === 0;
+        const settled = this.built && this.builtAtRender >= 0 && this.renderCount - this.builtAtRender >= 3 && this.heldPending.size === 0 && this.warmQueue.length === 0 && this.warmAsyncPending === 0 && this.firstViewInputsIn();
         const late = performance.now() > deadlineMs;
         if (settled || late || !this.preShow) {
           this.preShow = false;
+          this.openFirstViewGate();
           this.preShowStats.ms = Math.round(performance.now() - t0);
           this.preShowStats.timedOut = !settled && late;
           this.preShowStats.objects = this.warmStats.objects;
@@ -1821,12 +1895,15 @@ export class World {
     this.bgPick.begin();
     this.bgPickIds = [];
     this.workerIds = [];
-    if (v && !this.crowdLoading) {
+    // fe-first-view: once the first view is shown (FIRST_VIEW_GATE "crowd"); its men fade in.
+    if (v && !this.crowdLoading && (this.firstViewGateOpen || World.preShowOff || World.warmOff || !World.firstViewGate.has("crowd"))) {
       // Progressive: the bodies load as soon as the line's men are known, beside the first view's
       // assets, the most-used body first (QA round 07: the first men were capsules for 3 to 6 s
       // while the bodies queued behind the full lightmaps).
       this.crowdLoading = true;
-      void this.crowd.load(v.workers.map((w) => w.id)).finally(() => (this.crowdDone = true));
+      // "bodies": the tools and textures now, the body files once the first view is shown.
+      const bodiesAfter = new Promise<void>((ok) => this.afterFirstView("bodies", ok));
+      void this.crowd.load(v.workers.map((w) => w.id), bodiesAfter).finally(() => (this.crowdDone = true));
     }
     const list: CrowdWorker[] = [];
     if (v) {
@@ -2471,6 +2548,7 @@ export class World {
     }
     this.renderCount++;
     if (this.built && this.builtAtRender < 0) this.builtAtRender = this.renderCount;
+    this.preShowActive(); // opens the first-view gate once pre-show has ended (deadline included)
     const unwarm = this.drawWarm();
     const r0 = performance.now();
     const p0 = this.pipelineCount();
@@ -2569,7 +2647,7 @@ export class World {
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
     /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
-    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null; preShow: { ms: number; timedOut: boolean; objects: number } };
+    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null; preShow: { ms: number; timedOut: boolean; objects: number }; gate: { kinds: string[]; openedMs: number | null } };
     dressing: { state: "A" | "B"; instances: Record<string, number>; farInstances: number; farBands: LodBands; drawn: Record<string, number> } | null;
     /** Background layer (D014): on/off, state, placements per state tag, instances drawn per set, men drawn. */
     background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
@@ -2612,7 +2690,7 @@ export class World {
       crowd: this.crowd.stats, workerDiscs: { visible: this.discs.mesh.visible, instances: this.discs.count }, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
-      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null, preShow: { ...this.preShowStats } },
+      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null, preShow: { ...this.preShowStats }, gate: { kinds: [...World.firstViewGate], openedMs: this.gateOpenedMs } },
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, farInstances: this.dressing.farInstances, farBands: { ...this.farDressingBands() }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,
