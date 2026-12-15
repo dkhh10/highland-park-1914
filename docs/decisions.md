@@ -5813,3 +5813,51 @@ run is 10 s long, so six long frames decide its 1 % low.
    our own load every time, it is ours and the high tier is over
    budget on this machine: then GTAO off or half-rate on the high
    tier is the first candidate.
+
+## D151: first-view bytes brought below round 14 by loading the background lightmap at low resolution first; readback is not the hitch owner; my records in D140 and D148 corrected (2026-12-15)
+
+**Frontend pass (`fe-firstview-bytes`, merged).**
+1. The background layer asked for its full lightmap atlas (2.88
+   MB) before the first view, and has done so since at least round
+   14. It now asks for the low atlas (212 kB) first and streams
+   the full one after the first view, the rule the floor, shell
+   and instance atlases already follow. Scored figure (50 Mbit,
+   scorer's request list): round 14 9,997,896; round 15
+   10,217,104; branch 7,589,576. Total bytes of the whole load
+   +212 kB (both atlases are fetched).
+2. None of machinery pass 27's and 28's assets could move: all
+   draw in the opening frame (agent's draw list at first view).
+3. First view is not pixel-identical: about 0.27 % of pixels
+   differ by more than 10 grey levels, on distant background
+   benches, until the full atlas arrives about 3.4 s after ready.
+   Seen by me in the bench crop: I cannot tell the two apart.
+   Steady state: all eight scored plates identical to `main`
+   within render-to-render noise (agent's pixel comparison).
+   **Ruling:** accepted; it is the existing rule applied to the
+   one atlas that escaped it.
+
+**Corrections to my record.** D140 "about +15 kB before the first
+view": the five assets cost +213 kB (request list). D148 "the bg
+atlas streams after the first view": it did not, before this
+pass. D149 repeated the critic's reading that the atlas was new
+before the first view in round 15: it was already there in round
+14. From now on byte figures in a merge decision come from the
+scorer's request list.
+
+**Scorer reading, for Dennis's list (not edited).** The scorer's
+"bytes at built" snapshot is taken after `ready`, not at
+world-built; it is in effect bytes at first view.
+
+**Readback (D150 ruling 2), measurement only.** With a per-frame
+flag and a cadence override (`?diag=perf&rbevery=N`), long frames
+land on readback frames at exactly the rate those frames occur
+(WebGPU 0.249 against 0.250; WebGL2 0.060 against 0.063), and the
+count hardly changes with the cadence cut four times or off. The
+readback is not the owner on either backend; D150's inference from
+spacing on WebGL2 is withdrawn. Measured on a busy machine (4.2
+competing cores): coincidence stands, absolute counts do not.
+
+**Still open.** On a loaded machine `main` could show its first
+view without parts of the background when the pre-show deadline
+cut in; the lighter load makes that less likely and does not
+remove it (D141 ruling 2 stands).
