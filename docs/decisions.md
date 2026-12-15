@@ -5216,3 +5216,39 @@ both stay open, to the next slice 2 historian pass.
 **Not decided here.** Which stand-ins; the R007 ruling; moving
 slice 2 camera files to where the scorer counts them. These wait
 for the John R room to have chassis and men.
+
+## D139: R001 floor blotches removed; rag soiled; edge wear finding (2026-12-15)
+
+**Materials pass 25 (`mat-pass25`, merged).**
+1. R001 blotches. Cause found by switching pass 24's parts off one
+   at a time at that view (agent's table): only the soak's
+   roughness term (`wetRoughness` -0.25) removes them. Inside a
+   soak it lowered roughness by up to about 0.17 on top of each
+   board's own, the smoothest boards fell to about 0.3 and
+   mirrored the window wall at R001's grazing angle; the square
+   edges are board ends, not mask texels. Fix: `wetRoughness` 0,
+   old value kept. W06/W08 unchanged (0.04 and 0.02 grey levels);
+   SE room mean floor albedo 0.04776 as before; no bake.
+2. Rag: tint lowered to a mean of about 0.27, an estimate reasoned
+   from clean cotton, handling soil and oil wetting (in
+   `library.json`); not fitted to a plate. Still the palest cloth
+   in W03; real oil patches need a texture.
+3. Edge wear, report only (from the shader, not measured): the
+   screen-space curvature detector is zero at hard split-normal
+   edges and below threshold on the pipe legs, so the stands get no
+   wear at any distance; where it fires, metalness 0.8 leaves a dim
+   mirror. Route named: small real bevels or a per-vertex wear
+   weight from the asset build, metalness 0.3 to 0.5, and broad
+   use marks (dull paint, film on top faces, a height-driven boot
+   band). Not started; after the R004 work.
+
+**Seen by me, all eight scored plates opened** (first use of the
+D137 rule): R001 better (blotch row gone); R002, R003, R004, R108,
+R110, R111, R112 same.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 851
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; lod_uv2 109 assets, 0 fail; check:ui 13/13,
+console errors 0 (9 of 3681 frames over 100 ms incl. loads, 6
+excl., max 217 ms; machine busy with three agents); check:photo
+curve 20/20, only the stale R108 points fail.
