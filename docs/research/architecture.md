@@ -466,7 +466,17 @@ the Feb 1914 ground plan (S106 p.20). Steps:
    its wider lower box s ≈ 163–184; dash platform s ≈ 177; wheel chutes s ≈ 265; radiator
    conveyor and platforms s ≈ 270–280; end of the "327'" run s = 327; starter section s =
    327–359.5; drain pits s ≈ 372; door D s ≈ 389; John R track north end s ≈ 366. Columns
-   continue north of D to at least s ≈ 479, so the building extends ≥ 90 ft beyond the door.
+   continue north of D for two more rows, at s ≈ 396 and ≈ 417; the east-wall segment north of
+   D runs s ≈ 397–417, and nothing is drawn beyond s ≈ 417 (re-measured 2026-12-15 on the
+   1352 × 1987 render of p.672: last column circles and wall end at y ≈ 1710–1714 px, rails'
+   south end at y ≈ 225, 3.56 px/ft; S001 leaf 163 shows the same two rows after D and stops at
+   the same point, as the environment builder found). The plan's lower edge coincides with the
+   foot of the text column on the same page, so the stop is the edge of the cut, not a drawn
+   building end. **Corrected:** ~~Columns continue north of D to at least s ≈ 479, so the
+   building extends ≥ 90 ft beyond the door.~~ The figure 479 could not be traced; on the render
+   it falls at y ≈ 1930, in the blank lower margin. p.672 therefore shows the building going on
+   at least ≈ 28 ft north of D; the Feb 1914 ground plan (p.20) puts the building's north end at
+   Y ≈ 767, about 150 ft north of D (Y ≈ 616).
 3. **Anchor.** On the Feb 1914 ground plan the TANK CONVEYOR runs north along the outside of
    the John R building from Manchester Ave and enters the east wall at a box at Y ≈ 276–287.
    On p.672 the tank conveyor meets the tank platform at s ≈ 54. Hence **s = 0 at Y ≈ 227**.
