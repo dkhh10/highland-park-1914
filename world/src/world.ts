@@ -392,7 +392,9 @@ export class World {
     })();
     cm.polygonOffset = true;
     cm.polygonOffsetFactor = -2;
-    this.contact = new Instances(cg, cm, 64, this.roots.crowd, "crowd.contact_shadow", false);
+    // fe-first-view: allocated at the far crowd's capacity (256), so it does not grow (64 -> 128 -> 256,
+    // a node build each, `?diag=pipes`) while the men come in after the first view.
+    this.contact = new Instances(cg, cm, 256, this.roots.crowd, "crowd.contact_shadow", false);
     this.contact.mesh.receiveShadow = false;
     this.contact.mesh.renderOrder = 1;
     // fe-first-view: its state built in the load-time warm-up, not when the first man stands (2 builds).
