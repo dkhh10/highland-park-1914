@@ -21,6 +21,8 @@
 
 import * as THREE from "three/webgpu";
 import { attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+// crowd r23 (D124 ruling 2): the eye's specular occluded by the lids (NearCrowdMaterial.setupSpecular)
+import { specularColor, specularColorBlended, specularF90 } from "three/tsl";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -360,7 +362,7 @@ interface NearMan {
   inUse: boolean;
   mirrored: boolean;
   /** crowd r22: his bones by rig name (parent-first) and the armature node's frame, for the stance variation. */
-  stance?: { bones: [string, THREE.Bone][]; frame: THREE.Matrix4; axes: typeof GLTF_AXES; base?: THREE.Quaternion[] };
+  stance?: { bones: [string, THREE.Bone][]; frame: THREE.Matrix4; axes: typeof GLTF_AXES; base?: THREE.Quaternion[]; hipsPos?: THREE.Vector3 };
 }
 
 function halfToFloat(h: number): number {
@@ -497,7 +499,7 @@ function headVary(regionN: N): N {
  */
 const EYE_AO_SHARE = 0.35; // char_mh_build.py EYE_AO_SHARE (crowd r16)
 const HAIR_ROUGHNESS = 0.78; // char_head.py: the prototype's hair roughness (estimate)
-interface SkinNodes { colour: N; normal: N; roughness: N; ao: N }
+interface SkinNodes { colour: N; normal: N; roughness: N; ao: N; specAO: N }
 function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N, other: N, normal: N, roughness: N, ao: N, look: THREE.DataTexture, row: N, regionN: N): SkinNodes {
   const m = SKIN_META!;
   const r = L.int(row);
@@ -518,11 +520,16 @@ function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N
   // the lids' occlusion of the eyeball, applied once (no longer also baked into the eye albedo; chief architect's
   // ruling on r21 item 1) and at the eye share of the r16 rule (char_mh_build._face_ao EYE_AO_SHARE = 0.35)
   const aoS: N = L.mix(pk.b, L.float(1).sub(L.float(1).sub(pk.b).mul(EYE_AO_SHARE)), eye);
+  // crowd r23 (D124 ruling 2): the lids also block what the wet eyeball reflects. The eye's specular (direct and
+  // environment) is scaled by the lid occlusion at full strength (pk.b), apart from the diffuse share above (which
+  // stays EYE_AO_SHARE); 1 off the eyes. Same texel, same sampler, no varying added.
+  const specAO: N = L.mix(L.float(1), pk.b, eye.mul(flag));
   return {
     colour: L.mix(other, skinC, flag),
     normal: L.mix(normal, nS, flag).normalize(),
     roughness: L.mix(roughness, rS, flag),
     ao: L.mix(ao, aoS, flag),
+    specAO,
   };
 }
 
@@ -669,6 +676,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
       this.normalNode = sk.normal;
       this.roughnessNode = sk.roughness;
       this.aoNode = sk.ao;
+      this.eyeSpecAO = sk.specAO;
     }
     this.shown = shown;
     // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
@@ -688,6 +696,16 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     const p = super.setupPosition(builder);
     hidePieces(this.shown);
     return p;
+  }
+  /** crowd r23: the eye's specular occlusion (skinNodes specAO); null without the skin textures. */
+  private eyeSpecAO: N | null = null;
+  override setupSpecular() {
+    super.setupSpecular();
+    if (this.eyeSpecAO) {
+      (specularColor as N).mulAssign(this.eyeSpecAO);
+      (specularColorBlended as N).mulAssign(this.eyeSpecAO);
+      (specularF90 as N).mulAssign(this.eyeSpecAO);
+    }
   }
 }
 
@@ -1169,6 +1187,9 @@ export class Crowd {
     if (!sp) this.stanceCache.set(workerId, (sp = stanceParams(workerId)));
     if (!st.base) st.base = st.bones.map(() => new THREE.Quaternion());
     for (const [i, [, b]] of st.bones.entries()) st.base[i].copy(b.quaternion);
+    // crowd r23: and the clip's pelvis position (the stance moves the pelvis; stanceVary.ts step 0)
+    const hipsBone = st.bones.find(([n]) => n === "hips")?.[1];
+    if (hipsBone) (st.hipsPos ??= new THREE.Vector3()).copy(hipsBone.position);
     const P: Pose = {};
     for (const [n, b] of st.bones) {
       b.updateMatrix();
@@ -1183,6 +1204,7 @@ export class Crowd {
       const par = STANCE_PARENT[n];
       if (!par) continue;
       inv.copy(P[par]).invert().multiply(P[n]).decompose(tp, b.quaternion, ts);
+      if (n === "hips") b.position.copy(tp); // crowd r23: the pelvis move (its position track is the clip's, restored below)
     }
   }
 
@@ -1409,7 +1431,10 @@ export class Crowd {
           // crowd r22: the clip's own rotations back first; three's PropertyMixer writes a bone only when the sampled
           // value changed since its last write, so at an unchanged clip time the varied rotations would stay and the
           // variation would be applied again on top of them, frame after frame
-          if (man.stance?.base) for (const [i, [, b]] of man.stance.bones.entries()) b.quaternion.copy(man.stance.base[i]);
+          if (man.stance?.base) for (const [i, [n, b]] of man.stance.bones.entries()) {
+            b.quaternion.copy(man.stance.base[i]);
+            if (n === "hips" && man.stance.hipsPos) b.position.copy(man.stance.hipsPos);
+          }
           man.mixer.update(0);
           // crowd r22: the man's own stance on top of the clip (world/src/stanceVary.ts), hands kept on the work
           if (Crowd.stanceVaryOn && !STANCE_SKIP.test(clip.name)) this.varyStance(man, body.id, x.w.id);
