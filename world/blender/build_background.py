@@ -1748,33 +1748,9 @@ def duct_run(lod):
     return mb
 
 
-# Machinery pass 13 (R112): the plate's "light horizontal girder or duct underside across the top right" (hist_r11
-# section 2), which the brief reads as a north-south member at about 9.4 ft; the pass-8 duct (E-W on Y 136) left the
-# frame when pass 12 re-registered the camera. Same section as that duct (14 in, dressing_se.json dimensions.duct).
-DUCT_NS = {"L": 14.0, "z": 9.4, "hangers": (2.0, 12.0)}
-
-
-def duct_ns(lod):
-    """mach.bg.duct_ns: a 14-ft run of the 14-in sheet-metal duct (as mach.bg.duct_run) along local X at 9.4 ft,
-    closed ends (the run continues out of sight: estimate), girth seams at lod0, two flat strap hangers up to the
-    roof-frame bottom chords (CHORD_UNDER). Origin on the floor below the start of the run."""
-    mb = MB()
-    L, z = DUCT_NS["L"], DUCT_NS["z"]
-    n = {0: 16, 1: 10, 2: 6}[lod]
-    cyl_axis(mb, (0, 0, z), (L, 0, z), DU_R, n, SHEET, caps=True)
-    if lod == 0:
-        for k in range(1, int(L // 3.5) + 1):
-            x = k * 3.5
-            if x < L - 0.2:
-                tube(mb, Vector((x - 0.04, 0, z)), Vector((x + 0.04, 0, z)), DU_R + 0.02, DU_R - 0.02, n, SHEET)
-    if lod < 2:
-        for x in DUCT_NS["hangers"]:
-            mb.box(x - 0.06, x + 0.06, -0.02, 0.02, z + DU_R - 0.02, CHORD_UNDER, SHEET)
-    return mb
-
-
 # Machinery pass 28 (D145 rulings 2 and 3; docs/research/r112_camera_resolve.md sections 4-6): the member that replaces
-# mach.bg.duct_ns (no longer placed; its file stays because the background bake's hash record names it). One level
+# mach.bg.duct_ns (machinery pass 13's 14-in N-S duct; asset retired in light pass 28 with the background re-bake that
+# dropped it from the bake record, D146 open item b). One level
 # round member, 6 in diameter (estimate, low: the low end of R112's 7.5-10.4 in band/post reading, the nearest that
 # range comes to R004's 2-4 in), underside 9.3 ft, on the line common to R112's band and R004's member A under both
 # committed cameras (bearing 125.2 deg; renders/dev/mach/pass28/scripts/line.mjs re-runs the document's triangulation). Its length is
@@ -1984,7 +1960,6 @@ ASSETS = {
     "prop.bg.cloth_draped": cloth_draped,
     "prop.bg.wheel_spoked": wheel_spoked,
     "prop.bg.pipe_stanchion": pipe_stanchion,
-    "mach.bg.duct_ns": duct_ns,
     "mach.bg.pipe_6in_r112": pipe_6in_r112,
     "mach.bg.pipe_lattice": pipe_lattice,
     "mach.bg.pipe_drop": pipe_drop,
@@ -2049,7 +2024,6 @@ PHOTOS = {
     "prop.bg.cloth_draped": ["R108"],
     "prop.bg.wheel_spoked": ["R002"],
     "prop.bg.pipe_stanchion": ["R002"],
-    "mach.bg.duct_ns": ["R112"],
     "mach.bg.pipe_6in_r112": ["R112", "R004"],
     "mach.bg.pipe_lattice": ["R004"],
     "mach.bg.pipe_drop": ["R004"],
