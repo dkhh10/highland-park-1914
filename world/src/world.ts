@@ -493,7 +493,12 @@ export class World {
     for (const id of firstStages) if (!A[id]) this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
     this.pendingStages = laterStages.length;
     // fe-first-view: fetched once the first view is shown (FIRST_VIEW_GATE "stages").
-    this.afterFirstView("stages", () => {
+    // fe-long-frames: and, like the full lightmaps, once the first worker body is in (8 s at most):
+    // the line's men are held back (not drawn) until their body arrives, and the later stages
+    // (about 3 MB) fetched beside it delayed it on a throttled link; a unit shows its nearest
+    // loaded stage meanwhile.
+    this.afterFirstView("stages", () => void Promise.race([this.crowd.firstBody, new Promise((ok) => setTimeout(ok, 8000))]).then(() => {
+      if (seq !== this.buildSeq) return;
       for (const id of laterStages) {
         void loadAsset(id, this.assetErrors).then((a) => {
           if (seq !== this.buildSeq) return;
@@ -502,7 +507,7 @@ export class World {
           else this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
         });
       }
-    });
+    }));
     const initial = geom.stages ? A[geom.stages.initial] : undefined;
     if (initial) this.stock = new AssetInstances(initial, lvl, this.roots.flow, "flow.stock", 48);
     if (!Object.keys(this.stageAssets).length) {
