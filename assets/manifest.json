@@ -13734,9 +13734,9 @@
       "simulated": false,
       "layer": "background",
       "materials": [
+        "mat.cast_iron_machined",
         "mat.mach.oiled_wood",
-        "mat.mach.painted_pipe",
-        "mat.mach.steel_shaft"
+        "mat.mach.painted_pipe"
       ],
       "footprint_ft": [
         -3.5,
@@ -13745,7 +13745,7 @@
         0.875
       ],
       "height_ft": 6.75,
-      "bytes": 237588,
+      "bytes": 237568,
       "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø14.63 in (S311, D023). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -15260,6 +15260,66 @@
       "lodNote": "lod2 is 10 % of lod0 (12 of 120 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
+      "id": "prop.johnr.tank_stock",
+      "file": "assets/prop/prop.johnr.tank_stock.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -2.2973,
+          2.1336,
+          -0.1779
+        ],
+        "max": [
+          2.3001,
+          3.4615,
+          0.1808
+        ]
+      },
+      "triangles": [
+        8816,
+        4104,
+        1140
+      ],
+      "textures": [],
+      "materials": [
+        "mat.terne_plate"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R007"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "tank stock on the tank platform",
+          "value": "runs of 15 positions, one every 12 in along the deck, behind the south rail; at each position two gasoline tanks on end (11 in dia x 26 in each, top at 136 in), one tank, or none (pattern SDLD-DSDD---LDS); upper tanks leaning 4 deg against a neighbour at L",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "Two-high and on end: S001 p.137 caption (leaf 160), 'filled two-high, with tanks standing on end' (sourced). ESTIMATES: the tank size (part.model_t.tank: 11 x 26 in, R016/R017 proportions and a 10-gallon capacity, general knowledge); the 12-in pitch (the platform deck asset's slot pitch, an estimate); one row behind the rail (R007 shows one face of the stock only; how many rows stood across the 4.2-ft deck is not known); the run pattern of gaps, single tanks and leaning tanks, the 4-deg lean, each tank's turn, offset and texture offset (a stock drawn from as the line used it is not uniformly full; nothing sources the pattern). Tops at 136 in agree with the dossier's 'top of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle straps are drawn in the tank's terne plate (one material, one draw call per LOD level)"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Staged gasoline tanks on the John R tank platform (env.johnR.platforms_B, deck top 84 in): a run of 15 positions at 12 in along local +X, centred on the origin: two tanks on end, one, or none, some upper tanks leaning against a neighbour (pattern SDLD-DSDD---LDS, an estimate). Origin on the floor under the run's centre, geometry on the deck top. NOT simulated: static stock beside the sim's tank buffer display (chassis.B.stock.tanks, one tank per slot at the deck centre, world/src/chassisArea.ts); it shows no simulated quantity. Placed by world/src/chassisLayout.ts tankStock() through roomHardware. One material (mat.terne_plate).",
+      "lodNote": "lod2 is 13 % of lod0 (1140 of 8816 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 32,
+        "texelsPerMetre": 16.24,
+        "uvCoverage": 0.209,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 2960,
+        "pass": true
+      },
+      "bytes": 307460,
+      "bytesRaw": 784364,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
       "id": "prop.line.pipe_bench_20ft",
       "file": "assets/prop/prop.line.pipe_bench_20ft.glb",
       "class": "prop",
@@ -15958,6 +16018,81 @@
       "bytes": 49764,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 137596
+    },
+    {
+      "id": "prop.truck.stock_load",
+      "file": "assets/prop/prop.truck.stock_load.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -1.4237,
+          0,
+          -0.3225
+        ],
+        "max": [
+          0.6532,
+          0.5207,
+          0.3208
+        ]
+      },
+      "triangles": [
+        10362,
+        3210,
+        804
+      ],
+      "textures": [],
+      "materials": [
+        "mat.parts_heap_steel",
+        "mat.wood_raw"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R108"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "four-wheel platform truck",
+          "value": "48 x 24 in deck of five loose boards on two iron sills, 12.5 in deck height, 8 in iron wheels in brackets under the deck, pull tongue down on the floor",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: deck and wheels as prop.truck.platform (common shop truck of the period, catalogue norm, not sourced for Highland Park); the deck height follows from wheels set under the deck (wheel diameter + 1.5 in bracket + 3 in sill and board) instead of that asset's 18 in on long legs. That trucks carried stock to the floor is sourced (S142 pp.761-762 'gangs of truckers'; S001 p.284 'barrels, by truck men'); this truck's form is not"
+        },
+        {
+          "name": "stock boxes",
+          "value": "three boxes 24 x 16 in, 8, 8 and 7 in deep, 7/8 in boards with iron corner straps, set a little off square on the deck; the shallow one has a split side board",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: footprint as prop.box.tote (one man's carry). Boxes as the receptacles of S001 p.68 (leaf 91: components counted 'into suitable receptacles', a tag wired to each; Form 708 'No. of Boxes'); sizes, wear and the split board are not sourced. The wired paper tag is not modelled (one more material)"
+        },
+        {
+          "name": "contents",
+          "value": "the magneto troughs' parts at real size: bolts and washers (78 % of the depth), flat clamps and support spools (50 %), washers (30 %)",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "ESTIMATE: the kinds are what R001 shows in the troughs (bolts, washers, spool supports, flat clamps; photo_index.md R001 correction 2026-12-09); piece sizes and resting poses as the trough heaps (build_magneto.py heap, estimates there); the levels are illustrative and show no simulated quantity"
+        }
+      ],
+      "dimensionsEstimated": "3 of 3",
+      "notes": "State A: a trucker's load parked in the aisle on the trough side of the 1913 line (machinery pass 24, replacing the three empty tote boxes under the troughs). Origin on the floor under the deck centre, deck along local X, pull handle towards -X lying on the floor. Not simulated: no buffer, station or quantity behind it. Two materials only (wood; one metal for the iron fittings and the parts, mat.parts_heap_steel) so it costs two draw calls per LOD level.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 16.87,
+        "uvCoverage": 0.121,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 4907,
+        "pass": true
+      },
+      "bytes": 295156,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
+      "bytesRaw": 795908
     }
   ]
 }

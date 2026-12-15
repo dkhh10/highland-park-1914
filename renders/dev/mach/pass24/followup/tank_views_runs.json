@@ -1,0 +1,148 @@
+{
+  "how": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "outDir": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a349546d6f5677ee8/build/p24/r_f/tank",
+  "rows": [
+    {
+      "mode": "colour",
+      "view": "tank_platform_from_south_west",
+      "newAssets": {
+        "area.johnR.mach.mach.johnr.tank_platform_rail@lod0": {
+          "calls": 1,
+          "triangles": 504
+        },
+        "area.johnR.mach.prop.johnr.tank_stock@lod0": {
+          "calls": 1,
+          "triangles": 25080
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod0": {
+          "calls": 3,
+          "triangles": 1158
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod1": {
+          "calls": 3,
+          "triangles": 440
+        },
+        "area.johnR.stock.part.model_t.tank": {
+          "calls": 2,
+          "triangles": 3240
+        }
+      },
+      "frame": {
+        "drawCalls": 212,
+        "triangles": 1026355,
+        "backend": "webgpu"
+      }
+    },
+    {
+      "mode": "colour",
+      "view": "tank_platform_from_below_south",
+      "newAssets": {
+        "area.johnR.mach.mach.johnr.tank_platform_rail@lod0": {
+          "calls": 1,
+          "triangles": 504
+        },
+        "area.johnR.mach.prop.johnr.tank_stock@lod0": {
+          "calls": 1,
+          "triangles": 16720
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod0": {
+          "calls": 3,
+          "triangles": 1158
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod1": {
+          "calls": 3,
+          "triangles": 440
+        },
+        "area.johnR.stock.part.model_t.tank": {
+          "calls": 2,
+          "triangles": 3240
+        }
+      },
+      "frame": {
+        "drawCalls": 244,
+        "triangles": 1014301,
+        "backend": "webgpu"
+      }
+    },
+    {
+      "mode": "colour",
+      "areaStats": {
+        "hardwareInstances": 275,
+        "assetsLoaded": 54,
+        "assetBytes": 3674556,
+        "gaps": []
+      }
+    },
+    {
+      "mode": "photo1914",
+      "view": "tank_platform_from_south_west",
+      "newAssets": {
+        "area.johnR.mach.mach.johnr.tank_platform_rail@lod0": {
+          "calls": 1,
+          "triangles": 504
+        },
+        "area.johnR.mach.prop.johnr.tank_stock@lod0": {
+          "calls": 1,
+          "triangles": 25080
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod0": {
+          "calls": 3,
+          "triangles": 1158
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod1": {
+          "calls": 3,
+          "triangles": 440
+        },
+        "area.johnR.stock.part.model_t.tank": {
+          "calls": 2,
+          "triangles": 3240
+        }
+      },
+      "frame": {
+        "drawCalls": 217,
+        "triangles": 1026360,
+        "backend": "webgpu"
+      }
+    },
+    {
+      "mode": "photo1914",
+      "view": "tank_platform_from_below_south",
+      "newAssets": {
+        "area.johnR.mach.mach.johnr.tank_platform_rail@lod0": {
+          "calls": 1,
+          "triangles": 504
+        },
+        "area.johnR.mach.prop.johnr.tank_stock@lod0": {
+          "calls": 1,
+          "triangles": 16720
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod0": {
+          "calls": 3,
+          "triangles": 1158
+        },
+        "area.johnR.mach.mach.johnr.pendant_lamp@lod1": {
+          "calls": 3,
+          "triangles": 440
+        },
+        "area.johnR.stock.part.model_t.tank": {
+          "calls": 2,
+          "triangles": 3240
+        }
+      },
+      "frame": {
+        "drawCalls": 249,
+        "triangles": 1014306,
+        "backend": "webgpu"
+      }
+    },
+    {
+      "mode": "photo1914",
+      "areaStats": {
+        "hardwareInstances": 275,
+        "assetsLoaded": 54,
+        "assetBytes": 3674556,
+        "gaps": []
+      }
+    }
+  ]
+}

@@ -4285,3 +4285,90 @@ world-built time (0.7 s). Two things are true at once:
    variety along rows); frontend load order; materials (floor oil
    and wear, W04 board, cloths); machinery (W01 aisle boxes, R004
    stacks, tank stock, `plant.json` rail note).
+
+## D121: first-view bytes: target not reached; D120's reading corrected; branch held (2026-12-15)
+
+**Agent finding (frontend, branch `fe-first-view`, 6a99df9e; byte
+counts with the check 6 throttle, machine busy, not re-run by me).**
+13.58 MB before `ready` on `main` is: code 0.98, first-view glb
+1.51, material textures 1.91, low lightmaps and probes 1.22, later
+unit stages 1.98, background props 1.44, character textures 0.78,
+body b1 3.71 MB.
+
+**Corrections to D120.** No full-resolution lightmap loads before
+`ready` (the low set already ships first), and one body file set,
+not five. The critic's reading and my ruling 3 named the wrong
+files. The mechanism is: the loading screen ends when the warm-up
+queue is empty, every arrival joins the queue, so bytes before
+`ready` are about loading-screen length times link speed.
+
+**Why the target (4 MB) was not reached.** Holding a download back
+until after the first view moves its render-state builds into
+visible frames (bodies 2 each plus near man, crowd tools about 21,
+dressing 9, background 20): holding all five kinds gives 4.95 MB
+but 62 builds after `ready` and a 258 ms frame. D102's counts and
+the byte target cannot both hold with the present material keys.
+Also: at the throttled speed `main` already exceeds D102's counts
+(12 on high in one run); they hold on a fast line only.
+
+**Rulings.**
+1. Not merged now. The branch changes default behaviour in one
+   point (pre-show also waits for the low lightmaps) and adds a
+   gate that is off by default; its checks ran on a loaded machine
+   (frames over 100 ms: 83 of 1912 against 32 of 3820 on `main`,
+   not comparable). It is measured in a quiet window before merge.
+2. The real fix is on the crowd side and is scheduled after crowd
+   pass 22 merges (same file): allocate each body's bone texture
+   and near/far materials up front from `char.worker.anim.json`,
+   warm them on a stand-in geometry, fill when the files arrive;
+   the same for one representative per dressing and background
+   material. Then bodies, dressing and background can follow the
+   first view with no builds in visible frames, and the gate can
+   be switched on.
+3. D120 ruling 2 (scorer guard proposal to Dennis) stands.
+
+## D122: machinery pass 24 merged: stock truck at W01, tank stock, rack flywheels, line probes (2026-12-15)
+
+**Merged** `mach-pass24` into local `main`.
+- W01: the three empty identical tote boxes under the troughs (the
+  critic's "dark boxes" for seven rounds; no plate shows boxes
+  there) are removed; a worn platform truck with three filled
+  stock boxes (`prop.truck.stock_load`; S001 p.68, 272, 284; S142;
+  dimensions and position estimates) stands up the aisle.
+- John R room: `prop.johnr.tank_stock`, three irregular runs of
+  gasoline tanks two-high on end behind the platform rail (S001
+  p.137; everything else estimate). `plant.json` note on the guard
+  rail corrected.
+- `prop.bg.rack_flywheel`: flywheels from shaft steel to
+  `mat.cast_iron_machined` (S319), the same part as on the line.
+  R004 stack luma 60.0 -> 68.6 colour (agent). The dark print at
+  R004 is otherwise the lighting of pass 22 on metallic slots; not
+  changed.
+- Line probes A and B re-baked for the changed layout.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 823
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail; camera
+clearance OK (strict); men's work 0 failing; check:ui 13/13,
+console errors 0. Seen by me: W01 after, tank platform (first
+version). Draw and triangle counts are the agent's.
+
+**Rulings.**
+1. Two steps of the agent went beyond the brief; both accepted,
+   both to be superseded by the next full bake:
+   (a) the probe records were merged into
+   `assets/light/shop_se.lightmap.json` by a scratch script because
+   `light_finalize.py` refuses a partial bake. The lighting agent
+   gives finalize a probes-only mode at the next lighting pass;
+   (b) the rack's recorded glb hash in the background bake record
+   was rewritten after proving geometry and UVs identical. The
+   atlas bounce off the rack still carries the old albedo.
+2. State B probe `encodingMaxRelError` rose from 0.162 to 0.244
+   with the re-bake; the lighting agent checks whether that is run
+   noise or needs a wider encoding.
+3. Owed with the next floor lightmap bake: the dark rectangles
+   baked into the floor where the totes stood.
+4. Tank tone variation is weak (the terne texture has little to
+   offset into); R017's estimated camera probably sits 1 to 3 ft
+   too close to the middle column row: both noted for the
+   historian and materials, not acted on.

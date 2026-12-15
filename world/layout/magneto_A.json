@@ -2025,40 +2025,16 @@
       "reason": "one magnet tray (S144; asset id keeps the name 'board') per magnet-placing man (ops 02-05)"
     },
     {
-      "id": "magneto.A.prop.tote01",
-      "asset": "prop.box.tote",
+      "id": "magneto.A.prop.stockload01",
+      "asset": "prop.truck.stock_load",
       "at": {
-        "X": 550.119,
-        "Y": 150.134,
+        "X": 549.0,
+        "Y": 145.3,
         "Z": 0.0
       },
-      "rotZ": 2.5,
+      "rotZ": 3.5,
       "source": "estimate",
-      "reason": "stock box for refilling the trough above it, pushed under the trough on the parts side (bay 6; 1.05 ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
-    },
-    {
-      "id": "magneto.A.prop.tote02",
-      "asset": "prop.box.tote",
-      "at": {
-        "X": 568.409,
-        "Y": 149.984,
-        "Z": 0.0
-      },
-      "rotZ": -3.5,
-      "source": "estimate",
-      "reason": "stock box for refilling the trough above it, pushed under the trough on the parts side (bay 11; 0.90 ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
-    },
-    {
-      "id": "magneto.A.prop.tote03",
-      "asset": "prop.box.tote",
-      "at": {
-        "X": 579.383,
-        "Y": 150.184,
-        "Z": 0.0
-      },
-      "rotZ": 1.0,
-      "source": "estimate",
-      "reason": "stock box for refilling the trough above it, pushed under the trough on the parts side (bay 14; 1.10 ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
+      "reason": "trucker's load of three stock boxes for the troughs, parked in the trough-side aisle 3.5 ft south of the troughs' outer wall, a little off square, pull handle to the west on the floor; where trucks stood while the troughs were refilled is not shown in any photograph (magneto_A_layout_review.md sec.5)"
     },
     {
       "id": "magneto.A.prop.skid01",

@@ -346,22 +346,22 @@ def layout_A(table):
                           attach={"to": "magneto.A.prop.bench01", "socket": "worktop"},
                           **est("one magnet tray (S144; asset id keeps the name 'board') per magnet-placing "
                                 "man (ops 02-05)")))
-    # Machinery pass 11 (QA round 10: "a row of dark boxes standing evenly in the open aisle", named in five
-    # rounds at R108): the three stock boxes stood 3.5 ft south of the axis at a 14 ft pitch, in the open
-    # aisle that R108 shows empty. Nothing sources boxes there. They now stand where stock for the troughs
-    # would wait: on the floor against the line under the troughs (trough bottom about 1.2 ft up, a box 0.67
-    # ft high), centred under a trough at irregular bays, pushed in by unequal amounts and set a little off
-    # square, so each serves the station above it. The bays avoid the near field of tour waypoint W05
-    # (X 560, Y 147.5).
+    # Machinery pass 11 had moved three stock boxes (prop.box.tote) from the open aisle to the floor under the
+    # troughs. Machinery pass 24 (QA rounds 06-12, "aisle boxes", seven rounds): R001 shows the trough side of
+    # the line as an open plank aisle with bins only under the rail, R108 the aisle clear, and no photograph
+    # shows a box there; the three boxes are removed. In their place, what the period sources describe for
+    # stock delivery: a trucker's load (S001 p.68 tagged receptacles, S001 p.272 'a box or can' moved by a
+    # laborer, S001 p.284 'truck men', S142 'gangs of truckers'), one platform truck with three filled stock
+    # boxes (prop.truck.stock_load) parked in the trough-side aisle. Its place is an estimate chosen so that it
+    # stands outside the R001 and R108 frames (right edges 5.3 and -3.2 deg from those lenses; matched cameras
+    # unchanged, D087) and in the right half of tour waypoint W01, which the critic named.
     trough_out = trough_off + A_TROUGH_W_FT / 2           # outer wall of the troughs, ft south of the axis
-    for k, (bay_k, push, rz) in enumerate(((5, 1.05, 2.5), (10, 0.9, -3.5), (13, 1.1, 1.0))):
-        props.append(prop("magneto.A.prop.tote%02d" % (k + 1), "prop.box.tote",
-                          round(x0 + bay * (bay_k + 0.5), 3), round(LINE_Y - trough_out - TOTE_HALF_D_FT + push, 3),
-                          0.0, rz,
-                          **est("stock box for refilling the trough above it, pushed under the trough on the parts "
-                                "side (bay %d; %.2f ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows "
-                                "wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
-                                % (bay_k + 1, push))))
+    props.append(prop("magneto.A.prop.stockload01", "prop.truck.stock_load", 549.0, round(LINE_Y - 6.2, 3), 0.0,
+                      3.5,
+                      **est("trucker's load of three stock boxes for the troughs, parked in the trough-side aisle "
+                            "%.1f ft south of the troughs' outer wall, a little off square, pull handle to the west "
+                            "on the floor; where trucks stood while the troughs were refilled is not shown in any "
+                            "photograph (magneto_A_layout_review.md sec.5)" % (6.2 - trough_out - 1.0))))
     common_stock("A", props, buffers, "magneto.A.buf.flywheel", x0)
     finished_racks("A", props, x0 + n_bays * bay + RACK_DX,
                    "1913 (State A) has no evidence and uses the same stand, centre 1.5 ft past the "
