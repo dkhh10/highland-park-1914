@@ -1687,7 +1687,10 @@ def _paint_head(P, N, cav, fl, v, mo_face, fade, D, hf_cap=None):
     beard *= 1 - _ss(-0.0005 * s, 0.0005 * s, up_b - z) * _ss(-0.0005 * s, 0.0005 * s, z - lo_b) * (xn < 1)
     # crowd r22 (D119 2b): the stubble's variation was 12 waves at 2 mm (about 3 texels: near Nyquist, a regular lattice of
     # dots at 0.5 m) at +-0.4; now broadband 2.5 .. 8 mm (_noise3b) at +-0.15 (one standard deviation)
-    A = np.maximum(A, beard * v["stubble"] * np.clip(0.9 + 0.15 * _noise3b(P, 0.0045 * s, 41), 0.6, 1.2))
+    # crowd r23 (D124 ruling 3, "stubble blotchy at 0.6 m"): at +-0.15 over 2.5 .. 8 mm with 1/f amplitudes the long
+    # waves carried most of the variance and read as blotches the size of a fingertip; now 1.5 .. 4 mm (scale 2.5 mm,
+    # lo 0.6, hi 1.6) at +-0.07: a fine even shadow, no lattice (still 48 broadband waves). Estimates.
+    A = np.maximum(A, beard * v["stubble"] * np.clip(0.95 + 0.07 * _noise3b(P, 0.0025 * s, 41, lo=0.6, hi=1.6), 0.75, 1.15))
     hf = cmb.hair_field(P, D["J"], D["bid"], D["H"])
     if hf_cap is not None:
         hf = np.minimum(hf, hf_cap)
