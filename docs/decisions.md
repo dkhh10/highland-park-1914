@@ -4910,3 +4910,49 @@ All on a machine busy with two agents' Blender jobs.
 5. The agent's branch run with C1a at 0.700 (floor: more than 0.7)
    at load about 50 is the D125 risk under load; my two runs on
    `main` passed. Round 14 runs alone.
+
+## D134: John R wall shafts merged with the room re-bake; the re-cut tarpaulin dropped (2026-12-15)
+
+**Lighting pass 27 (`light-pass27`, not merged).** It baked the
+pass 26 tarpaulin mesh into the shop inst atlas and re-baked the
+John R room with the wall shafts. Seen by me in the W10 crop: the
+sheet is not better than `main`; the blotching is the same kind at
+the same scale and the hem is straighter, which reads less like
+cloth. Agent's figures: high-pass at sigma 12 px 0.1065 on `main`,
+0.0960 on the branch; sigma 3 px unchanged. The new mesh also moves
+the surface away from the R003 `tarp_mid` fixed point, so
+check:photo reports it hidden; only Dennis may re-pick it.
+
+**Rulings.**
+1. The tarpaulin mesh (36055d07) and the shop inst re-bake stay
+   out. D132's condition (better than `main` and no seam) is not
+   met on the first half. The agent reads the mottling as the
+   mesh's own self-occlusion in the bake; I take that as the
+   working cause. The W10 sheet stays a known fault; no further
+   pass on it before round 14.
+2. `light-pass27b` merged: `env-johnr-shafts`, the John R bake
+   (floor, shell, inst, probes, record with the shafts) and
+   `checkRoomBake` refusing the bake when a placed room asset is
+   missing from its record, with a test. No re-bake was needed to
+   carry it onto current `main` (agent's reasoning: `light_johnr.py`
+   reads none of what materials pass 24 changed; the hash test
+   passes).
+
+**Seen by me in the John R pairs.** JN: the north shaft stands at
+the wall, lit and shaded like it, dado continuous; its plank door
+leaf reads bright tan against the wall (materials question, not
+judged against a source). JA: wall and floor as before; the columns
+are blotchy on both sides, agent's figure says slightly more on the
+branch after the atlas repack (nearest column sigma 12 high-pass
+0.119 to 0.152).
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 847
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; lod_uv2 109 assets, 0 fail; camera
+clearance OK (strict); check:ui 13/13, console errors 0 (5 of 3425
+frames over 100 ms incl. loads, 0 excl., max 150 ms); check:photo
+curve 20/20, only the stale R108 points fail.
+
+**Open after this.** John R column bake blotches; shaft door leaf
+tone; no haze in any bake; John R atlas was nearly full before the
+shafts (agent did not report the new margin).

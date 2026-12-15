@@ -176,7 +176,7 @@ export class ChassisArea {
     if (this.lit && room) {
       const hashes: Record<string, string | null> = {};
       for (const id of Object.keys(JOHNR_LIGHT.meta.assets ?? {})) hashes[id] = A[id]?.sha256 ?? null;
-      const chk = checkRoomBake(JOHNR_LIGHT.meta, hashes);
+      const chk = checkRoomBake(JOHNR_LIGHT.meta, hashes, Object.keys(fabric.assets));
       room.baked = chk.ok;
       if (!chk.ok) this.gaps.push(`johnR lighting: room lightmaps not used, probes only: ${chk.reasons.join("; ")}`);
       this.lit.loadRoomLightmaps(room);

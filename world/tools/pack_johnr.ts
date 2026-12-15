@@ -6,7 +6,9 @@
  * light pass 21: 14-bit positions over a 140-m extent are a ~9 mm grid). No assembled preview file:
  * the runtime places the components from build/assets/env/johnr_instances.json (expand_johnr.ts).
  * It also writes the area summary (triangles, draw calls, bytes) to build/assets/env/johnr_build.json.
- * Run: npx tsx world/tools/pack_johnr.ts
+ * Run: npx tsx world/tools/pack_johnr.ts [--only id,id]
+ *   --only: pack and re-register only these assets; every other asset of the area is read from its
+ *   shipped file and manifest entry unchanged (for the area summary), so its bytes and hash stay.
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -32,6 +34,7 @@ const META: Record<string, { sources: string[]; photoRefs: string[]; origin: str
   'env.johnR.sash.16x8_5_vent': { sources: ['S001', 'S004', 'estimate'], photoRefs: ['R023', 'R024'], origin: 'bottom-left corner of the opening on the facade plane (as env.wall.sash.16x8_5)', notes: 'The 16 x 8.5-ft, 15 x 5-pane steel sash with one pivoted ventilator of 3 x 2 panes opened 25 degrees, top in (R023, R024 show ventilators open at an angle; panel size and angle estimated). About 40 % of the John R sash (deterministic hash, plant.json eastWall.ventShare); the rest use slice 1\'s env.wall.sash.16x8_5 unchanged.' },
   'env.johnR.platforms_B': { sources: ['S106', 'S001', 'estimate'], photoRefs: ['R007', 'R011', 'R013'], origin: 'plant origin (geometry in plant coordinates)', state: 'B', notes: 'State B only. Building fabric of the crosswise supply platforms over the three chassis lines: tank platform (s 50.7-54.9 ft), dash platform (s 171-175) and the two radiator bars (s 273-275.2, 277.2-279.4) with side landings, positions read off S106 p.672; timber decks 6 in on 6-in posts (never within 2.7 ft of a line axis), ladders at the west ends; deck undersides 6.5 / 7 / 7.5 ft are estimates (gap G13). The tanks, pump, radiator slide, chutes and conveyors on them are the machinery builder\'s.' },
   'env.bldg.johnR_fa.shell': { sources: ['S106', 'S001', 'estimate'], photoRefs: ['R007', 'R008', 'R017'], origin: 'plant origin (geometry in plant coordinates)', exact: true, notes: 'Unique geometry of the Final Assembly room, John R building ground storey (State A and B fabric; D103: State A not built): concrete floor X 742.5-818, Y 203.3-643.3 (S001 p.23), three starter pits 3.5 x 3.5 x 20 ft at s 329-349 with steps (estimate), slab soffit at 12 ft (estimate 11-14) with wheel and dash chute openings (placeholders, gap G12), west wall lining with dado, dark end slabs at the built extent. lod0 only; float positions.' },
+  'env.bldg.johnR_fa.shafts': { sources: ['S106', 'S001', 'estimate'], photoRefs: [], origin: 'plant origin (geometry in plant coordinates)', exact: true, notes: 'D128: the two shafts against the inside of the John R west wall that lie in the built room, X 742.5-762.5 at Y 389-410 and 588-611 (S106 v.47 p.20 ground plan and S001 leaf 47 second floor plan, both dated 20 Feb 1914; +-5 ft; plant.json finalAssembly.westShafts). Floor to the 12-ft soffit. Estimates: whitewashed brick faced as the west lining (dark dado to 3 ft), one 6 x 8-ft opening on the east face at the centre of the south cell, closed by a plain timber door 0.5 ft into the reveal. What they are (elevator, stair, chute) is not stated in any source: no elevator, stair or machinery is modelled. No plate shows them. lod0 only; float positions.' },
   'env.bldg.johnR.exterior': { sources: ['S106', 'estimate'], photoRefs: ['R023'], origin: 'plant origin (geometry in plant coordinates)', exact: true, notes: 'John R Street surface from the facade plane to the street\'s east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1\'s env.wall.bay_4storey roof at 59 ft (reported).' },
 };
 
@@ -55,9 +58,23 @@ async function main() {
     }
     await doc.transform(dedup(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   };
+  const onlyArg = process.argv.indexOf('--only');
+  const ONLY = onlyArg >= 0 ? process.argv[onlyArg + 1].split(',') : null;
+  const manPath = join(root, 'assets/manifest.json');
+  const man = JSON.parse(readFileSync(manPath, 'utf8'));
   const entries: Record<string, unknown>[] = [];
   const summary: { id: string; instances: number; tris: number[]; primitives: number; bytes: number }[] = [];
   for (const [id, m] of Object.entries(META)) {
+    if (ONLY && !ONLY.includes(id)) {
+      // not repacked: summary from the shipped file, manifest entry kept as it is
+      const e = man.assets.find((a: { id: string }) => a.id === id);
+      if (!e) throw new Error(`${id} is not in the manifest; pack it with --only ${id}`);
+      const doc = await io.read(join(root, e.file));
+      const nodes = doc.getRoot().listNodes();
+      const lodN = [0, 1, 2].map((l) => nodes.find((n) => n.getName() === `${id}_lod${l}`)).filter((n): n is Node => !!n);
+      summary.push({ id, instances: inst.assets[id]?.length ?? 0, tris: lodN.map((n) => triCount(n.getMesh())), primitives: lodN[0].getMesh()!.listPrimitives().length, bytes: statSync(join(root, e.file)).size });
+      continue;
+    }
     const file = rawGlb(root, id);
     if (!existsSync(file)) throw new Error(`missing ${file}: run world/blender/build_johnr.py first`);
     const doc = await io.read(file);
@@ -87,8 +104,6 @@ async function main() {
     console.log(`${id}: tris ${tris.join('/')} x ${count} instances, ${prims} primitives, ${statSync(outFile).size} bytes`);
   }
   // slice 1's sash, reused (not repacked here): count its instances and triangles from the manifest
-  const manPath = join(root, 'assets/manifest.json');
-  const man = JSON.parse(readFileSync(manPath, 'utf8'));
   const reuse = man.assets.find((a: { id: string }) => a.id === 'env.wall.sash.16x8_5');
   summary.push({ id: 'env.wall.sash.16x8_5 (slice 1, reused)', instances: inst.assets['env.wall.sash.16x8_5']?.length ?? 0, tris: reuse.triangles, primitives: 2, bytes: reuse.bytes });
   const tot = [0, 1, 2].map((l) => summary.reduce((s, r) => s + (r.tris[Math.min(l, r.tris.length - 1)] ?? 0) * Math.max(r.instances, 1), 0));
@@ -104,8 +119,20 @@ async function main() {
   build.area = area;
   writeFileSync(buildPath, JSON.stringify(build, null, 1));
   console.log(`${AREA}: triangles if all lod0/1/2 = ${tot.join('/')}; draw calls (instanced, one LOD) ${area.drawCallsInstanced}; bytes new ${area.bytesNew}, reused ${area.bytesReused}`);
-  const keep = man.assets.filter((a: { id: string }) => !entries.some((e) => e.id === a.id));
-  man.assets = [...keep, ...entries].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id));
+  if (ONLY) {
+    // keep the manifest's order: replace in place, or insert a new entry after the area's last entry
+    for (const e of entries) {
+      const i = man.assets.findIndex((a: { id: string }) => a.id === e.id);
+      if (i >= 0) man.assets[i] = e;
+      else {
+        const last = man.assets.map((a: { area?: string }) => a.area).lastIndexOf(AREA);
+        man.assets.splice(last + 1, 0, e);
+      }
+    }
+  } else {
+    const keep = man.assets.filter((a: { id: string }) => !entries.some((e) => e.id === a.id));
+    man.assets = [...keep, ...entries].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id));
+  }
   writeFileSync(manPath, JSON.stringify(man, null, 2) + '\n');
   console.log(`manifest: ${man.assets.length} assets`);
 }
