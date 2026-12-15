@@ -793,7 +793,7 @@ export class Crowd {
 
   /** crowd r20 diagnosis (`?diag=who` only): the near men drawn this frame, for __hpCrowdBones. */
   private whoNear: { id: string; body: string; headwear: string; man: NearMan }[] = [];
-  private whoBones(): { id: string; body: string; headwear: string; head: number[] | null; hands: (number[] | null)[] }[] {
+  private whoBones(): { id: string; body: string; headwear: string; head: number[] | null; hands: (number[] | null)[]; fwd: number[] }[] {
     const v = new THREE.Vector3();
     return this.whoNear.map(({ id, body, headwear, man }) => {
       man.root.updateMatrixWorld(true);
@@ -802,7 +802,9 @@ export class Crowd {
         const b = bones.find((x) => x.name.endsWith(n)); // glTF "char.worker.b1/head", sanitised by three to "charworkerb1head"
         return b ? b.getWorldPosition(v).toArray().map((q) => +q.toFixed(4)) : null;
       };
-      return { id, body, headwear, head: at("head"), hands: [at("hand_L"), at("hand_R")] };
+      // crowd r21 step (b): the man's facing (his root's +z in the world), for face-framed close views
+      const fwd = man.root.getWorldDirection(new THREE.Vector3()).toArray().map((q) => +q.toFixed(4));
+      return { id, body, headwear, head: at("head"), hands: [at("hand_L"), at("hand_R")], fwd };
     });
   }
 

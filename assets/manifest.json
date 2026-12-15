@@ -34,17 +34,17 @@
         ]
       },
       "triangles": [
-        12871,
+        12959,
         4486,
         1474
       ],
       "trianglesVisibleMax": [
-        6826,
+        6914,
         2283,
         739
       ],
-      "bytes": 2134664,
-      "bytesRaw": 8850960,
+      "bytes": 2136220,
+      "bytesRaw": 8854872,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -225,17 +225,17 @@
         ]
       },
       "triangles": [
-        12910,
+        12990,
         4480,
         1452
       ],
       "trianglesVisibleMax": [
-        6738,
+        6818,
         2278,
         703
       ],
-      "bytes": 2096588,
-      "bytesRaw": 8843896,
+      "bytes": 2097988,
+      "bytesRaw": 8847544,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -416,17 +416,17 @@
         ]
       },
       "triangles": [
-        12897,
+        12993,
         4478,
         1446
       ],
       "trianglesVisibleMax": [
-        6846,
+        6942,
         2275,
         707
       ],
-      "bytes": 2145792,
-      "bytesRaw": 8845292,
+      "bytes": 2147436,
+      "bytesRaw": 8849540,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -607,17 +607,17 @@
         ]
       },
       "triangles": [
-        12836,
+        12932,
         4475,
         1444
       ],
       "trianglesVisibleMax": [
-        6754,
+        6850,
         2288,
         703
       ],
-      "bytes": 2133364,
-      "bytesRaw": 8840864,
+      "bytes": 2135048,
+      "bytesRaw": 8845112,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -798,17 +798,17 @@
         ]
       },
       "triangles": [
-        12877,
+        12965,
         4474,
         1451
       ],
       "trianglesVisibleMax": [
-        6791,
+        6879,
         2269,
         713
       ],
-      "bytes": 2156000,
-      "bytesRaw": 8840044,
+      "bytes": 2157384,
+      "bytesRaw": 8843956,
       "skinned": true,
       "joints": 30,
       "clips": [

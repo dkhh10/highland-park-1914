@@ -117,7 +117,7 @@ try {
       if (picks.length >= 2 * onlyBodies.length) break;
       const { page } = await open(state, camera, Math.round(width * 0.79));
       const cam = (await page.evaluate(() => window.__hp.cameraPose())).position as number[];
-      const men = (await page.evaluate(() => window.__hpCrowdBones())) as { id: string; body: string; headwear: string; head: number[] | null; hands: (number[] | null)[] }[];
+      const men = (await page.evaluate(() => window.__hpCrowdBones())) as { id: string; body: string; headwear: string; head: number[] | null; hands: (number[] | null)[]; fwd?: number[] }[];
       for (const body of onlyBodies)
         for (const kind of ["cap", "bare"] as const) {
           const cands = men.filter((m) => m.body === body && m.head && ((m.headwear === "none") === (kind === "bare")));
@@ -136,10 +136,10 @@ try {
           let poses = dists.map((d) => ({ d, pose: lookAt([0, 1, 2].map((k) => target[k] + (dir[k] / n) * d), target, hfov) }));
           let tgt = target;
           if (faceFramed) {
-            // crowd r21 step (b): face-framed, from in front of the man (his facing taken as the level direction from
-            // his head to his hands; men at work face their hands), 0.10 m ahead of and 0.05 m under the head joint,
+            // crowd r21 step (b): face-framed, from in front of the man (his facing: his root's +z, __hpCrowdBones fwd;
+            // else the level direction from his head to his hands), 0.10 m ahead of and 0.05 m under the head joint,
             // the camera 22 deg under the face looking up at it (the men look down at the work), hfov 40
-            let f = [hm[0] - head[0], 0, hm[2] - head[2]];
+            let f = m.fwd ? [m.fwd[0], 0, m.fwd[2]] : [hm[0] - head[0], 0, hm[2] - head[2]];
             let fn = Math.hypot(f[0], f[2]);
             if (fn < 0.05) { f = [dir[0], 0, dir[2]]; fn = Math.hypot(f[0], f[2]); }
             f = [f[0] / fn, 0, f[2] / fn];

@@ -3,12 +3,12 @@
  "threshold": 0.625,
  "rule": "flag = fract(16 * TEXCOORD_0.x) > 0.625",
  "char.worker.b1/char.worker.b1_lod0#0": {
-  "vertices": 9006,
+  "vertices": 9053,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 898,
+  "flagged": 945,
   "flaggedByRegion": {
-   "skin_head": 736,
+   "skin_head": 783,
    "eyes": 162
   },
   "flaggedOutsideHeadRegions": 0,
@@ -46,12 +46,12 @@
   "flaggedFractMin": null
  },
  "char.worker.b2/char.worker.b2_lod0#0": {
-  "vertices": 9029,
+  "vertices": 9073,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 898,
+  "flagged": 942,
   "flaggedByRegion": {
-   "skin_head": 736,
+   "skin_head": 780,
    "eyes": 162
   },
   "flaggedOutsideHeadRegions": 0,
@@ -89,12 +89,12 @@
   "flaggedFractMin": null
  },
  "char.worker.b3/char.worker.b3_lod0#0": {
-  "vertices": 9003,
+  "vertices": 9054,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 898,
+  "flagged": 949,
   "flaggedByRegion": {
-   "skin_head": 736,
+   "skin_head": 787,
    "eyes": 162
   },
   "flaggedOutsideHeadRegions": 0,
@@ -132,12 +132,12 @@
   "flaggedFractMin": null
  },
  "char.worker.b4/char.worker.b4_lod0#0": {
-  "vertices": 8980,
+  "vertices": 9031,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 898,
+  "flagged": 949,
   "flaggedByRegion": {
-   "skin_head": 736,
+   "skin_head": 787,
    "eyes": 162
   },
   "flaggedOutsideHeadRegions": 0,
@@ -175,12 +175,12 @@
   "flaggedFractMin": null
  },
  "char.worker.b5/char.worker.b5_lod0#0": {
-  "vertices": 8977,
+  "vertices": 9024,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 898,
+  "flagged": 945,
   "flaggedByRegion": {
-   "skin_head": 736,
+   "skin_head": 783,
    "eyes": 162
   },
   "flaggedOutsideHeadRegions": 0,
@@ -217,7 +217,7 @@
   "plainFractMax": 0.50182,
   "flaggedFractMin": null
  },
- "flaggedTotal": 4490,
+ "flaggedTotal": 4730,
  "flaggedOutsideHeadRegions": 0,
  "plainFractMax": 0.5018234531166552,
  "flaggedFractMin": 0.7497367818722811

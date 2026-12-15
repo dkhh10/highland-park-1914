@@ -1429,6 +1429,7 @@ R21_BODIES = ("b1", "b2", "b3", "b4", "b5")    # crowd r21 step (b)
 R21_SCALP_UNDER_CAP = CAP_OVER_SCALP      # m: the scalp-to-crown clearance of main's own rule (_headwear_clear)
 R21_RIGID_EYE_R0, R21_RIGID_EYE_R1 = 0.030, 0.050    # m at H 1.7 from an eyeball centre
 R21_SINK_BAND, R21_SINK = 0.040, 0.0008               # m at H 1.7 (estimates)
+R21_SKIRT = 0.012                                      # m at H 1.7 (estimate: twice the largest loop gap that is closed)
 R21_SNAP_MAX = 0.005                                   # m at H 1.7: the cut loop goes onto main's skin only within this
 R21_HAIR_EDGE_KEEP = 0.006                             # m at H 1.7: no scalp pull within this of the hair line
 R21_SCALP_UNDER_HAIR = 0.0006             # m: under main's hair shell (its feathered edge is 0.6 mm thick)
@@ -1639,6 +1640,38 @@ def _r21_head(sk, b, out):
     if g0:
         print("r21 head %s: %d cut-loop vertices put on main's kept skin (within %.0f mm): distance before median %.1f / largest %.1f mm, after largest %.1f mm"
               % (sk.bt["id"], len(g0), 1000 * R21_SNAP_MAX * s, 1000 * np.median(g0), 1000 * max(g0), 1000 * max(g1)))
+    # step (b) (b2 at 0.5 m: a dark hole under the ear where the cut loop and main's kept skin did not overlap): a
+    # skirt on the cut loop, R21_SKIRT down across the cut plane and R21_SINK under the surface, so the head part
+    # always reaches under main's kept neck skin (2 triangles a loop edge; the skirt copies the loop's attributes)
+    hbs = set(hb)
+    ecd = {}
+    for t_ in HF:
+        for j in range(3):
+            ecd[(int(t_[j]), int(t_[(j + 1) % 3]))] = True
+    bedges = [(a_, b_) for (a_, b_) in ecd if (b_, a_) not in ecd and a_ in hbs and b_ in hbs]
+    if bedges:
+        lv = sorted({v_ for e_ in bedges for v_ in e_})
+        nid = {v_: len(HV) + k for k, v_ in enumerate(lv)}
+        HNk = cr.vertex_normals(HV, HF)
+        # down along the surface (world -z in the vertex's tangent plane; the cut plane's normal tilts back at the
+        # nape and took the skirt out through the hair shell there), and under it
+        sv = []
+        for v_ in lv:
+            nk = HNk[v_] / max(np.linalg.norm(HNk[v_]), 1e-9)
+            dn = np.array([0.0, 0.0, -1.0]) - nk * (-nk[2])
+            dn = dn / max(np.linalg.norm(dn), 1e-9)
+            sv.append(HV[v_] + dn * R21_SKIRT * s - nk * 2 * R21_SINK * s)
+        sv = np.array(sv)
+        HV = np.concatenate([HV, sv])
+        HN = np.concatenate([HN, HN[lv]])
+        HW = np.concatenate([HW, HW[lv]])
+        HR = np.concatenate([HR, HR[lv]])
+        HU = np.concatenate([HU, HU[lv]])
+        sf = []
+        for a_, b_ in bedges:
+            sf += [(b_, a_, nid[a_]), (b_, nid[a_], nid[b_])]
+        HF = np.concatenate([HF, np.array(sf, dtype=HF.dtype)])
+        print("r21 head %s: skirt on the cut loop, %d edges, %d triangles, %.0f mm down" % (sk.bt["id"], len(bedges), len(sf), 1000 * R21_SKIRT * s))
     Jn, Wn = _top4(HW)
     m = len(HV)
     # the seam: how far the head's cut-loop vertices lie from main's kept skin (no weld: main's vertices do not move)

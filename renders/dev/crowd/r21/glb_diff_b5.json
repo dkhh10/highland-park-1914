@@ -16,11 +16,11 @@
     "WEIGHTS_0"
    ],
    "referenceVertices": 9176,
-   "buildVertices": 8977,
+   "buildVertices": 9024,
    "keptIdentical": 8079,
-   "flagged": 898,
+   "flagged": 945,
    "flaggedByRegion": {
-    "skin_head": 736,
+    "skin_head": 783,
     "eyes": 162
    },
    "removedReferenceVerticesByRegion": {
@@ -31,13 +31,13 @@
     "eyes": 247
    },
    "referenceTriangles": 13398,
-   "buildTriangles": 12877,
+   "buildTriangles": 12965,
    "keptTrianglesIdentical": true,
    "keptTrianglesInReferenceOrder": true,
    "buildKeptTrianglesNotInReference": 0,
    "removedReferenceTrianglesWithAllCornersKept": [],
    "keptTriangles": 11459,
-   "headTriangles": 1418,
+   "headTriangles": 1506,
    "removedReferenceTrianglesByRegion": {
     "skin_head": 1175,
     "neck": 204,
