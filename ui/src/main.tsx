@@ -92,8 +92,10 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("ao") === "full") PostPass.diagFullDepthAO = true;
   {
-    // Diagnosis A/B only (fe-hitch-ab, D141 ruling 1): GTAO off, key shadow map size, near-rig count. Need ?diag=perf.
-    const q = new URLSearchParams(location.search);
+    // Diagnosis A/B only (fe-hitch-ab, D141 ruling 1): GTAO off, key shadow map size, near-rig count. Need ?diag=perf,
+    // in the URL or (for scripted renders of an A/B bundle) in the build-time VITE_HP_DIAG_QUERY, unset in normal builds.
+    const env = (import.meta.env as Record<string, string | undefined>).VITE_HP_DIAG_QUERY;
+    const q = new URLSearchParams(new URLSearchParams(location.search).get("diag") === "perf" ? location.search : env ?? "");
     if (q.get("diag") === "perf") {
       if (q.get("gtao") === "0") World.diagNoGtao = true;
       const px = Number(q.get("shadowpx"));
