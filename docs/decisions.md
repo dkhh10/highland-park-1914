@@ -4476,3 +4476,41 @@ textures or samplers.
    figure.
 5. Next for the crowd agent, first: the material pre-allocation of
    D121 ruling 2, so body files can load after the first view.
+
+## D125: first view: bodies made build-free, gate on for three kinds; still held for a quiet run (2026-12-15)
+
+**Agent result (branch `fe-first-view`, 790843a; busy machine, bytes
+and counts only, not re-run by me).** Body bone textures and far and
+near materials are allocated and warmed on stand-in geometry before
+their files arrive (`world/src/crowdStandIn.ts`, layout tested
+against all five body glbs); builds after `ready` from bodies 14 ->
+0 and from contact shadows 2 -> 0 on the high tier. Gate on by
+default for bodies, later unit stages and full lightmaps. Bytes
+before `ready` under the check 6 throttle: 9.98 MB against 21.09 MB
+on `main` in the same runs (round 12 measured 13.58 MB on a quiet
+machine); builds after `ready` at or below `main` in all 12 paired
+runs. No stand-in drawn outside warm-up (new check case).
+
+**Not reached.** 4 MB. With dressing and background also deferred
+the content before `ready` is 5.19 MB (code 0.99, first-view
+textures 1.90, light 0.95, glb 1.20), so my 4 MB target (D120
+ruling 3) was not reachable without changing what the first view
+shows; it is withdrawn. Dressing and background stay as they are:
+honest stand-ins need a generated layout table and deferred library
+texture fetches, not worth it now.
+
+**Risk.** check:ui capability C1a (sim time at about real time in
+the first seconds) failed twice on the branch at load averages over
+100 (rate 0.68 and 0.57 against a floor of 0.7) and passed at lower
+load (0.82; `main` 0.98): body and lightmap decoding now falls into
+the window C1a samples.
+
+**Rulings.**
+1. Still held. It is merged only after, in a quiet window with
+   everything stopped (D063, D102): check:ui three times at 13/13
+   with the C1a rate reported, check:perf byte and build counts,
+   and check:warm-hidden. If C1a's rate on a quiet machine is
+   below 0.9, the decoding of bone files moves off the main thread
+   or is spread over frames before merge.
+2. The quiet window is taken when lighting pass 24 and crowd
+   pass 23 have handed back; then QA round 13.
