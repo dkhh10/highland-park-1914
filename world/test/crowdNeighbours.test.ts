@@ -1,7 +1,7 @@
 // Crowd r08 (QA round 08, W02/W03 clones): neighbours at the same clip take another posture variant,
 // and looping work clips start at a per-worker phase.
 import { describe, expect, it } from "vitest";
-import { CLIP_EXCLUSIONS, leftOf, spreadNeighbourVariants, type NeighbourCollision, type NeighbourCollisionMixed } from "../src/crowd";
+import { BRACE_ROW, CLIP_EXCLUSIONS, leftOf, spreadNeighbourVariants, type NeighbourCollision, type NeighbourCollisionMixed } from "../src/crowd";
 import { chooseClip, workPhase, type AnimMap, type ClipCatalogue } from "../src/workerAnim";
 import { ANIM_MAP, CLIPS } from "../src/crowd";
 
@@ -22,22 +22,23 @@ describe("neighbour variants (spreadNeighbourVariants)", () => {
 });
 
 describe("neighbour collisions (crowd r09, QA round 09 R001)", () => {
-  it("with the measured table, adjacent brace men never take a pair worse than the best one available", () => {
-    const tab = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { clips?: NeighbourCollision } }).neighbourCollision?.clips ?? {};
-    for (const clip of ["fasten.brace.bolt.h27", "fasten.brace.screw.h27"]) {
-      expect(tab[clip], clip).toBeTruthy();
-      for (const own of ["v0", "v1", "v2"]) {
-        // men facing south (yaw pi): their left is world -X; the row runs west to east
-        const rows = Array.from({ length: 8 }, (_, i) => ({ id: `w${i}`, transport: "magneto.A.line", clip, own, left: leftOf([i * 0.54, 0, 0], Math.PI) }));
-        const v = spreadNeighbourVariants(rows, tab);
-        for (let i = 1; i < rows.length; i++) {
-          const p = v.get(rows[i - 1].id)!, c = v.get(rows[i].id)!;
-          const key = (a: string) => (rows[i].left > rows[i - 1].left ? `${p}|${a}` : `${a}|${p}`);
-          const best = Math.min(...["v0", "v1", "v2"].map((a) => tab[clip][key(a)]));
-          expect(tab[clip][key(c)], `${clip} ${own} w${i}`).toBeLessThanOrEqual(best + 1e-9);
-        }
+  it("crowd r24: a row of 27 in brace men takes the five brace stances in turn, bolt and screw men alike (BRACE_ROW)", () => {
+    for (const dir of [1, -1]) for (const own of ["v0", "v1", "v2"]) {
+      const rows = Array.from({ length: 11 }, (_, i) => ({ id: `w${i}`, transport: "magneto.A.line", clip: i % 4 === 3 ? "fasten.brace.screw.h27" : "fasten.brace.bolt.h27", own, left: leftOf([dir * i * 0.54, 0, 0], Math.PI) }));
+      const v = rows.map((r) => spreadNeighbourVariants(rows).get(r.id)!);
+      for (let i = 1; i < v.length; i++) {
+        expect(v[i], `${own} w${i}`).not.toBe(v[i - 1]);
+        // every pair is a measured edge of the cycle, the man on the left first
+        const [l, r] = rows[i].left > rows[i - 1].left ? [v[i], v[i - 1]] : [v[i - 1], v[i]];
+        expect(BRACE_ROW[(BRACE_ROW.indexOf(l) + 1) % 5], `${dir} ${own} w${i}`).toBe(r);
       }
+      for (let i = 0; i + 5 <= v.length; i++) expect(new Set(v.slice(i, i + 5)).size, `${own} w${i}..`).toBe(5);
+      expect(v[0]).toBe(own);
     }
+  });
+  it("crowd r24: the brace order leaves the 35 in brace clips and other clips to the measured tables", () => {
+    const rows = [0, 1, 2].map((i) => ({ id: `w${i}`, transport: "magneto.B.line", clip: "fasten.brace.bolt.h35", own: "v0" }));
+    expect(["v3", "v4"]).not.toContain(spreadNeighbourVariants(rows).get("w1"));
   });
   it("crowd r10: with the measured mixed table, adjacent men on different clips never take a pair worse than the best one available", () => {
     const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { mixed?: NeighbourCollisionMixed } }).neighbourCollision;
@@ -47,6 +48,8 @@ describe("neighbour collisions (crowd r09, QA round 09 R001)", () => {
     for (const k of ["wait.h27|place.small_part.magnet.h27", "place.small_part.magnet.h27|wait.h27", "wait.h27|fasten.brace.bolt.h27"]) expect(mixed[k], k).toBeTruthy();
     for (const cp of pairs) {
       const [cr, cl] = cp.split("|");
+      // crowd r24: two 27 in brace men follow the brace order (BRACE_ROW), not the table
+      if (/^fasten\.brace\.[a-z]+\.h27$/.test(cr) && /^fasten\.brace\.[a-z]+\.h27$/.test(cl)) continue;
       for (const own of ["v0", "v1", "v2"]) {
         // alternating clips along a row facing south (yaw pi: his left is world -X; x = -0.54 i, so each
         // later man stands on the earlier man's left)
