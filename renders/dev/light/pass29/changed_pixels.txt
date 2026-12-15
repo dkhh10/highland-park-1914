@@ -1,0 +1,13 @@
+main/R001_A_t1800_photo1914.png vs branch/R001_A_t1800_photo1914.png: changed 1790602 (96.98 %), >2 1369318 (74.16 %), >8 614465 (33.28 %), max 209, of 1846400
+main/R002_B_t1800_photo1914.png vs branch/R002_B_t1800_photo1914.png: changed 2998665 (94.75 %), >2 1684456 (53.22 %), >8 304705 (9.63 %), max 101, of 3164800
+main/R003_B_t1800_photo1914.png vs branch/R003_B_t1800_photo1914.png: changed 1287840 (94.03 %), >2 664046 (48.48 %), >8 98742 (7.21 %), max 75, of 1369600
+main/R004_B_t1800_photo1914.png vs branch/R004_B_t1800_photo1914.png: changed 1295445 (95.82 %), >2 840668 (62.18 %), >8 212050 (15.68 %), max 98, of 1352000
+main/R108_A_t1800_photo1914.png vs branch/R108_A_t1800_photo1914.png: changed 1921287 (94.55 %), >2 1098136 (54.04 %), >8 288450 (14.20 %), max 97, of 2032000
+main/R110_B_t1800_photo1914.png vs branch/R110_B_t1800_photo1914.png: changed 1592963 (94.19 %), >2 854778 (50.54 %), >8 131026 (7.75 %), max 94, of 1691200
+main/R111_B_t1800_photo1914.png vs branch/R111_B_t1800_photo1914.png: changed 1655678 (93.73 %), >2 907699 (51.39 %), >8 159413 (9.02 %), max 100, of 1766400
+main/R112_B_t1800_photo1914.png vs branch/R112_B_t1800_photo1914.png: changed 1611779 (93.80 %), >2 885341 (51.52 %), >8 187706 (10.92 %), max 104, of 1718400
+at0/R001_A_t1800_photo1914.png vs branch/R001_A_t1800_photo1914.png: changed 1780112 (96.41 %), >2 542013 (29.36 %), >8 361919 (19.60 %), max 204, of 1846400
+at0/R004_B_t1800_photo1914.png vs branch/R004_B_t1800_photo1914.png: changed 1102078 (81.51 %), >2 29385 (2.17 %), >8 3231 (0.24 %), max 20, of 1352000
+branch/R001_A_t1800_photo1914.png vs branch2/R001_A_t1800_photo1914.png: changed 63 (0.00 %), >2 0 (0.00 %), >8 0 (0.00 %), max 1, of 1846400
+branch/R004_B_t1800_photo1914.png vs branch2/R004_B_t1800_photo1914.png: changed 66 (0.00 %), >2 0 (0.00 %), >8 0 (0.00 %), max 1, of 1352000
+main/W02_A_t1800_colour.png vs branch/W02_A_t1800_colour.png: changed 35 (0.00 %), >2 0 (0.00 %), >8 0 (0.00 %), max 2, of 8294400

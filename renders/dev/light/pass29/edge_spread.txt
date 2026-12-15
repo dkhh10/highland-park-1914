@@ -1,0 +1,8 @@
+R001 edge x 215 y 537-617: main 6.03 px (3.77 per mille, contrast 70); branch 9.82 px = 6.14 per mille (contrast 68, over 3 %, under 7 %); expected from main + model 3.92; document 0.97-1.20 (near field) per mille
+R002 edge x 1209 y 356-436: main 22.47 px (14.04 per mille, contrast 30); branch 40.59 px = 25.37 per mille (contrast 30, over 6 %, under 2 %); expected from main + model 21.51; document 16.3 (frame) per mille
+R003 edge x 1105 y 388-468: main 4.83 px (3.02 per mille, contrast 49); branch 9.62 px = 6.02 per mille (contrast 49, over 14 %, under 10 %); expected from main + model 8.41; document 9.05 (frame) per mille
+R004 edge x 1372 y 509-589: main 12.53 px (7.83 per mille, contrast 50); branch 13.82 px = 8.64 per mille (contrast 43, over 17 %, under 3 %); expected from main + model 11.09; document 6.6-9.1 (frame) per mille
+R108 edge x 942 y 595-675: main 13.07 px (8.17 per mille, contrast 46); branch 17.07 px = 10.67 per mille (contrast 45, over 1 %, under 1 %); expected from main + model 11.33; document 6.7 (frame) per mille
+R110 edge x 747 y 647-727: main 5.60 px (3.50 per mille, contrast 37); branch 11.31 px = 7.07 per mille (contrast 35, over 14 %, under 1 %); expected from main + model 8.59; document 7.8 (frame) per mille
+R111 edge x 919 y 678-758: main 4.31 px (2.69 per mille, contrast 40); branch 9.76 px = 6.10 per mille (contrast 30, over 18 %, under 0 %); expected from main + model 8.30; document 7.9 (frame) per mille
+R112 edge x 193 y 658-738: main 5.20 px (3.25 per mille, contrast 73); branch 28.86 px = 18.04 per mille (contrast 70, over 5 %, under 2 %); expected from main + model 8.50; document 6.7 (frame) per mille

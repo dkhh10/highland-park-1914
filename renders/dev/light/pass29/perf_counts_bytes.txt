@@ -1,0 +1,20 @@
+perf_main.json bundleBytes 56889050
+  first view high bytes 10518983 requests 185
+  first view medium bytes 10518983 requests 185
+  first view low bytes 10518983 requests 185
+  tour high webgpu drawCallsInfoMax 535 drawCallsCameraPassMax 408 trianglesInfoMax 1603241
+  tour medium webgpu drawCallsInfoMax 510 drawCallsCameraPassMax 400 trianglesInfoMax 1429908
+  tour low webgpu drawCallsInfoMax 194 drawCallsCameraPassMax 193 trianglesInfoMax 566714
+  tour medium webgl2 drawCallsInfoMax 501 drawCallsCameraPassMax 395 trianglesInfoMax 1433041
+  tour high webgpu drawCallsInfoMax 526 drawCallsCameraPassMax 401 trianglesInfoMax 1531261
+  high: js requests 1 js bytes 1005337
+perf_branch.json bundleBytes 56901600
+  first view high bytes 8192720 requests 184
+  first view medium bytes 8192720 requests 184
+  first view low bytes 8192720 requests 184
+  tour high webgpu drawCallsInfoMax 529 drawCallsCameraPassMax 405 trianglesInfoMax 1602507
+  tour medium webgpu drawCallsInfoMax 511 drawCallsCameraPassMax 400 trianglesInfoMax 1432184
+  tour low webgpu drawCallsInfoMax 194 drawCallsCameraPassMax 193 trianglesInfoMax 571090
+  tour medium webgl2 drawCallsInfoMax 501 drawCallsCameraPassMax 395 trianglesInfoMax 1436331
+  tour high webgpu drawCallsInfoMax 540 drawCallsCameraPassMax 411 trianglesInfoMax 1531491
+  high: js requests 1 js bytes 1009437
