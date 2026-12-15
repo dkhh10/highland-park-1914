@@ -6,8 +6,7 @@ Python has both):
 
     <blender python> world/blender/light_finalize.py [--run <id>] [--keep-old]
 
-Merges the fragments into assets/light/shop_se.lightmap.json (every part must be present unless
---keep-old, which keeps the previous file's entries for parts not re-baked), re-encodes the floor
+Merges the fragments into assets/light/shop_se.lightmap.json (every part must be present), re-encodes the floor
 mask LOSSLESSLY from build/light/shop_se.floor_mask.png (pass 4: the lossy webp leaked chroma
 between its channels), and writes into assets/light/shop_se.lightmap.json:
   bakeId          the lighting condition baked (world/lighting/shop_se.json bakes[].id)
@@ -22,6 +21,23 @@ between its channels), and writes into assets/light/shop_se.lightmap.json:
 and into assets/light/shop_se.probes.json:
   dominantDirection  per probe x, y, z, w (world frame, unit vector TOWARDS the light; w = the
                   lobe's Rec.709 luminance Ld, E/pi units), the form probeDirections() reads
+
+Partial bake (light pass 24, D122 ruling 1a):
+
+    <blender python> world/blender/light_finalize.py --parts lineao,bg [--run <id>]
+    <blender python> world/blender/light_finalize.py --probes-only [--run <id>]
+
+writes exactly the records of the named parts into the existing shop_se.lightmap.json and nothing
+else: each named part's fragment replaces that part's records (its atlas, timing and peak memory,
+and the records the fragment carries: floorMask, instances, background, probes/keyLight, lineAO,
+lineProbes.<state>); only those atlases are re-encoded; only the hashes that part's bake addressed
+are recomputed (inst: the instanced env assets; shell: the shell asset; bg: background.assets from
+its placements; probes@<state>: that state's .bin and its layout inputs). Every other record, the
+`assets` hashes of parts not baked included, is left byte-for-byte as it was, so a stale part stays
+visibly stale (world/src/lit/bakeCheck.ts). The run is appended to `partialBakes`. --probes-only
+names every build/light/part_probes@<state>.json present. inst@<state> and instenc are processes of
+the inst part (bake_all.sh) and count as `inst`. The former --keep-old (kept the old entries but
+rehashed every asset on disk, hiding staleness) is refused.
 """
 import hashlib
 import json
@@ -38,6 +54,27 @@ RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass5-2
 BUILD = os.path.join(ROOT, "build/light")
 # bake 17: probes@A, probes@B = the per-state line probes (light_pass.py bake_line_probes)
 PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao", "probes@A", "probes@B")
+
+
+def partial_parts(argv):
+    """Light pass 24: the parts named by --parts a,b or --probes-only (None: a full finalize)."""
+    assert "--keep-old" not in argv, "--keep-old is withdrawn (light pass 24): it rehashed every asset on disk and hid stale parts; use --parts <part,...> or --probes-only"
+    if "--probes-only" in argv:
+        found = sorted(f[5:-5] for f in os.listdir(BUILD) if f.startswith("part_probes@") and f.endswith(".json")) if os.path.isdir(BUILD) else []
+        assert found, "--probes-only: no build/light/part_probes@<state>.json fragment"
+        return found
+    if "--parts" not in argv:
+        return None
+    out = []
+    for p in argv[argv.index("--parts") + 1].replace(" ", ",").split(","):
+        if not p:
+            continue
+        p = "inst" if p == "instenc" or p.startswith("inst@") else p
+        assert p in PARTS, f"unknown bake part {p} (parts: {', '.join(PARTS)})"
+        if p not in out:
+            out.append(p)
+    assert out, "--parts: no part named"
+    return out
 
 
 def sha(path):
@@ -118,7 +155,6 @@ def encode_full(name, a, enc):
 def merge():
     """Assemble shop_se.lightmap.json from the per-part fragments of the bake."""
     lighting = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
-    old = json.load(open(META)) if os.path.exists(META) else {}
     bs = lighting["bakeSettings"]
     m = {"schema": "lightmap/0.1", "bake": lighting["bakes"][0],
          "generator": "world/blender/light_pass.py --bake-part <part> (one Blender process per part, world/blender/bake_all.sh) + world/blender/light_finalize.py",
@@ -128,10 +164,7 @@ def merge():
          "atlases": {}, "instances": {}, "timings_s": {}, "peakMemory_GB": {}}
     for part in PARTS:
         f = os.path.join(BUILD, f"part_{part}.json")
-        if not os.path.exists(f):
-            assert "--keep-old" in sys.argv, f"missing bake fragment {f}"
-            print("keeping the previous entries for", part)
-            continue
+        assert os.path.exists(f), f"missing bake fragment {f} (a partial bake: --parts <part,...> or --probes-only)"
         fr = json.load(open(f))
         for k, v in fr.items():
             if k in ("atlases", "timings_s", "instances"):
@@ -158,14 +191,12 @@ def merge():
                 m["peakMemory_GB"][part] = round(int(line.split()[0]) / 1e9, 2)
             if "peak memory footprint" in line:
                 m["peakMemory_GB"][part + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
-    if "--keep-old" in sys.argv:
-        for k in ("floorMask", "probes", "keyLight", "lineAO", "background", "instanceOrder", "instanceStates", "lineProbes"):
-            if k not in m and k in old:
-                m[k] = old[k]
-        for k in ("atlases", "instances"):
-            for kk, v in old.get(k, {}).items():
-                m[k].setdefault(kk, v)
-    # floor mask: lossless, exact (R oil, G wear, B litter since materials pass 1; until then B 0)
+    encode_floor_mask(m)
+    json.dump(m, open(META, "w"), separators=(",", ":"))
+
+
+def encode_floor_mask(m):
+    """Floor mask: lossless, exact (R oil, G wear, B litter since materials pass 1; until then B 0)."""
     src = os.path.join(BUILD, "shop_se.floor_mask.png")
     if os.path.exists(src):
         im = Image.open(src).convert("RGB")
@@ -176,49 +207,57 @@ def merge():
         assert (back == a).all(), "floor mask webp is not lossless"
         m.setdefault("floorMask", {})["encoding"] = "lossless webp (pass 4): R oil/dirt, G worn paths, B litter (materials pass 1)"
         m["floorMask"]["bytes"] = os.path.getsize(dst)
-    json.dump(m, open(META, "w"), separators=(",", ":"))
 
 
-def main():
-    if os.path.isdir(BUILD) and any(f.startswith("part_") for f in os.listdir(BUILD)):
-        merge()
-    m = json.load(open(META))
-    lighting = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
-    m["bakeId"] = m["bake"]["id"]
-    assert m["bakeId"] in [b["id"] for b in lighting["bakes"]], "bake id not defined in shop_se.json"
-    m["bakeRun"] = RUN
-    ids = list(m["instances"].keys()) + [m["atlases"]["shell"]["asset"]]
-    m["assets"] = {i: {"sha256": sha(os.path.join(ROOT, f"assets/env/{i}.glb"))} for i in ids}
-    if "background" in m:
-        # background layer (D014): hashes of the placed assets with a bg-atlas rect, from their
-        # manifest files (assets/mach, assets/prop), kept apart from `assets` so the env bake
-        # check (world/src/lit/bakeCheck.ts) does not wait for files it does not load
-        man = {a["id"]: a for a in json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"]}
-        used = sorted({p["asset"] for p in m["background"]["placements"].values()})
-        m["background"]["assets"] = {a: {"file": man[a]["file"], "sha256": sha(os.path.join(ROOT, man[a]["file"]))} for a in used}
-    enc = lighting["bakeSettings"].get("fileEncoding", {})
-    for k, a in m["atlases"].items():
-        if "rgbQuality" in enc and "--no-reencode" not in sys.argv:
-            encode_full(k, a, {**enc, **enc.get("perAtlas", {}).get(k, {})})
-            check_encoding(k, a, enc)
-        src = os.path.join(ROOT, a["file"])
-        png = os.path.join(BUILD, f"shop_se.{k}.lm.png")
-        low = a["file"].replace(".lm.webp", ".lm.low.webp")
-        a["fileLow"] = low
-        a["bytesLow"] = half(png if os.path.exists(png) else src, os.path.join(ROOT, low), enc.get("lowFactor", 2), enc.get("lowQuality", 88))
-        a["lowFactor"] = enc.get("lowFactor", 2)
-        a["bytes"] = os.path.getsize(src)
-    for st, rec in m.get("lineProbes", {}).items():
-        # bake 17: the line probe files are hashed as written (world/test/lineProbes.test.ts checks them)
-        f = os.path.join(ROOT, rec["file"])
-        rec["sha256"] = sha(f)
-        rec["bytes"] = os.path.getsize(f)
-        # the inputs the grid was baked from besides the env glbs (hashed above): the state's line
-        # layout, the tagged dressing and the proxy men; world/test/lineProbes.test.ts fails when one
-        # of them changes after the bake (stale probes)
-        rec["inputs"] = {p: sha(os.path.join(ROOT, p)) for p in (f"world/layout/magneto_{st}.json", "world/layout/dressing_se.json", "world/lighting/probe_men.json")}
-    m["haze"] = lighting["haze"]      # runtime-only parameter: the copy follows the lighting file
-    json.dump(m, open(META, "w"), separators=(",", ":"))
+def peak_memory(m, part):
+    """Peak memory of a part's processes from build/light/time_<process>.txt (/usr/bin/time -l)."""
+    procs = [part] + ([f[5:-4] for f in sorted(os.listdir(BUILD)) if f.startswith("time_inst") and f.endswith(".txt") and f[5:-4] != "inst"] if part == "inst" else [])
+    for pr in procs:
+        f = os.path.join(BUILD, f"time_{pr}.txt")
+        if not os.path.exists(f):
+            continue
+        for line in open(f):
+            if "maximum resident set size" in line:
+                m["peakMemory_GB"][pr] = round(int(line.split()[0]) / 1e9, 2)
+            if "peak memory footprint" in line:
+                m["peakMemory_GB"][pr + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
+
+
+def finish_atlas(k, a, enc, png_required=True):
+    """Re-encode one atlas from its lossless png, gate its encoding, write its first-view copy."""
+    if "rgbQuality" in enc and "--no-reencode" not in sys.argv:
+        encode_full(k, a, {**enc, **enc.get("perAtlas", {}).get(k, {})})
+        check_encoding(k, a, enc)
+    src = os.path.join(ROOT, a["file"])
+    png = os.path.join(BUILD, f"shop_se.{k}.lm.png")
+    assert os.path.exists(png) or not png_required, f"{k}: no lossless png {png} from this bake"
+    low = a["file"].replace(".lm.webp", ".lm.low.webp")
+    a["fileLow"] = low
+    a["bytesLow"] = half(png if os.path.exists(png) else src, os.path.join(ROOT, low), enc.get("lowFactor", 2), enc.get("lowQuality", 88))
+    a["lowFactor"] = enc.get("lowFactor", 2)
+    a["bytes"] = os.path.getsize(src)
+
+
+def finish_line_probes(st, rec):
+    """bake 17: the line probe files are hashed as written (world/test/lineProbes.test.ts checks
+    them), with the inputs the grid was baked from besides the env glbs: the state's line layout,
+    the tagged dressing and the proxy men (stale-probe test)."""
+    f = os.path.join(ROOT, rec["file"])
+    rec["sha256"] = sha(f)
+    rec["bytes"] = os.path.getsize(f)
+    rec["inputs"] = {p: sha(os.path.join(ROOT, p)) for p in (f"world/layout/magneto_{st}.json", "world/layout/dressing_se.json", "world/lighting/probe_men.json")}
+
+
+def background_assets(m):
+    """Background layer (D014): hashes of the placed assets with a bg-atlas rect, from their
+    manifest files (assets/mach, assets/prop), kept apart from `assets` so the env bake check
+    (world/src/lit/bakeCheck.ts) does not wait for files it does not load."""
+    man = {a["id"]: a for a in json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"]}
+    used = sorted({p["asset"] for p in m["background"]["placements"].values()})
+    m["background"]["assets"] = {a: {"file": man[a]["file"], "sha256": sha(os.path.join(ROOT, man[a]["file"]))} for a in used}
+
+
+def dominant_direction():
     p = json.load(open(PROBES))
     dom = np.array(p["dominantLobe"]["data"] if "dominantLobe" in p else p["dominant"]["data"]).reshape(-1, 6)
     if "dominant" in p and isinstance(p["dominant"], dict):
@@ -228,7 +267,84 @@ def main():
     p["directionConvention"] = "towards the light"
     p["dominantDirectionLayout"] = "per probe x, y, z, w: unit vector TOWARDS the light in the world frame (frame above); w = Rec.709 luminance of the dominant lobe Ld (E/pi units, see dominantLobe)"
     json.dump(p, open(PROBES, "w"), separators=(",", ":"))
+
+
+def partial(parts):
+    """Light pass 24 (D122 ruling 1a): write exactly the records of the parts baked, nothing else."""
+    import datetime
+    m = json.load(open(META))
+    lighting = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
+    enc = lighting["bakeSettings"].get("fileEncoding", {})
+    touched = {"atlases": [], "lineProbes": [], "records": []}
+    for part in parts:
+        f = os.path.join(BUILD, f"part_{part}.json")
+        assert os.path.exists(f), f"missing bake fragment {f}"
+        fr = json.load(open(f))
+        if part == "inst":
+            assert fr.get("atlases", {}).get("inst", {}).get("encodedBy") != "instenc", "part_inst.json is not encoded yet: run bake part instenc first"
+        for k, v in fr.items():
+            if k == "atlases":
+                m["atlases"].update(v)
+                touched["atlases"] += list(v)
+            elif k == "timings_s":
+                m["timings_s"].update(v)
+            elif k == "lineProbes":
+                m.setdefault("lineProbes", {}).update(v)
+                touched["lineProbes"] += list(v)
+            else:
+                m[k] = v
+                touched["records"].append(k)
+        peak_memory(m, part)
+    for k in touched["atlases"]:
+        finish_atlas(k, m["atlases"][k], enc)
+    if "inst" in parts:
+        for i in m["instances"]:
+            m["assets"][i] = {"sha256": sha(os.path.join(ROOT, f"assets/env/{i}.glb"))}
+    if "shell" in parts:
+        i = m["atlases"]["shell"]["asset"]
+        m["assets"][i] = {"sha256": sha(os.path.join(ROOT, f"assets/env/{i}.glb"))}
+    if "bg" in parts:
+        background_assets(m)
+    if "floor" in parts:
+        encode_floor_mask(m)
+    for st in touched["lineProbes"]:
+        finish_line_probes(st, m["lineProbes"][st])
+    m.setdefault("partialBakes", []).append({
+        "run": RUN if "--run" in sys.argv else "partial-" + datetime.date.today().isoformat(), "parts": parts,
+        "records": sorted(set(touched["records"])), "atlases": touched["atlases"], "lineProbes": touched["lineProbes"],
+        "rule": "light_finalize.py --parts: only these parts' records were replaced and only the hashes their bake addressed were recomputed; every other record is as the previous run left it"})
+    json.dump(m, open(META, "w"), separators=(",", ":"))
+    if "probes" in parts:
+        dominant_direction()
+    print("partial finalize:", parts, "atlases", {k: (m["atlases"][k]["bytes"], m["atlases"][k]["bytesLow"]) for k in touched["atlases"]}, "lineProbes", touched["lineProbes"])
+
+
+def main():
+    parts = partial_parts(sys.argv)
+    if parts is not None:
+        return partial(parts)
+    if os.path.isdir(BUILD) and any(f.startswith("part_") for f in os.listdir(BUILD)):
+        merge()
+    m = json.load(open(META))
+    lighting = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
+    m["bakeId"] = m["bake"]["id"]
+    assert m["bakeId"] in [b["id"] for b in lighting["bakes"]], "bake id not defined in shop_se.json"
+    m["bakeRun"] = RUN
+    m.pop("partialBakes", None)     # a full finalize supersedes every partial run
+    ids = list(m["instances"].keys()) + [m["atlases"]["shell"]["asset"]]
+    m["assets"] = {i: {"sha256": sha(os.path.join(ROOT, f"assets/env/{i}.glb"))} for i in ids}
+    if "background" in m:
+        background_assets(m)
+    enc = lighting["bakeSettings"].get("fileEncoding", {})
+    for k, a in m["atlases"].items():
+        finish_atlas(k, a, enc, png_required=False)
+    for st, rec in m.get("lineProbes", {}).items():
+        finish_line_probes(st, rec)
+    m["haze"] = lighting["haze"]      # runtime-only parameter: the copy follows the lighting file
+    json.dump(m, open(META, "w"), separators=(",", ":"))
+    dominant_direction()
     print("bakeId", m["bakeId"], "assets", len(m["assets"]), {k: (a["bytes"], a["bytesLow"]) for k, a in m["atlases"].items()})
 
 
-main()
+if __name__ == "__main__":
+    main()
