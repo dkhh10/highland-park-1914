@@ -707,7 +707,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.metalness = 0;
     // Fade-in (see FarCrowdMaterial): per object, from mesh.userData.appear.
     this.opacityNode = L.uniform(1).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.appear as number | undefined) ?? 1);
-    this.alphaTestNode = dissolveRank();
+    if (NearCrowdMaterial.dissolveOn) this.alphaTestNode = dissolveRank();
     const { colour, shown } = lookNodes(look, this.row, false);
     // crowd r13: cloth atlas (folds, construction lines, tone break; world/src/garmentDetail.ts) at uv2.
     const regionN = L.int(L.uv().x.mul(N_REGIONS).floor());
@@ -739,12 +739,23 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
       this.aoNode = sk.ao;
       this.eyeSpecAO = sk.specAO;
     }
+    // TEMP r28 diagnosis switches
+    const r28 = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "");
+    if (r28.get("r28nrm") === "0") this.normalNode = null;
+    if (r28.get("r28ao") === "0") this.aoNode = null;
+    if (r28.get("r28rough") === "1") this.roughnessNode = L.float(1);
+    if (r28.get("r28shside") === "back") this.shadowSide = THREE.BackSide;
+    if (r28.get("r28shside") === "front") this.shadowSide = THREE.FrontSide;
+    if (r28.get("r28shside") === "double") this.shadowSide = THREE.DoubleSide;
     this.shown = shown;
     // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
     this.userData.hpOccSelf = this.row;
   }
+  /** TEMP r28 diagnosis: the near dissolve off with ?dissolve=0. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static dissolveOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("dissolve") !== "0";
   /** Garment weave detail on (diagnosis switch). */
-  static detailOn = true;
+  static detailOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("r28det") !== "0";
   /** crowd r13: cloth atlas (fold and seam normals, tone) on (diagnosis switch; off with ?clothatlas=0). */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static atlasOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("clothatlas") !== "0";
