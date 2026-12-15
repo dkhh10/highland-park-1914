@@ -123,9 +123,10 @@ async function main() {
       wearT = Math.min(Math.max(wearT * (sn * FM.strands.amp + FM.strands.low), 0), 1);
     }
     const oil = oilT, wear = wearT;
-    const od = oil * FM.oilDarken;
+    const FT_ = LOADED.slots.get(slot)?.floorTerms;
+    const od = oil * (FT_?.oilDarken ?? FM.oilDarken);
     r = r + (r * 0.25 - r) * od; g = g + (g * 0.22 - g) * od; b = b + (b * 0.2 - b) * od;
-    const wl = wear * FM.wearLighten;
+    const wl = wear * (FT_?.wearLighten ?? FM.wearLighten);
     r = 1 - (1 - r) * (1 - wl * 0.55); g = 1 - (1 - g) * (1 - wl * 0.5); b = 1 - (1 - b) * (1 - wl * 0.45);
     if (FM.dust) {
       const D = FM.dust;

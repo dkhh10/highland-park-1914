@@ -25,7 +25,7 @@
     "normal": "assets/tex/mat.env.wood_plank.normal.webp",
     "orm": "assets/tex/mat.env.wood_plank.orm.webp"
    },
-   "bytes": 88618
+   "bytes": 94084
   },
   {
    "id": "mat.env.steel_dark",
@@ -181,7 +181,7 @@
     "normal": "assets/tex/mat.env.canvas.normal.webp",
     "orm": "assets/tex/mat.env.canvas.orm.webp"
    },
-   "bytes": 8244
+   "bytes": 11904
   },
   {
    "id": "mat.env.canvas_dark",
@@ -193,7 +193,7 @@
     "normal": "assets/tex/mat.env.canvas_dark.normal.webp",
     "orm": "assets/tex/mat.env.canvas_dark.orm.webp"
    },
-   "bytes": 5334
+   "bytes": 6122
   },
   {
    "id": "mat.mach.cast_iron",
@@ -269,15 +269,15 @@
   },
   {
    "id": "mat.mach.oiled_wood",
-   "srcPx": 512,
+   "srcPx": 1024,
    "shipPx": 512,
-   "tile_m": 0.5,
+   "tile_m": 1.0,
    "files": {
     "albedo": "assets/tex/mat.mach.oiled_wood.albedo.webp",
     "normal": "assets/tex/mat.mach.oiled_wood.normal.webp",
     "orm": "assets/tex/mat.mach.oiled_wood.orm.webp"
    },
-   "bytes": 108002
+   "bytes": 118278
   },
   {
    "id": "mat.mach.sheet_steel",
@@ -301,7 +301,7 @@
     "normal": "assets/tex/mat.mach.canvas_belt.normal.webp",
     "orm": "assets/tex/mat.mach.canvas_belt.orm.webp"
    },
-   "bytes": 29356
+   "bytes": 30898
   },
   {
    "id": "mat.johnr.timber",
@@ -328,7 +328,7 @@
    "bytes": 99222
   }
  ],
- "totalBytes": 1791796,
+ "totalBytes": 1813528,
  "detail": [
   {
    "id": "tex.cloth.woven",

@@ -204,7 +204,24 @@ def woodPlank(p, R, rng, tile):
         pt = col(p.get("patchColor", p["colors"][0]))
         base = lerp(base, pt * (0.85 + 0.3 * grain)[..., None], (patch * 0.8)[..., None])
     stain = smooth(0.55, 0.8, fbm(rng, R, 14, 5))
-    oil = np.clip(stain * 0.85 * (1 - 0.6 * patch) + joint * 0.5 + nails * 0.6, 0, 1)
+    oil = np.clip(stain * p.get("cloudStain", 0.85) * (1 - 0.6 * patch) + joint * 0.5 + nails * 0.6, 0, 1)
+    # materials pass 23 (QA round 12): oil goes into a plank floor along its structure, not in
+    # clouds: it wicks into the board edges from the seams and butt joints (seamWick_m deep), soaks
+    # the open latewood of the grain (grainOil: fine stripes along the boards), and the crown of each
+    # board, cupped up and scuffed by boots, keeps less of it (crownWear). Draws come after every
+    # older draw, so the older layers are unchanged.
+    sw = p.get("seamWick_m", 0.0)
+    if sw:
+        wick = np.exp(-np.minimum(ev, eu) / sw)
+        oil = np.clip(oil + p.get("seamWickOil", 0.4) * wick * (0.7 + 0.6 * fbm(rng, R, 24, 3, aspect=10.0)), 0, 1)
+    go = p.get("grainOil", 0.0)
+    if go:
+        late = smooth(0.55, 0.75, fbm(rng, R, 160, 3, aspect=40.0))
+        oil = np.clip(oil + go * late * (1 - oil), 0, 1)
+    cw = p.get("crownWear", 0.0)
+    if cw:
+        crown = np.sin(np.clip(fv, 0, 1) * math.pi) ** 2 * smooth(0.35, 0.75, fbm(rng, R, 8, 4, aspect=6.0))
+        oil = np.clip(oil * (1 - cw * crown), 0, 1)
     nd = p.get("drips_per_m2", 0)
     if nd:
         drip = np.zeros_like(U)
@@ -225,7 +242,85 @@ def woodPlank(p, R, rng, tile):
     return alb, None, h, rough, np.zeros_like(h)
 
 
+def sawnBoards(p, R, rng, tile):
+    """Materials pass 23 (QA round 12: the W04 rack top read as modern plywood): period sawn boards
+    in place of the rotary-veneer figure of woodGrain. Boards run along U (box-projected UV0: the
+    long faces of a board built along its local X); widths from p['boards_m'] (summing to the tile).
+    Per board: its own tone, ring spacing and a slow sweep of the rings (flat-sawn boards show long,
+    narrow arches; quarter-sawn ones near-straight lines); straight-grain latewood stripes; a few
+    knots with the grain deflected round them; circular-saw arcs across the face (left on sawn
+    stock, half planed off a handled top: sawMarks); seams between boards packed with dirt; oil
+    and grime soaked in from the board edges and into the latewood, and handled patches."""
+    widths = np.array(p["boards_m"], np.float32)
+    edges = np.concatenate([[0.0], np.cumsum(widths)]) / widths.sum() * tile
+    nb = len(widths)
+    u = (np.arange(R, dtype=np.float32) + 0.5) / R * tile
+    v = (np.arange(R, dtype=np.float32) + 0.5) / R * tile
+    V, U = np.meshgrid(v, u, indexing="ij")
+    bi = np.clip(np.searchsorted(edges, v, side="right") - 1, 0, nb - 1)
+    B = np.broadcast_to(bi[:, None], (R, R))
+    v0, v1 = edges[bi][:, None], edges[bi + 1][:, None]
+    fv = (V - v0) / (v1 - v0)
+    ev = np.minimum(V - v0, v1 - V)                          # metres to the nearest seam
+    tone = rng.random(nb).astype(np.float32)[B]
+    ringPitch = (p["ringPitch_m"][0] + (p["ringPitch_m"][1] - p["ringPitch_m"][0]) * rng.random(nb).astype(np.float32))[B]
+    # flat-sawn sweep: ring index changes slowly along the board (period = tile, so it tiles)
+    amp = (rng.random(nb).astype(np.float32) ** 2 * p.get("sweep_m", 0.02))[B]
+    ph = (rng.random(nb).astype(np.float32) * 2 * math.pi)[B]
+    warp = fbm(rng, R, 6, 4, aspect=8.0)
+    knot_d = np.ones((R, R), np.float32)
+    defl = np.zeros((R, R), np.float32)
+    for _ in range(int(p.get("knots", 2))):
+        kb = int(rng.integers(0, nb))
+        ku = float(rng.random() * tile)
+        kv = float(edges[kb] + (0.3 + 0.4 * rng.random()) * (edges[kb + 1] - edges[kb]))
+        kr = 0.006 + 0.012 * float(rng.random())
+        du = (U - ku + tile / 2) % tile - tile / 2
+        dv = V - kv
+        d = np.sqrt((du / 2.2) ** 2 + dv ** 2) / kr              # elongated along the grain
+        knot_d = np.minimum(knot_d, np.clip(d / 4.0, 0, 1))
+        defl += kr * 1.2 * np.exp(-(du / (kr * 6)) ** 2) * np.sign(dv) * np.exp(-np.abs(dv) / (kr * 2.5)) * (B == kb)
+    # growth rings are irregular: the stripe phase wanders across the board (irr) as well as along it
+    irr = fbm(rng, R, 40, 4, aspect=25.0)
+    ring = (V - v0) + amp * np.sin(2 * math.pi * U / tile + ph) + (warp - 0.5) * 0.004 + (irr - 0.5) * p.get("ringIrr_m", 0.02) + defl
+    late = smooth(0.55, 0.85, 0.5 + 0.5 * np.sin(2 * math.pi * ring / ringPitch))
+    late *= 0.75 + 0.5 * fbm(rng, R, 48, 3, aspect=20.0)          # latewood strength varies along
+    fibre = fbm(rng, R, 192, 2, aspect=30.0)                        # fine fibre streaks
+    c0, c1 = col(p["colors"][0]), col(p["colors"][1])
+    ts = p.get("toneSpread", 0.25)
+    base = lerp(c0, c1, np.clip(late * 0.85 + (fibre - 0.5) * 0.3, 0, 1)[..., None])
+    base *= (1 - ts / 2 + ts * tone)[..., None]
+    knot = 1 - smooth(0.15, 0.3, knot_d)
+    base = lerp(base, col(p["colors"][1]) * 0.55, (knot * 0.9)[..., None])
+    # circular-saw arcs: a blade of radius sawR_m fed along U, one arc every sawPitch_m of feed
+    sawR, sawP = p.get("sawR_m", 0.3), p.get("sawPitch_m", 0.004)
+    cvo = (rng.random(nb).astype(np.float32) - 0.5)[B] * 0.2
+    arc = U + sawR - np.sqrt(np.maximum(sawR ** 2 - (V - v0 - (v1 - v0) / 2 + cvo) ** 2, 0))
+    saw = 0.5 + 0.5 * np.sin(2 * math.pi * arc / sawP + fbm(rng, R, 12, 3) * 3)
+    sawAmt = p.get("sawMarks", 0.5) * (0.6 + 0.8 * fbm(rng, R, 5, 3))
+    base *= (1 - 0.14 * sawAmt * saw)[..., None]
+    # seams, edge soak, latewood dirt, handled patches
+    seam = 1 - smooth(p.get("seam_m", 0.0008) * 0.5, p.get("seam_m", 0.0008) * 1.8, ev)
+    oil = p.get("edgeOil", 0.5) * np.exp(-ev / p.get("edgeOil_m", 0.01))
+    oil = np.maximum(oil, p.get("grainDirt", 0.3) * late)
+    oil = np.clip(oil + p.get("handled", 0.4) * smooth(0.5, 0.85, fbm(rng, R, 5, 5, aspect=3.0)), 0, 1)
+    alb = lerp(base, col(p["oil"]), (oil * 0.8)[..., None])
+    alb = lerp(alb, col([0.03, 0.026, 0.022]), (seam * 0.85)[..., None])
+    nails = np.zeros((R, R), np.float32)
+    for k in range(nb):
+        for uu in rng.random(2) * tile:
+            d2 = ((U - uu) / 0.003) ** 2 + ((V - (edges[k] + edges[k + 1]) / 2) / 0.003) ** 2
+            nails = np.maximum(nails, np.exp(-d2))
+    alb = lerp(alb, col([0.05, 0.045, 0.04]), (nails * 0.8)[..., None])
+    h = late * 0.0003 + (fibre - 0.5) * 0.0001 + saw * sawAmt * 0.00025 - seam * 0.002 - knot * 0.0002 - nails * 0.0005 + (tone - 0.5) * 0.0004
+    r0, r1 = p["roughness"]
+    rough = lerp(r1, r0, oil) + (fibre - 0.5) * 0.06 + seam * 0.1
+    return alb, None, h, rough, np.zeros_like(h)
+
+
 def woodGrain(p, R, rng, tile):
+    if p.get("cut") == "sawn":
+        return sawnBoards(p, R, rng, tile)
     grain = fbm(rng, R, 24, 5, aspect=12.0)
     rings = 0.5 + 0.5 * np.sin(grain * 40)
     base = lerp(col(p["colors"][0]), col(p["colors"][1]), rings[..., None])
@@ -449,6 +544,8 @@ def canvas(p, R, rng, tile):
     weave = lerp(wu, wv, checker)
     if p["weave_m"] / (tile / R) < 3:
         weave = np.full((R, R), 0.5, np.float32)        # pass 5: unresolved at the larger tile: its mean
+    if p.get("cloth23"):
+        return canvas23(p, R, rng, tile, weave)
     if p.get("stains") == "hung":
         # pass 5 (critic round 06: the tarpaulins read as green camouflage): a hung sheet greys
         # evenly with soot, with long water and oil runs and soft hanging folds; no blotches. No
@@ -469,6 +566,80 @@ def canvas(p, R, rng, tile):
     h = weave * 0.0004
     r0, r1 = p["roughness"]
     return alb, None, h, lerp(r0, r1, weave), np.zeros_like(h)
+
+
+def canvas23(p, R, rng, tile, weave):
+    """Materials pass 23 (QA round 12: hanging cloths at W03 and W10 smeared and low-resolution).
+    The old maps held only soft blobs a few to 40 cm across (5 kB albedo for a 2 m tile), so at any
+    distance they read as a blurred photo of cloth. What makes cotton duck read as cloth from a few
+    metres is fine, sharp, directional structure: slubs (thick and thin places in the yarn) as short
+    streaks along warp and weft, the plain weave where the texel resolves it, sewn seams between the
+    loom-width strips a tarpaulin or sheet is made of, and stains with hard tide lines where water
+    or oil dried. Columns of the map = U = across a hung sheet (box-projected vertical faces: u
+    horizontal, v height); rows = V = down it."""
+    U, V = np.meshgrid((np.arange(R) + 0.5) / R * tile, (np.arange(R) + 0.5) / R * tile)
+    px = tile / R
+    # slubs: short thick or thin places along the warp (rows) and the weft (columns)
+    wid, ln = p.get("slub_m", 0.008), p.get("slubLen_m", 0.08)        # streak width (>= ~2 shipped texels) and length
+    sw = fbm(rng, R, max(1, int(round(tile / ln))), 2, aspect=wid / ln)   # warp streaks, long down the cloth
+    sf = fbm(rng, R, max(1, int(round(tile / wid))), 2, aspect=ln / wid)  # weft streaks, long across
+    slub = (sw - 0.5) * 0.6 + (sf - 0.5) * 0.4
+    tex = 1 + p.get("slub", 0.12) * slub * 2 + p.get("weaveAmp", 0.06) * (weave - 0.5) * 2
+    # dirt: an even soot film, darker toward the seams and hems where it is handled and folded
+    soft = fbm(rng, R, 3, 5)
+    dirt = np.clip(p.get("dirtBase", 0.35) + 0.25 * (soft - 0.5), 0, 1)
+    seam = np.zeros((R, R), np.float32)
+    pw = p.get("panel_m", 0)
+    if pw:
+        n = max(1, int(round(tile / pw)))
+        pw = tile / n
+        du = np.abs(((U + pw / 2) % pw) - pw / 2)                     # metres to the nearest seam
+        sw_ = p.get("seamWidth_m", 0.025)
+        seam = 1 - smooth(sw_ * 0.45, sw_ * 0.55, du)                  # the doubled flat-felled band
+        stitch = np.zeros((R, R), np.float32)
+        for off in (-0.35 * sw_, 0.35 * sw_):
+            d_ = np.abs(du - abs(off))
+            st_ = 1 - smooth(0.0, 1.5 * px, d_)
+            dash = (np.sin(V / 0.004 * 2 * math.pi) > -0.3).astype(np.float32)     # 4 mm stitches
+            stitch = np.maximum(stitch, st_ * dash)
+        dirt = np.clip(dirt + 0.12 * seam + 0.15 * np.exp(-du / 0.05), 0, 1)
+    else:
+        stitch = np.zeros((R, R), np.float32)
+    # hard-edged stains: a few tide-line rings (dried water and oil), irregular outlines
+    tide = np.zeros((R, R), np.float32)
+    body = np.zeros((R, R), np.float32)
+    for _ in range(int(p.get("tides", 0))):
+        cx, cy = float(rng.random() * tile), float(rng.random() * tile)
+        r0 = tile * (0.03 + 0.09 * float(rng.random()))
+        dx = (U - cx + tile / 2) % tile - tile / 2
+        dy = ((V - cy + tile / 2) % tile - tile / 2) * (0.6 if p.get("stains") == "hung" else 1.0)   # runs: taller than wide
+        wob = (fbm(rng, R, 6, 4) - 0.5) * 1.2
+        d = np.sqrt(dx * dx + dy * dy) / r0 + wob
+        body = np.maximum(body, (1 - smooth(0.9, 1.0, d)) * (0.4 + 0.4 * float(rng.random())))
+        tide = np.maximum(tide, np.exp(-((d - 0.97) / 0.035) ** 2))
+    dirt = np.clip(dirt + p.get("stainBody", 0.12) * body + p.get("stainRim", 0.2) * tide, 0, 1)
+    if p.get("stains") == "hung":
+        runs = smooth(0.6, 0.85, fbm(rng, R, 10, 4, aspect=0.05))      # thinner, crisper runs than pass 5
+        dirt = np.clip(dirt + 0.25 * runs, 0, 1)
+    alb = lerp(col(p["color"]), col(p["dirt"]), dirt[..., None]) * tex[..., None]
+    alb = lerp(alb, col(p["dirt"]) * 0.8, (stitch * 0.5)[..., None])
+    # folds: in the normal map (a hung sheet's folds are lit by the scene, not painted into the
+    # albedo); only a trace of grime in the hollows
+    nf = p.get("folds", 0)
+    if nf:
+        fold = 0.5 + 0.5 * np.sin(U / tile * 2 * math.pi * nf + fbm(rng, R, 3, 3)[0][None, :] * 4)
+        alb *= (0.97 + 0.03 * fold)[..., None]
+    else:
+        fold = fbm(rng, R, 3, 3, aspect=0.2)
+    # slub relief only where the map is fine enough to carry it (small cloths); on the 2 m hung tiles
+    # it is below the shipped texel and only added noise to the cavity channel
+    h = weave * 0.0003 + (sw - 0.5) * 0.0003 * p.get("slubRelief", 1.0) + seam * 0.0012 + fold * p.get("foldDepth_m", 0.004)
+    r0, r1 = p["roughness"]
+    # roughness: the weave's own variation only where the weave is resolved (p weaveAmp > 0.08);
+    # elsewhere its mean, so the ORM map carries no unresolved noise (bytes before the first view)
+    wr = weave if p.get("weaveAmp", 0.06) > 0.08 else np.full_like(weave, 0.5)
+    rough = lerp(r0, r1, wr) - 0.08 * body * (p.get("oilyStains", 0.0))
+    return alb, None, h, rough, np.zeros_like(h)
 
 
 def glassWired(p, R, rng, tile):
