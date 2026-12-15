@@ -10,7 +10,7 @@ import { HAL_S, REPRO_S, blurFetches, blurSteps, filter1d, gaussianNodeCoefficie
 
 const C = photoConstants();
 /** Light pass 29: every reproduction sigma in the params (media and pages). */
-const SIGMAS = [...Object.values(params.reproductionBlur.byMedium), ...Object.values(params.reproductionBlur.byPage)].map((e) => e.sigma_w);
+const SIGMAS = [...Object.values(params.reproductionBlur.byMedium), ...Object.values(params.reproductionBlur.byPage), params.reproductionBlur.freeCameras].map((e) => e.sigma_w);
 const WIDTHS = [960, 1280, 1600, 1920, 2560, 3840];
 
 /** Deterministic test signal: noise, hard steps and a few bright spikes (windows, lamps). */
@@ -39,7 +39,7 @@ describe("photo1914 blur kernels (light pass 19)", () => {
       for (const [S, step] of [...steps.map((s) => [REPRO_S, s.repro] as const), [HAL_S, steps[0].hal] as const]) {
         const { lo, w } = texelWeights(S, step);
         expect(w.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 14);
-        expect(lo).toBe(-(w.length - 1) / 2);
+        expect(lo + (w.length - 1) / 2).toBe(0); // symmetric (sigma 0: one texel at 0)
         for (let j = 0; j < w.length; j++) expect(w[j]).toBeCloseTo(w[w.length - 1 - j], 14);
       }
     }

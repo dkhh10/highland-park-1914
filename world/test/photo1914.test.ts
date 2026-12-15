@@ -14,7 +14,7 @@ describe("photo1914 pass constants", () => {
   const C = photoConstants();
   it("equal the params file", () => {
     expect(C.ortho).toEqual(params.orthochromaticResponse.weights_linearRGB);
-    expect(C.reproSigma_w).toBe(params.reproductionBlur.byMedium[params.printStage.default as "photographicPrint"].sigma_w);
+    expect(C.reproSigma_w).toBe(params.reproductionBlur.freeCameras.sigma_w);
     expect(C.vignetteStrength).toBe(params.vignette.strength);
     expect(C.vignettePower).toBe(params.vignette.power);
     expect(C.halationThreshold).toBeCloseTo(params.halation.threshold_rel * params.negative.midIn, 12);
@@ -41,7 +41,7 @@ describe("photo1914 pass constants", () => {
   });
 
   it("covers every step of the params' order", () => {
-    expect(params.order).toEqual(["orthochromaticResponse", "timeExposure", "vignette", "halation", "exposure", "negative", "paper", "grain", "reproductionBlur", "printStage", "printTone"]);
+    expect(params.order).toEqual(["orthochromaticResponse", "vignette", "halation", "exposure", "negative", "paper", "grain", "reproductionBlur", "printStage", "printTone"]);
   });
 
   it("print stage: medium by the matched camera's photograph, the print's range onto the reproduction", () => {

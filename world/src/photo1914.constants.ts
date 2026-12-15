@@ -170,24 +170,13 @@ export function printMediumFor(photoFile: string | null | undefined, p = PHOTO_P
  * Light pass 29 (D153 ruling 1): sigma (fraction of the image width) of the reproduction blur of
  * the photograph a view is compared with: the page's own entry (reproductionBlur.byPage, keyed by
  * the photo file's page prefix like printStage.paperBlackByPage), else its medium's
- * (reproductionBlur.byMedium through printMediumFor; a free camera takes printStage.default).
+ * (reproductionBlur.byMedium through printMediumFor). A view with no photograph (free and tour
+ * cameras) has no reproduction: reproductionBlur.freeCameras (zero).
  */
 export function reproSigmaFor(photoFile: string | null | undefined, p = PHOTO_PARAMS): number {
-  const name = (photoFile ?? "").split("/").pop() ?? "";
+  if (!photoFile) return p.reproductionBlur.freeCameras.sigma_w;
+  const name = photoFile.split("/").pop() ?? "";
   for (const [prefix, e] of Object.entries(p.reproductionBlur.byPage as Record<string, { sigma_w: number }>)) if (name.startsWith(prefix)) return e.sigma_w;
   return p.reproductionBlur.byMedium[printMediumFor(photoFile, p)].sigma_w;
-}
-/**
- * Light pass 29 (D153 ruling 2): the time exposure of a matched camera whose plate is a daylight
- * time exposure (photo1914.params.json timeExposure.plates), else null (flash plates, free views).
- */
-export function timeExposureFor(cameraId: string | null | undefined, p = PHOTO_PARAMS): { exposure_s: number; subframes: number } | null {
-  const t = p.timeExposure;
-  if (!cameraId || !(cameraId in t.plates)) return null;
-  return { exposure_s: t.exposure_s, subframes: t.subframes };
-}
-/** Display-time offset (ms) of sub-frame i of n over an exposure of T seconds opened at t (timeExposure.formula). */
-export function subframeOffsetMs(i: number, n: number, exposure_s: number): number {
-  return ((i + 0.5) / n) * exposure_s * 1000;
 }
 

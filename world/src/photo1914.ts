@@ -9,9 +9,7 @@
 //    x = L * exposure, x / (1 + x / 4) * 1.25, sRGB. The near-field median (screen x 0.15-0.85,
 //    y 0.5-0.95) is still measured in the readback and reported as key.colour, for diagnosis only.
 //  - "1914 photo" mode, light pass 15 (D080): the period process chain of
-//    world/src/photo1914.params.json, in its `order`: orthochromatic weights, time exposure
-//    (light pass 29: a paused still on a daylight time-exposure plate is the mean of sub-frames
-//    over the exposure, in the linear luminance; beginTimeExposure), vignette 1 - s r^p, halation
+//    world/src/photo1914.params.json, in its `order`: orthochromatic weights, vignette 1 - s r^p, halation
 //    of a backed plate (threshold x midIn on the exposed value, gaussian radius_w), exposure,
 //    negative (toe, straight line of slope gamma, shoulder), paper (the frame's negative density
 //    range fitted onto the paper's exposure scale, toe at the highlight end, abrupt maximum black),
@@ -150,26 +148,6 @@ export class PostPass {
     return q;
   }
 
-  /** Light pass 29: the measurement pass of a time exposure, on the mean luminance (photo mode only). */
-  private keyQuadTexp(): THREE.QuadMesh {
-    if (this.keyTexp) return this.keyTexp;
-    const res = this.texpRes!;
-    const C0 = this.C;
-    const keyMat = new THREE.MeshBasicNodeMaterial();
-    keyMat.colorNode = Fn(() => {
-      const s = screenUV;
-      const asp = vec2(this.aspect, 1);
-      const rr = s.sub(0.5).mul(asp).length().div(asp.mul(0.5).length());
-      const vig = float(1).sub(pow(rr, C0.vignettePower).mul(C0.vignetteStrength));
-      const lum: N = res.sum.r.mul(res.scale);
-      const encO = clamp(log2(max(lum.mul(vig), 1e-6)).add(20).div(24), 1 / 255, 1);
-      return vec4(0, encO, 0, 1);
-    })();
-    this.keyTexp = new THREE.QuadMesh(keyMat);
-    return this.keyTexp;
-  }
-  private keyTexp: THREE.QuadMesh | null = null;
-
   /**
    * Screen-space ambient occlusion (GTAO, high tier) from the scene pass's own depth (normals
    * reconstructed from depth, no second scene pass, so no extra draw calls), multiplied into
@@ -295,102 +273,10 @@ export class PostPass {
     })();
   }
 
-  /** Chains built so far (live and time exposure): their kernels follow the width and the photograph's sigma. */
+  /** Chains built so far: their kernels follow the width and the photograph's sigma. */
   private readonly chainNodes = new Set<PhotoBlurNode>();
   /** Light pass 29: sigma (fraction of the width) of the reproduction blur of the photograph in use (setPhoto). */
   reproSigma_w: number = reproSigmaFor(null);
-
-  // ------------------------------------------------------------ time exposure (light pass 29)
-  //
-  // D153 ruling 2: a still on a matched camera whose plate is a daylight time exposure integrates
-  // the display over the exposure (photo1914.params.json timeExposure). World draws sub-frame i at
-  // its display time t + (i + 1/2) T / n, one per animation frame; this pass adds the frame's
-  // orthochromatic luminance (after GTAO, before anything else of the chain) to a float sum and
-  // prints the mean through the same chain. Nothing here exists until the first time exposure
-  // begins: the running view never builds it (D093 item 4).
-  private texp: { n: number; i: number; cur: number } | null = null;
-  private texpRes: { rts: [THREE.RenderTarget, THREE.RenderTarget]; prev: N; keep: N; sum: N; scale: N; steps: Map<boolean, THREE.QuadMesh>; output: N | null; chain: PhotoBlurNode | null } | null = null;
-
-  /** The time exposure in progress or done (sub-frames drawn of n), null when none. */
-  get timeExposure(): { n: number; i: number } | null {
-    return this.texp ? { n: this.texp.n, i: this.texp.i } : null;
-  }
-
-  /** Starts (or restarts) a time exposure of n sub-frames; the first is drawn in the next render(). */
-  beginTimeExposure(n: number): void {
-    if (!this.texpRes) {
-      const rt = (name: string) => {
-        const t = new THREE.RenderTarget(1, 1, { type: THREE.FloatType, depthBuffer: false });
-        t.texture.name = name;
-        return t;
-      };
-      const rts: [THREE.RenderTarget, THREE.RenderTarget] = [rt("Photo1914.exposureSumA"), rt("Photo1914.exposureSumB")];
-      this.texpRes = { rts, prev: texture(rts[0].texture), keep: uniform(0), sum: texture(rts[0].texture), scale: uniform(1), steps: new Map(), output: null, chain: null };
-    }
-    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
-    for (const t of this.texpRes.rts) if (t.width !== size.x || t.height !== size.y) t.setSize(size.x, size.y);
-    this.texp = { n: Math.max(1, Math.round(n)), i: 0, cur: 0 };
-    this.applyOutput();
-    this.remeasure();
-  }
-
-  /** Ends the time exposure (the view moved, the sim runs, another camera or mode): the live chain again, the sums released. */
-  endTimeExposure(): void {
-    if (!this.texp) return;
-    this.texp = null;
-    if (this.texpRes) {
-      for (const t of this.texpRes.rts) t.setSize(1, 1);
-      this.texpRes.chain?.release();
-    }
-    this.applyOutput();
-    this.remeasure();
-  }
-
-  /** One sub-frame: renders the scene pass (through the step quad) and adds its luminance to the sum. */
-  private stepQuad(gtao: boolean): THREE.QuadMesh {
-    const res = this.texpRes!;
-    const hit = res.steps.get(gtao);
-    if (hit) return hit;
-    const colour: N = this.colour;
-    const lin: N = gtao ? colour.rgb.mul(mix(float(1), this.aoFactor(), colour.a.clamp(0, 1))) : colour.rgb;
-    const ortho = vec3(...this.C.ortho);
-    const mat = new THREE.MeshBasicNodeMaterial();
-    mat.colorNode = Fn(() => vec4(res.prev.r.mul(res.keep).add(dot(lin, ortho)), 0, 0, 1))();
-    mat.name = "Photo1914_exposureStep";
-    const q = new THREE.QuadMesh(mat);
-    q.name = "Photo1914 time exposure step";
-    res.steps.set(gtao, q);
-    return q;
-  }
-
-  /** The output of the time exposure: the chain on the mean luminance (sum x 1 / sub-frames drawn). */
-  private texpOutput(): N {
-    const res = this.texpRes!;
-    if (!res.output) {
-      res.output = this.photoChain(res.sum, (t: N) => t.r.mul(res.scale));
-      res.chain = [...this.chainNodes].pop() ?? null;
-    }
-    return res.output;
-  }
-
-  private renderTimeExposureStep(): void {
-    const te = this.texp;
-    const res = this.texpRes;
-    if (!te || !res || te.i >= te.n) return;
-    const r = this.renderer;
-    const prev = r.getRenderTarget();
-    res.prev.value = res.rts[te.cur].texture;
-    res.keep.value = te.i === 0 ? 0 : 1;
-    r.setRenderTarget(res.rts[1 - te.cur]);
-    this.stepQuad(this.gtao).render(r);
-    r.setRenderTarget(prev);
-    te.cur = 1 - te.cur;
-    te.i++;
-    res.sum.value = res.rts[te.cur].texture;
-    res.scale.value = 1 / te.i;
-    // The plate is complete: the exposure and the print fit are keyed on it (two fresh readbacks).
-    if (te.i === te.n) this.remeasure();
-  }
 
   /** Test (rect-id debug view): the scene colour unmapped, exactly as the materials wrote it. */
   private raw = false;
@@ -403,7 +289,7 @@ export class PostPass {
   private applyOutput(): void {
     if (this.raw) this.rawOutput ??= vec4(this.colour.rgb, 1);
     const photo = this.mode.value > 0.5;
-    const node = this.raw ? this.rawOutput : photo && this.texp ? this.texpOutput() : this.outputFor(photo, this.gtao);
+    const node = this.raw ? this.rawOutput : this.outputFor(photo, this.gtao);
     if (this.pipeline.outputNode !== node) {
       this.pipeline.outputNode = node;
       this.pipeline.needsUpdate = true;
@@ -544,7 +430,6 @@ export class PostPass {
       }
     }
     if (this.mode.value > 0.5) {
-      this.renderTimeExposureStep();
       // Kernels for this width and the photograph's reproduction sigma; a changed fetch count
       // rebuilds the output pass, which draws the vertical half of the reproduction blur.
       const w = Math.max(1, this.renderer.getDrawingBufferSize(this.tmpSize).x);
@@ -561,15 +446,12 @@ export class PostPass {
   }
 
   private readonly tmpSize = new THREE.Vector2();
-  /** Generation of the measurement: a readback issued before remeasure() is dropped when it arrives. */
-  private keyGen = 0;
 
   private measure(): void {
     const r = this.renderer;
     const prev = r.getRenderTarget();
     r.setRenderTarget(this.keyRT);
-    (this.texp && this.mode.value > 0.5 ? this.keyQuadTexp() : this.keyQuad(this.gtao)).render(r);
-    const gen = this.keyGen;
+    this.keyQuad(this.gtao).render(r);
     r.setRenderTarget(prev);
     this.pending = true;
     // Per-frame flags of the frame profiler (__hp.frameProfile(), D150 ruling 2): "readback" = the
@@ -579,7 +461,6 @@ export class PostPass {
     r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, MEASURE_GRID.w, MEASURE_GRID.h)
       .then((px) => {
         prof.add("readback.done", 1);
-        if (gen !== this.keyGen) return;
         const a = px as Float32Array;
         const cs: number[] = [];
         const os = new Float32Array(a.length / 4);
@@ -606,15 +487,11 @@ export class PostPass {
 
   /** True once the exposure has been set from at least two readbacks of the current view. */
   get settled(): boolean {
-    // Light pass 29: a time exposure is settled only when its last sub-frame is in the sum (and,
-    // by remeasure() then, keyed on twice).
-    const te = this.texp;
-    return (this.key.readbacks >= 2 || this.fixedExposure > 0) && (!te || te.i >= te.n);
+    return this.key.readbacks >= 2 || this.fixedExposure > 0;
   }
 
   /** Re-measures from scratch (after a camera jump or a mode switch in a frozen render). */
   remeasure(): void {
-    this.keyGen++;
     this.key = { ...this.key, readbacks: 0 };
     this.photoTarget = null;
   }
@@ -634,7 +511,6 @@ export class PostPass {
       flashE: this.flashE,
       target: this.photoTarget ? { ...this.photoTarget } : null,
       reproSigma_w: this.reproSigma_w,
-      timeExposure: this.texp ? { subframes: this.texp.n, drawn: this.texp.i } : null,
     };
   }
 }

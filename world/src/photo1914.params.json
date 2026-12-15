@@ -3,7 +3,6 @@
   "purpose": "Reference definition of the '1914 photo' look (world_scene.md §9): a post-process for fair comparison with period photographs, never a way to hide weak geometry. Light pass 15 (D080): the mode is the period process chain, plate exposure -> negative (characteristic curve with toe, straight line and shoulder) -> print (the negative's density range fitted onto the paper's exposure scale, paper toe at the highlight end, abrupt maximum black) -> reproduction (scan or halftone page). world/src/photo1914.ts is the GPU pass, world/src/lighting/photo1914ref.ts the CPU reference of the same maths (check:photo and the tests pin it), world/blender/light_pass.py photo1914() the numpy mirror for offline renders. Every number of the chain is the middle of a sourced range (docs/research/hist_r14.md), marked estimate with its range where the range or the number is not printed in a source; none is chosen from a plate ratio or from how a render compares with a photograph. All image-space lengths are fractions of the image WIDTH.",
   "order": [
     "orthochromaticResponse",
-    "timeExposure",
     "vignette",
     "halation",
     "exposure",
@@ -23,67 +22,56 @@
     "reasoning": "Light pass 9 (D039 item 5, D038): source S161 (Eastman Kodak, 'The Photography of Colored Objects', 1919 text of Mees 1909, ch. II): 'the sensitiveness of the ordinary orthochromatic plate is distributed in the ratio of 40 parts in the blue, one part in the green, and none in the red' (blue below 5,000 A, green 5,000-6,000 A, red above; the eye taken to see the three bands at equal intensity); the ordinary (non-colour-sensitive) plate sees objects 'only by the blue and violet light which they reflect'. Mapped onto the linear sRGB primaries as band weights 0 : 1/41 : 40/41 = [0.0, 0.024, 0.976] (sum 1). Light pass 15: unchanged; hist_r12 section 2.1 (S325, S321) and hist_r14 section 2.5 find nothing that contradicts it. Uncertainty, stated: the plate type of each photograph is unknown; a yellow filter is not recorded for the Ford photographs; the sRGB band mapping is approximate.",
     "confidence": "medium"
   },
-  "timeExposure": {
-    "exposure_s": 1,
-    "exposure_src": {
-      "source": "estimate (D153 ruling 2); conflict PP-C4 (docs/research/photo_process_plates.md section 6): docs/reference/photo_index.md R001 'exposure about 1/5 - 1 s' and its 'Period look' note 'about 1/5 s to 2 s under daylight' (no source given there); S320 p.231 (Bennett's table, f/16, H and D 200): 'Rooms or workshops with skylights 10 to 20 sec.'; S320 p.235 (Cassell): exposure 'must necessarily be short so as to avoid movement' where men work. The plates bound it from below only: R001 (S107) 0.02 to 0.33 s for one 0.58 to 0.66 in hand move at assumed hand speeds 1.0 to 0.05 m/s, no upper bound (photo_process_plates.md section 2, R001 item 1; section 5 item 2).",
-      "estimate": true,
-      "confidence": "low",
-      "range": [0.2, 2.0],
-      "reason": "Light pass 29. 1 s lies inside the only range on disk that names a figure for an occupied shop (the photo index's 1/5 to 2 s) and above the plate's lower bound; it is not chosen from the smear in R001 or R004 and is not adjusted to it (D153 ruling 2: the builder reports the smear it gives). The period table's 10 to 20 s is for an empty skylit workshop at f/16 on a stated plate; stop and plate of the Ford photographs are unknown."
-    },
-    "plates": {
-      "R001": {"kind": "daylightTimeExposure", "src": "D067 item 4, D076; docs/research/photo_process_plates.md section 2 R001 item 1 (smeared hand, doubled heads beside sharp still men; seen and measured) and section 3; S107 (NARA 1633486)"},
-      "R004": {"kind": "daylightTimeExposure", "src": "D067, D076; docs/research/photo_process_plates.md section 2 R004 item 1 (a translucent figure with the line's verticals showing through it; seen, not measurable at 133 ppi), section 3; S001 p.110 lower plate"}
-    },
-    "plates_reason": "Matched cameras whose plate is a daylight time exposure (D153 ruling 2). Flash plates (R002, R108, R110, R111, R112: burn 1/80 to 1/7 s, S323, S324, photo_process_plates.md T8) and R003 (open flash with a daylight ghost, its daylight share not measurable) are not integrated. A camera not listed (free and tour views) is not integrated.",
-    "interval": "shutterOpensAtT",
-    "interval_reason": "The plate integrates the display over [t, t + exposure_s], t the paused sim time. The view holds the sim's state at t and extrapolates forward exactly as the live view does between view updates (men's clip time from the operation's start and end, units along a running transport at its speed, station moves between their start and end times, the decorative clock for background men); it has no record of the state before t, so an interval centred on t would hold the first half at the earliest known pose. The sim is not advanced and its state hash is unchanged.",
-    "subframes": 96,
-    "subframes_src": {
-      "source": "viewer engineering, not a period or look parameter",
-      "estimate": true,
-      "reason": "Light pass 29. Sub-frames sampled at the middle of N equal parts of the interval (a uniform shutter), averaged in the linear exposure domain (the orthochromatic scene luminance after screen-space occlusion, before vignette, halation, exposure and the negative's curve: a plate integrates light). The count was checked against a 4x count (384) on the R001 still: largest difference 3 grey levels of 255, 75 of 1 846 400 pixels above 2 levels, none above 5, so no visible stepping (renders/dev/light/pass29/R001_hand_crop.jpg); only 96 and 384 were tried; stills and paused photo views on the plates above only, never the running view."
-    },
-    "formula": "E = (1 / N) sum_i L(t + (i + 1/2) exposure_s / N), i = 0 .. N - 1; L the orthochromatic luminance of the frame drawn at that display time; E then enters the chain where the single frame's luminance did (vignette, halation, exposure, negative)."
-  },
   "reproductionBlur": {
     "domain": "printed display value v after the paper and the grain, before the print stage (the stage's own domain, linear in display value as printStage is); a gaussian of sigma_w x image width, uniform over the frame",
     "domain_reason": "Light pass 29 (D153 ruling 1). The blur is that of the copy the render is compared with: the halftone block on the 1915 page and its scan for S001, the scan of the print for R001. It acts on the finished print, so after the negative, the paper and the print's grain. The measurements were made as 10-90 % rises of the stored file's values, the display domain, so a gaussian in that domain reproduces them; printStage is affine in the same values, so blur and print stage commute except at its clamp. Overshoot 0 to 3 % and undershoot 0 to 11 % at the S001 frames, overshoot 7 to 9 % on R001's near edges: ringing is not modelled.",
     "byMedium": {
       "halftonePage": {
-        "sigma_w": 0.003063,
-        "range": [0.002575, 0.003551],
+        "sigma_w": 0.00075,
+        "range": [
+          0.000747,
+          0.000815
+        ],
         "src": {
-          "source": "S001 (the seven halftone copies, Google scans); docs/research/photo_process_plates.md section 4 and section 5 item 1 (scripts/03_edges.mjs)",
+          "source": "S001 (the seven halftone copies, Google scans); docs/research/photo_process_plates.md addendum A1 (light pass 29, lighting agent) and scripts/06_interior_edges.mjs; rule D153 amended (lead): per medium the smaller of the frame-border figure and the 5th sharpest clean interior step, pooled",
           "estimate": false,
-          "confidence": "high, as a property of the copies we compare against",
-          "reason": "Printed frame borders of the halftone blocks (a knife edge in the original page: reproduction and scan only, no lens, no motion) rise 10-90 % over 6.6 to 9.1 per mille of a full-width plate's width; sigma = rise / 2.563 (the document's gaussian conversion) gives 2.575 to 3.551 per mille; the middle, 3.063 per mille, is used. Uniform over the frame: no centre-to-corner difference is resolvable (no interior edge of any S001 plate is sharper than its frame; section 4). Per mille of the printed frame width; the matched cameras' photoCrop widths are 1 to 4 % narrower than the frames measured (not corrected)."
+          "confidence": "medium: an upper bound on the copy's blur, near the scan's own sampling limit",
+          "reason": "Automated search over the plate areas of the seven S001 plates (527 clean, isolated steps, each rise normalised by its plate width): 5th sharpest 1.92 per mille (R112, 1.47 file px), 3rd 1.91 and 10th 2.09 per mille; sigma = rise / 2.563 = 0.750 per mille, range 0.747 to 0.815 (3rd to 10th sharpest). This is smaller than the printed frame border (6.6 to 9.1 per mille, sigma 2.575 to 3.551, section 4): the frame border is not a knife edge of the copy, so section 4's reading is superseded. 18 of the 20 sharpest steps lie within 10 deg of an axis (38 % of all clean steps do); taking off-axis steps only gives 2.31 per mille (sigma 0.90): stated, not used (the rule takes the 5th sharpest). The steps are 1.46 to 1.6 file px wide, close to what the scans can resolve at all, so the copy's true blur may be smaller still. Uniform over the frame. Ringing (over- and undershoot up to 25 % allowed in the search) is not modelled."
         }
       },
       "photographicPrint": {
-        "sigma_w": 0.000425,
-        "range": [0.00038, 0.00047],
+        "sigma_w": 0.000273,
+        "range": [
+          0.00027,
+          0.000285
+        ],
         "src": {
-          "source": "S107 (NARA 1633486, the scan of a photographic print, R001); docs/research/photo_process_plates.md section 2 R001 item 2 and section 5 item 3 (scripts/03_edges.mjs)",
+          "source": "S107 (NARA 1633486, the scan of a photographic print, R001); docs/research/photo_process_plates.md addendum A1 (light pass 29, lighting agent) and scripts/06_interior_edges.mjs; rule D153 amended (lead)",
           "estimate": false,
           "confidence": "medium",
-          "reason": "Near field of R001 (near rail band at the centre, radius 0.19, and at the bottom-left corner, radius 0.79, alike): 10-90 % rise 0.97 to 1.20 per mille of the width, sigma 0.38 to 0.47 per mille (the document's figures); the middle, 0.425 per mille, is used, uniform over the frame. The far top-left (2.7 to 3.1 per mille) is NOT modelled as a field-dependent term: there depth and field position coincide, so lens field softness and defocus cannot be separated (section 2 R001 item 2). The figure holds the lens, focus at the line, the print and the scan together; it replaces the withdrawn lensSoftness (NO SOURCE)."
+          "reason": "Automated search over the whole R001 scan (1221 clean, isolated steps): 5th sharpest 0.70 per mille (2.74 file px of 3916), 3rd 0.69 and 10th 0.73 per mille; sigma = rise / 2.563 = 0.273 per mille, range 0.270 to 0.285. Smaller than the hand-picked near-field edges of section 2 (0.97 to 1.20 per mille, sigma 0.38 to 0.47), so the interior figure is used. Uniform: no field-dependent term (the far top-left softness is confounded with defocus, section 2 R001 item 2). Holds lens, focus, print and scan together; it replaces the withdrawn lensSoftness (NO SOURCE)."
         }
       }
     },
     "byPage": {
       "S001_leaf132_": {
-        "sigma_w": 0.00636,
+        "sigma_w": 0.002122,
+        "range": [
+          0.001885,
+          0.002478
+        ],
         "src": {
-          "source": "S001 p.109, leaf 132 (R002); docs/research/photo_process_plates.md section 2 R002 item 2 and section 4 ('Plate size')",
+          "source": "S001 p.109, leaf 132 (R002); docs/research/photo_process_plates.md addendum A1 and scripts/06_interior_edges.mjs (R002's own interior steps)",
           "estimate": false,
-          "confidence": "high, one frame measured",
-          "reason": "R002 is a 2.5 x 3.1 in inset, not a full-measure plate: the same page blur is 16.3 per mille of its 332.8 px frame width (printed frame 5.44 px). sigma = 16.3 / 2.563 = 6.36 per mille. Keyed by the photo file's page prefix, as printStage.paperBlackByPage. Without this entry R002 would take the full-measure figure and be blurred about half as much as its copy is."
+          "confidence": "medium (37 clean steps on a small inset)",
+          "reason": "R002 is a 2.5 x 3.1 in inset (332.8 px frame width), so the same page blur is about 2.3 times its share of a full-measure plate's width. Its own interior: 37 clean steps, 5th sharpest 1.81 file px = 5.44 per mille of its width (3rd 4.83, 10th 6.35); sigma 2.122 per mille, range 1.885 to 2.478. In page pixels these are the same 1.5 to 1.8 px steps as on the full-measure plates; the pooled 1.92 per mille would mean 0.64 page px, below what the scan resolves, so R002 keeps its own entry. Its frame border (16.3 per mille) is superseded as for the others."
         }
       }
     },
-    "freeCameras": "A camera without a matched photograph (tour and free views) takes the medium printStage.default (photographicPrint), as its print stage already does: the sourced print figure replaces the withdrawn lens term there too."
+    "freeCameras": {
+      "sigma_w": 0,
+      "reason": "Light pass 29 (lead's ruling): a view with no matched photograph (tour and free cameras) has no reproduction, so no reproduction blur. What softness remains there: the scene pass's 4x MSAA and texture filtering, the half-resolution GTAO and halation blurs, and the grain. The unsourced lens term (withdrawn.lensSoftness) stays withdrawn."
+    }
   },
   "vignette": {
     "strength": 0.35,
@@ -337,6 +325,42 @@
       "sigmaEdge_w": 0.0016,
       "reasoning": "NO SOURCE (reasoning only; unchanged in light pass 15, hist_r14 gives no number). View-camera lenses of the period stopped down are sharp in the centre and softer at the corners of a wide field. Gaussian sigma grows with radius squared from centre to corner.",
       "why": "Light pass 29 (D153 ruling 1, guardrail 2): replaced by reproductionBlur, measured on the copies (docs/research/photo_process_plates.md). It was applied to the scene luminance before the exposure; the copies' blur acts on the finished print, after the grain."
+    },
+    "timeExposure": {
+      "why": "Light pass 29 (lead's ruling, D153 ruling 2 withdrawn): 1 s estimate with the twin's clips ghosts whole bodies at R001, 7 of 8 line men, against the plate's one hand; the fault may be the exposure estimate or the clips' motion per second; not tuned. At R004 it changed no man visibly (0 of 28). No camera carries a time exposure; the mechanism (sub-frame accumulation in a paused photo still) was removed from the code.",
+      "was": {
+        "exposure_s": 1,
+        "exposure_src": {
+          "source": "estimate (D153 ruling 2); conflict PP-C4 (docs/research/photo_process_plates.md section 6): docs/reference/photo_index.md R001 'exposure about 1/5 - 1 s' and its 'Period look' note 'about 1/5 s to 2 s under daylight' (no source given there); S320 p.231 (Bennett's table, f/16, H and D 200): 'Rooms or workshops with skylights 10 to 20 sec.'; S320 p.235 (Cassell): exposure 'must necessarily be short so as to avoid movement' where men work. The plates bound it from below only: R001 (S107) 0.02 to 0.33 s for one 0.58 to 0.66 in hand move at assumed hand speeds 1.0 to 0.05 m/s, no upper bound (photo_process_plates.md section 2, R001 item 1; section 5 item 2).",
+          "estimate": true,
+          "confidence": "low",
+          "range": [
+            0.2,
+            2.0
+          ],
+          "reason": "Light pass 29. 1 s lies inside the only range on disk that names a figure for an occupied shop (the photo index's 1/5 to 2 s) and above the plate's lower bound; it is not chosen from the smear in R001 or R004 and is not adjusted to it (D153 ruling 2: the builder reports the smear it gives). The period table's 10 to 20 s is for an empty skylit workshop at f/16 on a stated plate; stop and plate of the Ford photographs are unknown."
+        },
+        "plates": {
+          "R001": {
+            "kind": "daylightTimeExposure",
+            "src": "D067 item 4, D076; docs/research/photo_process_plates.md section 2 R001 item 1 (smeared hand, doubled heads beside sharp still men; seen and measured) and section 3; S107 (NARA 1633486)"
+          },
+          "R004": {
+            "kind": "daylightTimeExposure",
+            "src": "D067, D076; docs/research/photo_process_plates.md section 2 R004 item 1 (a translucent figure with the line's verticals showing through it; seen, not measurable at 133 ppi), section 3; S001 p.110 lower plate"
+          }
+        },
+        "plates_reason": "Matched cameras whose plate is a daylight time exposure (D153 ruling 2). Flash plates (R002, R108, R110, R111, R112: burn 1/80 to 1/7 s, S323, S324, photo_process_plates.md T8) and R003 (open flash with a daylight ghost, its daylight share not measurable) are not integrated. A camera not listed (free and tour views) is not integrated.",
+        "interval": "shutterOpensAtT",
+        "interval_reason": "The plate integrates the display over [t, t + exposure_s], t the paused sim time. The view holds the sim's state at t and extrapolates forward exactly as the live view does between view updates (men's clip time from the operation's start and end, units along a running transport at its speed, station moves between their start and end times, the decorative clock for background men); it has no record of the state before t, so an interval centred on t would hold the first half at the earliest known pose. The sim is not advanced and its state hash is unchanged.",
+        "subframes": 96,
+        "subframes_src": {
+          "source": "viewer engineering, not a period or look parameter",
+          "estimate": true,
+          "reason": "Light pass 29. Sub-frames sampled at the middle of N equal parts of the interval (a uniform shutter), averaged in the linear exposure domain (the orthochromatic scene luminance after screen-space occlusion, before vignette, halation, exposure and the negative's curve: a plate integrates light). The count was checked against a 4x count (384) on the R001 still: largest difference 3 grey levels of 255, 75 of 1 846 400 pixels above 2 levels, none above 5, so no visible stepping (renders/dev/light/pass29/R001_hand_crop.jpg); only 96 and 384 were tried; stills and paused photo views on the plates above only, never the running view."
+        },
+        "formula": "E = (1 / N) sum_i L(t + (i + 1/2) exposure_s / N), i = 0 .. N - 1; L the orthochromatic luminance of the frame drawn at that display time; E then enters the chain where the single frame's luminance did (vignette, halation, exposure, negative)."
+      }
     },
     "colourNearFieldKey": {
       "keyValue": 0.06,

@@ -1,13 +1,13 @@
-tourColourRunning: running true/true, sim advanced 6086/6099 ms; draw calls main {"min":498,"max":505} branch {"min":498,"max":505}; passes 6 labels, 5.12 vs 5.13 per frame; branch timeExposure null
+tourColourRunning: running true/true, sim advanced 6086/6205 ms; draw calls main {"min":498,"max":505} branch {"min":498,"max":509}; passes 6 labels, 5.12 vs 5.12 per frame; branch timeExposure null
           1     1  override:NodeMaterial -> ShadowMap 2048x2048
-   !=  0.12  0.13  quad -> rt 64x36
+       0.12  0.12  quad -> rt 64x36
           1     1  quad:GTAO -> GTAONode.AO 800x450
           1     1  quad:HalfDepth -> HalfDepth 800x450
           1     1  quad:RenderPipeline -> canvas
           1     1  scene -> output 1600x900 ms4
-photoR001Running: running true/true, sim advanced 6188/6115 ms; draw calls main {"min":364,"max":413} branch {"min":364,"max":415}; passes 13 labels, 10.12 vs 10.13 per frame; branch timeExposure null
+photoR001Running: running true/true, sim advanced 6188/6372 ms; draw calls main {"min":364,"max":413} branch {"min":364,"max":415}; passes 13 labels, 10.12 vs 10.12 per frame; branch timeExposure null
           1     1  override:NodeMaterial -> ShadowMap 2048x2048
-   !=  0.12  0.13  quad -> rt 64x36
+       0.12  0.12  quad -> rt 64x36
           1     1  quad:GTAO -> GTAONode.AO 800x450
           1     1  quad:HalfDepth -> HalfDepth 800x450
           1     1  quad:Photo1914_halH -> Photo1914.halH 800x450
@@ -19,9 +19,9 @@ photoR001Running: running true/true, sim advanced 6188/6115 ms; draw calls main 
           1     1  quad:RTT -> rt 1600x900
           1     1  quad:RenderPipeline -> canvas
           1     1  scene -> output 1600x900 ms4
-photoR004Running: running true/true, sim advanced 6123/6124 ms; draw calls main {"min":476,"max":488} branch {"min":476,"max":488}; passes 13 labels, 10.12 vs 10.12 per frame; branch timeExposure null
+photoR004Running: running true/true, sim advanced 6123/6129 ms; draw calls main {"min":476,"max":488} branch {"min":476,"max":488}; passes 13 labels, 10.12 vs 10.13 per frame; branch timeExposure null
           1     1  override:NodeMaterial -> ShadowMap 2048x2048
-       0.12  0.12  quad -> rt 64x36
+   !=  0.12  0.13  quad -> rt 64x36
           1     1  quad:GTAO -> GTAONode.AO 800x450
           1     1  quad:HalfDepth -> HalfDepth 800x450
           1     1  quad:Photo1914_halH -> Photo1914.halH 800x450

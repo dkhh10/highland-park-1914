@@ -105,14 +105,6 @@ async function main(): Promise<void> {
       // D150 ruling 2: exposure-key readback cadence in frames (0 = none after the first two).
       const rb = Number(q.get("rbevery"));
       if (q.get("rbevery") !== null && Number.isInteger(rb) && rb >= 0 && rb <= 4096) PostPass.diagReadbackEvery = rb;
-      // Light pass 29 (time exposure of the daylight plates): sub-frame count, exposure (s) and the
-      // shutter's opening after t (ms), to test the sampling and to draw single instants.
-      const tn = Number(q.get("texpn")), ts = Number(q.get("texps")), ta = Number(q.get("texpat"));
-      if (q.get("texpn") !== null && Number.isInteger(tn) && tn >= 1 && tn <= 4096) World.diagTexp.n = tn;
-      if (q.get("texps") !== null && ts > 0 && ts <= 60) World.diagTexp.exposure_s = ts;
-      if (q.get("texpat") !== null && ta >= 0 && ta <= 60000) World.diagTexp.start_ms = ta;
-      const tsh = Number(q.get("texpshift"));
-      if (q.get("texpshift") !== null && tsh >= 0 && tsh <= 60000) World.diagTexp.shift_ms = tsh;
     }
   }
   const world = new World(renderer, canvas, tier);

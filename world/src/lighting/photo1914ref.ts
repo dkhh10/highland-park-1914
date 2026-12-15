@@ -2,8 +2,7 @@
  * "1914 photo" look: CPU reference of the per-pixel maths in photo1914.params.json
  * (world_scene.md §9). Light pass 15 (D080): the period process chain
  *
- *   exposed value E (orthochromatic luminance, integrated over the time exposure of a daylight
- *      plate, x vignette x exposure, plus halation)
+ *   exposed value E (orthochromatic luminance x vignette x exposure, plus halation)
  *   -> negative density D(E): toe, straight line of slope gamma, shoulder (negativeDensity)
  *   -> print: the frame's negative density range fitted onto the paper's exposure scale,
  *      paper toe at the highlight end, abrupt maximum black (paperValue)
@@ -41,16 +40,6 @@ export function vignette(r: number, p: Photo1914Params = PHOTO1914): number {
 export function reproSigmaPx(W: number, medium: keyof Photo1914Params['reproductionBlur']['byMedium'], p: Photo1914Params = PHOTO1914, page: string | null = null): number {
   const byPage = p.reproductionBlur.byPage as Record<string, { sigma_w: number }>;
   return (page && byPage[page] ? byPage[page].sigma_w : p.reproductionBlur.byMedium[medium].sigma_w) * W;
-}
-
-/**
- * Light pass 29: time exposure, the mean of the sub-frames' exposed luminance (linear, before the
- * negative's curve): timeExposure.formula. `lum(offsetMs)` is the luminance drawn at that offset.
- */
-export function integrateExposure(lum: (offsetMs: number) => number, exposure_s: number, n: number): number {
-  let s = 0;
-  for (let i = 0; i < n; i++) s += lum(((i + 0.5) / n) * exposure_s * 1000);
-  return s / n;
 }
 
 /** Exposed value of the negative's threshold (H and D inertia point): midIn / sqrt(straight-line ratio). */

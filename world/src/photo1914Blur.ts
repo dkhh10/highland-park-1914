@@ -63,7 +63,7 @@ export class PhotoBlurNode extends THREE.Node {
   fetchCounts: Counts = { r: 0, h: 0, hv: 0 };
 
   /**
-   * @param src the source texture (scene colour, the AO-weighted luminance target, or the time exposure's sum)
+   * @param src the source texture (scene colour or the AO-weighted luminance target)
    * @param exposedAt exposed orthochromatic value at a uv (luminance x vignette x exposure)
    * @param halSource halation source of an exposed value
    * @param printOf printed display value v of an exposed value (with halation), at this pixel (negative, paper, grain)
@@ -222,11 +222,6 @@ export class PhotoBlurNode extends THREE.Node {
     run(this.mats.p, this.printRT, "Photo1914 print");
     run(this.mats.rh, this.reproHRT, "Photo1914 reproduction H");
     THREE.RendererUtils.restoreRendererState(r, state as never);
-  }
-
-  /** Shrinks the targets to 1 x 1 (the time exposure's chain when the exposure ends: no memory held). */
-  release(): void {
-    for (const t of [this.printRT, this.reproHRT, this.halHRT, this.halVRT]) t.setSize(1, 1);
   }
 
   override dispose(): void {
