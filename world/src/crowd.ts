@@ -298,8 +298,17 @@ export type NeighbourCollisionMixed = Record<string, Record<string, number>>;
  * 30 mm; with v0, v2 1 pair, 8 vertices, 7 mm, 183 within 30 mm (the pre-r24 figures were 1, 8, 7 mm, 192), five-frame
  * means at R108 2.6 vertices against main's 32.4. The other stances' clips stay baked and unplayed in brace rows (the
  * first man of a run keeps his own variant, which can be v1). Measured with the r25 brace gaze (char_clips look).
+ * Crowd r27 (QA round 15 N5: two stances read as one straight-legged stoop at W02): v3 and v4 re-made with v0's and
+ * v2's arms and other legs and trunk (char_rig VARIANTS: v3 deep knees and upright, v4 a long step). Same scan on main's
+ * 15 records (64 pairs; left|right vertices inside, within 30 mm): v0|v4 0 / 143, v4|v2 0 / 181, v2|v0 0 / 209: the
+ * cycle v0, v4, v2 has no vertex inside on any step and 177.7 within 30 mm a step (211.0 for v0, v2). The four-stance
+ * v0, v3, v4, v2 also had none inside but 299.8 within 30 mm, and the re-made v3 puts a hand before the face of b1, b3
+ * and b5 on the bolt (renders/dev/crowd/r27/face_cover.json), so the pairing rule would take it from the W02 near men
+ * anyway. A first man in v1 (outside the cycle) counts as v0 (BRACE_ROW_ENTRY): his right neighbour then takes v4
+ * (v1|v4 104 vertices, against v1|v0 667 before), his left v2 (v2|v1 0).
  */
-export const BRACE_ROW = ["v0", "v2"];
+export const BRACE_ROW = ["v0", "v4", "v2"];
+export const BRACE_ROW_ENTRY: Record<string, string> = { v1: "v0" };
 export const BRACE_ROW_CLIP = /^fasten\.brace\.[a-z]+\.h27$/;
 export function spreadNeighbourVariants(
   rows: { id: string; transport: string | null; clip: string | null; own: string; left?: number }[],
@@ -317,7 +326,7 @@ export function spreadNeighbourVariants(
       // the cycle runs left to right: a man to the right of the one before him takes the next stance, a man to his
       // left the one before (leftOf; the measure's pairs are directed)
       const step = prev.left !== undefined && r.left !== undefined && r.left > prev.left ? BRACE_ROW.length - 1 : 1;
-      v = BRACE_ROW[(Math.max(0, BRACE_ROW.indexOf(prev.v)) + step) % BRACE_ROW.length];
+      v = BRACE_ROW[(Math.max(0, BRACE_ROW.indexOf(BRACE_ROW_ENTRY[prev.v] ?? prev.v)) + step) % BRACE_ROW.length];
       out.set(r.id, v);
       prev = { transport: r.transport, clip: r.clip, v, left: r.left };
       continue;

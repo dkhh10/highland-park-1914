@@ -8,7 +8,8 @@ pair of different stances (v0..v4) at his own root, facing, mirror, clip time an
 check_scene's posing), and measured as check_scene measures (vertices inside the other's bare body, deepest, within
 30 mm) and by the horizontal distance between the two heads (head bones; small = one head behind the other when
 seen along the line, the stacked caps of QA round 14 R108). Prints the table per ordered pair (left|right) and the 12 cycle orders that start with v0 and keep v0 and v3
-apart, plus the current one, scored by the mean of their five steps.
+apart, plus the current one, scored by the mean of their five steps. Crowd r27: every cycle of 2 to 5 stances,
+scored by the mean over its steps (and its worst step).
 
     blender -b --factory-startup -P world/blender/diag_brace_cycle.py -- <out.json> <who.json> [<who.json> ...]
 
@@ -115,20 +116,26 @@ def main():
             k, t["overlapping"], t["pairs"], t["vertices"], t["deepest_m"], t["within30"], t["headGapMin_m"], t["headGapMean_m"]))
 
     def score(cyc):
-        steps = ["%s|%s" % (cyc[i], cyc[(i + 1) % 5]) for i in range(5)]
+        n = len(cyc)
+        steps = ["%s|%s" % (cyc[i], cyc[(i + 1) % n]) for i in range(n)]
         return dict(order=list(cyc), steps=steps,
-                    vertices=sum(table[s]["vertices"] for s in steps) / 5.0,
-                    overlapping=sum(table[s]["overlapping"] for s in steps) / 5.0,
-                    within30=sum(table[s]["within30"] for s in steps) / 5.0,
+                    vertices=sum(table[s]["vertices"] for s in steps) / float(n),
+                    overlapping=sum(table[s]["overlapping"] for s in steps) / float(n),
+                    within30=sum(table[s]["within30"] for s in steps) / float(n),
                     deepest_m=max(table[s]["deepest_m"] for s in steps),
+                    worstStep=max(table[s]["vertices"] for s in steps),
                     headGapMin_m=min(table[s]["headGapMin_m"] for s in steps))
-    cycles = [("v0",) + q for q in itertools.permutations(("v1", "v2", "v3", "v4"))]
+    # crowd r27: cycles of 2 to 5 stances (each listed once, starting with its first stance in VARS order)
+    cycles = []
+    for k in range(2, len(VARS) + 1):
+        for sub in itertools.combinations(VARS, k):
+            cycles += [(sub[0],) + q for q in itertools.permutations(sub[1:])]
     scored = sorted((score(c) for c in cycles), key=lambda r: (r["vertices"], r["within30"]))
     for r in scored:
         apart = "v0|v3" not in r["steps"] and "v3|v0" not in r["steps"]
-        print("cycle %s  mean per step: %5.1f vertices, %4.1f overlapping, %7.1f within 30 mm, deepest %.3f m, head gap min %.3f m%s%s" % (
-            ",".join(r["order"]), r["vertices"], r["overlapping"], r["within30"], r["deepest_m"], r["headGapMin_m"],
-            "" if apart else "  (v0 beside v3)", "  CURRENT" if r["order"] == ["v0", "v3", "v2", "v1", "v4"] else ""))
+        print("cycle %-15s mean per step: %6.1f vertices (worst step %5d), %4.1f overlapping, %7.1f within 30 mm, deepest %.3f m, head gap min %.3f m%s%s" % (
+            ",".join(r["order"]), r["vertices"], r["worstStep"], r["overlapping"], r["within30"], r["deepest_m"], r["headGapMin_m"],
+            "" if apart else "  (v0 beside v3)", "  CURRENT" if r["order"] == ["v0", "v2"] else ""))
     with open(out, "w") as f:
         json.dump(dict(tool="world/blender/diag_brace_cycle.py", who=[os.path.basename(p) for p in paths], pairs=npairs,
                        table=table, cycles=scored), f, indent=1)
