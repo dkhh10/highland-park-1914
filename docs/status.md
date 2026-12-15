@@ -1303,3 +1303,39 @@ push (nothing after 7855bc69 is on GitHub).
 **Agent token log (rough, agent-reported, all Opus):** historian
 plates ~190k; materials 25 ~120k; machinery 27 ~230k; frontend
 dissolve ~610k; frontend repeatability ~120k; crowd 25 ~650k.
+
+## State on 2026-12-15 (late evening), after D144 to D148: before QA round 15
+
+**Scores:** no QA round since round 14 (71.7). Run by me on `main`
+after the last merge: typecheck 0; vitest 865 passed, 4 skipped;
+check 1 82.4 (fitted pace 0.75; neutral 60.4 would fail), check 3
+99.7, check 7 100, leakage 0; tour hash unchanged; check:ui 13/13;
+check:photo curve 20/20, only the stale R108 points fail. Checks 4
+and 6 not re-measured.
+
+**Merged since the last block (local `main`, not pushed):** R004
+and R112 camera re-solves as documents, both camera files kept
+(D144, D145); machinery pass 28, the 14 in duct replaced by a 6 in
+member on the line both plates share, two unsourced pulleys
+excluded (D146); crowd pass 26, garments refit, caps off the
+shoulders (D147); lighting pass 28, background re-bake (D148).
+Snapshots 68 to 70.
+
+**Limits missed and merged all the same (D147):** penetration
+65.93 per frame against 65.9; within-30 mm counts up 1 to 8 %;
+char bytes +2,316.
+
+**Open conflicts (D145):** the plan's E-W 18 in girders appear in
+neither R004 nor R112, and both plates show long members on one
+diagonal; the bench of R112 is not fixed in the plant by any
+source. R004's view direction rests on its caption alone.
+
+**Next:** QA round 15, alone on mains. If it still reads 0 of 8
+fooled and check 4 under 16, check 4's route goes to Dennis
+(D137).
+
+**Open with Dennis:** unchanged from the block above.
+
+**Agent token log (rough, agent-reported, all Opus):** historian
+R004 ~320k; historian R112 ~250k; machinery 28 ~450k; crowd 26
+~1.0M plus ~160k for its plate count; lighting 28 ~250k.

@@ -5670,3 +5670,53 @@ table up to date; check:ui 13/13, console errors 0 (8 of 3554
 frames over 100 ms incl. loads, 4 excl., a bake running);
 warm-hidden exit 0; check:photo curve 20/20, only the stale R108
 points fail.
+
+## D148: lighting pass 28 merged: background re-bake; duct asset retired; R004 exposure drop explained (2026-12-15)
+
+**Lighting pass 28 (`light-pass28`, merged at its final commit).**
+1. Background set re-baked without `bg.r112_duct.01`.
+   `mach.bg.duct_ns` retired (file, manifest entry, builder, pack
+   metadata). Baked now: `bg.r112_member.01`, `mach.bg.pipe_drop`,
+   `mach.bg.pipe_column`. Record: 255 placements, 32 assets.
+2. Left probe-lit, still occluders: `prop.bg.rack_flywheel_fill`
+   and `mach.bg.pipe_lattice`, by a cited list `BG_PROBE_LIT` and
+   a rule: a lightmap texel must be under half the asset's
+   repeated feature (fill: texel 6.2 cm against a 6.35 cm wheel
+   pitch; lattice: 17 cm against pipes 13 to 28 cm round). The
+   all-baked variant made the R004 stacks dark and banded.
+   **Ruling:** accepted. The rule rests on texel size, not on the
+   plate; that the probe-lit stacks also sit nearer the plate is
+   noted and is not the reason. The other baked background assets
+   are to be audited against the same rule in a later pass.
+3. Bake input filtered through `isEnvDrawExcluded`: the two
+   excluded pulleys are no longer occluders.
+4. Env set not re-baked: floor under the old duct reads 0.996 of
+   its neighbours (strip-to-strip variation 0.938 to 0.965);
+   girder bottom 1.03 within 0.98 to 1.09.
+
+**D146 open item a closed.** Photo mode's exposure is the
+negative's threshold over the 5th percentile of orthochromatic
+luminance on a 64 x 36 grid. 36 of R004's 115 darkest samples sat
+on the dark duct and pulley; their leaving raises the percentile
+13 %, the member takes back 3.4 %. The drop was the meter
+responding, as designed. After the bake R004 reads 223.7.
+
+**Bytes.** Atlas size and rect count unchanged; bg atlas +5,944 B
+(streams after the first view); index.js gzip -139 B.
+
+**Seen by me.** R004 three-way strip and stacks crop (final close
+to `main`, slightly darker; all-baked clearly dark); R110, R111
+pairs and W10 colour: same. R001, R002, R003, R108, R112, W02 on
+the agent's counts and verdicts; per-man records identical on all
+ten views; fixed-point ratios on R001, R003, R004 identical.
+
+**Open.** Probe sets were baked with the duct and without the new
+pipes; not re-baked. R004 stacks slightly darker than before.
+
+**Run by me on `main` after the merge (with crowd pass 26).**
+typecheck 0; vitest 865 passed, 4 skipped; check 1 82.4, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged; lod_uv2 113
+assets, 0 fail; camera clearance OK (strict); check:ui 13/13,
+console errors 0 (4 of 3397 frames over 100 ms incl. loads, 0
+excl.); warm-hidden exit 0; check:photo curve 20/20, only the
+stale R108 points fail.
