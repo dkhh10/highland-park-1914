@@ -1620,6 +1620,11 @@ def _r22_shell_lift(sk, V, N, hs_f, HV, HF):
 R27_SCALP_FOLLOW = os.environ.get("HP_CHAR_R27_SCALP") != "0"
 R27_COVER, R27_NEAR = 0.012, 0.002     # m at H 1.7
 R27_SINK, R27_SINK_MAX = float(os.environ.get("HP_R27_SINK", "0.005")), float(os.environ.get("HP_R27_SINK_MAX", "0.006"))  # m at H 1.7, estimates (env: scans only)
+# crowd r28: _r27_final selects covered scalp by geometry, not by which side of a shell triangle the ray meets
+# (HP_CHAR_R28_ANY_SIDE=0: the r27 side tests)
+R28_ANY_SIDE = os.environ.get("HP_CHAR_R28_ANY_SIDE") != "0"
+R28_OUTER_MAX = float(os.environ.get("HP_CHAR_R28_OUTER_MAX", "0.005"))  # m at H 1.7: outer-side hits beyond this are not cover (env: scans only)
+R28_OUTER_GAP = float(os.environ.get("HP_CHAR_R28_OUTER_GAP", "0"))  # m at H 1.7 taken as the gap for outer-side hits (<0: the hit distance; env: scans only)
 
 
 def _r27_scalp_follow(sk, out, hs_f, HV, HF, HW, HR):
@@ -1777,7 +1782,25 @@ def _r27_final(sk, out, lod):
         hit = t.ray_cast(o + nn * 1e-5, nn, R27_COVER * s)
         back = t.ray_cast(o - nn * 1e-5, -nn, R27_COVER * s)
         near = t.find_nearest(o, R27_NEAR * s)
-        if back[0] is not None and (back[1].dot(nn) > 0 or (hit[0] is not None and hit[1].dot(nn) > 0)):
+        if R28_ANY_SIDE:
+            # crowd r28: under the shell's rim the outward ray meets the slab's OUTER side (b4 lod0 v8381, v8210,
+            # v8987 at the back of the skull, the R111/R112 speck: shell 3.8 to 4.5 mm out, ray to triangle normal
+            # cos 0.96 to 1.0), so the side tests below skipped them; they kept their own weights and v8381 came
+            # 0.67 mm through at R111's frame. Covered or through by geometry alone: the shell along the skin normal
+            # within R27_COVER (inwards: through; else outwards: covered), whichever side its triangle faces.
+            if back[0] is not None:
+                gap = -back[3]
+            elif hit[0] is not None and hit[1].dot(nn) < 0:
+                gap = hit[3]
+            elif hit[0] is not None and hit[3] <= R28_OUTER_MAX * s:
+                # under the rim / inside the slab: the shell's inner side is not above it, so the gap to the outer
+                # side does not protect it; full sink
+                gap = R28_OUTER_GAP * s if R28_OUTER_GAP >= 0 else hit[3]
+            elif near[0] is not None:
+                gap = near[3]
+            else:
+                continue
+        elif back[0] is not None and (back[1].dot(nn) > 0 or (hit[0] is not None and hit[1].dot(nn) > 0)):
             gap = -back[3]
         elif hit[0] is not None and hit[1].dot(nn) < 0:
             gap = hit[3]
