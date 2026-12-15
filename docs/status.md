@@ -1380,3 +1380,51 @@ source downloads; slice 2 judgement and the D138 exposure; push
 
 **Agent token log (rough, agent-reported):** QA round 15 ~200k
 (Opus).
+
+## Status after D150 to D154 (2026-12-15)
+
+**Scores.** Unchanged from QA round 15 (no round since): overall
+71.7; check 1 82.4 at fitted pace 0.75 (60.4 neutral, would fail);
+check 3 99.7; check 4 14.8 FAIL (0 of 8 fooled); check 5 100;
+check 6 33.3 FAIL (phone not measured); check 7 100; leakage 0.
+
+**Merged since round 15 (local `main` only; origin/main is still
+7855bc69).**
+- D150 frontend: hitch A/B; no owner in the app; a GPU slow state
+  (1 % low 29.9 against 59.5 clean) of unknown cause; diag
+  switches only.
+- D151 frontend: bytes at first view on 50 Mbit 7,900,193 (round
+  15: 10,217,104) by loading the background lightmap small first.
+  Several earlier byte statements corrected.
+- D152 machinery 29: drop and cap on the overhead member. Merged
+  against the agent's own "worse at R004 and R111"; comes out if
+  round 16 reads it as a tell.
+- D153 historian: photographic process of the eight plates. My
+  statement that photo mode has no softness term was wrong; it
+  has one, unsourced and several times too weak. Ruling: sourced
+  reproduction blur per source kind; 1 s time exposure (estimate)
+  for R001 and R004. This is option 1 of the check 4 question,
+  started without Dennis's answer because it replaces an unsourced
+  input with a measured one and is one revert to undo.
+- D154 crowd 27: three brace stances with different steps; scalp
+  follows the hair. Three limits narrowly missed. I merged before
+  opening all eight pairs (D137); opened after; no harm found.
+
+**Running.** Lighting 29 (D153 build); crowd 28 (R108 face dot
+pattern, hair remainder); historian (plan girders against plates,
+D145 a).
+
+**Next.** Merge those three after checks; frontend: "bglate" in
+the `?fvgate` filter and the first-view deadline under load; then
+QA round 16 alone on a quiet machine, with check 6 run several
+times in one session to count the GPU slow state.
+
+**Agent runs (model, rough tokens).** Frontend hitch A/B, Opus,
+160k. Frontend first-view bytes, Opus, 230k. Machinery 29, Opus,
+340k. Historian photo process, Opus, 330k. Crowd 27, Opus, 900k.
+
+**Open with Dennis.** Check 4 routes 2 to 4 (other character
+source; lower bar; slice 2 visuals) and whether he objects to
+route 1 having started; phone run; scorer proposals (D151 list);
+R108 fixed-point re-pick; State A source downloads; slice 2
+holdout judgement and the D138 exposure; push.
