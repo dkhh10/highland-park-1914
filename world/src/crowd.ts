@@ -284,8 +284,19 @@ export type NeighbourCollisionMixed = Record<string, Record<string, number>>;
  * one. The cycle is the one of least measured man-against-man overlap of the 24 (check_workers.py --crowding with
  * HP_RIG_EXPT, every ordered variant pair at the station pitch: 29 of 198 posed pairs against 46 of 198 for the
  * bodies' own variants). Bodies without a variant clip fall back to their own clip (variantClip).
+ * Crowd r25 (D137 ruling 1: men through men at R108, W02, W05): the cycle is v0, v2 only. Measured in the rendered scenes
+ * (world/blender/diag_brace_cycle.py on the who records of R108, W02 and W05 at t = 1800, 1802, 1805, 1807, 1810: 64
+ * neighbouring brace pairs re-posed with every ordered stance pair at their own roots and times; left|right, vertices
+ * inside a neighbour summed over the 64): v3 went into his neighbour on either side whatever the order (v1|v3 5436,
+ * v4|v3 2153, v3|v1 882, v3|v0 744, v0|v3 635), and no five-stance order with v0 and v3 apart did better than the r24 one;
+ * v1 on the left went into every neighbour (v1|v0 669, v1|v4 561, v1|v2 559); v4|v0 135, v4|v2 92; v0|v2 and v2|v0 0.
+ * Then check_workers.py --scene over the same 15 records, branch against main (build/r25): with v0, v1, v4, v2 R108 at
+ * t = 1800 read 2 pairs, 67 vertices, 41 mm (v1 left of v4); with v0, v4, v2 2 pairs, 9 vertices, 7 mm, 275 within
+ * 30 mm; with v0, v2 1 pair, 8 vertices, 7 mm, 183 within 30 mm (the pre-r24 figures were 1, 8, 7 mm, 192), five-frame
+ * means at R108 2.6 vertices against main's 32.4. The other stances' clips stay baked and unplayed in brace rows (the
+ * first man of a run keeps his own variant, which can be v1). Measured with the r25 brace gaze (char_clips look).
  */
-export const BRACE_ROW = ["v0", "v3", "v2", "v1", "v4"];
+export const BRACE_ROW = ["v0", "v2"];
 export const BRACE_ROW_CLIP = /^fasten\.brace\.[a-z]+\.h27$/;
 export function spreadNeighbourVariants(
   rows: { id: string; transport: string | null; clip: string | null; own: string; left?: number }[],

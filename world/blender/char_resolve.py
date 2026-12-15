@@ -90,15 +90,21 @@ def poses(sk, families=FAMILIES):
     sol = cr.Solver(sk)
     ctx = cc.build_context()
     out = [None]
-    for c in cc.make_clips(sk, ctx):
-        if families is not None and c.name not in families:
-            continue
-        ts, P, _, lean = cb.sample(sk, sol, c, 15)
-        idx = {int(round(i * (len(ts) - 1) / 2)) for i in range(3)}
-        idx.add(int(np.argmax(lean)))
-        for k in c.key_times:
-            idx.add(min(range(len(ts)), key=lambda i: abs(ts[i] - k)))
-        out += [P[i] for i in sorted(idx)]
+    # crowd r25: the brace keeps its r24 gaze here (char_clips.BRACE_CLOTH_LOOK); the clip functions read it when sampled
+    was = cc.BRACE_CLOTH_LOOK["on"]
+    cc.BRACE_CLOTH_LOOK["on"] = True
+    try:
+        for c in cc.make_clips(sk, ctx):
+            if families is not None and c.name not in families:
+                continue
+            ts, P, _, lean = cb.sample(sk, sol, c, 15)
+            idx = {int(round(i * (len(ts) - 1) / 2)) for i in range(3)}
+            idx.add(int(np.argmax(lean)))
+            for k in c.key_times:
+                idx.add(min(range(len(ts)), key=lambda i: abs(ts[i] - k)))
+            out += [P[i] for i in sorted(idx)]
+    finally:
+        cc.BRACE_CLOTH_LOOK["on"] = was
     return out
 
 
