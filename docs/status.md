@@ -1004,3 +1004,40 @@ run; R108 fixed-point re-pick; scorer proposals.
 
 **Agent token log (rough, agent-reported):** crowd r21 ~900k (Opus),
 merged.
+
+## State on 2026-12-15 (later), after D120: QA round 12
+
+**QA round 12, as scored (run alone):** overall 71.6 (round 11:
+77.1). Check 1 82.4 PASS (neutral pace 60.4, would fail), check 3
+99.7 PASS, check 4 14.4 FAIL (13.7; photo rubric 1.97, tour 2.29,
+fool rate 0 of 8), check 5 100 PASS, check 6 33.3 FAIL (66.7),
+check 7 100 PASS, leakage 0.
+
+**The regression is check 6.** Desktop fps budgets are met (59.88
+median, 59.52 at the 1 % low). Both load budgets are refused by the
+scorer's consistency guard: first view at 2.98 s with 13.58 MB
+before it (round 11: 0.65 s, 2.66 MB), a result of D102's longer
+loading screen. The guard also compares bytes at one moment with
+time at another; a scorer change is proposed to Dennis (D120
+ruling 2), not made. Phone not measured.
+
+**Gain:** R108 +0.33 on the photo rubric from the new heads; tone
+against the plates 0.35 mean |log2| (1.15 in round 11).
+
+**Running (four agents, in existing worktrees):** crowd pass 22
+(head defects, then stance variety along rows); frontend lighter
+first view; materials pass 23 (floor oil and wear, W04 board,
+cloths); machinery pass 24 (W01 aisle boxes, R004 stacks, tank
+stock, `plant.json` rail note).
+
+**Next:** merge each after my own checks; hands; workers for the
+John R room; lighting at R001 lower third and R111 (no fitting to
+plates); shadow dither; bulb tone; QA round 13 alone.
+
+**Open with Dennis:** scorer load guard (D120 ruling 2); slice 2
+judgement; yes to removing old merged agent worktrees (about 85 GB;
+disk about 15 GB free); yes to source downloads listed in D114
+ruling 7; push; phone run; R108 fixed-point re-pick.
+
+**Agent token log (rough, agent-reported):** QA round 12 ~250k
+(Opus).
