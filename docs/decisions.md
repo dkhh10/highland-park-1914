@@ -5620,3 +5620,53 @@ passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
 clearance OK (strict); check:ui 13/13, console errors 0 (4 of 3391
 frames over 100 ms incl. loads, 0 excl.); warm-hidden exit 0;
 check:photo curve 20/20, only the stale R108 points fail.
+
+## D147: crowd pass 26 merged: garments refit, face held at most 40 degrees down; clothing mix left as it is on the plates' evidence; three limits missed narrowly (2026-12-15)
+
+**Crowd pass 26 (`crowd-r26`, merged).**
+1. `BRACE_CLOTH_LOOK` removed: garments are fitted to the gaze the
+   clips play. Look target the fastener +0.05 m; face at most 40
+   degrees below level (new `face_down_max`, `neck_max` in
+   `char_rig.Solver.head`); b3 looks 0.25 m to his right. Agent's
+   `diag_gaze`: face covered by the own hand 8 of 50 rows (pass
+   25: 18; pass 24: 8), chin rule 8. Mean angle off the bit 54.4
+   degrees (pass 25: 37.0; pass 24: 68.7): the face now leaves the
+   bit upward, not down the line, and the eyes must make it up.
+   Exclusions regenerated, 89 to 149 pairs, 60 of the new ones
+   stance clips of pass 24 that were never measured.
+2. Clothing mix: counted from the eight plates
+   (`docs/research/clothing_mix_plates.md`; 10 men judged in State
+   A, 22 in State B, by eye, uncertain reads marked). Every class
+   the twin draws lies inside the plates' range. Nothing changed.
+   R004 has no man clear enough to count. This closes D138's
+   ruling on clothing at R004: there is no evidence to dress to.
+3. Hair specks: confirmed as two scalp vertices at the sides of
+   the skull (b4 lod0) coming 3.3 mm through the hair when posed.
+   Not fixed; next step is the hair field's zero line by the ears.
+
+**Limits missed, merged all the same.** Penetration 65.93 per
+frame (limit 65.9; `main` 65.97). Within 30 mm, five-frame means:
+R108 146.6 to 154.0, W02 161.2 to 173.4, W05 131.0 to 132.6;
+pairs, vertices inside and deepest unchanged. Char bytes +2,316.
+Ruling: the gain (caps off the shoulders at W02, face cover back
+to 8) outweighs margins of this size. D143 ruling 1's "65.9 or
+lower" is not met and stays owed; I do not count it as passed.
+Registration 3.49 mm is still the re-keyed workaround: `--regen`
+no longer crashes but does not reproduce the shipped face texture.
+
+**Seen by me.** R108 crop: faces lifted over the work, none at the
+lens; more face is visible than before, which exposes the weakest
+part of the figures; to the critic. W02: caps sit above the
+shoulders. Other plates on the per-man records (identical on all
+eleven views) and the agent's pixel counts (0.01 to 0.10 % on the
+six plates without brace men).
+
+**Run by me on `main` after the merge (with machinery pass 28).**
+typecheck 0; vitest 866 passed, 4 skipped; check 1 82.4, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged; lod_uv2 114
+assets, 0 fail; camera clearance OK (strict); worker variant 4 OK
+lines; men's work default and varied 0 failing; stand-in pose
+table up to date; check:ui 13/13, console errors 0 (8 of 3554
+frames over 100 ms incl. loads, 4 excl., a bake running);
+warm-hidden exit 0; check:photo curve 20/20, only the stale R108
+points fail.
