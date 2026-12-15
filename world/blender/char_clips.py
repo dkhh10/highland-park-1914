@@ -147,8 +147,17 @@ BRACE_SIDE["prop.tool.geared_driver"] = -22.0
 # (clip_exclusions.json neighbourCollision, crowd.ts spreadNeighbourVariants). Estimates.
 _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0, look=(-0.60, 0.25), crouch=0.0,
                    cancel_back=1.0, bolts=(295.9, 318.4), screws=(281.0, 303.5), screw_dy=0.08, bolt_dy=0.04,
-                   var={"v1": dict(dy=-0.06, pitch=-10.0), "v2": dict(dy=-0.06, pitch=6.0, side=6.0)},
-                   cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0)},
+                   var={"v1": dict(dy=-0.06, pitch=-10.0), "v2": dict(dy=-0.06, pitch=6.0, side=6.0),
+                        # crowd r24 (char_rig BRACE_ONLY_VARIANTS): v3 low on bent knees, trunk nearer upright;
+                        # v4 stooped from the hips on straight legs, trunk turned less and leaning less to his right.
+                        # Estimates, chosen by scan (build/r24/crowdt.sh, HP_BRACE_VAR_EXPT; brace pairs overlapping at
+                        # the pitch, cycle crowd.ts BRACE_ROW over its 5 body rotations, every grip under 1 cm):
+                        #   v3 side -8, v4 side +8 (first try):        19.8 % pooled
+                        #   v3 side 0, v4 side -6 (kept):              17.4 % (173 of 996)
+                        #   v3 side +4 twist -6, v4 side 0 twist 0:    17.8 % (177 of 992)
+                        "v3": dict(crouch=0.08, flex=-6.0),
+                        "v4": dict(flex=7.0, side=-6.0, twist=-10.0, dy=-0.04)},
+                   cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0), "b3v4": dict(dy=-0.03)},
                    lpole=(0.4, 1.0, -0.3))
 # Crowd r17 (QA round 11, R108 near group: "arms pass through the backs of the men in front", heads under the
 # neighbour's sleeve). Cause, measured on the MakeHuman bodies at the State A pitch (0.538 m, magneto.A.station.
@@ -168,6 +177,10 @@ _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0
 # measurements say (crowd r09; before, the 1.51 m head above every chin excluded them). The
 # re-authored clip measured more garment penetration there (check_workers, +746 vertex-frames).
 BRACE_R08 = {"h27": dict(_BRACE_BASE)}
+# crowd r24: diagnostic only (scans of the brace stances without editing this file, which would re-drape): a JSON
+# of variant -> increments that replaces those variants' entries of BRACE_R08["h27"]["var"]. Unset in every build.
+if os.environ.get("HP_BRACE_VAR_EXPT"):
+    BRACE_R08["h27"]["var"] = dict(BRACE_R08["h27"]["var"], **json.loads(os.environ["HP_BRACE_VAR_EXPT"]))
 # Crowd r19 (D094 ruling 2, D099 "forearm in torso"): elbow pole of the crank hand of the geared driver (man's frame,
 # m: x + = his left, y + = back, z + = up), per line. The r08-r18 pole (-0.9, 0.6, -0.3) drew the elbow back, and with
 # the crank close before his chest at the 27-in line the right forearm ran through his own chest to the back

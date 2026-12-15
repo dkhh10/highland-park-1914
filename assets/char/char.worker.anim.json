@@ -2408,6 +2408,158 @@
    "variantOf": "work.generic.h35",
    "variant": "v2"
   },
+  "fasten.brace.bolt.h27.v3": {
+   "set": "fasten.brace",
+   "duration_s": 12.0,
+   "loop": true,
+   "nominal_s": 12.0,
+   "line": "h27",
+   "prop": "prop.tool.brace",
+   "propVisible": [
+    [
+     0.0,
+     12.0
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [
+    [
+     0.6,
+     "tool.on"
+    ],
+    [
+     5.2,
+     "fastener.seated"
+    ],
+    [
+     6.6,
+     "tool.on"
+    ],
+    [
+     11.2,
+     "fastener.seated"
+    ]
+   ],
+   "maxTrunkFlex_deg_b1": 26.0,
+   "flowDependent": false,
+   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 295.9 and 318.4 deg): tip on the head, the head sinks as it is run down",
+   "variantOf": "fasten.brace.bolt.h27",
+   "variant": "v3"
+  },
+  "fasten.brace.screw.h27.v3": {
+   "set": "fasten.brace",
+   "duration_s": 12.0,
+   "loop": true,
+   "nominal_s": 12.0,
+   "line": "h27",
+   "prop": "prop.tool.brace",
+   "propVisible": [
+    [
+     0.0,
+     12.0
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [
+    [
+     0.6,
+     "tool.on"
+    ],
+    [
+     5.2,
+     "fastener.seated"
+    ],
+    [
+     6.6,
+     "tool.on"
+    ],
+    [
+     11.2,
+     "fastener.seated"
+    ]
+   ],
+   "maxTrunkFlex_deg_b1": 13.2,
+   "flowDependent": false,
+   "notes": "brace on two clamp screws per cycle (r 7.0 in at 281.0 and 303.5 deg): tip on the head, the head sinks as it is run down",
+   "variantOf": "fasten.brace.screw.h27",
+   "variant": "v3"
+  },
+  "fasten.brace.bolt.h27.v4": {
+   "set": "fasten.brace",
+   "duration_s": 12.0,
+   "loop": true,
+   "nominal_s": 12.0,
+   "line": "h27",
+   "prop": "prop.tool.brace",
+   "propVisible": [
+    [
+     0.0,
+     12.0
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [
+    [
+     0.6,
+     "tool.on"
+    ],
+    [
+     5.2,
+     "fastener.seated"
+    ],
+    [
+     6.6,
+     "tool.on"
+    ],
+    [
+     11.2,
+     "fastener.seated"
+    ]
+   ],
+   "maxTrunkFlex_deg_b1": 49.1,
+   "flowDependent": false,
+   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 295.9 and 318.4 deg): tip on the head, the head sinks as it is run down",
+   "variantOf": "fasten.brace.bolt.h27",
+   "variant": "v4"
+  },
+  "fasten.brace.screw.h27.v4": {
+   "set": "fasten.brace",
+   "duration_s": 12.0,
+   "loop": true,
+   "nominal_s": 12.0,
+   "line": "h27",
+   "prop": "prop.tool.brace",
+   "propVisible": [
+    [
+     0.0,
+     12.0
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [
+    [
+     0.6,
+     "tool.on"
+    ],
+    [
+     5.2,
+     "fastener.seated"
+    ],
+    [
+     6.6,
+     "tool.on"
+    ],
+    [
+     11.2,
+     "fastener.seated"
+    ]
+   ],
+   "maxTrunkFlex_deg_b1": 40.0,
+   "flowDependent": false,
+   "notes": "brace on two clamp screws per cycle (r 7.0 in at 281.0 and 303.5 deg): tip on the head, the head sinks as it is run down",
+   "variantOf": "fasten.brace.screw.h27",
+   "variant": "v4"
+  },
   "wait.h27.v0": {
    "set": "wait",
    "duration_s": 16.0,
@@ -3078,7 +3230,9 @@
     "fasten.brace.bolt.h27": {
      "v0": "fasten.brace.bolt.h27",
      "v1": "fasten.brace.bolt.h27.v1",
-     "v2": "fasten.brace.bolt.h27.v2"
+     "v2": "fasten.brace.bolt.h27.v2",
+     "v3": "fasten.brace.bolt.h27.v3",
+     "v4": "fasten.brace.bolt.h27.v4"
     },
     "fasten.brace.bolt.h35": {
      "v0": "fasten.brace.bolt.h35",
@@ -3088,7 +3242,9 @@
     "fasten.brace.screw.h27": {
      "v0": "fasten.brace.screw.h27",
      "v1": "fasten.brace.screw.h27.v1",
-     "v2": "fasten.brace.screw.h27.v2"
+     "v2": "fasten.brace.screw.h27.v2",
+     "v3": "fasten.brace.screw.h27.v3",
+     "v4": "fasten.brace.screw.h27.v4"
     },
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35",
@@ -3413,7 +3569,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b1.fasten.brace.vat.bin",
       "width": 1252,
-      "height": 2172,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -3486,9 +3642,33 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
+       },
+       "fasten.brace.bolt.h27.v3": {
+        "row": 2172,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v3": {
+        "row": 2353,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.bolt.h27.v4": {
+        "row": 2534,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v4": {
+        "row": 2715,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
        }
       },
-      "bytes": 21754752
+      "bytes": 29006336
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b1.fasten.geared_driver.vat.bin",
@@ -3797,7 +3977,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 6526,
+    "height": 7250,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -4194,9 +4374,29 @@
       "row": 6465,
       "frames": 61,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v3": {
+      "row": 6526,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v3": {
+      "row": 6707,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 6888,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7069,
+      "frames": 181,
+      "fps": 15
      }
     },
-    "bytes": 3445728
+    "bytes": 3828000
    }
   },
   "b2": {
@@ -4209,7 +4409,9 @@
     "fasten.brace.bolt.h27": {
      "v0": "fasten.brace.bolt.h27.v0",
      "v1": "fasten.brace.bolt.h27",
-     "v2": "fasten.brace.bolt.h27.v2"
+     "v2": "fasten.brace.bolt.h27.v2",
+     "v3": "fasten.brace.bolt.h27.v3",
+     "v4": "fasten.brace.bolt.h27.v4"
     },
     "fasten.brace.bolt.h35": {
      "v0": "fasten.brace.bolt.h35.v0",
@@ -4219,7 +4421,9 @@
     "fasten.brace.screw.h27": {
      "v0": "fasten.brace.screw.h27.v0",
      "v1": "fasten.brace.screw.h27",
-     "v2": "fasten.brace.screw.h27.v2"
+     "v2": "fasten.brace.screw.h27.v2",
+     "v3": "fasten.brace.screw.h27.v3",
+     "v4": "fasten.brace.screw.h27.v4"
     },
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35.v0",
@@ -4544,7 +4748,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b2.fasten.brace.vat.bin",
       "width": 1180,
-      "height": 2172,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -4617,9 +4821,33 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
+       },
+       "fasten.brace.bolt.h27.v3": {
+        "row": 2172,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v3": {
+        "row": 2353,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.bolt.h27.v4": {
+        "row": 2534,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v4": {
+        "row": 2715,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
        }
       },
-      "bytes": 20503680
+      "bytes": 27338240
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b2.fasten.geared_driver.vat.bin",
@@ -4928,7 +5156,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 6526,
+    "height": 7250,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -5325,9 +5553,29 @@
       "row": 6465,
       "frames": 61,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v3": {
+      "row": 6526,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v3": {
+      "row": 6707,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 6888,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7069,
+      "frames": 181,
+      "fps": 15
      }
     },
-    "bytes": 3445728
+    "bytes": 3828000
    }
   },
   "b3": {
@@ -5340,7 +5588,9 @@
     "fasten.brace.bolt.h27": {
      "v0": "fasten.brace.bolt.h27.v0",
      "v1": "fasten.brace.bolt.h27.v1",
-     "v2": "fasten.brace.bolt.h27"
+     "v2": "fasten.brace.bolt.h27",
+     "v3": "fasten.brace.bolt.h27.v3",
+     "v4": "fasten.brace.bolt.h27.v4"
     },
     "fasten.brace.bolt.h35": {
      "v0": "fasten.brace.bolt.h35.v0",
@@ -5350,7 +5600,9 @@
     "fasten.brace.screw.h27": {
      "v0": "fasten.brace.screw.h27.v0",
      "v1": "fasten.brace.screw.h27.v1",
-     "v2": "fasten.brace.screw.h27"
+     "v2": "fasten.brace.screw.h27",
+     "v3": "fasten.brace.screw.h27.v3",
+     "v4": "fasten.brace.screw.h27.v4"
     },
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35.v0",
@@ -5463,7 +5715,7 @@
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.4534,
+     -0.47272,
      -0.02112,
      -0.87058
     ],
@@ -5675,7 +5927,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b3.fasten.brace.vat.bin",
       "width": 1198,
-      "height": 2172,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -5748,9 +6000,33 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
+       },
+       "fasten.brace.bolt.h27.v3": {
+        "row": 2172,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v3": {
+        "row": 2353,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.bolt.h27.v4": {
+        "row": 2534,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v4": {
+        "row": 2715,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
        }
       },
-      "bytes": 20816448
+      "bytes": 27755264
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b3.fasten.geared_driver.vat.bin",
@@ -6059,7 +6335,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 6526,
+    "height": 7250,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -6456,9 +6732,29 @@
       "row": 6465,
       "frames": 61,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v3": {
+      "row": 6526,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v3": {
+      "row": 6707,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 6888,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7069,
+      "frames": 181,
+      "fps": 15
      }
     },
-    "bytes": 3445728
+    "bytes": 3828000
    }
   },
   "b4": {
@@ -6471,7 +6767,9 @@
     "fasten.brace.bolt.h27": {
      "v0": "fasten.brace.bolt.h27",
      "v1": "fasten.brace.bolt.h27.v1",
-     "v2": "fasten.brace.bolt.h27.v2"
+     "v2": "fasten.brace.bolt.h27.v2",
+     "v3": "fasten.brace.bolt.h27.v3",
+     "v4": "fasten.brace.bolt.h27.v4"
     },
     "fasten.brace.bolt.h35": {
      "v0": "fasten.brace.bolt.h35",
@@ -6481,7 +6779,9 @@
     "fasten.brace.screw.h27": {
      "v0": "fasten.brace.screw.h27",
      "v1": "fasten.brace.screw.h27.v1",
-     "v2": "fasten.brace.screw.h27.v2"
+     "v2": "fasten.brace.screw.h27.v2",
+     "v3": "fasten.brace.screw.h27.v3",
+     "v4": "fasten.brace.screw.h27.v4"
     },
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35",
@@ -6594,7 +6894,7 @@
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.47563,
+     -0.48496,
      -0.02371,
      -0.96616
     ],
@@ -6806,7 +7106,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b4.fasten.brace.vat.bin",
       "width": 1197,
-      "height": 2172,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -6879,9 +7179,33 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
+       },
+       "fasten.brace.bolt.h27.v3": {
+        "row": 2172,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v3": {
+        "row": 2353,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.bolt.h27.v4": {
+        "row": 2534,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v4": {
+        "row": 2715,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
        }
       },
-      "bytes": 20799072
+      "bytes": 27732096
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b4.fasten.geared_driver.vat.bin",
@@ -7190,7 +7514,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 6526,
+    "height": 7250,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -7587,9 +7911,29 @@
       "row": 6465,
       "frames": 61,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v3": {
+      "row": 6526,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v3": {
+      "row": 6707,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 6888,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7069,
+      "frames": 181,
+      "fps": 15
      }
     },
-    "bytes": 3445728
+    "bytes": 3828000
    }
   },
   "b5": {
@@ -7602,7 +7946,9 @@
     "fasten.brace.bolt.h27": {
      "v0": "fasten.brace.bolt.h27.v0",
      "v1": "fasten.brace.bolt.h27",
-     "v2": "fasten.brace.bolt.h27.v2"
+     "v2": "fasten.brace.bolt.h27.v2",
+     "v3": "fasten.brace.bolt.h27.v3",
+     "v4": "fasten.brace.bolt.h27.v4"
     },
     "fasten.brace.bolt.h35": {
      "v0": "fasten.brace.bolt.h35.v0",
@@ -7612,7 +7958,9 @@
     "fasten.brace.screw.h27": {
      "v0": "fasten.brace.screw.h27.v0",
      "v1": "fasten.brace.screw.h27",
-     "v2": "fasten.brace.screw.h27.v2"
+     "v2": "fasten.brace.screw.h27.v2",
+     "v3": "fasten.brace.screw.h27.v3",
+     "v4": "fasten.brace.screw.h27.v4"
     },
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35.v0",
@@ -7937,7 +8285,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b5.fasten.brace.vat.bin",
       "width": 1201,
-      "height": 2172,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -8010,9 +8358,33 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
+       },
+       "fasten.brace.bolt.h27.v3": {
+        "row": 2172,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v3": {
+        "row": 2353,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.bolt.h27.v4": {
+        "row": 2534,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "fasten.brace.screw.h27.v4": {
+        "row": 2715,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
        }
       },
-      "bytes": 20868576
+      "bytes": 27824768
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b5.fasten.geared_driver.vat.bin",
@@ -8321,7 +8693,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 6526,
+    "height": 7250,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -8718,9 +9090,29 @@
       "row": 6465,
       "frames": 61,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v3": {
+      "row": 6526,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v3": {
+      "row": 6707,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 6888,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7069,
+      "frames": 181,
+      "fps": 15
      }
     },
-    "bytes": 3445728
+    "bytes": 3828000
    }
   }
  }

@@ -277,6 +277,16 @@ export function leftOf(pos: [number, number, number], yaw: number): number {
  * (clip_exclusions.json neighbourCollision.mixed, build/r10/neighbours_mixed.py).
  */
 export type NeighbourCollisionMixed = Record<string, Record<string, number>>;
+/**
+ * Crowd r24 (D130 ruling 4, QA round 13: "every man in a row holds one posture"). A run of men on the same 27 in brace
+ * clips takes the five brace stances (char_rig.py BRACE_ONLY_VARIANTS: v3 low on bent knees, v4 stooped on straight
+ * legs; v0, v1, v2) in this cycle, listed from the man on the left to the man on his right, so no two neighbours share
+ * one. The cycle is the one of least measured man-against-man overlap of the 24 (check_workers.py --crowding with
+ * HP_RIG_EXPT, every ordered variant pair at the station pitch: 29 of 198 posed pairs against 46 of 198 for the
+ * bodies' own variants). Bodies without a variant clip fall back to their own clip (variantClip).
+ */
+export const BRACE_ROW = ["v0", "v3", "v2", "v1", "v4"];
+export const BRACE_ROW_CLIP = /^fasten\.brace\.[a-z]+\.h27$/;
 export function spreadNeighbourVariants(
   rows: { id: string; transport: string | null; clip: string | null; own: string; left?: number }[],
   collide: NeighbourCollision = {},
@@ -287,6 +297,17 @@ export function spreadNeighbourVariants(
   for (const r of rows) {
     let v = r.own;
     const same = prev && r.clip && prev.clip === r.clip && prev.transport === r.transport;
+    // crowd r24: a brace man beside a brace man takes the next stance of BRACE_ROW (the bolt and screw clips are one
+    // family here); the first of a run keeps the rules below (his own variant, the measured tables)
+    if (r.clip && BRACE_ROW_CLIP.test(r.clip) && prev && prev.clip && BRACE_ROW_CLIP.test(prev.clip) && prev.transport === r.transport) {
+      // the cycle runs left to right: a man to the right of the one before him takes the next stance, a man to his
+      // left the one before (leftOf; the measure's pairs are directed)
+      const step = prev.left !== undefined && r.left !== undefined && r.left > prev.left ? BRACE_ROW.length - 1 : 1;
+      v = BRACE_ROW[(Math.max(0, BRACE_ROW.indexOf(prev.v)) + step) % BRACE_ROW.length];
+      out.set(r.id, v);
+      prev = { transport: r.transport, clip: r.clip, v, left: r.left };
+      continue;
+    }
     if (same && prev!.v === v) v = (NEIGHBOUR_ALT[v] ?? ["v0"]).find((a) => a !== prev!.v) ?? v;
     // crowd r09: on a clip with a measured neighbour table, the variant with the least share of arm-in-neighbour
     // pair-phases against the man before him (ties: the spread choice above, then one that differs from his)

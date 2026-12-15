@@ -1360,6 +1360,29 @@ VARIANTS = {
     "v2": dict(lead="L", stagger=0.16, lean=5.0, crouch=-0.02, head_tilt=-4.0, head_yaw=-7.0, hip=0.02, width=-0.02,
                back=-0.05, turn=0.0),
 }
+# Crowd r24 (D130 ruling 4, QA round 13: "every man in a row holds one posture"; the brace men at W02 and R108 all
+# work bent at the rail in one stance, char_rig POSTURE_STANCE bent_on). Two more posture variants for the brace
+# clips of the 27 in line only (BRACE_ONLY_VARIANTS): v3 crouches low on bent knees with his trunk nearer upright,
+# weight on his right leg, a long step; v4 stoops from the hips on nearly straight legs, feet wide and level, head
+# up. Both keep the bent men's brace turn and stand at the rail (no set-back). Baked as <clip>.v3 / .v4 for every
+# body (build_workers.py); crowd.ts spreads v0..v4 along a row of brace men. Estimates, set with
+# build/r24 scans of the hand-to-target check and the man-against-man measure (check_workers.py).
+VARIANTS["v3"] = dict(lead="R", stagger=0.24, lean=-6.0, crouch=0.08, head_tilt=8.0, head_yaw=6.0, hip=0.035,
+                      width=0.04, back=0.0, turn=0.0)
+VARIANTS["v4"] = dict(lead="L", stagger=0.02, lean=8.0, crouch=-0.03, head_tilt=-8.0, head_yaw=-6.0, hip=-0.03,
+                      width=0.10, back=0.0, turn=0.0)
+BRACE_ONLY_VARIANTS = ("v3", "v4")
+BRACE_ONLY_CLIPS = ("fasten.brace.",)
+BRACE_ONLY_LINE = "h27"
+
+
+def variant_applies(v, clip_name):
+    """Whether posture variant v is baked for this clip (crowd r24: v3 and v4 for the 27 in brace clips only)."""
+    if v not in BRACE_ONLY_VARIANTS:
+        return True
+    return clip_name.startswith(BRACE_ONLY_CLIPS) and clip_line(clip_name) == BRACE_ONLY_LINE
+
+
 BODY_VARIANT = {"b1": "v0", "b2": "v1", "b3": "v2", "b4": "v0", "b5": "v1"}
 
 # Per-body habit (2026-12-10, after the garment block: "stiff, repeated poses"): small personal

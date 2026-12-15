@@ -170,7 +170,7 @@ def main():
                 continue
             sk.variant = v
             for c in cc.make_clips(sk, ctx):
-                if not c.name.startswith(VARIANT_CLIPS) or c.posture is None:
+                if not c.name.startswith(VARIANT_CLIPS) or c.posture is None or not cr.variant_applies(v, c.name):
                     continue
                 base = c.name
                 c.name = "%s.%s" % (base, v)

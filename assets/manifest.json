@@ -43,8 +43,8 @@
         2283,
         739
       ],
-      "bytes": 2136476,
-      "bytesRaw": 8854872,
+      "bytes": 2335472,
+      "bytesRaw": 9594252,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -126,7 +126,11 @@
         "fasten.lockwire.h35.v2",
         "inspect.gauge.h35.v2",
         "push.slide.h35.v2",
-        "work.generic.h35.v2"
+        "work.generic.h35.v2",
+        "fasten.brace.bolt.h27.v3",
+        "fasten.brace.screw.h27.v3",
+        "fasten.brace.bolt.h27.v4",
+        "fasten.brace.screw.h27.v4"
       ],
       "notes": "Near-camera worker, body type b1 (average, stature 1.70 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b1/prop' carries the tool or held part."
     },
@@ -188,9 +192,9 @@
         "assets/char/vat/char.worker.b1.push.slide.vat.bin",
         "assets/char/vat/char.worker.b1.work.generic.vat.bin"
       ],
-      "vatBytes": 65364416,
+      "vatBytes": 72616000,
       "boneTexture": "assets/char/vat/char.worker.b1.bones.bin",
-      "boneTextureBytes": 3445728,
+      "boneTextureBytes": 3828000,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -234,8 +238,8 @@
         2278,
         703
       ],
-      "bytes": 2098236,
-      "bytesRaw": 8847544,
+      "bytes": 2291876,
+      "bytesRaw": 9586920,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -317,7 +321,11 @@
         "fasten.lockwire.h35.v2",
         "inspect.gauge.h35.v2",
         "push.slide.h35.v2",
-        "work.generic.h35.v2"
+        "work.generic.h35.v2",
+        "fasten.brace.bolt.h27.v3",
+        "fasten.brace.screw.h27.v3",
+        "fasten.brace.bolt.h27.v4",
+        "fasten.brace.screw.h27.v4"
       ],
       "notes": "Near-camera worker, body type b2 (tall_lean, stature 1.80 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b2/prop' carries the tool or held part."
     },
@@ -379,9 +387,9 @@
         "assets/char/vat/char.worker.b2.push.slide.vat.bin",
         "assets/char/vat/char.worker.b2.work.generic.vat.bin"
       ],
-      "vatBytes": 61605440,
+      "vatBytes": 68440000,
       "boneTexture": "assets/char/vat/char.worker.b2.bones.bin",
-      "boneTextureBytes": 3445728,
+      "boneTextureBytes": 3828000,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -425,8 +433,8 @@
         2275,
         707
       ],
-      "bytes": 2147652,
-      "bytesRaw": 8849540,
+      "bytes": 2348452,
+      "bytesRaw": 9588920,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -508,7 +516,11 @@
         "fasten.lockwire.h35.v1",
         "inspect.gauge.h35.v1",
         "push.slide.h35.v1",
-        "work.generic.h35.v1"
+        "work.generic.h35.v1",
+        "fasten.brace.bolt.h27.v3",
+        "fasten.brace.screw.h27.v3",
+        "fasten.brace.bolt.h27.v4",
+        "fasten.brace.screw.h27.v4"
       ],
       "notes": "Near-camera worker, body type b3 (short_stocky, stature 1.62 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b3/prop' carries the tool or held part."
     },
@@ -570,9 +582,9 @@
         "assets/char/vat/char.worker.b3.push.slide.vat.bin",
         "assets/char/vat/char.worker.b3.work.generic.vat.bin"
       ],
-      "vatBytes": 62545184,
+      "vatBytes": 69484000,
       "boneTexture": "assets/char/vat/char.worker.b3.bones.bin",
-      "boneTextureBytes": 3445728,
+      "boneTextureBytes": 3828000,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -616,8 +628,8 @@
         2288,
         703
       ],
-      "bytes": 2135256,
-      "bytesRaw": 8845112,
+      "bytes": 2333568,
+      "bytesRaw": 9584492,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -699,7 +711,11 @@
         "fasten.lockwire.h35.v2",
         "inspect.gauge.h35.v2",
         "push.slide.h35.v2",
-        "work.generic.h35.v2"
+        "work.generic.h35.v2",
+        "fasten.brace.bolt.h27.v3",
+        "fasten.brace.screw.h27.v3",
+        "fasten.brace.bolt.h27.v4",
+        "fasten.brace.screw.h27.v4"
       ],
       "notes": "Near-camera worker, body type b4 (heavy, stature 1.73 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b4/prop' carries the tool or held part."
     },
@@ -761,9 +777,9 @@
         "assets/char/vat/char.worker.b4.push.slide.vat.bin",
         "assets/char/vat/char.worker.b4.work.generic.vat.bin"
       ],
-      "vatBytes": 62492976,
+      "vatBytes": 69426000,
       "boneTexture": "assets/char/vat/char.worker.b4.bones.bin",
-      "boneTextureBytes": 3445728,
+      "boneTextureBytes": 3828000,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -807,8 +823,8 @@
         2269,
         713
       ],
-      "bytes": 2157636,
-      "bytesRaw": 8843956,
+      "bytes": 2357884,
+      "bytesRaw": 9583332,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -890,7 +906,11 @@
         "fasten.lockwire.h35.v2",
         "inspect.gauge.h35.v2",
         "push.slide.h35.v2",
-        "work.generic.h35.v2"
+        "work.generic.h35.v2",
+        "fasten.brace.bolt.h27.v3",
+        "fasten.brace.screw.h27.v3",
+        "fasten.brace.bolt.h27.v4",
+        "fasten.brace.screw.h27.v4"
       ],
       "notes": "Near-camera worker, body type b5 (youth, stature 1.65 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b5/prop' carries the tool or held part."
     },
@@ -952,9 +972,9 @@
         "assets/char/vat/char.worker.b5.push.slide.vat.bin",
         "assets/char/vat/char.worker.b5.work.generic.vat.bin"
       ],
-      "vatBytes": 62701808,
+      "vatBytes": 69658000,
       "boneTexture": "assets/char/vat/char.worker.b5.bones.bin",
-      "boneTextureBytes": 3445728,
+      "boneTextureBytes": 3828000,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {

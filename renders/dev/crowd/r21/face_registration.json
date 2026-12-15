@@ -13,11 +13,11 @@
  "webpSha256": "db7c3df21e4ae199557bead4a3d5fa1245b1dd9fb1341f5bac34bbd2b27d5b21",
  "skinWebpSha256": "f6c401e2dc3df31d77a37db60aa77c2a9e6e3b9c2f618318e80ac7fed4176f0a",
  "glbSha256": {
-  "b1": "8039d6db14108e5c627fd09be53b188937da6ad16eaece69dc684e2ccbad594f",
-  "b2": "616d89562aa5e04e9111f148fda416da384408ee209b558c87a878a6506ecd83",
-  "b3": "687a284db666858538f7627b306bcece0e93d7b3e27b7939c8849f878546112e",
-  "b4": "1fb47e0f1edc55b7d43e331069d2023f577dcab9a93a33ac573cccbb29b78b98",
-  "b5": "cadf498d1642b00e27d298107492db292e7ddb95b773f52e9dec2e666966de0f"
+  "b1": "813ee8f5e6addfd70a565a102449a66a52ca9b6b84bb9b7f32c0b692696a69a9",
+  "b2": "a69ff872826aaa3c95a8c22c1e0628f4f35e0d3f09c33dac69e0988e8b11a46a",
+  "b3": "2738575a8582581e40ad353d38a8483b69ed76d2f7c6f91ebfe86b755606dd8e",
+  "b4": "a9cc3c058f23797ce90cde03e4e0f0441ea139c06a7d30a48ed24fe4782d3f28",
+  "b5": "6479804a8a8d4082ba07ec12b232de122b0df6e732e119adfbcda688c65f67fb"
  },
  "rows": [
   {
@@ -137,56 +137,56 @@
    "face": 0,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.64
+   "mm": 1.58
   },
   {
    "body": "b1",
    "face": 0,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.64
+   "mm": 1.58
   },
   {
    "body": "b1",
    "face": 1,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 0.79
+   "mm": 0.85
   },
   {
    "body": "b1",
    "face": 1,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 0.79
+   "mm": 0.85
   },
   {
    "body": "b1",
    "face": 2,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.08
+   "mm": 1.01
   },
   {
    "body": "b1",
    "face": 2,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.08
+   "mm": 1.01
   },
   {
    "body": "b1",
    "face": 3,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 0.84
+   "mm": 0.89
   },
   {
    "body": "b1",
    "face": 3,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 0.84
+   "mm": 0.89
   },
   {
    "body": "b1",
@@ -354,42 +354,42 @@
    "face": 1,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.12
+   "mm": 1.25
   },
   {
    "body": "b2",
    "face": 1,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.12
+   "mm": 1.25
   },
   {
    "body": "b2",
    "face": 2,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.1
+   "mm": 1.18
   },
   {
    "body": "b2",
    "face": 2,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.1
+   "mm": 1.18
   },
   {
    "body": "b2",
    "face": 3,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.16
+   "mm": 1.32
   },
   {
    "body": "b2",
    "face": 3,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.16
+   "mm": 1.32
   },
   {
    "body": "b2",
@@ -543,56 +543,56 @@
    "face": 0,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 2.38
+   "mm": 2.22
   },
   {
    "body": "b3",
    "face": 0,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 2.38
+   "mm": 2.22
   },
   {
    "body": "b3",
    "face": 1,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 0.54
+   "mm": 0.47
   },
   {
    "body": "b3",
    "face": 1,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 0.54
+   "mm": 0.47
   },
   {
    "body": "b3",
    "face": 2,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.51
+   "mm": 1.13
   },
   {
    "body": "b3",
    "face": 2,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.51
+   "mm": 1.13
   },
   {
    "body": "b3",
    "face": 3,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 0.58
+   "mm": 0.43
   },
   {
    "body": "b3",
    "face": 3,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 0.58
+   "mm": 0.43
   },
   {
    "body": "b3",
@@ -746,56 +746,56 @@
    "face": 0,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 2.66
+   "mm": 2.62
   },
   {
    "body": "b4",
    "face": 0,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 2.66
+   "mm": 2.62
   },
   {
    "body": "b4",
    "face": 1,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 0.92
+   "mm": 0.74
   },
   {
    "body": "b4",
    "face": 1,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 0.92
+   "mm": 0.74
   },
   {
    "body": "b4",
    "face": 2,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.85
+   "mm": 1.35
   },
   {
    "body": "b4",
    "face": 2,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.85
+   "mm": 1.35
   },
   {
    "body": "b4",
    "face": 3,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.01
+   "mm": 0.82
   },
   {
    "body": "b4",
    "face": 3,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.01
+   "mm": 0.82
   },
   {
    "body": "b4",
@@ -949,56 +949,56 @@
    "face": 0,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.59
+   "mm": 1.56
   },
   {
    "body": "b5",
    "face": 0,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.59
+   "mm": 1.56
   },
   {
    "body": "b5",
    "face": 1,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 0.78
+   "mm": 0.85
   },
   {
    "body": "b5",
    "face": 1,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 0.78
+   "mm": 0.85
   },
   {
    "body": "b5",
    "face": 2,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 1.18
+   "mm": 1.16
   },
   {
    "body": "b5",
    "face": 2,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 1.18
+   "mm": 1.16
   },
   {
    "body": "b5",
    "face": 3,
    "feature": "brow_l",
    "source": "generator layer",
-   "mm": 0.74
+   "mm": 0.81
   },
   {
    "body": "b5",
    "face": 3,
    "feature": "brow_r",
    "source": "generator layer",
-   "mm": 0.74
+   "mm": 0.81
   },
   {
    "body": "b5",
@@ -1035,5 +1035,6 @@
    "source": "generator layer",
    "mm": 1.49
   }
- ]
+ ],
+ "featuresNote": "crowd r24: measured with build/assets/char/tex/face_features.npz regenerated by gen_char_faces --regen (which crashes after writing it) and re-keyed to the committed webp; 38 of 105 generator-layer rows differ slightly from the shipped-texture rows. Not a clean measure: gen_char_faces --regen must be fixed to write the features for the committed texture."
 }
