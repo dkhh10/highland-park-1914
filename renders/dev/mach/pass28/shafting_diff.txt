@@ -1,0 +1,8 @@
+env.layout  main 1339 branch 1339
+env.drawn   main 1339 branch 1338
+dress.      main 1662 branch 1662
+bg          main 9 branch 9
+differing entries: 3
+  env.drawn mach.shafting.pulley.d24[107]: main [X 590.169231 Y 141.5 Z 0 rotZ 0 sx 1 sy 1 sz 1] branch [-]
+  bg bg.r112_duct.01 mach.bg.duct_ns: main [X 585.2 Y 142 Z 0 rotZ 90 sx 1 sy 1 sz 1] branch [-]
+  bg bg.r112_member.01 mach.bg.pipe_6in_r112: main [-] branch [X 589.96 Y 141.309 Z 0 rotZ 125.179 sx 1 sy 1 sz 1]

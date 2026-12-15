@@ -1500,7 +1500,8 @@ leaf 133), both PD. Positions are through the committed `world/cameras/R112.json
 - **`bg.r112_member.01` (`mach.bg.pipe_6in_r112`)**:
   - Line: the plane of R112's band (centre line v = 40.70 - 0.0272 u) intersected with the plane
     of R004's member A (u 145-329, v 25.6-51.4), both file poses (the document's triangulation,
-    repeated in the pass's scratch script): bearing 125.2 deg, 0.7 deg slope (built level).
+    repeated in `renders/dev/mach/pass28/scripts/line.mjs`): bearing 125.2 deg, 0.7 deg slope
+    (built level).
   - Run: from the point over R112's post where the band ends (u 466) at (583.283, 150.781) to
     where R004 last shows member A (u 20, v 8.5) at (589.960, 141.309): 11.59 ft. Not extended
     beyond what either plate shows.

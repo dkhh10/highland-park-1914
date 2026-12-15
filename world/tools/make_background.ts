@@ -1089,7 +1089,7 @@ groups.push(gR001);
 // own plate contradicts it in direction, extent and size (D145), so it is removed (its asset file stays: the
 // background bake's hash record names it). In its place one level 6-in round member (mach.bg.pipe_6in_r112) on
 // the line both plates share: the plane of R112's band intersected with the plane of R004's member A under the two
-// committed cameras (bearing 125.2 deg; build/pass28/line.mjs repeats solve_r112.mjs's triangulation), from the
+// committed cameras (bearing 125.2 deg; renders/dev/mach/pass28/scripts/line.mjs repeats solve_r112.mjs's triangulation), from the
 // point over R112's post where the band ends (u 466: (583.283, 150.781)) south-east past R112's right frame edge
 // (589.15, 142.46) to where R004 last shows member A (u 20: (589.960, 141.309)), 11.59 ft; underside 9.3 ft
 // (D145). The origin is the south-east end (origins stay off the magneto line envelope; the run passes 9.3 ft over

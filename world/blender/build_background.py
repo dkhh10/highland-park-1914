@@ -1777,7 +1777,7 @@ def duct_ns(lod):
 # mach.bg.duct_ns (no longer placed; its file stays because the background bake's hash record names it). One level
 # round member, 6 in diameter (estimate, low: the low end of R112's 7.5-10.4 in band/post reading, the nearest that
 # range comes to R004's 2-4 in), underside 9.3 ft, on the line common to R112's band and R004's member A under both
-# committed cameras (bearing 125.2 deg; build/pass28/line.mjs re-runs the document's triangulation). Its length is
+# committed cameras (bearing 125.2 deg; renders/dev/mach/pass28/scripts/line.mjs re-runs the document's triangulation). Its length is
 # the seen run only: from R112's band end over the post (u 466) to the south-east end R004 shows (member A at u 20);
 # not extended beyond either plate. Pale (the document's word; nature pipe or round duct n.d.): the library's light
 # paint slot, no new material or texture. Hangers are n.d. in both plates; one flat strap where the run passes
