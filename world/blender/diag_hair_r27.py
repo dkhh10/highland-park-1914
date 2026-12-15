@@ -101,8 +101,13 @@ def main():
                 cmb._LOD[(bid, lod)] = keep
                 cmb.R27_SCALP_FOLLOW = True
                 V0 = np.asarray(a0["V"])
-                assert len(V0) == len(V)
-                under = covered(V0, cr.vertex_normals(V0, skinf), hairf, scalp, any_side=anys)
+                if len(V0) == len(V):
+                    under = covered(V0, cr.vertex_normals(V0, skinf), hairf, scalp, any_side=anys)
+                else:
+                    # crowd r28: b4 lod2 decimates to a different vertex order without the fix; candidates from
+                    # the shipped arrays instead (the sunk scalp, so possibly fewer)
+                    print("hair %s lod%d: --cand-main not possible (%d against %d vertices); candidates from the shipped arrays"
+                          % (bid, lod, len(V0), len(V)), flush=True)
             rest = through(V, N0, hairf, under, any_side=anys)
             out_rest = sorted(rest)
             worst = None

@@ -1623,7 +1623,6 @@ R27_SINK, R27_SINK_MAX = float(os.environ.get("HP_R27_SINK", "0.005")), float(os
 # crowd r28: _r27_final selects covered scalp by geometry, not by which side of a shell triangle the ray meets
 # (HP_CHAR_R28_ANY_SIDE=0: the r27 side tests)
 R28_ANY_SIDE = os.environ.get("HP_CHAR_R28_ANY_SIDE") != "0"
-R28_GRAZE = 0.3  # |cos| between skin normal and shell normal below which the sink follows the shell normal (estimate)
 
 
 def _r27_scalp_follow(sk, out, hs_f, HV, HF, HW, HR):
@@ -1773,7 +1772,6 @@ def _r27_final(sk, out, lod):
     Wn = Wd.copy()
     V2 = np.array(V, dtype=float)
     nsel, dmax = 0, 0.0
-    hc = np.asarray(V, dtype=float)[np.unique(hf)].mean(axis=0)  # the hair shell's centre (r28 grazing sink)
     for i in np.where(body & (REG == cr.R["skin_head"]))[0]:
         o = Vector(V[i])
         nn = Vector(N[i]).normalized()
@@ -1783,11 +1781,11 @@ def _r27_final(sk, out, lod):
         back = t.ray_cast(o - nn * 1e-5, -nn, R27_COVER * s)
         near = t.find_nearest(o, R27_NEAR * s)
         if R28_ANY_SIDE:
-            # crowd r28: the shell's winding is not one way over the whole head (b4 lod0 v8381, v8210, v8987 at the
-            # back of the skull, the R111/R112 speck: the shell above them at 3.8 to 4.5 mm faces the other way, so the
-            # side tests below skipped them; they kept their own weights and came 0.4 mm through when posed). Covered
-            # or through by geometry alone: the shell along the skin normal within R27_COVER (outwards: covered;
-            # inwards only: through), whichever side its triangle faces.
+            # crowd r28: under the shell's rim the outward ray meets the slab's OUTER side (b4 lod0 v8381, v8210,
+            # v8987 at the back of the skull, the R111/R112 speck: shell 3.8 to 4.5 mm out, ray to triangle normal
+            # cos 0.96 to 1.0), so the side tests below skipped them; they kept their own weights and v8381 came
+            # 0.67 mm through at R111's frame. Covered or through by geometry alone: the shell along the skin normal
+            # within R27_COVER (inwards: through; else outwards: covered), whichever side its triangle faces.
             if back[0] is not None:
                 gap = -back[3]
             elif hit[0] is not None:
@@ -1822,18 +1820,7 @@ def _r27_final(sk, out, lod):
             bc /= max(bc.sum(), 1e-12)
         Wn[i] = bc @ Wd[f]
         d = min(max(0.0, R27_SINK * s - gap), R27_SINK_MAX * s)
-        dirn = np.asarray(N[i]) / max(np.linalg.norm(N[i]), 1e-12)
-        if R28_ANY_SIDE:
-            # crowd r28: where the skin normal runs along the shell (b1 lod1 v155: the shell 0.85 mm out at a grazing
-            # 88 degrees), sinking along it slid the vertex along the rim and left it on the shell; sink along the
-            # shell's own normal at the nearest point instead, turned away from the shell's centre
-            fn = np.cross(b_ - a, c - a)
-            fn = fn / max(np.linalg.norm(fn), 1e-12)
-            if fn @ (p - hc) < 0:
-                fn = -fn
-            if abs(fn @ dirn) < R28_GRAZE:
-                dirn = fn
-        V2[i] = V2[i] - d * dirn
+        V2[i] = V2[i] - d * np.asarray(N[i]) / max(np.linalg.norm(N[i]), 1e-12)
         nsel += 1
         dmax = max(dmax, d)
     J4, W4 = _top4(Wn)
