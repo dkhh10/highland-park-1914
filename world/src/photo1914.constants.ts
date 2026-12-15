@@ -72,8 +72,8 @@ export const NEAR_FIELD = { x: [0.15, 0.85], y: [0.5, 0.95] } as const;
 export function photoConstants(p = PHOTO_PARAMS) {
   return {
     ortho: p.orthochromaticResponse.weights_linearRGB as [number, number, number],
-    lensSigmaCentre_w: p.lensSoftness.sigmaCentre_w,
-    lensSigmaEdge_w: p.lensSoftness.sigmaEdge_w,
+    /** Light pass 29: reproduction blur of the default medium (free cameras); matched cameras: reproSigmaFor. */
+    reproSigma_w: reproSigmaFor(null, p),
     vignetteStrength: p.vignette.strength,
     vignettePower: p.vignette.power,
     halationThreshold: p.halation.threshold_rel * p.negative.midIn,
@@ -165,5 +165,18 @@ export function printMediumFor(photoFile: string | null | undefined, p = PHOTO_P
   const name = (photoFile ?? "").split("/").pop() ?? "";
   for (const [prefix, m] of Object.entries(p.printStage.bySource)) if (name.startsWith(prefix)) return m as PrintMedium;
   return p.printStage.default as PrintMedium;
+}
+/**
+ * Light pass 29 (D153 ruling 1): sigma (fraction of the image width) of the reproduction blur of
+ * the photograph a view is compared with: the page's own entry (reproductionBlur.byPage, keyed by
+ * the photo file's page prefix like printStage.paperBlackByPage), else its medium's
+ * (reproductionBlur.byMedium through printMediumFor). A view with no photograph (free and tour
+ * cameras) has no reproduction: reproductionBlur.freeCameras (zero).
+ */
+export function reproSigmaFor(photoFile: string | null | undefined, p = PHOTO_PARAMS): number {
+  if (!photoFile) return p.reproductionBlur.freeCameras.sigma_w;
+  const name = photoFile.split("/").pop() ?? "";
+  for (const [prefix, e] of Object.entries(p.reproductionBlur.byPage as Record<string, { sigma_w: number }>)) if (name.startsWith(prefix)) return e.sigma_w;
+  return p.reproductionBlur.byMedium[printMediumFor(photoFile, p)].sigma_w;
 }
 

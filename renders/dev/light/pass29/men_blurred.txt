@@ -1,0 +1,22 @@
+R001: 8 men judged (head-pelvis >= 6 px, in frame); visibly blurred (mean diff >= 4 levels): 7 = 88 %
+  w4                       size  356 px  diff 41.3  place.small_part.magnet.h27
+  w3                       size  405 px  diff 39.7  place.small_part.magnet.h27.v2
+  w5                       size  318 px  diff 27.8  place.small_part.magnet.h27
+  w6                       size  287 px  diff 24.6  work.generic.h27.v2
+  w2                       size  470 px  diff 13.0  place.small_part.magnet.h27
+  w7                       size  261 px  diff 9.9  wait.h27
+  w8                       size  240 px  diff 9.1  push.slide.h27
+  w1                       size  559 px  diff 3.1  wait.h27
+R004: 28 men judged (head-pelvis >= 6 px, in frame); visibly blurred (mean diff >= 4 levels): 0 = 0 %
+  bg.man.piston_bench.13   size   83 px  diff 3.0  place.small_part.h35
+  w10                      size   90 px  diff 2.7  place.small_part.h35.v1
+  w6                       size   59 px  diff 2.3  fasten.geared_driver.bolt.h35.v2
+  w8                       size   68 px  diff 2.1  wait.h35
+  bg.man.piston_bench.14   size   92 px  diff 2.0  fasten.wrench.h35.v0
+  bg.man.piston_bench.02   size   44 px  diff 1.9  fasten.wrench.h35.v2
+  w13                      size  117 px  diff 1.7  fasten.wrench.h35.v2
+  bg.man.far_piston_bench_north.05 size   89 px  diff 1.6  fasten.wrench.h35.v0
+  bg.man.piston_bench.07   size   56 px  diff 1.4  work.generic.h35.v2
+  bg.man.far_piston_bench_north.02 size   92 px  diff 1.4  work.generic.h35
+  bg.man.north_bench.04    size   40 px  diff 1.1  fasten.wrench.h35.v0
+  bg.man.north_bench.07    size   58 px  diff 1.1  fasten.wrench.h35

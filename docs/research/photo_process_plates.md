@@ -415,3 +415,75 @@ one plate each.
 Better copies would settle most of this: the THF print of R001 (THF96001), and any copy of S001
 or of S106 (Engineering Magazine 1914) scanned at 600 ppi or more (HathiTrust refused automated
 access in this and earlier runs).
+
+## Addendum A1: interior edges, automated search (lighting agent, light pass 29, 2026-12-16)
+
+*Added by the lighting agent at the lead's request (D153 amended). The historian's text above is
+unchanged; where this addendum disagrees with it, this addendum is the measurement.*
+
+Section 4 says that no interior edge of an S001 plate is sharper than its frame. That rested on one
+or two hand-picked interior edges per plate. `scripts/06_interior_edges.mjs` searches the whole plate
+instead: the area inside the frame of `03_edges.mjs`, 10 file px in from it (R001: the whole scan,
+40 px in). It looks only at the plates, never at a render. It is deterministic: two runs gave
+identical output.
+
+**Method.** One candidate per 5 px cell (R001: 10 px cell), taken at the strongest Sobel gradient
+in the cell. Each candidate is measured with `edgeSpread()` along a short segment on the local edge
+(6 px; R001: 12 px). The 10-90 % rise is taken along the normal, sub-pixel, at 0.25 px samples. The
+alignment is refined by ±10° of rotation and ±1 px of shift, and the sharpest valid alignment is
+kept.
+
+A step counts as clean only if all of the following hold:
+- contrast of at least 40 grey levels;
+- overshoot and undershoot under 25 %;
+- the 50 % point centred in the window;
+- flat plateaus on both sides (range at most 15 % of the step);
+- monotone through the transition (no fall of more than 10 %);
+- straight and isolated: both halves of the segment agree within 1 px and each keeps 70 % of the
+  contrast. This rejects specks and corners.
+
+Steps closer than 4 segment lengths to a sharper step are dropped, so each one counted is distinct.
+Rises are in file px and per mille of the plate width (the frame width).
+
+| Plate | Frame / near-field figure (§3) | Clean steps | 5th sharpest | 5th percentile | Median | 3rd–10th sharpest |
+|---|---|---|---|---|---|---|
+| R001 | 3.8-4.7 px, 0.97-1.20 ‰ (near field) | 1221 | 2.74 px, 0.70 ‰ | 3.38 px, 0.86 ‰ | 5.95 px, 1.52 ‰ | 0.69-0.73 ‰ |
+| R002 | 5.4 px, 16.3 ‰ | 37 | 1.81 px, 5.44 ‰ | 1.61 px, 4.83 ‰ | 2.65 px, 7.97 ‰ | 4.83-6.35 ‰ |
+| R003 | 6.2 px, 9.1 ‰ | 47 | 1.70 px, 2.47 ‰ | 1.65 px, 2.40 ‰ | 2.46 px, 3.58 ‰ | 2.40-2.94 ‰ |
+| R004 | 4.5-6.2 px, 6.6-9.1 ‰ | 61 | 1.86 px, 2.72 ‰ | 1.78 px, 2.61 ‰ | 3.22 px, 4.71 ‰ | 2.36-3.04 ‰ |
+| R108 | 5.3 px, 6.7 ‰ | 82 | 1.65 px, 2.11 ‰ | 1.65 px, 2.11 ‰ | 2.41 px, 3.08 ‰ | 1.97-2.31 ‰ |
+| R110 | 6.0 px, 7.8 ‰ | 137 | 1.77 px, 2.31 ‰ | 1.84 px, 2.40 ‰ | 2.79 px, 3.65 ‰ | 2.15-2.47 ‰ |
+| R111 | 6.1 px, 7.9 ‰ | 55 | 1.63 px, 2.13 ‰ | 1.62 px, 2.11 ‰ | 2.48 px, 3.24 ‰ | 2.09-2.34 ‰ |
+| R112 | 5.1 px, 6.7 ‰ | 108 | 1.64 px, 2.15 ‰ | 1.64 px, 2.15 ‰ | 2.82 px, 3.70 ‰ | 2.10-2.25 ‰ |
+
+**Pooled per medium.**
+- **Halftone page:** the seven S001 plates, 527 steps, each normalised by its plate width.
+  - 5th sharpest: 1.92 ‰ (R112, 1.47 px), giving sigma 0.750 ‰.
+  - 3rd to 10th sharpest: 1.91 to 2.09 ‰, giving sigma 0.747 to 0.815 ‰.
+- **Photographic print:** R001, 1221 steps.
+  - 5th sharpest: 0.70 ‰ (2.74 px of 3916), giving sigma 0.273 ‰.
+  - 3rd to 10th sharpest: 0.69 to 0.73 ‰, giving sigma 0.270 to 0.285 ‰.
+
+Sigma = rise / 2.563 throughout. Crops of the five sharpest steps per medium, with the measured
+segment and its profile, are in `renders/dev/light/pass29/interior_edges_halftonePage.jpg` and
+`renders/dev/light/pass29/interior_edges_photographicPrint.jpg`. All ten are object edges (a column
+side, a rod, a lamp or box edge, a rim). None is a speck, a dust mark or a painted line.
+
+**Reading.**
+1. On every S001 plate the interior shows clean steps three to four times sharper than the printed
+   frame border: 1.5 to 1.9 file px against 4.5 to 6.2. So the frame border is not a knife edge of
+   the copy (the printed rule is itself soft), and section 4's statement does not hold.
+2. The sharpest steps sit near the finest rise these scans can carry at all, so the copy's blur is
+   at most this figure and may be smaller.
+3. 18 of the 20 sharpest S001 steps run within 10° of an axis, against 38 % of all clean steps.
+   Section 4 notes compression artefacts on the axes, which may sharpen axial edges. With off-axis
+   steps only, the 5th sharpest is 2.31 ‰ (sigma 0.90 ‰). This is stated here, not used.
+4. **R001:** the interior steps (0.70 ‰ at the 5th sharpest) are sharper than the hand-picked
+   near-field figure (0.97-1.20 ‰).
+5. **R002:** a 2.5 in inset, so the same page blur is a larger share of its width. Its own interior
+   steps are 1.5-1.8 page px, the same as on the full-measure plates, giving 4.8-6.4 ‰ of its width
+   against 16.3 ‰ for its frame.
+
+**Rule applied (lead, D153 amended):** per medium, sigma is the smaller of the frame-border figure
+and the 5th sharpest pooled interior step. Here the interior figure is the smaller for both media
+and for R002. The values adopted are in `world/src/photo1914.params.json` `reproductionBlur`.

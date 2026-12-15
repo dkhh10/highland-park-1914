@@ -6,12 +6,13 @@
  *   -> negative density D(E): toe, straight line of slope gamma, shoulder (negativeDensity)
  *   -> print: the frame's negative density range fitted onto the paper's exposure scale,
  *      paper toe at the highlight end, abrupt maximum black (paperValue)
- *   -> reproduction (scan / halftone page) (printStage) and print tone.
+ *   -> reproduction (scan / halftone page): its blur (reproductionBlur, light pass 29), its
+ *      range (printStage) and print tone.
  *
  * The adaptive parts (the exposure and the print fit) are measured on the frame by the GPU pass
  * (world/src/photo1914.ts); characteristicCurve() is the chain with the print fit frozen at its
  * neutral value (the negative's straight line), which is what the pass draws under a fixed
- * exposure (check:photo's photoTest hook). Spatial steps (lens blur, halation blur, grain) are
+ * exposure (check:photo's photoTest hook). Spatial steps (reproduction blur, halation blur, grain) are
  * implemented by the image pipelines; here only their per-pixel parts.
  */
 import params from '../photo1914.params.json';
@@ -31,10 +32,14 @@ export function vignette(r: number, p: Photo1914Params = PHOTO1914): number {
   return 1 - p.vignette.strength * Math.pow(r, p.vignette.power);
 }
 
-/** Lens blur sigma in pixels at radius r for an image of width W px. */
-export function lensSigmaPx(r: number, W: number, p: Photo1914Params = PHOTO1914): number {
-  const l = p.lensSoftness;
-  return (l.sigmaCentre_w + (l.sigmaEdge_w - l.sigmaCentre_w) * r * r) * W;
+/**
+ * Light pass 29: reproduction blur sigma in pixels for an image of width W px, uniform over the
+ * frame (reproductionBlur: the page's entry, else the medium's), applied to the printed display
+ * value after the grain and before the print stage.
+ */
+export function reproSigmaPx(W: number, medium: keyof Photo1914Params['reproductionBlur']['byMedium'], p: Photo1914Params = PHOTO1914, page: string | null = null): number {
+  const byPage = p.reproductionBlur.byPage as Record<string, { sigma_w: number }>;
+  return (page && byPage[page] ? byPage[page].sigma_w : p.reproductionBlur.byMedium[medium].sigma_w) * W;
 }
 
 /** Exposed value of the negative's threshold (H and D inertia point): midIn / sqrt(straight-line ratio). */

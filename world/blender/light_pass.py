@@ -2593,10 +2593,8 @@ def photo1914(lin, cid=None):
     y = lin[..., :3] @ w
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.hypot((xx + 0.5) / W * 2 - 1, ((yy + 0.5) / H * 2 - 1) * H / W) / math.hypot(1, H / W)
-    ls = P["lensSoftness"]
-    b0 = gblur(y, ls["sigmaCentre_w"] * W)
-    b1 = gblur(y, ls["sigmaEdge_w"] * W)
-    y = b0 + (b1 - b0) * r ** 2
+    # light pass 29: no lens term here (the withdrawn lensSoftness); the copy's blur acts on the
+    # print below (reproductionBlur). The time exposure was withdrawn (light pass 29).
     vg = P["vignette"]
     y = y * (1 - vg["strength"] * r ** vg["power"])
     ex = P["exposure"]
@@ -2635,7 +2633,19 @@ def photo1914(lin, cid=None):
     n = gblur(rng.standard_normal((H, W)).astype(np.float32), gr["size_w"] * W)
     n /= max(float(n.std()), 1e-6)
     wgt = (1 - gr["midtoneWeight"]) + gr["midtoneWeight"] * 4 * v * (1 - v)
-    v = np.clip(v + gr["sigma"] * wgt * n, 0, 1)
+    v = v + gr["sigma"] * wgt * n
+    # light pass 29 (mirrors photo1914.ts photoChain): reproduction blur of the copy compared with,
+    # on the printed display value after the grain: the page's entry, else the medium's; a view
+    # with no photograph has no reproduction (reproductionBlur.freeCameras, zero)
+    rb = P["reproductionBlur"]
+    pn = ""
+    if cid and os.path.exists(os.path.join(ROOT, f"world/cameras/{cid}.json")):
+        pn = os.path.basename(json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json"))).get("photoFile", ""))
+    sig = rb["byMedium"][med_name]["sigma_w"] if pn else rb["freeCameras"]["sigma_w"]
+    for pre, e in rb.get("byPage", {}).items():
+        if pn and pn.startswith(pre):
+            sig = e["sigma_w"]
+    v = np.clip(gblur(v.astype(np.float32), sig * W), 0, 1)
     # print stage (mirrors world/src/photo1914.ts): the print's range [paper black value, 1] onto
     # the reproduction's measured paper white and black (page black per printStage.paperBlackByPage)
     med = dict(PHOTO["printStage"]["media"][med_name])
