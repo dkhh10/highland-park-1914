@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 14,
+ "critic": "QA critic, Opus 5.5, 2026-12-15; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-14/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Tone unchanged (tone_stats frame 1.51 -> 1.49, bottom third 3.93 -> 3.88 of the plate). NEW: the floor right of the trough now shows a row of pale, square-edged blotches along the trough (renders/round-14/critic/R001_floor_row_r13_r14.jpg); the plate is near black there, so this moves away from it. Materials 2 -> 1.5. Far down the row the men now stand a little differently (D136 cycle), but the front men keep the same broad cap and lean; not enough to move people."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-14/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged by eye and by tone (frame 0.97 -> 0.96). Held."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-14/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Pixel-identical to round 13 apart from grain-level noise; the D136 stance cycle does not reach this row (State B). Near men still in identical crossed braces. Held."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-14/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged (frame 1.00 -> 1.00). Held."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-14/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The changed stances made the near group worse (renders/round-14/critic/R108_near_men_r13_r14.jpg): the nearest man now turns his eyes sideways at the lens, wide-eyed; one cap sits over another man's head so two caps stack; forearms still cross neighbours. The white rag over the trough rim at the right reads as a pale slab. People 2 -> 1.5. Tone unchanged (0.67 -> 0.66). Fixed points stale (owner's to re-pick)."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-14/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged (frame 1.10 -> 1.13). Held."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-14/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "The pale crack in the near man's back hair is gone (D136); the two pale specks under the cap remain (renders/round-14/critic/R111_R112_hair_r13_r14.jpg). The hair still reads as a smooth grey slab. Round 13 held this view at 1.75 through the defect, so its removal does not move it. Tone unchanged (2.20)."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-14/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Same as R111: crack gone, two pale specks remain on the near man's back hair. Held."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-14/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 14; before picking had opened only renders/round-14/blind/P01..P08.png (no round-14 or earlier render, no reference photo file, no progress snapshot, no renders/dev file, not pairs.json, not the key); no tone statistics run before the picks; had read round-13.md (with its picks and per-view notes), round-13.picks.md, round-13.visual.json and D130-D136 describing the renders in words and figures, and the render logs (path, size, sim hash); picks recorded in docs/qa/round-14.picks.md and committed (d0f95f8) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. Round 13's words for the renders matched several pairs.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P02",
+    "pick": "right",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P03",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P04",
+    "pick": "right",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P05",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P06",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P07",
+    "pick": "left",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P08",
+    "pick": "left",
+    "confidence": 0.9
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-14/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "Nearly unchanged (0.6 % of pixels moved, mid-frame men). Held."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-14/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The row no longer repeats one crouch: deep stoop on straight legs, low bent-knee stance and upright men alternate (D136); visible at tour distance. People 1.5 -> 2. Against it: neighbours now overlap more (the man in braces and the stooping man to his left merge), and the dark diamond behind the ear is still on the right-hand man; shoes still socks."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-14/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "The flat tan block on the trough is now a draped white cloth with folds and a sagging hem (D132); it is the brightest and cleanest object in the frame. Props 2.5 -> 3 for the named shape fault removed. Men vary a little more but still overlap."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-14/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The line's men are still one dark mass of overlapping coats; one faint dark soak mark at the trough foot. Held."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-14/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Back row changed: one head now sits partly inside another and a cap cuts a face; talon hand tips stay. Held at 2.42 (no gain, small regression in overlap)."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-14/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "The camouflage chipped-paint pattern on the plinths is gone (D133); the plinths now read as plain new grey paint, edge wear not visible at this distance. Floor: faint darker patches at machine feet, a small gain. Materials 2 -> 2.5."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-14/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged (0.2 % of pixels). Held."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-14/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Floor around the drive stand now darker and oilier, the pale wood specks are gone, stand chips gone. Materials 2 -> 2.5. Shoes still socks."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-14/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Unchanged. Held."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-14/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Hung sheet unchanged and still mottled (D134 kept it out). Held."
+  }
+ ]
+}
