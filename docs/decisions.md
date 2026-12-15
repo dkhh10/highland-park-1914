@@ -5252,3 +5252,64 @@ passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
 console errors 0 (9 of 3681 frames over 100 ms incl. loads, 6
 excl., max 217 ms; machine busy with three agents); check:photo
 curve 20/20, only the stale R108 points fail.
+
+## D140: machinery pass 27 merged: the R004 work order, first part (2026-12-15)
+
+**Built (`mach-pass27`, merged), each from the R004 plate (S001
+p.110 lower), sizes read off the plate marked estimate, confidence
+low; placed by world position (D138 ruling 4).**
+1. Flywheel stacks: the rack in frame is static dressing
+   (`prop.bg.rack_flywheel`), not a sim quantity. Its file is in
+   the background bake's hash list, so it was left alone; a new
+   asset `prop.bg.rack_flywheel_fill` (State B) packs 7 to 9
+   wheels per stack on both racks. The sim-driven rack is
+   untouched.
+2. Overhead: a pipe lattice on three valley lines and two drop
+   pipes. Not built: drops where cords, lamps and the belt already
+   stand; the curved cable (identity not determinable). Left in
+   place because sourced from other plates: the heavy duct (R112)
+   and the corner pulleys (R001/R108/R111/R112, S001 pp.405-406).
+3. The low structure at right is the end of the sim rack
+   `prop.rack.magneto_finished`; it gets panelled end frames and a
+   top lip. Position and size unchanged, though the plate's reads
+   transverse and longer.
+4. Belt: it was drawn from 2.0 to 5.3 ft and ended in mid-air
+   (`spanTo` never implemented). It now runs to the hung shaft over
+   the line bay with a 14 in pulley there. Which shaft drove the
+   worm is an estimate.
+5. Left column: service pipe with fittings and a collar.
+
+**Costs (agent's figures):** R004 +6 draw calls, +6,180 triangles;
+other plates +1 to +7 draws; about +15 kB before the first view
+(computed, not measured). All new items are probe-lit; none is in a
+bake record; sidecars `verified`. No bake run.
+
+**Seen by me, all eight plates opened.** R004 better: the rack is a
+wall of tall pale stacks as in the plate; belt reaches the
+overhead; pipes faint. R112 gains the stacks in its background.
+R001, R002, R003, R110 same. R108, R111, R112: some background men
+stand slightly differently between the two sides (agent: cause not
+found). Not worse to the eye, unexplained. The render is still far
+tidier and more evenly lit than the plate.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 858
+passed, 4 skipped (84 files); check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; lod_uv2 113 assets, 0 fail;
+camera clearance OK (strict); check:ui 13/13, console errors 0 (10
+of 3375 frames over 100 ms incl. loads, 5 excl., max 250 ms;
+machine busy); check:photo curve 20/20, only the stale R108 points
+fail; warm-hidden exit 0.
+
+**Open.**
+1. Why background men's poses differ between two renders of the
+   same state and time when only dressing was added. If placement
+   or pose depends on asset order or count, plate renders are not
+   repeatable across passes, which matters for every pair I judge.
+   To the frontend agent with its eight-plate pairs.
+2. The pipe lattice needs the background bake to read as in the
+   plate; a background re-bake is a lighting pass, after the crowd
+   work for R004 is in, so that it is baked once.
+3. Conflict between plates: R112's duct is the heaviest overhead
+   element in R004's frame and R004's plate shows nothing like it.
+   To the historian: which plate is right for that bay, or whether
+   they show different bays.
