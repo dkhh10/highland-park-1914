@@ -1096,7 +1096,12 @@ def add_haze(coll):
     split = h["layerSplit_ft"] * FT
     top = h["top_ft"] * FT
     boxes = []
-    for nm, za, zb, sig in (("floor", 0.01, split, h["extinction_per_m"]["floor"]), ("roof", split, top, h["extinction_per_m"]["roof"])):
+    # light pass 25: the two layers no longer share a face. With the floor box's top and the roof
+    # box's bottom coplanar at the split, R001 measured (48 spp, floor of the lower third against
+    # no haze): floor layer alone 0.87-0.89, roof layer alone 0.96-0.99, both 0.57-0.77, far below
+    # the product (Beer-Lambert multiplies); the same without the denoiser. A 1 mm gap each side.
+    GAP = 0.001
+    for nm, za, zb, sig in (("floor", 0.01, split - GAP, h["extinction_per_m"]["floor"]), ("roof", split + GAP, top, h["extinction_per_m"]["roof"])):
         # light pass 25 diagnosis: HP_DIAG_HAZE_LAYERS=floor|roof keeps one layer (render only)
         if os.environ.get("HP_DIAG_HAZE_LAYERS") and nm not in os.environ["HP_DIAG_HAZE_LAYERS"].split(","):
             continue
@@ -2756,6 +2761,9 @@ def camera_setup(G, cfg, cid, flash_obj):
         flash_obj.rotation_quaternion = n.to_track_quat("-Z", "Y")
     else:
         flash_obj.data.type = "POINT"
+    if os.environ.get("HP_DIAG_FLASH_SCALE"):
+        # light pass 25 diagnosis (render only): flash power multiplier, e.g. 0 for the no-flash term
+        flash_obj.data.energy *= float(os.environ["HP_DIAG_FLASH_SCALE"])
     log(f"flash {cid}: strength {s}, eDay {e_day:.4f}, power {flash_obj.data.energy:.3f}, "
         f"lamp at {tuple(round(v, 3) for v in flash_obj.location)}, fwd {tuple(round(v, 3) for v in fwd)}")
     return co
