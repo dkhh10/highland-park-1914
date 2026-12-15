@@ -1,0 +1,584 @@
+{
+ "how": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "offsets": [
+  0,
+  700,
+  1000,
+  1300,
+  2500,
+  5000
+ ],
+ "rows": [
+  {
+   "config": {
+    "name": "gpu50a",
+    "renderer": null,
+    "mbit": 50
+   },
+   "readyWallMs": 3125,
+   "errors": [],
+   "shots": [
+    {
+     "file": "gpu50a_0000ms.jpg",
+     "msAfterReady": 0,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50a_0700ms.jpg",
+     "msAfterReady": 700,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50a_1000ms.jpg",
+     "msAfterReady": 1000,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 56,
+     "near": 8,
+     "far": 48,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50a_1300ms.jpg",
+     "msAfterReady": 1301,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 56,
+     "near": 8,
+     "far": 48,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50a_2500ms.jpg",
+     "msAfterReady": 2500,
+     "built": true,
+     "held": 0,
+     "standIns": 7,
+     "fading": 29,
+     "near": 14,
+     "far": 71,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50a_5000ms.jpg",
+     "msAfterReady": 5000,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 24,
+     "far": 109,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    }
+   ]
+  },
+  {
+   "config": {
+    "name": "gpu50b",
+    "renderer": null,
+    "mbit": 50
+   },
+   "readyWallMs": 3144,
+   "errors": [],
+   "shots": [
+    {
+     "file": "gpu50b_0000ms.jpg",
+     "msAfterReady": 0,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50b_0700ms.jpg",
+     "msAfterReady": 702,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50b_1000ms.jpg",
+     "msAfterReady": 1002,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 56,
+     "near": 8,
+     "far": 48,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50b_1300ms.jpg",
+     "msAfterReady": 1299,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 56,
+     "near": 8,
+     "far": 48,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50b_2500ms.jpg",
+     "msAfterReady": 2502,
+     "built": true,
+     "held": 0,
+     "standIns": 7,
+     "fading": 29,
+     "near": 14,
+     "far": 71,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpu50b_5000ms.jpg",
+     "msAfterReady": 5001,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 24,
+     "far": 109,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    }
+   ]
+  },
+  {
+   "config": {
+    "name": "gl50a",
+    "renderer": "webgl2",
+    "mbit": 50
+   },
+   "readyWallMs": 4110,
+   "errors": [],
+   "shots": [
+    {
+     "file": "gl50a_0000ms.jpg",
+     "msAfterReady": 0,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gl50a_0700ms.jpg",
+     "msAfterReady": 701,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gl50a_1000ms.jpg",
+     "msAfterReady": 1000,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 56,
+     "near": 8,
+     "far": 48,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gl50a_1300ms.jpg",
+     "msAfterReady": 1302,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 56,
+     "near": 8,
+     "far": 48,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gl50a_2500ms.jpg",
+     "msAfterReady": 2500,
+     "built": true,
+     "held": 0,
+     "standIns": 7,
+     "fading": 29,
+     "near": 14,
+     "far": 71,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gl50a_5000ms.jpg",
+     "msAfterReady": 5002,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 16,
+     "far": 117,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3"
+     ],
+     "loadStage": "streaming",
+     "backend": null
+    }
+   ]
+  },
+  {
+   "config": {
+    "name": "gpuFast",
+    "renderer": null,
+    "mbit": null
+   },
+   "readyWallMs": 2875,
+   "errors": [],
+   "shots": [
+    {
+     "file": "gpuFast_0000ms.jpg",
+     "msAfterReady": 0,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "gpuFast_0700ms.jpg",
+     "msAfterReady": 702,
+     "built": true,
+     "held": 0,
+     "standIns": 7,
+     "fading": 85,
+     "near": 24,
+     "far": 117,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "gpuFast_1000ms.jpg",
+     "msAfterReady": 1002,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 24,
+     "far": 117,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "gpuFast_1300ms.jpg",
+     "msAfterReady": 1303,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 24,
+     "far": 117,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "gpuFast_2500ms.jpg",
+     "msAfterReady": 2501,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 24,
+     "far": 117,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "gpuFast_5000ms.jpg",
+     "msAfterReady": 5001,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 24,
+     "far": 117,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    }
+   ]
+  },
+  {
+   "config": {
+    "name": "glFast",
+    "renderer": "webgl2",
+    "mbit": null
+   },
+   "readyWallMs": 3854,
+   "errors": [],
+   "shots": [
+    {
+     "file": "glFast_0000ms.jpg",
+     "msAfterReady": 0,
+     "built": true,
+     "held": 0,
+     "standIns": 14,
+     "fading": 0,
+     "near": 0,
+     "far": 0,
+     "proxies": 0,
+     "bodiesReady": [],
+     "loadStage": "streaming",
+     "backend": null
+    },
+    {
+     "file": "glFast_0700ms.jpg",
+     "msAfterReady": 703,
+     "built": true,
+     "held": 0,
+     "standIns": 4,
+     "fading": 56,
+     "near": 16,
+     "far": 125,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "glFast_1000ms.jpg",
+     "msAfterReady": 1003,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 16,
+     "far": 125,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "glFast_1300ms.jpg",
+     "msAfterReady": 1302,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 16,
+     "far": 125,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "glFast_2500ms.jpg",
+     "msAfterReady": 2502,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 16,
+     "far": 125,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    },
+    {
+     "file": "glFast_5000ms.jpg",
+     "msAfterReady": 5002,
+     "built": true,
+     "held": 0,
+     "standIns": 0,
+     "fading": 0,
+     "near": 16,
+     "far": 125,
+     "proxies": 0,
+     "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+     ],
+     "loadStage": "complete",
+     "backend": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 15,
+ "critic": "QA critic, Opus 5.5, 2026-12-15; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-15/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The row of pale square-edged floor blotches right of the trough (round 14) is gone (D139, wetRoughness 0); the floor there reads as plain dark planks again (renders/round-15/critic/R001_floor_r14_r15.jpg). Materials 1.5 -> 2, back to round 13. Tone unchanged (frame 1.51, bottom third 3.88 of the plate). Front men: same broad cap and lean, faces now lifted towards the work and the lens side, smooth and evenly lit. People held."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-15/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged by eye (0.9 % of pixels moved, top edge only) and by tone (0.96). Held."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-15/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "0.01 % of pixels moved. Near men still in identical crossed braces seen from behind. Held."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-15/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Rack now a wall of tall pale flywheel stacks, as in the plate (D140); the corner pulley and the 33 px dark duct are gone. Props 2 -> 2.5. Against it: the new 6 in member reads as a heavy dark beam (about 15 px) running diagonally across the top left and ending in mid-air, heavier than the plate's thin members (known, D145/D146); geometry held at 2. Still decisive against the plate: an open, deep, evenly lit vista with a regular row of domed lamps where the plate is closed and dark; a plank floor with bright seams in perfect perspective where the plate's is dark and seamless; crisp, separated men in white shirts and dark vests where the plate shows one tight dark blurred group (plate beside render in build/qa15/R004_plate_vs_r15.jpg, scratch, not committed: plates are reference only); render crop renders/round-15/critic/R004_overhead_r14_r15.jpg. Tone frame 1.00 -> 0.95 of the plate, top 0.92 -> 0.88."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-15/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The sideways wide-eyed stare at the lens is gone (D143/D147): faces now on the work, held no more than 40 degrees down, so more face shows (renders/round-15/critic/R108_near_r14_r15.jpg). The stacked-cap reading is gone (two caps touch side by side). People 1.5 -> 2, back to round 13. Against it: the exposed faces are smooth and mask-like; in colour the near man's face and cheek carry a regular screen-door dot pattern (also on coats; renders/round-15/critic/R108_faces_colour_r14_r15.jpg); forearms still cross neighbours; talon fingers. White rag no longer the palest slab. Fixed points stale (owner's to re-pick)."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-15/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "0.4 % of pixels moved. Held."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-15/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Two pale specks under the near man's cap remain (known). Top third brighter against the plate (1.57 -> 1.66) after the duct went. Held."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-15/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The tilted 14 in duct is replaced by a level band ending on the post (D146); thinner and darker than the plate's pale flash-lit band (known). Two pale specks under the near man's cap remain (renders/round-15/critic/R112_head_r14_r15.jpg). Top third 1.08 -> 1.15 of the plate. Held."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-15/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 15; before picking had opened only renders/round-15/blind/P01..P08.png (no round-15 or earlier render, no reference photo file, no progress snapshot, no renders/dev file, not pairs.json, not the round-15 key); no tone statistics run before the picks; had read round-14.md (with its picks and per-view notes), round-14.picks.md, the round-14 critic's notes script and D137-D148 describing the renders and the R004 plate in words and figures, the render logs (path, size, sim hash), and the first 40 lines of round 14's key; picks recorded in docs/qa/round-15.picks.md and committed (4d652819) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. Round 14's words for the renders matched several pairs.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.94
+   },
+   {
+    "pair": "P03",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P04",
+    "pick": "right",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P06",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P07",
+    "pick": "left",
+    "confidence": 0.94
+   },
+   {
+    "pair": "P08",
+    "pick": "left",
+    "confidence": 0.9
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-15/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "Nearly unchanged (mid-frame men moved). Held."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-15/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Regression. With rows reduced to two alternating stances (D143), the four near men now stand in one straight-legged stoop with heads hanging, and the men further left repeat one upright pose; the variety that raised people in round 14 is mostly gone (renders/round-15/critic/W02_row_r14_r15.jpg). Caps no longer sink into shoulders (gain), but a dark coat now shows through the man in the white shirt and braces. Shoes still socks. People 2 -> 1.5."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-15/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "Rag soiled grey-beige (D139): no longer the brightest object. Row heads now level and alternating two poses; reads more regular than round 14 but not worse at this distance. Held."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-15/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Line men still one dark mass of overlapping coats. New pipe lattice and drops visible at top right. Held."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-15/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Back row faces now on the work; one back man still looks towards the lens. Overlap unchanged. Held."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-15/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "Flywheel racks now packed with tall stacks; pipe lattice and drop pipes added overhead (D140). Props 2.5 -> 3. The heavy 14 in duct is replaced by a thinner dark member that still ends square in mid-air (renders/round-15/critic/W06_member_r14_r15.jpg); a thin brass-coloured drop rod now runs through the near lamp. Geometry held."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-15/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged (0.7 % of pixels). Held."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-15/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Stacks behind the line fuller and taller; they read as identical, regular cylinders. Held."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-15/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Small changes only. Held."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-15/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Hung sheet unchanged and still mottled. Held."
+  }
+ ]
+}
