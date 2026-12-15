@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 13,
+ "critic": "QA critic, Opus 5.5, 2026-12-15; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-13/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Tone unchanged against round 12 (tone_stats: frame 1.49 -> 1.51, bottom 3.93 -> 3.93 of the plate); the lower half still prints light grey planks where the plate is near black (D087); lighting held at 1.5. People: the leading man now looks down at his work (D127 gaze clamp), the round-12 sideways stare is gone at the matched camera; at the close pose 1.2 m forward his eyes still turn sideways. Same broad flat cap and the same downcast lean down the row, sleeve still one fold-free white shape. The dark tote box on the floor right of centre is gone (D122). Held at 2.00: the gaze gain is real but the row is still one man repeated."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-13/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged against round 12 by eye and by tone (frame 0.97 -> 0.97). X-braced stand with a flywheel on top, a large wheel at the right edge, clean plank floor. Held."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-13/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Unchanged in composition and tone (frame 1.15 -> 1.15). Near men still seen from behind in identical crossed braces with straight backs; small stance differences only. Held."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-13/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Flywheel racks right of centre now print grey (cast iron, D122) instead of near black; still not the pale stacks of the plate. Frame 1.06 -> 1.00 of the plate. Roof still a regular empty grid with domed lamps. Held."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-13/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged against round 12 by eye and by tone (frame 0.66 -> 0.67, still darker than the plate; D095). Near men still crowded within about 2 m of the lens, arms across neighbours; fixed points stale (owner's to re-pick). Held."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-13/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged in composition and tone (frame 1.10 -> 1.10). Near men smooth, bench sparse against the plate. Held."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-13/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Tone unchanged (frame 2.18 -> 2.20 of the plate). The background shelves now carry rows of pale stock boxes. NEW DEFECT: on the near man (the brightest shape in the frame) the back of the head under the cap shows pale specks and a thin pale crack line, which round 12 did not show (renders/round-13/critic/R111_R112_hair_r12_r13.jpg). Held at 1.75 only because the scale cannot go much lower for the same faults; this is a regression in the people criterion, not a gain."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-13/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Tone unchanged (frame 1.01 -> 1.05). NEW DEFECT, the same as R111: pale specks and a pale crack line in the hair at the back of the near man's head under the cap (renders/round-13/critic/R111_R112_hair_r12_r13.jpg); not visible in round 12. Near man still the brightest shape, right forearm still hidden. Held at 1.92."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-13/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 13; before picking had opened only renders/round-13/blind/P01..P08.png (no round-13 or earlier render, no reference photo file, no progress snapshot, no renders/dev file, not pairs.json, not the key); no tone statistics run before the picks; had read round-12.md (with its picks and per-view notes), round-12.picks.md, round-12.visual.json and D120-D129 describing the renders in words and figures, and the render sidecars (JSON, not images); picks recorded in docs/qa/round-13.picks.md and committed (0bc24a3) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. P07 leaned on round 12's words for the R002 pair.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.94
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P03",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P04",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P06",
+    "pick": "right",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P07",
+    "pick": "right",
+    "confidence": 0.85
+   },
+   {
+    "pair": "P08",
+    "pick": "left",
+    "confidence": 0.97
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-13/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "The two dark tote boxes in the aisle (seven rounds) are gone; a worn platform truck with three filled stock boxes stands up the aisle and reads as a period truck (D122). Floor calmer, fewer pale specks. Props 2.5 -> 3. Men still in one bent stance along the line."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-13/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Clone row: the wide-legged crouch is still one stance repeated (D124/D127 variation is small at this distance). The dark diamond on the neck behind the ear is still visible on two men (renders/round-13/critic/W02_necks_r13.jpg); D124 reported the W02 hole closed; it is not closed on these two (the change list names it as known). Cap-brim sliver still on the right-hand man. Shoes still read as socks. Held."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-13/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "The two tote boxes under the line are gone; the hanging cloth is now a flat tan block instead of a blotchy square (shape still wrong; known). Floor smoother, less blotchy. Held."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-13/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The foreground board is now sawn planks with ordinary grain instead of swirling plywood (D123); it still reads warm and bright against the floor. Materials 2 -> 2.5. The line's men still one dark mass of overlapping coats."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-13/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "The pale streak across the top-left man's face is gone (D127). Hands still end in dark pointed tips that read as talons; caps of neighbours intersect; one blotchy dark face in the back row. The tote box at the lower right is gone. Held at 2.42."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-13/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Flywheel racks now grey cast iron (D122). The soft dark floor blotches of round 12 are gone; the floor reads as clean even planks with faint darkening near machines, not oil soak. Machine plinths still carry a pale chipped-paint pattern that reads as camouflage. Held."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-13/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Hanging canvas at the top left now shows seams and folds (D123). Shoes still read as socks with toes. Held."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-13/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Flywheel stacks now grey cast iron. Floor calmer. Shoes still socks. Held."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-13/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "As round 12. Held."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-13/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Hanging sheet in the centre still mottled (known, held in D129). Near man's cap still floats wide over the head. Held."
+  }
+ ]
+}
