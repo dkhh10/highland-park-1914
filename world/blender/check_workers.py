@@ -15,6 +15,7 @@ Exits non-zero on failure.
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1056,11 +1057,17 @@ def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
     men = [m for m in who["men"] if not m["bg"] and m["d"] <= max_d]
     cache = {}
     posed = []
+    # crowd r24: the runtime's per-man stance (stanceVary.ts) by the man's id, as the viewer draws him; without this
+    # the scene check stopped on an undefined name since crowd r22. HP_R22_STANCE=0 leaves it out.
+    stance_on = os.environ.get("HP_R22_STANCE", "1") != "0"
+    if stance_on:
+        import char_stance
     for m in men:
+        wid = m["id"] if stance_on and not re.match(r"(walk|carry)\.", m["clip"]) else None   # STANCE_SKIP
         bid = m["body"]
         name = m["clip"]
         var = None
-        if name[-3:] in (".v0", ".v1", ".v2"):
+        if name[-3:] in tuple(".%s" % v for v in cr.VARIANTS):
             name, var = name[:-3], name[-2:]
         key = (bid, var)
         if key not in cache:
