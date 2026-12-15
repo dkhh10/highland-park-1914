@@ -881,7 +881,7 @@ export class Crowd {
   }
 
   /** Starts loading the bodies the given workers use, most-used first (progressive; never throws). */
-  load(workerIds: string[]): Promise<void> {
+  load(workerIds: string[], bodiesAfter: Promise<void> = Promise.resolve()): Promise<void> {
     const need: Record<string, number> = {};
     for (const id of workerIds) need[this.lookOf(id).body] = (need[this.lookOf(id).body] ?? 0) + 1;
     for (const b of Object.keys(CLIPS.bodies)) need[b] ??= 0;
@@ -892,6 +892,7 @@ export class Crowd {
       if (NearCrowdMaterial.faceOn) skinTextures(); // crowd r21: and the shared skin textures of the new head part
       // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
       for (const id of this.clipTools()) this.toolSet(id);
+      await bodiesAfter; // fe-first-view: body files may wait for the first view (world.ts FIRST_VIEW_GATE "bodies")
       for (const b of order) {
         await this.loadBody(b);
         this.firstBodyDone();
