@@ -13452,19 +13452,19 @@
       "bbox_m": {
         "min": [
           -0.229,
-          -0.366,
-          -0.103
+          -0.364,
+          -0.126
         ],
         "max": [
           0.229,
-          0.006,
-          0.028
+          0.021,
+          0.051
         ]
       },
       "triangles": [
-        102,
-        34,
-        12
+        428,
+        136,
+        44
       ],
       "textures": [],
       "state": "A",
@@ -13480,30 +13480,30 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.belt_canvas"
+        "mat.cloth_rag"
       ],
       "footprint_ft": [
         -0.75,
         0.75,
-        -0.091,
-        0.338
+        -0.168,
+        0.414
       ],
-      "height_ft": 0.02,
-      "bytes": 11120,
-      "notes": "State A. Machinery pass 13: a white cloth or garment draped over the edge of the near-side trough (R108, S001 p.19; hist_r11 section 1 and item 7: white cloths at x 69-76 %, y 60-75 % and at the right edge). About 1.5 ft wide, 0.35 ft over the top, falling 0.8-1.2 ft in three folds; canvas slot mat.belt_canvas (mat.mach.canvas_belt). What the cloths were is not known (rags, aprons or coats); every size an estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 0.068,
+      "bytes": 17072,
+      "notes": "State A. Machinery pass 13: a white cloth or garment draped over the edge of the near-side trough (R108, S001 p.19; hist_r11 section 1 and item 7: white cloths at x 69-76 %, y 60-75 % and at the right edge). About 1.5 ft wide, 0.35 ft over the top, falling 0.8-1.2 ft; since machinery pass 26 one continuous smooth-shaded shell instead of three boxes: ragged inner end, a rounded thicker roll over the edge, the hang drawn in towards an uneven hem with one corner lowest, three broad wrinkles opening downwards; material mat.cloth_rag since machinery pass 25 (a soiled white on mat.env.canvas, the canvas slot of the hung sheets, library.json; was mat.belt_canvas, which read as tan belting at W03). What the cloths were is not known (rags, aprons or coats); every size an estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 33.86,
-        "uvCoverage": 0.1151,
+        "islands": 6,
+        "texelsPerMetre": 52.02,
+        "uvCoverage": 0.2699,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 8,
-        "signedVolume_ft3": 0.042,
+        "sharedTexelFaces": 16,
+        "signedVolume_ft3": 0.056,
         "pass": true
       },
-      "lodNote": "lod2 is 12 % of lod0 (12 of 102): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 10 % of lod0 (44 of 428): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.line_pipe_27",
