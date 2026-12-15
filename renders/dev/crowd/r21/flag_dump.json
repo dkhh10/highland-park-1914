@@ -3,7 +3,7 @@
  "threshold": 0.625,
  "rule": "flag = fract(16 * TEXCOORD_0.x) > 0.625",
  "char.worker.b1/char.worker.b1_lod0#0": {
-  "vertices": 9096,
+  "vertices": 9006,
   "normalized": true,
   "componentType": 5123,
   "flagged": 898,
@@ -46,14 +46,17 @@
   "flaggedFractMin": null
  },
  "char.worker.b2/char.worker.b2_lod0#0": {
-  "vertices": 9196,
+  "vertices": 9029,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 0,
-  "flaggedByRegion": {},
+  "flagged": 898,
+  "flaggedByRegion": {
+   "skin_head": 736,
+   "eyes": 162
+  },
   "flaggedOutsideHeadRegions": 0,
   "plainFractMax": 0.50182,
-  "flaggedFractMin": null
+  "flaggedFractMin": 0.74974
  },
  "char.worker.b2/char.worker.b2_lod1#0": {
   "vertices": 3269,
@@ -86,14 +89,17 @@
   "flaggedFractMin": null
  },
  "char.worker.b3/char.worker.b3_lod0#0": {
-  "vertices": 9182,
+  "vertices": 9003,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 0,
-  "flaggedByRegion": {},
+  "flagged": 898,
+  "flaggedByRegion": {
+   "skin_head": 736,
+   "eyes": 162
+  },
   "flaggedOutsideHeadRegions": 0,
   "plainFractMax": 0.50182,
-  "flaggedFractMin": null
+  "flaggedFractMin": 0.74974
  },
  "char.worker.b3/char.worker.b3_lod1#0": {
   "vertices": 3296,
@@ -126,14 +132,17 @@
   "flaggedFractMin": null
  },
  "char.worker.b4/char.worker.b4_lod0#0": {
-  "vertices": 9156,
+  "vertices": 8980,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 0,
-  "flaggedByRegion": {},
+  "flagged": 898,
+  "flaggedByRegion": {
+   "skin_head": 736,
+   "eyes": 162
+  },
   "flaggedOutsideHeadRegions": 0,
   "plainFractMax": 0.50182,
-  "flaggedFractMin": null
+  "flaggedFractMin": 0.74974
  },
  "char.worker.b4/char.worker.b4_lod1#0": {
   "vertices": 3264,
@@ -166,14 +175,17 @@
   "flaggedFractMin": null
  },
  "char.worker.b5/char.worker.b5_lod0#0": {
-  "vertices": 9176,
+  "vertices": 8977,
   "normalized": true,
   "componentType": 5123,
-  "flagged": 0,
-  "flaggedByRegion": {},
+  "flagged": 898,
+  "flaggedByRegion": {
+   "skin_head": 736,
+   "eyes": 162
+  },
   "flaggedOutsideHeadRegions": 0,
   "plainFractMax": 0.50182,
-  "flaggedFractMin": null
+  "flaggedFractMin": 0.74974
  },
  "char.worker.b5/char.worker.b5_lod1#0": {
   "vertices": 3249,
@@ -205,7 +217,7 @@
   "plainFractMax": 0.50182,
   "flaggedFractMin": null
  },
- "flaggedTotal": 898,
+ "flaggedTotal": 4490,
  "flaggedOutsideHeadRegions": 0,
  "plainFractMax": 0.5018234531166552,
  "flaggedFractMin": 0.7497367818722811

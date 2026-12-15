@@ -130,11 +130,11 @@ function faceTexture(): THREE.Texture | null {
  * variant, stacked; RGB an albedo multiplier / 2 on the man's skin colour (absolute colour on the eyes), A a mix toward
  * his hair colour. Packed: tangent normal x, y, AO, roughness. Linear data, glTF orientation, clamped, mipmapped.
  */
-interface SkinMeta { albedo: string; packed: string; albedoPx: [number, number]; packedPx: [number, number]; tiles: number; faces: number; moustacheTiles?: boolean }
+interface SkinMeta { albedoEncoding?: string; albedo: string; packed: string; albedoPx: [number, number]; packedPx: [number, number]; tiles: number; faces: number; moustacheTiles?: boolean }
 const SKIN_META = ((atlasMetaRaw as unknown as { files?: { skin?: SkinMeta } }).files?.skin) ?? null;
 const skinTex: { albedo?: THREE.Texture | null; packed?: THREE.Texture | null } = {};
 const skinLoads: Promise<void>[] = [];
-function linearTexture(urls: Record<string, string>, file: string): THREE.Texture | null {
+function linearTexture(urls: Record<string, string>, file: string, srgb = false): THREE.Texture | null {
   const url = urlEnding(urls, "/" + file);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const decode = (globalThis as any).createImageBitmap as ((b: unknown, o: object) => Promise<SwapImage>) | undefined;
@@ -142,7 +142,7 @@ function linearTexture(urls: Record<string, string>, file: string): THREE.Textur
   const t = new THREE.Texture();
   t.name = file.replace(/\.webp$/, "");
   t.flipY = false;
-  t.colorSpace = THREE.NoColorSpace;
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -157,7 +157,8 @@ function linearTexture(urls: Record<string, string>, file: string): THREE.Textur
 }
 function skinTextures(): { albedo: THREE.Texture; packed: THREE.Texture } | null {
   if (skinTex.albedo === undefined) {
-    skinTex.albedo = SKIN_META ? linearTexture(skinUrls, "tex.char.skin.albedo.webp") : null;
+    // crowd r21 fix round: the albedo's RGB is stored sRGB-encoded (tex.char.atlas.json files.skin.albedoEncoding)
+    skinTex.albedo = SKIN_META ? linearTexture(skinUrls, "tex.char.skin.albedo.webp", SKIN_META.albedoEncoding?.startsWith("sRGB") ?? false) : null;
     skinTex.packed = SKIN_META ? linearTexture(skinUrls, "tex.char.skin.packed.webp") : null;
   }
   return skinTex.albedo && skinTex.packed ? { albedo: skinTex.albedo, packed: skinTex.packed } : null;

@@ -57,6 +57,7 @@ const dists = (process.env.CLOSE_DISTS ?? "1.5,3,8").split(",").map(Number);
 const onlyBodies = (arg("bodies", "b1,b2,b3,b4,b5") as string).split(",");
 const photo = process.argv.includes("--photo");
 // scanned in this order; a later camera only fills a (body, cap/bare) pair the earlier ones did not have
+const faceFramed = process.argv.includes("--face");
 const scans: { state: string; camera: string }[] = [{ state: "A", camera: "R108" }, { state: "B", camera: "R003" }, { state: "A", camera: "R001" }, { state: "B", camera: "R110" }];
 const states = [{ state: "A" }, { state: "B" }];
 mkdirSync(outDir, { recursive: true });
@@ -132,8 +133,21 @@ try {
           const target = [0, 1, 2].map((k) => 0.5 * (head[k] + hm[k]) + (k === 1 ? 0.05 : 0));
           const dir = [0, 1, 2].map((k) => cam[k] - head[k]);
           const n = Math.hypot(...dir);
-          const poses = dists.map((d) => ({ d, pose: lookAt([0, 1, 2].map((k) => target[k] + (dir[k] / n) * d), target, hfov) }));
-          picks.push({ state, body, kind, id: m.id, headwear: m.headwear, head, target, poses });
+          let poses = dists.map((d) => ({ d, pose: lookAt([0, 1, 2].map((k) => target[k] + (dir[k] / n) * d), target, hfov) }));
+          let tgt = target;
+          if (faceFramed) {
+            // crowd r21 step (b): face-framed, from in front of the man (his facing taken as the level direction from
+            // his head to his hands; men at work face their hands), 0.10 m ahead of and 0.05 m under the head joint,
+            // the camera 22 deg under the face looking up at it (the men look down at the work), hfov 40
+            let f = [hm[0] - head[0], 0, hm[2] - head[2]];
+            let fn = Math.hypot(f[0], f[2]);
+            if (fn < 0.05) { f = [dir[0], 0, dir[2]]; fn = Math.hypot(f[0], f[2]); }
+            f = [f[0] / fn, 0, f[2] / fn];
+            tgt = [head[0] + 0.10 * f[0], head[1] - 0.05, head[2] + 0.10 * f[2]];
+            const e = (-22 * Math.PI) / 180;
+            poses = dists.map((d) => ({ d, pose: lookAt([tgt[0] + d * Math.cos(e) * f[0], tgt[1] + d * Math.sin(e), tgt[2] + d * Math.cos(e) * f[2]], tgt, 40) }));
+          }
+          picks.push({ state, body, kind, id: m.id, headwear: m.headwear, head, target: tgt, poses });
         }
       await page.close();
     }

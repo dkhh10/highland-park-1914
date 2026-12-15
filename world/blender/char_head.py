@@ -1,6 +1,6 @@
 """Heads and hands of the near workers (crowd r20, D104 rulings 1 and 2), called by char_mh_build.py.
 
-crowd r21 (D117 ruling 1a, step (a)): only the HEAD part and the eyeballs, on body b1 only (ON_BODIES), spliced into
+crowd r21 (D117 ruling 1a, step (a)): only the HEAD part and the eyeballs, on all five bodies since step (b) (R21_BODIES in char_mh_build), spliced into
 the finished b1 lod0 arrays by char_mh_build._r21_head after everything else is built, so the rest of the asset stays
 as main builds it. The hands are built by reference() but not used. Brows stay on the r19 strips (char_mh_build._brows,
 painted by the face texture as on main): the brow paint is left out of these albedo tiles. The lid occlusion of the
@@ -48,7 +48,7 @@ import char_mh as mh
 import char_rig as cr
 
 ON = os.environ.get("HP_CHAR_HEAD_R21") != "0"
-ON_BODIES = ("b1",)     # crowd r21 step (a): the new head on b1 only; b2..b5 stay as main
+ON_BODIES = ("b1", "b2", "b3", "b4", "b5")     # crowd r21 step (b): the new head on all five bodies
 REF = "b1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -67,9 +67,15 @@ HAND_TRIS = {0: 330, 1: 150}
 HAND_U = 0.92          # the wrist cut along elbow -> wrist (char_garments.forearm_u): inside every long cuff (>= 0.94)
 EYE_RINGS = {0: (0.0, 9.0, 18.0, 27.0, 33.0, 45.0, 60.0, 75.0, 88.0), 1: (0.0, 14.0, 27.0, 33.0, 55.0, 85.0)}
 EYE_SEG = {0: 10, 1: 8}
-IRIS_DEG = 28.6        # 11.5 mm iris on a 12 mm radius eyeball: asin(5.75/12) (estimate, adult)
-PUPIL_DEG = 8.4        # 3.5 mm pupil in daylight (estimate)
+# crowd r21 fix round: the iris and pupil in millimetres on the eyeball actually built (the MakeHuman eye helper's
+# sphere, radius EYE_R_REF = 15.4 mm measured on b1 at H 1.7; the radius scales with stature like the head, so one
+# angle serves every body): 11.5 mm iris (adult, 11.5..12 mm), 3.5 mm pupil in daylight (estimates). r20 had 28.6 deg,
+# meant for a 12 mm eyeball: a 14.8 mm iris here.
+IRIS_MM, PUPIL_MM, EYE_R_REF_MM = 11.5, 3.5, 15.4
+IRIS_DEG = math.degrees(math.asin(0.5 * IRIS_MM / EYE_R_REF_MM))       # 21.9
+PUPIL_DEG = math.degrees(math.asin(0.5 * PUPIL_MM / EYE_R_REF_MM))     # 6.5
 CORNEA_MM = 0.55       # cornea bulge over the eyeball sphere at the pole (estimate)
+FADE_CUT = 0.035       # m at H 1.7: the head texture's fade to neutral above the cut (r21 fix round)
 
 
 def log(*a):
@@ -223,6 +229,8 @@ def _local(sk):
         # the r18 lid turn and eyeball inset (char_mh_build._lids), as r19: without it the eyeball stood through
         # the lids round the opening (r20 after-renders: dark glossy blobs beside the painted lid line)
         Vc = cmb._lids(Vc, eye_f, sk.H)
+    if LIDS_R21:
+        Vc = _r21_lids(Vc, body_f, eye_f, sk.H, sk.bt["id"])
     used = sorted({i for f in body_f + eye_f for i in f})
     V = np.asarray(Vc)[used].astype(np.float64)
     eyes = {}
@@ -230,6 +238,116 @@ def _local(sk):
         ids = sorted({i for f in o["groups"][g] for i in f})
         eyes[sd] = ce.fit_sphere(np.asarray(Vc)[ids])
     return dict(V=V, b=b, J=J, eyes=eyes, E=0.5 * (eyes["l"][0] + eyes["r"][0]), s=sk.H / 1.7, H=sk.H, bid=sk.bt["id"])
+
+
+# crowd r21 fix round (chief architect: "staring eyes", white all round the iris).
+# Measured cause (build/r21/lidmeasure.py, lidw.py): (1) the iris was painted at IRIS_DEG = 28.6 deg, meant for a
+# 12 mm eyeball, on the MakeHuman eye helper's sphere of 15.4 mm radius (b1): a 14.8 mm iris; (2) the lids carried
+# about 20 % neck weight while the eyeballs are head-only, so with the head bent over the work the lids slid up off the
+# eyeball (in the rest pose the opening at the iris column was only -5.8 .. +1.0 mm about the eyeball centre).
+# Fixes: the iris and pupil sized in millimetres (IRIS_MM, PUPIL_MM below), the skin round the eyes rigid on the head
+# (char_mh_build._r21_head), and the lid margins set against that iris (here). A relaxed adult eye: the upper lid
+# margin covers the top 1 to 2 mm of the iris (iris about 11.5 to 12 mm across), the lower lid margin lies at or just
+# under the iris's lower edge (the chief architect's statement of the anatomy; clinically MRD1 about 4 to 4.5 mm, MRD2
+# about 5 to 5.5 mm). The eyeball looks straight ahead (no eye rotation). Values at H 1.7, scaled with stature: upper
+# margin over the iris centre at 5.75 - 1.5 = 4.25 mm above the eyeball centre, lower margin at -5.75 mm. Both lids
+# turn about the eyeball centre (the margin slides over the ball), weighted as char_mh_build._lids (full within 1.5 mm
+# of the ball, none beyond 8.5 mm) with the split at the opening's middle; the eyeball does not move. The margins are
+# measured as the visible part of the ball seen from the front along the iris column (rays along +y), in up to four
+# passes. HP_CHAR_LIDS_R21=0: off.
+LIDS_R21 = os.environ.get("HP_CHAR_LIDS_R21") != "0"
+# fix round measurement: main's rest opening showed the ball from -5.7 to +0.7 mm at the iris column (upper lid 5 mm
+# over the iris), yet the posed renders stared: the lids carried ~20 % neck weight and slid off the ball when the head
+# bent over the work (fixed by char_mh_build R21_RIGID_EYE_*). At a cover of 1.5 mm the upper margin moved 3.5 mm off
+# main's lash line and lid-line registration failed (4.11 mm at the 4.0 mm tolerance); 2.5 mm is the brief's "men
+# looking down at work show even less" (one more mm under the relaxed 1 to 2 mm)
+LID_UPPER_COVER = 0.0025      # m of the iris under the upper lid
+# step (b): b4's rest upper margin lay at the eyeball centre's height (-0.1 mm); lifted 3.4 mm to the cover target,
+# its lid line fell 4.4 mm off main's lash line (registration tolerance 4.0 mm, landmarks unchanged). The upper margin
+# is lifted at most LID_MAX_LIFT from the fitted rest position (b1 lifted 2.5 mm: lid line 3.45 mm; at 2.9 mm b4 still
+# failed, 4.03 mm); a body that reaches it keeps a little more iris under the lid (b4: about 3.4 mm of 11.7, b3 about
+# 3 mm, still "looking down at the work")
+LID_MAX_LIFT = 0.0025         # m at H 1.7
+LID_LOWER_AT = 0.0            # m: the lower margin this far under the iris's lower edge
+
+
+def _visible_ball(Vc, F, c, r, s):
+    """z range (relative to c) of the eyeball seen from the front at x = c.x, and the skin faces in the way."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    sel = [f for f in F if np.linalg.norm(Vc[list(f)].mean(axis=0) - c) < r + 0.02]
+    t = BVHTree.FromPolygons([tuple(v) for v in Vc], [tuple(int(i) for i in f) for f in sel])
+    zs = np.arange(-0.95 * r, 0.95 * r, 0.0001 * s)
+    vis = np.zeros(len(zs), dtype=bool)
+    for k, z in enumerate(zs):
+        ys = c[1] - math.sqrt(r * r - z * z)
+        h = t.ray_cast(Vector((c[0], c[1] - 0.1, c[2] + z)), Vector((0, 1, 0)), 0.2)
+        vis[k] = h[0] is None or h[0].y > ys - 0.0001
+    if not vis.any():
+        return None
+    k0 = int(np.argmin(np.abs(zs)))
+    if not vis[k0]:
+        # step (b): on b4 the rest opening closes just under the centre (visible -6.7 .. -0.7 mm): seed the opening
+        # at the visible z nearest the centre
+        k0 = int(np.where(vis)[0][np.argmin(np.abs(np.where(vis)[0] - k0))])
+    a = k0
+    while a > 0 and vis[a - 1]:
+        a -= 1
+    b = k0
+    while b < len(zs) - 1 and vis[b + 1]:
+        b += 1
+    return float(zs[a]), float(zs[b])
+
+
+def _r21_lids(Vc, body_f, eye_f, H, bid=""):
+    import char_mh_build as cmb
+    Vc = np.array(Vc, dtype=np.float64, copy=True)
+    s = H / 1.7
+    eye_v = np.array(sorted({i for f in eye_f for i in f}), dtype=np.int64)
+    is_eye = np.zeros(len(Vc), dtype=bool)
+    is_eye[eye_v] = True
+    E = Vc[eye_v]
+    iris_half = 0.5 * IRIS_MM * 0.001 * s
+    tu = iris_half - LID_UPPER_COVER * s
+    tl = -(iris_half + LID_LOWER_AT * s)
+    for side in (E[:, 0] > 0, E[:, 0] <= 0):
+        c, r = ce.fit_sphere(E[side])
+        first = None
+        for it in range(4):
+            m = _visible_ball(Vc, body_f, c, r, s)
+            if m is None:
+                break
+            zl, zu = m
+            if first is None:
+                first = m
+                tu_s = min(tu, first[1] + LID_MAX_LIFT * s)
+            if abs(zu - tu_s) < 0.0002 * s and abs(zl - tl) < 0.0002 * s:
+                break
+            R = r + 0.0005 * s
+            # positive angle turns a point in front of and above the centre down (char_mh_build._lids)
+            du = math.asin(np.clip(zu / R, -1, 1)) - math.asin(np.clip(tu_s / R, -1, 1))
+            dl = math.asin(np.clip(zl / R, -1, 1)) - math.asin(np.clip(tl / R, -1, 1))
+            zmid = 0.5 * (zu + zl)
+            D = Vc - c
+            d = np.linalg.norm(D, axis=1)
+            w = np.clip((cmb.LID_R1 * s - (d - r)) / ((cmb.LID_R1 - cmb.LID_R0) * s), 0.0, 1.0)
+            w = w * w * (3 - 2 * w)
+            w = np.where((D[:, 1] < -0.25 * d) & ~is_eye & (np.abs(D[:, 0]) < 1.6 * r), w, 0.0)
+            el = (D[:, 2] - zmid) / np.maximum(d, 1e-9)
+            up = np.clip(el / 0.15, -1.0, 1.0)
+            ang = np.where(up > 0, du * up, -dl * up) * w
+            ca, sa = np.cos(ang), np.sin(ang)
+            y, z = D[:, 1], D[:, 2]
+            Vc[:, 1] = np.where(w > 0, c[1] + y * ca - z * sa, Vc[:, 1])
+            Vc[:, 2] = np.where(w > 0, c[2] + y * sa + z * ca, Vc[:, 2])
+        m = _visible_ball(Vc, body_f, c, r, s)
+        if first is None:
+            log("r21 lids %s: no visible eyeball found at the iris column; lids left as fitted" % bid)
+        if first is not None and m is not None:
+            log("r21 lids %s %s: eyeball r %.1f mm, iris half-height %.2f mm; visible at the iris column %.1f .. %.1f mm -> "
+                "%.1f .. %.1f mm (targets %.2f .. %.2f)" % (bid, "l" if c[0] > 0 else "r", 1000 * r, 1000 * iris_half,
+                                                           1000 * first[0], 1000 * first[1], 1000 * m[0], 1000 * m[1], 1000 * tl, 1000 * tu_s))
+    return Vc
 
 
 def _cut_plane(D):
@@ -1333,7 +1451,10 @@ def bake_textures(out_dir=None, dev=None):
     mask = np.zeros((H, W), dtype=bool)
     # head: the bake fades to neutral within 1.2 cm of the cut (the neck ring below has no map)
     A_, n_ = _cut_plane(D)
-    fade_h = _ss(0.0, 0.012 * s, (bh["hp"] - A_) @ n_)
+    # crowd r21 fix round (neck seam seen from the side): main's neck triangles that straddle the cut stay (main's
+    # vertices may not move) and overlap the head part's lowest band; the head texture now fades to neutral over
+    # FADE_CUT above the cut (r20: 12 mm) so the two surfaces carry the same tone where they meet
+    fade_h = _ss(0.0, FADE_CUT * s, (bh["hp"] - A_) @ n_)
     rough_h = _head_rough(bh["hp"], bh["hn"], bh["cav"], fl)
     mh_ = bh["m"].copy()
     mh_[:, :2] *= fade_h[:, None]
@@ -1472,11 +1593,14 @@ def _paint_head(P, N, cav, fl, v, mo_face, fade, D):
         g = v["grime"] * np.clip(0.5 + 0.8 * _noise3(P, 0.02 * s, 61), 0, 1) * (0.6 + 0.4 * (1 - cav))
         tint(0.18 * g, 0.86, 0.84, 0.80)
     A = np.zeros(len(P))
-    strands = 0.5 + 0.5 * np.tanh(2.5 * _noise3(P * np.array([3.0, 1.0, 0.5]), 0.0025 * s, 31))
+    # crowd r21 fix round ("mouth reads as a row of stitches"): the r20 strands had a period of about 0.8 mm across x,
+    # about 1.3 texels of the head tile (0.6 mm a texel at the mouth): aliased into dark dashes along the moustache.
+    # Now an isotropic 5 mm variation (8 texels or more) of small contrast (texture-resolution basis)
+    strands = 0.5 + 0.5 * np.tanh(1.0 * _noise3(P, 0.005 * s, 31))
     br = fl.brows(P, v["brow"], v["lift"], v["furrow"])
     # crowd r21: the brows stay on the r19 strips (painted by the main face texture); br only masks the stubble here
     if mo_face is not None:
-        A = np.maximum(A, fl.moustache(P, mo_face) * (0.70 + 0.25 * strands))
+        A = np.maximum(A, fl.moustache(P, mo_face) * (0.86 + 0.08 * strands))
     lidline = np.zeros(len(P))
     for sd in ("l", "r"):
         upper, lower, ci, co = fl.lid[sd]
@@ -1494,10 +1618,14 @@ def _paint_head(P, N, cav, fl, v, mo_face, fade, D):
     A = np.maximum(A, beard * v["stubble"] * (0.8 + 0.4 * _noise3(P, 0.002 * s, 41)))
     hf = cmb.hair_field(P, D["J"], D["bid"], D["H"])
     # the scalp under the hair shell: hair colour with strands (the shell samples these texels too)
-    hair = _ss(-0.0015 * s, 0.003 * s, hf) * v["hairline"] ** (1 - _ss(0.0, 0.006 * s, hf))
+    # crowd r21 fix round ("hairline seam", a light line under main's hair-shell edge): the hair colour now starts
+    # 2.5 mm below the shell's zero line (it started 1.5 mm below), so the skin that shows under the shell's feathered
+    # edge is already hair-toned
+    hair = _ss(-0.0025 * s, 0.002 * s, hf) * v["hairline"] ** (1 - _ss(0.0, 0.006 * s, hf))
     hs = 0.5 + 0.5 * np.tanh(2.0 * _noise3(P * np.array([1.0, 0.6, 3.0]), 0.0018 * s, 33))
     A = np.maximum(A, np.clip(hair * (0.88 + 0.12 * hs), 0, 1))
-    mul *= np.where(hf > 0, 0.90 + 0.20 * hs, 1.0)[:, None]
+    # strand tone under the shell: darkening only (r20's 0.90..1.10 lightened the skin at the hairline by up to 10 %)
+    mul *= np.where(hf > -0.0025 * s, 0.88 + 0.12 * hs, 1.0)[:, None]
     out = np.concatenate([mul * 0.5, A[:, None]], axis=1)
     out = out * fade[:, None] + np.array([0.5, 0.5, 0.5, 0.0]) * (1 - fade[:, None])
     # crowd r21: the painted lid (upper lash) line and lip line as layers, for check_face_registration.py
@@ -1537,13 +1665,17 @@ def _paint_eye(theta, phi, aoE):
     corner = np.array([0.42, 0.30, 0.28])
     cw = np.clip((np.abs(np.cos(phi)) - 0.6) / 0.4, 0, 1) * np.clip((th - 45) / 30, 0, 1)
     col = sclera * (1 - cw[:, None]) + corner * cw[:, None]
-    stri = 1 + 0.25 * np.sin(phi * 37 + 3 * np.sin(phi * 7)) + 0.15 * np.sin(phi * 91)
+    # crowd r21 fix round ("speckles" on the iris at 0.5 m): the r20 striation had 37 and 91 cycles round an iris
+    # about 75 texels in circumference in the 64-texel eye square, at and over the Nyquist limit: it aliased into a
+    # ring of dots. Now 9 and 17 cycles (4 texels or more a cycle), smaller amplitude (texture-resolution basis)
+    stri = 1 + 0.12 * np.sin(phi * 9 + 2 * np.sin(phi * 5)) + 0.06 * np.sin(phi * 17)
     irisc = np.array([0.075, 0.058, 0.042]) * stri[:, None] * (1 + 0.35 * _g(th - 0.45 * IRIS_DEG, 3.0))[:, None]
     ir = _ss(IRIS_DEG + 0.6, IRIS_DEG - 0.6, th)
     col = col * (1 - ir[:, None]) + irisc * ir[:, None]
     col *= (1 - 0.55 * _g(th - IRIS_DEG + 1.2, 1.6))[:, None]
     pupil = _ss(PUPIL_DEG + 0.5, PUPIL_DEG - 0.5, th)
-    col = col * (1 - pupil[:, None]) + np.array([0.010, 0.009, 0.008]) * pupil[:, None]
+    # the pupil is black (neutral: no hue for the compression to bleed into a red-brown)
+    col = col * (1 - pupil[:, None]) + np.array([0.004, 0.004, 0.004]) * pupil[:, None]
     # crowd r21: the lids' occlusion is no longer baked in here; it is applied once, on indirect light, through the
     # packed AO (aoE) at the runtime's eye share (crowd.ts EYE_AO_SHARE)
     return col
@@ -1570,12 +1702,18 @@ def _write(pk, albedo, ref, secs, dev, feat=None):
     out = os.path.join(REPO, "assets", "char", "tex")
     p_png, a_png = os.path.join(src, "tex.char.skin.packed.png"), os.path.join(src, "tex.char.skin.albedo.png")
     _png(p_png, pk)
+    # crowd r21 fix round: the albedo is stored sRGB-encoded (the runtime decodes it, crowd.ts skinTextures): linear
+    # 8-bit with lossy compression left the dark iris and pupil (0.004..0.08) a few levels each, which the compression
+    # turned into speckles and a red-brown pupil. RGB only; A (the hair mix) stays linear
+    albedo = albedo.copy()
+    rgb = np.clip(albedo[..., :3], 0, 1)
+    albedo[..., :3] = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * np.power(rgb, 1 / 2.4) - 0.055)
     _png(a_png, albedo)
     p_web, a_web = os.path.join(out, "tex.char.skin.packed.webp"), os.path.join(out, "tex.char.skin.albedo.webp")
     # lossless: the packed tile holds a normal map and the albedo tiles hold the brows and lash lines; lossy webp
     # blocks showed on both in the prototype's comparison (estimate: sizes recorded below)
     subprocess.run(["cwebp", "-quiet", "-lossless", "-exact", "-metadata", "none", p_png, "-o", p_web], check=True)
-    subprocess.run(["cwebp", "-quiet", "-q", "92", "-exact", "-alpha_q", "100", "-metadata", "none", a_png, "-o", a_web], check=True)
+    subprocess.run(["cwebp", "-quiet", "-q", "92", "-sharp_yuv", "-exact", "-alpha_q", "100", "-metadata", "none", a_png, "-o", a_web], check=True)
     meta_p = os.path.join(out, "tex.char.atlas.json")
     meta = json.load(open(meta_p))
     files = meta.setdefault("files", {})
@@ -1583,7 +1721,7 @@ def _write(pk, albedo, ref, secs, dev, feat=None):
     files["skin"] = dict(
         albedo=os.path.relpath(a_web, REPO), packed=os.path.relpath(p_web, REPO),
         albedoPx=[TEX_A, TEX_A * TILES], packedPx=[TEX_P, TEX_P], tiles=TILES, faces=FACES, moustacheTiles=True,
-        eyeV=EYE_V, neutralUV=list(NEUTRAL_UV), neutralRoughness=NEUTRAL_ROUGH,
+        albedoEncoding="sRGB (RGB; A linear)", eyeV=EYE_V, neutralUV=list(NEUTRAL_UV), neutralRoughness=NEUTRAL_ROUGH,
         bytes=dict(albedo=os.path.getsize(a_web), packed=os.path.getsize(p_web)),
         gpuBytes=dict(albedo=TEX_A * TEX_A * TILES * 4, packed=TEX_P * TEX_P * 4),
         variantNames=[gf_name(t) for t in range(TILES)],

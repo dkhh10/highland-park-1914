@@ -294,6 +294,7 @@
    "tiles": 8,
    "faces": 4,
    "moustacheTiles": true,
+   "albedoEncoding": "sRGB (RGB; A linear)",
    "eyeV": 0.125,
    "neutralUV": [
     0.3125,
@@ -301,8 +302,8 @@
    ],
    "neutralRoughness": 0.62,
    "bytes": {
-    "albedo": 504496,
-    "packed": 142572
+    "albedo": 427228,
+    "packed": 138692
    },
    "gpuBytes": {
     "albedo": 8388608,
