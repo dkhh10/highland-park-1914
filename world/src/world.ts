@@ -352,6 +352,7 @@ export class World {
     this.makeWorkerMeshes();
     setCrowdDetailLoader(loadTilingTexture);
     this.crowd = new Crowd(this.roots.crowd);
+    this.crowd.isWarmDraw = (o) => this.warmDrawing.has(o); // fe-first-view draw audit (crowd stats.hiddenDraws)
     this.crowd.occluders = this.occluders;
   }
 
@@ -394,6 +395,8 @@ export class World {
     this.contact = new Instances(cg, cm, 64, this.roots.crowd, "crowd.contact_shadow", false);
     this.contact.mesh.receiveShadow = false;
     this.contact.mesh.renderOrder = 1;
+    // fe-first-view: its state built in the load-time warm-up, not when the first man stands (2 builds).
+    this.queueWarm([this.contact.mesh]);
   }
 
   private lodLevel(): number {
@@ -2550,6 +2553,7 @@ export class World {
     prof.time("render", () => this.post.render(this.lastDt));
     if (unwarm) {
       unwarm();
+      this.warmDrawing.clear(); // this frame's warm-up draws are done (the draw audit reads it)
       this.warmCost(performance.now() - r0, this.pipelineCount() - p0);
       prof.add("warm.frame", 1);
     }
