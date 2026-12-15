@@ -36,7 +36,7 @@ import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoi
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
-import { unpackBones } from "./bonesPack";
+import { decodeBonesF32 } from "./bonesPack";
 import { garmentAtlasNodes, garmentDetailNodes, perturb, type TilingLoader } from "./garmentDetail";
 import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
 import { splitByPiece, wornIndex, type PieceSplit } from "./coverMask";
@@ -369,15 +369,6 @@ interface NearMan {
   mirrored: boolean;
   /** crowd r22: his bones by rig name (parent-first) and the armature node's frame, for the stance variation. */
   stance?: { bones: [string, THREE.Bone][]; frame: THREE.Matrix4; axes: typeof GLTF_AXES; base?: THREE.Quaternion[]; hipsPos?: THREE.Vector3 };
-}
-
-function halfToFloat(h: number): number {
-  const s = (h & 0x8000) >> 15;
-  const e = (h & 0x7c00) >> 10;
-  const f = h & 0x03ff;
-  if (e === 0) return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
-  if (e === 0x1f) return f ? NaN : (s ? -1 : 1) * Infinity;
-  return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
 }
 
 /**
@@ -929,8 +920,13 @@ export class Crowd {
       // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
       for (const id of this.clipTools()) this.toolSet(id);
       await bodiesAfter; // fe-first-view: body files may wait for the first view (world.ts FIRST_VIEW_GATE "bodies")
-      for (const b of order) {
-        await this.loadBody(b);
+      // fe-long-frames: one body's files at a time (the first is not slowed by the others); the
+      // next body's are fetched, and its bones decoded in a worker, while this one is set up.
+      let files = order.length ? this.fetchBody(order[0]) : null;
+      for (const [i, b] of order.entries()) {
+        const got = await files!;
+        files = i + 1 < order.length ? this.fetchBody(order[i + 1]) : null;
+        await this.loadBody(b, got);
         this.firstBodyDone();
       }
       this.firstBodyDone();
@@ -1056,25 +1052,40 @@ export class Crowd {
     };
   }
 
-  private async loadBody(id: string): Promise<void> {
+  /**
+   * fe-long-frames: a body's files, and its bone file decoded to floats in a worker
+   * (bonesPack.ts decodeBonesF32): off the main thread, where it took one long task per body.
+   */
+  private async fetchBody(id: string): Promise<{ glbBuf: ArrayBuffer; binBytes: number; bonesF: Promise<Float32Array>; t0: number } | { error: string }> {
     const t0 = performance.now();
-    const info = CLIPS.bodies[id];
     const glbUrl = urlEnding(nearUrls, `/char.worker.${id}.glb`);
     const binUrl = urlEnding(boneUrls, `/char.worker.${id}.bones.bin`);
+    if (!CLIPS.bodies[id] || !glbUrl || !binUrl) return { error: `asset missing (${!glbUrl ? "glb" : "bones.bin"})` };
+    try {
+      const [glbBuf, binBuf] = await Promise.all([fetch(glbUrl).then((r) => r.arrayBuffer()), fetch(binUrl).then((r) => r.arrayBuffer())]);
+      const binBytes = binBuf.byteLength;
+      const bonesF = decodeBonesF32(binBuf, binUrl.endsWith(".hpz"));
+      bonesF.catch(() => undefined); // read (and reported) by loadBody
+      return { glbBuf, binBytes, bonesF, t0 };
+    } catch (e) {
+      return { error: (e as Error).message };
+    }
+  }
+
+  private async loadBody(id: string, files: Awaited<ReturnType<Crowd["fetchBody"]>>): Promise<void> {
+    const info = CLIPS.bodies[id];
     const fail = (why: string) => {
       this.stats.bodiesFailed.push(`${id}: ${why}`);
     };
-    if (!info || !glbUrl || !binUrl) return fail(`asset missing (${!glbUrl ? "glb" : "bones.bin"})`);
+    if ("error" in files) return fail(files.error);
+    const { glbBuf, binBytes, t0 } = files;
     try {
-      const [glbBuf, binBuf] = await Promise.all([fetch(glbUrl).then((r) => r.arrayBuffer()), fetch(binUrl).then((r) => r.arrayBuffer())]);
       const gltf = await this.loader.parseAsync(glbBuf, "");
       const scene = gltf.scene as unknown as THREE.Object3D;
       const W = info.bones.width;
       const H = info.bones.height;
-      const half = binUrl.endsWith(".hpz") ? await unpackBones(binBuf) : new Uint16Array(binBuf);
-      if (half.length !== W * H * 4) throw new Error(`bones.bin has ${half.length} halfs, expected ${W * H * 4}`);
-      const bonesF = new Float32Array(half.length);
-      for (let i = 0; i < half.length; i++) bonesF[i] = halfToFloat(half[i]);
+      const bonesF = await files.bonesF;
+      if (bonesF.length !== W * H * 4) throw new Error(`bones.bin has ${bonesF.length} halfs, expected ${W * H * 4}`);
       // fe-first-view: the body's texture was allocated (without data) and warmed before the files
       // arrived; filled here. Its node states do not change (keyed by the texture object).
       const pre = this.preBodies[id];
@@ -1099,7 +1110,7 @@ export class Crowd {
         id, ready: false, failed: null, scene, clips: gltf.animations as unknown as THREE.AnimationClip[], bones, bonesF, width: W, propBind,
         spheres: bodySphereTemplates(far.geometry, CLIPS.joints, N_REGIONS, CLIPS.regions),
         far: [] as unknown as [FarSet, FarSet], nearPool: [], readyAt: 0, appear: pre?.appear ?? { value: this.fadeMs > 0 ? 0 : 1 },
-        bytes: glbBuf.byteLength + binBuf.byteLength, ms: 0,
+        bytes: glbBuf.byteLength + binBytes, ms: 0,
       };
       if (pre) {
         // The far sets built on the stand-in take the body's geometry (same layout: no rebuild).
