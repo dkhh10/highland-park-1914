@@ -181,7 +181,7 @@
     "normal": "assets/tex/mat.env.canvas.normal.webp",
     "orm": "assets/tex/mat.env.canvas.orm.webp"
    },
-   "bytes": 8244
+   "bytes": 11904
   },
   {
    "id": "mat.env.canvas_dark",
@@ -193,7 +193,7 @@
     "normal": "assets/tex/mat.env.canvas_dark.normal.webp",
     "orm": "assets/tex/mat.env.canvas_dark.orm.webp"
    },
-   "bytes": 5334
+   "bytes": 6122
   },
   {
    "id": "mat.mach.cast_iron",
@@ -301,7 +301,7 @@
     "normal": "assets/tex/mat.mach.canvas_belt.normal.webp",
     "orm": "assets/tex/mat.mach.canvas_belt.orm.webp"
    },
-   "bytes": 29356
+   "bytes": 30898
   },
   {
    "id": "mat.johnr.timber",
@@ -328,7 +328,7 @@
    "bytes": 99222
   }
  ],
- "totalBytes": 1807538,
+ "totalBytes": 1813528,
  "detail": [
   {
    "id": "tex.cloth.woven",

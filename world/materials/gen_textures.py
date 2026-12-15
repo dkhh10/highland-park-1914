@@ -544,6 +544,8 @@ def canvas(p, R, rng, tile):
     weave = lerp(wu, wv, checker)
     if p["weave_m"] / (tile / R) < 3:
         weave = np.full((R, R), 0.5, np.float32)        # pass 5: unresolved at the larger tile: its mean
+    if p.get("cloth23"):
+        return canvas23(p, R, rng, tile, weave)
     if p.get("stains") == "hung":
         # pass 5 (critic round 06: the tarpaulins read as green camouflage): a hung sheet greys
         # evenly with soot, with long water and oil runs and soft hanging folds; no blotches. No
@@ -564,6 +566,80 @@ def canvas(p, R, rng, tile):
     h = weave * 0.0004
     r0, r1 = p["roughness"]
     return alb, None, h, lerp(r0, r1, weave), np.zeros_like(h)
+
+
+def canvas23(p, R, rng, tile, weave):
+    """Materials pass 23 (QA round 12: hanging cloths at W03 and W10 smeared and low-resolution).
+    The old maps held only soft blobs a few to 40 cm across (5 kB albedo for a 2 m tile), so at any
+    distance they read as a blurred photo of cloth. What makes cotton duck read as cloth from a few
+    metres is fine, sharp, directional structure: slubs (thick and thin places in the yarn) as short
+    streaks along warp and weft, the plain weave where the texel resolves it, sewn seams between the
+    loom-width strips a tarpaulin or sheet is made of, and stains with hard tide lines where water
+    or oil dried. Columns of the map = U = across a hung sheet (box-projected vertical faces: u
+    horizontal, v height); rows = V = down it."""
+    U, V = np.meshgrid((np.arange(R) + 0.5) / R * tile, (np.arange(R) + 0.5) / R * tile)
+    px = tile / R
+    # slubs: short thick or thin places along the warp (rows) and the weft (columns)
+    wid, ln = p.get("slub_m", 0.008), p.get("slubLen_m", 0.08)        # streak width (>= ~2 shipped texels) and length
+    sw = fbm(rng, R, max(1, int(round(tile / ln))), 2, aspect=wid / ln)   # warp streaks, long down the cloth
+    sf = fbm(rng, R, max(1, int(round(tile / wid))), 2, aspect=ln / wid)  # weft streaks, long across
+    slub = (sw - 0.5) * 0.6 + (sf - 0.5) * 0.4
+    tex = 1 + p.get("slub", 0.12) * slub * 2 + p.get("weaveAmp", 0.06) * (weave - 0.5) * 2
+    # dirt: an even soot film, darker toward the seams and hems where it is handled and folded
+    soft = fbm(rng, R, 3, 5)
+    dirt = np.clip(p.get("dirtBase", 0.35) + 0.25 * (soft - 0.5), 0, 1)
+    seam = np.zeros((R, R), np.float32)
+    pw = p.get("panel_m", 0)
+    if pw:
+        n = max(1, int(round(tile / pw)))
+        pw = tile / n
+        du = np.abs(((U + pw / 2) % pw) - pw / 2)                     # metres to the nearest seam
+        sw_ = p.get("seamWidth_m", 0.025)
+        seam = 1 - smooth(sw_ * 0.45, sw_ * 0.55, du)                  # the doubled flat-felled band
+        stitch = np.zeros((R, R), np.float32)
+        for off in (-0.35 * sw_, 0.35 * sw_):
+            d_ = np.abs(du - abs(off))
+            st_ = 1 - smooth(0.0, 1.5 * px, d_)
+            dash = (np.sin(V / 0.004 * 2 * math.pi) > -0.3).astype(np.float32)     # 4 mm stitches
+            stitch = np.maximum(stitch, st_ * dash)
+        dirt = np.clip(dirt + 0.12 * seam + 0.15 * np.exp(-du / 0.05), 0, 1)
+    else:
+        stitch = np.zeros((R, R), np.float32)
+    # hard-edged stains: a few tide-line rings (dried water and oil), irregular outlines
+    tide = np.zeros((R, R), np.float32)
+    body = np.zeros((R, R), np.float32)
+    for _ in range(int(p.get("tides", 0))):
+        cx, cy = float(rng.random() * tile), float(rng.random() * tile)
+        r0 = tile * (0.03 + 0.09 * float(rng.random()))
+        dx = (U - cx + tile / 2) % tile - tile / 2
+        dy = ((V - cy + tile / 2) % tile - tile / 2) * (0.6 if p.get("stains") == "hung" else 1.0)   # runs: taller than wide
+        wob = (fbm(rng, R, 6, 4) - 0.5) * 1.2
+        d = np.sqrt(dx * dx + dy * dy) / r0 + wob
+        body = np.maximum(body, (1 - smooth(0.9, 1.0, d)) * (0.4 + 0.4 * float(rng.random())))
+        tide = np.maximum(tide, np.exp(-((d - 0.97) / 0.035) ** 2))
+    dirt = np.clip(dirt + p.get("stainBody", 0.12) * body + p.get("stainRim", 0.2) * tide, 0, 1)
+    if p.get("stains") == "hung":
+        runs = smooth(0.6, 0.85, fbm(rng, R, 10, 4, aspect=0.05))      # thinner, crisper runs than pass 5
+        dirt = np.clip(dirt + 0.25 * runs, 0, 1)
+    alb = lerp(col(p["color"]), col(p["dirt"]), dirt[..., None]) * tex[..., None]
+    alb = lerp(alb, col(p["dirt"]) * 0.8, (stitch * 0.5)[..., None])
+    # folds: in the normal map (a hung sheet's folds are lit by the scene, not painted into the
+    # albedo); only a trace of grime in the hollows
+    nf = p.get("folds", 0)
+    if nf:
+        fold = 0.5 + 0.5 * np.sin(U / tile * 2 * math.pi * nf + fbm(rng, R, 3, 3)[0][None, :] * 4)
+        alb *= (0.97 + 0.03 * fold)[..., None]
+    else:
+        fold = fbm(rng, R, 3, 3, aspect=0.2)
+    # slub relief only where the map is fine enough to carry it (small cloths); on the 2 m hung tiles
+    # it is below the shipped texel and only added noise to the cavity channel
+    h = weave * 0.0003 + (sw - 0.5) * 0.0003 * p.get("slubRelief", 1.0) + seam * 0.0012 + fold * p.get("foldDepth_m", 0.004)
+    r0, r1 = p["roughness"]
+    # roughness: the weave's own variation only where the weave is resolved (p weaveAmp > 0.08);
+    # elsewhere its mean, so the ORM map carries no unresolved noise (bytes before the first view)
+    wr = weave if p.get("weaveAmp", 0.06) > 0.08 else np.full_like(weave, 0.5)
+    rough = lerp(r0, r1, wr) - 0.08 * body * (p.get("oilyStains", 0.0))
+    return alb, None, h, rough, np.zeros_like(h)
 
 
 def glassWired(p, R, rng, tile):
