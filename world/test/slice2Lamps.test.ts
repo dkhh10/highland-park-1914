@@ -8,7 +8,7 @@ import { loadPlant } from "../src/layout";
 import { johnRDerived } from "../src/johnR";
 import {
   FT, LAMP_ASSET, LAMP_CLEAR_FT, PLATFORMS, TALL_HALF_FT, TANK_RAIL_ASSET, TANK_RAIL_INSET_FT, TANK_RAIL_LADDER_GAP_FT, TANK_RAIL_NOMINAL_FT,
-  TANK_RAIL_WALL_GAP_FT, lampKeepOut, pendantLamps, rectDistance, roomHardware,
+  TANK_RAIL_WALL_GAP_FT, lampClearOfShafts, lampKeepOut, pendantLamps, rectDistance, roomHardware, shaftRects,
 } from "../src/chassisLayout";
 
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
@@ -49,9 +49,14 @@ describe("pendant lamps", () => {
     const xb = [d.westWallInner, ...[...d.rowsX].sort((a, b) => a - b), d.eastWallInner];
     const xc = xb.slice(1).map((x, i) => (x + xb[i]) / 2);
     const yc = d.rowsY.slice(1).map((y, i) => (y + d.rowsY[i]) / 2);
+    const shafts = shaftRects(d);
     for (const l of lamps) {
       expect(xc.some((x) => Math.abs(x - l.X) < 1e-9)).toBe(true);
-      expect(yc.some((y) => Math.abs(y - l.Y) < 1e-9)).toBe(true);
+      // D128: a lamp beside a west-wall shaft is moved along its bay just clear of it; every other at the bay centre
+      const atCentre = yc.some((y) => Math.abs(y - l.Y) < 1e-9);
+      const nearShaft = shafts.some((r) => Math.abs(rectDistance(l.X, l.Y, r) - LAMP_CLEAR_FT) < 1e-3);
+      expect(atCentre || nearShaft, `${l.X},${l.Y}`).toBe(true);
+      for (const r of shafts) expect(rectDistance(l.X, l.Y, r), `${r.what} at ${l.X},${l.Y}`).toBeGreaterThanOrEqual(LAMP_CLEAR_FT - 1e-6);
       expect(l.Z).toBe(0);
       expect(l.X).toBeGreaterThan(d.builtExtent.X[0]);
       expect(l.X).toBeLessThan(d.builtExtent.X[1]);
@@ -62,6 +67,15 @@ describe("pendant lamps", () => {
     for (const l of lamps) for (const r of keep) expect(rectDistance(l.X, l.Y, r), `${r.what} at ${l.X},${l.Y}`).toBeGreaterThanOrEqual(LAMP_CLEAR_FT);
     // the decks themselves are in the keep-out list
     expect(keep.filter((r) => r.what === "tank" || r.what === "dash")).toHaveLength(2);
+  });
+  it("D128: the lamps of the west bay beside the two shafts move by the smallest amount, inside their bay", () => {
+    const xw = (d.westWallInner + Math.min(...d.rowsX)) / 2;
+    const moved = lamps.filter((l) => Math.abs(l.X - xw) < 1e-9 && !d.rowsY.slice(1).some((y, i) => Math.abs((y + d.rowsY[i]) / 2 - l.Y) < 1e-9));
+    expect(moved.map((l) => +l.Y.toFixed(3))).toEqual([386, 585, 614]);
+    // shafts Y 389-410 and 588-611, clearance 3 ft: 393.3 -> 386 (not 413: farther), 593.3 -> 585, 613.3 -> 614
+    expect(lampClearOfShafts(d, xw, 413.3, 403.3, 423.3)).toBeCloseTo(413.3, 9);
+    expect(lampClearOfShafts(d, xw + 50, 393.3, 383.3, 403.3)).toBeCloseTo(393.3, 9);
+    expect(lampClearOfShafts(d, xw, 400, 395, 405)).toBeNull();
   });
   it("the same lamps come out of pendantLamps on the hardware without them", () => {
     expect(pendantLamps(d, base)).toEqual(lamps);
