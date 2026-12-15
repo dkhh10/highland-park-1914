@@ -1,0 +1,253 @@
+{
+ "R001": {
+  "size": [
+   1600,
+   1154
+  ],
+  "changedPx": 8979,
+  "changedPxByQuarterTopToBottom": [
+   8940,
+   39,
+   0,
+   0
+  ],
+  "changedPxOver8": 5374,
+  "over8ByQuarter": [
+   5374,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   1360,
+   4,
+   1599,
+   488
+  ],
+  "men": {
+   "main": 55,
+   "branch": 55,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R002": {
+  "size": [
+   1600,
+   1978
+  ],
+  "changedPx": 19915,
+  "changedPxByQuarterTopToBottom": [
+   19915,
+   0,
+   0,
+   0
+  ],
+  "changedPxOver8": 8346,
+  "over8ByQuarter": [
+   8346,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   576,
+   120,
+   1105,
+   298
+  ],
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R003": {
+  "size": [
+   1600,
+   856
+  ],
+  "changedPx": 0,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": null,
+  "men": {
+   "main": 36,
+   "branch": 36,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R004": {
+  "size": [
+   1600,
+   845
+  ],
+  "changedPx": 1338249,
+  "changedPxByQuarterTopToBottom": [
+   335496,
+   332655,
+   332746,
+   337352
+  ],
+  "changedPxOver8": 71820,
+  "over8ByQuarter": [
+   71820,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   0,
+   0,
+   1599,
+   844
+  ],
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R108": {
+  "size": [
+   1600,
+   1270
+  ],
+  "changedPx": 33629,
+  "changedPxByQuarterTopToBottom": [
+   8987,
+   24617,
+   25,
+   0
+  ],
+  "changedPxOver8": 15173,
+  "over8ByQuarter": [
+   1874,
+   13299,
+   0,
+   0
+  ],
+  "bbox": [
+   1017,
+   222,
+   1599,
+   670
+  ],
+  "men": {
+   "main": 46,
+   "branch": 46,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R110": {
+  "size": [
+   1600,
+   1057
+  ],
+  "changedPx": 1811,
+  "changedPxByQuarterTopToBottom": [
+   1811,
+   0,
+   0,
+   0
+  ],
+  "changedPxOver8": 215,
+  "over8ByQuarter": [
+   215,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   586,
+   0,
+   725,
+   185
+  ],
+  "men": {
+   "main": 57,
+   "branch": 57,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R111": {
+  "size": [
+   1600,
+   1104
+  ],
+  "changedPx": 20527,
+  "changedPxByQuarterTopToBottom": [
+   20411,
+   116,
+   0,
+   0
+  ],
+  "changedPxOver8": 6950,
+  "over8ByQuarter": [
+   6950,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   401,
+   0,
+   1512,
+   348
+  ],
+  "men": {
+   "main": 44,
+   "branch": 44,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R112": {
+  "size": [
+   1600,
+   1074
+  ],
+  "changedPx": 55522,
+  "changedPxByQuarterTopToBottom": [
+   55460,
+   62,
+   0,
+   0
+  ],
+  "changedPxOver8": 24218,
+  "over8ByQuarter": [
+   24218,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   276,
+   0,
+   1599,
+   479
+  ],
+  "men": {
+   "main": 40,
+   "branch": 40,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ }
+}

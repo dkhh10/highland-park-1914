@@ -1084,14 +1084,20 @@ groups.push(gR001);
   }
 }
 
-// 17. R112 (machinery pass 13, brief task 4): the light horizontal girder or duct underside across the top right
-// (hist_r11 section 2), a north-south member at about 9.4 ft. mach.bg.duct_ns (14 ft, centre 9.4 ft) on X 585.2,
-// Y 142.0-156.0: through the R112 camera from u 0.80 (Y 142) to u 0.53 (Y 156) at v 0.02-0.08. X 585.2 clears the
-// 24-in pulleys at X 583.73 (Y 139.6, 149.6; bottom 9.25 ft) and the drop cord at X 584; Y 142.0 clears the hung
-// pipe runs on Y 139.2-141.5 (7.6-10 ft) and Y 156 the pulley at (585.73, 159.5). The pass-8 duct on Y 136 stays.
-const gR112: Group = { id: 'r112_duct', photo: ['R112'], confidence: 'low', state: 'AB', what: 'R112: a north-south duct at 9.4 ft over the line bay, top right of the plate', why: 'R112 (S001 p.107 lower; hist_r11 section 2): a light girder or duct underside across the top right; read as a N-S member at about 9.4 ft (brief, machinery pass 13). Same section as the pass-8 duct; place from the plate through the R112 camera; estimate.' };
+// 17. R112's overhead member (machinery pass 28; D145 rulings 2 and 3; docs/research/r112_camera_resolve.md
+// sections 4-6). Machinery pass 13 placed mach.bg.duct_ns here (14-in N-S duct, X 585.2, Y 142-156, 9.4 ft); R112's
+// own plate contradicts it in direction, extent and size (D145), so it is removed (its asset file stays: the
+// background bake's hash record names it). In its place one level 6-in round member (mach.bg.pipe_6in_r112) on
+// the line both plates share: the plane of R112's band intersected with the plane of R004's member A under the two
+// committed cameras (bearing 125.2 deg; renders/dev/mach/pass28/scripts/line.mjs repeats solve_r112.mjs's triangulation), from the
+// point over R112's post where the band ends (u 466: (583.283, 150.781)) south-east past R112's right frame edge
+// (589.15, 142.46) to where R004 last shows member A (u 20: (589.960, 141.309)), 11.59 ft; underside 9.3 ft
+// (D145). The origin is the south-east end (origins stay off the magneto line envelope; the run passes 9.3 ft over
+// its north-west corner); local +X runs north-west. Re-derive if either camera file changes (D145 ruling 4). The
+// pass-8 duct on Y 136 stays.
+const gR112: Group = { id: 'r112_member', photo: ['R112', 'R004'], confidence: 'low', state: 'AB', what: 'R112 and R004: one level pale round member, 6 in, underside 9.3 ft, bearing 125 deg, from the top of R112\'s post south-east along R004\'s member A', why: 'R112 (S001 p.107 lower): a straight level band ending on top of a post, bearing 121-124 deg, 7.5-10.4 in if the post is 8 in; R004 (S001 p.110 lower): thin member A on the same line (triangulated 9.4-9.6 ft, 7 ft of common seen length). Diameter 6 in is a decision between the plates (D145 ruling 3), estimate; docs/research/r112_camera_resolve.md sections 4-6.' };
 groups.push(gR112);
-place(gR112, 'mach.bg.duct_ns', 585.2, 142.0, 90, 0, { check: false, note: 'R112 top right (u 0.53-0.80, v 0.02-0.08)' });
+place(gR112, 'mach.bg.pipe_6in_r112', 589.96, 141.309, 125.179, 0, { check: false, note: 'from R004 member A at u 20 (origin) to R112\'s band end over the post (u 466); D145 ruling 3' });
 
 // 18. R004, the target plate (machinery pass 27; D138 ruling 1; docs/research/check4_target_plate.md W2, W3, W9).
 // Placed by world position reasoned from the plate (S001 p.110 lower, leaf 133) and the plan, not by frame position

@@ -60,16 +60,6 @@
    "confidence": "low"
   },
   {
-   "id": "mach.bg.duct_ns",
-   "file": "assets/mach/mach.bg.duct_ns.glb",
-   "simulated": false,
-   "own": true,
-   "photo": [
-    "R112"
-   ],
-   "confidence": "low"
-  },
-  {
    "id": "mach.bg.lathe",
    "file": "assets/mach/mach.bg.lathe.glb",
    "simulated": false,
@@ -89,6 +79,17 @@
    "photo": [
     "R001",
     "R040"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "mach.bg.pipe_6in_r112",
+   "file": "assets/mach/mach.bg.pipe_6in_r112.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R112",
+    "R004"
    ],
    "confidence": "low"
   },
@@ -767,14 +768,15 @@
    "why": "R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop's pulley sizes; estimate."
   },
   {
-   "id": "r112_duct",
+   "id": "r112_member",
    "photo": [
-    "R112"
+    "R112",
+    "R004"
    ],
    "confidence": "low",
    "state": "AB",
-   "what": "R112: a north-south duct at 9.4 ft over the line bay, top right of the plate",
-   "why": "R112 (S001 p.107 lower; hist_r11 section 2): a light girder or duct underside across the top right; read as a N-S member at about 9.4 ft (brief, machinery pass 13). Same section as the pass-8 duct; place from the plate through the R112 camera; estimate."
+   "what": "R112 and R004: one level pale round member, 6 in, underside 9.3 ft, bearing 125 deg, from the top of R112's post south-east along R004's member A",
+   "why": "R112 (S001 p.107 lower): a straight level band ending on top of a post, bearing 121-124 deg, 7.5-10.4 in if the post is 8 in; R004 (S001 p.110 lower): thin member A on the same line (triangulated 9.4-9.6 ft, 7 ft of common seen length). Diameter 6 in is a decision between the plates (D145 ruling 3), estimate; docs/research/r112_camera_resolve.md sections 4-6."
   },
   {
    "id": "r004_stacks",
@@ -6124,22 +6126,23 @@
    "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
   },
   {
-   "id": "bg.r112_duct.01",
-   "asset": "mach.bg.duct_ns",
+   "id": "bg.r112_member.01",
+   "asset": "mach.bg.pipe_6in_r112",
    "at": {
-    "X": 585.2,
-    "Y": 142,
+    "X": 589.96,
+    "Y": 141.309,
     "Z": 0
    },
-   "rotZ": 90,
+   "rotZ": 125.179,
    "state": "AB",
    "simulated": false,
    "photo": [
-    "R112"
+    "R112",
+    "R004"
    ],
    "confidence": "low",
-   "group": "r112_duct",
-   "note": "R112 top right (u 0.53-0.80, v 0.02-0.08)"
+   "group": "r112_member",
+   "note": "from R004 member A at u 20 (origin) to R112's band end over the post (u 466); D145 ruling 3"
   },
   {
    "id": "bg.r004_stacks.01",

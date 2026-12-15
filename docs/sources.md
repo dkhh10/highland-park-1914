@@ -1484,6 +1484,53 @@ are x right, y down. Sizes and heights are converted through `world/cameras/R004
 
 Confidence for all: low.
 
+## Added by machinery pass 28 (2026-12-15): R112's overhead member and R004's upper-left pulley
+
+No new source. Work order: D144 ruling 3 and D145 rulings 2 and 3 in `docs/decisions.md`, from
+`docs/research/r112_camera_resolve.md` (sections 4-6) and `docs/research/r004_camera_resolve.md`
+(section 5). Plates: **R112** (S001 p.107 lower, leaf 130) and **R004** (S001 p.110 lower,
+leaf 133), both PD. Positions are through the committed `world/cameras/R112.json` and
+`R004.json`; they must be re-derived if either camera file changes (D145 ruling 4).
+
+- **`bg.r112_duct.01` (`mach.bg.duct_ns`) removed.** R112's own plate contradicts it in direction
+  (about 5 deg tilt against the band), extent (77 px past the band's end) and size (26-38 px
+  against 16-22): `r112_camera_resolve.md` section 4, D145 ruling 2. The asset file and its
+  manifest entry stay: the background bake's hash record (`assets/light/shop_se.lightmap.json`
+  `background.assets`) names it, and that check is all or nothing.
+- **`bg.r112_member.01` (`mach.bg.pipe_6in_r112`)**:
+  - Line: the plane of R112's band (centre line v = 40.70 - 0.0272 u) intersected with the plane
+    of R004's member A (u 145-329, v 25.6-51.4), both file poses (the document's triangulation,
+    repeated in `renders/dev/mach/pass28/scripts/line.mjs`): bearing 125.2 deg, 0.7 deg slope
+    (built level).
+  - Run: from the point over R112's post where the band ends (u 466) at (583.283, 150.781) to
+    where R004 last shows member A (u 20, v 8.5) at (589.960, 141.309): 11.59 ft. Not extended
+    beyond what either plate shows.
+  - Underside 9.3 ft (D145 ruling 3; the triangulated line lies at 9.4-9.5 ft at its centre).
+  - **Diameter 6 in: `estimate`, confidence low.** R112's band/post ratio gives 7.5-10.4 in for
+    an 8 in post; R004's member A gives about 2-4 in. 6 in is the low end of R112's range and the
+    nearest it comes to R004's reading; a pale object in a flash exposure blooms wider (D145's
+    reason, not a measurement).
+  - Material: `mat.mach.sheet_steel` (black sheet iron, albedo 0.30, with grime), the same slot
+    as the pass-8 duct body (`mach.bg.duct_run`). The documents' "pale" is read under R112's
+    flash, which prints any near overhead object pale; it is not a paint reading, and nothing is
+    set to a plate brightness (D082). `estimate`: what such a run was in a 1914 shop.
+    Section round (D145); pipe or round duct not determinable.
+  - Hanger: none is resolved in either plate. One flat strap to the bottom flange of the girder
+    on row Y 141.5, where the run passes 0.2 ft under it, is an `estimate`.
+- **Shaft pulley d24 at (590.169, 141.5) not drawn** (`world/src/instances.ts`
+  `ENV_DRAW_EXCLUSIONS`). It came from the procedural slot hash (row Y 141.5, segment X 582.23,
+  slot 8 ft), not a source; R004's plate shows straight members and no disc where it projects
+  (`r004_camera_resolve.md` section 5, corner pulleys; D144 ruling 3). The hash, the seed and
+  the laid-out instance set are unchanged; only its drawing is skipped.
+- **Hung-shaft pulley d24 `far.far_line_bay_shafting.05` at (583.731, 149.556) not drawn** (same
+  list, layer "dressing"). An undriven 24 in filler pulley from the seeded slot order of
+  `make_background.ts` section 10, no source, no belt or machine on it. The sourced member above
+  passes through its rim; R112's plate shows the band ending cleanly on top of the post with no
+  disc (`r112_camera_resolve.md` section 4; D145 ruling 3). The dressing file and its seeds are
+  unchanged.
+
+Confidence for all: low.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
