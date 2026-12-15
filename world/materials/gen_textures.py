@@ -204,7 +204,24 @@ def woodPlank(p, R, rng, tile):
         pt = col(p.get("patchColor", p["colors"][0]))
         base = lerp(base, pt * (0.85 + 0.3 * grain)[..., None], (patch * 0.8)[..., None])
     stain = smooth(0.55, 0.8, fbm(rng, R, 14, 5))
-    oil = np.clip(stain * 0.85 * (1 - 0.6 * patch) + joint * 0.5 + nails * 0.6, 0, 1)
+    oil = np.clip(stain * p.get("cloudStain", 0.85) * (1 - 0.6 * patch) + joint * 0.5 + nails * 0.6, 0, 1)
+    # materials pass 23 (QA round 12): oil goes into a plank floor along its structure, not in
+    # clouds: it wicks into the board edges from the seams and butt joints (seamWick_m deep), soaks
+    # the open latewood of the grain (grainOil: fine stripes along the boards), and the crown of each
+    # board, cupped up and scuffed by boots, keeps less of it (crownWear). Draws come after every
+    # older draw, so the older layers are unchanged.
+    sw = p.get("seamWick_m", 0.0)
+    if sw:
+        wick = np.exp(-np.minimum(ev, eu) / sw)
+        oil = np.clip(oil + p.get("seamWickOil", 0.4) * wick * (0.7 + 0.6 * fbm(rng, R, 24, 3, aspect=10.0)), 0, 1)
+    go = p.get("grainOil", 0.0)
+    if go:
+        late = smooth(0.55, 0.75, fbm(rng, R, 160, 3, aspect=40.0))
+        oil = np.clip(oil + go * late * (1 - oil), 0, 1)
+    cw = p.get("crownWear", 0.0)
+    if cw:
+        crown = np.sin(np.clip(fv, 0, 1) * math.pi) ** 2 * smooth(0.35, 0.75, fbm(rng, R, 8, 4, aspect=6.0))
+        oil = np.clip(oil * (1 - cw * crown), 0, 1)
     nd = p.get("drips_per_m2", 0)
     if nd:
         drip = np.zeros_like(U)

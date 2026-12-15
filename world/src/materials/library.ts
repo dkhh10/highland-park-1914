@@ -45,6 +45,8 @@ export interface SlotDef {
   uvScaleAcross?: number;
   /** Light pass 20: 'plant.lineFinish.plankWidth' = the board width shown is plant.json's (single source). */
   boardWidthFrom?: string;
+  /** Materials pass 23: per-slot strengths of the floor mask's oil and wear (default grimeModel.floorMask). */
+  floorTerms?: { oilDarken?: number; wearLighten?: number; src?: unknown };
   src: unknown;
 }
 

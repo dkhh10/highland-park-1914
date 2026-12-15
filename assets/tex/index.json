@@ -25,7 +25,7 @@
     "normal": "assets/tex/mat.env.wood_plank.normal.webp",
     "orm": "assets/tex/mat.env.wood_plank.orm.webp"
    },
-   "bytes": 88618
+   "bytes": 94084
   },
   {
    "id": "mat.env.steel_dark",
@@ -328,7 +328,7 @@
    "bytes": 99222
   }
  ],
- "totalBytes": 1791796,
+ "totalBytes": 1797262,
  "detail": [
   {
    "id": "tex.cloth.woven",

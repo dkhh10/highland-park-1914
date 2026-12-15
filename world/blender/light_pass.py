@@ -793,8 +793,9 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         # runtime: oil, wear and litter density only on floor fragments (isFloorFrag)
         oil_s = nb.math("MULTIPLY", oil_s, is_floor)
         wear_s = nb.math("MULTIPLY", wear_s, is_floor)
-        col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", oil_s, fmk["oilDarken"]), col, (0.25, 0.22, 0.2))
-        col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", wear_s, fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
+        ftm = SLOTS[slot_id].get("floorTerms", {})      # materials pass 23: per-slot strengths (lit.ts)
+        col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", oil_s, ftm.get("oilDarken", fmk["oilDarken"])), col, (0.25, 0.22, 0.2))
+        col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", wear_s, ftm.get("wearLighten", fmk["wearLighten"])), col, (0.55, 0.5, 0.45))
         rough = nb.math("MULTIPLY_ADD", oil_s, fmk["oilRoughness"], rough)
         rough = nb.math("MULTIPLY_ADD", wear_s, fmk["wearRoughness"], rough)
         if fmk.get("dust"):
@@ -1351,6 +1352,81 @@ def floor_mask(inst):
 
     # columns: a small oil and dirt ring where brooms do not reach
     splat(oil, [(t["X"], t["Y"]) for t in inst["assets"]["env.shop.column"]], 1.1, 0.6)
+    # materials pass 23 (QA round 12: floors read as clean planks with specks and blotches): grime
+    # where things stand, placed from the layout (library.json grimeModel.floorMask.standing).
+    SD = GRIME["floorMask"]["standing"]
+    cl = SD["column"]
+    for t in inst["assets"]["env.shop.column"]:
+        spot(oil, t["X"], t["Y"], cl["ringR_ft"], cl["ringOil"])           # packed dirt and oil against the foot
+        splat(litter, [(t["X"], t["Y"])], cl["litterR_ft"], cl["litter"])  # sweepings left against it
+    BBOX = {a_["id"]: a_["bbox_m"] for a_ in json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"] if "bbox_m" in a_}
+
+    # ragged edges: a soak spreads along the boards and stops at seams, so its outline is broken by
+    # a jitter field of its own generator (the shared rng's draws stay as they were)
+    JT = SD["edgeJitter"]
+    rng_j = np.random.default_rng(2323)
+
+    def vnj(cx_, cy_):
+        g = rng_j.random((cy_ + 2, cx_ + 2)).astype(np.float32)
+        yi, xi = np.linspace(0, cy_, H), np.linspace(0, cx_, W)
+        y0, x0 = yi.astype(int), xi.astype(int)
+        fy, fx = (yi - y0)[:, None], (xi - x0)[None, :]
+        return (g[np.ix_(y0, x0)] * (1 - fx) + g[np.ix_(y0, x0 + 1)] * fx) * (1 - fy) + (g[np.ix_(y0 + 1, x0)] * (1 - fx) + g[np.ix_(y0 + 1, x0 + 1)] * fx) * fy
+    # cells of about JT.cell_ft, stretched along plant X (the boards run east-west) by JT.alongBoards
+    cft = JT["cell_ft"]
+    jit = (vnj(int(W * s / (cft * JT["alongBoards"])), int(H * s / cft)) - 0.5) * 2 * JT["amp_ft"]
+
+    def obox(arr, cx, cy, rot, hx, hy, ox, oy, soft, a):
+        """Oriented flat-topped box (half sizes hx, hy ft about local centre ox, oy) with a soft,
+        ragged edge (jit)."""
+        ca, sa = math.cos(rot), math.sin(rot)
+        px_, py_ = cx + ox * ca - oy * sa, cy + ox * sa + oy * ca
+        w_ = win(px_, py_, math.hypot(hx, hy) + soft)
+        if w_ is None:
+            return
+        dx_, dy_ = XX[w_] - px_, YY[w_] - py_
+        lx, ly = dx_ * ca + dy_ * sa, -dx_ * sa + dy_ * ca
+        d_ = np.maximum(np.abs(lx) - hx, np.abs(ly) - hy) + jit[w_]
+        arr[w_] = np.maximum(arr[w_], a * np.clip(1 - d_ / soft, 0, 1))
+
+    def standing(asset, X_, Y_, rotZ):
+        """Oil, dirt and swarf at the foot of what stands on the floor. Footprint = the asset's
+        glTF bounding box (manifest bbox_m; glTF x = local X, glTF -z = local Y), turned by rotZ."""
+        bb = BBOX.get(asset)
+        if asset.startswith("mach.magneto."):          # the line itself: cause_grime and line_pattern (pass 20)
+            return
+        if bb is None or bb["min"][1] > 0.05:          # overhead or unknown: nothing on the floor
+            return
+        x0_, x1_ = bb["min"][0] / FT, bb["max"][0] / FT
+        y0_, y1_ = -bb["max"][2] / FT, -bb["min"][2] / FT
+        hx, hy, ox, oy = (x1_ - x0_) / 2, (y1_ - y0_) / 2, (x1_ + x0_) / 2, (y1_ + y0_) / 2
+        rot = math.radians(rotZ or 0)
+        ca, sa = math.cos(rot), math.sin(rot)
+        if asset.startswith("mach."):
+            m_ = SD["machine"]
+            obox(oil, X_, Y_, rot, hx + m_["margin_ft"], hy + m_["margin_ft"], ox, oy, m_["soft_ft"], m_["oil"])
+            obox(litter, X_, Y_, rot, hx + m_["litterMargin_ft"], hy + m_["litterMargin_ft"], ox, oy, m_["litterSoft_ft"], m_["litter"])
+        elif "bench" in asset:
+            b_ = SD["bench"]
+            obox(oil, X_, Y_, rot, hx, hy, ox, oy, b_["soft_ft"], b_["underOil"])
+            for sx_ in (-1, 1):
+                for sy_ in (-1, 1):
+                    lx_, ly_ = ox + sx_ * (hx - b_["inset_ft"]), oy + sy_ * (hy - b_["inset_ft"])
+                    fx_, fy_ = X_ + lx_ * ca - ly_ * sa, Y_ + lx_ * sa + ly_ * ca
+                    spot(oil, fx_, fy_, b_["footR_ft"], b_["footOil"])
+                    splat(litter, [(fx_, fy_)], b_["footLitterR_ft"], b_["footLitter"])
+        elif any(k_ in asset for k_ in ("crate", "barrel", "tote", "rack", "skid", "pile", "wip")):
+            s_ = SD["stock"]
+            obox(oil, X_, Y_, rot, hx + s_["margin_ft"], hy + s_["margin_ft"], ox, oy, s_["soft_ft"], s_["oil"])
+
+    for f_ in ("world/layout/background_se.json", "world/layout/dressing_se.json"):
+        for pl in json.load(open(os.path.join(ROOT, f_)))["placements"]:
+            if pl.get("state", "AB") == "AB" and pl["at"].get("Z", 0) < 0.3:
+                standing(pl["asset"], pl["at"]["X"], pl["at"]["Y"], pl.get("rotZ", 0))
+    for st_ in ("A", "B"):
+        for pr in json.load(open(os.path.join(ROOT, f"world/layout/magneto_{st_}.json")))["props"]:
+            if pr["at"].get("Z", 0) < 0.3:      # troughs sit on the line, not on the floor
+                standing(pr["asset"], pr["at"]["X"], pr["at"]["Y"], pr.get("rotZ", 0))
     # belt drops: cutting-oil and belt-dressing spray thrown off the belt below each drop
     for t in inst["assets"]["mach.shafting.belt_drop"]:
         a = math.radians(t["rotZ"])
@@ -1416,7 +1492,9 @@ def floor_mask(inst):
             continue
         cx, cy = pl["at"]["X"], pl["at"]["Y"]
         if pl["asset"].startswith("mach."):
-            spot(oil, cx, cy, 1.6 + 0.8 * rng.random(), 0.85)
+            # materials pass 23: the round pool (r 1.6-2.4 ft) is replaced by the footprint soak of
+            # standing() above; the draw is kept so the rng sequence (and every later draw) is unchanged
+            rng.random()
             spray(oil, cx, cy, 4.0, 18, 0.1, 0.5, 0.9)
             # materials pass 1: chips and turnings thrown round a machine tool (lathe, miller,
             # drill press; swept daily at best, estimate), and its work zone for the stains
@@ -1457,11 +1535,16 @@ def floor_mask(inst):
             oil = np.maximum(oil, 0.45 * np.exp(-((dy_ - hw - 0.8) / 0.9) ** 2) * inx)
             # materials pass 1: truck wheel tracks along the aisle, three pairs 2 ft gauge at
             # fixed offsets (estimate), polished and oil-edged as on the line's parts side
+            # materials pass 23 (QA round 12: dark traffic lanes): the iron wheels grind oil and dirt
+            # into the boards, so the wheel lines are dark (oil), not polished; the foot-scuffed lane
+            # between and round them keeps its lighter wear (library.json floorMask.standing.truckTrack)
+            TT = SD["truckTrack"]
             for off in (-0.45 * hw, 0.05 * hw, 0.5 * hw):
                 for g_ in (-1.0, 1.0):
                     yy0 = cy + off + g_
-                    wear = np.maximum(wear, 0.5 * np.exp(-((YY - yy0) / 0.22) ** 2) * inx)
-                    oil = np.maximum(oil, 0.3 * np.exp(-((YY - yy0 - 0.35 * g_) / 0.18) ** 2) * inx)
+                    tr_ = np.exp(-((YY - yy0) / TT["width_ft"]) ** 2) * inx
+                    wear = wear * (1 - TT["wearCut"] * tr_)
+                    oil = np.maximum(oil, TT["oil"] * tr_)
             # cross paths from the aisle into the bays, mid-bay between column lines, every other
             # bay (estimate: trucking and walking routes to the benches and the line)
             colx = sorted({round(t["X"], 1) for t in inst["assets"]["env.shop.column"] if fx[0] <= t["X"] <= fx[1]})
@@ -1489,8 +1572,11 @@ def floor_mask(inst):
     # mild modulation only (pass 4: 0.45 + 1.1 n, the clouds); a faint general film of dirt
     n1 = 0.6 * vn(60) + 0.3 * vn(180) + 0.1 * vn(600)
     n2 = 0.6 * vn(40) + 0.4 * vn(240)
-    oil = np.clip(oil * (0.8 + 0.4 * n1) + 0.06 * np.clip(n1 * 2 - 1.0, 0, 1), 0, 1)
-    wear = np.clip(wear * (0.75 + 0.5 * n2), 0, 1)
+    # materials pass 23: the layout-free part of this modulation is cut (library.json
+    # floorMask.standing.modulation; was 0.8 + 0.4 n, + 0.06 film, wear 0.75 + 0.5 n)
+    MD = SD["modulation"]
+    oil = np.clip(oil * (MD["oilLow"] + MD["oilAmp"] * n1) + MD["film"] * np.clip(n1 * 2 - 1.0, 0, 1), 0, 1)
+    wear = np.clip(wear * (MD["wearLow"] + MD["wearAmp"] * n2), 0, 1)
     # materials pass 1 (QA round 09: 'clean, even plank floors and aisles' gave every blind pair
     # away). The mask carries only what the layout decides: litter (B) round troughs, machines,
     # benches and piles, the work zone (act) folded into the oil channel as a faint film, and
@@ -1501,7 +1587,7 @@ def floor_mask(inst):
     # view (QA round 09 N1: bytes before the first view already up 1.99 -> 2.84 MB).
     oil = 1 - (1 - oil) * (1 - 0.18 * act)
     n4 = vn(150)
-    litter = np.clip(litter * (0.6 + 0.8 * n4), 0, 1)
+    litter = np.clip(litter * (MD["litterLow"] + MD["litterAmp"] * n4), 0, 1)     # pass 23: was 0.6 + 0.8 n
     # 32 levels per channel: the mask only scales grime terms; the lossless file compresses
     # better than at 256 levels
     q = lambda a: np.round(a * 31) / 31
