@@ -4778,3 +4778,28 @@ is still there.
 6. Only 8 of the 20 reference photos the checklist asks for are
    scored; more matched cameras need more solved plates, which
    needs the sources of D114 ruling 7.
+
+## D131: check 6 re-measured on mains; the round 13 zero was the battery (2026-12-15)
+
+**Measured by me** on `main` (6712683a), Mac on mains, nothing of
+mine running, `npm run check:perf`: 59.9 fps median on every run
+(webgpu high, medium, low; webgl2 medium; phone proxy). First view
+2.9 to 3.2 s; bytes before it 9.7 MB (low tier), 10.0 to 14.5 MB
+(high tier, by run). Machine not flagged busy (peak 3.3 competing
+cores). `trustworthy` is still false, from the load guard alone.
+
+**Reading.** The 33 ms frames of round 13 came from the power
+state, as the critic thought. The first view is about 3.0 s, as in
+round 12 (2.98 s), with about a quarter fewer bytes before it; the
+4 s of round 13 was the battery too. D130 ruling 2's suspicion of
+the first-view branch is withdrawn. Round 13's check 6 stays 0.0 as
+scored; this figure stands beside it, not in its place.
+
+**Still failing in check 6 on mains:** both load budgets, refused
+by the guard (D120 ruling 2, Dennis's to decide); the phone, not
+measured.
+
+**Running from here (four agents):** crowd pass 24 (hair defect,
+distinct clips, men kept apart), machinery pass 26 (tarpaulin mesh,
+draped rag, tank tone), materials pass 24 (oil soak at W06/W08,
+plinth paint), environment (two wall shafts in the John R room).
