@@ -102,6 +102,9 @@ async function main(): Promise<void> {
       if (q.get("shadowpx") !== null && Number.isInteger(px) && px >= 256 && px <= 4096) Lighting.diagShadowPx = px;
       const near = Number(q.get("near"));
       if (q.get("near") !== null && Number.isInteger(near) && near >= 0 && near <= 64) World.diagNearWorkers = near;
+      // D150 ruling 2: exposure-key readback cadence in frames (0 = none after the first two).
+      const rb = Number(q.get("rbevery"));
+      if (q.get("rbevery") !== null && Number.isInteger(rb) && rb >= 0 && rb <= 4096) PostPass.diagReadbackEvery = rb;
     }
   }
   const world = new World(renderer, canvas, tier);
@@ -111,7 +114,13 @@ async function main(): Promise<void> {
   S.overlays.value = { ...S.overlays.value, background: url.background };
   if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)
   // Diagnosis (?diag=perf, scorer/ui/perf_passes.ts): GPU pass toggles by difference.
-  if (new URLSearchParams(location.search).get("diag") === "perf") Object.assign(window, { __hpDiag: (o: Parameters<World["diag"]>[0]) => world.diag(o), __hpDiagRenderer: renderer });
+  if (new URLSearchParams(location.search).get("diag") === "perf")
+    Object.assign(window, {
+      __hpDiag: (o: Parameters<World["diag"]>[0]) => world.diag(o),
+      __hpDiagRenderer: renderer,
+      // D150 ruling 2: readback cadence switched mid-run (null = default, 0 = none: exposure holds).
+      __hpReadbackEvery: (n: number | null) => (PostPass.diagReadbackEvery = n),
+    });
   const frames = new FrameStats();
   // Long-frame log (diagnosis of check 5's frames over 100 ms): read-only, outside the __hp API.
   (window as unknown as { __hpLongLog: FrameStats["longLog"] }).__hpLongLog = frames.longLog;

@@ -170,7 +170,12 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     const r = lit.verifyBackground(hashes);
     bakedOn = r.status !== "rejected";
     if (!bakedOn) gaps.push(`lighting: background layer lit by the probes: ${r.reasons.join("; ")}`);
-    else lit.loadBackgroundLightmap("full"); // the layer streams in after the first view: straight to the full atlas
+    // fe-firstview-bytes: the layer is built before the first view (World.FIRST_VIEW_GATE does not
+    // hold "bg"), so this request went out before it: the full atlas (2.88 MB) was among the bytes
+    // before the first view in QA rounds 14 and 15. The first view takes the quarter-resolution
+    // atlas (212 kB), as the env atlases do; the full one comes with them after the first view
+    // (World.streamFullLightmaps, the "fulllm" gate; World.startStreaming when the layer is built after that).
+    else lit.loadBackgroundLightmap("low");
   }
   const bakedOpts: InstanceOpts | null = lit && bakedOn ? { pick: "background", attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "bg") } : null;
   const baked = { placements: 0, probe: 0 };
