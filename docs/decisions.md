@@ -5861,3 +5861,61 @@ competing cores): coincidence stands, absolute counts do not.
 view without parts of the background when the pre-show deadline
 cut in; the lighter load makes that less likely and does not
 remove it (D141 ruling 2 stands).
+
+## D152: machinery pass 29 merged against the agent's own verdict at R004 and R111: a drop at the member's north-west end, a cap at the south-east end (2026-12-15)
+
+**Machinery pass 29 (`mach-pass29`, merged).**
+1. `bg.r112_member_ends.01` (`mach.bg.pipe_r112_drop`): a hanging
+   drop at (583.28, 150.78), 8.2 in (7.8 to 8.7), lower end open at
+   6.0 ft, girth mark at 7.05 to 7.27 ft, flanged joint at 9.1 to
+   9.3 ft, reducing tee to 9.86 ft where the 6 in member enters.
+   Every figure read from R112's plate through the committed
+   camera at 24.4 ft; `estimate`, low confidence. At R112 the
+   render's post sits at u 453 to 472 against the plate's 450 to
+   469, 19 to 20 px wide against 17 to 19, lower end v 122 against
+   121. Built as a pipe drop, not a floor post: the plate does not
+   show it reaching the floor, and a post there would stand in the
+   magneto line.
+2. `bg.r112_member_ends.02` (`mach.bg.pipe_r112_cap`): a slip cap
+   on the south-east end. No run added: R004's plate shows nothing
+   lit beyond the end, and a turn up would meet the girder flange.
+3. Both load after the first view through a new `BG_LATE_ASSETS`
+   list and a "bglate" gate; probe-lit, outside the bake record.
+
+**Agent's verdict: worse at R004 (a dark column near the centre,
+hiding two lamps) and at R111 (a dark vertical where the plate
+shows no lit post). Merged all the same, on these grounds:**
+- a pipe ending in mid-air was a fault the critic named; the drop
+  is the object R112's plate shows at that end, to 3 px;
+- at R004 the plate has a pale area whose left edge (u 341) and
+  lower end (v 143) coincide with the drop's (u 339, v 142): the
+  plate may show the same object lit, as R112's flash does; that
+  is a disagreement in tone, which I do not fit (D082), not in
+  place;
+- R111's plate is dark and unresolved at that spot and R111's
+  camera has not been re-solved.
+Seen by me: the R004 strip and the R111 crop; the column is modest
+in both. **If QA round 16 reads the drop as a tell at R004 or
+R111, it comes out** (delete placement `.01` and its id in
+`BG_LATE_ASSETS`).
+
+**Open.** (a) The member's north-west end has no hanger; a rod at
+the Y 149.56 frame line would hit the hung shaft. (b) Drop 8.2 in
+against member 6 in: R112 gives band to post 0.94 to 1.29, the
+model 0.73; follows from D145 ruling 3. R004 alone gives the
+member 1.7 to 4.2 in, R112 alone 6.1 to 8.5 in. (c) "bglate" is
+not in the `?fvgate` diagnostic filter (ui/src/main.tsx). (d) A
+re-bake must take the two ids out of `BG_LATE_ASSETS` or verify
+late hashes in `loadLate`. (e) Probe sets still not re-baked.
+
+**Run by me on `main` after the merge (with D151's change).**
+typecheck 0; vitest 867 passed, 4 skipped; check 1 82.4, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged; lod_uv2 115
+assets, 0 fail; camera clearance OK (strict); check:ui 13/13,
+console errors 0 (7 of 3531 frames over 100 ms incl. loads, 2
+excl.; a crowd build was running); warm-hidden exit 0; check:photo
+curve 20/20, only the stale R108 points fail. check:perf, busy
+machine (`busy` true, `trustworthy` false), request-list bytes
+only: at first view on 50 Mbit 7,900,193 (round 15: 10,217,104;
+round 14: 9,997,896); whole load 43,563,428 (round 15:
+43,305,422).
