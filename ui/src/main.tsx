@@ -91,6 +91,17 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("matshare") === "0") Lighting.shareOff = true; // diagnosis A/B only (frontend r09)
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("ao") === "full") PostPass.diagFullDepthAO = true;
+  {
+    // Diagnosis A/B only (fe-hitch-ab, D141 ruling 1): GTAO off, key shadow map size, near-rig count. Need ?diag=perf.
+    const q = new URLSearchParams(location.search);
+    if (q.get("diag") === "perf") {
+      if (q.get("gtao") === "0") World.diagNoGtao = true;
+      const px = Number(q.get("shadowpx"));
+      if (q.get("shadowpx") !== null && Number.isInteger(px) && px >= 256 && px <= 4096) Lighting.diagShadowPx = px;
+      const near = Number(q.get("near"));
+      if (q.get("near") !== null && Number.isInteger(near) && near >= 0 && near <= 64) World.diagNearWorkers = near;
+    }
+  }
   const world = new World(renderer, canvas, tier);
   world.applyTier(tier);
   // Background layer (D014): on by default, ?bg=0 turns it off (before the layer streams in).
