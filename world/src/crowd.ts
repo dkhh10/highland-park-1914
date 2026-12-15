@@ -16,8 +16,9 @@
 //   the bone; far: instanced, prop joint matrix decoded on the CPU from the same bone texture).
 //
 // Loading is progressive: the bodies are fetched as soon as the line's men are known (beside the
-// first view's assets), most-used first; until a body is ready its men are held back (not drawn,
-// no capsule stand-in), then fade in over FADE_MS (hashed dissolve, opaque pipeline).
+// first view's assets), most-used first; until a body is ready its line men are drawn as the
+// stand-in man (fe-held-standins, crowdStandIn.ts) and its background men are held back, then the
+// real men fade in over FADE_MS (hashed dissolve, opaque pipeline) as the stand-ins fade out.
 
 import * as THREE from "three/webgpu";
 import { attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
