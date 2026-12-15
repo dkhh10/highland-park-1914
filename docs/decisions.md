@@ -5984,3 +5984,61 @@ halftone" (photo index) against "about 100 lines per inch"
 resolve the screen. PP-C4 as above. PP-C5: "no posing" (S001
 p.227) against "this posed picture" (p.299), each for its own
 chapter.
+
+## D154: crowd pass 27 merged: brace rows cycle three stances; scalp follows the hair shell; three limits missed and accepted; my order of work was wrong (2026-12-15)
+
+**Crowd pass 27 (`crowd-r27`, merged).**
+1. Cause of the "one stoop" row at W02 (round 15): the two shipped
+   brace stances took the same left-foot step of about 0.40 m.
+   v4 remade with a long step (0.59 to 0.65 m), v3 with deep knees
+   (68 to 77 deg), both with the shipped arm set-up.
+   `BRACE_ROW = ["v0","v4","v2"]`; a first man in v1 counts as v0
+   (`BRACE_ROW_ENTRY`). v3 not shipped: a hand before the face on
+   three bodies and the highest near-miss count.
+2. Hair specks: scalp skin under the hair shell carried weights
+   different from the shell's and drifted through when bent.
+   Covered scalp vertices now take the shell's weights and sink
+   5 mm under it. Vertices ever out at lod0: main 5 to 12 per
+   body; branch 0 on four bodies, 1 on b2 (2.6 mm); b1 lod1 one
+   vertex 6.5 mm in 3 frames. b3, b4 and lod2 were scanned at a
+   3 mm sink only, not the shipped 5 mm. One of two specks in the
+   R111 crop remains. Not closed.
+
+**Limits missed, accepted.** Within 30 mm (agent's figures, five
+frames): R108 146.4 (main 154.0), W02 166.0 (main 173.4), W05
+144.2 (main 132.6; up). Pairs, vertices inside and deepest equal
+main on all three views, which was my stated condition for
+accepting a rise. Penetration 65.97 per frame against 65.9
+(D147: 65.93). Char bytes down 31,036; the regenerated face
+texture up about 50 kB, cause not found.
+
+**Not reproduced.** D113 crowding reads 14.2 % on branch and on
+main's code with the same command; the 10.1 % recorded earlier
+comes from a measurement nobody can now name. The earlier figure
+is withdrawn as a baseline until its command is found.
+
+**Per-man records (D142).** Changed by id: R001 8 of 55, R108 8 of
+46, W02 8 of 50, W04 8 of 63, W05 4 of 35; none at R002, R003,
+R004, R110, R111, R112.
+
+**My error.** D137 says I open all eight plate pairs before a
+merge. I started the merge after three (R001, R108, W02 row) and
+opened the other six while the checks ran. They show no change
+(the R004 pair differs only by D152's drop, absent from the
+agent's older main render), so the merge stands; the order was
+wrong.
+
+**Seen by me.** W02 near row: steps and knee bends now differ
+between neighbours; the bent trunk and arms are still shared.
+R108 near group: stances mixed; faces unchanged (mask-like, round
+15 note stands). R111 and R112: white speck on the near man's cap
+still there.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 868
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 115 assets, 0 fail;
+camera clearance OK (strict); worker variant 4 OK; men's work 0
+failing, varied 0 failing; stand-in pose table up to date;
+check:ui 13/13, console errors 0 (4 of 3413 frames over 100 ms
+incl. loads, 0 excl.; a lighting agent was running); warm-hidden
+exit 0; check:photo curve 20/20, only the stale R108 points fail.
