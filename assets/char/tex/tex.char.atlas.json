@@ -246,7 +246,7 @@
     384,
     1744
    ],
-   "bytes": 173168,
+   "bytes": 223342,
    "rect": [
     0.37047826086871277,
     0.37047826086871277,
@@ -324,7 +324,7 @@
    "rights": "Procedural, painted and baked from the CC0 MakeHuman base mesh fit (world/blender/char_head.py); no photograph or scan"
   }
  },
- "bytes": 577024,
+ "bytes": 627198,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity (not bound at runtime; the per-vertex wear carries it)",
