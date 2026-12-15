@@ -140,7 +140,18 @@ export interface BackgroundResult {
   setLowTier(low: boolean): void;
   readonly visible: boolean;
   readonly state: "A" | "B";
+  /** Fetches and adds the placements of BG_LATE_ASSETS (world.ts calls it after the first view, gate "bglate"). */
+  loadLate(): Promise<void>;
+  /** True once loadLate has finished (drawn or reported missing). */
+  readonly lateSettled: boolean;
 }
+
+/**
+ * Machinery pass 29 (QA round 15 N5 and N10 item 4: background assets added in passes 27 and 28 were fetched before
+ * the first view): assets of the layer fetched only after the first view is shown (World FIRST_VIEW_GATE "bglate").
+ * Their placements are probe-lit (none is in the background bake record) and drawn once loaded.
+ */
+export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_drop", "mach.bg.pipe_r112_cap"]);
 
 function hash01(s: string): number {
   let h = 2166136261;
@@ -156,7 +167,7 @@ function hash01(s: string): number {
 export async function buildBackground(parent: THREE.Object3D, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }, lit?: Lighting): Promise<BackgroundResult> {
   const v = validateBackground(BACKGROUND);
   if (v.length) gaps.push(`background_se.json: ${v.join("; ")}`);
-  const ids = [...new Set(BACKGROUND.placements.map((p) => p.asset))];
+  const ids = [...new Set(BACKGROUND.placements.map((p) => p.asset))].filter((id) => !BG_LATE_ASSETS.has(id));
   const loaded = await Promise.all(ids.map((id) => loadAsset(id, errors)));
   const A: Record<string, LoadedAsset> = {};
   ids.forEach((id, k) => {
@@ -177,30 +188,34 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   const sets: BackgroundResult["sets"] = [];
   const count: Record<BgState, number> = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
-  for (const tag of ["AB", "A", "B"] as const) {
-    const byAsset = new Map<string, BgPlacement[]>();
-    for (const p of BACKGROUND.placements) if (p.state === tag) (byAsset.get(p.asset) ?? byAsset.set(p.asset, []).get(p.asset)!).push(p);
-    for (const [id, list] of byAsset) {
-      const a = A[id];
-      if (!a) {
-        gaps.push(`background asset ${id} missing (${list.length} placements not drawn)`);
-        continue;
+  // One culled set per (state tag, asset), split by baked or not; called for the layer and again for BG_LATE_ASSETS.
+  const addSets = (placements: readonly BgPlacement[]) => {
+    for (const tag of ["AB", "A", "B"] as const) {
+      const byAsset = new Map<string, BgPlacement[]>();
+      for (const p of placements) if (p.state === tag) (byAsset.get(p.asset) ?? byAsset.set(p.asset, []).get(p.asset)!).push(p);
+      for (const [id, list] of byAsset) {
+        const a = A[id];
+        if (!a) {
+          gaps.push(`background asset ${id} missing (${list.length} placements not drawn)`);
+          continue;
+        }
+        // Split by baked or not: one material per set (the bg-atlas variant needs a lightmapST per instance).
+        const withST = bakedOpts ? list.filter((p) => BG_BAKE!.placements[p.id]?.asset === p.asset) : [];
+        const without = list.filter((p) => !withST.includes(p));
+        const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts, ".lm"], [without, { pick: "background" }, ""]];
+        for (const [part, opts, suffix] of parts) {
+          if (!part.length || !opts) continue;
+          const set = new CulledInstances(a, parent, `bg.${tag}.${id}${suffix}`, opts);
+          for (const p of part) set.add(instanceMatrix({ X: p.at.X, Y: p.at.Y, Z: p.at.Z ?? 0, rotZ: p.rotZ, sx: 1, sy: 1, sz: 1 }, m), p.id, suffix ? BG_BAKE!.placements[p.id].lightmapST : undefined);
+          sets.push({ tag, set });
+        }
+        baked.placements += withST.length;
+        baked.probe += without.length;
+        count[tag] += list.length;
       }
-      // Split by baked or not: one material per set (the bg-atlas variant needs a lightmapST per instance).
-      const withST = bakedOpts ? list.filter((p) => BG_BAKE!.placements[p.id]?.asset === p.asset) : [];
-      const without = list.filter((p) => !withST.includes(p));
-      const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts, ".lm"], [without, { pick: "background" }, ""]];
-      for (const [part, opts, suffix] of parts) {
-        if (!part.length || !opts) continue;
-        const set = new CulledInstances(a, parent, `bg.${tag}.${id}${suffix}`, opts);
-        for (const p of part) set.add(instanceMatrix({ X: p.at.X, Y: p.at.Y, Z: p.at.Z ?? 0, rotZ: p.rotZ, sx: 1, sy: 1, sz: 1 }, m), p.id, suffix ? BG_BAKE!.placements[p.id].lightmapST : undefined);
-        sets.push({ tag, set });
-      }
-      baked.placements += withST.length;
-      baked.probe += without.length;
-      count[tag] += list.length;
     }
-  }
+  };
+  addSets(BACKGROUND.placements.filter((p) => !BG_LATE_ASSETS.has(p.asset)));
   const men = BACKGROUND.men.map((x) => {
     // crowd r07 (QA round 07: bench men evenly spaced, all square to the bench): a seeded shift
     // along the row (perpendicular to his facing; bench rows +-BG_ROW_JITTER_M, other groups
@@ -220,8 +235,27 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     for (const s of sets) s.set.enabled = vis && inState(s.tag, st) && !(low && s.set.size <= CLUTTER_MAX);
   };
   apply();
+  let late: Promise<void> | null = null;
+  let lateSettled = false;
   return {
     sets, men, instances: count, baked,
+    loadLate() {
+      late ??= (async () => {
+        const lateIds = [...BG_LATE_ASSETS].filter((id) => BACKGROUND.placements.some((p) => p.asset === id));
+        const got = await Promise.all(lateIds.map((id) => loadAsset(id, errors)));
+        lateIds.forEach((id, k) => {
+          if (got[k]) A[id] = got[k]!;
+        });
+        addSets(BACKGROUND.placements.filter((p) => BG_LATE_ASSETS.has(p.asset)));
+        apply();
+      })().finally(() => {
+        lateSettled = true;
+      });
+      return late;
+    },
+    get lateSettled() {
+      return lateSettled;
+    },
     setState(s) {
       st = s;
       apply();

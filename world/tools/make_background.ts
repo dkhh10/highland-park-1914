@@ -1098,6 +1098,15 @@ groups.push(gR001);
 const gR112: Group = { id: 'r112_member', photo: ['R112', 'R004'], confidence: 'low', state: 'AB', what: 'R112 and R004: one level pale round member, 6 in, underside 9.3 ft, bearing 125 deg, from the top of R112\'s post south-east along R004\'s member A', why: 'R112 (S001 p.107 lower): a straight level band ending on top of a post, bearing 121-124 deg, 7.5-10.4 in if the post is 8 in; R004 (S001 p.110 lower): thin member A on the same line (triangulated 9.4-9.6 ft, 7 ft of common seen length). Diameter 6 in is a decision between the plates (D145 ruling 3), estimate; docs/research/r112_camera_resolve.md sections 4-6.' };
 groups.push(gR112);
 place(gR112, 'mach.bg.pipe_6in_r112', 589.96, 141.309, 125.179, 0, { check: false, note: 'from R004 member A at u 20 (origin) to R112\'s band end over the post (u 466); D145 ruling 3' });
+// 17b. The member's two ends (machinery pass 29; QA round 15 N12: both stopped square in mid-air). Separate assets
+// with the member's own transform, so the member's asset and placement (in the background bake record) are not
+// touched; both probe-lit until the next re-bake. North-west: R112's post (P9) as a drop ending open at 6.0 ft, the
+// plate's lower end of it (a floor post there would stand in the magneto line); south-east: a cap, the end staying
+// at the girder where R004's plate shows no continuation. Sizes and readings in build_background.py.
+const gR112Ends: Group = { id: 'r112_member_ends', photo: ['R112', 'R004'], confidence: 'low', state: 'AB', what: 'The ends of bg.r112_member.01: an 8 in drop to 6 ft under its north-west end; a cap on its south-east end', why: 'R112 (S001 p.107 lower): the band ends on top of a post 17-19 px wide (8.2 in at 24.4 ft) whose lit field ends at 6.0 ft, with a block 12.5 in wide over it (r112_camera_resolve.md P8, P9). R004 (S001 p.110 lower): no lit member left of about u 18 on the line of member A. Estimate.' };
+groups.push(gR112Ends);
+place(gR112Ends, 'mach.bg.pipe_r112_drop', 589.96, 141.309, 125.179, 0, { check: false, note: 'drop at the member\'s north-west end (583.284, 150.781), 6.0-9.86 ft' });
+place(gR112Ends, 'mach.bg.pipe_r112_cap', 589.96, 141.309, 125.179, 0, { check: false, note: 'cap on the member\'s south-east end' });
 
 // 18. R004, the target plate (machinery pass 27; D138 ruling 1; docs/research/check4_target_plate.md W2, W3, W9).
 // Placed by world position reasoned from the plate (S001 p.110 lower, leaf 133) and the plan, not by frame position

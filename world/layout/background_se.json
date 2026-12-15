@@ -124,6 +124,26 @@
    "confidence": "low"
   },
   {
+   "id": "mach.bg.pipe_r112_cap",
+   "file": "assets/mach/mach.bg.pipe_r112_cap.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R004"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "mach.bg.pipe_r112_drop",
+   "file": "assets/mach/mach.bg.pipe_r112_drop.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "mach.shafting.pulley.d24",
    "file": "assets/mach/mach.shafting.pulley.d24.glb",
    "simulated": false,
@@ -777,6 +797,17 @@
    "state": "AB",
    "what": "R112 and R004: one level pale round member, 6 in, underside 9.3 ft, bearing 125 deg, from the top of R112's post south-east along R004's member A",
    "why": "R112 (S001 p.107 lower): a straight level band ending on top of a post, bearing 121-124 deg, 7.5-10.4 in if the post is 8 in; R004 (S001 p.110 lower): thin member A on the same line (triangulated 9.4-9.6 ft, 7 ft of common seen length). Diameter 6 in is a decision between the plates (D145 ruling 3), estimate; docs/research/r112_camera_resolve.md sections 4-6."
+  },
+  {
+   "id": "r112_member_ends",
+   "photo": [
+    "R112",
+    "R004"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "what": "The ends of bg.r112_member.01: an 8 in drop to 6 ft under its north-west end; a cap on its south-east end",
+   "why": "R112 (S001 p.107 lower): the band ends on top of a post 17-19 px wide (8.2 in at 24.4 ft) whose lit field ends at 6.0 ft, with a block 12.5 in wide over it (r112_camera_resolve.md P8, P9). R004 (S001 p.110 lower): no lit member left of about u 18 on the line of member A. Estimate."
   },
   {
    "id": "r004_stacks",
@@ -6143,6 +6174,44 @@
    "confidence": "low",
    "group": "r112_member",
    "note": "from R004 member A at u 20 (origin) to R112's band end over the post (u 466); D145 ruling 3"
+  },
+  {
+   "id": "bg.r112_member_ends.01",
+   "asset": "mach.bg.pipe_r112_drop",
+   "at": {
+    "X": 589.96,
+    "Y": 141.309,
+    "Z": 0
+   },
+   "rotZ": 125.179,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R112",
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r112_member_ends",
+   "note": "drop at the member's north-west end (583.284, 150.781), 6.0-9.86 ft"
+  },
+  {
+   "id": "bg.r112_member_ends.02",
+   "asset": "mach.bg.pipe_r112_cap",
+   "at": {
+    "X": 589.96,
+    "Y": 141.309,
+    "Z": 0
+   },
+   "rotZ": 125.179,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R112",
+    "R004"
+   ],
+   "confidence": "low",
+   "group": "r112_member_ends",
+   "note": "cap on the member's south-east end"
   },
   {
    "id": "bg.r004_stacks.01",

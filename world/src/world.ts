@@ -82,7 +82,7 @@ export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer" | "background";
 
 /** Second-stage downloads that can wait for the first view (World.FIRST_VIEW_GATE). */
-export type FirstViewGateKind = "crowd" | "bodies" | "stages" | "fulllm" | "dress" | "bg";
+export type FirstViewGateKind = "crowd" | "bodies" | "stages" | "fulllm" | "dress" | "bg" | "bglate";
 
 /** An extra streaming area (slice 2: world/src/chassisArea.ts): updated after culling, picked and ringed with the line. */
 export interface WorldAreaHook {
@@ -606,6 +606,11 @@ export class World {
           this.backgroundFailed = true;
         });
     });
+    // Machinery pass 29: the layer's late assets (background.ts BG_LATE_ASSETS) after the first view and, like the
+    // full lightmaps, after the first worker body, so they never land in the first view's downloads.
+    this.afterFirstView("bglate", () => void Promise.race([this.crowd.firstBody, new Promise((ok) => setTimeout(ok, 8000))])
+      .then(() => this.backgroundPromise)
+      .then(() => this.background?.loadLate()));
   }
   private backgroundFailed = false;
   private fullLightmapsDue = false;
@@ -654,7 +659,7 @@ export class World {
     const has = (k: "floor" | "inst" | "bg") => (want === "full" ? this.lit.lmState[k] === "full" : this.lit.lmState[k] !== "none");
     const lmPending = (this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => !has(k))) || (this.lit.bgBaked && !has("bg"));
     const warming = this.warmQueue.length > 0 || this.warmAsyncPending > 0;
-    const done = !!this.dressing && (!!this.background || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
+    const done = !!this.dressing && (!!this.background?.lateSettled || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
   }
 
@@ -1124,8 +1129,9 @@ export class World {
    * "dress" and "bg", whose library materials and layouts (about 9 and 20 node builds) would need
    * a layout table and deferred material textures to warm on stand-ins (not done); "crowd", whose
    * tools are small and build theirs during pre-show. `?fvgate=` selects kinds for A/B runs.
+   * "bglate" (machinery pass 29): the background layer's late assets (background.ts BG_LATE_ASSETS), held by default.
    */
-  static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = ["bodies", "stages", "fulllm"];
+  static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = ["bodies", "stages", "fulllm", "bglate"];
   /** The kinds in use: FIRST_VIEW_GATE, or `?fvgate=` (diagnosis A/B only: a comma list, "none" for none). */
   static firstViewGate: ReadonlySet<FirstViewGateKind> = new Set(World.FIRST_VIEW_GATE);
   private firstViewGateOpen = false;
