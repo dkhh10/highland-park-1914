@@ -18,10 +18,11 @@
 // Loading is progressive: the bodies are fetched as soon as the line's men are known (beside the
 // first view's assets), most-used first; until a body is ready its line men are drawn as the
 // stand-in man (fe-held-standins, crowdStandIn.ts) and its background men are held back, then the
-// real men fade in over FADE_MS (hashed dissolve, opaque pipeline) as the stand-ins fade out.
+// real men fade in over FADE_MS (one screen-space dissolve, opaque pipeline: dissolveRank) as the
+// stand-ins fade out, the stand-in taking exactly the pixels the real man does not.
 
 import * as THREE from "three/webgpu";
-import { attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+import { attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, screenCoordinate, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
 // crowd r23 (D124 ruling 2): the eye's specular occluded by the lids (NearCrowdMaterial.setupSpecular)
 import { specularColor, specularColorBlended, specularF90 } from "three/tsl";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -43,7 +44,9 @@ import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
 import { splitByPiece, wornIndex, type PieceSplit } from "./coverMask";
 import atlasMetaRaw from "../../assets/char/tex/tex.char.atlas.json";
 import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./lighting/occluders";
-import { BODY_FAR_LAYOUT, standInGeometry, standInNearMan, standInManGeometry, STANDIN_STATURE_M } from "./crowdStandIn";
+import { BODY_FAR_LAYOUT, standInGeometry, standInNearMan, standInManGeometry, standInPlacement, STANDIN_STATURE_M } from "./crowdStandIn";
+import { STANDIN_CLIPS, STANDIN_PLACE, STANDIN_POSES } from "./crowdStandInPoses";
+const STANDIN_TABLES = { clips: STANDIN_CLIPS, place: STANDIN_PLACE };
 import { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams, type Pose, type StanceParams } from "./stanceVary";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
@@ -612,6 +615,25 @@ function wornGeometry(full: THREE.BufferGeometry, mask: number): THREE.BufferGeo
   return g;
 }
 
+/**
+ * fe-dissolve (D137 ruling 3): the fade's rank of this pixel, (Bayer 8 x 8 index) / 64, in [0, 1),
+ * a function of the screen pixel only. A real man draws a pixel when appear > rank (alphaTestNode:
+ * discarded at appear <= rank); his stand-in draws it when appear <= rank (maskNode). Same pixel,
+ * same appear value (one float32 from one JS number), so where both cover a pixel exactly one of
+ * them draws it: coverage never drops mid-fade. Integer arithmetic and an exact /64, so both
+ * pipelines compute the same rank. Replaces three's alphaHash (a hash of each mesh's own local
+ * position, so the two men's patterns were unrelated and many pixels showed neither).
+ */
+function dissolveRank(): N {
+  const p = (screenCoordinate as N).floor();
+  const x = L.int(p.x).bitAnd(7);
+  const y = L.int(p.y).bitAnd(7);
+  const v = x.bitXor(y);
+  // bit-reversed interleave of (x ^ y, y): the 8 x 8 ordered-dither index, 0..63
+  const m = v.bitAnd(1).shiftLeft(5).add(y.bitAnd(1).shiftLeft(4)).add(v.bitAnd(2).shiftLeft(2)).add(y.bitAnd(2).shiftLeft(1)).add(v.bitAnd(4).shiftRight(1)).add(y.bitAnd(4).shiftRight(2));
+  return L.float(m).mul(1 / 64);
+}
+
 /** Far crowd material: GPU skinning from the bone texture, then the InstancedMesh transform. */
 class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   private readonly animNode: N;
@@ -620,10 +642,10 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     super();
     this.roughness = 0.88;
     this.metalness = 0;
-    // Fade-in after the body loads: hashed alpha (a dissolve; the material stays opaque, one
+    // Fade-in after the body loads: a dissolve (dissolveRank; the material stays opaque, one
     // pipeline from the warm-up on). At appear = 1 no fragment is discarded.
     this.opacityNode = L.uniform(1).onRenderUpdate(() => appear.value);
-    this.alphaHash = true;
+    this.alphaTestNode = dissolveRank();
     this.animNode = L.instancedDynamicBufferAttribute(anim, "vec4");
     const { colour, shown } = lookNodes(look, this.animNode.w, true);
     this.colorNode = colour;
@@ -676,7 +698,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.metalness = 0;
     // Fade-in (see FarCrowdMaterial): per object, from mesh.userData.appear.
     this.opacityNode = L.uniform(1).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.appear as number | undefined) ?? 1);
-    this.alphaHash = true;
+    this.alphaTestNode = dissolveRank();
     const { colour, shown } = lookNodes(look, this.row, false);
     // crowd r13: cloth atlas (folds, construction lines, tone break; world/src/garmentDetail.ts) at uv2.
     const regionN = L.int(L.uv().x.mul(N_REGIONS).floor());
@@ -742,28 +764,32 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
 /**
  * fe-held-standins (D133 ruling 1): the man-shaped stand-in (crowdStandIn.ts standInManGeometry)
  * of line men whose body has not arrived, instanced, unskinned. Colours and worn pieces from the
- * man's look row as the far body; per instance (look row, opacity): opacity 1 while his body is
- * not ready, 1 - appear while the real man dissolves in (hashed alpha, opaque pipeline).
+ * man's look row as the far body; per instance (look row, appear, pose): appear 0 while his body is
+ * not ready, his body's appear while the real man dissolves in. fe-dissolve: he draws exactly the
+ * pixels the real man does not (dissolveRank), in his pose only (crowdStandIn.ts standInPose).
  */
 class StandInManMaterial extends THREE.MeshStandardNodeMaterial {
   private readonly shownNode: N;
+  private readonly poseNode: N;
   constructor(anim: THREE.InstancedBufferAttribute, look: THREE.DataTexture) {
     super();
     this.name = "crowd.standin.man";
     this.roughness = 0.88;
     this.metalness = 0;
     const a = L.instancedDynamicBufferAttribute(anim, "vec4");
-    this.opacityNode = a.y;
-    this.alphaHash = true;
+    this.maskNode = a.y.lessThanEqual(dissolveRank());
     const { colour, shown } = lookNodes(look, a.x, true);
     this.colorNode = colour;
     this.aoNode = bakedAO();
     this.outputNode = skinAlphaOutput();
     this.shownNode = shown;
+    this.poseNode = a.z;
     this.userData.hpOccSelf = a.x;
   }
   override setupPosition(builder: Builder) {
     hidePieces(this.shownNode);
+    // the other poses' vertices out of the clip volume, as a hidden piece's
+    hidePieces(L.select(L.attribute("standInPose", "float").sub(this.poseNode).abs().lessThan(0.5), L.float(1), L.float(0)));
     return super.setupPosition(builder);
   }
 }
@@ -1117,7 +1143,7 @@ export class Crowd {
     const cap = 256;
     const anim = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
     anim.setUsage(THREE.DynamicDrawUsage);
-    const mesh = new THREE.InstancedMesh(standInManGeometry(CLIPS.regions, VARIANTS.pieces, N_REGIONS), new StandInManMaterial(anim, this.look), cap);
+    const mesh = new THREE.InstancedMesh(standInManGeometry(CLIPS.regions, VARIANTS.pieces, N_REGIONS, STANDIN_POSES), new StandInManMaterial(anim, this.look), cap);
     mesh.name = "crowd.standin.men";
     mesh.frustumCulled = false;
     mesh.castShadow = false;
@@ -1136,18 +1162,38 @@ export class Crowd {
     return this.bodyReady(bodyId) || (!!this.standInMen && !this.standInMen.holder.held);
   }
 
-  /** Adds a stand-in man at the worker's place (his stance root) at the given opacity; false when it cannot be drawn. */
-  private pushStandIn(x: CrowdWorker, bodyId: string, clip: string | null, opacity: number): boolean {
+  /**
+   * Adds a stand-in man for the worker, `appear` being his real man's (0 while the body is not
+   * ready); false when it cannot be drawn. fe-dissolve: `clip` is the clip his real man plays
+   * (variant resolved); the stand-in takes the generic pose nearest to it and stands with his hips
+   * where that clip's hips are (crowdStandInPoses.ts), mirrored as the real man is.
+   */
+  private pushStandIn(x: CrowdWorker, bodyId: string, clip: string | null, appear: number): boolean {
     const s = this.standInMen;
     if (!s || s.holder.held || s.count >= s.mesh.instanceMatrix.count) return false;
     const root = clip && /^(walk|carry)\./.test(clip) ? { pos: x.pos, yaw: x.yaw } : stanceRoot(x.pos, x.yaw, x.w.id);
     const k = ((CLIPS.bodies[bodyId] as unknown as { stature_m?: number } | undefined)?.stature_m ?? STANDIN_STATURE_M) / STANDIN_STATURE_M;
+    const pl = standInPlacement(STANDIN_TABLES, bodyId, clip, STANDIN_POSES.length - 1);
+    const mir = !!clip && !!CLIPS.clips[clip]?.flowDependent && flowToLeft(x.yaw, x.flow) ? -1 : 1;
+    // root x (hips offset, turned by the clip's pelvis heading) x stature
     this.q.setFromAxisAngle(this.axisY, root.yaw);
-    this.mtmp2.compose(this.v.set(root.pos[0], root.pos[1], root.pos[2]), this.q, this.s.set(k, k, k));
+    const c = Math.cos(root.yaw);
+    const sn = Math.sin(root.yaw);
+    const hx = mir * pl.x * k;
+    const hz = pl.z * k;
+    this.q.multiply(this.q2.setFromAxisAngle(this.axisY, mir * pl.yaw));
+    this.mtmp2.compose(this.v.set(root.pos[0] + c * hx + sn * hz, root.pos[1], root.pos[2] - sn * hx + c * hz), this.q, this.s.set(k, k, k));
     const i = s.count++;
     s.mesh.setMatrixAt(i, this.mtmp2);
-    s.anim.setXYZW(i, this.rowFor(x.w.id), opacity, 0, 0);
+    s.anim.setXYZW(i, this.rowFor(x.w.id), appear, pl.pose, 0);
     return true;
+  }
+  private readonly q2 = new THREE.Quaternion();
+
+  /** fe-dissolve: the clip a line man's real man plays (posture variant resolved against the exclusions), for his stand-in. */
+  private lineClip(x: CrowdWorker, bodyId: string, clip: string, ownVariant: Map<string, string>): ReturnType<typeof resolvePairing> {
+    const v = x.variant === OWN_VARIANT ? (ownVariant.get(x.w.id) ?? (CLIPS.bodies[bodyId] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? hashVariant(x.w.id));
+    return resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, bodyId, clip, v);
   }
 
   /** Counts each draw of `o` (stats.hiddenDraws): by the warm-up, or outside it when `kind` names a fault. */
@@ -1538,13 +1584,16 @@ export class Crowd {
         // only when the stand-in men are not warmed yet); a background man waits, then fades in.
         if (this.carry.has(x.w.id)) st.carryDrawn[x.w.id] = "none";
         if (x.fixed) st.backgroundPending++;
-        else if (this.pushStandIn(x, this.bodyOverride.get(x.w.id) ?? look.body, choice?.clip ?? null, 1)) st.standIns++;
-        else st.held++;
+        else {
+          const bid = this.bodyOverride.get(x.w.id) ?? look.body;
+          if (this.pushStandIn(x, bid, choice ? this.lineClip(x, bid, choice.clip, ownVariant).clip : null, 0)) st.standIns++;
+          else st.held++;
+        }
         continue;
       }
       if (body.appear.value < 1) st.fading++;
-      // fe-held-standins: the stand-in dissolves out as the real man dissolves in (1 - appear).
-      if (!x.fixed && body.appear.value < 1 && this.pushStandIn(x, body.id, choice?.clip ?? null, 1 - body.appear.value)) st.standIns++;
+      // fe-held-standins: the stand-in dissolves out as the real man dissolves in (fe-dissolve: on the complementary pixels).
+      if (!x.fixed && body.appear.value < 1 && this.pushStandIn(x, body.id, choice ? this.lineClip(x, body.id, choice.clip, ownVariant).clip : null, body.appear.value)) st.standIns++;
       if (!choice) continue;
       if (x.fixed) {
         // crowd r07: a background man plays a seeded posture variant of his clip (stance variety),

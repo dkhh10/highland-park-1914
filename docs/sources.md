@@ -1432,6 +1432,58 @@ No new source.
     Line No.1's stands (24½-in rails, not 26¾).
   - Rights: PD (may ship). Confidence: low (H1 is not a stable solve).
 
+## Added by machinery pass 27 (2026-12-15): R004 plate readings for new objects
+
+No new source. All readings are from **S001 p.110 lower (leaf 133), photo R004**, on the
+blind-key crop (`docs/qa/round-14.blindkey.json`, crop [142, 840, 678, 358]). Frame fractions
+are x right, y down. Sizes and heights are converted through `world/cameras/R004.json` and are
+**estimates**: per D138 ruling 4 that camera may be slightly off. Work order:
+`docs/research/check4_target_plate.md` (W2, W3, W8, W9).
+
+- **`prop.bg.rack_flywheel_fill`** (state B; placed on `bg.flywheel_racks.01` and `.02`)
+  - Plate: at x 0.66-0.88, y 0.38-0.62, at least four tall stacks of pale round parts, packed
+    edge to edge into an almost solid wall, uneven in height and lean.
+  - Built: 7-9 wheels per stack on each of the three shelves (seeded), 2.5 in per wheel,
+    flywheel 14.63 in (S311, D023).
+  - Estimate: the count per stack is read off the plate (six to seven visible per tier, gaps
+    above).
+- **`mach.bg.pipe_lattice`** (three segments on the valley lines X 562.4, 582.2, 602.1)
+  - Plate: the top 40 % of the frame is thin horizontal members at many levels, lit along their
+    edges, with small pale fittings.
+  - Built: six E-W runs of 1-1/4, 2 and 3 in pipe at Y 143.0-146.5 and 155.0-157.5, 10.6-11.2 ft.
+  - Estimate: diameters from the width on the plate at their depth (1-3 px of 678). Heights are
+    set to clear the existing overhead (duct, jacks, pulleys) below the roof-frame chords at
+    12.725 ft. The service (steam, air, water) is not determinable.
+- **`mach.bg.pipe_drop`** (two: (570.0, 145.0) and (588.9, 157.5))
+  - Plate: vertical drop pipes at x 0.36 and x 0.85.
+  - Built: 1-1/4 in drops from 10.6 ft down to 6.4 ft, each with a globe valve.
+  - Estimate: the lower end is read where the plate's verticals fade behind the men and the
+    stacks.
+  - The plate also shows verticals at x 0.47 and 0.52. They are not built: existing drop cords,
+    lamps and the drive belt stand at those positions in the model.
+- **`mach.bg.pipe_column`** (on column (582.231, 141.5), the plate's left column)
+  - Plate: a thinner pipe at x 0.19-0.205, beside the column at x 0.155-0.19. Fittings at
+    y 0.31-0.37, a clamp at y 0.30, a collar on the column at about y 0.40.
+  - Built: 3-in pipe (about 0.35 ft wide on the plate at about 26 ft). Clamp at 7.4 ft, tee and
+    valve at 6.6 ft, union at 6.05 ft, collar 5.85-6.07 ft.
+  - Estimate: heights are read on the column plane.
+- **`prop.rack.magneto_finished`** (end frames and top lip added)
+  - Plate: the low structure at right foreground has a panelled front with a lip along the top.
+  - Built: 2.5 in end-frame border and a 1.25 x 0.75 in lip.
+  - Estimate: proportions from the plate.
+  - The plate's structure looks transverse and longer than the model's rack. The rack's place and
+    size (simulation layout) are not changed.
+- **State B drive belt span** (`world/src/lineLayout.ts` `BELT_SPAN`)
+  - Plate and caption (S001 p.110): the chain is driven by a belt to a worm shaft. The plate
+    shows a belt rising from the drive to the overhead.
+  - Built: `magneto.B.prop.belt01` now runs from its foot at 2.0 ft up to the hung shaft over
+    the line bay (Y 149.556, 10.25 ft; dressing `jackShaft.height`), with a 14-in pulley on that
+    shaft.
+  - Estimate: which overhead shaft drove the worm is not stated. The hung shaft directly above
+    is taken.
+
+Confidence for all: low.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

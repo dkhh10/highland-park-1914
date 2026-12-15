@@ -5140,3 +5140,235 @@ a lower bar recorded as a spec change).
 **For Dennis (unchanged, plus one).** Phone run; the scorer
 proposals; R108 re-pick; downloads; slice 2 judgement; push. New:
 after round 15, possibly a decision on check 4's route as above.
+
+## D138: R004 is the target plate; holdout exposure recorded; the twelve unscored photos sorted (2026-12-15)
+
+**Historian notes merged** (`docs/research/check4_target_plate.md`,
+`docs/research/check4_unsolved_photos.md`; documents only).
+
+**Target plate: R004** (S001 p.110 lower, east end of the magneto
+line with the chain drive, State B, public domain). Historian's
+reasons: nearest head 0.05 of frame height (0.07 to 0.22 on the
+other seven), no legible face, the critic's giveaway names no
+person, confidence 0.90 (lowest, with R002), rubric mean 2.08
+(highest). My starting guess in D137 (R004 or R110) is now a
+reasoned choice, R004.
+
+**Work order for R004** (historian, from the plate; positions in
+the note): closed vista with two pale panels where the render shows
+an open bright hall; overhead lattice of thin pipes and drop pipes;
+tall packed pale flywheel stacks where the render's rack is sparse;
+dark floor without visible seams; dark left side; one tight group
+of men in dark coats; panelled low structure at right; drive belt;
+service pipe and collar on the left column; light sitting in many
+small pale objects.
+
+**Rulings.**
+1. Machinery pass now: overhead pipes and drop pipes, rack stacks,
+   the panelled low structure, the belt drawing in this view, the
+   column service pipe. Each from what the plate shows, marked
+   estimate where a size is read off the plate. Rack stock is
+   dressing only if it is not a sim quantity; the agent checks
+   which it is and does not script a sim state.
+2. The far-end closure is not built yet: the plate does not say
+   what the panels are (historian: not determinable). No invented
+   objects.
+3. Floor, left side and light (items 4, 5, 10) are not tuned to the
+   plate (D082). They follow from content (stacks, pipes, men) and
+   are looked at again after the machinery pass.
+4. Camera: the historian infers that R004's camera stands too far
+   back or its 55 degree field is too wide (left column foot at y
+   0.80 in the render, 0.88 or lower in the plate). No camera file
+   changes now: R004 carries fixed points in the scorer, and a
+   changed file makes them stale as at R108. Builders place by
+   world position, not by frame position. A re-solve as a document
+   is a later historian task; adopting it needs Dennis's re-pick.
+5. Clothing at R004 (dark coats, one pale apron) goes to the crowd
+   pass after pass 25.
+
+**Holdout exposure, recorded as it happened.** While locating a
+plate on S001 leaf 165 the historian's crop caught text beside the
+photograph: a sentence fragment about complete chassis assemblies
+per line per 8 hours, and operations text with a figure per 8
+hours. The historian says it recorded neither and deleted the
+crops, but its report to me names one of the two figures, so I have
+now read one number from the chassis pages. I do not repeat it
+here. Effect on the prediction of record: none possible; the
+chassis inputs are frozen at 103acb1 (D108) and nothing in sim/ has
+changed since. I will not use the figure, pass it on, or let it
+inform any ruling on slice 2. Dennis decides whether this taints my
+later slice 2 work. Rule added to historian briefs: render or crop
+the plate area only on S001 leaves 150 to 175.
+
+**The twelve unscored photos** (historian's sort; no camera solved
+in this pass): nine judged solvable from sources on disk (R017,
+P168, R011, R013, R009, P165, R008, R012, R016; all John R room,
+which has no chassis or men yet), one after a build step (R023,
+John R Street exterior), two blocked (R007 on a tank dimension from
+the D114 download list or a ruling; R006 excluded under D020). With
+all nine the count is 17, with R023 18: still under 20. The
+checklist's wording allows other public-domain plates; candidates
+on disk are listed. Any stand-in is chosen by a rule written before
+any render. Two source readings conflict with the slice 2 dossier
+(R009 background: tank tiers against window wall; R012 station);
+both stay open, to the next slice 2 historian pass.
+
+**Not decided here.** Which stand-ins; the R007 ruling; moving
+slice 2 camera files to where the scorer counts them. These wait
+for the John R room to have chassis and men.
+
+## D139: R001 floor blotches removed; rag soiled; edge wear finding (2026-12-15)
+
+**Materials pass 25 (`mat-pass25`, merged).**
+1. R001 blotches. Cause found by switching pass 24's parts off one
+   at a time at that view (agent's table): only the soak's
+   roughness term (`wetRoughness` -0.25) removes them. Inside a
+   soak it lowered roughness by up to about 0.17 on top of each
+   board's own, the smoothest boards fell to about 0.3 and
+   mirrored the window wall at R001's grazing angle; the square
+   edges are board ends, not mask texels. Fix: `wetRoughness` 0,
+   old value kept. W06/W08 unchanged (0.04 and 0.02 grey levels);
+   SE room mean floor albedo 0.04776 as before; no bake.
+2. Rag: tint lowered to a mean of about 0.27, an estimate reasoned
+   from clean cotton, handling soil and oil wetting (in
+   `library.json`); not fitted to a plate. Still the palest cloth
+   in W03; real oil patches need a texture.
+3. Edge wear, report only (from the shader, not measured): the
+   screen-space curvature detector is zero at hard split-normal
+   edges and below threshold on the pipe legs, so the stands get no
+   wear at any distance; where it fires, metalness 0.8 leaves a dim
+   mirror. Route named: small real bevels or a per-vertex wear
+   weight from the asset build, metalness 0.3 to 0.5, and broad
+   use marks (dull paint, film on top faces, a height-driven boot
+   band). Not started; after the R004 work.
+
+**Seen by me, all eight scored plates opened** (first use of the
+D137 rule): R001 better (blotch row gone); R002, R003, R004, R108,
+R110, R111, R112 same.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 851
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; lod_uv2 109 assets, 0 fail; check:ui 13/13,
+console errors 0 (9 of 3681 frames over 100 ms incl. loads, 6
+excl., max 217 ms; machine busy with three agents); check:photo
+curve 20/20, only the stale R108 points fail.
+
+## D140: machinery pass 27 merged: the R004 work order, first part (2026-12-15)
+
+**Built (`mach-pass27`, merged), each from the R004 plate (S001
+p.110 lower), sizes read off the plate marked estimate, confidence
+low; placed by world position (D138 ruling 4).**
+1. Flywheel stacks: the rack in frame is static dressing
+   (`prop.bg.rack_flywheel`), not a sim quantity. Its file is in
+   the background bake's hash list, so it was left alone; a new
+   asset `prop.bg.rack_flywheel_fill` (State B) packs 7 to 9
+   wheels per stack on both racks. The sim-driven rack is
+   untouched.
+2. Overhead: a pipe lattice on three valley lines and two drop
+   pipes. Not built: drops where cords, lamps and the belt already
+   stand; the curved cable (identity not determinable). Left in
+   place because sourced from other plates: the heavy duct (R112)
+   and the corner pulleys (R001/R108/R111/R112, S001 pp.405-406).
+3. The low structure at right is the end of the sim rack
+   `prop.rack.magneto_finished`; it gets panelled end frames and a
+   top lip. Position and size unchanged, though the plate's reads
+   transverse and longer.
+4. Belt: it was drawn from 2.0 to 5.3 ft and ended in mid-air
+   (`spanTo` never implemented). It now runs to the hung shaft over
+   the line bay with a 14 in pulley there. Which shaft drove the
+   worm is an estimate.
+5. Left column: service pipe with fittings and a collar.
+
+**Costs (agent's figures):** R004 +6 draw calls, +6,180 triangles;
+other plates +1 to +7 draws; about +15 kB before the first view
+(computed, not measured). All new items are probe-lit; none is in a
+bake record; sidecars `verified`. No bake run.
+
+**Seen by me, all eight plates opened.** R004 better: the rack is a
+wall of tall pale stacks as in the plate; belt reaches the
+overhead; pipes faint. R112 gains the stacks in its background.
+R001, R002, R003, R110 same. R108, R111, R112: some background men
+stand slightly differently between the two sides (agent: cause not
+found). Not worse to the eye, unexplained. The render is still far
+tidier and more evenly lit than the plate.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 858
+passed, 4 skipped (84 files); check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; lod_uv2 113 assets, 0 fail;
+camera clearance OK (strict); check:ui 13/13, console errors 0 (10
+of 3375 frames over 100 ms incl. loads, 5 excl., max 250 ms;
+machine busy); check:photo curve 20/20, only the stale R108 points
+fail; warm-hidden exit 0.
+
+**Open.**
+1. Why background men's poses differ between two renders of the
+   same state and time when only dressing was added. If placement
+   or pose depends on asset order or count, plate renders are not
+   repeatable across passes, which matters for every pair I judge.
+   To the frontend agent with its eight-plate pairs.
+2. The pipe lattice needs the background bake to read as in the
+   plate; a background re-bake is a lighting pass, after the crowd
+   work for R004 is in, so that it is baked once.
+3. Conflict between plates: R112's duct is the heaviest overhead
+   element in R004's frame and R004's plate shows nothing like it.
+   To the historian: which plate is right for that bay, or whether
+   they show different bays.
+
+## D141: first-view swap made one complementary dissolve; hitches and the no-building first view attributed (2026-12-15)
+
+**Frontend pass (`fe-dissolve`, merged).**
+1. Swap from stand-in to real man: both now use one 8x8
+   screen-space Bayer rank; the real man keeps a pixel where the
+   stand-in gives it up, so each pixel shows exactly one of them.
+   The stand-in is built in three generic poses (bench, brace,
+   upright) and placed at the real man's hips from a generated
+   per-body, per-clip table (`crowdStandInPoses.ts`,
+   `gen_standin_poses.ts`; a test fails when the table is stale).
+   Agent's pose error over all clips: hips 0.142 to 0.070 m mean.
+   +3,554 B of code before the first view; no file fetched.
+   Seen by me in the crop: `main` shows a dot cloud and then a
+   jump; the branch figure stays solid and ends where the real man
+   stands.
+2. High-tier hitches (no code change): long frames cost the same
+   main-thread work as normal ones; the extra time is in the GPU
+   process (Metal backpressure) at tour seconds 7 to 8 and 15 to
+   16. Reading: the high-tier GPU frame sits near the 16.7 ms
+   budget there. Measured on a busy machine; trust is moderate for
+   "not app CPU work" and low for the exact GPU cause.
+3. First view without the building (D135 open item 1): on WebGL2
+   under load, 1 of 6 loads on `main` and 1 of 6 on the branch,
+   every pre-show having hit its 4.5 s deadline. It predates the
+   stand-ins and comes from the deadline cut. D135's revert
+   condition does not apply.
+4. After the first view about 33 MB load: the inst lightmap 8.9 MB,
+   body files 11.7 MB, bones 8.8 MB. Splitting clips by State
+   would save 7 to 8 MB (crowd pipeline work).
+
+**Steady state unchanged.** Agent's pixel comparison of all eight
+scored plates, `main` against branch: at most 1 grey level on 0 to
+130 pixels, the same as `main` rendered twice. I opened R108 as a
+spot check and rest the other seven on that comparison, which for a
+change that should alter nothing is better evidence than my eye.
+The same comparison answers D140 open item 1 in part: two renders
+of the same tree are repeatable, so the background men who moved in
+the machinery pairs moved because of the added assets or a
+different base, not by chance. Still to find which.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 860
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; check:ui twice, 13/13 both, console errors
+0 (2 of 3413 and 5 of 3423 frames over 100 ms incl. loads; 0 and 1
+excl.); warm-hidden exit 0; men's work varied 0 failing; worker
+variant 4 OK lines; stand-in pose table up to date.
+
+**Rulings.**
+1. Hitches: a quiet A/B with GTAO or MSAA off over tour seconds 7
+   to 9 and 15 to 16 before anything is changed (D093). I run it
+   in the quiet window before round 15.
+2. Pre-show deadline on WebGL2 under load: a frontend item, after
+   round 15; the building must never be absent at the first view,
+   so the fix is to hold the first view for the building set, not
+   to lengthen the deadline blindly.
+3. Clips split by State: noted for the crowd pipeline, not now.
+4. Crowd pass 25 must regenerate the stand-in pose table after it
+   merges `main`.

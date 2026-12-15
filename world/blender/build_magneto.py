@@ -1624,6 +1624,11 @@ RACK = dict(stacks=5, per=8, pitch=FW_OD + RACK_CLEAR, D=20.0, H=33.0)   # H: R0
        "(magneto_stocks_and_tools.md sec.1.1) standing on a low dark body about 3 ft high with raised borders round "
        "recessed panels (pass four reading of the plate's lower right, north of the drive end); spindles not "
        "resolvable (estimate). 40 seats = the rack capacity estimate of sim/params/magneto_stocks.json"),
+    DE("rack ends and lip", "ends framed as the long faces (2.5 in border, 0.4 in proud, 1.5 in mid-rail); 1-1/4 x 3/4 in "
+       "raised lip round the top plank", "in",
+       "machinery pass 27: R004 (S001 p.110 lower, leaf 133) low structure at the plate's lower right, a raised "
+       "rectangular panel outline at x 0.73-0.80, y 0.70-0.85 of the crop and a lip along its top edge; sizes read off "
+       "the plate through world/cameras/R004.json (estimate)"),
 ],
        "Finished-magneto stand at the delivery end: stacks of flywheels laid face up on spindles. Sockets "
        "slot_00..39 are unit seats (bottom-face centre), stack by stack, bottom up, so a filling rack "
@@ -1637,9 +1642,33 @@ def _rack(lod):
     # flywheels standing on its top) is read as the stand of the finished stacks: a closed cast
     # base with panelled long faces (panel_box, as the drive housing) under a plank top.
     panel_box(mb, -W / 2, W / 2, -D / 2, D / 2, 0.0, Ht - 1.5, border=2.5, relief=0.4)
+    # Machinery pass 27 (R004 target plate, D138 ruling 1; check4_target_plate.md W7): the end that faces the R004 camera
+    # was plain, so the stand read as a smooth box. The plate's low structure (x 0.62-0.97) shows a raised rectangular
+    # panel outline (x 0.73-0.80, y 0.70-0.85, about 16 x 18 in through the camera) and a lip along its top edge. Both
+    # ends now carry the long faces' frame (2.5 in border standing 0.4 in proud round a recessed field, plus a 1.5 in
+    # mid-rail splitting the field into two panels of about the plate's size), and the top plank a 1-1/4 in raised lip
+    # round its edge (stacks clear it: they stand within FW_R of the centre line). Sizes estimate, from the plate.
+    END_B, END_R, LIP_H, LIP_W = 2.5, 0.4, 1.25, 0.75
+    zt = Ht - 1.5
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * W / 2, sx * (W / 2 + END_R)))
+        mb.box_between((xa, -D / 2, zt - END_B), (xb, D / 2, zt), "mat.cast_iron_painted")
+        mb.box_between((xa, -D / 2, 0.0), (xb, D / 2, END_B), "mat.cast_iron_painted")
+        mb.box_between((xa, -D / 2, END_B), (xb, -D / 2 + END_B, zt - END_B), "mat.cast_iron_painted")
+        mb.box_between((xa, D / 2 - END_B, END_B), (xb, D / 2, zt - END_B), "mat.cast_iron_painted")
+        if lod < 2:
+            mb.box_between((xa, -0.75, END_B), (xb, 0.75, zt - END_B), "mat.cast_iron_painted")    # mid-rail
     if lod < 2:
         mb.box_between((-W / 2 - 0.5, -D / 2 - 0.6, 0.0), (W / 2 + 0.5, D / 2 + 0.6, 1.0), "mat.cast_iron_painted")  # plinth
     mb.box_between((-W / 2 - 0.75, -D / 2 - 0.75, Ht - 1.5), (W / 2 + 0.75, D / 2 + 0.75, Ht), "mat.wood_raw")   # top plank
+    if lod < 2:
+        xo, yo = W / 2 + 0.75, D / 2 + 0.75
+        for sy in (-1, 1):
+            ya, yb = sorted((sy * yo, sy * (yo - LIP_W)))
+            mb.box_between((-xo, ya, Ht), (xo, yb, Ht + LIP_H), "mat.wood_raw")                   # lip, long sides
+        for sx in (-1, 1):
+            xa, xb = sorted((sx * xo, sx * (xo - LIP_W)))
+            mb.box_between((xa, -yo + LIP_W, Ht), (xb, yo - LIP_W, Ht + LIP_H), "mat.wood_raw")    # lip, ends
     socks = []
     top = per * UNIT_H + 1.5
     for s in range(ns):

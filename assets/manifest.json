@@ -3191,6 +3191,187 @@
       }
     },
     {
+      "id": "mach.bg.pipe_column",
+      "file": "assets/mach/mach.bg.pipe_column.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.12,
+          0,
+          -0.294
+        ],
+        "max": [
+          0.144,
+          3.048,
+          0.123
+        ]
+      },
+      "triangles": [
+        500,
+        308,
+        72
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point on the column axis; the pipe stands 0.7 ft towards local +Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.painted_pipe"
+      ],
+      "footprint_ft": [
+        -0.393,
+        0.473,
+        -0.403,
+        0.966
+      ],
+      "height_ft": 10,
+      "bytes": 29920,
+      "notes": "Machinery pass 27: the service pipe beside R004's left column (S001 p.110 lower; plate x 0.19-0.205 beside the column at x 0.155-0.19, fittings at y 0.31-0.37, a clamp at y 0.30, a collar on the column at about y 0.40; check4_target_plate.md W9): 3-in pipe (3.5 in OD, about 0.35 ft wide on the plate at 26 ft) from a floor flange to a clamp under the girder at 10 ft, union at 6.05 ft, tee at 6.6 ft with a short branch and globe valve, flat-bar clamp to the column at 7.4 ft, collar on the column at 5.85-6.07 ft. Heights read on the column plane through world/cameras/R004.json (estimate); service not determinable. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 16,
+        "texelsPerMetre": 17.49,
+        "uvCoverage": 0.0948,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 28,
+        "signedVolume_ft3": 0.807,
+        "pass": true
+      },
+      "lodNote": "lod2 is 14 % of lod0 (72 of 500): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.pipe_drop",
+      "file": "assets/mach/mach.bg.pipe_drop.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.046,
+          1.951,
+          -0.04
+        ],
+        "max": [
+          0.07,
+          3.261,
+          0.04
+        ]
+      },
+      "triangles": [
+        168,
+        80,
+        8
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the drop; the run it leaves lies along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.painted_pipe"
+      ],
+      "footprint_ft": [
+        -0.15,
+        0.23,
+        -0.13,
+        0.13
+      ],
+      "height_ft": 10.699,
+      "bytes": 13868,
+      "notes": "Machinery pass 27: a 1-1/4 in drop pipe from a tee on a 10.6-ft lattice run down to 6.4 ft, globe valve with handwheel and a capped nipple at the lower end (R004, S001 p.110 lower: vertical drop pipes at plate x 0.36 and 0.85). Service not determinable; lengths estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 6,
+        "texelsPerMetre": 41.96,
+        "uvCoverage": 0.1,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.077,
+        "pass": true
+      }
+    },
+    {
+      "id": "mach.bg.pipe_lattice",
+      "file": "assets/mach/mach.bg.pipe_lattice.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          0,
+          3.069,
+          -5.492
+        ],
+        "max": [
+          6.049,
+          3.879,
+          0.581
+        ]
+      },
+      "triangles": [
+        1004,
+        452,
+        48
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the west end of the segment on the girder row Y 141.5 (a valley line of the south-east block); runs along local X, plant Y = 141.5 + local y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.painted_pipe"
+      ],
+      "footprint_ft": [
+        0,
+        19.846,
+        -1.907,
+        18.019
+      ],
+      "height_ft": 12.725,
+      "bytes": 46924,
+      "notes": "Machinery pass 27: one tooth-width segment (19.846 ft) of the thin pipe runs R004 shows overhead at many levels (S001 p.110 lower, plate y 0.02-0.33 of the crop, lit along their edges; drop pipes at x 0.36 and 0.85 are mach.bg.pipe_drop). Six E-W runs of 1-1/4, 2 and 3 in pipe (3.5, 2.375, 1.66 in OD; 3 in and 1-1/4 in as dressing_se.json dimensions.pipeRun) at Y 143.0, 145.0, 146.5 and 155.0, 156.5, 157.5 and 10.6-11.2 ft, either side of the line bay's hung shaft, under the valley beams, above the duct, belt jacks and pulleys; rod hangers from two N-S hanger bars under the roof-frame bottom chords (12.725 ft); coupling collars, two tees with capped stubs (the plate's small pale fittings). Service (steam, air, water) not determinable; heights and Y are estimates reasoned from the plate through world/cameras/R004.json and the clearances to existing overhead (make_background.ts section 18). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 16,
+        "texelsPerMetre": 3.92,
+        "uvCoverage": 0.0362,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 266,
+        "signedVolume_ft3": 5.206,
+        "pass": true
+      }
+    },
+    {
       "id": "mach.bg.shaft_hung.20ft",
       "file": "assets/mach/mach.bg.shaft_hung.20ft.glb",
       "class": "mach",
@@ -13828,6 +14009,68 @@
       }
     },
     {
+      "id": "prop.bg.rack_flywheel_fill",
+      "file": "assets/prop/prop.bg.rack_flywheel_fill.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -1.008,
+          0.689,
+          -0.186
+        ],
+        "max": [
+          0.994,
+          2.149,
+          0.186
+        ]
+      },
+      "triangles": [
+        2472,
+        960,
+        240
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S311",
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the rack centre; rack along local X (placed with the same transform as each prop.bg.rack_flywheel)",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined"
+      ],
+      "footprint_ft": [
+        -3.307,
+        3.263,
+        -0.61,
+        0.61
+      ],
+      "height_ft": 7.05,
+      "bytes": 106824,
+      "notes": "State B. Machinery pass 27: the finished flywheels added on top of prop.bg.rack_flywheel's stacks so that each shelf is packed to the shelf above (R004, S001 p.110 lower: at x 0.66-0.88, y 0.38-0.62 at least four tall stacks of pale round parts packed into an almost solid wall, irregular in height and lean; check4_target_plate.md W3). Wheels 7-9 per stack on each of the three shelves (seeded), 2.5 in per wheel, flywheel 14.63 in (S311, D023), the line's flywheel material. The rack asset is unchanged (its file is in the background bake); this asset carries no simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 12,
+        "texelsPerMetre": 10.68,
+        "uvCoverage": 0.0935,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 504,
+        "signedVolume_ft3": 6.633,
+        "pass": true
+      },
+      "lodNote": "lod2 is 10 % of lod0 (240 of 2472): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
       "id": "prop.bg.rack_stock",
       "file": "assets/prop/prop.bg.rack_stock.glb",
       "class": "prop",
@@ -15451,9 +15694,9 @@
         ]
       },
       "triangles": [
-        452,
-        332,
-        180
+        620,
+        500,
+        276
       ],
       "textures": [],
       "materials": [
@@ -15487,25 +15730,32 @@
           "unit": "in",
           "source": "estimate",
           "reason": "R004 (S001 p.110 lower) right half: at least five stacks of light round objects about 2-3 ft high (magneto_stocks_and_tools.md sec.1.1) standing on a low dark body about 3 ft high with raised borders round recessed panels (pass four reading of the plate's lower right, north of the drive end); spindles not resolvable (estimate). 40 seats = the rack capacity estimate of sim/params/magneto_stocks.json"
+        },
+        {
+          "name": "rack ends and lip",
+          "value": "ends framed as the long faces (2.5 in border, 0.4 in proud, 1.5 in mid-rail); 1-1/4 x 3/4 in raised lip round the top plank",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "machinery pass 27: R004 (S001 p.110 lower, leaf 133) low structure at the plate's lower right, a raised rectangular panel outline at x 0.73-0.80, y 0.70-0.85 of the crop and a lip along its top edge; sizes read off the plate through world/cameras/R004.json (estimate)"
         }
       ],
-      "dimensionsEstimated": "1 of 2",
+      "dimensionsEstimated": "2 of 3",
       "notes": "Finished-magneto stand at the delivery end: stacks of flywheels laid face up on spindles. Sockets slot_00..39 are unit seats (bottom-face centre), stack by stack, bottom up, so a filling rack builds one stack at a time. Front (glTF +Z) faces the line.",
-      "lodNote": "lod2 is 40 % of lod0 (180 of 452 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "lodNote": "lod2 is 45 % of lod0 (276 of 620 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 13,
         "texelsPerMetre": 5.41,
-        "uvCoverage": 0.092,
+        "uvCoverage": 0.0929,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 78,
+        "sharedTexelFaces": 162,
         "pass": true
       },
-      "bytes": 41360,
+      "bytes": 55832,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 89260
+      "bytesRaw": 118044
     },
     {
       "id": "prop.skid.flywheel",

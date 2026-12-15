@@ -92,7 +92,7 @@ interface LayoutFile {
   transports?: { id: string; kind?: string; path: PlantAt[]; height?: Num; lengthCheck?: Num; chain?: { asset: string; pitch: Num } }[];
   stations?: { id: string; side?: string; standOff?: Length; along?: { base: Num; step: Num; index: number } }[];
   buffers?: { id: string; asset?: string | null; slots?: { prop: string; sockets: string }[]; on?: string; along?: { base: Num; step: Num; index: number } }[];
-  props?: { id: string; asset: string; at: PlantAt; rotZ?: number; scaleX?: number | null; station?: string }[];
+  props?: { id: string; asset: string; at: PlantAt; rotZ?: number; scaleX?: number | null; station?: string; spanTo?: string }[];
   stages?: { unit: string; initial: string; afterOp: Record<string, string> };
   sides?: { workingSide?: string; partsSide?: string };
 }
@@ -110,6 +110,39 @@ export function findLayoutFile(scenario: string): LayoutFile | null {
  * camera and the sun's shadow box, not for geometry.
  */
 const BAY_FT = { X: [503, 627], Y: [133, 170], source: "S106 v.47 p.20 via docs/research/architecture.md §3" };
+
+/**
+ * Machinery pass 27 (R004 target plate, D138 ruling 1, check4_target_plate.md W8): the drive belt of State B
+ * (magneto_B.json magneto.B.prop.belt01, prop.belt.flat, "spanTo": overhead line shaft) was drawn at the asset's unit
+ * length (1 m strip from the drive's belt socket at 2.0 ft to 5.3 ft, ending in the air at head height), although
+ * its manifest entry says the runtime scales it to span to the shaft. A belt prop with `spanTo` now spans from its
+ * `at` up to the shaft that runs over the line bay directly above the drive: the hung shaft on the roof-frame line
+ * Y 149.556 at 10.25 ft (dressing_se.json far.far_line_bay_shafting.01 and dimensions.jackShaft.height; the girder-row
+ * line shafts of plant.json, 8.25 ft, run 8 ft to either side on Y 141.5 and 161.5 and would need a slanting belt),
+ * and a 14-in pulley (the dressing's pulley asset, origin on the floor, axis at the 8.25-ft line-shaft height) is set
+ * on that shaft above the belt. Values are copied here so the line chunk does not import the dressing file;
+ * world/test/beltSpan.test.ts checks them against dressing_se.json and the asset's bounds. The layout file is not
+ * changed (its hash is an input of the baked line probes, lineProbes.test.ts).
+ */
+export const BELT_SPAN = {
+  assets: ["prop.belt.flat"],
+  unitLengthM: 1, // prop.belt.flat: unit-length strip along glTF +Y (manifest notes)
+  shaftY_ft: 149.556,
+  shaftZ_ft: 10.25,
+  pulley: "mach.shafting.pulley.d14",
+  pulleyAxisZ_ft: 8.25, // the pulley asset's axis above its origin (plant.json lineShafting.layout.shaftHeight)
+};
+
+/** Length (m) and top pulley of a belt prop that spans to the shaft above it, or null when the asset is not a spanning belt. */
+export function beltSpan(asset: string, at: PlantAt): { lengthM: number; pulley: { asset: string; at: PlantAt } } | null {
+  if (!BELT_SPAN.assets.includes(asset)) return null;
+  const z0 = at.Z ?? 0;
+  if (!(BELT_SPAN.shaftZ_ft > z0)) return null;
+  return {
+    lengthM: ((BELT_SPAN.shaftZ_ft - z0) * FT_TO_M) / BELT_SPAN.unitLengthM,
+    pulley: { asset: BELT_SPAN.pulley, at: { X: at.X, Y: BELT_SPAN.shaftY_ft, Z: BELT_SPAN.shaftZ_ft - BELT_SPAN.pulleyAxisZ_ft } },
+  };
+}
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const norm = (a: V3): V3 => {
@@ -347,7 +380,17 @@ export function buildGeometry(layout: Layout, params: ParamLookup, loaded: Layou
       pos[0] += t.dir[0] * shift;
       pos[2] += t.dir[2] * shift;
     }
-    props.push({ id: p.id, asset: p.asset, position: pos, quaternion: q, scale: [p.scaleX ?? 1, 1, 1] as V3, station: p.station });
+    const span = p.spanTo ? beltSpan(p.asset, p.at) : null;
+    props.push({ id: p.id, asset: p.asset, position: pos, quaternion: q, scale: [p.scaleX ?? 1, span ? span.lengthM : 1, 1] as V3, station: p.station });
+    if (span) {
+      // the top pulley moves with the belt (same shift along the line as its foot)
+      const pp = w(span.pulley.at);
+      if (t && shift !== 0) {
+        pp[0] += t.dir[0] * shift;
+        pp[2] += t.dir[2] * shift;
+      }
+      props.push({ id: `${p.id}.pulley`, asset: span.pulley.asset, position: pp, quaternion: plantRotZToWorldQuat(0), scale: [1, 1, 1], generated: true });
+    }
   }
   // Added stretches: the line's repeating frame (most frequent asset on the line axis), fitted to the stretch.
   for (const a of added) {

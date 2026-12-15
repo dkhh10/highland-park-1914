@@ -1208,3 +1208,46 @@ GitHub); phone run; R108 fixed-point re-pick.
 **Agent token log (rough, agent-reported, all Opus):** machinery 26
 ~200k; environment shafts ~150k; materials 24 ~400k; frontend long
 frames ~380k; lighting 27 ~120k.
+
+## State on 2026-12-15 (afternoon), after D134 to D137: QA round 14
+
+**QA round 14 (critic, alone, on mains):** overall 71.7 (round 13:
+66.1; round 12: 71.6). Check 1 82.4 PASS (fitted pace 0.75; neutral
+60.4 would fail); check 3 99.7 PASS; check 4 14.6 FAIL (photo 1.95,
+tour 2.34, fooled 0 of 8); check 5 100 PASS; check 6 33.3 FAIL (2
+of 6; phone not measured; load guard refused both load budgets);
+check 7 100 PASS; leakage 0. All of the rise over round 13 is check
+6 on mains; against round 12 the build is flat.
+
+**Merged since round 13 (local `main`, not pushed):** rag and tank
+tone; floor oil soak and edge wear; bone decode in a worker; John R
+wall shafts with the room re-bake; coarse stand-in men at the first
+view; crowd pass 24 (five brace stances, hair crack). Snapshots 60
+to 64.
+
+**Made worse by merges of mine (D137):** R108 near group (a man
+stares at the lens, stacked caps, forearms through neighbours);
+pale blotches on the R001 floor.
+
+**Dropped:** re-cut tarpaulin (D134).
+
+**Running:** crowd pass 25 (repair of pass 24 only); materials pass
+25 (R001 blotches, rag); frontend (first-view dissolve, three
+hitches on the high tier); historian (target plate for a first
+fooled pick; what blocks the 12 unscored photos). Machinery clutter
+waits for the historian's work order.
+
+**Approach (D137):** aim at one plate's blind pair instead of broad
+polish; before any merge I open the pair for all eight scored
+plates. If round 15 still reads 0 of 8 and under 16, check 4's
+route goes to Dennis as a decision.
+
+**Open with Dennis:** phone run (check 6 cannot pass without it);
+three scorer proposals (load guard against `ready`; power source in
+check 6's trust flag; load guard on check 5's frame count); R108
+fixed-point re-pick; yes to the State A source downloads; slice 2
+judgement; push (nothing after 7855bc69 is on GitHub).
+
+**Agent token log (rough, agent-reported, all Opus):** crowd 24
+~560k; lighting 27b ~25k; frontend stand-ins ~150k; QA round 14
+~230k.
