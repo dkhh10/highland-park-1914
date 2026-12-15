@@ -40,6 +40,7 @@ import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
 import { splitByPiece, wornIndex, type PieceSplit } from "./coverMask";
 import atlasMetaRaw from "../../assets/char/tex/tex.char.atlas.json";
 import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./lighting/occluders";
+import { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams, type Pose, type StanceParams } from "./stanceVary";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -358,6 +359,8 @@ interface NearMan {
   propId: string | null;
   inUse: boolean;
   mirrored: boolean;
+  /** crowd r22: his bones by rig name (parent-first) and the armature node's frame, for the stance variation. */
+  stance?: { bones: [string, THREE.Bone][]; frame: THREE.Matrix4; axes: typeof GLTF_AXES; base?: THREE.Quaternion[] };
 }
 
 function halfToFloat(h: number): number {
@@ -1132,6 +1135,58 @@ export class Crowd {
     return man;
   }
 
+  /** crowd r22: per-man stance variation on/off (diagnosis switch; off with ?stance=0). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static stanceVaryOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("stance") !== "0";
+  private stanceCache = new Map<string, StanceParams>();
+  /** Rewrites the near man's bone transforms after the clip sample: the pose in his armature node's frame, varied. */
+  private varyStance(man: NearMan, bodyId: string, workerId: string): void {
+    if (!man.stance) {
+      const bones = man.meshes[0]?.mesh.skeleton.bones ?? [];
+      const byName = new Map<string, THREE.Bone>();
+      for (const n of Object.keys(STANCE_PARENT)) {
+        const want = gltfName(`char.worker.${bodyId}/${n}`);
+        const b = bones.find((x) => x.name === want);
+        if (b) byName.set(n, b);
+      }
+      if (byName.size !== Object.keys(STANCE_PARENT).length) {
+        man.stance = { bones: [], frame: new THREE.Matrix4(), axes: GLTF_AXES };
+        return;
+      }
+      // the frame of the root bone's parent relative to the man's root node (the glTF model frame: +X left, +Y up, +Z
+      // forward); the axes are carried into it
+      const frame = new THREE.Matrix4();
+      for (let o = byName.get("root")!.parent; o && o !== man.root; o = o.parent) {
+        o.updateMatrix();
+        frame.premultiply(o.matrix);
+      }
+      const inv = new THREE.Matrix4().extractRotation(frame).transpose();
+      const axes = { L: GLTF_AXES.L.clone().applyMatrix4(inv), U: GLTF_AXES.U.clone().applyMatrix4(inv), F: GLTF_AXES.F.clone().applyMatrix4(inv) };
+      man.stance = { bones: [...byName], frame, axes };
+    }
+    const st = man.stance;
+    if (!st.bones.length) return;
+    let sp = this.stanceCache.get(workerId);
+    if (!sp) this.stanceCache.set(workerId, (sp = stanceParams(workerId)));
+    if (!st.base) st.base = st.bones.map(() => new THREE.Quaternion());
+    for (const [i, [, b]] of st.bones.entries()) st.base[i].copy(b.quaternion);
+    const P: Pose = {};
+    for (const [n, b] of st.bones) {
+      b.updateMatrix();
+      const par = STANCE_PARENT[n];
+      P[n] = par ? P[par].clone().multiply(b.matrix) : b.matrix.clone();
+    }
+    applyStance(P, sp, st.axes);
+    // rotations only: every bone has a rotation track, so the mixer rewrites them each frame (no drift), and a bone's
+    // local offset from its parent is unchanged by turns of its ancestors (positions and scales stay the clip's)
+    const inv = new THREE.Matrix4(), tp = new THREE.Vector3(), ts = new THREE.Vector3();
+    for (const [n, b] of st.bones) {
+      const par = STANCE_PARENT[n];
+      if (!par) continue;
+      inv.copy(P[par]).invert().multiply(P[n]).decompose(tp, b.quaternion, ts);
+    }
+  }
+
   private toolSet(propId: string) {
     let t = this.tools[propId];
     if (t) return t;
@@ -1352,7 +1407,14 @@ export class Crowd {
             man.current = clip.name;
           }
           act.time = Math.min(choice.t, clip.duration - 1e-4);
+          // crowd r22: the clip's own rotations back first; three's PropertyMixer writes a bone only when the sampled
+          // value changed since its last write, so at an unchanged clip time the varied rotations would stay and the
+          // variation would be applied again on top of them, frame after frame
+          if (man.stance?.base) for (const [i, [, b]] of man.stance.bones.entries()) b.quaternion.copy(man.stance.base[i]);
           man.mixer.update(0);
+          // crowd r22: the man's own stance on top of the clip (world/src/stanceVary.ts), hands kept on the work
+          if (Crowd.stanceVaryOn && !STANCE_SKIP.test(clip.name)) this.varyStance(man, body.id, x.w.id);
+          else if (man.stance) man.stance.base = undefined;
         }
         if (occ && d <= this.occluderM) this.addSpheres(occ, body, this.bodyRows(body, choice), this.mtmp, row);
         this.setNearProp(man, propAsset, choice.toolPart);

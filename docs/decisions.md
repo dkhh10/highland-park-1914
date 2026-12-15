@@ -4285,3 +4285,194 @@ world-built time (0.7 s). Two things are true at once:
    variety along rows); frontend load order; materials (floor oil
    and wear, W04 board, cloths); machinery (W01 aisle boxes, R004
    stacks, tank stock, `plant.json` rail note).
+
+## D121: first-view bytes: target not reached; D120's reading corrected; branch held (2026-12-15)
+
+**Agent finding (frontend, branch `fe-first-view`, 6a99df9e; byte
+counts with the check 6 throttle, machine busy, not re-run by me).**
+13.58 MB before `ready` on `main` is: code 0.98, first-view glb
+1.51, material textures 1.91, low lightmaps and probes 1.22, later
+unit stages 1.98, background props 1.44, character textures 0.78,
+body b1 3.71 MB.
+
+**Corrections to D120.** No full-resolution lightmap loads before
+`ready` (the low set already ships first), and one body file set,
+not five. The critic's reading and my ruling 3 named the wrong
+files. The mechanism is: the loading screen ends when the warm-up
+queue is empty, every arrival joins the queue, so bytes before
+`ready` are about loading-screen length times link speed.
+
+**Why the target (4 MB) was not reached.** Holding a download back
+until after the first view moves its render-state builds into
+visible frames (bodies 2 each plus near man, crowd tools about 21,
+dressing 9, background 20): holding all five kinds gives 4.95 MB
+but 62 builds after `ready` and a 258 ms frame. D102's counts and
+the byte target cannot both hold with the present material keys.
+Also: at the throttled speed `main` already exceeds D102's counts
+(12 on high in one run); they hold on a fast line only.
+
+**Rulings.**
+1. Not merged now. The branch changes default behaviour in one
+   point (pre-show also waits for the low lightmaps) and adds a
+   gate that is off by default; its checks ran on a loaded machine
+   (frames over 100 ms: 83 of 1912 against 32 of 3820 on `main`,
+   not comparable). It is measured in a quiet window before merge.
+2. The real fix is on the crowd side and is scheduled after crowd
+   pass 22 merges (same file): allocate each body's bone texture
+   and near/far materials up front from `char.worker.anim.json`,
+   warm them on a stand-in geometry, fill when the files arrive;
+   the same for one representative per dressing and background
+   material. Then bodies, dressing and background can follow the
+   first view with no builds in visible frames, and the gate can
+   be switched on.
+3. D120 ruling 2 (scorer guard proposal to Dennis) stands.
+
+## D122: machinery pass 24 merged: stock truck at W01, tank stock, rack flywheels, line probes (2026-12-15)
+
+**Merged** `mach-pass24` into local `main`.
+- W01: the three empty identical tote boxes under the troughs (the
+  critic's "dark boxes" for seven rounds; no plate shows boxes
+  there) are removed; a worn platform truck with three filled
+  stock boxes (`prop.truck.stock_load`; S001 p.68, 272, 284; S142;
+  dimensions and position estimates) stands up the aisle.
+- John R room: `prop.johnr.tank_stock`, three irregular runs of
+  gasoline tanks two-high on end behind the platform rail (S001
+  p.137; everything else estimate). `plant.json` note on the guard
+  rail corrected.
+- `prop.bg.rack_flywheel`: flywheels from shaft steel to
+  `mat.cast_iron_machined` (S319), the same part as on the line.
+  R004 stack luma 60.0 -> 68.6 colour (agent). The dark print at
+  R004 is otherwise the lighting of pass 22 on metallic slots; not
+  changed.
+- Line probes A and B re-baked for the changed layout.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 823
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail; camera
+clearance OK (strict); men's work 0 failing; check:ui 13/13,
+console errors 0. Seen by me: W01 after, tank platform (first
+version). Draw and triangle counts are the agent's.
+
+**Rulings.**
+1. Two steps of the agent went beyond the brief; both accepted,
+   both to be superseded by the next full bake:
+   (a) the probe records were merged into
+   `assets/light/shop_se.lightmap.json` by a scratch script because
+   `light_finalize.py` refuses a partial bake. The lighting agent
+   gives finalize a probes-only mode at the next lighting pass;
+   (b) the rack's recorded glb hash in the background bake record
+   was rewritten after proving geometry and UVs identical. The
+   atlas bounce off the rack still carries the old albedo.
+2. State B probe `encodingMaxRelError` rose from 0.162 to 0.244
+   with the re-bake; the lighting agent checks whether that is run
+   noise or needs a wider encoding.
+3. Owed with the next floor lightmap bake: the dark rectangles
+   baked into the floor where the totes stood.
+4. Tank tone variation is weak (the terne texture has little to
+   offset into); R017's estimated camera probably sits 1 to 3 ft
+   too close to the middle column row: both noted for the
+   historian and materials, not acted on.
+
+## D123: materials pass 23 merged: floor wear from the layout, sawn board, cloths (2026-12-15)
+
+**Merged** `mat-pass23` into local `main`.
+- Floor mask built from the layout files (oil soak and litter under
+  machines, benches, stock, the stock truck; rings at columns;
+  truck tracks in the aisles); one mask for both states, as before.
+  Room mean floor albedo held to the fourth decimal, so the baked
+  bounce stays valid. Litter noise has its own seed now.
+- `mat.mach.oiled_wood`: sawn boards instead of a veneer-like
+  contour pattern; `mat.wood_raw` tint from orange to grey-brown
+  (estimate), which also greys raw-wood boxes and crates.
+- Canvas slots: seams, slubs, stains with rims, folds in the
+  normal map.
+- Blender reference images for R001, R003, R004 re-rendered
+  (preview only, no bake), because the fixed points compare the
+  runtime with references made with the old floor and cloth.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 823
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail;
+check:photo curve 20/20, only the stale R108 fixed points fail;
+check:ui 13/13, console errors 0. Seen by me: R001, R004 and W04
+pairs: floors calmer, the gain is modest; the W04 board still
+reads warm and its grain busy.
+
+**Agent figures, not re-run by me.** Tone against the plates, mean
+|log2| 0.349 -> 0.347 (top third 0.267 -> 0.282, slightly worse,
+mostly R003). No added draws, samplers or texture memory; net
+-4.5 kB on disk.
+
+**Rulings.**
+1. Merged. No value was fitted to a plate (D082).
+2. Owed to a lighting pass with a bake (started now as lighting
+   pass 24): the floor's baked dark rectangles where the totes
+   stood; the W10 sheet's lightmap texel density; the probe
+   specular sheen on the dark floor that hides the oil soaks at
+   walking angles (find the cause first; no fitting to plates);
+   `light_finalize.py` probes-only mode and the State B probe
+   encoding error (D122 rulings 1 and 2).
+3. Owed to machinery: end-grain UVs on board ends; a white rag
+   material name for the W03 cloth.
+
+## D124: crowd pass 22 merged: head defect fixes and per-man stance variation (2026-12-15)
+
+**Merged** `crowd-r22` into local `main` (both steps).
+- Step 1: hair shell lifted clear of the head part and hair painted
+  by the smallest hair field (b2 temple); broadband stubble noise
+  (b5 dot lattice gone, now blotchy at 0.6 m); eyeballs turned out
+  5.5 degrees and lower lid raised 0.5 mm (the lid opening sat 1.7
+  to 2.5 mm lateral of the eyeball, so three times more white
+  showed on the temple side); head vertices near the cut take the
+  neck's weights (hole behind the ear at W02 closed).
+- Step 2: `world/src/stanceVary.ts`: per worker id, near men only,
+  small trunk, head, elbow and foot variation, hands re-solved to
+  the clip's wrist positions (agent: hand joint moves at most
+  2.24 mm over 55 440 posed men). View only; tour hash unchanged.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 826
+passed, 4 skipped (80 files); check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail;
+camera clearance OK (strict); worker variant checks OK; men's work
+0 failing; check:ui 13/13, console errors 0.
+
+**Seen by me.** R001 and W02 stance pairs, R001 and W05 close-ups.
+Rows are a little less uniform; the gain is modest and at W02 the
+crouch still reads as one stance repeated. At R001 the leading man
+now turns his face to the camera. The W05 streak is unchanged: it
+looks like flat shards of a separate strip lying across nose and
+mouth.
+
+**Agent figures, not re-run by me.** Neighbour overlap (D113
+measure) 14.2 % -> 10.6 %, deepest overlap 0.091 -> 0.103 m.
+Penetration 65.8 -> 66.0 per frame; face registration worst 3.61
+-> 3.49 mm, 0 failures; lod0 triangles identical; no added draws,
+textures or samplers.
+
+**Rulings.**
+1. Merged although penetration is 0.2 per frame (0.3 %) above
+   `main`, against my own must-hold. Reason: with all four head
+   switches off the branch still measures 65.9, and the difference
+   sits in trousers, overalls and shirts, which this pass does not
+   touch; so the measure is not reproducible to 0.2 between builds.
+   The crowd agent establishes the build-to-build spread of the
+   measure before the next pass is held to it. The budget (32) is
+   missed by a factor of two either way; that is the real fault.
+2. Eye AO share (D118 ruling 2) stays 0.35. The pale eye ring at
+   R108 is reported as the eyeball's environment reflection; the
+   next pass may occlude the eyeball's specular by the lid
+   occlusion separately from the diffuse share (physically the lid
+   blocks the reflection too). No iris or sclera tone change.
+3. Owed: W05 streak (start from the hypothesis that it is main's
+   moustache or brow strip sitting off the new face on b2); b5
+   jaw/neck tone step; cap-brim slivers (not traced); b1 back-hair
+   speck (not verified); head yaw of the leading man at R001 looks
+   out at the camera: limit yaw toward the work side; stubble
+   blotches; shoes that read as socks; stance at W02 needs more
+   than small angles (different foot stagger and knee bend per
+   man), within hand reach.
+4. `check_men_work` does not test varied poses; it gains a mode
+   that does, so the hand evidence is a check and not a one-off
+   figure.
+5. Next for the crowd agent, first: the material pre-allocation of
+   D121 ruling 2, so body files can load after the first view.

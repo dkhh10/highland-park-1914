@@ -14,6 +14,7 @@
 import chassisLayoutRaw from "../layout/chassis_B.json";
 import plantRaw from "../layout/plant.json";
 import { lineToPlant, type JohnRDerived } from "./johnR";
+import { hash01 } from "./instances";
 
 export const FT = 0.3048;
 
@@ -467,6 +468,53 @@ export function tankPlatformRail(d: JohnRDerived, platforms: PlatformsFile = PLA
   return [{ asset: TANK_RAIL_ASSET, X: (x0 + x1) / 2, Y, Z: 0, rotZ: 0, sx: (x1 - x0) / TANK_RAIL_NOMINAL_FT, line: null }];
 }
 
+/**
+ * prop.johnr.tank_stock: staged gasoline tanks on the tank platform (owed from D116 ruling 3). S001 p.137 caption
+ * (leaf 160, R007): the platform "filled two-high, with tanks standing on end"; R007 shows the tiers behind the south
+ * rail. One instance = a run of TANK_STOCK_RUN positions at 12 in, irregular inside the source (two tanks on end, one,
+ * or none, a few upper tanks leaning on a neighbour: the asset's pattern, an estimate; the asset carries the deck
+ * height). Static, not simulated: the
+ * sim's tank buffer is drawn separately at the deck centre (chassisArea.ts stockDisplays, chassis.B.stock.tanks).
+ */
+export const TANK_STOCK_ASSET = "prop.johnr.tank_stock";
+/** Estimate: one column every 12 in along the deck (the slot pitch of mach.chassis.platform.deck, itself an estimate). */
+export const TANK_STOCK_PITCH_FT = 1;
+/**
+ * Estimate: the row's centre line south of the deck's south edge: rail post line (TANK_RAIL_INSET_FT, 2 in), half the
+ * 1.66-in pipe, 1 in clear, the 11-in tank's radius and the upper tank's 0.25-in offset. That keeps 4.4 in between
+ * this row and the sim's tank display at the deck centre.
+ */
+export const TANK_STOCK_FROM_EDGE_FT = (2 + 0.83 + 1 + 5.5 + 0.25) / 12;
+/** Estimate: the row starts 0.6 ft past the rail's west end (the ladder opening stays clear). */
+export const TANK_STOCK_WEST_FT = 0.6;
+/** Estimate: 3 ft left clear at the east wall, where the tank conveyor comes in (S106 p.672 'Tank Conveyor'). */
+export const TANK_STOCK_EAST_CLEAR_FT = 3;
+
+/** Positions per instance of prop.johnr.tank_stock (the asset's run, build_chassis.py TS_RUN). */
+export const TANK_STOCK_RUN = 15;
+
+/**
+ * The staged tank row behind the tank platform's south rail: as many whole runs as fit between the ladder gap and the
+ * east clearance (positions at TANK_STOCK_PITCH_FT), spread evenly over that span. Each run is turned 0 or 180 deg by a
+ * fixed hash (estimate: variety, no meaning), so the run's pattern of gaps, singles and leaners does not repeat in step.
+ */
+export function tankStock(d: JohnRDerived, platforms: PlatformsFile = PLATFORMS): HardwarePlace[] {
+  const x0 = d.rowsX[1] + TANK_RAIL_LADDER_GAP_FT + TANK_STOCK_WEST_FT;
+  const x1 = d.eastWallInner - TANK_STOCK_EAST_CLEAR_FT;
+  const Y = d.southEndY + platforms.tank.s[0] + TANK_STOCK_FROM_EDGE_FT;
+  const positions = Math.floor((x1 - x0) / TANK_STOCK_PITCH_FT + 1e-9) + 1;
+  const runs = Math.floor(positions / TANK_STOCK_RUN);
+  const half = ((TANK_STOCK_RUN - 1) / 2) * TANK_STOCK_PITCH_FT;
+  const step = runs > 1 ? (x1 - x0 - 2 * half) / (runs - 1) : 0;
+  const out: HardwarePlace[] = [];
+  for (let k = 0; k < runs; k++) {
+    const rotZ = hash01(24, 24, 1000 * k + 1) < 0.5 ? 0 : 180;
+    const X = runs > 1 ? x0 + half + k * step : (x0 + x1) / 2;
+    out.push({ asset: TANK_STOCK_ASSET, X: +X.toFixed(4), Y: +Y.toFixed(4), Z: 0, rotZ, line: null });
+  }
+  return out;
+}
+
 export const LAMP_ASSET = "mach.johnr.pendant_lamp";
 /**
  * Estimate: a lamp is left out where its centre comes within this distance (plan, ft) of a platform deck or landing
@@ -491,6 +539,7 @@ export const TALL_HALF_FT: Record<string, [number, number]> = {
   "mach.chassis.shaft_hanger": [0.5, 0.6],
   "mach.chassis.side_press": [2.6, 1.8],
   "mach.shafting.pulley.d24": [0.3, 1.1],
+  "prop.johnr.tank_stock": [7.6, 0.7],
 };
 
 type Rect = { x0: number; x1: number; y0: number; y1: number; what: string };
@@ -545,13 +594,13 @@ export function pendantLamps(d: JohnRDerived, hw: HardwarePlace[], platforms: Pl
   return out;
 }
 
-/** Every line piece and supply prop of the room, then the tank platform rail and the pendant lamps. */
+/** Every line piece and supply prop of the room, then the tank platform rail, the staged tanks and the pendant lamps. */
 export function roomHardware(d: JohnRDerived, file: ChassisLayoutFile = CHASSIS_LAYOUT): HardwarePlace[] {
   const base = [
     ...([1, 2, 3] as const).flatMap((l) => lineHardware(d, l, file)), ...supplyEquipment(d, file),
     ...sideLineHardware(file), ...driveEndHardware(d, file), ...starterEndHardware(d, file), ...radiatorLandingHardware(d),
   ];
-  return [...base, ...tankPlatformRail(d), ...pendantLamps(d, base)];
+  return [...base, ...tankPlatformRail(d), ...tankStock(d), ...pendantLamps(d, base)];
 }
 
 // ------------------------------------------------------------------ picking volumes

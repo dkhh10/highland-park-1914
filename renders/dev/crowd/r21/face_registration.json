@@ -1,23 +1,23 @@
 {
  "tool": "world/blender/check_face_registration.py",
  "tolMm": 4.0,
- "worstMm": 3.61,
+ "worstMm": 3.49,
  "worstPerFaceMm": {
-  "0": 3.61,
-  "1": 3.61,
-  "2": 3.61,
-  "3": 3.61
+  "0": 3.49,
+  "1": 3.49,
+  "2": 3.49,
+  "3": 3.49
  },
- "moustacheOnNoseShareMax": 0.0125,
+ "moustacheOnNoseShareMax": 0.0113,
  "failures": 0,
  "webpSha256": "db7c3df21e4ae199557bead4a3d5fa1245b1dd9fb1341f5bac34bbd2b27d5b21",
- "skinWebpSha256": "1b92360e6c5a4f9b26baf6362896723b49564ea5ed21d74a857c835160935e4c",
+ "skinWebpSha256": "c55158daf03de5c11826cea746163eb7ca5eeae2132dd7f3dea7f3987bc09650",
  "glbSha256": {
-  "b1": "d9dd6a8f275b388cac0d42ef43fc7e362099ffc976fe1c7a9daa515370fb15e2",
-  "b2": "efad40abe8a9a96138e4e4b27d4d9d632733d24b5125a4ced4d445c105bff73f",
-  "b3": "dee12ddb8369f6584ec67024b501cd1fea3c6f2d59439763f6cef1b8dd8c2e70",
-  "b4": "120e5e35b38935e71b5b1d8a83665eef5391c60ddda829e0238e59a93721ce88",
-  "b5": "bc5db60b88c3ec4464ac217712a4bf991cd6da49d67ba1bbfed899ede8337c66"
+  "b1": "655e8da8e016a78738bb7001b8a56371de4bb5ec8967fc3f83edd0603ceb81e3",
+  "b2": "001b9382c9924d1b6817b21e5e20c953641c71038b575f63b5af6e0a8d00ff9e",
+  "b3": "5cc7a96c3992ec02a6cb8099d805698bdfccd9f453a59d9628571716885d6e17",
+  "b4": "9414b1ebde72047cab26420ae535495ae51025cbaa0fbdd707283360b1b5383f",
+  "b5": "4a115de61f6e57330363aad0e1b55a229357b9534db28310b5fc5e7f87f668f3"
  },
  "rows": [
   {
@@ -25,9 +25,9 @@
    "face": 0,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.38,
+   "mm": 2.39,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0,
+   "belowLipLineShare": 0.0001,
    "centroid_mm": [
     -0.1,
     -136.9,
@@ -39,9 +39,9 @@
    "face": 0,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.28,
+   "mm": 2.27,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0,
+   "belowLipLineShare": 0.0001,
    "centroid_mm": [
     -0.1,
     -136.9,
@@ -53,13 +53,13 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.78,
+   "mm": 2.93,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0107,
+   "belowLipLineShare": 0.0115,
    "centroid_mm": [
     -0.1,
     -134.9,
-    -2.8
+    -2.9
    ]
   },
   {
@@ -67,9 +67,9 @@
    "face": 1,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.17,
+   "mm": 2.19,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0088,
+   "belowLipLineShare": 0.0092,
    "centroid_mm": [
     -0.1,
     -135.0,
@@ -81,11 +81,11 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.75,
+   "mm": 2.84,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0414,
+   "belowLipLineShare": 0.0406,
    "centroid_mm": [
-    -0.0,
+    -0.2,
     -133.6,
     -2.8
    ]
@@ -95,11 +95,11 @@
    "face": 2,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.41,
+   "mm": 2.43,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0373,
+   "belowLipLineShare": 0.0359,
    "centroid_mm": [
-    -0.1,
+    -0.2,
     -133.6,
     -2.4
    ]
@@ -109,7 +109,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.37,
+   "mm": 2.41,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -127,7 +127,7 @@
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
-    0.0,
+    -0.0,
     -138.0,
     -2.1
    ]
@@ -193,46 +193,46 @@
    "face": null,
    "feature": "lidline_l",
    "source": "generator layer",
-   "mm": 3.14
+   "mm": 3.21
   },
   {
    "body": "b1",
    "face": null,
    "feature": "lidline_r",
    "source": "generator layer",
-   "mm": 3.23
+   "mm": 3.01
   },
   {
    "body": "b1",
    "face": null,
    "feature": "lipline_middle",
    "source": "generator layer",
-   "mm": 0.94
+   "mm": 1.03
   },
   {
    "body": "b1",
    "face": null,
    "feature": "lipline_end_l",
    "source": "generator layer",
-   "mm": 1.42
+   "mm": 1.58
   },
   {
    "body": "b1",
    "face": null,
    "feature": "lipline_end_r",
    "source": "generator layer",
-   "mm": 1.42
+   "mm": 1.58
   },
   {
    "body": "b2",
    "face": 0,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.26,
+   "mm": 2.27,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
-    -0.2,
+    -0.1,
     -145.7,
     -2.3
    ]
@@ -242,13 +242,13 @@
    "face": 0,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.16,
+   "mm": 2.15,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
     -0.1,
     -145.7,
-    -2.2
+    -2.1
    ]
   },
   {
@@ -256,13 +256,13 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.73,
+   "mm": 2.86,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0094,
+   "belowLipLineShare": 0.0085,
    "centroid_mm": [
     -0.1,
     -143.7,
-    -2.7
+    -2.9
    ]
   },
   {
@@ -272,7 +272,7 @@
    "source": "generator layer",
    "mm": 2.12,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0079,
+   "belowLipLineShare": 0.0068,
    "centroid_mm": [
     -0.1,
     -143.8,
@@ -284,13 +284,13 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.73,
+   "mm": 2.8,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0384,
+   "belowLipLineShare": 0.0361,
    "centroid_mm": [
-    -0.0,
-    -142.3,
-    -2.7
+    -0.1,
+    -142.4,
+    -2.8
    ]
   },
   {
@@ -298,9 +298,9 @@
    "face": 2,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.38,
+   "mm": 2.4,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0347,
+   "belowLipLineShare": 0.0319,
    "centroid_mm": [
     -0.1,
     -142.3,
@@ -312,7 +312,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.2,
+   "mm": 2.23,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -326,7 +326,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 1.98,
+   "mm": 1.97,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -396,46 +396,46 @@
    "face": null,
    "feature": "lidline_l",
    "source": "generator layer",
-   "mm": 3.25
+   "mm": 3.49
   },
   {
    "body": "b2",
    "face": null,
    "feature": "lidline_r",
    "source": "generator layer",
-   "mm": 3.44
+   "mm": 3.14
   },
   {
    "body": "b2",
    "face": null,
    "feature": "lipline_middle",
    "source": "generator layer",
-   "mm": 0.98
+   "mm": 1.21
   },
   {
    "body": "b2",
    "face": null,
    "feature": "lipline_end_l",
    "source": "generator layer",
-   "mm": 1.25
+   "mm": 1.39
   },
   {
    "body": "b2",
    "face": null,
    "feature": "lipline_end_r",
    "source": "generator layer",
-   "mm": 1.26
+   "mm": 1.38
   },
   {
    "body": "b3",
    "face": 0,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.92,
+   "mm": 2.93,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
-    -0.2,
+    -0.1,
     -145.1,
     -2.9
    ]
@@ -445,7 +445,7 @@
    "face": 0,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.8,
+   "mm": 2.78,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -459,13 +459,13 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 3.16,
+   "mm": 3.33,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.005,
+   "belowLipLineShare": 0.0058,
    "centroid_mm": [
     -0.1,
-    -143.1,
-    -3.2
+    -143.0,
+    -3.3
    ]
   },
   {
@@ -473,9 +473,9 @@
    "face": 1,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.44,
+   "mm": 2.45,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.004,
+   "belowLipLineShare": 0.0044,
    "centroid_mm": [
     -0.1,
     -143.2,
@@ -487,13 +487,13 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.99,
+   "mm": 3.07,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0265,
+   "belowLipLineShare": 0.0295,
    "centroid_mm": [
-    0.0,
+    -0.1,
     -141.8,
-    -3.0
+    -3.1
    ]
   },
   {
@@ -501,9 +501,9 @@
    "face": 2,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 2.59,
+   "mm": 2.6,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0235,
+   "belowLipLineShare": 0.0257,
    "centroid_mm": [
     -0.1,
     -141.8,
@@ -515,13 +515,13 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 3.01,
+   "mm": 3.06,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
     -0.0,
     -146.1,
-    -3.0
+    -3.1
    ]
   },
   {
@@ -533,7 +533,7 @@
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
-    -0.0,
+    0.0,
     -146.2,
     -2.7
    ]
@@ -599,35 +599,35 @@
    "face": null,
    "feature": "lidline_l",
    "source": "generator layer",
-   "mm": 3.1
+   "mm": 3.09
   },
   {
    "body": "b3",
    "face": null,
    "feature": "lidline_r",
    "source": "generator layer",
-   "mm": 3.24
+   "mm": 3.08
   },
   {
    "body": "b3",
    "face": null,
    "feature": "lipline_middle",
    "source": "generator layer",
-   "mm": 1.51
+   "mm": 0.99
   },
   {
    "body": "b3",
    "face": null,
    "feature": "lipline_end_l",
    "source": "generator layer",
-   "mm": 1.62
+   "mm": 1.78
   },
   {
    "body": "b3",
    "face": null,
    "feature": "lipline_end_r",
    "source": "generator layer",
-   "mm": 1.62
+   "mm": 1.77
   },
   {
    "body": "b4",
@@ -648,7 +648,7 @@
    "face": 0,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 0.83,
+   "mm": 0.82,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -662,13 +662,13 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 1.05,
-   "onNoseShare": 0.0007,
-   "belowLipLineShare": 0.003,
+   "mm": 1.21,
+   "onNoseShare": 0.0,
+   "belowLipLineShare": 0.0034,
    "centroid_mm": [
     -0.2,
     -144.8,
-    -1.0
+    -1.2
    ]
   },
   {
@@ -676,9 +676,9 @@
    "face": 1,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 0.42,
-   "onNoseShare": 0.0029,
-   "belowLipLineShare": 0.0024,
+   "mm": 0.43,
+   "onNoseShare": 0.0025,
+   "belowLipLineShare": 0.0027,
    "centroid_mm": [
     -0.2,
     -144.9,
@@ -690,13 +690,13 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 0.85,
-   "onNoseShare": 0.007,
-   "belowLipLineShare": 0.0231,
+   "mm": 0.95,
+   "onNoseShare": 0.0049,
+   "belowLipLineShare": 0.0257,
    "centroid_mm": [
-    -0.1,
+    -0.2,
     -143.5,
-    -0.8
+    -0.9
    ]
   },
   {
@@ -704,9 +704,9 @@
    "face": 2,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 0.51,
-   "onNoseShare": 0.0125,
-   "belowLipLineShare": 0.0205,
+   "mm": 0.53,
+   "onNoseShare": 0.0113,
+   "belowLipLineShare": 0.0224,
    "centroid_mm": [
     -0.2,
     -143.5,
@@ -718,7 +718,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 1.11,
+   "mm": 1.15,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -802,21 +802,21 @@
    "face": null,
    "feature": "lidline_l",
    "source": "generator layer",
-   "mm": 3.48
+   "mm": 3.31
   },
   {
    "body": "b4",
    "face": null,
    "feature": "lidline_r",
    "source": "generator layer",
-   "mm": 3.61
+   "mm": 3.37
   },
   {
    "body": "b4",
    "face": null,
    "feature": "lipline_middle",
    "source": "generator layer",
-   "mm": 0.59
+   "mm": 1.35
   },
   {
    "body": "b4",
@@ -830,14 +830,14 @@
    "face": null,
    "feature": "lipline_end_r",
    "source": "generator layer",
-   "mm": 1.74
+   "mm": 1.73
   },
   {
    "body": "b5",
    "face": 0,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 1.7,
+   "mm": 1.71,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -851,7 +851,7 @@
    "face": 0,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 1.6,
+   "mm": 1.59,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -865,13 +865,13 @@
    "face": 1,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.1,
+   "mm": 2.23,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0001,
    "centroid_mm": [
     -0.1,
     -130.6,
-    -2.1
+    -2.2
    ]
   },
   {
@@ -879,9 +879,9 @@
    "face": 1,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 1.51,
+   "mm": 1.52,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0001,
+   "belowLipLineShare": 0.0,
    "centroid_mm": [
     -0.1,
     -130.7,
@@ -893,11 +893,11 @@
    "face": 2,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 2.08,
+   "mm": 2.16,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0051,
+   "belowLipLineShare": 0.0059,
    "centroid_mm": [
-    -0.0,
+    -0.2,
     -129.4,
     -2.1
    ]
@@ -907,13 +907,13 @@
    "face": 2,
    "feature": "moustache",
    "source": "generator layer",
-   "mm": 1.75,
+   "mm": 1.77,
    "onNoseShare": 0.0,
-   "belowLipLineShare": 0.0046,
+   "belowLipLineShare": 0.0052,
    "centroid_mm": [
-    -0.1,
+    -0.2,
     -129.3,
-    -1.7
+    -1.8
    ]
   },
   {
@@ -921,7 +921,7 @@
    "face": 3,
    "feature": "moustache",
    "source": "shipped texture",
-   "mm": 1.68,
+   "mm": 1.71,
    "onNoseShare": 0.0,
    "belowLipLineShare": 0.0,
    "centroid_mm": [
@@ -1005,35 +1005,35 @@
    "face": null,
    "feature": "lidline_l",
    "source": "generator layer",
-   "mm": 3.13
+   "mm": 3.29
   },
   {
    "body": "b5",
    "face": null,
    "feature": "lidline_r",
    "source": "generator layer",
-   "mm": 3.29
+   "mm": 3.0
   },
   {
    "body": "b5",
    "face": null,
    "feature": "lipline_middle",
    "source": "generator layer",
-   "mm": 0.92
+   "mm": 0.8
   },
   {
    "body": "b5",
    "face": null,
    "feature": "lipline_end_l",
    "source": "generator layer",
-   "mm": 1.33
+   "mm": 1.5
   },
   {
    "body": "b5",
    "face": null,
    "feature": "lipline_end_r",
    "source": "generator layer",
-   "mm": 1.34
+   "mm": 1.49
   }
  ]
 }

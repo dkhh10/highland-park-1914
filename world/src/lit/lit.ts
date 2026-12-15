@@ -1476,8 +1476,11 @@ export class Lighting {
       }
       const oil = oilT.mul(isFloorFrag);
       const wear = wearT.mul(isFloorFrag);
-      albedo = mix(albedo, albedo.mul(vec3(0.25, 0.22, 0.2)), oil.mul(FM.oilDarken));
-      albedo = float(1).sub(float(1).sub(albedo).mul(float(1).sub(wear.mul(FM.wearLighten).mul(vec3(0.55, 0.5, 0.45)))));
+      // Materials pass 23: a floor slot may carry its own strengths (slot floorTerms; constants, no cost).
+      const oilD = s.floorTerms?.oilDarken ?? FM.oilDarken;
+      const wearL = s.floorTerms?.wearLighten ?? FM.wearLighten;
+      albedo = mix(albedo, albedo.mul(vec3(0.25, 0.22, 0.2)), oil.mul(oilD));
+      albedo = float(1).sub(float(1).sub(albedo).mul(float(1).sub(wear.mul(wearL).mul(vec3(0.55, 0.5, 0.45)))));
       rough = rough.add(oil.mul(FM.oilRoughness)).add(wear.mul(FM.wearRoughness));
       if (FM.dust) {
         // Materials pass 3: dust and swarf film where the plan mask's B (litter density) is high,

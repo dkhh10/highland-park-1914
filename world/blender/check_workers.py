@@ -797,8 +797,20 @@ def check_crowding(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=2, lines=("h2
     per_line = {}
     cache = {}
 
-    def posed(bid, cname, t):
-        key = (bid, cname, round(t, 4))
+    # crowd r22: HP_R22_STANCE=1 poses each man with the runtime's per-man stance variation (world/src/stanceVary.ts,
+    # its Python twin char_stance.py), the two men of each posed pair taking consecutive ids w1, w2, ... (cycling
+    # through 64): the same pairs, frames and inside test as without it
+    stance_on = os.environ.get("HP_R22_STANCE") == "1"
+    if stance_on:
+        import char_stance
+    wid_n = [0]
+
+    def next_id():
+        wid_n[0] += 1
+        return "w%d" % ((wid_n[0] - 1) % 64 + 1)
+
+    def posed(bid, cname, t, wid=None):
+        key = (bid, cname, round(t, 4), wid)
         if key in cache:
             return cache[key]
         if (bid, "_") not in cache:
@@ -812,6 +824,8 @@ def check_crowding(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=2, lines=("h2
         ts, poses = cache[(bid, cname)]
         tt = t % c.duration if c.duration > 0 else 0.0
         P_ = poses[min(range(len(ts)), key=lambda i: abs(ts[i] - tt))]
+        if wid is not None:
+            P_ = char_stance.apply(P_, char_stance.params(wid))
         S = cr.skin_matrices(sk, P_)
         X, _ = cr.lbs(arr, S)
         Xr, _ = cr.lbs(arr["REF"], S)
@@ -839,8 +853,9 @@ def check_crowding(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=2, lines=("h2
                 for t, _ in _pose_frames(ska, sola, c):
                     for ph in (0.0, 0.5):
                         tb = t + ph * c.duration
-                        Xa, Ra, fa = posed(ba, c.name, t)
-                        Xb, Rb, fb = posed(bb, c.name, tb)
+                        wa, wb = (next_id(), next_id()) if stance_on else (None, None)
+                        Xa, Ra, fa = posed(ba, c.name, t, wa)
+                        Xb, Rb, fb = posed(bb, c.name, tb, wb)
                         sh = np.array([-pitch, 0.0, 0.0])
                         i1, i2 = [], []
                         n1, d1 = _inside_count(Ra, fa, Xb + sh, idx_out=i1)
@@ -1054,6 +1069,8 @@ def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
         ts, poses = samp[name]
         tt = m["t"] % c.duration if c.duration > 0 else 0.0
         P_ = poses[min(range(len(ts)), key=lambda i: abs(ts[i] - tt))]
+        if wid is not None:
+            P_ = char_stance.apply(P_, char_stance.params(wid))
         S = cr.skin_matrices(sk, P_)
         X = np.asarray(cr.lbs(arr, S)[0], dtype=float)[keep]
         Xr = np.asarray(cr.lbs(arr["REF"], S)[0], dtype=float)
