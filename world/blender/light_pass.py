@@ -1415,8 +1415,8 @@ def floor_mask(inst):
                     fx_, fy_ = X_ + lx_ * ca - ly_ * sa, Y_ + lx_ * sa + ly_ * ca
                     spot(oil, fx_, fy_, b_["footR_ft"], b_["footOil"])
                     splat(litter, [(fx_, fy_)], b_["footLitterR_ft"], b_["footLitter"])
-        elif any(k_ in asset for k_ in ("crate", "barrel", "tote", "rack", "skid", "pile", "wip")):
-            s_ = SD["stock"]
+        elif any(k_ in asset for k_ in ("crate", "barrel", "tote", "rack", "skid", "pile", "wip", "truck")):
+            s_ = SD["stock"]            # "truck": a parked stock load (prop.truck.stock_load, D122)
             obox(oil, X_, Y_, rot, hx + s_["margin_ft"], hy + s_["margin_ft"], ox, oy, s_["soft_ft"], s_["oil"])
 
     for f_ in ("world/layout/background_se.json", "world/layout/dressing_se.json"):
@@ -1561,8 +1561,8 @@ def floor_mask(inst):
             oil = np.maximum(oil, 0.35 * np.exp(-((YY - edge) / 2.5) ** 2) * ((XX > b["X"][0]) & (XX < b["X"][1])))
     FLOOR_MASK_META["px"] = [W, H]
 
-    def vn(c):
-        g = rng.random((int(H / W * c) + 2, c + 2)).astype(np.float32)
+    def vn(c, gen=None):
+        g = (gen or rng).random((int(H / W * c) + 2, c + 2)).astype(np.float32)
         yi = np.linspace(0, g.shape[0] - 2, H)
         xi = np.linspace(0, g.shape[1] - 2, W)
         y0, x0 = yi.astype(int), xi.astype(int)
@@ -1586,7 +1586,9 @@ def floor_mask(inst):
     # lossless plan mask cost 1.1 MB more in a first trial, and the mask loads before the first
     # view (QA round 09 N1: bytes before the first view already up 1.99 -> 2.84 MB).
     oil = 1 - (1 - oil) * (1 - 0.18 * act)
-    n4 = vn(150)
+    # own generator (materials pass 23 follow-up): drawn from the shared rng, this field was
+    # reshuffled whenever the number of line drips changed with the magneto layout (D122)
+    n4 = vn(150, np.random.default_rng(2324))
     litter = np.clip(litter * (MD["litterLow"] + MD["litterAmp"] * n4), 0, 1)     # pass 23: was 0.6 + 0.8 n
     # 32 levels per channel: the mask only scales grime terms; the lossless file compresses
     # better than at 256 levels
