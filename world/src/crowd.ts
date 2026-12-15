@@ -362,7 +362,7 @@ interface NearMan {
   inUse: boolean;
   mirrored: boolean;
   /** crowd r22: his bones by rig name (parent-first) and the armature node's frame, for the stance variation. */
-  stance?: { bones: [string, THREE.Bone][]; frame: THREE.Matrix4; axes: typeof GLTF_AXES; base?: THREE.Quaternion[] };
+  stance?: { bones: [string, THREE.Bone][]; frame: THREE.Matrix4; axes: typeof GLTF_AXES; base?: THREE.Quaternion[]; hipsPos?: THREE.Vector3 };
 }
 
 function halfToFloat(h: number): number {
@@ -1187,6 +1187,9 @@ export class Crowd {
     if (!sp) this.stanceCache.set(workerId, (sp = stanceParams(workerId)));
     if (!st.base) st.base = st.bones.map(() => new THREE.Quaternion());
     for (const [i, [, b]] of st.bones.entries()) st.base[i].copy(b.quaternion);
+    // crowd r23: and the clip's pelvis position (the stance moves the pelvis; stanceVary.ts step 0)
+    const hipsBone = st.bones.find(([n]) => n === "hips")?.[1];
+    if (hipsBone) (st.hipsPos ??= new THREE.Vector3()).copy(hipsBone.position);
     const P: Pose = {};
     for (const [n, b] of st.bones) {
       b.updateMatrix();
@@ -1201,6 +1204,7 @@ export class Crowd {
       const par = STANCE_PARENT[n];
       if (!par) continue;
       inv.copy(P[par]).invert().multiply(P[n]).decompose(tp, b.quaternion, ts);
+      if (n === "hips") b.position.copy(tp); // crowd r23: the pelvis move (its position track is the clip's, restored below)
     }
   }
 
@@ -1427,7 +1431,10 @@ export class Crowd {
           // crowd r22: the clip's own rotations back first; three's PropertyMixer writes a bone only when the sampled
           // value changed since its last write, so at an unchanged clip time the varied rotations would stay and the
           // variation would be applied again on top of them, frame after frame
-          if (man.stance?.base) for (const [i, [, b]] of man.stance.bones.entries()) b.quaternion.copy(man.stance.base[i]);
+          if (man.stance?.base) for (const [i, [n, b]] of man.stance.bones.entries()) {
+            b.quaternion.copy(man.stance.base[i]);
+            if (n === "hips" && man.stance.hipsPos) b.position.copy(man.stance.hipsPos);
+          }
           man.mixer.update(0);
           // crowd r22: the man's own stance on top of the clip (world/src/stanceVary.ts), hands kept on the work
           if (Crowd.stanceVaryOn && !STANCE_SKIP.test(clip.name)) this.varyStance(man, body.id, x.w.id);

@@ -1,4 +1,5 @@
 // Crowd r22: the per-man stance variation of the near men (world/src/stanceVary.ts).
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three/webgpu";
 import { applyStance, STANCE_PARENT, STANCE_VARY, stanceParams, type Pose } from "../src/stanceVary";
@@ -53,7 +54,8 @@ describe("stance variation", () => {
         for (let k = 0; k < 16; k++) expect(Math.abs(r0[k] - r1[k])).toBeLessThan(1e-6);
       }
       for (const [c, p] of Object.entries(STANCE_PARENT)) {
-        if (!p || c === "prop") continue;
+        // crowd r23: the pelvis moves against the feet origin (root); every other joint keeps its distance to its parent
+        if (!p || c === "prop" || c === "hips") continue;
         expect(Math.abs(pos(P[c]).distanceTo(pos(P[p])) - pos(P0[c]).distanceTo(pos(P0[p])))).toBeLessThan(1e-6);
       }
       // the feet stay near the floor (the leg's turn about the hip)
@@ -61,6 +63,26 @@ describe("stance variation", () => {
     }
     const moved = ids.map((id) => { const P = pose(); applyStance(P, stanceParams(id)); return pos(P.head).distanceTo(pos(pose().head)); });
     expect(Math.max(...moved)).toBeGreaterThan(0.01);
+  });
+  it("varies the hip height and puts the feet back flat at the clip's feet within the stagger and width (crowd r23)", () => {
+    const drops: number[] = [];
+    for (const id of ids) {
+      const P0 = pose();
+      const P = pose();
+      const sp = stanceParams(id);
+      applyStance(P, sp);
+      drops.push(pos(P0.hips).y - pos(P.hips).y);
+      for (const f of ["foot_L", "foot_R"]) {
+        const d = pos(P[f]).sub(pos(P0[f]));
+        expect(Math.abs(d.y)).toBeLessThan(1e-4);
+        expect(Math.hypot(d.x, d.z)).toBeLessThanOrEqual(Math.hypot(Math.max(-STANCE_VARY.legs.widthLo, STANCE_VARY.legs.widthHi), STANCE_VARY.legs.stagger) + 1e-6);
+        // flat: the foot's rotation is the clip's turned about the vertical only
+        const up0 = new THREE.Vector3(0, 1, 0).applyMatrix4(new THREE.Matrix4().extractRotation(P0[f]));
+        const up1 = new THREE.Vector3(0, 1, 0).applyMatrix4(new THREE.Matrix4().extractRotation(P[f]));
+        expect(Math.abs(up0.y - up1.y)).toBeLessThan(1e-6);
+      }
+    }
+    expect(Math.max(...drops) - Math.min(...drops)).toBeGreaterThan(0.04);
   });
   it("never turns the gaze more than GAZE.maxOff away from the hands' work point (crowd r23)", () => {
     const lev = (v: THREE.Vector3) => new THREE.Vector3(v.x, 0, v.z);
@@ -77,7 +99,7 @@ describe("stance variation", () => {
       const e0 = err(P0);
       const P = pose();
       turnLocal(P, headYaw);
-      applyStance(P, { spine: [0, 0, 0], head: [turnHead, 0, 0], width: 0, toe: [0, 0], stagger: 0, tuck: [0, 0] });
+      applyStance(P, { spine: [0, 0, 0], head: [turnHead, 0, 0], width: 0, toe: [0, 0], stagger: 0, tuck: [0, 0], pelvis: { drop: 0, shift: 0, roll: 0 } });
       expect(err(P)).toBeLessThanOrEqual(Math.max(STANCE_VARY.gaze.maxOff, e0 - STANCE_VARY.head.yaw) + 1e-6);
     }
   });
@@ -90,5 +112,15 @@ describe("stance variation", () => {
       d += Math.abs(pos(P.forearm_L).x) - Math.abs(pos(P0.forearm_L).x) + Math.abs(pos(P.forearm_R).x) - Math.abs(pos(P0.forearm_R).x);
     }
     expect(d / ids.length).toBeLessThan(0);
+  });
+  it("the Python twin (char_stance.py) carries the same ranges (crowd r23)", () => {
+    const py = readFileSync(new URL("../blender/char_stance.py", import.meta.url), "utf8");
+    const nums = (name: string) => (py.match(new RegExp(`^${name}\\s*=\\s*([^#\\n]+)`, "m"))?.[1] ?? "").replace(/[()]/g, "").split(",").map(Number);
+    const V = STANCE_VARY;
+    expect(nums("WIDTH_LO, WIDTH_HI, STAGGER")).toEqual([V.legs.widthLo, V.legs.widthHi, V.legs.stagger]);
+    expect(nums("DROP_LO, DROP_HI, SHIFT_LO, SHIFT_HI, ROLL_LO, ROLL_HI, COUNTER")).toEqual([V.pelvis.dropLo, V.pelvis.dropHi, V.pelvis.shiftLo, V.pelvis.shiftHi, V.pelvis.rollLo, V.pelvis.rollHi, V.pelvis.counter]);
+    expect(nums("GAZE_MAX_OFF, GAZE_MIN_WORK")).toEqual([V.gaze.maxOff, V.gaze.minWork]);
+    expect(nums("HEAD")).toEqual([V.head.yaw, V.head.nod, V.head.tilt]);
+    expect(nums("SPINE")).toEqual([V.spine.flex, V.spine.side, V.spine.twist]);
   });
 });

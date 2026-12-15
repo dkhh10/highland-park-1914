@@ -21,6 +21,14 @@
  *  4. Feet: toe-out -2 to 3 deg per foot (the leg turned about the vertical through its hip), then each foot moved
  *     level by two-bone leg IK: stance width -2 to +0.5 cm per foot (both in, rarely out), stagger +-4 cm (one forward,
  *     the other back); each foot keeps the clip's orientation plus its toe-out, and its height.
+ *  0. Crowd r23 (D124 ruling 3, "the crouch repeated" at W02): before 1, the pelvis (hips subtree) moves per man:
+ *     down by PELVIS.dropLo..dropHi m (knees bent more or less: hip height differs), sideways toward one leg by
+ *     PELVIS.shiftLo..shiftHi m and rolled by PELVIS.rollLo..rollHi deg so the hip over that leg rises (weight on one leg,
+ *     the other knee looser); the spine counter-rolls by PELVIS.counter of it so the shoulders stay near level. The
+ *     feet are then put back by the leg IK of 4 (flat, the clip's orientation and height), the hands by the arm IK of 2;
+ *     the whole move and the trunk turn are scaled down together until both wrists and both feet are in reach.
+ *     Widths and stagger of 4 widened in r23 (width -2..+3 cm per foot, stagger +-8 cm). Estimates (no source), the
+ *     ranges checked on the man-against-man measure (D113) and on check_men_work --varied.
  *  The ranges of 4 and the tuck of 2 were set on the man-against-man measure (check_workers.py --crowding with
  *  HP_R22_STANCE=1, D113): a toe-out of 2 to 9 deg alone took it from 14.2 to 25.7 %, the boots reaching into the
  *  neighbour at the 21 to 27 in pitch; the elbow tuck alone took it to 11.9 %.
@@ -35,10 +43,11 @@ import * as THREE from "three/webgpu";
 export const STANCE_VARY = {
   spine: { flex: 4, side: 3, twist: 5 },
   head: { yaw: 8, nod: 4, tilt: 4 },
-  legs: { widthLo: -0.02, widthHi: 0.005, toeMin: -2, toeMax: 3, stagger: 0.04 },
+  legs: { widthLo: -0.02, widthHi: 0.03, toeMin: -2, toeMax: 3, stagger: 0.08 },
   tuck: { min: 5, max: 14 },
   reach: 0.995,
-  // crowd r23: the gaze rule (step 3)
+  // crowd r23: the pelvis move (step 0) and the gaze rule (step 3)
+  pelvis: { dropLo: -0.03, dropHi: 0.06, shiftLo: 0.005, shiftHi: 0.035, rollLo: 1, rollHi: 5, counter: 0.8 },
   gaze: { maxOff: 3, minWork: 0.12 },
 } as const;
 
@@ -65,8 +74,9 @@ export function stanceU(id: string, k: number): number {
 const sym = (id: string, k: number, a: number) => (2 * stanceU(id, k) - 1) * a;
 const rng = (id: string, k: number, lo: number, hi: number) => lo + (hi - lo) * stanceU(id, k);
 
-export interface StanceParams { spine: [number, number, number]; head: [number, number, number]; width: number; toe: [number, number]; stagger: number; tuck: [number, number] }
-/** Degrees: spine [flex, side, twist], head [yaw, nod, tilt], toe [L, R], tuck [L, R]; metres: width, stagger. */
+export interface StanceParams { spine: [number, number, number]; head: [number, number, number]; width: number; toe: [number, number]; stagger: number; tuck: [number, number]; pelvis: { drop: number; shift: number; roll: number } }
+/** Degrees: spine [flex, side, twist], head [yaw, nod, tilt], toe [L, R], tuck [L, R], pelvis.roll; metres: width,
+ * stagger, pelvis.drop (down), pelvis.shift (toward his left when > 0; the roll has the same sign: that hip up). */
 export function stanceParams(id: string): StanceParams {
   const V = STANCE_VARY;
   return {
@@ -76,6 +86,11 @@ export function stanceParams(id: string): StanceParams {
     toe: [rng(id, 7, V.legs.toeMin, V.legs.toeMax), rng(id, 8, V.legs.toeMin, V.legs.toeMax)],
     stagger: sym(id, 9, V.legs.stagger),
     tuck: [rng(id, 10, V.tuck.min, V.tuck.max), rng(id, 11, V.tuck.min, V.tuck.max)],
+    // crowd r23 (appended keys: no earlier pick changes)
+    pelvis: (() => {
+      const side = stanceU(id, 13) < 0.5 ? 1 : -1;
+      return { drop: rng(id, 12, V.pelvis.dropLo, V.pelvis.dropHi), shift: side * rng(id, 14, V.pelvis.shiftLo, V.pelvis.shiftHi), roll: side * rng(id, 15, V.pelvis.rollLo, V.pelvis.rollHi) };
+    })(),
   };
 }
 
@@ -137,22 +152,38 @@ function restoreRot(P: Pose, b: string, target: THREE.Matrix4): void {
  * Applies the man's variation to a sampled pose in place. Returns the trunk scale actually used (1 = full; less when a
  * wrist would be out of reach). The hands' joints keep their position and rotation exactly.
  */
+/** Step 0 and 1 at scale k: the pelvis move (drop, shift, roll and the spine's counter-roll), then the trunk turn. */
+function moveBody(P: Pose, sp: StanceParams, ax: Axes, k: number): void {
+  const { L, U, F } = ax;
+  const pv = sp.pelvis;
+  if (pv) {
+    const d = U.clone().multiplyScalar(-pv.drop * k).addScaledVector(L, pv.shift * k);
+    _m.makeTranslation(d.x, d.y, d.z);
+    for (const n of sub("hips")) if (P[n]) P[n].premultiply(_m);
+    turn(P, "hips", rot(F, pv.roll * k), at(P, "hips"));
+    turn(P, "spine", rot(F, -pv.roll * k * STANCE_VARY.pelvis.counter), at(P, "spine"));
+  }
+  turn(P, "spine1", rot3(U, sp.spine[2] * k, L, sp.spine[0] * k, F, sp.spine[1] * k), at(P, "spine1"));
+}
+
 export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES): number {
   const { L, U, F } = ax;
   const hands = ["L", "R"].map((s) => ({ s, sign: s === "L" ? 1 : -1, W: at(P, `hand_${s}`), M: P[`hand_${s}`].clone(), a: at(P, `upperarm_${s}`).distanceTo(at(P, `forearm_${s}`)), b: at(P, `forearm_${s}`).distanceTo(at(P, `hand_${s}`)) }));
-  // 1. trunk, scaled down until both wrists are in reach of the moved shoulders
-  const piv = at(P, "spine1");
+  // the clip's feet (crowd r23: the pelvis move takes them along; step 4 puts them back)
+  const feet = ["L", "R"].map((s) => ({ A: at(P, `foot_${s}`), M: P[`foot_${s}`].clone(), a: at(P, `thigh_${s}`).distanceTo(at(P, `shin_${s}`)), b: at(P, `shin_${s}`).distanceTo(at(P, `foot_${s}`)) }));
+  // 0 and 1. pelvis and trunk, scaled down together until both wrists are in reach of the moved shoulders and both
+  // clip feet in reach of the moved hips
   let k = 1;
   for (let it = 0; it < 6; it++) {
-    const R = rot3(U, sp.spine[2] * k, L, sp.spine[0] * k, F, sp.spine[1] * k);
-    const ok = hands.every((h) => {
-      const S = at(P, `upperarm_${h.s}`).sub(piv).applyMatrix4(R).add(piv);
-      return S.distanceTo(h.W) <= STANCE_VARY.reach * (h.a + h.b);
-    });
+    const Q: Pose = {};
+    for (const n of Object.keys(P)) Q[n] = P[n].clone();
+    moveBody(Q, sp, ax, k);
+    const ok = hands.every((h) => at(Q, `upperarm_${h.s}`).distanceTo(h.W) <= STANCE_VARY.reach * (h.a + h.b)) &&
+      feet.every((f, i) => at(Q, `thigh_${i ? "R" : "L"}`).distanceTo(f.A) <= STANCE_VARY.reach * (f.a + f.b));
     if (ok) break;
     k = it === 4 ? 0 : k * 0.5;
   }
-  if (k > 0) turn(P, "spine1", rot3(U, sp.spine[2] * k, L, sp.spine[0] * k, F, sp.spine[1] * k), piv);
+  if (k > 0) moveBody(P, sp, ax, k);
   // 2. arms: two-bone IK to the clip's wrist, elbow swung toward his midline by the tuck
   const mid = at(P, "chest");
   for (const h of hands) {
@@ -200,12 +231,13 @@ export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES): nu
   // side; the foot turned back to the clip's orientation plus its toe-out. Offsets scaled down if out of the leg's reach.
   for (const s of ["L", "R"] as const) {
     const sg = s === "L" ? 1 : -1;
-    const foot = P[`foot_${s}`].clone();
+    const foot = feet[s === "L" ? 0 : 1].M;
     const toe = sp.toe[s === "L" ? 0 : 1] * sg;
     const H = at(P, `thigh_${s}`);
     turn(P, `thigh_${s}`, rot(U, toe), H);
-    const K0 = at(P, `shin_${s}`), A0 = at(P, `foot_${s}`);
-    const a = H.distanceTo(K0), b = K0.distanceTo(A0);
+    // crowd r23: the target is the clip's foot (before the pelvis move), not where the move took it
+    const K0 = at(P, `shin_${s}`), A0 = feet[s === "L" ? 0 : 1].A.clone();
+    const { a, b } = feet[s === "L" ? 0 : 1];
     const off = L.clone().multiplyScalar(sp.width * sg).addScaledVector(F, sp.stagger * sg);
     let T = A0.clone().add(off);
     for (let it = 0; it < 4 && T.distanceTo(H) > 0.999 * (a + b); it++) T = A0.clone().addScaledVector(off, 0.5 ** (it + 1));
