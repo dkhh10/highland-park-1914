@@ -11,12 +11,12 @@ import char_rig as cr
 
 SPINE = (4.0, 3.0, 5.0)        # flex, side, twist (deg)
 HEAD = (8.0, 4.0, 4.0)         # yaw, nod, tilt
-WIDTH_LO, WIDTH_HI, STAGGER = -0.02, 0.03, 0.08      # m (crowd r23: widened from -0.02, 0.005, 0.04)
+WIDTH_LO, WIDTH_HI, STAGGER = -0.02, 0.005, 0.06     # m (crowd r23: stagger from 0.04; see stanceVary.ts STANCE_VARY.pelvis)
 TOE_MIN, TOE_MAX = (float(x) for x in _os.environ.get("HP_R22_TOE", "-2,3").split(","))   # deg
 TUCK_MIN, TUCK_MAX = (float(x) for x in _os.environ.get("HP_R22_TUCK", "5,14").split(","))
 REACH = 0.995
 # crowd r23: the pelvis move (stanceVary.ts step 0) and the gaze rule (step 3)
-DROP_LO, DROP_HI, SHIFT_LO, SHIFT_HI, ROLL_LO, ROLL_HI, COUNTER = -0.03, 0.06, 0.005, 0.035, 1.0, 5.0, 0.8
+DROP_LO, DROP_HI, SHIFT_LO, SHIFT_HI, ROLL_LO, ROLL_HI, COUNTER = -0.04, 0.0, 0.0, 0.0, 1.0, 3.0, 0.8
 GAZE_MAX_OFF, GAZE_MIN_WORK = 3.0, 0.12
 L, U, F = Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
 # the head bone's forward in its own frame: char_rig.frame puts Z toward the bone's zhint (FRONT for the head)

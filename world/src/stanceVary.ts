@@ -43,11 +43,14 @@ import * as THREE from "three/webgpu";
 export const STANCE_VARY = {
   spine: { flex: 4, side: 3, twist: 5 },
   head: { yaw: 8, nod: 4, tilt: 4 },
-  legs: { widthLo: -0.02, widthHi: 0.03, toeMin: -2, toeMax: 3, stagger: 0.08 },
+  legs: { widthLo: -0.02, widthHi: 0.005, toeMin: -2, toeMax: 3, stagger: 0.06 },
   tuck: { min: 5, max: 14 },
   reach: 0.995,
-  // crowd r23: the pelvis move (step 0) and the gaze rule (step 3)
-  pelvis: { dropLo: -0.03, dropHi: 0.06, shiftLo: 0.005, shiftHi: 0.035, rollLo: 1, rollHi: 5, counter: 0.8 },
+  // crowd r23: the pelvis move (step 0) and the gaze rule (step 3). Pelvis raise only (drop -0.04 .. 0 m: the
+  // knees straighten; a drop splayed them into the neighbour, man-against-man overlap 11.1 -> 22.4 % with drop
+  // -0.03 .. 0.06, side shift 0.005 .. 0.035, width to 0.03, stagger 0.08), no side shift, roll 1 .. 3 deg; width
+  // as r22, stagger 0.06 (fore-aft). Measured with world/blender/check_workers.py --crowding, HP_R22_STANCE=1.
+  pelvis: { dropLo: -0.04, dropHi: 0, shiftLo: 0, shiftHi: 0, rollLo: 1, rollHi: 3, counter: 0.8 },
   gaze: { maxOff: 3, minWork: 0.12 },
 } as const;
 

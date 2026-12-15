@@ -11,8 +11,8 @@ function pose(): Pose {
     root: [0, 0, 0], hips: [0, 0.95, 0], spine: [0, 1.02, 0.01], spine1: [0, 1.12, 0.04], chest: [0, 1.24, 0.09], neck: [0, 1.42, 0.16], head: [0, 1.5, 0.2], prop: [0, 0, 0],
     clavicle_L: [0.03, 1.38, 0.14], upperarm_L: [0.17, 1.37, 0.14], forearm_L: [0.3, 1.15, 0.2], hand_L: [0.12, 0.98, 0.38], fingers_L: [0.1, 0.96, 0.44], fingers2_L: [0.09, 0.95, 0.47], thumb_L: [0.1, 0.98, 0.41],
     clavicle_R: [-0.03, 1.38, 0.14], upperarm_R: [-0.17, 1.37, 0.14], forearm_R: [-0.3, 1.15, 0.2], hand_R: [-0.12, 0.98, 0.38], fingers_R: [-0.1, 0.96, 0.44], fingers2_R: [-0.09, 0.95, 0.47], thumb_R: [-0.1, 0.98, 0.41],
-    thigh_L: [0.09, 0.92, 0], shin_L: [0.1, 0.5, 0.06], foot_L: [0.1, 0.08, 0], toe_L: [0.1, 0.02, 0.14],
-    thigh_R: [-0.09, 0.92, 0], shin_R: [-0.1, 0.5, 0.06], foot_R: [-0.1, 0.08, 0], toe_R: [-0.1, 0.02, 0.14],
+    thigh_L: [0.09, 0.92, 0], shin_L: [0.1, 0.5, 0.14], foot_L: [0.1, 0.08, 0], toe_L: [0.1, 0.02, 0.14],
+    thigh_R: [-0.09, 0.92, 0], shin_R: [-0.1, 0.5, 0.14], foot_R: [-0.1, 0.08, 0], toe_R: [-0.1, 0.02, 0.14],
   };
   const P: Pose = {};
   for (const n of Object.keys(STANCE_PARENT)) {
@@ -82,7 +82,9 @@ describe("stance variation", () => {
         expect(Math.abs(up0.y - up1.y)).toBeLessThan(1e-6);
       }
     }
-    expect(Math.max(...drops) - Math.min(...drops)).toBeGreaterThan(0.04);
+    // crowd r23: raise only (dropLo -0.04 .. 0); the knees bent 0.14 m forward leave room for most of it
+    expect(Math.max(...drops) - Math.min(...drops)).toBeGreaterThan(0.02);
+    expect(Math.max(...drops)).toBeLessThanOrEqual(STANCE_VARY.pelvis.dropHi + 1e-6);
   });
   it("never turns the gaze more than GAZE.maxOff away from the hands' work point (crowd r23)", () => {
     const lev = (v: THREE.Vector3) => new THREE.Vector3(v.x, 0, v.z);
