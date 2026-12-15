@@ -1251,3 +1251,55 @@ judgement; push (nothing after 7855bc69 is on GitHub).
 **Agent token log (rough, agent-reported, all Opus):** crowd 24
 ~560k; lighting 27b ~25k; frontend stand-ins ~150k; QA round 14
 ~230k.
+
+## State on 2026-12-15 (evening), after D138 to D143
+
+**Scores:** no QA round since round 14 (71.7; check 4 14.6 FAIL;
+check 6 33.3 FAIL). Run by me on `main` after the last merge:
+typecheck 0; vitest 861 passed, 4 skipped; check 1 82.4 (fitted
+pace 0.75; neutral 60.4 would fail), check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; check:ui 13/13; check:photo curve
+20/20, only the stale R108 points fail. Checks 4 and 6 not
+re-measured.
+
+**Merged since round 14 (local `main`, not pushed):** historian's
+target plate and unscored-photo notes (D138); materials pass 25,
+R001 blotches removed (D139); machinery pass 27, R004 work order
+part 1 (D140); first-view dissolve (D141); crowd pass 25, gaze on
+the work and two-stance rows (D143). Snapshots 65 to 67.
+
+**Target (D138):** R004 is the plate aimed at for a first fooled
+pick.
+
+**Withdrawn (D142):** my reading that background men moved between
+renders. No man moved; whether a man moved is now decided from the
+per-man record, not by eye.
+
+**Accepted miss (D143):** penetration 66.0 per frame against the
+limit 65.9; the next crowd pass must bring it back. Brace rows went
+from five stances to two.
+
+**Holdout exposure (D138):** through a historian report I read one
+chassis output figure from S001 leaf 165. Not used, not repeated.
+Dennis decides whether it taints my later slice 2 work.
+
+**Running:** crowd pass 26 (garment refit to the new gaze, hand
+over face, clothing mix counted from the plates, hair specks);
+historian (R004 camera re-solve as a document, R112 duct against
+the R004 plate, far end of the line).
+
+**Next:** lighting pass with a background re-bake once R004 content
+is in; edge wear by bevels; quiet A/B of the high-tier hitches;
+QA round 15 alone on mains. If round 15 still reads 0 of 8 and
+under 16, check 4's route goes to Dennis (D137).
+
+**Open with Dennis:** phone run (check 6 cannot pass without it);
+four scorer proposals (load guard against `ready`; power source in
+check 6's trust flag; load guard on check 5's frame count; a crowd
+hash in the render sidecar); R108 fixed-point re-pick; yes to the
+State A source downloads; slice 2 judgement and the D138 exposure;
+push (nothing after 7855bc69 is on GitHub).
+
+**Agent token log (rough, agent-reported, all Opus):** historian
+plates ~190k; materials 25 ~120k; machinery 27 ~230k; frontend
+dissolve ~610k; frontend repeatability ~120k; crowd 25 ~650k.
