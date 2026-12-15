@@ -13734,9 +13734,9 @@
       "simulated": false,
       "layer": "background",
       "materials": [
+        "mat.cast_iron_machined",
         "mat.mach.oiled_wood",
-        "mat.mach.painted_pipe",
-        "mat.mach.steel_shaft"
+        "mat.mach.painted_pipe"
       ],
       "footprint_ft": [
         -3.5,
@@ -13745,7 +13745,7 @@
         0.875
       ],
       "height_ft": 6.75,
-      "bytes": 237588,
+      "bytes": 237568,
       "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø14.63 in (S311, D023). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
