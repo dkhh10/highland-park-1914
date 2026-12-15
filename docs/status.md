@@ -1164,3 +1164,47 @@ phone run; R108 fixed-point re-pick.
 lighting 25 ~250k; lighting 26 ~90k; machinery 25 ~300k; historian
 ~205k + ~120k; environment ~150k; frontend merge ~45k; QA round 13
 ~205k (all Opus).
+
+## State on 2026-12-15 (after midnight work block), after D131 to D133
+
+**Running:** crowd pass 24 (hair defect, distinct clips, men through
+men); lighting pass 27b (John R shafts and room re-bake carried to a
+branch without the tarpaulin); frontend (stand-in bodies for held
+line men at the first view, D133 ruling 1). Mac on mains.
+
+**Check 6 re-measured on mains, alone (D131):** 59.9 fps median on
+every tier, first view 2.9 to 3.2 s, 9.7 MB (low) and 10.0 to
+14.5 MB (high) before it. Round 13's 0.0 was the battery. The
+scorer's load guard still marks the run untrustworthy.
+
+**Merged since round 13 (local `main`, not pushed):** draped rag and
+tank tone (D132); floor oil soak and paint edge wear in place of the
+camouflage chips, bone decode in a worker (D133). Snapshots 60, 61.
+My checks after each merge are quoted in the decision entries;
+latest: typecheck 0, vitest 842 passed and 4 skipped, 82.4 / 99.7 /
+100, leakage 0, tour hash unchanged, check:ui 13/13 twice.
+
+**Held / dropped:** the tarpaulin mesh. Baked in pass 27 it is not
+better than `main` to my eye and it hides the R003 tarp_mid fixed
+point; it stays out. `mach-pass26` tarpaulin commit, `light-pass26`
+and `light-pass27` stay unmerged.
+
+**Not achieved:** floor soak gain is small (probe specular halves
+it); edge wear faint; no check 5 long-frame gain (the counted frames
+are before the first view); first view still shows an empty line
+for 1 to 5 s until the frontend pass lands.
+
+**Next:** merge the three running passes if no worse than `main`;
+QA round 14 alone, on mains; then pre-show node builds (shared
+material keys), boots and hands, workers for the John R room, R017
+pose into the camera file.
+
+**Open with Dennis:** yes to the State A source downloads (D114
+ruling 7); three scorer proposals (load guard against `ready`;
+record power source for check 6; load guard on check 5's frame
+count); slice 2 judgement; push (nothing after 7855bc69 is on
+GitHub); phone run; R108 fixed-point re-pick.
+
+**Agent token log (rough, agent-reported, all Opus):** machinery 26
+~200k; environment shafts ~150k; materials 24 ~400k; frontend long
+frames ~380k; lighting 27 ~120k.
