@@ -5313,3 +5313,62 @@ fail; warm-hidden exit 0.
    element in R004's frame and R004's plate shows nothing like it.
    To the historian: which plate is right for that bay, or whether
    they show different bays.
+
+## D141: first-view swap made one complementary dissolve; hitches and the no-building first view attributed (2026-12-15)
+
+**Frontend pass (`fe-dissolve`, merged).**
+1. Swap from stand-in to real man: both now use one 8x8
+   screen-space Bayer rank; the real man keeps a pixel where the
+   stand-in gives it up, so each pixel shows exactly one of them.
+   The stand-in is built in three generic poses (bench, brace,
+   upright) and placed at the real man's hips from a generated
+   per-body, per-clip table (`crowdStandInPoses.ts`,
+   `gen_standin_poses.ts`; a test fails when the table is stale).
+   Agent's pose error over all clips: hips 0.142 to 0.070 m mean.
+   +3,554 B of code before the first view; no file fetched.
+   Seen by me in the crop: `main` shows a dot cloud and then a
+   jump; the branch figure stays solid and ends where the real man
+   stands.
+2. High-tier hitches (no code change): long frames cost the same
+   main-thread work as normal ones; the extra time is in the GPU
+   process (Metal backpressure) at tour seconds 7 to 8 and 15 to
+   16. Reading: the high-tier GPU frame sits near the 16.7 ms
+   budget there. Measured on a busy machine; trust is moderate for
+   "not app CPU work" and low for the exact GPU cause.
+3. First view without the building (D135 open item 1): on WebGL2
+   under load, 1 of 6 loads on `main` and 1 of 6 on the branch,
+   every pre-show having hit its 4.5 s deadline. It predates the
+   stand-ins and comes from the deadline cut. D135's revert
+   condition does not apply.
+4. After the first view about 33 MB load: the inst lightmap 8.9 MB,
+   body files 11.7 MB, bones 8.8 MB. Splitting clips by State
+   would save 7 to 8 MB (crowd pipeline work).
+
+**Steady state unchanged.** Agent's pixel comparison of all eight
+scored plates, `main` against branch: at most 1 grey level on 0 to
+130 pixels, the same as `main` rendered twice. I opened R108 as a
+spot check and rest the other seven on that comparison, which for a
+change that should alter nothing is better evidence than my eye.
+The same comparison answers D140 open item 1 in part: two renders
+of the same tree are repeatable, so the background men who moved in
+the machinery pairs moved because of the added assets or a
+different base, not by chance. Still to find which.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 860
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; check:ui twice, 13/13 both, console errors
+0 (2 of 3413 and 5 of 3423 frames over 100 ms incl. loads; 0 and 1
+excl.); warm-hidden exit 0; men's work varied 0 failing; worker
+variant 4 OK lines; stand-in pose table up to date.
+
+**Rulings.**
+1. Hitches: a quiet A/B with GTAO or MSAA off over tour seconds 7
+   to 9 and 15 to 16 before anything is changed (D093). I run it
+   in the quiet window before round 15.
+2. Pre-show deadline on WebGL2 under load: a frontend item, after
+   round 15; the building must never be absent at the first view,
+   so the fix is to hold the first view for the building set, not
+   to lengthen the deadline blindly.
+3. Clips split by State: noted for the crowd pipeline, not now.
+4. Crowd pass 25 must regenerate the stand-in pose table after it
+   merges `main`.
