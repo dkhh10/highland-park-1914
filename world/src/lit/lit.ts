@@ -1299,8 +1299,13 @@ export class Lighting {
     const uvT = tiledUV(r.uvScale, r.uvScaleV);
     this.debugTexUV.set(m, uvT);
     let albedo: N = texture(t.albedo, uvT).rgb.mul(vec3(...r.tint));
+    const albedoTex: N = albedo; // materials pass 24: the texture's own value (floor soak flattens it)
+    // Materials pass 24: a floor slot's albedo scale (slot floorTerms.albedoScale) holds the room's
+    // mean floor albedo (D097 ruling 2) without re-encoding the texture.
+    if (s.floorTerms?.albedoScale) albedo = albedo.mul(s.floorTerms.albedoScale);
     const orm = texture(t.orm, uvT);
     let rough: N = orm.g.add(r.roughnessAdd);
+    let metalN: N = orm.b; // materials pass 24: paint worn to metal at edges (handWear.edges)
     const h = positionWorld.y;
     // Painted brick: dado below, whitewash above (library heightMask), the brick showing through
     // only in the normal map (keepNormal).
@@ -1387,6 +1392,8 @@ export class Lighting {
       const band = smoothstep(TG.from_m - 0.1, TG.from_m, h).mul(float(1).sub(smoothstep(TG.to_m, TG.to_m + 0.2, h)));
       const blot = texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(TG.scale_m)).g;
       albedo = albedo.mul(float(1).sub(isTop.mul(band).mul(blot).mul(TG.darken)));
+      // Materials pass 24: the oil film on the same blotches is smoother.
+      if (TG.roughnessAdd) rough = rough.add(isTop.mul(band).mul(blot).mul(TG.roughnessAdd));
     }
     const HW = G.handWear;
     if (HW && s.recipe === "paint") {
@@ -1396,8 +1403,9 @@ export class Lighting {
       const n = texture(this.lm.macro, vec2(positionWorld.x.add(positionWorld.z), h).div(HW.scale_m)).b;
       const t = macroBThreshold(HW.chipCover);
       const HWE = HW.edge ?? 0.02; // materials pass 3: soft chip rim in noise units (0.02 before)
-      let chip: N = smoothstep(t + 0.01 - HWE / 2, t + 0.01 + HWE / 2, n).mul(band);
-      if (HW.boot) {
+      // Materials pass 24: a cover of 0 draws no random chip at all (not a threshold at the top of the noise).
+      let chip: N = HW.chipCover > 0 ? smoothstep(t + 0.01 - HWE / 2, t + 0.01 + HWE / 2, n).mul(band) : float(0);
+      if (HW.boot && HW.boot.chipCover > 0) {
         // Materials pass 3: boot and truck scuffs at the foot (0 to about 1 ft); same noise sample.
         const bBand = float(1).sub(smoothstep(HW.boot.to_m[0], HW.boot.to_m[1], h)).mul(float(1).sub(isTop));
         const tb = macroBThreshold(HW.boot.chipCover);
@@ -1405,6 +1413,23 @@ export class Lighting {
       }
       albedo = mix(albedo, vec3(...HW.bare), chip);
       rough = rough.add(band.mul(HW.roughnessAdd));
+      const HE = HW.edges;
+      if (HE) {
+        // Materials pass 24 (QA round 13: random chips read as camouflage): wear follows use. The
+        // paint goes through to metal on edges and corners (geometric normal change per metre x
+        // a bevel radius, as edgeWear) where hands, boots, trucks and boxes reach it: full below
+        // the boot band, `hand` up to the top of the hand band, none above; broken along the edge
+        // by the same noise sample (low + amp x n). Rubbed metal: lighter, smoother, metallic.
+        const curv = length(fwidth(normalWorldGeometry)).div(max(length(fwidth(positionWorld)), 1e-5));
+        const edge = smoothstep(HE.edgeFrom, HE.edgeTo, curv.mul(HE.bevelRadius_m));
+        const reachHand = float(1).sub(smoothstep(HW.to_m[0], HW.to_m[1], h)).mul(HE.hand);
+        const reachBoot = HW.boot ? float(1).sub(smoothstep(HW.boot.to_m[0], HW.boot.to_m[1], h)).mul(HE.boot) : float(0);
+        const wearE = edge.mul(max(reachHand, reachBoot)).mul(n.mul(HE.amp).add(HE.low).clamp(0, 1));
+        const ET = EDGE?.target.metal ?? [0.5, 0.5, 0.48];
+        albedo = mix(albedo, vec3(...(ET as [number, number, number])), wearE.mul(EDGE?.lighten.metal ?? 0.45));
+        rough = rough.add(wearE.mul(HE.roughnessAdd));
+        metalN = mix(metalN, float(HE.metal), wearE);
+      }
     }
     if (r.variation) {
       // Piece-to-piece tone (alias variation): world-space macro B, so neighbouring pieces differ.
@@ -1430,8 +1455,12 @@ export class Lighting {
     // Cavity from the packed AO channel on the albedo, 0.5 + 0.5 x ORM.r, as the Blender
     // reference (light_pass.py build_slot_material); not three's aoNode, which took the full
     // ORM.r off all indirect light (6-13 % darker than the reference on the main slots).
-    albedo = albedo.mul(orm.r.mul(0.5).add(0.5));
-    if (EDGE && mode === "probe" && (s.id.startsWith("mat.mach.") || r.name !== s.id)) {
+    const cavF = orm.r.mul(0.5).add(0.5);
+    albedo = albedo.mul(cavF);
+    // Materials pass 24: paint slots take their edge wear from grimeModel.handWear.edges (below:
+    // within reach, broken along the edge, worn to metal) instead of this term.
+    const paintEdges = s.recipe === "paint" && !!G.handWear?.edges;
+    if (EDGE && mode === "probe" && !paintEdges && (s.id.startsWith("mat.mach.") || r.name !== s.id)) {
       // Edge wear (library.json grimeModel.edgeWear): the bevel-normal distance of the Blender
       // reference approximated from screen-space derivatives: normal change per metre x the
       // bevel radius. Cavity darkening is left to GTAO (high tier).
@@ -1455,6 +1484,7 @@ export class Lighting {
         const film = mf.sub(0.5).mul(2 * FM.film.mottle).add(1).mul(FM.film.base).clamp(0, 1);
         oilT = float(1).sub(float(1).sub(oilT).mul(float(1).sub(film)));
       }
+      let stainT: N = float(0); // materials pass 24: the stain patches, where a fresh film stands (soak gloss)
       if (FM.stain) {
         // Irregular stains: two octaves of the macro texture's 'stain patches' channel, denser
         // where the plan mask shows work (oil or litter).
@@ -1464,8 +1494,10 @@ export class Lighting {
         const st = smoothstep(FM.stain.threshold, FM.stain.threshold + FM.stain.edge, sA.mul(0.6).add(sB.mul(0.4)))
           .mul(mix(float(FM.stain.away), float(FM.stain.near), work)).mul(FM.stain.strength);
         oilT = float(1).sub(float(1).sub(oilT).mul(float(1).sub(st)));
+        stainT = st;
       }
       let wearT: N = mask.g;
+      let snAlong: N | null = null; // materials pass 24: the strands sample, reused for the soak's edge
       if (FM.strands) {
         // Strands along the direction of travel (plant X): macro B stretched along x.
         // A room's lines run along plant Y (world z): its strands are turned with them.
@@ -1473,6 +1505,7 @@ export class Lighting {
           ? texture(this.lm.macro, vec2(positionWorld.z.div(FM.strands.along_m), positionWorld.x.div(FM.strands.across_m))).b
           : texture(this.lm.macro, vec2(positionWorld.x.div(FM.strands.along_m), positionWorld.z.div(FM.strands.across_m))).b;
         wearT = wearT.mul(sn.mul(FM.strands.amp).add(FM.strands.low)).clamp(0, 1);
+        snAlong = sn;
       }
       const oil = oilT.mul(isFloorFrag);
       const wear = wearT.mul(isFloorFrag);
@@ -1482,6 +1515,24 @@ export class Lighting {
       albedo = mix(albedo, albedo.mul(vec3(0.25, 0.22, 0.2)), oil.mul(oilD));
       albedo = float(1).sub(float(1).sub(albedo).mul(float(1).sub(wear.mul(wearL).mul(vec3(0.55, 0.5, 0.45)))));
       rough = rough.add(oil.mul(FM.oilRoughness)).add(wear.mul(FM.wearRoughness));
+      // The litter noise (macro B at litter scale), sampled once here: the soak's edge and the
+      // litter specks read the same sample.
+      const litN: N | null = FM.litter ? texture(this.lm.macro, p2.div(FM.litter.scale_m)).b : null;
+      const SK = s.floorTerms?.soak;
+      let soakV: N = float(0); // the soak, for the grit bound in it (litter below)
+      if (SK) {
+        // Materials pass 24 (library.ts FloorSoak): saturated boards under a paste of oil and fines,
+        // ragged along the boards and at chip scale, smoother where a fresh film stands.
+        const en = float(0.5).mul(snAlong ?? float(0.5)).add(float(0.5).mul(litN ?? float(0.5)));
+        const soak = smoothstep(SK.from, SK.to, oil.add(en.sub(0.5).mul(SK.rag))).mul(isFloorFrag);
+        // The board-to-board tone is replaced by the texture's mean (every other factor kept):
+        // albedo x mean / (texture x cavity), per channel.
+        // Saturated boards are darker than oiled ones by the wet factor (pores filled with oil).
+        const flat = albedo.mul(vec3(...SK.flatten.map((c) => c * SK.wet) as [number, number, number])).div(max(albedoTex.mul(cavF), vec3(1e-3)));
+        albedo = mix(albedo, flat, soak.mul(SK.cover));
+        soakV = soak;
+        rough = rough.add(soak.mul(stainT.mul(SK.wetRoughness).add(SK.roughnessAdd)));
+      }
       if (FM.dust) {
         // Materials pass 3: dust and swarf film where the plan mask's B (litter density) is high,
         // mottled by the film's macro sample (no extra texture read), bound into the oil where the
@@ -1496,7 +1547,7 @@ export class Lighting {
         // from the macro texture's B channel above a threshold set by the wanted cover.
         const LT = FM.litter;
         const dens = mask.b.mul(isFloorFrag);
-        const n = texture(this.lm.macro, p2.div(LT.scale_m)).b;
+        const n = litN!;
         const n2 = texture(this.lm.macro, p2.div(LT.scale_m * 0.53).add(vec2(0.43, 0.71))).r;
         const cover = dens.mul(LT.cover);
         const t = macroBThresholdNode(cover);
@@ -1518,14 +1569,18 @@ export class Lighting {
         const halo = mix(smoothstep(tH.sub(w.mul(0.5)), t, n), haloMean, fade).mul(dens).mul(LT.gritHalo);
         albedo = albedo.mul(float(1).sub(halo));
         const isSteel = smoothstep(0.47, 0.49, n2);
-        const chipCol = mix(vec3(...LT.grit), vec3(...LT.steel), isSteel);
+        // Materials pass 24: grit and chips lying in a soak are coated and bound into the paste
+        // (their tone goes to the floor's by soak x dust.oilBind, the dust film's binding); the
+        // steel chips keep their low roughness, so they still glint in the specular.
+        let chipCol: N = mix(vec3(...LT.grit), vec3(...LT.steel), isSteel);
+        if (SK && FM.dust) chipCol = mix(chipCol, albedo, soakV.mul(FM.dust.oilBind));
         albedo = mix(albedo, chipCol, speck);
         rough = mix(rough, mix(float(0.9), float(LT.steelRoughness), isSteel), speck);
       }
     }
     m.colorNode = mix(albedo, vec3(1), this.uDebugWhite); // uDebugWhite: test hook (World.lightTest white), 0 in use
     m.roughnessNode = clamp(rough, 0.04, 1);
-    m.metalnessNode = orm.b;
+    m.metalnessNode = metalN;
     m.normalNode = normalMap(texture(t.normal, uvT), vec2(nScale, nScale));
     m.userData.slot = s.id;
     return m;

@@ -106,6 +106,9 @@ RUBBER = "mat.rubber_tyre"         # light grey tyres (every plate shows them wh
 WOOD = "mat.wood_oiled"            # steering-wheel rim, platform decks, timber
 WOOD_RAW = "mat.wood_raw"          # racks, boxes
 TERNE = "mat.terne_plate"          # gasoline tank (prints light in R007, R017)
+TERNE_STOCK = "mat.terne_plate_stock"   # machinery pass 25: the staged tanks; library alias of the same slot with a
+                                        # world-space tone variation from tank to tank (static stock only: on a
+                                        # moving chassis a world-space tone would slide over the tank)
 CASING_LIGHT = "mat.paint_light"   # drive casings above the dark band (R017)
 PAINTED = "mat.cast_iron_painted"  # painted iron and steel of the line (stands, idler frame)
 CORE = "mat.hole_dark"             # radiator core face, openings
@@ -2027,17 +2030,18 @@ D_TANK_STOCK = DE("tank stock on the tank platform", "runs of %d positions, one 
                   "and a 10-gallon capacity, general knowledge); the 12-in pitch (the platform deck asset's slot "
                   "pitch, an estimate); one row behind the rail (R007 shows one face of the stock only; how many "
                   "rows stood across the 4.2-ft deck is not known); the run pattern of gaps, single tanks and "
-                  "leaning tanks, the 4-deg lean, each tank's turn, offset and texture offset (a stock drawn from "
+                  "leaning tanks, the 4-deg lean, each tank's turn, offset and texture offset, and the tank-to-tank tone "
+                  "variation of mat.terne_plate_stock (machinery pass 25; library.json) (a stock drawn from "
                   "as the line used it is not uniformly full; nothing sources the pattern). Tops at 136 in agree "
                   "with the dossier's 'top of tanks about 11 ft' read in R007 (low). Brass filler caps and cradle "
                   "straps are drawn in the tank's terne plate (one material, one draw call per LOD level)")
 
 
 def _tank_copy(lod, du, dv):
-    """One tank of part.model_t.tank in terne plate, its UV0 shifted by (du, dv) inches (texture tone)."""
+    """One tank of part.model_t.tank in terne plate (the stock alias), its UV0 shifted by (du, dv) inches."""
     t = MeshBuilder()
     tank_mesh(t, lod)
-    t.faces = [(f, TERNE) for f, _m in t.faces]
+    t.faces = [(f, TERNE_STOCK) for f, _m in t.faces]
     t.uvs = [None if uv is None else [(u + du, v + dv) for u, v in uv] for uv in t.uvs]
     return t
 
@@ -2048,7 +2052,8 @@ def _tank_copy(lod, du, dv):
        "leaning against a neighbour (pattern %s, an estimate). Origin on the floor under the run's centre, geometry "
        "on the deck top. NOT simulated: static stock beside the sim's tank buffer display (chassis.B.stock.tanks, one "
        "tank per slot at the deck centre, world/src/chassisArea.ts); it shows no simulated quantity. Placed by "
-       "world/src/chassisLayout.ts tankStock() through roomHardware. One material (mat.terne_plate)."
+       "world/src/chassisLayout.ts tankStock() through roomHardware. One material (mat.terne_plate_stock: the tank's "
+       "terne plate with a tone that varies from tank to tank, machinery pass 25)."
        % (TP_DECK_TOP, len(TS_RUN), TS_PITCH, TS_RUN), uv2=128)
 def _tank_stock(lod):
     import random

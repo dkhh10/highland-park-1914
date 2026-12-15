@@ -73,8 +73,9 @@ EXTRA_MATS = {
     STL_MACH: ((0.55, 0.55, 0.54), 0.3, 1.0, 1.0, False),
     BRASS: ((0.55, 0.42, 0.18), 0.4, 1.0, 1.0, False),
     BABBITT: ((0.44, 0.44, 0.43), 0.55, 0.8, 1.0, False),
-    # machinery pass 13: the draped cloth (closed boxes, single-sided; library alias of mat.mach.canvas_belt)
-    "mat.belt_canvas": ((0.55, 0.50, 0.42), 0.9, 0.0, 1.0, False),
+    # machinery pass 13: the draped cloth (closed boxes, single-sided); machinery pass 25: its own alias
+    # mat.cloth_rag of the sheet canvas slot, a soiled white (library.json; was mat.belt_canvas, brown belting)
+    "mat.cloth_rag": ((0.42, 0.40, 0.36), 0.9, 0.0, 1.0, False),
     # machinery pass 24: the flywheels of prop.bg.rack_flywheel (the line's flywheel material; offline
     # factors as world/blender/lib_mach.py MAT "mat.cast_iron_machined")
     "mat.cast_iron_machined": ((0.40, 0.40, 0.39), 0.42, 1.0, 1.0, False),
@@ -119,6 +120,7 @@ SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_c
           "prop.bg.wip.pr_pile", "prop.bg.wip.rod_heap", "prop.bg.tote_assemblies",
           "prop.bg.work_slide", "prop.bg.sort_shelves"}
 SMOOTH_DEG = 40.0
+SMOOTH.add("prop.bg.cloth_draped")   # machinery pass 26: the draped cloth shell (its 90-deg edges stay sharp)
 
 
 for _k, _v in EXTRA_MATS.items():   # this process only: build_env's table gains the workpiece materials
@@ -1293,32 +1295,76 @@ def sort_shelves(lod):
 
 # ---- machinery pass 13: R108 cloths, R002 line end ------------------------------------------------------------
 CLOTH = {"W": 1.5, "drop": (1.05, 0.8, 1.2), "inside": 0.35, "t": 0.02}
+RAG = "mat.cloth_rag"
+# machinery pass 26: the draped shape (ft; estimates): roll radius over the edge, cloth thickness (a folded rag,
+# two layers) and at the roll, the hang's pull towards the hem, outward flare, broad wrinkles (depth, spacing)
+RAG_SHAPE = {"inside": 0.35, "drop": 1.0, "roll_r": 0.045, "thick": 0.02, "thick_roll": 0.045, "pull": 0.12,
+             "flare": 0.05, "wrinkle": 0.07, "wrinkle_l": 0.5}
 WHEEL = {"D": 2.9, "face": 0.45, "arms": 6, "hub_r": 0.32, "hub_L": 0.6}
 STANCHION = {"r": 1.9 / 24, "H": 10.0}
 
 
 def cloth_draped(lod):
     """prop.bg.cloth_draped: a white cloth or garment draped over an edge (R108, S001 p.19: "white cloths or
-    garments draped over its edge at mid-right and at the right edge", hist_r11 section 1 and item 7). Shape
-    estimated: about 1.5 ft wide (local X), lying 0.35 ft over the top towards local +Y and falling 0.8-1.2 ft
-    down the outside (local -Y) in three folds of unequal length. Origin: the top of the edge it hangs on.
-    Pale canvas material (mat.belt_canvas, alias of mat.mach.canvas_belt; the cloth itself is not identified). lod2 one
-    slab."""
-    W, t, ins = CLOTH["W"], CLOTH["t"], CLOTH["inside"]
+    garments draped over its edge at mid-right and at the right edge", hist_r11 section 1 and item 7). Origin: the
+    top of the edge it hangs on; the cloth lies over the top towards local +Y and falls down the outside (local -Y).
+    Machinery pass 25 (D123 ruling 3): mat.cloth_rag, a soiled white cloth (alias of the hung sheets' canvas slot,
+    library.json); the cloth itself is not identified.
+    Machinery pass 26 (D129 item 2: a flat hanging block in both versions): one continuous cloth instead of three
+    boxes, built as a thin closed shell on a grid (x across, u along the drape: lying part, roll over the edge,
+    hanging part), smooth-shaded (SMOOTH). Shape (every value an estimate, CLOTH and RAG_SHAPE): about 1.5 ft
+    wide, the lying part 0.3-0.4 ft with a ragged inner end; a rounded roll over the edge, thicker than the cloth
+    (a rag bunches where it bends); the hanging part pulled in towards the hem (sag), flaring out a little, with
+    three broad wrinkles that open towards the hem and an uneven hem 0.8-1.2 ft down, one corner hanging lowest;
+    the side edges wander. Wrinkles bulge outward only (local -Y), clear of the trough wall at Y 0. lod0 8 x 11
+    cells, lod1 4 x 6, lod2 2 x 3 (same shell, coarser)."""
+    W = CLOTH["W"]
+    S = RAG_SHAPE
+    nx, nt, nw, nh = {0: (8, 2, 3, 6), 1: (4, 1, 2, 3), 2: (2, 1, 1, 1)}[lod]
+    nu = nt + nw + nh
+    r, th0, th1 = S["roll_r"], S["thick"], S["thick_roll"]
+
+    def frame(i, j):
+        """Mid-surface point, its normal (outward of the drape, i.e. up on the top, -Y on the hang) and thickness."""
+        a = i / nx
+        x = -W / 2 + W * a
+        if j <= nt:                     # lying part, inner end ragged
+            ins = S["inside"] * (1 + 0.12 * math.sin(5.1 * a + 0.4) + 0.08 * math.sin(11.3 * a))
+            f = 1 - j / nt
+            y = 0.0 + ins * f
+            z = r + 0.012 * math.sin(3.0 * x + 1.3) * f
+            return Vector((x + 0.03 * math.sin(4 * a) * f, y, z)), Vector((0, 0, 1)), th0 + (th1 - th0) * (1 - f) ** 2
+        if j <= nt + nw:                # roll over the edge: quarter circle of radius r round (0, 0)
+            q = (j - nt) / nw
+            ang = math.pi / 2 + q * math.pi / 2
+            n = Vector((0, math.cos(ang), math.sin(ang)))
+            return Vector((x, 0, 0)) + n * r, n, th1
+        sdep = (j - nt - nw) / nh       # hanging part: 0 at the roll, 1 at the hem
+        drop = S["drop"] + 0.13 * math.sin(2.3 * x + 1.0) + 0.12 * (x / W) * 2 + 0.035 * math.sin(7.7 * x + 0.3)
+        pull = 1 - S["pull"] * sdep ** 1.3                                      # sag: drawn in towards the hem
+        wob = 0.03 * sdep * math.sin(6.0 * sdep + (2.0 if a > 0.5 else 0.7)) * (1 if a in (0.0, 1.0) else 0.3)
+        xx = x * pull + wob
+        wr = S["wrinkle"] * (0.5 + 0.5 * math.cos(2 * math.pi * (xx / S["wrinkle_l"]) + 0.6)) * sdep ** 0.8
+        y = -r - S["flare"] * sdep ** 1.2 - wr
+        z = -drop * sdep
+        return Vector((xx, y, z)), Vector((0, -1, 0)), th1 + (th0 - th1) * min(1.0, sdep * 4)
+
+    P = [[frame(i, j) for j in range(nu + 1)] for i in range(nx + 1)]
+    outer = [[p + n * t / 2 for (p, n, t) in col] for col in P]
+    inner = [[p - n * t / 2 for (p, n, t) in col] for col in P]
     mb = MB()
-    if lod == 2:
-        mb.box(-W / 2, W / 2, -0.06, -0.06 + t * 2, -0.95, 0.0, "mat.belt_canvas")
-        return mb
-    folds = CLOTH["drop"] if lod == 0 else (0.95,)
-    n = len(folds)
-    rng = random.Random(1308)
-    for k, drop in enumerate(folds):
-        # axis-aligned boxes (closed, outward): the part lying over the top, the fold over the edge, the hanging part
-        x0, x1 = -W / 2 + W * k / n, -W / 2 + W * (k + 1) / n
-        y = -0.05 - rng.uniform(0.0, 0.06)
-        mb.box(x0, x1, 0.0, ins * rng.uniform(0.7, 1.0), 0.0, t, "mat.belt_canvas")
-        mb.box(x0, x1, y, 0.0, 0.0, t, "mat.belt_canvas")
-        mb.box(x0, x1, y, y + t, -drop, 0.0, "mat.belt_canvas")
+    for i in range(nx):
+        for j in range(nu):
+            mb.face([outer[i][j], outer[i + 1][j], outer[i + 1][j + 1], outer[i][j + 1]], RAG)
+            mb.face([inner[i][j + 1], inner[i + 1][j + 1], inner[i + 1][j], inner[i][j]], RAG)
+    for j in range(nu):                 # side edges
+        mb.face([inner[0][j], outer[0][j], outer[0][j + 1], inner[0][j + 1]], RAG)
+        mb.face([outer[nx][j], inner[nx][j], inner[nx][j + 1], outer[nx][j + 1]], RAG)
+    for i in range(nx):                 # inner end on the top and the hem
+        mb.face([inner[i][0], inner[i + 1][0], outer[i + 1][0], outer[i][0]], RAG)
+        mb.face([outer[i][nu], outer[i + 1][nu], inner[i + 1][nu], inner[i][nu]], RAG)
+    if BE.signed_volume(mb) < 0:        # one winding for the whole shell, outward
+        mb.f = [(ix[::-1], m) for ix, m in mb.f]
     return mb
 
 
