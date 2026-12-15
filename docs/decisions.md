@@ -5567,3 +5567,56 @@ a. `plant.json`'s E-W 18 in girders at 10 ft and the valley beams
 b. The post under the element: pass 12 named column (602.08,
    161.5); its width says 23 to 25 ft from the lens, so it is a
    drop pipe or the camera is about 9 ft south.
+
+## D146: machinery pass 28 merged: R112 duct replaced by a 6 in iron member; two unsourced pulleys excluded from drawing (2026-12-15)
+
+**Machinery pass 28 (`mach-pass28`, merged).** Carries out D145
+rulings 2 and 3 and D144 ruling 3.
+1. `bg.r112_duct.01` removed from the background layout. Its asset
+   file and manifest entry stay until the next background re-bake:
+   the bake record names it and the runtime's hash check is all or
+   nothing.
+2. `bg.r112_member.01` (`mach.bg.pipe_6in_r112`): round, 6 in
+   (`estimate`, low confidence), underside 9.3 ft, bearing 125.18
+   degrees, 11.59 ft long, from R004's last reading of member A to
+   R112's band end over the post; not extended beyond either
+   plate. One strap hanger at the girder (estimate). Probe-lit.
+3. Two procedural 24 in pulleys excluded from drawing by cited
+   entries in `ENV_DRAW_EXCLUSIONS` (layout, hash and seed
+   unchanged): env (590.17, 141.5), contradicted by R004's plate;
+   dressing `far.far_line_bay_shafting.05` at (583.73, 149.56),
+   whose rim the member passed through and which R112's plate does
+   not show at the band's end. Nothing hung on either. Agent's
+   dump: exactly four entries differ from `main`.
+
+**First attempt refused by me.** The agent built the member in
+white paint (albedo 0.78) because the research note said "pale";
+at R004 it was the brightest object in the frame. "Pale" came from
+R112's flash exposure and is not a paint reading. Now
+`mat.mach.sheet_steel`, the slot of the pass 8 duct. My brief
+should have said so (D145 ruling 3 wrote "pale" itself): my error.
+
+**Seen by me.** R004 strip: the dark 33 px band and the corner
+pulley are gone; a dark diagonal run in the roof zone, heavier
+than the plate's member (13 to 18 px against 5 to 9). R112 strip:
+tilted duct gone, level band ending on the post, slightly thin (14
+px against 16 to 22) and dark where the flash plate is pale. R108,
+R002: small changes at the top only. R001, R003, R110, R111: on
+the agent's pixel counts (top quarter only). Per-man records
+identical on all eight plates.
+
+**Open.**
+a. R004's auto exposure value fell 8.8 % (239.2 to 218.3). Cause
+   not established; fixed-point ratios at R004 are identical to
+   `main`. To the lighting pass.
+b. Next background re-bake must drop the duct, add the member and
+   pass 27's pipes and fill, and apply the draw exclusions to the
+   bake input (`expand_instances.ts` still lists both pulleys).
+c. Bytes before the first view +1,177 (index.js). Accepted.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 866
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage
+0; tour hash unchanged; lod_uv2 114 assets, 0 fail; camera
+clearance OK (strict); check:ui 13/13, console errors 0 (4 of 3391
+frames over 100 ms incl. loads, 0 excl.); warm-hidden exit 0;
+check:photo curve 20/20, only the stale R108 points fail.
