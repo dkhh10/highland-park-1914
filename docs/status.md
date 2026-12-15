@@ -1041,3 +1041,43 @@ ruling 7; push; phone run; R108 fixed-point re-pick.
 
 **Agent token log (rough, agent-reported):** QA round 12 ~250k
 (Opus).
+
+## State on 2026-12-15 (evening), after D121 to D124
+
+**Scores as measured on `main` (893038f), by me:** check 1 82.4
+(fitted pace 0.75; neutral 60.4 at round 12), check 3 99.7, check 7
+100, leakage 0; check 5 13/13; vitest 826 passed, 4 skipped; tour
+hash unchanged; check:photo curve 20/20, only the stale R108 fixed
+points fail. Last scored round: QA round 12, overall 71.6 (check 4
+14.4 FAIL, check 6 33.3 FAIL).
+
+**Merged since round 12:** machinery pass 24 (D122: stock truck at
+W01 in place of the empty boxes, tank stock on the John R platform,
+rack flywheels cast iron, line probes re-baked); materials pass 23
+(D123: floor wear from the layout, sawn boards, canvas); crowd
+pass 22 (D124: head defect fixes, per-man stance variation;
+neighbour overlap 14.2 -> 10.6 %, agent figure). Snapshots 53 to 55.
+
+**Held:** `fe-first-view` (D121). The 4 MB first-view target was
+not reached: deferring downloads moves render-state builds into
+visible frames. D120's reading of which files load early was wrong
+and is corrected in D121.
+
+**Running (three agents, existing worktrees):** lighting pass 24
+(finalize partial mode, stale floor bake, W10 sheet, floor sheen,
+R001 lower third and R111 causes); frontend on `fe-first-view`
+(pre-allocated body, tool, dressing and background materials so the
+gate can open); crowd pass 23 (measure spread, W05 streak, eye ring,
+leftovers, stance at W02, shoes).
+
+**Next:** merge each after my checks; workers for the John R room;
+hands; QA round 13 alone.
+
+**Open with Dennis:** scorer load guard (D120 ruling 2); slice 2
+judgement; yes to removing old merged agent worktrees (about 85 GB;
+disk about 14 GB free); yes to source downloads listed in D114
+ruling 7; push; phone run; R108 fixed-point re-pick.
+
+**Agent token log (rough, agent-reported):** machinery pass 24
+~770k; materials pass 23 ~740k; frontend first view ~380k; crowd
+pass 22 ~510k (all Opus).
