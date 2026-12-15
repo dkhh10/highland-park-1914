@@ -4803,3 +4803,33 @@ measured.
 distinct clips, men kept apart), machinery pass 26 (tarpaulin mesh,
 draped rag, tank tone), materials pass 24 (oil soak at W06/W08,
 plinth paint), environment (two wall shafts in the John R room).
+
+## D132: draped rag and tank tone merged; tarpaulin mesh and John R shafts go to the bake first (2026-12-15)
+
+**Merged** into local `main` from `mach-pass26`: tank tone
+variation (420f7e87) and the rag (45dde234). Seen by me in the
+pair: the rag is a soiled cloth thrown over the trough rim, with
+sag and an uneven hem, where a flat tan block hung. Neither asset
+is in any bake record (agent's search).
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 840
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 108 assets, 0 fail; camera
+clearance OK (strict); check:ui 13/13, console errors 0.
+
+**Not merged yet, with the lighting agent on `light-pass27`.**
+1. Tarpaulin (36055d07). Cause as the machinery agent reads it (an
+   inference, not baked): the fold term flipped sign at 17 of 20
+   columns, a checker of flat facets finer than the lightmap can
+   hold. New mesh: four broad smooth-shaded waves, one UV2 island.
+   Merged only if the baked sheet is better than `main` by the
+   pass 26 measure and shows no seam.
+2. John R wall shafts (`env-johnr-shafts`): built at the plan
+   positions; nothing sim-positioned in the footprints; three
+   pendant lamps moved up to 8 ft along their bay; walk area
+   blocks the shafts; +3 draw calls, +68 triangles. R017 now sees
+   the north shaft; nothing was fitted to it. Merged with the
+   room's re-bake.
+3. Finding (environment agent): `checkRoomBake` passes when a room
+   asset is missing from the bake record. The lighting agent makes
+   it fail in that case, with a test.
