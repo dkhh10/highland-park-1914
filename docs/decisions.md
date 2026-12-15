@@ -5919,3 +5919,68 @@ machine (`busy` true, `trustworthy` false), request-list bytes
 only: at first view on 50 Mbit 7,900,193 (round 15: 10,217,104;
 round 14: 9,997,896); whole load 43,563,428 (round 15:
 43,305,422).
+
+## D153: the photo mode's unsourced lens softness gets a measured source; time-exposure blur to be modelled for the daylight plates; my statement to Dennis corrected (2026-12-15)
+
+**Source.** `docs/research/photo_process_plates.md` (historian,
+documents only, merged).
+
+**Correction.** In putting check 4's route to Dennis (D149) I
+wrote that the photo mode models tone but not the softness of the
+reproduction. Wrong: `photo1914.params.json` has lens softness
+(sigma 0.6 per mille of width at the centre, 1.6 at the edge),
+vignette, halation and grain, all but the halation strength marked
+NO SOURCE. What it lacks is motion blur, and its softness is
+several times below what the copies measure.
+
+**Measured (historian).**
+1. The seven S001 halftone copies: the printed frame border, a
+   knife edge in the original page, has a 10 to 90 % rise of 4.5
+   to 6.2 file px, 6.6 to 9.1 per mille of a full-width plate,
+   sigma about 2.6 to 3.6 per mille. No interior edge of any S001
+   plate is sharper than its frame. Screen not resolved; ruling
+   not determinable from these scans.
+2. R001, the one photographic print: near field 0.97 to 1.20 per
+   mille rise (sigma 0.38 to 0.47), far top-left 2.7 to 3.1.
+3. Daylight time exposures (R001 seen, R004 and R003 partly): a
+   hand smeared over 0.58 to 0.66 in with boundaries 14.5 to 15.1
+   px wide beside fixed edges of 2.1 to 3.8 px; men who held still
+   are sharp beside men who moved. Exposure bounded only from
+   below (0.02 to 0.33 s at assumed hand speeds). Flash plates
+   (R002, R108, R110, R111, R112): burn 1/80 to 1/7 s from period
+   sources.
+
+**Rulings.**
+1. Guardrail 2 applies: an input marked NO SOURCE is replaced when
+   a measurement exists. The photo mode gets a reproduction blur
+   per source kind, from the frame-border measurement for S001
+   halftone copies and from R001's near field for the photographic
+   print, in place of the unsourced lens term. This is a property
+   of the copy the render is compared with, measured on the page
+   frame and not on scene content; it is not fitted to a picture.
+2. Time exposures: for cameras whose plate is a daylight time
+   exposure (R001, R004; D067), the photo mode integrates the
+   moving men over the exposure. Exposure time is a conflict
+   between sources (the photo index's 1/5 to 2 s; a period table's
+   10 to 20 s for a skylit workshop; a period handbook's "must
+   necessarily be short" where men work; PP-C4) and the plates
+   bound it only from below. Resolution: 1 s, `estimate`, low
+   confidence, inside the only range that names a figure for an
+   occupied shop; not tuned to the smear in R001, and the
+   builder reports what smear 1 s gives against the plate without
+   adjusting to it. Flash plates stay sharp (burn at most 1/7 s).
+3. Scope: photo mode stills only; no cost in the live view on any
+   tier (D093 item 4). The scorer is not edited; check:photo's
+   curve and fixed points must hold.
+4. Standing with Dennis: this is option 1 of the question I put to
+   him. It needs no download and no change to the spec, it is
+   reversible by one revert, and under his standing instruction I
+   proceed and say so; if he objects it comes out. Options 2 to 4
+   remain his.
+
+**Conflicts logged from the document.** PP-C2: "133 to 150 line
+halftone" (photo index) against "about 100 lines per inch"
+(earlier note); neither is supported by the scans, which do not
+resolve the screen. PP-C4 as above. PP-C5: "no posing" (S001
+p.227) against "this posed picture" (p.299), each for its own
+chapter.
