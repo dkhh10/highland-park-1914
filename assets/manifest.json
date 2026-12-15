@@ -2835,65 +2835,6 @@
       "lodNote": "lod2 is 12 % of lod0 (68 of 568): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
-      "id": "mach.bg.duct_ns",
-      "file": "assets/mach/mach.bg.duct_ns.glb",
-      "class": "mach",
-      "bbox_m": {
-        "min": [
-          0,
-          2.681,
-          -0.184
-        ],
-        "max": [
-          4.267,
-          3.879,
-          0.184
-        ]
-      },
-      "triangles": [
-        468,
-        60,
-        20
-      ],
-      "textures": [],
-      "state": "AB",
-      "sources": [
-        "estimate"
-      ],
-      "photoRefs": [
-        "R112"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "floor point below the start of the run; duct along local X",
-      "simulated": false,
-      "layer": "background",
-      "materials": [
-        "mat.mach.sheet_steel"
-      ],
-      "footprint_ft": [
-        0,
-        14,
-        -0.603,
-        0.603
-      ],
-      "height_ft": 12.725,
-      "bytes": 19780,
-      "notes": "Machinery pass 13: the light horizontal girder or duct underside across the top right of R112 (S001 p.107 lower; hist_r11 section 2), read in the brief as a north-south member at about 9.4 ft. A 14-ft run of the 14-in sheet-metal duct of mach.bg.duct_run (dressing_se.json dimensions.duct) at 9.4 ft, closed ends, girth seams, two strap hangers to the roof-frame chords. Function unknown; whether girder or duct is not decided by the plate; estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
-      "lightmapUV2": {
-        "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 11.28,
-        "uvCoverage": 0.1604,
-        "minPadPx": 2,
-        "borderPx": 2,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 112,
-        "signedVolume_ft3": 14.645,
-        "pass": true
-      }
-    },
-    {
       "id": "mach.bg.duct_run",
       "file": "assets/mach/mach.bg.duct_run.glb",
       "class": "mach",

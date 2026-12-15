@@ -1,0 +1,14 @@
+duct footprint X 584.6-585.8 (14-in duct at 585.2), Y 142-156
+ under: ratio 0.9494 (n 245 texels, per-texel sd of ln ratio 0.094)
+ west X 579-583.5: ratio 0.9397 (n 784 texels, per-texel sd of ln ratio 0.085)
+ east X 587-591.5: ratio 0.9664 (n 784 texels, per-texel sd of ln ratio 0.078)
+ under / mean(flanks) = 0.9961
+  strip centred X 582.2: 0.9447
+  strip centred X 583.2: 0.9377
+  strip centred X 584.2: 0.9586
+  strip centred X 585.2: 0.9494
+  strip centred X 586.2: 0.9652
+  strip centred X 587.2: 0.9420
+env pulley (590.169, 141.5): centre 2 x 3 ft ratio 0.9518 (n 77 texels, per-texel sd of ln ratio 0.121); flanks 0.9748, 0.9663
+dressing pulley (583.731, 149.556): centre 2 x 3 ft ratio 0.9751 (n 77 texels, per-texel sd of ln ratio 0.046); flanks 0.9224, 0.9671
+region X 570-600, Y 130-170 overall: ratio 0.9698 (n 14214 texels, per-texel sd of ln ratio 0.203)

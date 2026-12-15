@@ -109,6 +109,18 @@ INST_LIST = {}   # env instances per asset (build/assets/env/env_instances.json)
 LINKED_ASSETS = ["env.shop.lamp_pendant", "env.wall.sash.14x10", "env.wall.sash.16x11_5", "env.wall.sash.16x8_5",
                  "mach.shafting.line_shaft.20ft", "mach.shafting.pulley.d24", "mach.shafting.pulley.d36", "mach.shafting.belt_drop"]
 T0 = time.time()
+# Light pass 28: background assets that carry a lightmap UV2 but are left out of the bg atlas (occluders and
+# reflectors in every bake, probe-lit at runtime) because their bg-atlas texel (manifest lightmapUV2.texelsPerMetre x
+# bakeSettings.atlases.bg.texelScale) is as coarse as the feature the bake would have to resolve. Rule: a texel must
+# be under half the period or circumference of the asset's repeated visible feature. Measured in the first pass-28
+# bake (all baked): the fill's rects read darker and banded than the rack they stand on (rect P50 0.5e-3 against
+# 0.9-1.0e-3, AO mean 0.34 against 0.42-0.47), the stack faces sampled once per wheel.
+BG_PROBE_LIT = {
+    # 10.68 x 1.5 = 16 texels/m: 6.2 cm per texel against the 2.5 in (6.35 cm) wheel pitch of the stacks
+    "prop.bg.rack_flywheel_fill": "texel 6.2 cm against a 6.35 cm wheel pitch",
+    # 3.92 x 1.5 = 5.9 texels/m: 17 cm per texel against pipe circumferences of 13 to 28 cm (1-1/4 to 3 in pipe)
+    "mach.bg.pipe_lattice": "texel 17 cm against 13-28 cm pipe circumference",
+}
 
 
 def log(*a):
@@ -335,6 +347,8 @@ def place_background(dress, own_mesh=True):
         uv2 = (man.get(p["asset"]) or {}).get("lightmapUV2")
         if not own_mesh:
             continue                            # occluder only (shared mesh): no atlas UV written
+        if p["asset"] in BG_PROBE_LIT:
+            continue                            # occluder only: its rect could not resolve it (BG_PROBE_LIT)
         if uv2 and all(len(o.data.uv_layers) > 1 for o in objs):
             placed.append((p, objs, max(4, int(uv2["atlasPx"] * BS["atlases"]["bg"].get("texelScale", 1.0) * BAKE_SCALE))))
     if not own_mesh:
