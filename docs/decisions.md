@@ -5768,3 +5768,48 @@ to Dennis with my recommendation (see status). Until he answers,
 work continues on what does not depend on it: the bytes
 regression, check 6's first view, and the repairs the critic
 named that have sources.
+
+## D150: the high-tier hitches have no owner in the app; the GPU has a slow state; nothing shipped (2026-12-15)
+
+**Frontend A/B (`fe-hitch-ab`, merged: three diagnostic overrides
+that act only with `?diag=perf`; no scored path sets it).** Owed
+since D141 ruling 1; I should have run it before round 15.
+
+**Machine.** Mains; CPU quiet (competing peak 1.1 to 1.7 cores,
+one burst 3.9); a photo-library daemon and another Chrome renderer
+were running, and my own snapshot 71 render overlapped the agent's
+start (it had ended before the first measurement). The GPU was not
+shown to be free of other clients.
+
+**Finding.** Two states. Clean GPU: high tier 0 to 4 frames of 33
+ms in 20 s, 1 % low 59.5 (2 baselines and 9 A/B runs). Slow GPU,
+entered at some point in every session: 50 to 280 such frames, 1 %
+low 29.9 (13 of 13 runs). Every long frame has normal main-thread
+work (9 to 13 ms) and no compile or upload: GPU or present side.
+Not the owner: sim rate (1x and 1000x alike), shadow resolution,
+near-rig count, compiles, uploads. GTAO off halves or better the
+long frames in the slow state and does not prevent it; its visual
+cost at R108 and W02 is near nil (0.0 % of pixels over 10 grey
+levels). GPU timestamp queries are not usable for attribution
+(overlapping spans; all passes scale by one factor).
+WebGL2 medium: different events, 50 to 67 ms frames every 0.57 to
+0.67 s, matching the exposure readback every 32nd frame (inferred
+from spacing only).
+
+**Consequence for check 6.** Round 15's 47.75 fps 1 % low and the
+44.8 at 1000x are draws from a two-state mix, not a margin. D141's
+"GPU frame near budget" holds only in the slow state. The 1000x
+run is 10 s long, so six long frames decide its 1 % low.
+
+**Rulings.**
+1. Nothing shipped. GTAO off is not adopted on this evidence.
+2. Next measurement: an A/B on the exposure readback cadence (8
+   frames on WebGPU, 32 on WebGL2) with a per-frame readback flag,
+   the one periodic GPU-sync event left; and check 6 several times
+   in one session to count how often the slow state occurs.
+3. Whether the slow state is ours (thermal or clock state reached
+   by our own load) or another GPU client cannot be told without
+   privileges. If repeat runs show it arrives after N seconds of
+   our own load every time, it is ours and the high tier is over
+   budget on this machine: then GTAO off or half-rate on the high
+   tier is the first candidate.
