@@ -1,5 +1,5 @@
 {
- "tool": "tools/crowd_samplers.mjs on tools/crowd_close_render.ts --shaders captures (before: main b1 glb and runtime + the who diagnostic; after: crowd-r21-head)",
+ "tool": "tools/crowd_samplers.mjs on tools/crowd_close_render.ts --shaders captures (before: main's five near glbs and runtime + the who diagnostic; after: crowd-r21-head step (b), all five bodies, commit 8e4aa22)",
  "stateA": {
   "modules": {
    "before": 127,
