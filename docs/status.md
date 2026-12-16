@@ -1428,3 +1428,42 @@ source; lower bar; slice 2 visuals) and whether he objects to
 route 1 having started; phone run; scorer proposals (D151 list);
 R108 fixed-point re-pick; State A source downloads; slice 2
 holdout judgement and the D138 exposure; push.
+
+## Status after QA round 16 (D155 to D160, 2026-12-16)
+
+**Scores (round 16, measured).** Overall 71.7 (round 15: 71.7).
+Check 1 82.4 PASS (60.4 neutral, would fail); check 3 99.7; check
+4 14.64 FAIL (0 of 8 fooled, ninth round; down 0.12 from the pipe
+drop I merged in D152); check 5 100; check 6 33.3 FAIL (phone not
+measured; desktop budget met only when a run starts in the clean
+GPU state: 2 of 5 runs clean on the high tier); check 7 100;
+leakage 0.
+
+**Confirmed by the scorer.** Bytes before first view 7.55 MB
+against 10.22 MB in round 15. First view shows the room on both
+backends at no load-time cost.
+
+**Tried and failed.** Time exposure in photo mode (D156). The
+drop on the overhead member (D152, coming out). The modelled
+east-west girders have no source and three plates contradict them
+(D155; not changed, needs framing evidence).
+
+**Running.** Machinery 30 (remove the drop). Lighting 31 (R004's
+floor seams and lamps: diagnosis, then fixes of wrong inputs
+only).
+
+**Next.** Merge those; frontend task on the GPU slow state from
+outside the app; crowd: the head-in-back fault at W02 and the
+shared trunk and arms.
+
+**Agent runs (model, rough tokens).** Historian girders, Opus,
+400k. Lighting 29 with rework, Opus, 790k. Crowd 28, Opus, 600k.
+Frontend first-view hold, Opus, 150k. Lighting 30, Opus, 200k. QA
+round 16, Opus, 190k.
+
+**Open with Dennis.** Check 4 routes 2 to 4 (route 1 is spent);
+phone run (check 6 cannot pass without it); a framing plan or
+larger construction-photo scans for the roof girders (archive
+request or download); scorer proposals; R108 fixed-point re-pick;
+State A source downloads; slice 2 holdout judgement and the D138
+exposure; push (nothing after 7855bc69 is on GitHub).

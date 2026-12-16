@@ -6311,3 +6311,65 @@ console errors 0, **2 of 3401 frames over 100 ms incl. loads, 0
 excl.** (the 14 and 19 of D156 and D158 were machine load, not
 the merges); warm-hidden exit 0; check:photo curve 20/20, only
 the stale R108 points fail.
+
+## D160: QA round 16 at 71.7, flat; check 4 14.64 (down 0.12, the D152 drop); the drop comes out; the desktop frame budget depends on which GPU state a run starts in (2026-12-16)
+
+**Round 16 (critic, alone, mains, `main` at e5b8c59c).** Overall
+71.67 (round 15: 71.69). Check 1 82.4 PASS at fitted pace 0.75
+(60.4 at neutral pace, would fail). Check 3 99.7. Check 4 14.64
+FAIL: photo rubric 1.98, tour rubric 2.33, fooled 0 of 8 for the
+ninth round, mean confidence 0.944, R004 confidence 0.90 with the
+same three tells as round 15. Check 5 100, not excellent. Check 6
+33.3 FAIL (2 of 6; phone not measured). Check 7 100, leakage 0.
+
+**What the work since round 15 did, by the critic's reading.**
+- W02 row (D154): better, score unchanged at 1.5: the men still
+  share trunk, arms and coat; one head now sits in a neighbour's
+  back (new fault).
+- Hair specks and cap patches (D154, D157): gone; no score moved.
+- R108 faces (D159): colour better; photo mode the same, mask-like.
+- Photo softness (D156): R001 sharper and near its plate; R002
+  much softer, now slightly softer than its plate; pixel-scale
+  grain smoothed to the plates' level on all eight, which D156
+  did not record. Not visible at blind-pair size.
+- The drop (D152): a tell at R004, a mid-air fault at W04 and W08
+  (geometry 2.5 to 2 on both): the whole of the 0.12 loss.
+- First view (D158): room present in the first frame on both
+  backends; ready 3,129 ms against 3,137: no cost on a quiet run.
+- Bytes before first view, 50 Mbit: 7,551,565 against 10,217,104
+  (D151 confirmed by the scorer's own list). Whole load up
+  279,619.
+
+**Rulings.**
+1. The drop comes out, by D152's own condition. I merged it
+   against the agent's verdict and was wrong. Machinery pass 30
+   removes it and proposes, without building, how the member's
+   end should finish.
+2. Check 6, five runs in one session: the high tier's 1 % low was
+   about 48 to 51 in runs 1 and 2 and 29.9 in runs 3, 4 and 5
+   (and once at 1000x); medium and low never. The scored run was
+   clean by order of running. The budget result therefore depends
+   on a GPU state that our own repeated loads appear to bring on
+   and that sometimes clears within a run. Not attributed. A
+   round's check 6 is from now quoted with the note "first run of
+   the session". Next step for frontend: find what differs between
+   a clean and a slow run from the first frame (GPU process
+   memory, device loss and re-creation, shader cache, thermal or
+   power state via powermetrics if readable without privileges)
+   rather than more A/B switches in the app (D150 found no owner
+   there).
+3. Check 4 has stood between 14.35 and 14.76 for five rounds with
+   a repeatability of about 0.2. Five rounds of detail work on
+   men, hair, pipes and softness have not moved it, and route 1
+   (photographic process) is spent (D156). The R004 tells are
+   about the whole picture: an open, deep, evenly lit hall with
+   lamps against a closed dark one; bright floor seams against a
+   dark seamless floor; separate men in white shirts against one
+   dark group. Work now goes to those three by name: lighting
+   pass 31 diagnoses the floor seams and the lamps and light
+   shares under D082 (fix wrong inputs, no tuning to the plate);
+   the far end stays without a closure (D144). The men's tone
+   (white shirts) was held on plate evidence in D147; it is
+   re-opened only if the lighting diagnosis shows the shirts are
+   pale because of light, not cloth.
+4. Routes 2 to 4 of the check 4 question remain Dennis's.
