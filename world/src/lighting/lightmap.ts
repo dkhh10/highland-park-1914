@@ -39,9 +39,9 @@ export interface LightmapMeta {
   instances: Record<string, { atlas: 'inst'; count: number; lightmapST: [number, number, number, number][] }>;
   probes: string;
   floorMask: { file: string; px: [number, number] };
-  haze: HazeSpec;
 }
 
+/** Haze of world/lighting/shop_se.json (light pass 34: no longer copied into the bake record). */
 export interface HazeSpec {
   extinction_per_m: { floor: number; roof: number };
   layerSplit_ft: number;

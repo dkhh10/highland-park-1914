@@ -425,6 +425,7 @@ def partial(parts):
     lighting = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
     enc = lighting["bakeSettings"].get("fileEncoding", {})
     touched = {"atlases": [], "lineProbes": [], "records": []}
+    m.pop("haze", None)     # light pass 34: no haze copy in the record (main)
     for part in parts:
         f = os.path.join(BUILD, f"part_{part}.json")
         assert os.path.exists(f), f"missing bake fragment {f}"
@@ -491,7 +492,10 @@ def main():
         finish_atlas(k, a, enc, png_required=False)
     for st, rec in m.get("lineProbes", {}).items():
         finish_line_probes(st, rec)
-    m["haze"] = lighting["haze"]      # runtime-only parameter: the copy follows the lighting file
+    # light pass 34: no haze copy in the bake record. The runtime reads world/lighting/shop_se.json
+    # (lit.ts LIGHTING.haze) and nothing read this copy; a partial run never refreshed it, so it went
+    # stale (roof 0.012 against the live 0.008 after light pass 33).
+    m.pop("haze", None)
     json.dump(m, open(META, "w"), separators=(",", ":"))
     dominant_direction()
     if "sh" in json.load(open(PROBES)):
