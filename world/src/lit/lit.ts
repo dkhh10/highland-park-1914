@@ -1209,7 +1209,12 @@ export class Lighting {
     const occ = this.occ;
     if (!occ) return float(1);
     const { cells: NC, cellM: S, perCell: K } = occ.opt;
-    const lum = faces.map((f) => dot(f, vec3(0.2126, 0.7152, 0.0722)));
+    // Light pass 32 review: the six face luminances are made shader variables once per vertex
+    // (inside the occluder cell test, below) and every cubeL reads those. As plain nodes they were
+    // re-emitted at each use inside the unrolled sphere loop: 72 copies of the face lookups per
+    // vertex program (144 samples on the cube faces; 432 once each face became an SH evaluation).
+    const lumOf = faces.map((f) => dot(f, vec3(0.2126, 0.7152, 0.0722)));
+    let lum: N[] = lumOf;
     const cubeL = (d: N): N => {
       const d2 = d.mul(d);
       return select(d.x.greaterThan(0), lum[0], lum[1]).mul(d2.x).add(select(d.y.greaterThan(0), lum[2], lum[3]).mul(d2.y)).add(select(d.z.greaterThan(0), lum[4], lum[5]).mul(d2.z));
@@ -1222,6 +1227,7 @@ export class Lighting {
       If(inside, () => {
         const cid = int(g.y).mul(NC).add(int(g.x));
         const nn = n.normalize();
+        lum = lumOf.map((l) => l.toVar());
         const Ln = max(cubeL(nn), 1e-7);
         Loop(K / 4, ({ i }: { i: N }) => {
           const t = textureLoad(cellTex, ivec2(i, cid));

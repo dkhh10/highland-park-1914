@@ -1,0 +1,41 @@
+{
+ "main75b2": {
+  "firstView.vertex": "40/3312/793/144",
+  "firstView.fragment": "82/2990/37/50",
+  "afterPlay.vertex": "40/3312/793/144",
+  "afterPlay.fragment": "82/2990/37/50",
+  "playing": [
+   "W04 1159 1364071 5 {\"attributes\":2507,\"attributesSize\":13994355,\"geometries\":613,\"indexAttributes\":474,\"indexAttributesSize\":1930230,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":7621002,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":346156376,\"uniformBuffers\":1341,\"uniformBuffersSize\":426128,\"total\":370128091} {\"calls\":0}",
+   "W02 1471 1501219 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":621,\"indexAttributes\":482,\"indexAttributesSize\":2226492,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":7621002,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":346156376,\"uniformBuffers\":1407,\"uniformBuffersSize\":469296,\"total\":370469953} {\"calls\":0}",
+   "W05 1779 1197735 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":622,\"indexAttributes\":483,\"indexAttributesSize\":2267208,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":7621002,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":346156376,\"uniformBuffers\":1439,\"uniformBuffersSize\":483504,\"total\":370524877} {\"calls\":0}",
+   "W08 2086 1269457 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":622,\"indexAttributes\":483,\"indexAttributesSize\":2267208,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":7621002,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":346156376,\"uniformBuffers\":1461,\"uniformBuffersSize\":488256,\"total\":370529629} {\"calls\":0}",
+   "W04 2394 1366799 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":622,\"indexAttributes\":483,\"indexAttributesSize\":2267208,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":7621002,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":346156376,\"uniformBuffers\":1465,\"uniformBuffersSize\":489120,\"total\":370530493} {\"calls\":0}"
+  ]
+ },
+ "branchFixed": {
+  "firstView.vertex": "40/276/793/12",
+  "firstView.fragment": "82/2392/37/43",
+  "afterPlay.vertex": "40/276/793/12",
+  "afterPlay.fragment": "82/2392/37/43",
+  "playing": [
+   "W04 1165 1364071 5 {\"attributes\":2507,\"attributesSize\":13994355,\"geometries\":613,\"indexAttributes\":474,\"indexAttributesSize\":1930230,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":3939598,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":328694872,\"uniformBuffers\":1341,\"uniformBuffersSize\":426128,\"total\":348985183} {\"calls\":0}",
+   "W02 1472 1501219 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":621,\"indexAttributes\":482,\"indexAttributesSize\":2226492,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":3939598,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":328694872,\"uniformBuffers\":1407,\"uniformBuffersSize\":469296,\"total\":349327045} {\"calls\":0}",
+   "W05 1780 1197735 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":622,\"indexAttributes\":483,\"indexAttributesSize\":2267208,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":3939598,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":328694872,\"uniformBuffers\":1439,\"uniformBuffersSize\":483504,\"total\":349381969} {\"calls\":0}",
+   "W08 2087 1269457 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":622,\"indexAttributes\":483,\"indexAttributesSize\":2267208,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":3939598,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":328694872,\"uniformBuffers\":1461,\"uniformBuffersSize\":488256,\"total\":349386721} {\"calls\":0}",
+   "W04 2395 1366799 5 {\"attributes\":2507,\"attributesSize\":13996787,\"geometries\":622,\"indexAttributes\":483,\"indexAttributesSize\":2267208,\"indirectStorageAttributes\":0,\"indirectStorageAttributesSize\":0,\"programs\":122,\"programsSize\":3939598,\"readbackBuffers\":0,\"readbackBuffersSize\":0,\"renderTargets\":5,\"storageAttributes\":0,\"storageAttributesSize\":0,\"textures\":104,\"texturesSize\":328694872,\"uniformBuffers\":1465,\"uniformBuffersSize\":489120,\"total\":349387585} {\"calls\":0}"
+  ]
+ },
+ "branchPreFix_aaacedcdMain_earlier": {
+  "firstView.vertex": "40/9936/793/432",
+  "firstView.fragment": "82/2392/37/43",
+  "afterPlay.vertex": "40/9936/793/432",
+  "afterPlay.fragment": "84/2458/37/43",
+  "playing": [
+   "W04 1892 1356524   ",
+   "W02 2209 1483074   ",
+   "W05 2522 1198017   ",
+   "W08 2835 1259623   ",
+   "W04 3152 1357700   "
+  ]
+ }
+}
