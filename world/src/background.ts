@@ -155,7 +155,7 @@ export interface BackgroundResult {
  * Machinery pass 31 (D161): the north-west end piece (cap and strap) loads late with the cap, for the same reason.
  * Machinery pass 32 (QA round 16 N3): the standing runs on the piston benches (prop.bg.wip.pr_stand) load late too.
  */
-export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand"]);
+export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"]);
 
 function hash01(s: string): number {
   let h = 2166136261;
