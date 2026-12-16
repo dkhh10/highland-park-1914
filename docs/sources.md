@@ -1637,6 +1637,100 @@ Report: `docs/research/girders_vs_plates.md`. No new source; two pages newly cit
   in 1911-12 (S343-S347). Rights: public domain (1913). Confidence: high for the wording, low for
   which bay it covers.
 
+## Added by historian (air clarity and lamps by day, 2026-12-16)
+
+Report: `docs/research/air_and_lamps.md` (D162 ruling 3). Scripts:
+`docs/research/air_and_lamps_scripts/`. Proposed entries; the chief architect decides adoption.
+
+- **S001 addition (p.401, leaf 426, page image read 2026-12-16).** "ARTIFICIAL LIGHTING. The
+  floors are lighted by about two thousand ceiling-placed reflectors and clusters, each cluster
+  made up of four 60-watt tungsten lamps, having individual switches concealed in the pillars.
+  Clusters supplied by the Western Electric Company." Craneways: fourteen 5,000-candle-power
+  Cooper Hewitt quartz lamps, 60 ft apart, in the roof peak 76 ft up. Scope: the new six-storey
+  buildings, in use from about 20 August 1914 (p.410, leaf 435, OCR). Not the machine shop, not
+  State A or B. Corrects the citation "p.407, leaf 432" in `world/lighting/shop_se.json`.
+  Rights: public domain. Confidence: high (wording), high that it is the new buildings.
+- **S001 addition (p.404, leaf 429, page image read 2026-12-16; p.406, leaf 431, OCR).** New
+  buildings: "the night lighting is made as good as can be by placing of a great number of
+  electric lamp clusters, each cluster provided with an individual switch so that lighting any
+  one location need not waste current by turning on lamps where illumination is not needed."
+  The lamps are presented as night lighting switched locally; the floors as "the best
+  day-lighted of any shop floors within my observations" (p.406). Arnold blames poor machine-shop
+  lighting on overhead countershafts and belts. Rights: public domain. Confidence: high for the
+  wording; medium as evidence for practice in the older shop.
+- **S107 addition (lamps, historian 2026-12-16, `lamp_greys.py`).** R001 (daylight time
+  exposure, 1913): the lamps under the three visible pendant domes are not lit. Bulbs or sockets
+  under the nearest dome median 0.26 and 0.30 (max 0.46), darker than the air behind them (0.38);
+  dome undersides 0.30-0.35, dome tops 0.47; white sleeve 0.88; no glow, halo or secondary
+  shadow. The nearest dome carries two lamps or sockets. Rights: public domain (NARA).
+  Confidence: medium-high for unlit at the moment of exposure.
+- **S107 addition (air, historian 2026-12-16, `r001_dark_lift.py`, camera `world/cameras/R001.json`).**
+  Darkest values of black objects against distance: pipe legs 0.012 at 3.9-5.2 m, 0.024-0.031 at
+  6.7 m; caps and coats 0.039-0.059 at 7.3-10.0 m; paper black 0.012-0.016. Top sixth of the
+  frame: darks lifted to 0.13-0.29 including members 3-6 m away, so not all haze. Read as haze
+  with a bracketed print curve (L proportional to v^k, k 1.2-2.2), scattering coefficient below
+  about 0.002 per m at bench height and below about 0.006 per m overhead (upper bounds).
+  Confidence: low (order of magnitude).
+- **S303 addition (lamps, historian 2026-12-16).** R017 (LoC 3a20510): pale ceiling bar max 0.74,
+  under the plate's clip (1.00) and the nearest white tyre (0.80); R018 (LoC 3a21293): two
+  pendant dome bowls max 0.81 and 0.89, below the window glazing (0.93) and the clip, no hot spot.
+  Neither shows a lit lamp. John R building, 1913-14, not the machine shop. Confidence: low-medium.
+- **S120 addition (ch. VII, Gutenberg #7213, read 2026-12-16).** "When we put up the older
+  buildings, we did not understand so much about ventilation as we do to-day. In all the later
+  buildings, the supporting columns are made hollow and through them the bad air is pumped out
+  and the good air introduced. A nearly even temperature is kept everywhere the year round and,
+  during daylight, there is nowhere the necessity for artificial light." Whether the daylight
+  clause covers the older buildings is ambiguous. 1922. Rights: public domain in the US.
+  Confidence: medium (late, scope unclear).
+- **S142 addition (p.760, page image read 2026-12-16, local `AM38_leaf887.jpg`).** After the
+  heating sentence: "Great attention has been paid to this feature, which also includes an air
+  washing and humidifying plant to add to the comfort of the men. This is said to reduce the
+  temperature ten degrees or more in summer". Floors "cleaned with hot soda ash every Sunday".
+  Fig. 5, "Temporary Storage in Main Craneway": long daylight view whose far end stays legible
+  (weak bound on haze; possibly retouched). Rights: public domain. Confidence: high (wording).
+- **S330 addition (Clewell 1913, pp.7-15, djvu OCR read 2026-12-16).** Daytime artificial light
+  "when necessary at certain portions of the day due to clouds or smoke"; lamps switched in rows
+  parallel to the windows since "the lamps most distant from the windows will usually be
+  required at times when the natural light near the windows is entirely adequate" (§14). General
+  practice, not Ford. Confidence: medium (OCR).
+- **S359 Chapman, W. H., "Plumbing in an Automobile Factory," Domestic Engineering v.63 no.6,
+  10 May 1913, pp.404-405.** archive.org `sim_plumbing-heating-piping_1913-05-10_63_6` (djvu
+  OCR read 2026-12-16; page images not read). Rights: US public domain (1913). Good for: Fig. 3
+  toilet room in the "older machine shop" with a "fresh air pipe from the heating and
+  ventilating system"; Fig. 5 "General View of New Machine Shop": "Note the natural lighting of
+  this shop, which is much superior to that shown in Fig. 3 in the older shop. The heating and
+  ventilating ducts for this shop are all under the floor and the outlets are all at the
+  columns." "The distance from the floor line to the bottom of the trusses in the machine shop is
+  approximately 14 ft." Toilet exhaust fans for "a six minute air change in each toilet room"
+  (25 fans, 29,235 cfm, toilets only). All work since June 1911 by the W. E. Wood Co.
+  Confidence: medium (OCR; figures not seen).
+- **S360 O'Brien, T. H., "Novel Features of the System Installed at the Ford Motor Company's New
+  Plant, at Detroit," Heating and Ventilating Magazine v.11 no.9, Sept 1914; and "The Pent
+  Houses for the Ford Motor Company's Machine Shop," v.11 no.10, Oct 1914.** archive.org
+  `sim_energy-engineering_1914-09_11_9`, `sim_energy-engineering_1914-10_11_10` (djvu OCR read
+  2026-12-16). Rights: US public domain (1914). Good for: the new six-storey buildings only:
+  Sirocco fans of 56,000 cfm, air washers and purifiers, winter recirculation through a purifier
+  removing "particles of dust, soot, oil and other vapors taken up by the air in its passage over
+  the machines and workmen". Confidence: medium (OCR); not the south-east shop.
+- **S361 Patterson, F. A., "Factory Illumination," The American Architect v.107 no.2044,
+  24 Feb 1915, pp.135-136.** archive.org `sim_american-architect-and-architecture_1915-02-24_107_2044`
+  (djvu OCR read 2026-12-16). Rights: US public domain (1915). Good for: general practice:
+  saw-toothed roofs to use daylight; "no manufacturer has yet been able at all times of year to
+  so operate his factory that no artificial light will be needed." Confidence: medium (OCR).
+- **S362 "Making the Ford Motor Car," The Iron Age v.89 no.23, 6 June 1912, pp.1383 ff.**
+  archive.org `sim_chiltons-iron-age_1912-06-06_89_23` (djvu OCR read 2026-12-16). Rights: US
+  public domain (1912). Good for: sawtooth roofs at one storey over the machine shop floors; Fig.
+  5, foundry pouring floor, caption cut in the OCR ("... cial Lighting"); Fig. 18 enclosed
+  toilet with suction fan exhausting "through the roof transoms above". Page images not read
+  (would need a yes). Confidence: medium (OCR).
+- **S363 NIOSH, "Criteria for a Recommended Standard: Occupational Exposure to Metalworking
+  Fluids," DHHS (NIOSH) Publication 98-102 (1998).** https://www.cdc.gov/niosh/docs/98-102/
+  Seen through a web-search summary only (2026-12-16); the document was not opened. Rights: US
+  federal work, public domain. Good for: recommended exposure limit 0.4 mg/m3 thoracic,
+  0.5 mg/m3 total particulate; modern shop concentrations mostly near or below that. Used only
+  to anchor the physical bracket of extinction in `air_and_lamps.md` §3.3. Confidence: low
+  (summary, not read).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

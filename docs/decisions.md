@@ -6538,3 +6538,107 @@ Ruling: settle it against a Cycles path trace of our own scene
 (R004, W04, R111 as control); correct only from that reference;
 if they agree, the floor's level is an input question, not a
 rendering error.
+
+## D165: lamps off by day and roof haze 0.008 per m (historian); the floor's probe specular is about twice a path trace at R004 and gets directional probes (2026-12-16)
+
+**Path-trace reference (light pass 31 part 3; Cycles, our own
+bake scene, 256 spp, two seeds differing under 2 %).** Runtime
+floor specular over path trace: R004 near 2.02, mid 2.43, far
+1.29; W04 2.16, 1.87, 1.27; R111 0.74, 0.50, 0.45 (weak: its
+diffuse also disagrees). Mechanism: the coarse probe cube stores
+cosine-weighted irradiance and the runtime reads it as radiance
+along the lobe. The floor brightening with distance is not an
+error (path trace far/near 1.43 to 1.58). Second error found: the
+line furniture is not in the static floor bake (bake 1.78 to 1.96
+times the path trace beside line B at R111).
+
+**Ruling 1.** Coarse probes are re-baked as SH L2 radiance; the
+specular lobe by zonal convolution, no free constant; judged
+against the path trace, never a plate. Limits: at most 250 kB
+before first view, no new binding or pass. Built on
+`light-pass32`, not yet verified. Two things accepted
+provisionally, to be decided by the path-trace table and crops:
+`max(0)` on SH radiance and irradiance as the physical floor (the
+deconvolved radiance rings: negative in 32 % of directions); and
+the bake record's gate ("SH nearer the bake than the cube it
+replaces"), which the agent changed after seeing its first
+numbers. Fallback if it fails: bake radiance directly, not built.
+
+**Historian (docs/research/air_and_lamps.md, merged).**
+- Lamps by day: off, medium confidence. R001 (daylight time
+  exposure, 1913): bulbs under the domes print 0.26 to 0.30,
+  darker than the air behind (0.38); domes lit from above. S001
+  p.404: Ford's clusters are "night lighting" with a switch each
+  (new buildings, 1914). Period practice: lamps by day on dark
+  days only. Lamp type and wattage of the old shop: not found.
+- Haze: floor 0.003 per m inside the evidence (0.001 to 0.005);
+  roof 0.012 at the upper edge of 0.003 to 0.015, proposal 0.008;
+  both low confidence, resting on an assumed print curve.
+
+**Ruling 2.** `lamps.on` false by day in both states (estimate,
+medium). Needs a lightmap re-bake; queued after light pass 32.
+**Ruling 3.** Roof haze 0.008 per m, floor 0.003; both relabelled
+"estimate, bracketed" (the 0.012 was fitted to plate ratios
+before D082; the new value comes from evidence that uses no
+render of the twin). Queued with ruling 2.
+**Ruling 4.** Layout notes to correct with ruling 2: S001 lamp
+citation is p.401 leaf 426, not p.407; the globe note ("soft
+white balls in R001/R108") is contradicted by measurement;
+`lampsPerDome` 1 against two sockets under R001's nearest dome
+(logged, geometry change only with the re-bake if cheap).
+
+**Logged for D155.** Chapman, Domestic Engineering, May 1913
+(OCR): about 14 ft from floor to the bottom of the trusses in the
+machine shop; the model's girder underside is 10 ft (estimate).
+Which part and which member is unclear. The page images need a
+download (27.3 MB, public domain): asked of Dennis.
+
+**Fixed points.** Rulings 1 to 3 all move the floor. If any
+check:photo point leaves its band the work stops and goes to
+Dennis; no input is biased to keep a point in band.
+
+**Run by me after the historian merge.** Score rows as printed in
+the merge job (check 7 and leakage).
+
+## D166: crowd pass 30 merged: hair shell under the cap refined; face registration check repaired (2026-12-16)
+
+**Cause of the "blocky head" (D163).** The lod0 hair shell was cut
+from the decimated scalp; a few shell triangles had edges of 8 to
+14 cm on chords up to 3 cm inside the skull. Shading was not the
+cause. Fix: longest-edge bisection of the shell, +300 triangles
+per body at lod0 (limit lifted by me for the shell only), new
+vertices moved outward onto the dense skin. lod0 totals 13232 to
+13294 (budget 13500); lod1, lod2, far files unchanged; +27,336
+bytes, loaded after the first view.
+
+**Measured (agent, same drape cache on both sides).** Near-man
+views showing shell on facets longer than 45 mm: 97 of 116 on
+main, 9 on the branch. D157 scans hold; the one regression (b2
+lod0, 2 vertices, in the full scan only) is against main's own
+stray skin triangle F 884 inside the skull, not the shell; left
+in place. Scene check, crowding and who records identical;
+penetration 64.0 to 64.1 per frame.
+
+**Seen by me.** All eight pairs and crops: W02's bright wedge
+under the bowed man's cap is a rounded dark back of head; R001's
+spike behind the second man's ear is gone; no cap bump in the b3
+crops although cap vertices moved by up to 19 mm (caps left as
+built). Six plate views unchanged.
+
+**Face registration check.** Broken since crowd r21 step (a)
+(it needed a git-ignored file; a fresh checkout crashed). Now
+read-only by default. Figure 3.49 mm (tolerance 4.0), 0 failures.
+A check that could not run in a fresh checkout was quoted as held
+in between: it was not run by me in those merges.
+
+**Open.** W02's wedge softened, not gone (two faces still read at
+3x); F 884; garments of b1 and b5 drift up to 58 mm between
+builds (drape solve not reproducible): figures for those bodies
+compare only within one cache.
+
+**Run by me on `main`.** typecheck 0; vitest 884 passed, 4
+skipped; check 1 82.4, check 3 99.7, check 7 100, leakage 0; tour
+hash unchanged; lod_uv2 115, 0 fail; clearance OK; worker variant
+OK; men's work 0 failing both; pose table up to date; check:ui
+13/13, console errors 0 (3 of 3407 incl. loads, 0 excl.);
+warm-hidden 0; photo curve 20/20, only the stale R108 points fail.

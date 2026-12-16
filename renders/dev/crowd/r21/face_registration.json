@@ -1,5 +1,9 @@
 {
  "tool": "world/blender/check_face_registration.py",
+ "featuresFrom": {
+  "face": "made in this process (gen_char_faces.texture)",
+  "skin": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a12f4fab8a957a8e9/build/assets/char/tex/skin_features.npz"
+ },
  "tolMm": 4.0,
  "worstMm": 3.49,
  "worstPerFaceMm": {
@@ -13,11 +17,11 @@
  "webpSha256": "95e095fdc0450690db7f0747dbccd55e32fdd5812070a30ed3b4935ea2c24ffe",
  "skinWebpSha256": "f6c401e2dc3df31d77a37db60aa77c2a9e6e3b9c2f618318e80ac7fed4176f0a",
  "glbSha256": {
-  "b1": "b1648de611ad5720127e1087a29c3c038a01d1b179c82464cb8590bb22099c6b",
-  "b2": "2e8e35c735bf030d3c39424e372d5b9ad49ce050f94b7ad3ae8c12c5b580686c",
-  "b3": "71ac6f756a8c625d814a61082646b074685d45dc15ed99fdaec10735fad3ca9f",
-  "b4": "20a2283668ad9f40b42a5219c620291239dea79e9952ae21f7aef4a0909a14c0",
-  "b5": "7e3f8a58e703531ba339f5b6c7d20e83e548a33a75a46d3cd2c5145d047da820"
+  "b1": "6ee1cbd12a6a7b945ee9cd58a1b859d0d28077fe41678ff3f4cd55b1717afc15",
+  "b2": "7f398f4e6135e344e98f14cbcb42fc376a3731b5c912ad9ab39b6fb762e24cee",
+  "b3": "c5f428e0617694a38b4dc89c95871c8508b1561d44874caf47b7b483756d6f9a",
+  "b4": "b540825972fe5e7036d52cf434d70e53a3f739f1e992b6c94ee1794a26b8ab9b",
+  "b5": "1b5417e98b9fd5eba38802bb10d1b9b4120756ab76d87ce2ac0e45ae41a37a23"
  },
  "rows": [
   {
