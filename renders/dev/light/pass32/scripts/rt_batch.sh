@@ -5,12 +5,12 @@ cd "$1" || exit 1
 OUT=$2
 mkdir -p $OUT
 rm -f $OUT/done.txt
-for v in "--cam R004" "--waypoint W04" "--cam R111"; do
+for v in "--cam R004" "--waypoint W04" "--cam R111" "--waypoint W02"; do
   npx tsx build/p31/rt.ts ${=v} --skip-build >> $OUT/rt.log 2>&1 || echo "FAIL rt $v" >> $OUT/fail.txt
 done
-mkdir -p $OUT/rt && cp build/p31/rt/R004* build/p31/rt/W04* build/p31/rt/R111* $OUT/rt/
+mkdir -p $OUT/rt && cp build/p31/rt/R004* build/p31/rt/W04* build/p31/rt/R111* build/p31/rt/W02* $OUT/rt/
 npx tsx build/p32/fetch.ts $OUT/fetch.json --skip-build > $OUT/fetch.log 2>&1 || echo "FAIL fetch" >> $OUT/fail.txt
-for c in "--camera R004 --state B" "--camera R108 --state A" "--waypoint W02"; do
+for c in "--camera R001 --state A" "--camera R002 --state B" "--camera R003 --state B" "--camera R004 --state B" "--camera R108 --state A" "--camera R110 --state B" "--camera R111 --state B" "--camera R112 --state B" "--waypoint W02" "--waypoint W04" "--waypoint W05" "--waypoint W08"; do
   npx tsx tools/who.ts ${=c} --t 1800 --out $OUT/who --skip-build >> $OUT/who.log 2>&1 || echo "FAIL who $c" >> $OUT/fail.txt
 done
 echo ALLDONE > $OUT/done.txt

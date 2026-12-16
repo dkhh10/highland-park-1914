@@ -1,0 +1,38 @@
+{
+ "tag": "R108",
+ "state": "A",
+ "pixels": {
+  "all": 2032000,
+  "allMarked": 340931,
+  "share": 0.1678
+ },
+ "men": {
+  "pixels": 434278,
+  "marked": 24971,
+  "share": 0.0575
+ },
+ "floor": {
+  "cells": 3596,
+  "marked": 34,
+  "share": 0.0095
+ },
+ "machine": {
+  "cells": 1117,
+  "marked": 655,
+  "share": 0.5864
+ },
+ "other": {
+  "cells": 10344,
+  "marked": 2414,
+  "share": 0.2334
+ },
+ "machineMaterials": {
+  "mat.mach.painted_pipe": 104,
+  "mat.mach.iron_cast": 745,
+  "mat.mach.steel_shaft": 134,
+  "mat.mach.belt_leather": 124,
+  "mat.mach.brass": 5,
+  "mat.mach.sheet_steel": 2,
+  "mat.steel_machined": 3
+ }
+}
