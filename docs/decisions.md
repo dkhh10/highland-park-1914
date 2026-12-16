@@ -6538,3 +6538,64 @@ Ruling: settle it against a Cycles path trace of our own scene
 (R004, W04, R111 as control); correct only from that reference;
 if they agree, the floor's level is an input question, not a
 rendering error.
+
+## D165: lamps off by day and roof haze 0.008 per m (historian); the floor's probe specular is about twice a path trace at R004 and gets directional probes (2026-12-16)
+
+**Path-trace reference (light pass 31 part 3; Cycles, our own
+bake scene, 256 spp, two seeds differing under 2 %).** Runtime
+floor specular over path trace: R004 near 2.02, mid 2.43, far
+1.29; W04 2.16, 1.87, 1.27; R111 0.74, 0.50, 0.45 (weak: its
+diffuse also disagrees). Mechanism: the coarse probe cube stores
+cosine-weighted irradiance and the runtime reads it as radiance
+along the lobe. The floor brightening with distance is not an
+error (path trace far/near 1.43 to 1.58). Second error found: the
+line furniture is not in the static floor bake (bake 1.78 to 1.96
+times the path trace beside line B at R111).
+
+**Ruling 1.** Coarse probes are re-baked as SH L2 radiance; the
+specular lobe by zonal convolution, no free constant; judged
+against the path trace, never a plate. Limits: at most 250 kB
+before first view, no new binding or pass. Built on
+`light-pass32`, not yet verified. Two things accepted
+provisionally, to be decided by the path-trace table and crops:
+`max(0)` on SH radiance and irradiance as the physical floor (the
+deconvolved radiance rings: negative in 32 % of directions); and
+the bake record's gate ("SH nearer the bake than the cube it
+replaces"), which the agent changed after seeing its first
+numbers. Fallback if it fails: bake radiance directly, not built.
+
+**Historian (docs/research/air_and_lamps.md, merged).**
+- Lamps by day: off, medium confidence. R001 (daylight time
+  exposure, 1913): bulbs under the domes print 0.26 to 0.30,
+  darker than the air behind (0.38); domes lit from above. S001
+  p.404: Ford's clusters are "night lighting" with a switch each
+  (new buildings, 1914). Period practice: lamps by day on dark
+  days only. Lamp type and wattage of the old shop: not found.
+- Haze: floor 0.003 per m inside the evidence (0.001 to 0.005);
+  roof 0.012 at the upper edge of 0.003 to 0.015, proposal 0.008;
+  both low confidence, resting on an assumed print curve.
+
+**Ruling 2.** `lamps.on` false by day in both states (estimate,
+medium). Needs a lightmap re-bake; queued after light pass 32.
+**Ruling 3.** Roof haze 0.008 per m, floor 0.003; both relabelled
+"estimate, bracketed" (the 0.012 was fitted to plate ratios
+before D082; the new value comes from evidence that uses no
+render of the twin). Queued with ruling 2.
+**Ruling 4.** Layout notes to correct with ruling 2: S001 lamp
+citation is p.401 leaf 426, not p.407; the globe note ("soft
+white balls in R001/R108") is contradicted by measurement;
+`lampsPerDome` 1 against two sockets under R001's nearest dome
+(logged, geometry change only with the re-bake if cheap).
+
+**Logged for D155.** Chapman, Domestic Engineering, May 1913
+(OCR): about 14 ft from floor to the bottom of the trusses in the
+machine shop; the model's girder underside is 10 ft (estimate).
+Which part and which member is unclear. The page images need a
+download (27.3 MB, public domain): asked of Dennis.
+
+**Fixed points.** Rulings 1 to 3 all move the floor. If any
+check:photo point leaves its band the work stops and goes to
+Dennis; no input is biased to keep a point in band.
+
+**Run by me after the historian merge.** Score rows as printed in
+the merge job (check 7 and leakage).
