@@ -1,0 +1,34 @@
+UNIT3 {
+ "no haze | camera 0.3 m": {
+  "combined/expected": 0.9966,
+  "diffdir/expected": null
+ },
+ "no haze | camera 1.5 m": {
+  "combined/expected": 0.9952,
+  "diffdir/expected": null
+ },
+ "no haze | camera 3.0 m": {
+  "combined/expected": 0.9925,
+  "diffdir/expected": null
+ },
+ "no haze | camera 5.0 m": {
+  "combined/expected": 0.9872,
+  "diffdir/expected": null
+ },
+ "haze (light volume-scatter off) | camera 0.3 m": {
+  "combined/expected": 0.9905,
+  "diffdir/expected": null
+ },
+ "haze (light volume-scatter off) | camera 1.5 m": {
+  "combined/expected": 0.987,
+  "diffdir/expected": null
+ },
+ "haze (light volume-scatter off) | camera 3.0 m": {
+  "combined/expected": 0.9821,
+  "diffdir/expected": null
+ },
+ "haze (light volume-scatter off) | camera 5.0 m": {
+  "combined/expected": 0.9708,
+  "diffdir/expected": null
+ }
+}

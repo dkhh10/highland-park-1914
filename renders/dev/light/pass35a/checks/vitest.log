@@ -1,0 +1,15 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'vitest' run
+
+ RUN  v5.1.2 /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/light-pass35a
+
+
+ Test Files  92 passed (92)
+      Tests  906 passed | 4 skipped (910)
+   Start at  21:12:24
+   Duration  22.96s (tests 92%, transform 5%, import 3%)
+
+    Isolate  92 workers spawned · ~175ms startup each (spawn + environment, per file)
+             at least ~2.13s faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0

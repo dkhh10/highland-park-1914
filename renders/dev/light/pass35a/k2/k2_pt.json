@@ -1,0 +1,18 @@
+{
+ "n_band_px": 12008,
+ "I": 2.9811869719917503,
+ "lamp_B": [
+  170.791,
+  42.427,
+  2.438
+ ],
+ "pt_flash_E_over_pi_band_mean": 0.12353889183487145,
+ "pt_flash_diffuse_direct_E_over_pi_band_mean": 0.24362801781717092,
+ "analytic_E_over_pi_same_pixels_mean": 0.17665141164283524,
+ "pt_over_analytic_mean": 0.6993371334311782,
+ "pt_direct_over_analytic_median_px": 1.3871836379237708,
+ "median_lamp_dist_m": 1.69352747480375,
+ "median_cos_lamp": 0.6046762642711803,
+ "rt_white_man_flash_E_over_pi_cloth_mean": 0.21195348137428743,
+ "rt_over_pt_capsule": 1.7156822295087086
+}

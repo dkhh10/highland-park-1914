@@ -1,0 +1,9 @@
+{
+ "pt_capsule_flash_E_over_pi": 0.12353889183487145,
+ "rt_flash_radiance_selected": 0.10496743973128785,
+ "pass34_estimate_albedo": 0.8496712101934087,
+ "n_sel": 5084,
+ "runtime_albedo_ortho_on_selected_px": 0.492676479661877,
+ "runtime_flash_E_over_pi_on_selected_px": 0.2117802727345299,
+ "runtime_E_over_pt_E": 1.71428017192842
+}

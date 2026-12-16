@@ -77,7 +77,7 @@ import { planarFloorUVTransform, validateLightmapMeta, type HazeSpec, type Light
 import { decodeProbeSHHalfs, packSH, sampleAmbientCube, SH_IRRADIANCE_BAND, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { decodeLineProbes, packFaces, sampleLineProbes, type LineProbeGrid, type LineProbeRecord } from "../lighting/lineProbes";
 import { inRoomBox, roomSkyWeight, type RoomLightData } from "./roomLight";
-import { hazeSourceOfCube } from "../lighting/hazeSource";
+import { HAZE_GS_MAX, hazeSourceOfCube } from "../lighting/hazeSource";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
 import { glassFarENode } from "./glassViewNode";
@@ -1781,6 +1781,46 @@ export class Lighting {
   static readonly HAZE_STEPS = 6;
 
   /**
+   * Light pass 35a (D172 item 3): haze source samples taken ALONG the view ray from the coarse SH
+   * grid (three fetches each: bands 0 and 1), at fractions (j + 0.5) / K of the ray; the
+   * integration steps take the source linearly between them (clamped outside). The single knob of
+   * the haze's GPU cost: 0 restores the pass 12 source taken at the lens for every ray.
+   */
+  static readonly HAZE_SRC_SAMPLES = 2;
+
+  /**
+   * Light pass 35a: single-scattering source towards the camera at world point q (vec3 node), from
+   * the coarse SH grid's bands 0 and 1 at q, the same model as hazeSourceOfCube (the lens source):
+   * sphere-mean radiance c0 = L00 Y0, mean light direction along the band-1 vector Y1 (L11, L1-1,
+   * L10) (luminance), asymmetry gs = |band 1| / (3 c0) capped at HAZE_GS_MAX, phase HG(g gs). The
+   * cube's band 1 is (3/2) of its odd half-difference, which is Y1 L1m of the SH (A_1 / pi = 2/3),
+   * so both give the same source where the cube and the SH agree. Fetches: 3 (texels 0 to 2 of
+   * makeSHTexture's packing hold floats 0 to 11 = L00, L1-1, L10, L11, rgb each).
+   */
+  private hazeSourceSH(q: N, view: N, g: number): N {
+    const [nx, ny, nz] = PROBES.dims;
+    const P = PROBES;
+    const u = q.x.div(FT).sub(P.origin_ft.X).div(P.step_ft).add(0.5).div(nx);
+    const v = q.z.negate().div(FT).sub(P.origin_ft.Y).div(P.step_ft).add(0.5).div(ny);
+    const Z = q.y.div(FT);
+    let idx: N = float(0);
+    for (let k = 0; k + 1 < nz; k++) idx = idx.add(clamp(Z.sub(P.Z_ft[k]).div(P.Z_ft[k + 1] - P.Z_ft[k]), 0, 1));
+    const t = [0, 1, 2].map((s) => texture3D(this.probeTex, vec3(u, v, idx.add(s * nz + 0.5).div(7 * nz))) as N);
+    const w = vec3(...REC709_W);
+    const m0 = max(vec3(t[0].x, t[0].y, t[0].z).mul(0.282095), vec3(0));
+    const ly = dot(vec3(t[0].w, t[1].x, t[1].y), w);
+    const lz = dot(vec3(t[1].z, t[1].w, t[2].x), w);
+    const lx = dot(vec3(t[2].y, t[2].z, t[2].w), w);
+    const b = vec3(lx, ly, lz).mul(0.488603);
+    const bl = length(b);
+    const gs = min(bl.div(max(dot(m0, w), 1e-6).mul(3)), HAZE_GS_MAX);
+    const G = gs.mul(g);
+    const cosT = dot(b.div(max(bl, 1e-6)), view);
+    const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(cosT.mul(G).mul(2)), 1e-4), 1.5));
+    return m0.mul(hg);
+  }
+
+  /**
    * Fog node for scene.fogNode (lit.ts header): single scattering in the height haze of
    * shop_se.json `haze`, integrated along the view ray. Extinction sigma(y) rises from the floor
    * to the roof value (heightFalloff) and stops above top_ft; scattering = singleScatterAlbedo x
@@ -1810,20 +1850,38 @@ export class Lighting {
       return v;
     };
     const n = Lighting.HAZE_STEPS;
-    const node = Fn(() => {
+    const K = Lighting.HAZE_SRC_SAMPLES;
+    const node = Fn((builder: { material?: THREE.Material | null }) => {
       const p = positionWorld;
       const c = cameraPosition;
       const ray = p.sub(c);
       const d = length(ray);
       const view = ray.div(max(d, 1e-4));
-      // Light arriving from d_k travels along -d_k; towards the camera is -view: cos = d_k . view.
-      // HG (normalised to 4 pi) with the level's G = g x gs; constant along the ray.
-      const S = this.uHazeC0.map((c0, k) => {
-        const G = this.uHazeG[k] as N;
-        const cosT = dot(this.uHazeDir[k] as N, view);
-        const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(cosT.mul(G).mul(2)), 1e-4), 1.5));
-        return (c0 as N).mul(hg);
-      });
+      // Light pass 35a: the source sampled along the ray from the coarse SH grid (hazeSourceSH), on
+      // shop materials when the grid is SH; a room's materials (userData.hpRoom) keep the source at
+      // the lens, which update() takes from the room's grid while the camera is in it.
+      const along = K > 0 && this.probeSH && !(builder.material?.userData as { hpRoom?: unknown } | undefined)?.hpRoom;
+      let srcAt: (i: number, yft: N) => N;
+      if (along) {
+        const A = Array.from({ length: K }, (_, j) => this.hazeSourceSH(c.add(ray.mul((j + 0.5) / K)), view, hz.anisotropy_g));
+        srcAt = (i) => {
+          // step fraction s = (i + 0.5) / n against the sample fractions (j + 0.5) / K: a constant weight per step
+          const x = Math.min(Math.max(((i + 0.5) / n) * K - 0.5, 0), K - 1);
+          const j0 = Math.min(Math.floor(x), K - 1);
+          const f = x - j0;
+          return f > 1e-6 && j0 + 1 < K ? mix(A[j0], A[j0 + 1], f) : A[j0];
+        };
+      } else {
+        // Light arriving from d_k travels along -d_k; towards the camera is -view: cos = d_k . view.
+        // HG (normalised to 4 pi) with the level's G = g x gs; constant along the ray.
+        const S = this.uHazeC0.map((c0, k) => {
+          const G = this.uHazeG[k] as N;
+          const cosT = dot(this.uHazeDir[k] as N, view);
+          const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(cosT.mul(G).mul(2)), 1e-4), 1.5));
+          return (c0 as N).mul(hg);
+        });
+        srcAt = (_i, yft) => level(S, yft);
+      }
       const dt = d.div(n);
       let tau: N = float(0);
       let Lin: N = vec3(0);
@@ -1831,7 +1889,7 @@ export class Lighting {
         const y = c.y.add(ray.y.mul((i + 0.5) / n));
         const sg = sigma(y);
         const yft = y.div(FT);
-        const src = level(S, yft);
+        const src = srcAt(i, yft);
         const half = sg.mul(dt).mul(0.5);
         Lin = Lin.add(src.mul(sg.mul(hz.singleScatterAlbedo).mul(dt)).mul(exp(tau.add(half).negate())));
         tau = tau.add(sg.mul(dt));
