@@ -320,6 +320,20 @@ for view in VIEWS:
         rows["nearest man shirt"] = sh
     R["bands"] = rows
     res[view] = R
+    # side by side: path trace printed | runtime (bare) printed, same chain, no grain or blur
+    pimg = os.environ.get("CMP34_PAIRS")
+    if pimg:
+        def blur3(a, k=1):
+            c_ = np.cumsum(np.cumsum(np.pad(a, ((k + 1, k), (k + 1, k)), mode="edge"), 0), 1)
+            n_ = 2 * k + 1
+            return (c_[n_:, n_:] - c_[:-n_, n_:] - c_[n_:, :-n_] + c_[:-n_, :-n_]) / n_ ** 2
+        sbs = np.concatenate([blur3(v_pt), np.ones((h, 4)), v_rt], 1)
+        sbs = (np.clip(sbs, 0, 1) * 255).astype(np.uint8)
+        fn = os.path.join(pimg, f"{view}_pathtrace_vs_runtime_print.png")
+        o_ = oiio.ImageOutput.create(fn)
+        o_.open(fn, oiio.ImageSpec(sbs.shape[1], sbs.shape[0], 1, "uint8"))
+        o_.write_image(np.ascontiguousarray(sbs[..., None]))
+        o_.close()
     print(f"\n== {view}: exposure PT {i_pt['exposure']:.2f} ({i_pt['rule']}, p5 {i_pt['p5']:.3e}) | RT bare {i_rt['exposure']:.2f} (p5 {i_rt['p5']:.3e})"
           + (f" | RT men {R['chain']['runtime_men']['exposure']:.2f}" if 'runtime_men' in R['chain'] else "")
           + f" | RT actual {ph_info.get('exposure', float('nan')):.2f} ({ph_info.get('rule')}) | flashE RT {fE_rt:.5f} PT {fE_pt:.5f}")
