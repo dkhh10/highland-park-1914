@@ -1,0 +1,15 @@
+explore1 start 2026-12-16T13:52:42Z pid=61807
+server pid 61811
+cool wait 0x5s level 0
+run 1 on rc=0 {"url":"http://127.0.0.1:5490/","tier":"high","rend":"webgpu","extra":"","backend":"webgpu","pixelRatio":null,"before":{"therm":0,"freeMB":70,"swapMB":5841,"load1":2.7},"start":{"therm":0,"freeMB":111,"swapMB":5841,"load1":2.75},"end":{"therm":0,"freeMB":307,"swapMB":5841,"load1":2.56},"frames":756,"medianMs":12.2,"meanMs":15.89,"meanUnder40Ms":14.81,"p10Ms":6.9,"p90Ms":28.7,"p99Ms":62.9,"maxMs":1
+cool wait 0x5s level 0
+run 2 off rc=0 {"url":"http://127.0.0.1:5490/","tier":"high","rend":"webgpu","extra":"&diag=perf&gtao=0","backend":"webgpu","pixelRatio":null,"before":{"therm":0,"freeMB":3307,"swapMB":5841,"load1":2.56},"start":{"therm":0,"freeMB":158,"swapMB":5841,"load1":2.6},"end":{"therm":0,"freeMB":994,"swapMB":5841,"load1":2.67},"frames":890,"medianMs":12.2,"meanMs":13.5,"meanUnder40Ms":13.03,"p10Ms":5.8,"p90Ms":26.5,"p99
+cool wait 0x5s level 0
+run 3 on rc=0 {"url":"http://127.0.0.1:5490/","tier":"high","rend":"webgpu","extra":"","backend":"webgpu","pixelRatio":null,"before":{"therm":0,"freeMB":3969,"swapMB":5841,"load1":2.61},"start":{"therm":0,"freeMB":678,"swapMB":5841,"load1":2.72},"end":{"therm":0,"freeMB":199,"swapMB":5841,"load1":2.99},"frames":753,"medianMs":12.3,"meanMs":15.97,"meanUnder40Ms":15.03,"p10Ms":7.1,"p90Ms":28.7,"p99Ms":47.2,"maxMs
+cool wait 0x5s level 0
+run 4 off rc=0 {"url":"http://127.0.0.1:5490/","tier":"high","rend":"webgpu","extra":"&diag=perf&gtao=0","backend":"webgpu","pixelRatio":null,"before":{"therm":0,"freeMB":3458,"swapMB":5841,"load1":2.99},"start":{"therm":0,"freeMB":116,"swapMB":5841,"load1":3.07},"end":{"therm":0,"freeMB":460,"swapMB":5841,"load1":3.14},"frames":893,"medianMs":12.2,"meanMs":13.46,"meanUnder40Ms":13.13,"p10Ms":6.1,"p90Ms":26.5,"p
+cool wait 0x5s level 0
+run 5 on rc=0 {"url":"http://127.0.0.1:5490/","tier":"high","rend":"webgpu","extra":"","backend":"webgpu","pixelRatio":null,"before":{"therm":0,"freeMB":3490,"swapMB":5841,"load1":3.77},"start":{"therm":0,"freeMB":358,"swapMB":5841,"load1":3.79},"end":{"therm":0,"freeMB":528,"swapMB":5841,"load1":3.67},"frames":755,"medianMs":12.5,"meanMs":15.92,"meanUnder40Ms":14.99,"p10Ms":7.3,"p90Ms":28.9,"p99Ms":52.4,"maxMs
+cool wait 0x5s level 0
+run 6 off rc=0 {"url":"http://127.0.0.1:5490/","tier":"high","rend":"webgpu","extra":"&diag=perf&gtao=0","backend":"webgpu","pixelRatio":null,"before":{"therm":0,"freeMB":3605,"swapMB":5841,"load1":3.67},"start":{"therm":0,"freeMB":152,"swapMB":5841,"load1":3.86},"end":{"therm":0,"freeMB":85,"swapMB":5841,"load1":4.04},"frames":867,"medianMs":12.5,"meanMs":13.85,"meanUnder40Ms":13.49,"p10Ms":5.1,"p90Ms":27.8,"p9
+exit 0

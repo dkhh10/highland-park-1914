@@ -122,6 +122,7 @@ SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_c
           "prop.bg.work_slide", "prop.bg.sort_shelves", "prop.bg.wip.pr_stand"}
 SMOOTH_DEG = 40.0
 SMOOTH.add("prop.bg.cloth_draped")   # machinery pass 26: the draped cloth shell (its 90-deg edges stay sharp)
+SMOOTH.update({"prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"})   # machinery pass 33 (12-sided can at 30 deg: smooth)
 
 
 for _k, _v in EXTRA_MATS.items():   # this process only: build_env's table gains the workpiece materials
@@ -2082,6 +2083,143 @@ def wip_pr_stand(lod):
     return mb
 
 
+# Machinery pass 33 (QA round 17: "benches sparse against the plates' clutter", "the near strip at R111 bare").
+# Two small dressing pieces in the materials the bench pieces already use (no new material, no new program), probe-lit
+# and fetched after the first view. What and why (docs/research/mach_pass33.md source table):
+#  - loose small parts lying on a surface: S001 p.197 (piston pins, rod bolts and nuts; drop-forged rods), S001 p.106
+#    ("the rods come to the bench by themselves"), R112 (S001 p.107 lower: assemblies "among loose parts"), R110
+#    (rods lying on the bench); on the floor: R001 (S107: "small washers or nuts and a rod lie on the boards") and
+#    hist_r18 item 8 (litter on the floor in 5 of 17 views). Counts and poses estimates.
+#  - an open sheet-iron can of small parts: S001 p.272 (pieces moved "in a box or can"), hist_r18 item 3 (R110:
+#    "pistons in cans") and photo_index R111 ("parts boxes on the bench"). What is in a can (pins, nuts, bolts) and its
+#    size are estimates.
+LITTER = {"seed": 3301}
+
+
+def _nut(mb, c, ang):
+    """A hex nut lying flat (rod-cap nut, S001 p.197; 0.42 in across, estimate). Small-parts material."""
+    cyl_axis(mb, Vector((c.x, c.y, c.z)), Vector((c.x, c.y, c.z + 0.26 * IN)), 0.24 * IN, 6, CI_MACH)
+
+
+def _bolt(mb, c, ang):
+    """A rod-cap bolt lying on the surface (S001 p.197), 1.9 in, with its head; estimate."""
+    u = Vector((math.cos(ang), math.sin(ang), 0.0))
+    r = 0.15 * IN
+    cc = Vector((c.x, c.y, c.z + 0.26 * IN))
+    cyl_axis(mb, cc - u * 0.8 * IN, cc + u * 1.1 * IN, r, 6, CI_MACH)
+    cyl_axis(mb, cc - u * 1.05 * IN, cc - u * 0.8 * IN, 0.26 * IN, 6, CI_MACH)
+
+
+def wip_litter(lod):
+    """prop.bg.wip.litter (machinery pass 33): loose small parts lying on a bench top, a low shelf or the floor: two
+    loose connecting rods, three piston pins, five cap nuts, two cap bolts and an open wrench, spread over about
+    1.2 x 0.5 ft, all flat (top under 0.12 ft). Forging material for rods and wrench, the small-parts alias for pins,
+    nuts and bolts (the two materials of the bench pieces). Origin: the surface under the patch centre. lod0 = lod1
+    (the layer never draws lod0); lod2 one thin slab."""
+    mb = MB()
+    if lod == 2:
+        mb.box(-0.55, 0.55, -0.22, 0.22, 0.0, 0.06, CI_RAW, skip=("-z",))
+        return mb
+    rng = random.Random(LITTER["seed"])
+    flat_z = P["big_w"] / 2 * IN
+    for k in range(2):                                       # two rods, mostly along the patch
+        ang = math.radians(rng.uniform(-15, 15) + (180 if k else 0))
+        d = Vector((math.cos(ang), math.sin(ang), 0.0))
+        S = Vector(((-0.1 if k else 0.1) + rng.uniform(-0.06, 0.06), (0.1 if k else -0.1) + rng.uniform(-0.03, 0.03), flat_z)) - d * 0.35
+        _loose_rod(mb, S, d)
+    for k in range(3):
+        _pin(mb, Vector((rng.uniform(-0.48, 0.48), rng.uniform(-0.18, 0.18), 0.0)), rng.uniform(0, math.pi))
+    for k in range(5):
+        _nut(mb, Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.2, 0.2), 0.0)), 0.0)
+    for k in range(2):
+        _bolt(mb, Vector((rng.uniform(-0.45, 0.45), rng.uniform(-0.17, 0.17), 0.0)), rng.uniform(0, math.pi))
+    _wrench(mb, Vector((rng.uniform(-0.25, 0.25), rng.choice((-0.17, 0.17)), 0.0)), math.radians(rng.choice((0, 180)) + rng.uniform(-12, 12)))
+    return mb
+
+
+# Machinery pass 33 (QA round 17: "the pale chute pieces at R110"). Measured on main at R110 (photo mode, albedo debug
+# output, renders/dev/mach/pass33): the slide's trough is the palest surface on the bench (albedo grey about 130-142
+# against the bench top's 65), because pass 13 drew it in the machined-steel slot ("worn bright"), and its six pistons
+# are six-sided drums at lod1 whose flat, hard-edged end caps face the camera and its flash squarely (the background
+# layer draws lod1 nearest). The bake is present and verified for both slides; it is not the cause. The source names
+# the trough's material: S001 p.110, work-slides are "usually inclined sheet-iron troughs" -> the black-sheet slot
+# (mat.mach.sheet_steel, "trough linings"). The baked file cannot change (the background bake is all or nothing on
+# its asset hashes), so the corrected slide is a new, probe-lit asset with the same form, the same footprint and the
+# same seeded pieces as work_slide's lod0 (lying assemblies with their rods), the pistons twelve-sided and smooth.
+# The "worn bright" bottom of pass 13 had no source and is not kept.
+SLIDE_SHEET_N = 12
+
+
+def _pr_lying_n(mb, c, psi, swing_deg, rng, n):
+    """_pr_lying with an n-sided piston (smooth-shaded at 30 deg for n = 12) and a six-sided big-end eye."""
+    R, PL = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    a = Vector((math.cos(psi), math.sin(psi), 0.0))
+    cz = Vector((c.x, c.y, c.z + R))
+    base = cz - a * PL / 2
+    revolve(mb, tuple(base), tuple(a), [(0, 0), (R, 0), (R, PL), (0, PL)], n, CI_MACH)
+    pc = base + a * (PL - P["pin_t"] * IN)
+    sw = math.radians(swing_deg)
+    h = Vector((-a.x * math.cos(sw) + a.y * math.sin(sw), -a.y * math.cos(sw) - a.x * math.sin(sw), 0.0))
+    drop = (R - P["big_w"] / 2 * IN) / (P["rod_cc"] * IN)
+    d = (h + Vector((0, 0, -drop))).normalized()
+    _group_rod(mb, pc, d, Vector((0, 0, 1)), PR_EN)
+
+
+def work_slide_sheet(lod):
+    """prop.bg.work_slide_sheet (machinery pass 33): prop.bg.work_slide in black sheet iron (S001 p.110: "usually
+    inclined sheet-iron troughs"), posts with it, and its six assemblies lying in it as at work_slide's lod0 (same
+    seed and places) with twelve-sided smooth pistons at lod0 and lod1. Three materials as before (sheet, machined
+    small parts, forging). Origin and form as work_slide. lod2 one slab."""
+    L, w, lip, t = SLIDE["L"] / 2, SLIDE["w"] / 2, SLIDE["lip"], SLIDE["t"]
+    zl, zh = SLIDE["z_lo"], SLIDE["z_hi"]
+    mb = MB()
+    if lod == 2:
+        mb.beam(Vector((-L, 0, zl)), Vector((L, 0, zh)), w * 2 + 2 * t, lip, SHEET, up=(0, 0, 1))
+        return mb
+    a, b = Vector((-L, 0, zl)), Vector((L, 0, zh))
+    mb.beam(a, b, w * 2 + 2 * t, t, SHEET, up=(0, 0, 1))
+    for sg in (-1, 1):
+        mb.beam(a + Vector((0, sg * (w + t / 2), lip / 2)), b + Vector((0, sg * (w + t / 2), lip / 2)), t, lip, SHEET, up=(0, 0, 1))
+    for x in (-L + 0.4, 0.0, L - 0.4):
+        z = zl + (zh - zl) * (x + L) / (2 * L)
+        vcyl(mb, x, 0.0, 0.0, z - t / 2, 0.045, 6, SHEET)
+        mb.box(x - 0.12, x + 0.12, -0.12, 0.12, 0.0, 0.02, SHEET)
+    rng = random.Random(1301)                                                  # as work_slide lod0
+    for x in (-L + 0.5, -L + 1.6, -0.9, 0.3, 1.5, L - 1.2):
+        z = zl + (zh - zl) * (x + L) / (2 * L) + t / 2
+        _pr_lying_n(mb, Vector((x, 0.0, z)), math.radians(rng.choice((0, 180)) + rng.uniform(-4, 4)), rng.uniform(-6, 6), rng, SLIDE_SHEET_N)
+    return mb
+
+
+CAN = {"r": 0.27, "h": 0.5, "t": 0.012, "fill": 0.42, "n": {0: 12, 1: 12}, "seed": 3302}
+
+
+def can_parts(lod):
+    """prop.bg.can_parts (machinery pass 33): an open sheet-iron can of small parts (S001 p.272: pieces moved "in a
+    box or can"; hist_r18: R110 "pistons in cans"), 6.5 in across and 6 in high (estimate), filled to about 5 in with
+    pins, nuts and bolts (a heap of small machined pieces, estimate). Black sheet (mat.mach.sheet_steel, the slot of
+    the trough linings) and the small-parts alias. Origin: the surface under the can's centre. lod2 a box."""
+    r, h, t, f = CAN["r"], CAN["h"], CAN["t"], CAN["fill"]
+    mb = MB()
+    if lod == 2:
+        mb.box(-r, r, -r, r, 0.0, h, SHEET, skip=("-z",))
+        return mb
+    n = CAN["n"][lod]
+    tube(mb, Vector((0, 0, 0)), Vector((0, 0, h)), r, r - t, n, SHEET)
+    cyl_axis(mb, Vector((0, 0, 0)), Vector((0, 0, f - 0.04)), r - t, n, CI_MACH)        # the fill (closed body)
+    rng = random.Random(CAN["seed"])
+    for k in range(7):                                                                  # pieces on top of the fill
+        a, q = rng.uniform(0, 2 * math.pi), rng.uniform(0, r - t - 0.06)
+        c = Vector((q * math.cos(a), q * math.sin(a), f - 0.04))
+        if k % 3 == 0:
+            _pin(mb, c, rng.uniform(0, math.pi))
+        elif k % 3 == 1:
+            _nut(mb, c, 0.0)
+        else:
+            _bolt(mb, c, rng.uniform(0, math.pi))
+    return mb
+
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -2124,6 +2262,9 @@ ASSETS = {
     "mach.bg.pipe_column": pipe_column,
     "prop.bg.rack_flywheel_fill": rack_flywheel_fill,
     "prop.bg.wip.pr_stand": wip_pr_stand,
+    "prop.bg.wip.litter": wip_litter,
+    "prop.bg.can_parts": can_parts,
+    "prop.bg.work_slide_sheet": work_slide_sheet,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -2148,7 +2289,8 @@ SOCKETS = {
 # clearance checks; measured from lod0 below and written to the build report.
 STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.pr_pile": "B", "prop.bg.line_pipe_27": "A",
          "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B", "prop.bg.cloth_draped": "A",
-         "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B", "prop.bg.rack_flywheel_fill": "B"}
+         "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B", "prop.bg.rack_flywheel_fill": "B",
+         "prop.bg.work_slide_sheet": "B"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
     "mach.bg.drill_press": ["R001", "R113", "R118"],
@@ -2191,6 +2333,9 @@ PHOTOS = {
     "mach.bg.pipe_column": ["R004"],
     "prop.bg.rack_flywheel_fill": ["R004"],
     "prop.bg.wip.pr_stand": ["R110", "R111", "R112"],
+    "prop.bg.wip.litter": ["R110", "R112", "R001"],
+    "prop.bg.can_parts": ["R110", "R111"],
+    "prop.bg.work_slide_sheet": ["R112", "R111", "R110"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,

@@ -95,3 +95,51 @@ only for the scored build or a build-identical one (docs/interfaces/scorer.md, "
   is labelled informative and is not a phone measurement.
 - `npx tsx scorer/ui/perf_run_smoke.ts` checks that the mode runs to the end on localhost (in a phone-sized headless Chrome). It
   is a smoke test, not a measurement.
+
+## WebGPU on the phone: the HTTPS run (added 2026-12-16, D171 E)
+
+The round 17 phone record (`docs/qa/phone/round-17.phone.json`) says `low/webgl2`. The page was served over plain
+`http://<lan-ip>`, which is not a secure context, so the browser hides `navigator.gpu` and the app falls back to WebGL2. To
+measure the WebGPU backend on the phone, serve the same bundle over HTTPS on the LAN. Nothing is downloaded or installed: the
+certificate is made by macOS's own `/usr/bin/openssl`, and no Mac setting or keychain is changed.
+
+Measured on the Mac (headless Chrome, `renders/dev/fe/d171/scripts/secure_probe.ts`, results in
+`renders/dev/fe/d171/results/secure/`): `http://<lan-ip>` gives a page that is not a secure context, no `navigator.gpu`,
+backend `webgl2`; `https://<lan-ip>` with this certificate gives a secure context, `navigator.gpu` present, backend `webgpu`.
+This has **not** yet been tried on a phone.
+
+### On the Mac (from the repository root)
+
+```sh
+git status --short              # must print nothing for tracked files, or the code's commit gets a trailing "+" and does not count
+npm run build:ui
+sh renders/dev/fe/d171/scripts/https_preview.sh
+```
+
+The last command finds the Wi-Fi address (`ipconfig getifaddr en0`), makes a self-signed certificate for that address the
+first time (in `build/tls/<ip>/`, which git ignores), prints the URL, and serves `dist/ui/` over HTTPS on port 4443 until
+Ctrl-C. To give the address or port yourself: `sh renders/dev/fe/d171/scripts/https_preview.sh 192.168.1.23 4443`.
+If the Wi-Fi address changes, a new certificate is made for the new address.
+
+### On the phone (Safari)
+
+1. Join the same Wi-Fi as the Mac.
+2. Open the printed URL, for example `https://192.168.1.23:4443/?perf=1`. Type `https://` in full.
+3. Safari says "This Connection Is Not Private". This is expected: the certificate is self-signed. Tap **Show Details**, then
+   **visit this website**, then **Visit Website** in the confirmation. The page loads.
+4. The run is the same as above. When the box with the code appears, check that the code says `/webgpu` after the tier
+   (for example `low/webgpu`). Copy the code and the device line as before and record them with `npm run phone:record`.
+5. If the code still says `webgl2`: note it and send the code anyway. Possible causes, in order: the page was opened over
+   `http://`; Safari did not treat the tapped-through page as a secure context; WebGPU is turned off in Settings > Apps >
+   Safari > Advanced > Feature Flags. Do not change any phone setting to force it without asking; report what you saw.
+
+Fallback, only if step 3 does not give `webgpu` and you decide it is worth a phone setting: the certificate file
+`build/tls/<ip>/cert.cer` can be AirDropped to the phone and installed as a profile (Settings > Profile Downloaded > Install,
+then Settings > General > About > Certificate Trust Settings > turn on full trust for "Highland Park preview <ip>"). This
+changes a trust setting on the phone. Remove the profile after the run (Settings > General > VPN & Device Management).
+
+### What the record means
+
+A `low/webgpu` record and a `low/webgl2` record are different runs of the same build and tier; label which one a QA round uses.
+Check 6's reduced-tier budget does not depend on the backend. Stop the server with Ctrl-C when done; it serves only while the
+command runs.

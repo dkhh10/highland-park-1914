@@ -1,0 +1,15 @@
+chain_main start 2026-12-16T14:13:06Z pid=92107 parts=d B=B1
+servers A=92112 B=92114 Bnosh=
+  cool wait 12x5s level 2
+d1 A start 14:14:11 therm=2 freeMB=2619 swapMB=6394.44 load=15.32 chromeGpu=1 blender=1
+d1 A end 14:14:27 rc=0 therm=2 freeMB=4120 swapMB=6370.44 load=13.99 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+d2 B start 14:15:27 therm=1 freeMB=236 swapMB=6370.44 load=11.26 chromeGpu=1 blender=1
+d2 B end 14:15:42 rc=0 therm=2 freeMB=3528 swapMB=6370.44 load=10.46 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+d3 A start 14:16:43 therm=1 freeMB=4146 swapMB=6362.44 load=10.79 chromeGpu=1 blender=1
+d3 A end 14:16:57 rc=0 therm=1 freeMB=3720 swapMB=6362.44 load=11.34 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+d4 B start 14:17:57 therm=1 freeMB=242 swapMB=6362.44 load=7.04 chromeGpu=2 blender=0
+d4 B end 14:18:12 rc=0 therm=2 freeMB=3131 swapMB=6362.44 load=6.73 chromeGpu=2 blender=0
+exit 0

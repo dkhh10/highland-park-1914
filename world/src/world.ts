@@ -924,10 +924,15 @@ export class World {
   occStats: Record<string, { n: number; rMax: number; yMax: number }> | null = null;
   private static readonly occAssetCache = new WeakMap<object, AssetSphere[]>();
 
+  /** D171 1a: drawing-buffer ratio: the tier's pixelRatio, times liveScale unless the view is frozen (render=1). */
+  private applyPixelRatio(): void {
+    this.renderer.setPixelRatio(this.settings.pixelRatio * (this.post.frozen ? 1 : this.settings.liveScale));
+  }
+
   applyTier(tier: Tier): void {
     this.tier = tier;
     this.settings = tierSettings(tier);
-    this.renderer.setPixelRatio(this.settings.pixelRatio);
+    this.applyPixelRatio();
     // One near-field key light casts (high, medium; lit.ts); the bake and the probes carry the rest.
     this.renderer.shadowMap.enabled = this.settings.keyShadowM > 0;
     this.lit.setTier(tier, this.settings.keyShadowM, this.settings.shadowMapSize);
@@ -2332,6 +2337,7 @@ export class World {
   freezePhotoGrain(seed = 0): void {
     void seed;
     this.post.frozen = true;
+    this.applyPixelRatio(); // D171: frozen renders at the tier's full pixelRatio (no live scale)
     this.post.seed.value = this.post.C.grainSeed;
   }
 

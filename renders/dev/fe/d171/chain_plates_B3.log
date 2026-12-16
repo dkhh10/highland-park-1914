@@ -1,0 +1,9 @@
+chain_plates start 2026-12-16T14:43:35Z pid=30184
+render A -> before start 14:43:40
+render A -> before end 14:44:27 rc=0
+render B -> after start 14:44:27
+render B -> after end 14:45:21 rc=0
+render A -> before2 start 14:45:21
+render A -> before2 end 14:46:14 rc=0
+pairdiff rc=0
+exit 0

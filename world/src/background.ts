@@ -10,7 +10,8 @@
 // the platform truck: no UV2) and every placement of a rejected bake take the probes.
 
 import * as THREE from "three/webgpu";
-import backgroundRaw from "../layout/background_se.json";
+// D171 second part B: the layout file without the late assets' placements (bundled); those are fetched in loadLate().
+import backgroundRaw, { lateUrl } from "virtual:hp-background-layout";
 import { loadAsset, type LoadedAsset } from "./assets";
 import { CulledInstances, type InstanceOpts } from "./instancing";
 import { BG_BAKE, type Lighting } from "./lit/lit";
@@ -18,6 +19,7 @@ import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 import { bgJitter } from "./bgJitter";
+import { BG_LATE_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
 
 export type BgState = "A" | "B" | "AB";
 
@@ -77,7 +79,26 @@ export interface BackgroundFile {
   men: BgMan[];
 }
 
+/**
+ * The layer as bundled: world/layout/background_se.json WITHOUT the placements of BG_LATE_ASSETS, the groups
+ * only they use and those assets' entries (ui/build/background_split_plugin.ts). loadLate() fetches that part.
+ */
 export const BACKGROUND = backgroundRaw as unknown as BackgroundFile;
+type LatePart = Pick<BackgroundFile, "placements" | "groups" | "assets">;
+/** Placements of BG_LATE_ASSETS, filled by loadLate() (empty until then). */
+const LATE_PLACEMENTS: BgPlacement[] = [];
+
+/** Fetches the late part (the plugin's emitted JSON); a failure is an error and draws none of it. */
+async function fetchLatePart(errors: string[]): Promise<LatePart> {
+  try {
+    const r = await fetch(lateUrl);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return (await r.json()) as LatePart;
+  } catch (e) {
+    errors.push(`background: late part (${lateUrl}) not loaded: ${(e as Error).message}`);
+    return { placements: [], groups: [], assets: [] };
+  }
+}
 
 /** What the inspector shows for a layer item (a placement or a man): provenance only, no live figures. */
 export interface BgItemInfo {
@@ -103,7 +124,7 @@ function assetName(id: string): string {
 }
 
 export function backgroundItem(id: string): BgItemInfo | null {
-  const p = BACKGROUND.placements.find((x) => x.id === id);
+  const p = BACKGROUND.placements.find((x) => x.id === id) ?? LATE_PLACEMENTS.find((x) => x.id === id);
   if (p) {
     const a = assetsById.get(p.asset);
     return { id, kind: "placement", name: assetName(p.asset), asset: p.asset, state: p.state, photo: p.photo, confidence: p.confidence, group: groupsById.get(p.group) ?? null, note: p.note ?? a?.note ?? null, clip: null };
@@ -146,16 +167,7 @@ export interface BackgroundResult {
   readonly lateSettled: boolean;
 }
 
-/**
- * Machinery pass 29 (QA round 15 N5 and N10 item 4: background assets added in passes 27 and 28 were fetched before
- * the first view): assets of the layer fetched only after the first view is shown (World FIRST_VIEW_GATE "bglate").
- * Their placements are probe-lit (none is in the background bake record) and drawn once loaded.
- * Machinery pass 30: the north-west drop (mach.bg.pipe_r112_drop) is taken out (D152's exit condition, QA round 16);
- * the south-east cap stays late: moved into the first-view list it would add its file to the bytes before the first view.
- * Machinery pass 31 (D161): the north-west end piece (cap and strap) loads late with the cap, for the same reason.
- * Machinery pass 32 (QA round 16 N3): the standing runs on the piston benches (prop.bg.wip.pr_stand) load late too.
- */
-export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand"]);
+export { BG_LATE_ASSETS } from "./bgLate";
 
 function hash01(s: string): number {
   let h = 2166136261;
@@ -180,8 +192,9 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   // Does the bg atlas belong to these files? Decided before any material is bound.
   let bakedOn = false;
   if (lit && BG_BAKE) {
-    const hashes: Record<string, string | null> = {};
-    for (const id of Object.keys(BG_BAKE.assets)) hashes[id] = (A[id] ?? (await loadAsset(id, errors)))?.sha256 ?? null;
+    // D171 1d: late ids take their recorded hash here (never fetched before the first view);
+    // loadLate() checks the real one and draws a mismatched asset by the probes.
+    const hashes = await hashesBeforeFirstView(BG_BAKE.assets, BG_LATE_ASSETS, async (id) => (A[id] ?? (await loadAsset(id, errors)))?.sha256 ?? null);
     const r = lit.verifyBackground(hashes);
     bakedOn = r.status !== "rejected";
     if (!bakedOn) gaps.push(`lighting: background layer lit by the probes: ${r.reasons.join("; ")}`);
@@ -197,6 +210,8 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   const sets: BackgroundResult["sets"] = [];
   const count: Record<BgState, number> = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
+  /** Late assets whose loaded file is not the baked one (loadLate): drawn by the probes. */
+  const probeOnly = new Set<string>();
   // One culled set per (state tag, asset), split by baked or not; called for the layer and again for BG_LATE_ASSETS.
   const addSets = (placements: readonly BgPlacement[]) => {
     for (const tag of ["AB", "A", "B"] as const) {
@@ -209,9 +224,10 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
           continue;
         }
         // Split by baked or not: one material per set (the bg-atlas variant needs a lightmapST per instance).
-        const withST = bakedOpts ? list.filter((p) => BG_BAKE!.placements[p.id]?.asset === p.asset) : [];
-        const without = list.filter((p) => !withST.includes(p));
-        const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts, ".lm"], [without, { pick: "background" }, ""]];
+        const { withST, without } = splitBaked(list, !!bakedOpts, BG_BAKE?.placements ?? {}, probeOnly);
+        // D171 C: BG_NO_SHADOW_ASSETS cast no key shadow (castShadow undefined lets CulledInstances decide by height).
+        const noCast = BG_NO_SHADOW_ASSETS.has(id) ? { castShadow: false } : {};
+        const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts && { ...bakedOpts, ...noCast }, ".lm"], [without, { pick: "background", ...noCast }, ""]];
         for (const [part, opts, suffix] of parts) {
           if (!part.length || !opts) continue;
           const set = new CulledInstances(a, parent, `bg.${tag}.${id}${suffix}`, opts);
@@ -224,7 +240,7 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
       }
     }
   };
-  addSets(BACKGROUND.placements.filter((p) => !BG_LATE_ASSETS.has(p.asset)));
+  addSets(BACKGROUND.placements);
   const men = BACKGROUND.men.map((x) => {
     // crowd r07 (QA round 07: bench men evenly spaced, all square to the bench): a seeded shift
     // along the row (perpendicular to his facing; bench rows +-BG_ROW_JITTER_M, other groups
@@ -250,12 +266,25 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     sets, men, instances: count, baked,
     loadLate() {
       late ??= (async () => {
-        const lateIds = [...BG_LATE_ASSETS].filter((id) => BACKGROUND.placements.some((p) => p.asset === id));
+        const part = await fetchLatePart(errors);
+        const placements = part.placements.filter((p) => BG_LATE_ASSETS.has(p.asset));
+        LATE_PLACEMENTS.push(...placements);
+        for (const g of part.groups) groupsById.set(g.id, g);
+        for (const a of part.assets) assetsById.set(a.id, a);
+        const lateIds = [...new Set(placements.map((p) => p.asset))];
         const got = await Promise.all(lateIds.map((id) => loadAsset(id, errors)));
         lateIds.forEach((id, k) => {
           if (got[k]) A[id] = got[k]!;
         });
-        addSets(BACKGROUND.placements.filter((p) => BG_LATE_ASSETS.has(p.asset)));
+        if (bakedOpts && BG_BAKE) {
+          const chk = checkLateHashes(BG_BAKE.assets, Object.fromEntries(lateIds.map((id, k) => [id, got[k]?.sha256 ?? null])));
+          for (const id of chk.mismatched) probeOnly.add(id);
+          for (const g of chk.gaps) {
+            gaps.push(g);
+            console.warn(`[lighting] ${g}`);
+          }
+        }
+        addSets(placements);
         apply();
       })().finally(() => {
         lateSettled = true;

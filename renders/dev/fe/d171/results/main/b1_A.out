@@ -1,0 +1,48 @@
+[
+ {
+  "load": 1,
+  "readyToTour": {
+   "frames": 2,
+   "links": 1,
+   "firstUse": 5,
+   "uploads": 11,
+   "texFirst": 11
+  },
+  "tour": {
+   "frames": 818,
+   "links": 30,
+   "compiles": 38,
+   "firstUse": 34,
+   "uploads": 13,
+   "uploadBytes": 171919616,
+   "texFirst": 8,
+   "syncMs": 5089.8,
+   "first250": {
+    "links": 30,
+    "firstUse": 34,
+    "uploads": 13,
+    "texFirst": 8
+   },
+   "maxMs": 2066.6,
+   "low1Fps": 1.5,
+   "over25": 65,
+   "over100": 16,
+   "longWithFirstUse": 16,
+   "longWithUpload": 8,
+   "longWithNeither": 44
+  },
+  "warmAtReady": {
+   "ms": 4976,
+   "timedOut": true,
+   "objects": 283,
+   "roomWaitMs": 4330
+  },
+  "buildCap": {
+   "built": 11,
+   "skipped": 72,
+   "forced": 0,
+   "maxBuildMs": 35
+  },
+  "loadStageAtTour": "streaming"
+ }
+]
