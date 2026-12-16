@@ -7116,3 +7116,72 @@ comparison only (D082); no input moves because of it.
 7. Download requests D6 (S334, NIST 1922 survey) and D7 (a
    1912-14 mail-order catalogue, work-shirt pages) join the list
    for Dennis. Nothing was downloaded.
+
+## D174: frontend pass D171 merged; high tier under the 13.5 ms limit (2026-12-16)
+
+Source: branch `fe-pass-d171` (frontend agent, two runs) and my
+own A/C run, `renders/dev/fe/d171/results/abc_lead_quiet1/`
+(`sh renders/dev/fe/d171/scripts/uncapped_abc.sh 3 A=main
+C=fe-pass-d171`), interleaved A, C three times, uncapped,
+high tier, WebGPU, 2560x1440.
+
+**Machine state, as logged.** About 37 minutes after a reboot;
+thermal pressure 0 at every probe, swap 0, load 4.6 to 7.0
+(post-boot indexing by macOS services, not ours; Brave and Notes
+closed by Dennis). Nothing of ours ran beside it. This is the
+first figure with no swap and no thermal pressure, but it is not
+the "load near 2" quiet machine of D171; quoted as nearly quiet.
+
+| build | run means, ms | median of means | run medians, ms | p99, ms |
+|---|---|---|---|---|
+| A = `main` | 16.10, 16.09, 16.26 | 16.1 | 13.3, 12.4, 12.9 | 48.8 to 61.9 |
+| C = branch | 12.52, 12.61, 12.54 | 12.54 | 11.4, 11.7, 11.7 | 29.4 to 31.2 |
+
+The 13.5 ms limit is compared with the mean (the 15.9 ms it was
+set against is a mean). C is under it in every run, 3.6 ms below
+A, and the spread between runs is under 0.1 ms. Most of the
+saving is the live view's render scale 0.85 on high plus
+half-rate ambient occlusion; the probe measures the moving view,
+not frozen renders.
+
+**Plates (D137), opened by me.** Pairs `main` against branch at
+frozen render, 1600 px (`renders/dev/fe/d171/pairs_f/`): R001,
+R003, R108 at the noise floor (max 1 level). R110, R111, R112
+show the machinery pass 33 dressing (litter, cans, the sheet-iron
+slide with round pistons); no regression seen. R002 and R004
+change only in far background spots, which are pass 33's far
+benches (`docs/research/mach_pass33.md`). The frontend changes
+alone leave every plate at noise (`pairs_scale`, `pairs_shadow`).
+
+**Counts.** First-view bytes 7,661,828 to 7,631,323 (182 to 180
+requests, scorer method). R110 frozen: draw calls 572 to 566,
+triangles 1,850,176 to 1,859,576. Probe-lit placements 44 to
+118: pass 33's new assets are not in the bake yet; the joint
+re-bake (lighting pass 35) takes them in.
+
+**Checks on `main` after the merge, mine.** Typecheck 0; vitest
+906 passed, 4 skipped; check 1 82.4 at the fitted pace, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged. Browser checks
+are the agent's on c304f10b: check:ui 13/13, warm-hidden pass.
+
+**Also merged.** HTTPS preview for the phone
+(`renders/dev/fe/d171/scripts/https_preview.sh`, self-signed
+certificate made with the system openssl into git-ignored
+`build/tls/`; on the LAN address https gives a secure context and
+WebGPU in desktop Chrome). Steps appended to
+`docs/qa/phone_run.md`. Not shown: whether iOS Safari counts a
+page reached past the certificate warning as a secure context.
+
+**Rulings.**
+1. D171 ruling 1 is done. The limit holds on this figure; the
+   fully quiet figure (load near 2) is still owed and is taken
+   at the next QA round's check 6 start, which reads the machine
+   state first (D063, D170).
+2. Machinery pass 33 is in through this merge; its draw and byte
+   cost were measured inside the C figure above.
+3. Next: environment second part (dado UV2 density), then the
+   joint re-bake, as D172 orders. Haze sampling along the ray
+   (D172 item 3) may now be planned: there is about 1 ms of
+   headroom under the limit.
+4. A second phone run over https would show whether the phone
+   reaches WebGPU; it is Dennis's to do when convenient.
