@@ -230,7 +230,7 @@
    "file": "assets/char/tex/tex.char.atlas.normal.webp",
    "px": 1024,
    "srcPx": 2048,
-   "bytes": 43596
+   "bytes": 53844
   },
   "head": {
    "file": "assets/char/tex/tex.char.head.webp",
@@ -324,7 +324,7 @@
    "rights": "Procedural, painted and baked from the CC0 MakeHuman base mesh fit (world/blender/char_head.py); no photograph or scan"
   }
  },
- "bytes": 627178,
+ "bytes": 637426,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity (not bound at runtime; the per-vertex wear carries it)",
@@ -442,5 +442,167 @@
   "seed": "s0..s4 per worker from the worker id: fmix32(fnv1a32(id) ^ (k * 0x9E3779B9)) / 2^32 for k = 101..105",
   "lod": "lod0 and lod1: soil, normal and head detail; lod2 (far, VAT instancing) may skip all three"
  },
- "rights": "Procedural; CC BY 4.0 (repository licence)."
+ "rights": "Procedural; CC BY 4.0 (repository licence).",
+ "shirtWear": {
+  "generator": "world/tools/char_shirt_wear.ts (crowd r31): drape folds and work soil on the torso and sleeve charts, on top of the r13 cloth detail",
+  "source": "e63ecf6b:assets/char/tex/tex.char.atlas.normal.webp",
+  "params": {
+   "fold": {
+    "backSlack": {
+     "n": 18,
+     "A": [
+      0.003,
+      0.0055
+     ],
+     "w": [
+      0.009,
+      0.016
+     ],
+     "halfLen": [
+      0.07,
+      0.15
+     ]
+    },
+    "armpitDiag": {
+     "n": 8,
+     "A": [
+      0.0025,
+      0.0045
+     ],
+     "w": [
+      0.007,
+      0.012
+     ],
+     "halfLen": [
+      0.06,
+      0.12
+     ]
+    },
+    "frontSlack": {
+     "n": 11,
+     "A": [
+      0.0025,
+      0.0045
+     ],
+     "w": [
+      0.008,
+      0.014
+     ],
+     "halfLen": [
+      0.06,
+      0.12
+     ]
+    },
+    "yoke": {
+     "n": 5,
+     "A": [
+      0.0018,
+      0.003
+     ],
+     "w": [
+      0.006,
+      0.01
+     ],
+     "halfLen": [
+      0.03,
+      0.06
+     ]
+    },
+    "sleeveTwist": {
+     "n": 12,
+     "A": [
+      0.0025,
+      0.0045
+     ],
+     "w": [
+      0.006,
+      0.011
+     ],
+     "halfLen": [
+      0.04,
+      0.08
+     ]
+    },
+    "sleeveElbow": {
+     "n": 5,
+     "A": [
+      0.003,
+      0.005
+     ],
+     "w": [
+      0.006,
+      0.01
+     ],
+     "halfLen": [
+      0.03,
+      0.06
+     ]
+    },
+    "relief": {
+     "A": 0.0022,
+     "cellM": 0.035,
+     "stretchY": 0.4
+    },
+    "cavity": {
+     "blurM": 0.025,
+     "depthM": 0.003,
+     "k": 0.45
+    },
+    "limitM": 0.005
+   },
+   "soil": {
+    "collar": 0.24,
+    "shoulderUp": 0.2,
+    "backSweat": 0.18,
+    "tide": 0.08,
+    "underarm": 0.2,
+    "frontWaist": 0.2,
+    "forearm": 0.2,
+    "elbow": 0.22,
+    "mottle": 0.06,
+    "general": 0.06
+   }
+  },
+  "charts": {
+   "landmarks": {
+    "collarV": 0.9401771282327586,
+    "shoulderV": 0.9065025592672413,
+    "armpitV": 0.7297110721982758,
+    "bladeV": 0.813897494612069,
+    "waistV": 0.47294248383620685,
+    "beltV": 0.5445009428879309,
+    "yTop": 1.5036967206404668,
+    "yBot": 1.0009082579047144,
+    "Hb": 1.7283870352189274,
+    "sTop": 1.4361158998999493,
+    "sBot": 1.0042920501597667
+   },
+   "sleeve_L": {
+    "frontU": 0.714,
+    "elbowV": 0.45,
+    "soilMean": 0.822,
+    "soilP5": 0.681,
+    "soilP50": 0.833,
+    "foldHeightP99mm": 2.01,
+    "maxAddedSlope": 0.45
+   },
+   "sleeve_R": {
+    "frontU": 0.261,
+    "elbowV": 0.45,
+    "soilMean": 0.832,
+    "soilP5": 0.687,
+    "soilP50": 0.843,
+    "foldHeightP99mm": 2.23,
+    "maxAddedSlope": 0.52
+   },
+   "torso": {
+    "soilMean": 0.858,
+    "soilP5": 0.695,
+    "soilP50": 0.888,
+    "foldHeightP99mm": 4.12,
+    "maxAddedSlope": 0.8
+   }
+  },
+  "basis": "estimate: what work shirts do between weekly washes (folds of a loose shirt, sweat, soot on upward faces, oil and grime at forearms, cuffs and elbows); depth of soil half of the long-term clean/dirty pairs of S329 (Bell 1912 p.49); plates R111, R112, R003, R001 as qualitative reference only (creased, soiled shirts); nothing read from or fitted to a plate grey or ratio (D082)"
+ }
 }
