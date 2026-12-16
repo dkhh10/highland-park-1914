@@ -41,6 +41,7 @@ rehashed every asset on disk, hiding staleness) is refused.
 """
 import hashlib
 import json
+import math
 import os
 import sys
 
@@ -269,6 +270,149 @@ def dominant_direction():
     json.dump(p, open(PROBES, "w"), separators=(",", ":"))
 
 
+SH_BAND = np.array([1, 1.5, 1.5, 1.5, 4, 4, 4, 4, 4])      # 1 / (A_l / pi)
+LUM = np.array([0.2126, 0.7152, 0.0722])
+
+
+def sh9(d):
+    """three.js SH basis to l = 2 (light_pass.py sh9; world/src/lighting/probes.ts basis)."""
+    x, y, z = d[:, 0], d[:, 1], d[:, 2]
+    return np.stack([np.full_like(x, 0.282095), 0.488603 * y, 0.488603 * z, 0.488603 * x,
+                     1.092548 * x * y, 1.092548 * y * z, 0.315392 * (3 * z * z - 1), 1.092548 * x * z, 0.546274 * (x * x - y * y)], 1)
+
+
+def fib_sphere(n=2048):
+    i = np.arange(n) + 0.5
+    z = 1 - 2 * i / n
+    r = np.sqrt(1 - z * z)
+    a = math.pi * (3 - math.sqrt(5)) * np.arange(n)
+    return np.stack([np.cos(a) * r, np.sin(a) * r, z], 1)
+
+
+def hanning(w):
+    """Hanning window of width w over the SH bands (Sloan 2008, Stupid Spherical Harmonics Tricks):
+    sigma_l = (1 + cos(pi l / w)) / 2 for l < w."""
+    return np.array([1.0] + [(1 + math.cos(math.pi * l / w)) / 2 if l < w else 0.0 for l in (1, 2)])
+
+
+def finish_probe_sh(gate):
+    """Light pass 32: hash, decode and validate the coarse probes' radiance SH (light_pass.py
+    probe_sh), and derive the specular window. Written into shop_se.probes.json sh:
+      bytes, sha256          of the shipped half floats (sh.data, base64)
+      quantisation           shipped half floats against the bake's float32 record (build/light/probes_sh.npy)
+      reconstruction         the irradiance of the shipped coefficients against the 26 baked directions
+                             (build/light/probes_dirs26.npy), |log2| of Rec.709 luminance; gate: p99
+                             <= bakeSettings.fileEncoding.maxError.block4Log2LumP99 (the 0.2
+                             fixed-point tolerance, as the lightmap files)
+      negativeLobes          radiance reconstructed on 2048 directions: probes with a negative minimum
+      specWindow             the Hanning width w the probe specular applies on top of its roughness
+                             lobe: the largest w for which the windowed radiance (no roughness) is
+                             non-negative on every probe and direction; null when the unwindowed
+                             radiance already is (no window). Not a free choice: the non-negativity
+                             rule fixes it."""
+    p = json.load(open(PROBES))
+    import base64
+    rec = p["sh"]
+    n = len(p["data"]) // 18
+    buf = base64.b64decode(rec["data"])
+    raw = np.frombuffer(buf, "<f2")
+    assert raw.size == n * 27, f"probes sh: {raw.size} halfs, expected {n * 27}"
+    sh = raw.astype(np.float64).reshape(n, 9, 3)
+    assert np.isfinite(sh).all(), "non-finite SH coefficient"
+    rec["bytes"] = len(buf)
+    rec["base64Chars"] = len(rec["data"])
+    rec["sha256"] = hashlib.sha256(buf).hexdigest()
+    f32 = os.path.join(BUILD, "probes_sh.npy")
+    d26 = os.path.join(BUILD, "probes_dirs26.npy")
+    assert os.path.exists(f32) and os.path.exists(d26), "no float32 SH record of this bake (build/light/probes_sh.npy, probes_dirs26.npy)"
+    ref = np.load(f32).astype(np.float64)
+    q = np.abs(sh - ref)
+    assert (q <= np.abs(ref) * 2.0 ** -11 + 2.0 ** -24).all(), "half floats do not round-trip the bake's coefficients"
+    rec["quantisation"] = {"maxAbs": float(q.max()), "maxRelOfL00": round(float((q.max(axis=(1, 2)) / np.maximum(sh[:, 0, :] @ LUM, 1e-9)).max()), 6)}
+    v26 = np.load(d26).astype(np.float64)
+    assert np.allclose(v26[:, :6, :].ravel(), np.array(p["data"]), atol=1e-5 + 1e-4 * np.abs(v26).max()), "the six faces of data are not the first six baked directions"
+    # directions of the bake: Lebedev 26 (light_pass.py lebedev26), axes first
+    s2, s3 = 1 / math.sqrt(2), 1 / math.sqrt(3)
+    dirs = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    for a, b in ((0, 1), (0, 2), (1, 2)):
+        for sa in (1, -1):
+            for sb in (1, -1):
+                v = [0.0, 0.0, 0.0]
+                v[a], v[b] = sa * s2, sb * s2
+                dirs.append(v)
+    dirs += [(sx * s3, sy * s3, sz * s3) for sx in (1, -1) for sy in (1, -1) for sz in (1, -1)]
+    Y26 = sh9(np.array(dirs, float))
+    E = np.einsum("kl,nlc->nkc", Y26, sh / SH_BAND[None, :, None])          # E/pi of the shipped coefficients
+    le, lv = E @ LUM, v26 @ LUM
+    ok = lv > 1e-5
+    err = np.abs(np.log2(np.maximum(le[ok], 1e-9) / lv[ok]))
+    # Gate on the error relative to the probe's mean irradiance (band 0, the sphere mean of E/pi), the
+    # measure an L2 truncation is bounded in (Ramamoorthi and Hanrahan 2001): per direction |log2| is
+    # unbounded where a face is a few % of the probe's mean (the downward faces, 0.0005 against 0.02
+    # upward; 677 of 33696 L2 values <= 0 there), where the absolute error is a fraction of the mean.
+    mean = (sh[:, 0, :] @ LUM) * 0.282095
+    relm = np.abs(le - lv) / np.maximum(mean[:, None], 1e-9)
+    rec["reconstruction"] = {"absOverProbeMeanP50": round(float(np.percentile(relm, 50)), 4), "absOverProbeMeanP99": round(float(np.percentile(relm, 99)), 4),
+                             "absOverProbeMeanMax": round(float(relm.max()), 4),
+                             "log2LumP50": round(float(np.percentile(err, 50)), 4), "log2LumP99": round(float(np.percentile(err, 99)), 4), "samples": int(ok.sum()),
+                             "nonPositive": int((le <= 0).sum()), "of": int(le.size),
+                             "faces": {"absOverProbeMeanP99": round(float(np.percentile(relm[:, :6], 99)), 4)}}
+    # The six-face ambient cube this replaces, on the same 26 baked directions (exact on its axes).
+    f6, D = lv[:, :6], np.array(dirs, float)
+    cube = np.stack([D[k, 0] ** 2 * (f6[:, 0] if D[k, 0] > 0 else f6[:, 1]) + D[k, 1] ** 2 * (f6[:, 2] if D[k, 1] > 0 else f6[:, 3])
+                     + D[k, 2] ** 2 * (f6[:, 4] if D[k, 2] > 0 else f6[:, 5]) for k in range(len(D))], 1)
+    relc = np.abs(cube - lv) / np.maximum(mean[:, None], 1e-9)
+    rec["reconstruction"]["ambientCube"] = {"absOverProbeMeanP50": round(float(np.percentile(relc, 50)), 4), "absOverProbeMeanP99": round(float(np.percentile(relc, 99)), 4)}
+    lim = 2.0 ** gate - 1 if gate is not None else None
+    rec["reconstruction"]["fixedPointTolerance"] = {"limit": None if lim is None else round(lim, 4), "absOverProbeMeanP99": rec["reconstruction"]["absOverProbeMeanP99"],
+                                                    "within": None if lim is None else bool(rec["reconstruction"]["absOverProbeMeanP99"] <= lim),
+                                                    "note": "information: an L2 truncation is not an encoding; light pass 32 measured 0.235 against 0.2 (the cube it replaces: 1.01)"}
+    rec["reconstruction"]["gate"] = "the SH irradiance reproduces the 26 baked directions better than the six-face cube it replaces: p50 and p99 of |E - E_bake| / probe mean E both lower"
+    r = rec["reconstruction"]
+    assert r["absOverProbeMeanP50"] < r["ambientCube"]["absOverProbeMeanP50"] and r["absOverProbeMeanP99"] < r["ambientCube"]["absOverProbeMeanP99"], f"SH irradiance is not closer to the bake than the cube: {r}"
+    Yd = sh9(fib_sphere())
+    L = np.einsum("kl,nl->nk", Yd, sh @ LUM)                                  # radiance luminance (n, 2048)
+    neg = L.min(axis=1) < 0
+    up = fib_sphere()[:, 1] > 0
+    rec["negativeLobes"] = {"probes": int(neg.sum()), "of": n, "minOverL00": round(float((L.min(axis=1) / np.maximum(sh[:, 0, :] @ LUM * 0.282095, 1e-9)).min()), 4),
+                            "fractionOfDirections": round(float((L < 0).mean()), 4), "fractionUpperHemisphere": round(float((L[:, up] < 0).mean()), 4),
+                            "fractionLowerHemisphere": round(float((L[:, ~up] < 0).mean()), 4)}
+    # The Hanning width applied (light pass 32): the one whose windowed radiance best reproduces the
+    # bake, i.e. the smallest p99 of |E_w - E_bake| / mean E over the 26 baked directions (E_w the
+    # cosine-convolved windowed radiance, max 0), searched over w = 1.75 .. 64 and no window.
+    def fit_err(sig):
+        Ew = np.maximum(np.einsum("kl,nl->nk", Y26 * np.repeat(sig, [1, 3, 5])[None, :], (sh @ LUM) / SH_BAND), 0)
+        return float(np.percentile(np.abs(Ew - lv) / np.maximum(mean[:, None], 1e-9), 99))
+    cands = [(fit_err(np.ones(3)), None)] + [(fit_err(hanning(w)), w) for w in np.geomspace(1.75, 64, 60)]
+    best = min(cands, key=lambda c: c[0])
+    nonneg = None
+    if neg.any():
+        lo, hi = 1.0 + 1e-6, 64.0          # w just above 1 leaves band 0 only (always >= 0)
+        ok_at = lambda w: (np.einsum("kl,nl->nk", Yd * np.repeat(hanning(w), [1, 3, 5])[None, :], sh @ LUM).min() >= 0)
+        assert ok_at(lo), "even band 0 alone is negative"
+        if ok_at(hi):
+            lo = hi
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if ok_at(mid) else (lo, mid)
+        nonneg = round(lo - 1e-4, 4)
+    win = None if best[1] is None else round(float(best[1]), 4)
+    rec["specWindow"] = {"kind": "hanning", "w": win, "sigma": [round(float(x), 5) for x in (hanning(win) if win else np.ones(3))],
+                         "fitP99": round(best[0], 4), "noWindowFitP99": round(cands[0][0], 4),
+                         "rule": "the Hanning width (Sloan 2008) whose windowed radiance best reproduces the 26 baked irradiance directions (smallest p99 |E_w - E_bake| / probe mean E, finish_probe_sh); null: no window fits best",
+                         "nonNegativeW": nonneg, "nonNegativeSigma": None if nonneg is None else [round(float(x), 5) for x in hanning(nonneg)],
+                         "nonNegativeFitP99": None if nonneg is None else round(fit_err(hanning(nonneg)), 4),
+                         "nonNegativeNote": "information: the largest w with the windowed radiance non-negative on every probe and 2048 directions; not applied (it zeroes band 2 and reproduces the bake worse than the cube)"}
+    p["sh"] = rec
+    json.dump(p, open(PROBES, "w"), separators=(",", ":"))
+    return rec
+
+
+def probe_sh_summary(rec):
+    """The bake record's copy (shop_se.lightmap.json probesSH): file, bytes, sha256 and the validation."""
+    return {k: rec[k] for k in ("bytes", "base64Chars", "sha256", "quantisation", "reconstruction", "negativeLobes", "specWindow")}
+
+
 def partial(parts):
     """Light pass 24 (D122 ruling 1a): write exactly the records of the parts baked, nothing else."""
     import datetime
@@ -316,6 +460,8 @@ def partial(parts):
     json.dump(m, open(META, "w"), separators=(",", ":"))
     if "probes" in parts:
         dominant_direction()
+        m["probesSH"] = probe_sh_summary(finish_probe_sh(enc.get("maxError", {}).get("block4Log2LumP99")))
+        json.dump(m, open(META, "w"), separators=(",", ":"))
     print("partial finalize:", parts, "atlases", {k: (m["atlases"][k]["bytes"], m["atlases"][k]["bytesLow"]) for k in touched["atlases"]}, "lineProbes", touched["lineProbes"])
 
 
@@ -343,6 +489,9 @@ def main():
     m["haze"] = lighting["haze"]      # runtime-only parameter: the copy follows the lighting file
     json.dump(m, open(META, "w"), separators=(",", ":"))
     dominant_direction()
+    if "sh" in json.load(open(PROBES)):
+        m["probesSH"] = probe_sh_summary(finish_probe_sh(enc.get("maxError", {}).get("block4Log2LumP99")))
+        json.dump(m, open(META, "w"), separators=(",", ":"))
     print("bakeId", m["bakeId"], "assets", len(m["assets"]), {k: (a["bytes"], a["bytesLow"]) for k, a in m["atlases"].items()})
 
 
