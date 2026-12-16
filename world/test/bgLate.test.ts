@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { BG_LATE_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from '../src/bgLate';
+import { BG_LATE_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from '../src/bgLate';
 
 const lightmap = JSON.parse(readFileSync(fileURLToPath(new URL('../../assets/light/shop_se.lightmap.json', import.meta.url)), 'utf8'));
 const BG_BAKE: { assets: Record<string, unknown> } | null = lightmap.background?.assets ? lightmap.background : null;
@@ -50,5 +50,12 @@ describe('background late assets (D171 1d)', () => {
     if (!BG_BAKE) return;
     const hashes = await hashesBeforeFirstView(BG_BAKE.assets, BG_LATE_ASSETS, async () => H('0'));
     for (const id of BG_LATE_ASSETS) if (id in BG_BAKE.assets) expect(hashes[id], id).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('background assets that cast no key shadow (D171 C)', () => {
+  it('holds the late bench and floor dressing, and only late assets', () => {
+    for (const id of ['prop.bg.wip.pr_stand', 'prop.bg.wip.litter', 'prop.bg.can_parts', 'prop.bg.work_slide_sheet']) expect(BG_NO_SHADOW_ASSETS.has(id)).toBe(true);
+    for (const id of BG_NO_SHADOW_ASSETS) expect(BG_LATE_ASSETS.has(id)).toBe(true);
   });
 });

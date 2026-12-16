@@ -19,7 +19,7 @@ import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 import { bgJitter } from "./bgJitter";
-import { BG_LATE_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
+import { BG_LATE_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
 
 export type BgState = "A" | "B" | "AB";
 
@@ -225,7 +225,9 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
         }
         // Split by baked or not: one material per set (the bg-atlas variant needs a lightmapST per instance).
         const { withST, without } = splitBaked(list, !!bakedOpts, BG_BAKE?.placements ?? {}, probeOnly);
-        const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts, ".lm"], [without, { pick: "background" }, ""]];
+        // D171 C: BG_NO_SHADOW_ASSETS cast no key shadow (castShadow undefined lets CulledInstances decide by height).
+        const noCast = BG_NO_SHADOW_ASSETS.has(id) ? { castShadow: false } : {};
+        const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts && { ...bakedOpts, ...noCast }, ".lm"], [without, { pick: "background", ...noCast }, ""]];
         for (const [part, opts, suffix] of parts) {
           if (!part.length || !opts) continue;
           const set = new CulledInstances(a, parent, `bg.${tag}.${id}${suffix}`, opts);

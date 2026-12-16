@@ -25,6 +25,15 @@ import { recordedHashIn } from "./lit/bakeCheck";
  */
 export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"]);
 
+/**
+ * D171 second part C: background assets that cast no key shadow. Small late dressing on bench tops and the floor is
+ * under instancing.ts KEY_CASTER_TOP_M and so would cast by default; at R110 on high the pass-33 pieces added
+ * +106,104 whole-frame triangles, mostly in the shadow passes, for contact shadows of pieces a few inches high that
+ * the probes' light already darkens. They still receive shadows. The work-slide is in the list: a trough on the
+ * bench top whose shadow falls on the bench under it.
+ */
+export const BG_NO_SHADOW_ASSETS: ReadonlySet<string> = new Set(["prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"]);
+
 /** Bake record of the background (lightmap.json background.assets): id -> { sha256 } (or a bare hash). */
 export type BakeAssets = Record<string, unknown>;
 
