@@ -6373,3 +6373,80 @@ same three tells as round 15. Check 5 100, not excellent. Check 6
    re-opened only if the lighting diagnosis shows the shirts are
    pale because of light, not cloth.
 4. Routes 2 to 4 of the check 4 question remain Dennis's.
+
+## D161: machinery pass 30 merged: the drop is out; the member's end gets a cap and a strap as an estimate (2026-12-16)
+
+**Removed (D160 ruling 1).** Placement `bg.r112_member_ends.01`,
+asset `mach.bg.pipe_r112_drop` and its build code. The cap
+(`.02`) stays on the late path. Assets 115 to 114.
+
+**Read by the agent, seen by me in the pairs.** R004: the dark
+column is gone and the lamp behind it shows again; the member
+stops square next to the lamp. W04: the column is gone; the
+member ends open in mid-air (seen by me in the crop). R112: the
+match to the plate's lit post is lost; the band stops square with
+nothing under it. R111, W08: the end is out of frame. No man
+changed in any view (records by id).
+
+**The end.** An open pipe end in mid-air is the fault round 15
+named. Ruling: close the north-west end with the existing cap
+asset and hang it by one flat strap of the same section as the
+south-east strap to the roof-frame chord on Y 149.556, foot at
+(583.399, 150.617, 9.8), head at (583.399, 149.681, 12.725),
+0.92 ft clear of the shaft axis. `estimate`, low confidence:
+ordinary practice for a hung run; in R112 it falls within about
+2 px of a pale upright the agent reads above the band end (its
+reading, not the historian's); R004 neither supports nor
+contradicts it; the chord it hangs from is itself an estimate
+(D155). The three alternatives (run on to the valley beam,
+vertical rod, bracket) are contradicted by dark plate areas or
+have nothing to hang from. If round 17 reads the strap as a tell
+in any view, it comes out and the end stays capped only.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest
+passed (count as the agent's: 881, 4 skipped); check 1 82.4,
+check 3 99.7, check 7 100, leakage 0; tour hash unchanged;
+lod_uv2 114 assets, 0 fail; camera clearance OK (strict);
+check:ui 13/13, console errors 0 (29 of 2911 frames over 100 ms
+incl. loads, 27 excl., max 400 ms: two agents' renders and a
+Blender build were running; not a quiet figure); warm-hidden exit
+0; check:photo curve 20/20, only the stale R108 points fail.
+
+## D162: lighting pass 31 diagnosis: seams are not the fault; the floor's probe specular carries a third of its light and may be unoccluded; haze and lit lamps logged as unsourced (2026-12-16)
+
+**Measured (agent; no input changed).**
+- Seams at R004 and R111 are darker than the boards in colour
+  (0.67 to 0.88) and in photo mode (0.79 to 0.99). Gap albedo,
+  AO and normals are authored as dark grooves. R112 not
+  measurable with the probe used; its crop shows pale board lines.
+  The critic's "bright seams" is a regular plank pattern on a
+  floor that prints far above the plate (mid floor 0.244 against
+  0.159; near floor 0.197 against 0.157).
+- Light shares at R004: floor probe specular 35 % (near) and 38 %
+  (mid) of floor luminance, 10 % at the far wall; haze 8 to 15 %
+  at far wall and roof zone in photo mode; lamp glow 2 % of the
+  frame (domes are pale enamel in daylight); key light under
+  1.5 %. Far wall to near floor 1.04; mid to near floor 1.22: the
+  render does not darken with depth.
+
+**Ruling.**
+1. No change to the seams. The generator's glossy oil in the
+   joints against its own "dull paste" note is logged; fixing it
+   would lighten seams, so it waits.
+2. The specular question goes to the same agent: if the probe
+   specular on lightmapped surfaces has no occlusion while the
+   diffuse term has baked shadow, that is an energy error, and it
+   is corrected by a standard method without a constant chosen by
+   eye (normalising the probe by baked irradiance, or specular
+   occlusion from the existing AO), at no new pass. Justified by
+   the geometry, not by the plate (D082). If a fixed point of
+   check:photo leaves its band, the agent stops and I take it to
+   Dennis.
+3. Logged as unsourced inputs, not changed: (a) haze extinction
+   (floor 0.003 per m, roof 0.012 per m) was fitted to plate
+   ratios in light pass 12, before D082; it stands marked
+   "fitted, provisional" and should be re-derived from a source
+   or reasoned from first principles; (b) lamps lit by day
+   (`lamps.on`), an estimate with no 1913/14 source either way;
+   changing it needs a re-bake and would move the floor 6 to 11 %.
+   Both are candidates for a historian task.
