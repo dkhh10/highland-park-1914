@@ -1,0 +1,186 @@
+{
+ "R001_A_t1800.who.json": {
+  "men": 55,
+  "menBranch": 55,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R002_B_t1800.who.json": {
+  "men": 61,
+  "menBranch": 61,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R003_B_t1800.who.json": {
+  "men": 36,
+  "menBranch": 36,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R004_B_t1800.who.json": {
+  "men": 61,
+  "menBranch": 61,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R108_A_t1800.who.json": {
+  "men": 46,
+  "menBranch": 46,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R108_A_t1802.who.json": {
+  "men": 46,
+  "menBranch": 46,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R108_A_t1805.who.json": {
+  "men": 46,
+  "menBranch": 46,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R108_A_t1807.who.json": {
+  "men": 46,
+  "menBranch": 46,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R108_A_t1810.who.json": {
+  "men": 46,
+  "menBranch": 46,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R110_B_t1800.who.json": {
+  "men": 57,
+  "menBranch": 57,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R111_B_t1800.who.json": {
+  "men": 44,
+  "menBranch": 44,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "R112_B_t1800.who.json": {
+  "men": 40,
+  "menBranch": 40,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W02_A_t1800.who.json": {
+  "men": 50,
+  "menBranch": 50,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W02_A_t1802.who.json": {
+  "men": 50,
+  "menBranch": 50,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W02_A_t1805.who.json": {
+  "men": 50,
+  "menBranch": 50,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W02_A_t1807.who.json": {
+  "men": 50,
+  "menBranch": 50,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W02_A_t1810.who.json": {
+  "men": 50,
+  "menBranch": 50,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W04_A_t1800.who.json": {
+  "men": 63,
+  "menBranch": 63,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W05_A_t1800.who.json": {
+  "men": 35,
+  "menBranch": 35,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W05_A_t1802.who.json": {
+  "men": 35,
+  "menBranch": 35,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W05_A_t1805.who.json": {
+  "men": 35,
+  "menBranch": 35,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W05_A_t1807.who.json": {
+  "men": 35,
+  "menBranch": 35,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ },
+ "W05_A_t1810.who.json": {
+  "men": 35,
+  "menBranch": 35,
+  "onlyMain": [],
+  "onlyBranch": [],
+  "changed": [],
+  "changes": {}
+ }
+}
