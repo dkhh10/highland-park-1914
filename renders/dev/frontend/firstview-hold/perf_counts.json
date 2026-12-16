@@ -1,0 +1,407 @@
+{
+ "note": "main = 0687fea1 (branch base), branch = fe-firstview-hold 0d9b98d8. Machine shared with another agent running Blender: times are counts-only context, not a verdict.",
+ "checkPerf": {
+  "main": {
+   "machineLoad": {
+    "busy": false,
+    "peakCompetingCores": 3.725,
+    "trustworthy": false
+   },
+   "load": [
+    {
+     "throttleMbit": null,
+     "readyMs": 3070,
+     "requestListBytesAtFirstView": 10564817,
+     "requests": 185
+    },
+    {
+     "throttleMbit": 50,
+     "readyMs": 3364,
+     "requestListBytesAtFirstView": 7550630,
+     "requests": 180
+    }
+   ],
+   "runs": [
+    {
+     "backend": "webgpu",
+     "tier": "high",
+     "speed": 60,
+     "drawCallsInfoMax": 532,
+     "drawCallsCameraPassMax": 405
+    },
+    {
+     "backend": "webgpu",
+     "tier": "medium",
+     "speed": 60,
+     "drawCallsInfoMax": 509,
+     "drawCallsCameraPassMax": 400
+    },
+    {
+     "backend": "webgpu",
+     "tier": "low",
+     "speed": 60,
+     "drawCallsInfoMax": 194,
+     "drawCallsCameraPassMax": 193
+    },
+    {
+     "backend": "webgl2",
+     "tier": "medium",
+     "speed": 60,
+     "drawCallsInfoMax": 515,
+     "drawCallsCameraPassMax": 403
+    },
+    {
+     "backend": "webgpu",
+     "tier": "high",
+     "speed": 1000,
+     "drawCallsInfoMax": 542,
+     "drawCallsCameraPassMax": 412
+    }
+   ]
+  },
+  "branch": {
+   "machineLoad": {
+    "busy": false,
+    "peakCompetingCores": 3.997,
+    "trustworthy": false
+   },
+   "load": [
+    {
+     "throttleMbit": null,
+     "readyMs": 4206,
+     "requestListBytesAtFirstView": 10565338,
+     "requests": 185
+    },
+    {
+     "throttleMbit": 50,
+     "readyMs": 4521,
+     "requestListBytesAtFirstView": 7551151,
+     "requests": 180
+    }
+   ],
+   "runs": [
+    {
+     "backend": "webgpu",
+     "tier": "high",
+     "speed": 60,
+     "drawCallsInfoMax": 528,
+     "drawCallsCameraPassMax": 408
+    },
+    {
+     "backend": "webgpu",
+     "tier": "medium",
+     "speed": 60,
+     "drawCallsInfoMax": 514,
+     "drawCallsCameraPassMax": 402
+    },
+    {
+     "backend": "webgpu",
+     "tier": "low",
+     "speed": 60,
+     "drawCallsInfoMax": 194,
+     "drawCallsCameraPassMax": 193
+    },
+    {
+     "backend": "webgl2",
+     "tier": "medium",
+     "speed": 60,
+     "drawCallsInfoMax": 514,
+     "drawCallsCameraPassMax": 402
+    },
+    {
+     "backend": "webgpu",
+     "tier": "high",
+     "speed": 1000,
+     "drawCallsInfoMax": 527,
+     "drawCallsCameraPassMax": 405
+    }
+   ]
+  }
+ },
+ "unloadedReadyRepeats": {
+  "main": [
+   {
+    "backend": "webgpu",
+    "readyMs": 3308,
+    "preShow": {
+     "ms": 2665,
+     "timedOut": false,
+     "objects": 674
+    }
+   },
+   {
+    "backend": "webgl2",
+    "readyMs": 4438,
+    "preShow": {
+     "ms": 3590,
+     "timedOut": false,
+     "objects": 674
+    }
+   },
+   {
+    "backend": "webgpu",
+    "readyMs": 4012,
+    "preShow": {
+     "ms": 3292,
+     "timedOut": false,
+     "objects": 674
+    }
+   },
+   {
+    "backend": "webgl2",
+    "readyMs": 4541,
+    "preShow": {
+     "ms": 3066,
+     "timedOut": true,
+     "objects": 626
+    }
+   },
+   {
+    "backend": "webgpu",
+    "readyMs": 3788,
+    "preShow": {
+     "ms": 2773,
+     "timedOut": false,
+     "objects": 674
+    }
+   },
+   {
+    "backend": "webgl2",
+    "readyMs": 4549,
+    "preShow": {
+     "ms": 3218,
+     "timedOut": true,
+     "objects": 670
+    }
+   }
+  ],
+  "branch": [
+   {
+    "backend": "webgpu",
+    "readyMs": 3763,
+    "preShow": {
+     "ms": 2866,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    }
+   },
+   {
+    "backend": "webgl2",
+    "readyMs": 4544,
+    "preShow": {
+     "ms": 3209,
+     "timedOut": true,
+     "objects": 669,
+     "roomWaitMs": 44
+    }
+   },
+   {
+    "backend": "webgpu",
+    "readyMs": 3480,
+    "preShow": {
+     "ms": 2656,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    }
+   },
+   {
+    "backend": "webgl2",
+    "readyMs": 4526,
+    "preShow": {
+     "ms": 3207,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 25
+    }
+   },
+   {
+    "backend": "webgpu",
+    "readyMs": 3362,
+    "preShow": {
+     "ms": 2653,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    }
+   },
+   {
+    "backend": "webgl2",
+    "readyMs": 4555,
+    "preShow": {
+     "ms": 3231,
+     "timedOut": true,
+     "objects": 669,
+     "roomWaitMs": 54
+    }
+   }
+  ]
+ },
+ "runningViewGpu": {
+  "main": [
+   {
+    "tier": "high",
+    "backend": "webgpu",
+    "drawCalls": 507,
+    "passes": [
+     "scene -> output 1280x720 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 2048x2048 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad:GTAO -> GTAONode.AO 640x360 x1",
+     "quad:HalfDepth -> HalfDepth 640x360 x1",
+     "quad -> rt 64x36 x0.1"
+    ],
+    "textures": 104,
+    "geometries": 624
+   },
+   {
+    "tier": "medium",
+    "backend": "webgpu",
+    "drawCalls": 448,
+    "passes": [
+     "scene -> output 1024x576 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 1024x1024 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.13"
+    ],
+    "textures": 101,
+    "geometries": 620
+   },
+   {
+    "tier": "low",
+    "backend": "webgpu",
+    "drawCalls": 176,
+    "passes": [
+     "scene -> output 1280x720 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.13"
+    ],
+    "textures": 99,
+    "geometries": 488
+   },
+   {
+    "tier": "high",
+    "backend": "webgl2",
+    "drawCalls": 505,
+    "passes": [
+     "scene -> output 1280x720 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 2048x2048 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad:GTAO -> GTAONode.AO 640x360 x1",
+     "quad:HalfDepth -> HalfDepth 640x360 x1",
+     "quad -> rt 64x36 x0.03"
+    ],
+    "textures": 104,
+    "geometries": 620
+   },
+   {
+    "tier": "medium",
+    "backend": "webgl2",
+    "drawCalls": 448,
+    "passes": [
+     "scene -> output 1024x576 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 1024x1024 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.03"
+    ],
+    "textures": 101,
+    "geometries": 616
+   },
+   {
+    "tier": "low",
+    "backend": "webgl2",
+    "drawCalls": 180,
+    "passes": [
+     "scene -> output 1280x720 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.03"
+    ],
+    "textures": 99,
+    "geometries": 488
+   }
+  ],
+  "branch": [
+   {
+    "tier": "high",
+    "backend": "webgpu",
+    "drawCalls": 506,
+    "passes": [
+     "scene -> output 1280x720 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 2048x2048 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad:GTAO -> GTAONode.AO 640x360 x1",
+     "quad:HalfDepth -> HalfDepth 640x360 x1",
+     "quad -> rt 64x36 x0.13"
+    ],
+    "textures": 104,
+    "geometries": 624
+   },
+   {
+    "tier": "medium",
+    "backend": "webgpu",
+    "drawCalls": 447,
+    "passes": [
+     "scene -> output 1024x576 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 1024x1024 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.13"
+    ],
+    "textures": 101,
+    "geometries": 620
+   },
+   {
+    "tier": "low",
+    "backend": "webgpu",
+    "drawCalls": 180,
+    "passes": [
+     "scene -> output 1280x720 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.13"
+    ],
+    "textures": 99,
+    "geometries": 488
+   },
+   {
+    "tier": "high",
+    "backend": "webgl2",
+    "drawCalls": 505,
+    "passes": [
+     "scene -> output 1280x720 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 2048x2048 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad:GTAO -> GTAONode.AO 640x360 x1",
+     "quad:HalfDepth -> HalfDepth 640x360 x1",
+     "quad -> rt 64x36 x0.03"
+    ],
+    "textures": 104,
+    "geometries": 612
+   },
+   {
+    "tier": "medium",
+    "backend": "webgl2",
+    "drawCalls": 451,
+    "passes": [
+     "scene -> output 1024x576 ms4 x1",
+     "override:NodeMaterial -> ShadowMap 1024x1024 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.03"
+    ],
+    "textures": 101,
+    "geometries": 618
+   },
+   {
+    "tier": "low",
+    "backend": "webgl2",
+    "drawCalls": 180,
+    "passes": [
+     "scene -> output 1280x720 x1",
+     "quad:RenderPipeline -> canvas x1",
+     "quad -> rt 64x36 x0.03"
+    ],
+    "textures": 99,
+    "geometries": 489
+   }
+  ]
+ }
+}

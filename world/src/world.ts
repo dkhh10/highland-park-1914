@@ -28,6 +28,7 @@ import { Lighting, LIGHTMAP_META, loadTilingTexture, pendingTextures } from "./l
 import { CLAMPED_ALBEDO, OWN_VARIANT } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, setCrowdDetailLoader, type CrowdWorker } from "./crowd";
 import { chooseClip, lineKeyFor } from "./workerAnim";
+import type { FirstViewGateKind } from "./firstViewGate";
 import { prof } from "./perf";
 import { WarmBuildBudget } from "./warmDefer";
 import { buildBackground, inState, type BackgroundResult } from "./background";
@@ -81,8 +82,8 @@ export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 /** "background": an item of the background layer (D014, not simulated; world/src/background.ts). */
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer" | "background";
 
-/** Second-stage downloads that can wait for the first view (World.FIRST_VIEW_GATE). */
-export type FirstViewGateKind = "crowd" | "bodies" | "stages" | "fulllm" | "dress" | "bg" | "bglate";
+/** Second-stage downloads that can wait for the first view (World.FIRST_VIEW_GATE); the kinds are listed in firstViewGate.ts. */
+export type { FirstViewGateKind } from "./firstViewGate";
 
 /** An extra streaming area (slice 2: world/src/chassisArea.ts): updated after culling, picked and ringed with the line. */
 export interface WorldAreaHook {
@@ -410,7 +411,7 @@ export class World {
     this.envPromise ??= buildEnv(this.roots.env, this.assetErrors, this.lit, this.gaps).then((r) => {
       this.env = r;
       r.setState(this.dressState); // state-tagged env instances (tarpaulins)
-      this.holdPlainMeshes(this.roots.env); // the shell: shown once warmed (first view)
+      this.holdPlainMeshes(this.roots.env, true); // the shell: shown once warmed (first view; part of the room)
       if (r.bounds) this.rig.bounds = { min: [r.bounds.min[0] + 0.5, r.bounds.min[1] + 0.5], max: [r.bounds.max[0] - 0.5, r.bounds.max[1] - 0.5] };
       if (!r.shell.length) this.gaps.push("env: shell asset missing; no floor or perimeter");
       for (const e of this.lit.errors) this.gaps.push(`env: lighting data: ${e}`);
@@ -550,10 +551,11 @@ export class World {
     if (!this.lineShownOnce) {
       this.lineShownOnce = true;
       const lvlH = this.settings.lod.minLevel;
-      for (const s of this.staticSets) this.queueHeld(s, s.prepareLevels(lvlH));
-      for (const ai of [this.chain, this.stock]) if (ai) this.queueHeld(ai, ai.meshes);
-      this.holdPlainMeshes(this.roots.mach);
-      this.holdPlainMeshes(this.roots.flow);
+      // fe-firstview-hold: the first line is part of the room the first view waits for (roomDrawn).
+      for (const s of this.staticSets) this.queueHeld(s, s.prepareLevels(lvlH), false, true);
+      for (const ai of [this.chain, this.stock]) if (ai) this.queueHeld(ai, ai.meshes, false, true);
+      this.holdPlainMeshes(this.roots.mach, true);
+      this.holdPlainMeshes(this.roots.flow, true);
     }
     this.built = true;
     this.startStreaming();
@@ -973,7 +975,7 @@ export class World {
     const lvl = this.settings.lod.minLevel;
     // The building's sets are held until warmed (first view, built once); the line's sets of the
     // first build are held in setGeometry, those of a rebuild show at once (the old line is gone).
-    for (const s of this.env?.sets ?? []) this.queueHeld(s, s.prepareLevels(lvl));
+    for (const s of this.env?.sets ?? []) this.queueHeld(s, s.prepareLevels(lvl), false, true);
     for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
     // Dressing and background arrive after the first view: held back until warmed.
     for (const d of this.dressing?.sets ?? []) this.queueHeld(d.set, d.set.prepareLevels(lvl));
@@ -988,7 +990,9 @@ export class World {
       // A worker body goes to the front of the warm-up queue: its men are held back until it is
       // warmed, and behind the building, line, dressing and background sets that took about 5 s
       // (QA round 07: first real man 6 s after navigation).
-      if (g.holder) this.queueHeld(g.holder, g.objs, true);
+      // fe-firstview-hold: men queued while pre-show runs (the stand-ins; bodies too when the gate
+      // does not hold them) are part of the room the first view waits for.
+      if (g.holder) this.queueHeld(g.holder, g.objs, true, this.preShow);
       else this.queueWarm(g.objs);
     }
   }
@@ -1022,23 +1026,27 @@ export class World {
     };
   }
 
-  /** Holds the plain meshes under `root` that no instanced set manages (first view). */
-  private holdPlainMeshes(root: THREE.Object3D): void {
+  /** Holds the plain meshes under `root` that no instanced set manages (first view); `room`: see roomHolders. */
+  private holdPlainMeshes(root: THREE.Object3D, room = false): void {
     if (World.warmOff) return;
     const list: THREE.Object3D[] = [];
     root.traverse((x) => {
       if ((x as THREE.Mesh).isMesh && x.visible && !x.userData.instances && !this.heldOwner.has(x)) list.push(x);
     });
-    for (const m of list) this.queueHeld(World.meshHolder(m), [m]);
+    for (const m of list) this.queueHeld(World.meshHolder(m), [m], false, room);
   }
 
-  /** Queues a holder's meshes and keeps it from drawing until the warm-up has drawn them all. */
-  private queueHeld(set: { held: boolean }, objs: readonly THREE.Object3D[], front = false): void {
+  /**
+   * Queues a holder's meshes and keeps it from drawing until the warm-up has drawn them all.
+   * `room`: the holder belongs to the set the first view may not be shown without (roomDrawn).
+   */
+  private queueHeld(set: { held: boolean }, objs: readonly THREE.Object3D[], front = false, room = false): void {
     if (!objs.length) return;
     if (World.warmOff) {
       set.held = false; // no warm-up: drawn at once, as before
       return;
     }
+    if (room) this.roomHolders.add(set);
     let p = this.heldPending.get(set);
     if (!p) this.heldPending.set(set, (p = new Set()));
     for (const o of objs) {
@@ -1064,7 +1072,53 @@ export class World {
     if (p.size === 0) {
       this.heldPending.delete(set);
       set.held = false;
+      if (this.roomHolders.has(set)) this.roomReleasedAtRender = this.renderCount;
     }
+  }
+
+  /**
+   * fe-firstview-hold (D141 ruling 2): the holders that make the room: the building (shell, floor,
+   * columns, roof and every env set), the first line build (its sets, chain, stock and plain meshes)
+   * and the men queued while pre-show runs. The first view is never shown before all of them have
+   * been released and drawn, deadline or not (roomDrawn).
+   */
+  private readonly roomHolders = new Set<{ held: boolean }>();
+  /** Render count at which the last room holder was released (it shows from the next frame). */
+  private roomReleasedAtRender = -1;
+
+  /**
+   * The room is drawn: the building has been built, the first line has been built and queued, no
+   * room holder is still held, and two frames have been rendered since the last one was released
+   * (a release shows from the next frame). Always true without the warm-up (`?warm=0`: nothing is held).
+   */
+  roomDrawn(): boolean {
+    if (World.warmOff) return true;
+    if (!this.env || !this.built || !this.lineShownOnce) return false;
+    for (const h of this.roomHolders) if (this.heldPending.has(h)) return false;
+    return this.renderCount - this.roomReleasedAtRender >= 2;
+  }
+
+  /** What of the room is not drawn yet (the loading box names it while the first view waits past the deadline). */
+  roomMissing(): string[] {
+    const out: string[] = [];
+    if (World.warmOff) return out;
+    let env = !this.env;
+    let line = !this.built || !this.lineShownOnce;
+    let men = false;
+    for (const h of this.roomHolders) {
+      const p = this.heldPending.get(h);
+      if (!p) continue;
+      const o = p.values().next().value as THREE.Object3D | undefined;
+      let root: THREE.Object3D | null = o ?? null;
+      while (root && root.parent && root.parent !== this.scene) root = root.parent;
+      if (root === this.roots.env) env = true;
+      else if (root === this.roots.crowd) men = true;
+      else line = true;
+    }
+    if (env) out.push("the building");
+    if (line) out.push("the line");
+    if (men) out.push("the men");
+    return out;
   }
 
   /**
@@ -1095,8 +1149,12 @@ export class World {
   /** Renders so far and the render count when the first build completed (pre-show end needs a few frames after it). */
   private renderCount = 0;
   private builtAtRender = -1;
-  /** ms spent in pre-show (0 until it ended), and whether it ended by timeout (sceneInfo().warm). */
-  readonly preShowStats = { ms: 0, timedOut: false, objects: 0 };
+  /**
+   * ms spent in pre-show (0 until it ended), and whether it ended by timeout (sceneInfo().warm).
+   * roomWaitMs: how long pre-show ran past its deadline because the room was not drawn yet
+   * (fe-firstview-hold; 0 when the room was drawn by the deadline).
+   */
+  readonly preShowStats = { ms: 0, timedOut: false, objects: 0, roomWaitMs: 0 };
 
   /**
    * Diagnosis only (`?preshowhold=1`, tools/fe_checks/warm_hidden.ts): pre-show stays open, deadline
@@ -1111,7 +1169,8 @@ export class World {
   }
 
   private preShowActive(): boolean {
-    if (this.preShow && (World.preShowOff || (!World.preShowHeld && performance.now() > this.preShowUntil))) this.preShow = false;
+    // fe-firstview-hold: the deadline ends pre-show only once the room is drawn (roomDrawn).
+    if (this.preShow && (World.preShowOff || (!World.preShowHeld && performance.now() > this.preShowUntil && this.roomDrawn()))) this.preShow = false;
     if (!this.preShow) this.openFirstViewGate();
     return this.preShow;
   }
@@ -1176,13 +1235,23 @@ export class World {
    * arrived meanwhile drawn once off screen), or at PRESHOW_DEADLINE_MS after navigation; then ends pre-show. The caller
    * keeps the loading screen up until then (ui actions: first load only).
    */
-  whenFirstViewWarmed(deadlineMs = World.preShowDeadlineMs): Promise<void> {
+  /**
+   * fe-firstview-hold (D141 ruling 2): the deadline is no longer a cut. Past it, pre-show ends as
+   * soon as the room (roomDrawn: building, first line, the men queued during pre-show) is drawn,
+   * whatever else is still queued; until then the loading box stays up and `onWait` is told, about
+   * every half second, what is missing and how long the first view has waited, so the visitor sees
+   * an honest loading state, never a room without walls. There is no second deadline: loadAsset
+   * settles on every failed fetch (null, reported in assetErrors), so only a connection that stalls
+   * forever keeps the box up, and the box then says what it is waiting for.
+   */
+  whenFirstViewWarmed(deadlineMs = World.preShowDeadlineMs, onWait?: (missing: string[], waitedMs: number) => void): Promise<void> {
     const t0 = performance.now();
     if (World.warmOff || World.preShowOff || !this.preShow) {
       this.preShow = false;
       this.openFirstViewGate();
       return Promise.resolve();
     }
+    let lastWaitNote = -Infinity;
     return new Promise((ok) => {
       const tick = () => {
         if (World.preShowHeld && this.preShow) {
@@ -1190,15 +1259,24 @@ export class World {
           return;
         }
         const settled = this.built && this.builtAtRender >= 0 && this.renderCount - this.builtAtRender >= 3 && this.heldPending.size === 0 && this.warmQueue.length === 0 && this.warmAsyncPending === 0 && this.firstViewInputsIn();
-        const late = performance.now() > deadlineMs;
-        if (settled || late || !this.preShow) {
+        const now = performance.now();
+        const late = now > deadlineMs;
+        const room = settled || this.roomDrawn();
+        if (settled || (late && room) || !this.preShow) {
           this.preShow = false;
           this.openFirstViewGate();
-          this.preShowStats.ms = Math.round(performance.now() - t0);
+          this.preShowStats.ms = Math.round(now - t0);
           this.preShowStats.timedOut = !settled && late;
           this.preShowStats.objects = this.warmStats.objects;
+          this.preShowStats.roomWaitMs = late ? Math.max(0, Math.round(now - Math.max(deadlineMs, t0))) : 0;
           ok();
-        } else setTimeout(tick, 30);
+        } else {
+          if (late && onWait && now - lastWaitNote >= 500) {
+            lastWaitNote = now;
+            onWait(this.roomMissing(), Math.round(now - t0));
+          }
+          setTimeout(tick, 30);
+        }
       };
       tick();
     });
@@ -2666,7 +2744,7 @@ export class World {
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
     /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
-    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null; preShow: { ms: number; timedOut: boolean; objects: number }; gate: { kinds: string[]; openedMs: number | null } };
+    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null; preShow: { ms: number; timedOut: boolean; objects: number; roomWaitMs: number }; room: { drawn: boolean; missing: string[] }; gate: { kinds: string[]; openedMs: number | null } };
     dressing: { state: "A" | "B"; instances: Record<string, number>; farInstances: number; farBands: LodBands; drawn: Record<string, number> } | null;
     /** Background layer (D014): on/off, state, placements per state tag, instances drawn per set, men drawn. */
     background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
@@ -2709,7 +2787,7 @@ export class World {
       crowd: this.crowd.stats, workerDiscs: { visible: this.discs.mesh.visible, instances: this.discs.count }, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
-      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null, preShow: { ...this.preShowStats }, gate: { kinds: [...World.firstViewGate], openedMs: this.gateOpenedMs } },
+      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null, preShow: { ...this.preShowStats }, room: { drawn: this.roomDrawn(), missing: this.roomMissing() }, gate: { kinds: [...World.firstViewGate], openedMs: this.gateOpenedMs } },
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, farInstances: this.dressing.farInstances, farBands: { ...this.farDressingBands() }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,

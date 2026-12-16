@@ -16,7 +16,8 @@ import { installHooks } from "./hooks";
 import { readUrl, writeUrl } from "./url";
 import { App } from "./panels/App";
 import { createRenderer, defaultTier } from "../../world/src/renderer";
-import { World, type FirstViewGateKind } from "../../world/src/world";
+import { World } from "../../world/src/world";
+import { parseFirstViewGate } from "../../world/src/firstViewGate";
 import { PostPass } from "../../world/src/photo1914";
 import { Lighting } from "../../world/src/lit/lit";
 import { buildGeometry } from "../../world/src/lineLayout";
@@ -72,9 +73,14 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("warmdefer") === "0") World.warmDeferOff = true; // diagnosis A/B only
   if (diagParam("preshow") === "0") World.preShowOff = true; // diagnosis A/B only (fe-first-draws)
   {
-    // Diagnosis A/B only (fe-first-view): which second-stage downloads wait for the first view.
+    // Diagnosis A/B only (fe-first-view): which second-stage downloads wait for the first view. The valid
+    // names come from world/src/firstViewGate.ts, where the gates are defined (fe-firstview-hold: a hand-written list here had missed one).
     const g = diagParam("fvgate");
-    if (g !== null) World.firstViewGate = new Set(g === "none" ? [] : (g.split(",").filter((k) => ["crowd", "bodies", "stages", "fulllm", "dress", "bg"].includes(k)) as FirstViewGateKind[]));
+    if (g !== null) {
+      const { kinds, unknown } = parseFirstViewGate(g);
+      World.firstViewGate = kinds;
+      if (unknown.length) console.warn(`[fvgate] unknown gate kinds ignored: ${unknown.join(", ")}`);
+    }
   }
   // Diagnosis (VITE_HP_DIAG_QUERY longlog=1): every frame over 100 ms with its profile rows, sent to the preview server.
   const longLogOn = diagParam("longlog") === "1";
@@ -253,7 +259,13 @@ async function main(): Promise<void> {
       world.rig.setPose(p, yaw, pitch);
     },
     setTier: (t) => world.applyTier(t),
-    firstViewReady: () => world.whenFirstViewWarmed(),
+    // fe-firstview-hold: past the pre-show deadline the loading box says what the first view still waits for.
+    firstViewReady: () =>
+      world.whenFirstViewWarmed(undefined, (missing, waitedMs) => {
+        if (S.load.value.phase === "ready" || S.load.value.phase === "failed") return;
+        const what = missing.length ? missing.join(", ") : "the first view";
+        S.load.value = { ...S.load.value, phase: `preparing the first view: still loading ${what} (${Math.round(waitedMs / 1000)} s; slower than usual)` };
+      }),
     setPhoto: (on) => world.setPhoto(on),
     setPhotoFlash: (on) => world.setPhotoFlash(on),
     setBackground: (on) => world.setBackgroundVisible(on),

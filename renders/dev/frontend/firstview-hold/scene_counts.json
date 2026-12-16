@@ -1,0 +1,480 @@
+{
+ "what": "Camera-pass draw list at the first shown frame (load phase 'ready', read in the rAF poll that first saw it), grouped by set-name prefix: sets, draw calls, triangles. Forced delay: Playwright held the named asset responses for 8000 ms (pre-show deadline 4500 ms). Magneto line, State B, seed 1, 1280x720, built bundle. main = commit 0687fea1 (branch base); branch = fe-firstview-hold 0d9b98d8. Machine busy (another agent running Blender): times are context only.",
+ "variants": {
+  "shell": "env.bldg.shop_se.shell glb held (buildEnv waits on it with every env asset; setGeometry waits on buildEnv)",
+  "line": "every mach.magneto.* glb held (the line's machinery)"
+ },
+ "runs": [
+  {
+   "run": "main_shell_webgpu",
+   "tree": "main",
+   "variant": "shell",
+   "backend": "webgpu",
+   "heldResponses": 1,
+   "readyMs": 4522,
+   "groupsAtFirstView": {
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 0,
+   "built": false,
+   "cameraPass": {
+    "triangles": 85708,
+    "drawCalls": 2,
+    "castersTriangles": 0
+   },
+   "warmQueuedAtReady": 0,
+   "preShow": {
+    "ms": 3972,
+    "timedOut": true,
+    "objects": 62
+   },
+   "room": null
+  },
+  {
+   "run": "main_shell_webgl2",
+   "tree": "main",
+   "variant": "shell",
+   "backend": "webgl2",
+   "heldResponses": 1,
+   "readyMs": 4519,
+   "groupsAtFirstView": {
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 0,
+   "built": false,
+   "cameraPass": {
+    "triangles": 85708,
+    "drawCalls": 2,
+    "castersTriangles": 0
+   },
+   "warmQueuedAtReady": 0,
+   "preShow": {
+    "ms": 3759,
+    "timedOut": true,
+    "objects": 62
+   },
+   "room": null
+  },
+  {
+   "run": "main_line_webgpu",
+   "tree": "main",
+   "variant": "line",
+   "backend": "webgpu",
+   "heldResponses": 6,
+   "readyMs": 4527,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 13,
+     "calls": 31,
+     "triangles": 35622
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": false,
+   "cameraPass": {
+    "triangles": 121330,
+    "drawCalls": 33,
+    "castersTriangles": 0
+   },
+   "warmQueuedAtReady": 0,
+   "preShow": {
+    "ms": 4008,
+    "timedOut": true,
+    "objects": 199
+   },
+   "room": null
+  },
+  {
+   "run": "main_line_webgl2",
+   "tree": "main",
+   "variant": "line",
+   "backend": "webgl2",
+   "heldResponses": 6,
+   "readyMs": 4503,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 5,
+     "calls": 18,
+     "triangles": 3612
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": false,
+   "cameraPass": {
+    "triangles": 89320,
+    "drawCalls": 20,
+    "castersTriangles": 0
+   },
+   "warmQueuedAtReady": 0,
+   "preShow": {
+    "ms": 3464,
+    "timedOut": true,
+    "objects": 199
+   },
+   "room": null
+  },
+  {
+   "run": "branch_shell_webgpu",
+   "tree": "branch",
+   "variant": "shell",
+   "backend": "webgpu",
+   "heldResponses": 1,
+   "readyMs": 9517,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 37,
+     "calls": 85,
+     "triangles": 116212
+    },
+    "dress": {
+     "sets": 1,
+     "calls": 1,
+     "triangles": 408
+    },
+    "mach": {
+     "sets": 15,
+     "calls": 20,
+     "triangles": 88540
+    },
+    "bg": {
+     "sets": 1,
+     "calls": 1,
+     "triangles": 1356
+    },
+    "flow": {
+     "sets": 5,
+     "calls": 9,
+     "triangles": 258552
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": true,
+   "cameraPass": {
+    "triangles": 550776,
+    "drawCalls": 118,
+    "castersTriangles": 184312
+   },
+   "warmQueuedAtReady": 312,
+   "preShow": {
+    "ms": 8978,
+    "timedOut": true,
+    "objects": 362,
+    "roomWaitMs": 5016
+   },
+   "room": {
+    "drawn": true,
+    "missing": []
+   }
+  },
+  {
+   "run": "branch_shell_webgl2",
+   "tree": "branch",
+   "variant": "shell",
+   "backend": "webgl2",
+   "heldResponses": 1,
+   "readyMs": 10279,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 32,
+     "calls": 67,
+     "triangles": 60418
+    },
+    "mach": {
+     "sets": 18,
+     "calls": 24,
+     "triangles": 88052
+    },
+    "bg": {
+     "sets": 1,
+     "calls": 1,
+     "triangles": 1356
+    },
+    "flow": {
+     "sets": 6,
+     "calls": 12,
+     "triangles": 241242
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": true,
+   "cameraPass": {
+    "triangles": 476776,
+    "drawCalls": 106,
+    "castersTriangles": 183560
+   },
+   "warmQueuedAtReady": 309,
+   "preShow": {
+    "ms": 9628,
+    "timedOut": true,
+    "objects": 362,
+    "roomWaitMs": 5778
+   },
+   "room": {
+    "drawn": true,
+    "missing": []
+   }
+  },
+  {
+   "run": "branch_line_webgpu",
+   "tree": "branch",
+   "variant": "line",
+   "backend": "webgpu",
+   "heldResponses": 6,
+   "readyMs": 8926,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 37,
+     "calls": 85,
+     "triangles": 116212
+    },
+    "dress": {
+     "sets": 10,
+     "calls": 13,
+     "triangles": 33364
+    },
+    "mach": {
+     "sets": 15,
+     "calls": 20,
+     "triangles": 88540
+    },
+    "flow": {
+     "sets": 5,
+     "calls": 9,
+     "triangles": 258552
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": true,
+   "cameraPass": {
+    "triangles": 582376,
+    "drawCalls": 129,
+    "castersTriangles": 184312
+   },
+   "warmQueuedAtReady": 330,
+   "preShow": {
+    "ms": 8343,
+    "timedOut": true,
+    "objects": 335,
+    "roomWaitMs": 4425
+   },
+   "room": {
+    "drawn": true,
+    "missing": []
+   }
+  },
+  {
+   "run": "branch_line_webgl2",
+   "tree": "branch",
+   "variant": "line",
+   "backend": "webgl2",
+   "heldResponses": 6,
+   "readyMs": 9451,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 32,
+     "calls": 67,
+     "triangles": 60418
+    },
+    "dress": {
+     "sets": 6,
+     "calls": 7,
+     "triangles": 7216
+    },
+    "mach": {
+     "sets": 18,
+     "calls": 24,
+     "triangles": 88052
+    },
+    "flow": {
+     "sets": 6,
+     "calls": 12,
+     "triangles": 241242
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": true,
+   "cameraPass": {
+    "triangles": 482636,
+    "drawCalls": 112,
+    "castersTriangles": 183560
+   },
+   "warmQueuedAtReady": 343,
+   "preShow": {
+    "ms": 8506,
+    "timedOut": true,
+    "objects": 323,
+    "roomWaitMs": 4950
+   },
+   "room": {
+    "drawn": true,
+    "missing": []
+   }
+  },
+  {
+   "run": "branchwait_shell_webgpu",
+   "tree": "branch",
+   "variant": "shell",
+   "backend": "webgpu",
+   "heldResponses": 1,
+   "readyMs": 9497,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 37,
+     "calls": 85,
+     "triangles": 116212
+    },
+    "dress": {
+     "sets": 1,
+     "calls": 1,
+     "triangles": 408
+    },
+    "mach": {
+     "sets": 15,
+     "calls": 20,
+     "triangles": 88540
+    },
+    "flow": {
+     "sets": 5,
+     "calls": 9,
+     "triangles": 258552
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": true,
+   "cameraPass": {
+    "triangles": 549420,
+    "drawCalls": 117,
+    "castersTriangles": 184312
+   },
+   "warmQueuedAtReady": 326,
+   "preShow": {
+    "ms": 9051,
+    "timedOut": true,
+    "objects": 344,
+    "roomWaitMs": 4997
+   },
+   "room": {
+    "drawn": true,
+    "missing": []
+   },
+   "whileWaiting": {
+    "phase": "preparing the first view: still loading the building, the line (6 s; slower than usual)",
+    "room": {
+     "drawn": false,
+     "missing": [
+      "the building",
+      "the line"
+     ]
+    },
+    "atMs": 6546
+   }
+  },
+  {
+   "run": "branchwait_shell_webgl2",
+   "tree": "branch",
+   "variant": "shell",
+   "backend": "webgl2",
+   "heldResponses": 1,
+   "readyMs": 10094,
+   "groupsAtFirstView": {
+    "env": {
+     "sets": 32,
+     "calls": 67,
+     "triangles": 60418
+    },
+    "mach": {
+     "sets": 18,
+     "calls": 24,
+     "triangles": 88052
+    },
+    "bg": {
+     "sets": 1,
+     "calls": 1,
+     "triangles": 1356
+    },
+    "flow": {
+     "sets": 6,
+     "calls": 12,
+     "triangles": 241242
+    },
+    "crowd": {
+     "sets": 2,
+     "calls": 2,
+     "triangles": 85708
+    }
+   },
+   "envInstances": 5608,
+   "built": true,
+   "cameraPass": {
+    "triangles": 476776,
+    "drawCalls": 106,
+    "castersTriangles": 183560
+   },
+   "warmQueuedAtReady": 309,
+   "preShow": {
+    "ms": 9499,
+    "timedOut": true,
+    "objects": 362,
+    "roomWaitMs": 5594
+   },
+   "room": {
+    "drawn": true,
+    "missing": []
+   },
+   "whileWaiting": {
+    "phase": "preparing the first view: still loading the building, the line (6 s; slower than usual)",
+    "room": {
+     "drawn": false,
+     "missing": [
+      "the building",
+      "the line"
+     ]
+    },
+    "atMs": 6581
+   }
+  }
+ ]
+}
