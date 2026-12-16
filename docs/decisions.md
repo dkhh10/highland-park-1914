@@ -7185,3 +7185,57 @@ page reached past the certificate warning as a secure context.
    headroom under the limit.
 4. A second phone run over https would show whether the phone
    reaches WebGPU; it is Dennis's to do when convenient.
+
+## D175: crowd pass r32 merged: stance, caps, faces, State B dress mix (2026-12-16)
+
+Source: `docs/research/crowd_r32.md` (crowd agent, branch
+`crowd-r32`), pairs and crops under `renders/dev/crowd/r32/`,
+opened by me (all eight plates, the R001 and R108 row and face
+crops, a collar crop at R003).
+
+**What changed.** Per-man stance (extra lower-spine lean -4 to
++8 degrees, shoulder height, wider head nod and tilt, a slow
+pelvis weight shift on sim time; hands held by the arm IK); a
+crown slump on caps (outward only, no head clipping); per-man
+face relief and weathering in data the shader already reads; State B outfit
+weights moved toward the plates' sourced proportions
+(`flash_practice_r18.md` section 3), chosen on all 141 men of the
+shop, never on a man or a view. Ranges are estimates with
+reasons in the code and note.
+
+**Ruling on the dress mix (D082).** The proportions are a
+historical fact read from the plates (what men wore), not a
+render ratio, and the weights act globally through a hash; that
+is admissible. The consequence is stated as fact: near men who
+change outfit per view R001 0/22, R002 6/13, R003 8/16, R004
+8/11, R108 0/22, R110 9/17, R111 9/13, R112 8/12. The pale near
+man in crossed braces at R003 (a round-17 tell) is now in a dark
+shirt; that was not selected. The R111/R112 nearest man keeps his
+outfit. Shirt sleeves stay at 55 % against "about half": we have
+no light long coat (2 of 31 men on the plates). Logged, not
+forced.
+
+**R003 neck band.** A pale V at the near man's neck is the long
+apron's neck strap (22 mm, an unsourced construction estimate),
+visible because his shirt is now dark; `main` already had the
+same combination in that view (`bg.man.r003_bench.06`). Not
+changed: picking a strap width or tone by how R003 looks would be
+tuning to a plate.
+
+**Counts.** Camera-pass draw calls identical in all eight
+plates; triangles State A unchanged, State B camera pass +0.02 to
++0.86 %; texture bytes unchanged; first-view bytes +819.
+
+**Checks on `main` after the merge, mine.** Typecheck 0; vitest
+909 passed, 4 skipped; check 1 82.4 at the fitted pace, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged. The agent's:
+check:ui 13/13, `check_men_work` and `--varied` 0 failing,
+`check_cap_shape` and `check_worker_variant` OK.
+
+**Open.** W02's dark merged row is diagnosed (dark jackets 0.4 to
+0.5 m apart, seen from behind), not fixed; a fix needs layout or
+clip work, not a tone change for that view. A load race: in 2 of
+3 branch runs `char.worker.b1.glb` (2.3 MB) arrived before the
+world was built (file unchanged; not caused by this pass); goes
+to the next frontend pass. Whether a blind critic still sees one
+lean and one cap family: modest change, round 18 will say.

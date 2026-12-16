@@ -29,6 +29,17 @@
  *     the whole move and the trunk turn are scaled down together until both wrists and both feet are in reach.
  *     Widths and stagger of 4 widened in r23 (width -2..+3 cm per foot, stagger +-8 cm). Estimates (no source), the
  *     ranges checked on the man-against-man measure (D113) and on check_men_work --varied.
+ *  5. Crowd r32 (QA round 17, R001 and R108: "all men at the same forward lean, shoulder to shoulder"): three more
+ *     per-man terms, appended (no earlier pick changes), all estimates with the reasoning in STANCE_VARY:
+ *     a. lean: an extra forward (or back) flex of the whole trunk at the lower spine joint (spine), LEAN.lo..hi deg,
+ *        on top of step 1's flex at spine1 (so the row's trunks differ by up to about 20 deg, not 8);
+ *     b. shoulders: each clavicle subtree raised or dropped about the forward axis through its joint, by a common
+ *        SHOULDER.common term (hunched to dropped) plus +-SHOULDER.diff of his own per side (one shoulder higher);
+ *     c. weight shift in time: the pelvis roll of step 0 swings by +-SWAY.amp deg on a slow sine of SWAY.period s
+ *        with his own phase (the time is the simulated time, so a paused frame is deterministic); the spine counter-
+ *        rolls by PELVIS.counter of it, the feet go back by step 4.
+ *     a and b ride in step 0/1's move (scaled down with it until both wrists and feet are in reach); the arms are then
+ *     re-solved by step 2, so the hands keep the clip's transforms. The head's nod and tilt ranges widened (step 3).
  *  The ranges of 4 and the tuck of 2 were set on the man-against-man measure (check_workers.py --crowding with
  *  HP_R22_STANCE=1, D113): a toe-out of 2 to 9 deg alone took it from 14.2 to 25.7 %, the boots reaching into the
  *  neighbour at the 21 to 27 in pitch; the elbow tuck alone took it to 11.9 %.
@@ -42,7 +53,9 @@ import * as THREE from "three/webgpu";
 
 export const STANCE_VARY = {
   spine: { flex: 4, side: 3, twist: 5 },
-  head: { yaw: 8, nod: 4, tilt: 4 },
+  // crowd r32: nod 4 -> 7, tilt 4 -> 6 deg (estimate: men bent over the same bench hold the head anywhere from looking
+  // down the line to chin on chest; the plates' heads are not measurable, D163, so the range is a visual rule)
+  head: { yaw: 8, nod: 7, tilt: 6 },
   legs: { widthLo: -0.02, widthHi: 0.005, toeMin: -2, toeMax: 3, stagger: 0.06 },
   tuck: { min: 5, max: 14 },
   reach: 0.995,
@@ -52,6 +65,19 @@ export const STANCE_VARY = {
   // as r22, stagger 0.06 (fore-aft). Measured with world/blender/check_workers.py --crowding, HP_R22_STANCE=1.
   pelvis: { dropLo: -0.04, dropHi: 0, shiftLo: 0, shiftHi: 0, rollLo: 1, rollHi: 3, counter: 0.8 },
   gaze: { maxOff: 3, minWork: 0.12 },
+  // crowd r32 (estimates; no source measures posture at these benches; D163 found lean not measurable on the plates):
+  //  lean: extra trunk flex at the lower spine, -4 (more upright) to +8 deg (more stooped). Men of different stature at
+  //    one bench height (27 to 35 in) reach the same work point with trunks differing by roughly 10 to 20 deg: a short
+  //    man stands nearly upright, a tall one stoops (the bench is fixed, the man is not). Skewed forward because the
+  //    clip already has the work posture and a stoop is commoner than leaning back from the work.
+  //  shoulder: clavicle elevation, common -4 (dropped, relaxed) to +6 deg (hunched, shoulders up at fine work), plus
+  //    +-3 deg per side: about +-1 to 2 cm at the shoulder joint, the size of habitual asymmetry seen on any row of men.
+  //  sway: weight shift while standing at work, +-0.6 to 1.6 deg of pelvis roll, a period of 7 to 15 s: a man shifts
+  //    his weight from foot to foot every several seconds; small so the work point never moves (arm IK) and the feet
+  //    stay planted (leg IK).
+  lean: { lo: -4, hi: 8 },
+  shoulder: { commonLo: -4, commonHi: 6, diff: 3 },
+  sway: { ampLo: 0.6, ampHi: 1.6, periodLo: 7, periodHi: 15 },
 } as const;
 
 function fnv1a32(s: string): number {
@@ -77,7 +103,11 @@ export function stanceU(id: string, k: number): number {
 const sym = (id: string, k: number, a: number) => (2 * stanceU(id, k) - 1) * a;
 const rng = (id: string, k: number, lo: number, hi: number) => lo + (hi - lo) * stanceU(id, k);
 
-export interface StanceParams { spine: [number, number, number]; head: [number, number, number]; width: number; toe: [number, number]; stagger: number; tuck: [number, number]; pelvis: { drop: number; shift: number; roll: number } }
+export interface StanceParams {
+  spine: [number, number, number]; head: [number, number, number]; width: number; toe: [number, number]; stagger: number; tuck: [number, number]; pelvis: { drop: number; shift: number; roll: number };
+  /** crowd r32: trunk lean at the lower spine (deg, + forward); clavicle elevation L, R (deg, + up); weight-shift sway (deg amplitude, s period, rad phase). Absent: none. */
+  lean?: number; shoulder?: [number, number]; sway?: { amp: number; period: number; phase: number };
+}
 /** Degrees: spine [flex, side, twist], head [yaw, nod, tilt], toe [L, R], tuck [L, R], pelvis.roll; metres: width,
  * stagger, pelvis.drop (down), pelvis.shift (toward his left when > 0; the roll has the same sign: that hip up). */
 export function stanceParams(id: string): StanceParams {
@@ -94,6 +124,13 @@ export function stanceParams(id: string): StanceParams {
       const side = stanceU(id, 13) < 0.5 ? 1 : -1;
       return { drop: rng(id, 12, V.pelvis.dropLo, V.pelvis.dropHi), shift: side * rng(id, 14, V.pelvis.shiftLo, V.pelvis.shiftHi), roll: side * rng(id, 15, V.pelvis.rollLo, V.pelvis.rollHi) };
     })(),
+    // crowd r32 (appended keys 16..21)
+    lean: rng(id, 16, V.lean.lo, V.lean.hi),
+    shoulder: (() => {
+      const c = rng(id, 17, V.shoulder.commonLo, V.shoulder.commonHi);
+      return [c + sym(id, 18, V.shoulder.diff), c + sym(id, 19, V.shoulder.diff)] as [number, number];
+    })(),
+    sway: { amp: rng(id, 20, V.sway.ampLo, V.sway.ampHi), period: rng(id, 21, V.sway.periodLo, V.sway.periodHi), phase: 2 * Math.PI * stanceU(id, 22) },
   };
 }
 
@@ -156,20 +193,32 @@ function restoreRot(P: Pose, b: string, target: THREE.Matrix4): void {
  * wrist would be out of reach). The hands' joints keep their position and rotation exactly.
  */
 /** Step 0 and 1 at scale k: the pelvis move (drop, shift, roll and the spine's counter-roll), then the trunk turn. */
-function moveBody(P: Pose, sp: StanceParams, ax: Axes, k: number): void {
+/** crowd r32: the weight-shift roll (deg) at time tS (s). */
+export function swayRoll(sp: StanceParams, tS: number): number {
+  const s = sp.sway;
+  return s ? s.amp * Math.sin((2 * Math.PI * tS) / s.period + s.phase) : 0;
+}
+function moveBody(P: Pose, sp: StanceParams, ax: Axes, k: number, tS: number): void {
   const { L, U, F } = ax;
   const pv = sp.pelvis;
   if (pv) {
+    const roll = pv.roll + swayRoll(sp, tS);
     const d = U.clone().multiplyScalar(-pv.drop * k).addScaledVector(L, pv.shift * k);
     _m.makeTranslation(d.x, d.y, d.z);
     for (const n of sub("hips")) if (P[n]) P[n].premultiply(_m);
-    turn(P, "hips", rot(F, pv.roll * k), at(P, "hips"));
-    turn(P, "spine", rot(F, -pv.roll * k * STANCE_VARY.pelvis.counter), at(P, "spine"));
+    turn(P, "hips", rot(F, roll * k), at(P, "hips"));
+    turn(P, "spine", rot(F, -roll * k * STANCE_VARY.pelvis.counter), at(P, "spine"));
   }
+  // crowd r32: the trunk lean at the lower spine, then the clavicles (hunched or dropped, one higher)
+  if (sp.lean) turn(P, "spine", rot(L, sp.lean * k), at(P, "spine"));
   turn(P, "spine1", rot3(U, sp.spine[2] * k, L, sp.spine[0] * k, F, sp.spine[1] * k), at(P, "spine1"));
+  if (sp.shoulder) for (const [i, s] of (["L", "R"] as const).entries()) {
+    const c = `clavicle_${s}`;
+    if (P[c]) turn(P, c, rot(F, (s === "L" ? 1 : -1) * sp.shoulder[i] * k), at(P, c));
+  }
 }
 
-export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES): number {
+export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES, tS = 0): number {
   const { L, U, F } = ax;
   const hands = ["L", "R"].map((s) => ({ s, sign: s === "L" ? 1 : -1, W: at(P, `hand_${s}`), M: P[`hand_${s}`].clone(), a: at(P, `upperarm_${s}`).distanceTo(at(P, `forearm_${s}`)), b: at(P, `forearm_${s}`).distanceTo(at(P, `hand_${s}`)) }));
   // the clip's feet (crowd r23: the pelvis move takes them along; step 4 puts them back)
@@ -180,13 +229,13 @@ export function applyStance(P: Pose, sp: StanceParams, ax: Axes = GLTF_AXES): nu
   for (let it = 0; it < 6; it++) {
     const Q: Pose = {};
     for (const n of Object.keys(P)) Q[n] = P[n].clone();
-    moveBody(Q, sp, ax, k);
+    moveBody(Q, sp, ax, k, tS);
     const ok = hands.every((h) => at(Q, `upperarm_${h.s}`).distanceTo(h.W) <= STANCE_VARY.reach * (h.a + h.b)) &&
       feet.every((f, i) => at(Q, `thigh_${i ? "R" : "L"}`).distanceTo(f.A) <= STANCE_VARY.reach * (f.a + f.b));
     if (ok) break;
     k = it === 4 ? 0 : k * 0.5;
   }
-  if (k > 0) moveBody(P, sp, ax, k);
+  if (k > 0) moveBody(P, sp, ax, k, tS);
   // 2. arms: two-bone IK to the clip's wrist, elbow swung toward his midline by the tuck
   const mid = at(P, "chest");
   for (const h of hands) {

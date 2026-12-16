@@ -202,15 +202,15 @@
    "overalls": 0.02
   },
   "B": {
-   "shirt_braces": 0.465,
-   "shirt_apron": 0.14,
-   "jacket": 0.235,
+   "shirt_braces": 0.27,
+   "shirt_apron": 0.22,
+   "jacket": 0.3,
    "jacket_apron": 0.04,
    "waistcoat_rolled": 0.04,
-   "waistcoat_apron": 0.02,
-   "stripe_bib_apron": 0.02,
+   "waistcoat_apron": 0.03,
+   "stripe_bib_apron": 0.03,
    "stripe_rolled": 0.02,
-   "overalls": 0.02
+   "overalls": 0.05
   }
  },
  "headwear": [
