@@ -18,6 +18,7 @@ import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 import { bgJitter } from "./bgJitter";
+import { BG_LATE_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
 
 export type BgState = "A" | "B" | "AB";
 
@@ -146,16 +147,7 @@ export interface BackgroundResult {
   readonly lateSettled: boolean;
 }
 
-/**
- * Machinery pass 29 (QA round 15 N5 and N10 item 4: background assets added in passes 27 and 28 were fetched before
- * the first view): assets of the layer fetched only after the first view is shown (World FIRST_VIEW_GATE "bglate").
- * Their placements are probe-lit (none is in the background bake record) and drawn once loaded.
- * Machinery pass 30: the north-west drop (mach.bg.pipe_r112_drop) is taken out (D152's exit condition, QA round 16);
- * the south-east cap stays late: moved into the first-view list it would add its file to the bytes before the first view.
- * Machinery pass 31 (D161): the north-west end piece (cap and strap) loads late with the cap, for the same reason.
- * Machinery pass 32 (QA round 16 N3): the standing runs on the piston benches (prop.bg.wip.pr_stand) load late too.
- */
-export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand"]);
+export { BG_LATE_ASSETS } from "./bgLate";
 
 function hash01(s: string): number {
   let h = 2166136261;
@@ -180,8 +172,9 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   // Does the bg atlas belong to these files? Decided before any material is bound.
   let bakedOn = false;
   if (lit && BG_BAKE) {
-    const hashes: Record<string, string | null> = {};
-    for (const id of Object.keys(BG_BAKE.assets)) hashes[id] = (A[id] ?? (await loadAsset(id, errors)))?.sha256 ?? null;
+    // D171 1d: late ids take their recorded hash here (never fetched before the first view);
+    // loadLate() checks the real one and draws a mismatched asset by the probes.
+    const hashes = await hashesBeforeFirstView(BG_BAKE.assets, BG_LATE_ASSETS, async (id) => (A[id] ?? (await loadAsset(id, errors)))?.sha256 ?? null);
     const r = lit.verifyBackground(hashes);
     bakedOn = r.status !== "rejected";
     if (!bakedOn) gaps.push(`lighting: background layer lit by the probes: ${r.reasons.join("; ")}`);
@@ -197,6 +190,8 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   const sets: BackgroundResult["sets"] = [];
   const count: Record<BgState, number> = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
+  /** Late assets whose loaded file is not the baked one (loadLate): drawn by the probes. */
+  const probeOnly = new Set<string>();
   // One culled set per (state tag, asset), split by baked or not; called for the layer and again for BG_LATE_ASSETS.
   const addSets = (placements: readonly BgPlacement[]) => {
     for (const tag of ["AB", "A", "B"] as const) {
@@ -209,8 +204,7 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
           continue;
         }
         // Split by baked or not: one material per set (the bg-atlas variant needs a lightmapST per instance).
-        const withST = bakedOpts ? list.filter((p) => BG_BAKE!.placements[p.id]?.asset === p.asset) : [];
-        const without = list.filter((p) => !withST.includes(p));
+        const { withST, without } = splitBaked(list, !!bakedOpts, BG_BAKE?.placements ?? {}, probeOnly);
         const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts, ".lm"], [without, { pick: "background" }, ""]];
         for (const [part, opts, suffix] of parts) {
           if (!part.length || !opts) continue;
@@ -255,6 +249,14 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
         lateIds.forEach((id, k) => {
           if (got[k]) A[id] = got[k]!;
         });
+        if (bakedOpts && BG_BAKE) {
+          const chk = checkLateHashes(BG_BAKE.assets, Object.fromEntries(lateIds.map((id, k) => [id, got[k]?.sha256 ?? null])));
+          for (const id of chk.mismatched) probeOnly.add(id);
+          for (const g of chk.gaps) {
+            gaps.push(g);
+            console.warn(`[lighting] ${g}`);
+          }
+        }
         addSets(BACKGROUND.placements.filter((p) => BG_LATE_ASSETS.has(p.asset)));
         apply();
       })().finally(() => {

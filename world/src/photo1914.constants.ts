@@ -3,6 +3,14 @@
 import params from "./photo1914.params.json";
 
 export const PHOTO_PARAMS = params;
+
+/**
+ * D171 1b: WebGL2 exposure-key readback cadence in frames (was 32). That readback blocks in
+ * getBufferSubData (docs/research/perf_r17.md section 2). An engineering setting, not a look parameter.
+ */
+export const WEBGL2_READBACK_EVERY = 256;
+/** D171 1b: WebGL2, live photo mode: a camera move (metres, degrees) re-reads the key, at most once per minFrames. */
+export const READBACK_MOVE = { m: 4, deg: 30, minFrames: 32 } as const;
 export const PHOTO_PARAMS_SOURCE = "world/src/photo1914.params.json";
 
 /** Rec. 709 luminance weights for the colour-mode exposure key. */

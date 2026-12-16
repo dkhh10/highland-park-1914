@@ -35,7 +35,7 @@ import * as THREE from "three/webgpu";
 import { Fn, abs, clamp, convertToTexture, dot, exp, exp2, float, floor, fract, length, log, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { PhotoBlurNode } from "./photo1914Blur";
-import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, incidentExposure, photoConstants, photoPrintFor, printMedium, reproSigmaFor, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
+import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, READBACK_MOVE, WEBGL2_READBACK_EVERY, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, incidentExposure, photoConstants, photoPrintFor, printMedium, reproSigmaFor, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { flashExposure, negativeDensity, percentileSorted, printFit, shadowExposure } from "./lighting/photo1914ref";
 import { gtaoConstants } from "./lit/litConstants";
 import { HalfDepthNode, bilateralAO } from "./lit/aoDepth";
@@ -169,6 +169,15 @@ export class PostPass {
       p.thickness.value = GTAO.thickness_m;
       p.scale.value = GTAO.scale;
       p.samples.value = GTAO.samples;
+      // D171 1a: the half-depth copy and the AO pass run on every aoEvery-th frame of the live view
+      // (half rate); the depth-aware upsample runs every frame against the current depth, so a
+      // one-frame-old AO texel that no longer matches the depth under it is weighted down.
+      const gate = (n: { updateBefore: (f: unknown) => unknown }) => {
+        const run = n.updateBefore.bind(n);
+        n.updateBefore = (f: unknown) => (this.aoDue() ? run(f) : undefined);
+      };
+      gate(p as { updateBefore: (f: unknown) => unknown });
+      if (this.halfDepth) gate(this.halfDepth as unknown as { updateBefore: (f: unknown) => unknown });
       this.aoPass = p;
     }
     const aoTex: N = (this.aoPass as N).getTextureNode();
@@ -176,6 +185,20 @@ export class PostPass {
     return mix(float(1), a, GTAO.intensity);
   }
   private halfDepth: HalfDepthNode | null = null;
+  /**
+   * D171 1a (high-tier headroom): GTAO measured at 2.4 ms of a 15.9 ms uncapped high-tier frame
+   * (renders/dev/fe/d171/). It is recomputed on every AO_EVERY-th frame of the live view;
+   * frozen renders (QA plates, render=1) and the first frames after it is switched on compute it
+   * every frame, so a still view is the same as at full rate.
+   */
+  static readonly AO_EVERY = 2;
+  /** Diagnosis only (`?diag=perf&aoevery=N`): AO every N frames on the live view (1 = every frame). */
+  static diagAoEvery: number | null = null;
+  private aoFrom = 0;
+  private aoDue(): boolean {
+    const every = PostPass.diagAoEvery ?? PostPass.AO_EVERY;
+    return this.frozen || every <= 1 || this.frame - this.aoFrom < every || this.frame % every === 0;
+  }
   /** Diagnosis only (`?diag=perf&ao=full`): GTAO on the full-resolution depth, bilinear upsample. */
   static diagFullDepthAO = false;
   /**
@@ -307,6 +330,7 @@ export class PostPass {
 
   /** GTAO on (high tier) or off. */
   setAO(on: boolean): void {
+    if (on && !this.gtao) this.aoFrom = this.frame;
     this.gtao = on;
     this.applyOutput();
   }
@@ -340,6 +364,11 @@ export class PostPass {
   }
 
   setMode(photo: boolean): void {
+    // D171 1b: entering the photo mode re-reads the key at once on WebGL2 (movedSinceReadback).
+    if (photo && this.mode.value <= 0.5) {
+      this.rbPos.set(NaN, NaN, NaN);
+      this.rbFrame = -Infinity;
+    }
     this.mode.value = photo ? 1 : 0;
     this.applyOutput();
   }
@@ -438,17 +467,45 @@ export class PostPass {
       if (rebuild) this.pipeline.needsUpdate = true;
     }
     this.pipeline.render();
-    // Key readback every 8th frame on WebGPU, every 32nd on WebGL2 (its readback stalls the
-    // pipeline: check:perf webgl2 medium 1 % low 11 fps at every 8th); every frame until two
-    // readbacks have arrived.
-    const every = PostPass.diagReadbackEvery ?? ((this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 8 : 32);
-    if (!this.pending && (this.key.readbacks < 2 || (every > 0 && this.frame % every === 0))) this.measure();
+    // Key readback every 8th frame on WebGPU; every frame until two readbacks have arrived.
+    // WebGL2 (D171 1b): every 256th frame, and in the live photo mode also after a large camera
+    // move. Its readback blocks in getBufferSubData (16 to 49 ms per call, docs/research/perf_r17.md
+    // section 2), which at every 32nd frame made most of the WebGL2 long frames. The colour mode's
+    // exposure comes from the incident meter, not from the readback; a fixed exposure ignores it.
+    const webgpu = !!(this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend;
+    const every = PostPass.diagReadbackEvery ?? (webgpu ? 8 : PostPass.WEBGL2_READBACK_EVERY);
+    if (this.pending) return;
+    if (this.key.readbacks < 2 || (every > 0 && this.frame % every === 0)) this.measure();
+    else if (!webgpu && PostPass.diagReadbackEvery === null && this.mode.value > 0.5 && this.fixedExposure <= 0 && this.movedSinceReadback()) this.measure();
+  }
+
+  /** WebGL2 key readback cadence in frames (D171 1b; photo1914.constants.ts). */
+  static readonly WEBGL2_READBACK_EVERY = WEBGL2_READBACK_EVERY;
+  /** WebGL2, live photo mode: a camera move that re-reads the key before the cadence (metres, degrees, frames since the last). */
+  static readonly READBACK_MOVE = READBACK_MOVE;
+  private readonly rbPos = new THREE.Vector3(NaN, NaN, NaN);
+  private readonly rbDir = new THREE.Vector3();
+  private rbFrame = 0;
+  private readonly tmpV = new THREE.Vector3();
+  /** True when the camera has moved READBACK_MOVE.m or turned READBACK_MOVE.deg since the last readback, at least minFrames ago. */
+  private movedSinceReadback(): boolean {
+    const M = PostPass.READBACK_MOVE;
+    if (this.frame - this.rbFrame < M.minFrames) return false;
+    const cam = this.camera as THREE.Camera;
+    cam.getWorldPosition(this.tmpV);
+    if (!(this.tmpV.distanceTo(this.rbPos) < M.m)) return true; // NaN (none yet) counts as moved
+    cam.getWorldDirection(this.tmpV);
+    return this.tmpV.dot(this.rbDir) < Math.cos((M.deg * Math.PI) / 180);
   }
 
   private readonly tmpSize = new THREE.Vector2();
 
   private measure(): void {
     const r = this.renderer;
+    const cam = this.camera as THREE.Camera;
+    cam.getWorldPosition(this.rbPos);
+    cam.getWorldDirection(this.rbDir);
+    this.rbFrame = this.frame;
     const prev = r.getRenderTarget();
     r.setRenderTarget(this.keyRT);
     this.keyQuad(this.gtao).render(r);

@@ -111,6 +111,9 @@ async function main(): Promise<void> {
       // D150 ruling 2: exposure-key readback cadence in frames (0 = none after the first two).
       const rb = Number(q.get("rbevery"));
       if (q.get("rbevery") !== null && Number.isInteger(rb) && rb >= 0 && rb <= 4096) PostPass.diagReadbackEvery = rb;
+      // D171 1a: GTAO every N frames on the live view (1 = every frame, the round-17 behaviour).
+      const ae = Number(q.get("aoevery"));
+      if (q.get("aoevery") !== null && Number.isInteger(ae) && ae >= 1 && ae <= 8) PostPass.diagAoEvery = ae;
     }
   }
   const world = new World(renderer, canvas, tier);
@@ -126,6 +129,8 @@ async function main(): Promise<void> {
       __hpDiagRenderer: renderer,
       // D150 ruling 2: readback cadence switched mid-run (null = default, 0 = none: exposure holds).
       __hpReadbackEvery: (n: number | null) => (PostPass.diagReadbackEvery = n),
+      // D171 1a: GTAO cadence switched mid-run (null = default, 1 = every frame).
+      __hpAoEvery: (n: number | null) => (PostPass.diagAoEvery = n),
     });
   const frames = new FrameStats();
   // Long-frame log (diagnosis of check 5's frames over 100 ms): read-only, outside the __hp API.
