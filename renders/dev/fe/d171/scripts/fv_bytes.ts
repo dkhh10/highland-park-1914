@@ -37,12 +37,12 @@ await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete"
 await page.waitForFunction(() => window.__hp.scene().warm?.gate?.openedMs != null, null, { timeout: 120000, polling: 250 });
 await page.waitForTimeout(3000);
 const r = await page.evaluate(() => {
-  const res = (performance.getEntriesByType("resource") as any[]).filter((e) => /pipe_r112|pr_stand/.test(e.name)).map((e) => ({ file: e.name.split("/").pop(), startMs: Math.round(e.startTime), endMs: Math.round(e.responseEnd), transferSize: e.transferSize }));
+  const res = (performance.getEntriesByType("resource") as any[]).filter((e) => /pipe_r112|pr_stand|wip\.litter|can_parts|work_slide_sheet|background_se\.late/.test(e.name)).map((e) => ({ file: e.name.split("/").pop(), startMs: Math.round(e.startTime), endMs: Math.round(e.responseEnd), transferSize: e.transferSize }));
   const sc = window.__hp.scene();
   return { timing: window.__hp.timing(), gate: sc.warm.gate, gaps: sc.gaps, bgBaked: sc.background?.baked ?? null, lighting: { bgBake: window.__hp.lighting().bgBake ?? null }, res };
 });
 await browser.close();
-const lateInList = listAtBuilt.filter((x) => /pipe_r112|pr_stand/.test(x.url));
+const lateInList = listAtBuilt.filter((x) => /pipe_r112|pr_stand|wip\.litter|can_parts|work_slide_sheet|background_se\.late/.test(x.url));
 const res = { url, mbit, transferredBytesAtBuilt: bytesAtBuilt, requestsAtBuilt: listAtBuilt.length, lateInListAtBuilt: lateInList, gateOpenedMs: r.gate.openedMs, gateKinds: r.gate.kinds, builtMs: Math.round(r.timing.navToWorldBuiltMs), readyMs: Math.round(r.timing.navToReadyMs), lateResources: r.res.map((e: any) => ({ ...e, vsGate: e.startMs < r.gate.openedMs ? "BEFORE gate" : "after gate" })), bgGaps: (r.gaps as string[]).filter((g) => /background|late/.test(g)), bgBaked: r.bgBaked, bgBake: r.lighting.bgBake };
 writeFileSync(out, JSON.stringify({ ...res, requestListAtBuilt: listAtBuilt }, null, 1));
 console.log(JSON.stringify(res));

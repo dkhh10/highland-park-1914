@@ -9,7 +9,7 @@ OUT="$WT/renders/dev/fe/d171/plates${OUTSUF:-}"
 mkdir -p "$OUT"
 echo "chain_plates start $(date -u +%FT%TZ) pid=$$"
 serve() { ( cd "$WT" && exec "$V" preview --config ui/vite.config.ts --outDir "$WT/build/d171/$1" --port $2 --strictPort --bypass-lock --host 127.0.0.1 > "$OUT/serve_$1.log" 2>&1 ) & echo $!; }
-SA=$(serve A 5495); SB=$(serve ${BDIR:-B} 5496); /bin/sleep 5
+SA=$(serve ${ADIR:-A} 5495); SB=$(serve ${BDIR:-B} 5496); /bin/sleep 5
 CAMS="R001:A,R002:B,R003:B,R004:B,R108:A,R110:B,R111:B,R112:B"
 rc=0
 for J in "A 5495 before" "B 5496 after" "A 5495 before2"; do

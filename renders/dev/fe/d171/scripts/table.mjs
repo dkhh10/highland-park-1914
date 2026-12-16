@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 const dir = process.argv[2];
 const files = readdirSync(dir).filter((f) => /^[abcd]\d+_\w+\.json$/.test(f)).sort((x, y) => x[0].localeCompare(y[0]) || parseInt(x.slice(1)) - parseInt(y.slice(1)));
-const m = (o) => (o ? `${o.therm} / ${o.freeMB} / ${o.swapMB} / ${o.load1}${o.chromeGpu !== undefined ? ` / ${o.chromeGpu - 1}` : ''}` : '');
+const m = (o) => (o ? `${o.therm} / ${o.freeMB} / ${o.swapMB} / ${o.load1}${o.chromeGpu !== undefined ? ` / ${o.chromeGpu - 1}` : ''}${o.blender !== undefined ? ` / blender ${o.blender}` : ''}` : '');
 for (const f of files) {
   const j = JSON.parse(readFileSync(join(dir, f), 'utf8'));
   const [, part, n, build] = f.match(/^([abcd])(\d+)_(\w+)\.json$/);
