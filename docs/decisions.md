@@ -6755,3 +6755,71 @@ lightmapped wall (`env.wall.bay_4storey` interior face, runtime
 7 to 8 times the path trace, exterior-level texels in its bake).
 Ruling: fix the metric, repair that wall's bake at its cause, no
 clamp, no per-wall factor.
+
+## D169: lighting pass 33 and crowd r31 merged (2026-12-16)
+
+**Lighting pass 33 (merged).** A: lamps off by day (D165 ruling
+2), full lightmap and probe re-bake; lamp glass is probe-lit when
+off. B: roof haze 0.008/m, floor 0.003, labelled "estimate,
+bracketed". Floor diffuse runtime over path trace, near band,
+main to branch: R004 1.154 to 0.968, W04 1.188 to 1.122, R111
+1.727 to 1.598, W02 1.155 to 1.097. D: the four Blender
+references re-rendered on the new bake with the committed
+command; all 17 points of R001, R003, R004 in band (extremes
+0.979 and 1.029). Caveat recorded: the references' floor comes
+from the shipped lossy floor webp. E: far-field metric corrected
+(D168). Seen by me: all eight three-way strips; no runtime file
+changed after them.
+
+**Two faults found, not fixed here.**
+1. East wall dado (`env.wall.bay_4storey`, Z 0 to 3 ft): runtime
+45.7 (R111) and 33.8 (W02) times the path trace, because
+`build_env.py` `lightmap_pack` lets the dado borrow texels from
+sky-facing islands (681 of 2,549 texels shared by faces that face
+different ways), and the UV2 check skips borrowing faces. Ruling:
+environment builder changes the borrowing rule to one same-facing
+island, the check stops skipping borrowers, lighting re-bakes the
+inst part.
+2. `light_pass.py` `floor_mask` gives every state-AB `mach.*`
+background placement machine-tool oil and chips whatever its
+height, so overhead pipes stain the floor under them (Y 128 to
+161 ft). Ruling: filter by height as `standing()` does; next
+lighting pass.
+
+**One unexplained reading.** check:ui on the lighting branch read
+12/13 once (C1a, sim time 0.000 at 1x) while my own browser check
+ran beside it; 13/13 on the re-run and on `main`. Treated as
+contention, not proven. Rule for me: no browser check of mine
+while an agent runs one I will rely on.
+
+**Crowd r31 (merged).** Shirts: folds and soiling written into
+the existing cloth atlas by `world/tools/char_shirt_wear.ts`
+(estimate; no value tuned to a plate). Caps: per-man crown
+height, width and peak length from the man's id, applied in the
+vertex stage (`capShape`, `capFrame.ts`); estimate. I stopped
+the first version because it added one vertex texture load per
+crowd program; the merged one is back to 793 loads. First-view
+bytes +2,905 on the request list; who records identical in ten
+views. Seen by me: all eight plates main against final, head
+crops at R001, near-man crops at R001 and R111. R001 better
+(sleeve folds, caps differ); the others the same.
+
+**The near man at R111 and R112 is not a cloth fault.** His shirt
+is clipped at print white over about 80 % of its area in photo
+mode; 50 % soiling still left 65 % clipped. So the tell "the
+brightest, smoothest shape" is the flash exposure on a near white
+shirt. Next lighting pass: have the flash model and the print
+curve read first (D167 practice), then rule.
+
+**Not run.** Face registration (needs MakeHuman `base.obj`, not
+in a fresh worktree; the pass touched no head). D166 said the
+check was repaired; it is repaired only where the source data is
+present.
+
+**Run by me on `main` after both merges.** typecheck 0; vitest
+893 passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7,
+check 7 100, leakage 0; tour hash unchanged; lod_uv2 116, 0 fail;
+clearance OK; worker variant OK; men's work 0 failing both; pose
+table up to date; cap shape OK; check:ui 13/13, console errors 0,
+0 of 3395 frames over 100 ms; warm-hidden 0; photo curve 20/20,
+only the stale R108 points fail.
