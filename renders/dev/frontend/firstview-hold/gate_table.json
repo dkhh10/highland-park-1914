@@ -1,0 +1,14 @@
+{
+ "rule": "fe-firstview-hold (D141 ruling 2): the first view (load phase 'ready') is shown when pre-show ends. Pre-show ends (a) when settled: line built, 3 frames since, warm-up queue and held sets empty, async compiles done, first-view inputs in (unchanged), or (b) past the deadline (4500 ms after navigation, ?preshowms= may shorten it) only once the room is drawn: World.roomDrawn(). Before, (b) was 'past the deadline', whatever was drawn. While (b) waits, the loading box reads 'preparing the first view: still loading <the building, the line, the men> (N s; slower than usual)'. No second deadline: loadAsset settles (null, reported in assetErrors) on every failed fetch; only a connection that stalls forever keeps the box up, and the box names what it waits for.",
+ "roomDrawn": "env built (World.env set), first line built (built and lineShownOnce), no room holder still held, and 2 renders since the last room holder was released. Room holders: every env set and plain mesh under roots.env queued in ensureEnv/pumpWarm (shell, floor, columns, roof, sash, lamps, tarpaulins); the first line build's static sets, chain, stock and plain meshes under roots.mach and roots.flow; crowd holders taken while pre-show runs (the stand-in men; body groups too when ?fvgate= does not hold 'bodies'). Not in the room: dressing and background layer sets (held until warmed and still cut by the deadline as before), later unit stages, full lightmaps, bodies (gated).",
+ "gates": [
+  {"kind": "bodies", "default": "held", "waits_for": "first view shown (pre-show end, now never before roomDrawn)", "unchanged_besides": "opens later only when the room takes longer than the deadline"},
+  {"kind": "stages", "default": "held", "waits_for": "first view shown, then first worker body (8 s at most)"},
+  {"kind": "fulllm", "default": "held", "waits_for": "first view shown, then first worker body (8 s at most)"},
+  {"kind": "bglate", "default": "held", "waits_for": "first view shown, then first worker body (8 s at most), then the background layer built"},
+  {"kind": "crowd", "default": "not held", "waits_for": "nothing (tools and textures fetched during pre-show)"},
+  {"kind": "dress", "default": "not held", "waits_for": "nothing; pre-show 'settled' waits for it while any gate holds, the deadline does not"},
+  {"kind": "bg", "default": "not held", "waits_for": "nothing; pre-show 'settled' waits for it while any gate holds, the deadline does not"}
+ ],
+ "fvgate_filter": "ui/src/main.tsx parses ?fvgate= with parseFirstViewGate (world/src/firstViewGate.ts, FIRST_VIEW_GATE_KINDS: crowd, bodies, stages, fulllm, dress, bg, bglate); unknown names are dropped with a console warning. world/test/firstViewGate.test.ts fails when a kind used in world.ts, crowd.ts or background.ts is missing from the list, a listed kind is unused, or main.tsx carries its own list."
+}
