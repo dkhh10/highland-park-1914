@@ -4,8 +4,10 @@
 // of 2,549 texels were shared across facings and the shop-side dado read sky-lit window-head texels
 // (45.7 times the path trace at R111). world/tools/uv2_facing.ts measures it, borrowers included;
 // world/tools/check_uv2_facing.ts is the command-line check over every asset with a TEXCOORD_1.
-// Gated here: the assets the environment builders write (build_env.py, build_johnr.py). The
-// machinery and background builders use the same packer and pass once they are rebuilt with it.
+// Gated here: the assets the environment builders write (build_env.py, build_johnr.py), and the
+// background-layer assets (build_background.py) whose UV2 the shop bake reads (background.assets of
+// assets/light/shop_se.lightmap.json; rebuilt in environment pass dado-uv2 part 2). Probe-lit
+// background assets and the machinery builders' assets use the same packer and pass once rebuilt.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
@@ -18,7 +20,8 @@ import { auditFacing, claimOf } from '../tools/uv2_facing';
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 type Entry = { id: string; file: string; generator?: string; lightmapUV2?: { atlasPx: number; texelsPerMetre: number } };
 const manifest: { assets: Entry[] } = JSON.parse(readFileSync(repo('assets/manifest.json'), 'utf8'));
-const envAssets = manifest.assets.filter((a) => a.lightmapUV2 && /build_(env|johnr)\.py/.test(a.generator ?? ''));
+const bgBaked = new Set(Object.keys(JSON.parse(readFileSync(repo('assets/light/shop_se.lightmap.json'), 'utf8')).background.assets));
+const envAssets = manifest.assets.filter((a) => a.lightmapUV2 && (/build_(env|johnr)\.py/.test(a.generator ?? '') || (/build_background\.py/.test(a.generator ?? '') && bgBaked.has(a.id))));
 const FLOOR_MATS = new Set(['mat.env.wood_block', 'mat.env.wood_plank', 'mat.env.concrete']);
 
 let io: NodeIO;
