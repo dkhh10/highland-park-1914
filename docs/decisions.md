@@ -6214,3 +6214,48 @@ varied 0 failing; stand-in pose table up to date; check:ui 13/13,
 console errors 0 (6 of 3438 frames over 100 ms incl. loads, 1
 excl.; agents running); warm-hidden exit 0; check:photo curve
 20/20, only the stale R108 points fail.
+
+## D158: frontend merged: the first view waits for the room; gate names in one list (2026-12-16)
+
+**Fault (D141, open since).** Reproduced without a busy machine:
+with the building shell's response held 8 s against the 4.5 s
+pre-show deadline, the first shown frame on `main` had 2 draw
+calls (crowd only) and no building, on WebGPU and WebGL2 alike;
+with the line's assets held, a room and no line. Cause: pre-show
+ended at the deadline whatever had been drawn.
+
+**Rule now.** Past the deadline, pre-show ends only when the room
+is drawn: building built, first line built and queued, no room
+holder (env sets, the first line's sets, the men the gates already
+required) still held, and two renders since the last was released.
+While it waits the loading box names what is missing. No second
+deadline: a failed fetch settles and is reported; only a stalled
+connection keeps the box up. Background and dressing sets are
+still cut by the deadline (D151's open item).
+
+**`?fvgate`.** Gate kinds in one list (`firstViewGate.ts`), type
+derived from it, parser in the UI reads it; "bglate" accepted; a
+test fails if a gate is used and not listed or the UI grows its
+own list (closes D152 c).
+
+**Load time: not settled.** Agent's single scored-style runs, with
+Blender running: `readyMs` on 50 Mbit 3364 on main, 4521 on the
+branch. Its three unthrottled repeats per backend show no gap
+(WebGPU 3308 to 4012 on main, 3362 to 3763 on the branch; WebGL2
+about 4.5 s on both, where main ended by deadline in 2 of 3). The
+figure of record comes from QA round 16 on a quiet machine. If
+the load guard reads worse than round 15 for this change, the
+two-render margin and the holder set are where to look, not the
+rule. Bytes at first view +521 (code).
+
+**Open.** A building asset that fails (404) still gives a room
+with parts missing, reported but not treated as a failure state.
+Sidecar state hashes were not checked by the agent; no file under
+`sim/` changed; I confirm from the next renders.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 879
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; check:ui 13/13, console errors 0
+(18 of 3222 frames over 100 ms incl. loads, 14 excl.; a lighting
+agent's renders were running; not a quiet figure); warm-hidden
+exit 0; check:photo curve 20/20, only the stale R108 points fail.
