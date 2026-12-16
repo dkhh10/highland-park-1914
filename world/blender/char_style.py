@@ -248,7 +248,7 @@ OUTFIT_WEIGHTS_BY_STATE = {
     # overalls 0.02.
     # crowd r32 (QA round 17 people tells; docs/research/crowd_r32.md section d): the r18 weights gave, over the
     # magneto shop's 141 State B men (14 simulated at t 1800 s, seed 1, plus 127 background), shirt sleeves 66 %,
-    # long pale aprons 18 %, dark jackets 28 %, against the plate shares of flash_practice_r18.md section 3 (W1):
+    # long pale aprons 18 %, dark jackets 25 % (overalls apart), against the plate shares of flash_practice_r18.md section 3 (W1):
     # shirt sleeves about half (15 of 31 = 48 %; 52 % with the two light long coats, a garment the repository does
     # not have, left out), dark jackets or tops a fifth to a third, long pale aprons a fifth to a quarter (6 clear +
     # 3 possible of 31), waistcoat 2 of 31. The dark tops of unknown kind are no longer read as dark shirts (r18 took
