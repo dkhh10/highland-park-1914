@@ -1,0 +1,13 @@
+explore3 start 2026-12-16T14:04:05Z pid=79113
+server pid 79119
+cool wait 12x5s level 1
+run 1 ae1 rc=0 "start":{"therm":2,"freeMB":115,"swapMB":6053,"load1":28.57} "meanMs":29.35,"meanUnder40Ms":26.07 
+cool wait 12x5s level 2
+run 2 ae2 rc=0 "start":{"therm":2,"freeMB":87,"swapMB":5973,"load1":25.21} "meanMs":47.07,"meanUnder40Ms":26.95 
+cool wait 12x5s level 2
+run 3 ae3 rc=0 "start":{"therm":2,"freeMB":86,"swapMB":6434,"load1":61.15} "meanMs":29.31,"meanUnder40Ms":25.53 
+cool wait 12x5s level 1
+run 4 ae2pr90 rc=0 "start":{"therm":2,"freeMB":73,"swapMB":6410,"load1":81.13,"chromeGpu":3,"blender":1} "meanMs":26.7,"meanUnder40Ms":24.7 
+cool wait 12x5s level 1
+run 5 off rc=0 "start":{"therm":1,"freeMB":125,"swapMB":6402,"load1":36.85,"chromeGpu":2,"blender":1} "meanMs":25.68,"meanUnder40Ms":24.86 
+exit killed-by-agent (machine load 37 to 81, readings unusable)

@@ -1,0 +1,10 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at <anonymous> (/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aa4be91ebf8c96cd8/renders/dev/fe/d171/scripts/phases.ts:31:16) {
+  log: []
+}
+
+Node.js v26.14.0

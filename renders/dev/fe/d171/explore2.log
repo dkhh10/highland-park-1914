@@ -1,0 +1,15 @@
+explore2 start 2026-12-16T13:54:51Z pid=65955
+server pid 65959
+cool wait 0x5s level 0
+run 1 base rc=0 "meanMs":15.91,"meanUnder40Ms":14.91
+cool wait 0x5s level 0
+run 2 pr90 rc=0 "meanMs":14.58,"meanUnder40Ms":14.48
+cool wait 0x5s level 0
+run 3 pr93 rc=0 "meanMs":15.25,"meanUnder40Ms":15.01
+cool wait 24x5s level 2
+run 4 aoq rc=0 "meanMs":16.49,"meanUnder40Ms":16.09
+cool wait 24x5s level 1
+run 5 base rc=0 "meanMs":18.58,"meanUnder40Ms":18.49
+cool wait 24x5s level 2
+run 6 pr90 rc=0 "meanMs":44.94,"meanUnder40Ms":24.66
+exit killed-by-agent (exploration shortened)

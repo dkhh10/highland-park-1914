@@ -1,0 +1,9 @@
+explore4 start 2026-12-16T14:31:55Z pid=17442
+server pid 17446
+browser 1 start 14:31:59 therm=1 load=7.28 chromeGpu=1
+browser 1 rc=0 {"ae1":{"frames":516,"meanMs":23.12,"meanUnder40Ms":18.2,"medianMs":20.2},"ae2":{"frames":554,"meanMs":21.64,"meanUnder40Ms":18.06,"medianMs":19.7},"ae3":{"frames":551,"meanMs":21.74,"meanUnder40Ms":18.64,"medianMs":18.4},"ae2pr90":{"frames":610,"meanMs":20.08,"meanUnder40Ms":19.26,"medianMs":18.2},"ae1pr90":{"frames":566,"meanMs":21.7,"meanUnder40Ms":18.77,"medianMs":18},"off":{"frames":602,"meanMs":19.62,"meanUnder40Ms":18.99,"medianMs":18}}
+browser 2 start 14:33:33 therm=2 load=7.75 chromeGpu=2
+browser 2 rc=0 {"ae1":{"frames":493,"meanMs":24.39,"meanUnder40Ms":23.02,"medianMs":23.7},"ae2":{"frames":509,"meanMs":23.58,"meanUnder40Ms":22.9,"medianMs":23.3},"ae3":{"frames":498,"meanMs":23.97,"meanUnder40Ms":23.84,"medianMs":23.6},"ae2pr90":{"frames":522,"meanMs":23.01,"meanUnder40Ms":22.77,"medianMs":22.7},"ae1pr90":{"frames":517,"meanMs":23.14,"meanUnder40Ms":22.84,"medianMs":22.9},"off":{"frames":537,"meanMs":22.24,"meanUnder40Ms":22.1,"medianMs":22.3}}
+browser 3 start 14:35:08 therm=1 load=8.46 chromeGpu=1
+browser 3 rc=0 {"ae1":{"frames":476,"meanMs":25.26,"meanUnder40Ms":24.49,"medianMs":24},"ae2":{"frames":511,"meanMs":24.24,"meanUnder40Ms":24,"medianMs":24},"ae3":{"frames":490,"meanMs":24.7,"meanUnder40Ms":23.46,"medianMs":23.7},"ae2pr90":{"frames":484,"meanMs":24.98,"meanUnder40Ms":23.63,"medianMs":23.6},"ae1pr90":{"frames":471,"meanMs":25.45,"meanUnder40Ms":22.95,"medianMs":23.2},"off":{"frames":531,"meanMs":22.7,"meanUnder40Ms":22.56,"medianMs":22.6}}
+exit 0
