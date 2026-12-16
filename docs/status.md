@@ -1808,3 +1808,42 @@ Following the pause note's order:
 - Not yet: my quiet-machine A/C uncapped check (waits for the
   frontend hand-back and for post-boot indexing to finish);
   environment agent (step 4, after the check); joint re-bake.
+
+## Status after D173 and D174 (2026-12-16, evening)
+
+**Merged (local `main`, not pushed):** historian flash r18 (D173,
+docs only); frontend pass D171 with machinery pass 33 inside it
+(D174). Snapshot 81. Worktrees of both removed, and
+`mach-pass33`'s.
+
+**Measured:** high-tier uncapped frame, interleaved A/C, thermal
+0, swap 0, load 4.6 to 7 (post-boot macOS indexing): `main` mean
+16.1 ms, branch mean 12.54 ms (limit 13.5). Checks on `main`
+after the merge: typecheck 0; vitest 906 passed, 4 skipped;
+check 1 82.4 at the fitted pace (60.4 neutral, last printed in
+round 17), check 3 99.7, check 7 100, leakage 0; tour hash
+unchanged. Progress report thumbnails 6.89 MB (over the 6.0 MB
+budget, open fault).
+
+**Running now (three in parallel):**
+| Agent | Branch / worktree | Task | Model, effort |
+|---|---|---|---|
+| environment | `env-pass-dado-uv2` / agent-adea0d9ef2e3f9f55 | verify the interrupted build, finish UV2 density (D172), no bake | Opus, default |
+| crowd | `crowd-r32` / crowd-r32 | round-17 people tells: lean, caps, faces, sourced dress mix | Opus, default |
+| lighting | `light-pass35a` / light-pass35a | K2 shirt albedo; haze sampled along the ray; no bake | Opus, default |
+
+**Agent runs this block (model, effort, tokens as reported by
+the harness):** historian flash r18 (Opus, high, about 201k);
+frontend D171 part 2 (Opus, medium, about 180k).
+
+**Next:** merge env with the joint re-bake (lighting pass 35b:
+shop instance and shell, background with pass 32/33 bench
+pieces, floor with the new mask, John R); my A/C frame check
+on `light-pass35a`; crowd r32 review; then QA round 18 on a
+quiet machine.
+
+**Open with Dennis (none blocks):** second phone run over https
+(steps in `docs/qa/phone_run.md`); downloads D1 to D7 of
+`flash_practice_r18.md` section 8 and Chapman's page images
+(D165); R108 fixed-point re-pick; slice 2 holdout judgement and
+D138; scorer proposals (D160, D170, D171 lists); push.
