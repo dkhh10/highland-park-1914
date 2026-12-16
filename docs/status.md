@@ -1646,3 +1646,53 @@ text); three public-domain downloads; push; slice 2 holdout
 judgement and D138; scorer proposals (D160 and D170 lists); a
 reboot of the machine before the next scored round would help
 (10 days up, swap in use).
+
+## PAUSE NOTE (2026-12-16, evening): laptop closing, reboot welcome
+
+Everything of mine is stopped. Nothing may be started until
+Dennis says "continue". A reboot is safe and wanted (machine up
+10 days, about 5 GB swap in use): the first thing after it is
+the quiet-machine performance check below.
+
+**State of `main`:** 2c17f0cd plus this note; clean. Pushed up
+to 33f48d22; D172, the lighting pass 34 merge and this note are
+not pushed. Scores as last measured on `main`: check 1 82.4 at
+the fitted pace (60.4 neutral, last printed in round 17), check
+3 99.7, check 7 100, leakage 0, tour hash unchanged. Round 17
+overall 68.91. Phone run recorded for the round 17 build:
+median 27.0 fps, 1 % low 11.1, low tier on WebGL2 (misses the
+30 fps budget; served over plain http, which may be why it was
+not WebGPU).
+
+**Stopped agents; work saved as WIP commits on their branches
+(unreviewed, unfinished, worktrees kept):**
+
+| Branch | Worktree | WIP head | Where it was |
+|---|---|---|---|
+| `fe-pass-d171` | agent-aa4be91ebf8c96cd8 | 2118c5fe | Second part of D172: frozen renders at scale 1.0, `mach-pass33` merged in, late placements out of the bundle, no-shadow flag, pairs under `renders/dev/fe/d171/pairs_scale` and `pairs_shadow`; it was writing the one-command A/C uncapped script (part D); part E (phone WebGPU) state unknown |
+| `env-pass-dado-uv2` | agent-adea0d9ef2e3f9f55 | 2473b00b | Second part: density recovery and background rebuild; a build job was running when stopped, so rebuilt assets in the WIP commit may be partial; re-run its build before trusting them |
+| `hist-flash-r18` | agent-ab28f0df8f939cdf6 | 478a039c | Draft `docs/research/flash_practice_r18.md`, incomplete |
+| `mach-pass33` | agent-af32eb41ed196b8e3 | b669ad64 | Finished and seen by me; held (D172); being merged through `fe-pass-d171` |
+
+**On "continue", in this order:**
+1. Process and memory check (free memory, swap, load, thermal).
+2. Resume the frontend agent (SendMessage to its id, or a fresh
+   agent on the branch): finish parts D and E, checks, hand-back.
+   Nothing else runs while it measures.
+3. My quiet-machine uncapped check, A = `main`, C = branch;
+   merge if at or under 13.5 ms and the eight plates are
+   identical to `main`; snapshot; decision entry.
+4. Resume the environment agent: first verify or redo the
+   interrupted build, then finish the second part.
+5. Joint re-bake (lighting pass 35) after 4: shop instance and
+   shell, shop background with the bench pieces, floor with the
+   new mask, John R; then re-measure near floor and ceiling
+   with `cmp34.py`.
+6. Resume the historian (flash practice, shirt tones).
+
+**Open with Dennis (none blocks):** frozen stills at full
+resolution while the moving high-tier view is at 0.85 (D172;
+say if the stills should be scaled too); a second phone run
+after the frontend merge; R108 fixed-point re-pick; three
+public-domain downloads asked earlier; slice 2 holdout
+judgement and D138; scorer proposals (D160, D170, D171 lists).
