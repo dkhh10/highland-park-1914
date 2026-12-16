@@ -44,9 +44,17 @@ export interface TierSettings {
  * near-camera skinned men, LOD bands and culling. Units show their own build stage on every tier
  * (frontend r09). The simulation is identical in every tier.
  */
+/**
+ * D171 1a (high-tier headroom): render scale of the high tier on top of the display ratio. D171 sets the
+ * high tier's uncapped GPU frame on this Mac at 13.5 ms or less; at 1 it was 15.9 ms (perf_r17.md
+ * table 5), of which GTAO 2.4 ms (now at half rate on the live view, photo1914.ts) and the rest scaling
+ * about with the rendered pixels (renders/dev/fe/d171/).
+ */
+export const HIGH_RENDER_SCALE = 0.85;
+
 export function tierSettings(tier: Tier): TierSettings {
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-  if (tier === "high") return { pixelRatio: Math.min(dpr, 2), shadows: true, shadowMapSize: 2048, antialias: true, workerDetail: "full", maxChainLinks: 400, lod: { minLevel: 0, lod1M: 18, lod2M: 45, maxM: 240, cullAngle: 0.003 }, nearWorkers: 24, nearWorkerM: 12, gtao: true, keyShadowM: 6 };
+  if (tier === "high") return { pixelRatio: Math.min(dpr, 2) * HIGH_RENDER_SCALE, shadows: true, shadowMapSize: 2048, antialias: true, workerDetail: "full", maxChainLinks: 400, lod: { minLevel: 0, lod1M: 18, lod2M: 45, maxM: 240, cullAngle: 0.003 }, nearWorkers: 24, nearWorkerM: 12, gtao: true, keyShadowM: 6 };
   // Medium: 0.8 x the display ratio (64 % of high's pixels at 1x), MSAA kept, no GTAO, a 1024 shadow map, two thirds of
   // high's near men within the same 12 m (QA round 07: with 8 men to 8 m, far bodies stood 5 to 7 m from the camera).
   if (tier === "medium") return { pixelRatio: Math.min(dpr, 1.5) * 0.8, shadows: true, shadowMapSize: 1024, antialias: true, workerDetail: "full", maxChainLinks: 200, lod: { minLevel: 0, lod1M: 10, lod2M: 26, maxM: 120, cullAngle: 0.008 }, nearWorkers: 16, nearWorkerM: 12, gtao: false, keyShadowM: 5 };
