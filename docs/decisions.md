@@ -6701,3 +6701,57 @@ missing from the static floor bake (1.78 to 1.96 times beside
 line B); costed proposal: per-state floor ratio in the line AO
 file. (c) Fallback not needed but noted: bake radiance directly
 to avoid the ringing behind the clamp.
+
+## D168: machinery pass 32 merged; lighting pass 33 rulings so far (2026-12-16)
+
+**Machinery pass 32 (merged, 20dae1a7).** Round 16 named "tidy
+pale blocks" on the piston benches at R110, R111 and R112. Cause
+found by the agent: the small machined iron alias kept its tint
+when D058 raised the slot colour, so pistons rendered at about
+linear 0.36, and the pistons were eight-sided and flat shaded.
+Changed: 13 baked `piston_rod_block` placements out, 28 seeded
+runs of standing piston-and-rod assemblies in
+(`prop.bg.wip.pr_stand`, late-loaded, probe-lit, estimate, low
+confidence, S001 pp.18, 105, 107, 197); alias tint 0.7 to 0.195,
+which restores its own recorded target (linear about 0.10), not
+a plate grey (D082). Side effect accepted: the other baked bench
+pieces on the same alias go darker too.
+
+**Seen by me.** All eight plate strips and the 3x crops of R110
+and R112. R110 modestly better; R112 slightly; R111 the same
+(near strip of the top is bare); the other five unchanged. The
+density stays well below the plates. Not cured; the remaining
+baked loads cannot change without a background re-bake.
+
+**Cost (agent's figures from sidecars).** Draw calls +0 on every
+view, triangles at most +1,944 (W04); first-view JSON +1,659
+bytes gzip, measured on the minified JSON, not on the scorer's
+request list (D151 not met; to be read off the list in round 17).
+
+**Run by me on `main`.** typecheck 0; vitest 887 passed, 4
+skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check 7 100,
+leakage 0; lod_uv2 116, 0 fail; clearance OK; men's work 0
+failing. Browser checks: see the status note of the same date.
+
+**R003.** The "even row of pale discs" is sim-driven line stock
+and was left alone. Right call: dressing must not imply stock.
+
+**Lighting pass 33, steps A and B (not merged yet).** Seen by me:
+all eight three-way strips. Lamps off by day and roof haze
+0.008/m read sound. Two fixed points leave their band (R003
+tarp_mid 0.672, R004 whitewash 0.582) because the Blender
+references were rendered on the lamps-on bake. Ruling: the
+references follow the bake, as in pass 7c; the agent re-renders
+them with the committed command and touches neither points, bands
+nor `scorer/`. The `pickedFor` text in
+`scorer/ui/fixed_points.json` will then name an older bake; that
+file is Dennis's.
+
+**Far field corrected.** D167 open item (a) was wrong as stated:
+the "4 times" compared a runtime capture that kept probe specular
+with a diffuse-only path trace. Like with like the far field is
+1.47 (R111), 1.00, 1.08, 1.00, and the real excess is one
+lightmapped wall (`env.wall.bay_4storey` interior face, runtime
+7 to 8 times the path trace, exterior-level texels in its bake).
+Ruling: fix the metric, repair that wall's bake at its cause, no
+clamp, no per-wall factor.
