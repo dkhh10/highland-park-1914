@@ -6875,3 +6875,89 @@ takes it, with the flash and print curve read first.
 guard against `ready`; report memory and swap in the trust rule;
 median of three runs for check 6; `check_perf --round` overwrites
 the scored raw file.
+
+## D171: check 6 diagnosis read; four frontend fixes ordered (2026-12-16)
+
+Source: `docs/research/perf_r17.md` (frontend agent, branch
+`fe-perf-r17`, merged as docs and dev results only), six
+interleaved `check:perf` runs A (e5b8c59c, round 16) and B
+(8395c95b, round 17), a bisect on WebGL2 medium, and probes.
+The machine was not quiet at any point (free memory 56 to 130 MB
+with Chrome open, swap 4.5 to 6.5 GB, load 4.2 to 10), so every
+figure below is a comparison of interleaved runs, not a
+quiet-machine figure. None exists yet.
+
+**Findings I accept.**
+
+1. High tier (the failed budget): no build share found. B is
+   not slower than A beyond A's own spread (long frames 18 to
+   491 on A, 382 to 546 on B). Without vsync both builds cost
+   about 15.9 ms of GPU per frame at high, about 5 % under the
+   16.7 ms of 60 Hz. macOS thermal pressure rose 0 to 2 within
+   25 to 45 s of our own high-tier rendering and the 30 fps
+   state followed on both builds. Hypothesis, not shown: GPU
+   clock reduced under thermal pressure (`powermetrics` needs a
+   password, not run).
+2. Single frames of 0.7 to 1.4 s, one or two per run, any tier,
+   either build, during the memory shortage. Cause not shown;
+   paging is the candidate.
+3. WebGL2 medium: a build cost from merge `ddbf7b54` (lighting
+   passes 31 and 32, D167), found in both bisect directions. On
+   a cool machine synchronous GL time per 20 s tour went from
+   137 to 279 ms to 341 to 455 ms and long frames from 3 to 5 to
+   8 to 12. All of it is in `getBufferSubData` of the exposure
+   readback, every 32nd frame. Why that merge lengthens it is
+   not determined; the agent's guess is the half-float 3D probe
+   texture.
+4. No shader is linked and no texture uploaded during the tour
+   on either build; the 81 programs are linked before `ready`.
+5. The two pipe-end assets are in the first view because
+   `buildBackground` loads every asset named in the background
+   bake record to compare hashes (`world/src/background.ts:184`)
+   and lighting pass 33's re-bake put them in that record. Cost
+   30,590 bytes before the first view.
+
+**My error, recorded.** D093 item 4 says no visual pass adds GPU
+cost on the high tier without headroom. I never had a headroom
+figure; 5 % is not headroom. Passes since D093 were merged on
+counts only. The rule now has a number: the high tier's
+uncapped GPU frame on this Mac stays at or under 13.5 ms (about
+20 % under 16.7 ms), measured by the agent's uncapped probe
+(`renders/dev/fe/perf_r17/scripts/uncapped_probe.ts`),
+interleaved against the previous build, before any merge that
+touches shaders, post-processing or draw counts.
+
+**Rulings.**
+
+1. Frontend, one pass, in this order:
+   a. High-tier headroom: bring the uncapped frame from 15.9 ms
+      to 13.5 ms or less. First choice is the cheapest change
+      that no scored plate view shows: ambient occlusion at half
+      rate or half resolution on high (D150), then render scale.
+      Dynamic resolution is not in this pass. All eight scored
+      plate pairs before and after; I open them (D137).
+   b. Exposure readback on WebGL2: read back far less often
+      (on a large camera move or every 256 frames) or read the
+      value without a blocking call. Photo mode's fixed
+      exposure must not change.
+   c. Test with the SH probe path off on WebGL2 only, A/B, to
+      confirm or reject the guess in finding 3. Report only; a
+      fix to the probe path is a lighting decision.
+   d. Late path: hash loop takes the recorded hash for late
+      ids; `loadLate()` compares the real hash and on a mismatch
+      draws that asset probe-lit and logs it. First-view bytes
+      from the scorer's request list before and after (D151).
+2. No re-score of round 17. Its check 6 stands as measured.
+3. The quiet-machine figure is still owed. It needs a reboot
+   (the machine has been up 10 days with 5.8 GB of swap in use),
+   which is Dennis's.
+4. Proposals for the scorer, Dennis's to decide, added to the
+   D160 and D170 lists: start check 6 at thermal pressure 0 and
+   log thermal pressure, free memory and swap with each run;
+   report frames over 500 ms apart from the 1 % low; after
+   `ready`, fail if any late-kind resource started before the
+   first-view gate opened.
+
+**Not determined.** Why `ddbf7b54` lengthens the readback; what
+the 0.7 to 1.4 s frames are; whether round 17's 1,700 ms WebGL2
+frame was a cold Metal shader cache; any quiet-machine figure.
