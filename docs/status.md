@@ -1795,3 +1795,16 @@ check:warm-hidden`, `npx tsx world/tools/check_lod_uv2.ts
 --all`, `npx tsx world/tools/check_camera_clearance.ts`, `npx
 tsx world/tools/check_men_work.ts` (and `--varied`), phone run
 in `docs/qa/phone_run.md`.
+
+## Resumed 2026-12-16, 20:05 (after reboot, "continue")
+
+Machine rebooted (up 5 min at resume, post-boot indexing, load
+high, no swap, battery 100 % charged, no thermal warning).
+Following the pause note's order:
+- Running: frontend agent on `fe-pass-d171` (parts D, E and the
+  branch checks; Opus, medium effort) and historian on
+  `hist-flash-r18` (finish the flash-practice draft; Opus, high).
+  The historian adds no measurable load.
+- Not yet: my quiet-machine A/C uncapped check (waits for the
+  frontend hand-back and for post-boot indexing to finish);
+  environment agent (step 4, after the check); joint re-bake.
