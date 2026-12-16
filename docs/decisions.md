@@ -6259,3 +6259,55 @@ leakage 0; tour hash unchanged; check:ui 13/13, console errors 0
 (18 of 3222 frames over 100 ms incl. loads, 14 excl.; a lighting
 agent's renders were running; not a quiet figure); warm-hidden
 exit 0; check:photo curve 20/20, only the stale R108 points fail.
+
+## D159: lighting pass 30 merged: the face stipple was the shadow filter's per-pixel rotation, not acne; D157's mechanism corrected (2026-12-16)
+
+**Correction to D157.** D157 recorded the R108 dots as
+self-shadowing acne of the flash shadow map. The owner (the flash
+shadow) was right; the mechanism was wrong. Numbers from lighting
+pass 30 at R108: texel 5.8 mm at the nearest man, PCF reach about
+1.1 cm, normal offset 2 cm: no angle can self-shadow; depth is
+32-bit float; the shadow pass draws the same lod0 skinned mesh.
+The cause is the library's PCF filter: 5 taps rotated per screen
+pixel by interleaved gradient noise, which presumes a temporal
+resolve this project does not have. In any penumbra each pixel
+takes a different rotation of 5 taps: a fixed screen-space
+stipple (the 71/176 alternation). normalBias 0.08 "fixed" it by
+moving the lookup past the brim, which removed the shadow itself,
+as I had seen in the grid.
+
+**Fix.** The flash's shadowed light uses a fixed 16-tap disk, no
+per-pixel rotation, same radius (`flashShadowFilter.ts`). Bias,
+frustum, map size and the key light unchanged. No new pass or
+target; 16 compare taps in place of 5 per flash-lit fragment,
+only while the flash fires.
+
+**Measured (agent), R108 face crop, colour.** Mean |Laplacian|
+21.28 to 14.16 (texture-only floor with shadow off: 16.14);
+alternating-pixel share 7.16 % to 2.45 %; mean luma 109.2 to
+108.9, so the same shadow, smooth. Brim shadow patch: 101.9 on
+main, 101.4 on the branch, 167.0 with shadow off: kept. Cast
+shadows kept on R002, R003, R110, R111, R112.
+
+**What it does not do.** In photo mode, which check 4 scores, the
+plates change by at most 26 pixels over 8 levels: the photo chain
+already blurred the stipple to mottling. No movement in check 4
+is expected from this. The mask-like faces stand (crowd).
+
+**Seen by me before the merge.** The R108 colour 3x crop (dots
+gone, brim shadow kept) and all eight photo pairs (no visible
+difference).
+
+**Open.** The key light uses the same rotated filter and could
+stipple in a strong daylight penumbra; none seen at W02 or W05.
+At R002's larger radius (3.57 texels) 16 taps are about 1.6
+texels apart; no banding seen.
+
+**Run by me on `main` after the merge, no agent running.**
+typecheck 0; vitest 882 passed, 4 skipped; check 1 82.4, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged; lod_uv2 115
+assets, 0 fail; camera clearance OK (strict); check:ui 13/13,
+console errors 0, **2 of 3401 frames over 100 ms incl. loads, 0
+excl.** (the 14 and 19 of D156 and D158 were machine load, not
+the merges); warm-hidden exit 0; check:photo curve 20/20, only
+the stale R108 points fail.
