@@ -159,9 +159,12 @@ const groups: Group[] = [];
 const placements: Placement[] = [];
 const men: Man[] = [];
 const skipped: string[] = [];
-const place = (g: Group, asset: string, X: number, Y: number, rotZ: number, Z = 0, opts: { check?: boolean; note?: string } = {}) => {
+// opts.n (machinery pass 30): a fixed number for the id, so that a placement taken out of a group leaves a gap and the
+// ids after it (and anything keyed on them) do not move.
+const place = (g: Group, asset: string, X: number, Y: number, rotZ: number, Z = 0, opts: { check?: boolean; note?: string; n?: number } = {}) => {
   if (!man.has(asset)) throw new Error(`asset ${asset} not in manifest`);
-  const id = `bg.${g.id}.${String(placements.filter((p) => p.group === g.id).length + 1).padStart(2, '0')}`;
+  const id = `bg.${g.id}.${String(opts.n ?? placements.filter((p) => p.group === g.id).length + 1).padStart(2, '0')}`;
+  if (placements.some((p) => p.id === id)) throw new Error(`placement id ${id} used twice`);
   if (opts.check !== false) {
     const b = { ...fp(asset, X, Y, rotZ), tag: id };
     const o = hit(b);
@@ -1100,13 +1103,13 @@ groups.push(gR112);
 place(gR112, 'mach.bg.pipe_6in_r112', 589.96, 141.309, 125.179, 0, { check: false, note: 'from R004 member A at u 20 (origin) to R112\'s band end over the post (u 466); D145 ruling 3' });
 // 17b. The member's two ends (machinery pass 29; QA round 15 N12: both stopped square in mid-air). Separate assets
 // with the member's own transform, so the member's asset and placement (in the background bake record) are not
-// touched; both probe-lit until the next re-bake. North-west: R112's post (P9) as a drop ending open at 6.0 ft, the
-// plate's lower end of it (a floor post there would stand in the magneto line); south-east: a cap, the end staying
-// at the girder where R004's plate shows no continuation. Sizes and readings in build_background.py.
-const gR112Ends: Group = { id: 'r112_member_ends', photo: ['R112', 'R004'], confidence: 'low', state: 'AB', what: 'Ends of bg.r112_member.01: 8 in drop to 6 ft (NW), cap (SE)', why: 'R112 post P8, P9 (r112_camera_resolve.md); R004 shows no continuation. docs/sources.md, machinery pass 29.' };
+// touched; probe-lit until the next re-bake. South-east: a cap, the end staying at the girder where R004's plate
+// shows no continuation. Sizes and readings in build_background.py. Machinery pass 30 (D152's exit condition, QA
+// round 16 (e) and N5): the north-west drop (.01, mach.bg.pipe_r112_drop, R112's post as a pipe drop to 6.0 ft) read
+// as a tell at R004 and a mid-air fault at W04 and W08, and is taken out with its asset; the cap keeps its id .02.
+const gR112Ends: Group = { id: 'r112_member_ends', photo: ['R004'], confidence: 'low', state: 'AB', what: 'South-east end of bg.r112_member.01: cap', why: 'R004 shows no continuation beyond member A at u 20. docs/sources.md, machinery passes 29 and 30.' };
 groups.push(gR112Ends);
-place(gR112Ends, 'mach.bg.pipe_r112_drop', 589.96, 141.309, 125.179, 0, { check: false });
-place(gR112Ends, 'mach.bg.pipe_r112_cap', 589.96, 141.309, 125.179, 0, { check: false });
+place(gR112Ends, 'mach.bg.pipe_r112_cap', 589.96, 141.309, 125.179, 0, { check: false, n: 2 });
 
 // 18. R004, the target plate (machinery pass 27; D138 ruling 1; docs/research/check4_target_plate.md W2, W3, W9).
 // Placed by world position reasoned from the plate (S001 p.110 lower, leaf 133) and the plan, not by frame position
