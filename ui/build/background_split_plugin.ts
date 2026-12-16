@@ -1,11 +1,12 @@
 // Build-time split of the background layer (world/layout/background_se.json) into what the first view
-// needs and the placements of the late assets (world/src/bgLate.ts BG_LATE_ASSETS), served as the
-// virtual module "virtual:hp-background-layout" (D171 second part, B).
+// needs and what only the late assets (world/src/bgLate.ts BG_LATE_ASSETS) need, served as the virtual
+// module "virtual:hp-background-layout" (D171 second part B).
 //
 // Why: the layout file is bundled into the main script, so every placement in it is a first-view byte
 // whatever its asset does (machinery pass 33: 72 late placements, +1,426 bytes). The module's default
-// export is the file without the late placements; `lateUrl` points to a JSON file
-// `{ "placements": [...] }` with the rest, which background.ts loadLate() fetches after the first view.
+// export is the file without (a) the placements of late assets, (b) the groups only those placements
+// use (no early placement, no man) and (c) the late assets' entries. `lateUrl` points to a JSON file
+// `{ placements, groups, assets }` with them, which background.ts loadLate() fetches after the first view.
 // The layout file stays the single truth (make_background.ts writes it; tests and Blender read it whole).
 // Production build: the late file is an emitted asset. Dev server: served at /__hp/background_late.json.
 
@@ -14,14 +15,29 @@ import type { Plugin } from "vite";
 import { BG_LATE_ASSETS } from "../../world/src/bgLate.ts";
 
 interface Layout {
-  placements: { asset: string }[];
+  assets: { id: string }[];
+  groups: { id: string }[];
+  placements: { asset: string; group: string }[];
+  men: { group: string }[];
   [k: string]: unknown;
 }
+export interface LatePart {
+  placements: Layout["placements"];
+  groups: Layout["groups"];
+  assets: Layout["assets"];
+}
 
-/** The layout without the late assets' placements, and those placements. */
-export function splitBackground(layout: Layout, late: ReadonlySet<string>): { early: Layout; late: Layout["placements"] } {
+/** The layout without what only the late assets need, and that part. */
+export function splitBackground(layout: Layout, late: ReadonlySet<string>): { early: Layout; late: LatePart } {
   const isLate = (p: { asset: string }) => late.has(p.asset);
-  return { early: { ...layout, placements: layout.placements.filter((p) => !isLate(p)) }, late: layout.placements.filter(isLate) };
+  const earlyP = layout.placements.filter((p) => !isLate(p));
+  const lateP = layout.placements.filter(isLate);
+  const earlyGroups = new Set([...earlyP.map((p) => p.group), ...layout.men.map((m) => m.group)]);
+  const lateGroups = new Set(lateP.map((p) => p.group).filter((g) => !earlyGroups.has(g)));
+  return {
+    early: { ...layout, placements: earlyP, groups: layout.groups.filter((g) => !lateGroups.has(g.id)), assets: layout.assets.filter((a) => !late.has(a.id)) },
+    late: { placements: lateP, groups: layout.groups.filter((g) => lateGroups.has(g.id)), assets: layout.assets.filter((a) => late.has(a.id)) },
+  };
 }
 
 export function backgroundSplitPlugin(file: string): Plugin {
@@ -38,7 +54,7 @@ export function backgroundSplitPlugin(file: string): Plugin {
     configureServer(server) {
       server.middlewares.use(DEV_URL, (_req, res) => {
         res.setHeader("Content-Type", "application/json");
-        res.end(JSON.stringify({ placements: split().late }));
+        res.end(JSON.stringify(split().late));
       });
     },
     resolveId(s) {
@@ -49,8 +65,8 @@ export function backgroundSplitPlugin(file: string): Plugin {
       this.addWatchFile(file);
       const { early, late } = split();
       let url = JSON.stringify(DEV_URL);
-      if (build) url = `import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: "asset", name: "background_se.late.json", source: JSON.stringify({ placements: late }) })}`;
-      return `export default ${JSON.stringify(early)};\nexport const lateUrl = ${url};\nexport const lateAssets = ${JSON.stringify([...new Set(late.map((p) => p.asset))])};\n`;
+      if (build) url = `import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: "asset", name: "background_se.late.json", source: JSON.stringify(late) })}`;
+      return `export default ${JSON.stringify(early)};\nexport const lateUrl = ${url};\n`;
     },
   };
 }

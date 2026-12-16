@@ -6,15 +6,14 @@ declare module "virtual:hp-sources" {
 }
 
 /**
- * world/layout/background_se.json without the placements of BG_LATE_ASSETS (ui/build/background_split_plugin.ts);
- * those are at `lateUrl` as { placements }, fetched by background.ts loadLate().
+ * world/layout/background_se.json without the placements of BG_LATE_ASSETS, the groups only they use and those
+ * assets' entries (ui/build/background_split_plugin.ts); that part is at `lateUrl` as { placements, groups, assets },
+ * fetched by background.ts loadLate().
  */
 declare module "virtual:hp-background-layout" {
   const layout: unknown;
   export default layout;
   export const lateUrl: string;
-  /** Asset ids that have late placements. */
-  export const lateAssets: string[];
 }
 
 /** Short commit (7 hex) of the build and whether tracked files were modified (ui/vite.config.ts `define`). */

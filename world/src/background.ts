@@ -11,7 +11,7 @@
 
 import * as THREE from "three/webgpu";
 // D171 second part B: the layout file without the late assets' placements (bundled); those are fetched in loadLate().
-import backgroundRaw, { lateAssets, lateUrl } from "virtual:hp-background-layout";
+import backgroundRaw, { lateUrl } from "virtual:hp-background-layout";
 import { loadAsset, type LoadedAsset } from "./assets";
 import { CulledInstances, type InstanceOpts } from "./instancing";
 import { BG_BAKE, type Lighting } from "./lit/lit";
@@ -80,22 +80,23 @@ export interface BackgroundFile {
 }
 
 /**
- * The layer as bundled: world/layout/background_se.json WITHOUT the placements of BG_LATE_ASSETS
- * (ui/build/background_split_plugin.ts). Those come in loadLate() and are added to LATE_PLACEMENTS.
+ * The layer as bundled: world/layout/background_se.json WITHOUT the placements of BG_LATE_ASSETS, the groups
+ * only they use and those assets' entries (ui/build/background_split_plugin.ts). loadLate() fetches that part.
  */
 export const BACKGROUND = backgroundRaw as unknown as BackgroundFile;
+type LatePart = Pick<BackgroundFile, "placements" | "groups" | "assets">;
 /** Placements of BG_LATE_ASSETS, filled by loadLate() (empty until then). */
 const LATE_PLACEMENTS: BgPlacement[] = [];
 
-/** Fetches the late placements (the plugin's emitted JSON); a failure is an error and draws none of them. */
-async function fetchLatePlacements(errors: string[]): Promise<BgPlacement[]> {
+/** Fetches the late part (the plugin's emitted JSON); a failure is an error and draws none of it. */
+async function fetchLatePart(errors: string[]): Promise<LatePart> {
   try {
     const r = await fetch(lateUrl);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return ((await r.json()) as { placements: BgPlacement[] }).placements;
+    return (await r.json()) as LatePart;
   } catch (e) {
-    errors.push(`background: late placements (${lateUrl}) not loaded: ${(e as Error).message}`);
-    return [];
+    errors.push(`background: late part (${lateUrl}) not loaded: ${(e as Error).message}`);
+    return { placements: [], groups: [], assets: [] };
   }
 }
 
@@ -263,9 +264,13 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     sets, men, instances: count, baked,
     loadLate() {
       late ??= (async () => {
-        const lateIds = lateAssets.filter((id) => BG_LATE_ASSETS.has(id));
-        const [placements, got] = await Promise.all([fetchLatePlacements(errors), Promise.all(lateIds.map((id) => loadAsset(id, errors)))]);
+        const part = await fetchLatePart(errors);
+        const placements = part.placements.filter((p) => BG_LATE_ASSETS.has(p.asset));
         LATE_PLACEMENTS.push(...placements);
+        for (const g of part.groups) groupsById.set(g.id, g);
+        for (const a of part.assets) assetsById.set(a.id, a);
+        const lateIds = [...new Set(placements.map((p) => p.asset))];
+        const got = await Promise.all(lateIds.map((id) => loadAsset(id, errors)));
         lateIds.forEach((id, k) => {
           if (got[k]) A[id] = got[k]!;
         });
