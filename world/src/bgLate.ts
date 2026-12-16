@@ -21,8 +21,9 @@ import { recordedHashIn } from "./lit/bakeCheck";
  * Machinery pass 32 (QA round 16 N3): the standing runs on the piston benches (prop.bg.wip.pr_stand) load late too.
  * Lighting pass 33 put the cap and the north-west end into the bake record; the bake check takes their recorded
  * hash before the first view and loadLate() checks the real one (bgLate.ts, D171 1d).
+ * Machinery pass 33: the loose small parts, the cans of parts and the sheet-iron work-slide load late too (probe-lit).
  */
-export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand"]);
+export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"]);
 
 /** Bake record of the background (lightmap.json background.assets): id -> { sha256 } (or a bare hash). */
 export type BakeAssets = Record<string, unknown>;
