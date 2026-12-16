@@ -1575,3 +1575,18 @@ the `pickedFor` text now names an older bake), push, slice 2
 holdout judgement and D138.
 
 Browser checks on `main` after the machinery merge did NOT finish (stopped by me at the pause; tour hash unchanged). Re-run check:ui, check:warm-hidden and check:photo first.
+
+**Addendum at the pause (lighting agent's final note).** Branch
+`light-pass33` head is 38bebb37 (WIP pause), tree clean. D done:
+all R001, R003, R004 fixed points in band on the re-rendered
+references (tarp_mid 1.029, whitewash 1.011); R108 stale as
+before. E done (4c7a991b). F: the excess is the wall's 3 ft brick
+dado, whose UV2 borrows texels from sky-facing islands
+(`build_env.py` `lightmap_pack`): environment builder's job, then
+re-bake of the inst part. G: floor-mask change comes from the
+overhead pipe placements, which `floor_mask` treats as machine
+tools whatever their height (a fault to fix). On its branch
+check:ui read 12/13 once (C1a "sim time advances at 1x" 0.000)
+while my own browser check ran at the same time: unverified,
+re-run alone. Owed: check:ui and check:photo re-run, eight strips
+and who records main against final.
