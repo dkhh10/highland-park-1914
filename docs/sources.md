@@ -1576,6 +1576,25 @@ member's own transform; the member's asset and placement are unchanged.
   4-5 on the band at u 20-60; brightness used only to find the band's end); (2) a turn up at
   the end would run into the girder's 7 in flange above it. Closed with a sheet-metal slip cap,
   6.5 in across, with a rolled bead; added length 0.03 ft. Material as the member.
+- **`bg.r112_member_ends.03` (`mach.bg.pipe_r112_nw_end`), machinery pass 31 (D161):
+  `estimate`, confidence low.** The north-west end, open in mid-air since the drop came out
+  (machinery pass 30), is closed with the same slip cap (shape of `mach.bg.pipe_r112_cap`
+  mirrored onto the end at (583.284, 150.781)) and hung by one flat strap of the south-east
+  strap's section (0.1 x 0.04 ft) from a saddle on the member's top 0.2 ft in from the end,
+  (583.399, 150.617, 9.8), up to the north flange edge of the roof-frame bottom chord on frame
+  line Y 149.556, (583.399, 149.681, 12.725), with a clip tab up the flange face and a lip over
+  it; 3.05 ft long, 17.5 deg off vertical. Reasoning (D161): a strap to the nearest steel is
+  ordinary practice for a hung run, and leaning to the chord keeps it 0.93 ft north of the hung
+  shaft on the same frame line, where a vertical rod would hit the shaft (D152); R112 (S001
+  p.107 lower) shows a pale upright rising from the band's end to the plate's top edge (u
+  472-484, v 0-15 of the R112 crop, about 12 px wide) within about 2 px of the strap's
+  projection, wider than a 1.2 in strap would print
+  (`renders/dev/mach/pass30/R112_plate_levels_above_band_end.txt`); R004 (S001 p.110 lower) is
+  dark along the strap's line and neither supports nor contradicts it; the chord is itself an
+  estimate (D155). Not reproduced: R112's lit post under the band end. A separate asset in the
+  member's frame, because an origin at the north-west end would stand inside the magneto line
+  envelope. Material as the member. Clearances measured in
+  `renders/dev/mach/pass31/clearances.txt`.
 
 Confidence for all: low.
 

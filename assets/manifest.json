@@ -3436,6 +3436,68 @@
       "lodNote": "lod2 is 17 % of lod0 (20 of 120): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
+      "id": "mach.bg.pipe_r112_nw_end",
+      "file": "assets/mach/mach.bg.pipe_r112_nw_end.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          3.209,
+          2.822,
+          -0.191
+        ],
+        "max": [
+          3.541,
+          3.967,
+          0.089
+        ]
+      },
+      "triangles": [
+        168,
+        136,
+        44
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R112",
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "as mach.bg.pipe_6in_r112",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        10.528,
+        11.618,
+        -0.291,
+        0.627
+      ],
+      "height_ft": 13.015,
+      "bytes": 17080,
+      "notes": "Machinery pass 31 (D161): cap on the member's north-west end and one flat strap (0.1 x 0.04 ft) to the frame-line chord on Y 149.556. Estimate, low; reasoning in docs/sources.md (bg.r112_member_ends.03). Probe-lit. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 6,
+        "texelsPerMetre": 45.48,
+        "uvCoverage": 0.1129,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.057,
+        "pass": true
+      },
+      "lodNote": "lod2 is 26 % of lod0 (44 of 168): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
       "id": "mach.bg.shaft_hung.20ft",
       "file": "assets/mach/mach.bg.shaft_hung.20ft.glb",
       "class": "mach",

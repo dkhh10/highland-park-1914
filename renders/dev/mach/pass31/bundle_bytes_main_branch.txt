@@ -1,0 +1,4 @@
+First-view bundle (index.js, holds assets/manifest.json and world/layout/background_se.json), main 8be44b15 vs branch (after trimming the shipped text):
+raw: main 4382827 branch 4384726 diff +1899
+gzip -9: main 997712 branch 998026 diff +314
+mach.bg.pipe_r112_nw_end.glb 17080 bytes: late (BG_LATE_ASSETS), not before the first view.

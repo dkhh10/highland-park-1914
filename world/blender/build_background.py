@@ -1818,6 +1818,69 @@ def pipe_r112_cap(lod):
     return mb
 
 
+# Machinery pass 31 (D161; proposal (B) of machinery pass 30): the north-west end, open in mid-air since the drop
+# came out, is closed with the cap of R112_CAP (mirrored onto the end) and hung by one flat strap of the south-east
+# strap's section (0.1 x 0.04 ft) from the member's top, 0.2 ft in from the end, up to the north flange edge of the
+# roof-frame bottom chord on frame line Y 149.556 (dressing_se.json dimensions.sawtoothFrame; chord centre VALLEY -
+# 0.15, 3 in deep: underside CHORD_UNDER 12.725 ft, north edge Y 149.556 + 0.125), where it turns up the flange's
+# north face as a clip tab with a short lip over the top. The strap leans 17.7 deg off vertical towards the chord and
+# so stays 0.9 ft north of the hung shaft on the same frame line (a vertical rod at the frame line would hit it, D152).
+# Ordinary practice for a hung run (estimate); R112's plate shows a pale upright rising from the band's end to the
+# plate's top edge within about 2 px of this strap's projection (renders/dev/mach/pass30/R112_plate_levels_above_
+# band_end.txt); R004 neither supports nor contradicts it; the chord itself is an estimate (D155). Confidence low.
+# A separate asset in the member's frame (origin at the member's south-east end): an origin at the north-west end
+# would stand inside the magneto line envelope (background.test.ts), so mach.bg.pipe_r112_cap cannot be placed there
+# itself; its shape is reused here.
+R112_PLACE = (589.96, 141.309, 125.179)   # the member's placement (make_background.ts section 17): X, Y, rotZ deg
+R112_NW = {"foot_in": 0.2, "strap_w": 0.1, "strap_t": 0.04, "lip": 0.1}
+
+
+def _r112_local(X, Y):
+    """Plant (X, Y) to the member's local (x, y) (origin and rotZ of R112_PLACE)."""
+    a = math.radians(R112_PLACE[2])
+    dx, dy = X - R112_PLACE[0], Y - R112_PLACE[1]
+    return dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+
+
+def pipe_r112_nw_end(lod):
+    """mach.bg.pipe_r112_nw_end: the member's north-west end: R112_CAP mirrored onto local x = R112_MEMBER["L"], and
+    a flat strap (R112_NW) from a saddle over the member's top at L - foot_in up to the north flange edge of the
+    frame-line chord on Y 149.556, with a clip tab up the flange's north face and a lip over its top. Origin and
+    frame as mach.bg.pipe_6in_r112."""
+    mb = MB()
+    C, M, S = R112_CAP, R112_MEMBER, R112_NW
+    L = M["L"]
+    r = M["d_in"] / 24.0
+    zc = M["under"] + r
+    top = M["under"] + 2 * r
+    rc = C["r_in"] / 12.0
+    n = {0: 16, 1: 12, 2: 6}[lod]
+    # cap, mirrored: outer end at L - x0, lip (bead) over the member at L - x1
+    cyl_axis(mb, (L - C["x1"], 0.0, zc), (L - C["x0"], 0.0, zc), rc, n, R112_MAT, caps=True)
+    if lod < 2:
+        cyl_axis(mb, (L - C["x1"], 0.0, zc), (L - C["x1"] + 0.03, 0.0, zc), rc + 0.02, n, R112_MAT, caps=True)  # bead
+    # strap: foot on the member's axis line at L - foot_in, head at the chord's north flange edge
+    a = math.radians(R112_PLACE[2])
+    fx, fy = L - S["foot_in"], 0.0
+    FX = R112_PLACE[0] + fx * math.cos(a)                     # plant X of the foot (the strap's plane, X = const)
+    yf = _SE["Y"][0] + round((150.0 - _SE["Y"][0]) / SE_FRAME) * SE_FRAME   # frame line Y 149.556
+    hy = yf + BE.FR_CHORD / 2 + S["strap_t"] / 2                # tab centre just north of the flange edge
+    hx, hyl = _r112_local(FX, hy)
+    xdir = Vector((math.cos(a), -math.sin(a), 0.0))             # plant +X in the member's frame: the strap's width
+    p0 = Vector((fx, fy, top + 0.02))
+    p1 = Vector((hx, hyl, CHORD_UNDER))
+    ax = (p1 - p0).normalized()
+    up = xdir.cross(ax)                                         # so that beam's side vector (ax x up) is plant X
+    mb.beam(tuple(p0), tuple(p1), S["strap_w"], S["strap_t"], R112_MAT, up=tuple(up))
+    ny = Vector((math.sin(a), math.cos(a), 0.0))                # plant +Y in the member's frame
+    mb.beam(tuple(p1), tuple(p1 + Vector((0, 0, BE.FR_CHORD + 0.02))), S["strap_w"], S["strap_t"], R112_MAT, up=tuple(ny))  # tab
+    if lod < 2:
+        tip = p1 + Vector((0, 0, BE.FR_CHORD + 0.02))
+        mb.beam(tuple(tip + ny * (S["strap_t"] / 2)), tuple(tip - ny * S["lip"]), S["strap_w"], S["strap_t"], R112_MAT)  # lip
+        mb.box(fx - S["strap_w"] / 2, fx + S["strap_w"] / 2, -r - 0.02, r + 0.02, top - 0.01, top + 0.02, R112_MAT)  # saddle
+    return mb
+
+
 # ---- machinery pass 27 (D138 ruling 1): R004, S001 p.110 lower (leaf 133), the target plate ---------------------
 # Every size below is read off the plate (678 x 358 px crop of world/cameras/R004.json, docs/research/
 # check4_target_plate.md section 4) through the R004 camera or taken from a period standard size; all are
@@ -1994,6 +2057,7 @@ ASSETS = {
     "prop.bg.pipe_stanchion": pipe_stanchion,
     "mach.bg.pipe_6in_r112": pipe_6in_r112,
     "mach.bg.pipe_r112_cap": pipe_r112_cap,
+    "mach.bg.pipe_r112_nw_end": pipe_r112_nw_end,
     "mach.bg.pipe_lattice": pipe_lattice,
     "mach.bg.pipe_drop": pipe_drop,
     "mach.bg.pipe_column": pipe_column,
@@ -2059,6 +2123,7 @@ PHOTOS = {
     "prop.bg.pipe_stanchion": ["R002"],
     "mach.bg.pipe_6in_r112": ["R112", "R004"],
     "mach.bg.pipe_r112_cap": ["R004"],
+    "mach.bg.pipe_r112_nw_end": ["R112", "R004"],
     "mach.bg.pipe_lattice": ["R004"],
     "mach.bg.pipe_drop": ["R004"],
     "mach.bg.pipe_column": ["R004"],
