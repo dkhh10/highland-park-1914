@@ -1,0 +1,23 @@
+{
+ "pass": "crowd r30",
+ "method": "main = same-cache rebuild of main's code (build/r30/base_assets), branch = final build (cfafd622 code); same drape cache build/assets/char/garments, same who records; pairs main-left, branch-right; changed pixels in pixel_diff.json (any channel > 8/255). b1 and b5 garments also differ build to build (drape/resolve drift, see lod0_moves_by_region.txt), so some changed pixels on b1/b5 men are not this change.",
+ "views": {
+  "R001_A_t1800_photo1914": {"verdict": "better", "note": "w1-w3 back/side of head under the cap round instead of plated (heads/R001...); caps unchanged in outline (caps/b3/R001: w1 cap_flat)"},
+  "R002_B_t1800_photo1914": {"verdict": "same", "note": "123 px changed; w1 cap_knit unchanged"},
+  "R003_B_t1800_photo1914": {"verdict": "same", "note": "w7 at 3.5 m slightly rounder; no new defect"},
+  "R004_B_t1800_photo1914": {"verdict": "same", "note": "658 px changed"},
+  "R108_A_t1800_photo1914": {"verdict": "same", "note": "w10-w13 heads at 2.6-3.9 m: hair under the cap a little rounder; cap outlines unchanged (caps/others/R108)"},
+  "R110_B_t1800_photo1914": {"verdict": "same", "note": "small heads"},
+  "R111_B_t1800_photo1914": {"verdict": "same", "note": "small heads"},
+  "R112_B_t1800_photo1914": {"verdict": "same", "note": "small heads"},
+  "W02_A_t1800_colour": {"verdict": "better", "note": "w9 dark back of head and w10 round instead of three or four plates; w11 brown wedge rounder but two broad faces still read at 3x (longest shell edge left about 40 mm; the 300-triangle cap stops the bisection)"},
+  "W04_A_t1800_colour": {"verdict": "same", "note": "0.07 % changed"},
+  "W05_A_t1800_colour": {"verdict": "better", "note": "w17-w21 back of head under the cap rounder; w18 cap_flat_back unchanged in outline"}
+ },
+ "readsWrong": {
+  "baldBandUnderCap": "none seen in the crops",
+  "hairDarkerThanCapAsHole": "none seen; w9 W02 dark hair under a dark cap reads as one mass, as on main",
+  "neckSeam": "none new; the existing dark notch behind w9's ear (W02) is on main too"
+ },
+ "capBumps": "caps pushed by the headwear clearance (up to 14-19 mm on 1-9 vertices per body over 10 mm): not visible in the b3 crops (R001 w1 cap_flat, R002 w1 cap_knit, W05 w18 cap_flat_back, R108/W02 w16 at 5.4 m, W04 w27 bowler at 6 m) nor in the other bodies' near caps (caps/others)"
+}

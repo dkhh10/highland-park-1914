@@ -1,0 +1,252 @@
+{
+ "tool": "world/blender/diag_hair_r27.py",
+ "rows": [
+  {
+   "body": "b1",
+   "lod": 0,
+   "under": 87,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b1",
+   "lod": 1,
+   "under": 15,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 4,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "fasten.brace.bolt.h35",
+    "t": 9.6,
+    "out": 1,
+    "most_mm": 6.53,
+    "verts": [
+     155
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 155,
+     "most_mm": 6.53,
+     "rest_mm": 0.0
+    }
+   ]
+  },
+  {
+   "body": "b1",
+   "lod": 2,
+   "under": 13,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b2",
+   "lod": 0,
+   "under": 70,
+   "outRest": 2,
+   "frames": 268,
+   "framesOut": 268,
+   "verticesOut": 3,
+   "worstFrame": {
+    "clip": "fasten.geared_driver.screw.h27",
+    "t": 0.0,
+    "out": 3,
+    "most_mm": 6.25,
+    "verts": [
+     8426,
+     8792,
+     8798
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 8426,
+     "most_mm": 6.25,
+     "rest_mm": 3.2
+    },
+    {
+     "v": 8792,
+     "most_mm": 5.49,
+     "rest_mm": 2.6
+    },
+    {
+     "v": 8798,
+     "most_mm": 2.19,
+     "rest_mm": 0.0
+    }
+   ]
+  },
+  {
+   "body": "b2",
+   "lod": 1,
+   "under": 12,
+   "outRest": 1,
+   "frames": 268,
+   "framesOut": 268,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "wait.h35",
+    "t": 6.4,
+    "out": 1,
+    "most_mm": 5.65,
+    "verts": [
+     149
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 149,
+     "most_mm": 5.65,
+     "rest_mm": 1.81
+    }
+   ]
+  },
+  {
+   "body": "b2",
+   "lod": 2,
+   "under": 8,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b3",
+   "lod": 0,
+   "under": 110,
+   "outRest": 0,
+   "frames": 272,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b3",
+   "lod": 1,
+   "under": 10,
+   "outRest": 1,
+   "frames": 272,
+   "framesOut": 231,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "fasten.brace.bolt.h27",
+    "t": 9.6,
+    "out": 1,
+    "most_mm": 9.99,
+    "verts": [
+     110
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 110,
+     "most_mm": 9.99,
+     "rest_mm": 8.02
+    }
+   ]
+  },
+  {
+   "body": "b3",
+   "lod": 2,
+   "under": 5,
+   "outRest": 0,
+   "frames": 272,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b4",
+   "lod": 0,
+   "under": 69,
+   "outRest": 0,
+   "frames": 267,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b4",
+   "lod": 1,
+   "under": 10,
+   "outRest": 1,
+   "frames": 267,
+   "framesOut": 261,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "place.small_part.magnet.h35",
+    "t": 1.257,
+    "out": 1,
+    "most_mm": 9.96,
+    "verts": [
+     138
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 138,
+     "most_mm": 9.96,
+     "rest_mm": 5.77
+    }
+   ]
+  },
+  {
+   "body": "b4",
+   "lod": 2,
+   "under": 6,
+   "outRest": 0,
+   "frames": 267,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b5",
+   "lod": 0,
+   "under": 91,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b5",
+   "lod": 1,
+   "under": 10,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b5",
+   "lod": 2,
+   "under": 7,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  }
+ ]
+}

@@ -1,0 +1,2099 @@
+{
+ "tool": "world/blender/diag_shell_visible.py",
+ "showPx": 25.0,
+ "results": [
+  {
+   "view": "R001_A_t1800_photo1914.json",
+   "who": "R001_A_t1800.who.json",
+   "width": 1600,
+   "height": 1154,
+   "nearMen": 19,
+   "showShell": 16,
+   "showShellOnLong": 1,
+   "rows": [
+    {
+     "id": "w1",
+     "body": "b3",
+     "headwear": "cap_flat",
+     "d": 2.67,
+     "shellTris": 493,
+     "headPx": [
+      553.9,
+      192.2,
+      146.5
+     ],
+     "trisSeen": 92,
+     "shellPx": 1433.5,
+     "shows": true,
+     "bigTriPx": 101.9,
+     "showsBig": true
+    },
+    {
+     "id": "w2",
+     "body": "b1",
+     "headwear": "cap_flat",
+     "d": 3.1,
+     "shellTris": 476,
+     "headPx": [
+      714.3,
+      162.6,
+      121.8
+     ],
+     "trisSeen": 95,
+     "shellPx": 1746.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w3",
+     "body": "b1",
+     "headwear": "cap_flat",
+     "d": 3.56,
+     "shellTris": 476,
+     "headPx": [
+      479.8,
+      175.0,
+      93.1
+     ],
+     "trisSeen": 97,
+     "shellPx": 1281.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w4",
+     "body": "b2",
+     "headwear": "cap_flat",
+     "d": 4.04,
+     "shellTris": 470,
+     "headPx": [
+      751.6,
+      94.7,
+      87.6
+     ],
+     "trisSeen": 25,
+     "shellPx": 245.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w5",
+     "body": "b1",
+     "headwear": "cap_flat",
+     "d": 4.53,
+     "shellTris": 476,
+     "headPx": [
+      993.4,
+      152.2,
+      79.9
+     ],
+     "trisSeen": 116,
+     "shellPx": 1187.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w6",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 5.03,
+     "shellTris": 477,
+     "headPx": [
+      1196.6,
+      252.5,
+      74.2
+     ],
+     "trisSeen": 94,
+     "shellPx": 698.3,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w7",
+     "body": "b1",
+     "headwear": "cap_flat_back",
+     "d": 5.54,
+     "shellTris": 476,
+     "headPx": [
+      1244.6,
+      234.6,
+      65.1
+     ],
+     "trisSeen": 145,
+     "shellPx": 1475.7,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w8",
+     "body": "b2",
+     "headwear": "cap_flat",
+     "d": 6.05,
+     "shellTris": 470,
+     "headPx": [
+      1201.3,
+      239.3,
+      60.8
+     ],
+     "trisSeen": 3,
+     "shellPx": 2.2,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w9",
+     "body": "b5",
+     "headwear": "none",
+     "d": 6.57,
+     "shellTris": 477,
+     "headPx": [
+      1284.5,
+      266.9,
+      56.7
+     ],
+     "trisSeen": 141,
+     "shellPx": 966.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w10",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 7.09,
+     "shellTris": 476,
+     "headPx": [
+      1283.0,
+      238.9,
+      52.2
+     ],
+     "trisSeen": 13,
+     "shellPx": 16.2,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w11",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 7.61,
+     "shellTris": 477,
+     "headPx": [
+      1345.0,
+      286.7,
+      48.8
+     ],
+     "trisSeen": 124,
+     "shellPx": 363.3,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w12",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 8.14,
+     "shellTris": 476,
+     "headPx": [
+      1351.2,
+      239.1,
+      45.4
+     ],
+     "trisSeen": 53,
+     "shellPx": 68.2,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w13",
+     "body": "b1",
+     "headwear": "cap_flat_back",
+     "d": 8.66,
+     "shellTris": 476,
+     "headPx": [
+      1353.9,
+      230.1,
+      42.7
+     ],
+     "trisSeen": 16,
+     "shellPx": 27.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w14",
+     "body": "b2",
+     "headwear": "cap_flat_low",
+     "d": 9.19,
+     "shellTris": 470,
+     "headPx": [
+      1434.8,
+      268.9,
+      40.2
+     ],
+     "trisSeen": 77,
+     "shellPx": 177.1,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w15",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 9.72,
+     "shellTris": 477,
+     "headPx": [
+      1530.6,
+      313.6,
+      37.8
+     ],
+     "trisSeen": 129,
+     "shellPx": 346.0,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w16",
+     "body": "b3",
+     "headwear": "cap_flat",
+     "d": 10.25,
+     "shellTris": 493,
+     "headPx": [
+      1532.2,
+      305.9,
+      36.0
+     ],
+     "trisSeen": 35,
+     "shellPx": 22.5,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w17",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 10.78,
+     "shellTris": 477,
+     "headPx": [
+      1487.7,
+      298.8,
+      34.3
+     ],
+     "trisSeen": 125,
+     "shellPx": 218.3,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w18",
+     "body": "b3",
+     "headwear": "cap_flat_back",
+     "d": 11.31,
+     "shellTris": 493,
+     "headPx": [
+      1588.5,
+      321.5,
+      32.8
+     ],
+     "trisSeen": 164,
+     "shellPx": 368.3,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w19",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 11.84,
+     "shellTris": 455,
+     "headPx": [
+      1592.5,
+      306.1,
+      31.5
+     ],
+     "trisSeen": 56,
+     "shellPx": 129.7,
+     "shows": true,
+     "bigTriPx": 16.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "R002_B_t1800_photo1914.json",
+   "who": "R002_B_t1800.who.json",
+   "width": 1600,
+   "height": 1978,
+   "nearMen": 8,
+   "showShell": 5,
+   "showShellOnLong": 0,
+   "rows": [
+    {
+     "id": "w1",
+     "body": "b3",
+     "headwear": "cap_knit",
+     "d": 2.98,
+     "shellTris": 493,
+     "headPx": [
+      1041.0,
+      293.0,
+      130.1
+     ],
+     "trisSeen": 144,
+     "shellPx": 4227.3,
+     "shows": true,
+     "bigTriPx": 7.3,
+     "showsBig": false
+    },
+    {
+     "id": "w2",
+     "body": "b1",
+     "headwear": "cap_flat",
+     "d": 4.22,
+     "shellTris": 476,
+     "headPx": [
+      1067.6,
+      316.0,
+      89.0
+     ],
+     "trisSeen": 21,
+     "shellPx": 139.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w3",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 5.48,
+     "shellTris": 476,
+     "headPx": [
+      647.6,
+      324.5,
+      68.1
+     ],
+     "trisSeen": 80,
+     "shellPx": 748.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w4",
+     "body": "b2",
+     "headwear": "cap_flat",
+     "d": 6.36,
+     "shellTris": 470,
+     "headPx": [
+      671.3,
+      344.8,
+      57.7
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w5",
+     "body": "b1",
+     "headwear": "hat_bowler",
+     "d": 7.58,
+     "shellTris": 476,
+     "headPx": [
+      889.2,
+      359.2,
+      48.6
+     ],
+     "trisSeen": 155,
+     "shellPx": 762.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w6",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 8.84,
+     "shellTris": 477,
+     "headPx": [
+      700.9,
+      384.3,
+      40.5
+     ],
+     "trisSeen": 73,
+     "shellPx": 75.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w7",
+     "body": "b1",
+     "headwear": "none",
+     "d": 10.11,
+     "shellTris": 476,
+     "headPx": [
+      887.5,
+      377.5,
+      36.1
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w8",
+     "body": "b2",
+     "headwear": "cap_flat_low",
+     "d": 11.12,
+     "shellTris": 470,
+     "headPx": [
+      722.3,
+      382.0,
+      32.7
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "R003_B_t1800_photo1914.json",
+   "who": "R003_B_t1800.who.json",
+   "width": 1600,
+   "height": 856,
+   "nearMen": 5,
+   "showShell": 4,
+   "showShellOnLong": 0,
+   "rows": [
+    {
+     "id": "w7",
+     "body": "b1",
+     "headwear": "none",
+     "d": 3.48,
+     "shellTris": 476,
+     "headPx": [
+      1217.0,
+      204.3,
+      70.6
+     ],
+     "trisSeen": 213,
+     "shellPx": 3107.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w5",
+     "body": "b1",
+     "headwear": "hat_bowler",
+     "d": 4.72,
+     "shellTris": 476,
+     "headPx": [
+      365.3,
+      204.2,
+      52.3
+     ],
+     "trisSeen": 224,
+     "shellPx": 1438.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w6",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 5.03,
+     "shellTris": 477,
+     "headPx": [
+      896.6,
+      219.1,
+      52.7
+     ],
+     "trisSeen": 50,
+     "shellPx": 16.7,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w4",
+     "body": "b2",
+     "headwear": "cap_flat",
+     "d": 6.44,
+     "shellTris": 470,
+     "headPx": [
+      244.1,
+      202.1,
+      42.5
+     ],
+     "trisSeen": 89,
+     "shellPx": 144.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w3",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 7.09,
+     "shellTris": 476,
+     "headPx": [
+      68.6,
+      199.6,
+      39.6
+     ],
+     "trisSeen": 74,
+     "shellPx": 73.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "R004_B_t1800_photo1914.json",
+   "who": "R004_B_t1800.who.json",
+   "width": 1600,
+   "height": 845,
+   "nearMen": 5,
+   "showShell": 4,
+   "showShellOnLong": 0,
+   "rows": [
+    {
+     "id": "w14",
+     "body": "b2",
+     "headwear": "none",
+     "d": 7.35,
+     "shellTris": 470,
+     "headPx": [
+      944.2,
+      389.0,
+      33.7
+     ],
+     "trisSeen": 209,
+     "shellPx": 692.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w13",
+     "body": "b1",
+     "headwear": "none",
+     "d": 8.53,
+     "shellTris": 476,
+     "headPx": [
+      803.6,
+      393.7,
+      28.7
+     ],
+     "trisSeen": 204,
+     "shellPx": 538.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w12",
+     "body": "b1",
+     "headwear": "none",
+     "d": 9.8,
+     "shellTris": 476,
+     "headPx": [
+      764.4,
+      384.5,
+      24.7
+     ],
+     "trisSeen": 195,
+     "shellPx": 343.2,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w11",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 10.35,
+     "shellTris": 477,
+     "headPx": [
+      793.7,
+      398.6,
+      23.4
+     ],
+     "trisSeen": 7,
+     "shellPx": 1.8,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w10",
+     "body": "b1",
+     "headwear": "none",
+     "d": 11.12,
+     "shellTris": 476,
+     "headPx": [
+      892.0,
+      397.4,
+      22.1
+     ],
+     "trisSeen": 220,
+     "shellPx": 310.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "R108_A_t1800_photo1914.json",
+   "who": "R108_A_t1800.who.json",
+   "width": 1600,
+   "height": 1270,
+   "nearMen": 19,
+   "showShell": 16,
+   "showShellOnLong": 0,
+   "rows": [
+    {
+     "id": "w10",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 2.62,
+     "shellTris": 476,
+     "headPx": [
+      53.7,
+      451.6,
+      123.0
+     ],
+     "trisSeen": 48,
+     "shellPx": 556.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w11",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 3.01,
+     "shellTris": 477,
+     "headPx": [
+      366.1,
+      560.5,
+      100.9
+     ],
+     "trisSeen": 108,
+     "shellPx": 786.7,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w12",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 3.44,
+     "shellTris": 476,
+     "headPx": [
+      507.9,
+      471.5,
+      83.3
+     ],
+     "trisSeen": 52,
+     "shellPx": 331.1,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w13",
+     "body": "b1",
+     "headwear": "cap_flat_back",
+     "d": 3.89,
+     "shellTris": 476,
+     "headPx": [
+      598.1,
+      462.2,
+      71.8
+     ],
+     "trisSeen": 54,
+     "shellPx": 363.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w14",
+     "body": "b2",
+     "headwear": "cap_flat_low",
+     "d": 4.37,
+     "shellTris": 470,
+     "headPx": [
+      789.6,
+      527.8,
+      63.1
+     ],
+     "trisSeen": 73,
+     "shellPx": 297.7,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w15",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 4.86,
+     "shellTris": 477,
+     "headPx": [
+      978.1,
+      593.8,
+      55.6
+     ],
+     "trisSeen": 121,
+     "shellPx": 724.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w16",
+     "body": "b3",
+     "headwear": "cap_flat",
+     "d": 5.36,
+     "shellTris": 493,
+     "headPx": [
+      1005.5,
+      580.6,
+      50.6
+     ],
+     "trisSeen": 60,
+     "shellPx": 135.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w17",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 5.86,
+     "shellTris": 477,
+     "headPx": [
+      968.6,
+      569.5,
+      46.2
+     ],
+     "trisSeen": 90,
+     "shellPx": 291.1,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w18",
+     "body": "b3",
+     "headwear": "cap_flat_back",
+     "d": 6.37,
+     "shellTris": 493,
+     "headPx": [
+      1118.5,
+      597.7,
+      42.7
+     ],
+     "trisSeen": 176,
+     "shellPx": 705.2,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w19",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 6.89,
+     "shellTris": 455,
+     "headPx": [
+      1136.3,
+      576.7,
+      39.6
+     ],
+     "trisSeen": 17,
+     "shellPx": 31.9,
+     "shows": true,
+     "bigTriPx": 9.2,
+     "showsBig": false
+    },
+    {
+     "id": "w20",
+     "body": "b2",
+     "headwear": "none",
+     "d": 7.41,
+     "shellTris": 470,
+     "headPx": [
+      1044.0,
+      497.3,
+      36.8
+     ],
+     "trisSeen": 233,
+     "shellPx": 932.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w21",
+     "body": "b2",
+     "headwear": "cap_knit",
+     "d": 7.93,
+     "shellTris": 470,
+     "headPx": [
+      1055.7,
+      493.9,
+      34.4
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w22",
+     "body": "b2",
+     "headwear": "cap_flat_back",
+     "d": 8.45,
+     "shellTris": 470,
+     "headPx": [
+      1096.7,
+      515.3,
+      32.3
+     ],
+     "trisSeen": 147,
+     "shellPx": 343.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w23",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 8.98,
+     "shellTris": 455,
+     "headPx": [
+      1131.0,
+      525.2,
+      30.6
+     ],
+     "trisSeen": 67,
+     "shellPx": 63.6,
+     "shows": true,
+     "bigTriPx": 9.7,
+     "showsBig": false
+    },
+    {
+     "id": "w24",
+     "body": "b4",
+     "headwear": "cap_knit",
+     "d": 9.5,
+     "shellTris": 455,
+     "headPx": [
+      1163.5,
+      544.2,
+      29.1
+     ],
+     "trisSeen": 91,
+     "shellPx": 128.6,
+     "shows": true,
+     "bigTriPx": 2.8,
+     "showsBig": false
+    },
+    {
+     "id": "w25",
+     "body": "b4",
+     "headwear": "hat_bowler",
+     "d": 10.03,
+     "shellTris": 455,
+     "headPx": [
+      1177.6,
+      544.0,
+      27.4
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w26",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 10.56,
+     "shellTris": 476,
+     "headPx": [
+      1236.6,
+      558.2,
+      26.3
+     ],
+     "trisSeen": 74,
+     "shellPx": 54.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w27",
+     "body": "b3",
+     "headwear": "hat_bowler",
+     "d": 11.09,
+     "shellTris": 493,
+     "headPx": [
+      1242.2,
+      562.9,
+      24.5
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w28",
+     "body": "b5",
+     "headwear": "cap_knit",
+     "d": 11.62,
+     "shellTris": 477,
+     "headPx": [
+      1215.2,
+      562.7,
+      23.3
+     ],
+     "trisSeen": 87,
+     "shellPx": 146.0,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "R110_B_t1800_photo1914.json",
+   "who": "R110_B_t1800.who.json",
+   "width": 1600,
+   "height": 1057,
+   "nearMen": 3,
+   "showShell": 2,
+   "showShellOnLong": 0,
+   "rows": [
+    {
+     "id": "w9",
+     "body": "b5",
+     "headwear": "none",
+     "d": 9.28,
+     "shellTris": 477,
+     "headPx": [
+      -115.9,
+      173.9,
+      29.1
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w11",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 11.69,
+     "shellTris": 477,
+     "headPx": [
+      136.9,
+      144.6,
+      21.7
+     ],
+     "trisSeen": 159,
+     "shellPx": 100.0,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w10",
+     "body": "b1",
+     "headwear": "none",
+     "d": 11.7,
+     "shellTris": 476,
+     "headPx": [
+      -10.9,
+      149.4,
+      23.0
+     ],
+     "trisSeen": 53,
+     "shellPx": 39.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "R111_B_t1800_photo1914.json",
+   "who": "R111_B_t1800.who.json",
+   "width": 1600,
+   "height": 1104,
+   "nearMen": 5,
+   "showShell": 5,
+   "showShellOnLong": 0,
+   "rows": [
+    {
+     "id": "w11",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 5.59,
+     "shellTris": 477,
+     "headPx": [
+      280.9,
+      275.7,
+      42.8
+     ],
+     "trisSeen": 160,
+     "shellPx": 532.0,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w12",
+     "body": "b1",
+     "headwear": "none",
+     "d": 6.01,
+     "shellTris": 476,
+     "headPx": [
+      415.8,
+      244.6,
+      40.0
+     ],
+     "trisSeen": 270,
+     "shellPx": 1324.7,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w10",
+     "body": "b1",
+     "headwear": "none",
+     "d": 6.03,
+     "shellTris": 476,
+     "headPx": [
+      -6.2,
+      279.8,
+      45.0
+     ],
+     "trisSeen": 89,
+     "shellPx": 432.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w13",
+     "body": "b1",
+     "headwear": "none",
+     "d": 7.04,
+     "shellTris": 476,
+     "headPx": [
+      568.9,
+      243.0,
+      32.3
+     ],
+     "trisSeen": 233,
+     "shellPx": 744.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w14",
+     "body": "b2",
+     "headwear": "none",
+     "d": 8.75,
+     "shellTris": 470,
+     "headPx": [
+      600.8,
+      227.3,
+      26.9
+     ],
+     "trisSeen": 242,
+     "shellPx": 526.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "R112_B_t1800_photo1914.json",
+   "who": "R112_B_t1800.who.json",
+   "width": 1600,
+   "height": 1074,
+   "nearMen": 5,
+   "showShell": 5,
+   "showShellOnLong": 0,
+   "rows": [
+    {
+     "id": "w11",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 5.37,
+     "shellTris": 477,
+     "headPx": [
+      618.0,
+      331.1,
+      40.8
+     ],
+     "trisSeen": 161,
+     "shellPx": 574.0,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w12",
+     "body": "b1",
+     "headwear": "none",
+     "d": 5.77,
+     "shellTris": 476,
+     "headPx": [
+      746.5,
+      305.7,
+      38.9
+     ],
+     "trisSeen": 268,
+     "shellPx": 1348.2,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w10",
+     "body": "b1",
+     "headwear": "none",
+     "d": 5.86,
+     "shellTris": 476,
+     "headPx": [
+      371.6,
+      330.4,
+      40.9
+     ],
+     "trisSeen": 226,
+     "shellPx": 1049.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w13",
+     "body": "b1",
+     "headwear": "none",
+     "d": 6.78,
+     "shellTris": 476,
+     "headPx": [
+      901.8,
+      314.7,
+      32.0
+     ],
+     "trisSeen": 227,
+     "shellPx": 746.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w14",
+     "body": "b2",
+     "headwear": "none",
+     "d": 8.51,
+     "shellTris": 470,
+     "headPx": [
+      940.1,
+      306.6,
+      26.7
+     ],
+     "trisSeen": 238,
+     "shellPx": 525.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "W02_A_t1800_colour.json",
+   "who": "W02_A_t1800.who.json",
+   "width": 3840,
+   "height": 2160,
+   "nearMen": 20,
+   "showShell": 18,
+   "showShellOnLong": 4,
+   "rows": [
+    {
+     "id": "w9",
+     "body": "b5",
+     "headwear": "none",
+     "d": 2.53,
+     "shellTris": 477,
+     "headPx": [
+      3734.0,
+      871.2,
+      226.9
+     ],
+     "trisSeen": 225,
+     "shellPx": 28015.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w10",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 2.83,
+     "shellTris": 476,
+     "headPx": [
+      2973.7,
+      712.2,
+      199.2
+     ],
+     "trisSeen": 117,
+     "shellPx": 11430.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w11",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 3.19,
+     "shellTris": 477,
+     "headPx": [
+      2535.4,
+      837.3,
+      168.3
+     ],
+     "trisSeen": 129,
+     "shellPx": 10967.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w12",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 3.6,
+     "shellTris": 476,
+     "headPx": [
+      2073.2,
+      644.1,
+      151.3
+     ],
+     "trisSeen": 102,
+     "shellPx": 5319.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w13",
+     "body": "b1",
+     "headwear": "cap_flat_back",
+     "d": 4.04,
+     "shellTris": 476,
+     "headPx": [
+      1724.5,
+      593.2,
+      138.1
+     ],
+     "trisSeen": 202,
+     "shellPx": 12965.0,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w14",
+     "body": "b2",
+     "headwear": "cap_flat_low",
+     "d": 4.5,
+     "shellTris": 470,
+     "headPx": [
+      1583.5,
+      689.0,
+      118.7
+     ],
+     "trisSeen": 27,
+     "shellPx": 463.2,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w15",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 4.97,
+     "shellTris": 477,
+     "headPx": [
+      1494.1,
+      783.2,
+      101.4
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w16",
+     "body": "b3",
+     "headwear": "cap_flat",
+     "d": 5.46,
+     "shellTris": 493,
+     "headPx": [
+      1317.4,
+      749.3,
+      95.2
+     ],
+     "trisSeen": 139,
+     "shellPx": 3956.1,
+     "shows": true,
+     "bigTriPx": 271.0,
+     "showsBig": true
+    },
+    {
+     "id": "w17",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 5.96,
+     "shellTris": 477,
+     "headPx": [
+      1068.6,
+      723.5,
+      92.2
+     ],
+     "trisSeen": 145,
+     "shellPx": 2572.0,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w18",
+     "body": "b3",
+     "headwear": "cap_flat_back",
+     "d": 6.46,
+     "shellTris": 493,
+     "headPx": [
+      1115.4,
+      758.9,
+      81.4
+     ],
+     "trisSeen": 39,
+     "shellPx": 254.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w19",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 6.97,
+     "shellTris": 455,
+     "headPx": [
+      995.0,
+      711.4,
+      77.1
+     ],
+     "trisSeen": 106,
+     "shellPx": 1790.6,
+     "shows": true,
+     "bigTriPx": 253.9,
+     "showsBig": true
+    },
+    {
+     "id": "w20",
+     "body": "b2",
+     "headwear": "none",
+     "d": 7.48,
+     "shellTris": 470,
+     "headPx": [
+      697.0,
+      545.0,
+      77.7
+     ],
+     "trisSeen": 248,
+     "shellPx": 4222.3,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w21",
+     "body": "b2",
+     "headwear": "cap_knit",
+     "d": 8,
+     "shellTris": 470,
+     "headPx": [
+      585.3,
+      528.8,
+      73.9
+     ],
+     "trisSeen": 141,
+     "shellPx": 1549.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w22",
+     "body": "b2",
+     "headwear": "cap_flat_back",
+     "d": 8.52,
+     "shellTris": 470,
+     "headPx": [
+      541.7,
+      567.3,
+      69.1
+     ],
+     "trisSeen": 42,
+     "shellPx": 470.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w23",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 9.04,
+     "shellTris": 455,
+     "headPx": [
+      513.0,
+      582.6,
+      65.3
+     ],
+     "trisSeen": 42,
+     "shellPx": 239.2,
+     "shows": true,
+     "bigTriPx": 75.1,
+     "showsBig": true
+    },
+    {
+     "id": "w24",
+     "body": "b4",
+     "headwear": "cap_knit",
+     "d": 9.56,
+     "shellTris": 455,
+     "headPx": [
+      490.9,
+      617.7,
+      61.8
+     ],
+     "trisSeen": 11,
+     "shellPx": 37.3,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w25",
+     "body": "b4",
+     "headwear": "hat_bowler",
+     "d": 10.09,
+     "shellTris": 455,
+     "headPx": [
+      421.2,
+      611.7,
+      58.8
+     ],
+     "trisSeen": 85,
+     "shellPx": 746.9,
+     "shows": true,
+     "bigTriPx": 55.6,
+     "showsBig": true
+    },
+    {
+     "id": "w26",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 10.61,
+     "shellTris": 476,
+     "headPx": [
+      471.5,
+      636.6,
+      55.2
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w27",
+     "body": "b3",
+     "headwear": "hat_bowler",
+     "d": 11.14,
+     "shellTris": 493,
+     "headPx": [
+      377.3,
+      641.2,
+      52.0
+     ],
+     "trisSeen": 31,
+     "shellPx": 166.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w28",
+     "body": "b5",
+     "headwear": "cap_knit",
+     "d": 11.67,
+     "shellTris": 477,
+     "headPx": [
+      257.2,
+      638.7,
+      51.0
+     ],
+     "trisSeen": 152,
+     "shellPx": 918.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "W04_A_t1800_colour.json",
+   "who": "W04_A_t1800.who.json",
+   "width": 3840,
+   "height": 2160,
+   "nearMen": 14,
+   "showShell": 9,
+   "showShellOnLong": 1,
+   "rows": [
+    {
+     "id": "w29",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 4.89,
+     "shellTris": 476,
+     "headPx": [
+      1753.5,
+      901.2,
+      112.1
+     ],
+     "trisSeen": 79,
+     "shellPx": 818.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w28",
+     "body": "b5",
+     "headwear": "cap_knit",
+     "d": 5.42,
+     "shellTris": 477,
+     "headPx": [
+      1611.6,
+      1062.7,
+      99.7
+     ],
+     "trisSeen": 24,
+     "shellPx": 270.6,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w27",
+     "body": "b3",
+     "headwear": "hat_bowler",
+     "d": 5.95,
+     "shellTris": 493,
+     "headPx": [
+      1529.1,
+      1050.1,
+      91.3
+     ],
+     "trisSeen": 93,
+     "shellPx": 1620.2,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w26",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 6.48,
+     "shellTris": 476,
+     "headPx": [
+      1584.1,
+      1017.7,
+      80.4
+     ],
+     "trisSeen": 21,
+     "shellPx": 234.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w25",
+     "body": "b4",
+     "headwear": "hat_bowler",
+     "d": 7.01,
+     "shellTris": 455,
+     "headPx": [
+      1757.8,
+      971.1,
+      74.7
+     ],
+     "trisSeen": 17,
+     "shellPx": 90.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w24",
+     "body": "b4",
+     "headwear": "cap_knit",
+     "d": 7.54,
+     "shellTris": 455,
+     "headPx": [
+      1788.0,
+      968.9,
+      69.0
+     ],
+     "trisSeen": 25,
+     "shellPx": 282.4,
+     "shows": true,
+     "bigTriPx": 2.0,
+     "showsBig": false
+    },
+    {
+     "id": "w23",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 8.07,
+     "shellTris": 455,
+     "headPx": [
+      1850.1,
+      926.6,
+      64.9
+     ],
+     "trisSeen": 52,
+     "shellPx": 822.5,
+     "shows": true,
+     "bigTriPx": 120.3,
+     "showsBig": true
+    },
+    {
+     "id": "w22",
+     "body": "b2",
+     "headwear": "cap_flat_back",
+     "d": 8.61,
+     "shellTris": 470,
+     "headPx": [
+      1902.0,
+      910.2,
+      61.2
+     ],
+     "trisSeen": 144,
+     "shellPx": 1530.1,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w21",
+     "body": "b2",
+     "headwear": "cap_knit",
+     "d": 9.14,
+     "shellTris": 470,
+     "headPx": [
+      1949.5,
+      879.1,
+      57.5
+     ],
+     "trisSeen": 149,
+     "shellPx": 1286.7,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w20",
+     "body": "b2",
+     "headwear": "none",
+     "d": 9.68,
+     "shellTris": 470,
+     "headPx": [
+      1942.3,
+      892.2,
+      54.4
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w19",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 10.21,
+     "shellTris": 455,
+     "headPx": [
+      1800.7,
+      1003.8,
+      52.1
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w18",
+     "body": "b3",
+     "headwear": "cap_flat_back",
+     "d": 10.75,
+     "shellTris": 493,
+     "headPx": [
+      1813.5,
+      1022.1,
+      49.6
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w17",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 11.28,
+     "shellTris": 477,
+     "headPx": [
+      1952.9,
+      983.8,
+      47.0
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w16",
+     "body": "b3",
+     "headwear": "cap_flat",
+     "d": 11.82,
+     "shellTris": 493,
+     "headPx": [
+      1894.5,
+      989.9,
+      45.1
+     ],
+     "trisSeen": 0,
+     "shellPx": 0.0,
+     "shows": false,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  },
+  {
+   "view": "W05_A_t1800_colour.json",
+   "who": "W05_A_t1800.who.json",
+   "width": 3840,
+   "height": 2160,
+   "nearMen": 13,
+   "showShell": 13,
+   "showShellOnLong": 3,
+   "rows": [
+    {
+     "id": "w17",
+     "body": "b5",
+     "headwear": "cap_flat",
+     "d": 1.97,
+     "shellTris": 477,
+     "headPx": [
+      524.4,
+      527.2,
+      373.7
+     ],
+     "trisSeen": 18,
+     "shellPx": 768.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w18",
+     "body": "b3",
+     "headwear": "cap_flat_back",
+     "d": 2.28,
+     "shellTris": 493,
+     "headPx": [
+      2132.1,
+      709.2,
+      310.8
+     ],
+     "trisSeen": 154,
+     "shellPx": 27466.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w19",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 2.66,
+     "shellTris": 455,
+     "headPx": [
+      2540.0,
+      522.0,
+      256.2
+     ],
+     "trisSeen": 88,
+     "shellPx": 9513.3,
+     "shows": true,
+     "bigTriPx": 439.3,
+     "showsBig": true
+    },
+    {
+     "id": "w20",
+     "body": "b2",
+     "headwear": "none",
+     "d": 3.1,
+     "shellTris": 470,
+     "headPx": [
+      2216.0,
+      32.1,
+      210.7
+     ],
+     "trisSeen": 169,
+     "shellPx": 13952.4,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w21",
+     "body": "b2",
+     "headwear": "cap_knit",
+     "d": 3.56,
+     "shellTris": 470,
+     "headPx": [
+      2456.7,
+      32.5,
+      182.3
+     ],
+     "trisSeen": 84,
+     "shellPx": 2351.8,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w22",
+     "body": "b2",
+     "headwear": "cap_flat_back",
+     "d": 4.04,
+     "shellTris": 470,
+     "headPx": [
+      2795.5,
+      155.6,
+      160.8
+     ],
+     "trisSeen": 125,
+     "shellPx": 5680.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w23",
+     "body": "b4",
+     "headwear": "cap_flat",
+     "d": 4.53,
+     "shellTris": 455,
+     "headPx": [
+      3044.4,
+      208.5,
+      146.3
+     ],
+     "trisSeen": 70,
+     "shellPx": 1210.8,
+     "shows": true,
+     "bigTriPx": 238.7,
+     "showsBig": true
+    },
+    {
+     "id": "w24",
+     "body": "b4",
+     "headwear": "cap_knit",
+     "d": 5.03,
+     "shellTris": 455,
+     "headPx": [
+      3257.2,
+      299.9,
+      133.9
+     ],
+     "trisSeen": 91,
+     "shellPx": 2361.8,
+     "shows": true,
+     "bigTriPx": 34.0,
+     "showsBig": true
+    },
+    {
+     "id": "w25",
+     "body": "b4",
+     "headwear": "hat_bowler",
+     "d": 5.54,
+     "shellTris": 455,
+     "headPx": [
+      3379.4,
+      298.1,
+      120.8
+     ],
+     "trisSeen": 18,
+     "shellPx": 80.1,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w26",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 6.06,
+     "shellTris": 476,
+     "headPx": [
+      3679.7,
+      359.9,
+      114.2
+     ],
+     "trisSeen": 73,
+     "shellPx": 772.5,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w27",
+     "body": "b3",
+     "headwear": "hat_bowler",
+     "d": 6.57,
+     "shellTris": 493,
+     "headPx": [
+      3741.3,
+      376.0,
+      101.1
+     ],
+     "trisSeen": 4,
+     "shellPx": 26.9,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w28",
+     "body": "b5",
+     "headwear": "cap_knit",
+     "d": 7.09,
+     "shellTris": 477,
+     "headPx": [
+      3644.8,
+      372.0,
+      93.0
+     ],
+     "trisSeen": 42,
+     "shellPx": 521.1,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    },
+    {
+     "id": "w29",
+     "body": "b1",
+     "headwear": "cap_flat_low",
+     "d": 7.62,
+     "shellTris": 476,
+     "headPx": [
+      3541.5,
+      228.5,
+      85.4
+     ],
+     "trisSeen": 121,
+     "shellPx": 2056.2,
+     "shows": true,
+     "bigTriPx": 0.0,
+     "showsBig": false
+    }
+   ]
+  }
+ ]
+}

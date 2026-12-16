@@ -1,0 +1,37 @@
+char.worker.b1_lod0#0 trousers 416 of 1180 moved, most 14.79 mm; over 2 / 5 / 10 mm: 56 / 27 / 5
+char.worker.b1_lod0#0 torso_upper 698 of 1735 moved, most 31.49 mm; over 2 / 5 / 10 mm: 88 / 58 / 28
+char.worker.b1_lod0#0 hair vertices 169 -> 351
+char.worker.b1_lod0#0 skin_head 124 of 825 moved, most 15.57 mm; over 2 / 5 / 10 mm: 46 / 30 / 5
+char.worker.b1_lod0#0 cap_band 2 of 168 moved, most 0.80 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b1_lod0#0 cap 44 of 756 moved, most 16.16 mm; over 2 / 5 / 10 mm: 27 / 11 / 1
+char.worker.b1_lod0#0 sleeve_upper 544 of 1068 moved, most 28.37 mm; over 2 / 5 / 10 mm: 125 / 51 / 16
+char.worker.b1_lod0#0 overall_bib 237 of 397 moved, most 15.01 mm; over 2 / 5 / 10 mm: 47 / 18 / 2
+char.worker.b1_lod0#0 waistcoat 414 of 587 moved, most 15.73 mm; over 2 / 5 / 10 mm: 114 / 68 / 32
+char.worker.b1_lod0#0 apron 487 of 1168 moved, most 36.82 mm; over 2 / 5 / 10 mm: 276 / 179 / 98
+char.worker.b2_lod0#0 torso_upper 24 of 1824 moved, most 0.05 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b2_lod0#0 hair vertices 165 -> 337
+char.worker.b2_lod0#0 skin_head vertices 830 -> 831
+char.worker.b2_lod0#0 cap 40 of 761 moved, most 15.21 mm; over 2 / 5 / 10 mm: 23 / 9 / 3
+char.worker.b3_lod0#0 torso_upper 148 of 1744 moved, most 0.38 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b3_lod0#0 hair vertices 175 -> 350
+char.worker.b3_lod0#0 skin_head 162 of 829 moved, most 13.23 mm; over 2 / 5 / 10 mm: 73 / 37 / 9
+char.worker.b3_lod0#0 cap_band 8 of 168 moved, most 1.67 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b3_lod0#0 cap 59 of 757 moved, most 18.78 mm; over 2 / 5 / 10 mm: 32 / 11 / 9
+char.worker.b3_lod0#0 overall_bib 8 of 405 moved, most 0.97 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b3_lod0#0 waistcoat 84 of 590 moved, most 9.13 mm; over 2 / 5 / 10 mm: 4 / 2 / 0
+char.worker.b3_lod0#0 apron 11 of 1170 moved, most 1.00 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b4_lod0#0 torso_upper 60 of 1757 moved, most 0.34 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b4_lod0#0 hair vertices 148 -> 323
+char.worker.b4_lod0#0 skin_head 111 of 829 moved, most 16.46 mm; over 2 / 5 / 10 mm: 50 / 22 / 3
+char.worker.b4_lod0#0 cap 52 of 756 moved, most 13.67 mm; over 2 / 5 / 10 mm: 25 / 21 / 3
+char.worker.b4_lod0#0 waistcoat 11 of 594 moved, most 0.72 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b4_lod0#0 apron 1 of 1168 moved, most 0.66 mm; over 2 / 5 / 10 mm: 0 / 0 / 0
+char.worker.b5_lod0#0 trousers 459 of 1164 moved, most 17.83 mm; over 2 / 5 / 10 mm: 78 / 29 / 11
+char.worker.b5_lod0#0 torso_upper 800 of 1753 moved, most 36.62 mm; over 2 / 5 / 10 mm: 131 / 92 / 57
+char.worker.b5_lod0#0 hair vertices 157 -> 336
+char.worker.b5_lod0#0 skin_head 125 of 825 moved, most 14.64 mm; over 2 / 5 / 10 mm: 38 / 13 / 2
+char.worker.b5_lod0#0 cap 39 of 756 moved, most 14.20 mm; over 2 / 5 / 10 mm: 21 / 9 / 3
+char.worker.b5_lod0#0 sleeve_upper vertices 1078 -> 1070
+char.worker.b5_lod0#0 overall_bib 266 of 414 moved, most 19.50 mm; over 2 / 5 / 10 mm: 109 / 73 / 31
+char.worker.b5_lod0#0 waistcoat 415 of 586 moved, most 21.95 mm; over 2 / 5 / 10 mm: 200 / 129 / 81
+char.worker.b5_lod0#0 apron 624 of 1170 moved, most 58.40 mm; over 2 / 5 / 10 mm: 459 / 339 / 239
