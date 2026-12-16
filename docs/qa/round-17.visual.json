@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 17,
+ "critic": "QA critic, Opus 5.5, 2026-12-16; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-17/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "24.6 % of pixels moved (lamps-off re-bake, shirt atlas, cap shape). The near man's sleeve now carries folds and soiling (round 16's tell 'fold-free white sleeve' is gone); the caps differ a little in crown and peak but still read as one broad flat cap family over smooth, evenly lit faces. Bottom third 3.88 -> 4.06 x the plate (brighter, further from it). Faces and the cap family decide people; held."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-17/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "0.7 % of pixels moved. X-braced stand with its flat disc, the white shirt, the even empty room unchanged. Held."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-17/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "1.5 % of pixels moved. Near men still in identical crossed braces from behind at an even row of pale discs. Held."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-17/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "The D152 dark column is gone; the member now ends in a rounded cap and a thin strap rises from it into the roof (renders/round-17/critic/R004_overhead_r16_r17.jpg). The strap reads as one more thin hanger rod among many; not a tell (in the blind pair I noticed a short pale vertical near the top centre, which is the pale drum already present in round 16, not the strap). Lamp globes no longer show a lit bulb underneath; at plate scale the domed lamps still read as a regular pale row. Unchanged and still decisive: open, deep, evenly lit aisle; plank floor with seams in perfect perspective; crisp separate men in white shirts and dark vests. Tone frame 0.97 -> 0.95, bottom third 1.00 -> 0.91 of the plate. Geometry was held at 2 when the column came (round 16), so held now it is gone."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-17/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "2.3 % of pixels moved. The D152 dark drop at the right member end is gone; D164's strap shows at 3x as a thin grey diagonal against the glazing (renders/round-17/critic/R108_top_r16_r17.jpg), indistinguishable from the other hangers; I did not notice it in the blind pair. Not a tell. The far lamps no longer show lit points. Near group: caps differ slightly; faces still smooth and mask-like, forearms cross neighbours. Held."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-17/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "13.7 % of pixels moved, almost all on the bench (D168): the pale stone-grained piston blocks are gone and the pistons now read as dark iron, the near standing runs as lumpy dark stacks with rods (renders/round-17/critic/R110_bench_r16_r17.jpg). The bench is no denser; its centre reads emptier than round 16. The pale speckled hexagons in the chute remain. Materials 1.5 was never tied to the blocks in rounds 08 to 16 (sparseness and smooth men), so held; round 16's first tell (pale blocks) changed to 'dark but sparse'. Frame 1.10 -> 1.22, bottom third 1.29 -> 1.38 x the plate (brighter)."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-17/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "4.6 % of pixels moved (near bench loads darker). The pale near man in crossed braces and apron from behind, clipped white, still decides people and the pair. Top third 1.57 -> 1.49, frame 2.20 -> 2.27 x the plate. Held."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-17/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "5.0 % of pixels moved: bench pale blocks replaced by dark standing piston runs (D168), slightly denser at plate scale, still tidy against the plate's heap. Same pale near man. Strap not visible. Held."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-17/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 17; before picking had opened only renders/round-17/blind/P01..P08.png and one 2.2x enlargement of P04.png made from that pair alone (no round-17 or earlier render image, no reference photo file, no progress snapshot, no renders/dev file, not pairs.json, no blind key of any round); no tone statistics run before the picks; had read round-16.md (with its picks, per-view notes and R004 tells), round-16.picks.md, the round-16 critic's notes script and D160, D161, D164, D167, D168, D169 describing the renders in words and figures, the render logs (path, size, sim hash) and four sidecar fields (commit, tree clean, tier, backend); picks recorded in docs/qa/round-17.picks.md and committed (f1b3111d) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. Round 16's words for the renders matched several pairs.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P02",
+    "pick": "right",
+    "confidence": 0.94
+   },
+   {
+    "pair": "P03",
+    "pick": "right",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P04",
+    "pick": "right",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P06",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P07",
+    "pick": "right",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P08",
+    "pick": "left",
+    "confidence": 0.95
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-17/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "16.5 % of pixels moved (re-bake, lamps off). Floor a little paler and less saturated (floor-zone median 0.332 -> 0.353). Held."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-17/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Coats now differ in tone (D163); the bowed man's head now sits lower, half hidden behind his neighbour's shoulder rather than in his back (renders/round-17/critic/W02_nearpair_r16_r17.jpg). The row still shares one trunk bend and arm set. Held at 1.5."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-17/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "9.7 % of pixels moved. Held."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-17/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The D152 column hanging in mid-air at the top centre is gone; the member now ends at the frame's top edge in a cap, strap out of frame (renders/round-17/critic/W04_W08_top_r16_r17.jpg). Geometry back to round 15's 2.5. The near lamp's bulb no longer glows; the pale cream lantern box at upper left still reads as a flat blank box."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-17/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "9.6 % of pixels moved. Held."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-17/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "The short dark drop at the member's end is gone; the member now ends in a cap, still with no visible support in this view. Floor-zone median 0.316 -> 0.285. Held."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-17/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "11.4 % of pixels moved. Held."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-17/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "The D152 wide open-ended column above the men's heads is gone. Geometry back to round 15's 2.5. Stacks still identical regular cylinders."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-17/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "21.8 % of pixels moved (re-bake). Held."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-17/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "22.1 % of pixels moved; more pale chips on the floor. Hung sheet still mottled. Held."
+  }
+ ]
+}
