@@ -3,8 +3,15 @@
     blender -b --factory-startup --python-exit-code 1 -P world/blender/check_face_registration.py -- \
         [--regen] [--out renders/dev/crowd/r16/face_registration.json] [--tol-mm 4]
 
---regen first rebuilds the face maps and the face texture (gen_char_faces.make_maps, main) in this process, so
-the bodies are built once for both.
+Read-only by default (crowd r30): no tracked file is written. The generator layers come from
+build/assets/char/tex/face_features.npz and skin_features.npz (git-ignored, written when the textures are generated)
+when they exist and their recorded hash matches the shipped texture; otherwise they are made in this process from the
+generators in memory (gen_char_faces.texture after make_maps; char_head.bake_textures(write=False)), and the report
+says so ("featuresFrom"): the shipped textures are still the ones read for the moustache tiles. A fresh checkout has
+neither file, and the skin features are what the bodies with the shared head part (crowd r21 step (b): all five) are
+measured on; without them the check fell back to the face chart, which those heads no longer carry, and crashed.
+--regen (as before) rebuilds the face maps and texture and WRITES assets/char/tex/tex.char.face.webp and
+tex.char.atlas.json (tracked) and face_features.npz; it does not rebuild the skin textures.
 
 For each body (b1..b5, lod0: the mesh the near men draw, built by char_mh_build with the shipped code) the
 head-chart triangles are sampled on a barycentric lattice; each sample carries its rest-pose position, its
@@ -136,6 +143,13 @@ def samples(arr, skin=False):
     return P[ok], W[ok], tx[ok], ty[ok]
 
 
+class _Layers(dict):
+    """crowd r30: layers made in memory, read like the npz files (.files, [key])."""
+    @property
+    def files(self):
+        return list(self.keys())
+
+
 def centroid(P, w):
     s = w.sum()
     return (P * w[:, None]).sum(axis=0) / s if s > 0 else np.full(3, np.nan)
@@ -146,6 +160,8 @@ def fdist(a, b):
 
 
 def wpct(x, w, q):
+    if not len(x):
+        raise SystemExit("check_face_registration: a feature layer is empty on the samples (wrong layer source?)")
     o = np.argsort(x)
     c = np.cumsum(w[o])
     return float(x[o][np.searchsorted(c, q * c[-1])])
@@ -239,21 +255,35 @@ def check_body(bid, arr, sk, b, feat, tex, meta, skin=None):
 def main():
     import char_mh_build as mb
     import char_rig as cr
+    import gen_char_faces as gf
+    src = {}
     if "--regen" in ARGV:
-        import gen_char_faces as gf
         gf.make_maps()
         gf.main_texture()
-    feat = np.load(FEATURES)
-    if str(feat["webp_sha"]) != sha(WEBP):
-        raise SystemExit("check_face_registration: %s was written for another face texture (run with --regen)" % FEATURES)
+    if os.path.exists(FEATURES) and str(np.load(FEATURES)["webp_sha"]) == sha(WEBP):
+        feat = np.load(FEATURES)
+        src["face"] = FEATURES
+    else:
+        # crowd r30: in memory, nothing written but the git-ignored face maps (when missing)
+        if not os.path.exists(gf.MAPS):
+            gf.make_maps()
+        gf.FEAT.clear()
+        gf.texture()
+        feat = _Layers(gf.FEAT)
+        src["face"] = "made in this process (gen_char_faces.texture)"
     tex = decode_webp(WEBP)
     meta = json.load(open(META))["files"]["face"]
     skin = None
-    if os.path.exists(SKIN_FEATURES) and os.path.exists(SKIN_WEBP):
-        sfeat = np.load(SKIN_FEATURES)
-        if str(sfeat["webp_sha"]) != sha(SKIN_WEBP):
-            raise SystemExit("check_face_registration: %s was written for another skin texture" % SKIN_FEATURES)
+    if os.path.exists(SKIN_WEBP):
+        if os.path.exists(SKIN_FEATURES) and str(np.load(SKIN_FEATURES)["webp_sha"]) == sha(SKIN_WEBP):
+            sfeat = np.load(SKIN_FEATURES)
+            src["skin"] = SKIN_FEATURES
+        else:
+            import char_head as chd
+            sfeat = _Layers(chd.bake_textures(write=False)["feat"])
+            src["skin"] = "made in this process (char_head.bake_textures(write=False))"
         skin = dict(feat=sfeat, tex=decode_webp(SKIN_WEBP), meta=json.load(open(META))["files"]["skin"], face_feat=feat, face_tex=tex)
+    print("feature layers: face %s; skin %s" % (src.get("face"), src.get("skin")), flush=True)
     rows = []
     for bid in BODIES:
         sk = cr.Skeleton(cr.BODY_TYPES[bid])
@@ -271,7 +301,7 @@ def main():
     worst = max(r["mm"] for r in rows)
     fails = [r for r in rows if r["mm"] > TOL]
     nose = max(r["onNoseShare"] for r in rows if r["feature"] == "moustache")
-    rep = dict(tool="world/blender/check_face_registration.py", tolMm=TOL, worstMm=worst, worstPerFaceMm=per_face,
+    rep = dict(tool="world/blender/check_face_registration.py", featuresFrom=src, tolMm=TOL, worstMm=worst, worstPerFaceMm=per_face,
                moustacheOnNoseShareMax=nose, failures=len(fails), webpSha256=sha(WEBP),
                skinWebpSha256=sha(SKIN_WEBP) if skin is not None else None,
                glbSha256={bid: sha(os.path.join(REPO, "assets", "char", "char.worker.%s.glb" % bid)) for bid in BODIES},
