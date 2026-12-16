@@ -1,0 +1,73 @@
+NW end (583.284,150.781); member meets frame line Y 149.556 at s 10.09 (584.147,149.556); valley line X 582.231 at s 13.42 (582.231,152.274), 1.83 ft past the NW end
+
+R004 crop 678x358
+  IN  NW end axis z9.55                                u   348.2 v    50.2 depth 25.2 ft; 6 in = 12.9 px
+  IN  NW end top z9.8                                  u   348.2 v    43.7 depth 25.2 ft; 6 in = 12.9 px
+  IN  NW end z6 (old drop foot)                        u   348.1 v   142.1 depth 25.3 ft; 6 in = 12.9 px
+  IN  A: valley-line point axis                        u   384.2 v    54.9 depth 26.3 ft; 6 in = 12.4 px
+  IN  A: strap top at valley beam 11.5                 u   384.3 v     6.2 depth 26.2 ft; 6 in = 12.4 px
+  IN  A: new end 0.23 past strap                       u   388.6 v    55.4 depth 26.4 ft; 6 in = 12.3 px
+  IN  C: bracket on valley beam east face z11.5        u   347.5 v     4.5 depth 25.9 ft; 6 in = 12.6 px
+  out C: bracket corner over NW end z11.5              u   348.2 v    -0.6 depth 25.1 ft; 6 in = 13.0 px
+  IN  C: hanger foot on member z9.8 (0.25 in from end) u   343.0 v    43.0 depth 25.0 ft; 6 in = 13.0 px
+  IN  B: strap foot on member top (0.1 from end)       u   346.1 v    43.4 depth 25.1 ft; 6 in = 13.0 px
+  out B: strap head on chord Y 149.556+0.125 z12.725   u   319.7 v   -33.2 depth 25.0 ft; 6 in = 13.0 px
+  IN  B: strap at shaft height 10.25                   u   342.1 v    31.7 depth 25.1 ft; 6 in = 13.0 px
+  IN  valley beam at Y 148                             u   278.0 v     5.6 depth 26.1 ft; 6 in = 12.5 px
+  IN  valley beam at Y 156                             u   476.4 v     6.7 depth 26.3 ft; 6 in = 12.4 px
+  IN  shaft west coupling (582.23,149.556,10.25)       u   316.8 v    37.1 depth 26.2 ft; 6 in = 12.4 px
+
+R111 crop 755x521
+  out NW end axis z9.55                                u   301.7 v   -15.3 depth 23.9 ft; 6 in = 13.7 px
+  out NW end top z9.8                                  u   301.5 v   -22.6 depth 23.8 ft; 6 in = 13.7 px
+  IN  NW end z6 (old drop foot)                        u   304.5 v    85.3 depth 24.8 ft; 6 in = 13.2 px
+  out A: valley-line point axis                        u   250.8 v   -16.6 depth 23.6 ft; 6 in = 13.9 px
+  out A: strap top at valley beam 11.5                 u   248.1 v   -76.0 depth 23.1 ft; 6 in = 14.2 px
+  out A: new end 0.23 past strap                       u   244.3 v   -16.8 depth 23.5 ft; 6 in = 13.9 px
+  out C: bracket on valley beam east face z11.5        u   287.9 v   -78.8 depth 22.7 ft; 6 in = 14.4 px
+  out C: bracket corner over NW end z11.5              u   300.1 v   -73.8 depth 23.4 ft; 6 in = 14.0 px
+  out C: hanger foot on member z9.8 (0.25 in from end) u   308.4 v   -22.4 depth 23.9 ft; 6 in = 13.7 px
+  out B: strap foot on member top (0.1 from end)       u   304.2 v   -22.5 depth 23.9 ft; 6 in = 13.7 px
+  out B: strap head on chord Y 149.556+0.125 z12.725   u   327.1 v  -115.4 depth 22.7 ft; 6 in = 14.4 px
+  out B: strap at shaft height 10.25                   u   307.6 v   -36.2 depth 23.7 ft; 6 in = 13.8 px
+  out valley beam at Y 148                             u   356.2 v   -89.2 depth 21.3 ft; 6 in = 15.3 px
+  out valley beam at Y 156                             u   166.3 v   -66.0 depth 24.6 ft; 6 in = 13.3 px
+  out shaft west coupling (582.23,149.556,10.25)       u   315.7 v   -43.7 depth 22.3 ft; 6 in = 14.7 px
+
+R112 crop 754x506
+  IN  NW end axis z9.55                                u   466.1 v    23.8 depth 23.7 ft; 6 in = 13.5 px
+  IN  NW end top z9.8                                  u   466.3 v    16.7 depth 23.7 ft; 6 in = 13.5 px
+  IN  NW end z6 (old drop foot)                        u   463.9 v   121.5 depth 24.4 ft; 6 in = 13.1 px
+  IN  A: valley-line point axis                        u   416.8 v    24.5 depth 23.9 ft; 6 in = 13.4 px
+  out A: strap top at valley beam 11.5                 u   417.3 v   -30.9 depth 23.6 ft; 6 in = 13.6 px
+  IN  A: new end 0.23 past strap                       u   410.6 v    24.6 depth 23.9 ft; 6 in = 13.4 px
+  out C: bracket on valley beam east face z11.5        u   455.3 v   -36.6 depth 22.8 ft; 6 in = 14.0 px
+  out C: bracket corner over NW end z11.5              u   467.4 v   -32.0 depth 23.4 ft; 6 in = 13.7 px
+  IN  C: hanger foot on member z9.8 (0.25 in from end) u   473.1 v    16.6 depth 23.7 ft; 6 in = 13.5 px
+  IN  B: strap foot on member top (0.1 from end)       u   469.0 v    16.7 depth 23.7 ft; 6 in = 13.5 px
+  out B: strap head on chord Y 149.556+0.125 z12.725   u   495.8 v   -74.0 depth 22.5 ft; 6 in = 14.2 px
+  IN  B: strap at shaft height 10.25                   u   473.0 v     3.3 depth 23.5 ft; 6 in = 13.6 px
+  out valley beam at Y 148                             u   523.1 v   -53.1 depth 20.8 ft; 6 in = 15.3 px
+  out valley beam at Y 156                             u   343.2 v   -15.4 depth 25.9 ft; 6 in = 12.3 px
+  out shaft west coupling (582.23,149.556,10.25)       u   480.5 v    -5.7 depth 22.0 ft; 6 in = 14.5 px
+R112 B strap end->chord Y149.681 z12.725: (469,17) (475,-5) (482,-28) (489,-50) (496,-74); 6 in = 13.5 px
+R004 B strap end->chord Y149.681 z12.725: (346,43) (340,24) (333,5) (326,-14) (320,-33); 6 in = 13.0 px
+R112 vertical riser at NW end z9.8->13: (466,17) (467,-6) (467,-29) (468,-52) (468,-76); 6 in = 13.5 px
+R004 vertical riser at NW end z9.8->13: (348,44) (348,23) (348,2) (348,-19) (348,-40); 6 in = 12.9 px
+R112 vertical hanger at frame line Y149.556 z9.8->12.725: (507,16) (508,-5) (509,-26) (509,-47) (510,-69); 6 in = 13.6 px
+R004 vertical hanger at frame line Y149.556 z9.8->12.725: (316,39) (316,20) (316,-0) (316,-20) (316,-40); 6 in = 13.4 px
+R112 vertical at s L-0.45 z9.8->13: (479,17) (479,-6) (480,-29) (480,-53) (481,-76); 6 in = 13.5 px
+R004 vertical at s L-0.45 z9.8->13: (339,42) (339,21) (339,0) (339,-21) (339,-42); 6 in = 13.1 px
+R112 hung shaft Y149.556 z10.25 X582.23->586: (481,-6) (494,-1) (507,3) (519,7) (531,11); 6 in = 14.5 px
+R004 hung shaft Y149.556 z10.25 X582.23->586: (317,37) (317,32) (316,27) (316,22) (316,16); 6 in = 12.4 px
+R112 chord Y149.556 z12.8 X582.83->586: (492,-81) (503,-75) (514,-69) (524,-64) (534,-59); 6 in = 14.5 px
+R004 chord Y149.556 z12.8 X582.83->586: (317,-31) (316,-37) (316,-44) (316,-51) (315,-59); 6 in = 12.8 px
+B' foot at s L-0.2: (583.399, 150.617, 9.8) -> head (583.399, 149.681, 12.725); Y at z 10.25: 150.473
+R112 B' strap foot s L-0.2 -> chord north edge: (472,17) (478,-5) (484,-27) (490,-50) (497,-74); 6 in = 13.5 px
+R004 B' strap foot s L-0.2 -> chord north edge: (344,43) (338,24) (332,5) (326,-14) (320,-34); 6 in = 13.0 px
+B' foot at s L-0.3: (583.457, 150.535, 9.8) -> head (583.457, 149.681, 12.725); Y at z 10.25: 150.404
+R112 B' strap foot s L-0.3 -> chord north edge: (474,17) (480,-5) (486,-27) (492,-50) (497,-73); 6 in = 13.5 px
+R004 B' strap foot s L-0.3 -> chord north edge: (342,43) (336,24) (331,4) (325,-15) (320,-34); 6 in = 13.0 px
+B' foot at s L-0.4: (583.514, 150.454, 9.8) -> head (583.514, 149.681, 12.725); Y at z 10.25: 150.335
+R112 B' strap foot s L-0.4 -> chord north edge: (477,17) (482,-5) (488,-27) (493,-50) (498,-73); 6 in = 13.5 px
+R004 B' strap foot s L-0.4 -> chord north edge: (340,43) (335,23) (330,4) (325,-15) (320,-35); 6 in = 13.1 px

@@ -3436,67 +3436,6 @@
       "lodNote": "lod2 is 17 % of lod0 (20 of 120): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
-      "id": "mach.bg.pipe_r112_drop",
-      "file": "assets/mach/mach.bg.pipe_r112_drop.glb",
-      "class": "mach",
-      "bbox_m": {
-        "min": [
-          3.373,
-          1.829,
-          -0.159
-        ],
-        "max": [
-          3.691,
-          3.005,
-          0.159
-        ]
-      },
-      "triangles": [
-        556,
-        412,
-        76
-      ],
-      "textures": [],
-      "state": "AB",
-      "sources": [
-        "S001",
-        "estimate"
-      ],
-      "photoRefs": [
-        "R112"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "as mach.bg.pipe_6in_r112 (floor point below the member's south-east end; placed with the member's transform); the drop stands at local x 11.588 (the member's north-west end)",
-      "simulated": false,
-      "layer": "background",
-      "materials": [
-        "mat.mach.sheet_steel"
-      ],
-      "footprint_ft": [
-        11.067,
-        12.109,
-        -0.521,
-        0.521
-      ],
-      "height_ft": 9.86,
-      "bytes": 31164,
-      "notes": "Machinery pass 29 (QA round 15 N12; D145 conflict b; docs/research/r112_camera_resolve.md P8, P9): R112's post under the member's north-west end, read through world/cameras/R112.json at 24.4 ft: 17-19 px = 8.2 in (7.8-8.7) round, its lit field ending at 6.0 ft (5.9-6.1), a dark mark at 7.05-7.27 ft (girth joint, n.d.) and a block 12.5 in wide at 9.15-9.33 ft (flanged joint). A floor post would stand in the magneto line, so it is a drop of the member's material ending open at 6.0 ft under a flanged reducing tee. Drop or column from the plate alone: not determinable. Estimate, low. Probe-lit (not in the background bake record). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
-      "lightmapUV2": {
-        "atlasPx": 64,
-        "islands": 2,
-        "texelsPerMetre": 42.41,
-        "uvCoverage": 0.3507,
-        "minPadPx": 3,
-        "borderPx": 3,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 183,
-        "signedVolume_ft3": 1.491,
-        "pass": true
-      },
-      "lodNote": "lod2 is 14 % of lod0 (76 of 556): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
-    },
-    {
       "id": "mach.bg.shaft_hung.20ft",
       "file": "assets/mach/mach.bg.shaft_hung.20ft.glb",
       "class": "mach",
