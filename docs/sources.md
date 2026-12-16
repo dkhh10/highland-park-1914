@@ -1543,6 +1543,10 @@ north-west end point (583.284, 150.781): 24.4 ft from the lens, 2.19 px per inch
 member's own transform; the member's asset and placement are unchanged.
 
 - **`bg.r112_member_ends.01` (`mach.bg.pipe_r112_drop`): `estimate`, confidence low.**
+  **Removed in machinery pass 30** (D152's exit condition: QA round 16 read it as a tell at
+  R004 and as a mid-air fault at W04 and W08); placement, asset and builder are gone. The
+  readings below are kept as the record of what R112's plate shows at the member's
+  north-west end; the cap (`.02`) keeps its id.
   - Diameter **8.2 in (7.8-8.7)**: the post's silhouette, 17-19 px (P9; 19 px raw, about 17
     after 2 px of halftone blur).
   - Lower end **6.0 ft (5.9-6.1)**: the post's lit field ends sharply at plate v 121 (P9); below

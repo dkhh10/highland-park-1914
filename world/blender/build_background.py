@@ -1786,51 +1786,13 @@ def pipe_6in_r112(lod):
     return mb
 
 
-# Machinery pass 29 (QA round 15 N5, N6 d, N12: both ends of the member stop square in mid-air): its two ends, as
+# Machinery pass 29 (QA round 15 N5, N6 d, N12: both ends of the member stop square in mid-air): its ends, as
 # separate assets placed with the member's own transform (origin at its south-east end, local +X north-west), so
 # that mach.bg.pipe_6in_r112 and its placement, which the background bake's hash record names, stay as they are.
-# Neither is in the bake record: both are probe-lit until the next background re-bake.
-# North-west end (docs/research/r112_camera_resolve.md P8, P9, section 4; D145 conflict b). R112's post read
-# through world/cameras/R112.json on the member's end point (24.4 ft from the lens, 2.19 px per inch there):
-#   silhouette 17-19 px                   -> 7.8-8.7 in; taken 8.2 in (18 px)
-#   lit field ends sharply at plate v 121 -> 6.0 ft on its axis (5.9-6.1 ft for +-3 px); below it only a thin line
-#                                            drifting off the vertical (not the post's continuation)
-#   dark mark at plate v 87-93            -> 7.05-7.27 ft: drawn as a girth joint (n.d.)
-#   block over the post, u 444-472, v 30-35 -> 12.5 in (+-1.8) wide at 9.15-9.33 ft: drawn as a flanged joint, set
-#                                            0.04 ft lower (9.11-9.29) to stay clear of the run's underside (9.3)
-# A floor post at this point would stand in the magneto line (its bench and props within 0.6-0.8 ft in both
-# states; layout magneto_A/B), where no column can be, so the post is built as what the plate shows above 6 ft: a
-# drop of the run's material ending open at 6.0 ft, joined to the 6-in run by a flanged reducing tee (the run's end
-# and cap lie inside the tee body). Drop or column, from the plate alone: not determinable (P9).
-R112_DROP = {"d_in": 8.2, "end": 6.0, "open": 0.3, "mark": (7.05, 7.27), "flange": (9.11, 9.29), "flange_d_in": 12.5,
-             "top": 9.86}
-
-
-def pipe_r112_drop(lod):
-    """mach.bg.pipe_r112_drop: the vertical drop under the north-west end of mach.bg.pipe_6in_r112 (R112's post):
-    R112_DROP["d_in"] round, open at R112_DROP["end"] ft (rolled bead), a girth joint at the plate's dark mark, a
-    flanged joint under a reducing tee whose body takes the 6-in run from local -X (a collar where the run enters).
-    Same material slot as the member. Origin and frame as mach.bg.pipe_6in_r112 (floor point below the member's
-    south-east end); the drop's axis is at local x = R112_MEMBER["L"], y 0."""
-    mb = MB()
-    D, M = R112_DROP, R112_MEMBER
-    x = M["L"]
-    r = D["d_in"] / 24.0
-    rm = M["d_in"] / 24.0
-    zc = M["under"] + rm
-    n = {0: 16, 1: 12, 2: 6}[lod]
-    f0, f1 = D["flange"]
-    cyl_axis(mb, (x, 0.0, D["end"] + D["open"]), (x, 0.0, f0), r, n, R112_MAT, caps=True)            # drop body
-    cyl_axis(mb, (x, 0.0, f0), (x, 0.0, f1), D["flange_d_in"] / 24.0, n, R112_MAT, caps=True)       # flanged joint
-    cyl_axis(mb, (x, 0.0, f1), (x, 0.0, D["top"]), r, n, R112_MAT, caps=True)                       # tee body
-    if lod < 2:
-        tube(mb, Vector((x, 0.0, D["end"])), Vector((x, 0.0, D["end"] + D["open"])), r, r - 0.02, n, R112_MAT)  # open end
-        tube(mb, Vector((x, 0.0, D["end"])), Vector((x, 0.0, D["end"] + 0.05)), r + 0.025, r - 0.02, n, R112_MAT)  # bead
-        cyl_axis(mb, (x, 0.0, D["mark"][0]), (x, 0.0, D["mark"][1]), r + 0.015, n, R112_MAT, caps=True)  # girth joint
-        cyl_axis(mb, (x - r - 0.10, 0.0, zc), (x - r + 0.02, 0.0, zc), rm + 0.04, n, R112_MAT, caps=True)  # run collar
-    else:
-        cyl_axis(mb, (x, 0.0, D["end"]), (x, 0.0, D["end"] + D["open"]), r, n, R112_MAT, caps=True)
-    return mb
+# Not in the bake record: probe-lit until the next background re-bake.
+# Machinery pass 30 (D152's exit condition; QA round 16 (e), N5): the north-west end's drop (mach.bg.pipe_r112_drop,
+# R112's post read as an 8.2 in pipe drop ending open at 6.0 ft; readings in docs/sources.md, machinery pass 29) read
+# as a tell at R004 and as a mid-air fault at W04 and W08, and was taken out with its builder; the cap stays.
 
 
 # South-east end (D145 ruling 3; docs/research/r004_camera_resolve.md R5): the member ends 0.2 ft under the bottom
@@ -2031,7 +1993,6 @@ ASSETS = {
     "prop.bg.wheel_spoked": wheel_spoked,
     "prop.bg.pipe_stanchion": pipe_stanchion,
     "mach.bg.pipe_6in_r112": pipe_6in_r112,
-    "mach.bg.pipe_r112_drop": pipe_r112_drop,
     "mach.bg.pipe_r112_cap": pipe_r112_cap,
     "mach.bg.pipe_lattice": pipe_lattice,
     "mach.bg.pipe_drop": pipe_drop,
@@ -2097,7 +2058,6 @@ PHOTOS = {
     "prop.bg.wheel_spoked": ["R002"],
     "prop.bg.pipe_stanchion": ["R002"],
     "mach.bg.pipe_6in_r112": ["R112", "R004"],
-    "mach.bg.pipe_r112_drop": ["R112"],
     "mach.bg.pipe_r112_cap": ["R004"],
     "mach.bg.pipe_lattice": ["R004"],
     "mach.bg.pipe_drop": ["R004"],

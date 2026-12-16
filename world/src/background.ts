@@ -150,8 +150,10 @@ export interface BackgroundResult {
  * Machinery pass 29 (QA round 15 N5 and N10 item 4: background assets added in passes 27 and 28 were fetched before
  * the first view): assets of the layer fetched only after the first view is shown (World FIRST_VIEW_GATE "bglate").
  * Their placements are probe-lit (none is in the background bake record) and drawn once loaded.
+ * Machinery pass 30: the north-west drop (mach.bg.pipe_r112_drop) is taken out (D152's exit condition, QA round 16);
+ * the south-east cap stays late: moved into the first-view list it would add its file to the bytes before the first view.
  */
-export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_drop", "mach.bg.pipe_r112_cap"]);
+export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap"]);
 
 function hash01(s: string): number {
   let h = 2166136261;
