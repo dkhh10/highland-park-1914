@@ -1,0 +1,1106 @@
+{
+ "base": "http://127.0.0.1:5481/",
+ "renderer": "webgl2",
+ "browser": "158.0.8127.108",
+ "loads": [
+  {
+   "load": 1,
+   "atReady": {
+    "frame": 108,
+    "ev": 1021,
+    "t": 3975.100000023842,
+    "timing": {
+     "navToReadyMs": 3950.1999999284744,
+     "navToFirstFrameMs": 3959.600000023842,
+     "navToWorldBuiltMs": 692
+    },
+    "render": {
+     "drawCalls": 337,
+     "triangles": 943807,
+     "backend": "webgl2",
+     "tier": "medium"
+    },
+    "warm": {
+     "frames": 97,
+     "objects": 674,
+     "ms": 3678,
+     "maxRenderMs": 264,
+     "queued": 0,
+     "buildCap": {
+      "built": 0,
+      "skipped": 0,
+      "forced": 0,
+      "maxBuildMs": 0
+     },
+     "preShow": {
+      "ms": 2763,
+      "timedOut": false,
+      "objects": 674,
+      "roomWaitMs": 0
+     },
+     "room": {
+      "drawn": true,
+      "missing": []
+     },
+     "gate": {
+      "kinds": [
+       "bodies",
+       "stages",
+       "fulllm",
+       "bglate"
+      ],
+      "openedMs": 3949
+     }
+    },
+    "loadStage": "streaming"
+   },
+   "atTour": {
+    "frame": 227,
+    "warm": {
+     "frames": 105,
+     "objects": 750,
+     "ms": 4313,
+     "maxRenderMs": 264,
+     "queued": 0,
+     "buildCap": {
+      "built": 0,
+      "skipped": 0,
+      "forced": 0,
+      "maxBuildMs": 0
+     },
+     "preShow": {
+      "ms": 2763,
+      "timedOut": false,
+      "objects": 674,
+      "roomWaitMs": 0
+     },
+     "room": {
+      "drawn": true,
+      "missing": []
+     },
+     "gate": {
+      "kinds": [
+       "bodies",
+       "stages",
+       "fulllm",
+       "bglate"
+      ],
+      "openedMs": 3949
+     }
+    },
+    "loadStage": "complete"
+   },
+   "endWarm": {
+    "frames": 105,
+    "objects": 750,
+    "ms": 4313,
+    "maxRenderMs": 264,
+    "queued": 0,
+    "buildCap": {
+     "built": 0,
+     "skipped": 0,
+     "forced": 0,
+     "maxBuildMs": 0
+    },
+    "preShow": {
+     "ms": 2763,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    },
+    "room": {
+     "drawn": true,
+     "missing": []
+    },
+    "gate": {
+     "kinds": [
+      "bodies",
+      "stages",
+      "fulllm",
+      "bglate"
+     ],
+     "openedMs": 3949
+    }
+   },
+   "endLoadStage": "complete",
+   "render": {
+    "drawCalls": 478,
+    "triangles": 1423782,
+    "backend": "webgl2",
+    "tier": "medium"
+   },
+   "totals": {
+    "programsLinkedWholePage": 81,
+    "texturesBoundWholePage": 106
+   },
+   "readyToTour": {
+    "frames": 119,
+    "links": 0,
+    "firstUse": 0,
+    "uploads": 18,
+    "texFirst": 13
+   },
+   "tour": {
+    "frames": 1198,
+    "links": 0,
+    "compiles": 0,
+    "firstUse": 0,
+    "uploads": 0,
+    "uploadBytes": 0,
+    "texFirst": 0,
+    "syncMs": 156.5,
+    "first250": {
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0
+    },
+    "maxMs": 33.4,
+    "low1Fps": 47.77,
+    "over25": 3,
+    "over100": 0,
+    "longWithFirstUse": 0,
+    "longWithUpload": 0,
+    "longWithNeither": 3
+   },
+   "longFrames": [
+    {
+     "tourIdx": 353,
+     "ms": 33.3,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 0
+    },
+    {
+     "tourIdx": 417,
+     "ms": 33.4,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 30.6
+    },
+    {
+     "tourIdx": 448,
+     "ms": 33.3,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 20.3
+    }
+   ],
+   "perFrameEvents": [
+    {
+     "f": 112,
+     "sinceReady": 4,
+     "tourIdx": -115,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 116,
+     "sinceReady": 8,
+     "tourIdx": -111,
+     "frameMs": 16.6,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 5,
+     "uploadBytes": 23966272,
+     "allocs": 5,
+     "texFirst": 5,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 5.9
+    },
+    {
+     "f": 117,
+     "sinceReady": 9,
+     "tourIdx": -110,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0.1
+    },
+    {
+     "f": 118,
+     "sinceReady": 10,
+     "tourIdx": -109,
+     "frameMs": 16.7,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 7656000,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0.9
+    },
+    {
+     "f": 119,
+     "sinceReady": 11,
+     "tourIdx": -108,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 121,
+     "sinceReady": 13,
+     "tourIdx": -106,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 122,
+     "sinceReady": 14,
+     "tourIdx": -105,
+     "frameMs": 16.7,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 7656000,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 1.1
+    },
+    {
+     "f": 123,
+     "sinceReady": 15,
+     "tourIdx": -104,
+     "frameMs": 16.6,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 124,
+     "sinceReady": 16,
+     "tourIdx": -103,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 21233664,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 6.1
+    },
+    {
+     "f": 125,
+     "sinceReady": 17,
+     "tourIdx": -102,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 16777216,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 7.1
+    },
+    {
+     "f": 127,
+     "sinceReady": 19,
+     "tourIdx": -100,
+     "frameMs": 50.1,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 2,
+     "uploadBytes": 41210432,
+     "allocs": 2,
+     "texFirst": 2,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 18.2
+    },
+    {
+     "f": 128,
+     "sinceReady": 20,
+     "tourIdx": -99,
+     "frameMs": 16.6,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 130,
+     "sinceReady": 22,
+     "tourIdx": -97,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0.9,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 131,
+     "sinceReady": 23,
+     "tourIdx": -96,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 7656000,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0.7
+    },
+    {
+     "f": 132,
+     "sinceReady": 24,
+     "tourIdx": -95,
+     "frameMs": 16.7,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 137,
+     "sinceReady": 29,
+     "tourIdx": -90,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 67108864,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 25.2
+    },
+    {
+     "f": 164,
+     "sinceReady": 56,
+     "tourIdx": -63,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 28.8,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 580,
+     "sinceReady": 472,
+     "tourIdx": 353,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 644,
+     "sinceReady": 536,
+     "tourIdx": 417,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 30.6,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 675,
+     "sinceReady": 567,
+     "tourIdx": 448,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 20.3,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    }
+   ]
+  },
+  {
+   "load": 2,
+   "atReady": {
+    "frame": 101,
+    "ev": 1000,
+    "t": 3738.100000023842,
+    "timing": {
+     "navToReadyMs": 3722.7000000476837,
+     "navToFirstFrameMs": 3722.899999976158,
+     "navToWorldBuiltMs": 534.7999999523163
+    },
+    "render": {
+     "drawCalls": 337,
+     "triangles": 943807,
+     "backend": "webgl2",
+     "tier": "medium"
+    },
+    "warm": {
+     "frames": 96,
+     "objects": 674,
+     "ms": 3605,
+     "maxRenderMs": 313,
+     "queued": 0,
+     "buildCap": {
+      "built": 0,
+      "skipped": 0,
+      "forced": 0,
+      "maxBuildMs": 0
+     },
+     "preShow": {
+      "ms": 2632,
+      "timedOut": false,
+      "objects": 674,
+      "roomWaitMs": 0
+     },
+     "room": {
+      "drawn": true,
+      "missing": []
+     },
+     "gate": {
+      "kinds": [
+       "bodies",
+       "stages",
+       "fulllm",
+       "bglate"
+      ],
+      "openedMs": 3722
+     }
+    },
+    "loadStage": "streaming"
+   },
+   "atTour": {
+    "frame": 228,
+    "warm": {
+     "frames": 104,
+     "objects": 750,
+     "ms": 4125,
+     "maxRenderMs": 313,
+     "queued": 0,
+     "buildCap": {
+      "built": 0,
+      "skipped": 0,
+      "forced": 0,
+      "maxBuildMs": 0
+     },
+     "preShow": {
+      "ms": 2632,
+      "timedOut": false,
+      "objects": 674,
+      "roomWaitMs": 0
+     },
+     "room": {
+      "drawn": true,
+      "missing": []
+     },
+     "gate": {
+      "kinds": [
+       "bodies",
+       "stages",
+       "fulllm",
+       "bglate"
+      ],
+      "openedMs": 3722
+     }
+    },
+    "loadStage": "complete"
+   },
+   "endWarm": {
+    "frames": 104,
+    "objects": 750,
+    "ms": 4125,
+    "maxRenderMs": 313,
+    "queued": 0,
+    "buildCap": {
+     "built": 0,
+     "skipped": 0,
+     "forced": 0,
+     "maxBuildMs": 0
+    },
+    "preShow": {
+     "ms": 2632,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    },
+    "room": {
+     "drawn": true,
+     "missing": []
+    },
+    "gate": {
+     "kinds": [
+      "bodies",
+      "stages",
+      "fulllm",
+      "bglate"
+     ],
+     "openedMs": 3722
+    }
+   },
+   "endLoadStage": "complete",
+   "render": {
+    "drawCalls": 452,
+    "triangles": 1377770,
+    "backend": "webgl2",
+    "tier": "medium"
+   },
+   "totals": {
+    "programsLinkedWholePage": 81,
+    "texturesBoundWholePage": 106
+   },
+   "readyToTour": {
+    "frames": 127,
+    "links": 0,
+    "firstUse": 0,
+    "uploads": 18,
+    "texFirst": 13
+   },
+   "tour": {
+    "frames": 1153,
+    "links": 0,
+    "compiles": 0,
+    "firstUse": 0,
+    "uploads": 0,
+    "uploadBytes": 0,
+    "texFirst": 0,
+    "syncMs": 161.5,
+    "first250": {
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0
+    },
+    "maxMs": 733.3,
+    "low1Fps": 11.99,
+    "over25": 5,
+    "over100": 1,
+    "longWithFirstUse": 0,
+    "longWithUpload": 0,
+    "longWithNeither": 5
+   },
+   "longFrames": [
+    {
+     "tourIdx": 319,
+     "ms": 33.3,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 21.9
+    },
+    {
+     "tourIdx": 363,
+     "ms": 733.3,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 0
+    },
+    {
+     "tourIdx": 384,
+     "ms": 49.9,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 37.1
+    },
+    {
+     "tourIdx": 415,
+     "ms": 33.3,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 20.3
+    },
+    {
+     "tourIdx": 479,
+     "ms": 33.4,
+     "links": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "texFirst": 0,
+     "syncMs": 18.6
+    }
+   ],
+   "perFrameEvents": [
+    {
+     "f": 101,
+     "sinceReady": 0,
+     "tourIdx": -127,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 107,
+     "sinceReady": 6,
+     "tourIdx": -121,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 5,
+     "uploadBytes": 23966272,
+     "allocs": 5,
+     "texFirst": 5,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 4.9
+    },
+    {
+     "f": 108,
+     "sinceReady": 7,
+     "tourIdx": -120,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 2,
+     "uploadBytes": 8180288,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 1.6
+    },
+    {
+     "f": 109,
+     "sinceReady": 8,
+     "tourIdx": -119,
+     "frameMs": 16.6,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 110,
+     "sinceReady": 9,
+     "tourIdx": -118,
+     "frameMs": 50,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 112,
+     "sinceReady": 11,
+     "tourIdx": -116,
+     "frameMs": 16.6,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 7656000,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0.8
+    },
+    {
+     "f": 113,
+     "sinceReady": 12,
+     "tourIdx": -115,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0.1
+    },
+    {
+     "f": 115,
+     "sinceReady": 14,
+     "tourIdx": -113,
+     "frameMs": 49.9,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 16777216,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 6.2
+    },
+    {
+     "f": 116,
+     "sinceReady": 15,
+     "tourIdx": -112,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 2,
+     "uploadBytes": 28889664,
+     "allocs": 2,
+     "texFirst": 2,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 6.6
+    },
+    {
+     "f": 117,
+     "sinceReady": 16,
+     "tourIdx": -111,
+     "frameMs": 16.7,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 118,
+     "sinceReady": 17,
+     "tourIdx": -110,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 33554432,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 13.1
+    },
+    {
+     "f": 119,
+     "sinceReady": 18,
+     "tourIdx": -109,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 120,
+     "sinceReady": 19,
+     "tourIdx": -108,
+     "frameMs": 16.7,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 7656000,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 1
+    },
+    {
+     "f": 121,
+     "sinceReady": 20,
+     "tourIdx": -107,
+     "frameMs": 16.6,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 524288,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 132,
+     "sinceReady": 31,
+     "tourIdx": -96,
+     "frameMs": 50,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 1,
+     "uploadBytes": 67108864,
+     "allocs": 1,
+     "texFirst": 1,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 34.9
+    },
+    {
+     "f": 134,
+     "sinceReady": 33,
+     "tourIdx": -94,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 547,
+     "sinceReady": 446,
+     "tourIdx": 319,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 21.9,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 591,
+     "sinceReady": 490,
+     "tourIdx": 363,
+     "frameMs": 733.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 0,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 612,
+     "sinceReady": 511,
+     "tourIdx": 384,
+     "frameMs": 49.9,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 37.1,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 643,
+     "sinceReady": 542,
+     "tourIdx": 415,
+     "frameMs": 33.3,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 20.3,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    },
+    {
+     "f": 707,
+     "sinceReady": 606,
+     "tourIdx": 479,
+     "frameMs": 33.4,
+     "links": 0,
+     "compiles": 0,
+     "firstUse": 0,
+     "uploads": 0,
+     "uploadBytes": 0,
+     "allocs": 0,
+     "texFirst": 0,
+     "syncMs": 18.6,
+     "linkMs": 0,
+     "useFirstMs": 0,
+     "uploadMs": 0
+    }
+   ]
+  }
+ ]
+}
