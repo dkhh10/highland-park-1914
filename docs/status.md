@@ -1696,3 +1696,102 @@ say if the stills should be scaled too); a second phone run
 after the frontend merge; R108 fixed-point re-pick; three
 public-domain downloads asked earlier; slice 2 holdout
 judgement and D138; scorer proposals (D160, D170, D171 lists).
+
+## HANDOVER FOR A FRESH SESSION (2026-12-16)
+
+If Dennis says "continue" and you have no memory of this
+project's earlier sessions: you are the lead. Read CLAUDE.md,
+then the PAUSE NOTE just above (it has the order of work), then
+`docs/decisions.md` D165 to D172. Then act; do not ask Dennis to
+restate anything below.
+
+**How Dennis works.** Auftragstaktik: decide and proceed, chain
+work without stopping after one agent batch, agents in parallel
+wherever the work allows. Stop only for his reserved decisions:
+the `benchmark-v1` tag, `eval_private/` and the holdout, frozen
+CLAUDE.md sections 1 to 4, `docs/quality_checklist.md`, scorer
+changes, scope or irreversible changes, any download. Push only
+when he says "push", `main` only. If he says he is leaving: stop
+ALL background work (agents, their jobs, idle `sleep` loops),
+verify with a process check, WIP-commit open agent work, write a
+pause note, start nothing until "continue".
+
+**Never in the repo or a push:** `docs/reference/**/raw/`,
+`docs/reference/restricted/`, `eval_private/`,
+`.claude/worktrees/`. Never the owner's name, email or the
+project name in a web request. Firecrawl is billed: sparingly.
+
+**Downloads approved so far, nothing else without a new yes:**
+MakeHuman CC0 base mesh; 11 CC0 face targets; MakeHuman CC0
+skin, eye, teeth, hair for worker heads only (D020); the three
+Henry Ford T-701-C drawing images (reference only); the five
+MakeHuman community `_cc0.zip` clothing packs pants01, shirts01,
+suits01, shoes01, hats01.
+
+**Slice 2 holdout (D101, D103, D105, D108, D138).** Builders are
+barred from `eval_private/`,
+`docs/research/kpi_evidence_chassis.md`,
+`docs/research/d001_evidence.md` and `docs/predictions/`. No
+chassis output figure is used or reported; nothing is fitted on
+the chassis line; chassis inputs are frozen at commit 103acb1.
+The lead does not read the prediction values. Dennis runs the
+judgement. Historian briefs: on S001 leaves 150 to 175 render or
+crop the plate area only.
+
+**Lead's own rules (each from a past error).**
+- No KPI target under `sim/`, `ui/`, `world/`, `assets/`. Never
+  edit `scorer/` or `scorer/ui/fixed_points.json`. July 1914
+  magneto photos only under
+  `docs/research/protocol_em_july1914_photos.md`.
+- QA round: nothing else runs from its start until
+  `round-NN.scores.json` exists; before it read free memory,
+  swap and load, and do not start with swap above 1 GB or load
+  above 3 (D063, D170). Check 6 is quoted as "first run of the
+  session" (D160). Never `check:perf --round` after the scorer.
+- Perf measurement needs everything stopped (D093, D102). High
+  tier uncapped GPU frame at or under 13.5 ms before any merge
+  touching shaders, post-processing or draw counts (D171).
+- Before a merge open the pair for all eight scored plates:
+  R001, R002, R003, R004, R108, R110, R111, R112 (D137). Byte
+  figures from the scorer's request list (D151). Whether a man
+  moved: `tools/who.ts` (D142).
+- Lighting is judged against a Cycles path trace of our own
+  scene, never a plate (D165); no parameter tuned to a plate
+  ratio (D082); no geometry change on an unsolved camera
+  (D087); have the shader read before ruling on it (D167).
+- No browser check of mine while an agent runs one I rely on
+  (D169). No Blender or bake on battery below 20 % (D130).
+- I do not hand-resolve agent merge conflicts or hand-edit
+  agent files. Merges are `--no-ff`. After each visible merge
+  and QA round: `sh tools/progress_snapshot.sh "<NN label>"
+  "<note>"`, commit `docs/progress` and `renders/progress`,
+  `npm run report:progress`, commit. Last snapshot: 80.
+- Always quote check 1 as 82.4 at the fitted pace and 60.4
+  neutral.
+
+**Machine.** 24 GB RAM; at most 4 Blender agents, 2 Cycles
+bakes, each Blender under 8 GB. Port 5391 (Vite) and 7265 are
+Dennis's: never stop them. Stop only what you started, by id.
+New agents get fresh worktrees; remove a worktree after its
+branch is merged (`git worktree unlock`, then `git worktree
+remove --force`). Old worktrees left on purpose: `head-proto`,
+`crowd-pass12`, `mach-pass26`, `preview-08`. Time Machine
+snapshots are Dennis's. Python PIL is not installed: use `sips`.
+
+**Agent briefs always say:** own worktree and branch; no wait
+loops on `pgrep -f` or on a log line that may never come; wait
+on a pid or file with a timeout; scripts in the worktree's
+`build/` (excluded from vitest), never /tmp; long jobs detached
+with a pid file and a log ending `exit N`; counts only on a
+busy machine; if a permission check refuses, stop and report;
+commit with the agent's own model name; end with a process
+check. Agent definitions are in `.claude/agents/`.
+
+**Useful commands.** `npm run score -- --skip-ui --no-write`,
+`npm run score -- --round`, `npm run check:ui`, `npm run
+check:photo` (R108 fixed points stale: Dennis's to re-pick),
+`npm run tour:hash` (5e1760b2…5d557e04), `npm run
+check:warm-hidden`, `npx tsx world/tools/check_lod_uv2.ts
+--all`, `npx tsx world/tools/check_camera_clearance.ts`, `npx
+tsx world/tools/check_men_work.ts` (and `--varied`), phone run
+in `docs/qa/phone_run.md`.
