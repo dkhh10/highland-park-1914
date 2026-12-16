@@ -1130,6 +1130,11 @@ def _r30_shell_refine(sk, P, Nn, C, Wd, tris, dense):
         nm = 0.5 * (Nn[a] + Nn[b_])
         nm = nm / max(np.linalg.norm(nm), 1e-12)
         if nq is not None:
+            # outward only: where the dense skin lies under the chord (a hollow, the nape), the new vertex stays on
+            # the chord, so the refined shell never passes under main's shell (the r27 scalp sink and the r21 scalp
+            # pull keep their clearance; first build: b2 lod0 two scalp vertices 2.3 to 2.9 mm out at rest)
+            if (q - m) @ nm < 0:
+                w = 0.0
             m = m + (q - m) * w
             nm = nm * (1 - w) + nq * w
             nm = nm / max(np.linalg.norm(nm), 1e-12)
