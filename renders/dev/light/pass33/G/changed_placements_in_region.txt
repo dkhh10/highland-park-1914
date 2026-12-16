@@ -1,0 +1,14 @@
+placements old 263 new 273
+bg.r004_pipes.01 | OLD None | NEW ('mach.bg.pipe_lattice', {'X': 562.385, 'Y': 141.5, 'Z': 0}, 0, 'AB')
+bg.r004_pipes.02 | OLD None | NEW ('mach.bg.pipe_lattice', {'X': 582.231, 'Y': 141.5, 'Z': 0}, 0, 'AB')
+bg.r004_pipes.03 | OLD None | NEW ('mach.bg.pipe_lattice', {'X': 602.077, 'Y': 141.5, 'Z': 0}, 0, 'AB')
+bg.r004_pipes.04 | OLD None | NEW ('mach.bg.pipe_drop', {'X': 570, 'Y': 145, 'Z': 0}, 0, 'AB')
+bg.r004_pipes.05 | OLD None | NEW ('mach.bg.pipe_drop', {'X': 588.9, 'Y': 157.5, 'Z': 0}, 0, 'AB')
+bg.r004_pipes.06 | OLD None | NEW ('mach.bg.pipe_column', {'X': 582.231, 'Y': 141.5, 'Z': 0}, 0, 'AB')
+bg.r004_stacks.01 | OLD None | NEW ('prop.bg.rack_flywheel_fill', {'X': 580.3, 'Y': 157.9, 'Z': 0}, 90, 'B')
+bg.r004_stacks.02 | OLD None | NEW ('prop.bg.rack_flywheel_fill', {'X': 583.8, 'Y': 165.3, 'Z': 0}, 90, 'B')
+bg.r112_duct.01 | OLD ('mach.bg.duct_ns', {'X': 585.2, 'Y': 142, 'Z': 0}, 90, 'AB') | NEW None
+bg.r112_member.01 | OLD None | NEW ('mach.bg.pipe_6in_r112', {'X': 589.96, 'Y': 141.309, 'Z': 0}, 125.179, 'AB')
+bg.r112_member_ends.02 | OLD None | NEW ('mach.bg.pipe_r112_cap', {'X': 589.96, 'Y': 141.309, 'Z': 0}, 125.179, 'AB')
+bg.r112_member_ends.03 | OLD None | NEW ('mach.bg.pipe_r112_nw_end', {'X': 589.96, 'Y': 141.309, 'Z': 0}, 125.179, 'AB')
+unchanged in region: 157
