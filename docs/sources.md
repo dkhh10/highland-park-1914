@@ -1595,6 +1595,35 @@ member's own transform; the member's asset and placement are unchanged.
   member's frame, because an origin at the north-west end would stand inside the magneto line
   envelope. Material as the member. Clearances measured in
   `renders/dev/mach/pass31/clearances.txt`.
+- **`bg.bench_stand.*`, `bg.bench_stand_nb.*` (`prop.bg.wip.pr_stand`), machinery pass 32
+  (QA round 16 N3): S001 and `estimate`, confidence low.** Runs of seven piston-and-rod
+  assemblies (one seeded gap: six drawn) standing on their crowns in two staggered rows, rods up and
+  leaning 3-15 deg, big-end eyes open at the top. What: S001 p.105 (leaf 128, R110, "South
+  bench, looking east"): the assemblies stand on their crowns with the rods up, skirts almost
+  touching, in runs along the bench on both sides of the slide over the whole visible top
+  (identification high for R110's near half, medium for its far half); S001 p.107 lower (leaf
+  130, R112): a packed mass of open big-end eyes at the near end (medium); S001 p.107 upper
+  (R111): dark parts crowding the top, not separable at the plate's size (low). Sizes: piston
+  3.75 in (S001 p.18), three ring grooves near the crown (S001 p.197; one drawn), rod as the P
+  table of `world/blender/build_background.py` (estimates). Materials: the piston is machined
+  grey iron (S001 p.197, "machined all over") in `mat.cast_iron_machined_small`; the rod a drop
+  forging as forged (S001 p.197) in `mat.mach.iron_cast`. Counts: 28 runs (168 assemblies) on
+  the seven piston-and-rod benches, in place of the 13 baked standing clusters of machinery
+  pass 11 (each up to 15 standing and 2 lying, with seeded gaps) and in the free top between the other
+  loads; placed by `world/tools/make_background.ts` section 19, seeded, no overlap with any other
+  bench-top piece or the work-slide, within 1.6 ft of the bench centre line (vise jaws reach 1.88
+  ft), and 0.45 ft clear all round of each man's work piece (his hands and forearm). Number and places are estimates: the plates show more
+  assemblies than this (R110's near bench alone about 60 to 100 in view, a count by eye) and the
+  other loads of section 8 keep their places. Why a new asset: the baked pieces' eight-sided
+  pistons render as flat-faced blocks (hard edges at 45 deg against the 40 deg smoothing angle)
+  and their files cannot change without invalidating the background bake.
+- **`mat.cast_iron_machined_small` tint 0.7 -> 0.195 (machinery pass 32): `estimate`,
+  restoring the alias's own recorded target.** The alias (light pass 7b) records "linear about
+  0.10" for oiled, handled turned grey iron against the slot colour of that time (sRGB 0.5).
+  Materials pass 2 (D058 item 3, S319) raised the slot colour to the clean-iron reflectance
+  (linear 0.512 green) without changing the alias, so it drew small pistons at about linear 0.36
+  (paler than the alias's reasoning allows). 0.10 / 0.512 = 0.195. Not fitted to any plate
+  (D082). Used only by the piston-and-rod bench pieces of the background layer.
 
 Confidence for all: low.
 

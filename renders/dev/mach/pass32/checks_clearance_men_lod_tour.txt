@@ -1,0 +1,11 @@
+men's work: near 0 of 70 failing; far 0 of 60 failing
+---
+  W08 B  at (595, 147, 5) -> (585, 152, 3)  hfov 60
+  W09 B  at (524, 157.5, 8) -> (566, 151.5, 2.5)  hfov 70
+  W10 B  at (540, 190, 5.2) -> (600, 120, 8)  hfov 70
+Approval by chief architect (Claude Fable 5.2), 2026-12-12: nine waypoints as approved 2026-12-10 at commit beb55af; W09 moved (D047) and its new view seen in renders/dev/fe/r09/W09_old_left_new_right.jpg covers these waypoints.
+---
+camera clearance: 19 camera positions, 282 man positions; nearest body 3.11 ft (bg.man.north_piston_bench.01 at R112); 0 conflicts
+camera clearance OK (strict)
+---
+116 assets checked; 0 asset LODs fail

@@ -86,7 +86,8 @@ EXTRA_MATS = {
 WIP_FAR_MAT = {"prop.bg.wip.piston_rod": CI_MACH, "prop.bg.wip.rod_parts": CI_RAW,
                "prop.bg.wip.main_caps": CI_RAW, "prop.bg.wip.drill_jig": CI_RAW,
                "prop.bg.wip.mill_work": CI_RAW, "prop.bg.wip.cylinder_block": CI_RAW,
-               "prop.bg.wip.piston_rod_block": CI_MACH, "prop.bg.wip.pr_pile": CI_MACH, "prop.bg.wip.rod_heap": CI_RAW}
+               "prop.bg.wip.piston_rod_block": CI_MACH, "prop.bg.wip.pr_pile": CI_MACH, "prop.bg.wip.rod_heap": CI_RAW,
+               "prop.bg.wip.pr_stand": CI_MACH}
 # materials folded at every level (pass 5b, D028 item 5: at most two materials per workpiece, each one
 # instanced draw call per LOD level). What each part keeps is the contrast that names it:
 #   piston_rod: machined iron piston against the dark forged rod (pin, bolts and bush ends are inside
@@ -118,7 +119,7 @@ MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBI
 SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_caps",
           "prop.bg.wip.cylinder_block", "prop.bg.bench_flat", "prop.bg.wip.piston_rod_block",
           "prop.bg.wip.pr_pile", "prop.bg.wip.rod_heap", "prop.bg.tote_assemblies",
-          "prop.bg.work_slide", "prop.bg.sort_shelves"}
+          "prop.bg.work_slide", "prop.bg.sort_shelves", "prop.bg.wip.pr_stand"}
 SMOOTH_DEG = 40.0
 SMOOTH.add("prop.bg.cloth_draped")   # machinery pass 26: the draped cloth shell (its 90-deg edges stay sharp)
 
@@ -2021,6 +2022,66 @@ def rack_flywheel_fill(lod):
     return mb
 
 
+# Machinery pass 32 (QA round 16 N3: R110 "tidy pale blocks and boxes on a clean bench", R111 "sparse bench with a
+# few pale objects", R112 "tidy bench with a few blocks"). Two faults, both measured on the round-16 renders and the
+# shipped files: (1) the pistons of every bench piece are eight-sided (PR_N) and SMOOTH_DEG is 40, so their sides
+# (45 deg apart) stay hard: they render as flat-faced octagonal prisms, i.e. blocks; (2) their material alias was
+# paler than its own recorded target (library.json mat.cast_iron_machined_small, fixed in this pass). The baked
+# pieces cannot be reshaped without invalidating the background bake (their .glb hashes are in the bake record), so
+# the standing clusters on the piston benches are drawn by a new, probe-lit asset: prop.bg.wip.pr_stand.
+# R110 (S001 p.105) shows the assemblies standing on their crowns, rods up and leaning, the skirts almost touching,
+# in runs along the bench on both sides of the slide; R112 (S001 p.107 lower) a packed mass of open big-end eyes at
+# the near end. Each unit is a short run of two staggered rows; make_background.ts section 19 places it seeded.
+STAND = {"rows": ((-0.165, (-0.5, -0.167, 0.167, 0.5)), (0.165, (-0.333, 0.0, 0.333))), "jitter": 0.02,
+         "gap": 0.12, "lean": (3.0, 15.0), "seed": 3201}
+# lod0 12-sided pistons (30 deg between sides: shaded smooth under SMOOTH_DEG) with the top ring groove (S001 p.18:
+# three rings near the crown; one groove kept for triangles: the crown stands on the bench, the groove is the bright
+# band just above it in R110); eyes eight-sided; lod1 ten-sided plain pistons, six-sided eyes; lod2 one box.
+STAND_N = {0: (12, 8), 1: (10, 6)}
+
+
+def _stand_piston(mb, x, y, z0, n, groove):
+    """Piston standing on its crown at (x, y, z0): solid of revolution, skirt up; with `groove` the top ring groove
+    0.22-0.38 in above the crown (build_background.piston's groove section). Machined gray iron (S001 p.197)."""
+    R, PL = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    if groove:
+        w, d = 0.16 * IN, 0.09 * IN
+        g0 = PL - (0.22 * IN + w)                    # t runs from the skirt (t 0, top) down to the crown (t PL)
+        prof = [(0, 0), (R, 0), (R, g0), (R - d, g0), (R - d, g0 + w), (R, g0 + w), (R, PL), (0, PL)]
+    else:
+        prof = [(0, 0), (R, 0), (R, PL), (0, PL)]
+    revolve(mb, (x, y, z0 + PL), (0, 0, -1), prof, n, CI_MACH)
+
+
+def wip_pr_stand(lod):
+    """prop.bg.wip.pr_stand (machinery pass 32): a short run of piston-and-rod assemblies standing on their crowns,
+    rods up and leaning 3-15 deg every way, big-end eyes open at the top, in two staggered rows (four and three,
+    skirts almost touching, seeded gaps), as R110 shows them along the bench on both sides of the slide and R112 at
+    the near end. Origin: the bench top under the run's centre; the run along local X, within 1.30 x 0.72 ft (footprint -0.67..0.64, -0.41..0.31) and
+    0.87 ft high (leans included). Round pistons shaded smooth (the baked pieces' eight-sided pistons render as
+    blocks). Counts, leans and gaps are estimates; piston 3.75 in (S001 p.18), rod as the P table. lod2 one box."""
+    R, PL = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    top = P["pin_t"] * IN + P["rod_cc"] * IN + P["big_ro"] * IN
+    mb = MB()
+    if lod == 2:
+        mb.box(-0.66, 0.66, -0.34, 0.34, 0.0, top * 0.92, CI_MACH, skip=("-z",))
+        return mb
+    n, ne = STAND_N[lod]
+    rng = random.Random(STAND["seed"])
+    for yr, xs in STAND["rows"]:
+        for x in xs:
+            if rng.random() < STAND["gap"]:                          # one taken off (same draws at every LOD)
+                continue
+            px, py = x + rng.uniform(-STAND["jitter"], STAND["jitter"]), yr + rng.uniform(-STAND["jitter"], STAND["jitter"])
+            _stand_piston(mb, px, py, 0.0, n, lod == 0)
+            yaw = rng.uniform(0, 2 * math.pi)
+            e = Vector((math.cos(yaw), math.sin(yaw), 0.0))
+            q = Vector((-math.sin(yaw), math.cos(yaw), 0.0))
+            ln = math.radians(rng.uniform(*STAND["lean"])) * rng.choice((-1, 1))
+            _group_rod(mb, Vector((px, py, P["pin_t"] * IN)), Vector((0, 0, 1)) * math.cos(ln) + q * math.sin(ln), e, ne)
+    return mb
+
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -2062,6 +2123,7 @@ ASSETS = {
     "mach.bg.pipe_drop": pipe_drop,
     "mach.bg.pipe_column": pipe_column,
     "prop.bg.rack_flywheel_fill": rack_flywheel_fill,
+    "prop.bg.wip.pr_stand": wip_pr_stand,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -2128,6 +2190,7 @@ PHOTOS = {
     "mach.bg.pipe_drop": ["R004"],
     "mach.bg.pipe_column": ["R004"],
     "prop.bg.rack_flywheel_fill": ["R004"],
+    "prop.bg.wip.pr_stand": ["R110", "R111", "R112"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,

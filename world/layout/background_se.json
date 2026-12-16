@@ -345,24 +345,24 @@
    "confidence": "low"
   },
   {
-   "id": "prop.bg.wip.piston_rod_block",
-   "file": "assets/prop/prop.bg.wip.piston_rod_block.glb",
-   "simulated": false,
-   "own": true,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low"
-  },
-  {
    "id": "prop.bg.wip.pr_pile",
    "file": "assets/prop/prop.bg.wip.pr_pile.glb",
    "simulated": false,
    "own": true,
    "photo": [
     "R110",
+    "R112"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "prop.bg.wip.pr_stand",
+   "file": "assets/prop/prop.bg.wip.pr_stand.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R110",
+    "R111",
     "R112"
    ],
    "confidence": "low"
@@ -829,6 +829,30 @@
    "state": "AB",
    "what": "R004: thin pipe runs at several levels over the east end of the line bay, two drop pipes, a service pipe with fittings and a collar on the left column",
    "why": "R004 (S001 p.110 lower; check4_target_plate.md W2, W9): the top 40 % of the plate is a dense lattice of thin horizontal members at many levels lit along their edges, vertical drop pipes (x 0.36, 0.85) and small pale fittings; the left column carries a collar and a thinner pipe beside it with fittings. Service (steam, air, water) not determinable; sizes and heights estimates reasoned from the plate through world/cameras/R004.json and the existing overhead."
+  },
+  {
+   "id": "bench_stand",
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "what": "runs of piston-and-rod assemblies standing on their crowns (prop.bg.wip.pr_stand) on the piston-and-rod benches of both states, in place of the standing clusters of section 8 and between the other loads (machinery pass 32)",
+   "why": "R110 (S001 p.105, \"South bench, looking east\"; plate crop of world/cameras/R110.json): piston-and-rod assemblies standing on their crowns, rods up and leaning, skirts almost touching, in runs along the bench on both sides of the slide over the whole visible top; R112 (S001 p.107 lower): a packed mass of open big-end eyes at the near end; R111 (S001 p.107 upper): parts crowding the top. The pieces are those of S001 pp.105-109 (Model T piston 3.75 in, S001 p.18; drop-forged rod, S001 p.197). Runs replace the baked standing clusters of section 8, whose eight-sided pistons render as blocks (machinery pass 32). Number, places and turns are seeded estimates (make_background.ts section 19). Both states, as bench_load_ab (S001 p.105: the same work at the same benches in 1913). Estimate, low."
+  },
+  {
+   "id": "bench_stand_nb",
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "the runs of bench_stand on the State B benches of far_piston_bench_north",
+   "why": "R110 (S001 p.105, \"South bench, looking east\"; plate crop of world/cameras/R110.json): piston-and-rod assemblies standing on their crowns, rods up and leaning, skirts almost touching, in runs along the bench on both sides of the slide over the whole visible top; R112 (S001 p.107 lower): a packed mass of open big-end eyes at the near end; R111 (S001 p.107 upper): parts crowding the top. The pieces are those of S001 pp.105-109 (Model T piston 3.75 in, S001 p.18; drop-forged rod, S001 p.197). Runs replace the baked standing clusters of section 8, whose eight-sided pistons render as blocks (machinery pass 32). Number, places and turns are seeded estimates (make_background.ts section 19). State B, as the benches they stand on. Estimate, low."
   }
  ],
  "placements": [
@@ -3975,26 +3999,6 @@
    "group": "stock"
   },
   {
-   "id": "bg.bench_load_ab.01",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 527.59,
-    "Y": 130.873,
-    "Z": 2.917
-   },
-   "rotZ": -5.178,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on bg.piston_bench.01, load 1 (seeded)"
-  },
-  {
    "id": "bg.bench_load_ab.02",
    "asset": "prop.bg.wip.rod_heap",
    "at": {
@@ -4115,26 +4119,6 @@
    "note": "on bg.piston_bench.01, load 7 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.05",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 535.553,
-    "Y": 131.972,
-    "Z": 2.917
-   },
-   "rotZ": -11.222,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on bg.piston_bench.01, load 8 (seeded)"
-  },
-  {
    "id": "bg.bench_load_ab.06",
    "asset": "prop.bg.tote_assemblies",
    "at": {
@@ -4153,26 +4137,6 @@
    "confidence": "low",
    "group": "bench_load_ab",
    "note": "on bg.piston_bench.07, load 1 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_ab.07",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 549.975,
-    "Y": 130.934,
-    "Z": 2.917
-   },
-   "rotZ": -8.105,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on bg.piston_bench.07, load 2 (seeded)"
   },
   {
    "id": "bg.bench_load.04",
@@ -4213,26 +4177,6 @@
    "confidence": "low",
    "group": "bench_load",
    "note": "on bg.piston_bench.07, load 4 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_ab.08",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 547.719,
-    "Y": 132.057,
-    "Z": 2.917
-   },
-   "rotZ": -6.96,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on bg.piston_bench.07, load 5 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.09",
@@ -4415,26 +4359,6 @@
    "note": "on bg.piston_bench.13, load 6 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.14",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 571.73,
-    "Y": 132.058,
-    "Z": 2.917
-   },
-   "rotZ": -6.39,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on bg.piston_bench.13, load 7 (seeded)"
-  },
-  {
    "id": "bg.bench_load.10",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
@@ -4493,26 +4417,6 @@
    "confidence": "low",
    "group": "bench_load_ab",
    "note": "on bg.piston_bench.19, load 1 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_ab.16",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 591.552,
-    "Y": 130.935,
-    "Z": 2.917
-   },
-   "rotZ": -8.155,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on bg.piston_bench.19, load 2 (seeded)"
   },
   {
    "id": "bg.bench_load.12",
@@ -4655,26 +4559,6 @@
    "note": "on bg.piston_bench.19, load 9 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.20",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 607.097,
-    "Y": 130.936,
-    "Z": 2.917
-   },
-   "rotZ": -8.193,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on far.far_piston_bench.01, load 1 (seeded)"
-  },
-  {
    "id": "bg.bench_load_ab.21",
    "asset": "prop.bg.wip.rod_heap",
    "at": {
@@ -4795,26 +4679,6 @@
    "note": "on far.far_piston_bench.01, load 7 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.25",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 613.669,
-    "Y": 132.012,
-    "Z": 2.917
-   },
-   "rotZ": -8.807,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on far.far_piston_bench.01, load 8 (seeded)"
-  },
-  {
    "id": "bg.bench_load.18",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
@@ -4873,66 +4737,6 @@
    "confidence": "low",
    "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.01, load 2 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_nb.03",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 574.415,
-    "Y": 142.628,
-    "Z": 2.917
-   },
-   "rotZ": -18.073,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.01, load 3 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_nb.04",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 577.118,
-    "Y": 142.531,
-    "Z": 2.917
-   },
-   "rotZ": -12.916,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.01, load 4 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_nb.05",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 568.702,
-    "Y": 143.491,
-    "Z": 2.917
-   },
-   "rotZ": -10.272,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.01, load 5 (seeded)"
   },
   {
    "id": "bg.bench_load.19",
@@ -5055,26 +4859,6 @@
    "note": "on far.far_piston_bench_north.07, load 3 (seeded)"
   },
   {
-   "id": "bg.bench_load_nb.08",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 616.068,
-    "Y": 142.451,
-    "Z": 2.917
-   },
-   "rotZ": -8.931,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.07, load 4 (seeded)"
-  },
-  {
    "id": "bg.bench_load.23",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
@@ -5093,26 +4877,6 @@
    "confidence": "low",
    "group": "bench_load",
    "note": "on far.far_piston_bench_north.07, load 5 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_nb.09",
-   "asset": "prop.bg.wip.piston_rod_block",
-   "at": {
-    "X": 609.244,
-    "Y": 143.504,
-    "Z": 2.917
-   },
-   "rotZ": -9.576,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.07, load 6 (seeded)"
   },
   {
    "id": "bg.bench_load.24",
@@ -6356,6 +6120,566 @@
    "confidence": "low",
    "group": "r004_pipes",
    "note": "left column of R004 (plate x 0.155-0.19); pipe 0.7 ft north of the column axis"
+  },
+  {
+   "id": "bg.bench_stand.01",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 528.109,
+    "Y": 130.381,
+    "Z": 2.917
+   },
+   "rotZ": 180.278,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.01, run 1 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.02",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 529.582,
+    "Y": 130.395,
+    "Z": 2.917
+   },
+   "rotZ": 181.646,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.01, run 2 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.03",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 538.285,
+    "Y": 130.418,
+    "Z": 2.917
+   },
+   "rotZ": 184.559,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.01, run 3 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.04",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 538.293,
+    "Y": 131.341,
+    "Z": 2.917
+   },
+   "rotZ": -1.078,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.01, run 4 (seeded): free top, lane 2"
+  },
+  {
+   "id": "bg.bench_stand.05",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 534.806,
+    "Y": 132.611,
+    "Z": 2.917
+   },
+   "rotZ": -1.047,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.01, run 5 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.06",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 536.688,
+    "Y": 132.577,
+    "Z": 2.917
+   },
+   "rotZ": -5.094,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.01, run 6 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.07",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 538.047,
+    "Y": 132.649,
+    "Z": 2.917
+   },
+   "rotZ": 183.492,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.01, run 7 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.08",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 548.513,
+    "Y": 130.266,
+    "Z": 2.917
+   },
+   "rotZ": 183.816,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.07, run 1 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.09",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 557.572,
+    "Y": 130.564,
+    "Z": 2.917
+   },
+   "rotZ": 183.601,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.07, run 2 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.10",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 557.679,
+    "Y": 131.356,
+    "Z": 2.917
+   },
+   "rotZ": 180.314,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.07, run 3 (seeded): free top, lane 2"
+  },
+  {
+   "id": "bg.bench_stand.11",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 546.383,
+    "Y": 132.592,
+    "Z": 2.917
+   },
+   "rotZ": 185.142,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.07, run 4 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.12",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 557.183,
+    "Y": 132.632,
+    "Z": 2.917
+   },
+   "rotZ": 181.472,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.07, run 5 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.13",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 566.16,
+    "Y": 132.738,
+    "Z": 2.917
+   },
+   "rotZ": -3.368,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.13, run 1 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.14",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 570.251,
+    "Y": 132.612,
+    "Z": 2.917
+   },
+   "rotZ": -3.145,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.13, run 2 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.15",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 571.703,
+    "Y": 132.626,
+    "Z": 2.917
+   },
+   "rotZ": 180.629,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.13, run 3 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.16",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 588.974,
+    "Y": 130.254,
+    "Z": 2.917
+   },
+   "rotZ": 182.847,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.19, run 1 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.17",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 592.303,
+    "Y": 130.374,
+    "Z": 2.917
+   },
+   "rotZ": -0.599,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on bg.piston_bench.19, run 2 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.18",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 607.152,
+    "Y": 130.387,
+    "Z": 2.917
+   },
+   "rotZ": 180.784,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on far.far_piston_bench.01, run 1 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand.19",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 609.219,
+    "Y": 132.411,
+    "Z": 2.917
+   },
+   "rotZ": -6.987,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on far.far_piston_bench.01, run 2 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand.20",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 612.942,
+    "Y": 132.465,
+    "Z": 2.917
+   },
+   "rotZ": -0.591,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand",
+   "note": "on far.far_piston_bench.01, run 3 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand_nb.01",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 567.05,
+    "Y": 141.799,
+    "Z": 2.917
+   },
+   "rotZ": 182.272,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.01, run 1 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand_nb.02",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 573.262,
+    "Y": 141.876,
+    "Z": 2.917
+   },
+   "rotZ": -0.36,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.01, run 2 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand_nb.03",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 577.417,
+    "Y": 141.901,
+    "Z": 2.917
+   },
+   "rotZ": 182.485,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.01, run 3 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand_nb.04",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 578.282,
+    "Y": 142.772,
+    "Z": 2.917
+   },
+   "rotZ": -3.185,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.01, run 4 (seeded): free top, lane 2"
+  },
+  {
+   "id": "bg.bench_stand_nb.05",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 569.55,
+    "Y": 144.1,
+    "Z": 2.917
+   },
+   "rotZ": -2.316,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.01, run 5 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand_nb.06",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 617.585,
+    "Y": 141.89,
+    "Z": 2.917
+   },
+   "rotZ": 181.195,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.07, run 1 (seeded): free top, lane 1"
+  },
+  {
+   "id": "bg.bench_stand_nb.07",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 608.517,
+    "Y": 144.137,
+    "Z": 2.917
+   },
+   "rotZ": 182.08,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.07, run 2 (seeded): free top, lane 4"
+  },
+  {
+   "id": "bg.bench_stand_nb.08",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 610.03,
+    "Y": 144.116,
+    "Z": 2.917
+   },
+   "rotZ": -0.381,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand_nb",
+   "note": "on far.far_piston_bench_north.07, run 3 (seeded): free top, lane 4"
   }
  ],
  "men": [
