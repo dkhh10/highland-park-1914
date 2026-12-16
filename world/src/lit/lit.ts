@@ -64,6 +64,7 @@ import {
   pow, reflectVector, round, roughness as roughnessProp, select, smoothstep, sqrt, texture, texture3D, textureLoad, uniform, uv, vec2, vec3, vec4, dot,
 } from "three/tsl";
 import type { Occluders } from "../lighting/occluders";
+import { FlashPCFShadowFilter } from "./flashShadowFilter";
 import libraryRaw from "../../materials/library.json";
 import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
@@ -445,6 +446,12 @@ export class Lighting {
   static shareOff = false;
   /** Diagnosis only (`?diag=perf&shadowpx=N`, fe-hitch-ab): key-light shadow map size instead of the tier's; null = the tier's. */
   static diagShadowPx: number | null = null;
+  /**
+   * Light pass 30: the flash shadow's filter: "fixed" (flashShadowFilter.ts, no per-pixel rotation)
+   * or, for diagnosis only (`?flashfilter=ign`), three's IGN-rotated 5-tap PCF as before this pass.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static flashFilter: "fixed" | "ign" = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("flashfilter") === "ign" ? "ign" : "fixed";
   /** Debug override (URL ?lightmaps=unverified): use a bake that fails the check, with a warning. */
   static forceUnverified = false;
   readonly tex: Record<string, { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture }> = {};
@@ -644,6 +651,11 @@ export class Lighting {
     this.flashShadow.shadow.camera.near = 0.3;
     this.flashShadow.shadow.camera.far = 40;
     this.flashShadow.shadow.camera.layers.enable(SHADOW_ONLY_LAYER);
+    if (Lighting.flashFilter === "fixed") (this.flashShadow.shadow as unknown as { filterNode: unknown }).filterNode = FlashPCFShadowFilter;
+    // Diagnosis only (`?diag=perf`): this object for page scripts (light pass 30 shadow numbers).
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const g = globalThis as any;
+    if (new URLSearchParams((g.location?.search as string | undefined) ?? "").get("diag") === "perf") g.__hpLit = this;
     this.key = new DiffuseKeyLight(0xffffff, 0);
     this.key.name = "light.key";
     this.key.castShadow = true;
