@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 16,
+ "critic": "QA critic, Opus 5.5, 2026-12-16; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-16/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "16 % of pixels moved, all from the photo mode: the reproduction blur for the photographic print (D156) replaces the unsourced lens softness and comes after the grain, so the frame is crisper at edges (99th-percentile gradient 69 -> 109 against the plate's 112) and smoother at pixel scale (mean |Laplacian| 17.9 -> 10.7, plate 8.7). Edge sharpness now matches the print; the crisper faces show their facets more. Same broad cap and lean in the front men; lower third still 3.88 x the plate. Held."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-16/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "R002 now takes its own, larger reproduction blur (D156, sigma 2.12 per mille): at 1:1 the near man and the stand are visibly soft (gradient 20.9 -> 11.4; the plate 14.6, so now a little softer than the plate). Tone unchanged (0.96). At blind-pair size the X-braced stand with its flat disc, the white shirt and the empty, even room still decide it. Held."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-16/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "The pale speck on the near right man's cap is gone (D157; renders/round-16/critic/R003_heads_r15_r16.jpg). Pixel grain smoothed by the post-grain blur (D156). Near men still in identical crossed braces seen from behind. Held."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-16/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "New: the 8 in pipe drop of D152 hangs as a dark column at the member's end near the centre of the overhead, hiding the second lamp, where the plate shows a pale area (renders/round-16/critic/R004_overhead_r15_r16.jpg). I noticed it in the blind pair; it did not decide the pick. Read as a tell (minor), as D152 asked. Geometry held at 2 because a pipe there is plausible and the disagreement is mainly in tone; it adds to the heavy dark member already counted. Unchanged and still decisive: open, deep, evenly lit vista with a row of domed lamps against the plate's closed dark space; plank floor with bright seams in perfect perspective against a dark seamless floor; crisp separate men in white shirts and dark vests against one dark blurred group. Slightly softer at pixel scale (D156). Tone frame 0.95 -> 0.97 of the plate."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-16/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Near group re-posed (D154): stances mixed, one man's face now under his cap brim. Faces still smooth and mask-like with a hard face-to-collar edge; forearms still cross neighbours; talon fingers. In photo mode the faces show less mottling than round 15 (the stipple of D159 is gone; the post-grain blur also smooths). In colour (critic only, renders/round-16/critic/R108_faces_colour_r15_r16.jpg) the screen-door dot pattern on the near face and collar is gone and the shading is smooth. Not enough to move people. Held."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-16/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "0.6 % of pixels moved. Held."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-16/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "The two pale specks under the near man's cap are gone (D157; renders/round-16/critic/R111_R112_head_r15_r16.jpg). The D152 drop shows as a slightly thicker dark vertical below a far lamp; small, not a tell at this view. The pale near man in crossed braces from behind still decides people. Top third 1.66 -> 1.57 of the plate. Held."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-16/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The two pale specks under the near man's cap are gone (D157; renders/round-16/critic/R111_R112_head_r15_r16.jpg). The level band now ends in a drop with a flange at the post the plate shows (D152): consistent with the plate, not a tell here (renders/round-16/critic/R112_top_r15_r16.jpg). Still thinner and darker than the plate's pale flash-lit band. Held."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-16/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 16; before picking had opened only renders/round-16/blind/P01..P08.png (no round-16 or earlier render image, no reference photo file, no progress snapshot, no renders/dev file, not pairs.json, no blind key of any round); no tone statistics run before the picks; had read round-15.md (with its picks, per-view notes and R004 tells), round-15.picks.md, round-15.visual.json, the round-15 critic's notes script and D149-D159 describing the renders and the R004 plate in words and figures, the render logs (path, size, sim hash) and sidecar JSON text; picks recorded in docs/qa/round-16.picks.md and committed (6582933c) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. Round 15's words for the renders matched several pairs.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P02",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P03",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P04",
+    "pick": "left",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P05",
+    "pick": "left",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P06",
+    "pick": "left",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P07",
+    "pick": "left",
+    "confidence": 0.94
+   },
+   {
+    "pair": "P08",
+    "pick": "left",
+    "confidence": 0.94
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-16/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "0.3 % of pixels moved. Held."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-16/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Brace row now cycles three stances (D154): step length and knee bend differ between neighbours, so the near row no longer reads as one stoop (renders/round-16/critic/W02_row_r15_r16.jpg). Against it: trunk bend, arms and coat are still shared, so the men still read as copies of one man at different leg settings; the second man from the right now bows with his head into the back of the near man, his head and neck blocky (renders/round-16/critic/W02_nearpair_r16.jpg); the dark coat still overlaps the man in the white shirt; socks for shoes. Better than round 15, not by a half-step. Held at 1.5."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-16/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "Row stances re-cycled; reads as regular as before. Held."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-16/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "New fault: the D152 pipe drop hangs as a large dark square-looking column from the overhead in the middle of the frame and ends in mid-air above the lamps, like a stovepipe with nothing under it (build/qa16/W04_r15_r16.jpg, scratch; same object as at R004). Geometry 2.5 -> 2. Line men still one dark mass of overlapping coats."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-16/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Near pair re-posed; the back man top left still looks towards the lens. Overlap unchanged. Held."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-16/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "The member no longer ends square in mid-air: it now ends in a short dark hanging drop that itself ends in mid-air above the lamps. The same fault in another form. Held."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-16/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "0.06 % of pixels moved. Held."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-16/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "New fault: the D152 pipe drop is close to the camera here, a wide dark open-ended column hanging from the overhead and ending in mid-air just above the men's heads, the largest dark object in the top of the frame (build/qa16/W08_cell_r15_r16.jpg, scratch). Geometry 2.5 -> 2. Stacks still identical regular cylinders."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-16/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "0.08 % of pixels moved. Held."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-16/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged; hung sheet still mottled. Held."
+  }
+ ]
+}
