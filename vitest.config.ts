@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     // Simulation-heavy tests exceed the 5 s default when Blender bakes load the machine; a hang still fails.
     testTimeout: 60_000,
-    exclude: [...configDefaults.exclude, ".claude/worktrees/**"],
+    // build/ holds agents' scratch scripts and intermediate outputs, never tests
+    exclude: [...configDefaults.exclude, ".claude/worktrees/**", "build/**"],
   },
 });

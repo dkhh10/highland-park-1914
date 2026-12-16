@@ -62,6 +62,19 @@ LM_EDGE_PX = LM_PAD_PX + 2
 # within this distance of it (about two texels at the instance atlas densities); farther parts
 # get their own island.
 LM_BORROW_M = 0.25
+# Environment pass dado-uv2 (D169 fault 1): a borrowing face shares texels with ONE packed island,
+# and there only with the triangles that face the same way (normals within LM_BORROW_DEG): each
+# corner reads its nearest point on them (all shifted together in-plane by up to LM_BORROW_SHIFT_M
+# when the spot right behind the face is hidden), every corner within LM_BORROW_M of where it
+# reads, and nothing in between (a ray between the two, lifted LM_BORROW_EPS_M off each, hits
+# nothing: same side of any wall). Each read point is pulled up to LM_BORROW_INSET_PX texels towards
+# the UV centroid of its triangle, and every texel the face can then read (any triangulation) must
+# have its centre on a packed face facing within LM_BORROW_DEG. A face with no such island makes
+# its own island get texels of its own.
+LM_BORROW_DEG = 15.0
+LM_BORROW_EPS_M = 0.002
+LM_BORROW_INSET_PX = 1.0
+LM_BORROW_SHIFT_M = (0.05, 0.1, 0.15, 0.2)   # in-plane shifts tried when the spot behind a face is hidden
 FLOOR_MATS = {"mat.env.wood_block", "mat.env.wood_plank", "mat.env.concrete"}  # = light_pass.py
 
 
@@ -459,7 +472,19 @@ def _shelf_pack(sizes, W):
     return pos
 
 
-def lightmap_pack(ob, px, exclude_floor=False):
+def _region_uv(bvh, recs, co):
+    """Lightmap UV a borrowing corner at co reads (environment pass dado-uv2): the nearest point on
+    the region (bvh over recs' triangles), pulled towards that triangle's UV centroid by its s_in."""
+    import numpy as np
+    from mathutils.interpolate import poly_3d_calc
+    loc, _n, k, _d = bvh.find_nearest(co)
+    tri, T, s_in = recs[k]
+    w = poly_3d_calc(list(tri), loc)
+    cen = T.mean(0)
+    return cen + (w[0] * T[0] + w[1] * T[1] + w[2] * T[2] - cen) * s_in
+
+
+def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
     """TEXCOORD_1 for a baked lightmap of px x px texels, built for few, connected islands:
       1. every welded connected part is cut into one disc along the edges that are NOT in a
          minimum spanning tree of its faces (weights = dihedral angle, so flat neighbours stay
@@ -469,8 +494,15 @@ def lightmap_pack(ob, px, exclude_floor=False):
          minimum bounding box and shelf-packed at the largest density that fits, with
          LM_GAP_PX texels between islands and LM_EDGE_PX to the border;
       3. islands too small for about 3 x 3 texels of their own at this resolution, or beyond the
-         number the padding allows, are not packed: each of their corners takes the lightmap UV
-         of the nearest point on a packed island (they share its texels).
+         number the padding allows, are not packed: each of their faces shares the texels of ONE
+         packed island, and there only of the triangles facing the same way (LM_BORROW_DEG),
+         within LM_BORROW_M of all its corners and on the same side of any surface (see the
+         LM_BORROW_* constants); every texel it can then read must have its centre on a packed
+         face of the same facing. An island with a face that has no such island is packed after
+         all, and the choice is re-run.
+         Up to environment pass dado-uv2 each corner took the UV of the nearest point on ANY
+         packed face, so one borrowing face could span islands of other facings in UV (D169:
+         the east-wall dado shared 681 texels with sky-facing window heads).
     With exclude_floor the shell's floor faces are left out and get the planar floor-atlas
     coordinates. Returns (info, set of polygon indices that borrow texels)."""
     import numpy as np
@@ -539,12 +571,14 @@ def lightmap_pack(ob, px, exclude_floor=False):
         return a.reshape(-1, 2)
     uv = read_uv()
     bad = set()
+    fold_bad = set()
     for c in comps:
-        tris = []
+        tris, tri_face = [], []
         for i in c:
             lis = list(me.polygons[i].loop_indices)
             for j in range(1, len(lis) - 1):
                 tris.append((uv[lis[0]], uv[lis[j]], uv[lis[j + 1]]))
+                tri_face.append(i)
         if not tris:
             continue
         allp = np.array([q for t in tris for q in t])
@@ -554,10 +588,24 @@ def lightmap_pack(ob, px, exclude_floor=False):
         cnt = _rasterize([tuple(tuple((q - lo) / sz * (res - 1)) for q in t) for t in tris], res)
         if (cnt > 1).sum() > 0.01 * max((cnt > 0).sum(), 1):
             bad.update(c)
+            continue
+        # environment pass dado-uv2: the tolerated overlap (up to 1 % of the part's samples) must not
+        # be between faces more than 30 deg apart (on the canvas folds faces 37 deg apart shared texels)
+        if strict_overlap and (cnt > 1).any():
+            own = np.full((res, res), -1, np.int64)
+            for t_, fi in zip(tris, tri_face):
+                m = _rasterize([tuple(tuple((q - lo) / sz * (res - 1)) for q in t_)], res) > 0
+                prev = np.unique(own[m & (own >= 0)])
+                if any(me.polygons[int(f)].normal.dot(me.polygons[fi].normal) < math.cos(math.radians(30)) for f in prev):
+                    bad.update(c)
+                    fold_bad.update(c)
+                    break
+                own[m & (own < 0)] = fi
     if bad:
         run(lambda: bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False), bad)
         uv = read_uv()
     islands = _uv_islands(me, sorted(body), uv)
+    uv0 = uv.copy()   # unfolded UVs (metres up to scale); shape() reads these, never the packed ones
     ia3 = [float(sum(area3[i] for i in isl)) for isl in islands]
     total = sum(ia3) or 1.0
     gap = LM_GAP_PX
@@ -569,12 +617,12 @@ def lightmap_pack(ob, px, exclude_floor=False):
         if k in shape_of:
             return shape_of[k]
         lis = np.array([li for i in islands[k] for li in me.polygons[i].loop_indices])
-        pts = uv[lis]
+        pts = uv0[lis]
         a_uv = 0.0
         for i in islands[k]:
             l = list(me.polygons[i].loop_indices)
             for j in range(1, len(l) - 1):
-                p0, p1, p2 = uv[l[0]], uv[l[j]], uv[l[j + 1]]
+                p0, p1, p2 = uv0[l[0]], uv0[l[j]], uv0[l[j + 1]]
                 a_uv += abs((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1])) / 2
         sc = math.sqrt(ia3[k] / a_uv) if a_uv > 1e-14 else 1.0
         q = (pts - pts.mean(0)) * sc
@@ -604,68 +652,255 @@ def lightmap_pack(ob, px, exclude_floor=False):
                 lo_t, best = t, pos
         return lo_t, best
 
-    island_pts = [np.array([tuple(me.vertices[v].co) for i in isl for v in me.polygons[i].vertices]) for isl in islands]
+    # borrowing candidates (environment pass dado-uv2): for every face, the OTHER islands it may
+    # share texels with. In each, the face reads only the triangles facing within LM_BORROW_DEG of
+    # it (its 'region' there); every corner must lie within LM_BORROW_M of the point it reads, and
+    # nothing may lie in between (same side of any wall). Sorted by distance, then region area.
+    me.calc_loop_triangles()
+    isl_of = {i: k for k, isl in enumerate(islands) for i in isl}
+    ltris = [(lt.polygon_index, tuple(lt.vertices), tuple(lt.loops)) for lt in me.loop_triangles]
+    vco = [v.co.copy() for v in me.vertices]
+    bvh_geo = BVHTree.FromPolygons(vco, [list(t[1]) for t in ltris], epsilon=0.0)
+    tri_n = []
+    for pi, vs, _ in ltris:
+        nn = (vco[vs[1]] - vco[vs[0]]).cross(vco[vs[2]] - vco[vs[0]])
+        tri_n.append(nn.normalized() if nn.length > 1e-12 else me.polygons[pi].normal.copy())
+    tris_of_isl = {}
+    for ti, (pi, _, _) in enumerate(ltris):
+        if pi in body:
+            tris_of_isl.setdefault(isl_of[pi], []).append(ti)
+    cos_b = math.cos(math.radians(LM_BORROW_DEG))
+    stats = {"facingNear": set(), "inReach": set(), "visible": set()}
+    region_cache = {}
+
+    def region(k, n):
+        """Triangles of island k facing within LM_BORROW_DEG of n, with a BVH over them."""
+        tl = tuple(ti for ti in tris_of_isl.get(k, ()) if tri_n[ti].dot(n) >= cos_b)
+        if tl not in region_cache:
+            region_cache[tl] = (BVHTree.FromPolygons(vco, [list(ltris[ti][1]) for ti in tl], epsilon=0.0) if tl else None,
+                                sum(((vco[ltris[ti][1][1]] - vco[ltris[ti][1][0]]).cross(vco[ltris[ti][1][2]] - vco[ltris[ti][1][0]])).length / 2 for ti in tl))
+        return tl, region_cache[tl][0], region_cache[tl][1]
+
+    def shifts(c0, n):
+        """In-plane shifts of the read point c0 (plane normal n), nearest first: none, then 8
+        directions x LM_BORROW_SHIFT_M steps."""
+        u = n.orthogonal().normalized()
+        v = n.cross(u).normalized()
+        out = [Vector((0.0, 0.0, 0.0))]
+        for s_ in LM_BORROW_SHIFT_M:
+            for k_ in range(8):
+                ang = k_ * math.pi / 4
+                out.append((u * math.cos(ang) + v * math.sin(ang)) * s_)
+        return out
+
+    cand = {}
+    for i in body:
+        p = me.polygons[i]
+        corners = [vco[v] for v in p.vertices]
+        ctr = p.center.copy()
+        rad = max((c - ctr).length for c in corners) + LM_BORROW_M
+        near = set()
+        for loc, nrm, ti, dist in bvh_geo.find_nearest_range(ctr, rad):
+            if ti is None:
+                continue
+            pj = ltris[ti][0]
+            if pj in body and isl_of[pj] != isl_of[i] and tri_n[ti].dot(p.normal) >= cos_b:
+                near.add(isl_of[pj])
+        found = []
+        for k in sorted(near):
+            tl, bvh_r, area_r = region(k, p.normal)
+            if bvh_r is None:
+                continue
+            stats["facingNear"].add(i)
+            # the face reads the region at its corners' nearest points, all shifted by dv when the
+            # spot right behind/beside it is hidden (a strip on a wall reads the wall beside it, not
+            # the wall under it); every corner stays within LM_BORROW_M of where it reads
+            c0, n0, _, _ = bvh_r.find_nearest(ctr)
+            for dv in shifts(c0, n0):
+                hit0 = bvh_r.find_nearest(c0 + dv)
+                q0 = hit0[0]
+                dv = q0 - c0
+                mp = [bvh_r.find_nearest(q + dv)[0] for q in corners]
+                dmax = max((q - m).length for q, m in zip(corners, mp))
+                if dmax > LM_BORROW_M:
+                    continue
+                stats["inReach"].add(i)
+                o = ctr + p.normal * LM_BORROW_EPS_M
+                ray = q0 + tri_n[tl[hit0[2]]] * LM_BORROW_EPS_M - o
+                if ray.length > 1e-6 and bvh_geo.ray_cast(o, ray.normalized(), ray.length - 1e-6)[2] is not None:
+                    continue
+                found.append((round(dmax, 6), -area_r, k, dv.copy()))
+                break
+        cand[i] = sorted(found, key=lambda e: e[:3])
+        if cand[i]:
+            stats["visible"].add(i)
+
+    def can_borrow(k, ks):
+        """Every face of island k has a candidate on a kept island."""
+        return all(any(kk in ks for _, _, kk, _ in cand[i]) for i in islands[k])
 
     def close_keep(keep):
-        """Adds every island that lies farther than LM_BORROW_M from the kept surface (it may
-        not borrow texels there: its light would come from somewhere else)."""
-        keep = list(keep)
+        """Adds, largest first, every island that has a face with no candidate triangle on the kept
+        islands (it may not borrow: its light would come from somewhere else)."""
+        keep = list(dict.fromkeys(keep))
         while True:
             ks = set(keep)
-            kf = [i for k in keep for i in islands[k]]
-            tree = BVHTree.FromPolygons([v.co for v in me.vertices], [list(me.polygons[i].vertices) for i in kf], epsilon=0.0)
-            far = None
-            for k in order:
-                if k in ks:
-                    continue
-                d = max(tree.find_nearest(Vector(p))[3] for p in island_pts[k])
-                if d > LM_BORROW_M:
-                    far = k
-                    break
+            far = next((k for k in order if k not in ks and not can_borrow(k, ks)), None)
             if far is None:
                 return keep
             keep.append(far)
 
-    # how many islands get their own texels: the count that maximises density x share of the
-    # surface lit by its own texels, after adding every island too far from the kept ones
-    choice = None
-    tried = set()
-    for n in sorted({1, 2, 3, 4, 6, 8, 12, 16, 24, 32, len(islands)}):
-        if n > len(islands):
-            continue
-        keep = close_keep(order[:n])
-        key = tuple(sorted(keep))
-        if key in tried:
-            continue
-        tried.add(key)
-        t, best = pack(keep)
-        if best is None:
-            continue
-        score = t * sum(ia3[k] for k in keep) / total
-        if choice is None or score > choice[0] * 1.0001:
-            choice = (score, t, best, keep)
-    if choice is None:
-        keep = close_keep(order[:1])
-        t, best = 1e-6, [(0.0, 0.0)] * len(keep)
+
+    def inset_px(ti):
+        """Distance in texels from the UV centroid of triangle ti to its nearest edge."""
+        P = [uv[li] * px for li in ltris[ti][2]]
+        cen = (P[0] + P[1] + P[2]) / 3
+        dd = []
+        for j in range(3):
+            e = P[(j + 1) % 3] - P[j]
+            ln = math.hypot(e[0], e[1])
+            dd.append(abs(e[0] * (cen[1] - P[j][1]) - e[1] * (cen[0] - P[j][0])) / ln if ln > 1e-12 else 0.0)
+        return min(dd)
+
+    def owners():
+        """Texel owner (loop triangle index, -1 none, -2 two owners facing apart) of the packed faces,
+        centre-sampled at px x px as world/tools/uv2_facing.ts samples."""
+        own = np.full(px * px, -1, np.int64)
+        for ti, (pi, vs, ls) in enumerate(ltris):
+            if pi not in kept_set:
+                continue
+            P = np.array([uv[li] for li in ls]) * px
+            x0, x1 = max(int(math.floor(P[:, 0].min())), 0), min(int(math.ceil(P[:, 0].max())), px - 1)
+            y0, y1 = max(int(math.floor(P[:, 1].min())), 0), min(int(math.ceil(P[:, 1].max())), px - 1)
+            if x1 < x0 or y1 < y0:
+                continue
+            d = (P[1, 0] - P[0, 0]) * (P[2, 1] - P[0, 1]) - (P[2, 0] - P[0, 0]) * (P[1, 1] - P[0, 1])
+            if abs(d) < 1e-12:
+                continue
+            gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+            w1 = ((gx - P[0, 0]) * (P[2, 1] - P[0, 1]) - (P[2, 0] - P[0, 0]) * (gy - P[0, 1])) / d
+            w2 = ((P[1, 0] - P[0, 0]) * (gy - P[0, 1]) - (gx - P[0, 0]) * (P[1, 1] - P[0, 1])) / d
+            m = (w1 >= 0) & (w2 >= 0) & (w1 + w2 <= 1)
+            idx = ((gy[m] - 0.5).astype(np.int64) * px + (gx[m] - 0.5).astype(np.int64))
+            for k in idx:
+                o = own[k]
+                if o == -1:
+                    own[k] = ti
+                elif o >= 0 and tri_n[o].dot(tri_n[ti]) < 0.9999:
+                    own[k] = -2
+        return own
+
+    def map_onto(i, k, dv):
+        """UV of face i's corners on its region in island k: each corner's nearest point (after the
+        shift dv), pulled up to LM_BORROW_INSET_PX texels towards the UV centroid of the triangle
+        it lands on (to the centroid if that triangle is thinner). Returns the UVs and the record
+        lightmap_transfer needs to map a lower-LOD face the same way."""
+        tl, bvh_r, _ = region(k, me.polygons[i].normal)
+        recs = []
+        for ti in tl:
+            T = np.array([uv[li] for li in ltris[ti][2]])
+            r = inset_px(ti) / px
+            recs.append((tuple(vco[v].copy() for v in ltris[ti][1]), T, max(0.0, 1.0 - (LM_BORROW_INSET_PX / px) / r) if r > 1e-12 else 0.0))
+        out = []
+        for li in me.polygons[i].loop_indices:
+            out.append(_region_uv(bvh_r, recs, vco[me.loops[li].vertex_index] + dv))
+        return out, (recs, dv.copy())
+    def read_texels(q):
+        """Every texel face i can read through corner UVs q (any triangulation): centres inside
+        their convex hull, the texel under each corner and under the centroid of every corner triple."""
+        Q = np.array(q) * px
+        out = set()
+        for p_ in Q:
+            out.add(min(max(int(p_[1]), 0), px - 1) * px + min(max(int(p_[0]), 0), px - 1))
+        n_ = len(Q)
+        trip = [(0, j, j + 1) for j in range(1, n_ - 1)]
+        if n_ <= 6:
+            trip = [(a_, b_, c_) for a_ in range(n_) for b_ in range(a_ + 1, n_) for c_ in range(b_ + 1, n_)]
+        for a_, b_, c_ in trip:
+            cen = (Q[a_] + Q[b_] + Q[c_]) / 3
+            out.add(min(max(int(cen[1]), 0), px - 1) * px + min(max(int(cen[0]), 0), px - 1))
+            P = Q[[a_, b_, c_]]
+            d = (P[1, 0] - P[0, 0]) * (P[2, 1] - P[0, 1]) - (P[2, 0] - P[0, 0]) * (P[1, 1] - P[0, 1])
+            if abs(d) < 1e-12:
+                continue
+            x0, x1 = max(int(math.floor(P[:, 0].min())), 0), min(int(math.ceil(P[:, 0].max())), px - 1)
+            y0, y1 = max(int(math.floor(P[:, 1].min())), 0), min(int(math.ceil(P[:, 1].max())), px - 1)
+            for ty in range(y0, y1 + 1):
+                for tx in range(x0, x1 + 1):
+                    cx, cy = tx + 0.5, ty + 0.5
+                    w1 = ((cx - P[0, 0]) * (P[2, 1] - P[0, 1]) - (P[2, 0] - P[0, 0]) * (cy - P[0, 1])) / d
+                    w2 = ((P[1, 0] - P[0, 0]) * (cy - P[0, 1]) - (cx - P[0, 0]) * (P[1, 1] - P[0, 1])) / d
+                    if w1 >= 0 and w2 >= 0 and w1 + w2 <= 1:
+                        out.add(ty * px + tx)
+        return out
+
+    forced = []
+    for _round in range(12):
+        # how many islands get their own texels: the count that maximises density x share of the
+        # surface lit by its own texels, after adding every island that cannot borrow
+        choice = None
+        tried = set()
+        for n in sorted({1, 2, 3, 4, 6, 8, 12, 16, 24, 32, len(islands)}):
+            if n > len(islands):
+                continue
+            keep = close_keep(list(order[:n]) + forced)
+            key = tuple(sorted(keep))
+            if key in tried:
+                continue
+            tried.add(key)
+            t, best = pack(keep)
+            if best is None:
+                continue
+            score = t * sum(ia3[k] for k in keep) / total
+            if choice is None or score > choice[0] * 1.0001:
+                choice = (score, t, best, keep)
+        if choice is None:
+            keep = close_keep(list(order[:1]) + forced)
+            t, best = 1e-6, [(0.0, 0.0)] * len(keep)
+        else:
+            _, t, best, keep = choice
+        uv = uv0.copy()
+        for k, (x, y) in zip(keep, best):
+            lis, q, w, h = shape(k)
+            uv[lis] = (np.array([LM_EDGE_PX + x, LM_EDGE_PX + y]) + q * t) / px
+        ks = set(keep)
+        kept_faces = sorted(i for k in keep for i in islands[k])
+        kept_set = set(kept_faces)
+        minor = body - kept_set
+        own = owners() if minor else None
+        mapped = {}
+        new_forced = []
+        for i in sorted(minor):
+            if isl_of[i] in new_forced:
+                continue
+            nf = me.polygons[i].normal
+            hit = None
+            for _, _, kk, dv in cand[i]:
+                if kk not in ks:
+                    continue
+                q, rec = map_onto(i, kk, dv)
+                if all(own[k] >= 0 and tri_n[own[k]].dot(nf) >= cos_b for k in read_texels(q)):
+                    hit = (q, rec)
+                    break
+            if hit is None:
+                new_forced.append(isl_of[i])
+            else:
+                mapped[i] = hit
+        if not new_forced:
+            break
+        forced += new_forced
     else:
-        _, t, best, keep = choice
-    for k, (x, y) in zip(keep, best):
-        lis, q, w, h = shape(k)
-        uv[lis] = (np.array([LM_EDGE_PX + x, LM_EDGE_PX + y]) + q * t) / px
-    kept_faces = sorted(i for k in keep for i in islands[k])
-    minor = body - set(kept_faces)
-    if minor and kept_faces:
-        bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [list(me.polygons[i].vertices) for i in kept_faces], epsilon=0.0)
-        new = {}
-        for i in minor:
-            for li in me.polygons[i].loop_indices:
-                co = me.vertices[me.loops[li].vertex_index].co
-                loc, nrm, fi, dist = bvh.find_nearest(co)
-                qp = me.polygons[kept_faces[fi]]
-                w_ = poly_3d_calc([me.vertices[v].co for v in qp.vertices], loc)
-                new[li] = sum((wi * uv[lj] for wi, lj in zip(w_, qp.loop_indices)), np.zeros(2))
-        for li, v in new.items():
+        raise RuntimeError(f"{ob.name}: borrowing did not settle in 12 rounds")
+    if strict_overlap and fold_bad and t <= 1e-6:
+        # the parts re-projected for a fold overlap leave too many islands for px (env.shop.column_mark,
+        # a 12-segment ring at 12 texels): keep their unfolding, as before environment pass dado-uv2
+        return lightmap_pack(ob, px, exclude_floor, strict_overlap=False)
+    tri_uv = {}
+    for i in sorted(minor):
+        q, rec = mapped[i]
+        for li, v in zip(me.polygons[i].loop_indices, q):
             uv[li] = v
+        tri_uv[i] = rec
     if floor:
         X0, Y0 = LM_FLOOR["X_ft"][0], LM_FLOOR["Y_ft"][0]
         Wf, Hf = LM_FLOOR["X_ft"][1] - X0, LM_FLOOR["Y_ft"][1] - Y0
@@ -681,9 +916,9 @@ def lightmap_pack(ob, px, exclude_floor=False):
     for e in me.edges:
         e.use_seam = False
     ob.select_set(False)
-    _LM_BORROWING[ob.name] = set(minor)
+    _LM_BORROWING[ob.name] = tri_uv
     return {"parts": len(comps), "unfoldIslands": len(islands), "packedIslands": len(keep), "borrowingFaces": len(minor),
-            "smartFallbackFaces": len(bad), "packDensity_px_per_m": round(t, 2)}, minor
+            "forcedIslands": len(forced), "facesNoSameFacingNear": len(body) - len(stats["facingNear"]), "facesNoSameFacingInReach": len(body) - len(stats["inReach"]), "facesNoVisibleSameFacing": len(body) - len(stats["visible"]), "smartFallbackFaces": len(bad), "packDensity_px_per_m": round(t, 2)}, minor
 
 
 # lod0 faces that borrow texels (lightmap_pack 'minor'), by object name, for lightmap_transfer;
@@ -730,8 +965,11 @@ def lightmap_transfer(src, dst):
             a += abs((p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y)) / 2
         uva[p.index] = a
     dens = np.where(area3 > 1e-12, uva / np.maximum(area3, 1e-12), 0.0)
+    tri_uv = {}
+    region_bvh = {}
     if src.name in _LM_BORROWING:
-        borrowing = set(_LM_BORROWING[src.name])
+        tri_uv = _LM_BORROWING[src.name]
+        borrowing = set(tri_uv)
     else:
         o = sorted(range(npoly), key=lambda i: dens[i])
         cum = np.cumsum([area3[i] for i in o])
@@ -799,11 +1037,14 @@ def lightmap_transfer(src, dst):
         pts = [c] + [c.lerp(d.vertices[v].co, 0.75) for v in p.vertices]
         votes = {}
         first = None
+        lender = None
         for q in pts:
             fi = counterpart(q, n)
             if fi is None:
                 continue
             key = "borrow" if fi in borrowing else find(fi)
+            if key == "borrow" and lender is None:
+                lender = fi
             votes[key] = votes.get(key, 0) + 1
             if first is None:
                 first = key
@@ -814,6 +1055,15 @@ def lightmap_transfer(src, dst):
             key = first
         else:
             key = min((k for k, v in votes.items() if v == best and k != "borrow"), default="borrow")
+        if key == "borrow" and lender in tri_uv:
+            # environment pass dado-uv2: the lod0 borrower's one target triangle, same inset
+            recs, dv = tri_uv[lender]
+            if lender not in region_bvh:
+                region_bvh[lender] = BVHTree.FromPolygons([q for r in recs for q in r[0]], [[3 * j, 3 * j + 1, 3 * j + 2] for j in range(len(recs))], epsilon=0.0)
+            for li in p.loop_indices:
+                q2 = _region_uv(region_bvh[lender], recs, d.vertices[d.loops[li].vertex_index].co + dv)
+                duv[li].uv = (min(max(float(q2[0]), 0.0), 1.0), min(max(float(q2[1]), 0.0), 1.0))
+            continue
         tree, fs = bvh_own if key == "borrow" else island_tree(key, n)
         for li in p.loop_indices:
             co = d.vertices[d.loops[li].vertex_index].co
@@ -2021,6 +2271,12 @@ def build_assets(mats):
                 vol = signed_volume(mb)
                 print(f"[env] {aid}: signed volume lod0 = {vol:.3f} ft3, beams {getattr(mb, 'nbeam', 0)}")
                 info, minor = lightmap_pack(ob, px)
+                # environment pass dado-uv2: an asset no bake uses yet whose islands do not fit the
+                # nominal size (faces that may not borrow across facings get islands of their own)
+                # is laid out at the next power of two; a baked asset keeps the bake's size
+                while aid not in LM_TEXELS and not info["packDensity_px_per_m"] and px < 256:
+                    px *= 2
+                    info, minor = lightmap_pack(ob, px)
                 uv2[aid] = {"px": px, "baked": aid in LM_TEXELS, **info, **lightmap_check(ob, px, skip=minor),
                             "signedVolume_ft3": round(vol, 3), "beams": getattr(mb, "nbeam", 0)}
                 if vol < 0:
