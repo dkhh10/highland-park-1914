@@ -14,7 +14,7 @@
 
 export interface CapFrame { c: [number, number, number]; n: [number, number, number]; f: [number, number, number]; rf: number; rs: number; tanS: number; top: number }
 /** hs crown height factor (>= 1), ws crown bulge factor (share of the crown's bulge outside the band ellipse kept), pl peak length factor (>= 1). */
-export interface CapShapeParams { hs: number; ws: number; pl: number }
+export interface CapShapeParams { hs: number; ws: number; pl: number; fx?: number; sx?: number }
 
 /**
  * Share of the crown's top height over which a vertex turns from fixed (0) to shaped (1). The lower crown wall, the band
@@ -110,7 +110,19 @@ export function deformCapPoint(p: number[], fr0: CapFrame, s: CapShapeParams): n
   const k = rl > rb && rl > 1e-6 ? (rb + (rl - rb) * kb) / rl : 1;
   const pk = (1 - smoothstep(0.004, 0.02, h)) * smoothstep(fr0.rf + PEAK_RAMP[0], fr0.rf + PEAK_RAMP[1], fr);
   const ext = Math.max(fr - fr0.rf, 0) * (s.pl - 1) * pk;
-  const rn = [r[0] * k + fr0.f[0] * ext, r[1] * k + fr0.f[1] * ext, r[2] * k + fr0.f[2] * ext];
+  let rn = [r[0] * k + fr0.f[0] * ext, r[1] * k + fr0.f[1] * ext, r[2] * k + fr0.f[2] * ext];
+  // crowd r32: the upper crown slumps forward over the peak by up to fx and to one side by up to sx (m), ramped in with
+  // tC like the raise. Radial and outward only: each crown point moves out along its own direction from the band axis
+  // by the slump's component on that direction where it is positive (the leading side bulges, the trailing side keeps
+  // its place), so no part of the crown comes nearer the head. A translation would draw the trailing side in.
+  if ((s.fx ?? 0) !== 0 || (s.sx ?? 0) !== 0) {
+    const l = Math.hypot(rn[0], rn[1], rn[2]);
+    if (l > 1e-6) {
+      const dn = scl(rn, 1 / l);
+      const pr = Math.max(0, dot(dn, fr0.f) * (s.fx ?? 0) + dot(dn, side) * (s.sx ?? 0));
+      rn = scl(dn, l + pr * tC);
+    }
+  }
   // raise: h above the ramp start moves up by (hs - 1) of its height over the start
   const h0 = CROWN_RAMP[0] * fr0.top;
   const hn = h + (s.hs - 1) * Math.max(h - h0, 0) * (fr0.top / (fr0.top - h0)) * tC - ext * fr0.tanS;

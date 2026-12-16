@@ -105,6 +105,30 @@ describe("stance variation", () => {
       expect(err(P)).toBeLessThanOrEqual(Math.max(STANCE_VARY.gaze.maxOff, e0 - STANCE_VARY.head.yaw) + 1e-6);
     }
   });
+  it("crowd r32: lean, shoulders and the weight-shift sway vary the trunk and keep the hands exact at any time", () => {
+    const shoulderY: number[] = [], chestF: number[] = [];
+    for (const id of ids) {
+      const sp = stanceParams(id);
+      expect(sp.lean! >= STANCE_VARY.lean.lo && sp.lean! <= STANCE_VARY.lean.hi).toBe(true);
+      for (const v of sp.shoulder!) expect(Math.abs(v)).toBeLessThanOrEqual(Math.max(-STANCE_VARY.shoulder.commonLo, STANCE_VARY.shoulder.commonHi) + STANCE_VARY.shoulder.diff);
+      expect(sp.sway!.amp >= STANCE_VARY.sway.ampLo && sp.sway!.amp <= STANCE_VARY.sway.ampHi).toBe(true);
+      for (const t of [0, 3.1, 7.7, 1800]) {
+        const P0 = pose(), P = pose();
+        applyStance(P, sp, undefined, t);
+        for (const n of ["hand_L", "hand_R", "fingers_L", "prop"]) expect(pos(P[n]).distanceTo(pos(P0[n]))).toBeLessThan(1e-6);
+        for (const f of ["foot_L", "foot_R"]) expect(Math.abs(pos(P[f]).y - pos(P0[f]).y)).toBeLessThan(0.004);
+        if (t === 0) { shoulderY.push(pos(P.upperarm_L).y - pos(P0.upperarm_L).y); chestF.push(pos(P.neck).z - pos(P0.neck).z); }
+      }
+      // the sway moves the trunk between two times
+      const A = pose(), B = pose();
+      applyStance(A, sp, undefined, 0);
+      applyStance(B, sp, undefined, sp.sway!.period / 2);
+      expect(pos(A.neck).distanceTo(pos(B.neck))).toBeGreaterThan(1e-4);
+    }
+    // spread over the row: the neck's forward position and the shoulder height differ man to man by centimetres
+    expect(Math.max(...chestF) - Math.min(...chestF)).toBeGreaterThan(0.05);
+    expect(Math.max(...shoulderY) - Math.min(...shoulderY)).toBeGreaterThan(0.01);
+  });
   it("tucks the elbows toward the midline on average", () => {
     let d = 0;
     for (const id of ids) {
@@ -124,5 +148,9 @@ describe("stance variation", () => {
     expect(nums("GAZE_MAX_OFF, GAZE_MIN_WORK")).toEqual([V.gaze.maxOff, V.gaze.minWork]);
     expect(nums("HEAD")).toEqual([V.head.yaw, V.head.nod, V.head.tilt]);
     expect(nums("SPINE")).toEqual([V.spine.flex, V.spine.side, V.spine.twist]);
+    // crowd r32
+    expect(nums("LEAN_LO, LEAN_HI")).toEqual([V.lean.lo, V.lean.hi]);
+    expect(nums("SHOULDER_LO, SHOULDER_HI, SHOULDER_DIFF")).toEqual([V.shoulder.commonLo, V.shoulder.commonHi, V.shoulder.diff]);
+    expect(nums("SWAY_AMP_LO, SWAY_AMP_HI, SWAY_PERIOD_LO, SWAY_PERIOD_HI")).toEqual([V.sway.ampLo, V.sway.ampHi, V.sway.periodLo, V.sway.periodHi]);
   });
 });

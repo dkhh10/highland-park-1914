@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CAP_SHAPE, capShape, coatTone, decodeWorker, type VariantTables } from "../src/workerVariant";
+import { CAP_SHAPE, capShape, capSlumpCode, capSlumpDecode, coatTone, decodeWorker, skinVary, SKIN_VARY, type VariantTables } from "../src/workerVariant";
 import { capFrames, deformCapPoint, type CapFrame } from "../src/capFrame";
 
 const V = JSON.parse(readFileSync(resolve(__dirname, "../../assets/char/char.worker.variants.json"), "utf8")) as VariantTables;
@@ -74,5 +74,32 @@ describe("crowd r31 cap frame and deformation", () => {
     expect(q[0]).toBeGreaterThanOrEqual(0.099);
     const t = deformCapPoint([0, 0.08, 0.05], fr, { ws: 1, hs: 1.28, pl: 1 });
     expect(t[1]).toBeCloseTo(0.08 * 1.28, 6);
+  });
+  it("crowd r32: the crown slump is seeded, in range, and survives the piece-texel code within one step", () => {
+    const ids = Array.from({ length: 200 }, (_, i) => `w${i + 1}`);
+    for (const id of ids) {
+      const c = capShape(id);
+      expect(c.fx >= 0 && c.fx <= CAP_SHAPE.slump.fx).toBe(true);
+      expect(Math.abs(c.sx)).toBeLessThanOrEqual(CAP_SHAPE.slump.sx);
+      const code = capSlumpCode(c);
+      expect(code >= 0 && code <= 255).toBe(true);
+      const d = capSlumpDecode(code);
+      expect(Math.abs(d.fx - c.fx)).toBeLessThanOrEqual(CAP_SHAPE.slump.fx / 30 + 1e-9);
+      expect(Math.abs(d.sx - c.sx)).toBeLessThanOrEqual(CAP_SHAPE.slump.sx / 15 + 1e-9);
+      // the texel's .r stays a "shown" flag (>= 0.5) for a worn cap
+      expect(1 + code / 256).toBeGreaterThanOrEqual(1);
+      expect(1 + code / 256).toBeLessThan(2);
+    }
+    expect(new Set(ids.map((id) => capSlumpCode(capShape(id)))).size).toBeGreaterThan(60);
+  });
+  it("crowd r32: skin variation per man is seeded and in range", () => {
+    const ids = Array.from({ length: 200 }, (_, i) => `w${i + 1}`);
+    for (const id of ids) {
+      const v = skinVary(id);
+      expect(skinVary(id)).toEqual(v);
+      expect(v.relief >= SKIN_VARY.relief[0] && v.relief <= SKIN_VARY.relief[1]).toBe(true);
+      expect(v.weather >= 0 && v.weather < 1).toBe(true);
+      expect(v.ruddy >= SKIN_VARY.ruddy[0] && v.ruddy <= SKIN_VARY.ruddy[1]).toBe(true);
+    }
   });
 });

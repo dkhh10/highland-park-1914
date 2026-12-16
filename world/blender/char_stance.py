@@ -10,7 +10,7 @@ from mathutils import Matrix, Vector
 import char_rig as cr
 
 SPINE = (4.0, 3.0, 5.0)        # flex, side, twist (deg)
-HEAD = (8.0, 4.0, 4.0)         # yaw, nod, tilt
+HEAD = (8.0, 7.0, 6.0)         # yaw, nod, tilt (crowd r32: nod 4 -> 7, tilt 4 -> 6)
 WIDTH_LO, WIDTH_HI, STAGGER = -0.02, 0.005, 0.06     # m (crowd r23: stagger from 0.04; see stanceVary.ts STANCE_VARY.pelvis)
 TOE_MIN, TOE_MAX = (float(x) for x in _os.environ.get("HP_R22_TOE", "-2,3").split(","))   # deg
 TUCK_MIN, TUCK_MAX = (float(x) for x in _os.environ.get("HP_R22_TUCK", "5,14").split(","))
@@ -18,6 +18,10 @@ REACH = 0.995
 # crowd r23: the pelvis move (stanceVary.ts step 0) and the gaze rule (step 3)
 DROP_LO, DROP_HI, SHIFT_LO, SHIFT_HI, ROLL_LO, ROLL_HI, COUNTER = -0.04, 0.0, 0.0, 0.0, 1.0, 3.0, 0.8
 GAZE_MAX_OFF, GAZE_MIN_WORK = 3.0, 0.12
+# crowd r32 (stanceVary.ts STANCE_VARY lean, shoulder, sway; estimates with the reasoning there)
+LEAN_LO, LEAN_HI = -4.0, 8.0                       # deg, trunk flex at the lower spine (+ forward)
+SHOULDER_LO, SHOULDER_HI, SHOULDER_DIFF = -4.0, 6.0, 3.0   # deg, clavicle elevation (+ up), common and per side
+SWAY_AMP_LO, SWAY_AMP_HI, SWAY_PERIOD_LO, SWAY_PERIOD_HI = 0.6, 1.6, 7.0, 15.0   # deg, s
 L, U, F = Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0))
 # the head bone's forward in its own frame: char_rig.frame puts Z toward the bone's zhint (FRONT for the head)
 HEAD_F = Vector((0, 0, 1))
@@ -72,7 +76,11 @@ def _params(wid, sym, rng):
                 tuck=(rng(10, TUCK_MIN, TUCK_MAX), rng(11, TUCK_MIN, TUCK_MAX)),
                 # crowd r23 (appended keys): drop, shift, roll; shift and roll share the side
                 pelvis=(rng(12, DROP_LO, DROP_HI), (1 if u(wid, 13) < 0.5 else -1) * rng(14, SHIFT_LO, SHIFT_HI),
-                        (1 if u(wid, 13) < 0.5 else -1) * rng(15, ROLL_LO, ROLL_HI)))
+                        (1 if u(wid, 13) < 0.5 else -1) * rng(15, ROLL_LO, ROLL_HI)),
+                # crowd r32 (appended keys 16..22)
+                lean=rng(16, LEAN_LO, LEAN_HI),
+                shoulder=(lambda c: (c + sym(18, SHOULDER_DIFF), c + sym(19, SHOULDER_DIFF)))(rng(17, SHOULDER_LO, SHOULDER_HI)),
+                sway=(rng(20, SWAY_AMP_LO, SWAY_AMP_HI), rng(21, SWAY_PERIOD_LO, SWAY_PERIOD_HI), 2 * math.pi * u(wid, 22)))
 
 
 CHILDREN = {}
@@ -119,17 +127,29 @@ def _aim(P, b, pivot, a, c):
     _turn(P, b, q.to_matrix().to_4x4(), pivot)
 
 
-def _move_body(P, sp, k):
+def sway_roll(sp, t):
+    """crowd r32: the weight-shift roll (deg) at time t (s); stanceVary.ts swayRoll."""
+    s = sp.get("sway")
+    return s[0] * math.sin(2 * math.pi * t / s[1] + s[2]) if s else 0.0
+
+
+def _move_body(P, sp, k, t=0.0):
     """Steps 0 and 1 at scale k: pelvis drop, shift, roll (spine counter-roll), then the trunk turn."""
     pv = sp.get("pelvis")
     if pv:
         drop, shift, roll = pv
+        roll = roll + sway_roll(sp, t)
         M = Matrix.Translation(U * (-drop * k) + L * (shift * k))
         for n in _sub("hips"):
             P[n] = M @ P[n]
         _turn(P, "hips", _rot(F, roll * k), _at(P, "hips"))
         _turn(P, "spine", _rot(F, -roll * k * COUNTER), _at(P, "spine"))
+    if sp.get("lean"):
+        _turn(P, "spine", _rot(L, sp["lean"] * k), _at(P, "spine"))
     _turn(P, "spine1", _rot3(U, sp["spine"][2] * k, L, sp["spine"][0] * k, F, sp["spine"][1] * k), _at(P, "spine1"))
+    for i, s in enumerate(("L", "R")):
+        if sp.get("shoulder") and ("clavicle_" + s) in P:
+            _turn(P, "clavicle_" + s, _rot(F, (1 if s == "L" else -1) * sp["shoulder"][i] * k), _at(P, "clavicle_" + s))
 
 
 def apply(P, sp):
