@@ -1467,3 +1467,63 @@ larger construction-photo scans for the roof girders (archive
 request or download); scorer proposals; R108 fixed-point re-pick;
 State A source downloads; slice 2 holdout judgement and the D138
 exposure; push (nothing after 7855bc69 is on GitHub).
+
+## Status after D161 to D167 (2026-12-16)
+
+**Head of local `main`:** D167 and snapshot 78. Nothing after
+7855bc69 is on GitHub.
+
+**Scores.** No QA round since round 16 (overall 71.67; check 1
+82.4 at fitted pace, 60.4 neutral; check 3 99.7; check 4 14.64
+FAIL; check 5 100; check 6 33.3 FAIL; check 7 100). Run by me on
+`main` after the last merge: checks 1, 3, 7 as above, leakage 0;
+check:ui 13/13; check:perf three runs, see D167.
+
+**Merged since round 16.**
+- D161, D164: the drop at the R112 member removed; the end capped
+  and strapped (estimate; exit condition if round 17 reads the
+  strap as a tell, R108 to watch).
+- D163: "head in a neighbour's back" is an occlusion; per-man coat
+  tone; scene check counts heads in clothes.
+- D166: hair shell under the cap refined (+300 lod0 triangles per
+  body); face registration check repaired (it had not been
+  runnable in a fresh checkout since crowd r21).
+- D165: historian: lamps off by day (medium), roof haze 0.008.
+- D167: coarse probes as SH L2 radiance, judged against a
+  path-trace reference of our own scene; floor specular was about
+  twice the path trace at R004 and is now 1.19 to 1.41 near and
+  mid; vertex texture samples cut from 3,312 to 276.
+
+**Method change worth keeping.** Lighting is now judged against a
+Cycles path trace of the bake scene (scripts in
+renders/dev/light/pass31/scripts and pass32/scripts), not against
+plates. It found three energy errors the plate comparisons never
+separated: floor specular (fixed), far-field probe irradiance
+about 4 times too high in the deep hall (open), line furniture
+missing from the static floor bake (open, costed).
+
+**Running.** Lighting pass 33 (only agent): A lamps off by day
+with re-bake, B roof haze, C far-field probes; each a separate
+commit.
+
+**Next.** QA round 17 alone on a quiet machine after pass 33;
+then frontend on the GPU slow state (still 1 of 3 high-tier 1000x
+runs at 30 fps) and the unexplained one-off WebGL2 hitch; line
+furniture in the floor bake; W02 row variation is at the limit of
+what the plates can justify (D163).
+
+**My errors in this stretch.** D162 ruling 2 rested on a
+hypothesis about the shader that I had not had read (corrected in
+D164). The face registration check was quoted as held in merges
+where it could not have run (D166).
+
+**Open with Dennis.**
+- Downloads, public domain, reference only: Domestic Engineering
+  10 May 1913 (27.3 MB; bears on the roof girder height, D155),
+  Iron Age 6 June 1912, NIOSH 98-102.
+- Check 4 routes 2 to 4; phone run (check 6 cannot pass without
+  it); roof girder evidence (framing plan or larger DPL scans);
+  R108 fixed-point re-pick; scorer proposals (D160 list);
+  State A source downloads; slice 2 holdout judgement and the
+  D138 exposure; push.
+- Disk: 31 GB free; 18 Time Machine local snapshots are his.
