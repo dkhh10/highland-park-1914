@@ -1527,3 +1527,51 @@ where it could not have run (D166).
   State A source downloads; slice 2 holdout judgement and the
   D138 exposure; push.
 - Disk: 31 GB free; 18 Time Machine local snapshots are his.
+
+## PAUSE NOTE (2026-12-16, Dennis closing the laptop)
+
+Everything is stopped. Resume only when Dennis says "continue".
+
+**Local `main`** (not pushed; origin/main is still 7855bc69):
+machinery pass 32 merged (20dae1a7), D168 written. Quick checks
+on `main` after the merge pass (typecheck, vitest 887, scores
+82.4 / 99.7 / 100, leakage 0, tour hash, lod_uv2 116/0, clearance,
+men's work). The browser checks (check:ui, warm-hidden,
+check:photo) were running when the pause came: see the last line
+of this note for whether they finished. If not, re-run them
+first.
+
+**Lighting pass 33** (branch `light-pass33`, worktree
+agent-ad297f5afe706a25a, head db3f5245, tree clean, NOT merged).
+A lamps off by day and B haze accepted by me after seeing all
+eight strips. D references re-rendered on the lamps-off bake. F:
+east-wall excess diagnosed as the asset's UV2 (borrowed texels),
+no bake or runtime change, so it needs the environment builder.
+G: floor-mask change traced to background placements. E (metric
+fix) state unknown until the agent's note is read. Next: read
+its hand-back, check the fixed points after D, merge, full check
+list, snapshot 79.
+
+**Crowd r31** (branch `crowd-r31`, worktree
+agent-ae035297f7906efec, head 360d94a5 WIP, NOT merged). Shirts
+done (4f2ee216, 75b406c6): folds and soiling in the existing
+atlas, +911 bytes first view. Near man at R111/R112 unchanged:
+his shirt clips at print white under the flash (a lighting or
+exposure matter). Caps half done: per-man cap shape works but
+adds one vertex texture load per crowd program, which breaks the
+cap on cost; fix planned by the agent, then re-render and run
+tour:hash and check:ui. Face registration check could not run
+there (needs `base.obj`).
+
+**Machinery pass 32** worktree agent-a59fdb90d37407303: merged,
+to be removed.
+
+**Then:** QA round 17 alone on a quiet machine, after lighting
+33 and crowd r31 are in.
+
+**Open with Dennis, unchanged:** three public-domain downloads
+(asked, unanswered), phone run, R108 fixed-point re-pick (and
+the `pickedFor` text now names an older bake), push, slice 2
+holdout judgement and D138.
+
+Browser checks on `main` after the machinery merge did NOT finish (stopped by me at the pause; tour hash unchanged). Re-run check:ui, check:warm-hidden and check:photo first.
