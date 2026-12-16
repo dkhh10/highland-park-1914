@@ -2533,7 +2533,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; specOcc?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; shellNoShadow?: boolean; occMen?: boolean }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; specOcc?: number; shClamp?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; shellNoShadow?: boolean; occMen?: boolean }): void {
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2563,6 +2563,7 @@ export class World {
     if (o.lampGlobeScale !== undefined) this.lit.uDiagLampGlobe.value = o.lampGlobeScale;
     if (o.specLm !== undefined) this.lit.uDiagSpecLm.value = o.specLm; // light pass 21 floor terms (needs ?floorterms=1)
     if (o.specOcc !== undefined) this.lit.uDiagSpecOcc.value = o.specOcc; // light pass 31: specular occlusion weight (needs ?floorterms=1)
+    if (o.shClamp !== undefined) this.lit.uDiagSHClamp.value = o.shClamp; // light pass 32: mark where the SH clamp acts (needs ?floorterms=1)
     if (o.gtao !== undefined) this.post.setAO(o.gtao && this.settings.gtao);
     if (o.gtaoScale !== undefined || o.gtaoSamples !== undefined || o.gtaoRadius !== undefined) this.post.diagAO(o.gtaoScale, o.gtaoSamples, o.gtaoRadius);
     if (o.shadow !== undefined) {

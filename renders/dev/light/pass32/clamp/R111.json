@@ -1,0 +1,40 @@
+{
+ "tag": "R111",
+ "state": "B",
+ "pixels": {
+  "all": 1766400,
+  "allMarked": 232396,
+  "share": 0.1316
+ },
+ "men": {
+  "pixels": 534147,
+  "marked": 14142,
+  "share": 0.0265
+ },
+ "floor": {
+  "cells": 4193,
+  "marked": 99,
+  "share": 0.0236
+ },
+ "machine": {
+  "cells": 4586,
+  "marked": 886,
+  "share": 0.1932
+ },
+ "other": {
+  "cells": 2748,
+  "marked": 1076,
+  "share": 0.3916
+ },
+ "machineMaterials": {
+  "mat.mach.belt_leather": 269,
+  "mat.mach.iron_cast": 1343,
+  "mat.mach.steel_shaft": 151,
+  "mat.mach.painted_pipe": 75,
+  "mat.mach.sheet_steel": 1719,
+  "mat.mach.brass": 9,
+  "mat.cast_iron_machined_small": 31,
+  "mat.mach.oiled_wood": 987,
+  "mat.steel_machined": 2
+ }
+}

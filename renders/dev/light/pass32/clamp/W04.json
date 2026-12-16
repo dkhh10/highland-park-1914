@@ -1,0 +1,40 @@
+{
+ "tag": "W04",
+ "state": "A",
+ "pixels": {
+  "all": 1440000,
+  "allMarked": 102565,
+  "share": 0.0712
+ },
+ "men": {
+  "pixels": 106516,
+  "marked": 1475,
+  "share": 0.0138
+ },
+ "floor": {
+  "cells": 3914,
+  "marked": 61,
+  "share": 0.0156
+ },
+ "machine": {
+  "cells": 1540,
+  "marked": 240,
+  "share": 0.1558
+ },
+ "other": {
+  "cells": 7427,
+  "marked": 701,
+  "share": 0.0944
+ },
+ "machineMaterials": {
+  "mat.mach.iron_cast": 995,
+  "mat.mach.belt_leather": 163,
+  "mat.mach.painted_pipe": 195,
+  "mat.mach.steel_shaft": 145,
+  "mat.mach.brass": 21,
+  "mat.mach.oiled_wood": 5,
+  "mat.steel_machined": 1,
+  "mat.cast_iron_machined": 10,
+  "mat.mach.sheet_steel": 5
+ }
+}

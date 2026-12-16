@@ -431,7 +431,17 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     let specL: N;
     if (sh) {
       const [h1, h2] = shSpecBands(alpha);
-      const far = max(shEval(sh, dir, h1, h2), vec3(0));
+      const rawSpec = shEval(sh, dir, h1, h2);
+      const far = max(rawSpec, vec3(0));
+      // Diagnosis only (light pass 32, `?floorterms=1`, World.diag shClamp): fragments where the
+      // clamp acts on the specular (any channel < 0) or on the diffuse SH irradiance turn white.
+      if (Lighting.diagTerms) {
+        const n0 = normalWorld.normalize();
+        const rawIrr = shEval(sh, n0, SH_IRRADIANCE_BAND[1], SH_IRRADIANCE_BAND[2]);
+        const neg = (v: N): N => select(min(min(v.x, v.y), v.z).lessThan(0), float(1), float(0));
+        const act = ud.hpLightmapped ? neg(rawSpec) : max(neg(rawSpec), neg(rawIrr));
+        builder.context.radiance.addAssign(vec3(act.mul(lit.uDiagSHClamp).mul(1e4)));
+      }
       const lg = ud.hpLightmapped ? null : lit.lineGrid(positionWorld, normalWorld);
       specL = lg ? mix(far, cubeAlong(lg.fine, dir), lg.w) : far;
     } else specL = cubeAlong(ud.hpLightmapped ? coarse : faces, dir);
@@ -562,6 +572,8 @@ export class Lighting {
   readonly uDiagSpecLm = uniform(1);
   /** Diagnosis only (light pass 31, World.diag specOcc; `?floorterms=1`): weight of the bake-ratio specular occlusion (1 as in use, 0 unoccluded). */
   readonly uDiagSpecOcc = uniform(1);
+  /** Diagnosis only (light pass 32): 1 marks fragments where the SH clamp acts (needs `?floorterms=1`). */
+  readonly uDiagSHClamp = uniform(0);
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
   /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */
