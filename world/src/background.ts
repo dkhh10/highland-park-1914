@@ -10,7 +10,8 @@
 // the platform truck: no UV2) and every placement of a rejected bake take the probes.
 
 import * as THREE from "three/webgpu";
-import backgroundRaw from "../layout/background_se.json";
+// D171 second part B: the layout file without the late assets' placements (bundled); those are fetched in loadLate().
+import backgroundRaw, { lateAssets, lateUrl } from "virtual:hp-background-layout";
 import { loadAsset, type LoadedAsset } from "./assets";
 import { CulledInstances, type InstanceOpts } from "./instancing";
 import { BG_BAKE, type Lighting } from "./lit/lit";
@@ -78,7 +79,25 @@ export interface BackgroundFile {
   men: BgMan[];
 }
 
+/**
+ * The layer as bundled: world/layout/background_se.json WITHOUT the placements of BG_LATE_ASSETS
+ * (ui/build/background_split_plugin.ts). Those come in loadLate() and are added to LATE_PLACEMENTS.
+ */
 export const BACKGROUND = backgroundRaw as unknown as BackgroundFile;
+/** Placements of BG_LATE_ASSETS, filled by loadLate() (empty until then). */
+const LATE_PLACEMENTS: BgPlacement[] = [];
+
+/** Fetches the late placements (the plugin's emitted JSON); a failure is an error and draws none of them. */
+async function fetchLatePlacements(errors: string[]): Promise<BgPlacement[]> {
+  try {
+    const r = await fetch(lateUrl);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return ((await r.json()) as { placements: BgPlacement[] }).placements;
+  } catch (e) {
+    errors.push(`background: late placements (${lateUrl}) not loaded: ${(e as Error).message}`);
+    return [];
+  }
+}
 
 /** What the inspector shows for a layer item (a placement or a man): provenance only, no live figures. */
 export interface BgItemInfo {
@@ -104,7 +123,7 @@ function assetName(id: string): string {
 }
 
 export function backgroundItem(id: string): BgItemInfo | null {
-  const p = BACKGROUND.placements.find((x) => x.id === id);
+  const p = BACKGROUND.placements.find((x) => x.id === id) ?? LATE_PLACEMENTS.find((x) => x.id === id);
   if (p) {
     const a = assetsById.get(p.asset);
     return { id, kind: "placement", name: assetName(p.asset), asset: p.asset, state: p.state, photo: p.photo, confidence: p.confidence, group: groupsById.get(p.group) ?? null, note: p.note ?? a?.note ?? null, clip: null };
@@ -218,7 +237,7 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
       }
     }
   };
-  addSets(BACKGROUND.placements.filter((p) => !BG_LATE_ASSETS.has(p.asset)));
+  addSets(BACKGROUND.placements);
   const men = BACKGROUND.men.map((x) => {
     // crowd r07 (QA round 07: bench men evenly spaced, all square to the bench): a seeded shift
     // along the row (perpendicular to his facing; bench rows +-BG_ROW_JITTER_M, other groups
@@ -244,8 +263,9 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     sets, men, instances: count, baked,
     loadLate() {
       late ??= (async () => {
-        const lateIds = [...BG_LATE_ASSETS].filter((id) => BACKGROUND.placements.some((p) => p.asset === id));
-        const got = await Promise.all(lateIds.map((id) => loadAsset(id, errors)));
+        const lateIds = lateAssets.filter((id) => BG_LATE_ASSETS.has(id));
+        const [placements, got] = await Promise.all([fetchLatePlacements(errors), Promise.all(lateIds.map((id) => loadAsset(id, errors)))]);
+        LATE_PLACEMENTS.push(...placements);
         lateIds.forEach((id, k) => {
           if (got[k]) A[id] = got[k]!;
         });
@@ -257,7 +277,7 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
             console.warn(`[lighting] ${g}`);
           }
         }
-        addSets(BACKGROUND.placements.filter((p) => BG_LATE_ASSETS.has(p.asset)));
+        addSets(placements);
         apply();
       })().finally(() => {
         lateSettled = true;
