@@ -134,6 +134,17 @@
    "confidence": "low"
   },
   {
+   "id": "mach.bg.pipe_r112_nw_end",
+   "file": "assets/mach/mach.bg.pipe_r112_nw_end.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R112",
+    "R004"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "mach.shafting.pulley.d24",
    "file": "assets/mach/mach.shafting.pulley.d24.glb",
    "simulated": false,
@@ -791,12 +802,13 @@
   {
    "id": "r112_member_ends",
    "photo": [
-    "R004"
+    "R004",
+    "R112"
    ],
    "confidence": "low",
    "state": "AB",
-   "what": "South-east end of bg.r112_member.01: cap",
-   "why": "R004 shows no continuation beyond member A at u 20. docs/sources.md, machinery passes 29 and 30."
+   "what": "Ends of bg.r112_member.01: caps; NW strap to the chord",
+   "why": "SE: R004 shows no continuation beyond member A at u 20. NW: estimate (D161). docs/sources.md, machinery passes 29 to 31."
   },
   {
    "id": "r004_stacks",
@@ -6176,10 +6188,30 @@
    "state": "AB",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R112"
    ],
    "confidence": "low",
    "group": "r112_member_ends"
+  },
+  {
+   "id": "bg.r112_member_ends.03",
+   "asset": "mach.bg.pipe_r112_nw_end",
+   "at": {
+    "X": 589.96,
+    "Y": 141.309,
+    "Z": 0
+   },
+   "rotZ": 125.179,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R004",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "r112_member_ends",
+   "note": "NW end: cap, strap to the chord (D161)"
   },
   {
    "id": "bg.r004_stacks.01",

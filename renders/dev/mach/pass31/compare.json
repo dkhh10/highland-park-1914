@@ -1,0 +1,692 @@
+{
+ "R001": {
+  "size": [
+   1600,
+   1154
+  ],
+  "pxTotal": 1846400,
+  "changedPx": 10,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   10,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   1363,
+   444,
+   1535,
+   484
+  ],
+  "exposure": {
+   "main": 412.88685071340984,
+   "branch": 412.88685071340984
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "drawCalls": {
+   "main": 396,
+   "branch": 396
+  },
+  "triangles": {
+   "main": 1223485,
+   "branch": 1223485
+  },
+  "men": {
+   "main": 55,
+   "branch": 55,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R002": {
+  "size": [
+   1600,
+   1978
+  ],
+  "pxTotal": 3164800,
+  "changedPx": 1549,
+  "changedPxByQuarterTopToBottom": [
+   1548,
+   1,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   812,
+   132,
+   1451,
+   576
+  ],
+  "exposure": {
+   "main": 69.51577035344413,
+   "branch": 69.51577035344413
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "drawCalls": {
+   "main": 514,
+   "branch": 515
+  },
+  "triangles": {
+   "main": 1589850,
+   "branch": 1589986
+  },
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R003": {
+  "size": [
+   1600,
+   856
+  ],
+  "pxTotal": 1369600,
+  "changedPx": 2,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   2,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   676,
+   379,
+   684,
+   380
+  ],
+  "exposure": {
+   "main": 71.87873940320206,
+   "branch": 71.87873940320206
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "drawCalls": {
+   "main": 393,
+   "branch": 393
+  },
+  "triangles": {
+   "main": 1570104,
+   "branch": 1570104
+  },
+  "men": {
+   "main": 36,
+   "branch": 36,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R004": {
+  "size": [
+   1600,
+   845
+  ],
+  "pxTotal": 1352000,
+  "changedPx": 1621,
+  "changedPxByQuarterTopToBottom": [
+   1621,
+   0,
+   0,
+   0
+  ],
+  "changedPxOver8": 541,
+  "over8ByQuarter": [
+   541,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   756,
+   0,
+   885,
+   150
+  ],
+  "exposure": {
+   "main": 223.67194337419983,
+   "branch": 223.67194337419983
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "drawCalls": {
+   "main": 482,
+   "branch": 483
+  },
+  "triangles": {
+   "main": 1299215,
+   "branch": 1299351
+  },
+  "men": {
+   "main": 61,
+   "branch": 61,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R108": {
+  "size": [
+   1600,
+   1270
+  ],
+  "pxTotal": 2032000,
+  "changedPx": 1598,
+  "changedPxByQuarterTopToBottom": [
+   1066,
+   495,
+   37,
+   0
+  ],
+  "changedPxOver8": 330,
+  "over8ByQuarter": [
+   327,
+   3,
+   0,
+   0
+  ],
+  "bbox": [
+   1176,
+   209,
+   1534,
+   703
+  ],
+  "exposure": {
+   "main": 71.67426829426093,
+   "branch": 71.67426829426093
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "drawCalls": {
+   "main": 520,
+   "branch": 521
+  },
+  "triangles": {
+   "main": 1527422,
+   "branch": 1527558
+  },
+  "men": {
+   "main": 46,
+   "branch": 46,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R110": {
+  "size": [
+   1600,
+   1057
+  ],
+  "pxTotal": 1691200,
+  "changedPx": 24,
+  "changedPxByQuarterTopToBottom": [
+   24,
+   0,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   73,
+   180,
+   724,
+   229
+  ],
+  "exposure": {
+   "main": 64.88773485352826,
+   "branch": 64.88773485352826
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "drawCalls": {
+   "main": 572,
+   "branch": 572
+  },
+  "triangles": {
+   "main": 1844062,
+   "branch": 1844062
+  },
+  "men": {
+   "main": 57,
+   "branch": 57,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R111": {
+  "size": [
+   1600,
+   1104
+  ],
+  "pxTotal": 1766400,
+  "changedPx": 129,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   129,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   519,
+   312,
+   1508,
+   347
+  ],
+  "exposure": {
+   "main": 69.10185715446553,
+   "branch": 69.10185715446553
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "drawCalls": {
+   "main": 544,
+   "branch": 544
+  },
+  "triangles": {
+   "main": 1669056,
+   "branch": 1669056
+  },
+  "men": {
+   "main": 44,
+   "branch": 44,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "R112": {
+  "size": [
+   1600,
+   1074
+  ],
+  "pxTotal": 1718400,
+  "changedPx": 1218,
+  "changedPxByQuarterTopToBottom": [
+   1177,
+   41,
+   0,
+   0
+  ],
+  "changedPxOver8": 286,
+  "over8ByQuarter": [
+   286,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   268,
+   0,
+   1426,
+   479
+  ],
+  "exposure": {
+   "main": 72.43045257380602,
+   "branch": 72.43045257380602
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "drawCalls": {
+   "main": 524,
+   "branch": 525
+  },
+  "triangles": {
+   "main": 1578196,
+   "branch": 1578332
+  },
+  "men": {
+   "main": 40,
+   "branch": 40,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "W04": {
+  "size": [
+   3840,
+   2160
+  ],
+  "pxTotal": 8294400,
+  "changedPx": 3191,
+  "changedPxByQuarterTopToBottom": [
+   3181,
+   2,
+   8,
+   0
+  ],
+  "changedPxOver8": 2671,
+  "over8ByQuarter": [
+   2671,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   970,
+   0,
+   3838,
+   1319
+  ],
+  "exposure": {
+   "main": 106.7897264239694,
+   "branch": 106.7897264239694
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "64cb68d15d545507",
+   "branch": "64cb68d15d545507"
+  },
+  "drawCalls": {
+   "main": 441,
+   "branch": 442
+  },
+  "triangles": {
+   "main": 1237819,
+   "branch": 1237955
+  },
+  "men": {
+   "main": 63,
+   "branch": 63,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ },
+ "W08": {
+  "size": [
+   3840,
+   2160
+  ],
+  "pxTotal": 8294400,
+  "changedPx": 22,
+  "changedPxByQuarterTopToBottom": [
+   0,
+   22,
+   0,
+   0
+  ],
+  "changedPxOver8": 0,
+  "over8ByQuarter": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "bbox": [
+   2719,
+   883,
+   3190,
+   959
+  ],
+  "exposure": {
+   "main": 115.78085264192283,
+   "branch": 115.78085264192283
+  },
+  "bake": {
+   "main": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 17
+    }
+   },
+   "branch": {
+    "env": "verified",
+    "bg": "verified",
+    "bgReasons": [],
+    "bgPlacements": {
+     "placements": 255,
+     "probe": 18
+    }
+   }
+  },
+  "stateHash": {
+   "main": "f28918d7f25d02ad",
+   "branch": "f28918d7f25d02ad"
+  },
+  "drawCalls": {
+   "main": 428,
+   "branch": 428
+  },
+  "triangles": {
+   "main": 1256315,
+   "branch": 1256315
+  },
+  "men": {
+   "main": 49,
+   "branch": 49,
+   "idsChangedOrMissing": [],
+   "idsOnlyOnBranch": []
+  }
+ }
+}

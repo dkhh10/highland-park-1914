@@ -152,8 +152,9 @@ export interface BackgroundResult {
  * Their placements are probe-lit (none is in the background bake record) and drawn once loaded.
  * Machinery pass 30: the north-west drop (mach.bg.pipe_r112_drop) is taken out (D152's exit condition, QA round 16);
  * the south-east cap stays late: moved into the first-view list it would add its file to the bytes before the first view.
+ * Machinery pass 31 (D161): the north-west end piece (cap and strap) loads late with the cap, for the same reason.
  */
-export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap"]);
+export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end"]);
 
 function hash01(s: string): number {
   let h = 2166136261;

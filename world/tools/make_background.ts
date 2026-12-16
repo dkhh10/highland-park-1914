@@ -1107,9 +1107,13 @@ place(gR112, 'mach.bg.pipe_6in_r112', 589.96, 141.309, 125.179, 0, { check: fals
 // shows no continuation. Sizes and readings in build_background.py. Machinery pass 30 (D152's exit condition, QA
 // round 16 (e) and N5): the north-west drop (.01, mach.bg.pipe_r112_drop, R112's post as a pipe drop to 6.0 ft) read
 // as a tell at R004 and a mid-air fault at W04 and W08, and is taken out with its asset; the cap keeps its id .02.
-const gR112Ends: Group = { id: 'r112_member_ends', photo: ['R004'], confidence: 'low', state: 'AB', what: 'South-east end of bg.r112_member.01: cap', why: 'R004 shows no continuation beyond member A at u 20. docs/sources.md, machinery passes 29 and 30.' };
+// Machinery pass 31 (D161): the north-west end closed with the cap's shape and hung by one flat strap to the north
+// flange edge of the frame-line chord on Y 149.556 (.03, mach.bg.pipe_r112_nw_end; in the member's frame because an
+// origin at that end would stand in the magneto line envelope).
+const gR112Ends: Group = { id: 'r112_member_ends', photo: ['R004', 'R112'], confidence: 'low', state: 'AB', what: 'Ends of bg.r112_member.01: caps; NW strap to the chord', why: 'SE: R004 shows no continuation beyond member A at u 20. NW: estimate (D161). docs/sources.md, machinery passes 29 to 31.' };
 groups.push(gR112Ends);
 place(gR112Ends, 'mach.bg.pipe_r112_cap', 589.96, 141.309, 125.179, 0, { check: false, n: 2 });
+place(gR112Ends, 'mach.bg.pipe_r112_nw_end', 589.96, 141.309, 125.179, 0, { check: false, n: 3, note: 'NW end: cap, strap to the chord (D161)' });
 
 // 18. R004, the target plate (machinery pass 27; D138 ruling 1; docs/research/check4_target_plate.md W2, W3, W9).
 // Placed by world position reasoned from the plate (S001 p.110 lower, leaf 133) and the plan, not by frame position

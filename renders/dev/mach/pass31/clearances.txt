@@ -1,0 +1,88 @@
+frame line Y 149.556; strap foot (583.399, 150.617, 9.820) head (583.399, 149.701, 12.725); length 3.046 ft, 17.5 deg off vertical
+strap centre at shaft height 10.25: Y 150.481, 0.926 ft north of the shaft axis
+  strap  to hidden 24-in pulley at X 583.731 (disc r 1 ft, face 0.4 ft; not drawn): 0.078 ft
+  strap to hung shaft (Y 149.556, 10.25 ft, r 0.081): 0.749 ft
+  tab   to hung shaft (Y 149.556, 10.25 ft, r 0.081): 2.345 ft
+  lip   to hung shaft (Y 149.556, 10.25 ft, r 0.081): 2.611 ft
+  cap   to hung shaft (Y 149.556, 10.25 ft, r 0.081): 0.955 ft
+  strap to shaft west coupling (r 0.3): 0.913 ft
+  tab   to shaft west coupling (r 0.3): 2.286 ft
+  lip   to shaft west coupling (r 0.3): 2.538 ft
+  cap   to shaft west coupling (r 0.3): 0.991 ft
+  strap to shaft hanger rod x+5 side -1: 3.729 ft
+  tab   to shaft hanger rod x+5 side -1: 3.729 ft
+  lip   to shaft hanger rod x+5 side -1: 3.735 ft
+  cap   to shaft hanger rod x+5 side -1: 3.814 ft
+  strap to shaft hanger rod x+5 side +1: 3.717 ft
+  tab   to shaft hanger rod x+5 side +1: 3.718 ft
+  lip   to shaft hanger rod x+5 side +1: 3.731 ft
+  cap   to shaft hanger rod x+5 side +1: 3.760 ft
+  strap to shaft bearing box x+5: 3.422 ft
+  tab   to shaft bearing box x+5: 4.085 ft
+  lip   to shaft bearing box x+5: 4.241 ft
+  cap   to shaft bearing box x+5: 3.358 ft
+  strap to shaft clamp plate x+5: 3.279 ft
+  tab   to shaft clamp plate x+5: 3.279 ft
+  lip   to shaft clamp plate x+5: 3.289 ft
+  cap   to shaft clamp plate x+5: 4.402 ft
+  strap to shaft hanger rod x+15 side -1: 13.720 ft
+  tab   to shaft hanger rod x+15 side -1: 13.720 ft
+  lip   to shaft hanger rod x+15 side -1: 13.722 ft
+  cap   to shaft hanger rod x+15 side -1: 13.609 ft
+  strap to shaft hanger rod x+15 side +1: 13.717 ft
+  tab   to shaft hanger rod x+15 side +1: 13.717 ft
+  lip   to shaft hanger rod x+15 side +1: 13.721 ft
+  cap   to shaft hanger rod x+15 side +1: 13.593 ft
+  strap to shaft bearing box x+15: 13.345 ft
+  tab   to shaft bearing box x+15: 13.540 ft
+  lip   to shaft bearing box x+15: 13.590 ft
+  cap   to shaft bearing box x+15: 13.189 ft
+  strap to shaft clamp plate x+15: 13.277 ft
+  tab   to shaft clamp plate x+15: 13.277 ft
+  lip   to shaft clamp plate x+15: 13.279 ft
+  cap   to shaft clamp plate x+15: 13.490 ft
+  strap to drop cord dress.cord05 (584, 153.5) state AB: 2.731 ft
+  tab   to drop cord dress.cord05 (584, 153.5) state AB: 3.639 ft
+  lip   to drop cord dress.cord05 (584, 153.5) state AB: 3.645 ft
+  cap   to drop cord dress.cord05 (584, 153.5) state AB: 2.342 ft
+  strap to drop cord dress.cord10 (581.5, 149.5) state B: 1.703 ft
+  tab   to drop cord dress.cord10 (581.5, 149.5) state B: 1.709 ft
+  lip   to drop cord dress.cord10 (581.5, 149.5) state B: 1.750 ft
+  cap   to drop cord dress.cord10 (581.5, 149.5) state B: 1.745 ft
+  strap to lattice run Y 143.0 z 11.0 (3.0 in): 6.719 ft
+  tab   to lattice run Y 143.0 z 11.0 (3.0 in): 6.719 ft
+  lip   to lattice run Y 143.0 z 11.0 (3.0 in): 6.677 ft
+  cap   to lattice run Y 143.0 z 11.0 (3.0 in): 7.381 ft
+  strap to lattice run Y 145.0 z 10.6 (1.25 in): 4.999 ft
+  tab   to lattice run Y 145.0 z 10.6 (1.25 in): 5.036 ft
+  lip   to lattice run Y 145.0 z 10.6 (1.25 in): 5.046 ft
+  cap   to lattice run Y 145.0 z 10.6 (1.25 in): 5.419 ft
+  strap to lattice run Y 146.5 z 11.2 (2.0 in): 3.358 ft
+  tab   to lattice run Y 146.5 z 11.2 (2.0 in): 3.393 ft
+  lip   to lattice run Y 146.5 z 11.2 (2.0 in): 3.413 ft
+  cap   to lattice run Y 146.5 z 11.2 (2.0 in): 4.106 ft
+  strap to lattice run Y 155.0 z 10.7 (1.25 in): 4.347 ft
+  tab   to lattice run Y 155.0 z 10.7 (1.25 in): 5.550 ft
+  lip   to lattice run Y 155.0 z 10.7 (1.25 in): 5.634 ft
+  cap   to lattice run Y 155.0 z 10.7 (1.25 in): 3.990 ft
+  strap to lattice run Y 156.5 z 11.1 (3.0 in): 5.821 ft
+  tab   to lattice run Y 156.5 z 11.1 (3.0 in): 6.791 ft
+  lip   to lattice run Y 156.5 z 11.1 (3.0 in): 6.840 ft
+  cap   to lattice run Y 156.5 z 11.1 (3.0 in): 5.466 ft
+  strap to lattice run Y 157.5 z 10.6 (2.0 in): 6.774 ft
+  tab   to lattice run Y 157.5 z 10.6 (2.0 in): 7.931 ft
+  lip   to lattice run Y 157.5 z 10.6 (2.0 in): 7.987 ft
+  cap   to lattice run Y 157.5 z 10.6 (2.0 in): 6.387 ft
+  strap to lattice hanger bar X 586.231: 2.678 ft
+  tab   to lattice hanger bar X 586.231: 2.678 ft
+  lip   to lattice hanger bar X 586.231: 2.691 ft
+  cap   to lattice hanger bar X 586.231: 3.894 ft
+  strap to lattice hanger bar X 596.231: 12.678 ft
+  tab   to lattice hanger bar X 596.231: 12.678 ft
+  lip   to lattice hanger bar X 596.231: 12.681 ft
+  cap   to lattice hanger bar X 596.231: 12.873 ft
+  strap to chord north edge (underside / top): 0.023 / 0.234 ft (axis distance minus half-thickness)
+  tab   to chord north edge (underside / top): 0.023 / 0.023 ft (axis distance minus half-thickness)
+  lip   to chord north edge (underside / top): 0.253 / 0.023 ft (axis distance minus half-thickness)
+  cap   to chord north edge (underside / top): 3.309 / 3.549 ft (axis distance minus half-thickness)
+lamps within 6 ft in plan in the layouts: listed above (none if no line)
