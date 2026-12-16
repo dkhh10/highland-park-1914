@@ -73,7 +73,7 @@ import probesRaw from "../../../assets/light/shop_se.probes.json";
 import lightingRaw from "../../lighting/shop_se.json";
 import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
-import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
+import { planarFloorUVTransform, validateLightmapMeta, type HazeSpec, type LightmapMeta } from "../lighting/lightmap";
 import { decodeProbeSHHalfs, packSH, sampleAmbientCube, SH_IRRADIANCE_BAND, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { decodeLineProbes, packFaces, sampleLineProbes, type LineProbeGrid, type LineProbeRecord } from "../lighting/lineProbes";
 import { inRoomBox, roomSkyWeight, type RoomLightData } from "./roomLight";
@@ -182,7 +182,7 @@ const LINE_PROBE_BLEND = (() => {
 export const LIGHTING = lightingRaw as unknown as {
   bakes?: { id: string }[];
   lamps: { asset: string; power_rel: number; bulbRadiance_rel: number; color_linear: RGB; on: boolean };
-  haze: LightmapMeta["haze"] & { perCamera?: Record<string, { densityScale: number }> };
+  haze: HazeSpec & { perCamera?: Record<string, { densityScale: number }> };
   flash: { unitPower_rel: number; offset_m: [number, number, number]; perCamera: Record<string, { flash: boolean }>; rule: { charge: number }; default?: { strength: number } };
   /** Optional (read defensively): the near-field key light. */
   glassView: GlassViewData;
