@@ -1147,6 +1147,101 @@ place(gR004Pipes, 'mach.bg.pipe_drop', 588.9, 157.5, 0, 0, { check: false, note:
   place(gR004Pipes, 'mach.bg.pipe_column', cx, 141.5, 0, 0, { check: false, note: 'left column of R004 (plate x 0.155-0.19); pipe 0.7 ft north of the column axis' });
 }
 
+// 19. Standing runs on the piston benches (machinery pass 32; QA round 16 N3: R110 "tidy pale blocks and boxes on a
+// clean bench", R111 "sparse bench with a few pale objects", R112 "tidy bench with a few blocks"). The baked standing
+// clusters of section 8 (prop.bg.wip.piston_rod_block) have eight-sided, hard-edged pistons that render as blocks,
+// and their file is in the background bake (its hash is checked), so it cannot be rebuilt. On every piston bench:
+// (a) each such cluster is taken out (its id stays a gap, so no other id, and no baked placement's lightmap entry,
+//     moves) and two runs of the new round, smooth-shaded prop.bg.wip.pr_stand stand in its place, along its axis;
+// (b) the free bench top between the loads of sections 8 and 12 is filled with more runs, in four lanes along the
+//     bench, each run seeded (end for end, +-7 deg, a little off its lane, gaps from touching to 0.3 ft, now and then
+//     an empty stretch). R110 (S001 p.105) shows the assemblies standing on their crowns in runs along the bench on
+//     both sides of the slide, skirts almost touching, from the near end to the far end of the visible top; R112
+//     (S001 p.107 lower) a packed mass of open big-end eyes at the near end. Counts and places are seeded estimates.
+// No run may overlap (plan boxes of the manifest footprints, rotated, 0.02 ft apart) any other bench-top piece of
+// either layer, the work-slide (its trough is 0.82-0.98 ft over the top, the runs 0.87 ft high), or leave the band
+// |local Y| <= STAND_BAND (the men's work pieces lie at |Y| 1.65-1.85 ft, their hands over them; vises at the edges).
+// Runs stand at the bench top (BENCH_TOP), so none floats or sinks. Both layers' bench benches come from section 8's
+// pistonBenches; a run takes its bench's state (AB benches: bench_stand; State B benches: bench_stand_nb). Fetched
+// after the first view and probe-lit (world/src/background.ts BG_LATE_ASSETS).
+const STAND_WHY = 'R110 (S001 p.105, "South bench, looking east"; plate crop of world/cameras/R110.json): piston-and-rod assemblies standing on their crowns, rods up and leaning, skirts almost touching, in runs along the bench on both sides of the slide over the whole visible top; R112 (S001 p.107 lower): a packed mass of open big-end eyes at the near end; R111 (S001 p.107 upper): parts crowding the top. The pieces are those of S001 pp.105-109 (Model T piston 3.75 in, S001 p.18; drop-forged rod, S001 p.197). Runs replace the baked standing clusters of section 8, whose eight-sided pistons render as blocks (machinery pass 32). Number, places and turns are seeded estimates (make_background.ts section 19).';
+const gStand: Group = { id: 'bench_stand', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'AB', what: 'runs of piston-and-rod assemblies standing on their crowns (prop.bg.wip.pr_stand) on the piston-and-rod benches of both states, in place of the standing clusters of section 8 and between the other loads (machinery pass 32)', why: `${STAND_WHY} Both states, as bench_load_ab (S001 p.105: the same work at the same benches in 1913). Estimate, low.` };
+const gStandNB: Group = { ...gStand, id: 'bench_stand_nb', state: 'B', what: 'the runs of bench_stand on the State B benches of far_piston_bench_north', why: `${STAND_WHY} State B, as the benches they stand on. Estimate, low.` };
+groups.push(gStand, gStandNB);
+{
+  const STAND = 'prop.bg.wip.pr_stand', BLOCK = 'prop.bg.wip.piston_rod_block';
+  const STAND_BAND = 1.6, STAND_END = 6.85, GAP = 0.02, HAND_CLEAR = 0.45;
+  const WORK_PIECES = ['prop.bg.wip.rod_parts', 'prop.bg.wip.piston_rod'];
+  const benchTop = (p: { at: P }, b: { at: P }) => Math.abs(p.at.X - b.at.X) <= 7.2 && Math.abs(p.at.Y - b.at.Y) <= 2.6 && Math.abs((p.at.Z ?? 0) - BENCH_TOP) < 0.05;
+  // plan rectangles of the manifest footprints, turned with the piece (oriented, not the axis-aligned box of fp():
+  // the loads of section 8 are turned up to 20 deg and their axis-aligned boxes cover most of the free top)
+  interface Rect { c: [number, number][]; x0: number; x1: number; y0: number; y1: number }
+  const rect = (asset: string, X: number, Y: number, rotZ: number, grow = 0): Rect => {
+    const f0 = man.get(asset)?.footprint_ft as number[] | undefined;
+    if (!f0) throw new Error(`section 19: no footprint for ${asset}`);
+    const f = [f0[0] - grow, f0[1] + grow, f0[2] - grow, f0[3] + grow];
+    const c = [[f[0], f[2]], [f[1], f[2]], [f[1], f[3]], [f[0], f[3]]].map(([x, y]) => { const q = rot(x, y, rotZ); return [X + q.x, Y + q.y] as [number, number]; });
+    return { c, x0: Math.min(...c.map((v) => v[0])), x1: Math.max(...c.map((v) => v[0])), y0: Math.min(...c.map((v) => v[1])), y1: Math.max(...c.map((v) => v[1])) };
+  };
+  // separating-axis test of two convex quads, with GAP of clearance
+  const overlaps = (a: Rect, b: Rect) => {
+    for (const q of [a.c, b.c]) for (let i = 0; i < 4; i++) {
+      const [x0, y0] = q[i], [x1, y1] = q[(i + 1) % 4];
+      const l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l, ny = (x1 - x0) / l;
+      const pa = a.c.map((v) => v[0] * nx + v[1] * ny), pb = b.c.map((v) => v[0] * nx + v[1] * ny);
+      if (Math.max(...pa) + GAP <= Math.min(...pb) || Math.max(...pb) + GAP <= Math.min(...pa)) return false;
+    }
+    return true;
+  };
+  const removed = new Set<string>();
+  for (const b of pistonBenches) {
+    const g = b.state === 'B' ? gStandNB : gStand;
+    const h = (k: number, salt: number) => hash01(Math.round(b.at.X * 10), Math.round(b.at.Y * 10), k * 37 + salt + 9100);
+    const onTop = [...placements, ...farPl].filter((p) => p !== b && benchTop(p, b) && p.asset !== STAND);
+    const blocks = onTop.filter((p) => p.asset === BLOCK);
+    for (const p of blocks) removed.add((p as Placement).id);
+    // the men's work pieces (the piece at each man's hands, sections 1, 7 and 12) keep HAND_CLEAR all round, so no run
+    // stands under a hand or a forearm reaching to it
+    const taken: Rect[] = onTop.filter((p) => p.asset !== BLOCK).map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
+    let n = 0;
+    const fits = (bx: Rect) => bx.y0 >= b.at.Y - STAND_BAND && bx.y1 <= b.at.Y + STAND_BAND && bx.x0 >= b.at.X - STAND_END && bx.x1 <= b.at.X + STAND_END && !taken.some((t) => overlaps(bx, t));
+    const put = (X: number, Y: number, rotZ: number, why: string) => {
+      const bx = rect(STAND, X, Y, rotZ);
+      if (!fits(bx)) return false;
+      taken.push(bx);
+      n++;
+      place(g, STAND, X, Y, rotZ, BENCH_TOP, { check: false, note: `on ${b.id}, run ${n} (seeded): ${why}` });
+      return true;
+    };
+    // (a) two runs where each standing cluster stood, along its axis (one may not fit beside a neighbour: then it is left out)
+    blocks.forEach((p, i) => {
+      for (const s of [-1, 1]) {
+        const a = (p.rotZ * Math.PI) / 180;
+        const off = 0.66 + h(i * 2 + (s > 0 ? 1 : 0), 1) * 0.06;
+        const rz = p.rotZ + (h(i * 2 + (s > 0 ? 1 : 0), 2) < 0.5 ? 0 : 180) + (h(i * 2 + (s > 0 ? 1 : 0), 3) - 0.5) * 16;
+        put(p.at.X + s * off * Math.cos(a), p.at.Y + s * off * Math.sin(a), rz, `in place of the standing cluster ${(p as Placement).id}`);
+      }
+    });
+    // (b) the free top, four lanes along the bench, west to east
+    // (the run's footprint is not centred on its origin, so each try steps the run across its lane until it fits)
+    for (const [li, lane] of [-1.12, -0.3, 0.3, 1.12].entries()) {
+      let x = -STAND_END + 0.66 + h(li, 4) * 0.3, k = 0, after = false;
+      while (x < STAND_END - 0.6 && k < 400) {
+        k++;
+        // now and then an empty stretch after a run (drawn only after a run, so a blocked stretch does not also skip)
+        if (after && h(li * 100 + k, 5) < 0.12) { x += 0.4 + h(li * 100 + k, 6) * 0.8; after = false; continue; }
+        const rz = (h(li * 100 + k, 7) < 0.5 ? 0 : 180) + (h(li * 100 + k, 8) - 0.5) * 14;
+        const y0 = lane + (h(li * 100 + k, 9) - 0.5) * 0.12;
+        const ok = [0, -0.05, 0.05, -0.1, 0.1, -0.15, 0.15, -0.2, 0.2].some((dy) => put(b.at.X + x, b.at.Y + y0 + dy, rz, `free top, lane ${li + 1}`));
+        x += ok ? 1.32 + h(li * 100 + k, 10) * 0.3 : 0.1;
+        after = ok;
+      }
+    }
+  }
+  // the standing clusters taken out leave their ids as gaps (the bake's per-placement entries are keyed by id)
+  for (let i = placements.length - 1; i >= 0; i--) if (removed.has(placements[i].id)) placements.splice(i, 1);
+}
+
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {
   const c = cam.position, t = cam.target;
