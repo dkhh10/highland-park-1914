@@ -1,0 +1,7 @@
+A built 401 gateOpened 2928 ready 2929 bodies,stages,fulllm,bglate
+    mach.bg.pipe_r112_drop.glb               start 3056 end 3070 after gate
+    mach.bg.pipe_r112_cap.glb                start 3056 end 3069 after gate
+B built 446 gateOpened 2401 ready 2402 bodies,stages,fulllm,bglate
+    mach.bg.pipe_r112_cap.glb                start 583 end 593 BEFORE gate
+    mach.bg.pipe_r112_nw_end.glb             start 653 end 658 BEFORE gate
+    prop.bg.wip.pr_stand.glb                 start 2525 end 2537 after gate
