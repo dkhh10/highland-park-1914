@@ -1,0 +1,273 @@
+{
+ "tool": "world/blender/diag_hair_r27.py",
+ "rows": [
+  {
+   "body": "b1",
+   "lod": 0,
+   "under": 76,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b1",
+   "lod": 1,
+   "under": 6,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b1",
+   "lod": 2,
+   "under": 11,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b2",
+   "lod": 0,
+   "under": 67,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b2",
+   "lod": 1,
+   "under": 6,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b2",
+   "lod": 2,
+   "under": 7,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b3",
+   "lod": 0,
+   "under": 93,
+   "outRest": 0,
+   "frames": 272,
+   "framesOut": 7,
+   "verticesOut": 2,
+   "worstFrame": {
+    "clip": "wait.h35",
+    "t": 4.267,
+    "out": 1,
+    "most_mm": 0.99,
+    "verts": [
+     8227
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 8227,
+     "most_mm": 0.99,
+     "rest_mm": 0.0
+    },
+    {
+     "v": 9011,
+     "most_mm": 0.33,
+     "rest_mm": 0.0
+    }
+   ]
+  },
+  {
+   "body": "b3",
+   "lod": 1,
+   "under": 4,
+   "outRest": 1,
+   "frames": 272,
+   "framesOut": 231,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "fasten.brace.bolt.h27",
+    "t": 9.6,
+    "out": 1,
+    "most_mm": 9.99,
+    "verts": [
+     110
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 110,
+     "most_mm": 9.99,
+     "rest_mm": 8.02
+    }
+   ]
+  },
+  {
+   "body": "b3",
+   "lod": 2,
+   "under": 5,
+   "outRest": 0,
+   "frames": 272,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b4",
+   "lod": 0,
+   "under": 63,
+   "outRest": 0,
+   "frames": 267,
+   "framesOut": 5,
+   "verticesOut": 5,
+   "worstFrame": {
+    "clip": "place.heavy_part.unload.h35",
+    "t": 5.0,
+    "out": 4,
+    "most_mm": 1.5,
+    "verts": [
+     8577,
+     8988,
+     9004,
+     9029
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 9004,
+     "most_mm": 1.5,
+     "rest_mm": 0.0
+    },
+    {
+     "v": 9029,
+     "most_mm": 0.99,
+     "rest_mm": 0.0
+    },
+    {
+     "v": 8988,
+     "most_mm": 0.31,
+     "rest_mm": 0.0
+    },
+    {
+     "v": 8578,
+     "most_mm": 0.03,
+     "rest_mm": 0.0
+    },
+    {
+     "v": 8577,
+     "most_mm": 0.01,
+     "rest_mm": 0.0
+    }
+   ]
+  },
+  {
+   "body": "b4",
+   "lod": 1,
+   "under": 4,
+   "outRest": 1,
+   "frames": 267,
+   "framesOut": 261,
+   "verticesOut": 1,
+   "worstFrame": {
+    "clip": "place.small_part.magnet.h35",
+    "t": 1.257,
+    "out": 1,
+    "most_mm": 9.96,
+    "verts": [
+     138
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 138,
+     "most_mm": 9.96,
+     "rest_mm": 5.77
+    }
+   ]
+  },
+  {
+   "body": "b4",
+   "lod": 2,
+   "under": 6,
+   "outRest": 0,
+   "frames": 267,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b5",
+   "lod": 0,
+   "under": 86,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 4,
+   "verticesOut": 2,
+   "worstFrame": {
+    "clip": "wait.h35",
+    "t": 12.8,
+    "out": 1,
+    "most_mm": 5.38,
+    "verts": [
+     9023
+    ]
+   },
+   "worstVertices": [
+    {
+     "v": 9023,
+     "most_mm": 5.38,
+     "rest_mm": 0.0
+    },
+    {
+     "v": 8393,
+     "most_mm": 0.72,
+     "rest_mm": 0.0
+    }
+   ]
+  },
+  {
+   "body": "b5",
+   "lod": 1,
+   "under": 4,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  },
+  {
+   "body": "b5",
+   "lod": 2,
+   "under": 7,
+   "outRest": 0,
+   "frames": 268,
+   "framesOut": 0,
+   "verticesOut": 0,
+   "worstFrame": {},
+   "worstVertices": []
+  }
+ ]
+}

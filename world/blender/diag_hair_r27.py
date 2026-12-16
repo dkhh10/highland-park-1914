@@ -18,6 +18,8 @@ mm) and the worst vertices; writes everything as JSON.
         [--any-side]       crowd r28: cover and through tests take either side of a shell triangle (the R111/R112
                            cap speck, b4 lod0 v8381, lies under the shell's rim where the outward ray meets its outer
                            side; the one-sided tests never listed it)
+        [--shell-only]     crowd r30: test against the hair shell's triangles only (layer 1), not every hair-region
+                           triangle of the body piece
 
 A diagnostic: never part of a score. Uses the build's arrays and clip code, not the shipped glbs.
 """
@@ -84,6 +86,11 @@ def main():
             V, F, P, REG = np.asarray(arr["V"]), np.asarray(arr["F"]), np.asarray(arr["PIECE"]), np.asarray(arr["REG"])
             body = P == cr.PC["body"]
             hairf = F[(body & (REG == cr.R["hair"]))[F].all(axis=1)]
+            if "--shell-only" in argv:
+                # crowd r30: the hair shell's own triangles (layer 1) only; b2 lod0 also carries one isolated hair-region
+                # triangle of main's kept skin (layer 0, 94 to 128 mm edges, inside the back of the skull, on main as
+                # well), which the default test counts as hair
+                hairf = F[(body & (REG == cr.R["hair"]) & (np.asarray(arr["LAYER"]) == 1))[F].all(axis=1)]
             scalp = np.where(body & (REG == cr.R["skin_head"]))[0]
             if not len(hairf):
                 print("hair %s lod%d: no hair shell" % (bid, lod))

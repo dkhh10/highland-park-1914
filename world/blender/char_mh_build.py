@@ -981,9 +981,10 @@ def _headwear_clear(sk, pcs, V, N, F, REG, PCE, hs, rounds=4):
     return pcs
 
 
-def _hair_shell(sk, J, V, N, F, Wf, REG):
+def _hair_shell(sk, J, V, N, F, Wf, REG, dense=None):
     """Hair as a thin shell over the scalp, clipped at the zero line of hair_field (a smooth
-    curve across the triangles, not a staircase of them) and tapered to the scalp at its edge."""
+    curve across the triangles, not a staircase of them) and tapered to the scalp at its edge.
+    dense (crowd r30, lod0): the base mesh (V, T); the shell is refined onto it (_r30_shell_refine)."""
     s = sk.H / 1.7
     R = cr.R
     c = hair_field(V, J, sk.bt["id"], sk.H)
@@ -1027,9 +1028,144 @@ def _hair_shell(sk, J, V, N, F, Wf, REG):
     if not out:
         return None
     P, Nn, C = np.array(P), np.array(Nn), np.array(C)
+    Wd = np.array(Wd)
+    Ns = None
+    if dense is not None and R30_SHELL:
+        P, Nn, Ns, C, Wd, out = _r30_shell_refine(sk, P, Nn, C, Wd, out, dense)
     u = np.clip(C / (0.014 * s), 0.0, 1.0)
     thick = 0.0006 + 0.0040 * s * u * u * (3 - 2 * u)     # cropped hair, about 4 mm, feathered to the scalp
-    return _part(P + Nn * thick[:, None], out, np.array(Wd), R["hair"])
+    hs = _part(P + Nn * thick[:, None], out, Wd, R["hair"])
+    if Ns is not None:
+        # crowd r30: shading normals of the shell from the head's own round surface (the dense MakeHuman skin), not
+        # from the shell's few large faces, blended back to the face normals at the feathered edge
+        w = np.clip(C / (0.006 * s), 0.0, 1.0)[:, None]
+        n = Ns * w + hs["N"] * (1 - w)
+        hs["N"] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    return hs
+
+
+# crowd r30 (QA round 16 W02 "blocky head"; the coordinator's brief: the hair shell under the cap reads as a wedge of
+# three or four flat facets). Cause: the shell is cut from main's decimated skin, whose scalp _head_free lets collapse
+# first (freedom 1.0 under the hair), so on lod0 a few shell triangles reach 8 to 14 cm (b5: median edge 10.7 mm, p90
+# 84 mm, max 144 mm) and lie on chords up to about 3 cm inside the round skull; their vertex normals are near their face
+# normals, so each reads as a flat plate. On lod0 only, the shell's longest edges are bisected (conforming: both
+# triangles of an inner edge) while the longest is over R30_SHELL_EDGE_M or until R30_SHELL_ADD triangles are added;
+# each new vertex goes from the chord's midpoint outwards along the chord's normal onto the dense MakeHuman skin (full
+# at a hair field of 6 mm and more, none on the feathered edge, which stays on main's scalp; never inwards); the shell's
+# offset directions stay main's, its SHADING normals come from the dense surface. lod1 and lod2 are unchanged. HP_CHAR_SHELL_R30=0 restores main's shell. Estimates:
+# the 22 mm edge (about a third of a 3 m view's 6 cm facet; the shell's small triangles at the hair line are 5 to 15 mm)
+# and the 300 triangles (the coordinator's limit per body).
+R30_SHELL = os.environ.get("HP_CHAR_SHELL_R30") != "0"
+R30_SHELL_EDGE_M = 0.022      # m at H 1.7
+R30_SHELL_ADD = 300           # triangles per body, lod0
+R30_SHELL_REACH_M = 0.035     # m at H 1.7: farthest outward move of a new vertex (the chords lie up to about 3 cm in)
+
+
+_R30_DENSE = {}
+
+
+def _r30_dense(dense):
+    """BVH and vertex normals of the dense skin (the base's V and triangles T), built once per base."""
+    k = id(dense)
+    if k not in _R30_DENSE:
+        Vd = np.asarray(dense["V"], dtype=np.float64)
+        Td = np.asarray(dense["T"], dtype=np.int64).reshape(-1, 3)
+        _R30_DENSE[k] = (BVHTree.FromPolygons([tuple(v) for v in Vd], [tuple(int(i) for i in t) for t in Td]),
+                         cr.vertex_normals(Vd, Td), Vd, Td)
+    return _R30_DENSE[k]
+
+
+def _r30_onto_dense(dense, p):
+    """Nearest point of the dense skin to p and its interpolated vertex normal (barycentric in the hit triangle)."""
+    bvh, Nd, Vd, Td = _r30_dense(dense)
+    q, fn, fi, _ = bvh.find_nearest(Vector(p))
+    if q is None:
+        return np.asarray(p, dtype=np.float64), None
+    a, b_, c = (Vd[i] for i in Td[fi])
+    v0, v1, v2 = b_ - a, c - a, np.asarray(q) - a
+    d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
+    den = d00 * d11 - d01 * d01
+    if abs(den) < 1e-18:
+        n = np.asarray(fn)
+    else:
+        bv = (d11 * d20 - d01 * d21) / den
+        bw = (d00 * d21 - d01 * d20) / den
+        bu = 1.0 - bv - bw
+        n = bu * Nd[Td[fi][0]] + bv * Nd[Td[fi][1]] + bw * Nd[Td[fi][2]]
+    return np.asarray(q, dtype=np.float64), n / max(np.linalg.norm(n), 1e-12)
+
+
+def _r30_shell_refine(sk, P, Nn, C, Wd, tris, dense):
+    """Longest-edge bisection of the hair shell (lod0) with the new vertices on the dense skin; see R30_SHELL."""
+    s = sk.H / 1.7
+    P, Nn, C, Wd = [np.asarray(x, dtype=np.float64) for x in (P, Nn, C, Wd)]
+    P, Nn, C, Wd = list(P), list(Nn), list(C), list(Wd)
+    T = [tuple(int(i) for i in t) for t in tris]
+    emax = R30_SHELL_EDGE_M * s
+    n0 = len(T)
+
+    def elen(a, b_):
+        return float(np.linalg.norm(P[a] - P[b_]))
+
+    def longest(t):
+        es = [(elen(t[k], t[(k + 1) % 3]), k) for k in range(3)]
+        return max(es)
+
+    while len(T) - n0 < R30_SHELL_ADD:
+        best, bi, bk = 0.0, -1, -1
+        for i, t in enumerate(T):
+            L, k = longest(t)
+            if L > best:
+                best, bi, bk = L, i, k
+        if best <= emax:
+            break
+        a, b_ = T[bi][bk], T[bi][(bk + 1) % 3]
+        # the other triangle on edge (a, b): bisected too (conforming); it may need its own longest edge first, which
+        # the loop reaches by length order (a longer edge is split before)
+        mates = [j for j, t in enumerate(T) if j != bi and a in t and b_ in t]
+        if len(T) - n0 + 1 + len(mates) > R30_SHELL_ADD:
+            break
+        m = 0.5 * (P[a] + P[b_])
+        cm = 0.5 * (C[a] + C[b_])
+        w = float(np.clip(cm / (0.006 * s), 0.0, 1.0))
+        nm = 0.5 * (Nn[a] + Nn[b_])
+        nm = nm / max(np.linalg.norm(nm), 1e-12)
+        # outward only, along the chord's normal: where the dense skin lies under the chord (a hollow, the nape) or no
+        # dense skin is met within R30_SHELL_REACH_M, the new vertex stays on the chord, so the refined shell never
+        # passes under main's shell. (First build, nearest point instead: b2 lod0 two scalp vertices 2.3 to 2.9 mm out
+        # at rest; the nearest dense point can lie sideways, on the ear or the neck.)
+        hit = _r30_dense(dense)[0].ray_cast(Vector(m), Vector(nm), R30_SHELL_REACH_M * s) if w > 0 else (None,)
+        if hit[0] is not None:
+            m = m + (np.asarray(hit[0], dtype=np.float64) - m) * w
+        # the offset direction stays the chord's (its shading normal comes from the dense skin below)
+        k = len(P)
+        P.append(m)
+        Nn.append(nm)
+        C.append(cm)
+        Wd.append(0.5 * (Wd[a] + Wd[b_]))
+        new = []
+        for j in [bi] + mates:
+            t = T[j]
+            # keep the winding: replace b by k in one half, a by k in the other
+            new.append((j, tuple(k if v == b_ else v for v in t), tuple(k if v == a else v for v in t)))
+        for j, t1, t2 in new:
+            T[j] = t1
+            T.append(t2)
+    # every vertex inside the hair takes the dense surface's normal as its SHADING normal (Ns). The offset direction
+    # (Nn) of main's vertices is kept: offsetting them along the dense normal moved the shell under main's shell on
+    # b2 (second build: two scalp vertices 2.3 to 2.8 mm out at rest, D157 scan)
+    Ns = [n.copy() for n in Nn]
+    for i in range(len(P)):
+        w = float(np.clip(C[i] / (0.006 * s), 0.0, 1.0))
+        if w <= 0:
+            continue
+        _, nq = _r30_onto_dense(dense, P[i])
+        if nq is not None:
+            n = Nn[i] * (1 - w) + nq * w
+            Ns[i] = n / max(np.linalg.norm(n), 1e-12)
+    print("r30 shell %s: %d -> %d triangles (edge limit %.1f mm), longest edge left %.1f mm"
+          % (sk.bt["id"], n0, len(T), 1000 * emax, 1000 * max(longest(t)[0] for t in T)), flush=True)
+    return np.array(P), np.array(Nn), np.array(Ns), np.array(C), np.array(Wd), T
 
 
 BROW = {"b1": (1.0, 0.0), "b2": (0.8, 0.002), "b3": (1.15, -0.002), "b4": (1.35, -0.003), "b5": (0.9, 0.001)}
@@ -2190,7 +2326,7 @@ def body_arrays(sk, lod):
           % (sk.bt["id"], lod, len(F), target, len(pcs["F"]), gtris))
     Jb, Wb = _top4(Wf)
     parts = [dict(V=V, F=F, N=N, J=Jb, W=Wb, REG=REG, PIECE=PCE, LAYER=np.zeros(len(V), dtype=np.int64))]
-    hs = _hair_shell(sk, b["J"], V, N, F, Wf, REG)
+    hs = _hair_shell(sk, b["J"], V, N, F, Wf, REG, dense=b if lod == 0 else None)
     if hs is not None:
         parts.append(hs)
         if lod > 0 and R27_SCALP_FOLLOW:

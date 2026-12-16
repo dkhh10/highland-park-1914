@@ -1,0 +1,10 @@
+char.worker.b1.glb 2322524 -> 2328252 B; _lod0 12965->13265 differs; _lod1 4484->4484 identical; _lod2 1474->1474 identical
+char.worker.b1.far.glb 27212 -> 27212 B; .far 1474->1474 identical
+char.worker.b2.glb 2280096 -> 2285392 B; _lod0 12990->13294 differs; _lod1 4480->4480 identical; _lod2 1452->1452 identical
+char.worker.b2.far.glb 25784 -> 25784 B; .far 1452->1452 identical
+char.worker.b3.glb 2334696 -> 2340088 B; _lod0 12993->13293 differs; _lod1 4478->4478 identical; _lod2 1446->1446 identical
+char.worker.b3.far.glb 26260 -> 26260 B; .far 1446->1446 identical
+char.worker.b4.glb 2322764 -> 2328280 B; _lod0 12932->13232 differs; _lod1 4475->4475 identical; _lod2 1444->1444 identical
+char.worker.b4.far.glb 26308 -> 26308 B; .far 1444->1444 identical
+char.worker.b5.glb 2348816 -> 2354220 B; _lod0 12955->13255 differs; _lod1 4476->4476 identical; _lod2 1448->1448 identical
+char.worker.b5.far.glb 26152 -> 26152 B; .far 1448->1448 identical

@@ -1427,10 +1427,11 @@ def _subdiv_sculpt(V, T, field_fn, levels=2):
     return P + N0 * disp[:, None], Th, disp, extra
 
 
-def bake_textures(out_dir=None, dev=None):
+def bake_textures(out_dir=None, dev=None, write=True):
     """The shared skin textures from the reference (lod0 layout): the packed tile and the eight albedo tiles. Writes
     assets/char/tex/tex.char.skin.packed.webp, tex.char.skin.albedo.webp and files.skin in tex.char.atlas.json;
-    returns the meta dict."""
+    returns the meta dict. write=False (crowd r30, for world/blender/check_face_registration.py): nothing is written;
+    returns dict(feat=the painted feature layers, albedo=the albedo tiles, linear, before encoding)."""
     import char_mh_build as cmb
     import gen_char_faces as gf
     t0 = time.time()
@@ -1566,6 +1567,8 @@ def bake_textures(out_dir=None, dev=None):
         alb = _dilate(alb, mask, 12)
         tiles.append(alb)
     albedo = np.concatenate(tiles, axis=0)
+    if not write:
+        return dict(feat=feat, albedo=albedo)
     return _write(pk, albedo, ref, time.time() - t0, dev, feat)
 
 
