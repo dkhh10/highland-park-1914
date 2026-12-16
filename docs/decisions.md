@@ -7071,3 +7071,48 @@ moving; disclosed to Dennis, who may overrule.
 4. Historian question, not lighting: why the plates' near men
    do not clip (flash distance and type, powder dose, shirt
    tones) in the sources we hold. No download without Dennis.
+
+## D173: historian flash r18 merged; rulings on K1 to K7 (2026-12-16)
+
+Source: `docs/research/flash_practice_r18.md` (historian, branch
+`hist-flash-r18`, merged as docs only), new S364, additions to
+S332 and S338. Checks on `main` after the merge, mine: check 1
+82.4 at the fitted pace, check 3 99.7, check 7 100, leakage 0
+(scratch run with `--skip-ui`; the 47.0 overall it prints is an
+artefact of the skipped checks, not a score).
+
+**Findings I accept.** The plates' nearest light garments are not
+dark: they sit near the print's top tone but keep their folds
+(R111 median 0.92 of the photo's top). Our render is at the top
+and flat. The gap is lost modulation more than level. No single
+sourced input closes it; lamp height, lamp side, shirt tone and
+dose placement each close part within their sourced ranges, and
+the negative's form past the straight line (Mees, S332: a
+gradual over-exposure period, "no blocked up masses of silver")
+is not what our hard maximum density does. This is a judging
+comparison only (D082); no input moves because of it.
+
+**Rulings.**
+1. K1 (ceiling 10 ft estimate against Chapman's "approximately
+   14 ft") stays with D155 and the page-image download already
+   asked of Dennis. `pan.height_m` is not changed until then.
+2. K2 (shirt albedo 0.85 inferred by light pass 34 against the
+   palette's 0.58 and the clothing clamp) is an internal
+   inconsistency of ours, not a source question. It goes to
+   lighting pass 35: find which look the R111 near man gets, read
+   the shader path for clothing albedo, and say which figure is
+   wrong. No change to any palette value before that.
+3. K3, K5: undetermined; carried as stated uncertainty in any
+   R111 report. Not picked by effect on the render.
+4. K4: no change (the plates are dosed for the working row, as
+   the model already does).
+5. K6: neither reading (a) nor (b) is pursued by its effect on
+   the plate. The negative shoulder (proposal 9) is a sourced
+   form with no sourced width; it waits on S334's charts
+   (download request D6, Dennis's). The diffusing screen
+   (proposal 3) is not modelled: a period practice with no
+   number and no evidence it was used here.
+6. K7: noted; the draft readings it corrects are not reused.
+7. Download requests D6 (S334, NIST 1922 survey) and D7 (a
+   1912-14 mail-order catalogue, work-shirt pages) join the list
+   for Dennis. Nothing was downloaded.
