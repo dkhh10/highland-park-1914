@@ -1029,16 +1029,17 @@ def _hair_shell(sk, J, V, N, F, Wf, REG, dense=None):
         return None
     P, Nn, C = np.array(P), np.array(Nn), np.array(C)
     Wd = np.array(Wd)
+    Ns = None
     if dense is not None and R30_SHELL:
-        P, Nn, C, Wd, out = _r30_shell_refine(sk, P, Nn, C, Wd, out, dense)
+        P, Nn, Ns, C, Wd, out = _r30_shell_refine(sk, P, Nn, C, Wd, out, dense)
     u = np.clip(C / (0.014 * s), 0.0, 1.0)
     thick = 0.0006 + 0.0040 * s * u * u * (3 - 2 * u)     # cropped hair, about 4 mm, feathered to the scalp
     hs = _part(P + Nn * thick[:, None], out, Wd, R["hair"])
-    if dense is not None and R30_SHELL:
+    if Ns is not None:
         # crowd r30: shading normals of the shell from the head's own round surface (the dense MakeHuman skin), not
         # from the shell's few large faces, blended back to the face normals at the feathered edge
         w = np.clip(C / (0.006 * s), 0.0, 1.0)[:, None]
-        n = Nn * w + hs["N"] * (1 - w)
+        n = Ns * w + hs["N"] * (1 - w)
         hs["N"] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     return hs
 
@@ -1049,14 +1050,15 @@ def _hair_shell(sk, J, V, N, F, Wf, REG, dense=None):
 # 84 mm, max 144 mm) and lie on chords up to about 3 cm inside the round skull; their vertex normals are near their face
 # normals, so each reads as a flat plate. On lod0 only, the shell's longest edges are bisected (conforming: both
 # triangles of an inner edge) while the longest is over R30_SHELL_EDGE_M or until R30_SHELL_ADD triangles are added;
-# each new vertex goes from the chord's midpoint onto the dense MakeHuman skin (full at a hair field of 6 mm and more,
-# none on the feathered edge, which stays on main's scalp) and takes the dense surface's normal; the shell's normals
-# come from the dense surface too. lod1 and lod2 are unchanged. HP_CHAR_SHELL_R30=0 restores main's shell. Estimates:
+# each new vertex goes from the chord's midpoint outwards along the chord's normal onto the dense MakeHuman skin (full
+# at a hair field of 6 mm and more, none on the feathered edge, which stays on main's scalp; never inwards); the shell's
+# offset directions stay main's, its SHADING normals come from the dense surface. lod1 and lod2 are unchanged. HP_CHAR_SHELL_R30=0 restores main's shell. Estimates:
 # the 22 mm edge (about a third of a 3 m view's 6 cm facet; the shell's small triangles at the hair line are 5 to 15 mm)
 # and the 300 triangles (the coordinator's limit per body).
 R30_SHELL = os.environ.get("HP_CHAR_SHELL_R30") != "0"
 R30_SHELL_EDGE_M = 0.022      # m at H 1.7
 R30_SHELL_ADD = 300           # triangles per body, lod0
+R30_SHELL_REACH_M = 0.035     # m at H 1.7: farthest outward move of a new vertex (the chords lie up to about 3 cm in)
 
 
 _R30_DENSE = {}
@@ -1125,19 +1127,17 @@ def _r30_shell_refine(sk, P, Nn, C, Wd, tris, dense):
             break
         m = 0.5 * (P[a] + P[b_])
         cm = 0.5 * (C[a] + C[b_])
-        q, nq = _r30_onto_dense(dense, m)
         w = float(np.clip(cm / (0.006 * s), 0.0, 1.0))
         nm = 0.5 * (Nn[a] + Nn[b_])
         nm = nm / max(np.linalg.norm(nm), 1e-12)
-        if nq is not None:
-            # outward only: where the dense skin lies under the chord (a hollow, the nape), the new vertex stays on
-            # the chord, so the refined shell never passes under main's shell (the r27 scalp sink and the r21 scalp
-            # pull keep their clearance; first build: b2 lod0 two scalp vertices 2.3 to 2.9 mm out at rest)
-            if (q - m) @ nm < 0:
-                w = 0.0
-            m = m + (q - m) * w
-            nm = nm * (1 - w) + nq * w
-            nm = nm / max(np.linalg.norm(nm), 1e-12)
+        # outward only, along the chord's normal: where the dense skin lies under the chord (a hollow, the nape) or no
+        # dense skin is met within R30_SHELL_REACH_M, the new vertex stays on the chord, so the refined shell never
+        # passes under main's shell. (First build, nearest point instead: b2 lod0 two scalp vertices 2.3 to 2.9 mm out
+        # at rest; the nearest dense point can lie sideways, on the ear or the neck.)
+        hit = _r30_dense(dense)[0].ray_cast(Vector(m), Vector(nm), R30_SHELL_REACH_M * s) if w > 0 else (None,)
+        if hit[0] is not None:
+            m = m + (np.asarray(hit[0], dtype=np.float64) - m) * w
+        # the offset direction stays the chord's (its shading normal comes from the dense skin below)
         k = len(P)
         P.append(m)
         Nn.append(nm)
@@ -1151,8 +1151,10 @@ def _r30_shell_refine(sk, P, Nn, C, Wd, tris, dense):
         for j, t1, t2 in new:
             T[j] = t1
             T.append(t2)
-    # every vertex inside the hair takes the dense surface's normal (the shading normal; positions of main's vertices
-    # are kept)
+    # every vertex inside the hair takes the dense surface's normal as its SHADING normal (Ns). The offset direction
+    # (Nn) of main's vertices is kept: offsetting them along the dense normal moved the shell under main's shell on
+    # b2 (second build: two scalp vertices 2.3 to 2.8 mm out at rest, D157 scan)
+    Ns = [n.copy() for n in Nn]
     for i in range(len(P)):
         w = float(np.clip(C[i] / (0.006 * s), 0.0, 1.0))
         if w <= 0:
@@ -1160,10 +1162,10 @@ def _r30_shell_refine(sk, P, Nn, C, Wd, tris, dense):
         _, nq = _r30_onto_dense(dense, P[i])
         if nq is not None:
             n = Nn[i] * (1 - w) + nq * w
-            Nn[i] = n / max(np.linalg.norm(n), 1e-12)
+            Ns[i] = n / max(np.linalg.norm(n), 1e-12)
     print("r30 shell %s: %d -> %d triangles (edge limit %.1f mm), longest edge left %.1f mm"
           % (sk.bt["id"], n0, len(T), 1000 * emax, 1000 * max(longest(t)[0] for t in T)), flush=True)
-    return np.array(P), np.array(Nn), np.array(C), np.array(Wd), T
+    return np.array(P), np.array(Nn), np.array(Ns), np.array(C), np.array(Wd), T
 
 
 BROW = {"b1": (1.0, 0.0), "b2": (0.8, 0.002), "b3": (1.15, -0.002), "b4": (1.35, -0.003), "b5": (0.9, 0.001)}

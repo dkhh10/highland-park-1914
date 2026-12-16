@@ -1,5 +1,9 @@
 {
  "tool": "world/blender/check_face_registration.py",
+ "featuresFrom": {
+  "face": "made in this process (gen_char_faces.texture)",
+  "skin": "made in this process (char_head.bake_textures(write=False))"
+ },
  "tolMm": 4.0,
  "worstMm": 3.49,
  "worstPerFaceMm": {
@@ -13,11 +17,11 @@
  "webpSha256": "95e095fdc0450690db7f0747dbccd55e32fdd5812070a30ed3b4935ea2c24ffe",
  "skinWebpSha256": "f6c401e2dc3df31d77a37db60aa77c2a9e6e3b9c2f618318e80ac7fed4176f0a",
  "glbSha256": {
-  "b1": "b1648de611ad5720127e1087a29c3c038a01d1b179c82464cb8590bb22099c6b",
-  "b2": "2e8e35c735bf030d3c39424e372d5b9ad49ce050f94b7ad3ae8c12c5b580686c",
-  "b3": "71ac6f756a8c625d814a61082646b074685d45dc15ed99fdaec10735fad3ca9f",
-  "b4": "20a2283668ad9f40b42a5219c620291239dea79e9952ae21f7aef4a0909a14c0",
-  "b5": "7e3f8a58e703531ba339f5b6c7d20e83e548a33a75a46d3cd2c5145d047da820"
+  "b1": "ec1eb472607c25610682e45b9695525577596e16b416cc33fd3a9499fc4a799a",
+  "b2": "a5e75b0047d48558dd24d8d35e06bd46bc44be7929d8f7290969e220496bcaeb",
+  "b3": "f7ceb0dd9241a0b26b1fae8801a900852651cd13f50b940f1f6bd6608c9974d9",
+  "b4": "7a6cc0d3e7babbc3f9afe2ad183c3d87d2d47d9a12a8b20e7367f691572d2972",
+  "b5": "08b416646906b88b9a801e68947c1596c919c8d3704393e5c6ddaeef4d8d36fc"
  },
  "rows": [
   {

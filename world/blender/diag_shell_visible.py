@@ -160,8 +160,12 @@ def main():
                         big_px += a_px
                     vis_t = True
                 seen_t += vis_t
+            # the shell's centre on screen (pixels from the top left) and a head-sized radius, for crops
+            hc = X[np.unique(Fs)].mean(axis=0) - pos
+            hz = max(float(hc @ fwd), 0.05)
+            head_px = [round(W / 2 + float(hc @ right) / hz * f, 1), round(H / 2 - float(hc @ up) / hz * f, 1), round(0.16 / hz * f, 1)]
             rows.append(dict(id=m["id"], body=m["body"], headwear=wp[m["id"]]["headwear"], d=m["d"], shellTris=int(len(Fs)),
-                             trisSeen=seen_t, shellPx=round(float(px), 1), shows=bool(px > SHOW_PX),
+                             headPx=head_px, trisSeen=seen_t, shellPx=round(float(px), 1), shows=bool(px > SHOW_PX),
                              bigTriPx=round(float(big_px), 1), showsBig=bool(big_px > SHOW_PX)))
         nshow = sum(1 for r in rows if r["shows"])
         nbig = sum(1 for r in rows if r["showsBig"])
