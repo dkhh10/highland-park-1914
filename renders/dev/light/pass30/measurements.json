@@ -1,0 +1,30 @@
+{
+  "pass": "light pass 30, branch light-pass30 c15eac8b against main db12de83; every render photo1914 or colour, t 1800, seed 1, high tier, 1600 px wide (W02/W05 3840)",
+  "cause": "three r187 PCFShadowFilter: 5 hardware-compare taps on a Vogel disk rotated per screen pixel by interleaved gradient noise (no temporal resolve in this project), so every flash penumbra and partly self-shadowed terminator shows a fixed screen-space stipple. Not bias acne, not geometry or pose mismatch.",
+  "flashShadowR108": {
+    "lampPosition": [165.88, 2.438, -45.286], "spotAngle_deg": 68.38, "shadowCameraFov_deg": 136.76, "near_m": 0.3, "far_m": 40,
+    "mapSize": 2048, "depthTexture": "FloatType + DepthFormat (depth32float)", "pcfRadius_texels": 1.93, "bias": -0.0004, "normalBias_m": 0.02,
+    "nearestMen": [
+      {"id": "crowd.near.b1.1", "lampDist_m": 1.513, "offAxis_deg": 50.2, "texelOnAxis_mm": 2.39, "texelOffAxis_mm": 5.83, "constantBiasAsDepth_mm": 1.24, "castingMesh": "charworkerb1_lod0 (lod1, lod2 hidden)"},
+      {"id": "crowd.near.b2.1", "lampDist_m": 1.786, "offAxis_deg": 40.6, "texelOnAxis_mm": 3.34, "texelOffAxis_mm": 5.79, "constantBiasAsDepth_mm": 2.44},
+      {"id": "crowd.near.b5.0", "lampDist_m": 2.043, "offAxis_deg": 27.4, "texelOnAxis_mm": 4.47, "texelOffAxis_mm": 5.67, "constantBiasAsDepth_mm": 4.35}
+    ]
+  },
+  "pcfRadius_texels": {"R002": 3.57, "R003": 1.96, "R108": 1.93, "R110": 2.45, "R111": 1.24, "R112": 2.00},
+  "stippleR108FaceCrop": {
+    "crop": [20, 480, 150, 110], "measures": "meanAbsLaplacian = mean |4-neighbour Laplacian| of Rec.709 luma (0-255); alternatingShare = share of pixel triples (row and column) whose two differences both exceed 8 levels and change sign",
+    "colour": {"main": {"meanLuma": 109.24, "meanAbsLaplacian": 21.284, "alternatingShare": 0.0716}, "branch": {"meanLuma": 108.92, "meanAbsLaplacian": 14.163, "alternatingShare": 0.0245}, "flashShadowOff_branch": {"meanLuma": 139.97, "meanAbsLaplacian": 16.139, "alternatingShare": 0.0272}},
+    "photo1914": {"main": {"meanLuma": 38.36, "meanAbsLaplacian": 1.627, "alternatingShare": 0}, "branch": {"meanLuma": 38.18, "meanAbsLaplacian": 1.62, "alternatingShare": 0}}
+  },
+  "brimShadowPatchR108": {"crop": [40, 492, 70, 26], "meanLuma": {"main": 101.86, "branch": 101.42, "flashShadowOff": 167.04}},
+  "changedPixels_mainVsBranch": {
+    "photo1914": {"R001": [10, 0], "R002": [181121, 0], "R003": [33542, 0], "R004": [0, 0], "R108": [72636, 3], "R110": [104117, 26], "R111": [34688, 0], "R112": [49693, 0]},
+    "colour": {"R002": [464046, 26585], "R003": [84667, 1560], "R108": [148466, 7914], "R110": [146520, 8369], "R111": [65569, 3509], "R112": [109343, 5587]},
+    "colourWaypoints": {"W02": [8, 0], "W05": [13, 0]},
+    "format": "[pixels with any channel different, pixels differing by more than 8 levels]"
+  },
+  "countsSimPlayingR108LivePhotoFlash": {"main": {"passesPerFrame": "11/12", "renderTargetsPerFrame": "10/11", "drawCallsPerFrame": "515-518", "gpuTextures": 109}, "branch": {"passesPerFrame": "11/12", "renderTargetsPerFrame": "10/11", "drawCallsPerFrame": "520-521", "gpuTextures": 109}, "note": "draw calls vary with the playing crowd; at the fixed render time the sidecars give equal draw calls on 12 of 14 renders and +-1 on two (R108 photo 522/521, R003 colour 388/389)"},
+  "flashShadowMap": "unchanged: 2048 x 2048 depth32float = 16 MiB high tier, 1024 medium; no new pass or target; the filter takes 16 compare taps instead of 5 per flash-lit fragment, only while the flash fires",
+  "simStateHashes": "unchanged in every sidecar: A 64cb68d15d545507, B f28918d7f25d02ad (as renders/round-15)",
+  "whoRecords": "identical by id on all eight plates (who_main_vs_branch.txt)"
+}
