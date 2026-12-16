@@ -1,0 +1,143 @@
+
+== R111: far-field pixels 25411; PT diffuse mean 6.361e-05, glossy 1.206e-04; PT irr 0.0011; probe SH irr at the PT points 0.0009 (x0.83)
+   X ft [647. 701. 741.], Y ft [130. 162. 242.], Z ft [ 1.   7.5 12.2]; dist m [31. 44. 62.]
+  -- material: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     mat.env.steel_roof_light                        0.262  0.552 0.0012 0.0015   1.22 0.112  11.7
+     mat.env.interior_dark                           0.188  0.054 0.0017 0.0002   0.11 0.011   7.0
+     mat.env.steel_dark                              0.136  0.099 0.0012 0.0009   0.78 0.039   5.8
+     mat.env.concrete                                0.072  0.064 0.0005 0.0002   0.43 0.118   5.5
+     mat.mach.iron_cast                              0.066  0.032 0.0011 0.0015   1.30 0.027   8.0
+     mat.env.brick                                   0.048  0.006 0.0003 0.0003   0.98 0.027   1.5
+     mat.mach.iron_cast.009                          0.045  0.010 0.0010 0.0011   1.12 0.014   4.1
+     mat.mach.iron_cast.007                          0.034  0.006 0.0009 0.0008   0.97 0.014   2.5
+     mat.mach.iron_cast.010                          0.033  0.006 0.0007 0.0008   1.14 0.016   3.9
+     mat.mach.belt_leather                           0.028  0.019 0.0011 0.0016   1.43 0.037   6.6
+     mat.mach.iron_cast.008                          0.021  0.005 0.0010 0.0009   0.84 0.015   2.1
+     mat.env.paint_white                             0.017  0.042 0.0007 0.0010   1.44 0.213   6.7
+     mat.mach.steel_shaft                            0.012  0.007 0.0017 0.0027   1.60 0.023   8.2
+     mat.env.enamel_dome                             0.009  0.077 0.0018 0.0018   1.01 0.287   7.8
+  -- object class: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     env.wall.sash.16x11_5                           0.222  0.079 0.0017 0.0002   0.11 0.013   7.0
+     env.shop.sawtooth_tile                          0.165  0.196 0.0006 0.0003   0.48 0.124  12.0
+     env.wall.bay_4storey                            0.119  0.071 0.0004 0.0002   0.59 0.091   2.7
+     env.shop.girder.20ft                            0.097  0.355 0.0022 0.0034   1.57 0.107  10.8
+     env.shop.column                                 0.094  0.067 0.0009 0.0012   1.28 0.048   5.0
+     mach.bg.drill_press_lod0                        0.038  0.007 0.0009 0.0009   1.03 0.014   4.3
+     mach.bg.motor_test_block_lod0                   0.038  0.008 0.0008 0.0009   1.01 0.016   2.6
+     mach.bg.miller_lod0                             0.034  0.006 0.0007 0.0008   1.18 0.016   3.8
+     mach.shafting.belt_drop.d14                     0.025  0.016 0.0012 0.0018   1.47 0.035   6.2
+     mach.shafting.line_shaft.20ft                   0.022  0.013 0.0015 0.0022   1.47 0.025   8.3
+     mach.shafting.pulley.d24                        0.018  0.007 0.0010 0.0013   1.38 0.027   8.0
+     mach.shafting.pulley.d36                        0.018  0.010 0.0014 0.0018   1.27 0.026   7.9
+     env.shop.column_mark                            0.017  0.042 0.0007 0.0010   1.44 0.213   6.7
+     mach.bg.lathe_lod0                              0.016  0.003 0.0007 0.0007   1.02 0.018   2.4
+  -- height: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     Z 10-14                                         0.317  0.629 0.0018 0.0013   0.73 0.072  11.6
+     Z 6-10                                          0.291  0.257 0.0011 0.0010   0.90 0.052   7.8
+     Z 3-6                                           0.221  0.062 0.0007 0.0006   0.87 0.026   4.5
+     Z<3                                             0.172  0.052 0.0007 0.0007   1.05 0.029   1.6
+  -- 3-D distance to nearest coarse probe: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     d>=10                                           0.469  0.267 0.0011 0.0003   0.31 0.032   6.8
+     d 6-10                                          0.380  0.458 0.0009 0.0012   1.24 0.081   8.0
+     d 3-6                                           0.109  0.167 0.0016 0.0022   1.34 0.061   7.7
+     d<3ft                                           0.041  0.108 0.0019 0.0024   1.22 0.085  10.1
+  -- normal: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     side                                            0.989  0.953 0.0011 0.0009   0.82 0.054   7.5
+     up                                              0.007  0.045 0.0023 0.0029   1.27 0.176   7.8
+     down                                            0.004  0.002 0.0007 0.0010   1.49 0.047   7.9
+
+== W02: far-field pixels 28520; PT diffuse mean 1.668e-04, glossy 2.193e-04; PT irr 0.0021; probe SH irr at the PT points 0.0022 (x1.05)
+   X ft [602. 657. 741.], Y ft [ 30.  82. 139.], Z ft [ 1.3  7.4 11.8]; dist m [31. 45. 67.]
+  -- material: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     mat.env.interior_dark                           0.199  0.020 0.0018 0.0018   1.02 0.010   6.1
+     mat.env.steel_roof_light                        0.198  0.334 0.0027 0.0028   1.04 0.105  11.0
+     mat.env.steel_dark                              0.132  0.053 0.0015 0.0018   1.16 0.044   6.3
+     mat.env.brick                                   0.122  0.235 0.0019 0.0028   1.49 0.172   3.6
+     mat.mach.iron_cast                              0.091  0.030 0.0018 0.0021   1.14 0.030   8.3
+     mat.mach.iron_cast.007                          0.071  0.009 0.0016 0.0018   1.11 0.013   2.7
+     mat.env.concrete                                0.067  0.023 0.0005 0.0005   0.93 0.114   4.6
+     mat.mach.steel_shaft                            0.033  0.010 0.0019 0.0033   1.70 0.027   8.2
+     mat.mach.painted_pipe                           0.031  0.020 0.0028 0.0034   1.21 0.038  10.2
+     mat.env.paint_white                             0.013  0.024 0.0014 0.0015   1.12 0.222   6.7
+     mat.env.enamel_dome                             0.011  0.050 0.0026 0.0027   1.05 0.286   7.8
+     mat.mach.iron_cast.008                          0.008  0.001 0.0011 0.0013   1.23 0.015   3.1
+     mat.mach.sheet_steel.003                        0.005  0.001 0.0023 0.0030   1.32 0.017   2.1
+     mat.mach.belt_leather.001                       0.004  0.002 0.0022 0.0029   1.32 0.043   7.2
+  -- object class: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     env.shop.girder.20ft                            0.141  0.288 0.0033 0.0036   1.10 0.104  10.8
+     env.wall.sash.16x11_5                           0.123  0.009 0.0008 0.0002   0.30 0.014   6.1
+     env.wall.sash.14x10                             0.120  0.022 0.0027 0.0033   1.26 0.012   5.8
+     env.wall.bay_2storey                            0.106  0.243 0.0022 0.0033   1.47 0.171   4.1
+     env.shop.column                                 0.086  0.039 0.0014 0.0018   1.27 0.053   7.4
+     env.wall.bay_4storey                            0.082  0.015 0.0003 0.0002   0.86 0.101   3.5
+     mach.bg.motor_test_block_lod0                   0.078  0.011 0.0017 0.0019   1.14 0.014   2.7
+     env.shop.sawtooth_tile                          0.058  0.232 0.0045 0.0008   0.17 0.146  12.2
+     mach.shafting.line_shaft.20ft                   0.055  0.021 0.0020 0.0028   1.40 0.031   8.3
+     mach.shafting.pulley.d24                        0.038  0.012 0.0017 0.0021   1.20 0.031   8.1
+     env.shop.pipe_run.20ft                          0.030  0.020 0.0029 0.0035   1.20 0.038  10.2
+     mach.shafting.pulley.d36                        0.028  0.007 0.0018 0.0021   1.15 0.024   8.1
+     env.shop.lamp_pendant                           0.013  0.051 0.0026 0.0026   0.99 0.245   7.8
+     env.shop.column_mark                            0.013  0.024 0.0014 0.0015   1.12 0.222   6.7
+  -- height: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     Z 6-10                                          0.362  0.287 0.0018 0.0021   1.21 0.075   8.1
+     Z 3-6                                           0.260  0.140 0.0015 0.0019   1.27 0.060   4.4
+     Z 10-14                                         0.241  0.353 0.0026 0.0027   1.04 0.093  10.8
+     Z<3                                             0.136  0.027 0.0014 0.0017   1.18 0.023   1.8
+     Z>=14                                           0.001  0.194 0.1891 0.0016   0.01 0.158  14.5
+  -- 3-D distance to nearest coarse probe: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     d>=10                                           0.509  0.319 0.0015 0.0018   1.17 0.068   5.4
+     d 6-10                                          0.312  0.434 0.0024 0.0022   0.92 0.098   8.2
+     d 3-6                                           0.123  0.152 0.0029 0.0030   1.06 0.071   9.5
+     d<3ft                                           0.056  0.095 0.0033 0.0032   0.98 0.087  10.5
+  -- normal: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     side                                            0.982  0.955 0.0020 0.0021   1.05 0.080   7.4
+     up                                              0.011  0.030 0.0033 0.0043   1.30 0.143   7.4
+     down                                            0.007  0.014 0.0034 0.0013   0.38 0.099   9.3
+
+== R004: far-field pixels 27019; PT diffuse mean 9.491e-04, glossy 4.320e-04; PT irr 0.0119; probe SH irr at the PT points 0.0110 (x0.93)
+   X ft [268. 465. 507.], Y ft [ 50. 134. 210.], Z ft [ 0.   7.3 12.9]; dist m [ 32.  46. 105.]
+  -- material: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     mat.env.steel_roof_light                        0.302  0.272 0.0077 0.0129   1.68 0.111  11.8
+     mat.env.steel_dark                              0.201  0.142 0.0126 0.0107   0.85 0.053   6.7
+     mat.env.interior_dark                           0.070  0.010 0.0060 0.0106   1.76 0.022   6.2
+     mat.env.concrete                                0.055  0.174 0.0299 0.0116   0.39 0.101   0.5
+     mat.mach.iron_cast.006                          0.050  0.016 0.0160 0.0094   0.59 0.019   4.0
+     mat.mach.oiled_wood.003                         0.045  0.050 0.0148 0.0096   0.65 0.071   3.9
+     mat.env.wood_block                              0.041  0.066 0.0106 0.0122   1.14 0.143   0.0
+     mat.env.brick                                   0.039  0.022 0.0067 0.0090   1.33 0.080   1.6
+     mat.mach.iron_cast                              0.034  0.008 0.0068 0.0097   1.43 0.032   8.5
+     mat.mach.iron_cast.009                          0.029  0.006 0.0101 0.0101   1.01 0.021   4.2
+     mat.wood_raw                                    0.022  0.042 0.0181 0.0095   0.52 0.101   2.2
+     mat.mach.iron_cast.010                          0.021  0.002 0.0076 0.0093   1.22 0.014   3.7
+     mat.mach.painted_pipe.001                       0.016  0.009 0.0120 0.0095   0.79 0.044   4.3
+     mat.env.paint_white                             0.013  0.017 0.0063 0.0097   1.54 0.208   6.7
+  -- object class: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     env.shop.sawtooth_tile                          0.191  0.316 0.0130 0.0144   1.11 0.121  12.5
+     env.shop.girder.20ft                            0.128  0.074 0.0052 0.0106   2.06 0.107  10.5
+     prop.bg.rack_stock_lod0                         0.098  0.071 0.0161 0.0097   0.60 0.043   4.0
+     env.shop.column                                 0.094  0.036 0.0067 0.0099   1.46 0.053   5.8
+     env.craneway.bay                                0.085  0.068 0.0171 0.0112   0.66 0.044   6.9
+     env.wall.sash.16x11_5                           0.069  0.011 0.0058 0.0114   1.96 0.026   5.8
+     bake.shell.floor                                0.067  0.227 0.0292 0.0123   0.42 0.110   0.0
+     env.wall.bay_4storey                            0.050  0.017 0.0042 0.0106   2.55 0.078   2.6
+     prop.crate.parts                                0.022  0.042 0.0181 0.0095   0.52 0.101   2.2
+     bg.bg.machines                                  0.020  0.004 0.0104 0.0103   0.99 0.018   3.3
+     mach.bg.drill_press_lod0                        0.018  0.004 0.0102 0.0098   0.96 0.020   4.7
+     env.wall.bay_2storey                            0.018  0.018 0.0092 0.0073   0.80 0.106   2.6
+     env.wall.sash.14x10                             0.016  0.003 0.0067 0.0068   1.02 0.025   6.5
+     mach.shafting.line_shaft.20ft                   0.015  0.003 0.0076 0.0088   1.15 0.025   8.4
+  -- height: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     Z 10-14                                         0.322  0.288 0.0080 0.0125   1.57 0.107  11.6
+     Z<3                                             0.231  0.364 0.0197 0.0103   0.52 0.076   0.9
+     Z 3-6                                           0.216  0.103 0.0102 0.0096   0.94 0.045   4.4
+     Z 6-10                                          0.205  0.118 0.0078 0.0104   1.33 0.070   8.1
+     Z>=14                                           0.026  0.126 0.0358 0.0166   0.46 0.126  15.3
+  -- 3-D distance to nearest coarse probe: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     d>=10                                           0.697  0.845 0.0134 0.0118   0.88 0.086   8.0
+     d 6-10                                          0.160  0.102 0.0082 0.0097   1.19 0.074   6.2
+     d 3-6                                           0.101  0.037 0.0085 0.0089   1.05 0.040   5.5
+     d<3ft                                           0.042  0.017 0.0090 0.0089   0.99 0.043   5.1
+  -- normal: key | px share | PT diffuse share | PT irr | probe irr | probe/PT | PT albedo-ish (dif/irr) | Z ft median
+     side                                            0.924  0.762 0.0108 0.0110   1.02 0.072   7.8
+     up                                              0.066  0.233 0.0278 0.0124   0.45 0.120   0.0
+     down                                            0.010  0.005 0.0043 0.0042   0.97 0.111  13.1

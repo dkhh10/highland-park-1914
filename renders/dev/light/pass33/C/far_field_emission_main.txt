@@ -1,0 +1,21 @@
+R111 far-field px 25411 emitting share 0.005
+   mat.env.lamp_glass                   px     11 emission share 0.407 mean emission 1.46e+00 mean diffuse 8.70e-06
+   mat.env.interior_dark                px   4784 emission share 0.240 mean emission 1.97e-03 mean diffuse 1.83e-05
+   mat.env.steel_dark                   px   3449 emission share 0.164 mean emission 1.88e-03 mean diffuse 4.64e-05
+   mat.mach.iron_cast.010               px    827 emission share 0.067 mean emission 3.19e-03 mean diffuse 1.10e-05
+   mat.mach.iron_cast.007               px    873 emission share 0.044 mean emission 1.97e-03 mean diffuse 1.17e-05
+   mat.env.concrete                     px   1823 emission share 0.023 mean emission 4.87e-04 mean diffuse 5.70e-05
+W02 far-field px 28520 emitting share 0.007
+   mat.env.lamp_glass                   px     16 emission share 0.303 mean emission 1.20e+00 mean diffuse 1.97e-05
+   mat.env.steel_dark                   px   3764 emission share 0.213 mean emission 3.57e-03 mean diffuse 6.68e-05
+   mat.env.interior_dark                px   5682 emission share 0.196 mean emission 2.18e-03 mean diffuse 1.70e-05
+   mat.mach.iron_cast.007               px   2023 emission share 0.063 mean emission 1.98e-03 mean diffuse 2.20e-05
+   mat.env.paint_white                  px    373 emission share 0.048 mean emission 8.15e-03 mean diffuse 3.05e-04
+   mat.env.steel_roof_light             px   5658 emission share 0.039 mean emission 4.31e-04 mean diffuse 2.81e-04
+R004 far-field px 27019 emitting share 0.005
+   mat.env.steel_dark                   px   5440 emission share 0.354 mean emission 2.18e-03 mean diffuse 6.71e-04
+   mat.env.interior_dark                px   1881 emission share 0.252 mean emission 4.49e-03 mean diffuse 1.36e-04
+   mat.mach.iron_cast.009               px    775 emission share 0.106 mean emission 4.57e-03 mean diffuse 2.15e-04
+   mat.env.steel_roof_light             px   8155 emission share 0.090 mean emission 3.68e-04 mean diffuse 8.57e-04
+   mat.env.paint_white                  px    341 emission share 0.084 mean emission 8.25e-03 mean diffuse 1.31e-03
+   mat.mach.iron_cast.006               px   1349 emission share 0.080 mean emission 1.99e-03 mean diffuse 2.97e-04
