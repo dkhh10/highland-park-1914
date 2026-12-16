@@ -33,7 +33,7 @@ import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
 import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
-import { CAP_SHAPE, capShape, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, type VariantTables, type WorkerLook } from "./workerVariant";
+import { CAP_SHAPE, capShape, capSlumpCode, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, SKIN_LOOK_REGIONS, SKIN_VARY, skinVary, type VariantTables, type WorkerLook } from "./workerVariant";
 import { capFrames, CROWN_RAMP, PEAK_RAMP, type CapFrame } from "./capFrame";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
@@ -489,7 +489,16 @@ function capDeform(p: N, k: N, c4: N, n4: N, f4: N, tanS: N, on: N, wsMin: numbe
   const pk = L.float(1).sub(L.smoothstep(0.004, 0.02, h)).mul(L.smoothstep(rf.add(PEAK_RAMP[0]), rf.add(PEAK_RAMP[1]), fr));
   const ext = L.max(fr.sub(rf), 0).mul(pl.sub(1)).mul(pk);
   const hn = h.add(hs.sub(1).mul(L.max(h.sub(h0), 0)).mul(top.div(top.sub(h0).max(1e-4))).mul(tC)).sub(ext.mul(tanS));
-  const out = c.add(n.mul(hn)).add(r.mul(kr)).add(f.mul(ext));
+  // crowd r32: the crown's slump (capFrame.ts deformCapPoint): fx forward, sx sideways, from the code in shown (.r)
+  const code = shown.sub(1).mul(256).round().clamp(0, 255);
+  const qs = code.div(16).floor();
+  const fx = code.sub(qs.mul(16)).div(15).mul(CAP_SHAPE.slump.fx);
+  const sx = qs.div(7.5).sub(1).mul(CAP_SHAPE.slump.sx);
+  const q0 = r.mul(kr).add(f.mul(ext));
+  const ql = L.sqrt(q0.dot(q0)).max(1e-6);
+  const dn = q0.div(ql);
+  const q = dn.mul(ql.add(L.max(dn.dot(f).mul(fx).add(dn.dot(sd).mul(sx)), 0).mul(tC)));
+  const out = c.add(n.mul(hn)).add(q);
   // a piece the man does not wear: out of the clip volume (hidePieces; rehideSkinned after skinning)
   return L.select(shown.lessThan(0.5), L.vec3(0, -1.0e4, 0), L.select(on.greaterThan(0.5), out, p));
 }
@@ -605,18 +614,29 @@ function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N
   const r = L.int(row);
   const hv = headVary(regionN);
   const flag = hv.y;
-  const tile = L.textureLoad(look, L.ivec2(L.int(N_REGIONS + VARIANTS.pieces.indexOf("body")), r)).g;
+  // crowd r32: the body texel carries the face tile (.g) and the man's skin variation (.b relief, .a weathering;
+  // workerVariant.ts skinVary): one load as before
+  const bodyTexel = L.textureLoad(look, L.ivec2(L.int(N_REGIONS + VARIANTS.pieces.indexOf("body")), r));
+  const tile = bodyTexel.g;
+  const relief = bodyTexel.b.max(1);
+  const weather = bodyTexel.a.clamp(0, 1);
   const uv2: N = L.uv(2);
   const half = 0.5 / m.albedoPx[0];
   const a = L.texture(tx.albedo, L.vec2(uv2.x, tile.add(uv2.y.clamp(half, 1 - half)).div(m.tiles)));
   const pk = L.texture(tx.packed, uv2);
   const hair = L.textureLoad(look, L.ivec2(L.int(CLIPS.regions.indexOf("hair")), r)).rgb;
   const eye = hv.z;
-  const skinC = L.mix(L.mix(base.mul(a.rgb.mul(2)), hair, a.a), a.rgb, eye);
-  const xy = pk.rg.mul(2).sub(1);
+  // crowd r32: the tile's own modulation around 1 scaled by the weathering; the hair mix (brows, stubble) with it
+  const modC = a.rgb.mul(2).sub(1).mul(L.float(1).add(weather.mul(SKIN_VARY.weather.contrast))).add(1).max(0);
+  const hairMix = a.a.mul(L.float(SKIN_VARY.weather.hairLo).add(weather.mul(SKIN_VARY.weather.hairHi - SKIN_VARY.weather.hairLo))).clamp(0, 1);
+  const skinC = L.mix(L.mix(base.mul(modC), hair, hairMix), a.rgb, eye);
+  // crowd r32: the normal map's relief per man (xy scaled, kept inside the unit disc; the eyes as built)
+  const xy0 = pk.rg.mul(2).sub(1);
+  const xy1 = xy0.mul(relief);
+  const xy = L.mix(xy1.mul(L.float(0.95).div(L.max(L.sqrt(xy1.dot(xy1)), 0.95))), xy0, eye);
   const z = L.sqrt(L.max(L.float(1).sub(xy.dot(xy)), 0.0));
   const nS: N = perturb(L.vec3(xy.x, xy.y, z), uv2, (normalView as N));
-  const rS: N = L.mix(pk.a, L.float(HAIR_ROUGHNESS), a.a);
+  const rS: N = L.mix(pk.a.add(L.float(SKIN_VARY.weather.roughLo).add(weather.mul(SKIN_VARY.weather.roughHi - SKIN_VARY.weather.roughLo))).clamp(0.3, 0.95), L.float(HAIR_ROUGHNESS), hairMix);
   // the lids' occlusion of the eyeball, applied once (no longer also baked into the eye albedo; chief architect's
   // ruling on r21 item 1) and at the eye share of the r16 rule (char_mh_build._face_ao EYE_AO_SHARE = 0.35)
   const aoS: N = L.mix(pk.b, L.float(1).sub(L.float(1).sub(pk.b).mul(EYE_AO_SHARE)), eye);
@@ -1088,10 +1108,14 @@ export class Crowd {
     // crowd r29: the man's own tone of his dark jacket (workerVariant.ts coatTone, plate range)
     const coat = coatRegions(l, VARIANTS.outfits);
     const tone = coat.length ? coatTone(id) : 1;
+    // crowd r32: his own skin (workerVariant.ts skinVary): red channel of the skin regions here, relief and weathering
+    // in the body piece's texel below (skinNodes)
+    const sv = skinVary(id);
     CLIPS.regions.forEach((name, i) => {
       const hex = l.colours[name] ?? "#808080";
       c.setStyle(hex, THREE.SRGBColorSpace); // stored linear (texelFetch, no conversion)
       if (tone !== 1 && coat.includes(name)) c.multiplyScalar(tone);
+      if ((SKIN_LOOK_REGIONS as readonly string[]).includes(name)) c.r *= sv.ruddy;
       // Albedo above the whitewash of the library prints paper-white under the flash: scaled
       // down to ALBEDO_MAX (hue kept) and listed for the crowd builder's palette.
       const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
@@ -1110,7 +1134,7 @@ export class Crowd {
     const tile = l.face + (FACE_META?.moustacheTiles && l.pieces.includes("moustache") ? (FACE_META.faces ?? 0) : 0);
     // crowd r31: a flat-cap piece's texel carries the man's cap shape in .gba (ws, hs, pl; capDeform)
     const cs = capShape(id);
-    VARIANTS.pieces.forEach((p, i) => this.lookData.set(FLAT_CAP_IDX.includes(i) ? [l.pieces.includes(p) ? 1 : 0, cs.ws, cs.hs, cs.pl] : [l.pieces.includes(p) ? 1 : 0, p === "body" ? tile : 0, 0, 1], base + (N_REGIONS + i) * 4));
+    VARIANTS.pieces.forEach((p, i) => this.lookData.set(FLAT_CAP_IDX.includes(i) ? [l.pieces.includes(p) ? 1 + capSlumpCode(cs) / 256 : 0, cs.ws, cs.hs, cs.pl] : (p === "body" ? [l.pieces.includes(p) ? 1 : 0, tile, sv.relief, sv.weather] : [l.pieces.includes(p) ? 1 : 0, 0, 0, 1]), base + (N_REGIONS + i) * 4));
     this.look.needsUpdate = true;
     return r;
   }
@@ -1532,7 +1556,7 @@ export class Crowd {
   static stanceVaryOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("stance") !== "0";
   private stanceCache = new Map<string, StanceParams>();
   /** Rewrites the near man's bone transforms after the clip sample: the pose in his armature node's frame, varied. */
-  private varyStance(man: NearMan, bodyId: string, workerId: string): void {
+  private varyStance(man: NearMan, bodyId: string, workerId: string, tS: number): void {
     if (!man.stance) {
       const bones = man.meshes[0]?.mesh.skeleton.bones ?? [];
       const byName = new Map<string, THREE.Bone>();
@@ -1571,7 +1595,7 @@ export class Crowd {
       const par = STANCE_PARENT[n];
       P[n] = par ? P[par].clone().multiply(b.matrix) : b.matrix.clone();
     }
-    applyStance(P, sp, st.axes);
+    applyStance(P, sp, st.axes, tS); // crowd r32: tS (simulated s) drives the weight-shift sway
     // rotations only: every bone has a rotation track, so the mixer rewrites them each frame (no drift), and a bone's
     // local offset from its parent is unchanged by turns of its ancestors (positions and scales stay the clip's)
     const inv = new THREE.Matrix4(), tp = new THREE.Vector3(), ts = new THREE.Vector3();
@@ -1827,7 +1851,7 @@ export class Crowd {
           }
           man.mixer.update(0);
           // crowd r22: the man's own stance on top of the clip (world/src/stanceVary.ts), hands kept on the work
-          if (Crowd.stanceVaryOn && !STANCE_SKIP.test(clip.name)) this.varyStance(man, body.id, x.w.id);
+          if (Crowd.stanceVaryOn && !STANCE_SKIP.test(clip.name)) this.varyStance(man, body.id, x.w.id, T / 1000);
           else if (man.stance) man.stance.base = undefined;
         }
         if (occ && d <= this.occluderM) this.addSpheres(occ, body, this.bodyRows(body, choice), this.mtmp, row);

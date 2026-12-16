@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { capFrames, deformCapPoint, type CapFrame, type CapShapeParams } from "../src/capFrame";
-import { CAP_SHAPE, capShape, FLAT_CAP_PIECES } from "../src/workerVariant";
+import { CAP_SHAPE, capShape, capSlumpCode, capSlumpDecode, FLAT_CAP_PIECES } from "../src/workerVariant";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const V = JSON.parse(readFileSync(resolve(REPO, "assets/char/char.worker.variants.json"), "utf8"));
@@ -82,8 +82,14 @@ const corners: [string, CapShapeParams][] = [
   ["narrow+longpeak", { ws: CAP_SHAPE.ws[0], hs: 1, pl: CAP_SHAPE.pl[0] }],
   ["tall+wide", { ws: 1, hs: CAP_SHAPE.hs[1] * (1 + CAP_SHAPE.jitter), pl: 1 }],
   ["narrow+tall", { ws: CAP_SHAPE.ws[0], hs: CAP_SHAPE.hs[1] * (1 + CAP_SHAPE.jitter), pl: CAP_SHAPE.pl[0] * (1 + CAP_SHAPE.jitter) }],
+  // crowd r32: the crown's slump at its extremes (forward and to either side) with the narrowest and the tallest crown
+  ...([1, -1] as const).flatMap((sg) => [
+    [`narrow+slump${sg > 0 ? "L" : "R"}`, { ws: CAP_SHAPE.ws[0], hs: 1, pl: CAP_SHAPE.pl[0], fx: CAP_SHAPE.slump.fx, sx: sg * CAP_SHAPE.slump.sx }],
+    [`wide+tall+slump${sg > 0 ? "L" : "R"}`, { ws: 1, hs: CAP_SHAPE.hs[1] * (1 + CAP_SHAPE.jitter), pl: 1, fx: CAP_SHAPE.slump.fx, sx: sg * CAP_SHAPE.slump.sx }],
+  ] as [string, CapShapeParams][]),
 ];
-const samples: CapShapeParams[] = Array.from({ length: 120 }, (_, i) => capShape(`check.cap.${i}`));
+// crowd r32: the slump as the shader decodes it (quantised in the piece texel)
+const samples: CapShapeParams[] = Array.from({ length: 120 }, (_, i) => { const c = capShape(`check.cap.${i}`); return { ...c, ...capSlumpDecode(capSlumpCode(c)) }; });
 let fail = 0;
 const verbose = process.argv.includes("--verbose");
 for (const b of ["b1", "b2", "b3", "b4", "b5"]) {

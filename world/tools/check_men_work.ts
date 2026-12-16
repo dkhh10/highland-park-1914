@@ -30,6 +30,8 @@ import { WORK_PT } from './work_points';
 const VARIED = process.argv.includes('--varied');
 const SAMPLES = 8;   // --varied: clip times besides frame 0
 const VARIED_MOVED = { head: 0, hipsLo: Infinity, hipsHi: -Infinity, feet: 0 };
+// crowd r32: the trunk scale applyStance used per man and sample (1 = his full variation; less when a wrist or foot was out of reach)
+const K_USED: number[] = [];
 const root = resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) ?? '.');
 const json = (p: string) => JSON.parse(readFileSync(resolve(root, p), 'utf8'));
 const bg = json('world/layout/background_se.json');
@@ -98,6 +100,7 @@ for (const m of bg.men) {
 }
 for (const f of fails) console.log('FAIL', f);
 if (VARIED) {
+  if (K_USED.length) console.log(`trunk scale used: full (1) in ${K_USED.filter((k) => k === 1).length} of ${K_USED.length} man-samples, reduced in ${K_USED.filter((k) => k > 0 && k < 1).length}, none (0) in ${K_USED.filter((k) => k === 0).length}`);
   console.log(`men's work (varied poses, ${bg.men.length} men x ${SAMPLES + 1} clip times): largest hand, finger or prop joint displacement ${(1000 * worstJoint).toFixed(2)} mm (${worstAt})`);
   console.log(`men's work (varied poses): the variation moved the head up to ${(1000 * VARIED_MOVED.head).toFixed(0)} mm, the pelvis height by ${(1000 * VARIED_MOVED.hipsLo).toFixed(0)} to ${(1000 * VARIED_MOVED.hipsHi).toFixed(0)} mm, the feet up to ${(1000 * VARIED_MOVED.feet).toFixed(0)} mm`);
   console.log(`men's work (varied poses): near ${nearFail} of ${nearN} failing; far ${farFail} of ${farN} failing`);
@@ -166,7 +169,8 @@ async function variedShifts(): Promise<Map<string, { work: number[][]; joint: nu
       }
       const P: Record<string, any> = {};
       for (const n of Object.keys(P0)) P[n] = P0[n].clone();
-      applyStance(P, sp, axes);
+      const kUsed = applyStance(P, sp, axes, t * 3.7); // crowd r32: a different weight-shift phase at each sample
+      K_USED.push(kUsed);
       const at = (Q: Record<string, any>, n: string) => new THREE.Vector3().setFromMatrixPosition(Q[n]);
       for (const n of JOINTS) joint = Math.max(joint, at(P, n).distanceTo(at(P0, n)));
       // that the variation acted: the head's move, the pelvis height change, the feet's move
