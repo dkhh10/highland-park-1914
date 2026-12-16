@@ -1023,7 +1023,11 @@ def build_factor(mat, f):
     bsdf.inputs["Base Color"].default_value = (*srgb_to_lin(f["color"]), 1)
     bsdf.inputs["Roughness"].default_value = f["roughness"]
     bsdf.inputs["Metallic"].default_value = f["metalness"]
-    if "emissive" in f:
+    # Light pass 33 (D165 ruling 2): with the lamps off the glass is its own surface (factor colour
+    # and roughness) for every ray, camera rays included, as the runtime draws it (lit.ts
+    # fromFactor): an unlit bulb is glass lit by the room (R001, air_and_lamps.md), not a black
+    # emitter. Bake rays already saw the BSDF; only what a camera sees changes.
+    if "emissive" in f and LIGHT["lamps"]["on"]:
         lamps = LIGHT["lamps"]
         em = nb.n("ShaderNodeEmission")
         em.inputs["Color"].default_value = (*lamps["color_linear"], 1)

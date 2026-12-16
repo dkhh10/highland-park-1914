@@ -1,0 +1,47 @@
+A index raw  4493350 gzip9  1074301
+80148 johnr_fa.floor_mask.webp
+414388 johnr_fa.floor.lm.webp
+1907916 johnr_fa.inst.lm.webp
+30253 johnr_fa.lightmap.json
+52800 johnr_fa.probes.bin
+632518 johnr_fa.shell.lm.webp
+212902 shop_se.bg.lm.low.webp
+2882844 shop_se.bg.lm.webp
+290938 shop_se.floor_mask.webp
+51796 shop_se.floor.lm.low.webp
+259656 shop_se.floor.lm.webp
+701210 shop_se.inst.lm.low.webp
+8879800 shop_se.inst.lm.webp
+193506 shop_se.lightmap.json
+5852 shop_se.lineAO_A.webp
+6580 shop_se.lineAO_B.webp
+158112 shop_se.probes_line_A.bin
+158112 shop_se.probes_line_B.bin
+508546 shop_se.probes.json
+39698 shop_se.shell.lm.low.webp
+1121796 shop_se.shell.lm.webp
+18589371 TOTAL
+B index raw  4495636 gzip9  1075108
+index raw  4491688 gzip9  1073638
+80148 johnr_fa.floor_mask.webp
+414388 johnr_fa.floor.lm.webp
+1907916 johnr_fa.inst.lm.webp
+30253 johnr_fa.lightmap.json
+52800 johnr_fa.probes.bin
+632518 johnr_fa.shell.lm.webp
+211716 shop_se.bg.lm.low.webp
+2883364 shop_se.bg.lm.webp
+286434 shop_se.floor_mask.webp
+53444 shop_se.floor.lm.low.webp
+263862 shop_se.floor.lm.webp
+700692 shop_se.inst.lm.low.webp
+8911076 shop_se.inst.lm.webp
+194133 shop_se.lightmap.json
+5840 shop_se.lineAO_A.webp
+6588 shop_se.lineAO_B.webp
+158112 shop_se.probes_line_A.bin
+158112 shop_se.probes_line_B.bin
+508627 shop_se.probes.json
+39776 shop_se.shell.lm.low.webp
+1130672 shop_se.shell.lm.webp
+18630471 TOTAL

@@ -36,7 +36,8 @@
 //    iblIrradiance into diffuse as well as multi-scatter specular; adding it to `irradiance` too
 //    counted the probe light twice on men and machines, and added it on top of the lightmap on
 //    baked surfaces: frontend pass 3, fixed-point comparison).
-//  - Lamps: the enamel-dome lamp glass is emissive (shop_se.json lamps.bulbRadiance_rel). The lamp
+//  - Lamps (light pass 33: off by day, shop_se.json lamps.on false; the glass is then a probe-lit
+//    surface and nothing below applies until the switch is set): the enamel-dome lamp glass is emissive (shop_se.json lamps.bulbRadiance_rel). The lamp
 //    flux (lamps.power_rel) is in the bake: lightmaps and probes carry it, shadowed by everything
 //    baked (light_pass.py add_lamps lights every bake part). Bake 17 (D077 item 2): the runtime's
 //    point lights at the nearest lamps (high 3, medium 1) added the same flux a second time,
@@ -1418,7 +1419,11 @@ export class Lighting {
       return m;
     }
     const col = srgbToLinear(f.color ?? [1, 1, 1]);
-    if (f.emissive) {
+    // Light pass 33 (D165 ruling 2): with the lamps off (shop_se.json lamps.on false) the glass is
+    // its own surface, factor colour and roughness, probe-lit like the cord and the enamel dome: an
+    // unlit bulb is glass lit by the room (R001 prints the bulbs mid-grey, docs/research/
+    // air_and_lamps.md), not an emitter of radiance 0 (black). light_pass.py build_factor matches.
+    if (f.emissive && LAMP.radiance > 0) {
       // Lamp glass: unlit, radiance = lamp colour x bulbRadiance_rel (shop_se.json lamps).
       const m = new THREE.MeshBasicNodeMaterial();
       // Exposed orthochromatic radiance capped at lamps.globeCap_midIn x midIn (litConstants.ts).

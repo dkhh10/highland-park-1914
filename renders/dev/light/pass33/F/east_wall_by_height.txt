@@ -1,0 +1,10 @@
+env.wall.bay_4storey far-field cells (final branch, lamps-off path trace): runtime total (key on, GTAO off) / path-trace diffuse + glossy; decoded bake E/pi against path-trace E/pi
+R111: cells 119, total RT/PT 7.08 | Z 3-10 ft: n 49, RT/PT 0.90, bake/PT irr 0.7 | Z < 3 ft (dado): n 61, RT/PT 45.69, bake/PT irr 348.1 | Z >= 10 ft: n 9, RT/PT 1.47, bake/PT irr 1.5
+W02: cells 96, total RT/PT 7.79 | Z 3-10 ft: n 50, RT/PT 1.20, bake/PT irr 0.7 | Z < 3 ft (dado): n 41, RT/PT 33.83, bake/PT irr 104.5 | Z >= 10 ft: n 5, RT/PT 1.05, bake/PT irr 1.0
+R004: cells 36, total RT/PT 4.28 | Z 3-10 ft: n 20, RT/PT 0.99, bake/PT irr 0.6 | Z < 3 ft (dado): n 16, RT/PT 20.07, bake/PT irr 25.1
+W04: cells 93, total RT/PT 2.39 | Z 3-10 ft: n 25, RT/PT 1.76, bake/PT irr 1.1 | Z < 3 ft (dado): n 68, RT/PT 2.56, bake/PT irr 7.5
+env.wall.bay_4storey far-field cells (main, lamps-on path trace): runtime total (key on, GTAO off) / path-trace diffuse + glossy; decoded bake E/pi against path-trace E/pi
+R111: cells 119, total RT/PT 6.71 | Z 3-10 ft: n 49, RT/PT 0.95, bake/PT irr 0.8 | Z < 3 ft (dado): n 61, RT/PT 33.15, bake/PT irr 257.3 | Z >= 10 ft: n 9, RT/PT 1.29, bake/PT irr 1.3
+W02: cells 96, total RT/PT 7.42 | Z 3-10 ft: n 50, RT/PT 1.19, bake/PT irr 0.7 | Z < 3 ft (dado): n 41, RT/PT 31.07, bake/PT irr 93.1 | Z >= 10 ft: n 5, RT/PT 1.02, bake/PT irr 0.9
+R004: cells 36, total RT/PT 4.13 | Z 3-10 ft: n 20, RT/PT 0.98, bake/PT irr 0.6 | Z < 3 ft (dado): n 16, RT/PT 18.06, bake/PT irr 21.9
+W04: cells 93, total RT/PT 2.46 | Z 3-10 ft: n 25, RT/PT 2.00, bake/PT irr 1.2 | Z < 3 ft (dado): n 68, RT/PT 2.58, bake/PT irr 7.7

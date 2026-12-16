@@ -70,6 +70,10 @@ try {
   await shot("nospec", { specLm: 0, gtao: true });
   await shot("base_nogtao", { specLm: 1, gtao: false });
   await shot("nospec_nogtao", { specLm: 0, gtao: false });
+  // light pass 33 step E: the same without the key light, for compare2.py "farfield corrected"
+  await shot("nospec_nokey_nogtao", { specLm: 0, gtao: false, key: false });
+  await shot("base_nokey_nogtao", { specLm: 1, gtao: false, key: false });
+  await page.evaluate(() => window.__hpDiag({ key: true }));
   await page.evaluate(() => window.__hpDiag({ specLm: 1, gtao: true }));
   // decoded baked light (lit.ts debug 2: log2 code, b = 1) and final albedo (debug 7: albedo^(1/2.2)), raw
   const raw: Record<string, Img> = {};

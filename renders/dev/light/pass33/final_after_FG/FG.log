@@ -1,0 +1,6 @@
+start Wed Dec 16 08:42:29 CET 2026 db3f5245 dirty=       0
+render_set done Wed Dec 16 08:45:14 CET 2026
+rt_batch done Wed Dec 16 08:49:20 CET 2026
+dumpcode exit 0
+check:photo exit 1
+exit 0

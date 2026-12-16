@@ -1,0 +1,6 @@
+far field (non-floor, >= 30 m), runtime capture cells joined to the path trace (step A, lamps off, vs lamps-off path trace)
+view | cells | 'specular off'/PT diffuse (as the table) | total RT/PT (diffuse+glossy) | non-emitting total | probe-lit total | lightmapped total | without env.wall.bay_4storey (non-emitting) | that wall total (cells) | probe SH at PT points / PT irradiance (non-emitting probe-lit; all non-emitting)
+R111 | 1024 | 4.49 | 1.47 | 1.47 | 1.02 | 2.01 | 1.11 | 7.08 (119) | 0.61; 0.89
+W02 | 1122 | 2.46 | 1.00 | 1.00 | 0.98 | 1.03 | 0.90 | 7.79 (96) | 1.17; 1.17
+R004 | 1078 | 1.35 | 1.08 | 0.86 | 0.77 | 0.90 | 0.83 | 4.28 (36) | 0.81; 0.99
+W04 | 1236 | 1.22 | 1.00 | 0.91 | 0.77 | 0.97 | 0.87 | 2.39 (93) | 0.81; 0.94

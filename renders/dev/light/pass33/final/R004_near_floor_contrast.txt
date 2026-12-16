@@ -1,0 +1,3 @@
+main/renders/colour/R004_B_t1800_colour.png mean 0.3411 std 0.0760 cv 0.223
+A/renders/colour/R004_B_t1800_colour.png mean 0.3272 std 0.0727 cv 0.222
+B/renders/colour/R004_B_t1800_colour.png mean 0.3272 std 0.0727 cv 0.222

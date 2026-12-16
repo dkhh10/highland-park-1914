@@ -1,0 +1,330 @@
+{
+ "who": {
+  "R001_A_t1800.who.json": {
+   "men": 55,
+   "identical": 55,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "R002_B_t1800.who.json": {
+   "men": 61,
+   "identical": 61,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "R003_B_t1800.who.json": {
+   "men": 36,
+   "identical": 36,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "R004_B_t1800.who.json": {
+   "men": 61,
+   "identical": 61,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "R108_A_t1800.who.json": {
+   "men": 46,
+   "identical": 46,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "R110_B_t1800.who.json": {
+   "men": 57,
+   "identical": 57,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "R111_B_t1800.who.json": {
+   "men": 44,
+   "identical": 44,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "R112_B_t1800.who.json": {
+   "men": 40,
+   "identical": 40,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "W02_A_t1800.who.json": {
+   "men": 50,
+   "identical": 50,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "W04_A_t1800.who.json": {
+   "men": 63,
+   "identical": 63,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "W05_A_t1800.who.json": {
+   "men": 35,
+   "identical": 35,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  },
+  "W08_B_t1800.who.json": {
+   "men": 49,
+   "identical": 49,
+   "differ": [],
+   "onlyMain": [],
+   "onlyBranch": []
+  }
+ },
+ "sidecars": {
+  "R001_A_t1800_photo1914.json": {
+   "stateHash": "same 64cb68d15d545507",
+   "main": {
+    "renderer.drawCalls": 396,
+    "renderer.triangles": 1238126,
+    "cameraPass.triangles": 961984,
+    "cameraPass.drawCalls": 317
+   },
+   "branch": {
+    "renderer.drawCalls": 396,
+    "renderer.triangles": 1238126,
+    "cameraPass.triangles": 961984,
+    "cameraPass.drawCalls": 317
+   }
+  },
+  "R002_B_t1800_photo1914.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 515,
+    "renderer.triangles": 1602619,
+    "cameraPass.triangles": 978085,
+    "cameraPass.drawCalls": 362
+   },
+   "branch": {
+    "renderer.drawCalls": 515,
+    "renderer.triangles": 1602619,
+    "cameraPass.triangles": 978085,
+    "cameraPass.drawCalls": 362
+   }
+  },
+  "R003_B_t1800_photo1914.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 393,
+    "renderer.triangles": 1586454,
+    "cameraPass.triangles": 961066,
+    "cameraPass.drawCalls": 268
+   },
+   "branch": {
+    "renderer.drawCalls": 393,
+    "renderer.triangles": 1586454,
+    "cameraPass.triangles": 961066,
+    "cameraPass.drawCalls": 268
+   }
+  },
+  "R004_B_t1800_photo1914.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 484,
+    "renderer.triangles": 1306005,
+    "cameraPass.triangles": 971987,
+    "cameraPass.drawCalls": 380
+   },
+   "branch": {
+    "renderer.drawCalls": 484,
+    "renderer.triangles": 1306005,
+    "cameraPass.triangles": 971987,
+    "cameraPass.drawCalls": 380
+   }
+  },
+  "R108_A_t1800_photo1914.json": {
+   "stateHash": "same 64cb68d15d545507",
+   "main": {
+    "renderer.drawCalls": 521,
+    "renderer.triangles": 1549482,
+    "cameraPass.triangles": 987554,
+    "cameraPass.drawCalls": 340
+   },
+   "branch": {
+    "renderer.drawCalls": 521,
+    "renderer.triangles": 1549482,
+    "cameraPass.triangles": 987554,
+    "cameraPass.drawCalls": 340
+   }
+  },
+  "R110_B_t1800_photo1914.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 572,
+    "renderer.triangles": 1860688,
+    "cameraPass.triangles": 1034132,
+    "cameraPass.drawCalls": 374
+   },
+   "branch": {
+    "renderer.drawCalls": 572,
+    "renderer.triangles": 1860688,
+    "cameraPass.triangles": 1034132,
+    "cameraPass.drawCalls": 374
+   }
+  },
+  "R111_B_t1800_photo1914.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 544,
+    "renderer.triangles": 1684707,
+    "cameraPass.triangles": 972009,
+    "cameraPass.drawCalls": 331
+   },
+   "branch": {
+    "renderer.drawCalls": 544,
+    "renderer.triangles": 1684707,
+    "cameraPass.triangles": 972009,
+    "cameraPass.drawCalls": 331
+   }
+  },
+  "R112_B_t1800_photo1914.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 525,
+    "renderer.triangles": 1591067,
+    "cameraPass.triangles": 962893,
+    "cameraPass.drawCalls": 325
+   },
+   "branch": {
+    "renderer.drawCalls": 525,
+    "renderer.triangles": 1591067,
+    "cameraPass.triangles": 962893,
+    "cameraPass.drawCalls": 325
+   }
+  },
+  "colour/R004_B_t1800_colour.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 478,
+    "renderer.triangles": 1305999,
+    "cameraPass.triangles": 971987,
+    "cameraPass.drawCalls": 380
+   },
+   "branch": {
+    "renderer.drawCalls": 478,
+    "renderer.triangles": 1305999,
+    "cameraPass.triangles": 971987,
+    "cameraPass.drawCalls": 380
+   }
+  },
+  "colour/R108_A_t1800_colour.json": {
+   "stateHash": "same 64cb68d15d545507",
+   "main": {
+    "renderer.drawCalls": 516,
+    "renderer.triangles": 1549477,
+    "cameraPass.triangles": 987554,
+    "cameraPass.drawCalls": 340
+   },
+   "branch": {
+    "renderer.drawCalls": 516,
+    "renderer.triangles": 1549477,
+    "cameraPass.triangles": 987554,
+    "cameraPass.drawCalls": 340
+   }
+  },
+  "colour/R111_B_t1800_colour.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 540,
+    "renderer.triangles": 1684703,
+    "cameraPass.triangles": 972009,
+    "cameraPass.drawCalls": 331
+   },
+   "branch": {
+    "renderer.drawCalls": 539,
+    "renderer.triangles": 1684702,
+    "cameraPass.triangles": 972009,
+    "cameraPass.drawCalls": 331
+   }
+  },
+  "colour/R112_B_t1800_colour.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 520,
+    "renderer.triangles": 1591062,
+    "cameraPass.triangles": 962893,
+    "cameraPass.drawCalls": 325
+   },
+   "branch": {
+    "renderer.drawCalls": 520,
+    "renderer.triangles": 1591062,
+    "cameraPass.triangles": 962893,
+    "cameraPass.drawCalls": 325
+   }
+  },
+  "tour/W02_A_t1800_colour.json": {
+   "stateHash": "same 64cb68d15d545507",
+   "main": {
+    "renderer.drawCalls": 459,
+    "renderer.triangles": 1341301,
+    "cameraPass.triangles": 1023057,
+    "cameraPass.drawCalls": 358
+   },
+   "branch": {
+    "renderer.drawCalls": 459,
+    "renderer.triangles": 1341301,
+    "cameraPass.triangles": 1023057,
+    "cameraPass.drawCalls": 358
+   }
+  },
+  "tour/W04_A_t1800_colour.json": {
+   "stateHash": "same 64cb68d15d545507",
+   "main": {
+    "renderer.drawCalls": 442,
+    "renderer.triangles": 1249501,
+    "cameraPass.triangles": 989130,
+    "cameraPass.drawCalls": 368
+   },
+   "branch": {
+    "renderer.drawCalls": 442,
+    "renderer.triangles": 1249501,
+    "cameraPass.triangles": 989130,
+    "cameraPass.drawCalls": 368
+   }
+  },
+  "tour/W05_A_t1800_colour.json": {
+   "stateHash": "same 64cb68d15d545507",
+   "main": {
+    "renderer.drawCalls": 361,
+    "renderer.triangles": 1203757,
+    "cameraPass.triangles": 957675,
+    "cameraPass.drawCalls": 283
+   },
+   "branch": {
+    "renderer.drawCalls": 361,
+    "renderer.triangles": 1203757,
+    "cameraPass.triangles": 957675,
+    "cameraPass.drawCalls": 283
+   }
+  },
+  "tour/W08_B_t1800_colour.json": {
+   "stateHash": "same f28918d7f25d02ad",
+   "main": {
+    "renderer.drawCalls": 428,
+    "renderer.triangles": 1266577,
+    "cameraPass.triangles": 941648,
+    "cameraPass.drawCalls": 342
+   },
+   "branch": {
+    "renderer.drawCalls": 428,
+    "renderer.triangles": 1266577,
+    "cameraPass.triangles": 941648,
+    "cameraPass.drawCalls": 342
+   }
+  }
+ }
+}

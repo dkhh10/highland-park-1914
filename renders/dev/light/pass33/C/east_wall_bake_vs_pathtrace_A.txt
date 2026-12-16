@@ -1,0 +1,5 @@
+env.wall.bay_4storey far-field cells (step A state, lamps-off path trace): decoded bake E/pi vs path-trace irradiance E/pi
+R111 112 cells | bake p10/50/90/max ['0.00004', '0.00059', '0.07150'] 0.3487 | PT p10/50/90 ['0.00000', '0.00001', '0.00100'] | bake mean/PT mean 102.9 | share bake>10xPT 0.59 | X ft range of hits None
+W02 87 cells | bake p10/50/90/max ['0.00002', '0.00020', '0.06063'] 0.2806 | PT p10/50/90 ['0.00000', '0.00000', '0.00111'] | bake mean/PT mean 40.7 | share bake>10xPT 0.56 | X ft range of hits None
+R004 32 cells | bake p10/50/90/max ['0.00180', '0.00375', '0.10811'] 0.1980 | PT p10/50/90 ['0.00059', '0.00285', '0.00568'] | bake mean/PT mean 11.7 | share bake>10xPT 0.34 | X ft range of hits None
+W04 87 cells | bake p10/50/90/max ['0.00179', '0.00325', '0.05172'] 0.3455 | PT p10/50/90 ['0.00086', '0.00325', '0.00763'] | bake mean/PT mean 7.0 | share bake>10xPT 0.2 | X ft range of hits None

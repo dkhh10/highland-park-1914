@@ -1,0 +1,36 @@
+
+== R004: runtime exposure 117.061, path-trace seeds [1, 2]; per band: PT seed1 / seed2 | RT (GTAO on) | RT no GTAO
+  near     n   6914 | diffuse PT 3.824e-04/3.779e-04 RT 3.680e-04 (RT/PT 0.968) | irr PT 0.0069 RT bake 0.0074 | albedo PT 0.0529 RT 0.0567 | gloss share PT 0.275/0.276 RT 0.316 RT0 0.318 | gloss PT 1.448e-04 RT 1.704e-04 (x1.18)
+  mid      n  52649 | diffuse PT 3.260e-04/3.258e-04 RT 3.757e-04 (RT/PT 1.153) | irr PT 0.0055 RT bake 0.0066 | albedo PT 0.0562 RT 0.0615 | gloss share PT 0.299/0.299 RT 0.346 RT0 0.346 | gloss PT 1.389e-04 RT 1.990e-04 (x1.43)
+  far      n   9015 | diffuse PT 4.197e-04/4.232e-04 RT 4.816e-04 (RT/PT 1.143) | irr PT 0.0075 RT bake 0.0082 | albedo PT 0.0554 RT 0.0629 | gloss share PT 0.495/0.494 RT 0.414 RT0 0.414 | gloss PT 4.124e-04 RT 3.396e-04 (x0.82)
+  farfield n  27019 | diffuse PT 9.549e-04/9.476e-04 RT 1.401e-03 (RT/PT 1.473) | irr PT 0.0119 RT bake 0.0077 | albedo PT 0.0762 RT 0.0783 | gloss share PT 0.312/0.312 RT 0.107 RT0 0.107 | gloss PT 4.313e-04 RT 1.677e-04 (x0.39)
+  farfield corrected (non-emitting, key off, GTAO off) n 27019 | total RT/PT 1.134 | diffuse RT/PT 0.888 | probe-lit total 1.511 diffuse 0.590 | lightmapped total 0.905 diffuse 1.086 | lightmapped share 0.63 | legacy specoff/PT diffuse 1.471 | probe-lit recon/specoff 0.288
+  mid/near floor total: PT 0.881/0.890  RT 1.068  RT no GTAO 1.064
+  far/near floor total: PT 1.575/1.602  RT 1.525  RT no GTAO 1.526
+
+== W04: runtime exposure 117.031, path-trace seeds [1, 2]; per band: PT seed1 / seed2 | RT (GTAO on) | RT no GTAO
+  near     n  18718 | diffuse PT 3.628e-04/3.626e-04 RT 4.068e-04 (RT/PT 1.122) | irr PT 0.0054 RT bake 0.0059 | albedo PT 0.0665 RT 0.0709 | gloss share PT 0.249/0.250 RT 0.284 RT0 0.284 | gloss PT 1.203e-04 RT 1.613e-04 (x1.34)
+  mid      n  52518 | diffuse PT 3.820e-04/3.770e-04 RT 3.936e-04 (RT/PT 1.037) | irr PT 0.0067 RT bake 0.0069 | albedo PT 0.0554 RT 0.0603 | gloss share PT 0.323/0.323 RT 0.344 RT0 0.344 | gloss PT 1.811e-04 RT 2.066e-04 (x1.14)
+  far      n  12749 | diffuse PT 3.183e-04/3.190e-04 RT 3.559e-04 (RT/PT 1.117) | irr PT 0.0068 RT bake 0.0073 | albedo PT 0.0448 RT 0.0507 | gloss share PT 0.550/0.547 RT 0.475 RT0 0.475 | gloss PT 3.868e-04 RT 3.216e-04 (x0.83)
+  farfield n  30817 | diffuse PT 1.129e-03/1.131e-03 RT 1.309e-03 (RT/PT 1.158) | irr PT 0.0133 RT bake 0.0075 | albedo PT 0.0769 RT 0.0763 | gloss share PT 0.293/0.292 RT 0.118 RT0 0.118 | gloss PT 4.664e-04 RT 1.746e-04 (x0.37)
+  farfield corrected (non-emitting, key off, GTAO off) n 30817 | total RT/PT 0.930 | diffuse RT/PT 0.749 | probe-lit total 1.083 diffuse 0.431 | lightmapped total 0.830 diffuse 0.991 | lightmapped share 0.60 | legacy specoff/PT diffuse 1.158 | probe-lit recon/specoff 0.313
+  mid/near floor total: PT 1.169/1.153  RT 1.056  RT no GTAO 1.057
+  far/near floor total: PT 1.465/1.456  RT 1.192  RT no GTAO 1.199
+
+== R111: runtime exposure 94.350, path-trace seeds [1, 2]; per band: PT seed1 / seed2 | RT (GTAO on) | RT no GTAO
+  near     n  89020 | diffuse PT 2.259e-04/2.253e-04 RT 3.605e-04 (RT/PT 1.598) | irr PT 0.0044 RT bake 0.0081 | albedo PT 0.0496 RT 0.0518 | gloss share PT 0.660/0.660 RT 0.546 RT0 0.547 | gloss PT 4.385e-04 RT 4.339e-04 (x0.99)
+  mid      n  40073 | diffuse PT 2.822e-04/2.822e-04 RT 2.950e-04 (RT/PT 1.045) | irr PT 0.0057 RT bake 0.0064 | albedo PT 0.0491 RT 0.0532 | gloss share PT 0.762/0.763 RT 0.680 RT0 0.680 | gloss PT 9.058e-04 RT 6.265e-04 (x0.69)
+  far      n  13966 | diffuse PT 2.716e-04/2.714e-04 RT 2.882e-04 (RT/PT 1.062) | irr PT 0.0065 RT bake 0.0066 | albedo PT 0.0407 RT 0.0461 | gloss share PT 0.826/0.828 RT 0.746 RT0 0.746 | gloss PT 1.297e-03 RT 8.480e-04 (x0.65)
+  farfield n  25411 | diffuse PT 6.175e-05/6.271e-05 RT 2.603e-04 (RT/PT 4.182) | irr PT 0.0011 RT bake 0.0046 | albedo PT 0.0612 RT 0.0634 | gloss share PT 0.660/0.658 RT 0.055 RT0 0.055 | gloss PT 1.205e-04 RT 1.520e-05 (x0.13)
+  farfield corrected (non-emitting, key off, GTAO off) n 25411 | total RT/PT 1.518 | diffuse RT/PT 2.607 | probe-lit total 1.059 diffuse 0.271 | lightmapped total 2.097 diffuse 3.667 | lightmapped share 0.47 | legacy specoff/PT diffuse 4.210 | probe-lit recon/specoff 0.050
+  mid/near floor total: PT 1.787/1.791  RT 1.160  RT no GTAO 1.161
+  far/near floor total: PT 2.351/2.373  RT 1.430  RT no GTAO 1.441
+
+== W02: runtime exposure 94.445, path-trace seeds [1, 2]; per band: PT seed1 / seed2 | RT (GTAO on) | RT no GTAO
+  near     n  80739 | diffuse PT 3.699e-04/3.710e-04 RT 4.062e-04 (RT/PT 1.097) | irr PT 0.0068 RT bake 0.0090 | albedo PT 0.0484 RT 0.0514 | gloss share PT 0.629/0.628 RT 0.555 RT0 0.556 | gloss PT 6.259e-04 RT 5.070e-04 (x0.81)
+  mid      n  62386 | diffuse PT 3.157e-04/3.170e-04 RT 3.301e-04 (RT/PT 1.043) | irr PT 0.0064 RT bake 0.0072 | albedo PT 0.0457 RT 0.0498 | gloss share PT 0.721/0.722 RT 0.654 RT0 0.654 | gloss PT 8.194e-04 RT 6.225e-04 (x0.76)
+  far      n  16310 | diffuse PT 2.826e-04/2.839e-04 RT 3.001e-04 (RT/PT 1.060) | irr PT 0.0064 RT bake 0.0064 | albedo PT 0.0422 RT 0.0478 | gloss share PT 0.784/0.784 RT 0.714 RT0 0.714 | gloss PT 1.028e-03 RT 7.510e-04 (x0.73)
+  farfield n  28520 | diffuse PT 1.663e-04/1.667e-04 RT 3.464e-04 (RT/PT 2.081) | irr PT 0.0020 RT bake 0.0030 | albedo PT 0.0680 RT 0.0699 | gloss share PT 0.569/0.567 RT 0.063 RT0 0.063 | gloss PT 2.187e-04 RT 2.317e-05 (x0.11)
+  farfield corrected (non-emitting, key off, GTAO off) n 28520 | total RT/PT 0.966 | diffuse RT/PT 1.403 | probe-lit total 0.958 diffuse 1.389 | lightmapped total 0.977 diffuse 1.413 | lightmapped share 0.43 | legacy specoff/PT diffuse 2.096 | probe-lit recon/specoff 0.445
+  mid/near floor total: PT 1.137/1.143  RT 1.043  RT no GTAO 1.045
+  far/near floor total: PT 1.311/1.320  RT 1.151  RT no GTAO 1.156

@@ -1,0 +1,98 @@
+{
+ "R001": {
+  "pixels": 1846400,
+  "changed": 969384,
+  "changedOver8": 119487,
+  "meanMaxAbs": 1.489
+ },
+ "R002": {
+  "pixels": 3164800,
+  "changed": 498872,
+  "changedOver8": 0,
+  "meanMaxAbs": 0.279
+ },
+ "R003": {
+  "pixels": 1369600,
+  "changed": 101814,
+  "changedOver8": 0,
+  "meanMaxAbs": 0.079
+ },
+ "R004": {
+  "pixels": 1352000,
+  "changed": 1173272,
+  "changedOver8": 0,
+  "meanMaxAbs": 1.026
+ },
+ "R108": {
+  "pixels": 2032000,
+  "changed": 596937,
+  "changedOver8": 0,
+  "meanMaxAbs": 0.463
+ },
+ "R110": {
+  "pixels": 1691200,
+  "changed": 313725,
+  "changedOver8": 0,
+  "meanMaxAbs": 0.282
+ },
+ "R111": {
+  "pixels": 1766400,
+  "changed": 327448,
+  "changedOver8": 0,
+  "meanMaxAbs": 0.321
+ },
+ "R112": {
+  "pixels": 1718400,
+  "changed": 393559,
+  "changedOver8": 0,
+  "meanMaxAbs": 0.338
+ },
+ "W02_A": {
+  "pixels": 8294400,
+  "changed": 2770395,
+  "changedOver8": 152949,
+  "meanMaxAbs": 1.185
+ },
+ "W04_A": {
+  "pixels": 8294400,
+  "changed": 3037423,
+  "changedOver8": 409,
+  "meanMaxAbs": 0.805
+ },
+ "W05_A": {
+  "pixels": 8294400,
+  "changed": 1012349,
+  "changedOver8": 65254,
+  "meanMaxAbs": 0.422
+ },
+ "W08_B": {
+  "pixels": 8294400,
+  "changed": 1244429,
+  "changedOver8": 353,
+  "meanMaxAbs": 0.3
+ },
+ "R004_B_colour": {
+  "pixels": 1352000,
+  "changed": 550814,
+  "changedOver8": 776,
+  "meanMaxAbs": 0.859
+ },
+ "R111_B_colour": {
+  "pixels": 1766400,
+  "changed": 469370,
+  "changedOver8": 29451,
+  "meanMaxAbs": 0.789
+ },
+ "R112_B_colour": {
+  "pixels": 1718400,
+  "changed": 481919,
+  "changedOver8": 13053,
+  "meanMaxAbs": 0.844
+ },
+ "R108_A_colour": {
+  "pixels": 2032000,
+  "changed": 615537,
+  "changedOver8": 30369,
+  "meanMaxAbs": 1.081
+ }
+}

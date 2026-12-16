@@ -1,0 +1,4 @@
+start Wed Dec 16 12:31:24 CET 2026 38bebb37
+check_ui run1 exit 0
+check_photo exit 1
+exit 0

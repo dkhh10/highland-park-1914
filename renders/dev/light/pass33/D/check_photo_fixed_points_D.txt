@@ -1,0 +1,20 @@
+curve PASS (20/20, backend webgpu)
+FAIL fixed R108 stale reference: R108: camera file hash 40aaf32bd656 differs from 18e2228df035 recorded when the points were picked; the fixed points and the Blender reference (renders/dev/light/R108_baked_color.png) belong to an older view. Re-pick the points for the current camera and update cameraSha256 in scorer/ui/fixed_points.json
+ok   fixed R001 floor_near       ratio 0.986
+ok   fixed R001 floor_line       ratio 1.024
+ok   fixed R001 whitewash        ratio 1.026
+ok   fixed R001 floor_far        ratio 1.003
+ok   fixed R003 floor_near       ratio 0.979
+ok   fixed R003 floor_line       ratio 1.023
+ok   fixed R003 column_near      ratio 1.014
+ok   fixed R003 whitewash        ratio 0.994
+ok   fixed R003 tarp_near        ratio 1.018
+ok   fixed R003 tarp_mid         ratio 1.029
+ok   fixed R003 tarp_far         ratio 1.009
+ok   fixed R003 floor_far        ratio 1.009
+ok   fixed R004 floor_near       ratio 1.008
+ok   fixed R004 floor_line       ratio 1.021
+ok   fixed R004 column_near      ratio 1.003
+ok   fixed R004 whitewash        ratio 1.011
+ok   fixed R004 floor_far        ratio 1.018
+fixed points FAIL (tolerance 0.2)

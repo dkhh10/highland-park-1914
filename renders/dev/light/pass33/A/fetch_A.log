@@ -1,0 +1,200 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' build/p33/fetch2.ts /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-ad297f5afe706a25a/build/p33/A/rtb/fetch.json --skip-build
+{
+ "summary": {
+  "firstView": {
+   "fragment": {
+    "programs": 82,
+    "samples": 2404,
+    "loads": 37,
+    "maxSamples": 43,
+    "hist": "0,0,0,0,0,0,5,10,19,19,20,20,20,25,25,25,25,27,27,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,31,31,31,33,33,33,33,33,33,33,33,34,34,34,34,36,36,36,36,36,37,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,39,39,39,39,39,39,39,43"
+   },
+   "vertex": {
+    "programs": 39,
+    "samples": 264,
+    "loads": 760,
+    "maxSamples": 12,
+    "hist": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12"
+   }
+  },
+  "afterPlay": {
+   "fragment": {
+    "programs": 84,
+    "samples": 2470,
+    "loads": 37,
+    "maxSamples": 43,
+    "hist": "0,0,0,0,0,0,5,10,19,19,20,20,20,25,25,25,25,27,27,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,31,31,31,33,33,33,33,33,33,33,33,33,33,34,34,34,34,36,36,36,36,36,37,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,39,39,39,39,39,39,39,43"
+   },
+   "vertex": {
+    "programs": 39,
+    "samples": 264,
+    "loads": 760,
+    "maxSamples": 12,
+    "hist": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12,12"
+   }
+  }
+ },
+ "playing": [
+  {
+   "id": "W04",
+   "calls": 1159,
+   "triangles": 1366775,
+   "frameCalls": 5,
+   "memory": {
+    "attributes": 2515,
+    "attributesSize": 13999827,
+    "geometries": 613,
+    "indexAttributes": 474,
+    "indexAttributesSize": 1930230,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 121,
+    "programsSize": 3922882,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 5,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 104,
+    "texturesSize": 356649824,
+    "uniformBuffers": 1345,
+    "uniformBuffersSize": 427216,
+    "total": 376929979
+   },
+   "compute": {
+    "calls": 0
+   },
+   "sim": 1805356,
+   "running": null
+  },
+  {
+   "id": "W02",
+   "calls": 1471,
+   "triangles": 1497747,
+   "frameCalls": 5,
+   "memory": {
+    "attributes": 2519,
+    "attributesSize": 14016211,
+    "geometries": 621,
+    "indexAttributes": 482,
+    "indexAttributesSize": 2226492,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 123,
+    "programsSize": 4011335,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 5,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 104,
+    "texturesSize": 356649824,
+    "uniformBuffers": 1427,
+    "uniformBuffersSize": 470736,
+    "total": 377374598
+   },
+   "compute": {
+    "calls": 0
+   },
+   "sim": 1807361,
+   "running": null
+  },
+  {
+   "id": "W05",
+   "calls": 1779,
+   "triangles": 1207103,
+   "frameCalls": 5,
+   "memory": {
+    "attributes": 2519,
+    "attributesSize": 14016211,
+    "geometries": 622,
+    "indexAttributes": 483,
+    "indexAttributesSize": 2267208,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 123,
+    "programsSize": 4011335,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 5,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 104,
+    "texturesSize": 356649824,
+    "uniformBuffers": 1465,
+    "uniformBuffersSize": 486240,
+    "total": 377430818
+   },
+   "compute": {
+    "calls": 0
+   },
+   "sim": 1808384,
+   "running": null
+  },
+  {
+   "id": "W08",
+   "calls": 2086,
+   "triangles": 1269885,
+   "frameCalls": 5,
+   "memory": {
+    "attributes": 2519,
+    "attributesSize": 14016211,
+    "geometries": 622,
+    "indexAttributes": 483,
+    "indexAttributesSize": 2267208,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 123,
+    "programsSize": 4011335,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 5,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 104,
+    "texturesSize": 356649824,
+    "uniformBuffers": 1502,
+    "uniformBuffersSize": 498016,
+    "total": 377442594
+   },
+   "compute": {
+    "calls": 0
+   },
+   "sim": 1809389,
+   "running": null
+  },
+  {
+   "id": "W04",
+   "calls": 2394,
+   "triangles": 1368647,
+   "frameCalls": 5,
+   "memory": {
+    "attributes": 2519,
+    "attributesSize": 14016211,
+    "geometries": 622,
+    "indexAttributes": 483,
+    "indexAttributesSize": 2267208,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 123,
+    "programsSize": 4011335,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 5,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 104,
+    "texturesSize": 356649824,
+    "uniformBuffers": 1506,
+    "uniformBuffersSize": 498880,
+    "total": 377443458
+   },
+   "compute": {
+    "calls": 0
+   },
+   "sim": 1810389,
+   "running": null
+  }
+ ]
+}

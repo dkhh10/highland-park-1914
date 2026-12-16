@@ -1,0 +1,3 @@
+p33/R004_plate.png | near floor 0.157 | mid floor 0.159 | far wall 0.213 | roof zone 0.128 | whole frame 0.169
+renders/R004_B_t1800_photo1914.png | near floor 0.157 | mid floor 0.208 | far wall 0.216 | roof zone 0.166 | whole frame 0.138
+renders/R004_B_t1800_photo1914.png | near floor 0.160 | mid floor 0.211 | far wall 0.217 | roof zone 0.163 | whole frame 0.139

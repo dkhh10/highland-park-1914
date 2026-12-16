@@ -1,0 +1,5 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' world/tools/check_camera_clearance.ts
+camera clearance: 19 camera positions, 282 man positions; nearest body 3.11 ft (bg.man.north_piston_bench.01 at R112); 0 conflicts
+camera clearance: 19 camera positions, 282 man positions; nearest body 3.11 ft (bg.man.north_piston_bench.01 at R112); 0 conflicts
+camera clearance OK (strict)

@@ -1,0 +1,14 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'vitest' run --exclude build/**
+
+ RUN  v5.1.2 /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-ad297f5afe706a25a
+
+
+ Test Files  89 passed (89)
+      Tests  886 passed | 4 skipped (890)
+   Start at  08:54:52
+   Duration  23.07s (tests 95%, import 3%, transform 2%)
+
+    Isolate  89 workers spawned · ~209ms startup each (spawn + environment, per file)
+             at least ~2.45s faster with isolate: false — reuses workers across files instead of one per file
+

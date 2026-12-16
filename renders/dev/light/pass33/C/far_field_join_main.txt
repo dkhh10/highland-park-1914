@@ -1,0 +1,317 @@
+
+== R111: far-field cells 1024 (path-trace far-field pixels 25411); diffuse RT(no GTAO)/PT over these cells 4.45
+   runtime point within 0.3 m of the path-trace point: 0.84; within 1 m: 0.86
+  -- by emitter (path-trace emission in 5x5 px, or runtime glass): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     non-emitting                                      1007  0.953 6.60e-05 2.81e-04   4.26 0.0011 0.0010   0.88 0.0116 0.84
+     emitter                                             17  0.047 1.71e-05 8.17e-04  47.67 0.0007 0.0005   0.67 0.2866 0.88
+   NON-EMITTING far field: cells 1007, diffuse RT(no GTAO)/PT 4.26; probe SH at PT point / PT irradiance 0.88
+  -- non-emitting, by runtime kind: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     lightmapped                                        513  0.579 9.05e-05 3.35e-04   3.70 0.0009 0.0011   1.23 0.0092 0.87
+     probe                                              494  0.375 4.06e-05 2.25e-04   5.56 0.0013 0.0008   0.63 0.0140 0.80
+   KEY TEST non-emitting lightmapped: cells 513; RT 'specular off' / PT diffuse: key on 3.70, key off 3.68; RT total / PT diffuse+glossy: key on 1.89, key off 1.88
+   KEY TEST non-emitting probe: cells 494; RT 'specular off' / PT diffuse: key on 5.56, key off 5.52; RT total / PT diffuse+glossy: key on 1.03, key off 1.03
+   KEY TEST non-emitting all: cells 1007; RT 'specular off' / PT diffuse: key on 4.26, key off 4.23; RT total / PT diffuse+glossy: key on 1.44, key off 1.43
+  -- by path-trace material (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.brick                                       45  0.243 7.34e-06 1.61e-03 218.97 0.0003 0.0003   1.24 0.0732 0.89
+     mat.env.steel_roof_light                           258  0.240 1.45e-04 2.76e-04   1.91 0.0012 0.0015   1.23 0.0024 0.88
+     mat.mach.iron_cast                                  66  0.078 1.85e-05 3.51e-04  19.04 0.0009 0.0013   1.48 0.0097 0.47
+     mat.env.enamel_dome                                 14  0.058 5.36e-04 1.23e-03   2.30 0.0017 0.0020   1.19 0.0043 0.93
+     mat.env.steel_dark                                 122  0.056 4.45e-05 1.37e-04   3.08 0.0012 0.0009   0.77 0.0042 0.89
+     mat.env.concrete                                    74  0.045 7.27e-05 1.82e-04   2.50 0.0005 0.0003   0.50 0.0032 0.88
+     mat.env.interior_dark                              205  0.038 1.44e-05 5.57e-05   3.88 0.0017 0.0002   0.11 0.0234 0.90
+     mat.mach.steel_shaft                                10  0.038 1.06e-05 1.12e-03 105.95 0.0010 0.0035   3.39 0.0116 0.60
+     mat.env.paint_white                                 23  0.026 1.07e-04 3.33e-04   3.11 0.0005 0.0010   2.16 0.0022 0.91
+     mat.mach.painted_pipe                                7  0.024 9.53e-05 1.03e-03  10.80 0.0014 0.0036   2.51 0.0108 0.71
+     mat.mach.belt_leather                               37  0.022 3.97e-05 1.78e-04   4.48 0.0010 0.0017   1.77 0.0101 0.76
+     mat.mach.iron_cast.007                              30  0.019 8.20e-06 1.89e-04  23.05 0.0006 0.0008   1.39 0.0071 0.93
+  -- by path-trace object class (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     env.wall.bay_4storey                               119  0.289 4.80e-05 7.21e-04  15.01 0.0004 0.0003   0.68 0.0296 0.88
+     env.shop.sawtooth_tile                             159  0.133 6.58e-05 2.49e-04   3.79 0.0005 0.0003   0.62 0.0022 0.92
+     env.shop.girder.20ft                                99  0.107 2.71e-04 3.20e-04   1.18 0.0025 0.0035   1.43 0.0027 0.81
+     env.shop.lamp_pendant                               19  0.062 4.01e-04 9.68e-04   2.41 0.0013 0.0016   1.20 0.0059 0.74
+     env.wall.sash.16x11_5                              232  0.059 1.73e-05 7.51e-05   4.35 0.0017 0.0002   0.11 0.0219 0.91
+     mach.shafting.line_shaft.20ft                       21  0.050 1.34e-05 7.10e-04  52.89 0.0009 0.0025   2.74 0.0103 0.67
+     env.shop.column                                     86  0.034 4.61e-05 1.16e-04   2.52 0.0010 0.0012   1.24 0.0024 0.90
+     mach.shafting.belt_drop.d14                         28  0.033 3.82e-05 3.51e-04   9.19 0.0010 0.0020   1.97 0.0161 0.82
+     env.shop.column_mark                                23  0.026 1.07e-04 3.33e-04   3.11 0.0005 0.0010   2.16 0.0022 0.91
+     mach.bg.motor_test_block_lod0                       33  0.025 7.70e-06 2.25e-04  29.21 0.0006 0.0009   1.56 0.0088 0.94
+     mach.bg.drill_press_lod0                            29  0.025 6.80e-06 2.55e-04  37.50 0.0005 0.0010   1.99 0.0090 0.86
+     env.shop.pipe_run.20ft                               6  0.023 1.11e-04 1.14e-03  10.23 0.0017 0.0040   2.41 0.0105 0.83
+  -- probe-lit cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z 6-10                                             220  0.192 4.88e-05 2.60e-04   5.33 0.0013 0.0009   0.72 0.0115 0.69
+     Z 10-14                                             66  0.092 1.04e-04 4.15e-04   4.00 0.0034 0.0011   0.32 0.0400 0.74
+     Z 3-6                                              150  0.060 1.02e-05 1.19e-04  11.65 0.0006 0.0005   0.82 0.0098 0.95
+     Z<3ft                                               58  0.030 1.59e-05 1.54e-04   9.70 0.0007 0.0009   1.21 0.0051 0.91
+  -- probe-lit cells by 3-D distance to the nearest coarse probe: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     d 6-10                                             153  0.184 8.05e-05 3.57e-04   4.44 0.0009 0.0013   1.35 0.0062 0.72
+     d>=10                                              266  0.086 1.89e-05 9.66e-05   5.12 0.0016 0.0003   0.17 0.0201 0.88
+     d 3-6                                               55  0.079 3.36e-05 4.28e-04  12.75 0.0008 0.0017   2.18 0.0098 0.65
+     d<3ft                                               20  0.025 4.29e-05 3.74e-04   8.73 0.0007 0.0018   2.50 0.0054 0.75
+  -- probe-lit cells by normal (up / side / down): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     side                                               487  0.338 2.92e-05 2.06e-04   7.06 0.0013 0.0008   0.62 0.0142 0.80
+     up                                                   7  0.037 8.30e-04 1.56e-03   1.88 0.0025 0.0023   0.92 0.0049 0.86
+  -- probe-lit cells by runtime material (top 10): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.mach.iron_cast                                 179  0.108 2.55e-05 1.80e-04   7.04 0.0008 0.0011   1.36 0.0060 0.68
+     mat.env.enamel_dome                                 16  0.104 4.63e-04 1.93e-03   4.18 0.0021 0.0022   1.06 0.0061 0.75
+     mat.mach.steel_shaft                                12  0.064 9.85e-05 1.58e-03  16.06 0.0014 0.0027   1.88 0.0090 0.75
+     mat.env.interior_dark                              188  0.036 1.16e-05 5.71e-05   4.94 0.0016 0.0002   0.13 0.0261 0.93
+     mat.env.steel_dark                                  44  0.028 3.91e-05 1.86e-04   4.76 0.0017 0.0004   0.22 0.0074 0.84
+     mat.mach.belt_leather                               27  0.014 5.00e-05 1.54e-04   3.07 0.0019 0.0017   0.88 0.0096 0.78
+     mat.mach.painted_pipe                                5  0.006 7.87e-05 3.58e-04   4.55 0.0013 0.0034   2.65 0.0110 1.00
+     mat.env.steel_roof_light                             8  0.006 7.12e-05 2.15e-04   3.02 0.0007 0.0016   2.18 0.0049 0.88
+     mat.belt_canvas                                      3  0.002 4.05e-07 2.38e-04 588.08 0.0000 0.0009  98.32 0.0024 0.00
+     mat.wood_raw                                         6  0.002 6.89e-05 1.06e-04   1.54 0.0014 0.0008   0.58 0.0010 0.67
+  -- lightmapped cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z<3ft                                               99  0.265 2.40e-05 7.97e-04  33.21 0.0006 0.0008   1.24 0.0358 0.82
+     Z 10-14                                            254  0.203 1.40e-04 2.37e-04   1.69 0.0012 0.0014   1.21 0.0021 0.91
+     Z 6-10                                              84  0.065 7.34e-05 2.29e-04   3.13 0.0007 0.0010   1.45 0.0023 0.88
+     Z 3-6                                               76  0.045 3.04e-05 1.78e-04   5.85 0.0006 0.0006   1.08 0.0055 0.79
+  -- lightmapped cells by runtime material (top 8): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.brick                                       49  0.278 6.94e-06 1.69e-03 243.28 0.0002 0.0003   1.10 0.0759 0.92
+     mat.env.steel_roof_light                           239  0.172 1.36e-04 2.14e-04   1.57 0.0011 0.0015   1.28 0.0020 0.92
+     mat.env.steel_dark                                  90  0.030 4.23e-05 9.94e-05   2.35 0.0009 0.0011   1.22 0.0019 0.86
+     mat.env.paint_white                                 19  0.025 1.18e-04 3.96e-04   3.37 0.0005 0.0011   2.11 0.0016 0.89
+     mat.env.concrete                                    63  0.024 8.45e-05 1.13e-04   1.34 0.0006 0.0002   0.33 0.0009 0.95
+     mat.env.enamel_dome                                  2  0.016 3.74e-04 2.41e-03   6.46 0.0030 0.0020   0.67 0.0152 0.50
+     mat.mach.iron_cast                                  18  0.012 2.09e-05 2.00e-04   9.55 0.0007 0.0015   2.01 0.0053 0.56
+     mat.mach.steel_shaft                                 1  0.006 8.88e-07 1.69e-03 1898.41 0.0000 0.0010  92.61 0.0090 0.00
+  lightmapped: decoded bake E/pi 0.0097 against path-trace irradiance 0.0009 (x10.85)
+
+== W02: far-field cells 1122 (path-trace far-field pixels 28520); diffuse RT(no GTAO)/PT over these cells 2.53
+   runtime point within 0.3 m of the path-trace point: 0.90; within 1 m: 0.91
+  -- by emitter (path-trace emission in 5x5 px, or runtime glass): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     non-emitting                                      1090  0.953 1.50e-04 3.63e-04   2.42 0.0020 0.0022   1.12 0.0166 0.90
+     emitter                                             32  0.047 2.37e-05 6.11e-04  25.78 0.0010 0.0011   1.10 0.1558 0.97
+   NON-EMITTING far field: cells 1090, diffuse RT(no GTAO)/PT 2.42; probe SH at PT point / PT irradiance 1.12
+  -- non-emitting, by runtime kind: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     probe                                              550  0.491 6.26e-05 3.70e-04   5.92 0.0020 0.0021   1.06 0.0258 0.84
+     lightmapped                                        540  0.462 2.39e-04 3.55e-04   1.49 0.0019 0.0023   1.18 0.0072 0.96
+   KEY TEST non-emitting lightmapped: cells 540; RT 'specular off' / PT diffuse: key on 1.49, key off 1.48; RT total / PT diffuse+glossy: key on 1.03, key off 1.02
+   KEY TEST non-emitting probe: cells 550; RT 'specular off' / PT diffuse: key on 5.92, key off 5.91; RT total / PT diffuse+glossy: key on 0.93, key off 0.93
+   KEY TEST non-emitting all: cells 1090; RT 'specular off' / PT diffuse: key on 2.42, key off 2.42; RT total / PT diffuse+glossy: key on 0.98, key off 0.98
+  -- by path-trace material (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.brick                                      140  0.230 3.90e-04 6.82e-04   1.75 0.0020 0.0028   1.40 0.0175 0.96
+     mat.env.steel_roof_light                           231  0.183 2.70e-04 3.29e-04   1.22 0.0026 0.0028   1.05 0.0041 0.94
+     mat.mach.steel_shaft                                47  0.120 3.99e-05 1.06e-03  26.69 0.0019 0.0034   1.80 0.0099 0.83
+     mat.mach.iron_cast                                  96  0.082 5.73e-05 3.53e-04   6.17 0.0018 0.0020   1.13 0.0122 0.67
+     mat.env.steel_dark                                 152  0.082 4.60e-05 2.23e-04   4.85 0.0012 0.0016   1.40 0.0096 0.93
+     mat.env.interior_dark                              197  0.071 2.88e-05 1.49e-04   5.18 0.0022 0.0018   0.85 0.0449 0.90
+     mat.mach.painted_pipe                               33  0.045 1.68e-04 5.64e-04   3.36 0.0039 0.0035   0.88 0.0189 0.91
+     mat.env.concrete                                    74  0.036 8.07e-05 2.02e-04   2.50 0.0007 0.0003   0.45 0.0058 0.92
+     mat.env.enamel_dome                                  8  0.033 8.41e-04 1.71e-03   2.03 0.0030 0.0028   0.92 0.0670 0.88
+     mat.mach.iron_cast.007                              66  0.033 1.96e-05 2.05e-04  10.44 0.0014 0.0018   1.23 0.0074 1.00
+     mat.env.paint_white                                 14  0.013 3.47e-04 3.96e-04   1.14 0.0016 0.0016   1.03 0.0016 1.00
+     mat.mach.sheet_steel.003                             6  0.008 3.77e-05 5.65e-04  15.00 0.0023 0.0032   1.41 0.0142 1.00
+  -- by path-trace object class (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     env.wall.bay_2storey                               121  0.150 4.62e-04 5.16e-04   1.12 0.0024 0.0033   1.39 0.0037 0.94
+     mach.shafting.line_shaft.20ft                       67  0.144 5.33e-05 8.90e-04  16.69 0.0020 0.0031   1.54 0.0093 0.81
+     env.wall.bay_4storey                                93  0.116 5.07e-05 5.16e-04  10.17 0.0005 0.0002   0.46 0.0262 0.95
+     env.shop.sawtooth_tile                              67  0.092 7.78e-05 5.72e-04   7.35 0.0007 0.0006   0.89 0.0052 0.97
+     env.shop.girder.20ft                               164  0.091 3.49e-04 2.30e-04   0.66 0.0034 0.0036   1.06 0.0036 0.93
+     env.wall.sash.14x10                                124  0.055 3.69e-05 1.85e-04   5.01 0.0031 0.0034   1.09 0.0663 0.92
+     env.shop.column                                     84  0.050 6.50e-05 2.45e-04   3.77 0.0013 0.0018   1.38 0.0044 0.94
+     env.wall.sash.16x11_5                              140  0.046 1.86e-05 1.38e-04   7.41 0.0007 0.0003   0.35 0.0118 0.89
+     env.shop.pipe_run.20ft                              32  0.044 1.72e-04 5.72e-04   3.33 0.0040 0.0035   0.88 0.0191 0.94
+     mach.bg.motor_test_block_lod0                       75  0.042 2.41e-05 2.35e-04   9.73 0.0016 0.0019   1.21 0.0080 0.97
+     env.shop.lamp_pendant                                9  0.034 7.90e-04 1.59e-03   2.01 0.0029 0.0029   1.01 0.0598 0.89
+     mach.shafting.pulley.d24                            38  0.031 5.58e-05 3.40e-04   6.09 0.0020 0.0019   0.97 0.0100 0.63
+  -- probe-lit cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z 6-10                                             277  0.305 6.27e-05 4.58e-04   7.30 0.0019 0.0021   1.11 0.0337 0.78
+     Z 10-14                                             58  0.099 2.03e-04 7.10e-04   3.49 0.0037 0.0030   0.82 0.0216 0.79
+     Z 3-6                                              167  0.057 2.22e-05 1.41e-04   6.33 0.0017 0.0019   1.12 0.0196 0.93
+     Z<3ft                                               48  0.030 3.19e-05 2.56e-04   8.02 0.0015 0.0018   1.18 0.0067 0.98
+  -- probe-lit cells by 3-D distance to the nearest coarse probe: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     d 6-10                                             120  0.185 9.37e-05 6.41e-04   6.84 0.0017 0.0025   1.47 0.0145 0.87
+     d>=10                                              316  0.142 3.19e-05 1.87e-04   5.85 0.0018 0.0017   0.94 0.0326 0.87
+     d 3-6                                               88  0.140 1.30e-04 6.62e-04   5.10 0.0030 0.0028   0.94 0.0203 0.76
+     d<3ft                                               26  0.023 6.38e-05 3.71e-04   5.82 0.0020 0.0027   1.35 0.0138 0.69
+  -- probe-lit cells by normal (up / side / down): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     side                                               537  0.449 5.17e-05 3.47e-04   6.72 0.0019 0.0020   1.05 0.0260 0.84
+     up                                                  11  0.041 5.99e-04 1.54e-03   2.58 0.0034 0.0051   1.50 0.0167 1.00
+     down                                                 2  0.001 3.73e-05 1.07e-04   2.88 0.0013 0.0011   0.84 0.0038 1.00
+  -- probe-lit cells by runtime material (top 10): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.mach.steel_shaft                                35  0.103 2.80e-05 1.23e-03  43.78 0.0017 0.0036   2.14 0.0103 1.00
+     mat.mach.iron_cast                                 189  0.103 5.06e-05 2.26e-04   4.47 0.0017 0.0018   1.06 0.0074 0.67
+     mat.env.interior_dark                              192  0.071 2.27e-05 1.53e-04   6.72 0.0021 0.0019   0.92 0.0492 0.94
+     mat.env.enamel_dome                                 10  0.053 7.67e-04 2.22e-03   2.89 0.0042 0.0027   0.64 0.0560 0.70
+     mat.env.steel_roof_light                            17  0.046 2.26e-04 1.12e-03   4.96 0.0031 0.0030   0.97 0.0158 0.88
+     mat.mach.painted_pipe                               26  0.043 1.94e-04 6.92e-04   3.57 0.0045 0.0038   0.84 0.0243 0.92
+     mat.env.steel_dark                                  60  0.038 2.70e-05 2.59e-04   9.60 0.0010 0.0014   1.37 0.0142 0.92
+     mat.env.brick                                        6  0.010 1.47e-04 7.24e-04   4.92 0.0016 0.0016   0.99 0.0127 1.00
+     mat.mach.sheet_steel                                 5  0.008 3.63e-05 6.54e-04  18.00 0.0023 0.0035   1.57 0.0160 1.00
+     mat.env.cord                                         2  0.007 6.56e-06 1.38e-03 210.76 0.0002 0.0018  10.27 0.0328 0.50
+  -- lightmapped cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z 10-14                                            223  0.144 2.64e-04 2.68e-04   1.02 0.0025 0.0027   1.06 0.0031 0.97
+     Z 6-10                                             122  0.134 3.17e-04 4.55e-04   1.44 0.0016 0.0023   1.45 0.0033 0.93
+     Z<3ft                                               90  0.114 3.68e-05 5.23e-04  14.23 0.0015 0.0016   1.08 0.0283 0.99
+     Z 3-6                                              105  0.071 2.69e-04 2.80e-04   1.04 0.0015 0.0019   1.32 0.0023 0.96
+  -- lightmapped cells by runtime material (top 8): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.brick                                      140  0.243 3.93e-04 7.21e-04   1.83 0.0020 0.0028   1.37 0.0192 0.99
+     mat.env.steel_roof_light                           211  0.134 2.66e-04 2.64e-04   0.99 0.0025 0.0027   1.08 0.0031 0.97
+     mat.env.steel_dark                                  81  0.031 6.37e-05 1.60e-04   2.52 0.0013 0.0018   1.38 0.0033 0.99
+     mat.mach.iron_cast                                  23  0.014 6.74e-05 2.54e-04   3.77 0.0016 0.0022   1.34 0.0060 0.65
+     mat.env.paint_white                                 13  0.013 3.74e-04 4.24e-04   1.13 0.0017 0.0017   1.00 0.0016 1.00
+     mat.env.concrete                                    59  0.013 6.65e-05 9.00e-05   1.35 0.0006 0.0002   0.42 0.0007 0.97
+     mat.mach.steel_shaft                                 3  0.005 1.68e-04 7.53e-04   4.49 0.0023 0.0035   1.56 0.0063 0.67
+     mat.env.cord                                         2  0.005 7.38e-04 1.02e-03   1.38 0.0048 0.0041   0.86 0.0086 0.50
+  lightmapped: decoded bake E/pi 0.0039 against path-trace irradiance 0.0019 (x2.02)
+
+== R004: far-field cells 1078 (path-trace far-field pixels 27019); diffuse RT(no GTAO)/PT over these cells 1.35
+   runtime point within 0.3 m of the path-trace point: 0.67; within 1 m: 0.70
+  -- by emitter (path-trace emission in 5x5 px, or runtime glass): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     non-emitting                                      1022  0.637 8.92e-04 9.60e-04   1.08 0.0113 0.0110   0.97 0.0277 0.68
+     emitter                                             56  0.363 4.03e-03 1.00e-02   2.48 0.0252 0.0138   0.55 92.8884 0.46
+   NON-EMITTING far field: cells 1022, diffuse RT(no GTAO)/PT 1.08; probe SH at PT point / PT irradiance 0.97
+  -- non-emitting, by runtime kind: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     lightmapped                                        674  0.452 9.81e-04 1.03e-03   1.05 0.0106 0.0115   1.09 0.0134 0.67
+     probe                                              348  0.185 7.19e-04 8.18e-04   1.14 0.0129 0.0100   0.77 0.0554 0.70
+   KEY TEST non-emitting lightmapped: cells 674; RT 'specular off' / PT diffuse: key on 1.05, key off 1.04; RT total / PT diffuse+glossy: key on 0.89, key off 0.88
+   KEY TEST non-emitting probe: cells 348; RT 'specular off' / PT diffuse: key on 1.14, key off 1.14; RT total / PT diffuse+glossy: key on 0.75, key off 0.75
+   KEY TEST non-emitting all: cells 1022; RT 'specular off' / PT diffuse: key on 1.08, key off 1.06; RT total / PT diffuse+glossy: key on 0.85, key off 0.84
+  -- by path-trace material (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.steel_roof_light                           316  0.166 8.08e-04 8.08e-04   1.00 0.0071 0.0126   1.78 0.0078 0.78
+     mat.env.concrete                                    52  0.120 4.02e-03 3.56e-03   0.89 0.0343 0.0113   0.33 0.0314 0.31
+     mat.env.steel_dark                                 217  0.087 5.05e-04 6.20e-04   1.23 0.0101 0.0107   1.05 0.0393 0.76
+     mat.env.wood_block                                  50  0.043 1.43e-03 1.33e-03   0.93 0.0099 0.0122   1.23 0.0096 0.00
+     mat.env.brick                                       29  0.042 1.06e-03 2.25e-03   2.13 0.0068 0.0084   1.22 0.0837 0.93
+     mat.mach.iron_cast.006                              55  0.026 3.59e-04 7.25e-04   2.02 0.0186 0.0085   0.46 0.0205 0.55
+     mat.env.interior_dark                               65  0.025 2.79e-04 5.90e-04   2.12 0.0097 0.0106   1.10 0.0923 0.66
+     mat.wood_raw                                        30  0.025 1.98e-03 1.27e-03   0.64 0.0199 0.0096   0.48 0.0117 1.00
+     mat.mach.oiled_wood.003                             43  0.024 9.84e-04 8.71e-04   0.89 0.0153 0.0096   0.62 0.0228 0.60
+     mat.mach.iron_cast                                  39  0.021 2.39e-04 8.36e-04   3.50 0.0079 0.0101   1.28 0.0272 0.59
+     mat.env.deck_paint                                  10  0.013 9.10e-04 1.96e-03   2.15 0.0079 0.0096   1.21 0.0230 0.90
+     mat.mach.iron_cast.009                              32  0.007 2.30e-04 3.18e-04   1.38 0.0092 0.0100   1.08 0.0117 0.53
+  -- by path-trace object class (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     env.shop.sawtooth_tile                             209  0.157 9.51e-04 1.16e-03   1.22 0.0082 0.0140   1.70 0.0109 0.79
+     bake.shell.floor                                    75  0.154 3.55e-03 3.16e-03   0.89 0.0286 0.0123   0.43 0.0250 0.00
+     prop.bg.rack_stock_lod0                            101  0.053 6.52e-04 8.14e-04   1.25 0.0173 0.0093   0.53 0.0220 0.65
+     env.craneway.bay                                    69  0.044 8.41e-04 9.79e-04   1.16 0.0183 0.0117   0.64 0.0214 0.72
+     env.wall.bay_4storey                                35  0.036 2.97e-04 1.58e-03   5.33 0.0039 0.0107   2.77 0.0674 0.80
+     env.wall.sash.16x11_5                               87  0.033 2.90e-04 5.88e-04   2.03 0.0083 0.0113   1.36 0.1141 0.76
+     env.shop.column                                    107  0.030 3.61e-04 4.30e-04   1.19 0.0064 0.0101   1.57 0.0102 0.72
+     prop.crate.parts                                    30  0.025 1.98e-03 1.27e-03   0.64 0.0199 0.0096   0.48 0.0117 1.00
+     env.shop.girder.20ft                               117  0.021 5.60e-04 2.77e-04   0.49 0.0052 0.0100   1.91 0.0035 0.79
+     mach.shafting.line_shaft.20ft                       22  0.019 2.23e-04 1.34e-03   6.03 0.0079 0.0091   1.14 0.0396 0.82
+     env.wall.bay_2storey                                21  0.016 1.64e-03 1.16e-03   0.71 0.0094 0.0070   0.74 0.0146 0.71
+     prop.barrel.parts                                   11  0.009 3.23e-03 1.24e-03   0.38 0.0504 0.0098   0.19 0.0232 0.82
+  -- probe-lit cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z 3-6                                              156  0.065 5.47e-04 6.44e-04   1.18 0.0115 0.0095   0.82 0.0557 0.67
+     Z<3ft                                               75  0.049 1.59e-03 1.01e-03   0.64 0.0246 0.0097   0.39 0.0194 0.77
+     Z 6-10                                              93  0.048 3.30e-04 7.89e-04   2.39 0.0066 0.0103   1.57 0.0871 0.74
+     Z 10-14                                             22  0.021 6.21e-04 1.48e-03   2.38 0.0088 0.0122   1.39 0.0430 0.55
+     Z>=14                                                2  0.002 7.33e-04 1.30e-03   1.77 0.0156 0.0163   1.05 0.0364 0.00
+  -- probe-lit cells by 3-D distance to the nearest coarse probe: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     d>=10                                              196  0.102 9.49e-04 8.01e-04   0.84 0.0155 0.0106   0.68 0.0817 0.63
+     d 6-10                                              70  0.039 5.25e-04 8.54e-04   1.63 0.0090 0.0093   1.03 0.0180 0.87
+     d 3-6                                               58  0.033 2.72e-04 8.89e-04   3.26 0.0083 0.0092   1.10 0.0243 0.76
+     d<3ft                                               24  0.011 4.95e-04 6.89e-04   1.39 0.0133 0.0087   0.65 0.0242 0.62
+  -- probe-lit cells by normal (up / side / down): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     side                                               339  0.173 6.65e-04 7.89e-04   1.19 0.0125 0.0099   0.79 0.0533 0.71
+     up                                                   9  0.011 2.78e-03 1.93e-03   0.70 0.0270 0.0127   0.47 0.1325 0.22
+  -- probe-lit cells by runtime material (top 10): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.mach.iron_cast                                 111  0.045 5.35e-04 6.23e-04   1.16 0.0144 0.0097   0.67 0.0252 0.71
+     mat.mach.oiled_wood                                 49  0.034 1.29e-03 1.06e-03   0.82 0.0237 0.0100   0.42 0.0135 0.45
+     mat.wood_raw                                        28  0.024 2.02e-03 1.35e-03   0.67 0.0192 0.0095   0.49 0.0121 1.00
+     mat.env.interior_dark                               76  0.020 2.21e-04 4.00e-04   1.81 0.0053 0.0104   1.98 0.1743 0.87
+     mat.env.enamel_dome                                  7  0.014 9.35e-04 3.15e-03   3.36 0.0060 0.0120   2.01 0.0119 0.43
+     mat.env.steel_dark                                  24  0.010 3.71e-04 6.31e-04   1.70 0.0072 0.0093   1.30 0.0297 0.50
+     mat.mach.painted_pipe                               15  0.009 3.89e-04 8.78e-04   2.26 0.0097 0.0089   0.92 0.0245 0.87
+     mat.env.brick                                        3  0.006 4.07e-04 3.22e-03   7.92 0.0051 0.0142   2.76 0.0950 0.33
+     mat.env.concrete                                     2  0.005 5.16e-03 3.75e-03   0.73 0.0579 0.0124   0.21 0.0743 0.00
+     mat.env.deck_paint                                   4  0.004 8.46e-04 1.52e-03   1.79 0.0146 0.0143   0.98 0.0488 0.25
+  -- lightmapped cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z<3ft                                              140  0.195 2.03e-03 2.14e-03   1.06 0.0209 0.0109   0.52 0.0317 0.37
+     Z 10-14                                            319  0.171 8.13e-04 8.28e-04   1.02 0.0074 0.0126   1.71 0.0071 0.81
+     Z 6-10                                             123  0.056 6.10e-04 7.03e-04   1.15 0.0084 0.0107   1.28 0.0099 0.68
+     Z 3-6                                               87  0.026 4.56e-04 4.66e-04   1.02 0.0090 0.0093   1.04 0.0121 0.66
+     Z>=14                                                5  0.003 6.39e-04 1.05e-03   1.65 0.0062 0.0143   2.32 0.0085 0.20
+  -- lightmapped cells by runtime material (top 8): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.concrete                                    44  0.113 4.08e-03 3.95e-03   0.97 0.0339 0.0119   0.35 0.0307 0.32
+     mat.env.steel_roof_light                           283  0.092 7.98e-04 5.00e-04   0.63 0.0070 0.0123   1.75 0.0049 0.85
+     mat.env.brick                                       39  0.084 9.14e-04 3.31e-03   3.62 0.0082 0.0100   1.23 0.0748 0.72
+     mat.env.steel_dark                                 155  0.054 5.17e-04 5.34e-04   1.03 0.0104 0.0104   1.00 0.0108 0.80
+     mat.env.wood_block                                  52  0.043 1.34e-03 1.26e-03   0.94 0.0131 0.0119   0.91 0.0080 0.00
+     mat.env.deck_paint                                  28  0.032 6.64e-04 1.78e-03   2.69 0.0056 0.0125   2.24 0.0125 0.36
+     mat.mach.iron_cast                                  22  0.011 6.97e-04 7.52e-04   1.08 0.0126 0.0092   0.73 0.0138 0.64
+     mat.belt_canvas                                     11  0.008 5.24e-04 1.14e-03   2.18 0.0099 0.0146   1.48 0.0193 0.00
+  lightmapped: decoded bake E/pi 0.0100 against path-trace irradiance 0.0106 (x0.95)
+
+== W04: far-field cells 1236 (path-trace far-field pixels 30817); diffuse RT(no GTAO)/PT over these cells 1.23
+   runtime point within 0.3 m of the path-trace point: 0.84; within 1 m: 0.85
+  -- by emitter (path-trace emission in 5x5 px, or runtime glass): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     non-emitting                                      1194  0.687 7.96e-04 9.30e-04   1.17 0.0110 0.0103   0.94 0.1894 0.85
+     emitter                                             42  0.313 8.57e-03 1.21e-02   1.41 0.0614 0.0127   0.21 101.0198 0.55
+   NON-EMITTING far field: cells 1194, diffuse RT(no GTAO)/PT 1.17; probe SH at PT point / PT irradiance 0.94
+  -- non-emitting, by runtime kind: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     lightmapped                                        800  0.512 8.97e-04 1.04e-03   1.15 0.0108 0.0109   1.00 0.0135 0.86
+     probe                                              394  0.174 5.89e-04 7.16e-04   1.22 0.0112 0.0091   0.81 0.5467 0.82
+   KEY TEST non-emitting lightmapped: cells 800; RT 'specular off' / PT diffuse: key on 1.15, key off 1.14; RT total / PT diffuse+glossy: key on 0.97, key off 0.95
+   KEY TEST non-emitting probe: cells 394; RT 'specular off' / PT diffuse: key on 1.22, key off 1.21; RT total / PT diffuse+glossy: key on 0.77, key off 0.77
+   KEY TEST non-emitting all: cells 1194; RT 'specular off' / PT diffuse: key on 1.17, key off 1.16; RT total / PT diffuse+glossy: key on 0.92, key off 0.91
+  -- by path-trace material (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.steel_roof_light                           256  0.138 7.70e-04 8.74e-04   1.14 0.0069 0.0122   1.76 0.7594 0.91
+     mat.env.concrete                                    87  0.123 1.80e-03 2.28e-03   1.27 0.0195 0.0109   0.56 0.0345 0.93
+     mat.env.steel_dark                                 252  0.094 5.17e-04 6.02e-04   1.16 0.0105 0.0105   1.00 0.0213 0.86
+     mat.env.wood_block                                  55  0.067 1.90e-03 1.98e-03   1.04 0.0126 0.0125   1.00 0.0138 0.91
+     mat.env.brick                                       71  0.060 1.17e-03 1.37e-03   1.17 0.0080 0.0081   1.01 0.0187 0.89
+     mat.wood_raw                                        46  0.033 1.83e-03 1.16e-03   0.63 0.0175 0.0088   0.50 0.0108 1.00
+     mat.mach.oiled_wood.003                             34  0.027 1.26e-03 1.28e-03   1.01 0.0181 0.0099   0.54 0.0181 0.97
+     mat.mach.iron_cast.006                              49  0.020 3.28e-04 6.68e-04   2.03 0.0176 0.0091   0.52 0.0267 0.39
+     mat.env.steel_rail                                  10  0.019 2.99e-03 3.15e-03   1.05 0.0694 0.0121   0.17 0.0336 1.00
+     mat.env.interior_dark                               98  0.019 1.57e-04 3.13e-04   1.99 0.0073 0.0094   1.29 0.1524 0.94
+     mat.mach.iron_cast                                  32  0.017 4.05e-04 8.80e-04   2.17 0.0087 0.0090   1.04 0.0174 0.69
+     mat.env.deck_paint                                   7  0.011 8.36e-04 2.66e-03   3.18 0.0073 0.0089   1.23 0.0303 1.00
+  -- by path-trace object class (top 12): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     bake.shell.floor                                    80  0.150 2.97e-03 3.02e-03   1.02 0.0272 0.0124   0.45 0.0240 0.93
+     env.shop.sawtooth_tile                             140  0.117 8.86e-04 1.35e-03   1.52 0.0078 0.0132   1.71 1.3570 0.87
+     prop.bg.rack_stock_lod0                            101  0.056 6.84e-04 8.95e-04   1.31 0.0163 0.0093   0.57 0.0219 0.67
+     env.craneway.bay                                   105  0.055 7.37e-04 8.44e-04   1.15 0.0160 0.0113   0.71 0.0187 0.99
+     env.wall.bay_4storey                                93  0.053 3.20e-04 9.30e-04   2.90 0.0038 0.0103   2.71 0.0283 0.89
+     env.wall.bay_2storey                                40  0.047 1.92e-03 1.91e-03   0.99 0.0107 0.0067   0.63 0.0131 0.93
+     env.shop.girder.20ft                               123  0.033 6.42e-04 4.36e-04   0.68 0.0061 0.0108   1.79 0.0376 0.97
+     prop.crate.parts                                    46  0.033 1.83e-03 1.16e-03   0.63 0.0175 0.0088   0.50 0.0108 1.00
+     env.shop.column                                    125  0.031 3.60e-04 3.99e-04   1.11 0.0063 0.0101   1.59 0.0172 0.74
+     bake.shell.rest                                     10  0.019 2.99e-03 3.15e-03   1.05 0.0694 0.0121   0.17 0.0336 1.00
+     env.wall.sash.14x10                                 53  0.013 2.62e-04 4.03e-04   1.54 0.0082 0.0064   0.78 0.1349 0.94
+     env.wall.sash.16x11_5                               65  0.013 1.01e-04 3.23e-04   3.20 0.0063 0.0116   1.83 0.1386 0.95
+  -- probe-lit cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z<3ft                                              113  0.064 1.08e-03 9.12e-04   0.84 0.0158 0.0089   0.56 0.0168 0.80
+     Z 6-10                                             130  0.046 3.36e-04 5.71e-04   1.70 0.0073 0.0095   1.29 0.0959 0.81
+     Z 3-6                                              130  0.035 3.99e-04 4.40e-04   1.10 0.0115 0.0090   0.78 0.0633 0.85
+     Z 10-14                                             21  0.029 6.94e-04 2.27e-03   3.27 0.0092 0.0077   0.84 9.1806 0.76
+  -- probe-lit cells by 3-D distance to the nearest coarse probe: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     d>=10                                              203  0.080 7.95e-04 6.39e-04   0.80 0.0135 0.0097   0.72 1.0226 0.75
+     d 6-10                                             106  0.054 3.61e-04 8.22e-04   2.27 0.0085 0.0083   0.97 0.0560 0.90
+     d 3-6                                               71  0.034 4.08e-04 7.76e-04   1.90 0.0092 0.0084   0.91 0.0233 0.90
+     d<3ft                                               14  0.006 2.37e-04 7.29e-04   3.07 0.0095 0.0093   0.98 0.0153 0.71
+  -- probe-lit cells by normal (up / side / down): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     side                                               384  0.156 5.52e-04 6.56e-04   1.19 0.0110 0.0090   0.82 0.5492 0.83
+     down                                                 2  0.012 1.97e-03 9.48e-03   4.82 0.0226 0.0035   0.16 2.1274 1.00
+     up                                                   8  0.007 2.02e-03 1.41e-03   0.70 0.0203 0.0118   0.58 0.0312 0.25
+  -- probe-lit cells by runtime material (top 10): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.mach.iron_cast                                 154  0.049 4.59e-04 5.13e-04   1.12 0.0123 0.0087   0.71 0.0180 0.71
+     mat.wood_raw                                        43  0.032 1.85e-03 1.20e-03   0.65 0.0171 0.0088   0.51 0.0105 1.00
+     mat.env.steel_roof_light                             7  0.024 1.00e-03 5.44e-03   5.42 0.0121 0.0095   0.79 27.5008 0.86
+     mat.env.interior_dark                              105  0.021 1.67e-04 3.21e-04   1.92 0.0069 0.0097   1.42 0.1567 0.87
+     mat.mach.oiled_wood                                 22  0.016 1.27e-03 1.17e-03   0.92 0.0209 0.0100   0.48 0.0175 1.00
+     mat.env.steel_dark                                  25  0.010 3.37e-04 6.49e-04   1.93 0.0064 0.0098   1.53 0.0697 0.72
+     mat.env.enamel_dome                                  4  0.007 1.96e-03 2.99e-03   1.52 0.0096 0.0135   1.40 0.0210 0.50
+     mat.mach.steel_shaft                                10  0.007 2.13e-04 1.06e-03   5.01 0.0094 0.0075   0.79 0.0106 0.90
+     mat.mach.painted_pipe                                9  0.003 1.14e-04 5.95e-04   5.20 0.0040 0.0049   1.20 0.0106 1.00
+     mat.mach.belt_leather                                9  0.002 7.65e-05 3.45e-04   4.51 0.0033 0.0071   2.13 0.0324 0.89
+  -- lightmapped cells by height: key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     Z<3ft                                              237  0.243 1.34e-03 1.66e-03   1.24 0.0168 0.0105   0.62 0.0231 0.87
+     Z 10-14                                            271  0.139 7.60e-04 8.29e-04   1.09 0.0076 0.0121   1.60 0.0092 0.94
+     Z 6-10                                             160  0.085 7.98e-04 8.62e-04   1.08 0.0087 0.0102   1.17 0.0096 0.85
+     Z 3-6                                              126  0.038 4.90e-04 4.81e-04   0.98 0.0094 0.0095   1.02 0.0091 0.71
+     Z>=14                                                6  0.008 7.76e-04 2.06e-03   2.66 0.0077 0.0151   1.97 0.0237 0.33
+  -- lightmapped cells by runtime material (top 8): key | cells | share of RT far diffuse | PT diffuse | RT diffuse | RT/PT | PT irr | probe irr at PT point (SH) | probe/PT | RT irr (diff/albedo) | geo<0.3m
+     mat.env.steel_roof_light                           244  0.107 7.47e-04 7.07e-04   0.95 0.0068 0.0121   1.78 0.0072 0.93
+     mat.env.concrete                                    72  0.098 2.00e-03 2.21e-03   1.11 0.0217 0.0113   0.52 0.0189 0.89
+     mat.env.brick                                       92  0.090 9.10e-04 1.58e-03   1.74 0.0074 0.0086   1.16 0.0315 0.86
+     mat.env.steel_dark                                 234  0.076 5.50e-04 5.22e-04   0.95 0.0110 0.0104   0.95 0.0117 0.88
+     mat.env.wood_block                                  59  0.069 1.66e-03 1.89e-03   1.14 0.0119 0.0120   1.01 0.0111 0.83
+     mat.env.deck_paint                                  21  0.024 5.87e-04 1.86e-03   3.17 0.0057 0.0115   2.01 0.0187 0.43
+     mat.env.steel_rail                                  11  0.019 2.50e-03 2.72e-03   1.09 0.0582 0.0117   0.20 0.0287 0.82
+     mat.mach.oiled_wood                                 13  0.012 9.72e-04 1.52e-03   1.57 0.0138 0.0104   0.75 0.0167 0.77
+  lightmapped: decoded bake E/pi 0.0116 against path-trace irradiance 0.0108 (x1.07)
