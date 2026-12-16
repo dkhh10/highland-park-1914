@@ -75,6 +75,27 @@ LM_BORROW_DEG = 15.0
 LM_BORROW_EPS_M = 0.002
 LM_BORROW_INSET_PX = 1.0
 LM_BORROW_SHIFT_M = (0.05, 0.1, 0.15, 0.2)   # in-plane shifts tried when the spot behind a face is hidden
+# Environment pass dado-uv2, part 2 (density recovery): faces are grouped by facing (greedy clusters,
+# every face within LM_CLUSTER_DEG of its cluster's axis, so any two faces of a cluster are within
+# 2 x LM_CLUSTER_DEG = 30 deg, the facing rule's limit). An island whose faces all lie in one cluster
+# carries that cluster as its tag; the islands of one tag are packed together in one block,
+# LM_GAP_SAME_PX (0) apart, ordered by their position in the world (_pack_grouped): within the block
+# light of the same facing mixes across piece borders through bilinear filtering and the bake's
+# denoiser (up to 4 texels), as it does inside any island. Blocks, and islands spanning several
+# clusters, stay LM_GAP_PX (8) apart: the lowest resolution any tier samples is the half-size atlas (lit.ts
+# lmScale 0.5 on the low tier, and the .low.webp first stage), where a bilinear read at an island's
+# edge reaches 3 full-size texels beyond it (one half-size texel = a 2 x 2 block, read up to one
+# half-size texel away); the bake's masked Gaussian (sigma 1.2, radius 4 texels, light_pass.py
+# denoise_and_dilate) mixes covered texels up to 4 apart, and its 4-texel gutter dilation meets
+# midway. 8 geometric texels leave 6 or more free texels, which keeps all three inside each
+# island's own half of the gap; 7 would leave 5 (marginal for the half-size read), so 8 stays.
+# Per welded part the packer tries three cuts and keeps the densest: 'none' (one chart per part,
+# as before), 'box' (parts spanning at most LM_SPLIT_MAX_CLUSTERS clusters cut along cluster
+# borders), 'all' (every part cut along cluster borders).
+LM_CLUSTER_DEG = 15.0
+LM_GAP_SAME_PX = 0
+LM_SPLIT_MAX_CLUSTERS = 8
+LM_SPLIT_MODES = ("none", "box", "all")
 FLOOR_MATS = {"mat.env.wood_block", "mat.env.wood_plank", "mat.env.concrete"}  # = light_pass.py
 
 
@@ -472,6 +493,60 @@ def _shelf_pack(sizes, W):
     return pos
 
 
+def _pack_grouped(sizes, tags, keys, U, g_in, g_out):
+    """Two-level shelf packing into a U x U square (environment pass dado-uv2, part 2). Items of one
+    tag (>= 0, a facing cluster) are packed into a block g_in apart, in rows, taller items first
+    and, among items of the same whole-texel height, in the order of keys (their position in the
+    world along the cluster's plane, so neighbours in the block are mostly neighbours in the
+    world); the block width is the candidate with the smallest padded area that keeps the block
+    no taller than wide. Blocks and items without a tag are then shelf-packed g_out apart.
+    sizes: (w, h) without gaps. Returns positions (x, y) or None."""
+    groups = {}
+    for i, t_ in enumerate(tags):
+        groups.setdefault(t_ if t_ >= 0 else ("m", i), []).append(i)
+    blocks = []
+    for g_, js in groups.items():
+        if len(js) == 1:
+            blocks.append((sizes[js[0]][0], sizes[js[0]][1], [(js[0], 0.0, 0.0)]))
+            continue
+        js = sorted(js, key=lambda i: (-math.floor(sizes[i][1]), keys[i], i))
+        mw = max(sizes[i][0] for i in js)
+        if mw > U:
+            return None
+        ar = sum((sizes[i][0] + g_in) * (sizes[i][1] + g_in) for i in js)
+        cands = sorted({min(U, max(mw, c)) for c in [mw * f for f in (1, 1.5, 2, 3, 4, 6, 8, 12)] + [math.sqrt(ar) * f for f in (1, 1.25, 1.5, 2)]})
+        best = None
+        for Wg in cands:
+            x = y = rh = 0.0
+            pl = []
+            bw = 0.0
+            for i in js:
+                w, h = sizes[i]
+                if x > 0 and x + g_in + w > Wg + 1e-9:
+                    y += rh + g_in
+                    x = rh = 0.0
+                elif x > 0:
+                    x += g_in
+                pl.append((i, x, y))
+                x += w
+                bw = max(bw, x)
+                rh = max(rh, h)
+            bh = y + rh
+            cost = (bw + g_out) * (bh + g_out)
+            flat = bh <= bw + 1e-9
+            if best is None or (flat, -cost) > (best[0], -best[1]):
+                best = (flat, cost, bw, bh, pl)
+        blocks.append((best[2], best[3], best[4]))
+    bpos = _shelf_pack([(bw + g_out, bh + g_out) for bw, bh, _ in blocks], U + g_out)
+    if bpos is None:
+        return None
+    pos = [None] * len(sizes)
+    for (bw, bh, pl), (X, Y) in zip(blocks, bpos):
+        for i, x, y in pl:
+            pos[i] = (X + x, Y + y)
+    return pos
+
+
 def _region_uv(bvh, recs, co):
     """Lightmap UV a borrowing corner at co reads (environment pass dado-uv2): the nearest point on
     the region (bvh over recs' triangles), pulled towards that triangle's UV centroid by its s_in."""
@@ -484,7 +559,29 @@ def _region_uv(bvh, recs, co):
     return cen + (w[0] * T[0] + w[1] * T[1] + w[2] * T[2] - cen) * s_in
 
 
+_LM_TAGS = {}   # object name -> {polygon index: facing-group tag of its island} (lightmap_check)
+
+
 def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
+    """TEXCOORD_1 by _lightmap_pack_mode for each cut of LM_SPLIT_MODES; keeps the densest
+    (packDensity_px_per_m; the earlier mode on a tie) and leaves the mesh, _LM_BORROWING and
+    _LM_TAGS as that mode made them."""
+    res = []
+    for mode in LM_SPLIT_MODES:
+        info, minor = _lightmap_pack_mode(ob, px, exclude_floor, strict_overlap, mode)
+        res.append((info["packDensity_px_per_m"], mode, info, minor))
+    best = max(res, key=lambda r: (r[0], -LM_SPLIT_MODES.index(r[1])))
+    if best[1] != LM_SPLIT_MODES[-1]:
+        info, minor = _lightmap_pack_mode(ob, px, exclude_floor, strict_overlap, best[1])
+    else:
+        info, minor = best[2], best[3]
+    info = dict(info)
+    info["splitMode"] = best[1]
+    info["densityByMode"] = {r[1]: r[0] for r in res}
+    return info, minor
+
+
+def _lightmap_pack_mode(ob, px, exclude_floor=False, strict_overlap=True, split="none"):
     """TEXCOORD_1 for a baked lightmap of px x px texels, built for few, connected islands:
       1. every welded connected part is cut into one disc along the edges that are NOT in a
          minimum spanning tree of its faces (weights = dihedral angle, so flat neighbours stay
@@ -503,6 +600,9 @@ def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
          Up to environment pass dado-uv2 each corner took the UV of the nearest point on ANY
          packed face, so one borrowing face could span islands of other facings in UV (D169:
          the east-wall dado shared 681 texels with sky-facing window heads).
+    Environment pass dado-uv2, part 2: faces are clustered by facing (LM_CLUSTER_DEG); with
+    split 'box' or 'all' a part is also cut along the borders between clusters, and islands of one
+    cluster are packed LM_GAP_SAME_PX apart, others LM_GAP_PX (see the constants).
     With exclude_floor the shell's floor faces are left out and get the planar floor-atlas
     coordinates. Returns (info, set of polygon indices that borrow texels)."""
     import numpy as np
@@ -530,6 +630,39 @@ def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
                         comp_of[h.index] = cid
                         stack.append(h)
         comps.append(members)
+    # facing clusters (largest faces seed them; a degenerate face joins a neighbour's cluster)
+    cos_c = math.cos(math.radians(LM_CLUSTER_DEG))
+    axes, clus = [], {}
+    for f in sorted((f for f in bm.faces if f.index not in floor), key=lambda f: (-f.calc_area(), f.index)):
+        n_ = f.normal
+        if n_.length < 0.5:
+            continue
+        bi, bd = None, cos_c
+        for ci, a_ in enumerate(axes):
+            d_ = a_.dot(n_)
+            if d_ >= bd:
+                bi, bd = ci, d_
+        if bi is None:
+            axes.append(n_.copy())
+            bi = len(axes) - 1
+        clus[f.index] = bi
+    for _ in range(len(bm.faces)):
+        left = [f for f in bm.faces if f.index not in floor and f.index not in clus]
+        if not left:
+            break
+        for f in left:
+            nb = [h.index for e in f.edges for h in e.link_faces if h.index in clus]
+            if nb:
+                clus[f.index] = clus[min(nb)]
+    for f in bm.faces:
+        if f.index not in floor and f.index not in clus:
+            axes.append(Vector((0.0, 0.0, 0.0)))
+            clus[f.index] = len(axes) - 1
+    split_part = {}
+    for c in comps:
+        cut = split == "all" or (split == "box" and len({clus[i] for i in c}) <= LM_SPLIT_MAX_CLUSTERS)
+        for i in c:
+            split_part[i] = cut
     parent = {f.index: f.index for f in bm.faces}
     def find(a):
         while parent[a] != a:
@@ -541,6 +674,9 @@ def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
         e.seam = False
         lf = [f for f in e.link_faces if f.index not in floor]
         if len(lf) != 2:
+            e.seam = True
+            continue
+        if split_part.get(lf[0].index) and clus[lf[0].index] != clus[lf[1].index]:
             e.seam = True
             continue
         edges.append((e.calc_face_angle(math.pi), e, lf[0].index, lf[1].index))
@@ -605,6 +741,18 @@ def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
         run(lambda: bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False), bad)
         uv = read_uv()
     islands = _uv_islands(me, sorted(body), uv)
+    tag_of = []
+    for k, isl in enumerate(islands):
+        cs = {clus[i] for i in isl}
+        tag_of.append(next(iter(cs)) if len(cs) == 1 else -(k + 1))
+    key_of = []   # world position of each island along its cluster's plane (rows of _pack_grouped)
+    for k, isl in enumerate(islands):
+        a_ = axes[tag_of[k]] if tag_of[k] >= 0 else Vector((0.0, 0.0, 1.0))
+        u_ = a_.orthogonal().normalized() if a_.length > 0.5 else Vector((1.0, 0.0, 0.0))
+        v_ = a_.cross(u_).normalized() if a_.length > 0.5 else Vector((0.0, 1.0, 0.0))
+        ar_ = sum(area3[i] for i in isl) or 1.0
+        c_ = sum((me.polygons[i].center * area3[i] for i in isl), Vector()) / ar_
+        key_of.append((round(c_.dot(v_), 1), round(c_.dot(u_), 3)))
     uv0 = uv.copy()   # unfolded UVs (metres up to scale); shape() reads these, never the packed ones
     ia3 = [float(sum(area3[i] for i in isl)) for isl in islands]
     total = sum(ia3) or 1.0
@@ -637,15 +785,17 @@ def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
         shape_of[k] = (lis, q, max(w, 1e-6), max(h, 1e-6))
         return shape_of[k]
 
-    W = (px - 2 * LM_EDGE_PX) + gap
+    U = px - 2 * LM_EDGE_PX
 
     def pack(keep):
         shapes = [shape(k) for k in keep]
-        lo_t, hi_t = 0.0, (px - 2 * LM_EDGE_PX) / max(max(s_[2] for s_ in shapes), 1e-6)
+        tg = [tag_of[k] for k in keep]
+        ky = [key_of[k] for k in keep]
+        lo_t, hi_t = 0.0, U / max(max(s_[2] for s_ in shapes), 1e-6)
         best = None
-        for _ in range(36):
+        for _ in range(30):
             t = (lo_t + hi_t) / 2
-            pos = _shelf_pack([(s_[2] * t + gap, s_[3] * t + gap) for s_ in shapes], W)
+            pos = _pack_grouped([(s_[2] * t, s_[3] * t) for s_ in shapes], tg, ky, U, LM_GAP_SAME_PX, gap)
             if pos is None:
                 hi_t = t
             else:
@@ -894,7 +1044,7 @@ def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
     if strict_overlap and fold_bad and t <= 1e-6:
         # the parts re-projected for a fold overlap leave too many islands for px (env.shop.column_mark,
         # a 12-segment ring at 12 texels): keep their unfolding, as before environment pass dado-uv2
-        return lightmap_pack(ob, px, exclude_floor, strict_overlap=False)
+        return _lightmap_pack_mode(ob, px, exclude_floor, False, split)
     tri_uv = {}
     for i in sorted(minor):
         q, rec = mapped[i]
@@ -917,7 +1067,9 @@ def lightmap_pack(ob, px, exclude_floor=False, strict_overlap=True):
         e.use_seam = False
     ob.select_set(False)
     _LM_BORROWING[ob.name] = tri_uv
+    _LM_TAGS[ob.name] = {i: tag_of[k] for k in keep for i in islands[k]}
     return {"parts": len(comps), "unfoldIslands": len(islands), "packedIslands": len(keep), "borrowingFaces": len(minor),
+            "facingClusters": len(axes), "taggedIslands": sum(1 for k in keep if tag_of[k] >= 0),
             "forcedIslands": len(forced), "facesNoSameFacingNear": len(body) - len(stats["facingNear"]), "facesNoSameFacingInReach": len(body) - len(stats["inReach"]), "facesNoVisibleSameFacing": len(body) - len(stats["visible"]), "smartFallbackFaces": len(bad), "packDensity_px_per_m": round(t, 2)}, minor
 
 
@@ -1109,12 +1261,19 @@ def lightmap_check(ob, px, exclude_floor=False, skip=frozenset()):
                 edge_owner[key] = (p.index, uvk)
     isl = {p.index: find(p.index) for p in polys}
     ids = {r: i + 1 for i, r in enumerate(sorted(set(isl.values())))}
+    # environment pass dado-uv2, part 2: islands of one facing cluster (lightmap_pack tag >= 0) are
+    # one group here; padding and overlap are measured between groups (LM_GAP_SAME_PX within one)
+    tags = _LM_TAGS.get(ob.name, {})
+    grp = {}
+    for r in ids:
+        ts = {tags.get(p.index, -1) for p in polys if isl[p.index] == r}
+        grp[r] = (len(ids) + 1 + next(iter(ts))) if len(ts) == 1 and next(iter(ts)) >= 0 else ids[r]
     grid = np.zeros((px, px), np.int32)
     clash = 0
     area_uv = 0.0
     area_3d = 0.0
     for p in polys:
-        tag = ids[isl[p.index]]
+        tag = grp[isl[p.index]]
         uv = [lm[li].uv.copy() for li in p.loop_indices]
         co = [me.vertices[v].co for v in p.vertices]
         for k in range(1, len(uv) - 1):
