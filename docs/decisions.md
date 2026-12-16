@@ -6961,3 +6961,113 @@ touches shaders, post-processing or draw counts.
 **Not determined.** Why `ddbf7b54` lengthens the readback; what
 the 0.7 to 1.4 s frames are; whether round 17's 1,700 ms WebGL2
 frame was a cold Metal shader cache; any quiet-machine figure.
+
+## D172: four passes read; two merged, two held for one joint re-bake (2026-12-16)
+
+**Lighting pass 34 (merged, `light-pass34`; no runtime change).**
+Source: `docs/research/light_pass34.md`. Photo mode was read term
+by term and compared with a Cycles path trace of our own bake
+scene with a flash at the camera (640 px, 128 samples), in bands,
+at R001, R004, R111 and W02. Findings I accept:
+
+1. Photo mode has no ambient lift, no minimum-light term, no
+   flash distance clamp and no per-material floor boost. The
+   flash is inverse square. My suspicion in D170 that the flash
+   or print curve keeps floors bright was wrong.
+2. The floor is too bright only near the camera (runtime over
+   path trace, linear: 1.54 at R111, 1.62 at R001, 1.17 at W02,
+   1.12 at R004). Mid and far floor agree within 0.94 to 1.10
+   except R004 mid at 1.39. The near-floor excess is in the
+   baked lightmap (diffuse 3.12 times the path trace at R111,
+   1.45 at W02, 1.21 at R004), not in the runtime.
+3. Haze: the in-scatter source is sampled once at the lens and
+   held along every ray. Against the path trace the veil is 1.31
+   to 1.60 times too bright at R001, R111 and W02 and 0.51 at
+   R004. Sampling along the ray would close about a third of
+   the gap.
+4. The ceiling's own radiance is about half the path trace's
+   (0.48 to 0.56) in three views.
+5. The near man's shirt at R111 prints white in the path trace
+   too (99 % of its light is flash; 0.6 log into the shoulder).
+   The runtime agrees. It is not a fault of ours; the plates'
+   near men are not clipped because of something the model does
+   not have (distance, dose or shirt tone), which is a sourcing
+   question, not a lighting one. Caveat: shirt albedo 0.85 was
+   inferred, not read.
+6. The reference itself had a fault: Cycles ignores
+   `Light.volume_factor`, so the flash lit the haze. Fixed in
+   `light_pass.py`. Earlier flash-view path traces (passes 31 to
+   33) carried this error in their far field.
+
+Not determined: why the offline chain misses R001's daylight
+exposure by 1.54 (423 against 274); whether the near-floor
+excess is a texel fault (the packer fault below is a candidate)
+or a scene difference.
+
+Also in the merge: `floor_mask` skips overhead members (0.27 %
+of mask pixels change; takes effect at the re-bake); the stale
+haze field is dropped from the bake record. Checks on `main`
+after the merge, mine: typecheck 0; vitest 893 passed, 4
+skipped; check 1 82.4, check 3 99.7, check 7 100, leakage 0;
+tour hash unchanged. Browser checks are the agent's (check:ui
+13/13, photo curve 20/20, only the stale R108 fails,
+warm-hidden pass); I did not repeat them while other agents
+were measuring (D169). Runtime bundle byte-identical to before,
+so no plate changed; I did not open pairs for that reason, and
+say so because D137 asks for it.
+
+**Environment pass, lightmap UV2 (held, `env-pass-dado-uv2`).**
+The dado fault of D169 is not local. The shared packer lets
+unpacked faces take the UV of the nearest packed face with no
+test of facing; both UV2 checks skipped those faces. With a new
+check (`world/tools/check_uv2_facing.ts`) 93 asset LODs fail on
+`main`: env 25 of 31, John R 6 of 9, background 30 of 41,
+chassis 17 of 20, magneto 15 of 15. The rule is fixed and
+geometry proven unchanged, but texel density fell by up to 94 %
+on thin assets. Ruling: rule accepted; density loss not
+accepted; second part ordered (islands per facing group,
+smaller gap for small islands, within 15 % of `main` and no
+resolution or byte increase), plus rebuild of the baked
+background assets. Merge is held until the joint re-bake,
+because the hash check rejects every stale bake and the plant
+would draw probe-lit.
+
+**Machinery pass 33 (held, `mach-pass33`).** Bench litter, cans
+and a sheet-iron slide with round pistons; all eight plate
+pairs and three bench crops seen by me: no regression, modest
+gain, benches still far emptier than the plates. Held on two
+counts: up to +24 draw calls and +106,104 triangles per frame at
+R110 on a tier with no headroom (D171), and +1,426 first-view
+bytes. Both go to the frontend agent, which merges the branch
+into its own.
+
+**Frontend pass D171 (second part running, `fe-pass-d171`).**
+Accepted: WebGL2 readback every 256 frames or on a large camera
+move (blocking time per 20 s tour 461 to 792 ms down to 134 to
+154 ms, interleaved, hot machine); late path (first-view bytes
+7,667,944 to 7,638,047); ambient occlusion at half rate in the
+live view. Supported, not fixed: with the SH probe path off on
+WebGL2 the readback blocks 37 to 69 % less. Not shown: the
+13.5 ms limit; another agent's path traces held the GPU. Not
+accepted as built: render scale 0.85 on the scored plates
+(R001 visibly softer, 54 % of pixels off by more than 2
+levels). Ruling: frozen renders stay at scale 1.0; only the
+moving live view on high is scaled. This is a difference
+between what the critic scores and what a visitor sees while
+moving; disclosed to Dennis, who may overrule.
+
+**Order from here.**
+1. Frontend second part back; I run the quiet-machine uncapped
+   check (everything else stopped) and merge if at or under
+   13.5 ms with the eight plates identical.
+2. Environment second part back; merge it together with one
+   joint re-bake (lighting pass 35): shop instance and shell,
+   shop background including the pass 32 and 33 bench pieces,
+   floor with the new mask, John R. After it: re-measure the
+   near floor and ceiling against the path trace with
+   `cmp34.py`.
+3. Haze source along the ray: shader work, only after item 1
+   shows headroom.
+4. Historian question, not lighting: why the plates' near men
+   do not clip (flash distance and type, powder dose, shirt
+   tones) in the sources we hold. No download without Dennis.
