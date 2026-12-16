@@ -1,0 +1,14 @@
+{
+ "note": "Crowd r29, main (2dd63cbb) left, branch crowd-r29 right. The branch changes only the jacket albedo per man (coatTone); every who record is identical by id (who_compare_main_branch.json). Pixel counts in pixel_diff_main_branch.json.",
+ "R001": {"verdict": "same", "why": "0.85 % of pixels change, mean grey 39.9 -> 37.9 there; coats differ a little more man to man, not visible at plate scale without flicking"},
+ "R002": {"verdict": "same", "why": "0 pixels change"},
+ "R003": {"verdict": "same", "why": "0 pixels change"},
+ "R004": {"verdict": "same", "why": "0.03 % of pixels change"},
+ "R108": {"verdict": "same", "why": "0.45 % of pixels change, mean grey 38.5 -> 41.0 there; the near group's coats differ slightly more; poses identical"},
+ "R110": {"verdict": "same", "why": "0.72 % of pixels change"},
+ "R111": {"verdict": "same", "why": "0 pixels change"},
+ "R112": {"verdict": "same", "why": "0 pixels change"},
+ "W02":  {"verdict": "same", "why": "0.28 to 0.32 % of pixels change at t 1800/1805/1810; near-row neighbour coat ratio (albedo) 1.28/1.28/1.00 -> 1.27/1.29/1.37; the head-in-back look and the blocky hair shell of w11 are unchanged (it is occlusion, not intersection; see head_class_main.txt)"},
+ "W04":  {"verdict": "same", "why": "1.44 % of pixels change, mean grey 55.0 -> 54.0 there"},
+ "W05":  {"verdict": "same", "why": "1.93 % of pixels change, mean grey 41.5 -> 43.4 there"}
+}

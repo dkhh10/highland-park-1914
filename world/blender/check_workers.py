@@ -1046,6 +1046,43 @@ def _stance_root(pos, yaw, wid, clip):
 
 SCENE_CLOTH_M = 0.03
 _SCENE_ARRAYS = {}   # crowd r25: body meshes of check_scene, shared by every who record of a run (lod fixed per run)
+# crowd r29 (QA round 16 W02, "a head buried in his neighbour's back"): the inside test is against the neighbour's BARE
+# body, so a head inside his coat (which stands 1 to 8 cm off the back) is at most "within 30 mm" there. Also counted
+# now, as its own figure (the figures above are unchanged): head vertices (body vertices whose dominant joint is head or
+# neck, and the flat cap) behind the outer surface of the neighbour's worn pieces, up to SCENE_HEAD_DEPTH_M deep, and
+# not inside his bare body (world/blender/diag_head_in_back.py measures the same per pair, with the gap and a camera).
+SCENE_HEAD_DEPTH_M = 0.10
+
+
+def _scene_head_mask(arr):
+    j = np.asarray(arr["J"])
+    dom = j[np.arange(len(j)), np.argmax(np.asarray(arr["W"]), axis=1)]
+    hj = [cr.BONE_ORDER.index("head"), cr.BONE_ORDER.index("neck")]
+    return (np.isin(dom, hj) & (np.asarray(arr["PIECE"]) == cr.PC["body"])) | (np.asarray(arr["PIECE"]) == cr.PC["cap_flat"])
+
+
+def _head_in_clothes(head, Xb, Fb, Rb, FRb):
+    """(count, deepest m) of head points behind the worn outer surface (Xb, Fb) within SCENE_HEAD_DEPTH_M, not inside
+    the bare body (Rb, FRb)."""
+    from mathutils.bvhtree import BVHTree
+    lo, hi = Xb.min(0) - 0.01, Xb.max(0) + 0.01
+    sel = np.where(((head >= lo) & (head <= hi)).all(axis=1))[0]
+    if not len(sel):
+        return 0, 0.0
+    bare = []
+    _inside_count(Rb, FRb, head[sel], idx_out=bare)
+    bare = set(bare)
+    tree = BVHTree.FromPolygons([tuple(v) for v in Xb], [tuple(int(i) for i in f) for f in Fb])
+    n, d = 0, 0.0
+    for k, i in enumerate(sel):
+        if k in bare:
+            continue
+        v = Vector(head[i])
+        q, nrm, _, dist = tree.find_nearest(v, SCENE_HEAD_DEPTH_M)
+        if q is not None and (v - q).dot(nrm) < 0:
+            n += 1
+            d = max(d, dist)
+    return n, d
 
 
 def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
@@ -1105,7 +1142,19 @@ def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
             F = F[:, ::-1]
         FA = np.asarray(arr["F"])[:, ::-1] if sx < 0 else np.asarray(arr["F"])
         XA = to_world(np.asarray(cr.lbs(arr, S)[0], dtype=float)) if dump else None
-        posed.append(dict(m=m, X=to_world(X), R=to_world(Xr), F=F, root=root, XA=XA, FA=FA))
+        # crowd r29: the worn faces (re-indexed into keep) and the head points, for the head-in-clothes figure
+        if (bid, "worn") not in _SCENE_ARRAYS:
+            Fall = np.asarray(arr["F"])
+            ink = np.zeros(len(arr["V"]), bool)
+            ink[keep] = True
+            remap = -np.ones(len(arr["V"]), int)
+            remap[keep] = np.arange(len(keep))
+            _SCENE_ARRAYS[(bid, "worn")] = (remap[Fall[ink[Fall].all(axis=1)]], np.where(_scene_head_mask(arr))[0])
+        FW, hidx = _SCENE_ARRAYS[(bid, "worn")]
+        if sx < 0:
+            FW = FW[:, ::-1]
+        XH = to_world(np.asarray(cr.lbs(arr, S)[0], dtype=float)[hidx])
+        posed.append(dict(m=m, X=to_world(X), R=to_world(Xr), F=F, root=root, XA=XA, FA=FA, FW=FW, XH=XH))
     pairs = []
     for i in range(len(posed)):
         for j in range(i + 1, len(posed)):
@@ -1118,9 +1167,11 @@ def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
             c2 = _near_count(b["R"], b["F"], a["X"], SCENE_CLOTH_M)
             w1 = _near_count(a["R"], a["F"], b["X"], 2 * SCENE_CLOTH_M)
             w2 = _near_count(b["R"], b["F"], a["X"], 2 * SCENE_CLOTH_M)
+            h1, e1 = _head_in_clothes(a["XH"], b["X"], b["FW"], b["R"], b["F"])
+            h2, e2 = _head_in_clothes(b["XH"], a["X"], a["FW"], a["R"], a["F"])
             pairs.append({"a": a["m"]["id"], "b": b["m"]["id"], "clipA": a["m"]["clip"], "clipB": b["m"]["clip"],
                           "mirror": [a["m"]["mirror"], b["m"]["mirror"]], "vertices": n1 + n2, "cloth": c1 + c2, "cloth2": w1 + w2,
-                          "deepest_m": round(max(d1, d2), 3)})
+                          "deepest_m": round(max(d1, d2), 3), "headInClothes": h1 + h2, "headInClothesDeepest_m": round(max(e1, e2), 3)})
     if dump:
         with open(dump, "w") as f:
             o = 1
@@ -1138,13 +1189,17 @@ def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
     print("  within %.0f mm of a neighbour's skin (his cloth layer): %d vertices, %d pairs; within %.0f mm: %d vertices, %d pairs" % (
         SCENE_CLOTH_M * 1000, sum(p["cloth"] for p in pairs), sum(1 for p in pairs if p["cloth"]),
         SCENE_CLOTH_M * 2000, sum(p["cloth2"] for p in pairs), sum(1 for p in pairs if p["cloth2"])))
+    print("  heads in a neighbour's clothes (crowd r29): %d vertices, %d pairs, deepest %.3f m" % (
+        sum(p["headInClothes"] for p in pairs), sum(1 for p in pairs if p["headInClothes"]),
+        max([p["headInClothesDeepest_m"] for p in pairs] or [0])))
     for p in sorted(pairs, key=lambda p: -p["cloth"])[:12]:
         print("  %-5s %-5s %-32s %-32s mirror %s  %5d inside, %5d in the cloth layer, deepest %.3f m" % (
             p["a"], p["b"], p["clipA"], p["clipB"], p["mirror"], p["vertices"], p["cloth"], p["deepest_m"]))
     return {"who": os.path.relpath(who_path, REPO), "men": len(posed), "pairs": pairs,
             "overlapping": len(bad), "vertices": sum(p["vertices"] for p in pairs),
             "cloth_m": SCENE_CLOTH_M, "cloth": sum(p["cloth"] for p in pairs),
-            "cloth2": sum(p["cloth2"] for p in pairs)}
+            "cloth2": sum(p["cloth2"] for p in pairs),
+            "headInClothes": sum(p["headInClothes"] for p in pairs), "headInClothesPairs": sum(1 for p in pairs if p["headInClothes"])}
 
 
 def check_meshes(bodies=("b1", "b2", "b3", "b4", "b5")):

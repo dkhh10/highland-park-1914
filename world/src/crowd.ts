@@ -33,7 +33,7 @@ import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
 import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
-import { decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
+import { coatRegions, coatTone, decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
@@ -980,9 +980,13 @@ export class Crowd {
     const l = this.lookOf(id);
     const c = new THREE.Color();
     const base = r * LOOK_W * 4;
+    // crowd r29: the man's own tone of his dark jacket (workerVariant.ts coatTone, plate range)
+    const coat = coatRegions(l, VARIANTS.outfits);
+    const tone = coat.length ? coatTone(id) : 1;
     CLIPS.regions.forEach((name, i) => {
       const hex = l.colours[name] ?? "#808080";
       c.setStyle(hex, THREE.SRGBColorSpace); // stored linear (texelFetch, no conversion)
+      if (tone !== 1 && coat.includes(name)) c.multiplyScalar(tone);
       // Albedo above the whitewash of the library prints paper-white under the flash: scaled
       // down to ALBEDO_MAX (hue kept) and listed for the crowd builder's palette.
       const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;

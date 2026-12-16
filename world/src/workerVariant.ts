@@ -164,3 +164,26 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   for (const p of pieces) pieceMask |= 1 << t.pieces.indexOf(p);
   return { id: workerId, body, outfit, headwear: head, moustache: must, face, pieces, pieceMask: pieceMask >>> 0, colours };
 }
+
+/**
+ * Crowd r29 (QA round 16, W02: "one coat" along the near row). A per-man factor on the linear albedo of a dark work
+ * jacket (outfits whose torso is the jacket), applied by the runtime on top of the palette pick (decodeWorker is
+ * unchanged, so char_style.py parity holds). The palette has six jacket tones, but the hash pick repeats the
+ * commonest (#33302b, weight 3 of 10.5): at W02, three of the four near jackets are that one tone. Range from the
+ * plates: neighbouring men's dark coats print at 1.4 to 1.6 times one another (R001 NARA 1633486, grey 30.7 / 21.8 /
+ * 18.7 in 80 x 100 px patches of three neighbours; R108 S001 leaf 40, 73 against 49, the two near men; read in
+ * renders/dev/crowd/r29, lighting not separated: an estimate). Uniform in log over [1/COAT_TONE_MAX, COAT_TONE_MAX]:
+ * two men drawing the same palette tone differ by up to COAT_TONE_MAX^2 = 1.49, inside that plate range.
+ * u = fmix32(fnv1a32(id) ^ 0x2545f491) / 2^32 (a salt no other per-man draw uses).
+ */
+export const COAT_TONE_MAX = 1.22;
+export function coatTone(workerId: string): number {
+  const u = fmix32((fnv1a32(workerId) ^ 0x2545f491) >>> 0) / 4294967296;
+  return Math.exp((2 * u - 1) * Math.log(COAT_TONE_MAX));
+}
+/** Look regions the jacket colours (decodeWorker: torso and upper sleeve, the lower sleeve when not rolled). */
+export function coatRegions(look: WorkerLook, outfits: VariantTables["outfits"]): string[] {
+  const o = outfits.find((x) => x.id === look.outfit);
+  if (!o || o.shirt !== "jacket") return [];
+  return o.rolled ? ["torso_upper", "sleeve_upper"] : ["torso_upper", "sleeve_upper", "forearm_lower"];
+}

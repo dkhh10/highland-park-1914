@@ -1,0 +1,11 @@
+{
+ "main": "2dd63cbb (detached worktree build/r29/mainwt)",
+ "branch": "crowd-r29 (main merged, 62e65718, plus r29 commits)",
+ "sceneCheck": "check_workers.py check_scene on R108, W02, W05 at t 1800/1802/1805/1807/1810, run in the branch worktree on each side's who records: every printed figure identical (scene_main.json, scene_branch.json); pairs 25/25/23, vertices inside 8/0/2/0/3 (R108, W02), 0/0/2/7/3 (W05), deepest 0.019 m, within 30 mm 20 to 354 vertices; heads in a neighbour's clothes 0 everywhere except W05 t1807: 4 vertices, 1 pair (w25|w26), deepest 0.009 m, on both",
+ "penetration": "check_workers.py --measure --no-foot --no-crowd: 86540 vertex-frames, 64.4 per frame on main and on the branch (r12 pairs 60.2 per frame on both)",
+ "crowdingD113": "check_workers.py --crowding (HP_R22_STANCE=1): 2506 posed pairs, 258 overlapping, 874 vertices, deepest 0.107 m on main and on the branch, with the same garment drape cache; main with a freshly solved drape cache gave 252 / 834, so the cloth solve is not bit-identical between runs and the two sides must share the cache",
+ "charBytes": "no file under assets/ differs between main and branch (git diff --stat 2dd63cbb HEAD -- assets is empty)",
+ "lod0TrianglesPerBody": "unchanged (no asset or char build code changed)",
+ "faceRegistration": "not verified: check_face_registration.py fails on this tree without --regen (build/assets/char/tex/face_features.npz missing) and with --regen (IndexError in wpct, moustache tiles 0 texels); the regen also rewrote assets/char/tex/tex.char.face.webp and tex.char.atlas.json, which were restored with git checkout. No face or head code or asset changed in this pass",
+ "bytesBeforeFirstView": "npm run check:warm-hidden passes on the branch"
+}

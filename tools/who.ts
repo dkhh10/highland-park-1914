@@ -69,6 +69,9 @@ try {
   const who = (await page.evaluate(() => window.__hpCrowdWho())) as { id: string; bg: boolean; body: string; clip: string; t: number; near: boolean; mirror: boolean; head: number[]; pelvis: number[]; feet: number[]; d: number }[];
   const inView = who.filter((m) => m.head[2] < 1 && m.head[0] > -0.05 && m.head[0] < 1.05 && m.head[1] > -0.2 && m.head[1] < 1.2).sort((a, b) => a.d - b.d);
   writeFileSync(resolve(outDir, `${name}.who.json`), JSON.stringify({ name, state, tSec, seed, men: inView }, null, 1) + "\n");
+  // crowd r29: --bones also writes the near men's head and hand joints as drawn (world, crowd.ts whoBones), to check
+  // the build's posing (check_workers.check_scene) against the runtime
+  if (process.argv.includes("--bones")) writeFileSync(resolve(outDir, `${name}.bones.json`), JSON.stringify(await page.evaluate(() => window.__hpCrowdBones()), null, 1) + "\n");
   // labels over the canvas
   await page.evaluate((rows: typeof inView) => {
     const c = document.querySelector("canvas#world").getBoundingClientRect();
