@@ -1,0 +1,2 @@
+npm notice run highland-park-1914@0.1.0 check:photo
+npm notice run tsx scorer/ui/check_photo.ts

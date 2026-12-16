@@ -1,0 +1,10 @@
+start Wed Dec 16 08:54:50 CET 2026 db3f5245 dirty=       0
+typecheck exit 0
+vitest exit 0
+score exit 0
+tourhash exit 0
+lod_uv2 exit 0
+clearance exit 0
+worker_variant exit 0
+check_ui exit 1
+warm_hidden exit 0
