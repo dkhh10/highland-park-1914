@@ -181,6 +181,39 @@ export function coatTone(workerId: string): number {
   const u = fmix32((fnv1a32(workerId) ^ 0x2545f491) >>> 0) / 4294967296;
   return Math.exp((2 * u - 1) * Math.log(COAT_TONE_MAX));
 }
+/**
+ * Crowd r31 (QA round 16 N4: "every man in one broad flat cap" at R001, R108, R110). The three flat-cap pieces of the
+ * bodies (cap_flat, cap_flat_low, cap_flat_back: one eight-piece crown worn level, pulled down, pushed back; per body
+ * fullness in char_rig.CAP_VAR) are one broad, low crown with a short peak. The caps of 1913/14 run from the small
+ * one-piece flat cap (narrow, low crown, long peak) to the full eight-piece cap (wide, puffed-up crown, short peak)
+ * (estimate; R001 shows both, a knitted cap, a soft felt hat and bare heads). Each man gets his own cap from his id:
+ * a type t in [0, 1] (0 one-piece, 1 eight-piece) and small independent jitters, drawn with a salt no other per-man
+ * draw uses, applied by the runtime as a deformation of the worn cap piece about its band (crowd.ts capDeform):
+ *   ws  crown bulge   0.35 .. 1.00 of the built crown's bulge outside its band (narrower crown, never narrower than the
+ *       band; the built crown is the full one, never wider); the far meshes (coarse crowns whose wall triangles
+ *       reach down to the head) take no less than wsFarMin (check_cap_shape.ts: below it the head shows through)
+ *   hs  crown height  1.00 .. 1.28 of the built crown above the band (never lower: the hair shell is under it)
+ *   pl  peak length   1.75 .. 1.10 of the built peak beyond the band
+ * decodeWorker is unchanged (char_style.py parity holds); the headwear kind and its weights are not touched.
+ */
+export const CAP_SHAPE = { ws: [0.35, 1.0], wsFarMin: 0.8, hs: [1.0, 1.28], pl: [1.75, 1.1], jitter: 0.04 } as const;
+export interface CapShape { hs: number; ws: number; pl: number; t: number }
+export function capShape(workerId: string): CapShape {
+  const h0 = fnv1a32(workerId);
+  const u = (k: number) => fmix32((h0 ^ (Math.imul(0x51ed27 + k, 0x9e3779b9) >>> 0) ^ 0x6a09e667) >>> 0) / 4294967296;
+  const t = u(0);
+  const j = (k: number) => 1 + CAP_SHAPE.jitter * (2 * u(k) - 1);
+  const lerp = (r: readonly number[], x: number) => r[0] + (r[1] - r[0]) * x;
+  return {
+    t,
+    ws: Math.min(1, Math.max(CAP_SHAPE.ws[0], lerp(CAP_SHAPE.ws, t) * j(1))),
+    hs: Math.max(1, lerp(CAP_SHAPE.hs, t * t) * j(2)),
+    pl: Math.max(1, lerp(CAP_SHAPE.pl, t) * j(3)),
+  };
+}
+/** The flat-cap pieces capShape applies to. */
+export const FLAT_CAP_PIECES = ["cap_flat", "cap_flat_low", "cap_flat_back"] as const;
+
 /** Look regions the jacket colours (decodeWorker: torso and upper sleeve, the lower sleeve when not rolled). */
 export function coatRegions(look: WorkerLook, outfits: VariantTables["outfits"]): string[] {
   const o = outfits.find((x) => x.id === look.outfit);

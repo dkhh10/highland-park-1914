@@ -22,7 +22,7 @@
 // stand-ins fade out, the stand-in taking exactly the pixels the real man does not.
 
 import * as THREE from "three/webgpu";
-import { attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, screenCoordinate, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+import { attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, screenCoordinate, select, smoothstep, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
 // crowd r23 (D124 ruling 2): the eye's specular occluded by the lids (NearCrowdMaterial.setupSpecular)
 import { specularColor, specularColorBlended, specularF90 } from "three/tsl";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -33,7 +33,8 @@ import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
 import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
-import { coatRegions, coatTone, decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
+import { CAP_SHAPE, capShape, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, type VariantTables, type WorkerLook } from "./workerVariant";
+import { capFrames, CROWN_RAMP, PEAK_RAMP, type CapFrame } from "./capFrame";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
@@ -440,11 +441,11 @@ function fixedClip(f: { clip: string; phaseS: number }, mode: "clip" | "pooled" 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const L: Record<string, (...a: any[]) => N> = { attribute, float, fract, int, ivec2, max, mix, select, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } as any;
+const L: Record<string, (...a: any[]) => N> = { attribute, float, fract, int, ivec2, max, mix, select, smoothstep, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } as any;
 const posL = positionLocal as N;
 const norL = normalLocal as N;
 
-function lookNodes(look: THREE.DataTexture, row: N, packedWear: boolean): { colour: N; shown: N } {
+function lookNodes(look: THREE.DataTexture, row: N, packedWear: boolean): { colour: N; shown: N; cap: N } {
   const r = L.int(row);
   // Per vertex, then interpolated: a per-fragment floor(uv.x * 16) across a triangle spanning two
   // regions (neck 12 -> skin_head 0) walks through every region in between (dark rings).
@@ -456,9 +457,66 @@ function lookNodes(look: THREE.DataTexture, row: N, packedWear: boolean): { colo
   const wear = packedWear ? L.uv(1).x : L.attribute("color", "vec4").w;
   const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb.mul(wear));
   const piece = L.int(L.uv(1).y.add(0.5));
-  const shown = L.textureLoad(look, L.ivec2(piece.add(N_REGIONS), r)).r;
-  return { colour, shown };
+  // crowd r31: one load of the piece texel; .r = shown, .gba = the man's cap shape on a flat-cap piece (capDeform)
+  const texel = L.textureLoad(look, L.ivec2(piece.add(N_REGIONS), r)).toVar("pieceTexel");
+  return { colour, shown: texel.r, cap: texel.gba };
 }
+
+/**
+ * Crowd r31: the man's own flat cap (workerVariant.ts capShape; QA round 16 N4). The worn flat-cap piece's vertices,
+ * in bind space before skinning (the cap is skinned to the head bone alone), are reshaped about the piece's band
+ * frame (capFrame.ts capFrames, computed once per mesh at load): the upper crown raised by hs and its bulge outside
+ * the band ellipse drawn in to ws, the peak beyond the band's front reach lengthened by pl. Same arithmetic as
+ * capFrame.ts deformCapPoint (the reference the clearance check runs). ALU only: the shape comes from the piece texel
+ * lookNodes already loads, the frame from uniforms. Normals are left as built. on: 1 on the worn flat cap's vertices.
+ */
+function capDeform(p: N, k: N, c4: N, n4: N, f4: N, tanS: N, on: N, wsMin: number, shown: N): N {
+  const c = c4.xyz, rf = c4.w, n = n4.xyz, rs = n4.w, f = f4.xyz, top = f4.w;
+  const ws = k.x.max(wsMin), hs = k.y, pl = k.z;
+  const d = p.sub(c);
+  const h = d.dot(n);
+  const r = d.sub(n.mul(h));
+  const sd = n.cross(f);
+  const h0 = top.mul(CROWN_RAMP[0]);
+  const tC = L.smoothstep(h0, top.mul(CROWN_RAMP[1]), h);
+  const kb = L.float(1).add(ws.sub(1).mul(tC));
+  const fr = r.dot(f), sr = r.dot(sd);
+  const rl = L.sqrt(fr.mul(fr).add(sr.mul(sr))).max(1e-6);
+  const ef = fr.div(rf), es = sr.div(rs);
+  const e = L.sqrt(ef.mul(ef).add(es.mul(es))).max(1e-6);
+  const rb = rl.div(e);
+  const kr = rl.sub(L.max(rl.sub(rb), 0).mul(L.float(1).sub(kb))).div(rl);
+  const pk = L.float(1).sub(L.smoothstep(0.004, 0.02, h)).mul(L.smoothstep(rf.add(PEAK_RAMP[0]), rf.add(PEAK_RAMP[1]), fr));
+  const ext = L.max(fr.sub(rf), 0).mul(pl.sub(1)).mul(pk);
+  const hn = h.add(hs.sub(1).mul(L.max(h.sub(h0), 0)).mul(top.div(top.sub(h0).max(1e-4))).mul(tC)).sub(ext.mul(tanS));
+  const out = c.add(n.mul(hn)).add(r.mul(kr)).add(f.mul(ext));
+  // a piece the man does not wear: out of the clip volume (hidePieces; rehideSkinned after skinning)
+  return L.select(shown.lessThan(0.5), L.vec3(0, -1.0e4, 0), L.select(on.greaterThan(0.5), out, p));
+}
+
+/** The flat-cap pieces' indices in the variant tables (capShape applies to them). */
+const FLAT_CAP_IDX = FLAT_CAP_PIECES.map((p) => VARIANTS.pieces.indexOf(p));
+/** Band frames of a mesh's flat-cap pieces, once per geometry (capFrame.ts). */
+const capFrameCache = new WeakMap<THREE.BufferGeometry, Map<number, CapFrame>>();
+function capFramesOf(g: THREE.BufferGeometry): Map<number, CapFrame> {
+  let m = capFrameCache.get(g);
+  if (m) return m;
+  const pos = g.getAttribute("position"), u0 = g.getAttribute("uv"), u1 = g.getAttribute("uv1");
+  if (!pos || !u0 || !u1) m = new Map();
+  else {
+    const xyz = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) { xyz[i * 3] = pos.getX(i); xyz[i * 3 + 1] = pos.getY(i); xyz[i * 3 + 2] = pos.getZ(i); }
+    m = capFrames(xyz, pos.count, (i) => Math.floor(u0.getX(i) * N_REGIONS), (i) => Math.round(u1.getY(i)), FLAT_CAP_IDX.filter((i) => i >= 0), CLIPS.regions.indexOf("cap_band"), CLIPS.regions.indexOf("cap"));
+  }
+  capFrameCache.set(g, m);
+  return m;
+}
+/** A frame as the shader's three vec4 and tanS (c, rf | n, rs | f, top | tanS). */
+function capFrameVec(fr: CapFrame | undefined): [THREE.Vector4, THREE.Vector4, THREE.Vector4, number] {
+  if (!fr) return [new THREE.Vector4(0, 0, 0, 1), new THREE.Vector4(0, 1, 0, 1), new THREE.Vector4(0, 0, 1, 1), 0];
+  return [new THREE.Vector4(...fr.c, fr.rf), new THREE.Vector4(...fr.n, fr.rs), new THREE.Vector4(...fr.f, fr.top), fr.tanS];
+}
+const NO_CAP = capFrameVec(undefined);
 
 /**
  * Per-vertex ambient occlusion baked by the crowd builder into TEXCOORD_0.y (rest pose,
@@ -580,6 +638,16 @@ function hidePieces(shown: N): void {
   posL.assign(L.select(shown.lessThan(0.5), L.vec3(0, -1.0e4, 0), posL));
 }
 
+/**
+ * Crowd r31: the crowd materials hide a piece before skinning, in the same expression as the cap shape (capDeform), so
+ * the piece texel is loaded once. Skinning carries the hidden vertex, 10 km out in bind space, to about 10 km out in
+ * any direction (rigid bones, weights summing to 1); this puts it back at the 10 km below the man the
+ * hidden pieces have always gone to (ALU only).
+ */
+function rehideSkinned(): void {
+  posL.assign(L.select(posL.dot(posL).greaterThan(2.5e7), L.vec3(0, -1.0e4, 0), posL));
+}
+
 type Builder = Parameters<THREE.MeshStandardNodeMaterial["setupPosition"]>[0];
 
 /**
@@ -647,6 +715,21 @@ function dissolveRank(): N {
 class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   private readonly animNode: N;
   private readonly shownNode: N;
+  private readonly capNode: N;
+  /** crowd r31: the band frames of the three flat-cap pieces of this set's geometry (setCapFrames; piece -1: none). */
+  private readonly capU = FLAT_CAP_IDX.map(() => ({ piece: L.uniform(-1), c: L.uniform(new THREE.Vector4()), n: L.uniform(new THREE.Vector4()), f: L.uniform(new THREE.Vector4()), t: L.uniform(0) }));
+  setCapFrames(frames: Map<number, CapFrame>): void {
+    FLAT_CAP_IDX.forEach((pc, i) => {
+      const fr = frames.get(pc);
+      const [c, n, f, t] = capFrameVec(fr);
+      const u = this.capU[i];
+      u.piece.value = fr ? pc : -1;
+      u.c.value.copy(c);
+      u.n.value.copy(n);
+      u.f.value.copy(f);
+      u.t.value = t;
+    });
+  }
   constructor(private readonly bones: THREE.DataTexture, anim: THREE.InstancedBufferAttribute, look: THREE.DataTexture, appear: { value: number }) {
     super();
     this.roughness = 0.88;
@@ -656,7 +739,8 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.opacityNode = L.uniform(1).onRenderUpdate(() => appear.value);
     this.alphaTestNode = dissolveRank();
     this.animNode = L.instancedDynamicBufferAttribute(anim, "vec4");
-    const { colour, shown } = lookNodes(look, this.animNode.w, true);
+    const { colour, shown, cap } = lookNodes(look, this.animNode.w, true);
+    this.capNode = cap;
     this.colorNode = colour;
     this.aoNode = bakedAO();
     this.outputNode = skinAlphaOutput();
@@ -665,6 +749,12 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.userData.hpOccSelf = this.animNode.w;
   }
   override setupPosition(builder: Builder) {
+    // crowd r31: the man's cap shape, before skinning (bind space); the frame of the vertex's own piece
+    const pieceN = L.float(L.int(L.uv(1).y.add(0.5)));
+    const U = this.capU;
+    const pick = (k: "c" | "n" | "f" | "t") => L.select(pieceN.equal(U[0].piece), U[0][k], L.select(pieceN.equal(U[1].piece), U[1][k], U[2][k]));
+    const on = L.select(pieceN.equal(U[0].piece).or(pieceN.equal(U[1].piece)).or(pieceN.equal(U[2].piece)), L.float(1), L.float(0));
+    posL.assign(capDeform(posL, this.capNode, pick("c"), pick("n"), pick("f"), pick("t"), on, CAP_SHAPE.wsFarMin, this.shownNode));
     const a = this.animNode;
     const rA = L.int(a.x);
     const rB = L.int(a.y);
@@ -688,7 +778,7 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     }
     posL.assign(pos);
     norL.assign(nor.normalize());
-    hidePieces(this.shownNode);
+    rehideSkinned();
     return super.setupPosition(builder);
   }
 }
@@ -698,9 +788,19 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
  * every near man (row per object: mesh.userData.lookRow, read at draw time), so a man added to the
  * pool mid-tour needs no new pipeline (colour or shadow pass).
  */
+const capObj = (o?: THREE.Object3D) => o?.userData.capFrame as [THREE.Vector4, THREE.Vector4, THREE.Vector4, number] | undefined;
 class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   readonly row: N = L.uniform(0).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.lookRow as number | undefined) ?? 0);
   private readonly shown: N;
+  private readonly capNode: N;
+  /** crowd r31: the band frame of the man's worn flat cap (mesh.userData.capFrame: [c, n, f, tanS] and capPiece; -1: none). */
+  private readonly capU = {
+    piece: L.uniform(-1).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.capPiece as number | undefined) ?? -1),
+    c: L.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[0] ?? NO_CAP[0]),
+    n: L.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[1] ?? NO_CAP[1]),
+    f: L.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[2] ?? NO_CAP[2]),
+    t: L.uniform(0).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[3] ?? 0),
+  };
   constructor(look: THREE.DataTexture) {
     super();
     this.roughness = 0.85;
@@ -708,7 +808,8 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     // Fade-in (see FarCrowdMaterial): per object, from mesh.userData.appear.
     this.opacityNode = L.uniform(1).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.appear as number | undefined) ?? 1);
     this.alphaTestNode = dissolveRank();
-    const { colour, shown } = lookNodes(look, this.row, false);
+    const { colour, shown, cap } = lookNodes(look, this.row, false);
+    this.capNode = cap;
     // crowd r13: cloth atlas (folds, construction lines, tone break; world/src/garmentDetail.ts) at uv2.
     const regionN = L.int(L.uv().x.mul(N_REGIONS).floor());
     const pieceN = L.int(L.uv(1).y.add(0.5));
@@ -754,8 +855,12 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   /** Texture loader for the garment detail, set by the world (Crowd.setDetailLoader); none: plain garments. */
   static detailLoader: TilingLoader | null = null;
   override setupPosition(builder: Builder) {
+    // crowd r31: the man's cap shape, before three's skinning (bind space)
+    const U = this.capU;
+    const pieceN = L.float(L.int(L.uv(1).y.add(0.5)));
+    posL.assign(capDeform(posL, this.capNode, U.c, U.n, U.f, U.t, L.select(pieceN.equal(U.piece), L.float(1), L.float(0)), 0, this.shown));
     const p = super.setupPosition(builder);
-    hidePieces(this.shown);
+    rehideSkinned();
     return p;
   }
   /** crowd r23: the eye's specular occlusion (skinNodes specAO); null without the skin textures. */
@@ -1003,7 +1108,9 @@ export class Crowd {
     // crowd r15: G of the body piece's texel = the face variant (faceNodes)
     // (with moustache tiles: face + faces when he wears the moustache, gen_char_faces.py)
     const tile = l.face + (FACE_META?.moustacheTiles && l.pieces.includes("moustache") ? (FACE_META.faces ?? 0) : 0);
-    VARIANTS.pieces.forEach((p, i) => this.lookData.set([l.pieces.includes(p) ? 1 : 0, p === "body" ? tile : 0, 0, 1], base + (N_REGIONS + i) * 4));
+    // crowd r31: a flat-cap piece's texel carries the man's cap shape in .gba (ws, hs, pl; capDeform)
+    const cs = capShape(id);
+    VARIANTS.pieces.forEach((p, i) => this.lookData.set(FLAT_CAP_IDX.includes(i) ? [l.pieces.includes(p) ? 1 : 0, cs.ws, cs.hs, cs.pl] : [l.pieces.includes(p) ? 1 : 0, p === "body" ? tile : 0, 0, 1], base + (N_REGIONS + i) * 4));
     this.look.needsUpdate = true;
     return r;
   }
@@ -1285,6 +1392,9 @@ export class Crowd {
         for (const [i, fs] of pre.far.entries()) fs.mesh.geometry = this.farGeometry(far.geometry, i === 1);
         body.far = pre.far;
       } else body.far = [this.makeFar(id, this.farGeometry(far.geometry, false), bones, false, body.appear), this.makeFar(id, this.farGeometry(far.geometry, true), bones, true, body.appear)];
+      // crowd r31: the band frames of the far mesh's flat caps (capDeform)
+      const farFrames = capFramesOf(far.geometry);
+      for (const fs of body.far) (fs.mesh.material as FarCrowdMaterial).setCapFrames(farFrames);
       body.ms = performance.now() - t0;
       this.bodies[id] = body;
       // Warm-up: both far sets and two near men per body, one plain and one mirrored (a mirrored
@@ -1686,6 +1796,13 @@ export class Crowd {
         if (man.mask !== mask) {
           man.mask = mask;
           for (const { mesh, full } of man.meshes) mesh.geometry = wornGeometry(full, mask);
+          // crowd r31: the band frame of his worn flat cap (capDeform); none: the cap is not deformed
+          const capPiece = FLAT_CAP_IDX.find((i) => i >= 0 && (mask & (1 << i)) !== 0) ?? -1;
+          for (const { mesh, full } of man.meshes) {
+            const fr = capPiece >= 0 ? capFramesOf(full).get(capPiece) : undefined;
+            mesh.userData.capPiece = fr ? capPiece : -1;
+            mesh.userData.capFrame = fr ? capFrameVec(fr) : undefined;
+          }
         }
         for (const { mesh } of man.meshes) nearTris.push((mesh.geometry.index?.count ?? 0) / 3);
         const clip = body.clips.find((c) => c.name === choice.clip) ?? body.clips.find((c) => c.name === "idle.stand");
