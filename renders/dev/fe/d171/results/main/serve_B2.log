@@ -1,0 +1,12 @@
+error when starting preview server:
+  Plugin: vite:command-lock
+  Error: Found another Vite preview process for this project (PID 33636).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file:///Users/dk/Projects/First%20Ford%20Factory%203D/node_modules/vite/dist/node/cli.js:741:9)
+      at async Object.publish (file:///Users/dk/Projects/First%20Ford%20Factory%203D/node_modules/vite/dist/node/cli.js:808:4)
+      at async BasicMinimalPluginContext.configureServer (file:///Users/dk/Projects/First%20Ford%20Factory%203D/node_modules/vite/dist/node/cli.js:852:3)
+      at async preview (file:///Users/dk/Projects/First%20Ford%20Factory%203D/node_modules/vite/dist/node/chunks/node.js:36258:91)
+      at async CAC.<anonymous> (file:///Users/dk/Projects/First%20Ford%20Factory%203D/node_modules/vite/dist/node/cli.js:1066:18) {
+    plugin: 'vite:command-lock',
+    hook: 'configurePreviewServer'
+  }

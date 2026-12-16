@@ -1,0 +1,326 @@
+{
+ "base": "http://127.0.0.1:5484/",
+ "browser": "158.0.8127.108",
+ "runs": [
+  {
+   "tier": "high",
+   "backend": "webgpu",
+   "maxDrawCallsInfo": 527,
+   "maxTrianglesInfo": 1621603,
+   "maxDrawCallsCameraPass": 408,
+   "maxTrianglesCameraPass": 1161755,
+   "mem": {
+    "attributes": 2507,
+    "attributesSize": 13996787,
+    "geometries": 630,
+    "indexAttributes": 491,
+    "indexAttributesSize": 2562720,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 122,
+    "programsSize": 7621002,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 5,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 104,
+    "texturesSize": 375571743,
+    "uniformBuffers": 3441,
+    "uniformBuffersSize": 953280,
+    "total": 400705532
+   },
+   "vertex": {
+    "programs": 40,
+    "codeBytes": 3744181,
+    "textureSamples": 4105,
+    "maxSamplesInOne": 203
+   },
+   "fragment": {
+    "programs": 82,
+    "codeBytes": 3876821,
+    "textureSamples": 3027,
+    "maxSamplesInOne": 52
+   },
+   "render": {
+    "drawCalls": 527,
+    "triangles": 1625707,
+    "backend": "webgpu",
+    "tier": "high"
+   },
+   "warm": {
+    "frames": 107,
+    "objects": 750,
+    "ms": 3298,
+    "maxRenderMs": 88,
+    "queued": 0,
+    "buildCap": {
+     "built": 0,
+     "skipped": 0,
+     "forced": 0,
+     "maxBuildMs": 0
+    },
+    "preShow": {
+     "ms": 2256,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    },
+    "room": {
+     "drawn": true,
+     "missing": []
+    },
+    "gate": {
+     "kinds": [
+      "bodies",
+      "stages",
+      "fulllm",
+      "bglate"
+     ],
+     "openedMs": 2961
+    }
+   },
+   "loadStage": "complete"
+  },
+  {
+   "tier": "medium",
+   "backend": "webgpu",
+   "maxDrawCallsInfo": 517,
+   "maxTrianglesInfo": 1446575,
+   "maxDrawCallsCameraPass": 404,
+   "maxTrianglesCameraPass": 1015776,
+   "mem": {
+    "attributes": 2507,
+    "attributesSize": 13996787,
+    "geometries": 628,
+    "indexAttributes": 489,
+    "indexAttributesSize": 2486688,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 117,
+    "programsSize": 7591233,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 3,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 101,
+    "texturesSize": 334065797,
+    "uniformBuffers": 2694,
+    "uniformBuffersSize": 752448,
+    "total": 358892953
+   },
+   "vertex": {
+    "programs": 37,
+    "codeBytes": 3742219,
+    "textureSamples": 4105,
+    "maxSamplesInOne": 203
+   },
+   "fragment": {
+    "programs": 80,
+    "codeBytes": 3849014,
+    "textureSamples": 2982,
+    "maxSamplesInOne": 52
+   },
+   "render": {
+    "drawCalls": 483,
+    "triangles": 1446575,
+    "backend": "webgpu",
+    "tier": "medium"
+   },
+   "warm": {
+    "frames": 106,
+    "objects": 750,
+    "ms": 3233,
+    "maxRenderMs": 97,
+    "queued": 0,
+    "buildCap": {
+     "built": 0,
+     "skipped": 0,
+     "forced": 0,
+     "maxBuildMs": 0
+    },
+    "preShow": {
+     "ms": 2398,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    },
+    "room": {
+     "drawn": true,
+     "missing": []
+    },
+    "gate": {
+     "kinds": [
+      "bodies",
+      "stages",
+      "fulllm",
+      "bglate"
+     ],
+     "openedMs": 3001
+    }
+   },
+   "loadStage": "complete"
+  },
+  {
+   "tier": "low",
+   "backend": "webgpu",
+   "maxDrawCallsInfo": 194,
+   "maxTrianglesInfo": 577475,
+   "maxDrawCallsCameraPass": 193,
+   "maxTrianglesCameraPass": 577474,
+   "mem": {
+    "attributes": 2018,
+    "attributesSize": 9880831,
+    "geometries": 504,
+    "indexAttributes": 389,
+    "indexAttributesSize": 1722186,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 96,
+    "programsSize": 6113880,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 2,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 99,
+    "texturesSize": 202498349,
+    "uniformBuffers": 780,
+    "uniformBuffersSize": 308480,
+    "total": 220523726
+   },
+   "vertex": {
+    "programs": 29,
+    "codeBytes": 3095039,
+    "textureSamples": 3397,
+    "maxSamplesInOne": 203
+   },
+   "fragment": {
+    "programs": 67,
+    "codeBytes": 3018841,
+    "textureSamples": 2303,
+    "maxSamplesInOne": 47
+   },
+   "render": {
+    "drawCalls": 183,
+    "triangles": 570351,
+    "backend": "webgpu",
+    "tier": "low"
+   },
+   "warm": {
+    "frames": 103,
+    "objects": 582,
+    "ms": 2776,
+    "maxRenderMs": 93,
+    "queued": 0,
+    "buildCap": {
+     "built": 0,
+     "skipped": 0,
+     "forced": 0,
+     "maxBuildMs": 0
+    },
+    "preShow": {
+     "ms": 2139,
+     "timedOut": false,
+     "objects": 509,
+     "roomWaitMs": 0
+    },
+    "room": {
+     "drawn": true,
+     "missing": []
+    },
+    "gate": {
+     "kinds": [
+      "bodies",
+      "stages",
+      "fulllm",
+      "bglate"
+     ],
+     "openedMs": 2653
+    }
+   },
+   "loadStage": "complete"
+  },
+  {
+   "tier": "medium",
+   "backend": "webgl2",
+   "maxDrawCallsInfo": 508,
+   "maxTrianglesInfo": 1448177,
+   "maxDrawCallsCameraPass": 399,
+   "maxTrianglesCameraPass": 1018438,
+   "mem": {
+    "attributes": 2507,
+    "attributesSize": 13370831,
+    "geometries": 629,
+    "indexAttributes": 490,
+    "indexAttributesSize": 2522616,
+    "indirectStorageAttributes": 0,
+    "indirectStorageAttributesSize": 0,
+    "programs": 121,
+    "programsSize": 9212699,
+    "readbackBuffers": 0,
+    "readbackBuffersSize": 0,
+    "renderTargets": 3,
+    "storageAttributes": 0,
+    "storageAttributesSize": 0,
+    "textures": 101,
+    "texturesSize": 275709832,
+    "uniformBuffers": 2804,
+    "uniformBuffersSize": 1143376,
+    "total": 301959354
+   },
+   "vertex": {
+    "programs": 41,
+    "codeBytes": 4780961,
+    "textureSamples": 4105,
+    "maxSamplesInOne": 203
+   },
+   "fragment": {
+    "programs": 80,
+    "codeBytes": 4431738,
+    "textureSamples": 2982,
+    "maxSamplesInOne": 52
+   },
+   "render": {
+    "drawCalls": 475,
+    "triangles": 1447631,
+    "backend": "webgl2",
+    "tier": "medium"
+   },
+   "warm": {
+    "frames": 104,
+    "objects": 750,
+    "ms": 4139,
+    "maxRenderMs": 261,
+    "queued": 0,
+    "buildCap": {
+     "built": 0,
+     "skipped": 0,
+     "forced": 0,
+     "maxBuildMs": 0
+    },
+    "preShow": {
+     "ms": 2716,
+     "timedOut": false,
+     "objects": 674,
+     "roomWaitMs": 0
+    },
+    "room": {
+     "drawn": true,
+     "missing": []
+    },
+    "gate": {
+     "kinds": [
+      "bodies",
+      "stages",
+      "fulllm",
+      "bglate"
+     ],
+     "openedMs": 3780
+    }
+   },
+   "loadStage": "complete"
+  }
+ ]
+}

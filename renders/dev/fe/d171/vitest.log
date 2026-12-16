@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aa4be91ebf8c96cd8
+
+
+ Test Files  91 passed (91)
+      Tests  898 passed | 4 skipped (902)
+   Start at  16:41:10
+   Duration  26.10s (tests 94%, import 4%, transform 2%)
+
+    Isolate  91 workers spawned · ~238ms startup each (spawn + environment, per file)
+             at least ~2.86s faster with isolate: false — reuses workers across files instead of one per file
+

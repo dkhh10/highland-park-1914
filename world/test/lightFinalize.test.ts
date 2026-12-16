@@ -104,8 +104,10 @@ describe.skipIf(!PY)('light_finalize.py partial mode', () => {
     expect(existsSync(join(root, 'assets/light/shop_se.bg.lm.low.webp'))).toBe(true);
     expect(m.timings_s).toEqual({ ...old.timings_s, bg: 1200 });
     expect(m.partialBakes).toEqual([expect.objectContaining({ run: 'light-pass24', parts: ['bg'], atlases: ['bg'], records: ['background'] })]);
-    // untouched: env hashes (stale column stays stale), floor atlas, line probes, floor mask, haze, run id
-    expect(without(m, 'atlases', 'background', 'timings_s', 'partialBakes')).toEqual(without(old, 'atlases', 'background', 'timings_s'));
+    // untouched: env hashes (stale column stays stale), floor atlas, line probes, floor mask, run id;
+    // light pass 34: the stale haze copy is dropped (the runtime reads world/lighting/shop_se.json)
+    expect(m.haze).toBeUndefined();
+    expect(without(m, 'atlases', 'background', 'timings_s', 'partialBakes')).toEqual(without(old, 'atlases', 'background', 'timings_s', 'haze'));
     expect(m.atlases.floor).toEqual(old.atlases.floor);
     expect(existsSync(join(root, 'assets/light/shop_se.floor_mask.webp'))).toBe(false);
   });
@@ -122,7 +124,7 @@ describe.skipIf(!PY)('light_finalize.py partial mode', () => {
     expect(A.inputs['world/layout/magneto_A.json']).toBe(sha('{"f":"world/layout/magneto_A.json"}'));
     expect(m.lineProbes.B).toEqual(old.lineProbes.B);
     expect(m.partialBakes[0].parts).toEqual(['probes@A']);
-    expect(without(m, 'lineProbes', 'timings_s', 'partialBakes')).toEqual(without(old, 'lineProbes', 'timings_s'));
+    expect(without(m, 'lineProbes', 'timings_s', 'partialBakes')).toEqual(without(old, 'lineProbes', 'timings_s', 'haze'));
     expect(m.timings_s['probes@A']).toBe(450);
   });
 

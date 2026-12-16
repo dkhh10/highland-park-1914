@@ -1,0 +1,22 @@
+diff --git a/world/src/lit/lit.ts b/world/src/lit/lit.ts
+index 6c5b2b29..2f9e0759 100644
+--- a/world/src/lit/lit.ts
++++ b/world/src/lit/lit.ts
+@@ -616,7 +616,7 @@ export class Lighting {
+    */
+   readonly probeTex: THREE.Data3DTexture;
+   /** The coarse grid is radiance SH (probeTex holds makeSHTexture's packing). */
+-  readonly probeSH = PROBE_SH !== null;
++  readonly probeSH = false; // D171 1c TEST BUILD ONLY: SH path off
+   /** Active state's line probe grid (LINE_PROBES), same packing; weight uLineProbes. */
+   readonly lineProbeTex: THREE.Data3DTexture | null;
+   /** 1 once the active state's line probes have arrived (0: coarse grid only). */
+@@ -722,7 +722,7 @@ export class Lighting {
+       }
+       this.lm.lineAO[st] = loadBitmapTexture(u, { srgb: false, flip: true, mipmaps: true, repeat: false }, err, undefined, () => this.applyLineAO());
+     }
+-    this.probeTex = PROBE_SH ? makeSHTexture(PROBES.dims, PROBE_SH) : makePackedProbeTexture(PROBES.dims, PROBES.data);
++    this.probeTex = makePackedProbeTexture(PROBES.dims, PROBES.data); // D171 1c TEST BUILD ONLY
+     this.lineProbeTex = LINE_PROBES ? makePackedProbeTexture(LINE_PROBES.A.dims, null) : null;
+     this.light = new ProbeGridLight(this);
+     const lampCol = new THREE.Color(...LIGHTING.lamps.color_linear);

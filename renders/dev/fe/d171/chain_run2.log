@@ -1,0 +1,39 @@
+chain_main start 2026-12-16T15:16:01Z pid=71026 parts=c a B=B3
+servers A=71031 B=71033 Bnosh=71035 Bc=71037
+  cool wait 12x5s level 1
+c1 Bc start 15:17:06 therm=1 freeMB=1624 swapMB=5179.94 load=4.55 chromeGpu=1 blender=1
+c1 Bc end 15:17:33 rc=0 therm=2 freeMB=2332 swapMB=5171.94 load=6.93 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+c2 Bnosh start 15:18:33 therm=1 freeMB=930 swapMB=5171.94 load=6.05 chromeGpu=1 blender=1
+c2 Bnosh end 15:19:00 rc=0 therm=2 freeMB=2643 swapMB=5171.94 load=6.64 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+c3 Bc start 15:20:01 therm=1 freeMB=590 swapMB=5171.94 load=4.96 chromeGpu=1 blender=1
+c3 Bc end 15:20:28 rc=0 therm=2 freeMB=2575 swapMB=5171.94 load=5.03 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+c4 Bnosh start 15:21:28 therm=1 freeMB=1391 swapMB=5171.94 load=3.94 chromeGpu=1 blender=1
+c4 Bnosh end 15:21:56 rc=0 therm=2 freeMB=2518 swapMB=5163.94 load=5.29 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+c5 Bc start 15:22:56 therm=1 freeMB=1540 swapMB=5163.94 load=4.19 chromeGpu=1 blender=1
+c5 Bc end 15:23:23 rc=0 therm=2 freeMB=2670 swapMB=5163.94 load=4.99 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+c6 Bnosh start 15:24:24 therm=1 freeMB=195 swapMB=5155.94 load=4.59 chromeGpu=1 blender=1
+c6 Bnosh end 15:24:52 rc=0 therm=2 freeMB=2533 swapMB=5155.94 load=17.94 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+a1 A start 15:25:52 therm=1 freeMB=131 swapMB=5155.94 load=8.40 chromeGpu=1 blender=0
+a1 A end 15:26:10 rc=0 therm=1 freeMB=3263 swapMB=5155.94 load=6.87 chromeGpu=1 blender=0
+  cool wait 12x5s level 1
+a2 B start 15:27:11 therm=1 freeMB=1571 swapMB=5155.94 load=3.90 chromeGpu=1 blender=1
+a2 B end 15:27:29 rc=0 therm=1 freeMB=2691 swapMB=5155.94 load=4.56 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+a3 A start 15:28:29 therm=1 freeMB=1495 swapMB=5155.94 load=3.52 chromeGpu=1 blender=1
+a3 A end 15:28:48 rc=0 therm=2 freeMB=2846 swapMB=5155.94 load=27.21 chromeGpu=1 blender=1
+  cool wait 12x5s level 2
+a4 B start 15:29:49 therm=2 freeMB=151 swapMB=5147.94 load=19.50 chromeGpu=1 blender=1
+a4 B end 15:30:09 rc=0 therm=2 freeMB=2938 swapMB=5147.94 load=15.68 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+a5 A start 15:31:09 therm=1 freeMB=1374 swapMB=5147.94 load=8.39 chromeGpu=1 blender=1
+a5 A end 15:31:28 rc=0 therm=2 freeMB=2787 swapMB=5147.94 load=7.68 chromeGpu=1 blender=1
+  cool wait 12x5s level 1
+a6 B start 15:32:29 therm=1 freeMB=1578 swapMB=5147.94 load=5.52 chromeGpu=1 blender=1
+a6 B end 15:32:48 rc=0 therm=1 freeMB=2896 swapMB=5147.94 load=5.84 chromeGpu=1 blender=1
+exit 0

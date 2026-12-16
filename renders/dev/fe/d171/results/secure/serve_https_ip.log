@@ -1,0 +1,10 @@
+Generating a 2048 bit RSA private key
+..................+++++
+........................+++++
+writing new private key to '/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aa4be91ebf8c96cd8/build/tls/192.168.178.179/key.pem'
+-----
+https://192.168.178.179:5498/?perf=1   (certificate for the phone: /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aa4be91ebf8c96cd8/build/tls/192.168.178.179/cert.cer)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./lit/bakeCheck" without a file extension (world/src/bgLate.ts:11:32). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+  ➜  Network: https://192.168.178.179:5498/  en0

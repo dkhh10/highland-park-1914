@@ -1,0 +1,69 @@
+{
+ "url": "http://127.0.0.1:5491/",
+ "cycles": 6,
+ "phaseS": 2,
+ "variants": [
+  {
+   "name": "ae1",
+   "js": "window.__hpDiag({ gtao: true }); window.__hpAoEvery(1); window.__hpDiagRenderer.setPixelRatio(1)"
+  },
+  {
+   "name": "ae2",
+   "js": "window.__hpDiag({ gtao: true }); window.__hpAoEvery(null); window.__hpDiagRenderer.setPixelRatio(1)"
+  },
+  {
+   "name": "ae2pr90",
+   "js": "window.__hpDiag({ gtao: true }); window.__hpAoEvery(null); window.__hpDiagRenderer.setPixelRatio(0.9)"
+  },
+  {
+   "name": "ae2pr85",
+   "js": "window.__hpDiag({ gtao: true }); window.__hpAoEvery(null); window.__hpDiagRenderer.setPixelRatio(0.85)"
+  },
+  {
+   "name": "ae2pr80",
+   "js": "window.__hpDiag({ gtao: true }); window.__hpAoEvery(null); window.__hpDiagRenderer.setPixelRatio(0.8)"
+  },
+  {
+   "name": "off",
+   "js": "window.__hpDiag({ gtao: false }); window.__hpDiagRenderer.setPixelRatio(1)"
+  }
+ ],
+ "res": {
+  "ae1": {
+   "frames": 494,
+   "meanMs": 26.26,
+   "meanUnder40Ms": 24.11,
+   "medianMs": 24.2
+  },
+  "ae2": {
+   "frames": 475,
+   "meanMs": 25.89,
+   "meanUnder40Ms": 24.07,
+   "medianMs": 24.1
+  },
+  "ae2pr90": {
+   "frames": 536,
+   "meanMs": 24.02,
+   "meanUnder40Ms": 23.45,
+   "medianMs": 23.7
+  },
+  "ae2pr85": {
+   "frames": 498,
+   "meanMs": 24.51,
+   "meanUnder40Ms": 24.17,
+   "medianMs": 23.8
+  },
+  "ae2pr80": {
+   "frames": 536,
+   "meanMs": 23.3,
+   "meanUnder40Ms": 22.83,
+   "medianMs": 23
+  },
+  "off": {
+   "frames": 520,
+   "meanMs": 23.87,
+   "meanUnder40Ms": 22.69,
+   "medianMs": 22.6
+  }
+ }
+}

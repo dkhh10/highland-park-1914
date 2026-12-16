@@ -6875,3 +6875,313 @@ takes it, with the flash and print curve read first.
 guard against `ready`; report memory and swap in the trust rule;
 median of three runs for check 6; `check_perf --round` overwrites
 the scored raw file.
+
+## D171: check 6 diagnosis read; four frontend fixes ordered (2026-12-16)
+
+Source: `docs/research/perf_r17.md` (frontend agent, branch
+`fe-perf-r17`, merged as docs and dev results only), six
+interleaved `check:perf` runs A (e5b8c59c, round 16) and B
+(8395c95b, round 17), a bisect on WebGL2 medium, and probes.
+The machine was not quiet at any point (free memory 56 to 130 MB
+with Chrome open, swap 4.5 to 6.5 GB, load 4.2 to 10), so every
+figure below is a comparison of interleaved runs, not a
+quiet-machine figure. None exists yet.
+
+**Findings I accept.**
+
+1. High tier (the failed budget): no build share found. B is
+   not slower than A beyond A's own spread (long frames 18 to
+   491 on A, 382 to 546 on B). Without vsync both builds cost
+   about 15.9 ms of GPU per frame at high, about 5 % under the
+   16.7 ms of 60 Hz. macOS thermal pressure rose 0 to 2 within
+   25 to 45 s of our own high-tier rendering and the 30 fps
+   state followed on both builds. Hypothesis, not shown: GPU
+   clock reduced under thermal pressure (`powermetrics` needs a
+   password, not run).
+2. Single frames of 0.7 to 1.4 s, one or two per run, any tier,
+   either build, during the memory shortage. Cause not shown;
+   paging is the candidate.
+3. WebGL2 medium: a build cost from merge `ddbf7b54` (lighting
+   passes 31 and 32, D167), found in both bisect directions. On
+   a cool machine synchronous GL time per 20 s tour went from
+   137 to 279 ms to 341 to 455 ms and long frames from 3 to 5 to
+   8 to 12. All of it is in `getBufferSubData` of the exposure
+   readback, every 32nd frame. Why that merge lengthens it is
+   not determined; the agent's guess is the half-float 3D probe
+   texture.
+4. No shader is linked and no texture uploaded during the tour
+   on either build; the 81 programs are linked before `ready`.
+5. The two pipe-end assets are in the first view because
+   `buildBackground` loads every asset named in the background
+   bake record to compare hashes (`world/src/background.ts:184`)
+   and lighting pass 33's re-bake put them in that record. Cost
+   30,590 bytes before the first view.
+
+**My error, recorded.** D093 item 4 says no visual pass adds GPU
+cost on the high tier without headroom. I never had a headroom
+figure; 5 % is not headroom. Passes since D093 were merged on
+counts only. The rule now has a number: the high tier's
+uncapped GPU frame on this Mac stays at or under 13.5 ms (about
+20 % under 16.7 ms), measured by the agent's uncapped probe
+(`renders/dev/fe/perf_r17/scripts/uncapped_probe.ts`),
+interleaved against the previous build, before any merge that
+touches shaders, post-processing or draw counts.
+
+**Rulings.**
+
+1. Frontend, one pass, in this order:
+   a. High-tier headroom: bring the uncapped frame from 15.9 ms
+      to 13.5 ms or less. First choice is the cheapest change
+      that no scored plate view shows: ambient occlusion at half
+      rate or half resolution on high (D150), then render scale.
+      Dynamic resolution is not in this pass. All eight scored
+      plate pairs before and after; I open them (D137).
+   b. Exposure readback on WebGL2: read back far less often
+      (on a large camera move or every 256 frames) or read the
+      value without a blocking call. Photo mode's fixed
+      exposure must not change.
+   c. Test with the SH probe path off on WebGL2 only, A/B, to
+      confirm or reject the guess in finding 3. Report only; a
+      fix to the probe path is a lighting decision.
+   d. Late path: hash loop takes the recorded hash for late
+      ids; `loadLate()` compares the real hash and on a mismatch
+      draws that asset probe-lit and logs it. First-view bytes
+      from the scorer's request list before and after (D151).
+2. No re-score of round 17. Its check 6 stands as measured.
+3. The quiet-machine figure is still owed. It needs a reboot
+   (the machine has been up 10 days with 5.8 GB of swap in use),
+   which is Dennis's.
+4. Proposals for the scorer, Dennis's to decide, added to the
+   D160 and D170 lists: start check 6 at thermal pressure 0 and
+   log thermal pressure, free memory and swap with each run;
+   report frames over 500 ms apart from the 1 % low; after
+   `ready`, fail if any late-kind resource started before the
+   first-view gate opened.
+
+**Not determined.** Why `ddbf7b54` lengthens the readback; what
+the 0.7 to 1.4 s frames are; whether round 17's 1,700 ms WebGL2
+frame was a cold Metal shader cache; any quiet-machine figure.
+
+## D172: four passes read; two merged, two held for one joint re-bake (2026-12-16)
+
+**Lighting pass 34 (merged, `light-pass34`; no runtime change).**
+Source: `docs/research/light_pass34.md`. Photo mode was read term
+by term and compared with a Cycles path trace of our own bake
+scene with a flash at the camera (640 px, 128 samples), in bands,
+at R001, R004, R111 and W02. Findings I accept:
+
+1. Photo mode has no ambient lift, no minimum-light term, no
+   flash distance clamp and no per-material floor boost. The
+   flash is inverse square. My suspicion in D170 that the flash
+   or print curve keeps floors bright was wrong.
+2. The floor is too bright only near the camera (runtime over
+   path trace, linear: 1.54 at R111, 1.62 at R001, 1.17 at W02,
+   1.12 at R004). Mid and far floor agree within 0.94 to 1.10
+   except R004 mid at 1.39. The near-floor excess is in the
+   baked lightmap (diffuse 3.12 times the path trace at R111,
+   1.45 at W02, 1.21 at R004), not in the runtime.
+3. Haze: the in-scatter source is sampled once at the lens and
+   held along every ray. Against the path trace the veil is 1.31
+   to 1.60 times too bright at R001, R111 and W02 and 0.51 at
+   R004. Sampling along the ray would close about a third of
+   the gap.
+4. The ceiling's own radiance is about half the path trace's
+   (0.48 to 0.56) in three views.
+5. The near man's shirt at R111 prints white in the path trace
+   too (99 % of its light is flash; 0.6 log into the shoulder).
+   The runtime agrees. It is not a fault of ours; the plates'
+   near men are not clipped because of something the model does
+   not have (distance, dose or shirt tone), which is a sourcing
+   question, not a lighting one. Caveat: shirt albedo 0.85 was
+   inferred, not read.
+6. The reference itself had a fault: Cycles ignores
+   `Light.volume_factor`, so the flash lit the haze. Fixed in
+   `light_pass.py`. Earlier flash-view path traces (passes 31 to
+   33) carried this error in their far field.
+
+Not determined: why the offline chain misses R001's daylight
+exposure by 1.54 (423 against 274); whether the near-floor
+excess is a texel fault (the packer fault below is a candidate)
+or a scene difference.
+
+Also in the merge: `floor_mask` skips overhead members (0.27 %
+of mask pixels change; takes effect at the re-bake); the stale
+haze field is dropped from the bake record. Checks on `main`
+after the merge, mine: typecheck 0; vitest 893 passed, 4
+skipped; check 1 82.4, check 3 99.7, check 7 100, leakage 0;
+tour hash unchanged. Browser checks are the agent's (check:ui
+13/13, photo curve 20/20, only the stale R108 fails,
+warm-hidden pass); I did not repeat them while other agents
+were measuring (D169). Runtime bundle byte-identical to before,
+so no plate changed; I did not open pairs for that reason, and
+say so because D137 asks for it.
+
+**Environment pass, lightmap UV2 (held, `env-pass-dado-uv2`).**
+The dado fault of D169 is not local. The shared packer lets
+unpacked faces take the UV of the nearest packed face with no
+test of facing; both UV2 checks skipped those faces. With a new
+check (`world/tools/check_uv2_facing.ts`) 93 asset LODs fail on
+`main`: env 25 of 31, John R 6 of 9, background 30 of 41,
+chassis 17 of 20, magneto 15 of 15. The rule is fixed and
+geometry proven unchanged, but texel density fell by up to 94 %
+on thin assets. Ruling: rule accepted; density loss not
+accepted; second part ordered (islands per facing group,
+smaller gap for small islands, within 15 % of `main` and no
+resolution or byte increase), plus rebuild of the baked
+background assets. Merge is held until the joint re-bake,
+because the hash check rejects every stale bake and the plant
+would draw probe-lit.
+
+**Machinery pass 33 (held, `mach-pass33`).** Bench litter, cans
+and a sheet-iron slide with round pistons; all eight plate
+pairs and three bench crops seen by me: no regression, modest
+gain, benches still far emptier than the plates. Held on two
+counts: up to +24 draw calls and +106,104 triangles per frame at
+R110 on a tier with no headroom (D171), and +1,426 first-view
+bytes. Both go to the frontend agent, which merges the branch
+into its own.
+
+**Frontend pass D171 (second part running, `fe-pass-d171`).**
+Accepted: WebGL2 readback every 256 frames or on a large camera
+move (blocking time per 20 s tour 461 to 792 ms down to 134 to
+154 ms, interleaved, hot machine); late path (first-view bytes
+7,667,944 to 7,638,047); ambient occlusion at half rate in the
+live view. Supported, not fixed: with the SH probe path off on
+WebGL2 the readback blocks 37 to 69 % less. Not shown: the
+13.5 ms limit; another agent's path traces held the GPU. Not
+accepted as built: render scale 0.85 on the scored plates
+(R001 visibly softer, 54 % of pixels off by more than 2
+levels). Ruling: frozen renders stay at scale 1.0; only the
+moving live view on high is scaled. This is a difference
+between what the critic scores and what a visitor sees while
+moving; disclosed to Dennis, who may overrule.
+
+**Order from here.**
+1. Frontend second part back; I run the quiet-machine uncapped
+   check (everything else stopped) and merge if at or under
+   13.5 ms with the eight plates identical.
+2. Environment second part back; merge it together with one
+   joint re-bake (lighting pass 35): shop instance and shell,
+   shop background including the pass 32 and 33 bench pieces,
+   floor with the new mask, John R. After it: re-measure the
+   near floor and ceiling against the path trace with
+   `cmp34.py`.
+3. Haze source along the ray: shader work, only after item 1
+   shows headroom.
+4. Historian question, not lighting: why the plates' near men
+   do not clip (flash distance and type, powder dose, shirt
+   tones) in the sources we hold. No download without Dennis.
+
+## D173: historian flash r18 merged; rulings on K1 to K7 (2026-12-16)
+
+Source: `docs/research/flash_practice_r18.md` (historian, branch
+`hist-flash-r18`, merged as docs only), new S364, additions to
+S332 and S338. Checks on `main` after the merge, mine: check 1
+82.4 at the fitted pace, check 3 99.7, check 7 100, leakage 0
+(scratch run with `--skip-ui`; the 47.0 overall it prints is an
+artefact of the skipped checks, not a score).
+
+**Findings I accept.** The plates' nearest light garments are not
+dark: they sit near the print's top tone but keep their folds
+(R111 median 0.92 of the photo's top). Our render is at the top
+and flat. The gap is lost modulation more than level. No single
+sourced input closes it; lamp height, lamp side, shirt tone and
+dose placement each close part within their sourced ranges, and
+the negative's form past the straight line (Mees, S332: a
+gradual over-exposure period, "no blocked up masses of silver")
+is not what our hard maximum density does. This is a judging
+comparison only (D082); no input moves because of it.
+
+**Rulings.**
+1. K1 (ceiling 10 ft estimate against Chapman's "approximately
+   14 ft") stays with D155 and the page-image download already
+   asked of Dennis. `pan.height_m` is not changed until then.
+2. K2 (shirt albedo 0.85 inferred by light pass 34 against the
+   palette's 0.58 and the clothing clamp) is an internal
+   inconsistency of ours, not a source question. It goes to
+   lighting pass 35: find which look the R111 near man gets, read
+   the shader path for clothing albedo, and say which figure is
+   wrong. No change to any palette value before that.
+3. K3, K5: undetermined; carried as stated uncertainty in any
+   R111 report. Not picked by effect on the render.
+4. K4: no change (the plates are dosed for the working row, as
+   the model already does).
+5. K6: neither reading (a) nor (b) is pursued by its effect on
+   the plate. The negative shoulder (proposal 9) is a sourced
+   form with no sourced width; it waits on S334's charts
+   (download request D6, Dennis's). The diffusing screen
+   (proposal 3) is not modelled: a period practice with no
+   number and no evidence it was used here.
+6. K7: noted; the draft readings it corrects are not reused.
+7. Download requests D6 (S334, NIST 1922 survey) and D7 (a
+   1912-14 mail-order catalogue, work-shirt pages) join the list
+   for Dennis. Nothing was downloaded.
+
+## D174: frontend pass D171 merged; high tier under the 13.5 ms limit (2026-12-16)
+
+Source: branch `fe-pass-d171` (frontend agent, two runs) and my
+own A/C run, `renders/dev/fe/d171/results/abc_lead_quiet1/`
+(`sh renders/dev/fe/d171/scripts/uncapped_abc.sh 3 A=main
+C=fe-pass-d171`), interleaved A, C three times, uncapped,
+high tier, WebGPU, 2560x1440.
+
+**Machine state, as logged.** About 37 minutes after a reboot;
+thermal pressure 0 at every probe, swap 0, load 4.6 to 7.0
+(post-boot indexing by macOS services, not ours; Brave and Notes
+closed by Dennis). Nothing of ours ran beside it. This is the
+first figure with no swap and no thermal pressure, but it is not
+the "load near 2" quiet machine of D171; quoted as nearly quiet.
+
+| build | run means, ms | median of means | run medians, ms | p99, ms |
+|---|---|---|---|---|
+| A = `main` | 16.10, 16.09, 16.26 | 16.1 | 13.3, 12.4, 12.9 | 48.8 to 61.9 |
+| C = branch | 12.52, 12.61, 12.54 | 12.54 | 11.4, 11.7, 11.7 | 29.4 to 31.2 |
+
+The 13.5 ms limit is compared with the mean (the 15.9 ms it was
+set against is a mean). C is under it in every run, 3.6 ms below
+A, and the spread between runs is under 0.1 ms. Most of the
+saving is the live view's render scale 0.85 on high plus
+half-rate ambient occlusion; the probe measures the moving view,
+not frozen renders.
+
+**Plates (D137), opened by me.** Pairs `main` against branch at
+frozen render, 1600 px (`renders/dev/fe/d171/pairs_f/`): R001,
+R003, R108 at the noise floor (max 1 level). R110, R111, R112
+show the machinery pass 33 dressing (litter, cans, the sheet-iron
+slide with round pistons); no regression seen. R002 and R004
+change only in far background spots, which are pass 33's far
+benches (`docs/research/mach_pass33.md`). The frontend changes
+alone leave every plate at noise (`pairs_scale`, `pairs_shadow`).
+
+**Counts.** First-view bytes 7,661,828 to 7,631,323 (182 to 180
+requests, scorer method). R110 frozen: draw calls 572 to 566,
+triangles 1,850,176 to 1,859,576. Probe-lit placements 44 to
+118: pass 33's new assets are not in the bake yet; the joint
+re-bake (lighting pass 35) takes them in.
+
+**Checks on `main` after the merge, mine.** Typecheck 0; vitest
+906 passed, 4 skipped; check 1 82.4 at the fitted pace, check 3
+99.7, check 7 100, leakage 0; tour hash unchanged. Browser checks
+are the agent's on c304f10b: check:ui 13/13, warm-hidden pass.
+
+**Also merged.** HTTPS preview for the phone
+(`renders/dev/fe/d171/scripts/https_preview.sh`, self-signed
+certificate made with the system openssl into git-ignored
+`build/tls/`; on the LAN address https gives a secure context and
+WebGPU in desktop Chrome). Steps appended to
+`docs/qa/phone_run.md`. Not shown: whether iOS Safari counts a
+page reached past the certificate warning as a secure context.
+
+**Rulings.**
+1. D171 ruling 1 is done. The limit holds on this figure; the
+   fully quiet figure (load near 2) is still owed and is taken
+   at the next QA round's check 6 start, which reads the machine
+   state first (D063, D170).
+2. Machinery pass 33 is in through this merge; its draw and byte
+   cost were measured inside the C figure above.
+3. Next: environment second part (dado UV2 density), then the
+   joint re-bake, as D172 orders. Haze sampling along the ray
+   (D172 item 3) may now be planned: there is about 1 ms of
+   headroom under the limit.
+4. A second phone run over https would show whether the phone
+   reaches WebGPU; it is Dennis's to do when convenient.

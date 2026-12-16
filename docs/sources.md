@@ -1624,6 +1624,31 @@ member's own transform; the member's asset and placement are unchanged.
   (linear 0.512 green) without changing the alias, so it drew small pistons at about linear 0.36
   (paler than the alias's reasoning allows). 0.10 / 0.512 = 0.195. Not fitted to any plate
   (D082). Used only by the piston-and-rod bench pieces of the background layer.
+- **`bg.bench_dress.*`, `bg.bench_dress_nb.*` (`prop.bg.wip.litter`, `prop.bg.can_parts`),
+  machinery pass 33 (QA round 17: benches sparse; R111's near strip bare): S001, S107 and
+  `estimate`, confidence low.** Kinds only from the sources (per-view table in
+  `docs/research/mach_pass33.md`): loose small parts lying on bench tops and on the floor
+  (S001 p.197: piston pins, rod-cap bolts and nuts, drop-forged rods; S001 p.106: "the rods
+  come to the bench by themselves"; S001 p.107 lower, R112: assemblies among loose parts; floor:
+  S107, R001, "small washers or nuts and a rod lie on the boards", and hist_r18 section 4 item
+  8) and open sheet-iron cans of small parts (S001 p.272: pieces moved "in a box or can";
+  hist_r18 section 4 item 3: R110 "pistons in cans"; photo_index R111: "parts boxes on the
+  bench"). Sizes (patch 1.2 x 0.5 ft; can 6.5 in across, 6 in high), contents, counts (72
+  placements: 45 litter patches and 13 cans on the bench tops, 14 litter patches on the floor),
+  places and turns are estimates, seeded by `world/tools/make_background.ts` section 20, not
+  read off any plate (D082, D087). Not added because no source shows them at these benches:
+  stools (S001 p.111: the men stand; "a stooping posture very soon tires the workman"), rags
+  (only on other lines: R108, S001 p.120). Materials of the existing bench pieces (forging,
+  small machined parts) and the black-sheet slot for the can.
+- **`prop.bg.work_slide_sheet` (both slides, `bg.north_piston_bench.03`,
+  `bg.south_piston_bench.01`), machinery pass 33 (QA round 17: pale chute pieces at R110):
+  S001.** S001 p.110 (OCR): work-slides are "usually inclined sheet-iron troughs": the trough
+  now uses the black-sheet slot (`mat.mach.sheet_steel`, the library's "trough linings"). The
+  machined-steel "worn bright" trough of machinery pass 13 had no source; measured on `main` at
+  R110 (albedo debug output) it was the palest surface on the bench, albedo grey 128-142 against
+  the bench top's 65. Its lod1 pieces (six-sided drums, flat end caps square to the camera) are
+  replaced by the lod0 lying assemblies with twelve-sided smooth pistons. Form and sizes as
+  `prop.bg.work_slide` (estimates there).
 
 Confidence for all: low.
 
@@ -1759,6 +1784,39 @@ Report: `docs/research/air_and_lamps.md` (D162 ruling 3). Scripts:
   0.5 mg/m3 total particulate; modern shop concentrations mostly near or below that. Used only
   to anchor the physical bracket of extinction in `air_and_lamps.md` §3.3. Confidence: low
   (summary, not read).
+- **S364 Sinclair, James A. (ed.), "The Sinclair Handbook of Photography," 2nd ed. (London:
+  James A. Sinclair and Co., 1913); chapter IX "Flashlight Photography" by F. J. Mortimer.**
+  chestofbooks.com transcription (index page and "Flashlight-Photography-Part-2/-3.html"), read
+  2026-12-16 through web-fetch summaries quoting the text; page images and page numbers not seen.
+  Rights: US public domain (1913); Mortimer's death year (1944) is from memory, not verified this run,
+  so UK and EU status not established: cite and quote briefly. Good for (portrait and group practice, British): portrait
+  diagram, flash "8 feet above the floor, if possible", not "too near the ceiling"; groups: light
+  "as high as possible" so one person's shadow does not fall on the next; "the nearer the light
+  is to the sitter the harsher the shadows"; "a small screen" against direct light into the lens;
+  main light "8 or 10 feet high ... screened from the lens"; "a piece of cheese cloth" on a frame
+  in front of the light to diffuse it; "a single light of small area ... will give harsh
+  shadows"; one main flash and a smaller one "at a distance of a yard or two"; charges for a rapid
+  plate ("say, 200 Watkins") at f/8 by distance from the sitter's head: 5 ft 12 gr, 10 ft 30, 15 ft
+  70, 20 ft 100; double the powder if dark colours prevail; back the plate against halation from
+  "white collars or drapery". Not a factory or Ford source. Confidence: medium (transcription).
+- **S338 addition (Verfasser, ch. XIV, XVI, XXI, read 2026-12-16 through the archive.org OCR
+  `halftoneprocessp00verfuoft_djvu.txt`, web-fetch quotes; page numbers from broken running heads,
+  may be off by one).** Fine etching "is to lighten"; "impossible to darken, except by burnishing"
+  (p.312); cut-out work, "backgrounds and high lights are cut away" (pp.316-317); for machinery
+  subjects the background "may be stopped out" before etching (p.332); highlight tints lightened
+  with a knife graver, "rubbing down high-light dots darkens them" (p.333); originals retouched
+  "so as to increase contrast and bring out detail" and to soften harsh shadows, the Aerograph
+  "an indispensable adjunct" (p.372); Process White for "high lights where pure white is desired"
+  (p.374); "The most frequent requirement is the painting-out of backgrounds" (p.376). General
+  British trade practice; says nothing of S001's blocks. Year still not printed in the OCR.
+  Confidence: medium (OCR).
+- **S332 addition (Mees 1920, pp.64-66, read 2026-12-16 through the archive.org OCR, web-fetch
+  quotes, characters 50,000-150,000).** Past the straight line "a gradually decreasing rise in the
+  steps with increase of exposure", the period of over-exposure in which opacities "fail to
+  respond" (p.65); an ordinary subject can lie "entirely in the period of correct exposure"
+  (p.65); a technically perfect negative has "no blocked up masses of silver" (pp.65-66, across a
+  page break). No length of the over-exposure period and no latitude ratio given. Confidence:
+  medium-high (OCR, form only).
 
 ## Not yet consulted (would settle open questions)
 

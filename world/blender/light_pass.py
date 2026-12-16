@@ -1605,6 +1605,15 @@ def floor_mask(inst):
             # materials pass 23: the round pool (r 1.6-2.4 ft) is replaced by the footprint soak of
             # standing() above; the draw is kept so the rng sequence (and every later draw) is unchanged
             rng.random()
+            # light pass 34 (D169 fault 2): only what stands on the floor gets machine-tool oil and
+            # chips, by the rule of standing() (manifest bbox_m min height <= 0.05 m, placement below
+            # 0.3 ft; unknown bbox: nothing). Overhead pipes and pulleys (bbox from 1.95 to 3.07 m up)
+            # stained the floor under them (Y 128-161 ft). Their spray draws are still consumed
+            # (18 spots x 4 draws each), so every later draw of the shared rng is unchanged.
+            bb_ = BBOX.get(pl["asset"])
+            if bb_ is None or bb_["min"][1] > 0.05 or pl["at"].get("Z", 0) >= 0.3:
+                rng.random(18 * 4)
+                continue
             spray(oil, cx, cy, 4.0, 18, 0.1, 0.5, 0.9)
             # materials pass 1: chips and turnings thrown round a machine tool (lathe, miller,
             # drill press; swept daily at best, estimate), and its work zone for the stains
@@ -3136,6 +3145,10 @@ def main():
     flash = bpy.data.objects.new("light.flash", fd)
     flash.visible_camera = False
     fd.volume_factor = 0.0     # pass 2: the flash must not light the haze (the photographs show no near-field fog)
+    # light pass 34: Cycles ignores Light.volume_factor (an EEVEE setting); the R111 path trace showed
+    # flash in-scatter (Volume Direct 0 -> 1.6e-4 on the far floor band, 17 % of its flash term). The
+    # Cycles switch is the object's volume-scatter ray visibility.
+    flash.visible_volume_scatter = False
     bpy.context.scene.collection.objects.link(flash)
     fd.energy = 0.0
     scene_objs = {"baked": baked, "shell": shell, "mask": mask}
