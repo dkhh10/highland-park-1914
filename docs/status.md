@@ -1592,3 +1592,57 @@ re-run alone. Owed: check:ui and check:photo re-run, eight strips
 and who records main against final.
 
 **Resumed 2026-12-16 on "continue".** Browser checks on `main` re-run alone after the machinery merge: check:ui 13/13, console errors 0, 1 of 3420 frames over 100 ms incl. loads (0 excl.); warm-hidden pass; photo curve 20/20, only the stale R108 points fail. Lighting and crowd agents resumed to finish their branches; machinery worktree removed.
+
+## Status after D168 to D170 (2026-12-16)
+
+**Scores, round 17 (as measured):** overall 68.91 (round 16:
+71.67). Check 1 82.4 at fitted pace 0.75 (60.4 neutral); check 3
+99.7; check 4 14.76 (photo 1.98, tour 2.34, fool rate 0 of 8,
+tenth round); check 5 100; check 6 16.7 (1 of 6; first run of the
+session, on a machine with 0.1 to 0.2 GB free memory and 4.6 GB
+swap); check 7 100. The fall is all check 6. Slice 1 does not
+pass its gate.
+
+**Merged since the last block (local `main`, not pushed; origin
+is 7855bc69):** machinery pass 32 (piston benches), lighting pass
+33 (lamps off by day, roof haze 0.008/m, references re-rendered,
+far-field metric corrected), crowd r31 (shirt folds and soiling,
+per-man cap shapes). Snapshots 79 and 80. All worktrees of these
+passes removed.
+
+**My errors this stretch.** (1) Told Dennis nothing was running
+while three old agents still held 15 idle wait loops; the process
+check now includes `sleep` loops. (2) Started round 17 without
+reading memory and swap; D170 extends D063. (3) Ran a browser
+check of my own beside an agent's; D169.
+
+**Agent runs (model, effort, rough tokens):** lighting pass 33
+(Opus, high, about 2.0 M incl. cached); machinery pass 32 (Opus,
+high, about 600k); crowd r31 (Opus, high, about 400k); QA round
+17 (Opus 5.5, high, about 150k as reported, 261k by the harness).
+
+**Running now:** frontend agent, alone: round-16 build against
+round-17 build interleaved, WebGL2 compile during the tour, why
+two pipe-end assets load in the first view (branch `fe-perf-r17`).
+
+**Next, in order:** (1) act on the perf verdict; (2) lighting
+pass 34: photo-mode floor and vista against the path trace
+(flash falloff, print curve, the clipped near man), `floor_mask`
+height filter; (3) environment: east-wall dado UV2 borrowing
+rule, then re-bake of the inst part; (4) machinery: bench density
+needs a background re-bake, pale chute pieces at R110; (5) crowd:
+one lean, faces.
+
+**Open faults:** check 4 flat at 14.6 to 14.8 for four rounds;
+check 6 state-dependent; R001 lower third 4.06 times the plate;
+east-wall dado; overhead pipes stain the floor mask; pipe-end
+assets in the first-view list; progress report thumbnails 6.79 MB
+against a 6.0 MB budget; face registration check runs only where
+MakeHuman source data is present; R108 fixed points stale; 12
+unscored photos; phone not measured.
+
+**Open with Dennis:** phone run; R108 re-pick (and `pickedFor`
+text); three public-domain downloads; push; slice 2 holdout
+judgement and D138; scorer proposals (D160 and D170 lists); a
+reboot of the machine before the next scored round would help
+(10 days up, swap in use).
