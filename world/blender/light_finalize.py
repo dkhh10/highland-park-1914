@@ -368,6 +368,11 @@ def finish_probe_sh(gate):
                                                     "within": None if lim is None else bool(rec["reconstruction"]["absOverProbeMeanP99"] <= lim),
                                                     "note": "information: an L2 truncation is not an encoding; light pass 32 measured 0.235 against 0.2 (the cube it replaces: 1.01)"}
     rec["reconstruction"]["gate"] = "the SH irradiance reproduces the 26 baked directions better than the six-face cube it replaces: p50 and p99 of |E - E_bake| / probe mean E both lower"
+    rec["reconstruction"]["gateHistory"] = ("changed after the first numbers (light pass 32, lead's ruling 2): first per-direction |log2| p99 <= 0.263 (failed at 18.3: "
+                                            "unbounded on the downward faces), then |dE| / probe mean p99 <= 0.2 (failed at 0.235, kept above as information); the pass's acceptance test is the path trace")
+    rec["clamp"] = ("runtime (lit.ts ProbeGridLightNode.setup, Lighting.probeIrr): max(0) on the SH specular radiance and the SH irradiance, the physical floor "
+                    "(radiance cannot be negative) against the L2 ringing below the overhead light (negativeLobes); accepted provisionally by the lead "
+                    "(light pass 32 ruling 1), to be decided by the path-trace comparison and the crops")
     r = rec["reconstruction"]
     assert r["absOverProbeMeanP50"] < r["ambientCube"]["absOverProbeMeanP50"] and r["absOverProbeMeanP99"] < r["ambientCube"]["absOverProbeMeanP99"], f"SH irradiance is not closer to the bake than the cube: {r}"
     Yd = sh9(fib_sphere())
@@ -410,7 +415,7 @@ def finish_probe_sh(gate):
 
 def probe_sh_summary(rec):
     """The bake record's copy (shop_se.lightmap.json probesSH): file, bytes, sha256 and the validation."""
-    return {k: rec[k] for k in ("bytes", "base64Chars", "sha256", "quantisation", "reconstruction", "negativeLobes", "specWindow")}
+    return {k: rec[k] for k in ("bytes", "base64Chars", "sha256", "quantisation", "reconstruction", "negativeLobes", "specWindow", "clamp")}
 
 
 def partial(parts):

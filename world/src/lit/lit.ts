@@ -419,8 +419,11 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Rough specular along the reflection, its dominant direction moved towards the normal with
     // roughness. Light pass 32: the SH radiance convolved with the roughness lobe (shSpecBands;
     // pass 31 measured the cube, an irradiance read as radiance, at 0.45 to 2.4 x the path trace,
-    // by direction). max(0): radiance is not negative (the bake's window keeps the unconvolved
-    // radiance non-negative, finish_probe_sh). Probe-lit surfaces over the line still blend in the
+    // by direction). max(0) is a clamp: the physical floor (radiance cannot be negative) against
+    // the L2 ringing below the overhead light (unwindowed radiance negative in 32 % of directions,
+    // probes.json sh.negativeLobes; the applied Hanning window is the best fit to the bake, w 25.6,
+    // effectively none). Accepted provisionally (light pass 32 ruling 1): the path trace and the
+    // crops decide. Probe-lit surfaces over the line still blend in the
     // line grid's cube (bake 17), as before; the cube path stays for rooms and SH-less bakes.
     const r: N = roughnessProp;
     const alpha = r.mul(r);
@@ -1017,8 +1020,9 @@ export class Lighting {
   probeIrr(pos: N, n: N): N {
     const sh = this.coarseSH(pos) as N[];
     const d = n.normalize();
-    // max(0): L2 rings below the strong overhead light (light_finalize.py reconstruction: 675 of
-    // 33696 baked directions, mostly facing down, where the bake has 2-5 % of the probe's mean).
+    // max(0), a clamp: the physical floor (irradiance cannot be negative); L2 rings below the strong
+    // overhead light (light_finalize.py reconstruction: 675 of 33696 baked directions, mostly facing
+    // down, where the bake has 2-5 % of the probe's mean). Provisional (light pass 32 ruling 1).
     const far = max(shEval(sh, d, SH_IRRADIANCE_BAND[1], SH_IRRADIANCE_BAND[2]), vec3(0));
     const lg = this.lineGrid(pos, n);
     return lg ? mix(far, cubeAlong(lg.fine, d), lg.w) : far;
