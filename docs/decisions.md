@@ -6642,3 +6642,62 @@ hash unchanged; lod_uv2 115, 0 fail; clearance OK; worker variant
 OK; men's work 0 failing both; pose table up to date; check:ui
 13/13, console errors 0 (3 of 3407 incl. loads, 0 excl.);
 warm-hidden 0; photo curve 20/20, only the stale R108 points fail.
+
+## D167: lighting passes 31 and 32 merged: coarse probes as SH L2 radiance; floor specular moved toward the path trace in every band; occluder lookups hoisted (2026-12-16)
+
+**Built (D165 ruling 1).** Coarse probes baked on 26 Lebedev
+directions, shipped as SH L2 (27 half floats per probe); diffuse
+by cosine convolution, specular by zonal convolution from GGX
+alpha, no free constant; pass 22's lightmap normalisation kept.
+Probe re-bake only; the bake record validates and one clean
+finalize run reproduces the committed file byte for byte.
+
+**Against the path trace (floor glossy, runtime over path trace,
+main to branch).** R004 2.02 to 1.19, 2.43 to 1.41, 1.29 to 0.81;
+W04 2.16 to 1.29, 1.87 to 1.13, 1.27 to 0.83; R111 0.74 to 0.97,
+0.50 to 0.68, 0.45 to 0.65; W02 0.61 to 0.81, 0.56 to 0.75, 0.53
+to 0.73. Every band nearer 1. Floor diffuse unchanged.
+
+**Accepted with it.** `max(0)` clamp on SH radiance and
+irradiance (active on 0.3 to 3 % of floor, 1.4 to 5.8 % of men,
+16 to 59 % of machine pixels; no halo or black underside in the
+crops I opened); the record's gate changed after the first
+numbers (D165).
+
+**Seen by me.** All eight three-way strips: at plate scale almost
+no change, slightly less floor sheen at R001, R004, R110. W02 near
+man: jacket a little flatter (accepted; the light at his position
+is nearer the path trace on the branch). No plate reads worse.
+
+**Fixed points.** All 17 in band; largest move 0.007. Curve 20/20.
+
+**Cost.** The occluder routine re-read six probe faces at every
+use (72 copies per vertex program, on main too). Hoisted: vertex
+texture samples 3,312 on main, 9,936 before the fix, 276 after;
+fragment samples 2,990 to 2,392; program code 7.62 to 3.94 MB.
+First-view bundle +73,874 bytes gzip. Static counts, not timings.
+
+**Run by me on `main`, machine quiet.** typecheck 0; vitest 886
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 115, 0 fail; clearance
+OK; worker variant OK; men's work 0 failing; check:ui 13/13,
+console errors 0, 0 of 3401 frames over 100 ms incl. loads;
+warm-hidden 0; photo curve 20/20, only the stale R108 points
+fail. check:perf three times (`busy` false, `trustworthy` false
+each time): 1 % low 59.5 fps on every run except WebGL2 medium in
+run 1 (12 fps, max frame 383 ms; 59.5 in runs 2 and 3, max 50 ms
+against 33 ms in round 16) and WebGPU high at 1000x in run 3 (30
+fps). So the slow state of D160 is still there (1 of 3 high-tier
+1000x runs) and is not cured by the hoist; the WebGL2 hitch is
+unexplained and did not repeat. 50 Mbit first-view bytes
+7,626,898 (round 16: 7,551,565).
+
+**Open, found by the reference.** (a) Far-field probe irradiance
+about 4 times the path trace in the deep hall (R111 far field
+4.07, now 4.26; W02 1.98 to 2.13): probes in open positions do
+not see the machine rows' shade. Predates this pass; a candidate
+cause of the "evenly lit deep hall" tell. (b) Line furniture
+missing from the static floor bake (1.78 to 1.96 times beside
+line B); costed proposal: per-state floor ratio in the line AO
+file. (c) Fallback not needed but noted: bake radiance directly
+to avoid the ringing behind the clamp.
