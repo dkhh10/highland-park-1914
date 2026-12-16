@@ -373,7 +373,9 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     if (so) {
       const w = vec3(...REC709_W);
       const eProbe = dot(so.P, w);
-      spec = spec.mul(mix(float(1), clamp(dot(so.L, w).div(max(eProbe, 1e-6)), 0, 1), so.on));
+      const occ = mix(float(1), clamp(dot(so.L, w).div(max(eProbe, 1e-6)), 0, 1), so.on);
+      // Diagnosis only (light pass 31, `?floorterms=1`, World.diag specOcc): 0 draws the reflection unoccluded.
+      spec = spec.mul(Lighting.diagTerms ? mix(float(1), occ, lit.uDiagSpecOcc) : occ);
     }
     builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
@@ -480,6 +482,8 @@ export class Lighting {
    */
   static readonly diagTerms = typeof location !== "undefined" && new URLSearchParams(location.search).get("floorterms") === "1";
   readonly uDiagSpecLm = uniform(1);
+  /** Diagnosis only (light pass 31, World.diag specOcc; `?floorterms=1`): weight of the bake-ratio specular occlusion (1 as in use, 0 unoccluded). */
+  readonly uDiagSpecOcc = uniform(1);
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
   /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */
