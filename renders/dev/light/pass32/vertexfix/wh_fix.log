@@ -1,0 +1,344 @@
+npm notice run highland-park-1914@0.1.0 check:warm-hidden
+npm notice run tsx tools/fe_checks/warm_hidden.ts
+{
+ "check": "warm_hidden",
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "repo": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a0725651b0ed73a6f",
+ "pass": true,
+ "cases": [
+  {
+   "case": "after-ready",
+   "backend": "webgpu",
+   "stageAtStart": "streaming",
+   "readyAtStart": true,
+   "samples": 19,
+   "samplesBeforeReady": 0,
+   "warmFramesBeforeReady": 0,
+   "warmFramesAfterReadyWhileStreaming": 162,
+   "preShow": {
+    "ms": 0,
+    "timedOut": false,
+    "objects": 0,
+    "roomWaitMs": 0
+   },
+   "tolerance": 6,
+   "failingSamples": 0,
+   "pass": true,
+   "rows": [
+    {
+     "i": 0,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 12,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 1,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 21,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 2,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 3,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 9,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 4,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 8,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 5,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 11,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 6,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 8,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 7,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 8,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 8,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 8,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 9,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 8,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 10,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 8,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 11,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 9,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 12,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 13,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 14,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 15,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 16,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 9,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 17,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 8,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 18,
+     "stage": "complete",
+     "ready": true,
+     "warmFramesSincePrev": 6,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    }
+   ]
+  },
+  {
+   "case": "preshow",
+   "backend": "webgpu",
+   "stageAtStart": "streaming",
+   "readyAtStart": false,
+   "samples": 13,
+   "samplesBeforeReady": 6,
+   "holdSamples": 6,
+   "warmFramesBeforeReady": 60,
+   "warmFramesAfterReadyWhileStreaming": 52,
+   "preShow": {
+    "ms": 941,
+    "timedOut": true,
+    "objects": 348,
+    "roomWaitMs": 941
+   },
+   "tolerance": 6,
+   "failingSamples": 0,
+   "pass": true,
+   "rows": [
+    {
+     "i": 0,
+     "stage": "streaming",
+     "ready": false,
+     "warmFramesSincePrev": 19,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 1,
+     "stage": "streaming",
+     "ready": false,
+     "warmFramesSincePrev": 12,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 2,
+     "stage": "streaming",
+     "ready": false,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 3,
+     "stage": "streaming",
+     "ready": false,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 4,
+     "stage": "streaming",
+     "ready": false,
+     "warmFramesSincePrev": 9,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 5,
+     "stage": "streaming",
+     "ready": false,
+     "warmFramesSincePrev": 6,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 6,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 7,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 13,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 8,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 11,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 9,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 10,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 11,
+     "stage": "streaming",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    },
+    {
+     "i": 12,
+     "stage": "complete",
+     "ready": true,
+     "warmFramesSincePrev": 7,
+     "maxDiff": 0,
+     "pixelsOver": 0
+    }
+   ]
+  },
+  {
+   "case": "standins",
+   "backend": "webgpu",
+   "hiddenDraws": {
+    "standIn": 0,
+    "unfilled": 0,
+    "warm": 22
+   },
+   "bodiesReady": [
+    "b1",
+    "b2",
+    "b5",
+    "b3",
+    "b4"
+   ],
+   "bodiesFailed": [],
+   "far": 137,
+   "near": 4,
+   "gate": {
+    "kinds": [
+     "bodies",
+     "stages",
+     "fulllm",
+     "bglate"
+    ],
+    "openedMs": 2323
+   },
+   "preShow": {
+    "ms": 1700,
+    "timedOut": false,
+    "objects": 509,
+    "roomWaitMs": 0
+   },
+   "pass": true
+  }
+ ]
+}

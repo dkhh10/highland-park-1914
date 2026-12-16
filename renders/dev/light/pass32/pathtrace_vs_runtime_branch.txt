@@ -1,0 +1,24 @@
+
+== R004: runtime exposure 116.964, path-trace seeds [1, 2]; per band: PT seed1 / seed2 | RT (GTAO on) | RT no GTAO
+  near     n   6914 | diffuse PT 3.945e-04/3.913e-04 RT 4.532e-04 (RT/PT 1.154) | irr PT 0.0070 RT bake 0.0085 | albedo PT 0.0541 RT 0.0578 | gloss share PT 0.278/0.274 RT 0.283 RT0 0.284 | gloss PT 1.499e-04 RT 1.787e-04 (x1.19)
+  mid      n  52649 | diffuse PT 3.367e-04/3.375e-04 RT 4.242e-04 (RT/PT 1.258) | irr PT 0.0055 RT bake 0.0072 | albedo PT 0.0573 RT 0.0627 | gloss share PT 0.297/0.297 RT 0.321 RT0 0.322 | gloss PT 1.421e-04 RT 2.010e-04 (x1.41)
+  far      n   9015 | diffuse PT 4.236e-04/4.311e-04 RT 4.919e-04 (RT/PT 1.151) | irr PT 0.0075 RT bake 0.0084 | albedo PT 0.0555 RT 0.0630 | gloss share PT 0.495/0.493 RT 0.408 RT0 0.408 | gloss PT 4.168e-04 RT 3.393e-04 (x0.81)
+  farfield n  27019 | diffuse PT 9.513e-04/9.468e-04 RT 1.408e-03 (RT/PT 1.483) | irr PT 0.0119 RT bake 0.0077 | albedo PT 0.0759 RT 0.0781 | gloss share PT 0.313/0.312 RT 0.106 RT0 0.107 | gloss PT 4.320e-04 RT 1.676e-04 (x0.39)
+  mid/near floor total: PT 0.876/0.889  RT 0.989  RT no GTAO 0.986
+  far/near floor total: PT 1.536/1.575  RT 1.315  RT no GTAO 1.316
+
+== W04: runtime exposure 114.260, path-trace seeds [1, 2]; per band: PT seed1 / seed2 | RT (GTAO on) | RT no GTAO
+  near     n  18718 | diffuse PT 3.711e-04/3.705e-04 RT 4.405e-04 (RT/PT 1.188) | irr PT 0.0055 RT bake 0.0062 | albedo PT 0.0673 RT 0.0718 | gloss share PT 0.248/0.248 RT 0.264 RT0 0.264 | gloss PT 1.222e-04 RT 1.577e-04 (x1.29)
+  mid      n  52518 | diffuse PT 3.942e-04/3.893e-04 RT 4.321e-04 (RT/PT 1.103) | irr PT 0.0068 RT bake 0.0074 | albedo PT 0.0566 RT 0.0616 | gloss share PT 0.318/0.320 RT 0.325 RT0 0.325 | gloss PT 1.835e-04 RT 2.080e-04 (x1.13)
+  far      n  12749 | diffuse PT 3.200e-04/3.203e-04 RT 3.608e-04 (RT/PT 1.127) | irr PT 0.0069 RT bake 0.0074 | albedo PT 0.0448 RT 0.0507 | gloss share PT 0.550/0.546 RT 0.472 RT0 0.472 | gloss PT 3.882e-04 RT 3.225e-04 (x0.83)
+  farfield n  30817 | diffuse PT 1.127e-03/1.131e-03 RT 1.322e-03 (RT/PT 1.171) | irr PT 0.0133 RT bake 0.0076 | albedo PT 0.0767 RT 0.0762 | gloss share PT 0.293/0.292 RT 0.117 RT0 0.117 | gloss PT 4.666e-04 RT 1.747e-04 (x0.37)
+  mid/near floor total: PT 1.172/1.161  RT 1.070  RT no GTAO 1.070
+  far/near floor total: PT 1.441/1.433  RT 1.142  RT no GTAO 1.149
+
+== R111: runtime exposure 89.964, path-trace seeds [1, 2]; per band: PT seed1 / seed2 | RT (GTAO on) | RT no GTAO
+  near     n  89020 | diffuse PT 2.339e-04/2.331e-04 RT 4.032e-04 (RT/PT 1.727) | irr PT 0.0044 RT bake 0.0086 | albedo PT 0.0509 RT 0.0533 | gloss share PT 0.652/0.652 RT 0.513 RT0 0.513 | gloss PT 4.366e-04 RT 4.239e-04 (x0.97)
+  mid      n  40073 | diffuse PT 2.922e-04/2.930e-04 RT 3.178e-04 (RT/PT 1.086) | irr PT 0.0057 RT bake 0.0067 | albedo PT 0.0504 RT 0.0545 | gloss share PT 0.755/0.755 RT 0.658 RT0 0.658 | gloss PT 9.005e-04 RT 6.119e-04 (x0.68)
+  far      n  13966 | diffuse PT 2.741e-04/2.729e-04 RT 2.934e-04 (RT/PT 1.073) | irr PT 0.0066 RT bake 0.0066 | albedo PT 0.0406 RT 0.0461 | gloss share PT 0.825/0.827 RT 0.742 RT0 0.742 | gloss PT 1.298e-03 RT 8.428e-04 (x0.65)
+  farfield n  25411 | diffuse PT 6.265e-05/6.446e-05 RT 2.708e-04 (RT/PT 4.261) | irr PT 0.0011 RT bake 0.0046 | albedo PT 0.0607 RT 0.0629 | gloss share PT 0.657/0.652 RT 0.053 RT0 0.053 | gloss PT 1.204e-04 RT 1.514e-05 (x0.13)
+  mid/near floor total: PT 1.777/1.784  RT 1.124  RT no GTAO 1.125
+  far/near floor total: PT 2.336/2.353  RT 1.374  RT no GTAO 1.384

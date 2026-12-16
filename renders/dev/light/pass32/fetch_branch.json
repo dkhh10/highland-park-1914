@@ -1,0 +1,1550 @@
+{
+ "repo": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a0725651b0ed73a6f",
+ "firstView": {
+  "fragment": [
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 873,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 35300,
+    "name": ""
+   },
+   {
+    "samples": 19,
+    "loads": 0,
+    "len": 18971,
+    "name": ""
+   },
+   {
+    "samples": 19,
+    "loads": 0,
+    "len": 19096,
+    "name": ""
+   },
+   {
+    "samples": 5,
+    "loads": 5,
+    "len": 6595,
+    "name": "RenderPipeline"
+   },
+   {
+    "samples": 10,
+    "loads": 10,
+    "len": 10752,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 4,
+    "len": 1383,
+    "name": "HalfDepth"
+   },
+   {
+    "samples": 0,
+    "loads": 14,
+    "len": 12943,
+    "name": "GTAO"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 793,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47542,
+    "name": "mat.parts_heap_steel"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47539,
+    "name": "mat.parts_bulk"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47207,
+    "name": "mat.brass"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 36484,
+    "name": "crowd.standin.man"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47209,
+    "name": "mat.cast_iron_machined"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47207,
+    "name": "mat.steel_rolled"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 42811,
+    "name": "mat.env.wood_block"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 43485,
+    "name": "mat.env.wood_plank"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 42808,
+    "name": "mat.env.concrete"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 42811,
+    "name": "mat.env.steel_rail"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 43344,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 20,
+    "loads": 0,
+    "len": 29363,
+    "name": "mat.env.glass_window"
+   },
+   {
+    "samples": 37,
+    "loads": 0,
+    "len": 43671,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47017,
+    "name": "mat.mach.iron_cast"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47632,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47215,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47822,
+    "name": "mat.pipe_painted"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47208,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 39079,
+    "name": "mat.env.steel_roof_light"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38222,
+    "name": "mat.env.roofing"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 39081,
+    "name": "mat.env.deck_paint"
+   },
+   {
+    "samples": 20,
+    "loads": 0,
+    "len": 29402,
+    "name": "mat.env.glass_wired"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 39082,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 793,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47196,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47196,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47811,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 46772,
+    "name": "mat.env.enamel_dome"
+   },
+   {
+    "samples": 31,
+    "loads": 0,
+    "len": 42318,
+    "name": "mat.env.cord"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 35234,
+    "name": "mat.env.lamp_glass.off"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47631,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 19,
+    "loads": 0,
+    "len": 27584,
+    "name": "mat.env.lamp_glass"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47019,
+    "name": "mat.mach.belt_leather"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38415,
+    "name": "mat.env.canvas"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38225,
+    "name": "mat.env.steel_rail"
+   },
+   {
+    "samples": 20,
+    "loads": 0,
+    "len": 29367,
+    "name": "mat.env.glass_window"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38758,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 31,
+    "loads": 0,
+    "len": 42318,
+    "name": "mat.env.interior_dark"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47017,
+    "name": "mat.mach.brass"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 46961,
+    "name": "mat.env.canvas"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47349,
+    "name": "mat.parts_bulk"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47018,
+    "name": "mat.mach.oiled_wood"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47025,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47022,
+    "name": "mat.cast_iron_machined_small"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37481,
+    "name": "mat.mach.sheet_steel"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37480,
+    "name": "mat.mach.oiled_wood"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37484,
+    "name": "mat.cast_iron_machined_small"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37481,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37483,
+    "name": "mat.babbitt"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 38342,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37680,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 37810,
+    "name": "mat.parts_bulk"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37674,
+    "name": "mat.steel_rolled"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37487,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 38341,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47211,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44219,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44219,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37673,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47019,
+    "name": "mat.cast_iron_machined"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 36498,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 851,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 43,
+    "loads": 4,
+    "len": 52060,
+    "name": ""
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44234,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44223,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44230,
+    "name": "mat.steel_rolled"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44231,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44230,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44220,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44845,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44834,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44565,
+    "name": "mat.parts_heap_steel"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44554,
+    "name": "mat.parts_heap_steel"
+   }
+  ],
+  "vertex": [
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 2642,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238504,
+    "name": ""
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237794,
+    "name": ""
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237847,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 654,
+    "name": "RenderPipeline"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 654,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 652,
+    "name": "HalfDepth"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 654,
+    "name": "GTAO"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 2511,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238782,
+    "name": "mat.parts_heap_steel"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238778,
+    "name": "mat.brass"
+   },
+   {
+    "samples": 432,
+    "loads": 35,
+    "len": 239815,
+    "name": "crowd.standin.man"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.wood_block"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.wood_plank"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 258243,
+    "name": "mat.env.glass_window"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238721,
+    "name": "mat.mach.iron_cast"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238725,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.env.steel_roof_light"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 259429,
+    "name": "mat.env.glass_wired"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 1259,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237613,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237617,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238717,
+    "name": "mat.env.enamel_dome"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238393,
+    "name": "mat.env.cord"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238371,
+    "name": "mat.env.lamp_glass.off"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238063,
+    "name": "mat.env.lamp_glass"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238772,
+    "name": "mat.env.canvas"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.mach.sheet_steel"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237467,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 432,
+    "loads": 59,
+    "len": 245372,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 2932,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 39,
+    "len": 246932,
+    "name": ""
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238632,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238636,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237471,
+    "name": "mat.cast_iron_painted"
+   }
+  ]
+ },
+ "playing": [
+  {
+   "id": "W04",
+   "calls": 1195,
+   "triangles": 1353124,
+   "sim": 1802072,
+   "running": null
+  },
+  {
+   "id": "W02",
+   "calls": 1502,
+   "triangles": 1486594,
+   "sim": 1803074,
+   "running": null
+  },
+  {
+   "id": "W05",
+   "calls": 1810,
+   "triangles": 1188673,
+   "sim": 1804076,
+   "running": null
+  },
+  {
+   "id": "W08",
+   "calls": 2117,
+   "triangles": 1259195,
+   "sim": 1805075,
+   "running": null
+  },
+  {
+   "id": "W04",
+   "calls": 2425,
+   "triangles": 1355852,
+   "sim": 1806078,
+   "running": null
+  }
+ ],
+ "afterPlay": {
+  "fragment": [
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 873,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 35300,
+    "name": ""
+   },
+   {
+    "samples": 19,
+    "loads": 0,
+    "len": 18971,
+    "name": ""
+   },
+   {
+    "samples": 19,
+    "loads": 0,
+    "len": 19096,
+    "name": ""
+   },
+   {
+    "samples": 5,
+    "loads": 5,
+    "len": 6595,
+    "name": "RenderPipeline"
+   },
+   {
+    "samples": 10,
+    "loads": 10,
+    "len": 10752,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 4,
+    "len": 1383,
+    "name": "HalfDepth"
+   },
+   {
+    "samples": 0,
+    "loads": 14,
+    "len": 12943,
+    "name": "GTAO"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 793,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47542,
+    "name": "mat.parts_heap_steel"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47539,
+    "name": "mat.parts_bulk"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47207,
+    "name": "mat.brass"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 36484,
+    "name": "crowd.standin.man"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47209,
+    "name": "mat.cast_iron_machined"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47207,
+    "name": "mat.steel_rolled"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 42811,
+    "name": "mat.env.wood_block"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 43485,
+    "name": "mat.env.wood_plank"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 42808,
+    "name": "mat.env.concrete"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 42811,
+    "name": "mat.env.steel_rail"
+   },
+   {
+    "samples": 36,
+    "loads": 0,
+    "len": 43344,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 20,
+    "loads": 0,
+    "len": 29363,
+    "name": "mat.env.glass_window"
+   },
+   {
+    "samples": 37,
+    "loads": 0,
+    "len": 43671,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47017,
+    "name": "mat.mach.iron_cast"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47632,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47215,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47822,
+    "name": "mat.pipe_painted"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47208,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 39079,
+    "name": "mat.env.steel_roof_light"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38222,
+    "name": "mat.env.roofing"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 39081,
+    "name": "mat.env.deck_paint"
+   },
+   {
+    "samples": 20,
+    "loads": 0,
+    "len": 29402,
+    "name": "mat.env.glass_wired"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 39082,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 793,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47196,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47196,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47811,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 46772,
+    "name": "mat.env.enamel_dome"
+   },
+   {
+    "samples": 31,
+    "loads": 0,
+    "len": 42318,
+    "name": "mat.env.cord"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 35234,
+    "name": "mat.env.lamp_glass.off"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47631,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 19,
+    "loads": 0,
+    "len": 27584,
+    "name": "mat.env.lamp_glass"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47019,
+    "name": "mat.mach.belt_leather"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38415,
+    "name": "mat.env.canvas"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38225,
+    "name": "mat.env.steel_rail"
+   },
+   {
+    "samples": 20,
+    "loads": 0,
+    "len": 29367,
+    "name": "mat.env.glass_window"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 38758,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 31,
+    "loads": 0,
+    "len": 42318,
+    "name": "mat.env.interior_dark"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47017,
+    "name": "mat.mach.brass"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 46961,
+    "name": "mat.env.canvas"
+   },
+   {
+    "samples": 39,
+    "loads": 0,
+    "len": 47349,
+    "name": "mat.parts_bulk"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47018,
+    "name": "mat.mach.oiled_wood"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47025,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47022,
+    "name": "mat.cast_iron_machined_small"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37481,
+    "name": "mat.mach.sheet_steel"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37480,
+    "name": "mat.mach.oiled_wood"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37484,
+    "name": "mat.cast_iron_machined_small"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37481,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37483,
+    "name": "mat.babbitt"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 38342,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37680,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 37810,
+    "name": "mat.parts_bulk"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37674,
+    "name": "mat.steel_rolled"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37487,
+    "name": "mat.wood_raw"
+   },
+   {
+    "samples": 28,
+    "loads": 0,
+    "len": 38341,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47211,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44219,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44219,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 27,
+    "loads": 0,
+    "len": 37673,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 38,
+    "loads": 0,
+    "len": 47019,
+    "name": "mat.cast_iron_machined"
+   },
+   {
+    "samples": 25,
+    "loads": 0,
+    "len": 36498,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 851,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 43,
+    "loads": 4,
+    "len": 52060,
+    "name": ""
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44234,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44223,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44230,
+    "name": "mat.steel_rolled"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44231,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44230,
+    "name": "mat.steel_machined"
+   },
+   {
+    "samples": 33,
+    "loads": 0,
+    "len": 44220,
+    "name": "mat.wood_oiled"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44845,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44834,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44565,
+    "name": "mat.parts_heap_steel"
+   },
+   {
+    "samples": 34,
+    "loads": 0,
+    "len": 44554,
+    "name": "mat.parts_heap_steel"
+   }
+  ],
+  "vertex": [
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 2642,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238504,
+    "name": ""
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237794,
+    "name": ""
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237847,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 654,
+    "name": "RenderPipeline"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 654,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 652,
+    "name": "HalfDepth"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 654,
+    "name": "GTAO"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 2511,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238782,
+    "name": "mat.parts_heap_steel"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238778,
+    "name": "mat.brass"
+   },
+   {
+    "samples": 432,
+    "loads": 35,
+    "len": 239815,
+    "name": "crowd.standin.man"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.wood_block"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.wood_plank"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 258243,
+    "name": "mat.env.glass_window"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 3257,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238721,
+    "name": "mat.mach.iron_cast"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238725,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.env.steel_roof_light"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 259429,
+    "name": "mat.env.glass_wired"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.env.steel_dark"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 1259,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237613,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237617,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238717,
+    "name": "mat.env.enamel_dome"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238393,
+    "name": "mat.env.cord"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238371,
+    "name": "mat.env.lamp_glass.off"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238063,
+    "name": "mat.env.lamp_glass"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.env.brick"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238772,
+    "name": "mat.env.canvas"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.mach.sheet_steel"
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 4493,
+    "name": "mat.mach.painted_pipe"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237467,
+    "name": "mat.cast_iron"
+   },
+   {
+    "samples": 432,
+    "loads": 59,
+    "len": 245372,
+    "name": ""
+   },
+   {
+    "samples": 0,
+    "loads": 0,
+    "len": 2932,
+    "name": "ShadowMaterial"
+   },
+   {
+    "samples": 432,
+    "loads": 39,
+    "len": 246932,
+    "name": ""
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238632,
+    "name": "mat.magnet_steel_bright"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 238636,
+    "name": "mat.cast_iron_painted"
+   },
+   {
+    "samples": 432,
+    "loads": 33,
+    "len": 237471,
+    "name": "mat.cast_iron_painted"
+   }
+  ]
+ },
+ "summary": {
+  "firstView": {
+   "fragment": {
+    "programs": 82,
+    "samples": 2392,
+    "loads": 37,
+    "maxSamples": 43,
+    "hist": "0,0,0,0,0,0,5,10,19,19,19,20,20,20,25,25,25,25,27,27,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,31,31,33,33,33,33,33,33,33,33,34,34,34,34,36,36,36,36,36,37,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,39,39,39,39,39,39,39,43"
+   },
+   "vertex": {
+    "programs": 40,
+    "samples": 9936,
+    "loads": 793,
+    "maxSamples": 432,
+    "hist": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432"
+   }
+  },
+  "afterPlay": {
+   "fragment": {
+    "programs": 82,
+    "samples": 2392,
+    "loads": 37,
+    "maxSamples": 43,
+    "hist": "0,0,0,0,0,0,5,10,19,19,19,20,20,20,25,25,25,25,27,27,27,27,27,27,27,27,27,27,27,27,27,28,28,28,28,28,28,31,31,33,33,33,33,33,33,33,33,34,34,34,34,36,36,36,36,36,37,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,39,39,39,39,39,39,39,43"
+   },
+   "vertex": {
+    "programs": 40,
+    "samples": 9936,
+    "loads": 793,
+    "maxSamples": 432,
+    "hist": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432,432"
+   }
+  }
+ }
+}

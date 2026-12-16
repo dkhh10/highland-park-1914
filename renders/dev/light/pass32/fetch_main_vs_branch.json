@@ -1,0 +1,1336 @@
+{
+ "main75pre": {
+  "firstView": {
+   "fragment": {
+    "programs": 82,
+    "samples": 2990,
+    "loads": 37,
+    "maxPerProgram": 52
+   },
+   "vertex": {
+    "programs": 40,
+    "samples": 3312,
+    "loads": 793,
+    "maxPerProgram": 203
+   }
+  },
+  "afterPlay": {
+   "fragment": {
+    "programs": 84,
+    "samples": 3078,
+    "loads": 37,
+    "maxPerProgram": 52
+   },
+   "vertex": {
+    "programs": 40,
+    "samples": 3312,
+    "loads": 793,
+    "maxPerProgram": 203
+   }
+  }
+ },
+ "branch": {
+  "firstView": {
+   "fragment": {
+    "programs": 82,
+    "samples": 2392,
+    "loads": 37,
+    "maxPerProgram": 47
+   },
+   "vertex": {
+    "programs": 40,
+    "samples": 9936,
+    "loads": 793,
+    "maxPerProgram": 491
+   }
+  },
+  "afterPlay": {
+   "fragment": {
+    "programs": 84,
+    "samples": 2458,
+    "loads": 37,
+    "maxPerProgram": 47
+   },
+   "vertex": {
+    "programs": 40,
+    "samples": 9936,
+    "loads": 793,
+    "maxPerProgram": 491
+   }
+  }
+ },
+ "histogramDiff_mainVsBranch": {
+  "firstView.fragment": {
+   ":30/0": [
+    2,
+    0
+   ],
+   ":24/0": [
+    2,
+    0
+   ],
+   "mat.parts_heap_steel:50/0": [
+    1,
+    0
+   ],
+   "mat.parts_bulk:50/0": [
+    2,
+    0
+   ],
+   "mat.brass:49/0": [
+    1,
+    0
+   ],
+   "crowd.standin.man:30/0": [
+    1,
+    0
+   ],
+   "mat.cast_iron_machined:49/0": [
+    2,
+    0
+   ],
+   "mat.steel_rolled:49/0": [
+    1,
+    0
+   ],
+   "mat.env.wood_block:41/0": [
+    1,
+    0
+   ],
+   "mat.env.wood_plank:41/0": [
+    1,
+    0
+   ],
+   "mat.env.concrete:41/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_rail:41/0": [
+    1,
+    0
+   ],
+   "mat.env.brick:41/0": [
+    1,
+    0
+   ],
+   "mat.env.glass_window:25/0": [
+    2,
+    0
+   ],
+   "mat.env.steel_dark:42/0": [
+    1,
+    0
+   ],
+   "mat.mach.iron_cast:49/0": [
+    1,
+    0
+   ],
+   "mat.mach.painted_pipe:50/0": [
+    1,
+    0
+   ],
+   "mat.wood_raw:49/0": [
+    2,
+    0
+   ],
+   "mat.pipe_painted:50/0": [
+    1,
+    0
+   ],
+   "mat.wood_oiled:49/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_roof_light:33/0": [
+    1,
+    0
+   ],
+   "mat.env.roofing:32/0": [
+    1,
+    0
+   ],
+   "mat.env.deck_paint:33/0": [
+    1,
+    0
+   ],
+   "mat.env.glass_wired:25/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_dark:33/0": [
+    2,
+    0
+   ],
+   "mat.cast_iron:49/0": [
+    1,
+    0
+   ],
+   "mat.steel_machined:49/0": [
+    1,
+    0
+   ],
+   "mat.cast_iron_painted:50/0": [
+    1,
+    0
+   ],
+   "mat.env.enamel_dome:49/0": [
+    1,
+    0
+   ],
+   "mat.env.cord:42/0": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass.off:30/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_dark:50/0": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass:24/0": [
+    1,
+    0
+   ],
+   "mat.mach.belt_leather:49/0": [
+    1,
+    0
+   ],
+   "mat.env.canvas:32/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_rail:32/0": [
+    1,
+    0
+   ],
+   "mat.env.brick:32/0": [
+    1,
+    0
+   ],
+   "mat.env.interior_dark:42/0": [
+    1,
+    0
+   ],
+   "mat.magnet_steel_bright:49/0": [
+    1,
+    0
+   ],
+   ":48/4": [
+    1,
+    0
+   ],
+   "mat.mach.brass:49/0": [
+    1,
+    0
+   ],
+   "mat.env.canvas:49/0": [
+    1,
+    0
+   ],
+   "mat.mach.oiled_wood:49/0": [
+    1,
+    0
+   ],
+   "mat.cast_iron_machined_small:49/0": [
+    1,
+    0
+   ],
+   "mat.steel_rolled:44/0": [
+    2,
+    0
+   ],
+   "mat.wood_oiled:44/0": [
+    2,
+    0
+   ],
+   "mat.steel_machined:44/0": [
+    2,
+    0
+   ],
+   "mat.cast_iron_painted:45/0": [
+    2,
+    0
+   ],
+   "mat.magnet_steel_bright:44/0": [
+    2,
+    0
+   ],
+   "mat.cast_iron_machined_small:32/0": [
+    1,
+    0
+   ],
+   "mat.mach.iron_cast:32/0": [
+    1,
+    0
+   ],
+   "mat.steel_machined:32/0": [
+    1,
+    0
+   ],
+   "mat.parts_bulk:33/0": [
+    1,
+    0
+   ],
+   "mat.mach.painted_pipe:33/0": [
+    1,
+    0
+   ],
+   "mat.parts_heap_steel:45/0": [
+    2,
+    0
+   ],
+   "mat.sheet_steel:32/0": [
+    1,
+    0
+   ],
+   "mat.mach.oiled_wood:32/0": [
+    1,
+    0
+   ],
+   "mat.wood_raw:32/0": [
+    2,
+    0
+   ],
+   "mat.wood_oiled:32/0": [
+    1,
+    0
+   ],
+   "mat.babbitt:32/0": [
+    1,
+    0
+   ],
+   ":25/0": [
+    0,
+    2
+   ],
+   ":19/0": [
+    0,
+    2
+   ],
+   "mat.parts_heap_steel:39/0": [
+    0,
+    1
+   ],
+   "mat.parts_bulk:39/0": [
+    0,
+    2
+   ],
+   "mat.brass:38/0": [
+    0,
+    1
+   ],
+   "crowd.standin.man:25/0": [
+    0,
+    1
+   ],
+   "mat.cast_iron_machined:38/0": [
+    0,
+    2
+   ],
+   "mat.steel_rolled:38/0": [
+    0,
+    1
+   ],
+   "mat.env.wood_block:36/0": [
+    0,
+    1
+   ],
+   "mat.env.wood_plank:36/0": [
+    0,
+    1
+   ],
+   "mat.env.concrete:36/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_rail:36/0": [
+    0,
+    1
+   ],
+   "mat.env.brick:36/0": [
+    0,
+    1
+   ],
+   "mat.env.glass_window:20/0": [
+    0,
+    2
+   ],
+   "mat.env.steel_dark:37/0": [
+    0,
+    1
+   ],
+   "mat.mach.iron_cast:38/0": [
+    0,
+    1
+   ],
+   "mat.mach.painted_pipe:39/0": [
+    0,
+    1
+   ],
+   "mat.wood_raw:38/0": [
+    0,
+    2
+   ],
+   "mat.pipe_painted:39/0": [
+    0,
+    1
+   ],
+   "mat.wood_oiled:38/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_roof_light:28/0": [
+    0,
+    1
+   ],
+   "mat.env.roofing:27/0": [
+    0,
+    1
+   ],
+   "mat.env.deck_paint:28/0": [
+    0,
+    1
+   ],
+   "mat.env.glass_wired:20/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_dark:28/0": [
+    0,
+    2
+   ],
+   "mat.cast_iron:38/0": [
+    0,
+    1
+   ],
+   "mat.steel_machined:38/0": [
+    0,
+    1
+   ],
+   "mat.cast_iron_painted:39/0": [
+    0,
+    1
+   ],
+   "mat.env.enamel_dome:38/0": [
+    0,
+    1
+   ],
+   "mat.env.cord:31/0": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass.off:25/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_dark:39/0": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass:19/0": [
+    0,
+    1
+   ],
+   "mat.mach.belt_leather:38/0": [
+    0,
+    1
+   ],
+   "mat.env.canvas:27/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_rail:27/0": [
+    0,
+    1
+   ],
+   "mat.env.brick:27/0": [
+    0,
+    1
+   ],
+   "mat.env.interior_dark:31/0": [
+    0,
+    1
+   ],
+   "mat.magnet_steel_bright:38/0": [
+    0,
+    1
+   ],
+   ":43/4": [
+    0,
+    1
+   ],
+   "mat.mach.brass:38/0": [
+    0,
+    1
+   ],
+   "mat.env.canvas:38/0": [
+    0,
+    1
+   ],
+   "mat.mach.oiled_wood:38/0": [
+    0,
+    1
+   ],
+   "mat.steel_rolled:33/0": [
+    0,
+    2
+   ],
+   "mat.wood_oiled:33/0": [
+    0,
+    2
+   ],
+   "mat.steel_machined:33/0": [
+    0,
+    2
+   ],
+   "mat.cast_iron_painted:34/0": [
+    0,
+    2
+   ],
+   "mat.magnet_steel_bright:33/0": [
+    0,
+    2
+   ],
+   "mat.cast_iron_machined_small:38/0": [
+    0,
+    1
+   ],
+   "mat.cast_iron_machined_small:27/0": [
+    0,
+    1
+   ],
+   "mat.mach.iron_cast:27/0": [
+    0,
+    1
+   ],
+   "mat.steel_machined:27/0": [
+    0,
+    1
+   ],
+   "mat.parts_heap_steel:34/0": [
+    0,
+    2
+   ],
+   "mat.parts_bulk:28/0": [
+    0,
+    1
+   ],
+   "mat.mach.painted_pipe:28/0": [
+    0,
+    1
+   ],
+   "mat.sheet_steel:27/0": [
+    0,
+    1
+   ],
+   "mat.mach.oiled_wood:27/0": [
+    0,
+    1
+   ],
+   "mat.wood_raw:27/0": [
+    0,
+    2
+   ],
+   "mat.wood_oiled:27/0": [
+    0,
+    1
+   ],
+   "mat.babbitt:27/0": [
+    0,
+    1
+   ]
+  },
+  "firstView.vertex": {
+   ":144/33": [
+    3,
+    0
+   ],
+   "mat.parts_heap_steel:144/33": [
+    1,
+    0
+   ],
+   "mat.brass:144/33": [
+    1,
+    0
+   ],
+   "crowd.standin.man:144/35": [
+    1,
+    0
+   ],
+   "mat.env.glass_window:144/33": [
+    1,
+    0
+   ],
+   "mat.mach.iron_cast:144/33": [
+    1,
+    0
+   ],
+   "mat.mach.painted_pipe:144/33": [
+    1,
+    0
+   ],
+   "mat.env.glass_wired:144/33": [
+    1,
+    0
+   ],
+   "mat.cast_iron:144/33": [
+    1,
+    0
+   ],
+   "mat.cast_iron_painted:144/33": [
+    3,
+    0
+   ],
+   "mat.env.enamel_dome:144/33": [
+    1,
+    0
+   ],
+   "mat.env.cord:144/33": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass.off:144/33": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass:144/33": [
+    1,
+    0
+   ],
+   ":144/59": [
+    1,
+    0
+   ],
+   ":144/39": [
+    1,
+    0
+   ],
+   "mat.env.canvas:144/33": [
+    1,
+    0
+   ],
+   "mat.steel_rolled:144/33": [
+    1,
+    0
+   ],
+   "mat.magnet_steel_bright:144/33": [
+    1,
+    0
+   ],
+   ":432/33": [
+    0,
+    3
+   ],
+   "mat.parts_heap_steel:432/33": [
+    0,
+    1
+   ],
+   "mat.brass:432/33": [
+    0,
+    1
+   ],
+   "crowd.standin.man:432/35": [
+    0,
+    1
+   ],
+   "mat.env.glass_window:432/33": [
+    0,
+    1
+   ],
+   "mat.mach.iron_cast:432/33": [
+    0,
+    1
+   ],
+   "mat.mach.painted_pipe:432/33": [
+    0,
+    1
+   ],
+   "mat.env.glass_wired:432/33": [
+    0,
+    1
+   ],
+   "mat.cast_iron:432/33": [
+    0,
+    1
+   ],
+   "mat.cast_iron_painted:432/33": [
+    0,
+    3
+   ],
+   "mat.env.enamel_dome:432/33": [
+    0,
+    1
+   ],
+   "mat.env.cord:432/33": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass.off:432/33": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass:432/33": [
+    0,
+    1
+   ],
+   ":432/59": [
+    0,
+    1
+   ],
+   ":432/39": [
+    0,
+    1
+   ],
+   "mat.env.canvas:432/33": [
+    0,
+    1
+   ],
+   "mat.steel_rolled:432/33": [
+    0,
+    2
+   ]
+  },
+  "afterPlay.fragment": {
+   ":30/0": [
+    2,
+    0
+   ],
+   ":24/0": [
+    2,
+    0
+   ],
+   "mat.parts_heap_steel:50/0": [
+    1,
+    0
+   ],
+   "mat.parts_bulk:50/0": [
+    2,
+    0
+   ],
+   "mat.brass:49/0": [
+    1,
+    0
+   ],
+   "crowd.standin.man:30/0": [
+    1,
+    0
+   ],
+   "mat.cast_iron_machined:49/0": [
+    2,
+    0
+   ],
+   "mat.steel_rolled:49/0": [
+    1,
+    0
+   ],
+   "mat.env.wood_block:41/0": [
+    1,
+    0
+   ],
+   "mat.env.wood_plank:41/0": [
+    1,
+    0
+   ],
+   "mat.env.concrete:41/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_rail:41/0": [
+    1,
+    0
+   ],
+   "mat.env.brick:41/0": [
+    1,
+    0
+   ],
+   "mat.env.glass_window:25/0": [
+    2,
+    0
+   ],
+   "mat.env.steel_dark:42/0": [
+    1,
+    0
+   ],
+   "mat.mach.iron_cast:49/0": [
+    1,
+    0
+   ],
+   "mat.mach.painted_pipe:50/0": [
+    1,
+    0
+   ],
+   "mat.wood_raw:49/0": [
+    2,
+    0
+   ],
+   "mat.pipe_painted:50/0": [
+    1,
+    0
+   ],
+   "mat.wood_oiled:49/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_roof_light:33/0": [
+    1,
+    0
+   ],
+   "mat.env.roofing:32/0": [
+    1,
+    0
+   ],
+   "mat.env.deck_paint:33/0": [
+    1,
+    0
+   ],
+   "mat.env.glass_wired:25/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_dark:33/0": [
+    2,
+    0
+   ],
+   "mat.cast_iron:49/0": [
+    1,
+    0
+   ],
+   "mat.steel_machined:49/0": [
+    1,
+    0
+   ],
+   "mat.cast_iron_painted:50/0": [
+    1,
+    0
+   ],
+   "mat.env.enamel_dome:49/0": [
+    1,
+    0
+   ],
+   "mat.env.cord:42/0": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass.off:30/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_dark:50/0": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass:24/0": [
+    1,
+    0
+   ],
+   "mat.mach.belt_leather:49/0": [
+    1,
+    0
+   ],
+   "mat.env.canvas:32/0": [
+    1,
+    0
+   ],
+   "mat.env.steel_rail:32/0": [
+    1,
+    0
+   ],
+   "mat.env.brick:32/0": [
+    1,
+    0
+   ],
+   "mat.env.interior_dark:42/0": [
+    1,
+    0
+   ],
+   "mat.magnet_steel_bright:49/0": [
+    1,
+    0
+   ],
+   ":48/4": [
+    1,
+    0
+   ],
+   "mat.mach.brass:49/0": [
+    1,
+    0
+   ],
+   "mat.env.canvas:49/0": [
+    1,
+    0
+   ],
+   "mat.mach.oiled_wood:49/0": [
+    1,
+    0
+   ],
+   "mat.cast_iron_machined_small:49/0": [
+    1,
+    0
+   ],
+   "mat.steel_rolled:44/0": [
+    2,
+    0
+   ],
+   "mat.wood_oiled:44/0": [
+    2,
+    0
+   ],
+   "mat.steel_machined:44/0": [
+    2,
+    0
+   ],
+   "mat.cast_iron_painted:45/0": [
+    2,
+    0
+   ],
+   "mat.magnet_steel_bright:44/0": [
+    2,
+    0
+   ],
+   "mat.cast_iron_machined_small:32/0": [
+    1,
+    0
+   ],
+   "mat.mach.iron_cast:32/0": [
+    1,
+    0
+   ],
+   "mat.steel_machined:32/0": [
+    1,
+    0
+   ],
+   "mat.parts_bulk:33/0": [
+    1,
+    0
+   ],
+   "mat.mach.painted_pipe:33/0": [
+    1,
+    0
+   ],
+   "mat.parts_heap_steel:45/0": [
+    2,
+    0
+   ],
+   "mat.sheet_steel:32/0": [
+    1,
+    0
+   ],
+   "mat.mach.oiled_wood:32/0": [
+    1,
+    0
+   ],
+   "mat.wood_raw:32/0": [
+    2,
+    0
+   ],
+   "mat.wood_oiled:32/0": [
+    1,
+    0
+   ],
+   "mat.babbitt:32/0": [
+    1,
+    0
+   ],
+   "mat.cast_iron_machined:44/0": [
+    2,
+    0
+   ],
+   ":25/0": [
+    0,
+    2
+   ],
+   ":19/0": [
+    0,
+    2
+   ],
+   "mat.parts_heap_steel:39/0": [
+    0,
+    1
+   ],
+   "mat.parts_bulk:39/0": [
+    0,
+    2
+   ],
+   "mat.brass:38/0": [
+    0,
+    1
+   ],
+   "crowd.standin.man:25/0": [
+    0,
+    1
+   ],
+   "mat.cast_iron_machined:38/0": [
+    0,
+    2
+   ],
+   "mat.steel_rolled:38/0": [
+    0,
+    1
+   ],
+   "mat.env.wood_block:36/0": [
+    0,
+    1
+   ],
+   "mat.env.wood_plank:36/0": [
+    0,
+    1
+   ],
+   "mat.env.concrete:36/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_rail:36/0": [
+    0,
+    1
+   ],
+   "mat.env.brick:36/0": [
+    0,
+    1
+   ],
+   "mat.env.glass_window:20/0": [
+    0,
+    2
+   ],
+   "mat.env.steel_dark:37/0": [
+    0,
+    1
+   ],
+   "mat.mach.iron_cast:38/0": [
+    0,
+    1
+   ],
+   "mat.mach.painted_pipe:39/0": [
+    0,
+    1
+   ],
+   "mat.wood_raw:38/0": [
+    0,
+    2
+   ],
+   "mat.pipe_painted:39/0": [
+    0,
+    1
+   ],
+   "mat.wood_oiled:38/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_roof_light:28/0": [
+    0,
+    1
+   ],
+   "mat.env.roofing:27/0": [
+    0,
+    1
+   ],
+   "mat.env.deck_paint:28/0": [
+    0,
+    1
+   ],
+   "mat.env.glass_wired:20/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_dark:28/0": [
+    0,
+    2
+   ],
+   "mat.cast_iron:38/0": [
+    0,
+    1
+   ],
+   "mat.steel_machined:38/0": [
+    0,
+    1
+   ],
+   "mat.cast_iron_painted:39/0": [
+    0,
+    1
+   ],
+   "mat.env.enamel_dome:38/0": [
+    0,
+    1
+   ],
+   "mat.env.cord:31/0": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass.off:25/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_dark:39/0": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass:19/0": [
+    0,
+    1
+   ],
+   "mat.mach.belt_leather:38/0": [
+    0,
+    1
+   ],
+   "mat.env.canvas:27/0": [
+    0,
+    1
+   ],
+   "mat.env.steel_rail:27/0": [
+    0,
+    1
+   ],
+   "mat.env.brick:27/0": [
+    0,
+    1
+   ],
+   "mat.env.interior_dark:31/0": [
+    0,
+    1
+   ],
+   "mat.magnet_steel_bright:38/0": [
+    0,
+    1
+   ],
+   ":43/4": [
+    0,
+    1
+   ],
+   "mat.mach.brass:38/0": [
+    0,
+    1
+   ],
+   "mat.env.canvas:38/0": [
+    0,
+    1
+   ],
+   "mat.mach.oiled_wood:38/0": [
+    0,
+    1
+   ],
+   "mat.steel_rolled:33/0": [
+    0,
+    2
+   ],
+   "mat.wood_oiled:33/0": [
+    0,
+    2
+   ],
+   "mat.steel_machined:33/0": [
+    0,
+    2
+   ],
+   "mat.cast_iron_painted:34/0": [
+    0,
+    2
+   ],
+   "mat.magnet_steel_bright:33/0": [
+    0,
+    2
+   ],
+   "mat.cast_iron_machined_small:38/0": [
+    0,
+    1
+   ],
+   "mat.cast_iron_machined_small:27/0": [
+    0,
+    1
+   ],
+   "mat.mach.iron_cast:27/0": [
+    0,
+    1
+   ],
+   "mat.steel_machined:27/0": [
+    0,
+    1
+   ],
+   "mat.parts_heap_steel:34/0": [
+    0,
+    2
+   ],
+   "mat.parts_bulk:28/0": [
+    0,
+    1
+   ],
+   "mat.mach.painted_pipe:28/0": [
+    0,
+    1
+   ],
+   "mat.sheet_steel:27/0": [
+    0,
+    1
+   ],
+   "mat.mach.oiled_wood:27/0": [
+    0,
+    1
+   ],
+   "mat.wood_raw:27/0": [
+    0,
+    2
+   ],
+   "mat.wood_oiled:27/0": [
+    0,
+    1
+   ],
+   "mat.babbitt:27/0": [
+    0,
+    1
+   ],
+   "mat.cast_iron_machined:33/0": [
+    0,
+    2
+   ]
+  },
+  "afterPlay.vertex": {
+   ":144/33": [
+    3,
+    0
+   ],
+   "mat.parts_heap_steel:144/33": [
+    1,
+    0
+   ],
+   "mat.brass:144/33": [
+    1,
+    0
+   ],
+   "crowd.standin.man:144/35": [
+    1,
+    0
+   ],
+   "mat.env.glass_window:144/33": [
+    1,
+    0
+   ],
+   "mat.mach.iron_cast:144/33": [
+    1,
+    0
+   ],
+   "mat.mach.painted_pipe:144/33": [
+    1,
+    0
+   ],
+   "mat.env.glass_wired:144/33": [
+    1,
+    0
+   ],
+   "mat.cast_iron:144/33": [
+    1,
+    0
+   ],
+   "mat.cast_iron_painted:144/33": [
+    3,
+    0
+   ],
+   "mat.env.enamel_dome:144/33": [
+    1,
+    0
+   ],
+   "mat.env.cord:144/33": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass.off:144/33": [
+    1,
+    0
+   ],
+   "mat.env.lamp_glass:144/33": [
+    1,
+    0
+   ],
+   ":144/59": [
+    1,
+    0
+   ],
+   ":144/39": [
+    1,
+    0
+   ],
+   "mat.env.canvas:144/33": [
+    1,
+    0
+   ],
+   "mat.steel_rolled:144/33": [
+    1,
+    0
+   ],
+   "mat.magnet_steel_bright:144/33": [
+    1,
+    0
+   ],
+   ":432/33": [
+    0,
+    3
+   ],
+   "mat.parts_heap_steel:432/33": [
+    0,
+    1
+   ],
+   "mat.brass:432/33": [
+    0,
+    1
+   ],
+   "crowd.standin.man:432/35": [
+    0,
+    1
+   ],
+   "mat.env.glass_window:432/33": [
+    0,
+    1
+   ],
+   "mat.mach.iron_cast:432/33": [
+    0,
+    1
+   ],
+   "mat.mach.painted_pipe:432/33": [
+    0,
+    1
+   ],
+   "mat.env.glass_wired:432/33": [
+    0,
+    1
+   ],
+   "mat.cast_iron:432/33": [
+    0,
+    1
+   ],
+   "mat.cast_iron_painted:432/33": [
+    0,
+    3
+   ],
+   "mat.env.enamel_dome:432/33": [
+    0,
+    1
+   ],
+   "mat.env.cord:432/33": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass.off:432/33": [
+    0,
+    1
+   ],
+   "mat.env.lamp_glass:432/33": [
+    0,
+    1
+   ],
+   ":432/59": [
+    0,
+    1
+   ],
+   ":432/39": [
+    0,
+    1
+   ],
+   "mat.env.canvas:432/33": [
+    0,
+    1
+   ],
+   "mat.steel_rolled:432/33": [
+    0,
+    2
+   ]
+  }
+ }
+}

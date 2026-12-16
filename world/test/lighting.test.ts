@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { expandEnvInstances } from '../src/instances';
 import { loadPlant } from '../src/layout';
 import { decodeLightmap, lightmapSTArray, planarFloorUV, planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from '../src/lighting/lightmap';
-import { ambientCubeToThreeSH, evalAmbientCube, sampleAmbientCube, threeSHIrradiance, validateProbeGrid, type AmbientCube, type ProbeGrid } from '../src/lighting/probes';
+import { ambientCubeToThreeSH, decodeProbeSHHalfs, evalAmbientCube, evalSH, halfToFloat, packSH, sampleAmbientCube, SH_IRRADIANCE_BAND, specularLobeBands, threeSHIrradiance, validateProbeGrid, type AmbientCube, type ProbeGrid } from '../src/lighting/probes';
+import { createHash } from 'node:crypto';
 import { dayOfYear, sunDirectionWorld, sunOnGlazing, sunPosition } from '../src/lighting/sun';
 import { baseMaterialName, loadLibrary, resolveMaterial, standardMaterialOptions, textureUrls } from '../src/materials/library';
 import { characteristicCurve, doseChainPlacementLog10, flashExposure, flashPlacementLog10, grainWeight, halationSource, negativeDensity, negativeThreshold, neutralPrintFit, orthoLuminance, paperBlackValue, paperValue, PHOTO1914, printPixel, shadowExposure, vignette } from '../src/lighting/photo1914ref';
@@ -242,5 +243,49 @@ describe('baked lighting data (assets/light)', () => {
     expect(validateProbeGrid(g)).toEqual([]);
     const mid = sampleAmbientCube(g, [600 * 0.3048, 4 * 0.3048, -150 * 0.3048]);
     expect(mid[2][0]).toBeGreaterThan(mid[3][0]);   // more light from above than from the floor
+  });
+  // Light pass 32: the coarse grid's radiance SH (light_pass.py probe_sh, light_finalize.py finish_probe_sh).
+  it.skipIf(!has)('probe SH decodes, matches its record and reproduces the baked faces', () => {
+    const g = json('assets/light/shop_se.probes.json') as ProbeGrid & { sh?: { sha256: string; bytes: number; reconstruction: { faces: { absOverProbeMeanP99: number } } } };
+    if (!g.sh) return;
+    const h = decodeProbeSHHalfs(g);
+    expect(h).not.toBeNull();
+    const buf = Buffer.from(h!.buffer);
+    expect(buf.length).toBe(g.sh.bytes);
+    expect(createHash('sha256').update(buf).digest('hex')).toBe(g.sh.sha256);
+    const n = g.dims[0] * g.dims[1] * g.dims[2];
+    const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    const axes: [number, number, number][] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+    const err: number[] = [];
+    for (let p = 0; p < n; p++) {
+      const c = Array.from(h!.subarray(p * 27, p * 27 + 27), halfToFloat);
+      const mean = lum([c[0], c[1], c[2]]) * 0.282095;
+      for (let f = 0; f < 6; f++) {
+        const face = lum(g.data.slice(p * 18 + f * 3, p * 18 + f * 3 + 3));
+        err.push(Math.abs(lum(evalSH(c, axes[f], SH_IRRADIANCE_BAND)) - face) / mean);
+      }
+    }
+    err.sort((a, b) => a - b);
+    // the record (light_finalize.py finish_probe_sh) reproduced from the shipped data: |E_sh - face| / probe mean, p99
+    // (finalize takes the float32 faces of the bake, data holds them to 5 decimals: a loose match)
+    expect(err[Math.floor(err.length * 0.99)]).toBeCloseTo(g.sh.reconstruction.faces.absOverProbeMeanP99, 1);
+  });
+  it('SH packing and the specular lobe bands', () => {
+    const dims: [number, number, number] = [2, 1, 2];
+    const halfs = new Uint16Array(4 * 27).map((_, i) => i);
+    const p = packSH(dims, halfs);
+    // probe (i=1, j=0, k=1) = 3, slot 4t + c at texel (t * nz + k, j, i)
+    for (const s of [0, 5, 26]) expect(p[(((Math.floor(s / 4) * 2 + 1) * 1 + 0) * 2 + 1) * 4 + (s % 4)]).toBe(3 * 27 + s);
+    expect(p[(((6 * 2 + 1) * 1 + 0) * 2 + 1) * 4 + 3]).toBe(0);
+    // a^2 = 1/2: s = 0.5, g1 = 1.5 / 2.5; a^2 = 1/3: s = 1 (a cosine lobe), the irradiance factors
+    expect(specularLobeBands(Math.sqrt(0.5))[0]).toBeCloseTo(1.5 / 2.5, 6);
+    const [g1, g2] = specularLobeBands(Math.sqrt(1 / 3));
+    expect(g1).toBeCloseTo(2 / 3, 6);
+    expect(g2).toBeCloseTo(1 / 4, 6);
+    const [m1, m2] = specularLobeBands(1e-3);
+    expect(m1).toBeGreaterThan(0.999);
+    expect(m2).toBeGreaterThan(0.999);
+    expect(halfToFloat(0x3c00)).toBe(1);
+    expect(halfToFloat(0xc000)).toBe(-2);
   });
 });

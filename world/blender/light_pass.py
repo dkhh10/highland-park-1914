@@ -1856,25 +1856,59 @@ def encode_lightmap(name, res, cov_from="DIFFUSE"):
     return rng_, stats
 
 
+# Light pass 32: the coarse probes as radiance in SH L2. Each probe is baked on the 26 directions of
+# Lebedev's 26-point rule (6 axes, 12 edge and 8 corner directions; exact for polynomials of degree
+# 7 on the sphere). The first six are the ambient-cube faces, world order +x, -x, +y, -y, +z, -z.
+# Weights normalised to 1 (sum 6/21 + 48/105 + 72/280 = 1).
+def lebedev26():
+    s2, s3 = 1 / math.sqrt(2), 1 / math.sqrt(3)
+    d = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    w = [1 / 21] * 6
+    for a, b in ((0, 1), (0, 2), (1, 2)):
+        for sa in (1, -1):
+            for sb in (1, -1):
+                v = [0.0, 0.0, 0.0]
+                v[a], v[b] = sa * s2, sb * s2
+                d.append(tuple(v))
+                w.append(4 / 105)
+    for sx in (1, -1):
+        for sy in (1, -1):
+            for sz in (1, -1):
+                d.append((sx * s3, sy * s3, sz * s3))
+                w.append(9 / 280)
+    return np.array(d), np.array(w)
+
+
+def sh9(d):
+    """Real SH basis to l = 2 in three.js's order and constants (SphericalHarmonics3.getBasisAt;
+    world/src/lighting/probes.ts basis): (k, 3) unit directions -> (k, 9)."""
+    x, y, z = d[:, 0], d[:, 1], d[:, 2]
+    return np.stack([np.full_like(x, 0.282095), 0.488603 * y, 0.488603 * z, 0.488603 * x,
+                     1.092548 * x * y, 1.092548 * y * z, 0.315392 * (3 * z * z - 1), 1.092548 * x * z, 0.546274 * (x * x - y * y)], 1)
+
+
 def make_probes(coll):
     P = BS["probes"]
     xs = np.arange(P["X_ft"][0], P["X_ft"][1] + 0.1, P["step_ft"])
     ys = np.arange(P["Y_ft"][0], P["Y_ft"][1] + 0.1, P["step_ft"])
     zs = P["Z_ft"]
     pts = [(x, y, z) for z in zs for y in ys for x in xs]
-    o, geom = probe_mesh(coll, pts)
+    o, geom = probe_mesh(coll, pts, dirs_world=lebedev26()[0])
     return o, pts, geom, (len(xs), len(ys), len(zs))
 
 
-def probe_mesh(coll, pts, name="probes"):
-    """Six tiny bake quads per probe point (plant ft), one 4 x 4 texel cell each in the bake image."""
-    nf = len(pts) * 6
+def probe_mesh(coll, pts, name="probes", dirs_world=None):
+    """Tiny bake quads per probe point (plant ft), one per direction (default the six ambient-cube
+    faces), one 4 x 4 texel cell each in the bake image."""
+    if dirs_world is None:
+        dirs_world = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
+    nf = len(pts) * len(dirs_world)
     cols = int(math.ceil(math.sqrt(nf)))
     rows = int(math.ceil(nf / cols))
     cell = 4
     W, H = cols * cell, rows * cell
-    # faces in Blender frame; world (glTF) order +x, -x, +y, -y, +z, -z  ->  Blender +X, -X, +Z, -Z, -Y, +Y
-    dirs = [Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, 0, 1)), Vector((0, 0, -1)), Vector((0, -1, 0)), Vector((0, 1, 0))]
+    # world (glTF) direction (a, b, c) -> Blender (a, -c, b): world +x, +y, +z = Blender +X, +Z, -Y
+    dirs = [Vector((float(a), -float(c), float(b))).normalized() for a, b, c in dirs_world]
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("LMAtlas")
     e = 0.03
@@ -1906,20 +1940,43 @@ def probe_mesh(coll, pts, name="probes"):
     return o, (W, H, cols, cell)
 
 
-def probe_faces(d, n, geom):
-    """Mean bake value per probe face (n probes): (n, 6, 3), world face order +x, -x, +y, -y, +z, -z."""
+def probe_faces(d, n, geom, k_dirs=6):
+    """Mean bake value per probe face (n probes): (n, k_dirs, 3), in probe_mesh's direction order
+    (default the six faces, world order +x, -x, +y, -y, +z, -z)."""
     W, H, cols, cell = geom
     vals = []
-    for k in range(n * 6):
+    for k in range(n * k_dirs):
         ci, ri = k % cols, k // cols
         blk = d[ri * cell:(ri + 1) * cell, ci * cell:(ci + 1) * cell]
         m = blk[..., 3] > 0.5
         vals.append(blk[m][:, :3].mean(axis=0) if m.any() else np.zeros(3))
-    return np.array(vals).reshape(n, 6, 3)
+    return np.array(vals).reshape(n, k_dirs, 3)
+
+
+def probe_sh(v26):
+    """Light pass 32: radiance SH L2 per probe from the 26 baked directions (n, 26, 3) of E/pi.
+    E/pi is projected on the basis with the Lebedev weights (exact while E/pi's content stays below
+    band 6: the clamped cosine's band-6 coefficient is 1.6 % of band 0's), giving E/pi's own L2
+    coefficients e_lm; the radiance is e_lm divided by the cosine lobe's band factor A_l / pi =
+    1, 2/3, 1/4 (Ramamoorthi and Hanrahan 2001). Returns (n, 9, 3) radiance coefficients, unit E/pi
+    (= radiance relative to overcast zenith radiance 1), and the projection e_lm."""
+    d, w = lebedev26()
+    Y = sh9(d)                                               # (26, 9)
+    e = 4 * math.pi * np.einsum("k,kl,nkc->nlc", w, Y, v26)  # (n, 9, 3)
+    band = np.array([1, 1.5, 1.5, 1.5, 4, 4, 4, 4, 4])
+    return e * band[None, :, None], e
 
 
 def read_probes(res, pts, geom, dims):
-    v = probe_faces(res["DIFFUSE"], len(pts), geom)
+    v26 = probe_faces(res["DIFFUSE"], len(pts), geom, 26)
+    v = v26[:, :6, :]
+    sh, e = probe_sh(v26)
+    os.makedirs(SRC_LIGHT, exist_ok=True)
+    # the float32 record of the bake (light_finalize.py validates the shipped half floats against it)
+    np.save(os.path.join(SRC_LIGHT, "probes_dirs26.npy"), v26.astype(np.float32))
+    np.save(os.path.join(SRC_LIGHT, "probes_sh.npy"), sh.astype(np.float32))
+    import base64
+    sh_b64 = base64.b64encode(sh.astype("<f2").tobytes()).decode("ascii")
     P = BS["probes"]
     # Directional information (pass 2): L1 fit L(n) = c0 + c . n per channel (c0 = mean of the six
     # faces, c_axis = (f+ - f-) / 2), and the dominant light: direction d = c_lum / |c_lum|, a
@@ -1946,6 +2003,12 @@ def read_probes(res, pts, geom, dims):
                "data": [round(float(x), 5) for x in l1.ravel()]},
         "dominantLobe": {"layout": "per probe 6 floats: direction TOWARDS the light dx, dy, dz (world, unit), then Ld rgb = the radiance a white Lambertian surface facing d receives from the lobe (E/pi); as a directional light: irradiance pi x Ld. Ambient remainder of a cube face f with normal n: f - Ld max(0, n . d)",
                      "data": [round(float(x), 5) for x in dom.ravel()]},
+        "sh": {"encoding": "base64 of IEEE 754 half floats, little endian (16 bit), 27 per probe; in this file so it arrives with the first view's bundle (no fetch)",
+               "layout": "per probe (order of data) 9 RGB coefficients in three.js SphericalHarmonics3 order and constants (world frame): L00, L1-1 (y), L10 (z), L11 (x), L2-2 (xy), L2-1 (yz), L20, L21 (xz), L22",
+               "unit": "radiance L(w) = sum_lm L_lm Y_lm(w), same unit as data (E/pi relative to overcast zenith radiance 1)",
+               "irradiance": "E(n) / pi = sum_lm (A_l / pi) L_lm Y_lm(n), A_l / pi = 1, 2/3, 1/4",
+               "how": "light pass 32: E/pi baked (Cycles diffuse, as the faces) on the 26 directions of Lebedev's 26-point rule (degree 7), projected with its weights, divided by A_l / pi (light_pass.py probe_sh); the six faces of data are the first six of the 26",
+               "directions": 26, "data": sh_b64},
     }
 
 

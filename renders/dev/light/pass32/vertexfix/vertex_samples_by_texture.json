@@ -1,0 +1,33 @@
+{
+ "main": {
+  "{}": 17,
+  "{\"textureSampleLevel( nodeUniform27\":72,\"textureSampleLevel( nodeUniform28\":72}": 2,
+  "{\"textureSampleLevel( nodeUniform22\":72,\"textureSampleLevel( nodeUniform23\":72}": 3,
+  "{\"textureSampleLevel( nodeUniform20\":72,\"textureSampleLevel( nodeUniform21\":72}": 1,
+  "{\"textureSampleLevel( nodeUniform28\":72,\"textureSampleLevel( nodeUniform29\":72}": 9,
+  "{\"textureSampleLevel( nodeUniform26\":72,\"textureSampleLevel( nodeUniform27\":72}": 3,
+  "{\"textureSampleLevel( nodeUniform24\":72,\"textureSampleLevel( nodeUniform25\":72}": 4,
+  "{\"textureSampleLevel( nodeUniform37\":72,\"textureSampleLevel( nodeUniform38\":72}": 1
+ },
+ "branch": {
+  "{}": 17,
+  "{\"textureSampleLevel( nodeUniform27\":360,\"textureSampleLevel( nodeUniform28\":72}": 2,
+  "{\"textureSampleLevel( nodeUniform22\":360,\"textureSampleLevel( nodeUniform23\":72}": 3,
+  "{\"textureSampleLevel( nodeUniform20\":360,\"textureSampleLevel( nodeUniform21\":72}": 1,
+  "{\"textureSampleLevel( nodeUniform28\":360,\"textureSampleLevel( nodeUniform29\":72}": 9,
+  "{\"textureSampleLevel( nodeUniform26\":360,\"textureSampleLevel( nodeUniform27\":72}": 3,
+  "{\"textureSampleLevel( nodeUniform24\":360,\"textureSampleLevel( nodeUniform25\":72}": 4,
+  "{\"textureSampleLevel( nodeUniform37\":360,\"textureSampleLevel( nodeUniform38\":72}": 1
+ },
+ "fix": {
+  "{}": 17,
+  "{\"textureSampleLevel( nodeUniform23\":6,\"textureSampleLevel( nodeUniform24\":6}": 2,
+  "{\"textureSampleLevel( nodeUniform18\":6,\"textureSampleLevel( nodeUniform19\":6}": 3,
+  "{\"textureSampleLevel( nodeUniform16\":6,\"textureSampleLevel( nodeUniform17\":6}": 1,
+  "{\"textureSampleLevel( nodeUniform24\":6,\"textureSampleLevel( nodeUniform25\":6}": 9,
+  "{\"textureSampleLevel( nodeUniform22\":6,\"textureSampleLevel( nodeUniform23\":6}": 3,
+  "{\"textureSampleLevel( nodeUniform20\":6,\"textureSampleLevel( nodeUniform21\":6}": 4,
+  "{\"textureSampleLevel( nodeUniform33\":6,\"textureSampleLevel( nodeUniform34\":6}": 1
+ },
+ "note": "vertex programs grouped by their textureSample* calls per bound texture (static WGSL text). nodeUniform28 = coarse probe 3D texture (cube faces on main, SH texels on branch), nodeUniform29 = line probe grid; both read only inside Lighting.occlusion (vertexStage). main = 75b24302, branch = cef927f8 (pre-fix), fix = vertex fix."
+}

@@ -26,6 +26,93 @@ export interface ProbeGrid {
   /** [nx, ny, nz]: x = plant X, y = plant Y, z = height level */
   dims: [number, number, number];
   data: number[];
+  /** Light pass 32: radiance SH L2 per probe (light_pass.py probe_sh; decodeProbeSH). */
+  sh?: ProbeSHRecord;
+}
+
+export interface ProbeSHRecord {
+  /** base64 of little-endian half floats, 27 per probe (9 RGB coefficients, three.js order). */
+  data: string;
+  sha256?: string;
+  /** Hanning window of the probe specular (light_finalize.py finish_probe_sh): per band 0, 1, 2. */
+  specWindow?: { kind: 'hanning'; w: number | null; sigma: [number, number, number] };
+}
+
+/** Half float (IEEE 754 binary16 bits) to number. */
+export function halfToFloat(h: number): number {
+  const s = h & 0x8000 ? -1 : 1;
+  const e = (h >> 10) & 0x1f;
+  const f = h & 0x3ff;
+  if (e === 0) return s * f * 2 ** -24;
+  if (e === 31) return f ? NaN : s * Infinity;
+  return s * (1 + f / 1024) * 2 ** (e - 15);
+}
+
+/**
+ * The grid's radiance SH (light pass 32) as raw half-float bits, 27 per probe in the order of
+ * `data` (probe-major: L00 rgb, L1-1 rgb, L10 rgb, L11 rgb, L2-2 ... L22 rgb); null when the grid has
+ * none or it does not decode to 27 per probe.
+ */
+export function decodeProbeSHHalfs(g: ProbeGrid): Uint16Array | null {
+  const b64 = g.sh?.data;
+  if (!b64) return null;
+  const bin = globalThis.atob(b64);
+  const n = g.dims[0] * g.dims[1] * g.dims[2];
+  if (bin.length !== n * 27 * 2) return null;
+  const out = new Uint16Array(n * 27);
+  for (let i = 0; i < out.length; i++) out[i] = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+  return out;
+}
+
+/**
+ * Seven RGBA texels per probe stacked along the depth (as lineProbes.ts packFaces stacks the six
+ * faces): texel (i, j, t * nz + k), t = 0..6, holds coefficient floats 4t..4t+3 of probe (i, j, k)
+ * (the 28th slot 0). Input and output are half-float bits.
+ */
+export function packSH(dims: [number, number, number], halfs: Uint16Array): Uint16Array {
+  const [nx, ny, nz] = dims;
+  const out = new Uint16Array(nx * ny * nz * 7 * 4);
+  for (let k = 0; k < nz; k++)
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++) {
+        const p = (k * ny + j) * nx + i;
+        for (let t = 0; t < 7; t++) {
+          const o = (((t * nz + k) * ny + j) * nx + i) * 4;
+          for (let c = 0; c < 4; c++) {
+            const s = 4 * t + c;
+            out[o + c] = s < 27 ? halfs[p * 27 + s] : 0;
+          }
+        }
+      }
+  return out;
+}
+
+/** Band factors A_l / pi of the clamped cosine (Ramamoorthi and Hanrahan 2001): E/pi from radiance SH. */
+export const SH_IRRADIANCE_BAND: [number, number, number] = [1, 2 / 3, 1 / 4];
+
+/**
+ * Zonal coefficients (bands 1, 2; band 0 is 1) of the probe specular lobe for GGX alpha = a
+ * (light pass 32). The GGX lobe is taken as its Phong equivalent: half-vector exponent
+ * n = 2 / a^2 - 2 (Walter et al. 2007), reflection-space exponent s = n / 4 (the angle to the
+ * reflection is twice the half-vector angle, cos^n(t/2) ~ cos^(n/4)(t)); the normalised lobe
+ * (s + 1) / (2 pi) cos^s has g1 = (s + 1) / (s + 2), g2 = s / (s + 3). At s = 1 (a cosine) these
+ * are 2/3 and 1/4, the irradiance factors.
+ */
+export function specularLobeBands(a: number): [number, number] {
+  const s = Math.max(0.5 / Math.max(a * a, 1e-8) - 0.5, 0);
+  return [(s + 1) / (s + 2), s / (s + 3)];
+}
+
+/** Sum over l <= 2 of h_l L_lm Y_lm(d) for one probe's 27 floats (rgb per coefficient). */
+export function evalSH(c: ArrayLike<number>, d: [number, number, number], h: [number, number, number] = [1, 1, 1]): RGB {
+  const L = Math.hypot(d[0], d[1], d[2]) || 1;
+  const b = basis(d[0] / L, d[1] / L, d[2] / L);
+  const r: RGB = [0, 0, 0];
+  for (let i = 0; i < 9; i++) {
+    const w = b[i] * h[i === 0 ? 0 : i < 4 ? 1 : 2];
+    for (let ch = 0; ch < 3; ch++) r[ch] += w * c[i * 3 + ch];
+  }
+  return r;
 }
 
 export function validateProbeGrid(g: ProbeGrid): string[] {

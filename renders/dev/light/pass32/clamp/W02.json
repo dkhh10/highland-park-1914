@@ -1,0 +1,38 @@
+{
+ "tag": "W02",
+ "state": "A",
+ "pixels": {
+  "all": 1440000,
+  "allMarked": 157970,
+  "share": 0.1097
+ },
+ "men": {
+  "pixels": 595838,
+  "marked": 16129,
+  "share": 0.0271
+ },
+ "floor": {
+  "cells": 3036,
+  "marked": 9,
+  "share": 0.003
+ },
+ "machine": {
+  "cells": 1523,
+  "marked": 760,
+  "share": 0.499
+ },
+ "other": {
+  "cells": 3190,
+  "marked": 544,
+  "share": 0.1705
+ },
+ "machineMaterials": {
+  "mat.mach.painted_pipe": 291,
+  "mat.mach.iron_cast": 808,
+  "mat.mach.steel_shaft": 240,
+  "mat.mach.belt_leather": 62,
+  "mat.mach.sheet_steel": 52,
+  "mat.mach.brass": 14,
+  "mat.mach.oiled_wood": 56
+ }
+}

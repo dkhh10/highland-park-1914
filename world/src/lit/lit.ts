@@ -73,7 +73,7 @@ import lightingRaw from "../../lighting/shop_se.json";
 import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
-import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
+import { decodeProbeSHHalfs, packSH, sampleAmbientCube, SH_IRRADIANCE_BAND, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { decodeLineProbes, packFaces, sampleLineProbes, type LineProbeGrid, type LineProbeRecord } from "../lighting/lineProbes";
 import { inRoomBox, roomSkyWeight, type RoomLightData } from "./roomLight";
 import { hazeSourceOfCube } from "../lighting/hazeSource";
@@ -159,6 +159,13 @@ export const BG_BAKE: BackgroundBake | null = (() => {
 /** The atlas spec of the background bake (file, px, range, low-resolution file). */
 const BG_ATLAS = BG_BAKE ? (lightmapRaw as unknown as { atlases: Record<string, { file: string; px: [number, number]; range: number; fileLow?: string }> }).atlases[BG_BAKE.atlas] : null;
 export const PROBES = probesRaw as unknown as ProbeGrid;
+/**
+ * Light pass 32: the coarse grid's radiance SH L2 (half-float bits, 27 per probe; probes.ts
+ * decodeProbeSHHalfs), null when the bake has none (the six-face cube then lights as before).
+ */
+const PROBE_SH = decodeProbeSHHalfs(PROBES);
+/** Hanning window of the probe specular per band (light_finalize.py finish_probe_sh; 1, 1, 1 = none). */
+const SH_SPEC_WINDOW: [number, number, number] = PROBES.sh?.specWindow?.sigma ?? [1, 1, 1];
 /** Per-state line probes of the bake (lightmap.json lineProbes; bake 17), null when the bake has none or they disagree. */
 export const LINE_PROBES: { A: LineProbeRecord; B: LineProbeRecord } | null = (() => {
   const lp = (lightmapRaw as unknown as { lineProbes?: Record<string, LineProbeRecord> }).lineProbes;
@@ -205,7 +212,7 @@ const MANIFEST_BAKE_IDS: [string, string][] = MANIFEST.flatMap((e) => {
 });
 
 /** Errors found when validating the lighting data at load (shown as gaps, never thrown). */
-export const LIT_DATA_ERRORS: string[] = [...validateLightmapMeta(LIGHTMAP_META), ...validateProbeGrid(PROBES)];
+export const LIT_DATA_ERRORS: string[] = [...validateLightmapMeta(LIGHTMAP_META), ...validateProbeGrid(PROBES), ...(PROBES.sh && !PROBE_SH ? ["probes sh: does not decode to 27 half floats per probe"] : [])];
 
 // ------------------------------------------------------------------ textures
 
@@ -293,6 +300,56 @@ function makePackedProbeTexture(dims: [number, number, number], data: ArrayLike<
   return t;
 }
 
+/**
+ * Light pass 32: the coarse grid's radiance SH as one 3D texture, seven RGBA half texels per probe
+ * stacked along the depth (probes.ts packSH). Replaces the six-face texture: same binding.
+ */
+function makeSHTexture(dims: [number, number, number], halfs: Uint16Array): THREE.Data3DTexture {
+  const [nx, ny, nz] = dims;
+  const t = new THREE.Data3DTexture(packSH(dims, halfs), nx, ny, nz * 7);
+  t.type = THREE.HalfFloatType;
+  t.format = THREE.RGBAFormat;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+
+// three.js SH basis constants (probes.ts basis)
+const Y0 = 0.282095, Y1 = 0.488603, Y2A = 1.092548, Y2B = 0.315392, Y2C = 0.546274;
+
+/** sum_lm h_l c_lm Y_lm(d) for nine vec3 coefficients (three.js order), d unit. */
+function shEval(c: N[], d: N, h1: N | number, h2: N | number): N {
+  const x = d.x, y = d.y, z = d.z;
+  const b1 = c[1].mul(y).add(c[2].mul(z)).add(c[3].mul(x)).mul(Y1);
+  const b2 = c[4].mul(x.mul(y)).add(c[5].mul(y.mul(z))).add(c[7].mul(x.mul(z))).mul(Y2A)
+    .add(c[6].mul(z.mul(z).mul(3).sub(1)).mul(Y2B)).add(c[8].mul(x.mul(x).sub(y.mul(y))).mul(Y2C));
+  return c[0].mul(Y0).add(b1.mul(h1)).add(b2.mul(h2));
+}
+
+/** E/pi of the SH radiance at the six axes, world order +x, -x, +y, -y, +z, -z (arithmetic only). */
+function shAxisFaces(c: N[]): N[] {
+  const [, a1, a2] = SH_IRRADIANCE_BAND;
+  const e0 = c[0].mul(Y0);
+  const k = Y1 * a1;
+  // band 2 at the axes: Y20 = Y2B (3z^2 - 1), Y22 = Y2C (x^2 - y^2); the mixed terms vanish
+  const bx = c[6].mul(-Y2B).add(c[8].mul(Y2C)).mul(a2);
+  const by = c[6].mul(-Y2B).sub(c[8].mul(Y2C)).mul(a2);
+  const bz = c[6].mul(2 * Y2B).mul(a2);
+  return [e0.add(c[3].mul(k)).add(bx), e0.sub(c[3].mul(k)).add(bx), e0.add(c[1].mul(k)).add(by), e0.sub(c[1].mul(k)).add(by), e0.add(c[2].mul(k)).add(bz), e0.sub(c[2].mul(k)).add(bz)];
+}
+
+/**
+ * Light pass 32: zonal coefficients (bands 1, 2) of the probe specular lobe for GGX alpha = a
+ * (probes.ts specularLobeBands, the TSL twin): s = 0.5 / a^2 - 0.5, g1 = (s + 1) / (s + 2),
+ * g2 = s / (s + 3), times the bake's Hanning window.
+ */
+function shSpecBands(a: N): [N, N] {
+  const s = max(float(0.5).div(max(a.mul(a), 1e-8)).sub(0.5), 0);
+  return [s.add(1).div(s.add(2)).mul(SH_SPEC_WINDOW[1]), s.div(s.add(3)).mul(SH_SPEC_WINDOW[2])];
+}
+
 // ------------------------------------------------------------------ probe light
 
 /** Ambient cube (six faces +x, -x, +y, -y, +z, -z) evaluated along a direction: sum of d_k^2 f_k. */
@@ -346,6 +403,10 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Bake 17: diffuse (and the occlusion weights) take the line grid where it applies. Specular:
     // probe-lit surfaces (men, moving parts, line furniture) take the same blended faces;
     // lightmapped surfaces (floor, env instances) the coarse far-field grid (probeFaces note).
+    // Light pass 32: the shop's coarse grid is radiance SH L2 (lit.coarseSH; null in a room or
+    // without SH data). Its six "faces" here are the SH irradiance at the axes, for the occlusion
+    // weights and the line-grid blend of probeFaces.
+    const sh = room ? null : lit.coarseSH(positionWorld);
     const coarse = room ? lit.roomFaces(room, positionWorld) : lit.coarseFaces(positionWorld);
     const faces = room ? coarse : lit.probeFaces(positionWorld, normalWorld, coarse);
     // Occlusion of the probe light by the men (light pass 14, D075 ruling 1); a man's own spheres
@@ -355,10 +416,36 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Evaluated per vertex (its own probe lookup) and interpolated: the occluders are 0.1 m and
     // larger, and per fragment the sphere loop cost 2 to 4 x the frame interval (light pass 14).
     const V = ud.hpLightmapped ? float(1) : (vertexStage as (n: N) => N)(lit.occlusion(positionWorld, normalWorld, room ? lit.roomFaces(room, positionWorld) : lit.probeFaces(positionWorld, normalWorld), ud.hpOccSelf ?? float(-2)));
-    // Rough specular: the cube along the reflection, widened towards the normal with roughness.
+    // Rough specular along the reflection, its dominant direction moved towards the normal with
+    // roughness. Light pass 32: the SH radiance convolved with the roughness lobe (shSpecBands;
+    // pass 31 measured the cube, an irradiance read as radiance, at 0.45 to 2.4 x the path trace,
+    // by direction). max(0) is a clamp: the physical floor (radiance cannot be negative) against
+    // the L2 ringing below the overhead light (unwindowed radiance negative in 32 % of directions,
+    // probes.json sh.negativeLobes; the applied Hanning window is the best fit to the bake, w 25.6,
+    // effectively none). Accepted provisionally (light pass 32 ruling 1): the path trace and the
+    // crops decide. Probe-lit surfaces over the line still blend in the
+    // line grid's cube (bake 17), as before; the cube path stays for rooms and SH-less bakes.
     const r: N = roughnessProp;
-    const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
-    let spec: N = cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V);
+    const alpha = r.mul(r);
+    const dir = mix(reflectVector, normalWorld, alpha).normalize();
+    let specL: N;
+    if (sh) {
+      const [h1, h2] = shSpecBands(alpha);
+      const rawSpec = shEval(sh, dir, h1, h2);
+      const far = max(rawSpec, vec3(0));
+      // Diagnosis only (light pass 32, `?floorterms=1`, World.diag shClamp): fragments where the
+      // clamp acts on the specular (any channel < 0) or on the diffuse SH irradiance turn white.
+      if (Lighting.diagTerms) {
+        const n0 = normalWorld.normalize();
+        const rawIrr = shEval(sh, n0, SH_IRRADIANCE_BAND[1], SH_IRRADIANCE_BAND[2]);
+        const neg = (v: N): N => select(min(min(v.x, v.y), v.z).lessThan(0), float(1), float(0));
+        const act = ud.hpLightmapped ? neg(rawSpec) : max(neg(rawSpec), neg(rawIrr));
+        builder.context.radiance.addAssign(vec3(act.mul(lit.uDiagSHClamp).mul(1e4)));
+      }
+      const lg = ud.hpLightmapped ? null : lit.lineGrid(positionWorld, normalWorld);
+      specL = lg ? mix(far, cubeAlong(lg.fine, dir), lg.w) : far;
+    } else specL = cubeAlong(ud.hpLightmapped ? coarse : faces, dir);
+    let spec: N = specL.mul(lit.uProbeGain).mul(V);
     // Light pass 22: specular occlusion of lightmapped surfaces from the bake. The coarse cube is
     // the far field, not occluded by the machines, the line and the men; the bake is. The ratio of
     // the baked irradiance (BakedMaterial.bakedIrradiance = pi x L, line AO included; the probe
@@ -373,14 +460,17 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     if (so) {
       const w = vec3(...REC709_W);
       const eProbe = dot(so.P, w);
-      spec = spec.mul(mix(float(1), clamp(dot(so.L, w).div(max(eProbe, 1e-6)), 0, 1), so.on));
+      const occ = mix(float(1), clamp(dot(so.L, w).div(max(eProbe, 1e-6)), 0, 1), so.on);
+      // Diagnosis only (light pass 31, `?floorterms=1`, World.diag specOcc): 0 draws the reflection unoccluded.
+      spec = spec.mul(Lighting.diagTerms ? mix(float(1), occ, lit.uDiagSpecOcc) : occ);
     }
     builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
     // carries part of this light: its unshadowed share leaves the probe term.
     if (!ud.hpLightmapped) {
-      const irr = cubeAlong(faces, normalWorld).mul(Math.PI).mul(lit.uProbeGain);
+      // Light pass 32: from the SH by the cosine convolution (probeIrr), the line grid blended in.
+      const irr = (sh ? lit.probeIrr(positionWorld, normalWorld) : cubeAlong(faces, normalWorld)).mul(Math.PI).mul(lit.uProbeGain);
       builder.context.iblIrradiance.addAssign(max(irr.sub(lit.keyTerm(normalWorld)), vec3(0)).mul(V));
     }
   }
@@ -480,6 +570,10 @@ export class Lighting {
    */
   static readonly diagTerms = typeof location !== "undefined" && new URLSearchParams(location.search).get("floorterms") === "1";
   readonly uDiagSpecLm = uniform(1);
+  /** Diagnosis only (light pass 31, World.diag specOcc; `?floorterms=1`): weight of the bake-ratio specular occlusion (1 as in use, 0 unoccluded). */
+  readonly uDiagSpecOcc = uniform(1);
+  /** Diagnosis only (light pass 32): 1 marks fragments where the SH clamp acts (needs `?floorterms=1`). */
+  readonly uDiagSHClamp = uniform(0);
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
   /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */
@@ -515,8 +609,13 @@ export class Lighting {
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
   readonly uLm = { floor: uniform(0), inst: uniform(0), shell: uniform(0), bg: uniform(0) };
-  /** Coarse probe grid, faces stacked along the depth (makePackedProbeTexture). */
+  /**
+   * Coarse probe grid: light pass 32 radiance SH (makeSHTexture, seven texels per probe) when the
+   * bake has it, else the six faces stacked along the depth (makePackedProbeTexture). One binding.
+   */
   readonly probeTex: THREE.Data3DTexture;
+  /** The coarse grid is radiance SH (probeTex holds makeSHTexture's packing). */
+  readonly probeSH = PROBE_SH !== null;
   /** Active state's line probe grid (LINE_PROBES), same packing; weight uLineProbes. */
   readonly lineProbeTex: THREE.Data3DTexture | null;
   /** 1 once the active state's line probes have arrived (0: coarse grid only). */
@@ -622,7 +721,7 @@ export class Lighting {
       }
       this.lm.lineAO[st] = loadBitmapTexture(u, { srgb: false, flip: true, mipmaps: true, repeat: false }, err, undefined, () => this.applyLineAO());
     }
-    this.probeTex = makePackedProbeTexture(PROBES.dims, PROBES.data);
+    this.probeTex = PROBE_SH ? makeSHTexture(PROBES.dims, PROBE_SH) : makePackedProbeTexture(PROBES.dims, PROBES.data);
     this.lineProbeTex = LINE_PROBES ? makePackedProbeTexture(LINE_PROBES.A.dims, null) : null;
     this.light = new ProbeGridLight(this);
     const lampCol = new THREE.Color(...LIGHTING.lamps.color_linear);
@@ -887,12 +986,58 @@ export class Lighting {
 
   /** Ambient cube (E/pi per direction, same unit as the decoded lightmaps) at a world point. */
   probeCube(pos: N, dir: N): N {
-    return cubeAlong(this.probeFaces(pos, dir), dir);
+    // Light pass 32: the SH irradiance (with the line grid blended in) when the coarse grid is SH.
+    return this.probeSH ? this.probeIrr(pos, dir) : cubeAlong(this.probeFaces(pos, dir), dir);
   }
 
-  /** The coarse grid's six faces at a world point (the far field; the probe specular takes these). */
+  /**
+   * The coarse grid's six faces at a world point (the far field). Light pass 32: with SH data, the
+   * SH irradiance at the six axes (arithmetic on coarseSH, no fetch of its own).
+   */
   coarseFaces(pos: N): N[] {
+    const sh = this.coarseSH(pos);
+    if (sh) return shAxisFaces(sh);
     return this.gridFaces(this.probeTex, PROBES, pos.x.div(FT), pos.z.negate().div(FT), pos.y.div(FT));
+  }
+
+  private shMemo = new Map<N, N[]>();
+  /**
+   * Light pass 32: the coarse grid's nine radiance SH coefficients (vec3, E/pi units) at a world
+   * point, trilinear (seven fetches), or null without SH data. The nodes are shared per position
+   * node, so every use in one shader stage (diffuse, specular, the pass-22 ratio's P) reads them once.
+   */
+  coarseSH(pos: N): N[] | null {
+    if (!this.probeSH) return null;
+    let c = this.shMemo.get(pos);
+    if (!c) {
+      const [nx, ny, nz] = PROBES.dims;
+      const g = PROBES;
+      const u = pos.x.div(FT).sub(g.origin_ft.X).div(g.step_ft).add(0.5).div(nx);
+      const v = pos.z.negate().div(FT).sub(g.origin_ft.Y).div(g.step_ft).add(0.5).div(ny);
+      const Z = pos.y.div(FT);
+      let idx: N = float(0);
+      for (let k = 0; k + 1 < nz; k++) idx = idx.add(clamp(Z.sub(g.Z_ft[k]).div(g.Z_ft[k + 1] - g.Z_ft[k]), 0, 1));
+      const t = [0, 1, 2, 3, 4, 5, 6].map((s) => texture3D(this.probeTex, vec3(u, v, idx.add(s * nz + 0.5).div(7 * nz))));
+      const f = (i: number): N => (t[i >> 2] as N)[["x", "y", "z", "w"][i & 3]];
+      c = Array.from({ length: 9 }, (_, i) => vec3(f(3 * i), f(3 * i + 1), f(3 * i + 2)));
+      this.shMemo.set(pos, c);
+    }
+    return c;
+  }
+
+  /**
+   * Light pass 32: E/pi along a normal from the coarse SH (cosine convolution: band factors 1, 2/3,
+   * 1/4), with the active state's line grid blended in where it applies (lineGrid).
+   */
+  probeIrr(pos: N, n: N): N {
+    const sh = this.coarseSH(pos) as N[];
+    const d = n.normalize();
+    // max(0), a clamp: the physical floor (irradiance cannot be negative); L2 rings below the strong
+    // overhead light (light_finalize.py reconstruction: 675 of 33696 baked directions, mostly facing
+    // down, where the bake has 2-5 % of the probe's mean). Provisional (light pass 32 ruling 1).
+    const far = max(shEval(sh, d, SH_IRRADIANCE_BAND[1], SH_IRRADIANCE_BAND[2]), vec3(0));
+    const lg = this.lineGrid(pos, n);
+    return lg ? mix(far, cubeAlong(lg.fine, d), lg.w) : far;
   }
 
   // -------------------------------------------------------------- room light sets (light-johnr)
@@ -1008,18 +1153,37 @@ export class Lighting {
    */
   probeFaces(pos: N, n: N | null = null, coarseIn: N[] | null = null): N[] {
     const coarse = coarseIn ?? this.coarseFaces(pos);
+    const lg = this.lineGrid(pos, n);
+    if (!lg) return coarse;
+    return coarse.map((c, f) => mix(c, lg.fine[f], lg.w));
+  }
+
+  private lineMemo = new Map<N, Map<N | null, { fine: N[]; w: N }>>();
+  /**
+   * The active state's line grid at a world point (read at pos + n x normalOffset_m, see
+   * probeFaces) and its blend weight, or null without line probes. Shared per (position, normal)
+   * node pair so probeFaces and probeIrr read it once (light pass 32).
+   */
+  lineGrid(pos: N, n: N | null): { fine: N[]; w: N } | null {
     const lp = LINE_PROBES?.A;
-    if (!lp || !this.lineProbeTex) return coarse;
-    const q = n ? pos.add(n.mul(LINE_PROBE_BLEND.normalOffsetM)) : pos;
-    const X = q.x.div(FT);
-    const Y = q.z.negate().div(FT);
-    const Z = q.y.div(FT);
-    const fine = this.gridFaces(this.lineProbeTex, lp, X, Y, Z);
-    const [nx, ny, nz] = lp.dims;
-    const x0 = lp.origin_ft.X, x1 = x0 + (nx - 1) * lp.step_ft, y0 = lp.origin_ft.Y, y1 = y0 + (ny - 1) * lp.step_ft;
-    const d = min(min(X.sub(x0), float(x1).sub(X)), min(Y.sub(y0), float(y1).sub(Y)));
-    const w = clamp(d.div(LINE_PROBE_BLEND.xy), 0, 1).mul(clamp(float(lp.Z_ft[nz - 1] + LINE_PROBE_BLEND.top).sub(Z).div(LINE_PROBE_BLEND.top), 0, 1)).mul(this.uLineProbes);
-    return coarse.map((c, f) => mix(c, fine[f], w));
+    if (!lp || !this.lineProbeTex) return null;
+    let byN = this.lineMemo.get(pos);
+    if (!byN) this.lineMemo.set(pos, (byN = new Map()));
+    let r = byN.get(n);
+    if (!r) {
+      const q = n ? pos.add(n.mul(LINE_PROBE_BLEND.normalOffsetM)) : pos;
+      const X = q.x.div(FT);
+      const Y = q.z.negate().div(FT);
+      const Z = q.y.div(FT);
+      const fine = this.gridFaces(this.lineProbeTex, lp, X, Y, Z);
+      const [nx, ny, nz] = lp.dims;
+      const x0 = lp.origin_ft.X, x1 = x0 + (nx - 1) * lp.step_ft, y0 = lp.origin_ft.Y, y1 = y0 + (ny - 1) * lp.step_ft;
+      const d = min(min(X.sub(x0), float(x1).sub(X)), min(Y.sub(y0), float(y1).sub(Y)));
+      const w = clamp(d.div(LINE_PROBE_BLEND.xy), 0, 1).mul(clamp(float(lp.Z_ft[nz - 1] + LINE_PROBE_BLEND.top).sub(Z).div(LINE_PROBE_BLEND.top), 0, 1)).mul(this.uLineProbes);
+      r = { fine, w };
+      byN.set(n, r);
+    }
+    return r;
   }
 
   /** Men as occluders of the probe light (lighting/occluders.ts); null on the low tier. */
@@ -1045,7 +1209,12 @@ export class Lighting {
     const occ = this.occ;
     if (!occ) return float(1);
     const { cells: NC, cellM: S, perCell: K } = occ.opt;
-    const lum = faces.map((f) => dot(f, vec3(0.2126, 0.7152, 0.0722)));
+    // Light pass 32 review: the six face luminances are made shader variables once per vertex
+    // (inside the occluder cell test, below) and every cubeL reads those. As plain nodes they were
+    // re-emitted at each use inside the unrolled sphere loop: 72 copies of the face lookups per
+    // vertex program (144 samples on the cube faces; 432 once each face became an SH evaluation).
+    const lumOf = faces.map((f) => dot(f, vec3(0.2126, 0.7152, 0.0722)));
+    let lum: N[] = lumOf;
     const cubeL = (d: N): N => {
       const d2 = d.mul(d);
       return select(d.x.greaterThan(0), lum[0], lum[1]).mul(d2.x).add(select(d.y.greaterThan(0), lum[2], lum[3]).mul(d2.y)).add(select(d.z.greaterThan(0), lum[4], lum[5]).mul(d2.z));
@@ -1058,6 +1227,7 @@ export class Lighting {
       If(inside, () => {
         const cid = int(g.y).mul(NC).add(int(g.x));
         const nn = n.normalize();
+        lum = lumOf.map((l) => l.toVar());
         const Ln = max(cubeL(nn), 1e-7);
         Loop(K / 4, ({ i }: { i: N }) => {
           const t = textureLoad(cellTex, ivec2(i, cid));
