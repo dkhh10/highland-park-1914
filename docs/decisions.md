@@ -6823,3 +6823,55 @@ clearance OK; worker variant OK; men's work 0 failing both; pose
 table up to date; cap shape OK; check:ui 13/13, console errors 0,
 0 of 3395 frames over 100 ms; warm-hidden 0; photo curve 20/20,
 only the stale R108 points fail.
+
+## D170: QA round 17; check 6 fell, cause not separated (2026-12-16)
+
+**As measured.** Overall 68.91 (round 16: 71.67). Check 1 82.4
+(60.4 neutral), 3 99.7, 4 14.76 (14.64), 5 100, 6 16.7 (33.3), 7
+100. Fool rate 0 of 8, tenth round. Check 6, first run of the
+session: desktop high tier 1 % low 29.91 (budget not met), medium
+29.98, WebGL2 medium 2.41 with a 1,700 ms frame; high tier slow in
+3 of 3 runs. First-view bytes 7,667,946 (+116,381).
+
+**The round was not on a quiet machine, and that is my fault.**
+I checked for project processes and battery, not for memory. The
+critic recorded 0.1 to 0.2 GB free, 4.6 GB swap in use, load
+average 3.5 to 5.2, a `python` process at 1.56 cores and the
+Metal shader compiler at 2.4 cores. After the round I read 75 MB
+free, 4.5 GB swap, load 7 with Spotlight and sync daemons busy;
+the machine has been up 10 days. D063 is extended: before a round
+I also read free memory, swap and load average, and I do not
+start a round with swap in use above 1 GB or load above 3.
+
+**What I do not know.** Whether the build got slower (D167 and
+D169 merged without a quiet check 6) or the machine did. The
+score stands as measured; I do not ask for a re-run to get a
+better number. Ruling: the frontend agent times the round-16
+build (e5b8c59c) against the round-17 build (8395c95b)
+interleaved, A B A B, so that machine state falls on both; it
+also tests whether WebGL2 compiles shaders during the tour, and
+why the two pipe-end assets are in the first-view list though
+D161 and D164 call them late-loaded. Nothing else runs meanwhile.
+
+**Check 4.** +0.12, exactly the D152 drop's cost returned. No
+matched photo moved. The strap is not a tell (D161 exit condition
+not met; it stays). Lamps off did not change R004's first tell:
+at pair size the row of pale domes reads as before. The pale
+blocks at R110 are gone and the score did not move, because the
+bench is still sparse. R001's lower third is 4.06 times the plate
+(3.88): lamps-off did not darken the floor in photo mode.
+Passes since round 16 moved tells but not one pick.
+
+**What this means for the plan.** Six merges, no gain on the
+photos. The critic's order of what holds check 4 down: fool rate;
+people (one lean, flash-clipped near man, faces); floors too
+bright; deep vistas evenly lit; sparse benches. Floors and vista
+are one lighting question in photo mode (exposure and flash
+falloff against the plates' murk), and it is the largest lever
+not yet examined against the path trace. Next lighting pass
+takes it, with the flash and print curve read first.
+
+**Scorer proposals from the critic (Dennis's to decide).** Load
+guard against `ready`; report memory and swap in the trust rule;
+median of three runs for check 6; `check_perf --round` overwrites
+the scored raw file.
