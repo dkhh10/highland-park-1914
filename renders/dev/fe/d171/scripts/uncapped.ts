@@ -1,7 +1,7 @@
 // D171 a: GPU frame cost without vsync. Method and tour of renders/dev/fe/perf_r17/scripts/uncapped_probe.ts
 // (fresh Chrome, --disable-gpu-vsync --disable-frame-rate-limit, 2560x1440, check_perf tour at 60x, 2 s
 // warm-up, `secs` of rAF intervals), plus machine state (thermal pressure, free memory, swap) at the
-// start and end of the reading, and an optional extra query string.
+// start and end of the reading (plus `pmset -g therm`), and an optional extra query string.
 // Usage: tsx uncapped.ts <url> <out.json> <tier> <webgpu|webgl2> <secs> [extraQuery] [js evaluated after ready, e.g. a ?diag=perf hook]
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -22,7 +22,9 @@ export function machine() {
   const ps = execFileSync("ps", ["-Ao", "comm"], { encoding: "utf8" });
   const chromeGpu = ps.split("\n").filter((l) => /Chrome Helper \(.*GPU\)/.test(l)).length;
   const blender = ps.split("\n").filter((l) => /Blender\.app\/Contents\/MacOS\/Blender$/.test(l)).length;
-  return { therm, freeMB, swapMB, load1, chromeGpu, blender };
+  // `pmset -g therm`: macOS thermal/performance warning levels and the CPU speed limit, one line, "Note:" text dropped.
+  const pmset = execFileSync("pmset", ["-g", "therm"], { encoding: "utf8" }).split("\n").map((l) => l.replace(/^Note:\s*/, "").trim()).filter(Boolean).join("; ");
+  return { therm, freeMB, swapMB, load1, chromeGpu, blender, pmset };
 }
 const m0 = machine();
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--ignore-gpu-blocklist", "--disable-gpu-vsync", "--disable-frame-rate-limit"] });
