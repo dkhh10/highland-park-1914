@@ -1590,3 +1590,5 @@ check:ui read 12/13 once (C1a "sim time advances at 1x" 0.000)
 while my own browser check ran at the same time: unverified,
 re-run alone. Owed: check:ui and check:photo re-run, eight strips
 and who records main against final.
+
+**Resumed 2026-12-16 on "continue".** Browser checks on `main` re-run alone after the machinery merge: check:ui 13/13, console errors 0, 1 of 3420 frames over 100 ms incl. loads (0 excl.); warm-hidden pass; photo curve 20/20, only the stale R108 points fail. Lighting and crowd agents resumed to finish their branches; machinery worktree removed.
