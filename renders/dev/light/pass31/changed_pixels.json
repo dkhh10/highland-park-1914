@@ -1,0 +1,86 @@
+{
+ "R001": {
+  "pixels": 1846400,
+  "changed": 0,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R002": {
+  "pixels": 3164800,
+  "changed": 6,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R003": {
+  "pixels": 1369600,
+  "changed": 2,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R004": {
+  "pixels": 1352000,
+  "changed": 0,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R108": {
+  "pixels": 2032000,
+  "changed": 45,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R110": {
+  "pixels": 1691200,
+  "changed": 1,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R111": {
+  "pixels": 1766400,
+  "changed": 101,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R112": {
+  "pixels": 1718400,
+  "changed": 27,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "W02_A": {
+  "pixels": 8294400,
+  "changed": 23,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "W04_A": {
+  "pixels": 8294400,
+  "changed": 9,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "W05_A": {
+  "pixels": 8294400,
+  "changed": 4,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "W08_B": {
+  "pixels": 8294400,
+  "changed": 26,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R004_B_colour": {
+  "pixels": 1352000,
+  "changed": 0,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ },
+ "R112_B_colour": {
+  "pixels": 1718400,
+  "changed": 35,
+  "changedOver8": 0,
+  "meanMaxAbs": 0
+ }
+}

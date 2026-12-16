@@ -35,3 +35,23 @@ Floor lightmap: texel 0.2917 ft = one 3.5 in board; values along Y vary smoothly
 
 LAMP DOMES R004, printed values in the projected dome boxes (plate | main photo): see dome_pixels.mjs output in report.
 Plate shows no glowing globe at any modelled lamp position; render domes 0.11-0.39 against plate 0.10-0.33.
+
+FOLLOW-UP (specular occlusion), branch = main 8be44b15 + diag-only uniform uDiagSpecOcc (World.diag specOcc, ?floorterms=1).
+Runtime (lit.ts ProbeGridLightNode, light pass 22): lightmapped surfaces (floor, shell, env instances: columns, benches,
+racks) take spec = cube(coarse far-field grid, dir = normalize(mix(R, N, r^2))) x probeGain x mix(1, clamp(lum(L_bake x lineAO)
+/ lum(P), 0, 1), atlasOn), P = coarse cube along the (normal-mapped) normal = the probe's own diffuse irradiance (E/pi).
+No parallax correction. GTAO (high tier only) multiplies the whole scene-linear colour (spec and diffuse alike) in post.
+The material AO map enters the albedo grime and the bake, not the specular. Machines and men are probe-lit (line grid,
+men occluders), not lightmap-normalised.
+Floor samples from a 100-column ray-pick grid (mat.env.wood_plank, |y| < 0.15 m), 3x3 px each; colour mode, exposure held.
+view  floor cells  L p20     flag(spec>2 diff & L<p20)  same unoccluded  spec share of floor  unoccluded share
+R004  1101         3.63e-3   0.067                      0.136            0.451                0.496
+R111  1790         5.77e-3   0.008                      0.020            0.195                0.209
+R112   847         1.19e-3   0.003                      0.018            0.317                0.349
+W04   1546         4.31e-3   0.041                      0.156            0.433                0.467
+Occlusion factor (spec / unoccluded spec) by baked-L quintile, lowest to highest:
+R004 0.45 0.87 0.94 0.94 0.98 | R111 0.75 0.91 0.97 0.99 1.00 | R112 0.41 0.80 0.95 0.98 1.00 | W04 0.43 0.86 0.94 0.97 0.99
+Spec / diffuse by quintile: R004 1.30 1.16 0.78 0.82 0.60 | R111 0.33 0.32 0.23 0.24 0.16 | R112 0.12 0.54 0.64 0.57 0.53 | W04 1.03 0.77 0.71 0.73 0.79
+Images: spec_<view>_TL-spec-occluded_TR-unoccluded_BL-bakedL_BR-flag.jpg (one log scale; spec shown / 0.064 so that it
+compares with L x board albedo; the flag map marks every lightmapped px, metal racks included; the shares above are floor only).
+Main/branch renders: 0 to 101 px differ per frame, by at most 2 levels (render noise); draw calls and triangles identical.
