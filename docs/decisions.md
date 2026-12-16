@@ -6158,3 +6158,59 @@ re-read in round 16); warm-hidden exit 0; check:photo curve 20/20,
 only the stale R108 points fail. No time-exposure code left in
 world.ts or main.tsx. Agent's figures: bundle +3,428 bytes; live
 pass and target counts unchanged; fixed-point ratios identical.
+
+## D157: crowd pass 28 merged: cap specks closed; the R108 face dot pattern is flash shadow acne, a lighting fault (2026-12-16)
+
+**Diagnosis (crowd pass 28, grid
+`renders/dev/crowd/r28/R108_dots_owner_flash_shadow_3x.jpg`).**
+The stipple on near faces and collars at R108 (round 15) is
+self-shadowing from the flash light's shadow map
+(`light.flash.shadowed`, normalBias 0.02, `world/src/lit/lit.ts`).
+It survives GTAO off, dissolve off, face and skin textures off,
+normal maps off, PCF radius 0 or 8, constant bias, a 4096 map and
+shadowSide changes; it goes with the flash shadow off or
+normalBias 0.08. Picking hits one layer: not z-fighting. Present
+in colour mode: not the photo grain. Seen by me: the 0.08 panel
+also loses the cap brim's shadow on the face, so that value is not
+the fix. Lighting pass 30 is briefed to find the cause (frustum
+fit, the same geometry in both passes, slope bias) and keep cast
+shadows.
+
+**Fixed.** White patches on cap backs at R003, R111, R112: scalp
+triangles under the hair shell's rim, 0.4 to 0.6 mm in front of
+it, which the one-sided cover test of pass 27 never selected. The
+test now takes either side of the shell. The pass 27 scan used
+the same one-sided test as the build and so undercounted; an
+any-side scan is added. lod0 vertices ever out: b1 4 to 0, b2 4
+to 2, b3 2 to 2, b4 11 to 5, b5 7 to 2; deepest left 5.38 mm (b5,
+one vertex, unchanged).
+
+**Left open.** b1 lod1 v155 (6.53 mm; the agent says the runtime
+never draws lod1: not verified by me). Lod1 "out at rest" rows on
+b2, b3, b4 exist on main too; probably false positives, not
+verified. Face texture alpha chunk 51 kB larger since pass 27
+(blocky alpha from the wrong UV layout); 191 pixels' difference
+at R108; not fixed. "Mask-like" beyond the dots: near-uniform
+skin, a white sliver on one upper lid, a hard face-to-collar
+edge; no cause found that could be acted on.
+
+**Limits.** Scene pairs, vertices inside, deepest and within 30 mm
+equal main on R108, W02, W05; penetration 65.969 against 65.970;
+char bytes net -8. A scratch checkout of main gave other figures
+(within 30 mm 143.6 / 163.8 / 141.8; penetration 64.414) with
+different vertex numbering: some git-ignored build input differs
+between checkouts. Cause unknown; it means crowd figures are
+comparable only within one worktree.
+
+**Per-man records (D142).** 0 men changed in all eight views.
+Changed pixels 0 to 433 per view. All eight pairs opened by me
+before the merge: no visible difference at full frame.
+
+**Run by me on `main` after the merge.** typecheck 0; vitest 875
+passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 115 assets, 0 fail; camera
+clearance OK (strict); worker variant 4 OK; men's work 0 failing,
+varied 0 failing; stand-in pose table up to date; check:ui 13/13,
+console errors 0 (6 of 3438 frames over 100 ms incl. loads, 1
+excl.; agents running); warm-hidden exit 0; check:photo curve
+20/20, only the stale R108 points fail.
