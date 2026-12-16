@@ -6450,3 +6450,91 @@ Blender build were running; not a quiet figure); warm-hidden exit
    (`lamps.on`), an estimate with no 1913/14 source either way;
    changing it needs a re-bake and would move the floor 6 to 11 %.
    Both are candidates for a historian task.
+
+## D163: crowd pass 29 merged: the "head in a neighbour's back" is an occlusion; per-man coat tone; the fault in that crop is the faceted hair shell (2026-12-16)
+
+**Finding (agent, measured over the clip cycle).** At W02 the
+head of w11 never enters w10; least gap to his coat 0.116 m. From
+W02's camera the coat hides 35 % of a deeply bowed head. Over all
+23 records and both states: 1 pair with a head inside a
+neighbour's clothes (W05 t 1807, 4 vertices, 9 mm); 28 cases of
+the "looks buried" occlusion, mostly brace rows. Layout and stance
+stay: no change for an occlusion.
+
+**Seen by me.** All eight pairs and the W02 3x crop: no visible
+change in any plate view. In the crop the thing that reads as a
+fault is the hair shell under w11's cap: a bright orange-brown
+wedge of flat facets. That is the critic's "blocky head".
+
+**Merged.**
+- `coatTone(id)`: dark coats differ per man by a factor within
+  1/1.22 to 1.22 (`estimate`; the range is from plate coat grey
+  levels differing 1.4 to 1.6 times between neighbours, which
+  includes lighting differences, so it is an upper reading; this
+  is variety of the subject, not a brightness fitted to a plate,
+  but it is recorded here as resting on plate greys). Shirts
+  untouched (D147 share stands).
+- Scene check counts heads inside a neighbour's clothes.
+- Row spread measured: cap-top height spread in the twin (0.02 to
+  0.13 m by frame) is not clearly below the plates (0.064,
+  0.087). Lean, shoulder and elbow are not measurable on the
+  plates. No pose or stature widened.
+
+**Not verified by the agent.** Face registration: the check
+crashes on this tree. Follow-up (crowd pass 30, running): hair
+shell shading, then up to +300 lod0 triangles for the shell only
+(limit lifted by me for that part), and repair of the face
+registration check.
+
+**Also learned.** The cloth drape solve is not bit-identical
+between fresh solves; crowding figures compare only with the same
+drape cache. This is the "unknown ignored input" of D157.
+
+**Run by me on `main`.** typecheck 0; vitest 883 passed, 4
+skipped; check 1 82.4, check 3 99.7, check 7 100, leakage 0; tour
+hash unchanged; lod_uv2 114, 0 fail; clearance OK; worker variant
+OK; men's work 0 failing both; pose table up to date; check:ui
+13/13, console errors 0 (23 of 3443 over 100 ms incl. loads, 21
+excl.; agents rendering); warm-hidden 0; photo curve 20/20, only
+the stale R108 points fail.
+
+## D164: machinery pass 31 merged: cap and strap on the member's north-west end; D162's specular hypothesis was wrong (2026-12-16)
+
+**Cap and strap (D161's ruling, built).** One new late-loaded
+asset `mach.bg.pipe_r112_nw_end` (`bg.r112_member_ends.03`,
+17,080 bytes, probe-lit, outside the bake record): cap, saddle,
+one flat strap to the chord. Reuse was not possible (placement
+origin inside the line envelope; the existing strap is inside a
+baked asset). Clearances measured: 0.75 ft to the hung shaft,
+0.08 ft to a laid-out but undrawn pulley.
+
+**Seen by me (eight pairs and zooms).** R004: the end is a
+rounded cap; the strap is a one-pixel pale line into the roof.
+W04: capped end, strap out of frame, still no visible support in
+that view. R108: a new thin diagonal against the roof glazing;
+the plate neither shows nor excludes it. R112: nearly invisible.
+Others unchanged. No man changed.
+
+**Rule bent, accepted.** First-view bundle +1,899 bytes raw, +314
+gzip: layout and manifest entries ship in it. Bytes before the
+first view rise by that much.
+
+**Exit condition (D161) stands:** strap out if round 17 reads it
+as a tell anywhere; R108 is the view to watch.
+
+**Run by me on `main`.** typecheck 0; vitest passed; check 1
+82.4, check 3 99.7, check 7 100, leakage 0; tour hash unchanged;
+lod_uv2 115, 0 fail; clearance OK; check:ui 13/13, console errors
+0 (9 of 3529 incl. loads, 5 excl.); warm-hidden 0; photo curve
+20/20, only R108 stale.
+
+**D162 ruling 2 corrected.** The probe specular on lightmapped
+surfaces has been normalised by baked irradiance since light pass
+22; I ruled on a hypothesis without having the shader read first.
+Measured with that occlusion on, specular is still 45 % of floor
+light at R004 (43 % W04, 32 % R112, 20 % R111). Open mechanism:
+cosine-weighted probe faces read as radiance at grazing view.
+Ruling: settle it against a Cycles path trace of our own scene
+(R004, W04, R111 as control); correct only from that reference;
+if they agree, the floor's level is an input question, not a
+rendering error.
