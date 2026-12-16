@@ -14,7 +14,9 @@ crowd.ts, mirror), at the record's clip times and, with sweep, at the record's t
   bare     A's head vertices inside B's bare body (check_scene's own test, head only)
 Worn pieces: check_workers.CROWD_PIECES (the jacket outfit), as check_scene.
 
-    blender -b --factory-startup -P world/blender/diag_head_in_back.py -- <out.json> [sweep] [ids=a,b] <who.json> ...
+    blender -b --factory-startup -P world/blender/diag_head_in_back.py -- <out.json> [sweep] [ids=a,b] [cam=x,y,z] <who.json> ...
+
+With cam= (the view's camera, world): hidAbyB = share of A's head vertices (every 4th) that B's worn clothes hide from it.
 
 A diagnostic: never part of a score. Uses the build's clip code, not the shipped glbs.
 """
@@ -44,6 +46,7 @@ GAP_M = 0.30          # the least head-to-clothes distance is searched this far 
 CYCLE_S, CYCLE_STEP = 10.0, 0.25
 HEAD_J = (cr.BONE_ORDER.index("head"), cr.BONE_ORDER.index("neck"))
 _CACHE = {}
+CAM = None   # crowd r29: the view camera (world, three.js frame) for the hidden-head share; cam=x,y,z
 
 
 def _body(bid, var, ctx):
@@ -107,6 +110,7 @@ def head_in(a, b):
     lo, hi = b["W"].min(0) - GAP_M, b["W"].max(0) + GAP_M
     sel = np.where(((a["H"] >= lo) & (a["H"] <= hi)).all(axis=1))[0]
     head_in.gap = 9.0
+    head_in.hid = None
     if not len(sel):
         return 0, 0.0, 0
     tw = BVHTree.FromPolygons([tuple(v) for v in b["W"]], [tuple(int(i) for i in f) for f in b["FW"]])
@@ -125,6 +129,19 @@ def head_in(a, b):
             n += 1
             d = max(d, dist)
     head_in.gap = gap
+    # crowd r29: share of A's head vertices that B's clothes hide from the camera (CAM), when one is given
+    head_in.hid = None
+    if CAM is not None:
+        c = Vector(CAM)
+        hid = tot = 0
+        for i in range(0, len(a["H"]), 4):
+            v = Vector(a["H"][i])
+            dv = v - c
+            L = dv.length
+            hit = tw.ray_cast(c, dv / L, L - 0.005)[0]
+            tot += 1
+            hid += 1 if hit is not None else 0
+        head_in.hid = hid / max(1, tot)
     return n, d, nb
 
 
@@ -133,10 +150,17 @@ def main():
     out = argv[0]
     cycle = "sweep" in argv
     ids = next((a[4:].split(",") for a in argv if a.startswith("ids=")), None)
-    paths = [p for p in argv[1:] if p.endswith(".json")]
+    # cam=x,y,z applies to the who records after it (one camera per view)
+    paths, cam = [], None
+    for a in argv[1:]:
+        if a.startswith("cam="):
+            cam = tuple(float(x) for x in a[4:].split(","))
+        elif a.endswith(".json"):
+            paths.append((a, cam))
+    global CAM
     ctx = cc.build_context()
     res = []
-    for p in paths:
+    for p, CAM in paths:
         who = json.load(open(p))
         men = [m for m in who["men"] if not m["bg"] and m["d"] <= MAX_D and (ids is None or m["id"] in ids)]
         rows = []
@@ -150,10 +174,10 @@ def main():
                 for dt in dts:
                     a, b = pose(A, ctx, dt), pose(B, ctx, dt)
                     n1, d1, x1 = head_in(a, b)
-                    g1 = head_in.gap
+                    g1, h1 = head_in.gap, head_in.hid
                     n2, d2, x2 = head_in(b, a)
-                    g2 = head_in.gap
-                    per.append(dict(dt=dt, gapAB_m=round(g1, 4), gapBA_m=round(g2, 4), aInB=n1, aInBdeep_m=round(d1, 4), aInBbare=x1, bInA=n2, bInAdeep_m=round(d2, 4), bInAbare=x2))
+                    g2, h2 = head_in.gap, head_in.hid
+                    per.append(dict(dt=dt, gapAB_m=round(g1, 4), gapBA_m=round(g2, 4), hidAbyB=h1, hidBbyA=h2, aInB=n1, aInBdeep_m=round(d1, 4), aInBbare=x1, bInA=n2, bInAdeep_m=round(d2, 4), bInAbare=x2))
                 worst = max(per, key=lambda r: r["aInB"] + r["bInA"])
                 row = dict(a=A["id"], b=B["id"], bodyA=A["body"], bodyB=B["body"], clipA=A["clip"], clipB=B["clip"],
                            tA=A["t"], tB=B["t"], rootGap_m=round(math.hypot(A["pos"][0] - B["pos"][0], A["pos"][2] - B["pos"][2]), 3),
@@ -164,8 +188,9 @@ def main():
                            maxVerts=worst["aInB"] + worst["bInA"],
                            deepest_m=max(max(r["aInBdeep_m"], r["bInAdeep_m"]) for r in per), atZero=per[0], per=per if cycle else None)
                 rows.append(row)
-                print("%s %s|%s gap at the record %.3f / %.3f m, least over the sweep %.3f m, head in clothes %d frames" % (
-                    who["name"], A["id"], B["id"], per[0]["gapAB_m"], per[0]["gapBA_m"], row["minGap_m"], row["framesWith"]), flush=True)
+                print("%s %s|%s gap at the record %.3f / %.3f m, least over the sweep %.3f m, head in clothes %d frames; head hidden by the other %s / %s" % (
+                    who["name"], A["id"], B["id"], per[0]["gapAB_m"], per[0]["gapBA_m"], row["minGap_m"], row["framesWith"],
+                    per[0]["hidAbyB"], per[0]["hidBbyA"]), flush=True)
                 if row["maxVerts"]:
                     print("%s %s(%s %s) | %s(%s %s): head in the other's clothes in %d of %d frames, max %d vertices, deepest %.3f m; at the record: %s" % (
                         who["name"], A["id"], A["body"], A["clip"], B["id"], B["body"], B["clip"], row["framesWith"], row["frames"],
@@ -173,7 +198,7 @@ def main():
         bad = [r for r in rows if r["atZero"]["aInB"] + r["atZero"]["bInA"]]
         print("%s: %d pairs, %d with a head in the other's clothes at the record time, %d over the sweep" % (
             who["name"], len(rows), len(bad), sum(1 for r in rows if r["maxVerts"])), flush=True)
-        res.append(dict(who=os.path.basename(p), pairs=len(rows), headInAtRecord=len(bad),
+        res.append(dict(who=os.path.basename(p), cam=CAM, pairs=len(rows), headInAtRecord=len(bad),
                         headInOverSweep=sum(1 for r in rows if r["maxVerts"]), rows=rows))
     with open(out, "w") as f:
         json.dump(dict(tool="world/blender/diag_head_in_back.py", cycle=cycle, depth_m=DEPTH_M, pairM=PAIR_M, results=res), f, indent=1)
