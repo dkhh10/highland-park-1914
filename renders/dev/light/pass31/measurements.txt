@@ -1,0 +1,37 @@
+Light pass 31, measured at main e2f80af6 (no tracked file changed on light-pass31). Probe: build/p31/probe.ts, exposure held.
+
+LIGHT SHARE, R004 state B t1800 seed 1, means per region, each source switched off alone
+colour mode, scene-linear:
+variant          near floor  mid floor  far wall   roof zone  lamp domes whole
+base             9.756e-4    1.192e-3   1.016e-3   8.395e-4   1.637e-3   7.184e-4
+lamp globes off  9.756e-4    1.192e-3   1.016e-3   8.372e-4   1.456e-3   7.031e-4
+key light off    9.708e-4    1.181e-3   1.014e-3   8.273e-4   1.617e-3   7.162e-4
+haze off         9.755e-4    1.202e-3   9.893e-4   7.731e-4   1.650e-3   6.814e-4
+floor spec off   6.352e-4    7.445e-4   9.173e-4   7.809e-4   1.576e-3   6.009e-4
+glass view off   9.756e-4    1.192e-3   1.016e-3   8.395e-4   1.615e-3   6.714e-4
+photo1914 mode, printed-value domain of the chain (exposure 222.967):
+base             0.1941      0.2409     0.2135     0.1568     0.2421     0.1410
+lamp globes off  0.1941      0.2409     0.2134     0.1568     0.2349     0.1404
+key light off    0.1936      0.2398     0.2134     0.1546     0.2414     0.1407
+haze off         0.1935      0.2410     0.1956     0.1336     0.2321     0.1291
+floor spec off   0.1259      0.1593     0.1977     0.1446     0.2306     0.1157
+glass view off   0.1941      0.2409     0.2135     0.1568     0.2415     0.1404
+Baked lamp light (analytic, direct, unoccluded, build/p31/lamp_share.ts): 6-11 % of baked floor E/pi at R004
+floor points (13-21 % if the dome reflector doubles it). 645 of 802 lamps lit; 128 in R004's cone, 18 unlit.
+Plate R004 printed means, same regions: near floor 0.157, mid floor 0.159, far wall 0.213, roof 0.128, frame 0.169
+(render photo: 0.197 / 0.244 / 0.216 / 0.158 / 0.143). Shown for WHAT differs only (D082); nothing tuned to it.
+
+SEAM PROFILES (seam pixel / plank mean; max over +-1 px and +-3 px; share of seams with a pixel >5 % above plank)
+R004 colour  near 22.5 px/board: 0.78  max1 0.92 max3 1.04 | mid 11.7: 0.85 1.03 1.12 | far 6.5: 0.88 0.99 1.07
+R004 photo   near: 0.935 max1 0.956 (0 %) max3 1.003 (20 %) | mid: 0.962 0.988 1.033 | far: 0.988 1.004 1.027
+R111 colour  near 43 px/board: 0.673 max1 0.88 | mid 36: 0.708 0.88 | far 26: 0.791 0.89
+R111 photo   near: 0.793 max1 0.887 max3 1.027 | mid: 0.855 0.908 0.992 | far: 0.892 0.935 1.008
+R112         row fits fail (rows cross legs and boxes; 2 usable seams near, 1.04 photo) - not measured reliably.
+Texture variants at R004 photo near (seam/plank): base 0.935, flat normals 0.950, seam roughness = plank 0.951,
+both 0.949. At R111 photo near: 0.793 / 0.802 / 0.832 / 0.802. Floor probe specular off, R004 colour near: 0.747.
+Shipped map rows: seam albedo Y 0.027 (core 0.004-0.006) vs board 0.064; roughness 0.59 (core 0.46-0.52) vs 0.765;
+cavity 0.76 vs 0.995; groove walls tilted ~40-50 deg on 1-2 texels each side.
+Floor lightmap: texel 0.2917 ft = one 3.5 in board; values along Y vary smoothly (6.0e-3 to 1.0e-2), no per-board pattern.
+
+LAMP DOMES R004, printed values in the projected dome boxes (plate | main photo): see dome_pixels.mjs output in report.
+Plate shows no glowing globe at any modelled lamp position; render domes 0.11-0.39 against plate 0.10-0.33.
