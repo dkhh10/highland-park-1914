@@ -6599,3 +6599,46 @@ Dennis; no input is biased to keep a point in band.
 
 **Run by me after the historian merge.** Score rows as printed in
 the merge job (check 7 and leakage).
+
+## D166: crowd pass 30 merged: hair shell under the cap refined; face registration check repaired (2026-12-16)
+
+**Cause of the "blocky head" (D163).** The lod0 hair shell was cut
+from the decimated scalp; a few shell triangles had edges of 8 to
+14 cm on chords up to 3 cm inside the skull. Shading was not the
+cause. Fix: longest-edge bisection of the shell, +300 triangles
+per body at lod0 (limit lifted by me for the shell only), new
+vertices moved outward onto the dense skin. lod0 totals 13232 to
+13294 (budget 13500); lod1, lod2, far files unchanged; +27,336
+bytes, loaded after the first view.
+
+**Measured (agent, same drape cache on both sides).** Near-man
+views showing shell on facets longer than 45 mm: 97 of 116 on
+main, 9 on the branch. D157 scans hold; the one regression (b2
+lod0, 2 vertices, in the full scan only) is against main's own
+stray skin triangle F 884 inside the skull, not the shell; left
+in place. Scene check, crowding and who records identical;
+penetration 64.0 to 64.1 per frame.
+
+**Seen by me.** All eight pairs and crops: W02's bright wedge
+under the bowed man's cap is a rounded dark back of head; R001's
+spike behind the second man's ear is gone; no cap bump in the b3
+crops although cap vertices moved by up to 19 mm (caps left as
+built). Six plate views unchanged.
+
+**Face registration check.** Broken since crowd r21 step (a)
+(it needed a git-ignored file; a fresh checkout crashed). Now
+read-only by default. Figure 3.49 mm (tolerance 4.0), 0 failures.
+A check that could not run in a fresh checkout was quoted as held
+in between: it was not run by me in those merges.
+
+**Open.** W02's wedge softened, not gone (two faces still read at
+3x); F 884; garments of b1 and b5 drift up to 58 mm between
+builds (drape solve not reproducible): figures for those bodies
+compare only within one cache.
+
+**Run by me on `main`.** typecheck 0; vitest 884 passed, 4
+skipped; check 1 82.4, check 3 99.7, check 7 100, leakage 0; tour
+hash unchanged; lod_uv2 115, 0 fail; clearance OK; worker variant
+OK; men's work 0 failing both; pose table up to date; check:ui
+13/13, console errors 0 (3 of 3407 incl. loads, 0 excl.);
+warm-hidden 0; photo curve 20/20, only the stale R108 points fail.
