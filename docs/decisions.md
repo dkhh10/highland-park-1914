@@ -7597,3 +7597,89 @@ our own output to dodge the scan. Allowlisted hits stay counted in every
 round, and an entry that stops matching fails the scan as stale, so the
 entries are added at merge time against the final checksums of the
 joint re-bake (35e re-bakes again and the digests change).
+
+## D184: the joint re-bake is merged (lighting 35b to 35e, env dado UV2) (2026-12-17)
+
+**Merged** `rebake-join` (966e5153): env-pass-dado-uv2, light passes
+35b, 35c, 35d and 35e, `fe-standin-shared-lod`, the D183 allowlist.
+Then `fe-d171-rebake` (09f7f42a, D171 note and results). This meets
+D180 ruling 4.
+
+**What 35e did** (`docs/research/light_pass35e.md`):
+1. **Pier seam (D180 ruling 3).** The old dilation filled the gutter
+   texels between the pier island and the bright sill islands with
+   their mean, so a bilinear read at the pier's edge was 100 to 200
+   times the pier. The fix is an island-aware gutter in
+   `light_pass.py`: union-find islands, and each gutter texel is filled
+   only from its nearest island within 2 texels. The east pier below
+   2.5 m is now 0.70 to 1.00 of the path trace; on 35d it was up to 3.22.
+2. **Near floor per state (D180 ruling 2).** `floorline@A/B` atlases,
+   28 px/m, replace floor atlas × line AO inside the line rect, with a
+   2 ft fade at the edge. The low file loads before the first view and
+   the full file at `fulllm`; the atlas swaps on a state switch. The
+   floor's baked light is 0.98 to 1.05 of the path trace at R111, R001,
+   W02 and R004; main reached 1.94. `bindSharedImage` disposes the GPU
+   texture on a size change. 35e also found a bug that is on main too:
+   after a state switch, the dressing, tarpaulins, line AO and probes
+   stayed in the old state. It is fixed in `ui/src/main.tsx`.
+3. **Adaptive sampling (D180 ruling 1)** is off in every part. The
+   floor and shell meet the noise criterion; bg (0.173) and inst
+   (about 0.12) do not.
+4. **The cmp34 method is not affected by D182's three flaws.** Both
+   sides carry the haze, GTAO is ×0.99 to 1.00, and colour is
+   tone-inverted, not log-coded. floorL and sashL now use only fully
+   covered pixels; that moved main's figures by at most 0.02.
+
+**R004 crate stacks.** I held 35e because the dark bands between the
+crates disappeared. Measured against the path trace, main was wrong.
+Its crate rims were 0.44 of the path trace and darker than the gaps,
+so the contrast was inverted. 35e's colour contrast is 3.14 against
+the path trace's 3.13. I saw the PT | main | 35e crop. The look
+change came with the dado-UV2 re-export and 35d.
+
+**Stand-in.** The dado-UV2 export has two assets (`prop.bench.work`,
+`prop.bg.can_parts`) whose lod0 and lod1 nodes share one mesh.
+`world/src/standIn.ts` now builds a shared mesh once and clones it per
+node, as GLTFLoader does. No triangle cost: main's lod0 and lod1 had
+the same triangle counts (94/94, 320/320). The export only merged the
+identical meshes.
+
+**Leakage (D183, made precise).** `shop_se.lightmap.json` is one
+minified line, so the D183 line pattern would have exempted the whole
+file. Each entry instead uses
+`^(?:"sha256": ?"[0-9a-f]{64}"|(?!(?<![\d.,])748(?!\d|[.,]\d)|"sha256").)*$`.
+It accepts a line only if every match the scan would make (same digit
+boundaries as `literalRegex`) lies inside a complete checksum token.
+I tested it: a planted " 748 ", "748", ":748," or "x748]" outside a
+checksum still fails. It runs in linear time on the 192 KB line.
+
+**Gates.**
+- I opened all eight pairs and the crops (D137).
+- D171: interleaved high-tier uncapped, 4 runs each. Join 13.14 ms
+  median of means, main 13.20, delta −0.06 ± 0.22 ms. Draws and
+  triangles are identical (566 / 1,859,030). PASS. The quiet-machine
+  figure is still owed.
+- First view: 4,507,872 B, 91 requests. That is 7.8 KB over the
+  4.5 MB working target; I accept it because it was a target, not a
+  budget.
+- On main after the merge: tsc 0; vitest 98 files, 1063 passed and 6
+  skipped. Check 1 82.4 PASS, check 3 99.7 PASS, check 7 100 PASS.
+  Leakage 0 hits, 2 allowlisted. Tour hash unchanged (5e1760b2…7e04).
+- check:photo: only R108 "stale reference", as before. check:ui 13/13
+  on the branch.
+- Snapshot 85.
+
+**Open, next lighting pass (36):**
+1. Near-floor probe specular. It keeps colour at 1.47 (R001) and 1.26
+   (R111), and at 1.26 for R004 mid.
+2. The upper east pier (1.19 to 1.92) and the south pier (4.3 to
+   5.0; the measurement is doubtful).
+3. bg and inst atlas noise.
+4. The runtime albedo on the flywheel rack is 10 % above main's while
+   the material files are identical. Not traced.
+5. At R004 the path-trace scene shows flywheels where the runtime has
+   the pin bench. This may bias cmp34's R004 mid band.
+
+Agent runs: 35e Opus, about 1.1 M input / 60 k output plus a 250 k
+follow-up. fe-standin-shared-lod Opus, about 90 k. fe-d171-rebake
+Opus, about 45 k (harness 104 k).

@@ -1910,3 +1910,15 @@ env dado-UV2 asset shares one mesh between lod0 and lod1); a frontend
 agent fixes it on fe-standin-shared-lod. The first view is 4,507,783 B; the
 7.8 KB over the 4.5 MB working target is accepted. Next pass: near-floor probe
 specular (colour 1.47 at R001), upper pier, bg/inst noise.
+
+**Lead, 2026-12-17 night: D184, the joint re-bake is on main.** 35e
+(held for the R004 crate stacks) was right; main's dark bands were
+inverted rims. Stand-in shared-LOD fix merged. D171 PASS (13.14 against
+13.20 ms, interleaved, loaded machine). Leakage allowlist with a strict
+checksum pattern (D183/D184). Checks on main: tsc 0, vitest 1063/0
+failed, 1 82.4, 3 99.7, 7 100, tour hash unchanged. Snapshot 85. Removed
+worktrees: env dado-uv2, 35d, 35e, fe-d171. Next: lighting 36 (probe
+specular on the near floor, upper pier, bg/inst noise, rack albedo);
+QA round 18 after a reboot (quiet D171 figure and check 6 after D181).
+Tokens: fe-standin about 90k, fe-d171-rebake about 45k, 35e
+follow-up about 250k.
