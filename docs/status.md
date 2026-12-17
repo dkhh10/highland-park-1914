@@ -1864,3 +1864,10 @@ D138; scorer proposals (D160, D170, D171 lists); push.
 - Progress thumbnails at 5.94 MB of 6.0 MB: lower the thumbnail settings again before or at the next snapshot.
 - Running: lighting 35b (Opus), baking on `light-pass35b` since about 05:35. Worktree `fe-haze-cost` kept until 35b hands back (it holds the TIMING_DONE marker the agent polled).
 - Next: review 35b (flash shortfall, eight pairs, density crops, bytes), merge env + 35b together; then QA round 18 on a quiet machine.
+
+### Lead, 2026-12-17 midday: 35b not merged; flash fix on main; 35c running
+
+- Lighting 35b handed back (Opus, about 229k by the harness, the agent's estimate about 650k). Flash shortfall found: the 0.15 m flash lamp sits against `env.shop.pipe_hung.20ft#AB2` at R111 (6.3 cm) and R112 (0.144 m), and the pipe shadowed the reference's flash. Fixed in `light_pass.py` (`flash_near_unblock`): R111 all lit pixels 0.758 → 0.989, R112 0.799 → 0.981. Colour: no sourced number; the reference is now white like the runtime. **Cherry-picked to main as 6258cf37** (reference only, no runtime change).
+- The joint re-bake on the env UV2: all hashes match, background placements probe-lit 118 → 16, borrowed-texel artefacts gone, first-view bytes +3.2 % (7,633,376 → 7,877,394 at 50 Mbit). **Not merged.** Against the corrected path trace, the R004 ceiling goes 0.97 → 2.45, and far walls get brighter at every view (R111 1.12 → 1.64, R004 0.89 → 1.33, R001 0.97 → 1.17, W02 1.15 → 1.62). I saw both: R004's joists become bright stripes, and the R001 tarpaulin is blotchy. A leakage-scan false positive also stops vitest: "748" inside two new SHA-256 hashes. Fixing that is a scorer matter, so it goes to Dennis.
+- Running: lighting 35c (Opus) on `light-pass35c` from 35b. Find and fix the causes. My hypothesis to test: lower-LOD UV2 transfer maps faces onto islands of another facing, and far walls and roof steel draw at lower LODs. Then re-bake, cmp34, the eight pairs and crops.
+- Open: the pan rule puts the flash lamp inside a hung pipe at R111 and R112, which is physically impossible. It needs a placement rule, not a per-view nudge; a frontend task after 35c.
