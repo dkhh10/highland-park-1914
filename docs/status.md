@@ -1856,3 +1856,11 @@ D138; scorer proposals (D160, D170, D171 lists); push.
   - frontend (Opus): task 1, find the haze long frames on `fe-haze-cost` (fallback HAZE_SRC_SAMPLES = 1); task 2, the `char.worker.b1.glb` load race on `fe-load-race`.
   - lighting 35b (Opus): path-trace flash shortfall and colour first, then the joint re-bake on the new UV2 (shop instance + shell, background with the pass 32/33 and mach-pass33 pieces, floor, John R), plates, density crops, cmp34, bytes. Holds Blender until the frontend's timing is done (marker file `.claude/worktrees/fe-haze-cost/TIMING_DONE.txt`).
 - Next: merge the haze fix when it meets the limit; merge env + 35b together after the eight plate pairs; then QA round 18 on a quiet machine.
+
+### Lead, 2026-12-17 morning: D176 merged
+
+- Merged `fe-haze-cost` (35a haze along the ray + two-texel precompute, +0.13 ms mean over main, not quiet) and `fe-load-race` (body files 10 frames after the first view; first-view bytes 7,632,758 in 6 of 6 unthrottled runs). D176. Snapshot 83. On main: tsc 0, vitest 909/4 skipped, check 1 82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0, tour hash unchanged.
+- Agent runs (harness token counts): environment dado-uv2 part 2, Opus, about 157k (the agent's own estimate about 1.5 M); frontend haze cost + load race, Opus, about 266k.
+- Progress thumbnails at 5.94 MB of 6.0 MB: lower the thumbnail settings again before or at the next snapshot.
+- Running: lighting 35b (Opus), baking on `light-pass35b` since about 05:35. Worktree `fe-haze-cost` kept until 35b hands back (it holds the TIMING_DONE marker the agent polled).
+- Next: review 35b (flash shortfall, eight pairs, density crops, bytes), merge env + 35b together; then QA round 18 on a quiet machine.
