@@ -86,14 +86,18 @@ export function standInAsset(id: string): LoadedAsset | null {
     used.set(s, n + 1);
     return `${s}_${n + 1}`;
   };
-  const made = new Map<number, THREE.Object3D>();
-  const node = (i: number): THREE.Object3D => {
-    const have = made.get(i);
-    if (have) return have;
-    const [name, meshIdx, children, nflags] = e.nodes[i];
-    const nodeName = name ? unique(name) : "";
-    let o: THREE.Object3D;
-    if (meshIdx >= 0 && e.meshes[meshIdx]) {
+  // A glTF mesh may be shared by several nodes (e.g. lod0 and lod1 of prop.bench.work after the env
+  // pass's re-export). GLTFLoader builds such a mesh once (its primitive names made unique once) and
+  // gives every node that uses it a clone (_getNodeRef: shared geometry and material, top-level name
+  // + "_instance_<n>"); a mesh used by one node is used as built. Mirrored here, so the names, and
+  // with them the pieces splitScene keys, are the file's.
+  const refs = new Map<number, number>();
+  for (const [, mi] of e.nodes) if (mi >= 0 && e.meshes[mi]) refs.set(mi, (refs.get(mi) ?? 0) + 1);
+  const built = new Map<number, THREE.Object3D>();
+  const uses = new Map<number, number>();
+  const meshObject = (meshIdx: number): THREE.Object3D => {
+    let m = built.get(meshIdx);
+    if (!m) {
       const [mname, mflags, prims] = e.meshes[meshIdx];
       const meshes = prims.map(([sigs, mi, mode]) => {
         const x = mode === 4 ? new THREE.Mesh(primitiveGeometry(sigs, box), mats[mi] ?? fallback) : new THREE.Object3D();
@@ -101,12 +105,27 @@ export function standInAsset(id: string): LoadedAsset | null {
         if (mflags) Object.assign(x.userData, mflags);
         return x;
       });
-      if (meshes.length === 1) o = meshes[0];
+      if (meshes.length === 1) m = meshes[0];
       else {
-        o = new THREE.Group();
-        for (const x of meshes) o.add(x);
+        m = new THREE.Group();
+        for (const x of meshes) m.add(x);
       }
-    } else o = new THREE.Object3D();
+      built.set(meshIdx, m);
+    }
+    if ((refs.get(meshIdx) ?? 0) <= 1) return m;
+    const u = uses.get(meshIdx) ?? 0;
+    uses.set(meshIdx, u + 1);
+    const ref = m.clone();
+    ref.name += `_instance_${u}`;
+    return ref;
+  };
+  const made = new Map<number, THREE.Object3D>();
+  const node = (i: number): THREE.Object3D => {
+    const have = made.get(i);
+    if (have) return have;
+    const [name, meshIdx, children, nflags] = e.nodes[i];
+    const nodeName = name ? unique(name) : "";
+    const o: THREE.Object3D = meshIdx >= 0 && e.meshes[meshIdx] ? meshObject(meshIdx) : new THREE.Object3D();
     if (name) o.name = nodeName;
     if (nflags) Object.assign(o.userData, nflags);
     made.set(i, o);
