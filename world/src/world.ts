@@ -2409,6 +2409,8 @@ export class World {
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
       bake: this.lit.bake ? { ...this.lit.bake } : null,
       lightmaps: { ...this.lit.lmState, shellBaked: this.lit.shellBaked, bgBaked: this.lit.bgBaked },
+      /** Light pass 35e: the per-state floor-line atlas drawn inside the line rect (null: floor atlas there). */
+      floorLine: this.lit.floorLineBound ? { ...this.lit.floorLineBound } : null,
       /** Background-layer bake check (Lighting.verifyBackground) and the placements drawn with the bg atlas. */
       bgBake: this.lit.bgBake ? { ...this.lit.bgBake, placements: this.background?.baked ?? null } : null,
       keyLight: k.visible

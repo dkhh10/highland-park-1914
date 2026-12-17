@@ -8,7 +8,7 @@ import lighting from "../lighting/shop_se.json";
 import lightmap from "../../assets/light/shop_se.lightmap.json";
 import library from "../materials/library.json";
 import params from "../src/photo1914.params.json";
-import { clothingAlbedoMax, edgeWearConstants, flashConstants, gtaoConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "../src/lit/litConstants";
+import { clothingAlbedoMax, edgeWearConstants, flashConstants, floorLineConstants, gtaoConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "../src/lit/litConstants";
 import { COLOUR_MAP, photoConstants } from "../src/photo1914.constants";
 
 const L = lighting as any;
@@ -69,6 +69,38 @@ describe("litConstants equal the data", () => {
     expect(la.uv.ax * x + la.uv.cx).toBeCloseTo(0, 9);
     expect(la.uv.az * z + la.uv.cz).toBeCloseTo(0, 9);
     expect(Object.keys(la.files).sort()).toEqual(Object.keys(LM.lineAO.states).sort());
+  });
+  it("floor-line atlases (light pass 35e): per state file, low file and range from lightmap.json; rect and transform from their planar spec", () => {
+    const fl = floorLineConstants();
+    if (!LM.floorLine) {
+      expect(fl).toBeNull();
+      return;
+    }
+    expect(fl).not.toBeNull();
+    expect(Object.keys(fl!.states).sort()).toEqual(Object.keys(LM.floorLine.states).sort());
+    for (const [st, key] of Object.entries(LM.floorLine.states as Record<string, string>)) {
+      const a = LM.atlases[key];
+      expect(fl!.states[st].file).toBe(a.file);
+      expect(fl!.states[st].fileLow).toBe(a.fileLow ?? null);
+      expect(fl!.states[st].range).toBe(a.range);
+      const p = a.planar;
+      expect(fl!.rect_ft.X).toEqual([p.X0_ft, p.X0_ft + p.W_ft]);
+      expect(fl!.rect_ft.Y).toEqual([p.Y0_ft, p.Y0_ft + p.H_ft]);
+    }
+    // corner (X0, Y0) -> uv (0, 0) and (X1, Y1) -> (1, 1); world x = X ft, z = -Y ft
+    const [X0, X1] = fl!.rect_ft.X, [Y0, Y1] = fl!.rect_ft.Y;
+    expect(fl!.uv.ax * X0 * 0.3048 + fl!.uv.cx).toBeCloseTo(0, 9);
+    expect(fl!.uv.az * -Y0 * 0.3048 + fl!.uv.cz).toBeCloseTo(0, 9);
+    expect(fl!.uv.ax * X1 * 0.3048 + fl!.uv.cx).toBeCloseTo(1, 9);
+    expect(fl!.uv.az * -Y1 * 0.3048 + fl!.uv.cz).toBeCloseTo(1, 9);
+    // the floor-line rect holds the line AO rect it replaces
+    if (LM.lineAO) {
+      const p = LM.lineAO.planar;
+      expect(X0).toBeLessThanOrEqual(p.X0_ft);
+      expect(Y0).toBeLessThanOrEqual(p.Y0_ft);
+      expect(X1).toBeGreaterThanOrEqual(p.X0_ft + p.W_ft);
+      expect(Y1).toBeGreaterThanOrEqual(p.Y0_ft + p.H_ft);
+    }
   });
   it("macro octaves and edge wear from library.json grimeModel", () => {
     const m = macroConstants();

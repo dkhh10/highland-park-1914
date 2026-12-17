@@ -87,6 +87,8 @@ const L = lightingRaw as unknown as {
 };
 const LM = lightmapRaw as unknown as {
   lineAO?: { planar: { X0_ft: number; Y0_ft: number; W_ft: number; H_ft: number }; states: Record<string, { file: string }> };
+  floorLine?: { states: Record<string, string> };
+  atlases: Record<string, { file: string; fileLow?: string; range: number; planar?: { X0_ft: number; Y0_ft: number; W_ft: number; H_ft: number } }>;
 };
 const LIB = libraryRaw as unknown as {
   grimeModel: {
@@ -218,6 +220,31 @@ export function lineAOConstants() {
     rect_ft: { X: [p.X0_ft, p.X0_ft + p.W_ft] as [number, number], Y: [p.Y0_ft, p.Y0_ft + p.H_ft] as [number, number] },
     uv: { ax: 1 / (p.W_ft * FT), cx: -p.X0_ft / p.W_ft, az: -1 / (p.H_ft * FT), cz: -p.Y0_ft / p.H_ft },
     files: Object.fromEntries(Object.entries(la.states).map(([s, v]) => [s, v.file])) as Record<string, string>,
+  };
+}
+
+/**
+ * Light pass 35e (D180 ruling 2): the floor inside the line rect baked per state with that state's line present
+ * (lightmap.json floorLine.states -> atlases floorLine_<state>). Plant rect in feet, the world-space UV transform (as
+ * lineAOConstants) and per state the files and decode range. Null when the bake has none or a state's atlas is missing
+ * or its rect differs from the first state's (the runtime then keeps the floor atlas x line AO).
+ */
+export function floorLineConstants() {
+  const fl = LM.floorLine;
+  if (!fl || !Object.keys(fl.states ?? {}).length) return null;
+  const states: Record<string, { file: string; fileLow: string | null; range: number }> = {};
+  let p: { X0_ft: number; Y0_ft: number; W_ft: number; H_ft: number } | null = null;
+  for (const [st, key] of Object.entries(fl.states)) {
+    const a = LM.atlases[key];
+    if (!a?.planar || !(a.range > 0)) return null;
+    if (p && (p.X0_ft !== a.planar.X0_ft || p.Y0_ft !== a.planar.Y0_ft || p.W_ft !== a.planar.W_ft || p.H_ft !== a.planar.H_ft)) return null;
+    p = a.planar;
+    states[st] = { file: a.file, fileLow: a.fileLow ?? null, range: a.range };
+  }
+  return {
+    rect_ft: { X: [p!.X0_ft, p!.X0_ft + p!.W_ft] as [number, number], Y: [p!.Y0_ft, p!.Y0_ft + p!.H_ft] as [number, number] },
+    uv: { ax: 1 / (p!.W_ft * FT), cx: -p!.X0_ft / p!.W_ft, az: -1 / (p!.H_ft * FT), cz: -p!.Y0_ft / p!.H_ft },
+    states,
   };
 }
 
