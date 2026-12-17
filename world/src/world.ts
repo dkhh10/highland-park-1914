@@ -19,7 +19,7 @@ import { pointAlong, stageFor, type LineGeometry, type StationGeom, type Transpo
 import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
 import { AssetInstances, CulledInstances, inShadowRegion, instanceCap, type LodBands } from "./instancing";
 import { SHADOW_ONLY_LAYER } from "./lit/lit";
-import { assembleDressing, buildDressing, buildEnv, dressingAssetIds, envInstanceMatrices, type DressingResult, type EnvResult } from "./envBuild";
+import { assembleDressing, buildDressing, buildEnv, dressingAssetIds, envInstanceMatrices, mergeDressing, type DressingPart, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
 import { MATCHED_CAMERAS } from "./cameras";
@@ -293,7 +293,11 @@ export class World {
   built = false;
   /** Dressing (dressing_se.json), streamed after the first view; kept across scenario switches. */
   private dressing: DressingResult | null = null;
+  /** The parts built so far (fe-first-view-5mb: hung, then floor; or all); `dressing` merges them. */
+  private readonly dressingParts: DressingResult[] = [];
+  /** The floor part (or the whole dressing when the gate does not hold it). */
   private dressingPromise: Promise<void> | null = null;
+  private dressingHungPromise: Promise<void> | null = null;
   private dressState: "A" | "B" = "B";
   /** Mach-class dressing lives here so a scenario rebuild (which clears `mach`) keeps it. */
   private readonly dressMach = new THREE.Group();
@@ -604,18 +608,30 @@ export class World {
     // (D037 item 6). A tier switch to medium or high fetches the full set then (applyTier).
     // fe-first-view: and, like the rest of this stage, the first view being shown (FIRST_VIEW_GATE).
     this.afterFirstView("fulllm", () => void Promise.race([this.crowd.firstBody, new Promise((ok) => setTimeout(ok, 8000))]).then(() => this.streamFullLightmaps()));
-    this.afterFirstView("dress", () => {
-      this.dressingPromise ??= buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps)
+    // fe-first-view-5mb: the hung dressing (shafting, belts, pipes over the line) comes with the
+    // first view; the floor dressing (machines, benches, stock around the line) after it (gate "dress").
+    const dressingPart = (part: DressingPart) =>
+      buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps, part)
         .then((d) => {
-          this.dressing = d;
           d.setLowTier(this.tier === "low");
           d.setState(this.dressState);
+          this.dressingParts.push(d);
+          this.dressing = mergeDressing(this.dressingParts);
         })
         .catch((e: unknown) => {
-          this.gaps.push(`dressing not drawn: ${(e as Error).message}`);
-        })
-        .finally(() => (this.dressingSettled = true));
-    });
+          this.gaps.push(`dressing${part === "all" ? "" : ` (${part})`} not drawn: ${(e as Error).message}`);
+        });
+    if (World.firstViewGate.has("dress") && !World.preShowOff && !World.warmOff) {
+      this.dressingHungPromise ??= dressingPart("hung").finally(() => (this.dressingHungSettled = true));
+      this.afterFirstView("dress", () => {
+        this.dressingPromise ??= dressingPart("floor").finally(() => (this.dressingSettled = true));
+      });
+    } else {
+      this.dressingPromise ??= dressingPart("all").finally(() => {
+        this.dressingSettled = true;
+        this.dressingHungSettled = true;
+      });
+    }
     this.afterFirstView("bg", () => {
       this.backgroundPromise ??= buildBackground(this.roots.mach, this.assetErrors, this.gaps, { state: this.dressState, visible: this.bgOn }, this.lit)
         .then((b) => {
@@ -685,7 +701,7 @@ export class World {
     const has = (k: "floor" | "inst" | "bg") => (want === "full" ? this.lit.lmState[k] === "full" : this.lit.lmState[k] !== "none");
     const lmPending = (this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => !has(k))) || (this.lit.bgBaked && !has("bg"));
     const warming = this.warmQueue.length > 0 || this.warmAsyncPending > 0;
-    const done = !!this.dressing && (!!this.background?.lateSettled || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
+    const done = this.dressingSettled && this.dressingHungSettled && (!!this.background?.lateSettled || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
   }
 
@@ -999,7 +1015,8 @@ export class World {
   private pumpWarm(): void {
     if (World.warmOff) return;
     const lvl = this.settings.lod.minLevel;
-    if (!this.standInsMade && this.env && this.built) this.makeStandIns(lvl);
+    // After the building, the line and the hung dressing: their materials' textures are not held back.
+    if (!this.standInsMade && this.env && this.built && (this.dressingHungSettled || !this.dressingHungPromise)) this.makeStandIns(lvl);
     // The building's sets are held until warmed (first view, built once); the line's sets of the
     // first build are held in setGeometry, those of a rebuild show at once (the old line is gone).
     for (const s of this.env?.sets ?? []) this.queueHeld(s, s.prepareLevels(lvl), false, true);
@@ -1032,28 +1049,28 @@ export class World {
    * here from stand-in assets (standIn.ts: each file's node tree, materials and vertex layout, one
    * triangle per primitive) with the same layout code, placement counts and options, kept disabled
    * (never drawn) and warmed like any set: during pre-show, so the node materials and pipelines the
-   * real sets will ask for exist before the first view. Made once the building and the first line are
-   * built, so their materials are bound first: a texture first asked for by a stand-in's material
+   * real sets will ask for exist before the first view. Made once the building, the first line and
+   * the hung dressing are built, so their materials are bound first: a texture first asked for by a stand-in's material
    * waits for the first view (texGate.deferAll), one of the building's or the line's does not.
    * Kept until the real sets are warmed (three drops a cached node state when its last user goes).
    */
   private makeStandIns(lvl: number): void {
     this.standInsMade = true;
     if (World.preShowOff || World.warmOff || !this.preShow) return;
-    const wantDress = World.firstViewGate.has("dress") && !this.dressingPromise;
+    const wantDress = World.firstViewGate.has("dress") && !this.dressingPromise; // the floor part
     const wantBg = World.firstViewGate.has("bg") && !this.backgroundPromise;
     if (!wantDress && !wantBg) return;
     const A: Record<string, LoadedAsset> = {};
     const sets: { set: CulledInstances; minLevel: number }[] = [];
     texGate.deferAll = true;
     try {
-      const ids = [...(wantDress ? dressingAssetIds() : []), ...(wantBg ? backgroundAssetIds() : [])];
+      const ids = [...(wantDress ? dressingAssetIds("floor") : []), ...(wantBg ? backgroundAssetIds() : [])];
       for (const id of ids) {
         if (A[id]) continue;
         const a = standInAsset(id);
         if (a) A[id] = a;
       }
-      if (wantDress) for (const d of assembleDressing(this.standInRoot, this.standInRoot, A, []).sets) sets.push({ set: d.set, minLevel: lvl });
+      if (wantDress) for (const d of assembleDressing(this.standInRoot, this.standInRoot, A, [], "floor").sets) sets.push({ set: d.set, minLevel: lvl });
       // As buildBackground decides for a bake that passes its check (the layer's real case).
       if (wantBg) for (const b of assembleBackground(this.standInRoot, A, [], [], { state: this.dressState, visible: false }, this.lit, !!BG_BAKE).sets) sets.push({ set: b.set, minLevel: Math.max(1, lvl) });
     } finally {
@@ -1291,10 +1308,11 @@ export class World {
    * a layout table and deferred material textures to warm on stand-ins (not done); "crowd", whose
    * tools are small and build theirs during pre-show. `?fvgate=` selects kinds for A/B runs.
    * "bglate" (machinery pass 29): the background layer's late assets (background.ts BG_LATE_ASSETS), held by default.
-   * fe-first-view-5mb (D120 ruling 3, D121 ruling 2): "dress" and "bg" are held too, their render states
+   * fe-first-view-5mb (D120 ruling 3, D121 ruling 2): "dress" (the floor dressing; the hung part, over
+   * the line, stays in the first view: envBuild.ts dressingPartOf) and "bg" are held too, their render states
    * built during pre-show on stand-ins (makeStandIns, standIn.ts), and "tex": the normal and ORM maps,
    * drawn in their mean colour until they arrive (lit/texGate.ts). The first view is the building, the
-   * line and its men; the dressing and the background layer appear once their files are in and warmed.
+   * line, its men and the hung dressing; the floor dressing and the background layer appear once their files are in and warmed.
    */
   static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = ["bodies", "stages", "fulllm", "bglate", "bg", "dress", "tex"];
   /** The kinds in use: FIRST_VIEW_GATE, or `?fvgate=` (diagnosis A/B only: a comma list, "none" for none). */
@@ -1357,11 +1375,12 @@ export class World {
     const lm = this.lit.lmState;
     if (this.lit.bakeUsable && (lm.floor === "none" || lm.inst === "none" || (this.lit.shellBaked && lm.shell === "none"))) return false;
     if (World.firstViewGate.size === 0) return true;
-    if (!World.firstViewGate.has("dress") && this.dressingPromise && !this.dressingSettled) return false;
+    if (!this.dressingHungSettled && (this.dressingHungPromise || (this.dressingPromise && !World.firstViewGate.has("dress")))) return false;
     if (!World.firstViewGate.has("bg") && this.backgroundPromise && !this.background && !this.backgroundFailed) return false;
     return true;
   }
   private dressingSettled = false;
+  private dressingHungSettled = false;
 
   /**
    * Resolves once the first view's warm-up queue is empty (building, line and whatever else has
