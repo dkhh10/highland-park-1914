@@ -7413,3 +7413,38 @@ known stale reference (open item, Dennis's re-pick).
 0.6 m. The runtime near plane is a depth, not a radius, so
 off-axis parts 0.30 to 0.4 m away may still differ between runtime
 and Cycles. WebGL2 and the lower tiers were not rendered.
+
+## D179: lighting 35c held; the tarpaulin band may carry smooth shading normals (2026-12-17)
+
+**35c (branch `light-pass35c`, 40214403, not merged).** My hypothesis
+for the 35b regressions (lower LODs reading UV2 islands of another
+facing) was wrong: forcing each LOD left the R004 ratios almost
+unchanged. The cause was thin same-facing islands packed with no gap,
+so sub-texel purlin and sill faces drew light from differently lit
+neighbours. Fixed with one baked texel per island on its short side
+(`LM_MIN_THICK_PX 1`) and a denoiser that mixes only neighbours of
+like normal and position. Against the corrected path trace: R004
+ceiling 2.45 → 1.15 (main 0.97), R004 far wall 1.33 → 0.96 (main
+0.89), R111 far wall 1.64 → 1.11, W02 far wall 1.62 → 1.22. Geometry
+identical, facing and LOD checks 0 fails. D178's lamp moves confirmed
+in the Blender log at R111 and R112.
+
+**Held, because I looked:** the R001 tarpaulin band and the panel
+next to it are more mottled than on main; the R004 ceiling planes
+show cloudy patches; the east-wall walk-distance sash crop has a
+sharp bright vertical strip on the pier and dark dado panels where
+main has them bright, with no path trace to say which is right. The
+leakage false positive ("748" inside two SHA-256 hashes) still waits
+for Dennis.
+
+**Ruling on D087.** The tarpaulin band is canvas. Smooth shading
+normals on it are a correction of the material's nature, not a
+change of position or a fit to R001: vertex positions, UV0,
+triangle counts and bounds must stay identical, proven by
+`compare_glb_geometry`. Allowed. The normal hash changes and its
+bake is re-run.
+
+**Next:** lighting 35d on top of 35c: the tarpaulin, a Cycles path
+trace of the sash walk view (D165) and the fix of whichever side is
+wrong, the ceiling mottling. Then merge env + 35b + 35c + 35d
+together, once Dennis rules on the leakage scan.
