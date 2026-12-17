@@ -1,0 +1,30 @@
+{
+ "I": 2.9811869719917503,
+ "lamp_B": [
+  170.791,
+  42.427,
+  2.438
+ ],
+ "cam_B": [
+  171.044,
+  41.883,
+  1.829
+ ],
+ "man_B": [
+  171.925,
+  43.152,
+  0.0
+ ],
+ "capsule": {
+  "height_m": 1.68,
+  "radiusLateral_m": 0.22,
+  "radiusDepth_m": 0.15,
+  "albedo_linear": 0.18,
+  "why": "Bake 17 (D077 item 2). Closed elliptic capsule per man of world/lighting/probe_men.json (the men the runtime draws at the default staffing, seed 1, t 1800 s, standing at their stations). Size from the posed runtime men of the pass-14 exports (R001, R004, R112: height median 1.64-1.67 m, 1.32-1.79 m; plan spread of the vertices sd 0.13-0.14 m across, 0.11 m along the facing, arms included); 0.22 / 0.15 m radii are about 1.6 sd. Mid-grey cloth (the task's neutral proxy); the men's own garments range from dark coats to white shirts. Back faces are transparent, so a probe inside a capsule sees past that man (his own shade is the men's baked per-vertex AO) while his neighbours shade it. Not light values."
+ },
+ "capsule_front_1.0_1.5_E_over_pi_pixel_mean": 0.18283955740593152,
+ "median_cam_dist": 1.5328849721258313,
+ "median_lamp_dist": 1.7144517549797598,
+ "median_cos_lamp": 0.5169532787850714,
+ "E_over_pi_if_cos1_at_median_lamp_dist": 0.32284109004190986
+}

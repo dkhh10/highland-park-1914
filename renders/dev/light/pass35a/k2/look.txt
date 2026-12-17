@@ -1,0 +1,35 @@
+bg.man.north_piston_bench.01 B body b2 outfit shirt_apron pieces body,face_detail,shirt_rolled,trousers,apron_long,braces,cap_flat_low,moustache coat  tone 1.000
+  skin_head        #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  skin_hands       #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  neck             #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  forearm_lower    #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  torso_upper      #bcc1c7 lin 0.503 0.533 0.571 lum 0.530 ortho 0.570
+  sleeve_upper     #bcc1c7 lin 0.503 0.533 0.571 lum 0.530 ortho 0.570
+  trousers         #2a2e35 lin 0.023 0.027 0.036 lum 0.027 ortho 0.035
+  boots            #1f1813 lin 0.014 0.009 0.007 lum 0.010 ortho 0.007
+  hair             #1b1512 lin 0.011 0.007 0.006 lum 0.008 ortho 0.006
+  moustache        #1b1512 lin 0.011 0.007 0.006 lum 0.008 ortho 0.006
+  cap              #2b2926 lin 0.024 0.022 0.019 lum 0.022 ortho 0.019
+  cap_band         #2b2926 lin 0.024 0.022 0.019 lum 0.022 ortho 0.019
+  apron            #c9c6bc lin 0.584 0.565 0.503 lum 0.564 ortho 0.504 CLAMPED
+  waistcoat        #26241f lin 0.019 0.018 0.014 lum 0.018 ortho 0.014
+  overall_bib      #2a2e35 lin 0.023 0.027 0.036 lum 0.027 ortho 0.035
+  eyes             #968b7e lin 0.305 0.258 0.209 lum 0.265 ortho 0.210
+bg.man.north_piston_bench.01 A body b2 outfit shirt_apron pieces body,face_detail,shirt_rolled,trousers,apron_long,braces,cap_flat,moustache coat  tone 1.000
+  skin_head        #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  skin_hands       #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  neck             #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  forearm_lower    #bb9887 lin 0.497 0.314 0.242 lum 0.348 ortho 0.244
+  torso_upper      #bcc1c7 lin 0.503 0.533 0.571 lum 0.530 ortho 0.570
+  sleeve_upper     #bcc1c7 lin 0.503 0.533 0.571 lum 0.530 ortho 0.570
+  trousers         #2a2e35 lin 0.023 0.027 0.036 lum 0.027 ortho 0.035
+  boots            #1f1813 lin 0.014 0.009 0.007 lum 0.010 ortho 0.007
+  hair             #1b1512 lin 0.011 0.007 0.006 lum 0.008 ortho 0.006
+  moustache        #1b1512 lin 0.011 0.007 0.006 lum 0.008 ortho 0.006
+  cap              #2b2926 lin 0.024 0.022 0.019 lum 0.022 ortho 0.019
+  cap_band         #2b2926 lin 0.024 0.022 0.019 lum 0.022 ortho 0.019
+  apron            #c9c6bc lin 0.584 0.565 0.503 lum 0.564 ortho 0.504 CLAMPED
+  waistcoat        #26241f lin 0.019 0.018 0.014 lum 0.018 ortho 0.014
+  overall_bib      #2a2e35 lin 0.023 0.027 0.036 lum 0.027 ortho 0.035
+  eyes             #968b7e lin 0.305 0.258 0.209 lum 0.265 ortho 0.210
+clothingAlbedoMax 0.5521031746094038

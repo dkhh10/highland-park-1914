@@ -1,0 +1,9 @@
+ratio PT/analytic per pixel: p10 0.65 p25 0.68 p50 0.70 p75 0.73 p90 0.78; share < 0.3: 0.01; share 0.7-1.3: 0.50
+  z 1.0-1.1: n  2405 PT 0.101 analytic 0.140 ratio 0.72
+  z 1.1-1.2: n  2424 PT 0.112 analytic 0.157 ratio 0.71
+  z 1.2-1.3: n  2410 PT 0.123 analytic 0.175 ratio 0.70
+  z 1.3-1.4: n  2417 PT 0.135 analytic 0.195 ratio 0.69
+  z 1.4-1.5: n  2352 PT 0.148 analytic 0.217 ratio 0.68
+capsule band box px 0 105 211 425 of (640, 442)
+  left half (screen): PT 0.161 analytic 0.232 ratio 0.69
+  right half: PT 0.087 analytic 0.122 ratio 0.71
