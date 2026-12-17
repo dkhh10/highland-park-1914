@@ -84,11 +84,12 @@ import { glassFarENode } from "./glassViewNode";
 import plantRaw from "../../layout/plant.json";
 import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
-import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
+import { edgeWearConstants, flashClearRule, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
 import { COLOUR_ADAPT_LIMIT, REC709 as REC709_W, limitedMeter, photoConstants } from "../photo1914.constants";
 import { meterAnchor } from "./adaptLimit";
 import { EYE_HEIGHT } from "../eyeHeight";
 import { lightUrls as lightUrlsOf } from "./lightUrls";
+import { gatherTriangles, lampPoint, placeLamp, type LampFrame, type PlaceResult, type TriSet } from "./flashClear";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
@@ -195,6 +196,8 @@ export const SHADOW_ONLY_LAYER = 5;
 /** Key light, flash, lamps, line AO, macro and edge wear: data numbers (litConstants.ts). */
 export const KEY = keyLightConstants();
 export const FLASH = flashConstants();
+/** fe-flash-clear (D178): the pan rule's clearance constraint; null = none (data missing). */
+export const FLASH_CLEAR = flashClearRule();
 const LAMP = lampConstants();
 const LINE_AO = lineAOConstants();
 const MACRO = macroConstants();
@@ -627,7 +630,7 @@ export class Lighting {
   /** Slot-texture UV per material (debug output 6; light pass 7d colour diagnosis). */
   private readonly debugTexUV = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
-  readonly diagFlash: { scale: number; up: number | null; height?: number | null; fore?: number | null; side?: number | null; cutoff?: number | null; soft?: number | null; charge?: number | null; noShadow?: boolean } = { scale: 1, up: null, side: null, cutoff: null, soft: null, charge: null };
+  readonly diagFlash: { scale: number; up: number | null; height?: number | null; fore?: number | null; side?: number | null; cutoff?: number | null; soft?: number | null; charge?: number | null; noShadow?: boolean; noClear?: boolean } = { scale: 1, up: null, side: null, cutoff: null, soft: null, charge: null };
   /** Occluder-to-receiver gap the flash shadow softness is set for (m, estimate: a cap brim over the face 0.1 m, a man over the floor 1 m; 0.5 m between). */
   static readonly FLASH_GAP_M = 0.5;
   private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
@@ -640,6 +643,20 @@ export class Lighting {
   }
   /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
   photoFlash = FLASH.photoModeOn;
+  /**
+   * fe-flash-clear (D178): the static scene the flash lamp must clear (World sets the env and mach
+   * roots) and a cheap signature of it, so the placement is recomputed when the camera moves or the
+   * static scene changes (dressing, background, a scenario rebuild), not every frame.
+   */
+  flashClearRoots: THREE.Object3D[] = [];
+  flashClearSignature: () => string = () => "";
+  /** Last placement of the lamp (setFlash) with its clearances; null until the flash first fires. */
+  flashLamp: (PlaceResult & { world: [number, number, number]; nominalWorld: [number, number, number]; triangles: number; ms: number }) | null = null;
+  private flashLampKey = "";
+  private flashLampCoarse = "";
+  private flashPrevKey = "";
+  /** Gather margin beyond the search volume, m: clearances up to this are exact (reporting). */
+  static readonly FLASH_CLEAR_REPORT_M = 1;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
   readonly uLm = { floor: uniform(0), inst: uniform(0), shell: uniform(0), bg: uniform(0) };
   /**
@@ -2270,6 +2287,42 @@ export class Lighting {
     const right = new THREE.Vector3(e[0], 0, e[2]).normalize();
     const fwd = new THREE.Vector3(-e[8], 0, -e[10]).normalize();
     L.position.set(cp.x + off[0] + right.x * side + fwd.x * fore, cp.y + up, cp.z - off[1] + right.z * side + fwd.z * fore);
+    // fe-flash-clear (D178): a photographer cannot hold the pan inside a pipe. When the static scene
+    // comes nearer the nominal lamp than flash_lamp.json rule.clearance_m, the lamp moves to the
+    // nearest clear position inside the rule's own ranges (flashClear.ts header). diag flashNoClear
+    // keeps the nominal (diagnosis only).
+    if (FLASH_CLEAR && this.flashClearRoots.length && !this.diagFlash.noClear) {
+      const frame: LampFrame = { cp, right, fwd, off: new THREE.Vector3(off[0], 0, -off[1]) };
+      // Recomputed (about 1 to 3 ms) when the camera crosses a 5 cm cell while moving, and once more,
+      // exactly, on the first frame it stands still at a pose not yet computed; a matched render's
+      // still camera therefore always gets the exact placement for its pose.
+      const sig = this.flashClearSignature();
+      const q5 = (v: number) => Math.round(v / 0.05);
+      const exactKey = `${L.position.x.toFixed(4)},${L.position.y.toFixed(4)},${L.position.z.toFixed(4)},${right.x.toFixed(4)},${right.z.toFixed(4)},${side},${fore},${up}|${sig}`;
+      const coarseKey = `${q5(L.position.x)},${q5(L.position.y)},${q5(L.position.z)},${right.x.toFixed(2)},${right.z.toFixed(2)},${side},${fore}|${sig}`;
+      const still = exactKey === this.flashPrevKey;
+      this.flashPrevKey = exactKey;
+      if (!this.flashLamp || (still ? exactKey !== this.flashLampKey : coarseKey !== this.flashLampCoarse)) {
+        const t0 = performance.now();
+        const R = FLASH_CLEAR, M = Math.max(R.clearance_m, Lighting.FLASH_CLEAR_REPORT_M);
+        const sg = Math.sign(side) || 1;
+        const box = new THREE.Box3();
+        const q = new THREE.Vector3();
+        for (const sd of side === 0 ? [-R.side_m[1], R.side_m[1], 0] : [side, sg * R.side_m[0], sg * R.side_m[1]])
+          for (const fo of [fore, R.fore_m[0], R.fore_m[1]])
+            for (const u of [up, Math.min(up, R.heightMin_m - cp.y)]) box.expandByPoint(lampPoint(frame, { side: sd, fore: fo, up: u }, q));
+        box.expandByScalar(M);
+        const tris: TriSet = gatherTriangles(this.flashClearRoots, box);
+        const res = placeLamp(frame, { side, fore, up }, R, (p) => tris.nearest(p));
+        this.flashLamp = { ...res, world: [0, 0, 0], nominalWorld: [0, 0, 0], triangles: tris.count, ms: performance.now() - t0 };
+        this.flashLampKey = exactKey;
+        this.flashLampCoarse = coarseKey;
+      }
+      this.flashLamp.nominalWorld = [L.position.x, L.position.y, L.position.z];
+      const w = lampPoint(frame, this.flashLamp.moved ? this.flashLamp.placed : { side, fore, up }, new THREE.Vector3());
+      this.flashLamp.world = [w.x, w.y, w.z];
+      L.position.set(this.flashLamp.world[0], this.flashLamp.world[1], this.flashLamp.world[2]);
+    }
     // Light pass 18 (D092 items 1, 2): the charge stays reckoned for the working row (subject_m) but
     // from the lamp: s = k d_L^2, d_L = lamp to the subject point (subject_m along the horizontal
     // forward line, rule.subjectHeight_m above the floor). Not under the diagnosis charge override.

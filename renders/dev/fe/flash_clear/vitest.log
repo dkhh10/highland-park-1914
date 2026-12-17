@@ -1,0 +1,14 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'vitest' run
+
+ RUN  v5.1.2 /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/fe-flash-clear
+
+
+ Test Files  93 passed (93)
+      Tests  915 passed | 4 skipped (919)
+   Start at  10:16:34
+   Duration  27.09s (tests 93%, transform 4%, import 3%)
+
+    Isolate  93 workers spawned · ~170ms startup each (spawn + environment, per file)
+             at least ~2.08s faster with isolate: false — reuses workers across files instead of one per file
+

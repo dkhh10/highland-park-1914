@@ -88,6 +88,10 @@ FT = 0.3048
 
 LIB = json.load(open(os.path.join(ROOT, "world/materials/library.json")))
 LIGHT = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
+# fe-flash-clear (D178): the pan rule's clearance constraint is computed by the runtime against the
+# static scene (world/src/lit/flashClear.ts); the lamp positions it gives at the flash plates are
+# written to this file (tools/flash_lamp.ts --write) and used here, so both place the lamp alike.
+FLASH_LAMP = json.load(open(os.path.join(ROOT, "world/lighting/flash_lamp.json")))
 PHOTO = json.load(open(os.path.join(ROOT, "world/src/photo1914.params.json")))
 PLANT = json.load(open(os.path.join(ROOT, "world/layout/plant.json")))
 OUT_LIGHT = os.path.join(ROOT, "assets/light")
@@ -2879,6 +2883,11 @@ def probe_cube_at(pos_m):
 # on the proxy man, 0.99 with the scene hidden: light pass 35b flashdiag). The reference mirrors the runtime:
 # an object with any surface within FLASH_SHADOW_NEAR_M of the lamp casts no flash shadow (the whole
 # object: parts of it beyond 0.3 m then cast none either, unlike the runtime).
+#
+# fe-flash-clear (D178): the pan rule now keeps the lamp at least 0.30 m (flash_lamp.json rule.clearance_m)
+# from the static scene, and camera_setup takes the runtime's placed lamp from flash_lamp.json. At the
+# eight plates nothing is then within 0.3 m of the lamp (runtime: R111 0.316 m, R112 0.313 m), so this
+# finds no object and changes nothing; it stays as the guard for a stale or missing flash_lamp.json entry.
 FLASH_SHADOW_NEAR_M = 0.3
 FLASH_NEAR_LOG = {}
 FLASH_NEAR_OFF = []
@@ -2961,6 +2970,23 @@ def camera_setup(G, cfg, cid, flash_obj):
     right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()
     fwd = Vector((-m3.col[2].x, -m3.col[2].y, 0.0)).normalized()
     flash_obj.location = co.location + Vector((off.x, off.y, up)) + right * side + fwd * fore
+    # fe-flash-clear (D178): the runtime keeps the lamp at least flash_lamp.json rule.clearance_m from
+    # the static scene; where that moved it, use the runtime's position. The file's nominal must equal
+    # the nominal computed here (1 cm); otherwise the file is stale (camera or pan changed since
+    # tools/flash_lamp.ts --write): warn and keep the nominal, with flash_near_unblock as before.
+    rec = FLASH_LAMP.get("perCamera", {}).get(cid) if s > 0 else None
+    if rec:
+        nom = Vector(rec["nominal_m"])
+        if (nom - flash_obj.location).length <= 0.01:
+            if rec.get("moved"):
+                log(f"flash {cid}: lamp moved by the clearance rule from {tuple(round(v, 3) for v in flash_obj.location)} "
+                    f"to {tuple(rec['lamp_m'])} (clearance {rec.get('clearanceNominal_m')} -> {rec.get('clearancePlaced_m')} m, runtime)")
+            flash_obj.location = Vector(rec["lamp_m"])
+        else:
+            log(f"WARNING flash {cid}: world/lighting/flash_lamp.json is stale (its nominal {tuple(rec['nominal_m'])} vs "
+                f"{tuple(round(v, 3) for v in flash_obj.location)} here); rerun `npx tsx tools/flash_lamp.ts --write`. Nominal kept.")
+    elif s > 0:
+        log(f"WARNING flash {cid}: no entry in world/lighting/flash_lamp.json; nominal pan position kept (no clearance rule).")
     # light pass 18 (mirrors lit.ts setFlash): charge = k d_L^2, d_L = lamp to the subject point
     # (subject_m along the horizontal forward line, rule.subjectHeight_m above the floor)
     if s > 0 and k and fl["rule"].get("distanceFrom") == "lamp" and pcam.get("subject_m"):

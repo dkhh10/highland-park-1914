@@ -7352,3 +7352,64 @@ magneto station pitch, on its merits, could change the spacing.
 That would also move the calibration slice's walk geometry, so it
 would be a sim and check 1 matter first. It is not opened for the
 look; it is listed for the next historian pass on slice 1 sources.
+
+## D178: the flash lamp keeps 0.30 m from the static scene (2026-12-17)
+
+Lighting 35b found that the pan rule put the 0.15 m flash lamp
+6.3 cm from a hung pipe at R111 and 0.144 m from it at R112. No
+photographer could hold the pan there. `fe-flash-clear` (merged)
+adds a clearance constraint to the rule
+(`world/src/lit/flashClear.ts`, `world/lighting/flash_lamp.json`).
+
+**The rule.**
+- The lamp point stays at least 0.30 m from every static surface.
+  That is the flame radius (from `source_m` 0.3 m) plus an equal
+  margin, and it equals the runtime shadow near plane, so runtime
+  and Cycles need no exception. The value was set before any
+  render.
+- Search order:
+  1. Keep the nominal position if it is clear.
+  2. Otherwise move to the nearest clear point at the same height,
+     within the rule's own estimate ranges: side 0.3 to 1.2 m on
+     the plate-reading side, fore -0.5 to +0.3 m.
+  3. Only then step down, not below 2.06 m.
+  4. Never go above the nominal height.
+- Height is held first because S320, S321 and S364 all ask for the
+  lamp "as high as possible", and side and fore have no source.
+  `pan.height_m` is unchanged (D173 K1).
+
+**Moved.**
+
+| View | Clearance before | Clearance after | Flash intensity |
+|---|---|---|---|
+| R111 | 0.063 m | 0.316 m | +4.3 % |
+| R112 | 0.144 m | 0.313 m | +3.7 % |
+| W02 | 0.049 m (line shaft) | 0.312 m | toggle only |
+
+At R111 and R112 the dose rule raises the charge for the longer
+distance. The six other plates are unchanged within render noise.
+I opened the R111 and R112 pairs: the flash shadow edges move under
+the bench and behind the right-hand men. There is no artefact and
+no pipe shadow band.
+
+**Reference.** `light_pass.py` reads the lamp positions from
+`flash_lamp.json`, written by `tools/flash_lamp.ts --write` and
+checked by `--check`. `flash_near_unblock` stays as a guard and
+should now find nothing. This is not yet verified in Blender. The
+next bake should log "lamp moved by the clearance rule" and
+"flash near-plane mirror: 0 object(s)" at R111 and R112; lighting
+35c or its successor checks this.
+
+**Checks on `main` after the merge, mine.**
+- Typecheck 0.
+- vitest 915 passed, 4 skipped; the leakage scan passes.
+- Check 1 82.4, check 3 99.7, check 7 100, leakage 0.
+- Tour hash unchanged.
+
+The agent's: check:ui 13/13; check:photo fails only on R108's
+known stale reference (open item, Dennis's re-pick).
+
+**Not determined.** There is no inside test for meshes thicker than
+0.6 m. The runtime near plane is a depth, not a radius, so
+off-axis parts 0.30 to 0.4 m away may still differ between runtime
+and Cycles. WebGL2 and the lower tiers were not rendered.

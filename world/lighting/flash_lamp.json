@@ -1,0 +1,126 @@
+{
+  "schema": "flash_lamp/0.1",
+  "purpose": "fe-flash-clear (D178): clearance constraint of the flash pan rule (shop_se.json flash.pan) and the lamp positions the runtime rule gives at the matched plates. The runtime computes the placement live (world/src/lit/flashClear.ts, lit.ts setFlash); perCamera is written from the runtime by tools/flash_lamp.ts and read by the Cycles reference (world/blender/light_pass.py camera_setup), so both place the lamp in the same spot. `npx tsx tools/flash_lamp.ts --check` fails when perCamera no longer matches the runtime.",
+  "rule": {
+    "clearance_m": 0.3,
+    "clearance_src": {
+      "source": "estimate",
+      "reason": "Least distance from the lamp point (the centre of the flame, lit.ts setFlash) to any static surface. 0.30 m = the flame's radius (shop_se.json flash.source_m 0.3 m across, light pass 14, estimate 0.1-0.5) plus a margin of the same size: the burning powder flares 0.1 to 0.3 m above the trough (shop_se.json flash.pan.src, bake 16), so a surface nearer than the flame's own size would be in or at the flare. A pan whose flame touched a pipe could not be fired by a photographer (scorching, the flare blocked). It is also the runtime flash shadow map's near plane (lit.ts flashShadow.shadow.camera.near 0.3 m): with this clearance nothing near the lamp is cut from the runtime's shadow, so the Cycles reference needs no exception (light_pass.py flash_near_unblock finds nothing). Chosen before any render; not chosen from a plate (D082). The 2 ft ceiling clearance of S321 par. 523-524 is the cap that already sets pan.height_m; it is not applied to pipes, which would put the lamp below the 2.06 m lower bound (S320, a foot over the men's heads) at the views where the question arises."
+    },
+    "step_m": 0.05,
+    "step_src": {
+      "source": "estimate",
+      "reason": "Search grid; finer than the ranges' estimate precision (0.1 m) and half the flame radius."
+    },
+    "order": "Nominal first. If its clearance is below clearance_m: at the nominal height, every (side, fore) on the step grid through the nominal inside shop_se.json flash.pan side_src18.range_m (same side as the plate reading) and fore_src.range_m, nearest to the nominal first (ties: further back, then nearer the camera); if none is clear, the same one step lower, down to height_src.range_m[0]; never higher than the nominal (pan.height_m is the cap, 2 ft under the girder, S321; D173 K1). If none at all is clear, the candidate with the most clearance, flagged blocked.",
+    "order_src": {
+      "source": "S320 p.258, S321 par. 523-524 and 536-538, S364 ch. IX (via docs/research/flash_practice_r18.md L2, L3, L8)",
+      "reason": "Height first: every manual held asks for the lamp 'as high as possible' for groups and interiors (S321, S364) and at least a foot over the heads (S320), and pan.height_m is that height under the modelled ceiling; the lateral and fore-aft distances have no source (estimate ranges 0.3-1.2 m beside, -0.5 to +0.3 m fore). So an obstruction is cleared by the unsourced coordinates first, within their stated ranges, and the height gives way only when they cannot. Nearest first keeps the plate readings (side) and the dose geometry as little changed as possible."
+    }
+  },
+  "perCamera": {
+    "R002": {
+      "lamp_m": [
+        159.715,
+        46.777,
+        2.438
+      ],
+      "nominal_m": [
+        159.715,
+        46.777,
+        2.438
+      ],
+      "moved": false,
+      "blocked": false,
+      "clearanceNominal_m": null,
+      "clearancePlaced_m": null,
+      "nearestNominal": ""
+    },
+    "R003": {
+      "lamp_m": [
+        169.998,
+        41.949,
+        2.438
+      ],
+      "nominal_m": [
+        169.998,
+        41.949,
+        2.438
+      ],
+      "moved": false,
+      "blocked": false,
+      "clearanceNominal_m": 0.495,
+      "clearancePlaced_m": 0.495,
+      "nearestNominal": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1"
+    },
+    "R108": {
+      "lamp_m": [
+        165.88,
+        45.286,
+        2.438
+      ],
+      "nominal_m": [
+        165.88,
+        45.286,
+        2.438
+      ],
+      "moved": false,
+      "blocked": false,
+      "clearanceNominal_m": 0.533,
+      "clearancePlaced_m": 0.533,
+      "nearestNominal": "dress.A.env.shop.screen_canvas.20ft@lod0|envshopscreen_canvas20ft_lod0_1"
+    },
+    "R110": {
+      "lamp_m": [
+        164.763,
+        40.863,
+        2.438
+      ],
+      "nominal_m": [
+        164.763,
+        40.863,
+        2.438
+      ],
+      "moved": false,
+      "blocked": false,
+      "clearanceNominal_m": 1.748,
+      "clearancePlaced_m": 1.748,
+      "nearestNominal": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1"
+    },
+    "R111": {
+      "lamp_m": [
+        170.76,
+        42.137,
+        2.438
+      ],
+      "nominal_m": [
+        170.791,
+        42.427,
+        2.438
+      ],
+      "moved": true,
+      "blocked": false,
+      "clearanceNominal_m": 0.063,
+      "clearancePlaced_m": 0.316,
+      "nearestNominal": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1"
+    },
+    "R112": {
+      "lamp_m": [
+        170.968,
+        42.14,
+        2.438
+      ],
+      "nominal_m": [
+        170.948,
+        42.319,
+        2.438
+      ],
+      "moved": true,
+      "blocked": false,
+      "clearanceNominal_m": 0.144,
+      "clearancePlaced_m": 0.313,
+      "nearestNominal": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1"
+    }
+  },
+  "perCamera_written": "tools/flash_lamp.ts --write (runtime, seed 1, t 1800 s, tier high)"
+}

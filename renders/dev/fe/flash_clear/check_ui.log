@@ -1,0 +1,108 @@
+npm notice run highland-park-1914@0.1.0 check:ui
+npm notice run tsx scorer/ui/check_ui.ts
+PASS  C1a  Watch production (units and men drawn from the sim, moving)
+      ok   running open: the plain default open (no parameters) plays at 1x within 5 s (wall) of its first view, without any input: running at 1x 13 ms after the first view (first view 2572 ms after navigation)
+      ok   running open: sim time advances at about real time (1x) over a sampled window, without any input: 1.010 sim ms per wall ms over 1500 ms (wall)
+      ok   running open: no man is drawn as a placeholder (crowd proxies 0 in every sample; held and fading reported): 60 samples over 60.4 s (wall): proxies max 0, held max 0 (last 0), fading max 0 (last 0)
+      ok   running open: no worker-state floor discs with labels and heatmap off (every sample): 60 samples: labels off, heatmap off, discs not visible, 0 disc instances
+      ok   default open (no t0) is warm: clock at or past the warm-up length, units in progress on the line: t = 28800000 ms (warm-up 28800000 ms from the scenario), start warm, units drawn from the sim view 43, KPI ledger in process not published while paused
+      ok   units drawn = units in process (sim ledger): drawn 23, sim in process 23
+      ok   workers drawn: 14 workers drawn
+      ok   a unit moved along the line in 1 simulated minute: unit 0 moved 1.118 m
+      ok   chain dogs drawn from the sim odometer: 86 dogs
+      ok   units drawn at their build stage (stage table, op.end events): 9 stages for 26 of 26 units
+      ok   sprockets turn with the simulated chain: angles 0.14,0.14,0.14,0.14,0.54,0.54 -> 1.47,1.47,1.47,1.47,2.10,2.10
+      ok   flywheel stock drawn on the skids = sim buffer level: 36 drawn, buffer level 36
+PASS  C1b  Walk in first person (keys, eye height, collision)
+      ok   mode is walk: walk
+      ok   W moves the walker: moved 1.80 m in 2.5 s
+      ok   eye height 1.65 m: y = 1.65
+      ok   collision: the walker stops at the line: distance from line axis 0.70 m (half gauge 0.15 m)
+      ok   A strafes: strafe distance > 0.3 m
+PASS  C1c  Fly over the plant (free camera, Q/E height, no collision)
+      ok   mode is fly: fly
+      ok   E raises the camera: y 1.65 -> 10.655
+      ok   drag turns the view: yaw 0 -> -0.25
+      ok   F toggles to walk: walk
+PASS  C2  Switch State A / B (sim reloads; KPIs come from the new state)
+      ok   warm start: a state switch reruns the warm-up (clock at one shift, units on the line, in the new state): after the switch: A magneto_A, t = 32400000, start warm origin 32400000 (State A warm-up 32400000 ms from the scenario); units drawn 47, sim window in process 47 at t = 32400000, 29 men, chain dogs 0, workers drawn 29; back to magneto_B at t = 28800000
+      ok   state is A, scenario magneto_A: A magneto_A
+      ok   time restarts at 0: t = 0
+      ok   State A KPIs computed by the sim (29 men echoed, units completed): workers 29, units 147
+      ok   panel shows the State A report: 118 panel figures equal the sim's KpiReport
+      ok   world rebuilt for the hand-pushed line (no chain dogs): dogs 0, workers 29
+      ok   switch back to B: magneto_B
+PASS  C3  Click a station and a worker: operation, time, kind, citation, live stats
+      ok   real click selects that station or one of its men: {"kind":"worker","id":"w5"}
+      ok   operation shown: Station 5 of 14: Align magnets and check polarity; Run down magnet bolts 1-4; Ru
+      ok   operation time with kind: estimate: operation time29.4 sestimateS133 MTM-1 (Methods-Time Measure
+      ok   every citation resolves in docs/sources.md: 7 citations; unresolved: none
+      ok   estimated and fitted values marked: estimate,estimate,estimate,estimate,fitted,fitted,fitted
+      ok   live stats from the sim: utilisation 92.2 % / 62.5 %; operations completed 25 / 27
+      ok   real click on a man selects a worker: w3
+      ok   worker inspector: station, state, operation, citations: {"state":"working","station":"magneto.B.s03","cites":7,"op":1}
+PASS  C4a  What-if: staffing per station (KPI panel reflects it within 2 simulated minutes)
+      ok   sim accepted the command: 1 command recorded
+      ok   KPI panel differs from the no-change run after 2 min: changed: kpi-throughput-hour.window, kpi-throughput-hour.total, kpi-throughput-shift.window, kpi-throughput-shift.total, kpi-labour.window, kpi-labour.total …
+      ok   panel equals the sim's KpiReport: 87 panel figures equal the sim's KpiReport
+PASS  C4b  What-if: operation time factor
+      ok   sim accepted the command: ok
+      ok   KPI panel differs after 2 min: changed: kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.window, kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.total, kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.window, kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.total, kpi-station-magneto.B.s03
+      ok   panel equals the sim's KpiReport: 87 panel figures equal the sim's KpiReport
+PASS  C4c  What-if: line speed
+      ok   sim accepted the command: ok
+      ok   KPI panel differs after 2 min: changed: kpi-wip.window, kpi-wip.total, kpi-lead-mean.window, kpi-lead-mean.total, kpi-lead-p90.window, kpi-parts-stock-magneto.B.s07.trough.magnet_support.window
+      ok   panel equals the sim's KpiReport: 87 panel figures equal the sim's KpiReport
+PASS  C4d  What-if: buffer size
+      ok   sim accepted the command: ok
+      ok   simulation state diverges from the no-change run: 9b41eb0832d0e68a vs 4f9e471805301c82
+      ok   KPI panel differs from the no-change run after 2 min: changed: kpi-wip.window, kpi-wip.total, kpi-parts-arrived-magneto.B.buf.flywheel.window, kpi-parts-arrived-magneto.B.buf.flywheel.total, kpi-parts-stock-magneto.B.s01.tray.magnets.window, kpi-parts-stock-magneto.B.s01.tray.magnets.total
+      ok   panel equals the sim's KpiReport: 87 panel figures equal the sim's KpiReport
+PASS  C4e  What-if: parts delivery
+      ok   set-up: tray nearly empty at t0: tray level 2 at t0 = 63.0 min
+      ok   set-up: no order on the way at t0 (the delivery change acts on the next order): 0 on order at t0
+      ok   set-up: t0 equals the headless protocol's t0 (exact steps, seed 1): browser t0 3780000 ms, headless 3780000 ms
+      ok   sim accepted the command: ok
+      ok   simulation state diverges from the no-change run: ed4be811f6d19603 vs 7faa3bf2169767e8
+      ok   KPI panel differs from the no-change run after 2 min: changed: kpi-bottleneck.total, kpi-parts-stock-magneto.B.s01.tray.magnets.window, kpi-parts-stock-magneto.B.s01.tray.magnets.total, kpi-parts-arrived-magneto.B.s01.tray.magnets.window, kpi-parts-arrived-magneto.B.s01.tray.magnets.total, kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.window
+      ok   panel equals the sim's KpiReport: 87 panel figures equal the sim's KpiReport
+PASS  C4f  What-if: add and remove a conveyor segment (world redrawn from the new layout)
+      ok   addSegment accepted by the sim: 1 command recorded
+      ok   layout geometry version advanced and the world rebuilt from it: geometryVersion 0 -> 1
+      ok   transport drawn 3 ft longer: length 18.2880 -> 19.2024 m (expected +0.9144)
+      ok   added stretch drawn at its place: [{"segment":"magneto.B.line.seg1","transport":"magneto.B.line","startM":8.9916,"endM":9.906,"status":"open"}]
+      ok   new work position drawn: new: magneto.B.new1; stations 14 -> 15
+      ok   its man drawn: workers drawn 14 -> 15
+      ok   KPI panel differs from the no-change run after 2 min: changed: kpi-labour.window, kpi-labour.total, kpi-workers.window, kpi-workers.total, kpi-parts-stock-magneto.B.s08.trough.magnet_support.window, kpi-parts-stock-magneto.B.s08.trough.magnet_support.total
+      ok   panel equals the sim's KpiReport: 88 panel figures equal the sim's KpiReport
+      ok   sim refusal shown and not recorded: error shown: "removeSegment: removeSegment: "magneto.B.s03.seg" is an original segment: name the station that takes over its operation"
+      ok   removeSegment accepted; the stretch is closing: status closing
+      ok   stretch removed after closing; the line is redrawn at its old length: status gone; length 18.2880 m (was 18.2880)
+PASS  C5  Time controls: pause, 1x to 1000x, scrub, reset
+      ok   warm start: the scrub minimum is the warm start point (scrubbing does not go before it): at open: scrub.minMs 28800000, slider min 28800000; at t = 29246800: scrub.minMs 28800000, slider min 28800000; scrub to 28200000 ms gave t = 28800000 (warm start 28800000 ms; state equals the open)
+      ok   warm start: reset returns to the warm start point (end of the warm-up, same state as the open): reset from t = 29149900: t = 28800000, start warm origin 28800000 (warm start 28800000 ms); state hash 07e0745283df9ef0 / open 07e0745283df9ef0
+      ok   warm start: "Start of shift (empty line)" returns to t = 0 (origin 0): t = 0, start cold origin 0, units drawn 0
+      ok   warm start: what-if changes made before the new origin are dropped with a notice, later ones kept: change at t = 60000 [setOpTimeFactor] -> warm start (origin 28800000): [], new notice "whatif: 1 what-if change(s) made before the end of the warm-up dropped: the warm-up runs the line as loaded"; change at t = 28860000 [setWorkers] -> empty line: [setWorkers] -> warm start: [setWorkers]
+      ok   paused: time holds: t = 2520000
+      ok   1x runs at about real time: 0.973 sim ms per wall ms
+      ok   1000x runs at about 1000x: 976 sim ms per wall ms
+      ok   scrub moves time back: t = 3035000
+      ok   scrub forward to the end restores the identical end state: d69640df7c462635 / d69640df7c462635
+      ok   scrubbing back twice gives the identical state: 104f75bff588a979 / 104f75bff588a979
+      ok   key 5 sets 1000x: speed preset
+      ok   reset returns to t = 0: t = 0
+      ok   reset state equals a fresh load: a8fe42cbf3708ccd / a8fe42cbf3708ccd
+PASS  C6  KPI panel: live figures, D001 tooltips, utilisation and bottleneck heatmap
+      ok   warm start: the KPI long column starts at the end of the warm-up ("measuring…" at open, then a window from the origin): at open: t = 28800000, start warm origin 28800000 (warm-up 28800000 ms from the scenario), kpi-total-head data-measuring "60000", long-column cell "measuring… 1:00", data-total "", report window none; at t = 29246800: report window 28800000-29246800, units 18 (headless seed 1: 18 since the origin, 1084 since t = 0), data-measuring ""
+      ok   running open: the KPI long column leaves "measuring…" on its own after its window: data-measuring "58296" ms left after the play check; resolved after 58.7 s (wall); throughput row data-total "118.82756799577501", long cell "118.8 /h"
+      ok   figures update as time runs: 70 figures changed
+      ok   panel equals the sim's KpiReport: 87 panel figures equal the sim's KpiReport
+      ok   each KPI has a D001 definition tooltip: 62 rows with tooltips
+      ok   utilisation per station: 14 station bars
+      ok   bottleneck marked: 1 station bar(s) marked, kind station
+      ok   3D heatmap overlay on: utilisation
+      ok   H cycles the heatmap: utilisation -> blocked
+
+check 5: 13/13 capabilities pass (137 s, playwright-core channel chrome, headless, Chrome 158.0.8127.108, renderer webgpu)
+console errors: 0, page errors: 0, frames > 100 ms: 2 of 3388 incl. loads (0 excl.), max frame 133.4 ms over all frames, 133.3 ms over the last 600 per page load
+rc 0

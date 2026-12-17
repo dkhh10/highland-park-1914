@@ -340,6 +340,21 @@ export class World {
     this.post = new PostPass(renderer, this.scene, this.rig.camera, tierSettings(initialTier).antialias && !World.diagNoMsaa ? undefined : 0);
     this.dressMach.name = "mach.dressing";
     this.roots.mach.add(this.dressMach);
+    // fe-flash-clear (D178): the flash lamp keeps its clearance from the static scene (env and mach
+    // roots: shell, dressing, machines, background); never the men or the moving units (flow), so the
+    // lamp's place does not depend on sim time. The signature changes when that scene does.
+    this.lit.flashClearRoots = [this.roots.env, this.roots.mach];
+    this.lit.flashClearSignature = () => {
+      let n = 0, k = 0;
+      for (const r of [this.roots.env, this.roots.mach])
+        r.traverse((o) => {
+          n++;
+          if (o.visible) k++;
+          const im = o as THREE.InstancedMesh;
+          if (im.isInstancedMesh) k += im.count * 7919;
+        });
+      return `${n}:${k}`;
+    };
 
     this.selMarker = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 8, 32), trueColourMaterial(0xffd54f));
     this.selMarker.rotation.x = -Math.PI / 2;
@@ -2389,6 +2404,8 @@ export class World {
       exposure: this.post.exposure.value, key: { ...this.post.key }, photo: this.post.photoInfo(), settled: this.post.settled, pendingTextures: pendingTextures.n,
       flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : this.lit.flashShadow.visible ? this.lit.flashShadow.intensity : this.lit.flashSpot.visible ? this.lit.flashSpot.intensity : 0, lightmapScale: this.lit.lightmapScale,
       lampLights: this.lit.lampLights.filter((l) => l.visible).length, mode: this.photoOn ? "photo1914" : "colour",
+      /** fe-flash-clear (D178): where the flash lamp is (world m), its nominal place by the pan rule, and both clearances. */
+      flashLamp: this.lit.flashLamp && (this.lit.flash.visible || this.lit.flashShadow.visible || this.lit.flashSpot.visible) ? flashLampInfo(this.lit.flashLamp) : null,
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
       bake: this.lit.bake ? { ...this.lit.bake } : null,
       lightmaps: { ...this.lit.lmState, shellBaked: this.lit.shellBaked, bgBaked: this.lit.bgBaked },
@@ -2564,7 +2581,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; specOcc?: number; shClamp?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; shellNoShadow?: boolean; occMen?: boolean; envLod?: number | null }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; specOcc?: number; shClamp?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; flashNoClear?: boolean; shellNoShadow?: boolean; occMen?: boolean; envLod?: number | null }): void {
     if (o.envLod !== undefined) this.diagEnvLod = o.envLod;
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
@@ -2586,6 +2603,7 @@ export class World {
     if (o.flashSoft !== undefined) this.lit.diagFlash.soft = o.flashSoft;
     if (o.flashCharge !== undefined) this.lit.diagFlash.charge = o.flashCharge;
     if (o.flashNoShadow !== undefined) this.lit.diagFlash.noShadow = o.flashNoShadow;
+    if (o.flashNoClear !== undefined) this.lit.diagFlash.noClear = o.flashNoClear;
     // Haze density multiplier of matched renders (light pass 7d fit); null = shop_se.json haze.perCamera.
     if (o.hazeScale !== undefined) this.lit.diagHazeScale = o.hazeScale;
     // Frame cost of the glass view (light pass 7b): geometry-driven far-side light, or the open-sky constant.
@@ -2888,6 +2906,17 @@ export class World {
 
 const pickMat = new THREE.MeshBasicNodeMaterial({ color: 0xff00ff });
 pickMat.visible = false;
+
+/** Render sidecars and tools/flash_lamp.ts: the flash lamp placement, plain numbers (mm precision). */
+function flashLampInfo(f: NonNullable<Lighting["flashLamp"]>) {
+  const r3 = (v: number) => Math.round(v * 1000) / 1000;
+  const pl = (p: { side: number; fore: number; up: number }) => ({ side: r3(p.side), fore: r3(p.fore), up: r3(p.up) });
+  const hit = (h: { d: number; name: string; instance: number }) => ({ d: Number.isFinite(h.d) ? r3(h.d) : null, name: h.name, instance: h.instance });
+  return {
+    world: f.world.map(r3), nominalWorld: f.nominalWorld.map(r3), nominal: pl(f.nominal), placed: pl(f.placed),
+    clearanceNominal: hit(f.dNominal), clearancePlaced: hit(f.dPlaced), moved: f.moved, blocked: f.blocked, candidates: f.candidates, triangles: f.triangles, ms: Math.round(f.ms * 10) / 10,
+  };
+}
 
 /** Peak darkening of the contact shadow under a man (estimate, see makeWorkerMeshes). */
 const CONTACT_SHADOW_STRENGTH = 0.55;
