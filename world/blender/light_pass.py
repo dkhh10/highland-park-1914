@@ -79,13 +79,16 @@ INST_STATE = PART.split("@", 1)[1] if PART and PART.startswith("inst@") else Non
 # bake 17 (D077 item 2): probes@<state>, the dense per-state probe grid along the magneto line, baked
 # with that state's line, furniture, state-tagged dressing and proxy men present (bake_line_probes)
 PROBE_STATE = PART.split("@", 1)[1] if PART and PART.startswith("probes@") else None
-PART_BASE = "inst" if INST_STATE else ("probes_line" if PROBE_STATE else PART)
+# light pass 35e (D180 ruling 2): floorline@<state>, the floor inside the line rect (bakeSettings.atlases.floorLine)
+# baked with that state's line, tagged instances and dressing present (bake_floor_line); the floor part hides them
+FLOORLINE_STATE = PART.split("@", 1)[1] if PART and PART.startswith("floorline@") else None
+PART_BASE = "inst" if INST_STATE else ("probes_line" if PROBE_STATE else ("floor" if FLOORLINE_STATE else PART))
 ARG_DB = ARGS[ARGS.index("--diffuse-bounces") + 1] if "--diffuse-bounces" in ARGS else None
 ARG_CLAMP = ARGS[ARGS.index("--clamp-indirect") + 1] if "--clamp-indirect" in ARGS else None
 ARG_PROBE_SPP = int(ARGS[ARGS.index("--probe-samples") + 1]) if "--probe-samples" in ARGS else None
 # light pass 35d: diagnosis only, the diffuse samples of an inst / inst@<state> part (noise study); a shipped bake uses bakeSettings.samples
 ARG_INST_SPP = int(ARGS[ARGS.index("--inst-spp") + 1]) if "--inst-spp" in ARGS else None
-assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE or PROBE_STATE in ("A", "B"), f"unknown bake part {PART}"
+assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE or PROBE_STATE in ("A", "B") or FLOORLINE_STATE in ("A", "B"), f"unknown bake part {PART}"
 FT = 0.3048
 
 LIB = json.load(open(os.path.join(ROOT, "world/materials/library.json")))
@@ -1853,8 +1856,10 @@ def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2):
     return [np.where(cov[..., None], nu / np.maximum(den, 1e-6)[..., None], 0).astype(np.float32) for nu in num]
 
 
-def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None):
-    """surf: (pos, nrm) of every texel (light pass 35c): the blur keeps to each texel's own surface."""
+def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None, isl=None):
+    """surf: (pos, nrm) of every texel (light pass 35c): the blur keeps to each texel's own surface.
+    isl: (label, distance) of the nearest UV island per texel (light pass 35e, island_footprints): the gutter
+    texels a bilinear read of an island reaches take that island's light only, before the generic dilation."""
     m = cov[..., None].astype(np.float32)
     if surf is not None:
         out = surface_weights_blur([rgb], cov, surf[0], surf[1], sigma)[0]
@@ -1863,6 +1868,8 @@ def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None):
         den = gblur(m, sigma)
         out = np.where(m > 0, num / np.maximum(den, 1e-6), 0)
     filled = cov.copy()
+    if isl is not None:
+        filled = gutter_fill(out, filled, isl[0], isl[1])
     for _ in range(dilate):
         acc = np.zeros_like(out)
         cnt = np.zeros(cov.shape, np.float32)
@@ -1875,6 +1882,145 @@ def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None):
         out[new] = acc[new] / cnt[new][:, None]
         filled = filled | new
     return out
+
+
+# Light pass 35e (D180 ruling 3): the pier seam. Cycles bakes a texel only when its centre lies inside a triangle
+# of the target (and its jittered samples stay inside that triangle), so every covered texel's sample is on its own
+# face. The runtime's bilinear read near an island's edge also reads the texels just outside the island, which no
+# triangle covers; denoise_and_dilate filled those from the average of every filled 4-neighbour. Where two islands
+# lie less than about two texels apart (the wall bays: LM_GAP_SAME_INST_PX 2 layout texels, placed in a 126-texel
+# rect of a 128-texel layout), a gutter texel touched both islands and took half its light from the other one:
+# at the sash_walk pier seam the left bay's pier island (rows 2741-2743, 2e-4 to 3e-4 E/pi) has an uncovered row
+# 2744 between it and an upper-storey sill strip of the same facing (row 2745, 0.3), so the gutter read 0.15 and the
+# pier's last half texel ramped up to 20 times its own light (docs/research/light_pass35e.md). The gutter now takes
+# the light of the island whose UV footprint is nearest to the texel centre, and only that island's.
+LM_GUTTER_PX = 2.0      # gutter texels (centre within this many texels of an island's footprint) filled from it
+
+
+def uv_islands(o):
+    """Loop triangles of object o on its active UV layer (bottom-origin texel units are applied by the caller):
+    per triangle the three UVs and an island label (triangles sharing an edge with the same UVs at both ends)."""
+    me = o.data
+    me.calc_loop_triangles()
+    nt = len(me.loop_triangles)
+    tl = np.empty(nt * 3, np.int64)
+    me.loop_triangles.foreach_get("loops", tl)
+    tl = tl.reshape(-1, 3)
+    lv = np.empty(len(me.loops), np.int64)
+    me.loops.foreach_get("vertex_index", lv)
+    uv = np.empty(len(me.loops) * 2, np.float64)
+    me.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    # a loop corner's key: its vertex and its UV (a UV seam splits the corners of one vertex)
+    key = {}
+    ck = np.empty(len(me.loops), np.int64)
+    q = np.round(uv * 1e6).astype(np.int64)
+    for i in range(len(lv)):
+        k = (int(lv[i]), int(q[i, 0]), int(q[i, 1]))
+        ck[i] = key.setdefault(k, len(key))
+    parent = list(range(nt))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    seen = {}
+    for t in range(nt):
+        c = ck[tl[t]]
+        for a, b in ((c[0], c[1]), (c[1], c[2]), (c[2], c[0])):
+            e = (a, b) if a < b else (b, a)
+            u = seen.get(e)
+            if u is None:
+                seen[e] = t
+            else:
+                ra, rb = find(t), find(u)
+                if ra != rb:
+                    parent[ra] = rb
+    lab = np.array([find(t) for t in range(nt)], np.int64)
+    _, lab = np.unique(lab, return_inverse=True)
+    return uv[tl], lab
+
+
+def island_footprints(objs, W, H, gut=LM_GUTTER_PX):
+    """Per texel (row 0 = bottom, as the bake arrays) the label of the UV island nearest to the texel centre and that
+    distance in texels, for every texel within gut texels of some island (label -1 elsewhere; distance 0 inside)."""
+    tris, labs, off = [], [], 0
+    for o in objs:
+        t, lab = uv_islands(o)
+        tris.append(t * (W, H))           # texel units, bottom origin; texel (x, y) has its centre at (x + 0.5, y + 0.5)
+        labs.append(lab + off)
+        off += int(lab.max()) + 1 if lab.size else 0
+    T = np.concatenate(tris) if tris else np.zeros((0, 3, 2))
+    L = np.concatenate(labs) if labs else np.zeros(0, np.int64)
+    best = np.full(H * W, np.float32(gut + 1), np.float32)
+    lab_out = np.full(H * W, -1, np.int32)
+    lo = np.floor(T.min(1) - 0.5 - gut).astype(np.int64)
+    hi = np.ceil(T.max(1) - 0.5 + gut).astype(np.int64)
+    lo = np.clip(lo, 0, [W - 1, H - 1]); hi = np.clip(hi, 0, [W - 1, H - 1])
+    ext = hi - lo + 1
+    # triangles in batches of equal (rounded-up) box size: one vectorised distance per batch
+    kx = 2 ** np.ceil(np.log2(np.maximum(ext[:, 0], 1))).astype(np.int64)
+    ky = 2 ** np.ceil(np.log2(np.maximum(ext[:, 1], 1))).astype(np.int64)
+    for bx, by in sorted(set(zip(kx.tolist(), ky.tolist()))):
+        idx = np.nonzero((kx == bx) & (ky == by))[0]
+        step = max(1, int(4e6 // (bx * by)))
+        for s0 in range(0, len(idx), step):
+            ii = idx[s0:s0 + step]
+            gx = lo[ii, 0][:, None, None] + np.arange(bx)[None, None, :]
+            gy = lo[ii, 1][:, None, None] + np.arange(by)[None, :, None]
+            px, py = gx + 0.5, gy + 0.5
+            a, b, c = T[ii, 0], T[ii, 1], T[ii, 2]
+            d = np.full((len(ii), by, bx), np.inf)
+            for p0, p1 in ((a, b), (b, c), (c, a)):
+                ex, ey = (p1 - p0)[:, 0][:, None, None], (p1 - p0)[:, 1][:, None, None]
+                wx, wy = px - p0[:, 0][:, None, None], py - p0[:, 1][:, None, None]
+                ll = ex * ex + ey * ey
+                tt = np.clip((wx * ex + wy * ey) / np.where(ll > 1e-12, ll, 1), 0, 1)
+                d = np.minimum(d, np.hypot(wx - tt * ex, wy - tt * ey))
+            # inside: the three edge functions share the sign of the triangle's area
+            ar = ((b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0])[:, None, None]
+            e0 = (b - a)[:, 0][:, None, None] * (py - a[:, 1][:, None, None]) - (b - a)[:, 1][:, None, None] * (px - a[:, 0][:, None, None])
+            e1 = (c - b)[:, 0][:, None, None] * (py - b[:, 1][:, None, None]) - (c - b)[:, 1][:, None, None] * (px - b[:, 0][:, None, None])
+            e2 = (a - c)[:, 0][:, None, None] * (py - c[:, 1][:, None, None]) - (a - c)[:, 1][:, None, None] * (px - c[:, 0][:, None, None])
+            inside = (np.abs(ar) > 1e-12) & (e0 * ar >= 0) & (e1 * ar >= 0) & (e2 * ar >= 0)
+            d = np.where(inside, 0.0, d)
+            ok = (d <= gut) & (gx <= hi[ii, 0][:, None, None]) & (gy <= hi[ii, 1][:, None, None])
+            if not ok.any():
+                continue
+            flat = (gy * W + gx)[ok]
+            dv = d[ok].astype(np.float32)
+            lv_ = np.broadcast_to(L[ii][:, None, None], ok.shape)[ok].astype(np.int32)
+            o_ = np.lexsort((dv, flat))
+            flat, dv, lv_ = flat[o_], dv[o_], lv_[o_]
+            first = np.ones(len(flat), bool)
+            first[1:] = flat[1:] != flat[:-1]
+            flat, dv, lv_ = flat[first], dv[first], lv_[first]
+            better = dv < best[flat]
+            best[flat[better]] = dv[better]
+            lab_out[flat[better]] = lv_[better]
+    log(f"island footprints: {len(T)} triangles, {int(L.max()) + 1 if L.size else 0} islands, {int((lab_out >= 0).sum())} texels within {gut} texels")
+    return lab_out.reshape(H, W), best.reshape(H, W)
+
+
+def gutter_fill(out, filled, lab, dist, gut=LM_GUTTER_PX, steps=3):
+    """Fill the gutter texels (uncovered, within gut texels of an island's footprint) from covered or already filled
+    4-neighbours of the SAME island (label), nearest first; in place. Returns the updated filled mask."""
+    want = (~filled) & (lab >= 0) & (dist <= gut)
+    for _ in range(steps):
+        acc = np.zeros_like(out)
+        cnt = np.zeros(filled.shape, np.float32)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh = np.roll(np.roll(out, dy, 0), dx, 1)
+            ok = np.roll(np.roll(filled, dy, 0), dx, 1) & (np.roll(np.roll(lab, dy, 0), dx, 1) == lab)
+            acc += sh * ok[..., None]
+            cnt += ok
+        new = want & ~filled & (cnt > 0)
+        if not new.any():
+            break
+        out[new] = acc[new] / cnt[new][:, None]
+        filled = filled | new
+    return filled
 
 
 # ---- 6. bake ------------------------------------------------------------------------------------
@@ -1924,6 +2070,10 @@ def bake_group(name, objs, W, H, samples, surface=False):
             out[kind] = np.ascontiguousarray(out[kind][..., :3])
         log(f"bake {name} {kind} {W}x{H} {sc.cycles.samples} spp: {time.time() - t:.0f}s")
         bpy.data.images.remove(img)
+    if surface:
+        t = time.time()
+        out["ISLAND"], out["ISLDIST"] = island_footprints(objs, W, H)
+        log(f"island footprints {name}: {time.time() - t:.0f}s")
     return out
 
 
@@ -1931,8 +2081,11 @@ def encode_lightmap(name, res, cov_from="DIFFUSE"):
     d, ao = res["DIFFUSE"], res["AO"]
     cov = d[..., 3] > 0.5
     surf = (res["POSITION"], res["NORMAL"]) if "POSITION" in res else None
-    rgb = denoise_and_dilate(d[..., :3], cov, surf=surf)
-    aoc = denoise_and_dilate(ao[..., :1], ao[..., 3] > 0.5, surf=surf)[..., 0]
+    isl = (res["ISLAND"], res["ISLDIST"]) if "ISLAND" in res else None
+    rgb = denoise_and_dilate(d[..., :3], cov, surf=surf, isl=isl)
+    aoc = denoise_and_dilate(ao[..., :1], ao[..., 3] > 0.5, surf=surf, isl=isl)[..., 0]
+    if isl is not None:
+        log("lightmap {}: island-aware gutter (light pass 35e)".format(name))
     if surf is not None:
         log("lightmap {}: surface-aware denoiser (light pass 35c)".format(name))
     vals = rgb[cov].max(axis=1) if cov.any() else np.array([1.0])
@@ -2518,6 +2671,45 @@ def bake_line_ao(lines, dress, tagged):
             "states": out}
 
 
+def bake_floor_line(st, scene_objs, lines, dress, tagged):
+    """Light pass 35e (D180 ruling 2): the floor inside the line rect (bakeSettings.atlases.floorLine, planar like the
+    floor atlas) baked with state st's line, its state-tagged env instances and its dressing present, everything else
+    as in the floor part. The floor object itself is the bake target: a second UV layer (planar over the rect) is made
+    active, so no duplicate surface sits in the scene. Same samples, AO distance and encoding as the floor atlas; the
+    runtime draws it in place of the floor atlas x the line AO inside the rect (lit.ts floorLineTerm)."""
+    fl = BS["atlases"]["floorLine"]
+    W, H = int(fl["px"][0] * BAKE_SCALE), int(fl["px"][1] * BAKE_SCALE)
+    X0, X1 = fl["X_ft"]
+    Y0, Y1 = fl["Y_ft"]
+    o = scene_objs["shell"]["floor"]
+    me = o.data
+    uvr = me.uv_layers.new(name="LMRect")
+    for lp in me.loops:
+        co = me.vertices[lp.vertex_index].co
+        uvr.data[lp.index].uv = ((co.x / FT - X0) / (X1 - X0), (co.y / FT - Y0) / (Y1 - Y0))
+    me.uv_layers.active = uvr
+    lines[st].hide_render = False
+    if st in dress:
+        dress[st].hide_render = False
+    if st in tagged:
+        tagged[st].hide_render = False
+    name = f"floorLine_{st}"
+    res = bake_group(name, [o], W, H, BS["samples"]["floor"])
+    if os.environ.get("HP_KEEP_RAW"):
+        np.savez(os.path.join(SRC_LIGHT, f"raw_floorline@{st}.npz"), **{k: v for k, v in res.items() if k in ("DIFFUSE", "AO")})
+    cov = res["DIFFUSE"][..., 3] > 0.5
+    log(f"floor line {st}: {W}x{H}, coverage {cov.mean():.3f}")
+    rng_, stats = encode_lightmap(name, res)
+    del res
+    a = {"file": f"assets/light/shop_se.{name}.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats, "samples": BS["samples"]["floor"],
+         "planar": {"X0_ft": X0, "Y0_ft": Y0, "W_ft": X1 - X0, "H_ft": Y1 - Y0,
+                    "uv": "u = (X - X0) / W, v = (Y - Y0) / H with the texture's flipY = true, as the floor atlas"}}
+    rec = {"states": {st: name},
+           "use": "floor fragments inside the rect of floorLine_<state>: baked irradiance and AO of that state's atlas in place of the floor atlas; the per-state line AO is not applied there (the bake holds the line's occlusion)",
+           "bakedWith": "the floor part's scene plus the state's magneto line, its state-tagged env instances and its state-tagged dressing (light pass 35e, D180 ruling 2)"}
+    return {name: a}, rec
+
+
 def meta_skeleton():
     return {"schema": "lightmap/0.1", "bake": LIGHT["bakes"][0], "generator": "world/blender/light_pass.py --bake-part <part> (one Blender process per part) + world/blender/light_finalize.py",
             "encoding": {"rgb": "stored = (L / range)^(1/2.2); L = outgoing radiance of a white Lambertian surface (E/pi) relative to overcast zenith radiance 1.0",
@@ -2569,6 +2761,9 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             log(f"bake part {part} done in {frag['timings_s'][part]} s (AB rects; encoding by instenc)")
             return frag
         log_mem(f"{part} bakes done")
+        if os.environ.get("HP_KEEP_RAW"):
+            # light pass 35e: diagnosis only (texel-noise study): the raw bake before the denoiser
+            np.savez(os.path.join(SRC_LIGHT, f"raw_{part}.npz"), **{k: v for k, v in res.items() if k in ("DIFFUSE", "AO")})
         rng_, stats = encode_lightmap(part, res)
         del res
         log_mem(f"{part} encoded")
@@ -2596,6 +2791,8 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         r2 = bake_group(part, tobj, W, H, ARG_INST_SPP or BS["samples"].get("instancesState", BS["samples"]["instances"]), surface=True)
         nz = np.zeros((H, W), bool)
         for kind in r2:
+            if kind in ("ISLAND", "ISLDIST"):
+                continue
             nz |= np.any(r2[kind] != 0, axis=-1)
         assert nz.any(), f"state {s}: the bake wrote no texel"
         ys, xs = np.nonzero(nz)
@@ -2616,6 +2813,8 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             dress[tg].hide_render = False
         W, H = bg["px"]
         res = bake_group("bg", bg["targets"], W, H, BS["samples"]["bg"])
+        if os.environ.get("HP_KEEP_RAW"):
+            np.savez(os.path.join(SRC_LIGHT, "raw_bg.npz"), **{k: v for k, v in res.items() if k in ("DIFFUSE", "AO")})
         rng_, stats = encode_lightmap("bg", res)
         del res
         frag["atlases"]["bg"] = {"file": "assets/light/shop_se.bg.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats,
@@ -2641,6 +2840,8 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         frag["keyLight"] = key_light(probes)
     elif part == "lineao":
         frag["lineAO"] = bake_line_ao(lines, dress, tagged or {})
+    elif FLOORLINE_STATE and part == f"floorline@{FLOORLINE_STATE}":
+        frag["atlases"], frag["floorLine"] = bake_floor_line(FLOORLINE_STATE, scene_objs, lines, dress or {}, tagged or {})
     elif PROBE_STATE and part == f"probes@{PROBE_STATE}":
         frag["lineProbes"] = {PROBE_STATE: bake_line_probes(PROBE_STATE, lines, dress, tagged or {})}
     frag["timings_s"][part] = round(time.time() - t, 1)
@@ -2661,6 +2862,10 @@ def inst_encode():
     assert frag["atlases"]["inst"].get("encodedBy") == "instenc", "part_inst.json is not from an unencoded inst run"
     W, H = frag["atlases"]["inst"]["px"]
     res = {kind: np.load(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy")) for kind in ("DIFFUSE", "AO", "POSITION", "NORMAL")}
+    # light pass 35e: the island footprints (bake_group surface); absent in a bake made before 35e
+    if os.path.exists(os.path.join(SRC_LIGHT, "inst_AB_ISLAND.npy")):
+        for kind in ("ISLAND", "ISLDIST"):
+            res[kind] = np.load(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy"))
     log_mem("instenc AB result loaded")
     states = frag.pop("instStates", [])
     for s in states:
@@ -2670,7 +2875,15 @@ def inst_encode():
         y0, y1, x0, x1, w, h = [int(v) for v in z["box"]]
         assert (w, h) == (W, H), f"{f}: atlas {w}x{h}, expected {W}x{H}"
         for kind in res:
+            if kind in ("ISLAND", "ISLDIST"):
+                continue
             res[kind][y0:y1, x0:x1] += z[kind]
+        if "ISLAND" in res and "ISLAND" in z:
+            # light pass 35e: the crop's footprint wins where its island is nearer (its labels made distinct per state)
+            zl = np.where(z["ISLAND"] >= 0, z["ISLAND"] + np.int32(100_000_000 * (states.index(s) + 1)), -1)
+            near = z["ISLDIST"] < res["ISLDIST"][y0:y1, x0:x1]
+            res["ISLAND"][y0:y1, x0:x1] = np.where(near, zl, res["ISLAND"][y0:y1, x0:x1])
+            res["ISLDIST"][y0:y1, x0:x1] = np.where(near, z["ISLDIST"], res["ISLDIST"][y0:y1, x0:x1])
         frag["timings_s"][f"inst@{s}"] = round(float(z["timing_s"][0]), 1)
         log(f"state {s}: crop rows {y0}-{y1}, columns {x0}-{x1} added")
     log_mem("instenc crops added")
@@ -2682,8 +2895,9 @@ def inst_encode():
     a.update({"range": round(rng_, 6), "stats": stats})
     frag["timings_s"]["instenc"] = round(time.time() - t, 1)
     json.dump(frag, open(fp, "w"), separators=(",", ":"))
-    for kind in ("DIFFUSE", "AO", "POSITION", "NORMAL"):
-        os.remove(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy"))
+    for kind in ("DIFFUSE", "AO", "POSITION", "NORMAL", "ISLAND", "ISLDIST"):
+        if os.path.exists(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy")):
+            os.remove(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy"))
     for s in states:
         os.remove(os.path.join(SRC_LIGHT, f"inst_state_{s}.npz"))
     log(f"bake part instenc done in {frag['timings_s']['instenc']} s")
@@ -3279,9 +3493,10 @@ def main():
         lines = {"A": G["place_line"]("A"), "B": G["place_line"]("B")}
         lines["A"].hide_render = True
         lines["B"].hide_render = True
-    elif PROBE_STATE:
-        lines = {PROBE_STATE: G["place_line"](PROBE_STATE)}
-        lines[PROBE_STATE].hide_render = True
+    elif PROBE_STATE or FLOORLINE_STATE:
+        s_ = PROBE_STATE or FLOORLINE_STATE
+        lines = {s_: G["place_line"](s_)}
+        lines[s_].hide_render = True
     else:
         lines = {}               # the magneto lines are not in the static bake
     unbound = bind_materials()

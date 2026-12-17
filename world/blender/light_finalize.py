@@ -55,6 +55,17 @@ RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass5-2
 BUILD = os.path.join(ROOT, "build/light")
 # bake 17: probes@A, probes@B = the per-state line probes (light_pass.py bake_line_probes)
 PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao", "probes@A", "probes@B")
+# light pass 35e (D180 ruling 2): floorline@A, floorline@B = the floor inside the line rect per state (light_pass.py
+# bake_floor_line); optional in a full merge (a bake without them keeps the line AO path)
+OPTIONAL_PARTS = ("floorline@A", "floorline@B")
+
+
+def merge_floor_line(m, v):
+    """The floorLine record of one floorline@<state> fragment merged into the others' (states accumulate)."""
+    fl = m.setdefault("floorLine", {})
+    states = {**fl.get("states", {}), **v.get("states", {})}
+    fl.update(v)
+    fl["states"] = states
 
 
 def partial_parts(argv):
@@ -71,7 +82,7 @@ def partial_parts(argv):
         if not p:
             continue
         p = "inst" if p == "instenc" or p.startswith("inst@") else p
-        assert p in PARTS, f"unknown bake part {p} (parts: {', '.join(PARTS)})"
+        assert p in PARTS + OPTIONAL_PARTS, f"unknown bake part {p} (parts: {', '.join(PARTS + OPTIONAL_PARTS)})"
         if p not in out:
             out.append(p)
     assert out, "--parts: no part named"
@@ -163,13 +174,17 @@ def merge():
                       "alpha": "baked ambient occlusion, distance %.1f m (1 = open); the same distance drives the grime AO of the Blender reference (pass 4)" % bs["aoDistance_m"],
                       "three": "material.lightMap = texture (colorSpace NoColorSpace, flipY false for atlases); decode in the shader: L = pow(texel.rgb, 2.2) * range"},
          "atlases": {}, "instances": {}, "timings_s": {}, "peakMemory_GB": {}}
-    for part in PARTS:
+    for part in PARTS + OPTIONAL_PARTS:
         f = os.path.join(BUILD, f"part_{part}.json")
+        if part in OPTIONAL_PARTS and not os.path.exists(f):
+            continue
         assert os.path.exists(f), f"missing bake fragment {f} (a partial bake: --parts <part,...> or --probes-only)"
         fr = json.load(open(f))
         for k, v in fr.items():
             if k in ("atlases", "timings_s", "instances"):
                 m[k].update(v)
+            elif k == "floorLine":
+                merge_floor_line(m, v)
             elif k == "lineProbes":
                 m.setdefault("lineProbes", {}).update(v)
             else:
@@ -441,6 +456,9 @@ def partial(parts):
             elif k == "lineProbes":
                 m.setdefault("lineProbes", {}).update(v)
                 touched["lineProbes"] += list(v)
+            elif k == "floorLine":
+                merge_floor_line(m, v)
+                touched["records"].append(k)
             else:
                 m[k] = v
                 touched["records"].append(k)
