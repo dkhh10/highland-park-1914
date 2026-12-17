@@ -196,8 +196,27 @@ export function coatTone(workerId: string): number {
  *   pl  peak length   1.75 .. 1.10 of the built peak beyond the band
  * decodeWorker is unchanged (char_style.py parity holds); the headwear kind and its weights are not touched.
  */
-export const CAP_SHAPE = { ws: [0.35, 1.0], wsFarMin: 0.8, hs: [1.0, 1.28], pl: [1.75, 1.1], jitter: 0.04 } as const;
-export interface CapShape { hs: number; ws: number; pl: number; t: number }
+/*
+ * Crowd r32 (QA round 17: still "one broad flat cap family" at R001 and R108): the soft crown also slumps. Forward over
+ * the peak by fx 0 .. SLUMP.fx m (more on the full eight-piece crowns: fx = SLUMP.fx x u x (0.4 + 0.6 t)) and to one
+ * side by sx +-SLUMP.sx m: the cloth crown of a worn cap sits pulled forward and off-centre, not as built (estimate;
+ * caps of the period were shaped by the hand that put them on). Applied with the raise to the upper crown only; the
+ * band and peak stay as built (capFrame.ts deformCapPoint keeps every crown point outside its earlier ellipse radius).
+ * The two values ride in the piece texel's .r (shown) as 1 + code / 256 (code = 16 qs + qf, sx and fx in 16 steps each),
+ * so no load is added; a hidden piece keeps .r = 0.
+ */
+export const CAP_SHAPE = { ws: [0.35, 1.0], wsFarMin: 0.8, hs: [1.0, 1.28], pl: [1.75, 1.1], jitter: 0.04, slump: { fx: 0.022, sx: 0.012 } } as const;
+export interface CapShape { hs: number; ws: number; pl: number; t: number; fx: number; sx: number }
+/** crowd r32: the slump quantised as the shader decodes it (16 steps each); code in 0..255. */
+export function capSlumpCode(c: CapShape): number {
+  const qs = Math.max(0, Math.min(15, Math.round((c.sx / CAP_SHAPE.slump.sx + 1) * 7.5)));
+  const qf = Math.max(0, Math.min(15, Math.round((c.fx / CAP_SHAPE.slump.fx) * 15)));
+  return qs * 16 + qf;
+}
+export function capSlumpDecode(code: number): { fx: number; sx: number } {
+  const qs = Math.floor(code / 16), qf = code - 16 * qs;
+  return { sx: (qs / 7.5 - 1) * CAP_SHAPE.slump.sx, fx: (qf / 15) * CAP_SHAPE.slump.fx };
+}
 export function capShape(workerId: string): CapShape {
   const h0 = fnv1a32(workerId);
   const u = (k: number) => fmix32((h0 ^ (Math.imul(0x51ed27 + k, 0x9e3779b9) >>> 0) ^ 0x6a09e667) >>> 0) / 4294967296;
@@ -209,8 +228,39 @@ export function capShape(workerId: string): CapShape {
     ws: Math.min(1, Math.max(CAP_SHAPE.ws[0], lerp(CAP_SHAPE.ws, t) * j(1))),
     hs: Math.max(1, lerp(CAP_SHAPE.hs, t * t) * j(2)),
     pl: Math.max(1, lerp(CAP_SHAPE.pl, t) * j(3)),
+    // crowd r32 (appended draws 4, 5)
+    fx: CAP_SHAPE.slump.fx * u(4) * (0.4 + 0.6 * t),
+    sx: CAP_SHAPE.slump.sx * (2 * u(5) - 1),
   };
 }
+/**
+ * Crowd r32 (QA round 17, R001 and R108: "faces smooth, mask-like and evenly lit"). Per-man skin variation of the near
+ * men's head part (crowd.ts skinNodes), drawn from the id with a salt no other per-man draw uses; no new texture, no
+ * new texel load (the values ride in the body piece's look texel, .b and .a, beside the face tile in .g):
+ *   relief   1.0 .. 1.8   strength of the shared head normal map (brow ridge, cheekbones, nose, ears, jaw): the built
+ *                         map is one man's; lean and older faces show deeper relief, full young faces less (estimate:
+ *                         the plates' near faces at R001 differ visibly in how deep the eye sockets and cheek hollows
+ *                         print; not measured)
+ *   weather  0 .. 1       weathering: the albedo tile's own modulation (stubble, brows, cheek and nose colour) scaled by
+ *                         1 + WEATHER.contrast x w, the hair mix (brows, stubble) by WEATHER.hairLo..hairHi, and the
+ *                         skin roughness offset by WEATHER.roughLo..roughHi (a dry outdoor skin rougher, a sweaty one
+ *                         smoother; estimate)
+ *   ruddy    0.94 .. 1.06 a factor on the red channel of his skin colour only: ruddy to sallow at the same plate tone
+ *                         (the plate response barely sees red, photo1914.params.json), so the garment and hair contrast
+ *                         rules against the skin (coverSkin, shirtSkin, bareHeadHair) keep their margins
+ * decodeWorker is unchanged (char_style.py parity holds).
+ */
+export const SKIN_VARY = { relief: [1.0, 1.8], weather: { contrast: 0.5, hairLo: 0.85, hairHi: 1.3, roughLo: -0.06, roughHi: 0.1 }, ruddy: [0.94, 1.06] } as const;
+export interface SkinVary { relief: number; weather: number; ruddy: number }
+export function skinVary(workerId: string): SkinVary {
+  const h0 = fnv1a32(workerId);
+  const u = (k: number) => fmix32((h0 ^ (Math.imul(0x3c6ef372 + k, 0x9e3779b9) >>> 0) ^ 0xa54ff53a) >>> 0) / 4294967296;
+  const lerp = (r: readonly number[], x: number) => r[0] + (r[1] - r[0]) * x;
+  return { relief: lerp(SKIN_VARY.relief, u(0)), weather: u(1), ruddy: lerp(SKIN_VARY.ruddy, u(2)) };
+}
+/** Look regions of the man's skin (skinVary ruddy applies to them). */
+export const SKIN_LOOK_REGIONS = ["skin_head", "skin_hands", "neck"] as const;
+
 /** The flat-cap pieces capShape applies to. */
 export const FLAT_CAP_PIECES = ["cap_flat", "cap_flat_low", "cap_flat_back"] as const;
 

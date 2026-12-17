@@ -246,9 +246,22 @@ OUTFIT_WEIGHTS_BY_STATE = {
     # OUTFIT_RANGES_B. Was (crowd r07, R002-R004 only): shirt_apron 0.28, jacket 0.20, waistcoat_rolled 0.14,
     # waistcoat_apron 0.14, shirt_braces 0.09, jacket_apron 0.09, stripe_bib_apron 0.02, stripe_rolled 0.02,
     # overalls 0.02.
-    "B": {"shirt_braces": 0.465, "shirt_apron": 0.14, "jacket": 0.235, "jacket_apron": 0.04,
-          "waistcoat_rolled": 0.04, "waistcoat_apron": 0.02, "stripe_bib_apron": 0.02, "stripe_rolled": 0.02,
-          "overalls": 0.02},
+    # crowd r32 (QA round 17 people tells; docs/research/crowd_r32.md section d): the r18 weights gave, over the
+    # magneto shop's 141 State B men (14 simulated at t 1800 s, seed 1, plus 127 background), shirt sleeves 66 %,
+    # long pale aprons 18 %, dark jackets 25 % (overalls apart), against the plate shares of flash_practice_r18.md section 3 (W1):
+    # shirt sleeves about half (15 of 31 = 48 %; 52 % with the two light long coats, a garment the repository does
+    # not have, left out), dark jackets or tops a fifth to a third, long pale aprons a fifth to a quarter (6 clear +
+    # 3 possible of 31), waistcoat 2 of 31. The dark tops of unknown kind are no longer read as dark shirts (r18 took
+    # shirt sleeves to 71 % on that reading). New weights, chosen on the realised shares of all 141 men (never on a
+    # man or a view): shirt sleeves 0.54 (shirt_braces 0.27 + shirt_apron 0.22 + stripes 0.05), long aprons 0.27,
+    # jackets 0.34 (jacket 0.30 + jacket_apron 0.04), waistcoats 0.07, overalls 0.05 (a bib over a light shirt; R004,
+    # R053). Realised: shirt sleeves 55.3 %, long aprons 24.1 %, dark jackets 32.6 %, waistcoat 7.8 %, overalls
+    # 4.3 %. ESTIMATE, low (31 men). Was (crowd r18): shirt_braces 0.465, shirt_apron 0.14, jacket 0.235,
+    # jacket_apron 0.04, waistcoat_rolled 0.04, waistcoat_apron 0.02, stripe_bib_apron 0.02, stripe_rolled 0.02,
+    # overalls 0.02.
+    "B": {"shirt_braces": 0.27, "shirt_apron": 0.22, "jacket": 0.30, "jacket_apron": 0.04,
+          "waistcoat_rolled": 0.04, "waistcoat_apron": 0.03, "stripe_bib_apron": 0.03, "stripe_rolled": 0.02,
+          "overalls": 0.05},
 }
 # the ranges behind the State B mid-values (D096; shares of the 31 men, of the 21 readable heads)
 OUTFIT_RANGES_B = {"shirt_sleeves": (0.48, 0.71), "waistcoat_over_shirt": (0.06, 0.06), "dark_jacket": (0.16, 0.39),
