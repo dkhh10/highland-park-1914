@@ -1871,3 +1871,12 @@ D138; scorer proposals (D160, D170, D171 lists); push.
 - The joint re-bake on the env UV2: all hashes match, background placements probe-lit 118 → 16, borrowed-texel artefacts gone, first-view bytes +3.2 % (7,633,376 → 7,877,394 at 50 Mbit). **Not merged.** Against the corrected path trace, the R004 ceiling goes 0.97 → 2.45, and far walls get brighter at every view (R111 1.12 → 1.64, R004 0.89 → 1.33, R001 0.97 → 1.17, W02 1.15 → 1.62). I saw both: R004's joists become bright stripes, and the R001 tarpaulin is blotchy. A leakage-scan false positive also stops vitest: "748" inside two new SHA-256 hashes. Fixing that is a scorer matter, so it goes to Dennis.
 - Running: lighting 35c (Opus) on `light-pass35c` from 35b. Find and fix the causes. My hypothesis to test: lower-LOD UV2 transfer maps faces onto islands of another facing, and far walls and roof steel draw at lower LODs. Then re-bake, cmp34, the eight pairs and crops.
 - Open: the pan rule puts the flash lamp inside a hung pipe at R111 and R112, which is physically impossible. It needs a placement rule, not a per-view nudge; a frontend task after 35c.
+
+### Lead, 2026-12-17 afternoon: D178 merged; 35c held; 35d running
+
+- Merged `fe-flash-clear` (D178): the flash lamp keeps 0.30 m from the static scene; R111 0.063 → 0.316 m, R112 0.144 → 0.313 m, W02 0.049 → 0.312 m. On main: tsc 0, vitest 915/4 skipped, check 1 82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0, tour hash unchanged. Snapshot 84; thumbnails 5.28 MB.
+- Lighting 35c handed back (Opus, about 278k by the harness, the agent's estimate about 700k). Cause of the 35b regressions found and fixed (thin same-facing islands, D179); R004 ceiling 2.45 → 1.15 (main 0.97), far walls back near main. First-view bytes 7,637,072 → 7,872,956 at 50 Mbit (+236 KB). check:ui 13/13; check:photo fails only on R108's stale reference; vitest 1 fail = the leakage false positive. **Not merged:** tarpaulin still mottled, R004 ceiling cloudy, sash walk strip unverified (I looked at all three crops).
+- Agent runs not logged before (harness counts): crowd W02 (Opus) about 155k; frontend flash-clear (Opus) about 255k.
+- QA round 18 cannot start: swap 2.4 GB, load 5 to 6 from macOS corespotlightd and mediaanalysisd (not ours). It needs a quiet machine; a reboot would clear the swap.
+- Running: lighting 35d (Opus) on `light-pass35d` from 35c.
+- Waiting on Dennis: the leakage-scan ruling (allowlist the SHA-256 lines, or hex letters count as neighbours in the scanner). The re-bake stays off main until then.
