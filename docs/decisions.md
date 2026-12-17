@@ -7546,3 +7546,54 @@ check:photo fails only on R108's stale reference.
 
 **Not determined:** when each normal/ORM map arrives; the margin
 (about 300 ms) on a quiet machine. QA round 18 will read check 6.
+
+## D182: no ceiling albedo bug; D180 item 4 corrected (2026-12-17)
+
+**Merged** `mat-ceiling-albedo` (report and analysis scripts only; no
+runtime file). D180 item 4 said the runtime's effective albedo on the
+R004 ceiling is about 1.27× the path trace's. That was wrong, a
+measurement artefact of 35d's method:
+1. Cycles' Diffuse Color pass carries the haze transmittance along the
+   camera ray (albedo × T). A probe proves it: optical depth 0.48
+   gives a ratio of 0.617 against exp(-0.48) = 0.619. On the R004
+   ceiling T is about 0.88.
+2. The runtime capture had haze and GTAO on (×1.110 on the ceiling);
+   the path-trace side left the Volume passes out.
+3. MSAA blends the log-coded debug values at edges; the mask let those
+   pixels in (b > 127 instead of b == 255).
+The chain on main reproduces the measured 1.266 from these terms. Like
+for like, the ceiling with 35d's lightmap is 0.974 of the path trace.
+The shader was read (D167): `lit.ts` `fromSlot` and `light_pass.py`
+`build_slot_material` build the same chain in the same order; colour
+spaces, texture means and the D181 placeholders are clean.
+
+**Consequence.** Every runtime/path-trace ratio taken with the same
+method may carry (1) to (3). I asked lighting 35e to confirm or
+correct cmp34's method before reporting, and to say how the near-floor
+figures change. Agent run: Opus, about 150k.
+
+## D183: leakage false positives in lightmap checksums are allowlisted (2026-12-17)
+
+**Problem.** The leakage scan matches a target value ("748") inside
+SHA-256 checksums that the bake writes into `assets/light/*.lightmap.json`
+(35d's re-bake: `johnr_fa`, `shop_se` pipe_drop and lamp_pendant). A
+checksum is 64 hex characters of a file digest; it carries no model
+input and no target. The hit fails `scorer/test/scorer_v04.test.ts` and
+blocks the joint re-bake merge.
+
+**Options.** (a) Allowlist entries in `scorer/leakage_allow.json`, the
+reviewed-exception mechanism the scan already has ("adding an entry is a
+decision of the chief architect"). (b) Change the scanner to treat hex
+letters as neighbours of digits. (c) Change how the bake writes digests
+(base64, or no digest) so the scan no longer sees the digits.
+
+**Ruling (Dennis delegated it: "auftragstaktik").** (a). One entry per
+hit file and matched value, each with
+`linePattern` `^\s*"sha256": "[0-9a-f]{64}",?$`, so only a whole
+checksum line is exempt and any other line with the value in the same
+file still fails. No change to the scanner code (b is a scorer change
+that would widen what passes everywhere). (c) is rejected: it reshapes
+our own output to dodge the scan. Allowlisted hits stay counted in every
+round, and an entry that stops matching fails the scan as stale, so the
+entries are added at merge time against the final checksums of the
+joint re-bake (35e re-bakes again and the digests change).

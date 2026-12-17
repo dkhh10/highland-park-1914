@@ -1888,3 +1888,25 @@ D138; scorer proposals (D160, D170, D171 lists); push.
 - Worktrees light-pass35b and light-pass35c removed (branches kept; both are inside 35d).
 - Waiting on Dennis: the leakage-scan ruling; downloads D1 to D7 (check 4 needs 20 reference photos, has 8); a reboot before QA round 18 (swap 2.4 GB).
 - Merged `fe-first-view-5mb` (D181): first view 7.64 → 4.31 MB, load guard consistent 3 of 3. Frontend run: Opus, about 202k by the harness (agent's estimate 600k). On main: tsc 0, vitest 926/4, check 1 82.4, 3 99.7, 7 100, leakage 0, tour hash unchanged. No snapshot: the fixed views are identical.
+
+**Lead, 2026-12-17 late evening.** D182 merged (mat-ceiling-albedo,
+lighting-materials, Opus, about 150k by its count, 279k by the harness).
+D183: Dennis delegated the leakage ruling; the checksum false positives
+are allowlisted by line pattern at the joint re-bake merge, against the
+final digests. Running: lighting 35e only (load 40 during its capture;
+swap 2.4 GB, so no QA round yet). Still for Dennis: downloads D1 to D7,
+a reboot before QA round 18.
+
+**Lead, 2026-12-17 night: 35e reviewed, held for one item.** Light pass 35e
+(lighting-materials, Opus, about 1.1 M input / 60 k output by its count)
+fixed the pier seam line (island-aware gutter), baked the near floor per
+state (baked light 0.98 to 1.05 of the path trace at R111, R001, W02 and
+R004), and turned adaptive sampling off in every part. I opened all eight
+pairs and the crops: the seam is gone, the tarpaulin is clean, and the
+R004 ceiling patch is gone. Held because the R004 crate stacks lost their dark
+bands between crates. I sent 35e back to measure them against the path trace
+and to fix them if needed. Also open: standIn.test fails on prop.bench.work (the
+env dado-UV2 asset shares one mesh between lod0 and lod1); a frontend
+agent fixes it on fe-standin-shared-lod. The first view is 4,507,783 B; the
+7.8 KB over the 4.5 MB working target is accepted. Next pass: near-floor probe
+specular (colour 1.47 at R001), upper pier, bg/inst noise.
