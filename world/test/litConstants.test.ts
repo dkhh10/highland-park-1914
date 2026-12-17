@@ -93,6 +93,7 @@ describe("litConstants equal the data", () => {
     expect(fl!.uv.az * -Y0 * 0.3048 + fl!.uv.cz).toBeCloseTo(0, 9);
     expect(fl!.uv.ax * X1 * 0.3048 + fl!.uv.cx).toBeCloseTo(1, 9);
     expect(fl!.uv.az * -Y1 * 0.3048 + fl!.uv.cz).toBeCloseTo(1, 9);
+    expect(fl!.edgeBlend_ft).toBe(L.bakeSettings.atlases.floorLine?.edgeBlend_ft ?? 0);
     // the floor-line rect holds the line AO rect it replaces
     if (LM.lineAO) {
       const p = LM.lineAO.planar;

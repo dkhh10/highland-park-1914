@@ -245,6 +245,8 @@ export function floorLineConstants() {
     rect_ft: { X: [p!.X0_ft, p!.X0_ft + p!.W_ft] as [number, number], Y: [p!.Y0_ft, p!.Y0_ft + p!.H_ft] as [number, number] },
     uv: { ax: 1 / (p!.W_ft * FT), cx: -p!.X0_ft / p!.W_ft, az: -1 / (p!.H_ft * FT), cz: -p!.Y0_ft / p!.H_ft },
     states,
+    /** Fade-in from the rect edge (shop_se.json bakeSettings.atlases.floorLine.edgeBlend_ft; 0 = hard edge). */
+    edgeBlend_ft: ((L as unknown as { bakeSettings?: { atlases?: { floorLine?: { edgeBlend_ft?: number } } } }).bakeSettings?.atlases?.floorLine?.edgeBlend_ft ?? 0),
   };
 }
 

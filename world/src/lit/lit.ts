@@ -2061,7 +2061,10 @@ export class Lighting {
     const inside = X.greaterThan(fl.rect_ft.X[0]).and(X.lessThan(fl.rect_ft.X[1])).and(Y.greaterThan(fl.rect_ft.Y[0])).and(Y.lessThan(fl.rect_ft.Y[1]));
     const st = vec2(positionWorld.x.mul(fl.uv.ax).add(fl.uv.cx), positionWorld.z.mul(fl.uv.az).add(fl.uv.cz));
     const t = texture(this.lm.lineAOActive, st);
-    return { w: select(inside, this.uFloorLine, float(0)), L: pow(t.rgb, vec3(2.2)).mul(this.uFloorLineRange), ao: t.a };
+    // fades in from the rect edge over edgeBlend_ft (shop_se.json): the bake with the line meets the floor atlas there
+    const edge = min(min(X.sub(fl.rect_ft.X[0]), X.sub(fl.rect_ft.X[1]).negate()), min(Y.sub(fl.rect_ft.Y[0]), Y.sub(fl.rect_ft.Y[1]).negate()));
+    const fade = fl.edgeBlend_ft > 0 ? edge.div(fl.edgeBlend_ft).clamp(0, 1) : float(1);
+    return { w: select(inside, fade.mul(this.uFloorLine), float(0)), L: pow(t.rgb, vec3(2.2)).mul(this.uFloorLineRange), ao: t.a };
   }
 
   /** Active state for the per-state line AO, floor-line atlas and line probes. */
