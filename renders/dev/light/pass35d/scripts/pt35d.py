@@ -115,6 +115,13 @@ def p34_render(GG, lines, flash, tag="", cams=None, dress=None, tagged=None):
             coll.hide_render = tg != st
         for tg, coll in (dress or {}).items():
             coll.hide_render = tg not in ("AB", st)
+        if os.environ.get("P35D_FLOORSCENE") == "1":
+            # light pass 35d item 4: the floor bake's scene (no line, no state-tagged instance or dressing)
+            for coll in list(lines.values()) + list((tagged or {}).values()):
+                coll.hide_render = True
+            for tg, coll in (dress or {}).items():
+                coll.hide_render = tg != "AB"
+            G["log"]("p35d: floor-bake scene (lines, state-tagged instances and dressing hidden)")
         co = G["camera_setup"](GG, cfg, cid, flash)
         energy = float(flash.data.energy)
         fse = G["FLASH_SUBJECT_E"].get(cid, 0.0)
