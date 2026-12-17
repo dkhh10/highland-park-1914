@@ -1000,7 +1000,6 @@ export class World {
     if (World.warmOff) return;
     const lvl = this.settings.lod.minLevel;
     if (!this.standInsMade && this.env && this.built) this.makeStandIns(lvl);
-    if (this.standIns && this.standInsDone()) this.disposeStandIns();
     // The building's sets are held until warmed (first view, built once); the line's sets of the
     // first build are held in setGeometry, those of a rebuild show at once (the old line is gone).
     for (const s of this.env?.sets ?? []) this.queueHeld(s, s.prepareLevels(lvl), false, true);
@@ -1008,6 +1007,8 @@ export class World {
     // Dressing and background arrive after the first view: held back until warmed.
     for (const d of this.dressing?.sets ?? []) this.queueHeld(d.set, d.set.prepareLevels(lvl));
     for (const b of this.background?.sets ?? []) this.queueHeld(b.set, b.set.prepareLevels(Math.max(1, lvl)));
+    // After the real sets above are queued: a set that arrived since the last call is pending now.
+    if (this.standIns && this.standInsDone()) this.disposeStandIns();
     for (const o of [...Object.values(this.stockParts), ...(this.rackSets ?? [])]) {
       if (this.stockWarmed.has(o)) continue;
       this.stockWarmed.add(o);
@@ -1079,8 +1080,9 @@ export class World {
   private standInsDone(): boolean {
     if (World.firstViewGate.has("dress") && !this.dressingSettled) return false;
     if (World.firstViewGate.has("bg") && !this.background && !this.backgroundFailed) return false;
-    for (const x of [...(this.dressing?.sets ?? []), ...(this.background?.sets ?? [])]) if (this.heldPending.has(x.set)) return false;
-    return this.warmQueue.every((o) => !this.standInRoot.children.includes(o));
+    for (const x of [...(this.dressing?.sets ?? []), ...(this.background?.sets ?? [])]) if (x.set.held || this.heldPending.has(x.set)) return false;
+    const mine = new Set(this.standIns!.flatMap((s) => s.meshes as THREE.Object3D[]));
+    return !this.warmQueue.some((o) => mine.has(o));
   }
 
   private disposeStandIns(): void {
