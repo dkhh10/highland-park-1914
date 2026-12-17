@@ -7318,3 +7318,37 @@ re-bake, after the eight plate pairs and the density crops. Its
 two unmet orders, lod0 density below 0.85 × main on 34 assets and
 +9.04 % bytes, are judged on 35b's renders and on the first-view
 bytes, not on the metric alone.
+
+## D177: W02's dark row is the sourced layout seen from behind; no change (2026-12-17)
+
+The crowd audit (`crowd-w02`, merged 36d372f9; docs, the W02
+record and `world/tools/row_audit.ts` only, no runtime file) finds
+nothing wrong in the model.
+- The near row at W02 is the simulated State A magneto men w9 to
+  w18, each on his own operation. They stand 0.538 to 0.539 m
+  apart, which is the sourced station spacing
+  (`magneto.A.station.spacing`, S107, 21.2 in = 0.5385 m) within
+  0.5 mm. crowd_r32's "0.4 to 0.5 m" was a misreading and is
+  corrected in `docs/research/crowd_w02.md`.
+- The line is worked from one side only (S001 p.19, S107), so from
+  behind each back sits in front of the next.
+- The men are not in phase: the brace men are at 0.83, 0.08, 0.63,
+  0.17 and 0.47 of the clip, with alternating stances. The shared
+  brace pose (bent at the rail, turned -28°) is the recorded
+  hand-to-bolt rule. The State A depth stagger stays off by the
+  2026-12-10 ruling. Neither is reopened for a view (D082).
+- The dress draw does not cluster: KS distance 0.0142 against a
+  5 % critical value of 0.0192; lag-1 autocorrelation 0.0065; dark
+  jacket share 67.1 % against the weights' 67.0 %.
+
+**Ruling.** No change. No pairs were rendered, because no runtime
+source changed. On main: typecheck 0. The agent's checks: vitest
+909 passed, 4 skipped; check:ui 13/13; tour hash unchanged; crowd
+checks pass.
+
+**The only honest lever** is evidence. S107 is an estimate with low
+confidence (range 18 to 42 in). A historian re-reading of the 1913
+magneto station pitch, on its merits, could change the spacing.
+That would also move the calibration slice's walk geometry, so it
+would be a sim and check 1 matter first. It is not opened for the
+look; it is listed for the next historian pass on slice 1 sources.
