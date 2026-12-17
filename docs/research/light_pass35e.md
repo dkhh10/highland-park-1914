@@ -268,6 +268,52 @@ What I saw:
   it is an even sheet with a few soft creases (the crease lines 35d reported, D087, not touched).
 - Whole plates: no new artefact found; R003 and R002 almost unchanged; R004 the largest change (ceiling and stacks).
 
+## 5a. R004 flywheel stacks (lead's check before merge)
+
+The stacks on the right of R004 are `prop.bg.rack_flywheel` (bg atlas; rect 190 x 190 texels for the whole rack) with
+`prop.bg.rack_flywheel_fill` (no lightmap, probe-lit; not in the figures below because the debug-L mask leaves it out).
+The look change (main: dark bands; 35d and 35e: an even, pale stack) came in with 35d, not with this pass: 35d and 35e
+are within 2 % of each other on every figure below. `world/tools/compare_glb_geometry.ts` on main's and this branch's
+rack: positions, normals and UV0 identical on all LODs, UV2 changed (env pass dado-uv2, 4a3d2060, the facing rule).
+Main's bake read the old UV2.
+
+`stacks.py` (path-trace pixels on the stacks, X 176.3 to 178.6 m, above the pin bench, frame y < 0.60; fully covered
+debug pixels on every side; classes from the path trace's positions, not its light: rims = within 1 cm of the column's
+front-most stack surface, gaps = more than 3 cm behind it):
+
+| class | n | main L/PT | main colour/PT | 35d L/PT | 35d colour/PT | 35e L/PT | 35e colour/PT |
+|---|---|---|---|---|---|---|---|
+| rims | 1262 | 0.44 | 0.60 | 0.89 | 1.28 | 0.90 | 1.30 |
+| gaps | 1294 | 0.78 | 0.89 | 1.13 | 1.29 | 1.13 | 1.30 |
+
+| rim / gap contrast | path trace | main | 35d | 35e |
+|---|---|---|---|---|
+| diffuse light | 1.55 | 0.88 | 1.22 | 1.24 |
+| colour | 3.13 | 2.12 | 3.12 | 3.14 |
+
+So 35e is right and main was wrong: main's rims are at 0.44 of the path trace and darker than its gaps (contrast
+0.88, the path trace's 1.55): main's dark bands are dark rims, not inter-disc occlusion. In colour 35e matches the
+path trace's rim/gap contrast (3.14 against 3.13). In baked light alone 35e keeps 1.24 of the 1.55 (the rack's
+190-texel rect is coarse for 3 cm gaps). The colour level, 1.30, is the same excess as on other lightmapped surfaces
+(probe specular and albedo), not this bake. Crop: `renders/dev/light/pass35e/stacks_R004_pt_main_35e.png` (path trace
+Combined at 128 spp with a 2 x 2 box filter, main, 35e; each scaled to the same median). In it the main stack shows
+dark discs; the path trace shows even discs with thin dark gaps, as 35e.
+
+Seen while measuring, not investigated: below the pin bench's top (frame y > 0.62) the path-trace scene shows a low
+pile of flywheels where the runtime draws the line's pin bench. A difference between the path-trace scene and the
+runtime scene, or a camera detail; those rows are left out here. It may touch cmp34's R004 floor-mid band.
+
+Other stacks (`stacks2.py`, footprint +-0.7 m of each stacked background placement):
+- R111, rack_flywheel 01 (n 2016): L/PT main 1.04, 35e 1.06; colour main 1.09, 35e 1.48. tote_assemblies on the
+  north benches: 35e L/PT 0.52 to 0.77, main 0.46 to 1.48. The footprint box takes in bench tops, so these are rough.
+  Runtime albedo on the rack is 10 % higher on the branch than on main (debug albedo 0.209 against 0.188 at R111,
+  0.327 against 0.297 at R004, same material factors in both files); not traced.
+- R004, the tote stack bg.stock.09-11 (n 160): L/PT main 0.62, 35e 0.76; colour 0.85 -> 1.03.
+- R001: only 294 path-trace pixels on one rack at distance, and no main capture: 35e L/PT 0.92. Not conclusive.
+- R110: no path trace for this view; the plate pair shows no loss of banding on the tote stacks or the near crate.
+
+No fix made: nothing in 35e is wrong here.
+
 ## 6. Bytes, density
 
 First view, scorer method (`renders/dev/fe/d171/scripts/fv_bytes.ts`, 50 Mbit, transferred bytes when the world
@@ -278,7 +324,7 @@ is built), machine otherwise idle:
 | main 0df89b5c (D181) | 4,313,097 | 92 | 1146 ms |
 | 35e, two runs | 4,507,783 / 4,507,783 | 91 / 91 | 755 / 787 ms |
 
-35e is 194,686 B over main and 7,783 B over 4.5 MB (decimal). Where it comes from (per request, main -> 35e):
+35e is 194,686 B over main and 7,783 B over 4.5 MB (decimal); the lead accepted this overage (4.5 MB was a working target). Where it comes from (per request, main -> 35e):
 instance atlas low 701,480 -> 890,818 (+189,338; the non-adaptive instance bake, inherited from 35d, compresses
 worse at the same quality); floorLine_B low +12,986 (new); lineAO_A and lineAO_B -12,964 (no longer fetched);
 floor low 52,064 -> 44,962; floor mask 291,208 -> 285,030; shell low 39,966 -> 46,128. I did not lower the webp
@@ -302,7 +348,7 @@ Texel density: floor atlas 11.2 px/m (8.9 cm); floor-line atlas 28 px/m (3.6 cm)
 ## 7. Checks
 
 - typecheck: pass.
-- vitest: 1066 passed, 2 failed. (1) `scorer/test/scorer_v04.test.ts`, the known "748 in a SHA-256" case, waiting for
+- vitest: 1066 passed, 2 failed (the standIn case is being fixed by a frontend agent on its own branch; not touched here). (1) `scorer/test/scorer_v04.test.ts`, the known "748 in a SHA-256" case, waiting for
   Dennis. Hashes containing "748" in shop_se.lightmap.json: 2 of 67 (ad6e6cef..., c59d7837...), the same two as
   before this pass's re-bakes (2 of 63); the new bakes added none and removed none. johnr 1 (unchanged). (2)
   `world/test/standIn.test.ts`, prop.bench.work: this branch's dado-uv2 asset (35d, commit 4a3d2060, not in main)
@@ -324,7 +370,9 @@ Texel density: floor atlas 11.2 px/m (8.9 cm); floor-line atlas 28 px/m (3.6 cm)
    not determined (the measurement on a 15 px pier may be part of it).
 3. bg atlas noise 0.17 after the denoiser at 96 samples (criterion 0.05, about 7 h of bake to meet); instance atlas
    about 0.12 at 256 samples.
-4. First view 4,507,783 B, 7.8 KB over 4.5 MB, from the instance atlas's low file.
+4. First view 4,507,783 B (overage accepted by the lead; webp quality not lowered).
+7. The path-trace scene against the runtime scene below the R004 pin bench (section 5a).
+8. Runtime albedo on the flywheel rack 10 % higher on the branch than on main (section 5a).
 5. R004 floor mid still 1.26 in colour (baked light 1.01): same probe-specular question as item 1.
 6. The diagnosis hooks `floorLineDebug` / `floorLineW` (world.ts diag, `?diag=perf` only) are kept: they cost one
    uniform and were how the binding bug was found.
