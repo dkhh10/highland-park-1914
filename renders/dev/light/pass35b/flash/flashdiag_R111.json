@@ -1,0 +1,138 @@
+{
+ "nearUnblock": [
+  [
+   "env.shop.pipe_hung.20ft#AB2",
+   0.063
+  ]
+ ],
+ "flash": {
+  "pos": [
+   170.79074096679688,
+   42.42665481567383,
+   2.437999963760376
+  ],
+  "I": 2.9811829882102114,
+  "type": "POINT",
+  "radius": 0.15000000596046448,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "soft_falloff": true
+ },
+ "blender": "5.3.0",
+ "samples": 64,
+ "width": 400,
+ "settings": {
+  "light_tree": true,
+  "clamp_direct": 0.0,
+  "clamp_indirect": 4.0,
+  "light_threshold": 0.009999999776482582,
+  "simplify": false,
+  "film_exposure": 1.0,
+  "adaptive": true
+ },
+ "variants": {
+  "base": {
+   "render_s": 14.7,
+   "visible_meshes_obj_flag": 8767,
+   "stats": {
+    "capsule": {
+     "n": 6413,
+     "median R,G,B": [
+      0.9886,
+      0.9886,
+      0.9887
+     ],
+     "p25 R": 0.9871,
+     "p75 R": 0.9899,
+     "mean R": 1.0174
+    },
+    "floor 2-6 m": {
+     "n": 9531,
+     "median R,G,B": [
+      0.9907,
+      0.9908,
+      0.991
+     ],
+     "p25 R": 0.989,
+     "p75 R": 0.9915,
+     "mean R": 0.956
+    },
+    "floor 6-15 m": {
+     "n": 2598,
+     "median R,G,B": [
+      0.9814,
+      0.9814,
+      0.9816
+     ],
+     "p25 R": 0.9524,
+     "p75 R": 0.9861,
+     "mean R": 0.9146
+    },
+    "all lit": {
+     "n": 28577,
+     "median R,G,B": [
+      0.9888,
+      0.9889,
+      0.989
+     ],
+     "p25 R": 0.9801,
+     "p75 R": 0.9912,
+     "mean R": 0.899
+    }
+   }
+  },
+  "nofix": {
+   "render_s": 13.9,
+   "visible_meshes_obj_flag": 8767,
+   "stats": {
+    "capsule": {
+     "n": 6414,
+     "median R,G,B": [
+      0.7349,
+      0.735,
+      0.735
+     ],
+     "p25 R": 0.7081,
+     "p75 R": 0.7597,
+     "mean R": 0.757
+    },
+    "floor 2-6 m": {
+     "n": 9534,
+     "median R,G,B": [
+      0.8068,
+      0.8068,
+      0.807
+     ],
+     "p25 R": 0.784,
+     "p75 R": 0.8283,
+     "mean R": 0.7804
+    },
+    "floor 6-15 m": {
+     "n": 2596,
+     "median R,G,B": [
+      0.8144,
+      0.8146,
+      0.815
+     ],
+     "p25 R": 0.7863,
+     "p75 R": 0.8374,
+     "mean R": 0.7652
+    },
+    "all lit": {
+     "n": 28700,
+     "median R,G,B": [
+      0.7575,
+      0.7574,
+      0.7574
+     ],
+     "p25 R": 0.6959,
+     "p75 R": 0.8063,
+     "mean R": 0.6958
+    }
+   }
+  }
+ }
+}

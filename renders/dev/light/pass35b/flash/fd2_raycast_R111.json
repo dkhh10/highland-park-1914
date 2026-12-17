@@ -1,0 +1,770 @@
+{
+ "(171.93, 43.15, 0.6)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.791,
+    42.427,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.827,
+    42.45,
+    2.378
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.853,
+    42.466,
+    2.338
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "p34.man",
+   "at": [
+    171.787,
+    43.064,
+    0.823
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.p34_man"
+   ],
+   "vis_shadow": false
+  }
+ ],
+ "(171.93, 43.15, 1.0)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.791,
+    42.427,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.835,
+    42.455,
+    2.382
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.868,
+    42.476,
+    2.34
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "p34.man",
+   "at": [
+    171.788,
+    43.064,
+    1.174
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.p34_man"
+   ],
+   "vis_shadow": false
+  }
+ ],
+ "(171.93, 43.15, 1.4)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.791,
+    42.427,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.848,
+    42.463,
+    2.385
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.888,
+    42.489,
+    2.349
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "p34.man",
+   "at": [
+    171.788,
+    43.064,
+    1.526
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.p34_man"
+   ],
+   "vis_shadow": false
+  }
+ ],
+ "(171.63, 42.97, 0.01)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.791,
+    42.427,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.817,
+    42.443,
+    2.362
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  }
+ ],
+ "(172.48, 43.5, 0.01)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.791,
+    42.427,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.831,
+    42.452,
+    2.381
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.86,
+    42.471,
+    2.338
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "p34.man",
+   "at": [
+    171.787,
+    43.064,
+    1.002
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.p34_man"
+   ],
+   "vis_shadow": false
+  },
+  {
+   "obj": "p34.man",
+   "at": [
+    172.063,
+    43.24,
+    0.605
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.p34_man"
+   ],
+   "vis_shadow": false
+  }
+ ],
+ "(173.32, 44.04, 0.01)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.791,
+    42.427,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.846,
+    42.462,
+    2.385
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "env.shop.pipe_hung.20ft#AB2",
+   "at": [
+    170.886,
+    42.488,
+    2.346
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.painted_pipe",
+    "mat.env.steel_dark"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "p34.man",
+   "at": [
+    171.788,
+    43.064,
+    1.48
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.p34_man"
+   ],
+   "vis_shadow": false
+  },
+  {
+   "obj": "p34.man",
+   "at": [
+    172.062,
+    43.24,
+    1.216
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.p34_man"
+   ],
+   "vis_shadow": false
+  },
+  {
+   "obj": "bg.bg.north_piston_bench.01",
+   "at": [
+    172.4,
+    43.456,
+    0.892
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.iron_cast.002",
+    "mat.steel_machined"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.north_piston_bench.01",
+   "at": [
+    172.402,
+    43.457,
+    0.89
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.iron_cast.002",
+    "mat.steel_machined"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bg.bench_flat_lod0.002",
+   "at": [
+    172.403,
+    43.458,
+    0.889
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.001",
+    "mat.mach.sheet_steel.001",
+    "mat.mach.iron_cast.001",
+    "mat.cast_iron_machined_small"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.north_piston_bench.01",
+   "at": [
+    172.406,
+    43.459,
+    0.886
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.iron_cast.002",
+    "mat.steel_machined"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.north_piston_bench.01",
+   "at": [
+    172.407,
+    43.46,
+    0.885
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.iron_cast.002",
+    "mat.steel_machined"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.north_piston_bench.01",
+   "at": [
+    172.411,
+    43.462,
+    0.882
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.iron_cast.002",
+    "mat.steel_machined"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bg.bench_flat_lod0.002",
+   "at": [
+    172.457,
+    43.492,
+    0.837
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.001",
+    "mat.mach.sheet_steel.001",
+    "mat.mach.iron_cast.001",
+    "mat.cast_iron_machined_small"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.bench_stock_nb.01",
+   "at": [
+    172.901,
+    43.776,
+    0.411
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.007",
+    "mat.cast_iron_machined_small.003",
+    "mat.mach.iron_cast.021"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.bench_stock_nb.01",
+   "at": [
+    172.908,
+    43.781,
+    0.404
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.007",
+    "mat.cast_iron_machined_small.003",
+    "mat.mach.iron_cast.021"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.bench_stock_nb.01",
+   "at": [
+    172.985,
+    43.83,
+    0.33
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.007",
+    "mat.cast_iron_machined_small.003",
+    "mat.mach.iron_cast.021"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.bench_stock_nb.01",
+   "at": [
+    172.992,
+    43.834,
+    0.323
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.007",
+    "mat.cast_iron_machined_small.003",
+    "mat.mach.iron_cast.021"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.bench_stock_nb.01",
+   "at": [
+    173.0,
+    43.84,
+    0.315
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.007",
+    "mat.cast_iron_machined_small.003",
+    "mat.mach.iron_cast.021"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.bench_stock_nb.01",
+   "at": [
+    173.026,
+    43.856,
+    0.29
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.007",
+    "mat.cast_iron_machined_small.003",
+    "mat.mach.iron_cast.021"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "bg.bg.bench_stock_nb.01",
+   "at": [
+    173.094,
+    43.899,
+    0.226
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.007",
+    "mat.cast_iron_machined_small.003",
+    "mat.mach.iron_cast.021"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bg.bench_flat_lod0.002",
+   "at": [
+    173.113,
+    43.911,
+    0.207
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.001",
+    "mat.mach.sheet_steel.001",
+    "mat.mach.iron_cast.001",
+    "mat.cast_iron_machined_small"
+   ],
+   "vis_shadow": true
+  }
+ ],
+ "(175.0, 45.12, 0.01)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.792,
+    42.427,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bg.bench_flat_lod0.002",
+   "at": [
+    173.478,
+    44.145,
+    0.889
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.001",
+    "mat.mach.sheet_steel.001",
+    "mat.mach.iron_cast.001",
+    "mat.cast_iron_machined_small"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bg.bench_flat_lod0.002",
+   "at": [
+    173.557,
+    44.196,
+    0.843
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.001",
+    "mat.mach.sheet_steel.001",
+    "mat.mach.iron_cast.001",
+    "mat.cast_iron_machined_small"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bg.bench_flat_lod0.002",
+   "at": [
+    173.572,
+    44.205,
+    0.835
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.mach.oiled_wood.001",
+    "mat.mach.sheet_steel.001",
+    "mat.mach.iron_cast.001",
+    "mat.cast_iron_machined_small"
+   ],
+   "vis_shadow": true
+  }
+ ],
+ "(177.53, 46.74, 0.01)": [
+  {
+   "obj": "haze.floor",
+   "at": [
+    170.792,
+    42.428,
+    2.437
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.fx.haze_floor"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough_lod0.013",
+   "at": [
+    175.999,
+    45.757,
+    0.562
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.001"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough_lod0.013",
+   "at": [
+    176.001,
+    45.759,
+    0.561
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.001"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough.joint_lod0.010",
+   "at": [
+    176.032,
+    45.778,
+    0.55
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.002"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough.joint_lod0.010",
+   "at": [
+    176.038,
+    45.782,
+    0.548
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.002"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough_lod0.014",
+   "at": [
+    176.076,
+    45.806,
+    0.534
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.001"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough_lod0.014",
+   "at": [
+    176.078,
+    45.808,
+    0.533
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.001"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough_lod0.014",
+   "at": [
+    176.256,
+    45.922,
+    0.469
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.001"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "prop.bin.trough_lod0.014",
+   "at": [
+    176.259,
+    45.924,
+    0.468
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.sheet_steel.001"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "mach.magneto.line_b.bay_lod0.008",
+   "at": [
+    176.391,
+    46.008,
+    0.42
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.cast_iron_painted.002",
+    "mat.steel_rolled.010"
+   ],
+   "vis_shadow": true
+  },
+  {
+   "obj": "mach.magneto.line_b.bay_lod0.008",
+   "at": [
+    176.444,
+    46.042,
+    0.401
+   ],
+   "hide_render": false,
+   "mats": [
+    "mat.cast_iron_painted.002",
+    "mat.steel_rolled.010"
+   ],
+   "vis_shadow": true
+  }
+ ]
+}

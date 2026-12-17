@@ -2871,6 +2871,55 @@ def probe_cube_at(pos_m):
     return out
 
 
+# Light pass 35b: the runtime's flash shadow map starts at its camera's near plane (lit.ts flashShadow
+# .shadow.camera.near = 0.3 m), so nothing within 0.3 m of the lamp shadows the runtime's flash. At R111 the
+# pan (pan.height_m 2.438, side_m -0.6) puts the lamp 4-10 cm above a hung pipe (dressing
+# env.shop.pipe_hung.20ft#AB2): the Cycles flash sphere (radius source_m / 2 = 0.15 m) passed through it
+# and the pipe hid about a quarter of the source from everything below (path trace 0.735 of I cos / pi d^2
+# on the proxy man, 0.99 with the scene hidden: light pass 35b flashdiag). The reference mirrors the runtime:
+# an object with any surface within FLASH_SHADOW_NEAR_M of the lamp casts no flash shadow (the whole
+# object: parts of it beyond 0.3 m then cast none either, unlike the runtime).
+FLASH_SHADOW_NEAR_M = 0.3
+FLASH_NEAR_LOG = {}
+FLASH_NEAR_OFF = []
+
+
+def flash_near_unblock(flash_obj, near=FLASH_SHADOW_NEAR_M, active=True):
+    lp = flash_obj.location.copy()
+    dg = bpy.context.evaluated_depsgraph_get()
+    near_objs = []
+    for o in (bpy.context.scene.objects if active else []):
+        if o.type != "MESH" or o.hide_render or o.name.startswith("haze."):
+            continue
+        if any(c.hide_render for c in o.users_collection):
+            continue
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        lo = Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb)))
+        hi = Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb)))
+        q = Vector((min(max(lp.x, lo.x), hi.x), min(max(lp.y, lo.y), hi.y), min(max(lp.z, lo.z), hi.z)))
+        if (q - lp).length > near:
+            continue
+        oe = o.evaluated_get(dg)
+        inv = oe.matrix_world.inverted()
+        ok, loc, _n, _i = oe.closest_point_on_mesh(inv @ lp)
+        if ok and (oe.matrix_world @ loc - lp).length <= near:
+            near_objs.append((o, round((oe.matrix_world @ loc - lp).length, 3)))
+    # Cycles shadow linking (light_linking.blocker_collection, with an exclude-only or an include-all-others
+    # collection) left the R111 flash unchanged in Blender 5.3 on Metal (light pass 35b flashdiag fd3, fd5), so the
+    # object's shadow ray visibility is switched off instead, for this view only. It then casts no shadow from the
+    # sky either: the pipe at R111 is 6 in across under the roof (estimate of that error: not measured).
+    for o in FLASH_NEAR_OFF:
+        if o.name in bpy.data.objects:
+            o.visible_shadow = True
+    FLASH_NEAR_OFF.clear()
+    for o, _d in near_objs:
+        if o.visible_shadow:
+            o.visible_shadow = False
+            FLASH_NEAR_OFF.append(o)
+    FLASH_NEAR_LOG[flash_obj.name] = [(o.name, d) for o, d in near_objs]
+    log(f"flash near-plane mirror: {len(near_objs)} object(s) within {near} m of the lamp cast no flash shadow: {[(o.name, d) for o, d in near_objs]}")
+
+
 def camera_setup(G, cfg, cid, flash_obj):
     """Matched camera and the photographer's flash, defined exactly as the runtime does
     (lit.ts setFlash): strength s lights a subject 3 m away with s x eDay, eDay = pi x mean
@@ -2937,6 +2986,7 @@ def camera_setup(G, cfg, cid, flash_obj):
         flash_obj.rotation_quaternion = n.to_track_quat("-Z", "Y")
     else:
         flash_obj.data.type = "POINT"
+    flash_near_unblock(flash_obj, active=s > 0)   # light pass 35b: the runtime's 0.3 m flash shadow near plane
     if os.environ.get("HP_DIAG_FLASH_SCALE"):
         # light pass 25 diagnosis (render only): flash power multiplier, e.g. 0 for the no-flash term
         flash_obj.data.energy *= float(os.environ["HP_DIAG_FLASH_SCALE"])
@@ -3141,7 +3191,9 @@ def main():
     add_lamps(inst, lamp_coll)
     fd = bpy.data.lights.new("flash", "POINT")
     fd.shadow_soft_size = LIGHT["flash"].get("source_m", 0.16) / 2   # light pass 14 (D073 item 7): tray flame 0.3 m across
-    fd.color = (1.0, 0.97, 0.92)
+    # light pass 35b: white, as the runtime's flash (lit.ts SpotLight 0xffffff). The warm tint was unsourced
+    # (first light pass); no source gives a colour for the flash (S320 p.257: "high actinic power", qualitative)
+    fd.color = (1.0, 1.0, 1.0)
     flash = bpy.data.objects.new("light.flash", fd)
     flash.visible_camera = False
     fd.volume_factor = 0.0     # pass 2: the flash must not light the haze (the photographs show no near-field fog)
