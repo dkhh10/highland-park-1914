@@ -1,0 +1,186 @@
+[
+ {
+  "plate": "R001_A_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 82.9517,
+   "pctOver2": 17.3322,
+   "pctOver5": 11.1446,
+   "pctOver10": 8.7462,
+   "meanAbs": 4.6927,
+   "max": 163,
+   "w": 1600,
+   "h": 1154
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0.0005,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0,
+   "max": 1,
+   "w": 1600,
+   "h": 1154
+  }
+ },
+ {
+  "plate": "R002_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 22.885,
+   "pctOver2": 8.2122,
+   "pctOver5": 4.842,
+   "pctOver10": 2.2184,
+   "meanAbs": 0.8652,
+   "max": 73,
+   "w": 1600,
+   "h": 1978
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0,
+   "max": 0,
+   "w": 1600,
+   "h": 1978
+  }
+ },
+ {
+  "plate": "R003_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 49.5972,
+   "pctOver2": 5.6814,
+   "pctOver5": 1.2888,
+   "pctOver10": 0.5466,
+   "meanAbs": 0.8546,
+   "max": 78,
+   "w": 1600,
+   "h": 856
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0.0008,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0,
+   "max": 1,
+   "w": 1600,
+   "h": 856
+  }
+ },
+ {
+  "plate": "R004_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 98.624,
+   "pctOver2": 87.0035,
+   "pctOver5": 63.5613,
+   "pctOver10": 31.2073,
+   "meanAbs": 11.9414,
+   "max": 108,
+   "w": 1600,
+   "h": 845
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0.0001,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0,
+   "max": 1,
+   "w": 1600,
+   "h": 845
+  }
+ },
+ {
+  "plate": "R108_A_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 34.4667,
+   "pctOver2": 18,
+   "pctOver5": 12.412,
+   "pctOver10": 6.9293,
+   "meanAbs": 2.1149,
+   "max": 88,
+   "w": 1600,
+   "h": 1270
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0.0061,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0.0001,
+   "max": 1,
+   "w": 1600,
+   "h": 1270
+  }
+ },
+ {
+  "plate": "R110_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 68.4232,
+   "pctOver2": 21.8741,
+   "pctOver5": 10.2575,
+   "pctOver10": 3.6281,
+   "meanAbs": 2.2031,
+   "max": 106,
+   "w": 1600,
+   "h": 1057
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0.0005,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0,
+   "max": 1,
+   "w": 1600,
+   "h": 1057
+  }
+ },
+ {
+  "plate": "R111_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 37.2192,
+   "pctOver2": 12.0716,
+   "pctOver5": 5.6248,
+   "pctOver10": 2.1401,
+   "meanAbs": 1.2107,
+   "max": 94,
+   "w": 1600,
+   "h": 1104
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0.0014,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0,
+   "max": 1,
+   "w": 1600,
+   "h": 1104
+  }
+ },
+ {
+  "plate": "R112_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 39.3796,
+   "pctOver2": 16.2972,
+   "pctOver5": 7.7748,
+   "pctOver10": 3.2542,
+   "meanAbs": 1.5265,
+   "max": 83,
+   "w": 1600,
+   "h": 1074
+  },
+  "noiseBeforeVsBefore2": {
+   "pctOver0": 0.001,
+   "pctOver2": 0,
+   "pctOver5": 0,
+   "pctOver10": 0,
+   "meanAbs": 0,
+   "max": 1,
+   "w": 1600,
+   "h": 1074
+  }
+ }
+]

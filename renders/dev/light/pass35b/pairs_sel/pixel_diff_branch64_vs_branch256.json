@@ -1,0 +1,114 @@
+[
+ {
+  "plate": "R001_A_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 39.7247,
+   "pctOver2": 8.9053,
+   "pctOver5": 5.44,
+   "pctOver10": 2.4383,
+   "meanAbs": 1.0944,
+   "max": 57,
+   "w": 1600,
+   "h": 1154
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R002_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 9.3955,
+   "pctOver2": 0.5881,
+   "pctOver5": 0.0086,
+   "pctOver10": 0,
+   "meanAbs": 0.122,
+   "max": 8,
+   "w": 1600,
+   "h": 1978
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R003_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 17.109,
+   "pctOver2": 2.7679,
+   "pctOver5": 0.1038,
+   "pctOver10": 0,
+   "meanAbs": 0.2865,
+   "max": 10,
+   "w": 1600,
+   "h": 856
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R004_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 56.6899,
+   "pctOver2": 11.1117,
+   "pctOver5": 3.4448,
+   "pctOver10": 0.3562,
+   "meanAbs": 1.0688,
+   "max": 20,
+   "w": 1600,
+   "h": 845
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R108_A_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 18.9871,
+   "pctOver2": 2.4585,
+   "pctOver5": 0.054,
+   "pctOver10": 0,
+   "meanAbs": 0.2893,
+   "max": 8,
+   "w": 1600,
+   "h": 1270
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R110_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 4.7188,
+   "pctOver2": 0.3412,
+   "pctOver5": 0.0391,
+   "pctOver10": 0,
+   "meanAbs": 0.0632,
+   "max": 10,
+   "w": 1600,
+   "h": 1057
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R111_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 8.688,
+   "pctOver2": 0.6765,
+   "pctOver5": 0.011,
+   "pctOver10": 0,
+   "meanAbs": 0.1187,
+   "max": 7,
+   "w": 1600,
+   "h": 1104
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R112_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 13.1215,
+   "pctOver2": 1.4258,
+   "pctOver5": 0.0169,
+   "pctOver10": 0,
+   "meanAbs": 0.1908,
+   "max": 7,
+   "w": 1600,
+   "h": 1074
+  },
+  "noiseBeforeVsBefore2": null
+ }
+]
