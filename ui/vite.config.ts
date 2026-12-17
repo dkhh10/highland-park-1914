@@ -10,6 +10,7 @@ import { appendFileSync } from "node:fs";
 import { sourcesPlugin } from "./build/sources_plugin.ts";
 import { bonesPlugin } from "./build/bones_plugin.ts";
 import { backgroundSplitPlugin } from "./build/background_split_plugin.ts";
+import { standInPlugin } from "./build/standin_plugin.ts";
 
 const REPO = resolve(import.meta.dirname, "..");
 
@@ -57,7 +58,7 @@ export default defineConfig({
   base: "./",
   publicDir: false,
   define: { __HP_BUILD_COMMIT__: JSON.stringify(BUILD.commit), __HP_BUILD_DIRTY__: JSON.stringify(BUILD.dirty) },
-  plugins: [sourcesPlugin(resolve(REPO, "docs", "sources.md")), bonesPlugin(resolve(REPO, "assets", "char", "char.worker.anim.json")), backgroundSplitPlugin(resolve(REPO, "world", "layout", "background_se.json")), longLogPlugin()],
+  plugins: [sourcesPlugin(resolve(REPO, "docs", "sources.md")), bonesPlugin(resolve(REPO, "assets", "char", "char.worker.anim.json")), backgroundSplitPlugin(resolve(REPO, "world", "layout", "background_se.json")), standInPlugin(REPO, [resolve(REPO, "world", "layout", "background_se.json"), resolve(REPO, "world", "layout", "dressing_se.json")]), longLogPlugin()],
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   server: { fs: { allow: [REPO] }, host: "127.0.0.1" },
   worker: { format: "es" },

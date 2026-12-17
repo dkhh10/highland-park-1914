@@ -132,7 +132,7 @@ export function loadAsset(id: string, errors: string[]): Promise<LoadedAsset | n
     .then((buf) => Promise.all([loader!.parseAsync(buf, ""), sha256Hex(buf)]).then(([g, h]) => ({ g, bytes: buf.byteLength, h })))
     .then(({ g, bytes, h }) => {
       assetLoadLog.push({ id, ms: performance.now() - t0, bytes });
-      const a = split(id, g.scene as unknown as THREE.Object3D, bytes);
+      const a = splitScene(id, g.scene as unknown as THREE.Object3D, bytes);
       a.sha256 = h;
       return a;
     })
@@ -171,7 +171,12 @@ export function socketKey(nodeName: string, sid: string): string | null {
   return nodeName.startsWith(pre) ? nodeName.slice(pre.length) : null;
 }
 
-function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
+/**
+ * A loaded glTF scene split into what the runtime draws (LOD levels, parts, sockets, spins, fill
+ * parts, pick box); materials go through the binder. Also builds the background and dressing
+ * stand-ins (standIn.ts) from a node tree made to the file's description.
+ */
+export function splitScene(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
   scene.updateMatrixWorld(true);
   // GLTFLoader sanitises node names (PropertyBinding.sanitizeNodeName drops ".", "/", ":", "[", "]"),
   // so "prop.skid.flywheel_socket_slot_00" arrives as "propskidflywheel_socket_slot_00".

@@ -3,7 +3,7 @@
 // (D152 open item c: "bglate" was). No three.js import: unit tests and the UI read it directly.
 
 /** Second-stage downloads that can wait for the first view. A new gate is added here and only here. */
-export const FIRST_VIEW_GATE_KINDS = ["crowd", "bodies", "stages", "fulllm", "dress", "bg", "bglate"] as const;
+export const FIRST_VIEW_GATE_KINDS = ["crowd", "bodies", "stages", "fulllm", "dress", "bg", "bglate", "tex"] as const;
 
 export type FirstViewGateKind = (typeof FIRST_VIEW_GATE_KINDS)[number];
 

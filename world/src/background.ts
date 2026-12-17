@@ -183,7 +183,7 @@ function hash01(s: string): number {
 export async function buildBackground(parent: THREE.Object3D, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }, lit?: Lighting): Promise<BackgroundResult> {
   const v = validateBackground(BACKGROUND);
   if (v.length) gaps.push(`background_se.json: ${v.join("; ")}`);
-  const ids = [...new Set(BACKGROUND.placements.map((p) => p.asset))].filter((id) => !BG_LATE_ASSETS.has(id));
+  const ids = backgroundAssetIds();
   const loaded = await Promise.all(ids.map((id) => loadAsset(id, errors)));
   const A: Record<string, LoadedAsset> = {};
   ids.forEach((id, k) => {
@@ -205,6 +205,20 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     // (World.streamFullLightmaps, the "fulllm" gate; World.startStreaming when the layer is built after that).
     else lit.loadBackgroundLightmap("low");
   }
+  return assembleBackground(parent, A, errors, gaps, initial, lit, bakedOn);
+}
+
+/** Asset ids of the layer drawn from the start (BG_LATE_ASSETS excluded: loadLate() fetches those). */
+export function backgroundAssetIds(): string[] {
+  return [...new Set(BACKGROUND.placements.map((p) => p.asset))].filter((id) => !BG_LATE_ASSETS.has(id));
+}
+
+/**
+ * The layer's sets from loaded assets (synchronous: fe-first-view-5mb builds the same sets from
+ * stand-in assets, standIn.ts, to warm their render states before the first view). `bakedOn`: the
+ * bg atlas belongs to these files (verified by the caller).
+ */
+export function assembleBackground(parent: THREE.Object3D, A: Record<string, LoadedAsset>, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }, lit: Lighting | undefined, bakedOn: boolean): BackgroundResult {
   const bakedOpts: InstanceOpts | null = lit && bakedOn ? { pick: "background", attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "bg") } : null;
   const baked = { placements: 0, probe: 0 };
   const sets: BackgroundResult["sets"] = [];
