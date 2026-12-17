@@ -25,6 +25,12 @@ OUT = os.path.join(REPO, "renders", "dev", "mach")
 
 _cache = {}
 
+# Light pass 36: the units (one per station), the skid stock and the finished-rack fill stand for the
+# simulation's parts, which the live world draws under its `flow` root. A caller that needs the
+# runtime's scene without that root (the path-trace reference against the runtime's bare captures,
+# flow off) sets this False before build(); every other caller keeps them.
+FLOW_PARTS = True
+
 
 def load_asset(aid):
     """Import an asset once; return its lod0 mesh objects (kept hidden as templates)."""
@@ -108,13 +114,15 @@ def build(layout):
     stages = layout["stages"]["afterOp"]
     st_list = layout["stations"]
     ops = list(stages.keys())
+    if not FLOW_PARTS:
+        st_list = []
     # one unit per station, showing the stage after the previous station
     for i, st in enumerate(st_list):
         s = along_ft(st["along"]) * FT
         stage = layout["stages"]["initial"] if i == 0 else stages[ops[i - 1]]
         place(stage, p0 + d * s + Vector((0, 0, H)))
     # stock on the skids (bare), finished units on the racks
-    for pr in layout["props"]:
+    for pr in layout["props"] if FLOW_PARTS else []:
         if pr["asset"] == "prop.skid.flywheel":
             _, socks = load_asset("prop.skid.flywheel")
             for k in range(10):
