@@ -7239,3 +7239,82 @@ clip work, not a tone change for that view. A load race: in 2 of
 world was built (file unchanged; not caused by this pass); goes
 to the next frontend pass. Whether a blind critic still sees one
 lean and one cap family: modest change, round 18 will say.
+
+## D176: haze along the ray merged with its cost fix; the body-file load race closed; K2 answered; the path-trace flash shortfall goes to lighting 35b (2026-12-17)
+
+**What merged.** `fe-haze-cost` (d340dd08), which carries lighting
+pass 35a (c4cd18bb, main merged in at 0cdc6a05) plus the
+frontend's cost fix bd6bbbc6, and `fe-load-race` (f09a4f8d).
+
+**Haze (35a).** The haze source is sampled at 1/4 and 3/4 of the
+view ray from the coarse SH probe (`HAZE_SRC_SAMPLES = 2`). Far
+wall veil against our Cycles path trace (35a's figures): R001
+1.32 → 1.12, R111 1.54 → 1.20, W02 1.57 → 1.26, R004 0.51 → 0.61.
+R004's floor-far ratio got worse, 2.22 → 2.35: recorded, not
+chased (D082).
+
+**Its cost, and why 35a alone was held.** My interleaved run
+(`abc_lead_l35a`, 3 rounds, not quiet: load 8 to 13 from macOS
+indexing): main means 13.13 / 12.82 / 12.80 ms, 35a 14.41 / 14.28
+/ 14.83, medians unchanged. That is over the D171 limit (mean
+≤ 13.5 ms). The frontend found it is about 2 ms of extra GPU per
+frame, which the frame queue shows as pairs of about 27 ms and
+1 to 5 ms frames, so the median hides it. One sample costs
+nothing; the second costs about 2 ms (why: not determined;
+register pressure suspected, not shown). Fix: two extra texels
+per probe, computed once at load, so each sample reads two texels
+instead of three plus three dot products; scalar step weights.
+Interleaved A/C/E (`ace_haze1`, not quiet, load 4.0 to 6.7):
+main 12.76 / 12.91 / 13.56, 35a 14.24 / 14.76 / 14.65, fix 12.82 /
+13.04 / 13.15. The fix is +0.13 ms over main (median of means) and
+under 13.5 ms in every run. Image: fix against 35a at most 1 grey
+level (half-float rounding). I opened the eight pairs against
+main: the expected veil change (R004 far field lighter, R111
+slightly flatter), no artefact. Not measured: WebGL2 and the
+medium and low tiers. The quiet figure is still owed at round 18.
+
+**Load race.** The body files waited for the first-view gate,
+which opens before the first frame is drawn, so `char.worker.b1.glb`
+(2.33 MB) raced the scorer's request-list snapshot (3 of 6
+unthrottled main runs had it in). It also took the four near-man
+textures (701,652 bytes) into main's figure. Now the "bodies" kind
+starts 10 frames after the first frame drawn with the gate open
+(a frame count, not a timer), as D120 and D121 intended.
+First-view bytes, scorer method: unthrottled main 8,334,263 or
+10,662,794; branch 7,632,758 in 6 of 6; at 50 Mbit main 7,632,611,
+branch 7,632,758. Cost: men stay on stand-ins 0.17 to 0.42 s
+longer on a cold load. Risk recorded: the margin depends on the
+scorer's poll timing; slower machines, phone and WebGL2 not
+measured.
+
+**K2 (from D173) answered by 35a.** The 0.85 shirt albedo figure
+was wrong. The runtime shirt albedo is about 0.495, and the clamp
+`clothingAlbedoMax()` is 0.552. Tone and weave multiply after the
+clamp, so 5.5 % of shirt pixels exceed it. There is no lift and no
+double count. No change.
+
+**Path-trace flash shortfall.** 35a found that the Cycles
+reference delivers only 0.75 to 0.82 of its nominal flash. About
+0.92 of that is the flash colour (1.0, 0.97, 0.92) in
+`light_pass.py` against the runtime's white flash; the rest is
+unexplained. This probably explains pass 34's "1.48× runtime"
+ratios. Under D165 the reference must light our scene exactly as
+the runtime does. Lighting 35b finds and fixes the rest before any
+new ratio is quoted.
+
+**Checks on `main` after both merges, mine.** Typecheck 0; vitest
+909 passed, 4 skipped; check 1 82.4 at the fitted pace (60.4
+neutral), check 3 99.7 (1 failure line), check 7 100, leakage 0;
+checks 4 to 6 not run in this scratch run; tour hash 5e1760b2…5d557e04
+unchanged. The agent's: check:ui 13/13 on both branches,
+check:warm-hidden passes. Snapshot 83 taken. Progress thumbnails
+now 5.94 MB against the 6.0 MB budget: the next snapshot will need
+the thumbnail settings again.
+
+**Environment pass dado-uv2 is not merged alone.** Facing rule
+holds on all 119 assets, but 54 bake hashes go stale and the
+plant would draw probe-lit. It merges together with lighting 35b's
+re-bake, after the eight plate pairs and the density crops. Its
+two unmet orders, lod0 density below 0.85 × main on 34 assets and
++9.04 % bytes, are judged on 35b's renders and on the first-view
+bytes, not on the metric alone.
