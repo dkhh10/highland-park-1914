@@ -209,16 +209,66 @@ export const FAR_PREFIX = "far.";
  * `envParent`, mach.* and prop.* under `machParent` (world_scene.md §5 classes). Missing assets
  * are reported in `errors` and skipped; the rest is drawn.
  */
-export async function buildDressing(envParent: THREE.Object3D, machParent: THREE.Object3D, errors: string[], gaps?: string[]): Promise<DressingResult> {
-  const v = validateDressing(dressingRaw);
-  if (v.length) gaps?.push(`dressing_se.json: ${v.join("; ")}`);
-  const ds = expandDressing(loadPlant(plantRaw), dressingRaw as unknown as DressingRules);
-  const ids = [...new Set((["AB", "A", "B"] as const).flatMap((t) => Object.keys(ds.byState[t])))];
+export async function buildDressing(envParent: THREE.Object3D, machParent: THREE.Object3D, errors: string[], gaps?: string[], part: DressingPart = "all"): Promise<DressingResult> {
+  if (part !== "floor") {
+    const v = validateDressing(dressingRaw);
+    if (v.length) gaps?.push(`dressing_se.json: ${v.join("; ")}`);
+  }
+  const ids = dressingAssetIds(part);
   const loaded = await Promise.all(ids.map((id) => loadAsset(id, errors)));
   const A: Record<string, LoadedAsset> = {};
   ids.forEach((id, k) => {
     if (loaded[k]) A[id] = loaded[k]!;
   });
+  return assembleDressing(envParent, machParent, A, gaps, part);
+}
+
+/**
+ * fe-first-view-5mb: the dressing in two parts. "hung": assets whose geometry starts at least
+ * HUNG_MIN_Y_M above the floor (manifest bbox_m): the line shafting, countershafts, belts, pipe
+ * runs, ducts, cords and screens hung from the roof, which the opening view looks through over
+ * the line, loaded with the first view as before. "floor": the machines, benches, racks, work in
+ * progress, barrels and crates standing on the floor around the line, loaded after it (gate
+ * "dress"). "all": both, as one build (the gate off).
+ */
+export type DressingPart = "all" | "hung" | "floor";
+export const HUNG_MIN_Y_M = 1.0;
+export function dressingPartOf(id: string): "hung" | "floor" {
+  const b = MANIFEST_BY_ID[id]?.bbox_m;
+  const minY = !b ? NaN : Array.isArray(b) ? b[1] : b.min[1];
+  return minY >= HUNG_MIN_Y_M ? "hung" : "floor";
+}
+const inPart = (id: string, part: DressingPart) => part === "all" || dressingPartOf(id) === part;
+
+/** The dressing as one result from its parts (each part's sets keep their own state). */
+export function mergeDressing(parts: DressingResult[]): DressingResult {
+  return {
+    sets: parts.flatMap((p) => p.sets),
+    instances: { AB: parts.reduce((n, p) => n + p.instances.AB, 0), A: parts.reduce((n, p) => n + p.instances.A, 0), B: parts.reduce((n, p) => n + p.instances.B, 0) },
+    farInstances: parts.reduce((n, p) => n + p.farInstances, 0),
+    setState: (s) => parts.forEach((p) => p.setState(s)),
+    setLowTier: (l) => parts.forEach((p) => p.setLowTier(l)),
+    setVisible: (v) => parts.forEach((p) => p.setVisible(v)),
+  };
+}
+
+let expanded: ReturnType<typeof expandDressing> | null = null;
+function dressingExpanded(): ReturnType<typeof expandDressing> {
+  return (expanded ??= expandDressing(loadPlant(plantRaw), dressingRaw as unknown as DressingRules));
+}
+
+/** Asset ids the dressing places (of one part). */
+export function dressingAssetIds(part: DressingPart = "all"): string[] {
+  const ds = dressingExpanded();
+  return [...new Set((["AB", "A", "B"] as const).flatMap((t) => Object.keys(ds.byState[t])))].filter((id) => inPart(id, part));
+}
+
+/**
+ * The dressing's sets from loaded assets (synchronous: fe-first-view-5mb builds the same sets from
+ * stand-in assets, standIn.ts, to warm their render states before the first view).
+ */
+export function assembleDressing(envParent: THREE.Object3D, machParent: THREE.Object3D, A: Record<string, LoadedAsset>, gaps?: string[], part: DressingPart = "all"): DressingResult {
+  const ds = dressingExpanded();
   const out: DressingResult["sets"] = [];
   const count: DressingResult["instances"] = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
@@ -227,13 +277,14 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
   const farLeft = new Map<string, number>();
   const keyOf = (tag: string, id: string, i: { X: number; Y: number; Z: number; rotZ: number }) => `${tag}|${id}|${i.X.toFixed(4)}|${i.Y.toFixed(4)}|${i.Z.toFixed(4)}|${i.rotZ}`;
   for (const p of (dressingRaw as unknown as DressingRules).placements)
-    if (p.id.startsWith(FAR_PREFIX)) {
+    if (p.id.startsWith(FAR_PREFIX) && inPart(p.asset, part)) {
       const k = keyOf(p.state, p.asset, { ...p.at, rotZ: p.rotZ });
       farLeft.set(k, (farLeft.get(k) ?? 0) + 1);
     }
   let farN = 0;
   for (const tag of ["AB", "A", "B"] as const) {
     for (const [id, list] of Object.entries(ds.byState[tag])) {
+      if (!inPart(id, part)) continue;
       const a = A[id];
       if (!a) {
         gaps?.push(`dressing asset ${id} missing (${list.length} placements not drawn)`);

@@ -7501,3 +7501,48 @@ also still Dennis's.
    texel's sample must lie on its own face), then re-bake.
 4. All merge together (env + 35b + 35c + 35d + 35e) after the eight
    pairs, the crops and Dennis's leakage ruling.
+
+## D181: first view 7.64 → 4.31 MB; the load guard reads the load (2026-12-17)
+
+**Merged** `fe-first-view-5mb` (D120 ruling 3). What the opening
+frame does not need now starts 10 frames after the first drawn frame,
+the D176 rule: the background layer, the floor dressing (machines,
+benches, racks, stock; the hung dressing, i.e. shafting, belts, pipes,
+stays) and the normal and ORM maps of tiling materials (a 4×4 mean
+colour until they arrive, `world/materials/tex_means.json`). Render
+states are warmed before the first view on stand-ins built from a
+build-time table of each file (`world/src/standIn.ts`,
+`ui/build/standin_plugin.ts`), so no node builds move into visible
+frames.
+
+**Measured by the agent (scorer request-list method, busy machine,
+3 interleaved runs each).** First-view bytes 7,637,074 → 4,313,099
+(requests 180 → 92). At 50 Mbit the bytes need 690 ms on the wire;
+world-built 995 to 1013 ms: consistent 3 of 3 (main 0 of 3). World
+built did not move. Whole load +7,858 bytes; full load ends about
+0.5 s later at 50 Mbit. Node builds after ready: 2 in all 19 runs
+(same as main); a dispose-order bug giving 22 builds was found and
+fixed on the branch. Draw lists after full load identical (182
+entries, 407 calls): no D171 frame check needed.
+
+**Seen by me.** The eight plate pairs after full load: identical (0 %
+of pixels over 10 levels, max 1 level). The first view: the same
+view with the shafting overhead; the floor machines and benches in
+the background arrive a few seconds later, leaving their floor stains
+visible for that moment. Accepted: the checklist asks for the
+download to stream progressively.
+
+**My merge error, fixed.** `ui/build/standin_plugin.ts` sits under a
+git-ignored path and was never committed (the other ui/build plugins
+are force-added); typecheck on main failed after the first merge. The
+file was force-added unchanged on the branch and merged again
+(7fb76de7). Lesson for briefs: run typecheck from a clean clone of
+the branch, or `git status --ignored`, before hand-back.
+
+**Checks on main, mine:** typecheck 0; vitest 926 passed, 4
+skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged. The agent's: check:ui 13/13;
+check:photo fails only on R108's stale reference.
+
+**Not determined:** when each normal/ORM map arrives; the margin
+(about 300 ms) on a quiet machine. QA round 18 will read check 6.

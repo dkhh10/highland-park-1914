@@ -1880,3 +1880,11 @@ D138; scorer proposals (D160, D170, D171 lists); push.
 - QA round 18 cannot start: swap 2.4 GB, load 5 to 6 from macOS corespotlightd and mediaanalysisd (not ours). It needs a quiet machine; a reboot would clear the swap.
 - Running: lighting 35d (Opus) on `light-pass35d` from 35c.
 - Waiting on Dennis: the leakage-scan ruling (allowlist the SHA-256 lines, or hex letters count as neighbours in the scanner). The re-bake stays off main until then.
+
+### Lead, 2026-12-17 evening: 35d held for one seam line; 35e and frontend first-view running
+
+- Lighting 35d handed back (Opus, about 323k by the harness). Adaptive sampling was on in every Cycles bake; now off (D180). Tarpaulin fixed (smooth canvas normals, geometry identical; I looked). R004 ceiling lightmap now 1.03 of the path trace; the rest is a runtime albedo excess of about 1.27×. Sash dado now right. Near floor: the bake leaves out the line hardware, which removes 46 % of the near-floor light at R111 and R001. First-view bytes +249 KB on main. vitest 1 fail (the leakage false positive). **Held:** a thin bright line down the east-wall pier at the seam between two bay instances (I saw it).
+- Running: lighting 35e (Opus, `light-pass35e`): pier seam, near floor baked per state, floor/shell/background re-baked without adaptive sampling. Frontend (Opus, `fe-first-view-5mb`): first-view bytes to 4.5 MB or less, so the check 6 load guard can read the load (D120 ruling 3).
+- Worktrees light-pass35b and light-pass35c removed (branches kept; both are inside 35d).
+- Waiting on Dennis: the leakage-scan ruling; downloads D1 to D7 (check 4 needs 20 reference photos, has 8); a reboot before QA round 18 (swap 2.4 GB).
+- Merged `fe-first-view-5mb` (D181): first view 7.64 → 4.31 MB, load guard consistent 3 of 3. Frontend run: Opus, about 202k by the harness (agent's estimate 600k). On main: tsc 0, vitest 926/4, check 1 82.4, 3 99.7, 7 100, leakage 0, tour hash unchanged. No snapshot: the fixed views are identical.
