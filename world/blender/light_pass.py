@@ -88,6 +88,8 @@ ARG_CLAMP = ARGS[ARGS.index("--clamp-indirect") + 1] if "--clamp-indirect" in AR
 ARG_PROBE_SPP = int(ARGS[ARGS.index("--probe-samples") + 1]) if "--probe-samples" in ARGS else None
 # light pass 35d: diagnosis only, the diffuse samples of an inst / inst@<state> part (noise study); a shipped bake uses bakeSettings.samples
 ARG_INST_SPP = int(ARGS[ARGS.index("--inst-spp") + 1]) if "--inst-spp" in ARGS else None
+# light pass 35e: diagnosis only, the diffuse samples of a floor / floorline@<state> part (texel-noise study)
+ARG_FLOOR_SPP = int(ARGS[ARGS.index("--floor-spp") + 1]) if "--floor-spp" in ARGS else None
 assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE or PROBE_STATE in ("A", "B") or FLOORLINE_STATE in ("A", "B"), f"unknown bake part {PART}"
 FT = 0.3048
 
@@ -2694,14 +2696,15 @@ def bake_floor_line(st, scene_objs, lines, dress, tagged):
     if st in tagged:
         tagged[st].hide_render = False
     name = f"floorLine_{st}"
-    res = bake_group(name, [o], W, H, BS["samples"]["floor"])
+    spp = ARG_FLOOR_SPP or BS["samples"].get("floorLine", BS["samples"]["floor"])
+    res = bake_group(name, [o], W, H, spp)
     if os.environ.get("HP_KEEP_RAW"):
         np.savez(os.path.join(SRC_LIGHT, f"raw_floorline@{st}.npz"), **{k: v for k, v in res.items() if k in ("DIFFUSE", "AO")})
     cov = res["DIFFUSE"][..., 3] > 0.5
     log(f"floor line {st}: {W}x{H}, coverage {cov.mean():.3f}")
     rng_, stats = encode_lightmap(name, res)
     del res
-    a = {"file": f"assets/light/shop_se.{name}.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats, "samples": BS["samples"]["floor"],
+    a = {"file": f"assets/light/shop_se.{name}.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats, "samples": spp,
          "planar": {"X0_ft": X0, "Y0_ft": Y0, "W_ft": X1 - X0, "H_ft": Y1 - Y0,
                     "uv": "u = (X - X0) / W, v = (Y - Y0) / H with the texture's flipY = true, as the floor atlas"}}
     rec = {"states": {st: name},
@@ -2729,7 +2732,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
     t = time.time()
     if part in ("floor", "shell", "inst"):
         if part == "floor":
-            objs, W, H, spp = [scene_objs["shell"]["floor"]], int(fl["px"][0] * BAKE_SCALE), int(fl["px"][1] * BAKE_SCALE), BS["samples"]["floor"]
+            objs, W, H, spp = [scene_objs["shell"]["floor"]], int(fl["px"][0] * BAKE_SCALE), int(fl["px"][1] * BAKE_SCALE), ARG_FLOOR_SPP or BS["samples"]["floor"]
         elif part == "shell":
             objs, W, H, spp = [scene_objs["shell"]["rest"]], int(BS["atlases"]["shell"]["px"][0] * BAKE_SCALE), int(BS["atlases"]["shell"]["px"][1] * BAKE_SCALE), BS["samples"]["shell"]
         else:
