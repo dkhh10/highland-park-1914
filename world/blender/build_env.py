@@ -97,6 +97,18 @@ LM_BORROW_SHIFT_M = (0.05, 0.1, 0.15, 0.2)   # in-plane shifts tried when the sp
 # borders), 'all' (every part cut along cluster borders).
 LM_CLUSTER_DEG = 15.0
 LM_GAP_SAME_PX = 0
+# Light pass 35c: same facing is not the same light. The 10 purlins of env.shop.sawtooth_tile face one way
+# (one cluster), but a single-instance bake (no atlas, no blur) gives the one under the glazing 0.26
+# (E/pi) and the shaded ones 0.006 to 0.035, which close-up renders confirm (0.018 and 0.023 where the
+# bake gives 0.016 and 0.025). Packed as strips 0.4 to 0.7 texels tall, most owned no texel centre of
+# their own and read the texels of their neighbours in the block; the bake's Gaussian then mixed the
+# rest (light_pass.py surface_weights_blur). The purlins R004 sees read 3 to 5 times the path trace.
+# An island of the shop instance atlas is now at least LM_MIN_THICK_PX baked texels across its short
+# side: it is stretched across that side only (anisotropic texel density there), so it owns a row of
+# texel centres. Only the shop instance atlas (where it was measured): the shell, background and John R
+# layouts are unchanged. Cost in packed density (px/m, lod0): sawtooth_tile 3.28 -> 2.05, girder 3.84
+# -> 2.05, craneway.bay 3.66 -> 3.05, bay_2storey 3.72 -> 3.65, bay_4storey unchanged (3.71).
+LM_MIN_THICK_PX = 1.0
 LM_SPLIT_MAX_CLUSTERS = 8
 LM_SPLIT_MODES = ("none", "box", "all", "none+refine", "box+refine", "all+refine")
 LM_SQUEEZE_MIN = 0.25   # an island longer than the atlas keeps at least this share of its length
@@ -989,6 +1001,8 @@ def _lightmap_pack_mode(ob, px, exclude_floor=False, strict_overlap=True, split=
         return shape_of[k]
 
     U = px - 2 * edge
+    # light pass 35c: the least short side of an island of the shop instance atlas (layout texels)
+    min_thick = LM_MIN_THICK_PX / bake_scale if inst_atlas else 0.0
     sq = []   # length factor per kept island of the last pack() (1 = true metres)
     legacy_fit = [False]   # whether part 2's layout alone fitted at any density in the last pack()
 
@@ -1010,7 +1024,7 @@ def _lightmap_pack_mode(ob, px, exclude_floor=False, strict_overlap=True, split=
             lo_t, hi_t, found = lo_best, hi0, None
             for _ in range(30 if vi == 0 else 16):
                 t = (lo_t + hi_t) / 2
-                pos = _pack_grouped([(min(s_[2] * t, U), s_[3] * t) for s_ in shapes], tg, ky, U, LM_GAP_SAME_PX, gap,
+                pos = _pack_grouped([(min(s_[2] * t, U), max(s_[3] * t, min_thick)) for s_ in shapes], tg, ky, U, LM_GAP_SAME_PX, gap,
                                     gap_small if var[1] else None, LM_GAP_SMALL_SIDE_PX / bake_scale, strategy=var[0], legacy=vi == 0)
                 if pos is None:
                     hi_t = t
@@ -1027,7 +1041,7 @@ def _lightmap_pack_mode(ob, px, exclude_floor=False, strict_overlap=True, split=
         # layout is moved to 0 and scaled up uniformly (positions and density; gaps grow, never shrink)
         # to fill U. Not when an island is squeezed (it already spans U).
         if best is not None and inst_atlas and all(s_[2] * lo_t <= U for s_ in shapes):
-            ext = [(x, y, x + s_[2] * lo_t, y + s_[3] * lo_t) for (x, y), s_ in zip(best, shapes)]
+            ext = [(x, y, x + s_[2] * lo_t, y + max(s_[3] * lo_t, min_thick)) for (x, y), s_ in zip(best, shapes)]
             ax, ay = min(e[0] for e in ext), min(e[1] for e in ext)
             span = max(max(e[2] for e in ext) - ax, max(e[3] for e in ext) - ay)
             f_ = U / span if span > 1e-9 else 1.0
@@ -1343,7 +1357,8 @@ def _lightmap_pack_mode(ob, px, exclude_floor=False, strict_overlap=True, split=
         uv = uv0.copy()
         for k, (x, y), f_ in zip(keep, best, sqs):
             lis, q, w, h = shape(k)
-            uv[lis] = (np.array([edge + x, edge + y]) + q * np.array([t * f_, t])) / px
+            # light pass 35c: a thin island is stretched across its short side to min_thick (layout texels)
+            uv[lis] = (np.array([edge + x, edge + y]) + q * np.array([t * f_, max(t, min_thick / max(h, 1e-9))])) / px
         ks = set(keep)
         kept_faces = sorted(i for k in keep for i in islands[k])
         kept_set = set(kept_faces)

@@ -227,6 +227,16 @@ def texels_for(a, t):
     return ia["texelsPerInstance"][a]
 
 
+# Light pass 35c: the tarpaulin band's canvas is flat-shaded (build_env sets use_smooth False on every
+# face; lod0 has 130 of 138 positions with more than one normal). With the facing-rule UV2 (35b) every
+# facet owns its texels, so the bake shows each facet's own cosine as a tone step between islands
+# (R001). The canvas stands for a draped cloth: its bake reads normals interpolated across folds under
+# BAKE_SMOOTH_DEG (sharper edges stay hard). Bake only; the asset keeps its normals (D087). The asset's
+# own normals (smooth canvas in build_env) are the lasting fix, for the environment builder.
+BAKE_SMOOTH_ASSETS = {"env.shop.tarpaulin_band"}
+BAKE_SMOOTH_DEG = 40.0
+
+
 def join(objs, name):
     with bpy.context.temp_override(active_object=objs[0], object=objs[0], selected_objects=objs, selected_editable_objects=objs):
         bpy.ops.object.join()
@@ -297,6 +307,11 @@ def realize_baked(inst, coll, tagged, only_state=None):
                 continue
             objs_by_asset[key] = join(group, f"bake.{key}")
             objs_by_asset[key].data.uv_layers.active = objs_by_asset[key].data.uv_layers["LMAtlas"]
+            if a in BAKE_SMOOTH_ASSETS:
+                me_ = objs_by_asset[key].data
+                me_.set_sharp_from_angle(angle=math.radians(BAKE_SMOOTH_DEG))
+                me_.shade_smooth(keep_sharp_edges=True)
+                log(f"bake normals of {key}: smooth below {BAKE_SMOOTH_DEG} deg (light pass 35c)")
         log(f"realized {a}: {len(objs)} instances" + "".join(f", {len(g)} in state {s} only" for s, g in sorted(per_state.items())))
     return objs_by_asset, st_gltf, (W, H)
 
@@ -1790,11 +1805,62 @@ def gblur(a, sigma, axes=(0, 1)):
     return out
 
 
-def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4):
+# Light pass 35c: the instance atlas's denoiser mixes only texels of the same surface. The facing-rule
+# UV2 (35b) packs the islands of one facing cluster side by side (LM_GAP_SAME_PX 0), so a texel's
+# neighbour in the atlas may be a surface far away in the world: the purlin under the glazing (0.26,
+# E/pi) beside the shaded purlins (0.006 to 0.03), or a wall's outside face beside its inside face.
+# The coverage-masked Gaussian (sigma 1.2, radius 4 texels) carried their light across: the purlins
+# R004 sees read 3 to 5 times the path trace (docs/research/light_pass35c.md). With the world position
+# and normal of every texel (baked as POSITION and NORMAL, one sample each), a neighbour counts only if
+# it faces within ~25 deg (LM_BILATERAL_COS) and lies within LM_BILATERAL_REACH x its pixel distance x
+# the texel's own size in metres (its nearest covered same-facing 4-neighbour) of the texel.
+LM_BILATERAL_COS = 0.9
+LM_BILATERAL_REACH = 1.5
+
+
+def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2):
+    """Masked Gaussian of each array in vals (H x W x C), over neighbours on the same surface only."""
+    H, W = cov.shape
+    r = max(1, int(math.ceil(3 * sigma)))
+    n = nrm * 2.0 - 1.0
+    n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
+    BIG = np.float32(1e9)
+    s0 = np.full((H, W), BIG, np.float32)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        ps = np.roll(np.roll(pos, dy, 0), dx, 1)
+        ok = np.roll(np.roll(cov, dy, 0), dx, 1) & ((np.roll(np.roll(n, dy, 0), dx, 1) * n).sum(-1) > LM_BILATERAL_COS)
+        d = np.linalg.norm(ps - pos, axis=-1)
+        s0 = np.where(ok & (d < s0), d, s0)
+    s0 = np.where(s0 >= BIG, 0.0, s0).astype(np.float32)
+    num = [np.zeros_like(v) for v in vals]
+    den = np.zeros((H, W), np.float32)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            g = math.exp(-0.5 * (dy * dy + dx * dx) / (sigma * sigma))
+            if g < 1e-3:
+                continue
+            sh = lambda a: np.roll(np.roll(a, dy, 0), dx, 1)
+            if dy == 0 and dx == 0:
+                ok = cov
+            else:
+                reach = LM_BILATERAL_REACH * s0 * math.hypot(dy, dx) + 1e-4
+                ok = sh(cov) & ((sh(n) * n).sum(-1) > LM_BILATERAL_COS) & (np.linalg.norm(sh(pos) - pos, axis=-1) <= reach)
+            w = ok.astype(np.float32) * np.float32(g)
+            den += w
+            for k, v in enumerate(vals):
+                num[k] += sh(v) * w[..., None]
+    return [np.where(cov[..., None], nu / np.maximum(den, 1e-6)[..., None], 0).astype(np.float32) for nu in num]
+
+
+def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None):
+    """surf: (pos, nrm) of every texel (light pass 35c): the blur keeps to each texel's own surface."""
     m = cov[..., None].astype(np.float32)
-    num = gblur(rgb * m, sigma)
-    den = gblur(m, sigma)
-    out = np.where(m > 0, num / np.maximum(den, 1e-6), 0)
+    if surf is not None:
+        out = surface_weights_blur([rgb], cov, surf[0], surf[1], sigma)[0]
+    else:
+        num = gblur(rgb * m, sigma)
+        den = gblur(m, sigma)
+        out = np.where(m > 0, num / np.maximum(den, 1e-6), 0)
     filled = cov.copy()
     for _ in range(dilate):
         acc = np.zeros_like(out)
@@ -1824,10 +1890,12 @@ def set_bake_target(objs, img):
             nt.nodes.active = node
 
 
-def bake_group(name, objs, W, H, samples):
+def bake_group(name, objs, W, H, samples, surface=False):
+    """surface (light pass 35c): also bake POSITION and NORMAL (object space, one sample; RGB only)
+    for the surface-aware denoiser (surface_weights_blur)."""
     sc = bpy.context.scene
     out = {}
-    for kind in ("DIFFUSE", "AO"):
+    for kind in ("DIFFUSE", "AO") + (("POSITION", "NORMAL") if surface else ()):
         img = bpy.data.images.new(f"lm.{name}.{kind}", W, H, alpha=True, float_buffer=True)
         img.generated_color = (0, 0, 0, 0)
         set_bake_target(objs, img)
@@ -1836,8 +1904,9 @@ def bake_group(name, objs, W, H, samples):
         for o in objs:
             o.select_set(True)
         bpy.context.view_layer.objects.active = objs[0]
-        sc.cycles.samples = samples if kind == "DIFFUSE" else BS["samples"]["ao"]
+        sc.cycles.samples = samples if kind == "DIFFUSE" else (1 if kind in ("POSITION", "NORMAL") else BS["samples"]["ao"])
         bk = sc.render.bake
+        bk.normal_space = "OBJECT"
         bk.use_pass_direct = True
         bk.use_pass_indirect = True
         bk.use_pass_color = False
@@ -1850,7 +1919,9 @@ def bake_group(name, objs, W, H, samples):
         a = np.empty(W * H * 4, np.float32)
         img.pixels.foreach_get(a)
         out[kind] = a.reshape(H, W, 4)          # row 0 = bottom
-        log(f"bake {name} {kind} {W}x{H} {samples if kind == 'DIFFUSE' else BS['samples']['ao']} spp: {time.time() - t:.0f}s")
+        if kind in ("POSITION", "NORMAL"):
+            out[kind] = np.ascontiguousarray(out[kind][..., :3])
+        log(f"bake {name} {kind} {W}x{H} {sc.cycles.samples} spp: {time.time() - t:.0f}s")
         bpy.data.images.remove(img)
     return out
 
@@ -1858,8 +1929,11 @@ def bake_group(name, objs, W, H, samples):
 def encode_lightmap(name, res, cov_from="DIFFUSE"):
     d, ao = res["DIFFUSE"], res["AO"]
     cov = d[..., 3] > 0.5
-    rgb = denoise_and_dilate(d[..., :3], cov)
-    aoc = denoise_and_dilate(ao[..., :1], ao[..., 3] > 0.5)[..., 0]
+    surf = (res["POSITION"], res["NORMAL"]) if "POSITION" in res else None
+    rgb = denoise_and_dilate(d[..., :3], cov, surf=surf)
+    aoc = denoise_and_dilate(ao[..., :1], ao[..., 3] > 0.5, surf=surf)[..., 0]
+    if surf is not None:
+        log("lightmap {}: surface-aware denoiser (light pass 35c)".format(name))
     vals = rgb[cov].max(axis=1) if cov.any() else np.array([1.0])
     rng_ = float(np.percentile(vals, 99.9) * 1.1) if vals.size else 1.0
     enc = np.clip(rgb / rng_, 0, 1) ** (1 / 2.2)
@@ -2467,7 +2541,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             objs, W, H, spp = [scene_objs["shell"]["rest"]], int(BS["atlases"]["shell"]["px"][0] * BAKE_SCALE), int(BS["atlases"]["shell"]["px"][1] * BAKE_SCALE), BS["samples"]["shell"]
         else:
             objs, (W, H), spp = [o for k, o in scene_objs["baked"].items() if "@" not in k], inst_px, BS["samples"]["instances"]
-        res = bake_group(part, objs, W, H, spp)
+        res = bake_group(part, objs, W, H, spp, surface=part == "inst")
         if part == "inst":
             # bake 15 (D062 item 1): the per-state rects are baked by their own processes
             # (inst@<state>, before this one); this process writes the raw AB result and stops;
@@ -2518,7 +2592,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         tagged[s].hide_render = False
         if s in (dress or {}):
             dress[s].hide_render = False
-        r2 = bake_group(part, tobj, W, H, BS["samples"]["instances"])
+        r2 = bake_group(part, tobj, W, H, BS["samples"]["instances"], surface=True)
         nz = np.zeros((H, W), bool)
         for kind in r2:
             nz |= np.any(r2[kind] != 0, axis=-1)
@@ -2585,7 +2659,7 @@ def inst_encode():
     frag = json.load(open(fp))
     assert frag["atlases"]["inst"].get("encodedBy") == "instenc", "part_inst.json is not from an unencoded inst run"
     W, H = frag["atlases"]["inst"]["px"]
-    res = {kind: np.load(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy")) for kind in ("DIFFUSE", "AO")}
+    res = {kind: np.load(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy")) for kind in ("DIFFUSE", "AO", "POSITION", "NORMAL")}
     log_mem("instenc AB result loaded")
     states = frag.pop("instStates", [])
     for s in states:
@@ -2607,7 +2681,7 @@ def inst_encode():
     a.update({"range": round(rng_, 6), "stats": stats})
     frag["timings_s"]["instenc"] = round(time.time() - t, 1)
     json.dump(frag, open(fp, "w"), separators=(",", ":"))
-    for kind in ("DIFFUSE", "AO"):
+    for kind in ("DIFFUSE", "AO", "POSITION", "NORMAL"):
         os.remove(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy"))
     for s in states:
         os.remove(os.path.join(SRC_LIGHT, f"inst_state_{s}.npz"))
