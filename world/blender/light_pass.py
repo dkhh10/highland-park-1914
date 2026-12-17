@@ -309,8 +309,8 @@ def realize_baked(inst, coll, tagged, only_state=None):
             objs_by_asset[key].data.uv_layers.active = objs_by_asset[key].data.uv_layers["LMAtlas"]
             if a in BAKE_SMOOTH_ASSETS:
                 me_ = objs_by_asset[key].data
+                me_.shade_smooth()
                 me_.set_sharp_from_angle(angle=math.radians(BAKE_SMOOTH_DEG))
-                me_.shade_smooth(keep_sharp_edges=True)
                 log(f"bake normals of {key}: smooth below {BAKE_SMOOTH_DEG} deg (light pass 35c)")
         log(f"realized {a}: {len(objs)} instances" + "".join(f", {len(g)} in state {s} only" for s, g in sorted(per_state.items())))
     return objs_by_asset, st_gltf, (W, H)
