@@ -1,0 +1,1 @@
+{"url":"http://127.0.0.1:5600/?state=B&slice=magneto&seed=1","mbit":50,"transferredBytesAtBuilt":7632611,"requestsAtBuilt":180,"bodiesInListAtBuilt":[],"gateOpenedMs":2759,"readyMs":2760,"firstFrameMs":2769,"builtMs":820,"snapPageMs":2782,"bodyResources":[{"file":"char.worker.b1.bones-C7NnC5PI.hpz","startMs":2760,"endMs":3463}]}

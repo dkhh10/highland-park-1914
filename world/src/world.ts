@@ -1206,11 +1206,34 @@ export class World {
   /** Navigation ms at which the gate opened (null while closed); sceneInfo().warm.gateOpenedMs. */
   private gateOpenedMs: number | null = null;
 
-  /** Runs `fn` now, or once the first view is shown when `kind` is held back. */
+  /**
+   * Runs `fn` now, or once the first view is shown when `kind` is held back. fe-load-race: the
+   * worker body files ("bodies") wait longer than the other kinds: until the first view has been
+   * drawn and FIRST_VIEW_SETTLE_FRAMES more frames after it (see shownWaiters).
+   */
   private afterFirstView(kind: FirstViewGateKind, fn: () => void): void {
-    if (this.firstViewGateOpen || World.preShowOff || World.warmOff || !World.firstViewGate.has(kind)) fn();
+    if (World.preShowOff || World.warmOff || !World.firstViewGate.has(kind)) fn();
+    else if (kind === "bodies") {
+      if (this.framesSinceGate > World.FIRST_VIEW_SETTLE_FRAMES) fn();
+      else this.shownWaiters.push(fn);
+    } else if (this.firstViewGateOpen) fn();
     else this.firstViewWaiters.push(fn);
   }
+
+  /**
+   * fe-load-race (docs/research/fe_load_race.md): the gate opens when pre-show ends, which is
+   * before the loading box closes and before the first view's frame is drawn. The body files
+   * (2.3 MB for the first, the largest second-stage download) were requested at that moment, so on
+   * a fast line they sometimes finished before the first view was counted as shown (the scorer's
+   * request list at first view held char.worker.b1.glb in 4 of 5 unthrottled runs). The first view
+   * needs none of them (the men are warmed on stand-ins, D121 ruling 2), so they now start after the
+   * first frame drawn with the gate open plus this many frames: a fixed point in the frame
+   * sequence, not a timer, and one body's delay of a few frames.
+   */
+  static readonly FIRST_VIEW_SETTLE_FRAMES = 10;
+  /** Frames rendered with the gate already open (0 while closed); see FIRST_VIEW_SETTLE_FRAMES. */
+  private framesSinceGate = 0;
+  private readonly shownWaiters: (() => void)[] = [];
 
   private openFirstViewGate(): void {
     if (this.firstViewGateOpen) return;
@@ -2664,6 +2687,12 @@ export class World {
       prof.add("warm.frame", 1);
     }
     this.retireAfterDraw();
+    // fe-load-race: count the frames drawn since the gate opened; the body files start after the
+    // first of them plus FIRST_VIEW_SETTLE_FRAMES.
+    if (this.firstViewGateOpen && this.framesSinceGate <= World.FIRST_VIEW_SETTLE_FRAMES) {
+      this.framesSinceGate++;
+      if (this.framesSinceGate > World.FIRST_VIEW_SETTLE_FRAMES) for (const f of this.shownWaiters.splice(0)) f();
+    }
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
   }

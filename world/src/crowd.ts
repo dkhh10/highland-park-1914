@@ -559,6 +559,19 @@ function skinAlphaOutput(): N {
 }
 
 /**
+ * Light pass 35a (K2), diagnosis only, read once from the URL (no uniform, no shader change without it):
+ * ?crowddiag=albedo draws the men's final albedo (colorNode after wear, weave, cloth atlas tone, face and
+ * skin), encoded albedo^(1/2.2), for World.lightTest({ albedo: true }) (raw post); ?crowddiag=white lights
+ * the men with albedo 1, so a flash difference capture reads E/pi on them directly.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const CROWD_DIAG = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("crowddiag");
+function applyCrowdDiag(m: THREE.MeshStandardNodeMaterial): void {
+  if (CROWD_DIAG === "white") m.colorNode = L.vec3(1, 1, 1);
+  else if (CROWD_DIAG === "albedo") m.outputNode = L.vec4((L.max(m.colorNode as N, L.vec3(0, 0, 0)) as N).pow(L.vec3(1 / 2.2, 1 / 2.2, 1 / 2.2)), 1);
+}
+
+/**
  * crowd r15: the face texture on the head regions (FACE_META.regions): c = mix(c * 2 * T.rgb, hair, T.a), T sampled
  * at the man's variant tile (look row: G of the body piece's flag texel) of the head chart rect of uv2. Albedo
  * only: no lighting term changes.
@@ -767,6 +780,7 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.shownNode = shown;
     // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
     this.userData.hpOccSelf = this.animNode.w;
+    if (CROWD_DIAG) applyCrowdDiag(this);
   }
   override setupPosition(builder: Builder) {
     // crowd r31: the man's cap shape, before skinning (bind space); the frame of the vertex's own piece
@@ -863,6 +877,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.shown = shown;
     // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
     this.userData.hpOccSelf = this.row;
+    if (CROWD_DIAG) applyCrowdDiag(this);
   }
   /** Garment weave detail on (diagnosis switch). */
   static detailOn = true;

@@ -1,0 +1,11 @@
+UNIT2 {
+ "no haze | x 0.0": 0.9962,
+ "no haze | x 1.0": 0.9968,
+ "no haze | x 1.5": 0.9973,
+ "haze, light volume-scatter visible | x 0.0": 0.9907,
+ "haze, light volume-scatter visible | x 1.0": 0.9909,
+ "haze, light volume-scatter visible | x 1.5": 0.991,
+ "haze, light volume-scatter off (light_pass.py) | x 0.0": 0.9906,
+ "haze, light volume-scatter off (light_pass.py) | x 1.0": 0.9907,
+ "haze, light volume-scatter off (light_pass.py) | x 1.5": 0.9908
+}

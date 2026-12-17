@@ -1,0 +1,30 @@
+[
+ {
+  "plate": "R004_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 56.0843,
+   "pctOver2": 2.4225,
+   "pctOver5": 1.2786,
+   "pctOver10": 0.2613,
+   "meanAbs": 0.6984,
+   "max": 21,
+   "w": 1600,
+   "h": 845
+  },
+  "noiseBeforeVsBefore2": null
+ },
+ {
+  "plate": "R111_B_t1800_photo1914",
+  "beforeVsAfter": {
+   "pctOver0": 28.2478,
+   "pctOver2": 2.8932,
+   "pctOver5": 0.2746,
+   "pctOver10": 0,
+   "meanAbs": 0.3924,
+   "max": 7,
+   "w": 1600,
+   "h": 1104
+  },
+  "noiseBeforeVsBefore2": null
+ }
+]

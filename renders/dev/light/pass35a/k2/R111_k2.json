@@ -1,0 +1,458 @@
+{
+ "width": 1280,
+ "height": 883,
+ "fs": 0.1,
+ "who": [
+  {
+   "id": "bg.man.north_piston_bench.01",
+   "bg": true,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "t": 1.794,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    171.925,
+    0,
+    -43.152
+   ],
+   "yaw": 1.5389,
+   "feet": [
+    0.1177,
+    1.5124,
+    0.9717
+   ],
+   "pelvis": [
+    0.0557,
+    0.9168,
+    0.9671
+   ],
+   "head": [
+    0.0003,
+    0.3842,
+    0.9629
+   ],
+   "d": 1.75
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.05",
+   "bg": true,
+   "body": "b3",
+   "clip": "fasten.wrench.h35.v0",
+   "t": 0.388,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    174.187,
+    0,
+    -42.596
+   ],
+   "yaw": 3.0199,
+   "feet": [
+    0.668,
+    0.8396,
+    0.9858
+   ],
+   "pelvis": [
+    0.6807,
+    0.5129,
+    0.9847
+   ],
+   "head": [
+    0.6905,
+    0.2595,
+    0.9839
+   ],
+   "d": 3.33
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.01",
+   "bg": true,
+   "body": "b3",
+   "clip": "fasten.wrench.h35.v0",
+   "t": 1.45,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    172.963,
+    0,
+    -44.577
+   ],
+   "yaw": 0.0152,
+   "feet": [
+    0.0658,
+    0.8944,
+    0.9847
+   ],
+   "pelvis": [
+    0.0303,
+    0.5435,
+    0.9834
+   ],
+   "head": [
+    0.0024,
+    0.2684,
+    0.9824
+   ],
+   "d": 3.41
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.02",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "t": 1.747,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    174.612,
+    0,
+    -44.577
+   ],
+   "yaw": -0.0275,
+   "feet": [
+    0.3278,
+    0.6697,
+    0.9894
+   ],
+   "pelvis": [
+    0.3183,
+    0.4202,
+    0.9888
+   ],
+   "head": [
+    0.3112,
+    0.2331,
+    0.9883
+   ],
+   "d": 4.55
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.06",
+   "bg": true,
+   "body": "b3",
+   "clip": "place.small_part.h35.v1",
+   "t": 2.685,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    175.673,
+    0,
+    -42.596
+   ],
+   "yaw": 3.2111,
+   "feet": [
+    0.7355,
+    0.6571,
+    0.9896
+   ],
+   "pelvis": [
+    0.7482,
+    0.4135,
+    0.9891
+   ],
+   "head": [
+    0.7577,
+    0.2312,
+    0.9887
+   ],
+   "d": 4.76
+  }
+ ],
+ "real": {
+  "exposure": 94.34976847029093,
+  "lighting": {
+   "exposure": 94.34976847029093,
+   "key": {
+    "colour": 0.001643657673781604,
+    "ortho": 0.00006677680357825011,
+    "readbacks": 22,
+    "samples": 704,
+    "incident": 0.010598860137265544
+   },
+   "photo": {
+    "rule": "",
+    "exposure": 94.34976847029093,
+    "fitHi": 1.7323167907934425,
+    "fitLp": 1.621420505727726,
+    "shadowLum": 0.00006677680357825011,
+    "lumLo": 0.00002156009759346489,
+    "lumHi": 0.10938219726085663,
+    "flashE": 0,
+    "target": null,
+    "reproSigma_w": 0.00075
+   },
+   "settled": true,
+   "pendingTextures": 0,
+   "flashIntensity": 2.9811869719917503,
+   "lightmapScale": 1,
+   "lampLights": 0,
+   "mode": "colour",
+   "bake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.sawtooth_tile": "match",
+     "env.shop.girder.20ft": "match",
+     "env.shop.column": "match",
+     "env.shop.column_mark": "match",
+     "env.shop.tarpaulin": "match",
+     "env.shop.tarpaulin_band": "match",
+     "env.craneway.bay": "match",
+     "env.wall.bay_2storey": "match",
+     "env.wall.bay_4storey": "match",
+     "env.bldg.shop_se.shell": "match"
+    },
+    "lowRes": {
+     "floor": "assets/light/shop_se.floor.lm.low.webp",
+     "shell": "assets/light/shop_se.shell.lm.low.webp",
+     "inst": "assets/light/shop_se.inst.lm.low.webp",
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    }
+   },
+   "lightmaps": {
+    "floor": "full",
+    "inst": "full",
+    "shell": "full",
+    "bg": "full",
+    "shellBaked": true,
+    "bgBaked": true
+   },
+   "bgBake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.lamp_pendant": "match",
+     "mach.bg.chain_elevator": "match",
+     "mach.bg.drill_press": "match",
+     "mach.bg.lathe": "match",
+     "mach.bg.miller": "match",
+     "mach.bg.pipe_6in_r112": "match",
+     "mach.bg.pipe_column": "match",
+     "mach.bg.pipe_drop": "match",
+     "mach.bg.pipe_r112_cap": "match",
+     "mach.bg.pipe_r112_nw_end": "match",
+     "mach.shafting.pulley.d24": "match",
+     "mach.shafting.pulley.d36": "match",
+     "prop.barrel.parts": "match",
+     "prop.bench.work": "match",
+     "prop.bg.bench_flat": "match",
+     "prop.bg.bench_motor": "match",
+     "prop.bg.pile_castings": "match",
+     "prop.bg.rack_flywheel": "match",
+     "prop.bg.rack_stock": "match",
+     "prop.bg.sort_shelves": "match",
+     "prop.bg.tote_assemblies": "match",
+     "prop.bg.wip.cylinder_block": "match",
+     "prop.bg.wip.drill_jig": "match",
+     "prop.bg.wip.main_caps": "match",
+     "prop.bg.wip.mill_work": "match",
+     "prop.bg.wip.piston_rod": "match",
+     "prop.bg.wip.piston_rod_block": "match",
+     "prop.bg.wip.pr_pile": "match",
+     "prop.bg.wip.rod_heap": "match",
+     "prop.bg.wip.rod_parts": "match",
+     "prop.bg.work_slide": "match",
+     "prop.box.tote": "match",
+     "prop.crate.parts": "match",
+     "prop.line.pipe_bench_20ft": "match"
+    },
+    "lowRes": {
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    },
+    "placements": {
+     "placements": 242,
+     "probe": 118
+    }
+   },
+   "keyLight": {
+    "on": true,
+    "source": "shop_se.json keyLight",
+    "dirToLight": [
+     0.6679,
+     0.7409,
+     0.07
+    ],
+    "irradiance": [
+     0.01486,
+     0.01359,
+     0.01079
+    ],
+    "shadowMap": 2048,
+    "boxHalfM": 6
+   },
+   "gtao": true,
+   "lineProbes": 1,
+   "loadStage": "complete"
+  }
+ },
+ "flash": {
+  "flash": null,
+  "flashShadow": {
+   "type": "SpotLight",
+   "intensity": 2.9811869719917503,
+   "decay": 2,
+   "distance": 0,
+   "angle": 1.0990336880469092,
+   "position": [
+    170.790736355918,
+    2.438,
+    -42.42665565964968
+   ]
+  },
+  "flashSpot": null
+ },
+ "cameraPose": {
+  "mode": "matched",
+  "position": [
+   171.0443112,
+   1.8288000000000002,
+   -41.8828728
+  ],
+  "yaw": -1.134456865665327,
+  "pitch": -0.26180462003535204,
+  "hfovDeg": 60,
+  "matched": {
+   "id": "R111",
+   "position": [
+    171.0443112,
+    1.8288000000000002,
+    -41.8828728
+   ],
+   "yaw": -1.134456865665327,
+   "pitch": -0.26180462003535204,
+   "hfovDeg": 60
+  }
+ },
+ "white": {
+  "exposure": 94.34976847029093,
+  "lighting": {
+   "exposure": 94.34976847029093,
+   "key": {
+    "colour": 0.0018936134208726238,
+    "ortho": 0.00009526166832074523,
+    "readbacks": 25,
+    "samples": 704,
+    "incident": 0.010598860137265544
+   },
+   "photo": {
+    "rule": "",
+    "exposure": 94.34976847029093,
+    "fitHi": 1.7323167907934425,
+    "fitLp": 1.621420505727726,
+    "shadowLum": 0.00009526166832074523,
+    "lumLo": 0.000025519297196296975,
+    "lumHi": 0.23961377143859863,
+    "flashE": 0,
+    "target": null,
+    "reproSigma_w": 0.00075
+   },
+   "settled": true,
+   "pendingTextures": 0,
+   "flashIntensity": 2.9811869719917503,
+   "lightmapScale": 1,
+   "lampLights": 0,
+   "mode": "colour",
+   "bake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.sawtooth_tile": "match",
+     "env.shop.girder.20ft": "match",
+     "env.shop.column": "match",
+     "env.shop.column_mark": "match",
+     "env.shop.tarpaulin": "match",
+     "env.shop.tarpaulin_band": "match",
+     "env.craneway.bay": "match",
+     "env.wall.bay_2storey": "match",
+     "env.wall.bay_4storey": "match",
+     "env.bldg.shop_se.shell": "match"
+    },
+    "lowRes": {
+     "floor": "assets/light/shop_se.floor.lm.low.webp",
+     "shell": "assets/light/shop_se.shell.lm.low.webp",
+     "inst": "assets/light/shop_se.inst.lm.low.webp",
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    }
+   },
+   "lightmaps": {
+    "floor": "full",
+    "inst": "full",
+    "shell": "full",
+    "bg": "full",
+    "shellBaked": true,
+    "bgBaked": true
+   },
+   "bgBake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.lamp_pendant": "match",
+     "mach.bg.chain_elevator": "match",
+     "mach.bg.drill_press": "match",
+     "mach.bg.lathe": "match",
+     "mach.bg.miller": "match",
+     "mach.bg.pipe_6in_r112": "match",
+     "mach.bg.pipe_column": "match",
+     "mach.bg.pipe_drop": "match",
+     "mach.bg.pipe_r112_cap": "match",
+     "mach.bg.pipe_r112_nw_end": "match",
+     "mach.shafting.pulley.d24": "match",
+     "mach.shafting.pulley.d36": "match",
+     "prop.barrel.parts": "match",
+     "prop.bench.work": "match",
+     "prop.bg.bench_flat": "match",
+     "prop.bg.bench_motor": "match",
+     "prop.bg.pile_castings": "match",
+     "prop.bg.rack_flywheel": "match",
+     "prop.bg.rack_stock": "match",
+     "prop.bg.sort_shelves": "match",
+     "prop.bg.tote_assemblies": "match",
+     "prop.bg.wip.cylinder_block": "match",
+     "prop.bg.wip.drill_jig": "match",
+     "prop.bg.wip.main_caps": "match",
+     "prop.bg.wip.mill_work": "match",
+     "prop.bg.wip.piston_rod": "match",
+     "prop.bg.wip.piston_rod_block": "match",
+     "prop.bg.wip.pr_pile": "match",
+     "prop.bg.wip.rod_heap": "match",
+     "prop.bg.wip.rod_parts": "match",
+     "prop.bg.work_slide": "match",
+     "prop.box.tote": "match",
+     "prop.crate.parts": "match",
+     "prop.line.pipe_bench_20ft": "match"
+    },
+    "lowRes": {
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    },
+    "placements": {
+     "placements": 242,
+     "probe": 118
+    }
+   },
+   "keyLight": {
+    "on": true,
+    "source": "shop_se.json keyLight",
+    "dirToLight": [
+     0.6679,
+     0.7409,
+     0.07
+    ],
+    "irradiance": [
+     0.01486,
+     0.01359,
+     0.01079
+    ],
+    "shadowMap": 2048,
+    "boxHalfM": 6
+   },
+   "gtao": true,
+   "lineProbes": 1,
+   "loadStage": "complete"
+  }
+ }
+}

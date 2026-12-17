@@ -1,0 +1,24 @@
+== R004 (camera z 1.58 m)
+  floor near dist   5.8 m | tau rt 0.017 blender 0.017 | in-scatter RT 0.000012 PT 0.000007 ratio 1.60 | surface through haze RT 0.000328 PT 0.000296 ratio 1.11
+  floor mid  dist   8.0 m | tau rt 0.026 blender 0.026 | in-scatter RT 0.000018 PT 0.000013 ratio 1.44 | surface through haze RT 0.000345 PT 0.000249 ratio 1.38
+  floor far  dist  19.3 m | tau rt 0.064 blender 0.064 | in-scatter RT 0.000045 PT 0.000020 ratio 2.22 | surface through haze RT 0.000501 PT 0.000479 ratio 1.04
+  far wall   dist  35.5 m | tau rt 0.183 blender 0.186 | in-scatter RT 0.000226 PT 0.000444 ratio 0.51 | surface through haze RT 0.000617 PT 0.000549 ratio 1.12
+  ceiling    dist  14.2 m | tau rt 0.100 blender 0.113 | in-scatter RT 0.000140 PT 0.000165 ratio 0.85 | surface through haze RT 0.000456 PT 0.000448 ratio 1.02
+== R001 (camera z 1.24 m)
+  floor near dist   4.2 m | tau rt 0.013 blender 0.013 | in-scatter RT 0.000028 PT 0.000018 ratio 1.54 | surface through haze RT 0.000602 PT 0.000371 ratio 1.62
+  floor mid  dist   8.3 m | tau rt 0.027 blender 0.027 | in-scatter RT 0.000061 PT 0.000048 ratio 1.26 | surface through haze RT 0.000821 PT 0.000759 ratio 1.08
+  floor far  dist  20.9 m | tau rt 0.066 blender 0.066 | in-scatter RT 0.000153 PT 0.000111 ratio 1.38 | surface through haze RT 0.000831 PT 0.000932 ratio 0.89
+  far wall   dist  36.2 m | tau rt 0.156 blender 0.158 | in-scatter RT 0.000425 PT 0.000322 ratio 1.32 | surface through haze RT 0.000283 PT 0.000337 ratio 0.84
+  ceiling    dist  24.2 m | tau rt 0.136 blender 0.151 | in-scatter RT 0.000499 PT 0.000366 ratio 1.36 | surface through haze RT 0.001113 PT 0.002311 ratio 0.48
+== R111 (camera z 1.83 m)
+  floor near dist   3.9 m | tau rt 0.013 blender 0.012 | in-scatter RT 0.000023 PT 0.000013 ratio 1.77 | surface through haze RT 0.000497 PT 0.000302 ratio 1.64
+  floor mid  dist   8.3 m | tau rt 0.027 blender 0.027 | in-scatter RT 0.000058 PT 0.000037 ratio 1.58 | surface through haze RT 0.000627 PT 0.000617 ratio 1.02
+  floor far  dist  20.7 m | tau rt 0.068 blender 0.067 | in-scatter RT 0.000150 PT 0.000102 ratio 1.47 | surface through haze RT 0.000759 PT 0.000832 ratio 0.91
+  far wall   dist  39.0 m | tau rt 0.164 blender 0.161 | in-scatter RT 0.000430 PT 0.000278 ratio 1.54 | surface through haze RT 0.000201 PT 0.000203 ratio 0.99
+  ceiling    dist  22.2 m | tau rt 0.134 blender 0.155 | in-scatter RT 0.000427 PT 0.000325 ratio 1.32 | surface through haze RT 0.000555 PT 0.001067 ratio 0.52
+== W02 (camera z 1.58 m)
+  floor near dist   4.3 m | tau rt 0.013 blender 0.013 | in-scatter RT 0.000026 PT 0.000021 ratio 1.26 | surface through haze RT 0.000626 PT 0.000535 ratio 1.17
+  floor mid  dist   8.4 m | tau rt 0.027 blender 0.027 | in-scatter RT 0.000057 PT 0.000045 ratio 1.26 | surface through haze RT 0.000639 PT 0.000588 ratio 1.09
+  floor far  dist  19.8 m | tau rt 0.067 blender 0.067 | in-scatter RT 0.000148 PT 0.000119 ratio 1.24 | surface through haze RT 0.000680 PT 0.000658 ratio 1.03
+  far wall   dist  42.9 m | tau rt 0.159 blender 0.156 | in-scatter RT 0.000423 PT 0.000269 ratio 1.57 | surface through haze RT 0.000324 PT 0.000305 ratio 1.06
+  ceiling    dist  19.9 m | tau rt 0.112 blender 0.126 | in-scatter RT 0.000467 PT 0.000294 ratio 1.59 | surface through haze RT 0.001669 PT 0.003003 ratio 0.56
