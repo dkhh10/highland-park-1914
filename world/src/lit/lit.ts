@@ -72,6 +72,7 @@ import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
 import lightingRaw from "../../lighting/shop_se.json";
 import { swapTextureImage } from "./textureSwap";
+import { texGate, texStandInColour, texWaits } from "./texGate";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type HazeSpec, type LightmapMeta } from "../lighting/lightmap";
 import { decodeProbeSHHalfs, packSH, sampleAmbientCube, SH_IRRADIANCE_BAND, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
@@ -240,11 +241,45 @@ export { swapTextureImage } from "./textureSwap";
  */
 export function loadTilingTexture(id: string, kind: string, onError: (m: string) => void, anisotropy = 4): THREE.Texture | null {
   const u = urlOf(`assets/tex/${id}.${kind}.webp`);
-  return u ? loadBitmapTexture(u, { srgb: kind === "albedo", flip: false, mipmaps: true, repeat: true, anisotropy }, onError) : null;
+  return u ? loadTiling(u, `${id}.${kind}`, kind, { srgb: kind === "albedo", flip: false, mipmaps: true, repeat: true, anisotropy }, onError) : null;
 }
 
-function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
-  const t = into ?? new THREE.Texture();
+/**
+ * A tiling texture of assets/tex, now or after the first view (texGate.ts): a texture that waits is
+ * drawn with a 4 x 4 image of its file's mean colour and counted pending (the load is not "complete"
+ * before it arrives); its download starts when the gate opens.
+ */
+function loadTiling(url: string, key: string, kind: string, o: BitmapOpts, onError: (m: string) => void): THREE.Texture {
+  if (!texWaits(kind)) return loadBitmapTexture(url, o, onError);
+  const t = new THREE.Texture();
+  setBitmapOpts(t, o);
+  const img = standInImage(texStandInColour(key, kind));
+  if (img) {
+    t.image = img;
+    t.needsUpdate = true;
+  }
+  pendingTextures.n++;
+  texGate.queue.push(() => {
+    loadBitmapTexture(url, o, onError, t);
+    pendingTextures.n--; // loadBitmapTexture counts its own fetch
+  });
+  return t;
+}
+
+/** A 4 x 4 image of one colour (0-255 RGBA), or null without a canvas (unit tests). */
+function standInImage(c: readonly number[]): OffscreenCanvas | HTMLCanvasElement | null {
+  const cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(4, 4) : typeof document !== "undefined" ? document.createElement("canvas") : null;
+  if (!cv) return null;
+  cv.width = cv.height = 4;
+  const g = cv.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  if (!g) return null;
+  const d = g.createImageData(4, 4);
+  for (let i = 0; i < 16; i++) d.data.set([c[0], c[1], c[2], c[3]], i * 4);
+  g.putImageData(d, 0, 0);
+  return cv;
+}
+
+function setBitmapOpts(t: THREE.Texture, o: BitmapOpts): void {
   t.flipY = false; // orientation is fixed at decode time (imageOrientation), the same on both backends
   t.colorSpace = o.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = o.repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
@@ -252,6 +287,11 @@ function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onEr
   t.minFilter = o.mipmaps ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.anisotropy = o.anisotropy ?? 1;
+}
+
+function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
+  const t = into ?? new THREE.Texture();
+  setBitmapOpts(t, o);
   pendingTextures.n++;
   const list = typeof urls === "string" ? [urls] : [...urls];
   const decode = (url: string) =>
@@ -1026,7 +1066,7 @@ export class Lighting {
         err(`texture ${slot}.${kind} not shipped`);
         return new THREE.Texture();
       }
-      return loadBitmapTexture(u, { srgb, flip: false, mipmaps: true, repeat: true, anisotropy: this.anisotropy }, err);
+      return loadTiling(u, `${slot}.${kind}`, kind, { srgb, flip: false, mipmaps: true, repeat: true, anisotropy: this.anisotropy }, err);
     };
     t = this.tex[slot] = { albedo: mk("albedo", true), normal: mk("normal", false), orm: mk("orm", false) };
     return t;

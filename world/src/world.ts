@@ -19,7 +19,7 @@ import { pointAlong, stageFor, type LineGeometry, type StationGeom, type Transpo
 import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
 import { AssetInstances, CulledInstances, inShadowRegion, instanceCap, type LodBands } from "./instancing";
 import { SHADOW_ONLY_LAYER } from "./lit/lit";
-import { buildDressing, buildEnv, envInstanceMatrices, type DressingResult, type EnvResult } from "./envBuild";
+import { assembleDressing, buildDressing, buildEnv, dressingAssetIds, envInstanceMatrices, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
 import { MATCHED_CAMERAS } from "./cameras";
@@ -31,7 +31,10 @@ import { chooseClip, lineKeyFor } from "./workerAnim";
 import type { FirstViewGateKind } from "./firstViewGate";
 import { prof } from "./perf";
 import { WarmBuildBudget } from "./warmDefer";
-import { buildBackground, inState, type BackgroundResult } from "./background";
+import { assembleBackground, backgroundAssetIds, buildBackground, inState, type BackgroundResult } from "./background";
+import { standInAsset } from "./standIn";
+import { openTexGate, texGate } from "./lit/texGate";
+import { BG_BAKE } from "./lit/lit";
 import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, withoutParts, type StockBinding } from "./stocks";
 import staggerRaw from "../layout/crowd_stagger.json";
 import { followAlong } from "./followPos";
@@ -333,6 +336,9 @@ export class World {
     this.occluders = new Occluders(OCCLUDER_TIERS.high!);
     this.lit.setOccluders(this.occluders);
     setMaterialBinder((m) => this.lit.bind(m, "probe"));
+    // fe-first-view-5mb: the normal and ORM maps (and every map first bound by a background or
+    // dressing stand-in) are fetched once the first view is shown; drawn meanwhile in their mean colour (texGate.ts).
+    this.afterFirstView("tex", () => void openTexGate());
     this.scene.fogNode = this.lit.hazeFogNode();
     this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.flashSpot, this.lit.flashSpot.target, this.lit.flashShadow, this.lit.flashShadow.target, this.lit.key, this.lit.key.target);
     renderer.shadowMap.enabled = false;
@@ -993,6 +999,8 @@ export class World {
   private pumpWarm(): void {
     if (World.warmOff) return;
     const lvl = this.settings.lod.minLevel;
+    if (!this.standInsMade && this.env && this.built) this.makeStandIns(lvl);
+    if (this.standIns && this.standInsDone()) this.disposeStandIns();
     // The building's sets are held until warmed (first view, built once); the line's sets of the
     // first build are held in setGeometry, those of a rebuild show at once (the old line is gone).
     for (const s of this.env?.sets ?? []) this.queueHeld(s, s.prepareLevels(lvl), false, true);
@@ -1015,6 +1023,75 @@ export class World {
       if (g.holder) this.queueHeld(g.holder, g.objs, true, this.preShow);
       else this.queueWarm(g.objs);
     }
+  }
+
+  /**
+   * fe-first-view-5mb (D121 ruling 2): the background layer and the dressing follow the first view
+   * (FIRST_VIEW_GATE "bg", "dress"), so their files are not among its downloads. Their sets are built
+   * here from stand-in assets (standIn.ts: each file's node tree, materials and vertex layout, one
+   * triangle per primitive) with the same layout code, placement counts and options, kept disabled
+   * (never drawn) and warmed like any set: during pre-show, so the node materials and pipelines the
+   * real sets will ask for exist before the first view. Made once the building and the first line are
+   * built, so their materials are bound first: a texture first asked for by a stand-in's material
+   * waits for the first view (texGate.deferAll), one of the building's or the line's does not.
+   * Kept until the real sets are warmed (three drops a cached node state when its last user goes).
+   */
+  private makeStandIns(lvl: number): void {
+    this.standInsMade = true;
+    if (World.preShowOff || World.warmOff || !this.preShow) return;
+    const wantDress = World.firstViewGate.has("dress") && !this.dressingPromise;
+    const wantBg = World.firstViewGate.has("bg") && !this.backgroundPromise;
+    if (!wantDress && !wantBg) return;
+    const A: Record<string, LoadedAsset> = {};
+    const sets: { set: CulledInstances; minLevel: number }[] = [];
+    texGate.deferAll = true;
+    try {
+      const ids = [...(wantDress ? dressingAssetIds() : []), ...(wantBg ? backgroundAssetIds() : [])];
+      for (const id of ids) {
+        if (A[id]) continue;
+        const a = standInAsset(id);
+        if (a) A[id] = a;
+      }
+      if (wantDress) for (const d of assembleDressing(this.standInRoot, this.standInRoot, A, []).sets) sets.push({ set: d.set, minLevel: lvl });
+      // As buildBackground decides for a bake that passes its check (the layer's real case).
+      if (wantBg) for (const b of assembleBackground(this.standInRoot, A, [], [], { state: this.dressState, visible: false }, this.lit, !!BG_BAKE).sets) sets.push({ set: b.set, minLevel: Math.max(1, lvl) });
+    } finally {
+      texGate.deferAll = false;
+    }
+    for (const s of sets) s.set.enabled = false;
+    this.standIns = sets.map((s) => s.set);
+    for (const s of sets) this.queueWarm(s.set.prepareLevels(s.minLevel));
+    this.standInStats = { assets: Object.keys(A).length, sets: sets.length, meshes: this.standIns.reduce((n, s) => n + s.meshes.length, 0), disposed: false };
+  }
+  private standInsMade = false;
+  private standIns: CulledInstances[] | null = null;
+  /** sceneInfo().warm.standIns: stand-in assets, sets and meshes made; whether they were disposed. */
+  private standInStats: { assets: number; sets: number; meshes: number; disposed: boolean } | null = null;
+  /** Parent of the stand-in sets: in the scene (the real frame's lights and context), never drawn. */
+  private readonly standInRoot = (() => {
+    const g = new THREE.Group();
+    g.name = "standins";
+    this.scene.add(g);
+    return g;
+  })();
+
+  /** The real layers are in (or failed) and every set of theirs has been warmed. */
+  private standInsDone(): boolean {
+    if (World.firstViewGate.has("dress") && !this.dressingSettled) return false;
+    if (World.firstViewGate.has("bg") && !this.background && !this.backgroundFailed) return false;
+    for (const x of [...(this.dressing?.sets ?? []), ...(this.background?.sets ?? [])]) if (this.heldPending.has(x.set)) return false;
+    return this.warmQueue.every((o) => !this.standInRoot.children.includes(o));
+  }
+
+  private disposeStandIns(): void {
+    for (const s of this.standIns ?? []) {
+      const geoms = new Set(s.meshes.map((m) => m.geometry));
+      s.dispose(); // never the materials: they are the library's, shared with the real sets
+      for (const g of geoms) g.dispose();
+    }
+    for (const o of [...this.standInRoot.children]) this.standInRoot.remove(o);
+    this.standIns = null;
+    if (this.standInStats) this.standInStats.disposed = true;
   }
 
   private queueWarm(objs: readonly THREE.Object3D[]): void {
@@ -1212,8 +1289,12 @@ export class World {
    * a layout table and deferred material textures to warm on stand-ins (not done); "crowd", whose
    * tools are small and build theirs during pre-show. `?fvgate=` selects kinds for A/B runs.
    * "bglate" (machinery pass 29): the background layer's late assets (background.ts BG_LATE_ASSETS), held by default.
+   * fe-first-view-5mb (D120 ruling 3, D121 ruling 2): "dress" and "bg" are held too, their render states
+   * built during pre-show on stand-ins (makeStandIns, standIn.ts), and "tex": the normal and ORM maps,
+   * drawn in their mean colour until they arrive (lit/texGate.ts). The first view is the building, the
+   * line and its men; the dressing and the background layer appear once their files are in and warmed.
    */
-  static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = ["bodies", "stages", "fulllm", "bglate"];
+  static readonly FIRST_VIEW_GATE: readonly FirstViewGateKind[] = ["bodies", "stages", "fulllm", "bglate", "bg", "dress", "tex"];
   /** The kinds in use: FIRST_VIEW_GATE, or `?fvgate=` (diagnosis A/B only: a comma list, "none" for none). */
   static firstViewGate: ReadonlySet<FirstViewGateKind> = new Set(World.FIRST_VIEW_GATE);
   private firstViewGateOpen = false;
@@ -1228,7 +1309,7 @@ export class World {
    */
   private afterFirstView(kind: FirstViewGateKind, fn: () => void): void {
     if (World.preShowOff || World.warmOff || !World.firstViewGate.has(kind)) fn();
-    else if (kind === "bodies") {
+    else if (World.AFTER_SHOWN.has(kind)) {
       if (this.framesSinceGate > World.FIRST_VIEW_SETTLE_FRAMES) fn();
       else this.shownWaiters.push(fn);
     } else if (this.firstViewGateOpen) fn();
@@ -1246,6 +1327,13 @@ export class World {
    * sequence, not a timer, and one body's delay of a few frames.
    */
   static readonly FIRST_VIEW_SETTLE_FRAMES = 10;
+  /**
+   * Kinds that start FIRST_VIEW_SETTLE_FRAMES frames after the first view is drawn (the rest start
+   * when the gate opens). fe-first-view-5mb: the background layer, the dressing and the waiting
+   * texture maps follow the bodies' rule: the first view needs none of them (their render states are
+   * built during pre-show on stand-ins, makeStandIns), so they are requested once it has been drawn.
+   */
+  static readonly AFTER_SHOWN: ReadonlySet<FirstViewGateKind> = new Set<FirstViewGateKind>(["bodies", "bg", "dress", "tex"]);
   /** Frames rendered with the gate already open (0 while closed); see FIRST_VIEW_SETTLE_FRAMES. */
   private framesSinceGate = 0;
   private readonly shownWaiters: (() => void)[] = [];
@@ -2799,7 +2887,7 @@ export class World {
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
     /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
-    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null; preShow: { ms: number; timedOut: boolean; objects: number; roomWaitMs: number }; room: { drawn: boolean; missing: string[] }; gate: { kinds: string[]; openedMs: number | null } };
+    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null; preShow: { ms: number; timedOut: boolean; objects: number; roomWaitMs: number }; room: { drawn: boolean; missing: string[] }; gate: { kinds: string[]; openedMs: number | null }; standIns: { assets: number; sets: number; meshes: number; disposed: boolean } | null };
     dressing: { state: "A" | "B"; instances: Record<string, number>; farInstances: number; farBands: LodBands; drawn: Record<string, number> } | null;
     /** Background layer (D014): on/off, state, placements per state tag, instances drawn per set, men drawn. */
     background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
@@ -2842,7 +2930,7 @@ export class World {
       crowd: this.crowd.stats, workerDiscs: { visible: this.discs.mesh.visible, instances: this.discs.count }, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
-      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null, preShow: { ...this.preShowStats }, room: { drawn: this.roomDrawn(), missing: this.roomMissing() }, gate: { kinds: [...World.firstViewGate], openedMs: this.gateOpenedMs } },
+      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null, preShow: { ...this.preShowStats }, room: { drawn: this.roomDrawn(), missing: this.roomMissing() }, gate: { kinds: [...World.firstViewGate], openedMs: this.gateOpenedMs }, standIns: this.standInStats ? { ...this.standInStats } : null },
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, farInstances: this.dressing.farInstances, farBands: { ...this.farDressingBands() }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,

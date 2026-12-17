@@ -212,13 +212,32 @@ export const FAR_PREFIX = "far.";
 export async function buildDressing(envParent: THREE.Object3D, machParent: THREE.Object3D, errors: string[], gaps?: string[]): Promise<DressingResult> {
   const v = validateDressing(dressingRaw);
   if (v.length) gaps?.push(`dressing_se.json: ${v.join("; ")}`);
-  const ds = expandDressing(loadPlant(plantRaw), dressingRaw as unknown as DressingRules);
-  const ids = [...new Set((["AB", "A", "B"] as const).flatMap((t) => Object.keys(ds.byState[t])))];
+  const ids = dressingAssetIds();
   const loaded = await Promise.all(ids.map((id) => loadAsset(id, errors)));
   const A: Record<string, LoadedAsset> = {};
   ids.forEach((id, k) => {
     if (loaded[k]) A[id] = loaded[k]!;
   });
+  return assembleDressing(envParent, machParent, A, gaps);
+}
+
+let expanded: ReturnType<typeof expandDressing> | null = null;
+function dressingExpanded(): ReturnType<typeof expandDressing> {
+  return (expanded ??= expandDressing(loadPlant(plantRaw), dressingRaw as unknown as DressingRules));
+}
+
+/** Asset ids the dressing places. */
+export function dressingAssetIds(): string[] {
+  const ds = dressingExpanded();
+  return [...new Set((["AB", "A", "B"] as const).flatMap((t) => Object.keys(ds.byState[t])))];
+}
+
+/**
+ * The dressing's sets from loaded assets (synchronous: fe-first-view-5mb builds the same sets from
+ * stand-in assets, standIn.ts, to warm their render states before the first view).
+ */
+export function assembleDressing(envParent: THREE.Object3D, machParent: THREE.Object3D, A: Record<string, LoadedAsset>, gaps?: string[]): DressingResult {
+  const ds = dressingExpanded();
   const out: DressingResult["sets"] = [];
   const count: DressingResult["instances"] = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
