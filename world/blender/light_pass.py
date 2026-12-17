@@ -83,6 +83,8 @@ PART_BASE = "inst" if INST_STATE else ("probes_line" if PROBE_STATE else PART)
 ARG_DB = ARGS[ARGS.index("--diffuse-bounces") + 1] if "--diffuse-bounces" in ARGS else None
 ARG_CLAMP = ARGS[ARGS.index("--clamp-indirect") + 1] if "--clamp-indirect" in ARGS else None
 ARG_PROBE_SPP = int(ARGS[ARGS.index("--probe-samples") + 1]) if "--probe-samples" in ARGS else None
+# light pass 35d: diagnosis only, the diffuse samples of an inst / inst@<state> part (noise study); a shipped bake uses bakeSettings.samples
+ARG_INST_SPP = int(ARGS[ARGS.index("--inst-spp") + 1]) if "--inst-spp" in ARGS else None
 assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE or PROBE_STATE in ("A", "B"), f"unknown bake part {PART}"
 FT = 0.3048
 
@@ -227,14 +229,11 @@ def texels_for(a, t):
     return ia["texelsPerInstance"][a]
 
 
-# Light pass 35c: the tarpaulin band's canvas is flat-shaded (build_env sets use_smooth False on every
-# face; lod0 has 130 of 138 positions with more than one normal). With the facing-rule UV2 (35b) every
-# facet owns its texels, so the bake shows each facet's own cosine as a tone step between islands
-# (R001). The canvas stands for a draped cloth: its bake reads normals interpolated across folds under
-# BAKE_SMOOTH_DEG (sharper edges stay hard). Bake only; the asset keeps its normals (D087). The asset's
-# own normals (smooth canvas in build_env) are the lasting fix, for the environment builder.
-BAKE_SMOOTH_ASSETS = {"env.shop.tarpaulin_band"}
-BAKE_SMOOTH_DEG = 40.0
+# Light pass 35c tried bake-only smooth normals on env.shop.tarpaulin_band here (smooth below 40 deg). It did
+# not reach the canvas: 44 of the band's 179 interior canvas edges (lod0) are folded by more than 40 deg, so
+# they stayed hard, and the runtime kept flat normals that disagreed with the bake. Light pass 35d (D179):
+# the asset itself carries smooth canvas normals (build_env.py SMOOTH_CANVAS_ASSETS); the bake uses the
+# asset's normals as built, with no bake-only change.
 
 
 def join(objs, name):
@@ -307,11 +306,6 @@ def realize_baked(inst, coll, tagged, only_state=None):
                 continue
             objs_by_asset[key] = join(group, f"bake.{key}")
             objs_by_asset[key].data.uv_layers.active = objs_by_asset[key].data.uv_layers["LMAtlas"]
-            if a in BAKE_SMOOTH_ASSETS:
-                me_ = objs_by_asset[key].data
-                me_.shade_smooth()
-                me_.set_sharp_from_angle(angle=math.radians(BAKE_SMOOTH_DEG))
-                log(f"bake normals of {key}: smooth below {BAKE_SMOOTH_DEG} deg (light pass 35c)")
         log(f"realized {a}: {len(objs)} instances" + "".join(f", {len(g)} in state {s} only" for s, g in sorted(per_state.items())))
     return objs_by_asset, st_gltf, (W, H)
 
@@ -1105,6 +1099,13 @@ def setup_cycles(samples):
     except Exception as ex:
         log("GPU not available:", ex)
     sc.cycles.samples = samples
+    # light pass 35d: Cycles' factory default is adaptive sampling (noise threshold 0.01, automatic minimum
+    # samples), and nothing here turned it off, so the bakes stopped dark texels after a few samples whatever
+    # bakeSettings.samples said: the tarpaulin band's raw texels kept a relative scatter of 0.96 at 256 and 0.93
+    # at 4096 samples (docs/research/light_pass35d.md). Off: every texel takes the samples it is given.
+    # --adaptive restores the old behaviour for a comparison.
+    sc.cycles.use_adaptive_sampling = "--adaptive" in ARGS
+    log(f"adaptive sampling {sc.cycles.use_adaptive_sampling}")
     # pass 5: bounce depth and indirect clamp from shop_se.json bakeSettings.lightPaths (the
     # convergence study there); --diffuse-bounces / --clamp-indirect override them for that study
     lp = BS.get("lightPaths", {})
@@ -2540,7 +2541,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         elif part == "shell":
             objs, W, H, spp = [scene_objs["shell"]["rest"]], int(BS["atlases"]["shell"]["px"][0] * BAKE_SCALE), int(BS["atlases"]["shell"]["px"][1] * BAKE_SCALE), BS["samples"]["shell"]
         else:
-            objs, (W, H), spp = [o for k, o in scene_objs["baked"].items() if "@" not in k], inst_px, BS["samples"]["instances"]
+            objs, (W, H), spp = [o for k, o in scene_objs["baked"].items() if "@" not in k], inst_px, ARG_INST_SPP or BS["samples"]["instances"]
         res = bake_group(part, objs, W, H, spp, surface=part == "inst")
         if part == "inst":
             # bake 15 (D062 item 1): the per-state rects are baked by their own processes
@@ -2592,7 +2593,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         tagged[s].hide_render = False
         if s in (dress or {}):
             dress[s].hide_render = False
-        r2 = bake_group(part, tobj, W, H, BS["samples"]["instances"], surface=True)
+        r2 = bake_group(part, tobj, W, H, ARG_INST_SPP or BS["samples"].get("instancesState", BS["samples"]["instances"]), surface=True)
         nz = np.zeros((H, W), bool)
         for kind in r2:
             nz |= np.any(r2[kind] != 0, axis=-1)
