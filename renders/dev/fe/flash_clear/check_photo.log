@@ -1,0 +1,44 @@
+npm notice run highland-park-1914@0.1.0 check:photo
+npm notice run tsx scorer/ui/check_photo.ts
+ok   centre rgb [0.01,0.01,0.01]   got 0.2192 0.2159 0.2082  want 0.2209 0.2176 0.2099  |err| 0.0018
+ok   corner rgb [0.01,0.01,0.01]   got 0.2193 0.2162 0.2084  want 0.2209 0.2176 0.2099  |err| 0.0016
+ok   centre rgb [0.05,0.05,0.05]   got 0.2984 0.2939 0.2834  want 0.3005 0.296 0.2854  |err| 0.0021
+ok   corner rgb [0.05,0.05,0.05]   got 0.2648 0.2609 0.2516  want 0.2666 0.2626 0.2532  |err| 0.0018
+ok   centre rgb [0.12,0.12,0.12]   got 0.414 0.4078 0.3933  want 0.4163 0.41 0.3955  |err| 0.0023
+ok   corner rgb [0.12,0.12,0.12]   got 0.3637 0.3584 0.3456  want 0.3657 0.3603 0.3475  |err| 0.002
+ok   centre rgb [0.18,0.18,0.18]   got 0.4822 0.4749 0.4581  want 0.4844 0.4771 0.4602  |err| 0.0023
+ok   corner rgb [0.18,0.18,0.18]   got 0.424 0.4176 0.4027  want 0.4259 0.4196 0.4047  |err| 0.002
+ok   centre rgb [0.3,0.3,0.3]      got 0.582 0.5732 0.5529  want 0.5843 0.5755 0.5551  |err| 0.0024
+ok   corner rgb [0.3,0.3,0.3]      got 0.513 0.5054 0.4875  want 0.5152 0.5075 0.4894  |err| 0.0022
+ok   centre rgb [0.6,0.1,0.05]     got 0.3009 0.2964 0.2859  want 0.303 0.2985 0.2879  |err| 0.0021
+ok   corner rgb [0.6,0.1,0.05]     got 0.2669 0.2629 0.2535  want 0.2687 0.2646 0.2552  |err| 0.0018
+ok   centre rgb [0.05,0.4,0.05]    got 0.3158 0.3111 0.3  want 0.318 0.3132 0.3021  |err| 0.0022
+ok   corner rgb [0.05,0.4,0.05]    got 0.2792 0.275 0.2652  want 0.281 0.2768 0.2669  |err| 0.0018
+ok   centre rgb [0.05,0.1,0.5]     got 0.6931 0.6827 0.6585  want 0.6953 0.6849 0.6606  |err| 0.0022
+ok   corner rgb [0.05,0.1,0.5]     got 0.614 0.6048 0.5832  want 0.6161 0.6068 0.5853  |err| 0.0021
+ok   centre rgb [0.8,0.8,0.8]      got 0.8148 0.8025 0.7741  want 0.8166 0.8044 0.7758  |err| 0.0019
+ok   corner rgb [0.8,0.8,0.8]      got 0.7292 0.7182 0.6928  want 0.7312 0.7202 0.6946  |err| 0.002
+ok   centre rgb [1.5,1.4,1.3]      got 0.9043 0.8908 0.8591  want 0.9058 0.8922 0.8605  |err| 0.0016
+ok   corner rgb [1.5,1.4,1.3]      got 0.8461 0.8331 0.8036  want 0.8475 0.8348 0.8051  |err| 0.0016
+curve PASS (20/20, backend webgpu)
+FAIL fixed R108 stale reference: R108: camera file hash 40aaf32bd656 differs from 18e2228df035 recorded when the points were picked; the fixed points and the Blender reference (renders/dev/light/R108_baked_color.png) belong to an older view. Re-pick the points for the current camera and update cameraSha256 in scorer/ui/fixed_points.json
+ok   fixed R001 floor_near       ratio 0.986
+ok   fixed R001 floor_line       ratio 1.024
+ok   fixed R001 whitewash        ratio 1.026
+ok   fixed R001 floor_far        ratio 1.003
+ok   fixed R003 floor_near       ratio 0.979
+ok   fixed R003 floor_line       ratio 1.023
+ok   fixed R003 column_near      ratio 1.014
+ok   fixed R003 whitewash        ratio 0.994
+ok   fixed R003 tarp_near        ratio 1.018
+ok   fixed R003 tarp_mid         ratio 1.029
+ok   fixed R003 tarp_far         ratio 1.009
+ok   fixed R003 floor_far        ratio 1.009
+ok   fixed R004 floor_near       ratio 1.008
+ok   fixed R004 floor_line       ratio 1.021
+ok   fixed R004 column_near      ratio 1.003
+ok   fixed R004 whitewash        ratio 1.011
+ok   fixed R004 floor_far        ratio 1.018
+fixed points FAIL (tolerance 0.2)
+check:photo FAIL -> /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/fe-flash-clear/scorer/out/check_photo.json
+rc 1

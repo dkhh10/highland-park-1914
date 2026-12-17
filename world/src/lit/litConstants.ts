@@ -13,6 +13,7 @@ import lightingRaw from "../../lighting/shop_se.json";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import libraryRaw from "../../materials/library.json";
 import photoRaw from "../photo1914.params.json";
+import flashLampRaw from "../../lighting/flash_lamp.json";
 
 type RGB = [number, number, number];
 const FT = 0.3048;
@@ -175,6 +176,20 @@ export function flashConstants() {
     /** Dose rule constant k (charge = k d^2, flash.rule.dose_k_perM2); null when the data has none. Light pass 15: the photo mode's flash exposure (dose chain) reads the flash at the main subject as I k / s. */
     doseK_perM2: f.rule.dose_k_perM2 ?? null,
   };
+}
+
+/**
+ * fe-flash-clear (D178): the pan rule's clearance constraint (world/src/lit/flashClear.ts). Clearance
+ * and step from world/lighting/flash_lamp.json rule; the search ranges are the pan's own estimate
+ * ranges in shop_se.json (flash.pan side_src18, fore_src, height_src range_m). Null when any is missing:
+ * then the lamp stays at the nominal position, as before.
+ */
+export function flashClearRule(): { clearance_m: number; step_m: number; side_m: [number, number]; fore_m: [number, number]; heightMin_m: number } | null {
+  const pan = (L.flash.pan ?? {}) as Record<string, { range_m?: [number, number] } | undefined>;
+  const r = (flashLampRaw as unknown as { rule?: { clearance_m?: number; step_m?: number } }).rule;
+  const side = pan.side_src18?.range_m, fore = pan.fore_src?.range_m, h = pan.height_src?.range_m;
+  if (!r?.clearance_m || !r.step_m || !side || !fore || !h) return null;
+  return { clearance_m: r.clearance_m, step_m: r.step_m, side_m: [side[0], side[1]], fore_m: [fore[0], fore[1]], heightMin_m: h[0] };
 }
 
 /** GTAO (shop_se.json ambientOcclusion.high); medium and low carry no screen-space AO. */

@@ -1,0 +1,758 @@
+{
+ "R001": {
+  "kind": "plate",
+  "state": "A",
+  "flashInPlate": false,
+  "lamp": {
+   "world": [
+    160.753,
+    2.438,
+    -45.441
+   ],
+   "nominalWorld": [
+    160.753,
+    2.438,
+    -45.441
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.194
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.194
+   },
+   "clearanceNominal": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "clearancePlaced": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 0,
+   "ms": 1.5
+  }
+ },
+ "R002": {
+  "kind": "plate",
+  "state": "B",
+  "flashInPlate": true,
+  "lamp": {
+   "world": [
+    159.715,
+    2.438,
+    -46.777
+   ],
+   "nominalWorld": [
+    159.715,
+    2.438,
+    -46.777
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.158
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.158
+   },
+   "clearanceNominal": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "clearancePlaced": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 0,
+   "ms": 0.8
+  }
+ },
+ "R003": {
+  "kind": "plate",
+  "state": "B",
+  "flashInPlate": true,
+  "lamp": {
+   "world": [
+    169.998,
+    2.438,
+    -41.949
+   ],
+   "nominalWorld": [
+    169.998,
+    2.438,
+    -41.949
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": 0.495,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 0.495,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 544,
+   "ms": 1.9
+  }
+ },
+ "R004": {
+  "kind": "plate",
+  "state": "B",
+  "flashInPlate": false,
+  "lamp": {
+   "world": [
+    185.478,
+    2.438,
+    -45.074
+   ],
+   "nominalWorld": [
+    185.478,
+    2.438,
+    -45.074
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": 0.831,
+    "name": "dress.AB.mach.bg.shaft_hung.20ft@lod0|machbgshaft_hung20ft_lod0_1",
+    "instance": 4
+   },
+   "clearancePlaced": {
+    "d": 0.831,
+    "name": "dress.AB.mach.bg.shaft_hung.20ft@lod0|machbgshaft_hung20ft_lod0_1",
+    "instance": 4
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 258,
+   "ms": 2.2
+  }
+ },
+ "R108": {
+  "kind": "plate",
+  "state": "A",
+  "flashInPlate": true,
+  "lamp": {
+   "world": [
+    165.88,
+    2.438,
+    -45.286
+   ],
+   "nominalWorld": [
+    165.88,
+    2.438,
+    -45.286
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.125
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.125
+   },
+   "clearanceNominal": {
+    "d": 0.533,
+    "name": "dress.A.env.shop.screen_canvas.20ft@lod0|envshopscreen_canvas20ft_lod0_1",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 0.533,
+    "name": "dress.A.env.shop.screen_canvas.20ft@lod0|envshopscreen_canvas20ft_lod0_1",
+    "instance": 0
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 464,
+   "ms": 0.7
+  }
+ },
+ "R110": {
+  "kind": "plate",
+  "state": "B",
+  "flashInPlate": true,
+  "lamp": {
+   "world": [
+    164.763,
+    2.438,
+    -40.863
+   ],
+   "nominalWorld": [
+    164.763,
+    2.438,
+    -40.863
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.304
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.304
+   },
+   "clearanceNominal": {
+    "d": 1.748,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 1.748,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 34,
+   "ms": 0.7
+  }
+ },
+ "R111": {
+  "kind": "plate",
+  "state": "B",
+  "flashInPlate": true,
+  "lamp": {
+   "world": [
+    170.76,
+    2.438,
+    -42.137
+   ],
+   "nominalWorld": [
+    170.791,
+    2.438,
+    -42.427
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.609
+   },
+   "placed": {
+    "side": -0.35,
+    "fore": -0.15,
+    "up": 0.609
+   },
+   "clearanceNominal": {
+    "d": 0.063,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 0.316,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "moved": true,
+   "blocked": false,
+   "candidates": 103,
+   "triangles": 904,
+   "ms": 1.6
+  }
+ },
+ "R112": {
+  "kind": "plate",
+  "state": "B",
+  "flashInPlate": true,
+  "lamp": {
+   "world": [
+    170.968,
+    2.438,
+    -42.14
+   ],
+   "nominalWorld": [
+    170.948,
+    2.438,
+    -42.319
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.823
+   },
+   "placed": {
+    "side": -0.45,
+    "fore": -0.1,
+    "up": 0.823
+   },
+   "clearanceNominal": {
+    "d": 0.144,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 0.313,
+    "name": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1",
+    "instance": 0
+   },
+   "moved": true,
+   "blocked": false,
+   "candidates": 38,
+   "triangles": 696,
+   "ms": 2.9
+  }
+ },
+ "W01": {
+  "kind": "waypoint",
+  "state": "A",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    158.695,
+    2.438,
+    -45.091
+   ],
+   "nominalWorld": [
+    158.695,
+    2.438,
+    -45.091
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "clearancePlaced": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 0,
+   "ms": 1.9
+  }
+ },
+ "W02": {
+  "kind": "waypoint",
+  "state": "A",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    166.528,
+    2.438,
+    -48.892
+   ],
+   "nominalWorld": [
+    166.483,
+    2.438,
+    -49.243
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.35,
+    "fore": 0.25,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": 0.049,
+    "name": "env.mach.shafting.line_shaft.20ft@lod0|machshaftingline_shaft20ft_lod0_1",
+    "instance": 7
+   },
+   "clearancePlaced": {
+    "d": 0.312,
+    "name": "env.mach.shafting.line_shaft.20ft@lod0|machshaftingline_shaft20ft_lod0_1",
+    "instance": 7
+   },
+   "moved": true,
+   "blocked": false,
+   "candidates": 154,
+   "triangles": 846,
+   "ms": 4.9
+  }
+ },
+ "W03": {
+  "kind": "waypoint",
+  "state": "A",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    170.82,
+    2.438,
+    -40.069
+   ],
+   "nominalWorld": [
+    170.82,
+    2.438,
+    -40.069
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0
+   },
+   "clearanceNominal": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "clearancePlaced": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 0,
+   "ms": 3.2
+  }
+ },
+ "W04": {
+  "kind": "waypoint",
+  "state": "A",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    182.947,
+    2.438,
+    -46.953
+   ],
+   "nominalWorld": [
+    182.947,
+    2.438,
+    -46.953
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": 0.853,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 1
+   },
+   "clearancePlaced": {
+    "d": 0.853,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 1
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 334,
+   "ms": 2.5
+  }
+ },
+ "W05": {
+  "kind": "waypoint",
+  "state": "A",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    170.328,
+    2.438,
+    -45.438
+   ],
+   "nominalWorld": [
+    170.328,
+    2.438,
+    -45.438
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.066
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 1.066
+   },
+   "clearanceNominal": {
+    "d": 1.636,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 1.636,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 0
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 30,
+   "ms": 2.2
+  }
+ },
+ "W06": {
+  "kind": "waypoint",
+  "state": "B",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    187.186,
+    2.438,
+    -46.798
+   ],
+   "nominalWorld": [
+    187.186,
+    2.438,
+    -46.798
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": 0.916,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 2
+   },
+   "clearancePlaced": {
+    "d": 0.916,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 2
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 1065,
+   "ms": 3
+  }
+ },
+ "W07": {
+  "kind": "waypoint",
+  "state": "B",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    174.096,
+    2.438,
+    -47.983
+   ],
+   "nominalWorld": [
+    174.096,
+    2.438,
+    -47.983
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": 0.767,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 0.767,
+    "name": "bg.AB.mach.bg.pipe_lattice@lod1|machbgpipe_lattice_lod1",
+    "instance": 0
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 618,
+   "ms": 2.2
+  }
+ },
+ "W08": {
+  "kind": "waypoint",
+  "state": "B",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    181.088,
+    2.438,
+    -44.269
+   ],
+   "nominalWorld": [
+    181.088,
+    2.438,
+    -44.269
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.914
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.914
+   },
+   "clearanceNominal": {
+    "d": 0.322,
+    "name": "dress.AB.mach.bg.belt_jack_8ft@lod0|machbgbelt_jack_8ft_lod0",
+    "instance": 0
+   },
+   "clearancePlaced": {
+    "d": 0.322,
+    "name": "dress.AB.mach.bg.belt_jack_8ft@lod0|machbgbelt_jack_8ft_lod0",
+    "instance": 0
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 586,
+   "ms": 2.6
+  }
+ },
+ "W09": {
+  "kind": "waypoint",
+  "state": "B",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    159.8,
+    2.438,
+    -48.6
+   ],
+   "nominalWorld": [
+    159.8,
+    2.438,
+    -48.6
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0
+   },
+   "clearanceNominal": {
+    "d": 0.589,
+    "name": "env.env.shop.column@lod0|envshopcolumn_lod0",
+    "instance": 4
+   },
+   "clearancePlaced": {
+    "d": 0.589,
+    "name": "env.env.shop.column@lod0|envshopcolumn_lod0",
+    "instance": 4
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 442,
+   "ms": 2.5
+  }
+ },
+ "W10": {
+  "kind": "waypoint",
+  "state": "B",
+  "flashToggle": true,
+  "lamp": {
+   "world": [
+    165.048,
+    2.438,
+    -58.302
+   ],
+   "nominalWorld": [
+    165.048,
+    2.438,
+    -58.302
+   ],
+   "nominal": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "placed": {
+    "side": -0.6,
+    "fore": 0,
+    "up": 0.853
+   },
+   "clearanceNominal": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "clearancePlaced": {
+    "d": null,
+    "name": "",
+    "instance": -1
+   },
+   "moved": false,
+   "blocked": false,
+   "candidates": 1,
+   "triangles": 0,
+   "ms": 2.8
+  }
+ }
+}
