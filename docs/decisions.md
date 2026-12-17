@@ -7448,3 +7448,56 @@ bake is re-run.
 trace of the sash walk view (D165) and the fix of whichever side is
 wrong, the ceiling mottling. Then merge env + 35b + 35c + 35d
 together, once Dennis rules on the leakage scan.
+
+## D180: lighting 35d held for the pier seam; adaptive sampling off in every bake; near floor baked per state (2026-12-17)
+
+**35d (branch `light-pass35d`, 6e46ab46, not merged).** Found by the
+agent and accepted:
+1. Every Cycles bake ran with adaptive sampling on (the Cycles
+   default; `light_pass.py` never set it). Texel noise against
+   neighbours on the tarpaulin: 0.93 at 4096 spp adaptive, 0.16
+   non-adaptive. Off now in `setup_cycles`; the state parts of the
+   instance atlas bake at 4096 samples, chosen from texel noise. The
+   pass-34 reference path traces carried the same flaw and come out
+   1.3 to 4.4 % brighter without it; cmp34 now uses those.
+2. Tarpaulin: smooth canvas normals (D179), geometry proven
+   identical. I looked: main's hard dark facets are gone, smooth,
+   two or three thin crease lines left from the crumpled sheet-2
+   geometry (a position matter, D087, not touched).
+3. 35c's pier strip was an artefact (105× the path trace). With a
+   2-texel same-facing gap on the two wall-bay assets the dado now
+   matches the path trace (main's bright dado was 72× too bright).
+4. R004 ceiling: baked light 1.03 of the path trace (main 0.69).
+   The remaining excess is the runtime's effective albedo, about
+   1.27× (0.142 against 0.112). Main hid it with a lightmap too
+   dark. Albedo is a separate item for materials.
+5. Near floor: a scene difference, not a texel fault. The floor
+   atlas matches a path trace of its own scene (lines hidden); in
+   the full scene the line hardware removes 46 % of the near-floor
+   light at R111 and R001, 23 % at W02. The runtime's per-state
+   line AO puts back only part of it.
+
+**Held, because I looked:** in the walk-distance east-wall crop a
+thin bright vertical line runs down the pier at the seam between
+two bay instances (10 to 20× its neighbours), the pier's edge by the
+reveal is bright too, and the pier is 2 to 4.5× the path trace. A
+visible line at walking distance is a tell. The leakage ruling is
+also still Dennis's.
+
+**Rulings.**
+1. Adaptive sampling stays off. The floor, shell and background
+   atlases are re-baked the same way before the joint merge, so
+   the merged bake has one sampling rule.
+2. Near floor: the floor is baked per state inside the line
+   rectangle (lines present for that state), as a small extra
+   atlas per state, low resolution first, swapped on the state
+   switch. Chosen over a with/without-line ratio texture because it
+   is the plain physical quantity and needs no second runtime
+   term. The runtime's per-state line AO is then not applied on
+   that floor where the bake already holds it (no double
+   darkening). The first-view cost must stay small: only the
+   current state's atlas, low resolution first.
+3. The pier seam: fix the bake sample at island edges (the edge
+   texel's sample must lie on its own face), then re-bake.
+4. All merge together (env + 35b + 35c + 35d + 35e) after the eight
+   pairs, the crops and Dennis's leakage ruling.
