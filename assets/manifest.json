@@ -978,6 +978,54 @@
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
+      "id": "env.bldg.johnR.exterior",
+      "file": "assets/env/env.bldg.johnR.exterior.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          226.162,
+          0,
+          -232.654
+        ],
+        "max": [
+          268.224,
+          16.054,
+          -1.006
+        ]
+      },
+      "triangles": [
+        240
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R023"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 7756,
+      "notes": "John R Street surface from the facade plane to the street's east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1's env.wall.bay_4storey roof at 59 ft (reported).",
+      "lightmapUV2": {
+        "atlasPx": 1024,
+        "islands": 2,
+        "texelsPerMetre": 8.13,
+        "uvCoverage": 0.953,
+        "minPadPx": 7,
+        "borderPx": 6,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true,
+        "baked": false
+      }
+    },
+    {
       "id": "env.bldg.johnR_fa.shafts",
       "file": "assets/env/env.bldg.johnR_fa.shafts.glb",
       "class": "env",
@@ -1009,15 +1057,15 @@
       "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 8924,
+      "bytes": 8928,
       "notes": "D128: the two shafts against the inside of the John R west wall that lie in the built room, X 742.5-762.5 at Y 389-410 and 588-611 (S106 v.47 p.20 ground plan and S001 leaf 47 second floor plan, both dated 20 Feb 1914; +-5 ft; plant.json finalAssembly.westShafts). Floor to the 12-ft soffit. Estimates: whitewashed brick faced as the west lining (dark dado to 3 ft), one 6 x 8-ft opening on the east face at the centre of the south cell, closed by a plain timber door 0.5 ft into the reveal. What they are (elevator, stair, chute) is not stated in any source: no elevator, stair or machinery is modelled. No plate shows them. lod0 only; float positions.",
       "lightmapUV2": {
         "atlasPx": 512,
-        "islands": 22,
-        "texelsPerMetre": 23.97,
-        "uvCoverage": 0.593,
+        "islands": 21,
+        "texelsPerMetre": 25.27,
+        "uvCoverage": 0.6591,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true,
@@ -1076,54 +1124,6 @@
       }
     },
     {
-      "id": "env.bldg.johnR.exterior",
-      "file": "assets/env/env.bldg.johnR.exterior.glb",
-      "class": "env",
-      "bbox_m": {
-        "min": [
-          226.162,
-          0,
-          -232.654
-        ],
-        "max": [
-          268.224,
-          16.054,
-          -1.006
-        ]
-      },
-      "triangles": [
-        240
-      ],
-      "textures": [],
-      "state": "AB",
-      "area": "area.johnR.final_assembly",
-      "sources": [
-        "S106",
-        "estimate"
-      ],
-      "photoRefs": [
-        "R023"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
-      "origin": "plant origin (geometry in plant coordinates)",
-      "instances": 1,
-      "bytes": 7756,
-      "notes": "John R Street surface from the facade plane to the street's east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1's env.wall.bay_4storey roof at 59 ft (reported).",
-      "lightmapUV2": {
-        "atlasPx": 1024,
-        "islands": 2,
-        "texelsPerMetre": 8.13,
-        "uvCoverage": 0.953,
-        "minPadPx": 7,
-        "borderPx": 6,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 0,
-        "pass": true,
-        "baked": false
-      }
-    },
-    {
       "id": "env.bldg.shop_se",
       "file": "assets/env/env.bldg.shop_se.glb",
       "class": "env",
@@ -1166,7 +1166,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1315856
+      "bytes": 1317724
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1202,13 +1202,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 36496,
+      "bytes": 36512,
       "notes": "Unique geometry: one floor type per room (pass 6, plant.json floor.finishByBlock): planks over the whole south-east block (R001), wood block in the west half and the north-east block (S147 p.11 photo), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only.",
       "lightmapUV2": {
         "atlasPx": 2048,
         "islands": 61,
-        "texelsPerMetre": 32.49,
-        "uvCoverage": 0.4492,
+        "texelsPerMetre": 34.91,
+        "uvCoverage": 0.5185,
         "minPadPx": 3,
         "borderPx": 2,
         "overlapTexels": 0,
@@ -1250,17 +1250,17 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
       "instances": 55,
-      "bytes": 46368,
+      "bytes": 46388,
       "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled (53 ft wide, at its plan position Y 568-621).",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 309,
-        "texelsPerMetre": 3.46,
-        "uvCoverage": 0.3319,
+        "islands": 294,
+        "texelsPerMetre": 3.66,
+        "uvCoverage": 0.369,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 0,
+        "sharedTexelFaces": 15,
         "pass": true
       },
       "lodNote": "lod2 is 27 % of lod0 (172 of 628 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
@@ -1458,13 +1458,13 @@
       "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
       "origin": "base centre on the floor",
       "instances": 46,
-      "bytes": 13444,
+      "bytes": 13420,
       "notes": "Slice 2, John R building ground storey: reinforced-concrete column, 20-in square shaft with 2-in chamfers (estimate, 16-24 in), dark band to 3.5 ft, straight flare 9.25-11.25 ft to a 5-ft square capital block under the soffit at 12 ft (estimates read from R016/R017; plant.json bldg.johnR.finalAssembly.column). Grid: 20 ft along (S106 p.672), rows X 792.917 and 767.917 (derived from the p.672 dimension strings), phase Y 243.3 + 20k (read off p.672).",
       "lightmapUV2": {
         "atlasPx": 128,
         "islands": 25,
-        "texelsPerMetre": 19.57,
-        "uvCoverage": 0.2875,
+        "texelsPerMetre": 19.75,
+        "uvCoverage": 0.2928,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -1512,14 +1512,14 @@
       "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 52932,
+      "bytes": 52832,
       "notes": "State B only. Building fabric of the crosswise supply platforms over the three chassis lines: tank platform (s 50.7-54.9 ft), dash platform (s 171-175) and the two radiator bars (s 273-275.2, 277.2-279.4) with side landings, positions read off S106 p.672; timber decks 6 in on 6-in posts (never within 2.7 ft of a line axis), ladders at the west ends; deck undersides 6.5 / 7 / 7.5 ft are estimates (gap G13). The tanks, pump, radiator slide, chutes and conveyors on them are the machinery builder's.",
       "lightmapUV2": {
         "atlasPx": 512,
         "islands": 467,
-        "texelsPerMetre": 28.09,
-        "uvCoverage": 0.695,
-        "minPadPx": 2,
+        "texelsPerMetre": 29.11,
+        "uvCoverage": 0.7463,
+        "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
@@ -1565,18 +1565,18 @@
       "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
       "origin": "bottom-left corner of the opening on the facade plane (as env.wall.sash.16x8_5)",
       "instances": 59,
-      "bytes": 26556,
+      "bytes": 26568,
       "notes": "The 16 x 8.5-ft, 15 x 5-pane steel sash with one pivoted ventilator of 3 x 2 panes opened 25 degrees, top in (R023, R024 show ventilators open at an angle; panel size and angle estimated). About 40 % of the John R sash (deterministic hash, plant.json eastWall.ventShare); the rest use slice 1's env.wall.sash.16x8_5 unchanged.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 194,
-        "texelsPerMetre": 5.75,
-        "uvCoverage": 0.1765,
-        "minPadPx": 2,
-        "borderPx": 2,
+        "islands": 193,
+        "texelsPerMetre": 2.75,
+        "uvCoverage": 0.0404,
+        "minPadPx": 4,
+        "borderPx": 7,
         "overlapTexels": 0,
-        "sharedTexelFaces": 26,
-        "pass": false,
+        "sharedTexelFaces": 27,
+        "pass": true,
         "baked": false
       },
       "lodNote": "lod2 is 47 % of lod0 (206 of 442 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
@@ -1616,13 +1616,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "base centre on the floor; knee braces along local X (instances turn X onto the girder direction)",
       "instances": 688,
-      "bytes": 11800,
+      "bytes": 11856,
       "notes": "Slender round steel pipe column Ø8 in (6-10 in read off R004/R001) to the girder top (11.5 ft), knee braces with 3-ft legs to the girder underside at 10 ft; heights are perspective estimates (plant.json structure.bldg.shop).",
       "lightmapUV2": {
         "atlasPx": 40,
-        "islands": 5,
-        "texelsPerMetre": 4.77,
-        "uvCoverage": 0.0436,
+        "islands": 22,
+        "texelsPerMetre": 5.41,
+        "uvCoverage": 0.0559,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -1713,7 +1713,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the cord",
       "instances": 37,
-      "bytes": 18144,
+      "bytes": 18148,
       "notes": "Electric drop cord from the roof framing (12.5 ft) to about 5.5 ft with a brass key socket and wire lamp guard; R001 shows long single cords straight down to the men at the line. Placed explicitly over the magneto line (dressing_se.json placements).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1762,13 +1762,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the girder start; girder along local X, centred on local Y = 0",
       "instances": 734,
-      "bytes": 11484,
+      "bytes": 11492,
       "notes": "Shallow I-girder 18 in deep (15-24 in estimate), underside 10 ft, between columns across the valleys. Sockets *_socket_hanger_a/b at 5 and 15 ft on the bottom flange for line-shaft drop hangers. Replaces the pass-one 4-ft lattice truss (env.shop.valley_truss.20ft, retired).",
       "lightmapUV2": {
         "atlasPx": 40,
         "islands": 54,
-        "texelsPerMetre": 3.59,
-        "uvCoverage": 0.0856,
+        "texelsPerMetre": 3.84,
+        "uvCoverage": 0.098,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -1811,17 +1811,17 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local -Y",
       "instances": 0,
-      "bytes": 18312,
+      "bytes": 18288,
       "notes": "Pass 6 (finding F1): dark canvas sheet 15 ft wide on a batten and bent straps from the girder flange, straight top edge 8.5 ft, lower edge about 4 ft, vertical folds, uneven hem (dressing_se.json hangingDark). Pass 7: material mat.env.canvas_dark (double-sided slot of light pass 6; the stand-in mat.env.steel_dark and its back face are gone).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 9,
-        "texelsPerMetre": 13.23,
-        "uvCoverage": 0.2941,
+        "islands": 8,
+        "texelsPerMetre": 13.07,
+        "uvCoverage": 0.2929,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 3,
+        "sharedTexelFaces": 0,
         "pass": true
       }
     },
@@ -1906,13 +1906,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the end of the panel, in its plane; the panel runs along local X",
       "instances": 1,
-      "bytes": 15560,
+      "bytes": 15616,
       "notes": "Environment pass 8: pale canvas panel 6.8 ft wide, 5.75-8.5 ft, on straps from the N-S valley beam (13 ft). R004: a pale flat panel with horizontal streaks 2-10 deg south of the view axis, top about 8.5 ft; width is that extent at the valley line X 562.38. Estimate, confidence low (may be a board); State B only (dressing_se.json dress.panel01).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 58,
-        "texelsPerMetre": 16.43,
-        "uvCoverage": 0.1581,
+        "islands": 48,
+        "texelsPerMetre": 18.08,
+        "uvCoverage": 0.1915,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -1954,15 +1954,15 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "same transform as env.shop.girder.20ft (floor point below the girder start, along local X); the runs hang 1.75 ft towards local -Y",
       "instances": 12,
-      "bytes": 21004,
+      "bytes": 21100,
       "notes": "Pass 6: three light-painted runs (2, 1, 1 in) at 7.75 ft on rod hangers with cross bars every 10 ft from the girder bottom flange, coupling collars (dressing_se.json pipeHung; R004 left side; heights and sizes estimated).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 54,
-        "texelsPerMetre": 11.02,
-        "uvCoverage": 0.068,
+        "islands": 55,
+        "texelsPerMetre": 14.28,
+        "uvCoverage": 0.1141,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true
@@ -2052,13 +2052,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)",
       "instances": 783,
-      "bytes": 40848,
+      "bytes": 40824,
       "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block). Roof frames every 10 ft (lod0: 2 frames, lod1: 1): 6-in I rafter, 5-in I glazing post, 3-in double-angle bottom chord just under the valley, 4-panel Warren web of 2 1/2-in angles (lod0), four 5-in channel purlins (lod0); member sizes estimated (world/layout/dressing_se.json dimensions.sawtoothFrame, after R108, R006, R109). lod2 is the deck, glazing and one rafter.",
       "lightmapUV2": {
         "atlasPx": 80,
         "islands": 265,
-        "texelsPerMetre": 3.2,
-        "uvCoverage": 0.2118,
+        "texelsPerMetre": 3.28,
+        "uvCoverage": 0.2223,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -2197,13 +2197,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the band (column line X 542.538), on the girder line; the sheets hang 1.75 ft towards local +Y",
       "instances": 1,
-      "bytes": 29484,
+      "bytes": 29496,
       "notes": "State A hanging of R001 since environment pass 11 (D067 item 2): two shallow pale sheets side by side, each on its own batten with straps to the girder flange; sheet 1 local X 0.3-5.56 ft, lower edge 4.85 ft, top 6.3 ft; sheet 2 local X 5.66-7.76 ft, lower edge 5.8 ft, top 6.7 ft (plant.json tarpaulins.extents.A.band, read from the plate in the sheet plane Y 163.25); canvas, folds and hem as env.shop.tarpaulin; double-sided cloth material. Replaces env.shop.tarpaulin_deep in State A. Confidence low.",
       "lightmapUV2": {
         "atlasPx": 160,
-        "islands": 120,
-        "texelsPerMetre": 65.42,
-        "uvCoverage": 0.3564,
+        "islands": 135,
+        "texelsPerMetre": 67.82,
+        "uvCoverage": 0.383,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -2243,13 +2243,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
       "instances": 42,
-      "bytes": 16148,
+      "bytes": 18608,
       "notes": "Manchester wing north face and the shop north walls (Y 850 west half, Y 775 east half); storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall).",
       "lightmapUV2": {
         "atlasPx": 96,
         "islands": 50,
-        "texelsPerMetre": 3.65,
-        "uvCoverage": 0.3747,
+        "texelsPerMetre": 3.72,
+        "uvCoverage": 0.3898,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -2432,15 +2432,15 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 234,
-      "bytes": 18188,
+      "bytes": 18192,
       "notes": "Upper-storey sash, 15 x 5 = 75 panes per S004 (\"75 panes of glass\", typescript OCR, to verify on a photo).",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 133,
-        "texelsPerMetre": 3.28,
-        "uvCoverage": 0.059,
-        "minPadPx": 6,
-        "borderPx": 6,
+        "texelsPerMetre": 3.79,
+        "uvCoverage": 0.0788,
+        "minPadPx": 4,
+        "borderPx": 7,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true
@@ -2493,17 +2493,17 @@
         2.343
       ],
       "height_ft": 10.834,
-      "bytes": 17220,
+      "bytes": 17172,
       "notes": "Machinery pass 8: open flat leather belt (2 1/2 in, as beltSmall) from a 14-in pulley on the hung shaft at 10.25 ft down to an 8-in machine pulley at 4 ft, 2 ft towards local +Y (dimensions.jackShaft beltEnd, beltOffset). Placed only where a machine (mach.bg.drill_press, .lathe, .miller) stands with its \"belt\" socket on the lower pulley; every belt ends on a modelled machine. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 43,
-        "texelsPerMetre": 21.14,
-        "uvCoverage": 0.0816,
+        "islands": 37,
+        "texelsPerMetre": 23.46,
+        "uvCoverage": 0.0992,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 0,
+        "sharedTexelFaces": 6,
         "signedVolume_ft3": 0.141,
         "pass": true
       },
@@ -2554,15 +2554,15 @@
         2.807
       ],
       "height_ft": 10.257,
-      "bytes": 3992,
+      "bytes": 3996,
       "notes": "Machinery pass 8: the drive of a hung shaft run, an open 3-in belt from a 24-in pulley on the girder-row line shaft (8.25 ft, 1.8 ft towards local +Y) up to a 24-in pulley on the hung shaft (10.25 ft); both pulleys are instances of mach.shafting.pulley.d24. driveSpan 1.8 ft is the mean of 1.68-1.91 ft (frame lines vs girder rows): the strands meet the pulleys within 0.12 ft. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 11,
-        "texelsPerMetre": 53.55,
-        "uvCoverage": 0.1903,
+        "texelsPerMetre": 59.65,
+        "uvCoverage": 0.2361,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.027,
@@ -2620,8 +2620,8 @@
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 12,
-        "texelsPerMetre": 67.76,
-        "uvCoverage": 0.3186,
+        "texelsPerMetre": 68.37,
+        "uvCoverage": 0.3245,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
@@ -2676,13 +2676,13 @@
         9.058
       ],
       "height_ft": 10.26,
-      "bytes": 4008,
+      "bytes": 4004,
       "notes": "Machinery pass 9: the drive of a hung shaft over the magneto line bay on the roof-frame line Y 149.556 from the line shaft of girder row 141.5 (placed with rotZ 180): an open 3-in belt from a 24-in pulley on the line shaft (8.25 ft) up to a 24-in pulley on the hung shaft (10.25 ft), span 8.056 ft (dressing_se.json dimensions.lineBayShaft.driveSpans.long, plant-grid geometry); both pulleys are instances of mach.shafting.pulley.d24. Placed by world/tools/make_background.ts (group far_line_bay_shafting). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 12,
-        "texelsPerMetre": 39.54,
-        "uvCoverage": 0.3186,
+        "texelsPerMetre": 39.9,
+        "uvCoverage": 0.3245,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
@@ -2818,17 +2818,17 @@
           2.78
         ]
       },
-      "bytes": 38712,
+      "bytes": 38748,
       "notes": "Generic upright drill press about 6.4 ft high (estimate): box base, round column, round table, head with spindle and quill, feed handwheel; drive by a horizontal shaft at the back at 4 ft with a three-step cone (socket \"belt\") and a vertical shaft to the head. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 92,
-        "texelsPerMetre": 37.26,
-        "uvCoverage": 0.3242,
+        "islands": 65,
+        "texelsPerMetre": 36.1,
+        "uvCoverage": 0.3055,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 47,
+        "sharedTexelFaces": 37,
         "signedVolume_ft3": 4.661,
         "pass": true
       },
@@ -2879,15 +2879,15 @@
         3.593
       ],
       "height_ft": 17.754,
-      "bytes": 43288,
+      "bytes": 43620,
       "notes": "Machinery pass 8: the large horizontal duct across the top of R112 (photo index R112; dressing_se.json dimensions.duct): 14-in sheet-metal duct at 10.6 ft from X 594 to 634 on Y 136 with girth seams every 5 ft, a capped west end, a bend and a riser to the roof deck at the east end (to a roof ventilator, not modelled), strap hangers to stringers under the neighbouring roof-frame chords. Function unknown (heating or ventilating assumed); every size an estimate, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 84,
-        "texelsPerMetre": 3.7,
-        "uvCoverage": 0.0701,
+        "texelsPerMetre": 4.67,
+        "uvCoverage": 0.1114,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 49.938,
@@ -2954,15 +2954,15 @@
           0
         ]
       },
-      "bytes": 51204,
+      "bytes": 50928,
       "notes": "Generic engine lathe, about 18-in swing and 8-ft bed (estimate; not an identified make): cabinet legs, box-way bed, headstock with a three-step cone on the spindle at 4 ft, faceplate, work between centres, tailstock, carriage with apron and tool post, lead screw. Socket \"belt\" = the cone, placed on the end of a dressing belt drop (mach.shafting.belt_drop.d14, 8-in pulley at 4 ft); socket \"operator\" = feet of a background man. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 298,
-        "texelsPerMetre": 22.92,
-        "uvCoverage": 0.287,
+        "islands": 190,
+        "texelsPerMetre": 21.97,
+        "uvCoverage": 0.2637,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 8.211,
@@ -3033,17 +3033,17 @@
           2.78
         ]
       },
-      "bytes": 47008,
+      "bytes": 46772,
       "notes": "Generic plain column-and-knee milling machine (estimate): plinth, box column 5.3 ft, round overarm and arbor support, knee, saddle and 4.8-ft table (top 2.78 ft, lowered in pass four so the work is at the operator's hands) with handwheels, arbor and cutter; drive cone at the back of the column at 4 ft (socket \"belt\"); socket \"work\" = base of the work on the table under the cutter. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 138,
-        "texelsPerMetre": 26.4,
-        "uvCoverage": 0.3676,
+        "islands": 135,
+        "texelsPerMetre": 25.78,
+        "uvCoverage": 0.3511,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 62,
+        "sharedTexelFaces": 51,
         "signedVolume_ft3": 21.733,
         "pass": true
       },
@@ -3116,17 +3116,17 @@
           2.75
         ]
       },
-      "bytes": 82480,
+      "bytes": 81656,
       "notes": "Pass five: motor-testing block after S001 p.132 (leaf 155) and its plate p.130 (leaf 153, R033): a direct-current shunt-wound electric motor on its own pedestal, coupled direct to the transmission shaft of a Model T motor held in line on a stand, with Weston instruments on an upright board. No belt drive (the text names an electric motor driving the motor under test). Frame diameter, stand height and board position are estimates read against the men in R033. State A use is not confirmed by a 1913 source. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 535,
-        "texelsPerMetre": 19.05,
-        "uvCoverage": 0.2967,
+        "islands": 358,
+        "texelsPerMetre": 21.44,
+        "uvCoverage": 0.3516,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 0,
+        "sharedTexelFaces": 177,
         "signedVolume_ft3": 17.886,
         "pass": true
       }
@@ -3359,13 +3359,13 @@
         18.019
       ],
       "height_ft": 12.725,
-      "bytes": 47240,
+      "bytes": 47304,
       "notes": "Machinery pass 27: one tooth-width segment (19.846 ft) of the thin pipe runs R004 shows overhead at many levels (S001 p.110 lower, plate y 0.02-0.33 of the crop, lit along their edges; drop pipes at x 0.36 and 0.85 are mach.bg.pipe_drop). Six E-W runs of 1-1/4, 2 and 3 in pipe (3.5, 2.375, 1.66 in OD; 3 in and 1-1/4 in as dressing_se.json dimensions.pipeRun) at Y 143.0, 145.0, 146.5 and 155.0, 156.5, 157.5 and 10.6-11.2 ft, either side of the line bay's hung shaft, under the valley beams, above the duct, belt jacks and pulleys; rod hangers from two N-S hanger bars under the roof-frame bottom chords (12.725 ft); coupling collars, two tees with capped stubs (the plate's small pale fittings). Service (steam, air, water) not determinable; heights and Y are estimates reasoned from the plate through world/cameras/R004.json and the clearances to existing overhead (make_background.ts section 18). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 184,
-        "texelsPerMetre": 3.52,
-        "uvCoverage": 0.031,
+        "texelsPerMetre": 3.82,
+        "uvCoverage": 0.0365,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -3545,17 +3545,17 @@
         0.3
       ],
       "height_ft": 12.725,
-      "bytes": 20936,
+      "bytes": 20976,
       "notes": "Machinery pass 8 (overhead density, QA round 09; D048 item 7): one tooth-width segment (19.846 ft) of the lighter shaft hung from the roof-frame bottom chords next to each girder-row line shaft over the motor-assembly bays (dressing_se.json dimensions.jackShaft: 10.25 ft, 1 15/16 in, two drop hangers at 5 and 15 ft from the valley, clamp plates on the chord at 12.73 ft). Pulleys are separate instances (mach.shafting.pulley.d14 / .d24 raised to 10.25 ft); the drive from the line shaft is mach.bg.belt_jack. Static, as the existing shafting. Placed by world/tools/make_background.ts (group far_hung_shafting) as dressing_se.json far.* placements: probe-lit, far LOD bands. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 43,
-        "texelsPerMetre": 21.97,
-        "uvCoverage": 0.1819,
+        "islands": 50,
+        "texelsPerMetre": 25.23,
+        "uvCoverage": 0.2418,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 7,
+        "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.62,
         "pass": true
       },
@@ -3665,8 +3665,8 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "Floor drain past the motor-starting drive: cast frame and grate flush with the floor (top 0.25 in above it). Origin at floor level at the centre; +X along the line.",
       "lodNote": "lod2 is 42 % of lod0 (60 of 144 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytesRaw": 28420,
       "bytes": 9688,
+      "bytesRaw": 28420,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -3774,17 +3774,17 @@
       "lodNote": "lod2 is 45 % of lod0 (448 of 1000 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 16,
-        "texelsPerMetre": 10.76,
-        "uvCoverage": 0.123,
+        "islands": 282,
+        "texelsPerMetre": 14.58,
+        "uvCoverage": 0.2421,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 338,
+        "sharedTexelFaces": 88,
         "pass": true
       },
-      "bytes": 85828,
-      "bytesRaw": 177444,
+      "bytes": 89992,
+      "bytesRaw": 184848,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -3892,17 +3892,17 @@
       "lodNote": "lod2 is 45 % of lod0 (448 of 1000 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 16,
-        "texelsPerMetre": 10.86,
-        "uvCoverage": 0.126,
+        "islands": 207,
+        "texelsPerMetre": 13.96,
+        "uvCoverage": 0.2214,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 338,
+        "sharedTexelFaces": 65,
         "pass": true
       },
-      "bytes": 86268,
-      "bytesRaw": 177752,
+      "bytes": 87824,
+      "bytesRaw": 179952,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -3955,17 +3955,17 @@
       "lodNote": "lod2 is 14 % of lod0 (48 of 332 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 4,
-        "texelsPerMetre": 10.69,
-        "uvCoverage": 0.1962,
-        "minPadPx": 3,
+        "islands": 15,
+        "texelsPerMetre": 8.26,
+        "uvCoverage": 0.1365,
+        "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 104,
+        "sharedTexelFaces": 0,
         "pass": true
       },
+      "bytes": 34192,
       "bytesRaw": 57320,
-      "bytes": 34116,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4016,15 +4016,15 @@
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 7,
-        "texelsPerMetre": 8.87,
-        "uvCoverage": 0.035,
+        "texelsPerMetre": 18.86,
+        "uvCoverage": 0.1583,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 15544,
+      "bytes": 15652,
       "bytesRaw": 27624,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -4182,17 +4182,17 @@
       "lodNote": "lod2 is 47 % of lod0 (452 of 960 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 15,
-        "texelsPerMetre": 16.8,
-        "uvCoverage": 0.0878,
+        "islands": 268,
+        "texelsPerMetre": 25.94,
+        "uvCoverage": 0.2615,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 370,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 81280,
-      "bytesRaw": 176404,
+      "bytes": 83296,
+      "bytesRaw": 179164,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4298,17 +4298,17 @@
       "lodNote": "lod2 is 47 % of lod0 (452 of 960 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 24,
-        "texelsPerMetre": 14.65,
-        "uvCoverage": 0.0799,
+        "islands": 200,
+        "texelsPerMetre": 27.28,
+        "uvCoverage": 0.2816,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 233,
+        "sharedTexelFaces": 67,
         "pass": true
       },
-      "bytes": 82000,
-      "bytesRaw": 176308,
+      "bytes": 83192,
+      "bytesRaw": 178508,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4358,8 +4358,8 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "One 10-ft length of line shaft. Local +X along the shaft; origin at floor level under the length's centre; the shaft at 127 in, a flange coupling at the +X end. Instance scale along X fits a run (any factor: the shaft is plain). Hangers are separate (mach.chassis.shaft_hanger). Socket 'shaft' = shaft centre.",
       "lodNote": "lod2 is 25 % of lod0 (20 of 80 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytesRaw": 13156,
       "bytes": 10836,
+      "bytesRaw": 13156,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4410,17 +4410,17 @@
       "lodNote": "lod2 is 71 % of lod0 (60 of 84 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 7,
-        "texelsPerMetre": 8,
-        "uvCoverage": 0.066,
+        "islands": 27,
+        "texelsPerMetre": 14.56,
+        "uvCoverage": 0.2187,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 14188,
-      "bytesRaw": 26724,
+      "bytes": 16808,
+      "bytesRaw": 26692,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4480,17 +4480,17 @@
       "lodNote": "lod2 is 76 % of lod0 (468 of 612 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 39,
-        "texelsPerMetre": 8.63,
-        "uvCoverage": 0.1006,
+        "islands": 189,
+        "texelsPerMetre": 17.7,
+        "uvCoverage": 0.4235,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 45436,
-      "bytesRaw": 144372,
+      "bytes": 45832,
+      "bytesRaw": 143972,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4549,16 +4549,16 @@
       "lodNote": "lod2 is 53 % of lod0 (372 of 696 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 32,
-        "texelsPerMetre": 10.05,
-        "uvCoverage": 0.1185,
+        "islands": 241,
+        "texelsPerMetre": 14.82,
+        "uvCoverage": 0.2758,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 90,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 51664,
+      "bytes": 51648,
       "bytesRaw": 148524,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -4626,16 +4626,16 @@
       "lodNote": "lod2 is 32 % of lod0 (324 of 1020 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 34,
-        "texelsPerMetre": 9.52,
-        "uvCoverage": 0.0706,
+        "islands": 382,
+        "texelsPerMetre": 15.66,
+        "uvCoverage": 0.2728,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 220,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 64524,
+      "bytes": 63992,
       "bytesRaw": 197700,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -4742,17 +4742,17 @@
       "lodNote": "lod2 is 58 % of lod0 (256 of 440 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 32,
-        "texelsPerMetre": 10.73,
-        "uvCoverage": 0.042,
+        "islands": 86,
+        "texelsPerMetre": 32.93,
+        "uvCoverage": 0.3681,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 15,
+        "sharedTexelFaces": 35,
         "pass": true
       },
-      "bytes": 36192,
-      "bytesRaw": 88528,
+      "bytes": 36580,
+      "bytesRaw": 88128,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4858,17 +4858,17 @@
       "lodNote": "lod2 is 58 % of lod0 (256 of 440 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 32,
-        "texelsPerMetre": 10.73,
-        "uvCoverage": 0.0422,
+        "islands": 86,
+        "texelsPerMetre": 33.4,
+        "uvCoverage": 0.3802,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 15,
+        "sharedTexelFaces": 34,
         "pass": true
       },
-      "bytes": 36308,
-      "bytesRaw": 88672,
+      "bytes": 36732,
+      "bytesRaw": 88112,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -4949,17 +4949,17 @@
       "lodNote": "lod2 is 19 % of lod0 (288 of 1488 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 32,
-        "texelsPerMetre": 10.63,
-        "uvCoverage": 0.0859,
+        "islands": 549,
+        "texelsPerMetre": 20.37,
+        "uvCoverage": 0.3293,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 264,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 90092,
-      "bytesRaw": 227124,
+      "bytes": 89416,
+      "bytesRaw": 226604,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5040,17 +5040,17 @@
       "lodNote": "lod2 is 19 % of lod0 (288 of 1488 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 32,
-        "texelsPerMetre": 10.63,
-        "uvCoverage": 0.0859,
+        "islands": 546,
+        "texelsPerMetre": 20.27,
+        "uvCoverage": 0.3281,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 264,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 90236,
-      "bytesRaw": 227112,
+      "bytes": 89588,
+      "bytesRaw": 227032,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5100,8 +5100,8 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "Drop hanger for mach.chassis.line_shaft: a cast yoke from a plate on the slab soffit (144 in) down to a bearing box at the shaft. Local +X along the shaft; origin at floor level under the bearing. Socket 'shaft'.",
       "lodNote": "lod2 is 65 % of lod0 (60 of 92 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytesRaw": 20824,
       "bytes": 9048,
+      "bytesRaw": 20824,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5161,17 +5161,17 @@
       "lodNote": "lod2 is 27 % of lod0 (172 of 628 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 16,
-        "texelsPerMetre": 13.43,
-        "uvCoverage": 0.1606,
+        "islands": 225,
+        "texelsPerMetre": 18.37,
+        "uvCoverage": 0.3354,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 146,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytesRaw": 100824,
-      "bytes": 49248,
+      "bytes": 54352,
+      "bytesRaw": 110748,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5237,17 +5237,17 @@
       "lodNote": "lod2 is 11 % of lod0 (144 of 1308 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 6,
-        "texelsPerMetre": 22.55,
-        "uvCoverage": 0.1328,
-        "minPadPx": 3,
+        "islands": 601,
+        "texelsPerMetre": 30,
+        "uvCoverage": 0.4041,
+        "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 570,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytesRaw": 150332,
-      "bytes": 60196,
+      "bytes": 62328,
+      "bytesRaw": 151612,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5329,17 +5329,17 @@
       "lodNote": "lod2 is 43 % of lod0 (506 of 1186 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 24,
-        "texelsPerMetre": 16.95,
-        "uvCoverage": 0.3258,
+        "islands": 303,
+        "texelsPerMetre": 15.54,
+        "uvCoverage": 0.2777,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 328,
+        "sharedTexelFaces": 70,
         "pass": true
       },
-      "bytes": 73100,
-      "bytesRaw": 156716,
+      "bytes": 92224,
+      "bytesRaw": 197124,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5421,17 +5421,17 @@
       "lodNote": "lod2 is 43 % of lod0 (506 of 1186 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 24,
-        "texelsPerMetre": 16.95,
-        "uvCoverage": 0.3291,
+        "islands": 138,
+        "texelsPerMetre": 14.65,
+        "uvCoverage": 0.2528,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 328,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 73104,
-      "bytesRaw": 156700,
+      "bytes": 76080,
+      "bytesRaw": 165824,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5484,8 +5484,8 @@
       ],
       "dimensionsEstimated": "1 of 1",
       "notes": "Pendant lamp of the John R Final Assembly room: enamelled dome reflector on a drop cord. Origin on the floor below the lamp; rim at 114 in, cord to the soffit at 144 in. Unlit object: no light is attached and no material glows (the bulb uses the dome's enamel slot); the room's light set is unchanged (world/lighting/johnr_fa.json lamps: none). lod2 is the closed dome silhouette only (the 1/2-in cord is sub-pixel there, as the shop lamp's lod2).",
-      "bytesRaw": 34876,
       "bytes": 21536,
+      "bytesRaw": 34876,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5533,8 +5533,8 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "Guard rail along the south edge of the John R tank platform (env.johnR.platforms_B, deck top 84 in). One piece per run: local +X along the deck edge (plant east at rotZ 0), origin at floor level under the middle of the run on the post line; the nominal run is 576 in with posts at both ends and every 96 in, and the layout scales it along X to the deck (posts then 96 in +-10 %). Not a lightmapped piece (probe-lit as the room's other hardware).",
       "lodNote": "lod2 is 21 % of lod0 (108 of 504 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
-      "bytesRaw": 61408,
       "bytes": 25912,
+      "bytesRaw": 61408,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -5737,16 +5737,16 @@
       "lodNote": "lod2 is 89 % of lod0 (192 of 216 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 12,
-        "texelsPerMetre": 29.27,
-        "uvCoverage": 0.118,
+        "islands": 107,
+        "texelsPerMetre": 47.81,
+        "uvCoverage": 0.3786,
         "minPadPx": 2,
-        "borderPx": 3,
+        "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 36,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 17480,
+      "bytes": 18664,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 59584
     },
@@ -5868,18 +5868,18 @@
       },
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 5,
-        "texelsPerMetre": 28.99,
-        "uvCoverage": 0.2575,
+        "islands": 202,
+        "texelsPerMetre": 32.38,
+        "uvCoverage": 0.4839,
         "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 216,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 120268,
+      "bytes": 121384,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 310344
+      "bytesRaw": 318264
     },
     {
       "id": "mach.magneto.line_b.ledge",
@@ -5960,18 +5960,18 @@
       "lodNote": "lod2 is 52 % of lod0 (96 of 184 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 12,
-        "texelsPerMetre": 30.46,
-        "uvCoverage": 0.0954,
+        "islands": 14,
+        "texelsPerMetre": 38.71,
+        "uvCoverage": 0.1544,
         "minPadPx": 2,
-        "borderPx": 3,
+        "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 12,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 20412,
+      "bytes": 20428,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 39812
+      "bytesRaw": 39652
     },
     {
       "id": "mach.magneto.line_b.pipe_bay",
@@ -6069,18 +6069,18 @@
       "lodNote": "lod2 is 29 % of lod0 (272 of 952 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 12,
-        "texelsPerMetre": 47.13,
-        "uvCoverage": 0.2203,
-        "minPadPx": 3,
-        "borderPx": 2,
+        "islands": 120,
+        "texelsPerMetre": 47.55,
+        "uvCoverage": 0.2764,
+        "minPadPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 232,
+        "sharedTexelFaces": 70,
         "pass": true
       },
-      "bytes": 57080,
+      "bytes": 58044,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 136048
+      "bytesRaw": 137408
     },
     {
       "id": "mach.magneto.line_b.tail",
@@ -6172,18 +6172,18 @@
       },
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 29.28,
-        "uvCoverage": 0.2041,
+        "islands": 47,
+        "texelsPerMetre": 4.75,
+        "uvCoverage": 0.0171,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 372,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 116592,
+      "bytes": 115216,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 263264
+      "bytesRaw": 264304
     },
     {
       "id": "mach.magneto.slide_a.bay",
@@ -6283,18 +6283,18 @@
       "lodNote": "lod2 is 26 % of lod0 (252 of 980 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 14,
-        "texelsPerMetre": 53.51,
-        "uvCoverage": 0.2182,
+        "islands": 151,
+        "texelsPerMetre": 50.74,
+        "uvCoverage": 0.2347,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 232,
+        "sharedTexelFaces": 84,
         "pass": true
       },
-      "bytes": 56856,
+      "bytes": 62312,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 136672
+      "bytesRaw": 140416
     },
     {
       "id": "mach.magneto.slide_a.end",
@@ -6377,18 +6377,18 @@
       "lodNote": "lod2 is 25 % of lod0 (188 of 740 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 42.52,
-        "uvCoverage": 0.2195,
+        "islands": 25,
+        "texelsPerMetre": 25.27,
+        "uvCoverage": 0.0994,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 152,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 42256,
+      "bytes": 41812,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 93848
+      "bytesRaw": 94008
     },
     {
       "id": "mach.shafting.belt_drop",
@@ -6424,17 +6424,17 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the line-shaft pulley; drop towards local +Y",
       "instances": 291,
-      "bytes": 17732,
+      "bytes": 17692,
       "notes": "Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 60,
-        "texelsPerMetre": 20.66,
-        "uvCoverage": 0.0928,
+        "islands": 46,
+        "texelsPerMetre": 24.84,
+        "uvCoverage": 0.1324,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 0,
+        "sharedTexelFaces": 5,
         "pass": true
       },
       "lodNote": "lod2 is 18 % of lod0 (24 of 132 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
@@ -6473,15 +6473,15 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the shaft pulley; drop towards local +Y",
       "instances": 633,
-      "bytes": 17216,
+      "bytes": 17240,
       "notes": "Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 37,
-        "texelsPerMetre": 24.35,
-        "uvCoverage": 0.0815,
+        "texelsPerMetre": 31.02,
+        "uvCoverage": 0.1324,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 9,
         "pass": true
@@ -6522,13 +6522,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the countershaft centre; shaft along local X; the drive belt rises towards local -Y to the line shaft 10 ft away",
       "instances": 198,
-      "bytes": 61452,
+      "bytes": 61652,
       "notes": "Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004).",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 342,
-        "texelsPerMetre": 6.05,
-        "uvCoverage": 0.0437,
+        "texelsPerMetre": 7.67,
+        "uvCoverage": 0.0702,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -6572,17 +6572,17 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end; shaft along local X at 8.25 ft",
       "instances": 351,
-      "bytes": 18696,
+      "bytes": 18632,
       "notes": "Shaft height lowered from 9 to 8.25 ft so the 36-in pulleys clear the girder underside (10 ft) by 3 in (plant.json lineShafting.layout.shaftHeight). Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 40,
-        "texelsPerMetre": 21.45,
-        "uvCoverage": 0.2013,
+        "islands": 38,
+        "texelsPerMetre": 22.49,
+        "uvCoverage": 0.22,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 10,
+        "sharedTexelFaces": 12,
         "pass": true
       }
     },
@@ -6619,17 +6619,17 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 694,
-      "bytes": 14032,
+      "bytes": 14060,
       "notes": "Small cast-iron spoked pulley Ø14 in, 4-in face (estimate: about half the large pulleys in R001). 2-4 per 20-ft segment on the shafts north of Y 155 ft, where R001 shows rows of small pulleys beyond the line (dressing_se.json rules.densePulleys).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 46,
-        "texelsPerMetre": 45.04,
-        "uvCoverage": 0.1279,
+        "islands": 35,
+        "texelsPerMetre": 48.29,
+        "uvCoverage": 0.1566,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 42,
+        "sharedTexelFaces": 35,
         "pass": true
       },
       "lodNote": "lod2 is 11 % of lod0 (20 of 180 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
@@ -6667,7 +6667,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 559,
-      "bytes": 20944,
+      "bytes": 20960,
       "notes": "Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -6715,15 +6715,15 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 193,
-      "bytes": 21520,
+      "bytes": 21508,
       "notes": "Cast-iron spoked pulley Ø36 in (about 30 % of the pulleys).",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 68,
-        "texelsPerMetre": 19.61,
-        "uvCoverage": 0.1141,
+        "texelsPerMetre": 19.68,
+        "uvCoverage": 0.1149,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true
@@ -6788,425 +6788,6 @@
       "bytes": 8296,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 10664
-    },
-    {
-      "id": "part.chassis_a.axles",
-      "file": "assets/part/part.chassis_a.axles.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.4224,
-          -0.1143,
-          -0.7874
-        ],
-        "max": [
-          1.2954,
-          0.1905,
-          0.7874
-        ]
-      },
-      "triangles": [
-        1356,
-        446,
-        104
-      ],
-      "textures": [],
-      "materials": [
-        "mat.cast_iron",
-        "mat.japan_black",
-        "mat.steel_machined"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 1 of 4 of State A, milestone 'axles' (shown after chassis.A.op01 ends): axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 55388,
-      "bytesRaw": 116128,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
-    },
-    {
-      "id": "part.chassis_a.components",
-      "file": "assets/part/part.chassis_a.components.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.8288,
-          -0.3429,
-          -0.8661
-        ],
-        "max": [
-          1.69,
-          1.1002,
-          0.8661
-        ]
-      },
-      "triangles": [
-        10440,
-        3746,
-        708
-      ],
-      "textures": [],
-      "materials": [
-        "mat.brass",
-        "mat.cast_iron",
-        "mat.hole_dark",
-        "mat.japan_black",
-        "mat.rubber_tyre",
-        "mat.steel_machined",
-        "mat.steel_rolled",
-        "mat.terne_plate",
-        "mat.wood_oiled"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "engine and transmission",
-          "value": "block 22 x 8.2 x 10.4 in, head 2.2 in, crankcase/pan 46 in from the front nose to the universal joint, flywheel housing 16.4 in dia; crank axis 2 in above the frame rails' underside",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE, block level (brief: slice 3 details the engine). Proportions against the frame and wheels on R017 and leaf 167 ('Lowering Motor'); Model T layout (four cylinders en bloc, detachable head, pressed-steel crankcase forming the pan of the transmission, three pedals) is period general knowledge, not measured from a drawing. A Ford engine drawing would fix it (not fetched)"
-        },
-        {
-          "name": "dash and steering",
-          "value": "dash board 34 x 15 in; steering column about 42 in from the gear on the left rail; wheel 15 in dia, four spokes, wood rim",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'steering wheel about 15-16 in (estimate)'); dash proportions from R017 and R016 against the 32 in frame; the dash unit of S147 (c.1916) includes the coil, the 1914 form is assumed the same (post-B detail, medium)"
-        },
-        {
-          "name": "gasoline tank",
-          "value": "11 in dia x 26 in long, crosswise on the frame behind the dash",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: R017 and R016 show a short cylinder lying crosswise behind the dash, about twice as long as its diameter and a little narrower than the frame (the driver sits on it, R016); the period 10-gallon capacity (general knowledge, not in a held source) gives about 11 x 26 in"
-        },
-        {
-          "name": "radiator",
-          "value": "core 20 x 22 in, 4 in deep; brass shell with top tank 4.5 in; overall 29 in high",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: brass radiator of the 1913/14 car (period general knowledge); height against the front wheel on R016 and R017 (top a little over 1.5 wheel diameters above the ground)"
-        },
-        {
-          "name": "front mud-guards",
-          "value": "crowned sheet 7 in wide arched 2 in clear of the 30 in tyre, 15-165 deg; lamp brackets on the frame horns",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "S001 p.142 op 4 (lamp brackets and front mud-guards at this line, chassis_B.json); form and clearance ESTIMATES (Model T pattern, general knowledge). Rear guards and running boards: not in this line's op list (S142 lists 'footboard and fenders' with the body in early 1913), so not built"
-        },
-        {
-          "name": "muffler",
-          "value": "cylinder 6 x 22 in under the right rail, pipe to the manifold",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "S001 op 19 (muffler and exhaust, chassis_B.json); 'Pile of mufflers at left hand' (S001 p.138 caption, R008). Size ESTIMATE"
-        },
-        {
-          "name": "motor pans",
-          "value": "flat sheet pans from the crankcase to the side rails, dash to front cross member",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "S001 op 30 ('motor pans', chassis_B.json); form ESTIMATE (Model T splash pans)"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "10 of 13",
-      "notes": "Chassis stage 4 of 4 of State A, milestone 'components' (shown after chassis.A.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestone 'driven_off' (op 05). No body: it is dropped later. Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 305600,
-      "bytesRaw": 752612,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
-    },
-    {
-      "id": "part.chassis_a.frame",
-      "file": "assets/part/part.chassis_a.frame.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.8288,
-          -0.1143,
-          -0.7874
-        ],
-        "max": [
-          1.524,
-          0.2921,
-          0.7874
-        ]
-      },
-      "triangles": [
-        2852,
-        1020,
-        188
-      ],
-      "textures": [],
-      "materials": [
-        "mat.cast_iron",
-        "mat.japan_black",
-        "mat.steel_machined",
-        "mat.steel_rolled"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 2 of 4 of State A, milestone 'frame' (shown after chassis.A.op02 ends): axle_front, axle_rear, frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 98008,
-      "bytesRaw": 234604,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
-    },
-    {
-      "id": "part.chassis_a.wheels",
-      "file": "assets/part/part.chassis_a.wheels.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.8288,
-          -0.3429,
-          -0.8661
-        ],
-        "max": [
-          1.651,
-          0.4191,
-          0.8661
-        ]
-      },
-      "triangles": [
-        7988,
-        2604,
-        428
-      ],
-      "textures": [],
-      "materials": [
-        "mat.brass",
-        "mat.cast_iron",
-        "mat.japan_black",
-        "mat.rubber_tyre",
-        "mat.steel_machined",
-        "mat.steel_rolled"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 3 of 4 of State A, milestone 'wheels' (shown after chassis.A.op03 ends): axle_front, axle_rear, frame, brackets, springs, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 216284,
-      "bytesRaw": 535300,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
       "id": "part.chassis.axles",
@@ -8606,6 +8187,425 @@
       "notes": "Chassis stage 11 of 12 of State B, milestone 'wheels' (shown after chassis.B.op33 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
       "bytes": 295496,
       "bytesRaw": 729056,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.axles",
+      "file": "assets/part/part.chassis_a.axles.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.4224,
+          -0.1143,
+          -0.7874
+        ],
+        "max": [
+          1.2954,
+          0.1905,
+          0.7874
+        ]
+      },
+      "triangles": [
+        1356,
+        446,
+        104
+      ],
+      "textures": [],
+      "materials": [
+        "mat.cast_iron",
+        "mat.japan_black",
+        "mat.steel_machined"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "3 of 6",
+      "notes": "Chassis stage 1 of 4 of State A, milestone 'axles' (shown after chassis.A.op01 ends): axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 55388,
+      "bytesRaw": 116128,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.components",
+      "file": "assets/part/part.chassis_a.components.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.8288,
+          -0.3429,
+          -0.8661
+        ],
+        "max": [
+          1.69,
+          1.1002,
+          0.8661
+        ]
+      },
+      "triangles": [
+        10440,
+        3746,
+        708
+      ],
+      "textures": [],
+      "materials": [
+        "mat.brass",
+        "mat.cast_iron",
+        "mat.hole_dark",
+        "mat.japan_black",
+        "mat.rubber_tyre",
+        "mat.steel_machined",
+        "mat.steel_rolled",
+        "mat.terne_plate",
+        "mat.wood_oiled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "engine and transmission",
+          "value": "block 22 x 8.2 x 10.4 in, head 2.2 in, crankcase/pan 46 in from the front nose to the universal joint, flywheel housing 16.4 in dia; crank axis 2 in above the frame rails' underside",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE, block level (brief: slice 3 details the engine). Proportions against the frame and wheels on R017 and leaf 167 ('Lowering Motor'); Model T layout (four cylinders en bloc, detachable head, pressed-steel crankcase forming the pan of the transmission, three pedals) is period general knowledge, not measured from a drawing. A Ford engine drawing would fix it (not fetched)"
+        },
+        {
+          "name": "dash and steering",
+          "value": "dash board 34 x 15 in; steering column about 42 in from the gear on the left rail; wheel 15 in dia, four spokes, wood rim",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'steering wheel about 15-16 in (estimate)'); dash proportions from R017 and R016 against the 32 in frame; the dash unit of S147 (c.1916) includes the coil, the 1914 form is assumed the same (post-B detail, medium)"
+        },
+        {
+          "name": "gasoline tank",
+          "value": "11 in dia x 26 in long, crosswise on the frame behind the dash",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: R017 and R016 show a short cylinder lying crosswise behind the dash, about twice as long as its diameter and a little narrower than the frame (the driver sits on it, R016); the period 10-gallon capacity (general knowledge, not in a held source) gives about 11 x 26 in"
+        },
+        {
+          "name": "radiator",
+          "value": "core 20 x 22 in, 4 in deep; brass shell with top tank 4.5 in; overall 29 in high",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: brass radiator of the 1913/14 car (period general knowledge); height against the front wheel on R016 and R017 (top a little over 1.5 wheel diameters above the ground)"
+        },
+        {
+          "name": "front mud-guards",
+          "value": "crowned sheet 7 in wide arched 2 in clear of the 30 in tyre, 15-165 deg; lamp brackets on the frame horns",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 p.142 op 4 (lamp brackets and front mud-guards at this line, chassis_B.json); form and clearance ESTIMATES (Model T pattern, general knowledge). Rear guards and running boards: not in this line's op list (S142 lists 'footboard and fenders' with the body in early 1913), so not built"
+        },
+        {
+          "name": "muffler",
+          "value": "cylinder 6 x 22 in under the right rail, pipe to the manifold",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 op 19 (muffler and exhaust, chassis_B.json); 'Pile of mufflers at left hand' (S001 p.138 caption, R008). Size ESTIMATE"
+        },
+        {
+          "name": "motor pans",
+          "value": "flat sheet pans from the crankcase to the side rails, dash to front cross member",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 op 30 ('motor pans', chassis_B.json); form ESTIMATE (Model T splash pans)"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "10 of 13",
+      "notes": "Chassis stage 4 of 4 of State A, milestone 'components' (shown after chassis.A.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestone 'driven_off' (op 05). No body: it is dropped later. Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 305600,
+      "bytesRaw": 752612,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.frame",
+      "file": "assets/part/part.chassis_a.frame.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.8288,
+          -0.1143,
+          -0.7874
+        ],
+        "max": [
+          1.524,
+          0.2921,
+          0.7874
+        ]
+      },
+      "triangles": [
+        2852,
+        1020,
+        188
+      ],
+      "textures": [],
+      "materials": [
+        "mat.cast_iron",
+        "mat.japan_black",
+        "mat.steel_machined",
+        "mat.steel_rolled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "3 of 6",
+      "notes": "Chassis stage 2 of 4 of State A, milestone 'frame' (shown after chassis.A.op02 ends): axle_front, axle_rear, frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 98008,
+      "bytesRaw": 234604,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.wheels",
+      "file": "assets/part/part.chassis_a.wheels.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.8288,
+          -0.3429,
+          -0.8661
+        ],
+        "max": [
+          1.651,
+          0.4191,
+          0.8661
+        ]
+      },
+      "triangles": [
+        7988,
+        2604,
+        428
+      ],
+      "textures": [],
+      "materials": [
+        "mat.brass",
+        "mat.cast_iron",
+        "mat.japan_black",
+        "mat.rubber_tyre",
+        "mat.steel_machined",
+        "mat.steel_rolled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "3 of 6",
+      "notes": "Chassis stage 3 of 4 of State A, milestone 'wheels' (shown after chassis.A.op03 ends): axle_front, axle_rear, frame, brackets, springs, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 216284,
+      "bytesRaw": 535300,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -13566,13 +13566,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "centre of the barrel base on the floor",
       "instances": 10,
-      "bytes": 36520,
+      "bytes": 36564,
       "notes": "Dry-goods barrel 34 in high, 20-in heads, 24-in bilge, hoops, open with parts heaped inside (R109 shows barrels and boxes of parts on the floor of the motor-assembling department; size estimated).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 230,
-        "texelsPerMetre": 12.64,
-        "uvCoverage": 0.0972,
+        "islands": 258,
+        "texelsPerMetre": 13.36,
+        "uvCoverage": 0.1086,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -13678,16 +13678,16 @@
       "lodNote": "lod2 is 88 % of lod0 (84 of 96 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 6,
-        "texelsPerMetre": 9.84,
-        "uvCoverage": 0.2511,
+        "islands": 47,
+        "texelsPerMetre": 10.05,
+        "uvCoverage": 0.2841,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 18,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 13904,
+      "bytes": 13632,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 30300
     },
@@ -13740,17 +13740,17 @@
         2.45
       ],
       "height_ft": 3.337,
-      "bytes": 41076,
+      "bytes": 40976,
       "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; nothing on the top. Machinery pass 11: the two regular rows of standing assemblies and the two fixed parts boxes are no longer part of the bench (QA round 10: \"a grid of identical cylinders\"); the load is placed by world/tools/make_background.ts (groups bench_load, bench_stock). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 273,
-        "texelsPerMetre": 14.22,
-        "uvCoverage": 0.3144,
+        "islands": 258,
+        "texelsPerMetre": 14.23,
+        "uvCoverage": 0.3143,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 77,
+        "sharedTexelFaces": 92,
         "signedVolume_ft3": 15.565,
         "pass": true
       },
@@ -13925,17 +13925,17 @@
         0.414
       ],
       "height_ft": 0.068,
-      "bytes": 18500,
+      "bytes": 17480,
       "notes": "State A. Machinery pass 13: a white cloth or garment draped over the edge of the near-side trough (R108, S001 p.19; hist_r11 section 1 and item 7: white cloths at x 69-76 %, y 60-75 % and at the right edge). About 1.5 ft wide, 0.35 ft over the top, falling 0.8-1.2 ft; since machinery pass 26 one continuous smooth-shaded shell instead of three boxes: ragged inner end, a rounded thicker roll over the edge, the hang drawn in towards an uneven hem with one corner lowest, three broad wrinkles opening downwards; material mat.cloth_rag since machinery pass 25 (a soiled white on mat.env.canvas, the canvas slot of the hung sheets, library.json; was mat.belt_canvas, which read as tan belting at W03). What the cloths were is not known (rags, aprons or coats); every size an estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 52.2,
-        "uvCoverage": 0.2237,
+        "islands": 10,
+        "texelsPerMetre": 51.86,
+        "uvCoverage": 0.2717,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 39,
+        "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.056,
         "pass": true
       },
@@ -14000,13 +14000,13 @@
           2.2467857142857146
         ]
       },
-      "bytes": 28684,
+      "bytes": 28708,
       "notes": "State A. 20 ft of the second pipe line seen in R001 at the photographed height (D022 item 4): the lengths of the dressing pipe line (read against a 35 in rail) rescaled by 27/35: rails at 26.2 in, deck flush at 27 in, 15.4 in wide; legs every 6.67 ft. Unidentified line (possibly transmission work). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 19,
-        "texelsPerMetre": 6.08,
-        "uvCoverage": 0.063,
+        "texelsPerMetre": 6.45,
+        "uvCoverage": 0.071,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -14060,7 +14060,7 @@
         1.927
       ],
       "height_ft": 1.102,
-      "bytes": 28784,
+      "bytes": 28788,
       "notes": "Floor pile of rough castings, about 5 x 4 ft and up to 1.6 ft high (R041 piled stock, R006 heaps); seeded random layout. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -14119,15 +14119,15 @@
         0.22
       ],
       "height_ft": 10,
-      "bytes": 12172,
+      "bytes": 12216,
       "notes": "State B. Machinery pass 13: the thin round pipe standing in the left foreground of R002 (S001 p.109; hist_r11 section 2 and item 5: x 15-19 %, its foot higher in the frame than the stand legs, so further away). Function not known; 1-1/2 in pipe (1.9 in OD) from a floor flange to a clamp at 10 ft (girders about 10 ft, plant.json), two couplings. Estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 13,
-        "texelsPerMetre": 43.7,
-        "uvCoverage": 0.2465,
-        "minPadPx": 2,
-        "borderPx": 2,
+        "islands": 5,
+        "texelsPerMetre": 42.94,
+        "uvCoverage": 0.2379,
+        "minPadPx": 3,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.196,
@@ -14181,7 +14181,7 @@
         0.875
       ],
       "height_ft": 6.75,
-      "bytes": 238140,
+      "bytes": 238192,
       "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø14.63 in (S311, D023). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -14306,13 +14306,13 @@
         1
       ],
       "height_ft": 6.5,
-      "bytes": 111576,
+      "bytes": 111060,
       "notes": "Open pipe-frame shelf rack 8 x 2 x 6.5 ft (estimate), four plank shelves with rough castings and boxes of parts (R114, R118, R002). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
         "islands": 844,
-        "texelsPerMetre": 13.75,
-        "uvCoverage": 0.4649,
+        "texelsPerMetre": 13.85,
+        "uvCoverage": 0.4717,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -14368,15 +14368,15 @@
         0.6
       ],
       "height_ft": 5.399,
-      "bytes": 76468,
+      "bytes": 76608,
       "notes": "State B. Machinery pass 12 (D067 item 6): the inspector's four shelves at the end of the piston-and-rod bench (S001 p.105 OCR: the inspector \"places the assemblies on one or another of four shelves, according to center marks on the piston head\"; S001 p.107 lower caption: \"four assembling shelves at the left\"; R112 shows a shelf edge at about 4.5 ft at the left). Open pipe-frame stand 2.0 x 1.2 ft, shelves at 1.5, 2.5, 3.5, 4.5 ft with assemblies standing on their crowns. Sizes and heights other than the 4.5-ft shelf are estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 661,
-        "texelsPerMetre": 2.25,
-        "uvCoverage": 0.0045,
+        "islands": 663,
+        "texelsPerMetre": 2.44,
+        "uvCoverage": 0.0053,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.968,
@@ -14432,17 +14432,17 @@
         0.666
       ],
       "height_ft": 0.922,
-      "bytes": 55820,
+      "bytes": 56268,
       "notes": "Machinery pass 11: a wooden tote box (outer 2.01 x 1.33 x 0.67 ft, as prop.box.tote so the two stack) holding about eleven finished piston-and-rod assemblies standing on their crowns, rods up and leaning (finished work at the bench end waiting for motor assembly; R109 and R114 show boxes of parts on the floor of the motor-assembling department). Count and leans estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 403,
-        "texelsPerMetre": 8.35,
-        "uvCoverage": 0.0349,
+        "islands": 332,
+        "texelsPerMetre": 10.11,
+        "uvCoverage": 0.0448,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 0,
+        "sharedTexelFaces": 226,
         "signedVolume_ft3": 0.681,
         "pass": true
       }
@@ -14493,13 +14493,13 @@
         -0.663
       ],
       "height_ft": 1.8,
-      "bytes": 19452,
+      "bytes": 19296,
       "notes": "State A. 3-ft sheet-steel trough of small parts on the near side of the second line (R001), top 21.6 in (rescaled by 27/35), placed between the men. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 32,
-        "texelsPerMetre": 23.43,
-        "uvCoverage": 0.2977,
+        "texelsPerMetre": 25.67,
+        "uvCoverage": 0.3574,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -14553,13 +14553,13 @@
         1.45
       ],
       "height_ft": 2.9,
-      "bytes": 25384,
+      "bytes": 25784,
       "notes": "State B. Machinery pass 13: the large wheel standing on edge at the right edge of R002 (S001 p.109; hist_r11 section 2 and item 5: x 83-100 %, y 40-75 %). Identity not known; drawn as a cast-iron belt pulley 2.9 ft across (its height on the plate through the R002 camera file, estimate), 5.4-in face, six arms, upright between two wooden chocks. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 119,
-        "texelsPerMetre": 16.03,
-        "uvCoverage": 0.0883,
+        "texelsPerMetre": 18.7,
+        "uvCoverage": 0.1201,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -14617,13 +14617,13 @@
         0.542
       ],
       "height_ft": 1.167,
-      "bytes": 36400,
+      "bytes": 36448,
       "notes": "Pass five: Model T cylinder casting upside down with the crankshaft laid in its three babbitted main bearings (S001 p.118-119, leaves 141-142: cylinders babbitted, bearings and liners fitted on the motor line; crank radius 2 in, S001 p.197). Raw gray iron, machined pan rail, babbitt seats, forged crankshaft with machined journals. Casting about 23 x 11 x 10.5 in: estimate from the men in R113, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 160,
-        "texelsPerMetre": 20.4,
-        "uvCoverage": 0.1866,
+        "texelsPerMetre": 20.81,
+        "uvCoverage": 0.1943,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -14685,17 +14685,17 @@
           0.27
         ]
       },
-      "bytes": 48628,
+      "bytes": 48860,
       "notes": "Pass five: a cast-iron box jig with a machined bushing plate holding a connecting rod for drilling, bushing and clamp screws in steel; 0.27 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 152,
-        "texelsPerMetre": 57.92,
-        "uvCoverage": 0.1821,
+        "islands": 233,
+        "texelsPerMetre": 54.68,
+        "uvCoverage": 0.1819,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 145,
+        "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.053,
         "pass": true
       },
@@ -14750,15 +14750,15 @@
         0.254
       ],
       "height_ft": 0.104,
-      "bytes": 34252,
+      "bytes": 36024,
       "notes": "Machinery pass 33: loose small parts lying flat: two connecting rods, three piston pins, five cap nuts, two cap bolts and an open wrench over about 1.3 x 0.7 ft, top under 0.12 ft (S001 p.197: pins, rod bolts and nuts, drop-forged rods; S001 p.106: \"the rods come to the bench by themselves\"; R112, S001 p.107 lower: assemblies among loose parts; on the floor R001, S107: small washers or nuts and a rod on the boards). Counts, sizes and poses estimates. Forging and small-parts materials of the bench pieces. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 207,
-        "texelsPerMetre": 57.18,
-        "uvCoverage": 0.0705,
+        "texelsPerMetre": 60.6,
+        "uvCoverage": 0.0792,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.01,
@@ -14818,15 +14818,15 @@
           0.15833333333333333
         ]
       },
-      "bytes": 38756,
+      "bytes": 38704,
       "notes": "Pass five: the three main-bearing caps of a Model T motor laid out for fitting, babbitted half bores, brass liners and two bolts each (S001 p.118-119, ops 22-26: front, centre and rear bearings fitted with liners and bolts on the motor line). Cap lengths 1.4, 1.8 and 2.0 in are estimates. Top 0.048 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 155,
-        "texelsPerMetre": 95.47,
-        "uvCoverage": 0.1492,
+        "islands": 153,
+        "texelsPerMetre": 93.08,
+        "uvCoverage": 0.1418,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.008,
@@ -14885,17 +14885,17 @@
           0.29
         ]
       },
-      "bytes": 11432,
+      "bytes": 11424,
       "notes": "Pass five: a rough gray-iron casting with a milled top face held in a machine vise with steel jaws, 0.29 ft high (machinery pass 10, before 0.35 ft: the milled face at the operator's fingers, work.generic.h35 3.071 ft on the 2.78 ft table; estimate). Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 40,
-        "texelsPerMetre": 59.65,
-        "uvCoverage": 0.2689,
+        "islands": 18,
+        "texelsPerMetre": 57.9,
+        "uvCoverage": 0.2527,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 23,
+        "sharedTexelFaces": 21,
         "signedVolume_ft3": 0.122,
         "pass": true
       },
@@ -14956,13 +14956,13 @@
           0.3125
         ]
       },
-      "bytes": 85800,
+      "bytes": 85640,
       "notes": "Pass five: piston and connecting rod assembled, lying on the bench. Piston 3 3/4 in diameter, gray-iron casting finished outside with three ring grooves (S001 p.18 and p.197); rod a steel drop forging with the pin clamped in its top eye, big end babbitted and capped with two bolts and brass liners (S001 p.197); 7.5 in centres and the piston length 4.1 in are estimates (crank radius 2 in, S001 p.197; proportions of the 1913 motor). Top 0.095 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 477,
-        "texelsPerMetre": 38.55,
-        "uvCoverage": 0.0457,
+        "islands": 476,
+        "texelsPerMetre": 37.73,
+        "uvCoverage": 0.0438,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -15020,13 +15020,13 @@
         0.597
       ],
       "height_ft": 0.866,
-      "bytes": 92944,
+      "bytes": 75404,
       "notes": "Machinery pass 11 (QA round 10 N9 machinery item 1): a packed, irregular cluster of about thirteen piston-and-rod assemblies standing on their crowns in three staggered rows of unequal length (5, 6, 4, with seeded gaps), rods up and leaning 3-26 deg every way, one lying across each end with its rod swung out, three loose pins (R110 bench centre). Piston 3.75 in (S001 p.18), rod as the P table of build_background.py (estimates). Placed seeded (turn, shift) by make_background.ts; lod0 = lod1 (the layer draws lod1 nearest); lod2 two boxes. Pass 7 group of eight kept in the script as wip_piston_rod_block_p7 (not built). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 480,
-        "texelsPerMetre": 21.06,
-        "uvCoverage": 0.0898,
+        "islands": 463,
+        "texelsPerMetre": 20.55,
+        "uvCoverage": 0.0855,
         "minPadPx": 1,
         "borderPx": 2,
         "overlapTexels": 0,
@@ -15082,7 +15082,7 @@
         0.752
       ],
       "height_ft": 0.591,
-      "bytes": 78532,
+      "bytes": 78540,
       "notes": "Machinery pass 11: ten piston-and-rod assemblies lying every way in two layers of unequal height (seven, three across them), two loose rods, three pins and a bit brace left on top (R112 near end: assemblies lying in a jumble among loose parts; R110). Brace 0.36 m with an 8 in sweep as prop.tool.brace (D046). Counts and poses estimates; one forging material for rods and the brace. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -15145,7 +15145,7 @@
         0.314
       ],
       "height_ft": 0.866,
-      "bytes": 66656,
+      "bytes": 66668,
       "notes": "Machinery pass 32 (QA round 16 N3): a short run of seven piston-and-rod assemblies standing on their crowns in two staggered rows (four and three, one seeded gap), rods up and leaning 3-15 deg every way, big-end eyes open at the top (R110, S001 p.105: assemblies on their crowns, rods up and leaning, skirts almost touching, in runs along the bench on both sides of the slide; R112, S001 p.107 lower: a packed mass of open eyes at the near end). Twelve-sided pistons with the top ring groove at lod0 (S001 p.18), ten-sided at lod1, shaded smooth: the eight-sided pistons of the baked bench pieces render as faceted blocks and cannot be reshaped without invalidating the background bake. Machined gray iron (mat.cast_iron_machined_small, S001 p.197) and forged rods (mat.mach.iron_cast). Counts, leans and gaps estimates. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -15207,15 +15207,15 @@
         0.499
       ],
       "height_ft": 0.312,
-      "bytes": 94476,
+      "bytes": 94592,
       "notes": "Machinery pass 11: nine loose connecting rods (S001 p.106: \"the rods come to the bench by themselves\"; drop forgings capped and babbitted, S001 p.197) lying every way, three resting across the others, two pistons lying among them, an open wrench and two pins. Used on bench tops, on the low shelves and on the floor against the bench legs. Counts and poses estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 531,
-        "texelsPerMetre": 15.09,
-        "uvCoverage": 0.0233,
+        "islands": 530,
+        "texelsPerMetre": 16.91,
+        "uvCoverage": 0.0293,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "signedVolume_ft3": 0.087,
@@ -15342,13 +15342,13 @@
         0.218
       ],
       "height_ft": 1.283,
-      "bytes": 40404,
+      "bytes": 40384,
       "notes": "State B. Machinery pass 12 (D067 item 6), section narrowed in machinery pass 13 (R110: a narrow pale bar where pass 12 drew a broad grey slab): the work-slide of the new-style piston-and-rod bench (S001 p.105 OCR: \"a short work-slide lengthwise of the assembling bench\"; p.108: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"; p.110: work-slides are \"usually inclined sheet-iron troughs\"; p.109: it carries the completed assemblies only, to the inspector). R112: its near part level at about 0.7-0.9 ft above the bench top, parallel to the bench. Sheet-iron trough 4.5 in wide inside (a 3.75-in piston and 3/4 in play) with 2-in sides, worn bright, 8 ft long, falling 2 in towards the inspector, on three pipe posts; six assemblies lying in it end to end. Width, sides, length, fall and posts are estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 276,
-        "texelsPerMetre": 11.98,
-        "uvCoverage": 0.0619,
+        "texelsPerMetre": 14.48,
+        "uvCoverage": 0.0903,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -15406,17 +15406,17 @@
         0.218
       ],
       "height_ft": 1.283,
-      "bytes": 43484,
+      "bytes": 55268,
       "notes": "State B. Machinery pass 33 (QA round 17: pale chute pieces at R110): prop.bg.work_slide re-made in black sheet iron (S001 p.110: work-slides are \"usually inclined sheet-iron troughs\"; library slot mat.mach.sheet_steel, trough linings) in place of the machined-steel \"worn bright\" trough of machinery pass 13, which had no source and was the palest surface on the bench (albedo about twice the bench top). Its six assemblies lie in it as in work_slide's lod0 (same seed and places), twelve-sided smooth pistons, rods drawn (the lod1 six-sided drums of work_slide showed flat end caps square to the camera and its flash). Form, footprint and sizes as work_slide (estimates there). Probe-lit, outside the bake record (work_slide's file is in the background bake and cannot change); fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 270,
-        "texelsPerMetre": 12.23,
-        "uvCoverage": 0.0637,
+        "islands": 272,
+        "texelsPerMetre": 11.99,
+        "uvCoverage": 0.0618,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 65,
+        "sharedTexelFaces": 14,
         "signedVolume_ft3": 0.366,
         "pass": true
       }
@@ -15496,16 +15496,16 @@
       },
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 6,
-        "texelsPerMetre": 18.37,
-        "uvCoverage": 0.1593,
+        "islands": 58,
+        "texelsPerMetre": 23.11,
+        "uvCoverage": 0.2749,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 22,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 369412,
+      "bytes": 369176,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 933916
     },
@@ -15564,9 +15564,9 @@
       "dimensionsEstimated": "1 of 2",
       "notes": "Splice between two prop.bin.trough of the 1913 line so that successive bays read as one continuous trough (R108). Origin = trough top centre, as prop.bin.trough; sides, rolled rims and a bottom at the false bottom.",
       "lodNote": "lod2 is 47 % of lod0 (36 of 76 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytesRaw": 14884,
       "bytes": 9244,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
+      "bytesRaw": 14884
     },
     {
       "id": "prop.bin.trough.short",
@@ -15632,16 +15632,16 @@
       },
       "lightmapUV2": {
         "atlasPx": 32,
-        "islands": 2,
-        "texelsPerMetre": 20.88,
-        "uvCoverage": 0.1334,
-        "minPadPx": 3,
-        "borderPx": 2,
+        "islands": 52,
+        "texelsPerMetre": 6.56,
+        "uvCoverage": 0.0277,
+        "minPadPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 40,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 151900,
+      "bytes": 151924,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 358956
     },
@@ -15710,18 +15710,18 @@
       },
       "lightmapUV2": {
         "atlasPx": 32,
-        "islands": 2,
-        "texelsPerMetre": 27.58,
-        "uvCoverage": 0.1944,
-        "minPadPx": 3,
-        "borderPx": 2,
+        "islands": 36,
+        "texelsPerMetre": 20.12,
+        "uvCoverage": 0.1361,
+        "minPadPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 24,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 22452,
+      "bytes": 22632,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 52948
+      "bytesRaw": 54628
     },
     {
       "id": "prop.box.tote",
@@ -15772,18 +15772,18 @@
       "lodNote": "lod2 is 45 % of lod0 (60 of 132 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 32,
-        "islands": 2,
-        "texelsPerMetre": 17.74,
-        "uvCoverage": 0.2535,
-        "minPadPx": 3,
+        "islands": 37,
+        "texelsPerMetre": 8.32,
+        "uvCoverage": 0.0976,
+        "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 54,
+        "sharedTexelFaces": 29,
         "pass": true
       },
-      "bytes": 12844,
+      "bytes": 13264,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 29792
+      "bytesRaw": 31800
     },
     {
       "id": "prop.chassis.wheel_rack",
@@ -15839,16 +15839,16 @@
       "lodNote": "lod2 is 48 % of lod0 (120 of 252 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 6,
-        "texelsPerMetre": 11.13,
-        "uvCoverage": 0.0773,
+        "islands": 124,
+        "texelsPerMetre": 14.54,
+        "uvCoverage": 0.2097,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 90,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 20556,
+      "bytes": 20352,
       "bytesRaw": 58384,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
@@ -15885,17 +15885,17 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point at the column face below the hook; garments hang towards local +Y",
       "instances": 4,
-      "bytes": 17324,
+      "bytes": 17336,
       "notes": "Two or three jackets on a hook at 5.25 ft (R108: light-coloured garments hang on the line frame and on a post). Placed on four columns next to the magneto line.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 48,
-        "texelsPerMetre": 21.85,
-        "uvCoverage": 0.1861,
+        "texelsPerMetre": 24.15,
+        "uvCoverage": 0.216,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 16,
+        "sharedTexelFaces": 15,
         "pass": true
       },
       "lodNote": "lod2 is 13 % of lod0 (24 of 180 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
@@ -15933,17 +15933,17 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "centre of the crate base on the floor",
       "instances": 19,
-      "bytes": 13444,
+      "bytes": 13680,
       "notes": "Nailed board box 36 x 24 x 20 in with parts (R109; size estimated). Stacked in twos at the line ends.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 39,
-        "texelsPerMetre": 14.05,
-        "uvCoverage": 0.3203,
+        "islands": 41,
+        "texelsPerMetre": 15.25,
+        "uvCoverage": 0.3822,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 19,
+        "sharedTexelFaces": 18,
         "pass": true
       },
       "lodNote": "lod2 is 10 % of lod0 (12 of 120 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
@@ -15995,17 +15995,17 @@
       "lodNote": "lod2 is 13 % of lod0 (1140 of 8816 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 32,
-        "texelsPerMetre": 16.24,
-        "uvCoverage": 0.209,
+        "islands": 3818,
+        "texelsPerMetre": 12.66,
+        "uvCoverage": 0.1413,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 2960,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 307468,
-      "bytesRaw": 784368,
+      "bytes": 464032,
+      "bytesRaw": 1105864,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -16042,15 +16042,15 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point at the west end of the bench centre line; bench along local X, trough on local -Y",
       "instances": 0,
-      "bytes": 46836,
+      "bytes": 46716,
       "notes": "State A only. The second line behind the magneto line in R001: pipe rails (Ø1.9 in) at 34 in on pipe legs every 6.67 ft, 20 in wide, open parts trough 14 x 9 in at 28 in on the near side, small parts in the trough. Heights scaled against the main line in R001 (±3 in).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 196,
-        "texelsPerMetre": 4.11,
-        "uvCoverage": 0.0866,
+        "islands": 188,
+        "texelsPerMetre": 4.3,
+        "uvCoverage": 0.0948,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true
@@ -16123,18 +16123,18 @@
       "lodNote": "lod2 is 45 % of lod0 (276 of 620 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 13,
-        "texelsPerMetre": 5.41,
-        "uvCoverage": 0.0929,
+        "islands": 106,
+        "texelsPerMetre": 8.28,
+        "uvCoverage": 0.2344,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 162,
+        "sharedTexelFaces": 53,
         "pass": true
       },
-      "bytes": 55832,
+      "bytes": 57548,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 118044
+      "bytesRaw": 125736
     },
     {
       "id": "prop.skid.flywheel",
@@ -16204,16 +16204,16 @@
       "lodNote": "lod2 is 100 % of lod0 (120 of 120 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 32,
-        "islands": 3,
-        "texelsPerMetre": 11.67,
-        "uvCoverage": 0.1157,
-        "minPadPx": 3,
+        "islands": 45,
+        "texelsPerMetre": 9.3,
+        "uvCoverage": 0.145,
+        "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 42,
+        "sharedTexelFaces": 15,
         "pass": true
       },
-      "bytes": 7964,
+      "bytes": 7568,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 33740
     },
@@ -16777,18 +16777,18 @@
       "notes": "State A: a trucker's load parked in the aisle on the trough side of the 1913 line (machinery pass 24, replacing the three empty tote boxes under the troughs). Origin on the floor under the deck centre, deck along local X, pull handle towards -X lying on the floor. Not simulated: no buffer, station or quantity behind it. Two materials only (wood; one metal for the iron fittings and the parts, mat.parts_heap_steel) so it costs two draw calls per LOD level.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 16.87,
-        "uvCoverage": 0.121,
-        "minPadPx": 2,
-        "borderPx": 3,
+        "islands": 2707,
+        "texelsPerMetre": 3.74,
+        "uvCoverage": 0.0282,
+        "minPadPx": 1,
+        "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 4907,
+        "sharedTexelFaces": 0,
         "pass": true
       },
-      "bytes": 295216,
+      "bytes": 383740,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 795908
+      "bytesRaw": 999832
     }
   ]
 }
