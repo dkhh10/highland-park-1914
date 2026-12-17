@@ -1,15 +1,15 @@
 {
  "colour_R001": {
   "incident": {
-   "meter": 0.010388,
-   "exposure": 96.2657
+   "meter": 0.010304,
+   "exposure": 97.0496
   }
  },
  "R001": {
   "medium": "photographicPrint",
   "rule": "shadowThreshold",
-  "key": 3e-06,
-  "exposureScale": 5964.0284,
+  "key": 2e-06,
+  "exposureScale": 8755.1897,
   "fit": {
    "dHi": 1.7519,
    "lp": 1.7519
@@ -17,31 +17,31 @@
  },
  "colour_R003": {
   "incident": {
-   "meter": 0.009894,
-   "exposure": 101.0671
+   "meter": 0.010483,
+   "exposure": 95.3881
   }
  },
  "R003": {
   "medium": "halftonePage",
   "rule": "flashDoseChain",
-  "key": 0.079347,
-  "exposureScale": 71.2679,
+  "key": 0.079952,
+  "exposureScale": 70.7282,
   "fit": {
-   "dHi": 1.166,
-   "lp": 1.166
+   "dHi": 1.1623,
+   "lp": 1.1623
   }
  },
  "colour_R004": {
   "incident": {
-   "meter": 0.008543,
-   "exposure": 117.0611
+   "meter": 0.008326,
+   "exposure": 120.1046
   }
  },
  "R004": {
   "medium": "halftonePage",
   "rule": "shadowThreshold",
-  "key": 6e-06,
-  "exposureScale": 3165.2393,
+  "key": 7e-06,
+  "exposureScale": 2454.1435,
   "fit": {
    "dHi": 1.7519,
    "lp": 1.7519
@@ -65,15 +65,15 @@
  },
  "colour_R108": {
   "incident": {
-   "meter": 0.009976,
-   "exposure": 100.2386
+   "meter": 0.01034,
+   "exposure": 96.7122
   }
  },
  "R108": {
   "medium": "halftonePage",
   "rule": "flashDoseChain",
-  "key": 0.077817,
-  "exposureScale": 72.6692,
+  "key": 0.079194,
+  "exposureScale": 71.405,
   "fit": {
    "dHi": 1.7519,
    "lp": 1.7519

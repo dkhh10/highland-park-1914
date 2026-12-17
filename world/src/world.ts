@@ -1769,8 +1769,10 @@ export class World {
     cam.updateMatrixWorld();
     this.projView.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.projView, cam.coordinateSystem);
-    for (const s of this.env?.sets ?? []) s.update(cam, this.frustum, this.settings.lod);
-    for (const s of this.staticSets) s.update(cam, this.frustum, this.settings.lod);
+    // Light pass 35c diagnosis (diag envLod): every environment and static set drawn at one level.
+    const envB = this.diagEnvLod === null ? this.settings.lod : { ...this.settings.lod, minLevel: this.diagEnvLod, lod1M: Infinity, lod2M: Infinity };
+    for (const s of this.env?.sets ?? []) s.update(cam, this.frustum, envB);
+    for (const s of this.staticSets) s.update(cam, this.frustum, envB);
     const farB = this.farDressingBands();
     for (const d of this.dressing?.sets ?? []) d.set.update(cam, this.frustum, this.settings.lod, farB);
     // Background layer (D014): from lod1 up on every tier (surrounding context, never the subject;
@@ -2516,6 +2518,8 @@ export class World {
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
       bake: this.lit.bake ? { ...this.lit.bake } : null,
       lightmaps: { ...this.lit.lmState, shellBaked: this.lit.shellBaked, bgBaked: this.lit.bgBaked },
+      /** Light pass 35e: the per-state floor-line atlas drawn inside the line rect (null: floor atlas there). */
+      floorLine: this.lit.floorLineBound ? { ...this.lit.floorLineBound } : null,
       /** Background-layer bake check (Lighting.verifyBackground) and the placements drawn with the bg atlas. */
       bgBake: this.lit.bgBake ? { ...this.lit.bgBake, placements: this.background?.baked ?? null } : null,
       keyLight: k.visible
@@ -2688,7 +2692,8 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; specOcc?: number; shClamp?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; flashNoClear?: boolean; shellNoShadow?: boolean; occMen?: boolean }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; floorLineDebug?: number; floorLineW?: number; specOcc?: number; shClamp?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; flashNoClear?: boolean; shellNoShadow?: boolean; occMen?: boolean; envLod?: number | null }): void {
+    if (o.envLod !== undefined) this.diagEnvLod = o.envLod;
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2717,6 +2722,8 @@ export class World {
     // Zone split (light pass 11, tools/light_zone_split.ts): glazing and lamp-globe radiance multipliers.
     if (o.glassScale !== undefined) this.lit.uDiagGlass.value = o.glassScale;
     if (o.lampGlobeScale !== undefined) this.lit.uDiagLampGlobe.value = o.lampGlobeScale;
+    if (o.floorLineDebug !== undefined) this.lit.uDiagFloorLine.value = o.floorLineDebug; // light pass 35e
+    if (o.floorLineW !== undefined) this.lit.uFloorLine.value = o.floorLineW; // light pass 35e (diagnosis: forced weight)
     if (o.specLm !== undefined) this.lit.uDiagSpecLm.value = o.specLm; // light pass 21 floor terms (needs ?floorterms=1)
     if (o.specOcc !== undefined) this.lit.uDiagSpecOcc.value = o.specOcc; // light pass 31: specular occlusion weight (needs ?floorterms=1)
     if (o.shClamp !== undefined) this.lit.uDiagSHClamp.value = o.shClamp; // light pass 32: mark where the SH clamp acts (needs ?floorterms=1)
@@ -2748,6 +2755,8 @@ export class World {
   }
   private diagHaze: THREE.Scene["fogNode"] | undefined;
   /** Diagnosis overrides of the far-dressing bands (perf_passes.ts toggles farLod2M, farThinFromM, ...). */
+  /** Light pass 35c diagnosis: one LOD level for every environment and static set (null = the tier's bands). */
+  private diagEnvLod: number | null = null;
   private farDiag: { lod2M?: number; maxM?: number; thinFromM?: number; thinKeep?: number } = {};
   private farBandsCache: { key: string; bands: LodBands } | null = null;
 

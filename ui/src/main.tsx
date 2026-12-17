@@ -9,7 +9,7 @@ import { S, live, notify, setInspectorBuilder, shiftClock } from "./store";
 import { createActions, SPEED_PRESETS } from "./actions";
 import { ctx } from "./context";
 import { ParamIndex } from "./data/params";
-import { PARAM_TABLES, SCENARIOS, scenarioFor } from "./data/scenarios";
+import { PARAM_TABLES, SCENARIOS, SLICES, scenarioFor } from "./data/scenarios";
 import { buildInspector } from "./inspector";
 import { bottleneckId } from "./kpidefs";
 import { installHooks } from "./hooks";
@@ -166,7 +166,11 @@ async function main(): Promise<void> {
       if (geom.estimates.length) console.info(`[world] ${scenarioId}: placeholder placement\n- ${geom.estimates.join("\n- ")}`);
       frames.quietUntil = performance.now() + 500;
       frames.note(`scenario loaded: ${scenarioId}`);
-      world.setDressingState(S.scenario.value.state);
+      // light pass 35e: the loaded scenario's own state. S.scenario is updated only after driver.load resolves
+      // (actions.ts loadScenario), so on an A <-> B switch it still held the old state here, and the dressing,
+      // tarpaulins, line AO / floor-line atlas and line probes stayed in the old state (switch35e.ts).
+      const sl = SLICES[S.scenario.value.slice];
+      world.setDressingState(sl && (scenarioId === sl.A || scenarioId === sl.B || sl.dev.includes(scenarioId)) ? (scenarioId === sl.A ? "A" : "B") : S.scenario.value.state);
       void world.setGeometry(geom, layout).then(() => {
         frames.note(`world built: ${scenarioId}`);
         if (timing.builtMs === null && world.built) timing.builtMs = performance.now();

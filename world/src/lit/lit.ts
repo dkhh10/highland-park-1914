@@ -71,7 +71,7 @@ import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
 import lightingRaw from "../../lighting/shop_se.json";
-import { swapTextureImage } from "./textureSwap";
+import { bindSharedImage, swapTextureImage } from "./textureSwap";
 import { texGate, texStandInColour, texWaits } from "./texGate";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type HazeSpec, type LightmapMeta } from "../lighting/lightmap";
@@ -85,7 +85,8 @@ import { glassFarENode } from "./glassViewNode";
 import plantRaw from "../../layout/plant.json";
 import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
-import { edgeWearConstants, flashClearRule, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
+import { floorLinePlan, type FloorLineHave } from "./floorLine";
+import { edgeWearConstants, flashClearRule, flashConstants, floorLineConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
 import { COLOUR_ADAPT_LIMIT, REC709 as REC709_W, limitedMeter, photoConstants } from "../photo1914.constants";
 import { meterAnchor } from "./adaptLimit";
 import { EYE_HEIGHT } from "../eyeHeight";
@@ -201,6 +202,8 @@ export const FLASH = flashConstants();
 export const FLASH_CLEAR = flashClearRule();
 const LAMP = lampConstants();
 const LINE_AO = lineAOConstants();
+/** Light pass 35e (D180 ruling 2): per-state floor atlas inside the line rect; when present it replaces the line AO. */
+const FLOOR_LINE = floorLineConstants();
 const MACRO = macroConstants();
 const EDGE = edgeWearConstants();
 const ORTHO = photoConstants().ortho;
@@ -624,6 +627,16 @@ export class Lighting {
   readonly lm: { floor: THREE.Texture; inst: THREE.Texture; shell: THREE.Texture; bg: THREE.Texture; floorMask: THREE.Texture; macro: THREE.Texture; lineAO: Record<string, THREE.Texture>; lineAOActive: THREE.Texture };
   /** 1 once the active state's line AO has arrived. */
   readonly uLineAO = uniform(0);
+  /** Light pass 35e: 1 once the active state's floor-line atlas is bound (lineAOActive holds it), and its decode range. */
+  readonly uFloorLine = uniform(0);
+  /** Diagnosis only (light pass 35e, World.diag floorLineDebug): the floor debug L shows 1 the floor-line texture, 2 its weight x 0.01. */
+  readonly uDiagFloorLine = uniform(0);
+  readonly uFloorLineRange = uniform(1);
+  /** Floor-line atlases fetched, per state and stage; "full" is wanted once the full lightmaps stream. */
+  private readonly floorLineTex: Record<string, { low?: THREE.Texture; full?: THREE.Texture }> = {};
+  private floorLineWant: "low" | "full" = "low";
+  /** Light pass 35e: the floor-line atlas drawn now (state, stage, file), null while the floor atlas alone is drawn there. */
+  floorLineBound: { state: string; stage: "low" | "full"; file: string } | null = null;
   private lineState: "A" | "B" = "B";
   /** Exposure of the post pass (set per frame by world.ts): caps the lamp globes' exposed radiance. */
   readonly uExposure = uniform(1);
@@ -803,7 +816,8 @@ export class Lighting {
       lineAOActive: blank(),
     };
     // Per-state line AO (planar, rows north-up like the floor atlas: decoded with a vertical flip).
-    for (const [st, file] of Object.entries(LINE_AO?.files ?? {})) {
+    // Light pass 35e: with per-state floor-line atlases the line AO files are not fetched (the bake holds the line).
+    for (const [st, file] of Object.entries(FLOOR_LINE ? {} : (LINE_AO?.files ?? {}))) {
       const u = lightUrls(file);
       if (!u.length) {
         err(`line AO ${file} not shipped`);
@@ -981,6 +995,10 @@ export class Lighting {
         this.uLm[k].value = 1;
       });
       if (stage === "full") this.lmSources.push({ tex: this.lm[k], file, flip, mipmaps });
+    }
+    if (FLOOR_LINE) {
+      if (stage === "full") this.floorLineWant = "full";
+      this.applyFloorLine();
     }
   }
 
@@ -1637,19 +1655,32 @@ export class Lighting {
         otherAO = mix(float(1), sh.ao, uShell);
       }
       const onFloor = isFloorFrag.mul(room ? room.uLm.floor : this.uLm.floor);
+      // Light pass 35e (D180 ruling 2): inside the line rect the active state's floor-line atlas
+      // (baked with that state's line present) replaces the floor atlas, light and AO, and the
+      // line AO is not applied (the bake holds the line's occlusion).
+      let fL: N = d.L;
+      let fAO: N = d.ao;
+      let dbgL: N = d.L;
+      if (!room && FLOOR_LINE) {
+        const fl = this.floorLineTerm();
+        fL = mix(d.L, fl.L, fl.w);
+        fAO = mix(d.ao, fl.ao, fl.w);
+        // diagnosis (World.diag floorLineDebug): 1 the floor-line texture's decoded light, 2 its weight x 0.01
+        dbgL = select(this.uDiagFloorLine.equal(1), fl.L, select(this.uDiagFloorLine.equal(2), fl.w.mul(0.01), fL));
+      } else dbgL = fL;
       // Per-state line AO (lightmap.json lineAO `use`): floor fragments inside the rect take
       // baked irradiance x lineAO and AO grime from min(bakedAO, lineAO); 1 outside. A room has
-      // none (its line hardware is in its bake).
-      const la = room ? float(1) : this.lineAOTerm().mul(onFloor).add(float(1).sub(onFloor));
-      m.bakedIrradiance = mix(other, d.L, onFloor).mul(la).mul(Math.PI);
-      this.debugL.set(m, mix(other, d.L, onFloor));
-      bakedAO = min(mix(otherAO, d.ao, onFloor), la);
+      // none (its line hardware is in its bake), nor a bake with floor-line atlases.
+      const la = room || FLOOR_LINE ? float(1) : this.lineAOTerm().mul(onFloor).add(float(1).sub(onFloor));
+      m.bakedIrradiance = mix(other, fL, onFloor).mul(la).mul(Math.PI);
+      this.debugL.set(m, mix(other, dbgL, onFloor));
+      bakedAO = min(mix(otherAO, fAO, onFloor), la);
       m.userData.hpLightmapped = true;
       // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
       // floor fragments, the shell atlas on the shell's other faces when it is drawn.
       m.userData.hpSpecOcc = shL
-        ? { L: mix(shL, d.L.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN }
-        : { L: d.L.mul(la), on: onFloor, P: probeN };
+        ? { L: mix(shL, fL.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN }
+        : { L: fL.mul(la), on: onFloor, P: probeN };
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
     m.keyTerm = this.keyTerm(normalWorld);
@@ -2024,11 +2055,74 @@ export class Lighting {
     return select(inside, v, float(1));
   }
 
-  /** Active state for the per-state line AO and line probes. */
+  /**
+   * Light pass 35e: the active state's floor-line atlas at the fragment: weight (1 inside the rect once
+   * the atlas is bound, else 0), decoded light and AO. Shares the line AO's binding (lineAOActive).
+   */
+  floorLineTerm(): { w: N; L: N; ao: N } {
+    const fl = FLOOR_LINE!;
+    const X = positionWorld.x.div(FT);
+    const Y = positionWorld.z.negate().div(FT);
+    const inside = X.greaterThan(fl.rect_ft.X[0]).and(X.lessThan(fl.rect_ft.X[1])).and(Y.greaterThan(fl.rect_ft.Y[0])).and(Y.lessThan(fl.rect_ft.Y[1]));
+    const st = vec2(positionWorld.x.mul(fl.uv.ax).add(fl.uv.cx), positionWorld.z.mul(fl.uv.az).add(fl.uv.cz));
+    const t = texture(this.lm.lineAOActive, st);
+    // fades in from the rect edge over edgeBlend_ft (shop_se.json): the bake with the line meets the floor atlas there
+    const edge = min(min(X.sub(fl.rect_ft.X[0]), X.sub(fl.rect_ft.X[1]).negate()), min(Y.sub(fl.rect_ft.Y[0]), Y.sub(fl.rect_ft.Y[1]).negate()));
+    const fade = fl.edgeBlend_ft > 0 ? edge.div(fl.edgeBlend_ft).clamp(0, 1) : float(1);
+    return { w: select(inside, fade.mul(this.uFloorLine), float(0)), L: pow(t.rgb, vec3(2.2)).mul(this.uFloorLineRange), ao: t.a };
+  }
+
+  /** Active state for the per-state line AO, floor-line atlas and line probes. */
   setLineState(state: "A" | "B"): void {
     this.lineState = state;
     this.applyLineAO();
+    this.applyFloorLine();
     this.applyLineProbes();
+  }
+
+  /**
+   * Light pass 35e: binds the active state's best arrived floor-line atlas and fetches what is missing
+   * (floorLine.ts floorLinePlan: the active state's low file first; once the full set streams its full
+   * file and the other states' low files). Off in the baked-preview configuration, as the line AO.
+   */
+  private applyFloorLine(): void {
+    if (!FLOOR_LINE) return;
+    if (!this.bakeUsable) {
+      this.uFloorLine.value = 0; // fetched with the other atlases once the bake check accepts the bake (loadLightmaps)
+      this.floorLineBound = null;
+      return;
+    }
+    const have: FloorLineHave = {};
+    for (const [st, t] of Object.entries(this.floorLineTex)) {
+      const r = (x?: THREE.Texture) => (x ? ((((x.image as ImageBitmap | undefined)?.width ?? 0) > 0 ? "ready" : "requested") as "ready" | "requested") : undefined);
+      have[st] = { low: r(t.low), full: r(t.full) };
+    }
+    const plan = floorLinePlan({ state: this.lineState, states: Object.keys(FLOOR_LINE.states), have, want: this.floorLineWant, lowOnly: this.lowLightmapsOnly, bakedOnly: this.debugBakedOnly });
+    for (const f of plan.fetch) {
+      const rec = FLOOR_LINE.states[f.state];
+      const file = f.stage === "low" ? (rec.fileLow ?? rec.file) : rec.file;
+      const u = lightUrls(file);
+      if (!u.length) {
+        this.errors.push(`floor-line atlas ${file} not shipped`);
+        continue;
+      }
+      (this.floorLineTex[f.state] ??= {})[f.stage] = loadBitmapTexture(u, { srgb: false, flip: true, scale: f.stage === "low" ? 1 : this.lmScale, mipmaps: true, repeat: false }, (m) => this.errors.push(m), undefined, () => this.applyFloorLine());
+    }
+    const src = plan.bind ? this.floorLineTex[this.lineState]?.[plan.bind] : undefined;
+    if (!src) {
+      this.uFloorLine.value = 0;
+      this.floorLineBound = null;
+      return;
+    }
+    const t = this.lm.lineAOActive;
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    bindSharedImage(t, src.image as ImageBitmap); // disposes the GPU texture on a size change (low -> full)
+    const rec = FLOOR_LINE.states[this.lineState];
+    this.uFloorLineRange.value = rec.range;
+    this.uFloorLine.value = 1;
+    this.floorLineBound = { state: this.lineState, stage: plan.bind!, file: plan.bind === "low" ? (rec.fileLow ?? rec.file) : rec.file };
   }
 
   /**
@@ -2078,6 +2172,7 @@ export class Lighting {
   setDebugBakedOnly(on: boolean): void {
     this.debugBakedOnly = on;
     this.applyLineAO();
+    this.applyFloorLine();
   }
 
   private applyLineAO(): void {

@@ -21,7 +21,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPlant } from '../src/layout';
-import { expandEnvInstances, RETIRED_ASSETS } from '../src/instances';
+import { expandEnvInstances, isEnvDrawExcluded, RETIRED_ASSETS } from '../src/instances';
 import { expandDressing, type DressingRules } from '../src/dressing';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
@@ -67,8 +67,11 @@ describe('environment build: committed outputs equal a fresh rebuild (bake 17)',
     const env = expandEnvInstances(plant);
     const dress = expandDressing(plant, json('world/layout/dressing_se.json') as DressingRules);
     const count: Record<string, number> = {};
-    for (const [id, l] of Object.entries(env.assets)) count[id] = (count[id] ?? 0) + l.length;
-    for (const assets of Object.values(dress.byState)) for (const [id, l] of Object.entries(assets)) if (!FOREIGN.has(id)) count[id] = (count[id] ?? 0) + l.length;
+    // as world/tools/expand_instances.ts writes the build inputs since light pass 28a: the runtime's
+    // draw exclusions are left out (environment pass dado-uv2 found the committed count of
+    // mach.shafting.pulley.d24 still at 561, from a build before that change; a fresh build writes 559)
+    for (const [id, l] of Object.entries(env.assets)) count[id] = (count[id] ?? 0) + l.filter((i) => !isEnvDrawExcluded(id, i, 'env')).length;
+    for (const assets of Object.values(dress.byState)) for (const [id, l] of Object.entries(assets)) if (!FOREIGN.has(id)) count[id] = (count[id] ?? 0) + l.filter((i) => !isEnvDrawExcluded(id, i, 'dressing')).length;
     const bad = components.filter((a) => (a.instances ?? 0) !== (count[a.id] ?? 0)).map((a) => `${a.id}: manifest ${a.instances}, expansion ${count[a.id] ?? 0}`);
     expect(bad, 're-run `npm run build:env` (pack_env.ts writes these counts)').toEqual([]);
   });

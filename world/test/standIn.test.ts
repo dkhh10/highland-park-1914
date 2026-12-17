@@ -67,6 +67,19 @@ describe("background and dressing stand-ins", () => {
     }
   });
 
+  it("a mesh shared by several LOD nodes is built once and shared, as GLTFLoader does", async () => {
+    // prop.bench.work and prop.bg.can_parts: lod0 and lod1 use one two-primitive glTF mesh (legitimate
+    // glTF; the env pass's dado-UV2 re-export, 4a3d2060). GLTFLoader names the primitives once and
+    // clones the mesh per node, so both levels carry the same piece names and share geometry.
+    for (const id of ["prop.bench.work", "prop.bg.can_parts"]) {
+      const real = await loadReal(id);
+      const s = standInAsset(id)!;
+      const sharing = (a: { lods: { geometry: THREE.BufferGeometry }[][] }) => a.lods[1].map((p, i) => p.geometry === a.lods[0][i]?.geometry);
+      expect(sharing(s), id).toEqual(sharing(real));
+      expect(s.lods[1].map((p) => p.name), id).toEqual(s.lods[0].map((p) => p.name));
+    }
+  });
+
   it("a stand-in's bounding box is the manifest's", () => {
     const id = "prop.bg.bench_flat";
     const s = standInAsset(id)!;

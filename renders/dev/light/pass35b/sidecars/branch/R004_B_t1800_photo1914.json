@@ -1,0 +1,366 @@
+{
+  "camera": "R004",
+  "waypoint": null,
+  "pose": null,
+  "state": "B",
+  "seed": 1,
+  "tSec": 1800,
+  "mode": "photo1914",
+  "width": 1600,
+  "height": 845,
+  "tier": "high",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "commit": "4e2d0cd9b60d3f521bdf785f857ff085a67c45d4",
+  "treeClean": true,
+  "modifiedTracked": [],
+  "simNowMs": 1800000,
+  "stateHash": "f28918d7f25d02ad",
+  "renderer": {
+    "drawCalls": 484,
+    "triangles": 1315746,
+    "backend": "webgpu",
+    "tier": "high"
+  },
+  "cameraState": {
+    "mode": "matched",
+    "position": [
+      185.492,
+      1.585,
+      -45.674
+    ],
+    "yaw": 1.548,
+    "pitch": -0.025,
+    "matchedId": "R004"
+  },
+  "cameraPose": {
+    "mode": "matched",
+    "position": [
+      185.49213600000002,
+      1.5849600000000001,
+      -45.67428
+    ],
+    "yaw": 1.5480388756252634,
+    "pitch": -0.025000819376272035,
+    "hfovDeg": 55,
+    "matched": {
+      "id": "R004",
+      "position": [
+        185.49213600000002,
+        1.5849600000000001,
+        -45.67428
+      ],
+      "yaw": 1.5480388756252634,
+      "pitch": -0.025000819376272035,
+      "hfovDeg": 55
+    }
+  },
+  "cameraPoseVerified": true,
+  "lighting": {
+    "exposure": 241.45493659856433,
+    "key": {
+      "colour": 0.00043973159294705106,
+      "ortho": 0.00007454807200701907,
+      "readbacks": 32,
+      "samples": 704,
+      "incident": 0.008542508052313253
+    },
+    "photo": {
+      "rule": "shadow",
+      "exposure": 241.45493659856433,
+      "fitHi": 1.6584555778187042,
+      "fitLp": 1.6269802547368677,
+      "shadowLum": 0.00007454807200701907,
+      "lumLo": 0.000036918831028742716,
+      "lumHi": 0.005195756442844868,
+      "flashE": 0,
+      "target": {
+        "exposure": 241.45493659856433,
+        "dLo": 0.03147532308183645,
+        "dHi": 1.414408539608174
+      },
+      "reproSigma_w": 0.00075
+    },
+    "settled": true,
+    "pendingTextures": 0,
+    "flashIntensity": 0,
+    "lightmapScale": 1,
+    "lampLights": 0,
+    "mode": "photo1914",
+    "bake": {
+      "status": "verified",
+      "bakeId": "overcast_forenoon",
+      "reasons": [],
+      "assets": {
+        "env.shop.sawtooth_tile": "match",
+        "env.shop.girder.20ft": "match",
+        "env.shop.column": "match",
+        "env.shop.column_mark": "match",
+        "env.shop.tarpaulin": "match",
+        "env.shop.tarpaulin_band": "match",
+        "env.craneway.bay": "match",
+        "env.wall.bay_2storey": "match",
+        "env.wall.bay_4storey": "match",
+        "env.bldg.shop_se.shell": "match"
+      },
+      "lowRes": {
+        "floor": "assets/light/shop_se.floor.lm.low.webp",
+        "shell": "assets/light/shop_se.shell.lm.low.webp",
+        "inst": "assets/light/shop_se.inst.lm.low.webp",
+        "bg": "assets/light/shop_se.bg.lm.low.webp"
+      }
+    },
+    "lightmaps": {
+      "floor": "full",
+      "inst": "full",
+      "shell": "full",
+      "bg": "full",
+      "shellBaked": true,
+      "bgBaked": true
+    },
+    "bgBake": {
+      "status": "verified",
+      "bakeId": "overcast_forenoon",
+      "reasons": [],
+      "assets": {
+        "env.shop.lamp_pendant": "match",
+        "mach.bg.chain_elevator": "match",
+        "mach.bg.drill_press": "match",
+        "mach.bg.lathe": "match",
+        "mach.bg.miller": "match",
+        "mach.bg.pipe_6in_r112": "match",
+        "mach.bg.pipe_column": "match",
+        "mach.bg.pipe_drop": "match",
+        "mach.bg.pipe_r112_cap": "match",
+        "mach.bg.pipe_r112_nw_end": "match",
+        "mach.shafting.pulley.d24": "match",
+        "mach.shafting.pulley.d36": "match",
+        "prop.barrel.parts": "match",
+        "prop.bench.work": "match",
+        "prop.bg.bench_flat": "match",
+        "prop.bg.bench_motor": "match",
+        "prop.bg.can_parts": "match",
+        "prop.bg.pile_castings": "match",
+        "prop.bg.rack_flywheel": "match",
+        "prop.bg.rack_stock": "match",
+        "prop.bg.sort_shelves": "match",
+        "prop.bg.tote_assemblies": "match",
+        "prop.bg.wip.cylinder_block": "match",
+        "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.litter": "match",
+        "prop.bg.wip.main_caps": "match",
+        "prop.bg.wip.mill_work": "match",
+        "prop.bg.wip.piston_rod": "match",
+        "prop.bg.wip.pr_pile": "match",
+        "prop.bg.wip.pr_stand": "match",
+        "prop.bg.wip.rod_heap": "match",
+        "prop.bg.wip.rod_parts": "match",
+        "prop.bg.work_slide_sheet": "match",
+        "prop.box.tote": "match",
+        "prop.crate.parts": "match",
+        "prop.line.pipe_bench_20ft": "match"
+      },
+      "lowRes": {
+        "bg": "assets/light/shop_se.bg.lm.low.webp"
+      },
+      "placements": {
+        "placements": 344,
+        "probe": 16
+      }
+    },
+    "keyLight": {
+      "on": true,
+      "source": "shop_se.json keyLight",
+      "dirToLight": [
+        0.6679,
+        0.7409,
+        0.07
+      ],
+      "irradiance": [
+        0.01324,
+        0.01211,
+        0.00962
+      ],
+      "shadowMap": 2048,
+      "boxHalfM": 6
+    },
+    "gtao": true,
+    "lineProbes": 1,
+    "loadStage": "complete"
+  },
+  "units": 43,
+  "workers": 14,
+  "unitStages": {
+    "part.flywheel.bare": 3,
+    "part.flywheel.magnets16": 3,
+    "part.flywheel.magnets12": 2,
+    "part.flywheel.magnets08": 3,
+    "part.flywheel.magnets04": 3,
+    "part.flywheel.boltsdown08": 3,
+    "part.flywheel.screwsdown16": 9,
+    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.clamps16": 2,
+    "part.flywheel.clamps08": 5,
+    "part.flywheel.supports16": 4,
+    "part.flywheel.supports08": 2,
+    "part.flywheel.boltsdown16": 3
+  },
+  "gaps": [
+    "stock prop.bin.trough.short drawn full: 6 trough(s) with no station-stock buffer in the sim (magneto.B.s05.prop.trough, magneto.B.s06.prop.trough, magneto.B.s11.prop.trough, magneto.B.s12.prop.trough, magneto.B.s13.prop.trough, magneto.B.s14.prop.trough)",
+    "stock prop.board.magnets16 drawn from the tray stock: all 4 boards show the one tray buffer magneto.B.s01.tray.magnets (each board = 1/4 of its capacity); the boards at other stations have no buffer of their own"
+  ],
+  "assetErrors": [],
+  "pageErrors": [],
+  "crowd": {
+    "held": 0,
+    "standIns": 0,
+    "fading": 0,
+    "nearestFarM": 1.88,
+    "nearestFarInViewM": 12.59,
+    "farInViewWithinNearM": 0,
+    "nearTriangles": {
+      "min": 5595,
+      "mean": 5959,
+      "max": 6550
+    },
+    "near": 11,
+    "far": 130,
+    "mirrored": 2,
+    "proxies": 0,
+    "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+    ],
+    "bodiesFailed": [],
+    "clips": {
+      "fasten.wrench.h35.v0": 8,
+      "place.small_part.h35.v0": 2,
+      "fasten.wrench.h35": 11,
+      "fasten.wrench.h35.v2": 10,
+      "work.generic.h35.v0": 17,
+      "work.generic.h35.v2": 24,
+      "work.generic.h35": 28,
+      "place.small_part.h35.v2": 7,
+      "place.small_part.h35": 7,
+      "fasten.wrench.h35.v1": 4,
+      "work.generic.h35.v1": 11,
+      "fasten.geared_driver.bolt.h35.v2": 3,
+      "place.small_part.h35.v1": 4,
+      "wait.h35": 2,
+      "place.small_part.magnet.h35": 2,
+      "place.small_part.magnet.h35.v1": 1
+    },
+    "clamped": 0,
+    "background": 127,
+    "backgroundNear": 6,
+    "backgroundPending": 0,
+    "variants": {
+      "v2": 6,
+      "v1": 2
+    },
+    "substituted": {
+      "fasten.brace.screw.h35>fasten.wrench.h35": 8,
+      "fasten.brace.screw.h35>fasten.wrench.h35.v2": 6,
+      "fasten.brace.screw.h35>fasten.wrench.h35.v1": 3,
+      "fasten.geared_driver.screw.h35>fasten.geared_driver.bolt.h35.v2": 2,
+      "fasten.brace.screw.h35>fasten.wrench.h35.v0": 5
+    },
+    "variantChanged": 1,
+    "gaps": [],
+    "loadLog": [
+      {
+        "body": "b1",
+        "ms": 156,
+        "bytes": 4088095
+      },
+      {
+        "body": "b2",
+        "ms": 180,
+        "bytes": 4008087
+      },
+      {
+        "body": "b5",
+        "ms": 198,
+        "bytes": 4128794
+      },
+      {
+        "body": "b3",
+        "ms": 154,
+        "bytes": 4121458
+      },
+      {
+        "body": "b4",
+        "ms": 140,
+        "bytes": 4060805
+      }
+    ],
+    "carryDrawn": {},
+    "hiddenDraws": {
+      "standIn": 0,
+      "unfilled": 0,
+      "warm": 24
+    }
+  },
+  "bindingMismatches": [],
+  "cameraPass": {
+    "triangles": 992654,
+    "drawCalls": 388,
+    "castersTriangles": 326756
+  },
+  "materials": {
+    "bound": {
+      "mat.belt_canvas": "mat.mach.canvas_belt",
+      "mat.env.wood_block": "mat.env.wood_block",
+      "mat.env.wood_plank": "mat.env.wood_plank",
+      "mat.env.concrete": "mat.env.concrete",
+      "mat.env.steel_rail": "mat.env.shaft_steel",
+      "mat.env.brick": "mat.env.brick",
+      "mat.env.glass_window": "mat.env.glass_window",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.steel_roof_light": "mat.env.steel_roof_light",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
+      "mat.env.paint_white": "mat.env.paint_white",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.env.enamel_dome": "mat.env.enamel_dome",
+      "mat.env.lamp_glass": "mat.env.lamp_glass",
+      "mat.env.cord": "mat.env.cord",
+      "mat.env.canvas": "mat.env.canvas",
+      "mat.env.interior_dark": "mat.env.interior_dark",
+      "mat.cast_iron": "mat.mach.cast_iron",
+      "mat.steel_machined": "mat.mach.machined_steel",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.cast_iron_painted": "mat.mach.painted_pipe",
+      "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
+      "mat.mach.painted_pipe": "mat.mach.painted_pipe",
+      "mat.wood_raw": "mat.mach.oiled_wood",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
+      "mat.wood_oiled": "mat.mach.oiled_wood",
+      "mat.parts_bulk": "mat.mach.machined_steel",
+      "mat.parts_heap_steel": "mat.mach.machined_steel",
+      "mat.brass": "mat.mach.brass",
+      "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
+      "mat.mach.brass": "mat.mach.brass",
+      "mat.mach.oiled_wood": "mat.mach.oiled_wood",
+      "mat.mach.sheet_steel": "mat.mach.sheet_steel",
+      "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
+      "mat.babbitt": "mat.mach.machined_steel"
+    },
+    "unbound": [],
+    "clampedAlbedo": [
+      "apron #c9c6bc (linear lum 0.564)",
+      "torso_upper #c2c5c8 (linear lum 0.556)",
+      "sleeve_upper #c2c5c8 (linear lum 0.556)",
+      "forearm_lower #c2c5c8 (linear lum 0.556)"
+    ]
+  },
+  "pngSha256": "b7762b60fe0a6c8763e59b0914c73a35c5c4d544726c067810776bc6646777c5",
+  "repeats": 1,
+  "identicalAcrossRepeats": true
+}

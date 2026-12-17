@@ -39,9 +39,9 @@
    "range": 0.198404,
    "stats": {
     "coverage": 0.9251220703125,
-    "range": 0.19840405881404877,
-    "meanEncoded": 0.12636026740074158,
-    "meanL": 0.004033243921191762
+    "range": 0.19840404391288757,
+    "meanEncoded": 0.12636013329029083,
+    "meanL": 0.004033232927779149
    },
    "samples": 1024,
    "planar": {
@@ -52,8 +52,8 @@
     "uv": "u = (X - X0) / W, v = (Y - Y0) / H, texture decoded with a vertical flip (rows north-up); applies to the shell's floor faces at floor level"
    },
    "texelDensity_pxPerFt": 4,
-   "bytes": 414388,
-   "sha256": "7315b6d9f9997a4f2a6df567f3b16e4471bc436663aad20d25f88b46f5a9b4df",
+   "bytes": 414558,
+   "sha256": "b743f0059d96efbe9c679567feb8de41de8f0291f38b767e2207cb50de8bbebe",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   },
   "shell": {
@@ -62,18 +62,18 @@
     2048,
     2048
    ],
-   "range": 0.430566,
+   "range": 0.430248,
    "stats": {
-    "coverage": 0.2414393424987793,
-    "range": 0.43056637048721313,
-    "meanEncoded": 0.1812271922826767,
-    "meanL": 0.04611591141222299
+    "coverage": 0.5669324398040771,
+    "range": 0.43024829030036926,
+    "meanEncoded": 0.17118383944034576,
+    "meanL": 0.041656580038752694
    },
    "samples": 512,
    "asset": "env.bldg.johnR_fa.shell",
    "uv": "TEXCOORD_1 of the shell, flipY = false; non-floor faces only",
-   "bytes": 632518,
-   "sha256": "1a14c01fa34588ac89762d0b80101f6f86d7b6a9bb51477e8886b3bf35c2703b",
+   "bytes": 1433874,
+   "sha256": "77b029e5d196c59c3783c646b0952ec406bcc116cbaddc8fbfaec50d46dfef72",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   },
   "inst": {
@@ -82,17 +82,17 @@
     2048,
     2048
    ],
-   "range": 0.855372,
+   "range": 0.855388,
    "stats": {
-    "coverage": 0.39174437522888184,
-    "range": 0.8553722500801086,
-    "meanEncoded": 0.24390654265880585,
-    "meanL": 0.10265897463781072
+    "coverage": 0.409588098526001,
+    "range": 0.8553876280784607,
+    "meanEncoded": 0.2618768811225891,
+    "meanL": 0.1128621606136429
    },
    "samples": 512,
    "uv": "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)",
-   "bytes": 1907916,
-   "sha256": "6328f89a04af4cf3c1cf5225d2b1a65db0d1e89743ab76ddb3e61e29bc4e472d",
+   "bytes": 1595034,
+   "sha256": "e9f1fd9a12311376e8b5b2b3b65d27ef4100b006021bf05f57eb7b4d6aac5747",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   }
  },
@@ -1583,67 +1583,67 @@
  "assets": {
   "env.johnR.column": {
    "file": "assets/env/env.johnR.column.glb",
-   "sha256": "11a03887c81a4d51efd06f36526c6fb620d429623a26711cadabc8a1596cef40"
+   "sha256": "2dc4dcf9b568c242963afbbcd27106c70cc2bdfd4caba7ac2b9225ec082d4a78"
   },
   "env.johnR.bay.east_closed": {
    "file": "assets/env/env.johnR.bay.east_closed.glb",
-   "sha256": "093280cca1ae9c81a286809cf14fb89933bbbda2c5686fdc3a6847ded2c44d82"
+   "sha256": "468b0333ab42d745261ce03faf32bb8e5d8a9ee9faaff2cafe25b001de8a8692"
   },
   "env.johnR.sash.16x8_5_vent": {
    "file": "assets/env/env.johnR.sash.16x8_5_vent.glb",
-   "sha256": "5e39a70773a744596f2418ce1ccb968d2ba146e21b0db86c564ee106070f4a65"
+   "sha256": "b80fec748bb8e3655d352f9f026a80951f6bb3e8324612f4f8dc1ce0c84fc06c"
   },
   "env.wall.sash.16x8_5": {
    "file": "assets/env/env.wall.sash.16x8_5.glb",
-   "sha256": "9f4b81d1cba0129f25f110d0fa851f53e197d1614a05ace0401bb1c15e186693"
+   "sha256": "cac82a9c8b35997e2ac2f68f81eb31dc6095933c90af655bdbc397fc610fffce"
   },
   "env.johnR.bay.east": {
    "file": "assets/env/env.johnR.bay.east.glb",
-   "sha256": "3623d829d7a7eebd516d8228192ecb24f1569be49368b3c64e8a98a3cfa7ddff"
+   "sha256": "dc2bb096d89964a73576dcea6bae8e683bde9c9b06072d8341dc4822266cc59e"
   },
   "env.johnR.bay.east_door": {
    "file": "assets/env/env.johnR.bay.east_door.glb",
-   "sha256": "db2c7d67aa7f941675f57e1739d86664e58e566a05d69dcc2f2d476729af5d01"
+   "sha256": "2f69c70af03a7a26f998cc84369e2f3e275b5534701c82a9030120785c7f5fbc"
   },
   "env.bldg.johnR_fa.shell": {
    "file": "assets/env/env.bldg.johnR_fa.shell.glb",
-   "sha256": "05e49b9afa44a173fa9a9f40c9e14a2b4629e7890061444ac3a057a3b5cb6b8b"
+   "sha256": "13c0a5cf64f38dc47bc353fb23c57bb85e9fe62e8160cda2ecff747381344f86"
   },
   "env.bldg.johnR.exterior": {
    "file": "assets/env/env.bldg.johnR.exterior.glb",
-   "sha256": "bcc687c4fa3763cc090e7584ec5e77c83388163aee9bf4829b8a23a70aa10ff8"
+   "sha256": "a983201b40053a76177a3fce281ebb63eba53fc1ab13ab26223fc12b7a9fd184"
   },
   "env.johnR.platforms_B": {
    "file": "assets/env/env.johnR.platforms_B.glb",
-   "sha256": "a9c91e90fc958f9bd0f55e6793afae91dbe95a9d4a8eccbbdd0e48c23e951761"
+   "sha256": "01eee548543f667b9d7bb2b516c9cb3eb3dcf1f984faf2036030b885c882dd2a"
   },
   "env.bldg.johnR_fa.shafts": {
    "file": "assets/env/env.bldg.johnR_fa.shafts.glb",
-   "sha256": "59ca11a8634463cf32f1fd046f3f7d9f47954baaae8cd7ba4288827210a0c996"
+   "sha256": "5d3739013681dfef8dfc647c2cd21c3539c386d7f2eb1cdbeb99ac005c87d20d"
   }
  },
  "timings_s": {
-  "floor": 230.9,
-  "shell": 161.4,
-  "inst": 2967.6,
-  "probes": 83.8
+  "floor": 157.3,
+  "shell": 340.0,
+  "inst": 2071.9,
+  "probes": 83.2
  },
  "peakMemory_GB": {
   "floor": {
-   "rss": 1.4,
-   "footprint": 1.91
+   "rss": 1.39,
+   "footprint": 1.92
   },
   "shell": {
-   "rss": 2.07,
-   "footprint": 2.29
+   "rss": 2.25,
+   "footprint": 2.31
   },
   "inst": {
-   "rss": 2.26,
-   "footprint": 3.03
+   "rss": 2.24,
+   "footprint": 2.85
   },
   "probes": {
-   "rss": 1.43,
-   "footprint": 1.94
+   "rss": 1.4,
+   "footprint": 1.93
   }
  },
  "floorMask": {
@@ -1668,7 +1668,7 @@
  "probes": {
   "file": "assets/light/johnr_fa.probes.bin",
   "bytes": 52800,
-  "sha256": "0ce8a059260352d8047dce303a117821fb75c7264bc1720db61f131c19e65019",
+  "sha256": "5cb7a311dc47bc889b6dde4852163147658099d26c2f1c3752c87ae3a1ca7b81",
   "origin_ft": {
    "X": 744.0,
    "Y": 205.0
@@ -1686,9 +1686,9 @@
    4
   ],
   "layout": "uint32 little-endian rgb9e5 per probe face, 6 faces per probe (+x, -x, +y, -y, +z, -z, world frame); probes x fastest, then plant Y, then height (Z_ft); the format of shop_se.probes_line_<state>.bin (lighting/lineProbes.ts)",
-  "encodingMaxRelError": 0.0849,
+  "encodingMaxRelError": 0.0646,
   "invalidRefilled": {
-   "count": 39,
+   "count": 41,
    "rule": "more than 15 of 26 rays (3 m) hit a back face first: inside closed geometry; refilled with the mean of valid neighbours (3 x 3 x 3)"
   },
   "samples": 1024,
@@ -1754,30 +1754,30 @@
   "role": "occluders and reflectors (flat albedo); drawn probe-lit at run time",
   "sha256": {
    "mach.chassis.drain_box": "32fe4d3afdab137178c4aeaf3572f80ed097e8d9b74d0797a1990e64bc12fba1",
-   "mach.chassis.drive.l13": "d15f5301b94b828702336390a4f0439fb18749c303bafe57bfea09484c497e25",
-   "mach.chassis.drive.l2": "2f1224c7f75514813cec7b65b241a99b7e27180831a688cefededc588f78c9b4",
-   "mach.chassis.exhaust_hood": "16154e67e48d6cb420e8651fb4b05b4ab866f088a462d68c478a4662086be409",
-   "mach.chassis.hoist.rail": "a1c7048c17a3952e48d424ba1f3825f8ced0891975bb4a0c0b1d922022291ec6",
+   "mach.chassis.drive.l13": "490559432be13a7e8f59b6509124333040ee0335c46adbe18b0673e6427b4ea8",
+   "mach.chassis.drive.l2": "fc0426e713a1c4a2c2393ba42ca49f69112ebc75884de826a76ce242ee83ed4a",
+   "mach.chassis.exhaust_hood": "88368ceda9e9926e9da9870ac819548c0a1d34734a7621428b1fc12a15296105",
+   "mach.chassis.hoist.rail": "931f4f6525045c2f31617ba02b6dbc48577dadcd20b6d68a35742a6020211989",
    "mach.chassis.hoist.trolley": "c81561c2fc61fc69ace22f4a4cd6b77b470febaab2dca3c215cce35efbdad54c",
-   "mach.chassis.idler.l13": "d9beb0b73cf5ef953b764205b0e9016d0eb251bd6e117437f6d517d4a13da3c4",
-   "mach.chassis.idler.l2": "08287de17a24d5612b93b2000e55e103ef1bbbbd375b5e8fcae398a5eb576c58",
+   "mach.chassis.idler.l13": "58e6e02ba693791f203a853c2e306cf543f770b4bfca252ad9fd276215cfcfae",
+   "mach.chassis.idler.l2": "6e433cdd602e66e6b137b7b0bd45c529a767965da308f6ddbba5b4a2debc2d27",
    "mach.chassis.line_shaft": "a053343f82c681c2687142cd5d7c0ff66f771ef378cc7737808a2a14b82cabbb",
-   "mach.chassis.radiator_platform": "86206d47cce3683900a1a9a9d09335ea199c6657067bc6102faccdf6d2dde186",
-   "mach.chassis.radiator_platform.narrow": "0bd4598cacb6be756f6b26e957246bf96297167ffee509cade34d91273d27619",
-   "mach.chassis.rail_bay.l13": "3b19f4712abbae6d0ab1b61859d48ceca8ceec43751e2624f5191e37379e8595",
-   "mach.chassis.rail_bay.l2": "808db621c20bf70fc104fea3ceb05f165da771b58a674beb7de68f9a7c32e189",
-   "mach.chassis.roller_frame.l13": "df8a0379f24d7275098a3574a8443c761e8b60092ee3200c0cf12474d2688f63",
-   "mach.chassis.roller_frame.l2": "9c88262e480beecacdbbc1ccca4914b538a4b87aaa1528fea3bbf62c61ddfb23",
+   "mach.chassis.radiator_platform": "8fd5b8b3a0c67372c16058a69b4a3d96727be501061ec0dd5b0b018d1b3eea99",
+   "mach.chassis.radiator_platform.narrow": "ed1862a17519d89928ffda507e82de81e7ef54d5d8b1ed65339fba25fc523b43",
+   "mach.chassis.rail_bay.l13": "dfc37254292231c95f02bf3879e1b5a9a26b5bed11a11aa7d8199c029286c823",
+   "mach.chassis.rail_bay.l2": "b0995a93d627de0ac3e0fc54a25aa96842ab27ec292f27b0e40feb2a7cd9b41a",
+   "mach.chassis.roller_frame.l13": "5f3ab60a2285482d32b702fc38bc531b938054be6cc48e8ddd7cc717426d297c",
+   "mach.chassis.roller_frame.l2": "8c4f8ed914967a767c72574d0d99815f70eb954797d89141609f159f32951e76",
    "mach.chassis.shaft_hanger": "65391ee43b37dd0f5c277cf7de2c5ce869a59ca554b19ffe79a9e1d3bafea1c9",
-   "mach.chassis.side_press": "626cd191c41f1b39f267e7558ffed68291e668ff5d3d231e7c16b7e603de17e0",
-   "mach.chassis.side_track": "879e268cfd3bdd940cbe59cacace1069ceb8aac2fb801540d1ac904d815f3bc1",
-   "mach.chassis.starter.l13": "37768ce221231e42d26df8bbfd1a1e21439053bfd8b379b87fbd7b43c1fdf866",
-   "mach.chassis.starter.l2": "4ef5ae81320607c82b729afbf690ecf1e94ae7462eee935c35773cbf856d8428",
+   "mach.chassis.side_press": "9d346c5dd135b3260455b3b4546baa9e9cce737a1b85ee03ca07b2c21be8ce9b",
+   "mach.chassis.side_track": "81fe87e177fd536712acceb157ceaa6c8125234a7ef5995e33b0647f645b42c2",
+   "mach.chassis.starter.l13": "fca9dcaa862731451f44f0169a8c8084d9827b775ec7ab31a5d611ceeb36dbee",
+   "mach.chassis.starter.l2": "47725d27c48fb03ce9f2706c7a906cf0724b9d3f26262e6597e065f9d706ef40",
    "mach.johnr.pendant_lamp": "10a46931d4152ada2f0a749cdffd5d04f7d0c0001725e9078a9fe289ac609ce8",
    "mach.johnr.tank_platform_rail": "3c68f17abd4dd614d420f1c212b8d683106e3baa5f5404e21151c19dfa4706cc",
-   "mach.shafting.pulley.d24": "5f0a26ec143a5a7df1f96d337c33c140aa207542ff2f15090c9d1b4c44d762a7",
-   "prop.chassis.wheel_rack": "f72d08a48b1cd1aa7c659741a9804c7774f31bedaadc8adfe2e8ec2eda4eb307",
-   "prop.johnr.tank_stock": "5c1310dea7e652939b8d8e6548b1544a2096df7ef00d05309952a53793f12b62",
+   "mach.shafting.pulley.d24": "cfc51d440c0a8ad02aee2d9a7c8343a63b0b83e442a91d752aafda32eb31ede1",
+   "prop.chassis.wheel_rack": "6579ec410dcef70a98476e0969788fc85957813145f3d4869c059a9808a80c3a",
+   "prop.johnr.tank_stock": "94c45e8118f61a4f950521fc5896837da2438235719a9586ed8583676ce703e2",
    "prop.truck.motor": "16f87efa5b09a06be3112f62cd5f45f55dfd2d5ad4f75010906bedb9ae2b05d0"
   }
  }
