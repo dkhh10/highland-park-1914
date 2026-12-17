@@ -1888,3 +1888,11 @@ D138; scorer proposals (D160, D170, D171 lists); push.
 - Worktrees light-pass35b and light-pass35c removed (branches kept; both are inside 35d).
 - Waiting on Dennis: the leakage-scan ruling; downloads D1 to D7 (check 4 needs 20 reference photos, has 8); a reboot before QA round 18 (swap 2.4 GB).
 - Merged `fe-first-view-5mb` (D181): first view 7.64 → 4.31 MB, load guard consistent 3 of 3. Frontend run: Opus, about 202k by the harness (agent's estimate 600k). On main: tsc 0, vitest 926/4, check 1 82.4, 3 99.7, 7 100, leakage 0, tour hash unchanged. No snapshot: the fixed views are identical.
+
+**Lead, 2026-12-17 late evening.** D182 merged (mat-ceiling-albedo,
+lighting-materials, Opus, about 150k by its count, 279k by the harness).
+D183: Dennis delegated the leakage ruling; the checksum false positives
+are allowlisted by line pattern at the joint re-bake merge, against the
+final digests. Running: lighting 35e only (load 40 during its capture;
+swap 2.4 GB, so no QA round yet). Still for Dennis: downloads D1 to D7,
+a reboot before QA round 18.

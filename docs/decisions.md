@@ -7571,3 +7571,29 @@ spaces, texture means and the D181 placeholders are clean.
 method may carry (1) to (3). I asked lighting 35e to confirm or
 correct cmp34's method before reporting, and to say how the near-floor
 figures change. Agent run: Opus, about 150k.
+
+## D183: leakage false positives in lightmap checksums are allowlisted (2026-12-17)
+
+**Problem.** The leakage scan matches a target value ("748") inside
+SHA-256 checksums that the bake writes into `assets/light/*.lightmap.json`
+(35d's re-bake: `johnr_fa`, `shop_se` pipe_drop and lamp_pendant). A
+checksum is 64 hex characters of a file digest; it carries no model
+input and no target. The hit fails `scorer/test/scorer_v04.test.ts` and
+blocks the joint re-bake merge.
+
+**Options.** (a) Allowlist entries in `scorer/leakage_allow.json`, the
+reviewed-exception mechanism the scan already has ("adding an entry is a
+decision of the chief architect"). (b) Change the scanner to treat hex
+letters as neighbours of digits. (c) Change how the bake writes digests
+(base64, or no digest) so the scan no longer sees the digits.
+
+**Ruling (Dennis delegated it: "auftragstaktik").** (a). One entry per
+hit file and matched value, each with
+`linePattern` `^\s*"sha256": "[0-9a-f]{64}",?$`, so only a whole
+checksum line is exempt and any other line with the value in the same
+file still fails. No change to the scanner code (b is a scorer change
+that would widen what passes everywhere). (c) is rejected: it reshapes
+our own output to dodge the scan. Allowlisted hits stay counted in every
+round, and an entry that stops matching fails the scan as stale, so the
+entries are added at merge time against the final checksums of the
+joint re-bake (35e re-bakes again and the digests change).
