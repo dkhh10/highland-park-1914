@@ -109,6 +109,21 @@ LM_GAP_SAME_PX = 0
 # layouts are unchanged. Cost in packed density (px/m, lod0): sawtooth_tile 3.28 -> 2.05, girder 3.84
 # -> 2.05, craneway.bay 3.66 -> 3.05, bay_2storey 3.72 -> 3.65, bay_4storey unchanged (3.71).
 LM_MIN_THICK_PX = 1.0
+# Light pass 35d: islands of one facing cluster in the shop instance atlas are LM_GAP_SAME_INST_PX baked texels
+# apart (were LM_GAP_SAME_PX 0, abutting). Abutting islands of one facing are not one surface: at the east-wall
+# walk-distance view the pier's island (env.wall.bay_4storey, 1 to 2 texel rows) shares texel row 2694 with a
+# neighbour island whose baked texels lie on other surfaces up to 8 m away and read 0.16 (E/pi), where the pier
+# reads 2e-4 and the path trace 3e-4: the runtime's bilinear read and partial texels put a strip 50 to 140 times
+# the path trace down the middle of the pier (docs/research/light_pass35d.md). Two texels leave one dilated
+# texel of each island's own light on each side, so a full-resolution bilinear read at an island's edge
+# stays on its own surface (the half-size read of the low tier may still reach half a texel across).
+# Only the wall bays, where one facing cluster holds the inside faces of every storey and of the pier, the dado
+# and the reveals: with the gap their density falls 3.65 -> 3.04 (bay_2storey) and 3.71 -> 3.11 px/m
+# (bay_4storey). The same gap on every asset of the atlas would cut env.shop.sawtooth_tile 2.05 -> 0.76 px/m and
+# env.craneway.bay 3.05 -> 1.79 (its 46 and 300 islands are mostly strips one texel thick); not done.
+# HP_LM_GAP_SAME_INST overrides the gap for a layout study only.
+LM_GAP_SAME_INST_PX = float(os.environ.get("HP_LM_GAP_SAME_INST", "2"))
+LM_GAP_SAME_INST_ASSETS = {"env.wall.bay_2storey", "env.wall.bay_4storey"}
 LM_SPLIT_MAX_CLUSTERS = 8
 LM_SPLIT_MODES = ("none", "box", "all", "none+refine", "box+refine", "all+refine")
 LM_SQUEEZE_MIN = 0.25   # an island longer than the atlas keeps at least this share of its length
@@ -1003,6 +1018,7 @@ def _lightmap_pack_mode(ob, px, exclude_floor=False, strict_overlap=True, split=
     U = px - 2 * edge
     # light pass 35c: the least short side of an island of the shop instance atlas (layout texels)
     min_thick = LM_MIN_THICK_PX / bake_scale if inst_atlas else 0.0
+    gap_same = LM_GAP_SAME_INST_PX / bake_scale if inst_atlas and ob.name.rsplit("_lod", 1)[0] in LM_GAP_SAME_INST_ASSETS else LM_GAP_SAME_PX   # light pass 35d
     sq = []   # length factor per kept island of the last pack() (1 = true metres)
     legacy_fit = [False]   # whether part 2's layout alone fitted at any density in the last pack()
 
@@ -1024,7 +1040,7 @@ def _lightmap_pack_mode(ob, px, exclude_floor=False, strict_overlap=True, split=
             lo_t, hi_t, found = lo_best, hi0, None
             for _ in range(30 if vi == 0 else 16):
                 t = (lo_t + hi_t) / 2
-                pos = _pack_grouped([(min(s_[2] * t, U), max(s_[3] * t, min_thick)) for s_ in shapes], tg, ky, U, LM_GAP_SAME_PX, gap,
+                pos = _pack_grouped([(min(s_[2] * t, U), max(s_[3] * t, min_thick)) for s_ in shapes], tg, ky, U, gap_same, gap,
                                     gap_small if var[1] else None, LM_GAP_SMALL_SIDE_PX / bake_scale, strategy=var[0], legacy=vi == 0)
                 if pos is None:
                     hi_t = t
@@ -2860,6 +2876,30 @@ def winding_selftest():
     return out
 
 
+# Light pass 35d (D179): the tarpaulin band is canvas, a draped cloth; its facets (hung_sheet's fold
+# and hem model) are a polygon approximation, not creases. Its canvas faces carry smooth shading
+# normals (vertex normals of the welded sheet), so the runtime shades and the bake (light_pass.py,
+# same objects) integrates one continuous normal field instead of each facet's own cosine. Set after
+# the UV2 layout (lightmap_pack / lightmap_transfer read geometric face normals only); positions, UV0,
+# UV2, triangles and bounds are unchanged (compare_glb_geometry: only the normal hash moves). Batten
+# and straps (steel) stay flat. 35c tried this at bake time only with a 40 deg sharp-edge limit: 44 of
+# the band's 179 interior canvas edges at lod0 are folded by more than 40 deg (up to 125), so they
+# stayed hard and the runtime kept flat normals.
+SMOOTH_CANVAS_ASSETS = {"env.shop.tarpaulin_band"}
+
+
+def smooth_canvas(ob):
+    me = ob.data
+    ids = [i for i, m in enumerate(me.materials) if m is not None and m.name == "mat.env.canvas"]
+    n = 0
+    for p in me.polygons:
+        if p.material_index in ids:
+            p.use_smooth = True
+            n += 1
+    me.update()
+    print(f"[env] {ob.name}: {n} canvas faces smooth-shaded (light pass 35d)")
+
+
 def build_assets(mats):
     winding_selftest()
     report = {}
@@ -2894,6 +2934,8 @@ def build_assets(mats):
                     uv2[aid]["pass"] = False
             else:
                 lightmap_transfer(lod_meshes[(aid, 0)], ob)
+            if aid in SMOOTH_CANVAS_ASSETS:
+                smooth_canvas(ob)
         for nm, p in SOCKETS.get(aid, lambda: [])():
             e = bpy.data.objects.new(f"{aid}_socket_{nm}", None)
             e.location = Vector(p) * FT
