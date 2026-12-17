@@ -1,0 +1,111 @@
+{
+ "nearUnblock": [],
+ "flash": {
+  "pos": [
+   164.7634735107422,
+   40.86262130737305,
+   2.437999963760376
+  ],
+  "I": 1.7224541044757498,
+  "type": "POINT",
+  "radius": 0.15000000596046448,
+  "color": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "soft_falloff": true
+ },
+ "blender": "5.3.0",
+ "samples": 64,
+ "width": 400,
+ "settings": {
+  "light_tree": true,
+  "clamp_direct": 0.0,
+  "clamp_indirect": 4.0,
+  "light_threshold": 0.009999999776482582,
+  "simplify": false,
+  "film_exposure": 1.0,
+  "adaptive": true
+ },
+ "variants": {
+  "base": {
+   "render_s": 12.9,
+   "visible_meshes_obj_flag": 8766,
+   "stats": {
+    "floor 2-6 m": {
+     "n": 10112,
+     "median R,G,B": [
+      0.9901,
+      0.9902,
+      0.9904
+     ],
+     "p25 R": 0.9823,
+     "p75 R": 0.9914,
+     "mean R": 0.904
+    },
+    "floor 6-15 m": {
+     "n": 5540,
+     "median R,G,B": [
+      0.9813,
+      0.9814,
+      0.9818
+     ],
+     "p25 R": 0.9664,
+     "p75 R": 0.9867,
+     "mean R": 0.9389
+    },
+    "all lit": {
+     "n": 28474,
+     "median R,G,B": [
+      0.9881,
+      0.9882,
+      0.9885
+     ],
+     "p25 R": 0.9722,
+     "p75 R": 0.9914,
+     "mean R": 0.904
+    }
+   }
+  },
+  "nofix": {
+   "render_s": 14.5,
+   "visible_meshes_obj_flag": 8766,
+   "stats": {
+    "floor 2-6 m": {
+     "n": 10113,
+     "median R,G,B": [
+      0.9901,
+      0.9902,
+      0.9904
+     ],
+     "p25 R": 0.9823,
+     "p75 R": 0.9914,
+     "mean R": 0.904
+    },
+    "floor 6-15 m": {
+     "n": 6030,
+     "median R,G,B": [
+      0.9801,
+      0.98,
+      0.9803
+     ],
+     "p25 R": 0.9635,
+     "p75 R": 0.9864,
+     "mean R": 0.9351
+    },
+    "all lit": {
+     "n": 28979,
+     "median R,G,B": [
+      0.9879,
+      0.988,
+      0.9882
+     ],
+     "p25 R": 0.9708,
+     "p75 R": 0.9914,
+     "mean R": 0.9038
+    }
+   }
+  }
+ }
+}
