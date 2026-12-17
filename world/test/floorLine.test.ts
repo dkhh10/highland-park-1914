@@ -46,3 +46,29 @@ describe("floor-line atlas plan (light pass 35e)", () => {
     expect(p).toEqual({ bind: null, fetch: [] });
   });
 });
+
+import { bindSharedImage, type SwapImage } from "../src/lit/textureSwap";
+
+describe("bindSharedImage (floor-line atlases through one binding)", () => {
+  const tex = (image: SwapImage | null) => ({ image, needsUpdate: false, disposed: 0, dispose() { this.disposed++; } });
+  const img = (w: number, h: number) => { const o = { width: w, height: h, closed: false, close() { o.closed = true; } }; return o; };
+  it("low then full: disposes the 256 x 96 allocation, keeps the low image for its owner", () => {
+    const low = img(256, 96), full = img(1024, 384);
+    const t = tex(low);
+    expect(bindSharedImage(t as never, full)).toBe(true);
+    expect(t.disposed).toBe(1);
+    expect(t.image).toBe(full);
+    expect(t.needsUpdate).toBe(true);
+    expect(low.closed).toBe(false);
+  });
+  it("a state switch between same-size atlases re-uploads without dispose; the same image is a no-op", () => {
+    const a = img(1024, 384), b = img(1024, 384);
+    const t = tex(a);
+    expect(bindSharedImage(t as never, b)).toBe(true);
+    expect(t.disposed).toBe(0);
+    expect(a.closed).toBe(false);
+    t.needsUpdate = false;
+    expect(bindSharedImage(t as never, b)).toBe(false);
+    expect(t.needsUpdate).toBe(false);
+  });
+});

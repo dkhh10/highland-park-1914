@@ -25,3 +25,19 @@ export function swapTextureImage(t: THREE.Texture, img: SwapImage): void {
   t.needsUpdate = true;
   if (old && old !== img && typeof old.close === "function") old.close();
 }
+
+/**
+ * Light pass 35e: binds an image that another texture owns (a cache of decoded images, e.g. the per-state
+ * floor-line atlases at two resolutions, shared through one binding) into `t`. As swapTextureImage, a change
+ * of size disposes the GPU texture first (the low 256 x 96 floor-line image left a 256 x 96 allocation that
+ * the 1024 x 384 one was written into: the runtime drew the wrong texels); unlike it, the old image is
+ * never closed, since its owner may bind it again (a state switch back).
+ */
+export function bindSharedImage(t: THREE.Texture, img: SwapImage): boolean {
+  const old = t.image as SwapImage | null;
+  if (old === img) return false;
+  if (old && (old.width !== img.width || old.height !== img.height)) t.dispose();
+  t.image = img;
+  t.needsUpdate = true;
+  return true;
+}

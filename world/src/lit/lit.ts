@@ -71,7 +71,7 @@ import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
 import lightingRaw from "../../lighting/shop_se.json";
-import { swapTextureImage } from "./textureSwap";
+import { bindSharedImage, swapTextureImage } from "./textureSwap";
 import { texGate, texStandInColour, texWaits } from "./texGate";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type HazeSpec, type LightmapMeta } from "../lighting/lightmap";
@@ -629,6 +629,8 @@ export class Lighting {
   readonly uLineAO = uniform(0);
   /** Light pass 35e: 1 once the active state's floor-line atlas is bound (lineAOActive holds it), and its decode range. */
   readonly uFloorLine = uniform(0);
+  /** Diagnosis only (light pass 35e, World.diag floorLineDebug): the floor debug L shows 1 the floor-line texture, 2 its weight x 0.01. */
+  readonly uDiagFloorLine = uniform(0);
   readonly uFloorLineRange = uniform(1);
   /** Floor-line atlases fetched, per state and stage; "full" is wanted once the full lightmaps stream. */
   private readonly floorLineTex: Record<string, { low?: THREE.Texture; full?: THREE.Texture }> = {};
@@ -1658,17 +1660,20 @@ export class Lighting {
       // line AO is not applied (the bake holds the line's occlusion).
       let fL: N = d.L;
       let fAO: N = d.ao;
+      let dbgL: N = d.L;
       if (!room && FLOOR_LINE) {
         const fl = this.floorLineTerm();
         fL = mix(d.L, fl.L, fl.w);
         fAO = mix(d.ao, fl.ao, fl.w);
-      }
+        // diagnosis (World.diag floorLineDebug): 1 the floor-line texture's decoded light, 2 its weight x 0.01
+        dbgL = select(this.uDiagFloorLine.equal(1), fl.L, select(this.uDiagFloorLine.equal(2), fl.w.mul(0.01), fL));
+      } else dbgL = fL;
       // Per-state line AO (lightmap.json lineAO `use`): floor fragments inside the rect take
       // baked irradiance x lineAO and AO grime from min(bakedAO, lineAO); 1 outside. A room has
       // none (its line hardware is in its bake), nor a bake with floor-line atlases.
       const la = room || FLOOR_LINE ? float(1) : this.lineAOTerm().mul(onFloor).add(float(1).sub(onFloor));
       m.bakedIrradiance = mix(other, fL, onFloor).mul(la).mul(Math.PI);
-      this.debugL.set(m, mix(other, fL, onFloor));
+      this.debugL.set(m, mix(other, dbgL, onFloor));
       bakedAO = min(mix(otherAO, fAO, onFloor), la);
       m.userData.hpLightmapped = true;
       // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
@@ -2110,13 +2115,10 @@ export class Lighting {
       return;
     }
     const t = this.lm.lineAOActive;
-    if (t.image !== src.image) {
-      t.image = src.image;
-      t.generateMipmaps = true;
-      t.minFilter = THREE.LinearMipmapLinearFilter;
-      t.magFilter = THREE.LinearFilter;
-      t.needsUpdate = true;
-    }
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    bindSharedImage(t, src.image as ImageBitmap); // disposes the GPU texture on a size change (low -> full)
     const rec = FLOOR_LINE.states[this.lineState];
     this.uFloorLineRange.value = rec.range;
     this.uFloorLine.value = 1;
