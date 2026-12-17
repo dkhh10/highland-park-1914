@@ -1887,3 +1887,4 @@ D138; scorer proposals (D160, D170, D171 lists); push.
 - Running: lighting 35e (Opus, `light-pass35e`): pier seam, near floor baked per state, floor/shell/background re-baked without adaptive sampling. Frontend (Opus, `fe-first-view-5mb`): first-view bytes to 4.5 MB or less, so the check 6 load guard can read the load (D120 ruling 3).
 - Worktrees light-pass35b and light-pass35c removed (branches kept; both are inside 35d).
 - Waiting on Dennis: the leakage-scan ruling; downloads D1 to D7 (check 4 needs 20 reference photos, has 8); a reboot before QA round 18 (swap 2.4 GB).
+- Merged `fe-first-view-5mb` (D181): first view 7.64 → 4.31 MB, load guard consistent 3 of 3. Frontend run: Opus, about 202k by the harness (agent's estimate 600k). On main: tsc 0, vitest 926/4, check 1 82.4, 3 99.7, 7 100, leakage 0, tour hash unchanged. No snapshot: the fixed views are identical.
