@@ -177,6 +177,21 @@ export const LINE_PROBES: { A: LineProbeRecord; B: LineProbeRecord } | null = ((
   const same = lp.A.dims.every((d, i) => d === lp.B.dims[i]) && lp.A.step_ft === lp.B.step_ft && lp.A.origin_ft.X === lp.B.origin_ft.X && lp.A.origin_ft.Y === lp.B.origin_ft.Y && lp.A.Z_ft.join() === lp.B.Z_ft.join();
   return same ? { A: lp.A, B: lp.B } : null;
 })();
+/**
+ * Light pass 38: the floor reflection table (lightmap.json floorRefl; renders/dev/light/pass38/scripts/frefl38.py), null
+ * when the bake has none or its grid is not the coarse grid's floor level. Per floor-level coarse probe, reflection
+ * azimuth, roughness and N.V: the luminance D = T - M, T the exact GGX reflection of a horizontal floor at the probe
+ * (path-traced panorama), M the SH zonal probe specular this shader draws there. The SH L2 grid cannot hold the
+ * reflection at grazing view: the light it sees is a band 10 to 40 deg above the horizon (the roof glazing) over a dark
+ * floor-level horizon, which L2 spreads over the whole sphere (docs/research/light_pass38.md).
+ */
+interface FloorReflRecord { file: string; states: string[]; dims: [number, number]; azimuths: number; roughness: number[]; nv: number[]; bytes: number; sha256: string }
+export const FLOOR_REFL: FloorReflRecord | null = (() => {
+  const r = (lightmapRaw as unknown as { floorRefl?: FloorReflRecord }).floorRefl;
+  const P = probesRaw as unknown as { dims: number[]; sh?: unknown };
+  if (!r || !P.sh || r.dims[0] !== P.dims[0] || r.dims[1] !== P.dims[1] || r.nv.length !== 4 || r.roughness.length !== 2) return null;
+  return r;
+})();
 /** Blend widths of the line grid (shop_se.json bakeSettings.lineProbes). */
 const LINE_PROBE_BLEND = (() => {
   const b = (lightingRaw as unknown as { bakeSettings?: { lineProbes?: { blend_ft?: number; topBlend_ft?: number; normalOffset_m?: number } } }).bakeSettings?.lineProbes;
@@ -370,7 +385,9 @@ function makeSHTexture(dims: [number, number, number], halfs: Uint16Array): THRE
  * SH, so the hardware's trilinear filter gives what the shader computed from texels 0 to 2 (to half
  * precision), in two fetches instead of three and without the per-sample dot products.
  */
-const SH_TEXELS = 9;
+const SH_TEXELS = 9 + (FLOOR_REFL ? FLOOR_REFL.azimuths * 2 : 0);
+/** Light pass 38: first block of the floor reflection table in makeSHTexture's packing (block 9 + 2 azimuth + roughness, level 0). */
+const FR_BLOCK0 = 9;
 
 function packSHHaze(dims: [number, number, number], halfs: Uint16Array): Uint16Array {
   const [nx, ny, nz] = dims;
@@ -474,7 +491,7 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
   setup(builder: { material: THREE.Material; context: { irradiance: N; radiance: N; iblIrradiance: N } }): void {
     const lit = (this.light as unknown as ProbeGridLight).lit;
-    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N }; hpRoom?: RoomLight };
+    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N }; hpRoom?: RoomLight; hpFloorRefl?: N };
     // light-johnr: materials of a room light set read that room's grid only (no shop grid, no line grid).
     const room = ud.hpRoom;
     // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
@@ -549,6 +566,10 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
       // Diagnosis only (light pass 31, `?floorterms=1`, World.diag specOcc): 0 draws the reflection unoccluded.
       spec = spec.mul(Lighting.diagTerms ? mix(float(1), occ, lit.uDiagSpecOcc) : occ);
     }
+    // Light pass 38: floor fragments add the floor reflection table's correction (Lighting.floorReflTerm), after the
+    // specular occlusion: the panorama it comes from already sees the occluders around the probe.
+    const frW = (ud as { hpFloorRefl?: N }).hpFloorRefl;
+    if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh).mul(frW)), vec3(0));
     builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
@@ -729,6 +750,13 @@ export class Lighting {
   readonly lineProbeTex: THREE.Data3DTexture | null;
   /** 1 once the active state's line probes have arrived (0: coarse grid only). */
   readonly uLineProbes = uniform(0);
+  /** Light pass 38: 1 once the active state's floor reflection table is in probeTex (applyFloorRefl); 0 in the baked-only test view. */
+  readonly uFloorRefl = uniform(0);
+  /** Diagnosis (World.diag floorRefl): weight of the floor reflection table (1 as in use). */
+  readonly uDiagFloorRefl = uniform(1);
+  private floorReflData: Uint16Array | null = null;
+  private floorReflFetch = false;
+  private floorReflState: "A" | "B" | null = null;
   /** Decoded line probe data per state, once fetched. */
   private readonly lineProbeData: Partial<Record<"A" | "B", Uint16Array>> = {};
   private readonly lineProbeFetch = new Set<string>();
@@ -1687,6 +1715,7 @@ export class Lighting {
       m.userData.hpSpecOcc = shL
         ? { L: mix(shL, fL.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN }
         : { L: fL.mul(la), on: onFloor, P: probeN };
+      if (!room && FLOOR_REFL) m.userData.hpFloorRefl = isFloorFrag; // light pass 38
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
     m.keyTerm = this.keyTerm(normalWorld);
@@ -2084,6 +2113,94 @@ export class Lighting {
     this.applyLineAO();
     this.applyFloorLine();
     this.applyLineProbes();
+    this.applyFloorRefl();
+  }
+
+  /**
+   * Light pass 38: writes the active state's floor reflection table into probeTex (blocks FR_BLOCK0.., level 0;
+   * makeSHTexture) and fetches the file (both states, 166 kB) the first time; off in the baked-only test view.
+   */
+  private applyFloorRefl(): void {
+    const fr = FLOOR_REFL;
+    if (!fr || !this.probeSH) return;
+    if (this.debugBakedOnly) {
+      this.uFloorRefl.value = 0;
+      return;
+    }
+    const data = this.floorReflData;
+    if (!data) {
+      this.uFloorRefl.value = 0;
+      if (this.floorReflFetch) return;
+      this.floorReflFetch = true;
+      const u = urlOf(fr.file);
+      if (!u) {
+        this.errors.push(`floor reflection table ${fr.file} not shipped`);
+        return;
+      }
+      pendingTextures.n++;
+      fetch(u)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${fr.file}: HTTP ${r.status}`))))
+        .then((buf) => {
+          if (buf.byteLength !== fr.bytes) throw new Error(`${fr.file}: ${buf.byteLength} bytes, record ${fr.bytes}`);
+          this.floorReflData = new Uint16Array(buf);
+          this.applyFloorRefl();
+        })
+        .catch((e: Error) => this.errors.push(`floor reflection table: ${e.message}`))
+        .finally(() => pendingTextures.n--);
+      return;
+    }
+    const st = this.lineState;
+    if (this.floorReflState !== st) {
+      const [nx, ny, nz] = PROBES.dims;
+      const si = Math.max(0, fr.states.indexOf(st));
+      const naz = fr.azimuths;
+      const out = (this.probeTex.image as { data: Uint16Array }).data;
+      for (let j = 0; j < ny; j++)
+        for (let i = 0; i < nx; i++)
+          for (let k = 0; k < naz; k++)
+            for (let ri = 0; ri < 2; ri++) {
+              const src = ((((si * ny + j) * nx + i) * naz + k) * 2 + ri) * 4;
+              const t = FR_BLOCK0 + k * 2 + ri;
+              const o = (((t * nz + 0) * ny + j) * nx + i) * 4;
+              for (let c = 0; c < 4; c++) out[o + c] = data[src + c];
+            }
+      this.probeTex.needsUpdate = true;
+      this.floorReflState = st;
+    }
+    this.uFloorRefl.value = 1;
+  }
+
+  /**
+   * Light pass 38: the floor reflection table's correction at a floor fragment, radiance (E/pi units, the probe gain
+   * applied): azimuth of the reflected direction (linear between the table's azimuths), roughness (linear between its
+   * two), N.V (= R.y on a horizontal floor; linear between the four nodes, faded out from the last node to 0.6), the
+   * coarse grid's bilinear weights in plan (hardware filter, level 0). Coloured by the probe's L00 chroma.
+   */
+  floorReflTerm(pos: N, R: N, rough: N, sh: N[]): N {
+    const fr = FLOOR_REFL!;
+    const [nx, ny, nz] = PROBES.dims;
+    const g = PROBES;
+    const u = pos.x.div(FT).sub(g.origin_ft.X).div(g.step_ft).add(0.5).div(nx);
+    const v = pos.z.negate().div(FT).sub(g.origin_ft.Y).div(g.step_ft).add(0.5).div(ny);
+    const Rn = R.normalize();
+    const naz = fr.azimuths;
+    const a = fract(atan(Rn.z, Rn.x).div(2 * Math.PI)).mul(naz);
+    const k0 = floor(a);
+    const t = a.sub(k0);
+    const k1 = mod(k0.add(1), naz);
+    const [r0, r1] = fr.roughness;
+    const wr = clamp(rough.sub(r0).div(r1 - r0), 0, 1);
+    const at = (k: N, ri: number): N => texture3D(this.probeTex, vec3(u, v, k.mul(2).add(FR_BLOCK0 + ri).mul(nz).add(0.5).div(SH_TEXELS * nz)));
+    const T = mix(mix(at(k0, 0), at(k0, 1), wr), mix(at(k1, 0), at(k1, 1), wr), t);
+    const [n0, n1, n2, n3] = fr.nv;
+    const x = clamp(Rn.y, 0, 1);
+    const up = (lo: number, hi: number): N => clamp(x.sub(lo).div(hi - lo), 0, 1);
+    const dn = (lo: number, hi: number): N => clamp(float(hi).sub(x).div(hi - lo), 0, 1);
+    const w: N = vec4(dn(n0, n1), min(up(n0, n1), dn(n1, n2)), min(up(n1, n2), dn(n2, n3)), up(n2, n3));
+    const d: N = dot(T as N, w).mul(float(1).sub(smoothstep(n3, 0.6, x)));
+    const c0 = sh[0];
+    const chroma = c0.div(max(dot(c0, vec3(...REC709_W)), 1e-6));
+    return chroma.mul(d).mul(this.uProbeGain).mul(this.uFloorRefl).mul(this.uDiagFloorRefl);
   }
 
   /**
@@ -2179,6 +2296,7 @@ export class Lighting {
     this.debugBakedOnly = on;
     this.applyLineAO();
     this.applyFloorLine();
+    this.applyFloorRefl();
   }
 
   private applyLineAO(): void {

@@ -1847,24 +1847,27 @@ LM_BILATERAL_REACH = 1.5
 LM_RANGE_FLOOR = 1e-6   # light pass 37: floor of the range guide (E/pi; the darkest lit faces bake about 1e-4)
 
 
-def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2, range_sigma=None):
+def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2, range_sigma=None, cos_min=None):
     """Masked Gaussian of each array in vals (H x W x C), over neighbours on the same surface only.
+    cos_min (light pass 38): per-texel normal threshold (H x W) in place of LM_BILATERAL_COS, so the faceted round
+    assets (bakeSettings.denoiseFilter.inst.normalCosByAsset) average across their 45-deg facets.
     range_sigma (light pass 37, ln units): also weight each neighbour by exp(-0.5 (ln G_j - ln G_i)^2 / range_sigma^2), G the
     luminance of vals[0] after the plain surface-aware pass (the guide). A light gradient steeper than the noise (the east
     pier under the sash: x5 to x8 per texel) then keeps its texels apart; a flat noisy face is averaged as before."""
     if range_sigma:
-        gd = surface_weights_blur([vals[0]], cov, pos, nrm, sigma)[0] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        gd = surface_weights_blur([vals[0]], cov, pos, nrm, sigma, cos_min=cos_min)[0] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
         lng = np.log(np.maximum(gd, LM_RANGE_FLOOR)).astype(np.float32)
         kr = np.float32(-0.5 / (range_sigma * range_sigma))  # not k: the loop below reuses k
     H, W = cov.shape
     r = max(1, int(math.ceil(3 * sigma)))
+    C = np.float32(LM_BILATERAL_COS) if cos_min is None else cos_min.astype(np.float32)
     n = nrm * 2.0 - 1.0
     n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
     BIG = np.float32(1e9)
     s0 = np.full((H, W), BIG, np.float32)
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         ps = np.roll(np.roll(pos, dy, 0), dx, 1)
-        ok = np.roll(np.roll(cov, dy, 0), dx, 1) & ((np.roll(np.roll(n, dy, 0), dx, 1) * n).sum(-1) > LM_BILATERAL_COS)
+        ok = np.roll(np.roll(cov, dy, 0), dx, 1) & ((np.roll(np.roll(n, dy, 0), dx, 1) * n).sum(-1) > C)
         d = np.linalg.norm(ps - pos, axis=-1)
         s0 = np.where(ok & (d < s0), d, s0)
     s0 = np.where(s0 >= BIG, 0.0, s0).astype(np.float32)
@@ -1880,7 +1883,7 @@ def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2, range_sigma=None):
                 ok = cov
             else:
                 reach = LM_BILATERAL_REACH * s0 * math.hypot(dy, dx) + 1e-4
-                ok = sh(cov) & ((sh(n) * n).sum(-1) > LM_BILATERAL_COS) & (np.linalg.norm(sh(pos) - pos, axis=-1) <= reach)
+                ok = sh(cov) & ((sh(n) * n).sum(-1) > C) & (np.linalg.norm(sh(pos) - pos, axis=-1) <= reach)
             w = ok.astype(np.float32) * np.float32(g)
             if range_sigma and not (dy == 0 and dx == 0):
                 w = w * np.exp(kr * (sh(lng) - lng) ** 2)
@@ -1890,13 +1893,13 @@ def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2, range_sigma=None):
     return [np.where(cov[..., None], nu / np.maximum(den, 1e-6)[..., None], 0).astype(np.float32) for nu in num]
 
 
-def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None, isl=None, range_sigma=None):
+def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None, isl=None, range_sigma=None, cos_min=None):
     """surf: (pos, nrm) of every texel (light pass 35c): the blur keeps to each texel's own surface.
     isl: (label, distance) of the nearest UV island per texel (light pass 35e, island_footprints): the gutter
     texels a bilinear read of an island reaches take that island's light only, before the generic dilation."""
     m = cov[..., None].astype(np.float32)
     if surf is not None:
-        out = surface_weights_blur([rgb], cov, surf[0], surf[1], sigma, range_sigma=range_sigma)[0]
+        out = surface_weights_blur([rgb], cov, surf[0], surf[1], sigma, range_sigma=range_sigma, cos_min=cos_min)[0]
     else:
         num = gblur(rgb * m, sigma)
         den = gblur(m, sigma)
@@ -2111,7 +2114,26 @@ def bake_group(name, objs, W, H, samples, surface=False):
     return out
 
 
-def encode_lightmap(name, res, cov_from="DIFFUSE"):
+def asset_cos_map(name, instances, W, H):
+    """Light pass 38: per-texel normal threshold of the light filter (H x W, row 0 = bottom, as the bake arrays) from
+    bakeSettings.denoiseFilter.<name>.normalCosByAsset over each listed asset's instance rects (lightmapST, glTF v:
+    the Blender rect's y = (1 - sv - ST.w) H); LM_BILATERAL_COS elsewhere. None when the part lists no asset."""
+    by = BS.get("denoiseFilter", {}).get(name, {}).get("normalCosByAsset", {})
+    if not by or not instances:
+        return None
+    cm = np.full((H, W), LM_BILATERAL_COS, np.float32)
+    for a, c in by.items():
+        for su, sv, ou, ow in (instances.get(a) or {}).get("lightmapST", []):
+            x0, s = int(round(ou * W)), int(round(su * W))
+            y0 = int(round((1 - sv - ow) * H))
+            # the rect plus its padding: the gutter texels never enter the filter (not covered), so this only
+            # has to hold every covered texel of the instance
+            cm[max(0, y0 - 1):y0 + s + 1, max(0, x0 - 1):x0 + s + 1] = c
+    log(f"lightmap {name}: normal threshold per asset {by} on {int((cm != LM_BILATERAL_COS).sum())} texels (light pass 38)")
+    return cm
+
+
+def encode_lightmap(name, res, cov_from="DIFFUSE", instances=None):
     d, ao = res["DIFFUSE"], res["AO"]
     cov = d[..., 3] > 0.5
     surf = (res["POSITION"], res["NORMAL"]) if "POSITION" in res else None
@@ -2120,7 +2142,8 @@ def encode_lightmap(name, res, cov_from="DIFFUSE"):
     # units, surface-aware parts only); the AO keeps the sigma 1.2 surface-aware filter of light pass 35c
     flt = BS.get("denoiseFilter", {}).get(name, {})
     rs = flt.get("rangeSigma_ln") if surf is not None else None
-    rgb = denoise_and_dilate(d[..., :3], cov, sigma=flt.get("sigma_texels", 1.2), surf=surf, isl=isl, range_sigma=rs)
+    cm = asset_cos_map(name, instances, cov.shape[1], cov.shape[0]) if surf is not None else None
+    rgb = denoise_and_dilate(d[..., :3], cov, sigma=flt.get("sigma_texels", 1.2), surf=surf, isl=isl, range_sigma=rs, cos_min=cm)
     aoc = denoise_and_dilate(ao[..., :1], ao[..., 3] > 0.5, surf=surf, isl=isl)[..., 0]
     log(f"lightmap {name}: light filter sigma {flt.get('sigma_texels', 1.2)} texels, range {rs} (light pass 37)")
     if isl is not None:
@@ -2929,7 +2952,7 @@ def inst_encode():
         frag["timings_s"][f"inst@{s}"] = round(float(z["timing_s"][0]), 1)
         log(f"state {s}: crop rows {y0}-{y1}, columns {x0}-{x1} added")
     log_mem("instenc crops added")
-    rng_, stats = encode_lightmap("inst", res)
+    rng_, stats = encode_lightmap("inst", res, instances=frag.get("instances"))
     del res
     log_mem("instenc encoded")
     a = frag["atlases"]["inst"]
