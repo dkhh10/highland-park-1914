@@ -400,6 +400,8 @@ function makeSHTexture(dims: [number, number, number], halfs: Uint16Array): THRE
 const SH_TEXELS = 9 + (FLOOR_REFL ? FLOOR_REFL.azimuths * 2 : 0);
 /** Light pass 38: first block of the floor reflection table in makeSHTexture's packing (block 9 + 2 azimuth + roughness, level 0). */
 const FR_BLOCK0 = 9;
+/** Light pass 38: N.V over which the floor reflection table fades out (smoothstep). */
+const FR_FADE: [number, number] = [0.15, 0.3];
 
 function packSHHaze(dims: [number, number, number], halfs: Uint16Array): Uint16Array {
   const [nx, ny, nz] = dims;
@@ -2142,7 +2144,7 @@ export class Lighting {
 
   /**
    * Light pass 38: writes the active state's floor reflection table into probeTex (blocks FR_BLOCK0.., level 0;
-   * makeSHTexture) and fetches the file (both states, 166 kB) the first time; off in the baked-only test view.
+   * makeSHTexture) and fetches the file (one or two states, 166 kB each) the first time; off in the baked-only test view.
    */
   private applyFloorRefl(): void {
     const fr = FLOOR_REFL;
@@ -2197,7 +2199,7 @@ export class Lighting {
   /**
    * Light pass 38: the floor reflection table's correction at a floor fragment, radiance (E/pi units, the probe gain
    * applied): azimuth of the reflected direction (linear between the table's azimuths), roughness (linear between its
-   * two), N.V (= R.y on a horizontal floor; linear between the four nodes, faded out from the last node to 0.6), the
+   * two), N.V (= R.y on a horizontal floor; linear between the four nodes, faded out over N.V FR_FADE (0.15 to 0.3): the L2 error is a grazing-angle error, and above it the table overshot the near floor of R001 in the measurements), the
    * coarse grid's bilinear weights in plan (hardware filter, level 0). Coloured by the probe's L00 chroma.
    */
   floorReflTerm(pos: N, R: N, rough: N, sh: N[]): N {
@@ -2221,7 +2223,7 @@ export class Lighting {
     const up = (lo: number, hi: number): N => clamp(x.sub(lo).div(hi - lo), 0, 1);
     const dn = (lo: number, hi: number): N => clamp(float(hi).sub(x).div(hi - lo), 0, 1);
     const w: N = vec4(dn(n0, n1), min(up(n0, n1), dn(n1, n2)), min(up(n1, n2), dn(n2, n3)), up(n2, n3));
-    const d: N = dot(T as N, w).mul(float(1).sub(smoothstep(n3, 0.6, x)));
+    const d: N = dot(T as N, w).mul(float(1).sub(smoothstep(FR_FADE[0], FR_FADE[1], x)));
     const c0 = sh[0];
     const chroma = c0.div(max(dot(c0, vec3(...REC709_W)), 1e-6));
     return chroma.mul(d).mul(this.uProbeGain).mul(this.uFloorRefl).mul(this.uDiagFloorRefl);
