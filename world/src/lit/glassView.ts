@@ -175,8 +175,11 @@ export function paneEOverPi(sky: SkySpec, s: GlassViewSpec, p: [number, number, 
     e += sectorIntegral(aX * nX + aY * nY, nZ, h, r * Lz, (1 - r) * Lz, s.exterior);
   }
   e *= dphi / Math.PI;
-  // ground below the horizon: uniform radiance, cosine-weighted share (1 - sin beta) / 2 of the
-  // far hemisphere (beta = elevation of the normal)
-  e += sky.groundRadiance * (1 - nZ) / 2;
+  // below the horizon: uniform radiance, cosine-weighted share (1 - sin beta) / 2 of the far hemisphere
+  // (beta = elevation of the normal). The ground for a sash; for a pane of the sawtooth glazing the
+  // neighbouring tooth's roof, which rises from the valley at the pane's foot (light pass 37: the bake
+  // scene's path trace gives these panes E/pi 0.365 on their far side, of which 0.005 comes from outside
+  // surfaces; with the ground's 0.12 the model gave 0.43), so the sky-lit exterior radiance.
+  e += (saw ? s.exterior : sky.groundRadiance) * (1 - nZ) / 2;
   return { e, inside: false, saw: !!saw };
 }
