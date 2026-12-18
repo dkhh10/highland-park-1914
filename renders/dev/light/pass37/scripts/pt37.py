@@ -151,6 +151,14 @@ def p34_render(GG, lines, flash, tag="", cams=None, dress=None, tagged=None):
                 coll.hide_render = tg != "AB"
             G["log"]("p35d: floor-bake scene (lines, state-tagged instances and dressing hidden)")
         co = G["camera_setup"](GG, cfg, cid, flash)
+        # light pass 37 follow-up: region render (P37_BORDER JSON {cam: [x0, x1, y0, y1]}, Blender border fractions, y
+        # from the bottom), cropped to the border at full resolution
+        bd = json.loads(os.environ.get("P37_BORDER", "{}")).get(cid)
+        sc.render.use_border = bool(bd)
+        sc.render.use_crop_to_border = bool(bd)
+        if bd:
+            sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = bd
+            G["log"](f"p37: border {cid} {bd}")
         energy = float(flash.data.energy)
         fse = G["FLASH_SUBJECT_E"].get(cid, 0.0)
         runs = [("day", 0.0)] + ([("full", energy)] if energy > 0 else [])

@@ -174,3 +174,41 @@ the check passes with the current bake.
 
 Checks after the follow-up: vitest 1065 passed, 4 skipped. Scorer `--skip-ui`: check 1 82.4, check 3 99.7, check 7 100,
 leakage 0 hits and 2 allowlisted. No shader change, so no new D171 run.
+
+## 9. Follow-up 2: path trace of the two column points (D165)
+
+Region path traces at 1280 px, 4096 spp, P36_NOFLOW, with the D185 haze box (`build/p37/pt_col`) and without haze
+(`pt_col_nh`). `pt37.py` gained `P37_BORDER`. Scripts: `col37.py` (the point's pixels: within 6 px and 0.25 m),
+`coltexpt37.py` (per atlas texel along the facet the runtime reads, located with the lmdiag UV readout).
+
+| point | main light RT/PT | 37 light RT/PT | main colour RT/PT | 37 colour RT/PT |
+|---|---|---|---|---|
+| R001 whitewash (haze PT) | 1.18 | 0.65 | 1.28 | 0.72 |
+| R004 column_near (haze PT) | 0.94 | 1.21 | 1.48 | 1.66 |
+| R001, no-haze PT | 1.24 | 0.69 | 1.56 | 0.88 |
+| R004, no-haze PT | 0.94 | 1.21 | 1.58 | 1.77 |
+
+**At these two points 37 is worse.** Each point reads one 0.2 m texel (81 px of 81 read the same texel). Per texel
+along the facet, against the no-haze PT:
+
+- R001 (whitewash band, 2 texels high): raw 1024-spp bake 0.75 and 0.21, main 1.15 and 1.49, 37 0.58 and 0.47.
+- R004 (6 texels): raw 1.08-1.58 (geometric mean 1.25), main 0.97-1.44 (1.14), 37 1.22-1.42 (1.31).
+
+**Cause.** The raw 1024-spp texels on these dark, narrow facets still scatter by a factor of 3 around the PT. The
+filter cannot average them: a column facet is one texel row wide, and the neighbouring facets are 45 deg away (normal
+dot 0.71, below the surface filter's 0.9), so it averages only along the height (2 texels on the R001 band). The range
+weight moves the values a little: R001 texel 1868 0.75 -> 0.58; R004 1.25 -> 1.31. Haze is not the cause: the no-haze
+PT changes these points by under 7 %.
+
+**Overall.** Across all column pixels of the four PT views, the two bakes agree. Far-band baked L / PT for
+`env.shop.column`, main -> 37: R111 0.75 -> 0.75, R001 1.11 -> 1.06, W02 0.94 -> 0.96, R004 1.03 -> 1.04. For
+`column_mark`: 1.11 -> 1.09, 0.84 -> 0.79, 0.85 -> 0.88, 1.09 -> 1.07. Main's closeness at the two points is
+single-texel noise in main's favour, not a better bake.
+
+**Not fixed.** Two options, neither tried:
+- (a) A higher texel density or more samples for `env.shop.column` / `column_mark`. Their UV2 is 5.1 px/m, so a facet
+  is about 1 texel wide.
+- (b) Let the surface filter cross facets of smoothly curved assets (normal threshold per asset, or the smooth shading
+  normal instead of the facet normal).
+
+Both need a re-bake.
