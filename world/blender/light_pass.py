@@ -1194,7 +1194,22 @@ def add_lamps(inst, coll):
         coll.objects.link(o)
 
 
+HAZE_MARGIN_M = 2.0     # light pass 36: the haze box clears every surface by this (> aoDistance_m)
+
+
 def add_haze(coll):
+    """The shop's haze for the renders (not in any bake: bakeSettings.hazeInBake): two homogeneous layers, floor
+    (0.01 m to layerSplit_ft) and roof (layerSplit_ft to top_ft), over the plan extents of the shop's blocks.
+
+    Light pass 36: one box larger than the building by HAZE_MARGIN_M on every side, its extinction set per sample
+    from the position (the layers' heights, extents and densities as before). Before, each layer was its own box,
+    and Cycles' AO node counts a volume box's faces as occluders (it traces with shadow visibility: a volume-only
+    box 1 cm above a plane gives AO 0.002, 1.000 with the box hidden; renders/dev/light/pass36/scripts/aotest.py).
+    The floor box's underside 1 cm above the floor, the split faces at 8 ft, the roof box's top at 20 ft and the
+    sides at the walls all lay within aoDistance_m of surfaces, so the AO grime (build_slot_material) took those
+    surfaces to their fully occluded albedo (x 0.55) in every haze render, the path-trace references included;
+    the runtime's grime reads the baked AO, which has no haze. Hiding the boxes from shadow rays is not used: that
+    also drops the haze from the shadow rays' transmittance. Now no box face lies within 2 m of the building."""
     h = LIGHT["haze"]
     # whole shop (pass 2): a box over the SE block alone showed its far edge as a hard band
     bl = PLANT["structure"]["bldg.shop"]["blocks"]
@@ -1202,41 +1217,48 @@ def add_haze(coll):
     y0, y1 = min(b["Y"][0] for b in bl) * FT, max(b["Y"][1] for b in bl) * FT
     split = h["layerSplit_ft"] * FT
     top = h["top_ft"] * FT
-    boxes = []
-    # light pass 25: the two layers no longer share a face. With the floor box's top and the roof
-    # box's bottom coplanar at the split, R001 measured (48 spp, floor of the lower third against
-    # no haze): floor layer alone 0.87-0.89, roof layer alone 0.96-0.99, both 0.57-0.77, far below
-    # the product (Beer-Lambert multiplies); the same without the denoiser. A 1 mm gap each side.
-    GAP = 0.001
-    for nm, za, zb, sig in (("floor", 0.01, split - GAP, h["extinction_per_m"]["floor"]), ("roof", split + GAP, top, h["extinction_per_m"]["roof"])):
-        # light pass 25 diagnosis: HP_DIAG_HAZE_LAYERS=floor|roof keeps one layer (render only)
-        if os.environ.get("HP_DIAG_HAZE_LAYERS") and nm not in os.environ["HP_DIAG_HAZE_LAYERS"].split(","):
+    M = HAZE_MARGIN_M
+    keep = os.environ.get("HP_DIAG_HAZE_LAYERS")     # light pass 25 diagnosis: floor|roof keeps one layer (render only)
+    me = bpy.data.meshes.new("haze")
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new("haze", me)
+    ztop = max((max((o.matrix_world @ Vector(c)).z for c in o.bound_box) for o in bpy.data.objects if o.type == "MESH"), default=top)
+    zlo, zhi = -M, max(top, ztop) + M
+    o.location = ((x0 + x1) / 2, (y0 + y1) / 2, (zlo + zhi) / 2)
+    o.scale = (x1 - x0 + 2 * M, y1 - y0 + 2 * M, zhi - zlo)
+    m = bpy.data.materials.new("mat.fx.haze")
+    nb = NB(m)
+    out = nb.n("ShaderNodeOutputMaterial")
+    geo = nb.n("ShaderNodeNewGeometry")
+    sxyz = nb.n("ShaderNodeSeparateXYZ")
+    nb.link(geo.outputs["Position"], sxyz.inputs[0])
+    X, Y, Z = sxyz.outputs["X"], sxyz.outputs["Y"], sxyz.outputs["Z"]
+
+    def between(v, a, b):        # 1 inside (a, b), else 0
+        return nb.math("MULTIPLY", nb.math("GREATER_THAN", v, a), nb.math("LESS_THAN", v, b))
+    inside = nb.math("MULTIPLY", between(X, x0, x1), between(Y, y0, y1))
+    sig = 0.0
+    for nm, za, zb in (("floor", 0.01, split), ("roof", split, top)):
+        if keep and nm not in keep.split(","):
             continue
-        me = bpy.data.meshes.new(f"haze.{nm}")
-        bm = bmesh.new()
-        bmesh.ops.create_cube(bm, size=1.0)
-        bm.to_mesh(me)
-        bm.free()
-        o = bpy.data.objects.new(f"haze.{nm}", me)
-        o.location = ((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2)
-        o.scale = (x1 - x0, y1 - y0, zb - za)
-        m = bpy.data.materials.new(f"mat.fx.haze_{nm}")
-        nb = NB(m)
-        out = nb.n("ShaderNodeOutputMaterial")
-        vs = nb.n("ShaderNodeVolumeScatter")
-        vs.inputs["Color"].default_value = (*h["color_linear"], 1)
-        vs.inputs["Density"].default_value = sig * h["singleScatterAlbedo"]
-        vs.inputs["Anisotropy"].default_value = h["anisotropy_g"]
-        va = nb.n("ShaderNodeVolumeAbsorption")
-        va.inputs["Density"].default_value = sig * (1 - h["singleScatterAlbedo"])
-        add = nb.n("ShaderNodeAddShader")
-        nb.link(vs.outputs[0], add.inputs[0])
-        nb.link(va.outputs[0], add.inputs[1])
-        nb.link(add.outputs[0], out.inputs["Volume"])
-        me.materials.append(m)
-        coll.objects.link(o)
-        boxes.append(o)
-    return boxes
+        sig = nb.math("MULTIPLY_ADD", between(Z, za, zb), h["extinction_per_m"][nm], sig)
+    sig = nb.math("MULTIPLY", inside, sig)
+    vs = nb.n("ShaderNodeVolumeScatter")
+    vs.inputs["Color"].default_value = (*h["color_linear"], 1)
+    nb.link(nb.math("MULTIPLY", sig, h["singleScatterAlbedo"]), vs.inputs["Density"])
+    vs.inputs["Anisotropy"].default_value = h["anisotropy_g"]
+    va = nb.n("ShaderNodeVolumeAbsorption")
+    nb.link(nb.math("MULTIPLY", sig, 1 - h["singleScatterAlbedo"]), va.inputs["Density"])
+    add = nb.n("ShaderNodeAddShader")
+    nb.link(vs.outputs[0], add.inputs[0])
+    nb.link(va.outputs[0], add.inputs[1])
+    nb.link(add.outputs[0], out.inputs["Volume"])
+    me.materials.append(m)
+    coll.objects.link(o)
+    return [o]
 
 
 # ---- 4. floor mask (geometry-driven grime in plan) --------------------------------------------
