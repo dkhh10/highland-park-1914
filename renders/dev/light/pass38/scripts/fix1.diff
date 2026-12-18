@@ -1,0 +1,72 @@
+diff --git a/world/src/lit/lit.ts b/world/src/lit/lit.ts
+index 25dc351b..07d7767e 100644
+--- a/world/src/lit/lit.ts
++++ b/world/src/lit/lit.ts
+@@ -1138,14 +1138,30 @@ export class Lighting {
+    * 1/4), with the active state's line grid blended in where it applies (lineGrid).
+    */
+   probeIrr(pos: N, n: N): N {
+-    const sh = this.coarseSH(pos) as N[];
+-    const d = n.normalize();
+-    // max(0), a clamp: the physical floor (irradiance cannot be negative); L2 rings below the strong
+-    // overhead light (light_finalize.py reconstruction: 675 of 33696 baked directions, mostly facing
+-    // down, where the bake has 2-5 % of the probe's mean). Provisional (light pass 32 ruling 1).
+-    const far = max(shEval(sh, d, SH_IRRADIANCE_BAND[1], SH_IRRADIANCE_BAND[2]), vec3(0));
++    const far = this.farIrr(pos, n);
+     const lg = this.lineGrid(pos, n);
+-    return lg ? mix(far, cubeAlong(lg.fine, d), lg.w) : far;
++    return lg ? mix(far, cubeAlong(lg.fine, n.normalize()), lg.w) : far;
++  }
++
++  private farMemo = new Map<N, Map<N, N>>();
++  /**
++   * E/pi along a normal from the coarse grid alone (the far field, baked without the magneto lines),
++   * no line grid. Light pass 32 (SH): the cosine convolution of coarseSH, max(0) a clamp, the
++   * physical floor (irradiance cannot be negative); L2 rings below the strong overhead light
++   * (light_finalize.py reconstruction: 675 of 33696 baked directions, mostly facing down, where the
++   * bake has 2-5 % of the probe's mean). Provisional (light pass 32 ruling 1). Shared per (position,
++   * normal) node pair: probeIrr and the specular occlusion of lightmapped surfaces use one node.
++   */
++  farIrr(pos: N, n: N): N {
++    let byN = this.farMemo.get(pos);
++    if (!byN) this.farMemo.set(pos, (byN = new Map()));
++    let far = byN.get(n);
++    if (!far) {
++      const sh = this.coarseSH(pos);
++      far = sh ? max(shEval(sh, n.normalize(), SH_IRRADIANCE_BAND[1], SH_IRRADIANCE_BAND[2]), vec3(0)) : cubeAlong(this.coarseFaces(pos), n);
++      byN.set(n, far);
++    }
++    return far;
+   }
+ 
+   // -------------------------------------------------------------- room light sets (light-johnr)
+@@ -1635,7 +1651,11 @@ export class Lighting {
+       if (mode === "inst") this.debugUV.set(m, lmUV);
+       bakedAO = mix(float(1), d.ao, on);
+       m.userData.hpLightmapped = true;
+-      m.userData.hpSpecOcc = { L: d.L, on, P: probe }; // light pass 22: specular occlusion (ProbeGridLightNode)
++      // Light pass 22: specular occlusion (ProbeGridLightNode). Light pass 36: P is the far field's
++      // irradiance (farIrr), the field the specular of lightmapped surfaces reads; the line-blended
++      // probe (probeCube) held the line's occlusion in P as well as in the bake, so the ratio stayed
++      // near 1 beside the line and the unoccluded far field was reflected there.
++      m.userData.hpSpecOcc = { L: d.L, on, P: room ? probe : this.farIrr(positionWorld, normalWorld).mul(this.uProbeGain) };
+     } else if (mode === "floor") {
+       const d = room ? this.decode(room.lm.floor, room.data.meta.atlases.floor.range, this.floorUV(room)) : this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
+       // Floor faces (horizontal, at floor level) take the planar floor map; the other shell faces
+@@ -1677,10 +1697,13 @@ export class Lighting {
+       bakedAO = min(mix(otherAO, fAO, onFloor), la);
+       m.userData.hpLightmapped = true;
+       // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
+-      // floor fragments, the shell atlas on the shell's other faces when it is drawn.
++      // floor fragments, the shell atlas on the shell's other faces when it is drawn. Light pass 36:
++      // against the far field's irradiance (farIrr), the field the specular reads, not probeN (which
++      // blends in the line grid: inside the line rect the ratio was about 1, D184 open item 1).
++      const pSpec: N = room ? probeN : this.farIrr(positionWorld, normalWorld).mul(this.uProbeGain);
+       m.userData.hpSpecOcc = shL
+-        ? { L: mix(shL, fL.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN }
+-        : { L: fL.mul(la), on: onFloor, P: probeN };
++        ? { L: mix(shL, fL.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: pSpec }
++        : { L: fL.mul(la), on: onFloor, P: pSpec };
+     }
+     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
+     m.keyTerm = this.keyTerm(normalWorld);

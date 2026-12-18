@@ -1,0 +1,33 @@
+diff --git a/world/src/lit/lit.ts b/world/src/lit/lit.ts
+index 25dc351b..51769a1d 100644
+--- a/world/src/lit/lit.ts
++++ b/world/src/lit/lit.ts
+@@ -1505,7 +1505,7 @@ export class Lighting {
+     const tuv = this.debugTexUV.get(m);
+     const tcode: N = tuv ? vec3(fract(tuv.x), fract(tuv.y), 1) : vec3(0);
+     const acol: N = albedo ? pow(max(vec3(albedo), vec3(0)), vec3(1 / 2.2)) : vec3(0);
+-    nm.outputNode = select(this.uDebugRect.equal(1), vec4(code, 1), select(this.uDebugRect.equal(2), vec4(lcode, 1), select(this.uDebugRect.equal(3), vec4(ucode, 1), select(this.uDebugRect.equal(4), prev, select(this.uDebugRect.equal(5), vec4(acode, 1), select(this.uDebugRect.equal(6), vec4(tcode, 1), select(this.uDebugRect.equal(7), vec4(acol, 1), output)))))));
++    nm.outputNode = select(this.uDebugRect.equal(1), vec4(code, 1), select(this.uDebugRect.equal(2), vec4(lcode, 1), select(this.uDebugRect.equal(3), vec4(ucode, 1), select(this.uDebugRect.equal(4), prev, select(this.uDebugRect.equal(5), vec4(acode, 1), select(this.uDebugRect.equal(6), vec4(tcode, 1), select(this.uDebugRect.equal(7), vec4(acol, 1), select(this.uDebugRect.equal(8), vec4(clamp(roughnessProp, 0, 1), clamp(dot(normalWorld.normalize(), cameraPosition.sub(positionWorld).normalize()), 0, 1), 1, 1), output))))))));
+   }
+ 
+   private fromAuthored(s: THREE.MeshStandardMaterial): THREE.Material {
+diff --git a/world/src/world.ts b/world/src/world.ts
+index 72e7ccb9..2fe26e01 100644
+--- a/world/src/world.ts
++++ b/world/src/world.ts
+@@ -2542,12 +2542,12 @@ export class World {
+    * the rest of the environment with the probes; machinery, units, men, dressing, haze, lamp
+    * lights, key light, flash and GTAO off. false restores the normal view.
+    */
+-  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean; bakedAO?: boolean; texUV?: boolean; albedo?: boolean }): void {
++  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean; bakedAO?: boolean; texUV?: boolean; albedo?: boolean; roughNV?: boolean }): void {
+     this.lit.uDebugWhite.value = o.white ? 1 : 0;
+     // Debug outputs (lit.ts rectDebugOutput), drawn unmapped: rect codes or the decoded baked light;
+     // texUV (6) and albedo (7): slot-texture UV and final albedo (light pass 7d diagnosis).
+-    this.lit.uDebugRect.value = o.rectIds ? 1 : o.bakedL ? 2 : o.atlasUV ? 3 : o.bakedAO ? 5 : o.texUV ? 6 : o.albedo ? 7 : o.preview ? 4 : 0;
+-    this.post.setRaw(!!(o.rectIds || o.bakedL || o.atlasUV || o.bakedAO || o.texUV || o.albedo));
++    this.lit.uDebugRect.value = o.rectIds ? 1 : o.bakedL ? 2 : o.atlasUV ? 3 : o.bakedAO ? 5 : o.texUV ? 6 : o.albedo ? 7 : o.roughNV ? 8 : o.preview ? 4 : 0;
++    this.post.setRaw(!!(o.rectIds || o.bakedL || o.atlasUV || o.bakedAO || o.texUV || o.albedo || o.roughNV));
+     if (this.post.frozen) this.post.remeasure();
+     if (o.bakedOnly === this.bakedOnly) return;
+     this.bakedOnly = o.bakedOnly;
