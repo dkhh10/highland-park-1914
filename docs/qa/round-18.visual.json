@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 18,
+ "critic": "QA critic, Opus 5.5, 2026-12-18; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-18/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "21.0 % of pixels moved, mostly the roof band (top row of the grid 44 to 51 %) and the near men's poses and faces (crowd r32, D175). Caps still one broad flat family over smooth, evenly lit faces; bins clean and level; plank floor pale. Bottom third 4.06 -> 4.11 x the plate, near field 4.27 -> 4.42 (further from the plate; D187 records R001 near floor 1.19 of the path trace as open). Held."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-18/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "3.5 % of pixels moved, roof band only. X-braced stand with its flat disc, the white shirt, the even empty room unchanged. Held."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-18/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "7.9 % of pixels moved. The nearest man is now in a dark shirt (D175), so round 17's brightest shape is gone, but three men still stand from behind in identical crossed braces at an even row of pale discs. New: across the bench a man in a white shirt and white apron with his forearm raised across his face, the brightest shape in the centre (renders/round-18/critic/R003_centre_r17_r18.jpg). Top third 1.10 -> 1.20 x the plate. Held."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-18/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "25.2 % of pixels moved. The crate stacks at the right now print near-white and perfectly regular (round 17: darker ringed stacks); the plate has pale stacks there too, but irregular. The far end and the roof are brighter and hazier, the lamp domes paler (top third 0.92 -> 1.07, middle 1.11 -> 1.26 x the plate; frame 0.95 -> 1.03). Still decisive: open, deep, evenly lit aisle with a regular lamp row; plank floor with seams in perfect perspective; separate men in white shirts. Held."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-18/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "7.4 % of pixels moved, roof band and near group re-posed (D175). Caps still one family; two caps stack at the left of the group; faces mask-like. Top third 0.65 -> 0.59 x the plate. Held."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-18/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "13.3 % of pixels moved: men re-posed and re-dressed (D175); the chute now holds pale round discs on a slant where round 17 had pale hexagons; bench as sparse as before. Frame 1.22 -> 1.26, bottom third 1.38 -> 1.46 x the plate. Held."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-18/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "14.5 % of pixels moved: the men along the bench changed position and dress (D175). The pale near man in crossed braces and apron from behind, clipped white, unchanged and still decides people and the pair. Frame 2.27 -> 2.36, bottom third 2.81 -> 2.93 x the plate (further). Held."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-18/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "15.0 % of pixels moved: men along the bench re-posed and re-dressed (D175). Same pale near man. Bench still tidy against the plate's heap. Held."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-18/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 18; before picking had opened only renders/round-18/blind/P01..P08.png, no enlargement (no round-18 or earlier render image, no reference photo file, no progress snapshot, no renders/dev image, not pairs.json, no blind key of any round); no tone statistics run before the picks; had read round-17.md (with its critic's notes and per-plate tells), round-17.picks.md, the round-17 critic's notes script, D160, D165, D170, D171, D181 to D187 describing the renders in words and figures, the render logs (path, size, sim hash), four sidecar fields (commit, tree clean, tier, backend) and the text tables of today's D171 runs; picks recorded in docs/qa/round-18.picks.md and committed (58a5aa48) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. Round 17's words for the renders matched several pairs.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.92
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.94
+   },
+   {
+    "pair": "P03",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P04",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P06",
+    "pick": "right",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P07",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P08",
+    "pick": "left",
+    "confidence": 0.99
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-18/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "20.3 % of pixels moved. Mid and far floor now carry a pale grey sheen (floor reflection table, D187); oil shadows on the near floor lighter, fewer chips (renders/round-18/critic/floors_W01_W02_W07_r17_r18.jpg). Held."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-18/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "14.5 % of pixels moved, mostly roof and glazing (D187 W02 glazing). The pale chips on the near floor are gone (renders/round-18/critic/floors_W01_W02_W07_r17_r18.jpg). The row still shares one trunk bend and arm set; shoes shaped like bare feet with toes in this close view (present in round 17 too). Held."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-18/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "Materials 2 -> 1.5: the oil stains and pale chips on the near floor, about 40 % of the frame, are gone; the floor is now clean, unworn planks (renders/round-18/critic/W03_floor_r17_r18.jpg). Both renders fully loaded (loadStage complete, 0 pending textures); the floor mask texture is unchanged since round 17."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-18/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "25.9 % of pixels moved: ceiling brighter and lower in contrast (D186), mid floor paler. Held."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-18/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "13.7 % of pixels moved: faces and caps re-shaped (D175). Held."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-18/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 3,
+    "period": 3
+   },
+   "notes": "29.4 % of pixels moved: the stacks at the right print pale and identical; ceiling brighter; a broad pale sheen on the mid floor. Held."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-18/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "32.4 % of pixels moved: men re-dressed (D175). New: clusters of near-black specks on the floor under the line by the near man's feet (renders/round-18/critic/floors_W01_W02_W07_r17_r18.jpg); shoes with toes. Held."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-18/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "25.5 % of pixels moved. Stacks paler, still identical regular blocks. Held."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-18/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "24.8 % of pixels moved. Two roof panes now print as flat pale-blue rectangles (D187 broken-pane straight share); mid floor more even grey. Held."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-18/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "29.3 % of pixels moved: men re-dressed (near man now in braces and apron). Hung sheet still mottled. Held."
+  }
+ ]
+}
