@@ -1943,3 +1943,48 @@ merge). Removed a stray empty folder `~/Projects/First%20Ford%20Factory%203D`
 that an agent had created with URL-encoded spaces. Next: lighting 39
 (R004 far-wall haze, R001 near floor, R111 flash far floor); QA round 18
 after a reboot. Tokens: light 38 about 1.35 M input / 85k output.
+
+## PAUSE NOTE (2026-12-18, midday): reboot for a quiet machine
+
+Nothing is running. Dennis reboots now (swap 3.0 GB, load 6–10: D171
+and QA round 18 cannot be judged). After the reboot, on "continue":
+
+1. **Light pass 39 is reviewed and held only for D171.** Branch
+   `light-pass39` (head b52eb0a0), worktree
+   `.claude/worktrees/agent-a48abdf2f592f541c`. Note:
+   `docs/research/light_pass39.md`. I opened all eight pairs (only R004
+   and R003 change: the far end veiled, no edges) and read the shader
+   (`hazeFogNode`: grid term weighted east of X 483; western region
+   single scattering per vertex). R004 far wall 0.71 → 0.95 of the PT.
+   Loaded-machine D171: +0.11 ms (main first) and +0.36 ms (reversed),
+   but main itself read 13.54–13.82 ms, so the absolute is unjudgeable.
+   **First job after the reboot:** with nothing else running,
+   `BASEPORT=5710 sh renders/dev/fe/d171/scripts/uncapped_abc.sh 4 M=main L=light-pass39`
+   and the reversed order. Merge if L's mean ≤ 13.5 ms in both orders;
+   otherwise drop the region terms (agent's fallback) or find a saving.
+   Then the usual merge checks, snapshot 88, D188.
+2. **Rulings for D188 (decided, write them at the merge):**
+   - The path-trace haze had Volume Absorption colour 0.8 (Cycles
+     default), so it absorbed only 0.2 × the specified amount; fixed in
+     `light_pass.py add_haze`. Adopt the corrected reference from pass
+     40 on and re-base the acceptance tables on it (bands read 3–9 %
+     higher: R001 near 1.23, W02 ceiling 1.19, R004 far wall 1.04).
+     The bake should carry the haze's extinction: bake-side, no frame
+     cost; pass 40 does it.
+   - The flash keeps out of the haze in the runtime (existing rule);
+     judge the flash against the surface-only flash PT (R111 far 0.96).
+     The 0.55 was a noisy difference of two 128-spp renders. Closed.
+   - R001 near floor 1.19: cause is reflection occlusion under the
+     magneto line (probe-spec/PT glossy 2.13 in Y 150–155 ft); needs a
+     baked fine-scale reflection occlusion. Pass 40.
+3. **Then QA round 18** on the merged main: swap ≤ 1 GB and load ≤ 3
+   before it starts, nothing else running until
+   `round-18.scores.json` exists (D063, D170). It owes the quiet D171
+   figure and check 6 after D181.
+4. **Pass 40 brief** (after QA 18): corrected PT reference; haze
+   extinction in the bake; fine-scale reflection occlusion under the
+   lines; haze phase dependence inside the grid (east far walls
+   1.12–1.15, ceilings 1.3–2.0); Craneway No. 2 and east-of-grid haze
+   sources; W02 pane cluster; D171 headroom about 0.2 ms.
+
+Tokens: light 39 about 450–500k (Opus). Main is pushed at 168690e6.
