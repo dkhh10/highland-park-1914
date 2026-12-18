@@ -506,7 +506,13 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // line grid's cube (bake 17), as before; the cube path stays for rooms and SH-less bakes.
     const r: N = roughnessProp;
     const alpha = r.mul(r);
-    const dir = mix(reflectVector, normalWorld, alpha).normalize();
+    // Light pass 37: the lobe's dominant direction by Lagarde & de Rousiers 2014 ("Moving Frostbite to PBR",
+    // getSpecularDominantDir): toward the normal by 1 - (1 - a)(sqrt(1 - a) + a), not by a. The BRDF x cos weighted
+    // mean direction of GGX (Smith, Schlick F0 0.04), integrated numerically (docs/research/light_pass37.md), lies
+    // 5 to 22 deg nearer the mirror direction than mix(R, N, a) at grazing view (N.V 0.1 to 0.25, a 0.25 to 0.64):
+    // the floor beyond 6 m read the hall's upper half where its reflection sees the far end.
+    const tN = float(1).sub(float(1).sub(alpha).mul(sqrt(float(1).sub(alpha)).add(alpha)));
+    const dir = mix(reflectVector, normalWorld, tN).normalize();
     let specL: N;
     if (sh) {
       const [h1, h2] = shSpecBands(alpha);

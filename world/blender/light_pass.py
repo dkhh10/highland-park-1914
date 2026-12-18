@@ -1844,10 +1844,18 @@ def gblur(a, sigma, axes=(0, 1)):
 # the texel's own size in metres (its nearest covered same-facing 4-neighbour) of the texel.
 LM_BILATERAL_COS = 0.9
 LM_BILATERAL_REACH = 1.5
+LM_RANGE_FLOOR = 1e-6   # light pass 37: floor of the range guide (E/pi; the darkest lit faces bake about 1e-4)
 
 
-def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2):
-    """Masked Gaussian of each array in vals (H x W x C), over neighbours on the same surface only."""
+def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2, range_sigma=None):
+    """Masked Gaussian of each array in vals (H x W x C), over neighbours on the same surface only.
+    range_sigma (light pass 37, ln units): also weight each neighbour by exp(-0.5 (ln G_j - ln G_i)^2 / range_sigma^2), G the
+    luminance of vals[0] after the plain surface-aware pass (the guide). A light gradient steeper than the noise (the east
+    pier under the sash: x5 to x8 per texel) then keeps its texels apart; a flat noisy face is averaged as before."""
+    if range_sigma:
+        gd = surface_weights_blur([vals[0]], cov, pos, nrm, sigma)[0] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        lng = np.log(np.maximum(gd, LM_RANGE_FLOOR)).astype(np.float32)
+        kr = np.float32(-0.5 / (range_sigma * range_sigma))  # not k: the loop below reuses k
     H, W = cov.shape
     r = max(1, int(math.ceil(3 * sigma)))
     n = nrm * 2.0 - 1.0
@@ -1874,19 +1882,21 @@ def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2):
                 reach = LM_BILATERAL_REACH * s0 * math.hypot(dy, dx) + 1e-4
                 ok = sh(cov) & ((sh(n) * n).sum(-1) > LM_BILATERAL_COS) & (np.linalg.norm(sh(pos) - pos, axis=-1) <= reach)
             w = ok.astype(np.float32) * np.float32(g)
+            if range_sigma and not (dy == 0 and dx == 0):
+                w = w * np.exp(kr * (sh(lng) - lng) ** 2)
             den += w
-            for k, v in enumerate(vals):
-                num[k] += sh(v) * w[..., None]
+            for j, v in enumerate(vals):
+                num[j] += sh(v) * w[..., None]
     return [np.where(cov[..., None], nu / np.maximum(den, 1e-6)[..., None], 0).astype(np.float32) for nu in num]
 
 
-def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None, isl=None):
+def denoise_and_dilate(rgb, cov, sigma=1.2, dilate=4, surf=None, isl=None, range_sigma=None):
     """surf: (pos, nrm) of every texel (light pass 35c): the blur keeps to each texel's own surface.
     isl: (label, distance) of the nearest UV island per texel (light pass 35e, island_footprints): the gutter
     texels a bilinear read of an island reaches take that island's light only, before the generic dilation."""
     m = cov[..., None].astype(np.float32)
     if surf is not None:
-        out = surface_weights_blur([rgb], cov, surf[0], surf[1], sigma)[0]
+        out = surface_weights_blur([rgb], cov, surf[0], surf[1], sigma, range_sigma=range_sigma)[0]
     else:
         num = gblur(rgb * m, sigma)
         den = gblur(m, sigma)
@@ -2106,8 +2116,13 @@ def encode_lightmap(name, res, cov_from="DIFFUSE"):
     cov = d[..., 3] > 0.5
     surf = (res["POSITION"], res["NORMAL"]) if "POSITION" in res else None
     isl = (res["ISLAND"], res["ISLDIST"]) if "ISLAND" in res else None
-    rgb = denoise_and_dilate(d[..., :3], cov, surf=surf, isl=isl)
+    # light pass 37: per-part filter of the light (bakeSettings.denoiseFilter: Gaussian sigma in texels, range weight in ln
+    # units, surface-aware parts only); the AO keeps the sigma 1.2 surface-aware filter of light pass 35c
+    flt = BS.get("denoiseFilter", {}).get(name, {})
+    rs = flt.get("rangeSigma_ln") if surf is not None else None
+    rgb = denoise_and_dilate(d[..., :3], cov, sigma=flt.get("sigma_texels", 1.2), surf=surf, isl=isl, range_sigma=rs)
     aoc = denoise_and_dilate(ao[..., :1], ao[..., 3] > 0.5, surf=surf, isl=isl)[..., 0]
+    log(f"lightmap {name}: light filter sigma {flt.get('sigma_texels', 1.2)} texels, range {rs} (light pass 37)")
     if isl is not None:
         log("lightmap {}: island-aware gutter (light pass 35e)".format(name))
     if surf is not None:
@@ -2837,9 +2852,11 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         for tg in tags:
             dress[tg].hide_render = False
         W, H = bg["px"]
-        res = bake_group("bg", bg["targets"], W, H, BS["samples"]["bg"])
+        # light pass 37: surface-aware (POSITION, NORMAL, island footprints) like the instance atlas, so the wider light
+        # filter of bakeSettings.denoiseFilter.bg stays on each placement's own surfaces
+        res = bake_group("bg", bg["targets"], W, H, BS["samples"]["bg"], surface=True)
         if os.environ.get("HP_KEEP_RAW"):
-            np.savez(os.path.join(SRC_LIGHT, "raw_bg.npz"), **{k: v for k, v in res.items() if k in ("DIFFUSE", "AO")})
+            np.savez(os.path.join(SRC_LIGHT, "raw_bg.npz"), **res)
         rng_, stats = encode_lightmap("bg", res)
         del res
         frag["atlases"]["bg"] = {"file": "assets/light/shop_se.bg.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats,
@@ -2920,6 +2937,9 @@ def inst_encode():
     a.update({"range": round(rng_, 6), "stats": stats})
     frag["timings_s"]["instenc"] = round(time.time() - t, 1)
     json.dump(frag, open(fp, "w"), separators=(",", ":"))
+    if os.environ.get("HP_KEEP_RAW"):
+        log("instenc: inputs kept (HP_KEEP_RAW, diagnosis)")
+        return
     for kind in ("DIFFUSE", "AO", "POSITION", "NORMAL", "ISLAND", "ISLDIST"):
         if os.path.exists(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy")):
             os.remove(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy"))

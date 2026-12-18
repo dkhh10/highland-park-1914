@@ -90,7 +90,9 @@ export function glassFarENode(sky: SkySpec, s: GlassViewSpec): N {
       const h = atan(max(T, 0));
       e.addAssign(sectorIntegralNode(aX.mul(n.x).add(aY.mul(n.y)), n.z, h, r * Lz, (1 - r) * Lz, s.exterior));
     });
-    const open = e.mul(dphi / Math.PI).add(float(sky.groundRadiance).mul(float(1).sub(n.z)).div(2));
+    // below the horizon: the ground, or for a sawtooth pane the neighbouring tooth's roof (light pass 37, glassView.ts)
+    const below = select(sawOn, float(s.exterior), float(sky.groundRadiance));
+    const open = e.mul(dphi / Math.PI).add(below.mul(float(1).sub(n.z)).div(2));
     return select(inside.greaterThan(0.5), float(s.interior), open);
   });
 
