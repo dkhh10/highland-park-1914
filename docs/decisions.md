@@ -7683,3 +7683,69 @@ checksum still fails. It runs in linear time on the 192 KB line.
 Agent runs: 35e Opus, about 1.1 M input / 60 k output plus a 250 k
 follow-up. fe-standin-shared-lod Opus, about 90 k. fe-d171-rebake
 Opus, about 45 k (harness 104 k).
+
+## D185: the path-trace reference was biased by the haze box; corrected (2026-12-18)
+
+**Merged** `light-pass36`: Blender render scripts and the research note
+only. The runtime is byte-identical (the dist differs only in the build
+stamp), so the eight pairs would compare a build with itself and were
+not made. D171 does not apply.
+
+**Finding.** Cycles' AO node treats the faces of a volume-only box as
+occluders. A plane 1 cm under such a box gets AO 0.002; with the box
+hidden it gets 1.000. The path trace's two haze boxes had faces
+within the AO distance (0.6 m) of the floor, the 8 ft split, the
+20 ft top and the walls. So the AO-driven grime in every path-trace
+render with haze darkened the floor albedo (down to ×0.55) and raised
+its roughness. No bake has haze (`hazeInBake` is empty), so the
+runtime's baked AO was right and the reference was wrong.
+
+**D184's "near-floor probe specular too high" is withdrawn.** With
+`add_haze` building one box 2 m clear of the building (same layers,
+heights and densities), the floor albedo runtime/PT goes 1.27–1.51 →
+1.01–1.03. Floor colour (cmp34 total, near / mid):
+- R111 0.93 / 0.77
+- R004 1.11 / 1.14
+- R001 1.09 / 0.82
+- W02 0.84 / 0.80
+
+Probe specular is now 0.63–0.84 of the PT glossy, except R004
+(1.28 / 1.37). A trial that changed specular occlusion in the
+runtime was rejected (it lowered every band).
+
+**Consequence.** Every earlier runtime/PT figure on a surface with
+AO grime under a haze-box face carries this bias. Light-only figures
+(floorL, sashL, the line-hardware occlusion) are irradiance and are
+not affected. From now on the corrected reference is the only one.
+
+**Other items:**
+- **R004 parity.** The PT scene placed the flow parts (units, skid
+  flywheels, finished magnetos) that the bare runtime capture hides.
+  `FLOW_PARTS` in `render_line.py` (default True, so bakes are
+  unchanged; `P36_NOFLOW=1` for the PT). Effect on the floor: small.
+- **Rack albedo:** no bug. The re-bake raised the rack's baked AO
+  (0.43 → 0.62), so the grime factor rose; albedo over grime is
+  unchanged.
+- **Piers, on dedicated views:**
+  - South pier 0.74–1.36 of PT. 35e's 4.3–5.0 was an artefact of a
+    15 px measurement.
+  - East pier above 3 m is 1.47–1.86. The raw bake is right; the
+    excess comes from `surface_weights_blur` (sigma 1.2 texels)
+    spreading the bright top texel down a 2-texel-wide pier, plus
+    bilinear reads.
+  - Proposed: a gradient-respecting filter (range weight or log
+    space), then an instance re-bake.
+- **bg noise:** the bg atlas has no mipmaps (`lit.ts` about line
+  957), so texel noise reaches the screen at any distance.
+  - Proposal: denoiser sigma 2.4 with 288 samples (predicted 0.050,
+    about 1.8 h).
+  - Lighting 37 does it.
+
+**Now open (lighting 37):**
+1. Mid floor 0.77–0.82 at R111, R001 and W02.
+2. Ceilings 0.55–0.68 in every view but R004.
+3. The east-pier filter.
+4. bg noise.
+
+Agent run: lighting 36, Opus, about 450k by its estimate (harness 230k
+last context).
