@@ -772,6 +772,7 @@ export class Lighting {
   readonly uDiagFloorRefl = uniform(1);
   private floorReflData: Uint16Array | null = null;
   private floorReflFetch = false;
+  private floorReflAllowed = false;
   private floorReflState: "A" | "B" | null = null;
   /** Decoded line probe data per state, once fetched. */
   private readonly lineProbeData: Partial<Record<"A" | "B", Uint16Array>> = {};
@@ -1019,6 +1020,11 @@ export class Lighting {
    */
   loadLightmaps(stage: "low" | "full"): void {
     if (!this.bakeUsable) return;
+    if (stage === "full" && !this.floorReflAllowed) {
+      // light pass 38: the floor reflection table streams after the first view, with the full atlases
+      this.floorReflAllowed = true;
+      this.applyFloorRefl();
+    }
     if (stage === "full" && this.lowLightmapsOnly) stage = "low";
     const A = LIGHTMAP_META.atlases as Partial<LightmapMeta["atlases"]>;
     const order: ["floor" | "inst" | "shell", boolean][] = [["floor", true], ["inst", false], ["shell", false]];
@@ -2144,7 +2150,8 @@ export class Lighting {
 
   /**
    * Light pass 38: writes the active state's floor reflection table into probeTex (blocks FR_BLOCK0.., level 0;
-   * makeSHTexture) and fetches the file (one or two states, 166 kB each) the first time; off in the baked-only test view.
+   * makeSHTexture) and fetches the file (one or two states, 166 kB each) once the full lightmaps are requested (after the
+   * first view, loadLightmaps); off in the baked-only test view.
    */
   private applyFloorRefl(): void {
     const fr = FLOOR_REFL;
@@ -2156,13 +2163,15 @@ export class Lighting {
     const data = this.floorReflData;
     if (!data) {
       this.uFloorRefl.value = 0;
-      if (this.floorReflFetch) return;
+      if (this.floorReflFetch || !this.floorReflAllowed) return;
       this.floorReflFetch = true;
       const u = urlOf(fr.file);
       if (!u) {
         this.errors.push(`floor reflection table ${fr.file} not shipped`);
         return;
       }
+      // requested only with the full atlases (after the first view); counted in pendingTextures like them, so tests
+      // that wait for the textures see the table in place
       pendingTextures.n++;
       fetch(u)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${fr.file}: HTTP ${r.status}`))))
