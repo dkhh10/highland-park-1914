@@ -70,6 +70,7 @@ import libraryRaw from "../../materials/library.json";
 import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
+import hazeFarRaw from "../../../assets/light/shop_se.hazeFar.json";
 import lightingRaw from "../../lighting/shop_se.json";
 import { bindSharedImage, swapTextureImage } from "./textureSwap";
 import { texGate, texStandInColour, texWaits } from "./texGate";
@@ -163,6 +164,12 @@ export const BG_BAKE: BackgroundBake | null = (() => {
 /** The atlas spec of the background bake (file, px, range, low-resolution file). */
 const BG_ATLAS = BG_BAKE ? (lightmapRaw as unknown as { atlases: Record<string, { file: string; px: [number, number]; range: number; fileLow?: string }> }).atlases[BG_BAKE.atlas] : null;
 export const PROBES = probesRaw as unknown as ProbeGrid;
+/**
+ * Light pass 39: haze source of the shop's regions west of the coarse probe grid (assets/light/shop_se.hazeFar.json,
+ * hazefar39.py: path-traced panoramas in Craneway No. 1 and the west half), per probe level: sphere-mean radiance c0
+ * and the vertical band-1 moment bUp. gridFrom_ft: the grid's source applies east of it (the south-east block).
+ */
+export const HAZE_FAR = hazeFarRaw as unknown as { levels_ft: number[]; gridFrom_ft: number; regions: { id: string; X_ft: [number, number]; c0: [number, number, number][]; bUp: number[] }[] };
 /**
  * Light pass 32: the coarse grid's radiance SH L2 (half-float bits, 27 per probe; probes.ts
  * decodeProbeSHHalfs), null when the bake has none (the six-face cube then lights as before).
@@ -2060,11 +2067,28 @@ export class Lighting {
       // Per step i: scattered fraction towards the camera, w_i = sigma_i albedo dt exp(-(tau_i + half_i)),
       // a scalar; the source multiplies it.
       const wStep: N[] = [];
+      const sgStep: N[] = [];
+      // Light pass 39: the coarse grid's source holds only east of HAZE_FAR.gridFrom_ft (the south-east block; west of it
+      // the texture clamps to the grid's edge). inFrac_i: the share of step i east of that line (exact for the straight
+      // ray); the regions west of it take their own source below.
+      const far = along && HAZE_FAR.regions.length > 0;
+      const cx = c.x.div(FT);
+      const rxRaw = ray.x.div(FT);
+      const rx = select(rxRaw.lessThan(0), min(rxRaw, -1e-6), max(rxRaw, 1e-6));
+      const sAt = (X: number): N => float(X).sub(cx).div(rx);
+      const sGrid = far ? sAt(HAZE_FAR.gridFrom_ft) : null;
       for (let i = 0; i < n; i++) {
         const y = c.y.add(ray.y.mul((i + 0.5) / n));
         const sg = sigma(y);
         const half = sg.mul(dt).mul(0.5);
-        wStep.push(sg.mul(hz.singleScatterAlbedo).mul(dt).mul(exp(tau.add(half).negate())));
+        let wi: N = sg.mul(hz.singleScatterAlbedo).mul(dt).mul(exp(tau.add(half).negate()));
+        if (sGrid) {
+          const s0 = i / n, s1 = (i + 1) / n;
+          const a = clamp(sGrid, s0, s1);
+          wi = wi.mul(select(rx.lessThan(0), a.sub(s0), float(s1).sub(a)).mul(n));
+        }
+        wStep.push(wi);
+        sgStep.push(sg.mul(dt));
         tau = tau.add(sg.mul(dt));
       }
       let Lin: N;
@@ -2104,6 +2128,35 @@ export class Lighting {
         for (let i = 0; i < n; i++) {
           const yft = c.y.add(ray.y.mul((i + 0.5) / n)).div(FT);
           Lin = Lin.add(level(S, yft).mul(wStep[i]));
+        }
+      }
+      if (far) {
+        // Light pass 39: each region west of the grid (Craneway No. 1 under its glazed roof, the west half) adds single
+        // scattering over the ray's exact segment in its X slab, at the segment's midpoint: sigma(y_m) albedo length
+        // T(s_m) S(y_m), S = c0 HG(g gs, up . view) with c0 and bUp interpolated over the probe levels (gs = bUp /
+        // (3 c0), the field's mean direction taken as vertical: 0.93-1.0 of the craneway's band-1 moment points up).
+        const Zl = HAZE_FAR.levels_ft;
+        const lv = (vals: N[], zft: N): N => {
+          let v: N = vals[0];
+          for (let k = 0; k + 1 < Zl.length; k++) v = mix(v, vals[k + 1], clamp(zft.sub(Zl[k]).div(Zl[k + 1] - Zl[k]), 0, 1));
+          return v;
+        };
+        for (const rg of HAZE_FAR.regions) {
+          const sa = sAt(rg.X_ft[0]), sb = sAt(rg.X_ft[1]);
+          const lo = clamp(min(sa, sb), 0, 1), hi = clamp(max(sa, sb), 0, 1);
+          const len = max(hi.sub(lo), 0).mul(d);
+          const sm = lo.add(hi).mul(0.5);
+          const ym = c.y.add(ray.y.mul(sm));
+          // optical depth from the lens to s_m: the steps' depths, the step holding s_m taken in part
+          let tm: N = float(0);
+          for (let i = 0; i < n; i++) tm = tm.add(sgStep[i].mul(clamp(sm.mul(n).sub(i), 0, 1)));
+          const zft = ym.div(FT);
+          const c0 = lv(rg.c0.map((v) => vec3(...v)), zft);
+          const bUp = lv(rg.bUp.map((v) => float(v)), zft);
+          const gs = min(bUp.div(max(dot(c0, vec3(...REC709_W)), 1e-6).mul(3)), HAZE_GS_MAX);
+          const G = gs.mul(hz.anisotropy_g);
+          const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(view.y.mul(G).mul(2)), 1e-4), 1.5));
+          Lin = Lin.add(c0.mul(hg).mul(sigma(ym).mul(hz.singleScatterAlbedo).mul(len).mul(exp(tm.negate()))));
         }
       }
       const T = exp(tau.negate());

@@ -1,0 +1,88 @@
+{
+ "what": "Light pass 39 item 1: writes assets/light/shop_se.hazeFar.json, the haze source of the shop's regions west of the\ncoarse probe grid (which ends at the south-east block, X 483 ft; the runtime's hazeSourceSH clamped there), from\npanoramas path-traced in the reference scene (pano38.py, build/p39/pano_far, 128 x 64 px, 128 spp, state B, haze of\nlight_pass.py add_haze): per region and probe level, the sphere-mean radiance c0 (rgb, E/pi unit as the probes) and the\nvertical band-1 moment bUp = 3 mean(L sin(elevation)) (Y1 x L1-1, as hazeSourceSH's b). Craneway No. 1: mean over its\nsix positions (X 455, Y 60-500). West half: per level the median over its twelve positions (X 290, 350, 410; Y 100,\n150, 300, 500): the Y 150 row at 15 ft sits in a glazing cavity (c0 20 x the others).",
+ "levels_ft": [
+  1.0,
+  5.0,
+  11.0,
+  15.0
+ ],
+ "unit": "E/pi relative to overcast zenith radiance 1 (shop_se.probes.json)",
+ "regions": [
+  {
+   "id": "craneway1",
+   "c0": [
+    [
+     0.037947,
+     0.037447,
+     0.034558
+    ],
+    [
+     0.03671,
+     0.036166,
+     0.033166
+    ],
+    [
+     0.032766,
+     0.031998,
+     0.028515
+    ],
+    [
+     0.029264,
+     0.028257,
+     0.024282
+    ]
+   ],
+   "bUp": [
+    0.044722,
+    0.041489,
+    0.03596,
+    0.034485
+   ],
+   "n": 6,
+   "X_ft": [
+    427,
+    483
+   ],
+   "src": "world/layout/plant.json bldg.craneway1 footprint X 427-483"
+  },
+  {
+   "id": "west",
+   "c0": [
+    [
+     0.006283,
+     0.005461,
+     0.004221
+    ],
+    [
+     0.006351,
+     0.005516,
+     0.00423
+    ],
+    [
+     0.006683,
+     0.005899,
+     0.004559
+    ],
+    [
+     0.009207,
+     0.00821,
+     0.006431
+    ]
+   ],
+   "bUp": [
+    0.006093,
+    0.005507,
+    0.005467,
+    0.00315
+   ],
+   "n": 12,
+   "X_ft": [
+    268,
+    427
+   ],
+   "src": "world/layout/plant.json structure bldg.shop blocks west X"
+  }
+ ],
+ "gridFrom_ft": 483,
+ "gridFrom_src": "the south-east block's west wall (plant.json blocks se X[0]); the coarse probe grid starts at X 493, 10 ft inside it"
+}
