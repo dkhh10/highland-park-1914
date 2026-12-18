@@ -2067,22 +2067,17 @@ export class Lighting {
       // Per step i: scattered fraction towards the camera, w_i = sigma_i albedo dt exp(-(tau_i + half_i)),
       // a scalar; the source multiplies it.
       const wStep: N[] = [];
-      const sgStep: N[] = [];
       for (let i = 0; i < n; i++) {
         const y = c.y.add(ray.y.mul((i + 0.5) / n));
         const sg = sigma(y);
         const half = sg.mul(dt).mul(0.5);
         wStep.push(sg.mul(hz.singleScatterAlbedo).mul(dt).mul(exp(tau.add(half).negate())));
-        sgStep.push(sg.mul(dt));
         tau = tau.add(sg.mul(dt));
       }
       // Light pass 39: the coarse grid's source holds only east of HAZE_FAR.gridFrom_ft (the south-east block; west of it
       // the texture clamps to the grid's edge). Rays that reach west of that line take the grid's source only on their
       // part east of it and each region's own source on their part in it (below, in a branch: most rays never get there).
       const far = along && HAZE_FAR.regions.length > 0;
-      const srcA: N[] = [];
-      const srcJ: number[] = [];
-      let aW: number[][] = [];
       let Lin: N;
       if (along) {
         // fe-haze-cost: the step source is linear in the K samples A_j with constant weights a_ij
@@ -2102,17 +2097,10 @@ export class Lighting {
           } else a[i][j0] += 1;
         }
         Lin = vec3(0);
-        aW = a;
         for (let j = 0; j < K; j++) {
           let Wj: N | null = null;
           for (let i = 0; i < n; i++) if (a[i][j] > 0) Wj = Wj ? Wj.add(wStep[i].mul(a[i][j])) : wStep[i].mul(a[i][j]);
-          if (!Wj) continue;
-          if (far) {
-            const A = this.hazeSourceSH(c.add(ray.mul((j + 0.5) / K)), view, hz.anisotropy_g).toVar();
-            srcA.push(A);
-            srcJ.push(j);
-            Lin = Lin.add(A.mul(Wj));
-          } else Lin = Lin.add(this.hazeSourceSH(c.add(ray.mul((j + 0.5) / K)), view, hz.anisotropy_g).mul(Wj));
+          if (Wj) Lin = Lin.add(this.hazeSourceSH(c.add(ray.mul((j + 0.5) / K)), view, hz.anisotropy_g).mul(Wj));
         }
       } else {
         // Light arriving from d_k travels along -d_k; towards the camera is -view: cos = d_k . view.
@@ -2130,58 +2118,44 @@ export class Lighting {
         }
       }
       if (far) {
-        // Light pass 39: each region west of the grid (Craneway No. 1 under its glazed roof, the west half) adds single
-        // scattering over the ray's exact segment in its X slab, at the segment's midpoint: sigma(y_m) albedo length
-        // T(s_m) S(y_m), S = c0 HG(g gs, up . view) with c0 and bUp interpolated over the probe levels (gs = bUp /
-        // (3 c0), the field's mean direction taken as vertical: 0.93-1.0 of the craneway's band-1 moment points up).
-        // The grid's samples weigh only each step's share east of gridFrom_ft (exact for the straight ray).
-        const LinV = vec3(Lin).toVar();
+        // Light pass 39: west of HAZE_FAR.gridFrom_ft (the south-east block's west wall) the coarse grid's texture
+        // clamps to its edge. The grid's term keeps only its optical weight east of that line, and each region west of
+        // it (Craneway No. 1 under its glazed roof, the west half) adds single scattering over the ray's exact segment in
+        // its X slab, at the segment's midpoint: sigma(y_m) albedo length T(s_m) S(y_m), S = c0 HG(g gs, up . view),
+        // c0 and bUp interpolated over the probe levels (gs = bUp / (3 c0); the field's mean direction taken as
+        // vertical: 0.93-1.0 of the craneway's band-1 moment points up). Optical depths along the ray are taken as
+        // uniform (tau s): exact for level rays, and a branch-free, register-light form (frame time, D171).
         const cx = c.x.div(FT);
         const rxRaw = ray.x.div(FT);
-        const gx = HAZE_FAR.gridFrom_ft;
-        If(min(cx, cx.add(rxRaw)).lessThan(gx), () => {
-          const rx = select(rxRaw.lessThan(0), min(rxRaw, -1e-6), max(rxRaw, 1e-6));
-          const sAt = (X: number): N => float(X).sub(cx).div(rx);
-          const sGrid = sAt(gx);
-          const west = rx.lessThan(0);
-          const inF = wStep.map((_, i) => {
-            const s0 = i / n, s1 = (i + 1) / n;
-            const a = clamp(sGrid, s0, s1);
-            return select(west, a.sub(s0), float(s1).sub(a)).mul(n);
-          });
-          let L2: N = vec3(0);
-          srcA.forEach((A, q) => {
-            const j = srcJ[q];
-            let Wj: N | null = null;
-            for (let i = 0; i < n; i++) if (aW[i][j] > 0) { const t = wStep[i].mul(inF[i]).mul(aW[i][j]); Wj = Wj ? Wj.add(t) : t; }
-            if (Wj) L2 = L2.add(A.mul(Wj));
-          });
-          const Zl = HAZE_FAR.levels_ft;
-          const lv = (vals: N[], zft: N): N => {
-            let v: N = vals[0];
-            for (let k = 0; k + 1 < Zl.length; k++) v = mix(v, vals[k + 1], clamp(zft.sub(Zl[k]).div(Zl[k + 1] - Zl[k]), 0, 1));
-            return v;
-          };
-          for (const rg of HAZE_FAR.regions) {
-            const sa = sAt(rg.X_ft[0]), sb = sAt(rg.X_ft[1]);
-            const lo = clamp(min(sa, sb), 0, 1), hi = clamp(max(sa, sb), 0, 1);
-            const len = max(hi.sub(lo), 0).mul(d);
-            const sm = lo.add(hi).mul(0.5);
-            const ym = c.y.add(ray.y.mul(sm));
-            // optical depth from the lens to s_m: the steps' depths, the step holding s_m taken in part
-            let tm: N = float(0);
-            for (let i = 0; i < n; i++) tm = tm.add(sgStep[i].mul(clamp(sm.mul(n).sub(i), 0, 1)));
-            const zft = ym.div(FT);
-            const c0 = lv(rg.c0.map((v) => vec3(...v)), zft);
-            const bUp = lv(rg.bUp.map((v) => float(v)), zft);
-            const gs = min(bUp.div(max(dot(c0, vec3(...REC709_W)), 1e-6).mul(3)), HAZE_GS_MAX);
-            const G = gs.mul(hz.anisotropy_g);
-            const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(view.y.mul(G).mul(2)), 1e-4), 1.5));
-            L2 = L2.add(c0.mul(hg).mul(sigma(ym).mul(hz.singleScatterAlbedo).mul(len).mul(exp(tm.negate()))));
-          }
-          LinV.assign(L2);
-        });
-        Lin = LinV;
+        const rx = select(rxRaw.lessThan(0), min(rxRaw, -1e-6), max(rxRaw, 1e-6));
+        const sAt = (X: number): N => float(X).sub(cx).div(rx);
+        const tauS = max(tau, 1e-5);
+        const eT = exp(tauS.negate());
+        const eG = exp(tauS.mul(clamp(sAt(HAZE_FAR.gridFrom_ft), 0, 1)).negate());
+        // share of sum_i w_i east of the line: [0, s_g] when the ray runs west, [s_g, 1] when it runs east
+        const wEast = select(rx.lessThan(0), float(1).sub(eG), eG.sub(eT)).div(float(1).sub(eT));
+        Lin = Lin.mul(wEast);
+        const Zl = HAZE_FAR.levels_ft;
+        const lv = (vals: N[], zft: N): N => {
+          let v: N = vals[0];
+          for (let k = 0; k + 1 < Zl.length; k++) v = mix(v, vals[k + 1], clamp(zft.sub(Zl[k]).div(Zl[k + 1] - Zl[k]), 0, 1));
+          return v;
+        };
+        const G0 = float(hz.anisotropy_g);
+        for (const rg of HAZE_FAR.regions) {
+          const sa = sAt(rg.X_ft[0]), sb = sAt(rg.X_ft[1]);
+          const lo = clamp(min(sa, sb), 0, 1), hi = clamp(max(sa, sb), 0, 1);
+          const sm = lo.add(hi).mul(0.5);
+          const ym = c.y.add(ray.y.mul(sm));
+          const zft = ym.div(FT);
+          const c0 = lv(rg.c0.map((v) => vec3(...v)), zft);
+          const lum = rg.c0.map((v) => REC709_W[0] * v[0] + REC709_W[1] * v[1] + REC709_W[2] * v[2]);
+          const gsL = rg.bUp.map((b, k) => Math.min(b / Math.max(3 * lum[k], 1e-6), HAZE_GS_MAX));
+          const G = lv(gsL.map((g) => float(g)), zft).mul(G0);
+          const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(view.y.mul(G).mul(2)), 1e-4), 1.5));
+          const amt = sigma(ym).mul(hz.singleScatterAlbedo).mul(max(hi.sub(lo), 0).mul(d)).mul(exp(tauS.mul(sm).negate()));
+          Lin = Lin.add(c0.mul(hg.mul(amt)));
+        }
       }
       const T = exp(tau.negate());
       const f = float(1).sub(T);
