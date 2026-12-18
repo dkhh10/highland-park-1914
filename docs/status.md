@@ -1988,3 +1988,15 @@ and QA round 18 cannot be judged). After the reboot, on "continue":
    sources; W02 pane cluster; D171 headroom about 0.2 ms.
 
 Tokens: light 39 about 450–500k (Opus). Main is pushed at 168690e6.
+
+**Lead, 2026-12-18 afternoon: QA round 18 done (D188).** Rebooted;
+swap 0. Overall 74.46 (68.91): check 6 50.0 after D181, check 4 14.70.
+Light 39 held: +0.4 ms in 16 quiet paired rounds; back for a cost cut.
+D171 noise floor 13.18 ms; no D171 in the first 30 min after a boot.
+Snapshot 88. Next, in parallel: light 39 cost cut; light 40 (near-floor
+wear regression W03/W02/W07, then the corrected PT reference and haze
+extinction in the bake); crowd (toe-shaped shoes, pale near man at
+R111/R112, raised arm at R003); machinery/env (uniform crate stacks,
+W09 panes). Frontend (30 fps state, first-view guard margin) after
+light 39 merges, to keep D171 clean. For Dennis: phone run on the
+current build (the check 6 gate item); scorer proposals (a), (b).

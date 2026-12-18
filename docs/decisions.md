@@ -7872,3 +7872,53 @@ D171 sidecar's R110 counts carry the worktree's commit, not the build's
 
 Agent run: lighting 38, Opus, about 1.35 M input / 85k output by its
 count (two parts).
+
+## D188: QA round 18; light pass 39 held for frame cost; path-trace reference corrected (2026-12-18)
+
+**QA round 18** (main 7f9a5f23, runtime 168690e6; `docs/qa/round-18.md`):
+overall 68.91 → 74.46. Check 6 16.7 → 50.0 (both load budgets met after
+D181: first view 2.51 s, 4,522,400 B); check 4 14.76 → 14.70 (fooled 0
+of 8); checks 1, 3, 5, 7 unchanged (82.4, 99.7, 100, 100); leakage 0
+hits, 2 allowlisted. Regressions the critic found and I accept as
+real until shown otherwise: near-floor wear (oil stains, chips) gone at
+W03 and W02 and near-black speck clusters at W07; pale uniform crate
+stacks; flat pale-blue roof panes at W09; toe-shaped shoes in close
+views; tone further from the plates in every zone (reported, not a
+target: D082). Desktop 1 % low: the scored run hit a 30 fps state after
+a re-measure 10 s after a busy first run; 3 of 4 runs were clean.
+
+**D171 noise floor.** Main against itself, after the machine settled:
+13.18 ms both, spread 0.17 ms, no split. The 15 ms level in my p39
+runs was one stretch 11 to 24 minutes after the reboot, on both
+builds. **Rule:** no D171 measurement in the first 30 minutes after a
+boot; a D171 run reports the build's paired delta per round, and an
+M-against-M run when the absolute figure is close to the limit.
+
+**Light pass 39 held.** R004 far wall 0.71 → 0.95 of the PT (western
+haze regions per vertex); I opened all eight pairs (only R004 and R003
+change, no edges) and read the shader. But in 16 paired quiet rounds
+it cost +0.4 ms mean, every round; main 13.18 + 0.4 is over 13.5. Back
+to the agent: paired delta ≤ +0.15 ms, or drop the region terms.
+
+**Rulings from pass 39:**
+1. The path-trace haze absorbed 0.2 × the specified amount (Volume
+   Absorption colour left at Cycles' 0.8); fixed in `add_haze`. The
+   corrected reference is used from pass 40 on, and acceptance tables
+   are re-based on it (bands 3–9 % higher: R001 near 1.23, W02 ceiling
+   1.19). The bake should carry the haze's extinction (bake-side, no
+   frame cost).
+2. The runtime keeps the flash out of the haze (existing rule). The
+   flash is judged against the surface-only flash PT: R111 far 0.96.
+   The 0.55 was a noisy difference of two 128-spp renders. Closed.
+3. R001 near floor 1.19: cause is reflection occlusion under the
+   magneto line (probe specular / PT glossy 2.13 in Y 150–155 ft);
+   it needs baked fine-scale reflection occlusion.
+
+**For Dennis (scorer changes are his):** two proposals from the critic.
+(a) Count the Metal shader compiler as the perf run's own load, and
+cool down before a re-measure instead of re-measuring at once on a warm
+GPU. (b) The first-view load guard passed with a 15 ms margin in 1 of
+4 measurements; the margin is fragile.
+
+Agent runs: lighting 39, Opus, about 450–500k; QA round 18, Opus,
+about 300k by the harness.
