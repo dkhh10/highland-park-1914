@@ -170,6 +170,13 @@ export const PROBES = probesRaw as unknown as ProbeGrid;
  * and the vertical band-1 moment bUp. gridFrom_ft: the grid's source applies east of it (the south-east block).
  */
 export const HAZE_FAR = hazeFarRaw as unknown as { levels_ft: number[]; gridFrom_ft: number; regions: { id: string; X_ft: [number, number]; c0: [number, number, number][]; bUp: number[] }[] };
+/** Light pass 39: one colour for the far regions' in-scatter (one varying, D171): the mean of the regions' c0 / lum at
+ * the 5 ft level (craneway 1.018 1.003 0.920, west half 1.134 0.985 0.755). */
+export const HAZE_FAR_TINT: [number, number, number] = (() => {
+  const k = 1;
+  const t = HAZE_FAR.regions.map((r) => { const c = r.c0[k]; const l = REC709_W[0] * c[0] + REC709_W[1] * c[1] + REC709_W[2] * c[2]; return c.map((x) => x / l); });
+  return [0, 1, 2].map((i) => t.reduce((a, v) => a + v[i], 0) / t.length) as [number, number, number];
+})();
 /**
  * Light pass 32: the coarse grid's radiance SH L2 (half-float bits, 27 per probe; probes.ts
  * decodeProbeSHHalfs), null when the bake has none (the six-face cube then lights as before).
@@ -2126,18 +2133,9 @@ export class Lighting {
         // vertical: 0.93-1.0 of the craneway's band-1 moment points up). Optical depths along the ray are taken as
         // uniform (tau s): exact for level rays, and a branch-free, register-light form (frame time, D171).
         const cx = c.x.div(FT);
-        const rxRaw = ray.x.div(FT);
-        const rx = select(rxRaw.lessThan(0), min(rxRaw, -1e-6), max(rxRaw, 1e-6));
-        const sAt = (X: number): N => float(X).sub(cx).div(rx);
-        const tauS = max(tau, 1e-5);
-        const eT = exp(tauS.negate());
-        const eG = exp(tauS.mul(clamp(sAt(HAZE_FAR.gridFrom_ft), 0, 1)).negate());
-        // share of sum_i w_i east of the line: [0, s_g] when the ray runs west, [s_g, 1] when it runs east
-        const wEast = select(rx.lessThan(0), float(1).sub(eG), eG.sub(eT)).div(float(1).sub(eT));
-        Lin = Lin.mul(wEast);
         // The regions' sum is taken per vertex (a varying; frame time, D171: per fragment it cost 0.7-2 ms on the
         // high tier). It is piecewise linear in the end point, so interpolation across a triangle errs only where the
-        // triangle straddles a slab edge.
+        // triangle straddles a slab edge. The grid's share east of the line is taken there too, as for a uniform haze.
         const regionSum = (): N => {
           const pv = positionWorld;
           const rv = pv.sub(c);
@@ -2149,6 +2147,10 @@ export class Lighting {
           const rxv = rv.x.div(FT);
           const rxs = select(rxv.lessThan(0), min(rxv, -1e-6), max(rxv, 1e-6));
           const sAtV = (X: number): N => float(X).sub(cx).div(rxs);
+          // share of the grid's sum_i w_i east of the line: [0, s_g] when the ray runs west, [s_g, 1] when it runs east
+          const eT = exp(tauV.negate());
+          const eG = exp(tauV.mul(clamp(sAtV(HAZE_FAR.gridFrom_ft), 0, 1)).negate());
+          const wEast = select(rxs.lessThan(0), float(1).sub(eG), eG.sub(eT)).div(float(1).sub(eT));
           const Zl = HAZE_FAR.levels_ft;
           const lv = (vals: N[], zft: N): N => {
             let v: N = vals[0];
@@ -2156,34 +2158,37 @@ export class Lighting {
             return v;
           };
           const G0 = float(hz.anisotropy_g);
-          let acc: N = vec3(0);
+          let acc: N = float(0);
           for (const rg of HAZE_FAR.regions) {
             const sa = sAtV(rg.X_ft[0]), sb = sAtV(rg.X_ft[1]);
             const lo = clamp(min(sa, sb), 0, 1), hi = clamp(max(sa, sb), 0, 1);
             const sm = lo.add(hi).mul(0.5);
             const ym = c.y.add(rv.y.mul(sm));
             const zft = ym.div(FT);
-            const c0 = lv(rg.c0.map((v) => vec3(...v)), zft);
             const lum = rg.c0.map((v) => REC709_W[0] * v[0] + REC709_W[1] * v[1] + REC709_W[2] * v[2]);
+            const c0 = lv(lum.map((l) => float(l)), zft);
             const gsL = rg.bUp.map((b, k) => Math.min(b / Math.max(3 * lum[k], 1e-6), HAZE_GS_MAX));
             const G = lv(gsL.map((g) => float(g)), zft).mul(G0);
             const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(vv.y.mul(G).mul(2)), 1e-4), 1.5));
             const amt = sigma(ym).mul(hz.singleScatterAlbedo).mul(max(hi.sub(lo), 0).mul(dv)).mul(exp(tauV.mul(sm).negate()));
             acc = acc.add(c0.mul(hg.mul(amt)));
           }
-          return acc;
+          return vec2(acc, wEast);
         };
         // Zero unless the ray reaches west of the line, which needs the vertex or the camera west of it: the branch is
         // coherent per object, so the vertices of everything east of the line (nearly all of the scene from the south-
         // east block) skip the sum.
         const gated = Fn(() => {
-          const acc = vec3(0).toVar();
+          const acc = vec2(0, 1).toVar();
           If(min(positionWorld.x, c.x).div(FT).lessThan(HAZE_FAR.gridFrom_ft), () => {
             acc.assign(regionSum());
           });
           return acc;
         })();
-        Lin = Lin.add(vertexStage(gated));
+        // One vec2 varying (frame time, D171): the regions' luminance and the grid's share east of the line; the
+        // regions' colour is the mean of their tints at 5 ft (HAZE_FAR_TINT).
+        const vf = vertexStage(gated);
+        Lin = Lin.mul(vf.y).add(vec3(...HAZE_FAR_TINT).mul(vf.x));
       }
       const T = exp(tau.negate());
       const f = float(1).sub(T);
