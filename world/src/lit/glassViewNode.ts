@@ -106,3 +106,40 @@ export function glassFarENode(sky: SkySpec, s: GlassViewSpec): N {
   const camSide = dot(cameraPosition.sub(positionWorld), normalWorldGeometry);
   return select(camSide.greaterThan(0), eMinus, ePlus);
 }
+
+/**
+ * Light pass 38 (item 3): what the straight-through share of a sawtooth pane shows, for the current fragment and the
+ * camera's line of sight through it, relative to the overcast zenith. vec2(on, L): on = 1 for a pane of a roof block's
+ * sawtooth glazing seen from inside (looking out through its face), else 0 (the caller keeps E/pi there). Below the
+ * next tooth's ridge the line of sight meets that tooth's roof (radiance roofL: its albedo x E/pi on its slope); above
+ * it, the overcast sky in that direction (the r + (1 - r) sin(el) model of glassFarENode). The path trace's glass
+ * (light_pass.py build_glass) sends the same share straight through (Transparent, weight 1 - map alpha): broken panes
+ * (alpha 0) at grazing view from the floor show the next roof, not the sky (W02, docs/research/light_pass38.md).
+ */
+export function glassStraightNode(sky: SkySpec, s: GlassViewSpec, roofL: number): N {
+  const sawBlocks = s.boxes.filter((b) => b.sawBlock);
+  const tanSlope = Math.tan((s.saw.slope_deg * Math.PI) / 180);
+  const Lz = sky.zenithRadiance, r = sky.horizonRatio;
+  const f: N = Fn(() => {
+  const p = vec3(positionWorld.x.div(FT), positionWorld.z.negate().div(FT), positionWorld.y.div(FT));
+  const dW = positionWorld.sub(cameraPosition).normalize();
+  const d = vec3(dW.x, dW.z.negate(), dW.y);
+  const nW = normalWorldGeometry;
+  const n = vec3(nW.x, nW.z.negate(), nW.y);
+  const face = vec2(0, 0).toVar();
+  for (const b of sawBlocks) {
+    const fc = b.sawBlock!.face;
+    const inB = p.x.greaterThanEqual(b.X[0]).and(p.x.lessThanEqual(b.X[1])).and(p.y.greaterThanEqual(b.Y[0])).and(p.y.lessThanEqual(b.Y[1]))
+      .and(p.z.greaterThanEqual(s.saw.valley_ft - 1)).and(p.z.lessThanEqual(s.saw.ridge_ft + 1));
+    const c = n.x.mul(fc[0]).add(n.y.mul(fc[1])).abs();
+    face.assign(select(inB.and(c.greaterThan(s.sawCos)), vec2(fc[0], fc[1]), face));
+  }
+  const h = d.x.mul(face.x).add(d.y.mul(face.y)); // horizontal run along the glazing direction per unit ray
+  const on = dot(face, face).greaterThan(0.5).and(h.greaterThan(1e-4));
+  const dPerp = p.z.sub(s.saw.valley_ft).div(tanSlope).add(s.saw.ridgeRun_ft);
+  const roof = d.z.mul(dPerp).lessThan(float(s.saw.ridge_ft).sub(p.z).mul(h));
+  const skyL = max(d.z, 0).mul((1 - r) * Lz).add(r * Lz);
+  return vec2(select(on, 1, 0), select(roof, float(roofL), skyL));
+  });
+  return f();
+}

@@ -81,7 +81,7 @@ import { inRoomBox, roomSkyWeight, type RoomLightData } from "./roomLight";
 import { HAZE_GS_MAX, hazeSourceOfCube } from "../lighting/hazeSource";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
-import { glassFarENode } from "./glassViewNode";
+import { glassFarENode, glassStraightNode } from "./glassViewNode";
 import plantRaw from "../../layout/plant.json";
 import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
@@ -225,6 +225,18 @@ const ORTHO = photoConstants().ortho;
 
 /** Occluders and constants of the glass view (shop_se.json glassView, plant.json buildings). */
 export const GLASS_VIEW = glassViewSpec(plantRaw as never, LIGHTING.glassView);
+/**
+ * Light pass 38: radiance of the next tooth's roof seen through a sawtooth pane's straight share (glassStraightNode):
+ * the roofing's albedo (library mat.env.roofing params.color, linear luminance) x E/pi of the overcast sky on the roof
+ * slope (rise ridge - valley over the roof's run, GLASS_VIEW.saw). The neighbouring teeth's shading of it is left out.
+ */
+const ROOF_L: number = (() => {
+  const rf = (libraryRaw as unknown as { slots: { id: string; params?: { color?: RGB } }[] }).slots.find((x) => x.id === "mat.env.roofing");
+  const c = srgbToLinear(rf?.params?.color ?? [0.075, 0.072, 0.07]);
+  const alb = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const tilt = (Math.atan2(GLASS_VIEW.saw.ridge_ft - GLASS_VIEW.saw.valley_ft, GLASS_VIEW.saw.ridgeRun_ft) * 180) / Math.PI;
+  return alb * planeIrradianceOverPi(LIGHTMAP_META.bake.sky, slopedNormal(tilt));
+})();
 /** Glass slope of the sawtooth glazing (shop_se.json sunPatchJudgement.geometry: "the glass sloping 70°"). */
 export const SAWTOOTH_GLASS_SLOPE_DEG = 70;
 
@@ -750,6 +762,8 @@ export class Lighting {
   readonly lineProbeTex: THREE.Data3DTexture | null;
   /** 1 once the active state's line probes have arrived (0: coarse grid only). */
   readonly uLineProbes = uniform(0);
+  /** Diagnosis (World.diag glassStraight): 1 = the sawtooth glazing's straight share shows the line of sight (light pass 38), 0 = E/pi as before. */
+  readonly uGlassStraight = uniform(1);
   /** Light pass 38: 1 once the active state's floor reflection table is in probeTex (applyFloorRefl); 0 in the baked-only test view. */
   readonly uFloorRefl = uniform(0);
   /** Diagnosis (World.diag floorRefl): weight of the floor reflection table (1 as in use). */
@@ -1609,7 +1623,17 @@ export class Lighting {
     const Lr = select(Rd.y.greaterThan(0), Rd.y.mul((1 - sky.horizonRatio) * sky.zenithRadiance).add(sky.horizonRatio * sky.zenithRadiance), float(sky.groundRadiance));
     const fres = pow(float(1).sub(cosV), 5).mul(0.96).add(0.04);
     const refl = vec3(...sky.color_linear).mul(Lr.mul(fres));
-    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eOverPi.mul(T)).add(refl).mul(this.uDiagGlass);
+    // Light pass 38: the map's alpha splits the transmitted light into a diffuse share (E/pi on the far side) and a
+    // straight share (1 - alpha: broken panes, the clear gaps of a dirty one); on the sawtooth glazing the straight
+    // share shows the line of sight (glassStraightNode), as the path trace's Transparent share does.
+    let eT: N = eOverPi;
+    if (r.slot.id === "mat.env.glass_wired") {
+      const ls = glassStraightNode(sky, GLASS_VIEW, ROOF_L);
+      // diag glassStraight 2: every pane taken as open (alpha 0), 3: the straight term's on-mask shown as E = 1 (tests)
+      const a = select(this.uGlassStraight.greaterThan(1.5), float(0), texture(t.albedo, tiledUV(r.uvScale, r.uvScaleV)).a);
+      eT = select(this.uGlassStraight.greaterThan(2.5), ls.x, mix(eOverPi, mix(ls.y, eOverPi, a), ls.x.mul(min(this.uGlassStraight, 1))));
+    }
+    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eT.mul(T)).add(refl).mul(this.uDiagGlass);
     m.side = THREE.DoubleSide;
     m.userData.glass = true;
     // Diagnosis (World.diag glassView: false): the pass-6 constant, open sky on the pane's slope.
