@@ -167,9 +167,9 @@ def p34_render(GG, lines, flash, tag="", cams=None, dress=None, tagged=None):
             # so the flash term is not the difference of two noisy daylight renders
             for nd in sc.world.node_tree.nodes:
                 if nd.type == "BACKGROUND":
-                    nd.inputs["Strength"].default_value = 0.0
+                    nd.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)   # Strength is linked (setup_sky)
             runs = [("flashonly", energy)] if energy > 0 else []
-            G["log"]("p39: flash only (world strength 0)")
+            G["log"]("p39: flash only (world colour black)")
         cam = [float(v) for v in co.location]
         for name, en in runs:
             flash.data.energy = en
