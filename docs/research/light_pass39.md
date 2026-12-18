@@ -9,7 +9,7 @@ glass reconstruction are cmp37's (pass 37), runtime captures by rt37.ts (`rtone.
 
 | item | cause | fix | before -> after (day RT/PT) |
 |---|---|---|---|
-| 1 R004 far-wall haze | the runtime's haze source comes from the coarse probe grid, which covers only the south-east block (X 493-713 ft). West of it the texture clamps to the grid's edge. R004 looks west through the block's west wall into Craneway No. 1 (X 427-483, "nearly 100 per cent ribbed wire glass" roof, S001 p.24) and the west half: 75 % of the PT's far-wall in-scatter comes from points west of X 483. In the craneway the PT's haze source (sphere-mean radiance) is 3.3-6.8 x the clamped edge value; in the west half 0.5-1.3 x | `assets/light/shop_se.hazeFar.json`: the haze source of Craneway No. 1 and the west half, per probe level, from 72 path-traced panoramas (`hazefar39.py`). `hazeFogNode` takes the grid's source only east of X 483 (exact share per step) and adds each region's single scattering over the ray's exact segment in its X slab. ALU only, no fetch, no binding | R004 far wall 0.71 -> **0.94** (in-scatter 0.45 -> 0.95 of the PT), ceiling 0.96 -> 1.03. R001, R111, W02 unchanged (their rays stay in the block) |
+| 1 R004 far-wall haze | the runtime's haze source comes from the coarse probe grid, which covers only the south-east block (X 493-713 ft). West of it the texture clamps to the grid's edge. R004 looks west through the block's west wall into Craneway No. 1 (X 427-483, "nearly 100 per cent ribbed wire glass" roof, S001 p.24) and the west half: 75 % of the PT's far-wall in-scatter comes from points west of X 483. In the craneway the PT's haze source (sphere-mean radiance) is 3.3-6.8 x the clamped edge value; in the west half 0.5-1.3 x | `assets/light/shop_se.hazeFar.json`: the haze source of Craneway No. 1 and the west half, per probe level, from 72 path-traced panoramas (`hazefar39.py`). `hazeFogNode` keeps the grid's term only for its optical weight east of X 483 and adds each region's single scattering over the ray's exact segment in its X slab. ALU only, no fetch, no binding | R004 far wall 0.71 -> **0.95** (in-scatter 0.45 -> 0.98 of the PT), ceiling 0.96 -> 1.04. R001, R111, W02 unchanged (their rays stay in the block) |
 | PT reference | Cycles' Volume Absorption takes density x (1 - Color), and `add_haze` left Color at the node default 0.8: the PT haze absorbed 0.2 x what shop_se.json gives (extinction 0.575 sigma, effective albedo 0.83) | `add_haze` sets the absorption colour to black (`light_pass.py`; renders only, no bake has haze). `HP_DIAG_HAZE_ABS_COLOUR=0.8` reproduces the old reference | every band 3-9 % higher against the corrected PT (table 5). Not used to accept anything in this pass; see "Reference" |
 | 2 R001 near floor 1.19 | not the table alone. The excess sits in one strip, Y 150-155 ft, the floor under the magneto line's slide bays and parts troughs (trough at Y 150.2, 0.59 m up). There the PT's glossy light is half of the open floor's; the runtime's probe specular is not reduced at all: the pass-22 specular occlusion is baked L / probeCube, and over the line probeCube blends in the line grid, which is baked with the line present and is as occluded as the bake there (ratio about 1). The floor table adds about +9 % at N.V 0.2-0.3, correctly in the open floor (Y 145-150: 0.93 -> 1.00) | **not fixed**. Two variants measured and rejected (section 2) | R001 near stays 1.19 |
 | 3 R111 flash far floor 0.55 | the reference, not the runtime. (a) The PT flash term was full - day of two 128-spp renders: 88 % of the far band's flash sum sat in its top 1 % of pixels. (b) The PT's haze is lit by flash light bounced off surfaces (Volume Indirect; the lamp's own volume-scatter visibility is off): 34 % of the far-floor flash in a clean flash-only PT. The runtime leaves the flash out of the haze by rule | none in the runtime. A flash-only PT option (`P39_FLASHONLY=1`, world colour black, 512 spp) | flash-only PT: near 0.95, mid 0.94, far 0.64; surface flash only (PT volume part removed): far **0.96** |
@@ -34,6 +34,8 @@ surface, T_rt by the runtime's own 6-step march. R004 far wall, main against the
 | 483-493 | 0.60-0.72 (8 %) | 0.88-1.27 |
 | 427-483 (Craneway No. 1) | 0.19-0.41 (8 %) | 0.77-1.14 |
 | 268-427 (west half) | 0.39-0.49 (58 %) | 0.98-1.17 |
+
+("after" is the exact form, 386b1ac9.)
 | < 268 | 0.48-0.49 (9 %) | 1.16-1.35 |
 
 Panoramas (`pano_run.sh panofar`, 128 x 64, 128 spp, state B; `panohaze39.py`) against what hazeSourceSH reads at
@@ -51,9 +53,17 @@ plant.json `bldg.craneway1`, west half X 268-427 from the shop's `west` block) a
 (rgb) and the vertical band-1 moment bUp. `gridFrom_ft` 483 is the south-east block's west wall.
 
 `lit.ts hazeFogNode` (shop materials with the along-ray source):
-1. each step's weight takes only the share of the step east of X 483 (exact for the straight ray);
-2. each region adds sigma(y_m) x albedo x length x T(s_m) x c0(y_m) HG(g gs, up . view) over the ray's segment in its
-   X slab, at the segment's midpoint; gs = bUp / (3 c0); T(s_m) from the steps' own optical depths.
+1. the grid's term is scaled by its optical weight east of X 483, (1 - e^-tau s_g) or (e^-tau s_g - e^-tau) over
+   (1 - e^-tau), as for a uniform haze;
+2. each region adds sigma(y_m) x albedo x length x e^-tau s_m x c0(y_m) HG(g gs(y_m), up . view) over the ray's
+   segment in its X slab, at the segment's midpoint; gs = bUp / (3 c0) per level, folded to constants.
+
+Frame time decided the form. The first version (commit 386b1ac9) took each step's exact share east of the line and
+each region's optical depth from the steps; a second (78da5f72) put that in a branch taken only by rays that reach
+west of X 483. Both cost about 1.8-2.1 ms on the D171 run (every round), the branch no less than the straight code:
+the cost follows the shader's size and live values, not the work done. The form above (931a67bd) has no per-step
+term, no branch and holds no sample. Accuracy is the same: R004 far wall 0.95 against 0.94, in-scatter 0.98 against
+0.95, ceiling 1.04 against 1.03.
 
 Approximations: the field's mean direction is taken as vertical (the craneway's band-1 moment is 0.93-1.0 vertical; the
 west half's 0.5-0.6); one source per region and level (no Y variation; the craneway's six positions vary by 10 %).
@@ -121,7 +131,7 @@ far / far wall / ceiling:
 | view | main, PT old | 39, PT old | main, PT fixed | 39, PT fixed |
 |---|---|---|---|---|
 | R111 | 0.93 / 0.85 / 0.93 / 1.01 / 1.04 | same | 0.97 / 0.88 / 0.98 / 1.09 / 1.10 | same |
-| R004 | 1.01 / 1.01 / 0.87 / **0.71** / 0.96 | 1.01 / 1.01 / 0.87 / **0.94** / 1.03 | 1.04 / 1.05 / 0.92 / 0.79 / 1.04 | 1.04 / 1.05 / 0.92 / 1.04 / 1.12 |
+| R004 | 1.01 / 1.01 / 0.87 / **0.71** / 0.96 | 1.01 / 1.01 / 0.87 / **0.95** / 1.04 | 1.04 / 1.05 / 0.92 / 0.79 / 1.04 | 1.04 / 1.05 / 0.92 / 1.04 / 1.12 (exact form) |
 | R001 | **1.19** / 1.06 / 0.92 / 0.99 / 1.02 | same | 1.23 / 1.10 / 0.97 / 1.07 / 1.10 | same |
 | W02 | 0.87 / 0.92 / 0.95 / 1.02 / 1.11 | same | 0.90 / 0.97 / 1.00 / 1.11 / 1.19 | same |
 
