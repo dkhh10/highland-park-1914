@@ -132,4 +132,20 @@ the lamp is less bright. pier_e close-up: smoother tone, the same grime decals, 
   unchanged. `scorer/run.ts --skip-ui`: check 1 82.4 PASS, check 3 99.7 PASS, check 7 100 PASS, leakage 0 hits and 2
   allowlisted hits. The two "748" digests in `assets/light/shop_se.lightmap.json` are main's (asset .glb hashes,
   unchanged by the re-bake): no stale entry and no new hit.
-- check:photo and D171: see the final report of this pass.
+- D171 (`uncapped_abc.sh 4 A=main B=light-pass37`, BASEPORT 5560, results `renders/dev/fe/d171/results/p37_abc`):
+  median of run means A 12.57 ms, B 12.75 ms (limit 13.5). Median of run medians: 11.25 vs 11.55 ms. R110 draws 566 and
+  triangles 1,859,030 on both. Machine during the run: thermal 0 at every start, load 3.6-6.2, free memory 89-324 MB,
+  swap 2.3 GB, none of my other jobs running.
+- **check:photo FAIL, a regression beyond R108's known stale reference.** Curve 20/20. Fixed points: R001 `whitewash`
+  0.582 (main 1.059) and R004 `column_near` 1.318 (main 1.012). Both are `env.shop.column` faces with 8-16 % coverage in
+  the probe window. Bisection with `--skip-build` on prepared dists: main and the shader-only dist (`dist_b1`, old bakes)
+  both give 1.059 / 1.012. The branch instance atlas encoded without the range weight (`enc_rnone`) gives 0.526 / 1.264.
+  The branch with main's bg atlas gives 0.582 / 1.318. So the cause is the new instance bake's raw data (1024 instead
+  of 256 samples), not the range filter, the bg atlas or the shaders. At the R001 column the shipped main texels are
+  0.0029-0.0061 and the new ones 0.0016-0.0032. The new raw texels (0.0012-0.0042) agree with the new ones. These are
+  dark texels where one clamped indirect sample (clamp 4.0) adds 0.016 at 256 spp and 0.004 at 1024 spp, so both bakes
+  are firefly-dominated there. Per column instance, new/main runs 0.61-1.50, median 1.00. I could not decide which
+  bake is right at these two points: the reference is the pass 7c Blender render, and my 640 px PT is too coarse at the
+  image edge to judge (3x3 px box RT/PT 7.5 main vs 4.3 branch, 7x7 1.36 vs 0.79 at R001). Not fixed; left to the lead
+  (revert `assets/light/shop_se.inst.lm*.webp` and the lightmap JSON's inst record, or accept with a PT of the two
+  columns).

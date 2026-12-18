@@ -1,0 +1,23 @@
+build_ref main (c1484f56) -> /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a9cee7a777b7d8b16/build/d171/A
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./lit/bakeCheck" without a file extension (world/src/bgLate.ts:11:32). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 2000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 14.7s of the 14.9s build (99%).
+
+  total  %build  calls   avg    max  callback
+  14.7s     99%      2  7.3s  14.6s  plugin vite:worker-import-meta-url · transform
+  14.5s     98%    489  30ms   3.0s  plugin hp-bones-pack · load
+      -       -    307     -      -  plugin vite:asset · load
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+Some callbacks overlapped, so the rows add up to more than 14.7s.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+build_ref done A
