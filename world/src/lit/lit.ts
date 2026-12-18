@@ -397,9 +397,7 @@ function makeSHTexture(dims: [number, number, number], halfs: Uint16Array): THRE
  * SH, so the hardware's trilinear filter gives what the shader computed from texels 0 to 2 (to half
  * precision), in two fetches instead of three and without the per-sample dot products.
  */
-const SH_TEXELS = 9 + (FLOOR_REFL ? FLOOR_REFL.azimuths * 2 : 0);
-/** Light pass 38: first block of the floor reflection table in makeSHTexture's packing (block 9 + 2 azimuth + roughness, level 0). */
-const FR_BLOCK0 = 9;
+const SH_TEXELS = 9;
 /** Light pass 38: N.V over which the floor reflection table fades out (smoothstep). */
 const FR_FADE: [number, number] = [0.15, 0.3];
 
@@ -583,7 +581,7 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Light pass 38: floor fragments add the floor reflection table's correction (Lighting.floorReflTerm), after the
     // specular occlusion: the panorama it comes from already sees the occluders around the probe.
     const frW = (ud as { hpFloorRefl?: N }).hpFloorRefl;
-    if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh).mul(frW)), vec3(0));
+    if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh, frW)), vec3(0));
     builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
@@ -766,11 +764,18 @@ export class Lighting {
   readonly uLineProbes = uniform(0);
   /** Diagnosis (World.diag glassStraight): 1 = the sawtooth glazing's straight share shows the line of sight (light pass 38), 0 = E/pi as before. */
   readonly uGlassStraight = uniform(1);
-  /** Light pass 38: 1 once the active state's floor reflection table is in probeTex (applyFloorRefl); 0 in the baked-only test view. */
+  /** Light pass 38: 1 once the active state's floor reflection table is in its texture (applyFloorRefl); 0 in the baked-only test view. */
   readonly uFloorRefl = uniform(0);
   /** Diagnosis (World.diag floorRefl): weight of the floor reflection table (1 as in use). */
   readonly uDiagFloorRefl = uniform(1);
   private floorReflData: Uint16Array | null = null;
+  /**
+   * Light pass 38: the floor reflection table's own texture (probe grid x, y; depth = azimuth x 2 + roughness), one
+   * binding on floor materials. Packed into probeTex (73 blocks instead of 9) it cost about 0.5 ms per frame at
+   * 2560 x 1440 on every probe and haze fetch (D171 attribution, light_pass38.md); in its own texture it costs only
+   * where it is read.
+   */
+  private floorReflTex: THREE.Data3DTexture | null = null;
   private floorReflFetch = false;
   private floorReflAllowed = false;
   private floorReflState: "A" | "B" | null = null;
@@ -2149,8 +2154,8 @@ export class Lighting {
   }
 
   /**
-   * Light pass 38: writes the active state's floor reflection table into probeTex (blocks FR_BLOCK0.., level 0;
-   * makeSHTexture) and fetches the file (one or two states, 166 kB each) once the full lightmaps are requested (after the
+   * Light pass 38: writes the active state's floor reflection table into its own texture (floorReflTexture;
+   * a Data3DTexture) and fetches the file (one or two states, 166 kB each) once the full lightmaps are requested (after the
    * first view, loadLightmaps); off in the baked-only test view.
    */
   private applyFloorRefl(): void {
@@ -2186,20 +2191,20 @@ export class Lighting {
     }
     const st = this.lineState;
     if (this.floorReflState !== st) {
-      const [nx, ny, nz] = PROBES.dims;
+      const [nx, ny] = PROBES.dims;
       const si = Math.max(0, fr.states.indexOf(st));
       const naz = fr.azimuths;
-      const out = (this.probeTex.image as { data: Uint16Array }).data;
+      const tex = this.floorReflTexture();
+      const out = (tex.image as { data: Uint16Array }).data;
       for (let j = 0; j < ny; j++)
         for (let i = 0; i < nx; i++)
           for (let k = 0; k < naz; k++)
             for (let ri = 0; ri < 2; ri++) {
               const src = ((((si * ny + j) * nx + i) * naz + k) * 2 + ri) * 4;
-              const t = FR_BLOCK0 + k * 2 + ri;
-              const o = (((t * nz + 0) * ny + j) * nx + i) * 4;
+              const o = (((k * 2 + ri) * ny + j) * nx + i) * 4;
               for (let c = 0; c < 4; c++) out[o + c] = data[src + c];
             }
-      this.probeTex.needsUpdate = true;
+      tex.needsUpdate = true;
       this.floorReflState = st;
     }
     this.uFloorRefl.value = 1;
@@ -2211,13 +2216,44 @@ export class Lighting {
    * two), N.V (= R.y on a horizontal floor; linear between the four nodes, faded out over N.V FR_FADE (0.15 to 0.3): the L2 error is a grazing-angle error, and above it the table overshot the near floor of R001 in the measurements), the
    * coarse grid's bilinear weights in plan (hardware filter, level 0). Coloured by the probe's L00 chroma.
    */
-  floorReflTerm(pos: N, R: N, rough: N, sh: N[]): N {
+  private floorReflTexture(): THREE.Data3DTexture {
+    if (!this.floorReflTex) {
+      const [nx, ny] = PROBES.dims;
+      const d = FLOOR_REFL!.azimuths * 2;
+      const t = new THREE.Data3DTexture(new Uint16Array(nx * ny * d * 4), nx, ny, d);
+      t.type = THREE.HalfFloatType;
+      t.format = THREE.RGBAFormat;
+      t.minFilter = t.magFilter = THREE.LinearFilter;
+      t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
+      t.unpackAlignment = 1;
+      t.needsUpdate = true;
+      this.floorReflTex = t;
+    }
+    return this.floorReflTex;
+  }
+
+  floorReflTerm(pos: N, R: N, rough: N, sh: N[], on: N): N {
+    // Light pass 38 (cost cut): a real branch. Floor fragments outside the table's N.V range (most of the near floor on
+    // screen) and every non-floor fragment skip the 4 fetches; the fetches use an explicit level (no derivatives in
+    // non-uniform control flow; probeTex has no mips).
+    return Fn(() => {
+      const out = vec3(0).toVar();
+      const Rn0 = R.normalize();
+      If(on.greaterThan(0.5).and(Rn0.y.lessThan(FR_FADE[1])).and(this.uFloorRefl.greaterThan(0.5)), () => {
+        out.assign(this.floorReflEval(pos, Rn0, rough, sh));
+      });
+      return out;
+    })();
+  }
+
+  private floorReflEval(pos: N, Rn: N, rough: N, sh: N[]): N {
     const fr = FLOOR_REFL!;
-    const [nx, ny, nz] = PROBES.dims;
+    const [nx, ny] = PROBES.dims;
     const g = PROBES;
+    const D = fr.azimuths * 2;
+    const tex = this.floorReflTexture();
     const u = pos.x.div(FT).sub(g.origin_ft.X).div(g.step_ft).add(0.5).div(nx);
     const v = pos.z.negate().div(FT).sub(g.origin_ft.Y).div(g.step_ft).add(0.5).div(ny);
-    const Rn = R.normalize();
     const naz = fr.azimuths;
     const a = fract(atan(Rn.z, Rn.x).div(2 * Math.PI)).mul(naz);
     const k0 = floor(a);
@@ -2225,7 +2261,7 @@ export class Lighting {
     const k1 = mod(k0.add(1), naz);
     const [r0, r1] = fr.roughness;
     const wr = clamp(rough.sub(r0).div(r1 - r0), 0, 1);
-    const at = (k: N, ri: number): N => texture3D(this.probeTex, vec3(u, v, k.mul(2).add(FR_BLOCK0 + ri).mul(nz).add(0.5).div(SH_TEXELS * nz)));
+    const at = (k: N, ri: number): N => (texture3D as N)(tex, vec3(u, v, k.mul(2).add(ri + 0.5).div(D))).level(0);
     const T = mix(mix(at(k0, 0), at(k0, 1), wr), mix(at(k1, 0), at(k1, 1), wr), t);
     const [n0, n1, n2, n3] = fr.nv;
     const x = clamp(Rn.y, 0, 1);
@@ -2235,7 +2271,7 @@ export class Lighting {
     const d: N = dot(T as N, w).mul(float(1).sub(smoothstep(FR_FADE[0], FR_FADE[1], x)));
     const c0 = sh[0];
     const chroma = c0.div(max(dot(c0, vec3(...REC709_W)), 1e-6));
-    return chroma.mul(d).mul(this.uProbeGain).mul(this.uFloorRefl).mul(this.uDiagFloorRefl);
+    return chroma.mul(d).mul(this.uProbeGain).mul(this.uDiagFloorRefl);
   }
 
   /**
