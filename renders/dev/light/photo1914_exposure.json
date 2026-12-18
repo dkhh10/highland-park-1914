@@ -8,8 +8,8 @@
  "R001": {
   "medium": "photographicPrint",
   "rule": "shadowThreshold",
-  "key": 2e-06,
-  "exposureScale": 7291.6881,
+  "key": 3e-06,
+  "exposureScale": 7142.7928,
   "fit": {
    "dHi": 1.7519,
    "lp": 1.7519
@@ -41,7 +41,7 @@
   "medium": "halftonePage",
   "rule": "shadowThreshold",
   "key": 8e-06,
-  "exposureScale": 2361.716,
+  "exposureScale": 2360.0365,
   "fit": {
    "dHi": 1.7519,
    "lp": 1.7519
