@@ -1,0 +1,23 @@
+{
+ "tag": "branch",
+ "cam": "R004",
+ "width": 1280,
+ "height": 676,
+ "glassDiff": 6,
+ "runs": {
+  "tier": {
+   "glassPx": 372,
+   "glassPxTopHalf": 372,
+   "lighting": {
+    "exposure": 120.1046344116869
+   }
+  },
+  "lod0": {
+   "glassPx": 345,
+   "glassPxTopHalf": 345,
+   "lighting": {
+    "exposure": 120.1046344116869
+   }
+  }
+ }
+}
