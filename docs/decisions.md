@@ -7749,3 +7749,72 @@ not affected. From now on the corrected reference is the only one.
 
 Agent run: lighting 36, Opus, about 450k by its estimate (harness 230k
 last context).
+
+## D186: light pass 37 merged; ceiling gap was mostly clipped glass (2026-12-18)
+
+**Merged** `light-pass37`. The research note is `docs/research/light_pass37.md`.
+
+1. **Ceilings.** D185's 0.55–0.68 was mostly a measuring error. The
+   sawtooth glazing carries 47–70 % of the path-trace ceiling light, and
+   the runtime colour capture clips it (89–93 % of glass pixels at byte
+   ≥ 254). `cmp37.py` rebuilds the glass from captures at 1/16 and 1/32
+   exposure. The lightmapped roof itself is 0.90–1.05 of the PT in light
+   and 0.98–1.00 in albedo. Real fix: a sawtooth pane's below-horizon
+   term is now the exterior radiance, not the ground (`glassView.ts`,
+   `glassViewNode.ts`; pane E/π 0.426 → 0.393, PT 0.365). Ceiling band
+   main → 37, glass rebuilt: R111 1.08 → 1.05, R004 1.76 → 1.71,
+   R001 1.20 → 1.14, W02 1.44 → 1.36.
+2. **Mid floor (0.73–0.82): not resolved.** Baked light (0.97–1.02) and
+   albedo (1.04–1.12) are ruled out, and so is haze (3–7 %). The PT floor
+   light is 69–85 % glossy. Runtime probe specular is 0.62–0.78 of PT
+   glossy on mid and far floor in R111, R001 and W02, and 0.57–2.01 per
+   probe cell, so it depends on direction. Suspects: the SH L2 band limit
+   near the horizon, or the 20 ft probe spacing. The probe lookup now
+   uses the GGX dominant direction (Lagarde & de Rousiers 2014); the old
+   lerp was 5–22° too close to the normal at grazing view. Only R004
+   changed (mid 1.14 → 1.01).
+3. **East pier.** A log-domain range weight (sigma 0.5 ln) in
+   `surface_weights_blur`, and the instance atlas at 1024 samples.
+   pier_e above 3 m: 1.49/1.87/1.88 → 1.07/1.35/1.60. The rest is
+   bilinear reading of 0.33 m texels.
+4. **bg noise.** 288 samples, filter sigma 2.4, range 0.5: noise in the
+   filtered EXR 0.042 (criterion 0.05); shipped webp 0.086 → 0.075. No
+   mipmaps: the 2-texel gutters would mix placements from mip 2.
+
+**check:photo column points.** After the instance re-bake, R001
+whitewash read 0.582 and R004 column_near 1.318. The references are
+Blender previews of the baked atlases, so they had gone stale. Once
+re-rendered, the two points read 1.02 and 1.013, and only R108's known
+stale reference fails. Because check:photo only shows runtime = Blender
+preview of the same bake, I asked for a path trace of both columns
+(D165). Result:
+- At the two points, 37 is further from the PT than main (R001 light
+  0.65 against main's 1.18; R004 1.21 against 0.94).
+- Over all column pixels the two bakes agree: `env.shop.column` far
+  band 0.75–1.06 against 0.75–1.11, and `column_mark` likewise.
+- The cause is that each point reads one 0.2 m texel. The columns' UV2
+  is 5.1 px/m, so a facet is about one texel wide, and the filter cannot
+  cross facets 45° apart. Raw texels scatter up to ×3.
+- I accept 37: main's closer value is single-texel luck.
+- The fix (column density or a cross-facet filter) goes to lighting 38.
+
+**Gates.** I opened all eight pairs (R001 and R004 at full size, the
+other six stacked); no new artefact. The R004 columns look slightly
+darker per texel, which is the noise above. sash_walk is clearly better.
+- D171: 12.75 ms against 12.57 ms on main; draws and triangles
+  identical; PASS.
+- First view: 4,507,599 B.
+- On main after the merge: tsc 0; vitest 1063 passed, 6 skipped;
+  checks 1 82.4, 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour
+  hash unchanged.
+- Snapshot 86.
+
+**Open:**
+1. Mid and far floor specular from the SH probes (panorama PT against
+   SH reconstruction).
+2. Column texel density.
+3. W02 glazing at 1.48 of PT.
+4. `env.shop.sawtooth_tile` lod1/lod2 draw glazing where lod0 has
+   opaque roof (an environment asset defect).
+
+Agent run: lighting 37, Opus, about 500k.

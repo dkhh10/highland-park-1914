@@ -1922,3 +1922,12 @@ specular on the near floor, upper pier, bg/inst noise, rack albedo);
 QA round 18 after a reboot (quiet D171 figure and check 6 after D181).
 Tokens: fe-standin about 90k, fe-d171-rebake about 45k, 35e
 follow-up about 250k.
+
+**Lead, 2026-12-18: D185 and D186 merged.** Light 36 found that the
+path-trace haze box biased the reference (D185). Light 37 found that
+the ceiling gap was clipped glass, and that the east pier and the bg
+noise are better; its column texels are noisy at single points but
+agree overall (D186). Checks on main all green; snapshot 86. Next:
+lighting 38 (SH probe specular on the floor, column density, W02
+glazing) and env (sawtooth tile LOD glazing). QA round 18 still waits
+for a reboot. Tokens: light 36 about 450k, light 37 about 500k.
