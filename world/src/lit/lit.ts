@@ -1623,7 +1623,8 @@ export class Lighting {
     const m = new THREE.MeshBasicNodeMaterial();
     // The albedo map carries tint, wire and dirt; normalised by the clean tint so its mean
     // transmission stays the slot's figure where the pane is clean.
-    const map = texture(t.albedo, tiledUV(r.uvScale, r.uvScaleV)).rgb.div(tintLum);
+    const albS = texture(t.albedo, tiledUV(r.uvScale, r.uvScaleV)); // one fetch for the map and (pass 38) its alpha
+    const map = albS.rgb.div(tintLum);
     // Specular reflection on the camera's side (pass 7b): Fresnel (Schlick, F0 = 0.04 for glass of
     // index 1.5, ((n-1)/(n+1))^2) times the CIE overcast radiance in the mirror direction, the bake's
     // ground radiance below the horizon. Buildings in the mirror direction are not tested (the sky is
@@ -1643,7 +1644,7 @@ export class Lighting {
     if (r.slot.id === "mat.env.glass_wired") {
       const ls = glassStraightNode(sky, GLASS_VIEW, ROOF_L);
       // diag glassStraight 2: every pane taken as open (alpha 0), 3: the straight term's on-mask shown as E = 1 (tests)
-      const a = select(this.uGlassStraight.greaterThan(1.5), float(0), texture(t.albedo, tiledUV(r.uvScale, r.uvScaleV)).a);
+      const a = select(this.uGlassStraight.greaterThan(1.5), float(0), albS.a);
       eT = select(this.uGlassStraight.greaterThan(2.5), ls.x, mix(eOverPi, mix(ls.y, eOverPi, a), ls.x.mul(min(this.uGlassStraight, 1))));
     }
     m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eT.mul(T)).add(refl).mul(this.uDiagGlass);
@@ -2261,8 +2262,10 @@ export class Lighting {
     const k1 = mod(k0.add(1), naz);
     const [r0, r1] = fr.roughness;
     const wr = clamp(rough.sub(r0).div(r1 - r0), 0, 1);
-    const at = (k: N, ri: number): N => (texture3D as N)(tex, vec3(u, v, k.mul(2).add(ri + 0.5).div(D))).level(0);
-    const T = mix(mix(at(k0, 0), at(k0, 1), wr), mix(at(k1, 0), at(k1, 1), wr), t);
+    // roughness r0 and r1 of one azimuth are adjacent depth layers: the hardware's linear filter across depth does the
+    // roughness interpolation, one fetch per azimuth (2 instead of 4)
+    const at = (k: N): N => (texture3D as N)(tex, vec3(u, v, k.mul(2).add(wr).add(0.5).div(D))).level(0);
+    const T = mix(at(k0), at(k1), t);
     const [n0, n1, n2, n3] = fr.nv;
     const x = clamp(Rn.y, 0, 1);
     const up = (lo: number, hi: number): N => clamp(x.sub(lo).div(hi - lo), 0, 1);
