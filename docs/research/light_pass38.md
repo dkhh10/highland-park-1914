@@ -184,3 +184,68 @@ Checks:
 5. R111 flash far floor 0.55 (unchanged).
 6. The col37 point captures were not finished.
 7. The column fix is small. The real limit is texel density, and the 4096 atlas has no room.
+
+## 7. Cost cut (after the lead's review)
+
+The lead reran D171 with the order reversed (`p38_d171_rev`): L 13.59 against M 13.10 ms, L higher in 9 of 9 paired
+rounds. About +0.5 ms is real.
+
+### Attribution
+
+`uncapped_abc.sh 4`, 6 builds interleaved (`renders/dev/fe/d171/results/p38_attr/`). Mean of each run, ms, then the
+delta to M per round:
+
+| build | what | rounds 1-4 | delta to M, rounds 2-4 |
+|---|---|---|---|
+| M | main 946707c4 | 14.20 / 14.35 / 12.92 / 12.73 | - |
+| E | env tile only (45beb6a9) | 15.60 / 13.81 / 12.99 / 12.78 | -0.54 / +0.07 / +0.05 |
+| L | pass 38 (bbd89fe8) | 16.57 / 14.88 / 13.55 / 13.37 | +0.53 / +0.63 / +0.64 |
+| A | no floorReflTerm, probeTex still 73 blocks (p38var-a) | 16.45 / 13.32 / 13.49 / 14.04 | -1.03 / +0.57 / +1.31 |
+| B | no glassStraightNode (p38var-b) | 15.66 / 14.40 / 13.50 / 13.22 | +0.05 / +0.58 / +0.49 |
+| C | no table, probeTex 9 blocks, glass term on (p38var-c) | 13.54 / 13.08 / 13.00 / 12.84 | -1.27 / +0.08 / +0.11 |
+
+Round 1 ran hot for every build.
+- C, the only build without the larger probeTex, is level with main.
+- A, which drops the term but keeps the 73-block texture, still costs.
+- B, which drops the glass term, still costs.
+
+So the cost was the table packed into probeTex. Probe and haze fetches (the haze ray march reads probeTex several
+times per pixel) run against a 757 kB texture instead of 93 kB. The glass term costs nothing measurable.
+
+### Changes
+
+1. 9f2f823b: the table moves into its own 3D texture (12 x 27 x 64, 166 kB), one new binding on floor materials. The
+   binding works: no pipeline error, and the outputs are identical. probeTex is back to 9 blocks. The 4 fetches sit
+   behind a dynamic branch: floor fragment, N.V < 0.3, data present. The fetches use an explicit level 0.
+2. 1fb4da31: one fetch per azimuth. Roughness r0 and r1 are adjacent depth layers, so the hardware's depth filter does
+   the roughness interpolation (2 fetches instead of 4, exact). The glass map and alpha come from one fetch.
+
+### D171 after the cuts
+
+| run | M mean | L mean | delta per round | L mean - M mean |
+|---|---|---|---|---|
+| p38_cut (M vs 9f2f823b, 5 rounds) | 12.90 | 13.28 | +0.50 / +0.56 / +0.18 / +0.32 / +0.33 | +0.38 |
+| p38_cut2 (M vs 9f2f823b (K) vs 1fb4da31 (L), 5 rounds) | 13.03 | 14.05 (K 14.88) | L: +0.36 / +0.14 / +0.56 / +0.33 / +3.70 | +1.02 (rounds 1-4: +0.35) |
+
+- Round 5 of p38_cut2 was disturbed for K and L: load 7.8, K 19.7 ms, L 17.1 ms.
+- Without it: M 12.94, K 13.68, L 13.29 ms.
+- Medians of run medians: M 12.1, K 13.1, L 11.9.
+- Machine during the runs: thermal 0 at every start, load 2.6-7.8, free memory 64-3760 MB (106-331 MB at the start of
+  three M or L readings), swap 2048 MB.
+
+**Result:** the shipped head 1fb4da31 costs +0.35 ms mean against main (rounds 1-4 of p38_cut2; +0.38 in p38_cut for
+the 4-fetch version). It was +0.49 ms before the cut. L's mean is 13.29 ms, at or under 13.5. **The ≤ 0.2 ms delta
+target is not met.** What is left is the floor term itself on the mid and far floor (N.V < 0.3), which is a large
+share of the screen in these views.
+
+Outputs are unchanged: cmp37 bands identical to section 5, W02 glass 1.204, R001 1.061, R111 1.017. Pairs were
+therefore not regenerated.
+
+Checks on 1fb4da31:
+- typecheck: 0 errors.
+- vitest: 1066 passed, 5 skipped.
+- check:ui: 13/13, 0 console errors.
+- check:photo: everything passes except the known R108 stale reference.
+- tour hash: 5e1760b2…7e04, unchanged.
+- scorer `--skip-ui`: leakage 0 hits, 2 allowlisted.
+- First-view bytes: 4,522,398 (main 4,507,599).
