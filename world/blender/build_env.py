@@ -356,8 +356,9 @@ class MB:
                 continue
             self.face(pts, top if (k == "+z" and top) else mat)
 
-    def beam(self, p0, p1, w, h, mat, up=(0, 0, 1)):
-        """Box of cross-section w (side) x h (up) from p0 to p1."""
+    def beam(self, p0, p1, w, h, mat, up=(0, 0, 1), caps=True):
+        """Box of cross-section w (side) x h (up) from p0 to p1; caps=False leaves out the two end
+        faces (members whose ends are buried in another member, e.g. sash bars at curb and ridge)."""
         a = Vector(p1) - Vector(p0)
         L = a.length
         a.normalize()
@@ -373,8 +374,9 @@ class MB:
         b, e = c
         # (s, u, a) is left-handed, so these windings face outward (fixed 2026-12-09: before,
         # every beam was wound inward; winding_selftest() guards it)
-        self.face([b[0], b[1], b[2], b[3]], mat)
-        self.face([e[3], e[2], e[1], e[0]], mat)
+        if caps:
+            self.face([b[0], b[1], b[2], b[3]], mat)
+            self.face([e[3], e[2], e[1], e[0]], mat)
         for i in range(4):
             j = (i + 1) % 4
             self.face([e[i], e[j], b[j], b[i]], mat)
@@ -1957,23 +1959,24 @@ def sawtooth_tile(lod):
     off = -nrm * 0.1
     top = Vector((0, gt, zt)) + off
     bot = Vector((0, gb, zb)) + off
-    if lod < 2:
-        # sash bars (T-bars at the pane width) and transoms; lod1 keeps every 4th bar
-        step = PANE_W if lod == 0 else PANE_W * 4
-        nm = int(round(W / step))
+    if lod > 0:
+        sawtooth_tile_far(mb, lod, W, nrm, gb, zb, gt, zt, S, K)
+    else:
+        # lod0: sash bars (T-bars at the pane width) and transoms (lod1 and lod2: sawtooth_tile_far)
+        nm = int(round(W / PANE_W))
         for k in range(nm):
             x = k * W / nm
-            mb.beam(bot + Vector((x, 0, 0)), top + Vector((x, 0, 0)), 0.1 if lod == 0 else 0.18, 0.15, K, up=tuple(nrm))
+            mb.beam(bot + Vector((x, 0, 0)), top + Vector((x, 0, 0)), 0.1, 0.15, K, up=tuple(nrm))
         slope = (top - bot).length
-        nt = max(1, int(round(slope / PANE_H))) if lod == 0 else 2
+        nt = max(1, int(round(slope / PANE_H)))
         for k in range(1, nt):
             p = bot + (top - bot) * (k / nt)
             mb.beam(p, p + Vector((W, 0, 0)), 0.08, 0.12, K, up=tuple(nrm))
         # tooth frames (dressing_se.json dimensions.sawtoothFrame): 6-in I rafter under the deck,
         # 5-in I glazing post, double-angle bottom chord at the valley line and a Warren web of
         # light angles between chord and rafter (the lattice of R108); every FRAME_STEP along the
-        # ridge at lod0, one per tile at lod1 (rafter, post, chord only)
-        xs = [k * FRAME_STEP for k in range(int(round(W / FRAME_STEP)))] if lod == 0 else [0.0]
+        # ridge
+        xs = [k * FRAME_STEP for k in range(int(round(W / FRAME_STEP)))]
         zc = VALLEY - 0.15                                   # bottom chord centre line
         yr0, yr1 = 0.3, RIDGE_Y                              # rafter ends
         zr = lambda y: VALLEY - 0.1 + (RIDGE_Z - 0.2 - (VALLEY - 0.1)) * (y - yr0) / (yr1 - yr0) - FR_RAFTER_D / 2
@@ -1999,6 +2002,69 @@ def sawtooth_tile(lod):
                 z = z0 + (z1 - z0) * t
                 mb.box(0, W, y - FR_PURLIN_F / 2, y + FR_PURLIN_F / 2, z - FR_PURLIN_D, z - 0.01, S)
     return mb
+
+
+# Sash and frame of the sawtooth tile at lod1 and lod2 (environment pass sawtooth-lod,
+# docs/research/env_sawtooth_lod.md). Seen along the ridge, the glazing is a grazing strip, and
+# lod0's 12 sash bars per tile (fins 0.15 ft deep every 20 in), its transoms and the posts and
+# bottom chords of its two frames hide it. Up to this pass lod1 kept every 4th bar and one frame
+# and lod2 no member at all, so both drew glazing where lod0 is opaque (light pass 37: 332 px at
+# R004). Now lod1 has lod0's members at lod0's positions and sections (bars, transoms, both frames'
+# rafter, post, bottom chord and Warren web; the purlins, which hide only deck, are left out), and
+# lod2 thins sash and frame by 2 with every section doubled in both directions (no rafter; it
+# hides only deck): a comb of fins of
+# depth d every s hides min(1, d/s * cot(grazing angle)) + w/s of the glass, which depends only on
+# d/s and w/s, so the open fraction at every view angle stays lod0's (1 / 2 of the members, 2x the
+# section). Sash members have no end faces at either LOD (their ends sit in the curb and the ridge
+# member); lod0 is unchanged.
+FAR_THIN = {1: 1, 2: 2}
+
+
+def sawtooth_tile_far(mb, lod, W, nrm, gb, zb, gt, zt, S, K):
+    kk = FAR_THIN[lod]
+    # sash bars: lod0's 0.1 x 0.15 ft section with its inner face 0.025 ft behind the glass
+    nm = int(round(W / PANE_W))
+    bw, bd, gap = 0.1 * kk, 0.15 * kk, 0.1 - 0.15 / 2
+    off = -nrm * (gap + bd / 2)
+    top = Vector((0, gt, zt)) + off
+    bot = Vector((0, gb, zb)) + off
+    for k in range(0, nm, kk):
+        x = k * W / nm
+        mb.beam(bot + Vector((x, 0, 0)), top + Vector((x, 0, 0)), bw, bd, K, up=tuple(nrm), caps=False)
+    # transoms: lod0's 0.08 x 0.12 ft section, same 0.04 ft gap behind the glass, on lod0's
+    # transom lines (every kk-th), so build_env.lightmap_transfer maps each onto a lod0 transom
+    # (a lod2 transom between two lod0 ones took a line in UV: check_lod_uv2 failed)
+    nt0 = max(1, int(round((Vector((0, gt, zt)) - Vector((0, gb, zb))).length / PANE_H)))
+    tw, td = 0.08 * kk, 0.12 * kk
+    offt = -nrm * ((0.1 - 0.12 / 2) + td / 2)
+    tb, tt = Vector((0, gb, zb)) + offt, Vector((0, gt, zt)) + offt
+    for k in range(kk, nt0, kk):
+        p = tb + (tt - tb) * (k / nt0)
+        mb.beam(p, p + Vector((W, 0, 0)), tw, td, K, up=tuple(nrm), caps=False)
+    # frames: lod1 at lod0's positions (every FRAME_STEP), plain boxes of the I-section envelope;
+    # lod2 one frame per tile, post, bottom chord and web at twice the section, no rafter
+    nf = int(round(W / FRAME_STEP))
+    xs = [k * FRAME_STEP for k in range(0, nf, kk)]
+    zc = VALLEY - 0.15
+    yr0, yr1 = 0.3, RIDGE_Y
+    zr = lambda y: VALLEY - 0.1 + (RIDGE_Z - 0.2 - (VALLEY - 0.1)) * (y - yr0) / (yr1 - yr0) - FR_RAFTER_D / 2
+    for x in xs:
+        if lod == 1:
+            mb.beam((x, yr0, VALLEY - 0.1 - FR_RAFTER_D / 2), (x, yr1, RIDGE_Z - 0.2 - FR_RAFTER_D / 2), FR_RAFTER_F, FR_RAFTER_D, S)
+        # the post's glass-side face and the chord's top face stay where lod0 has them
+        po = 0.25 - FR_POST_D / 2 + kk * FR_POST_D / 2
+        mb.beam(Vector((x, gb, zb)) - nrm * po, Vector((x, gt, zt)) - nrm * po, kk * FR_POST_F, kk * FR_POST_D, S, up=tuple(nrm))
+        zck = zc + FR_CHORD / 2 - kk * FR_CHORD / 2
+        mb.beam((x, 0.6, zck), (x, gb - 0.2, zck), kk * FR_CHORD, kk * FR_CHORD, S)
+        # Warren web at lod0's panel points (its last diagonal rises from the chord end just inside
+        # the glazing foot, so it is in the sight line of the glazing strip seen along the ridge)
+        n = 4
+        ya = [0.6 + (gb - 0.8) * k / n for k in range(n + 1)]
+        for k in range(n):
+            lo_y = ya[k] if k % 2 == 0 else ya[k + 1]
+            hi_y = ya[k + 1] if k % 2 == 0 else ya[k]
+            hy = min(max(hi_y, yr0 + 0.5), yr1 - 0.5)
+            mb.beam((x, lo_y, zc + FR_CHORD / 2), (x, hy, zr(hy) - FR_RAFTER_D / 2), kk * FR_WEB, kk * FR_WEB, S, caps=lod == 1)
 
 
 def ibeam(mb, p0, p1, flange, depth, mat, lod, up=(0, 0, 1)):
