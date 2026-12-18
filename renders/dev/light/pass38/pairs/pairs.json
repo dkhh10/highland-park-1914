@@ -1,0 +1,92 @@
+{
+ "R001": {
+  "meanGreyMain": 0.2925,
+  "meanGreyNew": 0.2968,
+  "changedShare": 0.0586
+ },
+ "R002": {
+  "meanGreyMain": 0.1257,
+  "meanGreyNew": 0.1268,
+  "changedShare": 0.0163
+ },
+ "R003": {
+  "meanGreyMain": 0.1099,
+  "meanGreyNew": 0.1097,
+  "changedShare": 0.001
+ },
+ "R004": {
+  "meanGreyMain": 0.1565,
+  "meanGreyNew": 0.1571,
+  "changedShare": 0.0087
+ },
+ "R108": {
+  "meanGreyMain": 0.1512,
+  "meanGreyNew": 0.1518,
+  "changedShare": 0.0037
+ },
+ "R110": {
+  "meanGreyMain": 0.1605,
+  "meanGreyNew": 0.1622,
+  "changedShare": 0.0313
+ },
+ "R111": {
+  "meanGreyMain": 0.1387,
+  "meanGreyNew": 0.1396,
+  "changedShare": 0.0056
+ },
+ "R112": {
+  "meanGreyMain": 0.1198,
+  "meanGreyNew": 0.1198,
+  "changedShare": 0.0046
+ },
+ "tarp_R001": {
+  "meanGreyMain": 0.2746,
+  "meanGreyNew": 0.2748,
+  "changedShare": 0.0161
+ },
+ "ceiling_R004": {
+  "meanGreyMain": 0.1958,
+  "meanGreyNew": 0.1955,
+  "changedShare": 0.0123
+ },
+ "farwall_R004": {
+  "meanGreyMain": 0.2003,
+  "meanGreyNew": 0.2021,
+  "changedShare": 0.02
+ },
+ "ceiling_R111": {
+  "meanGreyMain": 0.0818,
+  "meanGreyNew": 0.0818,
+  "changedShare": 0.0008
+ },
+ "ceiling_R001": {
+  "meanGreyMain": 0.3121,
+  "meanGreyNew": 0.3135,
+  "changedShare": 0.0208
+ },
+ "nearfloor_R111": {
+  "meanGreyMain": 0.1709,
+  "meanGreyNew": 0.1712,
+  "changedShare": 0.0012
+ },
+ "nearfloor_R001": {
+  "meanGreyMain": 0.3168,
+  "meanGreyNew": 0.3237,
+  "changedShare": 0.108
+ },
+ "sash_walk": {
+  "meanGreyMain": 0.0007,
+  "meanGreyNew": 0.0007,
+  "changedShare": 0.0
+ },
+ "sash_walk_s": {
+  "meanGreyMain": 0.0086,
+  "meanGreyNew": 0.0086,
+  "changedShare": 0.0
+ },
+ "pier_e": {
+  "meanGreyMain": 0.0001,
+  "meanGreyNew": 0.0001,
+  "changedShare": 0.0
+ }
+}
