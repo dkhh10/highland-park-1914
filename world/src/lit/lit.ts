@@ -2135,27 +2135,45 @@ export class Lighting {
         // share of sum_i w_i east of the line: [0, s_g] when the ray runs west, [s_g, 1] when it runs east
         const wEast = select(rx.lessThan(0), float(1).sub(eG), eG.sub(eT)).div(float(1).sub(eT));
         Lin = Lin.mul(wEast);
-        const Zl = HAZE_FAR.levels_ft;
-        const lv = (vals: N[], zft: N): N => {
-          let v: N = vals[0];
-          for (let k = 0; k + 1 < Zl.length; k++) v = mix(v, vals[k + 1], clamp(zft.sub(Zl[k]).div(Zl[k + 1] - Zl[k]), 0, 1));
-          return v;
+        // The regions' sum is taken per vertex (a varying; frame time, D171: per fragment it cost 0.7-2 ms on the
+        // high tier). It is piecewise linear in the end point, so interpolation across a triangle errs only where the
+        // triangle straddles a slab edge.
+        const regionSum = (): N => {
+          const pv = positionWorld;
+          const rv = pv.sub(c);
+          const dv = length(rv);
+          const vv = rv.div(max(dv, 1e-4));
+          let tv: N = float(0);
+          for (let i = 0; i < n; i++) tv = tv.add(sigma(c.y.add(rv.y.mul((i + 0.5) / n))));
+          const tauV = max(tv.mul(dv.div(n)), 1e-5);
+          const rxv = rv.x.div(FT);
+          const rxs = select(rxv.lessThan(0), min(rxv, -1e-6), max(rxv, 1e-6));
+          const sAtV = (X: number): N => float(X).sub(cx).div(rxs);
+          const Zl = HAZE_FAR.levels_ft;
+          const lv = (vals: N[], zft: N): N => {
+            let v: N = vals[0];
+            for (let k = 0; k + 1 < Zl.length; k++) v = mix(v, vals[k + 1], clamp(zft.sub(Zl[k]).div(Zl[k + 1] - Zl[k]), 0, 1));
+            return v;
+          };
+          const G0 = float(hz.anisotropy_g);
+          let acc: N = vec3(0);
+          for (const rg of HAZE_FAR.regions) {
+            const sa = sAtV(rg.X_ft[0]), sb = sAtV(rg.X_ft[1]);
+            const lo = clamp(min(sa, sb), 0, 1), hi = clamp(max(sa, sb), 0, 1);
+            const sm = lo.add(hi).mul(0.5);
+            const ym = c.y.add(rv.y.mul(sm));
+            const zft = ym.div(FT);
+            const c0 = lv(rg.c0.map((v) => vec3(...v)), zft);
+            const lum = rg.c0.map((v) => REC709_W[0] * v[0] + REC709_W[1] * v[1] + REC709_W[2] * v[2]);
+            const gsL = rg.bUp.map((b, k) => Math.min(b / Math.max(3 * lum[k], 1e-6), HAZE_GS_MAX));
+            const G = lv(gsL.map((g) => float(g)), zft).mul(G0);
+            const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(vv.y.mul(G).mul(2)), 1e-4), 1.5));
+            const amt = sigma(ym).mul(hz.singleScatterAlbedo).mul(max(hi.sub(lo), 0).mul(dv)).mul(exp(tauV.mul(sm).negate()));
+            acc = acc.add(c0.mul(hg.mul(amt)));
+          }
+          return acc;
         };
-        const G0 = float(hz.anisotropy_g);
-        for (const rg of HAZE_FAR.regions) {
-          const sa = sAt(rg.X_ft[0]), sb = sAt(rg.X_ft[1]);
-          const lo = clamp(min(sa, sb), 0, 1), hi = clamp(max(sa, sb), 0, 1);
-          const sm = lo.add(hi).mul(0.5);
-          const ym = c.y.add(ray.y.mul(sm));
-          const zft = ym.div(FT);
-          const c0 = lv(rg.c0.map((v) => vec3(...v)), zft);
-          const lum = rg.c0.map((v) => REC709_W[0] * v[0] + REC709_W[1] * v[1] + REC709_W[2] * v[2]);
-          const gsL = rg.bUp.map((b, k) => Math.min(b / Math.max(3 * lum[k], 1e-6), HAZE_GS_MAX));
-          const G = lv(gsL.map((g) => float(g)), zft).mul(G0);
-          const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(view.y.mul(G).mul(2)), 1e-4), 1.5));
-          const amt = sigma(ym).mul(hz.singleScatterAlbedo).mul(max(hi.sub(lo), 0).mul(d)).mul(exp(tauS.mul(sm).negate()));
-          Lin = Lin.add(c0.mul(hg.mul(amt)));
-        }
+        Lin = Lin.add(vertexStage(regionSum()));
       }
       const T = exp(tau.negate());
       const f = float(1).sub(T);
