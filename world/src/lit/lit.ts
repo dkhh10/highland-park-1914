@@ -2173,7 +2173,17 @@ export class Lighting {
           }
           return acc;
         };
-        Lin = Lin.add(vertexStage(regionSum()));
+        // Zero unless the ray reaches west of the line, which needs the vertex or the camera west of it: the branch is
+        // coherent per object, so the vertices of everything east of the line (nearly all of the scene from the south-
+        // east block) skip the sum.
+        const gated = Fn(() => {
+          const acc = vec3(0).toVar();
+          If(min(positionWorld.x, c.x).div(FT).lessThan(HAZE_FAR.gridFrom_ft), () => {
+            acc.assign(regionSum());
+          });
+          return acc;
+        })();
+        Lin = Lin.add(vertexStage(gated));
       }
       const T = exp(tau.negate());
       const f = float(1).sub(T);
