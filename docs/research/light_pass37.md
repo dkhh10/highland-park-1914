@@ -136,7 +136,7 @@ the lamp is less bright. pier_e close-up: smoother tone, the same grime decals, 
   median of run means A 12.57 ms, B 12.75 ms (limit 13.5). Median of run medians: 11.25 vs 11.55 ms. R110 draws 566 and
   triangles 1,859,030 on both. Machine during the run: thermal 0 at every start, load 3.6-6.2, free memory 89-324 MB,
   swap 2.3 GB, none of my other jobs running.
-- **check:photo FAIL, a regression beyond R108's known stale reference.** Curve 20/20. Fixed points: R001 `whitewash`
+- **check:photo (before section 8's re-render of the references): FAIL, a regression beyond R108's known stale reference.** Curve 20/20. Fixed points: R001 `whitewash`
   0.582 (main 1.059) and R004 `column_near` 1.318 (main 1.012). Both are `env.shop.column` faces with 8-16 % coverage in
   the probe window. Bisection with `--skip-build` on prepared dists: main and the shader-only dist (`dist_b1`, old bakes)
   both give 1.059 / 1.012. The branch instance atlas encoded without the range weight (`enc_rnone`) gives 0.526 / 1.264.
@@ -149,3 +149,28 @@ the lamp is less bright. pier_e close-up: smoother tone, the same grime decals, 
   image edge to judge (3x3 px box RT/PT 7.5 main vs 4.3 branch, 7x7 1.36 vs 0.79 at R001). Not fixed; left to the lead
   (revert `assets/light/shop_se.inst.lm*.webp` and the lightmap JSON's inst record, or accept with a PT of the two
   columns).
+
+## 8. Follow-up: the check:photo column points
+
+The check:photo references (Blender baked previews) read the bake's atlases. Light pass 35e re-rendered them on its
+bake (7189caab); I had not done so for this re-bake. Re-rendered as 35e did (`light_pass.py --preview --only R001,R108`
+and `R003,R004`, one process each, peak 4.6 and 3.9 GB). The preview needs `build/light/shop_se.{floor,shell}.lm.png`,
+which this worktree did not have, so I rebuilt them from the shipped webps. Control: the floor (bottom third) mean of
+the new R001 / R004 references against the committed ones is 50.48 / 56.30 vs 50.55 / 56.43. check:photo after the
+re-render: R001 `whitewash` 1.02, R004 `column_near` 1.013. All fixed points pass except R108's known stale reference.
+Curve 20/20, 37 points ok. So the references were stale, not the bake.
+
+Outlier texels (`firefly37.py`, raw instance bake; a texel above K x the median of its same-surface neighbours; real
+light edges count too, so this is an upper bound for fireflies):
+
+| K | all texels | share of light | column texels | share of column light |
+|---|---|---|---|---|
+| 3 | 8.4 % | 6.3 % | 6.8 % | 2.5 % |
+| 5 | 5.6 % | 5.0 % | 4.5 % | 1.3 % |
+| 10 | 4.0 % | 4.1 % | 3.2 % | 0.7 % |
+
+Single samples do not dominate the column light on the whole. I did not test a lower clamp or firefly rejection, since
+the check passes with the current bake.
+
+Checks after the follow-up: vitest 1065 passed, 4 skipped. Scorer `--skip-ui`: check 1 82.4, check 3 99.7, check 7 100,
+leakage 0 hits and 2 allowlisted. No shader change, so no new D171 run.

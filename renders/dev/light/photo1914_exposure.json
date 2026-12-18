@@ -9,7 +9,7 @@
   "medium": "photographicPrint",
   "rule": "shadowThreshold",
   "key": 2e-06,
-  "exposureScale": 8755.1897,
+  "exposureScale": 7291.6881,
   "fit": {
    "dHi": 1.7519,
    "lp": 1.7519
@@ -27,8 +27,8 @@
   "key": 0.079952,
   "exposureScale": 70.7282,
   "fit": {
-   "dHi": 1.1623,
-   "lp": 1.1623
+   "dHi": 1.1608,
+   "lp": 1.1608
   }
  },
  "colour_R004": {
@@ -40,8 +40,8 @@
  "R004": {
   "medium": "halftonePage",
   "rule": "shadowThreshold",
-  "key": 7e-06,
-  "exposureScale": 2454.1435,
+  "key": 8e-06,
+  "exposureScale": 2361.716,
   "fit": {
    "dHi": 1.7519,
    "lp": 1.7519
