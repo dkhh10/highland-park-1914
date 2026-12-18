@@ -1,0 +1,135 @@
+# Light pass 37: ceiling, mid floor, east pier, bg noise
+
+Branch `light-pass37` from main c1484f56. The only reference is the path trace (PT) with the corrected haze box (D185):
+`build/p37/pt_main`, R111, R004, R001 and W02 at 128 spp, 640 px, `P36_NOFLOW=1`. Scripts are in
+`renders/dev/light/pass37/scripts/`. The machine had two Cycles bakes running for most of the pass. The loads are given
+where they matter.
+
+## Summary
+
+| item | cause | fix | before -> after |
+|---|---|---|---|
+| 1 ceiling 0.55-0.68 | **Mostly a measurement error.** The sawtooth glazing (`mat.env.glass_wired`) carries 47 %, 69 % and 70 % of the PT ceiling-band light in R111, R001 and W02. The runtime colour capture clips it: 89-93 % of glass pixels are at byte >= 254, which caps it at scene-linear 0.028-0.030. Unclipped, the glazing is 1.11 / 1.21 / 1.59 of the PT. The lightmapped roof (`steel_roof_light`) has baked L 0.90-1.05 and albedo 0.98-1.00 of the PT. A smaller real error: glassView's far-side E/pi is 0.43 against the PT's 0.365 (1.18x), because a sawtooth pane's lower hemisphere was given ground radiance 0.12 instead of the neighbouring tooth's roof | (a) `cmp37.py` rebuilds the clipped glass from two extra captures (diag glassScale 1/16 and 1/32): term = 32 (G16 - G32) where the two differ by more than 1.5/255. (b) `glassView.ts` / `glassViewNode.ts`: for sawtooth panes, the below-horizon term is `exterior` (0.02), not `groundRadiance` | ceiling, day, cmp34 method (clipped) main 0.68 / 1.12 / 0.55 / 0.63 (R111 / R004 / R001 / W02). With glass rebuilt: main 1.08 / 1.76 / 1.20 / 1.44 -> branch 1.05 / 1.71 / 1.14 / 1.36. Pane E/pi 0.426 -> 0.393 (PT 0.365) |
+| 2 mid floor 0.77-0.82 | not resolved. Excluded: baked L (0.97-1.02 of PT in every band), albedo (1.04-1.12), haze (the no-haze PT changes floor glossy by only 3-7 %). The PT floor light is 69-85 % glossy. The runtime probe specular is 0.62-0.78 of PT glossy on the mid and far bands of R111, R001 and W02, and 0.99-1.37 on R004. The error depends on the view direction (east-looking views are low, the west-looking R004 is high) and on the probe cell (0.57-2.01 across 20 ft cells) | the probe lookup direction now uses the GGX dominant direction (Lagarde & de Rousiers 2014) instead of mix(R, N, alpha). A numerical BRDF integral shows the old lerp is 5-22 deg too close to the normal at grazing view. This changed only R004 | floor mid main -> branch: R111 0.73 -> 0.73, R001 0.82 -> 0.82, W02 0.80 -> 0.79, R004 1.14 -> 1.01. Far: R004 0.86 -> 0.75 |
+| 3 east pier above 3 m 1.47-1.86 | the bake's Gaussian filter averages the bright top texel into texels 10-40x darker (pass 36). The rest of the excess is bilinear reads of 0.33 m texels | range weight in `surface_weights_blur`: exp(-0.5 (ln G_j - ln G_i)^2 / 0.5^2), where G is the plain-filtered luminance. Instance atlas re-baked at 1024 spp (was 256). A bug in my first version (the coefficient `k` was overwritten by the loop variable, so the range weight had no effect) was found and fixed before the shipped encode | pier_e RT/PT at 3.12 / 3.38 / 3.62 m: 1.49 / 1.87 / 1.88 -> 1.07 / 1.35 / 1.60. 0.12-2.88 m: 0.36-1.86 -> 0.61-1.14. pier_s 0.77 / 0.74 / 1.13 / 1.36 -> 0.88 / 0.89 / 0.98 / 1.55 |
+| 4 bg noise | sigma 1.2 at 96 spp | bg at 288 spp, filter sigma 2.4, range 0.5, now surface-aware (POSITION, NORMAL, island footprints) | EXR sigma (noise35e method) 0.042 (prediction 0.050). Shipped webp, neighbour residual: 0.086 -> 0.075 |
+
+## 1. Ceiling
+
+`split37.py` (ceiling band by material, glass rebuilt), main -> branch:
+
+| view | glass share of PT | glass RT/PT | steel_roof_light RT/PT (L, albedo) |
+|---|---|---|---|
+| R111 | 0.47 | 1.11 -> 1.03 | 1.02 (L 1.05, alb 0.99) |
+| R001 | 0.69 | 1.21 -> 1.12 | 1.13 -> 1.12 (L 0.95, alb 1.00) |
+| W02 | 0.70 | 1.59 -> 1.48 | 0.96 -> 0.94 (L 0.90, alb 0.98) |
+
+W02 is still above 1.15. The per-pane E/pi model now agrees with the PT within 8 %. The rest is pane placement and edge
+pixels, not determined. R004's ceiling (1.71) and far wall (1.90) come from a geometry defect: in 332 PT-resolution
+pixels, 22-191 m away, the runtime draws glazing where the PT shows the sawtooth roof. With diag `envLod 0` this drops
+to 13 px. `env.shop.sawtooth_tile` lod1/lod2 show glazing where lod0 has opaque roof. That is environment geometry; I
+report it and did not fix it.
+
+The far-wall band also contains glazing (windows). With the glass rebuilt it reads 1.06 / 1.90 / 1.16 / 1.27 (branch)
+against 0.96 / 0.96 / 0.85 / 1.02 without the rebuild.
+
+## 2. Mid floor
+
+`spec37.py` (runtime probe specular as drawn = bare_f0 - bare_f0_nospec, and unoccluded with diag specOcc 0, against PT
+Glossy x Glossy Color; no-haze PT in `build/p37/pt_nohaze`):
+
+| view band | main spec/PTgloss | unoccluded | spec occlusion | branch spec/PTgloss | no-haze/haze PT glossy |
+|---|---|---|---|---|---|
+| R111 mid | 0.66 | 0.76 | 0.87 | 0.66 | 1.05 |
+| R111 far | 0.64 | 0.76 | 0.85 | 0.64 | 1.07 |
+| R001 mid | 0.76 | 0.78 | 0.97 | 0.76 | 1.04 |
+| R001 far | 0.63 | 0.70 | 0.90 | 0.62 | 1.06 |
+| W02 mid | 0.74 | 0.82 | 0.90 | 0.73 | 1.05 |
+| W02 far | 0.71 | 0.87 | 0.82 | 0.69 | 1.06 |
+| R004 mid | 1.37 | 1.58 | 0.87 | 0.99 | 1.00 |
+| R004 far | 0.72 | 0.82 | 0.88 | 0.54 | 1.04 |
+
+The haze hypothesis is ruled out: the PT floor glossy changes 3-7 % without haze. Per 20 ft probe cell
+(`scratchpad cell.py`, unoccluded), the ratio runs from 0.57 to 2.01. Cells near the camera range from 0.68 to 2.01.
+Cells beyond 10 m in the east-looking views are 0.63-0.83. So the error is directional and spatial in the probe
+radiance (SH L2 band limit near the horizon, or the 20 ft probe spacing), not a single factor. The specular occlusion
+(baked L / probe E) removes another 3-18 %. Removing it would raise R004 too. Not changed. Next step: path-trace a
+radiance panorama at two probe positions and compare it with the SH reconstruction in the directions the floor's
+mid-band lobes sample.
+
+## 3. East pier
+
+`pierprof.py` on `cams/pier_e.json` and `pier_s.json` (PT without haze, `build/p37/pt_pier`), runtime lmdiag captures
+`build/p37/pier_main`, `pier_b2`:
+
+| z (m) | PT E/pi | main RT/PT | branch RT/PT |
+|---|---|---|---|
+| 0.38 | 1.30e-4 | 0.54 | 0.88 |
+| 0.88 | 1.47e-4 | 1.86 | 0.97 |
+| 1.62 | 1.98e-4 | 0.74 | 1.13 |
+| 2.62 | 4.17e-4 | 0.84 | 1.00 |
+| 3.12 | 8.02e-4 | 1.49 | 1.07 |
+| 3.38 | 1.43e-3 | 1.87 | 1.35 |
+| 3.62 | 3.23e-3 | 1.88 | 1.60 |
+| 3.88 | 1.19e-2 | 1.01 | 0.95 |
+
+The low part improved mainly from the 4x samples. The top two texel rows stay high: pass 36's model gives 1.51 at
+3.62 m from bilinear interpolation alone, which no filter can remove. The remaining fix is texel density on the wall
+bays' piers. Seams and the tarp: the sash_walk crop shows the pier smoother (main has dark blotches on the pier face),
+with no new seam at the pier's face split or the sill. The tarp_R001 crop changed 10.6 % of pixels, mean grey 0.271 ->
+0.275, and I see no new mottling.
+
+Instance atlas noise (`noiseall37.py`, whole shipped webp, this includes real gradients): 0.153 -> 0.139.
+
+## 4. bg noise
+
+`noise35e.py`: raw 0.523 at 288 spp; after the filter (EXR) 0.0418, against the 0.050 target. `noisemap.py` on the
+shipped webp: 0.086 -> 0.075. The noisiest placements are still the racks (rack_flywheel 0.21-0.24, rack_stock
+0.19-0.21, pile_castings 0.20-0.23; about 4.5 % of texels). The webp figure stays higher than the EXR because of 8-bit
+quantisation of dark texels plus real gradients. Mipmaps for the bg atlas (lit.ts line 963): not added. The atlas
+gutters are 2 texels wide, so from mip 2 neighbouring placements' light mixes, and the far bg props sample high mips.
+The EXR noise already meets 0.05. No sampler change, so no D171 run is needed for this item.
+
+Bake times: inst DIFFUSE 1024 spp 3059 s (peak 6.6 GB). bg DIFFUSE 288 spp 3550 s, AO 846 s, POSITION/NORMAL 516 s +
+524 s (both bakes ran at the same time). Peak memory stayed below 8 GB.
+
+## 5. Bands, all four views (cmp37, glass rebuilt, fully covered pixels; day / flash where the view has flash)
+
+| view | floor near | floor mid | floor far | far wall | ceiling |
+|---|---|---|---|---|---|
+| R111 main | 0.90 / 0.94 | 0.73 / 0.93 | 0.72 / 0.56 | 1.06 / 1.22 | 1.08 / 2.42 |
+| R111 37 | 0.91 / 0.94 | 0.73 / 0.93 | 0.72 / 0.54 | 1.05 / 1.23 | 1.05 / 2.44 |
+| R004 main | 1.11 | 1.14 | 0.86 | 1.97 | 1.76 |
+| R004 37 | 1.01 | 1.01 | 0.75 | 1.90 | 1.71 |
+| R001 main | 1.09 | 0.82 | 0.70 | 1.19 | 1.20 |
+| R001 37 | 1.10 | 0.82 | 0.69 | 1.16 | 1.14 |
+| W02 main | 0.84 | 0.80 | 0.79 | 1.29 | 1.44 |
+| W02 37 | 0.85 | 0.79 | 0.77 | 1.27 | 1.36 |
+
+Totals (day + flash) for R111: floor 0.93 / 0.77 / 0.72, far wall 1.06, ceiling 1.10. Only R111 has flash. R004 far
+wall and ceiling include the LOD glazing defect.
+
+## 6. Plates and crops (build/p37/pairs/, main left, 37 right)
+
+Mean grey main -> 37 and share of pixels changed > 0.02: R001 0.290 -> 0.292 (5.5 %), R002 0.0 %, R003 0.0 %, R004
+0.156 -> 0.157 (6.4 %), R108 0.1 %, R110 1.5 %, R111 0.2 %, R112 0.2 %. Crops: ceiling_R004 11.9 %, ceiling_R111
+0.5 %, ceiling_R001 16.2 %, farwall_R004 7.0 %, tarp_R001 10.6 %, nearfloor_R111 0.0 %, nearfloor_R001 1.1 %,
+sash_walk 26.3 %, sash_walk_s 35.3 % (0.175 -> 0.193), pier_e 38.3 %.
+
+What I saw: R004 at reduced size looked darker on the right to my eye. Band means say otherwise: top 0.158 -> 0.161,
+middle 0.185 -> 0.187, bottom 0.126 -> 0.122. The near floor is 3 % darker; the rest is the same. ceiling_R001 and
+tarp_R001 look the same at a glance; the tarp shows no new texture. sash_walk: the main pier face has large dark
+blotches (texel noise through the filter), the branch pier face is even with fine variation, and the pier's top under
+the lamp is less bright. pier_e close-up: smoother tone, the same grime decals, no seam added. The colour-mode crops
+(sash_walk, pier_e) came out nearly black on both trees at the fixed colour exposure, so the pairs use photo1914 mode.
+
+## 7. First-view bytes and checks
+
+- First-view bytes (fv_bytes.ts, 50 Mbit): main 4,507,874, branch 4,507,599 (reference 4,507,872). Low atlases: inst
+  890,548 -> 889,808 B, bg 292,782 -> 319,004 B. Full atlases: inst 8,072,222 -> 7,775,516 B, bg 2,564,698 ->
+  2,780,310 B.
+- typecheck rc 0. vitest 98 files, 1065 passed, 4 skipped. check:ui 13/13, 0 console errors. tour_hash 5e1760b2...7e04
+  unchanged. `scorer/run.ts --skip-ui`: check 1 82.4 PASS, check 3 99.7 PASS, check 7 100 PASS, leakage 0 hits and 2
+  allowlisted hits. The two "748" digests in `assets/light/shop_se.lightmap.json` are main's (asset .glb hashes,
+  unchanged by the re-bake): no stale entry and no new hit.
+- check:photo and D171: see the final report of this pass.
