@@ -1141,8 +1141,8 @@
       },
       "triangles": [
         1776594,
-        851330,
-        250584
+        1004798,
+        338280
       ],
       "textures": [],
       "state": "AB",
@@ -1166,7 +1166,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1310668
+      "bytes": 1323084
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -2034,8 +2034,8 @@
       },
       "triangles": [
         542,
-        146,
-        62
+        342,
+        174
       ],
       "textures": [],
       "state": "AB",
@@ -2052,8 +2052,8 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)",
       "instances": 783,
-      "bytes": 41084,
-      "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block). Roof frames every 10 ft (lod0: 2 frames, lod1: 1): 6-in I rafter, 5-in I glazing post, 3-in double-angle bottom chord just under the valley, 4-panel Warren web of 2 1/2-in angles (lod0), four 5-in channel purlins (lod0); member sizes estimated (world/layout/dressing_se.json dimensions.sawtoothFrame, after R108, R006, R109). lod2 is the deck, glazing and one rafter.",
+      "bytes": 53536,
+      "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block). Roof frames every 10 ft (lod0: 2 frames, lod1: 1): 6-in I rafter, 5-in I glazing post, 3-in double-angle bottom chord just under the valley, 4-panel Warren web of 2 1/2-in angles (lod0), four 5-in channel purlins (lod0); member sizes estimated (world/layout/dressing_se.json dimensions.sawtoothFrame, after R108, R006, R109). Lower LODs keep the glazed and opaque areas of lod0 (environment pass sawtooth-lod, docs/research/env_sawtooth_lod.md): lod1 has every sash bar and transom and both frames (rafter, post, chord and web as plain boxes; no purlins); lod2 has every 2nd bar, one transom and one frame without rafter (post, chord, web), each at twice the section, which keeps lod0's open fraction of the glazing at every view angle. Sash members at lod1 and lod2 have no end faces.",
       "lightmapUV2": {
         "atlasPx": 80,
         "islands": 233,
@@ -2065,7 +2065,7 @@
         "sharedTexelFaces": 32,
         "pass": true
       },
-      "lodNote": "lod2 is 11 % of lod0 (62 of 542 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "lodNote": "lod2 is 32 % of lod0 (174 of 542 triangles): lod2 keeps a coverage-equivalent sash and frame (every 2nd member at twice the section): at grazing view along the ridge the bars of lod0 hide the glazing strip, and a lod2 without them drew glazing where lod0 is opaque (light pass 37, R004: 332 px). The deck, glazing and boxes alone are 62 triangles."
     },
     {
       "id": "env.shop.screen_canvas.20ft",
