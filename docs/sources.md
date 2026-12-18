@@ -1818,6 +1818,34 @@ Report: `docs/research/air_and_lamps.md` (D162 ruling 3). Scripts:
   page break). No length of the over-exposure period and no latitude ratio given. Confidence:
   medium-high (OCR, form only).
 
+## Added by machinery pass mach-stacks (2026-12-18): variety of the flywheel stacks on the section 4 racks
+
+No new source. QA round 18 (N10, machinery item 2) named the stacks on `bg.flywheel_racks.01` and `.02`
+as a tell at R004, W06 and W08: every stack the same height, alignment and tone. They are stacks of
+finished flywheels (the critic's "crate stacks"). Plate reading as in machinery pass 27: **S001 p.110
+lower (leaf 133), photo R004**, at x 0.66-0.88, y 0.38-0.62, stacks of pale round parts, six to seven
+high, packed into an almost solid wall, uneven in height and lean (`docs/research/check4_target_plate.md`
+W3). Wheel diameter 14.63 in (S311, D023). Code: `world/src/stackVary.ts` (`STACK_VARY`); note
+`docs/research/mach_stacks.md`. Every figure below is an **estimate**, confidence low.
+
+- **`prop.bg.flywheel_stock`** (replaces `prop.bg.rack_flywheel_fill`): one loose wheel per placement,
+  0 to 3 on each of the 24 stacks of six that the rack's own mesh carries (six to nine per stack and
+  shelf). Weights of 0/1/2/3: 0.2/0.3/0.3/0.2 on the two lower shelves, 0.3/0.3/0.25/0.15 on the top
+  shelf. Estimate: the plate's "six to seven high" with the wall "uneven in height"; the six baked wheels
+  cannot be removed without a re-bake, so six is the floor of the range.
+- **Lean and offsets:** each stack drifts sideways by up to 0.02 ft (1/4 in) per loose wheel; a wheel set
+  squarely is off centre by up to 0.3 in; 12 % of the loose wheels are 0.8-1.8 in out of line. Each loose
+  wheel is turned at random about the vertical. Estimate: hand-stacked castings of about 35 lb (S001
+  p.277) are not set to a jig; the plate's stacks lean.
+- **Tilt:** 30 % of the loose wheels rest 0.3-1.2 deg out of level on the wheel below. Estimate.
+- **Tone (albedo multiplier, every wheel, baked or loose):** 0.70-1.00 for 85 % (clean-turned to oiled
+  rims), 0.45-0.65 for 15 % (oil-blackened or sooty), a warm shift of up to 4 % (oxide bloom); mean
+  about 0.81 of the slot colour (`mat.mach.cast_iron_machined`, S319). Estimate by reasoning, following the
+  slot's own note (oil film, handling soot, brown oxide bloom on turned grey iron); not fitted to a plate
+  or a render (D082).
+
+Confidence for all: low.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

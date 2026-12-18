@@ -65,9 +65,14 @@ describe('background layer (D014)', () => {
   });
 
   it('keeps clear of the magneto line envelope', () => {
-    for (const x of items) {
+    for (const x0 of items) {
+      // mach-stacks: a loose flywheel lies on a rack's shelf (note "on <rack id>, ..."); it is held to its rack's
+      // placement point, as the one-mesh fill it replaced was (that fill stood on the rack's own point).
+      const on = x0.group === 'r004_stacks' ? /^on (\S+?),/.exec((x0 as { note?: string }).note ?? '')?.[1] : undefined;
+      const x = on ? items.find((r) => r.id === on)! : x0;
+      expect(x, `${x0.id} rack ${on}`).toBeTruthy();
       const inLine = x.at.X > 520 && x.at.X < 600 && x.at.Y > 147 && x.at.Y < 156.5;
-      expect(inLine, x.id).toBe(false);
+      expect(inLine, x0.id).toBe(false);
     }
   });
 

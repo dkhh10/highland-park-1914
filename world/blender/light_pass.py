@@ -127,8 +127,10 @@ T0 = time.time()
 # bake (all baked): the fill's rects read darker and banded than the rack they stand on (rect P50 0.5e-3 against
 # 0.9-1.0e-3, AO mean 0.34 against 0.42-0.47), the stack faces sampled once per wheel.
 BG_PROBE_LIT = {
-    # 10.68 x 1.5 = 16 texels/m: 6.2 cm per texel against the 2.5 in (6.35 cm) wheel pitch of the stacks
-    "prop.bg.rack_flywheel_fill": "texel 6.2 cm against a 6.35 cm wheel pitch",
+    # mach-stacks: prop.bg.rack_flywheel_fill (10.68 x 1.5 = 16 texels/m, 6.2 cm per texel against the 2.5 in wheel
+    # pitch) is replaced by single loose wheels: 50.25 x 1.5 = 75 texels/m, 1.3 cm per texel, but a wheel's rim is
+    # 5.8 cm high and the runtime tilts the wheels and tones each one (instance colour), which a bake rect would not follow
+    "prop.bg.flywheel_stock": "single loose wheels, tilted and toned per wheel at runtime (world/src/stackVary.ts)",
     # 3.92 x 1.5 = 5.9 texels/m: 17 cm per texel against pipe circumferences of 13 to 28 cm (1-1/4 to 3 in pipe)
     "mach.bg.pipe_lattice": "texel 17 cm against 13-28 cm pipe circumference",
 }

@@ -17,6 +17,11 @@ export interface InstanceOpts {
   materialFor?: (piece: Piece) => THREE.Material;
   /** Per-instance vec4 attribute (e.g. `lightmapST`), written by push(..., extra). */
   attr4?: string;
+  /**
+   * Per-instance colour (three's instanceColor, multiplied into the diffuse colour by the node material), written by
+   * push(..., colour); white where none is given. mach-stacks: the per-wheel tone of the loose flywheels (stackVary.ts).
+   */
+  colour?: boolean;
 }
 
 /** A new geometry object sharing the attribute and index buffers of g. */
@@ -84,6 +89,7 @@ export class AssetInstances {
       const geom = opts.attr4 ? shallowClone(p.geometry) : p.geometry;
       if (opts.attr4) geom.setAttribute(opts.attr4, new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 4), 4));
       const m = new THREE.InstancedMesh(geom, opts.materialFor ? opts.materialFor(p) : p.material, this.cap);
+      if (opts.colour) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 3).fill(1), 3);
       m.name = `${name}|${p.name}`;
       const glass = /glass/i.test(p.material.name) || (m.material as THREE.Material).userData?.glass === true;
       m.castShadow = (opts.castShadow ?? true) && !glass;
@@ -108,12 +114,19 @@ export class AssetInstances {
     this.ids.length = 0;
   }
 
-  push(instance: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>): void {
+  push(instance: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>, colour?: ArrayLike<number>): void {
     if (this.count >= this.cap) this.grow();
     const i = this.count++;
     for (let k = 0; k < this.pieces.length; k++) {
       tmp.multiplyMatrices(instance, this.pieces[k].local);
       this.meshes[k].setMatrixAt(i, tmp);
+      const ic = this.meshes[k].instanceColor;
+      if (ic) {
+        const arr = ic.array as Float32Array;
+        arr[i * 3] = colour ? colour[0] : 1;
+        arr[i * 3 + 1] = colour ? colour[1] : 1;
+        arr[i * 3 + 2] = colour ? colour[2] : 1;
+      }
       if (extra && this.opts.attr4) {
         const a = this.meshes[k].geometry.getAttribute(this.opts.attr4) as THREE.InstancedBufferAttribute;
         const arr = a.array as Float32Array;
@@ -134,6 +147,7 @@ export class AssetInstances {
       m.count = this.count;
       m.visible = this.count > 0 && !this.held;
       m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
       if (this.opts.attr4) m.geometry.getAttribute(this.opts.attr4).needsUpdate = true;
     }
   }
@@ -158,6 +172,10 @@ export class AssetInstances {
       m.frustumCulled = false;
       m.userData = old.userData;
       (m.instanceMatrix.array as Float32Array).set(old.instanceMatrix.array as Float32Array);
+      if (old.instanceColor) {
+        m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3);
+        (m.instanceColor.array as Float32Array).set(old.instanceColor.array as Float32Array);
+      }
       m.count = old.count;
       this.parent.add(m);
       this.parent.remove(old);
@@ -261,6 +279,7 @@ export class CulledInstances {
   held = false;
 
   private readonly extras: (Float32Array | null)[] = [];
+  private readonly colours: (Float32Array | null)[] = [];
 
   constructor(readonly asset: LoadedAsset, private readonly parent: THREE.Object3D, readonly name: string, private readonly opts: InstanceOpts = {}) {
     const box = new THREE.Box3();
@@ -287,10 +306,11 @@ export class CulledInstances {
     return this.mats.length;
   }
 
-  add(m: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>, far = false): void {
+  add(m: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>, far = false, colour?: ArrayLike<number>): void {
     this.farFlag.push(far);
     this.mats.push(m.clone());
     this.extras.push(extra ? Float32Array.from(extra) : null);
+    this.colours.push(colour ? Float32Array.from(colour) : null);
     const s = sph.copy(this.localSphere).applyMatrix4(m);
     this.centres.push(s.center.clone());
     this.radii.push(s.radius);
@@ -406,7 +426,7 @@ export class CulledInstances {
       const lvl = Math.max(b.minLevel, d < b.lod1M ? 0 : d < b.lod2M ? 1 : 2);
       used[lvl] = true;
       if (casts && !shade[lvl] && inShadowRegion(c.x, c.z, r)) shade[lvl] = true;
-      this.set(lvl).push(this.mats[i], this.ids[i], this.extras[i] ?? undefined);
+      this.set(lvl).push(this.mats[i], this.ids[i], this.extras[i] ?? undefined, this.colours[i] ?? undefined);
       n++;
     }
     for (let l = 0; l < 3; l++) if (used[l] || this.levels[l]) this.levels[l]?.end();
