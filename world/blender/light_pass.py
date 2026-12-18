@@ -1855,7 +1855,7 @@ def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2, range_sigma=None):
     if range_sigma:
         gd = surface_weights_blur([vals[0]], cov, pos, nrm, sigma)[0] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
         lng = np.log(np.maximum(gd, LM_RANGE_FLOOR)).astype(np.float32)
-        k = np.float32(-0.5 / (range_sigma * range_sigma))
+        kr = np.float32(-0.5 / (range_sigma * range_sigma))  # not k: the loop below reuses k
     H, W = cov.shape
     r = max(1, int(math.ceil(3 * sigma)))
     n = nrm * 2.0 - 1.0
@@ -1883,10 +1883,10 @@ def surface_weights_blur(vals, cov, pos, nrm, sigma=1.2, range_sigma=None):
                 ok = sh(cov) & ((sh(n) * n).sum(-1) > LM_BILATERAL_COS) & (np.linalg.norm(sh(pos) - pos, axis=-1) <= reach)
             w = ok.astype(np.float32) * np.float32(g)
             if range_sigma and not (dy == 0 and dx == 0):
-                w = w * np.exp(k * (sh(lng) - lng) ** 2)
+                w = w * np.exp(kr * (sh(lng) - lng) ** 2)
             den += w
-            for k, v in enumerate(vals):
-                num[k] += sh(v) * w[..., None]
+            for j, v in enumerate(vals):
+                num[j] += sh(v) * w[..., None]
     return [np.where(cov[..., None], nu / np.maximum(den, 1e-6)[..., None], 0).astype(np.float32) for nu in num]
 
 
