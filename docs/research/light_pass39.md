@@ -56,14 +56,19 @@ plant.json `bldg.craneway1`, west half X 268-427 from the shop's `west` block) a
 1. the grid's term is scaled by its optical weight east of X 483, (1 - e^-tau s_g) or (e^-tau s_g - e^-tau) over
    (1 - e^-tau), as for a uniform haze;
 2. each region adds sigma(y_m) x albedo x length x e^-tau s_m x c0(y_m) HG(g gs(y_m), up . view) over the ray's
-   segment in its X slab, at the segment's midpoint; gs = bUp / (3 c0) per level, folded to constants.
+   segment in its X slab, at the segment's midpoint; gs = bUp / (3 c0) per level, folded to constants. This sum is
+   taken per vertex and passed as a varying (`vertexStage`); it is piecewise linear in the end point, so it errs
+   only on triangles that straddle a slab edge. Against the per-fragment form: R004 0.30 % of plate pixels differ by
+   more than 0.02, no visible edge at 2x (`build/p39/pairs/R004_ef_crop.png`).
 
 Frame time decided the form. The first version (commit 386b1ac9) took each step's exact share east of the line and
 each region's optical depth from the steps; a second (78da5f72) put that in a branch taken only by rays that reach
 west of X 483. Both cost about 1.8-2.1 ms on the D171 run (every round), the branch no less than the straight code:
-the cost follows the shader's size and live values, not the work done. The form above (931a67bd) has no per-step
-term, no branch and holds no sample. Accuracy is the same: R004 far wall 0.95 against 0.94, in-scatter 0.98 against
-0.95, ceiling 1.04 against 1.03.
+the cost follows the shader's size and live values, not the work done. A branch-free per-fragment form with
+uniform depth (931a67bd) still cost +1.3 / +2.0 ms (the two orders). A screening run (3 rounds, `p39_scr`) split it:
+the grid weight alone costs nothing (mean 12.81 against main 13.10), the region terms alone about +0.7 ms, mostly as
+spikes (p99 44-47 ms against 30-34). The shipped form (9ce7742f) takes the region terms per vertex. Accuracy is the
+same throughout: R004 far wall 0.95 (exact form 0.94), in-scatter 0.97 (0.95), ceiling 1.03.
 
 Approximations: the field's mean direction is taken as vertical (the craneway's band-1 moment is 0.93-1.0 vertical; the
 west half's 0.5-0.6); one source per region and level (no Y variation; the craneway's six positions vary by 10 %).
@@ -149,11 +154,31 @@ grid. That points at the phase model (HG of the field's band 0-1 fit, g gs), not
 
 ## Frame time (D171)
 
-PLACEHOLDER
+`uncapped_abc.sh 4`, BASEPORT 5710, high tier uncapped, WebGPU 2560 x 1440, M = 168690e6, L = 9ce7742f. Machine not
+quiet (load 6-13, thermal 1-2, other apps running): main itself measured 13.54-13.82, above its 13.29 reference.
 
-## Checks
+| order | main mean | 39 mean | delta | per round (39 - main) | medians main / 39 |
+|---|---|---|---|---|---|
+| M then L (`p39_d171f`) | 13.82 | 13.93 | +0.11 | +0.15, +0.10, +0.11, +0.33 | 12.95 / 12.30 |
+| L then M (`p39_d171f_rev`) | 13.54 | 13.90 | +0.36 | +0.44, +0.44, +0.34, +0.02 | 12.65 / 12.35 |
 
-PLACEHOLDER
+Mean of the two orders +0.24 ms, against about 0.2 ms headroom (13.29 -> 13.5): **at the limit, possibly just over**.
+Medians are lower for 39 in both orders. Earlier forms, for the record: 386b1ac9 +2.0 (one order), 78da5f72 +1.8 (one
+order), 931a67bd +1.3 / +2.0.
+
+## Checks (at 9ce7742f)
+
+- `npm run typecheck` 0; `npm test` 100 files, 1069 passed, 6 skipped (new: `world/test/hazeFar.test.ts`, 4).
+- `npm run check:ui` 13/13, 0 console errors.
+- `npm run check:photo` FAIL on one item only: "R108 stale reference" (camera file hash 40aaf32bd656 against
+  18e2228df035 in `scorer/ui/fixed_points.json`). The R108 camera file is unchanged on this branch; the failure comes
+  from main. The other 37 points are ok, R004 whitewash 0.999 and floor_far 1.009 among them.
+- `npm run tour:hash` 5e1760b2...7e04, unchanged.
+- `npm run score -- --skip-ui`: leakage 0 hits, 2 allowlisted.
+- First-view bytes 4,523,464 B (main 4,522,398; +1,066 B, the haze file).
+- No atlas re-baked; no glb changed; check:photo references unchanged.
+- Plates main | 39: `build/p39/pairs_f/*_pair.png`. Changed (> 0.02): R004 4.07 %, R003 1.45 %; the rest 0.00-0.03 %
+  (crowd motion). Crops `build/p39/pairs_f/crop_R004.png`, `crop_R003.png`.
 
 ## Open
 
@@ -163,3 +188,5 @@ PLACEHOLDER
 4. Flash in the PT's haze via bounced light (section 3): exclude it from the reference or not.
 5. Craneway No. 2 and the regions east of the grid have no haze source of their own.
 6. W02 pane cluster (581,102,16) at 4.07: not attempted.
+7. D171: +0.24 ms over both orders on a busy machine; a quiet-machine re-run decides it.
+8. check:photo R108 stale camera hash (from main).
