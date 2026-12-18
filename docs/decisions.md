@@ -7818,3 +7818,57 @@ darker per texel, which is the noise above. sash_walk is clearly better.
    opaque roof (an environment asset defect).
 
 Agent run: lighting 37, Opus, about 500k.
+
+## D187: light pass 38 merged; floor reflection table, its frame cost accepted (2026-12-18)
+
+**Merged** `light-pass38` (with `env-sawtooth-lod`). The research note is
+`docs/research/light_pass38.md`.
+
+1. **Mid and far floor (D186 item 2): fixed.** Cause: the SH L2 probes
+   cannot hold the light a grazing floor reflection sees, a bright band
+   10–40° above the horizon (roof glazing) over a near-black horizon. L2
+   spreads it; l = 4 still gives 0.8–0.9, only l = 8 is right. The probe
+   bake, probe spacing and haze are ruled out. Fix: a floor reflection
+   table, per floor-level probe (324), 32 azimuths × 2 roughness × 4 N.V:
+   the exact GGX reflection of a path-traced panorama minus the runtime's
+   own SH specular, scaled by the share the state's line leaves. Its own
+   166 kB 3D texture, streamed after the first view, 2 fetches behind a
+   dynamic branch (floor, N.V < 0.3). Floor near / mid / far, runtime/PT,
+   main → 38: R111 0.91/0.73/0.72 → 0.93/0.85/0.93; R004 1.01/1.01/0.75 →
+   1.01/1.01/0.87; R001 1.10/0.82/0.69 → 1.19/1.06/0.92; W02
+   0.85/0.79/0.77 → 0.87/0.92/0.95.
+   **Accepted out of range:** R001 near floor 1.19 (limit 1.15). Twelve
+   bands moved toward 1.0, this one moved away by 8 %. Open item.
+2. **Columns:** per-asset normal threshold (0.65) in the bake filter;
+   per-texel R001 0.50 → 0.65, R004 1.49 → 1.46. Small gain; more texel
+   density does not fit the 4096-row atlas.
+3. **W02 glazing 1.47 → 1.20:** broken panes' straight share now shows
+   the line of sight (next tooth's roof or sky), as the PT does.
+4. **Env sawtooth tile LOD** (env agent): lod1/lod2 no longer draw
+   glazing where lod0 is roof. R004 far wall 1.91 → 0.71: the glazing
+   defect was hiding a haze deficit (runtime 0.12 against PT 0.46). Open.
+
+**D171.** The first build cost +0.49 ms mean against main, in 9 of 9
+paired rounds, both orders (my reversed rerun: 13.59 against 13.10 ms).
+Attribution by variant builds: packing the table into the probe texture
+(93 → 757 kB) slowed every probe and haze fetch; the glass term costs
+nothing measurable. After the cut (own texture, branch, 2 fetches):
+13.29 ms against main 12.94, +0.35 ms, on a loaded machine (load
+2.6–7.8, swap 2 GB). **PASS** under D171 (≤ 13.5). I had asked for
+≤ 0.2 ms delta; I accept +0.35 because the rest is the floor term itself
+on the mid and far floor, and cutting it gives back the gain. Headroom
+to 13.5 is now about 0.2 ms on this machine: the next change that adds
+GPU cost must pay for itself or find savings first.
+
+**Checks on main** (62154580): tsc 0; vitest 1065 passed, 6 skipped;
+check 1 82.4, 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash
+5e1760b2…7e04 unchanged; first view 4,522,398 B (+14.8 kB). I opened all
+eight pairs and the crops; no artefacts or seams. Snapshot 87.
+
+**Open:** R001 near floor 1.19; R004 far-wall haze (0.71); one W02 pane
+cluster at 4.07; R111 flash far floor 0.55; col37 point captures; the
+D171 sidecar's R110 counts carry the worktree's commit, not the build's
+(labelling only).
+
+Agent run: lighting 38, Opus, about 1.35 M input / 85k output by its
+count (two parts).

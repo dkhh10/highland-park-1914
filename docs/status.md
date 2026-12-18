@@ -1931,3 +1931,15 @@ agree overall (D186). Checks on main all green; snapshot 86. Next:
 lighting 38 (SH probe specular on the floor, column density, W02
 glazing) and env (sawtooth tile LOD glazing). QA round 18 still waits
 for a reboot. Tokens: light 36 about 450k, light 37 about 500k.
+
+**Lead, 2026-12-18 morning: D187, light pass 38 on main.** The floor
+reflection table fixes the mid and far floor (0.69–0.82 → 0.85–1.06 of
+the PT); R001 near floor went to 1.19, accepted as open. W02 glazing
+1.47 → 1.20; env sawtooth LOD tile merged with it. D171: the first build
+cost +0.49 ms (probe texture growth); cut to +0.35 ms, 13.29 ms, PASS;
+headroom now about 0.2 ms. Checks on main all green; snapshot 87.
+Pushed main to origin at 946707c4 on Dennis's "push" (before this
+merge). Removed a stray empty folder `~/Projects/First%20Ford%20Factory%203D`
+that an agent had created with URL-encoded spaces. Next: lighting 39
+(R004 far-wall haze, R001 near floor, R111 flash far floor); QA round 18
+after a reboot. Tokens: light 38 about 1.35 M input / 85k output.
