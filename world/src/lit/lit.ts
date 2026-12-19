@@ -517,7 +517,7 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
   setup(builder: { material: THREE.Material; context: { irradiance: N; radiance: N; iblIrradiance: N } }): void {
     const lit = (this.light as unknown as ProbeGridLight).lit;
-    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N }; hpRoom?: RoomLight; hpFloorRefl?: N };
+    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N; line?: { ao: N; w: N } }; hpRoom?: RoomLight; hpFloorRefl?: N };
     // light-johnr: materials of a room light set read that room's grid only (no shop grid, no line grid).
     const room = ud.hpRoom;
     // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
@@ -596,6 +596,21 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // specular occlusion: the panorama it comes from already sees the occluders around the probe.
     const frW = (ud as { hpFloorRefl?: N }).hpFloorRefl;
     if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh, frW)), vec3(0));
+    // Light pass 41: fine-scale reflection occlusion of the floor under the line (troughs, slides, benches,
+    // conveyors) from the floor-line atlas's baked AO (0.6 m), which the floor material has already fetched (alpha of
+    // the same texel; no fetch). Inside the floor-line rect the pass-22 ratio above is about 1 under the line, because
+    // its denominator blends in the line grid, baked with the line and as dark as the floor there (light pass 39 item
+    // 2); the floor table's occlusion is at the 20 ft probe scale. Specular occlusion from AO by Lagarde & de Rousiers
+    // 2014 ("Moving Frostbite to PBR", computeSpecOcclusion): saturate((N.V + ao)^(2^(-16 a - 1)) - 1 + ao), a = GGX
+    // alpha. The floor's roughness is 0.55 to 0.85 (library.json mat.env.wood_block, grime adds), a >= 0.30, so the
+    // exponent is <= 0.018 and the form equals ao within 1.2 % for any N.V: taken as ao (one mix, one multiply).
+    // Weight: the floor-line weight (0 outside the rect and before the atlas is bound). Applied to the whole
+    // probe-scale reflection (SH specular and the table).
+    const lo = so?.line;
+    if (lo) {
+      const f = mix(float(1), lo.ao, lo.w);
+      spec = spec.mul(Lighting.diagTerms ? mix(float(1), f, lit.uDiagLineOcc) : f);
+    }
     builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
@@ -729,6 +744,8 @@ export class Lighting {
   readonly uDiagSpecLm = uniform(1);
   /** Diagnosis only (light pass 31, World.diag specOcc; `?floorterms=1`): weight of the bake-ratio specular occlusion (1 as in use, 0 unoccluded). */
   readonly uDiagSpecOcc = uniform(1);
+  /** Diagnosis only (light pass 41, World.diag lineOcc; `?floorterms=1`): weight of the floor's line reflection occlusion (1 as in use, 0 off). */
+  readonly uDiagLineOcc = uniform(1);
   /** Diagnosis only (light pass 32): 1 marks fragments where the SH clamp acts (needs `?floorterms=1`). */
   readonly uDiagSHClamp = uniform(0);
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
@@ -1762,9 +1779,11 @@ export class Lighting {
       let fL: N = d.L;
       let fAO: N = d.ao;
       let dbgL: N = d.L;
+      let lineOcc: { ao: N; w: N } | null = null;
       if (!room && FLOOR_LINE) {
         const fl = this.floorLineTerm();
         fL = mix(d.L, fl.L, fl.w);
+        lineOcc = { ao: fl.ao, w: fl.w };
         fAO = mix(d.ao, fl.ao, fl.w);
         // diagnosis (World.diag floorLineDebug): 1 the floor-line texture's decoded light, 2 its weight x 0.01
         dbgL = select(this.uDiagFloorLine.equal(1), fl.L, select(this.uDiagFloorLine.equal(2), fl.w.mul(0.01), fL));
@@ -1779,9 +1798,11 @@ export class Lighting {
       m.userData.hpLightmapped = true;
       // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
       // floor fragments, the shell atlas on the shell's other faces when it is drawn.
+      // Light pass 41: the floor-line AO and weight for the floor's fine-scale reflection occlusion (ProbeGridLightNode).
+      const line: { ao: N; w: N } | undefined = !room && FLOOR_LINE && lineOcc ? { ao: lineOcc.ao, w: lineOcc.w.mul(onFloor) } : undefined;
       m.userData.hpSpecOcc = shL
-        ? { L: mix(shL, fL.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN }
-        : { L: fL.mul(la), on: onFloor, P: probeN };
+        ? { L: mix(shL, fL.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN, line }
+        : { L: fL.mul(la), on: onFloor, P: probeN, line };
       if (!room && FLOOR_REFL) m.userData.hpFloorRefl = isFloorFrag; // light pass 38
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
