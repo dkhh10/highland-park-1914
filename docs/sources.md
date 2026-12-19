@@ -1984,6 +1984,42 @@ roughness (library.json `mat.env.wood_block` 0.55 to 0.85, GGX alpha >= 0.30) th
 the runtime uses ao. Judged against the Cycles path trace of our own scene (D165), not against a plate (D082).
 `docs/research/light_pass41.md` section 2.
 
+## Board contrast under a dirt film (light pass 44, 2026-12-19; D197)
+
+`world/materials/library.json` slot `mat.env.wood_plank` `floorTerms.grimeFlatten` (id `est-grime-flatten-44`);
+runtime `world/src/lit/lit.ts` (floor fragments, before the soak), mirrored in `world/blender/light_pass.py`
+(`build_slot_material`) and `world/tools/floor_albedo.ts`. **`estimate`, confidence low.** Physical reasoning only; no
+value was read from or fitted to a plate, a QA note or the critic's look (D082). No held source measures the cover of
+a dirt film on a period plank floor.
+
+- Mechanism: a film of oil-bound dust lying on the boards reflects with its own tone where it covers. Where it covers a
+  share c of the surface, a board's own tone difference to its neighbours contributes only (1 - c). So the
+  board-to-board contrast falls with the film's cover; the mean tone is kept (the texture's value is replaced by its mean,
+  `soak.flatten`, as the soak already does at saturation, but without the soak's wet darkening).
+- Cover against load: random deposition, c = 1 - exp(-k x load) (particles landing independently cover a share that
+  grows with the load and saturates). The load is the value the soak already reads: mask R (oil and dirt) combined with
+  the general film and the stains.
+- No constant of its own: k = -ln(1 - soak.cover) / soak.to (2.23 with the slot's 0.85 / 0.85), so the film reaches the
+  soak's own cover where the soak is complete. Below the soak (load 0.55) c is 0.71; at the general film's mean load
+  (0.2) 0.36. Both soak values are earlier estimates (materials pass 24).
+- Bound: the correction (mean / texture) is limited per channel to the square root of the ratio of the palette's
+  lightest to darkest board colour (`params.colors`, sRGB to linear; 1.58 to 1.61), the correction that brings the
+  darkest or lightest board to the palette's geometric middle. Seams and gaps packed with dirt (texture colour 0.02 in
+  the generator) and drips are darker than any board and stay dark: the film fills them, it does not lift them. The
+  first version had no bound and turned the seams into pale lines in the W03 crop (`docs/research/light_pass44.md`
+  section 2); a bound at the full palette ratio (2.5) still lifted the seam edges.
+
+## Floor reflection visibility under the line (light pass 44, 2026-12-19; D195 (c), D197)
+
+`world/lighting/floor_vis.json` `floorLineVis` (offline only; the runtime does not read it); ray pass `world/blender/light_pass.py`
+(`bake_floor_vis`, part `floorvis`). Method references, not historical sources: E. Heitz, "Sampling the GGX
+Distribution of Visible Normals", JCGT 7(4), 2018 (lobe sampling); J. Jimenez, X. Wu, A. Pesce, A. Jarabo, "Practical
+Real-Time Strategies for Accurate Indirect Occlusion", Activision tech. report ATVI-TR-16-01, 2016 (multi-bounce fit,
+used in the prototype only). Judged against the Cycles path trace of our own scene (D165), never a plate (D082).
+**Every value is an `estimate`** with its reasoning in the `_why` fields of that block: reach 3.05 m (half the coarse
+probe step), roughness 0.65 (middle of the plank slot's range), the two N.V bands of the design, 8 azimuths x 2 N.V x
+8 lobe samples. Results: `docs/research/light_pass44.md` section 1.
+
 ### Flash exposure practice and the negative's shoulder (historian, hist-flash, 2026-12-19)
 
 All read 2026-12-19 as archive.org OCR text streamed and searched (no file saved, no page image

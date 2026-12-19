@@ -1,0 +1,57 @@
+{
+  "schema": "floorvis/0.1",
+  "notes": "Light pass 44: settings of the floor's reflection-visibility ray pass (world/blender/light_pass.py --bake-part floorvis, bake_floor_vis), kept out of shop_se.json because the runtime does not read them (the channel is not shipped: the offline prototype missed its targets, docs/research/light_pass44.md). Every value is an estimate; reasoning in the _why fields and docs/sources.md 'Floor reflection visibility under the line'.",
+  "floorLineVis": {
+    "type": "planar",
+    "X_ft": [
+      500,
+      620
+    ],
+    "Y_ft": [
+      130,
+      175
+    ],
+    "px": [
+      512,
+      192
+    ],
+    "perState": [
+      "A",
+      "B"
+    ],
+    "reach_m": 3.05,
+    "originHeight_m": 0.02,
+    "roughness": 0.65,
+    "azimuths": 8,
+    "lobeSamples": 8,
+    "bands": {
+      "low": {
+        "nv": [
+          0.1,
+          0.3
+        ],
+        "nvSamples": [
+          0.15,
+          0.25
+        ]
+      },
+      "mid": {
+        "nv": [
+          0.3,
+          0.6
+        ],
+        "nvSamples": [
+          0.375,
+          0.525
+        ]
+      }
+    },
+    "what": "Light pass 44 (D195 c, D197; design docs/research/light_pass43.md section 3): per floor texel inside the floor-line rect and per state, the visible share V of the floor's GGX reflection lobe (Heitz 2018 visible-normal sampling, weight Smith G1 of the reflected ray, Fresnel left out), traced against the state's magneto line, its state-tagged env instances and its state-tagged dressing (light_pass.py floorvis_occluders), counting a ray as hidden when it hits within reach_m. Low band (N.V 0.1-0.3): c0 and the first azimuthal harmonic c1x, c1y of V over the reflection azimuth (plant frame, phi from +X towards +Y); mid band (N.V 0.3-0.6): c0 only. Not a Cycles bake: mathutils BVH ray casts (world/blender/light_pass.py bake_floor_vis).",
+    "reach_why": "estimate (reasoning, not fitted): half the coarse probe step (probes.step_ft 20 ft = 6.1 m). Occluders nearer than this lie between the probes, so the SH far field the floor's specular reads cannot hold them; farther ones are in the probe field already (counting them again would darken twice). The same 3 m cap as pass 42's height-field proxy.",
+    "roughness_why": "the middle of mat.env.wood_plank params.roughness [0.5, 0.8] (library.json); floorMask oilRoughness and wearRoughness are 0, so grime adds none. One roughness: the lobe is broad and V changes slowly with it.",
+    "bands_why": "the design's two N.V bands (light_pass43.md 3.1): below 0.3 the floor's reflection runs sideways under and past the line hardware (direction matters: hidden towards the line, open away from it); 0.3-0.6 looks up more steeply and one mean is kept; above 0.6 the runtime fades V to 1. Two N.V samples per band, at the middles of its halves.",
+    "samples_why": "8 azimuths x 2 N.V x 8 lobe samples = 128 rays per band and texel; 8 azimuths resolve c0 and the first harmonic exactly (DFT). Per-texel rotation of the set and Cranley-Patterson shift of the lobe samples (16 sets) so the noise is not structured.",
+    "originHeight_why": "rays start 2 cm above the floor plane so that board relief and the floor's own faces are not hit (the floor object is left out of the BVH as well).",
+    "occluders_why": "estimate (reasoning): the statics (shell, columns, AB instances and dressing, background) are in the coarse probe bake whose SH the floor's specular reads, so their occlusion is held at the probe scale; the state's own line hardware, tagged instances and dressing are in no probe the floor reads. A variant with every static as well was measured and is darker still (light_pass44.md section 1)."
+  }
+}
