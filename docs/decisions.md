@@ -8416,3 +8416,54 @@ Snapshot 95.
   the near band are accepted for now.
 - **Grime flattening:** accepted. It merges after the margin is
   restored and gets its own D171.
+
+## D199: piston-and-rod benches follow S001; scored-plate counts retired (2026-12-19)
+
+The historian's count (`docs/research/piston_bench_count.md`) found:
+- The plant had **two** piston-and-rod benches, North and South, doing
+  the whole job. Five statements support this (S001 pp.105–110, S106
+  July 1914), and no source names a third. Confidence high.
+- **State A** (old style): 14 men per bench, 7 a side, each doing the
+  whole job; no inspector, slide or shelves. 28 men.
+- **State B** (new style): 7 per bench. Three assemblers face each
+  other on each side, 60 in apart, with vises at 2.5, 7.5 and 12.5 ft
+  from the inspector's end. One inspector beyond the low end of the
+  slide, with his block, a jig and four shelves. 14 men.
+- Our layout has 5 benches and 25 men in State A, and 7 benches and 36
+  men in State B. That density was read off the scored plates R110–R112
+  (the groups' own `why` says so). It is the same D082 leak as D196.
+
+Rulings:
+1. **Two benches in both states:** the South Bench (`bg.piston_bench.07`,
+   X 552.46, Y 131.5) and the North Bench (the `far_piston_bench_north`
+   bench at X about 572, Y 143), positions unchanged. The North Bench
+   gets a State A form too.
+2. **Men:** State B new style, 7 per bench, as S001 p.108 and the p.104
+   drawing describe. State A old style, 14 per bench, 7 a side; the
+   spacing of about 24 in is an `estimate`.
+3. **Date of the change (conflict P1):** S001 dates it to about the turn
+   of 1913/14 or to March–April 1914. Either way it precedes the B
+   photographs. State B takes the new style; confidence medium.
+4. **Surplus:** 22 men and 5 benches have no source as piston benches.
+   They are not simply deleted. The department did other bench work:
+   transmission-cover work "on flat-top metal tables" (S001 p.115), and
+   the motor lines. The implementing pass re-sources each surplus bench
+   as documented work in its bay if a source supports it, with its own
+   men per source. Otherwise it removes them. An empty floor is better
+   than an unsourced crowd.
+5. **Caption text (flag F1):** S001's printed captions are historical
+   text and may be used as text: the north/south arrangement, the E–W
+   axis, the inspector at the west end. D082 forbids measuring or
+   tuning from the scored images, not reading the book's words.
+6. **Plan edge (P2):** unresolved. The model already treats the
+   assembling department as spanning both bays; it stays so.
+7. **P3:** the best record is 2,600 on the page image, not 3,600 (an
+   OCR error in `mach_detail.md`). Corrected in that note.
+
+**Expected effect:** R110–R112 will show fewer men than the plates show.
+That may lower check 4 and is accepted (guardrail 7: honest reporting).
+The plates' extra heads beyond the benches may be other departments'
+men, and any such man needs a source of his own.
+
+Implementation goes to the environment builder: layout, benches,
+re-bake. The crowd checks follow (who-check, reach, men-work).

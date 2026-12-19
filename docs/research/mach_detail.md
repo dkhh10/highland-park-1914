@@ -96,7 +96,7 @@ Source: S001 (Arnold and Faurote 1915), `docs/reference/S001/S001_pages.txt` lea
   the weight marks.
 - **p.108 (leaf 131):** each bench has a slide, 3 men on each side, an inspector at one end. Each operation takes about
   10 s.
-- **p.109 (leaf 132):** best 3,600, average 2,400 assemblies in 8 h for 7 men; vises 60 in apart; the slide carries
+- **p.109 (leaf 132):** best 2,600 (page image; the OCR reads 3,600, D199), average 2,400 assemblies in 8 h for 7 men; vises 60 in apart; the slide carries
   finished assemblies to the inspector.
 - **p.110 (leaf 133):** 14 men in place of 28.
 - **Captions (pp.105, 107):** R110 is the south bench looking east; R111 and R112 the north bench; R112 shows the four
