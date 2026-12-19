@@ -31,6 +31,7 @@ import char_eyes as ce
 import char_garment_lod as gl
 import char_garments as cg
 import char_resolve as cres
+import char_boots as cbt
 import char_uv as cu
 import char_mh as mh
 import char_rig as cr
@@ -1443,6 +1444,8 @@ def _skin(sk, b, L, lod, target):
         kind = "head" if zc > 0.80 * H else ("foot" if zc < 0.25 * H else "arm")
         if kind != "head" and sel.sum() < 200:
             continue
+        if kind == "foot" and cbt.ON:
+            continue          # crowd r33: the foot is not drawn; char_boots builds the boot over it
         Fc = Fp[sel]
         used = np.unique(Fc)
         remap = -np.ones(len(P), dtype=np.int64)
@@ -2343,7 +2346,10 @@ def body_arrays(sk, lod):
             ep = _part(eV, eF, [_dense_w("head")] * len(eV), cr.R["eyes"], layer=0)
             ep["N"], ep["REG"] = eN, eR
             parts.append(ep)
-        parts += _soles(sk, b["J"], V, Wf, REG, lod)
+        if not cbt.ON:
+            parts += _soles(sk, b["J"], V, Wf, REG, lod)
+    if cbt.ON:
+        parts += cbt.boots(sk, b, lod, _part)
     parts.append(dict(pcs, LAYER=np.full(len(pcs["V"]), 2, dtype=np.int64)))
     parts += garments
     out = gl.merge(parts)

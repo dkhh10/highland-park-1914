@@ -67,6 +67,23 @@ for (const body of Object.keys(table.rows)) {
   }
 }
 
+// Crowd r33 (QA round 18, R003: "forearm raised across his face"): a forearm laid across the face with the hand out
+// beside the head passes the hand/tool box above. A pair is also excluded when any point of either forearm (elbow
+// to wrist) lies in a face box before the face point in any frame (world/blender/diag_forearm_face.py, 10 fps; box in
+// its file). Geared-driver pairs and two brace pairs measure > 0 (renders/dev/crowd/r33/forearm_face.json, MakeHuman joints). Optional 7th argument;
+// "-" leaves the rule out (reproduces the r27 table).
+const foreSrc = process.argv[7] ?? "renders/dev/crowd/r33/forearm_face.json";
+let foreBox = "";
+if (foreSrc !== "-") {
+  const fore = JSON.parse(fs.readFileSync(path.resolve(REPO, foreSrc), "utf8")) as { box: { halfWidth: number; z0: number; z1: number }; rows: Record<string, Record<string, { forearm: number }>> };
+  foreBox = `${Math.round(fore.box.halfWidth * 100)} cm half width, ${Math.round(fore.box.z0 * 100)} to +${Math.round(fore.box.z1 * 100)} cm about the face point${fore.box.forearmRadius ? `, seen from in front, widened by the sleeved forearm radius ${Math.round(fore.box.forearmRadius * 1000) / 10} cm` : ""}`;
+  for (const [body, clips] of Object.entries(fore.rows)) {
+    for (const [clip, s] of Object.entries(clips)) {
+      if (s.forearm > 0) (excluded[body] ??= {})[clip] = [excluded[body]?.[clip], `face: forearm ${s.forearm}% of frames`].filter(Boolean).join("; ");
+    }
+  }
+}
+
 // Substitutes, in order, when no posture variant of a clip is clean on a body: the run-down tools
 // stand in for each other (same line height, same kind of fastener first), then the wrench.
 // A visual choice (estimate): the operation, its time and its citation are unchanged (sim), only
@@ -137,6 +154,7 @@ const out = {
   reader: "world/src/clipPairing.ts resolvePairing()",
   rule: `A (body, clip) pair is excluded when a hand or the tool's head (grip_head socket) lies in a box of ${Math.round(table.box * 100)} cm half size before the face (face = head bone + 9 cm forward, 2 cm down) in any frame sampled at ${table.fps} fps. Clip names are catalogue names (posture variant suffix included; the unsuffixed clip is the body's own variant).`,
   chinRule: "A brace clip (fasten.brace.*) is also excluded on a body when the top of the hand on the brace head is above the chin in any frame (diag_brace_r08.py, 10 fps; chin = head bone + 7.5 cm forward, 2.5 cm down at 1.70 m stature, scaled; estimate).",
+  ...(foreBox ? { forearmRule: `A pair is also excluded when any point of either forearm (elbow to wrist) lies before the face in a box of ${foreBox} in any frame sampled at 10 fps (diag_forearm_face.py; estimate, crowd r33).` } : {}),
   sourceRule: "Every fasten.brace.*.h35 clip and named variant is excluded on every body: no source shows a brace on the State B (35-in) line (D046 item 2).",
   carryRule:"A carry clip (prop unit: place.heavy_part.load/unload, carry.loop) is excluded on a body when the carried wheel holds more than 20 vertices of the carrier's body (hands and fingers not counted) more than 1 cm inside its volume in a held frame (diag_carry.py, 15 fps). A carry clip is never replaced; the man is drawn with another body (carryBodies order, first clean) from the first time he is seen with it.",
   carryBodies: ["b1", "b2", "b5", "b4", "b3"],

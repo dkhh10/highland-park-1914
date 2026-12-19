@@ -1,0 +1,61 @@
+{
+ "box": 0.15,
+ "fps": 10,
+ "face": "head + (0, -0.09, 0.02) head frame",
+ "rows": {
+  "b1": {
+   "fasten.geared_driver.bolt.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b5": {
+   "fasten.geared_driver.bolt.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  }
+ }
+}
