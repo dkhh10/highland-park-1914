@@ -1,0 +1,237 @@
+{
+ "variant": "base",
+ "expt": null,
+ "v5": {
+  "lead": "L",
+  "stagger": 0.1,
+  "lean": 0.0,
+  "crouch": 0.0,
+  "head_tilt": 6.0,
+  "head_yaw": 0.0,
+  "hip": 0.01,
+  "width": 0.02,
+  "back": -0.08,
+  "turn": 0.0
+ },
+ "profile": {
+  "nat": 2.0,
+  "cap": 5.0,
+  "hard": 8.0,
+  "crouch": 0.04,
+  "step": 0.05,
+  "r_soft": 0.86,
+  "r_hard": 0.95
+ },
+ "rows": [
+  {
+   "body": "b1",
+   "clip": "inspect.piston.h35",
+   "variant": "base",
+   "lean_deg": 8.8,
+   "lean_max_deg": 32.7,
+   "torso_max_deg": 24.9,
+   "reach_m": 0.0001,
+   "reach_worst": "t=1.47 L piston, his left side",
+   "elbow_z": [
+    1.159,
+    1.064,
+    1.218
+   ],
+   "hands_z": [
+    1.072,
+    0.941
+   ],
+   "front_low_m": 0.381,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b1",
+   "clip": "inspect.piston.right.h35",
+   "variant": "base",
+   "lean_deg": 9.2,
+   "lean_max_deg": 35.5,
+   "torso_max_deg": 26.9,
+   "reach_m": 0.0,
+   "reach_worst": "t=8.27 R rod shank below the big end",
+   "elbow_z": [
+    1.169,
+    1.067,
+    1.277
+   ],
+   "hands_z": [
+    1.073,
+    0.941
+   ],
+   "front_low_m": 0.38,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b2",
+   "clip": "inspect.piston.h35",
+   "variant": "base",
+   "lean_deg": 7.5,
+   "lean_max_deg": 29.8,
+   "torso_max_deg": 22.4,
+   "reach_m": 0.0,
+   "reach_worst": "t=1.27 R piston, his right side",
+   "elbow_z": [
+    1.194,
+    1.105,
+    1.257
+   ],
+   "hands_z": [
+    1.072,
+    0.941
+   ],
+   "front_low_m": 0.459,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b2",
+   "clip": "inspect.piston.right.h35",
+   "variant": "base",
+   "lean_deg": 8.2,
+   "lean_max_deg": 33.9,
+   "torso_max_deg": 25.4,
+   "reach_m": 0.0,
+   "reach_worst": "t=1.13 R piston, his right side",
+   "elbow_z": [
+    1.201,
+    1.093,
+    1.326
+   ],
+   "hands_z": [
+    1.073,
+    0.941
+   ],
+   "front_low_m": 0.457,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b3",
+   "clip": "inspect.piston.h35",
+   "variant": "base",
+   "lean_deg": 10.6,
+   "lean_max_deg": 34.8,
+   "torso_max_deg": 26.5,
+   "reach_m": 0.0,
+   "reach_worst": "t=7.73 R rod shank below the big end",
+   "elbow_z": [
+    1.117,
+    0.987,
+    1.196
+   ],
+   "hands_z": [
+    1.072,
+    0.941
+   ],
+   "front_low_m": 0.395,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b3",
+   "clip": "inspect.piston.right.h35",
+   "variant": "base",
+   "lean_deg": 11.8,
+   "lean_max_deg": 37.7,
+   "torso_max_deg": 28.7,
+   "reach_m": 0.0,
+   "reach_worst": "t=7.73 R rod shank below the big end",
+   "elbow_z": [
+    1.124,
+    0.995,
+    1.235
+   ],
+   "hands_z": [
+    1.072,
+    0.941
+   ],
+   "front_low_m": 0.393,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b4",
+   "clip": "inspect.piston.h35",
+   "variant": "base",
+   "lean_deg": 14.2,
+   "lean_max_deg": 42.9,
+   "torso_max_deg": 31.9,
+   "reach_m": 0.0,
+   "reach_worst": "t=8.53 R rod shank below the big end",
+   "elbow_z": [
+    1.172,
+    1.056,
+    1.228
+   ],
+   "hands_z": [
+    1.072,
+    0.941
+   ],
+   "front_low_m": 0.385,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b4",
+   "clip": "inspect.piston.right.h35",
+   "variant": "base",
+   "lean_deg": 15.5,
+   "lean_max_deg": 43.1,
+   "torso_max_deg": 32.1,
+   "reach_m": 0.0089,
+   "reach_worst": "t=1.00 L piston, his left side",
+   "elbow_z": [
+    1.182,
+    1.062,
+    1.296
+   ],
+   "hands_z": [
+    1.073,
+    0.941
+   ],
+   "front_low_m": 0.385,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b5",
+   "clip": "inspect.piston.h35",
+   "variant": "base",
+   "lean_deg": 8.5,
+   "lean_max_deg": 27.2,
+   "torso_max_deg": 20.8,
+   "reach_m": 0.0,
+   "reach_worst": "t=7.80 R rod shank below the big end",
+   "elbow_z": [
+    1.132,
+    1.029,
+    1.195
+   ],
+   "hands_z": [
+    1.072,
+    0.941
+   ],
+   "front_low_m": 0.441,
+   "feet_y": 0.162
+  },
+  {
+   "body": "b5",
+   "clip": "inspect.piston.right.h35",
+   "variant": "base",
+   "lean_deg": 9.2,
+   "lean_max_deg": 32.2,
+   "torso_max_deg": 24.5,
+   "reach_m": 0.0,
+   "reach_worst": "t=7.80 R rod shank below the big end",
+   "elbow_z": [
+    1.141,
+    1.016,
+    1.258
+   ],
+   "hands_z": [
+    1.072,
+    0.941
+   ],
+   "front_low_m": 0.439,
+   "feet_y": 0.162
+  }
+ ]
+}

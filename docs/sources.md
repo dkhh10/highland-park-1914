@@ -2357,6 +2357,81 @@ was sized from the R112 and R110 plates. Scored plates were not used.
   (D200 layout); on the centre line it would stand in the North Bench's tote of finished assemblies. Logged as a
   conflict in the report.
 
+## Added by machinery pass mach-blockg (2026-12-19; D202 rulings 1 and 2)
+
+Report: `docs/research/mach_slide.md`, section "mach-blockg". No new source id. Layout of the State B piston-and-rod
+bench tops in `world/tools/make_background.ts` (PB.blockX/blockY, sections 8, 12, 19, 20, 21) and four new
+background assets in `world/blender/build_background.py` (SUPPLY). Scored plates were not used.
+
+- **S001 addition (p.104 drawing, leaf 127; non-scored): block G.** Plan: the inspector's block G on the bench centre
+  line, its centre about 4.5 in (0.37 ft) inside the inspector's (west) end, beyond the slide's low end; drawn about
+  6.6 x 9.4 in. Placed at bench-local (-6.63, 0) on both benches (before: (-5.8, -0.5)). The asset stays 5.8 in square
+  (env-pistonbench); its drawn size is not taken over. Confidence: medium (measured off a small drawing).
+- **estimate: tote of finished assemblies, North Bench.** It stood on the bench top across the west end (local -6.28,
+  +1.05), placed from the scored plate R112 (D082 leak, D202 ruling 1). Now on the bench's low shelf at the west end,
+  pushed in from the south side (local -4.75, -1.18, 0.68 ft up). No source places it; the floor north of the
+  sorting shelves was refused by the line's obstacle envelope. Confidence: low.
+- **S001 pp.106-109 (djvu OCR): State B part supply at the vises.** p.106: "The pistons and pins come to the
+  piston-and-rod-assembling bench with the pins in the pistons. The rods come to the bench by themselves."; "Operations,
+  tools, and benches were the same as now used". p.108 (new style): "3 men on each side of bench and inspector at one
+  end"; operation 1 "Drive out pin, oil pin, enter pin-end in piston"; operation 2 "Place rod in piston, pass pin through
+  rod and piston, with screw-driver turn pin to position to take screw, turn screw in with brace"; operation 3 "Tighten
+  screw with open wrench, place cotter-pin, by hand, spread cotter-pin ends with special tool"; old style operation 2
+  "Oil pin, by dipping end in box of oil". p.109: "The vises are 60 inches apart, so that there is only 30 inches reach
+  required for the pistons and pins, which are placed on the bench after operation 1, ready to hand to the man who
+  performs operation 2, who in turn places the pistons where they are readily reached for operation 3. The slide is
+  used for the completed assembly only". Good for: what lies at each vise and between vises. The p.104 drawing marks
+  only V, G and I and gives no part positions. Confidence: medium (text) for the kinds of piece.
+- **estimate: which vise does which operation.** Not printed. Operation 3 at the east vise (12.5 ft from the
+  inspector's end), where the slide's underside is 1.2 ft over the top (0.03 ft at the west vise), operation 1 at the
+  west vise. Confidence: low.
+- **estimate: counts and places.** Six pistons with pins at operation 1 and a box of oil (6 x 4 x 1.25 in); two
+  pistons with pins entered (1.2 in out) halfway between vises 1 and 2; four rods and a can of pinch screws at
+  operation 2; two assemblies halfway between vises 2 and 3; a can of cotter pins at operation 3. All inboard of the
+  vises, between the slide and the men's work pieces. Hand tools not drawn. Confidence: low.
+- **State B bench tops no longer seeded from the plates.** The seeded loads (section 8), standing runs (section 19)
+  and top dressing (section 20) of R110-R112 are State A only or (top dressing) not drawn in State B. State A is
+  unchanged (same placements, same places).
+
+## Added by crowd r35 (2026-12-19): the piston-bench inspector clip and the upright bench variant
+
+No new source id. Text only for the inspector (D199 ruling 5: the R111/R112 captions may be used as text; no scored
+plate was used to choose a pose, D082). Clips in `world/blender/char_clips.py` (`inspect_piston_clip`), variant in
+`world/blender/char_rig.py` (`VARIANTS["v5"]`, `PROFILES["up35"]`, `PROFILES["inspect35"]`).
+
+- **S001 addition (p.108).** The inspection is the bench's last operation; the assembler "places piston in
+  pin-holding jig". Good for: the inspector's motions (take, try on the block, place). Confidence: high (text).
+- **S001 addition (p.109).** "Average time, 2,400 assemblies in 8 hours, with 7 men". Good for: the inspector's
+  cycle, 8 h / 2,400 = 12 s per assembly (one inspector a bench). Confidence: medium (the rate is the bench's,
+  the inspector is assumed to keep pace with it).
+- **S001 addition (p.110).** The slide "delivers the completed assemblies close in front of the inspector".
+  With the p.104 drawing (slide falling to block G): good for taking each assembly off the slide's low end.
+  Confidence: high (text), medium (drawing).
+- **S001 addition (p.106).** The inspector places assemblies on one of four shelves. Good for: the place on the
+  shelf. Confidence: high.
+- **Caption text of R111/R112 (text only).** "trying the stiffness of the rod movement". Good for: rocking the
+  rod on its pin with the piston stood on the block. Confidence: medium.
+- **estimate: inspector cycle split.** Take 0-1.6 s, to the block by 2.5 s, three rocks of the rod +/-7 deg
+  2.6-6.8 s, turned up to read the centre marks 7.0-8.4 s, onto the third shelf (3.5 ft) by 9.6 s, back to
+  the ready pose by 12 s. Reasoning: 12 s cycle; the order follows p.108-110; shares are guesses. Confidence: low.
+- **estimate: inspector's block.** Top 0.128 m above the bench top, centre 0.50 m ahead of the inspector (the
+  block moved to this work point; the rod piece it stood on moved to the block's old place). Confidence: low.
+- **estimate: inspector's step and reach** (crowd r35b, after D202). He takes the first queued assembly at the
+  slide's low end, 0.12 ft inside the end plate, at bench-top height: 0.92 m ahead (South) or 0.90 m ahead and
+  0.14 m right (North). He steps in up to 0.28 m and reaches with straight arms before he leans (profile inspect35:
+  lean 6/14/40 deg), head carried. He holds the assembly up to read the marks 0.36 m ahead at 1.08 m, below his
+  eyes, then steps to the shelf at his left (further for the South man, whose shelf is 0.87 m to his left). Chosen
+  so the hands meet the assembly within 0.02 m and no hand is before the face (diag_face_cover.py) on every body;
+  not from a source. Confidence: low.
+- **estimate: upright bench variant v5.** For background bench and machine men of the upright class (D196
+  count, upright about 59 %): trunk lean of the clip's posture search held to 2/5/8 deg (natural/cap/hard,
+  profile up35, half the body's habit lean), feet 0.08 m nearer the work (for place.small_part 0.02 m
+  back instead, and 0.08 m less in for body b2 (0.02 m on place.small_part), where the body front would pass the bench or machine
+  edge: world/tools/check_upright_clear.ts), head tilt 6 deg. Chosen with `world/blender/diag_upright.py` so the
+  mean chest lean is under 10 deg while the hands keep their contacts. "Elbows at the bench top" is not met:
+  elbows sit 0.12-0.30 m above a 35 in top with the hands at the work; an upright man would have to bend
+  his knees about 0.2 m to meet it. Confidence: low (pose), medium (class share from the count).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

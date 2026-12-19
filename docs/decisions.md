@@ -8619,3 +8619,58 @@ Snapshot 97.
 **Next for frame time:** the near men's cost split (fe-near, branch
 kept; worktree agent-a6b7aa06089b6ec80). Its triangle reorder waits for
 a timing window.
+
+## D202: piston work-slides merged; block G follows the drawing (2026-12-19)
+
+Main 5fe1b419 = df4cdd1d + `mach-slide` (b2e4c4b4;
+`docs/research/mach_slide.md`).
+
+**What merged:**
+- **The work-slides, measured off S001's p.104 drawing** (leaf 127 at
+  400 dpi):
+  - 14 ft 0 in long, as printed;
+  - an 18-in overhang at the high east end, as printed;
+  - underside 18 in above the bench top at that end, as printed;
+  - on the bench centre line, measured;
+  - a fall of 6.5°, an 8-in section and one pipe post; all estimates.
+
+  State B only.
+- **Loads:** seeded State B bench loads that collided with the slide no
+  longer draw.
+- **Bake:** bg, probes@B, lineao and floorline@B re-baked. 52/52 file
+  records and 6/6 line-probe inputs match.
+- **Who-check:** no man moved in 10 views.
+
+**D171 waived:**
+- Draw calls and triangles fall in every B view: R002 −6 draws, R110 −1
+  draw and −1.6 % triangles, R111/R112 −6 draws.
+- R001 gains 1 draw call and 1 triangle; R003 and R108 are unchanged.
+- The last measured main was 0.35 ms under its predecessor (D200).
+
+**D137:** all eight pairs opened.
+- R110 and R111 show the slide.
+- R110's bench top is sparser now that colliding loads are gone. The
+  loads were seeded estimates.
+
+**Rulings:**
+1. **Block G** goes where the p.104 drawing puts it: on the centre line,
+   about 4.5 in from the west end. The North Bench tote of finished
+   assemblies that stands there was placed from scored plate R112. That
+   is a D082 leak, so the tote moves aside. Its position is an estimate
+   until a source places it.
+2. **State B bench loads are re-seeded** from the drawing's
+   part-supply positions (where pistons, rods, pins and bolts stand at
+   each vise), not from plates.
+3. Both are layout-only, on branch `mach-blockg`. Light pass 45's single
+   combined bake covers them, so there is one bake instead of two.
+4. **The drop cords at X 609** are environment dressing
+   (`dressing_se.json`, which feeds the line probes' input hashes). They
+   wait for the next environment pass.
+5. **Rule breach noted:** 5 Blender processes ran for about 2 minutes
+   (one bake plus short diagnostics), over the 4-process limit. No
+   harm. Agents check `pgrep -fl blender` before every Blender start,
+   short checks included.
+
+Checks on main: tsc 0; vitest 1087 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
+Snapshot 98.

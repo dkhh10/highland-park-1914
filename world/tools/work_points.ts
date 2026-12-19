@@ -24,4 +24,8 @@ export const WORK_PT: Record<string, [number, number, number]> = {
   'work.generic.h35': [0.024, 0.936, 0.491], 'place.small_part.h35': [0.046, 0.961, 0.477],
   'fasten.brace.screw.h27': [0.034, 0.777, 0.283], 'fasten.wrench.h27': [0.005, 0.758, 0.279],
   'work.generic.h27': [0.024, 0.733, 0.338], 'place.small_part.h27': [0.046, 0.758, 0.325],
+  // crowd r35: the piston-bench inspector's clips (char_clips.py inspect_piston_clip). Not measured from a frame: the
+  // work point is the top centre of his block G by construction (the clip stands the assembly on its crown there,
+  // INSPECT block_fwd 0.50 m ahead, block 0.128 m on the 35 in top), and make_background.ts places the block there.
+  'inspect.piston.h35': [0, 1.017, 0.5], 'inspect.piston.right.h35': [0, 1.017, 0.5],
 };

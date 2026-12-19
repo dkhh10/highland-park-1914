@@ -1092,6 +1092,44 @@
    "flowDependent": false,
    "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel"
   },
+  "inspect.piston.h35": {
+   "set": "inspect.piston",
+   "duration_s": 12.0,
+   "loop": true,
+   "nominal_s": 12.0,
+   "line": "h35",
+   "prop": "prop.bg.wip.piston_rod",
+   "propVisible": [
+    [
+     0.8,
+     9.7667
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [],
+   "maxTrunkFlex_deg_b1": 29.2,
+   "flowDependent": false,
+   "notes": "piston-bench inspector (S001 pp.104-110): takes the assembly off the low end of the slide (straight ahead), stands it on its crown on his block and tries the rod on the pin, turns it up to read the centre marks, sets it on his shelf; 12 s an assembly (2,400 in 8 h, p.109); background men bg.man.north_piston_bench.01"
+  },
+  "inspect.piston.right.h35": {
+   "set": "inspect.piston",
+   "duration_s": 12.0,
+   "loop": true,
+   "nominal_s": 12.0,
+   "line": "h35",
+   "prop": "prop.bg.wip.piston_rod",
+   "propVisible": [
+    [
+     0.8,
+     9.7667
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [],
+   "maxTrunkFlex_deg_b1": 31.7,
+   "flowDependent": false,
+   "notes": "piston-bench inspector (S001 pp.104-110): takes the assembly off the low end of the slide (straight ahead), stands it on its crown on his block and tries the rod on the pin, turns it up to read the centre marks, sets it on his shelf; 12 s an assembly (2,400 in 8 h, p.109); background men bg.man.south_piston_bench.01"
+  },
   "wait.h27.v1": {
    "set": "wait",
    "duration_s": 16.0,
@@ -2560,6 +2598,78 @@
    "variantOf": "fasten.brace.screw.h27",
    "variant": "v4"
   },
+  "place.small_part.h35.v5": {
+   "set": "place.small_part",
+   "duration_s": 6.0,
+   "loop": true,
+   "nominal_s": 6.0,
+   "line": "h35",
+   "prop": "part",
+   "propVisible": [
+    [
+     1.5667,
+     3.3333
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [
+    [
+     3.3,
+     "part.set"
+    ]
+   ],
+   "maxTrunkFlex_deg_b1": 5.0,
+   "flowDependent": false,
+   "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers",
+   "variantOf": "place.small_part.h35",
+   "variant": "v5"
+  },
+  "fasten.wrench.h35.v5": {
+   "set": "fasten.wrench",
+   "duration_s": 2.0,
+   "loop": true,
+   "nominal_s": 2.0,
+   "line": "h35",
+   "prop": "prop.tool.wrench",
+   "propVisible": [
+    [
+     0.0,
+     2.0
+    ]
+   ],
+   "rootSpeed_mps": 0.0,
+   "events": [
+    [
+     0.85,
+     "wrench.pull"
+    ],
+    [
+     1.6,
+     "wrench.pull"
+    ]
+   ],
+   "maxTrunkFlex_deg_b1": 5.0,
+   "flowDependent": false,
+   "notes": "S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel",
+   "variantOf": "fasten.wrench.h35",
+   "variant": "v5"
+  },
+  "work.generic.h35.v5": {
+   "set": "work.generic",
+   "duration_s": 4.0,
+   "loop": true,
+   "nominal_s": 4.0,
+   "line": "h35",
+   "prop": null,
+   "propVisible": [],
+   "rootSpeed_mps": 0.0,
+   "events": [],
+   "maxTrunkFlex_deg_b1": 4.4,
+   "flowDependent": false,
+   "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel",
+   "variantOf": "work.generic.h35",
+   "variant": "v5"
+  },
   "wait.h27.v0": {
    "set": "wait",
    "duration_s": 16.0,
@@ -3289,7 +3399,8 @@
     "fasten.wrench.h35": {
      "v0": "fasten.wrench.h35",
      "v1": "fasten.wrench.h35.v1",
-     "v2": "fasten.wrench.h35.v2"
+     "v2": "fasten.wrench.h35.v2",
+     "v5": "fasten.wrench.h35.v5"
     },
     "inspect.gauge.h27": {
      "v0": "inspect.gauge.h27",
@@ -3309,7 +3420,8 @@
     "place.small_part.h35": {
      "v0": "place.small_part.h35",
      "v1": "place.small_part.h35.v1",
-     "v2": "place.small_part.h35.v2"
+     "v2": "place.small_part.h35.v2",
+     "v5": "place.small_part.h35.v5"
     },
     "place.small_part.magnet.h27": {
      "v0": "place.small_part.magnet.h27",
@@ -3349,7 +3461,8 @@
     "work.generic.h35": {
      "v0": "work.generic.h35",
      "v1": "work.generic.h35.v1",
-     "v2": "work.generic.h35.v2"
+     "v2": "work.generic.h35.v2",
+     "v5": "work.generic.h35.v5"
     }
    },
    "farVertices": 1262,
@@ -3362,9 +3475,9 @@
      -0.90868
     ],
     "bboxMax": [
-     0.5861,
-     1.77557,
-     0.88871
+     0.98164,
+     1.77684,
+     1.01316
     ],
     "fps": 15,
     "sets": {
@@ -3457,7 +3570,7 @@
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b1.place.small_part.vat.bin",
       "width": 1262,
-      "height": 990,
+      "height": 1081,
       "clips": {
        "place.small_part.h27": {
         "row": 0,
@@ -3530,9 +3643,15 @@
         "frames": 69,
         "duration_s": 4.5,
         "loop": true
+       },
+       "place.small_part.h35.v5": {
+        "row": 990,
+        "frames": 91,
+        "duration_s": 6.0,
+        "loop": true
        }
       },
-      "bytes": 9995040
+      "bytes": 10913776
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b1.place.heavy_part.vat.bin",
@@ -3753,7 +3872,7 @@
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b1.fasten.wrench.vat.bin",
       "width": 1262,
-      "height": 186,
+      "height": 217,
       "clips": {
        "fasten.wrench.h27": {
         "row": 0,
@@ -3790,9 +3909,15 @@
         "frames": 31,
         "duration_s": 2.0,
         "loop": true
+       },
+       "fasten.wrench.h35.v5": {
+        "row": 186,
+        "frames": 31,
+        "duration_s": 2.0,
+        "loop": true
        }
       },
-      "bytes": 1877856
+      "bytes": 2190832
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b1.fasten.lockwire.vat.bin",
@@ -3929,7 +4054,7 @@
      "work.generic": {
       "file": "assets/char/vat/char.worker.b1.work.generic.vat.bin",
       "width": 1262,
-      "height": 366,
+      "height": 427,
       "clips": {
        "work.generic.h27": {
         "row": 0,
@@ -3966,9 +4091,35 @@
         "frames": 61,
         "duration_s": 4.0,
         "loop": true
+       },
+       "work.generic.h35.v5": {
+        "row": 366,
+        "frames": 61,
+        "duration_s": 4.0,
+        "loop": true
        }
       },
-      "bytes": 3695136
+      "bytes": 4310992
+     },
+     "inspect.piston": {
+      "file": "assets/char/vat/char.worker.b1.inspect.piston.vat.bin",
+      "width": 1262,
+      "height": 362,
+      "clips": {
+       "inspect.piston.h35": {
+        "row": 0,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "inspect.piston.right.h35": {
+        "row": 181,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       }
+      },
+      "bytes": 3654752
      }
     }
    },
@@ -3977,7 +4128,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7250,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -4135,268 +4286,293 @@
       "frames": 61,
       "fps": 15
      },
-     "wait.h27.v1": {
+     "inspect.piston.h35": {
       "row": 2466,
+      "frames": 181,
+      "fps": 15
+     },
+     "inspect.piston.right.h35": {
+      "row": 2647,
+      "frames": 181,
+      "fps": 15
+     },
+     "wait.h27.v1": {
+      "row": 2828,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v1": {
-      "row": 2587,
+      "row": 2949,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v1": {
-      "row": 2678,
+      "row": 3040,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v1": {
-      "row": 2757,
+      "row": 3119,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v1": {
-      "row": 2938,
+      "row": 3300,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v1": {
-      "row": 3119,
+      "row": 3481,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v1": {
-      "row": 3198,
+      "row": 3560,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v1": {
-      "row": 3277,
+      "row": 3639,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v1": {
-      "row": 3308,
+      "row": 3670,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v1": {
-      "row": 3345,
+      "row": 3707,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v1": {
-      "row": 3406,
+      "row": 3768,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v1": {
-      "row": 3425,
+      "row": 3787,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v1": {
-      "row": 3486,
+      "row": 3848,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v1": {
-      "row": 3607,
+      "row": 3969,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v1": {
-      "row": 3698,
+      "row": 4060,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v1": {
-      "row": 3767,
+      "row": 4129,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v1": {
-      "row": 3948,
+      "row": 4310,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v1": {
-      "row": 4129,
+      "row": 4491,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v1": {
-      "row": 4208,
+      "row": 4570,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v1": {
-      "row": 4287,
+      "row": 4649,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v1": {
-      "row": 4318,
+      "row": 4680,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v1": {
-      "row": 4355,
+      "row": 4717,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v1": {
-      "row": 4416,
+      "row": 4778,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v1": {
-      "row": 4435,
+      "row": 4797,
       "frames": 61,
       "fps": 15
      },
      "wait.h27.v2": {
-      "row": 4496,
+      "row": 4858,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v2": {
-      "row": 4617,
+      "row": 4979,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v2": {
-      "row": 4708,
+      "row": 5070,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v2": {
-      "row": 4787,
+      "row": 5149,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v2": {
-      "row": 4968,
+      "row": 5330,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v2": {
-      "row": 5149,
+      "row": 5511,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v2": {
-      "row": 5228,
+      "row": 5590,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v2": {
-      "row": 5307,
+      "row": 5669,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v2": {
-      "row": 5338,
+      "row": 5700,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v2": {
-      "row": 5375,
+      "row": 5737,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v2": {
-      "row": 5436,
+      "row": 5798,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v2": {
-      "row": 5455,
+      "row": 5817,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v2": {
-      "row": 5516,
+      "row": 5878,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v2": {
-      "row": 5637,
+      "row": 5999,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v2": {
-      "row": 5728,
+      "row": 6090,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v2": {
-      "row": 5797,
+      "row": 6159,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v2": {
-      "row": 5978,
+      "row": 6340,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v2": {
-      "row": 6159,
+      "row": 6521,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v2": {
-      "row": 6238,
+      "row": 6600,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v2": {
-      "row": 6317,
+      "row": 6679,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v2": {
-      "row": 6348,
+      "row": 6710,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v2": {
-      "row": 6385,
+      "row": 6747,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v2": {
-      "row": 6446,
+      "row": 6808,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v2": {
-      "row": 6465,
+      "row": 6827,
       "frames": 61,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v3": {
-      "row": 6526,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.screw.h27.v3": {
-      "row": 6707,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.bolt.h27.v4": {
       "row": 6888,
       "frames": 181,
       "fps": 15
      },
-     "fasten.brace.screw.h27.v4": {
+     "fasten.brace.screw.h27.v3": {
       "row": 7069,
       "frames": 181,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 7250,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7431,
+      "frames": 181,
+      "fps": 15
+     },
+     "place.small_part.h35.v5": {
+      "row": 7612,
+      "frames": 91,
+      "fps": 15
+     },
+     "fasten.wrench.h35.v5": {
+      "row": 7703,
+      "frames": 31,
+      "fps": 15
+     },
+     "work.generic.h35.v5": {
+      "row": 7734,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 3828000
+    "bytes": 4115760
    }
   },
   "b2": {
@@ -4468,7 +4644,8 @@
     "fasten.wrench.h35": {
      "v0": "fasten.wrench.h35.v0",
      "v1": "fasten.wrench.h35",
-     "v2": "fasten.wrench.h35.v2"
+     "v2": "fasten.wrench.h35.v2",
+     "v5": "fasten.wrench.h35.v5"
     },
     "inspect.gauge.h27": {
      "v0": "inspect.gauge.h27.v0",
@@ -4488,7 +4665,8 @@
     "place.small_part.h35": {
      "v0": "place.small_part.h35.v0",
      "v1": "place.small_part.h35",
-     "v2": "place.small_part.h35.v2"
+     "v2": "place.small_part.h35.v2",
+     "v5": "place.small_part.h35.v5"
     },
     "place.small_part.magnet.h27": {
      "v0": "place.small_part.magnet.h27.v0",
@@ -4528,7 +4706,8 @@
     "work.generic.h35": {
      "v0": "work.generic.h35.v0",
      "v1": "work.generic.h35",
-     "v2": "work.generic.h35.v2"
+     "v2": "work.generic.h35.v2",
+     "v5": "work.generic.h35.v5"
     }
    },
    "farVertices": 1205,
@@ -4541,9 +4720,9 @@
      -0.98738
     ],
     "bboxMax": [
-     0.53231,
+     0.98097,
      1.87728,
-     0.89288
+     1.01464
     ],
     "fps": 15,
     "sets": {
@@ -4636,7 +4815,7 @@
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b2.place.small_part.vat.bin",
       "width": 1205,
-      "height": 990,
+      "height": 1081,
       "clips": {
        "place.small_part.h27": {
         "row": 0,
@@ -4709,9 +4888,15 @@
         "frames": 69,
         "duration_s": 4.5,
         "loop": true
+       },
+       "place.small_part.h35.v5": {
+        "row": 990,
+        "frames": 91,
+        "duration_s": 6.0,
+        "loop": true
        }
       },
-      "bytes": 9543600
+      "bytes": 10420840
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b2.place.heavy_part.vat.bin",
@@ -4932,7 +5117,7 @@
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b2.fasten.wrench.vat.bin",
       "width": 1205,
-      "height": 186,
+      "height": 217,
       "clips": {
        "fasten.wrench.h27": {
         "row": 0,
@@ -4969,9 +5154,15 @@
         "frames": 31,
         "duration_s": 2.0,
         "loop": true
+       },
+       "fasten.wrench.h35.v5": {
+        "row": 186,
+        "frames": 31,
+        "duration_s": 2.0,
+        "loop": true
        }
       },
-      "bytes": 1793040
+      "bytes": 2091880
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b2.fasten.lockwire.vat.bin",
@@ -5108,7 +5299,7 @@
      "work.generic": {
       "file": "assets/char/vat/char.worker.b2.work.generic.vat.bin",
       "width": 1205,
-      "height": 366,
+      "height": 427,
       "clips": {
        "work.generic.h27": {
         "row": 0,
@@ -5145,9 +5336,35 @@
         "frames": 61,
         "duration_s": 4.0,
         "loop": true
+       },
+       "work.generic.h35.v5": {
+        "row": 366,
+        "frames": 61,
+        "duration_s": 4.0,
+        "loop": true
        }
       },
-      "bytes": 3528240
+      "bytes": 4116280
+     },
+     "inspect.piston": {
+      "file": "assets/char/vat/char.worker.b2.inspect.piston.vat.bin",
+      "width": 1205,
+      "height": 362,
+      "clips": {
+       "inspect.piston.h35": {
+        "row": 0,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "inspect.piston.right.h35": {
+        "row": 181,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       }
+      },
+      "bytes": 3489680
      }
     }
    },
@@ -5156,7 +5373,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7250,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -5314,268 +5531,293 @@
       "frames": 61,
       "fps": 15
      },
-     "wait.h27.v0": {
+     "inspect.piston.h35": {
       "row": 2466,
+      "frames": 181,
+      "fps": 15
+     },
+     "inspect.piston.right.h35": {
+      "row": 2647,
+      "frames": 181,
+      "fps": 15
+     },
+     "wait.h27.v0": {
+      "row": 2828,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v0": {
-      "row": 2587,
+      "row": 2949,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v0": {
-      "row": 2678,
+      "row": 3040,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v0": {
-      "row": 2757,
+      "row": 3119,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v0": {
-      "row": 2938,
+      "row": 3300,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v0": {
-      "row": 3119,
+      "row": 3481,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v0": {
-      "row": 3198,
+      "row": 3560,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v0": {
-      "row": 3277,
+      "row": 3639,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v0": {
-      "row": 3308,
+      "row": 3670,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v0": {
-      "row": 3345,
+      "row": 3707,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v0": {
-      "row": 3406,
+      "row": 3768,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v0": {
-      "row": 3425,
+      "row": 3787,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v0": {
-      "row": 3486,
+      "row": 3848,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v0": {
-      "row": 3607,
+      "row": 3969,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v0": {
-      "row": 3698,
+      "row": 4060,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v0": {
-      "row": 3767,
+      "row": 4129,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v0": {
-      "row": 3948,
+      "row": 4310,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v0": {
-      "row": 4129,
+      "row": 4491,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v0": {
-      "row": 4208,
+      "row": 4570,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v0": {
-      "row": 4287,
+      "row": 4649,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v0": {
-      "row": 4318,
+      "row": 4680,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v0": {
-      "row": 4355,
+      "row": 4717,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v0": {
-      "row": 4416,
+      "row": 4778,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v0": {
-      "row": 4435,
+      "row": 4797,
       "frames": 61,
       "fps": 15
      },
      "wait.h27.v2": {
-      "row": 4496,
+      "row": 4858,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v2": {
-      "row": 4617,
+      "row": 4979,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v2": {
-      "row": 4708,
+      "row": 5070,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v2": {
-      "row": 4787,
+      "row": 5149,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v2": {
-      "row": 4968,
+      "row": 5330,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v2": {
-      "row": 5149,
+      "row": 5511,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v2": {
-      "row": 5228,
+      "row": 5590,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v2": {
-      "row": 5307,
+      "row": 5669,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v2": {
-      "row": 5338,
+      "row": 5700,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v2": {
-      "row": 5375,
+      "row": 5737,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v2": {
-      "row": 5436,
+      "row": 5798,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v2": {
-      "row": 5455,
+      "row": 5817,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v2": {
-      "row": 5516,
+      "row": 5878,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v2": {
-      "row": 5637,
+      "row": 5999,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v2": {
-      "row": 5728,
+      "row": 6090,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v2": {
-      "row": 5797,
+      "row": 6159,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v2": {
-      "row": 5978,
+      "row": 6340,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v2": {
-      "row": 6159,
+      "row": 6521,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v2": {
-      "row": 6238,
+      "row": 6600,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v2": {
-      "row": 6317,
+      "row": 6679,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v2": {
-      "row": 6348,
+      "row": 6710,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v2": {
-      "row": 6385,
+      "row": 6747,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v2": {
-      "row": 6446,
+      "row": 6808,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v2": {
-      "row": 6465,
+      "row": 6827,
       "frames": 61,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v3": {
-      "row": 6526,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.screw.h27.v3": {
-      "row": 6707,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.bolt.h27.v4": {
       "row": 6888,
       "frames": 181,
       "fps": 15
      },
-     "fasten.brace.screw.h27.v4": {
+     "fasten.brace.screw.h27.v3": {
       "row": 7069,
       "frames": 181,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 7250,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7431,
+      "frames": 181,
+      "fps": 15
+     },
+     "place.small_part.h35.v5": {
+      "row": 7612,
+      "frames": 91,
+      "fps": 15
+     },
+     "fasten.wrench.h35.v5": {
+      "row": 7703,
+      "frames": 31,
+      "fps": 15
+     },
+     "work.generic.h35.v5": {
+      "row": 7734,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 3828000
+    "bytes": 4115760
    }
   },
   "b3": {
@@ -5647,7 +5889,8 @@
     "fasten.wrench.h35": {
      "v0": "fasten.wrench.h35.v0",
      "v1": "fasten.wrench.h35.v1",
-     "v2": "fasten.wrench.h35"
+     "v2": "fasten.wrench.h35",
+     "v5": "fasten.wrench.h35.v5"
     },
     "inspect.gauge.h27": {
      "v0": "inspect.gauge.h27.v0",
@@ -5667,7 +5910,8 @@
     "place.small_part.h35": {
      "v0": "place.small_part.h35.v0",
      "v1": "place.small_part.h35.v1",
-     "v2": "place.small_part.h35"
+     "v2": "place.small_part.h35",
+     "v5": "place.small_part.h35.v5"
     },
     "place.small_part.magnet.h27": {
      "v0": "place.small_part.magnet.h27.v0",
@@ -5707,7 +5951,8 @@
     "work.generic.h35": {
      "v0": "work.generic.h35.v0",
      "v1": "work.generic.h35.v1",
-     "v2": "work.generic.h35"
+     "v2": "work.generic.h35",
+     "v5": "work.generic.h35.v5"
     }
    },
    "farVertices": 1220,
@@ -5720,9 +5965,9 @@
      -0.88027
     ],
     "bboxMax": [
-     0.63184,
-     1.69879,
-     0.88465
+     0.98066,
+     1.70026,
+     1.00912
     ],
     "fps": 15,
     "sets": {
@@ -5815,7 +6060,7 @@
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b3.place.small_part.vat.bin",
       "width": 1220,
-      "height": 990,
+      "height": 1081,
       "clips": {
        "place.small_part.h27": {
         "row": 0,
@@ -5888,9 +6133,15 @@
         "frames": 69,
         "duration_s": 4.5,
         "loop": true
+       },
+       "place.small_part.h35.v5": {
+        "row": 990,
+        "frames": 91,
+        "duration_s": 6.0,
+        "loop": true
        }
       },
-      "bytes": 9662400
+      "bytes": 10550560
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b3.place.heavy_part.vat.bin",
@@ -6111,7 +6362,7 @@
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b3.fasten.wrench.vat.bin",
       "width": 1220,
-      "height": 186,
+      "height": 217,
       "clips": {
        "fasten.wrench.h27": {
         "row": 0,
@@ -6148,9 +6399,15 @@
         "frames": 31,
         "duration_s": 2.0,
         "loop": true
+       },
+       "fasten.wrench.h35.v5": {
+        "row": 186,
+        "frames": 31,
+        "duration_s": 2.0,
+        "loop": true
        }
       },
-      "bytes": 1815360
+      "bytes": 2117920
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b3.fasten.lockwire.vat.bin",
@@ -6287,7 +6544,7 @@
      "work.generic": {
       "file": "assets/char/vat/char.worker.b3.work.generic.vat.bin",
       "width": 1220,
-      "height": 366,
+      "height": 427,
       "clips": {
        "work.generic.h27": {
         "row": 0,
@@ -6324,9 +6581,35 @@
         "frames": 61,
         "duration_s": 4.0,
         "loop": true
+       },
+       "work.generic.h35.v5": {
+        "row": 366,
+        "frames": 61,
+        "duration_s": 4.0,
+        "loop": true
        }
       },
-      "bytes": 3572160
+      "bytes": 4167520
+     },
+     "inspect.piston": {
+      "file": "assets/char/vat/char.worker.b3.inspect.piston.vat.bin",
+      "width": 1220,
+      "height": 362,
+      "clips": {
+       "inspect.piston.h35": {
+        "row": 0,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "inspect.piston.right.h35": {
+        "row": 181,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       }
+      },
+      "bytes": 3533120
      }
     }
    },
@@ -6335,7 +6618,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7250,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -6493,268 +6776,293 @@
       "frames": 61,
       "fps": 15
      },
-     "wait.h27.v0": {
+     "inspect.piston.h35": {
       "row": 2466,
+      "frames": 181,
+      "fps": 15
+     },
+     "inspect.piston.right.h35": {
+      "row": 2647,
+      "frames": 181,
+      "fps": 15
+     },
+     "wait.h27.v0": {
+      "row": 2828,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v0": {
-      "row": 2587,
+      "row": 2949,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v0": {
-      "row": 2678,
+      "row": 3040,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v0": {
-      "row": 2757,
+      "row": 3119,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v0": {
-      "row": 2938,
+      "row": 3300,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v0": {
-      "row": 3119,
+      "row": 3481,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v0": {
-      "row": 3198,
+      "row": 3560,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v0": {
-      "row": 3277,
+      "row": 3639,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v0": {
-      "row": 3308,
+      "row": 3670,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v0": {
-      "row": 3345,
+      "row": 3707,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v0": {
-      "row": 3406,
+      "row": 3768,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v0": {
-      "row": 3425,
+      "row": 3787,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v0": {
-      "row": 3486,
+      "row": 3848,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v0": {
-      "row": 3607,
+      "row": 3969,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v0": {
-      "row": 3698,
+      "row": 4060,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v0": {
-      "row": 3767,
+      "row": 4129,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v0": {
-      "row": 3948,
+      "row": 4310,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v0": {
-      "row": 4129,
+      "row": 4491,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v0": {
-      "row": 4208,
+      "row": 4570,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v0": {
-      "row": 4287,
+      "row": 4649,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v0": {
-      "row": 4318,
+      "row": 4680,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v0": {
-      "row": 4355,
+      "row": 4717,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v0": {
-      "row": 4416,
+      "row": 4778,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v0": {
-      "row": 4435,
+      "row": 4797,
       "frames": 61,
       "fps": 15
      },
      "wait.h27.v1": {
-      "row": 4496,
+      "row": 4858,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v1": {
-      "row": 4617,
+      "row": 4979,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v1": {
-      "row": 4708,
+      "row": 5070,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v1": {
-      "row": 4787,
+      "row": 5149,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v1": {
-      "row": 4968,
+      "row": 5330,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v1": {
-      "row": 5149,
+      "row": 5511,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v1": {
-      "row": 5228,
+      "row": 5590,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v1": {
-      "row": 5307,
+      "row": 5669,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v1": {
-      "row": 5338,
+      "row": 5700,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v1": {
-      "row": 5375,
+      "row": 5737,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v1": {
-      "row": 5436,
+      "row": 5798,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v1": {
-      "row": 5455,
+      "row": 5817,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v1": {
-      "row": 5516,
+      "row": 5878,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v1": {
-      "row": 5637,
+      "row": 5999,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v1": {
-      "row": 5728,
+      "row": 6090,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v1": {
-      "row": 5797,
+      "row": 6159,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v1": {
-      "row": 5978,
+      "row": 6340,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v1": {
-      "row": 6159,
+      "row": 6521,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v1": {
-      "row": 6238,
+      "row": 6600,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v1": {
-      "row": 6317,
+      "row": 6679,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v1": {
-      "row": 6348,
+      "row": 6710,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v1": {
-      "row": 6385,
+      "row": 6747,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v1": {
-      "row": 6446,
+      "row": 6808,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v1": {
-      "row": 6465,
+      "row": 6827,
       "frames": 61,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v3": {
-      "row": 6526,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.screw.h27.v3": {
-      "row": 6707,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.bolt.h27.v4": {
       "row": 6888,
       "frames": 181,
       "fps": 15
      },
-     "fasten.brace.screw.h27.v4": {
+     "fasten.brace.screw.h27.v3": {
       "row": 7069,
       "frames": 181,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 7250,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7431,
+      "frames": 181,
+      "fps": 15
+     },
+     "place.small_part.h35.v5": {
+      "row": 7612,
+      "frames": 91,
+      "fps": 15
+     },
+     "fasten.wrench.h35.v5": {
+      "row": 7703,
+      "frames": 31,
+      "fps": 15
+     },
+     "work.generic.h35.v5": {
+      "row": 7734,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 3828000
+    "bytes": 4115760
    }
   },
   "b4": {
@@ -6826,7 +7134,8 @@
     "fasten.wrench.h35": {
      "v0": "fasten.wrench.h35",
      "v1": "fasten.wrench.h35.v1",
-     "v2": "fasten.wrench.h35.v2"
+     "v2": "fasten.wrench.h35.v2",
+     "v5": "fasten.wrench.h35.v5"
     },
     "inspect.gauge.h27": {
      "v0": "inspect.gauge.h27",
@@ -6846,7 +7155,8 @@
     "place.small_part.h35": {
      "v0": "place.small_part.h35",
      "v1": "place.small_part.h35.v1",
-     "v2": "place.small_part.h35.v2"
+     "v2": "place.small_part.h35.v2",
+     "v5": "place.small_part.h35.v5"
     },
     "place.small_part.magnet.h27": {
      "v0": "place.small_part.magnet.h27",
@@ -6886,7 +7196,8 @@
     "work.generic.h35": {
      "v0": "work.generic.h35",
      "v1": "work.generic.h35.v1",
-     "v2": "work.generic.h35.v2"
+     "v2": "work.generic.h35.v2",
+     "v5": "work.generic.h35.v5"
     }
    },
    "farVertices": 1201,
@@ -6899,9 +7210,9 @@
      -0.97159
     ],
     "bboxMax": [
-     0.58142,
-     1.80587,
-     0.88603
+     0.97814,
+     1.80924,
+     0.99913
     ],
     "fps": 15,
     "sets": {
@@ -6994,7 +7305,7 @@
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b4.place.small_part.vat.bin",
       "width": 1201,
-      "height": 990,
+      "height": 1081,
       "clips": {
        "place.small_part.h27": {
         "row": 0,
@@ -7067,9 +7378,15 @@
         "frames": 69,
         "duration_s": 4.5,
         "loop": true
+       },
+       "place.small_part.h35.v5": {
+        "row": 990,
+        "frames": 91,
+        "duration_s": 6.0,
+        "loop": true
        }
       },
-      "bytes": 9511920
+      "bytes": 10386248
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b4.place.heavy_part.vat.bin",
@@ -7290,7 +7607,7 @@
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b4.fasten.wrench.vat.bin",
       "width": 1201,
-      "height": 186,
+      "height": 217,
       "clips": {
        "fasten.wrench.h27": {
         "row": 0,
@@ -7327,9 +7644,15 @@
         "frames": 31,
         "duration_s": 2.0,
         "loop": true
+       },
+       "fasten.wrench.h35.v5": {
+        "row": 186,
+        "frames": 31,
+        "duration_s": 2.0,
+        "loop": true
        }
       },
-      "bytes": 1787088
+      "bytes": 2084936
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b4.fasten.lockwire.vat.bin",
@@ -7466,7 +7789,7 @@
      "work.generic": {
       "file": "assets/char/vat/char.worker.b4.work.generic.vat.bin",
       "width": 1201,
-      "height": 366,
+      "height": 427,
       "clips": {
        "work.generic.h27": {
         "row": 0,
@@ -7503,9 +7826,35 @@
         "frames": 61,
         "duration_s": 4.0,
         "loop": true
+       },
+       "work.generic.h35.v5": {
+        "row": 366,
+        "frames": 61,
+        "duration_s": 4.0,
+        "loop": true
        }
       },
-      "bytes": 3516528
+      "bytes": 4102616
+     },
+     "inspect.piston": {
+      "file": "assets/char/vat/char.worker.b4.inspect.piston.vat.bin",
+      "width": 1201,
+      "height": 362,
+      "clips": {
+       "inspect.piston.h35": {
+        "row": 0,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "inspect.piston.right.h35": {
+        "row": 181,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       }
+      },
+      "bytes": 3478096
      }
     }
    },
@@ -7514,7 +7863,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7250,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -7672,268 +8021,293 @@
       "frames": 61,
       "fps": 15
      },
-     "wait.h27.v1": {
+     "inspect.piston.h35": {
       "row": 2466,
+      "frames": 181,
+      "fps": 15
+     },
+     "inspect.piston.right.h35": {
+      "row": 2647,
+      "frames": 181,
+      "fps": 15
+     },
+     "wait.h27.v1": {
+      "row": 2828,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v1": {
-      "row": 2587,
+      "row": 2949,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v1": {
-      "row": 2678,
+      "row": 3040,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v1": {
-      "row": 2757,
+      "row": 3119,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v1": {
-      "row": 2938,
+      "row": 3300,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v1": {
-      "row": 3119,
+      "row": 3481,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v1": {
-      "row": 3198,
+      "row": 3560,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v1": {
-      "row": 3277,
+      "row": 3639,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v1": {
-      "row": 3308,
+      "row": 3670,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v1": {
-      "row": 3345,
+      "row": 3707,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v1": {
-      "row": 3406,
+      "row": 3768,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v1": {
-      "row": 3425,
+      "row": 3787,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v1": {
-      "row": 3486,
+      "row": 3848,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v1": {
-      "row": 3607,
+      "row": 3969,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v1": {
-      "row": 3698,
+      "row": 4060,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v1": {
-      "row": 3767,
+      "row": 4129,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v1": {
-      "row": 3948,
+      "row": 4310,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v1": {
-      "row": 4129,
+      "row": 4491,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v1": {
-      "row": 4208,
+      "row": 4570,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v1": {
-      "row": 4287,
+      "row": 4649,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v1": {
-      "row": 4318,
+      "row": 4680,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v1": {
-      "row": 4355,
+      "row": 4717,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v1": {
-      "row": 4416,
+      "row": 4778,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v1": {
-      "row": 4435,
+      "row": 4797,
       "frames": 61,
       "fps": 15
      },
      "wait.h27.v2": {
-      "row": 4496,
+      "row": 4858,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v2": {
-      "row": 4617,
+      "row": 4979,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v2": {
-      "row": 4708,
+      "row": 5070,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v2": {
-      "row": 4787,
+      "row": 5149,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v2": {
-      "row": 4968,
+      "row": 5330,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v2": {
-      "row": 5149,
+      "row": 5511,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v2": {
-      "row": 5228,
+      "row": 5590,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v2": {
-      "row": 5307,
+      "row": 5669,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v2": {
-      "row": 5338,
+      "row": 5700,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v2": {
-      "row": 5375,
+      "row": 5737,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v2": {
-      "row": 5436,
+      "row": 5798,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v2": {
-      "row": 5455,
+      "row": 5817,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v2": {
-      "row": 5516,
+      "row": 5878,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v2": {
-      "row": 5637,
+      "row": 5999,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v2": {
-      "row": 5728,
+      "row": 6090,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v2": {
-      "row": 5797,
+      "row": 6159,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v2": {
-      "row": 5978,
+      "row": 6340,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v2": {
-      "row": 6159,
+      "row": 6521,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v2": {
-      "row": 6238,
+      "row": 6600,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v2": {
-      "row": 6317,
+      "row": 6679,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v2": {
-      "row": 6348,
+      "row": 6710,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v2": {
-      "row": 6385,
+      "row": 6747,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v2": {
-      "row": 6446,
+      "row": 6808,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v2": {
-      "row": 6465,
+      "row": 6827,
       "frames": 61,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v3": {
-      "row": 6526,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.screw.h27.v3": {
-      "row": 6707,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.bolt.h27.v4": {
       "row": 6888,
       "frames": 181,
       "fps": 15
      },
-     "fasten.brace.screw.h27.v4": {
+     "fasten.brace.screw.h27.v3": {
       "row": 7069,
       "frames": 181,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 7250,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7431,
+      "frames": 181,
+      "fps": 15
+     },
+     "place.small_part.h35.v5": {
+      "row": 7612,
+      "frames": 91,
+      "fps": 15
+     },
+     "fasten.wrench.h35.v5": {
+      "row": 7703,
+      "frames": 31,
+      "fps": 15
+     },
+     "work.generic.h35.v5": {
+      "row": 7734,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 3828000
+    "bytes": 4115760
    }
   },
   "b5": {
@@ -8005,7 +8379,8 @@
     "fasten.wrench.h35": {
      "v0": "fasten.wrench.h35.v0",
      "v1": "fasten.wrench.h35",
-     "v2": "fasten.wrench.h35.v2"
+     "v2": "fasten.wrench.h35.v2",
+     "v5": "fasten.wrench.h35.v5"
     },
     "inspect.gauge.h27": {
      "v0": "inspect.gauge.h27.v0",
@@ -8025,7 +8400,8 @@
     "place.small_part.h35": {
      "v0": "place.small_part.h35.v0",
      "v1": "place.small_part.h35",
-     "v2": "place.small_part.h35.v2"
+     "v2": "place.small_part.h35.v2",
+     "v5": "place.small_part.h35.v5"
     },
     "place.small_part.magnet.h27": {
      "v0": "place.small_part.magnet.h27.v0",
@@ -8065,7 +8441,8 @@
     "work.generic.h35": {
      "v0": "work.generic.h35.v0",
      "v1": "work.generic.h35",
-     "v2": "work.generic.h35.v2"
+     "v2": "work.generic.h35.v2",
+     "v5": "work.generic.h35.v5"
     }
    },
    "farVertices": 1222,
@@ -8078,9 +8455,9 @@
      -0.86564
     ],
     "bboxMax": [
-     0.44556,
+     0.97347,
      1.72104,
-     0.88711
+     1.00933
     ],
     "fps": 15,
     "sets": {
@@ -8173,7 +8550,7 @@
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b5.place.small_part.vat.bin",
       "width": 1222,
-      "height": 990,
+      "height": 1081,
       "clips": {
        "place.small_part.h27": {
         "row": 0,
@@ -8246,9 +8623,15 @@
         "frames": 69,
         "duration_s": 4.5,
         "loop": true
+       },
+       "place.small_part.h35.v5": {
+        "row": 990,
+        "frames": 91,
+        "duration_s": 6.0,
+        "loop": true
        }
       },
-      "bytes": 9678240
+      "bytes": 10567856
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b5.place.heavy_part.vat.bin",
@@ -8469,7 +8852,7 @@
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b5.fasten.wrench.vat.bin",
       "width": 1222,
-      "height": 186,
+      "height": 217,
       "clips": {
        "fasten.wrench.h27": {
         "row": 0,
@@ -8506,9 +8889,15 @@
         "frames": 31,
         "duration_s": 2.0,
         "loop": true
+       },
+       "fasten.wrench.h35.v5": {
+        "row": 186,
+        "frames": 31,
+        "duration_s": 2.0,
+        "loop": true
        }
       },
-      "bytes": 1818336
+      "bytes": 2121392
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b5.fasten.lockwire.vat.bin",
@@ -8645,7 +9034,7 @@
      "work.generic": {
       "file": "assets/char/vat/char.worker.b5.work.generic.vat.bin",
       "width": 1222,
-      "height": 366,
+      "height": 427,
       "clips": {
        "work.generic.h27": {
         "row": 0,
@@ -8682,9 +9071,35 @@
         "frames": 61,
         "duration_s": 4.0,
         "loop": true
+       },
+       "work.generic.h35.v5": {
+        "row": 366,
+        "frames": 61,
+        "duration_s": 4.0,
+        "loop": true
        }
       },
-      "bytes": 3578016
+      "bytes": 4174352
+     },
+     "inspect.piston": {
+      "file": "assets/char/vat/char.worker.b5.inspect.piston.vat.bin",
+      "width": 1222,
+      "height": 362,
+      "clips": {
+       "inspect.piston.h35": {
+        "row": 0,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       },
+       "inspect.piston.right.h35": {
+        "row": 181,
+        "frames": 181,
+        "duration_s": 12.0,
+        "loop": true
+       }
+      },
+      "bytes": 3538912
      }
     }
    },
@@ -8693,7 +9108,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7250,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -8851,268 +9266,293 @@
       "frames": 61,
       "fps": 15
      },
-     "wait.h27.v0": {
+     "inspect.piston.h35": {
       "row": 2466,
+      "frames": 181,
+      "fps": 15
+     },
+     "inspect.piston.right.h35": {
+      "row": 2647,
+      "frames": 181,
+      "fps": 15
+     },
+     "wait.h27.v0": {
+      "row": 2828,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v0": {
-      "row": 2587,
+      "row": 2949,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v0": {
-      "row": 2678,
+      "row": 3040,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v0": {
-      "row": 2757,
+      "row": 3119,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v0": {
-      "row": 2938,
+      "row": 3300,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v0": {
-      "row": 3119,
+      "row": 3481,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v0": {
-      "row": 3198,
+      "row": 3560,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v0": {
-      "row": 3277,
+      "row": 3639,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v0": {
-      "row": 3308,
+      "row": 3670,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v0": {
-      "row": 3345,
+      "row": 3707,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v0": {
-      "row": 3406,
+      "row": 3768,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v0": {
-      "row": 3425,
+      "row": 3787,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v0": {
-      "row": 3486,
+      "row": 3848,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v0": {
-      "row": 3607,
+      "row": 3969,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v0": {
-      "row": 3698,
+      "row": 4060,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v0": {
-      "row": 3767,
+      "row": 4129,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v0": {
-      "row": 3948,
+      "row": 4310,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v0": {
-      "row": 4129,
+      "row": 4491,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v0": {
-      "row": 4208,
+      "row": 4570,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v0": {
-      "row": 4287,
+      "row": 4649,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v0": {
-      "row": 4318,
+      "row": 4680,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v0": {
-      "row": 4355,
+      "row": 4717,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v0": {
-      "row": 4416,
+      "row": 4778,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v0": {
-      "row": 4435,
+      "row": 4797,
       "frames": 61,
       "fps": 15
      },
      "wait.h27.v2": {
-      "row": 4496,
+      "row": 4858,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h27.v2": {
-      "row": 4617,
+      "row": 4979,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h27.v2": {
-      "row": 4708,
+      "row": 5070,
       "frames": 79,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v2": {
-      "row": 4787,
+      "row": 5149,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h27.v2": {
-      "row": 4968,
+      "row": 5330,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h27.v2": {
-      "row": 5149,
+      "row": 5511,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h27.v2": {
-      "row": 5228,
+      "row": 5590,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h27.v2": {
-      "row": 5307,
+      "row": 5669,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h27.v2": {
-      "row": 5338,
+      "row": 5700,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h27.v2": {
-      "row": 5375,
+      "row": 5737,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h27.v2": {
-      "row": 5436,
+      "row": 5798,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h27.v2": {
-      "row": 5455,
+      "row": 5817,
       "frames": 61,
       "fps": 15
      },
      "wait.h35.v2": {
-      "row": 5516,
+      "row": 5878,
       "frames": 121,
       "fps": 7.5
      },
      "place.small_part.h35.v2": {
-      "row": 5637,
+      "row": 5999,
       "frames": 91,
       "fps": 15
      },
      "place.small_part.magnet.h35.v2": {
-      "row": 5728,
+      "row": 6090,
       "frames": 69,
       "fps": 15
      },
      "fasten.brace.bolt.h35.v2": {
-      "row": 5797,
+      "row": 6159,
       "frames": 181,
       "fps": 15
      },
      "fasten.brace.screw.h35.v2": {
-      "row": 5978,
+      "row": 6340,
       "frames": 181,
       "fps": 15
      },
      "fasten.geared_driver.bolt.h35.v2": {
-      "row": 6159,
+      "row": 6521,
       "frames": 79,
       "fps": 15
      },
      "fasten.geared_driver.screw.h35.v2": {
-      "row": 6238,
+      "row": 6600,
       "frames": 79,
       "fps": 15
      },
      "fasten.wrench.h35.v2": {
-      "row": 6317,
+      "row": 6679,
       "frames": 31,
       "fps": 15
      },
      "fasten.lockwire.h35.v2": {
-      "row": 6348,
+      "row": 6710,
       "frames": 37,
       "fps": 15
      },
      "inspect.gauge.h35.v2": {
-      "row": 6385,
+      "row": 6747,
       "frames": 61,
       "fps": 15
      },
      "push.slide.h35.v2": {
-      "row": 6446,
+      "row": 6808,
       "frames": 19,
       "fps": 15
      },
      "work.generic.h35.v2": {
-      "row": 6465,
+      "row": 6827,
       "frames": 61,
       "fps": 15
      },
      "fasten.brace.bolt.h27.v3": {
-      "row": 6526,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.screw.h27.v3": {
-      "row": 6707,
-      "frames": 181,
-      "fps": 15
-     },
-     "fasten.brace.bolt.h27.v4": {
       "row": 6888,
       "frames": 181,
       "fps": 15
      },
-     "fasten.brace.screw.h27.v4": {
+     "fasten.brace.screw.h27.v3": {
       "row": 7069,
       "frames": 181,
       "fps": 15
+     },
+     "fasten.brace.bolt.h27.v4": {
+      "row": 7250,
+      "frames": 181,
+      "fps": 15
+     },
+     "fasten.brace.screw.h27.v4": {
+      "row": 7431,
+      "frames": 181,
+      "fps": 15
+     },
+     "place.small_part.h35.v5": {
+      "row": 7612,
+      "frames": 91,
+      "fps": 15
+     },
+     "fasten.wrench.h35.v5": {
+      "row": 7703,
+      "frames": 31,
+      "fps": 15
+     },
+     "work.generic.h35.v5": {
+      "row": 7734,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 3828000
+    "bytes": 4115760
    }
   }
  }
