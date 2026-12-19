@@ -172,6 +172,8 @@ try {
       hashes.push(h);
       if (r === 0) {
         writeFileSync(resolve(outDir, `${job.name}.png`), png);
+        const grid = await page.evaluate("(() => { const g = globalThis.__hpKeyGrid; return g ? Array.from(g) : null; })()");
+        if (grid) writeFileSync(resolve(outDir, `${job.name}.grid.json`), JSON.stringify(grid));
         const info = await page.evaluate(() => ({ now: window.__hp.simNow(), render: window.__hp.render(), scene: window.__hp.scene(), cam: window.__hp.getState().camera, lighting: window.__hp.lighting() }));
         const stateHash = await page.evaluate(() => window.__hp.stateHash());
         const sc = info.scene as { gaps: string[]; assetErrors: string[]; units: number; workers: number; unitStages: Record<string, number>; crowd?: unknown; bindingMismatches?: string[]; cameraPass?: unknown; materials?: unknown };
