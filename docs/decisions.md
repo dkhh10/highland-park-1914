@@ -8335,3 +8335,84 @@ Then the open-floor fade. Estimated cost +0.1–0.3 ms, measured by D171.
 Checks on main: tsc 0; vitest 1074 passed, 6 skipped; check 1 82.4,
 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
 Snapshot 94.
+
+## D198: crowd r34 and machinery detail merged; margin thin again (2026-12-19)
+
+Main 480468b6 = fd36abac + `crowd-r34` (d8521cc3) + `mach-detail`
+(e8a19933), joined and tested as one tree.
+
+**Crowd r34** (`docs/research/crowd_r34.md`):
+- **Boots:** a welt, a heel block with an arch lift, and a lacing gap at
+  lod0. The trouser and overall hems now sit at ankle + 0.012 H, so no
+  shaft shows. Hem-into-boot penetration 2,606 → ≤ 769 vertex-frames.
+  Total 66.5 → 64.4 per frame; the budget is 32, as on main before.
+- **Shirt tones:** from a non-scored count (S001, S147; n = 81). White
+  shirts were 4–5 times too common. Realised State B now: near-white
+  13 %, light 58 %, dark 29 %.
+- **Headwear and posture by department:** per D196. A rank rule over
+  the existing variants; D015's stagger (taken from R001/R108) is
+  retired in State B.
+- **Sleeves:** rolled on 22 % of men in shirt sleeves.
+- **Upright gap:** only 3 of 180 h35 variants lean less than 10°, so no
+  man stands truly upright. New upright work clips are queued.
+- **Audit (D196 ruling 5):** the weights that still come from scored
+  plates are marked "scored-plate derived, pending" in
+  `docs/sources.md`: outfit weights, `PLATE_COUNT`, `MOUSTACHE_P`, skin
+  tones, `COAT_TONE_MAX`, and the h27 posture rule.
+- **`viewClamp` in `garmentDetail.ts`:** the cloth atlas normal may not
+  turn cloth below 0.75 of the plain surface's facing toward the camera.
+  This fixes a flash-lit dark speck at a crease end. It is a normal-map
+  horizon fix for an artefact, not matched to a photo. VIEW_KEEP is an
+  `estimate`. I read the diff.
+- **Who-check:** no man moved, turned or changed body in any view.
+
+**Machinery detail** (`docs/research/mach_detail.md`):
+- **Flywheel stacks:** the record (R004 caption, the rack META, check4)
+  shows finished flywheel magnetos. Each now has a rim and a magnet
+  band, and the top and loose wheels show magnets, clamps, the hub, the
+  bore and triple-gear pins, from S311, S132, S136 and S001 p.277.
+- **Stack pitch:** 0.21 → 0.185 ft, because wheels rest on their pins.
+  This is part geometry from sourced dimensions, not a placement, so
+  D087 does not apply. One more loose wheel fits.
+- **UVs and pulleys:** cylindrical UVs, so no 45° seams. Pulleys have
+  more sides and smooth normals.
+- **Re-bake:** bg, lineao, floorline@B and probes@B. All 54 input hashes
+  match: 46 glb records plus 8 line-probe records; the other 14 hash
+  fields are outputs.
+- **Gap found:** the floor mask is not a hashed bake input, so a stale
+  mask cannot be detected. Queued: add it to the bake inputs.
+- **Bench density** (S001 pp.105–111): 7 men per piston bench, 14 for
+  both, but our `piston_bench` group has 19. Queued for a check: if the
+  group covers only those two benches, the count is wrong. This would
+  move men in R110–R112, a sourcing fix and not tuning; it needs its
+  own pass with the who-check.
+
+**D171** (join against fd36abac, both orders, control, AC):
+- Paired J − M: +0.10 forward, +0.16 reverse, mean **+0.13 ms**.
+- The control N − M was noisy (−0.27 and −0.09); light pass 44 was
+  running PTs. Against the mean of M and N, J is about +0.2 ms.
+- Absolute J: 13.2–13.4 ms. PASS, with a thin margin of about 0.1–0.3 ms.
+- Triangles: R110 camera pass +2.6 %; rack wheels lod1 is 2.9 times
+  larger.
+- Results: `renders/dev/fe/d171/results/j44_fwd`, `j44_rev`.
+- Ruling: geometry additions from now on must pay for themselves. The
+  frontend's far-crowd work (running) should restore margin before
+  light pass 44's grime flattening merges (about 10 ALU per floor
+  fragment).
+
+I opened all eight pairs of the joined build against main. The changes
+are crowd headwear, shirts and posture variants (R002 near man now in a
+cap; R003 right man in a lighter shirt) and the stacks. No defects.
+
+Checks on main: tsc 0; vitest 1080 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
+Snapshot 95.
+
+**Light pass 44 (not yet merged):**
+- **Reflection-visibility prototype:** misses its targets, with errors of
+  opposite sign between views (R003 under-occluded, W02 and R111
+  over-occluded). The cause is the coarse probes' radiance at R003.
+  Floor-reflection work is parked; the residual errors of ±10–30 % in
+  the near band are accepted for now.
+- **Grime flattening:** accepted. It merges after the margin is
+  restored and gets its own D171.
