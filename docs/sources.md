@@ -2348,6 +2348,42 @@ was sized from the R112 and R110 plates. Scored plates were not used.
   (D200 layout); on the centre line it would stand in the North Bench's tote of finished assemblies. Logged as a
   conflict in the report.
 
+## Added by machinery pass mach-blockg (2026-12-19; D202 rulings 1 and 2)
+
+Report: `docs/research/mach_slide.md`, section "mach-blockg". No new source id. Layout of the State B piston-and-rod
+bench tops in `world/tools/make_background.ts` (PB.blockX/blockY, sections 8, 12, 19, 20, 21) and four new
+background assets in `world/blender/build_background.py` (SUPPLY). Scored plates were not used.
+
+- **S001 addition (p.104 drawing, leaf 127; non-scored): block G.** Plan: the inspector's block G on the bench centre
+  line, its centre about 4.5 in (0.37 ft) inside the inspector's (west) end, beyond the slide's low end; drawn about
+  6.6 x 9.4 in. Placed at bench-local (-6.63, 0) on both benches (before: (-5.8, -0.5)). The asset stays 5.8 in square
+  (env-pistonbench); its drawn size is not taken over. Confidence: medium (measured off a small drawing).
+- **estimate: tote of finished assemblies, North Bench.** It stood on the bench top across the west end (local -6.28,
+  +1.05), placed from the scored plate R112 (D082 leak, D202 ruling 1). Now on the bench's low shelf at the west end,
+  pushed in from the south side (local -4.75, -1.18, 0.68 ft up). No source places it; the floor north of the
+  sorting shelves was refused by the line's obstacle envelope. Confidence: low.
+- **S001 pp.106-109 (djvu OCR): State B part supply at the vises.** p.106: "The pistons and pins come to the
+  piston-and-rod-assembling bench with the pins in the pistons. The rods come to the bench by themselves."; "Operations,
+  tools, and benches were the same as now used". p.108 (new style): "3 men on each side of bench and inspector at one
+  end"; operation 1 "Drive out pin, oil pin, enter pin-end in piston"; operation 2 "Place rod in piston, pass pin through
+  rod and piston, with screw-driver turn pin to position to take screw, turn screw in with brace"; operation 3 "Tighten
+  screw with open wrench, place cotter-pin, by hand, spread cotter-pin ends with special tool"; old style operation 2
+  "Oil pin, by dipping end in box of oil". p.109: "The vises are 60 inches apart, so that there is only 30 inches reach
+  required for the pistons and pins, which are placed on the bench after operation 1, ready to hand to the man who
+  performs operation 2, who in turn places the pistons where they are readily reached for operation 3. The slide is
+  used for the completed assembly only". Good for: what lies at each vise and between vises. The p.104 drawing marks
+  only V, G and I and gives no part positions. Confidence: medium (text) for the kinds of piece.
+- **estimate: which vise does which operation.** Not printed. Operation 3 at the east vise (12.5 ft from the
+  inspector's end), where the slide's underside is 1.2 ft over the top (0.03 ft at the west vise), operation 1 at the
+  west vise. Confidence: low.
+- **estimate: counts and places.** Six pistons with pins at operation 1 and a box of oil (6 x 4 x 1.25 in); two
+  pistons with pins entered (1.2 in out) halfway between vises 1 and 2; four rods and a can of pinch screws at
+  operation 2; two assemblies halfway between vises 2 and 3; a can of cotter pins at operation 3. All inboard of the
+  vises, between the slide and the men's work pieces. Hand tools not drawn. Confidence: low.
+- **State B bench tops no longer seeded from the plates.** The seeded loads (section 8), standing runs (section 19)
+  and top dressing (section 20) of R110-R112 are State A only or (top dressing) not drawn in State B. State A is
+  unchanged (same placements, same places).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
