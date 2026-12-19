@@ -166,7 +166,46 @@ Mean of the two orders +0.24 ms, against about 0.2 ms headroom (13.29 -> 13.5): 
 Medians are lower for 39 in both orders. Earlier forms, for the record: 386b1ac9 +2.0 (one order), 78da5f72 +1.8 (one
 order), 931a67bd +1.3 / +2.0.
 
-## Checks (at 9ce7742f)
+### Cost cut after review (main 11e3f81c merged)
+
+The lead's quiet runs (`p39_quiet*`, 16 paired rounds, b52eb0a0) gave +0.4 ms mean. Where it came from:
+- Not compile hitches. Frames over 25 ms are spread evenly over each 12 s run (every quartile), not front-loaded.
+- They come every 3-4 frames, each followed by a 0-1 ms frame: presentation pacing, not single slow frames.
+- The ordinary frames (<= 25 ms) cost the same: mean 10.36 (39) against 10.43 (main) over the 16 rounds.
+- The difference is in how many frames fall into the pacing spikes (e.g. 150/140/139/184 against 129/110/179/115).
+  A small extra GPU time per frame moves frames over the cadence.
+- The extra GPU time is the far-field work per vertex (every camera-pass vertex) and its vec3 varying, which a
+  tile-based GPU stores per vertex.
+
+Two cuts, output-identical or near:
+1. 327721a7: the vertex sum is skipped (branch) unless the vertex or the camera is west of X 483. The branch is
+   coherent per object, so all geometry of the south-east block skips it. Output pixel-identical to 9ce7742f.
+2. 74ebaa17: the grid's share east of the line also moves into the gated vertex stage, and the varying shrinks to
+   one vec2 (the regions' luminance, the share); the regions' colour is one tint, the mean of their 5 ft tints
+   (1.076 0.994 0.838). Fragment work is a multiply-add. R004 plate max difference 3/255 against 9ce7742f; bands
+   R004 1.01 / 1.01 / 0.87 / **0.93** / 1.03, R001, R111, W02 unchanged from main.
+
+D171, `uncapped_abc.sh 4` with BASEPORT 5710, main 11e3f81c run twice per round (M and N, the M-against-M control),
+AC power throughout (`pmset` before, between and after), each order started only after the 1-minute load fell below 4
+(load at the round starts 3.8-11.4: other agents' Blender jobs and the system's media analysis).
+
+| run | L - M per round | N - M per round (control) | L mean | M mean |
+|---|---|---|---|---|
+| 327721a7 (gate only), `p39_gate2` | +0.28, -0.18, +0.16, +0.11 | +0.04, +1.24, +0.07, +0.01 | 13.36 | 13.27 |
+| 327721a7, `p39_gate2_rev` | -0.18, -0.72, +0.32, -2.11 | +0.10, -0.88, -0.04, -2.42 | 13.53 | 14.21 |
+| **74ebaa17** (gate + vec2), `p39_h` | -0.60, -0.09, +0.17, +0.38 | -0.71, -0.05, -0.19, +1.28 | 13.45 | 13.48 |
+| **74ebaa17**, `p39_h_rev` | -0.16, -0.06, 0.00, +0.28 | -0.04, -0.09, -0.23, 0.00 | 13.55 | 13.54 |
+
+74ebaa17 over both orders: L - M mean **-0.01 ms** (median -0.03), L - mean(M, N) -0.01; the control N - M mean
+-0.004 with a per-round spread up to 1.3 ms (forward) and 0.23 ms (reverse). In the cleaner reverse order L - M is
++0.015 and L - N +0.10. Within the noise of this window the cost is not distinguishable from zero and is under the
++0.15 ms limit on both baselines; the absolute 13.5 ms figure is the lead's to judge on a quiet machine (main itself
+read 13.48-13.54 here against 13.18 in QA round 18).
+
+Ordinary frames (<= 25 ms) in the same runs: L 10.81-12.51, M 10.58-12.59, N 10.46-11.97 (no consistent
+difference).
+
+## Checks (at 9ce7742f; repeated at 74ebaa17 below)
 
 - `npm run typecheck` 0; `npm test` 100 files, 1069 passed, 6 skipped (new: `world/test/hazeFar.test.ts`, 4).
 - `npm run check:ui` 13/13, 0 console errors.
@@ -180,6 +219,17 @@ order), 931a67bd +1.3 / +2.0.
 - Plates main | 39: `build/p39/pairs_f/*_pair.png`. Changed (> 0.02): R004 4.07 %, R003 1.45 %; the rest 0.00-0.03 %
   (crowd motion). Crops `build/p39/pairs_f/crop_R004.png`, `crop_R003.png`.
 
+### Checks at 74ebaa17 (main 11e3f81c merged)
+
+- typecheck 0; `npm test` 100 files, 1069 passed, 6 skipped; check:ui 13/13, 0 console errors.
+- check:photo: the same single failure as main (R108 stale camera hash), 37 points ok.
+- tour:hash 5e1760b2...7e04; score `--skip-ui` leakage 0 hits, 2 allowlisted.
+- First-view bytes 4,523,578 B (main 4,522,398; +1,180 B).
+- Bands (pass 38 reference): R004 1.01 / 1.01 / 0.87 / 0.93 / 1.03; R001 1.19 / 1.06 / 0.92 / 0.99 / 1.02; R111 day
+  0.93 / 0.85 / 0.93 / 1.01 / 1.04; W02 0.87 / 0.92 / 0.95 / 1.02 / 1.11 (all but R004's far wall as main).
+- Plates against the reviewed b52eb0a0: max 3/255 in every view, 0.000 % of pixels over 0.02. Pairs main | 39 in
+  `build/p39/pairs_h/`.
+
 ## Open
 
 1. R001 near floor 1.19 (section 2): needs a sub-probe reflection occlusion under the line; a bake.
@@ -188,5 +238,5 @@ order), 931a67bd +1.3 / +2.0.
 4. Flash in the PT's haze via bounced light (section 3): exclude it from the reference or not.
 5. Craneway No. 2 and the regions east of the grid have no haze source of their own.
 6. W02 pane cluster (581,102,16) at 4.07: not attempted.
-7. D171: +0.24 ms over both orders on a busy machine; a quiet-machine re-run decides it.
+7. D171: 74ebaa17 measures -0.01 ms against main (both orders, with control); the absolute figure needs a quiet machine.
 8. check:photo R108 stale camera hash (from main).
