@@ -33,6 +33,7 @@ the trees the leakage scan reads (D017 item 5).
 Coordinates: Blender scene in metres with +X plant east, +Y plant north, +Z up (build_env.py);
 plant feet = metres / 0.3048.
 """
+import hashlib
 import json
 import math
 import os
@@ -919,7 +920,12 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
                 halo = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(nb.math("SUBTRACT", thr, 0.07), 0.07, ln), dens), lt_["gritHalo"])
             col = nb.mixrgb("MULTIPLY", halo, col, (0.0, 0.0, 0.0))
             steel = sstep(0.47, 0.02, ln2)
-            chip = nb.mixrgb("MIX", steel, tuple(lt_["grit"]), tuple(lt_["steel"]))
+            grit_c = tuple(lt_["grit"])
+            if lt_.get("gritDry") and lt_.get("gritWetOil"):
+                # light pass 40: dry grit off the oiled boards (lit.ts, library.json litter.pass40)
+                gw0, gw1 = lt_["gritWetOil"]
+                grit_c = nb.mixrgb("MIX", sstep(gw0, gw1 - gw0, oil_s), tuple(lt_["gritDry"]), tuple(lt_["grit"]))
+            chip = nb.mixrgb("MIX", steel, grit_c, tuple(lt_["steel"]))
             if soak is not None and fmk.get("dust"):
                 # materials pass 24: grit and chips in a soak bound into the paste (lit.ts)
                 chip = nb.mixrgb("MIX", nb.math("MULTIPLY", soak, fmk["dust"]["oilBind"]), chip, col)
@@ -1253,6 +1259,13 @@ def add_haze(coll):
     nb.link(nb.math("MULTIPLY", sig, h["singleScatterAlbedo"]), vs.inputs["Density"])
     vs.inputs["Anisotropy"].default_value = h["anisotropy_g"]
     va = nb.n("ShaderNodeVolumeAbsorption")
+    # light pass 39: Cycles' absorption coefficient is density x (1 - Color), and the node's default Color is 0.8, so
+    # until now the haze absorbed 0.2 x what shop_se.json gives (extinction 0.575 sigma, effective albedo 0.83 instead
+    # of sigma and 0.5; renders/dev/light/pass39/scripts/voltest.py). Black: absorption = density, as the runtime's
+    # extinction (lit.ts hazeFogNode). No bake has haze (bakeSettings.hazeInBake), so only renders change.
+    # HP_DIAG_HAZE_ABS_COLOUR (diagnosis only) restores the old colour, e.g. 0.8, to reproduce a pre-pass-39 reference.
+    ac = float(os.environ.get("HP_DIAG_HAZE_ABS_COLOUR", "0"))
+    va.inputs["Color"].default_value = (ac, ac, ac, 1.0)
     nb.link(nb.math("MULTIPLY", sig, 1 - h["singleScatterAlbedo"]), va.inputs["Density"])
     add = nb.n("ShaderNodeAddShader")
     nb.link(vs.outputs[0], add.inputs[0])
@@ -1473,10 +1486,21 @@ def floor_mask(inst):
         log(f"line pattern: footprint X {x0:.1f}-{x1:.1f} ft, axis offsets S {pS:.2f} N {pN:.2f} ft; band {lo:.2f} to {hi:.2f} ft; aisle from {max(f_, hi):.2f}/{max(f_, -lo):.2f} to {t_:.2f} ft")
         return oil, wear
 
+    def hanger_drip(bx, by, sd):
+        """Light pass 40: strength factor of one bearing's drip, 0 (pan) or panFree .. 1, from a seeded hash of its
+        plan position rounded to 0.1 ft (library.json grimeModel.floorMask.cause.shaftDrip.perHanger)."""
+        ph = sd.get("perHanger")
+        if not ph:
+            return 1.0
+        h = int(hashlib.sha256(f"{ph['seed']}:{round(bx, 1)}:{round(by, 1)}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+        if h < ph["panShare"]:
+            return 0.0
+        u = (h - ph["panShare"]) / (1 - ph["panShare"])
+        return ph["low"] + (1 - ph["low"]) * u
+
     def shafting_drips(inst, oil):
         """Drip lines under the line shafting: oil from the bearing boxes of the drop hangers (at 5
-        and 15 ft of each 20-ft section, build_env.line_shaft) falls straight down; a thin line of
-        drops along the shaft between them (oil thrown off the collars and couplings)."""
+        and 15 ft of each 20-ft section, build_env.line_shaft) falls straight down (light pass 40: the line of drops along the shaft is gone, D189)."""
         sd = CZ["shaftDrip"]
         for t in inst["assets"].get("mach.shafting.line_shaft.20ft", []):
             a = math.radians(t.get("rotZ", 0))
@@ -1484,18 +1508,17 @@ def floor_mask(inst):
             sx = t.get("sx", 1.0)
             for h_ in (5.0, 15.0):
                 bx, by = t["X"] + ux * h_ * sx, t["Y"] + uy * h_ * sx
-                spot(oil, bx, by, sd["bearingR_ft"], sd["bearingOil"])
-                spray(oil, bx, by, sd["dripSpread_ft"], sd["drips"], 0.06, 0.25, sd["bearingOil"], rng_c)
-            x0_, y0_ = t["X"], t["Y"]
-            x1_, y1_ = x0_ + ux * 20.0 * sx, y0_ + uy * 20.0 * sx
-            w_ = win((x0_ + x1_) / 2, (y0_ + y1_) / 2, 10.0 * sx + 2.0)
-            if w_ is None:
-                continue
-            dx, dy = x1_ - x0_, y1_ - y0_
-            L2 = dx * dx + dy * dy
-            tt = np.clip(((XX[w_] - x0_) * dx + (YY[w_] - y0_) * dy) / L2, 0, 1)
-            d_ = np.hypot(XX[w_] - (x0_ + tt * dx), YY[w_] - (y0_ + tt * dy))
-            oil[w_] = np.maximum(oil[w_], sd["lineOil"] * np.exp(-(d_ / sd["lineWidth_ft"]) ** 2))
+                # light pass 40 (D189 ruling c): each bearing drips by its own amount, a share of them not at all
+                # (a drip pan under the hanger, or a well-kept oil cup); from a hash of the bearing's plan position,
+                # so the shared generators' draws (rng_c below) stay as they were (spray still draws at strength 0)
+                a_ = sd["bearingOil"] * hanger_drip(bx, by, sd)
+                if a_ > 0:
+                    spot(oil, bx, by, sd["bearingR_ft"], a_)
+                spray(oil, bx, by, sd["dripSpread_ft"], sd["drips"], 0.06, 0.25, a_, rng_c)
+            # light pass 40 (D189, lead's ruling 2): the thin oil line along the whole shaft (materials pass 3,
+            # "oil thrown off the collars and couplings", lineOil) is removed: a continuous line under the shaft is
+            # the same phantom footprint as the overhead stamping D169 removed; oil reaches the floor at the bearings.
+            # It drew from no generator, so the other draws are unchanged.
 
     # columns: a small oil and dirt ring where brooms do not reach
     splat(oil, [(t["X"], t["Y"]) for t in inst["assets"]["env.shop.column"]], 1.1, 0.6)

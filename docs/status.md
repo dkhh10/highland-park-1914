@@ -2000,3 +2000,39 @@ R111/R112, raised arm at R003); machinery/env (uniform crate stacks,
 W09 panes). Frontend (30 fps state, first-view guard margin) after
 light 39 merges, to keep D171 clean. For Dennis: phone run on the
 current build (the check 6 gate item); scorer proposals (a), (b).
+
+## PAUSE NOTE (2026-12-18, afternoon): Dennis away with the laptop
+
+All agents stopped by me mid-task; process check clean (no Blender,
+vite, headless Chrome or uncapped runs; only Dennis's 7265). Each
+worktree WIP-committed. Nothing runs until "continue". On "continue",
+resume these four agents in their worktrees (SendMessage to the agent
+id resumes from its transcript; else start a fresh agent with the
+same brief from this session's D188 plan):
+
+| work | branch (worktree) | state |
+|---|---|---|
+| light 39 cost cut (≤ +0.15 ms paired, D188) | `light-pass39` (agent-a48abdf2f592f541c), WIP 19465060 | was starting D171 runs M, M2, L both orders |
+| light 40: near-floor wear W02/W03/W07, W09 panes, corrected PT reference, haze extinction in bake | `light-pass40` (agent-a867aff26813d1b02), WIP aa66fb37 | early; waiting for D171 to end |
+| crowd r33: toe-shaped shoes, pale near man R111/R112, raised arm R003 | `crowd-r33` (agent-a4672864ba3187f83), WIP e96edd79 | early |
+| machinery: crate stack regularity (R004, W06, W08) | `mach-stacks` (agent-a3b0928e4c278a90d), f1a24296 | first commit made; renders pending |
+
+Order of measurement: light 39's D171 first (others wait on
+`pgrep -f uncapped`); then merge light 39; then frontend (30 fps state
+after a re-measure, first-view guard margin). D171: not in the first
+30 min after a boot (D188).
+
+For Dennis: phone run on the current build (check 6 gate item; procedure
+`docs/qa/phone_run.md`, I start the server); scorer proposals (a) Metal
+compiler as the run's own load plus a cool-down before a re-measure,
+(b) the 15 ms first-view guard margin (D188). Main is at 11e3f81c,
+not pushed since 7f9a5f23.
+
+**Lead, 2026-12-19 early: D189, light 39 on main.** Cost cut to about
+0 ms; R004 far wall 0.93. Snapshot 89. Ready for one join with D171:
+`light-pass40` (ac48efb2), `mach-stacks` (7849b2bc), `crowd-r33`
+(waiting on the b5-only geared driver attempt). Queued: flywheel wheel
+geometry (octagonal outlines, regular baked offsets) with a re-bake;
+pale near man at R111/R112 (flash over-exposure, lighting); frontend
+(30 fps state after a re-measure, first-view guard margin). For Dennis:
+phone run; scorer proposals (D188); R108 fixed-point re-pick.

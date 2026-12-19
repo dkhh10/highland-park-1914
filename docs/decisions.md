@@ -7922,3 +7922,49 @@ GPU. (b) The first-view load guard passed with a 15 ms margin in 1 of
 
 Agent runs: lighting 39, Opus, about 450–500k; QA round 18, Opus,
 about 300k by the harness.
+
+## D189: light pass 39 merged; near-floor wear rulings; haze in the bake dropped (2026-12-19)
+
+**Merged** `light-pass39` (note `docs/research/light_pass39.md`).
+- **R004 far-wall haze:** the coarse grid's haze source clamps west of
+  X 493 ft; R004 looks into Craneway No. 1 and the west half. Western
+  regions now add single scattering over the ray's segment in their
+  slab (`assets/light/shop_se.hazeFar.json`, 72 path-traced panoramas).
+  R004 far wall 0.71 → 0.93 of the PT (pass 38 reference); R001, R111,
+  W02 unchanged. I opened all eight pairs (only R004 and R003 change,
+  no edges) and read the shader twice.
+- **Frame cost:** the first form cost +0.4 ms (16 quiet paired rounds),
+  all in spike count from per-vertex work on every camera-pass vertex.
+  The cut (74ebaa17) gates the per-vertex sum to vertices or cameras
+  west of X 483 (the gate skips only work whose result is zero
+  in-scatter and full grid weight, so no seam) and packs one vec2
+  varying. D171: L − M −0.01 ms over both orders with an M-against-M
+  control, AC power, load 3.8–11. Main reads 13.18 ms quiet (QA round
+  18), so the merged build is at about 13.2 ms. PASS.
+- **Path-trace haze absorption** fixed (D188 ruling 1).
+
+**Light pass 40 rulings** (merge follows in the next join):
+1. The near-floor wear QA round 18 missed at W03 and W02 was phantom
+   wear stamped from overhead pipes and pulleys, removed by D169 ruling
+   2 and shipped with the D184 re-bake. It is not restored; the next
+   critic should not chase it.
+2. Grit takes its dry value where the floor is not oil-soaked.
+3. Oil drips under line-shaft hanger bearings only: small, seeded per
+   hanger, 30 % none (drip pans), capped below machine-tool oil, all
+   `estimate` with no source held.
+4. The continuous collar-line oil (materials pass 3, unsourced) is
+   removed as the same kind of phantom.
+5. Haze in the bake is dropped: Cycles applies a volume only to bake
+   rays that start inside it, so only floors could carry it, and the
+   floor-only form moved 8 of 12 floor bands away from the PT.
+6. W07 near-black specks: the key light subtracted from a bake darker
+   than the key under the line, so shadow fringes went to black. The
+   key now carries at most its share of the local bake.
+7. W09 panes: the PT shows the same pane (runtime/PT 1.15); no fix.
+
+Checks on main (a1c89e0e): tsc 0; vitest 1069 passed, 6 skipped; check
+1 82.4, 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash
+5e1760b2…7e04; first view 4,523,578 B. Snapshot 89.
+
+Agent runs: light 39 (Opus) about 620k in total; light 40 (Opus)
+about 710k; machinery stacks about 255k; crowd r33 about 550k so far.

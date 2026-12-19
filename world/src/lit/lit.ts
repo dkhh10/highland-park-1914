@@ -70,6 +70,7 @@ import libraryRaw from "../../materials/library.json";
 import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
+import hazeFarRaw from "../../../assets/light/shop_se.hazeFar.json";
 import lightingRaw from "../../lighting/shop_se.json";
 import { bindSharedImage, swapTextureImage } from "./textureSwap";
 import { texGate, texStandInColour, texWaits } from "./texGate";
@@ -163,6 +164,19 @@ export const BG_BAKE: BackgroundBake | null = (() => {
 /** The atlas spec of the background bake (file, px, range, low-resolution file). */
 const BG_ATLAS = BG_BAKE ? (lightmapRaw as unknown as { atlases: Record<string, { file: string; px: [number, number]; range: number; fileLow?: string }> }).atlases[BG_BAKE.atlas] : null;
 export const PROBES = probesRaw as unknown as ProbeGrid;
+/**
+ * Light pass 39: haze source of the shop's regions west of the coarse probe grid (assets/light/shop_se.hazeFar.json,
+ * hazefar39.py: path-traced panoramas in Craneway No. 1 and the west half), per probe level: sphere-mean radiance c0
+ * and the vertical band-1 moment bUp. gridFrom_ft: the grid's source applies east of it (the south-east block).
+ */
+export const HAZE_FAR = hazeFarRaw as unknown as { levels_ft: number[]; gridFrom_ft: number; regions: { id: string; X_ft: [number, number]; c0: [number, number, number][]; bUp: number[] }[] };
+/** Light pass 39: one colour for the far regions' in-scatter (one varying, D171): the mean of the regions' c0 / lum at
+ * the 5 ft level (craneway 1.018 1.003 0.920, west half 1.134 0.985 0.755). */
+export const HAZE_FAR_TINT: [number, number, number] = (() => {
+  const k = 1;
+  const t = HAZE_FAR.regions.map((r) => { const c = r.c0[k]; const l = REC709_W[0] * c[0] + REC709_W[1] * c[1] + REC709_W[2] * c[2]; return c.map((x) => x / l); });
+  return [0, 1, 2].map((i) => t.reduce((a, v) => a + v[i], 0) / t.length) as [number, number, number];
+})();
 /**
  * Light pass 32: the coarse grid's radiance SH L2 (half-float bits, 27 per probe; probes.ts
  * decodeProbeSHHalfs), null when the bake has none (the six-face cube then lights as before).
@@ -615,12 +629,17 @@ class DiffuseKeyLightNode extends (THREE.DirectionalLightNode as unknown as new 
   override setup(builder: { context: { reflectedLight: Record<string, N> } }): void {
     const ctx = builder.context;
     const real = ctx.reflectedLight;
-    ctx.reflectedLight = { ...real, directSpecular: vec3(0).toVar() };
+    // Light pass 40: a lightmapped material may limit the key to its share of the local bake (BakedMaterial.keyScale):
+    // the key's diffuse is gathered apart and added scaled.
+    const ks = (builder as unknown as { material?: { keyScale?: N } }).material?.keyScale ?? null;
+    const dd: N = ks ? vec3(0).toVar() : null;
+    ctx.reflectedLight = ks ? { ...real, directDiffuse: dd, directSpecular: vec3(0).toVar() } : { ...real, directSpecular: vec3(0).toVar() };
     try {
       super.setup(builder);
     } finally {
       ctx.reflectedLight = real;
     }
+    if (ks) real.directDiffuse.addAssign(dd.mul(ks));
   }
 }
 DiffuseKeyLight.registerNode(DiffuseKeyLightNode as never);
@@ -632,14 +651,24 @@ class BakedMaterial extends THREE.MeshStandardNodeMaterial {
   bakedIrradiance: N = null;
   /** Unshadowed key-light irradiance on this surface (subtracted: the key light carries it). */
   keyTerm: N = null;
+  /**
+   * Light pass 40: the share of the key this fragment takes, min(1, KEY.share x bake / key) in luminance. The key is
+   * one irradiance from the unoccluded probe ahead of the camera (updateKey); where the bake is darker than that
+   * (under the line: the floor-line atlas holds the line's occlusion), subtracting the whole key and adding it back
+   * through the shadow map took the bake to 0 in every shadow-map shade (QA round 18: near-black speck clusters at
+   * W07, the shadow-map fringes of legs and stands). Now the key carries at most its share of the local bake, so a
+   * shadow at most takes that share; on open floor the factor is 1 and nothing changes. ALU only.
+   */
+  keyScale: N = null;
   override setupLightMap(): N {
     if (!this.bakedIrradiance) return null;
-    const e = this.keyTerm ? max(this.bakedIrradiance.sub(this.keyTerm), vec3(0)) : this.bakedIrradiance;
+    const e = this.keyTerm ? max(this.bakedIrradiance.sub(this.keyScale ? this.keyTerm.mul(this.keyScale) : this.keyTerm), vec3(0)) : this.bakedIrradiance;
     return new THREE.IrradianceNode(e);
   }
   copyBaked(src: BakedMaterial): this {
     this.bakedIrradiance = src.bakedIrradiance;
     this.keyTerm = src.keyTerm;
+    this.keyScale = src.keyScale;
     return this;
   }
 }
@@ -1757,6 +1786,11 @@ export class Lighting {
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
     m.keyTerm = this.keyTerm(normalWorld);
+    if (m.bakedIrradiance) {
+      // light pass 40 (BakedMaterial.keyScale): the key takes at most KEY.share of the local bake
+      const w709 = vec3(...REC709_W);
+      m.keyScale = clamp(dot(m.bakedIrradiance, w709).mul(KEY.share).div(max(dot(m.keyTerm, w709), 1e-9)), 0, 1);
+    }
     // Grime model (library.json grimeModel; GRIME_GLSL in library.ts is the same maths).
     const occ = pow(float(1).sub(bakedAO).clamp(0, 1), G.aoGrime.power);
     albedo = albedo.mul(float(1).sub(occ.mul(G.aoGrime.darken)));
@@ -1954,7 +1988,11 @@ export class Lighting {
         // Materials pass 24: grit and chips lying in a soak are coated and bound into the paste
         // (their tone goes to the floor's by soak x dust.oilBind, the dust film's binding); the
         // steel chips keep their low roughness, so they still glint in the specular.
-        let chipCol: N = mix(vec3(...LT.grit), vec3(...LT.steel), isSteel);
+        // Light pass 40: grit is wetted (LT.grit) only on oiled boards; dry (LT.gritDry) at the general film's level.
+        const gritC: N = LT.gritDry && LT.gritWetOil
+          ? mix(vec3(...LT.gritDry), vec3(...LT.grit), smoothstep(LT.gritWetOil[0], LT.gritWetOil[1], oil))
+          : vec3(...LT.grit);
+        let chipCol: N = mix(gritC, vec3(...LT.steel), isSteel);
         if (SK && FM.dust) chipCol = mix(chipCol, albedo, soakV.mul(FM.dust.oilBind));
         albedo = mix(albedo, chipCol, speck);
         rough = mix(rough, mix(float(0.9), float(LT.steelRoughness), isSteel), speck);
@@ -2067,6 +2105,10 @@ export class Lighting {
         wStep.push(sg.mul(hz.singleScatterAlbedo).mul(dt).mul(exp(tau.add(half).negate())));
         tau = tau.add(sg.mul(dt));
       }
+      // Light pass 39: the coarse grid's source holds only east of HAZE_FAR.gridFrom_ft (the south-east block; west of it
+      // the texture clamps to the grid's edge). Rays that reach west of that line take the grid's source only on their
+      // part east of it and each region's own source on their part in it (below, in a branch: most rays never get there).
+      const far = along && HAZE_FAR.regions.length > 0;
       let Lin: N;
       if (along) {
         // fe-haze-cost: the step source is linear in the K samples A_j with constant weights a_ij
@@ -2105,6 +2147,72 @@ export class Lighting {
           const yft = c.y.add(ray.y.mul((i + 0.5) / n)).div(FT);
           Lin = Lin.add(level(S, yft).mul(wStep[i]));
         }
+      }
+      if (far) {
+        // Light pass 39: west of HAZE_FAR.gridFrom_ft (the south-east block's west wall) the coarse grid's texture
+        // clamps to its edge. The grid's term keeps only its optical weight east of that line, and each region west of
+        // it (Craneway No. 1 under its glazed roof, the west half) adds single scattering over the ray's exact segment in
+        // its X slab, at the segment's midpoint: sigma(y_m) albedo length T(s_m) S(y_m), S = c0 HG(g gs, up . view),
+        // c0 and bUp interpolated over the probe levels (gs = bUp / (3 c0); the field's mean direction taken as
+        // vertical: 0.93-1.0 of the craneway's band-1 moment points up). Optical depths along the ray are taken as
+        // uniform (tau s): exact for level rays, and a branch-free, register-light form (frame time, D171).
+        const cx = c.x.div(FT);
+        // The regions' sum is taken per vertex (a varying; frame time, D171: per fragment it cost 0.7-2 ms on the
+        // high tier). It is piecewise linear in the end point, so interpolation across a triangle errs only where the
+        // triangle straddles a slab edge. The grid's share east of the line is taken there too, as for a uniform haze.
+        const regionSum = (): N => {
+          const pv = positionWorld;
+          const rv = pv.sub(c);
+          const dv = length(rv);
+          const vv = rv.div(max(dv, 1e-4));
+          let tv: N = float(0);
+          for (let i = 0; i < n; i++) tv = tv.add(sigma(c.y.add(rv.y.mul((i + 0.5) / n))));
+          const tauV = max(tv.mul(dv.div(n)), 1e-5);
+          const rxv = rv.x.div(FT);
+          const rxs = select(rxv.lessThan(0), min(rxv, -1e-6), max(rxv, 1e-6));
+          const sAtV = (X: number): N => float(X).sub(cx).div(rxs);
+          // share of the grid's sum_i w_i east of the line: [0, s_g] when the ray runs west, [s_g, 1] when it runs east
+          const eT = exp(tauV.negate());
+          const eG = exp(tauV.mul(clamp(sAtV(HAZE_FAR.gridFrom_ft), 0, 1)).negate());
+          const wEast = select(rxs.lessThan(0), float(1).sub(eG), eG.sub(eT)).div(float(1).sub(eT));
+          const Zl = HAZE_FAR.levels_ft;
+          const lv = (vals: N[], zft: N): N => {
+            let v: N = vals[0];
+            for (let k = 0; k + 1 < Zl.length; k++) v = mix(v, vals[k + 1], clamp(zft.sub(Zl[k]).div(Zl[k + 1] - Zl[k]), 0, 1));
+            return v;
+          };
+          const G0 = float(hz.anisotropy_g);
+          let acc: N = float(0);
+          for (const rg of HAZE_FAR.regions) {
+            const sa = sAtV(rg.X_ft[0]), sb = sAtV(rg.X_ft[1]);
+            const lo = clamp(min(sa, sb), 0, 1), hi = clamp(max(sa, sb), 0, 1);
+            const sm = lo.add(hi).mul(0.5);
+            const ym = c.y.add(rv.y.mul(sm));
+            const zft = ym.div(FT);
+            const lum = rg.c0.map((v) => REC709_W[0] * v[0] + REC709_W[1] * v[1] + REC709_W[2] * v[2]);
+            const c0 = lv(lum.map((l) => float(l)), zft);
+            const gsL = rg.bUp.map((b, k) => Math.min(b / Math.max(3 * lum[k], 1e-6), HAZE_GS_MAX));
+            const G = lv(gsL.map((g) => float(g)), zft).mul(G0);
+            const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(vv.y.mul(G).mul(2)), 1e-4), 1.5));
+            const amt = sigma(ym).mul(hz.singleScatterAlbedo).mul(max(hi.sub(lo), 0).mul(dv)).mul(exp(tauV.mul(sm).negate()));
+            acc = acc.add(c0.mul(hg.mul(amt)));
+          }
+          return vec2(acc, wEast);
+        };
+        // Zero unless the ray reaches west of the line, which needs the vertex or the camera west of it: the branch is
+        // coherent per object, so the vertices of everything east of the line (nearly all of the scene from the south-
+        // east block) skip the sum.
+        const gated = Fn(() => {
+          const acc = vec2(0, 1).toVar();
+          If(min(positionWorld.x, c.x).div(FT).lessThan(HAZE_FAR.gridFrom_ft), () => {
+            acc.assign(regionSum());
+          });
+          return acc;
+        })();
+        // One vec2 varying (frame time, D171): the regions' luminance and the grid's share east of the line; the
+        // regions' colour is the mean of their tints at 5 ft (HAZE_FAR_TINT).
+        const vf = vertexStage(gated);
+        Lin = Lin.mul(vf.y).add(vec3(...HAZE_FAR_TINT).mul(vf.x));
       }
       const T = exp(tau.negate());
       const f = float(1).sub(T);

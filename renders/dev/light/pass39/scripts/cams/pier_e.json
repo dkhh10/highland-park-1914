@@ -1,0 +1,17 @@
+{
+ "id": "pier_e",
+ "position": {
+  "X": 731.2,
+  "Y": 52.0,
+  "Z": 6.9
+ },
+ "target": {
+  "X": 745.0,
+  "Y": 52.0,
+  "Z": 6.9
+ },
+ "hfov_deg": 30,
+ "sensorAspect": 0.4,
+ "state": "B",
+ "note": "light pass 36: east pier of sash_walk, 3 m from the wall, level, portrait (0.1-4.1 m)"
+}
