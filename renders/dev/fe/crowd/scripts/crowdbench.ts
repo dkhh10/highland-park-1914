@@ -3,7 +3,7 @@
 // poses (haze_cost/scripts/poses6.json). Per pose and rep the variants run in rotating order; each is a
 // __hpBench(n) wall ms per frame (= max(CPU submit, GPU)). Toggles move meshes to layer 30, which no camera draws
 // (colour, shadow or flash shadow): all = crowd as is; nofar = far (instanced) men off; nonear = near men off;
-// none = both off. Usage: tsx crowdbench.ts <url> <out.json> [n=90] [reps=4] [variants=all,nofar,nonear,none]
+// none = both off; nearnoshadow = near men cast no shadow. Usage: tsx crowdbench.ts <url> <out.json> [n=90] [reps=4] [variants=all,nofar,nonear,none]
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 declare const window: any;
@@ -35,6 +35,8 @@ await page.evaluate(() => {
     if (g) g.traverse((x: any) => { if (x.isSkinnedMesh) near.push(x); });
     for (const x of far) x.layers.set(m === "nofar" || m === "none" ? 30 : 0);
     for (const x of near) x.layers.set(m === "nonear" || m === "none" ? 30 : 0);
+    // nearnoshadow: near men drawn in the colour pass but not into the key light's shadow map
+    for (const x of near) { if (x.userData.__cs === undefined) x.userData.__cs = x.castShadow; x.castShadow = m === "nearnoshadow" ? false : x.userData.__cs; }
     return `${far.length} far sets, ${near.length} near meshes`;
   };
 });
