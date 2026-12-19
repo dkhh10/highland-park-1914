@@ -26,8 +26,7 @@
    "fasten.brace.screw.h35": {
     "v0": 12.6,
     "v1": 21.7,
-    "v2": 12.5,
-    "v5": 6.6
+    "v2": 12.5
    },
    "fasten.geared_driver.bolt.h27": {
     "v0": 28,
@@ -156,8 +155,7 @@
    "fasten.brace.screw.h35": {
     "v0": 12,
     "v1": 19.1,
-    "v2": 11.6,
-    "v5": 7.6
+    "v2": 11.6
    },
    "fasten.geared_driver.bolt.h27": {
     "v0": 26,
@@ -286,8 +284,7 @@
    "fasten.brace.screw.h35": {
     "v0": 10.3,
     "v1": 17.1,
-    "v2": 7.1,
-    "v5": 5.8
+    "v2": 7.1
    },
    "fasten.geared_driver.bolt.h27": {
     "v0": 29.6,
@@ -416,8 +413,7 @@
    "fasten.brace.screw.h35": {
     "v0": 14.1,
     "v1": 24,
-    "v2": 13.5,
-    "v5": 6.4
+    "v2": 13.5
    },
    "fasten.geared_driver.bolt.h27": {
     "v0": 28.2,
@@ -546,8 +542,7 @@
    "fasten.brace.screw.h35": {
     "v0": 14.7,
     "v1": 24.3,
-    "v2": 14.2,
-    "v5": 7.1
+    "v2": 14.2
    },
    "fasten.geared_driver.bolt.h27": {
     "v0": 30.1,

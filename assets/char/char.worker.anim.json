@@ -2624,44 +2624,6 @@
    "variantOf": "place.small_part.h35",
    "variant": "v5"
   },
-  "fasten.brace.screw.h35.v5": {
-   "set": "fasten.brace",
-   "duration_s": 12.0,
-   "loop": true,
-   "nominal_s": 12.0,
-   "line": "h35",
-   "prop": "prop.tool.brace",
-   "propVisible": [
-    [
-     0.0,
-     12.0
-    ]
-   ],
-   "rootSpeed_mps": 0.0,
-   "events": [
-    [
-     0.6,
-     "tool.on"
-    ],
-    [
-     5.2,
-     "fastener.seated"
-    ],
-    [
-     6.6,
-     "tool.on"
-    ],
-    [
-     11.2,
-     "fastener.seated"
-    ]
-   ],
-   "maxTrunkFlex_deg_b1": 5.0,
-   "flowDependent": false,
-   "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
-   "variantOf": "fasten.brace.screw.h35",
-   "variant": "v5"
-  },
   "fasten.wrench.h35.v5": {
    "set": "fasten.wrench",
    "duration_s": 2.0,
@@ -3397,8 +3359,7 @@
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35",
      "v1": "fasten.brace.screw.h35.v1",
-     "v2": "fasten.brace.screw.h35.v2",
-     "v5": "fasten.brace.screw.h35.v5"
+     "v2": "fasten.brace.screw.h35.v2"
     },
     "fasten.geared_driver.bolt.h27": {
      "v0": "fasten.geared_driver.bolt.h27",
@@ -3727,7 +3688,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b1.fasten.brace.vat.bin",
       "width": 1262,
-      "height": 3077,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -3824,15 +3785,9 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
-       },
-       "fasten.brace.screw.h35.v5": {
-        "row": 2896,
-        "frames": 181,
-        "duration_s": 12.0,
-        "loop": true
        }
       },
-      "bytes": 31065392
+      "bytes": 29238016
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b1.fasten.geared_driver.vat.bin",
@@ -4173,7 +4128,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7976,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -4606,23 +4561,18 @@
       "frames": 91,
       "fps": 15
      },
-     "fasten.brace.screw.h35.v5": {
-      "row": 7703,
-      "frames": 181,
-      "fps": 15
-     },
      "fasten.wrench.h35.v5": {
-      "row": 7884,
+      "row": 7703,
       "frames": 31,
       "fps": 15
      },
      "work.generic.h35.v5": {
-      "row": 7915,
+      "row": 7734,
       "frames": 61,
       "fps": 15
      }
     },
-    "bytes": 4211328
+    "bytes": 4115760
    }
   },
   "b2": {
@@ -4654,8 +4604,7 @@
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35.v0",
      "v1": "fasten.brace.screw.h35",
-     "v2": "fasten.brace.screw.h35.v2",
-     "v5": "fasten.brace.screw.h35.v5"
+     "v2": "fasten.brace.screw.h35.v2"
     },
     "fasten.geared_driver.bolt.h27": {
      "v0": "fasten.geared_driver.bolt.h27.v0",
@@ -4984,7 +4933,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b2.fasten.brace.vat.bin",
       "width": 1205,
-      "height": 3077,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -5081,15 +5030,9 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
-       },
-       "fasten.brace.screw.h35.v5": {
-        "row": 2896,
-        "frames": 181,
-        "duration_s": 12.0,
-        "loop": true
        }
       },
-      "bytes": 29662280
+      "bytes": 27917440
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b2.fasten.geared_driver.vat.bin",
@@ -5430,7 +5373,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7976,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -5863,23 +5806,18 @@
       "frames": 91,
       "fps": 15
      },
-     "fasten.brace.screw.h35.v5": {
-      "row": 7703,
-      "frames": 181,
-      "fps": 15
-     },
      "fasten.wrench.h35.v5": {
-      "row": 7884,
+      "row": 7703,
       "frames": 31,
       "fps": 15
      },
      "work.generic.h35.v5": {
-      "row": 7915,
+      "row": 7734,
       "frames": 61,
       "fps": 15
      }
     },
-    "bytes": 4211328
+    "bytes": 4115760
    }
   },
   "b3": {
@@ -5911,8 +5849,7 @@
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35.v0",
      "v1": "fasten.brace.screw.h35.v1",
-     "v2": "fasten.brace.screw.h35",
-     "v5": "fasten.brace.screw.h35.v5"
+     "v2": "fasten.brace.screw.h35"
     },
     "fasten.geared_driver.bolt.h27": {
      "v0": "fasten.geared_driver.bolt.h27.v0",
@@ -6241,7 +6178,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b3.fasten.brace.vat.bin",
       "width": 1220,
-      "height": 3077,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -6338,15 +6275,9 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
-       },
-       "fasten.brace.screw.h35.v5": {
-        "row": 2896,
-        "frames": 181,
-        "duration_s": 12.0,
-        "loop": true
        }
       },
-      "bytes": 30031520
+      "bytes": 28264960
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b3.fasten.geared_driver.vat.bin",
@@ -6687,7 +6618,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7976,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -7120,23 +7051,18 @@
       "frames": 91,
       "fps": 15
      },
-     "fasten.brace.screw.h35.v5": {
-      "row": 7703,
-      "frames": 181,
-      "fps": 15
-     },
      "fasten.wrench.h35.v5": {
-      "row": 7884,
+      "row": 7703,
       "frames": 31,
       "fps": 15
      },
      "work.generic.h35.v5": {
-      "row": 7915,
+      "row": 7734,
       "frames": 61,
       "fps": 15
      }
     },
-    "bytes": 4211328
+    "bytes": 4115760
    }
   },
   "b4": {
@@ -7168,8 +7094,7 @@
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35",
      "v1": "fasten.brace.screw.h35.v1",
-     "v2": "fasten.brace.screw.h35.v2",
-     "v5": "fasten.brace.screw.h35.v5"
+     "v2": "fasten.brace.screw.h35.v2"
     },
     "fasten.geared_driver.bolt.h27": {
      "v0": "fasten.geared_driver.bolt.h27",
@@ -7498,7 +7423,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b4.fasten.brace.vat.bin",
       "width": 1201,
-      "height": 3077,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -7595,15 +7520,9 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
-       },
-       "fasten.brace.screw.h35.v5": {
-        "row": 2896,
-        "frames": 181,
-        "duration_s": 12.0,
-        "loop": true
        }
       },
-      "bytes": 29563816
+      "bytes": 27824768
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b4.fasten.geared_driver.vat.bin",
@@ -7944,7 +7863,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7976,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -8377,23 +8296,18 @@
       "frames": 91,
       "fps": 15
      },
-     "fasten.brace.screw.h35.v5": {
-      "row": 7703,
-      "frames": 181,
-      "fps": 15
-     },
      "fasten.wrench.h35.v5": {
-      "row": 7884,
+      "row": 7703,
       "frames": 31,
       "fps": 15
      },
      "work.generic.h35.v5": {
-      "row": 7915,
+      "row": 7734,
       "frames": 61,
       "fps": 15
      }
     },
-    "bytes": 4211328
+    "bytes": 4115760
    }
   },
   "b5": {
@@ -8425,8 +8339,7 @@
     "fasten.brace.screw.h35": {
      "v0": "fasten.brace.screw.h35.v0",
      "v1": "fasten.brace.screw.h35",
-     "v2": "fasten.brace.screw.h35.v2",
-     "v5": "fasten.brace.screw.h35.v5"
+     "v2": "fasten.brace.screw.h35.v2"
     },
     "fasten.geared_driver.bolt.h27": {
      "v0": "fasten.geared_driver.bolt.h27.v0",
@@ -8755,7 +8668,7 @@
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b5.fasten.brace.vat.bin",
       "width": 1222,
-      "height": 3077,
+      "height": 2896,
       "clips": {
        "fasten.brace.bolt.h27": {
         "row": 0,
@@ -8852,15 +8765,9 @@
         "frames": 181,
         "duration_s": 12.0,
         "loop": true
-       },
-       "fasten.brace.screw.h35.v5": {
-        "row": 2896,
-        "frames": 181,
-        "duration_s": 12.0,
-        "loop": true
        }
       },
-      "bytes": 30080752
+      "bytes": 28311296
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b5.fasten.geared_driver.vat.bin",
@@ -9201,7 +9108,7 @@
     "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
     "joints": 22,
     "width": 66,
-    "height": 7976,
+    "height": 7795,
     "fps": 15,
     "clips": {
      "idle.stand": {
@@ -9634,23 +9541,18 @@
       "frames": 91,
       "fps": 15
      },
-     "fasten.brace.screw.h35.v5": {
-      "row": 7703,
-      "frames": 181,
-      "fps": 15
-     },
      "fasten.wrench.h35.v5": {
-      "row": 7884,
+      "row": 7703,
       "frames": 31,
       "fps": 15
      },
      "work.generic.h35.v5": {
-      "row": 7915,
+      "row": 7734,
       "frames": 61,
       "fps": 15
      }
     },
-    "bytes": 4211328
+    "bytes": 4115760
    }
   }
  }

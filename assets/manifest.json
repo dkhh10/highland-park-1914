@@ -43,8 +43,8 @@
         2330,
         747
       ],
-      "bytes": 2484336,
-      "bytesRaw": 10371528,
+      "bytes": 2443816,
+      "bytesRaw": 10186684,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -134,7 +134,6 @@
         "fasten.brace.bolt.h27.v4",
         "fasten.brace.screw.h27.v4",
         "place.small_part.h35.v5",
-        "fasten.brace.screw.h35.v5",
         "fasten.wrench.h35.v5",
         "work.generic.h35.v5"
       ],
@@ -199,9 +198,9 @@
         "assets/char/vat/char.worker.b1.work.generic.vat.bin",
         "assets/char/vat/char.worker.b1.inspect.piston.vat.bin"
       ],
-      "vatBytes": 80525696,
+      "vatBytes": 78698320,
       "boneTexture": "assets/char/vat/char.worker.b1.bones.bin",
-      "boneTextureBytes": 4211328,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -245,8 +244,8 @@
         2307,
         721
       ],
-      "bytes": 2433296,
-      "bytesRaw": 10361432,
+      "bytes": 2394136,
+      "bytesRaw": 10176584,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -336,7 +335,6 @@
         "fasten.brace.bolt.h27.v4",
         "fasten.brace.screw.h27.v4",
         "place.small_part.h35.v5",
-        "fasten.brace.screw.h35.v5",
         "fasten.wrench.h35.v5",
         "work.generic.h35.v5"
       ],
@@ -401,9 +399,9 @@
         "assets/char/vat/char.worker.b2.work.generic.vat.bin",
         "assets/char/vat/char.worker.b2.inspect.piston.vat.bin"
       ],
-      "vatBytes": 76888640,
+      "vatBytes": 75143800,
       "boneTexture": "assets/char/vat/char.worker.b2.bones.bin",
-      "boneTextureBytes": 4211328,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -447,8 +445,8 @@
         2323,
         735
       ],
-      "bytes": 2496580,
-      "bytesRaw": 10364460,
+      "bytes": 2457100,
+      "bytesRaw": 10179616,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -538,7 +536,6 @@
         "fasten.brace.bolt.h27.v4",
         "fasten.brace.screw.h27.v4",
         "place.small_part.h35.v5",
-        "fasten.brace.screw.h35.v5",
         "fasten.wrench.h35.v5",
         "work.generic.h35.v5"
       ],
@@ -603,9 +600,9 @@
         "assets/char/vat/char.worker.b3.work.generic.vat.bin",
         "assets/char/vat/char.worker.b3.inspect.piston.vat.bin"
       ],
-      "vatBytes": 77845760,
+      "vatBytes": 76079200,
       "boneTexture": "assets/char/vat/char.worker.b3.bones.bin",
-      "boneTextureBytes": 4211328,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -649,8 +646,8 @@
         2337,
         727
       ],
-      "bytes": 2480032,
-      "bytesRaw": 10360680,
+      "bytes": 2437856,
+      "bytesRaw": 10175832,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -740,7 +737,6 @@
         "fasten.brace.bolt.h27.v4",
         "fasten.brace.screw.h27.v4",
         "place.small_part.h35.v5",
-        "fasten.brace.screw.h35.v5",
         "fasten.wrench.h35.v5",
         "work.generic.h35.v5"
       ],
@@ -805,9 +801,9 @@
         "assets/char/vat/char.worker.b4.work.generic.vat.bin",
         "assets/char/vat/char.worker.b4.inspect.piston.vat.bin"
       ],
-      "vatBytes": 76633408,
+      "vatBytes": 74894360,
       "boneTexture": "assets/char/vat/char.worker.b4.bones.bin",
-      "boneTextureBytes": 4211328,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -851,8 +847,8 @@
         2326,
         723
       ],
-      "bytes": 2516040,
-      "bytesRaw": 10363376,
+      "bytes": 2474656,
+      "bytesRaw": 10178532,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -942,7 +938,6 @@
         "fasten.brace.bolt.h27.v4",
         "fasten.brace.screw.h27.v4",
         "place.small_part.h35.v5",
-        "fasten.brace.screw.h35.v5",
         "fasten.wrench.h35.v5",
         "work.generic.h35.v5"
       ],
@@ -1007,9 +1002,9 @@
         "assets/char/vat/char.worker.b5.work.generic.vat.bin",
         "assets/char/vat/char.worker.b5.inspect.piston.vat.bin"
       ],
-      "vatBytes": 77973376,
+      "vatBytes": 76203920,
       "boneTexture": "assets/char/vat/char.worker.b5.bones.bin",
-      "boneTextureBytes": 4211328,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {

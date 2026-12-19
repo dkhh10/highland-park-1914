@@ -1419,7 +1419,8 @@ UPRIGHT_BACK = {"place.small_part.h35": 0.02}
 UPRIGHT_BODY_BACK = {"b2": 0.08}
 PROFILES["up35"] = dict(nat=2.0, cap=5.0, hard=8.0, crouch=0.04, step=0.05, r_soft=0.86, r_hard=0.95)
 UPRIGHT_VARIANTS = ("v5",)
-UPRIGHT_CLIPS = ("work.generic.h35", "fasten.wrench.h35", "place.small_part.h35", "fasten.brace.screw.h35")
+# fasten.brace.screw.h35 left out: no brace plays on the 35-in line (D046 item 2, clip_exclusions.json)
+UPRIGHT_CLIPS = ("work.generic.h35", "fasten.wrench.h35", "place.small_part.h35")
 NO_VARIANT_CLIPS = ("inspect.piston",)   # crowd r35: baked in the body's own variant only
 UPRIGHT_HABIT_LEAN = 0.5      # share of the body's habitual lean (BODY_HABIT) kept in the upright variant
 # crowd r35: diagnostic only (diag_upright.py sweeps); unset in every build
