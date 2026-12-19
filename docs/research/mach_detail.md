@@ -124,5 +124,20 @@ and R003 cameras are not all solved).
 2. Stack pitch: 2.52 in (estimate) against a 2.20 in finished unit. Changed to 2.22 in; see section 1. Reversible.
 3. The stacks now show more dark gap between rims than the solid cylinders did. In the R004 "photo1914" plate the
    stacks may print darker than before; check4 W3 calls them "an almost solid wall". Not tuned (D082).
-4. My hash counter finds 46 recorded hashes in `assets/light/shop_se.lightmap.json`; D193 mentions 54. I did not find
-   the other 8.
+4. Hash count, 46 against D193's 54: resolved. `shop_se.lightmap.json` holds 68 sha256 fields. My counter covers the
+   46 asset-input records the bake check reads for the glbs: `assets` (10 env glbs) and `background.assets` (36 bg
+   glbs). D193's 54 is these 46 plus the 8 line-probe records: `lineProbes.A/B.sha256` (the two probe .bin files) and
+   `lineProbes.A/B.inputs` (magneto_A/B.json, dressing_se.json, probe_men.json, three per state). The other 14 are
+   output hashes: `atlases.*.encodingError.fileSha256/pngSha256` (12), `probesSH.sha256` and `floorRefl.sha256`.
+   After the merge of main fd36abac all 54 inputs match, and the six atlas fileSha256, the two probe .bin and
+   floorRefl hashes match their files too.
+
+## 5. Merge of main fd36abac (light pass 43)
+
+The only conflict was `assets/light/shop_se.lightmap.json` (one line of JSON). The two sides touched disjoint keys:
+mach-detail 44 bake fields, light 43 `floorMask.bytes` (280170 -> 283438). Resolved by taking mach-detail's file and
+writing light 43's value into `floorMask.bytes` (parsed result equals the field-wise union). No re-bake: the bake
+reads the floor mask into the floor albedo (light_pass.py floor_mask_png), but light 43 ruled the change too small to
+re-bake, main's floor atlases were baked with the old mask as well, and the mask is not a hashed bake input. All
+hashes verify and the merged head's sidecars (W06, W08, R004 photo1914) report bake "verified" with draw calls and
+triangles equal to the pre-merge branch.
