@@ -1818,6 +1818,57 @@ Report: `docs/research/air_and_lamps.md` (D162 ruling 3). Scripts:
   page break). No length of the over-exposure period and no latitude ratio given. Confidence:
   medium-high (OCR, form only).
 
+## Added by machinery pass mach-stacks (2026-12-18): variety of the flywheel stacks on the section 4 racks
+
+No new source. QA round 18 (N10, machinery item 2) named the stacks on `bg.flywheel_racks.01` and `.02`
+as a tell at R004, W06 and W08: every stack the same height, alignment and tone. They are stacks of
+finished flywheels (the critic's "crate stacks"). Plate reading as in machinery pass 27: **S001 p.110
+lower (leaf 133), photo R004**, at x 0.66-0.88, y 0.38-0.62, stacks of pale round parts, six to seven
+high, packed into an almost solid wall, uneven in height and lean (`docs/research/check4_target_plate.md`
+W3). Wheel diameter 14.63 in (S311, D023). Code: `world/src/stackVary.ts` (`STACK_VARY`); note
+`docs/research/mach_stacks.md`. Every figure below is an **estimate**, confidence low.
+
+- **`prop.bg.flywheel_stock`** (replaces `prop.bg.rack_flywheel_fill`): one loose wheel per placement,
+  0 to 3 on each of the 24 stacks of six that the rack's own mesh carries (six to nine per stack and
+  shelf). Weights of 0/1/2/3: 0.2/0.3/0.3/0.2 on the two lower shelves, 0.3/0.3/0.25/0.15 on the top
+  shelf. Estimate: the plate's "six to seven high" with the wall "uneven in height"; the six baked wheels
+  cannot be removed without a re-bake, so six is the floor of the range.
+- **Lean and offsets:** each stack drifts sideways by up to 0.02 ft (1/4 in) per loose wheel; a wheel set
+  squarely is off centre by up to 0.3 in; 12 % of the loose wheels are 0.8-1.8 in out of line. Each loose
+  wheel is turned at random about the vertical. Estimate: hand-stacked castings of about 35 lb (S001
+  p.277) are not set to a jig; the plate's stacks lean.
+- **Tilt:** 30 % of the loose wheels rest 0.3-1.2 deg out of level on the wheel below. Estimate.
+- **Tone (albedo multiplier, every wheel, baked or loose):** 0.70-1.00 for 85 % (clean-turned to oiled
+  rims), 0.45-0.65 for 15 % (oil-blackened or sooty), a warm shift of up to 4 % (oxide bloom); mean
+  about 0.81 of the slot colour (`mat.mach.cast_iron_machined`, S319). Estimate by reasoning, following the
+  slot's own note (oil film, handling soot, brown oxide bloom on turned grey iron); not fitted to a plate
+  or a render (D082).
+
+Confidence for all: low.
+
+## Floor mask and floor grime estimates (light pass 40, 2026-12-18; D189)
+
+No held source covers the values below; each is an `estimate` by reasoning, recorded in
+`world/materials/library.json` `grimeModel.floorMask`. None was fitted to a plate or to QA notes (D082).
+I know of no period source for drip-pan practice, bearing leak rates or floor grit tone, and cite none.
+
+- `cause.shaftDrip.perHanger` (seed 1940, panShare 0.3, low 0.35): **estimate**, confidence low.
+  Line-shaft hanger bearings were oil-lubricated (oil cups, ring oilers) and dripped, but not equally:
+  some leaked, some were kept tight, and drip pans under hangers were common. Each bearing's drip
+  strength is a seeded hash of its plan position (`light_pass.py hanger_drip`): about one bearing in
+  three shows none, the rest scale from 0.35 to 1 of `bearingOil` 0.65. That stays below the
+  machine-tool oil value 0.9 (`standing.machine.oil`). Placement comes only from the hanger bearings of
+  the line-shaft instances (5 and 15 ft of each 20-ft section, `build_env.line_shaft`). Oil only: no
+  chips, no litter.
+- `litter.gritDry` [0.13, 0.12, 0.106] and `litter.gritWetOil` [0.2, 0.55]: **estimate**, confidence low.
+  Grit takes its oil-wetted value (`litter.grit`, materials pass 23: wetted granular material reflects
+  about half its dry value) only on oiled boards. At the general film's oil level (0.2) it takes the dry
+  value, which is 2 x the wetted one. It is fully wetted at the soak threshold (0.55).
+- `cause.shaftDrip.lineOil` (0.18) and `lineWidth_ft` (0.6), materials pass 3: **removed** (light pass 40,
+  D189). They drew a continuous faint oil line along every shaft section ("oil thrown off the collars and
+  couplings"). No source for it is held. A continuous line under the shaft is a phantom footprint of
+  the kind D169 removed. Oil reaches the floor at the bearings (`perHanger` above).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

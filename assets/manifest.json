@@ -13942,6 +13942,68 @@
       "lodNote": "lod2 is 10 % of lod0 (44 of 428): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
+      "id": "prop.bg.flywheel_stock",
+      "file": "assets/prop/prop.bg.flywheel_stock.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.183,
+          0,
+          -0.186
+        ],
+        "max": [
+          0.183,
+          0.082,
+          0.186
+        ]
+      },
+      "triangles": [
+        104,
+        52,
+        12
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S311",
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "centre of the wheel's underside; the wheel lies flat",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined"
+      ],
+      "footprint_ft": [
+        -0.6,
+        0.6,
+        -0.61,
+        0.61
+      ],
+      "height_ft": 0.27,
+      "bytes": 11704,
+      "notes": "State B. Machinery pass mach-stacks (QA round 18: the stacks of finished flywheels on the two racks of section 4 all the same height and alignment, R004, W06, W08): one loose finished flywheel, 14.63 in (S311, D023), 0.19 ft high as in prop.bg.rack_flywheel's stacks, the line's flywheel material, a hub boss on top. world/layout/background_se.json places 0 to 3 on each of the racks' 24 stacks of six (six to nine per stack and shelf; R004, S001 p.110 lower: stacks of pale round parts, six to seven high, irregular in height and lean; check4_target_plate.md W3), each turned, offset and leaning as world/src/stackVary.ts seeds them per stack and wheel; the runtime adds a small tilt and a per-wheel tone. Counts, offsets, tilt and tone are estimates. Replaces prop.bg.rack_flywheel_fill. Carries no simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 4,
+        "texelsPerMetre": 50.25,
+        "uvCoverage": 0.1916,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.227,
+        "pass": true
+      },
+      "lodNote": "lod2 is 12 % of lod0 (12 of 104): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
       "id": "prop.bg.line_pipe_27",
       "file": "assets/prop/prop.bg.line_pipe_27.glb",
       "class": "prop",
@@ -14195,68 +14257,6 @@
         "signedVolume_ft3": 19.997,
         "pass": true
       }
-    },
-    {
-      "id": "prop.bg.rack_flywheel_fill",
-      "file": "assets/prop/prop.bg.rack_flywheel_fill.glb",
-      "class": "prop",
-      "bbox_m": {
-        "min": [
-          -1.008,
-          0.689,
-          -0.186
-        ],
-        "max": [
-          0.994,
-          2.149,
-          0.186
-        ]
-      },
-      "triangles": [
-        2472,
-        960,
-        240
-      ],
-      "textures": [],
-      "state": "B",
-      "sources": [
-        "S311",
-        "S001",
-        "estimate"
-      ],
-      "photoRefs": [
-        "R004"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "floor point below the rack centre; rack along local X (placed with the same transform as each prop.bg.rack_flywheel)",
-      "simulated": false,
-      "layer": "background",
-      "materials": [
-        "mat.cast_iron_machined"
-      ],
-      "footprint_ft": [
-        -3.307,
-        3.263,
-        -0.61,
-        0.61
-      ],
-      "height_ft": 7.05,
-      "bytes": 106896,
-      "notes": "State B. Machinery pass 27: the finished flywheels added on top of prop.bg.rack_flywheel's stacks so that each shelf is packed to the shelf above (R004, S001 p.110 lower: at x 0.66-0.88, y 0.38-0.62 at least four tall stacks of pale round parts packed into an almost solid wall, irregular in height and lean; check4_target_plate.md W3). Wheels 7-9 per stack on each of the three shelves (seeded), 2.5 in per wheel, flywheel 14.63 in (S311, D023), the line's flywheel material. The rack asset is unchanged (its file is in the background bake); this asset carries no simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
-      "lightmapUV2": {
-        "atlasPx": 64,
-        "islands": 736,
-        "texelsPerMetre": 8.2,
-        "uvCoverage": 0.144,
-        "minPadPx": 2,
-        "borderPx": 3,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 0,
-        "signedVolume_ft3": 6.633,
-        "pass": true
-      },
-      "lodNote": "lod2 is 10 % of lod0 (240 of 2472): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.rack_stock",

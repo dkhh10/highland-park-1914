@@ -27,6 +27,7 @@ import { expandDressing } from './dressing';
 import { WORK_PT } from './work_points';
 import { expandEnvInstances, hash01, type Instance } from '../src/instances';
 import { CLEAR, bgManSegment, bodyClearance } from './cameraClearanceMeasure';
+import { RACK, looseWheels } from '../src/stackVary';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -1125,12 +1126,23 @@ place(gR112Ends, 'mach.bg.pipe_r112_nw_end', 589.96, 141.309, 125.179, 0, { chec
 // (D138 ruling 4: the R004 camera may be off); frame positions below are only what each piece shows through the
 // current world/cameras/R004.json.
 // (a) W3: the plate's tall packed pale stacks (x 0.66-0.88, y 0.38-0.62) stand where rack 1 of section 4 stands
-//     (x 0.63-0.87); the stacks of both racks are filled to the shelf above with prop.bg.rack_flywheel_fill, placed with
-//     each rack's own transform. The racks' file is in the background bake and is not changed. Static stock: the
-//     simulated finished racks (prop.rack.magneto_finished, magneto_B.json) are not touched.
-const gR004Stacks: Group = { id: 'r004_stacks', photo: ['R004'], confidence: 'low', state: 'B', what: 'R004: the flywheel racks of section 4 packed to the shelf above', why: 'R004 (S001 p.110 lower): at x 0.66-0.88, y 0.38-0.62 of the crop at least four tall stacks of pale round parts, six to seven parts high, packed edge to edge into an almost solid wall, irregular in height and lean (check4_target_plate.md W3). The static racks of section 4 showed short stacks with open gaps; seven to nine wheels per stack and shelf (seeded), on the racks\' own transforms. Estimate, low.' };
+//     (x 0.63-0.87). The racks' file is in the background bake and is not changed (its six lowest wheels per stack
+//     stay). Machinery pass mach-stacks (QA round 18: every stack the same height and alignment, R004, W06, W08): the
+//     loose wheels on them are single flywheels (prop.bg.flywheel_stock), 0 to 3 per stack, seeded per stack and
+//     wheel by world/src/stackVary.ts (count, lean, turn, offset, a few well out of line or tilted); the runtime draws
+//     the tilt and a per-wheel tone through the same module. Ids are fixed per slot (rack i, shelf s, stack k, wheel e:
+//     n = 36 i + 12 s + 3 k + e + 1), so an empty slot leaves a gap. They replace prop.bg.rack_flywheel_fill (one
+//     mesh, the same seeded stacks on both racks). Static stock: the simulated finished racks
+//     (prop.rack.magneto_finished, magneto_B.json) are not touched.
+const gR004Stacks: Group = { id: 'r004_stacks', photo: ['R004'], confidence: 'low', state: 'B', what: 'R004: loose finished flywheels on the stacks of the flywheel racks of section 4', why: 'R004 (S001 p.110 lower): at x 0.66-0.88, y 0.38-0.62 of the crop at least four tall stacks of pale round parts, six to seven parts high, packed edge to edge into an almost solid wall, irregular in height and lean (check4_target_plate.md W3). The static racks of section 4 carry six wheels per stack in their own mesh; 0 to 3 loose wheels lie on each (six to nine per stack and shelf), with a seeded lean, turn and offset per wheel (world/src/stackVary.ts). Estimate, low.' };
 groups.push(gR004Stacks);
-for (const r of placements.filter((p) => p.group === gFly.id)) place(gR004Stacks, 'prop.bg.rack_flywheel_fill', r.at.X, r.at.Y, r.rotZ, 0, { check: false, note: `on ${r.id}` });
+placements.filter((p) => p.group === gFly.id).forEach((r, i) => {
+  const slot = (sh: number, k: number, e: number) => 36 * i + 12 * sh + 3 * k + e + 1;
+  const c = Math.cos((r.rotZ * Math.PI) / 180), s = Math.sin((r.rotZ * Math.PI) / 180);
+  for (const w of looseWheels(r.id, (sh, k, e) => `bg.${gR004Stacks.id}.${String(slot(sh, k, e)).padStart(2, '0')}`)) {
+    place(gR004Stacks, 'prop.bg.flywheel_stock', r.at.X + c * w.x - s * w.y, r.at.Y + s * w.x + c * w.y, r.rotZ + w.yawDeg, w.z, { check: false, n: slot(w.shelf, w.stack, w.j - RACK.baked), note: `on ${r.id}, shelf ${w.shelf + 1}, stack ${w.stack + 1}, wheel ${w.j + 1}` });
+  }
+});
 // (b) W2 and W9: the overhead pipe lattice and its drop pipes over the east end of the line bay, and the service pipe
 //     on the left column. Both states: no plate shows the room without them (rules.statesOnlyWherePhotosDiffer).
 //     Lattice segments on the valley lines X 562.4, 582.2 and 602.1 (the bay R004 looks along, the plate's top 40 %),

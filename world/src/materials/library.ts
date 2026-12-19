@@ -105,7 +105,7 @@ export interface GrimeModel {
     /** Materials pass 3: dust and swarf film from the plan mask's B channel (library.json). */
     dust?: { color: RGB; strength: number; mottle: number; oilBind: number };
     /** edge: minimum width of the speck threshold in noise units; fadeFrom_m / fadeTo_m: pixel footprint on the floor over which the specks fade to their mean cover (materials pass 2). */
-    litter?: { scale_m: number; cover: number; steel: RGB; steelRoughness: number; grit: RGB; gritHalo: number; edge?: number; fadeFrom_m?: number; fadeTo_m?: number };
+    litter?: { scale_m: number; cover: number; steel: RGB; steelRoughness: number; grit: RGB; gritDry?: RGB; gritWetOil?: [number, number]; gritHalo: number; edge?: number; fadeFrom_m?: number; fadeTo_m?: number };
   };
   /** roughnessAdd (materials pass 24): the oil film on the same blotches is smoother. */
   topGrime?: { darken: number; scale_m: number; from_m: number; to_m: number; roughnessAdd?: number };

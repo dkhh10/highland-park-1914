@@ -1994,32 +1994,20 @@ def pipe_column(lod):
     return mb
 
 
-def rack_flywheel_fill(lod):
-    """prop.bg.rack_flywheel_fill: the finished flywheels added on top of prop.bg.rack_flywheel's stacks so that each
-    shelf is packed to the shelf above (R004 right, x 0.66-0.88, y 0.38-0.62: at least four tall stacks of pale
-    round parts packed into an almost solid wall, irregular in height and lean). Same frame, shelves, stack places,
-    wheel pitch and material as rack_flywheel (placed with the same transform as each rack): wheels 7 to 9 of the
-    two lower shelves (the next shelf board 2.1 ft above leaves room for nine), 7 to 9 of the top shelf; each stack
-    drifts sideways by a seeded lean. The rack asset itself is not changed (its file is in the background bake)."""
+def flywheel_stock(lod):
+    """prop.bg.flywheel_stock (machinery pass mach-stacks): one loose finished flywheel lying flat, as stacked on the
+    six wheels of each prop.bg.rack_flywheel stack (R004 right, S001 p.110 lower). Same wheel as rack_flywheel: 14.63 in
+    (S311, D023), 0.19 ft high at a 0.21 ft pitch in the stack, the line's flywheel material, a hub boss on top (it sits
+    inside the next wheel when one lies on it). Origin at the centre of the wheel's underside. One wheel per placement:
+    world/tools/make_background.ts places 0 to 3 per stack through world/src/stackVary.ts (count, lean, turn, offset);
+    the runtime adds the tilt and a per-wheel tone (instance colour). Replaces prop.bg.rack_flywheel_fill, whose one
+    mesh gave both racks the same seeded stacks. Probe-lit (light_pass.py BG_PROBE_LIT)."""
     FW_MAT = "mat.cast_iron_machined"
     mb = MB()
-    L = 3.5
     r = FW_OD_IN / 24.0
-    nw = seg(lod, 18)
-    rng = random.Random(27)
-    for si, z in enumerate((0.9, 3.0, 5.0)):
-        for k in range(4):
-            x = -L + 0.85 + k * 1.75
-            top = rng.choice((8, 9, 9)) if si < 2 else rng.choice((7, 8, 9))
-            lean = rng.uniform(-0.025, 0.025)
-            if lod == 2:
-                vcyl(mb, x + lean * 2, 0, z + 0.1 + 6 * 0.21, z + 0.1 + top * 0.21, r, 6, FW_MAT)
-                continue
-            for j in range(6, top):
-                z0 = z + 0.1 + j * 0.21
-                vcyl(mb, x + (0.03 if j % 2 else -0.02) + lean * (j - 5), 0, z0, z0 + 0.19, r, nw, FW_MAT)
-                if lod == 0 and j == top - 1:
-                    vcyl(mb, x + lean * (j - 5), 0, z0 + 0.19, z0 + 0.27, 0.2, 10, FW_MAT)   # hub on top
+    vcyl(mb, 0.0, 0.0, 0.0, 0.19, r, seg(lod, 18), FW_MAT)
+    if lod < 2:
+        vcyl(mb, 0.0, 0.0, 0.19, 0.27, 0.2, 10 if lod == 0 else 6, FW_MAT)   # hub boss on top
     return mb
 
 
@@ -2260,7 +2248,7 @@ ASSETS = {
     "mach.bg.pipe_lattice": pipe_lattice,
     "mach.bg.pipe_drop": pipe_drop,
     "mach.bg.pipe_column": pipe_column,
-    "prop.bg.rack_flywheel_fill": rack_flywheel_fill,
+    "prop.bg.flywheel_stock": flywheel_stock,
     "prop.bg.wip.pr_stand": wip_pr_stand,
     "prop.bg.wip.litter": wip_litter,
     "prop.bg.can_parts": can_parts,
@@ -2289,7 +2277,7 @@ SOCKETS = {
 # clearance checks; measured from lod0 below and written to the build report.
 STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.pr_pile": "B", "prop.bg.line_pipe_27": "A",
          "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B", "prop.bg.cloth_draped": "A",
-         "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B", "prop.bg.rack_flywheel_fill": "B",
+         "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B", "prop.bg.flywheel_stock": "B",
          "prop.bg.work_slide_sheet": "B"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
@@ -2331,7 +2319,7 @@ PHOTOS = {
     "mach.bg.pipe_lattice": ["R004"],
     "mach.bg.pipe_drop": ["R004"],
     "mach.bg.pipe_column": ["R004"],
-    "prop.bg.rack_flywheel_fill": ["R004"],
+    "prop.bg.flywheel_stock": ["R004"],
     "prop.bg.wip.pr_stand": ["R110", "R111", "R112"],
     "prop.bg.wip.litter": ["R110", "R112", "R001"],
     "prop.bg.can_parts": ["R110", "R111"],

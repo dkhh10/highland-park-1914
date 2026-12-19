@@ -20,6 +20,60 @@ import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 import { bgJitter } from "./bgJitter";
 import { BG_LATE_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
+import { bakedWheelAt, bakedWheelTone, wheelTilt, wheelTone } from "./stackVary";
+
+/**
+ * mach-stacks (QA round 18: the stacks of finished flywheels pale and identical at R004, W06, W08). The racks
+ * (STACK_RACK, its file in the bake) get a per-wheel tone on their wheel mesh: a vertex colour computed here from the
+ * vertex positions (stackVary.bakedWheelAt), drawn through their own runtime material STACK_RACK_MAT (library alias,
+ * vertexColors on), so the .glb and its hash stay as baked. The loose wheels (STACK_WHEEL, one per placement) get the
+ * tilt and tone of their placement id (stackVary.wheelTilt, wheelTone) as instance matrix and instance colour.
+ */
+export const STACK_RACK = "prop.bg.rack_flywheel";
+export const STACK_WHEEL = "prop.bg.flywheel_stock";
+const STACK_RACK_MAT = "mat.cast_iron_machined_stock";
+const STACK_WHEEL_GLTF_MAT = "mat.cast_iron_machined";
+/**
+ * Not drawn on the low tier, as the one-mesh fill they replace was not (2 placements, under CLUTTER_MAX): the low
+ * tier's draw-call budget is unchanged.
+ */
+const BG_LOW_TIER_OFF: ReadonlySet<string> = new Set([STACK_WHEEL]);
+
+/**
+ * Adds the per-wheel tone as a vertex colour to the rack's wheel mesh at every level (once per geometry; also on the
+ * stand-in, so the warm-up builds the same vertex layout). Positions are taken through the piece's transform to the
+ * asset frame (glTF metres, Y up) and read in plant feet (X, -Z, Y).
+ */
+function toneRackWheels(a: LoadedAsset): void {
+  const v = new THREE.Vector3();
+  for (const lod of a.lods) {
+    for (const p of lod ?? []) {
+      if (p.material.name !== STACK_WHEEL_GLTF_MAT || p.geometry.hasAttribute("color")) continue;
+      const pos = p.geometry.getAttribute("position");
+      const col = new Float32Array(pos.count * 3).fill(1);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(p.local);
+        const w = bakedWheelAt(v.x / 0.3048, v.y / 0.3048);
+        if (!w) continue;
+        const t = bakedWheelTone(w.shelf, w.stack, w.j);
+        col.set(t, i * 3);
+      }
+      p.geometry.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    }
+  }
+}
+
+const tiltAxis = new THREE.Vector3();
+const tiltM = new THREE.Matrix4();
+
+/** A loose wheel's tilt (stackVary.wheelTilt) about a horizontal axis through its base centre, in the asset frame. */
+function wheelTiltMatrix(id: string, out: THREE.Matrix4): THREE.Matrix4 {
+  const t = wheelTilt(id);
+  if (!t.deg) return out.identity();
+  const az = (t.azDeg * Math.PI) / 180;
+  // local X = glTF X, local Y = glTF -Z
+  return out.makeRotationAxis(tiltAxis.set(Math.cos(az), 0, -Math.sin(az)), (t.deg * Math.PI) / 180);
+}
 
 export type BgState = "A" | "B" | "AB";
 
@@ -147,7 +201,8 @@ export function validateBackground(f: BackgroundFile): string[] {
 }
 
 export interface BackgroundResult {
-  sets: { tag: BgState; set: CulledInstances }[];
+  /** lowOff: not drawn on the low tier whatever its size (BG_LOW_TIER_OFF). */
+  sets: { tag: BgState; set: CulledInstances; lowOff?: boolean }[];
   /** Men with their world placement (feet) and crowd yaw (the asset faces +Z; rotZ 0 faces plant -Y = world +Z). */
   men: (BgMan & { pos: [number, number, number]; yaw: number; phaseS: number })[];
   instances: Record<BgState, number>;
@@ -220,6 +275,14 @@ export function backgroundAssetIds(): string[] {
  */
 export function assembleBackground(parent: THREE.Object3D, A: Record<string, LoadedAsset>, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }, lit: Lighting | undefined, bakedOn: boolean): BackgroundResult {
   const bakedOpts: InstanceOpts | null = lit && bakedOn ? { pick: "background", attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "bg") } : null;
+  // mach-stacks: the rack's wheel mesh takes its own runtime material with vertex colours (STACK_RACK_MAT).
+  const stackRackMat = (p: Piece, mode: "bg" | "probe") => {
+    if (!lit || p.material.name !== STACK_WHEEL_GLTF_MAT) return null;
+    const m = lit.bind(p.material, mode, undefined, STACK_RACK_MAT);
+    m.vertexColors = true;
+    return m;
+  };
+  if (A[STACK_RACK]) toneRackWheels(A[STACK_RACK]);
   const baked = { placements: 0, probe: 0 };
   const sets: BackgroundResult["sets"] = [];
   const count: Record<BgState, number> = { AB: 0, A: 0, B: 0 };
@@ -241,12 +304,22 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
         const { withST, without } = splitBaked(list, !!bakedOpts, BG_BAKE?.placements ?? {}, probeOnly);
         // D171 C: BG_NO_SHADOW_ASSETS cast no key shadow (castShadow undefined lets CulledInstances decide by height).
         const noCast = BG_NO_SHADOW_ASSETS.has(id) ? { castShadow: false } : {};
-        const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts && { ...bakedOpts, ...noCast }, ".lm"], [without, { pick: "background", ...noCast }, ""]];
+        // mach-stacks: the rack's wheel mesh in its own material (both lightings); the loose wheels with a colour each.
+        const rackMat = (mode: "bg" | "probe", base?: (p: Piece) => THREE.Material) => (id === STACK_RACK && lit ? { materialFor: (p: Piece) => stackRackMat(p, mode) ?? (base ? base(p) : p.material) } : {});
+        const colour = id === STACK_WHEEL ? { colour: true } : {};
+        const parts: [BgPlacement[], InstanceOpts | null, string][] = [
+          [withST, bakedOpts && { ...bakedOpts, ...noCast, ...colour, ...rackMat("bg", bakedOpts.materialFor) }, ".lm"],
+          [without, { pick: "background", ...noCast, ...colour, ...rackMat("probe") }, ""],
+        ];
         for (const [part, opts, suffix] of parts) {
           if (!part.length || !opts) continue;
           const set = new CulledInstances(a, parent, `bg.${tag}.${id}${suffix}`, opts);
-          for (const p of part) set.add(instanceMatrix({ X: p.at.X, Y: p.at.Y, Z: p.at.Z ?? 0, rotZ: p.rotZ, sx: 1, sy: 1, sz: 1 }, m), p.id, suffix ? BG_BAKE!.placements[p.id].lightmapST : undefined);
-          sets.push({ tag, set });
+          for (const p of part) {
+            instanceMatrix({ X: p.at.X, Y: p.at.Y, Z: p.at.Z ?? 0, rotZ: p.rotZ, sx: 1, sy: 1, sz: 1 }, m);
+            if (id === STACK_WHEEL) m.multiply(wheelTiltMatrix(p.id, tiltM));
+            set.add(m, p.id, suffix ? BG_BAKE!.placements[p.id].lightmapST : undefined, false, id === STACK_WHEEL ? wheelTone(p.id) : undefined);
+          }
+          sets.push({ tag, set, lowOff: BG_LOW_TIER_OFF.has(id) });
         }
         baked.placements += withST.length;
         baked.probe += without.length;
@@ -271,7 +344,7 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
   let vis = initial.visible;
   let low = false;
   const apply = () => {
-    for (const s of sets) s.set.enabled = vis && inState(s.tag, st) && !(low && s.set.size <= CLUTTER_MAX);
+    for (const s of sets) s.set.enabled = vis && inState(s.tag, st) && !(low && (s.set.size <= CLUTTER_MAX || s.lowOff));
   };
   apply();
   let late: Promise<void> | null = null;
