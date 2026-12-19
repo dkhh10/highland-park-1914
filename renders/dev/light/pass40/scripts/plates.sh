@@ -3,7 +3,7 @@
 #   sh plates.sh <tag> <outDir-of-build> <port> <out>   Log build/p40/<tag>.log, last line "exit N".
 set -u
 WT="/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a867aff26813d1b02"
-TSX="$WT/node_modules/.bin/tsx"; V="$WT/node_modules/.bin/vite"
+TSX="/Users/dk/Projects/First Ford Factory 3D/node_modules/.bin/tsx"; V="/Users/dk/Projects/First Ford Factory 3D/node_modules/.bin/vite"
 cd "$WT" || exit 1
 TAG=$1; BD=$2; PORT=$3; OUT=$4
 L=build/p40/$TAG.log
