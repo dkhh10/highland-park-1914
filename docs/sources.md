@@ -1869,6 +1869,108 @@ I know of no period source for drip-pan practice, bearing leak rates or floor gr
   couplings"). No source for it is held. A continuous line under the shaft is a phantom footprint of
   the kind D169 removed. Oil reaches the floor at the bearings (`perHanger` above).
 
+### Flash exposure practice and the negative's shoulder (historian, hist-flash, 2026-12-19)
+
+All read 2026-12-19 as archive.org OCR text streamed and searched (no file saved, no page image
+seen); evidence and fits in `docs/research/flash_exposure_practice.md`. None is a Ford, Detroit or
+factory source.
+
+- **S365 Hurter, F. and Driffield, V. C., "Photo-Chemical Investigations and a New Method of
+  Determination of the Sensitiveness of Photographic Plates," J. Soc. Chem. Ind. 9 (31 May 1890);
+  reprinted in Ferguson, W. B. (ed.), "The Photographic Researches of Ferdinand Hurter & Vero C.
+  Driffield" (memorial volume; London: Royal Photographic Society, 1920), pp.76-122.**
+  archive.org `memorialvolumeco00hurtiala` (OCR; "NOT_IN_COPYRIGHT"). Rights: public domain (Hurter
+  died 1898, Driffield 1915; US publication before 1931). Good for: Experiment 21 (p.102), a
+  "Manchester Slow" plate, ferrous oxalate, densities at 0.625 to 5,120 candle-metre-seconds in
+  doublings: straight from 40 to 1,280 c.m.s., mean 0.266 per doubling; "after an exposure of
+  1,280 C.M.S. further doubling produces less and less increase in density" (p.103), steps 0.203,
+  0.174, 0.090. Experiment 22 (pp.103-104), the same plates, 1 to 524,288 c.m.s.: 2,048 3.115;
+  4,096 3.280; 8,192 3.405; 16,384 3.508; 32,768 3.474 (reversal beyond); "almost in a straight
+  line to exposure 2,048, when the growth of densities becomes slow. The densities reach their
+  maximum at exposure 16,384" (pp.104-105). Period of over-exposure: "There will be no contrasts"
+  (p.106). Calculated (theory) against observed densities, plates' opacity 332 (pp.110-111):
+  theory 3.138, 3.328, 3.405 at 2,048-8,192. Values checked against the printed difference column
+  (all but one reproduce; the exception, 131,072 c.m.s., lies in the reversal region). An 1890
+  British plate and developer, not a 1913/14 one. Confidence: high (values), medium as a stand-in
+  for a 1913/14 plate.
+- **S334 addition (Davis and Walters 1922, read 2026-12-19 as archive.org OCR
+  `sensitometryofph18112davi`, tables checked against the OCR word coordinates).** Tables 2-3,
+  pp.9-10: an example record "One would, for example, obtain": straight line 0.25 density per
+  doubling (log E 9.0 to 0.8, bar notation); toe log E 7.8-9.0 densities 0.00, .03, .08, .20,
+  .40; shoulder log E 0.8-2.0 densities 1.90, 2.13, 2.30, 2.45, 2.55; "The overexposure region
+  (above log E = 1.1) is sometimes referred to as the 'shoulder'" (p.10); too long an exposure
+  gives "not sufficient difference in density to give detail" in the brightest parts (p.10).
+  Illustrative, not a named plate. The 86 plate charts are not in the OCR. Confidence: medium.
+- **S366 Eastman Kodak Co., "The Modern Way in Picture Making" (Rochester, N.Y., 1905).**
+  archive.org `modernwayinpictu00east_0` (also 1907 printing `modernwayinpictu00unse`). Rights: US
+  public domain (1905; corporate author). Good for ("Interiors by Flashlight", pp.65-67): flash
+  "concealed ... by some article of furniture or by a screen" to light the dark corner of a room
+  lit from one side (p.65); lamp "two feet behind and two to three feet to one side of the
+  camera", "at the same height or a little higher than the camera" (p.66); "The number of flash
+  sheets required to light a room varies with the distance of the object farthest from the
+  camera, and the color of the walls and hangings" (p.66), table 10/15/25 ft, 1-4 No. 1 sheets
+  (p.67); groups: chairs so "each chair will be exactly the same distance from the camera"
+  (p.67). Amateur booklet. Confidence: high (wording).
+- **S367 Tennant, John A. (ed.), "Flashlight Photography," The Photo-Miniature vol. XII no. 135
+  (New York: Tennant and Ward, December 1914), about pp.113-148.** archive.org
+  `photominiaturemo1213unse` (nos. 133-144; date read from the issue sequence: no. 134 September
+  1914, no. 135 "December, 19.." in the OCR). Rights: US public domain (1914). Good for: magnesium
+  charge depends on "the distance between the subject and the flashlamp; or, in the case of an
+  interior or large group indoors, on the size of the room" (p.125); Crabtree's table "Distance of
+  main object", reprinted from Photographic Monthly, March 1906 (pp.126-127; the S320 table);
+  pan "well above the camera and at one side"; screen "of muslin, cheesecloth or tracing-cloth"
+  between subject and flash; room lights left burning (p.132); heads "rarely ... lower than seven
+  feet from the floor", full figures "eight or nine feet", "The commonest fault in all amateur
+  flashlight work is placing the light too low"; powder for H and D 200 at f/8: 10-15 grains at
+  5 ft, 30 at 10 ft (pp.143-144, page break not resolved); banquet groups: four to ten flashbags in
+  an L (pp.146-147); commercial uses need "sufficient flash material ... to give a fully exposed
+  plate"; develop in "a well diluted, slow but sure density-giving developer such as rodinal or
+  glycin" (pp.146-147). Acknowledges J. Wesley Allison. Confidence: high (wording, OCR).
+- **S368 Tennant, John A. (ed.), "Exposures Indoors," The Photo-Miniature vol. XIV no. 157 (New
+  York: Tennant and Ward, January 1917), pp.40-43 read.** archive.org `photominiature14newyuoft`.
+  Rights: US public domain (1917). Good for: opaque screens "rather close to the light-source" to
+  shade "too brightly illuminated spots that otherwise would give too great density" (p.40);
+  "by flashlight, we keep the exposure constant and use enough of the flash material to fit that";
+  supplementary flashes "behind protecting partitions, posts or pieces of furniture for lighting
+  the farther spaces"; diffusing screens "less often for general interiors"; "thin cloth
+  intercepts about one third of the rays" (pp.41-42); flash-powder table by "Distance of
+  Principle [sic] Object" and furnishings, 6-25 ft; pure magnesium by "Farther wall" distance,
+  10/15/20/25 ft, 1-4 teaspoonfuls (p.42); Mortimer's portrait amounts 5 ft 12 grains to 20 ft 100
+  (p.43). Confidence: high (wording, OCR).
+- **S369 Tennant, John A. (ed.), "Commercial Photography," The Photo-Miniature vol. X no. 110 (New
+  York: Tennant and Ward, July 1910), pp.61-67 read.** archive.org `photominiature10110newy`.
+  Rights: US public domain (1910). Good for: industrial work quoting S. Ashton Hand's paper to an
+  engineering society: medium-speed double-coated plates "allow of very great latitude";
+  "Exposures should always be ample ... a moderately over-exposed plate can easily be treated in
+  development" (p.66); Harry S. Hood: magnesium in a small blow-lamp, half an ounce "sufficient to
+  illuminate a machine thirty feet in depth", lens at f/32, lamp kept moving (pp.66-67).
+  Machinery, not figures. Confidence: high (wording).
+- **S370 Steadman, Frank Morris, "Unit Photography" (New York: D. Van Nostrand, 1914).**
+  archive.org `unitphotography00steauoft` ("NOT_IN_COPYRIGHT"). Rights: US public domain (1914);
+  author's death year not established. Good for: "endurance", the exposure an emulsion "will
+  endure and still render in the most exposed area ... the texture of a surface"; the average
+  emulsion "a practical latitude of more than four hundred per cent" (pp.11-13); latitude 32 "that
+  of the usual modern fast plate", hard emulsions "quickly ... clog the film" (pp.84-85); at 8
+  times the endurance a cloud and the sky beside it are "no longer distinguishable" (p.93). No
+  curve numbers. Confidence: medium.
+- **S371 Abney, W. de W., "A Treatise on Photography" (London, New York: Longmans, Green, 1907
+  printing; edition not established).** archive.org `treatiseonphotog00abne_0`. Rights: public
+  domain (Abney died 1920). Good for: thickly coated plates, a half-second exposure "may be
+  prolonged to three seconds ... without any detriment", "latitude of exposure" (p.110); H and D
+  curve periods described, Abney's objection to calling the toe under-exposure (pp.358-359). His
+  own emulsions. Confidence: medium.
+- **S321 addition (Schriever vol. IX, 1908, ch. XIX "Use of Smokeless Devices in Flashlight Work"
+  by the Prosch Manufacturing Co., ¶417-436, pp.229-240; archive.org `completeselfinst09schr`,
+  OCR).** Blow-lamp for commercial interiors, moved about behind the camera for flat lighting
+  (¶419); flashbags of white fire-proofed muslin diffuse the flash (¶421-423); two- or three-bag
+  work: "the heaviest charge is placed at the side, with a weak light in front of the group,
+  behind the camera" (¶427); W. H. Rau's banquet: six bags, four at the side, two in front,
+  camera in the corner between, Cramer Crown 18 x 22 plate, f/16 (¶434). Confidence: high (OCR).
+- **S335 addition (Wall 1912, entry "Flashlight", pp.348-349, OCR).** Factors: "the amount of
+  light employed, its nearness to the subject, the form it takes, and the general tone of the
+  surroundings"; main light "as high up as possible", about 45 degrees; a large room or hall: two
+  lamps, the lesser opposite "for the purpose of lightening shadows". No dose rule. Confidence: high.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
