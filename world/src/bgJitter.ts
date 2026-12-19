@@ -18,5 +18,8 @@ function hash01(s: string): number {
 export function bgJitter(id: string, group: string): { along: number; yaw: number } {
   const a = 2 * hash01(`${id}#along`) - 1;
   const y = 2 * hash01(`${id}#yaw`) - 1;
-  return { along: a * (/bench/.test(group) ? BG_ROW_JITTER_M : BG_JITTER_M), yaw: (y * BG_YAW_JITTER_DEG * Math.PI) / 180 };
+  // Environment pass env-pistonbench (D199): the old-style piston-and-rod crews (groups *_old, State A) stand 7 to a
+  // 14-ft side, about 0.61 m apart; the bench-row shift would let neighbours overlap, so they take the small one.
+  const row = /bench/.test(group) && !/_old$/.test(group);
+  return { along: a * (row ? BG_ROW_JITTER_M : BG_JITTER_M), yaw: (y * BG_YAW_JITTER_DEG * Math.PI) / 180 };
 }

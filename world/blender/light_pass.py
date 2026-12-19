@@ -377,7 +377,7 @@ def place_background(dress, own_mesh=True):
         return None
     sizes = {p["id"]: [s] for p, _, s in placed}
     rects = pack_atlas(sizes, W, H, BS["atlases"]["bg"]["padding_px"])
-    st, targets = {}, []
+    st, targets, tstate = {}, [], []
     for p, objs, _ in placed:
         x, y, s = rects[p["id"]][0]
         su, sv, ou, ov = s / W, s / H, x / W, y / H
@@ -391,9 +391,10 @@ def place_background(dress, own_mesh=True):
             la.data.foreach_set("uv", uv.ravel())
             me.uv_layers.active = la
             targets.append(o)
+            tstate.append(p["state"])
         st[p["id"]] = {"asset": p["asset"], "state": p["state"], "lightmapST": [round(su, 7), round(sv, 7), round(ou, 7), round(1 - sv - ov, 7)]}
     log(f"background: {len(layer['placements'])} placements, {len(placed)} with a bg-atlas rect, {len(targets)} bake objects")
-    return {"targets": targets, "placements": st, "px": (W, H),
+    return {"targets": targets, "targetState": tstate, "placements": st, "px": (W, H),
             "assets": sorted({p["asset"] for p, _, _ in placed}), "files": {a: man[a]["file"] for a in {p["asset"] for p, _, _ in placed}}}
 
 
@@ -2926,13 +2927,37 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         # background atlas (D014 layer): its state-tagged placements are visible while their own
         # rects bake (the floor and instance atlases saw the AB placements only)
         tags = sorted({v["state"] for v in bg["placements"].values()} - {"AB"})
-        assert len(tags) <= 1, f"background placements of more than one state tag: {tags}"
-        for tg in tags:
-            dress[tg].hide_render = False
         W, H = bg["px"]
         # light pass 37: surface-aware (POSITION, NORMAL, island footprints) like the instance atlas, so the wider light
         # filter of bakeSettings.denoiseFilter.bg stays on each placement's own surfaces
-        res = bake_group("bg", bg["targets"], W, H, BS["samples"]["bg"], surface=True)
+        if len(tags) <= 1:
+            for tg in tags:
+                dress[tg].hide_render = False
+            res = bake_group("bg", bg["targets"], W, H, BS["samples"]["bg"], surface=True)
+        else:
+            # environment pass env-pistonbench (D199): the layer holds placements of both state tags (the piston benches'
+            # crews and vises). One bake per tag, that tag's dressing visible and the other's hidden; the AB placements
+            # bake with the last tag (B), as before. bake margin is 0, so each run writes only its own targets' texels
+            # and the results add; the island footprints merge as instenc does (nearer island wins, ids offset).
+            res = None
+            for i, tg in enumerate(tags):
+                for t2 in tags:
+                    dress[t2].hide_render = t2 != tg
+                objs = [o for o, s_ in zip(bg["targets"], bg["targetState"]) if s_ == tg or (s_ == "AB" and tg == tags[-1])]
+                log(f"bg: {tg}-tagged run, {len(objs)} bake objects")
+                r = bake_group("bg", objs, W, H, BS["samples"]["bg"], surface=True)
+                if res is None:
+                    res = r
+                    continue
+                for kind in r:
+                    if kind not in ("ISLAND", "ISLDIST"):
+                        res[kind] = res[kind] + r[kind]
+                if "ISLAND" in res and "ISLAND" in r:
+                    zl = np.where(r["ISLAND"] >= 0, r["ISLAND"] + np.int32(100_000_000 * i), -1)
+                    near = r["ISLDIST"] < res["ISLDIST"]
+                    res["ISLAND"] = np.where(near, zl, res["ISLAND"])
+                    res["ISLDIST"] = np.where(near, r["ISLDIST"], res["ISLDIST"])
+                del r
         if os.environ.get("HP_KEEP_RAW"):
             np.savez(os.path.join(SRC_LIGHT, "raw_bg.npz"), **res)
         rng_, stats = encode_lightmap("bg", res)
@@ -2942,7 +2967,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         frag["background"] = {
             "atlas": "bg", "layer": "world/layout/background_se.json",
             "placements": bg["placements"],
-            "bakedWith": f"AB placements in every atlas and the probes (occluders and reflectors); {', '.join(tags) or 'no'}-tagged placements visible only while the bg atlas baked and in the per-state line AO",
+            "bakedWith": f"AB placements in every atlas and the probes (occluders and reflectors); {', '.join(tags) or 'no'}-tagged placements visible only while the bg atlas baked (one run per tag, the other tag hidden, AB with the last) and in the per-state line AO",
             "use": "runtime: bind TEXCOORD_1 of each background placement whose id is listed here to the bg atlas with its lightmapST, decoded like the other atlases; placements not listed (no UV2) and the men take the probes. Verify assets[id].sha256 against the loaded .glb as for the env bake."}
     elif part == "probes":
         po, pts, geom, dims = make_probes(bpy.context.scene.collection)
