@@ -629,12 +629,17 @@ class DiffuseKeyLightNode extends (THREE.DirectionalLightNode as unknown as new 
   override setup(builder: { context: { reflectedLight: Record<string, N> } }): void {
     const ctx = builder.context;
     const real = ctx.reflectedLight;
-    ctx.reflectedLight = { ...real, directSpecular: vec3(0).toVar() };
+    // Light pass 40: a lightmapped material may limit the key to its share of the local bake (BakedMaterial.keyScale):
+    // the key's diffuse is gathered apart and added scaled.
+    const ks = (builder as unknown as { material?: { keyScale?: N } }).material?.keyScale ?? null;
+    const dd: N = ks ? vec3(0).toVar() : null;
+    ctx.reflectedLight = ks ? { ...real, directDiffuse: dd, directSpecular: vec3(0).toVar() } : { ...real, directSpecular: vec3(0).toVar() };
     try {
       super.setup(builder);
     } finally {
       ctx.reflectedLight = real;
     }
+    if (ks) real.directDiffuse.addAssign(dd.mul(ks));
   }
 }
 DiffuseKeyLight.registerNode(DiffuseKeyLightNode as never);
@@ -646,14 +651,24 @@ class BakedMaterial extends THREE.MeshStandardNodeMaterial {
   bakedIrradiance: N = null;
   /** Unshadowed key-light irradiance on this surface (subtracted: the key light carries it). */
   keyTerm: N = null;
+  /**
+   * Light pass 40: the share of the key this fragment takes, min(1, KEY.share x bake / key) in luminance. The key is
+   * one irradiance from the unoccluded probe ahead of the camera (updateKey); where the bake is darker than that
+   * (under the line: the floor-line atlas holds the line's occlusion), subtracting the whole key and adding it back
+   * through the shadow map took the bake to 0 in every shadow-map shade (QA round 18: near-black speck clusters at
+   * W07, the shadow-map fringes of legs and stands). Now the key carries at most its share of the local bake, so a
+   * shadow at most takes that share; on open floor the factor is 1 and nothing changes. ALU only.
+   */
+  keyScale: N = null;
   override setupLightMap(): N {
     if (!this.bakedIrradiance) return null;
-    const e = this.keyTerm ? max(this.bakedIrradiance.sub(this.keyTerm), vec3(0)) : this.bakedIrradiance;
+    const e = this.keyTerm ? max(this.bakedIrradiance.sub(this.keyScale ? this.keyTerm.mul(this.keyScale) : this.keyTerm), vec3(0)) : this.bakedIrradiance;
     return new THREE.IrradianceNode(e);
   }
   copyBaked(src: BakedMaterial): this {
     this.bakedIrradiance = src.bakedIrradiance;
     this.keyTerm = src.keyTerm;
+    this.keyScale = src.keyScale;
     return this;
   }
 }
@@ -1771,6 +1786,11 @@ export class Lighting {
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
     m.keyTerm = this.keyTerm(normalWorld);
+    if (m.bakedIrradiance) {
+      // light pass 40 (BakedMaterial.keyScale): the key takes at most KEY.share of the local bake
+      const w709 = vec3(...REC709_W);
+      m.keyScale = clamp(dot(m.bakedIrradiance, w709).mul(KEY.share).div(max(dot(m.keyTerm, w709), 1e-9)), 0, 1);
+    }
     // Grime model (library.json grimeModel; GRIME_GLSL in library.ts is the same maths).
     const occ = pow(float(1).sub(bakedAO).clamp(0, 1), G.aoGrime.power);
     albedo = albedo.mul(float(1).sub(occ.mul(G.aoGrime.darken)));
@@ -1968,7 +1988,11 @@ export class Lighting {
         // Materials pass 24: grit and chips lying in a soak are coated and bound into the paste
         // (their tone goes to the floor's by soak x dust.oilBind, the dust film's binding); the
         // steel chips keep their low roughness, so they still glint in the specular.
-        let chipCol: N = mix(vec3(...LT.grit), vec3(...LT.steel), isSteel);
+        // Light pass 40: grit is wetted (LT.grit) only on oiled boards; dry (LT.gritDry) at the general film's level.
+        const gritC: N = LT.gritDry && LT.gritWetOil
+          ? mix(vec3(...LT.gritDry), vec3(...LT.grit), smoothstep(LT.gritWetOil[0], LT.gritWetOil[1], oil))
+          : vec3(...LT.grit);
+        let chipCol: N = mix(gritC, vec3(...LT.steel), isSteel);
         if (SK && FM.dust) chipCol = mix(chipCol, albedo, soakV.mul(FM.dust.oilBind));
         albedo = mix(albedo, chipCol, speck);
         rough = mix(rough, mix(float(0.9), float(LT.steelRoughness), isSteel), speck);

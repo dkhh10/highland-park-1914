@@ -1818,6 +1818,29 @@ Report: `docs/research/air_and_lamps.md` (D162 ruling 3). Scripts:
   page break). No length of the over-exposure period and no latitude ratio given. Confidence:
   medium-high (OCR, form only).
 
+## Floor mask and floor grime estimates (light pass 40, 2026-12-18; D189)
+
+No held source covers the values below; each is an `estimate` by reasoning, recorded in
+`world/materials/library.json` `grimeModel.floorMask`. None was fitted to a plate or to QA notes (D082).
+I know of no period source for drip-pan practice, bearing leak rates or floor grit tone, and cite none.
+
+- `cause.shaftDrip.perHanger` (seed 1940, panShare 0.3, low 0.35): **estimate**, confidence low.
+  Line-shaft hanger bearings were oil-lubricated (oil cups, ring oilers) and dripped, but not equally:
+  some leaked, some were kept tight, and drip pans under hangers were common. Each bearing's drip
+  strength is a seeded hash of its plan position (`light_pass.py hanger_drip`): about one bearing in
+  three shows none, the rest scale from 0.35 to 1 of `bearingOil` 0.65. That stays below the
+  machine-tool oil value 0.9 (`standing.machine.oil`). Placement comes only from the hanger bearings of
+  the line-shaft instances (5 and 15 ft of each 20-ft section, `build_env.line_shaft`). Oil only: no
+  chips, no litter.
+- `litter.gritDry` [0.13, 0.12, 0.106] and `litter.gritWetOil` [0.2, 0.55]: **estimate**, confidence low.
+  Grit takes its oil-wetted value (`litter.grit`, materials pass 23: wetted granular material reflects
+  about half its dry value) only on oiled boards. At the general film's oil level (0.2) it takes the dry
+  value, which is 2 x the wetted one. It is fully wetted at the soak threshold (0.55).
+- `cause.shaftDrip.lineOil` (0.18) and `lineWidth_ft` (0.6), materials pass 3: **removed** (light pass 40,
+  D189). They drew a continuous faint oil line along every shaft section ("oil thrown off the collars and
+  couplings"). No source for it is held. A continuous line under the shaft is a phantom footprint of
+  the kind D169 removed. Oil reaches the floor at the bearings (`perHanger` above).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
