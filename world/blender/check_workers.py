@@ -331,7 +331,7 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         # crowd r19 (PEN_OUT): per outfit, the vertices on a triangle the runtime draws for that outfit
         import char_cover as ccov
         import char_style as cst
-        outfits = [set(o["pieces"]) for o in cst.OUTFITS]
+        outfits = [set(o["pieces"]) for o in cst.outfit_variants()]     # crowd r34 follow-up: with the sleeves-down forms
         drawn_v = []
         for W in outfits:
             wb = (1 << cr.PC["body"]) | sum(1 << cr.PC[p] for p in W)

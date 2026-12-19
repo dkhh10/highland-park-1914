@@ -1750,6 +1750,36 @@ def floor_mask(inst):
     for b in PLANT["structure"]["bldg.shop"]["blocks"]:
         for edge in (b["Y"][0], b["Y"][1]):
             oil = np.maximum(oil, 0.35 * np.exp(-((YY - edge) / 2.5) ** 2) * ((XX > b["X"][0]) & (XX < b["X"][1])))
+    # light pass 43 (D194 ruling 4): wear from foot traffic where the men stand and walk (floor_foot.py;
+    # library.json grimeModel.floorMask.footTraffic). Positions only: the crowd's background men that stand in
+    # both states (the rule of standing(): AB placements only) and the magneto stations of both layouts (drawn
+    # in both states, as cause_grime does); the line aisles of line_pattern for the walking term.
+    FTP = GRIME["floorMask"].get("footTraffic")
+    if FTP:
+        FF = runpy.run_path(os.path.join(ROOT, "world/blender/floor_foot.py"))
+        men_ = [{"X": m_["at"]["X"], "Y": m_["at"]["Y"], "rotZ": m_.get("rotZ", 0), "state": "AB", "group": m_.get("group")}
+                for m_ in json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))["men"]
+                if m_.get("state", "AB") == "AB" and m_["at"].get("Z", 0) < 0.3]
+        aisles_ = []
+        for st in ("A", "B"):
+            lay = json.load(open(os.path.join(ROOT, f"world/layout/magneto_{st}.json")))
+            axis = lay["transports"][0]["path"][0]["Y"]
+            x_in = lay["transports"][0]["path"][0]["X"]
+            for s_ in lay["stations"]:
+                if "along" not in s_ or "side" not in s_:
+                    continue
+                al = s_["along"]
+                sg = 1.0 if s_["side"] == "N" else -1.0
+                men_.append({"X": x_in + num_ft(al["base"]) + num_ft(al["step"]) * al["index"],
+                             "Y": axis + sg * num_ft(s_.get("standOff", {"ft": 1.5})),
+                             "rotZ": 0.0 if sg > 0 else 180.0, "state": st, "group": None})
+            # the worn aisles of line_pattern (same rule: from max(aisle.from, band edge) to aisle.to off the axis)
+            x0_, x1_, pS_, pN_ = line_footprint(lay)
+            ai_, ext_ = PT["aisle"], PT["band"]["beyondFootprint_m"] * M_FT
+            for sg, edge in ((1.0, pN_ + ext_), (-1.0, -(pS_ - ext_))):
+                f_, t_ = max(ai_["from_m"] * M_FT, edge), ai_["to_m"] * M_FT
+                aisles_.append(((x0_, axis + sg * (f_ + t_) / 2), (x1_, axis + sg * (f_ + t_) / 2), (t_ - f_) / 2))
+        FF["foot_traffic"](XX, YY, s, oil, wear, litter, men_, aisles_, FTP, np.random.default_rng(FTP["seed"]), log)
     FLOOR_MASK_META["px"] = [W, H]
 
     def vn(c, gen=None):

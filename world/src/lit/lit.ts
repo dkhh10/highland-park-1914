@@ -517,7 +517,7 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
   setup(builder: { material: THREE.Material; context: { irradiance: N; radiance: N; iblIrradiance: N } }): void {
     const lit = (this.light as unknown as ProbeGridLight).lit;
-    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N; line?: { ao: N; w: N } }; hpRoom?: RoomLight; hpFloorRefl?: N };
+    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N; line?: { ao: N; w: N; on?: N } }; hpRoom?: RoomLight; hpFloorRefl?: N };
     // light-johnr: materials of a room light set read that room's grid only (no shop grid, no line grid).
     const room = ud.hpRoom;
     // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
@@ -608,10 +608,36 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // probe-scale reflection (SH specular and the table).
     const lo = so?.line;
     if (lo) {
-      const f = mix(float(1), lo.ao, lo.w);
-      spec = spec.mul(Lighting.diagTerms ? mix(float(1), f, lit.uDiagLineOcc) : f);
+      let f: N = mix(float(1), lo.ao, lo.w);
+      if (Lighting.diagTerms) f = mix(float(1), f, lit.uDiagLineOcc);
+      // Light pass 42, item 1: DIAGNOSIS ONLY (`?floorterms=1`, World.diag lineDir, default 0 = off; lineDirMode 0-4,
+      // lineDirMin): five forms of a directional reflection occlusion of the floor by the line, measured against the
+      // path trace and not adopted (docs/research/light_pass42.md section 7). Mode 0: the line grid's irradiance
+      // along the lobe's dominant direction over the coarse grid's (cubes already evaluated, no fetch); 1: its excess
+      // over the same ratio along the normal; 2: the floor bake over the coarse grid along the normal x mode 1;
+      // 3 / 4: mean / min of the floor-line atlas AO at the plan points where the dominant direction crosses 1.0 and
+      // 2.5 ft (two more fetches of the bound atlas). Production shaders do not contain it.
+      const lgF = Lighting.diagTerms ? lit.lineGrid(positionWorld, normalWorld) : null;
+      if (lgF && lo.on) {
+        const w709 = vec3(...REC709_W);
+        const rD = dot(cubeAlong(lgF.fine, dir), w709).div(max(dot(cubeAlong(coarse, dir), w709), 1e-6));
+        const rN = dot(cubeAlong(lgF.fine, normalWorld), w709).div(max(dot(cubeAlong(coarse, normalWorld), w709), 1e-6));
+        const ex = clamp(rD.div(max(rN, 1e-6)), 0, 1);
+        const lFar = clamp(dot(so!.L, w709).div(max(dot(cubeAlong(coarse, normalWorldGeometry), w709), 1e-6)), 0, 1);
+        const hl = max(length(vec2(dir.x, dir.z)), 1e-4);
+        const hd = vec3(dir.x, 0, dir.z).div(hl);
+        const run = (zft: number): N => min(float(zft * FT).mul(hl).div(max(dir.y, 1e-3)), 3.0);
+        const a1 = lit.floorLineAOAt(positionWorld.add(hd.mul(run(1.0))));
+        const a2 = lit.floorLineAOAt(positionWorld.add(hd.mul(run(2.5))));
+        const md = lit.uDiagLineDirMode;
+        const occR = select(md.equal(1), ex, select(md.equal(2), lFar.mul(ex), select(md.equal(3), a1.add(a2).mul(0.5), select(md.equal(4), min(a1, a2), clamp(rD, 0, 1)))));
+        const fR = mix(float(1), mix(float(1), occR, lgF.w.mul(lo.on)), lit.uDiagLineDir);
+        f = mix(f.mul(fR), min(f, fR), lit.uDiagLineDirMin);
+      }
+      spec = spec.mul(f);
     }
-    builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
+    // Light pass 42: diagnosis only (`?floorterms=1`, World.diag specProbe): the probe specular of probe-lit surfaces.
+    builder.context.radiance.addAssign(Lighting.diagTerms ? spec.mul(ud.hpLightmapped ? lit.uDiagSpecLm : lit.uDiagSpecProbe) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
     // carries part of this light: its unshadowed share leaves the probe term.
@@ -749,10 +775,16 @@ export class Lighting {
    */
   static readonly diagTerms = typeof location !== "undefined" && new URLSearchParams(location.search).get("floorterms") === "1";
   readonly uDiagSpecLm = uniform(1);
+  /** Diagnosis only (light pass 42, World.diag specProbe; `?floorterms=1`): multiplier on the probe specular of probe-lit surfaces. */
+  readonly uDiagSpecProbe = uniform(1);
   /** Diagnosis only (light pass 31, World.diag specOcc; `?floorterms=1`): weight of the bake-ratio specular occlusion (1 as in use, 0 unoccluded). */
   readonly uDiagSpecOcc = uniform(1);
   /** Diagnosis only (light pass 41, World.diag lineOcc; `?floorterms=1`): weight of the floor's line reflection occlusion (1 as in use, 0 off). */
   readonly uDiagLineOcc = uniform(1);
+  /** Diagnosis only (light pass 42, World.diag lineDir / lineDirMin; `?floorterms=1`): weight of the directional line occlusion of the floor reflection, and 1 = combine it with the AO term by min instead of product. */
+  readonly uDiagLineDir = uniform(0);
+  readonly uDiagLineDirMin = uniform(0);
+  readonly uDiagLineDirMode = uniform(0);
   /** Diagnosis only (light pass 32): 1 marks fragments where the SH clamp acts (needs `?floorterms=1`). */
   readonly uDiagSHClamp = uniform(0);
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
@@ -1806,7 +1838,7 @@ export class Lighting {
       // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
       // floor fragments, the shell atlas on the shell's other faces when it is drawn.
       // Light pass 41: the floor-line AO and weight for the floor's fine-scale reflection occlusion (ProbeGridLightNode).
-      const line: { ao: N; w: N } | undefined = !room && FLOOR_LINE && lineOcc ? { ao: lineOcc.ao, w: lineOcc.w.mul(onFloor) } : undefined;
+      const line: { ao: N; w: N; on?: N } | undefined = !room && FLOOR_LINE && lineOcc ? { ao: lineOcc.ao, w: lineOcc.w.mul(onFloor), on: onFloor } : undefined;
       m.userData.hpSpecOcc = shL
         ? { L: mix(shL, fL.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN, line }
         : { L: fL.mul(la), on: onFloor, P: probeN, line };
@@ -2279,6 +2311,19 @@ export class Lighting {
     const edge = min(min(X.sub(fl.rect_ft.X[0]), X.sub(fl.rect_ft.X[1]).negate()), min(Y.sub(fl.rect_ft.Y[0]), Y.sub(fl.rect_ft.Y[1]).negate()));
     const fade = fl.edgeBlend_ft > 0 ? edge.div(fl.edgeBlend_ft).clamp(0, 1) : float(1);
     return { w: select(inside, fade.mul(this.uFloorLine), float(0)), L: pow(t.rgb, vec3(2.2)).mul(this.uFloorLineRange), ao: t.a };
+  }
+
+  /**
+   * Light pass 42 (diagnosis): the active floor-line atlas's AO (alpha) at world point q (its plan position; 1 outside
+   * the rect). A coverage proxy of the line hardware above q: the same texture as floorLineTerm (one binding).
+   */
+  floorLineAOAt(q: N): N {
+    const fl = FLOOR_LINE!;
+    const X = q.x.div(FT);
+    const Y = q.z.negate().div(FT);
+    const inside = X.greaterThan(fl.rect_ft.X[0]).and(X.lessThan(fl.rect_ft.X[1])).and(Y.greaterThan(fl.rect_ft.Y[0])).and(Y.lessThan(fl.rect_ft.Y[1]));
+    const st = vec2(q.x.mul(fl.uv.ax).add(fl.uv.cx), q.z.mul(fl.uv.az).add(fl.uv.cz));
+    return select(inside, texture(this.lm.lineAOActive, st).a, float(1));
   }
 
   /** Active state for the per-state line AO, floor-line atlas and line probes. */

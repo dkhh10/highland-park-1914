@@ -28,6 +28,23 @@ on its own leg, restricted to that leg's thigh, shin, foot and toe joints.
 Triangles: about the decimated foot skin plus the old soles it replaces (counts in docs/research/crowd_r33.md).
 HP_CHAR_BOOTS_R32=1 builds the old foot and soles (comparison only).
 bpy-free apart from mathutils (KDTree).
+
+Crowd r34 (QA round 19: "at W07 the boots read as soft, soleless slippers with no heel, and the leg narrows to a bare
+shaft between the trouser hem and the boot"). Each section of the last is now an upper arc standing on a sole:
+  sole   the outline steps out by a welt (WELT) at the welt line and runs down to the tread, so a ledge and an edge
+         show round the boot. Forefoot: welt line SOLE_T over the tread. Heel (the rear HEEL_Q of the length): a
+         heel block, welt line HEEL_T, tread on the floor, a narrower ledge (HEEL_WELT). Waist (between the heel
+         breast and the ball, BALL_Q): the tread is lifted (SHANK_LIFT at the breast, falling to 0 at the ball), so
+         a shadowed arch shows under the waist and the heel breast stands as a step. Two rows sit 0.02 of the length
+         apart at the breast (no extra rows: the rows are placed, not added).
+  lacing at lod0: the facing gap (LACE_HW each side of the centre line, LACE_DEPTH deep) runs up the instep from the
+         throat (LACE_Q1) to the ankle front (LACE_Q0); its edges are two extra points of the arc, which lie on the
+         arc (no groove) outside the lace zone.
+  shaft  lowered to SHAFT_TOP_R34 over the ankle joint: the trouser hem moved down to the top of the last
+         (char_garments.landmarks, crowd r34), so the shaft only needs to reach a little above it.
+All values are estimates at stature 1.70 m, scaled with it (reference only: R001 to R004, R053/R054 show dark laced
+ankle boots with a sole edge under the trouser break; welted work boots of the period, a 1 in heel). HP_CHAR_BOOTS_R33=1
+builds the r33 boot (comparison only).
 """
 
 import math
@@ -40,6 +57,7 @@ from mathutils.kdtree import KDTree
 import char_rig as cr
 
 ON = os.environ.get("HP_CHAR_BOOTS_R32") != "1"
+R34 = os.environ.get("HP_CHAR_BOOTS_R33") != "1"
 
 # m at H 1.7 (estimates, see the module note)
 EASE = 0.006
@@ -57,6 +75,24 @@ P_TOP, P_SOLE = 2.6, 6.0   # superellipse exponents of a section, upper and lowe
 RES = {0: dict(nt=11, nth=10, ns=3, nths=8),
        1: dict(nt=7, nth=7, ns=2, nths=6),
        2: dict(nt=4, nth=5, ns=2, nths=4)}
+
+# crowd r34 (estimates, m at H 1.7; see the module note)
+SOLE_T = 0.011             # welt line over the tread, forefoot (sole and welt)
+HEEL_T = 0.030             # welt line over the floor at the heel (a 1 in heel and the sole)
+WELT = 0.005               # ledge of the sole round the forefoot and waist
+HEEL_WELT = 0.003          # ledge round the heel block
+HEEL_Q = 0.26              # heel breast, share of the boot length from the back
+BALL_Q = 0.62              # the tread meets the floor again (ball of the foot)
+SHANK_LIFT = 0.016         # tread lift of the waist at the heel breast
+LACE_Q0, LACE_Q1 = 0.30, 0.66   # lacing: from the ankle front to the throat (the row at BALL_Q, in front of the hem) (share of the length from the back)
+LACE_HW = 0.007            # half width of the facing gap
+LACE_DEPTH = 0.004         # depth of the gap under the facings
+SHAFT_TOP_R34 = 0.055      # shaft top over the ankle joint (was SHAFT_TOP 0.080)
+# rows (share of the boot length from the back, inner rows only; the two end points close the loft), upper-arc
+# points (odd: the centre point is the top), lacing gap points, shaft rings and their points
+RES34 = {0: dict(qs=(0.035, 0.12, HEEL_Q - 0.01, HEEL_Q + 0.01, 0.42, BALL_Q, 0.78, 0.90, 0.965), nu=5, lace=True,
+                 ns=2, nths=8),
+         1: dict(qs=(0.06, HEEL_Q - 0.01, HEEL_Q + 0.01, BALL_Q, 0.88), nu=4, lace=False, ns=2, nths=6)}
 
 
 def _smooth(a, k):
@@ -110,6 +146,28 @@ def _section(cx, w, zb, zt, nth):
         dz = math.copysign(abs(sn) ** (2.0 / p), sn)
         out.append((cx + w * dx, zm + hz * dz))
     return out
+
+
+def _profile(cx, w, zl, zt, zsb, welt, nu, lace, depth):
+    """Crowd r34: section points (lateral offset, z) of a boot on its sole, as one closed loop: the upper's arc from
+    its right side at the welt line zl over the top (zt) to its left side (nu points, superellipse P_TOP), the lacing
+    gap's two edge points round the top when lace (the top point sunk by depth), then the sole: out by the welt,
+    down to the tread zsb, across, up, and in."""
+    hz = max(zt - zl, 0.004)
+    arc = []
+    for j in range(nu):
+        ph = math.pi * j / (nu - 1)
+        cs, sn = math.cos(ph), math.sin(ph)
+        arc.append((cx + w * math.copysign(abs(cs) ** (2.0 / P_TOP), cs), zl + hz * abs(sn) ** (2.0 / P_TOP)))
+    if lace:
+        # nu odd: the top point is arc[nu // 2]; the facing edges lie on the arc at +-LACE_HW
+        m = nu // 2
+        xe = min(LACE_HW / max(w, 1e-6), 0.6)
+        ze = zl + hz * (1.0 - xe ** P_TOP) ** (1.0 / P_TOP)
+        top = arc[m]
+        arc = arc[:m] + [(cx + w * xe, ze), (top[0], top[1] - depth), (cx - w * xe, ze)] + arc[m + 1:]
+    sole = [(cx - w - welt, zl), (cx - w - welt, zsb), (cx + w + welt, zsb), (cx + w + welt, zl)]
+    return arc + sole
 
 
 def _loft(rows, tip_a, tip_b, n):
@@ -180,6 +238,11 @@ def boots(sk, b, lod, part_fn):
             continue
         u, v, t0, t1, cy, cm, hwm, topm = _measure(V[foot], a2, s)
         tb0, tb1 = t0 - HEEL_EASE * s, t1 + TOE_ALLOW * s
+        if R34 and lod in RES34:
+            P, F, axis_pt = _last34(s, a2, u, v, t0, t1, tb0, tb1, cy, cm, hwm, topm, RES34[lod])
+            parts.append(_shaft_and_part(s, a, a2, side, S, V, W, P, F, axis_pt, RES34[lod], SHAFT_TOP_R34,
+                                         part_fn))
+            continue
         nt, nth = res["nt"], res["nth"]
         qs = 0.5 - 0.5 * np.cos(np.pi * np.arange(nt) / (nt - 1))     # denser at both ends
         P, rows = [], []
@@ -214,39 +277,88 @@ def boots(sk, b, lod, part_fn):
             ax = a2[None, :] + t[:, None] * u[None, :]
             return np.stack([ax[:, 0], ax[:, 1], np.full(len(C), 0.03 * s)], axis=1)
         F = _outward(P, F, axis_pt)
-        # shaft: rings round the leg from the ankle joint to above the trouser hem
-        legmask = (np.sign(V[:, 0]) == side) & (np.linalg.norm(V[:, :2] - a2, axis=1) < 0.14 * s)
-        nths = res["nths"]
-        zs = np.linspace(a[2], a[2] + SHAFT_TOP * s, res["ns"])
-        Ps, srows = [], []
-        for z in zs:
-            band = legmask & (np.abs(V[:, 2] - z) < 0.012 * s)
-            B = V[band] if band.sum() >= 6 else V[legmask & (np.abs(V[:, 2] - z) < 0.03 * s)]
-            cx, cyy = 0.5 * (B[:, 0].min() + B[:, 0].max()), 0.5 * (B[:, 1].min() + B[:, 1].max())
-            rx = 0.5 * (B[:, 0].max() - B[:, 0].min()) + SHAFT_EASE * s
-            ry = 0.5 * (B[:, 1].max() - B[:, 1].min()) + SHAFT_EASE * s
-            row = []
-            for j in range(nths):
-                ph = 2.0 * math.pi * j / nths
-                row.append(len(Ps))
-                Ps.append((cx + rx * math.cos(ph), cyy + ry * math.sin(ph), z))
-            srows.append(row)
-        Fs = _loft(srows, None, None, nths)
-        cen = np.array([np.mean([Ps[i] for i in r], axis=0) for r in srows])
-
-        def shaft_axis(C, cen=cen):
-            return np.stack([np.interp(C[:, 2], cen[:, 2], cen[:, 0]), np.interp(C[:, 2], cen[:, 2], cen[:, 1]),
-                             C[:, 2]], axis=1)
-        Fs = _outward(Ps, Fs, shaft_axis)
-        Vb = np.array(P + Ps)
-        Fb = np.concatenate([np.asarray(F), np.asarray(Fs) + len(P)])
-        # weights from the nearest bare-body vertices of this leg
-        near = np.where((np.sign(V[:, 0]) == side) & (V[:, 2] < a[2] + 0.12 * s))[0]
-        kd = KDTree(len(near))
-        for k_, i in enumerate(near):
-            kd.insert(Vector(V[i]), k_)
-        kd.balance()
-        bones = [cr.BONE_ORDER.index(n + S) for n in ("thigh_", "shin_", "foot_", "toe_")]
-        Wb = _weights(Vb, V[near], W[near], bones, kd)
-        parts.append(part_fn(Vb, Fb, Wb, cr.R["boots"], layer=0))
+        parts.append(_shaft_and_part(s, a, a2, side, S, V, W, P, F, axis_pt, res, SHAFT_TOP, part_fn))
     return parts
+
+
+def _last34(s, a2, u, v, t0, t1, tb0, tb1, cy, cm, hwm, topm, res):
+    """Crowd r34: the last on its sole (see the module note). Returns (points, faces, axis function)."""
+    nu, lace = res["nu"], res["lace"]
+    P, rows = [], []
+    for q in res["qs"]:
+        t = tb0 + q * (tb1 - tb0)
+        tc = min(max(t, t0), t1)
+        c = float(np.interp(tc, cy, cm))
+        w = max(float(np.interp(tc, cy, hwm)) + EASE * s, 0.026 * s)
+        top = max(float(np.interp(tc, cy, topm)) + EASE * s, TOE_CAP_MIN * s)
+        kh = math.sqrt(max(0.0, 1.0 - ((HEEL_ROUND - q) / HEEL_ROUND) ** 2)) if q < HEEL_ROUND else 1.0
+        kn = math.sqrt(max(0.0, 1.0 - ((q - (1 - NOSE)) / NOSE) ** 2)) if q > 1 - NOSE else 1.0
+        spring = TOE_SPRING * s * ((q - (1 - NOSE)) / NOSE) ** 2 if q > 1 - NOSE else 0.0
+        if q < HEEL_Q:                                   # heel block
+            zsb, zl, welt = 0.0, HEEL_T * s, HEEL_WELT * s
+        else:
+            lift = SHANK_LIFT * s * ((BALL_Q - q) / (BALL_Q - HEEL_Q)) ** 1.5 if q < BALL_Q else 0.0
+            zsb = lift + spring
+            zl, welt = zsb + SOLE_T * s, WELT * s
+        zt = max(spring + (top - spring) * (0.45 + 0.55 * kn), zl + 0.012 * s)
+        inl = lace and LACE_Q0 <= q <= LACE_Q1
+        k = min(kh, kn)
+        row = []
+        for lx, z in _profile(c, w * k, zl, zt, zsb, welt * max(k, 0.5), nu, lace, LACE_DEPTH * s if inl else 0.0):
+            xy = a2 + u * t + v * lx
+            row.append(len(P))
+            P.append((xy[0], xy[1], max(z, 0.0)))
+        rows.append(row)
+    n = len(rows[0])
+    # end points: behind the heel at mid heel-block height, in front of the toe at the toe cap's mid height
+    heel = a2 + u * tb0 + v * float(cm[0])
+    P.append((heel[0], heel[1], 0.5 * HEEL_T * s + 0.25 * (topm[0] + EASE * s)))
+    ih = len(P) - 1
+    toe = a2 + u * tb1 + v * float(cm[-1])
+    P.append((toe[0], toe[1], TOE_SPRING * s + 0.45 * (TOE_CAP_MIN * s - TOE_SPRING * s)))
+    it = len(P) - 1
+    F = _loft(rows, ih, it, n)
+
+    def axis_pt(C, u=u, a2=a2):
+        t = (C[:, :2] - a2) @ u
+        ax = a2[None, :] + t[:, None] * u[None, :]
+        return np.stack([ax[:, 0], ax[:, 1], np.full(len(C), 0.03 * s)], axis=1)
+    return P, _outward(P, F, axis_pt), axis_pt
+
+
+def _shaft_and_part(s, a, a2, side, S, V, W, P, F, axis_pt, res, shaft_top, part_fn):
+    """The shaft (elliptic rings round the leg from the ankle joint up by shaft_top), the skin weights, the part."""
+    legmask = (np.sign(V[:, 0]) == side) & (np.linalg.norm(V[:, :2] - a2, axis=1) < 0.14 * s)
+    nths = res["nths"]
+    zs = np.linspace(a[2], a[2] + shaft_top * s, res["ns"])
+    Ps, srows = [], []
+    for z in zs:
+        band = legmask & (np.abs(V[:, 2] - z) < 0.012 * s)
+        B = V[band] if band.sum() >= 6 else V[legmask & (np.abs(V[:, 2] - z) < 0.03 * s)]
+        cx, cyy = 0.5 * (B[:, 0].min() + B[:, 0].max()), 0.5 * (B[:, 1].min() + B[:, 1].max())
+        rx = 0.5 * (B[:, 0].max() - B[:, 0].min()) + SHAFT_EASE * s
+        ry = 0.5 * (B[:, 1].max() - B[:, 1].min()) + SHAFT_EASE * s
+        row = []
+        for j in range(nths):
+            ph = 2.0 * math.pi * j / nths
+            row.append(len(Ps))
+            Ps.append((cx + rx * math.cos(ph), cyy + ry * math.sin(ph), z))
+        srows.append(row)
+    Fs = _loft(srows, None, None, nths)
+    cen = np.array([np.mean([Ps[i] for i in r], axis=0) for r in srows])
+
+    def shaft_axis(C, cen=cen):
+        return np.stack([np.interp(C[:, 2], cen[:, 2], cen[:, 0]), np.interp(C[:, 2], cen[:, 2], cen[:, 1]),
+                         C[:, 2]], axis=1)
+    Fs = _outward(Ps, Fs, shaft_axis)
+    Vb = np.array(list(P) + Ps)
+    Fb = np.concatenate([np.asarray(F), np.asarray(Fs) + len(P)])
+    # weights from the nearest bare-body vertices of this leg
+    near = np.where((np.sign(V[:, 0]) == side) & (V[:, 2] < a[2] + 0.12 * s))[0]
+    kd = KDTree(len(near))
+    for k_, i in enumerate(near):
+        kd.insert(Vector(V[i]), k_)
+    kd.balance()
+    bones = [cr.BONE_ORDER.index(n + S) for n in ("thigh_", "shin_", "foot_", "toe_")]
+    Wb = _weights(Vb, V[near], W[near], bones, kd)
+    return part_fn(Vb, Fb, Wb, cr.R["boots"], layer=0)

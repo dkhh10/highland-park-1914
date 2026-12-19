@@ -45,6 +45,8 @@ import { OCCLUDER_TIERS, Occluders, assetSpheres, type AssetSphere } from "./lig
 const STAGGER = staggerRaw as unknown as { lines: Record<string, { pattern: string[] }> };
 /** States whose men do not take the station stagger pattern (each body plays its own posture variant). */
 const STAGGER_OFF_STATES: string[] = ["A"];
+/** Crowd r34 follow-up (D196 ruling 2): states whose line men take the department posture rule (crowdPosture.ts), not the D015 pattern. State A keeps its own variants (the low rail of S001 p.111 bends the men; D196 ruling 4). */
+const POSTURE_RULE_STATES: string[] = ["B"];
 /** Least distance along the line between two men who follow units (coordinator request; shoulder width about 0.5 m). */
 export const FOLLOW_GAP_M = 0.55;
 
@@ -2193,7 +2195,10 @@ export class World {
         // D015 stagger: the variant of his station index on the line (crowd_stagger.json); else the hash rule.
         // Not in State A (coordinator ruling 2026-12-10: on the 22 in pitch the pattern doubled the
         // neighbour collisions, 91 pairs against 35): there every man plays his body's own variant.
-        const pat = STAGGER_OFF_STATES.includes(this.dressState) ? undefined : STAGGER.lines[pos.t.id]?.pattern;
+        // Crowd r34 follow-up (D196 ruling 2): in the states of POSTURE_RULE_STATES the line men take the variant of
+        // their posture class (department shares, world/src/crowdPosture.ts; variant undefined here) instead of the
+        // D015 pattern, which was read off the scored plates R001 and R108.
+        const pat = STAGGER_OFF_STATES.includes(this.dressState) || POSTURE_RULE_STATES.includes(this.dressState) ? undefined : STAGGER.lines[pos.t.id]?.pattern;
         const si = this.stationIndexOf(pos.station.id);
         const variant = pat && pat.length && si >= 0 ? pat[si % pat.length] : STAGGER_OFF_STATES.includes(this.dressState) ? OWN_VARIANT : undefined;
         list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow, variant });
@@ -2692,7 +2697,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; floorLineDebug?: number; floorLineW?: number; specOcc?: number; lineOcc?: number; shClamp?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; flashNoClear?: boolean; shellNoShadow?: boolean; occMen?: boolean; envLod?: number | null; floorRefl?: number; glassStraight?: number }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; specLm?: number; specProbe?: number; floorLineDebug?: number; floorLineW?: number; specOcc?: number; lineOcc?: number; lineDir?: number; lineDirMin?: number; lineDirMode?: number; shClamp?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; flashNoClear?: boolean; shellNoShadow?: boolean; occMen?: boolean; envLod?: number | null; floorRefl?: number; glassStraight?: number }): void {
     if (o.envLod !== undefined) this.diagEnvLod = o.envLod;
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
@@ -2725,10 +2730,14 @@ export class World {
     if (o.floorLineDebug !== undefined) this.lit.uDiagFloorLine.value = o.floorLineDebug; // light pass 35e
     if (o.floorLineW !== undefined) this.lit.uFloorLine.value = o.floorLineW; // light pass 35e (diagnosis: forced weight)
     if (o.specLm !== undefined) this.lit.uDiagSpecLm.value = o.specLm; // light pass 21 floor terms (needs ?floorterms=1)
+    if (o.specProbe !== undefined) this.lit.uDiagSpecProbe.value = o.specProbe; // light pass 42: probe-lit specular (needs ?floorterms=1)
     if (o.glassStraight !== undefined) this.lit.uGlassStraight.value = o.glassStraight; // light pass 38: sawtooth glass straight share
     if (o.floorRefl !== undefined) this.lit.uDiagFloorRefl.value = o.floorRefl; // light pass 38: floor reflection table weight
     if (o.specOcc !== undefined) this.lit.uDiagSpecOcc.value = o.specOcc; // light pass 31: specular occlusion weight (needs ?floorterms=1)
     if (o.lineOcc !== undefined) this.lit.uDiagLineOcc.value = o.lineOcc; // light pass 41: line reflection occlusion weight (needs ?floorterms=1)
+    if (o.lineDir !== undefined) this.lit.uDiagLineDir.value = o.lineDir; // light pass 42 (needs ?floorterms=1)
+    if (o.lineDirMin !== undefined) this.lit.uDiagLineDirMin.value = o.lineDirMin; // light pass 42 (needs ?floorterms=1)
+    if (o.lineDirMode !== undefined) this.lit.uDiagLineDirMode.value = o.lineDirMode; // light pass 42 (needs ?floorterms=1)
     if (o.shClamp !== undefined) this.lit.uDiagSHClamp.value = o.shClamp; // light pass 32: mark where the SH clamp acts (needs ?floorterms=1)
     if (o.gtao !== undefined) this.post.setAO(o.gtao && this.settings.gtao);
     if (o.gtaoScale !== undefined || o.gtaoSamples !== undefined || o.gtaoRadius !== undefined) this.post.diagAO(o.gtaoScale, o.gtaoSamples, o.gtaoRadius);

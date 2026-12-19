@@ -284,6 +284,14 @@ def keep_big(V, F, attrs, min_faces=40):
 
 # ------------------------------------------------------------------ body landmarks and fields
 
+# crowd r34: trouser and overall hem over the ankle joint, share of stature (estimate: work trousers of 1910-1915 were
+# worn long enough to break on the boot, R001, R003, R053 show the hem over the top of the laced boot, reference only;
+# b1: back of the hem 8.1 cm over the floor, at the top of the heel counter, the front 1.4 cm lower, on the instep;
+# r33 had 0.045 H, 13.7 cm; 0.022 H was tried first and left 1.5 to 2.5 cm of shaft showing)
+HEM_OVER_ANKLE_H = 0.012
+HEM_R33 = os.environ.get("HP_CHAR_HEM_R33") == "1"
+
+
 def landmarks(sk, base):
     H = sk.H
     s = H / 1.7
@@ -291,7 +299,10 @@ def landmarks(sk, base):
     V = base["V"]
     L = dict(H=H, s=s, waist=cr.WAIST_Z_H * H, J=J)
     L["neck"] = np.array(J["neck"])
-    L["hem"] = J["l-ankle"].z + 0.045 * H - 0.010 * s      # trouser hem: over the boot top
+    # trouser hem: over the boot top. Crowd r34 (QA round 19, W07: "the leg narrows to a bare shaft between the
+    # trouser hem and the boot"): 0.045 H -> HEM_OVER_ANKLE_H, so the back of the hem reaches the top of the boot's
+    # heel counter and the front (hem_break) rests on the instep; HP_CHAR_HEM_R33=1 builds the r33 hem
+    L["hem"] = J["l-ankle"].z + (0.045 if HEM_R33 else HEM_OVER_ANKLE_H) * H - 0.010 * s
     zc = sk.bones["chest"][0].z
     L["chest_z"] = float(zc)
     band = V[(np.abs(V[:, 2] - zc) < 0.02) & (np.abs(V[:, 0]) < 0.06)]

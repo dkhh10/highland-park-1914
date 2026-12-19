@@ -1867,6 +1867,42 @@ marked `estimate` with their reasoning so that the rule "every value has an id" 
 
 Confidence for both: high as geometry, not a historical claim.
 
+## Added by machinery pass mach-detail (2026-12-19): flywheel stock detail, cylindrical UVs, round pulleys
+
+No new source. QA round 19 (machinery items 2 and 3, D194) read the stacked flywheels as "plain cylinders, with no
+pockets, hub or rim" and the overhead belt pulleys as polygons. Values below are either taken from existing entries
+or are modelling choices marked `estimate`.
+
+- **Stage of the stacked wheels: finished flywheel magnetos.** Existing record, not new: `prop.bg.rack_flywheel`
+  stands at the east end of the State B line (R004, S001 p.110 lower, caption "Eastern End of Flywheel-Magneto
+  Assembling Line"; the line's output end), and its META and `docs/research/check4_target_plate.md` W3 call the
+  stacks finished flywheels. So the wheel is the line's last build-up stage (magnets and clamps on), not a raw or
+  machined casting. Confidence medium (caption and position, no plate resolves a single wheel).
+- **Dimensions** (`build_background.py FWI`, inches): OD 14.63 and rim 1.06 thick (S311, D023), 16 magnets (S132),
+  magnet bar 0.75 x 0.625 (S136 for the thickness), clamp-screw circle 7 in radius (S311). The face steps (raised rim
+  0.46 in wide, face 0.55 in below the rim top, seat ring 4.25 in radius and 0.55 in above the face, bore 0.96 in
+  radius, V magnets from 3.25 to 6.63 in radius, clamps 1.6 x 0.99 x 0.14 in) are the line's R001 readings rescaled to
+  the S311 OD (`build_magneto.py` K_PHOTO; `estimate`, confidence low-medium as recorded there). Copied by formula,
+  not re-read.
+- **Band width 0.6 in** (`FWI["BAND_W"]`): `estimate`. Seen from the side, the 32 magnet legs' outer ends (0.75 in
+  wide on a 6.6 in radius, about 60 % of the circle) are drawn as one recessed band whose top slopes in to the face
+  over the legs' outer 0.6 in. Modelling choice; confidence low as geometry.
+- **Unit height and stack pitch:** the finished unit's highest point is the three triple-gear pins, 2.20 in above the
+  back face (pin 0.6755 in, S001 p.277; height from the line's R001 reading, `build_magneto.py` PIN_H, estimate). A
+  wheel laid on another rests on those pins, so the stack pitch is now 0.185 ft (2.22 in), derived from the part, not
+  from any photograph (D082). Was 0.21 ft (2.52 in, `estimate` "2.5 in per wheel", mach-stacks), which left each
+  detailed wheel floating 0.7 in above the clamps of the one below. Stacks are 0.15 ft lower at six wheels; rack
+  positions are unchanged. Conflict and reasoning in `docs/research/mach_detail.md`.
+- **Turn of the top wheel per stack** (`7.3 deg x (4 x shelf + stack) mod 22.5 deg`): `estimate`, so that the clamps of
+  neighbouring stacks do not line up. No historical claim.
+- **Sides:** wheel 24 / 16 / 8 (lod0 / 1 / 2, unchanged from mach-wheels; lod0 is the plain envelope cylinder, the bake occluder and UV2 source), seat ring 12 and bore 8 at lod1.
+  Line-shaft pulleys d24 and d36: rim 32 / 20 / 8 (were 20 / 12 / 8). Spoked pulleys (d14, countershaft pair):
+  max(24, n0) / max(12, n0 / 2) / 6 (were n0 / max(8, n0 / 2) / 6, n0 = 14). All shaded smooth under 50 deg; rims
+  with a cylindrical UV0. Modelling choices (`estimate`): at 18 m on the 3840 px tour frame a 36 in pulley is about
+  85 px in radius, so 20 sides leave the outline about 1 px off the circle, against 3 px with 12.
+
+Confidence: high as geometry; no historical claim beyond the stage and the sourced dimensions above.
+
 ## Floor mask and floor grime estimates (light pass 40, 2026-12-18; D189)
 
 No held source covers the values below; each is an `estimate` by reasoning, recorded in
@@ -1889,6 +1925,53 @@ I know of no period source for drip-pan practice, bearing leak rates or floor gr
   D189). They drew a continuous faint oil line along every shaft section ("oil thrown off the collars and
   couplings"). No source for it is held. A continuous line under the shaft is a phantom footprint of
   the kind D169 removed. Oil reaches the floor at the bearings (`perHanger` above).
+
+## Foot-traffic floor wear (light pass 43, 2026-12-19; D194 ruling 4, D195 (a))
+
+Values in `world/materials/library.json` `grimeModel.floorMask.footTraffic`; generator
+`world/blender/floor_foot.py`, called by `light_pass.py floor_mask`. **Every value is an `estimate`**, confidence
+low. No held source gives a rate, a size or a tone for foot wear. None was read from or fitted to a plate or to a QA
+note (D082). Inputs are positions only: `world/layout/background_se.json` `men` (the crowd's placements) that stand in
+both states, and the magneto stations of both layouts (`magneto_A/B.json` stations, the station rule of
+`cause_grime`). No KPI value is read.
+
+Context held (qualitative, used for the direction of each term, not for a number):
+- S001 p.23, leaf 44: "Floors in machine shop are of wood over tar rock or cinders" (a plank floor, so wear shows as
+  worn grain and dirt packed into it, not as a polished stone).
+- S001 p.185, leaf 208: in front-axle assembling "one man is a floor sweeper"; p.406 (new buildings): "the floors are
+  swept continuously". Loose grit is swept up, so grit stays low and sits where it is ground in.
+- S142 p.760: floors "cleaned with hot soda ash every Sunday". A weekly wash lifts surface films; oil and dirt in the
+  grain stay. So standing places stay darker than open floor but below the soaks (machine tools, troughs).
+- hist_r18 sec. 3.2 (R001, reading of a plate): the aisle 1 to 2 m off the line prints "lighter, greyer, less
+  contrasty" than the strip beside the line, and about equal to the men's dark wool jackets. Used only for the
+  order of tones (aisle darker than clean boards, lighter than the soaked strip), not for a value.
+
+Values:
+- `standing` (oil 0.45, wear 0.5, no grit; oval 1.1 x 0.8 ft half axes, soft 0.5 ft; centre 0.3 ft towards the
+  work from the placement point; jitter 0.15 ft; strength 0.7 to 1 per man): one man shifting his feet over about
+  2.2 x 1.6 ft. Oil sits between the bench under-soak (0.35) and the existing magneto standing oval (0.5), below the
+  machine and trough soaks (0.85 to 0.9). Worn grain below the bench strip (0.6) and the line aisle (0.9). The
+  runtime draws worn grain along the boards (`floorMask.strands`).
+- `wearDryUntil` 0.55: worn grain (G) is scaled by 1 - oil / 0.55, so it shows on dry boards only. On boards already
+  oiled towards the soak threshold (0.55, `mat.env.wood_plank` floorTerms.soak.from) abraded fibres stay wetted and
+  dark. Found in this pass: unscaled, the runtime's wear lightening (a screen blend) on a soaked board raised its
+  albedo by up to 70 % (check:photo point R004 floor_near, a 1914 station's oval inside the line's oil band), the
+  opposite of what foot wear does to an oiled floor.
+- No loose grit in the new terms: the floors were swept (S001 p.185, p.406), and dry grit reads paler than oiled
+  boards (`litter.gritDry`), so it would print as pale crumbs on the walked places. A first version with grit (0.3 at
+  the feet, 0.15 in the aisles) was dropped for that reason.
+- `rowLane` (oil 0.2, wear 0.35; 1.8 ft behind a row of men, half width 0.9 ft, soft 0.8 ft; neighbours of one
+  group, facing and row within 9 ft): the walk behind men at a bench, to the next place, the bins or out of the row.
+- `aisleWalk` (oil 0.22, soft 1 ft): dirt trodden into the worn aisles along the magneto lines (light pass 20's
+  aisle band, both states), walked by the line's men and by the men who fill its troughs (S001 p.272: work moved
+  "by a laborer to the next workman" before the slides). The aisle's worn grain (0.9) is unchanged.
+- State: one mask serves both states. As the mask already does, the magneto stations of both layouts are drawn (the
+  line was rebuilt in place, S001 p.109), and background men of one state only (21 of 130) are skipped, as
+  `standing()` skips one-state background placements. A one-state bench therefore shows no foot wear in either state.
+- Not modelled: a gloss change. `floorMask.wearRoughness` and `oilRoughness` stay 0 (light pass 22: swept, not mopped;
+  grit scuffs rather than burnishes).
+- Not modelled: the John R chassis floor (`johnr_fa`). Its layout (`chassis_B.json`) carries no worker or station
+  positions; the men walk with the moving chassis, which its existing aisle-lane term covers.
 
 ## Floor reflection occlusion under the line (light pass 41, 2026-12-19)
 
@@ -2002,6 +2085,155 @@ factory source.
   light employed, its nearness to the subject, the form it takes, and the general tone of the
   surroundings"; main light "as high up as possible", about 45 degrees; a large room or hall: two
   lamps, the lesser opposite "for the purpose of lightening shadows". No dose rule. Confidence: high.
+
+## Added by crowd r34 (2026-12-19): shirt tones of working men; boot and hem shape
+
+- **S001 / S147 / S107 addition (upper garments and shirt tones of working men, whole photographs, historian r34,
+  for D194 ruling 3).** Method: by eye on the repository JPGs and S001 page renders (115 dpi), every man with a
+  legible torso on working floors; offices, women's departments and exteriors left out; no man matched to any view.
+  - S001, non-scored plates of the State B era (64 photographs, 213 men, 144 with a legible garment): shirt sleeves
+    81, waistcoat over shirt 12, jacket or coat 40, overalls 9, light long coat 2. Printed shirt tone of the 81
+    shirt-sleeved men: near-white 6 (7 %), light 51 (63 %), mid 6 (7 %), dark 18 (22 %). Upper garment printing
+    near-white or light: 72 of 144 (60 with waistcoats counted dark). Aprons: 37 of the 107 men whose apron status
+    is readable (light long 15, mid long 8, dark long 11, waist 3).
+  - S147 (Ford Factory Facts, 1915-16, after State B; 4 photographs, 9 legible): 7 shirts, 4 near-white. It prints
+    lighter than S001: the same negatives (R011 = R086, R016 = R087) read one tone class apart.
+  - The eight scored plates (R001, R002-R004, R108, R110-R112; 35 legible): shirt sleeves 20, waistcoat 3, jacket 12;
+    shirt tone 3 / 13 / 2 / 2. Reported apart; the crowd's palette is checked against the non-scored count.
+  - State A outside the scored plates: none; at the A/B boundary (S001 leaves 26 and 104, LoC print 197) 5 of 6
+    legible men wear jackets.
+  - A light-printing shirt may be blue cloth (orthochromatic plate). Confidence: garment class medium, tone class
+    low-medium (one class depends on print and reproduction), State A low. 22 of 43 contact sheets of S001 were
+    sampled, not all read. Used by `world/blender/char_style.py` SHIRT_LIGHT (crowd r34): weights `estimate`, chosen
+    on the realised shares of all 141 men per state (docs/research/crowd_r34.md).
+- **Boot and trouser hem (crowd r34, `estimate`).** No ledger source prints boot or trouser dimensions. Shape values
+  in `world/blender/char_boots.py` (sole and welt line 11 mm, heel and sole 30 mm, welt ledge 5 mm, shank lift 16 mm,
+  lacing gap 14 mm wide, shaft 55 mm over the ankle joint) and the trouser hem at ankle + 0.012 H
+  (0.012 H, `char_garments.HEM_OVER_ANKLE_H`) are estimates of a laced, welted ankle work boot with a heel of about 1 in, worn
+  under trousers that break on it; looked at, reference only: R001, R003, R053, R054.
+
+## Added by historian (headwear and working posture count, 2026-12-19; QA round 19, D194)
+
+- **S001 / S147 addition (headwear, cap set, working posture and sleeves of working men, whole
+  photographs, historian hist-caps).** Method as the r34 shirt-tone count: by eye on the S001 page
+  images (970 x 1452 px, cropped, contrast-stretched, enlarged 1.3-1.6x), working floors only, no
+  man matched to any view; the eight scored plates (S001 leaves 40, 128, 130, 132, 133; NARA
+  1633486) not opened. 52 S001 photographs on 43 leaves (pp.6-275), 228 men; S147 p.17, 7 men,
+  apart. Per-photograph table: `docs/research/caps_posture_count.md`.
+  - Headwear, 140 heads read: flat cap 76 (54 %), bare 49 (35 %), soft felt hat 12 (9 %), bowler
+    1, straw boater 1, close skullcap 1. Spring-1914 core (43 photographs, 111 heads): 59 / 31 /
+    10 / 1 %. Cap panels (eight against six) not resolvable on any plate.
+  - Cap set, 71 caps read: level 60 (85 %), pulled down 11 (15 %), pushed back 0, peak turned 0.
+  - Posture, 213 men read: upright 126 (59 %), shallow forward lean 71 (33 %), deep lean 13
+    (6 %), elbow on bench 0, crouch 1, seated 1, in pit 1. Benches and sub-assembly lines 52 /
+    42 / 7 %; machine shop 70 / 28 / 2 %; chassis line 58 / 27 / 10 %.
+  - Sleeves, 73 read: down 57 (78 %), rolled 16 (22 %).
+  - Dates: leaf 27 caption "February, 1914" (page image); pp.273-275 text "at the date of this
+    writing, October 6, 1914" (page image; post-B); leaf 214 front-axle chain line after "June 1,
+    1914" (OCR only). No non-scored photograph with men of 1913 found locally (American Machinist
+    S143 p.442 and S144 p.314 page images show no men).
+  - Confidence: order of headwear classes medium, each share low-medium (about plus or minus 10
+    points; 39 % of heads unreadable); cap set low-medium; posture order medium, each share low
+    (flash exposures stop the work, so upright is an upper bound); sleeves low; State A none.
+  - Conflict: the current State B headwear weights in `world/blender/char_style.py`
+    (`none` 0.62) were set from the scored plates (hist_r18 section 2); this count gives bare
+    31-35 %. Logged for the chief architect in the research note, section 7.
+  - Rights: S001 and S147 US public domain (recorded above); no image added to the repository.
+
+## Added by crowd r34 follow-up (2026-12-19; D196): headwear, posture, sleeves; audit of scored-plate crowd weights
+
+- **Headwear weights** (`world/blender/char_style.py` `HEADWEAR`, `HEADWEAR_BY_STATE`; D196 ruling 1): `cap_flat`
+  0.45, `cap_flat_low` 0.08, `cap_flat_back` 0.02, `cap_knit` 0.01, `hat_bowler` (soft felt hat) 0.09, `none` 0.35,
+  each about +-0.10. Source: S001 non-scored photographs, historian hist-caps count (section "Added by historian
+  (headwear and working posture count)" above; `docs/research/caps_posture_count.md` sections 3.1, 3.2, 6.1).
+  State B: sourced, confidence low-medium. **State A: `estimate`**, low: the State B shares, because no non-scored
+  photograph of 1913 with men exists. The pooled weights (no state known) take the same shares.
+- **Working posture by department** (`world/src/crowdPosture.ts` `POSTURE_BY_DEPARTMENT`; D196 ruling 2): upright /
+  shallow lean / deep lean, benches and sub-assembly 0.50 / 0.41 / 0.08, machine shop 0.68 / 0.30 / 0.02, chassis line
+  0.57 / 0.27 / 0.10. Source: the same count (`caps_posture_count.md` 3.3, 6.3), confidence low per value. Elbow on
+  bench, crouch, seated and in-pit have no clip and are folded in by renormalising. Applied as a rank over the
+  existing clip variants ordered by measured trunk lean (`world/tools/posture_lean.ts`,
+  `assets/char/char.worker.posture.json`, measured, no source needed). Department of each background group:
+  **estimate** (machine shop: machines, far_machines, far_hung_shafting, far_block_test; every other group and the
+  magneto line: benches and sub-assembly), by what the group's men do in `world/layout/background_se.json`.
+- **Sleeves** (`char_style.SLEEVES_DOWN`, p = 0.83; D196 ruling 3): rolled on 0.20 to 0.25 of the men in shirt
+  sleeves. Source: the same count (`caps_posture_count.md` 3.4, 6.4: 16 rolled of 73 read), confidence low. p is
+  derived: State B shirt-sleeved weight 0.66, overalls 0.05 stay rolled, 0.05 + 0.55 x (1 - p) = 0.22 x 0.66.
+  State A: the same p, **estimate**. Conflict noted: section 2 of the count reads "down (cuff at the wrist, or a
+  jacket)", so 22 % may be of all men whose arms read, not of men in shirt sleeves; D196 and section 6.4 say "of men
+  in shirt sleeves", which is what is applied.
+- **State A magneto rail height, checked (no change):** `sim/params/magneto_A.json` `magneto.A.line.height` = 27 in,
+  kind `derived`, S001 p.111 (leaf 134): 35 in correct height - 8 in shortfall ("built 8 inches lower than it should
+  have been"), confidence medium; the rig's `lineHeights.h27.rail_m` = 0.6858 m (27.0 in) reads that parameter, and
+  State B's `magneto.B.line.height` = 35 in (sourced, same page) gives h35 (0.889 m). Over every body, at-line clip and
+  variant v0 to v2 (`char.worker.posture.json`, 180 each), the h27 clips lean median 31.8 deg at the trunk (10th to
+  90th percentile 22 to 40; 105 of 180 over 30), the h35 clips median 16.8 deg (12.5 to 26.9; 3 under 10, 10 over
+  30): the stoop of S001 p.111 follows from the sourced height, as D196 ruling 4 asks.
+- **Audit (D196 ruling 5): crowd weights whose source is a scored plate (hist_r18 and earlier).** Re-sourced:
+  headwear (above), shirt tones (crowd r34 section above), and the State B posture variant mix of the line men
+  (the D015 pattern `world/layout/crowd_stagger.json` `lines`, read off R001 and R108, is no longer used in State B;
+  the department rule replaces it). The rest is marked here **"scored-plate derived, pending"**:
+  - `char_style.OUTFIT_WEIGHTS_BY_STATE["A"]` (crowd r07: R001, R108). No non-scored 1913 count exists.
+  - `char_style.OUTFIT_WEIGHTS_BY_STATE["B"]` (crowd r18, r32: R002, R003, R110, R111, R112; hist_r18 section 2,
+    flash_practice_r18 section 3). The non-scored r34 count above covers it in part (shirt sleeves 81 of 144 legible,
+    aprons 37 of 107); not applied in this step, which may change posture variant and headwear only.
+  - `char_style.OUTFITS[*].weight` (pooled, crowd pass 8, `PLATE_COUNT`) and `OUTFIT_RANGES_B` (hist_r18; its
+    bare_head, cap and hat entries are superseded by the headwear weights above).
+  - `char_style.PLATE_COUNT` (R001, R002, R003, R004, R108, R110, R111, R112) and `MOUSTACHE_P` 0.45 (R108, R001, R003
+    faces). No non-scored count of moustaches exists.
+  - `char_style.SKIN` tones (light pass 10 fitted the plate faces of R001 and R108; owned by lighting and materials).
+  - `workerVariant.ts` `COAT_TONE_MAX` (crowd r29: neighbouring coat greys on R001 and R108).
+  - `crowd_stagger.json` `postureRule.h27` (turn and set-back of the State A men, baked in the h27 clips; R001, R108
+    by eye) and the D015 `lines` patterns (still the documented State A-era rule, unused at runtime since this pass).
+  - Not plate-measured, listed for completeness: `workerVariant.ts` `CAP_SHAPE` slump and `SKIN_VARY`, `stanceVary.ts`
+    `STANCE_VARY` (crowd r31, r32: estimates prompted by the QA critique of R001 and R108; their ranges are not read
+    from the plates). The background men's placements cite photographs including scored plates (layout, not weights).
+
+## Added by crowd r34 follow-up 2 (2026-12-19): the cloth atlas normal under the flash
+
+- **`VIEW_KEEP` = 0.75** (`world/src/garmentDetail.ts` `viewClamp`, on the near men's cloth atlas normal): the atlas
+  may lower the facing ratio n.v to no less than 0.75 of the geometric normal's; below that the normal is lifted towards
+  the view vector. `estimate`, a shading rule with no historical source. Reason: a fold texel of the atlas tilted the
+  normal of a camera-facing shirt so far from the lens that the matched-view flash lit it with n.v near 0, a black speck
+  on the R111 near man's back (darkest pixel 24 against 124 for the plain shirt; 119 with the geometric normal). Values
+  tried: 0.5 left 69, a fixed floor n.v >= 0.3 left 32, 0.75 gives 113. Chosen as the smallest tried value that removes
+  the speck; it is not fitted to a plate grey or ratio (D082), and changes at most 0.2 % of the pixels of any of the ten
+  views (`docs/research/crowd_r34.md` section 8).
+
+## Added by historian (piston-and-rod bench count, 2026-12-19; D198)
+
+Report: `docs/research/piston_bench_count.md`. No new source id. These are additions to S001, S120 and S106.
+Scored plates R001-R004, R108 and R110-R112 were not used as evidence.
+
+- **S001 addition (pp.104-110, leaves 127-133, page images read 2026-12-19).**
+  - Bench count. p.106: old style "14 men to each bench, 2 benches, 28 men in all". p.105: "now 14 men
+    assemble 4,000 pistons and connecting-rods in one 8-hour day, instead of the 28 men employed to do exactly
+    the same work less than two months ago". p.108: "the 28 men on the piston-and-rod-assembling job".
+  - Crew. p.108: new style "3 men on each side of bench and inspector at one end of bench".
+  - Bench and vises. p.104 drawing (not a scored plate): bench 14 x 4 ft; 3 vises on each long side, opposite,
+    at 18 in, 6 ft 6 in and 11 ft 6 in from the bench end under the slide's high end; a 7th vise and the inspector's block at the
+    other end; the slide overhangs the high end by 18 in and stands 18 in high there.
+  - Dating. p.106: the foreman's stop-watch study found "4 hours out of the 9-hour day" spent walking.
+  - Correction. p.109: the best record reads **2,600** on the page image ("3,600" in the OCR and in
+    `mach_detail.md`).
+  - Good for: 2 benches for the whole job in both states; 14 men per bench in the old style and 7 in the new
+    (6 assemblers and 1 inspector); man places at the bench (new style).
+  - Rights: PD. Confidence: high (text); medium for applying the old style to Sept 1913.
+- **S001 addition (p.117, leaf 140, OCR only).** The motor passage of the same chapter is dated "now, May 8,
+  1914". Good for: dating "within the last two months" on p.105 (conflict P1). Rights: PD. Confidence: medium
+  (OCR).
+- **S001 addition (p.120 upper, leaf 143, photograph R114, non-scored; 300-dpi crop of the page image).** A
+  shelf rack beside the motor-assembling line at operations 44-47 holds piston-and-rod assemblies standing on
+  their crowns, rods up. Good for: finished assemblies stocked at the motor line (spring 1914); it gives no
+  bench position. Rights: PD-ship (photo index). Confidence: medium (identification).
+- **S120 addition (ch. V, Project Gutenberg #7213 plain text, read 2026-12-19).** "There were two benches and
+  twenty-eight men in all"; "They cut down the squad from twenty-eight to fourteen men"; "Now seven men turn
+  out twenty-six hundred assemblies in eight hours." Good for: corroboration of the bench count, the crew and
+  the 2,600 reading. The wording follows S001, so it is not independent. Rights: PD (US, 1922). Confidence:
+  high for the wording, low as independent evidence.
+- **S106 note (July 1914 headnote p.507, HathiTrust OCR, from `docs/research/periodicals.md`).** "In the
+  piston and rod assembly 14 men are doing more and better work than 28 men did a few months ago." Good for:
+  the 14 men being the whole job; dating (conflict P1). Rights: PD. Confidence: medium (OCR, not re-read).
 
 ## Not yet consulted (would settle open questions)
 

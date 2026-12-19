@@ -1,0 +1,99 @@
+/**
+ * Crowd r34 follow-up (D196 ruling 2; QA round 19, D194): working posture by department, as a distribution over the
+ * existing posture variants of each clip. Before this, a background man (and a State B line man without a station
+ * pattern) took v0, v1 or v2 with a third each (crowd.ts hashVariant), and the State B line men the D015 depth pattern
+ * (crowd_stagger.json, read off the scored plates R001 and R108).
+ *
+ * Source: the historian's count of working posture on the non-scored S001 photographs (hist-caps,
+ * docs/research/caps_posture_count.md sections 3.3 and 6.3; ledger "Added by historian (headwear and working
+ * posture count)"), 213 men read, the eight scored plates never opened. Shares upright / shallow lean / deep lean:
+ * benches and sub-assembly lines 0.50 / 0.41 / 0.08, machine shop 0.68 / 0.30 / 0.02, chassis line 0.57 / 0.27 /
+ * 0.10 (each low confidence; upright is an upper bound, the flash exposures stop the work). Elbow on the bench (0 of
+ * 213), crouch, seated and in-pit poses (1 each, chassis line) have no clip: their shares are folded into the rest
+ * by renormalising (the gap is reported in docs/research/crowd_r34.md).
+ *
+ * The clips: every at-line clip has three posture variants per body (v0, v1, v2; char_rig.VARIANTS). Their trunk
+ * lean is measured on the bone textures (world/tools/posture_lean.ts -> assets/char/char.worker.posture.json). The
+ * variants are ranked by that lean, least first; a man's class (upright, shallow, deep) is drawn from his
+ * department's shares with his own hash and he plays the variant of that rank. The rank stands for the class: at
+ * the 35 in benches every variant leans 7 to 24 deg (the count's "shallow"), so "upright" here means the least-bent
+ * of the three, not a trunk within 10 deg of vertical (gap reported). The brace-only variants v3 and v4 (State A
+ * brace row, crowd.ts BRACE_ROW) are not ranked.
+ *
+ * Department of a man (estimate, by what the group's men do; background_se.json groups):
+ *  machine shop: machines, far_machines, far_hung_shafting (men at the machines under it), far_block_test
+ *    (attendants at the powered test blocks);
+ *  benches and sub-assembly: every bench group, the R003 benches, the second pipe line (line2_men), the R006
+ *    elevator man, and the simulated magneto line;
+ *  chassis line: a transport id containing "chassis" (no chassis man is drawn yet).
+ * Appearance and pose only: nothing under sim/ reads this.
+ */
+import postureRaw from "../../assets/char/char.worker.posture.json";
+
+export type PostureClass = "upright" | "shallow" | "deep";
+export type Department = "benches" | "machineShop" | "chassisLine";
+
+export const POSTURE_BY_DEPARTMENT: Record<Department, Record<PostureClass, number>> = {
+  benches: { upright: 0.5, shallow: 0.41, deep: 0.08 },
+  machineShop: { upright: 0.68, shallow: 0.3, deep: 0.02 },
+  chassisLine: { upright: 0.57, shallow: 0.27, deep: 0.1 },
+};
+export const POSTURE_SOURCE = "S001 non-scored photographs, hist-caps count (docs/research/caps_posture_count.md 3.3, 6.3; D196 ruling 2)";
+
+const MACHINE_GROUPS = new Set(["machines", "far_machines", "far_hung_shafting", "far_block_test"]);
+
+/** Department of a man from his background group (id bg.man.<group>.<nn>) or his line's transport id. */
+export function departmentOf(workerId: string, transport?: string): Department {
+  const m = /^bg\.man\.(.+)\.\d+$/.exec(workerId);
+  if (m) return MACHINE_GROUPS.has(m[1]) ? "machineShop" : "benches";
+  if (transport && /chassis/.test(transport)) return "chassisLine";
+  return "benches";
+}
+
+const POSTURE = postureRaw as unknown as { bodies: Record<string, Record<string, Record<string, number>>> };
+const RANKED = ["v0", "v1", "v2"];
+
+/** The clip's variants (v0..v2) on this body ranked by trunk lean, least first; null when the clip has no variants. */
+export function rankedVariants(bodyId: string, clip: string): string[] | null {
+  const row = POSTURE.bodies[bodyId]?.[clip];
+  if (!row) return null;
+  const vs = RANKED.filter((v) => row[v] !== undefined);
+  if (vs.length === 0) return null;
+  return vs.sort((a, b) => row[a] - row[b] || a.localeCompare(b));
+}
+
+function fnv1a32(s: string): number {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) {
+    h ^= b;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+function fmix32(h: number): number {
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/** His posture class: u = fmix32(fnv1a32(id) ^ 0x2c1b3c6d) / 2^32 against the department's cumulative shares. */
+export function postureClass(workerId: string, dept: Department): PostureClass {
+  const u = fmix32((fnv1a32(workerId) ^ 0x2c1b3c6d) >>> 0) / 4294967296;
+  const s = POSTURE_BY_DEPARTMENT[dept];
+  const tot = s.upright + s.shallow + s.deep;
+  if (u < s.upright / tot) return "upright";
+  if (u < (s.upright + s.shallow) / tot) return "shallow";
+  return "deep";
+}
+
+/** The posture variant he asks for on this clip (resolvePairing then applies the exclusions); null = no variants. */
+export function postureVariant(workerId: string, bodyId: string, clip: string, dept: Department): string | null {
+  const r = rankedVariants(bodyId, clip);
+  if (!r) return null;
+  const c = postureClass(workerId, dept);
+  const k = c === "upright" ? 0 : c === "shallow" ? 1 : 2;
+  return r[Math.min(k, r.length - 1)];
+}

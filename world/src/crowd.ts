@@ -33,6 +33,7 @@ import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
 import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
+import { departmentOf, postureVariant } from "./crowdPosture";
 import { CAP_SHAPE, capShape, capSlumpCode, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, SKIN_LOOK_REGIONS, SKIN_VARY, skinVary, type VariantTables, type WorkerLook } from "./workerVariant";
 import { capFrames, CROWN_RAMP, PEAK_RAMP, type CapFrame } from "./capFrame";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
@@ -1380,7 +1381,7 @@ export class Crowd {
 
   /** fe-dissolve: the clip a line man's real man plays (posture variant resolved against the exclusions), for his stand-in. */
   private lineClip(x: CrowdWorker, bodyId: string, clip: string, ownVariant: Map<string, string>): ReturnType<typeof resolvePairing> {
-    const v = x.variant === OWN_VARIANT ? (ownVariant.get(x.w.id) ?? (CLIPS.bodies[bodyId] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? hashVariant(x.w.id));
+    const v = x.variant === OWN_VARIANT ? (ownVariant.get(x.w.id) ?? (CLIPS.bodies[bodyId] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? postureVariant(x.w.id, bodyId, clip, departmentOf(x.w.id, x.w.transport ?? undefined)) ?? hashVariant(x.w.id));
     return resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, bodyId, clip, v);
   }
 
@@ -1789,7 +1790,8 @@ export class Crowd {
       if (x.fixed) {
         // crowd r07: a background man plays a seeded posture variant of his clip (stance variety),
         // never an excluded (body, clip) pair; when none is clean, an idle-safe substitute.
-        const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, hashVariant(x.w.id), true);
+        // crowd r34 follow-up (D196 ruling 2): the variant of his posture class (department shares, crowdPosture.ts)
+        const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, postureVariant(x.w.id, body.id, choice.clip, departmentOf(x.w.id)) ?? hashVariant(x.w.id), true);
         if (pr.clip !== choice.clip) {
           if (pr.substitutedFrom) st.substituted[`${pr.substitutedFrom}>${pr.clip}`] = (st.substituted[`${pr.substitutedFrom}>${pr.clip}`] ?? 0) + 1;
           choice = fixedClip({ clip: pr.clip, phaseS: x.fixed.phaseS }, mode, wallS);
@@ -1797,7 +1799,7 @@ export class Crowd {
       } else {
         // Posture variant: the offset and turn are in the clip; the root is not moved or turned.
         // crowd r07: the (body, clip) pairing is resolved against the face-cover exclusions.
-        const v = x.variant === OWN_VARIANT ? (ownVariant.get(x.w.id) ?? (CLIPS.bodies[body.id] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? hashVariant(x.w.id));
+        const v = x.variant === OWN_VARIANT ? (ownVariant.get(x.w.id) ?? (CLIPS.bodies[body.id] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? postureVariant(x.w.id, body.id, choice.clip, departmentOf(x.w.id, x.w.transport ?? undefined)) ?? hashVariant(x.w.id));
         const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, v);
         const vc = pr.clip;
         if (vc !== choice.clip) {

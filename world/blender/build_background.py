@@ -130,8 +130,188 @@ SMOOTH_DEG = 40.0
 FW_SEG = {0: 24, 1: 16, 2: 8}      # wheel sides: lod0 (bake source, offline renders), lod1 (drawn to 45 m, high tier), lod2
 FW_HUB_SEG = {0: 12, 1: 8}         # hub boss on a top wheel
 SMOOTH_DEG_OF = {"prop.bg.rack_flywheel": 50.0, "prop.bg.flywheel_stock": 50.0}
-SMOOTH.add("prop.bg.cloth_draped")   # machinery pass 26: the draped cloth shell (its 90-deg edges stay sharp)
-SMOOTH.update({"prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"})   # machinery pass 33 (12-sided can at 30 deg: smooth)
+
+# Machinery pass mach-detail (QA round 19 machinery item 2, D194: "the stacked flywheels are plain cylinders, with no
+# pockets, hub or rim; they read as drums or cheese wheels at close range", W08). The stacks on the section 4 racks are
+# FINISHED flywheel magnetos (prop.bg.rack_flywheel: R004 right, the east (finished) end of the State B line), so the
+# wheel is the line's last build-up stage (build_magneto.py flywheel_body + magnets + clamps), reduced to what a stack
+# shows: the rim, the recessed magnet ring behind it, and on the top wheel the face: the V magnets, the clamps, the hub
+# (magnet seat ring) and the centre bore. Dimensions are the line's (inches; the same formulas as build_magneto.py, keep
+# in step): OD 14.63 and rim 1.06 (S311, D023), 16 magnets (S132) 0.625 thick (S136), the face steps read off R001
+# and rescaled to the S311 OD (K = OD / 16, build_magneto.py K_PHOTO, estimates).
+_MAG_PARAMS = {p["id"]: p for p in json.load(open(os.path.join(ROOT, "sim", "params", "magneto_A.json")))["params"]}
+FW_T_IN = float(_MAG_PARAMS["magneto.A.flywheel.rim_thickness"]["value"])   # 1.06 in, S311
+FW_NMAG = int(_MAG_PARAMS["magneto.A.magnet.count"]["value"])               # 16, S132
+_FK = FW_OD_IN / 16.0
+FWI = {}                                       # inches (build_magneto.py names)
+FWI["R"] = FW_OD_IN / 2
+FWI["RIM_IN"] = FWI["R"] - 0.5 * _FK           # inner edge of the raised rim (RIM_W)
+FWI["FACE_Z"] = FW_T_IN - 1.0 * _FK * FW_T_IN / 1.75
+FWI["SEAT_R_OUT"] = 4.65 * _FK                # magnet seat ring (the hub boss here)
+FWI["SEAT_Z"] = FWI["FACE_Z"] + 0.60 * _FK
+FWI["BORE_R"] = 1.05 * _FK
+FWI["APEX_R"] = 3.55 * _FK
+FWI["LEG_END_R"] = FWI["RIM_IN"] - 0.25 * _FK
+FWI["MAG_W"], FWI["MAG_T"] = 0.75, 0.625       # S136 (5/8 in before Sep 1914)
+FWI["MAG_TOP"] = FWI["SEAT_Z"] + FWI["MAG_T"]
+FWI["HOLE_R"] = 7.0                            # clamp-screw hole circle, S311
+FWI["CLAMP_R0"], FWI["CLAMP_R1"] = FWI["LEG_END_R"] - 0.35, FWI["HOLE_R"] + 0.27
+FWI["CLAMP_W"], FWI["CLAMP_T"] = 1.6, 0.14
+FWI["PIN_R"], FWI["PIN_RAD"] = 2.85 * _FK, 0.6755 / 2   # triple-gear pins: circle (R001, rescaled), .6755 in (S001 p.277)
+FWI["PIN_TOP"] = FWI["SEAT_Z"] + 1.25 * _FK    # 2.20 in: the unit's highest point (build_magneto.py PIN_H)
+# The magnet ring as a stack shows it from the side: one band at the legs' outer ends (32 legs 0.75 in wide on a 6.6 in
+# radius, about 60 % of the circle), its top sloping in to the face. Band width: estimate (the legs' outer 0.6 in).
+FWI["BAND_W"] = 0.6
+FW = {k: v / 12.0 for k, v in FWI.items()}     # plant feet
+# Stack pitch: a finished wheel lying on the one below rests on that one's three triple-gear pins, the unit's highest
+# point (2.20 in); 0.185 ft (2.22 in) leaves 0.02 in. Was 0.21 ft (2.52 in, "2.5 in per wheel", estimate), which left
+# the detailed wheels floating 0.7 in above the clamps below. world/src/stackVary.ts RACK.pitch: keep in step.
+FW_PITCH = 0.185
+assert abs(FW_PITCH - FW["PIN_TOP"] - 0.0017) < 0.001
+FW_SEAT_SEG = {1: 12}                          # seat ring (hub boss), 4.25 in radius (lod1; lod0 is the envelope)
+FW_BORE_SEG = {1: 8}                           # centre bore, 0.96 in radius
+
+
+def _newell(pts):
+    nx = ny = nz = 0.0
+    for i in range(len(pts)):
+        x0, y0, z0 = pts[i]
+        x1, y1, z1 = pts[(i + 1) % len(pts)]
+        nx += (y0 - y1) * (z0 + z1)
+        ny += (z0 - z1) * (x0 + x1)
+        nz += (x0 - x1) * (y0 + y1)
+    return nx, ny, nz
+
+
+def _face_out(mb, pts, want, mat, uv=None):
+    """Face wound so that its normal points along `want`."""
+    n = _newell(pts)
+    if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0:
+        pts = pts[::-1]
+        uv = uv[::-1] if uv is not None else None
+    mb.face(pts, mat, uv=uv)
+
+
+def fw_lathe(mb, cx, cy, z0, prof, mat):
+    """Solid of revolution about the vertical through (cx, cy), base z0 (plant feet). prof: [(r, z, n)] in order
+    bottom -> outward -> up the outside -> inward over the top (outward normal of a segment in the r-z plane is
+    (dz, -dr)). Segments with equal n are quad strips; a segment steeper than 45 deg gets a cylindrical UV0 (u = arc
+    length at the segment's mean radius, v = length along the profile, metres) in place of the box projection, whose
+    switch between the x and y planes at 45 deg drew seams on every wheel (D193 'remaining'). Flatter segments keep the
+    box projection (one plane, no seam). Unequal n (flat annuli only) are zipped by angle; r = 0 ends are one n-gon."""
+    FTm = BE.FT
+    s0 = 0.0
+    for i in range(len(prof) - 1):
+        (ra, za, na), (rb, zb, nb) = prof[i], prof[i + 1]
+        dr, dz = rb - ra, zb - za
+        L = math.hypot(dr, dz)
+        nr, nz = dz / L, -dr / L
+        if ra == 0 or rb == 0:
+            r, n = (rb, nb) if ra == 0 else (ra, na)
+            ring = [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n), z0 + za) for k in range(n)]
+            _face_out(mb, ring, (0, 0, nz), mat)
+            s0 += L
+            continue
+        A = [(2 * math.pi * k / na, ra) for k in range(na)]
+        B = [(2 * math.pi * k / nb, rb) for k in range(nb)]
+        P = lambda t, r, z: (cx + r * math.cos(t), cy + r * math.sin(t), z0 + z)
+        W = lambda t: (nr * math.cos(t), nr * math.sin(t), nz)
+        if na == nb:
+            cylu = abs(dz) >= abs(dr)
+            rm = 0.5 * (ra + rb)
+            for k in range(na):
+                t0, t1 = 2 * math.pi * k / na, 2 * math.pi * (k + 1) / na
+                pts = [P(t0, ra, za), P(t1, ra, za), P(t1, rb, zb), P(t0, rb, zb)]
+                uv = None
+                if cylu:
+                    uv = [(t0 * rm * FTm, s0 * FTm), (t1 * rm * FTm, s0 * FTm), (t1 * rm * FTm, (s0 + L) * FTm), (t0 * rm * FTm, (s0 + L) * FTm)]
+                _face_out(mb, pts, W(0.5 * (t0 + t1)), mat, uv)
+        else:
+            assert abs(dz) < 1e-9, "fw_lathe: unequal ring counts only on flat annuli"
+            i_, j_ = 0, 0
+            while i_ < na or j_ < nb:
+                if i_ < na and (j_ >= nb or (i_ + 1) / na <= (j_ + 1) / nb):
+                    tri = [P(*A[i_], za), P(*A[(i_ + 1) % na], za), P(*B[j_ % nb], zb)]
+                    i_ += 1
+                else:
+                    tri = [P(*A[i_ % na], za), P(*B[(j_ + 1) % nb], zb), P(*B[j_], zb)]
+                    j_ += 1
+                _face_out(mb, tri, (0, 0, nz), mat)
+        s0 += L
+
+
+def _polar_quad(cx, cy, z, ang, r0, r1, w):
+    """Corners (r0,-w/2) (r1,-w/2) (r1,w/2) (r0,w/2) of a radial strip at angle ang (rad), height z."""
+    c, s = math.cos(ang), math.sin(ang)
+    out = []
+    for r, t in ((r0, -w / 2), (r1, -w / 2), (r1, w / 2), (r0, w / 2)):
+        out.append((cx + r * c - t * s, cy + r * s + t * c, z))
+    return out
+
+
+def _v_outline_ft():
+    """One V magnet lying flat, apex towards the hub, axis along +X (build_magneto.py _v_outline, plant feet)."""
+    d = math.radians(360.0 / FW_NMAG / 4)
+    A = Vector((FW["APEX_R"], 0.0))
+    w = FW["MAG_W"]
+    pts = {}
+    for sg in (-1, 1):
+        E = Vector((FW["LEG_END_R"] * math.cos(d), sg * FW["LEG_END_R"] * math.sin(d)))
+        u = (E - A).normalized()
+        nrm = Vector((-u.y, u.x)) * sg * (w / 2)
+        pts[sg] = dict(out0=A + nrm - u * (0.30 / 12), out1=E + nrm, in1=E - nrm, u=u)
+    e, u = pts[1]["in1"], pts[1]["u"]
+    I = e - u * (e.y / u.y)
+    return [pts[-1]["out0"], pts[-1]["out1"], pts[-1]["in1"], I, pts[1]["in1"], pts[1]["out1"], pts[1]["out0"]]
+
+
+def fw_unit(mb, cx, cy, z0, lod, top, phase=0.0, mat="mat.cast_iron_machined"):
+    """mach-detail: one finished flywheel magneto lying magnet face up, base (back face) at z0. lod 0 / 1 only (lod 2
+    stays a plain stack). Not `top`: the rim and the recessed magnet ring (band), closed at the magnets' top: from the
+    side a stack reads as rim, recess, rim. `top` (the wheel whose face shows: the top of a rack stack, the loose
+    wheels): the rim, the band sloping in to the face, the seat ring (hub boss) and the centre bore; at lod 1 also the
+    16 V magnets (top faces) and the 16 clamps (top and outer end). lod 0 is the wheel's envelope (a closed cylinder to
+    the clamps' top): the background layer never draws lod 0 (world.ts updateCulling); lod 0 is the bake's occluder and
+    the source of the lightmap UVs (lod 1 takes them by lightmap_transfer), and the packer (build_env.lightmap_pack)
+    slows down with every small island (a lod 0 with magnet walls, spools and pins packed one wheel in over seven
+    minutes, the rack with the recesses alone in over five). The rack's wheels are probe-lit at runtime
+    (background.ts stackRackMat), so their UV2 carries no light. One material: one draw call."""
+    n = FW_SEG[lod]
+    T, MT = FW_T_IN / 12, FW["MAG_TOP"]
+    R, LE = FW["R"], FW["LEG_END_R"]
+    if lod == 0:
+        # the envelope only: a closed cylinder to the clamps' top (see the docstring: lod 0 is never drawn by the
+        # background layer; a lod 0 with the recesses still packed the rack's UV2 for over five minutes)
+        vcyl(mb, cx, cy, z0, z0 + (FW["PIN_TOP"] if top else MT + FW["CLAMP_T"]), R, n, mat)
+        return
+    if not top:
+        fw_lathe(mb, cx, cy, z0, [(0, 0, n), (R, 0, n), (R, T, n), (LE, T, n), (LE, MT, n), (0, MT, n)], mat)
+        return
+    ns, nb = FW_SEAT_SEG[lod], FW_BORE_SEG[lod]
+    BR, SO, SZ, FZ = FW["BORE_R"], FW["SEAT_R_OUT"], FW["SEAT_Z"], FW["FACE_Z"]
+    fw_lathe(mb, cx, cy, z0, [(BR, 0, nb), (R, 0, n), (R, T, n), (LE, T, n), (LE, MT, n), (LE - FW["BAND_W"], FZ, n),
+                              (SO, FZ, ns), (SO, SZ, ns), (BR, SZ, nb), (BR, 0, nb)], mat)
+    if lod != 1:
+        return
+    step = 2 * math.pi / FW_NMAG
+    V = _v_outline_ft()
+    for i in range(FW_NMAG):
+        a = phase + i * step
+        c, s = math.cos(a), math.sin(a)
+        rot = lambda p, z: (cx + p.x * c - p.y * s, cy + p.x * s + p.y * c, z0 + z)
+        # magnet top: the concave outline as three convex pieces (two legs and the apex triangle)
+        for piece in ((0, 1, 2, 3), (3, 4, 5, 6), (6, 0, 3)):
+            _face_out(mb, [rot(V[q], MT) for q in piece], (0, 0, 1), mat)
+        # clamp over two pole ends, centred between magnets on the hole circle: top and outer end
+        ac = a + step / 2
+        top_q = _polar_quad(cx, cy, z0 + MT + FW["CLAMP_T"], ac, FW["CLAMP_R0"], FW["CLAMP_R1"], FW["CLAMP_W"])
+        lo = _polar_quad(cx, cy, z0 + MT, ac, FW["CLAMP_R0"], FW["CLAMP_R1"], FW["CLAMP_W"])
+        _face_out(mb, top_q, (0, 0, 1), mat)
+        _face_out(mb, [lo[1], lo[2], top_q[2], top_q[1]], (math.cos(ac), math.sin(ac), 0), mat)
+    for k in range(3):   # triple-gear pins, half a magnet step off the magnet axes (build_magneto.py), six-sided, open below
+        a = phase + math.radians(90 + 120 * k) + step / 2
+        fw_lathe(mb, cx + FW["PIN_R"] * math.cos(a), cy + FW["PIN_R"] * math.sin(a), z0,
+                 [(FW["PIN_RAD"], SZ, 6), (FW["PIN_RAD"], FW["PIN_TOP"], 6), (0, FW["PIN_TOP"], 6)], mat)
 
 
 for _k, _v in EXTRA_MATS.items():   # this process only: build_env's table gains the workpiece materials
@@ -738,19 +918,21 @@ def rack_flywheel(lod):
     # mach-wheels: the wheel sides at FW_SEG (was seg(lod, 18): 18 / 9 sides, and 6 for the lod2 stack), shaded
     # smooth (SMOOTH_DEG_OF). The background layer draws from lod1 up (world.ts updateCulling), so lod1 is the level
     # R004, W06 and W08 see; lod0 is the bake's source and the offline renders'.
-    nw = FW_SEG[lod]
+    # mach-detail: the wheels are fw_unit (rim, recessed magnet band; the face on the top wheel of each stack) at the
+    # unit's own pitch FW_PITCH (0.185 ft, was 0.21): each wheel rests on the pins of the one below.
     for z in (0.9, 3.0, 5.0):
         mb.box(-L, L, -D, D, z, z + 0.1, RAW)
         for k in range(4):
             x = -L + 0.85 + k * 1.75
             if lod == 2:
-                vcyl(mb, x, 0, z + 0.1, z + 0.1 + 6 * 0.21, r, FW_SEG[2], FW_MAT)
+                vcyl(mb, x, 0, z + 0.1, z + 0.1 + 6 * FW_PITCH, r, FW_SEG[2], FW_MAT)
                 continue
             for j in range(6):
-                z0 = z + 0.1 + j * 0.21
-                vcyl(mb, x + (0.03 if j % 2 else -0.02), 0, z0, z0 + 0.19, r, nw, FW_MAT)
-                if lod == 0 and j == 5:
-                    vcyl(mb, x, 0, z0 + 0.19, z0 + 0.27, 0.2, FW_HUB_SEG[0], FW_MAT)   # hub on top
+                z0 = z + 0.1 + j * FW_PITCH
+                # mach-detail: the finished flywheel magneto (fw_unit) in place of a 0.19 ft cylinder; the face only on
+                # the top wheel of the stack (j 5), turned per stack so that the clamps do not line up rack-wide
+                fw_unit(mb, x + (0.03 if j % 2 else -0.02), 0, z0, lod, top=(j == 5),
+                        phase=math.radians((7.3 * (4 * round((z - 0.9) / 2.05) + k)) % 22.5), mat=FW_MAT)
     return mb
 
 
@@ -2013,13 +2195,17 @@ def flywheel_stock(lod):
     inside the next wheel when one lies on it). Origin at the centre of the wheel's underside. One wheel per placement:
     world/tools/make_background.ts places 0 to 3 per stack through world/src/stackVary.ts (count, lean, turn, offset);
     the runtime adds the tilt and a per-wheel tone (instance colour). Replaces prop.bg.rack_flywheel_fill, whose one
-    mesh gave both racks the same seeded stacks. Probe-lit (light_pass.py BG_PROBE_LIT)."""
+    mesh gave both racks the same seeded stacks. Probe-lit (light_pass.py BG_PROBE_LIT).
+    mach-detail: the finished flywheel magneto with its face (fw_unit, top); the triple-gear pins top out at 2.20 in
+    (0.183 ft) above the back face, at the stack pitch FW_PITCH."""
     FW_MAT = "mat.cast_iron_machined"
     mb = MB()
     r = FW_OD_IN / 24.0
-    vcyl(mb, 0.0, 0.0, 0.0, 0.19, r, FW_SEG[lod], FW_MAT)   # mach-wheels: FW_SEG, shaded smooth (was 18 / 9 / 4 sides)
-    if lod < 2:
-        vcyl(mb, 0.0, 0.0, 0.19, 0.27, 0.2, FW_HUB_SEG[lod], FW_MAT)   # hub boss on top (was 10 / 6 sides)
+    if lod == 2:
+        vcyl(mb, 0.0, 0.0, 0.0, FW["PIN_TOP"], r, FW_SEG[2], FW_MAT)
+    else:
+        # mach-detail: the finished flywheel magneto with its face (fw_unit top), as the top wheel of a rack stack
+        fw_unit(mb, 0.0, 0.0, 0.0, lod, top=True, mat=FW_MAT)
     return mb
 
 

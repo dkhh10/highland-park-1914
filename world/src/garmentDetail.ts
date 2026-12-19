@@ -57,6 +57,26 @@ export function perturb(m: N, uvc: N, nV: N): N {
   return t.mul(inv).mul(m.x).add(b.mul(inv).mul(m.y)).add(nV.mul(m.z));
 }
 
+/**
+ * crowd r34 follow-up 2 (coordinator, R111 near man: a black speck on the upper back of his shirt_long). Nothing
+ * passes through the shirt there (the shipped b2 and b4 meshes have no torso skin). The speck needs the matched-view
+ * flash and the cloth atlas normal (?clothatlas=0 removes it; the atlas tone alone does not make it; the weave, the
+ * flash shadow's normal bias, NaN and a collapsed uv2 frame were each ruled out by a render): at the end of an atlas
+ * fold the atlas normal is tilted away from the camera so far that the flash, which sits by the lens, lights it with
+ * n.v near 0, though the surface itself faces the camera. In flash exposure that pixel prints black. Measured at the
+ * speck (R111, photo mode, darkest pixel / plain shirt 124): atlas as shipped 24, geometric normal only 119. Rule: the
+ * atlas may lower the facing ratio n.v to no less than VIEW_KEEP of the geometric one; below that n is lifted towards
+ * the view vector. Pixels where the atlas tilts the normal towards the camera, or less than that away, are untouched.
+ * VIEW_KEEP is an estimate (a shading rule, no source): 0.5 left the speck at 69, a floor of n.v = 0.3 at 32.
+ */
+export const VIEW_KEEP = 0.75;
+export function viewClamp(n: N, nGeo: N): N {
+  const v: N = T.normalize(T.negate(TSL.positionView));
+  const nn: N = T.normalize(n);
+  const floor: N = T.max(nGeo.dot(v), 0).mul(VIEW_KEEP);
+  return T.normalize(nn.add(v.mul(T.max(floor.sub(nn.dot(v)), 0).mul(2))));
+}
+
 export interface GarmentDetailNodes {
   /** Multiplier on the garment colour (cavity). */
   colourMul: N;
@@ -158,7 +178,7 @@ export function garmentAtlasNodes(tex: THREE.Texture, regionNode: N, pieceNode: 
   const nV: N = TSL.normalView;
   const nA = perturb(T.vec3(xy.x, xy.y, z), uv2, nV);
   return {
-    normal: T.mix(nV, nA, w).normalize(),
+    normal: viewClamp(T.mix(nV, nA, w), nV),
     tone: T.mix(T.float(1), s.b.mul(ATLAS_TONE_MAX), w),
   };
 }

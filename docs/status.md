@@ -2061,3 +2061,12 @@ commit. Queued: lighting (stack band against the PT; R111/W02 open
 near-floor deficit; W02 panes; haze phase and eastern sources), frontend
 (far-crowd vertex shader), crowd (face-cover table re-measure; hems
 inside the boots), machinery (polygonal belt pulleys; wheel UV seams).
+
+**Lead, 2026-12-19: QA round 19 (partial, no perf) and D194.** Snapshot
+93. Check 4 14.76 (+0.06), fooled 0 of 8; the R18 fixes landed at
+close range. Round 20 (full, with perf) after Dennis's next reboot.
+Running: light pass 42, frontend far-crowd shader. Started: crowd r34
+(boots, hem gap, shirt-tone distribution), machinery (flywheel detail,
+pulleys). For Dennis: reboot when convenient; scorer proposals D188
+(a)/(b) and D194 (`--skip-perf`); R108 fixed-point re-pick; phone run;
+downloads D1–D7 (check 4 needs 20 reference photos, has 8); "push".

@@ -1,0 +1,17 @@
+{
+ "id": "sash_walk_s",
+ "position": {
+  "X": 270.980971,
+  "Y": 46.0,
+  "Z": 5.25
+ },
+ "target": {
+  "X": 270.980945,
+  "Y": 36.012497,
+  "Z": 5.749792
+ },
+ "hfov_deg": 55,
+ "sensorAspect": 1.5,
+ "state": "B",
+ "note": "light pass 35d: walk-distance sash pose of renders/dev/light/pass35c/scripts/poses.txt (runtime x,y,z,yaw,pitch,hfov) in plant feet"
+}
