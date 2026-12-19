@@ -32,9 +32,14 @@ export const RACK = {
   stackPitch: 1.75,
   /** Wheels per stack in the rack's own mesh. */
   baked: 6,
-  /** Wheel pitch in a stack and wheel height (ft). */
-  pitch: 0.21,
-  wheelH: 0.19,
+  /**
+   * Wheel pitch in a stack and wheel height (ft). Machinery pass mach-detail: a finished wheel rests on the three
+   * triple-gear pins of the one below, the unit's highest point at 2.20 in (0.183 ft, build_background.py FWI PIN_TOP);
+   * pitch 0.185 ft (build_background.py FW_PITCH, keep in step). Were 0.21 and 0.19 (estimate, "2.5 in per wheel"),
+   * which left the detailed wheels floating 0.7 in above the clamps of the one below.
+   */
+  pitch: 0.185,
+  wheelH: 0.183,
   /** Flywheel radius, 14.63 in / 2 (S311, D023). */
   r: 14.63 / 24,
   /** Local X offset of baked wheel j: j odd +0.03, even -0.02 (rack_flywheel). */
@@ -107,8 +112,8 @@ export function bakedWheelTone(shelf: number, stack: number, j: number): [number
 
 /**
  * Which baked wheel a vertex of the rack's wheel mesh belongs to, from its asset-frame position (plant feet, local
- * X along the rack, Z up). Null outside the stacks. Wheel j spans base + j * pitch to + wheelH; the hub on wheel 5
- * (to + 0.27) counts as wheel 5.
+ * X along the rack, Z up). Null outside the stacks. Wheel j spans base + j * pitch to + wheelH (the top wheel's pins
+ * reach + wheelH; mach-detail).
  */
 export function bakedWheelAt(x: number, z: number): { shelf: number; stack: number; j: number } | null {
   const R = RACK;

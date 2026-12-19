@@ -1867,6 +1867,38 @@ marked `estimate` with their reasoning so that the rule "every value has an id" 
 
 Confidence for both: high as geometry, not a historical claim.
 
+## Added by machinery pass mach-detail (2026-12-19): flywheel stock detail, cylindrical UVs, round pulleys
+
+No new source. QA round 19 (machinery items 2 and 3, D194) read the stacked flywheels as "plain cylinders, with no
+pockets, hub or rim" and the overhead belt pulleys as polygons. Values below are either taken from existing entries
+or are modelling choices marked `estimate`.
+
+- **Stage of the stacked wheels: finished flywheel magnetos.** Existing record, not new: `prop.bg.rack_flywheel`
+  stands at the east end of the State B line (R004, S001 p.110 lower, caption "Eastern End of Flywheel-Magneto
+  Assembling Line"; the line's output end), and its META and `docs/research/check4_target_plate.md` W3 call the
+  stacks finished flywheels. So the wheel is the line's last build-up stage (magnets and clamps on), not a raw or
+  machined casting. Confidence medium (caption and position, no plate resolves a single wheel).
+- **Dimensions** (`build_background.py FWI`, inches): OD 14.63 and rim 1.06 thick (S311, D023), 16 magnets (S132),
+  magnet bar 0.75 x 0.625 (S136 for the thickness), clamp-screw circle 7 in radius (S311). The face steps (raised rim
+  0.46 in wide, face 0.55 in below the rim top, seat ring 4.25 in radius and 0.55 in above the face, bore 0.96 in
+  radius, V magnets from 3.25 to 6.63 in radius, clamps 1.6 x 0.99 x 0.14 in) are the line's R001 readings rescaled to
+  the S311 OD (`build_magneto.py` K_PHOTO; `estimate`, confidence low-medium as recorded there). Copied by formula,
+  not re-read.
+- **Band width 0.6 in** (`FWI["BAND_W"]`): `estimate`. Seen from the side, the 32 magnet legs' outer ends (0.75 in
+  wide on a 6.6 in radius, about 60 % of the circle) are drawn as one recessed band whose top slopes in to the face
+  over the legs' outer 0.6 in. Modelling choice; confidence low as geometry.
+- **Unit height:** clamps' top 1.82 in above the back face (line geometry). The stack pitch stays 2.52 in (0.21 ft,
+  the rack's `estimate`); see the conflict in `docs/research/mach_detail.md`. Not changed in this pass.
+- **Turn of the top wheel per stack** (`7.3 deg x (4 x shelf + stack) mod 22.5 deg`): `estimate`, so that the clamps of
+  neighbouring stacks do not line up. No historical claim.
+- **Sides:** wheel 24 / 16 / 8 (lod0 / 1 / 2, unchanged from mach-wheels; lod0 is the plain envelope cylinder, the bake occluder and UV2 source), seat ring 12 and bore 8 at lod1.
+  Line-shaft pulleys d24 and d36: rim 32 / 20 / 8 (were 20 / 12 / 8). Spoked pulleys (d14, countershaft pair):
+  max(24, n0) / max(12, n0 / 2) / 6 (were n0 / max(8, n0 / 2) / 6, n0 = 14). All shaded smooth under 50 deg; rims
+  with a cylindrical UV0. Modelling choices (`estimate`): at 18 m on the 3840 px tour frame a 36 in pulley is about
+  85 px in radius, so 20 sides leave the outline about 1 px off the circle, against 3 px with 12.
+
+Confidence: high as geometry; no historical claim beyond the stage and the sourced dimensions above.
+
 ## Floor mask and floor grime estimates (light pass 40, 2026-12-18; D189)
 
 No held source covers the values below; each is an `estimate` by reasoning, recorded in
