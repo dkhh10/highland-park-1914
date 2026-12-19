@@ -62,8 +62,10 @@ describe('photo1914 reference', () => {
     expect(slope(L / 2)).toBeCloseTo(n.gamma * (1 / (1 + Math.exp(-L / 2 / n.toeWidth_log)) - 1 / (1 + Math.exp(L / 2 / n.shoulderWidth_log))), 3);
     expect(slope(0)).toBeCloseTo(n.gamma / 2, 3); // softplus: half the gamma at the threshold
     expect(slope(L)).toBeCloseTo(n.gamma / 2, 3);
-    expect(slope(-1)).toBeLessThan(0.01);
-    expect(slope(L + 1)).toBeLessThan(0.01);
+    // flat five widths beyond each end (softplus slope gamma / (1 + e^5) = 0.0067 gamma); light pass 41 (D192) widened
+    // the shoulder to 0.25, so "flat at 1 log past the end" no longer holds by construction
+    expect(slope(-5 * n.toeWidth_log)).toBeLessThan(0.01 * n.gamma);
+    expect(slope(L + 5 * n.shoulderWidth_log)).toBeLessThan(0.01 * n.gamma);
     expect(negativeDensity(1e6)).toBeCloseTo(n.gamma * L, 3);
   });
   it('chain at the frozen fit: monotonic, paper white to the paper black value', () => {

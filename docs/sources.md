@@ -1869,6 +1869,17 @@ I know of no period source for drip-pan practice, bearing leak rates or floor gr
   couplings"). No source for it is held. A continuous line under the shaft is a phantom footprint of
   the kind D169 removed. Oil reaches the floor at the bearings (`perHanger` above).
 
+## Floor reflection occlusion under the line (light pass 41, 2026-12-19)
+
+No new number. The runtime's floor reflection inside the floor-line rect is scaled by the floor-line atlas's baked
+ambient occlusion (`lightmap.json` atlases `floorLine_A/B`, alpha; occlusion distance 0.6 m, an existing bake value,
+`shop_se.json` bakeSettings). Method reference, not a historical source: S. Lagarde and C. de Rousiers, "Moving
+Frostbite to Physically Based Rendering 3.0", SIGGRAPH 2014 course notes, specular occlusion section (from
+ambient occlusion, `computeSpecOcclusion`: saturate((N.V + ao)^(2^(-16 alpha - 1)) - 1 + ao)). At the floor's
+roughness (library.json `mat.env.wood_block` 0.55 to 0.85, GGX alpha >= 0.30) the form equals ao within 1.2 %, so
+the runtime uses ao. Judged against the Cycles path trace of our own scene (D165), not against a plate (D082).
+`docs/research/light_pass41.md` section 2.
+
 ### Flash exposure practice and the negative's shoulder (historian, hist-flash, 2026-12-19)
 
 All read 2026-12-19 as archive.org OCR text streamed and searched (no file saved, no page image
