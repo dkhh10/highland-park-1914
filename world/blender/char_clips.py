@@ -229,6 +229,28 @@ GD_POLE = {"h27": (-0.9, 0.6, -0.3), "h35": (-0.9, 0.6, -0.3)}
 # 3,094 / 1,646, screw 0.18 m to 347 / 375 but raised the upright man's neighbour overlap (v1 beside v2) from 45 % to
 # 64 % of pair frames, so 0.10 m is kept for both (lead's ruling: over 50 %, the smaller set-back).
 GD_DY = {"h27": {"bolt": 0.10, "screw": 0.10}}
+# Crowd r33 follow-up (QA round 18, R003: "forearm raised across his face"; D046 item 2 keeps the geared driver on the
+# State B line). At the 35 in line the T-handle stands at about face height for the shortest man (b5, 1.65 m), a
+# little to his right, so his left forearm (palm on the handle) rose across his mouth and chin in every posture
+# variant (diag_forearm_face.py: bolt v0 96 %, v2 55 %, v3 17 %, v4 53 % of frames). Per body, line and fastener kind,
+# GD_BODY replaces three of the clip's set-up values for the geared driver only: the elbow pole of the head hand (was
+# (0.6, 0.3, -1.0): the elbow comes in under the handle), the trunk's side lean (BRACE_SIDE, was -22: the trunk leans
+# further to his left, away from the handle) and the gaze offset (BRACE_LOOK, was (0.30, 0.15): he looks past the
+# handle on its left). Hand, tool, crank and fastener paths and the feet are unchanged. Set by a scan on b5 only
+# (build/r33/scan, docs/research/crowd_r33.md): bolt v0, v2, v3, v4 at 0 % of frames. Estimates.
+# Only the bodies whose men play the bolt at the 35 in line in the scored views carry it (b1, b5).
+# b5's v1 (his own posture, 0.12 m set back) keeps the old set-up: with it his left hand fell 2.9 cm short of the
+# handle (check_workers hand-to-target, limit 2 cm); that pair stays excluded (tool head before the face, r27).
+GD_BODY = {"b5": {"h35": {"bolt": dict(pole=(0.0, 0.3, -1.0), side=-30.0, look=(0.5, 0.15), skip=("v1",))}},
+           # b1 (1.70 m) measured the same on the MakeHuman joints (bolt v2 and v4 51 %, v1 100 %) and plays the bolt
+           # at the 35 in line in the scored views (w12); the same set-up takes v0 to v4 to 0 %
+           "b1": {"h35": {"bolt": dict(pole=(0.0, 0.3, -1.0), side=-30.0, look=(0.5, 0.15))}}}
+# diagnostic only: HP_GD_POLE_EXPT='{"b5": {"h35": {"bolt": [x, y, z]}}}' sets the pole alone. Unset in every build.
+if os.environ.get("HP_GD_POLE_EXPT"):
+    for _b, _l in json.loads(os.environ["HP_GD_POLE_EXPT"]).items():
+        for _h, _k in _l.items():
+            for _kind, _p in _k.items():
+                GD_BODY.setdefault(_b, {}).setdefault(_h, {}).setdefault(_kind, {})["pole"] = tuple(_p)
 # Crowd r10 (item 5): the R001 reading (D046; docs/research/hist_r09.md; sources.md S107 addition: "right hand on
 # the head, left hand on the sweep handle") is the mirror of the r08/r09 clip (left palm on the head, right hand on
 # the crank). With BRACE_HEAD_HAND "R" the whole brace set-up is mirrored across his sagittal plane: the brace
@@ -1096,6 +1118,10 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         fpos = bolt if kind == "bolt" else screw
         Tf = Tseat + Tturn + Tmove
         sockets = tools[tool]
+        # crowd r33: per-body set-up of the geared driver (GD_BODY)
+        GDB = GD_BODY.get(sk.bt.get("id"), {}).get(hk, {}).get(kind, {}) if tool == "prop.tool.geared_driver" else {}
+        if cr.variant_name(sk) in GDB.get("skip", ()):
+            GDB = {}
         is_brace = tool == "prop.tool.brace" and hk in BRACE_R08 and not BRACE_LEGACY["on"]
         BP = brace_params(hk, sk) if is_brace else None
         # the work stance stepped sideways (+ = his left): the brace on both lines (BRACE_R08, crowd r08),
@@ -1165,7 +1191,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                     # T-handle at about shoulder height (35 in line): hand round the bar, palm turned
                     # back and down, elbow kept down at his side (pass 7, as the brace above)
                     lh = {"p": head, "y": (-1, -0.1, -0.15), "palm": (0, 0.55, -0.8), "grip": "power",
-                          "pole": (0.6, 0.3, -1.0)}
+                          "pole": GDB.get("pole", (0.6, 0.3, -1.0))}
                 hands = {"L": lh,
                          "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "grip": "power",
                                "pole": GD_POLE.get(hk, (-0.9, 0.6, -0.3))}}
@@ -1189,9 +1215,9 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                             pelvis=(dx + 0.006 * math.sin(math.radians(phi)), dy, 0),
                             twist=2.0 * math.cos(math.radians(phi)) + BP["twist"],
                             shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
-            lx, lz = BRACE_LOOK.get(tool, (0.0, 0.0)) if hk == "h35" else (0.0, 0.0)
+            lx, lz = GDB.get("look", BRACE_LOOK.get(tool, (0.0, 0.0))) if hk == "h35" else (0.0, 0.0)
             look = F + V(lx, -0.35, 0.05 + lz) if hk == "h35" else F
-            side = BRACE_SIDE[tool] if hk == "h35" else 0.0
+            side = GDB.get("side", BRACE_SIDE[tool]) if hk == "h35" else 0.0
             return dict(hands=hands, feet=stance, look=tup(look), prop=M, contacts=contacts, side=side,
                         # the pelvis goes with the feet (the solver places it from 'pelvis', not the feet)
                         pelvis=(dx + 0.006 * math.sin(math.radians(phi)), dy, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0 + BRACE_TWIST * (dx != 0),  # left shoulder turned in over the tool head

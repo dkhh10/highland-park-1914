@@ -55,8 +55,8 @@ P_TOP, P_SOLE = 2.6, 6.0   # superellipse exponents of a section, upper and lowe
 
 # rows along the foot (incl. the two end points), points per section, shaft rings and their points
 RES = {0: dict(nt=11, nth=10, ns=3, nths=8),
-       1: dict(nt=8, nth=8, ns=2, nths=8),
-       2: dict(nt=5, nth=6, ns=2, nths=6)}
+       1: dict(nt=7, nth=7, ns=2, nths=6),
+       2: dict(nt=4, nth=5, ns=2, nths=4)}
 
 
 def _smooth(a, k):

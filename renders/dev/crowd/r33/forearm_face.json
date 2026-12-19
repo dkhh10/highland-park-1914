@@ -1,0 +1,1929 @@
+{
+ "box": {
+  "halfWidth": 0.07,
+  "z0": -0.09,
+  "z1": 0.07,
+  "front": 0.02,
+  "forearmRadius": 0.035,
+  "makehuman": true
+ },
+ "fps": 10,
+ "face": "head + (0, -0.09, 0.02) head frame (as diag_face_cover.py)",
+ "rows": {
+  "b1": {
+   "idle.stand": {
+    "forearm": 0.0
+   },
+   "walk.loop": {
+    "forearm": 0.0
+   },
+   "carry.loop": {
+    "forearm": 0.0
+   },
+   "wait.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27": {
+    "forearm": 3.8
+   },
+   "fasten.geared_driver.screw.h27": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27": {
+    "forearm": 0.0
+   },
+   "push.slide.h27": {
+    "forearm": 0.0
+   },
+   "work.generic.h27": {
+    "forearm": 0.0
+   },
+   "wait.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35": {
+    "forearm": 52.8
+   },
+   "fasten.wrench.h35": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35": {
+    "forearm": 0.0
+   },
+   "push.slide.h35": {
+    "forearm": 0.0
+   },
+   "work.generic.h35": {
+    "forearm": 0.0
+   },
+   "wait.h27.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v1": {
+    "forearm": 3.8
+   },
+   "fasten.geared_driver.screw.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v1": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v1": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v1": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v1": {
+    "forearm": 0.0
+   },
+   "wait.h35.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v1": {
+    "forearm": 88.7
+   },
+   "fasten.wrench.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v1": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v1": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v1": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v1": {
+    "forearm": 0.0
+   },
+   "wait.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v2": {
+    "forearm": 3.8
+   },
+   "fasten.geared_driver.screw.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v2": {
+    "forearm": 0.0
+   },
+   "wait.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v2": {
+    "forearm": 49.1
+   },
+   "fasten.wrench.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v2": {
+    "forearm": 0.0
+   },
+   "wait.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v3": {
+    "forearm": 0.0
+   },
+   "wait.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v3": {
+    "forearm": 45.3
+   },
+   "fasten.wrench.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v3": {
+    "forearm": 0.0
+   },
+   "wait.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v4": {
+    "forearm": 3.8
+   },
+   "fasten.geared_driver.screw.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v4": {
+    "forearm": 0.0
+   },
+   "wait.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v4": {
+    "forearm": 49.1
+   },
+   "fasten.wrench.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v4": {
+    "forearm": 0.0
+   }
+  },
+  "b2": {
+   "idle.stand": {
+    "forearm": 0.0
+   },
+   "walk.loop": {
+    "forearm": 0.0
+   },
+   "carry.loop": {
+    "forearm": 0.0
+   },
+   "wait.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27": {
+    "forearm": 11.3
+   },
+   "fasten.geared_driver.screw.h27": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27": {
+    "forearm": 0.0
+   },
+   "push.slide.h27": {
+    "forearm": 0.0
+   },
+   "work.generic.h27": {
+    "forearm": 0.0
+   },
+   "wait.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35": {
+    "forearm": 60.4
+   },
+   "fasten.geared_driver.screw.h35": {
+    "forearm": 52.8
+   },
+   "fasten.wrench.h35": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35": {
+    "forearm": 0.0
+   },
+   "push.slide.h35": {
+    "forearm": 0.0
+   },
+   "work.generic.h35": {
+    "forearm": 0.0
+   },
+   "wait.h27.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v0": {
+    "forearm": 3.8
+   },
+   "fasten.geared_driver.screw.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v0": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v0": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v0": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v0": {
+    "forearm": 0.0
+   },
+   "wait.h35.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v0": {
+    "forearm": 28.3
+   },
+   "fasten.geared_driver.screw.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v0": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v0": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v0": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v0": {
+    "forearm": 0.0
+   },
+   "wait.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v2": {
+    "forearm": 0.0
+   },
+   "wait.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v2": {
+    "forearm": 0.0
+   },
+   "wait.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v3": {
+    "forearm": 60.4
+   },
+   "fasten.geared_driver.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v3": {
+    "forearm": 0.0
+   },
+   "wait.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v3": {
+    "forearm": 0.0
+   },
+   "wait.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v4": {
+    "forearm": 7.5
+   },
+   "fasten.geared_driver.screw.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v4": {
+    "forearm": 0.0
+   },
+   "wait.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v4": {
+    "forearm": 0.0
+   }
+  },
+  "b3": {
+   "idle.stand": {
+    "forearm": 0.0
+   },
+   "walk.loop": {
+    "forearm": 0.0
+   },
+   "carry.loop": {
+    "forearm": 0.0
+   },
+   "wait.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27": {
+    "forearm": 34.0
+   },
+   "fasten.geared_driver.screw.h27": {
+    "forearm": 37.7
+   },
+   "fasten.wrench.h27": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27": {
+    "forearm": 0.0
+   },
+   "push.slide.h27": {
+    "forearm": 0.0
+   },
+   "work.generic.h27": {
+    "forearm": 0.0
+   },
+   "wait.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35": {
+    "forearm": 100.0
+   },
+   "fasten.wrench.h35": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35": {
+    "forearm": 0.0
+   },
+   "push.slide.h35": {
+    "forearm": 0.0
+   },
+   "work.generic.h35": {
+    "forearm": 0.0
+   },
+   "wait.h27.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v0": {
+    "forearm": 20.8
+   },
+   "fasten.geared_driver.screw.h27.v0": {
+    "forearm": 7.5
+   },
+   "fasten.wrench.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v0": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v0": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v0": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v0": {
+    "forearm": 0.0
+   },
+   "wait.h35.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v0": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35.v0": {
+    "forearm": 100.0
+   },
+   "fasten.wrench.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v0": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v0": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v0": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v0": {
+    "forearm": 0.0
+   },
+   "wait.h27.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v1": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h27.v1": {
+    "forearm": 94.3
+   },
+   "fasten.wrench.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v1": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v1": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v1": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v1": {
+    "forearm": 0.0
+   },
+   "wait.h35.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v1": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35.v1": {
+    "forearm": 100.0
+   },
+   "fasten.wrench.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v1": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v1": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v1": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v1": {
+    "forearm": 0.0
+   },
+   "wait.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v3": {
+    "forearm": 31.4
+   },
+   "fasten.brace.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v3": {
+    "forearm": 32.1
+   },
+   "fasten.geared_driver.screw.h27.v3": {
+    "forearm": 28.3
+   },
+   "fasten.wrench.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v3": {
+    "forearm": 0.0
+   },
+   "wait.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v3": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35.v3": {
+    "forearm": 92.5
+   },
+   "fasten.wrench.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v3": {
+    "forearm": 0.0
+   },
+   "wait.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v4": {
+    "forearm": 32.1
+   },
+   "fasten.geared_driver.screw.h27.v4": {
+    "forearm": 24.5
+   },
+   "fasten.wrench.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v4": {
+    "forearm": 0.0
+   },
+   "wait.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v4": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35.v4": {
+    "forearm": 100.0
+   },
+   "fasten.wrench.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v4": {
+    "forearm": 0.0
+   }
+  },
+  "b4": {
+   "idle.stand": {
+    "forearm": 0.0
+   },
+   "walk.loop": {
+    "forearm": 0.0
+   },
+   "carry.loop": {
+    "forearm": 0.0
+   },
+   "wait.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27": {
+    "forearm": 11.3
+   },
+   "fasten.geared_driver.screw.h27": {
+    "forearm": 5.7
+   },
+   "fasten.wrench.h27": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27": {
+    "forearm": 0.0
+   },
+   "push.slide.h27": {
+    "forearm": 0.0
+   },
+   "work.generic.h27": {
+    "forearm": 0.0
+   },
+   "wait.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35": {
+    "forearm": 64.2
+   },
+   "fasten.wrench.h35": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35": {
+    "forearm": 0.0
+   },
+   "push.slide.h35": {
+    "forearm": 0.0
+   },
+   "work.generic.h35": {
+    "forearm": 0.0
+   },
+   "wait.h27.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v1": {
+    "forearm": 86.8
+   },
+   "fasten.geared_driver.screw.h27.v1": {
+    "forearm": 86.8
+   },
+   "fasten.wrench.h27.v1": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v1": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v1": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v1": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v1": {
+    "forearm": 0.0
+   },
+   "wait.h35.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v1": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v1": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35.v1": {
+    "forearm": 100.0
+   },
+   "fasten.wrench.h35.v1": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v1": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v1": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v1": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v1": {
+    "forearm": 0.0
+   },
+   "wait.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v2": {
+    "forearm": 5.7
+   },
+   "fasten.geared_driver.screw.h27.v2": {
+    "forearm": 3.8
+   },
+   "fasten.wrench.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v2": {
+    "forearm": 0.0
+   },
+   "wait.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v2": {
+    "forearm": 62.3
+   },
+   "fasten.geared_driver.screw.h35.v2": {
+    "forearm": 47.2
+   },
+   "fasten.wrench.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v2": {
+    "forearm": 0.0
+   },
+   "wait.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v3": {
+    "forearm": 49.1
+   },
+   "fasten.geared_driver.screw.h27.v3": {
+    "forearm": 34.0
+   },
+   "fasten.wrench.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v3": {
+    "forearm": 0.0
+   },
+   "wait.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v3": {
+    "forearm": 39.6
+   },
+   "fasten.wrench.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v3": {
+    "forearm": 0.0
+   },
+   "wait.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v4": {
+    "forearm": 22.6
+   },
+   "fasten.geared_driver.screw.h27.v4": {
+    "forearm": 32.1
+   },
+   "fasten.wrench.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v4": {
+    "forearm": 0.0
+   },
+   "wait.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v4": {
+    "forearm": 58.5
+   },
+   "fasten.geared_driver.screw.h35.v4": {
+    "forearm": 47.2
+   },
+   "fasten.wrench.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v4": {
+    "forearm": 0.0
+   }
+  },
+  "b5": {
+   "idle.stand": {
+    "forearm": 0.0
+   },
+   "walk.loop": {
+    "forearm": 0.0
+   },
+   "carry.loop": {
+    "forearm": 0.0
+   },
+   "wait.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h27": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27": {
+    "forearm": 79.2
+   },
+   "fasten.geared_driver.screw.h27": {
+    "forearm": 56.6
+   },
+   "fasten.wrench.h27": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27": {
+    "forearm": 0.0
+   },
+   "push.slide.h27": {
+    "forearm": 0.0
+   },
+   "work.generic.h27": {
+    "forearm": 0.0
+   },
+   "wait.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.load.h35": {
+    "forearm": 0.0
+   },
+   "place.heavy_part.unload.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35": {
+    "forearm": 100.0
+   },
+   "fasten.geared_driver.screw.h35": {
+    "forearm": 94.3
+   },
+   "fasten.wrench.h35": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35": {
+    "forearm": 0.0
+   },
+   "push.slide.h35": {
+    "forearm": 0.0
+   },
+   "work.generic.h35": {
+    "forearm": 0.0
+   },
+   "wait.h27.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v0": {
+    "forearm": 3.8
+   },
+   "fasten.geared_driver.screw.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v0": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v0": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v0": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v0": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v0": {
+    "forearm": 0.0
+   },
+   "wait.h35.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v0": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v0": {
+    "forearm": 67.9
+   },
+   "fasten.wrench.h35.v0": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v0": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v0": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v0": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v0": {
+    "forearm": 0.0
+   },
+   "wait.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v2": {
+    "forearm": 17.0
+   },
+   "fasten.geared_driver.screw.h27.v2": {
+    "forearm": 13.2
+   },
+   "fasten.wrench.h27.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v2": {
+    "forearm": 0.0
+   },
+   "wait.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v2": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v2": {
+    "forearm": 54.7
+   },
+   "fasten.wrench.h35.v2": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v2": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v2": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v2": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v2": {
+    "forearm": 0.0
+   },
+   "wait.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v3": {
+    "forearm": 14.9
+   },
+   "fasten.brace.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v3": {
+    "forearm": 9.4
+   },
+   "fasten.geared_driver.screw.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.wrench.h27.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v3": {
+    "forearm": 0.0
+   },
+   "wait.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v3": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v3": {
+    "forearm": 50.9
+   },
+   "fasten.wrench.h35.v3": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v3": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v3": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v3": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v3": {
+    "forearm": 0.0
+   },
+   "wait.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h27.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v4": {
+    "forearm": 7.5
+   },
+   "fasten.geared_driver.screw.h27.v4": {
+    "forearm": 1.9
+   },
+   "fasten.wrench.h27.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h27.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h27.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h27.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h27.v4": {
+    "forearm": 0.0
+   },
+   "wait.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.h35.v4": {
+    "forearm": 0.0
+   },
+   "place.small_part.magnet.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.brace.screw.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v4": {
+    "forearm": 62.3
+   },
+   "fasten.wrench.h35.v4": {
+    "forearm": 0.0
+   },
+   "fasten.lockwire.h35.v4": {
+    "forearm": 0.0
+   },
+   "inspect.gauge.h35.v4": {
+    "forearm": 0.0
+   },
+   "push.slide.h35.v4": {
+    "forearm": 0.0
+   },
+   "work.generic.h35.v4": {
+    "forearm": 0.0
+   }
+  }
+ }
+}
