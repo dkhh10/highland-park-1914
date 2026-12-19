@@ -120,6 +120,11 @@ try {
   if (process.env.RT37_DIAG) await page.evaluate((x: object) => window.__hpDiag(x), JSON.parse(process.env.RT37_DIAG));
   await shot("bare_f0", { crowd: false, flow: false, flashScale: 0, haze: true, gtao: true });
   if (flashView) await shot("bare_f1", { flashScale: FS });
+  // light pass 42: extra day captures RT42_SHOTS = JSON [[name, diagSet, diagReset], ...] (flash 0)
+  if (process.env.RT42_SHOTS) for (const [nm, set, reset] of JSON.parse(process.env.RT42_SHOTS)) {
+    await shot(nm, { flashScale: 0, ...set });
+    await page.evaluate((x: object) => window.__hpDiag(x), reset);
+  }
   await shot("bare_f0_nohaze", { flashScale: 0, haze: false });
   await shot("bare_f0_nogtao", { haze: true, gtao: false });
   // light pass 34: probe specular of lightmapped surfaces off (diag specLm, ?floorterms=1): diffuse vs specular split
