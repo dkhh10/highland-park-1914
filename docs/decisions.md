@@ -8199,3 +8199,50 @@ Next: crowd (boot heel, sole and laces; the gap at the trouser hem; cap
 and lean variety from sources; the shirt-tone distribution), machinery
 (flywheel pockets, hub and rim; polygonal belt pulleys; the stacks'
 45° UV seams), then round 20 after a reboot.
+
+## D195: light pass 42 merged as diagnosis; lighting turns to the critic's tells (2026-12-19)
+
+**Merged** `light-pass42` (44916763; note `docs/research/light_pass42.md`).
+All runtime edits are behind `Lighting.diagTerms` (`?floorterms=1`); I
+read the diff. In normal builds the shader is the same as main, and
+the plates are identical (max 1 grey level). No D171 needed.
+
+Findings, measured against new corrected PTs:
+1. **Stacks:** without the per-wheel tone, the band is 0.96–0.99 of
+   the PT. The darker print since D193 is the D190 tone (mean 0.818),
+   which the old lightmap hid by over-lighting the wheels by 15–25 %.
+   The tone stays. A Fresnel check of oiled against bare iron gives
+   0.77–0.79.
+   Contrast is 0.79–0.83 of the PT. A reflection-visibility cone fixes
+   the contrast but takes 10–17 % off a correct mean, so it is
+   rejected. The height gradient (top shelf low) sits in the probe
+   field at 6–8 ft, between grid levels.
+2. **Open near floor (R111, W02):** the reflection is low because pass
+   38's table fades out at N.V 0.15–0.3. A later fade fixes R111 and
+   W02 but takes R001 and R003 to about 1.22. A sideways reflection
+   term needs new bake data: five forms built from existing data were
+   tested and rejected. Patch kept:
+   `renders/dev/light/pass42/variants/floor_table_open_fade.diff`.
+3. **Haze at "half the PT":** a measurement artefact. `cmp37` compared
+   a net runtime share with the PT's gross share. Like with like,
+   runtime in-scatter is 0.95–1.24 of the PT. Ruling: `cmp37` is fixed
+   to report gross shares, and the earlier "haze too weak" findings are
+   withdrawn.
+4. **W02 panes:** no cluster above 1.16; three tiny outliers, under
+   1 % of the glass light.
+
+**Ruling on lighting priority.** Runtime lighting is within about
+±10–20 % of our PT in every measured band, and the blind test has not
+moved in twelve rounds. The critic's tells are elsewhere:
+- crowd: tone and variety;
+- benches: density;
+- near-floor wear (D194 ruling 4).
+
+The next lighting pass therefore does:
+- (a) the foot-traffic wear term from sim worker and station positions
+  (D194 ruling 4);
+- (b) the `cmp37` gross-share fix;
+- (c) a costed design, not a build, for a reflection-visibility channel
+  in the floor-line bake. That channel unlocks the open-floor fade.
+
+The probe-level gradient at 6–8 ft is queued behind those.
