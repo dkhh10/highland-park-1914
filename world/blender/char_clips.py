@@ -707,7 +707,7 @@ def make_clips(sk, ctx):
 # ahead of its inspector, the South Bench's 0.64 m to his right (its inspector stands on the north half of the end,
 # D200), so the take differs; the rest of the cycle is the same. Times within the cycle are estimates.
 INSPECT = {"block_fwd": 0.50, "block_h": 0.128, "shelf": 2, "spot_in": 0.25, "spot_side": 0.55,
-           "T": 12.0}
+           "T": 12.0, "slide_half_ft": 7.0}
 INSPECT_GROUPS = {"inspect.piston": "north_piston_bench", "inspect.piston.right": "south_piston_bench"}
 FTM = 0.3048
 PR_R, PR_PIN, PR_BIG = 3.75 / 2 * IN, 1.9 * IN, 7.5 * IN * 0.99     # build_background P: piston radius, pin from crown, rod centres
@@ -731,9 +731,13 @@ def inspector_geometry(h):
         pls = [p for p in lay["placements"] if p["group"] == grp]
         slide = next(p for p in pls if p["asset"] == "prop.bg.work_slide_sheet")
         shelf = next(p for p in pls if p["asset"] == "prop.bg.sort_shelves")
-        # slide low end: local x = -L/2 (8 ft long, low end towards -x, rotZ 0), top of the trough floor
-        lo = _man_frame(man, slide["at"]["X"] - 4.0, slide["at"]["Y"])
-        z_slide = slide["at"]["Z"] * FTM + (0.82 + 0.015) * FTM
+        # slide low end (crowd r35b, after mach-slide/mach-blockg, D202): the 14-ft slide lies on the centre line,
+        # low end towards -x (rotZ 0), its last 0.75 ft flat on the bench top behind an end plate
+        # (docs/research/mach_slide.md); he takes the first queued assembly, against the end plate (0.12 ft inside its outer face), from the
+        # trough floor (sheet on the bench top)
+        half = INSPECT["slide_half_ft"]
+        lo = _man_frame(man, slide["at"]["X"] - half + 0.12, slide["at"]["Y"])
+        z_slide = slide["at"]["Z"] * FTM + 0.004
         # shelves (2.0 x 1.2 ft, front at local -Y, boards at 1.5/2.5/3.5/4.5 ft + 0.04 ft sheet; rotZ 90): a spot
         # just inside the front lip at the end nearest the man
         rz = math.radians(shelf["rotZ"])
@@ -756,7 +760,7 @@ def inspect_piston_clip(clips, key, geo, hk, feet, work_feet, blend_hand, C):
     crown on the block and try the rod on its pin, turn it up to read the centre marks, set it on his shelf."""
     Tc = INSPECT["T"]
     blk, sld, shf = geo["block"], geo["slide"], geo["shelf"]
-    right = sld.x < -0.2                              # South Bench: the slide ends at his right
+    right = sld.x < -0.2                              # the slide ends at his right (South Bench before D202)
     # the prop (prop.bg.wip.piston_rod, glTF frame taken as the char frame: rod up, crown down, pin along Y);
     # pin centre at local (0, R, 0), crown at z -pin_t, big end at z +rod_cc
     pin = V(0.0, PR_R, 0.0)
@@ -846,14 +850,17 @@ def inspect_piston_clip(clips, key, geo, hk, feet, work_feet, blend_hand, C):
             spec = dict(pelvis=(-0.55 * reach, -0.26 * reach, 0.0), pelvis_rot=(-12.0 * reach + 24.0 * shelf_u, 0, 0),
                         twist=-4.0 * reach + 30.0 * shelf_u)
             fyaw = -8.0 * reach
-        else:
-            offL, offR = (0.0, -0.25 * reach), (0.0, -0.15 * reach)
-            spec = dict(pelvis=(0.0, -0.21 * reach, 0.0), pelvis_rot=(24.0 * shelf_u, 0, 0), twist=30.0 * shelf_u)
+        else:                                         # the slide's end ahead (crowd r35b: both benches, D202)
+            lat = 0.8 * sld.x * reach                 # a little towards it when it is off his centre
+            offL, offR = (lat, -0.32 * reach), (lat, -0.22 * reach)
+            spec = dict(pelvis=(lat, -0.28 * reach, 0.0), pelvis_rot=(24.0 * shelf_u, 0, 0), twist=30.0 * shelf_u)
             fyaw = 0.0
-        # the shelf stands at his left, a little behind him: a half step to it
-        offL = (offL[0] + 0.12 * shelf_u, offL[1] + 0.04 * shelf_u)
-        offR = (offR[0] + 0.06 * shelf_u, offR[1] + 0.02 * shelf_u)
-        spec["pelvis"] = (spec["pelvis"][0] + 0.08 * shelf_u, spec["pelvis"][1] + 0.03 * shelf_u, 0.0)
+        # the shelf stands at his left, level with him or a little behind: a step to it, longer when it is further
+        # than an arm's sideways reach (crowd r35b: the South inspector, on the centre line, has it 1.0 m to his left)
+        far = max(0.0, shf.x - 0.45)
+        offL = (offL[0] + (0.12 + far) * shelf_u, offL[1] + 0.04 * shelf_u)
+        offR = (offR[0] + (0.06 + 0.9 * far) * shelf_u, offR[1] + 0.02 * shelf_u)
+        spec["pelvis"] = (spec["pelvis"][0] + (0.08 + 0.9 * far) * shelf_u, spec["pelvis"][1] + 0.03 * shelf_u, 0.0)
         f = feet(lead="L", stagger=0.10, offL=offL, offR=offR, yaw=fyaw)
         if t < 1.6:
             look = sld + V(0.0, 0.0, 0.60)            # eyes on the slide, head carried (not bowed over the hands)

@@ -108,8 +108,7 @@
    "fasten.brace.bolt.h35.v1": "brace head above the chin (hand 4.8 cm over it); no brace on the 35-in line (D046 item 2: no source shows one)",
    "fasten.geared_driver.bolt.h35.v3": "face: forearm 100% of frames",
    "fasten.geared_driver.screw.h35.v3": "face: forearm 92.5% of frames",
-   "fasten.brace.screw.h35.v5": "face: hand 33.1%, tool head 4.1% of frames; no brace on the 35-in line (D046 item 2: no source shows one)",
-   "inspect.piston.h35": "face: hand 2.5%, tool head 0% of frames"
+   "fasten.brace.screw.h35.v5": "face: hand 33.1%, tool head 4.1% of frames; no brace on the 35-in line (D046 item 2: no source shows one)"
   },
   "b4": {
    "fasten.brace.bolt.h35": "face: hand 23.1%, tool head 1.7% of frames; no brace on the 35-in line (D046 item 2: no source shows one)",

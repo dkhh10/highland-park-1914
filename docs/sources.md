@@ -2407,12 +2407,13 @@ plate was used to choose a pose, D082). Clips in `world/blender/char_clips.py` (
   the ready pose by 12 s. Reasoning: 12 s cycle; the order follows p.108-110; shares are guesses. Confidence: low.
 - **estimate: inspector's block.** Top 0.128 m above the bench top, centre 0.50 m ahead of the inspector (the
   block moved to this work point; the rod piece it stood on moved to the block's old place). Confidence: low.
-- **estimate: inspector's step and reach.** North Bench: up to 0.21 m in towards the slide's low end (0.90 m
-  ahead); South Bench: the slide ends 0.64 m to his right, so a side step of 0.55 m and 0.26 m in, the right hand
-  taking alone. Half a step to the shelf at his left. He reaches with straight arms before he leans (profile
-  inspect35: lean 6/14/40 deg), head carried, and holds the assembly up to read the marks 0.36 m ahead at 1.08 m,
-  below his eyes. Chosen so the hands meet the assembly within 0.02 m and no hand is before the face
-  (diag_face_cover.py) on the bodies that play the clips (b4 North, b3 South); not from a source. Confidence: low.
+- **estimate: inspector's step and reach** (crowd r35b, after D202). He takes the first queued assembly at the
+  slide's low end, 0.12 ft inside the end plate, at bench-top height: 0.92 m ahead (South) or 0.90 m ahead and
+  0.14 m right (North). He steps in up to 0.28 m and reaches with straight arms before he leans (profile inspect35:
+  lean 6/14/40 deg), head carried. He holds the assembly up to read the marks 0.36 m ahead at 1.08 m, below his
+  eyes, then steps to the shelf at his left (further for the South man, whose shelf is 0.87 m to his left). Chosen
+  so the hands meet the assembly within 0.02 m and no hand is before the face (diag_face_cover.py) on every body;
+  not from a source. Confidence: low.
 - **estimate: upright bench variant v5.** For background bench and machine men of the upright class (D196
   count, upright about 59 %): trunk lean of the clip's posture search held to 2/5/8 deg (natural/cap/hard,
   profile up35, half the body's habit lean), feet 0.08 m nearer the work (for place.small_part 0.02 m

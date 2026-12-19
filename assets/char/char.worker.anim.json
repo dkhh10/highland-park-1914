@@ -1107,7 +1107,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 29.4,
+   "maxTrunkFlex_deg_b1": 29.2,
    "flowDependent": false,
    "notes": "piston-bench inspector (S001 pp.104-110): takes the assembly off the low end of the slide (straight ahead), stands it on its crown on his block and tries the rod on the pin, turns it up to read the centre marks, sets it on his shelf; 12 s an assembly (2,400 in 8 h, p.109); background men bg.man.north_piston_bench.01"
   },
@@ -1126,9 +1126,9 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 27.6,
+   "maxTrunkFlex_deg_b1": 31.7,
    "flowDependent": false,
-   "notes": "piston-bench inspector (S001 pp.104-110): takes the assembly off the low end of the slide (at his right), stands it on its crown on his block and tries the rod on the pin, turns it up to read the centre marks, sets it on his shelf; 12 s an assembly (2,400 in 8 h, p.109); background men bg.man.south_piston_bench.01"
+   "notes": "piston-bench inspector (S001 pp.104-110): takes the assembly off the low end of the slide (straight ahead), stands it on its crown on his block and tries the rod on the pin, turns it up to read the centre marks, sets it on his shelf; 12 s an assembly (2,400 in 8 h, p.109); background men bg.man.south_piston_bench.01"
   },
   "wait.h27.v1": {
    "set": "wait",
@@ -3470,14 +3470,14 @@
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.91316,
+     -0.49182,
      -0.02404,
      -0.90868
     ],
     "bboxMax": [
-     0.5861,
-     1.78073,
-     1.03115
+     0.98164,
+     1.77684,
+     1.01316
     ],
     "fps": 15,
     "sets": {
@@ -4715,14 +4715,14 @@
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.91905,
+     -0.47888,
      -0.02399,
      -0.98738
     ],
     "bboxMax": [
-     0.53231,
-     1.88268,
-     1.03262
+     0.98097,
+     1.87728,
+     1.01464
     ],
     "fps": 15,
     "sets": {
@@ -5960,14 +5960,14 @@
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.91326,
+     -0.45187,
      -0.02229,
      -0.88027
     ],
     "bboxMax": [
-     0.63184,
-     1.70061,
-     1.0271
+     0.98066,
+     1.70026,
+     1.00912
     ],
     "fps": 15,
     "sets": {
@@ -7205,14 +7205,14 @@
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.90763,
+     -0.48578,
      -0.0212,
      -0.97159
     ],
     "bboxMax": [
-     0.58142,
-     1.81324,
-     1.02079
+     0.97814,
+     1.80924,
+     0.99913
     ],
     "fps": 15,
     "sets": {
@@ -8450,14 +8450,14 @@
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.90559,
+     -0.4638,
      -0.02359,
      -0.86564
     ],
     "bboxMax": [
-     0.52067,
+     0.97347,
      1.72104,
-     1.02731
+     1.00933
     ],
     "fps": 15,
     "sets": {
