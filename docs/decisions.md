@@ -8199,3 +8199,139 @@ Next: crowd (boot heel, sole and laces; the gap at the trouser hem; cap
 and lean variety from sources; the shirt-tone distribution), machinery
 (flywheel pockets, hub and rim; polygonal belt pulleys; the stacks'
 45° UV seams), then round 20 after a reboot.
+
+## D195: light pass 42 merged as diagnosis; lighting turns to the critic's tells (2026-12-19)
+
+**Merged** `light-pass42` (44916763; note `docs/research/light_pass42.md`).
+All runtime edits are behind `Lighting.diagTerms` (`?floorterms=1`); I
+read the diff. In normal builds the shader is the same as main, and
+the plates are identical (max 1 grey level). No D171 needed.
+
+Findings, measured against new corrected PTs:
+1. **Stacks:** without the per-wheel tone, the band is 0.96–0.99 of
+   the PT. The darker print since D193 is the D190 tone (mean 0.818),
+   which the old lightmap hid by over-lighting the wheels by 15–25 %.
+   The tone stays. A Fresnel check of oiled against bare iron gives
+   0.77–0.79.
+   Contrast is 0.79–0.83 of the PT. A reflection-visibility cone fixes
+   the contrast but takes 10–17 % off a correct mean, so it is
+   rejected. The height gradient (top shelf low) sits in the probe
+   field at 6–8 ft, between grid levels.
+2. **Open near floor (R111, W02):** the reflection is low because pass
+   38's table fades out at N.V 0.15–0.3. A later fade fixes R111 and
+   W02 but takes R001 and R003 to about 1.22. A sideways reflection
+   term needs new bake data: five forms built from existing data were
+   tested and rejected. Patch kept:
+   `renders/dev/light/pass42/variants/floor_table_open_fade.diff`.
+3. **Haze at "half the PT":** a measurement artefact. `cmp37` compared
+   a net runtime share with the PT's gross share. Like with like,
+   runtime in-scatter is 0.95–1.24 of the PT. Ruling: `cmp37` is fixed
+   to report gross shares, and the earlier "haze too weak" findings are
+   withdrawn.
+4. **W02 panes:** no cluster above 1.16; three tiny outliers, under
+   1 % of the glass light.
+
+**Ruling on lighting priority.** Runtime lighting is within about
+±10–20 % of our PT in every measured band, and the blind test has not
+moved in twelve rounds. The critic's tells are elsewhere:
+- crowd: tone and variety;
+- benches: density;
+- near-floor wear (D194 ruling 4).
+
+The next lighting pass therefore does:
+- (a) the foot-traffic wear term from sim worker and station positions
+  (D194 ruling 4);
+- (b) the `cmp37` gross-share fix;
+- (c) a costed design, not a build, for a reflection-visibility channel
+  in the floor-line bake. That channel unlocks the open-floor fade.
+
+The probe-level gradient at 6–8 ft is queued behind those.
+
+## D196: crowd headwear and posture from a non-scored count; scored-plate weights retired (2026-12-19)
+
+The historian counted headwear, cap set, posture and sleeves across 52
+non-scored S001 photographs (228 men) and S147, with the eight scored
+plates excluded before any contact sheet was built
+(`docs/research/caps_posture_count.md`). The count found that the
+current crowd weights partly derive from the **scored plates**:
+- State B `none` (bare) 0.62 came from hist_r18, where 10 of 13 bare
+  heads are on R110–R112;
+- `cap_flat_back` 0.15 rests on R001;
+- the State A weights come from R001 and R108.
+
+That is a D082 leak: inputs taken from the plates they are scored
+against. Rulings:
+1. **Headwear in both states** takes the non-scored count's shares:
+   `cap_flat` 0.45, `cap_flat_low` 0.08, `cap_flat_back` 0.02,
+   `cap_knit` 0.01, `hat_bowler` (soft felt) 0.09, `none` 0.35. Each
+   carries about ±0.10. State A uses the State B shares (no non-scored
+   1913 photograph with men exists), marked `estimate`, low confidence.
+2. **Posture by department** (upright / shallow lean / deep lean),
+   applied as distributions over the existing clip variants:
+   - benches and sub-assembly 0.50 / 0.41 / 0.08;
+   - machine shop 0.68 / 0.30 / 0.02;
+   - chassis line 0.57 / 0.27 / 0.10, with rare crouch, seated and pit
+     poses.
+
+   An elbow resting on the bench is not in the count, so it gets 0–0.01.
+   Flash exposures stop the work, so the leans are lower bounds. No man
+   moves position; clips may change in posture variant only.
+3. **Sleeves:** rolled on 0.20–0.25 of men in shirt sleeves.
+4. **State A magneto stoop.** S001 p.111 says the first magneto line was
+   built 8 inches too low, and "a stooping posture very soon tires the
+   workman". A share would be an estimate. Instead, the stoop follows
+   from geometry: if our State A magneto bench height is sourced to the
+   low line, reaching it bends the men. The crowd agent checks the bench
+   height against p.111 and reports it, without inventing a share.
+5. **Audit:** the crowd agent lists every other crowd weight whose
+   source is a scored plate (hist_r18 and earlier). Each one is
+   re-sourced from non-scored material or marked as such for a later
+   pass.
+
+Conflict logged: leaf 214's date is uncertain (the chain line started
+"June 1, 1914"). It stays counted as B?, which does not change any
+share materially.
+
+## D197: light pass 43 merged (foot-traffic wear); next lighting step (2026-12-19)
+
+**Merged** `light-pass43` (006894b6; note `docs/research/light_pass43.md`).
+
+**Foot-traffic wear (D194 ruling 4)** goes into the shared floor mask.
+Inputs:
+- the standing places of 109 men present in both states;
+- the magneto stations of A and B;
+- the line aisles.
+
+These are positions only. Three terms: standing ovals, row lanes and
+aisle walk. Every rate is `estimate`, citing S001 and S142.
+- **Worn grain** appears only on dry boards. On oil-soaked boards it had
+  turned them pale through the screen blend. check:photo caught that in
+  the first version (R004 floor_near 1.71); it is fixed.
+- **No grit**, because the floors were swept.
+- **No shader change, no re-bake.** The mask grows by 3 KB, and the bake
+  sees it only through bounce albedo. Every sidecar reports the bake
+  verified, and the bands move by ≤ 0.02. No D171 needed.
+- **What I saw:** in the W03 crop, dark trodden stains in the aisle and
+  in front of the bench; subtle, no pale artefacts.
+- **Gaps:** State B's B-only piston benches get no wear, and the chassis
+  room has no worker positions yet.
+
+**Haze measurement:** `cmp37` now reports the gross share (as the PT
+does), with the net share kept as a separate field. Gross runtime is
+within +0.07/−0.01 of the PT, which confirms D195 ruling 3.
+
+**Board contrast under grime** (the agent's question): yes, grime
+lowers the contrast between boards. A dirt film evens out wood tone
+differences. That is allowed below the soak threshold, scaled by the
+mask's grime, as an `estimate` with physical reasoning. Not tuned to
+the critic's look.
+
+**Next lighting step:** the offline prototype of the
+reflection-visibility channel (design in the note, section 3): a BVH
+ray pass at the PT pixels, about one agent day. It is built into the
+runtime only if the prototype brings R003, R001 and R112 near 1.0.
+Then the open-floor fade. Estimated cost +0.1–0.3 ms, measured by D171.
+
+Checks on main: tsc 0; vitest 1074 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
+Snapshot 94.

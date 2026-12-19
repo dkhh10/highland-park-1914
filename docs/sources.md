@@ -1926,6 +1926,53 @@ I know of no period source for drip-pan practice, bearing leak rates or floor gr
   couplings"). No source for it is held. A continuous line under the shaft is a phantom footprint of
   the kind D169 removed. Oil reaches the floor at the bearings (`perHanger` above).
 
+## Foot-traffic floor wear (light pass 43, 2026-12-19; D194 ruling 4, D195 (a))
+
+Values in `world/materials/library.json` `grimeModel.floorMask.footTraffic`; generator
+`world/blender/floor_foot.py`, called by `light_pass.py floor_mask`. **Every value is an `estimate`**, confidence
+low. No held source gives a rate, a size or a tone for foot wear. None was read from or fitted to a plate or to a QA
+note (D082). Inputs are positions only: `world/layout/background_se.json` `men` (the crowd's placements) that stand in
+both states, and the magneto stations of both layouts (`magneto_A/B.json` stations, the station rule of
+`cause_grime`). No KPI value is read.
+
+Context held (qualitative, used for the direction of each term, not for a number):
+- S001 p.23, leaf 44: "Floors in machine shop are of wood over tar rock or cinders" (a plank floor, so wear shows as
+  worn grain and dirt packed into it, not as a polished stone).
+- S001 p.185, leaf 208: in front-axle assembling "one man is a floor sweeper"; p.406 (new buildings): "the floors are
+  swept continuously". Loose grit is swept up, so grit stays low and sits where it is ground in.
+- S142 p.760: floors "cleaned with hot soda ash every Sunday". A weekly wash lifts surface films; oil and dirt in the
+  grain stay. So standing places stay darker than open floor but below the soaks (machine tools, troughs).
+- hist_r18 sec. 3.2 (R001, reading of a plate): the aisle 1 to 2 m off the line prints "lighter, greyer, less
+  contrasty" than the strip beside the line, and about equal to the men's dark wool jackets. Used only for the
+  order of tones (aisle darker than clean boards, lighter than the soaked strip), not for a value.
+
+Values:
+- `standing` (oil 0.45, wear 0.5, no grit; oval 1.1 x 0.8 ft half axes, soft 0.5 ft; centre 0.3 ft towards the
+  work from the placement point; jitter 0.15 ft; strength 0.7 to 1 per man): one man shifting his feet over about
+  2.2 x 1.6 ft. Oil sits between the bench under-soak (0.35) and the existing magneto standing oval (0.5), below the
+  machine and trough soaks (0.85 to 0.9). Worn grain below the bench strip (0.6) and the line aisle (0.9). The
+  runtime draws worn grain along the boards (`floorMask.strands`).
+- `wearDryUntil` 0.55: worn grain (G) is scaled by 1 - oil / 0.55, so it shows on dry boards only. On boards already
+  oiled towards the soak threshold (0.55, `mat.env.wood_plank` floorTerms.soak.from) abraded fibres stay wetted and
+  dark. Found in this pass: unscaled, the runtime's wear lightening (a screen blend) on a soaked board raised its
+  albedo by up to 70 % (check:photo point R004 floor_near, a 1914 station's oval inside the line's oil band), the
+  opposite of what foot wear does to an oiled floor.
+- No loose grit in the new terms: the floors were swept (S001 p.185, p.406), and dry grit reads paler than oiled
+  boards (`litter.gritDry`), so it would print as pale crumbs on the walked places. A first version with grit (0.3 at
+  the feet, 0.15 in the aisles) was dropped for that reason.
+- `rowLane` (oil 0.2, wear 0.35; 1.8 ft behind a row of men, half width 0.9 ft, soft 0.8 ft; neighbours of one
+  group, facing and row within 9 ft): the walk behind men at a bench, to the next place, the bins or out of the row.
+- `aisleWalk` (oil 0.22, soft 1 ft): dirt trodden into the worn aisles along the magneto lines (light pass 20's
+  aisle band, both states), walked by the line's men and by the men who fill its troughs (S001 p.272: work moved
+  "by a laborer to the next workman" before the slides). The aisle's worn grain (0.9) is unchanged.
+- State: one mask serves both states. As the mask already does, the magneto stations of both layouts are drawn (the
+  line was rebuilt in place, S001 p.109), and background men of one state only (21 of 130) are skipped, as
+  `standing()` skips one-state background placements. A one-state bench therefore shows no foot wear in either state.
+- Not modelled: a gloss change. `floorMask.wearRoughness` and `oilRoughness` stay 0 (light pass 22: swept, not mopped;
+  grit scuffs rather than burnishes).
+- Not modelled: the John R chassis floor (`johnr_fa`). Its layout (`chassis_B.json`) carries no worker or station
+  positions; the men walk with the moving chassis, which its existing aisle-lane term covers.
+
 ## Floor reflection occlusion under the line (light pass 41, 2026-12-19)
 
 No new number. The runtime's floor reflection inside the floor-line rect is scaled by the floor-line atlas's baked
@@ -2038,6 +2085,34 @@ factory source.
   light employed, its nearness to the subject, the form it takes, and the general tone of the
   surroundings"; main light "as high up as possible", about 45 degrees; a large room or hall: two
   lamps, the lesser opposite "for the purpose of lightening shadows". No dose rule. Confidence: high.
+
+## Added by historian (headwear and working posture count, 2026-12-19; QA round 19, D194)
+
+- **S001 / S147 addition (headwear, cap set, working posture and sleeves of working men, whole
+  photographs, historian hist-caps).** Method as the r34 shirt-tone count: by eye on the S001 page
+  images (970 x 1452 px, cropped, contrast-stretched, enlarged 1.3-1.6x), working floors only, no
+  man matched to any view; the eight scored plates (S001 leaves 40, 128, 130, 132, 133; NARA
+  1633486) not opened. 52 S001 photographs on 43 leaves (pp.6-275), 228 men; S147 p.17, 7 men,
+  apart. Per-photograph table: `docs/research/caps_posture_count.md`.
+  - Headwear, 140 heads read: flat cap 76 (54 %), bare 49 (35 %), soft felt hat 12 (9 %), bowler
+    1, straw boater 1, close skullcap 1. Spring-1914 core (43 photographs, 111 heads): 59 / 31 /
+    10 / 1 %. Cap panels (eight against six) not resolvable on any plate.
+  - Cap set, 71 caps read: level 60 (85 %), pulled down 11 (15 %), pushed back 0, peak turned 0.
+  - Posture, 213 men read: upright 126 (59 %), shallow forward lean 71 (33 %), deep lean 13
+    (6 %), elbow on bench 0, crouch 1, seated 1, in pit 1. Benches and sub-assembly lines 52 /
+    42 / 7 %; machine shop 70 / 28 / 2 %; chassis line 58 / 27 / 10 %.
+  - Sleeves, 73 read: down 57 (78 %), rolled 16 (22 %).
+  - Dates: leaf 27 caption "February, 1914" (page image); pp.273-275 text "at the date of this
+    writing, October 6, 1914" (page image; post-B); leaf 214 front-axle chain line after "June 1,
+    1914" (OCR only). No non-scored photograph with men of 1913 found locally (American Machinist
+    S143 p.442 and S144 p.314 page images show no men).
+  - Confidence: order of headwear classes medium, each share low-medium (about plus or minus 10
+    points; 39 % of heads unreadable); cap set low-medium; posture order medium, each share low
+    (flash exposures stop the work, so upright is an upper bound); sleeves low; State A none.
+  - Conflict: the current State B headwear weights in `world/blender/char_style.py`
+    (`none` 0.62) were set from the scored plates (hist_r18 section 2); this count gives bare
+    31-35 %. Logged for the chief architect in the research note, section 7.
+  - Rights: S001 and S147 US public domain (recorded above); no image added to the repository.
 
 ## Not yet consulted (would settle open questions)
 
