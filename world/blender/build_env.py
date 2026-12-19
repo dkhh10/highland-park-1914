@@ -333,9 +333,15 @@ class MB:
         self.v = []
         self.f = []  # (indices, material name)
 
-    def face(self, pts, mat):
+    def face(self, pts, mat, uv=None):
+        """uv (optional, mach-detail): one (u, v) per point in metres, written to UV0 in place of the box
+        projection (to_object); e.g. a cylindrical unwrap of a rim, which the box projection seams at 45 deg."""
         i0 = len(self.v)
         self.v.extend(Vector(p) for p in pts)
+        if uv is not None:
+            if not hasattr(self, "fuv"):
+                self.fuv = {}
+            self.fuv[len(self.f)] = [tuple(t) for t in uv]
         self.f.append((list(range(i0, i0 + len(pts))), mat))
 
     def box(self, x0, x1, y0, y1, z0, z1, mat, top=None, skip=()):
@@ -428,12 +434,16 @@ def to_object(mb, name, mats):
     names = list(dict.fromkeys(m for _, m in mb.f))
     for nm in names:
         me.materials.append(mats[nm])
-    for ix, m in mb.f:
+    fuv = getattr(mb, "fuv", None) or {}
+    fuv_faces = []   # (bmesh face, uv per loop) for faces built with explicit UV0 (MB.face uv=)
+    for fi, (ix, m) in enumerate(mb.f):
         try:
             f = bm.faces.new([verts[i] for i in ix])
         except ValueError:
             continue
         f.material_index = names.index(m)
+        if fi in fuv:
+            fuv_faces.append((f, fuv[fi]))
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     # welding can leave zero-area faces where two builder faces collapsed onto each other
     bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges)
@@ -451,6 +461,10 @@ def to_object(mb, name, mats):
                 lp[uv0].uv = (co.x * (-1 if n.y > 0 else 1), co.z)
             else:
                 lp[uv0].uv = (co.x, co.y * (1 if n.z > 0 else -1))
+    for f, uvs in fuv_faces:   # mach-detail: explicit UV0 (welding keeps each face's loop order)
+        if f.is_valid and len(f.loops) == len(uvs):
+            for lp, t in zip(f.loops, uvs):
+                lp[uv0].uv = t
     bm.loops.layers.uv.new("Lightmap")
     bm.to_mesh(me)
     bm.free()
@@ -1841,8 +1855,10 @@ def _cw(a, s, u):
     return s.cross(u).dot(a) < 0
 
 
-def tube(mb, p0, p1, ro, ri, n, mat):
-    """Closed annular tube (pulley rim, band): outer and inner walls and two annulus ends."""
+def tube(mb, p0, p1, ro, ri, n, mat, cyl_uv=False):
+    """Closed annular tube (pulley rim, band): outer and inner walls and two annulus ends.
+    cyl_uv (mach-detail): the two walls get a cylindrical UV0 (u = arc length, v = along the axis, metres) in
+    place of the box projection, which seams the walls where their normals pass 45 deg."""
     a, s, u, L = _frame(p0, p1)
     P0, P1 = Vector(p0), Vector(p1)
     flip = _cw(a, s, u)
@@ -1850,10 +1866,15 @@ def tube(mb, p0, p1, ro, ri, n, mat):
     o0, o1, i0, i1 = ring(P0, ro), ring(P1, ro), ring(P0, ri), ring(P1, ri)
     for k in range(n):
         j = (k + 1) % n
+        uo = ui = None
+        if cyl_uv:
+            t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            uo = [(t0 * ro * FT, 0.0), (t1 * ro * FT, 0.0), (t1 * ro * FT, L * FT), (t0 * ro * FT, L * FT)]
+            ui = [(t0 * ri * FT, 0.0), (t1 * ri * FT, 0.0), (t1 * ri * FT, L * FT), (t0 * ri * FT, L * FT)]
         q = [o0[k], o0[j], o1[j], o1[k]]
-        mb.face(q[::-1] if flip else q, mat)                       # outer wall
+        mb.face(q[::-1] if flip else q, mat, uv=(uo[::-1] if flip else uo) if uo else None)   # outer wall
         q = [i0[k], i0[j], i1[j], i1[k]]
-        mb.face(q if flip else q[::-1], mat)                       # inner wall (faces the axis)
+        mb.face(q if flip else q[::-1], mat, uv=(ui if flip else ui[::-1]) if ui else None)    # inner wall (faces the axis)
         q = [o0[k], i0[k], i0[j], o0[j]]
         mb.face(q[::-1] if flip else q, mat)                       # end at p0
         q = [o1[k], o1[j], i1[j], i1[k]]
@@ -2282,13 +2303,16 @@ def pulley(lod, d_in):
     mb = MB()
     R = d_in / 24.0
     face = 0.35 if d_in <= 24 else 0.45
-    n = {0: 20, 1: 12, 2: 8}[lod]
+    # mach-detail (QA round 19: "overhead belt pulleys read as polygons", W04, W06, W10, R004): rim sides 20 / 12 -> 32 /
+    # 20 at lod0 / lod1 (env sets draw lod0 to 18 m and lod1 to 45 m on the high tier, the background layer lod1 up),
+    # shaded smooth (SMOOTH_PULLEY_ASSETS), cylindrical UV0 on the rim. lod2 (beyond 45 m) unchanged.
+    n = {0: 32, 1: 20, 2: 8}[lod]
     I = "mat.mach.iron_cast"
     c = Vector((0, 0, SHAFT_Z))
     if lod == 2:
         cyl_axis(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, n, I)
         return mb
-    tube(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, R - 0.06, n, I)  # rim
+    tube(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, R - 0.06, n, I, cyl_uv=True)  # rim
     cyl_axis(mb, c - Vector((0.2, 0, 0)), c + Vector((0.2, 0, 0)), 0.2, 8 if lod == 0 else 6, I)  # hub
     ns = 6 if lod == 0 else 4
     for k in range(ns):
@@ -2328,11 +2352,13 @@ def belt_drop(lod):
 
 def spoked_pulley(mb, c, R, face, lod, n0=14, spokes=4, mat="mat.mach.iron_cast"):
     """Spoked pulley with axis along local X centred at c (closed parts)."""
-    n = {0: n0, 1: max(8, n0 // 2), 2: 6}[lod]
+    # mach-detail: lod0 / lod1 sides max(24, n0) / max(12, n0 // 2) (were n0 / max(8, n0 // 2): 14 / 8 for the 14-in
+    # line-shaft pulleys and the countershafts' tight-and-loose pair), shaded smooth, cylindrical UV0 on the rim
+    n = {0: max(24, n0), 1: max(12, n0 // 2), 2: 6}[lod]
     if lod == 2:
         cyl_axis(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, n, mat)
         return
-    tube(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, R - 0.04, n, mat)
+    tube(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, R - 0.04, n, mat, cyl_uv=True)
     hub = min(0.15, R * 0.35)
     cyl_axis(mb, c - Vector((0.12, 0, 0)), c + Vector((0.12, 0, 0)), hub, 6, mat)
     if lod == 0:
@@ -2952,6 +2978,13 @@ def winding_selftest():
 # the band's 179 interior canvas edges at lod0 are folded by more than 40 deg (up to 125), so they
 # stayed hard and the runtime kept flat normals.
 SMOOTH_CANVAS_ASSETS = {"env.shop.tarpaulin_band"}
+# mach-detail (QA round 19, D194: the overhead belt pulleys read as polygons): the line-shaft pulleys and the
+# countershafts (their tight-and-loose pair and cone) shade smooth across edges under 50 deg (rims of 32 / 20 / 8 and
+# 24 / 12 sides, hubs of 8 / 6, cones of 12 / 8); the 90 deg rim ends, spokes, hangers and belts stay hard. Set after
+# the UV2 layout, as smooth_canvas (lightmap_pack reads geometric face normals only).
+SMOOTH_PULLEY_ASSETS = {"mach.shafting.pulley.d14", "mach.shafting.pulley.d24", "mach.shafting.pulley.d36",
+                        "mach.shafting.countershaft"}
+SMOOTH_PULLEY_DEG = 50.0
 
 
 def smooth_canvas(ob):
@@ -3002,6 +3035,9 @@ def build_assets(mats):
                 lightmap_transfer(lod_meshes[(aid, 0)], ob)
             if aid in SMOOTH_CANVAS_ASSETS:
                 smooth_canvas(ob)
+            if aid in SMOOTH_PULLEY_ASSETS:
+                ob.data.shade_smooth()
+                ob.data.set_sharp_from_angle(angle=math.radians(SMOOTH_PULLEY_DEG))
         for nm, p in SOCKETS.get(aid, lambda: [])():
             e = bpy.data.objects.new(f"{aid}_socket_{nm}", None)
             e.location = Vector(p) * FT
