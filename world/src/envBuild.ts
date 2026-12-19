@@ -169,6 +169,11 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
       mesh.matrix.copy(p.local);
       mesh.receiveShadow = true;
       mesh.castShadow = false; // floor and far walls: nothing for the near-field key light to cast
+      // fe-margin (D191): the floor slabs are drawn after the other opaque objects. three sorts opaque draws by
+      // object origin, so the shell (origin in the room) came first and its heaviest shader was run on every floor
+      // pixel later hidden by machines, benches and men. Drawn last, depth testing skips those pixels. Nothing in
+      // the room lies under the floor, so the image is the same (see SHELL_FLOOR_LAST).
+      if (SHELL_FLOOR_LAST.test(p.material.name)) mesh.renderOrder = 1;
       parent.add(mesh);
       shell.push(mesh);
     }
@@ -181,6 +186,13 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
   setState("B");
   return { sets, shell, bounds, instances: n, stateSets, setState };
 }
+
+/**
+ * fe-margin (D191): shell pieces drawn after the other opaque objects (renderOrder 1): the floor slabs (plank and
+ * block floor). Only draw order changes; a fragment the floor still shows is shaded as before. Transparent objects
+ * are a separate, later list in three, so they are unaffected.
+ */
+export const SHELL_FLOOR_LAST = /^mat\.env\.wood_(plank|block)$/;
 
 export interface DressingResult {
   /** Culled sets by state tag ("AB" always drawn, "A" and "B" with their state). */
