@@ -8467,3 +8467,106 @@ men, and any such man needs a source of his own.
 
 Implementation goes to the environment builder: layout, benches,
 re-bake. The crowd checks follow (who-check, reach, men-work).
+
+## D200: piston benches merged; fe-crowd held for a WebGL2 fault; D171 gate at load 5 (2026-12-19)
+
+Main 91acf030 = 7f7714fe + `env-pistonbench` (e7e0c72a), applying D199
+(`docs/research/env_pistonbench.md`).
+
+**What changed:**
+- **Two benches in both states.** South Bench at X 552.46, Y 131.5;
+  North Bench at X 572.31, Y 143; neither moved.
+- **State A:** 14 men per bench, 7 a side at about 24 in (estimate),
+  28 in all, as S001 p.106 gives.
+- **State B:** vises 2.5, 7.5 and 12.5 ft from the west end, an
+  inspector per bench with four shelves, a block and a jig. 13 men,
+  not S001's 14: one South assembler would stand 1.45 ft from the R111
+  camera, under the 2-ft clearance, so he is not placed. Accepted, and
+  documented in the note.
+- **South inspector position:** the north half of the west end, shelves
+  north of the bench line. Taken from S001's caption text "inspector at
+  the left front", "shelves at the left", read against the caption's
+  own statement that the view looks east along the bench. D199 ruling 5
+  allows this. The agent's first position was rejected because it
+  contradicted the caption, not to fit the plate.
+- **Surplus:** 25 men on 5 benches (20 in both states, 5 in State B
+  only) had no source as piston benches, and no source gives a crew,
+  count and place for other bench work there (S001 pp.115–116, S106
+  p.20, `architecture.md`, `plant.json`). All are removed with their
+  loads and dressing. The floor stays empty (`vacate()`), so the
+  generator does not refill it with machines.
+- **Who-check:** men in view fall in the B views, R110 57 → 40,
+  R111 44 → 35, R002 61 → 44, R004 61 → 54. They rise in the A views,
+  R108 46 → 53 and W03 57 → 63. R001 and R003 are unchanged. The fewer
+  heads in R110–R112 than in the photographs are accepted (D199,
+  guardrail 7).
+- **Bake:** floor, bg, probes and line parts re-baked. 57 of 57 input
+  hashes match (the 54 plus 3 new bg assets).
+- **`light_pass.py`:** the bg bake now runs once per state tag. The
+  other tag is hidden, AB placements are visible as occluders in both
+  runs and baked with the last tag, margin 0, and the results add. I
+  reviewed the diff; it replaces the old assert for at most one tag.
+
+**D171:** load gate 5.0 (ruling below); 4 rounds per order; N = M
+control.
+
+| Run | Pair | Fwd | Rev |
+|---|---|---|---|
+| Piston benches | P − M | −0.37 | −0.45 |
+| Piston benches | N − M | −0.03 | −0.12 |
+| Join-45 | J − M | −0.18 | −0.33 |
+| Join-45 | N − M | −0.04 | −0.27 |
+
+- **Piston benches:** a gain of about **0.35 ms**. Draw calls and
+  triangles fall in the B views (R110: 565 → 510 draws, −16 %
+  triangles). PASS.
+- **Join-45** (fe-crowd + light 44 grime): about level with the control.
+  Its first run is void: an environment re-bake started during it (load
+  about 100). The script gates only at the start, and the lead's own
+  start gate did not hold Blender off afterwards.
+
+**Rulings:**
+1. **D171 load gate:** Spotlight (`corespotlightd`) and `mediaanalysisd`
+   held the 1-min load at 4.4–5.8 for hours. They are Dennis's system
+   processes and are not stopped. The paired design with an N = M
+   control absorbs a steady background load, so the start gate may be
+   load < 5.0, held for 2 minutes, while that load is steady. A run
+   during a Blender bake or another browser job is void.
+2. **Lock file:** `build/d171/LOCK` (git-ignored) exists while the lead
+   measures. Agents do no browser, GPU or Blender work while it exists.
+3. **fe-crowd is held.** On the WebGL2 fallback, R110 renders 10.2/255
+   darker over 99 % of the frame, reproducibly; main against main
+   differs by at most 2. The photo-fit values differ while exposure does
+   not. fe-crowd's own report had filed one such render as an outlier.
+   A frontend agent is finding the cause. fe-crowd and light 44's grime
+   flattening (joined with it) merge only after the fix. Grime may merge
+   alone if the fix takes long.
+4. **fe-near:** its "solid" near material (no alpha discard) changes
+   near-man edges by up to 33 levels in R001. It is visible, so it is
+   rejected (D137). The triangle reordering (ACMR 1.08 → 0.74 offline)
+   is within noise on plates and waits for a timing split once fe-crowd
+   is fixed. No quiet window opened for it in 4.5 h.
+5. **Holdout incident:** during the piston-bench pass, a grep over
+   `docs/research/*.md` by the environment builder printed lines from
+   the builder-barred `docs/research/d001_evidence.md`
+   (transmission-cover figures). The agent reports it used none of it
+   and excluded the file afterwards. The file holds no chassis KPI
+   target and is not `eval_private/`. Logged for Dennis. Agent briefs
+   now say to exclude barred files from any grep over
+   `docs/research/`.
+
+**Queued from this pass:**
+- **Lighting:** foot-traffic wear per state; every piston crew is now
+  single-state, so the wear round the benches is gone.
+- **Lighting:** make the floor mask a hashed bake input (D198).
+- **Lighting:** re-bake the shell and instance atlases after the bench
+  removal.
+- **Machinery:** the work-slide to the p.104 drawing: about 14 ft, 18 in
+  high at the east end, on the centre line. It is 8 ft with a 2-in fall
+  now.
+- **Crowd:** an inspector clip; both inspectors use `work.generic.h35`.
+- **Environment:** two drop cords at X 609 hang over empty floor.
+
+Checks on main: tsc 0; vitest 1086 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
+Snapshot 96.
