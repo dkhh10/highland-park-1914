@@ -307,9 +307,27 @@ const PB = {
   // the seventh vise near the inspector's end (p.104 drawing: a fourth vise in one row by the block G); the pin-holding
   // jig of operation 4 (p.108). Which long side: estimate (the south one, clear of the finished-assembly tote)
   jigX: -6.3, jigSide: -1,
-  // the inspector's block G at the low end of the slide (p.104 drawing), on the slide's line (section 12: 0.5 ft south
-  // of the centre line); 0.55 ft beyond the piece at the inspector's hands
-  blockX: -5.8, slideY: -0.5,
+  // the inspector's block G at the low end of the slide (p.104 drawing), 0.5 ft south of the centre line, where the
+  // slide of machinery pass 12 ran; 0.55 ft beyond the piece at the inspector's hands. The drawing has G on the centre
+  // line about 0.37 ft from the bench end (bench-local X -6.6); not moved by machinery pass mach-slide: on the centre
+  // line it would stand in the North Bench's tote of finished assemblies (section 12). Kept as placed (D200 layout).
+  blockX: -5.8, blockY: -0.5,
+  // machinery pass mach-slide: the work-slide (prop.bg.work_slide_sheet, 14 ft, origin at its middle) on the bench centre
+  // line, its high end overhanging the east end by 18 in and its low end 1.5 ft inside the inspector's (west) end, as
+  // S001's p.104 drawing dimensions it ("14'-0"" and "18""; docs/research/mach_slide.md): middle at local X +1.5
+  slideX: 1.5, slideY: 0,
+};
+/**
+ * Machinery pass mach-slide: the slide's underside over the bench top (ft) at bench-local x, as world/blender/
+ * build_background.py SLIDE14 builds it (14 ft; 1.5 ft over the top at the high end, 1.5 ft beyond the east end; flat on
+ * the top for its last 0.75 ft at the west end); null off the slide's length. Its half width across the bench is
+ * SLIDE_HALF_W (8 in wide).
+ */
+const SLIDE_HALF_W = 4 / 12;
+const slideUnderside = (x: number): number | null => {
+  const u = x - PB.slideX;   // slide-local
+  if (u < -7 || u > 7) return null;
+  return Math.max(0, ((u - (-7 + 0.75)) * 1.5) / (7 - (-7 + 0.75)));
 };
 const PB_WHY = 'S001 pp.104-110 (leaves 127-133, page images): two piston-and-rod benches, a south and a north bench, did the whole piston-and-rod job ("14 men to each bench, 2 benches, 28 men in all", p.106; "14 men ... than 28 men did before", p.110). Old style (p.106): "each bench had 7 piston-holding special vises on each side, with no inspector, and no inclined work-slide over the bench" and each man did the entire job. New style (p.108): "Bench provided with slide, 3 men on each side of bench and inspector at one end"; "The vises are 60 inches apart" (p.109); the p.104 drawing: bench 14 ft 0 in x 4 ft 0 in, vises at 18 in, 5 ft 0 in and 5 ft 0 in from the high end and 2 ft 6 in to the inspector\'s end, the inspector\'s block G and the inspector beyond that end. State A takes the old style and State B the new (D199 ruling 3; conflict P1: the change came between about December 1913 and April 1914, confidence medium). Old-style pitch about 24 in: estimate. Inspector\'s end west: S001 p.105 caption text (D199 ruling 5).';
 const gVise: Group = { id: 'piston_vises', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'AB', what: 'the piston-holding vises of the two piston-and-rod benches: in State A 7 on each long side (old style), in State B 3 on each side at 2.5, 7.5 and 12.5 ft from the inspector\'s (west) end and the inspector\'s pin-holding jig by the block at that end (new style)', why: `${PB_WHY} Vise form as the bench vise of prop.bg.bench_flat. Estimate, low.` };
@@ -393,7 +411,7 @@ groups.push(gSouthB);
   }
   const sh = place(gSouthB, 'prop.bg.sort_shelves', W - 1.6, Y + 3.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.106), north of the bench line ("at the left", S001 p.105 caption text)' });
   if (sh) obstacles.push({ ...fp(sh.asset, sh.at.X, sh.at.Y, sh.rotZ, 0), tag: sh.id });
-  place(gSouthB, BLOCK_ASSET, X + PB.blockX, Y + PB.slideY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
+  place(gSouthB, BLOCK_ASSET, X + PB.blockX, Y + PB.blockY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
 }
 
 const gMotor: Group = { id: 'motor_bench', photo: ['R113', 'R114', 'R115'], confidence: 'low', state: 'AB', what: 'motor benches with cylinder blocks further south (motor assembly)', why: 'R113-R115: men at flat-top or pipe-frame benches with cylinder blocks in a row. Position estimated (row Y 111.5, west of the R006 elevator); photographs are May 1914, the same bench work assumed for Sept 1913 (low).' };
@@ -766,7 +784,15 @@ const halfExt = (asset: string, rotZ: number) => {
       // two lanes along the bench, each item a little off its lane; neighbours across the lanes may touch
       const ly = Math.max(-BAND + e.hy, Math.min(BAND - e.hy, lane * 0.62 + (h(k, 8) - 0.5) * 0.3));
       n++;
-      place(g, asset, b.at.X + lx - e.cx, b.at.Y + ly - e.cy, rotZ, BENCH_TOP, { check: false, note: `on ${b.id}, load ${n} (seeded)` });
+      // machinery pass mach-slide: a load under the State B work-slide (plan box within 0.05 ft of the slide's, and its
+      // top less than 0.1 ft under the slide's underside anywhere over it) is drawn in State A only (no slide there,
+      // S001 p.106) if it belongs to both states, and not at all if it is a State B load; the walk goes on as before,
+      // so the State A top is unchanged
+      const bx = fp(asset, lx - e.cx, ly - e.cy, rotZ, 0);
+      const zs = [bx.x0, bx.x1].map((xx) => slideUnderside(Math.max(PB.slideX - 7, Math.min(PB.slideX + 7, xx))) ?? Infinity);
+      const top = (man.get(asset)?.height_ft as number | undefined) ?? man.get(asset).bbox_m.max[1] / 0.3048;
+      const underSlide = bx.x1 > PB.slideX - 7 - 0.05 && bx.x0 < PB.slideX + 7 + 0.05 && bx.y1 > PB.slideY - SLIDE_HALF_W - 0.05 && bx.y0 < PB.slideY + SLIDE_HALF_W + 0.05 && top > Math.min(...zs) - 0.1;
+      if (!(underSlide && g === gLoad)) place(g, asset, b.at.X + lx - e.cx, b.at.Y + ly - e.cy, rotZ, BENCH_TOP, { check: false, note: `on ${b.id}, load ${n} (seeded)${underSlide ? '; State A only (under the State B work-slide)' : ''}`, ...(underSlide ? { state: 'A' as State } : {}) });
       x = lx + e.hx + (h(k, 9) * 0.5 - 0.05);
     }
     }
@@ -1102,8 +1128,8 @@ groups.push(gStockB);
 // S001 pp.105-109 (new style: "Bench provided with slide, 3 men on each side of bench and inspector at one end"; the
 // inspector "places the assemblies on one or another of four shelves, according to center marks on the piston head"):
 // the inspector at its west end facing the bench with an assembly at his hands, the four shelves behind him at the
-// end (R112: shelf edge at about 4.5 ft, far left), the work-slide lengthwise over the bench (R112: level about
-// 0.7-0.9 ft above the top, 0.5 ft south of the centre line), a tote of finished assemblies and a lying pile at the
+// end (R112: shelf edge at about 4.5 ft, far left), the work-slide lengthwise over the bench (since machinery pass
+// mach-slide as S001's p.104 drawing gives it: 14 ft on the centre line; see section 1b PB.slideX), a tote of finished assemblies and a lying pile at the
 // near (west) end where R112 shows the top piled high, and the disc reflector R112 shows at its top centre, hung low
 // over the bench. The three men on each side come from section 7a2. Last section, own group and ids: nothing earlier
 // moves. Positions from the plate readings in the camera files; sizes estimates; illustrative, confidence low.
@@ -1112,7 +1138,7 @@ groups.push(gStockB);
 // The baked prop.bg.work_slide (machined-steel trough, "worn bright", no source) is no longer placed; its bake entries
 // stay in the record unused (the runtime matches a bake entry by id and asset, so these two are probe-lit).
 const SLIDE_ASSET = 'prop.bg.work_slide_sheet';
-const gNorthB: Group = { id: 'north_piston_bench', photo: ['R111', 'R112'], confidence: 'low', state: 'B', what: 'the inspector\'s end of the North Bench (S001 p.107) in State B: the inspector beyond the west end facing the bench with an assembly at his hands, his four sorting shelves, his block at the low end of the work-slide, the work-slide along the bench, finished assemblies at the west end, a disc reflector hung low over the bench (bench and its crew: far_piston_bench_north; vises: piston_vises)', why: `${PB_WHY} S001 p.106: "After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head"; p.108: the inspector "places piston in pin-holding jig"; p.110: work-slides are "usually inclined sheet-iron troughs". Caption text of S001 p.107 (D199 ruling 5): "inspector at the left front", "four assembling shelves at the left". Plate features read by machinery pass 12 for the dressing only (no count or man\'s place): shelf edge about 4.5 ft, slide level 0.7-0.9 ft above the top, a disc reflector about 7.1 ft over the bench. Sizes and exact places are estimates; illustrative, confidence low.` };
+const gNorthB: Group = { id: 'north_piston_bench', photo: ['R111', 'R112'], confidence: 'low', state: 'B', what: 'the inspector\'s end of the North Bench (S001 p.107) in State B: the inspector beyond the west end facing the bench with an assembly at his hands, his four sorting shelves, his block at the low end of the work-slide, the work-slide along the bench, finished assemblies at the west end, a disc reflector hung low over the bench (bench and its crew: far_piston_bench_north; vises: piston_vises)', why: `${PB_WHY} S001 p.106: "After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head"; p.108: the inspector "places piston in pin-holding jig"; p.110: work-slides are "usually inclined sheet-iron troughs". Caption text of S001 p.107 (D199 ruling 5): "inspector at the left front", "four assembling shelves at the left". Plate features read by machinery pass 12 for the dressing only (no count or man\'s place): shelf edge about 4.5 ft, a disc reflector about 7.1 ft over the bench. The work-slide follows S001\'s p.104 drawing since machinery pass mach-slide (14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end; docs/research/mach_slide.md), no longer the plate reading of pass 12. Sizes and exact places are estimates; illustrative, confidence low.` };
 groups.push(gNorthB);
 {
   const nb = farPl.find((p) => p.id.startsWith(`${FAR_PREFIX}far_piston_bench_north.`) && p.asset === PB_ASSET && Math.abs(p.at.X - mid(570)) < 0.01);
@@ -1127,13 +1153,13 @@ groups.push(gNorthB);
   }
   // the four shelves behind him at the end, front (local -Y) turned to the bench (rotZ 90: front faces +X)
   place(gNorthB, 'prop.bg.sort_shelves', W - 1.6, nb.at.Y + 1.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.105); clear of the column at (562.38, 141.5) by 0.1 ft and of the bench end by 1.0 ft' });
-  // the work-slide along the bench, 0.5 ft south of the centre line, from 1.7 ft inside the west end
-  place(gNorthB, SLIDE_ASSET, W + 1.7 + 4.0, nb.at.Y - 0.5, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.105, 108); lower end at the inspector\'s (west) end' });
+  // the work-slide on the bench centre line (machinery pass mach-slide: S001 p.104 drawing, section 1b PB.slideX)
+  place(gNorthB, SLIDE_ASSET, nb.at.X + PB.slideX, nb.at.Y + PB.slideY, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.104, 108): 14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end, low end at the inspector\'s (west) end' });
   // the west end piled high (R112 x 20-60 %, y 50-87 %): a tote of finished assemblies across the end, north of the slide
   // (section 8 starts this bench's seeded loads 1.5 ft further east, so the end is left to the inspector and the tote)
   place(gNorthB, 'prop.bg.tote_assemblies', W + 0.72, nb.at.Y + 1.05, 90 + 6, BENCH_TOP, { check: false, note: 'finished assemblies at the inspector\'s end (R112 near end)' });
   // env-pistonbench (D199): the inspector's block G at the low end of the slide (S001 p.104 drawing), as at the South Bench
-  place(gNorthB, BLOCK_ASSET, nb.at.X + PB.blockX, nb.at.Y + PB.slideY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
+  place(gNorthB, BLOCK_ASSET, nb.at.X + PB.blockX, nb.at.Y + PB.blockY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
   // the disc reflector over the bench (R112 top centre): the pendant dome lowered by 0.87 ft (its rim from 7.97 to 7.1 ft)
   place(gNorthB, 'env.shop.lamp_pendant', 568.5, 144.9, 0, -0.87, { check: false, note: 'disc reflector of R112 (x 29-42 %, y 1-5 %): about 10 ft from the R112 camera at about 7.1 ft; drawn unlit (background layer)' });
 }
@@ -1144,7 +1170,7 @@ groups.push(gNorthB);
 {
   const sb = placements.find((p) => p.group === 'piston_bench' && p.asset === PB_ASSET && Math.abs(p.at.X - mid(550)) < 0.01 && p.at.Y === 131.5);
   if (!sb) throw new Error('section 12b: the south bench (piston_bench, X mid(550), Y 131.5) is missing');
-  place(gSouthB, SLIDE_ASSET, sb.at.X - 7 + 1.7 + 4.0, sb.at.Y - 0.5, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.105, 108); lower end at the inspector\'s (west) end' });
+  place(gSouthB, SLIDE_ASSET, sb.at.X + PB.slideX, sb.at.Y + PB.slideY, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.104, 108): 14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end, low end at the inspector\'s (west) end' });
 }
 
 // 13. R003 (machinery pass 13): men at benches between the State B line and its hung sheets. What stands where in the
@@ -1304,8 +1330,10 @@ place(gR004Pipes, 'mach.bg.pipe_drop', 588.9, 157.5, 0, 0, { check: false, note:
 //     both sides of the slide, skirts almost touching, from the near end to the far end of the visible top; R112
 //     (S001 p.107 lower) a packed mass of open big-end eyes at the near end. Counts and places are seeded estimates.
 // No run may overlap (plan boxes of the manifest footprints, rotated, 0.02 ft apart) any other bench-top piece of
-// either layer, the work-slide (its trough is 0.82-0.98 ft over the top, the runs 0.87 ft high), or leave the band
+// either layer, or leave the band
 // |local Y| <= STAND_BAND (the men's work pieces lie at |Y| 1.65-1.85 ft, their hands over them; vises at the edges).
+// The State B work-slide (machinery pass mach-slide: 14 ft on the centre line, falling from 1.5 ft over the top to the
+// top) is not crossed in State B: a run under its plan box stands in State A only.
 // Runs stand at the bench top (BENCH_TOP), so none floats or sinks. Both layers' bench benches come from section 8's
 // pistonBenches; a run takes its bench's state (AB benches: bench_stand; State B benches: bench_stand_nb). Fetched
 // after the first view and probe-lit (world/src/background.ts BG_LATE_ASSETS).
@@ -1346,7 +1374,11 @@ groups.push(gStand);
     for (const p of blocks) removed.add((p as Placement).id);
     // the men's work pieces (the piece at each man's hands, sections 1, 7 and 12) keep HAND_CLEAR all round, so no run
     // stands under a hand or a forearm reaching to it
-    const taken: Rect[] = onTop.filter((p) => p.asset !== BLOCK).map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
+    // machinery pass mach-slide: the State B work-slide (14 ft on the centre line since that pass) is kept out of the
+    // shared list; a run that fits everything else but stands under the slide's plan box is drawn in State A only (no
+    // slide there, S001 p.106), so the State A top does not depend on the State B slide
+    const slides = onTop.filter((p) => p.asset === SLIDE_ASSET).map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ));
+    const taken: Rect[] = onTop.filter((p) => p.asset !== BLOCK && p.asset !== SLIDE_ASSET).map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
     let n = 0;
     const fits = (bx: Rect) => bx.y0 >= b.at.Y - STAND_BAND && bx.y1 <= b.at.Y + STAND_BAND && bx.x0 >= b.at.X - STAND_END && bx.x1 <= b.at.X + STAND_END && !taken.some((t) => overlaps(bx, t));
     const put = (X: number, Y: number, rotZ: number, why: string) => {
@@ -1354,7 +1386,8 @@ groups.push(gStand);
       if (!fits(bx)) return false;
       taken.push(bx);
       n++;
-      place(g, STAND, X, Y, rotZ, BENCH_TOP, { check: false, note: `on ${b.id}, run ${n} (seeded): ${why}` });
+      const underSlide = slides.some((t) => overlaps(bx, t));
+      place(g, STAND, X, Y, rotZ, BENCH_TOP, { check: false, note: `on ${b.id}, run ${n} (seeded): ${why}${underSlide ? '; State A only (under the State B work-slide)' : ''}`, ...(underSlide ? { state: 'A' as State } : {}) });
       return true;
     };
     // (a) two runs where each standing cluster stood, along its axis (one may not fit beside a neighbour: then it is left out)

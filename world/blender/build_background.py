@@ -2381,29 +2381,98 @@ def _pr_lying_n(mb, c, psi, swing_deg, rng, n):
     _group_rod(mb, pc, d, Vector((0, 0, 1)), PR_EN)
 
 
+# Machinery pass mach-slide (D199, D200 gap G1): the slide rebuilt to S001's own drawing, p.104 (leaf 127, "Plan and
+# Elevation of Piston-and-Rod-Assembling Bench and Slide, Showing Dimensions"; not a scored plate), read on the page image
+# at 400 dpi (bench 14 ft 0 in = 1473 px in plan, 8.77 px/in along the bench, 8.94 px/in across it). Pass 12/13's slide
+# (8 ft, 2-in fall, 0.82-0.98 ft over the top, 0.5 ft south of the centre line, 4.5 in wide) came from the R112 and R110
+# plates (D082) and is replaced. Figures (docs/research/mach_slide.md):
+#   L 14 ft          drawing dimension "14'-0"" over the slide in plan (measured 14.08 ft);
+#   overhang 1.5 ft  drawing dimension "18"" from the slide's high end to the bench end (measured 17.9 in);
+#   z_tip 1.5 ft     drawing dimension "18"" in the elevation, bench top to the slide's underside at its high end
+#                    (measured 18.1-18.5 in);
+#   slope            elevation: the underside falls 0.113-0.115 ft per ft (6.5 deg) and meets the bench top about
+#                    9 in before the low end; the last 9 in (measured 8.8 in) lie on the bench top, closed by an end
+#                    plate. Modelled: straight from z_tip at the high end to the top at run 0.75 ft from the low end
+#                    (1.5 / 13.25 = 0.113), then flat; the run-out length is a reading of the drawing (estimate);
+#   W 8 in           plan: 8.05 in between the line centres of the two edges (7.0 in inside, 9.1 in outside); estimate
+#                    within that range;
+#   H 5 in           elevation: the slide's drawn depth, 5.0 in (outer line centres); a second line 0.9 in under the
+#                    top edge is read as a turned edge and not modelled; estimate;
+#   post             elevation: one upright under the slide at the bench's high end, 2.5 in wide, its outer face at the
+#                    bench end (measured 0-2.5 in inside it); drawn as a 2-in pipe (2.375 in outside) with a foot
+#                    flange: pipe and flange are estimates (the drawing gives an outline only). No other support is
+#                    drawn: the low end rests on the bench top.
+#   material         sheet iron as machinery pass 33 (S001 p.110 as recorded in docs/sources.md: "usually inclined
+#                    sheet-iron troughs"; S001 p.160, OCR: "such metal troughs, or 'work slides' as they are here named").
+# Origin: the bench top under the middle of the slide; local +X is the high end. The slide's middle stands 1.5 ft east
+# of the bench centre (high end 8.5 ft east, low end 5.5 ft west), placed by make_background.ts (PB.slideX).
+SLIDE14 = {"L": 14.0, "overhang": 1.5, "z_tip": 1.5, "run": 0.75, "W": 8.0 * IN, "H": 5.0 * IN, "t": 0.03,
+           "post_in": 0.1, "post_r": 2.375 / 2 * IN}
+
+
+def _slide14_z(x):
+    """Underside of the 14-ft slide over the bench top at slide-local x (0 on the flat run-out)."""
+    L, run = SLIDE14["L"] / 2, SLIDE14["run"]
+    xk = -L + run
+    return max(0.0, (x - xk) * SLIDE14["z_tip"] / (L - xk))
+
+
+def _append_tilted(mb, sub, origin, theta):
+    """Append sub's faces to mb, turned by theta about local Y (a point at +x rises) and moved to origin."""
+    c, s = math.cos(theta), math.sin(theta)
+    i0 = len(mb.v)
+    for v in sub.v:
+        mb.v.append(Vector((origin[0] + v.x * c - v.z * s, origin[1] + v.y, origin[2] + v.x * s + v.z * c)))
+    for idx, mat in sub.f:
+        mb.f.append(([i + i0 for i in idx], mat))
+
+
 def work_slide_sheet(lod):
-    """prop.bg.work_slide_sheet (machinery pass 33): prop.bg.work_slide in black sheet iron (S001 p.110: "usually
-    inclined sheet-iron troughs"), posts with it, and its six assemblies lying in it as at work_slide's lod0 (same
-    seed and places) with twelve-sided smooth pistons at lod0 and lod1. Three materials as before (sheet, machined
-    small parts, forging). Origin and form as work_slide. lod2 one slab."""
-    L, w, lip, t = SLIDE["L"] / 2, SLIDE["w"] / 2, SLIDE["lip"], SLIDE["t"]
-    zl, zh = SLIDE["z_lo"], SLIDE["z_hi"]
+    """prop.bg.work_slide_sheet: the work-slide of the new-style piston-and-rod bench as S001 p.104 draws it (machinery
+    pass mach-slide; figures and readings at SLIDE14 above): a 14-ft sheet-iron trough 8 in wide with 5-in sides, its
+    high end 18 in over the bench top and overhanging the bench end by 18 in, on one pipe post at the bench end,
+    falling 6.5 deg to the inspector's end, where its last 9 in lie on the bench top against an end plate. Five
+    completed assemblies lie in it (S001 p.109: "The slide is used for the completed assembly only, and delivers the
+    completed assemblies close in front of the inspector"): three queued at the low end, two on the way; places are
+    seeded estimates. Three materials as before (sheet, machined small parts, forging). Origin: the bench top under the
+    slide's middle; the high end at local +X. lod2 two slabs and the post."""
+    L, run, W, H, t = SLIDE14["L"] / 2, SLIDE14["run"], SLIDE14["W"], SLIDE14["H"], SLIDE14["t"]
+    xk = -L + run
+    theta = math.atan2(SLIDE14["z_tip"], L - xk)
+    xp = L - SLIDE14["overhang"] - SLIDE14["post_in"]                          # the post, at the bench's high end
+    zp = _slide14_z(xp)
     mb = MB()
+    flat0, flat1 = Vector((-L, 0, 0)), Vector((xk, 0, 0))
+    inc0, inc1 = Vector((xk, 0, 0)), Vector((L, 0, SLIDE14["z_tip"]))
+    nrm = Vector((-math.sin(theta), 0, math.cos(theta)))                       # up, square to the incline
     if lod == 2:
-        mb.beam(Vector((-L, 0, zl)), Vector((L, 0, zh)), w * 2 + 2 * t, lip, SHEET, up=(0, 0, 1))
+        mb.beam(flat0 + Vector((0, 0, H / 2)), flat1 + Vector((0, 0, H / 2)), W, H, SHEET, up=(0, 0, 1))
+        mb.beam(inc0 + nrm * (H / 2), inc1 + nrm * (H / 2), W, H, SHEET, up=(0, 0, 1))
+        vcyl(mb, xp, 0.0, 0.0, zp, SLIDE14["post_r"], 4, SHEET)
         return mb
-    a, b = Vector((-L, 0, zl)), Vector((L, 0, zh))
-    mb.beam(a, b, w * 2 + 2 * t, t, SHEET, up=(0, 0, 1))
-    for sg in (-1, 1):
-        mb.beam(a + Vector((0, sg * (w + t / 2), lip / 2)), b + Vector((0, sg * (w + t / 2), lip / 2)), t, lip, SHEET, up=(0, 0, 1))
-    for x in (-L + 0.4, 0.0, L - 0.4):
-        z = zl + (zh - zl) * (x + L) / (2 * L)
-        vcyl(mb, x, 0.0, 0.0, z - t / 2, 0.045, 6, SHEET)
-        mb.box(x - 0.12, x + 0.12, -0.12, 0.12, 0.0, 0.02, SHEET)
-    rng = random.Random(1301)                                                  # as work_slide lod0
-    for x in (-L + 0.5, -L + 1.6, -0.9, 0.3, 1.5, L - 1.2):
-        z = zl + (zh - zl) * (x + L) / (2 * L) + t / 2
-        _pr_lying_n(mb, Vector((x, 0.0, z)), math.radians(rng.choice((0, 180)) + rng.uniform(-4, 4)), rng.uniform(-6, 6), rng, SLIDE_SHEET_N)
+    for (a, b, up) in ((flat0, flat1, Vector((0, 0, 1))), (inc0, inc1, nrm)):
+        mb.beam(a + up * (t / 2), b + up * (t / 2), W, t, SHEET, up=(0, 0, 1))                     # bottom
+        for sg in (-1, 1):                                                                         # the two sides
+            off = Vector((0, sg * (W - t) / 2, 0)) + up * (H / 2)
+            mb.beam(a + off, b + off, t, H, SHEET, up=(0, 0, 1))
+    mb.box(-L, -L + t, -W / 2, W / 2, 0.0, H, SHEET)                           # end plate at the low end
+    n = 8 if lod == 0 else 6
+    vcyl(mb, xp, 0.0, 0.02, zp, SLIDE14["post_r"], n, SHEET)                   # the post, on a foot flange
+    mb.box(xp - 0.12, xp + 0.12, -0.12, 0.12, 0.0, 0.02, SHEET)
+    # completed assemblies, crown downhill: the first against the end plate on the flat, two queued behind it on the
+    # incline, two on the way down (seeded; the assembly is 0.9 ft from crown to big end)
+    rng = random.Random(1301)
+    x0 = -L + t + P["piston_L"] * IN / 2 + 0.01                               # crown 0.01 ft off the end plate
+    for k, x in enumerate((x0, x0 + 0.95, x0 + 1.9, -1.2, 3.4)):
+        psi = math.radians(180 + rng.uniform(-3, 3))
+        swing = rng.uniform(-5, 5)
+        if k == 0:
+            _pr_lying_n(mb, Vector((x, 0.0, t)), psi, swing, rng, SLIDE_SHEET_N)
+            continue
+        sub = MB()
+        _pr_lying_n(sub, Vector((0.0, 0.0, 0.0)), psi, swing, rng, SLIDE_SHEET_N)
+        z = _slide14_z(x)
+        _append_tilted(mb, sub, (x, 0.0, z + t), theta)
     return mb
 
 
@@ -2557,7 +2626,7 @@ PHOTOS = {
     "prop.bg.wip.pr_stand": ["R110", "R111", "R112"],
     "prop.bg.wip.litter": ["R110", "R112", "R001"],
     "prop.bg.can_parts": ["R110", "R111"],
-    "prop.bg.work_slide_sheet": ["R112", "R111", "R110"],
+    "prop.bg.work_slide_sheet": [],   # mach-slide: drawn from S001 p.104, no plate
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "prop.bg.bench_piston": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,
