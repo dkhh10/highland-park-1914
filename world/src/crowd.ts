@@ -39,7 +39,7 @@ import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoi
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
-import { decodeBonesF32 } from "./bonesPack";
+import { decodeBonesHalf, halfTable } from "./bonesPack";
 import { garmentAtlasNodes, garmentDetailNodes, perturb, type TilingLoader } from "./garmentDetail";
 import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
 import { splitByPiece, wornIndex, type PieceSplit } from "./coverMask";
@@ -381,7 +381,7 @@ interface Body {
   scene: THREE.Object3D;
   clips: THREE.AnimationClip[];
   bones: THREE.DataTexture;
-  bonesF: Float32Array; // CPU copy of the bone texture (prop joint for far tools)
+  bonesH: Uint16Array; // CPU copy of the bone texture, RGBA16F halfs (prop joint for far tools, occluder spheres; read through HALF)
   width: number;
   propBind: THREE.Matrix4; // bind matrix of the prop joint (inverse of its inverse-bind)
   /** Light pass 14: the body's occluder spheres in the rest pose (lighting/occluders.ts). */
@@ -840,6 +840,9 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
  */
 const FAR_HIDDEN = L.vec3(1.0e5, -1.0e4, 1.0e5);
 
+/** fe-crowd: float value of each half (the bone data on the CPU stays in its RGBA16F halfs, as the texture holds it). */
+const HALF = halfTable();
+
 /**
  * Near material: three's own skinning (SkinnedMesh), colours from the look row. One material for
  * every near man (row per object: mesh.userData.lookRow, read at draw time), so a man added to the
@@ -1268,9 +1271,12 @@ export class Crowd {
   /** Resolves when the first body has loaded (or failed): later downloads wait for it (world.ts). */
   readonly firstBody: Promise<void> = new Promise<void>((ok) => (this.firstBodyDone = ok));
 
-  /** A body's bone texture: RGBA float, nearest; without data it draws as three's 1x1 default until filled. */
+  /**
+   * A body's bone texture: RGBA half float (fe-crowd: the bone file's own RGBA16F halfs, so the same values as the
+   * 32-bit floats before, at half the bytes per load), nearest; without data it draws as three's 1x1 default until filled.
+   */
   private static boneTexture(W: number, H: number): THREE.DataTexture {
-    const t = new THREE.DataTexture(null, W, H, THREE.RGBAFormat, THREE.FloatType);
+    const t = new THREE.DataTexture(null, W, H, THREE.RGBAFormat, THREE.HalfFloatType);
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.NearestFilter;
     return t;
@@ -1390,10 +1396,10 @@ export class Crowd {
   }
 
   /**
-   * fe-long-frames: a body's files, and its bone file decoded to floats in a worker
-   * (bonesPack.ts decodeBonesF32): off the main thread, where it took one long task per body.
+   * fe-long-frames: a body's files, and its bone file decoded in a worker (bonesPack.ts decodeBonesHalf; fe-crowd:
+   * to its halfs, no longer to floats): off the main thread, where it took one long task per body.
    */
-  private async fetchBody(id: string): Promise<{ glbBuf: ArrayBuffer; binBytes: number; bonesF: Promise<Float32Array>; t0: number } | { error: string }> {
+  private async fetchBody(id: string): Promise<{ glbBuf: ArrayBuffer; binBytes: number; bonesH: Promise<Uint16Array>; t0: number } | { error: string }> {
     const t0 = performance.now();
     const glbUrl = urlEnding(nearUrls, `/char.worker.${id}.glb`);
     const binUrl = urlEnding(boneUrls, `/char.worker.${id}.bones.bin`);
@@ -1401,9 +1407,9 @@ export class Crowd {
     try {
       const [glbBuf, binBuf] = await Promise.all([fetch(glbUrl).then((r) => r.arrayBuffer()), fetch(binUrl).then((r) => r.arrayBuffer())]);
       const binBytes = binBuf.byteLength;
-      const bonesF = decodeBonesF32(binBuf, binUrl.endsWith(".hpz"));
-      bonesF.catch(() => undefined); // read (and reported) by loadBody
-      return { glbBuf, binBytes, bonesF, t0 };
+      const bonesH = decodeBonesHalf(binBuf, binUrl.endsWith(".hpz"));
+      bonesH.catch(() => undefined); // read (and reported) by loadBody
+      return { glbBuf, binBytes, bonesH, t0 };
     } catch (e) {
       return { error: (e as Error).message };
     }
@@ -1421,14 +1427,14 @@ export class Crowd {
       const scene = gltf.scene as unknown as THREE.Object3D;
       const W = info.bones.width;
       const H = info.bones.height;
-      const bonesF = await files.bonesF;
-      if (bonesF.length !== W * H * 4) throw new Error(`bones.bin has ${bonesF.length} halfs, expected ${W * H * 4}`);
+      const bonesH = await files.bonesH;
+      if (bonesH.length !== W * H * 4) throw new Error(`bones.bin has ${bonesH.length} halfs, expected ${W * H * 4}`);
       // fe-first-view: the body's texture was allocated (without data) and warmed before the files
       // arrived; filled here. Its node states do not change (keyed by the texture object).
       const pre = this.preBodies[id];
       const bones = pre?.bones ?? Crowd.boneTexture(W, H);
       if (bones.image.width !== W || bones.image.height !== H) throw new Error(`bones.bin is ${W}x${H}, the allocated texture ${bones.image.width}x${bones.image.height}`);
-      bones.image = { data: bonesF, width: W, height: H };
+      bones.image = { data: bonesH, width: W, height: H };
       bones.needsUpdate = true;
       let lod2: THREE.SkinnedMesh | null = null;
       let skinned: THREE.SkinnedMesh | null = null;
@@ -1444,7 +1450,7 @@ export class Crowd {
       const propBind = new THREE.Matrix4();
       if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();
       const body: Body = {
-        id, ready: false, failed: null, scene, clips: gltf.animations as unknown as THREE.AnimationClip[], bones, bonesF, width: W, propBind,
+        id, ready: false, failed: null, scene, clips: gltf.animations as unknown as THREE.AnimationClip[], bones, bonesH, width: W, propBind,
         spheres: bodySphereTemplates(far.geometry, CLIPS.joints, N_REGIONS, CLIPS.regions),
         far: [] as unknown as [FarSet, FarSet], nearPool: [], readyAt: 0, appear: pre?.appear ?? { value: this.fadeMs > 0 ? 0 : 1 },
         bytes: glbBuf.byteLength + binBytes, ms: 0,
@@ -1695,7 +1701,7 @@ export class Crowd {
     for (let k = 0; k < 3; k++) {
       const ia = (rowA * body.width + j * 3 + k) * 4;
       const ib = (rowB * body.width + j * 3 + k) * 4;
-      for (let c = 0; c < 4; c++) e.push(body.bonesF[ia + c] * (1 - bl) + body.bonesF[ib + c] * bl);
+      for (let c = 0; c < 4; c++) e.push(HALF[body.bonesH[ia + c]] * (1 - bl) + HALF[body.bonesH[ib + c]] * bl);
     }
     out.set(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], 0, 0, 0, 1);
     return out.multiply(body.propBind);
@@ -1963,7 +1969,7 @@ export class Crowd {
    * his look colour of the sphere's region.
    */
   private addSpheres(occ: Occluders, body: Body, r: { a: number; b: number; bl: number }, root: THREE.Matrix4, row: number): void {
-    const B = body.bonesF, W = body.width, e = root.elements, bl = r.bl;
+    const B = body.bonesH, T = HALF, W = body.width, e = root.elements, bl = r.bl;
     for (const sp of body.spheres) {
       // Headwear disc: only when he wears that piece (look row flag texel).
       if (sp.disc && !(this.lookData[(row * LOOK_W + N_REGIONS + sp.disc.piece) * 4] > 0.5)) continue;
@@ -1973,7 +1979,8 @@ export class Crowd {
       const mm = sp.disc?.m;
       for (let k = 0; k < 3; k++) {
         const oa = (r.a * W + sp.joint * 3 + k) * 4, ob = (r.b * W + sp.joint * 3 + k) * 4;
-        const m0 = B[oa] + (B[ob] - B[oa]) * bl, m1 = B[oa + 1] + (B[ob + 1] - B[oa + 1]) * bl, m2 = B[oa + 2] + (B[ob + 2] - B[oa + 2]) * bl, m3 = B[oa + 3] + (B[ob + 3] - B[oa + 3]) * bl;
+        const a0 = T[B[oa]], a1 = T[B[oa + 1]], a2 = T[B[oa + 2]], a3 = T[B[oa + 3]];
+        const m0 = a0 + (T[B[ob]] - a0) * bl, m1 = a1 + (T[B[ob + 1]] - a1) * bl, m2 = a2 + (T[B[ob + 2]] - a2) * bl, m3 = a3 + (T[B[ob + 3]] - a3) * bl;
         out[k] = m0 * px + m1 * py + m2 * pz + m3;
         if (mm) nrm[k] = m0 * mm[0] + m1 * mm[1] + m2 * mm[2];
       }
