@@ -8246,3 +8246,48 @@ The next lighting pass therefore does:
   in the floor-line bake. That channel unlocks the open-floor fade.
 
 The probe-level gradient at 6–8 ft is queued behind those.
+
+## D196: crowd headwear and posture from a non-scored count; scored-plate weights retired (2026-12-19)
+
+The historian counted headwear, cap set, posture and sleeves across 52
+non-scored S001 photographs (228 men) and S147, with the eight scored
+plates excluded before any contact sheet was built
+(`docs/research/caps_posture_count.md`). The count found that the
+current crowd weights partly derive from the **scored plates**:
+- State B `none` (bare) 0.62 came from hist_r18, where 10 of 13 bare
+  heads are on R110–R112;
+- `cap_flat_back` 0.15 rests on R001;
+- the State A weights come from R001 and R108.
+
+That is a D082 leak: inputs taken from the plates they are scored
+against. Rulings:
+1. **Headwear in both states** takes the non-scored count's shares:
+   `cap_flat` 0.45, `cap_flat_low` 0.08, `cap_flat_back` 0.02,
+   `cap_knit` 0.01, `hat_bowler` (soft felt) 0.09, `none` 0.35. Each
+   carries about ±0.10. State A uses the State B shares (no non-scored
+   1913 photograph with men exists), marked `estimate`, low confidence.
+2. **Posture by department** (upright / shallow lean / deep lean),
+   applied as distributions over the existing clip variants:
+   - benches and sub-assembly 0.50 / 0.41 / 0.08;
+   - machine shop 0.68 / 0.30 / 0.02;
+   - chassis line 0.57 / 0.27 / 0.10, with rare crouch, seated and pit
+     poses.
+
+   An elbow resting on the bench is not in the count, so it gets 0–0.01.
+   Flash exposures stop the work, so the leans are lower bounds. No man
+   moves position; clips may change in posture variant only.
+3. **Sleeves:** rolled on 0.20–0.25 of men in shirt sleeves.
+4. **State A magneto stoop.** S001 p.111 says the first magneto line was
+   built 8 inches too low, and "a stooping posture very soon tires the
+   workman". A share would be an estimate. Instead, the stoop follows
+   from geometry: if our State A magneto bench height is sourced to the
+   low line, reaching it bends the men. The crowd agent checks the bench
+   height against p.111 and reports it, without inventing a share.
+5. **Audit:** the crowd agent lists every other crowd weight whose
+   source is a scored plate (hist_r18 and earlier). Each one is
+   re-sourced from non-scored material or marked as such for a later
+   pass.
+
+Conflict logged: leaf 214's date is uncertain (the chain line started
+"June 1, 1914"). It stays counted as B?, which does not change any
+share materially.
