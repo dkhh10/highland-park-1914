@@ -626,20 +626,27 @@ class DiffuseKeyLightNode extends (THREE.DirectionalLightNode as unknown as new 
   static get type(): string {
     return "DiffuseKeyLightNode";
   }
+  /** Light pass 40 key share of the material being built (BakedMaterial.keyScale), read by setupDirect. */
+  private ks: N = null;
   override setup(builder: { context: { reflectedLight: Record<string, N> } }): void {
     const ctx = builder.context;
     const real = ctx.reflectedLight;
-    // Light pass 40: a lightmapped material may limit the key to its share of the local bake (BakedMaterial.keyScale):
-    // the key's diffuse is gathered apart and added scaled.
-    const ks = (builder as unknown as { material?: { keyScale?: N } }).material?.keyScale ?? null;
-    const dd: N = ks ? vec3(0).toVar() : null;
-    ctx.reflectedLight = ks ? { ...real, directDiffuse: dd, directSpecular: vec3(0).toVar() } : { ...real, directSpecular: vec3(0).toVar() };
+    // Light pass 40: a lightmapped material may limit the key to its share of the local bake (BakedMaterial.keyScale).
+    // fe-margin (D191): the share scales the key's colour (setupDirect) instead of a separately gathered diffuse term
+    // added scaled afterwards; the key's diffuse is linear in its colour, so the sum is the same, without the extra
+    // accumulator kept live through the shadow-map taps.
+    this.ks = (builder as unknown as { material?: { keyScale?: N } }).material?.keyScale ?? null;
+    ctx.reflectedLight = { ...real, directSpecular: vec3(0).toVar() };
     try {
       super.setup(builder);
     } finally {
       ctx.reflectedLight = real;
+      this.ks = null;
     }
-    if (ks) real.directDiffuse.addAssign(dd.mul(ks));
+  }
+  setupDirect(): { lightDirection: N; lightColor: N } {
+    const d = (THREE.DirectionalLightNode.prototype as unknown as { setupDirect(this: unknown): { lightDirection: N; lightColor: N } }).setupDirect.call(this);
+    return this.ks ? { ...d, lightColor: d.lightColor.mul(this.ks) } : d;
   }
 }
 DiffuseKeyLight.registerNode(DiffuseKeyLightNode as never);
