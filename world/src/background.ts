@@ -276,9 +276,13 @@ export function backgroundAssetIds(): string[] {
 export function assembleBackground(parent: THREE.Object3D, A: Record<string, LoadedAsset>, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }, lit: Lighting | undefined, bakedOn: boolean): BackgroundResult {
   const bakedOpts: InstanceOpts | null = lit && bakedOn ? { pick: "background", attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "bg") } : null;
   // mach-stacks: the rack's wheel mesh takes its own runtime material with vertex colours (STACK_RACK_MAT).
-  const stackRackMat = (p: Piece, mode: "bg" | "probe") => {
+  // mach-wheels: and the probes in both lightings, as the loose wheels on it (light_pass.py BG_PROBE_LIT rule: a bg
+  // texel must be under half the period of the repeated feature; the rack's is 5.4 cm, 12.39 x 1.5 texels/m, against
+  // the 6.4 cm wheel pitch, so the bake sampled about one texel per wheel and per facet island, and its seams drew the
+  // facets back onto the smooth-shaded wheels). The boards and posts keep the bg atlas. Same draw calls.
+  const stackRackMat = (p: Piece, _mode: "bg" | "probe") => {
     if (!lit || p.material.name !== STACK_WHEEL_GLTF_MAT) return null;
-    const m = lit.bind(p.material, mode, undefined, STACK_RACK_MAT);
+    const m = lit.bind(p.material, "probe", undefined, STACK_RACK_MAT);
     m.vertexColors = true;
     return m;
   };

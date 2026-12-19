@@ -3,8 +3,9 @@
 // of those stacks. Pure, no three.js: the layer generator (world/tools/make_background.ts) places the loose wheels
 // through it and the runtime (background.ts) draws their tilt and tone through it, so both agree.
 //
-// What stays fixed: the racks themselves (prop.bg.rack_flywheel, its file is in the background bake, so its geometry
-// and UV2 are not touched) with the six lowest wheels of every stack in its mesh; their positions and footprints.
+// What stays fixed: the racks themselves (prop.bg.rack_flywheel, its file is in the background bake) with the six lowest
+// wheels of every stack in its mesh; their positions and footprints. (Machinery pass mach-wheels re-tessellated the
+// wheels, 16 sides shaded smooth where drawn, and re-baked: the stacks' positions here are unchanged.)
 // What varies (all inside each rack's footprint):
 //  - per stack: how many loose wheels (prop.bg.flywheel_stock, one wheel per placement) lie on the six baked ones,
 //    and a lean that the loose wheels follow;
