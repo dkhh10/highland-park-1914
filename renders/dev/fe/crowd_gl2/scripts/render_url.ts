@@ -131,6 +131,7 @@ try {
       if (job.camera) q.set("matched", job.camera);
       if (mode === "photo1914") q.set("photo", "1");
       if (arg("renderer")) q.set("renderer", arg("renderer") as string);
+      if (arg("probe")) q.set("diag", "perf");
       await page.goto(`${served.url}?${q}`);
       await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000 });
       await page.waitForFunction((t: number) => window.__hp.simNow() >= t, tSec * 1000, { timeout: 180000 });
@@ -165,7 +166,22 @@ try {
         }
         return cp;
       };
+      if (arg("probe")) {
+        // --probe N: readback every N frames, then 30 samples of the key at 150 ms (a static, paused view).
+        await page.evaluate((n: number) => window.__hpReadbackEvery(n), Number(arg("probe")));
+        const rows: unknown[] = [];
+        for (let k = 0; k < 30; k++) {
+          await page.waitForTimeout(150);
+          rows.push(await page.evaluate("(() => { const l = window.__hp.lighting(); const g = globalThis.__hpKeyGrid; let s = 0; if (g) for (let i = 1; i < g.length; i += 4) s += g[i]; return { rb: l.key.readbacks, exp: l.photo.exposure, fitHi: l.photo.fitHi, lumLo: l.photo.lumLo, lumHi: l.photo.lumHi, gridSum: s }; })()"));
+        }
+        mkdirSync(outDir, { recursive: true });
+        writeFileSync(resolve(outDir, `${job.name}.probe.json`), JSON.stringify(rows, null, 1));
+        await page.evaluate(() => window.__hpReadbackEvery(null));
+      }
       await checkPose("before");
+      const litPre = await page.evaluate(() => window.__hp.lighting());
+      const gridPre = await page.evaluate("(() => { const g = globalThis.__hpKeyGrid; return g ? Array.from(g) : null; })()");
+      const frameAt = await page.evaluate("performance.now()");
       const png = await page.locator("canvas#world").screenshot({ type: "png" });
       const poseAfter = await checkPose("after");
       const h = createHash("sha256").update(png).digest("hex");
@@ -174,6 +190,8 @@ try {
         writeFileSync(resolve(outDir, `${job.name}.png`), png);
         const grid = await page.evaluate("(() => { const g = globalThis.__hpKeyGrid; return g ? Array.from(g) : null; })()");
         if (grid) writeFileSync(resolve(outDir, `${job.name}.grid.json`), JSON.stringify(grid));
+        if (gridPre) writeFileSync(resolve(outDir, `${job.name}.gridpre.json`), JSON.stringify(gridPre));
+        writeFileSync(resolve(outDir, `${job.name}.pre.json`), JSON.stringify({ frameAt, lighting: litPre }, null, 1));
         const info = await page.evaluate(() => ({ now: window.__hp.simNow(), render: window.__hp.render(), scene: window.__hp.scene(), cam: window.__hp.getState().camera, lighting: window.__hp.lighting() }));
         const stateHash = await page.evaluate(() => window.__hp.stateHash());
         const sc = info.scene as { gaps: string[]; assetErrors: string[]; units: number; workers: number; unitStages: Record<string, number>; crowd?: unknown; bindingMismatches?: string[]; cameraPass?: unknown; materials?: unknown };
