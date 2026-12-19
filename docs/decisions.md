@@ -8155,3 +8155,47 @@ leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04. Snapshot 92.
 
 Next: QA round 19 on this commit, for the first quiet absolute frame
 time since round 18 and the visual check after D189–D193.
+
+## D194: QA round 19 rulings (2026-12-19)
+
+The critic scored main 404d5307 (`docs/qa/round-19.md`) with no perf
+part: checks 1 82.4, 3 99.7, 5 100, 7 100. Check 4: 14.76, fooled 0 of
+8 for the twelfth round. Check 6 was not measured (2.5 GB swap). With
+round 18's check 6 carried for reference only, the overall is 74.47.
+Round 18's regressions: toe shoes and the R003 forearm are fixed; the
+stacks and the W07 specks are mostly fixed; nothing got worse.
+
+Rulings:
+1. **Numbering.** No "round 19b". The next full `--round` run, with
+   check 6 and a re-run of check 5 on a quiet machine after a reboot,
+   is **round 20**, as the scorer numbers it. Round 19 stays a partial
+   round, and its report says so.
+2. **A `--skip-perf` option for `--round`** is a scorer change, which is
+   Dennis's decision. Proposed to him together with D188 (a) and (b).
+3. **Pale near man (R111/R112) and the pale man at R003.** The critic
+   proposes to "change the subject". Rejected: choosing a scored-view
+   man's clothing to win the blind test is tuning to the plates (D082).
+   The proper lever is the crowd's clothing distribution as a whole,
+   against sources. The crowd agent checks the share of white and pale
+   shirts against period photos of working floors (counted, not
+   matched to a plate) and corrects the distribution if it is off.
+4. **Near-floor wear at W03.** The critic still scores a clean near
+   floor under a working line as implausible. D169 stands: no wear from
+   overhead pipes. Allowed is wear derived from where men stand and
+   walk. The sim's station and worker positions (the same placements
+   the crowd uses) drive a foot-traffic wear term. The lighting agent
+   takes this into the pass after 42, with any rates marked `estimate`.
+5. **R004 stacks darker than the plate.** We judge against the PT
+   (D165). Light pass 42 measures the stack band against the PT and
+   fixes it if the runtime is off.
+6. **Bench density at R110–R112 and R003.** Allowed only from sources
+   and from placements on solved cameras (D087). Queued for the
+   historian and machinery to check against Arnold & Faurote's
+   descriptions of those departments.
+7. **Check 5 frames over 100 ms** (9 of 4,914, max 250 ms): measured at
+   load 6.8–94 with two Blender bakes running. Re-measured in round 20.
+
+Next: crowd (boot heel, sole and laces; the gap at the trouser hem; cap
+and lean variety from sources; the shirt-tone distribution), machinery
+(flywheel pockets, hub and rim; polygonal belt pulleys; the stacks'
+45° UV seams), then round 20 after a reboot.
