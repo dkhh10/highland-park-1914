@@ -611,7 +611,8 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
       const f = mix(float(1), lo.ao, lo.w);
       spec = spec.mul(Lighting.diagTerms ? mix(float(1), f, lit.uDiagLineOcc) : f);
     }
-    builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
+    // Light pass 42: diagnosis only (`?floorterms=1`, World.diag specProbe): the probe specular of probe-lit surfaces.
+    builder.context.radiance.addAssign(Lighting.diagTerms ? spec.mul(ud.hpLightmapped ? lit.uDiagSpecLm : lit.uDiagSpecProbe) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
     // carries part of this light: its unshadowed share leaves the probe term.
@@ -749,6 +750,8 @@ export class Lighting {
    */
   static readonly diagTerms = typeof location !== "undefined" && new URLSearchParams(location.search).get("floorterms") === "1";
   readonly uDiagSpecLm = uniform(1);
+  /** Diagnosis only (light pass 42, World.diag specProbe; `?floorterms=1`): multiplier on the probe specular of probe-lit surfaces. */
+  readonly uDiagSpecProbe = uniform(1);
   /** Diagnosis only (light pass 31, World.diag specOcc; `?floorterms=1`): weight of the bake-ratio specular occlusion (1 as in use, 0 unoccluded). */
   readonly uDiagSpecOcc = uniform(1);
   /** Diagnosis only (light pass 41, World.diag lineOcc; `?floorterms=1`): weight of the floor's line reflection occlusion (1 as in use, 0 off). */
