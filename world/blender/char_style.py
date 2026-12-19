@@ -149,9 +149,28 @@ def hair_palette(skin, head):
 # lighter skins (5.8, 5.1, 4.2, 3.2; 1.95 and 1.02 on the two darkest). Replaced by a dark red-brown
 # (#4a3c3f: h 4 deg, C 6.7; chroma 11.6 to 20.0 from every skin, delta E 26 to 44 from the four
 # lighter skins, luminance 4.3 to 7.9x darker than them). Still a dark brown work shirt; estimate.
-SHIRT_LIGHT = [("#3a4250", 1.2), ("#4a4a48", 1.2), ("#4a3c3f", 1.1),              # dark  35 %
-               ("#7d8a9c", 1.6), ("#7a7a76", 1.3), ("#8f7f62", 1.1),              # mid   40 %
-               ("#c2c5c8", 1.0), ("#bcc1c7", 1.0), ("#c4bfb2", 0.5)]              # light 25 %
+# Crowd r34 (D194 ruling 3; QA round 19: the near men at R111/R112 and R003 print as the palest shapes). Checked as a
+# distribution against a count of whole photographs of working floors (historian r34, docs/sources.md S001/S147
+# addition "upper garments and shirt tones of working men"; no man matched to a view). Printed shirt tone of the
+# shirt-sleeved men, S001 non-scored 1914 plates, 81 men: near-white 6 (7 %), light 51 (63 %), mid 6 (7 %), dark 18
+# (22 %); with Ford Factory Facts 88 men: 11 / 61 / 7 / 20 %. The crowd's State B shirt-sleeved men (141 men of the
+# magneto shop, 14 simulated at t 1800 s, seed 1, plus the background; classes in plate tone: near-white at or above
+# the lightest apron canvas, 0.50; light at least 1.5x the man's skin; mid within 1.5x; dark at most 1/1.5) were
+# near-white 27 of 78 (35 %), light 24 (31 %), mid 0, dark 27 (35 %): the pale share was right (66 % against 70 %),
+# but within it the paper-white washed shirts were about four times too common, because the skin rule (SHIRT_SKIN)
+# leaves only the whites and the darks to the lighter skins. Corrected as a distribution: the two washed whites
+# 1.0 -> 0.25 each, the dingy cream (prints light, 0.447) 0.5 -> 1.8, the chambray 1.6 -> 2.0, the dark entries
+# 1.2/1.2/1.1 -> 1.0/1.0/0.9, and a faded light chambray #8e9cb0 (plate 0.43, light for all but the two lightest
+# skins) appended at 2.5. Realised State B: near-white 10 (13 %), light 45 (58 %), mid 0, dark 23 (29 %); pale share
+# 71 %. Mid stays 0 by the skin rule (a visual rule, kept). State A (17 shirt-sleeved men, mostly the R001 striped
+# outfits) has no count outside the scored plates; same palette. Weights chosen on the realised shares of all 141
+# men per state, never on a man or a view. ESTIMATE, low-medium (one tone class depends on print and
+# reproduction; a light-printing shirt may be blue cloth under the orthochromatic plate). Was: dark 1.2, 1.2, 1.1;
+# mid 1.6, 1.3, 1.1; light 1.0, 1.0, 0.5.
+SHIRT_LIGHT = [("#3a4250", 1.0), ("#4a4a48", 1.0), ("#4a3c3f", 0.9),              # dark
+               ("#7d8a9c", 2.0), ("#7a7a76", 1.3), ("#8f7f62", 1.1),              # mid (chambray prints light)
+               ("#c2c5c8", 0.25), ("#bcc1c7", 0.25), ("#c4bfb2", 1.8),            # washed whites, dingy cream
+               ("#8e9cb0", 2.5)]                                                  # crowd r34: faded light chambray
 # light pass 9 (D038 item 3): the light quarter raised from about 0.44 to 0.52-0.56 linear
 # (washed white cotton, a little blued; cream). The 0.5 cap above was set before the 1914 mode had a
 # print stage; the print stage now holds white at the reproduction's paper white, which is where the
@@ -163,7 +182,7 @@ SHIRT_LIGHT = [("#3a4250", 1.2), ("#4a4a48", 1.2), ("#4a3c3f", 1.1),            
 # light pass 9: light ground raised with the light shirts (0.38-0.44 linear; was #9aa4b2, #8e99a8 at
 # 0.33-0.37). Estimate.
 SHIRT_STRIPE = [("#a8b2c0", 2), ("#9ca7b6", 1)]
-SHIRT_LIGHT_WHITES = SHIRT_LIGHT[6:]      # the light quarter (crowd r11: stripe ground fallback, SHIRT_STRIPE_FALLBACK)
+SHIRT_LIGHT_WHITES = SHIRT_LIGHT[6:9]     # crowd r34: [6:9], the r34 chambray appended after them; the light quarter (crowd r11: stripe ground fallback, SHIRT_STRIPE_FALLBACK)
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 # jackets and waistcoats print dark in every plate; browns print darker than they are, so mid

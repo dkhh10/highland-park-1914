@@ -2003,6 +2003,32 @@ factory source.
   surroundings"; main light "as high up as possible", about 45 degrees; a large room or hall: two
   lamps, the lesser opposite "for the purpose of lightening shadows". No dose rule. Confidence: high.
 
+## Added by crowd r34 (2026-12-19): shirt tones of working men; boot and hem shape
+
+- **S001 / S147 / S107 addition (upper garments and shirt tones of working men, whole photographs, historian r34,
+  for D194 ruling 3).** Method: by eye on the repository JPGs and S001 page renders (115 dpi), every man with a
+  legible torso on working floors; offices, women's departments and exteriors left out; no man matched to any view.
+  - S001, non-scored plates of the State B era (64 photographs, 213 men, 144 with a legible garment): shirt sleeves
+    81, waistcoat over shirt 12, jacket or coat 40, overalls 9, light long coat 2. Printed shirt tone of the 81
+    shirt-sleeved men: near-white 6 (7 %), light 51 (63 %), mid 6 (7 %), dark 18 (22 %). Upper garment printing
+    near-white or light: 72 of 144 (60 with waistcoats counted dark). Aprons: 37 of the 107 men whose apron status
+    is readable (light long 15, mid long 8, dark long 11, waist 3).
+  - S147 (Ford Factory Facts, 1915-16, after State B; 4 photographs, 9 legible): 7 shirts, 4 near-white. It prints
+    lighter than S001: the same negatives (R011 = R086, R016 = R087) read one tone class apart.
+  - The eight scored plates (R001, R002-R004, R108, R110-R112; 35 legible): shirt sleeves 20, waistcoat 3, jacket 12;
+    shirt tone 3 / 13 / 2 / 2. Reported apart; the crowd's palette is checked against the non-scored count.
+  - State A outside the scored plates: none; at the A/B boundary (S001 leaves 26 and 104, LoC print 197) 5 of 6
+    legible men wear jackets.
+  - A light-printing shirt may be blue cloth (orthochromatic plate). Confidence: garment class medium, tone class
+    low-medium (one class depends on print and reproduction), State A low. 22 of 43 contact sheets of S001 were
+    sampled, not all read. Used by `world/blender/char_style.py` SHIRT_LIGHT (crowd r34): weights `estimate`, chosen
+    on the realised shares of all 141 men per state (docs/research/crowd_r34.md).
+- **Boot and trouser hem (crowd r34, `estimate`).** No ledger source prints boot or trouser dimensions. Shape values
+  in `world/blender/char_boots.py` (sole and welt line 11 mm, heel and sole 30 mm, welt ledge 5 mm, shank lift 16 mm,
+  lacing gap 14 mm wide, shaft 55 mm over the ankle joint) and the trouser hem at ankle + 0.012 H
+  (0.012 H, `char_garments.HEM_OVER_ANKLE_H`) are estimates of a laced, welted ankle work boot with a heel of about 1 in, worn
+  under trousers that break on it; looked at, reference only: R001, R003, R053, R054.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
