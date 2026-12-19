@@ -20,7 +20,9 @@
    "work.generic.h27",
    "fasten.wrench.h27",
    "place.small_part.h27",
-   "fasten.brace.screw.h27"
+   "fasten.brace.screw.h27",
+   "inspect.piston.h35",
+   "inspect.piston.right.h35"
   ],
   "statesOnlyWherePhotosDiffer": true
  },
@@ -1979,8 +1981,8 @@
    "id": "bg.south_piston_bench.01",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 545.822,
-    "Y": 133.179,
+    "X": 546.662,
+    "Y": 131,
     "Z": 2.917
    },
    "rotZ": -90,
@@ -1991,7 +1993,7 @@
    ],
    "confidence": "low",
    "group": "south_piston_bench",
-   "note": "work of bg.man.south_piston_bench.01 (work.generic.h35): the assembly he is trying (S001 p.108, operation 4)"
+   "note": "a rod by the slide's low end, near bg.man.south_piston_bench.01 (crowd r35: where his block stood)"
   },
   {
    "id": "bg.south_piston_bench.02",
@@ -2015,8 +2017,8 @@
    "id": "bg.south_piston_bench.03",
    "asset": "prop.bg.inspect_block",
    "at": {
-    "X": 546.662,
-    "Y": 131,
+    "X": 545.852,
+    "Y": 133.1,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -2027,7 +2029,7 @@
    ],
    "confidence": "low",
    "group": "south_piston_bench",
-   "note": "the inspector's block G at the low end of the slide (S001 p.104 drawing)"
+   "note": "the inspector's block G (S001 p.104 drawing) at his clip's work point, close in front of him where the slide delivers (S001 p.110; crowd r35)"
   },
   {
    "id": "bg.motor_bench.01",
@@ -5120,8 +5122,8 @@
    "id": "bg.north_piston_bench.01",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 565.669,
-    "Y": 142.579,
+    "X": 566.508,
+    "Y": 142.5,
     "Z": 2.917
    },
    "rotZ": -90,
@@ -5133,7 +5135,7 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench",
-   "note": "work of bg.man.north_piston_bench.01 (work.generic.h35): the assembly he is trying (S001 p.108, operation 4)"
+   "note": "a rod by the slide's low end, near bg.man.north_piston_bench.01 (crowd r35: where his block stood)"
   },
   {
    "id": "bg.north_piston_bench.02",
@@ -5196,7 +5198,7 @@
    "id": "bg.north_piston_bench.05",
    "asset": "prop.bg.inspect_block",
    "at": {
-    "X": 566.508,
+    "X": 565.698,
     "Y": 142.5,
     "Z": 2.917
    },
@@ -5209,7 +5211,7 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench",
-   "note": "the inspector's block G at the low end of the slide (S001 p.104 drawing)"
+   "note": "the inspector's block G (S001 p.104 drawing) at his clip's work point, close in front of him where the slide delivers (S001 p.110; crowd r35)"
   },
   {
    "id": "bg.north_piston_bench.06",
@@ -8155,7 +8157,7 @@
    },
    "rotZ": 90,
    "body": "b3",
-   "clip": "work.generic.h35",
+   "clip": "inspect.piston.right.h35",
    "state": "B",
    "simulated": false,
    "illustrative": true,
@@ -10232,7 +10234,7 @@
    },
    "rotZ": 90,
    "body": "b4",
-   "clip": "work.generic.h35",
+   "clip": "inspect.piston.h35",
    "state": "B",
    "simulated": false,
    "illustrative": true,

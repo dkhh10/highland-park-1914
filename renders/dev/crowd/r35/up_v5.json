@@ -1,0 +1,447 @@
+{
+ "variant": "v5",
+ "expt": null,
+ "v5": {
+  "lead": "L",
+  "stagger": 0.1,
+  "lean": 0.0,
+  "crouch": 0.0,
+  "head_tilt": 6.0,
+  "head_yaw": 0.0,
+  "hip": 0.01,
+  "width": 0.02,
+  "back": -0.08,
+  "turn": 0.0
+ },
+ "profile": {
+  "nat": 2.0,
+  "cap": 5.0,
+  "hard": 8.0,
+  "crouch": 0.04,
+  "step": 0.05,
+  "r_soft": 0.86,
+  "r_hard": 0.95
+ },
+ "rows": [
+  {
+   "body": "b1",
+   "clip": "place.small_part.h35",
+   "variant": "v5",
+   "lean_deg": 5.2,
+   "lean_max_deg": 5.6,
+   "torso_max_deg": 5.1,
+   "reach_m": 0.0,
+   "reach_worst": "t=5.13 L flywheel rim (steady)",
+   "elbow_z": [
+    1.055,
+    0.955,
+    1.093
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.328,
+   "feet_y": -0.02
+  },
+  {
+   "body": "b1",
+   "clip": "fasten.brace.screw.h35",
+   "variant": "v5",
+   "lean_deg": 6.6,
+   "lean_max_deg": 9.4,
+   "torso_max_deg": 5.9,
+   "reach_m": 0.0,
+   "reach_worst": "t=8.60 R tool crank grip",
+   "elbow_z": [
+    1.144,
+    1.071,
+    1.192
+   ],
+   "hands_z": [
+    1.238,
+    1.156
+   ],
+   "front_low_m": 0.239,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b1",
+   "clip": "fasten.wrench.h35",
+   "variant": "v5",
+   "lean_deg": 4.9,
+   "lean_max_deg": 5.6,
+   "torso_max_deg": 5.1,
+   "reach_m": 0.0,
+   "reach_worst": "t=1.20 R wrench grip",
+   "elbow_z": [
+    1.059,
+    1.052,
+    1.071
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": 0.325,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "variant": "v5",
+   "lean_deg": 3.5,
+   "lean_max_deg": 5.0,
+   "torso_max_deg": 4.7,
+   "reach_m": 0.0,
+   "reach_worst": "t=2.20 L flywheel face",
+   "elbow_z": [
+    1.069,
+    1.057,
+    1.08
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": 0.325,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b2",
+   "clip": "fasten.brace.screw.h35",
+   "variant": "v5",
+   "lean_deg": 7.6,
+   "lean_max_deg": 10.9,
+   "torso_max_deg": 7.1,
+   "reach_m": 0.0,
+   "reach_worst": "t=8.80 R tool crank grip",
+   "elbow_z": [
+    1.204,
+    1.137,
+    1.26
+   ],
+   "hands_z": [
+    1.238,
+    1.156
+   ],
+   "front_low_m": 0.188,
+   "feet_y": 0.0
+  },
+  {
+   "body": "b2",
+   "clip": "fasten.wrench.h35",
+   "variant": "v5",
+   "lean_deg": 7.6,
+   "lean_max_deg": 7.7,
+   "torso_max_deg": 6.5,
+   "reach_m": 0.0024,
+   "reach_worst": "t=0.87 R wrench grip",
+   "elbow_z": [
+    1.14,
+    1.131,
+    1.186
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": 0.258,
+   "feet_y": 0.0
+  },
+  {
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "variant": "v5",
+   "lean_deg": 7.3,
+   "lean_max_deg": 7.6,
+   "torso_max_deg": 6.3,
+   "reach_m": 0.0,
+   "reach_worst": "t=3.40 R flywheel face",
+   "elbow_z": [
+    1.137,
+    1.13,
+    1.145
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": 0.258,
+   "feet_y": 0.0
+  },
+  {
+   "body": "b3",
+   "clip": "place.small_part.h35",
+   "variant": "v5",
+   "lean_deg": 6.4,
+   "lean_max_deg": 7.1,
+   "torso_max_deg": 6.2,
+   "reach_m": 0.0,
+   "reach_worst": "t=1.47 R parts trough",
+   "elbow_z": [
+    0.998,
+    0.907,
+    1.034
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.303,
+   "feet_y": -0.02
+  },
+  {
+   "body": "b3",
+   "clip": "fasten.brace.screw.h35",
+   "variant": "v5",
+   "lean_deg": 5.8,
+   "lean_max_deg": 7.8,
+   "torso_max_deg": 4.6,
+   "reach_m": 0.0,
+   "reach_worst": "t=8.40 R tool crank grip",
+   "elbow_z": [
+    1.121,
+    1.029,
+    1.185
+   ],
+   "hands_z": [
+    1.238,
+    1.156
+   ],
+   "front_low_m": 0.228,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b3",
+   "clip": "fasten.wrench.h35",
+   "variant": "v5",
+   "lean_deg": 4.4,
+   "lean_max_deg": 4.6,
+   "torso_max_deg": 4.5,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.00 R wrench grip",
+   "elbow_z": [
+    1.012,
+    1.001,
+    1.026
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": 0.3,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "variant": "v5",
+   "lean_deg": 4.2,
+   "lean_max_deg": 4.5,
+   "torso_max_deg": 4.5,
+   "reach_m": 0.0,
+   "reach_worst": "t=3.67 L flywheel face",
+   "elbow_z": [
+    1.023,
+    1.009,
+    1.037
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": 0.295,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b4",
+   "clip": "place.small_part.h35",
+   "variant": "v5",
+   "lean_deg": 7.5,
+   "lean_max_deg": 8.2,
+   "torso_max_deg": 6.5,
+   "reach_m": 0.0,
+   "reach_worst": "t=3.87 R clamp seat at screw 258.5 deg",
+   "elbow_z": [
+    1.093,
+    0.986,
+    1.153
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.347,
+   "feet_y": -0.02
+  },
+  {
+   "body": "b4",
+   "clip": "fasten.brace.screw.h35",
+   "variant": "v5",
+   "lean_deg": 6.4,
+   "lean_max_deg": 8.5,
+   "torso_max_deg": 4.8,
+   "reach_m": 0.0,
+   "reach_worst": "t=1.47 R tool crank grip",
+   "elbow_z": [
+    1.156,
+    1.069,
+    1.218
+   ],
+   "hands_z": [
+    1.238,
+    1.156
+   ],
+   "front_low_m": 0.333,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b4",
+   "clip": "fasten.wrench.h35",
+   "variant": "v5",
+   "lean_deg": 6.2,
+   "lean_max_deg": 7.4,
+   "torso_max_deg": 5.9,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.33 R wrench grip",
+   "elbow_z": [
+    1.095,
+    1.088,
+    1.109
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": 0.339,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "variant": "v5",
+   "lean_deg": 4.8,
+   "lean_max_deg": 4.9,
+   "torso_max_deg": 4.3,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.80 L flywheel face",
+   "elbow_z": [
+    1.097,
+    1.09,
+    1.104
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": 0.338,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b5",
+   "clip": "place.small_part.h35",
+   "variant": "v5",
+   "lean_deg": 6.9,
+   "lean_max_deg": 7.6,
+   "torso_max_deg": 6.5,
+   "reach_m": 0.0,
+   "reach_worst": "t=3.60 R clamp seat at screw 258.5 deg",
+   "elbow_z": [
+    1.02,
+    0.932,
+    1.053
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.308,
+   "feet_y": -0.02
+  },
+  {
+   "body": "b5",
+   "clip": "fasten.brace.screw.h35",
+   "variant": "v5",
+   "lean_deg": 7.1,
+   "lean_max_deg": 10.7,
+   "torso_max_deg": 7.1,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.73 R tool crank grip",
+   "elbow_z": [
+    1.122,
+    1.035,
+    1.181
+   ],
+   "hands_z": [
+    1.238,
+    1.156
+   ],
+   "front_low_m": 0.242,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b5",
+   "clip": "fasten.wrench.h35",
+   "variant": "v5",
+   "lean_deg": 5.0,
+   "lean_max_deg": 5.1,
+   "torso_max_deg": 4.8,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.53 R wrench grip",
+   "elbow_z": [
+    1.038,
+    1.027,
+    1.052
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": 0.305,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "variant": "v5",
+   "lean_deg": 4.7,
+   "lean_max_deg": 5.1,
+   "torso_max_deg": 4.8,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.80 R flywheel face",
+   "elbow_z": [
+    1.049,
+    1.038,
+    1.063
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": 0.293,
+   "feet_y": 0.08
+  },
+  {
+   "body": "b2",
+   "clip": "place.small_part.h35",
+   "variant": "v5",
+   "lean_deg": 7.0,
+   "lean_max_deg": 7.6,
+   "torso_max_deg": 6.3,
+   "reach_m": 0.0,
+   "reach_worst": "t=4.27 L flywheel rim (steady)",
+   "elbow_z": [
+    1.124,
+    1.019,
+    1.171
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.324,
+   "feet_y": -0.04
+  }
+ ]
+}

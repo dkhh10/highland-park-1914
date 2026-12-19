@@ -1317,6 +1317,9 @@ PROFILES = {
     "h35": dict(nat=6.0, cap=24.0, hard=38.0, crouch=0.07, step=0.14, r_soft=0.80, r_hard=0.92),
     # lifting a flywheel from a low skid or into a rack: squat and lean, like a lift
     "lift": dict(nat=12.0, cap=30.0, hard=44.0, crouch=0.26, step=0.10, r_soft=0.84, r_hard=0.93),
+    # crowd r35: the piston-bench inspector (char_clips inspect_piston_clip) leans over the bench end to the slide's low
+    # end, 0.9 m ahead of him: the 35 in profile with a deeper last resort and no pelvis carry (his front stays at the end)
+    "inspect35": dict(nat=6.0, cap=14.0, hard=40.0, crouch=0.0, step=0.0, r_soft=0.92, r_hard=1.0),
 }
 POSTURE_STAGES = 5.0
 
@@ -1393,8 +1396,48 @@ BRACE_ONLY_CLIPS = ("fasten.brace.",)
 BRACE_ONLY_LINE = "h27"
 
 
+# Crowd r35 (D196 ruling 2; D198 "upright gap"): an upright posture variant of the bench clips at the 35 in top. The
+# non-scored count (docs/research/caps_posture_count.md 3.3) reads 59 % of men upright (trunk within about 10 deg of
+# vertical), but only 3 of the 180 h35 variants leaned under 10 deg: v0-v2 reach the work by leaning from a stance
+# 2 ft from the work line. v5 stands upright: he steps in towards the bench (back < 0: feet and pelvis nearer the
+# work; his root, and so his place and turn, are unchanged), takes the trunk within the upright class (profile up35:
+# lean capped well under 10 deg; the knees and a short pelvis carry do the rest of the reach), bends the elbows with
+# the upper arms near the body, and bows the head over the work. The hands keep the clip's targets, so the work
+# point and every contact are the clip's own. Values are estimates chosen with world/blender/diag_upright.py on the
+# five bodies (trunk lean by the posture_lean.ts measure under 10 deg, hand-to-target within 2 cm, body front clear
+# of a bench edge 1.25 ft from the ankles); no photograph was used to set them. Baked as <clip>.v5 for the clips of
+# UPRIGHT_CLIPS only (the background bench clips, world/tools/make_background.ts BENCH_CLIPS); the runtime plays
+# them for the upright share of the background men (world/src/crowdPosture.ts).
+VARIANTS["v5"] = dict(lead="L", stagger=0.10, lean=0.0, crouch=0.0, head_tilt=6.0, head_yaw=0.0, hip=0.01,
+                      width=0.02, back=-0.08, turn=0.0)
+# per clip set-back of v5 (m), replacing the variant's: the small-part clip reaches down to the parts by his feet, and a
+# step in put the heavy bodies' thighs past the bench edge (diag_upright.py front_low 0.45 m at -0.08 against the
+# edge 0.381 m ahead), so he works it upright from his own stance
+UPRIGHT_BACK = {"place.small_part.h35": 0.02}
+# per body, added to the set-back: b2 (the heaviest build) brought his front 0.05-0.08 m past his own variant's (v1 stands
+# 0.12 m back) and into the bench and machine boxes ahead (world/tools/check_upright_clear.ts), so he steps in less
+UPRIGHT_BODY_BACK = {"b2": 0.08}
+PROFILES["up35"] = dict(nat=2.0, cap=5.0, hard=8.0, crouch=0.04, step=0.05, r_soft=0.86, r_hard=0.95)
+UPRIGHT_VARIANTS = ("v5",)
+UPRIGHT_CLIPS = ("work.generic.h35", "fasten.wrench.h35", "place.small_part.h35", "fasten.brace.screw.h35")
+NO_VARIANT_CLIPS = ("inspect.piston",)   # crowd r35: baked in the body's own variant only
+UPRIGHT_HABIT_LEAN = 0.5      # share of the body's habitual lean (BODY_HABIT) kept in the upright variant
+# crowd r35: diagnostic only (diag_upright.py sweeps); unset in every build
+if os.environ.get("HP_UPRIGHT_EXPT"):
+    import json as _json
+    _e = _json.loads(os.environ["HP_UPRIGHT_EXPT"])
+    VARIANTS["v5"] = dict(VARIANTS["v5"], **_e.get("var", {}))
+    PROFILES["up35"] = dict(PROFILES["up35"], **_e.get("prof", {}))
+    UPRIGHT_HABIT_LEAN = _e.get("habit", UPRIGHT_HABIT_LEAN)
+
+
 def variant_applies(v, clip_name):
-    """Whether posture variant v is baked for this clip (crowd r24: v3 and v4 for the 27 in brace clips only)."""
+    """Whether posture variant v is baked for this clip (crowd r24: v3 and v4 for the 27 in brace clips only;
+    crowd r35: v5 for the upright bench clips only; the inspector's clips, played by two men, none)."""
+    if clip_name.startswith(NO_VARIANT_CLIPS):
+        return False
+    if v in UPRIGHT_VARIANTS:
+        return clip_name in UPRIGHT_CLIPS
     if v not in BRACE_ONLY_VARIANTS:
         return True
     return clip_name.startswith(BRACE_ONLY_CLIPS) and clip_line(clip_name) == BRACE_ONLY_LINE
@@ -1435,8 +1478,15 @@ def variant_of(sk):
 def posture_profile(name, sk, clip=None):
     if name is None:
         return None
-    p = dict(PROFILES[name])
     v = variant_of(sk)
+    if variant_name(sk) in UPRIGHT_VARIANTS:
+        # crowd r35: the upright variant has its own profile (no line rule; half the body's habitual lean)
+        p = dict(PROFILES["up35"])
+        for k in ("nat", "cap", "hard"):
+            p[k] = max(0.0, p[k] + v["lean"] + UPRIGHT_HABIT_LEAN * habit_of(sk)["lean"])
+        p["crouch"] = max(0.0, p["crouch"] + v["crouch"])
+        return p
+    p = dict(PROFILES[name])
     # crowd r19: the posture rule's lean of an at-line clip (POSTURE_STANCE; 0 for every other clip)
     rl = stance_rule(sk, clip)["lean"] if clip is not None else 0.0
     for k in ("nat", "cap", "hard"):
@@ -1545,8 +1595,20 @@ def apply_variant(spec, sk, clip, t=None):
     if clip.posture is None:
         return spec
     v = dict(variant_of(sk))
+    if variant_name(sk) in UPRIGHT_VARIANTS and clip is not None:
+        for pre, b in UPRIGHT_BACK.items():
+            if clip.name.startswith(pre):
+                v["back"] = b
+        extra = UPRIGHT_BODY_BACK.get(sk.bt.get("id"), 0.0)
+        if clip.name.startswith(tuple(UPRIGHT_BACK)):
+            extra = min(extra, 0.02)                  # b2 lost the clamp seat (3 cm) from 0.10 m back
+        v["back"] = v["back"] + extra
     s = dict(spec)
-    if clip is not None and clip.name.startswith(STAGGER_CLIPS):
+    if clip is not None and clip.name.startswith(NO_VARIANT_CLIPS):
+        # crowd r35: the inspector clip places his feet itself (steps to the slide, the block and the shelf), so the
+        # body's set-back and turn would carry the reach off the slide's end
+        v["back"], v["turn"] = 0.0, 0.0
+    elif clip is not None and clip.name.startswith(STAGGER_CLIPS):
         # the line token, wherever it stands: a named posture variant ends in .v0-.v2 after it
         # (crowd r08: 'fasten.brace.bolt.h27.v0' took no turn until then, so the named variants
         # played square on the 27-in line beside turned neighbours); crowd r19: turn and set-back by posture

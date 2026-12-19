@@ -42,7 +42,8 @@
    "fasten.brace.bolt.h35.v3": "no brace on the 35-in line (D046 item 2: no source shows one)",
    "fasten.brace.screw.h35.v3": "no brace on the 35-in line (D046 item 2: no source shows one)",
    "fasten.brace.bolt.h35.v4": "no brace on the 35-in line (D046 item 2: no source shows one)",
-   "fasten.brace.screw.h35.v4": "no brace on the 35-in line (D046 item 2: no source shows one)"
+   "fasten.brace.screw.h35.v4": "no brace on the 35-in line (D046 item 2: no source shows one)",
+   "fasten.brace.screw.h35.v5": "no brace on the 35-in line (D046 item 2: no source shows one)"
   },
   "b2": {
    "fasten.geared_driver.bolt.h27": "face: hand 7.5%, tool head 0% of frames; face: forearm 11.3% of frames",
@@ -64,7 +65,8 @@
    "fasten.brace.screw.h35.v3": "no brace on the 35-in line (D046 item 2: no source shows one)",
    "fasten.brace.bolt.h35.v4": "no brace on the 35-in line (D046 item 2: no source shows one)",
    "fasten.brace.screw.h35.v4": "no brace on the 35-in line (D046 item 2: no source shows one)",
-   "fasten.geared_driver.bolt.h35.v0": "face: forearm 28.3% of frames"
+   "fasten.geared_driver.bolt.h35.v0": "face: forearm 28.3% of frames",
+   "fasten.brace.screw.h35.v5": "no brace on the 35-in line (D046 item 2: no source shows one)"
   },
   "b3": {
    "fasten.brace.bolt.h27.v0": "face: hand 1.7%, tool head 0% of frames",
@@ -105,7 +107,9 @@
    "fasten.brace.bolt.h27.v4": "brace head above the chin (hand 4.9 cm over it)",
    "fasten.brace.bolt.h35.v1": "brace head above the chin (hand 4.8 cm over it); no brace on the 35-in line (D046 item 2: no source shows one)",
    "fasten.geared_driver.bolt.h35.v3": "face: forearm 100% of frames",
-   "fasten.geared_driver.screw.h35.v3": "face: forearm 92.5% of frames"
+   "fasten.geared_driver.screw.h35.v3": "face: forearm 92.5% of frames",
+   "fasten.brace.screw.h35.v5": "face: hand 33.1%, tool head 4.1% of frames; no brace on the 35-in line (D046 item 2: no source shows one)",
+   "inspect.piston.h35": "face: hand 2.5%, tool head 0% of frames"
   },
   "b4": {
    "fasten.brace.bolt.h35": "face: hand 23.1%, tool head 1.7% of frames; no brace on the 35-in line (D046 item 2: no source shows one)",
@@ -138,7 +142,8 @@
    "place.heavy_part.unload.h35": "carry: wheel through 10 arm and 72 trunk/head vertices",
    "fasten.brace.screw.h35": "no brace on the 35-in line (D046 item 2: no source shows one)",
    "fasten.brace.bolt.h35.v2": "no brace on the 35-in line (D046 item 2: no source shows one)",
-   "fasten.brace.screw.h35.v2": "no brace on the 35-in line (D046 item 2: no source shows one)"
+   "fasten.brace.screw.h35.v2": "no brace on the 35-in line (D046 item 2: no source shows one)",
+   "fasten.brace.screw.h35.v5": "no brace on the 35-in line (D046 item 2: no source shows one)"
   },
   "b5": {
    "fasten.brace.bolt.h27.v3": "face: hand 45.5%, tool head 24% of frames; face: forearm 14.9% of frames",
@@ -172,7 +177,8 @@
    "fasten.geared_driver.screw.h35.v4": "face: hand 49.1%, tool head 71.7% of frames; face: forearm 62.3% of frames",
    "place.heavy_part.load.h35": "carry: wheel through 0 arm and 40 trunk/head vertices",
    "place.heavy_part.unload.h35": "carry: wheel through 4 arm and 27 trunk/head vertices",
-   "fasten.geared_driver.screw.h35.v3": "face: forearm 50.9% of frames"
+   "fasten.geared_driver.screw.h35.v3": "face: forearm 50.9% of frames",
+   "fasten.brace.screw.h35.v5": "face: hand 0.8%, tool head 0% of frames; no brace on the 35-in line (D046 item 2: no source shows one)"
   }
  },
  "substitutes": {

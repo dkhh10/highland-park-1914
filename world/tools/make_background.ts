@@ -76,7 +76,9 @@ const rot = (x: number, y: number, deg: number) => {
 
 // ---- idle-safe clips (looping, not flow-dependent, from assets/char/char.worker.anim.json) ----
 const IDLE_SAFE = ['idle.stand', 'work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35',
-  'work.generic.h27', 'fasten.wrench.h27', 'place.small_part.h27', 'fasten.brace.screw.h27'];
+  'work.generic.h27', 'fasten.wrench.h27', 'place.small_part.h27', 'fasten.brace.screw.h27',
+  // crowd r35: the piston-bench inspectors' own clips (looping, not flow-dependent; char_clips.py inspect_piston_clip)
+  'inspect.piston.h35', 'inspect.piston.right.h35'];
 for (const c of IDLE_SAFE) {
   const k = anim.clips[c];
   if (!k || !k.loop || k.flowDependent) throw new Error(`clip ${c} is not idle-safe`);
@@ -111,6 +113,21 @@ const workPoint = (X: number, Y: number, rotZ: number, clip: string) => {
   const a = (rotZ * Math.PI) / 180;
   return { X: X + (lx * Math.cos(a) + lz * Math.sin(a)) / FT, Y: Y + (lx * Math.sin(a) - lz * Math.cos(a)) / FT };
 };
+// Crowd r35: the piston-bench inspector's clip (inspect.piston[.right].h35) stands the assembly on his block G and tries
+// it there, so the block is his work: it stands at the clip's work point (work_points.ts, the block's top centre),
+// close in front of him, where the slide "delivers the completed assemblies close in front of the inspector" (S001
+// p.110) and the drawing's slide falls to the block (p.104). Before, the block stood 2.45 ft ahead (and at the South
+// Bench 2.1 ft to his right), beyond his reach. The rod that lay at his hands (the placement before the shelves, kept
+// so the layer's ids and their baked rects stay in order) lies where the block stood, by the slide's low end, the one
+// spot of the end known clear of the seeded pieces in State B (beside the block it met a run or the pin jig).
+const INSPECTOR_ROD = 'prop.bg.wip.rod_parts';
+const INSPECTOR_BLOCK_NOTE = 'the inspector\'s block G (S001 p.104 drawing) at his clip\'s work point, close in front of him where the slide delivers (S001 p.110; crowd r35)';
+// The seeded bench loads and dressing (sections 8b, 20) walk round the pieces already on a bench top. They keep walking
+// round the inspector's rod and block at their pre-r35 places (SEED_AT), so that moving the two pieces does not
+// reshuffle the seeded runs, cans and litter of the bench (and their baked rects); the new places lie inside the
+// inspector's clear end (1.5 ft) and are checked against the dressing below (INSPECTOR_CLEAR).
+const SEED_AT = new Map<string, { X: number; Y: number }>();
+const seedXY = (p: { id?: string; at: { X: number; Y: number } }) => (p.id && SEED_AT.get(p.id)) || p.at;
 const bodies: [string, number][] = variants.bodies;
 const pickBody = (u: number) => {
   const tot = bodies.reduce((s, b) => s + b[1], 0);
@@ -382,18 +399,24 @@ groups.push(gSouthB);
   // State A: group piston_bench_old, ids 01-07 (north side) and 08-14 (south side)
   pistonCrew(gPistonOld, X, Y, PB.oldViseX, 'A', 1, 8, 300, putIn(gPistonOld, 'A'));
   // the inspector's end in State B (placed here, before the floor stock of section 11, so the stock keeps clear of him)
-  const W = X - 7, clip = 'work.generic.h35';
+  // crowd r35: the inspector plays his own clip (char_clips.py inspect_piston_clip; the slide ends at his right here)
+  const W = X - 7, clip = 'inspect.piston.right.h35';
   // S001 p.105 caption text (D199 ruling 5): "inspector at the left front", "four assembling shelves at the left": left of
   // the view east along the bench, so on the north half of the west end (the man) and north of the bench line (the
   // shelves). Exact places are estimates. On the slide line he stood in the middle of the R110 view.
   const IY = Y + 1.6;
+  let blockAt: { X: number; Y: number } | null = null;
   if (person(gSouthB, W - STAND, IY, 90, clip, { minClear: CLEAR.CLEAR_FT })) {
-    const w = workPoint(W - STAND, IY, 90, clip);
-    place(gSouthB, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, -90, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}): the assembly he is trying (S001 p.108, operation 4)` });
+    blockAt = workPoint(W - STAND, IY, 90, clip);
+    const r = { X: X + PB.blockX, Y: Y + PB.slideY };
+    const rp = place(gSouthB, INSPECTOR_ROD, r.X, r.Y, -90, BENCH_TOP, { check: false, note: `a rod by the slide's low end, near ${men[men.length - 1].id} (crowd r35: where his block stood)` });
+    if (rp) SEED_AT.set(rp.id, workPoint(W - STAND, IY, 90, 'work.generic.h35'));
   }
   const sh = place(gSouthB, 'prop.bg.sort_shelves', W - 1.6, Y + 3.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.106), north of the bench line ("at the left", S001 p.105 caption text)' });
   if (sh) obstacles.push({ ...fp(sh.asset, sh.at.X, sh.at.Y, sh.rotZ, 0), tag: sh.id });
-  place(gSouthB, BLOCK_ASSET, X + PB.blockX, Y + PB.slideY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
+  const bS = blockAt ?? { X: X + PB.blockX, Y: Y + PB.slideY };
+  const bp = place(gSouthB, BLOCK_ASSET, bS.X, bS.Y, 0, BENCH_TOP, { check: false, note: blockAt ? INSPECTOR_BLOCK_NOTE : 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
+  if (bp && blockAt) SEED_AT.set(bp.id, { X: X + PB.blockX, Y: Y + PB.slideY });
 }
 
 const gMotor: Group = { id: 'motor_bench', photo: ['R113', 'R114', 'R115'], confidence: 'low', state: 'AB', what: 'motor benches with cylinder blocks further south (motor assembly)', why: 'R113-R115: men at flat-top or pipe-frame benches with cylinder blocks in a row. Position estimated (row Y 111.5, west of the R006 elevator); photographs are May 1914, the same bench work assumed for Sept 1913 (low).' };
@@ -1120,10 +1143,14 @@ groups.push(gNorthB);
   const W = nb.at.X - 7;   // the bench top's west end
   // the inspector: west of the end, 0.5 ft south of the centre line (R112: his head at x about 0.17), facing the bench
   // (+X); his piece turned to lie south of his work point, clear of the tote
-  const clip = 'work.generic.h35';
+  // crowd r35: the inspector plays his own clip (char_clips.py inspect_piston_clip; the slide ends straight ahead of him)
+  const clip = 'inspect.piston.h35';
+  let blockAt: { X: number; Y: number } | null = null;
   if (person(gNorthB, W - STAND, nb.at.Y - 0.5, 90, clip)) {
-    const w = workPoint(W - STAND, nb.at.Y - 0.5, 90, clip);
-    place(gNorthB, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, -90, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}): the assembly he is trying (S001 p.108, operation 4)` });
+    blockAt = workPoint(W - STAND, nb.at.Y - 0.5, 90, clip);
+    const r = { X: nb.at.X + PB.blockX, Y: nb.at.Y + PB.slideY };
+    const rp = place(gNorthB, INSPECTOR_ROD, r.X, r.Y, -90, BENCH_TOP, { check: false, note: `a rod by the slide's low end, near ${men[men.length - 1].id} (crowd r35: where his block stood)` });
+    if (rp) SEED_AT.set(rp.id, workPoint(W - STAND, nb.at.Y - 0.5, 90, 'work.generic.h35'));
   }
   // the four shelves behind him at the end, front (local -Y) turned to the bench (rotZ 90: front faces +X)
   place(gNorthB, 'prop.bg.sort_shelves', W - 1.6, nb.at.Y + 1.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.105); clear of the column at (562.38, 141.5) by 0.1 ft and of the bench end by 1.0 ft' });
@@ -1133,7 +1160,9 @@ groups.push(gNorthB);
   // (section 8 starts this bench's seeded loads 1.5 ft further east, so the end is left to the inspector and the tote)
   place(gNorthB, 'prop.bg.tote_assemblies', W + 0.72, nb.at.Y + 1.05, 90 + 6, BENCH_TOP, { check: false, note: 'finished assemblies at the inspector\'s end (R112 near end)' });
   // env-pistonbench (D199): the inspector's block G at the low end of the slide (S001 p.104 drawing), as at the South Bench
-  place(gNorthB, BLOCK_ASSET, nb.at.X + PB.blockX, nb.at.Y + PB.slideY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
+  const bN = blockAt ?? { X: nb.at.X + PB.blockX, Y: nb.at.Y + PB.slideY };
+  const bp = place(gNorthB, BLOCK_ASSET, bN.X, bN.Y, 0, BENCH_TOP, { check: false, note: blockAt ? INSPECTOR_BLOCK_NOTE : 'the inspector\'s block G at the low end of the slide (S001 p.104 drawing)' });
+  if (bp && blockAt) SEED_AT.set(bp.id, { X: nb.at.X + PB.blockX, Y: nb.at.Y + PB.slideY });
   // the disc reflector over the bench (R112 top centre): the pendant dome lowered by 0.87 ft (its rim from 7.97 to 7.1 ft)
   place(gNorthB, 'env.shop.lamp_pendant', 568.5, 144.9, 0, -0.87, { check: false, note: 'disc reflector of R112 (x 29-42 %, y 1-5 %): about 10 ft from the R112 camera at about 7.1 ft; drawn unlit (background layer)' });
 }
@@ -1346,7 +1375,7 @@ groups.push(gStand);
     for (const p of blocks) removed.add((p as Placement).id);
     // the men's work pieces (the piece at each man's hands, sections 1, 7 and 12) keep HAND_CLEAR all round, so no run
     // stands under a hand or a forearm reaching to it
-    const taken: Rect[] = onTop.filter((p) => p.asset !== BLOCK).map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
+    const taken: Rect[] = onTop.filter((p) => p.asset !== BLOCK).map((p) => rect(p.asset, seedXY(p).X, seedXY(p).Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
     let n = 0;
     const fits = (bx: Rect) => bx.y0 >= b.at.Y - STAND_BAND && bx.y1 <= b.at.Y + STAND_BAND && bx.x0 >= b.at.X - STAND_END && bx.x1 <= b.at.X + STAND_END && !taken.some((t) => overlaps(bx, t));
     const put = (X: number, Y: number, rotZ: number, why: string) => {
@@ -1435,7 +1464,7 @@ groups.push(gDress);
     // once per state, each walk against that state's pieces (same seeds: what fits in both lies in the same place)
     for (const st of ['A', 'B'] as State[]) {
     const onTop = [...placements, ...farPl].filter((p) => p !== b && benchTop(p, b) && (p.state === st || p.state === 'AB'));
-    const taken: Rect[] = onTop.map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
+    const taken: Rect[] = onTop.map((p) => rect(p.asset, seedXY(p).X, seedXY(p).Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
     // the vise bodies: since env-pistonbench placements of prop.bg.vise_piston (group piston_vises), already in onTop;
     // before, the fixed vises of prop.bg.bench_flat at X -5, 0, 5
     // (a) the edge strips, west to east, each side its own seeded walk
