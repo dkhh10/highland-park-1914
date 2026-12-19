@@ -239,3 +239,84 @@ Pairs (d8edbc9a left, follow-up right): `renders/dev/crowd/r34/followup/`.
   hits, 2 allowlisted.
 - Not run: the man-against-man crowding measure (`--crowding`) poses fixed own-variant pairs and does not see this
   change; no neighbour measure of the State B line under the new variant mix (36 in zones). No frame-time measure.
+
+## 8. Follow-up 2: body through `shirt_long`, and the R111 back speck
+
+Coordinator: long sleeves are now on about 78 % of shirt-sleeved men (D196 ruling 3), and `shirt_long` was rare before,
+so its body penetration had never been budgeted. Measure it for all five bodies over all clips, fix it where it shows,
+and re-check the dark speck on the back of the R111 near man (`bg.man.north_piston_bench.01`, b4, `work.generic.h35`
+v0, t 1.794; `shirt_rolled` at d8edbc9a, `shirt_long` since ae987f5a).
+
+### 8.1 Body through the shirt (r33 method, shirt pieces only)
+
+`check_workers.check_penetration(ctx, bodies=(b,), layers=[], skin_pieces=("shirt_long","shirt_rolled"))`: shirt
+vertices more than 2 mm inside the visible body skin, within 3 cm, over every clip's `_pose_frames`. Shipped meshes
+(ae987f5a), `build/r34/shirtpen_before.json`:
+
+| Body | Frames | shirt_long | shirt_rolled | hidden-body shirt_long / shirt_rolled (not budgeted) |
+|---|---|---|---|---|
+| b1 | 268 | 1282 | 1051 | 7347 / 6412 |
+| b2 | 268 | 719 | 459 | 4571 / 4498 |
+| b3 | 272 | 2232 | 1091 | 8040 / 7259 |
+| b4 | 267 | 1354 | 1528 | 9054 / 9133 |
+| b5 | 268 | 1107 | 554 | 5230 / 4413 |
+
+By the dominant bone of the hit vertex (`shirt_long`): forearm 641-1635 (cuff into wrist and hand), hips 21-371 (hem by
+the hands), clavicle 2-122, neck 0-50 and spine1 10-67 (the collar against the neck skin). The upper arm takes 2-64.
+None are on the back: the shipped body has no skin under the shirt (the b2 and b4 lod0 have no torso vertices; b1, b3
+and b5 keep a few neck and `torso_upper` vertices at the collar), so body through `shirt_long` on the back is 0 by
+construction in every clip. The collar hits match `shirt_rolled` (clavicle + neck + spine1: b1 126 rolled, b3 175, b4
+291, b5 134), so they are not new with the sleeves change. The cuff hits are the long sleeve's own and are what makes
+`shirt_long` higher than `shirt_rolled` on b1, b3 and b5.
+
+Tried and not kept (both measured on a full rebuild, `build/r34/build_f2.log`, `shirtpen_after.json`, `selfx_after.json`):
+
+- 16 weight-smoothing passes on `shirt_long` (4 elsewhere). Shirt self-crossings over all frames went down on four bodies
+  (b1 100271 -> 97905, b3 96317 -> 85701, b4 98028 -> 89385, b5 85799 -> 80593; b2 95603 -> 94076; upper back b4 3048
+  -> 1868, but b2 5797 -> 6936, b5 5118 -> 5856), while body-through-shirt went up on four of five (b1 1282 -> 1318, b2
+  719 -> 794, b3 2232 -> 2410, b4 1354 -> 1558; b5 1107 -> 977). The R111 speck did not change. Reverted.
+- An untangle of rest-pose overhang faces on `shirt_long` (b4 lod0 9 -> 2 overhang faces, 53 vertices moved, up to
+  35 mm). The speck did not change. Reverted.
+
+The shipped garment meshes are therefore unchanged from ae987f5a (`assets/` identical).
+
+### 8.2 The speck is the cloth atlas normal under the flash
+
+Elimination renders of R111 (photo mode; darkest pixel in the speck box / plain shirt beside it = 124):
+
+| Render | Darkest |
+|---|---|
+| d8edbc9a (`shirt_rolled`) | 109 |
+| ae987f5a as shipped | 24 |
+| `?clothatlas=0` (no atlas normal or tone) | 122 |
+| atlas tone only, geometric normal | 119 |
+| atlas normal only, tone 1 | speck kept |
+| `?stance=0` | speck kept (moved with the pose) |
+| weave detail off; flash-shadow normal bias 0; NaN guard; collapsed-uv2 guard | speck kept |
+| custom `--pose` from the same place (no flash) | no speck |
+
+So it is not geometry: at the end of an atlas fold the atlas normal tilts away from the camera, the surface itself
+faces the camera, and the flash by the lens then lights that pixel with n.v near 0. It shows on this man now because
+`shirt_long` puts a different part of the torso chart under that crease than `shirt_rolled` did.
+
+Fix (`world/src/garmentDetail.ts` `viewClamp`, applied to the atlas normal in `garmentAtlasNodes`): the atlas may lower
+the facing ratio n.v to no less than `VIEW_KEEP` = 0.75 of the geometric one; below that the normal is lifted towards
+the view vector. Estimate, a shading rule (in `docs/sources.md`). Measured at the speck: `VIEW_KEEP` 0.5 left it at 69,
+a fixed floor n.v >= 0.3 at 32, 0.75 at 113 (plain shirt 124).
+
+Effect on the plates (`build/r34/platediff.cjs`, ae987f5a -> this step, pixels changed by more than 8 of 255): R001
+0.196 %, R002 0.032 %, R003 0.070 %, R004 0, R108 0.064 %, R110 0.040 %, R111 0.121 %, R112 0.092 %, W02 0.185 %, W07
+0.084 %. The R112 view of the same man had a second dark speck on his right side at ae987f5a, gone with the fix.
+
+Pairs (d8edbc9a left, this step right), and the man in R111 and R112 as d8edbc9a | ae987f5a | this step:
+`renders/dev/crowd/r34/followup2/`.
+
+### 8.3 Who check and checks
+
+- Who (D142), all 10 views, against d8edbc9a: moved, turned or body changed 0 in every view; the posture, headwear and
+  sleeve changes are those of 7.6. The who records are byte-identical to ae987f5a's.
+- typecheck 0; `npm test` 1080 passed, 6 skipped; `check_worker_variant.mjs` OK; `check:ui` 13/13; tour hash
+  5e1760b2…5d557e04, unchanged; `score --skip-ui`: check 1 82.4, 3 99.7, 7 100; leakage 0 hits, 2 allowlisted.
+- Not re-run: the Blender checks (reach, `check_men_work`, the full penetration measure), because the shipped meshes and
+  clips are the ae987f5a ones (7.7). No frame-time measure; `viewClamp` adds a normalize, a dot and a max per near-man
+  pixel.

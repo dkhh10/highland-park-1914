@@ -2106,6 +2106,17 @@ factory source.
     `STANCE_VARY` (crowd r31, r32: estimates prompted by the QA critique of R001 and R108; their ranges are not read
     from the plates). The background men's placements cite photographs including scored plates (layout, not weights).
 
+## Added by crowd r34 follow-up 2 (2026-12-19): the cloth atlas normal under the flash
+
+- **`VIEW_KEEP` = 0.75** (`world/src/garmentDetail.ts` `viewClamp`, on the near men's cloth atlas normal): the atlas
+  may lower the facing ratio n.v to no less than 0.75 of the geometric normal's; below that the normal is lifted towards
+  the view vector. `estimate`, a shading rule with no historical source. Reason: a fold texel of the atlas tilted the
+  normal of a camera-facing shirt so far from the lens that the matched-view flash lit it with n.v near 0, a black speck
+  on the R111 near man's back (darkest pixel 24 against 124 for the plain shirt; 119 with the geometric normal). Values
+  tried: 0.5 left 69, a fixed floor n.v >= 0.3 left 32, 0.75 gives 113. Chosen as the smallest tried value that removes
+  the speck; it is not fitted to a plate grey or ratio (D082), and changes at most 0.2 % of the pixels of any of the ten
+  views (`docs/research/crowd_r34.md` section 8).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
