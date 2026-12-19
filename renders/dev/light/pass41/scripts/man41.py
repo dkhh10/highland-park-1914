@@ -9,10 +9,11 @@ import json, math, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "cmp37.py")).read().split("res = {}")[0]
-RTD, RTW, PTD, PHD = sys.argv[1:5]
-VIEWS = sys.argv[5:]
+ARG = sys.argv[1:]
 sys.argv = [sys.argv[0], "x", "x", "x", "x"]
 exec(src)
+RTD, RTW, PTD, PHD = ARG[:4]
+VIEWS = ARG[4:]
 LAMP = json.load(open(os.path.join(ROOT, "world/lighting/flash_lamp.json")))["perCamera"]
 MAN = json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))
 man = [p for p in MAN["men"] + MAN["placements"] if p.get("id") == "bg.man.north_piston_bench.01"][0]
