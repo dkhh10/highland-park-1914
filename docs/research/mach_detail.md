@@ -58,7 +58,33 @@ Branch `mach-detail`, from main be305fc2. Renders: `renders/dev/mach/detail/` (`
 
 ## 2. Measurements
 
-RESULTS_TABLE
+Renders at t 1800 s, high tier; plates in photo1914, R004, W06, W08 also in colour. Main at be305fc2, branch at
+6bb39812. All sidecars: bake "verified", treeClean true. Draw calls and triangles from the sidecars.
+
+| View | Draw calls main | branch | Triangles main | branch | Change |
+|---|---|---|---|---|---|
+| R001 A photo | 397 | 397 | 1,251,389 | 1,257,029 | +5,640 (+0.5 %) |
+| R002 B photo | 514 | **515** | 1,642,935 | 1,677,944 | +35,009 (+2.1 %) |
+| R003 B photo | 394 | 394 | 1,659,404 | 1,665,760 | +6,356 (+0.4 %) |
+| R004 B colour | 480 | 480 | 1,344,324 | 1,402,644 | +58,320 (+4.3 %) |
+| R004 B photo | 485 | 485 | 1,344,329 | 1,402,649 | +58,320 (+4.3 %) |
+| R108 A photo | 522 | 522 | 1,565,761 | 1,572,897 | +7,136 (+0.5 %) |
+| R110 B photo | 565 | 565 | 1,883,228 | 1,941,412 | +58,184 (+3.1 %) |
+| R111 B photo | 541 | 541 | 1,712,810 | 1,811,406 | +98,596 (+5.8 %) |
+| R112 B photo | 520 | 520 | 1,625,815 | 1,724,895 | +99,080 (+6.1 %) |
+| W06 B colour | 463 | 463 | 1,328,878 | 1,396,766 | +67,888 (+5.1 %) |
+| W08 B colour | 429 | 429 | 1,305,950 | 1,364,782 | +58,832 (+4.5 %) |
+
+R002 shows one more draw call. I did not find the cause. No asset or material was added; a likely candidate is the
+extra loose wheel (`bg.r004_stacks.18`) or a culling change from the lower stacks. Not verified.
+Most of the triangle increase in W06, R110 to R112 is the pulleys (many in view); in R004 and W08 the rack wheels.
+
+Bake: `sh world/blender/bake_all.sh bg lineao floorline@B probes@B` (bg 6312 s). Afterwards all 46 recorded sha256
+hashes in `assets/light/shop_se.lightmap.json` match the files.
+
+Checks on 6bb39812: check_lod_uv2 119 assets, 0 fail; typecheck pass; npm test 101 files, 1076 pass, 4 skipped;
+check:ui 13/13; tour hash 5e1760b2...7e04; score --skip-ui: check 1 82.4, check 3 99.7 (as round 19), check 7 100,
+leakage 0 hits, 2 allowlisted (checks 4, 5, 6 not run by design).
 
 ## 3. Bench density (D194 ruling 6): findings only, nothing moved
 
