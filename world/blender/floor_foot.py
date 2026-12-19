@@ -105,7 +105,12 @@ def foot_traffic(XX, YY, s, oil, wear, litter, men, aisles, P, rng, log=print):
     def put(w_, v, k, sp):
         if w_ is None:
             return
-        for arr, key in ((oil, "oil"), (wear, "wear"), (litter, "litter")):
+        # worn grain shows on dry boards only: on boards already oiled towards the soak (dryUntil), abraded fibres are
+        # re-wetted and stay dark (the runtime's wear term lightens, which on a soaked board would read as a pale patch)
+        dry = np.clip(1 - oil[w_] / P["wearDryUntil"], 0, 1)
+        if sp.get("wear", 0) > 0:
+            wear[w_] = np.maximum(wear[w_], v * sp["wear"] * k * dry)
+        for arr, key in ((oil, "oil"), (litter, "litter")):
             if sp.get(key, 0) > 0:
                 arr[w_] = np.maximum(arr[w_], v * sp[key] * k)
 
