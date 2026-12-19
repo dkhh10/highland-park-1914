@@ -8085,3 +8085,73 @@ S365–S371):**
 5. Lamp height (F2): most sources say high; Kodak 1905 says camera
    height. Our lamp inputs are unchanged for now. Revisit if a
    Highland Park plate shows the lamp.
+
+## D193: frame-time margin recovered; light pass 41 and round wheels merged (2026-12-19)
+
+Main a1ecdd05 = b53a5e40 + `fe-margin` (499dd111) + `light-pass41`
+(1e082d92) + `mach-wheels` (dfe0c361), joined and tested as one tree.
+
+**Frontend (`fe-margin`):**
+- **Bisect of D190's +0.23 ms** (5 rounds per order, control): light 40
+  alone +0.14 ms, stacks alone −0.06, control −0.01. The cost was the
+  key light's diffuse kept in a second running total through the five
+  shadow lookups.
+- **Change 1:** that path is restructured. keyScale now multiplies the
+  key's light colour in setupDirect. The diffuse is linear in the
+  colour, so the result is the same apart from rounding.
+- **Change 2:** the shell's plank and block floors draw last among
+  opaque objects (renderOrder 1). Before, they drew first, and their
+  42-fetch fragment shader ran on pixels that machines and men later
+  covered. The only depth-offset material is a transparent overlay,
+  drawn later anyway. I read both diffs.
+- **Plates:** main against the branch, at most 1 grey level, on ≤ 0.002 %
+  of pixels.
+- **QA round 18's 30 fps state after a re-measure:** no app-side cause
+  was found. Nothing survives between loads, and the app has no
+  frame-rate governor. During that run the GPU was 92–100 % busy from
+  outside the app (VS Code's GPU helper active only in that run). Three
+  back-to-back reproductions found nothing. Reading: outside load, not
+  an app bug. This supports scorer proposal (a) in D188, which is for
+  Dennis.
+- **Next frame-time item:** the far-crowd vertex shader (71 texture
+  reads) is the largest remaining GPU item under load.
+
+**Light pass 41:** as D192, plus the sourced shoulder width 0.25 and the
+re-worded dosing label. The near man stays flat. The remaining lever is
+the shoulder's form (flag F3), which rests on one 1890 plate. No change.
+
+**Round wheels (`mach-wheels`):**
+- **Geometry:** lod1, which is what these views draw, goes from 9 to 16
+  sides, with smooth normals under 50°.
+- **Bake:** bg, lineao, floorline@B and probes@B are re-baked. All 54
+  recorded hashes match.
+- **Rack wheels probe-lit:** the rack's wheel mesh now takes probe
+  light instead of the bg lightmap. This follows light pass 28's
+  `BG_PROBE_LIT` rule: a 5.4 cm texel against a 6.4 cm wheel pitch,
+  the same rule the loose wheels already follow. The lightmap had drawn
+  the facets back as seams. I accept it. The stacks print darker and
+  lower in contrast in R004. Brightness is judged against the PT
+  (D165), not the plate. Lighting checks the stack band against the PT
+  in its next pass.
+- **Counts:** draw calls unchanged; triangles at most +1.0 % per view.
+- **Remaining:** faint texture seams at the box projection's 45° points;
+  the overhead belt pulleys also read polygonal.
+
+**D171 (join against b53a5e40, both orders, control, AC, start load
+< 4, no Blender):**
+- Paired J − M: −0.54 ms forward, −0.62 ms reverse, mean **−0.58 ms**.
+  Control N − M: +0.11 and +0.06.
+- Absolute in these runs: J 12.9–13.1 ms, M 13.5–13.6 ms.
+- PASS. D191's freeze on shader and draw-call changes is lifted.
+- Results: `renders/dev/fe/d171/results/j41_fwd`, `j41_rev`.
+
+I opened all eight pairs of the joined build against main. Mean change
+2.2 of 255 at R001 (floor under the troughs) and 1.7 at R004 (stacks),
+≤ 0.7 elsewhere. No defects.
+
+Checks on main: tsc 0; vitest 1074 passed, 6 skipped (the bake-PNG ship
+gates, which need git-ignored local bakes); check 1 82.4, 3 99.7, 7 100;
+leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04. Snapshot 92.
+
+Next: QA round 19 on this commit, for the first quiet absolute frame
+time since round 18 and the visual check after D189–D193.

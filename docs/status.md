@@ -2051,3 +2051,13 @@ started to recover margin (gate for any further shader or draw change).
 Machinery started on round flywheel wheels with a re-bake (its merge
 waits for the margin). Lighting started on the pale near man and the
 near-floor reflections under the lines (its merge also waits).
+
+**Lead, 2026-12-19: D193, main a1ecdd05.** Frame-time margin recovered
+(paired −0.58 ms; about 13.0 ms in session conditions). Light pass 41
+(near-floor reflection occlusion, sourced shoulder width) and round
+flywheel wheels with a re-bake merged. Historian's flash exposure
+sources merged (D192). Snapshot 92. Next: QA round 19 (critic) on this
+commit. Queued: lighting (stack band against the PT; R111/W02 open
+near-floor deficit; W02 panes; haze phase and eastern sources), frontend
+(far-crowd vertex shader), crowd (face-cover table re-measure; hems
+inside the boots), machinery (polygonal belt pulleys; wheel UV seams).
