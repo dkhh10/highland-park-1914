@@ -266,6 +266,14 @@
    "confidence": "low"
   },
   {
+   "id": "prop.bg.oil_box",
+   "file": "assets/prop/prop.bg.oil_box.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [],
+   "confidence": "low"
+  },
+  {
    "id": "prop.bg.pile_castings",
    "file": "assets/prop/prop.bg.pile_castings.glb",
    "simulated": false,
@@ -388,6 +396,22 @@
    "confidence": "low"
   },
   {
+   "id": "prop.bg.wip.piston_pin_out",
+   "file": "assets/prop/prop.bg.wip.piston_pin_out.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [],
+   "confidence": "low"
+  },
+  {
+   "id": "prop.bg.wip.piston_pins",
+   "file": "assets/prop/prop.bg.wip.piston_pins.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [],
+   "confidence": "low"
+  },
+  {
    "id": "prop.bg.wip.piston_rod",
    "file": "assets/prop/prop.bg.wip.piston_rod.glb",
    "simulated": false,
@@ -395,17 +419,6 @@
    "photo": [
     "R110",
     "R111",
-    "R112"
-   ],
-   "confidence": "low"
-  },
-  {
-   "id": "prop.bg.wip.pr_pile",
-   "file": "assets/prop/prop.bg.wip.pr_pile.glb",
-   "simulated": false,
-   "own": true,
-   "photo": [
-    "R110",
     "R112"
    ],
    "confidence": "low"
@@ -442,6 +455,14 @@
     "R110",
     "R112"
    ],
+   "confidence": "low"
+  },
+  {
+   "id": "prop.bg.wip.rods",
+   "file": "assets/prop/prop.bg.wip.rods.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [],
    "confidence": "low"
   },
   {
@@ -744,18 +765,6 @@
    "why": "R004 (S001 p.110 lower): at least 6 to 8 parallel E-W round members at about 8-10 ft over the south half of the line, converging on its vanishing point; R111 (S001 p.107 upper): a long bright horizontal 8-10 ft high at 20-40 ft east of the bench; R001: 8 to 10 thin verticals (belts or lamp cords) per frame. Pipe run asset and height as dress.pipe01-06 (dimensions.pipeHung); cords as dress.cord01 (dimensions.dropCord). Thinned beyond 40 m like the floor."
   },
   {
-   "id": "bench_load",
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "state": "B",
-   "what": "lying piles of piston-and-rod assemblies with a brace left on top (prop.bg.wip.pr_pile) among the bench-top loads of section 8 (machinery pass 11)",
-   "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying, in runs of unequal length; R111 (S001 p.107 upper, u 100-350, v 225-440): parts and assemblies crowding the top beside a pale open box; R112 (S001 p.107 lower, u 150-440, v 240-440): at the near end a jumble of assemblies lying among loose parts, heaps of unequal height. Kinds, counts, turns, offsets and gaps are seeded estimates (make_background.ts section 8); the pieces are those of S001 pp.105-109 (pistons, rods, pins; brace and open wrench). State B: the lying piles are the jumble of R112, a spring-1914 plate; no State A photograph shows a bench top. Estimate, low."
-  },
-  {
    "id": "bench_load_ab",
    "photo": [
     "R110",
@@ -763,9 +772,9 @@
     "R112"
    ],
    "confidence": "low",
-   "state": "AB",
-   "what": "standing clusters of piston-and-rod assemblies (prop.bg.wip.piston_rod_block) and tangles of loose rods (prop.bg.wip.rod_heap) along the centre of every piston-and-rod bench (machinery pass 11; they replace the two regular rows the bench asset carried in both states)",
-   "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying, in runs of unequal length; R111 (S001 p.107 upper, u 100-350, v 225-440): parts and assemblies crowding the top beside a pale open box; R112 (S001 p.107 lower, u 150-440, v 240-440): at the near end a jumble of assemblies lying among loose parts, heaps of unequal height. Kinds, counts, turns, offsets and gaps are seeded estimates (make_background.ts section 8); the pieces are those of S001 pp.105-109 (pistons, rods, pins; brace and open wrench). Both states: in September 1913 the same assemblies were put together at the same benches by more men, one man doing the whole (S001 p.105: 28 men less than two months before, with no change in the tools used), so the bench tops carried the same pieces; no State A photograph shows a bench top. Estimate, low."
+   "state": "A",
+   "what": "State A since machinery pass mach-blockg (D202 ruling 2; the State B tops are seeded from S001's text in section 21): standing clusters of piston-and-rod assemblies (prop.bg.wip.piston_rod_block) and tangles of loose rods (prop.bg.wip.rod_heap) along the centre of every piston-and-rod bench (machinery pass 11; they replace the two regular rows the bench asset carried in both states)",
+   "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying, in runs of unequal length; R111 (S001 p.107 upper, u 100-350, v 225-440): parts and assemblies crowding the top beside a pale open box; R112 (S001 p.107 lower, u 150-440, v 240-440): at the near end a jumble of assemblies lying among loose parts, heaps of unequal height. Kinds, counts, turns, offsets and gaps are seeded estimates (make_background.ts section 8); the pieces are those of S001 pp.105-109 (pistons, rods, pins; brace and open wrench). Both states: in September 1913 the same assemblies were put together at the same benches by more men, one man doing the whole (S001 p.105: 28 men less than two months before, with no change in the tools used), so the bench tops carried the same pieces; no State A photograph shows a bench top. Machinery pass mach-blockg (D202 ruling 2): State A only; the State B tops follow S001's part supply (section 21, group bench_supply), not the plates. Estimate, low."
   },
   {
    "id": "far_hung_shafting",
@@ -818,8 +827,8 @@
    ],
    "confidence": "low",
    "state": "B",
-   "what": "the inspector's end of the North Bench (S001 p.107) in State B: the inspector beyond the west end facing the bench with an assembly at his hands, his four sorting shelves, his block at the low end of the work-slide, the work-slide along the bench, finished assemblies at the west end, a disc reflector hung low over the bench (bench and its crew: far_piston_bench_north; vises: piston_vises)",
-   "why": "S001 pp.104-110 (leaves 127-133, page images): two piston-and-rod benches, a south and a north bench, did the whole piston-and-rod job (\"14 men to each bench, 2 benches, 28 men in all\", p.106; \"14 men ... than 28 men did before\", p.110). Old style (p.106): \"each bench had 7 piston-holding special vises on each side, with no inspector, and no inclined work-slide over the bench\" and each man did the entire job. New style (p.108): \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"; \"The vises are 60 inches apart\" (p.109); the p.104 drawing: bench 14 ft 0 in x 4 ft 0 in, vises at 18 in, 5 ft 0 in and 5 ft 0 in from the high end and 2 ft 6 in to the inspector's end, the inspector's block G and the inspector beyond that end. State A takes the old style and State B the new (D199 ruling 3; conflict P1: the change came between about December 1913 and April 1914, confidence medium). Old-style pitch about 24 in: estimate. Inspector's end west: S001 p.105 caption text (D199 ruling 5). S001 p.106: \"After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head\"; p.108: the inspector \"places piston in pin-holding jig\"; p.110: work-slides are \"usually inclined sheet-iron troughs\". Caption text of S001 p.107 (D199 ruling 5): \"inspector at the left front\", \"four assembling shelves at the left\". Plate features read by machinery pass 12 for the dressing only (no count or man's place): shelf edge about 4.5 ft, a disc reflector about 7.1 ft over the bench. The work-slide follows S001's p.104 drawing since machinery pass mach-slide (14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end; docs/research/mach_slide.md), no longer the plate reading of pass 12. Sizes and exact places are estimates; illustrative, confidence low."
+   "what": "the inspector's end of the North Bench (S001 p.107) in State B: the inspector beyond the west end facing the bench with an assembly at his hands, his four sorting shelves, his block at the low end of the work-slide, the work-slide along the bench, a tote of finished assemblies on the floor by the shelves, a disc reflector hung low over the bench (bench and its crew: far_piston_bench_north; vises: piston_vises)",
+   "why": "S001 pp.104-110 (leaves 127-133, page images): two piston-and-rod benches, a south and a north bench, did the whole piston-and-rod job (\"14 men to each bench, 2 benches, 28 men in all\", p.106; \"14 men ... than 28 men did before\", p.110). Old style (p.106): \"each bench had 7 piston-holding special vises on each side, with no inspector, and no inclined work-slide over the bench\" and each man did the entire job. New style (p.108): \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"; \"The vises are 60 inches apart\" (p.109); the p.104 drawing: bench 14 ft 0 in x 4 ft 0 in, vises at 18 in, 5 ft 0 in and 5 ft 0 in from the high end and 2 ft 6 in to the inspector's end, the inspector's block G and the inspector beyond that end. State A takes the old style and State B the new (D199 ruling 3; conflict P1: the change came between about December 1913 and April 1914, confidence medium). Old-style pitch about 24 in: estimate. Inspector's end west: S001 p.105 caption text (D199 ruling 5). S001 p.106: \"After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head\"; p.108: the inspector \"places piston in pin-holding jig\"; p.110: work-slides are \"usually inclined sheet-iron troughs\". Caption text of S001 p.107 (D199 ruling 5): \"inspector at the left front\", \"four assembling shelves at the left\". Plate features read by machinery pass 12 for the dressing only (no count or man's place): shelf edge about 4.5 ft, a disc reflector about 7.1 ft over the bench. The work-slide follows S001's p.104 drawing since machinery pass mach-slide (14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end; docs/research/mach_slide.md), no longer the plate reading of pass 12. Block G on the centre line about 4.5 in from the west end as the p.104 drawing places it, and the tote of finished assemblies on the floor north of the shelves (place an estimate; until machinery pass mach-blockg it stood on the bench top at the west end, placed from R112, a D082 leak; D202 ruling 1). Sizes and exact places are estimates; illustrative, confidence low."
   },
   {
    "id": "r003_bench",
@@ -891,9 +900,9 @@
     "R112"
    ],
    "confidence": "low",
-   "state": "AB",
-   "what": "runs of piston-and-rod assemblies standing on their crowns (prop.bg.wip.pr_stand) on the piston-and-rod benches of both states, in place of the standing clusters of section 8 and between the other loads (machinery pass 32)",
-   "why": "R110 (S001 p.105, \"South bench, looking east\"; plate crop of world/cameras/R110.json): piston-and-rod assemblies standing on their crowns, rods up and leaning, skirts almost touching, in runs along the bench on both sides of the slide over the whole visible top; R112 (S001 p.107 lower): a packed mass of open big-end eyes at the near end; R111 (S001 p.107 upper): parts crowding the top. The pieces are those of S001 pp.105-109 (Model T piston 3.75 in, S001 p.18; drop-forged rod, S001 p.197). Runs replace the baked standing clusters of section 8, whose eight-sided pistons render as blocks (machinery pass 32). Number, places and turns are seeded estimates (make_background.ts section 19). Both states, as bench_load_ab (S001 p.105: the same work at the same benches in 1913). Estimate, low."
+   "state": "A",
+   "what": "State A since machinery pass mach-blockg (D202 ruling 2; the State B tops: section 21): runs of piston-and-rod assemblies standing on their crowns (prop.bg.wip.pr_stand) on the piston-and-rod benches of both states, in place of the standing clusters of section 8 and between the other loads (machinery pass 32)",
+   "why": "R110 (S001 p.105, \"South bench, looking east\"; plate crop of world/cameras/R110.json): piston-and-rod assemblies standing on their crowns, rods up and leaning, skirts almost touching, in runs along the bench on both sides of the slide over the whole visible top; R112 (S001 p.107 lower): a packed mass of open big-end eyes at the near end; R111 (S001 p.107 upper): parts crowding the top. The pieces are those of S001 pp.105-109 (Model T piston 3.75 in, S001 p.18; drop-forged rod, S001 p.197). Runs replace the baked standing clusters of section 8, whose eight-sided pistons render as blocks (machinery pass 32). Number, places and turns are seeded estimates (make_background.ts section 19). Both states, as bench_load_ab (S001 p.105: the same work at the same benches in 1913), until machinery pass mach-blockg (D202 ruling 2): State A only; the State B tops follow S001's part supply (section 21). Estimate, low."
   },
   {
    "id": "bench_dress",
@@ -905,7 +914,19 @@
    "confidence": "low",
    "state": "AB",
    "what": "loose small parts and cans of small parts along the bench edges and on the floor round the piston-and-rod benches (machinery pass 33)",
-   "why": "Kinds: loose pins, nuts, bolts, rods and a wrench (S001 pp.106, 197; R112, S001 p.107 lower: assemblies among loose parts; floor: R001, S107, and hist_r18 item 8); open sheet-iron cans of small parts (S001 p.272: \"in a box or can\"; R110, hist_r18 item 3: \"pistons in cans\"; R111: parts boxes on the bench). Places, counts and turns are seeded estimates (make_background.ts section 20), not plate positions. Both states, as the benches; the bench tops are dressed per state since env-pistonbench (D199), round each state's vises and work places (7 a side in A, 3 a side in B; S001 pp.106, 108). Estimate, low."
+   "why": "Kinds: loose pins, nuts, bolts, rods and a wrench (S001 pp.106, 197; R112, S001 p.107 lower: assemblies among loose parts; floor: R001, S107, and hist_r18 item 8); open sheet-iron cans of small parts (S001 p.272: \"in a box or can\"; R110, hist_r18 item 3: \"pistons in cans\"; R111: parts boxes on the bench). Places, counts and turns are seeded estimates (make_background.ts section 20), not plate positions. Both states, as the benches; the bench tops are dressed per state since env-pistonbench (D199), round each state's vises and work places (7 a side in A, 3 a side in B; S001 pp.106, 108). Since machinery pass mach-blockg (D202 ruling 2) the State B tops carry no seeded dressing (their pieces: S001's part supply, section 21, group bench_supply); the floor litter stays in both states. Estimate, low."
+  },
+  {
+   "id": "bench_supply",
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "State B part supply at the vises of both piston-and-rod benches, read from S001's text (machinery pass mach-blockg): at operation 1 the pistons with their pins and a box of oil, between operations 1 and 2 two pistons with the pins entered, at operation 2 the rods and a can of pinch screws, between operations 2 and 3 two assemblies, at operation 3 a can of cotter pins",
+   "why": "S001 p.106: \"The pistons and pins come to the piston-and-rod-assembling bench with the pins in the pistons. The rods come to the bench by themselves.\"; \"Operations, tools, and benches were the same as now used\"; p.108 (new style): \"3 men on each side of bench and inspector at one end\", operation 1 \"Drive out pin, oil pin, enter pin-end in piston\", operation 2 \"Place rod in piston, pass pin through rod and piston, with screw-driver turn pin to position to take screw, turn screw in with brace\", operation 3 \"Tighten screw with open wrench, place cotter-pin, by hand, spread cotter-pin ends with special tool\"; old style operation 2 \"Oil pin, by dipping end in box of oil\"; p.109: \"The vises are 60 inches apart, so that there is only 30 inches reach required for the pistons and pins, which are placed on the bench after operation 1, ready to hand to the man who performs operation 2, who in turn places the pistons where they are readily reached for operation 3. The slide is used for the completed assembly only\". The p.104 drawing marks only V, G and I. Which vise does which operation (operation 3 at the east vise, under the slide's high end), counts and exact places are estimates (make_background.ts section 21); the photo refs name the plates of these benches, from which nothing here is measured or seeded (D082). Estimate, low."
   }
  ],
  "placements": [
@@ -2015,8 +2036,8 @@
    "id": "bg.south_piston_bench.03",
    "asset": "prop.bg.inspect_block",
    "at": {
-    "X": 546.662,
-    "Y": 131,
+    "X": 545.832,
+    "Y": 131.5,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -2027,7 +2048,7 @@
    ],
    "confidence": "low",
    "group": "south_piston_bench",
-   "note": "the inspector's block G at the low end of the slide (S001 p.104 drawing)"
+   "note": "the inspector's block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing)"
   },
   {
    "id": "bg.motor_bench.01",
@@ -4822,25 +4843,6 @@
    "group": "bench_load_ab"
   },
   {
-   "id": "bg.bench_load.01",
-   "asset": "prop.bg.wip.pr_pile",
-   "at": {
-    "X": 557.246,
-    "Y": 131.11,
-    "Z": 2.917
-   },
-   "rotZ": -3.886,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load"
-  },
-  {
    "id": "bg.bench_load_ab.04",
    "asset": "prop.bg.wip.rod_heap",
    "at": {
@@ -4868,7 +4870,7 @@
     "Z": 2.917
    },
    "rotZ": 183.352,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -4934,25 +4936,6 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab"
-  },
-  {
-   "id": "bg.bench_load.02",
-   "asset": "prop.bg.wip.pr_pile",
-   "at": {
-    "X": 576.289,
-    "Y": 143.351,
-    "Z": 2.917
-   },
-   "rotZ": 185.822,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load"
   },
   {
    "id": "bg.bench_stock.01",
@@ -5118,29 +5101,10 @@
   },
   {
    "id": "bg.north_piston_bench.04",
-   "asset": "prop.bg.tote_assemblies",
-   "at": {
-    "X": 566.028,
-    "Y": 144.05,
-    "Z": 2.917
-   },
-   "rotZ": 96,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "north_piston_bench",
-   "note": "finished assemblies at the inspector's end (R112 near end)"
-  },
-  {
-   "id": "bg.north_piston_bench.05",
    "asset": "prop.bg.inspect_block",
    "at": {
-    "X": 566.508,
-    "Y": 142.5,
+    "X": 565.678,
+    "Y": 143,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -5152,10 +5116,10 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench",
-   "note": "the inspector's block G at the low end of the slide (S001 p.104 drawing)"
+   "note": "the inspector's block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing)"
   },
   {
-   "id": "bg.north_piston_bench.06",
+   "id": "bg.north_piston_bench.05",
    "asset": "env.shop.lamp_pendant",
    "at": {
     "X": 568.5,
@@ -6424,7 +6388,7 @@
     "Z": 2.917
    },
    "rotZ": 179.97,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -6702,424 +6666,6 @@
   },
   {
    "id": "bg.bench_dress.14",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 549.71,
-    "Y": 129.95,
-    "Z": 2.917
-   },
-   "rotZ": 108,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.15",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 553.61,
-    "Y": 129.95,
-    "Z": 2.917
-   },
-   "rotZ": 90,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.16",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 554.47,
-    "Y": 129.95,
-    "Z": 2.917
-   },
-   "rotZ": 121,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.17",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 555.4,
-    "Y": 129.95,
-    "Z": 2.917
-   },
-   "rotZ": 5,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.18",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 558.78,
-    "Y": 130.05,
-    "Z": 2.917
-   },
-   "rotZ": 183,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.19",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 550.67,
-    "Y": 132.95,
-    "Z": 2.917
-   },
-   "rotZ": 182,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.20",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 556.01,
-    "Y": 133.05,
-    "Z": 2.917
-   },
-   "rotZ": 113,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.21",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 556.73,
-    "Y": 133.05,
-    "Z": 2.917
-   },
-   "rotZ": 33,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.22",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 547.51,
-    "Y": 130.63,
-    "Z": 2.917
-   },
-   "rotZ": 184,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.23",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 549.2,
-    "Y": 130.55,
-    "Z": 2.917
-   },
-   "rotZ": -11,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.24",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 550.52,
-    "Y": 130.63,
-    "Z": 2.917
-   },
-   "rotZ": 188,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.25",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 552.34,
-    "Y": 130.63,
-    "Z": 2.917
-   },
-   "rotZ": -9,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.26",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 553.72,
-    "Y": 130.55,
-    "Z": 2.917
-   },
-   "rotZ": 181,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.27",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 555.34,
-    "Y": 130.55,
-    "Z": 2.917
-   },
-   "rotZ": -4,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.28",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 546.35,
-    "Y": 131.69,
-    "Z": 2.917
-   },
-   "rotZ": -6,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.29",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 547.1,
-    "Y": 132.45,
-    "Z": 2.917
-   },
-   "rotZ": 190,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.30",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 548.94,
-    "Y": 132.29,
-    "Z": 2.917
-   },
-   "rotZ": -5,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.31",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 550.41,
-    "Y": 132.37,
-    "Z": 2.917
-   },
-   "rotZ": 182,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.32",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 552.06,
-    "Y": 132.45,
-    "Z": 2.917
-   },
-   "rotZ": -1,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.33",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 555.59,
-    "Y": 132.45,
-    "Z": 2.917
-   },
-   "rotZ": -9,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.34",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 556.96,
-    "Y": 132.37,
-    "Z": 2.917
-   },
-   "rotZ": 181,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.35",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 558.59,
-    "Y": 132.45,
-    "Z": 2.917
-   },
-   "rotZ": 188,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.36",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 544.5,
@@ -7138,7 +6684,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.37",
+   "id": "bg.bench_dress.15",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 567.31,
@@ -7157,7 +6703,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.38",
+   "id": "bg.bench_dress.16",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 573.19,
@@ -7176,7 +6722,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.39",
+   "id": "bg.bench_dress.17",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 574.96,
@@ -7195,7 +6741,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.40",
+   "id": "bg.bench_dress.18",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 576.64,
@@ -7214,7 +6760,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.41",
+   "id": "bg.bench_dress.19",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 566.35,
@@ -7233,7 +6779,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.42",
+   "id": "bg.bench_dress.20",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 575.08,
@@ -7252,7 +6798,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.43",
+   "id": "bg.bench_dress.21",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 576.81,
@@ -7271,7 +6817,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.44",
+   "id": "bg.bench_dress.22",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 567.12,
@@ -7290,7 +6836,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.45",
+   "id": "bg.bench_dress.23",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 570.24,
@@ -7309,7 +6855,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.46",
+   "id": "bg.bench_dress.24",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 575.48,
@@ -7328,7 +6874,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.47",
+   "id": "bg.bench_dress.25",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 577.26,
@@ -7347,7 +6893,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.48",
+   "id": "bg.bench_dress.26",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 567.67,
@@ -7366,7 +6912,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.49",
+   "id": "bg.bench_dress.27",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 569.2,
@@ -7385,7 +6931,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.50",
+   "id": "bg.bench_dress.28",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 571.39,
@@ -7404,7 +6950,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.51",
+   "id": "bg.bench_dress.29",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 572.9,
@@ -7423,7 +6969,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.52",
+   "id": "bg.bench_dress.30",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 575.67,
@@ -7442,7 +6988,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.53",
+   "id": "bg.bench_dress.31",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 578.3,
@@ -7461,349 +7007,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.54",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 569.82,
-    "Y": 141.45,
-    "Z": 2.917
-   },
-   "rotZ": 72,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.55",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 570.79,
-    "Y": 141.55,
-    "Z": 2.917
-   },
-   "rotZ": 182,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.56",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 573.63,
-    "Y": 141.45,
-    "Z": 2.917
-   },
-   "rotZ": 80,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.57",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 574.32,
-    "Y": 141.45,
-    "Z": 2.917
-   },
-   "rotZ": 118,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.58",
-   "asset": "prop.bg.can_parts",
-   "at": {
-    "X": 570.4,
-    "Y": 144.55,
-    "Z": 2.917
-   },
-   "rotZ": 70,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.59",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 571.28,
-    "Y": 144.45,
-    "Z": 2.917
-   },
-   "rotZ": 181,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.60",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 575.56,
-    "Y": 144.45,
-    "Z": 2.917
-   },
-   "rotZ": 183,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.61",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 567.31,
-    "Y": 142.13,
-    "Z": 2.917
-   },
-   "rotZ": 3,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.62",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 568.99,
-    "Y": 142.05,
-    "Z": 2.917
-   },
-   "rotZ": 185,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.63",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 570.73,
-    "Y": 142.13,
-    "Z": 2.917
-   },
-   "rotZ": 188,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.64",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 573.12,
-    "Y": 142.13,
-    "Z": 2.917
-   },
-   "rotZ": -1,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.65",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 574.68,
-    "Y": 142.13,
-    "Z": 2.917
-   },
-   "rotZ": 181,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.66",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 576.44,
-    "Y": 142.21,
-    "Z": 2.917
-   },
-   "rotZ": 188,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.67",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 567.27,
-    "Y": 143.95,
-    "Z": 2.917
-   },
-   "rotZ": -7,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.68",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 569.91,
-    "Y": 143.95,
-    "Z": 2.917
-   },
-   "rotZ": -4,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.69",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 571.41,
-    "Y": 143.87,
-    "Z": 2.917
-   },
-   "rotZ": -2,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.70",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 572.98,
-    "Y": 143.79,
-    "Z": 2.917
-   },
-   "rotZ": 181,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.71",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 574.6,
-    "Y": 143.79,
-    "Z": 2.917
-   },
-   "rotZ": 183,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.72",
+   "id": "bg.bench_dress.32",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 579.84,
@@ -7820,6 +7024,646 @@
    ],
    "confidence": "low",
    "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_supply.01",
+   "asset": "prop.bg.wip.piston_pins",
+   "at": {
+    "X": 547.962,
+    "Y": 132.45,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, operation 1: pistons with their pins, as they come to the bench (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.02",
+   "asset": "prop.bg.oil_box",
+   "at": {
+    "X": 547.112,
+    "Y": 132.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, operation 1: box of oil for the pin (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.03",
+   "asset": "prop.bg.wip.piston_pin_out",
+   "at": {
+    "X": 550.462,
+    "Y": 132.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, after operation 1: pistons with the pins entered, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.04",
+   "asset": "prop.bg.wip.rods",
+   "at": {
+    "X": 552.512,
+    "Y": 132.45,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, operation 2: rods, which come to the bench by themselves (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.05",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 551.662,
+    "Y": 132.5,
+    "Z": 2.917
+   },
+   "rotZ": 55,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, operation 2: can of pinch screws (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.06",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 555.112,
+    "Y": 132.2,
+    "Z": 2.917
+   },
+   "rotZ": 90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.07",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 555.112,
+    "Y": 132.6,
+    "Z": 2.917
+   },
+   "rotZ": 90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.08",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 557.162,
+    "Y": 132.5,
+    "Z": 2.917
+   },
+   "rotZ": 50,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of bg.piston_bench.07, operation 3: can of cotter pins (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.09",
+   "asset": "prop.bg.wip.piston_pins",
+   "at": {
+    "X": 547.962,
+    "Y": 130.55,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, operation 1: pistons with their pins, as they come to the bench (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.10",
+   "asset": "prop.bg.oil_box",
+   "at": {
+    "X": 548.812,
+    "Y": 130.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, operation 1: box of oil for the pin (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.11",
+   "asset": "prop.bg.wip.piston_pin_out",
+   "at": {
+    "X": 550.462,
+    "Y": 130.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, after operation 1: pistons with the pins entered, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.12",
+   "asset": "prop.bg.wip.rods",
+   "at": {
+    "X": 553.412,
+    "Y": 130.55,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, operation 2: rods, which come to the bench by themselves (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.13",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 554.262,
+    "Y": 130.5,
+    "Z": 2.917
+   },
+   "rotZ": 165,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, operation 2: can of pinch screws (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.14",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 555.812,
+    "Y": 130.8,
+    "Z": 2.917
+   },
+   "rotZ": 270,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.15",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 555.812,
+    "Y": 130.4,
+    "Z": 2.917
+   },
+   "rotZ": 270,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.16",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 558.762,
+    "Y": 130.5,
+    "Z": 2.917
+   },
+   "rotZ": 280,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of bg.piston_bench.07, operation 3: can of cotter pins (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.17",
+   "asset": "prop.bg.wip.piston_pins",
+   "at": {
+    "X": 567.808,
+    "Y": 143.95,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, operation 1: pistons with their pins, as they come to the bench (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.18",
+   "asset": "prop.bg.oil_box",
+   "at": {
+    "X": 566.958,
+    "Y": 144,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, operation 1: box of oil for the pin (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.19",
+   "asset": "prop.bg.wip.piston_pin_out",
+   "at": {
+    "X": 570.308,
+    "Y": 144,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, after operation 1: pistons with the pins entered, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.20",
+   "asset": "prop.bg.wip.rods",
+   "at": {
+    "X": 572.358,
+    "Y": 143.95,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, operation 2: rods, which come to the bench by themselves (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.21",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 571.508,
+    "Y": 144,
+    "Z": 2.917
+   },
+   "rotZ": 55,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, operation 2: can of pinch screws (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.22",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 574.958,
+    "Y": 143.7,
+    "Z": 2.917
+   },
+   "rotZ": 90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.23",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 574.958,
+    "Y": 144.1,
+    "Z": 2.917
+   },
+   "rotZ": 90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.24",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 577.008,
+    "Y": 144,
+    "Z": 2.917
+   },
+   "rotZ": 50,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "north side of far.far_piston_bench_north.01, operation 3: can of cotter pins (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.25",
+   "asset": "prop.bg.wip.piston_pins",
+   "at": {
+    "X": 567.808,
+    "Y": 142.05,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, operation 1: pistons with their pins, as they come to the bench (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.26",
+   "asset": "prop.bg.oil_box",
+   "at": {
+    "X": 568.658,
+    "Y": 142,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, operation 1: box of oil for the pin (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.27",
+   "asset": "prop.bg.wip.piston_pin_out",
+   "at": {
+    "X": 570.308,
+    "Y": 142,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, after operation 1: pistons with the pins entered, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.28",
+   "asset": "prop.bg.wip.rods",
+   "at": {
+    "X": 573.258,
+    "Y": 142.05,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, operation 2: rods, which come to the bench by themselves (S001 p.106)"
+  },
+  {
+   "id": "bg.bench_supply.29",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 574.108,
+    "Y": 142,
+    "Z": 2.917
+   },
+   "rotZ": 165,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, operation 2: can of pinch screws (S001 p.108)"
+  },
+  {
+   "id": "bg.bench_supply.30",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 575.658,
+    "Y": 142.3,
+    "Z": 2.917
+   },
+   "rotZ": 270,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.31",
+   "asset": "prop.bg.wip.piston_rod",
+   "at": {
+    "X": 575.658,
+    "Y": 141.9,
+    "Z": 2.917
+   },
+   "rotZ": 270,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, after operation 2: assemblies placed for operation 3, 30 in from each vise (S001 p.109)"
+  },
+  {
+   "id": "bg.bench_supply.32",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 578.608,
+    "Y": 142,
+    "Z": 2.917
+   },
+   "rotZ": 280,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_supply",
+   "note": "south side of far.far_piston_bench_north.01, operation 3: can of cotter pins (S001 p.108)"
   }
  ],
  "men": [

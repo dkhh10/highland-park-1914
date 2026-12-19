@@ -14198,6 +14198,65 @@
       }
     },
     {
+      "id": "prop.bg.oil_box",
+      "file": "assets/prop/prop.bg.oil_box.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.076,
+          0,
+          -0.051
+        ],
+        "max": [
+          0.076,
+          0.032,
+          0.051
+        ]
+      },
+      "triangles": [
+        72,
+        72,
+        10
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the box centre; long side along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        -0.25,
+        0.25,
+        -0.167,
+        0.167
+      ],
+      "height_ft": 0.104,
+      "bytes": 7128,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): a shallow open sheet-iron box of oil at operation 1 (S001 p.108, old style: \"Oil pin, by dipping end in box of oil\"; p.106: \"Operations, tools, and benches were the same as now used\"; new-style operation 1 \"oil pin\"). 6 x 4 in, 1.25 in deep, oil to 0.85 in: estimates. Black sheet (mat.mach.sheet_steel) for box and oil, no new material. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 119.68,
+        "uvCoverage": 0.3221,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 16,
+        "signedVolume_ft3": 0.012,
+        "pass": true
+      },
+      "lodNote": "lod2 is 14 % of lod0 (10 of 72): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
       "id": "prop.bg.pile_castings",
       "file": "assets/prop/prop.bg.pile_castings.glb",
       "class": "prop",
@@ -15086,6 +15145,124 @@
       "lodNote": "lod2 is 62 % of lod0 (84 of 136): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
+      "id": "prop.bg.wip.piston_pin_out",
+      "file": "assets/prop/prop.bg.wip.piston_pin_out.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.099,
+          0,
+          -0.048
+        ],
+        "max": [
+          0.129,
+          0.104,
+          0.049
+        ]
+      },
+      "triangles": [
+        1824,
+        1416,
+        32
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the pair centre; pair along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -0.324,
+        0.423,
+        -0.162,
+        0.157
+      ],
+      "height_ft": 0.342,
+      "bytes": 106076,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): two pistons after operation 1 (S001 p.108: \"Drive out pin, oil pin, enter pin-end in piston\"), standing on their skirts, each pin entered at one end and sticking out 1.2 in (estimate), placed between the vises of operations 1 and 2 (S001 p.109: \"placed on the bench after operation 1, ready to hand to the man who performs operation 2\"). Piston as prop.bg.wip.piston_pins. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 660,
+        "texelsPerMetre": 30.86,
+        "uvCoverage": 0.0387,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.017,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.wip.piston_pins",
+      "file": "assets/prop/prop.bg.wip.piston_pins.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.148,
+          0,
+          -0.096
+        ],
+        "max": [
+          0.149,
+          0.104,
+          0.098
+        ]
+      },
+      "triangles": [
+        5256,
+        4152,
+        96
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the group centre; two rows of three along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -0.487,
+        0.488,
+        -0.32,
+        0.316
+      ],
+      "height_ft": 0.342,
+      "bytes": 281744,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): six Model T pistons (3.75 in, 4.1 in long; S001 p.18) standing on their skirts, crowns up, with their pins in them, as they come to the piston-and-rod bench for operation 1 (S001 p.106: \"The pistons and pins come to the piston-and-rod-assembling bench with the pins in the pistons\"). Hollow skirt, three ring grooves, steel pin with brass bush ends (folded into the pin material: two materials). Count and spacing estimates; no plate used. Probe-lit, outside the bake record; fetched after the first view (BG_LATE_ASSETS). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 1927,
+        "texelsPerMetre": 16.85,
+        "uvCoverage": 0.0336,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.049,
+        "pass": true
+      }
+    },
+    {
       "id": "prop.bg.wip.piston_rod",
       "file": "assets/prop/prop.bg.wip.piston_rod.glb",
       "class": "prop",
@@ -15475,6 +15652,65 @@
         "pass": true
       },
       "lodNote": "lod2 is 17 % of lod0 (100 of 576): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "prop.bg.wip.rods",
+      "file": "assets/prop/prop.bg.wip.rods.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.119,
+          0,
+          -0.13
+        ],
+        "max": [
+          0.124,
+          0.032,
+          0.132
+        ]
+      },
+      "triangles": [
+        2128,
+        1456,
+        10
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the group centre; rods along local X, side by side along local Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -0.389,
+        0.408,
+        -0.434,
+        0.425
+      ],
+      "height_ft": 0.106,
+      "bytes": 122336,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): four loose connecting rods lying flat side by side, end for end, at operation 2 (S001 p.106: \"The rods come to the bench by themselves\"). Rod as the build's P table (S001 p.197: drop forging, pinch screw in the top eye, cap on two bolts, babbitted big end; 7.5-in centres an estimate); forging and machined small parts (two materials). Count and spacing estimates; no plate used. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 771,
+        "texelsPerMetre": 44.12,
+        "uvCoverage": 0.0855,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.011,
+        "pass": true
+      }
     },
     {
       "id": "prop.bg.work_slide",
