@@ -15547,20 +15547,20 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -1.22,
+          -2.134,
           0,
-          -0.066
+          -0.102
         ],
         "max": [
-          1.22,
-          0.391,
-          0.066
+          2.134,
+          0.583,
+          0.102
         ]
       },
       "triangles": [
-        876,
-        876,
-        12
+        744,
+        736,
+        36
       ],
       "textures": [],
       "state": "B",
@@ -15584,24 +15584,24 @@
         "mat.mach.sheet_steel"
       ],
       "footprint_ft": [
-        -4.002,
-        4.002,
-        -0.218,
-        0.218
+        -7,
+        7,
+        -0.333,
+        0.333
       ],
-      "height_ft": 1.283,
-      "bytes": 55268,
+      "height_ft": 1.914,
+      "bytes": 46040,
       "notes": "State B. Machinery pass 33 (QA round 17: pale chute pieces at R110): prop.bg.work_slide re-made in black sheet iron (S001 p.110: work-slides are \"usually inclined sheet-iron troughs\"; library slot mat.mach.sheet_steel, trough linings) in place of the machined-steel \"worn bright\" trough of machinery pass 13, which had no source and was the palest surface on the bench (albedo about twice the bench top). Its six assemblies lie in it as in work_slide's lod0 (same seed and places), twelve-sided smooth pistons, rods drawn (the lod1 six-sided drums of work_slide showed flat end caps square to the camera and its flash). Form, footprint and sizes as work_slide (estimates there). Probe-lit, outside the bake record (work_slide's file is in the background bake and cannot change); fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 272,
-        "texelsPerMetre": 11.99,
-        "uvCoverage": 0.0618,
+        "islands": 245,
+        "texelsPerMetre": 8.13,
+        "uvCoverage": 0.075,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 14,
-        "signedVolume_ft3": 0.366,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.816,
         "pass": true
       }
     },

@@ -819,7 +819,7 @@
    "confidence": "low",
    "state": "B",
    "what": "the inspector's end of the North Bench (S001 p.107) in State B: the inspector beyond the west end facing the bench with an assembly at his hands, his four sorting shelves, his block at the low end of the work-slide, the work-slide along the bench, finished assemblies at the west end, a disc reflector hung low over the bench (bench and its crew: far_piston_bench_north; vises: piston_vises)",
-   "why": "S001 pp.104-110 (leaves 127-133, page images): two piston-and-rod benches, a south and a north bench, did the whole piston-and-rod job (\"14 men to each bench, 2 benches, 28 men in all\", p.106; \"14 men ... than 28 men did before\", p.110). Old style (p.106): \"each bench had 7 piston-holding special vises on each side, with no inspector, and no inclined work-slide over the bench\" and each man did the entire job. New style (p.108): \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"; \"The vises are 60 inches apart\" (p.109); the p.104 drawing: bench 14 ft 0 in x 4 ft 0 in, vises at 18 in, 5 ft 0 in and 5 ft 0 in from the high end and 2 ft 6 in to the inspector's end, the inspector's block G and the inspector beyond that end. State A takes the old style and State B the new (D199 ruling 3; conflict P1: the change came between about December 1913 and April 1914, confidence medium). Old-style pitch about 24 in: estimate. Inspector's end west: S001 p.105 caption text (D199 ruling 5). S001 p.106: \"After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head\"; p.108: the inspector \"places piston in pin-holding jig\"; p.110: work-slides are \"usually inclined sheet-iron troughs\". Caption text of S001 p.107 (D199 ruling 5): \"inspector at the left front\", \"four assembling shelves at the left\". Plate features read by machinery pass 12 for the dressing only (no count or man's place): shelf edge about 4.5 ft, slide level 0.7-0.9 ft above the top, a disc reflector about 7.1 ft over the bench. Sizes and exact places are estimates; illustrative, confidence low."
+   "why": "S001 pp.104-110 (leaves 127-133, page images): two piston-and-rod benches, a south and a north bench, did the whole piston-and-rod job (\"14 men to each bench, 2 benches, 28 men in all\", p.106; \"14 men ... than 28 men did before\", p.110). Old style (p.106): \"each bench had 7 piston-holding special vises on each side, with no inspector, and no inclined work-slide over the bench\" and each man did the entire job. New style (p.108): \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"; \"The vises are 60 inches apart\" (p.109); the p.104 drawing: bench 14 ft 0 in x 4 ft 0 in, vises at 18 in, 5 ft 0 in and 5 ft 0 in from the high end and 2 ft 6 in to the inspector's end, the inspector's block G and the inspector beyond that end. State A takes the old style and State B the new (D199 ruling 3; conflict P1: the change came between about December 1913 and April 1914, confidence medium). Old-style pitch about 24 in: estimate. Inspector's end west: S001 p.105 caption text (D199 ruling 5). S001 p.106: \"After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head\"; p.108: the inspector \"places piston in pin-holding jig\"; p.110: work-slides are \"usually inclined sheet-iron troughs\". Caption text of S001 p.107 (D199 ruling 5): \"inspector at the left front\", \"four assembling shelves at the left\". Plate features read by machinery pass 12 for the dressing only (no count or man's place): shelf edge about 4.5 ft, a disc reflector about 7.1 ft over the bench. The work-slide follows S001's p.104 drawing since machinery pass mach-slide (14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end; docs/research/mach_slide.md), no longer the plate reading of pass 12. Sizes and exact places are estimates; illustrative, confidence low."
   },
   {
    "id": "r003_bench",
@@ -4811,7 +4811,7 @@
     "Z": 2.917
    },
    "rotZ": 196.74,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -4823,25 +4823,6 @@
   },
   {
    "id": "bg.bench_load.01",
-   "asset": "prop.bg.wip.pr_pile",
-   "at": {
-    "X": 554.668,
-    "Y": 130.97,
-    "Z": 2.917
-   },
-   "rotZ": 180.958,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load"
-  },
-  {
-   "id": "bg.bench_load.02",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
     "X": 557.246,
@@ -4868,7 +4849,7 @@
     "Z": 2.917
    },
    "rotZ": 188.196,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -4906,7 +4887,7 @@
     "Z": 2.917
    },
    "rotZ": 197.415,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -4925,7 +4906,7 @@
     "Z": 2.917
    },
    "rotZ": 190.989,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -4944,7 +4925,7 @@
     "Z": 2.917
    },
    "rotZ": 196.146,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -4955,45 +4936,7 @@
    "group": "bench_load_ab"
   },
   {
-   "id": "bg.bench_load.03",
-   "asset": "prop.bg.wip.pr_pile",
-   "at": {
-    "X": 571.343,
-    "Y": 143.449,
-    "Z": 2.917
-   },
-   "rotZ": -5.115,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load"
-  },
-  {
-   "id": "bg.bench_load.04",
-   "asset": "prop.bg.wip.pr_pile",
-   "at": {
-    "X": 573.754,
-    "Y": 143.45,
-    "Z": 2.917
-   },
-   "rotZ": 180.666,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load"
-  },
-  {
-   "id": "bg.bench_load.05",
+   "id": "bg.bench_load.02",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
     "X": 576.289,
@@ -5158,8 +5101,8 @@
    "id": "bg.north_piston_bench.03",
    "asset": "prop.bg.work_slide_sheet",
    "at": {
-    "X": 571.008,
-    "Y": 142.5,
+    "X": 573.808,
+    "Y": 143,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -5171,7 +5114,7 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench",
-   "note": "work-slide (S001 pp.105, 108); lower end at the inspector's (west) end"
+   "note": "work-slide (S001 pp.104, 108): 14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end, low end at the inspector's (west) end"
   },
   {
    "id": "bg.north_piston_bench.04",
@@ -5234,8 +5177,8 @@
    "id": "bg.south_piston_bench.04",
    "asset": "prop.bg.work_slide_sheet",
    "at": {
-    "X": 551.162,
-    "Y": 131,
+    "X": 553.962,
+    "Y": 131.5,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -5246,7 +5189,7 @@
    ],
    "confidence": "low",
    "group": "south_piston_bench",
-   "note": "work-slide (S001 pp.105, 108); lower end at the inspector's (west) end"
+   "note": "work-slide (S001 pp.104, 108): 14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end, low end at the inspector's (west) end"
   },
   {
    "id": "bg.r003_bench.01",
@@ -6443,7 +6386,7 @@
     "Z": 2.917
    },
    "rotZ": -1.382,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -6455,6 +6398,25 @@
   },
   {
    "id": "bg.bench_stand.02",
+   "asset": "prop.bg.wip.pr_stand",
+   "at": {
+    "X": 573.781,
+    "Y": 142.835,
+    "Z": 2.917
+   },
+   "rotZ": -24.038,
+   "state": "A",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_stand"
+  },
+  {
+   "id": "bg.bench_stand.03",
    "asset": "prop.bg.wip.pr_stand",
    "at": {
     "X": 578.05,
@@ -6473,7 +6435,7 @@
    "group": "bench_stand"
   },
   {
-   "id": "bg.bench_stand.03",
+   "id": "bg.bench_stand.04",
    "asset": "prop.bg.wip.pr_stand",
    "at": {
     "X": 578.382,
@@ -6481,7 +6443,7 @@
     "Z": 2.917
    },
    "rotZ": -1.709,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -6762,7 +6724,7 @@
    "asset": "prop.bg.can_parts",
    "at": {
     "X": 553.61,
-    "Y": 129.85,
+    "Y": 129.95,
     "Z": 2.917
    },
    "rotZ": 90,
@@ -6778,10 +6740,48 @@
   },
   {
    "id": "bg.bench_dress.16",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 554.47,
+    "Y": 129.95,
+    "Z": 2.917
+   },
+   "rotZ": 121,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.17",
+   "asset": "prop.bg.can_parts",
+   "at": {
+    "X": 555.4,
+    "Y": 129.95,
+    "Z": 2.917
+   },
+   "rotZ": 5,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.18",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 554.67,
-    "Y": 129.85,
+    "X": 558.78,
+    "Y": 130.05,
     "Z": 2.917
    },
    "rotZ": 183,
@@ -6796,7 +6796,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.17",
+   "id": "bg.bench_dress.19",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 550.67,
@@ -6815,7 +6815,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.18",
+   "id": "bg.bench_dress.20",
    "asset": "prop.bg.can_parts",
    "at": {
     "X": 556.01,
@@ -6834,7 +6834,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.19",
+   "id": "bg.bench_dress.21",
    "asset": "prop.bg.can_parts",
    "at": {
     "X": 556.73,
@@ -6853,52 +6853,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.20",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 552.91,
-    "Y": 130.39,
-    "Z": 2.917
-   },
-   "rotZ": 189,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.21",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 547.75,
-    "Y": 132.01,
-    "Z": 2.917
-   },
-   "rotZ": 182,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
    "id": "bg.bench_dress.22",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 550.02,
-    "Y": 131.85,
+    "X": 547.51,
+    "Y": 130.63,
     "Z": 2.917
    },
-   "rotZ": 191,
+   "rotZ": 184,
    "state": "B",
    "simulated": false,
    "photo": [
@@ -6913,11 +6875,11 @@
    "id": "bg.bench_dress.23",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 547.1,
-    "Y": 132.53,
+    "X": 549.2,
+    "Y": 130.55,
     "Z": 2.917
    },
-   "rotZ": 190,
+   "rotZ": -11,
    "state": "B",
    "simulated": false,
    "photo": [
@@ -6932,7 +6894,178 @@
    "id": "bg.bench_dress.24",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 558.54,
+    "X": 550.52,
+    "Y": 130.63,
+    "Z": 2.917
+   },
+   "rotZ": 188,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.25",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 552.34,
+    "Y": 130.63,
+    "Z": 2.917
+   },
+   "rotZ": -9,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.26",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 553.72,
+    "Y": 130.55,
+    "Z": 2.917
+   },
+   "rotZ": 181,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.27",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 555.34,
+    "Y": 130.55,
+    "Z": 2.917
+   },
+   "rotZ": -4,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.28",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 546.35,
+    "Y": 131.69,
+    "Z": 2.917
+   },
+   "rotZ": -6,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.29",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 547.1,
+    "Y": 132.45,
+    "Z": 2.917
+   },
+   "rotZ": 190,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.30",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 548.94,
+    "Y": 132.29,
+    "Z": 2.917
+   },
+   "rotZ": -5,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.31",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 550.41,
+    "Y": 132.37,
+    "Z": 2.917
+   },
+   "rotZ": 182,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.32",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 552.06,
+    "Y": 132.45,
+    "Z": 2.917
+   },
+   "rotZ": -1,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.33",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 555.59,
     "Y": 132.45,
     "Z": 2.917
    },
@@ -6948,7 +7081,45 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.25",
+   "id": "bg.bench_dress.34",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 556.96,
+    "Y": 132.37,
+    "Z": 2.917
+   },
+   "rotZ": 181,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.35",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 558.59,
+    "Y": 132.45,
+    "Z": 2.917
+   },
+   "rotZ": 188,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.36",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 544.5,
@@ -6967,7 +7138,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.26",
+   "id": "bg.bench_dress.37",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 567.31,
@@ -6986,7 +7157,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.27",
+   "id": "bg.bench_dress.38",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 573.19,
@@ -7005,14 +7176,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.28",
+   "id": "bg.bench_dress.39",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 574.56,
+    "X": 574.96,
     "Y": 142.21,
     "Z": 2.917
    },
-   "rotZ": -7,
+   "rotZ": 183,
    "state": "A",
    "simulated": false,
    "photo": [
@@ -7024,14 +7195,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.29",
+   "id": "bg.bench_dress.40",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 575.98,
+    "X": 576.64,
     "Y": 142.21,
     "Z": 2.917
    },
-   "rotZ": -5,
+   "rotZ": 186,
    "state": "A",
    "simulated": false,
    "photo": [
@@ -7043,7 +7214,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.30",
+   "id": "bg.bench_dress.41",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 566.35,
@@ -7062,14 +7233,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.31",
+   "id": "bg.bench_dress.42",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 573.08,
+    "X": 575.08,
     "Y": 142.81,
     "Z": 2.917
    },
-   "rotZ": -10,
+   "rotZ": 0,
    "state": "A",
    "simulated": false,
    "photo": [
@@ -7081,14 +7252,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.32",
+   "id": "bg.bench_dress.43",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 574.43,
+    "X": 576.81,
     "Y": 142.81,
     "Z": 2.917
    },
-   "rotZ": -8,
+   "rotZ": 187,
    "state": "A",
    "simulated": false,
    "photo": [
@@ -7100,26 +7271,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.33",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 575.83,
-    "Y": 142.81,
-    "Z": 2.917
-   },
-   "rotZ": -6,
-   "state": "A",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.34",
+   "id": "bg.bench_dress.44",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 567.12,
@@ -7138,7 +7290,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.35",
+   "id": "bg.bench_dress.45",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 570.24,
@@ -7157,14 +7309,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.36",
+   "id": "bg.bench_dress.46",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 572.88,
+    "X": 575.48,
     "Y": 143.43,
     "Z": 2.917
    },
-   "rotZ": 183,
+   "rotZ": 187,
    "state": "A",
    "simulated": false,
    "photo": [
@@ -7176,14 +7328,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.37",
+   "id": "bg.bench_dress.47",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 575.75,
+    "X": 577.26,
     "Y": 143.43,
     "Z": 2.917
    },
-   "rotZ": 186,
+   "rotZ": 189,
    "state": "A",
    "simulated": false,
    "photo": [
@@ -7195,26 +7347,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.38",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 578.09,
-    "Y": 143.51,
-    "Z": 2.917
-   },
-   "rotZ": -3,
-   "state": "A",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.39",
+   "id": "bg.bench_dress.48",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 567.67,
@@ -7233,7 +7366,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.40",
+   "id": "bg.bench_dress.49",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 569.2,
@@ -7252,7 +7385,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.41",
+   "id": "bg.bench_dress.50",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 571.39,
@@ -7271,14 +7404,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.42",
+   "id": "bg.bench_dress.51",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 575.7,
-    "Y": 144.03,
+    "X": 572.9,
+    "Y": 143.79,
     "Z": 2.917
    },
-   "rotZ": 185,
+   "rotZ": -2,
    "state": "A",
    "simulated": false,
    "photo": [
@@ -7290,7 +7423,45 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.43",
+   "id": "bg.bench_dress.52",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 575.67,
+    "Y": 144.03,
+    "Z": 2.917
+   },
+   "rotZ": 182,
+   "state": "A",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.53",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 578.3,
+    "Y": 143.87,
+    "Z": 2.917
+   },
+   "rotZ": -3,
+   "state": "A",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.54",
    "asset": "prop.bg.can_parts",
    "at": {
     "X": 569.82,
@@ -7309,11 +7480,11 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.44",
+   "id": "bg.bench_dress.55",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 570.79,
-    "Y": 141.35,
+    "Y": 141.55,
     "Z": 2.917
    },
    "rotZ": 182,
@@ -7328,7 +7499,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.45",
+   "id": "bg.bench_dress.56",
    "asset": "prop.bg.can_parts",
    "at": {
     "X": 573.63,
@@ -7347,7 +7518,7 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.46",
+   "id": "bg.bench_dress.57",
    "asset": "prop.bg.can_parts",
    "at": {
     "X": 574.32,
@@ -7366,71 +7537,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.47",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 570.6,
-    "Y": 144.65,
-    "Z": 2.917
-   },
-   "rotZ": 181,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.48",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 572.01,
-    "Y": 144.55,
-    "Z": 2.917
-   },
-   "rotZ": 181,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.49",
-   "asset": "prop.bg.wip.litter",
-   "at": {
-    "X": 575.49,
-    "Y": 144.55,
-    "Z": 2.917
-   },
-   "rotZ": -4,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_dress"
-  },
-  {
-   "id": "bg.bench_dress.50",
+   "id": "bg.bench_dress.58",
    "asset": "prop.bg.can_parts",
    "at": {
-    "X": 576.77,
+    "X": 570.4,
     "Y": 144.55,
     "Z": 2.917
    },
-   "rotZ": 98,
+   "rotZ": 70,
    "state": "B",
    "simulated": false,
    "photo": [
@@ -7442,14 +7556,14 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.51",
+   "id": "bg.bench_dress.59",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 575.31,
-    "Y": 142.05,
+    "X": 571.28,
+    "Y": 144.45,
     "Z": 2.917
    },
-   "rotZ": 191,
+   "rotZ": 181,
    "state": "B",
    "simulated": false,
    "photo": [
@@ -7461,11 +7575,49 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.52",
+   "id": "bg.bench_dress.60",
    "asset": "prop.bg.wip.litter",
    "at": {
-    "X": 567.32,
-    "Y": 143.35,
+    "X": 575.56,
+    "Y": 144.45,
+    "Z": 2.917
+   },
+   "rotZ": 183,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.61",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 567.31,
+    "Y": 142.13,
+    "Z": 2.917
+   },
+   "rotZ": 3,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.62",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 568.99,
+    "Y": 142.05,
     "Z": 2.917
    },
    "rotZ": 185,
@@ -7480,11 +7632,87 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.53",
+   "id": "bg.bench_dress.63",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 570.73,
+    "Y": 142.13,
+    "Z": 2.917
+   },
+   "rotZ": 188,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.64",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 573.12,
+    "Y": 142.13,
+    "Z": 2.917
+   },
+   "rotZ": -1,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.65",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 574.68,
+    "Y": 142.13,
+    "Z": 2.917
+   },
+   "rotZ": 181,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.66",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 576.44,
+    "Y": 142.21,
+    "Z": 2.917
+   },
+   "rotZ": 188,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.67",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 567.27,
-    "Y": 144.03,
+    "Y": 143.95,
     "Z": 2.917
    },
    "rotZ": -7,
@@ -7499,7 +7727,83 @@
    "group": "bench_dress"
   },
   {
-   "id": "bg.bench_dress.54",
+   "id": "bg.bench_dress.68",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 569.91,
+    "Y": 143.95,
+    "Z": 2.917
+   },
+   "rotZ": -4,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.69",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 571.41,
+    "Y": 143.87,
+    "Z": 2.917
+   },
+   "rotZ": -2,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.70",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 572.98,
+    "Y": 143.79,
+    "Z": 2.917
+   },
+   "rotZ": 181,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.71",
+   "asset": "prop.bg.wip.litter",
+   "at": {
+    "X": 574.6,
+    "Y": 143.79,
+    "Z": 2.917
+   },
+   "rotZ": 183,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_dress"
+  },
+  {
+   "id": "bg.bench_dress.72",
    "asset": "prop.bg.wip.litter",
    "at": {
     "X": 579.84,
