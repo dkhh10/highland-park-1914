@@ -1,0 +1,13 @@
+uncapped_abc start 2026-12-18T12:52:40Z pid=50279 rounds=4 secs=12 builds=L=327721a7 N=11e3f81c M=11e3f81c res=/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a48abdf2f592f541c/renders/dev/fe/d171/results/p39_gate_rev
+machine at start: therm=1 freeMB=664 swapMB=2351.12 load=6.11 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+build L = 327721a7 (327721a7)
+build N = 11e3f81c (11e3f81c)
+build M = 11e3f81c (11e3f81c)
+L on port 5710 (pid 50689)
+N on port 5711 (pid 50691)
+M on port 5712 (pid 50693)
+  cool wait 0x5s level 0
+round 1 L start 12:54:43 therm=0 freeMB=364 swapMB=2295.12 load=4.14 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 1 L end   12:55:02 rc=0 therm=0 freeMB=3043 swapMB=2287.12 load=4.27 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 0x5s level 0
+round 1 N start 12:55:02 therm=0 freeMB=3043 swapMB=2287.12 load=4.27 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]

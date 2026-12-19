@@ -1251,6 +1251,13 @@ def add_haze(coll):
     nb.link(nb.math("MULTIPLY", sig, h["singleScatterAlbedo"]), vs.inputs["Density"])
     vs.inputs["Anisotropy"].default_value = h["anisotropy_g"]
     va = nb.n("ShaderNodeVolumeAbsorption")
+    # light pass 39: Cycles' absorption coefficient is density x (1 - Color), and the node's default Color is 0.8, so
+    # until now the haze absorbed 0.2 x what shop_se.json gives (extinction 0.575 sigma, effective albedo 0.83 instead
+    # of sigma and 0.5; renders/dev/light/pass39/scripts/voltest.py). Black: absorption = density, as the runtime's
+    # extinction (lit.ts hazeFogNode). No bake has haze (bakeSettings.hazeInBake), so only renders change.
+    # HP_DIAG_HAZE_ABS_COLOUR (diagnosis only) restores the old colour, e.g. 0.8, to reproduce a pre-pass-39 reference.
+    ac = float(os.environ.get("HP_DIAG_HAZE_ABS_COLOUR", "0"))
+    va.inputs["Color"].default_value = (ac, ac, ac, 1.0)
     nb.link(nb.math("MULTIPLY", sig, 1 - h["singleScatterAlbedo"]), va.inputs["Density"])
     add = nb.n("ShaderNodeAddShader")
     nb.link(vs.outputs[0], add.inputs[0])
