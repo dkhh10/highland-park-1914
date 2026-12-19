@@ -1,0 +1,89 @@
+{
+  "C": {
+    "runs": 4,
+    "medianOfRunMediansMs": 12.55,
+    "runMediansMs": [
+      11.5,
+      12.9,
+      12.8,
+      12.3
+    ],
+    "medianOfRunMeansMs": 13.64,
+    "runMeansMs": [
+      13.48,
+      13.65,
+      13.98,
+      13.64
+    ],
+    "medianOfRunMeansUnder40Ms": 13.12,
+    "r110": {
+      "drawCalls": 565,
+      "triangles": 1870880,
+      "cameraPass": {
+        "triangles": 1077200,
+        "drawCalls": 383,
+        "castersTriangles": 400938
+      },
+      "backend": "webgpu",
+      "commit": "270b902849281d563ec5b84222c6547c154333fd"
+    }
+  },
+  "M": {
+    "runs": 4,
+    "medianOfRunMediansMs": 12.85,
+    "runMediansMs": [
+      12.8,
+      12.9,
+      12.9,
+      11.9
+    ],
+    "medianOfRunMeansMs": 13.7,
+    "runMeansMs": [
+      13.73,
+      13.83,
+      13.66,
+      13.6
+    ],
+    "medianOfRunMeansUnder40Ms": 13.23,
+    "r110": {
+      "drawCalls": 565,
+      "triangles": 1865810,
+      "cameraPass": {
+        "triangles": 1074514,
+        "drawCalls": 383,
+        "castersTriangles": 399746
+      },
+      "backend": "webgpu",
+      "commit": "270b902849281d563ec5b84222c6547c154333fd"
+    }
+  },
+  "N": {
+    "runs": 4,
+    "medianOfRunMediansMs": 12.25,
+    "runMediansMs": [
+      12.8,
+      12.1,
+      11.9,
+      12.4
+    ],
+    "medianOfRunMeansMs": 13.7,
+    "runMeansMs": [
+      13.83,
+      13.61,
+      13.48,
+      13.79
+    ],
+    "medianOfRunMeansUnder40Ms": 13.11,
+    "r110": {
+      "drawCalls": 565,
+      "triangles": 1865810,
+      "cameraPass": {
+        "triangles": 1074514,
+        "drawCalls": 383,
+        "castersTriangles": 399746
+      },
+      "backend": "webgpu",
+      "commit": "270b902849281d563ec5b84222c6547c154333fd"
+    }
+  }
+}

@@ -2044,3 +2044,10 @@ D171, then merge. Then the frontend agent finds the 0.2 ms and works on
 the 30 fps state after a re-measure. Then a machinery and lighting pass
 for round flywheel wheels with a re-bake, and lighting for the pale
 near man (flash) and near-floor reflection occlusion under the lines.
+
+**Lead, 2026-12-19: D191, crowd r33 on main (82b1da48).** Snapshot 91.
+Frame time: main likely sits above 13.5 ms after D190. Frontend agent
+started to recover margin (gate for any further shader or draw change).
+Machinery started on round flywheel wheels with a re-bake (its merge
+waits for the margin). Lighting started on the pale near man and the
+near-floor reflections under the lines (its merge also waits).

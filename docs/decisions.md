@@ -8013,3 +8013,29 @@ Queued crowd items: re-measure the r27 face-cover table with
 MakeHuman joints (this changes more men's clips, so it gets its own
 pass); trouser hems inside the boot shafts (+0.5 per posed frame on a
 budget main already exceeds).
+
+## D191: crowd r33 merged; the frame-time margin is gone (2026-12-19)
+
+**Merged** `crowd-r33` (bac94aef; note `docs/research/crowd_r33.md`).
+Contents as listed at the end of D190. I opened all eight pairs and the
+R003, R111 and R112 crops: w6's face is clear, and the geared drivers
+are back.
+
+**D171 (both orders, M-against-M control, AC, start load < 4):** paired
+C − M +0.07 ms forward, −0.02 reverse, mean **+0.02**. Control N − M
++0.06 and −0.03. The crowd change costs nothing measurable.
+
+**Absolute level.** In this run main (270b9028, after D190) read
+13.65–13.70 ms, and in D190's run the join read 13.34 and 13.80 ms.
+Quiet main read 13.18 ms in QA round 18, and the session's conditions
+move the absolute value by about ±0.3 ms. The merged main is likely
+**above the 13.5 gate** under normal conditions. D190's estimate of
+13.4 ms assumed the quiet baseline, and this run does not support it.
+Ruling: no further shader or draw-call change merges until the frontend
+agent recovers margin. The target is main at or below 13.2 ms in a
+paired run against 940432a6 (main before D190). QA round 19 measures
+the absolute value.
+
+Checks on main (82b1da48, the same tree as the tested join ad53859e):
+tsc 0; vitest 1074 passed, 6 skipped; check 1 82.4, 3 99.7, 7 100;
+leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04. Snapshot 91.
