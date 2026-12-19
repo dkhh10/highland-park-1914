@@ -8291,3 +8291,47 @@ against. Rulings:
 Conflict logged: leaf 214's date is uncertain (the chain line started
 "June 1, 1914"). It stays counted as B?, which does not change any
 share materially.
+
+## D197: light pass 43 merged (foot-traffic wear); next lighting step (2026-12-19)
+
+**Merged** `light-pass43` (006894b6; note `docs/research/light_pass43.md`).
+
+**Foot-traffic wear (D194 ruling 4)** goes into the shared floor mask.
+Inputs:
+- the standing places of 109 men present in both states;
+- the magneto stations of A and B;
+- the line aisles.
+
+These are positions only. Three terms: standing ovals, row lanes and
+aisle walk. Every rate is `estimate`, citing S001 and S142.
+- **Worn grain** appears only on dry boards. On oil-soaked boards it had
+  turned them pale through the screen blend. check:photo caught that in
+  the first version (R004 floor_near 1.71); it is fixed.
+- **No grit**, because the floors were swept.
+- **No shader change, no re-bake.** The mask grows by 3 KB, and the bake
+  sees it only through bounce albedo. Every sidecar reports the bake
+  verified, and the bands move by ≤ 0.02. No D171 needed.
+- **What I saw:** in the W03 crop, dark trodden stains in the aisle and
+  in front of the bench; subtle, no pale artefacts.
+- **Gaps:** State B's B-only piston benches get no wear, and the chassis
+  room has no worker positions yet.
+
+**Haze measurement:** `cmp37` now reports the gross share (as the PT
+does), with the net share kept as a separate field. Gross runtime is
+within +0.07/−0.01 of the PT, which confirms D195 ruling 3.
+
+**Board contrast under grime** (the agent's question): yes, grime
+lowers the contrast between boards. A dirt film evens out wood tone
+differences. That is allowed below the soak threshold, scaled by the
+mask's grime, as an `estimate` with physical reasoning. Not tuned to
+the critic's look.
+
+**Next lighting step:** the offline prototype of the
+reflection-visibility channel (design in the note, section 3): a BVH
+ray pass at the PT pixels, about one agent day. It is built into the
+runtime only if the prototype brings R003, R001 and R112 near 1.0.
+Then the open-floor fade. Estimated cost +0.1–0.3 ms, measured by D171.
+
+Checks on main: tsc 0; vitest 1074 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
+Snapshot 94.
