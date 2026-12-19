@@ -2036,3 +2036,11 @@ geometry (octagonal outlines, regular baked offsets) with a re-bake;
 pale near man at R111/R112 (flash over-exposure, lighting); frontend
 (30 fps state after a re-measure, first-view guard margin). For Dennis:
 phone run; scorer proposals (D188); R108 fixed-point re-pick.
+
+**Lead, 2026-12-19: D190, light 40 and flywheel stacks on main
+(f3752a50).** D171 paired +0.23 ms (control +0.02): about 13.4 ms
+against the 13.5 gate, thin margin. Snapshot 90. Next: crowd r33's
+D171, then merge. Then the frontend agent finds the 0.2 ms and works on
+the 30 fps state after a re-measure. Then a machinery and lighting pass
+for round flywheel wheels with a re-bake, and lighting for the pale
+near man (flash) and near-floor reflection occlusion under the lines.

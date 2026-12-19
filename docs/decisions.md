@@ -7968,3 +7968,48 @@ Checks on main (a1c89e0e): tsc 0; vitest 1069 passed, 6 skipped; check
 
 Agent runs: light 39 (Opus) about 620k in total; light 40 (Opus)
 about 710k; machinery stacks about 255k; crowd r33 about 550k so far.
+
+## D190: light pass 40 and varied flywheel stacks merged together (2026-12-19)
+
+**Merged** `light-pass40` (ac48efb2) and `mach-stacks` as one join
+(9684e7e1; the machinery agent resolved its own `docs/sources.md`
+conflict, keeping both sections whole). Rulings for light pass 40 are in
+D189.
+- **Stacks:** the regular "crates" in R004, W06 and W08 are flywheel
+  stacks on the section 4 racks. They now have seeded loose wheels
+  (`world/src/stackVary.ts`), a tone per wheel (mean 0.818) and a new
+  asset `prop.bg.flywheel_stock`. Draw calls and triangles are flat or
+  lower. The baked shadows were not redone. Queued: the wheels read as
+  octagons, and the baked shadow offsets stay regular. Both need a
+  geometry pass and a re-bake.
+- **Pairs:** I rendered all eight plates for main and the join. Mean
+  absolute difference is 0.007–0.38 of 255, and 1.13 in R004, where the
+  stacks are. No edges, no new defects.
+- **D171 (both orders, M-against-M control, AC, start load ≤ 4):**
+  forward J − M +0.30 ms, N − M +0.11; reverse J − M +0.16 ms,
+  N − M −0.07. Paired J − M **+0.23 ms**, control +0.02. The cost is
+  real. Main reads 13.18 ms quiet (QA round 18), so the merged build is
+  at about **13.4 ms**, under the 13.5 gate with a thin margin. I accept
+  it, as with pass 38 (+0.35 ms, D187), and I did not find the source of
+  the cost. Before the next shader or draw-call change, the frontend
+  agent locates the 0.2 ms (lit.ts key clamp, or the stacks' tone
+  attribute) and gets the margin back.
+- Results: `renders/dev/fe/d171/results/j40_fwd`, `j40_rev`.
+
+Checks on main (f3752a50): tsc 0; vitest 1074 passed, 6 skipped; check
+1 82.4, 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash
+5e1760b2…7e04. Snapshot 90.
+
+**Crowd r33 accepted** (bac94aef), merge after its own D171:
+- Work boots replace the bare MakeHuman feet.
+- The geared-driver pose at the 35-in line is re-posed for b1 and b5,
+  so no forearm crosses a face in R003 and D046 holds: w6, w11 and w12
+  keep their geared drivers. The agent extended the fix to b1, with
+  reasons, and I agree.
+- The pale near man at R111/R112 is flash and print white limit, not
+  crowd. That goes to lighting.
+
+Queued crowd items: re-measure the r27 face-cover table with
+MakeHuman joints (this changes more men's clips, so it gets its own
+pass); trouser hems inside the boot shafts (+0.5 per posed frame on a
+budget main already exceeds).
