@@ -2274,6 +2274,44 @@ piston-and-rod benches as built in `world/tools/make_background.ts` (sections 1b
   centre), facing east; shelves 1.6 ft beyond the end, 1.3 ft north of the centre (as at the North Bench).
   Confidence: low.
 
+## Added by machinery pass mach-slide (2026-12-19; D199, D200 gap G1)
+
+Report: `docs/research/mach_slide.md`. No new source id. The State B work-slide of the two piston-and-rod
+benches (`prop.bg.work_slide_sheet`, `bg.south_piston_bench.04`, `bg.north_piston_bench.03`), built in
+`world/blender/build_background.py` (SLIDE14) and placed by `world/tools/make_background.ts` (PB.slideX, slideY).
+It replaces the slide of machinery passes 12, 13 and 33 (8 ft, 2-in fall, 0.5 ft south of the centre line), which
+was sized from the R112 and R110 plates. Scored plates were not used.
+
+- **S001 addition (p.104 drawing, leaf 127, page image rendered at 400 dpi; non-scored).** "Plan and Elevation of
+  Piston-and-Rod-Assembling Bench and Slide, Showing Dimensions". Dimensions printed on the drawing: the slide
+  "14'-0"" long; its high end "18"" beyond the bench end; "18"" from the bench top to the slide's underside at that
+  end (elevation). Plan: the slide on the bench centre line (measured: slide centre 270 px, bench centre 270.5 px;
+  0.05 in apart). The inspector's block G beyond the slide's low end. Good for: length 14 ft, overhang 18 in,
+  height 18 in at the high end, place on the centre line. Confidence: high (printed dimensions).
+- **estimate: slide fall and run-out.** Elevation read at 8.77 px/in: the underside falls 0.113-0.115 ft per ft
+  (6.5 deg) and meets the bench top about 13.2 ft from the high end; the last part (measured 8.8 in) lies on the
+  bench top and is closed by a vertical end. Modelled: straight from 18 in at the high end to the top 0.75 ft from
+  the low end (1.5 / 13.25 = 0.113), then flat, with an end plate. The low end stands 1.5 ft inside the
+  inspector's end of the bench (measured 17.5 in). Confidence: medium (measured off a small drawing).
+- **estimate: slide section.** Plan: 8.05 in between the line centres of the slide's two edges (7.0 in inside,
+  9.1 in outside); elevation: 5.0 in deep. Modelled 8 in wide with 5-in sides of sheet 0.36 in thick (thickness
+  for drawing, not to scale). A second line 0.9 in under the top edge in the elevation is read as a turned edge and
+  not modelled. Confidence: low to medium.
+- **estimate: support.** The elevation draws one upright, 2.5 in wide, under the slide at the bench's high end,
+  its outer face at the bench end; nothing else holds the slide, and the low end rests on the bench top. Modelled
+  as a 2-in pipe (2.375 in outside) on a foot flange, 0.1 ft inside the bench end. Pipe and flange are guesses
+  (the drawing gives an outline only). Confidence: low.
+- **estimate: assemblies in the slide.** Five completed assemblies, three queued against the end plate and two on
+  the way down; count and places seeded. S001 p.109 (djvu OCR): "The slide is used for the completed assembly only,
+  and delivers the completed assemblies close in front of the inspector". Confidence: low.
+- **Material, unchanged from machinery pass 33.** Sheet iron. The phrase "usually inclined sheet-iron troughs"
+  that pass 33 quotes as S001 p.110 (OCR) was not found in the djvu OCR in this pass; S001 p.160 (djvu OCR) has
+  "such metal troughs, or 'work slides' as they are here named". Material stays an inference; confidence medium.
+- **Not changed: the inspector's block G.** The drawing has G on the centre line about 4.5 in from the bench end
+  (bench-local X -6.6 ft; 6.6 x 9.4 in in plan). The model keeps it 0.5 ft south of the centre line at X -5.8 ft
+  (D200 layout); on the centre line it would stand in the North Bench's tote of finished assemblies. Logged as a
+  conflict in the report.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
