@@ -223,3 +223,42 @@ Craneway No. 2. No time left after the two measurements; the machine ran at load
    floor-line resolution (rho's 2 ft high-pass came closest of the cheap forms but costs two fetches).
 4. R001's near diffuse 1.34 of the PT.
 5. Task 3 items, as listed.
+
+## 4. Follow-up after D192: the negative's shoulder from sources; the subject label
+
+Main b53a5e40 merged (historian note `docs/research/flash_exposure_practice.md`, S365-S371; the `docs/sources.md`
+conflict was two appended sections, both kept). Main's runtime files are identical to 4c1fe9a0, so the main plates
+above stand for b53a5e40.
+
+- `photo1914.params.json` `negative.shoulderWidth_log` 0.2 -> **0.25**, range 0.15-0.35, source S365 (H and D 1890,
+  Exp. 21-22) and S334 (Davis and Walters 1922, Tables 2-3) as fitted in the note's section 2.3, confidence low-medium;
+  the "NO SOURCE" label is gone. The note's form flag (F3: the period curve keeps about 0.3 of gamma 0.4-0.7 log past
+  the line end, which a softplus cannot) is recorded in the reason, not acted on.
+- `world/test/lighting.test.ts`: the "shoulder flat at 1 log past the end" assertion held only for w 0.2; it now
+  tests flatness five widths past each end (slope < 0.01 gamma), which holds for any width.
+- `shop_se.json` `flash.perCamera.*.subject_src`: re-worded to "the principal object on the lens axis (the working
+  row the plate shows)"; the values are unchanged.
+
+Plates, main | branch (both changes, light pass 41 head): `renders/dev/light/pass41/pairs_shoulder/` (pairs, crops,
+`pairs.json`, `highlights.json`). The shoulder alone (branch before against after it) moves no pixel by more than 3
+of 255 (mean 0.2-1.1).
+
+| plate | printed p99 main -> branch | top 1 % of main, mean change (of 255) |
+|---|---|---|
+| R001 | 0.796 -> 0.799 | +0.09 |
+| R002 | 0.391 -> 0.392 | +0.38 |
+| R003 | 0.448 -> 0.448 | -0.12 |
+| R004 | 0.429 -> 0.431 | +0.03 |
+| R108 | 0.476 -> 0.480 | +0.80 |
+| R110 | 0.444 -> 0.444 | -0.05 |
+| R111 | 0.476 -> 0.480 | +0.79 |
+| R112 | 0.473 -> 0.476 | +0.54 |
+
+Near man (shirt pixels as section 1): R111 printed mean 0.471 -> 0.473, sd 0.053 -> 0.053; density p10-p90 spread
+0.049 -> 0.065; R112 mean 0.449 -> 0.451, sd 0.090 -> 0.089, spread 0.208 -> 0.219. He stays flat and near paper
+white: at 0.25 the shoulder's slope 0.5 log past the line end is 0.12 of gamma (was 0.05), still far from what the
+fold detail would need. The lever left is the shoulder's form (flag F3), not its width.
+
+Checks after the follow-up: typecheck 0; `npm test` 101 files, 1074 passed, 6 skipped; tour hash 5e1760b2...7e04;
+`score --skip-ui` check 7 100, leakage 0 hits, 2 allowlisted; check:ui 13/13, 0 console errors, 2 of 3,381 frames
+over 100 ms incl. loads; check:photo curve 20/20, 37 fixed points ok, only the stale R108 reference fails.

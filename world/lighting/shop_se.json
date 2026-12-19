@@ -131,7 +131,7 @@
         "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "none", "evidence": "no reading: the plate is soft and its cast shadows are not legible; default left"},
         "subject_m": 2.93,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
+        "subject_src": "the principal object on the lens axis (the working row the plate shows), distance from build/pass14/subject.ts (runtime export, seed 1, t 1800; value unchanged, label re-worded by light pass 41 after D192 and docs/research/flash_exposure_practice.md)"
       },
       "R003": {
         "flash": true,
@@ -139,7 +139,7 @@
         "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "low", "evidence": "the men's image-right sides are darker and body shadows fall image-right on the bench front: source left of the lens"},
         "subject_m": 4.77,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
+        "subject_src": "the principal object on the lens axis (the working row the plate shows), distance from build/pass14/subject.ts (runtime export, seed 1, t 1800; value unchanged, label re-worded by light pass 41 after D192 and docs/research/flash_exposure_practice.md)"
       },
       "R108": {
         "flash": true,
@@ -147,7 +147,7 @@
         "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "low", "evidence": "nose and cap-brim shadows fall image-right on the near man's face; the bench-edge shadow falls image-right: source left"},
         "subject_m": 4.23,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
+        "subject_src": "the principal object on the lens axis (the working row the plate shows), distance from build/pass14/subject.ts (runtime export, seed 1, t 1800; value unchanged, label re-worded by light pass 41 after D192 and docs/research/flash_exposure_practice.md)"
       },
       "R110": {
         "flash": true,
@@ -155,7 +155,7 @@
         "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "medium", "evidence": "the upright piston rods on the bench throw their shadows image-right and down: source left of and above the lens"},
         "subject_m": 4.22,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
+        "subject_src": "the principal object on the lens axis (the working row the plate shows), distance from build/pass14/subject.ts (runtime export, seed 1, t 1800; value unchanged, label re-worded by light pass 41 after D192 and docs/research/flash_exposure_practice.md)"
       },
       "R111": {
         "flash": true,
@@ -163,7 +163,7 @@
         "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "none", "evidence": "no reading: the near field is too dark to read a cast shadow; default left"},
         "subject_m": 5.88,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
+        "subject_src": "the principal object on the lens axis (the working row the plate shows), distance from build/pass14/subject.ts (runtime export, seed 1, t 1800; value unchanged, label re-worded by light pass 41 after D192 and docs/research/flash_exposure_practice.md)"
       },
       "R112": {
         "flash": true,
@@ -171,7 +171,7 @@
         "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "low", "evidence": "the left man's sleeve and the parts on the bench throw shadows image-right: source left"},
         "subject_m": 4.13,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
+        "subject_src": "the principal object on the lens axis (the working row the plate shows), distance from build/pass14/subject.ts (runtime export, seed 1, t 1800; value unchanged, label re-worded by light pass 41 after D192 and docs/research/flash_exposure_practice.md)"
       },
       "R006": {
         "flash": false,

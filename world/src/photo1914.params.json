@@ -184,15 +184,16 @@
       "range": [0.1, 0.3],
       "reason": "Width w (log10 exposure) of the soft toe below the threshold: the slope is half the gamma at the threshold, 2/3 of it (S337 pp.289-290, Sheppard and Mees's under-exposure limit) at x = 0.69 w, 90 % at x = 2.2 w. No period number for the toe length was read (the Bureau of Standards charts, S334, were not legible); range 0.1 to 0.3, middle 0.2."
     },
-    "shoulderWidth_log": 0.2,
+    "shoulderWidth_log": 0.25,
     "shoulderWidth_src": {
-      "source": "NO SOURCE (estimate)",
+      "source": "S365 (Hurter and Driffield 1890, Exp. 21-22) and S334 (Davis and Walters 1922, Tables 2-3), fitted in this model's softplus form (docs/research/flash_exposure_practice.md sections 2.3-2.4)",
       "estimate": true,
-      "range": [0.1, 0.3],
-      "reason": "Width w of the shoulder above the end of the straight line, same form as the toe (the slope falls to half the gamma at the end of the straight line; Sheppard and Mees's over-exposure limit, slope 1/2 gamma, S337). No period number read; range and middle as the toe."
+      "range": [0.15, 0.35],
+      "confidence": "low-medium",
+      "reason": "Width w of the shoulder above the end of the straight line, same form as the toe (the slope falls to half the gamma at the end of the straight line; Sheppard and Mees's over-exposure limit, slope 1/2 gamma, S337). Light pass 41 (D192): the four period curves read by the historian fit best at w 0.16 to 0.30 (median about 0.22-0.25); w 0.1 fits every curve worse than 0.2 and 0.5 worse than 0.3; value 0.25, range drawn round the best widths. Was 0.2, NO SOURCE, range 0.1-0.3. Not chosen from any plate or render (D082). Flag (conflict F3 of the note): the one curve that reaches maximum density (H&D Exp. 22) holds about 0.3 of gamma for 0.4-0.7 log past the line end, which the softplus form cannot hold at any width."
     },
     "formula": "x = log10(E / threshold), threshold = midIn / sqrt(straightLineRatio), L = log10(straightLineRatio); sp(u) = w ln(1 + exp(u / w)) (log10 units); D(x) = gamma x [sp_toe(x) - sp_shoulder(x - L)]. D is the density above fog (fog adds a constant that the print fit removes). Straight line D = gamma x between x = 0 (threshold = H and D inertia) and x = L; D tends to 0 below the toe and to gamma L (maximum density) above the shoulder. E is the exposed value: orthochromatic luminance x vignette x exposure + halation.",
-    "confidence": "medium for the form and the ranges; low-medium for gamma; toe and shoulder widths have no source"
+    "confidence": "medium for the form and the ranges; low-medium for gamma and the shoulder width (S365, S334); the toe width has no source"
   },
   "paper": {
     "printRange": 25,

@@ -1879,6 +1879,7 @@ ambient occlusion, `computeSpecOcclusion`: saturate((N.V + ao)^(2^(-16 alpha - 1
 roughness (library.json `mat.env.wood_block` 0.55 to 0.85, GGX alpha >= 0.30) the form equals ao within 1.2 %, so
 the runtime uses ao. Judged against the Cycles path trace of our own scene (D165), not against a plate (D082).
 `docs/research/light_pass41.md` section 2.
+
 ### Flash exposure practice and the negative's shoulder (historian, hist-flash, 2026-12-19)
 
 All read 2026-12-19 as archive.org OCR text streamed and searched (no file saved, no page image
