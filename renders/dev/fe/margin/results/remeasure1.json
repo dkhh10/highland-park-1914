@@ -1,0 +1,248 @@
+[
+ {
+  "label": "run1",
+  "at": "2026-12-19T06:22:34.862Z",
+  "tours": [
+   {
+    "tier": "high",
+    "renderer": "webgpu",
+    "frames": 1214,
+    "over25": 1,
+    "gpuUtil": [
+     96,
+     82,
+     89,
+     89,
+     86,
+     83,
+     86,
+     88,
+     81,
+     82
+    ],
+    "therm": 0
+   },
+   {
+    "tier": "medium",
+    "renderer": "webgpu",
+    "frames": 1213,
+    "over25": 0,
+    "gpuUtil": [
+     77,
+     78,
+     85,
+     82,
+     81,
+     81,
+     81,
+     82,
+     80,
+     80
+    ],
+    "therm": 1
+   },
+   {
+    "tier": "low",
+    "renderer": "webgpu",
+    "frames": 1214,
+    "over25": 0,
+    "gpuUtil": [
+     71,
+     76,
+     77,
+     78,
+     76,
+     77,
+     73,
+     73,
+     77,
+     77
+    ],
+    "therm": 1
+   },
+   {
+    "tier": "medium",
+    "renderer": "webgl2",
+    "frames": 698,
+    "over25": 125,
+    "gpuUtil": [
+     75,
+     81,
+     97,
+     87,
+     96,
+     100,
+     99,
+     100,
+     100,
+     99
+    ],
+    "therm": 1
+   }
+  ]
+ },
+ {
+  "label": "run2 (after 10 s)",
+  "at": "2026-12-19T06:24:25.682Z",
+  "tours": [
+   {
+    "tier": "high",
+    "renderer": "webgpu",
+    "frames": 1214,
+    "over25": 0,
+    "gpuUtil": [
+     83,
+     83,
+     92,
+     92,
+     89,
+     85,
+     88,
+     91,
+     82,
+     84
+    ],
+    "therm": 2
+   },
+   {
+    "tier": "medium",
+    "renderer": "webgpu",
+    "frames": 1213,
+    "over25": 0,
+    "gpuUtil": [
+     77,
+     83,
+     85,
+     84,
+     83,
+     84,
+     82,
+     83,
+     83,
+     81
+    ],
+    "therm": 2
+   },
+   {
+    "tier": "low",
+    "renderer": "webgpu",
+    "frames": 1214,
+    "over25": 0,
+    "gpuUtil": [
+     74,
+     76,
+     79,
+     82,
+     78,
+     78,
+     78,
+     79,
+     76,
+     81
+    ],
+    "therm": 2
+   },
+   {
+    "tier": "medium",
+    "renderer": "webgl2",
+    "frames": 921,
+    "over25": 293,
+    "gpuUtil": [
+     92,
+     99,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     99,
+     96
+    ],
+    "therm": 2
+   }
+  ]
+ },
+ {
+  "label": "run3 (after 90 s)",
+  "at": "2026-12-19T06:27:35.786Z",
+  "tours": [
+   {
+    "tier": "high",
+    "renderer": "webgpu",
+    "frames": 1214,
+    "over25": 0,
+    "gpuUtil": [
+     80,
+     82,
+     89,
+     90,
+     87,
+     83,
+     88,
+     89,
+     82,
+     82
+    ],
+    "therm": 0
+   },
+   {
+    "tier": "medium",
+    "renderer": "webgpu",
+    "frames": 1215,
+    "over25": 0,
+    "gpuUtil": [
+     76,
+     80,
+     83,
+     81,
+     82,
+     80,
+     81,
+     81,
+     81,
+     79
+    ],
+    "therm": 1
+   },
+   {
+    "tier": "low",
+    "renderer": "webgpu",
+    "frames": 1213,
+    "over25": 0,
+    "gpuUtil": [
+     73,
+     71,
+     72,
+     73,
+     77,
+     81,
+     73,
+     76,
+     76,
+     80
+    ],
+    "therm": 1
+   },
+   {
+    "tier": "medium",
+    "renderer": "webgl2",
+    "frames": 1094,
+    "over25": 112,
+    "gpuUtil": [
+     92,
+     99,
+     100,
+     100,
+     100,
+     100,
+     100,
+     100,
+     99,
+     99
+    ],
+    "therm": 2
+   }
+  ]
+ }
+]
