@@ -2027,3 +2027,12 @@ For Dennis: phone run on the current build (check 6 gate item; procedure
 compiler as the run's own load plus a cool-down before a re-measure,
 (b) the 15 ms first-view guard margin (D188). Main is at 11e3f81c,
 not pushed since 7f9a5f23.
+
+**Lead, 2026-12-19 early: D189, light 39 on main.** Cost cut to about
+0 ms; R004 far wall 0.93. Snapshot 89. Ready for one join with D171:
+`light-pass40` (ac48efb2), `mach-stacks` (7849b2bc), `crowd-r33`
+(waiting on the b5-only geared driver attempt). Queued: flywheel wheel
+geometry (octagonal outlines, regular baked offsets) with a re-bake;
+pale near man at R111/R112 (flash over-exposure, lighting); frontend
+(30 fps state after a re-measure, first-view guard margin). For Dennis:
+phone run; scorer proposals (D188); R108 fixed-point re-pick.
