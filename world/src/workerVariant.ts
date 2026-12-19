@@ -14,6 +14,8 @@ export interface VariantTables {
   headwear: Weighted[];
   /** crowd r07: headwear weights per plant state (plate counts, estimates); absent kind = weight 0 */
   headwearByState?: Record<string, Record<string, number>>;
+  /** crowd r34 follow-up (D196 ruling 3): sleeves down for a share of the shirt-sleeved men (char_style.SLEEVES_DOWN) */
+  sleevesDown?: { p: number; outfits: string[]; swap: [string, string] };
   moustacheProbability: number;
   /** crowd r15: face variant weights (index into the face texture's tiles; char_style.FACES); absent = variant 0 */
   faces?: Weighted<number>[];
@@ -123,6 +125,11 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   const sw = state ? t.outfitWeightsByState?.[state] : undefined;
   const outfit = pick(unit("outfit"), t.outfits.map((o) => [o.id, sw ? (sw[o.id] ?? 0) : o.weight] as Weighted));
   const o = t.outfits.find((x) => x.id === outfit)!;
+  // crowd r34 follow-up (D196 ruling 3): sleeves down (char_style.outfit_pieces); field "sleeves" is appended
+  const sd = t.sleevesDown;
+  const down = !!sd && t.fields.includes("sleeves") && sd.outfits.includes(o.id) && unit("sleeves") < sd.p;
+  const rolled = down ? false : o.rolled;
+  const opieces = down ? o.pieces.map((p) => (p === sd!.swap[0] ? sd!.swap[1] : p)) : o.pieces;
   const hw = state ? t.headwearByState?.[state] : undefined;
   const head = pick(unit("headwear"), t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted));
   const skin = pick(unit("skin"), P.skin);
@@ -151,13 +158,13 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   const boots = t.palettes.boots as string;
   const colours: Record<string, string> = {
     skin_head: skin, skin_hands: skin, neck: skin,
-    forearm_lower: o.rolled ? skin : torso,
+    forearm_lower: rolled ? skin : torso,
     torso_upper: torso, sleeve_upper: torso,
     trousers, boots, hair, moustache: hair,
     cap: capc, cap_band: head !== "hat_bowler" ? capc : "#121110",
     apron, waistcoat, overall_bib: trousers, eyes: t.palettes.eyes as string,
   };
-  const pieces = ["body", "face_detail", ...o.pieces];
+  const pieces = ["body", "face_detail", ...opieces];
   if (head !== "none") pieces.push(head);
   if (must) pieces.push("moustache");
   let pieceMask = 0;

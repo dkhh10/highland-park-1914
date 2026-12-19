@@ -45,6 +45,8 @@ import { OCCLUDER_TIERS, Occluders, assetSpheres, type AssetSphere } from "./lig
 const STAGGER = staggerRaw as unknown as { lines: Record<string, { pattern: string[] }> };
 /** States whose men do not take the station stagger pattern (each body plays its own posture variant). */
 const STAGGER_OFF_STATES: string[] = ["A"];
+/** Crowd r34 follow-up (D196 ruling 2): states whose line men take the department posture rule (crowdPosture.ts), not the D015 pattern. State A keeps its own variants (the low rail of S001 p.111 bends the men; D196 ruling 4). */
+const POSTURE_RULE_STATES: string[] = ["B"];
 /** Least distance along the line between two men who follow units (coordinator request; shoulder width about 0.5 m). */
 export const FOLLOW_GAP_M = 0.55;
 
@@ -2193,7 +2195,10 @@ export class World {
         // D015 stagger: the variant of his station index on the line (crowd_stagger.json); else the hash rule.
         // Not in State A (coordinator ruling 2026-12-10: on the 22 in pitch the pattern doubled the
         // neighbour collisions, 91 pairs against 35): there every man plays his body's own variant.
-        const pat = STAGGER_OFF_STATES.includes(this.dressState) ? undefined : STAGGER.lines[pos.t.id]?.pattern;
+        // Crowd r34 follow-up (D196 ruling 2): in the states of POSTURE_RULE_STATES the line men take the variant of
+        // their posture class (department shares, world/src/crowdPosture.ts; variant undefined here) instead of the
+        // D015 pattern, which was read off the scored plates R001 and R108.
+        const pat = STAGGER_OFF_STATES.includes(this.dressState) || POSTURE_RULE_STATES.includes(this.dressState) ? undefined : STAGGER.lines[pos.t.id]?.pattern;
         const si = this.stationIndexOf(pos.station.id);
         const variant = pat && pat.length && si >= 0 ? pat[si % pat.length] : STAGGER_OFF_STATES.includes(this.dressState) ? OWN_VARIANT : undefined;
         list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow, variant });

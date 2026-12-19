@@ -133,3 +133,109 @@ pass. Without a sourced count, no weight was changed. A historian count of cap k
 plates is the next step.
 
 The lacing is a geometric gap without eyelets. The toe stays blunt and square in plan at lod0.
+
+## 7. Follow-up (D196): headwear, posture by department, sleeves, bench height, audit
+
+Main 501b3f18 merged into the branch first (fab33e33; the `docs/sources.md` conflict kept both added sections whole).
+
+### 7.1 Headwear (D196 ruling 1)
+
+`char_style.HEADWEAR_BY_STATE` A and B and the pooled `HEADWEAR`: `cap_flat` 0.45, `cap_flat_low` 0.08,
+`cap_flat_back` 0.02, `cap_knit` 0.01, `hat_bowler` 0.09, `none` 0.35 (S001 non-scored count; State A `estimate`).
+Realised over 20000 ids: 0.446 / 0.080 / 0.021 / 0.009 / 0.092 / 0.351. Over the men in the views: State B 128 men,
+bare 0.33, flat caps (all sets) 0.61, felt hat 0.06; State A 86 men, bare 0.31. Was State B bare 0.62, State A 0.07.
+A man whose headwear changes between bare and covered can also change hair colour (the bare-head hair rule).
+
+### 7.2 Posture by department (D196 ruling 2)
+
+`world/src/crowdPosture.ts`: each man draws upright / shallow / deep from his department's shares (benches 0.50 /
+0.41 / 0.08, machine shop 0.68 / 0.30 / 0.02, chassis line 0.57 / 0.27 / 0.10) and plays the variant of that rank
+among v0 to v2 of his clip, ranked by measured trunk lean (`world/tools/posture_lean.ts` ->
+`assets/char/char.worker.posture.json`, from the shipped bone textures; a test holds the file to them). Applied to the
+background men (both states) and the State B line men (the D015 pattern of `crowd_stagger.json`, read off R001 and
+R108, no longer used in State B). State A line men keep their own variants and the measured neighbour rule
+(crowd.ts `spreadNeighbourVariants`, `BRACE_ROW`): D196 ruling 4 leaves their stoop to the sourced 27 in rail.
+
+Realised in the 10 views (unique men; rank 0 / 1 / 2 = least / middle / most lean of the clip's variants):
+
+| Department, state | Men | Before (rank 0/1/2) | After (rank 0/1/2) | Target | Mean trunk lean before -> after |
+|---|---|---|---|---|---|
+| benches (background), B | 61 | 0.38 / 0.31 / 0.31 | 0.49 / 0.46 / 0.05 | 0.50 / 0.41 / 0.08 | 15.2 -> 14.3 deg |
+| benches (background), A | 24 | 0.38 / 0.29 / 0.33 | 0.42 / 0.58 / 0.00 | same | 15.7 -> 14.9 deg |
+| machine shop (background), B | 53 | 0.38 / 0.23 / 0.40 | 0.72 / 0.23 / 0.06 | 0.68 / 0.30 / 0.02 | 14.7 -> 13.0 deg |
+| machine shop (background), A | 33 | 0.33 / 0.33 / 0.33 | 0.79 / 0.15 / 0.06 | same | 14.5 -> 13.0 deg |
+| magneto line, B | 14 | 0.14 / 0.43 / 0.43 | 0.50 / 0.29 / 0.21 | 0.50 / 0.41 / 0.08 | 19.8 -> 18.8 deg |
+| magneto line, A (unchanged) | 28 | 0.29 / 0.32 / 0.25 (+v3/v4) | same | - | 31.6 deg |
+
+**Gap: the variants do not span the count's classes.** By the count's own angles (upright under about 10 deg, shallow
+10 to 30, deep over 30), every variant of every h35 clip but 3 of 180 is shallow (median 16.8 deg; 10 over 30, all
+geared-driver bolts), and the h27 clips are shallow to deep (median 31.8). Absolute classes in the views, before and
+after: upright 0 % in every department, shallow 100 % at the benches and machines, line A 36 % shallow / 64 % deep.
+The rank rule moves the mix toward the least-bent variant (mean lean down 1 to 2 deg), but an upright working man at
+a 35 in bench or a machine needs clips that are not in the set: a work clip with the trunk within 10 deg (standing at
+a machine, hands at chest height) for each family. Elbow on bench (count 0), crouch, seated and in-pit (1 each, chassis
+line) have no clip; no chassis line man is drawn yet. Not authored in this step, as asked.
+
+### 7.3 Sleeves (D196 ruling 3)
+
+Supported: `shirt_rolled` and `shirt_long` are separate pieces in every body's glb, so a new appended decode field
+`sleeves` swaps them for a share of the men (`char_style.SLEEVES_DOWN`, p = 0.83, outfits shirt_braces, shirt_apron,
+waistcoat_rolled, stripe_rolled; overalls stay rolled; the outfit weights are unchanged). Rolled share of the men in
+shirt sleeves: State B 0.908 -> 0.220 (20000 ids), 0.209 over the 86 shirt-sleeved State B men in the views; State A
+0.357 -> 0.108 (estimate). TS parity (`check_worker_variant.mjs`) OK on 500 ids x 3. Every resulting piece set is
+worn by an existing outfit except shirt_long + braces without an apron, which `check_workers.py` now includes
+(`char_style.outfit_variants()`). Penetration, r33 method: 64.40 -> 64.42 per frame over 1343 frames (shirt_long
+6679 -> 6694 vertex-frames). **Visible defect:** the R111 near man (`bg.man.north_piston_bench.01`, b4,
+work.generic.h35) now wears his sleeves down and a dark speck shows through the back of `shirt_long`
+(`renders/dev/crowd/r34/followup/R111_nearman_back_crop.jpg`); the measure has 52 vertex-frames of body through
+shirt_long on that body and clip. It is the same shirt the waistcoat and striped outfits already wore; the fix is a
+drape or inflate of b4's shirt_long at the upper back, not a change for this man (D082).
+Conflict noted: the count reads "down" as "cuff at the wrist, or a jacket", so its 22 % may be of all men whose arms
+read; D196 says "of men in shirt sleeves", which is applied.
+
+### 7.4 State A magneto bench height (D196 ruling 4; no change)
+
+`sim/params/magneto_A.json` `magneto.A.line.height` = 27 in, `derived` from S001 p.111 (leaf 134): "built 8 inches lower
+than it should have been. The correct height ... is 35 inches", 35 - 8 = 27, confidence medium. The rig's
+`lineHeights.h27.rail_m` = 0.6858 m reads it; State B `magneto.B.line.height` = 35 in (sourced, same page) gives h35.
+It matches p.111. At 27 in the clips lean median 31.8 deg, at 35 in 16.8 deg: the stoop follows from the geometry.
+
+### 7.5 Audit (D196 ruling 5)
+
+Listed in `docs/sources.md`, section "Added by crowd r34 follow-up": re-sourced are headwear, shirt tones (r34) and the
+State B line posture mix; marked "scored-plate derived, pending" are the outfit weights (A, B and pooled),
+`OUTFIT_RANGES_B`, `PLATE_COUNT`, `MOUSTACHE_P`, the skin tones (lighting's fit to R001/R108 faces), `COAT_TONE_MAX`,
+and `crowd_stagger.json` `postureRule.h27`. The State B outfit weights are partly covered by the r34 non-scored count
+(shirt sleeves 81 of 144, aprons 37 of 107) but were not changed: this step may change posture variant and headwear
+only.
+
+### 7.6 Who check (D142), all 10 views, against d8edbc9a (`build/r34/branch/who` -> `build/r34/f1/who`)
+
+Same men in every view; **no man changed position, yaw or body**; clip time unchanged; every clip change is a posture
+variant of the same clip.
+
+| View | Men | Clip changed (posture variant) | Headwear changed | Sleeves changed (same headwear) |
+|---|---|---|---|---|
+| R001 A | 55 | 14 | 16 | 3 |
+| R002 B | 61 | 39 | 32 | 13 |
+| R003 B | 36 | 27 | 15 | 12 |
+| R004 B | 61 | 43 | 27 | 14 |
+| R108 A | 46 | 14 | 14 | 2 |
+| R110 B | 57 | 36 | 28 | 12 |
+| R111 B | 44 | 25 | 21 | 11 |
+| R112 B | 40 | 21 | 21 | 9 |
+| W02 A | 50 | 22 | 23 | 1 |
+| W07 B | 31 | 22 | 13 | 6 |
+
+Pairs (d8edbc9a left, follow-up right): `renders/dev/crowd/r34/followup/`.
+
+### 7.7 Checks
+
+- typecheck 0; `npm test` 1080 passed, 6 skipped (new `world/test/crowdPosture.test.ts`, 6 tests).
+- `check_workers.py --reach-only`: worst 0.0199 m, OK. `check_men_work`: near 0 of 70, far 0 of 60 failing; `--varied`
+  the same (it checks the base clip's work point; the variants keep the hand contacts by construction, D015).
+- `check_worker_variant.mjs`: parity, bare-scalp, shirt-skin and cover-skin checks OK.
+- `check:ui` 13/13; tour hash 5e1760b2…5d557e04, unchanged; `score --skip-ui`: check 1 82.4, 3 99.7, 7 100; leakage 0
+  hits, 2 allowlisted.
+- Not run: the man-against-man crowding measure (`--crowding`) poses fixed own-variant pairs and does not see this
+  change; no neighbour measure of the State B line under the new variant mix (36 in zones). No frame-time measure.

@@ -53,7 +53,8 @@
   "moustache",
   "jacket",
   "waistcoat",
-  "face"
+  "face",
+  "sleeves"
  ],
  "bodies": [
   [
@@ -216,46 +217,59 @@
  "headwear": [
   [
    "cap_flat",
-   0.4
+   0.45
   ],
   [
    "cap_flat_low",
-   0.18
+   0.08
   ],
   [
    "cap_flat_back",
-   0.15
+   0.02
   ],
   [
    "cap_knit",
-   0.04
+   0.01
   ],
   [
    "hat_bowler",
-   0.07
+   0.09
   ],
   [
    "none",
-   0.16
+   0.35
   ]
  ],
  "headwearByState": {
   "A": {
-   "cap_flat": 0.416,
-   "cap_flat_low": 0.187,
-   "cap_flat_back": 0.156,
-   "cap_knit": 0.103,
-   "hat_bowler": 0.069,
-   "none": 0.069
+   "cap_flat": 0.45,
+   "cap_flat_low": 0.08,
+   "cap_flat_back": 0.02,
+   "cap_knit": 0.01,
+   "hat_bowler": 0.09,
+   "none": 0.35
   },
   "B": {
-   "cap_flat": 0.17,
+   "cap_flat": 0.45,
    "cap_flat_low": 0.08,
-   "cap_flat_back": 0.06,
-   "cap_knit": 0.02,
-   "hat_bowler": 0.05,
-   "none": 0.62
+   "cap_flat_back": 0.02,
+   "cap_knit": 0.01,
+   "hat_bowler": 0.09,
+   "none": 0.35
   }
+ },
+ "sleevesDown": {
+  "p": 0.83,
+  "outfits": [
+   "shirt_braces",
+   "shirt_apron",
+   "waistcoat_rolled",
+   "stripe_rolled"
+  ],
+  "swap": [
+   "shirt_rolled",
+   "shirt_long"
+  ]
  },
  "moustacheProbability": 0.45,
  "faces": [
@@ -557,9 +571,10 @@
   "trousers palette: denim if outfit == 'overalls' else trousers",
   "capColour palette by headwear: cap_flat, cap_flat_low, cap_flat_back->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
   "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
-  "forearm_lower = skin if outfit.rolled else torso colour",
+  "sleeves (crowd r34 follow-up): when outfit.id is in sleevesDown.outfits and u(sleeves) < sleevesDown.p, the man wears his sleeves down: rolled = false and the piece sleevesDown.swap[0] is replaced by sleevesDown.swap[1]; else rolled = outfit.rolled and the outfit's pieces",
+  "forearm_lower = skin if rolled else torso colour",
   "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
-  "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)",
+  "pieces = body, face_detail, outfit.pieces (after the sleeves rule), headwear (unless none), moustache (if u < p)",
   "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
   "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
   "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",

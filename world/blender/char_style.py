@@ -283,6 +283,8 @@ OUTFIT_WEIGHTS_BY_STATE = {
           "overalls": 0.05},
 }
 # the ranges behind the State B mid-values (D096; shares of the 31 men, of the 21 readable heads)
+# (scored-plate derived, pending: docs/sources.md, crowd r34 follow-up audit; the bare_head, cap and hat entries are
+# superseded by HEADWEAR_BY_STATE, D196)
 OUTFIT_RANGES_B = {"shirt_sleeves": (0.48, 0.71), "waistcoat_over_shirt": (0.06, 0.06), "dark_jacket": (0.16, 0.39),
                    "light_long_coat": (0.06, 0.06), "apron": (0.19, 0.29), "bare_head": (0.62, 0.62),
                    "cap": (0.33, 0.33), "hat": (0.048, 0.048)}
@@ -294,28 +296,26 @@ def outfit_weights(state=None):
     return [(o["id"], ws.get(o["id"], 0.0) if ws else o["weight"]) for o in OUTFITS]
 
 
-# the flat cap worn level, pulled down to the brows, or pushed back (R001 shows all three);
-# a few bowlers (R053 foremen and older men); some bareheaded
-# crowd pass 8 (PLATE_COUNT): caps on about three quarters of the men, one knitted cap (R001), soft
-# felt hats on a few (R001 centre back, R110 foreground; the piece keeps its old name hat_bowler but is
-# a soft felt hat since pass 8), bare heads about one in six (most in R003)
-HEADWEAR = [("cap_flat", 0.40), ("cap_flat_low", 0.18), ("cap_flat_back", 0.15), ("cap_knit", 0.04),
-            ("hat_bowler", 0.07), ("none", 0.16)]
-# Crowd r07: headwear per plant state by the same plate counts (appearance only). ESTIMATES, low.
-#   A: R001 about 11 flat caps, 1-2 knitted (1.5), 1 felt hat, 1 bare (of about 14.5).
-#   B: R002 + R003 + R004 (PLATE_COUNT below): caps 2 + 3 + 6 = 11, felt hats 0, bare 2 + 4 + 1 = 7.
-# The flat caps are split over worn level / pulled low / pushed back in the pooled proportions
-# (0.40 : 0.18 : 0.15); a kind not seen in a state's plates keeps 0.02 (plausible, not evidence).
-HEADWEAR_BY_STATE = {
-    "A": {"cap_flat": 0.416, "cap_flat_low": 0.187, "cap_flat_back": 0.156, "cap_knit": 0.103,
-          "hat_bowler": 0.069, "none": 0.069},
-    # crowd r18 (D096; hist_r18 section 2): of the 21 heads readable in the 1914 flash plates 13 bare (62 %), 7 caps
-    # (33 %), 1 brimmed felt hat (the R110 inspector, 5 %). Caps split in the pooled proportions, the knitted cap
-    # (not seen in 1914) at 0.02. ESTIMATE, low. Was (crowd r07): flat 0.335, low 0.151, back 0.126, knit 0.02,
-    # hat 0.02, none 0.389.
-    "B": {"cap_flat": 0.17, "cap_flat_low": 0.08, "cap_flat_back": 0.06, "cap_knit": 0.02,
-          "hat_bowler": 0.05, "none": 0.62},
-}
+# the flat cap worn level, pulled down to the brows, or pushed back; soft felt hats on a few (the piece keeps its old
+# name hat_bowler but is a soft felt hat since crowd pass 8); some bareheaded.
+# Crowd r34 follow-up (D196 ruling 1; QA round 19, D194): the headwear weights come from a count of the non-scored
+# S001/S147 photographs (historian hist-caps, docs/research/caps_posture_count.md sections 3.1, 3.2 and 6.1; ledger
+# "Added by historian (headwear and working posture count)"): 140 heads read on 52 S001 photographs, the eight scored
+# plates never opened. Flat cap 54 %, bare 35 %, soft felt hat 9 %, bowler, boater and skullcap 1 each; caps level 85 %,
+# pulled down 15 %, pushed back 0 of 71. Shares (D196): cap_flat 0.45, cap_flat_low 0.08, cap_flat_back 0.02 (none
+# seen; kept small, plausible), cap_knit 0.01 (the close skullcap), hat_bowler 0.09 (soft felt), none 0.35. Each about
+# +-0.10 (39 % of heads unreadable). State B: sourced S001 (count above), confidence low-medium. State A: the same
+# shares, ESTIMATE, low: no non-scored photograph of 1913 with men exists (caps_posture_count.md section 2). The pooled
+# HEADWEAR (no state known) takes the same shares.
+# Replaced (scored-plate derived, retired by D196): pooled cap_flat 0.40, low 0.18, back 0.15, knit 0.04, hat 0.07,
+# none 0.16 (crowd pass 8, PLATE_COUNT); A 0.416 / 0.187 / 0.156 / 0.103 / 0.069 / 0.069 (crowd r07, R001);
+# B 0.17 / 0.08 / 0.06 / 0.02 / 0.05 / 0.62 (crowd r18, hist_r18 section 2: R110-R112 and R002-R004).
+HEADWEAR_D196 = {"cap_flat": 0.45, "cap_flat_low": 0.08, "cap_flat_back": 0.02, "cap_knit": 0.01,
+                 "hat_bowler": 0.09, "none": 0.35}
+HEADWEAR = list(HEADWEAR_D196.items())
+HEADWEAR_SOURCE = {"A": "estimate: State B shares (S001 non-scored count, D196); no non-scored 1913 photograph with men",
+                   "B": "S001 non-scored photographs (hist-caps count, docs/research/caps_posture_count.md; D196)"}
+HEADWEAR_BY_STATE = {"A": dict(HEADWEAR_D196), "B": dict(HEADWEAR_D196)}
 
 
 def headwear_weights(state=None):
@@ -344,7 +344,39 @@ BODY_WEIGHTS = [0.34, 0.18, 0.18, 0.12, 0.18]
 
 # field order is part of the rule: never reorder, only append
 FIELDS = ["body", "outfit", "shirt", "trousers", "apron", "headwear", "capColour", "skin", "hair",
-          "moustache", "jacket", "waistcoat", "face"]
+          "moustache", "jacket", "waistcoat", "face", "sleeves"]
+
+# Crowd r34 follow-up (D196 ruling 3): sleeves rolled on 0.20 to 0.25 of the men in shirt sleeves. Source: the
+# historian's non-scored count (S001, 73 men whose sleeves read: rolled 16, 22 %; docs/research/caps_posture_count.md
+# sections 3.4 and 6.4), low confidence. Before this every shirt-sleeved outfit but two was rolled (State B 91 % of the
+# shirt-sleeved men). The outfit weights stay; a man of an outfit in SLEEVES_DOWN["outfits"] wears his sleeves down
+# when u(sleeves) < p: his shirt_rolled piece becomes shirt_long (the same garment with cuffs at the wrist; both are in
+# every body's glb) and his forearms take the shirt colour. Every resulting piece set is one an existing outfit
+# already wears (shirt_long under braces, apron_long, waistcoat), except shirt_long + braces without an apron, which
+# check_workers.py and check_cover_holes.py check through outfit_variants(). Overalls keep their rolled shirt (the bib was draped over
+# shirt_rolled only). p = 0.83: State B shirt-sleeved men (no jacket) 0.66 of the weights, rolled after the rule
+# 0.05 (overalls) + 0.55 x 0.17 = 0.144, i.e. 0.22 of them. State A uses the same p (ESTIMATE: no non-scored 1913 count).
+# Appended field (FIELDS): no earlier pick changes.
+SLEEVES_DOWN = dict(p=0.83, outfits=["shirt_braces", "shirt_apron", "waistcoat_rolled", "stripe_rolled"],
+                    swap=["shirt_rolled", "shirt_long"])
+
+
+def outfit_pieces(o, worker_id):
+    """(rolled, pieces) of a man in outfit o after the sleeves rule (SLEEVES_DOWN)."""
+    if o["id"] in SLEEVES_DOWN["outfits"] and unit(worker_id, "sleeves") < SLEEVES_DOWN["p"]:
+        a, b = SLEEVES_DOWN["swap"]
+        return False, [b if p == a else p for p in o["pieces"]]
+    return o["rolled"], list(o["pieces"])
+
+
+def outfit_variants():
+    """Every outfit a man can wear: OUTFITS and the sleeves-down form (id <outfit>.sleeves_down) of those in
+    SLEEVES_DOWN["outfits"], as dicts with id, rolled and pieces (for the garment checks)."""
+    a, b = SLEEVES_DOWN["swap"]
+    out = [dict(id=o["id"], rolled=o["rolled"], pieces=list(o["pieces"])) for o in OUTFITS]
+    out += [dict(id=o["id"] + ".sleeves_down", rolled=False, pieces=[b if p == a else p for p in o["pieces"]])
+            for o in OUTFITS if o["id"] in SLEEVES_DOWN["outfits"]]
+    return out
 
 # crowd r15 (Part A): face variant of the near men's face texture (world/blender/gen_char_faces.py VARIANTS:
 # 0 young clean-shaven, 1 mid-age with a day's stubble, 2 older and weathered, 3 young and grimy). ESTIMATE:
@@ -393,6 +425,7 @@ def decode(worker_id, state=None):
     body = pick(unit(worker_id, "body"), list(zip(BODY_IDS, BODY_WEIGHTS)))
     outfit = pick(unit(worker_id, "outfit"), outfit_weights(state))
     o = next(x for x in OUTFITS if x["id"] == outfit)
+    rolled, opieces = outfit_pieces(o, worker_id)
     head = pick(unit(worker_id, "headwear"), headwear_weights(state))
     skin = pick(unit(worker_id, "skin"), SKIN)
     hair = pick(unit(worker_id, "hair"), hair_palette(skin, head))
@@ -414,13 +447,13 @@ def decode(worker_id, state=None):
     torso = jacket if o["shirt"] == "jacket" else shirt
     colours = {
         "skin_head": skin, "skin_hands": skin, "neck": skin,
-        "forearm_lower": skin if o["rolled"] else torso,
+        "forearm_lower": skin if rolled else torso,
         "torso_upper": torso, "sleeve_upper": torso,
         "trousers": trousers, "boots": BOOTS, "hair": hair, "moustache": hair,
         "cap": capc, "cap_band": capc if head != "hat_bowler" else "#121110",
         "apron": apron, "waistcoat": waistcoat, "overall_bib": trousers, "eyes": EYES,
     }
-    pieces = ["body", "face_detail"] + list(o["pieces"])
+    pieces = ["body", "face_detail"] + opieces
     if head != "none":
         pieces.append(head)
     if must:
@@ -452,7 +485,7 @@ def tables():
               "pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative."),
         fields=FIELDS, bodies=[list(x) for x in zip(BODY_IDS, BODY_WEIGHTS)],
         outfits=OUTFITS, outfitWeightsByState=OUTFIT_WEIGHTS_BY_STATE, headwear=HEADWEAR,
-        headwearByState=HEADWEAR_BY_STATE, moustacheProbability=MOUSTACHE_P, faces=[list(x) for x in FACES],
+        headwearByState=HEADWEAR_BY_STATE, sleevesDown=SLEEVES_DOWN, moustacheProbability=MOUSTACHE_P, faces=[list(x) for x in FACES],
         bareHeadHair=dict(BARE_HEAD_HAIR, plateWeights=PLATE_W), shirtSkin=dict(SHIRT_SKIN, stripeFallback=SHIRT_STRIPE_FALLBACK),
         coverSkin=dict(COVER_SKIN, pieces=["shirt", "trousers", "denim", "jacket", "waistcoat", "apron"],
                        fallback="the single entry farthest from the skin in plate tone (first on ties)"),
@@ -464,9 +497,10 @@ def tables():
                "trousers palette: denim if outfit == 'overalls' else trousers",
                "capColour palette by headwear: cap_flat, cap_flat_low, cap_flat_back->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
                "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
-               "forearm_lower = skin if outfit.rolled else torso colour",
+               "sleeves (crowd r34 follow-up): when outfit.id is in sleevesDown.outfits and u(sleeves) < sleevesDown.p, the man wears his sleeves down: rolled = false and the piece sleevesDown.swap[0] is replaced by sleevesDown.swap[1]; else rolled = outfit.rolled and the outfit's pieces",
+               "forearm_lower = skin if rolled else torso colour",
                "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
-               "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)",
+               "pieces = body, face_detail, outfit.pieces (after the sleeves rule), headwear (unless none), moustache (if u < p)",
                "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
                "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
                "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",

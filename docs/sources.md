@@ -2057,6 +2057,55 @@ factory source.
     31-35 %. Logged for the chief architect in the research note, section 7.
   - Rights: S001 and S147 US public domain (recorded above); no image added to the repository.
 
+## Added by crowd r34 follow-up (2026-12-19; D196): headwear, posture, sleeves; audit of scored-plate crowd weights
+
+- **Headwear weights** (`world/blender/char_style.py` `HEADWEAR`, `HEADWEAR_BY_STATE`; D196 ruling 1): `cap_flat`
+  0.45, `cap_flat_low` 0.08, `cap_flat_back` 0.02, `cap_knit` 0.01, `hat_bowler` (soft felt hat) 0.09, `none` 0.35,
+  each about +-0.10. Source: S001 non-scored photographs, historian hist-caps count (section "Added by historian
+  (headwear and working posture count)" above; `docs/research/caps_posture_count.md` sections 3.1, 3.2, 6.1).
+  State B: sourced, confidence low-medium. **State A: `estimate`**, low: the State B shares, because no non-scored
+  photograph of 1913 with men exists. The pooled weights (no state known) take the same shares.
+- **Working posture by department** (`world/src/crowdPosture.ts` `POSTURE_BY_DEPARTMENT`; D196 ruling 2): upright /
+  shallow lean / deep lean, benches and sub-assembly 0.50 / 0.41 / 0.08, machine shop 0.68 / 0.30 / 0.02, chassis line
+  0.57 / 0.27 / 0.10. Source: the same count (`caps_posture_count.md` 3.3, 6.3), confidence low per value. Elbow on
+  bench, crouch, seated and in-pit have no clip and are folded in by renormalising. Applied as a rank over the
+  existing clip variants ordered by measured trunk lean (`world/tools/posture_lean.ts`,
+  `assets/char/char.worker.posture.json`, measured, no source needed). Department of each background group:
+  **estimate** (machine shop: machines, far_machines, far_hung_shafting, far_block_test; every other group and the
+  magneto line: benches and sub-assembly), by what the group's men do in `world/layout/background_se.json`.
+- **Sleeves** (`char_style.SLEEVES_DOWN`, p = 0.83; D196 ruling 3): rolled on 0.20 to 0.25 of the men in shirt
+  sleeves. Source: the same count (`caps_posture_count.md` 3.4, 6.4: 16 rolled of 73 read), confidence low. p is
+  derived: State B shirt-sleeved weight 0.66, overalls 0.05 stay rolled, 0.05 + 0.55 x (1 - p) = 0.22 x 0.66.
+  State A: the same p, **estimate**. Conflict noted: section 2 of the count reads "down (cuff at the wrist, or a
+  jacket)", so 22 % may be of all men whose arms read, not of men in shirt sleeves; D196 and section 6.4 say "of men
+  in shirt sleeves", which is what is applied.
+- **State A magneto rail height, checked (no change):** `sim/params/magneto_A.json` `magneto.A.line.height` = 27 in,
+  kind `derived`, S001 p.111 (leaf 134): 35 in correct height - 8 in shortfall ("built 8 inches lower than it should
+  have been"), confidence medium; the rig's `lineHeights.h27.rail_m` = 0.6858 m (27.0 in) reads that parameter, and
+  State B's `magneto.B.line.height` = 35 in (sourced, same page) gives h35 (0.889 m). Over every body, at-line clip and
+  variant v0 to v2 (`char.worker.posture.json`, 180 each), the h27 clips lean median 31.8 deg at the trunk (10th to
+  90th percentile 22 to 40; 105 of 180 over 30), the h35 clips median 16.8 deg (12.5 to 26.9; 3 under 10, 10 over
+  30): the stoop of S001 p.111 follows from the sourced height, as D196 ruling 4 asks.
+- **Audit (D196 ruling 5): crowd weights whose source is a scored plate (hist_r18 and earlier).** Re-sourced:
+  headwear (above), shirt tones (crowd r34 section above), and the State B posture variant mix of the line men
+  (the D015 pattern `world/layout/crowd_stagger.json` `lines`, read off R001 and R108, is no longer used in State B;
+  the department rule replaces it). The rest is marked here **"scored-plate derived, pending"**:
+  - `char_style.OUTFIT_WEIGHTS_BY_STATE["A"]` (crowd r07: R001, R108). No non-scored 1913 count exists.
+  - `char_style.OUTFIT_WEIGHTS_BY_STATE["B"]` (crowd r18, r32: R002, R003, R110, R111, R112; hist_r18 section 2,
+    flash_practice_r18 section 3). The non-scored r34 count above covers it in part (shirt sleeves 81 of 144 legible,
+    aprons 37 of 107); not applied in this step, which may change posture variant and headwear only.
+  - `char_style.OUTFITS[*].weight` (pooled, crowd pass 8, `PLATE_COUNT`) and `OUTFIT_RANGES_B` (hist_r18; its
+    bare_head, cap and hat entries are superseded by the headwear weights above).
+  - `char_style.PLATE_COUNT` (R001, R002, R003, R004, R108, R110, R111, R112) and `MOUSTACHE_P` 0.45 (R108, R001, R003
+    faces). No non-scored count of moustaches exists.
+  - `char_style.SKIN` tones (light pass 10 fitted the plate faces of R001 and R108; owned by lighting and materials).
+  - `workerVariant.ts` `COAT_TONE_MAX` (crowd r29: neighbouring coat greys on R001 and R108).
+  - `crowd_stagger.json` `postureRule.h27` (turn and set-back of the State A men, baked in the h27 clips; R001, R108
+    by eye) and the D015 `lines` patterns (still the documented State A-era rule, unused at runtime since this pass).
+  - Not plate-measured, listed for completeness: `workerVariant.ts` `CAP_SHAPE` slump and `SKIN_VARY`, `stanceVary.ts`
+    `STANCE_VARY` (crowd r31, r32: estimates prompted by the QA critique of R001 and R108; their ranges are not read
+    from the plates). The background men's placements cite photographs including scored plates (layout, not weights).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
