@@ -2965,6 +2965,11 @@ def floorvis_lobe(nv, phi, alpha, u1, u2):
     return L, g1
 
 
+def FLOORVIS_SETTINGS():
+    """Light pass 44: world/lighting/floor_vis.json floorLineVis (offline only; the runtime does not read it)."""
+    return json.load(open(os.path.join(ROOT, "world/lighting/floor_vis.json")))["floorLineVis"]
+
+
 FLOORVIS_HITALB = [0.0, 0]     # light pass 44: sum and count of the luminance albedo of hit triangles (floorvis_cast)
 
 
@@ -2995,7 +3000,7 @@ def floorvis_cast(bvh, origins, dirs, reaches, alb=None):
 
 
 def floorvis_sets(fv, nsets=16, seed=44):
-    """Light pass 44: the lobe sample sets of bakeSettings.atlases.floorLineVis: per set a rotation of the azimuths
+    """Light pass 44: the lobe sample sets of floor_vis.json floorLineVis: per set a rotation of the azimuths
     and a Cranley-Patterson shift of the lobe's uniforms. Returns {band: (L (S, A, n, k, 3), w (S, A, n, k), phi (S, A))}."""
     rng = np.random.default_rng(seed)
     A, K = fv["azimuths"], fv["lobeSamples"]
@@ -3062,10 +3067,11 @@ def floorvis_encode(c):
 
 def bake_floor_vis(scene_objs, lines, dress, tagged):
     """Light pass 44 (D195 c, D197; design light_pass43.md section 3): the floor's reflection-visibility channel per state
-    (bakeSettings.atlases.floorLineVis), BVH ray casts against the scene of floorline@<state>. Writes the lossless tile
+    (world/lighting/floor_vis.json floorLineVis), BVH ray casts against the state's line hardware, tagged instances
+    and dressing (floorvis_occluders). Writes the lossless tile
     build/light/shop_se.floorLineVis_<state>.png (RGBA8, rows north-up as the floor atlas) and the raw floats
     build/light/floorvis_<state>.npz; light_finalize.py packs the tile under the floor-line atlas."""
-    fv = BS["atlases"]["floorLineVis"]
+    fv = FLOORVIS_SETTINGS()
     X0, X1 = fv["X_ft"]
     Y0, Y1 = fv["Y_ft"]
     R = fv["reach_m"]

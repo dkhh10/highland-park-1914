@@ -28,7 +28,7 @@ PTD, RTD, VISD, OUTJ = A[0], A[1], A[2], A[3]
 VIEWS = [v.split(":") for v in A[4:]]
 FT = 0.3048
 SH = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
-FV = SH["bakeSettings"]["atlases"]["floorLineVis"]
+FV = json.load(open(os.path.join(ROOT, "world/lighting/floor_vis.json")))["floorLineVis"]
 FL = SH["bakeSettings"]["atlases"]["floorLine"]
 X0, X1 = FV["X_ft"]
 Y0, Y1 = FV["Y_ft"]
@@ -139,6 +139,10 @@ for view, st in VIEWS:
                 f = 1 + (Vm - 1) * wrect
                 variants[f"{lbl}{R:.2f}{m_}"] = ns + S0 * f
                 variants[f"{lbl}{R:.2f}{m_}+fade"] = ns + (S0 + f * (S1 - S0)) * f
+                if R == FV["reach_m"] and m_ == "_mb":
+                    # sensitivity: the fade chosen by the floor-line AO (pass 42 patch) or fully open, V as the factor
+                    variants[f"{lbl}{R:.2f}{m_}+fadeAO"] = ns + (S0 + F * (S1 - S0)) * f
+                    variants[f"{lbl}{R:.2f}{m_}+fade1"] = ns + S1 * f
     out = {"rho": rho, "reaches": reaches, "bands": {}}
     near = floor & (dist >= 2) & (dist < 6)
     bins = [("near", near), ("mid", floor & (dist >= 6) & (dist < 15)), ("near in rect", near & (wrect > 0.5)), ("near out rect", near & (wrect <= 0.0))]
@@ -151,6 +155,15 @@ for view, st in VIEWS:
         d = {"n": int(m.sum()), "pt_gloss_share": round(float(PG[m].mean() / ptm), 3)}
         for k, v in variants.items():
             d[k] = round(float(v[m].mean() / ptm), 3)
+        # diagnosis: the factor on the open-fade specular S1 that the path trace asks for, (PT - nospec) / S1, against
+        # the channel's mean V (design reach, multi-bounce) in the same band
+        d["need_on_S1"] = round(float((PT[m] - ns[m]).mean() / max(S1[m].mean(), 1e-12)), 3)
+        d["need_on_S0"] = round(float((PT[m] - ns[m]).mean() / max(S0[m].mean(), 1e-12)), 3)
+        ri_ = reaches.index(FV["reach_m"]) if FV["reach_m"] in reaches else 1
+        vm = mb(vch(ri_), rho)
+        d["V_mean"] = round(float(vm[m].mean()), 3)
+        d["V_mean_specw"] = round(float((vm[m] * S1[m]).sum() / max(S1[m].sum(), 1e-12)), 3)
+        d["AO_mean"] = round(float(F[m].mean()), 3)
         out["bands"][lbl] = d
     if vex is not None:
         mm = (wrect > 0.5) & floor & (dist >= 2) & (dist < 15)

@@ -74,16 +74,16 @@ def exact(bvh, view, reaches, fv):
 
 def proto_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=None, tagged=None):
     assert part == "floorvis"
-    fv = G["BS"]["atlases"]["floorLineVis"]
+    fv = G["FLOORVIS_SETTINGS"]()
     R = fv["reach_m"]
     reaches = [R / 2, R, 2 * R]
     FT = G["FT"]
     X0, X1 = fv["X_ft"]
     Y0, Y1 = fv["Y_ft"]
     box = ((X0 * FT - 2 * R, Y0 * FT - 2 * R, -0.05), (X1 * FT + 2 * R, Y1 * FT + 2 * R, 2 * R + 0.05))
-    only = os.environ.get("P44_STATES", "A,B").split(",")
+    states = os.environ.get("P44_STATES", "A,B").split(",")
     for st in fv["perState"]:
-        if st not in only:
+        if st not in states:
             continue
         t = time.time()
         G["floorvis_state_visible"](st, lines, dress or {}, tagged or {})

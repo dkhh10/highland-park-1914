@@ -1,0 +1,90 @@
+{
+ "R001_A_t1800_photo1914": {
+  "changed_gt2": 0.004711871750433276,
+  "changed_gt10": 3.791161178509532e-06,
+  "max": 11,
+  "mean_main": 76.16762795851386,
+  "mean_branch": 76.16980859532063,
+  "bake": "verified"
+ },
+ "R002_B_t1800_photo1914": {
+  "changed_gt2": 0.020825960566228513,
+  "changed_gt10": 0.0,
+  "max": 5,
+  "mean_main": 32.7855638268453,
+  "mean_branch": 32.733466873483316,
+  "bake": "verified"
+ },
+ "R003_B_t1800_photo1914": {
+  "changed_gt2": 0.03669611565420561,
+  "changed_gt10": 0.0,
+  "max": 9,
+  "mean_main": 29.138930609375,
+  "mean_branch": 29.130702717435746,
+  "bake": "verified"
+ },
+ "R004_B_t1800_photo1914": {
+  "changed_gt2": 0.034766272189349114,
+  "changed_gt10": 1.0355029585798817e-05,
+  "max": 11,
+  "mean_main": 41.295947796301775,
+  "mean_branch": 41.400682846153835,
+  "bake": "verified"
+ },
+ "R108_A_t1800_photo1914": {
+  "changed_gt2": 0.02575984251968504,
+  "changed_gt10": 0.0,
+  "max": 6,
+  "mean_main": 39.20355750137795,
+  "mean_branch": 39.190645214566935,
+  "bake": "verified"
+ },
+ "R110_B_t1800_photo1914": {
+  "changed_gt2": 0.03257154683065279,
+  "changed_gt10": 0.0,
+  "max": 9,
+  "mean_main": 42.29287559626301,
+  "mean_branch": 42.29691763032166,
+  "bake": "verified"
+ },
+ "R111_B_t1800_photo1914": {
+  "changed_gt2": 0.028811141304347827,
+  "changed_gt10": 0.0,
+  "max": 6,
+  "mean_main": 36.41765559850543,
+  "mean_branch": 36.421298482903076,
+  "bake": "verified"
+ },
+ "R112_B_t1800_photo1914": {
+  "changed_gt2": 0.0017783985102420856,
+  "changed_gt10": 0.0,
+  "max": 7,
+  "mean_main": 30.988679340083795,
+  "mean_branch": 30.991935745810057,
+  "bake": "verified"
+ },
+ "W02_A_t1800_colour": {
+  "changed_gt2": 0.0916162712191358,
+  "changed_gt10": 0.00018494405864197532,
+  "max": 12,
+  "mean_main": 58.96456823456789,
+  "mean_branch": 59.06414670367959,
+  "bake": "verified"
+ },
+ "W03_A_t1800_colour": {
+  "changed_gt2": 0.18211588541666668,
+  "changed_gt10": 0.0027764515817901235,
+  "max": 13,
+  "mean_main": 57.84167016982542,
+  "mean_branch": 57.87428261892361,
+  "bake": "verified"
+ },
+ "W07_B_t1800_colour": {
+  "changed_gt2": 0.07182002314814814,
+  "changed_gt10": 0.00194360050154321,
+  "max": 14,
+  "mean_main": 68.66316572661071,
+  "mean_branch": 68.61686490065587,
+  "bake": "verified"
+ }
+}
