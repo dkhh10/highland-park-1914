@@ -16,15 +16,17 @@ Scripts: `renders/dev/light/pass40/scripts/`.
 | 1d W07 near-black specks | the key light. The key's irradiance is one value from the unoccluded probe cube ahead of the camera (`updateKey`); on lightmapped surfaces the bake loses that whole key (`max(baked - key, 0)`) and gets it back through the shadow map. Under the line, the floor-line atlas holds the line's occlusion, so the bake is darker than the key: in any shadow-map shadow, the fringes of legs and stands, the result is 0 | `BakedMaterial.keyScale` = clamp(share x bake / key, 0, 1) in luminance: the key carries at most its share of the local bake. Open floor: factor 1, no change. ALU only, no fetch | W07 crop: pixels < 0.35 x local median 0.052 % -> 0.007 %; < 0.5 x: 0.151 % -> 0.091 % |
 | 2 W09 flat roof panes | the broken panes' straight view, the next tooth's roofing (pass 38 `glassStraightNode`); the PT shows the same flat dim pane | none: the runtime matches the PT | pane RT/PT 1.15, b/r 0.745 vs 0.724; all roof glass 1.12 |
 | 3 PT reference | pass 39's absorption fix brought in | `build/p40/pt_fix` re-rendered, band tables re-based | reproduces pass 39's `main_fix` to +-0.01 on every day band |
-| 4 haze in the bake | the bake had no haze (`hazeInBake` empty); the corrected PT's light reaches the floor through it | `hazeInBake: ["floor"]` (floor, floorline@A, floorline@B), the haze box's underside 1 cm above the floor (a bake ray does not enter a volume around its texel), box hidden in the AO/position/normal passes. No runtime change | floor light x 0.959 (floor), 0.961 / 0.962 (floor-line A / B); floor bands closer to the PT in 3 of 12, further in 8, mean abs dev 0.069 -> 0.077 (section 4) |
+| 4 haze in the bake (**dropped**, D189) | the bake had no haze (`hazeInBake` empty); the corrected PT's light reaches the floor through it | `hazeInBake: ["floor"]` (floor, floorline@A, floorline@B), the haze box's underside 1 cm above the floor (a bake ray does not enter a volume around its texel), box hidden in the AO/position/normal passes. No runtime change | floor light x 0.959 (floor), 0.961 / 0.962 (floor-line A / B); floor bands closer to the PT in 3 of 12, further in 8, mean abs dev 0.069 -> 0.077 (section 4) |
 
 ## 1. Near-floor wear
 
 ### 1a-c
 
 See the summary. The shaft-drip collar line (materials pass 3, `shaftDrip.lineOil` 0.18 along the whole shaft, width
-0.6 ft) is not under hanger positions only. It is unchanged here (below the grit's wet threshold 0.2) and is flagged
-for the lead as a possible conflict with D189 (c).
+0.6 ft) is removed (lead's ruling, D189). A continuous oil line under a shaft is the same phantom footprint as
+the overhead stamping D169 removed; no source for it was held. It drew from no generator. Mask regenerated: R channel
+only, 1.60 % of pixels change, 0.90 % by > 20 levels, max 50 levels, mean R 9.98 -> 9.58 (of 255); G and B
+byte-identical. Mask file 283450 -> 280170 bytes (finalize's lossless encoding).
 
 ### 1d Diagnosis
 
@@ -80,7 +82,14 @@ render comes from the neighbouring panes clipping at 255. No change; `glassViewN
 tables are re-based on `build/p40/pt_fix` without a change in conclusions. The R111 flash row differs from pass 39
 (far 0.54 -> 0.59; far wall 1.27 -> 1.65) by the PT flash term's noise (pass 39 item 3).
 
-## 4. Haze extinction in the bake
+## 4. Haze extinction in the bake (dropped, D189)
+
+**Dropped by the lead's ruling.** Cycles cannot carry a bake ray's start inside a volume, so only the floor parts could
+take the haze. Floors would get extinction that walls, ceilings, instances and probes do not, and that inconsistency is worse
+than none. The measurement agrees: 8 of 12 floor bands moved away from the PT. The asset and setting side of
+231a6c55 is reverted (floor and floor-line atlases, `hazeInBake` back to [], `add_haze` floor clearance code, the
+check:photo references and `photo1914_exposure.json` back to main's, which belong to the restored atlases). The test
+script `bakevoltest.py` and this record stay. What follows is the record of the trial.
 
 Test (`bakevoltest.py`, Cycles CPU, DIFFUSE bake of a plane under an emissive sky, absorption-only box, density 0.02,
 H 10 m): box enclosing the plane: ratio 1.0000 (expected 2 E3(kH) 0.704); box underside 1 cm above the plane: 0.7055.
@@ -125,7 +134,7 @@ D171 belongs to light 39 / the lead and was not run here.
 - `pgrep -f uncapped` matched my own wait loops (their command lines contain the word) and they waited on each other for
   hours; I stopped my four processes. Now `pgrep -f "^sh renders/dev/fe/d171/scripts/uncapped"`.
 
-## check:photo references
+## check:photo references (trial bake only; reverted to main's)
 
 Re-rendered with `light_pass.py --preview --only R001,R108` and `R003,R004` (peak footprints 0.68 / 0.71 GB). A partial
 bake leaves only the floor parts' lossless PNGs in `build/light`; no tree held the shell, inst and bg PNGs of the
@@ -134,3 +143,20 @@ decoded to PNG (same 8-bit encoding; the floor's webp differs from its PNG by 1.
 20/20, 37 fixed points ok. R108 fails as a stale reference (camera file hash 40aaf32bd656 vs 18e2228df035 in
 `scorer/ui/fixed_points.json`). That failure was already present on light-pass39 and is not caused here; it needs a
 re-pick in scorer/ (not edited).
+
+## Final state (head of light-pass40)
+
+Key fix (1d), dry grit (1b), hanger drips with the collar line removed (1c), no haze in the bake. Bands against the
+corrected PT (day; near | mid | far floor | far wall | ceiling):
+
+| view | main | light-pass40 final |
+|---|---|---|
+| R111 | 0.97 / 0.88 / 0.99 / 1.09 / 1.09 | 0.97 / 0.89 / 0.99 / 1.09 / 1.09 |
+| R004 | 1.04 / 1.05 / 0.92 / 0.80 / 1.04 | 1.04 / 1.05 / 0.92 / 0.79 / 1.04 |
+| R001 | 1.23 / 1.10 / 0.97 / 1.07 / 1.10 | 1.24 / 1.10 / 0.97 / 1.07 / 1.10 |
+| W02 | 0.90 / 0.97 / 1.00 / 1.11 / 1.19 | 0.90 / 0.97 / 1.00 / 1.11 / 1.19 |
+
+W07 crop, pixels < 0.35 x local median: main 0.052 %, final 0.007 % (< 0.5 x: 0.151 % -> 0.091 %). Tour sidecars report
+the bake "verified". The atlases are main's, and so are the check:photo references; the mask differs from main in R
+only (hanger drips, no collar line). The Blender references read the mask too; they were not re-rendered for that
+(R-channel change of 1.6 % of mask pixels; check:photo tolerance 0.2).

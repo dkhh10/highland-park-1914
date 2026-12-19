@@ -1836,6 +1836,10 @@ I know of no period source for drip-pan practice, bearing leak rates or floor gr
   Grit takes its oil-wetted value (`litter.grit`, materials pass 23: wetted granular material reflects
   about half its dry value) only on oiled boards. At the general film's oil level (0.2) it takes the dry
   value, which is 2 x the wetted one. It is fully wetted at the soak threshold (0.55).
+- `cause.shaftDrip.lineOil` (0.18) and `lineWidth_ft` (0.6), materials pass 3: **removed** (light pass 40,
+  D189). They drew a continuous faint oil line along every shaft section ("oil thrown off the collars and
+  couplings"). No source for it is held. A continuous line under the shaft is a phantom footprint of
+  the kind D169 removed. Oil reaches the floor at the bearings (`perHanger` above).
 
 ## Not yet consulted (would settle open questions)
 

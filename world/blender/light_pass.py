@@ -1203,12 +1203,8 @@ def add_lamps(inst, coll):
 HAZE_MARGIN_M = 2.0     # light pass 36: the haze box clears every surface by this (> aoDistance_m)
 
 
-HAZE_BAKE_OBJS = []     # light pass 40: haze boxes in a bake scene, hidden outside the DIFFUSE pass (bake_group)
-
-
-def add_haze(coll, floor_clear_m=None):
-    """The shop's haze for the renders and for the bake parts in bakeSettings.hazeInBake (light pass 40: the floor
-    parts, the box's underside floor_clear_m above the floor): two homogeneous layers, floor
+def add_haze(coll):
+    """The shop's haze for the renders (not in any bake: bakeSettings.hazeInBake): two homogeneous layers, floor
     (0.01 m to layerSplit_ft) and roof (layerSplit_ft to top_ft), over the plan extents of the shop's blocks.
 
     Light pass 36: one box larger than the building by HAZE_MARGIN_M on every side, its extinction set per sample
@@ -1237,13 +1233,6 @@ def add_haze(coll, floor_clear_m=None):
     o = bpy.data.objects.new("haze", me)
     ztop = max((max((o.matrix_world @ Vector(c)).z for c in o.bound_box) for o in bpy.data.objects if o.type == "MESH"), default=top)
     zlo, zhi = -M, max(top, ztop) + M
-    if floor_clear_m is not None:
-        # light pass 40: a bake ray starts at its texel without entering the volumes around it (Cycles keeps no
-        # volume stack for bake rays: renders/dev/light/pass40/scripts/bakevoltest.py, a box enclosing the baked
-        # plane changes nothing, ratio 1.0000 against 2 E3(k H) 0.704; its underside 1 cm above the plane gives
-        # 0.7055). So for the floor parts the box's underside lies floor_clear_m above the floor and every floor
-        # texel's rays enter the haze through it. The floor layer's density starts at 0.01 m anyway (below).
-        zlo = floor_clear_m
     o.location = ((x0 + x1) / 2, (y0 + y1) / 2, (zlo + zhi) / 2)
     o.scale = (x1 - x0 + 2 * M, y1 - y0 + 2 * M, zhi - zlo)
     m = bpy.data.materials.new("mat.fx.haze")
@@ -1271,7 +1260,7 @@ def add_haze(coll, floor_clear_m=None):
     # light pass 39: Cycles' absorption coefficient is density x (1 - Color), and the node's default Color is 0.8, so
     # until now the haze absorbed 0.2 x what shop_se.json gives (extinction 0.575 sigma, effective albedo 0.83 instead
     # of sigma and 0.5; renders/dev/light/pass39/scripts/voltest.py). Black: absorption = density, as the runtime's
-    # extinction (lit.ts hazeFogNode). Pass 39: no bake had haze, so only renders changed; pass 40: the floor parts too.
+    # extinction (lit.ts hazeFogNode). No bake has haze (bakeSettings.hazeInBake), so only renders change.
     # HP_DIAG_HAZE_ABS_COLOUR (diagnosis only) restores the old colour, e.g. 0.8, to reproduce a pre-pass-39 reference.
     ac = float(os.environ.get("HP_DIAG_HAZE_ABS_COLOUR", "0"))
     va.inputs["Color"].default_value = (ac, ac, ac, 1.0)
@@ -1282,8 +1271,6 @@ def add_haze(coll, floor_clear_m=None):
     nb.link(add.outputs[0], out.inputs["Volume"])
     me.materials.append(m)
     coll.objects.link(o)
-    if floor_clear_m is not None:
-        HAZE_BAKE_OBJS.append(o)
     return [o]
 
 
@@ -1511,8 +1498,7 @@ def floor_mask(inst):
 
     def shafting_drips(inst, oil):
         """Drip lines under the line shafting: oil from the bearing boxes of the drop hangers (at 5
-        and 15 ft of each 20-ft section, build_env.line_shaft) falls straight down; a thin line of
-        drops along the shaft between them (oil thrown off the collars and couplings)."""
+        and 15 ft of each 20-ft section, build_env.line_shaft) falls straight down (light pass 40: the line of drops along the shaft is gone, D189)."""
         sd = CZ["shaftDrip"]
         for t in inst["assets"].get("mach.shafting.line_shaft.20ft", []):
             a = math.radians(t.get("rotZ", 0))
@@ -1527,16 +1513,10 @@ def floor_mask(inst):
                 if a_ > 0:
                     spot(oil, bx, by, sd["bearingR_ft"], a_)
                 spray(oil, bx, by, sd["dripSpread_ft"], sd["drips"], 0.06, 0.25, a_, rng_c)
-            x0_, y0_ = t["X"], t["Y"]
-            x1_, y1_ = x0_ + ux * 20.0 * sx, y0_ + uy * 20.0 * sx
-            w_ = win((x0_ + x1_) / 2, (y0_ + y1_) / 2, 10.0 * sx + 2.0)
-            if w_ is None:
-                continue
-            dx, dy = x1_ - x0_, y1_ - y0_
-            L2 = dx * dx + dy * dy
-            tt = np.clip(((XX[w_] - x0_) * dx + (YY[w_] - y0_) * dy) / L2, 0, 1)
-            d_ = np.hypot(XX[w_] - (x0_ + tt * dx), YY[w_] - (y0_ + tt * dy))
-            oil[w_] = np.maximum(oil[w_], sd["lineOil"] * np.exp(-(d_ / sd["lineWidth_ft"]) ** 2))
+            # light pass 40 (D189, lead's ruling 2): the thin oil line along the whole shaft (materials pass 3,
+            # "oil thrown off the collars and couplings", lineOil) is removed: a continuous line under the shaft is
+            # the same phantom footprint as the overhead stamping D169 removed; oil reaches the floor at the bearings.
+            # It drew from no generator, so the other draws are unchanged.
 
     # columns: a small oil and dirt ring where brooms do not reach
     splat(oil, [(t["X"], t["Y"]) for t in inst["assets"]["env.shop.column"]], 1.1, 0.6)
@@ -2123,10 +2103,6 @@ def bake_group(name, objs, W, H, samples, surface=False):
     sc = bpy.context.scene
     out = {}
     for kind in ("DIFFUSE", "AO") + (("POSITION", "NORMAL") if surface else ()):
-        # light pass 40: the haze box (floor parts, bakeSettings.hazeInBake) only in the light; its underside 1 cm
-        # above the floor would be an occluder to the AO bake (D185)
-        for ho in HAZE_BAKE_OBJS:
-            ho.hide_render = kind != "DIFFUSE"
         img = bpy.data.images.new(f"lm.{name}.{kind}", W, H, alpha=True, float_buffer=True)
         img.generated_color = (0, 0, 0, 0)
         set_bake_target(objs, img)
@@ -3650,9 +3626,8 @@ def main():
         if PART_BASE in BS.get("hazeInBake", []) and "--no-haze" not in ARGS:
             # pass 4: the shop's haze is in the bake of these parts, so the light it scatters
             # (the milky air the photographs show) reaches the probes' shadow sides as fill
-            # light pass 40 (D188 ruling 1): the haze's extinction in the floor parts, the box clear of the floor
-            add_haze(coll, floor_clear_m=BS.get("hazeBakeFloorClear_m", 0.01) if PART_BASE == "floor" else None)
-            log(f"haze volumes in the bake (part {PART}, absorption colour 0)")
+            add_haze(coll)
+            log("haze volumes in the bake")
         if "--probe-view" in ARGS:
             probe_view([float(v) for v in ARGS[ARGS.index("--probe-view") + 1].split(",")])
             return
