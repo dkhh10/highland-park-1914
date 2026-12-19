@@ -56,3 +56,30 @@ for (const b of [1, 2, 3, 4, 5]) {
   for (let i = 0; i < order.length; i++) if (order[i] === i) gIdx++;
   console.log(JSON.stringify({ body: b, mixedTris: mixed, groups, pieceUniformGroups: uni, bonesIdeal: ideal, bonesGroupMax: grp, bones4: order.length * 4, firstUseEqualsId: gIdx }));
 }
+// Shown share of the lod2 vertices for the men of a who.json (who_url.ts): per man his own pieces (decodeWorker) on
+// his body's lod2 mesh. Usage: tsx farmesh.ts <who.json> [state]
+const whoFile = process.argv[2];
+if (whoFile) {
+  const { decodeWorker } = await import("../../../../../world/src/workerVariant");
+  const who = JSON.parse(readFileSync(whoFile, "utf8")).men as { id: string; body: string; near: boolean }[];
+  const counts: Record<string, Record<string, number>> = {};
+  for (const b of [1, 2, 3, 4, 5]) {
+    const buf = readFileSync(`${WT}assets/char/char.worker.b${b}.glb`);
+    const g: any = await new Promise((res, rej) => loader.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "", res, rej));
+    let m: any = null;
+    g.scene.traverse((o: any) => { if (o.isSkinnedMesh && o.name.endsWith("_lod2")) m = o; });
+    const u1 = m.geometry.attributes.uv1, c: Record<string, number> = {};
+    for (let i = 0; i < u1.count; i++) { const p = V.pieces[Math.round(u1.getY(i))]; c[p] = (c[p] ?? 0) + 1; }
+    counts[`b${b}`] = c;
+  }
+  let shown = 0, total = 0, n = 0;
+  for (const w of who) {
+    if (w.near) continue;
+    const look = decodeWorker(w.id, V, process.argv[3]);
+    const c = counts[w.body];
+    total += Object.values(c).reduce((a, x) => a + x, 0);
+    shown += look.pieces.reduce((a, p) => a + (c[p] ?? 0), 0);
+    n++;
+  }
+  console.log(JSON.stringify({ farMen: n, shownShare: +(shown / total).toFixed(3) }));
+}
