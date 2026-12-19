@@ -1,0 +1,48 @@
+{"label":"gl2 F-MF R001_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R001_A","max":19,"mean":4.204,"meanSigned":1.627,"shareGt2":0.7285,"shareGt8":0.123}
+{"label":"gl2 F run1-run2 R001_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R001_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R001_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R001_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-MF R002_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R002_B","max":1,"mean":0.583,"meanSigned":0.582,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F run1-run2 R002_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R002_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R002_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R002_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-MF R003_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R003_B","max":13,"mean":2.441,"meanSigned":2.441,"shareGt2":0.3524,"shareGt8":0.0646}
+{"label":"gl2 F run1-run2 R003_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R003_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R003_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R003_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-MF R004_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R004_B","max":30,"mean":9.589,"meanSigned":9.585,"shareGt2":0.9203,"shareGt8":0.5184}
+{"label":"gl2 F run1-run2 R004_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R004_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R004_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R004_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-MF R108_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R108_A","max":3,"mean":1.822,"meanSigned":1.809,"shareGt2":0.2465,"shareGt8":0}
+{"label":"gl2 F run1-run2 R108_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R108_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R108_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R108_A","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-MF R110_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R110_B","max":39,"mean":9.762,"meanSigned":9.762,"shareGt2":0.8961,"shareGt8":0.5569}
+{"label":"gl2 F run1-run2 R110_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R110_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R110_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R110_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-MF R111_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R111_B","max":5,"mean":3.393,"meanSigned":3.355,"shareGt2":0.8368,"shareGt8":0}
+{"label":"gl2 F run1-run2 R111_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R111_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R111_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R111_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-MF R112_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F-M0 R112_B","max":2,"mean":1.457,"meanSigned":1.445,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 F run1-run2 R112_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gl2 MF run1-run2 R112_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-M0 R112_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}
+{"label":"gpu F-MF R112_B","max":0,"mean":0,"meanSigned":0,"shareGt2":0,"shareGt8":0}

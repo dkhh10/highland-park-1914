@@ -1,0 +1,8 @@
+10 far sets, 110 near meshes
+{"pose":0,"crowd":{"near":22,"far":119},"median":{"all":12.431,"nofar":12.298,"nonear":10.042,"none":10.169},"cpu":{"all":10.883,"nofar":11.072,"nonear":9.877,"none":10.006}}
+{"pose":1,"crowd":{"near":23,"far":118},"median":{"all":15.936,"nofar":16.076,"nonear":12.596,"none":12.358},"cpu":{"all":13.19,"nofar":12.546,"nonear":11.7,"none":12.15}}
+{"pose":2,"crowd":{"near":24,"far":117},"median":{"all":19.511,"nofar":19.351,"nonear":15.369,"none":14.681},"cpu":{"all":7.864,"nofar":8.166,"nonear":6.236,"none":5.34}}
+{"pose":3,"crowd":{"near":21,"far":120},"median":{"all":13.027,"nofar":11.94,"nonear":7.801,"none":7.2},"cpu":{"all":5.026,"nofar":4.019,"nonear":3.841,"none":3.808}}
+{"pose":4,"crowd":{"near":22,"far":119},"median":{"all":16.073,"nofar":14.954,"nonear":10.623,"none":10.473},"cpu":{"all":6.096,"nofar":4.448,"nonear":4.001,"none":4.227}}
+{"pose":5,"crowd":{"near":23,"far":118},"median":{"all":12.613,"nofar":11.696,"nonear":11.587,"none":10.973},"cpu":{"all":6.208,"nofar":5.858,"nonear":4.697,"none":4.676}}
+{"meanOfPoseMedians":{"all":14.932,"nofar":14.386,"nonear":11.336,"none":10.976}}

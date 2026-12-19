@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { packBones } from "../build/bones_plugin";
-import { decodeBonesHere, halfToFloat, halfsToFloats, unpackBones } from "../../world/src/bonesPack";
+import { decodeBonesHalfHere, decodeBonesHere, halfTable, halfToFloat, halfsToFloats, unpackBones } from "../../world/src/bonesPack";
 
 const root = new URL("../../", import.meta.url);
 const cat = JSON.parse(readFileSync(new URL("assets/char/char.worker.anim.json", root), "utf8")) as { bodies: Record<string, { bones: { width: number } }> };
@@ -39,5 +39,14 @@ describe("bone texture floats (fe-long-frames: decoded in a worker through a tab
     const src = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
     expect(f.length).toBe(src.length);
     for (let i = 0; i < src.length; i += 997) expect(f[i]).toBe(Math.fround(halfToFloat(src[i])));
+  }, 60_000);
+  it("fe-crowd: the half path returns the file's halfs exactly (the RGBA16F bone texture), and the table reads them", async () => {
+    const raw = readFileSync(new URL("assets/char/vat/char.worker.b4.bones.bin", root));
+    const packed = packBones(raw, cat.bodies.b4.bones.width * 4);
+    const h = await decodeBonesHalfHere(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength) as ArrayBuffer, true);
+    const src = new Uint16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength));
+    expect(Buffer.from(h.buffer, h.byteOffset, h.byteLength).equals(Buffer.from(src.buffer, src.byteOffset, src.byteLength))).toBe(true);
+    const T = halfTable();
+    for (let i = 0; i < src.length; i += 991) expect(T[h[i]]).toBe(Math.fround(halfToFloat(src[i])));
   }, 60_000);
 });

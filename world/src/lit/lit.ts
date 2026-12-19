@@ -74,7 +74,7 @@ import hazeFarRaw from "../../../assets/light/shop_se.hazeFar.json";
 import lightingRaw from "../../lighting/shop_se.json";
 import { bindSharedImage, swapTextureImage } from "./textureSwap";
 import { texGate, texStandInColour, texWaits } from "./texGate";
-import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
+import { grimeFlattenBound, grimeFlattenK, loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type HazeSpec, type LightmapMeta } from "../lighting/lightmap";
 import { decodeProbeSHHalfs, packSH, sampleAmbientCube, SH_IRRADIANCE_BAND, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { decodeLineProbes, packFaces, sampleLineProbes, type LineProbeGrid, type LineProbeRecord } from "../lighting/lineProbes";
@@ -415,6 +415,14 @@ function makeSHTexture(dims: [number, number, number], halfs: Uint16Array): THRE
 const SH_TEXELS = 9;
 /** Light pass 38: N.V over which the floor reflection table fades out (smoothstep). */
 const FR_FADE: [number, number] = [0.15, 0.3];
+/**
+ * Light pass 42 (patch floor_table_open_fade.diff) / 44: the table's fade on open floor. Pass 38 ended the table at N.V 0.3
+ * because above it the near floor of R001 overshot; that overshoot was the reflection under the magneto line. Open floor
+ * keeps the L2 deficit the table corrects up to its top node (N.V 0.4): R111 and W02 open near floor read 0.50-0.68 of the
+ * path-trace glossy at N.V 0.3-0.5. Bounds: pass 38's measured variant (0.4 to 0.6). Between the two fades a per-fragment
+ * openness chooses (1 open floor, low under the line).
+ */
+const FR_FADE_OPEN: [number, number] = [0.4, 0.6];
 
 function packSHHaze(dims: [number, number, number], halfs: Uint16Array): Uint16Array {
   const [nx, ny, nz] = dims;
@@ -596,7 +604,16 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Light pass 38: floor fragments add the floor reflection table's correction (Lighting.floorReflTerm), after the
     // specular occlusion: the panorama it comes from already sees the occluders around the probe.
     const frW = (ud as { hpFloorRefl?: N }).hpFloorRefl;
-    if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh, frW)), vec3(0));
+    // Light pass 44, DIAGNOSIS ONLY (`?floorterms=1`, World.diag openSet / openVal): the table's fade choice forced
+    // (openSet 1: openVal, 0 = pass 38's fade as in use, 1 = the open-floor fade) or taken from the floor-line
+    // occlusion factor (openSet 0: pass 42's patch). Production shaders do not contain it.
+    let openD: N | null = null;
+    if (Lighting.diagTerms) {
+      const lo0 = so?.line;
+      const lf0: N = lo0 ? mix(float(1), lo0.ao, lo0.w) : float(1);
+      openD = mix(lf0, lit.uDiagOpenVal, lit.uDiagOpenSet);
+    }
+    if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh, frW, openD)), vec3(0));
     // Light pass 41: fine-scale reflection occlusion of the floor under the line (troughs, slides, benches,
     // conveyors) from the floor-line atlas's baked AO (0.6 m), which the floor material has already fetched (alpha of
     // the same texel; no fetch). Inside the floor-line rect the pass-22 ratio above is about 1 under the line, because
@@ -788,6 +805,9 @@ export class Lighting {
   readonly uDiagLineDirMode = uniform(0);
   /** Diagnosis only (light pass 32): 1 marks fragments where the SH clamp acts (needs `?floorterms=1`). */
   readonly uDiagSHClamp = uniform(0);
+  /** Diagnosis only (light pass 44, World.diag openSet / openVal; `?floorterms=1`): the floor table's fade choice (openSet 1: forced to openVal; 0: the floor-line occlusion factor). */
+  readonly uDiagOpenSet = uniform(1);
+  readonly uDiagOpenVal = uniform(0);
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
   /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */
@@ -2018,6 +2038,17 @@ export class Lighting {
         // albedo x mean / (texture x cavity), per channel.
         // Saturated boards are darker than oiled ones by the wet factor (pores filled with oil).
         const flat = albedo.mul(vec3(...SK.flatten.map((c) => c * SK.wet) as [number, number, number])).div(max(albedoTex.mul(cavF), vec3(1e-3)));
+        // Light pass 44 (D197, library.ts GrimeFlatten): below the soak a dirt film bound by the oil covers a share
+        // 1 - exp(-k oil) of the boards and evens out their tone (texture value -> its mean, no wet factor). The soak's
+        // flat above is taken from the albedo before it, so a complete soak gives what it gave before.
+        // The correction is bounded by the board palette's tone ratio (grimeFlattenBound): seams and gaps packed with
+        // dirt stay dark.
+        if (s.floorTerms?.grimeFlatten) {
+          const gc = float(1).sub(exp(oil.mul(-grimeFlattenK(SK))));
+          const q = grimeFlattenBound(s.params);
+          const rF = clamp(vec3(...SK.flatten).div(max(albedoTex.mul(cavF), vec3(1e-3))), vec3(...q.map((v) => 1 / v) as RGB), vec3(...q));
+          albedo = mix(albedo, albedo.mul(rF), gc);
+        }
         albedo = mix(albedo, flat, soak.mul(SK.cover));
         soakV = soak;
         rough = rough.add(soak.mul(stainT.mul(SK.wetRoughness).add(SK.roughnessAdd)));
@@ -2427,21 +2458,23 @@ export class Lighting {
     return this.floorReflTex;
   }
 
-  floorReflTerm(pos: N, R: N, rough: N, sh: N[], on: N): N {
+  floorReflTerm(pos: N, R: N, rough: N, sh: N[], on: N, open: N | null = null): N {
     // Light pass 38 (cost cut): a real branch. Floor fragments outside the table's N.V range (most of the near floor on
     // screen) and every non-floor fragment skip the 4 fetches; the fetches use an explicit level (no derivatives in
     // non-uniform control flow; probeTex has no mips).
     return Fn(() => {
       const out = vec3(0).toVar();
       const Rn0 = R.normalize();
-      If(on.greaterThan(0.5).and(Rn0.y.lessThan(FR_FADE[1])).and(this.uFloorRefl.greaterThan(0.5)), () => {
-        out.assign(this.floorReflEval(pos, Rn0, rough, sh));
+      // light pass 44: with an openness (1 open floor, 0 under the line) the table fades out between FR_FADE and FR_FADE_OPEN
+      const hi: N = open ? mix(float(FR_FADE[1]), float(FR_FADE_OPEN[1]), open) : float(FR_FADE[1]);
+      If(on.greaterThan(0.5).and(Rn0.y.lessThan(hi)).and(this.uFloorRefl.greaterThan(0.5)), () => {
+        out.assign(this.floorReflEval(pos, Rn0, rough, sh, open));
       });
       return out;
     })();
   }
 
-  private floorReflEval(pos: N, Rn: N, rough: N, sh: N[]): N {
+  private floorReflEval(pos: N, Rn: N, rough: N, sh: N[], open: N | null = null): N {
     const fr = FLOOR_REFL!;
     const [nx, ny] = PROBES.dims;
     const g = PROBES;
@@ -2465,7 +2498,8 @@ export class Lighting {
     const up = (lo: number, hi: number): N => clamp(x.sub(lo).div(hi - lo), 0, 1);
     const dn = (lo: number, hi: number): N => clamp(float(hi).sub(x).div(hi - lo), 0, 1);
     const w: N = vec4(dn(n0, n1), min(up(n0, n1), dn(n1, n2)), min(up(n1, n2), dn(n2, n3)), up(n2, n3));
-    const d: N = dot(T as N, w).mul(float(1).sub(smoothstep(FR_FADE[0], FR_FADE[1], x)));
+    const fade: N = open ? mix(smoothstep(FR_FADE[0], FR_FADE[1], x), smoothstep(FR_FADE_OPEN[0], FR_FADE_OPEN[1], x), open) : smoothstep(FR_FADE[0], FR_FADE[1], x);
+    const d: N = dot(T as N, w).mul(float(1).sub(fade));
     const c0 = sh[0];
     const chroma = c0.div(max(dot(c0, vec3(...REC709_W)), 1e-6));
     return chroma.mul(d).mul(this.uProbeGain).mul(this.uDiagFloorRefl);

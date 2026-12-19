@@ -472,8 +472,13 @@ export class PostPass {
     // move. Its readback blocks in getBufferSubData (16 to 49 ms per call, docs/research/perf_r17.md
     // section 2), which at every 32nd frame made most of the WebGL2 long frames. The colour mode's
     // exposure comes from the incident meter, not from the readback; a fixed exposure ignores it.
+    // fe-crowd-gl2: a frozen render (render=1: QA plates, check:photo, fixed points) reads every 8th frame on WebGL2
+    // as well. At 256 its last readback could predate the end of the load by hundreds of frames (the render entry
+    // waits for two readbacks in all, not two after the load), so the print fit came from a half-loaded frame or
+    // from the final one by timing: WebGL2 plates of one build differed by a mean of about 10 levels between runs
+    // (renders/dev/fe/crowd_gl2/README.md). The blocking readback costs nothing that matters in a still.
     const webgpu = !!(this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend;
-    const every = PostPass.diagReadbackEvery ?? (webgpu ? 8 : PostPass.WEBGL2_READBACK_EVERY);
+    const every = PostPass.diagReadbackEvery ?? (webgpu || this.frozen ? 8 : PostPass.WEBGL2_READBACK_EVERY);
     if (this.pending) return;
     if (this.key.readbacks < 2 || (every > 0 && this.frame % every === 0)) this.measure();
     else if (!webgpu && PostPass.diagReadbackEvery === null && this.mode.value > 0.5 && this.fixedExposure <= 0 && this.movedSinceReadback()) this.measure();
@@ -523,9 +528,12 @@ export class PostPass {
         const os = new Float32Array(a.length / 4);
         let n = 0;
         const dec = (e: number) => Math.pow(2, e * 24 - 20);
+        // Only finite, positive samples count (fe-crowd-gl2 robustness): the key pass clamps its log code to
+        // [1/255, 1], but a NaN or Inf scene pixel need not survive a GPU's clamp; NaN already failed "> 0",
+        // Inf did not, and would have entered the percentiles (and the median) as an infinite luminance.
         for (let i = 0; i < a.length; i += 4) {
-          if (a[i] > 0) cs.push(a[i]);
-          if (a[i + 1] > 0) os[n++] = dec(a[i + 1]);
+          if (Number.isFinite(a[i]) && a[i] > 0) cs.push(a[i]);
+          if (Number.isFinite(a[i + 1]) && a[i + 1] > 0) os[n++] = dec(a[i + 1]);
         }
         const med = (v: number[]) => {
           if (!v.length) return NaN;

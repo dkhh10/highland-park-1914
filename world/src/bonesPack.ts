@@ -35,12 +35,17 @@ export function halfToFloat(h: number): number {
 }
 
 let lut: Float32Array | null = null;
-/** All halfs as floats through a 65 536-entry table (same values as halfToFloat). */
-export function halfsToFloats(half: Uint16Array): Float32Array {
+/** The 65 536-entry table of every half's float value (halfToFloat), built once. */
+export function halfTable(): Float32Array {
   if (!lut) {
     lut = new Float32Array(65536);
     for (let i = 0; i < 65536; i++) lut[i] = halfToFloat(i);
   }
+  return lut;
+}
+/** All halfs as floats through a 65 536-entry table (same values as halfToFloat). */
+export function halfsToFloats(half: Uint16Array): Float32Array {
+  const lut = halfTable();
   const out = new Float32Array(half.length);
   for (let i = 0; i < half.length; i++) out[i] = lut[half[i]];
   return out;
@@ -51,9 +56,14 @@ export async function decodeBonesHere(buf: ArrayBuffer, packed: boolean): Promis
   return halfsToFloats(packed ? await unpackBones(buf) : new Uint16Array(buf));
 }
 
+/** fe-crowd: a body's bone file (packed .hpz or raw .bin) as its RGBA16F halfs, on the calling thread. */
+export async function decodeBonesHalfHere(buf: ArrayBuffer, packed: boolean): Promise<Uint16Array> {
+  return packed ? unpackBones(buf) : new Uint16Array(buf);
+}
+
 // Declared locally: this module also type-checks without the DOM library (world/test, Node).
 interface BonesWorker {
-  onmessage: ((e: { data: { id: number; f?: Float32Array; error?: string } }) => void) | null;
+  onmessage: ((e: { data: { id: number; f?: Float32Array | Uint16Array; error?: string } }) => void) | null;
   onerror: (() => void) | null;
   postMessage(m: unknown, transfer: ArrayBuffer[]): void;
 }
@@ -61,13 +71,26 @@ type WorkerCtor = new (url: URL, options: { type: "module"; name?: string }) => 
 let worker: BonesWorker | null = null;
 let workerFailed = false;
 let nextId = 0;
-const pending = new Map<number, { ok: (f: Float32Array) => void; fail: (e: Error) => void }>();
+const pending = new Map<number, { ok: (f: Float32Array | Uint16Array) => void; fail: (e: Error) => void }>();
 
 /**
  * A body's bone file as 32-bit floats, decoded in a worker (the buffer is transferred: detached
  * here once posted). Where no worker can be started, decoded on this thread as before.
  */
 export function decodeBonesF32(buf: ArrayBuffer, packed: boolean): Promise<Float32Array> {
+  return decodeInWorker(buf, packed, false) as unknown as Promise<Float32Array>;
+}
+
+/**
+ * fe-crowd: a body's bone file as its RGBA16F halfs (the bone texture's own format), unpacked in the
+ * worker like decodeBonesF32, without the conversion to floats.
+ */
+export function decodeBonesHalf(buf: ArrayBuffer, packed: boolean): Promise<Uint16Array> {
+  return decodeInWorker(buf, packed, true) as unknown as Promise<Uint16Array>;
+}
+
+function decodeInWorker(buf: ArrayBuffer, packed: boolean, half: boolean): Promise<Float32Array | Uint16Array> {
+  const here = (b: ArrayBuffer): Promise<Float32Array | Uint16Array> => (half ? decodeBonesHalfHere(b, packed) : decodeBonesHere(b, packed));
   // The literal `new Worker(new URL(...), { type: "module" })` form is what Vite bundles as a worker chunk.
   const Worker = (globalThis as { Worker?: WorkerCtor }).Worker;
   if (!workerFailed && !worker && Worker) {
@@ -92,12 +115,12 @@ export function decodeBonesF32(buf: ArrayBuffer, packed: boolean): Promise<Float
       worker = null;
     }
   }
-  if (!worker) return decodeBonesHere(buf, packed);
+  if (!worker) return here(buf);
   const id = nextId++;
   const copy = buf.slice(0); // kept for the fallback if the worker fails
   const w = worker;
-  return new Promise<Float32Array>((ok, fail) => {
+  return new Promise<Float32Array | Uint16Array>((ok, fail) => {
     pending.set(id, { ok, fail });
-    w.postMessage({ id, buf, packed }, [buf]);
-  }).catch(() => decodeBonesHere(copy, packed));
+    w.postMessage({ id, buf, packed, half }, [buf]);
+  }).catch(() => here(copy));
 }

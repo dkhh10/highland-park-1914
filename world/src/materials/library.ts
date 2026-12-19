@@ -46,7 +46,7 @@ export interface SlotDef {
   /** Light pass 20: 'plant.lineFinish.plankWidth' = the board width shown is plant.json's (single source). */
   boardWidthFrom?: string;
   /** Materials pass 23: per-slot strengths of the floor mask's oil and wear (default grimeModel.floorMask). */
-  floorTerms?: { oilDarken?: number; wearLighten?: number; soak?: FloorSoak; albedoScale?: number; src?: unknown };
+  floorTerms?: { oilDarken?: number; wearLighten?: number; soak?: FloorSoak; grimeFlatten?: GrimeFlatten; albedoScale?: number; src?: unknown };
   src: unknown;
 }
 
@@ -88,6 +88,29 @@ export interface MaterialLibrary {
  * soak = smoothstep(from, to, oil + (0.5 sn + 0.5 n - 0.5) x rag). Mirrored in light_pass.py
  * build_slot_material and world/tools/floor_albedo.ts.
  */
+/**
+ * Light pass 44 (D197): below the soak, a dirt film bound by the oil covers part of the boards and evens out their
+ * board-to-board tone. Cover c = 1 - exp(-k x oil) (random deposition), k = -ln(1 - soak.cover) / soak.to, so the film
+ * reaches the soak's own cover where the soak is complete; the texture's value is replaced by its mean (soak.flatten) by c,
+ * without the soak's wet darkening. No constant of its own. Mirrored in light_pass.py and world/tools/floor_albedo.ts.
+ */
+export interface GrimeFlatten { form: string; src?: unknown }
+export function grimeFlattenK(sk: FloorSoak): number {
+  return -Math.log(1 - sk.cover) / sk.to;
+}
+/**
+ * Light pass 44: bound of the film's tone correction (mean / texture), per channel: the square root of the ratio of the
+ * slot's lightest to darkest board colour (params.colors, sRGB -> linear), i.e. the correction that brings the lightest or
+ * the darkest board to the palette's geometric middle. The film evens board tones; a larger correction would be a seam,
+ * a gap packed with dirt or a drip, which the film does not lift (it fills them). Without two colours: 1.
+ */
+export function grimeFlattenBound(params: Record<string, unknown>): RGB {
+  const c = params.colors as RGB[] | undefined;
+  if (!c || c.length < 2) return [1, 1, 1];
+  const a = srgbToLinear(c[0]), b = srgbToLinear(c[1]);
+  return [0, 1, 2].map((i) => Math.sqrt(Math.max(a[i], b[i]) / Math.max(Math.min(a[i], b[i]), 1e-6))) as RGB;
+}
+
 export interface FloorSoak { from: number; to: number; rag: number; flatten: RGB; wet: number; cover: number; roughnessAdd: number; wetRoughness: number }
 
 /** Materials pass 24 (grimeModel.handWear.edges): paint worn through at edges and corners within reach. */
