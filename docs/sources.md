@@ -2003,6 +2003,34 @@ factory source.
   surroundings"; main light "as high up as possible", about 45 degrees; a large room or hall: two
   lamps, the lesser opposite "for the purpose of lightening shadows". No dose rule. Confidence: high.
 
+## Added by historian (headwear and working posture count, 2026-12-19; QA round 19, D194)
+
+- **S001 / S147 addition (headwear, cap set, working posture and sleeves of working men, whole
+  photographs, historian hist-caps).** Method as the r34 shirt-tone count: by eye on the S001 page
+  images (970 x 1452 px, cropped, contrast-stretched, enlarged 1.3-1.6x), working floors only, no
+  man matched to any view; the eight scored plates (S001 leaves 40, 128, 130, 132, 133; NARA
+  1633486) not opened. 52 S001 photographs on 43 leaves (pp.6-275), 228 men; S147 p.17, 7 men,
+  apart. Per-photograph table: `docs/research/caps_posture_count.md`.
+  - Headwear, 140 heads read: flat cap 76 (54 %), bare 49 (35 %), soft felt hat 12 (9 %), bowler
+    1, straw boater 1, close skullcap 1. Spring-1914 core (43 photographs, 111 heads): 59 / 31 /
+    10 / 1 %. Cap panels (eight against six) not resolvable on any plate.
+  - Cap set, 71 caps read: level 60 (85 %), pulled down 11 (15 %), pushed back 0, peak turned 0.
+  - Posture, 213 men read: upright 126 (59 %), shallow forward lean 71 (33 %), deep lean 13
+    (6 %), elbow on bench 0, crouch 1, seated 1, in pit 1. Benches and sub-assembly lines 52 /
+    42 / 7 %; machine shop 70 / 28 / 2 %; chassis line 58 / 27 / 10 %.
+  - Sleeves, 73 read: down 57 (78 %), rolled 16 (22 %).
+  - Dates: leaf 27 caption "February, 1914" (page image); pp.273-275 text "at the date of this
+    writing, October 6, 1914" (page image; post-B); leaf 214 front-axle chain line after "June 1,
+    1914" (OCR only). No non-scored photograph with men of 1913 found locally (American Machinist
+    S143 p.442 and S144 p.314 page images show no men).
+  - Confidence: order of headwear classes medium, each share low-medium (about plus or minus 10
+    points; 39 % of heads unreadable); cap set low-medium; posture order medium, each share low
+    (flash exposures stop the work, so upright is an upper bound); sleeves low; State A none.
+  - Conflict: the current State B headwear weights in `world/blender/char_style.py`
+    (`none` 0.62) were set from the scored plates (hist_r18 section 2); this count gives bare
+    31-35 %. Logged for the chief architect in the research note, section 7.
+  - Rights: S001 and S147 US public domain (recorded above); no image added to the repository.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
