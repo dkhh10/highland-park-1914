@@ -1887,8 +1887,12 @@ or are modelling choices marked `estimate`.
 - **Band width 0.6 in** (`FWI["BAND_W"]`): `estimate`. Seen from the side, the 32 magnet legs' outer ends (0.75 in
   wide on a 6.6 in radius, about 60 % of the circle) are drawn as one recessed band whose top slopes in to the face
   over the legs' outer 0.6 in. Modelling choice; confidence low as geometry.
-- **Unit height:** clamps' top 1.82 in above the back face (line geometry). The stack pitch stays 2.52 in (0.21 ft,
-  the rack's `estimate`); see the conflict in `docs/research/mach_detail.md`. Not changed in this pass.
+- **Unit height and stack pitch:** the finished unit's highest point is the three triple-gear pins, 2.20 in above the
+  back face (pin 0.6755 in, S001 p.277; height from the line's R001 reading, `build_magneto.py` PIN_H, estimate). A
+  wheel laid on another rests on those pins, so the stack pitch is now 0.185 ft (2.22 in), derived from the part, not
+  from any photograph (D082). Was 0.21 ft (2.52 in, `estimate` "2.5 in per wheel", mach-stacks), which left each
+  detailed wheel floating 0.7 in above the clamps of the one below. Stacks are 0.15 ft lower at six wheels; rack
+  positions are unchanged. Conflict and reasoning in `docs/research/mach_detail.md`.
 - **Turn of the top wheel per stack** (`7.3 deg x (4 x shelf + stack) mod 22.5 deg`): `estimate`, so that the clamps of
   neighbouring stacks do not line up. No historical claim.
 - **Sides:** wheel 24 / 16 / 8 (lod0 / 1 / 2, unchanged from mach-wheels; lod0 is the plain envelope cylinder, the bake occluder and UV2 source), seat ring 12 and bore 8 at lod1.
