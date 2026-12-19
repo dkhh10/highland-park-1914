@@ -124,3 +124,13 @@ D171 belongs to light 39 / the lead and was not run here.
   abort on the pgrep hit. Afterwards every render checks and exits.
 - `pgrep -f uncapped` matched my own wait loops (their command lines contain the word) and they waited on each other for
   hours; I stopped my four processes. Now `pgrep -f "^sh renders/dev/fe/d171/scripts/uncapped"`.
+
+## check:photo references
+
+Re-rendered with `light_pass.py --preview --only R001,R108` and `R003,R004` (peak footprints 0.68 / 0.71 GB). A partial
+bake leaves only the floor parts' lossless PNGs in `build/light`; no tree held the shell, inst and bg PNGs of the
+shipped bake (pngSha256 searched in all worktrees). The previews therefore read those three from the shipped lossy webp
+decoded to PNG (same 8-bit encoding; the floor's webp differs from its PNG by 1.2 levels on average). check:photo: curve
+20/20, 37 fixed points ok. R108 fails as a stale reference (camera file hash 40aaf32bd656 vs 18e2228df035 in
+`scorer/ui/fixed_points.json`). That failure was already present on light-pass39 and is not caused here; it needs a
+re-pick in scorer/ (not edited).
