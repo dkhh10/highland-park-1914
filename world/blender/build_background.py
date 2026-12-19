@@ -121,6 +121,15 @@ SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_c
           "prop.bg.wip.pr_pile", "prop.bg.wip.rod_heap", "prop.bg.tote_assemblies",
           "prop.bg.work_slide", "prop.bg.sort_shelves", "prop.bg.wip.pr_stand"}
 SMOOTH_DEG = 40.0
+# Machinery pass mach-wheels (D190 queue: the flywheels on the section 4 racks read as octagons at R004, W06, W08).
+# Cause: the wheels were flat shaded (not in SMOOTH) and the background layer draws them at lod1 (world.ts
+# updateCulling: from lod1 up on every tier), where they had 9 sides; lod0 (18) is never drawn at runtime.
+# Now: sides per level, the wheel sides shaded smooth across edges under 50 deg (the lod2 stack's 8 sides meet at
+# 45 deg; every box edge, 90 deg, and the wheel rims, 90 deg, stay hard). The flat wheel faces keep their edge, so a
+# stack still reads as single wheels.
+FW_SEG = {0: 24, 1: 16, 2: 8}      # wheel sides: lod0 (bake source, offline renders), lod1 (drawn to 45 m, high tier), lod2
+FW_HUB_SEG = {0: 12, 1: 8}         # hub boss on a top wheel
+SMOOTH_DEG_OF = {"prop.bg.rack_flywheel": 50.0, "prop.bg.flywheel_stock": 50.0}
 SMOOTH.add("prop.bg.cloth_draped")   # machinery pass 26: the draped cloth shell (its 90-deg edges stay sharp)
 SMOOTH.update({"prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"})   # machinery pass 33 (12-sided can at 30 deg: smooth)
 
@@ -726,19 +735,22 @@ def rack_flywheel(lod):
         for y in (-D + 0.08, D - 0.08):
             vcyl(mb, x, y, 0, H, 0.07, n, PIPE)
     r = FW_OD_IN / 24.0
-    nw = seg(lod, 18)
+    # mach-wheels: the wheel sides at FW_SEG (was seg(lod, 18): 18 / 9 sides, and 6 for the lod2 stack), shaded
+    # smooth (SMOOTH_DEG_OF). The background layer draws from lod1 up (world.ts updateCulling), so lod1 is the level
+    # R004, W06 and W08 see; lod0 is the bake's source and the offline renders'.
+    nw = FW_SEG[lod]
     for z in (0.9, 3.0, 5.0):
         mb.box(-L, L, -D, D, z, z + 0.1, RAW)
         for k in range(4):
             x = -L + 0.85 + k * 1.75
             if lod == 2:
-                vcyl(mb, x, 0, z + 0.1, z + 0.1 + 6 * 0.21, r, 6, FW_MAT)
+                vcyl(mb, x, 0, z + 0.1, z + 0.1 + 6 * 0.21, r, FW_SEG[2], FW_MAT)
                 continue
             for j in range(6):
                 z0 = z + 0.1 + j * 0.21
                 vcyl(mb, x + (0.03 if j % 2 else -0.02), 0, z0, z0 + 0.19, r, nw, FW_MAT)
                 if lod == 0 and j == 5:
-                    vcyl(mb, x, 0, z0 + 0.19, z0 + 0.27, 0.2, 10, FW_MAT)   # hub on top
+                    vcyl(mb, x, 0, z0 + 0.19, z0 + 0.27, 0.2, FW_HUB_SEG[0], FW_MAT)   # hub on top
     return mb
 
 
@@ -2005,9 +2017,9 @@ def flywheel_stock(lod):
     FW_MAT = "mat.cast_iron_machined"
     mb = MB()
     r = FW_OD_IN / 24.0
-    vcyl(mb, 0.0, 0.0, 0.0, 0.19, r, seg(lod, 18), FW_MAT)
+    vcyl(mb, 0.0, 0.0, 0.0, 0.19, r, FW_SEG[lod], FW_MAT)   # mach-wheels: FW_SEG, shaded smooth (was 18 / 9 / 4 sides)
     if lod < 2:
-        vcyl(mb, 0.0, 0.0, 0.19, 0.27, 0.2, 10 if lod == 0 else 6, FW_MAT)   # hub boss on top
+        vcyl(mb, 0.0, 0.0, 0.19, 0.27, 0.2, FW_HUB_SEG[lod], FW_MAT)   # hub boss on top (was 10 / 6 sides)
     return mb
 
 
@@ -2361,9 +2373,9 @@ def main():
                 # a workpiece beyond 45 m is a few pixels: one material, one draw call at that level
                 mb.f = [(idx, WIP_FAR_MAT.get(aid, CI_RAW)) for idx, _m in mb.f]
             ob = BE.to_object(mb, f"{aid}_lod{lod}", mats)
-            if aid in SMOOTH:
+            if aid in SMOOTH or aid in SMOOTH_DEG_OF:
                 ob.data.shade_smooth()
-                ob.data.set_sharp_from_angle(angle=math.radians(SMOOTH_DEG))
+                ob.data.set_sharp_from_angle(angle=math.radians(SMOOTH_DEG_OF.get(aid, SMOOTH_DEG)))
             ob.parent = root
             ob["lod"] = lod
             tris.append(sum(len(p.vertices) - 2 for p in ob.data.polygons))

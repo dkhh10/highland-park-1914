@@ -1846,6 +1846,27 @@ W3). Wheel diameter 14.63 in (S311, D023). Code: `world/src/stackVary.ts` (`STAC
 
 Confidence for all: low.
 
+## Added by machinery pass mach-wheels (2026-12-19): round wheel outlines on the section 4 racks
+
+No new source and no new dimension. D190 queued two faults of the flywheel stacks on `bg.flywheel_racks.01`
+and `.02` (R004, W06, W08): the wheels read as octagons, and the baked shadows keep the old regular layout.
+The wheel diameter stays 14.63 in (S311, D023); the stack sizes stay the estimates of `rack_flywheel`.
+The values below are **modelling choices** (tessellation and shading), not facts about the plant; they are
+marked `estimate` with their reasoning so that the rule "every value has an id" holds.
+
+- **Sides per wheel (`build_background.py FW_SEG`): 24 at lod0, 16 at lod1, 8 at lod2** (were 18, 9 and
+  6 on the rack, 18, 9 and 4 on `prop.bg.flywheel_stock`); hub boss 12 / 8 (were 10 / 6). Estimate: the
+  background layer is drawn from lod1 up (`world/src/world.ts` `updateCulling`), so lod1 (to 45 m on the
+  high tier) is the level these views see. At the nearest view (W08, about 5.5 m, 60 deg over 3840 px) a
+  wheel is about 225 px across; 16 sides leave the outline at most r(1 - cos 11.25 deg), about 2 px, off
+  the circle, against about 7 px with 9 sides. lod0 is the bake's and the offline renders' source.
+- **Smooth shading under 50 deg (`SMOOTH_DEG_OF`)** for `prop.bg.rack_flywheel` and
+  `prop.bg.flywheel_stock`: the sides of a 16- or 8-sided wheel (22.5 or 45 deg apart) shade as one
+  surface, the 90 deg rims and box edges stay hard. Estimate (shading rule, as `SMOOTH_DEG` 40 for the
+  turned bench parts, machinery pass 5b).
+
+Confidence for both: high as geometry, not a historical claim.
+
 ## Floor mask and floor grime estimates (light pass 40, 2026-12-18; D189)
 
 No held source covers the values below; each is an `estimate` by reasoning, recorded in

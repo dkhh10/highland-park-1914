@@ -13947,20 +13947,20 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.183,
+          -0.186,
           0,
           -0.186
         ],
         "max": [
-          0.183,
+          0.186,
           0.082,
           0.186
         ]
       },
       "triangles": [
-        104,
-        52,
-        12
+        136,
+        88,
+        28
       ],
       "textures": [],
       "state": "B",
@@ -13981,27 +13981,27 @@
         "mat.cast_iron_machined"
       ],
       "footprint_ft": [
-        -0.6,
-        0.6,
+        -0.61,
+        0.61,
         -0.61,
         0.61
       ],
       "height_ft": 0.27,
-      "bytes": 11704,
-      "notes": "State B. Machinery pass mach-stacks (QA round 18: the stacks of finished flywheels on the two racks of section 4 all the same height and alignment, R004, W06, W08): one loose finished flywheel, 14.63 in (S311, D023), 0.19 ft high as in prop.bg.rack_flywheel's stacks, the line's flywheel material, a hub boss on top. world/layout/background_se.json places 0 to 3 on each of the racks' 24 stacks of six (six to nine per stack and shelf; R004, S001 p.110 lower: stacks of pale round parts, six to seven high, irregular in height and lean; check4_target_plate.md W3), each turned, offset and leaning as world/src/stackVary.ts seeds them per stack and wheel; the runtime adds a small tilt and a per-wheel tone. Counts, offsets, tilt and tone are estimates. Replaces prop.bg.rack_flywheel_fill. Carries no simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "bytes": 12472,
+      "notes": "State B. Machinery pass mach-stacks (QA round 18: the stacks of finished flywheels on the two racks of section 4 all the same height and alignment, R004, W06, W08): one loose finished flywheel, 14.63 in (S311, D023), 0.19 ft high as in prop.bg.rack_flywheel's stacks, the line's flywheel material, a hub boss on top. world/layout/background_se.json places 0 to 3 on each of the racks' 24 stacks of six (six to nine per stack and shelf; R004, S001 p.110 lower: stacks of pale round parts, six to seven high, irregular in height and lean; check4_target_plate.md W3), each turned, offset and leaning as world/src/stackVary.ts seeds them per stack and wheel; the runtime adds a small tilt and a per-wheel tone. Counts, offsets, tilt and tone are estimates. Replaces prop.bg.rack_flywheel_fill. Machinery pass mach-wheels: 24 / 16 / 8 sides at lod0 / lod1 / lod2, hub 12 / 8, shaded smooth under 50 deg. Carries no simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 4,
-        "texelsPerMetre": 50.25,
-        "uvCoverage": 0.1916,
+        "texelsPerMetre": 50.29,
+        "uvCoverage": 0.1935,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
-        "signedVolume_ft3": 0.227,
+        "signedVolume_ft3": 0.229,
         "pass": true
       },
-      "lodNote": "lod2 is 12 % of lod0 (12 of 104): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 21 % of lod0 (28 of 136): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.line_pipe_27",
@@ -14214,9 +14214,9 @@
         ]
       },
       "triangles": [
-        5532,
-        2460,
-        348
+        7356,
+        4476,
+        444
       ],
       "textures": [],
       "state": "B",
@@ -14243,18 +14243,18 @@
         0.875
       ],
       "height_ft": 6.75,
-      "bytes": 238192,
-      "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø14.63 in (S311, D023). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "bytes": 306916,
+      "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø14.63 in (S311, D023). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Machinery pass mach-wheels: wheels with 24 / 16 / 8 sides at lod0 / lod1 / lod2 (lod1 is the level the background layer draws to 45 m), shaded smooth under 50 deg; sides per level are a modelling choice, not a source value. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 1512,
-        "texelsPerMetre": 14.19,
-        "uvCoverage": 0.3619,
+        "islands": 1484,
+        "texelsPerMetre": 12.39,
+        "uvCoverage": 0.2775,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
-        "signedVolume_ft3": 19.997,
+        "signedVolume_ft3": 20.14,
         "pass": true
       }
     },
