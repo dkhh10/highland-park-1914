@@ -2200,6 +2200,41 @@ factory source.
   the speck; it is not fitted to a plate grey or ratio (D082), and changes at most 0.2 % of the pixels of any of the ten
   views (`docs/research/crowd_r34.md` section 8).
 
+## Added by historian (piston-and-rod bench count, 2026-12-19; D198)
+
+Report: `docs/research/piston_bench_count.md`. No new source id. These are additions to S001, S120 and S106.
+Scored plates R001-R004, R108 and R110-R112 were not used as evidence.
+
+- **S001 addition (pp.104-110, leaves 127-133, page images read 2026-12-19).**
+  - Bench count. p.106: old style "14 men to each bench, 2 benches, 28 men in all". p.105: "now 14 men
+    assemble 4,000 pistons and connecting-rods in one 8-hour day, instead of the 28 men employed to do exactly
+    the same work less than two months ago". p.108: "the 28 men on the piston-and-rod-assembling job".
+  - Crew. p.108: new style "3 men on each side of bench and inspector at one end of bench".
+  - Bench and vises. p.104 drawing (not a scored plate): bench 14 x 4 ft; 3 vises on each long side, opposite,
+    at 18 in, 6 ft 6 in and 11 ft 6 in from the bench end under the slide's high end; a 7th vise and the inspector's block at the
+    other end; the slide overhangs the high end by 18 in and stands 18 in high there.
+  - Dating. p.106: the foreman's stop-watch study found "4 hours out of the 9-hour day" spent walking.
+  - Correction. p.109: the best record reads **2,600** on the page image ("3,600" in the OCR and in
+    `mach_detail.md`).
+  - Good for: 2 benches for the whole job in both states; 14 men per bench in the old style and 7 in the new
+    (6 assemblers and 1 inspector); man places at the bench (new style).
+  - Rights: PD. Confidence: high (text); medium for applying the old style to Sept 1913.
+- **S001 addition (p.117, leaf 140, OCR only).** The motor passage of the same chapter is dated "now, May 8,
+  1914". Good for: dating "within the last two months" on p.105 (conflict P1). Rights: PD. Confidence: medium
+  (OCR).
+- **S001 addition (p.120 upper, leaf 143, photograph R114, non-scored; 300-dpi crop of the page image).** A
+  shelf rack beside the motor-assembling line at operations 44-47 holds piston-and-rod assemblies standing on
+  their crowns, rods up. Good for: finished assemblies stocked at the motor line (spring 1914); it gives no
+  bench position. Rights: PD-ship (photo index). Confidence: medium (identification).
+- **S120 addition (ch. V, Project Gutenberg #7213 plain text, read 2026-12-19).** "There were two benches and
+  twenty-eight men in all"; "They cut down the squad from twenty-eight to fourteen men"; "Now seven men turn
+  out twenty-six hundred assemblies in eight hours." Good for: corroboration of the bench count, the crew and
+  the 2,600 reading. The wording follows S001, so it is not independent. Rights: PD (US, 1922). Confidence:
+  high for the wording, low as independent evidence.
+- **S106 note (July 1914 headnote p.507, HathiTrust OCR, from `docs/research/periodicals.md`).** "In the
+  piston and rod assembly 14 men are doing more and better work than 28 men did a few months ago." Good for:
+  the 14 men being the whole job; dating (conflict P1). Rights: PD. Confidence: medium (OCR, not re-read).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
