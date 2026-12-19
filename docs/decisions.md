@@ -8570,3 +8570,52 @@ control.
 Checks on main: tsc 0; vitest 1086 passed, 6 skipped; check 1 82.4,
 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
 Snapshot 96.
+
+## D201: fe-crowd and light 44 grime merged; the WebGL2 darkening was main's own (2026-12-19)
+
+Main b524b541 = cc72f3ca + `fe-crowd-gl2` (fe-crowd + the fix a8f50458)
++ `light-pass44`.
+
+**The WebGL2 fault (D200 ruling 3) was not fe-crowd's**
+(`renders/dev/fe/crowd_gl2/README.md`):
+- On WebGL2 the exposure-key readback ran every 256th frame (D171 1b),
+  also in frozen stills. A still could take its key from a frame
+  captured before loading finished. That frame has a different 99th
+  percentile, so the print fit shifts the whole tone.
+- Main against main on WebGL2 scattered by the same signature (R110 mean
+  9.8, max 39).
+- Fix: frozen renders read the key every 8th frame on WebGL2 as on
+  WebGPU. The live view keeps 256, so live frame time is unchanged. Key
+  samples must also be finite (an Inf guard; robustness only, no effect
+  measured).
+- After the fix, WebGL2 repeat runs are identical, and branch against
+  main + fix is pixel-identical on all eight plates in both backends.
+- **Consequence:** WebGL2 plate comparisons made before this commit can
+  carry this scatter. WebGPU comparisons (all D137 pair checks and QA
+  plates) are not affected.
+
+**What merged:**
+- **fe-crowd:** far men skip skinning and lookups for unworn garment
+  pieces, and the bone texture is RGBA16F (bit-identical values; GPU
+  memory 38 → 19 MB). Frame gain within noise; far men cost only about
+  0.55 ms, near men about 3.6 ms.
+- **Light 44 grime flattening** (`est-grime-flatten-44`, estimate): a
+  dirt film pulls oily boards toward the mean board tone, with a clamp so
+  seams stay dark. W03 board contrast −12 %.
+- **Light 44 prototype:** offline only; the runtime keeps a diag-only
+  uniform pair.
+
+**D171:** join-45 (fe-crowd + grime on 7f7714fe), gate 5.0. J − M −0.18
+fwd / −0.33 rev; controls −0.04 / −0.27. Level with the control. The
+WebGL2 fix touches only frozen stills.
+
+**D137:** eight pairs of b524b541 against cc72f3ca opened; mean
+differences 0.04–0.25 grey levels; no visible change.
+
+Checks on main: tsc 0; vitest 1087 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
+Snapshot 97.
+
+**Next for frame time:** the near men's cost split (fe-near, branch
+kept; worktree agent-a6b7aa06089b6ec80). Its triangle reorder waits for
+a timing window.
