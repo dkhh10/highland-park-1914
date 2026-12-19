@@ -15,7 +15,7 @@ import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadLibrary } from "../src/materials/library";
+import { grimeFlattenBound, grimeFlattenK, loadLibrary } from "../src/materials/library";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const arg = (k: string, d?: string) => {
@@ -143,6 +143,15 @@ async function main() {
       soak = sstep(SK.from, SK.to, oil + (0.5 * snAlong + 0.5 * litN - 0.5) * SK.rag);
       const c = soak * SK.cover;
       const fr = (r * SK.flatten[0] * SK.wet) / Math.max(t0[0], 1e-3), fg = (g * SK.flatten[1] * SK.wet) / Math.max(t0[1], 1e-3), fb = (b * SK.flatten[2] * SK.wet) / Math.max(t0[2], 1e-3);
+      if (FT_?.grimeFlatten) {
+        // light pass 44 (lit.ts, library.ts GrimeFlatten): dirt film below the soak, texture -> its mean by 1 - exp(-k oil)
+        const gc = 1 - Math.exp(-grimeFlattenK(SK) * oil);
+        const q = grimeFlattenBound(LOADED.slots.get(slot)?.params ?? {});
+        const cl = (x: number, k: number) => Math.min(Math.max(x, 1 / q[k]), q[k]);
+        r *= 1 + (cl(SK.flatten[0] / Math.max(t0[0], 1e-3), 0) - 1) * gc;
+        g *= 1 + (cl(SK.flatten[1] / Math.max(t0[1], 1e-3), 1) - 1) * gc;
+        b *= 1 + (cl(SK.flatten[2] / Math.max(t0[2], 1e-3), 2) - 1) * gc;
+      }
       r += (fr - r) * c; g += (fg - g) * c; b += (fb - b) * c;
     }
     void stainT;

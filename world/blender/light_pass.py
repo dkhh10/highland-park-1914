@@ -91,7 +91,9 @@ ARG_PROBE_SPP = int(ARGS[ARGS.index("--probe-samples") + 1]) if "--probe-samples
 ARG_INST_SPP = int(ARGS[ARGS.index("--inst-spp") + 1]) if "--inst-spp" in ARGS else None
 # light pass 35e: diagnosis only, the diffuse samples of a floor / floorline@<state> part (texel-noise study)
 ARG_FLOOR_SPP = int(ARGS[ARGS.index("--floor-spp") + 1]) if "--floor-spp" in ARGS else None
-assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE or PROBE_STATE in ("A", "B") or FLOORLINE_STATE in ("A", "B"), f"unknown bake part {PART}"
+# light pass 44: floorvis, the floor's reflection-visibility channel of both states (bake_floor_vis; BVH ray casts, not a
+# Cycles bake), packed by light_finalize.py under the floor-line atlas
+assert PART is None or PART in BAKE_PARTS + ("instenc", "floorvis") or INST_STATE or PROBE_STATE in ("A", "B") or FLOORLINE_STATE in ("A", "B"), f"unknown bake part {PART}"
 FT = 0.3048
 
 LIB = json.load(open(os.path.join(ROOT, "world/materials/library.json")))
@@ -890,6 +892,29 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
             dvd = nb.n("ShaderNodeVectorMath", operation="DIVIDE")
             nb.link(nb.mixrgb("MULTIPLY", 1.0, col, tuple(c_ * sk["wet"] for c_ in sk["flatten"])), dvd.inputs[0])
             nb.link(t0.outputs[0], dvd.inputs[1])
+            if ftm.get("grimeFlatten"):
+                # light pass 44 (D197, library.ts GrimeFlatten, lit.ts): below the soak a dirt film covers a share
+                # 1 - exp(-k oil), k = -ln(1 - cover) / to, and evens the board tone (texture -> mean, no wet factor);
+                # the soak's flat (dvd) is taken from the colour before it
+                gk = -math.log(1 - sk["cover"]) / sk["to"]
+                gc = nb.math("SUBTRACT", 1.0, nb.math("EXPONENT", nb.math("MULTIPLY", oil_s, -gk)))
+                # the correction mean / texture, bounded by the board palette's tone ratio (library.ts grimeFlattenBound)
+                pc = SLOTS[slot_id].get("params", {}).get("colors") or []
+                if len(pc) >= 2:
+                    la_, lb_ = srgb_to_lin(pc[0]), srgb_to_lin(pc[1])
+                    qb = tuple(math.sqrt(max(x, y) / max(min(x, y), 1e-6)) for x, y in zip(la_, lb_))
+                else:
+                    qb = (1.0, 1.0, 1.0)
+                rg = nb.n("ShaderNodeVectorMath", operation="DIVIDE")
+                rg.inputs[0].default_value = tuple(sk["flatten"])
+                nb.link(t0.outputs[0], rg.inputs[1])
+                rlo = nb.n("ShaderNodeVectorMath", operation="MAXIMUM")
+                nb.link(rg.outputs[0], rlo.inputs[0])
+                rlo.inputs[1].default_value = tuple(1 / v for v in qb)
+                rhi = nb.n("ShaderNodeVectorMath", operation="MINIMUM")
+                nb.link(rlo.outputs[0], rhi.inputs[0])
+                rhi.inputs[1].default_value = qb
+                col = nb.mixrgb("MIX", gc, col, nb.mixrgb("MULTIPLY", 1.0, col, rhi.outputs[0]))
             col = nb.mixrgb("MIX", nb.math("MULTIPLY", soak, sk["cover"]), col, dvd.outputs[0])
             wet = nb.math("MULTIPLY_ADD", st_wet, sk["wetRoughness"], sk["roughnessAdd"]) if st_wet is not None else sk["roughnessAdd"]
             rough = nb.math("MULTIPLY_ADD", soak, wet, rough)
@@ -2828,6 +2853,251 @@ def bake_floor_line(st, scene_objs, lines, dress, tagged):
     return {name: a}, rec
 
 
+def floorvis_state_visible(st, lines, dress, tagged):
+    """Light pass 44: the scene of floorline@<st> (bake_floor_line): the state's line, its dressing and its tagged env
+    instances visible, every other state's hidden, every static as in the floor part."""
+    for c in list(lines.values()) + list(dress.values()) + list(tagged.values()):
+        c.hide_render = True
+    for tg, c in dress.items():
+        c.hide_render = tg not in ("AB", st)
+    lines[st].hide_render = False
+    if st in tagged:
+        tagged[st].hide_render = False
+
+
+def floorvis_occluders(st, lines, dress, tagged):
+    """Light pass 44: the objects the floor's reflection visibility is traced against: the state's magneto line, its
+    state-tagged env instances and its state-tagged dressing (design light_pass43.md 3.3). The statics (shell, columns,
+    AB instances and dressing, background) are left out: the coarse probes, whose SH the floor's specular reads, were
+    baked with them (they hold their occlusion at the probe scale); the state's own hardware is in no probe the floor
+    reads."""
+    objs = set(lines[st].all_objects)
+    if st in dress:
+        objs |= set(dress[st].all_objects)
+    if st in tagged:
+        objs |= set(tagged[st].all_objects)
+    return objs
+
+
+def floorvis_bvh(box_m, exclude=(), only=None):
+    """Light pass 44: a mathutils BVH of every render-visible mesh triangle with a vertex inside box_m
+    ((x0, y0, z0), (x1, y1, z1), world metres), only of the objects in `only` when given. Evaluated meshes (modifiers
+    applied), world space; meshes shared by several objects are triangulated once. Returns (bvh, triangle count,
+    per-triangle luminance albedo or nan)."""
+    from mathutils.bvhtree import BVHTree
+    (x0, y0, z0), (x1, y1, z1) = box_m
+    dg = bpy.context.evaluated_depsgraph_get()
+    cache = {}
+    V, T, A = [], [], []
+    nv = 0
+    for o in render_visible_objects():
+        if o in exclude or o.name.startswith("haze") or (only is not None and o not in only):
+            continue
+        bb = np.array([o.matrix_world @ Vector(c) for c in o.bound_box])
+        if bb[:, 0].max() < x0 or bb[:, 0].min() > x1 or bb[:, 1].max() < y0 or bb[:, 1].min() > y1 or bb[:, 2].min() > z1 or bb[:, 2].max() < z0:
+            continue
+        key = o.data.name if not o.modifiers else None
+        if key is None or key not in cache:
+            oe = o.evaluated_get(dg)
+            me = oe.to_mesh()
+            me.calc_loop_triangles()
+            co = np.empty(len(me.vertices) * 3, np.float32)
+            me.vertices.foreach_get("co", co)
+            tri = np.empty(len(me.loop_triangles) * 3, np.int32)
+            me.loop_triangles.foreach_get("vertices", tri)
+            mi = np.empty(len(me.loop_triangles), np.int32)
+            me.loop_triangles.foreach_get("material_index", mi)
+            alb = []
+            for ms in oe.material_slots:
+                m_ = ms.material
+                sl = SLOTS.get(base_name(m_.name)) if m_ else None
+                alb.append(float(sl["meanY"]) if sl and isinstance(sl.get("meanY"), (int, float)) else float("nan"))
+            alb = np.array(alb or [float("nan")], np.float32)
+            ent = (co.reshape(-1, 3), tri.reshape(-1, 3), alb[np.clip(mi, 0, len(alb) - 1)])
+            oe.to_mesh_clear()
+            if key is not None:
+                cache[key] = ent
+        else:
+            ent = cache[key]
+        co, tri, alb = ent
+        if not len(tri):
+            continue
+        M = np.array(o.matrix_world, np.float64)
+        w = co @ M[:3, :3].T + M[:3, 3]
+        tw = w[tri]
+        keep = ((tw[..., 0] >= x0) & (tw[..., 0] <= x1) & (tw[..., 1] >= y0) & (tw[..., 1] <= y1) & (tw[..., 2] >= z0) & (tw[..., 2] <= z1)).any(1)
+        if not keep.any():
+            continue
+        used, inv = np.unique(tri[keep].ravel(), return_inverse=True)
+        V.append(w[used])
+        T.append(inv.reshape(-1, 3) + nv)
+        A.append(alb[keep])
+        nv += len(used)
+    Vs = np.concatenate(V) if V else np.zeros((0, 3))
+    Ts = np.concatenate(T) if T else np.zeros((0, 3), np.int64)
+    bvh = BVHTree.FromPolygons([tuple(v) for v in Vs.tolist()], [tuple(t) for t in Ts.tolist()], all_triangles=True)
+    return bvh, len(Ts), (np.concatenate(A) if A else np.zeros(0, np.float32))
+
+
+def floorvis_lobe(nv, phi, alpha, u1, u2):
+    """Light pass 44: reflected directions of the floor's GGX lobe (normal +Z) for a view of N.V nv whose mirror
+    direction has plan azimuth phi (arrays, broadcast), by Heitz 2018 visible-normal sampling with uniforms u1, u2.
+    Returns (L, weight): L (..., 3) and Smith G1(L) (the visible-normal estimator's weight, Fresnel left out; 0 where L
+    goes below the floor)."""
+    s = np.sqrt(np.maximum(1 - nv * nv, 0))
+    Ve = np.stack(np.broadcast_arrays(-s * np.cos(phi), -s * np.sin(phi), nv + 0 * phi), -1)
+    Vh = Ve * np.array([alpha, alpha, 1.0])
+    Vh /= np.linalg.norm(Vh, axis=-1, keepdims=True)
+    lsq = Vh[..., 0] ** 2 + Vh[..., 1] ** 2
+    T1 = np.where(lsq[..., None] > 0, np.stack([-Vh[..., 1], Vh[..., 0], 0 * lsq], -1) / np.sqrt(np.maximum(lsq, 1e-30))[..., None], np.array([1.0, 0, 0]))
+    T2 = np.cross(Vh, T1)
+    r, ph = np.sqrt(u1), 2 * np.pi * u2
+    t1, t2 = r * np.cos(ph), r * np.sin(ph)
+    sv = 0.5 * (1 + Vh[..., 2])
+    t2 = (1 - sv) * np.sqrt(np.maximum(1 - t1 * t1, 0)) + sv * t2
+    Nh = t1[..., None] * T1 + t2[..., None] * T2 + np.sqrt(np.maximum(1 - t1 * t1 - t2 * t2, 0))[..., None] * Vh
+    Ne = np.stack([alpha * Nh[..., 0], alpha * Nh[..., 1], np.maximum(Nh[..., 2], 0)], -1)
+    Ne /= np.maximum(np.linalg.norm(Ne, axis=-1, keepdims=True), 1e-12)
+    L = 2 * np.sum(Ve * Ne, -1, keepdims=True) * Ne - Ve
+    nl = L[..., 2]
+    a2 = alpha * alpha
+    g1 = np.where(nl > 1e-4, 2 * nl / (nl + np.sqrt(a2 + (1 - a2) * nl * nl)), 0.0)
+    return L, g1
+
+
+FLOORVIS_HITALB = [0.0, 0]     # light pass 44: sum and count of the luminance albedo of hit triangles (floorvis_cast)
+
+
+def floorvis_cast(bvh, origins, dirs, reaches, alb=None):
+    """Light pass 44: hit flags of rays origins[i] + t dirs[i, k] (t <= reach) for each reach in `reaches` (sorted
+    ascending): bool (n, K, len(reaches)). Origins with no geometry within the largest reach skip their rays
+    (BVH find_nearest). alb (per-triangle albedo) adds the hit triangles' albedo within the first reach to FLOORVIS_HITALB."""
+    rmax = float(reaches[-1])
+    n, K = dirs.shape[:2]
+    hit = np.zeros((n, K, len(reaches)), bool)
+    rr = np.asarray(reaches, np.float64)
+    for i in range(n):
+        o = Vector(origins[i])
+        if bvh.find_nearest(o, rmax)[0] is None:
+            continue
+        di = dirs[i]
+        for k in range(K):
+            d = di[k]
+            if d[2] <= 0:
+                continue
+            loc, _n, ix, dist = bvh.ray_cast(o, Vector(d), rmax)
+            if loc is not None:
+                hit[i, k] = dist <= rr
+                if alb is not None and dist <= rr[0] and np.isfinite(alb[ix]):
+                    FLOORVIS_HITALB[0] += float(alb[ix])
+                    FLOORVIS_HITALB[1] += 1
+    return hit
+
+
+def floorvis_sets(fv, nsets=16, seed=44):
+    """Light pass 44: the lobe sample sets of bakeSettings.atlases.floorLineVis: per set a rotation of the azimuths
+    and a Cranley-Patterson shift of the lobe's uniforms. Returns {band: (L (S, A, n, k, 3), w (S, A, n, k), phi (S, A))}."""
+    rng = np.random.default_rng(seed)
+    A, K = fv["azimuths"], fv["lobeSamples"]
+    alpha = fv["roughness"] ** 2
+    base1 = (np.arange(K) + 0.5) / K
+    base2 = ((np.arange(K) * 0.6180339887498949) % 1.0)
+    rot = rng.random(nsets) * 2 * np.pi / A
+    sh1, sh2 = rng.random(nsets), rng.random(nsets)
+    out = {}
+    for band, b in fv["bands"].items():
+        nvs = np.array(b["nvSamples"], np.float64)
+        phi = rot[:, None] + 2 * np.pi * np.arange(A)[None, :] / A                       # (S, A)
+        u1 = (base1[None, :] + sh1[:, None]) % 1.0                                       # (S, K)
+        u2 = (base2[None, :] + sh2[:, None]) % 1.0
+        L, w = floorvis_lobe(nvs[None, None, :, None], phi[:, :, None, None], alpha, u1[:, None, None, :], u2[:, None, None, :])
+        out[band] = (L, w, phi)
+    return out
+
+
+def floorvis_reduce(hit, w, phi):
+    """Light pass 44: visible share per azimuth (hit (n, A, m, k) over lobe weights w (n, A, m, k)), then c0 and the
+    first azimuthal harmonic: V(phi) ~ c0 + c1x cos phi + c1y sin phi. Returns (c0, c1x, c1y), each (n,)."""
+    ws = np.maximum(w.sum((2, 3)), 1e-12)
+    Va = ((~hit) * w).sum((2, 3)) / ws                                                    # (n, A)
+    A = Va.shape[1]
+    return Va.mean(1), 2 * (Va * np.cos(phi)).sum(1) / A, 2 * (Va * np.sin(phi)).sum(1) / A
+
+
+def floorvis_grid(bvh, fv, reaches, log_every=20, alb=None):
+    """Light pass 44: the channel over the rect's texel grid (rows from the rect's south edge, Y ascending).
+    Returns {reach index: {"low": (c0, c1x, c1y), "mid": (c0,)}} as (H, W) arrays."""
+    W, H = fv["px"]
+    X0, X1 = fv["X_ft"]
+    Y0, Y1 = fv["Y_ft"]
+    zh = fv["originHeight_m"]
+    sets = floorvis_sets(fv)
+    S = len(next(iter(sets.values()))[2])
+    res = {r: {"low": [np.zeros((H, W)) for _ in range(3)], "mid": [np.zeros((H, W)) for _ in range(3)]} for r in range(len(reaches))}
+    t0 = time.time()
+    for j in range(H):
+        Y = (Y0 + (Y1 - Y0) * (j + 0.5) / H) * FT
+        Xs = (X0 + (X1 - X0) * (np.arange(W) + 0.5) / W) * FT
+        sid = (np.arange(W) * 7 + j * 13) % S                                             # set per texel
+        org = np.stack([Xs, np.full(W, Y), np.full(W, zh)], -1)
+        for band in ("low", "mid"):
+            L, w, phi = sets[band]
+            Lt, wt, pt = L[sid], w[sid], phi[sid]                                         # (W, A, m, k, 3)
+            n, A, m, k = wt.shape
+            hit = floorvis_cast(bvh, org, Lt.reshape(n, A * m * k, 3), reaches, alb).reshape(n, A, m, k, len(reaches))
+            for r in range(len(reaches)):
+                c = floorvis_reduce(hit[..., r], wt, pt)
+                for q in range(3):
+                    res[r][band][q][j] = c[q]
+        if log_every and (j % log_every == 0 or j == H - 1):
+            log(f"floor vis row {j + 1}/{H}, {time.time() - t0:.0f} s")
+    return res
+
+
+def floorvis_encode(c):
+    """Light pass 44: RGBA8 tile from one reach's channel: R c0 low, G 0.5 + 0.5 c1x, B 0.5 + 0.5 c1y, A c0 mid."""
+    lo, mid = c["low"], c["mid"]
+    return np.stack([np.clip(lo[0], 0, 1), np.clip(0.5 + 0.5 * lo[1], 0, 1), np.clip(0.5 + 0.5 * lo[2], 0, 1), np.clip(mid[0], 0, 1)], -1)
+
+
+def bake_floor_vis(scene_objs, lines, dress, tagged):
+    """Light pass 44 (D195 c, D197; design light_pass43.md section 3): the floor's reflection-visibility channel per state
+    (bakeSettings.atlases.floorLineVis), BVH ray casts against the scene of floorline@<state>. Writes the lossless tile
+    build/light/shop_se.floorLineVis_<state>.png (RGBA8, rows north-up as the floor atlas) and the raw floats
+    build/light/floorvis_<state>.npz; light_finalize.py packs the tile under the floor-line atlas."""
+    fv = BS["atlases"]["floorLineVis"]
+    X0, X1 = fv["X_ft"]
+    Y0, Y1 = fv["Y_ft"]
+    R = fv["reach_m"]
+    box = ((X0 * FT - R, Y0 * FT - R, -0.05), (X1 * FT + R, Y1 * FT + R, R + 0.05))
+    out = {}
+    os.makedirs(SRC_LIGHT, exist_ok=True)
+    for st in fv["perState"]:
+        t = time.time()
+        floorvis_state_visible(st, lines, dress, tagged)
+        bvh, ntri, alb = floorvis_bvh(box, exclude={scene_objs["shell"]["floor"]}, only=floorvis_occluders(st, lines, dress, tagged))
+        log(f"floor vis {st}: BVH {ntri} triangles in {time.time() - t:.0f} s")
+        FLOORVIS_HITALB[:] = [0.0, 0]
+        res = floorvis_grid(bvh, fv, [R], alb=alb)
+        c = res[0]
+        np.savez(os.path.join(SRC_LIGHT, f"floorvis_{st}.npz"), c0_low=c["low"][0], c1x=c["low"][1], c1y=c["low"][2], c0_mid=c["mid"][0])
+        rgba = floorvis_encode(c)
+        q = np.round(rgba * 255) / 255
+        png = os.path.join(SRC_LIGHT, f"shop_se.floorLineVis_{st}.png")
+        save_np(q, png, "PNG", bottom_up=True)
+        out[st] = {"png": os.path.relpath(png, ROOT), "triangles": ntri, "bake_s": round(time.time() - t, 1),
+                   "meanLow": round(float(c["low"][0].mean()), 4), "meanMid": round(float(c["mid"][0].mean()), 4),
+                   "minLow": round(float(c["low"][0].min()), 4),
+                   "hitAlbedoMean": round(FLOORVIS_HITALB[0] / max(FLOORVIS_HITALB[1], 1), 4), "hitAlbedoRays": FLOORVIS_HITALB[1]}
+        log(f"floor vis {st}: {out[st]}")
+    for c in list(lines.values()) + list(dress.values()) + list(tagged.values()):
+        c.hide_render = True
+    for tg, c in dress.items():
+        c.hide_render = tg != "AB"
+    return {"px": fv["px"], "planar": {"X0_ft": X0, "Y0_ft": Y0, "W_ft": X1 - X0, "H_ft": Y1 - Y0}, "reach_m": R,
+            "roughness": fv["roughness"], "states": out}
+
+
 def meta_skeleton():
     return {"schema": "lightmap/0.1", "bake": LIGHT["bakes"][0], "generator": "world/blender/light_pass.py --bake-part <part> (one Blender process per part) + world/blender/light_finalize.py",
             "encoding": {"rgb": "stored = (L / range)^(1/2.2); L = outgoing radiance of a white Lambertian surface (E/pi) relative to overcast zenith radiance 1.0",
@@ -2960,6 +3230,8 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         frag["keyLight"] = key_light(probes)
     elif part == "lineao":
         frag["lineAO"] = bake_line_ao(lines, dress, tagged or {})
+    elif part == "floorvis":
+        frag["floorLineVis"] = bake_floor_vis(scene_objs, lines, dress or {}, tagged or {})
     elif FLOORLINE_STATE and part == f"floorline@{FLOORLINE_STATE}":
         frag["atlases"], frag["floorLine"] = bake_floor_line(FLOORLINE_STATE, scene_objs, lines, dress or {}, tagged or {})
     elif PROBE_STATE and part == f"probes@{PROBE_STATE}":
@@ -3612,7 +3884,7 @@ def main():
     bg = place_background(dress, own_mesh=(PART == "bg"))
     log_mem("background placed")
     mask = floor_mask(inst) if PART == "floor" else FLOOR_MASK_META
-    if PART is None or PART == "lineao":
+    if PART is None or PART in ("lineao", "floorvis"):
         lines = {"A": G["place_line"]("A"), "B": G["place_line"]("B")}
         lines["A"].hide_render = True
         lines["B"].hide_render = True
