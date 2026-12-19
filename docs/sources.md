@@ -2050,6 +2050,32 @@ factory source.
   surroundings"; main light "as high up as possible", about 45 degrees; a large room or hall: two
   lamps, the lesser opposite "for the purpose of lightening shadows". No dose rule. Confidence: high.
 
+## Added by crowd r34 (2026-12-19): shirt tones of working men; boot and hem shape
+
+- **S001 / S147 / S107 addition (upper garments and shirt tones of working men, whole photographs, historian r34,
+  for D194 ruling 3).** Method: by eye on the repository JPGs and S001 page renders (115 dpi), every man with a
+  legible torso on working floors; offices, women's departments and exteriors left out; no man matched to any view.
+  - S001, non-scored plates of the State B era (64 photographs, 213 men, 144 with a legible garment): shirt sleeves
+    81, waistcoat over shirt 12, jacket or coat 40, overalls 9, light long coat 2. Printed shirt tone of the 81
+    shirt-sleeved men: near-white 6 (7 %), light 51 (63 %), mid 6 (7 %), dark 18 (22 %). Upper garment printing
+    near-white or light: 72 of 144 (60 with waistcoats counted dark). Aprons: 37 of the 107 men whose apron status
+    is readable (light long 15, mid long 8, dark long 11, waist 3).
+  - S147 (Ford Factory Facts, 1915-16, after State B; 4 photographs, 9 legible): 7 shirts, 4 near-white. It prints
+    lighter than S001: the same negatives (R011 = R086, R016 = R087) read one tone class apart.
+  - The eight scored plates (R001, R002-R004, R108, R110-R112; 35 legible): shirt sleeves 20, waistcoat 3, jacket 12;
+    shirt tone 3 / 13 / 2 / 2. Reported apart; the crowd's palette is checked against the non-scored count.
+  - State A outside the scored plates: none; at the A/B boundary (S001 leaves 26 and 104, LoC print 197) 5 of 6
+    legible men wear jackets.
+  - A light-printing shirt may be blue cloth (orthochromatic plate). Confidence: garment class medium, tone class
+    low-medium (one class depends on print and reproduction), State A low. 22 of 43 contact sheets of S001 were
+    sampled, not all read. Used by `world/blender/char_style.py` SHIRT_LIGHT (crowd r34): weights `estimate`, chosen
+    on the realised shares of all 141 men per state (docs/research/crowd_r34.md).
+- **Boot and trouser hem (crowd r34, `estimate`).** No ledger source prints boot or trouser dimensions. Shape values
+  in `world/blender/char_boots.py` (sole and welt line 11 mm, heel and sole 30 mm, welt ledge 5 mm, shank lift 16 mm,
+  lacing gap 14 mm wide, shaft 55 mm over the ankle joint) and the trouser hem at ankle + 0.012 H
+  (0.012 H, `char_garments.HEM_OVER_ANKLE_H`) are estimates of a laced, welted ankle work boot with a heel of about 1 in, worn
+  under trousers that break on it; looked at, reference only: R001, R003, R053, R054.
+
 ## Added by historian (headwear and working posture count, 2026-12-19; QA round 19, D194)
 
 - **S001 / S147 addition (headwear, cap set, working posture and sleeves of working men, whole
@@ -2077,6 +2103,66 @@ factory source.
     (`none` 0.62) were set from the scored plates (hist_r18 section 2); this count gives bare
     31-35 %. Logged for the chief architect in the research note, section 7.
   - Rights: S001 and S147 US public domain (recorded above); no image added to the repository.
+
+## Added by crowd r34 follow-up (2026-12-19; D196): headwear, posture, sleeves; audit of scored-plate crowd weights
+
+- **Headwear weights** (`world/blender/char_style.py` `HEADWEAR`, `HEADWEAR_BY_STATE`; D196 ruling 1): `cap_flat`
+  0.45, `cap_flat_low` 0.08, `cap_flat_back` 0.02, `cap_knit` 0.01, `hat_bowler` (soft felt hat) 0.09, `none` 0.35,
+  each about +-0.10. Source: S001 non-scored photographs, historian hist-caps count (section "Added by historian
+  (headwear and working posture count)" above; `docs/research/caps_posture_count.md` sections 3.1, 3.2, 6.1).
+  State B: sourced, confidence low-medium. **State A: `estimate`**, low: the State B shares, because no non-scored
+  photograph of 1913 with men exists. The pooled weights (no state known) take the same shares.
+- **Working posture by department** (`world/src/crowdPosture.ts` `POSTURE_BY_DEPARTMENT`; D196 ruling 2): upright /
+  shallow lean / deep lean, benches and sub-assembly 0.50 / 0.41 / 0.08, machine shop 0.68 / 0.30 / 0.02, chassis line
+  0.57 / 0.27 / 0.10. Source: the same count (`caps_posture_count.md` 3.3, 6.3), confidence low per value. Elbow on
+  bench, crouch, seated and in-pit have no clip and are folded in by renormalising. Applied as a rank over the
+  existing clip variants ordered by measured trunk lean (`world/tools/posture_lean.ts`,
+  `assets/char/char.worker.posture.json`, measured, no source needed). Department of each background group:
+  **estimate** (machine shop: machines, far_machines, far_hung_shafting, far_block_test; every other group and the
+  magneto line: benches and sub-assembly), by what the group's men do in `world/layout/background_se.json`.
+- **Sleeves** (`char_style.SLEEVES_DOWN`, p = 0.83; D196 ruling 3): rolled on 0.20 to 0.25 of the men in shirt
+  sleeves. Source: the same count (`caps_posture_count.md` 3.4, 6.4: 16 rolled of 73 read), confidence low. p is
+  derived: State B shirt-sleeved weight 0.66, overalls 0.05 stay rolled, 0.05 + 0.55 x (1 - p) = 0.22 x 0.66.
+  State A: the same p, **estimate**. Conflict noted: section 2 of the count reads "down (cuff at the wrist, or a
+  jacket)", so 22 % may be of all men whose arms read, not of men in shirt sleeves; D196 and section 6.4 say "of men
+  in shirt sleeves", which is what is applied.
+- **State A magneto rail height, checked (no change):** `sim/params/magneto_A.json` `magneto.A.line.height` = 27 in,
+  kind `derived`, S001 p.111 (leaf 134): 35 in correct height - 8 in shortfall ("built 8 inches lower than it should
+  have been"), confidence medium; the rig's `lineHeights.h27.rail_m` = 0.6858 m (27.0 in) reads that parameter, and
+  State B's `magneto.B.line.height` = 35 in (sourced, same page) gives h35 (0.889 m). Over every body, at-line clip and
+  variant v0 to v2 (`char.worker.posture.json`, 180 each), the h27 clips lean median 31.8 deg at the trunk (10th to
+  90th percentile 22 to 40; 105 of 180 over 30), the h35 clips median 16.8 deg (12.5 to 26.9; 3 under 10, 10 over
+  30): the stoop of S001 p.111 follows from the sourced height, as D196 ruling 4 asks.
+- **Audit (D196 ruling 5): crowd weights whose source is a scored plate (hist_r18 and earlier).** Re-sourced:
+  headwear (above), shirt tones (crowd r34 section above), and the State B posture variant mix of the line men
+  (the D015 pattern `world/layout/crowd_stagger.json` `lines`, read off R001 and R108, is no longer used in State B;
+  the department rule replaces it). The rest is marked here **"scored-plate derived, pending"**:
+  - `char_style.OUTFIT_WEIGHTS_BY_STATE["A"]` (crowd r07: R001, R108). No non-scored 1913 count exists.
+  - `char_style.OUTFIT_WEIGHTS_BY_STATE["B"]` (crowd r18, r32: R002, R003, R110, R111, R112; hist_r18 section 2,
+    flash_practice_r18 section 3). The non-scored r34 count above covers it in part (shirt sleeves 81 of 144 legible,
+    aprons 37 of 107); not applied in this step, which may change posture variant and headwear only.
+  - `char_style.OUTFITS[*].weight` (pooled, crowd pass 8, `PLATE_COUNT`) and `OUTFIT_RANGES_B` (hist_r18; its
+    bare_head, cap and hat entries are superseded by the headwear weights above).
+  - `char_style.PLATE_COUNT` (R001, R002, R003, R004, R108, R110, R111, R112) and `MOUSTACHE_P` 0.45 (R108, R001, R003
+    faces). No non-scored count of moustaches exists.
+  - `char_style.SKIN` tones (light pass 10 fitted the plate faces of R001 and R108; owned by lighting and materials).
+  - `workerVariant.ts` `COAT_TONE_MAX` (crowd r29: neighbouring coat greys on R001 and R108).
+  - `crowd_stagger.json` `postureRule.h27` (turn and set-back of the State A men, baked in the h27 clips; R001, R108
+    by eye) and the D015 `lines` patterns (still the documented State A-era rule, unused at runtime since this pass).
+  - Not plate-measured, listed for completeness: `workerVariant.ts` `CAP_SHAPE` slump and `SKIN_VARY`, `stanceVary.ts`
+    `STANCE_VARY` (crowd r31, r32: estimates prompted by the QA critique of R001 and R108; their ranges are not read
+    from the plates). The background men's placements cite photographs including scored plates (layout, not weights).
+
+## Added by crowd r34 follow-up 2 (2026-12-19): the cloth atlas normal under the flash
+
+- **`VIEW_KEEP` = 0.75** (`world/src/garmentDetail.ts` `viewClamp`, on the near men's cloth atlas normal): the atlas
+  may lower the facing ratio n.v to no less than 0.75 of the geometric normal's; below that the normal is lifted towards
+  the view vector. `estimate`, a shading rule with no historical source. Reason: a fold texel of the atlas tilted the
+  normal of a camera-facing shirt so far from the lens that the matched-view flash lit it with n.v near 0, a black speck
+  on the R111 near man's back (darkest pixel 24 against 124 for the plain shirt; 119 with the geometric normal). Values
+  tried: 0.5 left 69, a fixed floor n.v >= 0.3 left 32, 0.75 gives 113. Chosen as the smallest tried value that removes
+  the speck; it is not fitted to a plate grey or ratio (D082), and changes at most 0.2 % of the pixels of any of the ten
+  views (`docs/research/crowd_r34.md` section 8).
 
 ## Not yet consulted (would settle open questions)
 
