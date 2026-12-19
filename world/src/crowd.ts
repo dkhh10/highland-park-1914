@@ -22,7 +22,7 @@
 // stand-ins fade out, the stand-in taking exactly the pixels the real man does not.
 
 import * as THREE from "three/webgpu";
-import { attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, screenCoordinate, select, smoothstep, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+import { If, attribute, float, fract, int, ivec2, max, mix, normalLocal, normalView, output, positionLocal, screenCoordinate, select, smoothstep, sqrt, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
 // crowd r23 (D124 ruling 2): the eye's specular occluded by the lids (NearCrowdMaterial.setupSpecular)
 import { specularColor, specularColorBlended, specularF90 } from "three/tsl";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -783,39 +783,62 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     if (CROWD_DIAG) applyCrowdDiag(this);
   }
   override setupPosition(builder: Builder) {
-    // crowd r31: the man's cap shape, before skinning (bind space); the frame of the vertex's own piece
-    const pieceN = L.float(L.int(L.uv(1).y.add(0.5)));
-    const U = this.capU;
-    const pick = (k: "c" | "n" | "f" | "t") => L.select(pieceN.equal(U[0].piece), U[0][k], L.select(pieceN.equal(U[1].piece), U[1][k], U[2][k]));
-    const on = L.select(pieceN.equal(U[0].piece).or(pieceN.equal(U[1].piece)).or(pieceN.equal(U[2].piece)), L.float(1), L.float(0));
-    posL.assign(capDeform(posL, this.capNode, pick("c"), pick("n"), pick("f"), pick("t"), on, CAP_SHAPE.wsFarMin, this.shownNode));
-    const a = this.animNode;
-    const rA = L.int(a.x);
-    const rB = L.int(a.y);
-    const bl = a.z;
-    const si = L.attribute("skinIndex", "uvec4");
-    const sw = L.attribute("skinWeight", "vec4");
-    const p4 = L.vec4(posL, 1);
-    const bonesTex = this.bones;
-    const row = (j: N, k: number) => L.mix(L.textureLoad(bonesTex, L.ivec2(j.add(k), rA)), L.textureLoad(bonesTex, L.ivec2(j.add(k), rB)), bl);
-    let pos: N = L.vec3(0, 0, 0);
-    let nor: N = L.vec3(0, 0, 0);
-    const comps = ["x", "y", "z", "w"];
-    for (let i = 0; i < 4; i++) {
-      const j = L.int(si[comps[i]]).mul(3);
-      const w = sw[comps[i]];
-      const r0 = row(j, 0);
-      const r1 = row(j, 1);
-      const r2 = row(j, 2);
-      pos = pos.add(L.vec3(r0.dot(p4), r1.dot(p4), r2.dot(p4)).mul(w));
-      nor = nor.add(L.vec3(r0.xyz.dot(norL), r1.xyz.dot(norL), r2.xyz.dot(norL)).mul(w));
-    }
-    posL.assign(pos);
-    norL.assign(nor.normalize());
-    rehideSkinned();
+    // fe-crowd: a vertex of a piece the man does not wear (shown < 0.5) skips the cap shape and the skinning (24 bone
+    // texel loads) and goes to FAR_HIDDEN (see there). The far mesh carries every alternative garment and a man wears
+    // about half of its vertices. The worn pieces' vertices are skinned as before, apart from the zero-weight skip.
+    // positionLocal and normalLocal are first read here, in the outer scope: three initialises them from the vertex
+    // attributes where they are first read, and a first read inside the branch would re-initialise them after it.
+    posL.assign(posL);
+    norL.assign(norL);
+    If(this.shownNode.greaterThanEqual(0.5), () => {
+      // crowd r31: the man's cap shape, before skinning (bind space); the frame of the vertex's own piece
+      const pieceN = L.float(L.int(L.uv(1).y.add(0.5)));
+      const U = this.capU;
+      const pick = (k: "c" | "n" | "f" | "t") => L.select(pieceN.equal(U[0].piece), U[0][k], L.select(pieceN.equal(U[1].piece), U[1][k], U[2][k]));
+      const on = L.select(pieceN.equal(U[0].piece).or(pieceN.equal(U[1].piece)).or(pieceN.equal(U[2].piece)), L.float(1), L.float(0));
+      posL.assign(capDeform(posL, this.capNode, pick("c"), pick("n"), pick("f"), pick("t"), on, CAP_SHAPE.wsFarMin, this.shownNode));
+      const a = this.animNode;
+      const rA = L.int(a.x);
+      const rB = L.int(a.y);
+      const bl = a.z;
+      const si = L.attribute("skinIndex", "uvec4");
+      const sw = L.attribute("skinWeight", "vec4");
+      const p4 = L.vec4(posL, 1).toVar("farP4");
+      const n3 = norL.toVar("farN3");
+      const bonesTex = this.bones;
+      const row = (j: N, k: number) => L.mix(L.textureLoad(bonesTex, L.ivec2(j.add(k), rA)), L.textureLoad(bonesTex, L.ivec2(j.add(k), rB)), bl);
+      const pos = L.vec3(0, 0, 0).toVar("farPos");
+      const nor = L.vec3(0, 0, 0).toVar("farNor");
+      const comps = ["x", "y", "z", "w"];
+      const bone = (i: number) => {
+        const j = L.int(si[comps[i]]).mul(3);
+        const w = sw[comps[i]];
+        const r0 = row(j, 0);
+        const r1 = row(j, 1);
+        const r2 = row(j, 2);
+        pos.addAssign(L.vec3(r0.dot(p4), r1.dot(p4), r2.dot(p4)).mul(w));
+        nor.addAssign(L.vec3(r0.xyz.dot(n3), r1.xyz.dot(n3), r2.xyz.dot(n3)).mul(w));
+      };
+      // Bone 0 is always loaded (weights are sorted largest first; every lod2 vertex has one). Bones 1-3 are loaded
+      // only where their weight is not 0: such a bone added 0 to the sums before, so the sums are the same.
+      bone(0);
+      for (let i = 1; i < 4; i++) If(sw[comps[i]].greaterThan(0), () => bone(i));
+      posL.assign(pos);
+      norL.assign(nor.normalize());
+    }).Else(() => {
+      posL.assign(FAR_HIDDEN);
+    });
     return super.setupPosition(builder);
   }
 }
+
+/**
+ * fe-crowd: where the far crowd puts the vertices of the pieces a man does not wear (bind space, before the instance
+ * matrix). Every triangle of such a piece has all three vertices here, so it has no area and draws nothing, as at the
+ * 10 km below the man used before. Placed 100 km out horizontally as well, the vertex is outside the probe-occluder
+ * grid (lit.ts occlusion, 32 m about the camera), so the vertex stage also skips the probe and occluder loads there.
+ */
+const FAR_HIDDEN = L.vec3(1.0e5, -1.0e4, 1.0e5);
 
 /**
  * Near material: three's own skinning (SkinnedMesh), colours from the look row. One material for
