@@ -456,6 +456,16 @@ def floor_mask_png():
     return p
 
 
+def floor_mask_input():
+    """Light pass 45 (D198 gap): the floor mask is a bake input (the floor's albedo in the bounce of every part),
+    so each part records the mask it was baked with: SHA-256 of the mask's RGB bytes (uint8, rows as in the
+    file, top first), the same digest light_finalize.py takes of the shipped lossless webp. A stale mask then
+    fails the bake check as a stale .glb does (light_finalize.py floorMask.bakedWith; world/src/lit/bakeCheck.ts)."""
+    a = load_np(floor_mask_png())[..., :3]
+    px = np.ascontiguousarray(np.clip(np.round(a * 255), 0, 255).astype(np.uint8))
+    return {"pixelSha256": hashlib.sha256(px.tobytes()).hexdigest(), "px": [int(px.shape[1]), int(px.shape[0])]}
+
+
 _imgs = {}
 
 
@@ -1752,15 +1762,22 @@ def floor_mask(inst):
         for edge in (b["Y"][0], b["Y"][1]):
             oil = np.maximum(oil, 0.35 * np.exp(-((YY - edge) / 2.5) ** 2) * ((XX > b["X"][0]) & (XX < b["X"][1])))
     # light pass 43 (D194 ruling 4): wear from foot traffic where the men stand and walk (floor_foot.py;
-    # library.json grimeModel.floorMask.footTraffic). Positions only: the crowd's background men that stand in
-    # both states (the rule of standing(): AB placements only) and the magneto stations of both layouts (drawn
-    # in both states, as cause_grime does); the line aisles of line_pattern for the walking term.
+    # library.json grimeModel.floorMask.footTraffic). Positions only: the crowd's background men and the
+    # magneto stations of both layouts (drawn in both states, as cause_grime does); the line aisles of
+    # line_pattern for the walking term.
+    # light pass 45 (D200 queue): the men of BOTH states, A, B and AB (footTraffic.states "union"). Pass 43
+    # took only AB men; since D199/D200 every piston-bench crew is one state, so the wear round the benches had
+    # gone. One floor atlas and one mask serve both states (the floor material is at the 16-texture limit), and
+    # wear is a long-term mark: the benches stood in both states (D199), the old-style crews' wear of 1910-13 is
+    # still in the boards in April 1914, as the mask already keeps both magneto layouts' oil and aisles.
     FTP = GRIME["floorMask"].get("footTraffic")
     if FTP:
         FF = runpy.run_path(os.path.join(ROOT, "world/blender/floor_foot.py"))
-        men_ = [{"X": m_["at"]["X"], "Y": m_["at"]["Y"], "rotZ": m_.get("rotZ", 0), "state": "AB", "group": m_.get("group")}
-                for m_ in json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))["men"]
-                if m_.get("state", "AB") == "AB" and m_["at"].get("Z", 0) < 0.3]
+        bgm_ = [{"X": m_["at"]["X"], "Y": m_["at"]["Y"], "rotZ": m_.get("rotZ", 0), "state": m_.get("state", "AB"), "group": m_.get("group")}
+                for m_ in json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))["men"] if m_["at"].get("Z", 0) < 0.3]
+        men_ = [m_ for m_ in bgm_ if m_["state"] == "AB"]
+        # one-state men go last, so the generator's draws for the AB men and the stations do not move
+        one_ = [m_ for m_ in bgm_ if m_["state"] != "AB"] if FTP.get("states", "AB") == "union" else []
         aisles_ = []
         for st in ("A", "B"):
             lay = json.load(open(os.path.join(ROOT, f"world/layout/magneto_{st}.json")))
@@ -1780,7 +1797,8 @@ def floor_mask(inst):
             for sg, edge in ((1.0, pN_ + ext_), (-1.0, -(pS_ - ext_))):
                 f_, t_ = max(ai_["from_m"] * M_FT, edge), ai_["to_m"] * M_FT
                 aisles_.append(((x0_, axis + sg * (f_ + t_) / 2), (x1_, axis + sg * (f_ + t_) / 2), (t_ - f_) / 2))
-        FF["foot_traffic"](XX, YY, s, oil, wear, litter, men_, aisles_, FTP, np.random.default_rng(FTP["seed"]), log)
+        FF["foot_traffic"](XX, YY, s, oil, wear, litter, men_ + one_, aisles_, FTP, np.random.default_rng(FTP["seed"]), log)
+        log(f"foot traffic: {len(one_)} one-state background men (A {sum(m_['state'] == 'A' for m_ in one_)}, B {sum(m_['state'] == 'B' for m_ in one_)}) in the union")
     FLOOR_MASK_META["px"] = [W, H]
 
     def vn(c, gen=None):
@@ -2874,6 +2892,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             if sts:
                 frag["instanceStates"] = {"perAsset": sts, "bakedWith": "instances tagged A or B (Instance.state) are hidden in the static bake of every atlas and the probes, as the state-tagged dressing; each tagged instance's own rect was baked with its state's tagged instances and dressing visible (bake 15: in its own process, part inst@<state>); the per-state line AO includes them"}
             frag["instStates"] = states
+            frag["floorMaskInput"] = floor_mask_input()
             frag["timings_s"][part] = round(time.time() - t, 1)
             log_mem(f"part {part} end")
             json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
@@ -2919,7 +2938,8 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         log(f"state {s}: non-zero texels in rows {y0}-{y1}, columns {x0}-{x1}")
         os.makedirs(SRC_LIGHT, exist_ok=True)
         np.savez(os.path.join(SRC_LIGHT, f"inst_state_{s}.npz"), box=np.array([y0, y1, x0, x1, W, H]),
-                 timing_s=np.array([time.time() - t]), **{kind: r2[kind][y0:y1, x0:x1] for kind in r2})
+                 timing_s=np.array([time.time() - t]), mask_sha=np.array(floor_mask_input()["pixelSha256"]),
+                 **{kind: r2[kind][y0:y1, x0:x1] for kind in r2})
         log_mem(f"part {part} end")
         log(f"bake part {part} done in {time.time() - t:.1f} s (crop written; added in by instenc)")
         return None
@@ -2990,6 +3010,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
     elif PROBE_STATE and part == f"probes@{PROBE_STATE}":
         frag["lineProbes"] = {PROBE_STATE: bake_line_probes(PROBE_STATE, lines, dress, tagged or {})}
     frag["timings_s"][part] = round(time.time() - t, 1)
+    frag["floorMaskInput"] = floor_mask_input()
     log_mem(f"part {part} end")
     os.makedirs(SRC_LIGHT, exist_ok=True)
     json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
@@ -3019,6 +3040,9 @@ def inst_encode():
         z = np.load(f)
         y0, y1, x0, x1, w, h = [int(v) for v in z["box"]]
         assert (w, h) == (W, H), f"{f}: atlas {w}x{h}, expected {W}x{H}"
+        # light pass 45: every process of the inst part must have been baked with the same floor mask
+        if "mask_sha" in z and "floorMaskInput" in frag:
+            assert str(z["mask_sha"]) == frag["floorMaskInput"]["pixelSha256"], f"{f}: baked with another floor mask than part inst; re-run inst@{s}"
         for kind in res:
             if kind in ("ISLAND", "ISLDIST"):
                 continue

@@ -1931,8 +1931,8 @@ I know of no period source for drip-pan practice, bearing leak rates or floor gr
 Values in `world/materials/library.json` `grimeModel.floorMask.footTraffic`; generator
 `world/blender/floor_foot.py`, called by `light_pass.py floor_mask`. **Every value is an `estimate`**, confidence
 low. No held source gives a rate, a size or a tone for foot wear. None was read from or fitted to a plate or to a QA
-note (D082). Inputs are positions only: `world/layout/background_se.json` `men` (the crowd's placements) that stand in
-both states, and the magneto stations of both layouts (`magneto_A/B.json` stations, the station rule of
+note (D082). Inputs are positions only: `world/layout/background_se.json` `men` (the crowd's placements; both-state
+men only until light pass 45, men of every state since), and the magneto stations of both layouts (`magneto_A/B.json` stations, the station rule of
 `cause_grime`). No KPI value is read.
 
 Context held (qualitative, used for the direction of each term, not for a number):
@@ -1966,8 +1966,17 @@ Values:
   aisle band, both states), walked by the line's men and by the men who fill its troughs (S001 p.272: work moved
   "by a laborer to the next workman" before the slides). The aisle's worn grain (0.9) is unchanged.
 - State: one mask serves both states. As the mask already does, the magneto stations of both layouts are drawn (the
-  line was rebuilt in place, S001 p.109), and background men of one state only (21 of 130) are skipped, as
-  `standing()` skips one-state background placements. A one-state bench therefore shows no foot wear in either state.
+  line was rebuilt in place, S001 p.109). Light pass 43 skipped background men of one state only, as `standing()`
+  skips one-state background placements. **Light pass 45 (D200 queue): `states: "union"`**, the background men of
+  State A, State B and both are drawn (84 AB, 31 A, 20 B on main cc72f3ca). Reason: since D199/D200 every piston-bench
+  crew is one state (old style 14 a bench in A, new style in B), so the both-states rule had removed the wear round
+  the two benches, which stood in both states (D199 ruling 1). One floor atlas and one mask serve both states (the
+  floor material is at the 16-texture limit, and a per-state mask would also need a per-state floor bake to stay a
+  consistent bake input). Wear is a long-term mark: the old-style crews' wear of 1910-13 is still in the boards
+  under the April 1914 crews, so for State B the union is the physical answer. The cost falls on State A: the
+  B-only standing places (the six men of the `r003_bench` row by magneto line B, the two inspectors, the R006
+  elevator man) also carry wear in September 1913, as line B's oil and aisles already do in the shared mask.
+  `estimate`, confidence medium (the rule), the term values stay low confidence.
 - Not modelled: a gloss change. `floorMask.wearRoughness` and `oilRoughness` stay 0 (light pass 22: swept, not mopped;
   grit scuffs rather than burnishes).
 - Not modelled: the John R chassis floor (`johnr_fa`). Its layout (`chassis_B.json`) carries no worker or station

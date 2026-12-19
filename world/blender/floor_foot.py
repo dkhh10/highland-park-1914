@@ -5,7 +5,7 @@ pass-43 preview script calls it on the shipped mask to judge the term without Bl
 
 Inputs are positions only (never a KPI value):
 - `men`: where a man stands to work, as the crowd places him: background_se.json `men` (X, Y, rotZ,
-  state, group) and the magneto stations of both layouts (the station rule of light_pass.py
+  state, group; every state since light pass 45) and the magneto stations of both layouts (the station rule of light_pass.py
   cause_grime: entry end + base + step x index along the axis, standOff off it on the station's side).
 - `aisles`: the worn aisles along the magneto lines (both states; centre line and half width from the
   pattern's aisle band, light_pass.py line_pattern), walked by the men of the line and the men who fill
@@ -19,10 +19,12 @@ Model (values in world/materials/library.json grimeModel.floorMask.footTraffic, 
   worn lane joining neighbours of the same group within maxGap_ft, offset behind them;
 - aisle walk: dirt trodden into the line aisles (R). The aisles' worn grain (G) is the pattern's
   (light pass 20) and is not changed.
-State: the mask is shared by both states. It follows the two rules it already has: the magneto lines
-of both states are drawn (cause_grime, line_pattern), so the stations of both states are; background
-placements are drawn only if they stand in both states (standing(): state AB), so background men of
-one state only are skipped by the caller.
+State: the mask is shared by both states (one floor atlas, and the floor material is at the 16-texture
+limit). The magneto lines of both states are drawn (cause_grime, line_pattern), so the stations of both
+states are. Light pass 45: the background men of both states are drawn too (footTraffic.states
+"union"; pass 43 took only men standing in both states). Wear is long-term: the piston benches stood
+in both states (D199), so the old-style crews' wear is still in the boards under the 1914 crews. The
+caller passes the one-state men after the others, so the draws of the rest do not move.
 Everything is combined with max(), as the other terms of the mask are.
 """
 import math
