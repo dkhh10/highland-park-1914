@@ -8039,3 +8039,49 @@ the absolute value.
 Checks on main (82b1da48, the same tree as the tested join ad53859e):
 tsc 0; vitest 1074 passed, 6 skipped; check 1 82.4, 3 99.7, 7 100;
 leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04. Snapshot 91.
+
+## D192: light pass 41 accepted (merge waits for margin); flash dosing rulings (2026-12-19)
+
+**Light pass 41** (`light-pass41`, 31053c8d; note
+`docs/research/light_pass41.md`). Accepted. It merges together with the
+frontend margin branch under D191's rule and is measured with it.
+- **Near floor under the lines:** floor fragments inside the floor-line
+  rect multiply their probe reflection by mix(1, floorLine.ao, w). The
+  AO is the alpha channel of a texel the floor already fetches, so the
+  change adds one mix and one multiply per floor fragment, with no
+  fetch, varying or branch. I read the diff.
+- **Bands:** R001 near floor 1.24 → 1.06 of the corrected PT; under-line
+  strips 2.21 → 1.54 (R001), 1.95 → 1.39 (R111), 1.73 → 1.27 (R112),
+  1.32 → 1.02 (W02). None crosses 1. R003 stays at 1.27: its reflection
+  looks sideways into line B.
+- **R111 and W02 open near floor:** already reads low (0.77; 0.63–0.70).
+  This predates the pass. Queued as a lighting diagnosis.
+- I opened the R001 pair and its colour crop: soft, no edge at the rect.
+
+**Pale near man at R111/R112: no lighting fix.** The runtime flash
+equals the PT's to within 0.1 % and the exposure equals the dose rule.
+He prints flat because he stands at 2 m from the lamp, while the rule
+doses for the subject at 4–6 m, so he sits on the negative's shoulder.
+
+**Flash dosing (historian, `docs/research/flash_exposure_practice.md`,
+S365–S371):**
+1. No period source doses for the nearest figure. Sources dose for the
+   principal object or the farthest object (conflict F1). Ruling:
+   `subject_m` stays the principal object on the lens axis (the working
+   row the plate shows). The label "the man nearest the lens axis" is
+   re-worded to say this. Values unchanged. This keeps the near man
+   over-exposed, which matches period practice for unposed work
+   (S001 p.227, "actual work, no posing").
+2. `negative.shoulderWidth_log` 0.2 ("NO SOURCE") → **0.25**, range
+   0.15–0.35. Sources: H&D 1890 experiments 21/22 and Davis and Walters
+   1922. Confidence low-medium. The lighting agent applies this in its
+   next pass, together with the label change. Not chosen for its effect
+   on the render (D082).
+3. Shoulder form (F3, one plate shows a tail the softplus cannot hold):
+   recorded, no change.
+4. F4: a period "end of the straight line" sits 0.17–0.27 log before
+   the model's L. Any future sourcing of `straightLineRatio` must apply
+   this offset.
+5. Lamp height (F2): most sources say high; Kodak 1905 says camera
+   height. Our lamp inputs are unchanged for now. Revisit if a
+   Highland Park plate shows the lamp.
