@@ -310,7 +310,7 @@ const PB = {
   // the inspector's block G (p.104 drawing): on the bench centre line, its centre about 4.5 in (0.37 ft) from the
   // inspector's (west) end, read off the drawing at 400 dpi (docs/research/mach_slide.md). Machinery pass mach-blockg
   // (D202 ruling 1) moved it there from (-5.8, -0.5), where the D200 layout had kept it clear of the North Bench's tote
-  // of finished assemblies (placed from the scored plate R112, a D082 leak; the tote now stands on the floor, section 12)
+  // of finished assemblies (placed from the scored plate R112, a D082 leak; the tote now stands on the low shelf, section 12)
   blockX: -6.63, blockY: 0,
   // machinery pass mach-slide: the work-slide (prop.bg.work_slide_sheet, 14 ft, origin at its middle) on the bench centre
   // line, its high end overhanging the east end by 18 in and its low end 1.5 ft inside the inspector's (west) end, as
@@ -1139,7 +1139,7 @@ groups.push(gStockB);
 // the inspector at its west end facing the bench with an assembly at his hands, the four shelves behind him at the
 // end (R112: shelf edge at about 4.5 ft, far left), the work-slide lengthwise over the bench (since machinery pass
 // mach-slide as S001's p.104 drawing gives it: 14 ft on the centre line; see section 1b PB.slideX), a tote of finished assemblies
-// (on the bench's west end from R112 until mach-blockg; now on the floor by the shelves, an estimate), and the disc reflector R112 shows at its top centre, hung low
+// (on the bench top's west end from R112 until mach-blockg; now on the low shelf at that end, an estimate), and the disc reflector R112 shows at its top centre, hung low
 // over the bench. The three men on each side come from section 7a2. Last section, own group and ids: nothing earlier
 // moves. Positions from the plate readings in the camera files; sizes estimates; illustrative, confidence low.
 // Machinery pass 33 (QA round 17, pale chute pieces at R110): both slides draw prop.bg.work_slide_sheet, the same form and
@@ -1147,7 +1147,7 @@ groups.push(gStockB);
 // The baked prop.bg.work_slide (machined-steel trough, "worn bright", no source) is no longer placed; its bake entries
 // stay in the record unused (the runtime matches a bake entry by id and asset, so these two are probe-lit).
 const SLIDE_ASSET = 'prop.bg.work_slide_sheet';
-const gNorthB: Group = { id: 'north_piston_bench', photo: ['R111', 'R112'], confidence: 'low', state: 'B', what: 'the inspector\'s end of the North Bench (S001 p.107) in State B: the inspector beyond the west end facing the bench with an assembly at his hands, his four sorting shelves, his block at the low end of the work-slide, the work-slide along the bench, a tote of finished assemblies on the floor by the shelves, a disc reflector hung low over the bench (bench and its crew: far_piston_bench_north; vises: piston_vises)', why: `${PB_WHY} S001 p.106: "After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head"; p.108: the inspector "places piston in pin-holding jig"; p.110: work-slides are "usually inclined sheet-iron troughs". Caption text of S001 p.107 (D199 ruling 5): "inspector at the left front", "four assembling shelves at the left". Plate features read by machinery pass 12 for the dressing only (no count or man\'s place): shelf edge about 4.5 ft, a disc reflector about 7.1 ft over the bench. The work-slide follows S001\'s p.104 drawing since machinery pass mach-slide (14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end; docs/research/mach_slide.md), no longer the plate reading of pass 12. Block G on the centre line about 4.5 in from the west end as the p.104 drawing places it, and the tote of finished assemblies on the floor north of the shelves (place an estimate; until machinery pass mach-blockg it stood on the bench top at the west end, placed from R112, a D082 leak; D202 ruling 1). Sizes and exact places are estimates; illustrative, confidence low.` };
+const gNorthB: Group = { id: 'north_piston_bench', photo: ['R111', 'R112'], confidence: 'low', state: 'B', what: 'the inspector\'s end of the North Bench (S001 p.107) in State B: the inspector beyond the west end facing the bench with an assembly at his hands, his four sorting shelves, his block at the low end of the work-slide, the work-slide along the bench, a tote of finished assemblies on the low shelf at the inspector\'s end, a disc reflector hung low over the bench (bench and its crew: far_piston_bench_north; vises: piston_vises)', why: `${PB_WHY} S001 p.106: "After inspection, the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head"; p.108: the inspector "places piston in pin-holding jig"; p.110: work-slides are "usually inclined sheet-iron troughs". Caption text of S001 p.107 (D199 ruling 5): "inspector at the left front", "four assembling shelves at the left". Plate features read by machinery pass 12 for the dressing only (no count or man\'s place): shelf edge about 4.5 ft, a disc reflector about 7.1 ft over the bench. The work-slide follows S001\'s p.104 drawing since machinery pass mach-slide (14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end; docs/research/mach_slide.md), no longer the plate reading of pass 12. Block G on the centre line about 4.5 in from the west end as the p.104 drawing places it, and the tote of finished assemblies on the low shelf at the bench's west end (place an estimate; until machinery pass mach-blockg it stood on the bench top at the west end, placed from R112, a D082 leak; D202 ruling 1). Sizes and exact places are estimates; illustrative, confidence low.` };
 groups.push(gNorthB);
 {
   const nb = farPl.find((p) => p.id.startsWith(`${FAR_PREFIX}far_piston_bench_north.`) && p.asset === PB_ASSET && Math.abs(p.at.X - mid(570)) < 0.01);
@@ -1164,12 +1164,14 @@ groups.push(gNorthB);
   place(gNorthB, 'prop.bg.sort_shelves', W - 1.6, nb.at.Y + 1.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.105); clear of the column at (562.38, 141.5) by 0.1 ft and of the bench end by 1.0 ft' });
   // the work-slide on the bench centre line (machinery pass mach-slide: S001 p.104 drawing, section 1b PB.slideX)
   place(gNorthB, SLIDE_ASSET, nb.at.X + PB.slideX, nb.at.Y + PB.slideY, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.104, 108): 14 ft on the centre line, high end 18 in over the top and 18 in beyond the east end, low end at the inspector\'s (west) end' });
-  // a tote of finished assemblies aside on the floor north of the inspector's shelves (machinery pass mach-blockg, D202
-  // ruling 1). Until that pass it stood on the bench top across the west end (local -6.28, +1.05), placed from the
-  // scored plate R112 (a D082 leak), where the p.104 drawing puts the block G. No source places it: the floor spot
-  // (clear of the shelves by 0.2 ft, of the bench end by 0.6 ft beyond its corner, and 3.3 ft from tour waypoint
-  // W at (560, 147.5)) is an estimate. Placed with the obstacle check.
-  place(gNorthB, 'prop.bg.tote_assemblies', W - 1.0, nb.at.Y + 3.2, 3, 0, { note: 'finished assemblies set aside on the floor north of the inspector\'s shelves (place an estimate, mach-blockg; before: on the bench top at the west end, from R112)' });
+  // a tote of finished assemblies set aside on the bench's low shelf at the inspector's (west) end, pushed in from the
+  // south side (machinery pass mach-blockg, D202 ruling 1). Until that pass it stood on the bench top across the west
+  // end (local -6.28, +1.05), placed from the scored plate R112 (a D082 leak), where the p.104 drawing puts the block G.
+  // No source places it: the spot is an estimate. The floor north of the shelves was tried first and is refused by the
+  // line's envelope (obstacle 'line', Y >= 146.5); the shelf's west slot on the south side is the one section 11
+  // leaves empty (SLOTS[0] is north only). Shelf height 0.68 ft as section 11 (SHELF_Z); 0.54 ft clear of that
+  // section's tote at local (-2.2, -1.2) and of its north-side box at (-4.78, +1.24) by the shelf's width.
+  place(gNorthB, 'prop.bg.tote_assemblies', W + 2.25, nb.at.Y - 1.18, 183, 0.68, { check: false, note: 'finished assemblies set aside on the low shelf at the inspector\'s end, pushed in from the south side (place an estimate, mach-blockg; before: on the bench top at the west end, from R112)' });
   // env-pistonbench (D199): the inspector's block G (S001 p.104 drawing), as at the South Bench; since mach-blockg on the
   // centre line 4.5 in from the west end (section 1b PB.blockX)
   place(gNorthB, BLOCK_ASSET, nb.at.X + PB.blockX, nb.at.Y + PB.blockY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing)' });
