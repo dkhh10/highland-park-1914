@@ -20,7 +20,9 @@
    "work.generic.h27",
    "fasten.wrench.h27",
    "place.small_part.h27",
-   "fasten.brace.screw.h27"
+   "fasten.brace.screw.h27",
+   "inspect.piston.h35",
+   "inspect.piston.right.h35"
   ],
   "statesOnlyWherePhotosDiffer": true
  },
@@ -2000,11 +2002,11 @@
    "id": "bg.south_piston_bench.01",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 545.822,
-    "Y": 133.179,
+    "X": 545.562,
+    "Y": 130.7,
     "Z": 2.917
    },
-   "rotZ": -90,
+   "rotZ": 0,
    "state": "B",
    "simulated": false,
    "photo": [
@@ -2012,7 +2014,7 @@
    ],
    "confidence": "low",
    "group": "south_piston_bench",
-   "note": "work of bg.man.south_piston_bench.01 (work.generic.h35): the assembly he is trying (S001 p.108, operation 4)"
+   "note": "a rod set aside by the inspector's block, near bg.man.south_piston_bench.01 (place an estimate, mach-blockg)"
   },
   {
    "id": "bg.south_piston_bench.02",
@@ -2048,7 +2050,7 @@
    ],
    "confidence": "low",
    "group": "south_piston_bench",
-   "note": "the inspector's block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing)"
+   "note": "the inspector's block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing); his clip's work point (crowd r35)"
   },
   {
    "id": "bg.motor_bench.01",
@@ -5046,11 +5048,11 @@
    "id": "bg.north_piston_bench.01",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 565.669,
-    "Y": 142.579,
+    "X": 565.408,
+    "Y": 143.8,
     "Z": 2.917
    },
-   "rotZ": -90,
+   "rotZ": 0,
    "state": "B",
    "simulated": false,
    "photo": [
@@ -5059,7 +5061,7 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench",
-   "note": "work of bg.man.north_piston_bench.01 (work.generic.h35): the assembly he is trying (S001 p.108, operation 4)"
+   "note": "a rod set aside by the inspector's block, near bg.man.north_piston_bench.01 (place an estimate, mach-blockg)"
   },
   {
    "id": "bg.north_piston_bench.02",
@@ -5135,7 +5137,7 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench",
-   "note": "the inspector's block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing)"
+   "note": "the inspector's block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing); his clip's work point (crowd r35)"
   },
   {
    "id": "bg.north_piston_bench.06",
@@ -6692,7 +6694,7 @@
     "Z": 0
    },
    "rotZ": 69,
-   "state": "AB",
+   "state": "A",
    "simulated": false,
    "photo": [
     "R110",
@@ -8316,13 +8318,13 @@
   {
    "id": "bg.man.south_piston_bench.01",
    "at": {
-    "X": 544.212,
-    "Y": 133.1,
+    "X": 544.191,
+    "Y": 131.5,
     "Z": 0
    },
    "rotZ": 90,
    "body": "b3",
-   "clip": "work.generic.h35",
+   "clip": "inspect.piston.right.h35",
    "state": "B",
    "simulated": false,
    "illustrative": true,
@@ -10393,13 +10395,13 @@
   {
    "id": "bg.man.north_piston_bench.01",
    "at": {
-    "X": 564.058,
-    "Y": 142.5,
+    "X": 564.137,
+    "Y": 142.439,
     "Z": 0
    },
-   "rotZ": 90,
+   "rotZ": 110,
    "body": "b4",
-   "clip": "work.generic.h35",
+   "clip": "inspect.piston.h35",
    "state": "B",
    "simulated": false,
    "illustrative": true,

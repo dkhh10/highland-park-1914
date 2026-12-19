@@ -76,7 +76,9 @@ const rot = (x: number, y: number, deg: number) => {
 
 // ---- idle-safe clips (looping, not flow-dependent, from assets/char/char.worker.anim.json) ----
 const IDLE_SAFE = ['idle.stand', 'work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35',
-  'work.generic.h27', 'fasten.wrench.h27', 'place.small_part.h27', 'fasten.brace.screw.h27'];
+  'work.generic.h27', 'fasten.wrench.h27', 'place.small_part.h27', 'fasten.brace.screw.h27',
+  // crowd r35: the piston-bench inspectors' own clips (looping, not flow-dependent; char_clips.py inspect_piston_clip)
+  'inspect.piston.h35', 'inspect.piston.right.h35'];
 for (const c of IDLE_SAFE) {
   const k = anim.clips[c];
   if (!k || !k.loop || k.flowDependent) throw new Error(`clip ${c} is not idle-safe`);
@@ -110,6 +112,33 @@ const workPoint = (X: number, Y: number, rotZ: number, clip: string) => {
   const [lx, , lz] = WORK_PT[clip];
   const a = (rotZ * Math.PI) / 180;
   return { X: X + (lx * Math.cos(a) + lz * Math.sin(a)) / FT, Y: Y + (lx * Math.sin(a) - lz * Math.cos(a)) / FT };
+};
+// Crowd r35: the piston-bench inspector's clip (inspect.piston[.right].h35) stands the assembly on his block G and tries
+// it there, so the block is his work: the clip's work point (work_points.ts) is the block's top centre, close in front
+// of him, where the slide "delivers the completed assemblies close in front of the inspector" (S001 p.110). Since the
+// crowd-r35 merge into mach-blockg the block stays at the p.104 drawing place and the man is placed to it (standFor
+// below). The rod that lay at his hands (the placement before the shelves, kept so the layer's ids stay in order) is set
+// aside on the bench top by the block (INSPECTOR_ROD_AT, an estimate).
+const INSPECTOR_ROD = 'prop.bg.wip.rod_parts';
+// The seeded State A walk of section 19 meets the inspector's rod at its pre-r35 place (SEED_AT), so moving it does not
+// reshuffle the seeded runs of the bench; the block is left out of that walk and met at its pre-mach-blockg place
+// (GHOST_B, section 19).
+const SEED_AT = new Map<string, { X: number; Y: number; rotZ?: number }>();
+const seedXY = (p: { id?: string; at: { X: number; Y: number } }) => (p.id && SEED_AT.get(p.id)) || p.at;
+const seedRot = (p: { id?: string; rotZ: number }): number => (p.id ? SEED_AT.get(p.id)?.rotZ : undefined) ?? p.rotZ;
+// Machinery pass mach-blockg (lead's ruling on the crowd-r35 merge): block G stands where S001's p.104 drawing puts it
+// (PB.blockX/blockY, D202 ruling 1), and each inspector's stand and turn are set so that his clip's work point lands
+// on the block's top centre: the stand is the block minus the work point's offset for that turn. The turns are
+// estimates, chosen so that each man stays near the place he had before (North: local (-8.25, -0.5) facing +X, now
+// (-8.17, -0.56) at 110 deg; South: (-8.25, +1.6), now (-7.89, +1.05) at 50 deg; at 60 deg the camera check refused him, 1.87 ft from R110).
+const INSPECTOR_TURN = { north: 110, south: 90 };
+/** Bench-local place of the rod that lay at each inspector's hands before crowd r35, set aside by mach-blockg (estimate). */
+const INSPECTOR_ROD_AT = { north: [-6.9, 0.8], south: [-6.9, -0.8] } as const;
+/** The inspectors placed with boxAt: their new places, cleared of other-state pieces after the walks (see the end). */
+const INSPECTOR_YIELD: { id: string; X: number; Y: number; state: State }[] = [];
+const standFor = (g: { X: number; Y: number }, rotZ: number, clip: string) => {
+  const w = workPoint(0, 0, rotZ, clip);
+  return { X: g.X - w.X, Y: g.Y - w.Y };
 };
 const bodies: [string, number][] = variants.bodies;
 const pickBody = (u: number) => {
@@ -224,7 +253,7 @@ const minClearOf = new Map<string, number>();
  * opts.minClear) of a camera. opts.n fixes the id number (env-pistonbench: kept men keep their ids, so their looks do
  * not change); opts.state is the man's own state where a group holds both states' men.
  */
-const person = (g: Group, X: number, Y: number, rotZ: number, clip: string, opts: { n?: number; state?: State; minClear?: number } = {}): boolean => {
+const person = (g: Group, X: number, Y: number, rotZ: number, clip: string, opts: { n?: number; state?: State; minClear?: number; boxAt?: { X: number; Y: number } } = {}): boolean => {
   const n = opts.n ?? (manTries.get(g.id) ?? 0) + 1;
   if (opts.n === undefined) manTries.set(g.id, n);
   const id = `bg.man.${g.id}.${String(n).padStart(2, '0')}`;
@@ -239,7 +268,11 @@ const person = (g: Group, X: number, Y: number, rotZ: number, clip: string, opts
   if (opts.minClear !== undefined) minClearOf.set(id, lim);
   const u = hash01(...[...id].map((c) => c.charCodeAt(0)));
   men.push({ id, at: { X: r3(X), Y: r3(Y), Z: 0 }, rotZ: r3(rotZ), body: pickBody(u), clip, state: st, simulated: false, illustrative: true, photo: g.photo, confidence: g.confidence, group: g.id });
-  obstacles.push({ x0: X - 0.9, x1: X + 0.9, y0: Y - 0.9, y1: Y + 0.9, tag: id });
+  // boxAt (mach-blockg, the two inspectors): his obstacle box stays where he stood before, so the later walks place
+  // what they placed before; what stands in his new place is drawn in the other state only (INSPECTOR_YIELD, end)
+  const bx = opts.boxAt ?? { X, Y };
+  obstacles.push({ x0: bx.X - 0.9, x1: bx.X + 0.9, y0: bx.Y - 0.9, y1: bx.Y + 0.9, tag: id });
+  if (opts.boxAt) INSPECTOR_YIELD.push({ id, X, Y, state: st });
   return true;
 };
 const clipFor = (k: number, salt: number) => BENCH_CLIPS[Math.floor(hash01(k, salt, 3) * BENCH_CLIPS.length)];
@@ -400,18 +433,23 @@ groups.push(gSouthB);
   // State A: group piston_bench_old, ids 01-07 (north side) and 08-14 (south side)
   pistonCrew(gPistonOld, X, Y, PB.oldViseX, 'A', 1, 8, 300, putIn(gPistonOld, 'A'));
   // the inspector's end in State B (placed here, before the floor stock of section 11, so the stock keeps clear of him)
-  const W = X - 7, clip = 'work.generic.h35';
-  // S001 p.105 caption text (D199 ruling 5): "inspector at the left front", "four assembling shelves at the left": left of
-  // the view east along the bench, so on the north half of the west end (the man) and north of the bench line (the
-  // shelves). Exact places are estimates. On the slide line he stood in the middle of the R110 view.
-  const IY = Y + 1.6;
-  if (person(gSouthB, W - STAND, IY, 90, clip, { minClear: CLEAR.CLEAR_FT })) {
-    const w = workPoint(W - STAND, IY, 90, clip);
-    place(gSouthB, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, -90, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}): the assembly he is trying (S001 p.108, operation 4)` });
+  // crowd r35: the inspector plays his own clip (char_clips.py inspect_piston_clip; the right-hand variant). Machinery
+  // pass mach-blockg: his block G at the p.104 drawing place, and he stands so that the clip's work point is its top
+  // (standFor, INSPECTOR_TURN). S001 p.105 caption text (D199 ruling 5): "inspector at the left front": he stays on
+  // the north half of the west end; his shelves north of the bench line. Exact places are estimates.
+  const W = X - 7, clip = 'inspect.piston.right.h35';
+  const G = { X: X + PB.blockX, Y: Y + PB.blockY };
+  if (Math.abs(WORK_PT[clip][1] / FT - (BENCH_TOP + (man.get(BLOCK_ASSET).height_ft as number))) > 0.05) throw new Error(`section 1b: ${clip} work point is not on the block top`);
+  const IS = standFor(G, INSPECTOR_TURN.south, clip);
+  if (person(gSouthB, IS.X, IS.Y, INSPECTOR_TURN.south, clip, { minClear: CLEAR.CLEAR_FT, boxAt: { X: W - STAND, Y: Y + 1.6 } })) {
+    const [rx, ry] = INSPECTOR_ROD_AT.south;
+    const rp = place(gSouthB, INSPECTOR_ROD, X + rx, Y + ry, 0, BENCH_TOP, { check: false, note: `a rod set aside by the inspector's block, near ${men[men.length - 1].id} (place an estimate, mach-blockg)` });
+    // the seeded walks of section 19 meet it where it lay before crowd r35 (at his hands, work.generic.h35 at local (-8.25, +1.6))
+    if (rp) SEED_AT.set(rp.id, { ...workPoint(W - STAND, Y + 1.6, 90, 'work.generic.h35'), rotZ: -90 });
   }
   const sh = place(gSouthB, 'prop.bg.sort_shelves', W - 1.6, Y + 3.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.106), north of the bench line ("at the left", S001 p.105 caption text)' });
   if (sh) obstacles.push({ ...fp(sh.asset, sh.at.X, sh.at.Y, sh.rotZ, 0), tag: sh.id });
-  place(gSouthB, BLOCK_ASSET, X + PB.blockX, Y + PB.blockY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing)' });
+  place(gSouthB, BLOCK_ASSET, G.X, G.Y, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing); his clip\'s work point (crowd r35)' });
 }
 
 const gMotor: Group = { id: 'motor_bench', photo: ['R113', 'R114', 'R115'], confidence: 'low', state: 'AB', what: 'motor benches with cylinder blocks further south (motor assembly)', why: 'R113-R115: men at flat-top or pipe-frame benches with cylinder blocks in a row. Position estimated (row Y 111.5, west of the R006 elevator); photographs are May 1914, the same bench work assumed for Sept 1913 (low).' };
@@ -1153,12 +1191,18 @@ groups.push(gNorthB);
   const nb = farPl.find((p) => p.id.startsWith(`${FAR_PREFIX}far_piston_bench_north.`) && p.asset === PB_ASSET && Math.abs(p.at.X - mid(570)) < 0.01);
   if (!nb) throw new Error('section 12: the north bench (far_piston_bench_north, X mid(570)) is missing');
   const W = nb.at.X - 7;   // the bench top's west end
-  // the inspector: west of the end, 0.5 ft south of the centre line (R112: his head at x about 0.17), facing the bench
-  // (+X); his piece turned to lie south of his work point, clear of the tote
-  const clip = 'work.generic.h35';
-  if (person(gNorthB, W - STAND, nb.at.Y - 0.5, 90, clip)) {
-    const w = workPoint(W - STAND, nb.at.Y - 0.5, 90, clip);
-    place(gNorthB, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, -90, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}): the assembly he is trying (S001 p.108, operation 4)` });
+  // the inspector beyond the west end, south of the centre line, facing the bench. crowd r35: he plays his own clip
+  // (char_clips.py inspect_piston_clip). Machinery pass mach-blockg: he stands so that the clip's work point is the top
+  // of his block G at the p.104 drawing place (standFor, INSPECTOR_TURN); the rod that lay at his hands is set aside
+  const clip = 'inspect.piston.h35';
+  const G = { X: nb.at.X + PB.blockX, Y: nb.at.Y + PB.blockY };
+  if (Math.abs(WORK_PT[clip][1] / FT - (BENCH_TOP + (man.get(BLOCK_ASSET).height_ft as number))) > 0.05) throw new Error(`section 12: ${clip} work point is not on the block top`);
+  const IN_ = standFor(G, INSPECTOR_TURN.north, clip);
+  if (person(gNorthB, IN_.X, IN_.Y, INSPECTOR_TURN.north, clip, { boxAt: { X: W - STAND, Y: nb.at.Y - 0.5 } })) {
+    const [rx, ry] = INSPECTOR_ROD_AT.north;
+    const rp = place(gNorthB, INSPECTOR_ROD, nb.at.X + rx, nb.at.Y + ry, 0, BENCH_TOP, { check: false, note: `a rod set aside by the inspector's block, near ${men[men.length - 1].id} (place an estimate, mach-blockg)` });
+    // the seeded walks of section 19 meet it where it lay before crowd r35 (at his hands, work.generic.h35 at local (-8.25, -0.5))
+    if (rp) SEED_AT.set(rp.id, { ...workPoint(W - STAND, nb.at.Y - 0.5, 90, 'work.generic.h35'), rotZ: -90 });
   }
   // the four shelves behind him at the end, front (local -Y) turned to the bench (rotZ 90: front faces +X)
   place(gNorthB, 'prop.bg.sort_shelves', W - 1.6, nb.at.Y + 1.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.105); clear of the column at (562.38, 141.5) by 0.1 ft and of the bench end by 1.0 ft' });
@@ -1174,7 +1218,7 @@ groups.push(gNorthB);
   place(gNorthB, 'prop.bg.tote_assemblies', W + 2.25, nb.at.Y - 1.18, 183, 0.68, { check: false, note: 'finished assemblies set aside on the low shelf at the inspector\'s end, pushed in from the south side (place an estimate, mach-blockg; before: on the bench top at the west end, from R112)' });
   // env-pistonbench (D199): the inspector's block G (S001 p.104 drawing), as at the South Bench; since mach-blockg on the
   // centre line 4.5 in from the west end (section 1b PB.blockX)
-  place(gNorthB, BLOCK_ASSET, nb.at.X + PB.blockX, nb.at.Y + PB.blockY, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing)' });
+  place(gNorthB, BLOCK_ASSET, G.X, G.Y, 0, BENCH_TOP, { check: false, note: 'the inspector\'s block G on the centre line about 4.5 in from the west end, beyond the low end of the slide (S001 p.104 drawing); his clip\'s work point (crowd r35)' });
   // the disc reflector over the bench (R112 top centre): the pendant dome lowered by 0.87 ft (its rim from 7.97 to 7.1 ft)
   place(gNorthB, 'env.shop.lamp_pendant', 568.5, 144.9, 0, -0.87, { check: false, note: 'disc reflector of R112 (x 29-42 %, y 1-5 %): about 10 ft from the R112 camera at about 7.1 ft; drawn unlit (background layer)' });
 }
@@ -1399,7 +1443,7 @@ for (const b of pistonBenches) {
     // stands under a hand or a forearm reaching to it
     // machinery pass mach-slide: the State B work-slide is kept out of the shared list, so the State A top does not
     // depend on it (no slide there, S001 p.106); since mach-blockg every run is State A anyway
-    const taken: Rect[] = onTop.filter((p) => p.asset !== BLOCK && p.asset !== SLIDE_ASSET).map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
+    const taken: Rect[] = onTop.filter((p) => p.asset !== BLOCK && p.asset !== SLIDE_ASSET).map((p) => rect(p.asset, seedXY(p).X, seedXY(p).Y, seedRot(p), WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
     for (const q of GHOST_B) if (Math.abs(q.X - b.at.X) <= 7.2 && Math.abs(q.Y - b.at.Y) <= 2.6) taken.push(rect(q.asset, q.X, q.Y, q.rotZ));
     let n = 0;
     const fits = (bx: Rect) => bx.y0 >= b.at.Y - STAND_BAND && bx.y1 <= b.at.Y + STAND_BAND && bx.x0 >= b.at.X - STAND_END && bx.x1 <= b.at.X + STAND_END && !taken.some((t) => overlaps(bx, t));
@@ -1491,7 +1535,7 @@ groups.push(gDress);
     // supply at the vises (section 21). The State A walk is unchanged. The floor (b) stays in both states.
     for (const st of ['A'] as State[]) {
     const onTop = [...placements, ...farPl].filter((p) => p !== b && benchTop(p, b) && (p.state === st || p.state === 'AB'));
-    const taken: Rect[] = onTop.map((p) => rect(p.asset, p.at.X, p.at.Y, p.rotZ, WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
+    const taken: Rect[] = onTop.map((p) => rect(p.asset, seedXY(p).X, seedXY(p).Y, seedRot(p), WORK_PIECES.includes(p.asset) ? HAND_CLEAR : 0));
     // the vise bodies: since env-pistonbench placements of prop.bg.vise_piston (group piston_vises), already in onTop;
     // before, the fixed vises of prop.bg.bench_flat at X -5, 0, 5
     // (a) the edge strips, west to east, each side its own seeded walk
@@ -1625,6 +1669,25 @@ groups.push(gSupply);
       if (p) taken.push({ r, id: p.id });
     }
   }
+}
+
+// Machinery pass mach-blockg (crowd-r35 merge): the two inspectors stand where their clip's work point meets block G at
+// the drawing's place. Their obstacle boxes were pushed at their old places (person boxAt), so every walk above ran as
+// before. A floor piece of both states that stands in an inspector's new box (his 1.8-ft square) is drawn in State A
+// only (he is a State B man); a State B piece or any man there stops the run.
+for (const q of INSPECTOR_YIELD) {
+  const box = { x0: q.X - 0.9, x1: q.X + 0.9, y0: q.Y - 0.9, y1: q.Y + 0.9 };
+  const inBox = (b: { x0: number; x1: number; y0: number; y1: number }) => b.x0 < box.x1 && b.x1 > box.x0 && b.y0 < box.y1 && b.y1 > box.y0;
+  for (const p of placements) {
+    const bb = man.get(p.asset)?.bbox_m;
+    // pieces on the floor or a low shelf, up to his head (hung shafting and pipes pass over him)
+    if ((p.at.Z ?? 0) > 2.0 || !man.get(p.asset)?.footprint_ft || !bb || (p.at.Z ?? 0) * FT + bb.min[1] > 1.9) continue;
+    if (p.asset === 'prop.bg.sort_shelves') continue;   // his own shelves, placed clear of him (checked by check_men_work)
+    if (!inBox(fp(p.asset, p.at.X, p.at.Y, p.rotZ, 0))) continue;
+    if (p.state === 'AB' && q.state === 'B') { p.state = 'A'; p.note = `${p.note ? p.note + '; ' : ''}State A only: in State B the inspector ${q.id} stands here (mach-blockg)`; }
+    else if (p.state === q.state) throw new Error(`mach-blockg: ${p.id} (${p.asset}) stands where inspector ${q.id} stands`);
+  }
+  for (const m of men) if (m.id !== q.id && (m.state === q.state || m.state === 'AB') && Math.hypot(m.at.X - q.X, m.at.Y - q.Y) < 1.8) throw new Error(`mach-blockg: man ${m.id} within 1.8 ft of inspector ${q.id}`);
 }
 
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------

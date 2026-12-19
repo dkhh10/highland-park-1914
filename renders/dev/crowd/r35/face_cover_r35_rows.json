@@ -1,0 +1,917 @@
+{
+ "box": 0.15,
+ "fps": 10,
+ "face": "head + (0, -0.09, 0.02) head frame",
+ "rows": {
+  "b1": {
+   "inspect.piston.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v5": {
+    "hand": 9.4,
+    "head": 45.3,
+    "tool": 45.3
+   },
+   "fasten.wrench.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b2": {
+   "inspect.piston.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b3": {
+   "inspect.piston.h35": {
+    "hand": 2.5,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v0": {
+    "hand": 3.3,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v0": {
+    "hand": 2.5,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v1": {
+    "hand": 2.5,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v1": {
+    "hand": 2.5,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v3": {
+    "hand": 1.7,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v4": {
+    "hand": 2.5,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v5": {
+    "hand": 24.8,
+    "head": 2.5,
+    "tool": 2.5
+   },
+   "fasten.brace.screw.h35.v5": {
+    "hand": 33.1,
+    "head": 4.1,
+    "tool": 4.1
+   },
+   "fasten.geared_driver.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 24.5,
+    "tool": 24.5
+   },
+   "fasten.geared_driver.screw.h35.v5": {
+    "hand": 3.8,
+    "head": 47.2,
+    "tool": 47.2
+   },
+   "fasten.wrench.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b4": {
+   "inspect.piston.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 13.2,
+    "tool": 13.2
+   },
+   "fasten.geared_driver.screw.h35.v5": {
+    "hand": 22.6,
+    "head": 47.2,
+    "tool": 47.2
+   },
+   "fasten.wrench.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b5": {
+   "inspect.piston.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v3": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v4": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h27.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "wait.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "place.small_part.magnet.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v5": {
+    "hand": 51.2,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v5": {
+    "hand": 0.8,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.bolt.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.geared_driver.screw.h35.v5": {
+    "hand": 0.0,
+    "head": 35.8,
+    "tool": 35.8
+   },
+   "fasten.wrench.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.lockwire.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.gauge.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "push.slide.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "inspect.piston.right.h35.v5": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  }
+ }
+}

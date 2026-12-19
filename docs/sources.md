@@ -2384,6 +2384,44 @@ background assets in `world/blender/build_background.py` (SUPPLY). Scored plates
   and top dressing (section 20) of R110-R112 are State A only or (top dressing) not drawn in State B. State A is
   unchanged (same placements, same places).
 
+## Added by crowd r35 (2026-12-19): the piston-bench inspector clip and the upright bench variant
+
+No new source id. Text only for the inspector (D199 ruling 5: the R111/R112 captions may be used as text; no scored
+plate was used to choose a pose, D082). Clips in `world/blender/char_clips.py` (`inspect_piston_clip`), variant in
+`world/blender/char_rig.py` (`VARIANTS["v5"]`, `PROFILES["up35"]`, `PROFILES["inspect35"]`).
+
+- **S001 addition (p.108).** The inspection is the bench's last operation; the assembler "places piston in
+  pin-holding jig". Good for: the inspector's motions (take, try on the block, place). Confidence: high (text).
+- **S001 addition (p.109).** "Average time, 2,400 assemblies in 8 hours, with 7 men". Good for: the inspector's
+  cycle, 8 h / 2,400 = 12 s per assembly (one inspector a bench). Confidence: medium (the rate is the bench's,
+  the inspector is assumed to keep pace with it).
+- **S001 addition (p.110).** The slide "delivers the completed assemblies close in front of the inspector".
+  With the p.104 drawing (slide falling to block G): good for taking each assembly off the slide's low end.
+  Confidence: high (text), medium (drawing).
+- **S001 addition (p.106).** The inspector places assemblies on one of four shelves. Good for: the place on the
+  shelf. Confidence: high.
+- **Caption text of R111/R112 (text only).** "trying the stiffness of the rod movement". Good for: rocking the
+  rod on its pin with the piston stood on the block. Confidence: medium.
+- **estimate: inspector cycle split.** Take 0-1.6 s, to the block by 2.5 s, three rocks of the rod +/-7 deg
+  2.6-6.8 s, turned up to read the centre marks 7.0-8.4 s, onto the third shelf (3.5 ft) by 9.6 s, back to
+  the ready pose by 12 s. Reasoning: 12 s cycle; the order follows p.108-110; shares are guesses. Confidence: low.
+- **estimate: inspector's block.** Top 0.128 m above the bench top, centre 0.50 m ahead of the inspector (the
+  block moved to this work point; the rod piece it stood on moved to the block's old place). Confidence: low.
+- **estimate: inspector's step and reach.** North Bench: up to 0.21 m in towards the slide's low end (0.90 m
+  ahead); South Bench: the slide ends 0.64 m to his right, so a side step of 0.55 m and 0.26 m in, the right hand
+  taking alone. Half a step to the shelf at his left. He reaches with straight arms before he leans (profile
+  inspect35: lean 6/14/40 deg), head carried, and holds the assembly up to read the marks 0.36 m ahead at 1.08 m,
+  below his eyes. Chosen so the hands meet the assembly within 0.02 m and no hand is before the face
+  (diag_face_cover.py) on the bodies that play the clips (b4 North, b3 South); not from a source. Confidence: low.
+- **estimate: upright bench variant v5.** For background bench and machine men of the upright class (D196
+  count, upright about 59 %): trunk lean of the clip's posture search held to 2/5/8 deg (natural/cap/hard,
+  profile up35, half the body's habit lean), feet 0.08 m nearer the work (for place.small_part 0.02 m
+  back instead, and 0.08 m less in for body b2 (0.02 m on place.small_part), where the body front would pass the bench or machine
+  edge: world/tools/check_upright_clear.ts), head tilt 6 deg. Chosen with `world/blender/diag_upright.py` so the
+  mean chest lean is under 10 deg while the hands keep their contacts. "Elbows at the bench top" is not met:
+  elbows sit 0.12-0.30 m above a 35 in top with the hands at the work; an upright man would have to bend
+  his knees about 0.2 m to meet it. Confidence: low (pose), medium (class share from the count).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
