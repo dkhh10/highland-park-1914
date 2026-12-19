@@ -1,0 +1,81 @@
+--- world/src/lit/lit.ts	2026-12-19 08:52:38
++++ world/src/lit/lit.ts	2026-12-19 08:52:38
+@@ -414,6 +414,14 @@
+ const SH_TEXELS = 9;
+ /** Light pass 38: N.V over which the floor reflection table fades out (smoothstep). */
+ const FR_FADE: [number, number] = [0.15, 0.3];
++/**
++ * Light pass 42: the fade on open floor. Pass 38 ended the table at N.V 0.3 because above it the near floor of R001
++ * overshot; that overshoot was the reflection under the magneto line, which pass 41 occludes (floor-line AO). Open
++ * floor keeps the L2 deficit the table corrects up to its top node (N.V 0.4): R111 and W02 open near floor read 0.50-0.68
++ * of the path-trace glossy at N.V 0.3-0.5. The fade bounds are pass 38's measured variant (0.4 to 0.6); between the two
++ * fades the floor-line occlusion factor mix(1, ao, w) chooses (1 open floor, ao under the line).
++ */
++const FR_FADE_OPEN: [number, number] = [0.4, 0.6];
+ 
+ function packSHHaze(dims: [number, number, number], halfs: Uint16Array): Uint16Array {
+   const [nx, ny, nz] = dims;
+@@ -595,7 +603,10 @@
+     // Light pass 38: floor fragments add the floor reflection table's correction (Lighting.floorReflTerm), after the
+     // specular occlusion: the panorama it comes from already sees the occluders around the probe.
+     const frW = (ud as { hpFloorRefl?: N }).hpFloorRefl;
+-    if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh, frW)), vec3(0));
++    const lo = so?.line;
++    // Light pass 42: the floor-line occlusion factor (1 on open floor), also the table's fade choice (FR_FADE_OPEN).
++    const lineF: N | null = lo ? mix(float(1), lo.ao, lo.w) : null;
++    if (frW && sh && FLOOR_REFL) spec = max(spec.add(lit.floorReflTerm(positionWorld, reflectVector, r, sh, frW, lineF)), vec3(0));
+     // Light pass 41: fine-scale reflection occlusion of the floor under the line (troughs, slides, benches,
+     // conveyors) from the floor-line atlas's baked AO (0.6 m), which the floor material has already fetched (alpha of
+     // the same texel; no fetch). Inside the floor-line rect the pass-22 ratio above is about 1 under the line, because
+@@ -606,11 +617,7 @@
+     // exponent is <= 0.018 and the form equals ao within 1.2 % for any N.V: taken as ao (one mix, one multiply).
+     // Weight: the floor-line weight (0 outside the rect and before the atlas is bound). Applied to the whole
+     // probe-scale reflection (SH specular and the table).
+-    const lo = so?.line;
+-    if (lo) {
+-      const f = mix(float(1), lo.ao, lo.w);
+-      spec = spec.mul(Lighting.diagTerms ? mix(float(1), f, lit.uDiagLineOcc) : f);
+-    }
++    if (lineF) spec = spec.mul(Lighting.diagTerms ? mix(float(1), lineF, lit.uDiagLineOcc) : lineF);
+     // Light pass 42: diagnosis only (`?floorterms=1`, World.diag specProbe): the probe specular of probe-lit surfaces.
+     builder.context.radiance.addAssign(Lighting.diagTerms ? spec.mul(ud.hpLightmapped ? lit.uDiagSpecLm : lit.uDiagSpecProbe) : spec);
+     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
+@@ -2372,21 +2379,24 @@
+     return this.floorReflTex;
+   }
+ 
+-  floorReflTerm(pos: N, R: N, rough: N, sh: N[], on: N): N {
++  floorReflTerm(pos: N, R: N, rough: N, sh: N[], on: N, open: N | null = null): N {
+     // Light pass 38 (cost cut): a real branch. Floor fragments outside the table's N.V range (most of the near floor on
+     // screen) and every non-floor fragment skip the 4 fetches; the fetches use an explicit level (no derivatives in
+     // non-uniform control flow; probeTex has no mips).
+     return Fn(() => {
+       const out = vec3(0).toVar();
+       const Rn0 = R.normalize();
+-      If(on.greaterThan(0.5).and(Rn0.y.lessThan(FR_FADE[1])).and(this.uFloorRefl.greaterThan(0.5)), () => {
+-        out.assign(this.floorReflEval(pos, Rn0, rough, sh));
++      // light pass 42: open floor (open = 1) fades out over FR_FADE_OPEN, floor under the line over FR_FADE (open = ao)
++      const o: N = open ?? float(0);
++      const hi = mix(float(FR_FADE[1]), float(FR_FADE_OPEN[1]), o);
++      If(on.greaterThan(0.5).and(Rn0.y.lessThan(hi)).and(this.uFloorRefl.greaterThan(0.5)), () => {
++        out.assign(this.floorReflEval(pos, Rn0, rough, sh, o));
+       });
+       return out;
+     })();
+   }
+ 
+-  private floorReflEval(pos: N, Rn: N, rough: N, sh: N[]): N {
++  private floorReflEval(pos: N, Rn: N, rough: N, sh: N[], open: N): N {
+     const fr = FLOOR_REFL!;
+     const [nx, ny] = PROBES.dims;
+     const g = PROBES;
+@@ -2410,7 +2420,8 @@
+     const up = (lo: number, hi: number): N => clamp(x.sub(lo).div(hi - lo), 0, 1);
+     const dn = (lo: number, hi: number): N => clamp(float(hi).sub(x).div(hi - lo), 0, 1);
+     const w: N = vec4(dn(n0, n1), min(up(n0, n1), dn(n1, n2)), min(up(n1, n2), dn(n2, n3)), up(n2, n3));
+-    const d: N = dot(T as N, w).mul(float(1).sub(smoothstep(FR_FADE[0], FR_FADE[1], x)));
++    const fade = mix(smoothstep(FR_FADE[0], FR_FADE[1], x), smoothstep(FR_FADE_OPEN[0], FR_FADE_OPEN[1], x), open);
++    const d: N = dot(T as N, w).mul(float(1).sub(fade));
+     const c0 = sh[0];
+     const chroma = c0.div(max(dot(c0, vec3(...REC709_W)), 1e-6));
+     return chroma.mul(d).mul(this.uProbeGain).mul(this.uDiagFloorRefl);
