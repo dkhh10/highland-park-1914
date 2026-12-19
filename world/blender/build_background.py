@@ -105,6 +105,7 @@ MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBI
              "prop.bg.wip.cylinder_block": {BABBITT: STL_MACH},
              "prop.bg.wip.drill_jig": {BRASS: STL_MACH, BABBITT: STL_MACH},
              "prop.bg.bench_flat": {STEEL: CI_MACH},
+             "prop.bg.vise_piston": {STEEL: CI_MACH},
              # the casting in the miller's vise: one material (the milled face is a few pixels under
              # the cutter at any distance a visitor sees it from the floor)
              "prop.bg.wip.mill_work": {STL_MACH: CI_RAW},
@@ -791,6 +792,35 @@ def bench_flat(lod, vises=True, wip="pistons"):
             piston_rod(mb, x + 0.2, 0.55, H, lod, lying=(k % 3 == 0))
             x += step
             k += 1
+    return mb
+
+
+def bench_piston(lod):
+    """prop.bg.bench_piston (environment pass env-pistonbench, D199): the piston-and-rod bench without its vises, which
+    are placed separately per state (prop.bg.vise_piston: 7 a side in the old style of State A, 3 a side and the
+    inspector's jig in the new style of State B; S001 pp.104-108). Same 14 x 4 ft bench as bench_flat."""
+    return bench_flat(lod, vises=False, wip=None)
+
+
+def vise_piston(lod):
+    """prop.bg.vise_piston (env-pistonbench): one piston-holding vise of the piston-and-rod bench, the bench vise of
+    bench_flat (vise()) on its own. Origin: the bench top at the bench edge under the vise centre; the edge runs along
+    local X, the bench lies towards local -Y (the screw over the top), the base overhangs towards local +Y."""
+    mb = MB()
+    if lod == 2:
+        mb.box(-0.3, 0.3, -0.05, 0.45, 0.0, 0.42, IRON)
+        return mb
+    vise(mb, 0.0, 0.0, 0.0, 1, lod)
+    return mb
+
+
+def inspect_block(lod):
+    """prop.bg.inspect_block (env-pistonbench): the inspector's block G at the low end of the work-slide of the
+    piston-and-rod bench (S001 p.104 drawing, "G - INSPECTOR'S BLOCK"). About 6 x 6 in in plan read off the drawing's
+    scale (bench 4 ft 0 in wide); 5 in high and hardwood: estimates (the drawing gives neither). Origin: the bench top
+    under the block centre."""
+    mb = MB()
+    mb.box(-0.24, 0.24, -0.24, 0.24, 0.0, 0.42, WOOD)
     return mb
 
 
@@ -2413,6 +2443,9 @@ ASSETS = {
     "mach.bg.chain_elevator": chain_elevator,
     "prop.bg.bench_flat": bench_flat,
     "prop.bg.bench_motor": bench_motor,
+    "prop.bg.bench_piston": bench_piston,
+    "prop.bg.vise_piston": vise_piston,
+    "prop.bg.inspect_block": inspect_block,
     "prop.bg.wip.cylinder_block": cylinder_block,
     "prop.bg.rack_stock": rack_stock,
     "prop.bg.rack_flywheel": rack_flywheel,
@@ -2476,7 +2509,7 @@ SOCKETS = {
 STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.pr_pile": "B", "prop.bg.line_pipe_27": "A",
          "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B", "prop.bg.cloth_draped": "A",
          "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B", "prop.bg.flywheel_stock": "B",
-         "prop.bg.work_slide_sheet": "B"}
+         "prop.bg.work_slide_sheet": "B", "prop.bg.inspect_block": "B"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
     "mach.bg.drill_press": ["R001", "R113", "R118"],
@@ -2484,6 +2517,9 @@ PHOTOS = {
     "mach.bg.chain_elevator": ["R006"],
     "prop.bg.bench_flat": ["R110", "R111", "R112"],
     "prop.bg.bench_motor": ["R113", "R114"],
+    "prop.bg.bench_piston": ["R110", "R111", "R112"],
+    "prop.bg.vise_piston": ["R110", "R111", "R112"],
+    "prop.bg.inspect_block": [],
     "prop.bg.wip.cylinder_block": ["R113", "R114", "R116"],
     "prop.bg.rack_stock": ["R114", "R118", "R002"],
     "prop.bg.rack_flywheel": ["R004"],
@@ -2523,7 +2559,7 @@ PHOTOS = {
     "prop.bg.can_parts": ["R110", "R111"],
     "prop.bg.work_slide_sheet": ["R112", "R111", "R110"],
 }
-LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
+LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "prop.bg.bench_piston": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,
          "mach.bg.motor_test_block": 128}
 

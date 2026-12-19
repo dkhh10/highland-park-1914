@@ -22,8 +22,9 @@ import { recordedHashIn } from "./lit/bakeCheck";
  * Lighting pass 33 put the cap and the north-west end into the bake record; the bake check takes their recorded
  * hash before the first view and loadLate() checks the real one (bgLate.ts, D171 1d).
  * Machinery pass 33: the loose small parts, the cans of parts and the sheet-iron work-slide load late too (probe-lit).
+ * Environment pass env-pistonbench (D199): the piston-and-rod benches' vises and the inspector's block load late too.
  */
-export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"]);
+export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_cap", "mach.bg.pipe_r112_nw_end", "prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet", "prop.bg.vise_piston", "prop.bg.inspect_block"]);
 
 /**
  * D171 second part C: background assets that cast no key shadow. Small late dressing on bench tops and the floor is
@@ -32,7 +33,7 @@ export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_c
  * the probes' light already darkens. They still receive shadows. The work-slide is in the list: a trough on the
  * bench top whose shadow falls on the bench under it.
  */
-export const BG_NO_SHADOW_ASSETS: ReadonlySet<string> = new Set(["prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet"]);
+export const BG_NO_SHADOW_ASSETS: ReadonlySet<string> = new Set(["prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet", "prop.bg.vise_piston", "prop.bg.inspect_block"]);
 
 /** Bake record of the background (lightmap.json background.assets): id -> { sha256 } (or a bare hash). */
 export type BakeAssets = Record<string, unknown>;

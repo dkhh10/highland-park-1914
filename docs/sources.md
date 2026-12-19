@@ -2235,6 +2235,45 @@ Scored plates R001-R004, R108 and R110-R112 were not used as evidence.
   piston and rod assembly 14 men are doing more and better work than 28 men did a few months ago." Good for:
   the 14 men being the whole job; dating (conflict P1). Rights: PD. Confidence: medium (OCR, not re-read).
 
+## Added by environment pass env-pistonbench (2026-12-19; D199)
+
+Report: `docs/research/env_pistonbench.md`. No new source id. Additions to S001 and estimates for the two
+piston-and-rod benches as built in `world/tools/make_background.ts` (sections 1b, 7a2, 12, 12b).
+
+- **S001 addition (p.104 drawing, leaf 127, page image, non-scored).** Plan of one bench in the new style:
+  bench 14 ft 0 in x 4 ft 0 in; the work-slide on the centre line, overhanging the high end by 18 in and 18 in
+  high there, falling to the inspector's block G at the low end; the inspector I beyond the low end. One row of
+  vises at 18 in, then 5 ft 0 in, 5 ft 0 in, then 2 ft 6 in to the inspector's end; the opposite row matches,
+  with a fourth vise near G. Good for: vise places 2.5, 7.5 and 12.5 ft from the inspector's end; slide and
+  block layout. Confidence: high (drawing), medium for distances read off the drawing.
+- **S001 addition (p.106, leaf 129).** "The flat-top sheet-metal covered benches are 14 feet long and 4 feet
+  wide"; old style: "each bench had 7 piston-holding special vises on each side, with no inspector, and no
+  inclined work-slide over the bench—14 men to each bench, 2 benches, 28 men in all"; "Operations, tools, and
+  benches were the same as now used". Good for: State A crew of 14 per bench, 7 a side; no inspector, slide
+  or shelves in State A. Confidence: high (text); applying it to September 1913 is D199 ruling 3 (assumption).
+- **S001 addition (p.108).** New style: 3 men on each side and an inspector at the end of each bench; the
+  inspector "places piston in pin-holding jig". Good for: State B crew of 7 per bench, the jig vise at the
+  inspector's end. Confidence: high.
+- **S001 addition (p.115, leaf 138, page image).** Transmission-cover assembling split into 23 operations
+  "not on rails but on flat-top metal tables" (June 1913). Good for: none of the removed benches (no count,
+  crew or place); checked as a possible re-sourcing and rejected. Confidence: high (text), not applied.
+- **S001 addition (p.116, leaf 139, page image).** Motor assembling "on separate benches" in October 1913.
+  Good for: none of the removed benches (no per-bench crew or place); checked and rejected. Output figures on
+  that page are not used. Confidence: high (text), not applied.
+- **estimate: old-style vise pitch.** 7 vises on a 14-ft side centred at 2-ft (24 in) pitch: X -6 .. +6 ft
+  from the bench centre. Reasoning: S001 gives the count and the bench length, not the spacing; equal spacing
+  with 1 ft at each end. Confidence: low.
+- **estimate: stand-off.** Men stand 1.25 ft out from the bench edge (the h35 clips' stand-off), 0.95 ft
+  beside their vise; opposite men face each other across the bench. The "60 in" of D199 is the 5 ft 0 in
+  between neighbouring vises on the p.104 drawing (2.5, 7.5, 12.5 ft), which the build follows. Confidence: low.
+- **estimate: prop.bg.vise_piston size.** 0.6 ft wide, 0.42 ft high (the vise of prop.bg.bench_flat).
+  Confidence: low.
+- **estimate: prop.bg.inspect_block size.** About 6 x 6 in in plan from the p.104 drawing scale; 5 in high
+  and hardwood are guesses. Confidence: low.
+- **estimate: inspector place.** 1.25 ft beyond the west end on the slide line (Y -0.5 ft from the bench
+  centre), facing east; shelves 1.6 ft beyond the end, 1.3 ft north of the centre (as at the North Bench).
+  Confidence: low.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
