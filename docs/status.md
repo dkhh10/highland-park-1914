@@ -2070,3 +2070,24 @@ Running: light pass 42, frontend far-crowd shader. Started: crowd r34
 pulleys). For Dennis: reboot when convenient; scorer proposals D188
 (a)/(b) and D194 (`--skip-perf`); R108 fixed-point re-pick; phone run;
 downloads D1–D7 (check 4 needs 20 reference photos, has 8); "push".
+
+## GPU queue while build/d171/LOCK holds (2026-12-20, 22:10)
+
+The machine overloaded at 21:00 (load 84, 12 GB swap). The lead serialises
+all GPU, Blender and browser work, one job at a time, in this order:
+
+1. **ceiling-pt:** Cycles PT of the 8 views (running; the rest of the
+   views are capped at 4 threads). Then a critic scores the PT and RT
+   renders.
+2. **crowd-r37:** the worker build (about 36 min, 1 Blender), its checks,
+   plates and who-check. The posture quota fix is runtime-only. The
+   strap, collar and cuff fixes are coded but not built.
+3. **mat-scanned:** branch plates, pairs, check:ui, and the screen share
+   for W04/06/08.
+4. **sim-slice3:** check:ui, then merge (D213, D214).
+5. **fe-pathtrace:** the prototype's measurements.
+6. **Night re-bake:** `env-beltdrops` (D212), plus any branch that needs
+   a bake.
+
+Agents waiting in this queue are paused, not stopped; each resumes by
+message.
