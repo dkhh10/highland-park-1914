@@ -1,0 +1,11 @@
+--- a/ui/src/main.tsx
++++ b/ui/src/main.tsx
+@@ -121,7 +121,7 @@
+   // Background layer (D014): on by default, ?bg=0 turns it off (before the layer streams in).
+   world.setBackgroundVisible(url.background);
+   S.overlays.value = { ...S.overlays.value, background: url.background };
+-  if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)
++  if (import.meta.env.DEV || new URLSearchParams(location.search).get("diag") === "who") (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging); ceiling-pt dump: ?diag=who
+   // Diagnosis (?diag=perf, scorer/ui/perf_passes.ts): GPU pass toggles by difference.
+   if (new URLSearchParams(location.search).get("diag") === "perf")
+     Object.assign(window, {
