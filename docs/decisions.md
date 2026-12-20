@@ -9058,3 +9058,63 @@ This was the last infrastructure-only lighting pass under D208 ruling 2.
 Checks on main: tsc 0; vitest 1144 passed, 3 skipped; check 1 82.4,
 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04;
 bake inputs 91/91.
+
+## D211: slice 3 inputs merged; conflicts ruled before any run (2026-12-20)
+
+`hist-slice3` (be5e69cf; `docs/research/slice3_inputs.md`) merged. It adds
+`sim/params/motor_A.json`, `motor_B.json`, `transmission_A.json` and
+`transmission_B.json`.
+- motor B: 91 operations with printed men and seconds (S001
+  pp.118–127).
+- motor A: bench method; operation times carried back from May 1914 as
+  estimates.
+- transmission: operation times are gaps.
+- No chassis table or scorer file changed.
+
+**The lead has not read `slice3_targets_proposal.md`'s values.** Whether
+those targets enter `scorer/targets.json` is Dennis's decision (scorer
+change). Until then, slice 3 has no check 1 rows.
+
+### Rulings, made before any slice-3 run so none can follow a result
+
+- **C-M1, how motors moved.** Baseline: pushed by hand along the line
+  (S001 p.116, 8 May). Chain on rails is a sensitivity run; its speed
+  and spacing are estimates, labelled as such.
+- **C-M2, line arrangement.** Two complete parallel lines. Op 70 is
+  shared between them, as printed.
+- **C-M3, positions per operation.** One work position per operation per
+  line, with the printed crew.
+  - The staffing totals (472 or 500 men in B, 1,100 in A) are **not**
+    inputs to position counts.
+  - The sim reports its own headcount, and the gap to the staffing
+    figures is a finding.
+  - Reason: allocating positions from the staffing total would carry an
+    aggregate into the operation structure.
+- **C-M4, staffing dates.** State A is October 1913. State B uses 500
+  men (March 1914), with 472 (8 May) as the alternative. Both are
+  reported, never fitted.
+- **C-M6, work content.** Pre-registered: the printed work content sums
+  to under half of S001's labour per motor. No input changes for it. If
+  the sim under-predicts labour, that is the finding.
+- **C-M7, State A walking share.** The baseline **includes** the
+  stop-watch walking share of 0.444, as an estimate.
+  - It is the only measured evidence of how 1913 bench work spent its
+    time, and it comes from a bench job in the same department (S001
+    p.106).
+  - A sensitivity run with 0 is reported beside it.
+  - Fixed now, before any result exists.
+- **C-M8, transmission assembly.** In State B it sits where the February
+  1914 plan puts it, next to motor assembly.
+- **C-M10, motor test.** The 19 blocks stand in the BLOCK TEST bay. The
+  yard MOTOR TEST label is unexplained; it is drawn on the plan page as
+  context only.
+- **C-M11.** Each state uses its own test method.
+- **C-M12, C-M13.** Accepted as the historian proposed (old-style piston
+  time a gap; op 19½ as printed, low confidence).
+- **Holdout guard (D209).** `motor.B.link.chassis.batch` duplicates the
+  frozen `chassis.B.motor_delivery.truck_capacity`.
+  - The slice-3 scenario references only the chassis one.
+  - The motor-to-chassis coupling stays a separate scenario, off by
+    default, until Dennis's holdout judgement.
+- **Check 7:** the estimate share rises by about 170 fields (motor A).
+  Reported as measured.
