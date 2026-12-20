@@ -2522,6 +2522,8 @@ export class World {
       flashLamp: this.lit.flashLamp && (this.lit.flash.visible || this.lit.flashShadow.visible || this.lit.flashSpot.visible) ? flashLampInfo(this.lit.flashLamp) : null,
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
       bake: this.lit.bake ? { ...this.lit.bake } : null,
+      /** Light pass 46: the floor reflection table against the inputs it records (ok false: the table is off). */
+      floorRefl: this.lit.floorReflCheck ? { ...this.lit.floorReflCheck, on: this.lit.uFloorRefl.value === 1 } : null,
       lightmaps: { ...this.lit.lmState, shellBaked: this.lit.shellBaked, bgBaked: this.lit.bgBaked },
       /** Light pass 35e: the per-state floor-line atlas drawn inside the line rect (null: floor atlas there). */
       floorLine: this.lit.floorLineBound ? { ...this.lit.floorLineBound } : null,

@@ -84,7 +84,8 @@ import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
 import { glassFarENode, glassStraightNode } from "./glassViewNode";
 import plantRaw from "../../layout/plant.json";
-import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
+import { bakeAssetsText, checkBake, checkFloorReflInputs, recordedHashIn, specWindowKey, type BakeCheck, type FloorReflCheck } from "./bakeCheck";
+import { textSha } from "./placedLayout";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 import { floorLinePlan, type FloorLineHave } from "./floorLine";
 import { edgeWearConstants, flashClearRule, flashConstants, floorLineConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
@@ -507,6 +508,11 @@ export interface RoomLight {
   readonly keyDir: THREE.Vector3;
   /** The bake belongs to the loaded assets (checkRoomBake): its lightmaps may be drawn. */
   baked: boolean;
+  /**
+   * Light pass 46: SHA-256 of the room's floor mask file as fetched (a bake input of every room part, as the
+   * shop's mask); null when not shipped, not loaded or not hashable. The mask is fetched when the room is added.
+   */
+  readonly floorMaskSha: Promise<string | null>;
   /** John R materials pass: adaptation anchor of the room (Lighting.anchorOf), 0 until its grid arrives (no limit). */
   anchor: number;
 }
@@ -1050,7 +1056,7 @@ export class Lighting {
    * SHA-256 of each loaded environment asset; `shellHasUV2`: the shell geometry has TEXCOORD_1.
    * A rejected bake leaves every atlas off (probes) and warns once on the console.
    */
-  verifyBake(loaded: Record<string, string | null>, shellHasUV2: boolean, floorMask?: string | null): BakeCheck {
+  verifyBake(loaded: Record<string, string | null>, shellHasUV2: boolean, floorMask?: string | null, layout?: string | null): BakeCheck {
     const shellAtlas = (LIGHTMAP_META.atlases as Partial<LightmapMeta["atlases"]>).shell as (LightmapMeta["atlases"]["shell"] & { stats?: { coverage?: number } }) | undefined;
     const cov = shellAtlas?.stats?.coverage;
     // The shell atlas is used when it exists, the shell has UV2 and the bake does not report a
@@ -1058,12 +1064,33 @@ export class Lighting {
     const wantShell = !!shellAtlas?.file && shellHasUV2 && !(typeof cov === "number" && cov < 0.05);
     const knownBakeIds = (LIGHTING.bakes ?? []).map((b) => b.id).filter((x): x is string => typeof x === "string");
     const r = checkBake(LIGHTMAP_META, {
-      knownBakeIds, loaded, shellAsset: wantShell ? shellAtlas?.asset ?? null : null, manifestBakeIds: Object.fromEntries(MANIFEST_BAKE_IDS), force: Lighting.forceUnverified, floorMask,
+      knownBakeIds, loaded, shellAsset: wantShell ? shellAtlas?.asset ?? null : null, manifestBakeIds: Object.fromEntries(MANIFEST_BAKE_IDS), force: Lighting.forceUnverified, floorMask, layout,
     });
     this.bake = r;
     this.shellBaked = r.status !== "rejected" && wantShell;
     if (r.status === "rejected") console.warn(`[lighting] lightmaps not used, probes only: ${r.reasons.join("; ")}`);
     else if (r.status === "forced") console.warn(`[lighting] lightmaps used although the bake check failed (?lightmaps=unverified): ${r.reasons.join("; ")}`);
+    return r;
+  }
+
+  /** Light pass 46: the floor reflection table against the inputs it records (null until verifyFloorRefl). */
+  floorReflCheck: FloorReflCheck | null = null;
+
+  /**
+   * Light pass 46: is the floor reflection table (a derived output of the bake, light pass 38) built from the shipped
+   * probes, SH window, floor mask, layout (`layout`: the placed layout's digest, as given to verifyBake) and baked
+   * assets? A stale table stays off (the floor keeps the plain SH probe specular) and is reported.
+   */
+  async verifyFloorRefl(layout: string | null): Promise<FloorReflCheck> {
+    const P = probesRaw as unknown as { sh?: { sha256?: string; specWindow?: { sigma?: number[] } } };
+    const meta = LIGHTMAP_META as unknown as { probesSH?: { sha256?: string }; floorMask?: { pixelSha256?: string } };
+    // the SH the runtime draws (probes.json) and the bake record's copy must agree before either is compared
+    const sh = P.sh?.sha256 && P.sh.sha256 === meta.probesSH?.sha256 ? P.sh.sha256 : null;
+    const r = checkFloorReflInputs(LIGHTMAP_META, {
+      probesSH: sh, specWindow: specWindowKey(P.sh?.specWindow?.sigma), floorMask: meta.floorMask?.pixelSha256 ?? null, layout, bakeAssets: await textSha(bakeAssetsText(LIGHTMAP_META)),
+    });
+    this.floorReflCheck = r;
+    if (!r.ok && FLOOR_REFL) console.warn(`[lighting] floor reflection table not used: ${r.reasons.join("; ")}`);
     return r;
   }
 
@@ -1358,7 +1385,17 @@ export class Lighting {
       keyDir: new THREE.Vector3(kd[0], kd[1], kd[2]).normalize(),
       baked: false,
       anchor: 0,
+      floorMaskSha: Promise.resolve(null),
     };
+    // light pass 46: the room's floor mask is a bake input, so it is fetched now and hashed for the room's bake
+    // check (chassisArea.ts checkRoomBake), as the shop's mask at construction; 80 kB, on demand with the room
+    const maskFile = data.meta.floorMask?.file;
+    const mu = maskFile ? lightUrls(maskFile) : [];
+    if (!mu.length) this.errors.push(`room ${data.id}: floor mask ${maskFile ?? "(none)"} not shipped`);
+    else
+      (room as { floorMaskSha: Promise<string | null> }).floorMaskSha = new Promise((res) => {
+        loadBitmapTexture(mu, { srgb: false, flip: true, mipmaps: true, repeat: false }, (m) => (this.errors.push(m), res(null)), room.lm.floorMask, undefined, (b) => void b.arrayBuffer().then(sha256Hex).then(res, () => res(null)));
+      });
     this.rooms.push(room);
     const u = urlOf(P.file);
     if (!u) this.errors.push(`room ${data.id}: probes ${P.file} not shipped`);
@@ -1379,7 +1416,7 @@ export class Lighting {
     return room;
   }
 
-  /** Streams a room's lightmaps and floor mask (full resolution; the tier's scale applies). */
+  /** Streams a room's lightmaps (full resolution; the tier's scale applies). The floor mask comes with addRoom. */
   loadRoomLightmaps(room: RoomLight): void {
     if (!room.baked || this.lmRequested.has(`room:${room.data.id}`)) return;
     this.lmRequested.add(`room:${room.data.id}`);
@@ -1388,7 +1425,7 @@ export class Lighting {
       [room.lm.floor, M.atlases.floor.file, true, true, room.uLm.floor],
       [room.lm.inst, M.atlases.inst.file, false, false, room.uLm.inst],
       [room.lm.shell, M.atlases.shell.file, false, false, room.uLm.shell],
-      [room.lm.floorMask, M.floorMask.file, true, true, null],
+      // light pass 46: the floor mask is fetched (and hashed) by addRoom
     ];
     for (const [tex, file, flip, mipmaps, on] of list) {
       const u = lightUrls(file);
@@ -2387,6 +2424,11 @@ export class Lighting {
   private applyFloorRefl(): void {
     const fr = FLOOR_REFL;
     if (!fr || !this.probeSH) return;
+    // light pass 46: a table built from other inputs than the shipped ones stays off (verifyFloorRefl)
+    if (!this.floorReflCheck?.ok) {
+      this.uFloorRefl.value = 0;
+      return;
+    }
     if (this.debugBakedOnly) {
       this.uFloorRefl.value = 0;
       return;

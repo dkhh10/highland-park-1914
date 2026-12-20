@@ -97,6 +97,21 @@ def floor_mask(scene):
     return np.stack([R, G, B], -1).astype(np.float32)
 
 
+def mask_pixels(mask):
+    """The mask as the shipped file holds it: uint8 RGB, rows north-up (row 0 = north), as write_mask_png writes it."""
+    import numpy as np
+    return np.ascontiguousarray(np.round(np.clip(mask, 0, 1) * 255).astype(np.uint8)[::-1])
+
+
+def mask_input(mask):
+    """Light pass 46: the floor mask is a bake input of every part (its mean oil sets the floor albedo in the bounce),
+    so each part records the SHA-256 of the mask pixels it was baked with (finalize: floorMask.bakedWith[part]; the
+    runtime and world/tools/check_bake_inputs.ts compare it with the shipped mask, world/src/lit/bakeCheck.ts)."""
+    import hashlib
+    px = mask_pixels(mask)
+    return {"pixelSha256": hashlib.sha256(px.tobytes()).hexdigest(), "px": [int(px.shape[1]), int(px.shape[0])]}
+
+
 def write_mask_png(mask, path):
     """Rows north-up in the file (the runtime decodes the planar maps with a vertical flip)."""
     import numpy as np
@@ -149,6 +164,8 @@ def finalize():
             raise SystemExit(f"{fp} missing: bake part {part} first")
         frag = json.load(open(fp))
         meta["timings_s"][part] = frag.get("bake_s")
+        if "floorMaskInput" in frag:      # light pass 46: the mask each part was baked with
+            meta.setdefault("floorMask", {}).setdefault("bakedWith", {})[part] = frag["floorMaskInput"]["pixelSha256"]
         pk = peak_gb(part)
         if pk:
             meta["peakMemory_GB"][part] = pk
@@ -168,10 +185,12 @@ def finalize():
                 arr = np.asarray(Image.open(mp).convert("RGB"))
                 Image.fromarray(arr).save(md, "WEBP", lossless=True, exact=True, quality=100, method=6)
                 assert (np.asarray(Image.open(md).convert("RGB")) == arr).all(), "floor mask webp is not lossless"
-                meta["floorMask"] = {"file": f"assets/light/{NAME}.floor_mask.webp", "px": list(arr.shape[1::-1]), "planar": a["planar"],
+                meta["floorMask"] = {**meta.get("floorMask", {}), "file": f"assets/light/{NAME}.floor_mask.webp", "px": list(arr.shape[1::-1]), "planar": a["planar"],
                                      "channels": CFG["floorMask"]["channels"], "bytes": os.path.getsize(md),
                                      "encoding": "lossless webp; rows north-up (decode with a vertical flip, as the floor atlas)",
-                                     "generator": "light_johnr.py floor_mask from world/lighting/johnr_fa.json floorMask.pattern"}
+                                     "generator": "light_johnr.py floor_mask from world/lighting/johnr_fa.json floorMask.pattern",
+                                     # light pass 46: the file and its pixels, against which bakedWith is checked
+                                     "sha256": sha(md), "pixelSha256": __import__("hashlib").sha256(np.ascontiguousarray(arr).tobytes()).hexdigest()}
             if part == "inst":
                 meta["instances"] = frag["instances"]
                 meta["instanceOrder"] = "index i = i-th entry of expandJohnRInstances(plant, [chassis_B]).assets[assetId] (world/src/johnR.ts)"
@@ -454,7 +473,7 @@ def main():
     log(f"adaptive sampling off; samples per part {S}")
     bpy.context.view_layer.update()
     LP["log_mem"]("scene built")
-    frag = {"part": PART, "unknownMaterials": unknown}
+    frag = {"part": PART, "unknownMaterials": unknown, "floorMaskInput": mask_input(mask)}
     t = time.time()
     if PART in ("floor", "shell", "inst"):
         if PART == "floor":

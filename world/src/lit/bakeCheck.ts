@@ -21,6 +21,10 @@
 //    be the one the bake record names (`floorMask.sha256`), and every bake part that reads the
 //    floor's albedo must have been baked with that mask (`floorMask.bakedWith[part]` equals
 //    `floorMask.pixelSha256`). A stale mask is a stale bake (checkFloorMaskInput).
+//  - light pass 46 (D204 ruling 3): the layout is a bake input too. When the caller passes the digest
+//    of the placements it lays out (`layout`, lit/layoutDigest.ts), every bake part must have been baked
+//    with that layout (`layout.bakedWith[part]`): a placement moved, turned, scaled or re-tagged after
+//    the bake makes the bake stale (checkLayoutInput).
 //
 // Anything else is "rejected": the caller lights everything with the probes, warns on the
 // console and reports the reasons in lighting(). The check is all-or-nothing on purpose: the
@@ -37,9 +41,20 @@ export interface BakeCheck {
   lowRes: Record<string, string>;
   /** Light pass 45: the floor mask as a bake input (present when the caller passed its hash). */
   floorMask?: FloorMaskCheck;
+  /** Light pass 46: the layout as a bake input (present when the caller passed its digest). */
+  layout?: LayoutCheck;
 }
 
 export type InputState = "match" | "mismatch" | "no-hash" | "not-loaded";
+
+/** Light pass 46: was every bake part baked with the layout the caller lays out? */
+export interface LayoutCheck {
+  /** The caller's digest: "match" when every part matches it, "not-loaded" when it could not be computed. */
+  digest: InputState;
+  /** Per required bake part: `layout.bakedWith[part]` against the caller's digest. */
+  parts: Record<string, Exclude<InputState, "not-loaded">>;
+  reasons: string[];
+}
 
 /** Light pass 45: is the shipped floor mask the one every bake part was baked with? */
 export interface FloorMaskCheck {
@@ -132,7 +147,16 @@ export function maskReadingParts(meta: unknown): string[] {
  * and the offline check (world/tools/check_bake_inputs.ts) use the same rule.
  */
 export function checkFloorMaskInput(meta: unknown, loaded: string | null): FloorMaskCheck {
-  const fm = obj(obj(meta)?.floorMask);
+  return checkMaskRecord(obj(meta)?.floorMask, loaded, maskReadingParts(meta));
+}
+
+/**
+ * The mask rule on one mask record (`{ sha256, pixelSha256, bakedWith }`) and the parts that must
+ * have read it: the shop's (checkFloorMaskInput) and, light pass 46, the John R room's
+ * (roomLight.ts checkRoomFloorMask: parts floor, shell, inst, probes).
+ */
+export function checkMaskRecord(record: unknown, loaded: string | null, required: readonly string[]): FloorMaskCheck {
+  const fm = obj(record);
   const reasons: string[] = [];
   const want = normHash(str(fm?.sha256));
   const have = normHash(loaded);
@@ -143,7 +167,7 @@ export function checkFloorMaskInput(meta: unknown, loaded: string | null): Floor
   const px = normHash(str(fm?.pixelSha256));
   const bw = obj(fm?.bakedWith) ?? {};
   const parts: FloorMaskCheck["parts"] = {};
-  for (const p of maskReadingParts(meta)) {
+  for (const p of required) {
     const h = normHash(str(bw[p]));
     parts[p] = !h || !px ? "no-hash" : h === px ? "match" : "mismatch";
   }
@@ -151,6 +175,107 @@ export function checkFloorMaskInput(meta: unknown, loaded: string | null): Floor
   if (bad("no-hash").length) reasons.push(`no recorded floor-mask input for bake part(s) ${bad("no-hash").join(", ")}`);
   if (bad("mismatch").length) reasons.push(`bake part(s) ${bad("mismatch").join(", ")} were baked with another floor mask than the shipped one`);
   return { file, parts, reasons };
+}
+
+/**
+ * Light pass 46: the bake parts whose scene held the layout's placements: every mask-reading part
+ * and the line AO (lineao: ambient occlusion of the geometry around the line, so placements matter
+ * to it although the mask does not).
+ */
+export function layoutReadingParts(meta: unknown): string[] {
+  const out = maskReadingParts(meta);
+  if (obj(meta)?.lineAO) out.push("lineao");
+  return out;
+}
+
+/**
+ * Light pass 46 (D204 ruling 3): the layout against the bake record. `digest`: SHA-256 of the
+ * canonical placement list the caller lays out (lit/layoutDigest.ts layoutLines; null: not
+ * computed). Every layout-reading part must record that digest (`layout.bakedWith[part]`, written
+ * by light_finalize.py from each part's fragment, layout_digest.py). Platform-free: the runtime
+ * (envBuild.ts) and world/tools/check_bake_inputs.ts use the same rule.
+ */
+export function checkLayoutInput(meta: unknown, digest: string | null): LayoutCheck {
+  const bw = obj(obj(obj(meta)?.layout)?.bakedWith) ?? {};
+  const have = normHash(digest);
+  const reasons: string[] = [];
+  const parts: LayoutCheck["parts"] = {};
+  for (const p of layoutReadingParts(meta)) {
+    const h = normHash(str(bw[p]));
+    parts[p] = !h ? "no-hash" : !have ? "mismatch" : h === have ? "match" : "mismatch";
+  }
+  const bad = (v: string) => Object.entries(parts).filter(([, x]) => x === v).map(([k]) => k);
+  if (!have) reasons.push("the layout digest of the placed scene was not computed");
+  if (bad("no-hash").length) reasons.push(`no recorded layout input for bake part(s) ${bad("no-hash").join(", ")}`);
+  if (have && bad("mismatch").length) reasons.push(`bake part(s) ${bad("mismatch").join(", ")} were baked with another layout than the placed one (a placement moved, turned, scaled, re-tagged, added or removed since): re-bake`);
+  const digestState: InputState = !have ? "not-loaded" : Object.values(parts).every((v) => v === "match") ? "match" : bad("no-hash").length && !bad("mismatch").length ? "no-hash" : "mismatch";
+  return { digest: digestState, parts, reasons };
+}
+
+/**
+ * Light pass 46: the John R room's floor mask is a bake input too (light_johnr.py: its mean oil sets the
+ * floor's albedo in the bounce of every part). The room parts that read it: the atlases present and the probes.
+ */
+export function roomMaskReadingParts(meta: unknown): string[] {
+  const m = obj(meta);
+  if (!m) return [];
+  const at = obj(m.atlases) ?? {};
+  const out = ["floor", "shell", "inst"].filter((k) => obj(at[k]));
+  if (m.probes) out.push("probes");
+  return out;
+}
+
+/**
+ * Light pass 46: the floor reflection table (lightmap.json floorRefl, light pass 38) is a derived output of
+ * the bake: M is the shipped SH probe specular, T path-traced panoramas of the baked scene. Its record names
+ * the inputs it was built from (`floorRefl.inputs`):
+ *  - probesSH:   SHA-256 of the SH half floats it was built against (probes.json sh.sha256 = probesSH.sha256);
+ *  - specWindow: the SH specular window (probes.json sh.specWindow.sigma) its M used;
+ *  - floorMask:  the floor-mask pixels of the panorama scene (floorMask.pixelSha256);
+ *  - layout:     the layout digest of the panorama scene (layoutDigest.ts);
+ *  - bakeAssets: SHA-256 of the bake record's asset hashes (bakeAssetsText: env and background .glb files).
+ * Any input that differs from the current one makes the table stale: the runtime then leaves it off
+ * (the floor takes the plain SH probe specular) and reports it; world/tools/check_bake_inputs.ts fails.
+ */
+export type FloorReflInput = "probesSH" | "specWindow" | "floorMask" | "layout" | "bakeAssets";
+export const FLOOR_REFL_INPUTS: readonly FloorReflInput[] = ["probesSH", "specWindow", "floorMask", "layout", "bakeAssets"];
+
+/** The text whose SHA-256 is `floorRefl.inputs.bakeAssets`: one "env|id|sha" or "bg|id|sha" line per recorded asset, sorted. */
+export function bakeAssetsText(meta: unknown): string {
+  const m = obj(meta);
+  const lines: string[] = [];
+  for (const [id, r] of Object.entries(obj(m?.assets) ?? {})) lines.push(`env|${id}|${recordedHashIn(r) ?? ""}`);
+  for (const [id, r] of Object.entries(obj(obj(m?.background)?.assets) ?? {})) lines.push(`bg|${id}|${recordedHashIn(r) ?? ""}`);
+  return lines.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map((s) => `${s}\n`).join("");
+}
+
+/** The SH window as recorded (numbers rounded to 1e-6, joined by commas). */
+export const specWindowKey = (w: unknown): string | null => (Array.isArray(w) && w.every((x) => typeof x === "number") ? w.map((x) => String(Math.round((x as number) * 1e6) / 1e6)).join(",") : null);
+
+export interface FloorReflCheck {
+  ok: boolean;
+  inputs: Partial<Record<FloorReflInput, InputState>>;
+  reasons: string[];
+}
+
+/** The table's recorded inputs against the current ones; inputs the caller leaves undefined are not checked. */
+export function checkFloorReflInputs(meta: unknown, current: Partial<Record<FloorReflInput, string | null>>): FloorReflCheck {
+  const fr = obj(obj(meta)?.floorRefl);
+  const rec = obj(fr?.inputs) ?? {};
+  const inputs: FloorReflCheck["inputs"] = {};
+  const reasons: string[] = [];
+  if (!fr) return { ok: false, inputs, reasons: ["the bake has no floor reflection table"] };
+  for (const k of FLOOR_REFL_INPUTS) {
+    if (current[k] === undefined) continue;
+    const want = k === "specWindow" ? specWindowKey(rec[k]) : normHash(str(rec[k]));
+    const have = k === "specWindow" ? current[k] : normHash(current[k] ?? null);
+    inputs[k] = !want ? "no-hash" : !have ? "not-loaded" : want === have ? "match" : "mismatch";
+  }
+  const bad = (v: string) => Object.entries(inputs).filter(([, x]) => x === v).map(([k]) => k);
+  if (bad("no-hash").length) reasons.push(`the floor reflection table records no ${bad("no-hash").join(", ")} input`);
+  if (bad("not-loaded").length) reasons.push(`current ${bad("not-loaded").join(", ")} not available for the floor reflection table check`);
+  if (bad("mismatch").length) reasons.push(`the floor reflection table was built from another ${bad("mismatch").join(", ")} than the shipped one: regenerate it (renders/dev/light/pass46/scripts)`);
+  return { ok: reasons.length === 0, inputs, reasons };
 }
 
 export interface BakeCheckInput {
@@ -169,6 +294,11 @@ export interface BakeCheckInput {
    * Omitted (undefined): the mask is not checked (callers that do not load it).
    */
   floorMask?: string | null;
+  /**
+   * Light pass 46: SHA-256 of the placed layout (lit/layoutDigest.ts; null: not computed).
+   * Omitted (undefined): the layout is not checked.
+   */
+  layout?: string | null;
 }
 
 export function checkBake(meta: unknown, inp: BakeCheckInput): BakeCheck {
@@ -200,8 +330,13 @@ export function checkBake(meta: unknown, inp: BakeCheckInput): BakeCheck {
     floorMask = checkFloorMaskInput(meta, inp.floorMask);
     reasons.push(...floorMask.reasons);
   }
+  let layout: LayoutCheck | undefined;
+  if (inp.layout !== undefined) {
+    layout = checkLayoutInput(meta, inp.layout);
+    reasons.push(...layout.reasons);
+  }
   const ok = reasons.length === 0;
-  return { status: ok ? "verified" : inp.force ? "forced" : "rejected", bakeId, reasons, assets, lowRes: lowResFiles(meta), ...(floorMask ? { floorMask } : {}) };
+  return { status: ok ? "verified" : inp.force ? "forced" : "rejected", bakeId, reasons, assets, lowRes: lowResFiles(meta), ...(floorMask ? { floorMask } : {}), ...(layout ? { layout } : {}) };
 }
 
 /**

@@ -18,6 +18,8 @@ between its channels), and writes into assets/light/shop_se.lightmap.json:
                   the same build by world/tools/pack_env.ts)
   atlases.*.fileLow  half-resolution copies (first view), RGBA channels resampled separately so the
                   AO alpha is not premultiplied into the colour
+  layout.bakedWith (light pass 46, D204 ruling 3): per part, the layout digest its fragment
+                  records (layout_digest.py); checked like the floor mask (bakeCheck.ts checkLayoutInput)
   floorMask.sha256, floorMask.pixelSha256, floorMask.bakedWith (light pass 45, D198 gap): the
                   floor mask is a bake input (the floor's albedo in every part's bounce). sha256 =
                   the shipped lossless webp's bytes, pixelSha256 = its decoded RGB bytes (uint8,
@@ -88,6 +90,16 @@ def set_floor_mask_record(m, v):
 def mask_baked_with(m, part, v):
     """Light pass 45: the floor mask a part was baked with (its fragment's floorMaskInput)."""
     m.setdefault("floorMask", {}).setdefault("bakedWith", {})[part] = v["pixelSha256"]
+
+
+def layout_baked_with(m, part, v):
+    """Light pass 46 (D204 ruling 3): the layout a part was baked with (its fragment's layoutInput, layout_digest.py)."""
+    lay = m.setdefault("layout", {})
+    lay.setdefault("bakedWith", {})[part] = v["sha256"]
+    lay["rule"] = LAYOUT_RULE
+
+
+LAYOUT_RULE = "light pass 46: bakedWith[part] = digest of every placement the part's scene held (world/blender/layout_digest.py); the runtime and check_bake_inputs.ts recompute it and reject the bake if any part differs"
 
 
 def mask_pixel_sha(path):
@@ -233,6 +245,8 @@ def merge():
                 set_floor_mask_record(m, v)
             elif k == "floorMaskInput":
                 mask_baked_with(m, part, v)
+            elif k == "layoutInput":
+                layout_baked_with(m, part, v)
             else:
                 m[k] = v
         mem = os.path.join(BUILD, f"time_{part}.txt")
@@ -511,6 +525,9 @@ def partial(parts):
             elif k == "floorMaskInput":
                 mask_baked_with(m, part, v)
                 touched["records"].append("floorMask.bakedWith")
+            elif k == "layoutInput":
+                layout_baked_with(m, part, v)
+                touched["records"].append("layout.bakedWith")
             else:
                 m[k] = v
                 touched["records"].append(k)

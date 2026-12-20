@@ -458,6 +458,16 @@ def floor_mask_png():
     return p
 
 
+def layout_input():
+    """Light pass 46 (D204 ruling 3): the layout is a bake input (a moved placement changes the light on it and its
+    neighbours), so each part records the digest of every placement its scene held: world/blender/layout_digest.py
+    over build/assets/env/env_instances.json, dressing_instances.json and world/layout/background_se.json, the files
+    this scene is built from (light_finalize.py layout.bakedWith; world/src/lit/bakeCheck.ts checkLayoutInput)."""
+    sys.path.insert(0, os.path.join(ROOT, "world/blender"))
+    import layout_digest as LD
+    return LD.layout_digest(ROOT)
+
+
 def floor_mask_input():
     """Light pass 45 (D198 gap): the floor mask is a bake input (the floor's albedo in the bounce of every part),
     so each part records the mask it was baked with: SHA-256 of the mask's RGB bytes (uint8, rows as in the
@@ -3169,6 +3179,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
                 frag["instanceStates"] = {"perAsset": sts, "bakedWith": "instances tagged A or B (Instance.state) are hidden in the static bake of every atlas and the probes, as the state-tagged dressing; each tagged instance's own rect was baked with its state's tagged instances and dressing visible (bake 15: in its own process, part inst@<state>); the per-state line AO includes them"}
             frag["instStates"] = states
             frag["floorMaskInput"] = floor_mask_input()
+            frag["layoutInput"] = layout_input()
             frag["timings_s"][part] = round(time.time() - t, 1)
             log_mem(f"part {part} end")
             json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
@@ -3215,6 +3226,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         os.makedirs(SRC_LIGHT, exist_ok=True)
         np.savez(os.path.join(SRC_LIGHT, f"inst_state_{s}.npz"), box=np.array([y0, y1, x0, x1, W, H]),
                  timing_s=np.array([time.time() - t]), mask_sha=np.array(floor_mask_input()["pixelSha256"]),
+                 layout_sha=np.array(layout_input()["sha256"]),
                  **{kind: r2[kind][y0:y1, x0:x1] for kind in r2})
         log_mem(f"part {part} end")
         log(f"bake part {part} done in {time.time() - t:.1f} s (crop written; added in by instenc)")
@@ -3289,6 +3301,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         frag["lineProbes"] = {PROBE_STATE: bake_line_probes(PROBE_STATE, lines, dress, tagged or {})}
     frag["timings_s"][part] = round(time.time() - t, 1)
     frag["floorMaskInput"] = floor_mask_input()
+    frag["layoutInput"] = layout_input()
     log_mem(f"part {part} end")
     os.makedirs(SRC_LIGHT, exist_ok=True)
     json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
@@ -3321,6 +3334,9 @@ def inst_encode():
         # light pass 45: every process of the inst part must have been baked with the same floor mask
         if "mask_sha" in z and "floorMaskInput" in frag:
             assert str(z["mask_sha"]) == frag["floorMaskInput"]["pixelSha256"], f"{f}: baked with another floor mask than part inst; re-run inst@{s}"
+        # light pass 46: and with the same layout
+        if "layout_sha" in z and "layoutInput" in frag:
+            assert str(z["layout_sha"]) == frag["layoutInput"]["sha256"], f"{f}: baked with another layout than part inst; re-run inst@{s}"
         for kind in res:
             if kind in ("ISLAND", "ISLDIST"):
                 continue

@@ -77,8 +77,8 @@ describe.skipIf(!existsSync(metaPath))('shipped bake: the floor mask is the one 
     expect(r.reasons, 'floor mask changed after the bake: re-bake (sh world/blender/bake_all.sh <parts>), see light pass 45').toEqual([]);
     expect(existsSync(f.replace(/\.webp$/, '.avif'))).toBe(false);
   });
-  it('world/tools/check_bake_inputs.ts counts the mask among the inputs', () => {
-    const lines = bakeInputLines();
+  it('world/tools/check_bake_inputs.ts counts the mask among the inputs', async () => {
+    const lines = await bakeInputLines();
     expect(lines.filter((l) => l.kind === 'floorMask').length).toBe(1 + maskReadingParts(JSON.parse(readFileSync(metaPath, 'utf8'))).length);
   });
 });

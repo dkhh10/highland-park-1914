@@ -1,0 +1,38 @@
+{
+ "stateShare": {
+  "A": [
+   0.932,
+   0.951,
+   0.984
+  ],
+  "B": [
+   0.93,
+   0.951,
+   0.984
+  ]
+ },
+ "layout": {
+  "sha256": "7554b7410dc3388364e0fd281b67b2be1578240dc6515d12ba47e496f50c2c8f",
+  "parts": {
+   "env": "1ef403a0ecc8d35d1826e5fb593fb2a9eb9e8d560103bfdbbb18abb6a8649e22",
+   "dressing": "a3f8289b80220aef82eb50dd092e7ef133da40a5320a7f3a3c974bb7a1b1f814",
+   "bg": "0920c50ba81fe2a1084d7b8eb635d8fcee1a7830398ffe3809465b1ed0b52621"
+  },
+  "counts": {
+   "env": 5607,
+   "dressing": 2381,
+   "bg": 347
+  }
+ },
+ "inputs": {
+  "probesSH": "6eb9e8e36558a6aa670de2b5b1dbb7f2af8b54cbc02f9a9edd868a2b7545400d",
+  "specWindow": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "floorMask": "7896d7895512c4d18bf8b68819e338d2b6debe82f36b486ad232d3533255eb17",
+  "layout": "7554b7410dc3388364e0fd281b67b2be1578240dc6515d12ba47e496f50c2c8f",
+  "bakeAssets": "5511043599cd9e10ebb3ad9cc4a63900d0fa1c352ca0b9a377c20f338fe96946"
+ }
+}

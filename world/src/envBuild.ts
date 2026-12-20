@@ -22,6 +22,7 @@ import { loadPlant, type PlantLayout } from "./layout";
 import { applyLampVariation, lampVariationOf } from "./lampVariation";
 import { instanceMatrix, lampPlacement } from "./envPlace";
 import { expandDressing, validateDressing, type DressingRules } from "./dressing";
+import { placedLayoutSha } from "./lit/placedLayout";
 
 export const SHELL_ID = "env.bldg.shop_se.shell";
 
@@ -87,7 +88,12 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     const shellHasUV2 = !!shellAsset && piecesAt(shellAsset, 0).length > 0 && piecesAt(shellAsset, 0).every((p) => !!p.geometry.getAttribute("uv1"));
     // light pass 45: the floor mask is a bake input (fetched at Lighting's construction, 0.3 MB, so
     // normally hashed long before the env .glb files are in)
-    const r = lit.verifyBake(loaded, shellHasUV2, await lit.floorMaskSha);
+    // light pass 46 (D204 ruling 3): the layout is a bake input; its digest over what is placed here (env and
+    // dressing expanded with the bake's own function, the background part from the build: lit/placedLayout.ts)
+    const layoutSha = await placedLayoutSha(plant, dressingRaw as unknown as DressingRules);
+    const r = lit.verifyBake(loaded, shellHasUV2, await lit.floorMaskSha, layoutSha);
+    const fr = await lit.verifyFloorRefl(layoutSha);
+    if (!fr.ok) gaps?.push(`lighting: floor reflection table not used (plain probe specular on the floor): ${fr.reasons.join("; ")}`);
     if (r.status === "rejected") gaps?.push(`lighting: lightmaps not used, everything lit by the probes: ${r.reasons.join("; ")}`);
     if (r.status === "forced") gaps?.push(`lighting: lightmaps forced although the bake check failed: ${r.reasons.join("; ")}`);
     if (lit.bakeUsable && !lit.shellBaked) gaps?.push("lighting: the shell's non-floor faces are lit by the probes (no usable shell atlas in the bake)");

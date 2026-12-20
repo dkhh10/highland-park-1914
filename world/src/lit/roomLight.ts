@@ -7,6 +7,7 @@
 // world/lighting/johnr_fa.json.
 
 import type { LineProbeRecord } from "../lighting/lineProbes";
+import { checkMaskRecord, roomMaskReadingParts } from "./bakeCheck";
 import type { PlanarSpec } from "../lighting/lightmap";
 import { baseMaterialName } from "../materials/library";
 import johnrLightmapRaw from "../../../assets/light/johnr_fa.lightmap.json";
@@ -28,7 +29,8 @@ export interface RoomLightmapMeta {
   assets: Record<string, { file: string; sha256: string }>;
   probes: LineProbeRecord & { bytes?: number };
   keyLight: { direction_world: [number, number, number]; share: number };
-  floorMask: { file: string; planar: PlanarSpec };
+  /** Light pass 46: sha256 (file), pixelSha256 (decoded RGB) and bakedWith[part], as the shop's record. */
+  floorMask: { file: string; planar: PlanarSpec; sha256?: string; pixelSha256?: string; bakedWith?: Record<string, string> };
 }
 
 export interface RoomSpec {
@@ -98,9 +100,13 @@ export function roomSkyWeight(spec: RoomSpec, Zft: number): number {
  * one that the bake does not record was not in the bake, so the bake is refused as a whole (as the
  * shop's bake is refused for an asset without a recorded hash) instead of passing while that asset
  * is drawn on the probes alone.
+ * Light pass 46: `floorMask` (the loaded mask file's SHA-256; null when not loaded) makes the room's floor
+ * mask a bake input as the shop's (bakeCheck.ts checkMaskRecord over roomMaskReadingParts); omitted
+ * (undefined), the mask is not checked.
  */
-export function checkRoomBake(meta: RoomLightmapMeta, loaded: Record<string, string | null>, expected: readonly string[] = []): { ok: boolean; reasons: string[] } {
+export function checkRoomBake(meta: RoomLightmapMeta, loaded: Record<string, string | null>, expected: readonly string[] = [], floorMask?: string | null): { ok: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  if (floorMask !== undefined) reasons.push(...checkMaskRecord(meta.floorMask, floorMask, roomMaskReadingParts(meta)).reasons.map((r) => `room ${r}`));
   const absent = [...new Set(expected)].filter((id) => !meta.assets?.[id]);
   if (absent.length) reasons.push(`no recorded hash for ${absent.length} of ${new Set([...expected, ...Object.keys(meta.assets ?? {})]).size} room assets (not in the bake): ${absent.join(", ")}`);
   for (const [id, rec] of Object.entries(meta.assets ?? {})) {

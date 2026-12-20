@@ -12,7 +12,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePlant, loadPlant } from '../src/layout';
-import { expandEnvInstances, isEnvDrawExcluded, type Instance } from '../src/instances';
+import { expandEnvInstances, type Instance } from '../src/instances';
+import { bakeLayoutSets } from '../src/lit/layoutDigest';
 import { expandDressing, validateDressing, type DressingRules } from './dressing';
 import { DRESSING_INSTANCES, ENV_INSTANCES } from './build_paths';
 import { applyLampVariation, lampVariationOf } from './lamp_variation';
@@ -24,20 +25,20 @@ for (const w of v.warnings) console.warn(`warning: ${w}`);
 const plant = loadPlant(raw);
 // environment pass 6: per-lamp lit / dZ / tilt from plant.json lighting.instanceVariation; the
 // runtime applies the same function (world/src/lampVariation.ts, envBuild.ts)
+// light pass 46: the sets come from world/src/lit/layoutDigest.ts bakeLayoutSets, the function the layout digest
+// of the bake check (runtime and world/tools/check_bake_inputs.ts) recomputes them with, so both see these files
 const laid = applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant));
-// light pass 28 (D146 open item b): the runtime's draw exclusions (instances.ts ENV_DRAW_EXCLUSIONS,
-// isEnvDrawExcluded) apply to these files too, so the bake (light_pass.py) and the Blender preview
-// see the same occluders the runtime draws. Only non-baked assets may be excluded: the instance
-// atlas rects are indexed by expandEnvInstances order (world/test/envDrawExclusion.test.ts), and
-// this throws if an excluded env asset is one the bake gives rects.
+const dressRaw = JSON.parse(readFileSync(join(root, 'world/layout/dressing_se.json'), 'utf8'));
+const errs = validateDressing(dressRaw);
+if (errs.length) throw new Error(`dressing_se.json: ${errs.join('; ')}`);
+const sets = bakeLayoutSets(plant, dressRaw as DressingRules);
 const bakedEnv = Object.keys(JSON.parse(readFileSync(join(root, 'world/lighting/shop_se.json'), 'utf8')).bakeSettings.atlases.inst.texelsPerInstance);
 let dropped = 0;
-const set = { ...laid, assets: {} as typeof laid.assets };
+const set = { ...laid, assets: sets.env };
 for (const [id, list] of Object.entries(laid.assets)) {
-  const keep = list.filter((i) => !isEnvDrawExcluded(id, i, 'env'));
+  const keep = sets.env[id];
   if (keep.length !== list.length && bakedEnv.includes(id)) throw new Error(`draw exclusion on baked env asset ${id}: its lightmap rects are indexed by layout order`);
   dropped += list.length - keep.length;
-  set.assets[id] = keep;
 }
 console.log(`env draw exclusions applied: ${dropped} instance(s) left out of ${ENV_INSTANCES}`);
 const out = join(root, ENV_INSTANCES);
@@ -48,21 +49,11 @@ console.log(`plant.json: ${v.counts.sourced} sourced numbers, ${v.counts.estimat
 for (const [id, list] of Object.entries(set.assets)) console.log(`${id}: ${list.length} instances`);
 console.log(`wrote ${out}`);
 
-const dressRaw = JSON.parse(readFileSync(join(root, 'world/layout/dressing_se.json'), 'utf8'));
-const errs = validateDressing(dressRaw);
-if (errs.length) throw new Error(`dressing_se.json: ${errs.join('; ')}`);
 const dressLaid = expandDressing(plant, dressRaw as DressingRules);
 // the dressing layer's draw exclusions (as envBuild.ts buildDressing skips them)
 let dDropped = 0;
-const dress = { ...dressLaid, byState: {} as typeof dressLaid.byState };
-for (const [st, a] of Object.entries(dressLaid.byState)) {
-  const m: Record<string, Instance[]> = {};
-  for (const [id, list] of Object.entries(a)) {
-    m[id] = (list as Instance[]).filter((i) => !isEnvDrawExcluded(id, i, 'dressing'));
-    dDropped += (list as Instance[]).length - m[id].length;
-  }
-  (dress.byState as Record<string, Record<string, Instance[]>>)[st] = m;
-}
+const dress = { ...dressLaid, byState: sets.dressing as typeof dressLaid.byState };
+for (const [st, a] of Object.entries(dressLaid.byState)) for (const [id, list] of Object.entries(a)) dDropped += (list as Instance[]).length - sets.dressing[st][id].length;
 console.log(`dressing draw exclusions applied: ${dDropped} instance(s) left out of ${DRESSING_INSTANCES}`);
 const dout = join(root, DRESSING_INSTANCES);
 mkdirSync(dirname(dout), { recursive: true });

@@ -8,4 +8,6 @@ declare module "virtual:hp-background-layout" {
   const layout: unknown;
   export default layout;
   export const lateUrl: string;
+  /** Light pass 46: the background part of the bake's layout digest (ui/build/background_split_plugin.ts). */
+  export const bgLayoutSha: string;
 }

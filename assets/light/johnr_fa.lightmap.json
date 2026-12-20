@@ -1662,7 +1662,16 @@
   "channels": "R oil and dirt, G worn paths, B litter density (the shop's channels: library.json grimeModel.floorMask reads them)",
   "bytes": 80148,
   "encoding": "lossless webp; rows north-up (decode with a vertical flip, as the floor atlas)",
-  "generator": "light_johnr.py floor_mask from world/lighting/johnr_fa.json floorMask.pattern"
+  "generator": "light_johnr.py floor_mask from world/lighting/johnr_fa.json floorMask.pattern",
+  "sha256": "5cf5bd3bcbc0ad322d6e9c3c9e7338afce54cd77b4dc140a28432a1812b5d0e4",
+  "pixelSha256": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
+  "bakedWith": {
+   "floor": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
+   "shell": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
+   "inst": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
+   "probes": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16"
+  },
+  "bakedWithRecorded": "light pass 46 without a re-bake: the file is unchanged since 6cc7857f through the full re-bakes 4d5472bc and 4e2d0cd9, and the current inputs regenerate its pixels"
  },
  "instanceOrder": "index i = i-th entry of expandJohnRInstances(plant, [chassis_B]).assets[assetId] (world/src/johnR.ts)",
  "probes": {
