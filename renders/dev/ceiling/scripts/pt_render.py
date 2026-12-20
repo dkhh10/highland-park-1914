@@ -442,8 +442,10 @@ def ceil_render(GG, lines, flash, tag="", cams=None, dress=None, tagged=None):
     for cid in VIEWS:
         cfg = dict(json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json"))), renderWidth=WIDTH)
         st = cfg["state"][0]
+        # the runtime's line (dump root "mach") replaces Blender's render_line copy when the dump carries it
+        has_mach = any(i.get("root") == "mach" for i in json.load(open(os.path.join(DUMP, f"{cid}.json")))["insts"])
         for s, c in lines.items():
-            c.hide_render = s != st
+            c.hide_render = s != st or has_mach
         for tg, c in (tagged or {}).items():
             c.hide_render = tg != st
         for tg, c in (dress or {}).items():
@@ -451,6 +453,7 @@ def ceil_render(GG, lines, flash, tag="", cams=None, dress=None, tagged=None):
         t0 = time.time()
         rec = import_dump(cid, coll)
         rec["importS"] = round(time.time() - t0, 1)
+        rec["lineFrom"] = "runtime dump (mach root)" if has_mach else "Blender render_line"
         co = G["camera_setup"](GG, cfg, cid, flash)
         bpy.context.view_layer.update()
         mw = co.matrix_world

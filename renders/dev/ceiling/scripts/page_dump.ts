@@ -381,6 +381,14 @@ function main(opts: { skipNames?: string[] } = {}) {
   walk(roots.flow, "flow", () => true);
   // tools in the hands: everything in the crowd group that is neither a man's body (skinned) nor a far body set
   walk(crowd.group, "crowd", (o: A) => !o.isSkinnedMesh && !o.userData?.crowdFar);
+  // the magneto line as the runtime places it (mach root without the background layer `bg.*` and the dressing
+  // `dress.*` / mach.dressing, which the Blender scene places from the same files): replaces Blender's render_line
+  // copy, which differs from the runtime at R004 (drive end, spoked wheel)
+  const inBgOrDress = (o: A) => {
+    for (let x = o; x && x !== roots.mach; x = x.parent) if (/^(bg\.|dress\.|mach\.dressing)/.test(x.name ?? "")) return true;
+    return false;
+  };
+  walk(roots.mach, "mach", (o: A) => !inBgOrDress(o));
   // inventory of the other roots (not exported: they are in the Blender scene), for the record
   const inv: Record<string, Record<string, number>> = {};
   for (const k of Object.keys(roots)) {
