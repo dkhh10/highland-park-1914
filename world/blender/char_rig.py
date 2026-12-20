@@ -1327,7 +1327,13 @@ POSTURE_STAGES = 5.0
 def posture_path(prof, e):
     """(lean, crouch, step, arm extension) at effort e in [0, POSTURE_STAGES]:
     0-1 natural lean; 1-2 knees and step in (and a little more lean); 2-3 lean up to the cap;
-    3-4 the arm straightens to r_hard; 4-5 lean beyond the cap up to 'hard'."""
+    3-4 the arm straightens to r_hard; 4-5 lean beyond the cap up to 'hard'.
+    crowd r36: a profile with 'floor' never leans less than that (the deep variant v6)."""
+    lean, crouch, step, r = _posture_path(prof, e)
+    return max(prof.get("floor", 0.0), lean), crouch, step, r
+
+
+def _posture_path(prof, e):
     nat, cap, hard = prof["nat"], prof["cap"], prof["hard"]
     e = max(0.0, min(POSTURE_STAGES, e))
     if e <= 1.0:
@@ -1432,6 +1438,36 @@ if os.environ.get("HP_UPRIGHT_EXPT"):
     UPRIGHT_HABIT_LEAN = _e.get("habit", UPRIGHT_HABIT_LEAN)
 
 
+# Crowd r36 (D196 ruling 2, D204: "deep lean stays missing"): a deep-lean posture variant of the same bench clips. The
+# non-scored count reads deep lean on 8 % of bench men and 2 % of machine-shop men (caps_posture_count.md 3.3), but no
+# baked variant leaned past 30 deg, so the class played the most-bent rank (about 20-24 deg at the 35 in top). v6
+# stands back from the bench (back > 0: feet and pelvis further from the work; root, place and turn unchanged) on
+# straighter knees and folds at the hips: the trunk never leans less than the profile's floor (deep35), the head is
+# raised against the trunk so the face stays on the work, and the hands keep the clip's targets (IK), so the work
+# point and every contact are the clip's own. Values are estimates chosen with world/blender/diag_upright.py --var v6
+# on the five bodies (chest lean by the posture_lean.ts measure 35-45 deg, hand-to-target within 2 cm); no photograph
+# was used to set them. Baked as <clip>.v6 for DEEP_CLIPS (the background bench clips); the runtime plays them for the
+# deep share of the background men (world/src/crowdPosture.ts).
+# Sweeps (renders/dev/crowd/r36/deep_measure_try*.json): floor 38 / back 0.16 gave chest lean 46-52 deg; floor 29 / back
+# 0.16 gave 42-46 deg with b4's wrench grip 0.041 m off; floor 26 / back 0.10 (shipped) gives 35.0-43.9 deg, every hand
+# on its contact (0.0000 m), body front below the top 0.18 m ahead of the root at most (bench edge 0.381 m).
+VARIANTS["v6"] = dict(lead="L", stagger=0.18, lean=0.0, crouch=-0.02, head_tilt=-10.0, head_yaw=0.0, hip=0.01,
+                      width=0.04, back=0.10, turn=0.0)
+PROFILES["deep35"] = dict(floor=26.0, nat=26.0, cap=32.0, hard=40.0, crouch=0.0, step=0.0, r_soft=0.80, r_hard=0.92)
+DEEP_VARIANTS = ("v6",)
+DEEP_CLIPS = ("work.generic.h35", "fasten.wrench.h35", "place.small_part.h35")
+DEEP_HABIT_LEAN = 0.5         # share of the body's habitual lean (BODY_HABIT) kept in the deep variant
+# per clip set-back of v6 (m), replacing the variant's
+DEEP_BACK = {}
+# crowd r36: diagnostic only (diag_upright.py --var v6 sweeps); unset in every build
+if os.environ.get("HP_DEEP_EXPT"):
+    import json as _json
+    _e = _json.loads(os.environ["HP_DEEP_EXPT"])
+    VARIANTS["v6"] = dict(VARIANTS["v6"], **_e.get("var", {}))
+    PROFILES["deep35"] = dict(PROFILES["deep35"], **_e.get("prof", {}))
+    DEEP_BACK = dict(DEEP_BACK, **_e.get("back", {}))
+
+
 def variant_applies(v, clip_name):
     """Whether posture variant v is baked for this clip (crowd r24: v3 and v4 for the 27 in brace clips only;
     crowd r35: v5 for the upright bench clips only; the inspector's clips, played by two men, none)."""
@@ -1439,6 +1475,8 @@ def variant_applies(v, clip_name):
         return False
     if v in UPRIGHT_VARIANTS:
         return clip_name in UPRIGHT_CLIPS
+    if v in DEEP_VARIANTS:
+        return clip_name in DEEP_CLIPS
     if v not in BRACE_ONLY_VARIANTS:
         return True
     return clip_name.startswith(BRACE_ONLY_CLIPS) and clip_line(clip_name) == BRACE_ONLY_LINE
@@ -1485,6 +1523,13 @@ def posture_profile(name, sk, clip=None):
         p = dict(PROFILES["up35"])
         for k in ("nat", "cap", "hard"):
             p[k] = max(0.0, p[k] + v["lean"] + UPRIGHT_HABIT_LEAN * habit_of(sk)["lean"])
+        p["crouch"] = max(0.0, p["crouch"] + v["crouch"])
+        return p
+    if variant_name(sk) in DEEP_VARIANTS:
+        # crowd r36: the deep variant has its own profile (a lean floor; half the body's habitual lean)
+        p = dict(PROFILES["deep35"])
+        for k in ("floor", "nat", "cap", "hard"):
+            p[k] = max(0.0, p[k] + v["lean"] + DEEP_HABIT_LEAN * habit_of(sk)["lean"])
         p["crouch"] = max(0.0, p["crouch"] + v["crouch"])
         return p
     p = dict(PROFILES[name])
@@ -1604,6 +1649,10 @@ def apply_variant(spec, sk, clip, t=None):
         if clip.name.startswith(tuple(UPRIGHT_BACK)):
             extra = min(extra, 0.02)                  # b2 lost the clamp seat (3 cm) from 0.10 m back
         v["back"] = v["back"] + extra
+    if variant_name(sk) in DEEP_VARIANTS and clip is not None:
+        for pre, b in DEEP_BACK.items():
+            if clip.name.startswith(pre):
+                v["back"] = b
     s = dict(spec)
     if clip is not None and clip.name.startswith(NO_VARIANT_CLIPS):
         # crowd r35: the inspector clip places his feet itself (steps to the slide, the block and the shelf), so the

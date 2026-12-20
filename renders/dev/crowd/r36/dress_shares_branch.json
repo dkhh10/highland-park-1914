@@ -41,14 +41,14 @@
    "shares": {
     "skin3": 0.313,
     "apronLong": 0.257,
-    "apronLong.light": 0.486,
+    "apronLong.light": 0.703,
     "skin1": 0.215,
     "skin4": 0.222,
     "moustache": 0.361,
-    "apronLong.dark": 0.514,
     "skin2": 0.229,
     "skin5": 0.021,
-    "apronWaist": 0.028
+    "apronWaist": 0.028,
+    "apronLong.dark": 0.297
    },
    "rolledOfShirtSleeved": 0.192
   }
@@ -61,12 +61,12 @@
    "skin3": 0.271,
    "skin4": 0.204,
    "apronLong": 0.322,
-   "apronLong.light": 0.447,
+   "apronLong.light": 0.676,
    "skin2": 0.273,
-   "apronLong.dark": 0.546,
    "apronWaist": 0.032,
+   "apronLong.dark": 0.314,
    "skin5": 0.051,
-   "apronLong.mid": 0.007
+   "apronLong.mid": 0.01
   },
   "rolledOfShirtSleeved": 0.231
  },
@@ -111,12 +111,12 @@
    "shares": {
     "skin3": 0.322,
     "apronLong": 0.305,
-    "apronLong.light": 0.5,
+    "apronLong.light": 0.667,
     "skin1": 0.203,
     "skin4": 0.212,
     "moustache": 0.398,
-    "apronLong.dark": 0.5,
     "skin2": 0.237,
+    "apronLong.dark": 0.333,
     "skin5": 0.025,
     "apronWaist": 0.017
    },
@@ -129,15 +129,15 @@
    "skin2": 0.27,
    "skin4": 0.209,
    "apronLong": 0.321,
-   "apronLong.dark": 0.544,
+   "apronLong.light": 0.674,
    "moustache": 0.296,
-   "apronLong.light": 0.446,
    "skin1": 0.205,
+   "apronLong.dark": 0.315,
    "skin3": 0.263,
    "skin5": 0.048,
+   "apronLong.mid": 0.011,
    "apronWaist": 0.031,
-   "skin6": 0.005,
-   "apronLong.mid": 0.01
+   "skin6": 0.005
   },
   "rolledOfShirtSleeved": 0.234
  }

@@ -1,4 +1,5 @@
 """Crowd r35: measure the upright bench variant (char_rig VARIANTS['v5'], profile 'up35') on the five bodies.
+Crowd r36: --var v6 measures the deep-lean variant (VARIANTS['v6'], profile 'deep35'; HP_DEEP_EXPT for sweeps).
 
     blender -b --factory-startup -P world/blender/diag_upright.py -- [--out path.json] [--clips a,b] [--var v5]
 
@@ -12,7 +13,8 @@ Per body and clip of char_rig.UPRIGHT_CLIPS (or --clips), at 15 fps over the who
     (0.25 to 0.88 m over the floor; arm, hand and prop vertices left out), max over frames; a bench edge stands 1.25 ft (0.381 m) ahead of the
     root in the background layer (make_background.ts STAND), so this must stay under 0.381 m less the
     clothes' thickness;
-  - feet_y: the ankle midpoint's forward step (m) in the work stance.
+  - feet_y: the ankle midpoint's forward step (m) in the work stance;
+  - rear_m (crowd r36): how far behind the root the body reaches (arms left out, 0.25 to 1.40 m high), max over frames.
 HP_UPRIGHT_EXPT (char_rig) overrides the variant and profile for sweeps. Writes JSON (default
 renders/dev/crowd/r35/upright_measure.json) and prints a table.
 """
@@ -60,7 +62,7 @@ def main():
             if c.name not in clips_want:
                 continue
             ts, poses, _, lean_s = cb.sample(sk, sol, c, 15)
-            leans, torso, elb, hz, front, reach, worst = [], [], [], [], [], 0.0, ""
+            leans, torso, elb, hz, front, rear, reach, worst = [], [], [], [], [], [], 0.0, ""
             for t, P in zip(ts, poses):
                 S = cr.skin_matrices(sk, P)
                 up = np.asarray(S[chest])[:3, :3] @ np.array([0.0, 0.0, 1.0])
@@ -74,6 +76,8 @@ def main():
                 X, _ = cr.lbs(ref, S)
                 band = X[legs & (X[:, 2] > 0.25) & (X[:, 2] < 0.88)]
                 front.append(float(-band[:, 1].min()))
+                # crowd r36: how far behind the ankle midpoint the body (arms left out) reaches, 0.25-1.40 m high
+                rear.append(float(X[legs & (X[:, 2] > 0.25) & (X[:, 2] < 1.40)][:, 1].max()))
                 spec = c.fn(t)
                 for who, (label, pnt) in (spec.get("contacts") or {}).items():
                     if who == "tip":
@@ -89,7 +93,7 @@ def main():
                      reach_m=round(reach, 4), reach_worst=worst, elbow_z=[round(float(np.mean(elb)), 3), round(float(np.min(elb)), 3),
                                                        round(float(np.max(elb)), 3)],
                      hands_z=[round(float(np.mean(hz)), 3), round(float(np.min(hz)), 3)],
-                     front_low_m=round(float(np.max(front)), 3),
+                     front_low_m=round(float(np.max(front)), 3), rear_m=round(float(np.max(rear)), 3),
                      feet_y=round(float(np.mean(fy)), 3) if fy else None)
             rows.append(r)
             print("%s %-24s %s lean %5.1f (max %5.1f) torso<=%5.1f reach %.4f elbow %.3f [%.3f %.3f] hands %.3f "
@@ -100,7 +104,8 @@ def main():
     os.makedirs(os.path.dirname(out_p), exist_ok=True)
     with open(out_p, "w") as f:
         json.dump(dict(variant=var, expt=os.environ.get("HP_UPRIGHT_EXPT"), v5=cr.VARIANTS.get("v5"),
-                       profile=cr.PROFILES.get("up35"), rows=rows), f, indent=1)
+                       profile=cr.PROFILES.get("up35"), deep_expt=os.environ.get("HP_DEEP_EXPT"),
+                       v6=cr.VARIANTS.get("v6"), deep_profile=cr.PROFILES.get("deep35"), rows=rows), f, indent=1)
     print("worst reach %.4f m; lean max of means %.1f deg; front max %.3f m" % (
         max(r["reach_m"] for r in rows), max(r["lean_deg"] for r in rows), max(r["front_low_m"] for r in rows)))
 

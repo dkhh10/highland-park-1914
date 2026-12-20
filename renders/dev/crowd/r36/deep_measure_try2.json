@@ -1,0 +1,380 @@
+{
+ "variant": "v6",
+ "expt": null,
+ "v5": {
+  "lead": "L",
+  "stagger": 0.1,
+  "lean": 0.0,
+  "crouch": 0.0,
+  "head_tilt": 6.0,
+  "head_yaw": 0.0,
+  "hip": 0.01,
+  "width": 0.02,
+  "back": -0.08,
+  "turn": 0.0
+ },
+ "profile": {
+  "nat": 2.0,
+  "cap": 5.0,
+  "hard": 8.0,
+  "crouch": 0.04,
+  "step": 0.05,
+  "r_soft": 0.86,
+  "r_hard": 0.95
+ },
+ "deep_expt": "{\"prof\":{\"floor\":29,\"nat\":29,\"cap\":34,\"hard\":40}}",
+ "v6": {
+  "lead": "L",
+  "stagger": 0.18,
+  "lean": 0.0,
+  "crouch": -0.02,
+  "head_tilt": -10.0,
+  "head_yaw": 0.0,
+  "hip": 0.01,
+  "width": 0.04,
+  "back": 0.16,
+  "turn": 0.0
+ },
+ "deep_profile": {
+  "floor": 29,
+  "nat": 29,
+  "cap": 34,
+  "hard": 40,
+  "crouch": 0.0,
+  "step": 0.0,
+  "r_soft": 0.8,
+  "r_hard": 0.92
+ },
+ "rows": [
+  {
+   "body": "b1",
+   "clip": "place.small_part.h35",
+   "variant": "v6",
+   "lean_deg": 42.6,
+   "lean_max_deg": 44.8,
+   "torso_max_deg": 33.7,
+   "reach_m": 0.0,
+   "reach_worst": "t=4.60 R clamp seat at screw 258.5 deg",
+   "elbow_z": [
+    1.021,
+    0.915,
+    1.065
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.102,
+   "rear_m": 0.31,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b1",
+   "clip": "fasten.wrench.h35",
+   "variant": "v6",
+   "lean_deg": 44.8,
+   "lean_max_deg": 44.8,
+   "torso_max_deg": 33.7,
+   "reach_m": 0.0002,
+   "reach_worst": "t=1.60 R wrench grip",
+   "elbow_z": [
+    1.044,
+    1.033,
+    1.112
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": -0.057,
+   "rear_m": 0.31,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "variant": "v6",
+   "lean_deg": 44.6,
+   "lean_max_deg": 44.8,
+   "torso_max_deg": 33.7,
+   "reach_m": 0.0,
+   "reach_worst": "t=2.20 L flywheel face",
+   "elbow_z": [
+    1.038,
+    1.03,
+    1.049
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": -0.056,
+   "rear_m": 0.31,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b2",
+   "clip": "place.small_part.h35",
+   "variant": "v6",
+   "lean_deg": 42.2,
+   "lean_max_deg": 43.4,
+   "torso_max_deg": 32.3,
+   "reach_m": 0.0,
+   "reach_worst": "t=3.33 L flywheel rim (steady)",
+   "elbow_z": [
+    1.075,
+    0.981,
+    1.12
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.117,
+   "rear_m": 0.299,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b2",
+   "clip": "fasten.wrench.h35",
+   "variant": "v6",
+   "lean_deg": 43.4,
+   "lean_max_deg": 43.4,
+   "torso_max_deg": 32.3,
+   "reach_m": 0.0095,
+   "reach_worst": "t=0.87 R wrench grip",
+   "elbow_z": [
+    1.107,
+    1.094,
+    1.162
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": -0.039,
+   "rear_m": 0.299,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "variant": "v6",
+   "lean_deg": 43.4,
+   "lean_max_deg": 43.4,
+   "torso_max_deg": 32.3,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.93 R flywheel face",
+   "elbow_z": [
+    1.099,
+    1.091,
+    1.108
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": -0.039,
+   "rear_m": 0.299,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b3",
+   "clip": "place.small_part.h35",
+   "variant": "v6",
+   "lean_deg": 44.1,
+   "lean_max_deg": 46.2,
+   "torso_max_deg": 34.9,
+   "reach_m": 0.0,
+   "reach_worst": "t=4.27 R clamp seat at screw 258.5 deg",
+   "elbow_z": [
+    0.989,
+    0.869,
+    1.047
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.102,
+   "rear_m": 0.301,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b3",
+   "clip": "fasten.wrench.h35",
+   "variant": "v6",
+   "lean_deg": 46.2,
+   "lean_max_deg": 46.2,
+   "torso_max_deg": 34.9,
+   "reach_m": 0.0013,
+   "reach_worst": "t=1.60 R wrench grip",
+   "elbow_z": [
+    1.011,
+    0.998,
+    1.072
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": -0.057,
+   "rear_m": 0.303,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "variant": "v6",
+   "lean_deg": 46.2,
+   "lean_max_deg": 46.2,
+   "torso_max_deg": 34.9,
+   "reach_m": 0.0,
+   "reach_worst": "t=3.60 L flywheel face",
+   "elbow_z": [
+    1.004,
+    0.991,
+    1.022
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": -0.057,
+   "rear_m": 0.303,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b4",
+   "clip": "place.small_part.h35",
+   "variant": "v6",
+   "lean_deg": 43.0,
+   "lean_max_deg": 44.0,
+   "torso_max_deg": 32.7,
+   "reach_m": 0.0142,
+   "reach_worst": "t=3.53 R clamp seat at screw 258.5 deg",
+   "elbow_z": [
+    1.078,
+    0.948,
+    1.141
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.115,
+   "rear_m": 0.306,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b4",
+   "clip": "fasten.wrench.h35",
+   "variant": "v6",
+   "lean_deg": 44.0,
+   "lean_max_deg": 44.0,
+   "torso_max_deg": 32.8,
+   "reach_m": 0.0407,
+   "reach_worst": "t=0.87 R wrench grip",
+   "elbow_z": [
+    1.12,
+    1.09,
+    1.14
+   ],
+   "hands_z": [
+    0.94,
+    0.931
+   ],
+   "front_low_m": -0.055,
+   "rear_m": 0.307,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "variant": "v6",
+   "lean_deg": 44.0,
+   "lean_max_deg": 44.0,
+   "torso_max_deg": 32.8,
+   "reach_m": 0.0107,
+   "reach_worst": "t=2.07 L flywheel face",
+   "elbow_z": [
+    1.115,
+    1.088,
+    1.131
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": -0.055,
+   "rear_m": 0.307,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b5",
+   "clip": "place.small_part.h35",
+   "variant": "v6",
+   "lean_deg": 43.3,
+   "lean_max_deg": 46.8,
+   "torso_max_deg": 35.1,
+   "reach_m": 0.0,
+   "reach_worst": "t=3.87 R clamp seat at screw 258.5 deg",
+   "elbow_z": [
+    1.001,
+    0.885,
+    1.054
+   ],
+   "hands_z": [
+    0.936,
+    0.823
+   ],
+   "front_low_m": 0.1,
+   "rear_m": 0.322,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b5",
+   "clip": "fasten.wrench.h35",
+   "variant": "v6",
+   "lean_deg": 46.5,
+   "lean_max_deg": 46.8,
+   "torso_max_deg": 35.2,
+   "reach_m": 0.0,
+   "reach_worst": "t=0.00 R wrench grip",
+   "elbow_z": [
+    1.016,
+    1.005,
+    1.059
+   ],
+   "hands_z": [
+    0.936,
+    0.931
+   ],
+   "front_low_m": -0.055,
+   "rear_m": 0.322,
+   "feet_y": -0.16
+  },
+  {
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "variant": "v6",
+   "lean_deg": 45.4,
+   "lean_max_deg": 46.8,
+   "torso_max_deg": 35.2,
+   "reach_m": 0.0,
+   "reach_worst": "t=2.13 L flywheel face",
+   "elbow_z": [
+    1.016,
+    1.001,
+    1.033
+   ],
+   "hands_z": [
+    0.935,
+    0.931
+   ],
+   "front_low_m": -0.055,
+   "rear_m": 0.322,
+   "feet_y": -0.16
+  }
+ ]
+}
