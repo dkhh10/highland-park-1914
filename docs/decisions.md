@@ -9232,3 +9232,62 @@ output.
    search.
 5. Even so, the finding that State B is slower than State A stands as
    measured. It is reported, not fixed.
+
+## D215: the ceiling test says assets, not the renderer; investment moves to people, clutter, darkness and wear (2026-12-21)
+
+**Evidence.** The ceiling test (D208 ruling 1; branch `ceiling-pt`, merged 767ae365) rendered
+the 8 matched views of the same dynamic scene in Blender Cycles (512 spp, OIDN) and in the
+browser, through the same photo1914 print step. An independent QA critic (Opus 5.5, built
+none of it) scored both sets blind. The plates were labelled X and Y at random per view,
+and the critic had no access to the key. It used round 19's scale against the matched period
+photos (`docs/qa/ceiling_test.md`). After unblinding: **PT 1.96, RT 1.99** (round 19:
+1.98). The critic preferred PT in 4 views and RT in 4. Its estimated repeatability is ±0.2.
+At most, PT helps lighting and cavity shading in some views. In others, the browser's
+GTAO, baked AO and contact shadows do as well.
+
+**Ruling 1 (D208 branch taken).** PT scores near 2, so under D208 ruling 1 the assets are the
+ceiling. No further agent time goes to renderer work for check 4.
+- The `fe-pathtrace` prototype (f6e798a1) stays on its branch, unmerged. It also could not
+  carry our grime and wear graphs or the far crowd (its gaps G4 and G5).
+- Its queue slot is dropped.
+- It can be reopened later as a stills feature, never as the route to the gate.
+
+**Ruling 2 (what to build, in order of impact; from the critic's top 5).**
+1. **People** (30–50 % of the frame in five views). This is the crowd-builder's next round
+   after r37:
+   - costume and headwear mix to the period plates: dark jackets and coats, soft and knitted
+     caps, fewer white shirts and aprons;
+   - dirt and creases, and cloth that hangs with weight;
+   - faces and hands with stubble, moustaches, grime and less smooth skin;
+   - variety in body and posture;
+   - no pale outfits on near men.
+2. **Clutter and density** (20–30 %). Machinery and environment builders:
+   - bench and bin loads (rods, caps, tools, rags, oily parts) placed irregularly;
+   - break the regular grids of stacks, lamps, pulleys and posts.
+3. **Far-field darkness** (20–40 % of the deep views). Lighting: the hall should fall off
+   to near-black within a few bays, as the plates do. Any change goes through the gate rules
+   (D200, D204) and the bake input check.
+4. **Material wear** (15–25 %). Lighting and materials:
+   - oil, swarf and wear paths on the floors;
+   - darker, oilier parts;
+   - remove the tiling dot grime pattern (R001 sheet and bins).
+   - The scanned textures (`mat-scanned`, D209) are the first step and stay in the queue.
+5. **Print optics** (whole frame, low intensity): halation, motion blur on moving hands, a
+   harder tone curve. This is the cheapest item and is allowed because the spec defines the
+   1914 photo mode. It must apply equally to every view and must never be tuned per photo.
+
+**Ruling 3 (method).** The blind X/Y set-up used here becomes the template for the D208
+development critic.
+- A branch's plates are scored blind against main's plates.
+- The key stays with the lead.
+- These are development scores only, never QA round scores.
+- A workstream counts as progress only if it wins that blind comparison by more than the
+  critic's ±0.2.
+
+**Side findings.**
+- `light_pass.setup_cycles` turns on the CPU device as well as the GPU (about 600 % CPU).
+  The next lighting agent makes it GPU-only by default, with a flag for hybrid.
+- The Cycles memory peak builds up inside one Blender process: render one view per process.
+- R110 and R112 have unexplained static-scene differences between Blender's copy and the
+  runtime (a crate vs a bench; a shelf rack). These go to the environment builder as a
+  layout-parity bug.
