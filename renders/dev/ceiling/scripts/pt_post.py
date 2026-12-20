@@ -40,6 +40,28 @@ G = {"__name__": "lp", "__file__": os.path.join(ROOT, "world/blender/light_pass.
 sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:]]
 exec(compile(src[: -len("main()")], "light_pass.py", "exec"), G)
 
+# Grain as the runtime draws it (photo1914.ts: one gaussian value per grain cell of size_w of the width, cells
+# floor(px / max(W size_w, 1)), i.e. one independent value per pixel at W = 1600). The numpy reference instead blurs
+# a gaussian field by sigma = size_w W and renormalises it, which gives 2 to 3 px blobs: a coarser, mottled grain that
+# would separate PT from RT by the print step, not the renderer. Only that one call is replaced: gblur on the grain
+# field (identified by its sigma, which no other stage of the chain uses).
+_gblur = G["gblur"]
+
+
+def _gblur_runtime_grain(a, sigma, axes=(0, 1)):
+    W_ = a.shape[1] if a.ndim >= 2 else 1
+    if a.ndim == 2 and abs(sigma - G["PHOTO"]["grain"]["size_w"] * W_) < 1e-9:
+        cell = max(W_ * G["PHOTO"]["grain"]["size_w"], 1.0)
+        if cell <= 1.0:
+            return a          # one independent gaussian per pixel (the caller renormalises to unit std)
+        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+        cy, cx = (yy // cell).astype(int), (xx // cell).astype(int)
+        return a[np.minimum(cy, a.shape[0] - 1), np.minimum(cx, a.shape[1] - 1)]
+    return _gblur(a, sigma, axes)
+
+
+G["gblur"] = _gblur_runtime_grain
+
 ARGS = sys.argv[1:]
 VIEWS = (ARGS[ARGS.index("--views") + 1] if "--views" in ARGS else "R001,R002,R003,R004,R108,R110,R111,R112").split(",")
 STATE = {"R001": "A", "R108": "A"}

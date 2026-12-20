@@ -53,6 +53,21 @@ sys.path.insert(0, os.path.join(ROOT, "world/blender"))
 import render_line as _RL  # noqa: E402  (same module object build_env imports)
 _RL.FLOW_PARTS = False
 log = G["log"]
+_setup = G["setup_cycles"]
+
+
+def _setup_gpu_only(samples):
+    """light_pass.setup_cycles enables every Cycles device, the CPU included (hybrid render at ~600 % CPU).
+    Here the Metal GPU alone renders; the CPU only feeds it (and Blender's own threads are capped by -t)."""
+    _setup(samples)
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for d in prefs.devices:
+        d.use = d.type != "CPU"
+    log("ceil: devices " + ", ".join(f"{d.name} ({d.type}) {'on' if d.use else 'off'}" for d in prefs.devices) +
+        f"; scene device {bpy.context.scene.cycles.device}; threads {bpy.context.scene.render.threads_mode} {bpy.context.scene.render.threads}")
+
+
+G["setup_cycles"] = _setup_gpu_only
 log("ceil: line built without its flow parts (the runtime's flow root is imported per view)")
 
 CHAR_TEX = os.path.join(ROOT, "assets/char/tex")

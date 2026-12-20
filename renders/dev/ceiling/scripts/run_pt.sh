@@ -13,12 +13,12 @@ while :; do
   nc=$(pgrep -fl "Blender" | grep -cE "light_pass.py|bake_all|pt_render.py|pt37.py|pt34.py|light_johnr|--bake-part|--render")
   bat=$(pmset -g batt | grep -o '[0-9]*%' | tr -d '%'); src=$(pmset -g batt | head -1)
   okbat=1; case "$src" in *Battery*) [ "${bat:-100}" -lt 20 ] && okbat=0;; esac
-  if [ "$nb" -lt 4 ] && [ "$nc" -lt 2 ] && [ ! -e "$LOCK" ] && [ $okbat = 1 ]; then break; fi
+  if [ "$nb" -lt 4 ] && [ "$nc" -lt 2 ] && { [ ! -e "$LOCK" ] || [ "$CEIL_IGNORE_LOCK" = 1 ]; } && [ $okbat = 1 ]; then break; fi
   sleep 30
 done
 echo "start $(date) views $VIEWS spp $SPP width $WID args $* (blender procs before: $nb, cycles jobs: $nc)" >> $L
-export CYCLES_CONCURRENT_STATES_MAX=2097152
-/usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P renders/dev/ceiling/scripts/pt_render.py -- --views $VIEWS --samples $SPP --width $WID "$@" > build/ceiling/$TAG.blender.log 2>&1
+export CYCLES_CONCURRENT_STATES_MAX=${CEIL_STATES:-262144}
+/usr/bin/time -l blender -b --factory-startup -t ${CEIL_THREADS:-4} --python-exit-code 1 -P renders/dev/ceiling/scripts/pt_render.py -- --views $VIEWS --samples $SPP --width $WID "$@" > build/ceiling/$TAG.blender.log 2>&1
 rc=$?
 grep -E "ceil render|ceil:|peak memory footprint|maximum resident|Error|error:" build/ceiling/$TAG.blender.log | head -40 >> $L
 echo "exit $rc $(date)" >> $L
