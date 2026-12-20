@@ -2085,7 +2085,16 @@ all GPU, Blender and browser work, one job at a time, in this order:
 3. **mat-scanned:** branch plates, pairs, check:ui, and the screen share
    for W04/06/08.
 4. **sim-slice3:** check:ui, then merge (D213, D214).
-5. **fe-pathtrace:** the prototype's measurements.
+5. **fe-pathtrace:** the prototype's measurements. Agent stopped with a
+   partial report (branch `fe-pathtrace`, f6e798a1). It runs on our own
+   `WebGPURenderer` (0.0.31 is WebGPU, no second canvas). No traced image
+   yet: the first kernel compile failed on the hidden far crowd's
+   materials. The fix (hidden objects leave the graph during a trace) is
+   in code but has not been run. Gaps G1–G12 are in
+   `docs/research/fe_pathtrace.md` §3. The grime and wear graphs (G5) and
+   the far crowd (G4) are lost in the trace. Next: pt_plates on R001:A and
+   R111:B, the flag-off diff of the 8 plates, and the D171 A/B/C probe.
+   Resume the agent (a8963b432adf928c6) by message.
 6. **Night re-bake:** `env-beltdrops` (D212), plus any branch that needs
    a bake.
 
