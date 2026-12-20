@@ -87,7 +87,8 @@ WIP_FAR_MAT = {"prop.bg.wip.piston_rod": CI_MACH, "prop.bg.wip.rod_parts": CI_RA
                "prop.bg.wip.main_caps": CI_RAW, "prop.bg.wip.drill_jig": CI_RAW,
                "prop.bg.wip.mill_work": CI_RAW, "prop.bg.wip.cylinder_block": CI_RAW,
                "prop.bg.wip.piston_rod_block": CI_MACH, "prop.bg.wip.pr_pile": CI_MACH, "prop.bg.wip.rod_heap": CI_RAW,
-               "prop.bg.wip.pr_stand": CI_MACH}
+               "prop.bg.wip.pr_stand": CI_MACH, "prop.bg.wip.piston_pins": CI_MACH, "prop.bg.wip.piston_pin_out": CI_MACH,
+               "prop.bg.wip.rods": CI_RAW}
 # materials folded at every level (pass 5b, D028 item 5: at most two materials per workpiece, each one
 # instanced draw call per LOD level). What each part keeps is the contrast that names it:
 #   piston_rod: machined iron piston against the dark forged rod (pin, bolts and bush ends are inside
@@ -113,14 +114,19 @@ MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBI
              "prop.bg.work_slide": {PIPE: SHEET},
              "prop.bg.sort_shelves": {PIPE: SHEET},
              # machinery pass 13: the chocks go with the iron (one draw call per level)
-             "prop.bg.wheel_spoked": {WOOD: IRON}}
+             "prop.bg.wheel_spoked": {WOOD: IRON},
+             # mach-blockg: the part supply keeps two materials (pistons against the bright pins; rods as rod_parts)
+             "prop.bg.wip.piston_pins": {BRASS: STL_MACH},
+             "prop.bg.wip.piston_pin_out": {BRASS: STL_MACH},
+             "prop.bg.wip.rods": {BABBITT: STL_MACH, BRASS: STL_MACH}}
 # smooth normals on turned parts (pass 5b): faces of one mesh shade smooth across edges under 40 deg
 # (the sides of a 16-sided piston meet at 22.5 deg) and stay hard at the crown, ring grooves and every
 # box edge (90 deg); hex bolt heads (60 deg) stay faceted
 SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_caps",
           "prop.bg.wip.cylinder_block", "prop.bg.bench_flat", "prop.bg.wip.piston_rod_block",
           "prop.bg.wip.pr_pile", "prop.bg.wip.rod_heap", "prop.bg.tote_assemblies",
-          "prop.bg.work_slide", "prop.bg.sort_shelves", "prop.bg.wip.pr_stand"}
+          "prop.bg.work_slide", "prop.bg.sort_shelves", "prop.bg.wip.pr_stand", "prop.bg.wip.piston_pins",
+          "prop.bg.wip.piston_pin_out", "prop.bg.wip.rods"}
 SMOOTH_DEG = 40.0
 # Machinery pass mach-wheels (D190 queue: the flywheels on the section 4 racks read as octagons at R004, W06, W08).
 # Cause: the wheels were flat shaded (not in SMOOTH) and the background layer draws them at lod1 (world.ts
@@ -2505,6 +2511,101 @@ def can_parts(lod):
     return mb
 
 
+# Machinery pass mach-blockg (D202 ruling 2): the State B part supply at the vises of the new-style piston-and-rod
+# bench, from S001's text (pp.106-109), not from the plates. What each man has at hand:
+#  - operation 1: the pistons, which "come to the piston-and-rod-assembling bench with the pins in the pistons" (p.106),
+#    and oil ("Drive out pin, oil pin, enter pin-end in piston", p.108; the old style's "box of oil", p.108, with
+#    "Operations, tools, and benches ... the same as now used", p.106);
+#  - between operations 1 and 2: the pistons "placed on the bench after operation 1, ready to hand to the man who
+#    performs operation 2" (p.109), their pins entered at one end only;
+#  - operation 2: the rods, which "come to the bench by themselves" (p.106), and the pinch screws;
+#  - operation 3: the cotter pins (p.108). Its output goes on the slide (p.109).
+# Counts, poses and the oil box's size are estimates. Probe-lit, outside the bake record (BG_LATE_ASSETS).
+SUPPLY = {"piston_pitch": 3.95, "pins_rows": 2, "pins_cols": 3, "pin_out": 1.2, "rods": 4, "rod_pitch": 2.35,
+          "oil": (6.0, 4.0, 1.25, 0.85, 0.04), "seed": 4501}
+
+
+def _pistons_up(mb, n_rows, n_cols, lod, rng, pin_out=0.0):
+    """Pistons standing on their skirts, crowns up, pins across (S001 p.106: they come with the pins in them), in
+    n_rows x n_cols at SUPPLY piston_pitch, centred on the origin; with pin_out the pin of each sticks out that many
+    inches on one side (entered at one end only, S001 p.108 operation 1)."""
+    pitch = SUPPLY["piston_pitch"] * IN
+    R = P["piston_d"] / 2 * IN
+    for i in range(n_rows):
+        for j in range(n_cols):
+            x = (j - (n_cols - 1) / 2) * pitch + rng.uniform(-0.01, 0.01)
+            y = (i - (n_rows - 1) / 2) * pitch + rng.uniform(-0.01, 0.01)
+            a = rng.uniform(-0.35, 0.35)
+            side = Vector((math.cos(a), math.sin(a), 0.0))
+            r = piston(mb, (x, y, 0.0), (0, 0, 1), lod, detail=lod < 2, pin_dir=tuple(side))
+            if pin_out and r:
+                c, s = r
+                cyl_axis(mb, c + s * (R - 0.05 * IN), c + s * (R + pin_out * IN), P["pin_d"] / 2 * IN, seg(lod, 10), STL_MACH)
+
+
+def wip_piston_pins(lod):
+    """prop.bg.wip.piston_pins (mach-blockg): six Model T pistons with their pins in them (S001 p.106), standing on
+    their skirts in two rows of three, as they come to the bench for operation 1. Origin: the surface under the group's
+    centre; rows along local X. About 0.98 x 0.65 ft, 0.34 ft high. Machined gray iron, steel pins, brass bush ends."""
+    mb = MB()
+    _pistons_up(mb, SUPPLY["pins_rows"], SUPPLY["pins_cols"], lod, random.Random(SUPPLY["seed"]))
+    return mb
+
+
+def wip_piston_pin_out(lod):
+    """prop.bg.wip.piston_pin_out (mach-blockg): two pistons after operation 1 (S001 p.108: "Drive out pin, oil pin,
+    enter pin-end in piston"), standing on their skirts side by side with each pin entered at one end only and
+    sticking out 1.2 in (estimate), placed on the bench "ready to hand to the man who performs operation 2" (p.109).
+    Origin: the surface under the pair's centre; pair along local X."""
+    mb = MB()
+    _pistons_up(mb, 1, 2, lod, random.Random(SUPPLY["seed"] + 1), pin_out=SUPPLY["pin_out"])
+    return mb
+
+
+def wip_rods(lod):
+    """prop.bg.wip.rods (mach-blockg): four loose connecting rods lying flat side by side, end for end (S001 p.106:
+    "The rods come to the bench by themselves"), as they lie at operation 2. Rod as the P table (S001 p.197:
+    drop forging, capped and babbitted, pinch screw in the top eye). Origin: the surface under the group's centre;
+    rods along local X, side by side along local Y. lod2 one box."""
+    n, pitch = SUPPLY["rods"], SUPPLY["rod_pitch"] * IN
+    half = (P["rod_cc"] * IN) / 2
+    mb = MB()
+    if lod == 2:
+        w = (n - 1) * pitch / 2 + 1.3 * IN
+        mb.box(-half - P["big_ro"] * IN, half + P["big_ro"] * IN, -w, w, 0.0, P["big_w"] * IN, CI_RAW, skip=("-z",))
+        return mb
+    rng = random.Random(SUPPLY["seed"] + 2)
+    for k in range(n):
+        y = (k - (n - 1) / 2) * pitch
+        sg = 1 if k % 2 == 0 else -1                           # end for end
+        a = math.radians(rng.uniform(-4.0, 4.0))
+        u = Vector((math.cos(a), math.sin(a), 0.0)) * sg
+        c = Vector((rng.uniform(-0.02, 0.02), y, 0.0))
+        S = c - u * half + Vector((0, 0, P["small_w"] / 2 * IN))
+        B = c + u * half + Vector((0, 0, P["big_w"] / 2 * IN))
+        conrod(mb, S, B, (0, 0, 1), lod)
+    return mb
+
+
+def oil_box(lod):
+    """prop.bg.oil_box (mach-blockg): a shallow open sheet-iron box of oil for dipping the pin (S001 p.108, old style
+    operation 2: "Oil pin, by dipping end in box of oil"; p.106: operations and tools the same in the new style, where
+    operation 1 oils the pin). 6 x 4 in, 1.25 in deep, oil to 0.85 in: estimates. Black sheet for box and oil (no new
+    material). Origin: the surface under the box centre; long side along local X."""
+    L, W, H, F, t = (v * IN for v in SUPPLY["oil"])
+    mb = MB()
+    if lod == 2:
+        mb.box(-L / 2, L / 2, -W / 2, W / 2, 0.0, H, SHEET, skip=("-z",))
+        return mb
+    mb.box(-L / 2, L / 2, -W / 2, W / 2, 0.0, t, SHEET)
+    mb.box(-L / 2, L / 2, -W / 2, -W / 2 + t, t, H, SHEET)
+    mb.box(-L / 2, L / 2, W / 2 - t, W / 2, t, H, SHEET)
+    mb.box(-L / 2, -L / 2 + t, -W / 2 + t, W / 2 - t, t, H, SHEET)
+    mb.box(L / 2 - t, L / 2, -W / 2 + t, W / 2 - t, t, H, SHEET)
+    mb.box(-L / 2 + t, L / 2 - t, -W / 2 + t, W / 2 - t, t, F, SHEET)          # the oil
+    return mb
+
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -2553,6 +2654,10 @@ ASSETS = {
     "prop.bg.wip.litter": wip_litter,
     "prop.bg.can_parts": can_parts,
     "prop.bg.work_slide_sheet": work_slide_sheet,
+    "prop.bg.wip.piston_pins": wip_piston_pins,
+    "prop.bg.wip.piston_pin_out": wip_piston_pin_out,
+    "prop.bg.wip.rods": wip_rods,
+    "prop.bg.oil_box": oil_box,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -2578,7 +2683,8 @@ SOCKETS = {
 STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.pr_pile": "B", "prop.bg.line_pipe_27": "A",
          "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B", "prop.bg.cloth_draped": "A",
          "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B", "prop.bg.flywheel_stock": "B",
-         "prop.bg.work_slide_sheet": "B", "prop.bg.inspect_block": "B"}
+         "prop.bg.work_slide_sheet": "B", "prop.bg.inspect_block": "B",
+         "prop.bg.wip.piston_pins": "B", "prop.bg.wip.piston_pin_out": "B", "prop.bg.wip.rods": "B", "prop.bg.oil_box": "B"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
     "mach.bg.drill_press": ["R001", "R113", "R118"],
@@ -2627,6 +2733,11 @@ PHOTOS = {
     "prop.bg.wip.litter": ["R110", "R112", "R001"],
     "prop.bg.can_parts": ["R110", "R111"],
     "prop.bg.work_slide_sheet": [],   # mach-slide: drawn from S001 p.104, no plate
+    # mach-blockg: the State B part supply, from S001's text (pp.106-109), no plate
+    "prop.bg.wip.piston_pins": [],
+    "prop.bg.wip.piston_pin_out": [],
+    "prop.bg.wip.rods": [],
+    "prop.bg.oil_box": [],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "prop.bg.bench_piston": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,

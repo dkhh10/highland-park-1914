@@ -85,7 +85,9 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     }
     for (const id of ids) if (!(LIGHTMAP_META.instances as Record<string, unknown>)[id] && id.startsWith("env.shop.tarpaulin")) gaps?.push(`lighting: ${id} is not in the bake, lit by the probes`);
     const shellHasUV2 = !!shellAsset && piecesAt(shellAsset, 0).length > 0 && piecesAt(shellAsset, 0).every((p) => !!p.geometry.getAttribute("uv1"));
-    const r = lit.verifyBake(loaded, shellHasUV2);
+    // light pass 45: the floor mask is a bake input (fetched at Lighting's construction, 0.3 MB, so
+    // normally hashed long before the env .glb files are in)
+    const r = lit.verifyBake(loaded, shellHasUV2, await lit.floorMaskSha);
     if (r.status === "rejected") gaps?.push(`lighting: lightmaps not used, everything lit by the probes: ${r.reasons.join("; ")}`);
     if (r.status === "forced") gaps?.push(`lighting: lightmaps forced although the bake check failed: ${r.reasons.join("; ")}`);
     if (lit.bakeUsable && !lit.shellBaked) gaps?.push("lighting: the shell's non-floor faces are lit by the probes (no usable shell atlas in the bake)");

@@ -685,8 +685,217 @@ def make_clips(sk, ctx):
     # posture profile of the stance search (char_rig.PROFILES): the line's height, or a lift
     for c in clips:
         if c.line:
-            c.posture = "lift" if c.set == "place.heavy_part" else c.line
+            c.posture = "lift" if c.set == "place.heavy_part" else "inspect35" if c.set == "inspect.piston" else c.line
     return clips
+
+
+
+# ------------------------------------------------------------------ inspector (crowd r35)
+# The inspector of the new-style piston-and-rod bench (S001 pp.104-110, text and the p.104 drawing only; D199):
+# "the inspector places the assemblies on one or another of four shelves, according to center marks on the piston
+# head" (p.106); the slide "delivers the completed assemblies close in front of the inspector" (p.110); the drawing's
+# slide "falls to the inspector's block (G)" at his end (p.104); "inspector at one end of bench" (p.108). The rate,
+# "2,400 assemblies in 8 hours, with 7 men" (p.109, average), gives 12 s an assembly: the clip's cycle. What he does
+# on the block is "trying the stiffness of the rod movement" (S001 p.107 caption text, used as text, D199 ruling 5):
+# the assembly stands on its crown on the block and he works the rod on the pin, then turns the head up to read the
+# centre marks and sets it on the shelf of its class.
+# Geometry, in the man's frame (char frame: he faces -Y, his left is +X): the slide's low end and the shelves are
+# read from the background layer (world/layout/background_se.json, the two inspector groups, as placed by
+# world/tools/make_background.ts); the block G stands where the slide delivers, close in front of him
+# (INSPECT["block_fwd"], estimate), and make_background.ts places the block at the clip's work point
+# (world/tools/work_points.ts, the block's top centre). One clip per bench: the North Bench's slide ends straight
+# ahead of its inspector, the South Bench's 0.64 m to his right (its inspector stands on the north half of the end,
+# D200), so the take differs; the rest of the cycle is the same. Times within the cycle are estimates.
+INSPECT = {"block_fwd": 0.50, "block_h": 0.128, "shelf": 2, "spot_in": 0.25, "spot_side": 0.55,
+           "T": 12.0, "slide_half_ft": 7.0}
+INSPECT_GROUPS = {"inspect.piston": "north_piston_bench", "inspect.piston.right": "south_piston_bench"}
+FTM = 0.3048
+PR_R, PR_PIN, PR_BIG = 3.75 / 2 * IN, 1.9 * IN, 7.5 * IN * 0.99     # build_background P: piston radius, pin from crown, rod centres
+
+
+def _man_frame(man, X, Y):
+    """Plant feet -> this man's char frame (m): x = his left, y = -forward."""
+    r = math.radians(man.get("rotZ", 0.0))
+    dx, dy = (X - man["at"]["X"]) * FTM, (Y - man["at"]["Y"]) * FTM
+    fwd = dx * math.sin(r) - dy * math.cos(r)
+    left = dx * math.cos(r) + dy * math.sin(r)
+    return left, -fwd
+
+
+def inspector_geometry(h):
+    """{clip key: dict(slide, shelf, block)} in each inspector's char frame, from background_se.json."""
+    lay = json.load(open(os.path.join(REPO, "world", "layout", "background_se.json")))
+    out = {}
+    for key, grp in INSPECT_GROUPS.items():
+        man = next(m for m in lay["men"] if m["group"] == grp)
+        pls = [p for p in lay["placements"] if p["group"] == grp]
+        slide = next(p for p in pls if p["asset"] == "prop.bg.work_slide_sheet")
+        shelf = next(p for p in pls if p["asset"] == "prop.bg.sort_shelves")
+        # slide low end (crowd r35b, after mach-slide/mach-blockg, D202): the 14-ft slide lies on the centre line,
+        # low end towards -x (rotZ 0), its last 0.75 ft flat on the bench top behind an end plate
+        # (docs/research/mach_slide.md); he takes the first queued assembly, against the end plate (0.12 ft inside its outer face), from the
+        # trough floor (sheet on the bench top)
+        half = INSPECT["slide_half_ft"]
+        lo = _man_frame(man, slide["at"]["X"] - half + 0.12, slide["at"]["Y"])
+        z_slide = slide["at"]["Z"] * FTM + 0.004
+        # shelves (2.0 x 1.2 ft, front at local -Y, boards at 1.5/2.5/3.5/4.5 ft + 0.04 ft sheet; rotZ 90): a spot
+        # just inside the front lip at the end nearest the man
+        rz = math.radians(shelf["rotZ"])
+        best = None
+        for sx in (-1.0, 1.0):
+            lx, ly = sx * (1.0 - INSPECT["spot_side"]), -0.6 + INSPECT["spot_in"]
+            X = shelf["at"]["X"] + lx * math.cos(rz) - ly * math.sin(rz)
+            Y = shelf["at"]["Y"] + lx * math.sin(rz) + ly * math.cos(rz)
+            c = _man_frame(man, X, Y)
+            if best is None or math.hypot(*c) < math.hypot(*best):
+                best = c
+        z_shelf = ((1.5, 2.5, 3.5, 4.5)[INSPECT["shelf"]] + 0.04) * FTM
+        out[key] = dict(man=man["id"], slide=V(lo[0], lo[1], z_slide), shelf=V(best[0], best[1], z_shelf),
+                        block=V(0.0, -INSPECT["block_fwd"], h + INSPECT["block_h"]))
+    return out
+
+
+def inspect_piston_clip(clips, key, geo, hk, feet, work_feet, blend_hand, C):
+    """One 12-s cycle of the piston-bench inspector: take the assembly off the low end of the slide, stand it on its
+    crown on the block and try the rod on its pin, turn it up to read the centre marks, set it on his shelf."""
+    Tc = INSPECT["T"]
+    blk, sld, shf = geo["block"], geo["slide"], geo["shelf"]
+    right = sld.x < -0.2                              # the slide ends at his right (South Bench before D202)
+    # the prop (prop.bg.wip.piston_rod, glTF frame taken as the char frame: rod up, crown down, pin along Y);
+    # pin centre at local (0, R, 0), crown at z -pin_t, big end at z +rod_cc
+    pin = V(0.0, PR_R, 0.0)
+
+    def stand_on(top):                                # crown on a surface point, piston axis over it
+        return T(top - V(0.0, PR_R, -PR_PIN))
+    lying = Rx(90)                                    # as built: lying on its skirt, crown towards the man
+    M_take = T(sld + V(0.0, 0.0, 0.0)) @ lying
+    M_block = stand_on(blk)
+    look_pt = V(-0.02, -0.36, 1.08)                  # held out and low, under his eyes (not before the face)
+    M_read = T(look_pt) @ Rx(150) @ T(-pin)
+    M_shelf = stand_on(shf)
+    M_lift = T(V(0.0, 0.0, 0.03)) @ M_block          # carried low, just clear of the block
+
+    def rock(phi):
+        return M_block @ T(pin) @ Ry(phi) @ T(-pin)
+
+    def lerpM(a, b, u):
+        return a.lerp(b, smooth(max(0.0, min(1.0, u))))
+
+    def prop_at(t):
+        if t < 1.6:
+            return M_take
+        if t < 2.5:
+            u = (t - 1.6) / 0.9
+            return lerpM(M_take, M_lift, u / 0.8) if u < 0.8 else lerpM(M_lift, M_block, (u - 0.8) / 0.2)
+        if t < 7.0:
+            ph = (t - 2.6) / 4.2
+            phi = 0.0 if t < 2.6 or t > 6.8 else 7.0 * math.sin(2 * math.pi * 3 * ph) * math.sin(math.pi * ph)
+            return rock(phi)
+        if t < 7.8:
+            return lerpM(M_block, M_read, (t - 7.0) / 0.8)
+        if t < 8.4:
+            return M_read
+        if t < 9.6:
+            return lerpM(M_read, M_shelf, (t - 8.4) / 1.2)
+        return M_shelf
+
+    # hand points on the assembly, prop-local (glTF frame as char frame): both hands take the piston off the slide (it
+    # comes down crown first, the rod trailing up the slide); on the block the right hand goes to the rod
+    PIST_L = V(PR_R, PR_R, 0.012)                     # left hand round the piston, his left side
+    PIST_R = V(-PR_R, PR_R, 0.012)                    # right hand round the piston, his right side
+    ROD_R = V(0.0, 0.022, 0.10)                       # right hand on the rod shank, below the big end
+
+    def hand_on(M, s, t):
+        if s == "L":
+            return {"p": tup(pt(M, PIST_L)), "y": (-0.2, -0.8, -0.6), "palm": (-1, 0, 0), "grip": "power", "pole": (1.0, 0.6, -0.3)}
+        a = {"p": tup(pt(M, PIST_R)), "y": (0.2, -0.8, -0.6), "palm": (1, 0, 0), "grip": "power", "pole": (-1.0, 0.6, -0.3)}
+        b = {"p": tup(pt(M, ROD_R)), "y": (0.3, -0.8, -0.4), "palm": (1, 0, 0), "grip": "power", "pole": (-1.0, 0.6, -0.3)}
+        u = keys(t, [(0, 0.0), (2.55, 0.0), (2.95, 1.0), (12, 1.0)])
+        return a if u <= 0 else b if u >= 1 else blend_hand(a, b, u)
+
+    def ready(s):                                     # hands come back towards the slide side, free
+        base = sld + V(0.0, 0.42, 0.06) if not right else V(-0.25, -0.22, 1.08)
+        q = base + V(0.10 if s == "L" else -0.10, 0.0, 0.0)
+        if not right:
+            q = V(q.x, max(q.y, -0.38), q.z)
+        return {"p": tup(q), "y": (0, -1, -0.4), "palm": (0, 0.2, -1), "grip": "relaxed", "pole": (cr.side_sign(s) * 0.8, 0.8, -0.3), "free": True}
+
+    def fn(t):
+        M = prop_at(t)
+        on = 0.8 <= t <= 9.75                         # holding the assembly
+        hands = {}
+        for s in "LR":
+            hold = hand_on(M, s, t)
+            if right and s == "L" and t < 2.3:
+                # South Bench: the slide ends 0.64 m to his right; he reaches for the assembly with the right hand alone
+                # and the left joins it over the block
+                free_l = {"p": tup(blk + V(0.12, 0.10, 0.12)), "y": (0, -1, -0.4), "palm": (0, 0.2, -1), "grip": "relaxed",
+                          "pole": (0.8, 0.8, -0.3), "free": True}
+                u = smooth(max(0.0, (t - 1.9) / 0.4))
+                hands[s] = blend_hand(free_l, dict(hold, free=False), u) if u > 0 else free_l
+            elif t < 0.8:
+                u = smooth(t / 0.8)
+                hands[s] = blend_hand(ready(s), dict(hold, free=False), u)
+            elif t <= 9.75:
+                hands[s] = hold
+            else:
+                u = smooth((t - 9.75) / 2.0)
+                hands[s] = blend_hand(dict(hold, free=True), ready(s), min(1.0, u))
+        # stance: step in to the slide's low end and back; turn to the shelf
+        reach = keys(t, [(0, 0.6), (0.7, 1.0), (1.6, 1.0), (2.4, 0.0), (10.6, 0.0), (12.0, 0.6)])
+        shelf_u = keys(t, [(0, 0.0), (8.2, 0.0), (9.2, 1.0), (9.9, 1.0), (10.8, 0.0), (12, 0.0)])
+        # the body front stays at the bench end (1.25 ft ahead): a short step in, the reach made by leaning over the end
+        if right:                                     # a side step to his right, turned towards the slide's end
+            offL, offR = (-0.48 * reach, -0.25 * reach), (-0.62 * reach, -0.31 * reach)
+            spec = dict(pelvis=(-0.55 * reach, -0.26 * reach, 0.0), pelvis_rot=(-12.0 * reach + 24.0 * shelf_u, 0, 0),
+                        twist=-4.0 * reach + 30.0 * shelf_u)
+            fyaw = -8.0 * reach
+        else:                                         # the slide's end ahead (crowd r35b: both benches, D202)
+            lat = 0.8 * sld.x * reach                 # a little towards it when it is off his centre
+            offL, offR = (lat, -0.32 * reach), (lat, -0.22 * reach)
+            spec = dict(pelvis=(lat, -0.28 * reach, 0.0), pelvis_rot=(24.0 * shelf_u, 0, 0), twist=30.0 * shelf_u)
+            fyaw = 0.0
+        # the shelf stands at his left, level with him or a little behind: a step to it, longer when it is further
+        # than an arm's sideways reach (crowd r35b: the South inspector, on the centre line, has it 1.0 m to his left)
+        far = max(0.0, shf.x - 0.45)
+        offL = (offL[0] + (0.12 + far) * shelf_u, offL[1] + 0.04 * shelf_u)
+        offR = (offR[0] + (0.06 + 0.9 * far) * shelf_u, offR[1] + 0.02 * shelf_u)
+        spec["pelvis"] = (spec["pelvis"][0] + (0.08 + 0.9 * far) * shelf_u, spec["pelvis"][1] + 0.03 * shelf_u, 0.0)
+        f = feet(lead="L", stagger=0.10, offL=offL, offR=offR, yaw=fyaw)
+        if t < 1.6:
+            look = sld + V(0.0, 0.0, 0.60)            # eyes on the slide, head carried (not bowed over the hands)
+        elif t < 2.5:
+            look = blk + V(0.0, 0.0, 0.30)
+        elif t < 7.0:
+            look = blk + V(0.0, 0.0, 0.10)
+        elif t < 8.4:
+            look = look_pt
+        elif t < 10.0:
+            look = shf + V(0.0, 0.0, 0.05)
+        else:
+            look = blend_look(shf, sld, (t - 10.0) / 2.0)
+        contacts = {}
+        if 1.0 <= t <= 9.6:
+            contacts = {} if right and t < 2.3 else {"L": C("piston, his left side", pt(M, PIST_L))}
+            if t < 2.55:
+                contacts["R"] = C("piston, his right side", pt(M, PIST_R))
+            elif t > 2.95:
+                contacts["R"] = C("rod shank below the big end", pt(M, ROD_R))
+        spec.update(hands=hands, feet=f, look=tup(look), prop=M, contacts=contacts, prop_visible=on)
+        return spec
+
+    name = key + "." + hk
+    clips.append(Clip(name, "inspect.piston", Tc, True, fn, line=hk, prop="prop.bg.wip.piston_rod",
+                      key_times=[1.3, 4.0, 8.0, 9.6],
+                      notes="piston-bench inspector (S001 pp.104-110): takes the assembly off the low end of the slide (%s), stands "
+                            "it on its crown on his block and tries the rod on the pin, turns it up to read the centre marks, sets it "
+                            "on his shelf; 12 s an assembly (2,400 in 8 h, p.109); background men %s" % (
+                                "at his right" if right else "straight ahead", geo["man"])))
+
+
+def blend_look(a, b, u):
+    u = smooth(max(0.0, min(1.0, u)))
+    return a + (b - a) * u
 
 
 def brace_params(hk, sk):
@@ -1342,3 +1551,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                     contacts={"L": C("flywheel face", rim(b)), "R": C("flywheel face", rim(a))} if math.sin(3 * w) <= 0 and math.sin(3 * w + 1.5) <= 0 else {})
     clips.append(Clip("work.generic." + hk, "work.generic", 4.0, True, generic, line=hk, key_times=[],
                       notes="fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel"))
+
+    # ------------------------------------------------- inspect.piston (crowd r35, the piston-bench inspectors)
+    if hk == "h35":
+        for key, geo in inspector_geometry(h).items():
+            inspect_piston_clip(clips, key, geo, hk, feet, work_feet, blend_hand, C)

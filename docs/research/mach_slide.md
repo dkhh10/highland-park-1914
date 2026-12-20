@@ -152,3 +152,80 @@ check_workers --reach-only worst 0.0031 m, OK.
   that check (about 2 min). One Cycles job (this bake) ran at a time; no Blender process of this pass went over
   5.75 GB. The render harness serves on an ephemeral port (port 0, scorer/ui/harness.ts), not in 5890-5899; scorer/
   was not edited.
+
+## mach-blockg (2026-12-19; D202 rulings 1-2; crowd-r35 merged at 539a5a97)
+
+Layout and asset only; no bake. Sources entry: `docs/sources.md`, "Added by machinery pass mach-blockg".
+
+**Block G.** Moved to the p.104 drawing place on both benches: on the centre line, centre 4.5 in from the west end
+(bench-local (-6.63, 0); it was at (-5.8, -0.5)). South `bg.south_piston_bench.03` is at (545.832, 131.5), North
+`bg.north_piston_bench.05` at (565.678, 143). The asset is still 5.8 in square; the drawing gives about 6.6 x 9.4 in.
+
+**Inspectors (crowd-r35 merge, lead's ruling).** Crowd r35 work point `[0, 1.017, 0.5]` is the block top (35-in top
+plus the 0.42-ft block; the generator checks this). Each man stands at the block minus the work-point offset for his
+turn. Turns are estimates.
+- North `bg.man.north_piston_bench.01`: from (564.058, 142.5) at 90 deg to (564.137, 142.439) at 110 deg. That is
+  0.10 ft and 20 deg; he stays south of the centre line, clear of his shelves.
+- South `bg.man.south_piston_bench.01`: from (544.212, 133.1) to (544.191, 131.5) at 90 deg. That is 1.6 ft, onto
+  the centre line, where the drawing puts I.
+  - Turns 20-78 deg were tried. 35-70 deg were refused by the camera check (1.84-1.98 ft from R110, under 2). Every
+    accepted turn put him on the west-end floor stock.
+  - At 90 deg he is 2.07 ft from R110.
+  - Both men's obstacle boxes stay at their old places, so every seeded walk runs as before. A piece of both states
+    on the floor inside an inspector's new 1.8-ft square is drawn in State A only: one litter patch
+    (`bg.bench_dress.14`). No man is within 1.8 ft of either inspector.
+- The South man keeps crowd's right-hand clip variant. The b3 body is excluded from `inspect.piston.h35`, and the
+  slide's low end is now straight ahead of him, not to his right.
+- The rod that lay at each inspector's hands is set aside by the block at local (-6.9, +-0.8), rotZ 0 (estimate).
+
+**North Bench tote.** The tote of finished assemblies (`bg.north_piston_bench.04`) was placed on the bench top from
+R112 (D082 leak). It now stands on the low shelf at the west end, pushed in from the south side: local (-4.75, -1.18),
+Z 0.68, rotZ 183 (estimate). The floor north of the shelves was refused by the line's obstacle envelope.
+
+**State B part supply (section 21, group `bench_supply`, 32 placements).** Placed from the text of S001 pp.106-109.
+Operation 1 is at the west vise and operation 3 at the east vise, under the slide's high end; both are estimates.
+| Piece | Asset | Local x | abs(local y) |
+|---|---|---|---|
+| op 1: pistons with pins | `prop.bg.wip.piston_pins` (new, 6 pistons) | -4.5 | 0.95 |
+| op 1: box of oil | `prop.bg.oil_box` (new) | -4.5 -/+ 0.85 | 1.0 |
+| after op 1 (30 in from each vise) | `prop.bg.wip.piston_pin_out` (new, 2 pistons, pin 1.2 in out) | -2.0 | 1.0 |
+| op 2: rods | `prop.bg.wip.rods` (new, 4 rods) | 0.5 -/+ 0.45 | 0.95 |
+| op 2: pinch screws | `prop.bg.can_parts` | 0.5 -/+ 1.3 | 1.0 |
+| after op 2 (30 in from each vise) | 2 x `prop.bg.wip.piston_rod` | 3.0 -/+ 0.35 | 0.70, 1.10 |
+| op 3: cotter pins | `prop.bg.can_parts` | 5.5 -/+ 0.8 | 1.0 |
+(-/+: towards the bench's west end on the north side, east on the south side, away from the man's side of the vise.)
+- The generator stops on any clash with another State B bench-top piece. The check uses oriented boxes, 0.05 ft
+  apart, and covers the slide, vises, work pieces, block and jig.
+- The new assets are probe-lit and load late (`BG_LATE_ASSETS`, no key shadow). Triangles at lod0/lod1: pistons
+  5256/4152, pin_out 1824/1416, rods 2128/1456, oil box 72/72.
+- Hand tools are not drawn.
+
+**State B tops no longer from plates.** Section 8 loads and section 19 runs are State A only. Section 20 no longer
+dresses the State B tops; its floor litter stays. State A placements are identical to main 109ac8b6, checked by
+comparing asset, place and turn sets. Places that are gone from State B (the old B piles, the old block, the old tote)
+stay in the State A walk as ghosts (GHOST_B), with the inspectors' rods at their old places (SEED_AT).
+
+**Checks.**
+| Check | Result |
+|---|---|
+| typecheck | clean |
+| vitest | 102 files, 1097 passed, 4 skipped |
+| `check_men_work` | near 0/71, far 0/64 failing |
+| `check_camera_clearance` | 0 conflicts, nearest 2.07 ft (South inspector, R110) |
+| `check_lod_uv2` | 0 of 126 fail |
+| `check_upright_clear` (crowd r35 up_v5 + up_base rows) | 72 men, 0 new contacts |
+| `check_workers --reach-only` | FAIL, 0.7585 m worst, only in crowd r35's new inspector clips |
+| who, 10 views vs main 109ac8b6 | place/turn changed only for the two inspectors; no body changes; variant changes from crowd r35 |
+| bake status in render sidecars | "verified" in all 8 views, no new gaps |
+
+- **Reach failure.** The failing contacts are: `inspect.piston.h35` R "piston, his right side" 0.709 m;
+  `inspect.piston.right.h35` L 0.755 m, R 0.759 m, R rod shank 0.272 m. Every other contact passes. The check reads
+  the clip code only, and that code is crowd-r35's (539a5a97) unchanged, so the layout does not cause the failure.
+- **Who-check variant changes.** Many background men change variant only: `v0`, `v2` or the plain clip go to `v5`.
+  This is crowd r35's upright variant.
+- **Bake.** The runtime check matches asset hashes and rects by id, so the stale bake (moved block, moved tote, gone
+  B piles, ids of `bench_dress` renumbered) is not reported by any test or sidecar. Light pass 45 must re-bake bg,
+  probes@B, lineao and floorline@B.
+
+Renders: `renders/dev/mach/blockg/<plate>_<state>_main.jpg` and `_branch.jpg`. Crops of every changed near man:
+`crop_<view>_<man>_main_left_branch_right.jpg`.

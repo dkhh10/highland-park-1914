@@ -67,7 +67,7 @@ import {
 import type { Occluders } from "../lighting/occluders";
 import { FlashPCFShadowFilter } from "./flashShadowFilter";
 import libraryRaw from "../../materials/library.json";
-import { MANIFEST } from "../assets";
+import { MANIFEST, sha256Hex } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
 import hazeFarRaw from "../../../assets/light/shop_se.hazeFar.json";
@@ -333,7 +333,7 @@ function setBitmapOpts(t: THREE.Texture, o: BitmapOpts): void {
   t.anisotropy = o.anisotropy ?? 1;
 }
 
-function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
+function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void, onBlob?: (b: Blob, url: string) => void): THREE.Texture {
   const t = into ?? new THREE.Texture();
   setBitmapOpts(t, o);
   pendingTextures.n++;
@@ -342,6 +342,7 @@ function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onEr
     fetch(url)
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(async (blob) => {
+        onBlob?.(blob, url);
         // premultiplyAlpha none: the lightmap alpha is baked AO, not coverage.
         const probe = await createImageBitmap(blob, { imageOrientation: o.flip ? "flipY" : "none", premultiplyAlpha: "none", colorSpaceConversion: "none" });
         if (!o.scale || o.scale === 1) return probe;
@@ -923,6 +924,11 @@ export class Lighting {
   readonly uKeyDir = uniform(new THREE.Vector3(0, 1, 0));
   /** Result of the bake check (null until the environment assets have loaded). */
   bake: BakeCheck | null = null;
+  /**
+   * Light pass 45 (D198 gap): SHA-256 of the floor mask file as fetched, for the bake check (the mask
+   * is a bake input). Resolves to null when the mask is not shipped, fails to load or cannot be hashed.
+   */
+  readonly floorMaskSha: Promise<string | null>;
   /** The shell atlas lights the shell's non-floor faces. */
   shellBaked = false;
   /**
@@ -966,12 +972,19 @@ export class Lighting {
     const macroUrl = urlOf(`assets/tex/${this.grime.macro.texture}.webp`);
     const maskUrl = lightUrls(LIGHTMAP_META.floorMask.file);
     if (!maskUrl.length) err(`floor mask ${LIGHTMAP_META.floorMask.file} not shipped`);
+    let maskSha!: (h: string | null) => void;
+    this.floorMaskSha = new Promise((res) => (maskSha = res));
+    if (!maskUrl.length) maskSha(null);
     this.lm = {
       floor: blank(),
       inst: blank(),
       shell: blank(),
       bg: blank(),
-      floorMask: maskUrl.length ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: true, repeat: false }, err) : blank(),
+      floorMask: maskUrl.length
+        ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: true, repeat: false }, (m) => (err(m), maskSha(null)), undefined, undefined,
+            // the bytes of the file decoded (the shipped lossless webp; no AVIF twin is made for the mask)
+            (b) => void b.arrayBuffer().then(sha256Hex).then(maskSha, () => maskSha(null)))
+        : blank(),
       macro: macroUrl ? loadBitmapTexture(macroUrl, { srgb: false, flip: false, mipmaps: true, repeat: true }, err) : new THREE.Texture(),
       lineAO: {},
       lineAOActive: blank(),
@@ -1037,7 +1050,7 @@ export class Lighting {
    * SHA-256 of each loaded environment asset; `shellHasUV2`: the shell geometry has TEXCOORD_1.
    * A rejected bake leaves every atlas off (probes) and warns once on the console.
    */
-  verifyBake(loaded: Record<string, string | null>, shellHasUV2: boolean): BakeCheck {
+  verifyBake(loaded: Record<string, string | null>, shellHasUV2: boolean, floorMask?: string | null): BakeCheck {
     const shellAtlas = (LIGHTMAP_META.atlases as Partial<LightmapMeta["atlases"]>).shell as (LightmapMeta["atlases"]["shell"] & { stats?: { coverage?: number } }) | undefined;
     const cov = shellAtlas?.stats?.coverage;
     // The shell atlas is used when it exists, the shell has UV2 and the bake does not report a
@@ -1045,7 +1058,7 @@ export class Lighting {
     const wantShell = !!shellAtlas?.file && shellHasUV2 && !(typeof cov === "number" && cov < 0.05);
     const knownBakeIds = (LIGHTING.bakes ?? []).map((b) => b.id).filter((x): x is string => typeof x === "string");
     const r = checkBake(LIGHTMAP_META, {
-      knownBakeIds, loaded, shellAsset: wantShell ? shellAtlas?.asset ?? null : null, manifestBakeIds: Object.fromEntries(MANIFEST_BAKE_IDS), force: Lighting.forceUnverified,
+      knownBakeIds, loaded, shellAsset: wantShell ? shellAtlas?.asset ?? null : null, manifestBakeIds: Object.fromEntries(MANIFEST_BAKE_IDS), force: Lighting.forceUnverified, floorMask,
     });
     this.bake = r;
     this.shellBaked = r.status !== "rejected" && wantShell;

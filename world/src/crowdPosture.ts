@@ -89,11 +89,30 @@ export function postureClass(workerId: string, dept: Department): PostureClass {
   return "deep";
 }
 
-/** The posture variant he asks for on this clip (resolvePairing then applies the exclusions); null = no variants. */
-export function postureVariant(workerId: string, bodyId: string, clip: string, dept: Department): string | null {
+/**
+ * Crowd r35 (D198 "upright gap"): the upright variant v5 of the background bench clips (char_rig.py VARIANTS["v5"],
+ * UPRIGHT_CLIPS): the man steps in to the bench and works with his trunk within the count's upright class (under
+ * 10 deg by the posture_lean.ts measure). It is baked for the background bench clips only, and played only by
+ * background men: the simulated line men stand at the magneto line's rails and worker-side troughs, where the step
+ * in is not checked, so they keep the ranked variants.
+ */
+export const UPRIGHT_VARIANT = "v5";
+
+/** True when this body has the upright variant of the clip. */
+export function hasUpright(bodyId: string, clip: string): boolean {
+  return POSTURE.bodies[bodyId]?.[clip]?.[UPRIGHT_VARIANT] !== undefined;
+}
+
+/**
+ * The posture variant he asks for on this clip (resolvePairing then applies the exclusions); null = no variants.
+ * Upright: v5 where the clip has it and `upright` allows it (background men), else the least-bent ranked variant;
+ * shallow: the middle rank; deep: the most-bent rank.
+ */
+export function postureVariant(workerId: string, bodyId: string, clip: string, dept: Department, upright = false): string | null {
   const r = rankedVariants(bodyId, clip);
   if (!r) return null;
   const c = postureClass(workerId, dept);
+  if (c === "upright" && upright && hasUpright(bodyId, clip)) return UPRIGHT_VARIANT;
   const k = c === "upright" ? 0 : c === "shallow" ? 1 : 2;
   return r[Math.min(k, r.length - 1)];
 }

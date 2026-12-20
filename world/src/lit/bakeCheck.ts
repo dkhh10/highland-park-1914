@@ -16,6 +16,12 @@
 //    `inputs.assets[id]` (string), `instances[id].assetSha256`, `atlases.shell.assetSha256`;
 //    an optional "sha256:" prefix and letter case are ignored.
 //
+//  - light pass 45 (D198 gap): the floor mask is a bake input too (the floor's albedo in the bounce
+//    of every part), so when the caller passes the loaded mask's hash (`floorMask`), the file must
+//    be the one the bake record names (`floorMask.sha256`), and every bake part that reads the
+//    floor's albedo must have been baked with that mask (`floorMask.bakedWith[part]` equals
+//    `floorMask.pixelSha256`). A stale mask is a stale bake (checkFloorMaskInput).
+//
 // Anything else is "rejected": the caller lights everything with the probes, warns on the
 // console and reports the reasons in lighting(). The check is all-or-nothing on purpose: the
 // atlases are baked together (light bounces between the assets), so a partly stale bake is a
@@ -29,6 +35,19 @@ export interface BakeCheck {
   assets: Record<string, "match" | "mismatch" | "no-hash" | "not-loaded">;
   /** Optional low-resolution atlas files (first view), by atlas name. */
   lowRes: Record<string, string>;
+  /** Light pass 45: the floor mask as a bake input (present when the caller passed its hash). */
+  floorMask?: FloorMaskCheck;
+}
+
+export type InputState = "match" | "mismatch" | "no-hash" | "not-loaded";
+
+/** Light pass 45: is the shipped floor mask the one every bake part was baked with? */
+export interface FloorMaskCheck {
+  /** The loaded file against `floorMask.sha256`. */
+  file: InputState;
+  /** Per required bake part: `floorMask.bakedWith[part]` against `floorMask.pixelSha256`. */
+  parts: Record<string, Exclude<InputState, "not-loaded">>;
+  reasons: string[];
 }
 
 type Obj = Record<string, unknown>;
@@ -83,6 +102,57 @@ export function lowResFiles(meta: unknown): Record<string, string> {
   return out;
 }
 
+/**
+ * The bake parts that read the floor mask (the floor's albedo in their bounce), from the records
+ * the bake file holds: atlases floor, shell, inst, bg and floorLine_<state> (part floorline@<state>),
+ * the coarse probes (`probes`, part probes) and the line probes (`lineProbes.<state>`, part
+ * probes@<state>). Part lineao is ambient occlusion only (geometry, no albedo) and is not required.
+ */
+export function maskReadingParts(meta: unknown): string[] {
+  const m = obj(meta);
+  if (!m) return [];
+  const out: string[] = [];
+  const at = obj(m.atlases) ?? {};
+  for (const k of ["floor", "shell", "inst", "bg"]) if (obj(at[k])) out.push(k);
+  for (const k of Object.keys(at).sort()) {
+    const s = /^floorLine_(\w+)$/.exec(k);
+    if (s && obj(at[k])) out.push(`floorline@${s[1]}`);
+  }
+  if (m.probes) out.push("probes");
+  for (const st of Object.keys(obj(m.lineProbes) ?? {}).sort()) out.push(`probes@${st}`);
+  return out;
+}
+
+/**
+ * Light pass 45 (D198 gap): the floor mask against the bake record. `loaded`: SHA-256 of the mask
+ * file's bytes as fetched (null: not loaded or not hashable). The file must be the one the record
+ * names (`floorMask.sha256`, written by light_finalize.py from the lossless webp it encoded), and
+ * every part that reads the mask must record the same mask pixels (`floorMask.bakedWith[part]`,
+ * written from each part's fragment, against `floorMask.pixelSha256`). Platform-free: the runtime
+ * and the offline check (world/tools/check_bake_inputs.ts) use the same rule.
+ */
+export function checkFloorMaskInput(meta: unknown, loaded: string | null): FloorMaskCheck {
+  const fm = obj(obj(meta)?.floorMask);
+  const reasons: string[] = [];
+  const want = normHash(str(fm?.sha256));
+  const have = normHash(loaded);
+  const file: InputState = !want ? "no-hash" : !have ? "not-loaded" : want === have ? "match" : "mismatch";
+  if (file === "no-hash") reasons.push("the bake record names no floor-mask hash (floorMask.sha256), so the mask cannot be shown to be the one baked");
+  else if (file === "not-loaded") reasons.push("the floor mask was not loaded or not hashable");
+  else if (file === "mismatch") reasons.push("the floor mask differs from the one the bake record names (floorMask.sha256): re-bake after a mask change");
+  const px = normHash(str(fm?.pixelSha256));
+  const bw = obj(fm?.bakedWith) ?? {};
+  const parts: FloorMaskCheck["parts"] = {};
+  for (const p of maskReadingParts(meta)) {
+    const h = normHash(str(bw[p]));
+    parts[p] = !h || !px ? "no-hash" : h === px ? "match" : "mismatch";
+  }
+  const bad = (v: string) => Object.entries(parts).filter(([, x]) => x === v).map(([k]) => k);
+  if (bad("no-hash").length) reasons.push(`no recorded floor-mask input for bake part(s) ${bad("no-hash").join(", ")}`);
+  if (bad("mismatch").length) reasons.push(`bake part(s) ${bad("mismatch").join(", ")} were baked with another floor mask than the shipped one`);
+  return { file, parts, reasons };
+}
+
 export interface BakeCheckInput {
   /** Bake ids the lighting definition knows (world/lighting/shop_se.json bakes[].id). */
   knownBakeIds: string[];
@@ -94,6 +164,11 @@ export interface BakeCheckInput {
   manifestBakeIds?: Record<string, string>;
   /** Debug override (URL ?lightmaps=unverified): use the bake anyway, status "forced". */
   force?: boolean;
+  /**
+   * Light pass 45: SHA-256 of the loaded floor mask file (null: not loaded or not hashable).
+   * Omitted (undefined): the mask is not checked (callers that do not load it).
+   */
+  floorMask?: string | null;
 }
 
 export function checkBake(meta: unknown, inp: BakeCheckInput): BakeCheck {
@@ -120,8 +195,13 @@ export function checkBake(meta: unknown, inp: BakeCheckInput): BakeCheck {
   if (mism.length) reasons.push(`baked for other files than the loaded ones: ${mism.join(", ")}`);
   const nl = Object.entries(assets).filter(([, v]) => v === "not-loaded").map(([k]) => k);
   if (nl.length) reasons.push(`not loaded or not hashable: ${nl.join(", ")}`);
+  let floorMask: FloorMaskCheck | undefined;
+  if (inp.floorMask !== undefined) {
+    floorMask = checkFloorMaskInput(meta, inp.floorMask);
+    reasons.push(...floorMask.reasons);
+  }
   const ok = reasons.length === 0;
-  return { status: ok ? "verified" : inp.force ? "forced" : "rejected", bakeId, reasons, assets, lowRes: lowResFiles(meta) };
+  return { status: ok ? "verified" : inp.force ? "forced" : "rejected", bakeId, reasons, assets, lowRes: lowResFiles(meta), ...(floorMask ? { floorMask } : {}) };
 }
 
 /**
