@@ -137,4 +137,22 @@ was needed); details, URLs, sizes and hashes in `docs/sources.md` S376 to S378.
 
 ## 6. Evidence and reading
 
-RENDERS_PENDING
+**Not done: no branch render exists yet.** The baseline renders of main (8 plates, photo1914, t 1800,
+high; W04, W06, W08 colour, 1920 px) are in `renders/dev/mat/scanned/main/`. The lead's machine-overload
+LOCK (build/d171/LOCK, 21:03) arrived before the branch build. Still to do once the LOCK is gone, one
+browser at a time:
+
+    /private/tmp/.../render_set.sh renders/dev/mat/scanned/branch     (same commands as main: npm run render
+        -- --camera Rxxx --state S --t 1800 --mode photo1914 --tier high; --waypoint Wxx --mode colour --width 1920)
+    node tools/crop_pair.mjs <main> <branch> <box> renders/dev/mat/scanned/pairs/...   (pairs and material crops)
+    npm run check:ui
+    npx tsx tools/mat_screen_share.ts --skip-build W04 W06 W08            (tour shares, main)
+
+So there is **no reading yet** of whether the surfaces look like real worn materials in the scene. What I
+have seen is only the textures themselves: the floor albedo (2 m crop) reads as a worn strip floor with
+dents, scratches and real board-to-board tone; the japanned-iron albedo as scratched, pitted dark paint.
+Open risks I would look for first: (1) the floor's normal sign (decided by the declared convention, not
+measured); (2) the scan's own butt joints added to the recipe's make many short boards; (3) cast_iron
+from a rust scan may read too coarse at 8 m and nearer; (4) at the floor's shipped density (256 px per m)
+the scan's finest scratches are below one texel at 3 m and the gain there is mid-scale tone, not detail;
+2048 px shipping would cost about +48 MB of GPU memory without KTX2.
