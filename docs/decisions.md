@@ -8875,3 +8875,45 @@ inspector, b4), and cuff and collar penetration. Queued.
 Checks on main: tsc 0; vitest 1109 passed, 6 skipped; check 1 82.4,
 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04;
 bake inputs 70/70. Snapshot 100.
+
+## D206: light pass 46 merged; every bake input is now checked (2026-12-20)
+
+Main = 2409626e…b8283caa + `light-pass46` (7eb07131;
+`docs/research/light_pass46.md`).
+
+**What merged:**
+- **`floorRefl.bin` regenerated** (pass 38's method, three panorama
+  runs).
+  - Correlation with the old table 0.9995, overall ×0.960.
+  - Plates move by at most 3 codes; floor bands by at most 1.08 %
+    (W02 mid band), under the 0.02 threshold, so no new PT (D165).
+  - The table now records its inputs: probe SH, floor mask pixels,
+    layout digest, bake assets. A stale table is switched off, with a
+    warning and a gap.
+- **Layout digest per bake part:** offline in `check_bake_inputs`, at
+  runtime in `checkBake`, all or nothing.
+  - Recorded into the pass-45 bake without a re-bake: the layout files,
+    expansion code and bake scripts are byte-identical between the
+    bake's tree and main.
+  - Negative test: moving one placement by 0.01 ft fails 0 of 10
+    layout parts, offline and in vitest.
+- **The John R mask is a hashed bake input.**
+- **check_bake_inputs: 91 of 91.**
+
+**D171 waived:** the change adds hashing at load (about 10–30 ms
+measured in node) and no per-frame or shader work.
+
+**Rulings:**
+1. **Digest scope:** the background group hashes the whole
+   `background_se.json`, which includes men's clips and other fields
+   the bake does not read. A crowd pass that only edits clips would then
+   void the bake. Queued for the next lighting pass: hash only the
+   fields each bake part reads. If men occlude in a bake, keep their
+   place and pose; drop pure metadata.
+2. **floorRefl after probe re-bakes:** regenerate it in `bake_all.sh`
+   (about 62 min of one Cycles process), so it is never a manual step.
+   Queued.
+3. **Skipped ship-gate tests:** adopt the lossless pixel-hash idea for
+   shell, inst and bg at the next bake. The lossy-atlas fixture (about
+   0.76 MB) waits for a decision on committing binary fixtures; the
+   lead decides at the next bake.
