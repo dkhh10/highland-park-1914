@@ -9118,3 +9118,42 @@ change). Until then, slice 3 has no check 1 rows.
     default, until Dennis's holdout judgement.
 - **Check 7:** the estimate share rises by about 170 fields (motor A).
   Reported as measured.
+
+## D212: belt drops over empty floor hidden on a branch; held for one combined re-bake (2026-12-20)
+
+`env-beltdrops` (f55c561c) hides belt drops with no driven machine within
+5 ft of the drop's foot. The radius is the lathe headstock reach, about
+4 ft, plus 1 ft margin. The rule is data-driven, in `plant.json`
+`lineShafting.beltDrops`, so slice 4 machines bring their drops back.
+
+**Counts:**
+
+| Asset | Before | After |
+|---|---|---|
+| 24-in drops | 291 | 15 |
+| small drops | 633 | 109 |
+| countershafts | 198 | 20 |
+| hung drops | 36 | 36 (all over machines) |
+
+Shafts, hangers and pulleys are unchanged.
+
+**Evidence:**
+- Plates: R002, R004, R108 and R110 identical; R001, R003, R111 and R112
+  change by at most 0.46 % of pixels, all in distant belt verticals.
+- No man moved (`tools/who.ts`, eight plates).
+- Before/after views into cylinder machining and pressed steel show the
+  empty-floor belts gone.
+
+**Rulings:**
+1. **Countershafts hidden too.** Each carried its own belt down to an
+   empty placeholder pulley, so it is the same fault.
+2. **Not merged yet.** The drops are in the bake scene (shadows, an oil
+   stain under each drop) and in the layout digest. Without a re-bake the
+   runtime correctly refuses the bake: 80 of 91 inputs match, everything
+   falls back to probe lighting, and R001 changes by 13.5 %.
+3. **One combined re-bake**, when the machine is free (a night window,
+   one Cycles job at a time, after the ceiling test). It carries
+   `env-beltdrops` and, if it needs a bake, the scanned-materials pass
+   (`mat-scanned`). The floor-reflection table is regenerated
+   automatically (D210).
+   - The branch stays as it is until then, and its worktree is kept.
