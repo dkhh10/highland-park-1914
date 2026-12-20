@@ -1,0 +1,838 @@
+{
+  "schema": "params/0.1",
+  "line": "transmission",
+  "state": "B",
+  "as_of": "1914-04",
+  "summary": "Transmission work feeding the motor lines, State B. Two jobs: (1) transmission-cover assembling, split in June 1913 into 23 operations on flat-top metal tables, the covers pushed from man to man (S001 p.115, p.102); one man per operation and an 8-hour day are printed for mid-1914; (2) the planetary transmission on the flywheel magneto (98 lb with magnets), tested on a special machine (band levers for low speed, reverse and brake) before it goes to the motor (American Machinist 17 Jul 1913; S001 p.323). By late 1914 the magneto and transmission share one line whose last man puts each unit on a chain elevator feeding two gravity chutes to the two motor lines; that layout is not dated to April 1914, and the Feb 1914 plan puts TRANSMISSION ASSEMBLY next to MOTOR ASSEMBLY (conflict C-M8). Operation names and times are not printed for either job.",
+  "params": [
+    {
+      "id": "transmission.B.cover.method",
+      "value": "flat_top_metal_tables_pushed",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.115 (leaf 138); p.102 (leaf 125)",
+      "quote": "in June, 1913, the foreman of the assembling room took courage and split the transmission-cover assembling into 23 operations, not on rails but on flat-top metal tables",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-06",
+      "applies_to": null,
+      "notes": "p.102: where the shape is unsuited to rails 'the principal component is pushed along on a finished iron table from one man or group of men to another'. p.111 caption (leaf 134, undated photo): 'Two gray-iron finished flat-top benches are used, that at the right rear being higher than the one at the left front.'"
+    },
+    {
+      "id": "transmission.B.cover.operations.count",
+      "value": 23,
+      "unit": "operations",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.115 (leaf 138)",
+      "quote": "in June, 1913, the foreman of the assembling room took courage and split the transmission-cover assembling into 23 operations, not on rails but on flat-top metal tables",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-06",
+      "applies_to": null,
+      "notes": "Operation names and times are not printed anywhere in S001 (searched pp.101-135, 282-286, 315-323)."
+    },
+    {
+      "id": "transmission.B.cover.crew",
+      "value": 23,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.115 (leaf 138)",
+      "quote": "At the present time 23 men, each working one of the 23 operations for 8 hours",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-01",
+      "applies_to": null,
+      "notes": "'Present time' is the writing of this chapter (S106 July 1914 issue; 8-hour day from January 1914). Used for April 1914."
+    },
+    {
+      "id": "transmission.B.shift.hours_per_day",
+      "value": 8,
+      "unit": "h",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.115 (leaf 138)",
+      "quote": "each working one of the 23 operations for 8 hours",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-01",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "transmission.B.cover.benches",
+      "value": 2,
+      "unit": "count",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.111 caption (leaf 134)",
+      "quote": "Two gray-iron finished flat-top benches are used, that at the right rear being higher than the one at the left front.",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Photograph undated (chapter printed July 1914). Bench length and height: gaps."
+    },
+    {
+      "id": "transmission.B.test.machine",
+      "value": "special_machine_three_lever_brakes",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.323 (leaf 346)",
+      "quote": "The three lever brakes, each of which can be applied separately, make it possible to operate and test the \"reverse,\" \"slow speed,\" and \"brake,\" in a very short time. This machine is located in the transmission-assembly line.",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Chapter 'Special machines and fixtures', undated (published 1915); photograph p.317 (leaf 340). Test time ('a very short time') and machine count: gaps. For April 1914 assume the July 1913 test practice continued (transmission.A.test.method)."
+    },
+    {
+      "id": "transmission.B.test.time",
+      "value": null,
+      "unit": "s",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "'in a very short time' only."
+    },
+    {
+      "id": "transmission.B.unit.weight",
+      "value": 98,
+      "unit": "lb",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.285 caption (leaf 308); S106 v.48 p.351",
+      "quote": "Each assembly weighs 98 lbs.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Transmission and magneto assembly (flywheel with magnets plus planetary transmission). Late 1914 description; the part did not change between April and late 1914 as far as known."
+    },
+    {
+      "id": "transmission.B.link.motor.method",
+      "value": "chain_elevator_and_two_gravity_chutes",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.285 (leaf 308); S106 v.48 p.349 (HathiTrust snippet)",
+      "quote": "The last operation man on the transmission and magneto line places the assembly on an inclined chain elevator",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "The chain serves two gravity chutes to either motor line 'according to bell signals from the lines, the one workman shown changing the switch by the pedal'. Delivery end: 'a brake, 300 lb. spring loaded', sliding bail with 'about 6 ins. movement'; 'A man receives assemblies and places them in racks, within ready reach of the motor assemblers' (p.285 caption). Printed in v.48 (Oct 1914-Mar 1915); installation date not stated, so for April 1914 this is an assumption. Rack capacity: gap."
+    },
+    {
+      "id": "transmission.B.link.motor.switchman",
+      "value": 1,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.285 (leaf 308)",
+      "quote": "the one workman shown changing the switch by the pedal shown on the floor",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Late 1914; see transmission.B.link.motor.method."
+    },
+    {
+      "id": "transmission.B.link.motor.receiver",
+      "value": 1,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.285 caption (leaf 308)",
+      "quote": "A man receives assemblies and places them in racks, within ready reach of the motor assemblers",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Per chute delivery end; late 1914."
+    },
+    {
+      "id": "transmission.B.link.motor.distance",
+      "value": 55,
+      "unit": "ft",
+      "kind": "estimate",
+      "source": "S106",
+      "locator": "Feb 1914 plan (v.47 p.20); docs/research/architecture.md section 3 (Transmission Assembly X 503-627, Y 133-170; Motor Assembly X 484-627, Y 62-133)",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1914-02",
+      "applies_to": null,
+      "notes": "Centre to centre of the adjoining TRANSMISSION ASSEMBLY and MOTOR ASSEMBLY bays on the Feb 1914 plan (about 54 ft). Conflict C-M8: the late-1914 text says 'a considerable distance south of the two motor-assembling lines' (S001 p.285), i.e. the other side and farther; no length is printed for the chutes."
+    },
+    {
+      "id": "transmission.B.link.magneto",
+      "value": "combined_transmission_and_magneto_line",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.284 (leaf 307)",
+      "quote": "the transmission and magneto assembly transfer from the finish end of the magneto assembling line to the two motor-assembling lines",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "By late 1914 the magneto and transmission are assembled on one line (p.285). For April 1914 the magneto chain line (magneto_B.json) is documented, but how its flywheels reached transmission assembly is not: gap. S147 (1916): the transmission is assembled on a conveyor track ending in an automatic elevator to the motor line (post-B, not used)."
+    },
+    {
+      "id": "transmission.B.link.cover_to_motor",
+      "value": null,
+      "unit": "enum",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "How transmission covers travel from the cover benches to motor ops 73-81: not printed. (The 'transmission cover slide-way' of S106 v.48 p.346 serves cover machining, slice 4.)"
+    }
+  ],
+  "operations": [
+    {
+      "op_id": "transmission.B.cover.op01",
+      "seq": 1,
+      "name": "Transmission-cover assembling operation 1 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op02",
+      "seq": 2,
+      "name": "Transmission-cover assembling operation 2 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op03",
+      "seq": 3,
+      "name": "Transmission-cover assembling operation 3 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op04",
+      "seq": 4,
+      "name": "Transmission-cover assembling operation 4 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op05",
+      "seq": 5,
+      "name": "Transmission-cover assembling operation 5 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op06",
+      "seq": 6,
+      "name": "Transmission-cover assembling operation 6 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op07",
+      "seq": 7,
+      "name": "Transmission-cover assembling operation 7 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op08",
+      "seq": 8,
+      "name": "Transmission-cover assembling operation 8 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op09",
+      "seq": 9,
+      "name": "Transmission-cover assembling operation 9 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op10",
+      "seq": 10,
+      "name": "Transmission-cover assembling operation 10 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op11",
+      "seq": 11,
+      "name": "Transmission-cover assembling operation 11 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op12",
+      "seq": 12,
+      "name": "Transmission-cover assembling operation 12 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op13",
+      "seq": 13,
+      "name": "Transmission-cover assembling operation 13 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op14",
+      "seq": 14,
+      "name": "Transmission-cover assembling operation 14 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op15",
+      "seq": 15,
+      "name": "Transmission-cover assembling operation 15 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op16",
+      "seq": 16,
+      "name": "Transmission-cover assembling operation 16 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op17",
+      "seq": 17,
+      "name": "Transmission-cover assembling operation 17 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op18",
+      "seq": 18,
+      "name": "Transmission-cover assembling operation 18 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op19",
+      "seq": 19,
+      "name": "Transmission-cover assembling operation 19 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op20",
+      "seq": 20,
+      "name": "Transmission-cover assembling operation 20 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op21",
+      "seq": 21,
+      "name": "Transmission-cover assembling operation 21 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op22",
+      "seq": 22,
+      "name": "Transmission-cover assembling operation 22 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.cover.op23",
+      "seq": 23,
+      "name": "Transmission-cover assembling operation 23 of 23",
+      "description": "Not named in any source read.",
+      "station": "Flat-top metal table, pushed by hand",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.115 (leaf 138)",
+        "quote": "23 men, each working one of the 23 operations",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed. The one-man whole-job figure (p.115) is an output and is in the targets proposal."
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "transmission.B.test01",
+      "seq": 101,
+      "name": "Transmission test (low speed, reverse, brake)",
+      "description": "Transmission on its flywheel revolved on a test machine; band levers applied one at a time.",
+      "station": "Transmission test machine in the transmission-assembly line (S001 p.323)",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Tester count not printed."
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Not printed."
+      },
+      "parts_in": [],
+      "notes": ""
+    }
+  ],
+  "gaps": [
+    "Names, sequence and times of the 23 transmission-cover operations (searched S001 pp.101-135, 282-286, 315-323; American Machinist v.39 transmission and crank-case articles, text layers; The Engineering Magazine v.48 search 'transmission cover', 'transmission assembling').",
+    "Planetary transmission assembly onto the flywheel magneto: operations, men, times, line or bench.",
+    "Transmission test: time per unit, number of machines, testers.",
+    "Buffers: transmission racks at the motor lines (capacity), cover stock at the motor line."
+  ]
+}
