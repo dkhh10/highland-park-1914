@@ -8810,3 +8810,68 @@ full; no content was edited.
 Checks on main: tsc 0; vitest 1105 passed, 6 skipped; check 1 82.4,
 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04;
 bake inputs 70/70. Snapshot 99.
+
+## D205: crowd r36 merged; the crowd now rests on non-scored evidence (2026-12-20)
+
+Main 1352fe52 = 8ca41658 + `crowd-r36` (3af03a37;
+`docs/research/crowd_r36.md`).
+
+**What merged:**
+- **D203 rulings 1–5 and 9:**
+  - Outfit shares `OUTFIT_D203`; State A takes the State B shares
+    (estimate).
+  - `PLATE_COUNT` and `OUTFIT_RANGES_B` deleted.
+  - `MOUSTACHE_P` 0.30.
+  - Skin weights per state (`skinWeightsByState`): State A darkest 0;
+    State B darkest 0.005; tone 5 0.05; the rest 3:4:4:3.
+  - A dark long-apron tone.
+- **Skin palette** re-derived from measured reflectance:
+  - S326 forearm spectra;
+  - the S327 face/arm ratio;
+  - a surface term;
+  - CIE 1931 under D65, giving linear sRGB.
+  - The light-pass-10 fit to R001/R108 face greys is gone.
+  - Conflict logged: the S326 level is 1.3× S327's; S326 is used for
+    level.
+- **Variant selection fixed** (D204 ruling 4): the played clip is
+  resolved first, then the variant comes from its own posture row.
+  `variantSelection.test.ts` shows that adding or dropping a variant
+  moves only men who play that clip.
+- **Deep lean v6** (35–44° chest lean, estimate) for deep-class
+  background men.
+
+**Realised shares:**
+- **Background posture, State B:** upright 0.663, shallow 0.288, deep
+  0.048. Count: 0.59 / 0.33 / 0.06.
+- **Upright overshoots by about 7 points**, about 8 men out of 104. Both
+  groups overshoot (benches 0.545 against 0.50, machine shop 0.75
+  against 0.68), so it is not group noise. Queued: find the cause in
+  class assignment against substitution. Adjusting class weights to a
+  source count is allowed; it is not plate tuning.
+- **Dress in view, State A:** shirt sleeves 14 → 57 %, dark tops
+  72 → 31 %. The jacket-heavy State A of R001/R108 is gone, as D203
+  intends.
+- **Apron tones:** the mid canvas apron cannot be realised under the
+  cover-skin contrast rule (conflict 2). Light and dark only.
+
+**Who-check:** 0 faults in the 8 views (no man moved, turned or changed
+body). 356 skin, 173 garment-colour, 112 outfit, 44 moustache and 47
+clip changes over the man-views, all by design.
+
+**D171 waived:** no shader, draw-call or vertex-count change; animation
+data grows (bones.bin +97 kB each, near glbs +44 kB, total +0.7 MB).
+
+**D137:** opened R001, R108, R003 and R111 pairs, and the agent opened
+all 8 and 7 crops.
+- State A shows many more men in shirt sleeves.
+- One deep-lean man in R111.
+- The dark near faces in R001 are the same in main and branch; that is
+  the photo1914 orthochromatic response.
+- No defects.
+
+**Not done:** the R112 near man's collar notch (he is the North
+inspector, b4), and cuff and collar penetration. Queued.
+
+Checks on main: tsc 0; vitest 1109 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04;
+bake inputs 70/70. Snapshot 100.
