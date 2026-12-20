@@ -82,8 +82,12 @@ export function photoConstants(p = PHOTO_PARAMS) {
     ortho: p.orthochromaticResponse.weights_linearRGB as [number, number, number],
     /** Light pass 29: reproduction blur of the default medium (free cameras); matched cameras: reproSigmaFor. */
     reproSigma_w: reproSigmaFor(null, p),
-    vignetteStrength: p.vignette.strength,
-    vignettePower: p.vignette.power,
+    /** Light print 48: cos^4 vignette, factor 1 / (1 + r^2 tan^2(halfDiagonal))^2 (photo1914ref.ts vignette). */
+    vignetteTan2: Math.tan((p.vignette.halfDiagonal_deg * Math.PI) / 180) ** 2,
+    /** Light print 48: stray light of the uncoated lens (lensFlare): fraction, gaussian sigma (of the width), source cap (exposed value). */
+    flareFraction: p.lensFlare.fraction,
+    flareSigma_w: p.lensFlare.sigma_w,
+    flareCap: p.lensFlare.sourceCap_rel * p.negative.midIn,
     halationThreshold: p.halation.threshold_rel * p.negative.midIn,
     halationRadius_w: p.halation.radius_w,
     halationStrength: p.halation.strength,

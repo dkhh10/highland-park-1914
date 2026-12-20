@@ -3148,8 +3148,9 @@ def setup_render():
             prefs = bpy.context.preferences.addons["cycles"].preferences
             prefs.compute_device_type = "METAL"
             prefs.get_devices()
+            # light print 48: GPU only, as light_pass.setup_cycles; HP_CYCLES_HYBRID=1 turns the CPU device on too
             for d in prefs.devices:
-                d.use = True
+                d.use = os.environ.get("HP_CYCLES_HYBRID", "") == "1" or d.type != "CPU"
             sc.cycles.device = "GPU"
         except Exception as ex:
             print("[env] cycles GPU not available:", ex)
