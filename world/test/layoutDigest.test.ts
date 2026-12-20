@@ -160,3 +160,68 @@ describe.skipIf(!existsSync(metaPath))('shipped bake: baked with the shipped lay
     expect(lines.filter((l) => ['env', 'bg', 'floorMask'].includes(l.kind)).every((l) => l.ok)).toBe(true);
   });
 });
+
+// Light pass 47 (D206 ruling 1): the digest holds only the fields a bake part reads. Background placements: id, asset,
+// state, at, rotZ. The background men are in no bake scene (light_pass.py place_background); their place reaches only
+// the floor mask, a separately hashed input. So a crowd pass that edits men or metadata must not void the bake, while a
+// moved placement still must. Checked offline (check_bake_inputs on a copy of the layout) and on the runtime's build
+// value (bgLayoutSha above, the plugin's rule; ui/test/backgroundSplit.test.ts runs the same edits on the plugin itself).
+describe.skipIf(!existsSync(metaPath))('digest scope: only what the bake reads (light pass 47)', () => {
+  type Bg = { placements: Record<string, unknown>[]; men: Record<string, unknown>[]; [k: string]: unknown };
+  const shipped = json('world/layout/background_se.json') as Bg;
+  async function copyWith(edit: (b: Bg) => void) {
+    const root = mkdtempSync(join(tmpdir(), 'hp-layout-scope-'));
+    tmp.push(root);
+    cpSync(repo('world/layout'), join(root, 'world/layout'), { recursive: true });
+    symlinkSync(repo('assets'), join(root, 'assets'));
+    symlinkSync(repo('world/lighting'), join(root, 'world/lighting')); // lineProbes.inputs: probe_men.json
+    const f = join(root, 'world/layout/background_se.json');
+    const b = JSON.parse(readFileSync(f, 'utf8')) as Bg;
+    edit(b);
+    writeFileSync(f, JSON.stringify(b));
+    return { lines: await bakeInputLines(root), bgSha: bgLayoutSha(b) };
+  }
+  const CLIPS = [...new Set(shipped.men.map((m) => m.clip as string))];
+
+  it('a clip-only change to a man does not void the bake (offline and runtime)', async () => {
+    expect(CLIPS.length).toBeGreaterThan(1);
+    const { lines, bgSha } = await copyWith((b) => {
+      const m = b.men[0];
+      m.clip = CLIPS.find((c) => c !== m.clip);
+    });
+    expect(lines.filter((l) => !l.ok)).toEqual([]);
+    expect(lines.filter((l) => l.kind === 'layout').length).toBe(10);
+    expect(bgSha).toBe(bgLayoutSha(shipped));
+  });
+  it('nor does any other change to men (clip, body, turn, place) or to metadata (photo, confidence, group, note, simulated)', async () => {
+    const { lines, bgSha } = await copyWith((b) => {
+      b.men.forEach((m, i) => {
+        m.clip = CLIPS[(CLIPS.indexOf(m.clip as string) + 1) % CLIPS.length];
+        m.body = m.body === 'b1' ? 'b2' : 'b1';
+        m.rotZ = (m.rotZ as number) + 90;
+        (m.at as { X: number }).X += 1 + i * 0.01;
+        m.confidence = 'high';
+        m.photo = ['R999'];
+      });
+      b.men.push({ ...b.men[0], id: 'bg.man.extra' });
+      for (const p of b.placements) Object.assign(p, { photo: ['R999'], confidence: 'high', group: 'other', note: 'edited', simulated: true });
+      b.about = 'edited';
+    });
+    expect(lines.filter((l) => !l.ok)).toEqual([]);
+    expect(bgSha).toBe(bgLayoutSha(shipped));
+  });
+  it('a moved, turned or re-tagged placement still voids every part (offline and runtime)', async () => {
+    for (const edit of [
+      (b: Bg) => ((b.placements[5].at as { Y: number }).Y += 0.01),
+      (b: Bg) => (b.placements[5].rotZ = (b.placements[5].rotZ as number) + 1),
+      (b: Bg) => (b.placements[5].state = b.placements[5].state === 'AB' ? 'B' : 'AB'),
+      (b: Bg) => (b.placements[5].asset = b.placements[6].asset === b.placements[5].asset ? 'prop.bg.other' : b.placements[6].asset),
+    ]) {
+      const { lines, bgSha } = await copyWith(edit);
+      const lay = lines.filter((l) => l.kind === 'layout');
+      expect(lay.length).toBe(10);
+      expect(lay.every((l) => !l.ok)).toBe(true);
+      expect(bgSha).not.toBe(bgLayoutSha(shipped));
+    }
+  });
+});

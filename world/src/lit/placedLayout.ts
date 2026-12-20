@@ -1,7 +1,8 @@
 // Light pass 46 (D204 ruling 3): the layout digest of what the runtime places, for the bake check
 // (Lighting.verifyBake via envBuild.ts). The env and dressing sets are expanded here from the bundled
 // layout files with the bake's own function (layoutDigest.ts bakeLayoutSets); the background part is
-// the build's value over the whole background_se.json (ui/build/background_split_plugin.ts), because
+// the build's value over every placement of background_se.json, placement fields only (ui/build/background_split_plugin.ts;
+// light pass 47: men and metadata are not bake inputs), because
 // the late placements are not in memory before the first view.
 
 import { bgLayoutSha } from "virtual:hp-background-layout";

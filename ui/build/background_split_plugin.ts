@@ -7,7 +7,8 @@
 // export is the file without (a) the placements of late assets, (b) the groups only those placements
 // use (no early placement, no man) and (c) the late assets' entries. `lateUrl` points to a JSON file
 // `{ placements, groups, assets }` with them, which background.ts loadLate() fetches after the first view.
-// Light pass 46: `bgLayoutSha` is the background part of the bake's layout digest over the whole file.
+// Light pass 46: `bgLayoutSha` is the background part of the bake's layout digest over every placement of the file
+// (early and late); light pass 47: placement fields only (id, asset, state, at, rotZ), no men, no metadata.
 // The layout file stays the single truth (make_background.ts writes it; tests and Blender read it whole).
 // Production build: the late file is an emitted asset. Dev server: served at /__hp/background_late.json.
 
@@ -19,7 +20,9 @@ import { layoutLines, layoutText, type LayoutPlacement } from "../../world/src/l
 
 /**
  * Light pass 46 (D204 ruling 3): the background part of the layout digest (world/src/lit/layoutDigest.ts), over
- * the WHOLE layout file. The runtime holds the env and dressing sets in memory but not the late placements before
+ * EVERY placement of the layout file, early and late (light pass 47, D206 ruling 1: the same line rule as the bake and
+ * the offline check, so only the fields the bake reads: id, asset, state, at.X/Y/Z, rotZ; the men, the placements'
+ * metadata and the file's other fields are not hashed). The runtime holds the env and dressing sets in memory but not the late placements before
  * the first view; it takes this value (the export `bgLayoutSha`) for the background part of the digest it compares
  * with the bake record's layout.bakedWith (envBuild.ts).
  */

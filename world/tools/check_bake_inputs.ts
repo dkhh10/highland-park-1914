@@ -24,6 +24,8 @@
  *
  *   npx tsx world/tools/check_bake_inputs.ts --repo <dir>    reads the layout and bake files under <dir>
  *                                                            (negative tests on a copy)
+ *   npx tsx world/tools/check_bake_inputs.ts --only floorRefl only the lines of these kinds (comma list) count, for
+ *                                                            the output and the exit code (bake_all.sh, light pass 47)
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -35,6 +37,8 @@ import { loadPlant } from '../src/layout';
 
 const REPO = resolve(import.meta.dirname, '..', '..');
 const sha = (p: string): string | null => (existsSync(p) ? createHash('sha256').update(readFileSync(p)).digest('hex') : null);
+
+const FLOOR_REFL_FILE = 'assets/light/shop_se.floorRefl.bin';
 
 export interface InputLine { kind: string; id: string; ok: boolean; note?: string }
 
@@ -84,6 +88,10 @@ export async function bakeInputLines(repo = REPO, metaPath = 'assets/light/shop_
     const fc = checkFloorReflInputs(m, { probesSH, specWindow: specWindowKey(pj?.sh?.specWindow?.sigma), floorMask: m.floorMask?.pixelSha256 ?? null, layout: lay, bakeAssets: shaText(bakeAssetsText(m)) });
     for (const [k, v] of Object.entries(fc.inputs)) out.push({ kind: 'floorRefl', id: `inputs.${k}`, ok: v === 'match', note: v });
     if (!m.floorRefl.inputs) out.push({ kind: 'floorRefl', id: 'inputs', ok: false, note: 'no inputs recorded' });
+  } else if (existsSync(resolve(repo, FLOOR_REFL_FILE))) {
+    // light pass 47: a full light_finalize.py run rebuilds the record from the part fragments and drops floorRefl;
+    // the runtime then leaves the shipped table off without a word. Regenerate it: sh world/blender/floor_refl.sh
+    out.push({ kind: 'floorRefl', id: FLOOR_REFL_FILE, ok: false, note: 'table shipped but no floorRefl record (regenerate: sh world/blender/floor_refl.sh)' });
   }
   // light pass 46: the John R room's floor mask
   const jp = resolve(repo, 'assets/light/johnr_fa.lightmap.json');
@@ -99,7 +107,13 @@ export async function bakeInputLines(repo = REPO, metaPath = 'assets/light/shop_
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const ri = process.argv.indexOf('--repo');
-  const lines = await bakeInputLines(ri > 0 ? resolve(process.argv[ri + 1]) : REPO);
+  const oi = process.argv.indexOf('--only');
+  const only = oi > 0 ? process.argv[oi + 1].split(',') : null;
+  const lines = (await bakeInputLines(ri > 0 ? resolve(process.argv[ri + 1]) : REPO)).filter((l) => !only || only.includes(l.kind));
+  if (only && !lines.length) {
+    console.log(`no input lines of kind ${only.join(', ')}`);
+    process.exit(1);
+  }
   const bad = lines.filter((l) => !l.ok);
   if (process.argv.includes('--json')) console.log(JSON.stringify(lines, null, 1));
   const by: Record<string, [number, number]> = {};
