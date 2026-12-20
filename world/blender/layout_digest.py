@@ -28,6 +28,21 @@ Per kind, the lines sorted (byte order), each ended by "\n", UTF-8, hashed: sha_
 The digest is the SHA-256 of "env <sha_env>\ndressing <sha_dressing>\nbg <sha_bg>\n". (Composed so that the
 runtime can take the background part from the build, world/src/lit/layoutDigest.ts: the background layer is
 split there and its late placements are not in memory before the first view.)
+Scope (light pass 47, D206 ruling 1): only the fields a bake part reads. Every part reads the same fields (each part
+places all three lists, light_pass.py main: link_instances, place_dressing, place_background), so the scope is the
+same for all ten parts:
+  env, dressing  the expanded instance fields above (asset, index or tag, state, X Y Z, rotZ, scale, lamp extras);
+  bg             per placement id, asset, state, at.X/Y/Z, rotZ (light_pass.py place_background: RL.place(asset, at,
+                 rotZ), the state's dressing collection, the object name and atlas rect keyed by id). Not read, not
+                 hashed: simulated, photo, confidence, group, note (provenance and metadata).
+  men            not hashed. No bake scene holds a background man (place_background: "the placement-only men are not
+                 static: not baked"; the line probes' proxy men come from world/lighting/probe_men.json, hashed by
+                 lineProbes.inputs). Their clip, body, pose and metadata reach no bake. Their place (at, rotZ, state,
+                 group) reaches the floor part's mask generator only (light_pass.py floor_mask, foot traffic), and the
+                 mask is its own hashed input (floorMask.pixelSha256 / bakedWith): a regenerated mask voids the parts
+                 that read it, an unregenerated one leaves the bake consistent with the shipped mask.
+  groups, assets, rules, about and the other top-level fields of background_se.json: not read by the bake (the
+                 bg assets' .glb files are hashed separately, background.assets).
 Plain Python (no bpy): light_pass.py imports it; python3 world/blender/layout_digest.py prints the digest
 of this tree.
 """

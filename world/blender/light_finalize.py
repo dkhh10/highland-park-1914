@@ -18,6 +18,9 @@ between its channels), and writes into assets/light/shop_se.lightmap.json:
                   the same build by world/tools/pack_env.ts)
   atlases.*.fileLow  half-resolution copies (first view), RGBA channels resampled separately so the
                   AO alpha is not premultiplied into the colour
+  atlases.*.encodingError.pngPixelSha256 (light pass 47, D206 ruling 3): lossless atlases only (shell,
+                  inst, bg): SHA-256 of the png's RGBA as encoded, asserted equal to the written file's
+                  decode; the CI ship gate (world/test/lightmapEncoding.test.ts) needs no png
   layout.bakedWith (light pass 46, D204 ruling 3): per part, the layout digest its fragment
                   records (layout_digest.py); checked like the floor mask (bakeCheck.ts checkLayoutInput)
   floorMask.sha256, floorMask.pixelSha256, floorMask.bakedWith (light pass 45, D198 gap): the
@@ -185,6 +188,18 @@ def decode_err(png, webp, rng_):
             "pngSha256": sha(png), "fileSha256": sha(webp)}
 
 
+def lossless_pixels(png, webp, e):
+    """Light pass 47 (D206 ruling 3): for a lossless atlas, record encodingError.pngPixelSha256 = SHA-256 of the png's
+    RGBA as encode_full encodes it (Image.open(png).convert("RGBA"), uint8, rows top first) after asserting that the
+    written file decodes to exactly those bytes. world/test/lightmapEncoding.test.ts decodes the shipped file (sharp)
+    and requires the same digest, so the ship gate of shell, inst and bg runs without the png (CI)."""
+    a = np.ascontiguousarray(np.asarray(Image.open(png).convert("RGBA")))
+    b = np.ascontiguousarray(np.asarray(Image.open(webp).convert("RGBA")))
+    assert a.shape == b.shape and (a == b).all(), f"{webp}: lossless file does not decode to its png's pixels"
+    e["pngPixelSha256"] = hashlib.sha256(a.tobytes()).hexdigest()
+    e.pop("pngPixelShaFrom", None)
+
+
 def check_encoding(name, a, enc):
     """Light pass 7d ship gate: the shipped file against the bake's png. Fails (AssertionError) when
     the 99th percentile |log2| luminance error on 4 x 4 texel block means exceeds
@@ -211,6 +226,7 @@ def encode_full(name, a, enc):
         # charts by up to a factor 2.7, p99; shop_se.json bakeSettings.fileEncoding.perAtlas)
         Image.open(src).convert("RGBA").save(dst, "WEBP", lossless=True, quality=50, method=4, exact=True)
         a["encodingError"] = decode_err(src, dst, a["range"])
+        lossless_pixels(src, dst, a["encodingError"])
         a["encoding"] = "lossless webp, method 4, exact (light_finalize.py, light pass 7d)"
         return
     Image.open(src).convert("RGBA").save(dst, "WEBP", quality=enc["rgbQuality"], alpha_quality=enc["alphaQuality"], method=6, exact=True)

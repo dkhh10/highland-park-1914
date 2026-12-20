@@ -4,6 +4,10 @@
 // recorded (shipped file against build/light/shop_se.<atlas>.lm.png) and holds it to
 // world/lighting/shop_se.json bakeSettings.fileEncoding.maxError; when the png of that bake is on
 // disk (same sha256 as recorded) it recomputes the error from the two files itself.
+// Light pass 47 (D206 ruling 3): the lossless atlases (shell, inst, bg) need no png in CI. light_finalize.py records
+// encodingError.pngPixelSha256, the SHA-256 of the png's RGBA as it encoded it (uint8, rows top first); the shipped
+// lossless file decoded with sharp must give the same bytes, which is exactly "the shipped file is the bake". The
+// lossy atlases (floor, floorLine_A/B) still need the png (a hash cannot stand in for the error recompute).
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -12,12 +16,14 @@ import sharp from "sharp";
 
 const REPO = resolve(__dirname, "../..");
 const meta = JSON.parse(readFileSync(resolve(REPO, "assets/light/shop_se.lightmap.json"), "utf8")) as {
-  atlases: Record<string, { file: string; encodingError?: { block4Log2LumP99?: number; pngSha256?: string; fileSha256?: string } }>;
+  atlases: Record<string, { file: string; encoding?: string; px?: number[]; encodingError?: { block4Log2LumP99?: number; pngSha256?: string; fileSha256?: string; pngPixelSha256?: string } }>;
 };
 const lighting = JSON.parse(readFileSync(resolve(REPO, "world/lighting/shop_se.json"), "utf8"));
 const LIMIT: number = lighting.bakeSettings.fileEncoding.maxError.block4Log2LumP99;
 const sha = (f: string) => createHash("sha256").update(readFileSync(f)).digest("hex");
 const Y = [0.2126, 0.7152, 0.0722];
+// world/lighting/shop_se.json bakeSettings.fileEncoding.perAtlas.<name>.lossless (light pass 7d)
+const LOSSLESS = new Set(Object.entries<{ lossless?: boolean }>(lighting.bakeSettings.fileEncoding.perAtlas ?? {}).filter(([, v]) => v.lossless).map(([k]) => k));
 
 /** p99 |log2| luminance error over the means of fully covered 4 x 4 texel blocks (light_finalize.py decode_err). */
 async function block4P99(png: string, webp: string): Promise<number> {
@@ -52,7 +58,24 @@ describe("lightmap files against the bake (ship gate, light pass 7d)", () => {
     });
     const png = resolve(REPO, `build/light/shop_se.${name}.lm.png`);
     const same = existsSync(png) && a.encodingError?.pngSha256 === sha(png);
-    it.skipIf(!same)(`${name}: shipped file against the bake's png (recomputed)`, async () => {
+    if (LOSSLESS.has(name)) {
+      const want = a.encodingError?.pngPixelSha256;
+      it.skipIf(!want)(`${name}: shipped lossless file decodes to the bake's pixels (pngPixelSha256)${want ? "" : " - SKIPPED: no pngPixelSha256 recorded, re-run light_finalize.py with the bake's png"}`, async () => {
+        expect(a.encoding, `${name}: record does not say lossless`).toMatch(/^lossless webp/);
+        const head = readFileSync(resolve(REPO, a.file)).subarray(0, 16);
+        expect(head.subarray(12, 16).toString("latin1"), `${name}: not a lossless (VP8L) WebP`).toBe("VP8L");
+        const { data, info } = await sharp(resolve(REPO, a.file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        expect([info.width, info.height]).toEqual(a.px);
+        expect(createHash("sha256").update(data).digest("hex"), `${name}: shipped file is not the bake's pixels`).toBe(want);
+        // the png itself, when on disk: its RGBA as finalize encoded it is the recorded digest
+        if (same) {
+          const p = await sharp(png).ensureAlpha().raw().toBuffer();
+          expect(createHash("sha256").update(p).digest("hex"), `${name}: the bake's png against pngPixelSha256`).toBe(want);
+        }
+      }, 120_000);
+      continue;
+    }
+    it.skipIf(!same)(`${name}: shipped file against the bake's png (recomputed)${same ? "" : " - SKIPPED: lossy atlas, needs build/light png of this bake"}`, async () => {
       const e = await block4P99(png, resolve(REPO, a.file));
       expect(e).toBeLessThanOrEqual(LIMIT);
     }, 120_000);
