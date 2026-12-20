@@ -22,6 +22,15 @@ import { indexTables, type IndexedParam, type ParamTable } from "../load/params"
 import { toSI, type Dimension } from "../load/units";
 import { LoadError } from "../load/scenario";
 
+/**
+ * Slice-3 measurement rule (D213 ruling 3): every netscenario/0.1 run warms up for 3 shifts from
+ * the empty line before its 8-hour window, so the State A bench start-up wave has died out. A method
+ * choice, not a model input; the line engine's WARMUP_SHIFTS (protocol.ts) is unchanged.
+ */
+export const NET_WARMUP_SHIFTS = 3;
+/** Measured window of a slice-3 run (D213 ruling 3). */
+export const NET_WINDOW_MS = 8 * 3600000;
+
 export const NET_SCHEMA = "netscenario/0.1";
 
 /** Element code: station index i >= 0 is i; buffer index j is -(j + 1). */

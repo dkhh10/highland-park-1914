@@ -4,7 +4,7 @@
   "line": "motor",
   "state": "B",
   "unit": "motor",
-  "note": "SENSITIVITY (D211 C-M1): State B with the four stretches of each line on a chain (speed and spacing are estimates). Not the baseline.",
+  "note": "SENSITIVITY (D211 C-M1), MODEL ARTEFACT (D213 ruling 2): State B with the four stretches of each line on a chain (speed and spacing are estimates). Every stretch advances all its motors at once, so a stretch stands while its tail waits for the off-chain op 59 bench; the result reflects that synchronous-advance rule, not the 1914 chain, and is not used as evidence. Not the baseline.",
   "paramTables": [
     "motor_B.json",
     "motor_estimates.json",

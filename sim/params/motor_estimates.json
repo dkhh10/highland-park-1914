@@ -126,6 +126,20 @@
       "notes": "State A: ops 1-28 at the cylinder-preparation machines, one set (S145 describes one broaching press, one valve-seating machine, one steam box, one water test), one position per operation as in the 1914 list; the motor is then built by one man at a bench (S147 p.21, low)."
     },
     {
+      "id": "motor.est.B.op59.places_per_line_photo",
+      "value": 2,
+      "unit": "men",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.122 (leaf 145), photograph 'Operation 59-Ford Motor Assembly'; docs/research/slice3_inputs.md section 12.1; D214 ruling 2",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "SENSITIVITY ONLY (D214 ruling 2, scenario motor_B_op59_photo). The undated photograph shows four men at the op 59 bench (the historian's count, low confidence); whether all four did op 59 and whether the bench served one line or both is not stated. Four places in total, entered as two one-man places per line so that everything else stays as the baseline (one op 59 station per line). The baseline keeps the printed 1 man per line (2 in total), which is the page's lower bound (D214 ruling 1)."
+    },
+    {
       "id": "motor.est.B.push.time_s",
       "value": 3,
       "unit": "s",

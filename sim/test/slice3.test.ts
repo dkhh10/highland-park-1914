@@ -7,12 +7,12 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { loadScenarioFiles, SCENARIO_DIR } from "../node/files";
-import { createSim, hashValue, type Command, type NetKpiReport, type Sim, type SimEvent } from "../src/index";
+import { createSim, hashValue, NET_WARMUP_SHIFTS, NET_WINDOW_MS, type Command, type NetKpiReport, type Sim, type SimEvent } from "../src/index";
 import { SimClient } from "../worker/client";
 import { loopbackWorker } from "../worker/loopback";
 
 const DIR = join(SCENARIO_DIR, "slice3");
-const IDS = ["motor_B", "motor_B_chain", "motor_A", "motor_A_walk0"];
+const IDS = ["motor_B", "motor_B_op59_photo", "motor_B_chain", "motor_A", "motor_A_walk0"];
 
 function files(id: string) {
   const f = loadScenarioFiles(id, DIR);
@@ -23,12 +23,13 @@ function sim(id: string, seed = 1): Sim {
   const f = files(id);
   return createSim(f.scenario, f.tables, { seed });
 }
-/** Warm-up shift, then `shifts` measured shifts, with commands applied at t = 0. */
-function run(id: string, seed: number, cmds: Command[] = [], shifts = 1): NetKpiReport {
+/** D213 ruling 3: 3 warm-up shifts, then the 8-hour window (or `windows` of them), commands applied at t = 0. */
+function run(id: string, seed: number, cmds: Command[] = [], windows = 1): NetKpiReport {
   const s = sim(id, seed);
   for (const c of cmds) s.apply(c);
-  s.step((1 + shifts) * s.shiftMs);
-  return s.kpis({ fromMs: s.shiftMs, toMs: (1 + shifts) * s.shiftMs }) as NetKpiReport;
+  const from = NET_WARMUP_SHIFTS * s.shiftMs;
+  s.step(from + windows * NET_WINDOW_MS);
+  return s.kpis({ fromMs: from, toMs: from + windows * NET_WINDOW_MS }) as NetKpiReport;
 }
 function meanRate(id: string, cmds: Command[] = [], seeds = [1, 2, 3]): number {
   let x = 0;
@@ -67,7 +68,7 @@ describe("conservation", () => {
 });
 
 describe("Little's law (time-average WIP = throughput rate x mean lead time)", () => {
-  it.each(IDS)("%s holds within 5 % over two measured shifts", (id) => {
+  it.each(IDS)("%s holds within 5 % over two 8-hour windows", (id) => {
     for (const seed of [1, 2]) {
       const k = run(id, seed, [], 2);
       const lambdaPerMin = k.throughput.units / ((k.windowMs[1] - k.windowMs[0]) / 60000);
@@ -140,6 +141,16 @@ describe("perturbations, State B", () => {
     const r1 = meanRate("motor_B", cmds);
     expect(r1).toBeGreaterThan(r0 * 1.2);
     const k = run("motor_B", 1, cmds);
+    expect(k.bottleneck.stations.some((x) => x.endsWith(".op59"))).toBe(false);
+  });
+  it("motor_B_op59_photo (D214 sensitivity) differs from the baseline only in op 59's places, 2 per line", () => {
+    const a = files("motor_B").scenario as { stations: { id: string; workers: unknown }[] };
+    const b = files("motor_B_op59_photo").scenario as { stations: { id: string; workers: unknown }[] };
+    expect(b.stations.map((x) => x.id)).toEqual(a.stations.map((x) => x.id));
+    const diff = b.stations.filter((x, i) => JSON.stringify(x) !== JSON.stringify(a.stations[i])).map((x) => x.id);
+    expect(diff).toEqual(["motor.B.L1.op59", "motor.B.L2.op59"]);
+    const k = run("motor_B_op59_photo", 1);
+    expect(k.stations.find((x) => x.id === "motor.B.L1.op59")!.workerMinutes).toBeCloseTo(2 * 8 * 60, 6);
     expect(k.bottleneck.stations.some((x) => x.endsWith(".op59"))).toBe(false);
   });
   it("a second man at a non-binding operation (op 27, printed two-man time) does not raise output", () => {

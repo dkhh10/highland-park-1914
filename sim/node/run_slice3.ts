@@ -1,15 +1,15 @@
-// Slice 3 KPI sweep: each scenario of sim/scenarios/slice3 for seeds 1-10, one warm-up shift, then
-// an 8-hour measured window. Seeds run one after another (machine-load rule). Prints JSON to
+// Slice 3 KPI sweep: each scenario of sim/scenarios/slice3 for seeds 1-10, 3 warm-up shifts, then
+// an 8-hour measured window (D213 ruling 3). Seeds run one after another (machine-load rule). Prints JSON to
 // stdout; nothing is written under sim/ (results are outputs, not inputs).
 //   npx tsx sim/node/run_slice3.ts [scenarioId,...] > somewhere-outside-sim/slice3_kpis.json
 
 import { join } from "node:path";
 import { loadScenarioFiles, SCENARIO_DIR } from "./files";
-import { createSim, type NetKpiReport } from "../src/index";
+import { createSim, NET_WARMUP_SHIFTS, NET_WINDOW_MS, type NetKpiReport } from "../src/index";
 
-const ids = (process.argv[2] ?? "motor_B,motor_A,motor_B_chain,motor_A_walk0").split(",");
+const ids = (process.argv[2] ?? "motor_B,motor_B_op59_photo,motor_A,motor_B_chain,motor_A_walk0").split(",");
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const WINDOW_MS = 8 * 3600000;
+const WINDOW_MS = NET_WINDOW_MS;
 
 const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const sd = (a: number[]) => {
@@ -25,8 +25,9 @@ for (const id of ids) {
   const runs: NetKpiReport[] = [];
   for (const seed of SEEDS) {
     const sim = createSim(f.scenario, f.tables, { seed });
-    sim.step(sim.shiftMs + WINDOW_MS);
-    runs.push(sim.kpis({ fromMs: sim.shiftMs, toMs: sim.shiftMs + WINDOW_MS }) as NetKpiReport);
+    const from = NET_WARMUP_SHIFTS * sim.shiftMs;
+    sim.step(from + WINDOW_MS);
+    runs.push(sim.kpis({ fromMs: from, toMs: from + WINDOW_MS }) as NetKpiReport);
   }
   const st = runs[0].stations.map((s, i) => ({
     id: s.id,
@@ -44,6 +45,7 @@ for (const id of ids) {
   }
   out[id] = {
     seeds: SEEDS,
+    warmupShifts: NET_WARMUP_SHIFTS,
     windowHours: WINDOW_MS / 3600000,
     motorsPerHour: stat(runs.map((r) => r.throughput.perHour)),
     motorsInWindow: stat(runs.map((r) => r.throughput.units)),

@@ -18,7 +18,7 @@ export function createSim(scenario: unknown, params: ParamTable[], opts: SimOpti
   return createSimFromModel(compileScenario(scenario, params), opts);
 }
 
-export { compileNet, isNetScenario, NET_SCHEMA, type NetModel } from "./net/model";
+export { compileNet, isNetScenario, NET_SCHEMA, NET_WARMUP_SHIFTS, NET_WINDOW_MS, type NetModel } from "./net/model";
 export { createNetSim, netKpis, NETSTATE_SCHEMA, type NetKpiReport } from "./net/sim";
 
 export { compileScenario, collectParamRefs, collectOpRefs, LoadError } from "./load/scenario";

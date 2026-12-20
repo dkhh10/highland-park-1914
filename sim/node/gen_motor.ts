@@ -49,6 +49,7 @@ const params: P[] = [
   est("motor.est.A.structure.cylinder_set", "one_set_of_cylinder_machines", "text", "S145", "AM 12 Jun 1913 pp.973-975, Figs. 18-24", "State A: ops 1-28 at the cylinder-preparation machines, one set (S145 describes one broaching press, one valve-seating machine, one steam box, one water test), one position per operation as in the 1914 list; the motor is then built by one man at a bench (S147 p.21, low)."),
 
   // State B line
+  est("motor.est.B.op59.places_per_line_photo", 2, "men", "S001", "p.122 (leaf 145), photograph 'Operation 59-Ford Motor Assembly'; docs/research/slice3_inputs.md section 12.1; D214 ruling 2", "SENSITIVITY ONLY (D214 ruling 2, scenario motor_B_op59_photo). The undated photograph shows four men at the op 59 bench (the historian's count, low confidence); whether all four did op 59 and whether the bench served one line or both is not stated. Four places in total, entered as two one-man places per line so that everything else stays as the baseline (one op 59 station per line). The baseline keeps the printed 1 man per line (2 in total), which is the page's lower bound (D214 ruling 1)."),
   est("motor.est.B.push.time_s", 3, "s", "S133; S149", "MTM-1 walk and push elements as in the chassis estimates", "Pushing a motor on its stand along the ways to the next position: positions about 3 ft apart (motor.B.line.length 140 ft over about 47 positions of the second segment), two obstructed paces W-PO (34 TMU, 1.2 s) plus grasp, start and release (about 50 TMU) for a heavy unit. Elapsed, done by the station's crew after its work. Range 2-6 s.", { range: [2, 6] }),
   est("motor.est.B.slide27.capacity", 3, "units", "S001", "p.117 caption (gravity slide to op 28)", "Cylinders standing on the gravity slide between op 27 and op 28 (101-lb castings on a short slide). Range 1-6.", { range: [1, 6] }),
   est("motor.est.B.testq.capacity", 6, "units", "S001", "p.132 ('the floor must be kept clear of untested motors'), p.124 op 84 (small wooden stand on rollers)", "Motors on their small wooden stands waiting for a free block, both lines together. Kept small by the quoted rule. Range 2-19.", { range: [2, 19] }),
@@ -114,8 +115,9 @@ function workerPerformance(): P {
   return { pace: ref("motor.est.worker.pace"), spread: ref("motor.est.worker.spread"), allowance: ref("motor.est.worker.allowance") };
 }
 
-function scenarioB(chain: boolean): P {
-  const id = chain ? "motor_B_chain" : "motor_B";
+function scenarioB(variant: "base" | "chain" | "op59_photo"): P {
+  const chain = variant === "chain";
+  const id = variant === "base" ? "motor_B" : `motor_B_${variant}`;
   const stations: P[] = [];
   const buffers: P[] = [];
   const flows: P[] = [];
@@ -136,7 +138,7 @@ function scenarioB(chain: boolean): P {
     const lineStation = (n: string): P => {
       const op = `motor.B.op${n}`;
       const st: P = { id: sid(n), group: "line", ops: [op] };
-      if (n === "59") Object.assign(st, { kind: "parallel", workers: ref(`${op}.workers`), basis: [ref("motor.est.B.structure.op59")] });
+      if (n === "59") Object.assign(st, { kind: "parallel", workers: ref(variant === "op59_photo" ? "motor.est.B.op59.places_per_line_photo" : `${op}.workers`), basis: [ref("motor.est.B.structure.op59")] });
       else if (n === "66") Object.assign(st, { kind: "team", workers: ref("motor.est.B.op66.men"), maxMen: ref("motor.est.B.op66.men"), opCrew: { [op]: ref("motor.est.B.op66.men") } });
       else if (n === "27") Object.assign(st, { kind: "team", workers: ref(`${op}.workers`), maxMen: ref("motor.est.both.op27.max_men"), crewTimes: [{ men: ref("motor.est.both.op27.crew_alt"), time: ref("motor.est.both.op27.time_2men_s") }] });
       else Object.assign(st, { kind: "team", workers: ref(`${op}.workers`), maxMen: ref(`${op}.workers`) });
@@ -190,7 +192,9 @@ function scenarioB(chain: boolean): P {
   return {
     schema: "netscenario/0.1", id, line: "motor", state: "B", unit: "motor",
     note: chain
-      ? "SENSITIVITY (D211 C-M1): State B with the four stretches of each line on a chain (speed and spacing are estimates). Not the baseline."
+      ? "SENSITIVITY (D211 C-M1), MODEL ARTEFACT (D213 ruling 2): State B with the four stretches of each line on a chain (speed and spacing are estimates). Every stretch advances all its motors at once, so a stretch stands while its tail waits for the off-chain op 59 bench; the result reflects that synchronous-advance rule, not the 1914 chain, and is not used as evidence. Not the baseline."
+      : variant === "op59_photo"
+      ? "SENSITIVITY (D214 ruling 2): the State B baseline with 4 places in total at the op 59 timing bench (two one-man places per line, from the men counted in the one undated photograph, low confidence). Everything else as motor_B. Reported beside the baseline; neither is preferred."
       : "State B baseline (D211): two complete hand-pushed lines, one position per operation per line, op 70 shared, cam-shaft and piston-and-rod benches, 19 test blocks with elastic run and repair loop, truck loads to the chassis lines (not coupled to the chassis model).",
     paramTables: ["motor_B.json", "motor_estimates.json", "chassis_B.json"],
     basis: [ref("motor.est.structure.positions"), ref("motor.est.structure.transmission"), ref("motor.est.structure.rough_cylinders"), ref("motor.B.lines.count"), ...(chain ? [ref("motor.B.line.drive_alt_chain")] : [ref("motor.B.line.drive")])],
@@ -247,8 +251,9 @@ const out = (path: string, v: unknown) => writeFileSync(path, JSON.stringify(v, 
 out(join(PARAM_DIR, "motor_estimates.json"), table);
 const dir = join(SCENARIO_DIR, "slice3");
 mkdirSync(dir, { recursive: true });
-out(join(dir, "motor_B.json"), scenarioB(false));
-out(join(dir, "motor_B_chain.json"), scenarioB(true));
+out(join(dir, "motor_B.json"), scenarioB("base"));
+out(join(dir, "motor_B_chain.json"), scenarioB("chain"));
+out(join(dir, "motor_B_op59_photo.json"), scenarioB("op59_photo"));
 out(join(dir, "motor_A.json"), scenarioA(false));
 out(join(dir, "motor_A_walk0.json"), scenarioA(true));
-console.log("wrote motor_estimates.json and sim/scenarios/slice3/{motor_B,motor_B_chain,motor_A,motor_A_walk0}.json");
+console.log("wrote motor_estimates.json and sim/scenarios/slice3/{motor_B,motor_B_chain,motor_B_op59_photo,motor_A,motor_A_walk0}.json");
