@@ -8942,3 +8942,56 @@ are hidden until slice 4 places the machines (Dennis's screenshot,
 20 Dec). Shafts and pulleys stay. This goes to the environment builder.
 D137 applies: the eight views must not change, or the change is shown
 and justified.
+
+## D208: check 4 has stalled; the visual work is re-planned around step changes (2026-12-20)
+
+**Evidence:**
+- Photo rubric by round: 1.90 (round 6), 1.97 (round 12), 1.98 (round 19).
+  Pass is 3.5.
+- Fool rate 0 of 8 in every round.
+- Round 19 by dimension (photo / tour):
+
+  | Dimension | Photo | Tour |
+  |---|---|---|
+  | materials | 1.62 | 2.10 |
+  | people | 1.62 | 1.70 |
+  | lighting | 1.81 | 2.30 |
+  | geometry | 1.88 | 2.45 |
+  | props | 1.94 | 2.50 |
+  | period | 3.00 | 3.00 |
+
+- The critic's notes per plate list tells that each move under 1 to 9 % of
+  pixels. In a blind pair, the render reads as clean, even, tidy and
+  low-contrast; the photo is dense, cluttered and irregular, with deep
+  blacks.
+
+**Cause (lead's own reading):**
+- Since about round 12 most agent time went into infrastructure (bake
+  verification, layout digests, D171 measurement protocol) and into
+  per-plate corrections. Both are worthwhile, but neither can move a
+  rubric average by 1.5 points.
+- I let polish stand in for progress.
+
+**Rulings:**
+1. **Ceiling test first.** Render the 8 views of our own scene with Cycles
+   path tracing, same assets, same print step (branch `ceiling-pt`). A
+   critic who built none of it then scores the PT renders on the rubric.
+   - If PT scores well above 2: the renderer is the ceiling. Invest in
+     the renderer.
+   - If PT scores near 2: the assets are the ceiling (people, cloth,
+     materials, clutter). Invest in assets.
+
+   This is measurement, not tuning (D082): nothing is fitted to a plate.
+2. **No more infrastructure-only passes** until check 4 moves, except to
+   fix a bug that ships a wrong picture.
+3. **Faster steering from non-scored photos.** A development critic
+   scores renders against non-scored period photos between rounds, so
+   builders get feedback without touching the eight scored plates.
+4. **Step-change workstreams:** dense, sourced clutter and wear; cloth and
+   people fidelity; scanned materials; light contrast. Each is judged by
+   the development critic, not by pixel counts.
+5. **For Dennis:**
+   - downloads of CC0 scanned materials, and an MIT browser path-tracer
+     for a still-camera "photo" mode;
+   - whether simulation slices may proceed while slice 1's visual gate is
+     still open. This changes CLAUDE.md §2, so it is his call.
