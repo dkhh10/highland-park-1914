@@ -4,7 +4,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { splitBackground } from "../build/background_split_plugin";
+import { createHash } from "node:crypto";
+import { bgLayoutSha, splitBackground } from "../build/background_split_plugin";
+import { layoutLines, layoutText } from "../../world/src/lit/layoutDigest";
 import { BG_LATE_ASSETS } from "../../world/src/bgLate";
 
 const file = resolve(__dirname, "../../world/layout/background_se.json");
@@ -35,5 +37,11 @@ describe("background layout split", () => {
   it("the men and the file's other fields are kept", () => {
     expect(early.men).toEqual(layout.men);
     for (const k of Object.keys(layout)) if (!["placements", "groups", "assets"].includes(k)) expect(early[k], k).toEqual(layout[k]);
+  });
+  it("light pass 46: bgLayoutSha is the background part of the bake's layout digest, over the whole file", () => {
+    const want = createHash("sha256").update(layoutText(layoutLines({}, {}, layout.placements)), "utf8").digest("hex");
+    expect(bgLayoutSha(layout)).toBe(want);
+    // the early part alone would differ (the late placements are in it)
+    expect(bgLayoutSha({ placements: early.placements })).not.toBe(want);
   });
 });

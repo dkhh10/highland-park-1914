@@ -59,6 +59,27 @@ describe('John R light set', () => {
     expect(r2.reasons[0]).toMatch(/no recorded hash for 1 of \d+ room assets \(not in the bake\): env\.johnR\.column/);
   });
 
+  it('light pass 46: the floor mask is a bake input (file and every room part), as the shop\'s', () => {
+    const loaded: Record<string, string> = {};
+    for (const [id, rec] of Object.entries(meta.assets)) loaded[id] = rec.sha256;
+    const shipped = createHash('sha256').update(readFileSync(repo(meta.floorMask.file))).digest('hex');
+    // the shipped mask is the recorded file and every room part records its pixels
+    expect(checkRoomBake(meta, loaded, Object.keys(fabric.assets), shipped)).toEqual({ ok: true, reasons: [] });
+    expect(Object.keys(meta.floorMask.bakedWith ?? {}).sort()).toEqual(['floor', 'inst', 'probes', 'shell']);
+    // a mask regenerated after the bake (another file) is refused
+    const r = checkRoomBake(meta, loaded, Object.keys(fabric.assets), '0'.repeat(64));
+    expect(r.ok).toBe(false);
+    expect(r.reasons.join(' ')).toMatch(/floor mask differs/);
+    // one part baked with another mask (a partial re-bake) is refused and named
+    const fm = { ...meta.floorMask, bakedWith: { ...meta.floorMask.bakedWith, probes: '1'.repeat(64) } };
+    const r2 = checkRoomBake({ ...meta, floorMask: fm }, loaded, Object.keys(fabric.assets), shipped);
+    expect(r2.ok).toBe(false);
+    expect(r2.reasons.join(' ')).toContain('probes');
+    // a mask that did not load is refused; callers that pass no mask hash are not affected
+    expect(checkRoomBake(meta, loaded, Object.keys(fabric.assets), null).ok).toBe(false);
+    expect(checkRoomBake(meta, loaded, Object.keys(fabric.assets)).ok).toBe(true);
+  });
+
   it('ships the probe grid at the size its record states, and the atlases it names', () => {
     const p = meta.probes;
     expect(statSync(repo(p.file)).size).toBe(p.dims[0] * p.dims[1] * p.dims[2] * 6 * 4);

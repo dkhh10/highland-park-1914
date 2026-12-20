@@ -7,12 +7,25 @@
 // export is the file without (a) the placements of late assets, (b) the groups only those placements
 // use (no early placement, no man) and (c) the late assets' entries. `lateUrl` points to a JSON file
 // `{ placements, groups, assets }` with them, which background.ts loadLate() fetches after the first view.
+// Light pass 46: `bgLayoutSha` is the background part of the bake's layout digest over the whole file.
 // The layout file stays the single truth (make_background.ts writes it; tests and Blender read it whole).
 // Production build: the late file is an emitted asset. Dev server: served at /__hp/background_late.json.
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import { BG_LATE_ASSETS } from "../../world/src/bgLate.ts";
+import { layoutLines, layoutText, type LayoutPlacement } from "../../world/src/lit/layoutDigest.ts";
+
+/**
+ * Light pass 46 (D204 ruling 3): the background part of the layout digest (world/src/lit/layoutDigest.ts), over
+ * the WHOLE layout file. The runtime holds the env and dressing sets in memory but not the late placements before
+ * the first view; it takes this value (the export `bgLayoutSha`) for the background part of the digest it compares
+ * with the bake record's layout.bakedWith (envBuild.ts).
+ */
+export function bgLayoutSha(layout: { placements: unknown[] }): string {
+  return createHash("sha256").update(layoutText(layoutLines({}, {}, layout.placements as LayoutPlacement[])), "utf8").digest("hex");
+}
 
 interface Layout {
   assets: { id: string }[];
@@ -45,7 +58,8 @@ export function backgroundSplitPlugin(file: string): Plugin {
   const resolved = "\0" + id;
   const DEV_URL = "/__hp/background_late.json";
   let build = false;
-  const split = () => splitBackground(JSON.parse(readFileSync(file, "utf8")) as Layout, BG_LATE_ASSETS);
+  const read = () => JSON.parse(readFileSync(file, "utf8")) as Layout;
+  const split = () => splitBackground(read(), BG_LATE_ASSETS);
   return {
     name: "hp-background-split",
     configResolved(c) {
@@ -66,7 +80,7 @@ export function backgroundSplitPlugin(file: string): Plugin {
       const { early, late } = split();
       let url = JSON.stringify(DEV_URL);
       if (build) url = `import.meta.ROLLUP_FILE_URL_${this.emitFile({ type: "asset", name: "background_se.late.json", source: JSON.stringify(late) })}`;
-      return `export default ${JSON.stringify(early)};\nexport const lateUrl = ${url};\n`;
+      return `export default ${JSON.stringify(early)};\nexport const lateUrl = ${url};\nexport const bgLayoutSha = ${JSON.stringify(bgLayoutSha(read()))};\n`;
     },
   };
 }
