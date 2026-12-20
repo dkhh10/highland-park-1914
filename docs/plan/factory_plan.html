@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highland Park build plan</title>
+<meta name="claude:search" content="A blueprint-style site plan of the Ford Highland Park plant in 1914, coloured by what the digital twin has built so far and what comes next. Click any building or department to see its role, build slice and status, switch the final-assembly room between September 1913 and April 1914, and follow the material flow from castings to finished cars. Below the plan, the five build slices run in order with their gates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans+Condensed:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3a66;--bg2:#0b2f54;--ink:#eef5ff;--dim:#b9cde4;--line:rgba(238,245,255,.42);--acc:#ff7a5c;--paper:#f6f9fd}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.alt{background:var(--bg2)}
+h1,h2{font-family:Archivo,"Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3.2vw,34px)}
+h3{font:600 17px/1.3 "IBM Plex Sans",sans-serif;margin:0 0 .3em}
+p{margin:0 0 .8em;max-width:70ch}
+.lede{font-size:18px;color:var(--ink)}
+.dim{color:var(--dim)}
+.small{font-size:14px}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding-bottom:4px;margin-top:14px}
+nav a{color:var(--ink);flex:none;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;padding-block:10px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:22px}
+.figs div{padding:14px 14px 6px 0;border-right:1px solid var(--line);margin-right:14px}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font:800 clamp(28px,4vw,44px)/1 Archivo,sans-serif}
+.figs b.acc{color:var(--acc)}
+.figs span{font-size:14px;color:var(--dim)}
+@media(max-width:720px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(2){border-right:0}}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--dim);margin-top:8px;max-width:90ch}
+svg.plan{display:block;width:100%;height:auto;touch-action:manipulation}
+svg.plan text{font-family:"IBM Plex Sans Condensed","Arial Narrow",sans-serif;pointer-events:none}
+svg.plan .blk{cursor:pointer}
+svg.plan .blk:hover rect,svg.plan .blk:focus rect{stroke:var(--acc);stroke-width:2}
+svg.plan .blk:focus{outline:none}
+svg.plan .sel rect{stroke:var(--acc);stroke-width:2.5}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 10px;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:22px;height:14px;border:1.5px solid var(--ink)}
+.k-built{background:var(--paper)}
+.k-scene{background:rgba(246,249,253,.42)}
+.k-shell{background:repeating-linear-gradient(135deg,rgba(246,249,253,.75) 0 2px,transparent 2px 6px)}
+.k-plan{border-style:dashed!important}
+.k-ctx{background:rgba(246,249,253,.1);border-color:var(--line)!important}
+.k-out{border-style:dotted!important;border-color:var(--line)!important}
+.k-flow{border:0!important;height:3px!important;background:var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{border-top:3px solid var(--acc);background:rgba(0,0,0,.14);padding:16px 18px;position:sticky;top:16px}
+@media(max-width:900px){.panel{position:static}}
+.panel dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;margin:10px 0 0;font-size:15px}
+.panel dt{color:var(--dim)}
+.panel dd{margin:0}
+.toggle{display:inline-flex;border:1.5px solid var(--ink);margin:6px 0 12px}
+.toggle button{font:600 16px "IBM Plex Sans",sans-serif;color:var(--ink);background:transparent;border:0;min-height:44px;padding:0 16px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--paper);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;counter-reset:f;margin-top:18px}
+.flow li{list-style:none;padding:14px 16px 16px 0;border-top:3px solid var(--acc);position:relative;margin-right:14px}
+.flow li::after{content:"";position:absolute;top:-9px;right:-14px;border:7.5px solid transparent;border-left:10px solid var(--acc)}
+.flow li:last-child::after{display:none}
+.flow ol{padding:0;margin:0}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1.5px solid var(--ink);margin:6px 6px 0 0;white-space:nowrap}
+.chip.built{background:var(--paper);color:var(--bg);border-color:var(--paper)}
+.chip.part{border-style:solid;background:rgba(246,249,253,.25)}
+.chip.plan{border-style:dashed}
+.chip.out{border-style:dotted;color:var(--dim)}
+.slices{margin-top:18px;border-top:1px solid var(--line)}
+.slice{display:grid;grid-template-columns:4.5em minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1.2fr);gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.slice .n{font:800 40px/1 Archivo,sans-serif}
+.slice.now .n{color:var(--acc)}
+.slice h3 span{display:block;font-weight:400;color:var(--dim);font-size:15px}
+.slice .lab{font-size:13px;color:var(--dim);display:block}
+@media(max-width:820px){.slice{grid-template-columns:3em minmax(0,1fr)}.slice>div:nth-child(n+3){grid-column:2}}
+.bar{height:10px;background:rgba(246,249,253,.14);margin:6px 0 2px;position:relative}
+.bar i{display:block;height:100%;background:var(--paper)}
+.bar i.f{background:var(--acc)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 28px;margin-top:14px}
+.checks div{padding:8px 0;border-bottom:1px solid var(--line)}
+.checks b{float:right;font-weight:600}
+.checks b.f{color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:10px}
+code{font-size:14px;overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>Highland Park, from castings to cars</h1>
+    <p class="lede">The goal is the whole plant end to end: castings, forgings and bought parts go in, finished Model Ts drive out, and every part, worker and car is an entity in the simulation. Two pieces stand today, the flywheel-magneto line and the April 1914 final-assembly room. Slices 3 to 5 fill in everything between them.</p>
+    <nav class="scroll" aria-label="Sections"><a href="#site">Whole site</a><a href="#old">Old plant up close</a><a href="#flow">Parts to cars</a><a href="#slices">What gets built when</a><a href="#belts">The belts you saw</a><a href="#now">Where we stand</a></nav>
+    <div class="figs">
+      <div><b>2 of 5</b><span>slices with something built</span></div>
+      <div><b class="acc">0</b><span>slices past their gate</span></div>
+      <div><b>4 of 6</b><span>checks the builders run that pass</span></div>
+      <div><b>46</b><span>sourced departments on the plan</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="site">
+  <div>
+    <h2>The whole site, February 1914</h2>
+    <div class="key" aria-label="Key">
+      <span><i class="k-built"></i>Built and simulated</span>
+      <span><i class="k-scene"></i>Built as 3D surroundings, not simulated</span>
+      <span><i class="k-shell"></i>Roof and shafting built, floor empty</span>
+      <span><i class="k-plan"></i>Planned</span>
+      <span><i class="k-ctx"></i>Exterior context (slice 5)</span>
+      <span><i class="k-out"></i>Out of scope</span>
+      <span><i class="k-flow"></i>Material flow</span>
+    </div>
+    <figure>
+      <svg class="plan" id="siteSvg" role="img" aria-label="Site plan of Highland Park from Woodward Avenue to beyond Brush Street, coloured by build status, with material flow from the rail yard, foundry and heat treatment into the machine shop and out as finished cars on John R Street."></svg>
+      <figcaption>Footprints from the 20 February 1914 ground plan (Engineering Magazine v.47 p.20), scaled to about ±5 ft in the old plant and ±10 ft east of John R Street. North is up. Orange arrows: iron, steel and bought parts in by rail; castings and heat-treated forgings by monorail into the machine shop; finished cars out to shipping. Orange dots: the two places you can walk today. Click any block for its role and status. The six-storey W and X buildings were still being built, and departments moved into them only after August 1914, so they are out of scope for both states.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt" id="old">
+  <div>
+    <h2>The old plant up close: where the car comes together</h2>
+    <div class="two">
+      <figure>
+        <div class="toggle" role="group" aria-label="Plant state">
+          <button id="stA" type="button" aria-pressed="false">Sept 1913 (State A)</button>
+          <button id="stB" type="button" aria-pressed="true">April 1914 (State B)</button>
+        </div>
+        <svg class="plan" id="oldSvg" role="img" aria-label="The old plant between Woodward Avenue and John R Street, with the machine-shop departments, the magneto line, motor assembly and the final-assembly room, and the flows of sub-assemblies into final assembly."></svg>
+        <figcaption id="stateCap"></figcaption>
+      </figure>
+      <aside class="panel" id="panel" aria-live="polite">
+        <h3 id="pName">Click a block</h3>
+        <p class="small dim" id="pRole">Every block on both plans opens here: what happened there in 1914, which slice builds it and what exists today.</p>
+        <dl id="pDl"></dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="flow">
+  <div>
+    <h2>Parts in, cars out: the chain the simulation must close</h2>
+    <p>Each step is a set of stations in the discrete-event simulation. The car rate is never scripted; it comes out of operation times, staffing and the flow between steps, so a slow step upstream shows up as a starved line downstream.</p>
+    <ol class="flow" id="flowList"></ol>
+  </div>
+</section>
+
+<section class="band alt" id="slices">
+  <div>
+    <h2>What gets built when: five slices, each through its gate</h2>
+    <p>A slice is built deep, simulation, 3D, workers and light together, and must pass every check in its scope before the next starts. There are no dates here: each slice's length depends on what its gate finds.</p>
+    <div class="slices" id="sliceList"></div>
+  </div>
+</section>
+
+<section class="band" id="belts">
+  <div>
+    <h2>The belts you saw hang over floor that is not built yet</h2>
+    <div class="cols">
+      <div>
+        <p>Your screenshot looks into the south-east block of the machine shop. In 1914 every machine tool there was driven from overhead line shafting: steam-driven shafts under the girders, pulleys, and flat leather belts dropping to each machine.</p>
+        <p>The roof, columns and shafting of that whole block are built, because the magneto line sits in it. Machines exist only near the line. Further out (cylinders, pistons, pressed steel) the belts drop to empty floor, because those departments are slice 4.</p>
+      </div>
+      <div>
+        <h3>Decided: hide the empty drops until slice 4</h3>
+        <p>Belt drops with no machine under them are wrong as a picture of 1914, so they come out until slice 4 places the machines. The shafts and pulleys stay, since the shafting ran the length of the block. This goes to the environment builder as a small task; the eight test views should not change, and that is checked.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="now">
+  <div>
+    <h2>Where we stand: the simulation passes, the picture does not yet</h2>
+    <p>Scores from QA round 19 (19 December 2026), as measured. Slice 1 has not passed its gate: the picture is not yet lifelike enough (check 4), and the performance check (6) has not been measured under clean conditions.</p>
+    <div class="checks" id="checks"></div>
+    <p class="small dim" style="margin-top:14px">Check 2, the holdout prediction for the chassis line, is run only by the judge session. The builders never see its targets, so no chassis output figure appears on this page.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div>
+    <p>Generated by <code>tools/plan/build_factory_plan.py</code> from <code>world/layout/plant.json</code> (2026-12-20). Department roles are short summaries of <code>docs/research/architecture.md</code>; the build status is the lead's reading of the repository at commit 9d44c2f4.</p>
+  </div>
+</footer>
+
+<script>
+{
+const PLANT = {"buildings":[{"id":"bldg.main_office","name":"Main Office (Administration Building)","footprint":{"X":[67,133],"Y":[290,590]}},{"id":"bldg.garage","name":"Garage (glass roof on steel arches)","footprint":{"X":[133,172],"Y":[290,590]}},{"id":"bldg.power_new","name":"New Power Plant (dashed outline, under construction Feb 1914)","footprint":{"X":[18,172],"Y":[648,900]}},{"id":"bldg.engine_house","name":"Engine House","footprint":{"X":[21,86],"Y":[734,897]}},{"id":"bldg.water_tank","name":"Water tank","footprint":{"X":[113.5,148.5],"Y":[851.5,886.5]}},{"id":"bldg.A","name":"Building A (Woodward building), main block","footprint":{"X":[172,225],"Y":[5,872]}},{"id":"bldg.A.east_strip","name":"Building A east strip (stock rooms); upper-floor width uncertain (78 ± 10 ft for the 4-storey block, estimate)","footprint":{"X":[225,268],"Y":[5,872]}},{"id":"bldg.manchester_wing","name":"Manchester Ave wing (south strip)","footprint":{"X":[172,818],"Y":[5,30]}},{"id":"bldg.shop","name":"Machine shop, one storey, sawtooth roof (both halves, less the craneways). L-shaped: the west half runs north to Y≈850 (Automatic Screw Machines, Y 776-846), the east half only to Y 775 (Power House No. 2 beyond); the footprint is the bounding box, the roofed blocks are in structure.bldg.shop.blocks","footprint":{"X":[268,741],"Y":[30,850]}},{"id":"bldg.craneway1","name":"Craneway No. 1 (N-S), two 5-ton cranes","footprint":{"X":[427,483],"Y":[5,900]}},{"id":"bldg.craneway2","name":"Craneway No. 2 (E-W), heavy drawing presses, 5-ton crane. Modelled at its plan position (not snapped to the roof grid); its west end meets the Craneway No. 1 column line X 483 (1 ft inside the ±5 ft scaling error); the strip X 734-741 between its east end and the John R building is closed by a brick end wall and a flat roof (estimate)","footprint":{"X":[484,734],"Y":[568,621]}},{"id":"bldg.powerhouse2","name":"Power House No. 2 and fresh-water wells strip","footprint":{"X":[485,757],"Y":[775,880]}},{"id":"bldg.oil_house","name":"Oil house","footprint":{"X":[777,805],"Y":[800,826]}},{"id":"bldg.johnR","name":"John R building (Factory H)","footprint":{"X":[741,818],"Y":[5,767]}},{"id":"bldg.W","name":"New six-storey building, south (W), under construction","footprint":{"X":[883,1735],"Y":[6,65]}},{"id":"bldg.craneway_wx","name":"Craneway WX","footprint":{"X":[883,1735],"Y":[65,105]}},{"id":"bldg.X","name":"New six-storey building, north (X), under construction; block X 883-925 projects north to Y≈200","footprint":{"X":[925,1735],"Y":[105,165]}},{"id":"bldg.motor_test","name":"Motor Test","footprint":{"X":[905,1082],"Y":[418,450]}},{"id":"bldg.ht1","name":"Heat Treatment No. 1","footprint":{"X":[900,1262],"Y":[787,858]}},{"id":"bldg.ht2","name":"Heat Treatment No. 2","footprint":{"X":[900,1262],"Y":[708,752]}},{"id":"bldg.al_foundry","name":"Aluminum Foundry","footprint":{"X":[1262,1321],"Y":[707,780]}},{"id":"bldg.foundry","name":"Foundry","footprint":{"X":[1321,1900],"Y":[702,862]}},{"id":"bldg.sand_bins","name":"Sand Storage Bins","footprint":{"X":[1019,1735],"Y":[880,902]}},{"id":"bldg.foundry_stock","name":"Foundry Stock","footprint":{"X":[1765,2010],"Y":[880,902]}},{"id":"bldg.dock1","name":"Loading dock (1)","footprint":{"X":[915,1463],"Y":[509,557]}},{"id":"bldg.dock2","name":"Loading dock (2)","footprint":{"X":[1130,1970],"Y":[409,458]}},{"id":"bldg.dock3","name":"Loading dock (3)","footprint":{"X":[915,1779],"Y":[310,358]}}],"departments":[{"id":"bldg.A.main_tool_room","name":"Main Tool Room","footprint":{"X":[172,225],"Y":[5,437]}},{"id":"bldg.A.jig_room","name":"Jig Room","footprint":{"X":[172,225],"Y":[437,509]}},{"id":"bldg.A.electrical","name":"Electrical","footprint":{"X":[172,225],"Y":[509,641]}},{"id":"bldg.A.obsolete_cars_repair","name":"Obsolete Cars Repair","footprint":{"X":[172,225],"Y":[641,872]}},{"id":"bldg.shop.automatic_screw_machines","name":"Automatic Screw Machines","footprint":{"X":[271,429],"Y":[776,846]}},{"id":"bldg.shop.drill_press","name":"Drill Press","footprint":{"X":[271,333],"Y":[731,765]}},{"id":"bldg.shop.cone","name":"Cone Dept","footprint":{"X":[340,429],"Y":[731,765]}},{"id":"bldg.shop.cam_shaft","name":"Cam Shaft Dept","footprint":{"X":[271,333],"Y":[602,731]}},{"id":"bldg.shop.crank_shaft","name":"Crank Shaft Dept","footprint":{"X":[340,429],"Y":[622,731]}},{"id":"bldg.shop.bearings_push_rod","name":"Bearings, Push Rod etc.","footprint":{"X":[271,333],"Y":[529,599]}},{"id":"bldg.shop.rear_axle_drive_shaft","name":"Rear Axle & Drive Shaft","footprint":{"X":[340,429],"Y":[526,619]}},{"id":"bldg.shop.mach_repair","name":"Mach. Repair, Punch Press & Miscell.","footprint":{"X":[271,333],"Y":[436,526]}},{"id":"bldg.shop.universal_joint_conrod","name":"Universal Joint, Connecting Rod","footprint":{"X":[340,429],"Y":[436,526]}},{"id":"bldg.shop.transmission_w","name":"Transmission (west column)","footprint":{"X":[271,333],"Y":[274,431]}},{"id":"bldg.shop.misc_transmission_rear_axle","name":"Miscellaneous, Transmission, Rear Axle","footprint":{"X":[340,429],"Y":[271,428]}},{"id":"bldg.shop.transmission_time_gear","name":"Transmission Time Gear","footprint":{"X":[271,333],"Y":[148,260]}},{"id":"bldg.shop.transmission_cyanide","name":"Transmission (Cyanide)","footprint":{"X":[340,429],"Y":[148,260]}},{"id":"bldg.shop.front_axle","name":"Front Axle","footprint":{"X":[271,333],"Y":[41,136]}},{"id":"bldg.shop.front_axle_parts","name":"Front Axle Parts","footprint":{"X":[340,429],"Y":[41,136]}},{"id":"bldg.manchester_wing.finished_stock","name":"Finished Stock","footprint":{"X":[222,304],"Y":[5,40]}},{"id":"bldg.manchester_wing.hospital_employment","name":"Hospital, Employment","footprint":{"X":[321,428],"Y":[5,40]}},{"id":"bldg.manchester_wing.front_axle_assembly","name":"Front Axle Assembly","footprint":{"X":[426,815],"Y":[5,30]}},{"id":"bldg.shop.steel_stock","name":"Steel Stock","footprint":{"X":[486,593],"Y":[702,763]}},{"id":"bldg.shop.misc_stock","name":"Miscellaneous Stock","footprint":{"X":[593,731],"Y":[702,763]}},{"id":"bldg.shop.annealing_furnaces","name":"Annealing Furnaces","footprint":{"X":[486,657],"Y":[626,683]}},{"id":"bldg.shop.trans_pan","name":"Trans. Pan","footprint":{"X":[657,731],"Y":[626,683]}},{"id":"bldg.shop.pressed_steel","name":"Pressed Steel (belt conveyor between 2 rows of light punch presses)","footprint":{"X":[486,666],"Y":[440,560]}},{"id":"bldg.shop.tool_room","name":"Tool Room","footprint":{"X":[666,731],"Y":[440,560]}},{"id":"bldg.shop.cylinder_machining","name":"Cylinder Machining Dept","footprint":{"X":[484,582],"Y":[225,428]}},{"id":"bldg.shop.cylinder_head","name":"Cylinder Head","footprint":{"X":[582,608],"Y":[225,428]}},{"id":"bldg.shop.piston","name":"Piston","footprint":{"X":[608,667],"Y":[336,428]}},{"id":"bldg.shop.brake_band","name":"Brake Band","footprint":{"X":[616,667],"Y":[246,336]}},{"id":"bldg.shop.piston_ring","name":"Piston Ring","footprint":{"X":[667,695],"Y":[246,428]}},{"id":"bldg.shop.differential_case","name":"Differential Case","footprint":{"X":[695,730],"Y":[318,428]}},{"id":"bldg.shop.differential_gear","name":"Differential Gear","footprint":{"X":[695,730],"Y":[226,318]}},{"id":"bldg.shop.motor_assembly","name":"Motor Assembly (plus a strip X 484-503 up to Y 207)","footprint":{"X":[484,627],"Y":[62,133]}},{"id":"bldg.shop.motor_assembly_strip","name":"Motor Assembly, north strip","footprint":{"X":[484,503],"Y":[133,207]}},{"id":"bldg.shop.transmission_assembly","name":"Transmission Assembly (probable site of the flywheel magneto line; conflict architecture.md §6 item 9)","footprint":{"X":[503,627],"Y":[133,170]}},{"id":"bldg.shop.transmission_cover","name":"Transmission Cover","footprint":{"X":[503,659],"Y":[172,207]}},{"id":"bldg.shop.block_test","name":"Block Test (L-shaped; part X 627-659 runs up to Y 170)","footprint":{"X":[627,691],"Y":[62,160]}},{"id":"bldg.shop.differential_gears","name":"Differential Gears","footprint":{"X":[691,728],"Y":[106,206]}},{"id":"bldg.shop.aisle_south","name":"Aisle with monorail south of motor assembly","footprint":{"X":[484,741],"Y":[43,62]}},{"id":"bldg.shop.aisle_cylinder","name":"Aisle with monorail south of the cylinder department","footprint":{"X":[484,741],"Y":[209,225]}},{"id":"bldg.johnR.rear_axle_assembly","name":"Rear Axle Assembly","footprint":{"X":[745,816],"Y":[55,208]}},{"id":"bldg.johnR.final_assembly","name":"Final Assembly","footprint":{"X":[745,816],"Y":[208,585]}},{"id":"bldg.johnR.receiving","name":"Receiving Dept","footprint":{"X":[745,816],"Y":[585,767]}}],"lots":[{"id":"lot.old_plant","name":"Old-plant lot (Woodward Ave to John R St)","footprint":{"X":[0,820],"Y":[0,902.5]}},{"id":"street.john_r","name":"John R Street","footprint":{"X":[820,880],"Y":[0,950]}},{"id":"lot.new_buildings","name":"New-buildings lot (John R St to Brush St)","footprint":{"X":[880,1730],"Y":[0,950]}},{"id":"street.brush","name":"Brush St (lot lines only; built over north of Y≈700)","footprint":{"X":[1730,1790],"Y":[0,950]}},{"id":"lot.yard_east","name":"Yard east of Brush St to Oakland Ave","footprint":{"X":[1790,2638],"Y":[0,950]}},{"id":"rail.detroit_terminal","name":"Detroit Terminal R.R. (double main track)","footprint":{"X":[0,2638],"Y":[905,950]}}]};
+
+/* Build status per element: slice (1-5, 0 = out of scope), status, and the 1914 role. */
+const ST = {
+  built:"Built and simulated", scene:"Built as 3D surroundings, not simulated", shell:"Roof and shafting built, floor empty",
+  plan:"Planned", ctx:"Exterior context", out:"Out of scope"
+};
+const OVR = {
+  "bldg.shop.transmission_assembly":[1,"built","Flywheel-magneto line: magnets and coil plates assembled on a moving line from spring 1913, the first moving line in the plant. The plan does not label it; this is its probable site. You can walk here today."],
+  "bldg.shop.motor_assembly":[3,"scene","Motor assembly: engines built up from the cylinder block, crankshaft, pistons, magneto and transmission. Benches and men stand here in 3D around the magneto line; no simulation yet."],
+  "bldg.shop.motor_assembly_strip":[3,"scene","North strip of motor assembly."],
+  "bldg.shop.transmission_cover":[3,"scene","Transmission covers machined and fitted. In 3D as surroundings."],
+  "bldg.shop.block_test":[3,"scene","Block test: finished engines run in before they go to the chassis line."],
+  "bldg.shop.differential_gears":[4,"scene","Differential gears. In 3D as surroundings."],
+  "bldg.shop.aisle_south":[4,"scene","Aisle with the monorail south of motor assembly."],
+  "bldg.shop.aisle_cylinder":[4,"scene","Aisle with the monorail south of the cylinder department."],
+  "bldg.shop.cylinder_machining":[4,"shell","Cylinder machining: the cast blocks from the foundry are bored, milled and drilled."],
+  "bldg.shop.cylinder_head":[4,"shell","Cylinder heads machined."],
+  "bldg.shop.piston":[4,"shell","Pistons machined (the piston benches by the magneto line belong to this flow)."],
+  "bldg.shop.brake_band":[4,"shell","Brake bands made, fed by an overhead belt conveyor."],
+  "bldg.shop.piston_ring":[4,"shell","Piston rings."],
+  "bldg.shop.differential_case":[4,"shell","Differential cases machined."],
+  "bldg.shop.differential_gear":[4,"shell","Differential gears machined."],
+  "bldg.shop.pressed_steel":[4,"shell","Pressed steel: an endless belt between two rows of light punch presses (installed December 1913)."],
+  "bldg.shop.tool_room":[4,"shell","Shop tool room."],
+  "bldg.johnR.final_assembly":[2,"built","Final assembly. April 1914: three chain-driven lines pull the chassis south to north while parts come in from overhead and the side. You can walk the State B room today; chassis move as the simulation says. No workers are drawn in it yet."],
+  "bldg.johnR.rear_axle_assembly":[4,"plan","Rear axle assembly, at the south end of the John R building, feeding the chassis lines."],
+  "bldg.johnR.receiving":[4,"plan","Receiving department."],
+  "bldg.johnR":[2,"plan","John R building (Factory H), four storeys. Ground floor: rear axles and final assembly. Second floor: body and dash work; bodies came down a chute to John R Street. Third and fourth floors: fenders, tanks, hoods, wheels, lamps (a 1977 secondary source)."],
+  "bldg.manchester_wing.front_axle_assembly":[4,"plan","Front axle assembly, in the Manchester Avenue wing. The dash assembly was on the floor above."],
+  "bldg.manchester_wing.finished_stock":[4,"plan","Finished stock."],
+  "bldg.manchester_wing.hospital_employment":[5,"ctx","Hospital and employment office."],
+  "bldg.manchester_wing":[4,"plan","Manchester Avenue wing along the south of the plant."],
+  "bldg.motor_test":[3,"plan","Motor test, east of John R Street by the loading docks."],
+  "bldg.foundry":[4,"plan","Foundry: cylinder blocks and other grey-iron castings. A monorail took castings past heat treatment into the machine shop."],
+  "bldg.al_foundry":[4,"plan","Aluminium foundry."],
+  "bldg.ht1":[4,"plan","Heat treatment No. 1: forgings hardened and tempered before machining."],
+  "bldg.ht2":[4,"plan","Heat treatment No. 2."],
+  "bldg.sand_bins":[4,"plan","Sand storage for the foundry, served by a gantry crane."],
+  "bldg.foundry_stock":[4,"plan","Foundry stock (pig iron and scrap)."],
+  "bldg.craneway1":[4,"scene","Craneway No. 1: two 5-ton cranes running the length of the shop over a railway siding. Its south part stands in 3D beside the magneto block."],
+  "bldg.craneway2":[4,"plan","Craneway No. 2: heavy drawing presses under a 5-ton crane."],
+  "bldg.shop":[4,"plan","Machine shop: one storey under a sawtooth roof, about thirty departments machining every Model T part."],
+  "bldg.W":[0,"out","New six-storey building W. Under construction in both states; departments moved in only after August 1914."],
+  "bldg.X":[0,"out","New six-storey building X. Under construction in both states."],
+  "bldg.craneway_wx":[0,"out","Craneway between W and X, under construction."],
+  "bldg.dock1":[5,"ctx","Loading dock between the rail tracks: material in, cars out."],
+  "bldg.dock2":[5,"ctx","Loading dock between the rail tracks."],
+  "bldg.dock3":[5,"ctx","Loading dock between the rail tracks."],
+  "bldg.main_office":[5,"ctx","Main office on Woodward Avenue, four storeys."],
+  "bldg.garage":[5,"ctx","Garage under a glass roof on steel arches."],
+  "bldg.power_new":[5,"ctx","New power plant, being enlarged in February 1914."],
+  "bldg.engine_house":[5,"ctx","Engine house: the steam engines that drove the line shafting."],
+  "bldg.powerhouse2":[5,"ctx","Power house No. 2 and fresh-water wells."],
+  "bldg.A":[5,"ctx","Building A on Woodward Avenue, four storeys: main tool room, jig room, electrical."],
+  "bldg.A.east_strip":[5,"ctx","Stock rooms of Building A."]
+};
+const SHORT = {
+  "bldg.shop.transmission_assembly":"Magneto line","bldg.johnR.final_assembly":"Final assembly","bldg.shop.motor_assembly":"Motor assembly",
+  "bldg.johnR.rear_axle_assembly":"Rear axles","bldg.manchester_wing.front_axle_assembly":"Front axle assembly","bldg.shop.block_test":"Block test",
+  "bldg.shop.cylinder_machining":"Cylinders","bldg.shop.pressed_steel":"Pressed steel","bldg.foundry":"Foundry","bldg.ht1":"Heat treat 1","bldg.ht2":"Heat treat 2",
+  "bldg.al_foundry":"Al","bldg.W":"W, under construction: out of scope","bldg.X":"X, under construction: out of scope","bldg.main_office":"Office","bldg.power_new":"Power plant","bldg.A":"Bldg A",
+  "bldg.johnR":"John R bldg","bldg.motor_test":"Motor test","bldg.johnR.receiving":"Receiving","bldg.shop.transmission_cover":"Trans. cover",
+  "bldg.shop.piston":"Piston","bldg.shop.tool_room":"Tool room","bldg.shop.steel_stock":"Steel stock","bldg.shop.misc_stock":"Misc. stock",
+  "bldg.shop.annealing_furnaces":"Annealing","bldg.shop.crank_shaft":"Crankshafts","bldg.shop.cam_shaft":"Camshafts","bldg.shop.automatic_screw_machines":"Screw machines",
+  "bldg.shop.front_axle":"Front axle","bldg.shop.front_axle_parts":"Front axle parts","bldg.shop.rear_axle_drive_shaft":"Rear axle, drive shaft",
+  "bldg.shop.differential_case":"Diff. case","bldg.shop.differential_gear":"Diff. gear","bldg.shop.differential_gears":"Diff. gears","bldg.shop.brake_band":"Brake band",
+  "bldg.shop.piston_ring":"Rings","bldg.shop.cylinder_head":"Heads","bldg.dock1":"Dock","bldg.dock2":"Dock","bldg.dock3":"Dock","bldg.sand_bins":"Sand bins",
+  "bldg.foundry_stock":"Foundry stock","bldg.craneway2":"Craneway 2","bldg.craneway1":"Craneway 1","bldg.powerhouse2":"Power house 2"
+};
+function info(el){
+  const o = OVR[el.id];
+  if (o) return {slice:o[0], st:o[1], role:o[2]};
+  if (el.id.startsWith("bldg.shop.")) return {slice:4, st:"plan", role:"Machine-shop department: "+el.name+"."};
+  if (el.id.startsWith("bldg.A.")) return {slice:5, st:"ctx", role:el.name+", in Building A."};
+  return {slice:5, st:"ctx", role:el.name+"."};
+}
+const NS = "http://www.w3.org/2000/svg";
+const mk = (t,a,p) => { const e=document.createElementNS(NS,t); for (const k in a) e.setAttribute(k,a[k]); if (p) p.appendChild(e); return e; };
+const css = getComputedStyle(document.documentElement);
+const C = {ink:"#eef5ff", paper:"#f6f9fd", acc:"#ff7a5c", bg:"#0f3a66", line:"rgba(238,245,255,.42)"};
+function fillOf(st){
+  return {built:[C.paper,.94,C.paper,"none"], scene:[C.paper,.42,C.ink,"none"], shell:["url(#hatch)",1,C.ink,"none"],
+          plan:["none",1,C.ink,"5 4"], ctx:[C.paper,.08,C.line,"none"], out:["none",1,C.line,"2 4"]}[st];
+}
+let selected = null, state = "B", quiet = false;
+const all = [...PLANT.buildings.map(b=>({...b,kind:"b"})), ...PLANT.departments.map(d=>({...d,kind:"d"}))];
+const byId = Object.fromEntries(all.map(e=>[e.id,e]));
+
+function showPanel(el){
+  const i = info(el);
+  document.getElementById("pName").textContent = SHORT[el.id] && SHORT[el.id].length > 3 ? SHORT[el.id] : el.name.replace(/\s*\(.*$/,"");
+  document.getElementById("pRole").textContent = i.role;
+  const dl = document.getElementById("pDl"); dl.textContent = "";
+  const rows = [["Slice", i.slice ? "Slice "+i.slice : "None"], ["Today", ST[i.st]], ["On the plan", "X "+el.footprint.X.join("–")+" ft, Y "+el.footprint.Y.join("–")+" ft"], ["Plan label", el.name]];
+  for (const [k,v] of rows){ mk2("dt",k,dl); mk2("dd",v,dl); }
+  selected = el.id;
+  for (const s of document.querySelectorAll(".blk")) s.classList.toggle("sel", s.dataset.id === selected);
+}
+function mk2(t,txt,p){ const e=document.createElement(t); e.textContent=txt; p.appendChild(e); return e; }
+
+function arrow(g, pts, label, lp, opt){
+  const d = "M"+pts.map(p=>p.join(",")).join(" L");
+  mk("path",{d, fill:"none", stroke:C.acc, "stroke-width":opt&&opt.w||3, "marker-end":"url(#ah)", "stroke-linejoin":"round", "stroke-dasharray":opt&&opt.dash||"none"}, g);
+  if (label && !quiet){
+    const t = mk("text",{x:lp[0], y:lp[1], fill:C.acc, "font-size":13, "font-weight":600, "text-anchor":lp[2]||"start", "paint-order":"stroke", stroke:C.bg, "stroke-width":4}, g);
+    label.split("\n").forEach((ln,k)=>{ const s=mk("tspan",{x:lp[0], dy:k?15:0},t); s.textContent=ln; });
+  }
+}
+
+function draw(svg, ext, opts){
+  const w = Math.max(320, svg.clientWidth || svg.parentNode.clientWidth);
+  const k = w / (ext.X[1]-ext.X[0]);
+  const h = Math.round((ext.Y[1]-ext.Y[0]) * k);
+  quiet = k < (opts.site ? 0.3 : 0.5);
+  const P = (X,Y) => [ +((X-ext.X[0])*k).toFixed(1), +((ext.Y[1]-Y)*k).toFixed(1) ];
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.textContent = "";
+  const defs = mk("defs",{},svg);
+  const pat = mk("pattern",{id:svg.id+"h", width:6, height:6, patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)"},defs);
+  mk("rect",{width:6,height:6,fill:"rgba(246,249,253,.06)"},pat);
+  mk("line",{x1:0,y1:0,x2:0,y2:6,stroke:"rgba(246,249,253,.7)","stroke-width":2},pat);
+  const mkr = mk("marker",{id:svg.id+"a", viewBox:"0 0 10 10", refX:8, refY:5, markerWidth:6, markerHeight:6, orient:"auto-start-reverse"},defs);
+  mk("path",{d:"M0,0 L10,5 L0,10 z", fill:C.acc},mkr);
+  const fix = s => s.replace("url(#hatch)",`url(#${svg.id}h)`);
+
+  // streets and lots
+  const g0 = mk("g",{},svg);
+  for (const l of PLANT.lots){
+    const f=l.footprint; if (!f) continue;
+    const [x1,y1]=P(f.X[0],f.Y[1]), [x2,y2]=P(f.X[1],f.Y[0]);
+    if (l.id.startsWith("street")) mk("rect",{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:"rgba(0,0,0,.18)"},g0);
+    if (l.id.startsWith("rail")) { for (const yy of [915,935]) { const [a,b]=P(f.X[0],yy),[c]=P(Math.min(f.X[1],ext.X[1]),yy); mk("line",{x1:a,y1:b,x2:c,y2:b,stroke:C.line,"stroke-width":1.5,"stroke-dasharray":"8 3"},g0);} }
+  }
+  // street names
+  const sn = (txt,X,Y,rot) => { const [x,y]=P(X,Y); if (x<0||x>w) return; const t=mk("text",{x,y,fill:C.line,"font-size":12,"text-anchor":"middle",transform:rot?`rotate(-90 ${x} ${y})`:""},g0); t.textContent=txt; };
+  sn("JOHN R STREET",850,opts.site?470:120,true);
+  if (opts.site) { sn("BRUSH ST",1760,560,true); sn("Detroit Terminal R.R.",2350,945); }
+  sn("MANCHESTER AVE", opts.site?500:500, -14);
+  if (opts.site) sn("WOODWARD AVE", -10, 450, true);
+
+  // blocks
+  const gB = mk("g",{},svg), gL = mk("g",{},svg);
+  const order = all.filter(e=>e.footprint && opts.show(e));
+  for (const el of order){
+    const f = el.footprint, i = info(el);
+    const [x1,y1]=P(f.X[0],f.Y[1]), [x2,y2]=P(f.X[1],f.Y[0]);
+    if (x2<0 || x1>w) continue;
+    const [fill,op,stroke,dash] = fillOf(i.st);
+    const g = mk("g",{class:"blk", tabindex:0, role:"button", "data-id":el.id, "aria-label":(SHORT[el.id]||el.name)+": "+ST[i.st]},gB);
+    mk("rect",{x:x1,y:y1,width:Math.max(1,x2-x1),height:Math.max(1,y2-y1),fill:fix(fill),"fill-opacity":op,stroke,"stroke-width":el.kind==="b"?1.4:1,"stroke-dasharray":dash},g);
+    mk("title",{},g).textContent = (SHORT[el.id]||el.name)+" — "+ST[i.st];
+    g.addEventListener("click",()=>showPanel(el));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); showPanel(el);} });
+    if (el.id===selected) g.classList.add("sel");
+    // label if it fits
+    const lbl = SHORT[el.id] || (opts.site ? "" : el.name.replace(/\s*\(.*$/,"").replace(/,.*$/,""));
+    if (!lbl || opts.skipLabel(el)) continue;
+    const bw=x2-x1, bh=y2-y1, fs=12, tw=lbl.length*fs*0.5;
+    const dark = i.st==="built";
+    if (tw+6 < bw && bh > fs+4) {
+      const t = mk("text",{x:(x1+x2)/2, y:(y1+y2)/2+fs*0.35, "font-size":fs, "text-anchor":"middle", fill:dark?C.bg:C.ink, "font-weight":dark?600:400},gL);
+      t.textContent = lbl;
+    } else if (tw+6 < bh && bw > fs+3) {
+      const cx=(x1+x2)/2+fs*0.35, cy=(y1+y2)/2;
+      const t = mk("text",{x:cx, y:cy, "font-size":fs, "text-anchor":"middle", fill:dark?C.bg:C.ink, transform:`rotate(-90 ${cx} ${cy})`},gL);
+      t.textContent = lbl;
+    }
+  }
+  const gF = mk("g",{},svg);
+  opts.extra(gF, P, k, w, h);
+  for (const p of svg.querySelectorAll("path[marker-end]")) p.setAttribute("marker-end",`url(#${svg.id}a)`);
+}
+
+const pin = (g,P,X,Y,txt,anchor) => {
+  const [x,y]=P(X,Y);
+  mk("circle",{cx:x,cy:y,r:7,fill:C.acc,stroke:C.bg,"stroke-width":2},g);
+  if (quiet) return;
+  const t=mk("text",{x:x+(anchor==="end"?-12:12),y:y+4,fill:C.acc,"font-size":13,"font-weight":600,"text-anchor":anchor||"start","paint-order":"stroke",stroke:C.bg,"stroke-width":4},g);
+  t.textContent=txt;
+};
+
+const site = document.getElementById("siteSvg");
+const old = document.getElementById("oldSvg");
+function drawSite(){
+  draw(site, {X:[-20,2060], Y:[-30,960]}, {site:true,
+    show: e => e.kind==="b" || ["bldg.shop.transmission_assembly","bldg.johnR.final_assembly","bldg.shop.motor_assembly","bldg.johnR.rear_axle_assembly","bldg.manchester_wing.front_axle_assembly"].includes(e.id),
+    skipLabel: e => ["bldg.shop","bldg.johnR","bldg.manchester_wing","bldg.craneway1","bldg.A.east_strip","bldg.garage","bldg.engine_house","bldg.water_tank","bldg.oil_house","bldg.craneway_wx","bldg.johnR.rear_axle_assembly","bldg.manchester_wing.front_axle_assembly","bldg.shop.motor_assembly","bldg.al_foundry"].includes(e.id),
+    extra: (g,P,k) => {
+      const big = k > 0.45;
+      arrow(g,[P(2010,625),P(905,625)], big?"by rail: iron, steel, bought parts":"by rail", [...P(1450,592),"middle"]);
+      arrow(g,[P(1900,694),P(1262,694),P(900,694),P(745,694)], big?"castings and heat-treated forgings by monorail":"castings, forgings", [...P(1450,662),"middle"]);
+      arrow(g,[P(818,600),P(850,600),P(850,400),P(1700,400)], big?"finished cars to shipping by rail":"cars out", [...P(1250,366),"middle"]);
+      pin(g,P,560,152,"You can walk here: magneto line", "end");
+      pin(g,P,760,300,big?"and here: final assembly, April 1914":"final assembly", "end");
+    }
+  });
+}
+function drawOld(){
+  draw(old, {X:[150,975], Y:[-25,905]}, {site:false,
+    show: e => (e.footprint.X[0] < 900) && !(e.kind==="b" && ["bldg.shop","bldg.A","bldg.A.east_strip","bldg.johnR","bldg.manchester_wing"].includes(e.id) && false),
+    skipLabel: e => e.kind==="b" && ["bldg.shop","bldg.johnR","bldg.manchester_wing","bldg.A","bldg.A.east_strip","bldg.power_new","bldg.engine_house","bldg.water_tank"].includes(e.id),
+    extra: (g,P,k) => {
+      const big = k > 0.6;
+      if (state==="B"){
+        for (const X of [812,799,788]) { const a=P(X,226), b=P(X,585); mk("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C.bg,"stroke-width":2.2},g); }
+        const [cx,cy]=P(800,240); mk("text",{x:cx,y:cy,fill:C.bg,"font-size":11,"text-anchor":"middle","font-weight":600},g).textContent="3 lines";
+        arrow(g,[P(818,615),P(850,615),P(850,382)], big?"drive-off\nalong the\nstreet track":"drive-off", [...P(886,600)], {w:2.5});
+        arrow(g,[P(830,410),P(845,392)], "", null, {w:2});
+        const [bx,by]=P(886,400); if (!quiet) mk("text",{x:bx,y:by,fill:C.acc,"font-size":13,"font-weight":600},g).textContent = big?"bodies down":"bodies";
+        const [bx2,by2]=P(886,400); if (!quiet) mk("text",{x:bx2,y:by2+15,fill:C.acc,"font-size":13,"font-weight":600},g).textContent = big?"the chute":"";
+      } else {
+        const [cx,cy]=P(780,400); const t=mk("text",{x:cx,y:cy,fill:C.bg,"font-size":12,"text-anchor":"middle","font-weight":600,transform:`rotate(-90 ${cx} ${cy})`},g); t.textContent="State A: where the lines stood is not settled";
+      }
+      arrow(g,[P(822,5),P(822,281)], big?"gas tanks\n(tank\nconveyor)":"tanks", [...P(886,150)], {w:2});
+      arrow(g,[P(540,142),P(540,122)], "", null, {w:2});
+      arrow(g,[P(560,100),P(655,100),P(740,240)], "engines", [...P(706,232),"end"], {w:2.5});
+      arrow(g,[P(780,195),P(780,222)], "", null, {w:2.5});
+      arrow(g,[P(795,25),P(795,215)], "", null, {w:2});
+      arrow(g,[P(535,300),P(535,180)], "", null, {w:2, dash:"6 4"});
+      arrow(g,[P(380,250),P(470,110)], "", null, {w:2, dash:"6 4"});
+      const d1=P(512,152), d2=P(758,300);
+      for (const d of [d1,d2]) mk("circle",{cx:d[0],cy:d[1],r:7,fill:C.acc,stroke:C.bg,"stroke-width":2},g);
+    }
+  });
+  document.getElementById("stateCap").textContent = state==="B"
+    ? "April 1914: three chain-driven lines in the John R building pull chassis south to north; bodies come down a chute from the second floor to the street, and the finished car is driven off along a track on John R Street. Orange dots: the two places you can walk today. Solid arrows: magnetos and transmissions into motor assembly, engines via block test, rear and front axles and gas tanks into final assembly. Dashed: machined parts from the shop by slides and trucks. Arrows are schematic; the plan shows departments, not every path."
+    : "September 1913: chassis were assembled on two stationary 600-ft floor lines, with the parts carried to each chassis. The sources do not settle which building they stood in, so the room is not built for State A; the simulation runs State A headless.";
+}
+
+const FLOW = [
+  ["Raw stock arrives","Pig iron, steel bars, forgings and bought parts come in by rail to the docks and the craneway siding.",[["Slice 4","plan"],["Slice 5","plan"]]],
+  ["Foundry and heat treat","Cylinder blocks are cast; forgings are hardened. The monorail carries both to the machine shop.",[["Slice 4","plan"]]],
+  ["Machining","About thirty departments turn castings and forgings into finished parts, linked by work slides, roll-ways and trucks.",[["Slice 4","shell"]]],
+  ["Sub-assembly","Magnetos, transmissions, engines, axles, dash and bodies are built up on their own lines and benches.",[["Slice 1 built","built"],["Slice 3","part"],["Slice 4","plan"]]],
+  ["Final assembly","Frames move along the chain lines and collect axles, engine, dash, tank, wheels and radiator.",[["Slice 2, State B built","built"]]],
+  ["Body drop and drive-off","The body comes down the chute and goes on the chassis; the car is driven out to shipping.",[["Slice 2","plan"],["Slice 5","plan"]]]
+];
+document.getElementById("flowList").innerHTML = FLOW.map(f=>`<li><h3>${f[0]}</h3><p class="small">${f[1]}</p>${f[2].map(c=>`<span class="chip ${c[1]==="shell"?"part":c[1]}">${c[0]}</span>`).join("")}</li>`).join("");
+
+const SL = [
+  [1,"Flywheel-magneto line","the calibration slice","Built: sim, 3D line and building, workers, baked light, the 1914 photo mode. The simulation is calibrated only here.","Gate: not passed. The sim checks pass; the picture is not yet lifelike enough (check 4) and performance is not yet passed on target devices (check 6).","Magnetos per hour and labour per unit, from operation times and staffing.", true],
+  [2,"Chassis final assembly","State A and State B, the iconic slice","State B room built: three chain lines, chassis moving as the simulation says, line hardware, light. No workers drawn yet. State A is simulated but not built in 3D, because its location is not settled.","Gate: the holdout judgement (your judge session) plus the same picture and performance checks.","Chassis per hour, labour minutes per car, lead time, cars in progress: predicted without tuning to the chassis line.", false],
+  [3,"Engine and transmission lines","feeding slice 2","Motor assembly bay stands in 3D around the magneto line (benches, piston benches, men); nothing simulated.","Gate: the same checks, with engines now supplied by the simulation instead of assumed.","Engine supply to the chassis line, so the bottleneck can move upstream.", false],
+  [4,"Machine shops and material flow","the rest of the plant floor","The south-east block's roof, columns and shafting are built; its floor is mostly empty.","Gate: the same checks over the whole machining floor and the flows between departments.","Parts supply from castings and forgings onward: monorail, cranes, slides and truckers.", false],
+  [5,"Exterior, drive-off and shipping","the whole site","Footprints are in the plan data; the exterior is not modelled.","Gate: the same checks for the whole site, including the walk from building to building.","Cars leaving the plant: the end of the chain.", false],
+  ["+","Polish and retrospective","lifelike pass, sound, performance, mobile","Ongoing in small steps on slice 1.","Every check at its excellent level where the models can reach it.","", false]
+];
+document.getElementById("sliceList").innerHTML = SL.map(s=>`<div class="slice${s[6]?" now":""}"><div class="n">${s[0]}</div><div><h3>${s[1]}<span>${s[2]}</span></h3></div><div><span class="lab">Today</span>${s[3]}</div><div><span class="lab">Gate and output</span>${s[4]}${s[5]?" <span class=\"dim\">Output: "+s[5]+"</span>":""}</div></div>`).join("");
+
+const CK = [["1 Historical fit","82.4","pass"],["3 Causal plausibility","99.7","pass"],["5 Interaction","100","pass"],["7 Sourcing","100","pass"],["4 Lifelike visuals","14.8","fail"],["6 Performance","not measured","fail"]];
+document.getElementById("checks").innerHTML = CK.map(c=>`<div>${c[0]} <b class="${c[2]==="fail"?"f":""}">${c[1]} ${c[2]==="pass"?"pass":"open"}</b></div>`).join("");
+
+const setState = s => { state=s; document.getElementById("stA").setAttribute("aria-pressed", s==="A"); document.getElementById("stB").setAttribute("aria-pressed", s==="B"); drawOld(); };
+document.getElementById("stA").addEventListener("click",()=>setState("A"));
+document.getElementById("stB").addEventListener("click",()=>setState("B"));
+
+const ro = new ResizeObserver(()=>{ drawSite(); drawOld(); });
+ro.observe(site.parentNode); ro.observe(old.parentNode);
+drawSite(); drawOld();
+showPanel(byId["bldg.shop.transmission_assembly"]);
+}
+</script>
+</body>
+</html>
