@@ -54,8 +54,8 @@ const POSTURE = postureRaw as unknown as { bodies: Record<string, Record<string,
 const RANKED = ["v0", "v1", "v2"];
 
 /** The clip's variants (v0..v2) on this body ranked by trunk lean, least first; null when the clip has no variants. */
-export function rankedVariants(bodyId: string, clip: string): string[] | null {
-  const row = POSTURE.bodies[bodyId]?.[clip];
+export function rankedVariants(bodyId: string, clip: string, table: { bodies: Record<string, Record<string, Record<string, number>>> } = POSTURE): string[] | null {
+  const row = table.bodies[bodyId]?.[clip];
   if (!row) return null;
   const vs = RANKED.filter((v) => row[v] !== undefined);
   if (vs.length === 0) return null;
@@ -98,21 +98,38 @@ export function postureClass(workerId: string, dept: Department): PostureClass {
  */
 export const UPRIGHT_VARIANT = "v5";
 
+/**
+ * Crowd r36 (D204: "deep lean stays missing"): the deep-lean variant v6 of the same background bench clips (char_rig.py
+ * VARIANTS["v6"], DEEP_CLIPS): he stands back from the bench and folds at the hips, trunk 35-45 deg by the
+ * posture_lean.ts measure. Played by the deep class of background men only, as v5 is by the upright class.
+ */
+export const DEEP_VARIANT = "v6";
+
+type PostureTable = { bodies: Record<string, Record<string, Record<string, number>>> };
+
 /** True when this body has the upright variant of the clip. */
-export function hasUpright(bodyId: string, clip: string): boolean {
-  return POSTURE.bodies[bodyId]?.[clip]?.[UPRIGHT_VARIANT] !== undefined;
+export function hasUpright(bodyId: string, clip: string, table: PostureTable = POSTURE): boolean {
+  return table.bodies[bodyId]?.[clip]?.[UPRIGHT_VARIANT] !== undefined;
+}
+
+/** True when this body has the deep variant of the clip. */
+export function hasDeep(bodyId: string, clip: string, table: PostureTable = POSTURE): boolean {
+  return table.bodies[bodyId]?.[clip]?.[DEEP_VARIANT] !== undefined;
 }
 
 /**
- * The posture variant he asks for on this clip (resolvePairing then applies the exclusions); null = no variants.
- * Upright: v5 where the clip has it and `upright` allows it (background men), else the least-bent ranked variant;
- * shallow: the middle rank; deep: the most-bent rank.
+ * The posture variant he asks for on this clip (the clip he plays: clipPairing.ts resolvePosturePairing resolves the
+ * played clip first, then asks this, then applies the exclusions); null = no variants.
+ * Upright: v5 where the clip has it and `background` allows it (background men), else the least-bent ranked variant;
+ * shallow: the middle rank; deep: v6 where the clip has it and `background` allows it, else the most-bent rank.
+ * `table` (tests): a posture table in place of assets/char/char.worker.posture.json.
  */
-export function postureVariant(workerId: string, bodyId: string, clip: string, dept: Department, upright = false): string | null {
-  const r = rankedVariants(bodyId, clip);
+export function postureVariant(workerId: string, bodyId: string, clip: string, dept: Department, background = false, table: PostureTable = POSTURE): string | null {
+  const r = rankedVariants(bodyId, clip, table);
   if (!r) return null;
   const c = postureClass(workerId, dept);
-  if (c === "upright" && upright && hasUpright(bodyId, clip)) return UPRIGHT_VARIANT;
+  if (c === "upright" && background && hasUpright(bodyId, clip, table)) return UPRIGHT_VARIANT;
+  if (c === "deep" && background && hasDeep(bodyId, clip, table)) return DEEP_VARIANT;
   const k = c === "upright" ? 0 : c === "shallow" ? 1 : 2;
   return r[Math.min(k, r.length - 1)];
 }

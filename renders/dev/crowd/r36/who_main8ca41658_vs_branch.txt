@@ -1,0 +1,56 @@
+== R001_A_t1800.who.json: 55 men main, 55 branch; 0 who faults; 3 clip changes; appearance {"outfit":36,"skin colour":55,"pieces":34,"moustache":6,"garment colour (same pieces)":18,"clip->v5":1,"clip->v6":2}
+   bg.man.north_bench.11 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.machines.12 (b1): work.generic.h35.v2 -> work.generic.h35.v6
+   bg.man.far_machines.24 (b5): work.generic.h35.v2 -> work.generic.h35.v6
+== R002_B_t1800.who.json: 44 men main, 44 branch; 0 who faults; 5 clip changes; appearance {"skin colour":44,"outfit":8,"garment colour (same pieces)":28,"moustache":4,"pieces":8,"clip other":3,"clip->v5":1,"clip->v6":1}
+   bg.man.far_piston_bench_north.01 (b3): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.05 (b3): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.03 (b3): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   w13 (b1): fasten.wrench.h35 -> fasten.wrench.h35.v2
+   bg.man.machines.12 (b1): work.generic.h35.v2 -> work.generic.h35.v6
+== R003_B_t1800.who.json: 36 men main, 36 branch; 0 who faults; 6 clip changes; appearance {"skin colour":36,"garment colour (same pieces)":20,"outfit":10,"moustache":7,"pieces":12,"clip->v6":3,"clip->v5":3}
+   bg.man.north_bench.05 (b2 near): place.small_part.h35 -> place.small_part.h35.v6
+   bg.man.north_bench.03 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.02 (b2): fasten.wrench.h35 -> fasten.wrench.h35.v6
+   bg.man.north_bench.04 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.01 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.far_machines.08 (b2): work.generic.h35 -> work.generic.h35.v6
+== R004_B_t1800.who.json: 54 men main, 54 branch; 0 who faults; 12 clip changes; appearance {"skin colour":54,"garment colour (same pieces)":28,"clip other":5,"clip->v5":5,"outfit":10,"pieces":17,"moustache":12,"clip->v6":2}
+   w13 (b1 near): fasten.wrench.h35 -> fasten.wrench.h35.v2
+   bg.man.far_piston_bench_north.03 (b3 near): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   bg.man.far_piston_bench_north.05 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.01 (b3): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.north_bench.03 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.02 (b2): fasten.wrench.h35 -> fasten.wrench.h35.v6
+   bg.man.north_bench.05 (b2): place.small_part.h35 -> place.small_part.h35.v6
+   bg.man.motor_bench.02 (b1): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.04 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.01 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.motor_bench.01 (b1): fasten.wrench.h35 -> fasten.wrench.h35.v2
+   bg.man.motor_bench.03 (b1): fasten.wrench.h35 -> fasten.wrench.h35.v2
+== R108_A_t1800.who.json: 53 men main, 53 branch; 0 who faults; 5 clip changes; appearance {"outfit":31,"skin colour":53,"pieces":30,"garment colour (same pieces)":19,"moustache":5,"clip->v5":3,"clip->v6":2}
+   bg.man.far_piston_bench_north_old.01 (b3 near): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   bg.man.far_piston_bench_north_old.05 (b3 near): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   bg.man.north_bench.11 (b2 near): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.machines.12 (b1): work.generic.h35.v2 -> work.generic.h35.v6
+   bg.man.far_machines.24 (b5): work.generic.h35.v2 -> work.generic.h35.v6
+== R110_B_t1800.who.json: 40 men main, 40 branch; 0 who faults; 4 clip changes; appearance {"skin colour":40,"garment colour (same pieces)":22,"moustache":5,"pieces":9,"clip other":3,"outfit":4,"clip->v5":1}
+   bg.man.far_piston_bench_north.01 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.05 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.03 (b3): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   w13 (b1): fasten.wrench.h35 -> fasten.wrench.h35.v2
+== R111_B_t1800.who.json: 35 men main, 35 branch; 0 who faults; 5 clip changes; appearance {"moustache":2,"skin colour":35,"pieces":7,"clip other":3,"garment colour (same pieces)":20,"outfit":5,"clip->v5":1,"clip->v6":1}
+   bg.man.far_piston_bench_north.05 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.01 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.03 (b3 near): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   w13 (b1 near): fasten.wrench.h35 -> fasten.wrench.h35.v2
+   bg.man.machines.12 (b1): work.generic.h35.v2 -> work.generic.h35.v6
+== R112_B_t1800.who.json: 39 men main, 39 branch; 0 who faults; 7 clip changes; appearance {"moustache":3,"skin colour":39,"pieces":11,"clip other":3,"garment colour (same pieces)":18,"outfit":8,"clip->v5":2,"clip->v6":2}
+   bg.man.far_piston_bench_north.05 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.01 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35
+   bg.man.far_piston_bench_north.03 (b3 near): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   w13 (b1 near): fasten.wrench.h35 -> fasten.wrench.h35.v2
+   bg.man.north_bench.11 (b2 near): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.machines.12 (b1): work.generic.h35.v2 -> work.generic.h35.v6
+   bg.man.far_machines.24 (b5): work.generic.h35.v2 -> work.generic.h35.v6
+== totals (man-views): {"outfit":112,"skin colour":356,"pieces":128,"moustache":44,"garment colour (same pieces)":173,"clip->v5":17,"clip->v6":13,"clip other":17}

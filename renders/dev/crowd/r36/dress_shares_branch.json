@@ -1,0 +1,144 @@
+{
+ "A": {
+  "men": 144,
+  "sim": 29,
+  "background": 115,
+  "categoriesPct": {
+   "shirtSleeves": 56.9,
+   "apronLong": 25.7,
+   "darkTop": 31.3,
+   "waistcoat": 6.9,
+   "other": 4.9
+  },
+  "categories": {
+   "shirtSleeves": 82,
+   "apronLong": 37,
+   "darkTop": 45,
+   "waistcoat": 10,
+   "other": 7
+  },
+  "outfits": {
+   "shirt_apron": 33,
+   "shirt_braces": 45,
+   "waistcoat_rolled": 9,
+   "jacket": 42,
+   "stripe_rolled": 3,
+   "jacket_apron": 3,
+   "overalls": 7,
+   "waistcoat_apron": 1,
+   "stripe_bib_apron": 1
+  },
+  "headwear": {
+   "cap_flat": 71,
+   "none": 50,
+   "cap_flat_low": 7,
+   "hat_bowler": 13,
+   "cap_knit": 1,
+   "cap_flat_back": 2
+  },
+  "more": {
+   "n": 144,
+   "shares": {
+    "skin3": 0.313,
+    "apronLong": 0.257,
+    "apronLong.light": 0.703,
+    "skin1": 0.215,
+    "skin4": 0.222,
+    "moustache": 0.361,
+    "skin2": 0.229,
+    "skin5": 0.021,
+    "apronWaist": 0.028,
+    "apronLong.dark": 0.297
+   },
+   "rolledOfShirtSleeved": 0.192
+  }
+ },
+ "A.pop": {
+  "n": 20000,
+  "shares": {
+   "moustache": 0.296,
+   "skin1": 0.201,
+   "skin3": 0.271,
+   "skin4": 0.204,
+   "apronLong": 0.322,
+   "apronLong.light": 0.676,
+   "skin2": 0.273,
+   "apronWaist": 0.032,
+   "apronLong.dark": 0.314,
+   "skin5": 0.051,
+   "apronLong.mid": 0.01
+  },
+  "rolledOfShirtSleeved": 0.231
+ },
+ "B": {
+  "men": 118,
+  "sim": 14,
+  "background": 104,
+  "categoriesPct": {
+   "shirtSleeves": 60.2,
+   "apronLong": 30.5,
+   "darkTop": 24.6,
+   "waistcoat": 10.2,
+   "other": 5.1
+  },
+  "categories": {
+   "shirtSleeves": 71,
+   "apronLong": 36,
+   "darkTop": 29,
+   "waistcoat": 12,
+   "other": 6
+  },
+  "outfits": {
+   "shirt_apron": 32,
+   "shirt_braces": 35,
+   "waistcoat_rolled": 11,
+   "jacket": 28,
+   "stripe_rolled": 3,
+   "overalls": 6,
+   "waistcoat_apron": 1,
+   "jacket_apron": 1,
+   "stripe_bib_apron": 1
+  },
+  "headwear": {
+   "cap_flat": 63,
+   "none": 40,
+   "cap_flat_low": 4,
+   "hat_bowler": 8,
+   "cap_flat_back": 3
+  },
+  "more": {
+   "n": 118,
+   "shares": {
+    "skin3": 0.322,
+    "apronLong": 0.305,
+    "apronLong.light": 0.667,
+    "skin1": 0.203,
+    "skin4": 0.212,
+    "moustache": 0.398,
+    "skin2": 0.237,
+    "apronLong.dark": 0.333,
+    "skin5": 0.025,
+    "apronWaist": 0.017
+   },
+   "rolledOfShirtSleeved": 0.202
+  }
+ },
+ "B.pop": {
+  "n": 20000,
+  "shares": {
+   "skin2": 0.27,
+   "skin4": 0.209,
+   "apronLong": 0.321,
+   "apronLong.light": 0.674,
+   "moustache": 0.296,
+   "skin1": 0.205,
+   "apronLong.dark": 0.315,
+   "skin3": 0.263,
+   "skin5": 0.048,
+   "apronLong.mid": 0.011,
+   "apronWaist": 0.031,
+   "skin6": 0.005
+  },
+  "rolledOfShirtSleeved": 0.234
+ }
+}

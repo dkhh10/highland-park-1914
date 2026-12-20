@@ -81,7 +81,7 @@
  "outfits": [
   {
    "id": "shirt_apron",
-   "weight": 0.1,
+   "weight": 0.28,
    "pieces": [
     "shirt_rolled",
     "trousers",
@@ -94,7 +94,7 @@
   },
   {
    "id": "waistcoat_apron",
-   "weight": 0.06,
+   "weight": 0.01,
    "pieces": [
     "shirt_long",
     "trousers",
@@ -107,7 +107,7 @@
   },
   {
    "id": "stripe_bib_apron",
-   "weight": 0.03,
+   "weight": 0.02,
    "pieces": [
     "shirt_long",
     "trousers",
@@ -142,7 +142,7 @@
   },
   {
    "id": "jacket_apron",
-   "weight": 0.04,
+   "weight": 0.02,
    "pieces": [
     "jacket",
     "trousers",
@@ -154,7 +154,7 @@
   },
   {
    "id": "stripe_rolled",
-   "weight": 0.03,
+   "weight": 0.02,
    "pieces": [
     "shirt_rolled",
     "trousers",
@@ -167,7 +167,7 @@
   },
   {
    "id": "waistcoat_rolled",
-   "weight": 0.16,
+   "weight": 0.07,
    "pieces": [
     "shirt_rolled",
     "trousers",
@@ -192,26 +192,26 @@
  ],
  "outfitWeightsByState": {
   "A": {
-   "jacket": 0.59,
-   "waistcoat_apron": 0.13,
-   "jacket_apron": 0.08,
-   "stripe_bib_apron": 0.08,
-   "waistcoat_rolled": 0.04,
-   "shirt_braces": 0.02,
-   "shirt_apron": 0.02,
+   "shirt_braces": 0.26,
+   "shirt_apron": 0.28,
+   "stripe_bib_apron": 0.02,
    "stripe_rolled": 0.02,
-   "overalls": 0.02
+   "jacket": 0.26,
+   "jacket_apron": 0.02,
+   "waistcoat_rolled": 0.07,
+   "waistcoat_apron": 0.01,
+   "overalls": 0.06
   },
   "B": {
-   "shirt_braces": 0.27,
-   "shirt_apron": 0.22,
-   "jacket": 0.3,
-   "jacket_apron": 0.04,
-   "waistcoat_rolled": 0.04,
-   "waistcoat_apron": 0.03,
-   "stripe_bib_apron": 0.03,
+   "shirt_braces": 0.26,
+   "shirt_apron": 0.28,
+   "stripe_bib_apron": 0.02,
    "stripe_rolled": 0.02,
-   "overalls": 0.05
+   "jacket": 0.26,
+   "jacket_apron": 0.02,
+   "waistcoat_rolled": 0.07,
+   "waistcoat_apron": 0.01,
+   "overalls": 0.06
   }
  },
  "headwear": [
@@ -258,6 +258,24 @@
    "none": 0.35
   }
  },
+ "skinWeightsByState": {
+  "A": [
+   0.2036,
+   0.2714,
+   0.2714,
+   0.2036,
+   0.05,
+   0.0
+  ],
+  "B": [
+   0.2025,
+   0.27,
+   0.27,
+   0.2025,
+   0.05,
+   0.005
+  ]
+ },
  "sleevesDown": {
   "p": 0.83,
   "outfits": [
@@ -271,7 +289,7 @@
    "shirt_long"
   ]
  },
- "moustacheProbability": 0.45,
+ "moustacheProbability": 0.3,
  "faces": [
   [
    0,
@@ -319,28 +337,28 @@
  "palettes": {
   "skin": [
    [
-    "#c4a295",
-    3
+    "#c09581",
+    0.2025
    ],
    [
-    "#bb9887",
-    4
+    "#bd907d",
+    0.27
    ],
    [
-    "#ad8b79",
-    4
+    "#b88b77",
+    0.27
    ],
    [
-    "#9a7a67",
-    3
+    "#b2836f",
+    0.2025
    ],
    [
-    "#7e6145",
-    1.2
+    "#a7755d",
+    0.05
    ],
    [
-    "#5a4537",
-    0.6
+    "#8e5744",
+    0.005
    ]
   ],
   "hair": [
@@ -510,23 +528,27 @@
   "apron": [
    [
     "#bab4a6",
-    3
+    1.65
    ],
    [
     "#b0a895",
-    3
+    1.65
    ],
    [
     "#a0987f",
-    2.5
-   ],
-   [
-    "#8a826f",
     1.5
    ],
    [
+    "#8a826f",
+    0.9
+   ],
+   [
     "#c9c6bc",
-    2
+    1.1
+   ],
+   [
+    "#3e3630",
+    1.2
    ]
   ],
   "cap": [
@@ -577,6 +599,7 @@
   "pieces = body, face_detail, outfit.pieces (after the sleeves rule), headwear (unless none), moustache (if u < p)",
   "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
   "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
+  "skin weights (crowd r36): skinWeightsByState[state] (one weight per palettes.skin entry, in order) when the plant state is known, else skinWeightsByState.B; entries of weight 0 are left out before the pick",
   "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",
   "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)",
   "stripe fallback: when outfit.shirt == 'stripe' and no entry of shirtStripe passes the shirt filter, the palette is palettes[shirtSkin.stripeFallback] (then filtered the same way)"

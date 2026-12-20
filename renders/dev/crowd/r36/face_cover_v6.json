@@ -1,0 +1,92 @@
+{
+ "box": 0.15,
+ "fps": 10,
+ "face": "head + (0, -0.09, 0.02) head frame",
+ "rows": {
+  "b1": {
+   "place.small_part.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b2": {
+   "place.small_part.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b3": {
+   "place.small_part.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b4": {
+   "place.small_part.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b5": {
+   "place.small_part.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.wrench.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "work.generic.h35.v6": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  }
+ }
+}

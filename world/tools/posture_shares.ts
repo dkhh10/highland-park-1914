@@ -6,17 +6,17 @@
 //   npx tsx world/tools/posture_shares.ts --layer [A|B]                         every background man of the layer
 //
 // A man's trunk lean is the mean lean of the clip he plays (assets/char/char.worker.posture.json, measured on the
-// shipped bone textures by world/tools/posture_lean.ts). A clip name ending in .v0-.v5 is that variant of its base
+// shipped bone textures by world/tools/posture_lean.ts). A clip name ending in .v0-.v6 is that variant of its base
 // clip; an unsuffixed at-line clip is his body's own variant (char.worker.anim.json bodies.<b>.postureVariant). Clips
 // without a lean row (idle, walk, carry) count as upright, as the count does for walking and carrying men. Men seen in
 // several views are counted once (by id, the first record). --layer resolves each background man's variant as the
-// runtime does (crowdPosture.ts postureVariant with the upright variant, clipPairing.ts resolvePairing), without a
-// browser. Prints the shares per department and overall, and the target shares of D196.
+// runtime does (crowd r36: clipPairing.ts resolvePosturePairing, the played clip first, then crowdPosture.ts
+// postureVariant on that clip with the upright and deep variants), without a browser. Prints the shares per department and overall, and the target shares of D196.
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { departmentOf, postureVariant, POSTURE_BY_DEPARTMENT, type Department } from "../src/crowdPosture";
-import { resolvePairing, type ClipExclusions, type PairingCatalogue } from "../src/clipPairing";
+import { resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "../src/clipPairing";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const json = (p: string) => JSON.parse(readFileSync(resolve(REPO, p), "utf8"));
@@ -70,8 +70,7 @@ if (isMain) {
     const bg = json("world/layout/background_se.json") as { men: { id: string; body: string; clip: string; state: string }[] };
     for (const m of bg.men) {
       if (m.state !== "AB" && m.state !== st) continue;
-      const want = postureVariant(m.id, m.body, m.clip, departmentOf(m.id), true) ?? "v0";
-      const pr = resolvePairing(EXCL, ANIM as unknown as PairingCatalogue, m.body, m.clip, want, true);
+      const pr = resolvePosturePairing(EXCL, ANIM as unknown as PairingCatalogue, m.body, m.clip, (c) => postureVariant(m.id, m.body, c, departmentOf(m.id), true) ?? "v0", true);
       men.push({ id: m.id, body: m.body, clip: pr.clip, dept: departmentOf(m.id), bg: true });
     }
     console.log(`background layer, state ${st}: ${men.length} men`);
