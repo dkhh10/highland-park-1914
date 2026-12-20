@@ -2076,10 +2076,18 @@ downloads D1–D7 (check 4 needs 20 reference photos, has 8); "push".
 The machine overloaded at 21:00 (load 84, 12 GB swap). The lead serialises
 all GPU, Blender and browser work, one job at a time, in this order:
 
-1. **ceiling-pt:** Cycles PT of the 8 views (running; the rest of the
-   views are capped at 4 threads). Then a critic scores the PT and RT
-   renders.
-2. **crowd-r37:** the worker build (about 36 min, 1 Blender), its checks,
+1. **ceiling-pt:** done (branch `ceiling-pt`, 63d4f8de, not merged). All
+   8 views were rendered in Cycles, GPU only with 4 threads, at 646–1759 s
+   per view. Four views peaked 0.04–1.06 GB over the 6 GB cap (R002 7.06 GB).
+   The peak builds up inside one Blender process. Pairs are in that
+   worktree under `renders/dev/ceiling/pairs/`. R110 (lower left, about
+   13 %) and R112 (left edge, about 4 %) are not clean comparisons: the
+   static scene differs there. Note: `light_pass.setup_cycles` turns on the
+   CPU device as well as the GPU, so a caller gets about 600 % CPU unless it
+   overrides this. An independent critic is now scoring the plates blind
+   (X/Y; the key is in the lead's scratchpad) into `docs/qa/ceiling_test.md`.
+   That score decides renderer vs assets (D208).
+2. **crowd-r37 (holds the LOCK since 00:33):** the worker build (about 36 min, 1 Blender), its checks,
    plates and who-check. The posture quota fix is runtime-only. The
    strap, collar and cuff fixes are coded but not built.
 3. **mat-scanned:** branch plates, pairs, check:ui, and the screen share
