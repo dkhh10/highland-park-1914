@@ -1,6 +1,8 @@
 // crowd r32 (d): outfit distribution over every man of the magneto shop per plant state: the magneto line's simulated
 // workers at t (seed 1, as the scored renders) plus the background men of that state. Categories as the plate counts of
 // docs/research/flash_practice_r18.md section 3 (W1, W1b).
+// crowd r36 (D203): also apron kind and printed tone (light / mid / dark of the APRON palette), moustache, skin tone, and
+// rolled sleeves among the shirt-sleeved men (no jacket); "pop" repeats the shares over 20,000 synthetic ids per state.
 //   npx tsx world/tools/dress_shares.ts [variants.json] [--t 1800]
 import { readFileSync } from "node:fs";
 import { loadScenarioFiles } from "../../sim/node/files";
@@ -24,6 +26,25 @@ const CAT: Record<string, string[]> = {
   jacket: ["darkTop"],
   jacket_apron: ["darkTop"],
 };
+const APRON_TONE: Record<string, string> = { "#bab4a6": "light", "#b0a895": "light", "#c9c6bc": "light", "#a0987f": "mid", "#8a826f": "mid", "#3e3630": "dark" };
+const SKIN = (V.palettes.skin as [string, number][]).map(([c]) => c);
+function more(ids: string[], st: string) {
+  const n = ids.length;
+  const c: Record<string, number> = {};
+  const inc = (k: string) => { c[k] = (c[k] ?? 0) + 1; };
+  let shirtSleeved = 0, rolled = 0, longN = 0;
+  for (const id of ids) {
+    const l = decodeWorker(id, V, st);
+    if (l.moustache) inc("moustache");
+    inc(`skin${SKIN.indexOf(l.colours.skin_head) + 1}`);
+    if (l.pieces.includes("apron_long")) { inc("apronLong"); longN++; inc(`apronLong.${APRON_TONE[l.colours.apron] ?? "?"}`); }
+    if (l.pieces.includes("apron_half")) inc("apronWaist");
+    if (!["jacket", "jacket_apron"].includes(l.outfit)) { shirtSleeved++; if (l.colours.forearm_lower === l.colours.skin_head) rolled++; }
+  }
+  const sh: Record<string, number> = {};
+  for (const [k, v] of Object.entries(c)) sh[k] = +(k.startsWith("apronLong.") ? v / Math.max(1, longN) : v / n).toFixed(3);
+  return { n, shares: sh, rolledOfShirtSleeved: +(rolled / Math.max(1, shirtSleeved)).toFixed(3) };
+}
 const out: Record<string, unknown> = {};
 for (const st of ["A", "B"]) {
   const f = loadScenarioFiles(`magneto_${st}`);
@@ -44,6 +65,7 @@ for (const st of ["A", "B"]) {
   }
   const n = ids.length;
   const pct = (x: number) => +(100 * x / n).toFixed(1);
-  out[st] = { men: n, sim: simIds.length, background: bgIds.length, categoriesPct: Object.fromEntries(Object.entries(cats).map(([k, v]) => [k, pct(v)])), categories: cats, outfits, headwear: heads };
+  out[st] = { men: n, sim: simIds.length, background: bgIds.length, categoriesPct: Object.fromEntries(Object.entries(cats).map(([k, v]) => [k, pct(v)])), categories: cats, outfits, headwear: heads, more: more(ids, st) };
+  out[`${st}.pop`] = more(Array.from({ length: 20000 }, (_, i) => `pop.${st}.w${i}`), st);
 }
 console.log(JSON.stringify(out, null, 1));

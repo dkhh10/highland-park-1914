@@ -14,6 +14,9 @@ export interface VariantTables {
   headwear: Weighted[];
   /** crowd r07: headwear weights per plant state (plate counts, estimates); absent kind = weight 0 */
   headwearByState?: Record<string, Record<string, number>>;
+  /** crowd r36 (D203 ruling 5): skin weights per plant state, one per palettes.skin entry in order; no state = B; a weight
+   *  of 0 is left out of the pick (char_style.skin_weights) */
+  skinWeightsByState?: Record<string, number[]>;
   /** crowd r34 follow-up (D196 ruling 3): sleeves down for a share of the shirt-sleeved men (char_style.SLEEVES_DOWN) */
   sleevesDown?: { p: number; outfits: string[]; swap: [string, string] };
   moustacheProbability: number;
@@ -113,7 +116,7 @@ function hairPalette(hair: Weighted[], skin: string, head: string, rule?: { minR
   return contrastPalette(hair, skin, rule.minRatio, rule.plateWeights);
 }
 
-/** Appearance of a worker; `state` (plant state A or B) selects the per-state outfit and headwear weights. */
+/** Appearance of a worker; `state` (plant state A or B) selects the per-state outfit, headwear and skin weights. */
 export function decodeWorker(workerId: string, t: VariantTables, state?: string): WorkerLook {
   const h0 = fnv1a32(workerId);
   const unit = (field: string): number => {
@@ -132,7 +135,8 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   const opieces = down ? o.pieces.map((p) => (p === sd!.swap[0] ? sd!.swap[1] : p)) : o.pieces;
   const hw = state ? t.headwearByState?.[state] : undefined;
   const head = pick(unit("headwear"), t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted));
-  const skin = pick(unit("skin"), P.skin);
+  const skw = t.skinWeightsByState?.[state ?? "B"] ?? t.skinWeightsByState?.B;
+  const skin = pick(unit("skin"), skw ? P.skin.map(([c], i) => [c, skw[i] ?? 0] as Weighted).filter(([, w]) => w > 0) : P.skin);
   const hair = pick(unit("hair"), hairPalette(P.hair, skin, head, t.bareHeadHair));
   let shirtPal = o.shirt === "stripe" ? P.shirtStripe : P.shirtLight;
   // crowd r11: a striped shirt whose stripe grounds all print within shirtSkin.minRatio of the skin takes its

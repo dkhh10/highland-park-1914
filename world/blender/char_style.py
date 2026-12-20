@@ -14,32 +14,42 @@ of the period and are marked as such in the manifest.
 
 REGIONS_N = 16
 
-SKIN = [  # estimate: range for a largely European-born workforce; darkest tones rare
-    # 2026-12-10: redder and darker (frontend measurement: under the photo1914 orthochromatic
-    # weights 0.06 R + 0.42 G + 0.52 B the lightest skin printed at 0.41, as grey as the light
-    # shirts; orthochromatic plates darken skin). Now 0.33 at most, shirts 0.50 to 0.54.
-    # 2026-12-10 crowd pass 7: the same print greys (0.30-0.33 under the orthochromatic weights) with
-    # less chroma: the renders read salmon and orange beside the photographs' weathered faces
-    # 2026-12-11 light pass 9 (D038 item 3, D039 item 5): blue lowered. Skin reflects little blue and
-    # much red; the old tones had blue/red 0.41 (lightest) and printed as light as a mid shirt
-    # under any blue-weighted plate response. Now blue/red about 0.37 (lightest) falling to 0.2-0.28
-    # for darker tones, photopic luminance kept near the old values (0.34 to 0.06 linear).
-    # ESTIMATE: the shape (low blue, high red) is general knowledge of skin colour; no source in
-    # docs/sources.md gives the numbers (S162 is a citation only, contents unverified).
-    # Before: ("#d2a58c", 3), ("#c99a80", 4), ("#bb8c72", 4), ("#a57a60", 3), ("#86603f", 1.2), ("#5e4130", 0.6)
-    # 2026-12-12 light pass 10 (D043 item 3): refitted with plate FACES as the target under the
-    # sourced response (S161, 40:1:0 blue:green:red), shirts held. Linear blue x 1.5 and green
-    # x 1.5^0.5 (red kept), on the shared flash geometry (tools/flash_fit.ts, surfaces in
-    # world/lighting/flash_fit_surfaces.json). Faces log2 render/plate at pan side 0 (x1 -> x1.5),
-    # then at the chosen side -0.6 (x1.5 -> x2): R001 near +0.06 -> +0.21 | +0.23 -> +0.29, R001
-    # mid -1.73 -> -1.27 | -1.24 -> -0.94, R108 near -0.86 -> -0.51 | -0.54 -> -0.31, R108 second
-    # -1.45 -> -1.16 | -1.19 -> -0.97; hands R001 -0.21 -> +0.28 | +0.40 -> +0.65, R108 -0.36 ->
-    # -0.03 | -0.05 -> +0.14. At side -0.6, x1.5 has the least rms over the fitted faces and hands
-    # together (0.36 against 0.41 at x2); x2 also gives blue/red 0.73 for the lightest tone, outside what is plausible
-    # for light skin. ESTIMATE: the bound (blue/red about 0.5 to 0.55 for light skin) is general
-    # knowledge, not a ledger number; no figure here is taken from S162 (contents not read).
-    # Before (pass 9): ("#c4947c", 3), ("#bb8b70", 4), ("#ad7f64", 4), ("#9a6f55", 3), ("#7e5838", 1.2), ("#5a3e2c", 0.6)
-    ("#c4a295", 3), ("#bb9887", 4), ("#ad8b79", 4), ("#9a7a67", 3), ("#7e6145", 1.2), ("#5a4537", 0.6)]
+# Crowd r36 (D203 rulings 5 and 6). Colours: the light-pass-10 fit to the R001/R108 face greys is dropped (a D082 leak:
+# the scored plates as input). Each tone is now the face albedo derived from measured skin reflectance:
+# world/tools/skin_palette.py (S326 NIST forearm spectra, 100 subjects: percentiles and the 649-nm groups; the S327
+# forehead / inner-arm ratio per channel as the face factor; the specular part of both instruments taken off, 0.028;
+# CIE 1931 fit under 6504 K to linear sRGB, white = 1). Tones in order: S326 90th percentile, light group mean, median,
+# medium group mean, 10th percentile, dark group mean. The 499-649 nm shape between measured points (haemoglobin band)
+# is an estimate; the derivation, its checks and the S326/S327 level conflict are in docs/research/crowd_r36.md.
+# Confidence low-medium (forearm data on modern subjects; face factor from one S327 group).
+# Was (light pass 10, fitted to R001/R108 face greys): #c4a295, #bb9887, #ad8b79, #9a7a67, #7e6145, #5a4537.
+# Weights per plant state (D203 ruling 5; docs/research/crowd_weights_resource.md section 5; S163, S165, S372, S374),
+# low confidence, a workforce-record estimate, not a count of faces:
+#   State A (Sept 1913): the darkest tone 0 (Ford's first African-American employee is recorded as hired in
+#     February 1914, S372); State B (Apr 1914): the darkest tone 0.005 (fifty by 1916, S165);
+#   tone 5 0.05 in both states (the darkest olive and weathered faces; ESTIMATE, nationality gives no skin tone);
+#   tones 1-4 share the rest 3 : 4 : 4 : 3 (about 20 / 27 / 27 / 20 %).
+# A tone of weight 0 is left out of the pick (skin_weights). The pooled weights (no state) are State B's.
+SKIN_TONES = ["#c09581", "#bd907d", "#b88b77", "#b2836f", "#a7755d", "#8e5744"]
+
+
+def _skin_shares(t5, t6):
+    rest = 1.0 - t5 - t6
+    return [round(rest * k / 14.0, 4) for k in (3, 4, 4, 3)] + [t5, t6]
+
+
+SKIN_WEIGHTS_BY_STATE = {"A": _skin_shares(0.05, 0.0), "B": _skin_shares(0.05, 0.005)}
+SKIN_SOURCE = {"A": "estimate: workforce record (S163, S372: no African-American employee before Feb 1914), D203 ruling 5",
+               "B": "estimate: workforce record (S163, S165: fifty African-American workers by 1916), D203 ruling 5"}
+SKIN = list(zip(SKIN_TONES, SKIN_WEIGHTS_BY_STATE["B"]))
+
+
+def skin_weights(state=None):
+    """(tone, weight) of the state's skin weights (pooled = State B), zero weights left out of the pick."""
+    ws = SKIN_WEIGHTS_BY_STATE.get(state, SKIN_WEIGHTS_BY_STATE["B"])
+    return [(c, w) for c, w in zip(SKIN_TONES, ws) if w > 0]
+
+
 HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
 # Crowd r09 (QA round 09, R112: "a bald, featureless pale head that reads as a mannequin"). The hair is a
 # painted region of the scalp (no cards, no texture), so it reads as hair only by its tone against the skin.
@@ -135,7 +145,7 @@ def hair_palette(skin, head):
 # grey-white, faded chambray, dingy cream, grey work shirt, blue-grey chambray, dark grey flannel.
 # The per-vertex soiling (char_mh_build._wear) darkens cuffs, collar and front on top.
 # crowd pass 8 (owner: "the shipped palette is far too white"): the work-shirt palette from a count
-# of the magneto plates (PLATE_COUNT below). Where a shirt is the outer layer it prints dark in about
+# of the magneto plates (PLATE_COUNT, retired by D203; re-checked on the non-scored count by crowd r34 below). Where a shirt is the outer layer it prints dark in about
 # a third, mid in two fifths and light in a quarter of the men; near white is the exception.
 # Orthochromatic plates see blue and green, not red: a light-printing shirt may be a mid blue
 # chambray, a dark-printing one a brown or red-brown check as well as navy or black. The albedos are
@@ -189,12 +199,22 @@ DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 # browns are as likely as dark greys (pass 8: two brown entries added)
 JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1), ("#4f3f30", 1.5), ("#3d3229", 1)]
 WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1), ("#3f3226", 1)]
-# aprons are the near-white garment of the plates (R001, R002, R003), worn by about a quarter of
-# the men (PLATE_COUNT); canvas soiled at the front (the vertex and atlas soil darken them further)
+# canvas aprons, soiled at the front (the vertex and atlas soil darken them further)
 # crowd r12: + washed canvas #c9c6bc (plate 0.504, luminance 0.564, under the runtime clamp 0.57), so an apron
 # can print clear of the light and mid skins under COVER_SKIN (none of the four entries before reached 1.8
 # above the three lightest skins). Estimate.
-APRON = [("#bab4a6", 3), ("#b0a895", 3), ("#a0987f", 2.5), ("#8a826f", 1.5), ("#c9c6bc", 2)]
+# Crowd r36 (D203 ruling 9; docs/research/crowd_weights_resource.md section 2.1, S001 non-scored count, 107 men whose apron
+# status reads: long light 15, long mid 8, long dark 11, waist 3): a dark long apron (leather or dark duck; ESTIMATE of the
+# colour: brown prints dark on an orthochromatic plate, the count gives only the printed tone) appended, and the tone groups
+# weighted to the count's long aprons: light 15/34, mid 8/34, dark 11/34 (within each group the earlier relative weights
+# kept). The skin rule (COVER_SKIN) takes the two mid canvases off nearly every skin (they print within 1.0-1.9x of the
+# skins of SKIN_TONES), so the realised mid share is about 0.01 and the count's mid class goes to light; the dark weight is
+# then set on the realised share of 20,000 State B ids (never a man or a view): 3.2 gave dark 0.54 of long aprons, 1.2
+# gives 0.32 (light 0.67, mid 0.01). The waist aprons (0.03 of men) draw from the same palette. Was: light 3, 3, 2; mid
+# 2.5, 1.5 (crowd pass 8, "about a quarter of the men", PLATE_COUNT: a scored-plate count, retired by D203). Low-medium
+# confidence (n = 34).
+APRON = [("#bab4a6", 1.65), ("#b0a895", 1.65), ("#a0987f", 1.5), ("#8a826f", 0.9), ("#c9c6bc", 1.1),     # light, mid
+         ("#3e3630", 1.2)]                                                                               # crowd r36: dark
 CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
 KNIT = [("#2e2b28", 2), ("#45403a", 1)]
 BOWLER = [("#1c1b1a", 1)]
@@ -204,94 +224,61 @@ EYES = "#968b7e"   # crowd r11 (QA round 10 R001/W05: "hard white eye shapes"): 
 OUTFITS = [
     # id, weight, pieces (each garment its own mesh, char_garments.py, 2026-12-10), region colour
     # sources, rolled sleeves (rolled == the outfit wears shirt_rolled, whose forearms are skin)
-    # weights (crowd pass 8) from PLATE_COUNT: outer layer jacket 30 %, waistcoat 22 %, shirt 40 %,
-    # overalls 6 %; an apron on about a quarter of the men (was 59 % of the weight)
+    # crowd r36 (D203 rulings 1 and 3): the pooled weights (no state known) are the State B shares of
+    # OUTFIT_WEIGHTS_BY_STATE (S001 non-scored count). Was crowd pass 8 (PLATE_COUNT, scored plates, retired).
     # crowd r13 (D072 item 6: a light shirt with no waistcoat or jacket read as a bare back at R112 and
     # R003): every shirt-sleeved man without waistcoat, jacket or overalls wears braces (the period norm
     # for trousers of 1913/14, as shirt_braces); under a bib apron they show on the back and shoulders
-    dict(id="shirt_apron", weight=0.10, pieces=["shirt_rolled", "trousers", "apron_long", "braces"], shirt="light",
+    dict(id="shirt_apron", weight=0.28, pieces=["shirt_rolled", "trousers", "apron_long", "braces"], shirt="light",
          rolled=True, note="R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers, braces"),
-    dict(id="waistcoat_apron", weight=0.06, pieces=["shirt_long", "trousers", "waistcoat", "apron_half"],
+    dict(id="waistcoat_apron", weight=0.01, pieces=["shirt_long", "trousers", "waistcoat", "apron_half"],
          shirt="light", rolled=False,
          note="R001 centre: dark waistcoat over a light long-sleeved shirt, waist apron"),
-    dict(id="stripe_bib_apron", weight=0.03, pieces=["shirt_long", "trousers", "apron_long", "braces"], shirt="stripe",
+    dict(id="stripe_bib_apron", weight=0.02, pieces=["shirt_long", "trousers", "apron_long", "braces"], shirt="stripe",
          rolled=False, note="R001 foreground: striped shirt, white bib apron, braces"),
     dict(id="overalls", weight=0.06, pieces=["shirt_rolled", "overalls"], shirt="light", rolled=True,
          note="R053: bib overalls over a light shirt"),
     dict(id="jacket", weight=0.26, pieces=["jacket", "trousers"], shirt="jacket", rolled=False,
          note="R001 left and far right, R108 every man: dark work jacket"),
-    dict(id="jacket_apron", weight=0.04, pieces=["jacket", "trousers", "apron_half"], shirt="jacket", rolled=False,
+    dict(id="jacket_apron", weight=0.02, pieces=["jacket", "trousers", "apron_half"], shirt="jacket", rolled=False,
          note="R108, R001 background: dark jacket with a waist apron over it"),
     # bib apron since 2026-12-10 (was a waist apron): the waist apron is now one mesh worn over
     # a waistcoat or a jacket, and it would stand 4 cm off a bare shirt
-    dict(id="stripe_rolled", weight=0.03, pieces=["shirt_rolled", "trousers", "apron_long", "braces"], shirt="stripe",
+    dict(id="stripe_rolled", weight=0.02, pieces=["shirt_rolled", "trousers", "apron_long", "braces"], shirt="stripe",
          rolled=True, note="R001 foreground: striped shirt, sleeves turned back, bib apron, braces"),
-    dict(id="waistcoat_rolled", weight=0.16, pieces=["shirt_rolled", "trousers", "waistcoat"], shirt="light",
+    dict(id="waistcoat_rolled", weight=0.07, pieces=["shirt_rolled", "trousers", "waistcoat"], shirt="light",
          rolled=True, note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
     dict(id="shirt_braces", weight=0.26, pieces=["shirt_rolled", "trousers", "braces"], shirt="light", rolled=True,
          note="shirt sleeves rolled, high-waisted trousers held by braces, no apron or waistcoat (estimate: "
               "the period norm for men in shirt sleeves; braces are not distinct in R001/R003 at their scale)"),
 ]
 
-# Crowd r07 (D037 item 1a; salvaged from the unshipped crowd pass 12, commit 733e125, outfit weights
-# only). Outfit weights per plant state from a count of the men whose outfit is legible in the
-# state's plates (docs/reference/photo_index.md; docs/sources.md has no clothing entries for them).
-# Appearance only: nothing under sim/ reads them. Counts (by eye, crowd pass 12):
-#   R001 (State A, NARA 1633486, dated April 1913; 16 men, 6 unclear): jacket 6, jacket_apron 1,
-#     waistcoat_apron 1, stripe_bib_apron 1, waistcoat with sleeves and apron unseen 1 (split half
-#     waistcoat_rolled, half waistcoat_apron); caps about 11 flat, 1-2 knitted, 1 felt hat, 1 bare.
-#   R108 (State A, S001 p.19 halftone; 5-6 men): jacket 1, the rest unclear (one man in a light
-#     collarless shirt or smock, no apron; fits no class).
-#   R002 (State B, S001 p.109): shirt_apron 1, jacket_apron 1 (low), waistcoat unseen 1, 2-3 unclear.
-#   R003 (State B, S001 p.110 top): shirt_apron 2, shirt_braces 1 (low), jacket 2 (low), waistcoat
-#     unseen 1, 3 unclear.  R004 (State B, S001 p.110 bottom): waistcoat unseen 1 (low), about 5 unclear.
-# Weights = counts normalised over the legible men (A 11, B 10), with 0.02 for each outfit not seen
-# (plausible, not evidence). ESTIMATES, confidence low (about ten men per state; one man moves a
-# class by about 0.09; the B plates are flash-lit halftones that print shirts and aprons light;
-# R001 is an April plate, so jackets may be seasonal). Sourced to the plates R001, R108, R002-R004.
-OUTFIT_WEIGHTS_BY_STATE = {
-    "A": {"jacket": 0.59, "waistcoat_apron": 0.13, "jacket_apron": 0.08, "stripe_bib_apron": 0.08,
-          "waistcoat_rolled": 0.04, "shirt_braces": 0.02, "shirt_apron": 0.02, "stripe_rolled": 0.02,
-          "overalls": 0.02},
-    # crowd r18 (D096 "State B costume"; docs/research/hist_r18.md section 2; ledger section "Added by historian
-    # r18", S001 and S107 additions): the 1914 flash plates R002, R003, R110, R111, R112, 31 men. Outer upper
-    # garment: shirt sleeves 48 % (to 71 %: the 23 % dark tops of unknown kind may be dark shirts), waistcoat over
-    # shirt 6 %, dark jacket or coat 16 % (to 39 %), light long coat 6 %; aprons 19 to 29 %. Mid-values: shirt
-    # sleeves 0.595, jacket 0.275, waistcoat 0.06, aprons 0.24. The light long coat (no such garment in the
-    # repository) goes to the shirt-sleeve outfits. Shirt sleeves 0.655 = shirt_braces 0.465 + shirt_apron 0.14 +
-    # the striped apron outfits 0.04 + overalls 0.02 (R004, one man, low); jackets 0.275 = jacket 0.235 +
-    # jacket_apron 0.04; waistcoats 0.06 = waistcoat_rolled 0.04 + waistcoat_apron 0.02; aprons 0.04 + 0.02 + 0.14 +
-    # 0.04 = 0.24. ESTIMATE, low (31 men, +-1 per class per plate; part of it is department and season). Ranges in
-    # OUTFIT_RANGES_B. Was (crowd r07, R002-R004 only): shirt_apron 0.28, jacket 0.20, waistcoat_rolled 0.14,
-    # waistcoat_apron 0.14, shirt_braces 0.09, jacket_apron 0.09, stripe_bib_apron 0.02, stripe_rolled 0.02,
-    # overalls 0.02.
-    # crowd r32 (QA round 17 people tells; docs/research/crowd_r32.md section d): the r18 weights gave, over the
-    # magneto shop's 141 State B men (14 simulated at t 1800 s, seed 1, plus 127 background), shirt sleeves 66 %,
-    # long pale aprons 18 %, dark jackets 25 % (overalls apart), against the plate shares of flash_practice_r18.md section 3 (W1):
-    # shirt sleeves about half (15 of 31 = 48 %; 52 % with the two light long coats, a garment the repository does
-    # not have, left out), dark jackets or tops a fifth to a third, long pale aprons a fifth to a quarter (6 clear +
-    # 3 possible of 31), waistcoat 2 of 31. The dark tops of unknown kind are no longer read as dark shirts (r18 took
-    # shirt sleeves to 71 % on that reading). New weights, chosen on the realised shares of all 141 men (never on a
-    # man or a view): shirt sleeves 0.54 (shirt_braces 0.27 + shirt_apron 0.22 + stripes 0.05), long aprons 0.27,
-    # jackets 0.34 (jacket 0.30 + jacket_apron 0.04), waistcoats 0.07, overalls 0.05 (a bib over a light shirt; R004,
-    # R053). Realised: shirt sleeves 55.3 %, long aprons 24.1 %, dark jackets 32.6 %, waistcoat 7.8 %, overalls
-    # 4.3 %. ESTIMATE, low (31 men). Was (crowd r18): shirt_braces 0.465, shirt_apron 0.14, jacket 0.235,
-    # jacket_apron 0.04, waistcoat_rolled 0.04, waistcoat_apron 0.02, stripe_bib_apron 0.02, stripe_rolled 0.02,
-    # overalls 0.02.
-    "B": {"shirt_braces": 0.27, "shirt_apron": 0.22, "jacket": 0.30, "jacket_apron": 0.04,
-          "waistcoat_rolled": 0.04, "waistcoat_apron": 0.03, "stripe_bib_apron": 0.03, "stripe_rolled": 0.02,
-          "overalls": 0.05},
-}
-# the ranges behind the State B mid-values (D096; shares of the 31 men, of the 21 readable heads)
-# (scored-plate derived, pending: docs/sources.md, crowd r34 follow-up audit; the bare_head, cap and hat entries are
-# superseded by HEADWEAR_BY_STATE, D196)
-OUTFIT_RANGES_B = {"shirt_sleeves": (0.48, 0.71), "waistcoat_over_shirt": (0.06, 0.06), "dark_jacket": (0.16, 0.39),
-                   "light_long_coat": (0.06, 0.06), "apron": (0.19, 0.29), "bare_head": (0.62, 0.62),
-                   "cap": (0.33, 0.33), "hat": (0.048, 0.048)}
+# Retired (D203, D082): the crowd r07 per-state weights counted on the scored plates R001, R108, R002-R004 (their
+# by-eye counts are no longer kept here, so no later pass cites them; git history holds them).
+# Crowd r36 (D203 rulings 1-3; docs/research/crowd_weights_resource.md section 2.2; docs/sources.md "Added by crowd r34",
+# S001 non-scored 1914 plates, 64 photographs, 144 legible upper garments, 107 apron readings; the eight scored plates
+# never used). Targets for the realised shares of a state's crowd, not for any man: shirt sleeves 0.58 (56 % plus the
+# light long coats, a garment with no piece), jackets 0.28, waistcoat 0.08, overalls 0.06; long aprons 0.32 (34 of 107),
+# waist aprons 0.03 (3 of 107). Split over the outfits as in the note: shirt_braces 0.26, shirt_apron 0.28, the striped
+# apron outfits 0.02 + 0.02 (ESTIMATE: no striped shirt in the non-scored count; kept small as plausible), jacket 0.26,
+# jacket_apron 0.02, waistcoat_rolled 0.07, waistcoat_apron 0.01, overalls 0.06. Confidence low-medium (State B).
+# State A (Sept 1913): the same shares, ESTIMATE: no non-scored evidence (no legible 1913 photograph with men exists,
+# caps_posture_count.md section 2); the jacket-heavy State A mix (jacket 0.59, ...) came from R001/R108 and is dropped.
+# Retired as sources (D203 ruling 3, D082): the crowd r07 A weights (R001, R108), the crowd r18/r32 B weights (hist_r18,
+# the flash plates R002, R003, R110-R112), OUTFIT_RANGES_B (hist_r18 ranges) and PLATE_COUNT (crowd pass 8, the eight
+# scored plates). No code or test read the two tables; they are deleted, not renamed.
+# Was A: jacket 0.59, waistcoat_apron 0.13, jacket_apron 0.08, stripe_bib_apron 0.08, waistcoat_rolled 0.04, shirt_braces
+# 0.02, shirt_apron 0.02, stripe_rolled 0.02, overalls 0.02; B: shirt_braces 0.27, shirt_apron 0.22, jacket 0.30,
+# jacket_apron 0.04, waistcoat_rolled 0.04, waistcoat_apron 0.03, stripe_bib_apron 0.03, stripe_rolled 0.02, overalls 0.05.
+OUTFIT_D203 = {"shirt_braces": 0.26, "shirt_apron": 0.28, "stripe_bib_apron": 0.02, "stripe_rolled": 0.02,
+               "jacket": 0.26, "jacket_apron": 0.02, "waistcoat_rolled": 0.07, "waistcoat_apron": 0.01, "overalls": 0.06}
+OUTFIT_WEIGHTS_BY_STATE = {"A": dict(OUTFIT_D203), "B": dict(OUTFIT_D203)}
+OUTFIT_SOURCE = {"A": "estimate: no non-scored evidence; State B shares (D203 ruling 2)",
+                 "B": "S001 non-scored count (crowd r34 garment count; docs/research/crowd_weights_resource.md 2.2; D203 ruling 1)"}
 
 
 def outfit_weights(state=None):
-    """(id, weight) per outfit: the state's plate count when given, else the pooled weights."""
+    """(id, weight) per outfit: the state's weights when given, else the pooled weights."""
     ws = OUTFIT_WEIGHTS_BY_STATE.get(state)
     return [(o["id"], ws.get(o["id"], 0.0) if ws else o["weight"]) for o in OUTFITS]
 
@@ -323,21 +310,12 @@ def headwear_weights(state=None):
     return [(h, ws.get(h, 0.0) if ws else w) for h, w in HEADWEAR]
 
 
-MOUSTACHE_P = 0.45  # PLATE_COUNT: about 6 of 15 legible faces (R108 2 of 3, R001 3 of 8, R003 1 of 4)
-
-# Count of the slice-1 plates (crowd pass 8, by eye on the scans at full resolution; halftones of
-# 970 px pages except R001, NARA print 3916 px). Per plate: men whose outer upper garment is legible,
-# printed tone dark / mid / light, near-white garments, light aprons, headwear cap / felt hat / bare.
-# Confidence low for every S001 plate (halftone, about 20 px per head), medium for R001.
-PLATE_COUNT = {
-    "R108 (A, S001 p.19)": dict(men=5, dark=4, mid=1, light=0, near_white=0, aprons=0, cap=4, hat=1, bare=0),
-    "R001 (A, NARA 1633486)": dict(men=14, dark=10, mid=3, light=1, near_white=2, aprons=3, cap=12, hat=1, bare=1),
-    "R003 (B, S001 p.110)": dict(men=8, dark=3, mid=2, light=3, near_white=2, aprons=3, cap=3, hat=0, bare=4),
-    "R004 (B, S001 p.110)": dict(men=7, dark=5, mid=1, light=1, near_white=1, aprons=1, cap=6, hat=0, bare=1),
-    "R002 (B, S001 p.109)": dict(men=4, dark=2, mid=0, light=2, near_white=2, aprons=2, cap=2, hat=0, bare=2),
-    "R110 (B, piston benches, S001 p.105)": dict(men=7, dark=3, mid=2, light=2, near_white=0, aprons=0, cap=4, hat=1, bare=2),
-    "R111+R112 (B, piston benches, S001 p.107)": dict(men=13, dark=6, mid=2, light=5, near_white=1, aprons=0, cap=10, hat=0, bare=3),
-}
+# Crowd r36 (D203 ruling 4; docs/research/crowd_weights_resource.md section 4): 0.30 in both states, range 0.10-0.45,
+# ESTIMATE, low. S001 non-scored near faces of 1914 (S001, 9 of 24, 38 %) against the post-B LoC shift plates (S302, 5 of
+# 55, 9 %): conflict C1, resolved toward the same-year interiors. No beards (0 of 79 readable faces). State A: same value
+# (no 1913 face count). Was 0.45 (PLATE_COUNT: R108, R001, R003, scored plates; retired).
+MOUSTACHE_P = 0.30
+MOUSTACHE_SOURCE = "S001 (9/24 non-scored faces), S302 (5/55); estimate 0.30 (D203 ruling 4)"
 
 BODY_IDS = ["b1", "b2", "b3", "b4", "b5"]
 BODY_WEIGHTS = [0.34, 0.18, 0.18, 0.12, 0.18]
@@ -381,7 +359,7 @@ def outfit_variants():
 # crowd r15 (Part A): face variant of the near men's face texture (world/blender/gen_char_faces.py VARIANTS:
 # 0 young clean-shaven, 1 mid-age with a day's stubble, 2 older and weathered, 3 young and grimy). ESTIMATE:
 # equal shares, no source counts faces by these classes; the bodies add the bone structure (char_mh.FACE) and
-# the moustache field (MOUSTACHE_P, plate count) the moustache. Appended field: no earlier pick changes.
+# the moustache field (MOUSTACHE_P, non-scored face count) the moustache. Appended field: no earlier pick changes.
 FACES = [(0, 1.0), (1, 1.0), (2, 1.0), (3, 1.0)]
 
 
@@ -420,14 +398,14 @@ def pick(u, weighted):
 
 
 def decode(worker_id, state=None):
-    """Appearance of a worker from his id (stable across runs; outfit and headwear follow the plant
-    state's weights when a state is given, OUTFIT_WEIGHTS_BY_STATE, HEADWEAR_BY_STATE)."""
+    """Appearance of a worker from his id (stable across runs; outfit, headwear and skin follow the plant
+    state's weights when a state is given, OUTFIT_WEIGHTS_BY_STATE, HEADWEAR_BY_STATE, SKIN_WEIGHTS_BY_STATE)."""
     body = pick(unit(worker_id, "body"), list(zip(BODY_IDS, BODY_WEIGHTS)))
     outfit = pick(unit(worker_id, "outfit"), outfit_weights(state))
     o = next(x for x in OUTFITS if x["id"] == outfit)
     rolled, opieces = outfit_pieces(o, worker_id)
     head = pick(unit(worker_id, "headwear"), headwear_weights(state))
-    skin = pick(unit(worker_id, "skin"), SKIN)
+    skin = pick(unit(worker_id, "skin"), skin_weights(state))
     hair = pick(unit(worker_id, "hair"), hair_palette(skin, head))
     shirt_pal = SHIRT_STRIPE if o["shirt"] == "stripe" else SHIRT_LIGHT
     if o["shirt"] != "jacket":
@@ -485,7 +463,7 @@ def tables():
               "pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative."),
         fields=FIELDS, bodies=[list(x) for x in zip(BODY_IDS, BODY_WEIGHTS)],
         outfits=OUTFITS, outfitWeightsByState=OUTFIT_WEIGHTS_BY_STATE, headwear=HEADWEAR,
-        headwearByState=HEADWEAR_BY_STATE, sleevesDown=SLEEVES_DOWN, moustacheProbability=MOUSTACHE_P, faces=[list(x) for x in FACES],
+        headwearByState=HEADWEAR_BY_STATE, skinWeightsByState=SKIN_WEIGHTS_BY_STATE, sleevesDown=SLEEVES_DOWN, moustacheProbability=MOUSTACHE_P, faces=[list(x) for x in FACES],
         bareHeadHair=dict(BARE_HEAD_HAIR, plateWeights=PLATE_W), shirtSkin=dict(SHIRT_SKIN, stripeFallback=SHIRT_STRIPE_FALLBACK),
         coverSkin=dict(COVER_SKIN, pieces=["shirt", "trousers", "denim", "jacket", "waistcoat", "apron"],
                        fallback="the single entry farthest from the skin in plate tone (first on ties)"),
@@ -503,6 +481,7 @@ def tables():
                "pieces = body, face_detail, outfit.pieces (after the sleeves rule), headwear (unless none), moustache (if u < p)",
                "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
                "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
+               "skin weights (crowd r36): skinWeightsByState[state] (one weight per palettes.skin entry, in order) when the plant state is known, else skinWeightsByState.B; entries of weight 0 are left out before the pick",
                "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",
                "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)",
                "stripe fallback: when outfit.shirt == 'stripe' and no entry of shirtStripe passes the shirt filter, the palette is palettes[shirtSkin.stripeFallback] (then filtered the same way)"],

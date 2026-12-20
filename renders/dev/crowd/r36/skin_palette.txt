@@ -1,0 +1,9 @@
+S327 Caucasian inner arm, linear sRGB: 0.412 0.297 0.216; forehead 0.412 0.241 0.177; face factor (forehead / arm) 0.999 0.810 0.819
+check: S326 light-group forearm / S327 Caucasian inner arm = 1.301 1.275 1.323
+tone    source                           forearm lin          face albedo lin      hex      lum    B/R    hex (no dip)
+p90     S326 90th percentile             0.556 0.405 0.304    0.527 0.300 0.221    #c09581  0.343  0.42   #c79f80
+light   S326 light group mean (n 52)     0.536 0.379 0.285    0.508 0.279 0.206    #bd907d  0.322  0.41   #c49b7c
+median  S326 median                      0.509 0.352 0.258    0.480 0.257 0.184    #b88b77  0.299  0.38   #c09675
+medium  S326 medium group mean (n 40)    0.473 0.316 0.228    0.444 0.228 0.159    #b2836f  0.269  0.36   #ba906d
+p10     S326 10th percentile             0.414 0.253 0.168    0.385 0.177 0.110    #a7755d  0.216  0.29   #b0835b
+dark    S326 dark group mean (n 8)       0.298 0.152 0.105    0.269 0.095 0.058    #8e5744  0.129  0.21   #976941

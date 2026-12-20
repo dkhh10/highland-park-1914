@@ -2505,6 +2505,48 @@ plate was used to choose a pose, D082). Clips in `world/blender/char_clips.py` (
   elbows sit 0.12-0.30 m above a 35 in top with the hands at the work; an upright man would have to bend
   his knees about 0.2 m to meet it. Confidence: low (pose), medium (class share from the count).
 
+## Added by crowd r36 (2026-12-20; D203 rulings 1-6 and 9, D204 ruling 4): crowd weights applied, skin palette, deep lean
+
+No new source id. Values in `world/blender/char_style.py` (outfits, aprons, moustache, skin), `world/blender/char_rig.py`
+(`VARIANTS["v6"]`, `PROFILES["deep35"]`), `world/src/crowdPosture.ts`, `world/src/clipPairing.ts`. Derivations and
+realised shares: `docs/research/crowd_r36.md`. No scored plate (R001-R004, R108, R110-R112) was opened or used.
+
+- **Outfit weights, State B** (`OUTFIT_WEIGHTS_BY_STATE["B"]`, `OUTFITS[*].weight`): S001 non-scored count (crowd r34
+  garment count; historian `docs/research/crowd_weights_resource.md` 2.2), D203 ruling 1. shirt_braces 0.26,
+  shirt_apron 0.28, stripe_bib_apron 0.02, stripe_rolled 0.02 (the stripes `estimate`: no non-scored evidence), jacket
+  0.26, jacket_apron 0.02, waistcoat_rolled 0.07, waistcoat_apron 0.01, overalls 0.06. Confidence low-medium.
+- **Outfit weights, State A**: the State B shares, `estimate: no non-scored evidence` (D203 ruling 2). Confidence low.
+- **Retired** (D203 ruling 3): `PLATE_COUNT` and `OUTFIT_RANGES_B` deleted from `char_style.py` (no code or test read
+  them); the crowd r07 scored-plate counts removed from its comments.
+- **`MOUSTACHE_P` 0.30** both states: S001 (9 of 24 non-scored faces) and S302 (5 of 55), conflict C1, D203 ruling 4.
+  `estimate`, confidence low.
+- **Skin weights** (`SKIN_WEIGHTS_BY_STATE`, D203 ruling 5): State A 0.2036 / 0.2714 / 0.2714 / 0.2036 / 0.05 / 0;
+  State B 0.2025 / 0.27 / 0.27 / 0.2025 / 0.05 / 0.005. Darkest tone from S372 (A: none before Feb 1914) and S165
+  (B: fifty by 1916); tone 5 0.05 `estimate` (weathered olive faces; S163, S001 pp.22-23 origins, nationality gives no
+  tone); tones 1-4 3:4:4:3 of the rest. Confidence low.
+- **Skin colours** (`SKIN_TONES`, D203 ruling 6): S326 (forearm reflectance: 90th percentile, light group mean,
+  median, medium group mean, 10th percentile, dark group mean at 400/451/499/649 nm) and S327 (Caucasian forehead /
+  inner arm per channel, 1.00 / 0.81 / 0.82, as the face factor), converted by `world/tools/skin_palette.py` (CIE 1931
+  fit, 6504 K, linear sRGB with white = 1, specular part 0.028 taken off). Tones #c09581, #bd907d, #b88b77, #b2836f,
+  #a7755d, #8e5744. `estimate` parts: the 499-649 nm spectral shape (haemoglobin band), the surface reflection 0.028,
+  the Caucasian face factor applied to every tone. Conflict logged in the note: S326's light group is about 1.3 times
+  S327's Caucasian inner arm in every channel (different subjects and instruments); S326 sets the level, S327 only the
+  face / arm ratio. Confidence low-medium.
+- **Dark long apron** (`APRON` `#3e3630`, D203 ruling 9): S001 non-scored count, 11 of 34 long aprons print dark.
+  Colour `estimate` (leather or dark duck; the count gives only the printed tone). Tone weights light 1.65/1.65/1.1, mid
+  1.5/0.9 (the count's 15 light / 8 mid); dark 1.2, set on the realised share of 20,000 State B ids because the skin
+  rule (COVER_SKIN) takes the mid canvases off nearly every skin: realised long aprons light 0.67, mid 0.01, dark 0.32
+  (count 0.44 / 0.24 / 0.32). Confidence low-medium.
+- **estimate: deep-lean bench variant v6.** For background bench and machine men of the deep class (D196 count: deep
+  lean 8 % at benches, 2 % in the machine shop): feet and pelvis 0.10 m further from the work than the clip's stance,
+  knees straighter, trunk lean floor 26 deg on the posture search (profile deep35: floor/nat/cap/hard 26/26/32/40 deg,
+  half the body's habit lean), head raised 10 deg against the trunk. Chosen with `world/blender/diag_upright.py --var v6`
+  (renders/dev/crowd/r36/deep_measure_try1-3.json) so the mean chest lean is 35-45 deg while the hands keep their
+  contacts; no photograph used. Confidence low (pose), medium (class share from the count).
+- **Audit list of crowd r34 follow-up** ("scored-plate derived, pending"): outfit weights A, B and pooled, `PLATE_COUNT`,
+  `OUTFIT_RANGES_B`, `MOUSTACHE_P` and the skin tones are resolved by this section. `COAT_TONE_MAX` and
+  `postureRule.h27` keep their values (D203 rulings 7 and 8; their comments are not changed in this pass).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

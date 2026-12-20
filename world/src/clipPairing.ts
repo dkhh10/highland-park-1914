@@ -102,3 +102,40 @@ export function resolvePairing(ex: ClipExclusions, cat: PairingCatalogue, body: 
   }
   return { clip: names[0], substitutedFrom: null, variantChanged: false };
 }
+
+/** Extra posture variants that only some clips carry (crowd r35 upright v5, crowd r36 deep v6). */
+const EXTRA_VARIANTS = ["v5", "v6"];
+
+/**
+ * Crowd r36 (D204 ruling 4, D203): the base clip a man actually plays for `base`, before any posture variant is chosen:
+ * `base` itself when any of its variants (v0..v2, his own, or an extra variant) is clean on this body, or when it carries
+ * the unit; else the first substitute (of the line, or the background list) with a clean variant; else `base`.
+ * It depends only on the body and the exclusions, never on the variant he will ask for.
+ */
+export function playedBase(ex: ClipExclusions, cat: PairingCatalogue, body: string, base: string, background = false): { base: string; substitutedFrom: string | null } {
+  const clean = (b: string, loopOnly: boolean) => ["v0", ...EXTRA_VARIANTS].some((w) => firstClean(ex, cat, body, b, w, loopOnly) !== null);
+  if (clean(base, false) || cat.clips[base]?.prop === "unit") return { base, substitutedFrom: null };
+  const line = lineOf(base);
+  const sub = (s: string) => (line ? s.replace("<line>", line) : s);
+  const key = line ? base.slice(0, -line.length) + "<line>" : base;
+  const list = background ? ex.backgroundSubstitutes : [...(ex.substitutes[key] ?? []), "work.generic.<line>"];
+  for (const s of list) if (clean(sub(s), background)) return { base: sub(s), substitutedFrom: base };
+  return { base, substitutedFrom: null };
+}
+
+/**
+ * Crowd r36 (D204 ruling 4): resolve the played clip first, then draw the posture variant from that clip's own posture
+ * row. `wantOf(played)` gives the variant he asks for on the played base clip (crowdPosture.ts postureVariant on that
+ * clip, or a fixed variant). Before this, the variant was computed on the layout clip and carried over to a substitute,
+ * so baking or dropping any variant of a clip moved the men whose layout clip it was, though they never play it
+ * (docs/research/crowd_r35.md). Now a man's variant depends only on his id, his body and the clip he plays.
+ */
+export function resolvePosturePairing(ex: ClipExclusions, cat: PairingCatalogue, body: string, base: string, wantOf: (played: string) => string, background = false): Pairing {
+  const pb = playedBase(ex, cat, body, base, background);
+  const want = wantOf(pb.base);
+  const names = variantNames(cat, body, pb.base, want);
+  const clip = firstClean(ex, cat, body, pb.base, want, pb.substitutedFrom ? background : false);
+  // only an extra variant is clean on this clip and he did not ask for it: the old chain decides (substitute or fallback)
+  if (!clip) return resolvePairing(ex, cat, body, base, wantOf(base), background);
+  return { clip, substitutedFrom: pb.substitutedFrom, variantChanged: !pb.substitutedFrom && clip !== names[0] };
+}
