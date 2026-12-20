@@ -9291,3 +9291,42 @@ development critic.
 - R110 and R112 have unexplained static-scene differences between Blender's copy and the
   runtime (a crate vs a bench; a shelf rack). These go to the environment builder as a
   layout-parity bug.
+
+## D216: light-print48. The daylight shadow percentile moves from 5 to 10 on new exposure evidence; the print changes go to a blind comparison (2026-12-21)
+
+**Request.** Branch `light-print48` (c9ec754a) asks for a change to D080 ruling 1. The daylight
+exposure key moves from the 5th to the 10th percentile of scene luminance, the top of D080's
+own range (2nd to 10th).
+
+**Evidence given.**
+- S320 p.231 asks for 30 s to 1 min to expose a workshop plate fully.
+- S320 p.235 asks for a short exposure where men are working.
+- The 1/5 to 2 s on disk is 15 to 300 times shorter than a full exposure. So a working
+  factory's daylight plate could not reach detail in its deepest shadows, and the
+  "deepest shadow with detail" sits higher in the luminance distribution.
+- The agent did not look at or measure any reference photo.
+
+**Ruling.** Accepted. D080 asked for the middle of each range *unless evidence says otherwise*.
+This is new sourced evidence about exposure practice, not a fit to a plate. The value stays
+inside the ruled range. It applies to every daylight frame, free cameras and the tour, and to
+no flash frame.
+
+The rest of the branch is accepted as physics plus estimates:
+- lens flare (stray light of an uncoated lens, energy-conserving);
+- cos⁴ vignette for one fixed wide-angle lens;
+- field softness evaluated and not applied (≤ 1.2 px);
+- motion blur deferred to a stills-only sub-frame pass using the S323/S324 flash burn time.
+
+`setup_cycles` becomes GPU-only by default, with `--hybrid` or `HP_CYCLES_HYBRID=1` to opt back in.
+
+**Gate.**
+- D215 ruling 3 applies. The branch merges only if its 8 plates beat main's in the blind X/Y
+  critic comparison by more than ±0.2, after D137 pairs, check:ui (including check:photo) and
+  the D171 probe.
+- If it does not win, the code may still merge for its correctness gains. The rubric claim is
+  then withdrawn.
+- The agent's own note stands: the crushed blacks of the plates are mostly scene darkness
+  (D215 item 3), not print.
+
+**Open.** S320's backing-page citation differs between the params (p.50) and the OCR
+(pp.51–52). The historian checks it on the next pass.

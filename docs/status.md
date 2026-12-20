@@ -2108,6 +2108,8 @@ code-only agents run under the LOCK; neither may use the GPU until the lead name
   and the R110/R112 static-scene parity bug.
 - `light-print48` (lighting-materials): halation, tone curve, lens fall-off, optional
   hand motion blur, and making `setup_cycles` GPU-only by default.
-Both join the GPU queue after sim-slice3. The next crowd round (costume, headwear,
+Both join the GPU queue after sim-slice3. light-print48's code is done
+(c9ec754a, D216 accepts the percentile move). It is waiting for the lock: plates,
+pairs, check:ui and the D171 probe, then the blind X/Y comparison. The next crowd round (costume, headwear,
 dirt, faces; D215 item 1) starts after crowd-r37 merges. Far-field darkness (item 3)
 waits for the night re-bake window.
