@@ -21,3 +21,5 @@ build/
 
 # 4K tour renders stay local (large); half-size JPEG copies are committed beside them
 renders/round-*/tour/*.png
+# CC0 texture downloads (D209): raw scans stay outside the shipped tree; processed maps ship as assets/tex
+.claude/downloads/

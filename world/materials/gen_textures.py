@@ -1,9 +1,12 @@
 """
 Procedural PBR texture generator for the shared material library (world/materials/library.json).
 
-Everything is computed from seeded, tileable value noise in numpy: no image of any kind is read,
-and never a reference photograph (CLAUDE.md guardrail 6). Deterministic: the seed of a slot is a
-hash of its id, so a re-run gives identical files.
+Everything is computed from seeded, tileable value noise in numpy, never from a reference photograph
+(CLAUDE.md guardrail 6). Exception (mat-scanned, D209): a slot with a `scan` entry also reads a CC0
+scanned PBR surface (ambientCG or Poly Haven, recorded in docs/sources.md) from
+.claude/downloads/textures (git-ignored; HP_SCAN_DIR overrides), as surface detail under the slot's
+own colour and grime (world/materials/scan_layer.py). Deterministic: the seed of a slot is a hash of
+its id, so a re-run gives identical files.
 
 Run from the repository root (Blender only provides numpy and image writing):
     blender -b --factory-startup -P world/materials/gen_textures.py -- [--only mat.env.wood_block,...]
@@ -25,6 +28,9 @@ import sys
 
 import bpy
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scan_layer  # noqa: E402  (mat-scanned, D209: scanned CC0 surfaces under the sourced colour and grime)
 
 ROOT = os.getcwd()
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -115,6 +121,9 @@ def cavity(h, r=3):
     return np.clip(1.0 + np.minimum(d, 0) / (3 * s), 0.4, 1.0)
 
 
+LAYOUT = {}   # mat-scanned: per-pixel board layout of the last woodPlank call (scan_layer.boards)
+
+
 # ---- recipes: return (albedo sRGB HxWx3, alpha or None, height (m), rough, metal) ------------
 def woodBlock(p, R, rng, tile):
     bw, bh = p["block_m"]                      # block length along U, width along V
@@ -169,7 +178,10 @@ def woodPlank(p, R, rng, tile):
         tone = rng.random((nv, 2)).astype(np.float32)[row % nv, seg.astype(int)]
         base *= (1 - spread + spread * 1.6 * tone)[..., None]
     grain = fbm(rng, R, 48, 5, aspect=16.0)
-    base *= (0.8 + 0.35 * grain)[..., None]
+    # mat-scanned: with a scanned surface the grain comes from the scan (scan_layer.boards); the
+    # noise is still drawn so every later draw of the recipe is unchanged
+    base *= (1 + p.get("noiseGrain", 1.0) * (0.35 * grain - 0.2))[..., None]
+    LAYOUT["board"] = {"row": row % nv, "seg": seg, "fv": fv, "U": U, "w": w}
     # pass 5 (blind-pair tell "empty, even floor"): per-seam gap width (boards shrink unevenly: some
     # seams tight, some open and black with packed dirt), patched boards (short replacement pieces,
     # paler and less oiled, with their own butt joints and nail pairs), worn crowns, oil drips
@@ -788,12 +800,34 @@ def norm_mean_y(alb, target, ship_px):
 def gen_slot(s, index):
     R, tile = s["px"], s["tile_m"]
     rng = rng_for(s["id"])
+    LAYOUT.clear()
     alb, alpha, h, rough, metal = RECIPES[s["recipe"]](s["params"], R, rng, tile)
+    h_relief = h
+    scan_nxy = None
+    if s.get("scan"):
+        # mat-scanned (D209): the scanned surface under the slot's own colour and grime terms
+        sc = s["scan"]
+        srng = rng_for(s["id"] + "/scan")
+        scan = scan_layer.Scan(sc, ROOT, R / tile)
+        if sc["placement"] == "boards":
+            L = LAYOUT["board"]
+            fields = scan_layer.boards(scan, R, tile, srng, L["row"], L["seg"], L["fv"], L["U"], L["w"], sc)
+        else:
+            fields = scan_layer.bomb(scan, R, tile, srng, sc["cell_m"], sc.get("rotate", "quarter"))
+        # a slot without meanY keeps the recipe's own shipped mean luminance (the bounce the lightmaps
+        # were baked with): the scan adds structure, not light or dark
+        lum = lambda c: c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
+        keepY = None if "meanY" in s else float(lum(_lin(down(np.clip(alb, 0, 1), s["shipPx"]))).mean())
+        alb, h_relief, rough, scan_nxy = scan_layer.apply(alb, h, rough, fields, sc, s["params"]["roughness"])
+        if keepY is not None:
+            alb = norm_mean_y(np.clip(alb, 0, 1), keepY, s["shipPx"])
     alb = np.clip(alb, 0, 1)
     if "meanY" in s:
         alb = norm_mean_y(alb, s["meanY"], s["shipPx"])
     nrm = normal_from_height(h, s["params"].get("normalStrength", 1.0), tile, R)
-    ao = cavity(h)
+    if scan_nxy is not None:
+        nrm = scan_layer.combine_normals(nrm, scan_nxy)
+    ao = cavity(h_relief)
     orm = np.stack([ao, np.clip(rough, 0.03, 1), np.clip(metal, 0, 1)], -1)
     maps = {"albedo": np.concatenate([alb, alpha[..., None]], -1) if alpha is not None else alb, "normal": nrm, "orm": orm}
     entry = {"id": s["id"], "srcPx": R, "shipPx": s["shipPx"], "tile_m": tile, "files": {}, "bytes": 0}
@@ -837,7 +871,7 @@ def gen_detail(d, index):
 
 
 def main():
-    index = {"schema": "tex-index/0.1", "generator": "world/materials/gen_textures.py", "rights": "Procedural (seeded numpy noise); no image input. CC BY 4.0 (repository licence).", "slots": [], "totalBytes": 0}
+    index = {"schema": "tex-index/0.1", "generator": "world/materials/gen_textures.py", "rights": "Procedural (seeded numpy noise); slots with a `scan` entry in library.json also read a CC0 scanned surface (ambientCG or Poly Haven, D209; recorded in docs/sources.md). CC BY 4.0 (repository licence).", "slots": [], "totalBytes": 0}
     for s in LIB["slots"]:
         if ONLY and s["id"] not in ONLY:
             continue
@@ -857,6 +891,7 @@ def main():
         order = [s["id"] for s in LIB["slots"]]
         have = {e["id"]: e for e in old["slots"]}
         have.update(new)
+        old["rights"] = index["rights"]
         old["slots"] = [have[i] for i in order if i in have] + [e for i, e in have.items() if i not in order]
         old["totalBytes"] = sum(e["bytes"] for e in old["slots"]) + sum(e["bytes"] for e in old.get("detail", [])) + old.get("macro", {}).get("bytes", 0)
         json.dump(old, open(os.path.join(OUT, "index.json"), "w"), indent=1)
