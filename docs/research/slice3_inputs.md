@@ -143,7 +143,7 @@ The operation list (transcribed from the page images; the JSON carries each row 
 | 67 | Assemble fan pulley | 1 | 60 | 124 (147) | 2nd line |
 | 68 | Assemble commutator | 1 | 80 | 124 (147) | 2nd line |
 | 69 | Inspect motor and blow out valve doors | 1 | 53 | 124 (147) | 2nd line |
-| 70 | Blow out motor. One man will take care of two lines | 1 for 2 lines | 25 | 124 (147) | 2nd line |
+| 70 | Blow out motor. One man will take care of two lines | .. (text: 1 man for 2 lines) | 25 | 124 (147) | 2nd line |
 | 71 | Put on bands, universal ball cap, pan on motor and put in pan bolts | 2 | 61 | 124 (147) | 2nd line |
 | 72 | Tighten bolts with electric drill and turn motor on ways | 2 | 65 | 126 (149) | 2nd line |
 | 73 | Put two front-cover bolts in pan and put transmission-cover gasket on cylinder | 1 | 78 | 126 (149) | 2nd line |
@@ -335,3 +335,169 @@ grepped for motor and transmission lines only.
 S001, S106, S143, S145, S147: US publications 1913-1916, public domain; text quoted in short
 excerpts with page and leaf. No image was added to the repository; page renders stayed in the
 session scratchpad.
+
+## 12. Op 59 and the men column (re-read)
+
+Historian re-read, 2026-12-20, branch `hist-op59` from main 72495112. Read from the page images
+only: S001 leaves 138-147 and 149 rendered from `docs/reference/S001/raw/fordmethodsandf00faurgoog.pdf`
+at 300 dpi, with crops of the op 59-71 rows and of the p.122 caption. The scan is natively
+150 ppi (`pdfimages -list`: 970 x 1452 px per leaf), so 300 dpi is an upsample. Every digit
+and mark quoted below is unambiguous at that level. No simulation output was read and no sim
+was run. The holdout files were not opened.
+
+### 12.1 What is printed for op 59
+
+- **List row**, S001 p.124 (leaf 147), under the column heads "Number of Men" and "Time, Sec.":
+  "59. Time motor.  Separate bench operation ............ 1   355".
+  - Men 1, time 355.
+  - `motor_B.json` `motor.B.op59` has 1 and 355. There is **no transcription error**.
+- **Caption**, S001 p.122 (leaf 145), "Operation 59—Ford Motor Assembly":
+  > "On a separate iron-top bench of the same height as the assembly lines, the gap between
+  > lifter and valve stem is fixed to gauge. If the gap is too great the valves are ground down
+  > in the seat. If it is too small the valve-stem ends are ground off. The workman reaching
+  > upward on the right is grinding off the stem end on a high-up emery-wheel. All men at this
+  > bench are Americans and all-around machinists; they see that the valves are correctly timed
+  > and the motor assembly so far as completed is correct."
+- **What the caption covers:** operation 59 only. It is headed "Operation 59", and the other
+  caption on the leaf is op 72. "This bench" is the op 59 timing bench.
+- **Men at the bench:** the caption gives no number. It speaks of several men at once
+  ("All men", "they"), and the grinding it describes ("The workman ... grinding off the stem
+  end") is part of the op 59 work.
+- **The photograph** (undated; the list is "now, May 8, 1914", p.116) shows **four men**. Two
+  stand at the left of the bench, each at a cylinder block. Two stand at the right, one in an
+  apron at the emery-wheel side.
+  - It shows at least two blocks on the bench and its roller rails.
+  - It is my count from one photo. Whether all four men were doing op 59, and whether the
+    bench served one line or both, is not stated.
+
+### 12.2 Does the book define the "Men" column?
+
+**No.** No headnote, footnote or text passage defines it. The passages that bear on it, all
+verbatim from the page images:
+
+1. **S001 p.116 (leaf 139):** "A complete list of the motor-assembling operations is given on
+   pages 118–127, each followed by the time of performing the operation."
+   - This defines only the time column, as the time of performing the operation. It does not
+     say per motor, per man or per station, and it does not mention the men column.
+2. **S001 p.117 (leaf 140):** "A number of the most typical operations are illustrated; and
+   inspection of the machines and methods thus shown, together with the descriptive legends and
+   the data of the number of men employed on each job, will give a much more comprehensive idea
+   of Ford practice in this department than could be obtained from any mere verbal description."
+   - This is the only gloss on the men column: "the number of men employed on each job". Read
+     literally, it is a headcount on the job, not men per motor.
+3. **S001 p.118 (leaf 141), p.119 (leaf 142), p.121 (leaf 144), p.123 (leaf 146), p.124 (leaf
+   147), p.126 (leaf 149):** column heads "Number of / Men" and "Time, / Sec." only. Segment
+   heads "FIRST ASSEMBLING LINE" (p.118) and "SECOND ASSEMBLING LINE" (p.119). No unit, and no
+   "per motor" or "per line".
+4. **S001 p.119 (leaf 142), op 27:** "27. Take cylinder from lime. In lathe, ream. Put on
+   slide... 1 160 / or 2 98".
+   - Two crews with two times for one job. The time falls when a second man is added, so the
+     men figure behaves as the crew working one motor and the time as elapsed time with that
+     crew.
+5. **S001 p.124 (leaf 147), op 70:** "70. Blow out motor. One man will take care of two
+   lines.... .. 25".
+   - The men column is "..", and the crew is given in the text. The book uses the men column
+     for a crew at a work place, and says in words when one man covers more than one line.
+6. **S001 p.121 (leaf 144):** "Operations 36 to 43, inclusive, serve to place the cam-shaft and
+   gear assembly and are worked on a bench level with the assembling lines." This is location
+   only.
+7. **S001 p.123 (leaf 146):** "Piston and rods assembling is a separate job, on
+   piston-and-rod-assembling bench."
+   - The word "job" here means a whole sub-assembly, outside the list. "Job" on p.117 is
+     therefore not plainly "list entry".
+8. **S001 p.123 caption (leaf 146), op 78:** "Placing this oil-measuring device overhead saved
+   the work of five men."
+   - Here the authors count men per task across the department, not per motor. This is weak
+     support for the headcount reading of p.117.
+9. **S001 p.115 (leaf 138), transmission cover, mid-1914:** "At the present time 23 men, each
+   working one of the 23 operations for 8 hours, ..."
+   - In the comparable job described in the same chapter, the headcount per operation and the
+     crew per operation were the same, one man each, and the book says so in words.
+
+### 12.3 My reading, with confidence
+
+**Reading R1 (medium confidence, about 0.6).** "Number of Men" is the crew that works one motor
+at that operation. "Time, Sec." is the elapsed time of that operation on one motor with that
+crew. Neither column says how many motors are worked at once, so the number of positions per
+operation is not printed. For op 59 this means:
+- one man times one motor in 355 s;
+- the timing bench held several such one-man places at once ("All men at this bench"; four
+  men in the photo).
+
+This is the only reading under which row 59 (1) and the p.122 caption (plural) agree without
+a misprint. It also agrees with op 27 and op 70.
+
+**Alternatives:**
+- **R2 (about 0.25):** the men column is the headcount employed on the job, as p.117 words it
+  literally.
+  - Then op 59's "1" contradicts the caption's "All men at this bench ... they". So either the
+    1 is a misprint, or the other men at the bench were doing other work. The caption gives no
+    other work: its grinding is part of the timing.
+  - Under R2, the column could not be used as a crew per motor at all.
+- **R3 (about 0.15):** the time column is man-seconds per motor (labour), not elapsed time.
+  - p.116 says "the time of performing the operation", which leans to elapsed time.
+  - Op 27 (1 man 160 s, or 2 men 98 s) fits elapsed time with a crew more naturally. Under R3
+    it would mean that adding a man cuts labour, which is possible but odd.
+
+**The source cannot settle it.** No passage defines the men column, and the one gloss (p.117)
+points the other way from the op 59 caption.
+
+**Implication for the structure (not an input change):**
+- Under R1, op 59 is the one operation in the list where the page itself shows more than one
+  man, and so more than one motor, at the operation at once. "All men" gives a lower bound of
+  2, from the page, and the photo shows 4 (low confidence).
+- D211 C-M3 ("one work position per operation per line") is not supported by the page **for op
+  59**.
+- How many timing positions there were, and whether one bench served both lines, is not
+  printed. It stays a gap. It must not be sized from any output.
+
+### 12.4 Op 66
+
+- **Printed**, S001 p.124 (leaf 147): "66. Hand transmission .................. ..   235".
+- **No crew is printed.** The men column is "..", the same mark as op 70. Unlike op 70, no text
+  gives a crew.
+- `motor_B.json` already has workers = gap ("Men column printed '..'") and time 235 s, low
+  confidence. That is correct as printed; no change.
+
+### 12.5 Other operations whose printed men count is ambiguous
+
+| Op | Printed (page image) | Why ambiguous |
+|---|---|---|
+| 59 | "1" / 355 (p.124, leaf 147) | Caption p.122: "All men at this bench" (plural). Crew per motor or headcount? Positions not printed |
+| 66 | ".." / 235 (p.124) | No crew printed and no text crew. "Hand" may mean handing the transmission onto the motor (C-M9) |
+| 70 | ".." / 25 (p.124) | Column blank; text "One man will take care of two lines". The JSON's 0.5 per line is derived. **Correction:** the section 3 table had "1 for 2 lines" in the men cell; it now shows the printed "..", with the text crew beside it |
+| 27 | "1 ... 160 / or 2 ... 98" (p.119, leaf 142) | Two printed crews. Which one was in use in May 1914 is not stated |
+| 15 | "Put in valves in motor while other one grinds valves" / 1 / 71 (p.118, leaf 141) | "other one" is a second man, or a second motor, grinding valves. If it is a man, his grinding has no row of its own, and the station holds 2 men with 1 printed |
+| 19 1/2 | "1" / 1 (p.118) | Off-line water test, "Made outside of the line". The 1 s with 1 man is implausible as elapsed time (C-M13) |
+| 14, 29-34 | 1 man each, 101-124 s (pp.118-119) | No text ambiguity. Same structural question as op 59: one man and one place, or several one-man places? The p.118 photograph "Operations 29 to 34, Inclusive—Beginning of Second Assembly Line; Placing the Crank Shafts" shows several men at the bench, which fits one man per operation but does not settle it. Unlike op 59, no caption says "all men" |
+
+The other printed crews of 2, 3 or 4 (ops 1, 5, 10, 16, 17, 19, 35, 47, 49, 53, 58, 61, 71, 72,
+75, 77, 78) are unambiguous as printed. Whether they are crews on one motor (R1) or headcounts
+(R2) is the same column question as op 59.
+
+### 12.6 Conflict for the chief architect
+
+**C-M14, meaning of "Number of Men" (S001 pp.118-127).**
+- p.117 glosses the column as "the number of men employed on each job" (headcount).
+- p.122's op 59 caption speaks of plural men at the one-man timing bench, which fits only crew
+  per motor (R1).
+- Op 27 and op 70 also fit R1.
+- **Proposal:** keep R1 (the current JSON reading). Record that C-M3's one position per
+  operation is contradicted by the page for op 59, which had at least 2 men at once (4 in the
+  photo). Treat the number of op 59 positions as a structure decision with that page-evidenced
+  lower bound, never sized from an output.
+
+### 12.7 Changes
+
+- `sim/params/`: **none.** Op 59 (1 man, 355 s), op 66 (".." / 235) and op 70 (".." / 25, 0.5
+  derived) match the page images.
+- `docs/research/slice3_inputs.md` section 3 table: the op 70 men cell now shows the printed ".."
+  (text crew in brackets).
+
+**Hygiene:**
+- Leaf 139 (p.116) and leaf 150 (p.127) also print output figures. None was copied.
+- p.127's plant-capacity sentence was skipped.
+- No chassis figure appears in this section.
+
+**Rights:** S001 (1915) is public domain. Renders stayed in the session scratchpad; none were
+added to the repository.

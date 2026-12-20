@@ -9118,3 +9118,117 @@ change). Until then, slice 3 has no check 1 rows.
     default, until Dennis's holdout judgement.
 - **Check 7:** the estimate share rises by about 170 fields (motor A).
   Reported as measured.
+
+## D212: belt drops over empty floor hidden on a branch; held for one combined re-bake (2026-12-20)
+
+`env-beltdrops` (f55c561c) hides belt drops with no driven machine within
+5 ft of the drop's foot. The radius is the lathe headstock reach, about
+4 ft, plus 1 ft margin. The rule is data-driven, in `plant.json`
+`lineShafting.beltDrops`, so slice 4 machines bring their drops back.
+
+**Counts:**
+
+| Asset | Before | After |
+|---|---|---|
+| 24-in drops | 291 | 15 |
+| small drops | 633 | 109 |
+| countershafts | 198 | 20 |
+| hung drops | 36 | 36 (all over machines) |
+
+Shafts, hangers and pulleys are unchanged.
+
+**Evidence:**
+- Plates: R002, R004, R108 and R110 identical; R001, R003, R111 and R112
+  change by at most 0.46 % of pixels, all in distant belt verticals.
+- No man moved (`tools/who.ts`, eight plates).
+- Before/after views into cylinder machining and pressed steel show the
+  empty-floor belts gone.
+
+**Rulings:**
+1. **Countershafts hidden too.** Each carried its own belt down to an
+   empty placeholder pulley, so it is the same fault.
+2. **Not merged yet.** The drops are in the bake scene (shadows, an oil
+   stain under each drop) and in the layout digest. Without a re-bake the
+   runtime correctly refuses the bake: 80 of 91 inputs match, everything
+   falls back to probe lighting, and R001 changes by 13.5 %.
+3. **One combined re-bake**, when the machine is free (a night window,
+   one Cycles job at a time, after the ceiling test). It carries
+   `env-beltdrops` and, if it needs a bake, the scanned-materials pass
+   (`mat-scanned`). The floor-reflection table is regenerated
+   automatically (D210).
+   - The branch stays as it is until then, and its worktree is kept.
+
+## D213: slice 3 simulation built; the moving line comes out slower than the benches; the op 59 reading goes to a blind re-read (2026-12-20)
+
+`sim-slice3` (f8e3b0e3; `docs/research/sim_slice3.md`). New network model
+(`netscenario/0.1`) with scenarios `motor_B`, `motor_B_chain`, `motor_A`
+and `motor_A_walk0`.
+- All six existing scenarios have bit-identical hashes; no chassis file
+  changed.
+- Determinism: Node and worker give identical runs.
+- Little's law holds within 5 %, and the perturbation tests behave as
+  expected.
+- Transmission and cover are left out: their operation times are gaps,
+  so none were invented.
+
+**Results as measured (seeds 1–10; no slice-3 targets exist):**
+
+| Scenario | Motors/h | Labour min/motor | Men in sim | Bottleneck |
+|---|---|---|---|---|
+| motor_B | 18.4 | 830 | 254 | op 59 (1 man, 355 s, per line) |
+| motor_A | 19.4 | 323 | 104 | — |
+
+- State B needs about 2.6× State A's labour per motor. That runs against
+  every account of the moving lines, so it is a finding, not a pass.
+- Sim headcount against the staffing figures: B 254 against 500 or 472;
+  A 104 against 1,100. Also a finding.
+
+**Rulings:**
+1. **Op 59 goes to a blind re-read (`hist-op59`).** The historian reads
+   the page images for op 59, op 66 and the meaning of the "Men" column,
+   without being told the simulation result.
+   - Honesty note: this re-read was triggered by an output. Only a
+     transcription error proven from the page may change the input. A
+     merely more favourable reading may not.
+   - If the page is ambiguous, both readings are run and reported side
+     by side.
+2. **Chain sensitivity (16.0/h, slower than hand-pushed):** a model
+   artefact of moving all stretches together. It is labelled as such and
+   not used as evidence.
+3. **Warm-up:** slice-3 scenarios use 3 warm-up shifts, then an 8-hour
+   window, so State A's start-up wave does not distort the window. This
+   is a measurement rule fixed now, for all slice-3 scenarios alike.
+4. **Merge waits for check:ui**, which needs the GPU after the ceiling
+   test, and for the op 59 ruling. The branch stays as it is.
+5. **Scorer proposals** (a slice-3 scope for check 3, `slice3/` in
+   check 7, net-model browser parity) are listed for Dennis.
+
+## D214: op 59 ruled from the blind re-read; the baseline stays, the photo count becomes a sensitivity (2026-12-20)
+
+`hist-op59` (6081e7f4) merged. It is documentation only:
+`slice3_inputs.md` §12, plus a correction to the op 70 cell. The
+historian read leaves 138–147 and 149 without seeing any simulation
+output.
+- **Op 59 is transcribed correctly:** "1, 355". No transcription error.
+- **The "Men" column is defined nowhere (C-M14, logged).**
+  - p.117 glosses it as "number of men employed on each job".
+  - The op 59 caption is plural ("All men at this bench … they").
+  - The best reading, R1 (p ≈ 0.6): crew per motor, with elapsed time
+    for that crew. The number of places per operation is not printed.
+
+**Ruling:**
+1. **Baseline unchanged.** The page's lower bound is 2 men at the op 59
+   bench at once. The baseline already has 2 places (one per line), so
+   the page forces no change. D213's rule holds: only page proof changes
+   an input.
+2. **Sensitivity `motor_B_op59_photo`:** 4 places in total, from the men
+   counted in the one undated photograph (low confidence). It is reported
+   beside the baseline. Neither run is preferred because of its output.
+3. **C-M3 refined:** an operation gets more than one place only where the
+   page shows several men doing that operation at once. Op 59 is the
+   only such case so far (2 at least, already met).
+4. **Op 66:** its crew stays a gap, estimated at 1, as before. When op 59
+   is relieved, op 66 limits next, so it is flagged for the next source
+   search.
+5. Even so, the finding that State B is slower than State A stands as
+   measured. It is reported, not fixed.
