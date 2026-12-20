@@ -1,0 +1,18 @@
+REST b3 shirt_long: 183 cuff vertices, along the arm from the wrist joint -76.9 .. -14.4 mm; own hand weight max 0.05, mean 0.04; beyond the wrist joint 0
+REST b3 jacket: 153 cuff vertices, along the arm from the wrist joint -73.1 .. -13.0 mm; own hand weight max 0.04, mean 0.03; beyond the wrist joint 0
+POSED b3 shirt_long work.generic.h27 t=0.80 flex L 82 R 47: 3 cuff vertices inside; along -46..-15 mm, own hand w 0.03, skin hand w 0.40, depth -4.9 mm (deepest -5.8)
+POSED b3 jacket work.generic.h27 t=0.80 flex L 82 R 47: 1 cuff vertices inside; along -41..-41 mm, own hand w 0.02, skin hand w 0.40, depth -3.0 mm (deepest -3.0)
+POSED b3 shirt_long work.generic.h27 t=1.00 flex L 83 R 48: 1 cuff vertices inside; along -46..-46 mm, own hand w 0.03, skin hand w 0.40, depth -2.5 mm (deepest -2.5)
+POSED b3 jacket work.generic.h27 t=1.00 flex L 83 R 48: 1 cuff vertices inside; along -41..-41 mm, own hand w 0.02, skin hand w 0.40, depth -2.2 mm (deepest -2.2)
+POSED b3 shirt_long work.generic.h27 t=1.60 flex L 85 R 46: 6 cuff vertices inside; along -46..-17 mm, own hand w 0.04, skin hand w 0.31, depth -3.4 mm (deepest -4.9)
+POSED b3 shirt_long work.generic.h27 t=2.40 flex L 83 R 35: 1 cuff vertices inside; along -46..-46 mm, own hand w 0.03, skin hand w 0.40, depth -2.2 mm (deepest -2.2)
+POSED b3 shirt_long work.generic.h35 t=0.00 flex L 47 R 50: 6 cuff vertices inside; along -37..-15 mm, own hand w 0.03, skin hand w 0.40, depth -11.7 mm (deepest -19.3)
+POSED b3 shirt_long work.generic.h35 t=0.80 flex L 53 R 53: 10 cuff vertices inside; along -37..-15 mm, own hand w 0.04, skin hand w 0.40, depth -11.3 mm (deepest -21.2)
+POSED b3 jacket work.generic.h35 t=0.80 flex L 53 R 53: 1 cuff vertices inside; along -23..-23 mm, own hand w 0.03, skin hand w 0.45, depth -3.1 mm (deepest -3.1)
+POSED b3 shirt_long work.generic.h35 t=1.60 flex L 58 R 54: 16 cuff vertices inside; along -37..-15 mm, own hand w 0.04, skin hand w 0.37, depth -8.4 mm (deepest -21.6)
+POSED b3 jacket work.generic.h35 t=1.60 flex L 58 R 54: 12 cuff vertices inside; along -56..-16 mm, own hand w 0.03, skin hand w 0.40, depth -9.4 mm (deepest -21.9)
+POSED b3 shirt_long work.generic.h35 t=2.00 flex L 57 R 52: 8 cuff vertices inside; along -37..-15 mm, own hand w 0.03, skin hand w 0.40, depth -11.8 mm (deepest -22.8)
+POSED b3 jacket work.generic.h35 t=2.00 flex L 57 R 52: 1 cuff vertices inside; along -56..-56 mm, own hand w 0.04, skin hand w 0.15, depth -12.2 mm (deepest -12.2)
+POSED b3 shirt_long work.generic.h35 t=2.40 flex L 56 R 49: 7 cuff vertices inside; along -37..-15 mm, own hand w 0.03, skin hand w 0.40, depth -11.4 mm (deepest -21.6)
+POSED b3 shirt_long work.generic.h35 t=3.20 flex L 51 R 43: 4 cuff vertices inside; along -37..-34 mm, own hand w 0.04, skin hand w 0.40, depth -15.2 mm (deepest -19.3)
+POSED b3 shirt_long work.generic.h35 t=4.00 flex L 47 R 50: 6 cuff vertices inside; along -37..-15 mm, own hand w 0.03, skin hand w 0.40, depth -11.7 mm (deepest -19.3)

@@ -2309,6 +2309,8 @@ def body_arrays(sk, lod):
     # garments: each its own mesh (char_garments.py, char_garment_lod.py)
     G = cg.build(sk, b, cg.working_poses(sk))
     L = cg.landmarks(sk, b)
+    # crowd r37: the body's weights at a point (bary over the dense base), for the cuffs (gl.cuff_skin_weights)
+    L["wfn"] = gl._weights_fn(b)
     garments = []
     for gid in cg.GARMENTS:
         if gid == "braces":

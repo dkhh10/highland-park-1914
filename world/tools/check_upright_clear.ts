@@ -19,7 +19,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { departmentOf, postureVariant } from "../src/crowdPosture";
+import { backgroundPostureClasses, departmentOf, postureVariant } from "../src/crowdPosture";
 import { resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "../src/clipPairing";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -84,10 +84,18 @@ function hitsRear(m: { at: { X: number; Y: number }; rotZ: number }, p: Pl, r1: 
 }
 
 const counted: Record<string, number> = {};
+// crowd r37 (D205): classes are a quota per state, so a man in both states may play another variant in each; every
+// (man, played clip) pair of either state is checked once
+const seenPair = new Set<string>();
+for (const st of ["A", "B"] as const) {
+const CLASSES = backgroundPostureClasses(bg.men as { id: string; state: string }[], st);
 for (const m of bg.men as { id: string; body: string; clip: string; state: string; at: { X: number; Y: number }; rotZ: number }[]) {
-  const pr = resolvePosturePairing(EXCL, ANIM as unknown as PairingCatalogue, m.body, m.clip, (c) => postureVariant(m.id, m.body, c, departmentOf(m.id), true) ?? "v0", true);
+  if (!CLASSES.has(m.id)) continue;
+  const pr = resolvePosturePairing(EXCL, ANIM as unknown as PairingCatalogue, m.body, m.clip, (c) => postureVariant(m.id, m.body, c, departmentOf(m.id), true, undefined, CLASSES.get(m.id)) ?? "v0", true);
   const mm = /^(.*)\.(v5|v6)$/.exec(pr.clip);
   if (!mm) continue;
+  if (seenPair.has(`${m.id} ${pr.clip}`)) continue;
+  seenPair.add(`${m.id} ${pr.clip}`);
   const [, clip, v] = mm;
   const f5 = fr(m.body, clip, v), f0 = fr(m.body, clip, "base");
   if (f5 === undefined || f0 === undefined) { report.push(`${m.id}: no front row for ${m.body} ${clip} ${v}`); fresh++; continue; }
@@ -105,6 +113,7 @@ for (const m of bg.men as { id: string; body: string; clip: string; state: strin
       fresh++;
     }
   }
+}
 }
 console.log(report.join("\n"));
 console.log(`men checked: ${checked} (${JSON.stringify(counted)}); new contacts: ${fresh}`);
