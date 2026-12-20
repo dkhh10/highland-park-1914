@@ -9202,3 +9202,33 @@ and `motor_A_walk0`.
    test, and for the op 59 ruling. The branch stays as it is.
 5. **Scorer proposals** (a slice-3 scope for check 3, `slice3/` in
    check 7, net-model browser parity) are listed for Dennis.
+
+## D214: op 59 ruled from the blind re-read; the baseline stays, the photo count becomes a sensitivity (2026-12-20)
+
+`hist-op59` (6081e7f4) merged. It is documentation only:
+`slice3_inputs.md` §12, plus a correction to the op 70 cell. The
+historian read leaves 138–147 and 149 without seeing any simulation
+output.
+- **Op 59 is transcribed correctly:** "1, 355". No transcription error.
+- **The "Men" column is defined nowhere (C-M14, logged).**
+  - p.117 glosses it as "number of men employed on each job".
+  - The op 59 caption is plural ("All men at this bench … they").
+  - The best reading, R1 (p ≈ 0.6): crew per motor, with elapsed time
+    for that crew. The number of places per operation is not printed.
+
+**Ruling:**
+1. **Baseline unchanged.** The page's lower bound is 2 men at the op 59
+   bench at once. The baseline already has 2 places (one per line), so
+   the page forces no change. D213's rule holds: only page proof changes
+   an input.
+2. **Sensitivity `motor_B_op59_photo`:** 4 places in total, from the men
+   counted in the one undated photograph (low confidence). It is reported
+   beside the baseline. Neither run is preferred because of its output.
+3. **C-M3 refined:** an operation gets more than one place only where the
+   page shows several men doing that operation at once. Op 59 is the
+   only such case so far (2 at least, already met).
+4. **Op 66:** its crew stays a gap, estimated at 1, as before. When op 59
+   is relieved, op 66 limits next, so it is flagged for the next source
+   search.
+5. Even so, the finding that State B is slower than State A stands as
+   measured. It is reported, not fixed.
