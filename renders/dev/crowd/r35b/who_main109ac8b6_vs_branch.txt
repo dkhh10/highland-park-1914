@@ -1,0 +1,178 @@
+== R001_A_t1800.who.json: 55 men, 0 who faults, 19 clip changes
+   bg.man.far_machines.03 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.04 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.11 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.12 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.18 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.19 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.01 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.03 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.04 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.05 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.11 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.13 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.15 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.16 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.17 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.21 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.north_bench.07 (b2 near): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.08 (b2 near): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.09 (b5 near): place.small_part.h35.v0 -> place.small_part.h35.v5
+== R002_B_t1800.who.json: 44 men, 1 who faults, 18 clip changes
+  FAULT bg.man.north_piston_bench.01 place/turn
+   bg.man.far_block_test.05 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.07 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.08 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_hung_shafting.06 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.01 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.02 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.03 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.02 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.06 (b3): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.machines.01 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.03 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.04 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.05 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.15 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.16 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.17 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.north_piston_bench.01 (b4): work.generic.h35 -> inspect.piston.h35
+   bg.man.r003_bench.04 (b4 near): work.generic.h35 -> work.generic.h35.v5
+== R003_B_t1800.who.json: 36 men, 0 who faults, 17 clip changes
+   bg.man.far_machines.05 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.06 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.07 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.09 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.13 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.20 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.07 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.08 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.09 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.18 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.19 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.20 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.north_bench.06 (b2 near): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.north_bench.07 (b2 near): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.08 (b2 near): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.09 (b5 near): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.r003_bench.04 (b4 near): work.generic.h35 -> work.generic.h35.v5
+== R004_B_t1800.who.json: 54 men, 2 who faults, 18 clip changes
+  FAULT bg.man.north_piston_bench.01 place/turn
+  FAULT bg.man.south_piston_bench.01 place/turn
+   bg.man.far_piston_bench_north.02 (b3 near): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.06 (b3 near): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.machines.07 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.08 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.18 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.20 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.motor_bench.04 (b1): place.small_part.h35 -> place.small_part.h35.v5
+   bg.man.north_bench.06 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.north_bench.07 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.08 (b2): fasten.wrench.h35.v2 -> fasten.wrench.h35.v5
+   bg.man.north_bench.09 (b5): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.north_piston_bench.01 (b4): work.generic.h35 -> inspect.piston.h35
+   bg.man.piston_bench.07 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.piston_bench.08 (b1): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   bg.man.piston_bench.10 (b1): place.small_part.h35 -> place.small_part.h35.v5
+   bg.man.piston_bench.12 (b5): fasten.wrench.h35.v0 -> fasten.wrench.h35.v5
+   bg.man.r003_bench.04 (b4): work.generic.h35 -> work.generic.h35.v5
+   bg.man.south_piston_bench.01 (b3): work.generic.h35.v0 -> inspect.piston.right.h35
+== R108_A_t1800.who.json: 53 men, 0 who faults, 22 clip changes
+   bg.man.far_block_test.07 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.08 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.01 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.02 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.03 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.04 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.11 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.12 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.18 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.19 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north_old.03 (b3 near): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north_old.06 (b3 near): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.far_piston_bench_north_old.07 (b3 near): fasten.wrench.h35.v0 -> fasten.wrench.h35.v5
+   bg.man.machines.01 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.03 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.04 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.05 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.11 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.13 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.15 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.16 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.17 (b1): work.generic.h35 -> work.generic.h35.v5
+== R110_B_t1800.who.json: 40 men, 2 who faults, 25 clip changes
+  FAULT bg.man.north_piston_bench.01 place/turn
+  FAULT bg.man.south_piston_bench.01 place/turn
+   bg.man.far_block_test.02 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.05 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.07 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.08 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_hung_shafting.06 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.01 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.02 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.03 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.04 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.12 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.02 (b3 near): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.06 (b3 near): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.machines.01 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.03 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.04 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.05 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.15 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.16 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.17 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.north_piston_bench.01 (b4 near): work.generic.h35 -> inspect.piston.h35
+   bg.man.piston_bench.07 (b1 near): work.generic.h35 -> work.generic.h35.v5
+   bg.man.piston_bench.08 (b1 near): fasten.wrench.h35 -> fasten.wrench.h35.v5
+   bg.man.piston_bench.10 (b1 near): place.small_part.h35 -> place.small_part.h35.v5
+   bg.man.piston_bench.12 (b5 near): fasten.wrench.h35.v0 -> fasten.wrench.h35.v5
+   bg.man.south_piston_bench.01 (b3 near): work.generic.h35.v0 -> inspect.piston.right.h35
+== R111_B_t1800.who.json: 35 men, 1 who faults, 21 clip changes
+  FAULT bg.man.north_piston_bench.01 place/turn
+   bg.man.far_block_test.05 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.07 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_block_test.08 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_hung_shafting.06 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.01 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.02 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.03 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.04 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.11 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.12 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.02 (b3 near): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.06 (b3 near): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.machines.01 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.03 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.04 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.05 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.13 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.15 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.16 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.17 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.north_piston_bench.01 (b4 near): work.generic.h35 -> inspect.piston.h35
+== R112_B_t1800.who.json: 39 men, 1 who faults, 23 clip changes
+  FAULT bg.man.north_piston_bench.01 place/turn
+   bg.man.far_block_test.07 (b5): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.02 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.03 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.04 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_machines.11 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.12 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.16 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.17 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.18 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_machines.19 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.02 (b3 near): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.far_piston_bench_north.06 (b3 near): place.small_part.h35.v0 -> place.small_part.h35.v5
+   bg.man.machines.01 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.03 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.04 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.05 (b3): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.11 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.machines.13 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.15 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.16 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.17 (b1): work.generic.h35 -> work.generic.h35.v5
+   bg.man.machines.21 (b2): work.generic.h35.v0 -> work.generic.h35.v5
+   bg.man.north_piston_bench.01 (b4 near): work.generic.h35 -> inspect.piston.h35

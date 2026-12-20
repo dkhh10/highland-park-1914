@@ -128,6 +128,28 @@ describe.skipIf(!PY)('light_finalize.py partial mode', () => {
     expect(m.timings_s['probes@A']).toBe(450);
   });
 
+  // Light pass 45 (D198 gap): the floor mask a part was baked with is recorded per part; the shipped mask is hashed
+  // (file and pixels) and nothing else is rehashed, so a part baked with another mask stays visibly stale.
+  it('--parts bg records the mask the bg part was baked with and keeps the other parts\' entries', () => {
+    const { root } = fixture('mask');
+    const r0 = spawnSync(PY!, ['-c', "from PIL import Image; Image.new('RGB', (4, 2), (10, 20, 30)).save('assets/light/shop_se.floor_mask.webp', 'WEBP', lossless=True, exact=True)"], { cwd: root });
+    expect(r0.status, String(r0.stderr)).toBe(0);
+    const px = sha(Buffer.from(Array(8).fill([10, 20, 30]).flat()));
+    const lm = read(root);
+    lm.floorMask = { file: 'assets/light/shop_se.floor_mask.webp', bakedWith: { floor: 'c'.repeat(64), bg: '9'.repeat(64) } };
+    write(root, 'assets/light/shop_se.lightmap.json', lm);
+    const frag = JSON.parse(readFileSync(join(root, 'build/light/part_bg.json'), 'utf8'));
+    write(root, 'build/light/part_bg.json', { ...frag, floorMaskInput: { pixelSha256: px, px: [4, 2] } });
+    const r = run(root, '--parts', 'bg', '--run', 'light-pass45');
+    expect(r.status, r.stderr).toBe(0);
+    const m = read(root);
+    expect(m.floorMask.bakedWith).toEqual({ floor: 'c'.repeat(64), bg: px });
+    expect(m.floorMask.pixelSha256).toBe(px);
+    expect(m.floorMask.sha256).toBe(sha(readFileSync(join(root, 'assets/light/shop_se.floor_mask.webp'))));
+    expect(r.stdout).toMatch(/floor mask changed since these parts were baked .*floor/);
+    expect(m.partialBakes[0].records).toContain('floorMask.bakedWith');
+  });
+
   it('refuses a missing fragment, an unknown part, --keep-old and a full finalize of a partial bake', () => {
     const { root, old } = fixture('refuse');
     for (const args of [['--parts', 'lineao'], ['--parts', 'roof'], ['--keep-old'], []]) {

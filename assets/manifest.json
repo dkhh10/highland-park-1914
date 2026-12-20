@@ -43,8 +43,8 @@
         2330,
         747
       ],
-      "bytes": 2330180,
-      "bytesRaw": 9616788,
+      "bytes": 2441788,
+      "bytesRaw": 10186684,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -79,6 +79,8 @@
         "inspect.gauge.h35",
         "push.slide.h35",
         "work.generic.h35",
+        "inspect.piston.h35",
+        "inspect.piston.right.h35",
         "wait.h27.v1",
         "place.small_part.h27.v1",
         "place.small_part.magnet.h27.v1",
@@ -130,7 +132,10 @@
         "fasten.brace.bolt.h27.v3",
         "fasten.brace.screw.h27.v3",
         "fasten.brace.bolt.h27.v4",
-        "fasten.brace.screw.h27.v4"
+        "fasten.brace.screw.h27.v4",
+        "place.small_part.h35.v5",
+        "fasten.wrench.h35.v5",
+        "work.generic.h35.v5"
       ],
       "notes": "Near-camera worker, body type b1 (average, stature 1.70 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b1/prop' carries the tool or held part."
     },
@@ -190,11 +195,12 @@
         "assets/char/vat/char.worker.b1.fasten.lockwire.vat.bin",
         "assets/char/vat/char.worker.b1.inspect.gauge.vat.bin",
         "assets/char/vat/char.worker.b1.push.slide.vat.bin",
-        "assets/char/vat/char.worker.b1.work.generic.vat.bin"
+        "assets/char/vat/char.worker.b1.work.generic.vat.bin",
+        "assets/char/vat/char.worker.b1.inspect.piston.vat.bin"
       ],
-      "vatBytes": 73196000,
+      "vatBytes": 78698320,
       "boneTexture": "assets/char/vat/char.worker.b1.bones.bin",
-      "boneTextureBytes": 3828000,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -238,8 +244,8 @@
         2307,
         721
       ],
-      "bytes": 2287252,
-      "bytesRaw": 9606692,
+      "bytes": 2392972,
+      "bytesRaw": 10176584,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -274,6 +280,8 @@
         "inspect.gauge.h35",
         "push.slide.h35",
         "work.generic.h35",
+        "inspect.piston.h35",
+        "inspect.piston.right.h35",
         "wait.h27.v0",
         "place.small_part.h27.v0",
         "place.small_part.magnet.h27.v0",
@@ -325,7 +333,10 @@
         "fasten.brace.bolt.h27.v3",
         "fasten.brace.screw.h27.v3",
         "fasten.brace.bolt.h27.v4",
-        "fasten.brace.screw.h27.v4"
+        "fasten.brace.screw.h27.v4",
+        "place.small_part.h35.v5",
+        "fasten.wrench.h35.v5",
+        "work.generic.h35.v5"
       ],
       "notes": "Near-camera worker, body type b2 (tall_lean, stature 1.80 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b2/prop' carries the tool or held part."
     },
@@ -385,11 +396,12 @@
         "assets/char/vat/char.worker.b2.fasten.lockwire.vat.bin",
         "assets/char/vat/char.worker.b2.inspect.gauge.vat.bin",
         "assets/char/vat/char.worker.b2.push.slide.vat.bin",
-        "assets/char/vat/char.worker.b2.work.generic.vat.bin"
+        "assets/char/vat/char.worker.b2.work.generic.vat.bin",
+        "assets/char/vat/char.worker.b2.inspect.piston.vat.bin"
       ],
-      "vatBytes": 69890000,
+      "vatBytes": 75143800,
       "boneTexture": "assets/char/vat/char.worker.b2.bones.bin",
-      "boneTextureBytes": 3828000,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -433,8 +445,8 @@
         2323,
         735
       ],
-      "bytes": 2342068,
-      "bytesRaw": 9609720,
+      "bytes": 2456200,
+      "bytesRaw": 10179616,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -469,6 +481,8 @@
         "inspect.gauge.h35",
         "push.slide.h35",
         "work.generic.h35",
+        "inspect.piston.h35",
+        "inspect.piston.right.h35",
         "wait.h27.v0",
         "place.small_part.h27.v0",
         "place.small_part.magnet.h27.v0",
@@ -520,7 +534,10 @@
         "fasten.brace.bolt.h27.v3",
         "fasten.brace.screw.h27.v3",
         "fasten.brace.bolt.h27.v4",
-        "fasten.brace.screw.h27.v4"
+        "fasten.brace.screw.h27.v4",
+        "place.small_part.h35.v5",
+        "fasten.wrench.h35.v5",
+        "work.generic.h35.v5"
       ],
       "notes": "Near-camera worker, body type b3 (short_stocky, stature 1.62 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b3/prop' carries the tool or held part."
     },
@@ -580,11 +597,12 @@
         "assets/char/vat/char.worker.b3.fasten.lockwire.vat.bin",
         "assets/char/vat/char.worker.b3.inspect.gauge.vat.bin",
         "assets/char/vat/char.worker.b3.push.slide.vat.bin",
-        "assets/char/vat/char.worker.b3.work.generic.vat.bin"
+        "assets/char/vat/char.worker.b3.work.generic.vat.bin",
+        "assets/char/vat/char.worker.b3.inspect.piston.vat.bin"
       ],
-      "vatBytes": 70760000,
+      "vatBytes": 76079200,
       "boneTexture": "assets/char/vat/char.worker.b3.bones.bin",
-      "boneTextureBytes": 3828000,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -628,8 +646,8 @@
         2337,
         727
       ],
-      "bytes": 2329904,
-      "bytesRaw": 9605940,
+      "bytes": 2436396,
+      "bytesRaw": 10175832,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -664,6 +682,8 @@
         "inspect.gauge.h35",
         "push.slide.h35",
         "work.generic.h35",
+        "inspect.piston.h35",
+        "inspect.piston.right.h35",
         "wait.h27.v1",
         "place.small_part.h27.v1",
         "place.small_part.magnet.h27.v1",
@@ -715,7 +735,10 @@
         "fasten.brace.bolt.h27.v3",
         "fasten.brace.screw.h27.v3",
         "fasten.brace.bolt.h27.v4",
-        "fasten.brace.screw.h27.v4"
+        "fasten.brace.screw.h27.v4",
+        "place.small_part.h35.v5",
+        "fasten.wrench.h35.v5",
+        "work.generic.h35.v5"
       ],
       "notes": "Near-camera worker, body type b4 (heavy, stature 1.73 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b4/prop' carries the tool or held part."
     },
@@ -775,11 +798,12 @@
         "assets/char/vat/char.worker.b4.fasten.lockwire.vat.bin",
         "assets/char/vat/char.worker.b4.inspect.gauge.vat.bin",
         "assets/char/vat/char.worker.b4.push.slide.vat.bin",
-        "assets/char/vat/char.worker.b4.work.generic.vat.bin"
+        "assets/char/vat/char.worker.b4.work.generic.vat.bin",
+        "assets/char/vat/char.worker.b4.inspect.piston.vat.bin"
       ],
-      "vatBytes": 69658000,
+      "vatBytes": 74894360,
       "boneTexture": "assets/char/vat/char.worker.b4.bones.bin",
-      "boneTextureBytes": 3828000,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
@@ -823,8 +847,8 @@
         2326,
         723
       ],
-      "bytes": 2356180,
-      "bytesRaw": 9608636,
+      "bytes": 2471840,
+      "bytesRaw": 10178532,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -859,6 +883,8 @@
         "inspect.gauge.h35",
         "push.slide.h35",
         "work.generic.h35",
+        "inspect.piston.h35",
+        "inspect.piston.right.h35",
         "wait.h27.v0",
         "place.small_part.h27.v0",
         "place.small_part.magnet.h27.v0",
@@ -910,7 +936,10 @@
         "fasten.brace.bolt.h27.v3",
         "fasten.brace.screw.h27.v3",
         "fasten.brace.bolt.h27.v4",
-        "fasten.brace.screw.h27.v4"
+        "fasten.brace.screw.h27.v4",
+        "place.small_part.h35.v5",
+        "fasten.wrench.h35.v5",
+        "work.generic.h35.v5"
       ],
       "notes": "Near-camera worker, body type b5 (youth, stature 1.65 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b5/prop' carries the tool or held part."
     },
@@ -970,12 +999,61 @@
         "assets/char/vat/char.worker.b5.fasten.lockwire.vat.bin",
         "assets/char/vat/char.worker.b5.inspect.gauge.vat.bin",
         "assets/char/vat/char.worker.b5.push.slide.vat.bin",
-        "assets/char/vat/char.worker.b5.work.generic.vat.bin"
+        "assets/char/vat/char.worker.b5.work.generic.vat.bin",
+        "assets/char/vat/char.worker.b5.inspect.piston.vat.bin"
       ],
-      "vatBytes": 70876000,
+      "vatBytes": 76203920,
       "boneTexture": "assets/char/vat/char.worker.b5.bones.bin",
-      "boneTextureBytes": 3828000,
+      "boneTextureBytes": 4115760,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
+    },
+    {
+      "id": "env.bldg.johnR.exterior",
+      "file": "assets/env/env.bldg.johnR.exterior.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          226.162,
+          0,
+          -232.654
+        ],
+        "max": [
+          268.224,
+          16.054,
+          -1.006
+        ]
+      },
+      "triangles": [
+        240
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R023"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 7756,
+      "notes": "John R Street surface from the facade plane to the street's east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1's env.wall.bay_4storey roof at 59 ft (reported).",
+      "lightmapUV2": {
+        "atlasPx": 1024,
+        "islands": 2,
+        "texelsPerMetre": 8.13,
+        "uvCoverage": 0.953,
+        "minPadPx": 7,
+        "borderPx": 6,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true,
+        "baked": false
+      }
     },
     {
       "id": "env.bldg.johnR_fa.shafts",
@@ -1069,54 +1147,6 @@
         "uvCoverage": 0.9358,
         "minPadPx": 2,
         "borderPx": 2,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 0,
-        "pass": true,
-        "baked": false
-      }
-    },
-    {
-      "id": "env.bldg.johnR.exterior",
-      "file": "assets/env/env.bldg.johnR.exterior.glb",
-      "class": "env",
-      "bbox_m": {
-        "min": [
-          226.162,
-          0,
-          -232.654
-        ],
-        "max": [
-          268.224,
-          16.054,
-          -1.006
-        ]
-      },
-      "triangles": [
-        240
-      ],
-      "textures": [],
-      "state": "AB",
-      "area": "area.johnR.final_assembly",
-      "sources": [
-        "S106",
-        "estimate"
-      ],
-      "photoRefs": [
-        "R023"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
-      "origin": "plant origin (geometry in plant coordinates)",
-      "instances": 1,
-      "bytes": 7756,
-      "notes": "John R Street surface from the facade plane to the street's east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1's env.wall.bay_4storey roof at 59 ft (reported).",
-      "lightmapUV2": {
-        "atlasPx": 1024,
-        "islands": 2,
-        "texelsPerMetre": 8.13,
-        "uvCoverage": 0.953,
-        "minPadPx": 7,
-        "borderPx": 6,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
         "pass": true,
@@ -6787,425 +6817,6 @@
       "bytesRaw": 10664
     },
     {
-      "id": "part.chassis_a.axles",
-      "file": "assets/part/part.chassis_a.axles.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.4224,
-          -0.1143,
-          -0.7874
-        ],
-        "max": [
-          1.2954,
-          0.1905,
-          0.7874
-        ]
-      },
-      "triangles": [
-        1356,
-        446,
-        104
-      ],
-      "textures": [],
-      "materials": [
-        "mat.cast_iron",
-        "mat.japan_black",
-        "mat.steel_machined"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 1 of 4 of State A, milestone 'axles' (shown after chassis.A.op01 ends): axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 55388,
-      "bytesRaw": 116128,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
-    },
-    {
-      "id": "part.chassis_a.components",
-      "file": "assets/part/part.chassis_a.components.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.8288,
-          -0.3429,
-          -0.8661
-        ],
-        "max": [
-          1.69,
-          1.1002,
-          0.8661
-        ]
-      },
-      "triangles": [
-        10440,
-        3746,
-        708
-      ],
-      "textures": [],
-      "materials": [
-        "mat.brass",
-        "mat.cast_iron",
-        "mat.hole_dark",
-        "mat.japan_black",
-        "mat.rubber_tyre",
-        "mat.steel_machined",
-        "mat.steel_rolled",
-        "mat.terne_plate",
-        "mat.wood_oiled"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "engine and transmission",
-          "value": "block 22 x 8.2 x 10.4 in, head 2.2 in, crankcase/pan 46 in from the front nose to the universal joint, flywheel housing 16.4 in dia; crank axis 2 in above the frame rails' underside",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE, block level (brief: slice 3 details the engine). Proportions against the frame and wheels on R017 and leaf 167 ('Lowering Motor'); Model T layout (four cylinders en bloc, detachable head, pressed-steel crankcase forming the pan of the transmission, three pedals) is period general knowledge, not measured from a drawing. A Ford engine drawing would fix it (not fetched)"
-        },
-        {
-          "name": "dash and steering",
-          "value": "dash board 34 x 15 in; steering column about 42 in from the gear on the left rail; wheel 15 in dia, four spokes, wood rim",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'steering wheel about 15-16 in (estimate)'); dash proportions from R017 and R016 against the 32 in frame; the dash unit of S147 (c.1916) includes the coil, the 1914 form is assumed the same (post-B detail, medium)"
-        },
-        {
-          "name": "gasoline tank",
-          "value": "11 in dia x 26 in long, crosswise on the frame behind the dash",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: R017 and R016 show a short cylinder lying crosswise behind the dash, about twice as long as its diameter and a little narrower than the frame (the driver sits on it, R016); the period 10-gallon capacity (general knowledge, not in a held source) gives about 11 x 26 in"
-        },
-        {
-          "name": "radiator",
-          "value": "core 20 x 22 in, 4 in deep; brass shell with top tank 4.5 in; overall 29 in high",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: brass radiator of the 1913/14 car (period general knowledge); height against the front wheel on R016 and R017 (top a little over 1.5 wheel diameters above the ground)"
-        },
-        {
-          "name": "front mud-guards",
-          "value": "crowned sheet 7 in wide arched 2 in clear of the 30 in tyre, 15-165 deg; lamp brackets on the frame horns",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "S001 p.142 op 4 (lamp brackets and front mud-guards at this line, chassis_B.json); form and clearance ESTIMATES (Model T pattern, general knowledge). Rear guards and running boards: not in this line's op list (S142 lists 'footboard and fenders' with the body in early 1913), so not built"
-        },
-        {
-          "name": "muffler",
-          "value": "cylinder 6 x 22 in under the right rail, pipe to the manifold",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "S001 op 19 (muffler and exhaust, chassis_B.json); 'Pile of mufflers at left hand' (S001 p.138 caption, R008). Size ESTIMATE"
-        },
-        {
-          "name": "motor pans",
-          "value": "flat sheet pans from the crankcase to the side rails, dash to front cross member",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "S001 op 30 ('motor pans', chassis_B.json); form ESTIMATE (Model T splash pans)"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "10 of 13",
-      "notes": "Chassis stage 4 of 4 of State A, milestone 'components' (shown after chassis.A.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestone 'driven_off' (op 05). No body: it is dropped later. Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 305600,
-      "bytesRaw": 752612,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
-    },
-    {
-      "id": "part.chassis_a.frame",
-      "file": "assets/part/part.chassis_a.frame.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.8288,
-          -0.1143,
-          -0.7874
-        ],
-        "max": [
-          1.524,
-          0.2921,
-          0.7874
-        ]
-      },
-      "triangles": [
-        2852,
-        1020,
-        188
-      ],
-      "textures": [],
-      "materials": [
-        "mat.cast_iron",
-        "mat.japan_black",
-        "mat.steel_machined",
-        "mat.steel_rolled"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 2 of 4 of State A, milestone 'frame' (shown after chassis.A.op02 ends): axle_front, axle_rear, frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 98008,
-      "bytesRaw": 234604,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
-    },
-    {
-      "id": "part.chassis_a.wheels",
-      "file": "assets/part/part.chassis_a.wheels.glb",
-      "class": "part",
-      "bbox_m": {
-        "min": [
-          -1.8288,
-          -0.3429,
-          -0.8661
-        ],
-        "max": [
-          1.651,
-          0.4191,
-          0.8661
-        ]
-      },
-      "triangles": [
-        7988,
-        2604,
-        428
-      ],
-      "textures": [],
-      "materials": [
-        "mat.brass",
-        "mat.cast_iron",
-        "mat.japan_black",
-        "mat.rubber_tyre",
-        "mat.steel_machined",
-        "mat.steel_rolled"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001"
-      ],
-      "photoRefs": [
-        "R057"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "wheelbase",
-          "value": 100,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "gauge (tread)",
-          "value": 56,
-          "unit": "in",
-          "source": "S001",
-          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
-          "confidence": "high"
-        },
-        {
-          "name": "wheel and tyre",
-          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
-        },
-        {
-          "name": "axle seat to ground",
-          "value": 13.5,
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
-        },
-        {
-          "name": "frame",
-          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
-        },
-        {
-          "name": "milestones",
-          "value": "axles, frame, wheels, components (driven_off: no visible change)",
-          "unit": "-",
-          "source": "S001",
-          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
-          "confidence": "medium"
-        }
-      ],
-      "dimensionsEstimated": "3 of 6",
-      "notes": "Chassis stage 3 of 4 of State A, milestone 'wheels' (shown after chassis.A.op03 ends): axle_front, axle_rear, frame, brackets, springs, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
-      "bytes": 216284,
-      "bytesRaw": 535300,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
-    },
-    {
       "id": "part.chassis.axles",
       "file": "assets/part/part.chassis.axles.glb",
       "class": "part",
@@ -8603,6 +8214,425 @@
       "notes": "Chassis stage 11 of 12 of State B, milestone 'wheels' (shown after chassis.B.op33 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
       "bytes": 295496,
       "bytesRaw": 729056,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.axles",
+      "file": "assets/part/part.chassis_a.axles.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.4224,
+          -0.1143,
+          -0.7874
+        ],
+        "max": [
+          1.2954,
+          0.1905,
+          0.7874
+        ]
+      },
+      "triangles": [
+        1356,
+        446,
+        104
+      ],
+      "textures": [],
+      "materials": [
+        "mat.cast_iron",
+        "mat.japan_black",
+        "mat.steel_machined"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "3 of 6",
+      "notes": "Chassis stage 1 of 4 of State A, milestone 'axles' (shown after chassis.A.op01 ends): axle_front, axle_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 55388,
+      "bytesRaw": 116128,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.components",
+      "file": "assets/part/part.chassis_a.components.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.8288,
+          -0.3429,
+          -0.8661
+        ],
+        "max": [
+          1.69,
+          1.1002,
+          0.8661
+        ]
+      },
+      "triangles": [
+        10440,
+        3746,
+        708
+      ],
+      "textures": [],
+      "materials": [
+        "mat.brass",
+        "mat.cast_iron",
+        "mat.hole_dark",
+        "mat.japan_black",
+        "mat.rubber_tyre",
+        "mat.steel_machined",
+        "mat.steel_rolled",
+        "mat.terne_plate",
+        "mat.wood_oiled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "engine and transmission",
+          "value": "block 22 x 8.2 x 10.4 in, head 2.2 in, crankcase/pan 46 in from the front nose to the universal joint, flywheel housing 16.4 in dia; crank axis 2 in above the frame rails' underside",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE, block level (brief: slice 3 details the engine). Proportions against the frame and wheels on R017 and leaf 167 ('Lowering Motor'); Model T layout (four cylinders en bloc, detachable head, pressed-steel crankcase forming the pan of the transmission, three pedals) is period general knowledge, not measured from a drawing. A Ford engine drawing would fix it (not fetched)"
+        },
+        {
+          "name": "dash and steering",
+          "value": "dash board 34 x 15 in; steering column about 42 in from the gear on the left rail; wheel 15 in dia, four spokes, wood rim",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'steering wheel about 15-16 in (estimate)'); dash proportions from R017 and R016 against the 32 in frame; the dash unit of S147 (c.1916) includes the coil, the 1914 form is assumed the same (post-B detail, medium)"
+        },
+        {
+          "name": "gasoline tank",
+          "value": "11 in dia x 26 in long, crosswise on the frame behind the dash",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: R017 and R016 show a short cylinder lying crosswise behind the dash, about twice as long as its diameter and a little narrower than the frame (the driver sits on it, R016); the period 10-gallon capacity (general knowledge, not in a held source) gives about 11 x 26 in"
+        },
+        {
+          "name": "radiator",
+          "value": "core 20 x 22 in, 4 in deep; brass shell with top tank 4.5 in; overall 29 in high",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: brass radiator of the 1913/14 car (period general knowledge); height against the front wheel on R016 and R017 (top a little over 1.5 wheel diameters above the ground)"
+        },
+        {
+          "name": "front mud-guards",
+          "value": "crowned sheet 7 in wide arched 2 in clear of the 30 in tyre, 15-165 deg; lamp brackets on the frame horns",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 p.142 op 4 (lamp brackets and front mud-guards at this line, chassis_B.json); form and clearance ESTIMATES (Model T pattern, general knowledge). Rear guards and running boards: not in this line's op list (S142 lists 'footboard and fenders' with the body in early 1913), so not built"
+        },
+        {
+          "name": "muffler",
+          "value": "cylinder 6 x 22 in under the right rail, pipe to the manifold",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 op 19 (muffler and exhaust, chassis_B.json); 'Pile of mufflers at left hand' (S001 p.138 caption, R008). Size ESTIMATE"
+        },
+        {
+          "name": "motor pans",
+          "value": "flat sheet pans from the crankcase to the side rails, dash to front cross member",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S001 op 30 ('motor pans', chassis_B.json); form ESTIMATE (Model T splash pans)"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "10 of 13",
+      "notes": "Chassis stage 4 of 4 of State A, milestone 'components' (shown after chassis.A.op04 ends): frame, brackets, springs, axle_front, axle_rear, front_guards, tank, motor, dash, muffler, pans, wheel_front, wheel_rear, radiator, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Also shown for milestone 'driven_off' (op 05). No body: it is dropped later. Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 305600,
+      "bytesRaw": 752612,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.frame",
+      "file": "assets/part/part.chassis_a.frame.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.8288,
+          -0.1143,
+          -0.7874
+        ],
+        "max": [
+          1.524,
+          0.2921,
+          0.7874
+        ]
+      },
+      "triangles": [
+        2852,
+        1020,
+        188
+      ],
+      "textures": [],
+      "materials": [
+        "mat.cast_iron",
+        "mat.japan_black",
+        "mat.steel_machined",
+        "mat.steel_rolled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "3 of 6",
+      "notes": "Chassis stage 2 of 4 of State A, milestone 'frame' (shown after chassis.A.op02 ends): axle_front, axle_rear, frame, brackets, springs, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 98008,
+      "bytesRaw": 234604,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "part.chassis_a.wheels",
+      "file": "assets/part/part.chassis_a.wheels.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -1.8288,
+          -0.3429,
+          -0.8661
+        ],
+        "max": [
+          1.651,
+          0.4191,
+          0.8661
+        ]
+      },
+      "triangles": [
+        7988,
+        2604,
+        428
+      ],
+      "textures": [],
+      "materials": [
+        "mat.brass",
+        "mat.cast_iron",
+        "mat.japan_black",
+        "mat.rubber_tyre",
+        "mat.steel_machined",
+        "mat.steel_rolled"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R057"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "wheelbase",
+          "value": 100,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "gauge (tread)",
+          "value": 56,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.20 (leaf 41): 'The 1914 \"Model T\" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels'",
+          "confidence": "high"
+        },
+        {
+          "name": "wheel and tyre",
+          "value": "30 in overall; tyres 30 x 3 front, 30 x 3 1/2 rear; 12 wood spokes; clincher rims; brass hub caps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'wheel diameter 30 in (estimate', Model T 30 x 3 and 30 x 3 1/2 tyres, period general knowledge, not in a held source; S001 p.20 'wood-spoke wheels'). R016 side-on view read against the 100 in wheelbase gives about 32 in (+-3) including perspective; 30 kept. Spoke count read on R017 (12 visible on the near wheel). White tyres in every plate (R013, R016, R017)"
+        },
+        {
+          "name": "axle seat to ground",
+          "value": 13.5,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: wheel radius 15 in minus half an axle-beam / housing-tube depth (about 1.5 in); front beam and rear tubes taken at the same level so the chassis slides level on the rails. Consequence: on wheels, the origin is 13.5 in above the ground"
+        },
+        {
+          "name": "frame",
+          "value": "side rails 4 in channel (1.5 in flanges), 32 in wide outside, 132 in long (10 in ahead of the front axle, 22 in behind the rear axle), top 25 in above the ground",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (dossier sec.4: 'frame length and width not sourced (estimate: frame about 11 ft x 2.8 ft)'; gap G11). Length 132 in = the dossier's 11 ft; width 32 in inside its 2.8 ft; channel depth and ride height by proportion against the 30 in wheels on R016 and R017"
+        },
+        {
+          "name": "milestones",
+          "value": "axles, frame, wheels, components (driven_off: no visible change)",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.135-136 (leaf 158-159) as in sim/scenarios/slice2/chassis_A.json milestones",
+          "confidence": "medium"
+        }
+      ],
+      "dimensionsEstimated": "3 of 6",
+      "notes": "Chassis stage 3 of 4 of State A, milestone 'wheels' (shown after chassis.A.op03 ends): axle_front, axle_rear, frame, brackets, springs, wheel_front, wheel_rear, merged per material. Origin on the car centre line midway between the axle centres at the rail seat (underside of the axles); +X = front of the car = travel; Blender +Y (glTF -Z) = the car's left (driver's) side. On a State B line: origin at the line axis, rail-top height. Socket 'ground' = the wheel contact plane (on wheels, on roller frames, the floor or State A stands: put this socket on the surface); 'frame_seat' = underside of the side rails, for the stages before the axles (side line, stacks, State A horses). mount_* sockets: pose of a delivered component (part.model_t.<component> origin; right wheels turned 180 deg about up). Pick proxy (_pick) = the lod0 bounding box plus 1 in; socket 'pick' = a point on the middle cross member's top face, on solid geometry at every stage.",
+      "bytes": 216284,
+      "bytesRaw": 535300,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
@@ -14198,6 +14228,65 @@
       }
     },
     {
+      "id": "prop.bg.oil_box",
+      "file": "assets/prop/prop.bg.oil_box.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.076,
+          0,
+          -0.051
+        ],
+        "max": [
+          0.076,
+          0.032,
+          0.051
+        ]
+      },
+      "triangles": [
+        72,
+        72,
+        10
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the box centre; long side along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        -0.25,
+        0.25,
+        -0.167,
+        0.167
+      ],
+      "height_ft": 0.104,
+      "bytes": 7128,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): a shallow open sheet-iron box of oil at operation 1 (S001 p.108, old style: \"Oil pin, by dipping end in box of oil\"; p.106: \"Operations, tools, and benches were the same as now used\"; new-style operation 1 \"oil pin\"). 6 x 4 in, 1.25 in deep, oil to 0.85 in: estimates. Black sheet (mat.mach.sheet_steel) for box and oil, no new material. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 119.68,
+        "uvCoverage": 0.3221,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 16,
+        "signedVolume_ft3": 0.012,
+        "pass": true
+      },
+      "lodNote": "lod2 is 14 % of lod0 (10 of 72): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
       "id": "prop.bg.pile_castings",
       "file": "assets/prop/prop.bg.pile_castings.glb",
       "class": "prop",
@@ -15086,6 +15175,124 @@
       "lodNote": "lod2 is 62 % of lod0 (84 of 136): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
+      "id": "prop.bg.wip.piston_pin_out",
+      "file": "assets/prop/prop.bg.wip.piston_pin_out.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.099,
+          0,
+          -0.048
+        ],
+        "max": [
+          0.129,
+          0.104,
+          0.049
+        ]
+      },
+      "triangles": [
+        1824,
+        1416,
+        32
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the pair centre; pair along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -0.324,
+        0.423,
+        -0.162,
+        0.157
+      ],
+      "height_ft": 0.342,
+      "bytes": 106076,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): two pistons after operation 1 (S001 p.108: \"Drive out pin, oil pin, enter pin-end in piston\"), standing on their skirts, each pin entered at one end and sticking out 1.2 in (estimate), placed between the vises of operations 1 and 2 (S001 p.109: \"placed on the bench after operation 1, ready to hand to the man who performs operation 2\"). Piston as prop.bg.wip.piston_pins. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 660,
+        "texelsPerMetre": 30.86,
+        "uvCoverage": 0.0387,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.017,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.wip.piston_pins",
+      "file": "assets/prop/prop.bg.wip.piston_pins.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.148,
+          0,
+          -0.096
+        ],
+        "max": [
+          0.149,
+          0.104,
+          0.098
+        ]
+      },
+      "triangles": [
+        5256,
+        4152,
+        96
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the group centre; two rows of three along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -0.487,
+        0.488,
+        -0.32,
+        0.316
+      ],
+      "height_ft": 0.342,
+      "bytes": 281744,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): six Model T pistons (3.75 in, 4.1 in long; S001 p.18) standing on their skirts, crowns up, with their pins in them, as they come to the piston-and-rod bench for operation 1 (S001 p.106: \"The pistons and pins come to the piston-and-rod-assembling bench with the pins in the pistons\"). Hollow skirt, three ring grooves, steel pin with brass bush ends (folded into the pin material: two materials). Count and spacing estimates; no plate used. Probe-lit, outside the bake record; fetched after the first view (BG_LATE_ASSETS). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 1927,
+        "texelsPerMetre": 16.85,
+        "uvCoverage": 0.0336,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.049,
+        "pass": true
+      }
+    },
+    {
       "id": "prop.bg.wip.piston_rod",
       "file": "assets/prop/prop.bg.wip.piston_rod.glb",
       "class": "prop",
@@ -15475,6 +15682,65 @@
         "pass": true
       },
       "lodNote": "lod2 is 17 % of lod0 (100 of 576): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "prop.bg.wip.rods",
+      "file": "assets/prop/prop.bg.wip.rods.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.119,
+          0,
+          -0.13
+        ],
+        "max": [
+          0.124,
+          0.032,
+          0.132
+        ]
+      },
+      "triangles": [
+        2128,
+        1456,
+        10
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the group centre; rods along local X, side by side along local Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -0.389,
+        0.408,
+        -0.434,
+        0.425
+      ],
+      "height_ft": 0.106,
+      "bytes": 122336,
+      "notes": "State B. Machinery pass mach-blockg (D202 ruling 2): four loose connecting rods lying flat side by side, end for end, at operation 2 (S001 p.106: \"The rods come to the bench by themselves\"). Rod as the build's P table (S001 p.197: drop forging, pinch screw in the top eye, cap on two bolts, babbitted big end; 7.5-in centres an estimate); forging and machined small parts (two materials). Count and spacing estimates; no plate used. Probe-lit, outside the bake record; fetched after the first view. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 771,
+        "texelsPerMetre": 44.12,
+        "uvCoverage": 0.0855,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.011,
+        "pass": true
+      }
     },
     {
       "id": "prop.bg.work_slide",

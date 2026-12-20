@@ -18,6 +18,14 @@ between its channels), and writes into assets/light/shop_se.lightmap.json:
                   the same build by world/tools/pack_env.ts)
   atlases.*.fileLow  half-resolution copies (first view), RGBA channels resampled separately so the
                   AO alpha is not premultiplied into the colour
+  floorMask.sha256, floorMask.pixelSha256, floorMask.bakedWith (light pass 45, D198 gap): the
+                  floor mask is a bake input (the floor's albedo in every part's bounce). sha256 =
+                  the shipped lossless webp's bytes, pixelSha256 = its decoded RGB bytes (uint8,
+                  file rows top first); bakedWith[part] = the mask pixels each part's fragment says
+                  it was baked with (light_pass.py floor_mask_input). The runtime and
+                  world/tools/check_bake_inputs.ts reject the bake when the shipped mask is not the
+                  recorded file or any mask-reading part was baked with another mask
+                  (world/src/lit/bakeCheck.ts checkFloorMaskInput).
 and into assets/light/shop_se.probes.json:
   dominantDirection  per probe x, y, z, w (world frame, unit vector TOWARDS the light; w = the
                   lobe's Rec.709 luminance Ld, E/pi units), the form probeDirections() reads
@@ -66,6 +74,40 @@ def merge_floor_line(m, v):
     states = {**fl.get("states", {}), **v.get("states", {})}
     fl.update(v)
     fl["states"] = states
+
+
+def set_floor_mask_record(m, v):
+    """The floor part's floorMask record (file, px, channels) replaces the old one; the per-part
+    floor-mask inputs (bakedWith) are kept, since the other parts' entries still describe their bakes."""
+    bw = (m.get("floorMask") or {}).get("bakedWith")
+    m["floorMask"] = dict(v)
+    if bw:
+        m["floorMask"]["bakedWith"] = bw
+
+
+def mask_baked_with(m, part, v):
+    """Light pass 45: the floor mask a part was baked with (its fragment's floorMaskInput)."""
+    m.setdefault("floorMask", {}).setdefault("bakedWith", {})[part] = v["pixelSha256"]
+
+
+def mask_pixel_sha(path):
+    """SHA-256 of a mask image's RGB bytes (uint8, rows as in the file, top first): light_pass.py floor_mask_input."""
+    a = np.ascontiguousarray(np.asarray(Image.open(path).convert("RGB"), dtype=np.uint8))
+    return hashlib.sha256(a.tobytes()).hexdigest()
+
+
+def hash_floor_mask(m):
+    """Light pass 45: record the shipped mask (file bytes and pixels) and warn about every part whose
+    recorded input differs from it (the runtime rejects such a bake; nothing is rehashed to hide it)."""
+    f = os.path.join(ROOT, m.get("floorMask", {}).get("file", "assets/light/shop_se.floor_mask.webp"))
+    if not os.path.exists(f):
+        return
+    fm = m.setdefault("floorMask", {})
+    fm["sha256"] = sha(f)
+    fm["pixelSha256"] = mask_pixel_sha(f)
+    stale = sorted(p for p, h in fm.get("bakedWith", {}).items() if h != fm["pixelSha256"])
+    if stale:
+        print("WARNING: floor mask changed since these parts were baked (bake check will reject):", ", ".join(stale))
 
 
 def partial_parts(argv):
@@ -187,6 +229,10 @@ def merge():
                 merge_floor_line(m, v)
             elif k == "lineProbes":
                 m.setdefault("lineProbes", {}).update(v)
+            elif k == "floorMask":
+                set_floor_mask_record(m, v)
+            elif k == "floorMaskInput":
+                mask_baked_with(m, part, v)
             else:
                 m[k] = v
         mem = os.path.join(BUILD, f"time_{part}.txt")
@@ -459,6 +505,12 @@ def partial(parts):
             elif k == "floorLine":
                 merge_floor_line(m, v)
                 touched["records"].append(k)
+            elif k == "floorMask":
+                set_floor_mask_record(m, v)
+                touched["records"].append(k)
+            elif k == "floorMaskInput":
+                mask_baked_with(m, part, v)
+                touched["records"].append("floorMask.bakedWith")
             else:
                 m[k] = v
                 touched["records"].append(k)
@@ -475,6 +527,7 @@ def partial(parts):
         background_assets(m)
     if "floor" in parts:
         encode_floor_mask(m)
+    hash_floor_mask(m)
     for st in touched["lineProbes"]:
         finish_line_probes(st, m["lineProbes"][st])
     m.setdefault("partialBakes", []).append({
@@ -510,6 +563,7 @@ def main():
         finish_atlas(k, a, enc, png_required=False)
     for st, rec in m.get("lineProbes", {}).items():
         finish_line_probes(st, rec)
+    hash_floor_mask(m)
     # light pass 34: no haze copy in the bake record. The runtime reads world/lighting/shop_se.json
     # (lit.ts LIGHTING.haze) and nothing read this copy; a partial run never refreshed it, so it went
     # stale (roof 0.012 against the live 0.008 after light pass 33).

@@ -1790,8 +1790,9 @@ export class Crowd {
       if (x.fixed) {
         // crowd r07: a background man plays a seeded posture variant of his clip (stance variety),
         // never an excluded (body, clip) pair; when none is clean, an idle-safe substitute.
-        // crowd r34 follow-up (D196 ruling 2): the variant of his posture class (department shares, crowdPosture.ts)
-        const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, postureVariant(x.w.id, body.id, choice.clip, departmentOf(x.w.id)) ?? hashVariant(x.w.id), true);
+        // crowd r34 follow-up (D196 ruling 2): the variant of his posture class (department shares, crowdPosture.ts);
+        // crowd r35: the upright class plays the upright variant v5 where his clip has it
+        const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, postureVariant(x.w.id, body.id, choice.clip, departmentOf(x.w.id), true) ?? hashVariant(x.w.id), true);
         if (pr.clip !== choice.clip) {
           if (pr.substitutedFrom) st.substituted[`${pr.substitutedFrom}>${pr.clip}`] = (st.substituted[`${pr.substitutedFrom}>${pr.clip}`] ?? 0) + 1;
           choice = fixedClip({ clip: pr.clip, phaseS: x.fixed.phaseS }, mode, wallS);

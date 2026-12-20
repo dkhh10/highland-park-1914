@@ -144,7 +144,7 @@ export function loadAsset(id: string, errors: string[]): Promise<LoadedAsset | n
 }
 
 /** SHA-256 of a buffer as hex (WebCrypto; null where it is unavailable, e.g. an insecure origin). */
-async function sha256Hex(buf: ArrayBuffer): Promise<string | null> {
+export async function sha256Hex(buf: ArrayBuffer): Promise<string | null> {
   const subtle = (globalThis.crypto as Crypto | undefined)?.subtle;
   if (!subtle) return null;
   try {
