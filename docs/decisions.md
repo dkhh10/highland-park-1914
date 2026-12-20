@@ -8674,3 +8674,53 @@ Main 5fe1b419 = df4cdd1d + `mach-slide` (b2e4c4b4;
 Checks on main: tsc 0; vitest 1087 passed, 6 skipped; check 1 82.4,
 3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04.
 Snapshot 98.
+
+## D203: crowd weights re-sourced; scored-plate counts retired (2026-12-20)
+
+The historian re-sourced the six weights marked "scored-plate derived,
+pending" (`docs/research/crowd_weights_resource.md`). R001–R004, R108
+and R110–R112 were never opened. New sources S372–S375.
+
+**Rulings:**
+1. **Outfits, State B:** adopt the non-scored r34 count. Shirt sleeves
+   0.58, jackets 0.28, waistcoat 0.08, overalls 0.06; long aprons 0.32,
+   waist aprons 0.03. Per-outfit split as in the note. Confidence
+   low-medium.
+2. **Outfits, State A:** the State B shares, marked `estimate: no
+   non-scored evidence` (no legible 1913 photograph exists). The
+   jacket-heavy State A mix came from R001/R108 and is dropped.
+3. **Retire `PLATE_COUNT` and `OUTFIT_RANGES_B`** as sources. Keep them
+   only if a test needs them, renamed and marked retired.
+4. **`MOUSTACHE_P` 0.30** in both states, inside the S001 (9/24) and
+   S302 (5/55) range. Conflict logged: S001's posed interiors against
+   later street plates. No beards (0/79).
+5. **Skin tones:** follow the workforce record per state, with low
+   confidence.
+   - **State A (Sept 1913):** the darkest tone at 0. Ford's first
+     African-American employee is recorded as hired in February 1914
+     (S372).
+   - **State B (Apr 1914):** the darkest tone at 0.5 %; fifty by 1916
+     (S165).
+   - Tone 5 at about 5 % (weathered olive faces; an estimate).
+   - The rest renormalised to about 20/27/27/20 %.
+   - Purpose: historical fidelity of the 1913/14 workforce, not plate
+     matching.
+   - The "first employee" claim lacks a cited archival basis (conflict
+     2). Both readings round to about 0 in the crowd.
+6. **Skin colours:** the light-pass-10 fit to R001/R108 face greys is
+   dropped. Re-derive from measured skin reflectance (S326, S327);
+   lighting's job, queued.
+7. **`COAT_TONE_MAX` 1.22:** kept, re-sourced from non-scored garment
+   pairs (1.27–1.47 apart). Low confidence.
+8. **`postureRule.h27`:** values kept, marked `estimate: no non-scored
+   evidence` (the stoop follows from S001 p.111's low rail; the turns
+   are limited by collision and reach).
+9. **Palette gaps:** add a dark long-apron tone, since 11 of 34 long
+   aprons print dark in the non-scored count. Striped shirts keep their
+   small share as an estimate.
+
+**Expected effect:** garments, moustaches and skin tones change across
+the plates, by design. A crowd pass applies rulings 1–5 and 9, with
+the who-check (no man may move or turn) and pair review. It also takes
+the variant-selection fix found in crowd r35b: resolve the played clip
+first, then draw the variant from that clip's own posture row.
