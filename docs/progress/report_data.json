@@ -57,7 +57,7 @@
   ],
   "viewsNote": "The snapshots hold only matched-camera views (R001, R108, R003, R004); there is no fixed walking view in them yet, so R004 stands in for the fourth strip. Matched cameras are camera positions estimated from period photographs; the photographs themselves are reference only and do not appear here.",
   "imageAllow": "^R\\d{3}_[AB]_(t\\d+_)?(colour|photo1914)\\.png$",
-  "thumbs": { "mediumWidth": 560, "mediumQuality": 44, "smallWidth": 160, "smallQuality": 50, "budgetBytes": 6000000 },
+  "thumbs": { "mediumWidth": 560, "mediumQuality": 40, "smallWidth": 160, "smallQuality": 50, "budgetBytes": 6000000 },
   "workstreams": [
     { "name": "QA critic", "match": "\\bQA\\b|\\bcritic\\b" },
     { "name": "Historian", "match": "historian|asset research|browser fetch|sources" },
