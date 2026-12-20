@@ -2348,6 +2348,80 @@ was sized from the R112 and R110 plates. Scored plates were not used.
   (D200 layout); on the centre line it would stand in the North Bench's tote of finished assemblies. Logged as a
   conflict in the report.
 
+## Added by historian (crowd weights re-sourced from non-scored evidence, 2026-12-20; D196 ruling 5, D198)
+
+Report: `docs/research/crowd_weights_resource.md`. The scored plates R001-R004, R108 and R110-R112 were not opened and
+are not used as evidence. Nothing was downloaded; no image was added to the repository. Values are recommendations;
+no code was changed. Every weight below that was marked "scored-plate derived, pending" in the crowd r34 follow-up
+audit is either re-sourced here or marked `estimate: no non-scored evidence` (report, section 1).
+
+- **S001 addition (workforce origins, page images read 2026-12-20).**
+  - p.22 to p.23 (leaves 43 to 44): Highland Park village "at the date of this writing (Feb. 14, 1914)" has "a
+    cosmopolitan population of about 20,000". The list of origins includes Poles, Russians, Jews, Italians, Greeks,
+    Armenians and "Negroes".
+  - p.56 (leaf 79): the change-of-address notice goes to every employee in eight languages: "English, Italian,
+    German, Polish, Greek, Turkish, Russian and Roumanian".
+  - Good for: the origin mix behind the skin-tone weights. The p.22 list is the village, not the plant.
+  - Rights: PD-ship. Confidence: high for the wording.
+- **S001 addition (faces: moustaches and beards, non-scored photographs).**
+  - Method: by eye on the 150-ppi page images, near faces only, 1.6x to 3.8x enlargement; p.111 from the intern
+    300-ppi scan.
+  - 11 photographs (pp.25, 89, 111, 113 upper and lower, 119, 121, 126, 148 lower, 200, 273), 24 readable faces:
+    moustache 9 (38 %, Wilson 90 % 23-54 %), full beard 0.
+  - Dates: spring 1914 to October 1914 (p.273, post-B).
+  - Good for: `MOUSTACHE_P`. Confidence: low (halftone, small n, near men often older or posed).
+- **S302 addition (faces, LoC det.4a25685 and det.4a25683, "4 o'clock shift", R053 and R054).** Method as above, at full
+  resolution (4,800 px). 55 readable faces: moustache 5 (9 %, Wilson 90 % 5-18 %), full beard 0. Date: summer 1915 to 1917
+  (`photo_index.md`), post-B, street, mostly young men facing the camera. Good for: `MOUSTACHE_P` (conflicts with the S001
+  count; report section 4.3, recommended 0.30). Rights: no known restrictions (recorded). Confidence: low-medium.
+- **S001 addition (print greys of neighbouring dark garments, non-scored).**
+  - Method: patch means, 19 x 19 px, on the 150-ppi page images, lighting not separated.
+  - Ratios: p.113 upper 1.47; p.200 1.43; p.39 1.27; p.273 1.32. One more pair (1.96) was left out: one man stood much
+    nearer the flash.
+  - Good for: `COAT_TONE_MAX` (keep 1.22, re-sourced from R001 and R108 to this). Confidence: low.
+- **S001 addition (garments, reuse).** The r34 non-scored count (section "Added by crowd r34" above) is the basis for
+  the recommended outfit shares. State B: shirt sleeves 0.58, jackets 0.28, waistcoat 0.08, overalls 0.06, long aprons
+  0.32, waist aprons 0.03. State A: the same, `estimate: no non-scored evidence` (no 1913 photograph with legible men).
+  Not recounted in this run.
+- **S372 The Henry Ford, object record "William Perry and Others in the Ford Rouge Plant Powerhouse, 1940" (THF124648,
+  artifact 333009),** https://www.thehenryford.org/collections/explore/artifact/333009 (read 2026-12-20 through a
+  web-fetch summary).
+  - Quotes: "In 1914, Henry Ford hired Ford Motor Company's first African American employee, a former bricklayer named
+    William Perry"; "In February 1914, William Perry went to the Ford Motor Company automobile plant in Highland Park".
+  - Paraphrase: he was assigned to the Highland Park powerhouse.
+  - Rights: copyrighted museum text; cite and paraphrase only.
+  - Good for: no African American employee at Ford before February 1914 (State A share 0); State B at most a few, and
+    this one outside the shops we model.
+  - Confidence: medium (museum narrative; archival basis not given in the record).
+- **S373 Kalinski, Peter, "African American Workers at Ford Motor Company," The Henry Ford (web article, 26 Feb 2013),**
+  https://www.thehenryford.org/collections/explore/articles/african-american-workers-at-ford-motor-company (read
+  2026-12-20 through a web-fetch summary).
+  - Quote: "By the end of World War I over 8,000 black workers were employed in the city's auto industry, with 1,675
+    working at Ford."
+  - No pre-1916 figure.
+  - Rights: copyrighted; cite only.
+  - Good for: the scale of Black employment at Ford after the Great Migration began. Not 1913/14.
+  - Confidence: medium.
+- **S374 "Demographic history of Detroit," Wikipedia (table of census figures), read 2026-12-20 through a search-engine
+  summary.**
+  - Figures: 1910 Detroit population 465,766; Black 5,741 (1.23 %).
+  - The 1910 census volume itself was not seen.
+  - Rights: CC BY-SA; facts only.
+  - Good for: the labour pool around Highland Park in 1913/14 was about 1 % Black.
+  - Confidence: medium (secondary table; the total matches census.gov's list of 1910 urban places).
+- **S375 (lead, not read) The Henry Ford, "Language and Citizenship of Ford Motor Company Employees, According to
+  Nationality, as of January 12th, 1917" (object 64.167.572.3.21, THF720885),**
+  https://www.thehenryford.org/collections/explore/artifact/361327 .
+  - A Sociological (Educational) Department table by nationality. The page text gives no figures; they are only in a
+    page image, which was not viewed.
+  - Date: 1917, post-B.
+  - Would give: nationality counts of the Highland Park workforce three years after State B.
+  - Rights: The Henry Ford; reference only.
+  - Confidence: not stated.
+- Not found in this run (searched WebSearch for the Meyer January 1914 nationality table, Peterson 1979, the 1916
+  "fifty" figure in Esch 2018, and the 1926 "The Negro in Detroit" PDF, which returned HTTP 404): a 1913 or early-1914
+  Ford count of Black employees, and the January 1914 nationality table itself (S164 not read).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
