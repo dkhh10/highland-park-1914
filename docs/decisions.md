@@ -8995,3 +8995,28 @@ and justified.
      for a still-camera "photo" mode;
    - whether simulation slices may proceed while slice 1's visual gate is
      still open. This changes CLAUDE.md §2, so it is his call.
+
+## D209: Dennis approves scanned textures, a browser path tracer, and simulation slices running ahead of the visual gate (2026-12-20)
+
+Dennis answered "go ahead" to the three questions of D208.
+
+1. **Downloads approved:** CC0 scanned PBR textures from ambientCG and
+   Poly Haven (wood, cast iron, worn steel, grime and similar, for the
+   plant's surfaces).
+   - Each download is recorded in `docs/sources.md` with URL, licence
+     (CC0) and date.
+   - Raw downloads stay out of the repo; shipped files are processed
+     (KTX2).
+2. **Dependency approved:** `three-gpu-pathtracer` (MIT) for a
+   still-camera photo mode. Prototype first. It ships only if:
+   - the photo mode is a real visitor feature (the browser refines while
+     the camera is still);
+   - live frame times are unaffected (D171);
+   - check 4 then scores what the browser itself renders in that mode,
+     with the mode written into every plate sidecar.
+3. **CLAUDE.md §2 amended in practice:** simulation work on slices 3–5 may
+   proceed while slice 1's visual gate is open. Visual and 3D work stays in
+   slice order. Holdout guard: the chassis inputs frozen at 103acb1 stay
+   untouched. A slice-3 engine supply feeding the chassis line is built as
+   a separate scenario, off by default, until Dennis has run the holdout
+   judgement.
