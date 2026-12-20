@@ -9020,3 +9020,41 @@ Dennis answered "go ahead" to the three questions of D208.
    untouched. A slice-3 engine supply feeding the chassis line is built as
    a separate scenario, off by default, until Dennis has run the holdout
    judgement.
+
+## D210: light pass 47 merged; D206 ruling 1 rested on a wrong premise (2026-12-20)
+
+Main d3c1b751 = 15d97f9c + `light-pass47` (d6ed41ac).
+
+**D206 ruling 1 withdrawn.** The background part of the layout digest
+never hashed the whole file. It hashes one line per placement from `id`,
+`asset`, `state`, `at` and `rotZ`. Men are not in it: they are in no bake
+scene, and only reach the floor mask, which is hashed separately. My
+ruling read a misleading plugin comment. The agent corrected the comments
+and added tests: a change to men's clips or bodies keeps 91 of 91; a
+placement moved 0.01 ft fails all 10 layout parts.
+
+**Merged:**
+- floorRefl regeneration inside `bake_all.sh`. It runs when the `probes`
+  part is baked or the floorRefl check fails. A skip exits 3 with a loud
+  warning.
+- **Deviation accepted:** `probes@A` and `probes@B` alone do not trigger
+  regeneration. They are not inputs, and the staleness check covers any
+  real change.
+- A gap fixed: a full finalize used to drop the floorRefl record silently.
+  It is now reported as stale.
+- Lossless ship gates for shell, inst and bg (VP8L, "exact"). Skipped
+  tests are down from 6 to 3; the lossy floor and floorLine atlases
+  remain.
+
+**Plates:** 7 of 8 identical; R002 has 5 pixels off by 1 code.
+
+**D171 waived:** no runtime change.
+
+**Queued, not urgent:** moving a man without regenerating the floor mask
+leaves the foot-traffic wear stale, and no check catches it.
+
+This was the last infrastructure-only lighting pass under D208 ruling 2.
+
+Checks on main: tsc 0; vitest 1144 passed, 3 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04;
+bake inputs 91/91.
