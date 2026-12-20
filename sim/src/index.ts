@@ -6,10 +6,20 @@ import { compileScenario } from "./load/scenario";
 import { createSimFromModel, type SimOptions } from "./model/sim";
 import type { ParamTable } from "./load/params";
 import type { Sim } from "./types";
+import { compileNet, isNetScenario } from "./net/model";
+import { createNetSim } from "./net/sim";
 
+/**
+ * Scenarios of schema "netscenario/0.1" (slice 3, sim/src/net) run on the network model; every
+ * other scenario runs on the line engine exactly as before (the branch reads only `schema`).
+ */
 export function createSim(scenario: unknown, params: ParamTable[], opts: SimOptions): Sim {
+  if (isNetScenario(scenario)) return createNetSim(compileNet(scenario, params), opts);
   return createSimFromModel(compileScenario(scenario, params), opts);
 }
+
+export { compileNet, isNetScenario, NET_SCHEMA, type NetModel } from "./net/model";
+export { createNetSim, netKpis, NETSTATE_SCHEMA, type NetKpiReport } from "./net/sim";
 
 export { compileScenario, collectParamRefs, collectOpRefs, LoadError } from "./load/scenario";
 export { createSimFromModel, type SimOptions } from "./model/sim";

@@ -1,0 +1,808 @@
+{
+  "schema": "netscenario/0.1",
+  "id": "motor_A",
+  "line": "motor",
+  "state": "A",
+  "unit": "motor",
+  "note": "State A baseline (D211): one set of cylinder-preparation machines (ops 1-28, one position each), whole motors built by one man at a bench (1914 operations as a lower bound, walking share 0.444), crankshaft running-in on stands, power-plant unit test on frames for a fixed time.",
+  "paramTables": [
+    "motor_A.json",
+    "motor_estimates.json"
+  ],
+  "basis": [
+    {
+      "param": "motor.est.A.structure.cylinder_set"
+    },
+    {
+      "param": "motor.est.structure.transmission"
+    },
+    {
+      "param": "motor.est.structure.rough_cylinders"
+    }
+  ],
+  "shift": {
+    "hours": {
+      "param": "motor.A.shift.hours_per_day"
+    }
+  },
+  "workerPerformance": {
+    "pace": {
+      "param": "motor.est.worker.pace"
+    },
+    "spread": {
+      "param": "motor.est.worker.spread"
+    },
+    "allowance": {
+      "param": "motor.est.worker.allowance"
+    }
+  },
+  "pools": [
+    {
+      "id": "motor.A.runin",
+      "capacity": [
+        {
+          "param": "motor.est.A.runin.stands"
+        },
+        {
+          "param": "motor.A.crank_running_in.stand_capacity"
+        }
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "id": "motor.A.buf.benchq",
+      "kind": "wip",
+      "capacity": {
+        "param": "motor.est.A.bench_queue.capacity"
+      }
+    },
+    {
+      "id": "motor.A.buf.testq",
+      "kind": "wip",
+      "capacity": {
+        "param": "motor.est.A.testq.capacity"
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "motor.A.cyl.op01",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op01"
+      ],
+      "workers": {
+        "param": "motor.A.op01.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op01.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op02",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op02"
+      ],
+      "workers": {
+        "param": "motor.A.op02.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op02.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op03",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op03"
+      ],
+      "workers": {
+        "param": "motor.A.op03.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op03.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op04",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op04"
+      ],
+      "workers": {
+        "param": "motor.A.op04.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op04.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op05",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op05"
+      ],
+      "workers": {
+        "param": "motor.A.op05.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op05.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op06",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op06"
+      ],
+      "workers": {
+        "param": "motor.A.op06.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op06.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op07",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op07"
+      ],
+      "workers": {
+        "param": "motor.A.op07.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op07.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op08",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op08"
+      ],
+      "workers": {
+        "param": "motor.A.op08.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op08.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op09",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op09"
+      ],
+      "workers": {
+        "param": "motor.A.op09.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op09.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op10",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op10"
+      ],
+      "workers": {
+        "param": "motor.A.op10.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op10.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op11",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op11"
+      ],
+      "workers": {
+        "param": "motor.A.op11.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op11.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op12",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op12"
+      ],
+      "workers": {
+        "param": "motor.A.op12.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op12.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op13",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op13"
+      ],
+      "workers": {
+        "param": "motor.A.op13.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op13.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op14",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op14"
+      ],
+      "workers": {
+        "param": "motor.A.op14.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op14.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op15",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op15"
+      ],
+      "workers": {
+        "param": "motor.A.op15.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op15.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op16",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op16"
+      ],
+      "workers": {
+        "param": "motor.A.op16.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op16.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op17",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op17"
+      ],
+      "workers": {
+        "param": "motor.A.op17.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op17.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op18",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op18"
+      ],
+      "workers": {
+        "param": "motor.A.op18.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op18.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op19",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op19"
+      ],
+      "workers": {
+        "param": "motor.A.op19.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op19.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op19h",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op19h"
+      ],
+      "workers": {
+        "param": "motor.A.op19h.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op19h.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op20",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op20"
+      ],
+      "workers": {
+        "param": "motor.A.op20.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op20.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op21",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op21"
+      ],
+      "workers": {
+        "param": "motor.A.op21.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op21.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op22",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op22"
+      ],
+      "workers": {
+        "param": "motor.A.op22.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op22.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op23",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op23"
+      ],
+      "workers": {
+        "param": "motor.A.op23.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op23.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op24",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op24"
+      ],
+      "workers": {
+        "param": "motor.A.op24.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op24.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op25",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op25"
+      ],
+      "workers": {
+        "param": "motor.A.op25.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op25.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op26",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op26"
+      ],
+      "workers": {
+        "param": "motor.A.op26.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op26.workers"
+      }
+    },
+    {
+      "id": "motor.A.cyl.op27",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op27"
+      ],
+      "workers": {
+        "param": "motor.A.op27.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.est.both.op27.max_men"
+      },
+      "crewTimes": [
+        {
+          "men": {
+            "param": "motor.est.both.op27.crew_alt"
+          },
+          "time": {
+            "param": "motor.est.both.op27.time_2men_s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motor.A.cyl.op28",
+      "kind": "team",
+      "group": "cylinder_machines",
+      "ops": [
+        "motor.A.op28"
+      ],
+      "workers": {
+        "param": "motor.A.op28.workers"
+      },
+      "push": {
+        "param": "motor.est.A.push.time_s"
+      },
+      "maxMen": {
+        "param": "motor.A.op28.workers"
+      }
+    },
+    {
+      "id": "motor.A.bench",
+      "kind": "parallel",
+      "group": "bench",
+      "ops": [
+        "motor.A.op29",
+        "motor.A.op30",
+        "motor.A.op31",
+        "motor.A.op32",
+        "motor.A.op33",
+        "motor.A.op34",
+        "motor.A.op35",
+        "motor.A.op36",
+        "motor.A.op37",
+        "motor.A.op38",
+        "motor.A.op39",
+        "motor.A.op40",
+        "motor.A.op41",
+        "motor.A.op42",
+        "motor.A.op43",
+        "motor.A.op44",
+        "motor.A.op45",
+        "motor.A.op46",
+        "motor.A.op47",
+        "motor.A.op48",
+        "motor.A.op49",
+        "motor.A.op50",
+        "motor.A.op51",
+        "motor.A.op52",
+        "motor.A.op53",
+        "motor.A.op54",
+        "motor.A.op55",
+        "motor.A.op56",
+        "motor.A.op57",
+        "motor.A.op58",
+        "motor.A.op59",
+        "motor.A.op60",
+        "motor.A.op61",
+        "motor.A.op62",
+        "motor.A.op63",
+        "motor.A.op64",
+        "motor.A.op65",
+        "motor.A.op66",
+        "motor.A.op67",
+        "motor.A.op68",
+        "motor.A.op69",
+        "motor.A.op70",
+        "motor.A.op71",
+        "motor.A.op72",
+        "motor.A.op73",
+        "motor.A.op74",
+        "motor.A.op75",
+        "motor.A.op76",
+        "motor.A.op77",
+        "motor.A.op78",
+        "motor.A.op79",
+        "motor.A.op80",
+        "motor.A.op81",
+        "motor.A.op82",
+        "motor.A.op83",
+        "motor.A.op84"
+      ],
+      "workers": {
+        "param": "motor.est.A.bench.men"
+      },
+      "walkingShare": {
+        "param": "motor.A.bench.walking_share"
+      },
+      "machineOps": [
+        {
+          "op": "motor.A.op35",
+          "pool": "motor.A.runin"
+        }
+      ],
+      "opCrew": {
+        "motor.A.op66": {
+          "param": "motor.est.A.op66.men"
+        }
+      },
+      "basis": [
+        {
+          "param": "motor.A.method"
+        },
+        {
+          "param": "motor.A.bench.layout"
+        },
+        {
+          "param": "motor.A.men_per_motor"
+        },
+        {
+          "param": "motor.A.work_content.basis"
+        }
+      ]
+    },
+    {
+      "id": "motor.A.test",
+      "kind": "parallel",
+      "group": "test",
+      "ops": [
+        "motor.A.test01"
+      ],
+      "workers": [
+        {
+          "param": "motor.est.A.test.frames"
+        },
+        {
+          "param": "motor.est.A.test.testers_per_frame"
+        }
+      ],
+      "machineOps": [
+        {
+          "op": "motor.A.test01"
+        }
+      ],
+      "handling": {
+        "param": "motor.est.both.test.handling_s"
+      },
+      "basis": [
+        {
+          "param": "motor.A.test.method"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "motor.A.line",
+      "main": true,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.A.cyl.op01"
+        },
+        {
+          "station": "motor.A.cyl.op02"
+        },
+        {
+          "station": "motor.A.cyl.op03"
+        },
+        {
+          "station": "motor.A.cyl.op04"
+        },
+        {
+          "station": "motor.A.cyl.op05"
+        },
+        {
+          "station": "motor.A.cyl.op06"
+        },
+        {
+          "station": "motor.A.cyl.op07"
+        },
+        {
+          "station": "motor.A.cyl.op08"
+        },
+        {
+          "station": "motor.A.cyl.op09"
+        },
+        {
+          "station": "motor.A.cyl.op10"
+        },
+        {
+          "station": "motor.A.cyl.op11"
+        },
+        {
+          "station": "motor.A.cyl.op12"
+        },
+        {
+          "station": "motor.A.cyl.op13"
+        },
+        {
+          "station": "motor.A.cyl.op14"
+        },
+        {
+          "station": "motor.A.cyl.op15"
+        },
+        {
+          "station": "motor.A.cyl.op16"
+        },
+        {
+          "station": "motor.A.cyl.op17"
+        },
+        {
+          "station": "motor.A.cyl.op18"
+        },
+        {
+          "station": "motor.A.cyl.op19"
+        },
+        {
+          "station": "motor.A.cyl.op19h"
+        },
+        {
+          "station": "motor.A.cyl.op20"
+        },
+        {
+          "station": "motor.A.cyl.op21"
+        },
+        {
+          "station": "motor.A.cyl.op22"
+        },
+        {
+          "station": "motor.A.cyl.op23"
+        },
+        {
+          "station": "motor.A.cyl.op24"
+        },
+        {
+          "station": "motor.A.cyl.op25"
+        },
+        {
+          "station": "motor.A.cyl.op26"
+        },
+        {
+          "station": "motor.A.cyl.op27"
+        },
+        {
+          "station": "motor.A.cyl.op28"
+        },
+        {
+          "buffer": "motor.A.buf.benchq"
+        },
+        {
+          "station": "motor.A.bench"
+        },
+        {
+          "buffer": "motor.A.buf.testq"
+        },
+        {
+          "station": "motor.A.test"
+        }
+      ],
+      "end": {
+        "complete": true
+      }
+    }
+  ],
+  "sync": []
+}
