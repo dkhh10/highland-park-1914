@@ -8724,3 +8724,89 @@ the plates, by design. A crowd pass applies rulings 1–5 and 9, with
 the who-check (no man may move or turn) and pair review. It also takes
 the variant-selection fix found in crowd r35b: resolve the played clip
 first, then draw the variant from that clip's own posture row.
+
+## D204: block G, bench supplies, inspector and upright clips, union wear merged (2026-12-20)
+
+Main 3eb9906a = b0205ab4 + join-47 (73e8b3eb), which contains:
+- `mach-blockg` (e37e29d5);
+- `crowd-r35` / `r35b` (4f23894d);
+- `light-pass45` (6b4318c0).
+
+**What merged:**
+- **Block G** at the p.104 drawing position on both benches: centre
+  line, 4.5 in from the west end.
+- **The finished-assemblies tote** on the low shelf, an estimate. Its
+  earlier place came from R112 (D082) and is dropped.
+- **State B bench supplies** from S001 pp.106–109, at each operation
+  (pistons with pins, oil, rods, screws, cotters), with four new
+  probe-lit assets. Plate-seeded bench loads and standing runs are State
+  A only.
+- **Inspector clips:**
+  - A 12-s cycle from S001 pp.106–110: take from the slide, stand on the
+    block, rock the rod, read it, place it on a shelf.
+  - Both inspectors re-stood so the work point lands on the block. They
+    are the only men moved: South 1.6 ft onto the centre line (2.07 ft
+    from R110's camera), North 0.1 ft and 20°.
+  - Reach ≤ 0.0199 m.
+  - The b3 body reaches 7 mm past the bench end during the take.
+    Accepted.
+- **Upright variant v5:** State B background upright 0.596, shallow
+  0.404, deep 0 (count: 0.59 / 0.33 / 0.06). Deep lean stays missing;
+  queued. Asset size +2.00 MB.
+- **Foot-traffic wear:** union of A and B men. There is one floor atlas,
+  wear is long-term, and the benches stood in both states. The cost
+  falls on State A, where B-only standing places also show wear.
+- **Floor mask as a hashed bake input** (D198 gap closed), offline and
+  at runtime. A mask change now needs a re-bake of every part that
+  reads it.
+- **Full re-bake:** floor, shell, inst@A/B, bg, probes@A/B, lineao,
+  floorline@A/B. `check_bake_inputs`: 70/70.
+
+**D171** (gate load < 6.0; new validity rule):
+- Paired deltas against M = 109ac8b6.
+
+| Pair | Fwd | Rev |
+|---|---|---|
+| J − M (join-47) | −0.15 | −0.14 |
+| K − M (+ fe-near reorder) | −0.19 | +0.05 |
+| N − M (control) | +0.03 | −0.155 |
+
+- Absolute J 12.76–12.97 ms. PASS. The reverse control is 0.005 ms
+  outside the ±0.15 validity band. The ruling on J does not depend on
+  it: J ≤ M in both orders, and J ≤ N in the forward order.
+- **fe-near's vertex-cache reorder:** no gain shown (K − J +0.19
+  reverse). Not merged; the branch is kept. The near men's cost split
+  is still unmeasured.
+
+**Rulings:**
+1. **D171 gate:** load < 6.0 held for 2 minutes, AC power, no Blender
+   or browser job. A run is valid only if |N − M| ≤ 0.15 ms in each
+   order; otherwise it is repeated. A marginal miss is reported, and
+   accepted only when the decision does not depend on it.
+2. **Gate process pattern:** use
+   `pgrep -f "Blender.app/Contents/MacOS/Blender|blender -b|bake_all"`.
+   `pgrep blender` misses the app, whose process name is "Blender"
+   (found by fe-near).
+3. **Moved placements:** light pass 45 proposes a layout digest per
+   bake part (all-or-nothing). Adopt it at the next environment or
+   lighting pass.
+4. **Variant selection:** the crowd agent found the wanted variant is
+   chosen from the layout clip before substitution, so baking or
+   dropping any clip's variant moves men who never play it. Fix in the
+   next crowd pass: resolve the played clip first (D203).
+5. **Open:** `floorRefl.bin` is not regenerated after the probe
+   re-bake; the John R mask is not hashed.
+
+**Merge note:** `docs/sources.md` conflicted with hist-crowdweights
+because both appended a section at the end. Both sections are kept in
+full; no content was edited.
+
+**D137:** all eight pairs of J against M opened.
+- R110: the South inspector on the centre line at block G; part
+  supplies on the bench.
+- R111/R112: near men more upright.
+- Others: no visible change. No defects.
+
+Checks on main: tsc 0; vitest 1105 passed, 6 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04;
+bake inputs 70/70. Snapshot 99.
