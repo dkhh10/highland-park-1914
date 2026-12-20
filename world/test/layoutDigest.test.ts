@@ -118,7 +118,7 @@ describe('layout digest on the shipped layout files', () => {
     // the bake reads expand_instances.ts's output files; written here from the same function
     const root = mkdtempSync(join(tmpdir(), 'hp-layout-'));
     tmp.push(root);
-    const s = bakeLayoutSets(plant, dressRaw);
+    const s = bakeLayoutSets(plant, dressRaw, bgFile.placements);
     mkdirSync(join(root, 'build/assets/env'), { recursive: true });
     mkdirSync(join(root, 'world/layout'), { recursive: true });
     writeFileSync(join(root, 'build/assets/env/env_instances.json'), JSON.stringify({ assets: s.env }));

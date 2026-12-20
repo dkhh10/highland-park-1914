@@ -22,6 +22,7 @@
 
 import { expandEnvInstances, isEnvDrawExcluded, type Instance } from "../instances";
 import { expandDressing, type DressingRules } from "../dressing";
+import { beltDropFilterOf, type PlacedThing } from "../beltDrops";
 import { applyLampVariation, lampVariationOf } from "../lampVariation";
 import type { PlantLayout } from "../layout";
 
@@ -81,16 +82,20 @@ export async function layoutDigest(lines: readonly string[], sha: (text: string)
 /**
  * The env and dressing instances as the bake places them: world/tools/expand_instances.ts writes
  * exactly these to build/assets/env/{env,dressing}_instances.json (expandEnvInstances with the lamp
- * variation, expandDressing, the draw exclusions of both layers).
+ * variation, expandDressing, the draw exclusions of both layers, and D207's idle belt drops left out:
+ * beltDrops.ts, whose machines come from the dressing placements and `background`, the placements of
+ * world/layout/background_se.json; the runtime passes its bundled early part, which holds every
+ * driven machine because none is a late asset, world/test/beltDrops.test.ts).
  */
-export function bakeLayoutSets(plant: PlantLayout, dress: DressingRules): { env: Record<string, Instance[]>; dressing: Record<string, Record<string, Instance[]>> } {
+export function bakeLayoutSets(plant: PlantLayout, dress: DressingRules, background: readonly PlacedThing[]): { env: Record<string, Instance[]>; dressing: Record<string, Record<string, Instance[]>> } {
   const laid = applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant));
+  const drawn = beltDropFilterOf(plant, dress.placements, background);
   const env: Record<string, Instance[]> = {};
-  for (const [id, list] of Object.entries(laid.assets)) env[id] = list.filter((i) => !isEnvDrawExcluded(id, i, "env"));
+  for (const [id, list] of Object.entries(laid.assets)) env[id] = list.filter((i) => !isEnvDrawExcluded(id, i, "env") && drawn(id, i));
   const dressing: Record<string, Record<string, Instance[]>> = {};
   for (const [st, a] of Object.entries(expandDressing(plant, dress).byState)) {
     const m: Record<string, Instance[]> = {};
-    for (const [id, list] of Object.entries(a)) m[id] = (list as Instance[]).filter((i) => !isEnvDrawExcluded(id, i, "dressing"));
+    for (const [id, list] of Object.entries(a)) m[id] = (list as Instance[]).filter((i) => !isEnvDrawExcluded(id, i, "dressing") && drawn(id, i));
     dressing[st] = m;
   }
   return { env, dressing };
@@ -98,6 +103,6 @@ export function bakeLayoutSets(plant: PlantLayout, dress: DressingRules): { env:
 
 /** The lines of a plant layout, the dressing rules and the background placements (all three layers). */
 export function layoutLinesOf(plant: PlantLayout, dress: DressingRules, background: readonly LayoutPlacement[]): string[] {
-  const s = bakeLayoutSets(plant, dress);
+  const s = bakeLayoutSets(plant, dress, background);
   return layoutLines(s.env, s.dressing, background);
 }
