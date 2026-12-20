@@ -9157,3 +9157,48 @@ Shafts, hangers and pulleys are unchanged.
    (`mat-scanned`). The floor-reflection table is regenerated
    automatically (D210).
    - The branch stays as it is until then, and its worktree is kept.
+
+## D213: slice 3 simulation built; the moving line comes out slower than the benches; the op 59 reading goes to a blind re-read (2026-12-20)
+
+`sim-slice3` (f8e3b0e3; `docs/research/sim_slice3.md`). New network model
+(`netscenario/0.1`) with scenarios `motor_B`, `motor_B_chain`, `motor_A`
+and `motor_A_walk0`.
+- All six existing scenarios have bit-identical hashes; no chassis file
+  changed.
+- Determinism: Node and worker give identical runs.
+- Little's law holds within 5 %, and the perturbation tests behave as
+  expected.
+- Transmission and cover are left out: their operation times are gaps,
+  so none were invented.
+
+**Results as measured (seeds 1–10; no slice-3 targets exist):**
+
+| Scenario | Motors/h | Labour min/motor | Men in sim | Bottleneck |
+|---|---|---|---|---|
+| motor_B | 18.4 | 830 | 254 | op 59 (1 man, 355 s, per line) |
+| motor_A | 19.4 | 323 | 104 | — |
+
+- State B needs about 2.6× State A's labour per motor. That runs against
+  every account of the moving lines, so it is a finding, not a pass.
+- Sim headcount against the staffing figures: B 254 against 500 or 472;
+  A 104 against 1,100. Also a finding.
+
+**Rulings:**
+1. **Op 59 goes to a blind re-read (`hist-op59`).** The historian reads
+   the page images for op 59, op 66 and the meaning of the "Men" column,
+   without being told the simulation result.
+   - Honesty note: this re-read was triggered by an output. Only a
+     transcription error proven from the page may change the input. A
+     merely more favourable reading may not.
+   - If the page is ambiguous, both readings are run and reported side
+     by side.
+2. **Chain sensitivity (16.0/h, slower than hand-pushed):** a model
+   artefact of moving all stretches together. It is labelled as such and
+   not used as evidence.
+3. **Warm-up:** slice-3 scenarios use 3 warm-up shifts, then an 8-hour
+   window, so State A's start-up wave does not distort the window. This
+   is a measurement rule fixed now, for all slice-3 scenarios alike.
+4. **Merge waits for check:ui**, which needs the GPU after the ceiling
+   test, and for the op 59 ruling. The branch stays as it is.
+5. **Scorer proposals** (a slice-3 scope for check 3, `slice3/` in
+   check 7, net-model browser parity) are listed for Dennis.
