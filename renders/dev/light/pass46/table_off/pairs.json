@@ -1,0 +1,138 @@
+{
+ "R001_A_t1800_photo1914": {
+  "meanMain": 73.82,
+  "meanBranch": 73.27,
+  "pctOver10": 3.167,
+  "maxDiff": 79,
+  "floorCropMeanMain": 80.91,
+  "floorCropMeanBranch": 79.73,
+  "floorCropPctOver10": 5.809,
+  "floorCropPctOver3": 11.784,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ },
+ "R002_B_t1800_photo1914": {
+  "meanMain": 32.68,
+  "meanBranch": 32.36,
+  "pctOver10": 0.0,
+  "maxDiff": 9,
+  "floorCropMeanMain": 28.68,
+  "floorCropMeanBranch": 28.57,
+  "floorCropPctOver10": 0.0,
+  "floorCropPctOver3": 0.084,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ },
+ "R003_B_t1800_photo1914": {
+  "meanMain": 28.72,
+  "meanBranch": 28.77,
+  "pctOver10": 0.012,
+  "maxDiff": 15,
+  "floorCropMeanMain": 22.58,
+  "floorCropMeanBranch": 22.61,
+  "floorCropPctOver10": 0.0,
+  "floorCropPctOver3": 0.0,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ },
+ "R004_B_t1800_photo1914": {
+  "meanMain": 40.18,
+  "meanBranch": 40.32,
+  "pctOver10": 0.126,
+  "maxDiff": 32,
+  "floorCropMeanMain": 31.45,
+  "floorCropMeanBranch": 31.58,
+  "floorCropPctOver10": 0.0,
+  "floorCropPctOver3": 0.282,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ },
+ "R108_A_t1800_photo1914": {
+  "meanMain": 38.39,
+  "meanBranch": 38.23,
+  "pctOver10": 0.0,
+  "maxDiff": 7,
+  "floorCropMeanMain": 32.24,
+  "floorCropMeanBranch": 31.94,
+  "floorCropPctOver10": 0.0,
+  "floorCropPctOver3": 0.583,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ },
+ "R110_B_t1800_photo1914": {
+  "meanMain": 37.36,
+  "meanBranch": 36.96,
+  "pctOver10": 0.0,
+  "maxDiff": 11,
+  "floorCropMeanMain": 48.24,
+  "floorCropMeanBranch": 48.22,
+  "floorCropPctOver10": 0.0,
+  "floorCropPctOver3": 0.02,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ },
+ "R111_B_t1800_photo1914": {
+  "meanMain": 40.55,
+  "meanBranch": 40.29,
+  "pctOver10": 0.0,
+  "maxDiff": 9,
+  "floorCropMeanMain": 52.07,
+  "floorCropMeanBranch": 52.01,
+  "floorCropPctOver10": 0.0,
+  "floorCropPctOver3": 0.437,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ },
+ "R112_B_t1800_photo1914": {
+  "meanMain": 36.19,
+  "meanBranch": 36.14,
+  "pctOver10": 0.0,
+  "maxDiff": 10,
+  "floorCropMeanMain": 41.72,
+  "floorCropMeanBranch": 41.72,
+  "floorCropPctOver10": 0.0,
+  "floorCropPctOver3": 0.0,
+  "bakeMain": "verified",
+  "bakeBranch": "verified",
+  "layoutBranch": "match",
+  "bgBakeBranch": "verified",
+  "floorReflGapBranch": [
+   "lighting: floor reflection table not used (plain probe specular on the floor): the floor reflection table records no probesSH, specWindow, floorMask, layout, bakeAssets input"
+  ]
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "R111": {
+  "exposure": [
+   90.4626324834292,
+   90.4626324834292
+  ],
+  "bake": [
+   "verified",
+   "verified"
+  ],
+  "bands": {
+   "near": {
+    "cells": 3754,
+    "mainOn": 0.000583,
+    "branchOn": 0.000583,
+    "branchOverMain": 0.9998,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.0165,
+    "tableShareBranch": 0.0163
+   },
+   "mid": {
+    "cells": 2075,
+    "mainOn": 0.000919,
+    "branchOn": 0.00092,
+    "branchOverMain": 1.0009,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.11,
+    "tableShareBranch": 0.1108
+   },
+   "far": {
+    "cells": 1131,
+    "mainOn": 0.000999,
+    "branchOn": 0.001002,
+    "branchOverMain": 1.0027,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.1651,
+    "tableShareBranch": 0.1673
+   }
+  }
+ },
+ "R004": {
+  "exposure": [
+   119.98069488662209,
+   119.98069488662209
+  ],
+  "bake": [
+   "verified",
+   "verified"
+  ],
+  "bands": {
+   "near": {
+    "cells": 286,
+    "mainOn": 0.000519,
+    "branchOn": 0.000519,
+    "branchOverMain": 0.9999,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.0037,
+    "tableShareBranch": 0.0036
+   },
+   "mid": {
+    "cells": 2398,
+    "mainOn": 0.000493,
+    "branchOn": 0.000492,
+    "branchOverMain": 0.9983,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.0019,
+    "tableShareBranch": 0.0003
+   },
+   "far": {
+    "cells": 1071,
+    "mainOn": 0.000563,
+    "branchOn": 0.000562,
+    "branchOverMain": 0.9985,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.0772,
+    "tableShareBranch": 0.0758
+   }
+  }
+ },
+ "R001": {
+  "exposure": [
+   96.774713672744,
+   96.774713672744
+  ],
+  "bake": [
+   "verified",
+   "verified"
+  ],
+  "bands": {
+   "near": {
+    "cells": 1948,
+    "mainOn": 0.000754,
+    "branchOn": 0.000752,
+    "branchOverMain": 0.9967,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.0645,
+    "tableShareBranch": 0.0614
+   },
+   "mid": {
+    "cells": 1775,
+    "mainOn": 0.001499,
+    "branchOn": 0.001484,
+    "branchOverMain": 0.9905,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.2098,
+    "tableShareBranch": 0.2022
+   },
+   "far": {
+    "cells": 1193,
+    "mainOn": 0.001005,
+    "branchOn": 0.000997,
+    "branchOverMain": 0.9925,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.1879,
+    "tableShareBranch": 0.1818
+   }
+  }
+ },
+ "W02": {
+  "exposure": [
+   94.05397162006933,
+   94.05397162006933
+  ],
+  "bake": [
+   "verified",
+   "verified"
+  ],
+  "bands": {
+   "near": {
+    "cells": 3242,
+    "mainOn": 0.000895,
+    "branchOn": 0.000895,
+    "branchOverMain": 1.0,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.0222,
+    "tableShareBranch": 0.0221
+   },
+   "mid": {
+    "cells": 2609,
+    "mainOn": 0.001002,
+    "branchOn": 0.001013,
+    "branchOverMain": 1.0108,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.1036,
+    "tableShareBranch": 0.1132
+   },
+   "far": {
+    "cells": 882,
+    "mainOn": 0.001144,
+    "branchOn": 0.001139,
+    "branchOverMain": 0.9958,
+    "offMainOverOffBranch": 1.0,
+    "tableShareMain": 0.1345,
+    "tableShareBranch": 0.1309
+   }
+  }
+ }
+}
