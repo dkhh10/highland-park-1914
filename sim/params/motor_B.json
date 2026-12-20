@@ -1,0 +1,3091 @@
+{
+  "schema": "params/0.1",
+  "line": "motor",
+  "state": "B",
+  "as_of": "1914-04",
+  "summary": "Model T motor (engine) assembly, State B. About May 1914 (used for April 1914): full-length assembling ways installed in November 1913, motors moved along them by hand (S001 p.116; p.103 says chain-driven: conflict C-M1); two motor-assembling lines (p.124, p.282). 84 numbered operations plus 19 1/2 with men and seconds for each (pp.118-127): a first assembling line (cylinder preparation: babbitting, broaching, valve seating, washing, steaming, bearings) and a second assembling line (crankshaft, camshaft from a side bench, pistons from the piston-and-rod bench, timing bench, head, magneto coil, transmission, covers, pipes, paint). The motor leaves the line end on a small wooden stand on rollers, goes to one of 19 test blocks (June 1914), is run in electrically for about 3-5 minutes, faulty motors go to a 4-man repair group and back to the block, and passed motors go by truck, 5 at a time, to the engine conveyors over the chassis lines. Inflow: rough cylinder castings (101 lb) from cylinder machining, crankshafts, camshafts, piston-and-rod assemblies, the transmission on its flywheel magneto (slice 1), the transmission cover (transmission tables), finished small parts. Outflow: tested motors to chassis op 10.",
+  "params": [
+    {
+      "id": "motor.B.line.installed_date",
+      "value": "1913-11",
+      "unit": "date",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "pp.115-116 (leaves 138-139)",
+      "quote": "These great labor savings led to the first trial of full-length assembling ways for motor assembling, in November, 1913.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-11",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.line.drive",
+      "value": "hand_pushed",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.116 (leaf 139)",
+      "quote": "along which the motors in process of assembling are moved by hand, now, May 8, 1914",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-11",
+      "applies_to": null,
+      "notes": "Conflict C-M1: p.103 (leaf 126) says of May 4, 1914 'chain-driven on rails'. Proposed baseline: moved by hand (the detailed passage, and op 72 'turn motor half around on the ways' fits hand movement); chain drive as a declared sensitivity. No chain speed or spacing for motors is printed anywhere in S001 (searched pp.101-135, 282-286)."
+    },
+    {
+      "id": "motor.B.line.drive_alt_chain",
+      "value": "chain_driven_on_rails",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.103 (leaf 126)",
+      "quote": "chain-driven on rails",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1914-05-04",
+      "applies_to": null,
+      "notes": "Alternative reading for C-M1. If used, chain speed and motor spacing are gaps."
+    },
+    {
+      "id": "motor.B.lines.count",
+      "value": 2,
+      "unit": "lines",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.124 (leaf 147)",
+      "quote": "70. Blow out motor. One man will take care of two lines",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1914-05",
+      "applies_to": null,
+      "notes": "Also 'two widely separated lines of motor assemblers' (p.282, leaf 305) and 'the two motor-assembling lines' (p.285, leaf 308), both in the conveyor chapter first printed in The Engineering Magazine v.48 (Oct 1914-Mar 1915) p.349 (S106): later than April 1914. Conflict C-M2: the list itself is headed 'FIRST ASSEMBLING LINE' (ops 1-28, p.118) and 'SECOND ASSEMBLING LINE' (ops 29-84, p.119), i.e. two sequential segments. Proposed baseline: two complete parallel lines, each worked as listed (op 70 is the only operation marked as shared between lines)."
+    },
+    {
+      "id": "motor.B.operations.count",
+      "value": 84,
+      "unit": "operations",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.xi contents (leaf 15) and pp.118-127 (leaves 141-150)",
+      "quote": "its eighty-four operations",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-05",
+      "applies_to": null,
+      "notes": "The printed list numbers 1-84 and adds 19 1/2 (water test, 'Made outside of the line'): 85 entries in the operations array. Contents quote from the OCR of the contents page (leaf 15); the numbered list was read on the page images."
+    },
+    {
+      "id": "motor.B.shift.hours_per_day",
+      "value": 8,
+      "unit": "h",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.116 (leaf 139)",
+      "quote": "now, May 8, 1914, 472 men working 8 hours",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-01",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.crew.total_may1914",
+      "value": 472,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.116 (leaf 139)",
+      "quote": "now, May 8, 1914, 472 men working 8 hours",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1914-05-08",
+      "applies_to": null,
+      "notes": "Staffing input (D001 definition 6: workers are an input). Boundary not stated: whether it includes the piston-and-rod bench, cam-shaft bench, timing bench, test blocks, repair men, carriers. Dated 8 May 1914, one month after State B."
+    },
+    {
+      "id": "motor.B.crew.total_mar1914",
+      "value": 500,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S106",
+      "locator": "The Engineering Magazine v.47, May 1914, p.203 (HathiTrust seq 259)",
+      "quote": "In March, 1914, 500 men were assembling",
+      "ocr_verified": false,
+      "confidence": "medium",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Read in HathiTrust's OCR search snippet, 2026-12-20; page image not seen. Same boundary question as motor.B.crew.total_may1914. Closer in date to State B (April 1914) than the 472 of 8 May. Choice between the two is a decision for the lead (C-M4)."
+    },
+    {
+      "id": "motor.B.line.length",
+      "value": 140,
+      "unit": "ft",
+      "kind": "estimate",
+      "source": "S106",
+      "locator": "Feb 1914 ground plan, v.47 Apr 1914 p.20; coordinates in docs/research/architecture.md section 3 (Motor Assembly X 484-627, Y 62-133)",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1914-02",
+      "applies_to": null,
+      "notes": "No line length is printed. The MOTOR ASSEMBLY bay is about 143 ft east-west by 71 ft north-south on the Feb 1914 plan; two lines along the long side cannot exceed about 140 ft. Upper-bound estimate, not a measurement."
+    },
+    {
+      "id": "motor.B.line.height",
+      "value": null,
+      "unit": "in",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Not printed. S001 p.116: 'holding the motor as nearly as may be at one level during the entire course of motor assembling'; benches at ops 36-47 and 59 are 'of the same height as the assembly line(s)' (captions pp.120, 122)."
+    },
+    {
+      "id": "motor.B.transfer.push_time_s",
+      "value": null,
+      "unit": "s",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Time to push a motor along the ways between operations: not printed. The magneto estimate (magneto.A.transfer.push_time_s) is for a 35-lb flywheel and does not transfer to a motor of 101 lb rough casting and more."
+    },
+    {
+      "id": "motor.B.cylinder.weight_rough",
+      "value": 101,
+      "unit": "lb",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.113 caption (leaf 136); p.129 (leaf 152)",
+      "quote": "The cylinder castings (which weigh 101 pounds rough as sent from the foundry)",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-05",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.cylinder.slide_to_op28",
+      "value": "gravity_slide",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.117 caption (leaf 140)",
+      "quote": "The lower view shows a slide installation by which the cylinders are carried by gravity to Operation 28.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-05",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.cylinder.carrier_op19h",
+      "value": "inclined_gravity_roller_carrier",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.116 caption (leaf 139)",
+      "quote": "At the left is the long inclined gravity cylinder-carrier, down which the cylinders run upon rollers.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-05",
+      "applies_to": null,
+      "notes": "Serves the off-line hydraulic test machine (op 19 1/2): 'It was impossible to place this machine in the line.'"
+    },
+    {
+      "id": "motor.B.washer.op10",
+      "value": "revolving_wheel_hot_bath",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.113 caption (leaf 136)",
+      "quote": "placed on pendulum carriers pivoted to a slowly revolving gray-iron wheel, turning top to left, which carries the cylinders down through a hot cleansing bath",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-05",
+      "applies_to": null,
+      "notes": "Rotation speed, number of carriers and dwell in the bath: not printed (gaps)."
+    },
+    {
+      "id": "motor.B.end.stand",
+      "value": "small_wooden_stand_on_rollers",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.124 caption (leaf 147); p.125 caption (leaf 148)",
+      "quote": "Remove it from the End of the Assembly Line to a Small Wooden Stand on Rollers",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-05",
+      "applies_to": null,
+      "notes": "Numbering the motor and trying the starting crank are done 'as the motor stands on the small truck' (p.125); men and time not printed. Number of stands at the line end: gap."
+    },
+    {
+      "id": "motor.B.parts.brake_bands.delivery",
+      "value": "hand_truck",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.284 caption (leaf 307)",
+      "quote": "Saving of $5.00 over former hand truck delivery. Installed, August, 1914.",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": null,
+      "applies_to": "1914-08",
+      "notes": "The 192-ft overhead belt and chutes for brake bands were installed in August 1914, so in April 1914 brake bands came by hand truck. Truck size and trip frequency: gaps."
+    },
+    {
+      "id": "motor.B.parts.overhead_belt_from_fourth_floor",
+      "value": "overhead_belt_and_gravity_slides",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.282 (leaf 305)",
+      "quote": "an overhead endless-belt carrier, close up to the roof beams, which takes components finished on the fourth floor, and transfers them through long gravity slides, to the two widely separated lines of motor assemblers",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Printed in the conveyor chapter (S106 v.48, Oct 1914-Mar 1915, p.349 region); installation date not stated, the same article dates a sister belt to August 1914. Not established for April 1914; which components travel this way is not stated."
+    },
+    {
+      "id": "motor.B.pb.style",
+      "value": "new_style_slide_and_inspector",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.108 (leaf 131)",
+      "quote": "Bench provided with slide, 3 men on each side of bench and inspector at one end of bench.",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Date conflict P1, ruled in D199 ruling 3: State B takes the new style."
+    },
+    {
+      "id": "motor.B.pb.men_per_side",
+      "value": 3,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.108 (leaf 131)",
+      "quote": "3 men on each side of bench and inspector at one end of bench",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.pb.inspectors_per_bench",
+      "value": 1,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.108 (leaf 131)",
+      "quote": "3 men on each side of bench and inspector at one end of bench",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.pb.vise_spacing",
+      "value": 60,
+      "unit": "in",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.109 (leaf 132)",
+      "quote": "The vises are 60 inches apart, so that there is only 30 inches reach required for the pistons and pins",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.pb.benches",
+      "value": 2,
+      "unit": "count",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "14 men to each bench, 2 benches, 28 men in all",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Two benches in both styles (old style quoted; new style keeps the same benches with 7 vises removed each)."
+    },
+    {
+      "id": "motor.B.pb.bench.length",
+      "value": 14,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "The flat-top sheet-metal covered benches are 14 feet long and 4 feet wide.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.pb.bench.width",
+      "value": 4,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "The flat-top sheet-metal covered benches are 14 feet long and 4 feet wide.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.pb.weight_classes",
+      "value": 4,
+      "unit": "count",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Shelves exist with the new-style inspector. Pistons are paired for weight on opposed crank throws by the motor assembler (p.106)."
+    },
+    {
+      "id": "motor.B.test.blocks",
+      "value": 19,
+      "unit": "count",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.131 (leaf 154)",
+      "quote": "The motor blocks are nineteen in number at the date of this writing (June 1, 1914)",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": "Dated 1 June 1914, about six weeks after State B; 'This number will soon be increased.' April 1914 count not printed. Location: BLOCK TEST bay east of MOTOR ASSEMBLY on the Feb 1914 plan (X 627-691, Y 62-160, architecture.md); see C-M10 for the separate 'MOTOR TEST' label in the yard."
+    },
+    {
+      "id": "motor.B.test.run_time_min",
+      "value": 3,
+      "unit": "min",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.132 (leaf 155)",
+      "quote": "driven at 750 revolutions per minute until the needle drops to a 20-ampere reading, this operation taking, say, from 3 to 5 minutes",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": "Lower end of the printed range; 'say' hedges it. Pass criterion: 750 rpm at 20 A of 230-volt current. The run is elastic: 'each motor is given as much time on the block as may be, but the floor must be kept clear of untested motors' (p.132). Sim reading proposed: run until 3-5 min (uniform) unless motors wait for a block, then release at the minimum."
+    },
+    {
+      "id": "motor.B.test.run_time_max",
+      "value": 5,
+      "unit": "min",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.132 (leaf 155)",
+      "quote": "this operation taking, say, from 3 to 5 minutes",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.test.block_drive",
+      "value": "westinghouse_dc_20hp_750rpm",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.132 (leaf 155)",
+      "quote": "Each test-block consists of a Westinghouse direct-current shunt-wound motor, constant speed, showing 20 horse power at 230 volts, 73 amperes and 750 revolutions per minute",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": "The stand holds the transmission shaft in line with the motor-armature shaft: the motor is tested with its transmission."
+    },
+    {
+      "id": "motor.B.test.testers_per_block",
+      "value": 1,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.132 (leaf 155)",
+      "quote": "The head block-tester has one assistant, one tester to every test-block, and enough helpers to handle the motors on and off the test-blocks.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.test.head_tester_and_assistant",
+      "value": 2,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.132 (leaf 155)",
+      "quote": "The head block-tester has one assistant",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.B.test.helpers",
+      "value": null,
+      "unit": "men",
+      "kind": "gap",
+      "source": null,
+      "locator": "p.132 (leaf 155)",
+      "quote": "enough helpers to handle the motors on and off the test-blocks",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": "Count not printed."
+    },
+    {
+      "id": "motor.B.test.on_off_time",
+      "value": null,
+      "unit": "s",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Time to place a motor on a block, couple it, and take it off: not printed."
+    },
+    {
+      "id": "motor.B.test.fault_rate",
+      "value": null,
+      "unit": "share",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Share of motors failing the block test: not printed. S001 p.133 prints the list of 50 possible faults (my count) noted on cards."
+    },
+    {
+      "id": "motor.B.repair.men",
+      "value": 4,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.132 (leaf 155)",
+      "quote": "sent to the motor-repairs department, working four men only, who are all-round machinists",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": "Repair time per motor: gap. Rework loop: 'After repairing, the motor goes back to the tester, with its fault-cards, is placed on the block and given another trial, and so on until the motor shows no faults.'"
+    },
+    {
+      "id": "motor.B.test.record_form",
+      "value": "form_386_triplicate",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.133 (leaf 156)",
+      "quote": "Triplicate sheet, Form No. 386",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": "Green original and yellow carbon go in an envelope wired to the pedal, with the motor to the chassis line; the head motor assembler files the white carbon. Testers stamp a screw head with a personal letter and paint another screw head red when the motor passes (p.132)."
+    },
+    {
+      "id": "motor.B.link.chassis.batch",
+      "value": 5,
+      "unit": "units",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.131 caption (leaf 154)",
+      "quote": "From the Test Block the Motors Are Taken to within Reach of the Chassis-Assembling Line in Truck Loads of 5 Motors Each",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-06-01",
+      "applies_to": null,
+      "notes": "Same fact as chassis.B.motor_delivery.truck_capacity in the frozen chassis_B.json; a scenario must reference only one of the two ids. Truck crew, trip time and travel speed: gaps. The rest of the caption is an output figure and is not used here."
+    },
+    {
+      "id": "motor.B.link.chassis.distance",
+      "value": 384,
+      "unit": "ft",
+      "kind": "estimate",
+      "source": "S106",
+      "locator": "Feb 1914 plan (v.47 p.20) and c. June 1914 chassis plan (v.47 p.672) as placed in docs/research/architecture.md sections 3 and 4",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1914-04",
+      "applies_to": null,
+      "notes": "Rectilinear distance from the centre of the BLOCK TEST bay (X 659, Y 111) to the engine conveyors over the chassis lines (X about 801, Y about 353): 142 ft + 242 ft = 384 ft; straight line 281 ft. Aisle route and door positions are not known; the chassis-line placement is itself +-15 ft and dated c. June 1914."
+    },
+    {
+      "id": "motor.B.link.chassis.receiving",
+      "value": "engine_conveyors_chain_hoist",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S106",
+      "locator": "The Engineering Magazine v.47, Aug 1914, p.672 plan (= S001 leaf 163); docs/research/architecture.md",
+      "quote": "Engine Conveyors",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1914-06",
+      "applies_to": null,
+      "notes": "Overhead engine conveyors (motor chain-hoist tracks) over the chassis lines at s about 117-135 ft. Placing the motor is chassis op 10 (chassis_B.json, frozen at 103acb1; not changed here)."
+    }
+  ],
+  "operations": [
+    {
+      "op_id": "motor.B.op01",
+      "seq": 1,
+      "name": "Put cylinder on hot plate and plug holes with asbestos",
+      "description": "S001 op 1: Put cylinder on hot plate and plug holes with asbestos.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "1. Put cylinder on hot plate and plug holes with asbestos ... 2 ... 6",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 6,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "1. Put cylinder on hot plate and plug holes with asbestos ... 2 ... 6",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "asbestos plugs"
+      ],
+      "notes": "Caption p.113 (leaf 136): cylinders slide over a hot plate before babbitting. The rough cylinder casting weighs 101 lb (p.113 caption). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op02",
+      "seq": 2,
+      "name": "Put cylinder on babbitting fixture",
+      "description": "S001 op 2: Put cylinder on babbitting fixture.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "2. Put cylinder on babbitting fixture ... 1 ... 4",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 4,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "2. Put cylinder on babbitting fixture ... 1 ... 4",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op03",
+      "seq": 3,
+      "name": "Put on babbitting bar and plates",
+      "description": "S001 op 3: Put on babbitting bar and plates.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "3. Put on babbitting bar and plates ... 1 ... 7",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 7,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "3. Put on babbitting bar and plates ... 1 ... 7",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "babbitting bar",
+        "plates"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op04",
+      "seq": 4,
+      "name": "Pour babbitt",
+      "description": "S001 op 4: Pour babbitt.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "4. Pour babbitt ... 1 ... 4",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 4,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "4. Pour babbitt ... 1 ... 4",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "babbitt"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op05",
+      "seq": 5,
+      "name": "Take off babbitt bar and plates",
+      "description": "S001 op 5: Take off babbitt bar and plates.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "5. Take off babbitt bar and plates ... 2 ... 6",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 6,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "5. Take off babbitt bar and plates ... 2 ... 6",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op06",
+      "seq": 6,
+      "name": "Take off cylinder",
+      "description": "S001 op 6: Take off cylinder.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "6. Take off cylinder ... 1 ... 3",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 3,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "6. Take off cylinder ... 1 ... 3",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op07",
+      "seq": 7,
+      "name": "Chop gates",
+      "description": "S001 op 7: Chop gates.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "7. Chop gates ... 1 ... 12",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 12,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "7. Chop gates ... 1 ... 12",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op08",
+      "seq": 8,
+      "name": "Peen babbitt",
+      "description": "S001 op 8: Peen babbitt.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "8. Peen babbitt ... 1 ... 11",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 11,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "8. Peen babbitt ... 1 ... 11",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op09",
+      "seq": 9,
+      "name": "File gates",
+      "description": "S001 op 9: File gates.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "9. File gates ... 1 ... 15",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 15,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "9. File gates ... 1 ... 15",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op10",
+      "seq": 10,
+      "name": "Wash cylinders",
+      "description": "S001 op 10: Wash cylinders.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "10. Wash cylinders ... 2 ... 18",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 18,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "10. Wash cylinders ... 2 ... 18",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Caption p.113 (leaf 136): a slowly revolving gray-iron wheel with pendulum carriers takes the cylinders through a hot cleansing bath; one man loads, the other unloads onto the line. A continuous machine: its rotation speed and capacity are not given. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op11",
+      "seq": 11,
+      "name": "Clean out chips and knock out babbitt chips",
+      "description": "S001 op 11: Clean out chips and knock out babbitt chips.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "11. Clean out chips and knock out babbitt chips ... 1 ... 5",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 5,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "11. Clean out chips and knock out babbitt chips ... 1 ... 5",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op12",
+      "seq": 12,
+      "name": "Put in broaching tools in 8 push-rod guide holes",
+      "description": "S001 op 12: Put in broaching tools in 8 push-rod guide holes.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "12. Put in broaching tools in 8 push-rod guide holes ... 1 ... 30",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 30,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "12. Put in broaching tools in 8 push-rod guide holes ... 1 ... 30",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "broaching tools"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op13",
+      "seq": 13,
+      "name": "Take cylinder from rack and broach 8 holes in punch press",
+      "description": "S001 op 13: Take cylinder from rack and broach 8 holes in punch press.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "13. Take cylinder from rack and broach 8 holes in punch press ... 1 ... 13",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 13,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "13. Take cylinder from rack and broach 8 holes in punch press ... 1 ... 13",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op14",
+      "seq": 14,
+      "name": "Seat 8 valve seats in 8-spindle press",
+      "description": "S001 op 14: Seat 8 valve seats in 8-spindle press.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "14. Seat 8 valve seats in 8-spindle press ... 1 ... 101",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 101,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "14. Seat 8 valve seats in 8-spindle press ... 1 ... 101",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Foote-Burt 8-spindle drilling machine (caption p.114, leaf 137). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op15",
+      "seq": 15,
+      "name": "Put in valves in motor while other one grinds valves",
+      "description": "S001 op 15: Put in valves in motor while other one grinds valves.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "15. Put in valves in motor while other one grinds valves ... 1 ... 71",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 71,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "15. Put in valves in motor while other one grinds valves ... 1 ... 71",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "8 valves"
+      ],
+      "notes": "Caption p.114: 'The work of two men was saved by moving this Foote-Burt machine from its original place on the floor into the assembling line.' The wording 'while other one grinds valves' suggests two motors at the machine at once. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op16",
+      "seq": 16,
+      "name": "Wash and inspect valves",
+      "description": "S001 op 16: Wash and inspect valves.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "16. Wash and inspect valves ... 2 ... 32",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 32,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "16. Wash and inspect valves ... 2 ... 32",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op17",
+      "seq": 17,
+      "name": "Steam cylinder. Blow out with 72 steam jets",
+      "description": "S001 op 17: Steam cylinder. Blow out with 72 steam jets.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "17. Steam cylinder. Blow out with 72 steam jets ... 2 ... 33",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 33,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "17. Steam cylinder. Blow out with 72 steam jets ... 2 ... 33",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Steam box with 72 live-steam jets, closed by toggle levers (caption p.115, leaf 138). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op18",
+      "seq": 18,
+      "name": "Put valves back in cylinder",
+      "description": "S001 op 18: Put valves back in cylinder.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "18. Put valves back in cylinder ... 1 ... 8",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 8,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "18. Put valves back in cylinder ... 1 ... 8",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op19",
+      "seq": 19,
+      "name": "Assemble springs and spring seats to motor",
+      "description": "S001 op 19: Assemble springs and spring seats to motor.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 4,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "19. Assemble springs and spring seats to motor ... 4 ... 21",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 21,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "19. Assemble springs and spring seats to motor ... 4 ... 21",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "8 valve springs",
+        "8 spring seats"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op19h",
+      "seq": 19.5,
+      "name": "Water-test cylinder. Made outside of the line",
+      "description": "S001 op 19 1/2: Water-test cylinder. Made outside of the line.",
+      "station": "Off-line hydraulic test machine (outside the line)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "19 1/2. Water-test cylinder. Made outside of the line ... 1 ... 1",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "19 1/2. Water-test cylinder. Made outside of the line ... 1 ... 1",
+        "confidence": "low",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Printed time is 1 s (read at 300 dpi). Caption p.116 (leaf 139): the hydraulic test machine could not be placed in the line; a long inclined gravity cylinder-carrier on rollers serves it. The 1 s may be a misprint or the line-side share only; confidence low. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op20",
+      "seq": 20,
+      "name": "Assemble valve-spring seat pins",
+      "description": "S001 op 20: Assemble valve-spring seat pins.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "20. Assemble valve-spring seat pins ... 1 ... 45",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 45,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "20. Assemble valve-spring seat pins ... 1 ... 45",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "8 valve-spring seat pins"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op21",
+      "seq": 21,
+      "name": "File burrs from cylinder case and gauge holes with bolts",
+      "description": "S001 op 21: File burrs from cylinder case and gauge holes with bolts.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "21. File burrs from cylinder case and gauge holes with bolts ... 1 ... 14",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 14,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "21. File burrs from cylinder case and gauge holes with bolts ... 1 ... 14",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "bolts (gauging)"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op22",
+      "seq": 22,
+      "name": "Assemble front and center bearing with liners and bolts",
+      "description": "S001 op 22: Assemble front and center bearing with liners and bolts.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "22. Assemble front and center bearing with liners and bolts ... 1 ... 20",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 20,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "22. Assemble front and center bearing with liners and bolts ... 1 ... 20",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "front bearing cap",
+        "center bearing cap",
+        "liners",
+        "bolts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op23",
+      "seq": 23,
+      "name": "Assemble rear cap and bolts and put on 2 nuts",
+      "description": "S001 op 23: Assemble rear cap and bolts and put on 2 nuts.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "23. Assemble rear cap and bolts and put on 2 nuts ... 1 ... 25",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 25,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "23. Assemble rear cap and bolts and put on 2 nuts ... 1 ... 25",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "rear cap",
+        "bolts",
+        "2 nuts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op24",
+      "seq": 24,
+      "name": "Tighten nuts on front bearing and put 2 nuts on center bearing",
+      "description": "S001 op 24: Tighten nuts on front bearing and put 2 nuts on center bearing.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "24. Tighten nuts on front bearing and put 2 nuts on center bearing ... 1 ... 25",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 25,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "24. Tighten nuts on front bearing and put 2 nuts on center bearing ... 1 ... 25",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "2 nuts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op25",
+      "seq": 25,
+      "name": "Tighten center-bearing bolt nuts",
+      "description": "S001 op 25: Tighten center-bearing bolt nuts.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "25. Tighten center-bearing bolt nuts ... 1 ... 24",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 24,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "25. Tighten center-bearing bolt nuts ... 1 ... 24",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op26",
+      "seq": 26,
+      "name": "Tighten main bearing and take case from bench",
+      "description": "S001 op 26: Tighten main bearing and take case from bench.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "26. Tighten main bearing and take case from bench ... 1 ... 21",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 21,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "26. Tighten main bearing and take case from bench ... 1 ... 21",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op27",
+      "seq": 27,
+      "name": "Take cylinder from lime. In lathe, ream. Put on slide",
+      "description": "S001 op 27: Take cylinder from lime. In lathe, ream. Put on slide.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "27. Take cylinder from lime. In lathe, ream. Put on slide ... 1 ... 160",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 160,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "27. Take cylinder from lime. In lathe, ream. Put on slide ... 1 ... 160",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Printed alternative: '1 ... 160 / or 2 ... 98'. Baseline 1 man, 160 s; the 2-man variant (98 s each) is a selectable alternative. 'lime' as printed. Caption p.117 (leaf 140): a gravity slide carries the cylinders to operation 28. Reaming on Reed-Prentice lathes (caption p.117 names op 36, but the operation printed in the list as reaming in a lathe is 27; caption numbering conflict noted in slice3_inputs.md). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op28",
+      "seq": 28,
+      "name": "Round corners of bearings, special Ford machine",
+      "description": "S001 op 28: Round corners of bearings, special Ford machine.",
+      "station": "First assembling line (cylinder preparation)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "28. Round corners of bearings, special Ford machine ... 1 ... 35",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 35,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "28. Round corners of bearings, special Ford machine ... 1 ... 35",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op29",
+      "seq": 29,
+      "name": "Take off caps, punch oil holes, countersink and mark caps",
+      "description": "S001 op 29: Take off caps, punch oil holes, countersink and mark caps.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "29. Take off caps, punch oil holes, countersink and mark caps ... 1 ... 124",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 124,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "29. Take off caps, punch oil holes, countersink and mark caps ... 1 ... 124",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Caption p.118: 'Operations 29 to 34, Inclusive--Beginning of Second Assembly Line; Placing the Crank Shafts'. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op30",
+      "seq": 30,
+      "name": "File angle on bearing, wipe out dirt and chip gear cover and lay crank in place",
+      "description": "S001 op 30: File angle on bearing, wipe out dirt and chip gear cover and lay crank in place.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "30. File angle on bearing, wipe out dirt and chip gear cover and lay crank in place ... 1 ... 100",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 100,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "30. File angle on bearing, wipe out dirt and chip gear cover and lay crank in place ... 1 ... 100",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "crankshaft"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op31",
+      "seq": 31,
+      "name": "Oil-stone crank-shaft and fit liners below bearing caps",
+      "description": "S001 op 31: Oil-stone crank-shaft and fit liners below bearing caps.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "31. Oil-stone crank-shaft and fit liners below bearing caps ... 1 ... 100",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 100,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "31. Oil-stone crank-shaft and fit liners below bearing caps ... 1 ... 100",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "liners"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op32",
+      "seq": 32,
+      "name": "Put in 6 bearing bolts, tighten nuts on main bearing bolt and tighten nut on one center bearing bolt",
+      "description": "S001 op 32: Put in 6 bearing bolts, tighten nuts on main bearing bolt and tighten nut on one center bearing bolt.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "32. Put in 6 bearing bolts, tighten nuts on main bearing bolt and tighten nut on one center bearing bolt ... 1 ... 115",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 115,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "32. Put in 6 bearing bolts, tighten nuts on main bearing bolt and tighten nut on one center bearing bolt ... 1 ... 115",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "6 bearing bolts",
+        "nuts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op33",
+      "seq": 33,
+      "name": "Tighten front bearing nuts and one center bearing nut",
+      "description": "S001 op 33: Tighten front bearing nuts and one center bearing nut.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "33. Tighten front bearing nuts and one center bearing nut ... 1 ... 105",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 105,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "33. Tighten front bearing nuts and one center bearing nut ... 1 ... 105",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op34",
+      "seq": 34,
+      "name": "Put in cotter pins and clean out front-cover end with wire brush",
+      "description": "S001 op 34: Put in cotter pins and clean out front-cover end with wire brush.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "34. Put in cotter pins and clean out front-cover end with wire brush ... 1 ... 100",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 100,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "34. Put in cotter pins and clean out front-cover end with wire brush ... 1 ... 100",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "cotter pins"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op35",
+      "seq": 35,
+      "name": "Run in crank-shaft",
+      "description": "S001 op 35: Run in crank-shaft.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "35. Run in crank-shaft ... 2 ... 105",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 105,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "35. Run in crank-shaft ... 2 ... 105",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Caption p.119 (leaf 142): Ford running-in machine; 'Bearings must come off this machine smoking hot.' Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op36",
+      "seq": 36,
+      "name": "Ream bearing",
+      "description": "S001 op 36: Ream bearing.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "36. Ream bearing ... 1 ... 7",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 7,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "36. Ream bearing ... 1 ... 7",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Ops 36-43 'serve to place the cam-shaft and gear assembly and are worked on a bench level with the assembling lines' (p.121). A sub-assembly feeding op 46. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op37",
+      "seq": 37,
+      "name": "Break bearing",
+      "description": "S001 op 37: Break bearing.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "37. Break bearing ... 1 ... 10",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "37. Break bearing ... 1 ... 10",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op38",
+      "seq": 38,
+      "name": "File bearing",
+      "description": "S001 op 38: File bearing.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "38. File bearing ... 1 ... 14",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 14,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "38. File bearing ... 1 ... 14",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op39",
+      "seq": 39,
+      "name": "File off burrs on cam-shaft flange",
+      "description": "S001 op 39: File off burrs on cam-shaft flange.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "39. File off burrs on cam-shaft flange ... 1 ... 9",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 9,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "39. File off burrs on cam-shaft flange ... 1 ... 9",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op40",
+      "seq": 40,
+      "name": "Assemble front bearing to cam-shaft",
+      "description": "S001 op 40: Assemble front bearing to cam-shaft.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "40. Assemble front bearing to cam-shaft ... 1 ... 10",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "40. Assemble front bearing to cam-shaft ... 1 ... 10",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "camshaft",
+        "camshaft front bearing"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op41",
+      "seq": 41,
+      "name": "Assemble spring to bearing and assemble center bearing",
+      "description": "S001 op 41: Assemble spring to bearing and assemble center bearing.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "41. Assemble spring to bearing and assemble center bearing ... 1 ... 14",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 14,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "41. Assemble spring to bearing and assemble center bearing ... 1 ... 14",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "spring",
+        "camshaft center bearing"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op42",
+      "seq": 42,
+      "name": "Assemble gear to cam-shaft",
+      "description": "S001 op 42: Assemble gear to cam-shaft.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "42. Assemble gear to cam-shaft ... 1 ... 44",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 44,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "42. Assemble gear to cam-shaft ... 1 ... 44",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "camshaft gear"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op43",
+      "seq": 43,
+      "name": "Test out size of cam-shaft gear",
+      "description": "S001 op 43: Test out size of cam-shaft gear.",
+      "station": "Cam-shaft bench, level with the assembling lines (S001 p.121)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "43. Test out size of cam-shaft gear ... 1 ... 10",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "43. Test out size of cam-shaft gear ... 1 ... 10",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op44",
+      "seq": 44,
+      "name": "Drive brass bushing in case and line-ream same",
+      "description": "S001 op 44: Drive brass bushing in case and line-ream same.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "44. Drive brass bushing in case and line-ream same ... 1 ... 70",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "44. Drive brass bushing in case and line-ream same ... 1 ... 70",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "brass bushing"
+      ],
+      "notes": "Caption p.120 (leaf 143) for ops 44-47: a Ford gray-iron flat-top bench of the same height as the assembly line. A shelf rack of piston-and-rod assemblies stands beside it (R114, sources.md). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op45",
+      "seq": 45,
+      "name": "Assemble push rods in push-rod guides",
+      "description": "S001 op 45: Assemble push rods in push-rod guides.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "45. Assemble push rods in push-rod guides ... 1 ... 52",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 52,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "45. Assemble push rods in push-rod guides ... 1 ... 52",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "8 push rods"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op46",
+      "seq": 46,
+      "name": "Drive cam-shaft in cylinder and blow out motor",
+      "description": "S001 op 46: Drive cam-shaft in cylinder and blow out motor.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "46. Drive cam-shaft in cylinder and blow out motor ... 1 ... 53",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 53,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "46. Drive cam-shaft in cylinder and blow out motor ... 1 ... 53",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "camshaft-and-gear assembly"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op47",
+      "seq": 47,
+      "name": "Put in cam-bearing set screws and inspect and take push rods from below the valves",
+      "description": "S001 op 47: Put in cam-bearing set screws and inspect and take push rods from below the valves.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "47. Put in cam-bearing set screws and inspect and take push rods from below the valves ... 2 ... 60",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "47. Put in cam-bearing set screws and inspect and take push rods from below the valves ... 2 ... 60",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "cam-bearing set screws"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op48",
+      "seq": 48,
+      "name": "Gauge pin bearing on crank-shaft and scrape off burrs on cylinder bores",
+      "description": "S001 op 48: Gauge pin bearing on crank-shaft and scrape off burrs on cylinder bores.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "48. Gauge pin bearing on crank-shaft and scrape off burrs on cylinder bores ... 1 ... 57",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 57,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "48. Gauge pin bearing on crank-shaft and scrape off burrs on cylinder bores ... 1 ... 57",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op49",
+      "seq": 49,
+      "name": "Fit pistons",
+      "description": "S001 op 49: Fit pistons.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 3,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "49. Fit pistons ... 3 ... 70",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "49. Fit pistons ... 3 ... 70",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "4 piston-and-rod assemblies (from the piston-and-rod bench)"
+      ],
+      "notes": "'Piston and rods assembling is a separate job, on piston-and-rod-assembling bench' (p.123). Pistons are paired for weight on opposed crank throws by the motor assembler (p.106). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op50",
+      "seq": 50,
+      "name": "Fit rings to pistons",
+      "description": "S001 op 50: Fit rings to pistons.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "50. Fit rings to pistons ... 1 ... 24",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 24,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "50. Fit rings to pistons ... 1 ... 24",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "piston rings"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op51",
+      "seq": 51,
+      "name": "Stone burrs on crank-shaft pins and turn over motor",
+      "description": "S001 op 51: Stone burrs on crank-shaft pins and turn over motor.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "51. Stone burrs on crank-shaft pins and turn over motor ... 1 ... 85",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 85,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "51. Stone burrs on crank-shaft pins and turn over motor ... 1 ... 85",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op52",
+      "seq": 52,
+      "name": "Mark caps on rods and retry pistons and pull wire from water jacket",
+      "description": "S001 op 52: Mark caps on rods and retry pistons and pull wire from water jacket.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "52. Mark caps on rods and retry pistons and pull wire from water jacket ... 1 ... 28",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 28,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "52. Mark caps on rods and retry pistons and pull wire from water jacket ... 1 ... 28",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op53",
+      "seq": 53,
+      "name": "Take off caps and file same",
+      "description": "S001 op 53: Take off caps and file same.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "53. Take off caps and file same ... 2 ... 106",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 106,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "53. Take off caps and file same ... 2 ... 106",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op54",
+      "seq": 54,
+      "name": "Put on two top rings and push pistons in cylinder",
+      "description": "S001 op 54: Put on two top rings and push pistons in cylinder.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "54. Put on two top rings and push pistons in cylinder ... 1 ... 50",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 50,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "54. Put on two top rings and push pistons in cylinder ... 1 ... 50",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "2 top rings per piston"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op55",
+      "seq": 55,
+      "name": "Pull No. 1 and No. 4 rods to crank pin and put on nuts and cotter pins",
+      "description": "S001 op 55: Pull No. 1 and No. 4 rods to crank pin and put on nuts and cotter pins.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "55. Pull No. 1 and No. 4 rods to crank pin and put on nuts and cotter pins ... 1 ... 60",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "55. Pull No. 1 and No. 4 rods to crank pin and put on nuts and cotter pins ... 1 ... 60",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "nuts",
+        "cotter pins"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op56",
+      "seq": 56,
+      "name": "Turn over crank and assemble No. 2 and No. 3 rods and caps to crank",
+      "description": "S001 op 56: Turn over crank and assemble No. 2 and No. 3 rods and caps to crank.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "56. Turn over crank and assemble No. 2 and No. 3 rods and caps to crank ... 1 ... 63",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 63,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "56. Turn over crank and assemble No. 2 and No. 3 rods and caps to crank ... 1 ... 63",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "rod caps"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op57",
+      "seq": 57,
+      "name": "Assemble nuts and cotter pins to No. 2 and No. 3 rods and take motor off bench",
+      "description": "S001 op 57: Assemble nuts and cotter pins to No. 2 and No. 3 rods and take motor off bench.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "57. Assemble nuts and cotter pins to No. 2 and No. 3 rods and take motor off bench ... 1 ... 75",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 75,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "57. Assemble nuts and cotter pins to No. 2 and No. 3 rods and take motor off bench ... 1 ... 75",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "nuts",
+        "cotter pins"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op58",
+      "seq": 58,
+      "name": "Belt piston in belting-out stand. Run in pistons in cylinders",
+      "description": "S001 op 58: Belt piston in belting-out stand. Run in pistons in cylinders.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "58. Belt piston in belting-out stand. Run in pistons in cylinders ... 2 ... 55",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 55,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "58. Belt piston in belting-out stand. Run in pistons in cylinders ... 2 ... 55",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Caption p.121 (leaf 144) for 'Operation 58': running in pistons, cam-shaft, cams and valves on a Ford machine, a duplicate of the one at op 35. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op59",
+      "seq": 59,
+      "name": "Time motor. Separate bench operation",
+      "description": "S001 op 59: Time motor. Separate bench operation.",
+      "station": "Separate iron-top timing bench, same height as the lines (S001 p.122 caption)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "59. Time motor. Separate bench operation ... 1 ... 355",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 355,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "59. Time motor. Separate bench operation ... 1 ... 355",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Caption p.122 (leaf 145): separate iron-top bench of the same height as the assembly lines; gap between lifter and valve stem fixed to gauge, valve-stem ends ground on a high-up emery wheel; 'All men at this bench are Americans and all-around machinists' (plural: the 1 man printed is probably per motor, not the bench crew). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op60",
+      "seq": 60,
+      "name": "Drive studs by machine - 6 studs",
+      "description": "S001 op 60: Drive studs by machine - 6 studs.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "60. Drive studs by machine - 6 studs ... 1 ... 45",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 45,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "60. Drive studs by machine - 6 studs ... 1 ... 45",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "6 studs"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op61",
+      "seq": 61,
+      "name": "Clean cylinder and put on head and gasket and drive 15 bolts",
+      "description": "S001 op 61: Clean cylinder and put on head and gasket and drive 15 bolts.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "61. Clean cylinder and put on head and gasket and drive 15 bolts ... 2 ... 48",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 48,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "61. Clean cylinder and put on head and gasket and drive 15 bolts ... 2 ... 48",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "cylinder head",
+        "head gasket",
+        "15 bolts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op62",
+      "seq": 62,
+      "name": "Tighten 15 cylinder-head bolts and put in 4 bogus plugs",
+      "description": "S001 op 62: Tighten 15 cylinder-head bolts and put in 4 bogus plugs.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "62. Tighten 15 cylinder-head bolts and put in 4 bogus plugs ... 1 ... 45",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 45,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "62. Tighten 15 cylinder-head bolts and put in 4 bogus plugs ... 1 ... 45",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "4 bogus plugs"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op63",
+      "seq": 63,
+      "name": "Put on magneto coil",
+      "description": "S001 op 63: Put on magneto coil.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "63. Put on magneto coil ... 1 ... 51",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 51,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "63. Put on magneto coil ... 1 ... 51",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "magneto coil assembly"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op64",
+      "seq": 64,
+      "name": "Wire coil and put in oil tube and clamp and gauge coil",
+      "description": "S001 op 64: Wire coil and put in oil tube and clamp and gauge coil.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "64. Wire coil and put in oil tube and clamp and gauge coil ... 1 ... 38",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 38,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "64. Wire coil and put in oil tube and clamp and gauge coil ... 1 ... 38",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "oil tube",
+        "clamp"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op65",
+      "seq": 65,
+      "name": "Assemble cylinder front cover",
+      "description": "S001 op 65: Assemble cylinder front cover.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "65. Assemble cylinder front cover ... 1 ... 50",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 50,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "65. Assemble cylinder front cover ... 1 ... 50",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "cylinder front cover"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op66",
+      "seq": 66,
+      "name": "Hand transmission",
+      "description": "S001 op 66: Hand transmission.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Men column printed '..'."
+      },
+      "time_s": {
+        "value": 235,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "66. Hand transmission ... .. ... 235",
+        "confidence": "low",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "transmission (planetary transmission on the flywheel magneto)"
+      ],
+      "notes": "Men column printed '..' (none given). Meaning not stated: either the transmission is handed onto the motor from the transmission line, or the 235 s is the transmission work done off this line. Treated as a gap for men; see conflict C-M9. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op67",
+      "seq": 67,
+      "name": "Assemble fan pulley",
+      "description": "S001 op 67: Assemble fan pulley.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "67. Assemble fan pulley ... 1 ... 60",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "67. Assemble fan pulley ... 1 ... 60",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "fan pulley"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op68",
+      "seq": 68,
+      "name": "Assemble commutator",
+      "description": "S001 op 68: Assemble commutator.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "68. Assemble commutator ... 1 ... 80",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 80,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "68. Assemble commutator ... 1 ... 80",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "commutator"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op69",
+      "seq": 69,
+      "name": "Inspect motor and blow out valve doors",
+      "description": "S001 op 69: Inspect motor and blow out valve doors.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "69. Inspect motor and blow out valve doors ... 1 ... 53",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 53,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "69. Inspect motor and blow out valve doors ... 1 ... 53",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op70",
+      "seq": 70,
+      "name": "Blow out motor. One man will take care of two lines",
+      "description": "S001 op 70: Blow out motor. One man will take care of two lines.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 0.5,
+        "kind": "derived",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "70. Blow out motor. One man will take care of two lines",
+        "confidence": "high",
+        "notes": "1 man / 2 lines = 0.5 per line."
+      },
+      "time_s": {
+        "value": 25,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "70. Blow out motor. One man will take care of two lines ... .. ... 25",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Printed men '..' with 'One man will take care of two lines': 0.5 man per line (derived). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op71",
+      "seq": 71,
+      "name": "Put on bands, universal ball cap, pan on motor and put in pan bolts",
+      "description": "S001 op 71: Put on bands, universal ball cap, pan on motor and put in pan bolts.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "71. Put on bands, universal ball cap, pan on motor and put in pan bolts ... 2 ... 61",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 61,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "71. Put on bands, universal ball cap, pan on motor and put in pan bolts ... 2 ... 61",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "transmission bands",
+        "universal ball cap",
+        "engine pan",
+        "pan bolts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op72",
+      "seq": 72,
+      "name": "Tighten bolts with electric drill and turn motor on ways",
+      "description": "S001 op 72: Tighten bolts with electric drill and turn motor on ways.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "72. Tighten bolts with electric drill and turn motor on ways ... 2 ... 65",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 65,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "72. Tighten bolts with electric drill and turn motor on ways ... 2 ... 65",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Caption p.122 (leaf 145): 'Turn Motor Half Around on the Ways, Placing its Front End toward the End of the Assembling Line'. Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op73",
+      "seq": 73,
+      "name": "Put two front-cover bolts in pan and put transmission-cover gasket on cylinder",
+      "description": "S001 op 73: Put two front-cover bolts in pan and put transmission-cover gasket on cylinder.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "73. Put two front-cover bolts in pan and put transmission-cover gasket on cylinder ... 1 ... 78",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 78,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "73. Put two front-cover bolts in pan and put transmission-cover gasket on cylinder ... 1 ... 78",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "2 front-cover bolts",
+        "transmission-cover gasket"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op74",
+      "seq": 74,
+      "name": "Assemble transmission cover to motor and put in two rear bolts",
+      "description": "S001 op 74: Assemble transmission cover to motor and put in two rear bolts.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "74. Assemble transmission cover to motor and put in two rear bolts ... 1 ... 70",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "74. Assemble transmission cover to motor and put in two rear bolts ... 1 ... 70",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "transmission cover assembly",
+        "2 rear bolts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op75",
+      "seq": 75,
+      "name": "Tighten engine-pan bolts and put in cotter pins",
+      "description": "S001 op 75: Tighten engine-pan bolts and put in cotter pins.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "75. Tighten engine-pan bolts and put in cotter pins ... 2 ... 75",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 75,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "75. Tighten engine-pan bolts and put in cotter pins ... 2 ... 75",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "cotter pins"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op76",
+      "seq": 76,
+      "name": "Adjust bands",
+      "description": "S001 op 76: Adjust bands.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "76. Adjust bands ... 1 ... 60",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "76. Adjust bands ... 1 ... 60",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op77",
+      "seq": 77,
+      "name": "Put in transmission cover-to-pan bolts and put on nuts",
+      "description": "S001 op 77: Put in transmission cover-to-pan bolts and put on nuts.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "77. Put in transmission cover-to-pan bolts and put on nuts ... 2 ... 70",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "77. Put in transmission cover-to-pan bolts and put on nuts ... 2 ... 70",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "transmission cover-to-pan bolts",
+        "nuts"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op78",
+      "seq": 78,
+      "name": "Tighten transmission cover-to-pan bolts and put in cotter pins and oil",
+      "description": "S001 op 78: Tighten transmission cover-to-pan bolts and put in cotter pins and oil.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "78. Tighten transmission cover-to-pan bolts and put in cotter pins and oil ... 2 ... 72",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 72,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "78. Tighten transmission cover-to-pan bolts and put in cotter pins and oil ... 2 ... 72",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "cotter pins",
+        "lubricating oil"
+      ],
+      "notes": "Caption p.123 (leaf 146): overhead oil-measuring rig; 'Placing this oil-measuring device overhead saved the work of five men. The crank-box oil filling now takes only the time required to move the valve.' Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op79",
+      "seq": 79,
+      "name": "Assemble slow-speed connection and adjust same",
+      "description": "S001 op 79: Assemble slow-speed connection and adjust same.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "79. Assemble slow-speed connection and adjust same ... 1 ... 67",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 67,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "79. Assemble slow-speed connection and adjust same ... 1 ... 67",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "slow-speed connection"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op80",
+      "seq": 80,
+      "name": "Assemble exhaust and intake pipe clamps and 6 screws in transmission-cover door",
+      "description": "S001 op 80: Assemble exhaust and intake pipe clamps and 6 screws in transmission-cover door.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "80. Assemble exhaust and intake pipe clamps and 6 screws in transmission-cover door ... 1 ... 55",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 55,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "80. Assemble exhaust and intake pipe clamps and 6 screws in transmission-cover door ... 1 ... 55",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "exhaust and intake pipe clamps",
+        "6 screws"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op81",
+      "seq": 81,
+      "name": "Assemble magneto contact and tighten transmission-cover-door screws",
+      "description": "S001 op 81: Assemble magneto contact and tighten transmission-cover-door screws.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "81. Assemble magneto contact and tighten transmission-cover-door screws ... 1 ... 71",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 71,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "81. Assemble magneto contact and tighten transmission-cover-door screws ... 1 ... 71",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "magneto contact"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op82",
+      "seq": 82,
+      "name": "Assemble exhaust and intake pipes with carburetor",
+      "description": "S001 op 82: Assemble exhaust and intake pipes with carburetor.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "82. Assemble exhaust and intake pipes with carburetor ... 1 ... 50",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 50,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "82. Assemble exhaust and intake pipes with carburetor ... 1 ... 50",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "exhaust pipe",
+        "intake pipe",
+        "carburetor"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op83",
+      "seq": 83,
+      "name": "Put on side and top water connections",
+      "description": "S001 op 83: Put on side and top water connections.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "83. Put on side and top water connections ... 1 ... 55",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 55,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "83. Put on side and top water connections ... 1 ... 55",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "side and top water connections"
+      ],
+      "notes": "Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.op84",
+      "seq": 84,
+      "name": "Paint motor - remove from line",
+      "description": "S001 op 84: Paint motor - remove from line.",
+      "station": "Second assembling line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "84. Paint motor - remove from line ... 1 ... 68",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": 68,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "84. Paint motor - remove from line ... 1 ... 68",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "paint"
+      ],
+      "notes": "Caption p.124 (leaf 147): the motor is removed 'from the End of the Assembly Line to a Small Wooden Stand on Rollers'. Caption p.125 (leaf 148): numbering the motor and trying the starting crank are done 'as the motor stands on the small truck' (no men or time given). Transcribed from the page image. 'Time, Sec.' read as the elapsed time of the operation on one motor with the printed crew (op 27's '1 man 160 s or 2 men 98 s' supports this); man-seconds = men x time. Number of parallel positions per operation is not printed (gap). The list describes practice of about May 1914 ('now, May 8, 1914', p.116), used for April 1914."
+    },
+    {
+      "op_id": "motor.B.pb1",
+      "seq": 1,
+      "name": "Drive out pin, oil pin, enter pin-end in piston",
+      "description": "Piston-and-rod bench, new style, operation 1.",
+      "station": "Piston-and-rod assembling bench (separate job feeding op 49)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "Bench provided with slide, 3 men on each side of bench and inspector at one end of bench.",
+        "confidence": "high",
+        "notes": "One man per operation on each side of a bench (3 a side); the inspector (op 4) serves both sides of his bench. 2 benches (motor.B.pb.benches)."
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "Operation 1. Drive out pin, oil pin, enter pin-end in piston, average time, 10 seconds.",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "piston with pin"
+      ],
+      "notes": "New style, dated by S001 to 'within the last two months' before about May 1914 (p.105, p.117 'now, May 8, 1914'); D199 ruling 3 assigns it to State B (confidence medium)."
+    },
+    {
+      "op_id": "motor.B.pb2",
+      "seq": 2,
+      "name": "Place rod in piston, pass pin, turn pin, turn screw in with brace",
+      "description": "Piston-and-rod bench, new style, operation 2.",
+      "station": "Piston-and-rod assembling bench (separate job feeding op 49)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "Bench provided with slide, 3 men on each side of bench and inspector at one end of bench.",
+        "confidence": "high",
+        "notes": "One man per operation on each side of a bench (3 a side); the inspector (op 4) serves both sides of his bench. 2 benches (motor.B.pb.benches)."
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "Operation 2. Place rod in piston, pass pin through rod and piston, with screw-driver turn pin to position to take screw, turn screw in with brace. Time 10 seconds.",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "connecting rod",
+        "pinch screw"
+      ],
+      "notes": "New style, dated by S001 to 'within the last two months' before about May 1914 (p.105, p.117 'now, May 8, 1914'); D199 ruling 3 assigns it to State B (confidence medium)."
+    },
+    {
+      "op_id": "motor.B.pb3",
+      "seq": 3,
+      "name": "Tighten screw, place and spread cotter pin",
+      "description": "Piston-and-rod bench, new style, operation 3.",
+      "station": "Piston-and-rod assembling bench (separate job feeding op 49)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "Bench provided with slide, 3 men on each side of bench and inspector at one end of bench.",
+        "confidence": "high",
+        "notes": "One man per operation on each side of a bench (3 a side); the inspector (op 4) serves both sides of his bench. 2 benches (motor.B.pb.benches)."
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "Operation 3. Tighten screw with open wrench, place cotter-pin, by hand, spread cotter-pin ends with special tool. Time 10 seconds.",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [
+        "cotter pin"
+      ],
+      "notes": "New style, dated by S001 to 'within the last two months' before about May 1914 (p.105, p.117 'now, May 8, 1914'); D199 ruling 3 assigns it to State B (confidence medium)."
+    },
+    {
+      "op_id": "motor.B.pb4",
+      "seq": 4,
+      "name": "Inspection and shelving by weight class",
+      "description": "Piston-and-rod bench, new style, operation 4.",
+      "station": "Piston-and-rod assembling bench (separate job feeding op 49)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "Bench provided with slide, 3 men on each side of bench and inspector at one end of bench.",
+        "confidence": "high",
+        "notes": "One man per operation on each side of a bench (3 a side); the inspector (op 4) serves both sides of his bench. 2 benches (motor.B.pb.benches)."
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "pp.108-109 (leaves 131-132)",
+        "quote": "Actual inspecting time about 8 seconds, leaving inspector 2 seconds time to place the assembly on its proper shelf",
+        "confidence": "high",
+        "ocr_verified": true
+      },
+      "parts_in": [],
+      "notes": "New style, dated by S001 to 'within the last two months' before about May 1914 (p.105, p.117 'now, May 8, 1914'); D199 ruling 3 assigns it to State B (confidence medium). Time = 8 s inspection + 2 s shelving (p.109). Rejects: 'If rod works either too stiffly or too freely the assembly is rejected, goes back to assemblers, and has a larger or smaller diameter pin put in' (p.109); reject rate not given (gap)."
+    },
+    {
+      "op_id": "motor.B.test01",
+      "seq": 101,
+      "name": "Block test and running-in",
+      "description": "Motor (with transmission) placed on a test block, coupled to a 20-hp Westinghouse DC motor, run at 750 rpm until the current falls to 20 A; tester examines for the listed faults, stamps and paints the certification screw heads, or tags faults on cards.",
+      "station": "Block Test bay, one of 19 blocks (June 1914)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.132 (leaf 155)",
+        "quote": "one tester to every test-block",
+        "confidence": "high",
+        "notes": "Plus head tester, assistant and helpers (params)."
+      },
+      "time_s": {
+        "value": 240,
+        "kind": "derived",
+        "source": "S001",
+        "locator": "p.132 (leaf 155)",
+        "quote": "this operation taking, say, from 3 to 5 minutes",
+        "confidence": "medium",
+        "range": [
+          180,
+          300
+        ],
+        "notes": "Midpoint of the printed 3-5 min range; the sim should draw from the range (motor.B.test.run_time_min/max)."
+      },
+      "parts_in": [],
+      "notes": "Faulty motors go to repair (4 men) and come back for another trial."
+    },
+    {
+      "op_id": "motor.B.link01",
+      "seq": 102,
+      "name": "Truck 5 tested motors to the chassis line",
+      "description": "Tested motors are taken in truck loads of 5 to within reach of the chassis-assembling line.",
+      "station": "Between Block Test and the chassis lines' engine conveyors",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Men per truck not printed."
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Trip time not printed; distance estimate motor.B.link.chassis.distance."
+      },
+      "parts_in": [
+        "5 tested motors"
+      ],
+      "notes": ""
+    }
+  ],
+  "gaps": [
+    "Number of parallel positions (stations) per operation on each line: not printed; the men column gives the crew working on one motor (C-M3). Searched S001 pp.101-135, 282-286; The Engineering Magazine v.47 not re-read for the list (it is the same list, periodicals.md).",
+    "Motor spacing on the ways, pushing time, and line height: not printed.",
+    "How the first assembling line (ops 1-28) feeds the second (ops 29-84), and whether each of the two parallel lines has its own first segment (C-M2).",
+    "Buffers between operations and at the line end (number of small wooden stands on rollers); test-queue capacity ('the floor must be kept clear of untested motors').",
+    "Block-test fault rate, repair time, helpers per block, on/off time.",
+    "Truck crew, trip time and route from Block Test to the chassis lines.",
+    "Operation 66 'Hand transmission': men not printed, meaning unclear (C-M9).",
+    "Supply of finished parts to the lines in April 1914 (the overhead belt and slides are documented later in 1914)."
+  ]
+}

@@ -1,0 +1,2764 @@
+{
+  "schema": "params/0.1",
+  "line": "motor",
+  "state": "A",
+  "as_of": "1913-09",
+  "summary": "Model T motor assembly, State A (September 1913, assumed equal to S001's October 1913 'separate benches'). Motors were assembled at benches with the parts bins in the centre and assemblers on either side (American Machinist 12 Jun 1913), by one or two men per motor (S147, 1916, low confidence); the cylinder preparation machines (babbitting, broaching, valve seating, steam box, water test) and belt-driven crankshaft running-in stands (2 motors each) already existed in June 1913. Piston-and-rod assemblies came from two 14-man benches, one man doing the whole job. The finished power-plant unit (motor with transmission and covers) was run in on a test frame by an electric motor at varying speeds until the inspector's O.K. Work content per operation is estimated from the May 1914 list as a lower bound; no 1913 times exist. Full-length ways replaced the benches in November 1913.",
+  "params": [
+    {
+      "id": "motor.A.method",
+      "value": "separate_benches",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.116 (leaf 139)",
+      "quote": "Motor assembling on separate benches gave, in October, 1913, 1,100 men working 9 hours",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-10",
+      "applies_to": "1913-11",
+      "notes": "Dated October 1913; full-length ways came in November 1913 (pp.115-116). September 1913 is assumed to be the same bench method (no change is recorded between them). The crankshaft-placing moving trial that ended in an accident (p.115) is undated and was stopped 'for a time'."
+    },
+    {
+      "id": "motor.A.bench.layout",
+      "value": "parts_bins_in_centre_assemblers_both_sides",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S145",
+      "locator": "American Machinist v.38 no.24, 12 Jun 1913, p.975 (Internet Archive leaf 1132), 'Machining the Ford Cylinders-II'",
+      "quote": "the bins containing the parts to be assembled being in the center of the benches, so as to be easily reached by the assembler on either side of the bench",
+      "ocr_verified": false,
+      "confidence": "medium",
+      "applies_from": "1913-06",
+      "applies_to": null,
+      "notes": "Read in the Internet Archive text layer (good OCR), page image not seen. Fig. 23 shows motors 'in all stages of completion' on the benches. Bench count, length and men per bench: gaps."
+    },
+    {
+      "id": "motor.A.men_per_motor",
+      "value": 1,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S147",
+      "locator": "Ford Factory Facts, p.21 (local spread pp.20-21)",
+      "quote": "than where one or two men assemble the entire motor",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": "1913-11",
+      "notes": "A 1916 brochure contrasting the line with the former method; architecture.md section 8 rules S147 out for State A/B operation values, so confidence low. Alternative 2. S001 p.103: the October 1913 assembly 'was made by first-class American mechanics'."
+    },
+    {
+      "id": "motor.A.crew.total_oct1913",
+      "value": 1100,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.116 (leaf 139)",
+      "quote": "Motor assembling on separate benches gave, in October, 1913, 1,100 men working 9 hours",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-10",
+      "applies_to": null,
+      "notes": "Staffing input; boundary not stated. Conflict C-M4: The Engineering Magazine May 1914 p.203 (S106, HT-OCR) puts the 1,100 men 'a year and a half previously' than March 1914 (about autumn 1912); S147 p.21 (1916) puts it 'Before the present system was installed', 9-hour day."
+    },
+    {
+      "id": "motor.A.shift.hours_per_day",
+      "value": 9,
+      "unit": "h",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.116 (leaf 139)",
+      "quote": "1,100 men working 9 hours",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-10",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.A.work_content.basis",
+      "value": "may1914_operation_list",
+      "unit": "enum",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "pp.118-127 (leaves 141-150)",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": "No 1913 operation list or times exist in the sources read. Estimate: the same operations at the May 1914 printed times, as a lower bound. S001 p.116 attributes the 1914 saving to 'the continuous line assembling, to the installation of work-carrying chutes, and to holding the motor as nearly as may be at one level', and p.116 adds 'building some new tools', so 1913 handling was longer and some tools differed. Fixed before any slice-3 run; not sized from any output."
+    },
+    {
+      "id": "motor.A.bench.walking_share",
+      "value": 0.444,
+      "unit": "share",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "found that 4 hours out of the 9-hour day were spent in walking",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": "Comparable-operation estimate: the motor-assembling foreman's stop-watch study of the one-man piston-and-rod bench in the same department (before the change of about March 1914) found 4 of 9 hours walking. Applying that share to one-man bench motor assembly is an assumption (C-M7); the lead decides whether to use it or 0. I did not compute what value would reproduce any output."
+    },
+    {
+      "id": "motor.A.crank_running_in.stand_capacity",
+      "value": 2,
+      "unit": "units",
+      "kind": "sourced",
+      "source": "S145",
+      "locator": "American Machinist v.38 no.24, 12 Jun 1913, p.975 (leaf 1132)",
+      "quote": "There are a number of these stands, as can be seen in the immediate background, each stand accommodating two motors.",
+      "ocr_verified": false,
+      "confidence": "medium",
+      "applies_from": "1913-06",
+      "applies_to": null,
+      "notes": "Belt-driven stands for running crankshafts into their bearings before the final running-in (Fig. 24). Number of stands: gap ('a number')."
+    },
+    {
+      "id": "motor.A.pb.style",
+      "value": "old_style_one_man_whole_job",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "pp.106, 108 (leaves 129, 131)",
+      "quote": "OLD-STYLE, ONE MAN PERFORMING SIX OPERATIONS",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": "D199 ruling 3: State A takes the old style."
+    },
+    {
+      "id": "motor.A.pb.men_per_bench",
+      "value": 14,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "14 men to each bench, 2 benches, 28 men in all",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.A.pb.benches",
+      "value": 2,
+      "unit": "count",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "14 men to each bench, 2 benches, 28 men in all",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": "Two benches in both styles (old style quoted; new style keeps the same benches with 7 vises removed each)."
+    },
+    {
+      "id": "motor.A.pb.bench.length",
+      "value": 14,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "The flat-top sheet-metal covered benches are 14 feet long and 4 feet wide.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.A.pb.bench.width",
+      "value": 4,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "The flat-top sheet-metal covered benches are 14 feet long and 4 feet wide.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": ""
+    },
+    {
+      "id": "motor.A.pb.weight_classes",
+      "value": 4,
+      "unit": "count",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.106 (leaf 129)",
+      "quote": "the inspector places the assemblies on one or another of four shelves, according to center marks on the piston head",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "State A had no inspector; whether pistons were weight-classed at the bench in 1913 is not stated (the centre-punch marking is described as current practice)."
+    },
+    {
+      "id": "motor.A.test.method",
+      "value": "power_plant_unit_on_electric_test_frame",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S145",
+      "locator": "American Machinist v.38 no.24, 12 Jun 1913, p.976 (leaf 1133)",
+      "quote": "Here they are run for a specified length of time by an independent electric motor, at varying speeds",
+      "ocr_verified": false,
+      "confidence": "medium",
+      "applies_from": "1913-06",
+      "applies_to": null,
+      "notes": "After assembly the transmission is coupled, crank case and transmission covers and clutch levers fitted, and 'the whole power-plant unit' is run on a testing frame; high, low and reverse are tested; 'the motor being run in this way until it receives his O. K.' (the inspector's). The electric motor sits on a small truck coupling to the transmission shaft. No gas or spark: motors first fire in the testing room after the car is assembled."
+    },
+    {
+      "id": "motor.A.test.run_time",
+      "value": 4,
+      "unit": "min",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.132 (leaf 155)",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": "Not printed for 1913 ('a specified length of time'). Estimate: midpoint of the June 1914 3-5 min range (motor.B.test.run_time_min/max), carried back. Number of test frames in 1913: gap."
+    },
+    {
+      "id": "motor.A.test.stands",
+      "value": null,
+      "unit": "count",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Not printed for 1913."
+    },
+    {
+      "id": "motor.A.link.chassis.batch",
+      "value": 50,
+      "unit": "units",
+      "kind": "estimate",
+      "source": "S143",
+      "locator": "American Machinist v.39 no.11, 11 Sep 1913, p.442 (leaf 459)",
+      "quote": "the various parts are delivered to the assemblers in lots sufficient for 50 cars each",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1913-09",
+      "applies_to": null,
+      "notes": "Colvin's general statement about parts for the stationary assembly; whether motors came in these lots is not stated. Kept as a low-confidence option; the delivery method of motors to the State A chassis floor is otherwise a gap. Not linked to the frozen chassis_A.json."
+    },
+    {
+      "id": "motor.A.link.chassis.distance",
+      "value": null,
+      "unit": "ft",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": true,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "The September 1913 chassis floor is located only at low confidence (architecture.md section 3, 'Chassis assembly, State A'); no distance is estimated."
+    }
+  ],
+  "operations": [
+    {
+      "op_id": "motor.A.op01",
+      "seq": 1,
+      "name": "Put cylinder on hot plate and plug holes with asbestos",
+      "description": "As S001 op 1 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 6,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "asbestos plugs"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op02",
+      "seq": 2,
+      "name": "Put cylinder on babbitting fixture",
+      "description": "As S001 op 2 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 4,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op03",
+      "seq": 3,
+      "name": "Put on babbitting bar and plates",
+      "description": "As S001 op 3 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 7,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "babbitting bar",
+        "plates"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op04",
+      "seq": 4,
+      "name": "Pour babbitt",
+      "description": "As S001 op 4 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 4,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "babbitt"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op05",
+      "seq": 5,
+      "name": "Take off babbitt bar and plates",
+      "description": "As S001 op 5 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 6,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op06",
+      "seq": 6,
+      "name": "Take off cylinder",
+      "description": "As S001 op 6 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 3,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op07",
+      "seq": 7,
+      "name": "Chop gates",
+      "description": "As S001 op 7 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 12,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op08",
+      "seq": 8,
+      "name": "Peen babbitt",
+      "description": "As S001 op 8 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 11,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op09",
+      "seq": 9,
+      "name": "File gates",
+      "description": "As S001 op 9 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 15,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op10",
+      "seq": 10,
+      "name": "Wash cylinders",
+      "description": "As S001 op 10 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 18,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op11",
+      "seq": 11,
+      "name": "Clean out chips and knock out babbitt chips",
+      "description": "As S001 op 11 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 5,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op12",
+      "seq": 12,
+      "name": "Put in broaching tools in 8 push-rod guide holes",
+      "description": "As S001 op 12 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 30,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "broaching tools"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op13",
+      "seq": 13,
+      "name": "Take cylinder from rack and broach 8 holes in punch press",
+      "description": "As S001 op 13 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 13,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op14",
+      "seq": 14,
+      "name": "Seat 8 valve seats in 8-spindle press",
+      "description": "As S001 op 14 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 101,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op15",
+      "seq": 15,
+      "name": "Put in valves in motor while other one grinds valves",
+      "description": "As S001 op 15 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 71,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "8 valves"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op16",
+      "seq": 16,
+      "name": "Wash and inspect valves",
+      "description": "As S001 op 16 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 32,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op17",
+      "seq": 17,
+      "name": "Steam cylinder. Blow out with 72 steam jets",
+      "description": "As S001 op 17 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Steam box (AM 12 Jun 1913 Fig. 21)",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 33,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op18",
+      "seq": 18,
+      "name": "Put valves back in cylinder",
+      "description": "As S001 op 18 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 8,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op19",
+      "seq": 19,
+      "name": "Assemble springs and spring seats to motor",
+      "description": "As S001 op 19 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 4,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 21,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "8 valve springs",
+        "8 spring seats"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op19h",
+      "seq": 19.5,
+      "name": "Water-test cylinder. Made outside of the line",
+      "description": "As S001 op 19 1/2 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Hydraulic water-test machine (AM 12 Jun 1913 Fig. 22)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op20",
+      "seq": 20,
+      "name": "Assemble valve-spring seat pins",
+      "description": "As S001 op 20 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 45,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "8 valve-spring seat pins"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op21",
+      "seq": 21,
+      "name": "File burrs from cylinder case and gauge holes with bolts",
+      "description": "As S001 op 21 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 14,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.118 (leaf 141)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "bolts (gauging)"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op22",
+      "seq": 22,
+      "name": "Assemble front and center bearing with liners and bolts",
+      "description": "As S001 op 22 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 20,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "front bearing cap",
+        "center bearing cap",
+        "liners",
+        "bolts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op23",
+      "seq": 23,
+      "name": "Assemble rear cap and bolts and put on 2 nuts",
+      "description": "As S001 op 23 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 25,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "rear cap",
+        "bolts",
+        "2 nuts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op24",
+      "seq": 24,
+      "name": "Tighten nuts on front bearing and put 2 nuts on center bearing",
+      "description": "As S001 op 24 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 25,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "2 nuts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op25",
+      "seq": 25,
+      "name": "Tighten center-bearing bolt nuts",
+      "description": "As S001 op 25 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 24,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op26",
+      "seq": 26,
+      "name": "Tighten main bearing and take case from bench",
+      "description": "As S001 op 26 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 21,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op27",
+      "seq": 27,
+      "name": "Take cylinder from lime. In lathe, ream. Put on slide",
+      "description": "As S001 op 27 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 160,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op28",
+      "seq": 28,
+      "name": "Round corners of bearings, special Ford machine",
+      "description": "As S001 op 28 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Cylinder preparation machines and benches (before the assembling bench)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 35,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op29",
+      "seq": 29,
+      "name": "Take off caps, punch oil holes, countersink and mark caps",
+      "description": "As S001 op 29 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 124,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op30",
+      "seq": 30,
+      "name": "File angle on bearing, wipe out dirt and chip gear cover and lay crank in place",
+      "description": "As S001 op 30 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 100,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "crankshaft"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op31",
+      "seq": 31,
+      "name": "Oil-stone crank-shaft and fit liners below bearing caps",
+      "description": "As S001 op 31 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 100,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "liners"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op32",
+      "seq": 32,
+      "name": "Put in 6 bearing bolts, tighten nuts on main bearing bolt and tighten nut on one center bearing bolt",
+      "description": "As S001 op 32 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 115,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "6 bearing bolts",
+        "nuts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op33",
+      "seq": 33,
+      "name": "Tighten front bearing nuts and one center bearing nut",
+      "description": "As S001 op 33 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 105,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op34",
+      "seq": 34,
+      "name": "Put in cotter pins and clean out front-cover end with wire brush",
+      "description": "As S001 op 34 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 100,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.119 (leaf 142)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "cotter pins"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op35",
+      "seq": 35,
+      "name": "Run in crank-shaft",
+      "description": "As S001 op 35 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Crankshaft running-in stand, 2 motors per stand (AM 12 Jun 1913 Fig. 24)",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 105,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op36",
+      "seq": 36,
+      "name": "Ream bearing",
+      "description": "As S001 op 36 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 7,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op37",
+      "seq": 37,
+      "name": "Break bearing",
+      "description": "As S001 op 37 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op38",
+      "seq": 38,
+      "name": "File bearing",
+      "description": "As S001 op 38 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 14,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op39",
+      "seq": 39,
+      "name": "File off burrs on cam-shaft flange",
+      "description": "As S001 op 39 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 9,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op40",
+      "seq": 40,
+      "name": "Assemble front bearing to cam-shaft",
+      "description": "As S001 op 40 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "camshaft",
+        "camshaft front bearing"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op41",
+      "seq": 41,
+      "name": "Assemble spring to bearing and assemble center bearing",
+      "description": "As S001 op 41 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 14,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "spring",
+        "camshaft center bearing"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op42",
+      "seq": 42,
+      "name": "Assemble gear to cam-shaft",
+      "description": "As S001 op 42 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 44,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "camshaft gear"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op43",
+      "seq": 43,
+      "name": "Test out size of cam-shaft gear",
+      "description": "As S001 op 43 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (cam-shaft sub-assembly)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 10,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op44",
+      "seq": 44,
+      "name": "Drive brass bushing in case and line-ream same",
+      "description": "As S001 op 44 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "brass bushing"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op45",
+      "seq": 45,
+      "name": "Assemble push rods in push-rod guides",
+      "description": "As S001 op 45 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 52,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "8 push rods"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op46",
+      "seq": 46,
+      "name": "Drive cam-shaft in cylinder and blow out motor",
+      "description": "As S001 op 46 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 53,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.121 (leaf 144)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "camshaft-and-gear assembly"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op47",
+      "seq": 47,
+      "name": "Put in cam-bearing set screws and inspect and take push rods from below the valves",
+      "description": "As S001 op 47 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "cam-bearing set screws"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op48",
+      "seq": 48,
+      "name": "Gauge pin bearing on crank-shaft and scrape off burrs on cylinder bores",
+      "description": "As S001 op 48 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 57,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op49",
+      "seq": 49,
+      "name": "Fit pistons",
+      "description": "As S001 op 49 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 3,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "4 piston-and-rod assemblies (from the piston-and-rod bench)"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op50",
+      "seq": 50,
+      "name": "Fit rings to pistons",
+      "description": "As S001 op 50 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 24,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "piston rings"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op51",
+      "seq": 51,
+      "name": "Stone burrs on crank-shaft pins and turn over motor",
+      "description": "As S001 op 51 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 85,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op52",
+      "seq": 52,
+      "name": "Mark caps on rods and retry pistons and pull wire from water jacket",
+      "description": "As S001 op 52 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 28,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op53",
+      "seq": 53,
+      "name": "Take off caps and file same",
+      "description": "As S001 op 53 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 106,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op54",
+      "seq": 54,
+      "name": "Put on two top rings and push pistons in cylinder",
+      "description": "As S001 op 54 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 50,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "2 top rings per piston"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op55",
+      "seq": 55,
+      "name": "Pull No. 1 and No. 4 rods to crank pin and put on nuts and cotter pins",
+      "description": "As S001 op 55 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.123 (leaf 146)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "nuts",
+        "cotter pins"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op56",
+      "seq": 56,
+      "name": "Turn over crank and assemble No. 2 and No. 3 rods and caps to crank",
+      "description": "As S001 op 56 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 63,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "rod caps"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op57",
+      "seq": 57,
+      "name": "Assemble nuts and cotter pins to No. 2 and No. 3 rods and take motor off bench",
+      "description": "As S001 op 57 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 75,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "nuts",
+        "cotter pins"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op58",
+      "seq": 58,
+      "name": "Belt piston in belting-out stand. Run in pistons in cylinders",
+      "description": "As S001 op 58 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 55,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op59",
+      "seq": 59,
+      "name": "Time motor. Separate bench operation",
+      "description": "As S001 op 59 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench (timing)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 355,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op60",
+      "seq": 60,
+      "name": "Drive studs by machine - 6 studs",
+      "description": "As S001 op 60 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 45,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "6 studs"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op61",
+      "seq": 61,
+      "name": "Clean cylinder and put on head and gasket and drive 15 bolts",
+      "description": "As S001 op 61 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 48,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "cylinder head",
+        "head gasket",
+        "15 bolts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op62",
+      "seq": 62,
+      "name": "Tighten 15 cylinder-head bolts and put in 4 bogus plugs",
+      "description": "As S001 op 62 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 45,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "4 bogus plugs"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op63",
+      "seq": 63,
+      "name": "Put on magneto coil",
+      "description": "As S001 op 63 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 51,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "magneto coil assembly"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op64",
+      "seq": 64,
+      "name": "Wire coil and put in oil tube and clamp and gauge coil",
+      "description": "As S001 op 64 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 38,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "oil tube",
+        "clamp"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op65",
+      "seq": 65,
+      "name": "Assemble cylinder front cover",
+      "description": "As S001 op 65 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 50,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "cylinder front cover"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op66",
+      "seq": 66,
+      "name": "Hand transmission",
+      "description": "As S001 op 66 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Men column printed '..' in 1914."
+      },
+      "time_s": {
+        "value": 235,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "transmission (planetary transmission on the flywheel magneto)"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op67",
+      "seq": 67,
+      "name": "Assemble fan pulley",
+      "description": "As S001 op 67 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "fan pulley"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op68",
+      "seq": 68,
+      "name": "Assemble commutator",
+      "description": "As S001 op 68 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 80,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "commutator"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op69",
+      "seq": 69,
+      "name": "Inspect motor and blow out valve doors",
+      "description": "As S001 op 69 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 53,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op70",
+      "seq": 70,
+      "name": "Blow out motor. One man will take care of two lines",
+      "description": "As S001 op 70 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 25,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op71",
+      "seq": 71,
+      "name": "Put on bands, universal ball cap, pan on motor and put in pan bolts",
+      "description": "As S001 op 71 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 61,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.124 (leaf 147)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "transmission bands",
+        "universal ball cap",
+        "engine pan",
+        "pan bolts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op72",
+      "seq": 72,
+      "name": "Tighten bolts with electric drill and turn motor on ways",
+      "description": "As S001 op 72 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 65,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op73",
+      "seq": 73,
+      "name": "Put two front-cover bolts in pan and put transmission-cover gasket on cylinder",
+      "description": "As S001 op 73 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 78,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "2 front-cover bolts",
+        "transmission-cover gasket"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op74",
+      "seq": 74,
+      "name": "Assemble transmission cover to motor and put in two rear bolts",
+      "description": "As S001 op 74 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "transmission cover assembly",
+        "2 rear bolts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op75",
+      "seq": 75,
+      "name": "Tighten engine-pan bolts and put in cotter pins",
+      "description": "As S001 op 75 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 75,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "cotter pins"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op76",
+      "seq": 76,
+      "name": "Adjust bands",
+      "description": "As S001 op 76 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 60,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op77",
+      "seq": 77,
+      "name": "Put in transmission cover-to-pan bolts and put on nuts",
+      "description": "As S001 op 77 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 70,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "transmission cover-to-pan bolts",
+        "nuts"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op78",
+      "seq": 78,
+      "name": "Tighten transmission cover-to-pan bolts and put in cotter pins and oil",
+      "description": "As S001 op 78 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 2,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 72,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "cotter pins",
+        "lubricating oil"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op79",
+      "seq": 79,
+      "name": "Assemble slow-speed connection and adjust same",
+      "description": "As S001 op 79 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 67,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "slow-speed connection"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op80",
+      "seq": 80,
+      "name": "Assemble exhaust and intake pipe clamps and 6 screws in transmission-cover door",
+      "description": "As S001 op 80 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 55,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.126 (leaf 149)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "exhaust and intake pipe clamps",
+        "6 screws"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op81",
+      "seq": 81,
+      "name": "Assemble magneto contact and tighten transmission-cover-door screws",
+      "description": "As S001 op 81 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 71,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "magneto contact"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op82",
+      "seq": 82,
+      "name": "Assemble exhaust and intake pipes with carburetor",
+      "description": "As S001 op 82 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 50,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "exhaust pipe",
+        "intake pipe",
+        "carburetor"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op83",
+      "seq": 83,
+      "name": "Put on side and top water connections",
+      "description": "As S001 op 83 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 55,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "side and top water connections"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.op84",
+      "seq": 84,
+      "name": "Paint motor - remove from line",
+      "description": "As S001 op 84 (1914 list), assumed done in 1913 at benches or machines.",
+      "station": "Motor assembling bench",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "1914 crew carried back; at the bench one or two men did the whole motor (motor.A.men_per_motor), so the crew per operation is the bench crew."
+      },
+      "time_s": {
+        "value": 68,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.127 (leaf 150)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "May 1914 printed time carried back as a lower bound (motor.A.work_content.basis); bench handling and walking are not included (motor.A.bench.walking_share)."
+      },
+      "parts_in": [
+        "paint"
+      ],
+      "notes": "Operation content assumed equal to the 1914 list; no 1913 list exists in the sources read."
+    },
+    {
+      "op_id": "motor.A.pb1",
+      "seq": 1,
+      "name": "Assemble piston and rod, whole job (6 operations, one man)",
+      "description": "Drive out pin (special hand-hammer); oil pin (dip in box of oil); slip pin in rod-eye; turn pin to take screw (screw-driver); turn in pinch-screw (hand brace); tighten screw (open-end wrench), put in and spread cotter-pin. No inspection.",
+      "station": "Piston-and-rod bench, old style (7 special vises a side, 14 men a bench, no slide, no inspector)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.108 (leaf 131)",
+        "quote": "OLD-STYLE, ONE MAN PERFORMING SIX OPERATIONS ... Drive out pin ... Oil pin ... Slip pin in rod-eye ... Turn pin to take screw ... Turn in pinch-screw ... Tighten screw ... and put in cotter-pin",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "S001 prints 'Time 3 minutes and 5 seconds' (p.108) in the same breath as the per-man daily count; it equals 9 h / that count exactly, so it is an output figure (labour per assembly, walking included), not an operation time. Moved to docs/research/slice3_targets_proposal.md. The foreman's stop-watch found 4 of the 9 hours spent walking (p.106). Estimate options for the lead: see docs/research/slice3_inputs.md section 4.3."
+      },
+      "parts_in": [
+        "piston with pin",
+        "connecting rod",
+        "pinch screw",
+        "cotter pin"
+      ],
+      "notes": "Old style; D199 ruling 3 assigns it to State A (confidence medium). 'Operations, tools, and benches were the same as now used' save 7 vises removed per bench (p.106)."
+    },
+    {
+      "op_id": "motor.A.test01",
+      "seq": 101,
+      "name": "Final running-in of the power-plant unit",
+      "description": "Motor with transmission and covers run by an electric motor at varying speeds; transmission gears and brake tested; inspector's O.K.",
+      "station": "Testing frame with electric motor on a small truck (AM 12 Jun 1913 Fig. 25)",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null,
+        "notes": "Inspector named; crew not printed."
+      },
+      "time_s": {
+        "value": 240,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.132 (leaf 155)",
+        "quote": "",
+        "confidence": "low",
+        "range": [
+          180,
+          300
+        ],
+        "notes": "1914 range carried back (motor.A.test.run_time)."
+      },
+      "parts_in": [],
+      "notes": ""
+    }
+  ],
+  "gaps": [
+    "No operation list, times, bench count, bench crew or parts supply for 1913 motor bench assembly (searched S001 pp.101-135; American Machinist v.38-41 text layers for Ford motor assembly; The Engineering Magazine v.47 via periodicals.md).",
+    "Handling and walking time at the bench (estimate option motor.A.bench.walking_share, decision C-M7).",
+    "Test frames: number and run time in 1913.",
+    "Delivery of motors to the stationary chassis floor and its distance.",
+    "Old-style piston-and-rod work time per assembly (only an output-derived figure is printed)."
+  ]
+}
