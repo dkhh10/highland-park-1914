@@ -21,3 +21,6 @@ build/
 
 # 4K tour renders stay local (large); half-size JPEG copies are committed beside them
 renders/round-*/tour/*.png
+
+# raw third-party downloads (D209): never tracked
+.claude/downloads/
