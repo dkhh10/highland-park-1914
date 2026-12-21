@@ -9642,3 +9642,28 @@ Next: rebuild, then face registration, check_workers, the 8-view re-render, the 
    - **A:** a placement added to fill a "dark mass" or set a tone is removed, unless an unmatched source or the layout supports it. r003_bench's own note ("fills the dark mass") reads as A.
    - Machinery does this audit after mach-clutter merges, together with the D229 3(a) far-field content pass.
 5. **plant.json tarpaulin value text** ("mid-grey (R003) to pale (R001) canvas") is rewritten to the plate-free canvas basis in the next environment touch. It is text only; the tone is already plate-free.
+
+## D231: light-cleanse52 merged after a lead D137 review; the blind round was skipped because the change is below critic resolution (2026-12-21)
+
+**The change on the plates:**
+- In six views it is at most 0.8 of an 8-bit level, a uniform lift from the neutral print tone.
+- R001 rises 3.1 levels and R004 2.3, from haze g 0.68 towards the glazing.
+- Fixed points: no check:photo point moved (curve 20/20; the only failure is the stale R108 reference, as on main).
+- check:ui is 13/13.
+- The change is numeric literals only, with no shader change, so no D171 run.
+
+**Lead review (D137).** I compared the R001 and R004 pairs. The sepia cast is gone and the print is slightly lighter. Nothing broke, and the far hall and the people read the same.
+
+**Ruling.** Merged for correctness (b2087f3e), as print48 was (D222). The gain is far below what the critic can resolve (print48 0.00, cleanse50 invisible), so a blind round would spend about 180k tokens to learn nothing. Changes this small skip the blind round, if all of the following hold:
+- mean change ≤ 1 level in every flash view;
+- no fixed point moves;
+- the lead's D137 review finds no regression.
+A blind round is still required for any change that claims rubric progress.
+
+**Post-merge checks:**
+- typecheck clean;
+- the branch's full vitest after merging main: 1208 passed / 3 skipped;
+- checks 1/3/7 at 82.4/99.7/100;
+- leakage 0 hits;
+- tour:hash unchanged;
+- bake inputs 91 of 91.
