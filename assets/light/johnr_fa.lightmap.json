@@ -1862,5 +1862,11 @@
    ],
    "why": "ambient cubes every 8 ft across the 75-ft room (10 across: between and beside the three lines) and along it (55); four levels under the 12-ft soffit. Probes inside closed geometry (column shafts and capitals, platform decks) are refilled from valid neighbours, as the shop's line probes"
   }
+ },
+ "materialInputs": {
+  "library": "760802fa7d4d7330cf0e7cf38a29d3cfc0896457884b58dae71c8a42e7391428",
+  "genTextures": "c9665e074df279be215f0f942c0bc7944922be6a4551ed1f41b736d1b75fd95e",
+  "rule": "check_bake_inputs.ts materialDigestOf, as bake_johnr.sh read them",
+  "seeded": "light-glazing55: written after the rebake53 bake from main's library.json and gen_textures.py, unchanged since e85d6821; the next finalize writes it from build/light_johnr/material_inputs.json"
  }
 }

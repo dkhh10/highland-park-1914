@@ -729,9 +729,21 @@ def glassWired(p, R, rng, tile):
     # of clear), so its shadow goes in BEFORE the mean is normalised and the slot's mean stays transmission x meanScale;
     # it was lerped in after the normalisation and cut the mean a second time (shipped 0.30 -> 0.23)
     al = al * (1 - wire)[..., None] + lin(col([0.05, 0.05, 0.05])) * wire[..., None]
-    m_norm = float((lum(al) * normal_).sum() / max(normal_.sum(), 1))
     m0 = (M - fb * B - fp * Pv) / max(1 - fb - fp, 1e-6)
-    al = al * (m0 / max(m_norm, 1e-6)) * normal_[..., None] + B * broken[..., None] + lin(col(p.get("paintColor", [0.1, 0.1, 0.095]))) * painted[..., None]
+    # light-glazing55: the scale that gives the normal panes the mean m0 AFTER the map is clipped to 1 (bisection). A
+    # plain ratio m0 / mean ignored the clip: with meanScale 0.6 / 0.8 some 11-17 % of the pixels clipped and the mean
+    # fell 6-15 % short (measured 0.411 / 0.558 against 0.437 / 0.655); at meanScale 0.5 it was about 5 %.
+    wsum = max(float(normal_.sum()), 1.0)
+    mean_at = lambda k: float((lum(np.clip(al * k, 0, 1)) * normal_).sum() / wsum)
+    if mean_at(1e6) < m0:
+        raise SystemExit(f"glassWired: mean {m0:.4f} not reachable with this pane pattern (max {mean_at(1e6):.4f}); lower meanScale or the dirt spread")
+    lo, hi = 0.0, 1.0
+    while mean_at(hi) < m0:
+        hi *= 2
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if mean_at(mid) < m0 else (lo, mid)
+    al = np.clip(al * hi, 0, 1) * normal_[..., None] + B * broken[..., None] + lin(col(p.get("paintColor", [0.1, 0.1, 0.095]))) * painted[..., None]
     alb = enc(np.clip(al, 0, 1))
     # alpha = opacity of the straight-through share: wire opaque, dirt diffuses (the rest of
     # the transmitted light leaves diffusely, library.json params.diffuseShare); a broken pane is

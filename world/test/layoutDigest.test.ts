@@ -189,7 +189,7 @@ describe.skipIf(!existsSync(metaPath))('digest scope: only what the bake reads (
       const m = b.men[0];
       m.clip = CLIPS.find((c) => c !== m.clip);
     });
-    expect(lines.filter((l) => !l.ok && l.kind !== 'material')).toEqual([]); // light-glazing55: material lines are tested in bakeInputs.test.ts (stale on light-glazing55 until its re-bake)
+    expect(lines.filter((l) => !l.ok && !/^(material|johnrMaterial)$/.test(l.kind))).toEqual([]); // light-glazing55: material lines are tested in bakeInputs.test.ts (stale on light-glazing55 until its re-bake)
     expect(lines.filter((l) => l.kind === 'layout').length).toBe(10);
     expect(bgSha).toBe(bgLayoutSha(shipped));
   });
@@ -207,7 +207,7 @@ describe.skipIf(!existsSync(metaPath))('digest scope: only what the bake reads (
       for (const p of b.placements) Object.assign(p, { photo: ['R999'], confidence: 'high', group: 'other', note: 'edited', simulated: true });
       b.about = 'edited';
     });
-    expect(lines.filter((l) => !l.ok && l.kind !== 'material')).toEqual([]); // light-glazing55: material lines are tested in bakeInputs.test.ts (stale on light-glazing55 until its re-bake)
+    expect(lines.filter((l) => !l.ok && !/^(material|johnrMaterial)$/.test(l.kind))).toEqual([]); // light-glazing55: material lines are tested in bakeInputs.test.ts (stale on light-glazing55 until its re-bake)
     expect(bgSha).toBe(bgLayoutSha(shipped));
   });
   it('a moved, turned or re-tagged placement still voids every part (offline and runtime)', async () => {

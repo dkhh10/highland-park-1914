@@ -216,6 +216,14 @@ def finalize():
     # prose: keys ending in _why, _src..., _withdrawn..., note), so world/tools/check_bake_inputs.ts can see a changed
     # setting such as aoDistance_m. Recorded at finalize, which bake_johnr.sh runs straight after the parts.
     meta["bakeSettings"] = bake_settings_record(BS)
+    # light-glazing55 (D238 addendum): the material inputs the parts read (library.json without prose, gen_textures.py),
+    # written by bake_johnr.sh before the parts (check_bake_inputs.ts --material-digest); without it no record
+    mi = os.path.join(BUILD, "material_inputs.json")
+    if os.path.exists(mi):
+        meta["materialInputs"] = {**json.load(open(mi)), "rule": "check_bake_inputs.ts materialDigestOf, as bake_johnr.sh read them"}
+    else:
+        meta.pop("materialInputs", None)
+        log("WARNING: build/light_johnr/material_inputs.json missing: no materialInputs record (check_bake_inputs reports John R stale)")
     json.dump(meta, open(os.path.join(OUT, f"{NAME}.lightmap.json"), "w"), indent=1)
     log("wrote", os.path.join(OUT, f"{NAME}.lightmap.json"))
 

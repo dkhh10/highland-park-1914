@@ -23,6 +23,7 @@
  *                without prose (bakeCheck.ts materialRecord, canonical JSON) and materialInputs.genTextures against
  *                world/materials/gen_textures.py. bake_all.sh writes the digest of the inputs it bakes with to
  *                build/light/material_inputs.json (--material-digest) and a full light_finalize.py records it.
+ *  - johnrMaterial: light-glazing55: the John R record's materialInputs, as `material` (bake_johnr.sh, light_johnr.py).
  *  - johnrConfig: light-rebake53: world/lighting/johnr_fa.json bakeSettings (prose keys dropped) against the copy the
  *                John R bake recorded (bakeSettingsRecord). The shop's shop_se.json is not hashed this way yet: its
  *                bakeSettings mix bake and runtime keys only by name; see the light-rebake53 report.
@@ -134,6 +135,13 @@ export async function bakeInputLines(repo = REPO, metaPath = 'assets/light/shop_
       const now = bakeSettingsRecord(JSON.parse(readFileSync(jcfg, 'utf8')).bakeSettings);
       const ok = jm.bakeSettings !== undefined && jsonEqual(now, jm.bakeSettings);
       out.push({ kind: 'johnrConfig', id: 'johnr_fa.json bakeSettings', ok, note: jm.bakeSettings === undefined ? 'not recorded (bake predates the record)' : ok ? 'match' : 'mismatch' });
+    }
+    // light-glazing55 (D238 addendum): the room's material inputs, as the shop's
+    const now = materialDigestOf(repo);
+    const rec = jm.materialInputs as { library?: string; genTextures?: string } | undefined;
+    for (const k of ['library', 'genTextures'] as const) {
+      const ok = !!rec?.[k] && rec[k] === now[k];
+      out.push({ kind: 'johnrMaterial', id: k === 'library' ? 'world/materials/library.json (no prose)' : 'world/materials/gen_textures.py', ok, note: !rec ? 'not recorded (bake predates the record)' : ok ? undefined : `mismatch: recorded ${rec[k]?.slice(0, 12)}, now ${now[k]?.slice(0, 12)}` });
     }
   }
   return out;

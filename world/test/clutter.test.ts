@@ -135,7 +135,7 @@ describe('clutter layer (mach-clutter)', () => {
     expect(digestSrc.includes('clutter_se')).toBe(false);
     const lines = await bakeInputLines();
     // light-glazing55: material lines are tested in bakeInputs.test.ts (stale on light-glazing55 until its re-bake)
-    const bad = lines.filter((l) => !l.ok && l.kind !== 'material');
+    const bad = lines.filter((l) => !l.ok && !/^(material|johnrMaterial)$/.test(l.kind));
     expect(bad.map((l) => `${l.kind} ${l.id}`)).toEqual([]);
   });
 });
