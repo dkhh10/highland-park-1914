@@ -2129,3 +2129,18 @@ mach-clutter's code is done (aacec5a5, rebased on 7884985c):
   4-high tote stacks are removed. 287 props at seed 1914. The next crowd round (costume, headwear,
 dirt, faces; D215 item 1) starts after crowd-r37 merges. Far-field darkness (item 3)
 waits for the night re-bake window.
+
+### GPU queue order (02:55, 21 Dec)
+1. light-print48: holds the LOCK. It renders its plates, pairs, check:ui and D171, then goes to the blind critic.
+2. crowd-r38: code in progress. When ready it needs the worker build, the plates, the who-check and the blind critic.
+3. light-depth49: ready.
+   - Commits: flash k 3.0 (ba656a9b) and plate-free haze 0.0045 (13f4dd0d).
+   - It needs plates for main, ba656a9b and 13f4dd0d, then the blind critic on the full branch.
+   - The whitewash patch waits in `world/lighting/rebake_queue/`.
+4. mach-clutter: the D219 fixes are in code (91dabb95).
+   - It needs one CPU export of `prop.bg.sort_shelves`, then a re-render of all 8 plates for D137, then merge.
+5. Night combined re-bake: env-beltdrops (D212) plus the whitewash patch (D220).
+
+The auditor (qa-critic, read-only) is classifying every matched-photo citation in params as
+G (geometry/identity, allowed) or A (appearance fit, forbidden by D217). Output:
+`docs/qa/audit_matched_photo_citations.md`.
