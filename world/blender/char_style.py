@@ -228,7 +228,7 @@ def hair_palette(skin, head):
 # mid 1.6, 1.3, 1.1; light 1.0, 1.0, 0.5.
 SHIRT_LIGHT = [("#3a4250", 1.0), ("#4a4a48", 1.0), ("#4a3c3f", 0.9),              # dark
                ("#7d8a9c", 2.0), ("#7a7a76", 1.3), ("#8f7f62", 1.1),              # mid (chambray prints light)
-               ("#c2c5c8", 0.25), ("#bcc1c7", 0.25), ("#c4bfb2", 1.8),            # washed whites, dingy cream
+               ("#9da2aa", 0.25), ("#a0a3a7", 0.25), ("#a2a295", 1.8),            # washed whites, dingy cream (crowd r38, D223)
                ("#8e9cb0", 2.5)]                                                  # crowd r34: faded light chambray
 # light pass 9 (D038 item 3): the light quarter raised from about 0.44 to 0.52-0.56 linear
 # (washed white cotton, a little blued; cream). The 0.5 cap above was set before the 1914 mode had a
@@ -240,6 +240,14 @@ SHIRT_LIGHT = [("#3a4250", 1.0), ("#4a4a48", 1.0), ("#4a3c3f", 0.9),            
 # render R003 B)
 # light pass 9: light ground raised with the light shirts (0.38-0.44 linear; was #9aa4b2, #8e99a8 at
 # 0.33-0.37). Estimate.
+# Crowd r38 (D223 ruling 6: D038 item 3 withdrawn, it was read off the matched R001 plate; audit item B11). The washed
+# whites and the cream are re-sourced plate-free: S329 (Bell 1912, p.49 "Coefficient of Diffuse Reflection") gives white
+# blotting paper 0.82 and white cartridge 0.80, the nearest rows to white cotton (no cloth row but black cloth 0.012);
+# a conservative clean white cloth 0.70-0.82, times the table's own soiling factor (dirty / clean: plain deal 0.20 /
+# 0.45 = 0.444, yellow wall 0.20 / 0.40 = 0.50; p.50 "lose rapidly in effectiveness as they become soiled") gives
+# 0.31-0.41 linear for a worn work shirt. Taken: the middle, about 0.36 linear luminance (#9da2aa 0.359, #a0a3a7 0.365,
+# cream #a2a295 0.357), a little blued as laundered whites were (estimate). ESTIMATE: the middle of a sourced range.
+# _withdrawn50 = [("#c2c5c8", 0.25), ("#bcc1c7", 0.25), ("#c4bfb2", 1.8)]   # light pass 9 (D038 item 3), 0.52-0.56 linear
 SHIRT_STRIPE = [("#a8b2c0", 2), ("#9ca7b6", 1)]
 SHIRT_LIGHT_WHITES = SHIRT_LIGHT[6:9]     # crowd r34: [6:9], the r34 chambray appended after them; the light quarter (crowd r11: stripe ground fallback, SHIRT_STRIPE_FALLBACK)
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
@@ -302,7 +310,7 @@ MID_SKIN = dict(minRatio=1.3)
 # and grey flannel (low, about 0.12), faded blue-grey chambray (high, about 0.21), the grey work shirt (0.18). All
 # colours estimates (the plates are black and white); the classes are what the census fixes.
 SHIRT_CLASSES = {
-    "light": [("#7d8a9c", 2.0), ("#c2c5c8", 0.35), ("#bcc1c7", 0.35), ("#c4bfb2", 1.8), ("#8e9cb0", 2.5)],
+    "light": [("#7d8a9c", 2.0), ("#9da2aa", 0.35), ("#a0a3a7", 0.35), ("#a2a295", 1.8), ("#8e9cb0", 2.5)],     # D223 whites
     "mid": [("#8f7f62", 1.0), ("#575a60", 1.0), ("#6e7380", 1.0), ("#5f6c80", 0.8), ("#7a7a76", 0.6)],
     "dark": [("#3a4250", 1.0), ("#4a4a48", 1.0), ("#4a3c3f", 0.9), ("#2b2829", 0.6)],
 }
