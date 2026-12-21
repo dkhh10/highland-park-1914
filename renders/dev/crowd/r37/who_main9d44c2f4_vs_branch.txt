@@ -1,0 +1,34 @@
+== R001_A_t1800.who.json: 55 men main, 55 branch; 0 who faults; 3 clip changes
+   bg.man.north_bench.07 (b2, near): fasten.wrench.h35.v5 -> fasten.wrench.h35.v0
+   bg.man.far_machines.04 (b2): work.generic.h35.v5 -> work.generic.h35.v2
+   bg.man.far_machines.24 (b5): work.generic.h35.v6 -> work.generic.h35.v0
+== R002_B_t1800.who.json: 44 men main, 44 branch; 0 who faults; 2 clip changes
+   bg.man.far_piston_bench_north.04 (b3): place.small_part.h35.v1 -> place.small_part.h35.v6
+   bg.man.far_hung_shafting.06 (b1): work.generic.h35.v5 -> work.generic.h35.v1
+== R003_B_t1800.who.json: 36 men main, 36 branch; 0 who faults; 4 clip changes
+   bg.man.north_bench.07 (b2, near): fasten.wrench.h35.v5 -> fasten.wrench.h35.v0
+   bg.man.machines.08 (b3): work.generic.h35.v5 -> work.generic.h35.v1
+   bg.man.far_machines.08 (b2): work.generic.h35.v6 -> work.generic.h35.v2
+   bg.man.far_machines.13 (b1): work.generic.h35.v5 -> work.generic.h35.v1
+== R004_B_t1800.who.json: 54 men main, 54 branch; 0 who faults; 4 clip changes
+   bg.man.far_piston_bench_north.04 (b3): place.small_part.h35.v1 -> place.small_part.h35.v6
+   bg.man.piston_bench.08 (b1): fasten.wrench.h35.v5 -> fasten.wrench.h35.v2
+   bg.man.north_bench.07 (b2): fasten.wrench.h35.v5 -> fasten.wrench.h35.v0
+   bg.man.machines.08 (b3): work.generic.h35.v5 -> work.generic.h35.v1
+== R108_A_t1800.who.json: 53 men main, 53 branch; 0 who faults; 2 clip changes
+   bg.man.far_machines.04 (b2): work.generic.h35.v5 -> work.generic.h35.v2
+   bg.man.far_machines.24 (b5): work.generic.h35.v6 -> work.generic.h35.v0
+== R110_B_t1800.who.json: 40 men main, 40 branch; 0 who faults; 4 clip changes
+   bg.man.piston_bench.08 (b1, near): fasten.wrench.h35.v5 -> fasten.wrench.h35.v2
+   bg.man.far_piston_bench_north.04 (b3, near): place.small_part.h35.v1 -> place.small_part.h35.v6
+   bg.man.far_hung_shafting.06 (b1): work.generic.h35.v5 -> work.generic.h35.v1
+   bg.man.far_machines.04 (b2): work.generic.h35.v5 -> work.generic.h35.v2
+== R111_B_t1800.who.json: 35 men main, 35 branch; 0 who faults; 3 clip changes
+   bg.man.far_piston_bench_north.04 (b3, near): place.small_part.h35.v1 -> place.small_part.h35.v6
+   bg.man.far_hung_shafting.06 (b1): work.generic.h35.v5 -> work.generic.h35.v1
+   bg.man.far_machines.04 (b2): work.generic.h35.v5 -> work.generic.h35.v2
+== R112_B_t1800.who.json: 39 men main, 39 branch; 0 who faults; 3 clip changes
+   bg.man.far_piston_bench_north.04 (b3, near): place.small_part.h35.v1 -> place.small_part.h35.v6
+   bg.man.far_machines.04 (b2): work.generic.h35.v5 -> work.generic.h35.v2
+   bg.man.far_machines.24 (b5): work.generic.h35.v6 -> work.generic.h35.v0
+total: 0 who faults, 25 clip changes (man-views)

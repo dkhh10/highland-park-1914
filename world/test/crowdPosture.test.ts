@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { measurePosture } from "../tools/posture_lean";
-import { departmentOf, POSTURE_BY_DEPARTMENT, postureClass, postureVariant, rankedVariants } from "../src/crowdPosture";
+import { backgroundPostureClasses, departmentOf, POSTURE_BY_DEPARTMENT, postureClass, postureU, postureVariant, quotaPostureClasses, rankedVariants, type PostureClass } from "../src/crowdPosture";
+import { resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "../src/clipPairing";
+import { classOf, leanOf } from "../tools/posture_shares";
 
 const REPO = resolve(__dirname, "..", "..");
 
@@ -54,5 +56,41 @@ describe("crowd posture by department", () => {
     const v = postureVariant("bg.man.machines.01", "b2", "work.generic.h35", "machineShop");
     expect(v).toBe(postureVariant("bg.man.machines.01", "b2", "work.generic.h35", "machineShop"));
     expect(rankedVariants("b2", "work.generic.h35")).toContain(v);
+  });
+
+  // crowd r37 (D205): the background classes are a quota per state and department
+  const BG = JSON.parse(readFileSync(resolve(REPO, "world/layout/background_se.json"), "utf8")) as { men: { id: string; body: string; clip: string; state: string }[] };
+  it("quota classes: every class within one man of n x share, per state and department; order of men by u kept", () => {
+    for (const st of ["A", "B"] as const) {
+      const cls = backgroundPostureClasses(BG.men, st);
+      const by: Record<string, { id: string; c: PostureClass }[]> = {};
+      for (const [id, c] of cls) (by[departmentOf(id)] ??= []).push({ id, c });
+      for (const [d, l] of Object.entries(by)) {
+        const s = POSTURE_BY_DEPARTMENT[d as keyof typeof POSTURE_BY_DEPARTMENT];
+        const tot = s.upright + s.shallow + s.deep;
+        for (const k of ["upright", "shallow", "deep"] as const) {
+          const n = l.filter((m) => m.c === k).length;
+          expect(Math.abs(n - (l.length * s[k]) / tot), `${st} ${d} ${k}`).toBeLessThanOrEqual(1);
+        }
+        const rank = { upright: 0, shallow: 1, deep: 2 };
+        const sorted = [...l].sort((a, b) => postureU(a.id) - postureU(b.id));
+        for (let i = 1; i < sorted.length; i++) expect(rank[sorted[i].c]).toBeGreaterThanOrEqual(rank[sorted[i - 1].c]);
+      }
+    }
+    expect(quotaPostureClasses([]).size).toBe(0);
+  });
+
+  it("State B background: the played clip realises the quota class for every man (no fallback to another class)", () => {
+    const EXCL = JSON.parse(readFileSync(resolve(REPO, "world/layout/clip_exclusions.json"), "utf8")) as ClipExclusions;
+    const ANIM = JSON.parse(readFileSync(resolve(REPO, "assets/char/char.worker.anim.json"), "utf8")) as PairingCatalogue;
+    const cls = backgroundPostureClasses(BG.men, "B");
+    const off: string[] = [];
+    for (const m of BG.men) {
+      const c = cls.get(m.id);
+      if (!c) continue;
+      const pr = resolvePosturePairing(EXCL, ANIM, m.body, m.clip, (p) => postureVariant(m.id, m.body, p, departmentOf(m.id), true, undefined, c) ?? "v0", true);
+      if (classOf(leanOf(m.body, pr.clip)) !== c) off.push(`${m.id} ${pr.clip} ${c}`);
+    }
+    expect(off).toEqual([]);
   });
 });

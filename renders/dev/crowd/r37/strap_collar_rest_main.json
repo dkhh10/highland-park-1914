@@ -1,0 +1,125 @@
+{
+ "bodies": {
+  "b1": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 6,
+     "of": 36,
+     "clear_mm": 6.9
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 8.0
+    },
+    "braces / shirt_long": {
+     "under": 4,
+     "of": 90,
+     "clear_mm": 13.5
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 90,
+     "clear_mm": 12.8
+    }
+   }
+  },
+  "b2": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 4,
+     "of": 36,
+     "clear_mm": 7.4
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 11.8
+    },
+    "braces / shirt_long": {
+     "under": 0,
+     "of": 80,
+     "clear_mm": 16.0
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 80,
+     "clear_mm": 20.4
+    }
+   }
+  },
+  "b3": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 6,
+     "of": 36,
+     "clear_mm": 7.4
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 10.9
+    },
+    "braces / shirt_long": {
+     "under": 8,
+     "of": 98,
+     "clear_mm": 9.0
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 98,
+     "clear_mm": 7.7
+    }
+   }
+  },
+  "b4": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 5,
+     "of": 36,
+     "clear_mm": 5.3
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 9.5
+    },
+    "braces / shirt_long": {
+     "under": 6,
+     "of": 90,
+     "clear_mm": 9.4
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 90,
+     "clear_mm": 7.8
+    }
+   }
+  },
+  "b5": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 4,
+     "of": 36,
+     "clear_mm": 5.5
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 7.8
+    },
+    "braces / shirt_long": {
+     "under": 1,
+     "of": 90,
+     "clear_mm": 12.7
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 90,
+     "clear_mm": 15.6
+    }
+   }
+  }
+ },
+ "lod": 0
+}

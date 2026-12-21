@@ -302,8 +302,8 @@
    ],
    "neutralRoughness": 0.62,
    "bytes": {
-    "albedo": 287702,
-    "packed": 135706
+    "albedo": 287622,
+    "packed": 135892
    },
    "gpuBytes": {
     "albedo": 8388608,

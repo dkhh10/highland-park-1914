@@ -74,6 +74,42 @@ NEW_PAIRS = (("braces", "shirt_long"), ("apron_long", "braces"))
 # piece hides (char_cover.py COVER masks, AND over the triangle, the runtime's rule in world/src/coverMask.ts)
 # are left out of the surface a vertex is tested against. Thresholds, pairs and frames unchanged.
 PEN_CELLS_VIS = {}
+# crowd r37: the measure's counted vertex-frames by opening region ("collar": a garment vertex within 6 cm of the neck
+# joint's height and 11 cm of its axis, rest pose; "cuff": a sleeved garment's arm vertex within 5 cm of that
+# sleeve's end along the arm; else "other"), per (region, piece name). The measure is unchanged; a breakdown of it.
+PEN_REGION = {}
+PEN_REGION_BODY = {}
+PEN_REGION_CLIP = {}
+
+
+def opening_regions(sk, arr):
+    """Per vertex of arr: 'collar', 'cuff' or '' (rest pose; see PEN_REGION)."""
+    V = arr["V"]
+    s = sk.H / 1.7
+    reg = np.array([""] * len(V), dtype=object)
+    neck = np.array(sk.bones["neck"][0])
+    reg[(np.abs(V[:, 2] - neck[2]) < 0.06 * s) & (np.linalg.norm(V[:, :2] - neck[:2], axis=1) < 0.11 * s)] = "collar"
+    P_ = arr["PIECE"]
+    for side in "LR":
+        sh = np.array(sk.bones["upperarm_" + side][0])
+        el = np.array(sk.bones["forearm_" + side][0])
+        wr = np.array(sk.bones["forearm_" + side][1])
+        ids = [cr.BONE_ORDER.index(n + side) for n in ("upperarm_", "forearm_", "hand_")]
+        a = np.zeros(len(V))
+        for k in range(arr["J"].shape[1]):
+            a += np.where(np.isin(arr["J"][:, k], ids), arr["W"][:, k], 0.0)
+        ua, fa = el - sh, wr - el
+        lu = np.linalg.norm(ua)
+        u_up = (V - sh) @ (ua / lu)
+        u_fo = lu + (V - el) @ (fa / np.linalg.norm(fa))
+        u = np.where(u_up < lu, u_up, u_fo)
+        for p in ("shirt_long", "shirt_rolled", "jacket"):
+            m = (P_ == cr.PC[p]) & (a > 0.5)
+            if not m.any():
+                continue
+            umax = u[m].max()
+            reg[m & (u > umax - 0.05 * s)] = "cuff"
+    return reg
 PEN_VIS = {"total": 0, "byPiece": {}}
 # crowd r19 (D099 ruling 3): a second figure beside the measure, not a change of it. Of the vertices the measure
 # counts (garment vertex under the visible skin or under the garment it is worn over), those on the man's visible
@@ -311,6 +347,7 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         sk = cr.Skeleton(cr.BODY_TYPES[bid])
         sol = cr.Solver(sk)
         arr = cr.body_arrays(sk, lod)
+        oreg = opening_regions(sk, arr)
         ref = arr["REF"]                      # the whole bare body (not shipped)
         P_ = arr["PIECE"]
         F = arr["F"]
@@ -385,7 +422,8 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                         garm_f_body[n] = garm_f[n][(a_arm[garm_f[n]] < 0.5).all(axis=1)]
         for c in cc.make_clips(sk, ctx):
             # PEN_MATCH=<text>: only the clips whose name contains it (diagnostic, crowd r08)
-            if os.environ.get("PEN_MATCH") and os.environ["PEN_MATCH"] not in c.name:
+            # crowd r37: PEN_MATCH may list several texts, comma-separated (any of them)
+            if os.environ.get("PEN_MATCH") and not any(m_ in c.name for m_ in os.environ["PEN_MATCH"].split(",")):
                 continue
             for t, P in _pose_frames(sk, sol, c):
                 S = cr.skin_matrices(sk, P)
@@ -459,6 +497,10 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                                 bad += 1
                                 hits.append((i, n))
                                 parts[(name, _part(arr, i))] = parts.get((name, _part(arr, i)), 0) + 1
+                                _rk = (oreg[i] or "other", name)
+                                PEN_REGION[_rk] = PEN_REGION.get(_rk, 0) + 1
+                                PEN_REGION_BODY[(bid,) + _rk] = PEN_REGION_BODY.get((bid,) + _rk, 0) + 1
+                                PEN_REGION_CLIP[(c.name,) + _rk] = PEN_REGION_CLIP.get((c.name,) + _rk, 0) + 1
                                 if same:
                                     bad_v += 1
                             if not same and tree_v is not None:
@@ -492,6 +534,10 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                                     continue
                                 bad += 1
                                 hits.append((i, n))
+                                _rk = (oreg[i] or "other", name)
+                                PEN_REGION[_rk] = PEN_REGION.get(_rk, 0) + 1
+                                PEN_REGION_BODY[(bid,) + _rk] = PEN_REGION_BODY.get((bid,) + _rk, 0) + 1
+                                PEN_REGION_CLIP[(c.name,) + _rk] = PEN_REGION_CLIP.get((c.name,) + _rk, 0) + 1
                                 if same:
                                     bad_v += 1
                                 pk = (name, _part(ref, int(body_f[fb][0])))
@@ -552,6 +598,11 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         print("  visible-outer %-36s %-22s %-3s %6d" % (cn, pn, bn, k))
     for r in [r for r in out if not r["piece"].startswith("hidden")][:25]:
         print("  %-36s %-22s %6d over %3d frames, worst %d at %s" % (r["clip"], r["piece"], r["count"], r["frames"], r["worst"], r["at"]))
+    for rg in ("collar", "cuff"):
+        tot_r = sum(n for (r_, _), n in PEN_REGION.items() if r_ == rg)
+        print("penetration region %s: %d vertex-frames, %.2f per frame (%s)" % (
+            rg, tot_r, tot_r / max(1, frames_checked),
+            ", ".join("%s %d" % (p_, n) for (r_, p_), n in sorted(PEN_REGION.items(), key=lambda kv: -kv[1]) if r_ == rg)))
     for (name, part), n in sorted(parts.items(), key=lambda kv: -kv[1])[:30]:
         if not name.startswith("hidden"):
             print("  part %-22s %-10s %6d" % (name, part, n))
@@ -1271,6 +1322,11 @@ if __name__ == "__main__":
             res["penetration"] = {"total": tot, "frames": nfr, "byPiece": byp, "rows": rows if os.environ.get("PEN_ALL_ROWS") else rows[:60],
                                   "cells": [dict(clip=k[0], piece=k[1], body=k[2], count=n)
                                             for k, n in sorted(PEN_CELLS.items(), key=lambda kv: -kv[1])],
+                                  "regions": [dict(region=k[0], piece=k[1], count=n) for k, n in sorted(PEN_REGION.items(), key=lambda kv: -kv[1])],
+                                  "regionsByClip": [dict(clip=k[0], region=k[1], piece=k[2], count=n)
+                                                    for k, n in sorted(PEN_REGION_CLIP.items(), key=lambda kv: -kv[1])],
+                                  "regionsByBody": [dict(body=k[0], region=k[1], piece=k[2], count=n)
+                                                    for k, n in sorted(PEN_REGION_BODY.items(), key=lambda kv: -kv[1])],
                                   "visible": {"total": PEN_VIS["total"], "byPiece": PEN_VIS["byPiece"],
                                               "cells": [dict(clip=k[0], piece=k[1], body=k[2], count=n)
                                                         for k, n in sorted(PEN_CELLS_VIS.items(), key=lambda kv: -kv[1])]},
