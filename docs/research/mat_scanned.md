@@ -135,24 +135,42 @@ was needed); details, URLs, sizes and hashes in `docs/sources.md` S376 to S378.
   bake inputs, so this check cannot see an albedo change; the meanY renormalisation is what keeps the
   bounce valid, not the check.
 
-## 6. Evidence and reading
+## 6. Evidence and reading (resumed 2026-12-21 under the lead's LOCK; branch merged with main fd863f42)
 
-**Not done: no branch render exists yet.** The baseline renders of main (8 plates, photo1914, t 1800,
-high; W04, W06, W08 colour, 1920 px) are in `renders/dev/mat/scanned/main/`. The lead's machine-overload
-LOCK (build/d171/LOCK, 21:03) arrived before the branch build. Still to do once the LOCK is gone, one
-browser at a time:
+Renders, `npm run render`, 1600 px wide, photo1914, t 1800, seed 1, tier high (as round 19):
+- `renders/dev/mat/scanned/main/<view>.png`, from a clean detached checkout of fd863f42 (sidecar commit
+  fd863f42, treeClean true);
+- `renders/dev/mat/scanned/branch/<view>.png`, from 20eb9657 (treeClean true);
+- sidecars in `main/raw/`, `branch/raw/`. Views: R001_A, R002_B, R003_B, R004_B, R108_A, R110_B, R111_B,
+  R112_B. Same name and size on both sides. Same sim state hash, same draw calls in every view
+  (397, 497, 396, 472, 541, 519, 513, 534). Crowd record identical: only the load timings differ (D142).
+- Tour (colour, 1920 px): `main/tour/`, `branch/tour/` W04_A, W06_B, W08_B.
+- D137 pairs (main left, branch right): `pairs/*.jpg`. Material crops: `crops/*.jpg` (floor R001, R002,
+  R110; painted stand R002; line sheet steel R001; machines R004, R111, R112; roof steel R004, R108; tour
+  floor W04, W08).
 
-    /private/tmp/.../render_set.sh renders/dev/mat/scanned/branch     (same commands as main: npm run render
-        -- --camera Rxxx --state S --t 1800 --mode photo1914 --tier high; --waypoint Wxx --mode colour --width 1920)
-    node tools/crop_pair.mjs <main> <branch> <box> renders/dev/mat/scanned/pairs/...   (pairs and material crops)
-    npm run check:ui
-    npx tsx tools/mat_screen_share.ts --skip-build W04 W06 W08            (tour shares, main)
+Tour waypoint shares on main fd863f42 (same tool; `build/mat_share/main_tour_fd863f42.json`):
+W04 floor 21.3, roof steel 17.6, deck paint 7.7, steel_dark 7.7, cast_iron 6.8, painted_pipe 6.2, bench
+wood 4.6, sheet steel 3.9, none 15.3; W06 floor 31.7, roof steel 18.7, cast_iron 8.8, deck paint 7.3,
+steel_dark 6.6, bench wood 5.4, painted_pipe 4.8, none 6.8; W08 floor 25.8, painted_pipe 17.5, roof steel
+6.9, cast_iron 5.9, sheet steel 5.5, steel_dark 4.9, canvas belt 3.9, none 16.7 (percent).
 
-So there is **no reading yet** of whether the surfaces look like real worn materials in the scene. What I
-have seen is only the textures themselves: the floor albedo (2 m crop) reads as a worn strip floor with
-dents, scratches and real board-to-board tone; the japanned-iron albedo as scratched, pitted dark paint.
-Open risks I would look for first: (1) the floor's normal sign (decided by the declared convention, not
-measured); (2) the scan's own butt joints added to the recipe's make many short boards; (3) cast_iron
-from a rust scan may read too coarse at 8 m and nearer; (4) at the floor's shipped density (256 px per m)
-the scan's finest scratches are below one texel at 3 m and the gain there is mid-scale tone, not detail;
-2048 px shipping would cost about +48 MB of GPU memory without KTX2.
+**My reading (builder, not a blind score; D215 ruling 3 decides).**
+- **Colour tour, floor: the clearest change.** On main the floor reads as clean, evenly ruled boards
+  with a regular dotted line along the seams. On the branch it reads as a used hardwood floor: worn
+  pale patches where the finish is gone, dents, scratches, uneven board tones. The dotted seam pattern is
+  gone. Still synthetic: (1) thin bright lines on some seams in W08 (specular on the scan's seam bevel
+  kept inside the board margin, or the floor normal's sign, which I could not measure: section 3);
+  (2) the worn pale patches look sanded rather than oil-darkened in places: an oil-soaked shop floor
+  would show fewer bright spots; (3) the oil blotches are still the same flat, sharp-edged decals
+  (grime layer, not touched by this pass).
+- **Photo mode, plates: the change is small.** The print step's softness and the dark floor tones absorb
+  most of the new floor detail; in R002 and R110 the branch shows a little more board structure. I would
+  not expect a blind critic to see a difference above ±0.2 from the floor alone.
+- **Metals.** Machine bodies and posts (painted_pipe, steel_dark) gain scratches, pits and uneven paint:
+  visible in the colour tour at under 3 m, nearly invisible in the plates. Raw castings (cast_iron, the
+  rust scan) now read coarse and pitted at R111; plausible for a casting skin, but closer to rough stone
+  than to iron in places. Roof steel at 14 to 23 m: no visible change, as expected.
+- **Where it still looks synthetic, beyond this pass:** clean edges, uniform machine tone between units,
+  flat decal oil stains, the regular line furniture. These are the D215 items 2 and 4 (clutter, wear
+  paths), not surface texture.
