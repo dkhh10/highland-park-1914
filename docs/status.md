@@ -2090,9 +2090,9 @@ all GPU, Blender and browser work, one job at a time, in this order:
 2. **crowd-r37: merged fd863f42 (01:32).** Posture quota fixes the D205 overshoot; collar strap fixed; cuff penetration NOT fixed (two weight fixes measured worse, reverted); State A 27-in clip has no deep variant. Was: the worker build (about 36 min, 1 Blender), its checks,
    plates and who-check. The posture quota fix is runtime-only. The
    strap, collar and cuff fixes are coded but not built.
-3. **mat-scanned (holds the LOCK since 01:33):** branch plates, pairs, check:ui, and the screen share
+3. **mat-scanned:** blind 1.99 vs main 1.97 (D218), no rubric win. Cast-iron granite look and the scuff repeat are being fixed in code; it re-renders its 8 plates for D137, then merges. Was: branch plates, pairs, check:ui, and the screen share
    for W04/06/08.
-4. **sim-slice3:** check:ui, then merge (D213, D214).
+4. **sim-slice3: merged 7e2e63e4** (check:ui 13/13). Worktree removed.
 5. **fe-pathtrace:** dropped by D215 (branch kept, unmerged). Worktree
    removed.
 6. **Night re-bake:** `env-beltdrops` (D212), plus any branch that needs
@@ -2108,7 +2108,7 @@ code-only agents run under the LOCK; neither may use the GPU until the lead name
   and the R110/R112 static-scene parity bug.
 - `light-print48` (lighting-materials): halation, tone curve, lens fall-off, optional
   hand motion blur, and making `setup_cycles` GPU-only by default.
-Both join the GPU queue after sim-slice3. light-print48's code is done
+Both join the GPU queue after sim-slice3. **mach-clutter holds the LOCK since 01:54** (plates, pairs, check:ui, D171 probe). light-print48's code is done
 (c9ec754a, D216 accepts the percentile move). It is waiting for the lock: plates,
 pairs, check:ui and the D171 probe, then the blind X/Y comparison.
 mach-clutter's code is done (aacec5a5, rebased on 7884985c):
