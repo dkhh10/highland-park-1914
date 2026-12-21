@@ -9527,3 +9527,20 @@ The heaviest A items:
 The `plant.json` tarpaulin tone words go to the environment builder with the next layout re-bake.
 
 **Test plan.** One GPU turn renders main, light-print48 (plates already exist), light-depth49 and light-cleanse50 for the 8 views. That gives a stepwise blind comparison with the D222 method. The patches ride the combined night re-bake with env-beltdrops (D212) and the depth49 whitewash. After the re-bake, the flatten term and floor albedo are re-measured.
+
+## D225: main fails two check:photo fixed points after the mat-scanned merge; references to be re-rendered; check:photo joins the merge checklist (2026-12-21)
+
+**Finding.** On main 3ec78b6e, check:photo fails two fixed points:
+- R003 floor_far reads 1.21;
+- R004 column_near reads 1.291 (tolerance ±0.2).
+
+The curve passes 20/20, and R108's reference is the known stale one.
+
+**Likely cause: stale references.** The fixed points compare the runtime with Blender previews of the same baked atlases, which are rendered with the textures of their time. mat-scanned (merged b8870415) changed the plank and cast-iron textures, but the previews were not re-rendered. The same happened after bake 37, when re-rendering the previews cleared it.
+
+**Lead's process error.** I merged mat-scanned on check:ui alone, which does not include check:photo.
+
+**Rulings.**
+1. **Merge checklist.** Every merge that touches materials, textures, lighting or the print now runs `npm run check:photo` as well as check:ui.
+2. **Re-render the references.** The lighting turn re-renders the Blender reference previews (`renders/dev/light/*_baked_color.png`) for R001, R003 and R004 on main. No fixed point and no tolerance changes. If the two points still fail on fresh references, mat-scanned has a real runtime/Blender mismatch, and it is fixed or reverted.
+3. **R108.** Re-picking the stale R108 reference stays a scorer change for Dennis (scorer/ui/fixed_points.json).
