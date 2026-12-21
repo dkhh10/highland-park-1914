@@ -31,7 +31,9 @@ const laid = applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant
 const dressRaw = JSON.parse(readFileSync(join(root, 'world/layout/dressing_se.json'), 'utf8'));
 const errs = validateDressing(dressRaw);
 if (errs.length) throw new Error(`dressing_se.json: ${errs.join('; ')}`);
-const sets = bakeLayoutSets(plant, dressRaw as DressingRules);
+// D207: idle belt drops are left out (world/src/beltDrops.ts); the machines come from the dressing and the background
+const bgRaw = JSON.parse(readFileSync(join(root, 'world/layout/background_se.json'), 'utf8'));
+const sets = bakeLayoutSets(plant, dressRaw as DressingRules, bgRaw.placements);
 const bakedEnv = Object.keys(JSON.parse(readFileSync(join(root, 'world/lighting/shop_se.json'), 'utf8')).bakeSettings.atlases.inst.texelsPerInstance);
 let dropped = 0;
 const set = { ...laid, assets: sets.env };

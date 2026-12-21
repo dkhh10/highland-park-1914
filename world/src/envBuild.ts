@@ -23,6 +23,8 @@ import { applyLampVariation, lampVariationOf } from "./lampVariation";
 import { instanceMatrix, lampPlacement } from "./envPlace";
 import { expandDressing, validateDressing, type DressingRules } from "./dressing";
 import { placedLayoutSha } from "./lit/placedLayout";
+import backgroundRaw from "virtual:hp-background-layout";
+import { beltDropFilterOf, type PlacedThing } from "./beltDrops";
 
 export const SHELL_ID = "env.bldg.shop_se.shell";
 
@@ -48,6 +50,16 @@ export { instanceMatrix };
  * tarpaulin, replaced by env.shop.tarpaulin_band). Remove an id once a bake no longer records it.
  */
 export const RETIRED_BAKED: readonly string[] = [];
+
+let beltDrawn: ((asset: string, i: Instance) => boolean) | null = null;
+/**
+ * D207 (world/src/beltDrops.ts): false for a belt drop with no driven machine near its foot; laid out
+ * (instance order kept), not drawn, as the bake leaves it out (lit/layoutDigest.ts bakeLayoutSets).
+ */
+export function beltDropDrawn(asset: string, i: Instance): boolean {
+  beltDrawn ??= beltDropFilterOf(loadPlant(plantRaw), (dressingRaw as unknown as DressingRules).placements, (backgroundRaw as { placements: PlacedThing[] }).placements);
+  return beltDrawn(asset, i);
+}
 
 export function placedEnvInstances(plant: PlantLayout): InstanceSet {
   return applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant));
@@ -159,6 +171,8 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
       list.forEach((i, j) => {
         // ENV_DRAW_EXCLUSIONS (instances.ts): laid out, not drawn; the others keep their index (lightmap rects)
         if (isEnvDrawExcluded(id, i)) return;
+        // D207: a belt drop with nothing to drive (beltDrops.ts), laid out, not drawn
+        if (!beltDropDrawn(id, i)) return;
         inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined);
       });
     if (inst.size > 0 || !list.some((i) => i.state)) sets.push(inst);
@@ -320,6 +334,8 @@ export function assembleDressing(envParent: THREE.Object3D, machParent: THREE.Ob
         if (left > 0) farN++;
         // ENV_DRAW_EXCLUSIONS (instances.ts), dressing layer: laid out (and matched to its far.* placement), not drawn
         if (isEnvDrawExcluded(id, i, "dressing")) continue;
+        // D207: a belt drop or countershaft with nothing to drive (beltDrops.ts), laid out, not drawn
+        if (!beltDropDrawn(id, i)) continue;
         set.add(instanceMatrix(i, m), undefined, undefined, left > 0);
       }
       out.push({ tag, set });

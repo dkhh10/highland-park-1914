@@ -25,7 +25,7 @@
     "normal": "assets/tex/mat.env.wood_plank.normal.webp",
     "orm": "assets/tex/mat.env.wood_plank.orm.webp"
    },
-   "bytes": 561110
+   "bytes": 611158
   },
   {
    "id": "mat.env.steel_dark",
@@ -181,7 +181,7 @@
     "normal": "assets/tex/mat.env.canvas.normal.webp",
     "orm": "assets/tex/mat.env.canvas.orm.webp"
    },
-   "bytes": 11904
+   "bytes": 15892
   },
   {
    "id": "mat.env.canvas_dark",
@@ -253,7 +253,7 @@
     "normal": "assets/tex/mat.mach.brass.normal.webp",
     "orm": "assets/tex/mat.mach.brass.orm.webp"
    },
-   "bytes": 12568
+   "bytes": 13628
   },
   {
    "id": "mat.mach.painted_pipe",
@@ -265,7 +265,7 @@
     "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
     "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
    },
-   "bytes": 113698
+   "bytes": 114312
   },
   {
    "id": "mat.mach.oiled_wood",
@@ -328,7 +328,7 @@
    "bytes": 99222
   }
  ],
- "totalBytes": 2389320,
+ "totalBytes": 2445030,
  "detail": [
   {
    "id": "tex.cloth.woven",

@@ -26,8 +26,8 @@ describe('background assets drawn from lod0', () => {
   const bg = JSON.parse(readFileSync(resolve(REPO, 'world/layout/background_se.json'), 'utf8'));
   const man = new Map(JSON.parse(readFileSync(resolve(REPO, 'assets/manifest.json'), 'utf8')).assets.map((e: { id: string; file: string }) => [e.id, e]));
   it('each is placed by the layer and its lod1 lacks a material its lod0 shows', () => {
-    // empty since D219 option (b): the sort shelves are back on lod1 until the queued re-bake (rebake_queue/mach-clutter_sort_shelves.patch)
-    expect(BG_LOD0_ASSETS.has('prop.bg.sort_shelves')).toBe(false);
+    // light-rebake53: the sort-shelf patch is applied (lod0 rebuilt, UV2 pass at 128 px), so the shelves are drawn from lod0 again
+    expect(BG_LOD0_ASSETS.has('prop.bg.sort_shelves')).toBe(true);
     for (const id of BG_LOD0_ASSETS) {
       expect(bg.placements.some((p: { asset: string }) => p.asset === id), `${id} placed`).toBe(true);
       const lv = materialsPerLevel((man.get(id) as { file: string }).file);

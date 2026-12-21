@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import params from "../src/photo1914.params.json";
 import shop from "../lighting/shop_se.json";
@@ -70,14 +71,35 @@ describe("plate-fit instruments (D223 ruling 4)", () => {
 });
 
 describe("bake-side cleanse waits as patches (D212)", () => {
-  it("the material and AO patches are queued, and the branch's bake inputs are untouched", () => {
+  it("the material and AO patches are queued, and applied for the combined re-bake (light-rebake53)", () => {
     const q = join(REPO, "world/lighting/rebake_queue");
     const m = readFileSync(join(q, "light-cleanse50_materials.patch"), "utf8");
     const a = readFileSync(join(q, "light-cleanse50_aodistance.patch"), "utf8");
     expect(m).toMatch(/"meanY": 0\.1, "meanY_withdrawn50": 0\.0594/);
     expect(a).toMatch(/"aoDistance_m": 1\.0, "aoDistance_m_withdrawn50": 0\.6/);
     const lib = JSON.parse(readFileSync(join(REPO, "world/materials/library.json"), "utf8"));
-    expect(lib.slots.find((s: { id: string }) => s.id === "mat.env.wood_plank").meanY).toBe(0.0594);
-    expect(shop.bakeSettings.aoDistance_m).toBe(0.6);
+    expect(lib.slots.find((s: { id: string }) => s.id === "mat.env.wood_plank").meanY).toBe(0.1);
+    expect(shop.bakeSettings.aoDistance_m).toBe(1.0);
+  });
+  // light-rebake53: the texture regenerated with meanY 0.1 is shipped and baked. The soak's flatten is a derived value
+  // (mat-scanned formula: mean over the shipped albedo of linear RGB x (0.5 ORM.R + 0.5)); cleanse 50 wrote it ahead
+  // of the texture, so it is re-measured here on the shipped files. Measured (rebake53): [0.13744, 0.08861, 0.04910],
+  // shipped [0.13739, 0.08874, 0.04894]; the same formula gives the withdrawn value 0.08161 / 0.05271 / 0.02907 exactly
+  // on main's previous texture. world/tools/floor_albedo.ts, se room (wood_plank) area-mean Y: 0.0459 (main
+  // 33d2b0c2) -> 0.0721 (renders/dev/light/rebake53/floor/).
+  it("the shipped wood_plank texture has meanY 0.1, and soak.flatten matches it (light-rebake53)", async () => {
+    const lin = (v: number) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const a = await sharp(join(REPO, "assets/tex/mat.env.wood_plank.albedo.webp")).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const o = await sharp(join(REPO, "assets/tex/mat.env.wood_plank.orm.webp")).removeAlpha().resize(a.info.width, a.info.height).raw().toBuffer({ resolveWithObject: true });
+    const n = a.info.width * a.info.height, f = [0, 0, 0];
+    let y = 0;
+    for (let i = 0; i < n; i++) {
+      const w = 0.5 * (o.data[3 * i] / 255) + 0.5, r = lin(a.data[3 * i]), g = lin(a.data[3 * i + 1]), b = lin(a.data[3 * i + 2]);
+      f[0] += r * w; f[1] += g * w; f[2] += b * w; y += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    expect(y / n).toBeCloseTo(0.1, 3);
+    const lib = JSON.parse(readFileSync(join(REPO, "world/materials/library.json"), "utf8"));
+    const flat = lib.slots.find((s: { id: string }) => s.id === "mat.env.wood_plank").floorTerms.soak.flatten as number[];
+    for (let c = 0; c < 3; c++) expect(Math.abs(flat[c] - f[c] / n), `channel ${c}`).toBeLessThan(5e-4);
   });
 });
