@@ -1081,6 +1081,34 @@ page numbers from running heads, may be off by one); not a web-fetch summary.
   rectilinear lens's image-plane illumination and the Fresnel reflectance ((n - 1) / (n + 1))^2 of an
   uncoated glass surface (0.043 at n 1.52); both standard optics, no ledger source of their own.
   Confidence: high (wording), medium (that these lens types were the Ford photographer's: not recorded).
+- **S320 use in light pass 49 (flash dose rule, D220; no reference photograph opened or measured).**
+  `world/lighting/shop_se.json` flash.rule.dose_src49. Bennett's table (p.231): "Rooms or
+  workshops with skylights 10 to 20 sec." at f/16, 200 H and D, best light at midday in June, for a
+  fully exposed plate. Converted to the flash dose chain's terms:
+  - f/11 (the Crabtree stop, p.257): x (11/16)^2 = 0.473;
+  - a plate of inertia 0.2324 c.m.s. (pp.480-481, speed = 34 / inertia = 146 H and D): x 200/146
+    = 1.37;
+  - a winter or spring forenoon, overcast, against midday in June: x 2 to 4 (**estimate**: Table II
+    is not legible; geometric middle 2.83).
+
+  T_day = 27 s (range 13 to 52 s). With t_open = 1 s (open flash; p.235 asks for a short exposure
+  where men work), the flash at the main subject is T_day / t_open = 27 x eDay. So
+  k = T_day / (9 t_open) = 3.0 per m^2 (range about 0.8 to 11 for t_open 0.5 to 2 s), and
+  charge = k x 4.225^2 = 53.55.
+
+  It also corrects a factor-2 slip in the bake-16 fallback. charge_src defines s = T_day / t_open
+  at a subject about 3 m away. The fallback put charge 10 at the 4.225 m median subject, which gave
+  only 9 k eDay = 5.0 eDay at the subject.
+
+  Previous values: charge 10, k 0.5602. Confidence: medium for Bennett's wording; low for the
+  season factor.
+- **S001 and R023 measurements for the 1914 print (light cleanse 50, 2026-12-21; D223).** Print points
+  and reproduction blur measured on unmatched copies only with
+  `docs/research/photo_process_scripts/07_unmatched_pages.mjs`: S001 leaves 136, 145, 214, 444 and
+  308 (ten halftone plates) and R023 (NARA "Picturing the Century" print 917, Commons copy). Figures and
+  caveats in `docs/research/photo_process_plates.md` addendum A2; used by `world/src/photo1914.params.json`
+  printStage.media (src50) and reproductionBlur.byMedium. The eight check-4 photographs were not opened.
+  Confidence: medium (halftone), low (R023, a resampled web copy).
 - **S107 addition (medium of the R001 image, historian r14, 2026-12-13).** The NARA image is a
   continuous-tone print in series 306-PSE (USIA). When and from what negative this print was made
   is not recorded in anything read; the catalogue page returned no content to an automated fetch.

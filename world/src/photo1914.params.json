@@ -28,44 +28,80 @@
     "domain_reason": "Light pass 29 (D153 ruling 1). The blur is that of the copy the render is compared with: the halftone block on the 1915 page and its scan for S001, the scan of the print for R001. It acts on the finished print, so after the negative, the paper and the print's grain. The measurements were made as 10-90 % rises of the stored file's values, the display domain, so a gaussian in that domain reproduces them; printStage is affine in the same values, so blur and print stage commute except at its clamp. Overshoot 0 to 3 % and undershoot 0 to 11 % at the S001 frames, overshoot 7 to 9 % on R001's near edges: ringing is not modelled.",
     "byMedium": {
       "halftonePage": {
-        "sigma_w": 0.00075,
+        "sigma_w": 0.000927,
         "range": [
-          0.000747,
-          0.000815
+          0.000896,
+          0.000944
+        ],
+        "sigma_pagePx": 0.6172,
+        "range_pagePx": [
+          0.5989,
+          0.6367
         ],
         "src": {
-          "source": "S001 (the seven halftone copies, Google scans); docs/research/photo_process_plates.md addendum A1 (light pass 29, lighting agent) and scripts/06_interior_edges.mjs; rule D153 amended (lead): per medium the smaller of the frame-border figure and the 5th sharpest clean interior step, pooled",
+          "source": "S001 (UNMATCHED halftone copies only: leaves 136, 145, 214, 444 and 308, ten plates, Google scans); docs/research/photo_process_scripts/07_unmatched_pages.mjs (light cleanse 50, D223 ruling 2), the clean-step search and rule of 06_interior_edges.mjs (D153 as amended: the 5th sharpest clean interior step, pooled)",
           "estimate": false,
-          "confidence": "medium: an upper bound on the copy's blur, near the scan's own sampling limit",
-          "reason": "Automated search over the plate areas of the seven S001 plates (527 clean, isolated steps, each rise normalised by its plate width): 5th sharpest 1.92 per mille (R112, 1.47 file px), 3rd 1.91 and 10th 2.09 per mille; sigma = rise / 2.563 = 0.750 per mille, range 0.747 to 0.815 (3rd to 10th sharpest). This is smaller than the printed frame border (6.6 to 9.1 per mille, sigma 2.575 to 3.551, section 4): the frame border is not a knife edge of the copy, so section 4's reading is superseded. 18 of the 20 sharpest steps lie within 10 deg of an axis (38 % of all clean steps do); taking off-axis steps only gives 2.31 per mille (sigma 0.90): stated, not used (the rule takes the 5th sharpest). The steps are 1.46 to 1.6 file px wide, close to what the scans can resolve at all, so the copy's true blur may be smaller still. Uniform over the frame. Ringing (over- and undershoot up to 25 % allowed in the search) is not modelled."
+          "confidence": "medium: an upper bound on the page's blur, near the scan's own sampling limit; plate frames read by eye from a 100 px grid (inset 25 px)",
+          "reason": "Light cleanse 50. 743 clean, isolated steps on the ten unmatched plates: 5th sharpest rise 1.582 file px (3rd 1.535, 10th 1.632), sigma_pagePx = rise / 2.563 = 0.617 page px (0.599 to 0.637). The blur belongs to the page (block, press, scan), so a view's share of it is sigma_pagePx over the width of its plate in the file (world/cameras photoCrop width; reproSigmaFor): about 0.80 to 0.92 per mille for the full-measure plates, 1.92 for the R002 inset. sigma_w is the same rule normalised per plate (pooled 5th sharpest 2.375 per mille, 3rd 2.295, 10th 2.418), used when no plate width is known. None of the eight check-4 photographs was opened or measured."
+        },
+        "sigma_w_withdrawn50": {
+          "sigma_w": 0.00075,
+          "range": [
+            0.000747,
+            0.000815
+          ],
+          "src": {
+            "source": "S001 (the seven halftone copies, Google scans); docs/research/photo_process_plates.md addendum A1 (light pass 29, lighting agent) and scripts/06_interior_edges.mjs; rule D153 amended (lead): per medium the smaller of the frame-border figure and the 5th sharpest clean interior step, pooled",
+            "estimate": false,
+            "confidence": "medium: an upper bound on the copy's blur, near the scan's own sampling limit",
+            "reason": "Automated search over the plate areas of the seven S001 plates (527 clean, isolated steps, each rise normalised by its plate width): 5th sharpest 1.92 per mille (R112, 1.47 file px), 3rd 1.91 and 10th 2.09 per mille; sigma = rise / 2.563 = 0.750 per mille, range 0.747 to 0.815 (3rd to 10th sharpest). This is smaller than the printed frame border (6.6 to 9.1 per mille, sigma 2.575 to 3.551, section 4): the frame border is not a knife edge of the copy, so section 4's reading is superseded. 18 of the 20 sharpest steps lie within 10 deg of an axis (38 % of all clean steps do); taking off-axis steps only gives 2.31 per mille (sigma 0.90): stated, not used (the rule takes the 5th sharpest). The steps are 1.46 to 1.6 file px wide, close to what the scans can resolve at all, so the copy's true blur may be smaller still. Uniform over the frame. Ringing (over- and undershoot up to 25 % allowed in the search) is not modelled."
+          },
+          "withdrawn": "Light cleanse 50 (D223 ruling 2, audit P4): measured on the seven matched S001 views' scene edges; replaced by the same rule on unmatched pages."
         }
       },
       "photographicPrint": {
-        "sigma_w": 0.000273,
+        "sigma_w": 0.000179,
         "range": [
-          0.00027,
-          0.000285
+          0.000177,
+          0.000194
         ],
         "src": {
-          "source": "S107 (NARA 1633486, the scan of a photographic print, R001); docs/research/photo_process_plates.md addendum A1 (light pass 29, lighting agent) and scripts/06_interior_edges.mjs; rule D153 amended (lead)",
+          "source": "R023 (NARA 'Picturing the Century' print no. 917, Wikimedia Commons copy, 1824 px wide; UNMATCHED); docs/research/photo_process_scripts/07_unmatched_pages.mjs (light cleanse 50, D223 ruling 2)",
           "estimate": false,
-          "confidence": "medium",
-          "reason": "Automated search over the whole R001 scan (1221 clean, isolated steps): 5th sharpest 0.70 per mille (2.74 file px of 3916), 3rd 0.69 and 10th 0.73 per mille; sigma = rise / 2.563 = 0.273 per mille, range 0.270 to 0.285. Smaller than the hand-picked near-field edges of section 2 (0.97 to 1.20 per mille, sigma 0.38 to 0.47), so the interior figure is used. Uniform: no field-dependent term (the far top-left softness is confounded with defocus, section 2 R001 item 2). Holds lens, focus, print and scan together; it replaces the withdrawn lensSoftness (NO SOURCE)."
+          "confidence": "low: a web copy, probably resampled and sharpened (its sharpest steps rise in under one file px), so this is an upper bound at the copy's sampling limit, not the print's own blur",
+          "reason": "Light cleanse 50. The clean-step search over the whole scan (885 clean steps, S001 search settings because the copy is 1824 px wide): 5th sharpest 0.838 px = 0.460 per mille of the width (3rd 0.453, 10th 0.497); sigma_w = 0.460 / 2.563 = 0.179 per mille. No other photographic-print scan is on file. None of the eight check-4 photographs was opened or measured."
+        },
+        "sigma_w_withdrawn50": {
+          "sigma_w": 0.000273,
+          "range": [
+            0.00027,
+            0.000285
+          ],
+          "src": {
+            "source": "S107 (NARA 1633486, the scan of a photographic print, R001); docs/research/photo_process_plates.md addendum A1 (light pass 29, lighting agent) and scripts/06_interior_edges.mjs; rule D153 amended (lead)",
+            "estimate": false,
+            "confidence": "medium",
+            "reason": "Automated search over the whole R001 scan (1221 clean, isolated steps): 5th sharpest 0.70 per mille (2.74 file px of 3916), 3rd 0.69 and 10th 0.73 per mille; sigma = rise / 2.563 = 0.273 per mille, range 0.270 to 0.285. Smaller than the hand-picked near-field edges of section 2 (0.97 to 1.20 per mille, sigma 0.38 to 0.47), so the interior figure is used. Uniform: no field-dependent term (the far top-left softness is confounded with defocus, section 2 R001 item 2). Holds lens, focus, print and scan together; it replaces the withdrawn lensSoftness (NO SOURCE)."
+          },
+          "withdrawn": "Light cleanse 50 (D223 ruling 2, audit P5): measured on R001, a matched check-4 photograph."
         }
       }
     },
-    "byPage": {
-      "S001_leaf132_": {
-        "sigma_w": 0.002122,
-        "range": [
-          0.001885,
-          0.002478
-        ],
-        "src": {
-          "source": "S001 p.109, leaf 132 (R002); docs/research/photo_process_plates.md addendum A1 and scripts/06_interior_edges.mjs (R002's own interior steps)",
-          "estimate": false,
-          "confidence": "medium (37 clean steps on a small inset)",
-          "reason": "R002 is a 2.5 x 3.1 in inset (332.8 px frame width), so the same page blur is about 2.3 times its share of a full-measure plate's width. Its own interior: 37 clean steps, 5th sharpest 1.81 file px = 5.44 per mille of its width (3rd 4.83, 10th 6.35); sigma 2.122 per mille, range 1.885 to 2.478. In page pixels these are the same 1.5 to 1.8 px steps as on the full-measure plates; the pooled 1.92 per mille would mean 0.64 page px, below what the scan resolves, so R002 keeps its own entry. Its frame border (16.3 per mille) is superseded as for the others."
+    "byPage_withdrawn50": {
+      "withdrawn": "Light cleanse 50 (D223 ruling 2, audit P6): a per-view entry measured on R002's own scene edges. The inset's larger blur now follows from the page blur over its plate width (byMedium.halftonePage.sigma_pagePx).",
+      "entries": {
+        "S001_leaf132_": {
+          "sigma_w": 0.002122,
+          "range": [
+            0.001885,
+            0.002478
+          ],
+          "src": {
+            "source": "S001 p.109, leaf 132 (R002); docs/research/photo_process_plates.md addendum A1 and scripts/06_interior_edges.mjs (R002's own interior steps)",
+            "estimate": false,
+            "confidence": "medium (37 clean steps on a small inset)",
+            "reason": "R002 is a 2.5 x 3.1 in inset (332.8 px frame width), so the same page blur is about 2.3 times its share of a full-measure plate's width. Its own interior: 37 clean steps, 5th sharpest 1.81 file px = 5.44 per mille of its width (3rd 4.83, 10th 6.35); sigma 2.122 per mille, range 1.885 to 2.478. In page pixels these are the same 1.5 to 1.8 px steps as on the full-measure plates; the pooled 1.92 per mille would mean 0.64 page px, below what the scan resolves, so R002 keeps its own entry. Its frame border (16.3 per mille) is superseded as for the others."
+          }
         }
       }
     },
@@ -286,34 +322,39 @@
   "printStage": {
     "media": {
       "photographicPrint": {
-        "paperWhite": 0.918,
+        "paperWhite": 0.969,
         "paperBlack": 0.012,
         "scans": [
-          "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg"
+          "docs/reference/photos/NARA_ptc_body-drop-john-r-917.jpg"
         ],
-        "measure": "No border in the scan: paper white = 99.5th percentile, paper black = 0.5th percentile of the whole print (Rec. 709 luma of the 8-bit scan). Detail: 99.9th 0.957, 0.1st 0.012, median 0.200."
+        "src50": {"source": "R023 (NARA print no. 917, unmatched); docs/research/photo_process_scripts/07_unmatched_pages.mjs", "estimate": false, "confidence": "low: a web copy whose levels reach 0 and 255 (p0.1 0.000, p99.9 1.000), so the copy may have been level-stretched; the only photographic-print scan on file besides R001", "reason": "Light cleanse 50 (D223 ruling 2, audit P1): the same rule as before (paper white = 99.5th, paper black = 0.5th percentile of the whole print, Rec. 709 luma) applied to an unmatched print: 0.969 / 0.012 (median 0.467). The audit's alternative, black derived from white through paper.printRange 1 : 25 on an sRGB-faithful scan, gives OETF(EOTF(0.969) / 25) = 0.213; the unmatched print itself prints 0.012, so the scan is not a reflectance-faithful copy of a 1 : 25 print (hist_r14 H4: the scan's tone curve is unknown), and the measured value is kept. None of the eight check-4 photographs was opened or measured."},
+        "withdrawn50": {"paperWhite": 0.918, "paperBlack": 0.012, "scans": ["docs/reference/photos/NARA_1633486_magneto-line-1913.jpg"], "withdrawn": "Light cleanse 50 (D223, audit P1): percentiles of R001, a matched check-4 photograph."},
+        "measure": "Rule (values now from src50, an unmatched print; the figures below are the withdrawn R001 history): no border in the scan: paper white = 99.5th percentile, paper black = 0.5th percentile of the whole print (Rec. 709 luma of the 8-bit scan). Detail: 99.9th 0.957, 0.1st 0.012, median 0.200."
       },
       "halftonePage": {
-        "paperWhite": 0.501,
-        "paperBare": 0.757,
-        "paperBlack": 0.05,
+        "paperWhite": 0.561,
+        "paperBare": 0.706,
+        "paperBlack": 0.055,
         "scans": [
-          "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
-          "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg",
-          "docs/reference/photos/S001_leaf040_magneto-team-work.jpg"
+          "docs/reference/photos/S001_leaf136_motor-assembly-first-operations.jpg",
+          "docs/reference/photos/S001_leaf145_motor-assembly-ops59-72.jpg",
+          "docs/reference/photos/S001_leaf214_front-axle-moving-line.jpg",
+          "docs/reference/photos/S001_leaf444_main-craneway-and-machine-grouping.jpg",
+          "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg"
         ],
-        "measure": "Per page: paper white = the brighter of the medians of two 45 px strips of bare page beside the plate (10 px off its left and right edges, over the plate's rows; the other side holds text or the gutter shading); paper black = 0.5th percentile inside the plate (photoCrop). Pages: leaf 133 (R003, R004) white 0.773 black 0.031; leaf 308 (R006) 0.757 / 0.055; leaf 40 (R108) 0.735 / 0.050; the median over the three pages is paperBare (0.757), kept for the record. Light pass 6: paperWhite is now the brightest the halftone plates themselves print, because the screen's smallest dot never reaches bare paper and the comparison is with the plate, not the page: 99.5th percentile of Rec. 709 luma inside each matched camera's current photoCrop (build/ scratch measure with scorer/ui/tone_stats.ts lumaOf, 2026-12-10): R002 (leaf 132) 0.475, R003 (leaf 133) 0.463, R004 (leaf 133) 0.486, R006 (leaf 308) 0.565, R108 (leaf 40) 0.556, R110 (leaf 128) 0.525, R111 (leaf 130) 0.467, R112 (leaf 130) 0.516; median of the eight 0.501 (99.9th percentiles 0.49-0.60, so the ceiling is a plateau, not a few specks)."
+        "src50": {"source": "S001, UNMATCHED leaves 136, 145, 214, 444, 308 (ten plates); docs/research/photo_process_scripts/07_unmatched_pages.mjs", "estimate": false, "confidence": "medium: one book and one scan set; plate frames read by eye (inset 25 px)", "reason": "Light cleanse 50 (D223 ruling 2, audit P2-P3). Same definitions as light passes 6 and 8, applied to unmatched pages only: paperWhite = median over the ten plates of the plate's 99.5th percentile (0.561; range 0.467-0.647; the screen's smallest dot never reaches bare paper), paperBlack = median of the plate's 0.5th percentile (0.055; range 0.039-0.106), paperBare = median of the bare-page strips (0.706, record only). One pair for every S001 page (D017 r2, D215 r2 item 5): the per-page blacks are withdrawn. The audit's alternative, black from white through paper.printRange 1 : 25 on an sRGB-faithful scan, gives OETF(EOTF(0.561) / 25) = 0.106 (0.144 from the bare page 0.706); the unmatched plates print 0.055, so the scan is not reflectance-faithful and the measured value is kept. None of the eight check-4 photographs was opened or measured."},
+        "withdrawn50": {"paperWhite": 0.501, "paperBare": 0.757, "paperBlack": 0.05, "scans": ["docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg", "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg", "docs/reference/photos/S001_leaf040_magneto-team-work.jpg"], "withdrawn": "Light cleanse 50 (D223, audit P2): paperWhite was the median 99.5th percentile inside the eight matched crops; paperBlack and paperBare mixed matched leaves 133 and 40 with leaf 308."},
+        "measure": "Rules (values now from src50, unmatched pages; the figures below are the withdrawn history): per page: paper white = the brighter of the medians of two 45 px strips of bare page beside the plate (10 px off its left and right edges, over the plate's rows; the other side holds text or the gutter shading); paper black = 0.5th percentile inside the plate (photoCrop). Pages: leaf 133 (R003, R004) white 0.773 black 0.031; leaf 308 (R006) 0.757 / 0.055; leaf 40 (R108) 0.735 / 0.050; the median over the three pages is paperBare (0.757), kept for the record. Light pass 6: paperWhite is now the brightest the halftone plates themselves print, because the screen's smallest dot never reaches bare paper and the comparison is with the plate, not the page: 99.5th percentile of Rec. 709 luma inside each matched camera's current photoCrop (build/ scratch measure with scorer/ui/tone_stats.ts lumaOf, 2026-12-10): R002 (leaf 132) 0.475, R003 (leaf 133) 0.463, R004 (leaf 133) 0.486, R006 (leaf 308) 0.565, R108 (leaf 40) 0.556, R110 (leaf 128) 0.525, R111 (leaf 130) 0.467, R112 (leaf 130) 0.516; median of the eight 0.501 (99.9th percentiles 0.49-0.60, so the ceiling is a plateau, not a few specks)."
       }
     },
-    "paperBlackByPage": {"S001_leaf132_": 0.055, "S001_leaf133_": 0.027, "S001_leaf040_": 0.05, "S001_leaf128_": 0.06, "S001_leaf130_": 0.016},
-    "paperBlackByPageReasoning": "Light pass 8 (D037 item 2): the densest ink of each printed page, by the medium's own definition (0.5th percentile of Rec. 709 luma inside the plate, halftonePage.measure) applied per page instead of as one median: the lowest over the page's matched plates (leaf 133: R003 0.027, R004 0.067; leaf 130: R111 0.016, R112 0.029; leaf 132 R002 0.055; leaf 40 R108 0.050; leaf 128 R110 0.060; build/light8/plate_density.mts). Physical meaning: ink density and screen of that page's block and press run. Keyed by the photo file's page prefix; a photo without an entry takes the medium's paperBlack.",
+    "paperBlackByPage_withdrawn50": {"entries": {"S001_leaf132_": 0.055, "S001_leaf133_": 0.027, "S001_leaf040_": 0.05, "S001_leaf128_": 0.06, "S001_leaf130_": 0.016}, "reasoning": "Light pass 8 (D037 item 2): the densest ink of each printed page, by the medium's own definition (0.5th percentile of Rec. 709 luma inside the plate, halftonePage.measure) applied per page instead of as one median: the lowest over the page's matched plates (leaf 133: R003 0.027, R004 0.067; leaf 130: R111 0.016, R112 0.029; leaf 132 R002 0.055; leaf 40 R108 0.050; leaf 128 R110 0.060; build/light8/plate_density.mts). Physical meaning: ink density and screen of that page's block and press run. Keyed by the photo file's page prefix; a photo without an entry takes the medium's paperBlack.", "withdrawn": "Light cleanse 50 (D223 ruling 2, audit P3): the lowest 0.5th percentile over each page's matched plates, per view in effect (D017 r2). Not read by the code."},
     "bySource": {
       "S001_": "halftonePage",
       "NARA_": "photographicPrint"
     },
     "default": "photographicPrint",
     "formula": "v' = paperBlack + (paperWhite - paperBlack) x (v - v_black) / (1 - v_black), clamped to 0..1, with v the printed display value after the paper and the grain and v_black = sRGB OETF(1 / paper.printRange) the display value of the paper's maximum black; then the print tone. Linear in display value: NO SOURCE for the linearity (the scanner's tone curve and the halftone's tone transfer are unknown, hist_r14 H4).",
-    "reasoning": "D017 item 2. The reproduction we compare with: the NARA scan of a photographic print (R001) or an S001 halftone page (all others). It cannot print whiter than its paper or blacker than its densest ink or silver; measured on the scans themselves (npx tsx scorer/ui/print_measure.ts), not tuned per camera. Light pass 15: the stage maps the period print's range (paper white to the paper's maximum black) onto the scan's measured range, as before it mapped the withdrawn curve's range.",
+    "reasoning": "Light cleanse 50 (D223): both media's points are measured on unmatched copies only, one pair per medium for every view (src50 in each medium). D017 item 2. The reproduction we compare with: the NARA scan of a photographic print (R001) or an S001 halftone page (all others). It cannot print whiter than its paper or blacker than its densest ink or silver; measured on the scans themselves (npx tsx scorer/ui/print_measure.ts), not tuned per camera. Light pass 15: the stage maps the period print's range (paper white to the paper's maximum black) onto the scan's measured range, as before it mapped the withdrawn curve's range.",
     "confidence": "medium"
   },
   "printTone": {

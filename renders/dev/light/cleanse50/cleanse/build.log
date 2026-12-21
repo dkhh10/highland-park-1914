@@ -1,0 +1,330 @@
+npm notice run highland-park-1914@0.1.0 build:ui
+npm notice run vite build --config ui/vite.config.ts
+fatal: not a git repository (or any of the parent directories): .git
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../instances" without a file extension (world/src/lit/layoutDigest.ts:30:70). Add the file extension
+  - import "./lit/bakeCheck" without a file extension (world/src/bgLate.ts:11:32). Add the file extension
+  - import "../dressing" without a file extension (world/src/lit/layoutDigest.ts:31:52). Add the file extension
+  - import "../lampVariation" without a file extension (world/src/lit/layoutDigest.ts:32:53). Add the file extension
+  - import "./frame" without a file extension (world/src/dressing.ts:13:30). Add the file extension
+  - import "./instances" without a file extension (world/src/lampVariation.ts:17:69). Add the file extension
+  - import "./frame" without a file extension (world/src/instances.ts:13:43). Add the file extension
+  - import "./instances" without a file extension (world/src/dressing.ts:14:85). Add the file extension
+  - import "./layout" without a file extension (world/src/instances.ts:14:44). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 511 modules transformed.
+rendering chunks...
+dist/ui/index.html                                                     0.61 kB
+dist/ui/assets/bonesDecode.worker-C5Kh-oPh.js                          1.15 kB
+dist/ui/assets/mat.env.paint_white.albedo-bXY2LbAG.webp                4.31 kB
+dist/ui/assets/mat.mach.machined_steel.albedo-1OeAx_wD.webp            4.45 kB
+dist/ui/assets/mat.env.deck_paint.albedo-C1ssgdWP.webp                 4.83 kB
+dist/ui/assets/mat.env.steel_dark.normal-CZvmxT6S.webp                 5.04 kB
+dist/ui/assets/mat.mach.painted_pipe.normal-Dx5dhK8b.webp              5.09 kB
+dist/ui/assets/part.clamp.magnet-BK0e6gTx.glb                          5.17 kB
+dist/ui/assets/prop.tool.wrench-HPABV_oa.glb                           5.21 kB
+dist/ui/assets/shop_se.lineAO_B-CdYoqZLq.webp                          5.78 kB
+dist/ui/assets/shop_se.lineAO_A-cgZzq2L-.webp                          5.90 kB
+dist/ui/assets/mat.johnr.lining_white.albedo-BGMTOnBr.webp             5.93 kB
+dist/ui/assets/prop.tool.pliers-d5jJU0Sl.glb                           6.34 kB
+dist/ui/assets/part.washer.magnet-CrOFyZJo.glb                         6.46 kB
+dist/ui/assets/prop.bg.oil_box-C7c6WGdJ.glb                            7.12 kB
+dist/ui/assets/part.spool.support-BziW9oSy.glb                         7.23 kB
+dist/ui/assets/mat.mach.magnet_steel.orm-BjRkbQu6.webp                 7.34 kB
+dist/ui/assets/prop.skid.flywheel-CP7QRv7o.glb                         7.56 kB
+dist/ui/assets/env.bldg.johnR.exterior-u9s5G_vw.glb                    7.75 kB
+dist/ui/assets/part.bolt.magnet-Ckgo4QrQ.glb                           8.29 kB
+dist/ui/assets/mat.env.shaft_steel.orm-WcMBswr6.webp                   8.38 kB
+dist/ui/assets/prop.tool.gauge_clamp-Yyf3jiUU.glb                      8.51 kB
+dist/ui/assets/mat.env.canvas.albedo-0vJ93fD-.webp                     8.52 kB
+dist/ui/assets/mat.mach.brass.orm-DQ-0-jK7.webp                        8.65 kB
+dist/ui/assets/mat.env.glass_wired.orm-Bxou03l3.webp                   8.88 kB
+dist/ui/assets/env.bldg.johnR_fa.shafts-035DWKBl.glb                   8.92 kB
+dist/ui/assets/mach.chassis.shaft_hanger-q5qwitah.glb                  9.04 kB
+dist/ui/assets/prop.bin.trough.joint-CpQR31f4.glb                      9.24 kB
+dist/ui/assets/prop.bg.vise_piston-B5xxQ0tf.glb                        9.44 kB
+dist/ui/assets/part.model_t.frame-D9q4bIqs.glb                         9.44 kB
+dist/ui/assets/mach.chassis.drain_box-BlXhGAky.glb                     9.68 kB
+dist/ui/assets/mat.env.roofing.normal-Y6SFGyqA.webp                    9.83 kB
+dist/ui/assets/part.screw.clamp_brass-DpVjf1Yl.glb                    10.27 kB
+dist/ui/assets/shop_se.floorLine_A.lm.low-eieQyoZy.webp               10.69 kB
+dist/ui/assets/mach.chassis.line_shaft-4aR37IW7.glb                   10.83 kB
+dist/ui/assets/mat.mach.cast_iron.albedo-DIGV_b3I.webp                10.91 kB
+dist/ui/assets/mat.env.steel_roof_light.albedo-BkUX4E97.webp          10.93 kB
+dist/ui/assets/mat.env.concrete.albedo-p7I-YIsD.webp                  11.03 kB
+dist/ui/assets/shop_se.floorLine_B.lm.low-DJmgfW5C.webp               11.09 kB
+dist/ui/assets/mach.bg.pipe_6in_r112-CrOknXz0.glb                     11.19 kB
+dist/ui/assets/env.shop.column_mark-EnUDkxTY.glb                      11.32 kB
+dist/ui/assets/env.shop.girder.20ft-D82_zWRa.glb                      11.40 kB
+dist/ui/assets/prop.bg.wip.mill_work-BBA8XonS.glb                     11.42 kB
+dist/ui/assets/env.shop.column-B9LnwjZ5.glb                           11.80 kB
+dist/ui/assets/prop.bg.pipe_stanchion-Cbkx8ptC.glb                    12.21 kB
+dist/ui/assets/mat.johnr.timber.albedo-CIJZrMRE.webp                  12.43 kB
+dist/ui/assets/mach.bg.pipe_r112_cap-BnJwpR1J.glb                     12.78 kB
+dist/ui/assets/prop.box.tote-Drwrc4I1.glb                             13.26 kB
+dist/ui/assets/env.johnR.column-HXuLxj1e.glb                          13.42 kB
+dist/ui/assets/prop.tool.hammer_copper-B1F4fn7s.glb                   13.48 kB
+dist/ui/assets/prop.bench.work-Ct_bfwSk.glb                           13.63 kB
+dist/ui/assets/prop.crate.parts-DhIzBL0I.glb                          13.68 kB
+dist/ui/assets/mat.mach.canvas_belt.orm-BQxUeb3y.webp                 13.81 kB
+dist/ui/assets/mach.bg.pipe_drop-BjwtD-1a.glb                         13.92 kB
+dist/ui/assets/part.chassis.frame-DznfLK8i.glb                        14.41 kB
+dist/ui/assets/mat.mach.canvas_belt.normal-p0LS46vl.webp              14.45 kB
+dist/ui/assets/mat.mach.painted_pipe.albedo-kT6q34mF.webp             14.73 kB
+dist/ui/assets/env.shop.panel_pale.7ft-BBAV8IT2.glb                   15.61 kB
+dist/ui/assets/mach.chassis.hoist.rail-CsVQbo0O.glb                   15.65 kB
+dist/ui/assets/mach.shafting.pulley.d14-CqPoyoGt.glb                  15.82 kB
+dist/ui/assets/env.shop.pipe_run.20ft-B8moaODl.glb                    15.99 kB
+dist/ui/assets/mat.env.glass_window.orm-CFQHxByI.webp                 16.04 kB
+dist/ui/assets/env.wall.bay_2storey-B3Y8ZRlW.glb                      16.18 kB
+dist/ui/assets/prop.bg.can_parts-BVsaGu8P.glb                         16.56 kB
+dist/ui/assets/mach.chassis.platform.bent-DXyIukbs.glb                16.80 kB
+dist/ui/assets/mach.bg.pipe_r112_nw_end-CX6_olLe.glb                  16.95 kB
+dist/ui/assets/mach.bg.belt_drop_hung-CIntKxtB.glb                    17.17 kB
+dist/ui/assets/mach.shafting.belt_drop.d14-yICrnf87.glb               17.24 kB
+dist/ui/assets/prop.clothing.coats_on_hook-BIBqvaq3.glb               17.33 kB
+dist/ui/assets/env.wall.sash.14x10-Bogyhqvk.glb                       17.41 kB
+dist/ui/assets/prop.bg.cloth_draped-CP9-XAhf.glb                      17.48 kB
+dist/ui/assets/mach.shafting.belt_drop-C4pZkpNw.glb                   17.69 kB
+dist/ui/assets/mat.env.steel_roof_light.orm-Cvv3qxoO.webp             17.73 kB
+dist/ui/assets/env.shop.drop_cord-BThXVL3Z.glb                        18.14 kB
+dist/ui/assets/env.wall.sash.16x8_5-n0M-Y9P8.glb                      18.19 kB
+dist/ui/assets/mat.env.steel_dark.albedo-Dp5OLHyd.webp                18.22 kB
+dist/ui/assets/env.shop.hanging_dark-BvRjZVyj.glb                     18.28 kB
+dist/ui/assets/mach.shafting.line_shaft.20ft-Yqqf8ZU1.glb             18.63 kB
+dist/ui/assets/mach.magneto.line_b.bay-D0Wd6d5V.glb                   18.66 kB
+dist/ui/assets/env.wall.sash.16x11_5-DJugYN8J.glb                     18.95 kB
+dist/ui/assets/env.wall.bay_4storey-BpQAXpz-.glb                      19.03 kB
+dist/ui/assets/part.model_t.radiator-k_VD_0b1.glb                     19.05 kB
+dist/ui/assets/part.chassis.brackets-fFon7cBn.glb                     19.26 kB
+dist/ui/assets/prop.bg.trough_27-BIZXeK8Z.glb                         19.29 kB
+dist/ui/assets/env.shop.screen_canvas.20ft-g9zCzhHr.glb               19.91 kB
+dist/ui/assets/env.shop.tarpaulin-Dozudn6N.glb                        19.91 kB
+dist/ui/assets/mat.env.brick.albedo-Djr_VOix.webp                     20.12 kB
+dist/ui/assets/prop.bg.flywheel_stock-DT1kGwCz.glb                    20.25 kB
+dist/ui/assets/prop.chassis.wheel_rack-ClWRs6A0.glb                   20.35 kB
+dist/ui/assets/mach.magneto.line_b.ledge-CS_5MOcc.glb                 20.42 kB
+dist/ui/assets/mach.bg.shaft_hung.20ft-i3iCQlXu.glb                   20.97 kB
+dist/ui/assets/env.shop.pipe_hung.20ft-CKt17OnV.glb                   21.10 kB
+dist/ui/assets/mach.johnr.pendant_lamp-BbE_4hvI.glb                   21.53 kB
+dist/ui/assets/mat.env.concrete.normal-CsKUPJ4e.webp                  21.73 kB
+dist/ui/assets/env.bldg.johnR_fa.shell-88wYmjbW.glb                   22.14 kB
+dist/ui/assets/mat.env.belt_leather.orm-DjPEroHF.webp                 22.36 kB
+dist/ui/assets/prop.board.magnets16-Bh615ksM.glb                      22.63 kB
+dist/ui/assets/mach.shafting.pulley.d24-yvSGXOVD.glb                  22.76 kB
+dist/ui/assets/mat.env.paint_white.orm-D1VoXOKI.webp                  23.35 kB
+dist/ui/assets/part.model_t.tank-Dqimxumt.glb                         23.48 kB
+dist/ui/assets/tex.cloth.canvas.orm-BFKdil1K.webp                     23.58 kB
+dist/ui/assets/mat.mach.sheet_steel.orm-DZK2K4SP.webp                 23.71 kB
+dist/ui/assets/mach.shafting.pulley.d36-BeUJnQ05.glb                  23.89 kB
+dist/ui/assets/mat.env.enamel_dome.orm-B1BCS2Io.webp                  23.95 kB
+dist/ui/assets/mat.env.glass_wired.albedo-KaSMrOwi.webp               24.02 kB
+dist/ui/assets/tex.cloth.woven.orm-Cjb0ake4.webp                      24.74 kB
+dist/ui/assets/prop.truck.motor-Dmp6NVdn.glb                          24.87 kB
+dist/ui/assets/env.shop.tarpaulin_band-D6-9oBvu.glb                   25.13 kB
+dist/ui/assets/mat.mach.machined_steel.orm-Dl5UMEsw.webp              25.66 kB
+dist/ui/assets/prop.bg.wheel_spoked-CiTi2pA8.glb                      25.78 kB
+dist/ui/assets/prop.bg.bench_piston-x8JFUeNB.glb                      25.79 kB
+dist/ui/assets/prop.bg.bench_motor-BQMnYY8m.glb                       25.80 kB
+dist/ui/assets/mach.johnr.tank_platform_rail-B60hfUhE.glb             25.91 kB
+dist/ui/assets/env.johnR.sash.16x8_5_vent-CZRAs95p.glb                26.56 kB
+dist/ui/assets/mach.chassis.chain.segment-DVrerhXj.glb                27.00 kB
+dist/ui/assets/tex.macro.noise-B8WCVQwk.webp                          27.70 kB
+dist/ui/assets/mat.johnr.timber.normal-4gsa6fKY.webp                  28.68 kB
+dist/ui/assets/prop.bg.line_pipe_27-XHu3M14y.glb                      28.70 kB
+dist/ui/assets/prop.bg.pile_castings-BNiINtEy.glb                     28.78 kB
+dist/ui/assets/env.shop.lamp_pendant-BMbym7Qk.glb                     28.88 kB
+dist/ui/assets/mat.env.roofing.orm-DAYw2Pt2.webp                      29.05 kB
+dist/ui/assets/mach.chassis.hoist.trolley-DEQWAli6.glb                29.29 kB
+dist/ui/assets/mat.env.brick.orm-CqKkmAnw.webp                        29.69 kB
+dist/ui/assets/prop.tool.geared_driver-CS8bQwvz.glb                   29.88 kB
+dist/ui/assets/mach.bg.pipe_column-JUiAB6n4.glb                       31.10 kB
+dist/ui/assets/mat.mach.oiled_wood.albedo-D7GgADzJ.webp               31.84 kB
+dist/ui/assets/part.model_t.axle_front-B1830D_j.glb                   31.90 kB
+dist/ui/assets/background_se.late-DOK7-c9P.json                       32.08 kB
+dist/ui/assets/part.model_t.dash--dxKGJtM.glb                         32.96 kB
+dist/ui/assets/mat.mach.cast_iron_machined.albedo-HHaY6b5h.webp       33.24 kB
+dist/ui/assets/mach.magneto.chain.segment-Bu_kGRkx.glb                33.89 kB
+dist/ui/assets/mach.chassis.exhaust_hood-CqMKBn-N.glb                 34.19 kB
+dist/ui/assets/prop.tool.brace-B9mIcNgA.glb                           35.00 kB
+dist/ui/assets/mat.env.concrete.orm-dsWxUR1N.webp                     35.21 kB
+dist/ui/assets/env.johnR.bay.east_closed-Nop4gwXz.glb                 35.38 kB
+dist/ui/assets/prop.bg.wip.litter-Dh7RAs94.glb                        36.02 kB
+dist/ui/assets/prop.bg.wip.cylinder_block-aD5iGQhN.glb                36.44 kB
+dist/ui/assets/env.bldg.shop_se.shell-Cb7j9FIX.glb                    36.51 kB
+dist/ui/assets/prop.barrel.parts-Dj_C5z1s.glb                         36.56 kB
+dist/ui/assets/mach.chassis.rail_bay.l13-BUZuTapi.glb                 36.58 kB
+dist/ui/assets/mach.chassis.rail_bay.l2-C89TBe-P.glb                  36.73 kB
+dist/ui/assets/prop.truck.hand-pmqtB5dg.glb                           37.82 kB
+dist/ui/assets/prop.bg.wip.main_caps-Y7K2sAvv.glb                     38.70 kB
+dist/ui/assets/mach.bg.drill_press-DUkWvHba.glb                       38.74 kB
+dist/ui/assets/mat.mach.oiled_wood.orm-DUP2JNvc.webp                  39.42 kB
+dist/ui/assets/tex.cloth.woven.normal-BTMB-9Wf.webp                   39.68 kB
+dist/ui/assets/env.johnR.bay.east_door-958OZveC.glb                   40.25 kB
+dist/ui/assets/prop.bg.work_slide-DgeEOmb5.glb                        40.38 kB
+dist/ui/assets/part.chassis.springs-DaMaMjJP.glb                      40.83 kB
+dist/ui/assets/prop.bg.bench_flat-_sUGuti6.glb                        40.97 kB
+dist/ui/assets/prop.bg.wip.rod_parts-BpinGP0M.glb                     41.11 kB
+dist/ui/assets/env.johnR.bay.east-C6qbTcFi.glb                        41.16 kB
+dist/ui/assets/shop_se.floorLine_A.lm-C9uCHSyR.webp                   41.22 kB
+dist/ui/assets/mach.magneto.slide_a.end-BgIiCpP1.glb                  41.81 kB
+dist/ui/assets/shop_se.floorLine_B.lm-BFrQRq6g.webp                   42.05 kB
+dist/ui/assets/mach.bg.chain_elevator-pz716zet.glb                    42.72 kB
+dist/ui/assets/tex.cloth.canvas.normal-BihAf5F8.webp                  43.31 kB
+dist/ui/assets/mach.bg.duct_run-BuDWVDiU.glb                          43.62 kB
+dist/ui/assets/shop_se.floor.lm.low-BZUj_OKz.webp                     44.31 kB
+dist/ui/assets/mat.johnr.timber.orm-DhVaDfgX.webp                     45.55 kB
+dist/ui/assets/shop_se.shell.lm.low-DfRj7KCh.webp                     45.65 kB
+dist/ui/assets/mach.chassis.platform.deck-BcZwQFnD.glb                45.83 kB
+dist/ui/assets/mat.env.brick.normal-1CyDOYOU.webp                     46.02 kB
+dist/ui/assets/prop.bg.work_slide_sheet-DaDM4Ms7.glb                  46.04 kB
+dist/ui/assets/env.craneway.bay-Cz-oaaYn.glb                          46.08 kB
+dist/ui/assets/prop.line.pipe_bench_20ft-CVVg4Foo.glb                 46.71 kB
+dist/ui/assets/mat.env.wood_block.albedo-Cjpd9pS5.webp                46.76 kB
+dist/ui/assets/mach.bg.miller-BJNJFvHh.glb                            46.77 kB
+dist/ui/assets/mat.mach.oiled_wood.normal-Ypo0ahMg.webp               47.01 kB
+dist/ui/assets/mach.bg.pipe_lattice-Bh10Mo66.glb                      47.30 kB
+dist/ui/assets/mat.env.wood_plank.normal-D_7DF3sh.webp                47.32 kB
+dist/ui/assets/part.model_t.wheel_front-DsZ_E7m7.glb                  48.70 kB
+dist/ui/assets/prop.bg.wip.drill_jig-B1Sr7CuL.glb                     48.86 kB
+dist/ui/assets/part.model_t.axle_rear-BBhmEb4M.glb                    49.68 kB
+dist/ui/assets/prop.truck.platform--0gyDCdi.glb                       49.78 kB
+dist/ui/assets/part.model_t.wheel_rear-DVinz6H8.glb                   50.46 kB
+dist/ui/assets/mach.bg.lathe-BgrHCU8P.glb                             50.92 kB
+dist/ui/assets/mach.chassis.radiator_platform-BepPANYe.glb            51.64 kB
+dist/ui/assets/johnr_fa.probes-DL2sUzXy.bin                           52.80 kB
+dist/ui/assets/env.johnR.platforms_B-BMX5aFMX.glb                     52.83 kB
+dist/ui/assets/part.model_t.motor-CZF6DSU2.glb                        53.18 kB
+dist/ui/assets/env.shop.sawtooth_tile-DTkA-PJv.glb                    53.53 kB
+dist/ui/assets/tex.char.atlas.normal-dqEyFgoz.webp                    53.84 kB
+dist/ui/assets/mach.chassis.side_press-CkDuAVIS.glb                   54.35 kB
+dist/ui/assets/part.chassis_a.axles-D0Fxslvk.glb                      55.38 kB
+dist/ui/assets/prop.bg.tote_assemblies-DMeantwd.glb                   56.26 kB
+dist/ui/assets/prop.rack.magneto_finished-Bf0Cl-3R.glb                57.54 kB
+dist/ui/assets/mach.magneto.line_b.pipe_bay-DVWLUajv.glb              58.04 kB
+dist/ui/assets/part.flywheel.bare-C-_1-_Da.glb                        60.96 kB
+dist/ui/assets/mach.magneto.slide_a.bay-BficRMJU.glb                  62.31 kB
+dist/ui/assets/mach.chassis.side_track-Czdi4w-M.glb                   62.32 kB
+dist/ui/assets/mat.mach.cast_iron_machined.orm-Cv2qgB3m.webp          63.29 kB
+dist/ui/assets/mach.chassis.radiator_platform.narrow-By47x21-.glb     63.99 kB
+dist/ui/assets/prop.bg.wip.pr_stand-DTT25iZm.glb                      66.66 kB
+dist/ui/assets/mach.shafting.countershaft-CUTq7UBA.glb                67.87 kB
+dist/ui/assets/mat.env.wood_block.orm-qWeg6pkD.webp                   74.27 kB
+dist/ui/assets/prop.bg.wip.piston_rod_block-B7_8R968.glb              75.40 kB
+dist/ui/assets/mach.chassis.starter.l2-TYPCYNKR.glb                   76.08 kB
+dist/ui/assets/prop.bg.sort_shelves-DjYrsTUi.glb                      76.60 kB
+dist/ui/assets/prop.bg.wip.pr_pile-DFsVGA3n.glb                       78.54 kB
+dist/ui/assets/johnr_fa.floor_mask-CIcvq6ik.webp                      80.14 kB
+dist/ui/assets/part.flywheel.magnets04-CMwPVc1D.glb                   81.50 kB
+dist/ui/assets/mat.env.glass_window.albedo-Xbdzrf06.webp              81.55 kB
+dist/ui/assets/mach.bg.motor_test_block-BY5Bd_wl.glb                  81.65 kB
+dist/ui/assets/mach.chassis.idler.l2-gBwkt2U7.glb                     83.19 kB
+dist/ui/assets/mach.chassis.idler.l13-Cr0VuCsQ.glb                    83.29 kB
+dist/ui/assets/prop.bg.wip.piston_rod-2ghij4a_.glb                    85.64 kB
+dist/ui/assets/mach.chassis.drive.l2-CCkZNJ30.glb                     87.82 kB
+dist/ui/assets/mach.chassis.roller_frame.l13-DGQcrm_p.glb             89.41 kB
+dist/ui/assets/mach.chassis.roller_frame.l2-BPo8SWoB.glb              89.58 kB
+dist/ui/assets/mach.chassis.drive.l13-DyYgL4GO.glb                    89.99 kB
+dist/ui/assets/mach.chassis.starter.l13-C4mzyXkP.glb                  92.22 kB
+dist/ui/assets/mat.johnr.lining_white.orm-4nKrhj-Q.webp               92.74 kB
+dist/ui/assets/mat.env.steel_dark.orm-BhFDj885.webp                   93.60 kB
+dist/ui/assets/mat.mach.painted_pipe.orm-CHIauXb7.webp                93.86 kB
+dist/ui/assets/prop.bg.wip.rod_heap-C-WjFCvh.glb                      94.59 kB
+dist/ui/assets/part.flywheel.magnets08-BlLiiPxY.glb                   96.16 kB
+dist/ui/assets/mat.mach.cast_iron.normal-B7RA0BIv.webp                97.30 kB
+dist/ui/assets/part.chassis.axles-XOdJdeHG.glb                        97.45 kB
+dist/ui/assets/part.chassis_a.frame-OXr7M3UZ.glb                      98.00 kB
+dist/ui/assets/prop.bg.wip.piston_pin_out-DHQuPL3A.glb               106.07 kB
+dist/ui/assets/part.chassis.front_guards-Db3qUYL9.glb                106.57 kB
+dist/ui/assets/mat.env.wood_block.normal-DTLqo-ZL.webp               107.28 kB
+dist/ui/assets/mat.mach.cast_iron.orm-EXvlRoaA.webp                  107.33 kB
+dist/ui/assets/part.flywheel.boltsdown16-Du367wIx.glb                108.93 kB
+dist/ui/assets/part.flywheel.magnets12-DHe2dR_5.glb                  110.89 kB
+dist/ui/assets/prop.bg.rack_stock-BnA_haws.glb                       111.06 kB
+dist/ui/assets/part.flywheel.boltsdown12-CFC7sEEm.glb                114.93 kB
+dist/ui/assets/mach.magneto.line_b.tail-BlZj8wHD.glb                 115.21 kB
+dist/ui/assets/part.flywheel.boltsdown08-CA_hMHHL.glb                117.25 kB
+dist/ui/assets/part.flywheel.boltsdown04-C9o5zp_I.glb                119.56 kB
+dist/ui/assets/mach.magneto.line_b.drive-Ly3mZURN.glb                121.38 kB
+dist/ui/assets/part.flywheel.magnets16-CMQ5Dlft.glb                  121.85 kB
+dist/ui/assets/prop.bg.wip.rods-CQ8xaHwQ.glb                         122.33 kB
+dist/ui/assets/part.chassis.tank-CQQh3lpm.glb                        123.42 kB
+dist/ui/assets/worker-DRwabTmA.js                                    130.39 kB
+dist/ui/assets/part.flywheel.supports08-BZ1ROk9e.glb                 134.88 kB
+dist/ui/assets/tex.char.skin.packed-T5APiFm2.webp                    135.89 kB
+dist/ui/assets/shop_se.floor.lm-CtMSWALS.webp                        150.54 kB
+dist/ui/assets/prop.bin.trough.short-BzFtN8el.glb                    151.92 kB
+dist/ui/assets/part.chassis.motor-CIOCL3HW.glb                       152.32 kB
+dist/ui/assets/part.flywheel.supports16-BEHvRsHU.glb                 158.10 kB
+dist/ui/assets/shop_se.probes_line_A-B5hFsr2l.bin                    158.11 kB
+dist/ui/assets/shop_se.probes_line_B-O6Ps3AKW.bin                    158.11 kB
+dist/ui/assets/part.chassis.dash-CRpbdAv7.glb                        168.47 kB
+dist/ui/assets/part.flywheel.clamps04-BOSC6g92.glb                   170.70 kB
+dist/ui/assets/part.chassis.muffler-DJ7-n3WS.glb                     175.30 kB
+dist/ui/assets/part.chassis.pans-DSKnxs03.glb                        177.42 kB
+dist/ui/assets/part.flywheel.clamps08-C7ftjugy.glb                   182.39 kB
+dist/ui/assets/part.flywheel.clamps12-CKPav2bx.glb                   194.02 kB
+dist/ui/assets/part.flywheel.screwsdown16-DCs5VtB1.glb               198.53 kB
+dist/ui/assets/part.flywheel.screwsdown12-BOnRWQY2.glb               200.09 kB
+dist/ui/assets/part.flywheel.lockwired08-Cl29AYPK.glb                201.20 kB
+dist/ui/assets/part.flywheel.screwsdown08-Bq-gt5Qj.glb               201.97 kB
+dist/ui/assets/part.flywheel.screwsdown04-CS15Tbdm.glb               203.84 kB
+dist/ui/assets/part.flywheel.lockwired16-DGoO1X8u.glb                203.88 kB
+dist/ui/assets/part.flywheel.clamps16-Do223i92.glb                   205.66 kB
+dist/ui/assets/part.chassis_a.wheels-CArshsvH.glb                    216.28 kB
+dist/ui/assets/tex.char.face-CvJn1Idr.webp                           223.32 kB
+dist/ui/assets/mat.env.wood_plank.orm-D6XZjp7Y.webp                  256.76 kB
+dist/ui/assets/mat.env.wood_plank.albedo-Dfb6sFup.webp               257.03 kB
+dist/ui/assets/shop_se.floor_mask-C6naa0jK.webp                      281.17 kB
+dist/ui/assets/prop.bg.wip.piston_pins-CXXyxc-Z.glb                  281.74 kB
+dist/ui/assets/shop_se.bg.lm.low-AkBag5PU.webp                       282.67 kB
+dist/ui/assets/tex.char.skin.albedo-CVuJbR0E.webp                    287.62 kB
+dist/ui/assets/part.chassis.wheels-zzkg3AFz.glb                      295.49 kB
+dist/ui/assets/part.chassis.radiator-DXV8nOys.glb                    305.52 kB
+dist/ui/assets/part.chassis_a.components-DMVyoPSA.glb                305.60 kB
+dist/ui/assets/shop_se.floorRefl-BRhWoaxL.bin                        331.77 kB
+dist/ui/assets/prop.bin.trough-Dgod8x97.glb                          369.17 kB
+dist/ui/assets/prop.truck.stock_load-DU7lx26_.glb                    383.74 kB
+dist/ui/assets/johnr_fa.floor.lm-C_mw_hSQ.webp                       414.55 kB
+dist/ui/assets/prop.johnr.tank_stock-bt0MJ1Y9.glb                    464.03 kB
+dist/ui/assets/prop.bg.rack_flywheel-C9WXYiAo.glb                    490.05 kB
+dist/ui/assets/shop_se.inst.lm.low-BuGIy493.webp                     889.57 kB
+dist/ui/assets/johnr_fa.shell.lm-D1tDCJB6.webp                     1,433.87 kB
+dist/ui/assets/shop_se.shell.lm-3vCrOWGs.webp                      1,565.37 kB
+dist/ui/assets/johnr_fa.inst.lm-CR4eA0Pt.webp                      1,595.03 kB
+dist/ui/assets/char.worker.b2.bones-CiTUEH9F.hpz                   1,885.22 kB
+dist/ui/assets/char.worker.b4.bones-RRQk57SD.hpz                   1,891.86 kB
+dist/ui/assets/char.worker.b1.bones-Xn8qATPe.hpz                   1,927.37 kB
+dist/ui/assets/char.worker.b5.bones-Bz2t36oI.hpz                   1,941.63 kB
+dist/ui/assets/char.worker.b3.bones-D8eoY1k-.hpz                   1,947.83 kB
+dist/ui/assets/char.worker.b2-CsQ-OZJ7.glb                         2,435.78 kB
+dist/ui/assets/char.worker.b4-DFIycfy5.glb                         2,479.14 kB
+dist/ui/assets/char.worker.b1-nP4ph2GX.glb                         2,486.18 kB
+dist/ui/assets/char.worker.b3-gu4g1uun.glb                         2,502.14 kB
+dist/ui/assets/char.worker.b5-DYPL_XDZ.glb                         2,515.92 kB
+dist/ui/assets/shop_se.bg.lm-C4AXujnd.webp                         2,528.19 kB
+dist/ui/assets/shop_se.inst.lm-BbOKh6mt.webp                       7,775.58 kB
+dist/ui/assets/index-B2Xwh8KN.css                                     11.68 kB
+dist/ui/assets/index-BDM2Plt4.js                                   4,960.07 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 2000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 15.89s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 15.7s of the 15.9s build (99%).
+
+  total  %build  calls   avg    max  callback
+  15.7s     99%      2  7.9s  15.7s  plugin vite:worker-import-meta-url · transform
+  15.6s     98%    510  31ms   3.2s  plugin hp-bones-pack · load
+      -       -    315     -      -  plugin vite:asset · load
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+Some callbacks overlapped, so the rows add up to more than 15.7s.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+

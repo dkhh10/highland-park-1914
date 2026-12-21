@@ -56,9 +56,9 @@ export function withFlare(E: number, blurredSource: number, p: Photo1914Params =
  * frame (reproductionBlur: the page's entry, else the medium's), applied to the printed display
  * value after the grain and before the print stage.
  */
-export function reproSigmaPx(W: number, medium: keyof Photo1914Params['reproductionBlur']['byMedium'], p: Photo1914Params = PHOTO1914, page: string | null = null): number {
-  const byPage = p.reproductionBlur.byPage as Record<string, { sigma_w: number }>;
-  return (page && byPage[page] ? byPage[page].sigma_w : p.reproductionBlur.byMedium[medium].sigma_w) * W;
+export function reproSigmaPx(W: number, medium: keyof Photo1914Params['reproductionBlur']['byMedium'], p: Photo1914Params = PHOTO1914, frameW_px: number | null = null): number {
+  const e = p.reproductionBlur.byMedium[medium] as { sigma_w: number; sigma_pagePx?: number };
+  return (e.sigma_pagePx !== undefined && frameW_px && frameW_px > 0 ? e.sigma_pagePx / frameW_px : e.sigma_w) * W;
 }
 
 /** Exposed value of the negative's threshold (H and D inertia point): midIn / sqrt(straight-line ratio). */

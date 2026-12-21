@@ -2852,7 +2852,7 @@ export class Lighting {
     if (this.debugBakedOnly) s = 0;
     else if (o.matched) s = FLASH.perCamera[o.matched] ?? FLASH.defaultStrength;
     else if (o.photo && this.photoFlash) s = o.view ? FLASH.perCamera[o.view] ?? FLASH.photoModeStrength : FLASH.photoModeStrength;
-    // Diagnosis (World.diag flashCharge, tools/flash_fit.ts): an absolute charge, so a camera whose strength is 0 can be scanned.
+    // Diagnosis (World.diag flashCharge, archived archive/plate_fits/tools/flash_fit.ts, D223): an absolute charge, so a camera whose strength is 0 can be scanned.
     if (o.matched && !this.debugBakedOnly && this.diagFlash.charge != null) s = this.diagFlash.charge;
     const pan = FLASH.pan;
     // diag cutoff: null = shop_se.json, negative = no cutoff (plain point source)

@@ -107,13 +107,16 @@ describe("overcast sky through diffusing glass (lit/sky.ts)", () => {
 describe("per-photograph print stage (light pass 8; exposure keys withdrawn in light pass 15)", () => {
   const cams = ["R002", "R003", "R004", "R108", "R110", "R111", "R112"];
   const cam = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../cameras/${id}.json`, import.meta.url)), "utf8"));
-  it("a matched camera gets its page's black and no exposure key; a free camera the medium's", () => {
+  it("a matched camera gets its medium's white and black (one pair per medium, light cleanse 50) and no exposure key; a free camera the default medium's", () => {
+    const h = params.printStage.media.halftonePage;
     for (const id of cams) {
       const e = photoPrintFor(id, cam(id).photoFile);
       expect(e).not.toHaveProperty("key");
       expect(e.medium).toBe("halftonePage");
+      expect(e.white, id).toBe(h.paperWhite);
+      expect(e.black, id).toBe(h.paperBlack);
     }
-    expect(photoPrintFor("R111", cam("R111").photoFile).black).toBe(0.016);
+    expect(params.printStage).not.toHaveProperty("paperBlackByPage");
     const free = photoPrintFor(null, null);
     expect(free.black).toBe(params.printStage.media.photographicPrint.paperBlack);
   });

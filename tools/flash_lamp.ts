@@ -6,7 +6,7 @@
 //   npx tsx tools/flash_lamp.ts --write    also writes world/lighting/flash_lamp.json perCamera (flash plates)
 //   npx tsx tools/flash_lamp.ts --check    exit 1 if perCamera differs from the runtime by more than 1 mm
 //
-// Plates: matched camera, 1914 photo mode, seed 1, t 1800 s, tier high (as tools/flash_fit.ts). The
+// Plates: matched camera, 1914 photo mode, seed 1, t 1800 s, tier high (as the archived archive/plate_fits/tools/flash_fit.ts). The
 // two daylight plates (R001, R004: no flash) are measured with the diagnosis charge override so the
 // lamp is placed; their renders have no flash. Waypoints: world/cameras/tour.json pose, photo mode,
 // the visitor's flash toggle on (off by default, so their renders have no flash either).

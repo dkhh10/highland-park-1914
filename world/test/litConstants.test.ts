@@ -59,6 +59,24 @@ describe("litConstants equal the data", () => {
     expect(f.photoModeOn).toBe((L.flash.photoMode?.default ?? "off") === "on");
     expect(f.offset_m).toEqual(L.flash.offset_m);
   });
+  it("flash dose rule (light pass 49, D220): k = T_day / (9 t_open) and charge = k x the 4.225 m median subject distance squared", () => {
+    const r = L.flash.rule as { charge: number; dose_k_perM2: number; dose_src49?: { range_k_perM2: [number, number] } };
+    // S320 p.231 (Bennett: workshops with skylights 10-20 s at f/16, 200 H and D, best light) converted
+    // to the dose chain: f/11 (11/16)^2, plate 146 H and D (34 / inertia 0.2324), season and overcast x 2.83
+    const tDay = 15 * (11 / 16) ** 2 * (200 / (34 / 0.2324)) * 2.83;
+    expect(tDay).toBeGreaterThan(25);
+    expect(tDay).toBeLessThan(29);
+    const tOpen = 1; // open flash, charge_src
+    expect(r.dose_k_perM2).toBeCloseTo(Math.round(tDay / (9 * tOpen)), 1);
+    // light_pass.py reads rule.charge: it must equal the runtime's k d^2 at the median subject distance
+    expect(r.charge).toBeCloseTo(r.dose_k_perM2 * 4.225 ** 2, 1);
+    // the flash at the main subject over eDay is 9 k (lit.ts setFlash), i.e. T_day / t_open
+    expect(9 * r.dose_k_perM2).toBeCloseTo(27, 0);
+    if (r.dose_src49) {
+      expect(r.dose_k_perM2).toBeGreaterThanOrEqual(r.dose_src49.range_k_perM2[0]);
+      expect(r.dose_k_perM2).toBeLessThanOrEqual(r.dose_src49.range_k_perM2[1]);
+    }
+  });
   it("line AO rect and transform from lightmap.json lineAO", () => {
     const la = lineAOConstants()!;
     const p = LM.lineAO.planar;
@@ -151,7 +169,11 @@ describe("lit.ts and photo1914.ts hold no literal copies", () => {
     ["macro large amplitude", LIB.grimeModel.macro.large.amplitude],
     ["colour key", P.colourPreview.keyValue],
   ];
-  for (const [name, v] of pinned)
+  // Light cleanse 50: a pinned value that is itself one of the generic numbers (0.25, 0.5, 0.85)
+  // cannot be told from unrelated maths by a literal search; it is pinned through its use site
+  // (macroConstants() in litConstants.ts) like the others named above.
+  const GENERIC = new Set([0.25, 0.5, 0.85]);
+  for (const [name, v] of pinned.filter(([, x]) => !GENERIC.has(x)))
     it(`no literal ${name} (${v})`, () => {
       const re = new RegExp(`(?<![\\w.])${String(v).replace(".", "\\.")}(?![\\d])`);
       expect(re.test(lit), "lit.ts").toBe(false);
