@@ -1,0 +1,219 @@
+photo	dept	date	man	head	upper	sleeves	apron	support	trousers	face	age	note
+L136a	sub	B	1	X	Ds	d	0	?	D	c	y	dark jersey-like shirt
+L136a	sub	B	2	X	Ls	d	0	br	D	c	y	dark glove on hand
+L136a	sub	B	3	X	J	d	?	?	?	c	o	spectacles
+L136a	sub	B	4	C	J	d	?	?	?	c	y	
+L141	sub	B	1	X	Ls	r	AL	?	D	c	o	grey hair, spectacles; apron strings
+L141	sub	B	2	?	Ls	?	?	?	?	?	?	
+L141	sub	B	3	F	J	d	?	?	?	?	a	
+L141	sub	B	4	C	Ms	r	AL	?	D	?	?	
+L141	sub	B	5	C	J	?	?	?	?	?	?	
+L141	sub	B	6	C	J	d	?	?	?	?	?	
+L141	sub	B	7	X	J	d	AM	?	?	c	o	grey hair
+L141	sub	B	8	X	J	?	?	?	?	c	y	
+L142	sub	B	1	X	W	r	0	?	D	c	a	rag hanging
+L142	sub	B	2	F	?	?	?	?	?	m	a	
+L142	sub	B	3	?	J	?	?	?	?	m	?	
+L143b	sub	B	1	C	Ds	r	0	?	D	c	y	wrist strap
+L143b	sub	B	2	X	Sw	d	0	be	D	c	y	belt visible
+L143b	sub	B	3	C	Ds	?	?	br	?	c	y	light braces on dark shirt
+L143b	sub	B	4	C	?	?	?	?	?	?	?	
+L143b	sub	B	5	C	Sw	d	0	?	D	?	?	back view, knit sweater
+L143b	sub	B	6	C	J	d	?	?	?	?	a	stiff peaked cap
+L144	sub	B	1	F	Ls	d	0	?	D	c	a	
+L144	sub	B	2	F	W	?	?	?	?	m	a	
+L144	sub	B	3	C	Ls	?	?	?	?	?	?	
+L144	sub	B	4	F	J	d	0	?	D	m	o	
+L308a	mag	postB	1	X	Ls	r	AD	?	?	c	a	dark bib apron, spectacles
+L145a	sub	B	1	X	Ls	r	AD	?	D	c	y	dark bib to the floor: long dark bib apron or dark bib overalls
+L145a	sub	B	2	C	W	r	0	?	D	c	y	
+L145a	sub	B	3	C	J	d	AL	?	?	?	a	
+L145a	sub	B	4	X	J	d	?	?	?	?	?	mid-tone (tweed?) jacket, back
+L145b	sub	B	1	?	Ls	r	0	?	D	?	?	
+L145b	sub	B	2	C	J	d	AW?	?	D	?	?	cloth to face; light patch below jacket
+L145b	sub	B	3	C	J	?	?	?	?	m	a	
+L145b	sub	B	4	C	?	?	?	?	?	?	?	
+L145b	sub	B	5	C	LC	d	?	?	?	?	?	light long coat or duster
+L145b	sub	B	6	C	W	d	0	?	D	c	y	
+L146	sub	B	1	X	Ls	?	?	br	?	?	?	
+L146	sub	B	2	X	Ls	d	0	?	D	c	?	
+L146	sub	B	3	X	Ds	?	?	?	?	m	a	
+L146	sub	B	4	X	W	?	?	?	?	m	a	tie
+L146	sub	B	5	C	Ls	d	?	?	?	c	a	
+L148b	sub	B	1	C	Ds	d	0	ovstrap	L	c	o	PALE bib overalls over dark shirt, soiled
+L148b	sub	B	2	C	Ls	d	0	ovstrap	S	c	?	HICKORY-STRIPE bib overalls, light shirt
+L148b	sub	B	3	?	?	?	?	?	?	?	?	
+L148b	sub	B	4	?	Ls	?	?	br	?	?	?	back, braces X
+L148b	sub	B	5	X	Ls	?	?	?	?	c	a	
+L148b	sub	B	6	C	J	?	?	?	?	?	?	
+L148b	sub	B	7	X	J	?	?	?	?	?	?	
+L148a	sub	B	1	X	Ls	d	0	?	D	c	y	
+L148a	sub	B	2	?	J	?	AD?	?	?	?	?	
+L148a	sub	B	3	C	J	d	AD	?	?	?	a	long dark garment to the floor
+L148a	sub	B	4	C	J	?	?	?	?	m	a	
+L148a	sub	B	5	X	Sw	d	0	?	D	c	a	spectacles
+L148a	sub	B	6	?	Ls	?	?	?	?	?	?	
+L148a	sub	B	7	X	Ls	?	?	?	?	?	?	
+L147	sub	B	1	X	J	d	?	br	?	c	y	
+L147	sub	B	2	C	Ds	d	AD	?	?	c	a	bib apron
+L147	sub	B	3	C	Ds	d	AD	?	?	c	y	bib apron, mid-dark
+L147	sub	B	4	X	Ds	?	AD	?	?	?	?	back
+L147	sub	B	5	?	Ls	?	?	?	?	?	?	
+L147	sub	B	6	?	J	?	?	?	?	?	?	
+L147	sub	B	7	X	?	?	?	?	?	?	?	
+L134	bench	B	1	F	J	d	?	?	?	m	o	spectacles
+L134	bench	B	2	F	W	d	?	?	?	m	o	spectacles, tie
+L134	bench	B	3	C	Ms	d	0	?	D	?	?	PALE cap; back view
+L134	bench	B	4	X	J	d	0	?	D	?	?	back
+L134	bench	B	5	X	Ls	?	?	br	?	?	?	far right
+L143a	bench	B	1	X	Sw	d	0	?	D	c	y	mid-grey knit jersey, teen
+L143a	bench	B	2	C	J	d	?	?	?	c	o	baggy tweed cap
+L143a	bench	B	3	?	J	?	?	?	?	?	?	
+L143a	bench	B	4	X	Ls	?	?	?	?	?	?	
+L214a	sub	B?	1	X	Ls	d	0	be?	D	c	a	white shirt and tie, foreman look; shoes visible
+L214a	sub	B?	2	K?	Ds	r	0	?	M	c	a	close dark cap pulled down (knit or skullcap); pale soiled trousers; laced boots
+L214a	sub	B?	3	X	Ds	d	AL	?	D	?	o	full-length canvas apron, strings; boots
+L214a	sub	B?	4	X	Ls	r	0	?	D	c	y	
+L214a	sub	B?	5	X	J	d	0	?	?	c	y	scarf at neck
+L214a	sub	B?	6	X	Ls	?	?	?	?	?	?	background
+L214a	sub	B?	7	X	Ls	?	?	?	?	?	?	background
+L214a	sub	B?	8	X	Ls	?	?	?	?	?	?	background
+L214a	sub	B?	9	X	J	?	?	?	?	?	?	background
+L214a	sub	B?	10	X	Ls	?	?	?	?	?	?	background
+L215a	bench	B?	1	C	LC	d	0	?	?	c	y	light chore coat or work jacket
+L215a	bench	B?	2	C	J	d	?	?	?	c	a	tweed jacket
+L028c	sub	B	1	F?	W	d	0	?	?	c	a	crushed soft hat (caps count: cap)
+L028c	sub	B	2	X	Ls	d	0	br	?	c	y	
+L028c	sub	B	3	C	LC	d	0	?	?	m	a	light-mid jacket
+L028c	sub	B	4	F?	J	?	?	?	?	?	?	
+L028c	sub	B	5	C	?	?	?	?	?	?	?	
+L164a	chassis	B	1	C	Ms	d	AL	?	M	?	?	apron strings crossing back
+L164a	chassis	B	2	F	Ms	d	AL	?	?	c	a	
+L164a	chassis	B	3	X	W	?	?	?	?	c	y	
+L164a	chassis	B	4	C	?	?	?	?	?	?	?	
+L164a	chassis	B	5	X	J	?	?	?	?	?	?	
+L164a	chassis	B	6	?	Ls	?	?	?	?	?	?	
+L164b	chassis	B	1	C	Ls	d	AL	?	D	c	a	boots
+L164b	chassis	B	2	F	Ms	d	0	?	D	?	?	spectacles
+L164b	chassis	B	3	F	J	?	?	?	?	?	a	
+L165	chassis	B	1	?	Ms	d	?	?	?	?	?	
+L165	chassis	B	2	C	Ds	?	?	br	?	?	?	light straps crossing back
+L165	chassis	B	3	X	Ls	d	0	?	D	?	y	
+L165	chassis	B	4	C	Ms	?	?	?	?	?	?	
+L165	chassis	B	5	C	Ms	d	0	ovstrap	M	?	?	bib overall straps, mid-light overalls
+L165	chassis	B	6	?	J	?	?	?	?	?	?	group
+L165	chassis	B	7	?	J	?	?	?	?	?	?	group
+L167	chassis	B	1	C	Ov	d	0	ovstrap	L	?	?	pale overall suit (jumper and overalls), soiled legs; boots
+L167	chassis	B	2	C	Ov	d	0	ovstrap	L	?	?	pale overall suit, soiled
+L169b	chassis	B	1	C	J	?	?	?	?	?	?	
+L169b	chassis	B	2	C	Ms	d	?	?	?	?	?	
+L169b	chassis	B	3	X	Ls	?	?	br	?	?	?	
+L169b	chassis	B	4	?	J	?	?	?	?	?	?	
+L169b	chassis	B	5	C	?	?	?	?	?	?	?	
+L169b	chassis	B	6	X	W	d	0	?	?	c	y	
+L171b	chassis	B	1	C	Ds	d	0	?	M	c	a	
+L171b	chassis	B	2	F	Ms	d	0	ovstrap	?	?	?	seated on chassis
+L171b	chassis	B	3	X	Ls	?	?	?	?	?	?	
+L171b	chassis	B	4	X	Ls	d	0	ovstrap	D	c	y	dark bib overalls
+L171b	chassis	B	5	X	Ls	r	0	br	D	?	?	
+L171b	chassis	B	6	X	Ls	?	?	?	?	?	?	
+L170	chassis	B	1	X	Ds	?	0	?	?	?	?	in pit
+L170	chassis	B	2	C	J	d	?	?	D	?	?	back view, dark
+L170	chassis	B	3	X	Ls	?	?	?	?	?	y	
+L168	chassis	B	1	?	Ms	d	?	?	?	?	?	
+L168	chassis	B	2	C	Ds	?	?	?	?	?	?	
+L168	chassis	B	3	?	Ms	?	?	?	?	?	?	
+L176b	chassis	B	1	C	J	d	AL	?	?	?	?	long light-mid apron under jacket
+L176b	chassis	B	2	C	W	d	0	?	M	?	?	pale cap
+L026	machine	A/B	1	C	J	d	AD	?	?	m	a	dark full-length apron over buttoned work jacket, soiled
+L027	machine	B	1	X	W	r	0	?	D	c	y	waistcoat over light shirt
+L027	machine	B	2	X	J	?	?	?	?	?	?	
+L027	machine	B	3	X	W	?	?	?	?	?	?	waistcoat over light shirt
+L048	machine	B	1	C	Ps	r	0	be	D	c	y	small-check patterned shirt, teen
+L048	machine	B	2	C	Ps	r	0	?	D	c	y	small-check patterned shirt
+L048	machine	B	3	F?	J	?	?	?	?	?	o	
+L062	machine	B?	1	C	J	d	0	br?	D	?	?	
+L062	machine	B?	2	C	W	d	0	?	D	?	a	waistcoat over light shirt
+L062	machine	B?	3	C	Ls	?	?	?	?	?	?	
+L062	machine	B?	4	C	W	?	?	?	?	?	?	
+L062	machine	B?	5	C	J	?	?	?	?	?	a	
+L112	machine	B?	1	C	Ds	r	AL	?	?	m	a	long canvas bib apron, heavily stained; neckerchief
+L112	machine	B?	2	X	J	?	?	?	?	c	y	
+L112	machine	B?	3	C	Ls	?	?	?	?	?	a	neckerchief
+L149	machine	B?	1	C	LC	d	0	?	D	c	y	light canvas chore jacket, heavily soiled
+L149	machine	B?	2	C	Ov	d	0	ovstrap	S	c	o	hickory-stripe overall suit, badge, spectacles
+L149	machine	B?	3	X	?	?	?	?	?	?	?	
+L149	machine	B?	4	C	?	?	?	?	?	?	?	
+L223	machine	B?	1	X	J	?	?	?	?	?	?	spectacles
+L223	machine	B?	2	C	W	d	0	?	D	c	a	tweed cap
+L223	machine	B?	3	C	J	d	0	?	D	c	y	tweed cap
+L223	machine	B?	4	C	Ds	d	0	be	D	c	y	
+L223	machine	B?	5	C	J	?	?	?	?	?	?	
+L223	machine	B?	6	C	Ls	?	?	?	?	?	?	
+L296	machine	postB	1	F	J	?	?	?	?	c	y	
+L296	machine	postB	2	X	W	r	0	?	D	c	y	tweed waistcoat over light shirt
+L296	machine	postB	3	X	Ds	?	AL	?	?	m	a	light bib apron
+L296	machine	postB	4	?	J	?	?	?	?	?	o	collar and tie, foreman look
+L296	machine	postB	5	X	J	?	?	?	?	?	?	
+L296	machine	postB	6	X	Ms	d	AL	?	?	c	?	
+L281a	machine	B?	1	C	Ds	?	AL	?	?	?	a	full-length canvas apron
+L281a	machine	B?	2	?	Ls	?	?	?	?	?	?	
+L281a	machine	B?	3	C	J	?	?	?	?	?	?	
+L281a	machine	B?	4	C	J	?	?	?	?	?	?	
+L281a	machine	B?	5	X	LC	?	?	?	?	?	?	light-mid jacket
+L281b	machine	B?	1	C	J	d	AL	?	?	?	a	light bib apron over dark jacket
+L281b	machine	B?	2	C	J	?	?	?	?	?	?	
+L281b	machine	B?	3	C	J	?	?	?	?	?	?	
+L281b	machine	B?	4	X	W	?	?	?	?	?	?	
+L108	machine	B?	1	X	J	d	AD	?	?	c	a	brazing: dark full apron, leather gloves
+L108	machine	B?	2	X	Ls	?	?	?	?	?	?	light sleeveless top or undershirt
+L045	machine	B?	1	C	J	d	0	?	D	?	?	
+L045	machine	B?	2	C	J	d	?	?	?	?	?	
+L059	machine	B?	1	C	J	?	?	?	?	?	?	small
+L061	machine	B?	1	X	J	?	?	?	?	?	?	
+L061	machine	B?	2	C	Ls	d	0	be	D	?	?	belt visible, back view
+L061	machine	B?	3	C	J	?	?	?	?	?	?	
+L061	machine	B?	4	C	J	?	?	?	?	?	?	
+L101b	machine	B?	1	C	J	d	AD	?	?	m	a	long dark work coat or apron, soiled; probably same man as L026
+L102	machine	B?	1	C	J	d	AL	?	?	c	y	light bib apron over dark sleeves
+L110	machine	B?	1	?	Ls	?	?	?	?	?	?	
+L110	machine	B?	2	C	Ms	d	AD?	?	?	?	?	goggles
+L114	machine	B?	1	C	J	d	0	?	?	c	y	baggy full-crown cap, heavy dark coat
+L115	machine	B?	1	C	Ds	d	0	be?	D	c	y	
+L180	chassis	B?	1	C	Ls	d	0	?	D	c	y	body line; oily trousers
+L180	chassis	B?	2	?	W	?	0	?	D	m?	?	
+L180	chassis	B?	3	X	Ls	?	0	br?	?	?	?	
+L180	chassis	B?	4	C	W	d	0	?	D	?	?	back view
+L180	chassis	B?	5	?	Ls	?	?	?	?	?	?	bg
+L180	chassis	B?	6	?	Ls	?	?	?	?	?	?	bg
+L212	machine	B?	1	X	Ls	d	0	be	D	c	y	bow tie, belt; posed
+L284	machine	B?	1	X	W	d	0	?	?	c	a	tie; posed group outdoors (die shop)
+L284	machine	B?	2	X	Ls	d	0	?	?	c	a	tie; posed
+L284	machine	B?	3	X	Ls	d	AL	?	?	c	y	tie; posed
+L284	machine	B?	4	X	Ls	d	AL	br	?	m	a	bib apron; posed
+L284	machine	B?	5	X	Ls	d	0	br?	?	c	y	bow tie; posed
+L300	machine	postB	1	X	W	r	AL	?	?	c	o	flywheel finishing line; grey hair
+L300	machine	postB	2	C	J	d	0	?	D	c	a	
+L300	machine	postB	3	C	Ls	?	?	?	?	?	?	
+L298	machine	postB	1	F	W	d	0	?	?	m	a	pale waistcoat or light shirt
+L298	machine	postB	2	X	Ls	r	0	be?	D	c	y	
+L298	machine	postB	3	X	Ls	?	AL?	?	?	?	?	back view
+L298	machine	postB	4	C	Ls	?	?	?	?	?	?	tie
+L298	machine	postB	5	C	J	?	?	?	?	?	?	
+L298	machine	postB	6	X	Ls	?	?	?	?	?	?	
+L174b	chassis	B	1	C	W	?	?	?	?	?	y	outdoors, John R track
+L211b	machine	B?	1	O	LC	d	0	?	?	c	o	straw boater, light duster coat; inspector?
+R018	chassis	A/B	1	C	J	d	0	?	?	?	?	LoC 197 run-off test; sack coat
+R018	chassis	A/B	2	K	J	d	0	?	?	?	?	knitted watch cap
+R018	chassis	A/B	3	C	J	?	?	?	?	?	?	
+R023	chassis	B	1	C	W	d	0	?	D	c	a	pale cap; white shirt, sleeves down
+R023	chassis	B	2	C	Sw	d	0	?	?	c	y	dark knit sweater
+R023	chassis	B	3	C	Ls	r	0	?	D	?	y	pale cap, on chute
+R023	chassis	B	4	X	Ls	?	0	br?	?	?	y	on chute
+R023	chassis	B	5	X	Ls	?	?	?	?	?	?	platform
+R023	chassis	B	6	C	W	?	?	?	?	?	?	platform
+R023	chassis	B	7	C	Ls	?	?	?	?	?	?	platform
+R023	chassis	B	8	C	J	?	?	?	?	?	?	platform, standing
+R023	chassis	B	9	F	Ls	d	0	ovstrap	S	?	a	soft felt hat; striped bib overalls; boots
+R023	chassis	B	10	C	J	?	?	?	?	?	?	in shadow
+R023	chassis	B	11	B	J	?	0	?	D	m?	o	bowler, dark suit: foreman
