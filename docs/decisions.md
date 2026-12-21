@@ -9763,3 +9763,20 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 4. The season factor (2–4) is flagged: by S384 it fits a January forenoon but is high for April or September midday. The dates of States A and B are September 1913 and April 1914, so this needs a look with the lighting agent.
 
 **Housekeeping.** S384 is now Kimball and Hand 1922 on main. crowd-r39's ledger text that mentions a withdrawn S384 must be reworded at its next main merge.
+
+## D236: exposure regime per plate read; C2 resolved; the season in the daylight exposure rule follows each plate's date (2026-12-21)
+
+**Source.** docs/research/exposure_regime_per_plate.md (hist-exposure). G facts only: whether detail registered, motion, shadow direction, dates. No tones were read.
+
+**Findings.**
+- **C2 resolved.** R002, R003, R108, R110, R111 and R112 are open flash as the main light. None shows flash fill during a long daylight exposure. R001 is a daylight time exposure with the men holding still; R004 is daylight, with flash fill not excluded. D220's regime stands.
+- **C1 stays open.** No plate carries an exposure clock (the R001 wheel was at rest; no belt lacing resolves). Both Bennett's table and "a second or two" fit R001. No line-shaft rpm is sourced anywhere in the project.
+- **Dates.** The six State B plates date to March–June 1914, R001 to spring 1913, and R108 to a cold month between May 1913 and February 1914. No matched plate dates to September 1913. Hour and sky cannot be read from any plate.
+
+**Rulings.**
+1. **Season factor per plate.** The daylight exposure rule assumes a January forenoon for every plate (factor about 4 on Bennett's June-midday table). A plate's date is a fact of the photographed moment (G). The factor is therefore computed per plate from its date range with S384's overcast table at 10:00, hour unknown, and marked `estimate` with its range. For the March–June plates this gives a factor near 1.4–2.2, so a shorter daylight time and a smaller flash-to-daylight ratio. R108 keeps a cold-month factor. This is a runtime change to the flash rule only, not a bake input. The lighting agent implements it on its own branch after the re-bake merges, with plates, D137 pairs and a blind round (it will be visible).
+   - Open caveat, recorded with the value: this assumes Bennett's "best light" means an overcast June midday. If a source shows it means clear sky, the factor is redone.
+2. **R002 wording.** `perCamera.R002.regime` is corrected to say it shows a time component, as R003 does. Text only.
+3. **Shutter time.** t_open = 1 s stays, on period practice (S367 p.132). The plates bound it only from below.
+4. **Posed stillness (D153's open cause).** R001's men held still for the camera. The withdrawn time exposure ghosted 7 of 8 men because our men kept working. Modelling a "hold still" pose for daylight time-exposure views is a legitimate G-based option; it is queued behind crowd r39, not started.
+5. **For the historian's backlog:** line-shaft rpm (unsourced), who made the plates, and the unread Spooner & Wells collection.
