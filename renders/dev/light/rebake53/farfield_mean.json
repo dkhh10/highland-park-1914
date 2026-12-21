@@ -1,0 +1,32 @@
+{
+ "R002_B": {
+  "main": 29.72,
+  "farShare": 32.4,
+  "branch": 30.05
+ },
+ "R003_B": {
+  "main": 29.02,
+  "farShare": 42.2,
+  "branch": 34.29
+ },
+ "R108_A": {
+  "main": 32.03,
+  "farShare": 46.7,
+  "branch": 32.58
+ },
+ "R110_B": {
+  "main": 18.29,
+  "farShare": 26,
+  "branch": 19.63
+ },
+ "R111_B": {
+  "main": 25.83,
+  "farShare": 33.2,
+  "branch": 26.41
+ },
+ "R112_B": {
+  "main": 29.27,
+  "farShare": 42.3,
+  "branch": 29.77
+ }
+}
