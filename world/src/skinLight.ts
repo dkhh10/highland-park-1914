@@ -3,7 +3,7 @@
 // ch. 16: diffuse = max(0, (N.L + w) / (1 + w))). Light scattered under the skin reaches past the geometric
 // terminator, so the lit-to-shadow edge on a face is soft, not the hard line of a Lambert surface.
 //
-// SKIN_WRAP is an `estimate` (sources.md crowd-r39.skinWrap; S382, S383): Green gives the form, not a value for skin; 0.25 is
+// SKIN_WRAP is an `estimate` (sources.md crowd-r39.skinWrap; S383, S384): Green gives the form, not a value for skin; 0.25 is
 // chosen so the extra light past the terminator stays within N.L > -0.25 (about 14 deg of wrap), the order of the
 // terminator softening of pre-integrated skin shading at face curvature (Penner and Borshukov 2011, "Pre-Integrated
 // Skin Shading", GPU Pro 2). Not from any matched plate. Scalar (no hue shift, D227 tone rules stand).

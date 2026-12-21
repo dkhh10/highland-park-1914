@@ -2881,16 +2881,16 @@ Two new source ids (graphics references, not period sources). Every other value 
 Ids used in code comments: `crowd-r39.<name>`. No scored plate (R001-R004, R108, R110-R112) gave any value here: the
 critics' notes on them named the faults only (D217 r2, D235 ruling 2).
 
-- **S382 Green, S., "Real-Time Approximations to Subsurface Scattering," in R. Fernando (ed.), GPU Gems (Addison-Wesley,
+- **S383 Green, S., "Real-Time Approximations to Subsurface Scattering," in R. Fernando (ed.), GPU Gems (Addison-Wesley,
   2004), ch. 16.** The wrap-lighting form of a diffuse term for translucent materials such as skin:
   diffuse = max(0, (N.L + w) / (1 + w)), w in 0..1. Gives the form, not a value for skin. Cited from the published
   chapter; not re-opened in this session. Confidence for the form: high.
-- **S383 Penner, E. and Borshukov, G., "Pre-Integrated Skin Shading," in W. Engel (ed.), GPU Pro 2 (A K Peters, 2011).**
+- **S384 Penner, E. and Borshukov, G., "Pre-Integrated Skin Shading," in W. Engel (ed.), GPU Pro 2 (A K Peters, 2011).**
   Scattering in skin carries light past the geometric terminator, more on small radii of curvature; used here only for
   the order of the softening at face scale. Cited from the published chapter; not re-opened in this session. Confidence
   for that use: low.
-- **crowd-r39.skinWrap = 0.25** (`world/src/skinLight.ts` `SKIN_WRAP`, near crowd material, skin only): S382 form,
-  value `estimate`: light reaches N.L = -0.25 (about 14 deg past the terminator), the order of S383's softening at face
+- **crowd-r39.skinWrap = 0.25** (`world/src/skinLight.ts` `SKIN_WRAP`, near crowd material, skin only): S383 form,
+  value `estimate`: light reaches N.L = -0.25 (about 14 deg past the terminator), the order of S384's softening at face
   curvature. Scalar, so no hue shift (D227). Confidence low. Diagnosis basis: the near skin material had no subsurface
   term (crowd r39 item 6).
 - **crowd-r39.skinRelief max 1.3** (`world/src/workerVariant.ts` `SKIN_VARY.relief`, was [1.1, 2.1], now [1.1, 1.3]):
