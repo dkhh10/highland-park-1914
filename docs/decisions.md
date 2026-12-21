@@ -9364,3 +9364,8 @@ this (K1–K3).
      photos too, so it stays.
 5. State A uses the State B shares, marked `estimate`. No unmatched September 1913
    photograph with men exists in the local material.
+6. **The same error in the mach-clutter brief.** The lead's brief let the machinery builder look
+   at the matched photos for density and object types. Before mach-clutter merges, its prop kinds
+   and densities are checked against unmatched S001 photographs and text. Anything that rests
+   only on a matched photo is cut back or re-sourced. The light-print48 agent did not look at any
+   reference photo, so this check does not apply to it.
