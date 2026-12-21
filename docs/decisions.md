@@ -9431,3 +9431,14 @@ this (K1–K3).
 - shafting, belts and machines;
 - dark-clothed men facing away from the glazing (crowd-r38's census tones);
 - D216's 10th percentile.
+
+## D221: crowd-r38 tone rule. Mid-class garments may sit at 1.3x from skin, never on a rolled sleeve (2026-12-21)
+
+**Conflict.** Crowd r12's COVER_SKIN rule requires every garment tone to print at least 1.8x lighter or 2.5x darker than the skin. Census S379 (D217) asks for a printed mid class (0.08 of upper bodies, 0.13 of shirts). Mid tones fall inside the skins' own plate range (0.06–0.22), so the r12 rule forbids every one of them.
+
+**Ruling.** The census target wins. The r12 rule existed so that a garment edge never vanishes into the skin it touches. A mid garment meets skin only at the neck, at the cuff, and on rolled sleeves.
+- Mid-class palette entries need only MID_SKIN = 1.3x separation from the man's own skin (estimate).
+- No mid entry may appear on a rolled sleeve.
+- `check_worker_variant.mjs` enforces both conditions. The r12 rules stay unchanged for every light and dark entry.
+
+This loosens a crowd check on purpose. If the blind comparison or the who-check shows garment and skin merging at the neck or cuff, the rule tightens again.
