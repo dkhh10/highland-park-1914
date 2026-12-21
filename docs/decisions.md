@@ -9527,3 +9527,40 @@ The heaviest A items:
 The `plant.json` tarpaulin tone words go to the environment builder with the next layout re-bake.
 
 **Test plan.** One GPU turn renders main, light-print48 (plates already exist), light-depth49 and light-cleanse50 for the 8 views. That gives a stepwise blind comparison with the D222 method. The patches ride the combined night re-bake with env-beltdrops (D212) and the depth49 whitewash. After the re-bake, the flatten term and floor albedo are re-measured.
+
+## D225: main fails two check:photo fixed points after the mat-scanned merge; references to be re-rendered; check:photo joins the merge checklist (2026-12-21)
+
+**Finding.** On main 3ec78b6e, check:photo fails two fixed points:
+- R003 floor_far reads 1.21;
+- R004 column_near reads 1.291 (tolerance ±0.2).
+
+The curve passes 20/20, and R108's reference is the known stale one.
+
+**Likely cause: stale references.** The fixed points compare the runtime with Blender previews of the same baked atlases, which are rendered with the textures of their time. mat-scanned (merged b8870415) changed the plank and cast-iron textures, but the previews were not re-rendered. The same happened after bake 37, when re-rendering the previews cleared it.
+
+**Lead's process error.** I merged mat-scanned on check:ui alone, which does not include check:photo.
+
+**Rulings.**
+1. **Merge checklist.** Every merge that touches materials, textures, lighting or the print now runs `npm run check:photo` as well as check:ui.
+2. **Re-render the references.** The lighting turn re-renders the Blender reference previews (`renders/dev/light/*_baked_color.png`) for R001, R003 and R004 on main. No fixed point and no tolerance changes. If the two points still fail on fresh references, mat-scanned has a real runtime/Blender mismatch, and it is fixed or reverted.
+3. **R108.** Re-picking the stale R108 reference stays a scorer change for Dennis (scorer/ui/fixed_points.json).
+
+## D226: crowd-r38 ties main (2.00 vs 1.99). Dress variety is the right direction; it breaks hands and lets shirts read as skin. Fix before merge (2026-12-21)
+
+**Blind result.** Per D222 (single images, control pair identical, no difference seen in the control):
+- branch 2.00, main 1.99;
+- preferences 4–4.
+The people line gains in R002 and R108 and loses in R003.
+
+**New faults on the branch:**
+1. Near men's hands render as shards or paper-like flaps in R001, R108, R110, R111 and R112. This is the most likely cause of the losses. Suspect: the new pieces took triangles from the skin decimation under the fixed per-body budget, so the hands lost their geometry.
+2. Shirts read as skin: men look "shirtless" in R112 or bare-armed in R002/R004. This is the risk named in D221. A 1.3x mid-tone separation is not enough where a garment covers a large area of the torso.
+3. A V-shaped collar band on near men seen from behind.
+4. Round skull caps. Check which headwear is reading that way (hat_felt at distance, or cap_knit).
+5. Bowlers still read in R001, R004 and R108. Check whether that is the felt-hat mesh, or bowlers above their 0.01 share.
+
+**Rulings.**
+1. The branch does not merge until all five are fixed and confirmed in a re-render of the 8 views.
+2. **Hands.** Hands keep their r37 geometry. The new pieces take their triangles from elsewhere: garments, the far mesh, or a raised lod0 budget, which is not gated. Measure hand triangle counts against r37.
+3. **D221 tightened.** Mid-class garment tones keep 1.3x separation from the man's own skin only for small regions (cuff, collar). Body-covering regions (shirt body, jersey, singlet-like tops) need the r12 separation, or must be mid tones that fall outside the skin's plate range for that man. A man whose skin and shirt land in the same printed band gets a different shirt draw. The census shares must still hold within 0.02.
+4. After the fixes, run a second blind round (D222 method). The dress variety stays the strategy.
