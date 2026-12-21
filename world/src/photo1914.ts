@@ -9,7 +9,8 @@
 //    x = L * exposure, x / (1 + x / 4) * 1.25, sRGB. The near-field median (screen x 0.15-0.85,
 //    y 0.5-0.95) is still measured in the readback and reported as key.colour, for diagnosis only.
 //  - "1914 photo" mode, light pass 15 (D080): the period process chain of
-//    world/src/photo1914.params.json, in its `order`: orthochromatic weights, vignette 1 - s r^p, halation
+//    world/src/photo1914.params.json, in its `order`: orthochromatic weights, vignette (cos^4 law, light print 48),
+//    lens flare (stray light of the uncoated lens: fraction x (blur(S) - S), eighth-resolution blur, light print 48), halation
 //    of a backed plate (threshold x midIn on the exposed value, gaussian radius_w), exposure,
 //    negative (toe, straight line of slope gamma, shoulder), paper (the frame's negative density
 //    range fitted onto the paper's exposure scale, toe at the highlight end, abrupt maximum black),
@@ -139,7 +140,8 @@ export class PostPass {
       // (r from the canvas aspect: this quad renders into the small measurement target.)
       const asp = vec2(this.aspect, 1);
       const rr = s.sub(0.5).mul(asp).length().div(asp.mul(0.5).length());
-      const vig = float(1).sub(pow(rr, C0.vignettePower).mul(C0.vignetteStrength));
+      const q = float(1).add(rr.mul(rr).mul(C0.vignetteTan2));
+      const vig = float(1).div(q.mul(q)); // light print 48: cos^4 law (photo1914ref.ts vignette)
       const encO = clamp(log2(max(dot(c, ortho).mul(vig), 1e-6)).add(20).div(24), 1 / 255, 1);
       return vec4(select(inside, encC, float(0)), encO, 0, 1);
     })();
@@ -252,7 +254,11 @@ export class PostPass {
     // r: 0 at the centre, 1 at the corner, at a uv of the frame (aspect of the drawing buffer).
     const asp = vec2(this.aspect, 1);
     const rAt = (u: N): N => u.sub(0.5).mul(asp).length().div(asp.mul(0.5).length());
-    const vig = (r: N) => float(1).sub(pow(r, C.vignettePower).mul(C.vignetteStrength));
+    // Light print 48: cos^4 law of a wide-angle lens (photo1914.params.json vignette; photo1914ref.ts vignette).
+    const vig = (r: N) => {
+      const q: N = float(1).add(r.mul(r).mul(C.vignetteTan2));
+      return float(1).div(q.mul(q));
+    };
     const exposedAt = (u: N): N => lumOf(src.sample(u)).mul(vig(rAt(u))).mul(this.exposure);
     // Halation saturates: the source is clipped at sourceCap_rel x midIn above the threshold.
     const halSource = (y: N): N => clamp(y.sub(C.halationThreshold), 0, C.halationCap);
@@ -284,7 +290,9 @@ export class PostPass {
       v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
       return v;
     };
-    const blurs = new PhotoBlurNode(src, exposedAt, halSource, printOf, C.halationStrength, { reproSigma_w: this.reproSigma_w, halationRadius_w: C.halationRadius_w });
+    // Light print 48 (lensFlare): the uncoated lens's stray-light source, capped (photo1914ref.ts flareSource).
+    const flareSource = (y: N): N => clamp(y, 0, C.flareCap);
+    const blurs = new PhotoBlurNode(src, exposedAt, halSource, printOf, C.halationStrength, { reproSigma_w: this.reproSigma_w, halationRadius_w: C.halationRadius_w }, { source: flareSource, fraction: C.flareFraction, sigma_w: C.flareSigma_w });
     this.chainNodes.add(blurs);
     return Fn(() => {
       // Reproduction blur, vertical half (the horizontal half is the node's last pass), then the
@@ -354,12 +362,12 @@ export class PostPass {
    * the page's paper black; a free camera (cameraId null) gets the medium of `photoFile` (or the
    * default). D080: no per-camera exposure key (withdrawn, D080).
    */
-  setPhoto(cameraId: string | null, photoFile: string | null | undefined): void {
+  setPhoto(cameraId: string | null, photoFile: string | null | undefined, frameW_px: number | null = null): void {
     const e = photoPrintFor(cameraId, photoFile);
     this.printMedium = e.medium;
     this.printWhite.value = e.white;
     this.printBlack.value = e.black;
-    this.reproSigma_w = reproSigmaFor(photoFile);
+    this.reproSigma_w = reproSigmaFor(photoFile, undefined, frameW_px);
     this.photoFor = `${cameraId ?? ""}|${photoFile ?? ""}`;
   }
 

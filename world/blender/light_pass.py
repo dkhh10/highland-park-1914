@@ -64,6 +64,7 @@ PREVIEW_DEBUG = os.environ.get("HP_PREVIEW_DEBUG", "")
 # light pass 24 diagnosis: floor slots glossy only (build_slot_material); never set for a bake
 DIAG_FLOOR_GLOSS = os.environ.get("HP_DIAG_FLOOR_GLOSS", "") == "1"
 SAMPLES = int(ARGS[ARGS.index("--samples") + 1]) if "--samples" in ARGS else 192
+CYCLES_DEVICES = "not set up"   # light print 48: the device set setup_cycles chose (GPU only unless --hybrid)
 BAKE_SCALE = float(ARGS[ARGS.index("--bake-scale") + 1]) if "--bake-scale" in ARGS else 1.0
 # Pass 4: one bake part per Blender process (memory: pass 3 baked everything in one process and
 # peaked at 15.1 GB). Parts: floor, shell, inst, bg, probes, lineao. Only the part's own targets
@@ -1149,14 +1150,28 @@ def setup_cycles(samples):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
+    # light print 48 (D215 side finding): GPU only by default. Up to light pass 47 every device was turned on, the
+    # CPU included, so each Cycles job also ran a CPU render device at about 600 % CPU on the shared Mac. --hybrid
+    # (or HP_CYCLES_HYBRID=1) restores the CPU + GPU set. No shipped bake depends on it: the device set changes the
+    # wall time and the floating-point rounding of a texel's sum (CPU and Metal kernels round differently), not the
+    # samples, the sampling pattern or any setting, so a re-bake under the new default differs from a hybrid one only at
+    # that rounding level. The mode is logged and written to each part record (cyclesDevices) so it is never silent.
+    global CYCLES_DEVICES
+    hybrid = "--hybrid" in ARGS or os.environ.get("HP_CYCLES_HYBRID", "") == "1"
     try:
         prefs.compute_device_type = "METAL"
         prefs.get_devices()
         for d in prefs.devices:
-            d.use = True
+            d.use = hybrid or d.type != "CPU"
+        if not any(d.use for d in prefs.devices):
+            raise RuntimeError("no GPU device listed")
         sc.cycles.device = "GPU"
+        CYCLES_DEVICES = ("hybrid" if hybrid else "gpu") + ": " + ", ".join(f"{d.name} ({d.type})" for d in prefs.devices if d.use)
     except Exception as ex:
         log("GPU not available:", ex)
+        sc.cycles.device = "CPU"
+        CYCLES_DEVICES = f"cpu (GPU not available: {ex})"
+    log(f"cycles devices {CYCLES_DEVICES}")
     sc.cycles.samples = samples
     # light pass 35d: Cycles' factory default is adaptive sampling (noise threshold 0.01, automatic minimum
     # samples), and nothing here turned it off, so the bakes stopped dark texels after a few samples whatever
@@ -3302,6 +3317,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
     frag["timings_s"][part] = round(time.time() - t, 1)
     frag["floorMaskInput"] = floor_mask_input()
     frag["layoutInput"] = layout_input()
+    frag["cyclesDevices"] = {part: CYCLES_DEVICES}    # light print 48: GPU only unless --hybrid (setup_cycles); merged per part by light_finalize.py
     log_mem(f"part {part} end")
     os.makedirs(SRC_LIGHT, exist_ok=True)
     json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
@@ -3430,8 +3446,9 @@ def photo1914(lin, cid=None):
     r = np.hypot((xx + 0.5) / W * 2 - 1, ((yy + 0.5) / H * 2 - 1) * H / W) / math.hypot(1, H / W)
     # light pass 29: no lens term here (the withdrawn lensSoftness); the copy's blur acts on the
     # print below (reproductionBlur). The time exposure was withdrawn (light pass 29).
-    vg = P["vignette"]
-    y = y * (1 - vg["strength"] * r ** vg["power"])
+    # light print 48 (mirrors photo1914ref.ts vignette): cos^4 law of a wide-angle lens
+    t2 = math.tan(math.radians(P["vignette"]["halfDiagonal_deg"])) ** 2
+    y = y / (1 + r * r * t2) ** 2
     ex = P["exposure"]
     med_name = print_medium(cid)
     fe = FLASH_SUBJECT_E.get(cid or "", 0.0)
@@ -3458,6 +3475,12 @@ def photo1914(lin, cid=None):
     d_hi = d_hi + tk * lp
     EXPOSURE_LOG[cid or "?"] = {"medium": med_name, "rule": rule, "key": round(float(key), 6), "exposureScale": round(scale, 4), "fit": {"dHi": round(d_hi, 4), "lp": round(lp, 4)}}
     y = y * scale
+    # light print 48 (mirrors photo1914ref.ts withFlare, photo1914Blur.ts flare passes): stray light of the uncoated
+    # lens, energy-conserving: y + fraction x (blur(S) - S), S = min(y, cap); the runtime blurs an eighth-resolution
+    # box-filtered copy, here the full image is blurred (stated difference, below a coarse texel)
+    lf = P["lensFlare"]
+    s_fl = np.minimum(np.maximum(y, 0), lf["sourceCap_rel"] * P["negative"]["midIn"]).astype(np.float32)
+    y = y + lf["fraction"] * (gblur(s_fl, lf["sigma_w"] * W) - s_fl)
     ha = P["halation"]
     mid = P["negative"]["midIn"]
     hi = np.clip(y - ha["threshold_rel"] * mid, 0, ha.get("sourceCap_rel", 1e9) * mid)

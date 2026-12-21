@@ -27,9 +27,28 @@ export function orthoLuminance(rgb: [number, number, number], p: Photo1914Params
   return rgb[0] * w[0] + rgb[1] * w[1] + rgb[2] * w[2];
 }
 
-/** Vignette factor at normalised radius r (0 centre, 1 corner). */
+/**
+ * Vignette factor at normalised radius r (0 centre, 1 corner). Light print 48: the cos^4 law of a
+ * wide-angle lens of half-diagonal field vignette.halfDiagonal_deg: cos^4(atan(r tan(field))).
+ */
 export function vignette(r: number, p: Photo1914Params = PHOTO1914): number {
-  return 1 - p.vignette.strength * Math.pow(r, p.vignette.power);
+  const t = Math.tan((p.vignette.halfDiagonal_deg * Math.PI) / 180);
+  const q = 1 + r * r * t * t;
+  return 1 / (q * q);
+}
+
+/**
+ * Light print 48 (lensFlare): the uncoated lens's stray-light source of an exposed value,
+ * S = min(E, sourceCap_rel x midIn). The pass adds fraction x (blur(S) - S), blur a gaussian of
+ * sigma_w x width; a uniform field is unchanged.
+ */
+export function flareSource(E: number, p: Photo1914Params = PHOTO1914): number {
+  return Math.min(Math.max(E, 0), p.lensFlare.sourceCap_rel * p.negative.midIn);
+}
+
+/** Light print 48: exposed value after the lens flare, given the blurred flare source at the pixel. */
+export function withFlare(E: number, blurredSource: number, p: Photo1914Params = PHOTO1914): number {
+  return E + p.lensFlare.fraction * (blurredSource - flareSource(E, p));
 }
 
 /**
@@ -37,9 +56,9 @@ export function vignette(r: number, p: Photo1914Params = PHOTO1914): number {
  * frame (reproductionBlur: the page's entry, else the medium's), applied to the printed display
  * value after the grain and before the print stage.
  */
-export function reproSigmaPx(W: number, medium: keyof Photo1914Params['reproductionBlur']['byMedium'], p: Photo1914Params = PHOTO1914, page: string | null = null): number {
-  const byPage = p.reproductionBlur.byPage as Record<string, { sigma_w: number }>;
-  return (page && byPage[page] ? byPage[page].sigma_w : p.reproductionBlur.byMedium[medium].sigma_w) * W;
+export function reproSigmaPx(W: number, medium: keyof Photo1914Params['reproductionBlur']['byMedium'], p: Photo1914Params = PHOTO1914, frameW_px: number | null = null): number {
+  const e = p.reproductionBlur.byMedium[medium] as { sigma_w: number; sigma_pagePx?: number };
+  return (e.sigma_pagePx !== undefined && frameW_px && frameW_px > 0 ? e.sigma_pagePx / frameW_px : e.sigma_w) * W;
 }
 
 /** Exposed value of the negative's threshold (H and D inertia point): midIn / sqrt(straight-line ratio). */

@@ -2236,7 +2236,12 @@ def screen_canvas(lod):
     at X 543 puts the top edge at 9.7 ft. Lower edge: estimate (low). Pass 9 (D031 item 3): material
     mat.env.canvas (the tarpaulins' canvas) instead of mat.env.canvas_dark: measured against R108,
     roof zone 0.65 -> 1.05 (plate 1.14) and the field under it (y 0.16-0.30) 0.55 -> 0.81 (plate
-    0.94); R001 does not see the screen (0.04 % of its pixels, top 1.6 % of rows)."""
+    0.94); R001 does not see the screen (0.04 % of its pixels, top 1.6 % of rows).
+    Light cleanse 50 (D223, audit B7): that R108 measurement is withdrawn as a basis. The material
+    stays mat.env.canvas because it is the only canvas slot whose tone is now plate-free (meanY from
+    S329/S330, rebake_queue/light-cleanse50_materials.patch); mat.env.canvas_dark carries an R108
+    tone (audit T12) and is not used. The screen's presence and height remain low-confidence G
+    evidence (D067 r2) for the environment builder."""
     return hung_sheet(MB(), lod, 20.0, 6.5, 9.75, 0.0, "mat.env.canvas", 3.0, inset=0.6, strap_top=VALLEY_Z)
 
 
@@ -3148,8 +3153,9 @@ def setup_render():
             prefs = bpy.context.preferences.addons["cycles"].preferences
             prefs.compute_device_type = "METAL"
             prefs.get_devices()
+            # light print 48: GPU only, as light_pass.setup_cycles; HP_CYCLES_HYBRID=1 turns the CPU device on too
             for d in prefs.devices:
-                d.use = True
+                d.use = os.environ.get("HP_CYCLES_HYBRID", "") == "1" or d.type != "CPU"
             sc.cycles.device = "GPU"
         except Exception as ex:
             print("[env] cycles GPU not available:", ex)

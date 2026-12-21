@@ -9383,3 +9383,287 @@ this (K1–K3).
 - checks 1, 3 and 7 unchanged (82.4, 99.7, 100); leakage 0.
 - tour:hash unchanged; bake inputs 91/91.
 - Slice-3 targets are not yet in the scorer. Their scope is a scorer change, reserved for Dennis.
+
+## D219: clutter wins every preference but no rubric step; it merges after its tell is fixed. Small asset passes do not move the gate: the crowd round is the lever (2026-12-21)
+
+**mach-clutter.** In the blind comparison the branch scores 1.98 and main 1.97: +0.01, inside ±0.2.
+- The critic preferred the branch in all 5 views where it saw a difference: R110 clearly; R001, R003, R111 and R112 slightly. It saw no difference in the other 3.
+- D171: +0.25 to +0.42 ms, still under 13.5 ms.
+- Five views exceed the 350 draw-call guideline. Two of them already did on main. The frame-time gate rules; the guideline does not block.
+- Ruling: the branch merges once three things are fixed in code:
+  1. the R110 near "pedestals", which read as speckled granite with oversized rod eyes;
+  2. any rod/piston interpenetration on the R110 bench;
+  3. each prop belongs to the department of its bench. Connecting rods do not go on the magneto line (R001 can).
+- Re-render only the affected views for D137. No second blind round.
+
+**Reading across four blind tests (D215, D218, this one).** PT renderer: −0.03. Scanned materials: +0.02. Clutter: +0.01. Every single-discipline pass lands inside ±0.2. The rubric has half-step resolution, and people dominate five of the eight frames. A pass that changes less than about a quarter of the frame cannot move it.
+- Ruling: crowd r38 (census costume mix plus soiling and faces, D217 ruling 4) is the next and largest lever. It gets the GPU queue ahead of light-print48.
+- Further clutter goes where the camera is close (near benches at R111, R112 and R003 centre), not to far benches the print hides.
+- Far-field darkness (D215 item 3) is the other whole-frame lever. It gets its own agent once the crowd round is building.
+
+## D220: far-field darkness. Glass, sky and window count cannot change contrast; the flash dose rule moves to the S320 exposure table; haze extinction must lose its matched-plate basis (2026-12-21)
+
+**Diagnosis** (light-depth49, Phase 1, from code and data only, no renders):
+- **Uniform terms are cancelled by exposure.** No runtime lift or fill term exists. Glass dirt, sky radiance and window count scale the interior uniformly. Both exposure rules then cancel any uniform scale:
+  - daylight: the shadow percentile;
+  - flash: dosed in local-daylight units.
+  So these levers cannot create near/far contrast, and window grime is ruled out.
+- **The toplight is even with depth.** Under the sawtooth, daylight does not fall with depth: the probe faces are flat to within about 20 % over 180 ft. Near/far contrast in the deep views therefore has to come from two things:
+  - the flash/daylight ratio. Five of the eight matched views are flash plates (R002, R003, R108, R110, R111/R112 family);
+  - occlusion and dark surfaces in the sightline.
+
+**Ruling 1: flash dose.** The rule k moves from 0.56 to 3.0 per m² (charge 10 → 53.6).
+- Basis is new and sourced: S320 p.231 (Bennett, "Rooms or workshops with skylights 10 to 20 sec." at f/16), converted through our stop, plate speed and season chain. That gives T_day ≈ 27 s (range 13–52 s).
+- It also corrects a factor-2 slip: the bake-16 rule was defined at 3 m but applied at the 4.225 m median subject.
+- Effect: about −0.73 log10 on every daylight-lit pixel of a flash plate. The flash-lit subject is unchanged. Daylight frames are unchanged.
+- No re-bake and no frame-time cost.
+- It applies identically to every flash frame and to the visitor's flash toggle. It was derived without any matched plate.
+- It merges through the D215 blind comparison, like every other change.
+
+**Ruling 2: haze extinction.** The haze extinction values (floor 0.003, roof 0.008) still cite readings of R001, a matched check-4 plate. Under D217 ruling 2 that basis is not allowed.
+- The values stay for now, because removing haze without a replacement would also be unsourced.
+- A plate-free bracket is now required: period shop-air dust and smoke and visibility data, plus physics.
+- Any change waits for that source.
+
+**Ruling 3: wall whitewash.** The wall above the dado gets the same soiling as the deck, linear albedo 0.54 → 0.40 (Bell S329, Clewell S330). This needs a shell and probe re-bake, so it joins the combined night re-bake with env-beltdrops (D212). The patch is ready and not applied.
+
+**Ruling 4: daylight frames.** For daylight frames (R001, R004, tour), depth darkness has to come from occlusion and dark surfaces in the sightline, not from the light:
+- shafting, belts and machines;
+- dark-clothed men facing away from the glazing (crowd-r38's census tones);
+- D216's 10th percentile.
+
+## D221: crowd-r38 tone rule. Mid-class garments may sit at 1.3x from skin, never on a rolled sleeve (2026-12-21)
+
+**Conflict.** Crowd r12's COVER_SKIN rule requires every garment tone to print at least 1.8x lighter or 2.5x darker than the skin. Census S379 (D217) asks for a printed mid class (0.08 of upper bodies, 0.13 of shirts). Mid tones fall inside the skins' own plate range (0.06–0.22), so the r12 rule forbids every one of them.
+
+**Ruling.** The census target wins. The r12 rule existed so that a garment edge never vanishes into the skin it touches. A mid garment meets skin only at the neck, at the cuff, and on rolled sleeves.
+- Mid-class palette entries need only MID_SKIN = 1.3x separation from the man's own skin (estimate).
+- No mid entry may appear on a rolled sleeve.
+- `check_worker_variant.mjs` enforces both conditions. The r12 rules stay unchanged for every light and dark entry.
+
+This loosens a crowd check on purpose. If the blind comparison or the who-check shows garment and skin merging at the neck or cuff, the rule tightens again.
+
+## D222: print48 is invisible to the critic and merges for correctness; blind method fixed for position bias (2026-12-21)
+
+**print48.** The blind result is 1.99 for both sets, and the critic saw no difference in any view. The plates do differ:
+- R001 (daylight; the D216 percentile move): mean print 80.8 → 72.8, with 31 % of pixels changed by more than 10 levels.
+- Corners darken by 2–13 levels under the cos⁴ vignette.
+- The flash views change by 1–2 levels.
+
+Ruling, per D216: the branch merges for physical correctness once its D171 probe and check:ui pass. The rubric claim is dropped.
+
+**Method fault found by the critic.** In side-by-side crops with X on the left and Y on the right, the right panel looks softer. The softness followed the position, not the plate, and showed even when X was placed next to itself. The likely cause is display down-scaling. Every earlier test put X left and Y right, so the critics' "slight" preferences there are suspect:
+- ceiling test: Y 7:1, but unblinded PT 4 / RT 4, which is consistent with the bias;
+- materials: Y 5:1;
+- clutter: Y 4:1.
+
+The content differences the critics named are unaffected, and so are all rubric scores. No score in those tests moved on a "slight" preference.
+
+**Rulings.**
+1. From now on, blind comparisons show X and Y as separate single images. Any side-by-side or stacked crop randomises the side per crop. Each test includes one control: X against X.
+2. The rubric score stays the decision metric. Preferences are context only.
+3. D219's "every preference went to the branch" for clutter partly survives: in R112 the branch was X (left) and was still preferred. The rest is not evidence.
+
+## D223: the audit finds 26 appearance fits to the check-4 photos; a plate-free cleanse is ordered, and check-4 scores so far are flagged (2026-12-21)
+
+**Evidence.** The independent audit (`docs/qa/audit_matched_photo_citations.md`) classified every citation of the 8 matched photos in params and config:
+- class A, appearance fit, forbidden by D217: 26 active items;
+- class M, mixed or unclear: 33 items;
+- class G, geometry and identity evidence: about 3,600, nearly all placement photoRef tags;
+- sim/params: 65 hits, all operation-level evidence, no KPI values.
+
+The heaviest A items:
+1. the 1914 print's paper white and black points, measured on the matched crops and in practice set per view;
+2. the reproduction blur, measured on the matched S001 views' scene edges;
+3. the haze extinction and its layer structure;
+4. the plank-floor meanY, raised to match floor prints in R001, R004 and R108;
+5. the light shirt tones, from D038 item 3;
+6. the AO distance;
+7. canvas tone;
+8. floor-grime parameters;
+9. the `r003_bench` density fill;
+10. the parts-heap tint.
+
+**Reading.** Earlier passes, mostly before D082 and D217, tuned the look toward the test photos. The rubric still sits at about 2/5, so the fits did not buy much. They do mean that check-4 scores up to round 19 are not clean measurements of a twin built from sources. This is reported as is (guardrail 7).
+
+**Rulings.**
+1. **Scope of G (allowed).** Facts about the photographed moment that define the matched camera count as G: pose, lens, whether a flash was used and where it stood, whether lamps were lit, sky condition. They are the photographic counterpart of camera pose. Everything that sets how surfaces, light strength or the print look is A.
+2. **Cleanse.** Every class-A item is replaced by a plate-free value: sources, physics, or unmatched photos (D217 ruling 2). Where no plate-free basis exists, take the middle of the sourced range, mark it `estimate`, and record that choice. Never keep a fitted value just because it looks better.
+3. **Order.** Work by visual weight: the print points and the blur first (they act on the whole frame in all 8 views), then haze structure, floor meanY, shirt tones, AO distance, canvas, grime, parts tint. `r003_bench` goes to the machinery builder, and SHIRT_LIGHT to crowd-r38 if it is still open.
+4. **Fit tools.** `flash_fit_surfaces.json`, `tone_regions.*` and the `tools/*fit*` scripts move to an archive folder, so they cannot run by accident.
+5. **Measuring the effect.** The cleanse branch is compared blind against main with the D222 method. A drop in the rubric is expected, and it is accepted. The next numbered QA round reports check 4 on the cleansed twin and says plainly that earlier rounds included fits.
+6. **Contradictions to fix with the cleanse:**
+   - D038 item 3 is withdrawn.
+   - D017 r2 and D153 r1 are reaffirmed, and the current values contradict them.
+   - postureRule.h27 is re-sourced or cut back (D217 r6).
+   - The column paint conflict (D076 K1) is re-ruled from the unmatched view.
+
+## D224: light-cleanse50 accepted for testing; measured blacks beat the 1:25 rule; the remaining items get a second pass (2026-12-21)
+
+**Branch.** light-cleanse50 (25ec299b) is built on light-print48 and light-depth49. Every heavy class-A item is now plate-free. Nothing was measured on the 8 matched photos; the unmatched copies used were S001 leaves 136, 145, 214, 444 and 308, and R023.
+- Print points, blur and haze structure are changed on the branch.
+- Bake-side items are queued as patches:
+  - plank meanY 0.0594 → 0.100;
+  - canvas 0.29;
+  - grime;
+  - edge wear;
+  - parts-heap tint;
+  - AO distance 1.0 m.
+- The fit files and tools are archived in `archive/plate_fits/`.
+
+**Ruling 1 (the agent departed from the brief).** paperBlack comes from black points measured on unmatched copies (0.055 halftone, 0.012 print), not from the 1:25 print range. The scans do not reproduce reflectance faithfully, so the rule gives values the copies contradict. Both values are recorded. Accepted. A measurement on unmatched evidence beats a rule that the same evidence refutes.
+
+**Ruling 2 (weak bases).** Several grime values sit at "the middle of the parameter's own 0–1 scale". That is the D223 fallback and a weak basis. They are accepted for now and listed for a sources pass.
+
+**Ruling 3 (still to cleanse).** These items get a second pass after the blind test:
+- aisle position, wear and oil;
+- brass;
+- haze g and colour;
+- painted-pipe chips;
+- floor stain and strands;
+- printTone rgb;
+- column paint (re-rule D076 K1 from the unmatched view).
+
+The `plant.json` tarpaulin tone words go to the environment builder with the next layout re-bake.
+
+**Test plan.** One GPU turn renders main, light-print48 (plates already exist), light-depth49 and light-cleanse50 for the 8 views. That gives a stepwise blind comparison with the D222 method. The patches ride the combined night re-bake with env-beltdrops (D212) and the depth49 whitewash. After the re-bake, the flatten term and floor albedo are re-measured.
+
+## D225: main fails two check:photo fixed points after the mat-scanned merge; references to be re-rendered; check:photo joins the merge checklist (2026-12-21)
+
+**Finding.** On main 3ec78b6e, check:photo fails two fixed points:
+- R003 floor_far reads 1.21;
+- R004 column_near reads 1.291 (tolerance ±0.2).
+
+The curve passes 20/20, and R108's reference is the known stale one.
+
+**Likely cause: stale references.** The fixed points compare the runtime with Blender previews of the same baked atlases, which are rendered with the textures of their time. mat-scanned (merged b8870415) changed the plank and cast-iron textures, but the previews were not re-rendered. The same happened after bake 37, when re-rendering the previews cleared it.
+
+**Lead's process error.** I merged mat-scanned on check:ui alone, which does not include check:photo.
+
+**Rulings.**
+1. **Merge checklist.** Every merge that touches materials, textures, lighting or the print now runs `npm run check:photo` as well as check:ui.
+2. **Re-render the references.** The lighting turn re-renders the Blender reference previews (`renders/dev/light/*_baked_color.png`) for R001, R003 and R004 on main. No fixed point and no tolerance changes. If the two points still fail on fresh references, mat-scanned has a real runtime/Blender mismatch, and it is fixed or reverted.
+3. **R108.** Re-picking the stale R108 reference stays a scorer change for Dennis (scorer/ui/fixed_points.json).
+
+## D226: crowd-r38 ties main (2.00 vs 1.99). Dress variety is the right direction; it breaks hands and lets shirts read as skin. Fix before merge (2026-12-21)
+
+**Blind result.** Per D222 (single images, control pair identical, no difference seen in the control):
+- branch 2.00, main 1.99;
+- preferences 4–4.
+The people line gains in R002 and R108 and loses in R003.
+
+**New faults on the branch:**
+1. Near men's hands render as shards or paper-like flaps in R001, R108, R110, R111 and R112. This is the most likely cause of the losses. Suspect: the new pieces took triangles from the skin decimation under the fixed per-body budget, so the hands lost their geometry.
+2. Shirts read as skin: men look "shirtless" in R112 or bare-armed in R002/R004. This is the risk named in D221. A 1.3x mid-tone separation is not enough where a garment covers a large area of the torso.
+3. A V-shaped collar band on near men seen from behind.
+4. Round skull caps. Check which headwear is reading that way (hat_felt at distance, or cap_knit).
+5. Bowlers still read in R001, R004 and R108. Check whether that is the felt-hat mesh, or bowlers above their 0.01 share.
+
+**Rulings.**
+1. The branch does not merge until all five are fixed and confirmed in a re-render of the 8 views.
+2. **Hands.** Hands keep their r37 geometry. The new pieces take their triangles from elsewhere: garments, the far mesh, or a raised lod0 budget, which is not gated. Measure hand triangle counts against r37.
+3. **D221 tightened.** Mid-class garment tones keep 1.3x separation from the man's own skin only for small regions (cuff, collar). Body-covering regions (shirt body, jersey, singlet-like tops) need the r12 separation, or must be mid tones that fall outside the skin's plate range for that man. A man whose skin and shirt land in the same printed band gets a different shirt draw. The census shares must still hold within 0.02.
+4. After the fixes, run a second blind round (D222 method). The dress variety stays the strategy.
+
+## D227: crowd-r38 fix rulings. Hands restored on top of the budget; tops use the 1.8x shirt rule; bowlers only with dark jackets (2026-12-21)
+
+1. **Hands.** Cause confirmed. The r38 pieces were taken off the skin's decimation target: b2's lod0 hands had 58 triangles, against 552–594 in r37. The r38 triangles are now added on top of the per-body budget, so the skin keeps main's target at every LOD.
+   - lod0 rises to about 15.2k (not gated).
+   - The far mesh rises to about 1.6k against main's 1.46–1.48k.
+   - Frame time is re-measured by D171.
+   - `hand_tris.mjs` must show hand triangles equal to r37.
+2. **Tops (tightens D221 again).** The conflict: strict r12 COVER_SKIN would allow mid shirts only on the darkest 5.5 % of men, below the census share.
+   - Ruling: a mid shirt needs the r12 *shirt* rule (1.8x against the man's own skin). Men who qualify draw mid at the census share divided by their weight, so the pooled shares hold (0.672 / 0.134 / 0.195).
+   - A light top must print at least 1.5x the palest skin.
+   - Aprons, overalls and trousers keep 1.3x, because they sit over or below a shirt.
+3. **Apron neck strap.** The strap now follows a U at the base of the neck, 16 mm wide (estimates). This removes the V band.
+4. **Hair.** The hair mix range returns to main's 0.85–1.3. This removes the bare-scalp "skull cap".
+5. **Bowlers.** Bowlers go only with dark-jacket outfits, per the census foreman observation. The pooled share stays 0.010–0.011. This depends on the man's outfit, not on any view.
+
+Next: rebuild, then face registration, check_workers, the 8-view re-render, the who-check and D171. Then a second blind round (D222).
+
+## D228: D225 resolved, stale references re-rendered; the lighting stepwise test is under way (2026-12-21)
+
+**References.** The check:photo references were re-rendered on main 4a964f27 (light-refs51, merged f8158c2b). The new readings: R003 floor_far 1.21 → 1.008, R004 column_near 1.291 → 1.003. All other points read 0.94–1.047, and R108 is still a stale reference. The two failures were stale references, not a fault in mat-scanned.
+- The lossless bake lightmaps no longer exist in any tree, so the references read the shipped WebP atlases (quality 90). That is the same input the runtime reads. Accepted.
+- The R108 re-pick is still Dennis's scorer decision.
+
+**light-cleanse50 checks.** These cover print48, depth49 and the cleanse together:
+- check:photo is identical to main ratio for ratio (the print, blur and haze changes do not reach colour mode);
+- check:ui is 13/13;
+- D171: C − M is −0.2 ms on the medians in both orders, and means are 12.32–12.54 ms. The forward control misses ±0.15 on the median measure only (thermal level and load), and C ≤ M on every measure.
+- print48's unexplained +0.8 ms in reverse order did not reproduce on this branch, which contains print48. That is enough to close it.
+
+**Print-level effect of the cleanse.** The halftone black moves from the per-page values 0.016–0.06 to one plate-free value, 0.055. In the S001 views, the share of near-black pixels falls from 37–44 % to 0 %, so the blacks lift. A worse rubric is expected and accepted (D223 r5).
+
+**Next.** A blind three-way comparison of main, depth49 and cleanse, with a control set (D222 method). The merge order stays print48 → depth49 → cleanse50, and it is decided on the result.
+
+## D229: the lighting stepwise test is unblinded; print48, depth49 and cleanse50 merge; next lever is far-field content, not light (2026-12-21)
+
+**Result.** In the blind three-way test (D222 method, the control held):
+- main scores 1.99, depth49 2.03, cleanse 2.03;
+- depth49 is preferred over main in all 6 flash views;
+- cleanse cannot be told from depth49 in any view.
+
+**Rulings.**
+1. **Merges.** The +0.04 gain is inside ±0.2, so it is not counted as rubric progress (D215). The merges are for correctness: the flash charge is sourced (S320 Bennett) and the fitted values are gone (D223). The direction was the same in every view that could show it, and that is the first time in these dev tests. Merged: light-print48 (5f05dc39), then light-cleanse50 including depth49 (a9ed2b19).
+   - Checks: typecheck clean; vitest 1202 passed, 3 skipped; checks 1/3/7 at 82.4/99.7/100; leakage 0 hits; tour:hash unchanged; bake inputs 91 of 91.
+   - On the same code (branch plus the fresh refs), the lighting agent ran check:ui 13/13 and check:photo, which match main's.
+2. **The cleanse is free.** Removing the matched-photo fits (D223) cost nothing visible. Earlier check-4 scores still carry the D223 r5 note.
+3. **Critic faults to act on.** These are faults, not targets (D217 r2).
+   - (a) **The dark far field is empty.** The deep hall falls to a smooth, featureless dark, without the small highlights of men, bright metal and windows. This is a content fault: far-hall men, machines and their specular highlights, with density sourced from unmatched photos (S001) and the layout. It is not a light value. It goes to the crowd and machinery queue after crowd-r38 and mach-clutter merge.
+   - (b) **R108's right aisle floor and roof go near-black.** Check on G grounds only: the flash's photographed position, the lamp state, and the depth49 daylight path in that bay. Do not raise a value until R108 matches.
+   - (c) **R001 and R004 do not respond.** These are daylight views, and R004's evenly lit deep aisle is a tell. The pending night re-bake (whitewash 0.40, AO distance, materials, belt drops) is the next lever there. Measure after the bake.
+4. **Process.** From now on, critic briefs also bar docs/status.md and branch names.
+
+## D230: second-pass cleanse (light-cleanse52, 5b1203cd) accepted for plates; R108 darkness is the intended flash effect; single-photo background groups need a G/A split (2026-12-21)
+
+1. **Accepted bases:**
+   - Haze g 0.68: an estimate from a Mie calculation over oil mist, soot and dust; recorded range 0.65–0.71.
+   - Haze colour and printTone.rgb become neutral [1, 1, 1]. A scan's hue carries the scanner's white balance, so no copy can give the print tone.
+   - Brass from S381 (Querry 1985, 70/30): a clean upper bound, damped by tarnish 0.5.
+   - Column paint becomes light and soiled, from unmatched S147 p.11 and S001 p.419. The dark reading rested only on matched R108/R112. This closes D076 K1.
+   - Aisle geometry from layout facts.
+   - About seven "middle of the scale" values are accepted as the weak D223 fallback. Each is flagged `estimate`, and any of them may be re-sourced later.
+2. **No merge yet.** Haze g, haze colour and printTone change what the runtime draws, so the merge waits for the GPU:
+   - 8 photo plates, main and branch;
+   - D137 pairs;
+   - check:photo (the curve follows printTone);
+   - check:ui;
+   - a blind X/Y round (D222 method, critic barred from status.md and branch names).
+   - The bake-side patch joins the night re-bake queue after the depth49 and cleanse50 patches, with `npm run build:env` before `bake_all.sh`.
+   - The full vitest re-runs at merge.
+3. **R108 (D229 3b): no G defect.**
+   - The flash position, cone, shadow reach, charge rule, lamp state and daylight path are all correct.
+   - The near-black right aisle is the intended depth49 effect (daylight 0.187 times its old weight relative to flash), less overhead haze glow, and R108's long aisle beyond twice the subject distance.
+   - No value changes. If later evidence shows the photographer's exposure differed for R108, that is a G fact for the historian. It is not a tone to fit.
+4. **Background groups that cite only one matched photo:** r003_bench (16), r001_pulleys (8), r004_stacks (39), r004_pipes (6), north_bench (27), line2_men (3). Split them per D223:
+   - **G:** a placement survives if the photo shows an identifiable object at that place.
+   - **A:** a placement added to fill a "dark mass" or set a tone is removed, unless an unmatched source or the layout supports it. r003_bench's own note ("fills the dark mass") reads as A.
+   - Machinery does this audit after mach-clutter merges, together with the D229 3(a) far-field content pass.
+5. **plant.json tarpaulin value text** ("mid-grey (R003) to pale (R001) canvas") is rewritten to the plate-free canvas basis in the next environment touch. It is text only; the tone is already plate-free.
+
+## D231: light-cleanse52 merged after a lead D137 review; the blind round was skipped because the change is below critic resolution (2026-12-21)
+
+**The change on the plates:**
+- In six views it is at most 0.8 of an 8-bit level, a uniform lift from the neutral print tone.
+- R001 rises 3.1 levels and R004 2.3, from haze g 0.68 towards the glazing.
+- Fixed points: no check:photo point moved (curve 20/20; the only failure is the stale R108 reference, as on main).
+- check:ui is 13/13.
+- The change is numeric literals only, with no shader change, so no D171 run.
+
+**Lead review (D137).** I compared the R001 and R004 pairs. The sepia cast is gone and the print is slightly lighter. Nothing broke, and the far hall and the people read the same.
+
+**Ruling.** Merged for correctness (b2087f3e), as print48 was (D222). The gain is far below what the critic can resolve (print48 0.00, cleanse50 invisible), so a blind round would spend about 180k tokens to learn nothing. Changes this small skip the blind round, if all of the following hold:
+- mean change ≤ 1 level in every flash view;
+- no fixed point moves;
+- the lead's D137 review finds no regression.
+A blind round is still required for any change that claims rubric progress.
+
+**Post-merge checks:**
+- typecheck clean;
+- the branch's full vitest after merging main: 1208 passed / 3 skipped;
+- checks 1/3/7 at 82.4/99.7/100;
+- leakage 0 hits;
+- tour:hash unchanged;
+- bake inputs 91 of 91.

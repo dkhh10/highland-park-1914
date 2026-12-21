@@ -10,7 +10,7 @@ import { HAL_S, REPRO_S, blurFetches, blurSteps, filter1d, gaussianNodeCoefficie
 
 const C = photoConstants();
 /** Light pass 29: every reproduction sigma in the params (media and pages). */
-const SIGMAS = [...Object.values(params.reproductionBlur.byMedium), ...Object.values(params.reproductionBlur.byPage), params.reproductionBlur.freeCameras].map((e) => e.sigma_w);
+const SIGMAS = [...Object.values(params.reproductionBlur.byMedium), { sigma_w: params.reproductionBlur.byMedium.halftonePage.sigma_pagePx / 321 }, params.reproductionBlur.freeCameras].map((e) => e.sigma_w);
 const WIDTHS = [960, 1280, 1600, 1920, 2560, 3840];
 
 /** Deterministic test signal: noise, hard steps and a few bright spikes (windows, lamps). */

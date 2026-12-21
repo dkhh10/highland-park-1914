@@ -141,7 +141,12 @@ export function keyLightConstants() {
   return { dirWorld: dir, elevation_deg: k.elevation_deg, azimuthPlant_deg: k.azimuthPlant_deg, share: k.share, tiers: { high: tier("high"), medium: tier("medium"), low: tier("low") } };
 }
 
-/** Strength of a matched plate under the flash rule (bake 16, D067 item 3): rule.charge if the plate has flash, else 0. */
+/**
+ * Strength of a matched plate under the flash rule (bake 16, D067 item 3): k d^2 at its main-subject distance
+ * (light pass 14) if the plate has flash, else 0; rule.charge only for a flash plate without subject_m. Light pass 49
+ * (D220): k = T_day / (9 t_open) = 3.0 per m^2 (S320 p.231 converted, shop_se.json flash.rule.dose_src49), so the flash
+ * at the main subject is T_day / t_open = 27 x eDay; rule.charge = k x 4.225^2 (the median subject distance).
+ */
 export function flashStrengthOf(f: Pick<FlashData, "perCamera" | "rule">, id: string): number {
   const pc = f.perCamera[id];
   if (!pc?.flash) return 0;

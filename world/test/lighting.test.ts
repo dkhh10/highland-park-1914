@@ -102,7 +102,7 @@ describe('photo1914 reference', () => {
   });
   it('vignette, grain weight, print pixel', () => {
     expect(vignette(0)).toBe(1);
-    expect(vignette(1)).toBeCloseTo(1 - PHOTO1914.vignette.strength, 9);
+    expect(vignette(1)).toBeCloseTo(Math.pow(Math.cos((PHOTO1914.vignette.halfDiagonal_deg * Math.PI) / 180), 4), 9);
     expect(grainWeight(0.5)).toBeCloseTo(1, 9);
     expect(grainWeight(0)).toBeCloseTo(1 - PHOTO1914.grain.midtoneWeight, 9);
     const px = printPixel([0.18, 0.18, 0.18]);

@@ -12,44 +12,44 @@ import { reproSigmaPx } from "../src/lighting/photo1914ref";
 import { blurFetches, blurSteps, REPRO_S, filter1d } from "../src/photo1914.kernels";
 
 const GAUSS_10_90 = 2.563; // 10-90 % rise of a gaussian edge in sigmas (2 x 1.2816), the document's conversion
-const camera = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../cameras/${id}.json`, import.meta.url)), "utf8")) as { photoFile?: string };
+const camera = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../cameras/${id}.json`, import.meta.url)), "utf8")) as { photoFile?: string; photoCrop?: number[] };
 const rb = params.reproductionBlur;
 
 describe("reproduction blur parameters", () => {
-  it("are sourced to the addendum and its script, each with its range", () => {
+  it("are measured on unmatched copies only (light cleanse 50, D223), each with its range", () => {
     for (const [k, m] of Object.entries(rb.byMedium)) {
-      expect(m.src.source, k).toMatch(/addendum A1/);
-      expect(m.src.source, k).toMatch(/06_interior_edges\.mjs/);
+      expect(m.src.source, k).toMatch(/07_unmatched_pages\.mjs/);
+      expect(m.src.source, k).toMatch(/UNMATCHED/);
       expect(m.range[0]).toBeLessThanOrEqual(m.sigma_w);
       expect(m.range[1]).toBeGreaterThanOrEqual(m.sigma_w);
     }
-    for (const [k, pg] of Object.entries(rb.byPage)) {
-      expect(pg.src.source, k).toMatch(/S001/);
-      expect(pg.range[0]).toBeLessThanOrEqual(pg.sigma_w);
-      expect(pg.range[1]).toBeGreaterThanOrEqual(pg.sigma_w);
-    }
-    expect(rb.byMedium.halftonePage.src.source).toMatch(/S001/);
-    expect(rb.byMedium.photographicPrint.src.source).toMatch(/S107/);
+    const h = rb.byMedium.halftonePage;
+    expect(h.range_pagePx[0]).toBeLessThanOrEqual(h.sigma_pagePx);
+    expect(h.range_pagePx[1]).toBeGreaterThanOrEqual(h.sigma_pagePx);
+    expect("byPage" in rb).toBe(false); // the per-view R002 entry is withdrawn (byPage_withdrawn50)
+    expect(Object.keys(rb.byPage_withdrawn50.entries)).toEqual(["S001_leaf132_"]);
   });
-  it("are the 5th sharpest interior step / 2.563, and not above the frame-border or near-field figure (the rule)", () => {
-    // addendum A1: halftone pooled 5th sharpest 1.92 per mille (3rd 1.91, 10th 2.09); R001 0.70 (0.69, 0.73); R002 own 5.44 (4.83, 6.35)
-    expect(rb.byMedium.halftonePage.sigma_w).toBeCloseTo(0.00192 / GAUSS_10_90, 5);
-    expect(rb.byMedium.halftonePage.range[0]).toBeCloseTo(0.00191 / GAUSS_10_90, 5);
-    expect(rb.byMedium.halftonePage.range[1]).toBeCloseTo(0.00209 / GAUSS_10_90, 5);
-    expect(rb.byMedium.photographicPrint.sigma_w).toBeCloseTo(0.0007 / GAUSS_10_90, 5);
-    expect(rb.byPage["S001_leaf132_"].sigma_w).toBeCloseTo(0.00544 / GAUSS_10_90, 5);
-    expect(rb.byMedium.halftonePage.sigma_w).toBeLessThanOrEqual(0.0066 / GAUSS_10_90); // frame border, section 4
-    expect(rb.byMedium.photographicPrint.sigma_w).toBeLessThanOrEqual(0.00038); // near field, section 2
-    expect(rb.byPage["S001_leaf132_"].sigma_w).toBeLessThanOrEqual(0.0163 / GAUSS_10_90); // R002 frame
+  it("are the 5th sharpest clean interior step / 2.563 on the unmatched copies (07_unmatched_pages.mjs output)", () => {
+    // halftone: 5th sharpest 1.582 file px (3rd 1.535, 10th 1.632); per mille pooled 2.375 (2.295, 2.418); R023 0.460 per mille (0.453, 0.497)
+    expect(rb.byMedium.halftonePage.sigma_pagePx).toBeCloseTo(1.582 / GAUSS_10_90, 3);
+    expect(rb.byMedium.halftonePage.sigma_w).toBeCloseTo(0.002375 / GAUSS_10_90, 5);
+    expect(rb.byMedium.photographicPrint.sigma_w).toBeCloseTo(0.00046 / GAUSS_10_90, 5);
   });
-  it("map each scored plate to its copy, and a view with no photograph to none", () => {
+  it("map each scored plate to its medium, the halftone through its plate width, and a view with no photograph to none", () => {
     expect(reproSigmaFor(camera("R001").photoFile ?? null)).toBe(rb.byMedium.photographicPrint.sigma_w);
-    for (const id of ["R003", "R004", "R108", "R110", "R111", "R112"]) expect(reproSigmaFor(camera(id).photoFile ?? null), id).toBe(rb.byMedium.halftonePage.sigma_w);
-    expect(reproSigmaFor(camera("R002").photoFile ?? null)).toBe(rb.byPage["S001_leaf132_"].sigma_w);
+    expect(reproSigmaFor(camera("R001").photoFile ?? null, undefined, 3916)).toBe(rb.byMedium.photographicPrint.sigma_w);
+    for (const id of ["R002", "R003", "R004", "R108", "R110", "R111", "R112"]) {
+      const c = camera(id);
+      expect(reproSigmaFor(c.photoFile ?? null), id).toBe(rb.byMedium.halftonePage.sigma_w);
+      expect(reproSigmaFor(c.photoFile ?? null, undefined, c.photoCrop![2]), id).toBeCloseTo(rb.byMedium.halftonePage.sigma_pagePx / c.photoCrop![2], 12);
+    }
+    // the R002 inset (321 px) takes about twice the full-measure plates' share, from geometry alone
+    expect(reproSigmaFor(camera("R002").photoFile ?? null, undefined, 321) / reproSigmaFor(camera("R003").photoFile ?? null, undefined, 684)).toBeCloseTo(684 / 321, 9);
     expect(rb.freeCameras.sigma_w).toBe(0);
     expect(reproSigmaFor(null)).toBe(0);
     expect(reproSigmaFor(undefined)).toBe(0);
     expect(reproSigmaPx(1600, "halftonePage")).toBeCloseTo(1600 * rb.byMedium.halftonePage.sigma_w, 9);
+    expect(reproSigmaPx(1600, "halftonePage", undefined, 684)).toBeCloseTo((1600 * rb.byMedium.halftonePage.sigma_pagePx) / 684, 9);
   });
   it("sigma 0 is the identity in one fetch per axis (no extra pass or fetch for free views)", () => {
     const s = blurSteps(1600, { reproSigma_w: 0, halationRadius_w: params.halation.radius_w });

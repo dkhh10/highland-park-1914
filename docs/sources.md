@@ -1060,6 +1060,55 @@ page numbers from running heads, may be off by one); not a web-fetch summary.
   (226 H and D) straight line about 1 : 25, plate B (95 H and D) 1 : 111, gamma above 1
   increases contrast, landscape range about 1 : 30. Confidence: high for wording (OCR, two
   scans), medium for page numbers.
+- **S320 additions (Cassell 1911, light print 48, read 2026-12-21 as the OCR text of `cu31924030707867`,
+  which ends at about p.145 ("Copying"); page images not seen; OCR spelling garbled, quotes as
+  printed with obvious OCR slips corrected).** Anastigmat, p.30: "A lens free from the defect known as
+  astigmatism"; Aplanat, p.35: "now usually applied to lenses of the rapid rectilinear type";
+  Architectural Photography, p.38: "Wide-angle lenses, or those that include a large expanse of view,
+  become a necessity in most architectural work" and "An anastigmat possesses so many advantages that
+  no other type of lens should be employed"; Astigmatism, p.44: "usually found in portrait and
+  rectilinear lenses", "more noticeable towards the edges of the field, the centre being quite free
+  from it", "may be minimised by the employment of a small aperture, but cannot be entirely removed";
+  Central Spot, p.97: cross-reference "See 'Flare'" (the Flare entry is past the end of the OCR file,
+  not read); Circle of Illumination, p.108: "A lens having a relatively large circle of illumination as
+  compared with its focal length is known as a wide-angle lens"; Backings, p.51 (prevent "reflections
+  which cause halation"); "Compensator" Negatives, p.136 (halation without backing, "particularly
+  interiors"); Control in Printing, pp.140-141 (a bright window in an interior held back in printing;
+  "The effects of slight halation may be entirely removed in this manner"). Not found in this OCR file
+  (past its end): Flare, Halation, Irradiation, Interiors, Factories, Rectilinear, Wide-angle. Used for:
+  photo1914.params.json vignette (lens type, wide-angle), lensFlare (lens types: 4 air-glass surfaces),
+  evaluatedNotApplied.fieldSoftness. The numbers themselves are physics, not Cassell: the cos^4 law of a
+  rectilinear lens's image-plane illumination and the Fresnel reflectance ((n - 1) / (n + 1))^2 of an
+  uncoated glass surface (0.043 at n 1.52); both standard optics, no ledger source of their own.
+  Confidence: high (wording), medium (that these lens types were the Ford photographer's: not recorded).
+- **S320 use in light pass 49 (flash dose rule, D220; no reference photograph opened or measured).**
+  `world/lighting/shop_se.json` flash.rule.dose_src49. Bennett's table (p.231): "Rooms or
+  workshops with skylights 10 to 20 sec." at f/16, 200 H and D, best light at midday in June, for a
+  fully exposed plate. Converted to the flash dose chain's terms:
+  - f/11 (the Crabtree stop, p.257): x (11/16)^2 = 0.473;
+  - a plate of inertia 0.2324 c.m.s. (pp.480-481, speed = 34 / inertia = 146 H and D): x 200/146
+    = 1.37;
+  - a winter or spring forenoon, overcast, against midday in June: x 2 to 4 (**estimate**: Table II
+    is not legible; geometric middle 2.83).
+
+  T_day = 27 s (range 13 to 52 s). With t_open = 1 s (open flash; p.235 asks for a short exposure
+  where men work), the flash at the main subject is T_day / t_open = 27 x eDay. So
+  k = T_day / (9 t_open) = 3.0 per m^2 (range about 0.8 to 11 for t_open 0.5 to 2 s), and
+  charge = k x 4.225^2 = 53.55.
+
+  It also corrects a factor-2 slip in the bake-16 fallback. charge_src defines s = T_day / t_open
+  at a subject about 3 m away. The fallback put charge 10 at the 4.225 m median subject, which gave
+  only 9 k eDay = 5.0 eDay at the subject.
+
+  Previous values: charge 10, k 0.5602. Confidence: medium for Bennett's wording; low for the
+  season factor.
+- **S001 and R023 measurements for the 1914 print (light cleanse 50, 2026-12-21; D223).** Print points
+  and reproduction blur measured on unmatched copies only with
+  `docs/research/photo_process_scripts/07_unmatched_pages.mjs`: S001 leaves 136, 145, 214, 444 and
+  308 (ten halftone plates) and R023 (NARA "Picturing the Century" print 917, Commons copy). Figures and
+  caveats in `docs/research/photo_process_plates.md` addendum A2; used by `world/src/photo1914.params.json`
+  printStage.media (src50) and reproductionBlur.byMedium. The eight check-4 photographs were not opened.
+  Confidence: medium (halftone), low (R023, a resampled web copy).
 - **S107 addition (medium of the R001 image, historian r14, 2026-12-13).** The NARA image is a
   continuous-tone print in series 306-PSE (USIA). When and from what negative this print was made
   is not recorded in anything read; the catalogue page returned no content to an automated fetch.
@@ -2547,6 +2596,42 @@ realised shares: `docs/research/crowd_r36.md`. No scored plate (R001-R004, R108,
   `OUTFIT_RANGES_B`, `MOUSTACHE_P` and the skin tones are resolved by this section. `COAT_TONE_MAX` and
   `postureRule.h27` keep their values (D203 rulings 7 and 8; their comments are not changed in this pass).
 
+## Added by materials pass mat-scanned (2026-12-20; D209): CC0 scanned surfaces
+
+Downloads approved by Dennis in D209 (ambientCG and Poly Haven only). Raw files stay outside the repository in
+`.claude/downloads/textures/polyhaven/<asset>/` (git-ignored); only processed maps ship (`assets/tex/*.webp`,
+generated by `world/materials/gen_textures.py` with `world/materials/scan_layer.py`). Each scan is used as the
+SURFACE of a slot (grain, pores, dents, scratches, relief, roughness pattern), never as its colour or its dirt:
+the slot's colour, meanY and every grime, oil and wear term keep their own sources. The scans are not
+photographs of Highland Park and carry no historical claim beyond "this is what such a material's surface is
+like". Downloaded 2026-12-20, 2K (2048 x 2048) JPG, maps: diffuse, OpenGL normal, roughness, displacement.
+
+- **S376 Poly Haven, "Old Wooden Floor 03"** (scan Charlotte Baglioni, processing Jenelle van Heerden).
+  https://polyhaven.com/a/old_wooden_floor_03 ; files
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wooden_floor_03/old_wooden_floor_03_{diff,nor_gl,rough,disp}_2k.jpg`
+  (3,593,740 / 2,035,598 / 2,324,087 / 657,914 bytes; SHA-256 of diff ac22acdd...1151). Licence CC0.
+  Real size 1.199 m square; 13 boards across (seam pitch 157.5 px = 3.6 in, measured on the displacement map).
+  Worn, scratched, dented hardwood strip floor. Good for: surface of `mat.env.wood_plank` (S001 p.23: machine-shop
+  floors "of wood over tar rock or cinders"; plant.json plank width 3.5 in, strip flooring). Confidence: medium
+  for the kind of surface (hardwood strip, worn), species not recorded for Highland Park.
+- **S377 Poly Haven, "Green Metal Rust"** (Rob Tuytel). https://polyhaven.com/a/green_metal_rust ; files
+  `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_{diff,nor_gl,rough,disp}_2k.jpg`
+  (787,402 / 357,436 / 690,649 / 1,013,126 bytes; SHA-256 of diff 72751555...7ab2). Licence CC0. Real size 1.0 m.
+  Painted steel plate with dents, scratches and rust pits. Good for: surface of painted steel and japanned iron
+  (`mat.env.steel_dark`, `mat.env.steel_roof_light`, `mat.mach.painted_pipe`, `mat.mach.sheet_steel`); its green
+  hue is not used (chroma 0 to 0.25 of its own hue variation). Confidence: low to medium (generic painted steel).
+- **S378 Poly Haven, "Rust Coarse 01"** (Dimitrios Savva, Rico Cilliers). https://polyhaven.com/a/rust_coarse_01 ;
+  files `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_{diff,nor_gl,rough,disp}_2k.jpg`
+  (3,519,719 / 3,685,688 / 2,845,362 / 1,477,214 bytes; SHA-256 of diff 5b880167...e392). Licence CC0. Real size
+  2.2 m. Coarse, pitted, scaled iron surface. Good for: surface of unpainted grey-iron castings (`mat.mach.cast_iron`;
+  S154 p.351, the flywheel "practically a thin cast-iron disk"). More oxidised than shop castings, so its detail
+  is applied at exponent 0.7 and 0.15 of its hue. No CC0 scan of a fresh sand-cast skin was found on Poly Haven.
+  Confidence: low.
+- Previews: Poly Haven thumbnails of about 40 candidates (cdn.polyhaven.com) and the 2K diffuse maps of
+  "Wood Floor Worn" (knotty pine, 6-in boards: rejected for the 3.5-in strip floor) and "Metal Plate 02"
+  (plate seams every 0.33 m: rejected, seams would show through the cell blend) were fetched to choose and
+  then deleted; nothing of them ships.
+
 ## Added by historian (slice 3 inputs, 2026-12-20; D209)
 
 Report: `docs/research/slice3_inputs.md`; targets: `docs/research/slice3_targets_proposal.md`. Tables:
@@ -2734,3 +2819,34 @@ Confidence for all: low. Seed 1914 (arbitrary, for reproducibility).
   artifacts 367411 and 255638 (https://www.thehenryford.org/collections/explore/artifact/367411). Publication
   1915, likely public domain in the US; THF images reference only. Might state expectations on cleanliness or
   dress; text not read (one web search, 2026-12-21). Confidence: not stated.
+- **S381 Querry, M. R., "Optical Constants," Contractor Report CRDC-CR-85034 (US Army Chemical Research and
+  Development Center, 1985), DTIC ADA158623.** Data read 2026-12-21 from the refractiveindex.info record that cites it
+  (https://refractiveindex.info/database/data/other/alloys/Cu-Zn/nk/Querry-Cu70Zn30.yml, "70% Cu, 30% Zn"); the report
+  itself was not opened. US government report; data used as physical reference only. Rows (wavelength um, n, k):
+  0.450 1.094 1.829; 0.550 0.527 2.765; 0.620 0.449 3.434; 0.660 0.445 3.778. Normal-incidence reflectance
+  R = ((n-1)^2 + k^2) / ((n+1)^2 + k^2), computed here: 0.434 at 450 nm, 0.789 at 550 nm, 0.871 at 620 nm, 0.891 at
+  660 nm; **clean 70/30 brass F0 about 0.89 / 0.79 / 0.43 (red / green / blue, linear)**, the same method and
+  wavelengths as S319 for iron. A laboratory surface: an upper bound for oily, tarnished shop brass. Used for
+  `world/materials/library.json` `mat.mach.brass` params.color (light cleanse 52, queued as
+  `world/lighting/rebake_queue/light-cleanse52_materials.patch`). Brass composition of the magneto's brass parts not
+  sourced (S132 p.52 names brass for non-magnetic ends, 1922, no alloy). Confidence: high for the data as tabulated, medium
+  for its use (alloy assumed).
+
+## Light cleanse 52 (second-pass cleanse, D224 ruling 3, 2026-12-21)
+
+Plate-free bases for the items D224 ruling 3 left open. Nothing measured on the 8 matched photographs and nothing set by
+rendering. Old values kept as `*withdrawn52` fields beside the new ones.
+- Haze anisotropy g 0.35 -> 0.68 and colour [0.96, 0.95, 0.92] -> neutral (`world/lighting/shop_se.json`, runtime only):
+  Mie computation, `docs/research/cleanse52_scripts/mie_g.py` (Bohren-Huffman series, pure Python; inputs: oil-mist
+  droplets 0.5-3 um from `air_and_lamps.md` sec. 3.3, soot and dust size ranges and refractive indices as estimates,
+  equal extinction shares as in `singleScatterAlbedo_src50`). g of the mixture 0.706 / 0.675 / 0.650 at 450 / 550 /
+  660 nm; scattering colour within 3 % of neutral (slightly blue). `estimate`, low.
+- printTone.rgb [1.0, 0.985, 0.95] -> [1, 1, 1] (`world/src/photo1914.params.json`): neutral default; a scan's hue
+  carries the scanner's white balance, so no copy gives the print tone.
+- Queued for the night re-bake (`world/lighting/rebake_queue/light-cleanse52_materials.patch`, after the depth49 and
+  cleanse50 patches): floor band oil 0.55 -> 0.6 and aisle from/to 1.0-2.0 -> 0.6-1.5 m, wear 0.9 -> 0.5 (layout facts:
+  stand-off, standing oval, 3-ft truck; ordering; D223 middle); stain near/strength 0.85/0.8 -> 0.5/0.5 and strands
+  0.45/1.1 -> 0.5/1.0 (D223 middle, mean-preserving); oilRoughness 0 kept as the neutral default; brass colour from
+  S381, dark at half, roughness centred on 0.5, tarnish colour the recipe default; painted-pipe bareChips 0.01 -> 0
+  (recipe default), oilRuns 0.5 re-based as the D223 middle; shop pipe columns to light paint (mat.env.steel_roof_light)
+  from the unmatched views S147 p.11 and S001 p.419 lower (re-rules D076 K1; dark lower band not modelled).

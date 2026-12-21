@@ -15,8 +15,10 @@ describe("photo1914 pass constants", () => {
   it("equal the params file", () => {
     expect(C.ortho).toEqual(params.orthochromaticResponse.weights_linearRGB);
     expect(C.reproSigma_w).toBe(params.reproductionBlur.freeCameras.sigma_w);
-    expect(C.vignetteStrength).toBe(params.vignette.strength);
-    expect(C.vignettePower).toBe(params.vignette.power);
+    expect(C.vignetteTan2).toBeCloseTo(Math.tan((params.vignette.halfDiagonal_deg * Math.PI) / 180) ** 2, 12);
+    expect(C.flareFraction).toBe(params.lensFlare.fraction);
+    expect(C.flareSigma_w).toBe(params.lensFlare.sigma_w);
+    expect(C.flareCap).toBeCloseTo(params.lensFlare.sourceCap_rel * params.negative.midIn, 12);
     expect(C.halationThreshold).toBeCloseTo(params.halation.threshold_rel * params.negative.midIn, 12);
     expect(C.halationRadius_w).toBe(params.halation.radius_w);
     expect(C.halationStrength).toBe(params.halation.strength);
@@ -41,7 +43,7 @@ describe("photo1914 pass constants", () => {
   });
 
   it("covers every step of the params' order", () => {
-    expect(params.order).toEqual(["orthochromaticResponse", "vignette", "halation", "exposure", "negative", "paper", "grain", "reproductionBlur", "printStage", "printTone"]);
+    expect(params.order).toEqual(["orthochromaticResponse", "vignette", "lensFlare", "halation", "exposure", "negative", "paper", "grain", "reproductionBlur", "printStage", "printTone"]);
   });
 
   it("print stage: medium by the matched camera's photograph, the print's range onto the reproduction", () => {
@@ -84,7 +86,7 @@ describe("photo1914 pass constants", () => {
     const rho = Math.pow(10, -dp);
     const enc = rho <= 0.0031308 ? rho * 12.92 : 1.055 * Math.pow(rho, 1 / 2.4) - 0.055;
     expect(characteristicCurve(C.chain.threshold * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(enc, 10);
-    expect(vignette(1)).toBeCloseTo(1 - params.vignette.strength, 12);
+    expect(vignette(1)).toBeCloseTo(Math.pow(Math.cos((params.vignette.halfDiagonal_deg * Math.PI) / 180), 4), 12);
     expect(halationSource(C.halationThreshold)).toBe(0);
   });
 });
@@ -105,13 +107,16 @@ describe("overcast sky through diffusing glass (lit/sky.ts)", () => {
 describe("per-photograph print stage (light pass 8; exposure keys withdrawn in light pass 15)", () => {
   const cams = ["R002", "R003", "R004", "R108", "R110", "R111", "R112"];
   const cam = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../cameras/${id}.json`, import.meta.url)), "utf8"));
-  it("a matched camera gets its page's black and no exposure key; a free camera the medium's", () => {
+  it("a matched camera gets its medium's white and black (one pair per medium, light cleanse 50) and no exposure key; a free camera the default medium's", () => {
+    const h = params.printStage.media.halftonePage;
     for (const id of cams) {
       const e = photoPrintFor(id, cam(id).photoFile);
       expect(e).not.toHaveProperty("key");
       expect(e.medium).toBe("halftonePage");
+      expect(e.white, id).toBe(h.paperWhite);
+      expect(e.black, id).toBe(h.paperBlack);
     }
-    expect(photoPrintFor("R111", cam("R111").photoFile).black).toBe(0.016);
+    expect(params.printStage).not.toHaveProperty("paperBlackByPage");
     const free = photoPrintFor(null, null);
     expect(free.black).toBe(params.printStage.media.photographicPrint.paperBlack);
   });

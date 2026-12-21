@@ -127,6 +127,20 @@ export const REPRO_S = 3;
 export const HAL_S = 6;
 /** Halation blur resolution (fraction of the canvas); unchanged. */
 export const HAL_SCALE = 0.5;
+/**
+ * Light print 48: lens-flare blur (photo1914.params.json lensFlare): kernel size and resolution. The flare
+ * source is box-filtered onto an eighth-resolution target (FLARE_TAPS bilinear fetches cover each 8 x 8 block)
+ * and blurred there; its sigma (0.05 of the width) is about 16 texels at 2560 px, so the coarse target loses
+ * nothing visible.
+ */
+export const FLARE_S = 12;
+export const FLARE_SCALE = 1 / 8;
+/** Offsets (full-resolution pixels from the coarse texel's centre) of the 4 x 4 bilinear box fetches: each averages 2 x 2 pixels. */
+export const FLARE_TAPS = [-3, -1, 1, 3] as const;
+/** Eighth-resolution size of the flare targets. */
+export const flareSize = (w: number, h: number) => [Math.max(Math.round(w * FLARE_SCALE), 1), Math.max(Math.round(h * FLARE_SCALE), 1)] as const;
+/** Step (coarse texels) of the flare blur at drawing-buffer width W. */
+export const flareStep = (W: number, flareSigma_w: number) => (flareSigma_w * W * FLARE_SCALE) / gaussianNodeSigma(FLARE_S);
 
 /**
  * Steps (texels of the target each pass works in) of the two blurs at drawing-buffer width W, as

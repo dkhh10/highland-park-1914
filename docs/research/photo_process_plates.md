@@ -487,3 +487,27 @@ side, a rod, a lamp or box edge, a rim). None is a speck, a dust mark or a paint
 **Rule applied (lead, D153 amended):** per medium, sigma is the smaller of the frame-border figure
 and the 5th sharpest pooled interior step. Here the interior figure is the smaller for both media
 and for R002. The values adopted are in `world/src/photo1914.params.json` `reproductionBlur`.
+
+## Addendum A2: print points and blur on unmatched copies only (lighting agent, light cleanse 50, 2026-12-21)
+
+D223 ruling 2 withdraws addendum A1's figures as a basis: they were measured on the eight matched
+check-4 photographs. `scripts/07_unmatched_pages.mjs` (photo_process_scripts/) applies the same
+definitions to unmatched copies only; none of the eight was opened.
+
+- Pages: S001 leaves 136, 145, 214, 444 (two plates each) and 308 (two plates; the left is R006's
+  photoCrop). Plate frames read once by eye from a 100 px grid, searched 25 px inside the frame.
+- Halftone print points (Rec. 709 luma of the stored file): plate 0.5th percentile, median of ten
+  plates **0.055** (0.039-0.106); plate 99.5th percentile **0.561** (0.467-0.647); bare page strip
+  median 0.706. These replace 0.050 / 0.501 / 0.757 and the per-page blacks.
+- Halftone blur: 743 clean steps; 5th sharpest **1.582 file px** (3rd 1.535, 10th 1.632), sigma
+  0.617 page px. Normalised per plate width: 2.375 per mille (3rd 2.295, 10th 2.418), sigma 0.927
+  per mille. The runtime takes the page figure over each view's plate width (photoCrop), so the R002
+  inset no longer needs its own entry.
+- Photographic print, R023 (NARA print 917, a 1824 px web copy): 99.5th / 0.5th percentile
+  **0.969 / 0.012**; blur 885 clean steps, 5th sharpest 0.838 px = 0.460 per mille, sigma 0.179 per
+  mille. Low confidence: the copy reaches 0 and 255 and its sharpest steps rise in under one pixel, so
+  it was probably resampled, level-stretched and sharpened.
+- Black from white through the paper's range 1 : 25 (the audit's alternative) assumes a
+  reflectance-faithful sRGB scan: it gives 0.106 (halftone) and 0.213 (print), against measured
+  0.055 and 0.012 on the same unmatched copies. The scans are not reflectance-faithful (hist_r14 H4),
+  so the measured values are used.
