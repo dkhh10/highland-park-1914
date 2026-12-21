@@ -51,13 +51,13 @@ R = {n: i for i, n in enumerate(REGIONS)}
 # meaning (face_detail, cuff_roll, overall_bib, jacket_hem -> shirt_rolled, shirt_long, overalls,
 # jacket) and 15 was added, the runtime limit (look texture columns 16-31). Meshes and the
 # variants table are rebuilt together, and the runtime reads the names from the table.
-PIECES = ["body", "shirt_rolled", "shirt_long", "apron_long", "apron_half", "waistcoat",
-          "overalls", "jacket", "cap_flat", "cap_knit", "hat_bowler", "moustache",
-          "cap_flat_low", "cap_flat_back", "braces", "trousers"]
+# crowd r38: the list lives in char_style.PIECES (slot 10 renamed hat_felt; hat_bowler, belt, apron_long_coat and
+# spectacles appended, the runtime limit raised to 24 in world/src/crowd.ts LOOK_W)
+from char_style import PIECES  # noqa: E402
 # names the procedural Body still builds and the MakeHuman build drops (ids past the shipped list)
 LEGACY_PIECES = ["face_detail", "cuff_roll", "overall_bib", "jacket_hem"]
 PC = {n: i for i, n in enumerate(PIECES + LEGACY_PIECES)}
-HEAD_PIECES = ["cap_flat", "cap_knit", "hat_bowler", "cap_flat_low", "cap_flat_back"]
+HEAD_PIECES = ["cap_flat", "cap_knit", "hat_felt", "cap_flat_low", "cap_flat_back", "hat_bowler"]
 # trouser waist (fraction of stature): period trousers sat at the natural waist, above the navel,
 # held by braces (R001, R003, R053)
 WAIST_Z_H = 0.612
@@ -869,6 +869,7 @@ class Body:
         # still only 0.2-1.1 cm above them (about 1.7 cm per 0.010)
         self.cap_flat(PC["cap_flat_back"], tilt=7.0, dz=0.026, dy=0.010, slope=4.0)
         self.cap_knit()
+        self.hat_felt()
         self.hat_bowler()
         self.moustache()
 
@@ -1130,7 +1131,26 @@ class Body:
                          tilt=math.radians(6))
 
     def hat_bowler(self):
-        """Soft felt hat (crowd pass 8; the piece keeps its name): a worn felt with a creased crown
+        """True bowler (crowd r38, D217 ruling 4 item 1: about 1 % of heads, S379; a foreman at the body drop, S304): a
+        hard, round crown, a narrow brim curled up at the sides and dipping a little front and back, a ribbon band. The
+        piece of this name before r38 was the soft felt hat (now hat_felt)."""
+        nh, hb, H = self.head_frame()
+        top = self.hz(0.159)
+        c = vec(0, nh.y, top - 0.030 * H * hb)
+        R0 = 0.048 * H * hb
+        prof = [(R0 * 1.36, 0.006 * H), (R0 * 1.30, 0.000 * H), (R0 * 1.02, 0.000 * H),
+                (R0 * 1.00, 0.004 * H), (R0 * 1.00, 0.016 * H), (R0 * 1.01, 0.030 * H),
+                (R0 * 0.94, 0.046 * H), (R0 * 0.74, 0.058 * H), (R0 * 0.40, 0.064 * H), (R0 * 0.05, 0.065 * H)]
+
+        def mod(i, ux, uf, x, y, z):
+            if i <= 1:      # brim: curled up at the sides, dipping a little front and back
+                z = z + 0.007 * H * ux * ux - 0.002 * H * uf * uf
+            return x, y, z
+        self.soft_piece(prof, c, 1.12, lambda i: R["cap_band"] if i in (3, 4) else R["cap"], PC["hat_bowler"],
+                        mod=mod)
+
+    def hat_felt(self):
+        """Soft felt hat (crowd pass 8; named hat_bowler until crowd r38): a worn felt with a creased crown
         pinched at the front and a soft brim turned down in front and up a little at the back (R001
         centre back, R110 foreground; S001 plates). Was a stiff bowler (R053, shift change, not the
         shop floor)."""
@@ -1156,7 +1176,7 @@ class Body:
             if t > 0.4:
                 z = z - crease * H * math.exp(-(ux / 0.45) ** 2) * (t - 0.4) / 0.6
             return x, y, z
-        self.soft_piece(prof, c, 1.12, lambda i: R["cap_band"] if i in (3, 4) else R["cap"], PC["hat_bowler"],
+        self.soft_piece(prof, c, 1.12, lambda i: R["cap_band"] if i in (3, 4) else R["cap"], PC["hat_felt"],
                         mod=mod)
 
     def moustache(self):

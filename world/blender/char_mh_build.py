@@ -42,6 +42,8 @@ import char_style as cs
 # of the nine outfits is in the mesh and drawn masked (the runtime cannot skip a hidden piece),
 # while one worker shows about half of it (build log "visible")
 BUDGET = {0: 13500, 1: 4600, 2: 1490}
+# crowd r38: build the belt, apron_long_coat and spectacles pieces (HP_CHAR_R38=0: off, the pre-r38 meshes)
+R38_PIECES = os.environ.get("HP_CHAR_R38", "1") != "0"
 DEFORM = [b for b in cr.BONE_ORDER if b not in ("root", "prop")]
 _BASE = {}
 _LOD = {}
@@ -2288,6 +2290,193 @@ def _r21_head(sk, b, out):
 LOD_EXTRA = {("waistcoat", 0): 60}
 
 
+# ------------------------------------------------------------------------------------------------ crowd r38 pieces
+# D217 ruling 4 (census S379, world/crowd/costume_mix.json): a leather belt (instead of braces, items 4), the long bib
+# apron worn over the jacket (item 3) and steel-rimmed spectacles (item 7). Each its own piece (char_style.PIECES),
+# built here from this body's finished garments and joints, skinned like the cloth beneath (belt, apron) or rigid on
+# the head (spectacles). Dimensions are estimates.
+BELT_W = 0.032       # m: belt height (a strap of about 1 1/4 in)
+BELT_DROP = 0.020    # m: belt centre below the trousers' top edge (through the loops)
+BELT_OFF = 0.0040    # m: outer face over the trousers
+BELT_T = 0.0030      # m: strap thickness (top and bottom rims)
+BELT_N = {0: 28, 1: 16, 2: 10}
+APRON_COAT_CLEAR = 0.009   # m: the canvas over the jacket (char_resolve then holds it there in the working poses)
+APRON_COAT_SMOOTH = 8      # smoothing passes of the push field (no step at the jacket's hem)
+SPEC_R = 0.0165      # m: lens rim radius (round steel frames of about 33 mm)
+SPEC_WIRE = 0.0009   # m: wire half-thickness
+SPEC_GAP = 0.011     # m: lens plane in front of the lids
+SPEC_SEG = {0: 12, 1: 8}
+
+
+def _bary_weights(pts, bvh, V, T, Wd):
+    """Dense skin weights at points: barycentric on the nearest triangle of (V, T) with per-vertex dense weights Wd."""
+    out = np.zeros((len(pts), Wd.shape[1]))
+    for k, p in enumerate(pts):
+        q, _, fi, _ = bvh.find_nearest(Vector(p))
+        if q is None:
+            out[k, cr.BONE_ORDER.index("spine")] = 1.0
+            continue
+        a, b_, c = (Vector(V[j]) for j in T[fi])
+        bc = _bary(q, a, b_, c)
+        out[k] = bc[0] * Wd[T[fi][0]] + bc[1] * Wd[T[fi][1]] + bc[2] * Wd[T[fi][2]]
+    return out
+
+
+def _piece_part(V, F, Wd, region, piece, layer=1):
+    d = _part(V, F, Wd, region, layer)
+    d["PIECE"] = np.full(len(d["V"]), cr.PC[piece], dtype=np.int64)
+    return d
+
+
+def _belt(sk, b, L, tr, lod):
+    """A closed strap round the trousers' waist: outer face BELT_OFF over the trousers (rays from outside onto the
+    trousers mesh at each angle), top and bottom rims BELT_T deep. Region boots (leather; the boot colour)."""
+    s = L["s"]
+    V, F = tr["V"], np.asarray(tr["F"])
+    tb = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in F])
+    zt = float(V[:, 2].max())
+    zc = zt - BELT_DROP * s
+    band = V[np.abs(V[:, 2] - zc) < 0.03 * s]
+    cx, cy = float(band[:, 0].mean()), float(band[:, 1].mean())
+    n = BELT_N[lod]
+    rows = []
+    for z in (zc - 0.5 * BELT_W * s, zc + 0.5 * BELT_W * s):
+        outer, inner = [], []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            d = Vector((math.cos(a), math.sin(a), 0.0))
+            hit = tb.ray_cast(Vector((cx, cy, z)) + d * 0.6, -d, 0.6)[0]
+            r = (Vector(hit) - Vector((cx, cy, z))).length if hit is not None else 0.16 * s
+            outer.append((cx + d.x * (r + BELT_OFF), cy + d.y * (r + BELT_OFF), z))
+            inner.append((cx + d.x * (r + BELT_OFF - BELT_T), cy + d.y * (r + BELT_OFF - BELT_T), z))
+        rows.append((outer, inner))
+    (ob, ib), (ot, it) = rows
+    P = np.array(ob + ot + ib + it)
+    OB, OT, IB, IT = 0, n, 2 * n, 3 * n
+    tris = []
+    for k in range(n):
+        k1 = (k + 1) % n
+        tris += [(OB + k, OB + k1, OT + k1), (OB + k, OT + k1, OT + k)]       # outer face
+        tris += [(OT + k, OT + k1, IT + k1), (OT + k, IT + k1, IT + k)]       # top rim
+        tris += [(IB + k, IB + k1, OB + k1), (IB + k, OB + k1, OB + k)]       # bottom rim
+    bt = np.asarray(b["T"])
+    bvh = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in bt])
+    Wd = _bary_weights(P, bvh, b["V"], bt, np.asarray(b["W"]))
+    return _piece_part(P, tris, Wd, cr.R["boots"], "belt")
+
+
+def _apron_over_jacket(sk, b, apron, jacket):
+    """The long bib apron (with its straps) worn over the jacket: every vertex pushed along the body normal until it
+    lies APRON_COAT_CLEAR outside the jacket there (a ray from the body surface onto the jacket), the push field smoothed
+    over the apron so the canvas has no step at the jacket's hem, never below the needed push. Same triangles, weights
+    and regions as apron_long; piece apron_long_coat."""
+    V = apron["V"].astype(np.float64).copy()
+    F = np.asarray(apron["F"])
+    bt = np.asarray(b["T"])
+    bvh = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in bt])
+    jb = BVHTree.FromPolygons([tuple(v) for v in jacket["V"]], [tuple(int(i) for i in f) for f in np.asarray(jacket["F"])])
+    need = np.zeros(len(V))
+    nrm = np.zeros((len(V), 3))
+    for i, v in enumerate(V):
+        q, n, _, _ = bvh.find_nearest(Vector(v))
+        if q is None:
+            continue
+        nrm[i] = n
+        ha = (Vector(v) - q).dot(n)
+        hit = jb.ray_cast(q + n * 0.001, n, 0.09)
+        if hit[0] is not None:
+            hj = (hit[0] - q).dot(n)
+            need[i] = max(0.0, hj + APRON_COAT_CLEAR - ha)
+    nb = _adjacency(len(V), F)
+    push = need.copy()
+    for _ in range(APRON_COAT_SMOOTH):
+        push = np.maximum(need, _smooth_scalar(push, nb, 1))
+    V = V + nrm * push[:, None]
+    out = dict(apron)
+    out["V"] = V
+    out["N"] = cr.vertex_normals(V, F)
+    out["PIECE"] = np.full(len(V), cr.PC["apron_long_coat"], dtype=np.int64)
+    print("apron_long_coat %s: %d vertices pushed (max %.1f mm)" % (sk.bt["id"], int((need > 0).sum()), 1000 * float(push.max())))
+    return out
+
+
+def _tube(P, rr, sides, closed):
+    """A thin tube along the polyline P (n, 3): `sides`-gon cross-section of radius rr. Returns V, F."""
+    P = np.asarray(P, dtype=np.float64)
+    n = len(P)
+    V, F = [], []
+    for k in range(n):
+        a, c = P[(k - 1) % n if closed or k > 0 else k], P[(k + 1) % n if closed or k < n - 1 else k]
+        t = c - a
+        t /= max(np.linalg.norm(t), 1e-9)
+        up = np.array([0.0, 0.0, 1.0]) if abs(t[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+        u = np.cross(t, up)
+        u /= max(np.linalg.norm(u), 1e-9)
+        w = np.cross(t, u)
+        for j in range(sides):
+            ang = 2 * math.pi * j / sides
+            V.append(P[k] + rr * (math.cos(ang) * u + math.sin(ang) * w))
+    segs = n if closed else n - 1
+    for k in range(segs):
+        k1 = (k + 1) % n
+        for j in range(sides):
+            j1 = (j + 1) % sides
+            a, b_, c, d = k * sides + j, k * sides + j1, k1 * sides + j1, k1 * sides + j
+            F += [(a, b_, c), (a, c, d)]
+    return np.array(V), np.array(F, dtype=np.int64)
+
+
+def _spectacles(sk, b, lod):
+    """Round steel spectacles: two rims SPEC_GAP in front of the lids at the eye joints, a bridge over the nose and the
+    temples back along the side of the head to above the ear. Rigid on the head; region boots (dark steel). None at
+    lod 2 (under a pixel)."""
+    if lod not in SPEC_SEG:
+        return None
+    J = b["J"]
+    el, er = Vector(J["l-eye"]), Vector(J["r-eye"])
+    bvh = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in np.asarray(b["T"])])
+    n = SPEC_SEG[lod]
+    sides = 4 if lod == 0 else 3
+    parts_V, parts_F = [], []
+
+    def add(Vt, Ft):
+        off = sum(len(x) for x in parts_V)
+        parts_V.append(Vt)
+        parts_F.append(Ft + off)
+    fronts = []
+    for e in (el, er):
+        hit = bvh.ray_cast(e + Vector((0, -0.25, 0)), Vector((0, 1, 0)), 0.5)[0]
+        fronts.append((hit.y if hit is not None else e.y - 0.012) - SPEC_GAP)
+    yl = min(fronts)
+    ring_pts = {}
+    for side, e in (("l", el), ("r", er)):
+        pts = [(e.x + SPEC_R * math.cos(2 * math.pi * k / n), yl, e.z + 0.0015 + SPEC_R * 0.86 * math.sin(2 * math.pi * k / n))
+               for k in range(n)]
+        ring_pts[side] = pts
+        add(*_tube(pts, SPEC_WIRE, sides, True))
+    # bridge: inner rim points, arched over the nose
+    xi = sorted([el.x, er.x])
+    zb = 0.5 * (el.z + er.z) + 0.004
+    nose = bvh.ray_cast(Vector((0.0, -0.25, zb)), Vector((0, 1, 0)), 0.5)[0]
+    yb = min(yl, (nose.y if nose is not None else yl) - 0.003)
+    bridge = [(xi[0] + SPEC_R, yl, zb), (0.5 * (xi[0] + xi[1]), yb, zb + 0.003), (xi[1] - SPEC_R, yl, zb)]
+    add(*_tube(bridge, SPEC_WIRE, sides, False))
+    # temples: from each rim's outer edge back along the head side (rays from outside), to above the ear
+    for e in (el, er):
+        sg = 1.0 if e.x > 0 else -1.0
+        x0 = e.x + sg * SPEC_R
+        pts = [(x0, yl, e.z + 0.0015)]
+        for t in np.linspace(0.15, 1.0, 5):
+            y = yl + t * 0.095 * sk.H / 1.7
+            hit = bvh.ray_cast(Vector((sg * 0.3, y, e.z + 0.002)), Vector((-sg, 0, 0)), 0.6)[0]
+            x = (hit.x + sg * 0.004) if hit is not None else x0
+            pts.append((sg * max(sg * x, sg * x0), y, e.z + 0.002 - 0.004 * t * t))
+        add(*_tube(pts, SPEC_WIRE, sides, False))
+    V = np.concatenate(parts_V)
+    F = np.concatenate(parts_F)
+    return _piece_part(V, F, [_dense_w("head")] * len(V), cr.R["boots"], "spectacles", layer=2)
+
+
 def body_arrays(sk, lod):
     key = (sk.bt["id"], lod)
     if key in _LOD:
@@ -2320,6 +2509,16 @@ def body_arrays(sk, lod):
                 g = gl.merge([g, gl.apron_straps(gid, G, G[gid], b, L, lod)])
         garments.append(g)
         print("garment %s lod%d %s: %d triangles" % (sk.bt["id"], lod, gid, len(g["F"])))
+    # crowd r38 (D217 ruling 4): belt, long apron over the jacket, spectacles
+    gby = {gid: g for gid, g in zip(cg.GARMENTS, garments)}
+    if R38_PIECES:
+        garments.append(_belt(sk, b, L, gby["trousers"], lod))
+        garments.append(_apron_over_jacket(sk, b, gby["apron_long"], gby["jacket"]))
+        sp = _spectacles(sk, b, lod)
+        if sp is not None:
+            garments.append(sp)
+        for g in garments[len(cg.GARMENTS):]:
+            print("r38 piece %s lod%d %s: %d triangles" % (sk.bt["id"], lod, cr.PIECES[int(g["PIECE"][0])], len(g["F"])))
     gtris = sum(len(g["F"]) for g in garments)
     # every piece counts: hidden ones are still drawn (masked)
     target = BUDGET[lod] - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \

@@ -31,12 +31,18 @@ NECK_PUSH = 0.006        # m, skin need against the head and neck (collars)
 MAX_PUSH = 0.022         # m (a need beyond it is a pose or weight problem, not ease)
 GARMENTS = ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket", "apron_long",
             "apron_half", "braces")
+# crowd r38 (D217 ruling 4): the belt (worn over the trousers and the shirt's tail, under the long apron) and the long
+# apron worn over the jacket (char_mh_build.py _belt, _apron_over_jacket)
+GARMENTS = GARMENTS + ("belt", "apron_long_coat")
 # outer -> the garments it is worn over (check_workers.py LAYERS)
 # crowd r13: braces are also worn over the long-sleeved shirt and under the long apron (char_style
 # shirt_apron, stripe_bib_apron, stripe_rolled), so they are held over both shirts and the apron over them
 UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "apron_long": ("shirt_long", "shirt_rolled", "trousers", "braces"),
          "apron_half": ("waistcoat", "jacket", "trousers"), "braces": ("shirt_rolled", "shirt_long"),
-         "overalls": ("shirt_rolled",), "jacket": ("trousers",)}
+         "overalls": ("shirt_rolled",), "jacket": ("trousers",),
+         # crowd r38
+         "belt": ("trousers", "shirt_long", "shirt_rolled"), "apron_long_coat": ("jacket", "trousers")}
+UNDER["apron_long"] = UNDER["apron_long"] + ("belt",)
 # crowd r10 (item 1, the apron holes of wait.h27 and the magnet clip): the waist apron hangs below the
 # waistcoat's and the jacket's hem over the trouser thighs, so it is also held over the trousers (before,
 # nothing kept it out of them: the measure has no apron_half/trousers pair, build/r10/apron_pen.py counts it).
@@ -58,7 +64,7 @@ UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "apron_long": ("shirt_long
 # 0.060 m. Estimates, check_workers --measure on the place.small_part clips (5 bodies, 193 posed frames, same drape):
 # total 16,141 -> 15,263 (jacket/trousers 2,981 -> 2,524, jacket 630 -> 440, apron_half/jacket 766 -> 576). The
 # jacket alone at 0.040 m (apron_half at 0.040) moved the share onto the apron: apron_half/jacket 684 -> 1,933.
-APRON_MAX_PUSH = {"apron_half": 0.060, "apron_long": 0.030, "jacket": 0.040}
+APRON_MAX_PUSH = {"apron_half": 0.060, "apron_long": 0.030, "jacket": 0.040, "apron_long_coat": 0.030}   # crowd r38: + the apron over the jacket, as apron_long (estimate)
 APRON_ALL_CLIPS = False
 _A = __import__("os").environ.get("HP_APRON_EXP")       # "<half m>,<all clips 0|1>[,<long m>]": diagnostic scans only
 if _A:
@@ -69,8 +75,8 @@ _P = __import__("os").environ.get("HP_PUSH_EXP")       # "<garment>:<m>;...": pe
 if _P:
     for _it in _P.split(";"):
         APRON_MAX_PUSH[_it.split(":")[0]] = float(_it.split(":")[1])
-ORDER = ("shirt_long", "shirt_rolled", "trousers", "jacket", "overalls", "waistcoat", "braces", "apron_half",
-         "apron_long")
+ORDER = ("shirt_long", "shirt_rolled", "trousers", "jacket", "overalls", "waistcoat", "braces", "belt", "apron_half",
+         "apron_long", "apron_long_coat")
 # crowd r26: + fasten.brace.screw.h27 (the State A brace runs both clips; with the r25/r26 gaze the bolt clip alone left
 # the measure at 65.98 per frame against the 65.9 limit)
 FAMILIES = ("idle.stand", "wait.h27", "wait.h35", "fasten.brace.bolt.h27", "fasten.brace.screw.h27", "fasten.brace.screw.h35",
@@ -353,17 +359,17 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
     for g, cap in APRON_MAX_PUSH.items():
         lim[gv[g]] = cap
     layer = {"shirt_long": 0, "shirt_rolled": 0, "trousers": 0, "jacket": 1, "overalls": 1, "waistcoat": 1,
-             "braces": 1, "apron_half": 2, "apron_long": 2}
+             "braces": 1, "apron_half": 2, "apron_long": 2, "belt": 1, "apron_long_coat": 3}
     for g in GARMENTS:
         # garment vertices next to the head and neck (collars): NECK_PUSH for the shirt, one more
         # layer of ease for each garment over it (an outer collar capped like the shirt's let the
         # shirt collar through the jacket, pass 7 dev sheet)
         lim[gv[g][near[g] == 0]] = NECK_PUSH + 2 * CLEAR_LAYER * layer.get(g, 0)
-    for g in ("apron_half", "apron_long"):
+    for g in ("apron_half", "apron_long", "apron_long_coat"):
         # an apron is not pushed by the hands working in front of it (it billowed round them)
         near[g] = np.where(np.isin(near[g], (1, 2)), -1, near[g])
-    PHASES = (("shirt_long", "shirt_rolled", "trousers"), ("jacket", "overalls", "waistcoat", "braces"),
-              ("apron_half", "apron_long"))
+    PHASES = (("shirt_long", "shirt_rolled", "trousers"), ("jacket", "overalls", "waistcoat", "braces", "belt"),
+              ("apron_half", "apron_long", "apron_long_coat"))
     for rnd, phase in [(r, ph) for r in range(rounds) for ph in PHASES]:
         inners = sorted({u for g in phase for u in UNDER.get(g, ())})
         need = {g: np.zeros(len(gv[g])) for g in GARMENTS}

@@ -128,14 +128,14 @@ def vertex_charts(arr, L):
                 out[i] = "sleeve_" + sd
             else:
                 out[i] = "jacket" if p == PC["jacket"] else "torso"
-        elif p in (PC["waistcoat"], PC["braces"]):
+        elif p in (PC["waistcoat"], PC["braces"], PC["belt"]):     # crowd r38: + the belt
             out[i] = "vest"
         elif p in (PC["trousers"], PC["overalls"]):
             out[i] = "bib" if (p == PC["overalls"] and r == R["overall_bib"] and z[i] > L["waist"] + 0.02 * L["s"]) \
                 else "leg_" + sd
-        elif p in (PC["apron_long"], PC["apron_half"]):
+        elif p in (PC["apron_long"], PC["apron_half"], PC["apron_long_coat"]):     # crowd r38: + over the jacket
             out[i] = "apron"
-        elif p in [PC[k] for k in cr.HEAD_PIECES]:
+        elif p in [PC[k] for k in cr.HEAD_PIECES] + [PC["spectacles"]]:     # crowd r38: + the spectacles
             out[i] = "cap"
         elif p == PC["moustache"]:
             out[i] = "head"

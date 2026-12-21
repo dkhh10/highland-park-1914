@@ -38,13 +38,14 @@ EPS = 0.0015
 # inner piece -> outer pieces that may cover it (worn together in some outfit, or cap over hair)
 CANDIDATES = {
     "body": ["shirt_long", "shirt_rolled", "jacket", "overalls", "waistcoat", "trousers",
-             "cap_flat", "cap_flat_low", "cap_flat_back", "cap_knit", "hat_bowler"],
-    "shirt_long": ["waistcoat", "jacket", "apron_long", "braces", "overalls"],
-    "shirt_rolled": ["waistcoat", "apron_long", "braces", "overalls"],
-    "trousers": ["apron_long", "jacket", "overalls"],
+             "cap_flat", "cap_flat_low", "cap_flat_back", "cap_knit", "hat_felt", "hat_bowler"],
+    "shirt_long": ["waistcoat", "jacket", "apron_long", "braces", "overalls", "belt"],
+    "shirt_rolled": ["waistcoat", "apron_long", "braces", "overalls", "belt"],
+    "trousers": ["apron_long", "jacket", "overalls", "belt", "apron_long_coat"],
     "braces": ["apron_long", "waistcoat", "jacket"],
     "waistcoat": ["apron_half", "jacket"],
-    "jacket": ["apron_half"],
+    "jacket": ["apron_half", "apron_long_coat"],
+    "belt": ["apron_long"],     # crowd r38: belt, hat_felt (slot 10 renamed), hat_bowler (new), apron_long_coat
 }
 
 
@@ -98,7 +99,7 @@ def _min_dist(P, Q, chunk=2048):
 
 
 def cover_masks(arr, sk, poses, report=None):
-    """(n,) uint16: bit p set where piece p covers the vertex (see the module text)."""
+    """(n,) uint32 (crowd r38; uint16 before): bit p set where piece p covers the vertex (see the module text)."""
     V, F, P = arr["V"], arr["F"], arr["PIECE"]
     n = len(V)
     cover = np.zeros(n, dtype=np.int64)
@@ -151,7 +152,7 @@ def cover_masks(arr, sk, poses, report=None):
             cover[cand[ok]] |= 1 << op
             if report is not None:
                 report.append(dict(inner=inner, outer=outer, vertices=int(len(iv)), covered=int(ok.sum())))
-    return cover.astype(np.uint16)
+    return cover.astype(np.uint32)   # crowd r38: 20 pieces (was uint16)
 
 
 UNCOVER = "build/char_cover/char.worker.uncover.json"   # tool output, not shipped (cover masking is off in the shipped build)
@@ -185,7 +186,7 @@ def apply_uncover(arr, cover, bid, repo, log=print):
     for v, bits in e["clear"]:
         out[v] &= ~int(bits)
     log("cover %s: %d vertices uncovered after the clip-frame hole check" % (bid, len(e["clear"])))
-    return out.astype(np.uint16)
+    return out.astype(np.uint32)   # crowd r38: 20 pieces (was uint16)
 
 
 def hidden_faces(F, cover, piece_mask):

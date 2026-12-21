@@ -77,9 +77,10 @@ def visible_tris(arr, pieces):
 
 def max_visible(arr):
     best = 0
-    for o in cs.OUTFITS:
+    # crowd r38: every outfit form (sleeves, belt) and the spectacles
+    for o in cs.outfit_variants():
         for hw, _ in cs.HEADWEAR:
-            pcs = ["body", "face_detail"] + o["pieces"] + ([hw] if hw != "none" else []) + ["moustache"]
+            pcs = ["body", "face_detail"] + o["pieces"] + ([hw] if hw != "none" else []) + ["moustache", "spectacles"]
             best = max(best, visible_tris(arr, pcs))
     return best
 

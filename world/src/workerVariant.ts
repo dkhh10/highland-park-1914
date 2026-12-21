@@ -31,6 +31,23 @@ export interface VariantTables {
   palettes: Record<string, Weighted[] | string>;
   pieces: string[];
   regions: string[];
+  /** crowd r38 (D217): census-driven weights per plant state and department (char_style.OUTFIT_WEIGHTS_BY_STATE_DEPT,
+   *  HEADWEAR_BY_STATE_DEPT; departments of crowdPosture.ts departmentOf) */
+  outfitWeightsByStateDept?: Record<string, Record<string, Record<string, number>>>;
+  headwearByStateDept?: Record<string, Record<string, Record<string, number>>>;
+  /** crowd r38: two-step tone picks (class by the census shares, then an entry clear of the skin; char_style.decode) */
+  midSkin?: { minRatio: number };
+  midClasses?: Record<string, string[]>;
+  shirtTone?: { down: Record<string, number>; rolled: Record<string, number> };
+  apronTone?: Record<string, number>;
+  apronToneByDept?: Record<string, Record<string, number>>;
+  overallTone?: Record<string, number>;
+  trouserTone?: Record<string, number>;
+  classPalettes?: Record<string, Record<string, Weighted[]>>;
+  /** crowd r38: belt instead of braces (swap[0] -> swap[1] when u(support) < p) */
+  support?: { p: number; swap: [string, string] };
+  spectaclesProbability?: number;
+  hatPieces?: string[];
 }
 
 export interface WorkerLook {
@@ -116,8 +133,22 @@ function hairPalette(hair: Weighted[], skin: string, head: string, rule?: { minR
   return contrastPalette(hair, skin, rule.minRatio, rule.plateWeights);
 }
 
-/** Appearance of a worker; `state` (plant state A or B) selects the per-state outfit, headwear and skin weights. */
-export function decodeWorker(workerId: string, t: VariantTables, state?: string): WorkerLook {
+/** Entries of a mid class that print at least k apart from the skin; else the single farthest (char_style.mid_palette). */
+function midPalette(pal: Weighted[], skin: string, k: number, w: number[]): Weighted[] {
+  const ts = plateTone(skin, w);
+  const r = (c: string) => { const tc = plateTone(c, w); return Math.max(ts / tc, tc / ts); };
+  const out = pal.filter(([c]) => r(c) >= k);
+  if (out.length) return out;
+  let best = pal[0], br = -1;
+  for (const e of pal) { const v = r(e[0]); if (v > br) { br = v; best = e; } }
+  return [best];
+}
+
+const entries = (o: Record<string, number>): Weighted[] => Object.entries(o) as Weighted[];
+
+/** Appearance of a worker; `state` (plant state A or B) selects the per-state outfit, headwear and skin weights, and
+ *  `dept` (crowdPosture.ts departmentOf: benches, machineShop, chassisLine; crowd r38) the census department splits. */
+export function decodeWorker(workerId: string, t: VariantTables, state?: string, dept?: string): WorkerLook {
   const h0 = fnv1a32(workerId);
   const unit = (field: string): number => {
     const i = t.fields.indexOf(field);
@@ -125,52 +156,77 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   };
   const P = t.palettes as Record<string, Weighted[]>;
   const body = pick(unit("body"), t.bodies);
-  const sw = state ? t.outfitWeightsByState?.[state] : undefined;
+  const sw = (state && dept ? t.outfitWeightsByStateDept?.[state]?.[dept] : undefined) ?? (state ? t.outfitWeightsByState?.[state] : undefined);
   const outfit = pick(unit("outfit"), t.outfits.map((o) => [o.id, sw ? (sw[o.id] ?? 0) : o.weight] as Weighted));
   const o = t.outfits.find((x) => x.id === outfit)!;
   // crowd r34 follow-up (D196 ruling 3): sleeves down (char_style.outfit_pieces); field "sleeves" is appended
   const sd = t.sleevesDown;
   const down = !!sd && t.fields.includes("sleeves") && sd.outfits.includes(o.id) && unit("sleeves") < sd.p;
   const rolled = down ? false : o.rolled;
-  const opieces = down ? o.pieces.map((p) => (p === sd!.swap[0] ? sd!.swap[1] : p)) : o.pieces;
-  const hw = state ? t.headwearByState?.[state] : undefined;
+  let opieces = down ? o.pieces.map((p) => (p === sd!.swap[0] ? sd!.swap[1] : p)) : o.pieces;
+  // crowd r38: a belt instead of braces (char_style.SUPPORT)
+  const su = t.support;
+  if (su && opieces.includes(su.swap[0]) && unit("support") < su.p) opieces = opieces.map((p) => (p === su.swap[0] ? su.swap[1] : p));
+  const hw = (state && dept ? t.headwearByStateDept?.[state]?.[dept] : undefined) ?? (state ? t.headwearByState?.[state] : undefined);
   const head = pick(unit("headwear"), t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted));
   const skw = t.skinWeightsByState?.[state ?? "B"] ?? t.skinWeightsByState?.B;
   const skin = pick(unit("skin"), skw ? P.skin.map(([c], i) => [c, skw[i] ?? 0] as Weighted).filter(([, w]) => w > 0) : P.skin);
   const hair = pick(unit("hair"), hairPalette(P.hair, skin, head, t.bareHeadHair));
-  let shirtPal = o.shirt === "stripe" ? P.shirtStripe : P.shirtLight;
-  // crowd r11: a striped shirt whose stripe grounds all print within shirtSkin.minRatio of the skin takes its
-  // ground from palettes[shirtSkin.stripeFallback] (char_style.SHIRT_STRIPE_FALLBACK)
-  const fb = t.shirtSkin?.stripeFallback;
-  if (o.shirt === "stripe" && fb && P[fb] && t.shirtSkin && t.bareHeadHair
-    && !shirtPal.some(([c]) => { const a = plateTone(skin, t.bareHeadHair!.plateWeights), b = plateTone(c, t.bareHeadHair!.plateWeights); return Math.max(a / b, b / a) >= t.shirtSkin!.minRatio; })) {
-    shirtPal = P[fb];
-  }
   const cw = t.bareHeadHair?.plateWeights;
   const cover = (pal: Weighted[]): Weighted[] => coverPalette(pal, skin, t.coverSkin, cw);
-  const shirt = pick(unit("shirt"), o.shirt !== "jacket" && t.shirtSkin && t.bareHeadHair
-    ? cover(contrastPalette(shirtPal, skin, t.shirtSkin.minRatio, t.bareHeadHair.plateWeights)) : shirtPal);
-  const trousers = pick(unit("trousers"), cover(outfit === "overalls" ? P.denim : P.trousers));
-  const apron = pick(unit("apron"), cover(P.apron));
-  const jacket = pick(unit("jacket"), cover(P.jacket));
+  const r38 = !!(t.classPalettes && t.midSkin && t.midClasses && cw);
+  // crowd r38: the entries of class cls a man of this skin may wear (char_style.class_palette)
+  const classPal = (kind: string, cls: string, k?: number): Weighted[] => {
+    const pal = t.classPalettes![kind][cls];
+    if (t.midClasses![kind]?.includes(cls)) return midPalette(pal, skin, t.midSkin!.minRatio, cw!);
+    return cover(k !== undefined ? contrastPalette(pal, skin, k, cw!) : pal);
+  };
+  let shirtPal: Weighted[];
+  if (o.shirt === "light" && r38 && t.shirtTone && t.shirtSkin) {
+    const cls = pick(unit("tone"), entries(rolled ? t.shirtTone.rolled : t.shirtTone.down));
+    shirtPal = classPal("shirt", cls, t.shirtSkin.minRatio);
+  } else if (o.shirt === "stripe" || (o.shirt === "light" && !r38)) {
+    shirtPal = o.shirt === "stripe" ? P.shirtStripe : P.shirtLight;
+    // crowd r11: a striped shirt whose stripe grounds all print within shirtSkin.minRatio of the skin takes its
+    // ground from palettes[shirtSkin.stripeFallback] (char_style.SHIRT_STRIPE_FALLBACK)
+    const fb = t.shirtSkin?.stripeFallback;
+    if (o.shirt === "stripe" && fb && P[fb] && t.shirtSkin && t.bareHeadHair
+      && !shirtPal.some(([c]) => { const a = plateTone(skin, t.bareHeadHair!.plateWeights), b = plateTone(c, t.bareHeadHair!.plateWeights); return Math.max(a / b, b / a) >= t.shirtSkin!.minRatio; })) {
+      shirtPal = P[fb];
+    }
+    if (t.shirtSkin && t.bareHeadHair) shirtPal = cover(contrastPalette(shirtPal, skin, t.shirtSkin.minRatio, t.bareHeadHair.plateWeights));
+  } else {
+    shirtPal = P.shirtLight; // under a jacket or coat: not shown
+  }
+  const shirt = pick(unit("shirt"), shirtPal);
+  let trousers: string;
+  if (r38 && t.overallTone && t.trouserTone) {
+    if (outfit === "overalls") trousers = pick(unit("trousers"), classPal("overall", pick(unit("overallTone"), entries(t.overallTone))));
+    else trousers = pick(unit("trousers"), classPal("trouser", pick(unit("trouserTone"), entries(t.trouserTone))));
+  } else trousers = pick(unit("trousers"), cover(outfit === "overalls" ? P.denim : P.trousers));
+  const at = (dept ? t.apronToneByDept?.[dept] : undefined) ?? t.apronTone;
+  const apron = pick(unit("apron"), r38 && at ? classPal("apron", pick(unit("apronTone"), entries(at))) : cover(P.apron));
+  const jacket = pick(unit("jacket"), cover(o.shirt === "coat" && P.coatLight ? P.coatLight : P.jacket));
   const waistcoat = pick(unit("waistcoat"), cover(P.waistcoat));
-  const capPal = ({ cap_flat: P.cap, cap_knit: P.knit, hat_bowler: P.bowler } as Record<string, Weighted[]>)[head] ?? P.cap;
+  const capPal = ({ cap_flat: P.cap, cap_knit: P.knit, hat_bowler: P.bowler, hat_felt: P.felt } as Record<string, Weighted[]>)[head] ?? P.cap;
   const capc = pick(unit("capColour"), capPal);
   const must = unit("moustache") < t.moustacheProbability;
   const face = t.faces && t.fields.includes("face") ? pick(unit("face"), t.faces) : 0;
-  const torso = o.shirt === "jacket" ? jacket : shirt;
+  const torso = o.shirt === "jacket" || o.shirt === "coat" ? jacket : shirt;
   const boots = t.palettes.boots as string;
+  const hats = t.hatPieces ?? ["hat_bowler"];
   const colours: Record<string, string> = {
     skin_head: skin, skin_hands: skin, neck: skin,
     forearm_lower: rolled ? skin : torso,
     torso_upper: torso, sleeve_upper: torso,
     trousers, boots, hair, moustache: hair,
-    cap: capc, cap_band: head !== "hat_bowler" ? capc : "#121110",
+    cap: capc, cap_band: hats.includes(head) ? "#121110" : capc,
     apron, waistcoat, overall_bib: trousers, eyes: t.palettes.eyes as string,
   };
   const pieces = ["body", "face_detail", ...opieces];
   if (head !== "none") pieces.push(head);
   if (must) pieces.push("moustache");
+  if (t.spectaclesProbability && t.fields.includes("spectacles") && unit("spectacles") < t.spectaclesProbability) pieces.push("spectacles");
   let pieceMask = 0;
   for (const p of pieces) pieceMask |= 1 << t.pieces.indexOf(p);
   return { id: workerId, body, outfit, headwear: head, moustache: must, face, pieces, pieceMask: pieceMask >>> 0, colours };
@@ -261,13 +317,46 @@ export function capShape(workerId: string): CapShape {
  *                         rules against the skin (coverSkin, shirtSkin, bareHeadHair) keep their margins
  * decodeWorker is unchanged (char_style.py parity holds).
  */
-export const SKIN_VARY = { relief: [1.0, 1.8], weather: { contrast: 0.5, hairLo: 0.85, hairHi: 1.3, roughLo: -0.06, roughHi: 0.1 }, ruddy: [0.94, 1.06] } as const;
+/*
+ * Crowd r38 (D215 item 1, D217 ruling 4 item 6: "stubble and grime, less smooth skin"): relief 1.0..1.8 -> 1.1..2.1, the
+ * weathering's tile contrast 0.5 -> 0.85 and its hair mix (brows, stubble) 0.85..1.3 -> 0.9..1.7: the weathered half of
+ * the men show a heavier day's stubble and a blotchier, deeper-relieved face; the smooth young end barely moves. The
+ * hands and face also take the soiling exponent (SOIL). Estimates (no source counts stubble; S379 counts moustaches
+ * and spectacles only).
+ */
+export const SKIN_VARY = { relief: [1.1, 2.1], weather: { contrast: 0.85, hairLo: 0.9, hairHi: 1.7, roughLo: -0.06, roughHi: 0.12 }, ruddy: [0.94, 1.06] } as const;
 export interface SkinVary { relief: number; weather: number; ruddy: number }
 export function skinVary(workerId: string): SkinVary {
   const h0 = fnv1a32(workerId);
   const u = (k: number) => fmix32((h0 ^ (Math.imul(0x3c6ef372 + k, 0x9e3779b9) >>> 0) ^ 0xa54ff53a) >>> 0) / 4294967296;
   const lerp = (r: readonly number[], x: number) => r[0] + (r[1] - r[0]) * x;
   return { relief: lerp(SKIN_VARY.relief, u(0)), weather: u(1), ruddy: lerp(SKIN_VARY.ruddy, u(2)) };
+}
+/**
+ * Crowd r38 (D215 item 1, D217 ruling 4: "dirt and creases"; census S379 soiling: stained aprons, oily trouser legs,
+ * soiled overalls and chore coats on the unmatched plates; only two posed groups look clean, so soiling is on every
+ * work garment, strongest on aprons, overall legs and chassis-line men). Per-man soiling d in [0, 1] from the id (a salt
+ * no other per-man draw uses), uniform over the department's range (SOIL.byDept; estimate: the census notes the
+ * chassis men's dirt, no count). The runtime deepens the built per-vertex wear (char_mh_build.py _wear: oil at cuffs,
+ * forearms, knees, thigh fronts, hems and apron fronts; sweat at collar and back; 1 clean down to 0.60) by an exponent
+ * per region: colour x wear^(1 + k_region x d), k from SOIL.k (0 where a region takes none). The exponent rides in
+ * the alpha of the man's region colour texel (unused before), so no texel load and no varying is added; near and far
+ * alike. decodeWorker is unchanged (char_style.py parity holds). At the mean wear of a garment (about 0.85) the darkest
+ * man's apron prints about 10 % darker than a clean one; an oil patch (0.60) up to half as light. Estimates.
+ */
+export const SOIL = {
+  byDept: { benches: [0.15, 0.85], machineShop: [0.2, 0.9], chassisLine: [0.35, 1.0] } as Record<string, [number, number]>,
+  k: { apron: 1.2, overall_bib: 1.0, trousers: 0.9, torso_upper: 0.6, sleeve_upper: 0.7, forearm_lower: 0.8, waistcoat: 0.5,
+    cap: 0.4, skin_hands: 1.2, skin_head: 0.5, neck: 0.6 } as Record<string, number>,
+} as const;
+export function soilLevel(workerId: string, dept?: string): number {
+  const u = fmix32((fnv1a32(workerId) ^ 0x1f83d9ab) >>> 0) / 4294967296;
+  const [a, b] = SOIL.byDept[dept ?? "benches"] ?? SOIL.byDept.benches;
+  return a + (b - a) * u;
+}
+/** The wear exponent of one region of a man of soiling d (1 = as built). */
+export function soilExponent(region: string, d: number): number {
+  return 1 + (SOIL.k[region] ?? 0) * d;
 }
 /** Look regions of the man's skin (skinVary ruddy applies to them). */
 export const SKIN_LOOK_REGIONS = ["skin_head", "skin_hands", "neck"] as const;

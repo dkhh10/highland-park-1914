@@ -22,6 +22,11 @@ path = os.path.join(REPO, "assets", "char", "char.worker.variants.json")
 old_text = open(path).read()
 old = json.loads(old_text)
 keep = {k: old[k] for k in ("schema", "generator", "reference", "regions", "pieces", "shader")}
+# crowd r38: the piece list comes from char_style.PIECES (slot 10 renamed hat_felt, four pieces appended); the shipped
+# names must be a prefix of it apart from that rename
+_ren = {"hat_bowler": "hat_felt"} if keep["pieces"][10:11] == ["hat_bowler"] else {}
+assert [_ren.get(p, p) for p in keep["pieces"]] == cs.PIECES[:len(keep["pieces"])], "variants pieces are not a prefix of char_style.PIECES"
+keep["pieces"] = list(cs.PIECES)
 new_text = json.dumps(dict(keep, **cs.tables()), indent=1) + "\n"
 if "--check" in sys.argv:
     print("variants file up to date" if new_text == old_text else "variants file differs from char_style.py")
