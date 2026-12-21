@@ -9615,3 +9615,30 @@ Next: rebuild, then face registration, check_workers, the 8-view re-render, the 
    - (b) **R108's right aisle floor and roof go near-black.** Check on G grounds only: the flash's photographed position, the lamp state, and the depth49 daylight path in that bay. Do not raise a value until R108 matches.
    - (c) **R001 and R004 do not respond.** These are daylight views, and R004's evenly lit deep aisle is a tell. The pending night re-bake (whitewash 0.40, AO distance, materials, belt drops) is the next lever there. Measure after the bake.
 4. **Process.** From now on, critic briefs also bar docs/status.md and branch names.
+
+## D230: second-pass cleanse (light-cleanse52, 5b1203cd) accepted for plates; R108 darkness is the intended flash effect; single-photo background groups need a G/A split (2026-12-21)
+
+1. **Accepted bases:**
+   - Haze g 0.68: an estimate from a Mie calculation over oil mist, soot and dust; recorded range 0.65–0.71.
+   - Haze colour and printTone.rgb become neutral [1, 1, 1]. A scan's hue carries the scanner's white balance, so no copy can give the print tone.
+   - Brass from S381 (Querry 1985, 70/30): a clean upper bound, damped by tarnish 0.5.
+   - Column paint becomes light and soiled, from unmatched S147 p.11 and S001 p.419. The dark reading rested only on matched R108/R112. This closes D076 K1.
+   - Aisle geometry from layout facts.
+   - About seven "middle of the scale" values are accepted as the weak D223 fallback. Each is flagged `estimate`, and any of them may be re-sourced later.
+2. **No merge yet.** Haze g, haze colour and printTone change what the runtime draws, so the merge waits for the GPU:
+   - 8 photo plates, main and branch;
+   - D137 pairs;
+   - check:photo (the curve follows printTone);
+   - check:ui;
+   - a blind X/Y round (D222 method, critic barred from status.md and branch names).
+   - The bake-side patch joins the night re-bake queue after the depth49 and cleanse50 patches, with `npm run build:env` before `bake_all.sh`.
+   - The full vitest re-runs at merge.
+3. **R108 (D229 3b): no G defect.**
+   - The flash position, cone, shadow reach, charge rule, lamp state and daylight path are all correct.
+   - The near-black right aisle is the intended depth49 effect (daylight 0.187 times its old weight relative to flash), less overhead haze glow, and R108's long aisle beyond twice the subject distance.
+   - No value changes. If later evidence shows the photographer's exposure differed for R108, that is a G fact for the historian. It is not a tone to fit.
+4. **Background groups that cite only one matched photo:** r003_bench (16), r001_pulleys (8), r004_stacks (39), r004_pipes (6), north_bench (27), line2_men (3). Split them per D223:
+   - **G:** a placement survives if the photo shows an identifiable object at that place.
+   - **A:** a placement added to fill a "dark mass" or set a tone is removed, unless an unmatched source or the layout supports it. r003_bench's own note ("fills the dark mass") reads as A.
+   - Machinery does this audit after mach-clutter merges, together with the D229 3(a) far-field content pass.
+5. **plant.json tarpaulin value text** ("mid-grey (R003) to pale (R001) canvas") is rewritten to the plate-free canvas basis in the next environment touch. It is text only; the tone is already plate-free.
