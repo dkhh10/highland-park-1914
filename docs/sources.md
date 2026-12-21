@@ -3350,3 +3350,13 @@ Study: `docs/research/backlog56.md`. No matched plate opened; no tone read; noth
   Confidence: high (page images).
 - **S393 note.** Still not read: snaccooperative.org timed out twice (also through Firecrawl, 1 call). Partly
   corroborated by S412's catalogue citation (Acc. 96, Box 3). Its "Detroit firm" conflicts with S413 (New York).
+
+## Added by machinery mach-shaftrpm (2026-12-21; D243 conflict 2): line-shaft speed
+
+- **Parameter `shop.lineshaft.rpm` = 175 rpm, range 120-240 (code: `world/src/shaftSpeed.ts`).** Source class: `estimate`.
+  Reasoning: no Highland Park figure exists. S407 Kent 1910 p.1109 gives machine-shop line shafts 120-240 rpm; S408
+  Colvin and Stanley 1914 p.441 gives group-drive 2 1/2-3 in shafting 150-200 rpm, the type the plates show. 175 is the
+  middle of the S408 range and inside the S407 range. Confidence: medium for the range, low for the point. Replaces the
+  unsourced "about 70 rpm" of build_magneto.py. Animation and description only; not an input of `sim/`, so no KPI
+  depends on it. Derived by arithmetic (no source): countershaft rpm = line rpm x D_driver / D_driven; belt speed
+  ft/min = pi x D(in) / 12 x rpm. Pulley diameters are the model's own estimates (assets/manifest.json).
