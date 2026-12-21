@@ -3046,3 +3046,23 @@ photograph was opened. No Firecrawl call.
   Highland Park Plant, 1910-1914".** Seen only as a web search summary (the chapter title, and that the plant was
   called the "Crystal Palace" for its glass; the same nickname is reported for Babson, "Working Detroit", 1984); not
   read. Rights: in copyright; cite and paraphrase only. Secondary. Confidence: low.
+
+## Added by historian hist-exposure (2026-12-21; D235 ruling 3): exposure regime per matched plate
+
+- **S001 addition (dating and the R004 caption, page images of leaves 133 and 137, read 2026-12-21).** p.114,
+  leaf 137 (page image): "A new high line with chain-drive was installed for magneto assembling about March 1,
+  1914, when the Ford work day had been shortened to 8 hours" (the date is already used in `magneto.md`; this
+  run checks it on the page image for dating plates). p.110 lower caption, leaf 133 (page image): "The chain is
+  belt-driven to a worm shaft with worm gear on the outside (rear) end of sprocket shaft." Good for: State B
+  magneto plates R002-R004 are after about 1 March 1914, and before the July 1914 Engineering Magazine issue
+  (S106); the line's chain was driven by belt. The page resolution (133 ppi) does not resolve the drive pulley,
+  so the caption gives no exposure clock. p.104, leaf 127: the piston-and-rod chapter's writer did "photograph-
+  taking" himself. Rights: PD. Confidence: high (page images). Use: `docs/research/exposure_regime_per_plate.md`.
+- **S107 addition (NARA catalogue record re-read, 2026-12-21, through a catalogue data service).** NAID 1633486,
+  item level, series "Master File Photographs of U.S. and Foreign Personalities, World Events, and American
+  Economic, Social, and Cultural Life" (RG 306, Records of the U.S. Information Agency), held at College Park,
+  Still Pictures; access and use "Unrestricted"; no digital object attached in the catalogue; scope note:
+  workers "putting together magnetos and flywheels for 1913 Ford automobiles". The record names no
+  photographer and gives no date finer than 1913. Good for: R001's date stays as S103 (THF, April 1913)
+  against S001 p.112 (line ready about 1 May 1913), and the maker stays unknown. Rights: PD (unchanged).
+  Confidence: high (catalogue metadata).
