@@ -85,7 +85,7 @@
     "normal": "assets/tex/mat.env.glass_wired.normal.webp",
     "orm": "assets/tex/mat.env.glass_wired.orm.webp"
    },
-   "bytes": 35598
+   "bytes": 17224
   },
   {
    "id": "mat.env.glass_window",
@@ -97,7 +97,7 @@
     "normal": "assets/tex/mat.env.glass_window.normal.webp",
     "orm": "assets/tex/mat.env.glass_window.orm.webp"
    },
-   "bytes": 98338
+   "bytes": 72334
   },
   {
    "id": "mat.env.roofing",
@@ -328,7 +328,7 @@
    "bytes": 99222
   }
  ],
- "totalBytes": 2534790,
+ "totalBytes": 2490412,
  "detail": [
   {
    "id": "tex.cloth.woven",
