@@ -60,9 +60,6 @@ FW_OD_IN = float(next(p for p in json.load(open(os.path.join(ROOT, "sim", "param
 # slot tinted 0.55, rougher), i.e. a dull matte metal between the oily machined iron and the bright
 # steel; a babbitt alias is a request to the lighting owner. Factors below are for offline renders only.
 CI_RAW = "mat.mach.iron_cast"            # rough gray-iron castings (slot mat.mach.cast_iron)
-# mach-clutter fix 1 (D219): the near sort-shelf assemblies (R110 lower left, 3 ft from the lens) at a 4x finer
-# repeat of the same machined-iron alias, so the grain stays under the eye's resolution there (library.json alias)
-CI_MACH_NEAR = "mat.cast_iron_machined_near"
 CI_MACH = "mat.cast_iron_machined_small"  # machined gray iron: pistons finished all over (S001 p.197); light pass 7d (D029 item 9): the small-part alias (0.05 m repeat, tint 0.7)
 STL_MACH = "mat.steel_machined"          # ground and turned steel: piston pins, bolts, crank journals
 # steel drop forgings as forged (rods, crankshaft webs): dark, unbrushed. Drawn with the rough-iron
@@ -73,7 +70,6 @@ BRASS = "mat.brass"                      # brass bushes and liners (S001 p.197)
 BABBITT = "mat.babbitt"                  # babbitt linings (S001 p.197): library alias of lighting pass 7
 EXTRA_MATS = {
     CI_MACH: ((0.30, 0.30, 0.29), 0.5, 0.85, 1.0, False),
-    CI_MACH_NEAR: ((0.30, 0.30, 0.29), 0.5, 0.85, 1.0, False),
     STL_MACH: ((0.55, 0.55, 0.54), 0.3, 1.0, 1.0, False),
     BRASS: ((0.55, 0.42, 0.18), 0.4, 1.0, 1.0, False),
     BABBITT: ((0.44, 0.44, 0.43), 0.55, 0.8, 1.0, False),
@@ -1527,30 +1523,9 @@ def sort_shelves(lod):
                     continue
                 x = -W + 0.1 + R + k * pitch + rng.uniform(-0.02, 0.02)
                 y = -D + 0.3 + j * (pitch + 0.08) + rng.uniform(-0.02, 0.02)
-                _pr_standing_near(mb, x, y, z + 0.04, rng, lean=(2.0, 8.0))
+                _pr_standing(mb, x, y, z + 0.04, rng, lean=(2.0, 12.0))
     return mb
 
-
-NEAR_MATS = {CI_MACH: CI_MACH_NEAR, BRASS: CI_MACH_NEAR, STL_MACH: CI_MACH_NEAR, BABBITT: CI_MACH_NEAR}
-
-
-def _pr_standing_near(mb, x, y, z0, rng, lean=(2.0, 8.0)):
-    """mach-clutter fix 1 (D219, critic of dev_mach_clutter: R110 lower left, 3 ft from the lens, read as 'two rods
-    standing upright on octagonal pedestal blocks' with a 'speckled, stone-like texture' and 'oversized' eyes): the
-    sort shelves' assemblies at lod0 are the detailed pass-five parts, not the 8-sided group stand-ins (PR_N, PR_EN):
-    an 18-sided piston with its three ring grooves and hollow skirt (S001 p.197), the forged rod with its capped,
-    babbitted big end, bolt bosses, bolts and pinch-screw boss (S001 pp.106, 197), at the same sizes (P: piston
-    3 3/4 in, rod 7 1/2 in centres; the big-end ring is no longer an open eye but a capped bearing). Materials kept to
-    two (the near machined-iron alias and the forged iron) so the stand's draw calls do not grow. Lean of the rod about
-    its pin 2-8 deg (was 2-12; estimate)."""
-    PL = P["piston_L"] * IN
-    yaw = rng.uniform(0, 2 * math.pi)
-    e = Vector((math.cos(yaw), math.sin(yaw), 0.0))           # pin axis
-    q = Vector((-math.sin(yaw), math.cos(yaw), 0.0))
-    c, _ = piston(mb, (x, y, z0 + PL), (0, 0, -1), 1, detail=True, pin_dir=tuple(e), mats=NEAR_MATS)
-    ln = math.radians(rng.uniform(*lean)) * rng.choice((-1, 1))
-    d = Vector((0, 0, 1)) * math.cos(ln) + q * math.sin(ln)
-    conrod(mb, c, c + d * P["rod_cc"] * IN, tuple(e), 1, mats=NEAR_MATS)
 
 
 # ---- machinery pass 13: R108 cloths, R002 line end ------------------------------------------------------------
