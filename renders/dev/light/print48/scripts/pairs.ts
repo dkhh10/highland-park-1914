@@ -1,0 +1,34 @@
+// Light print 48: D137 pairs (main left, branch right) and plain numbers of the plates.
+//   npx tsx renders/dev/light/print48/scripts/pairs.ts   (reads renders/dev/light/print48/{main,branch}/<view>.png)
+import { readdirSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import sharp from "sharp";
+const D = "renders/dev/light/print48";
+mkdirSync(join(D, "pairs"), { recursive: true });
+const res: Record<string, unknown> = {};
+for (const f of readdirSync(join(D, "branch")).filter((x) => x.endsWith(".png")).sort()) {
+  const v = f.slice(0, -4);
+  const load = async (k: string) => sharp(join(D, k, f)).removeAlpha().greyscale().raw().toBuffer({ resolveWithObject: true });
+  const a = await load("main"), b = await load("branch");
+  const { width: W, height: H } = a.info;
+  if (W !== b.info.width || H !== b.info.height) throw new Error(`${v}: sizes differ`);
+  let sa = 0, sb = 0, over10 = 0, blkA = 0, blkB = 0, cA = 0, cB = 0, nc = 0;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x, pa = a.data[i], pb = b.data[i];
+      sa += pa; sb += pb;
+      if (Math.abs(pa - pb) > 10) over10++;
+      if (pa < 13) blkA++;
+      if (pb < 13) blkB++;
+      if ((x < W * 0.1 || x > W * 0.9) && (y < H * 0.1 || y > H * 0.9)) { cA += pa; cB += pb; nc++; }
+    }
+  const n = W * H;
+  res[v] = { size: [W, H], meanMain: +(sa / n).toFixed(2), meanBranch: +(sb / n).toFixed(2), pctDiffOver10: +((100 * over10) / n).toFixed(2),
+    pctBelow13Main: +((100 * blkA) / n).toFixed(2), pctBelow13Branch: +((100 * blkB) / n).toFixed(2), cornerMeanMain: +(cA / nc).toFixed(2), cornerMeanBranch: +(cB / nc).toFixed(2) };
+  const w = 1000, h = Math.round((w * H) / W);
+  const ra = await sharp(join(D, "main", f)).resize(w, h).png().toBuffer();
+  const rb = await sharp(join(D, "branch", f)).resize(w, h).png().toBuffer();
+  await sharp({ create: { width: 2 * w + 8, height: h, channels: 3, background: "#ffffff" } }).composite([{ input: ra, left: 0, top: 0 }, { input: rb, left: w + 8, top: 0 }]).jpeg({ quality: 88 }).toFile(join(D, "pairs", `${v}.jpg`));
+  console.log(v, JSON.stringify(res[v]));
+}
+writeFileSync(join(D, "pairs", "pairs.json"), JSON.stringify(res, null, 1));

@@ -15,8 +15,10 @@ describe("photo1914 pass constants", () => {
   it("equal the params file", () => {
     expect(C.ortho).toEqual(params.orthochromaticResponse.weights_linearRGB);
     expect(C.reproSigma_w).toBe(params.reproductionBlur.freeCameras.sigma_w);
-    expect(C.vignetteStrength).toBe(params.vignette.strength);
-    expect(C.vignettePower).toBe(params.vignette.power);
+    expect(C.vignetteTan2).toBeCloseTo(Math.tan((params.vignette.halfDiagonal_deg * Math.PI) / 180) ** 2, 12);
+    expect(C.flareFraction).toBe(params.lensFlare.fraction);
+    expect(C.flareSigma_w).toBe(params.lensFlare.sigma_w);
+    expect(C.flareCap).toBeCloseTo(params.lensFlare.sourceCap_rel * params.negative.midIn, 12);
     expect(C.halationThreshold).toBeCloseTo(params.halation.threshold_rel * params.negative.midIn, 12);
     expect(C.halationRadius_w).toBe(params.halation.radius_w);
     expect(C.halationStrength).toBe(params.halation.strength);
@@ -41,7 +43,7 @@ describe("photo1914 pass constants", () => {
   });
 
   it("covers every step of the params' order", () => {
-    expect(params.order).toEqual(["orthochromaticResponse", "vignette", "halation", "exposure", "negative", "paper", "grain", "reproductionBlur", "printStage", "printTone"]);
+    expect(params.order).toEqual(["orthochromaticResponse", "vignette", "lensFlare", "halation", "exposure", "negative", "paper", "grain", "reproductionBlur", "printStage", "printTone"]);
   });
 
   it("print stage: medium by the matched camera's photograph, the print's range onto the reproduction", () => {
@@ -84,7 +86,7 @@ describe("photo1914 pass constants", () => {
     const rho = Math.pow(10, -dp);
     const enc = rho <= 0.0031308 ? rho * 12.92 : 1.055 * Math.pow(rho, 1 / 2.4) - 0.055;
     expect(characteristicCurve(C.chain.threshold * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(enc, 10);
-    expect(vignette(1)).toBeCloseTo(1 - params.vignette.strength, 12);
+    expect(vignette(1)).toBeCloseTo(Math.pow(Math.cos((params.vignette.halfDiagonal_deg * Math.PI) / 180), 4), 12);
     expect(halationSource(C.halationThreshold)).toBe(0);
   });
 });

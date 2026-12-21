@@ -253,6 +253,8 @@ def merge():
         for k, v in fr.items():
             if k in ("atlases", "timings_s", "instances"):
                 m[k].update(v)
+            elif k == "cyclesDevices":      # light print 48: per part, GPU only unless --hybrid
+                m.setdefault("cyclesDevices", {}).update(v)
             elif k == "floorLine":
                 merge_floor_line(m, v)
             elif k == "lineProbes":
@@ -529,6 +531,8 @@ def partial(parts):
                 touched["atlases"] += list(v)
             elif k == "timings_s":
                 m["timings_s"].update(v)
+            elif k == "cyclesDevices":     # light print 48: per part, GPU only unless --hybrid
+                m.setdefault("cyclesDevices", {}).update(v)
             elif k == "lineProbes":
                 m.setdefault("lineProbes", {}).update(v)
                 touched["lineProbes"] += list(v)
