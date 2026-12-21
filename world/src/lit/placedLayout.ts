@@ -5,9 +5,10 @@
 // light pass 47: men and metadata are not bake inputs), because
 // the late placements are not in memory before the first view.
 
-import { bgLayoutSha } from "virtual:hp-background-layout";
+import backgroundRaw, { bgLayoutSha } from "virtual:hp-background-layout";
 import { sha256Hex } from "../assets";
 import type { DressingRules } from "../dressing";
+import type { PlacedThing } from "../beltDrops";
 import type { PlantLayout } from "../layout";
 import { bakeLayoutSets, layoutDigest, layoutLines } from "./layoutDigest";
 
@@ -22,7 +23,7 @@ export async function placedLayoutSha(plant: PlantLayout, dress: DressingRules):
   try {
     const bg = typeof bgLayoutSha === "string" && /^[0-9a-f]{64}$/.test(bgLayoutSha) ? bgLayoutSha : null;
     if (!bg) return null;
-    const s = bakeLayoutSets(plant, dress);
+    const s = bakeLayoutSets(plant, dress, (backgroundRaw as { placements: PlacedThing[] }).placements);
     return await layoutDigest(layoutLines(s.env, s.dressing, []), shaText, bg);
   } catch {
     return null;

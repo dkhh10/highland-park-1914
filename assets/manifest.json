@@ -1185,9 +1185,9 @@
         ]
       },
       "triangles": [
-        1935986,
-        1087806,
-        338280
+        1663658,
+        924838,
+        301280
       ],
       "textures": [],
       "state": "AB",
@@ -1211,7 +1211,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1336416
+      "bytes": 1265320
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -6468,9 +6468,9 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the line-shaft pulley; drop towards local +Y",
-      "instances": 291,
+      "instances": 15,
       "bytes": 17692,
-      "notes": "Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines.",
+      "notes": "Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines. D207: laid out everywhere, drawn and baked only where a driven machine stands within plant.json lineShafting.beltDrops.radius of the lower pulley (world/src/beltDrops.ts).",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 46,
@@ -6517,9 +6517,9 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the shaft pulley; drop towards local +Y",
-      "instances": 633,
+      "instances": 109,
       "bytes": 17240,
-      "notes": "Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder.",
+      "notes": "Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder. D207: laid out everywhere, drawn and baked only where a driven machine stands within plant.json lineShafting.beltDrops.radius of the lower pulley (world/src/beltDrops.ts).",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 37,
@@ -6566,9 +6566,9 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the countershaft centre; shaft along local X; the drive belt rises towards local -Y to the line shaft 10 ft away",
-      "instances": 198,
+      "instances": 20,
       "bytes": 67876,
-      "notes": "Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004).",
+      "notes": "Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004). D207: laid out everywhere, drawn and baked only where a driven machine stands within plant.json lineShafting.beltDrops.radius of the lower pulley (world/src/beltDrops.ts).",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 345,
