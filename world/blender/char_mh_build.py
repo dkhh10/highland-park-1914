@@ -1030,7 +1030,11 @@ HAIR_NAPE = (2.2, 2.7, 0.008)     # nape raised: azimuth ramp (rad) and the most
 HAIR_CLIP_RAISE = (1.05, 1.45, 0.016)   # azimuth ramp (rad from the front) and the raise of the cut (m)
 HAIR_CLIP_TOP = 0.075                   # no raise above this height over the eye line (m): the top keeps its length
 HAIR_DEEP_CUT = 0.008                   # region "hair" only this far inside the raised cut (m)
-HAIR_R39 = os.environ.get("HP_CHAR_HAIR_R39") != "0"
+# crowd r39b (D239 bisect): OFF by default. Renders of our own model (R110, R111, R112, R003 at t 1800) show the raised
+# cut leaving a jagged light band of skin-region scalp at the nape, behind the ears and under the caps; with it off
+# (build a) the band is gone, the nape/side first-hit hair counts equal main's (world/tools/nape_holes.ts) and
+# check_cap_shape passes (3 far pairs failed with it on). HP_CHAR_HAIR_R39=1 turns the r39 clipped back and sides on.
+HAIR_R39 = os.environ.get("HP_CHAR_HAIR_R39") == "1"
 
 
 def _smooth(a, b, x):

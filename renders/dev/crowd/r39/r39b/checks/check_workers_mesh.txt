@@ -1,0 +1,886 @@
+mouth seal b1: 89 vertices of the mouth's inside brought to 2.5 mm behind the lips (corners at +-27.2 mm)
+mouth close b1: 470 vertices drawn to the lip line
+garment b1 lod0 shirt_long: 1406 triangles
+garment b1 lod0 shirt_rolled: 1185 triangles
+garment trousers lod0: 54 long edges split
+garment b1 lod0 trousers: 1036 triangles
+garment overalls lod0: 63 long edges split
+garment b1 lod0 overalls: 1026 triangles
+garment b1 lod0 waistcoat: 1443 triangles
+garment b1 lod0 jacket: 1459 triangles
+garment b1 lod0 apron_long: 930 triangles
+garment b1 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b1 lod0 braces: 172 triangles
+apron_long_coat b1: 247 vertices pushed (max 37.6 mm)
+r38 piece b1 lod0 belt: 168 triangles
+r38 piece b1 lod0 apron_long_coat: 930 triangles
+r38 piece b1 lod0 spectacles: 288 triangles
+skin b1 lod0: 2070 triangles (target 1993; headwear 2004, garments 10595)
+r30 shell b1: 177 -> 477 triangles (edge limit 22.0 mm), longest edge left 45.7 mm
+headwear clear b1: 62 vertex moves
+face AO: 35 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 128 of 130 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 123 of 127 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 204 of 944 vertices blended towards the garment beneath
+share weights overalls: 235 of 672 vertices blended towards the garment beneath
+share weights waistcoat: 1096 of 1096 vertices blended towards the garment beneath
+share weights braces: 176 of 176 vertices blended towards the garment beneath
+brace waist: 24 of 24 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 454 of 900 vertices pushed, max 22.0 mm, mean 2.92 mm (114 poses)
+resolve shirt_rolled round 0: 268 of 765 vertices pushed, max 6.0 mm, mean 1.20 mm (114 poses)
+resolve trousers round 0: 259 of 635 vertices pushed, max 17.9 mm, mean 3.66 mm (114 poses)
+resolve jacket round 0: 747 of 944 vertices pushed, max 40.0 mm, mean 10.66 mm (114 poses)
+resolve overalls round 0: 576 of 672 vertices pushed, max 22.0 mm, mean 4.68 mm (114 poses)
+resolve waistcoat round 0: 1069 of 1096 vertices pushed, max 22.0 mm, mean 8.90 mm (114 poses)
+resolve braces round 0: 176 of 176 vertices pushed, max 14.4 mm, mean 4.37 mm (114 poses)
+resolve belt round 0: 112 of 112 vertices pushed, max 16.5 mm, mean 8.17 mm (114 poses)
+resolve apron_half round 0: 448 of 448 vertices pushed, max 60.0 mm, mean 28.62 mm (114 poses)
+resolve apron_long round 0: 720 of 720 vertices pushed, max 30.0 mm, mean 18.83 mm (114 poses)
+resolve apron_long_coat round 0: 700 of 720 vertices pushed, max 60.0 mm, mean 19.77 mm (114 poses)
+resolve shirt_long round 1: 394 of 900 vertices pushed, max 15.5 mm, mean 2.83 mm (114 poses)
+resolve shirt_rolled round 1: 189 of 765 vertices pushed, max 2.3 mm, mean 0.21 mm (114 poses)
+resolve trousers round 1: 231 of 635 vertices pushed, max 8.8 mm, mean 1.13 mm (114 poses)
+resolve jacket round 1: 620 of 944 vertices pushed, max 36.7 mm, mean 5.84 mm (114 poses)
+resolve overalls round 1: 548 of 672 vertices pushed, max 17.3 mm, mean 4.06 mm (114 poses)
+resolve waistcoat round 1: 866 of 1096 vertices pushed, max 19.0 mm, mean 3.84 mm (114 poses)
+resolve braces round 1: 174 of 176 vertices pushed, max 14.7 mm, mean 3.95 mm (114 poses)
+resolve belt round 1: 112 of 112 vertices pushed, max 13.7 mm, mean 7.90 mm (114 poses)
+resolve apron_half round 1: 447 of 448 vertices pushed, max 43.8 mm, mean 18.03 mm (114 poses)
+resolve apron_long round 1: 521 of 720 vertices pushed, max 23.2 mm, mean 8.36 mm (114 poses)
+resolve apron_long_coat round 1: 684 of 720 vertices pushed, max 50.7 mm, mean 12.71 mm (114 poses)
+resolve shirt_long round 2: 296 of 900 vertices pushed, max 10.8 mm, mean 1.98 mm (114 poses)
+resolve shirt_rolled round 2: 97 of 765 vertices pushed, max 1.4 mm, mean 0.19 mm (114 poses)
+resolve trousers round 2: 198 of 635 vertices pushed, max 3.3 mm, mean 0.40 mm (114 poses)
+resolve jacket round 2: 415 of 944 vertices pushed, max 21.9 mm, mean 3.03 mm (114 poses)
+resolve overalls round 2: 464 of 672 vertices pushed, max 15.4 mm, mean 1.72 mm (114 poses)
+resolve waistcoat round 2: 571 of 1096 vertices pushed, max 16.6 mm, mean 1.83 mm (114 poses)
+resolve braces round 2: 134 of 176 vertices pushed, max 11.6 mm, mean 1.59 mm (114 poses)
+resolve belt round 2: 62 of 112 vertices pushed, max 8.6 mm, mean 2.48 mm (114 poses)
+resolve apron_half round 2: 290 of 448 vertices pushed, max 28.4 mm, mean 8.72 mm (114 poses)
+resolve apron_long round 2: 251 of 720 vertices pushed, max 21.6 mm, mean 4.02 mm (114 poses)
+resolve apron_long_coat round 2: 550 of 720 vertices pushed, max 39.9 mm, mean 8.57 mm (114 poses)
+[char_head] r21 lids b1 l: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] r21 lids b1 r: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+r21 head b1: main triangles removed 1899 (skin 1033, eyes 556, lashes 384), vertices dropped 1066; straddling the cut kept 64
+[char_head] r21 lids b1 l: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] r21 lids b1 r: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] head: mouth bag 376 triangles, eye sockets 954
+[char_head] head: 6188 dense triangles, cut loop 48 vertices, lips zipped with 40 triangles, eye margins 49 / 49
+[char_head] hand: 3276 dense triangles (left, 1638 faces; right 1638 faces), wrist loop 20 vertices, mirror map worst 0.00 mm
+[char_head] layout lod0: 4 head islands, 5 hand islands; face 1219 px/m at 512 px
+[char_head] reference lod0: head 1118 triangles, hand 328 triangles, 2 s
+[char_head] r21 lids b1 l: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] r21 lids b1 r: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+r21 head b1: scalp under cap_flat: 1 tests moved, most 9.1 mm
+r21 head b1: scalp under cap_knit: 3 tests moved, most 5.2 mm
+r21 head b1: scalp under cap_flat_low: 5 tests moved, most 11.3 mm
+r21 head b1: scalp under hair shell: 23 tests moved, most 11.3 mm
+r21 head b1: 28 scalp vertices pulled in under the caps and hair shell, most 11.4 mm
+r21 head b1: 455 head vertices made rigid on the head round the eyes (388 fully)
+r23 face b1: 425 head vertices made rigid on the head above the mouth (287 fully)
+r22 seam weights b1: 83 head vertices near the cut take main's neck weights (63 fully)
+r21 head b1: 58 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b1: 44 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 3.4 mm, after largest 0.8 mm
+r21 head b1: skirt on the cut loop, 44 edges, 88 triangles, 12 mm down
+r22 hidden follow b1: 5 of main's kept skin vertices under the head part take its weights (5 fully; deepest 18.9 mm)
+r27 scalp follow b1: 64 head-part scalp vertices under the hair shell take its weights, 98 neighbours half-way; largest weight change 0.34; 64 sunk (largest 6.0 mm), 98 neighbours half
+r21 head b1: removed main head skin bbox [-0.083 -0.152  1.478] .. [0.083 0.057 1.698]; new head bbox [-0.083 -0.153  1.475] .. [0.083 0.056 1.697]
+r21 head b1: cut loop gap to main's kept skin surface: median 0.3 mm, 90th 3.6 mm
+r21 head b1: 1506 triangles, 945 vertices (eyes 300 triangles); cut loop 48 vertices, largest distance to main's kept skin 7.3 mm
+r22 shell lift b1: 68 shell samples under 0.4 mm of the head part before; 26 vertices lifted, most 3.50 mm; 44 samples left after
+r21 head b1 lod0: 15889 triangles (main 16282), 11025 vertices (main 11146)
+r27 final b1 lod0: 34 covered skin_head vertices take the shell's weights and sink (largest 5.0 mm)
+body b1 lod0: 15889 triangles (budget 13500)
+mesh b1 lod0: longest rest edge 0.220 m (33 over 0.2 m), farthest vertex from the body 0.189 m
+garment b1 lod1 shirt_long: 401 triangles
+garment b1 lod1 shirt_rolled: 388 triangles
+garment b1 lod1 trousers: 350 triangles
+garment overalls lod1: 3 long edges split
+garment b1 lod1 overalls: 354 triangles
+garment b1 lod1 waistcoat: 274 triangles
+garment b1 lod1 jacket: 467 triangles
+garment b1 lod1 apron_long: 286 triangles
+garment b1 lod1 apron_half: 192 triangles
+braces lod1 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod1 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b1 lod1 braces: 68 triangles
+apron_long_coat b1: 73 vertices pushed (max 36.6 mm)
+r38 piece b1 lod1 belt: 96 triangles
+r38 piece b1 lod1 apron_long_coat: 286 triangles
+r38 piece b1 lod1 spectacles: 168 triangles
+skin b1 lod1: 158 triangles (target -2; headwear 1028, garments 3330)
+r27 sink b1: 3 scalp vertices under the hair shell sunk (largest 4.3 mm), 9 neighbours half
+headwear clear b1: 32 vertex moves
+face AO: 18 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 34 of 34 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 32 of 33 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 55 of 318 vertices blended towards the garment beneath
+share weights overalls: 70 of 231 vertices blended towards the garment beneath
+share weights waistcoat: 188 of 196 vertices blended towards the garment beneath
+share weights braces: 72 of 72 vertices blended towards the garment beneath
+brace waist: 14 of 14 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 212 of 269 vertices pushed, max 22.0 mm, mean 6.15 mm (114 poses)
+resolve shirt_rolled round 0: 198 of 253 vertices pushed, max 20.2 mm, mean 3.53 mm (114 poses)
+resolve trousers round 0: 128 of 216 vertices pushed, max 14.0 mm, mean 3.67 mm (114 poses)
+resolve jacket round 0: 318 of 318 vertices pushed, max 40.0 mm, mean 12.47 mm (114 poses)
+resolve overalls round 0: 228 of 231 vertices pushed, max 22.0 mm, mean 6.49 mm (114 poses)
+resolve waistcoat round 0: 196 of 196 vertices pushed, max 22.0 mm, mean 10.89 mm (114 poses)
+resolve braces round 0: 72 of 72 vertices pushed, max 15.9 mm, mean 6.54 mm (114 poses)
+resolve belt round 0: 64 of 64 vertices pushed, max 21.9 mm, mean 12.23 mm (114 poses)
+resolve apron_half round 0: 174 of 174 vertices pushed, max 59.3 mm, mean 30.79 mm (114 poses)
+resolve apron_long round 0: 236 of 236 vertices pushed, max 30.0 mm, mean 19.84 mm (114 poses)
+resolve apron_long_coat round 0: 236 of 236 vertices pushed, max 60.0 mm, mean 20.03 mm (114 poses)
+resolve shirt_long round 1: 147 of 269 vertices pushed, max 9.4 mm, mean 1.52 mm (114 poses)
+resolve shirt_rolled round 1: 143 of 253 vertices pushed, max 6.5 mm, mean 0.62 mm (114 poses)
+resolve trousers round 1: 121 of 216 vertices pushed, max 10.6 mm, mean 2.26 mm (114 poses)
+resolve jacket round 1: 298 of 318 vertices pushed, max 26.1 mm, mean 5.65 mm (114 poses)
+resolve overalls round 1: 222 of 231 vertices pushed, max 12.2 mm, mean 3.12 mm (114 poses)
+resolve waistcoat round 1: 150 of 196 vertices pushed, max 15.4 mm, mean 4.70 mm (114 poses)
+resolve braces round 1: 72 of 72 vertices pushed, max 15.0 mm, mean 3.92 mm (114 poses)
+resolve belt round 1: 64 of 64 vertices pushed, max 13.2 mm, mean 6.08 mm (114 poses)
+resolve apron_half round 1: 174 of 174 vertices pushed, max 37.1 mm, mean 17.38 mm (114 poses)
+resolve apron_long round 1: 171 of 236 vertices pushed, max 22.2 mm, mean 6.65 mm (114 poses)
+resolve apron_long_coat round 1: 224 of 236 vertices pushed, max 43.1 mm, mean 13.88 mm (114 poses)
+resolve shirt_long round 2: 106 of 269 vertices pushed, max 6.2 mm, mean 0.82 mm (114 poses)
+resolve shirt_rolled round 2: 127 of 253 vertices pushed, max 4.6 mm, mean 0.45 mm (114 poses)
+resolve trousers round 2: 102 of 216 vertices pushed, max 6.6 mm, mean 1.03 mm (114 poses)
+resolve jacket round 2: 231 of 318 vertices pushed, max 30.4 mm, mean 2.93 mm (114 poses)
+resolve overalls round 2: 168 of 231 vertices pushed, max 9.1 mm, mean 1.04 mm (114 poses)
+resolve waistcoat round 2: 115 of 196 vertices pushed, max 9.8 mm, mean 2.41 mm (114 poses)
+resolve braces round 2: 54 of 72 vertices pushed, max 10.3 mm, mean 1.08 mm (114 poses)
+resolve belt round 2: 24 of 64 vertices pushed, max 7.6 mm, mean 2.54 mm (114 poses)
+resolve apron_half round 2: 100 of 174 vertices pushed, max 28.6 mm, mean 7.96 mm (114 poses)
+resolve apron_long round 2: 78 of 236 vertices pushed, max 12.3 mm, mean 3.93 mm (114 poses)
+resolve apron_long_coat round 2: 194 of 236 vertices pushed, max 29.3 mm, mean 7.57 mm (114 poses)
+r27 final b1 lod1: 23 covered skin_head vertices take the shell's weights and sink (largest 6.0 mm)
+body b1 lod1: 5278 triangles (budget 4600)
+mesh b1 lod1: longest rest edge 0.423 m (402 over 0.2 m), farthest vertex from the body 0.175 m
+garment b1 lod2 shirt_long: 100 triangles
+garment b1 lod2 shirt_rolled: 90 triangles
+garment trousers lod2: 7 long edges split
+garment b1 lod2 trousers: 93 triangles
+garment overalls lod2: 5 long edges split
+garment b1 lod2 overalls: 96 triangles
+garment b1 lod2 waistcoat: 44 triangles
+garment b1 lod2 jacket: 109 triangles
+garment b1 lod2 apron_long: 72 triangles
+garment b1 lod2 apron_half: 44 triangles
+braces lod2 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod2 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b1 lod2 braces: 36 triangles
+apron_long_coat b1: 33 vertices pushed (max 37.4 mm)
+r38 piece b1 lod2 apron_long_coat: 72 triangles
+skin b1 lod2: 233 triangles (target 261; headwear 550, garments 756)
+r27 sink b1: 6 scalp vertices under the hair shell sunk (largest 4.7 mm), 17 neighbours half
+headwear clear b1: 61 vertex moves
+face AO: 15 specks raised, eyeball occlusion at 0.35
+r27 final b1 lod2: 6 covered skin_head vertices take the shell's weights and sink (largest 6.0 mm)
+body b1 lod2: 1634 triangles (budget 1490)
+mesh b1 lod2: longest rest edge 0.478 m (420 over 0.2 m), farthest vertex from the body 0.121 m
+mouth seal b2: 87 vertices of the mouth's inside brought to 2.6 mm behind the lips (corners at +-26.7 mm)
+mouth close b2: 480 vertices drawn to the lip line
+garment b2 lod0 shirt_long: 1406 triangles
+garment b2 lod0 shirt_rolled: 1186 triangles
+garment trousers lod0: 58 long edges split
+garment b2 lod0 trousers: 1044 triangles
+garment overalls lod0: 49 long edges split
+garment b2 lod0 overalls: 998 triangles
+garment b2 lod0 waistcoat: 1428 triangles
+garment jacket lod0: 2 long edges split
+garment b2 lod0 jacket: 1552 triangles
+garment b2 lod0 apron_long: 930 triangles
+garment b2 lod0 apron_half: 552 triangles
+braces lod0 side +1: 2 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b2 lod0 braces: 172 triangles
+apron_long_coat b2: 225 vertices pushed (max 48.1 mm)
+r38 piece b2 lod0 belt: 168 triangles
+r38 piece b2 lod0 apron_long_coat: 930 triangles
+r38 piece b2 lod0 spectacles: 288 triangles
+skin b2 lod0: 2002 triangles (target 1918; headwear 2004, garments 10654)
+r30 shell b2: 135 -> 435 triangles (edge limit 23.3 mm), longest edge left 36.6 mm
+headwear clear b2: 69 vertex moves
+face AO: 39 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 124 of 127 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 128 of 131 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 297 of 1004 vertices blended towards the garment beneath
+share weights overalls: 230 of 659 vertices blended towards the garment beneath
+share weights waistcoat: 1082 of 1082 vertices blended towards the garment beneath
+share weights braces: 176 of 176 vertices blended towards the garment beneath
+brace waist: 24 of 24 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 482 of 895 vertices pushed, max 22.0 mm, mean 3.05 mm (115 poses)
+resolve shirt_rolled round 0: 279 of 767 vertices pushed, max 6.0 mm, mean 1.47 mm (115 poses)
+resolve trousers round 0: 242 of 638 vertices pushed, max 20.1 mm, mean 3.58 mm (115 poses)
+resolve jacket round 0: 787 of 1004 vertices pushed, max 40.0 mm, mean 8.93 mm (115 poses)
+resolve overalls round 0: 559 of 659 vertices pushed, max 22.0 mm, mean 4.53 mm (115 poses)
+resolve waistcoat round 0: 1016 of 1082 vertices pushed, max 22.0 mm, mean 7.68 mm (115 poses)
+resolve braces round 0: 176 of 176 vertices pushed, max 12.9 mm, mean 3.93 mm (115 poses)
+resolve belt round 0: 112 of 112 vertices pushed, max 22.0 mm, mean 7.95 mm (115 poses)
+resolve apron_half round 0: 446 of 448 vertices pushed, max 60.0 mm, mean 25.65 mm (115 poses)
+resolve apron_long round 0: 714 of 720 vertices pushed, max 30.0 mm, mean 19.54 mm (115 poses)
+resolve apron_long_coat round 0: 695 of 720 vertices pushed, max 60.0 mm, mean 22.29 mm (115 poses)
+resolve shirt_long round 1: 418 of 895 vertices pushed, max 15.1 mm, mean 2.06 mm (115 poses)
+resolve shirt_rolled round 1: 169 of 767 vertices pushed, max 2.7 mm, mean 0.38 mm (115 poses)
+resolve trousers round 1: 217 of 638 vertices pushed, max 6.8 mm, mean 0.97 mm (115 poses)
+resolve jacket round 1: 741 of 1004 vertices pushed, max 38.1 mm, mean 5.04 mm (115 poses)
+resolve overalls round 1: 520 of 659 vertices pushed, max 18.7 mm, mean 3.55 mm (115 poses)
+resolve waistcoat round 1: 747 of 1082 vertices pushed, max 19.2 mm, mean 3.23 mm (115 poses)
+resolve braces round 1: 169 of 176 vertices pushed, max 14.1 mm, mean 3.72 mm (115 poses)
+resolve belt round 1: 111 of 112 vertices pushed, max 13.8 mm, mean 6.93 mm (115 poses)
+resolve apron_half round 1: 437 of 448 vertices pushed, max 45.0 mm, mean 16.13 mm (115 poses)
+resolve apron_long round 1: 522 of 720 vertices pushed, max 22.8 mm, mean 7.38 mm (115 poses)
+resolve apron_long_coat round 1: 676 of 720 vertices pushed, max 52.5 mm, mean 15.12 mm (115 poses)
+resolve shirt_long round 2: 341 of 895 vertices pushed, max 15.0 mm, mean 1.36 mm (115 poses)
+resolve shirt_rolled round 2: 83 of 767 vertices pushed, max 1.3 mm, mean 0.30 mm (115 poses)
+resolve trousers round 2: 170 of 638 vertices pushed, max 4.6 mm, mean 0.42 mm (115 poses)
+resolve jacket round 2: 533 of 1004 vertices pushed, max 29.0 mm, mean 2.38 mm (115 poses)
+resolve overalls round 2: 410 of 659 vertices pushed, max 10.9 mm, mean 1.45 mm (115 poses)
+resolve waistcoat round 2: 575 of 1082 vertices pushed, max 20.2 mm, mean 1.72 mm (115 poses)
+resolve braces round 2: 121 of 176 vertices pushed, max 11.3 mm, mean 1.33 mm (115 poses)
+resolve belt round 2: 74 of 112 vertices pushed, max 9.7 mm, mean 2.95 mm (115 poses)
+resolve apron_half round 2: 304 of 448 vertices pushed, max 41.0 mm, mean 8.35 mm (115 poses)
+resolve apron_long round 2: 238 of 720 vertices pushed, max 22.4 mm, mean 4.10 mm (115 poses)
+resolve apron_long_coat round 2: 525 of 720 vertices pushed, max 44.1 mm, mean 8.19 mm (115 poses)
+[char_head] r21 lids b2 l: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+[char_head] r21 lids b2 r: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+r21 head b2: main triangles removed 1885 (skin 1019, eyes 556, lashes 384), vertices dropped 1053; straddling the cut kept 54
+[char_head] r21 lids b2 l: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+[char_head] r21 lids b2 r: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+r21 head b2: scalp under cap_flat: 1 tests moved, most 7.5 mm
+r21 head b2: scalp under cap_knit: 3 tests moved, most 4.0 mm
+r21 head b2: scalp under cap_flat_low: 3 tests moved, most 10.4 mm
+r21 head b2: scalp under hair shell: 27 tests moved, most 11.1 mm
+r21 head b2: 27 scalp vertices pulled in under the caps and hair shell, most 11.2 mm
+r21 head b2: 470 head vertices made rigid on the head round the eyes (391 fully)
+r23 face b2: 445 head vertices made rigid on the head above the mouth (289 fully)
+r22 seam weights b2: 86 head vertices near the cut take main's neck weights (52 fully)
+r21 head b2: 46 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b2: 45 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.6 mm, after largest 0.8 mm
+r21 head b2: skirt on the cut loop, 42 edges, 84 triangles, 13 mm down
+r22 hidden follow b2: 3 of main's kept skin vertices under the head part take its weights (3 fully; deepest 15.2 mm)
+r27 scalp follow b2: 43 head-part scalp vertices under the hair shell take its weights, 79 neighbours half-way; largest weight change 0.21; 43 sunk (largest 5.3 mm), 79 neighbours half
+r21 head b2: removed main head skin bbox [-0.088 -0.161  1.574] .. [0.088 0.041 1.804]; new head bbox [-0.088 -0.161  1.571] .. [0.088 0.045 1.799]
+r21 head b2: cut loop gap to main's kept skin surface: median 0.4 mm, 90th 4.4 mm
+r21 head b2: 1502 triangles, 943 vertices (eyes 300 triangles); cut loop 44 vertices, largest distance to main's kept skin 9.4 mm
+r22 shell lift b2: 14 shell samples under 0.4 mm of the head part before; 21 vertices lifted, most 4.00 mm; 4 samples left after
+r21 head b2 lod0: 15848 triangles (main 16231), 10996 vertices (main 11106)
+r27 final b2 lod0: 25 covered skin_head vertices take the shell's weights and sink (largest 6.4 mm)
+body b2 lod0: 15848 triangles (budget 13500)
+mesh b2 lod0: longest rest edge 0.288 m (170 over 0.2 m), farthest vertex from the body 0.260 m
+garment b2 lod1 shirt_long: 413 triangles
+garment b2 lod1 shirt_rolled: 381 triangles
+garment trousers lod1: 5 long edges split
+garment b2 lod1 trousers: 360 triangles
+garment overalls lod1: 2 long edges split
+garment b2 lod1 overalls: 352 triangles
+garment b2 lod1 waistcoat: 274 triangles
+garment b2 lod1 jacket: 488 triangles
+garment b2 lod1 apron_long: 278 triangles
+garment b2 lod1 apron_half: 168 triangles
+braces lod1 side +1: 2 of 2 tucked centre points outside the trousers' cloth
+braces lod1 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b2 lod1 braces: 68 triangles
+apron_long_coat b2: 78 vertices pushed (max 47.6 mm)
+r38 piece b2 lod1 belt: 96 triangles
+r38 piece b2 lod1 apron_long_coat: 278 triangles
+r38 piece b2 lod1 spectacles: 168 triangles
+skin b2 lod1: 161 triangles (target -4; headwear 1028, garments 3324)
+r27 sink b2: 4 scalp vertices under the hair shell sunk (largest 4.6 mm), 9 neighbours half
+headwear clear b2: 37 vertex moves
+face AO: 24 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 30 of 32 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 31 of 34 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 93 of 331 vertices blended towards the garment beneath
+share weights overalls: 71 of 229 vertices blended towards the garment beneath
+share weights waistcoat: 186 of 195 vertices blended towards the garment beneath
+share weights braces: 72 of 72 vertices blended towards the garment beneath
+brace waist: 12 of 12 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 212 of 277 vertices pushed, max 22.0 mm, mean 5.27 mm (115 poses)
+resolve shirt_rolled round 0: 196 of 252 vertices pushed, max 17.4 mm, mean 3.52 mm (115 poses)
+resolve trousers round 0: 121 of 220 vertices pushed, max 13.0 mm, mean 3.64 mm (115 poses)
+resolve jacket round 0: 331 of 331 vertices pushed, max 40.0 mm, mean 9.02 mm (115 poses)
+resolve overalls round 0: 227 of 229 vertices pushed, max 22.0 mm, mean 6.75 mm (115 poses)
+resolve waistcoat round 0: 195 of 195 vertices pushed, max 22.0 mm, mean 11.83 mm (115 poses)
+resolve braces round 0: 72 of 72 vertices pushed, max 18.0 mm, mean 5.95 mm (115 poses)
+resolve belt round 0: 64 of 64 vertices pushed, max 22.0 mm, mean 13.82 mm (115 poses)
+resolve apron_half round 0: 136 of 136 vertices pushed, max 60.0 mm, mean 24.07 mm (115 poses)
+resolve apron_long round 0: 224 of 224 vertices pushed, max 30.0 mm, mean 18.33 mm (115 poses)
+resolve apron_long_coat round 0: 221 of 224 vertices pushed, max 60.0 mm, mean 20.89 mm (115 poses)
+resolve shirt_long round 1: 156 of 277 vertices pushed, max 15.1 mm, mean 2.69 mm (115 poses)
+resolve shirt_rolled round 1: 149 of 252 vertices pushed, max 6.9 mm, mean 1.10 mm (115 poses)
+resolve trousers round 1: 111 of 220 vertices pushed, max 10.5 mm, mean 2.24 mm (115 poses)
+resolve jacket round 1: 319 of 331 vertices pushed, max 26.6 mm, mean 3.88 mm (115 poses)
+resolve overalls round 1: 216 of 229 vertices pushed, max 14.4 mm, mean 3.58 mm (115 poses)
+resolve waistcoat round 1: 146 of 195 vertices pushed, max 16.6 mm, mean 3.71 mm (115 poses)
+resolve braces round 1: 72 of 72 vertices pushed, max 12.9 mm, mean 3.68 mm (115 poses)
+resolve belt round 1: 59 of 64 vertices pushed, max 14.9 mm, mean 6.00 mm (115 poses)
+resolve apron_half round 1: 134 of 136 vertices pushed, max 37.6 mm, mean 14.99 mm (115 poses)
+resolve apron_long round 1: 184 of 224 vertices pushed, max 19.5 mm, mean 7.92 mm (115 poses)
+resolve apron_long_coat round 1: 217 of 224 vertices pushed, max 45.7 mm, mean 12.61 mm (115 poses)
+resolve shirt_long round 2: 123 of 277 vertices pushed, max 9.2 mm, mean 1.57 mm (115 poses)
+resolve shirt_rolled round 2: 139 of 252 vertices pushed, max 6.0 mm, mean 0.60 mm (115 poses)
+resolve trousers round 2: 108 of 220 vertices pushed, max 8.1 mm, mean 1.38 mm (115 poses)
+resolve jacket round 2: 302 of 331 vertices pushed, max 28.7 mm, mean 2.32 mm (115 poses)
+resolve overalls round 2: 166 of 229 vertices pushed, max 7.3 mm, mean 1.26 mm (115 poses)
+resolve waistcoat round 2: 118 of 195 vertices pushed, max 12.0 mm, mean 2.26 mm (115 poses)
+resolve braces round 2: 54 of 72 vertices pushed, max 4.1 mm, mean 0.47 mm (115 poses)
+resolve belt round 2: 23 of 64 vertices pushed, max 7.4 mm, mean 3.48 mm (115 poses)
+resolve apron_half round 2: 101 of 136 vertices pushed, max 28.2 mm, mean 9.53 mm (115 poses)
+resolve apron_long round 2: 76 of 224 vertices pushed, max 15.4 mm, mean 4.58 mm (115 poses)
+resolve apron_long_coat round 2: 156 of 224 vertices pushed, max 30.9 mm, mean 7.06 mm (115 poses)
+r27 final b2 lod1: 24 covered skin_head vertices take the shell's weights and sink (largest 6.4 mm)
+body b2 lod1: 5276 triangles (budget 4600)
+mesh b2 lod1: longest rest edge 0.464 m (449 over 0.2 m), farthest vertex from the body 0.246 m
+garment b2 lod2 shirt_long: 100 triangles
+garment b2 lod2 shirt_rolled: 89 triangles
+garment trousers lod2: 8 long edges split
+garment b2 lod2 trousers: 96 triangles
+garment overalls lod2: 4 long edges split
+garment b2 lod2 overalls: 94 triangles
+garment b2 lod2 waistcoat: 44 triangles
+garment b2 lod2 jacket: 110 triangles
+garment b2 lod2 apron_long: 72 triangles
+garment b2 lod2 apron_half: 43 triangles
+braces lod2 side +1: 2 of 2 tucked centre points outside the trousers' cloth
+braces lod2 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b2 lod2 braces: 36 triangles
+apron_long_coat b2: 33 vertices pushed (max 54.1 mm)
+r38 piece b2 lod2 apron_long_coat: 72 triangles
+skin b2 lod2: 232 triangles (target 261; headwear 550, garments 756)
+r27 sink b2: 6 scalp vertices under the hair shell sunk (largest 4.7 mm), 15 neighbours half
+headwear clear b2: 59 vertex moves
+face AO: 18 specks raised, eyeball occlusion at 0.35
+r27 final b2 lod2: 7 covered skin_head vertices take the shell's weights and sink (largest 5.3 mm)
+body b2 lod2: 1635 triangles (budget 1490)
+mesh b2 lod2: longest rest edge 0.599 m (401 over 0.2 m), farthest vertex from the body 0.189 m
+mouth seal b3: 90 vertices of the mouth's inside brought to 2.4 mm behind the lips (corners at +-30.1 mm)
+mouth close b3: 456 vertices drawn to the lip line
+garment b3 lod0 shirt_long: 1406 triangles
+garment b3 lod0 shirt_rolled: 1185 triangles
+garment trousers lod0: 44 long edges split
+garment b3 lod0 trousers: 1016 triangles
+garment overalls lod0: 48 long edges split
+garment b3 lod0 overalls: 996 triangles
+garment waistcoat lod0: 1 long edges split
+garment b3 lod0 waistcoat: 1469 triangles
+garment b3 lod0 jacket: 1460 triangles
+garment b3 lod0 apron_long: 930 triangles
+garment b3 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 3 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 3 tucked centre points outside the trousers' cloth
+garment b3 lod0 braces: 172 triangles
+apron_long_coat b3: 261 vertices pushed (max 42.8 mm)
+r38 piece b3 lod0 belt: 168 triangles
+r38 piece b3 lod0 apron_long_coat: 930 triangles
+r38 piece b3 lod0 spectacles: 288 triangles
+skin b3 lod0: 2113 triangles (target 2040; headwear 2004, garments 10572)
+r30 shell b3: 158 -> 458 triangles (edge limit 21.0 mm), longest edge left 39.9 mm
+headwear clear b3: 76 vertex moves
+face AO: 41 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 136 of 138 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 131 of 134 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 212 of 934 vertices blended towards the garment beneath
+share weights overalls: 252 of 666 vertices blended towards the garment beneath
+share weights waistcoat: 1117 of 1117 vertices blended towards the garment beneath
+share weights braces: 176 of 176 vertices blended towards the garment beneath
+brace waist: 26 of 26 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 517 of 901 vertices pushed, max 22.0 mm, mean 4.77 mm (116 poses)
+resolve shirt_rolled round 0: 229 of 781 vertices pushed, max 7.4 mm, mean 1.48 mm (116 poses)
+resolve trousers round 0: 244 of 627 vertices pushed, max 20.0 mm, mean 3.92 mm (116 poses)
+resolve jacket round 0: 848 of 934 vertices pushed, max 40.0 mm, mean 10.43 mm (116 poses)
+resolve overalls round 0: 583 of 666 vertices pushed, max 22.0 mm, mean 5.19 mm (116 poses)
+resolve waistcoat round 0: 1073 of 1117 vertices pushed, max 22.0 mm, mean 9.57 mm (116 poses)
+resolve braces round 0: 176 of 176 vertices pushed, max 11.8 mm, mean 4.57 mm (116 poses)
+resolve belt round 0: 112 of 112 vertices pushed, max 16.1 mm, mean 7.98 mm (116 poses)
+resolve apron_half round 0: 448 of 448 vertices pushed, max 59.1 mm, mean 26.31 mm (116 poses)
+resolve apron_long round 0: 716 of 720 vertices pushed, max 30.0 mm, mean 20.95 mm (116 poses)
+resolve apron_long_coat round 0: 696 of 720 vertices pushed, max 60.0 mm, mean 21.15 mm (116 poses)
+resolve shirt_long round 1: 416 of 901 vertices pushed, max 17.0 mm, mean 3.20 mm (116 poses)
+resolve shirt_rolled round 1: 140 of 781 vertices pushed, max 3.3 mm, mean 0.45 mm (116 poses)
+resolve trousers round 1: 222 of 627 vertices pushed, max 7.1 mm, mean 1.06 mm (116 poses)
+resolve jacket round 1: 739 of 934 vertices pushed, max 32.4 mm, mean 5.59 mm (116 poses)
+resolve overalls round 1: 543 of 666 vertices pushed, max 18.4 mm, mean 4.57 mm (116 poses)
+resolve waistcoat round 1: 903 of 1117 vertices pushed, max 19.3 mm, mean 4.00 mm (116 poses)
+resolve braces round 1: 171 of 176 vertices pushed, max 14.4 mm, mean 4.69 mm (116 poses)
+resolve belt round 1: 112 of 112 vertices pushed, max 14.5 mm, mean 8.25 mm (116 poses)
+resolve apron_half round 1: 448 of 448 vertices pushed, max 44.6 mm, mean 15.81 mm (116 poses)
+resolve apron_long round 1: 504 of 720 vertices pushed, max 23.4 mm, mean 7.45 mm (116 poses)
+resolve apron_long_coat round 1: 701 of 720 vertices pushed, max 44.6 mm, mean 13.73 mm (116 poses)
+resolve shirt_long round 2: 305 of 901 vertices pushed, max 12.9 mm, mean 1.90 mm (116 poses)
+resolve shirt_rolled round 2: 82 of 781 vertices pushed, max 1.5 mm, mean 0.24 mm (116 poses)
+resolve trousers round 2: 198 of 627 vertices pushed, max 3.0 mm, mean 0.36 mm (116 poses)
+resolve jacket round 2: 470 of 934 vertices pushed, max 17.1 mm, mean 2.55 mm (116 poses)
+resolve overalls round 2: 444 of 666 vertices pushed, max 14.5 mm, mean 1.80 mm (116 poses)
+resolve waistcoat round 2: 545 of 1117 vertices pushed, max 14.7 mm, mean 1.80 mm (116 poses)
+resolve braces round 2: 116 of 176 vertices pushed, max 11.9 mm, mean 2.84 mm (116 poses)
+resolve belt round 2: 66 of 112 vertices pushed, max 9.6 mm, mean 2.33 mm (116 poses)
+resolve apron_half round 2: 330 of 448 vertices pushed, max 29.0 mm, mean 8.41 mm (116 poses)
+resolve apron_long round 2: 191 of 720 vertices pushed, max 17.6 mm, mean 3.42 mm (116 poses)
+resolve apron_long_coat round 2: 571 of 720 vertices pushed, max 39.6 mm, mean 10.19 mm (116 poses)
+[char_head] r21 lids b3 l: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+[char_head] r21 lids b3 r: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+r21 head b3: main triangles removed 1918 (skin 1052, eyes 556, lashes 384), vertices dropped 1072; straddling the cut kept 67
+[char_head] r21 lids b3 l: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+[char_head] r21 lids b3 r: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+r21 head b3: scalp under cap_flat: 2 tests moved, most 8.2 mm
+r21 head b3: scalp under cap_knit: 2 tests moved, most 1.3 mm
+r21 head b3: scalp under cap_flat_low: 4 tests moved, most 8.3 mm
+r21 head b3: scalp under hair shell: 27 tests moved, most 9.4 mm
+r21 head b3: 33 scalp vertices pulled in under the caps and hair shell, most 9.5 mm
+r21 head b3: 441 head vertices made rigid on the head round the eyes (384 fully)
+r23 face b3: 400 head vertices made rigid on the head above the mouth (287 fully)
+r22 seam weights b3: 83 head vertices near the cut take main's neck weights (66 fully)
+r21 head b3: 59 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b3: 47 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.1 mm, after largest 0.8 mm
+r21 head b3: skirt on the cut loop, 48 edges, 96 triangles, 11 mm down
+r22 hidden follow b3: 3 of main's kept skin vertices under the head part take its weights (1 fully; deepest 16.4 mm)
+r27 scalp follow b3: 84 head-part scalp vertices under the hair shell take its weights, 87 neighbours half-way; largest weight change 0.31; 84 sunk (largest 5.7 mm), 87 neighbours half
+r21 head b3: removed main head skin bbox [-0.084 -0.164  1.402] .. [0.084 0.054 1.612]; new head bbox [-0.084 -0.164  1.393] .. [0.084 0.05  1.616]
+r21 head b3: cut loop gap to main's kept skin surface: median 0.5 mm, 90th 3.2 mm
+r21 head b3: 1514 triangles, 949 vertices (eyes 300 triangles); cut loop 48 vertices, largest distance to main's kept skin 4.9 mm
+r22 shell lift b3: 56 shell samples under 0.4 mm of the head part before; 29 vertices lifted, most 4.00 mm; 34 samples left after
+r21 head b3 lod0: 15879 triangles (main 16283), 11015 vertices (main 11138)
+r27 final b3 lod0: 47 covered skin_head vertices take the shell's weights and sink (largest 4.8 mm)
+body b3 lod0: 15879 triangles (budget 13500)
+mesh b3 lod0: longest rest edge 0.209 m (43 over 0.2 m), farthest vertex from the body 0.175 m
+garment b3 lod1 shirt_long: 405 triangles
+garment b3 lod1 shirt_rolled: 381 triangles
+garment trousers lod1: 1 long edges split
+garment b3 lod1 trousers: 351 triangles
+garment b3 lod1 overalls: 348 triangles
+garment b3 lod1 waistcoat: 273 triangles
+garment b3 lod1 jacket: 467 triangles
+garment apron_long lod1: 1 long edges split
+garment b3 lod1 apron_long: 294 triangles
+garment b3 lod1 apron_half: 184 triangles
+braces lod1 side +1: 0 of 2 tucked centre points outside the trousers' cloth
+braces lod1 side -1: 0 of 2 tucked centre points outside the trousers' cloth
+garment b3 lod1 braces: 68 triangles
+apron_long_coat b3: 107 vertices pushed (max 40.2 mm)
+r38 piece b3 lod1 belt: 96 triangles
+r38 piece b3 lod1 apron_long_coat: 294 triangles
+r38 piece b3 lod1 spectacles: 168 triangles
+skin b3 lod1: 162 triangles (target 7; headwear 1028, garments 3329)
+r27 sink b3: 3 scalp vertices under the hair shell sunk (largest 3.9 mm), 12 neighbours half
+headwear clear b3: 55 vertex moves
+face AO: 14 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 33 of 33 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 31 of 31 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 57 of 316 vertices blended towards the garment beneath
+share weights overalls: 67 of 225 vertices blended towards the garment beneath
+share weights waistcoat: 192 of 192 vertices blended towards the garment beneath
+share weights braces: 72 of 72 vertices blended towards the garment beneath
+brace waist: 16 of 16 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 215 of 269 vertices pushed, max 22.0 mm, mean 7.50 mm (116 poses)
+resolve shirt_rolled round 0: 204 of 250 vertices pushed, max 20.4 mm, mean 3.93 mm (116 poses)
+resolve trousers round 0: 123 of 218 vertices pushed, max 13.6 mm, mean 4.04 mm (116 poses)
+resolve jacket round 0: 316 of 316 vertices pushed, max 40.0 mm, mean 12.58 mm (116 poses)
+resolve overalls round 0: 220 of 225 vertices pushed, max 22.0 mm, mean 6.36 mm (116 poses)
+resolve waistcoat round 0: 191 of 192 vertices pushed, max 22.0 mm, mean 13.28 mm (116 poses)
+resolve braces round 0: 72 of 72 vertices pushed, max 17.5 mm, mean 6.73 mm (116 poses)
+resolve belt round 0: 64 of 64 vertices pushed, max 22.0 mm, mean 11.25 mm (116 poses)
+resolve apron_half round 0: 162 of 162 vertices pushed, max 54.6 mm, mean 27.35 mm (116 poses)
+resolve apron_long round 0: 243 of 244 vertices pushed, max 30.0 mm, mean 22.05 mm (116 poses)
+resolve apron_long_coat round 0: 244 of 244 vertices pushed, max 60.0 mm, mean 18.03 mm (116 poses)
+resolve shirt_long round 1: 133 of 269 vertices pushed, max 11.0 mm, mean 1.32 mm (116 poses)
+resolve shirt_rolled round 1: 156 of 250 vertices pushed, max 11.5 mm, mean 1.19 mm (116 poses)
+resolve trousers round 1: 114 of 218 vertices pushed, max 8.9 mm, mean 1.90 mm (116 poses)
+resolve jacket round 1: 290 of 316 vertices pushed, max 27.0 mm, mean 5.62 mm (116 poses)
+resolve overalls round 1: 219 of 225 vertices pushed, max 13.8 mm, mean 3.54 mm (116 poses)
+resolve waistcoat round 1: 121 of 192 vertices pushed, max 18.0 mm, mean 4.95 mm (116 poses)
+resolve braces round 1: 72 of 72 vertices pushed, max 13.9 mm, mean 4.60 mm (116 poses)
+resolve belt round 1: 62 of 64 vertices pushed, max 13.7 mm, mean 7.19 mm (116 poses)
+resolve apron_half round 1: 162 of 162 vertices pushed, max 39.4 mm, mean 15.55 mm (116 poses)
+resolve apron_long round 1: 182 of 244 vertices pushed, max 20.1 mm, mean 5.82 mm (116 poses)
+resolve apron_long_coat round 1: 232 of 244 vertices pushed, max 34.0 mm, mean 12.44 mm (116 poses)
+resolve shirt_long round 2: 95 of 269 vertices pushed, max 7.1 mm, mean 0.93 mm (116 poses)
+resolve shirt_rolled round 2: 143 of 250 vertices pushed, max 10.6 mm, mean 1.16 mm (116 poses)
+resolve trousers round 2: 104 of 218 vertices pushed, max 4.8 mm, mean 0.89 mm (116 poses)
+resolve jacket round 2: 229 of 316 vertices pushed, max 14.3 mm, mean 2.93 mm (116 poses)
+resolve overalls round 2: 169 of 225 vertices pushed, max 8.3 mm, mean 1.22 mm (116 poses)
+resolve waistcoat round 2: 63 of 192 vertices pushed, max 8.2 mm, mean 3.14 mm (116 poses)
+resolve braces round 2: 59 of 72 vertices pushed, max 10.5 mm, mean 1.83 mm (116 poses)
+resolve belt round 2: 27 of 64 vertices pushed, max 9.4 mm, mean 2.93 mm (116 poses)
+resolve apron_half round 2: 134 of 162 vertices pushed, max 19.9 mm, mean 8.05 mm (116 poses)
+resolve apron_long round 2: 61 of 244 vertices pushed, max 13.6 mm, mean 4.90 mm (116 poses)
+resolve apron_long_coat round 2: 215 of 244 vertices pushed, max 40.5 mm, mean 8.83 mm (116 poses)
+r27 final b3 lod1: 18 covered skin_head vertices take the shell's weights and sink (largest 5.7 mm)
+body b3 lod1: 5282 triangles (budget 4600)
+mesh b3 lod1: longest rest edge 0.413 m (330 over 0.2 m), farthest vertex from the body 0.158 m
+garment b3 lod2 shirt_long: 100 triangles
+garment b3 lod2 shirt_rolled: 89 triangles
+garment trousers lod2: 3 long edges split
+garment b3 lod2 trousers: 85 triangles
+garment b3 lod2 overalls: 86 triangles
+garment b3 lod2 waistcoat: 44 triangles
+garment b3 lod2 jacket: 109 triangles
+garment b3 lod2 apron_long: 72 triangles
+garment b3 lod2 apron_half: 44 triangles
+braces lod2 side +1: 0 of 2 tucked centre points outside the trousers' cloth
+braces lod2 side -1: 0 of 2 tucked centre points outside the trousers' cloth
+garment b3 lod2 braces: 36 triangles
+apron_long_coat b3: 32 vertices pushed (max 38.8 mm)
+r38 piece b3 lod2 apron_long_coat: 72 triangles
+skin b3 lod2: 250 triangles (target 280; headwear 550, garments 737)
+r27 sink b3: 9 scalp vertices under the hair shell sunk (largest 4.2 mm), 11 neighbours half
+headwear clear b3: 89 vertex moves
+face AO: 16 specks raised, eyeball occlusion at 0.35
+r27 final b3 lod2: 6 covered skin_head vertices take the shell's weights and sink (largest 4.8 mm)
+body b3 lod2: 1641 triangles (budget 1490)
+mesh b3 lod2: longest rest edge 0.494 m (368 over 0.2 m), farthest vertex from the body 0.096 m
+mouth seal b4: 84 vertices of the mouth's inside brought to 2.5 mm behind the lips (corners at +-28.8 mm)
+mouth close b4: 473 vertices drawn to the lip line
+garment b4 lod0 shirt_long: 1406 triangles
+garment b4 lod0 shirt_rolled: 1186 triangles
+garment trousers lod0: 52 long edges split
+garment b4 lod0 trousers: 1032 triangles
+garment overalls lod0: 54 long edges split
+garment b4 lod0 overalls: 1007 triangles
+garment waistcoat lod0: 1 long edges split
+garment b4 lod0 waistcoat: 1450 triangles
+garment b4 lod0 jacket: 1459 triangles
+garment apron_long lod0: 1 long edges split
+garment b4 lod0 apron_long: 934 triangles
+garment b4 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 2 of 3 tucked centre points outside the trousers' cloth
+garment b4 lod0 braces: 172 triangles
+apron_long_coat b4: 253 vertices pushed (max 49.4 mm)
+r38 piece b4 lod0 belt: 168 triangles
+r38 piece b4 lod0 apron_long_coat: 934 triangles
+r38 piece b4 lod0 spectacles: 288 triangles
+skin b4 lod0: 2083 triangles (target 2008; headwear 2004, garments 10588)
+r30 shell b4: 162 -> 461 triangles (edge limit 22.4 mm), longest edge left 41.9 mm
+headwear clear b4: 115 vertex moves
+face AO: 52 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 128 of 132 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 132 of 133 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 212 of 945 vertices blended towards the garment beneath
+share weights overalls: 255 of 673 vertices blended towards the garment beneath
+share weights waistcoat: 1100 of 1100 vertices blended towards the garment beneath
+share weights braces: 176 of 176 vertices blended towards the garment beneath
+brace waist: 26 of 26 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 500 of 897 vertices pushed, max 19.1 mm, mean 2.79 mm (114 poses)
+resolve shirt_rolled round 0: 313 of 768 vertices pushed, max 22.0 mm, mean 2.22 mm (114 poses)
+resolve trousers round 0: 242 of 635 vertices pushed, max 16.2 mm, mean 3.35 mm (114 poses)
+resolve jacket round 0: 812 of 945 vertices pushed, max 40.0 mm, mean 10.88 mm (114 poses)
+resolve overalls round 0: 578 of 673 vertices pushed, max 22.0 mm, mean 5.01 mm (114 poses)
+resolve waistcoat round 0: 1042 of 1100 vertices pushed, max 22.0 mm, mean 9.21 mm (114 poses)
+resolve braces round 0: 176 of 176 vertices pushed, max 13.6 mm, mean 4.32 mm (114 poses)
+resolve belt round 0: 112 of 112 vertices pushed, max 19.2 mm, mean 9.14 mm (114 poses)
+resolve apron_half round 0: 448 of 448 vertices pushed, max 60.0 mm, mean 28.57 mm (114 poses)
+resolve apron_long round 0: 719 of 722 vertices pushed, max 30.0 mm, mean 19.20 mm (114 poses)
+resolve apron_long_coat round 0: 700 of 722 vertices pushed, max 60.0 mm, mean 19.21 mm (114 poses)
+resolve shirt_long round 1: 408 of 897 vertices pushed, max 14.3 mm, mean 1.99 mm (114 poses)
+resolve shirt_rolled round 1: 225 of 768 vertices pushed, max 12.5 mm, mean 0.59 mm (114 poses)
+resolve trousers round 1: 218 of 635 vertices pushed, max 6.5 mm, mean 1.02 mm (114 poses)
+resolve jacket round 1: 701 of 945 vertices pushed, max 36.3 mm, mean 5.51 mm (114 poses)
+resolve overalls round 1: 548 of 673 vertices pushed, max 20.1 mm, mean 4.19 mm (114 poses)
+resolve waistcoat round 1: 826 of 1100 vertices pushed, max 19.0 mm, mean 3.17 mm (114 poses)
+resolve braces round 1: 173 of 176 vertices pushed, max 14.6 mm, mean 3.80 mm (114 poses)
+resolve belt round 1: 112 of 112 vertices pushed, max 17.0 mm, mean 7.81 mm (114 poses)
+resolve apron_half round 1: 440 of 448 vertices pushed, max 47.4 mm, mean 16.94 mm (114 poses)
+resolve apron_long round 1: 540 of 722 vertices pushed, max 19.8 mm, mean 8.30 mm (114 poses)
+resolve apron_long_coat round 1: 684 of 722 vertices pushed, max 45.8 mm, mean 13.99 mm (114 poses)
+resolve shirt_long round 2: 360 of 897 vertices pushed, max 16.5 mm, mean 1.47 mm (114 poses)
+resolve shirt_rolled round 2: 158 of 768 vertices pushed, max 9.2 mm, mean 0.45 mm (114 poses)
+resolve trousers round 2: 188 of 635 vertices pushed, max 3.7 mm, mean 0.37 mm (114 poses)
+resolve jacket round 2: 507 of 945 vertices pushed, max 19.1 mm, mean 1.90 mm (114 poses)
+resolve overalls round 2: 442 of 673 vertices pushed, max 11.8 mm, mean 1.43 mm (114 poses)
+resolve waistcoat round 2: 565 of 1100 vertices pushed, max 15.9 mm, mean 1.55 mm (114 poses)
+resolve braces round 2: 120 of 176 vertices pushed, max 9.7 mm, mean 1.59 mm (114 poses)
+resolve belt round 2: 59 of 112 vertices pushed, max 12.4 mm, mean 3.47 mm (114 poses)
+resolve apron_half round 2: 281 of 448 vertices pushed, max 39.9 mm, mean 9.16 mm (114 poses)
+resolve apron_long round 2: 228 of 722 vertices pushed, max 17.0 mm, mean 4.27 mm (114 poses)
+resolve apron_long_coat round 2: 596 of 722 vertices pushed, max 35.8 mm, mean 8.74 mm (114 poses)
+[char_head] r21 lids b4 l: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+[char_head] r21 lids b4 r: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+r21 head b4: main triangles removed 1930 (skin 1074, eyes 556, lashes 384), vertices dropped 1058; straddling the cut kept 55
+[char_head] r21 lids b4 l: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+[char_head] r21 lids b4 r: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+r21 head b4: scalp under cap_flat: 1 tests moved, most 9.5 mm
+r21 head b4: scalp under cap_knit: 1 tests moved, most 6.1 mm
+r21 head b4: scalp under cap_flat_low: 3 tests moved, most 9.7 mm
+r21 head b4: scalp under hair shell: 15 tests moved, most 8.8 mm
+r21 head b4: 31 scalp vertices pulled in under the caps and hair shell, most 9.7 mm
+r21 head b4: 451 head vertices made rigid on the head round the eyes (386 fully)
+r23 face b4: 412 head vertices made rigid on the head above the mouth (278 fully)
+r22 seam weights b4: 87 head vertices near the cut take main's neck weights (64 fully)
+r21 head b4: 50 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b4: 51 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.9 mm, after largest 0.8 mm
+r21 head b4: skirt on the cut loop, 48 edges, 96 triangles, 12 mm down
+r22 hidden follow b4: 3 of main's kept skin vertices under the head part take its weights (3 fully; deepest 20.2 mm)
+r27 scalp follow b4: 47 head-part scalp vertices under the hair shell take its weights, 77 neighbours half-way; largest weight change 0.22; 47 sunk (largest 6.1 mm), 77 neighbours half
+r21 head b4: removed main head skin bbox [-0.083 -0.167  1.503] .. [0.083 0.033 1.718]; new head bbox [-0.083 -0.167  1.495] .. [0.083 0.048 1.726]
+r21 head b4: cut loop gap to main's kept skin surface: median 0.4 mm, 90th 2.1 mm
+r21 head b4: 1514 triangles, 949 vertices (eyes 300 triangles); cut loop 48 vertices, largest distance to main's kept skin 3.6 mm
+r22 shell lift b4: 190 shell samples under 0.4 mm of the head part before; 52 vertices lifted, most 4.00 mm; 44 samples left after
+r21 head b4 lod0: 15856 triangles (main 16272), 11024 vertices (main 11133)
+r27 final b4 lod0: 30 covered skin_head vertices take the shell's weights and sink (largest 6.1 mm)
+body b4 lod0: 15856 triangles (budget 13500)
+mesh b4 lod0: longest rest edge 0.221 m (95 over 0.2 m), farthest vertex from the body 0.199 m
+garment b4 lod1 shirt_long: 402 triangles
+garment b4 lod1 shirt_rolled: 375 triangles
+garment trousers lod1: 11 long edges split
+garment b4 lod1 trousers: 371 triangles
+garment overalls lod1: 6 long edges split
+garment b4 lod1 overalls: 360 triangles
+garment b4 lod1 waistcoat: 270 triangles
+garment b4 lod1 jacket: 471 triangles
+garment b4 lod1 apron_long: 274 triangles
+garment b4 lod1 apron_half: 180 triangles
+braces lod1 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod1 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b4 lod1 braces: 68 triangles
+apron_long_coat b4: 97 vertices pushed (max 45.9 mm)
+r38 piece b4 lod1 belt: 96 triangles
+r38 piece b4 lod1 apron_long_coat: 274 triangles
+r38 piece b4 lod1 spectacles: 168 triangles
+skin b4 lod1: 163 triangles (target 7; headwear 1028, garments 3309)
+r27 sink b4: 2 scalp vertices under the hair shell sunk (largest 3.5 mm), 6 neighbours half
+headwear clear b4: 43 vertex moves
+face AO: 23 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 32 of 34 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 32 of 35 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 58 of 321 vertices blended towards the garment beneath
+share weights overalls: 70 of 234 vertices blended towards the garment beneath
+share weights waistcoat: 187 of 190 vertices blended towards the garment beneath
+share weights braces: 72 of 72 vertices blended towards the garment beneath
+brace waist: 10 of 10 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 218 of 268 vertices pushed, max 22.0 mm, mean 6.95 mm (114 poses)
+resolve shirt_rolled round 0: 200 of 243 vertices pushed, max 19.0 mm, mean 3.93 mm (114 poses)
+resolve trousers round 0: 132 of 226 vertices pushed, max 16.3 mm, mean 3.95 mm (114 poses)
+resolve jacket round 0: 317 of 321 vertices pushed, max 40.0 mm, mean 12.46 mm (114 poses)
+resolve overalls round 0: 233 of 234 vertices pushed, max 22.0 mm, mean 6.51 mm (114 poses)
+resolve waistcoat round 0: 190 of 190 vertices pushed, max 22.0 mm, mean 12.66 mm (114 poses)
+resolve braces round 0: 72 of 72 vertices pushed, max 13.3 mm, mean 6.25 mm (114 poses)
+resolve belt round 0: 64 of 64 vertices pushed, max 22.0 mm, mean 13.66 mm (114 poses)
+resolve apron_half round 0: 156 of 156 vertices pushed, max 59.1 mm, mean 22.90 mm (114 poses)
+resolve apron_long round 0: 218 of 218 vertices pushed, max 30.0 mm, mean 17.91 mm (114 poses)
+resolve apron_long_coat round 0: 214 of 218 vertices pushed, max 60.0 mm, mean 18.42 mm (114 poses)
+resolve shirt_long round 1: 133 of 268 vertices pushed, max 7.3 mm, mean 1.27 mm (114 poses)
+resolve shirt_rolled round 1: 153 of 243 vertices pushed, max 7.4 mm, mean 1.02 mm (114 poses)
+resolve trousers round 1: 125 of 226 vertices pushed, max 10.7 mm, mean 2.15 mm (114 poses)
+resolve jacket round 1: 299 of 321 vertices pushed, max 26.3 mm, mean 5.55 mm (114 poses)
+resolve overalls round 1: 228 of 234 vertices pushed, max 13.8 mm, mean 3.61 mm (114 poses)
+resolve waistcoat round 1: 130 of 190 vertices pushed, max 16.2 mm, mean 4.28 mm (114 poses)
+resolve braces round 1: 72 of 72 vertices pushed, max 12.8 mm, mean 4.13 mm (114 poses)
+resolve belt round 1: 53 of 64 vertices pushed, max 11.4 mm, mean 7.17 mm (114 poses)
+resolve apron_half round 1: 156 of 156 vertices pushed, max 42.9 mm, mean 18.58 mm (114 poses)
+resolve apron_long round 1: 186 of 218 vertices pushed, max 24.8 mm, mean 7.37 mm (114 poses)
+resolve apron_long_coat round 1: 212 of 218 vertices pushed, max 51.7 mm, mean 14.39 mm (114 poses)
+resolve shirt_long round 2: 112 of 268 vertices pushed, max 5.8 mm, mean 0.86 mm (114 poses)
+resolve shirt_rolled round 2: 145 of 243 vertices pushed, max 6.1 mm, mean 0.53 mm (114 poses)
+resolve trousers round 2: 110 of 226 vertices pushed, max 11.4 mm, mean 1.17 mm (114 poses)
+resolve jacket round 2: 224 of 321 vertices pushed, max 18.6 mm, mean 2.59 mm (114 poses)
+resolve overalls round 2: 174 of 234 vertices pushed, max 8.5 mm, mean 1.29 mm (114 poses)
+resolve waistcoat round 2: 100 of 190 vertices pushed, max 6.7 mm, mean 1.83 mm (114 poses)
+resolve braces round 2: 53 of 72 vertices pushed, max 9.1 mm, mean 1.00 mm (114 poses)
+resolve belt round 2: 18 of 64 vertices pushed, max 8.6 mm, mean 4.49 mm (114 poses)
+resolve apron_half round 2: 130 of 156 vertices pushed, max 29.1 mm, mean 7.25 mm (114 poses)
+resolve apron_long round 2: 83 of 218 vertices pushed, max 13.2 mm, mean 4.46 mm (114 poses)
+resolve apron_long_coat round 2: 174 of 218 vertices pushed, max 36.7 mm, mean 7.91 mm (114 poses)
+r27 final b4 lod1: 21 covered skin_head vertices take the shell's weights and sink (largest 6.1 mm)
+body b4 lod1: 5264 triangles (budget 4600)
+mesh b4 lod1: longest rest edge 0.439 m (445 over 0.2 m), farthest vertex from the body 0.190 m
+garment b4 lod2 shirt_long: 100 triangles
+garment b4 lod2 shirt_rolled: 90 triangles
+garment trousers lod2: 2 long edges split
+garment b4 lod2 trousers: 83 triangles
+garment overalls lod2: 3 long edges split
+garment b4 lod2 overalls: 92 triangles
+garment b4 lod2 waistcoat: 44 triangles
+garment b4 lod2 jacket: 108 triangles
+garment b4 lod2 apron_long: 72 triangles
+garment b4 lod2 apron_half: 43 triangles
+braces lod2 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod2 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b4 lod2 braces: 36 triangles
+apron_long_coat b4: 38 vertices pushed (max 36.4 mm)
+r38 piece b4 lod2 apron_long_coat: 72 triangles
+skin b4 lod2: 245 triangles (target 277; headwear 550, garments 740)
+r27 sink b4: 5 scalp vertices under the hair shell sunk (largest 4.4 mm), 11 neighbours half
+headwear clear b4: 57 vertex moves
+face AO: 14 specks raised, eyeball occlusion at 0.35
+r27 final b4 lod2: 5 covered skin_head vertices take the shell's weights and sink (largest 5.1 mm)
+body b4 lod2: 1629 triangles (budget 1490)
+mesh b4 lod2: longest rest edge 0.621 m (403 over 0.2 m), farthest vertex from the body 0.158 m
+mouth seal b5: 82 vertices of the mouth's inside brought to 2.4 mm behind the lips (corners at +-26.4 mm)
+mouth close b5: 459 vertices drawn to the lip line
+garment b5 lod0 shirt_long: 1405 triangles
+garment b5 lod0 shirt_rolled: 1186 triangles
+garment trousers lod0: 54 long edges split
+garment b5 lod0 trousers: 1035 triangles
+garment overalls lod0: 64 long edges split
+garment b5 lod0 overalls: 1028 triangles
+garment b5 lod0 waistcoat: 1439 triangles
+garment b5 lod0 jacket: 1459 triangles
+garment apron_long lod0: 1 long edges split
+garment b5 lod0 apron_long: 934 triangles
+garment b5 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b5 lod0 braces: 172 triangles
+apron_long_coat b5: 273 vertices pushed (max 50.9 mm)
+r38 piece b5 lod0 belt: 168 triangles
+r38 piece b5 lod0 apron_long_coat: 934 triangles
+r38 piece b5 lod0 spectacles: 288 triangles
+skin b5 lod0: 2068 triangles (target 1988; headwear 2004, garments 10600)
+r30 shell b5: 145 -> 444 triangles (edge limit 21.4 mm), longest edge left 36.2 mm
+headwear clear b5: 99 vertex moves
+face AO: 40 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 125 of 127 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 127 of 129 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 207 of 950 vertices blended towards the garment beneath
+share weights overalls: 245 of 679 vertices blended towards the garment beneath
+share weights waistcoat: 1092 of 1092 vertices blended towards the garment beneath
+share weights braces: 176 of 176 vertices blended towards the garment beneath
+brace waist: 24 of 24 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 480 of 896 vertices pushed, max 18.0 mm, mean 2.95 mm (115 poses)
+resolve shirt_rolled round 0: 276 of 769 vertices pushed, max 6.6 mm, mean 1.73 mm (115 poses)
+resolve trousers round 0: 253 of 636 vertices pushed, max 22.0 mm, mean 4.09 mm (115 poses)
+resolve jacket round 0: 797 of 950 vertices pushed, max 40.0 mm, mean 7.21 mm (115 poses)
+resolve overalls round 0: 578 of 679 vertices pushed, max 22.0 mm, mean 4.65 mm (115 poses)
+resolve waistcoat round 0: 1025 of 1092 vertices pushed, max 22.0 mm, mean 8.09 mm (115 poses)
+resolve braces round 0: 176 of 176 vertices pushed, max 15.6 mm, mean 4.35 mm (115 poses)
+resolve belt round 0: 112 of 112 vertices pushed, max 17.4 mm, mean 6.69 mm (115 poses)
+resolve apron_half round 0: 448 of 448 vertices pushed, max 60.0 mm, mean 26.57 mm (115 poses)
+resolve apron_long round 0: 721 of 722 vertices pushed, max 30.0 mm, mean 18.70 mm (115 poses)
+resolve apron_long_coat round 0: 720 of 722 vertices pushed, max 60.0 mm, mean 19.20 mm (115 poses)
+resolve shirt_long round 1: 413 of 896 vertices pushed, max 16.0 mm, mean 2.43 mm (115 poses)
+resolve shirt_rolled round 1: 175 of 769 vertices pushed, max 2.6 mm, mean 0.38 mm (115 poses)
+resolve trousers round 1: 236 of 636 vertices pushed, max 7.0 mm, mean 1.28 mm (115 poses)
+resolve jacket round 1: 688 of 950 vertices pushed, max 37.6 mm, mean 5.12 mm (115 poses)
+resolve overalls round 1: 539 of 679 vertices pushed, max 18.0 mm, mean 3.73 mm (115 poses)
+resolve waistcoat round 1: 780 of 1092 vertices pushed, max 18.9 mm, mean 2.71 mm (115 poses)
+resolve braces round 1: 174 of 176 vertices pushed, max 14.6 mm, mean 4.37 mm (115 poses)
+resolve belt round 1: 112 of 112 vertices pushed, max 13.9 mm, mean 6.45 mm (115 poses)
+resolve apron_half round 1: 443 of 448 vertices pushed, max 46.2 mm, mean 15.87 mm (115 poses)
+resolve apron_long round 1: 555 of 722 vertices pushed, max 24.7 mm, mean 8.25 mm (115 poses)
+resolve apron_long_coat round 1: 710 of 722 vertices pushed, max 49.7 mm, mean 14.58 mm (115 poses)
+resolve shirt_long round 2: 331 of 896 vertices pushed, max 10.4 mm, mean 1.66 mm (115 poses)
+resolve shirt_rolled round 2: 112 of 769 vertices pushed, max 1.2 mm, mean 0.22 mm (115 poses)
+resolve trousers round 2: 208 of 636 vertices pushed, max 5.9 mm, mean 0.62 mm (115 poses)
+resolve jacket round 2: 506 of 950 vertices pushed, max 26.8 mm, mean 3.72 mm (115 poses)
+resolve overalls round 2: 436 of 679 vertices pushed, max 11.0 mm, mean 1.66 mm (115 poses)
+resolve waistcoat round 2: 585 of 1092 vertices pushed, max 17.0 mm, mean 1.46 mm (115 poses)
+resolve braces round 2: 115 of 176 vertices pushed, max 11.6 mm, mean 1.91 mm (115 poses)
+resolve belt round 2: 91 of 112 vertices pushed, max 10.2 mm, mean 3.52 mm (115 poses)
+resolve apron_half round 2: 322 of 448 vertices pushed, max 40.0 mm, mean 11.38 mm (115 poses)
+resolve apron_long round 2: 262 of 722 vertices pushed, max 19.2 mm, mean 4.70 mm (115 poses)
+resolve apron_long_coat round 2: 587 of 722 vertices pushed, max 48.0 mm, mean 10.03 mm (115 poses)
+[char_head] r21 lids b5 l: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+[char_head] r21 lids b5 r: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+r21 head b5: main triangles removed 1911 (skin 1045, eyes 556, lashes 384), vertices dropped 1084; straddling the cut kept 64
+[char_head] r21 lids b5 l: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+[char_head] r21 lids b5 r: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+r21 head b5: scalp under cap_flat: 1 tests moved, most 7.5 mm
+r21 head b5: scalp under cap_knit: 4 tests moved, most 8.1 mm
+r21 head b5: scalp under cap_flat_low: 1 tests moved, most 0.3 mm
+r21 head b5: scalp under hair shell: 35 tests moved, most 7.8 mm
+r21 head b5: 31 scalp vertices pulled in under the caps and hair shell, most 8.4 mm
+r21 head b5: 453 head vertices made rigid on the head round the eyes (388 fully)
+r23 face b5: 421 head vertices made rigid on the head above the mouth (287 fully)
+r22 seam weights b5: 67 head vertices near the cut take main's neck weights (50 fully)
+r21 head b5: 44 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b5: 41 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.2 mm, after largest 0.8 mm
+r21 head b5: skirt on the cut loop, 44 edges, 88 triangles, 12 mm down
+r22 hidden follow b5: 2 of main's kept skin vertices under the head part take its weights (1 fully; deepest 2.5 mm)
+r27 scalp follow b5: 55 head-part scalp vertices under the hair shell take its weights, 84 neighbours half-way; largest weight change 0.39; 55 sunk (largest 5.1 mm), 84 neighbours half
+r21 head b5: removed main head skin bbox [-0.083 -0.149  1.433] .. [0.083 0.057 1.649]; new head bbox [-0.084 -0.148  1.428] .. [0.084 0.056 1.648]
+r21 head b5: cut loop gap to main's kept skin surface: median 0.5 mm, 90th 5.3 mm
+r21 head b5: 1506 triangles, 945 vertices (eyes 300 triangles); cut loop 46 vertices, largest distance to main's kept skin 13.0 mm
+r22 shell lift b5: 9 shell samples under 0.4 mm of the head part before; 18 vertices lifted, most 1.57 mm; 8 samples left after
+r21 head b5 lod0: 15847 triangles (main 16252), 10998 vertices (main 11137)
+r27 final b5 lod0: 40 covered skin_head vertices take the shell's weights and sink (largest 5.1 mm)
+body b5 lod0: 15847 triangles (budget 13500)
+mesh b5 lod0: longest rest edge 0.216 m (44 over 0.2 m), farthest vertex from the body 0.190 m
+garment b5 lod1 shirt_long: 405 triangles
+garment b5 lod1 shirt_rolled: 382 triangles
+garment trousers lod1: 2 long edges split
+garment b5 lod1 trousers: 354 triangles
+garment overalls lod1: 3 long edges split
+garment b5 lod1 overalls: 354 triangles
+garment b5 lod1 waistcoat: 270 triangles
+garment b5 lod1 jacket: 467 triangles
+garment b5 lod1 apron_long: 286 triangles
+garment b5 lod1 apron_half: 184 triangles
+braces lod1 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod1 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b5 lod1 braces: 68 triangles
+apron_long_coat b5: 100 vertices pushed (max 40.8 mm)
+r38 piece b5 lod1 belt: 96 triangles
+r38 piece b5 lod1 apron_long_coat: 286 triangles
+r38 piece b5 lod1 spectacles: 168 triangles
+skin b5 lod1: 162 triangles (target 8; headwear 1028, garments 3320)
+r27 sink b5: 3 scalp vertices under the hair shell sunk (largest 4.0 mm), 7 neighbours half
+headwear clear b5: 39 vertex moves
+face AO: 8 specks raised, eyeball occlusion at 0.35
+waist share shirt_long: 37 of 38 shirt vertices near the waistband take the trousers' weights
+waist share shirt_rolled: 33 of 34 shirt vertices near the waistband take the trousers' weights
+share weights jacket: 57 of 318 vertices blended towards the garment beneath
+share weights overalls: 74 of 231 vertices blended towards the garment beneath
+share weights waistcoat: 185 of 189 vertices blended towards the garment beneath
+share weights braces: 71 of 72 vertices blended towards the garment beneath
+brace waist: 14 of 14 brace vertices at the band take the trousers' weights
+resolve shirt_long round 0: 227 of 274 vertices pushed, max 22.0 mm, mean 7.30 mm (115 poses)
+resolve shirt_rolled round 0: 203 of 247 vertices pushed, max 22.0 mm, mean 4.33 mm (115 poses)
+resolve trousers round 0: 134 of 218 vertices pushed, max 22.0 mm, mean 4.06 mm (115 poses)
+resolve jacket round 0: 318 of 318 vertices pushed, max 40.0 mm, mean 10.04 mm (115 poses)
+resolve overalls round 0: 225 of 231 vertices pushed, max 22.0 mm, mean 7.13 mm (115 poses)
+resolve waistcoat round 0: 189 of 189 vertices pushed, max 22.0 mm, mean 12.42 mm (115 poses)
+resolve braces round 0: 72 of 72 vertices pushed, max 13.5 mm, mean 6.03 mm (115 poses)
+resolve belt round 0: 64 of 64 vertices pushed, max 22.0 mm, mean 14.49 mm (115 poses)
+resolve apron_half round 0: 160 of 160 vertices pushed, max 56.4 mm, mean 21.60 mm (115 poses)
+resolve apron_long round 0: 236 of 236 vertices pushed, max 30.0 mm, mean 15.18 mm (115 poses)
+resolve apron_long_coat round 0: 235 of 236 vertices pushed, max 60.0 mm, mean 17.65 mm (115 poses)
+resolve shirt_long round 1: 138 of 274 vertices pushed, max 9.9 mm, mean 1.19 mm (115 poses)
+resolve shirt_rolled round 1: 151 of 247 vertices pushed, max 13.1 mm, mean 1.63 mm (115 poses)
+resolve trousers round 1: 120 of 218 vertices pushed, max 11.6 mm, mean 1.99 mm (115 poses)
+resolve jacket round 1: 305 of 318 vertices pushed, max 26.1 mm, mean 5.26 mm (115 poses)
+resolve overalls round 1: 216 of 231 vertices pushed, max 18.2 mm, mean 3.21 mm (115 poses)
+resolve waistcoat round 1: 141 of 189 vertices pushed, max 16.5 mm, mean 4.99 mm (115 poses)
+resolve braces round 1: 72 of 72 vertices pushed, max 14.7 mm, mean 4.96 mm (115 poses)
+resolve belt round 1: 49 of 64 vertices pushed, max 13.8 mm, mean 7.51 mm (115 poses)
+resolve apron_half round 1: 160 of 160 vertices pushed, max 44.3 mm, mean 18.31 mm (115 poses)
+resolve apron_long round 1: 212 of 236 vertices pushed, max 21.8 mm, mean 8.78 mm (115 poses)
+resolve apron_long_coat round 1: 228 of 236 vertices pushed, max 48.0 mm, mean 11.16 mm (115 poses)
+resolve shirt_long round 2: 101 of 274 vertices pushed, max 6.6 mm, mean 0.90 mm (115 poses)
+resolve shirt_rolled round 2: 144 of 247 vertices pushed, max 14.9 mm, mean 1.68 mm (115 poses)
+resolve trousers round 2: 103 of 218 vertices pushed, max 4.4 mm, mean 0.80 mm (115 poses)
+resolve jacket round 2: 246 of 318 vertices pushed, max 24.7 mm, mean 2.24 mm (115 poses)
+resolve overalls round 2: 166 of 231 vertices pushed, max 9.0 mm, mean 1.27 mm (115 poses)
+resolve waistcoat round 2: 100 of 189 vertices pushed, max 8.8 mm, mean 2.75 mm (115 poses)
+resolve braces round 2: 58 of 72 vertices pushed, max 7.0 mm, mean 1.08 mm (115 poses)
+resolve belt round 2: 25 of 64 vertices pushed, max 7.2 mm, mean 3.46 mm (115 poses)
+resolve apron_half round 2: 138 of 160 vertices pushed, max 37.0 mm, mean 13.76 mm (115 poses)
+resolve apron_long round 2: 118 of 236 vertices pushed, max 16.2 mm, mean 5.25 mm (115 poses)
+resolve apron_long_coat round 2: 186 of 236 vertices pushed, max 31.0 mm, mean 5.38 mm (115 poses)
+r27 final b5 lod1: 22 covered skin_head vertices take the shell's weights and sink (largest 5.8 mm)
+body b5 lod1: 5264 triangles (budget 4600)
+mesh b5 lod1: longest rest edge 0.423 m (363 over 0.2 m), farthest vertex from the body 0.187 m
+garment b5 lod2 shirt_long: 99 triangles
+garment b5 lod2 shirt_rolled: 89 triangles
+garment b5 lod2 trousers: 79 triangles
+garment overalls lod2: 4 long edges split
+garment b5 lod2 overalls: 93 triangles
+garment b5 lod2 waistcoat: 44 triangles
+garment b5 lod2 jacket: 110 triangles
+garment b5 lod2 apron_long: 72 triangles
+garment b5 lod2 apron_half: 43 triangles
+braces lod2 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod2 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+garment b5 lod2 braces: 36 triangles
+apron_long_coat b5: 37 vertices pushed (max 36.6 mm)
+r38 piece b5 lod2 apron_long_coat: 72 triangles
+skin b5 lod2: 249 triangles (target 280; headwear 550, garments 737)
+r27 sink b5: 7 scalp vertices under the hair shell sunk (largest 4.3 mm), 18 neighbours half
+headwear clear b5: 78 vertex moves
+face AO: 15 specks raised, eyeball occlusion at 0.35
+r27 final b5 lod2: 6 covered skin_head vertices take the shell's weights and sink (largest 4.9 mm)
+body b5 lod2: 1643 triangles (budget 1490)
+mesh b5 lod2: longest rest edge 0.494 m (407 over 0.2 m), farthest vertex from the body 0.162 m
+OK
