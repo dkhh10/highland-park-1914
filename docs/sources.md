@@ -2891,8 +2891,9 @@ critics' notes on them named the faults only (D217 r2, D235 ruling 2).
   (one example shader, not a measurement).
 - **crowd-r39.skinWrap = 0.2** (`world/src/skinLight.ts` `SKIN_WRAP`, near crowd material, skin only): S383 section
   16.2 form and the value of its skin example (Example 16-1). Scalar, so no hue shift (D227). Not from any matched
-  plate. Diagnosis basis: the near skin material had no subsurface term (crowd r39 item 6). (An earlier draft cited
-  Penner and Borshukov 2011, GPU Pro 2, for 0.25 without reading it; withdrawn.)
+  plate. Diagnosis basis: the near skin material had no subsurface term (crowd r39 item 6). (An unmerged draft of this
+  round cited Penner and Borshukov 2011, GPU Pro 2, for 0.25 without reading it; removed before merge, it has no
+  source id in this ledger. S384 is Kimball and Hand 1922, unrelated.)
 - **crowd-r39.skinRelief max 1.3** (`world/src/workerVariant.ts` `SKIN_VARY.relief`, was [1.1, 2.1], now [1.1, 1.3]):
   `estimate`. Measured on `assets/char/tex/tex.char.skin.packed.webp`: the strongest 1 % of skin normals tilt 45 deg
   at relief 1.0 and reach the 0.95 xy clamp (72 deg) at 1.6 and above, an unphysical slope for skin relief.
