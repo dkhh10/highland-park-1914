@@ -9330,3 +9330,37 @@ The rest of the branch is accepted as physics plus estimates:
 
 **Open.** S320's backing-page citation differs between the params (p.50) and the OCR
 (pp.51–52). The historian checks it on the next pass.
+
+## D217: crowd targets come from the costume census, not from the critic's wording; D215 item 1 corrected (2026-12-21)
+
+**Evidence.** Census S379 (`docs/research/costume_census.md`, merged 95467ad2) covers 54
+period photographs and 218 men. It excludes the 8 matched check-4 photos, which were never
+opened. The target mix is in `world/crowd/costume_mix.json`.
+
+**The lead's error.** D215 ruling 2 item 1 took its costume wishes from the critic, who read
+them off the 8 matched photos: "soft and knitted caps", "fewer white shirts and aprons" and
+"no pale outfits on near men". Those photos are the test set. Steering the crowd by them is
+fitting to the test, of the same kind guardrail 1 forbids for KPIs. The historian flagged
+this (K1–K3).
+
+**Rulings.**
+1. The census mix is the crowd's target. D215 item 1's specific wishes are withdrawn.
+   - Knitted caps: 1 % in State B, 0 % in State A.
+   - The apron share stays at about 32 %. Some long aprons move to mid and dark tones.
+   - Light upper bodies fall from 0.53 to about 0.38, and printed mid tones are added.
+   - Near men are drawn from the same mix as everyone else, with no placement rule by view.
+2. A general standing rule for every workstream: **critic notes on the matched photos say
+   what is wrong, never what the target is.** Targets come from sources and unmatched
+   photos. The blind X/Y comparison (D215 ruling 3) then tests the result.
+3. K4: the two readers of nearly the same photos are averaged. K5: moustache share 0.25.
+4. **Order of the next crowd round, after crowd-r37**, by likely effect on the frame:
+   - a soft felt hat piece (0.09; most bowlers become this; bowler 0.01);
+   - mid printed tones for shirts and jackets;
+   - a long apron worn over a jacket;
+   - a belt as an alternative to braces;
+   - pale and hickory-stripe overalls;
+   - then the small pieces: spectacles, badge, tie.
+   - Faces, hands and soiling (D215) stay in the round. Soiling was seen on unmatched
+     photos too, so it stays.
+5. State A uses the State B shares, marked `estimate`. No unmatched September 1913
+   photograph with men exists in the local material.
