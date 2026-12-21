@@ -392,7 +392,7 @@ export function expandClutter(rules: ClutterRules, inp: ClutterInputs, stats?: C
           const rad = ring[0] + R() * (ring[1] - ring[0]);
           lx = Math.cos(ang) * rad;
           ly = Math.sin(ang) * rad;
-          // props round a post face away from it a little; coats hang facing out
+          // props round a post face away from it a little; hung props face out
           yawLocal = (ang / DEG) + 90;
         }
         let yaw = yawLocal;
