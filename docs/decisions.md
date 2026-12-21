@@ -9828,3 +9828,14 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 3. **Culling is separable** and measured (−0.3 to −0.5 ms, valid on means; R110 −21 % triangles). If the garment fixes take more than one more round, culling is split out and merged alone.
 4. **D171 rule clarified:** control validity (±0.15 ms) is read on run means. On that reading main 2672b760 measures 12.87–12.91 ms, so D237 r2 is closed: the re-bake merge is within the 13.5 ms budget.
 5. **D237 r6 partly answered:** clip assignment is identical before and after the re-bake merge; the R001 difference is render-side and untraced. Low priority.
+
+## D240: season factor per plate merged (light-season54); no blind round under D231 (2026-12-21)
+
+**Merged.** D236 r1 and r2, D237 r5, and the queued (unapplied) glazing patch of D238. Checks on main: typecheck clean; vitest 1260 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0; tour:hash unchanged; bake inputs 90 of 90. On the branch with main merged: check:ui 13/13; check:photo fails only on the stale R108 reference, no fixed point moved.
+
+**Effect as measured.** The two daylight plates are byte-identical. The six flash plates gain 0.41–0.80 print levels in the mean and 0.4–1.3 levels beyond 15 m; the flash-lit subject is unchanged. Flash ratios match the computed k per plate.
+
+**Rulings.**
+1. No blind round: D231's three conditions hold (mean change ≤ 1 level in every flash view, no fixed point moves, the lead's D137 look at R112 found no regression). No rubric claim.
+2. The season correction alone does not answer the "dark far hall" fault (about one print level). The larger lever on the evidence is the glazing transmission (D238): the re-bake with light-glazing55 starts now.
+3. Render sidecars made from a `git archive` copy inside a worktree record the worktree's commit, not the archived one. The render script should take the commit label from an argument in that case; queued for the lighting agent.
