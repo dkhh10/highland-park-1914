@@ -70,14 +70,14 @@ describe("plate-fit instruments (D223 ruling 4)", () => {
 });
 
 describe("bake-side cleanse waits as patches (D212)", () => {
-  it("the material and AO patches are queued, and the branch's bake inputs are untouched", () => {
+  it("the material and AO patches are queued, and applied for the combined re-bake (light-rebake53)", () => {
     const q = join(REPO, "world/lighting/rebake_queue");
     const m = readFileSync(join(q, "light-cleanse50_materials.patch"), "utf8");
     const a = readFileSync(join(q, "light-cleanse50_aodistance.patch"), "utf8");
     expect(m).toMatch(/"meanY": 0\.1, "meanY_withdrawn50": 0\.0594/);
     expect(a).toMatch(/"aoDistance_m": 1\.0, "aoDistance_m_withdrawn50": 0\.6/);
     const lib = JSON.parse(readFileSync(join(REPO, "world/materials/library.json"), "utf8"));
-    expect(lib.slots.find((s: { id: string }) => s.id === "mat.env.wood_plank").meanY).toBe(0.0594);
-    expect(shop.bakeSettings.aoDistance_m).toBe(0.6);
+    expect(lib.slots.find((s: { id: string }) => s.id === "mat.env.wood_plank").meanY).toBe(0.1);
+    expect(shop.bakeSettings.aoDistance_m).toBe(1.0);
   });
 });

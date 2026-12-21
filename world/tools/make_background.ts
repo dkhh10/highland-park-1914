@@ -104,6 +104,14 @@ const fitWork = (clip: string, baseZ: number, cands: string[]) => {
 // caps, the pistons and connecting rods that go into the motor at motor assembly (S001 p.121 ops 49-57:
 // "fit pistons", rods pulled to the crank pin and their nuts put on). Illustrative, confidence low.
 const PISTON_WIP = ['prop.bg.wip.piston_rod', 'prop.bg.wip.rod_parts'];
+// mach-farfield (D199 conflict, queued for the re-bake): the north bench row is not one of S001's two piston-and-rod
+// benches (D199 ruling 1), so its men do not do rod work. The row stands in the assembling department of the magneto
+// line (S001 p.111, leaf 134: "It was in this same assembling department that the first moving assembly line, that
+// for assembling the Ford fly-wheel magneto, was installed"); its work is magneto work, the slice-1 pieces: a
+// fly-wheel with its sixteen magnets (part.flywheel.magnets16) and the magnets set out on their board
+// (prop.board.magnets16). Static (bench) magneto assembly c.1913: S138; magnet and field work: S144 pp.311-316.
+// Illustrative, confidence low; the piece kind is chosen by height per clip (fitWork), as at the other benches.
+const NORTH_WIP = ['part.flywheel.magnets16', 'prop.board.magnets16'];
 const MOTOR_WIP = ['prop.bg.wip.main_caps', 'prop.bg.wip.rod_parts', 'prop.bg.wip.piston_rod'];
 // Line 2 (State A, R001): the line's work is unidentified; a rod in a drill jig, or rod parts.
 const LINE2_WIP = ['prop.bg.wip.drill_jig', 'prop.bg.wip.rod_parts'];
@@ -285,7 +293,7 @@ const BENCH_HALF_W = 2.0;     // 4-ft bench (S001 p.106)
 const STAND = 1.25;           // ankles to the bench edge for the h35 clips (anim.json lineHeights.h35 standOff 2 ft from the work line)
 const VISE_X = [-5, 0, 5];    // vises 60 in apart (S001 p.109): one man per vise
 const BENCH_TOP = 35 / 12;    // build_background.BENCH['H']
-const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: number[], perSideS: number[], wipBlocks = false) => {
+const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: number[], perSideS: number[], wipBlocks = false, wipList?: string[]) => {
   xs.forEach((X, i) => {
     if (!place(g, asset, X, Y, 0)) return;
     if (wipBlocks) for (const dx of [-4.5, 0, 4.5]) place(g, 'prop.bg.wip.cylinder_block', X + dx, Y, hash01(i, dx, 5) < 0.5 ? 0 : 180, 35 / 12, { check: false });
@@ -296,7 +304,7 @@ const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: nu
     const atBench = (mx: number, my: number, rz: number, clip: string) => {
       if (!person(g, mx, my, rz, clip)) return;
       const w = workPoint(mx, my, rz, clip);
-      const wip = fitWork(clip, BENCH_TOP, wipBlocks ? MOTOR_WIP : PISTON_WIP);   // pass 10: by height
+      const wip = fitWork(clip, BENCH_TOP, wipList ?? (wipBlocks ? MOTOR_WIP : PISTON_WIP));   // pass 10: by height
       place(g, wip, w.X, w.Y, rz, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip})` });
     };
     VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
@@ -319,7 +327,7 @@ groups.push(gNorthBench);
 // largest move asked for; at Y 169 every machine of section 2 and every far.* placement is unchanged
 // (scanned 167.75-169 in 0.25-ft steps), so the move costs nothing to the north.
 const NORTH_BENCH_Y = 169;
-benchRow(gNorthBench, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570)], NORTH_BENCH_Y, [3, 3, 2], [2, 1, 1]);
+benchRow(gNorthBench, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570)], NORTH_BENCH_Y, [3, 3, 2], [2, 1, 1], false, NORTH_WIP);
 
 // 1b. The two piston-and-rod benches (environment pass env-pistonbench, D199; docs/research/piston_bench_count.md and
 // docs/research/env_pistonbench.md). S001 pp.104-110 (page images): the plant had two such benches, a south and a north
@@ -1248,21 +1256,9 @@ groups.push(gNorthB);
 // his work point (the work on these benches is not identified; the generic clip, the only one whose work height the
 // 34-in top meets; illustrative). The white-apron men at the left stand where the render has the line's west end
 // (sim layout): not placed. State B only (the plate); confidence low; check: false (State A obstacles there).
-const gR003: Group = { id: 'r003_bench', photo: ['R003'], confidence: 'low', state: 'B', what: 'R003: men at narrow work benches between the State B magneto line and its hung sheets (the dark crowd behind the line)', why: 'R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench: the line\'s 8 x 2.5 ft work bench, as the only one that fits the 4.5-ft strip between the line envelope and the sheets; places estimated; men and pieces illustrative.' };
-groups.push(gR003);
-{
-  const Yb = 159.5, HALF = 1.25, TOP = 0.8649 / FT;   // prop.bench.work: 2.5 ft deep, top 34 in (manifest bbox)
-  const clip = 'work.generic.h35';
-  [531, 540, 555, 564].forEach((X) => {
-    place(gR003, 'prop.bench.work', X, Yb, 0, 0, { check: false });
-    for (const dx of [-2, 2]) {
-      const mx = X + dx, my = Yb - HALF - STAND;
-      if (!person(gR003, mx, my, FACE_N, clip)) continue;
-      const w = workPoint(mx, my, FACE_N, clip);
-      place(gR003, 'part.flywheel.lockwired16', w.X, w.Y, FACE_N, TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}); piece not identified (illustrative)` });
-    }
-  });
-}
+// D230 r4 audit (machinery pass mach-farfield, docs/research/bg_single_photo_audit.md): the group was class A (a
+// "dark mass" fill from R003 with no identifiable object at its places; audit B1). Removed with the re-bake: the
+// benches were lightmapped (bg atlas) and every placement is in the layout digest.
 
 // 14. R108 cloth: in the line layout (make_magneto_layout.py, magneto.A.prop.cloth01): the background keeps out of
 // the line envelope (world/test/background.test.ts), and the cloth lies on the line's trough.
@@ -1284,7 +1280,7 @@ groups.push(gR003);
 // already on that shaft by 1.2 ft (faces included), the columns (shaft ends and hangers) and the mid-span points
 // (column + 9.92 ft, assumed hanger places) by 1.2 ft. No belts: a pulley without a machine below keeps no belt (as
 // section 10); these are read as idler or spare pulleys on the shaft. Both states (shafting); estimate, low.
-const gR001: Group = { id: 'r001_pulleys', photo: ['R001'], confidence: 'low', state: 'AB', what: 'R001: a large pulley and a denser row of pulleys on the girder-row line shaft Y 161.5', why: 'R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop\'s pulley sizes; estimate.' };
+const gR001: Group = { id: 'r001_pulleys', photo: ['R001'], confidence: 'low', state: 'AB', what: 'R001: a large pulley on the girder-row line shaft Y 161.5', why: 'R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop\'s pulley sizes; estimate.' };
 groups.push(gR001);
 {
   const SY = 161.5;
@@ -1296,14 +1292,8 @@ groups.push(gR001);
   const free = (X: number) => onShaft.every((x) => Math.abs(x - X) >= CLR + FACE);
   if (!free(555.3)) throw new Error('section 16: the R001 large pulley place is taken');
   place(gR001, 'mach.shafting.pulley.d36', 555.3, SY, 0, 0, { check: false, note: 'R001 top centre (x 41-48 %, y 0-8 %)' });
-  onShaft.push(555.3);
-  let last = 555.3;
-  for (let X = 557; X <= 600; X += 0.5) {
-    if (X - last < 4.5 || !free(X)) continue;
-    place(gR001, 'mach.shafting.pulley.d24', X, SY, 0, 0, { check: false, note: 'R001 receding pulley row (x 45-100 %, y 8-25 %)' });
-    onShaft.push(X);
-    last = X;
-  }
+  // D230 r4 audit: the seven 24-in idlers placed here before (pitch about 5 ft read off R001, class A) are removed
+  // with the re-bake; the shaft keeps plant.json's own pulleys (1-3 per segment, lineShafting) and the dressing's.
 }
 
 // 17. R112's overhead member (machinery pass 28; D145 rulings 2 and 3; docs/research/r112_camera_resolve.md

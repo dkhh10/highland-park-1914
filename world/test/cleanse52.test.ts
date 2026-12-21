@@ -50,15 +50,15 @@ describe("bake-side second pass waits as a patch (D212)", () => {
     expect(p).toMatch(/\+    S = "mat\.env\.steel_roof_light"/);
     expect(p).toMatch(/"paint_withdrawn52": "dark \(graphite or black\)"/);
   });
-  it("the branch's bake inputs are untouched (pinned pre-bake values; update after the re-bake)", () => {
+  it("applied for the combined re-bake (light-rebake53)", () => {
     const lib = JSON.parse(readFileSync(join(REPO, "world/materials/library.json"), "utf8"));
     const fm = lib.grimeModel.floorMask;
-    expect(fm.pattern.aisle.from_m).toBe(1.0);
-    expect(fm.pattern.band.oil).toBe(0.55);
-    expect(fm.stain.near).toBe(0.85);
-    expect(lib.slots.find((s: { id: string }) => s.id === "mat.mach.brass").params.color).toEqual([0.6, 0.47, 0.27]);
+    expect(fm.pattern.aisle.from_m).toBe(0.6);
+    expect(fm.pattern.band.oil).toBe(0.6);
+    expect(fm.stain.near).toBe(0.5);
+    expect(lib.slots.find((s: { id: string }) => s.id === "mat.mach.brass").params.color).toEqual([0.951, 0.901, 0.69]);
     const env = readFileSync(join(REPO, "world/blender/build_env.py"), "utf8");
-    expect(/def column\(lod\):[\s\S]{0,600}S = "mat\.env\.steel_dark"/.test(env)).toBe(true);
+    expect(/def column\(lod\):[\s\S]{0,600}S = "mat\.env\.steel_roof_light"/.test(env)).toBe(true);
   });
   it("names S381, which resolves in the sources ledger", () => {
     expect(readFileSync(join(REPO, "docs/sources.md"), "utf8")).toMatch(/^- \*\*S381 Querry/m);

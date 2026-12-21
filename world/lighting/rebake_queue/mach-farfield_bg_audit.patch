@@ -1,0 +1,106 @@
+mach-farfield, D230 ruling 4 (G/A audit of the single-photo background groups; docs/research/bg_single_photo_audit.md):
+the placements the audit classes A, queued for the combined night re-bake (D212), not built now.
+Why queued: background placements are in the bake's layout digest (world/src/lit/layoutDigest.ts; one placement less
+stales every bake part, D204 ruling 3), and some of them are lightmapped in the bg atlas
+(assets/light/shop_se.lightmap.json background.placements: bg.r003_bench.01/.03/.06/.09 and bg.r001_pulleys.01-.08).
+The parts of the audit that change no bake input are already on the branch: the six r003_bench men and
+bg.man.line2_men.03 are out (men are not hashed), r004_stacks and north_bench are re-cited (photo/why are not hashed).
+
+What the patch removes (17 placements; checked on the branch by regenerating: 17 gone, 0 added, 0 moved):
+- r003_bench: the four 8 x 2.5 ft work benches (prop.bench.work) and the six flywheels on them
+  (part.flywheel.lockwired16), bg.r003_bench.01-.10. Class A: "a dark mass of men and benches" filled from R003 with
+  no identifiable object at these places (audit B1 of docs/qa/audit_matched_photo_citations.md). Section 13 goes.
+- r001_pulleys: the seven 24-in idler pulleys bg.r001_pulleys.02-.08 (pitch about 5 ft read off R001: class A).
+  bg.r001_pulleys.01 (the 36-in pulley, G) stays; it keeps its lightmap rect at the re-bake.
+
+Steps:
+1. git apply world/lighting/rebake_queue/mach-farfield_bg_audit.patch
+2. npx tsx world/tools/make_background.ts     (expect: placements 17 fewer, men unchanged, dressing_se.json unchanged)
+3. bake_all.sh with the bg part and the probes (and every part the layout digest names) in the combined night
+   re-bake, after `npm run build:env`; then npx tsx world/tools/check_bake_inputs.ts (all match).
+4. vitest --maxWorkers=2 (world/test/background*.test.ts, layoutDigest, bakeAll*); re-render R002_B, R003_B, R004_B
+   (r003 benches) and R001_A, R108_A (pulleys); who-check. D171 not needed (17 fewer instances, no new set).
+5. If the far-field layer (world/layout/farfield_se.json) is on main by then: run world/tools/farfield_inventory.ts
+   again; the farfield expansion reads background placements as obstacles, so its placements may shift slightly.
+
+diff --git a/world/tools/make_background.ts b/world/tools/make_background.ts
+index 190b2ac..075c6c5 100644
+--- a/world/tools/make_background.ts
++++ b/world/tools/make_background.ts
+@@ -1248,21 +1248,9 @@ groups.push(gNorthB);
+ // his work point (the work on these benches is not identified; the generic clip, the only one whose work height the
+ // 34-in top meets; illustrative). The white-apron men at the left stand where the render has the line's west end
+ // (sim layout): not placed. State B only (the plate); confidence low; check: false (State A obstacles there).
+-const gR003: Group = { id: 'r003_bench', photo: ['R003'], confidence: 'low', state: 'B', what: 'R003: men at narrow work benches between the State B magneto line and its hung sheets (the dark crowd behind the line)', why: 'R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench: the line\'s 8 x 2.5 ft work bench, as the only one that fits the 4.5-ft strip between the line envelope and the sheets; places estimated; men and pieces illustrative.' };
+-groups.push(gR003);
+-{
+-  const Yb = 159.5, HALF = 1.25, TOP = 0.8649 / FT;   // prop.bench.work: 2.5 ft deep, top 34 in (manifest bbox)
+-  const clip = 'work.generic.h35';
+-  [531, 540, 555, 564].forEach((X) => {
+-    place(gR003, 'prop.bench.work', X, Yb, 0, 0, { check: false });
+-    for (const dx of [-2, 2]) {
+-      const mx = X + dx, my = Yb - HALF - STAND;
+-      if (!person(gR003, mx, my, FACE_N, clip)) continue;
+-      const w = workPoint(mx, my, FACE_N, clip);
+-      place(gR003, 'part.flywheel.lockwired16', w.X, w.Y, FACE_N, TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}); piece not identified (illustrative)` });
+-    }
+-  });
+-}
++// D230 r4 audit (machinery pass mach-farfield, docs/research/bg_single_photo_audit.md): the group was class A (a
++// "dark mass" fill from R003 with no identifiable object at its places; audit B1). Removed with the re-bake: the
++// benches were lightmapped (bg atlas) and every placement is in the layout digest.
+ 
+ // 14. R108 cloth: in the line layout (make_magneto_layout.py, magneto.A.prop.cloth01): the background keeps out of
+ // the line envelope (world/test/background.test.ts), and the cloth lies on the line's trough.
+@@ -1284,7 +1272,7 @@ groups.push(gR003);
+ // already on that shaft by 1.2 ft (faces included), the columns (shaft ends and hangers) and the mid-span points
+ // (column + 9.92 ft, assumed hanger places) by 1.2 ft. No belts: a pulley without a machine below keeps no belt (as
+ // section 10); these are read as idler or spare pulleys on the shaft. Both states (shafting); estimate, low.
+-const gR001: Group = { id: 'r001_pulleys', photo: ['R001'], confidence: 'low', state: 'AB', what: 'R001: a large pulley and a denser row of pulleys on the girder-row line shaft Y 161.5', why: 'R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop\'s pulley sizes; estimate.' };
++const gR001: Group = { id: 'r001_pulleys', photo: ['R001'], confidence: 'low', state: 'AB', what: 'R001: a large pulley on the girder-row line shaft Y 161.5', why: 'R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop\'s pulley sizes; estimate.' };
+ groups.push(gR001);
+ {
+   const SY = 161.5;
+@@ -1296,14 +1284,8 @@ groups.push(gR001);
+   const free = (X: number) => onShaft.every((x) => Math.abs(x - X) >= CLR + FACE);
+   if (!free(555.3)) throw new Error('section 16: the R001 large pulley place is taken');
+   place(gR001, 'mach.shafting.pulley.d36', 555.3, SY, 0, 0, { check: false, note: 'R001 top centre (x 41-48 %, y 0-8 %)' });
+-  onShaft.push(555.3);
+-  let last = 555.3;
+-  for (let X = 557; X <= 600; X += 0.5) {
+-    if (X - last < 4.5 || !free(X)) continue;
+-    place(gR001, 'mach.shafting.pulley.d24', X, SY, 0, 0, { check: false, note: 'R001 receding pulley row (x 45-100 %, y 8-25 %)' });
+-    onShaft.push(X);
+-    last = X;
+-  }
++  // D230 r4 audit: the seven 24-in idlers placed here before (pitch about 5 ft read off R001, class A) are removed
++  // with the re-bake; the shaft keeps plant.json's own pulleys (1-3 per segment, lineShafting) and the dressing's.
+ }
+ 
+ // 17. R112's overhead member (machinery pass 28; D145 rulings 2 and 3; docs/research/r112_camera_resolve.md
+@@ -1727,14 +1709,11 @@ for (const id of ['R001', 'R003', 'R004', 'R006', 'R108']) {
+ // the layout digest (world/src/lit/layoutDigest.ts: background men are not hashed) and photo/why/note are not hashed
+ // either. Every PLACEMENT the audit removes stays until the night re-bake, because one placement less stales every
+ // bake part (D204 ruling 3, D232 lesson); the removal is queued as world/lighting/rebake_queue/mach-farfield_bg_audit.patch.
+-// (a) r003_bench: class A (a "dark mass" fill, no identifiable object at these places; audit B1). Its men leave now;
+-//     they are taken out after the walk, so every obstacle box and id the walk made stays as before. Benches and
+-//     pieces: queued.
++// (a) r003_bench: class A (a "dark mass" fill, no identifiable object at these places; audit B1): removed (section 13).
+ // (b) line2_men: R001 shows "a man ... with his back to the camera, another beyond him": two men. The third has no
+ //     source (class A); and no matched frame holds any of the three under the current R001 pose.
+-const AUDIT_REMOVED_MEN = new Set(['bg.man.line2_men.03', ...men.filter((m) => m.group === 'r003_bench').map((m) => m.id)]);
++const AUDIT_REMOVED_MEN = new Set(['bg.man.line2_men.03']);
+ for (let i = men.length - 1; i >= 0; i--) if (AUDIT_REMOVED_MEN.has(men[i].id)) men.splice(i, 1);
+-for (const p of placements) if (p.group === 'r003_bench' && p.note?.startsWith('work of ')) p.note = `${p.note}; the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)`;
+ // (c) r004_stacks: the extra wheels' heights and lean are amounts read off R004 (class A), kept because an unmatched
+ //     plate shows the same kind and arrangement: R040 upper (S001 p.420, leaf 445): flywheel discs in tall stacks of
+ //     uneven height beside the machines; S001 p.276 text: "the piles of fly-wheels at each machine". Re-cited.
+@@ -1746,7 +1725,7 @@ for (const p of placements) if (p.group === gR004Stacks.id) p.photo = gR004Stack
+ gNorthBench.why = `${gNorthBench.why} D230 r4 audit: bench presence G (R001); the crew count rests on S001 p.108 ("3 men on each side of bench"), at most 18 on three benches, 12 placed.`;
+ // (e) r001_pulleys: the 36-in pulley is G (the plate's large spoked pulley at that place); the seven 24-in pulleys
+ //     carry a pitch read off R001 (class A) and are queued for removal with the re-bake (all eight are lightmapped).
+-gR001.why = `${gR001.why} D230 r4 audit: the 36-in pulley is G; the seven 24-in idlers (pitch from the plate, class A) are queued for removal at the re-bake (world/lighting/rebake_queue/mach-farfield_bg_audit.patch).`;
++gR001.why = `${gR001.why} D230 r4 audit: the 36-in pulley is G and stays; the seven 24-in idlers (pitch from the plate, class A) were removed with the re-bake.`;
+ 
+ // Machinery pass 33: background_se.json is bundled into the first-view script, so every byte in it is a first-view
+ // byte. The seeded bench pieces (sections 8, 11, 19, 20) carry no per-placement note any more: theirs only said where

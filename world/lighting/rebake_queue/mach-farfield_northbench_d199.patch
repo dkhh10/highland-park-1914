@@ -1,0 +1,85 @@
+mach-farfield, D199 conflict of the north_bench row (docs/research/bg_single_photo_audit.md, north_bench), queued for
+the combined night re-bake (D212). APPLY AFTER mach-farfield_bg_audit.patch (the hunks are against make_background.ts
+with that patch applied).
+Why queued: the twelve work pieces are background placements, hashed in the layout digest (asset id), and lightmapped
+in the bg atlas (shop_se.lightmap.json background.placements: bg.north_bench.01-15).
+
+The conflict: the row's twelve men worked piston-and-rod pieces (prop.bg.wip.piston_rod / rod_parts), a third set of
+rod work beside the two piston-and-rod benches S001 names (D199 ruling 1, "no source names a third"). The row stands
+in the assembling department of the magneto line (S001 p.111, leaf 134). The patch gives the row magneto work from
+the slice-1 library: part.flywheel.magnets16 (10) and prop.board.magnets16 (2), chosen by height per clip (fitWork).
+Sources: S001 p.111 (same department), S138 (static magneto assembly c.1913), S144 pp.311-316 (magnet and field
+work). Illustrative, confidence low. Ids, positions, rotations, men and clips do not change.
+Open point: the group's R001 reading has "a man with a moustache holding two rods" (G). Rods are not named piston
+rods there; if the historian reads them as piston rods, the row's identity (not its work) is the question, and D199
+would say the row should not be there at all.
+
+Checked on the branch (both patches applied, make_background regenerated, then reverted): 17 placements gone (the
+audit patch), 0 added, 0 moved; 12 asset changes, all bg.north_bench work pieces (.02-.06, .08-.11, .13-.15);
+128 men, same ids; dressing_se.json unchanged.
+
+Steps:
+1. git apply world/lighting/rebake_queue/mach-farfield_bg_audit.patch
+2. git apply world/lighting/rebake_queue/mach-farfield_northbench_d199.patch
+3. npx tsx world/tools/make_background.ts   (expect the counts above)
+4. The flywheel and board assets have no UV2 bg rect yet: the bake either gives them rects (light_pass.py bg part) or
+   lists them probe-lit (BG_PROBE_LIT rule); check that bg.north_bench.02-.15 are not left with stale rects.
+   bake_all.sh as in the audit patch; npx tsx world/tools/check_bake_inputs.ts (all match).
+5. vitest --maxWorkers=2; re-render R001_A and R108_A (row in view); who-check.
+   Cost: part.flywheel.magnets16 triangles [4848, 1808, 368] against piston_rod/rod_parts; 1-2 new sets.
+
+diff --git a/world/tools/make_background.ts b/world/tools/make_background.ts
+index 075c6c51..9cc480ec 100644
+--- a/world/tools/make_background.ts
++++ b/world/tools/make_background.ts
+@@ -104,6 +104,14 @@ const fitWork = (clip: string, baseZ: number, cands: string[]) => {
+ // caps, the pistons and connecting rods that go into the motor at motor assembly (S001 p.121 ops 49-57:
+ // "fit pistons", rods pulled to the crank pin and their nuts put on). Illustrative, confidence low.
+ const PISTON_WIP = ['prop.bg.wip.piston_rod', 'prop.bg.wip.rod_parts'];
++// mach-farfield (D199 conflict, queued for the re-bake): the north bench row is not one of S001's two piston-and-rod
++// benches (D199 ruling 1), so its men do not do rod work. The row stands in the assembling department of the magneto
++// line (S001 p.111, leaf 134: "It was in this same assembling department that the first moving assembly line, that
++// for assembling the Ford fly-wheel magneto, was installed"); its work is magneto work, the slice-1 pieces: a
++// fly-wheel with its sixteen magnets (part.flywheel.magnets16) and the magnets set out on their board
++// (prop.board.magnets16). Static (bench) magneto assembly c.1913: S138; magnet and field work: S144 pp.311-316.
++// Illustrative, confidence low; the piece kind is chosen by height per clip (fitWork), as at the other benches.
++const NORTH_WIP = ['part.flywheel.magnets16', 'prop.board.magnets16'];
+ const MOTOR_WIP = ['prop.bg.wip.main_caps', 'prop.bg.wip.rod_parts', 'prop.bg.wip.piston_rod'];
+ // Line 2 (State A, R001): the line's work is unidentified; a rod in a drill jig, or rod parts.
+ const LINE2_WIP = ['prop.bg.wip.drill_jig', 'prop.bg.wip.rod_parts'];
+@@ -285,7 +293,7 @@ const BENCH_HALF_W = 2.0;     // 4-ft bench (S001 p.106)
+ const STAND = 1.25;           // ankles to the bench edge for the h35 clips (anim.json lineHeights.h35 standOff 2 ft from the work line)
+ const VISE_X = [-5, 0, 5];    // vises 60 in apart (S001 p.109): one man per vise
+ const BENCH_TOP = 35 / 12;    // build_background.BENCH['H']
+-const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: number[], perSideS: number[], wipBlocks = false) => {
++const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: number[], perSideS: number[], wipBlocks = false, wipList?: string[]) => {
+   xs.forEach((X, i) => {
+     if (!place(g, asset, X, Y, 0)) return;
+     if (wipBlocks) for (const dx of [-4.5, 0, 4.5]) place(g, 'prop.bg.wip.cylinder_block', X + dx, Y, hash01(i, dx, 5) < 0.5 ? 0 : 180, 35 / 12, { check: false });
+@@ -296,7 +304,7 @@ const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: nu
+     const atBench = (mx: number, my: number, rz: number, clip: string) => {
+       if (!person(g, mx, my, rz, clip)) return;
+       const w = workPoint(mx, my, rz, clip);
+-      const wip = fitWork(clip, BENCH_TOP, wipBlocks ? MOTOR_WIP : PISTON_WIP);   // pass 10: by height
++      const wip = fitWork(clip, BENCH_TOP, wipList ?? (wipBlocks ? MOTOR_WIP : PISTON_WIP));   // pass 10: by height
+       place(g, wip, w.X, w.Y, rz, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+     };
+     VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
+@@ -319,7 +327,7 @@ groups.push(gNorthBench);
+ // largest move asked for; at Y 169 every machine of section 2 and every far.* placement is unchanged
+ // (scanned 167.75-169 in 0.25-ft steps), so the move costs nothing to the north.
+ const NORTH_BENCH_Y = 169;
+-benchRow(gNorthBench, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570)], NORTH_BENCH_Y, [3, 3, 2], [2, 1, 1]);
++benchRow(gNorthBench, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570)], NORTH_BENCH_Y, [3, 3, 2], [2, 1, 1], false, NORTH_WIP);
+ 
+ // 1b. The two piston-and-rod benches (environment pass env-pistonbench, D199; docs/research/piston_bench_count.md and
+ // docs/research/env_pistonbench.md). S001 pp.104-110 (page images): the plant had two such benches, a south and a north
+@@ -1722,7 +1730,7 @@ gR004Stacks.why = `${gR004Stacks.why} Re-cited by the D230 r4 audit (docs/resear
+ for (const p of placements) if (p.group === gR004Stacks.id) p.photo = gR004Stacks.photo;
+ // (d) north_bench: the benches are G (R001: men at benches beyond the line); the crew of 12 on three 14-ft benches is
+ //     kept on S001 p.108 (a bench of this form worked by 3 men on each side, at most 18 here). Re-cited.
+-gNorthBench.why = `${gNorthBench.why} D230 r4 audit: bench presence G (R001); the crew count rests on S001 p.108 ("3 men on each side of bench"), at most 18 on three benches, 12 placed.`;
++gNorthBench.why = `${gNorthBench.why} D230 r4 audit: bench presence G (R001); the crew count rests on S001 p.108 ("3 men on each side of bench"), at most 18 on three benches, 12 placed. D199: the row is not a piston-and-rod bench (S001 names two, D199 ruling 1); its work is the magneto department's (S001 p.111; S138; S144): fly-wheels with magnets and magnet boards, illustrative.`;
+ // (e) r001_pulleys: the 36-in pulley is G (the plate's large spoked pulley at that place); the seven 24-in pulleys
+ //     carry a pitch read off R001 (class A) and are queued for removal with the re-bake (all eight are lightmapped).
+ gR001.why = `${gR001.why} D230 r4 audit: the 36-in pulley is G and stays; the seven 24-in idlers (pitch from the plate, class A) were removed with the re-bake.`;

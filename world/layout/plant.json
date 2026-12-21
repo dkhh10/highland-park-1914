@@ -148,7 +148,7 @@
       "column": {
         "type": "slender round steel pipe column with cap and base plates, knee braces to the girders on both sides",
         "diameter": {"in": 8},
-        "paint": "dark (graphite or black)",
+        "paint": "light paint, soiled (mat.env.steel_roof_light)", "paint_withdrawn52": "dark (graphite or black)", "paint_src52": {"source": "S147", "locator": "Factory Facts p.11 (1915, west half of the shop: columns light, near one with a dark lower band to about a third of its height); S001 p.419 lower, leaf 444 (some columns mid-light); docs/research/hist_r13.md table 1.2", "code": "P", "confidence": "low", "ruling": "D224 ruling 3 (light cleanse 52), re-rules D076 item 3 (K1) from unmatched views only; the dark reading came from R108 and R112 (matched). Dark lower band not modelled."},
         "src": {"source": "S001", "locator": "photos R004 (S001 p.110 lower: thin round pipe columns in front) and R001 (S107: slender columns with diagonal knee braces to the girders); diameter 6-10 in read against the men (magneto_location.md §2.3), 8 in taken", "code": "P", "confidence": "low"},
         "kneeBrace": {"leg": {"ft": 3}, "section": {"in": 3}, "src": {"source": "estimate", "reason": "About 3 ft legs at 45° from R001 and Factory Facts p.11 (magneto_location.md §5 item 5); light angle section about 3 in."}}
       },
