@@ -2198,3 +2198,65 @@ Audit and cleanse: D223 and D224. Still on the second-pass list:
 - the R108 fixed-point re-pick;
 - scorer proposals;
 - slice-3 targets.
+
+## 2026-12-21 09:20: crowd-r38, mach-clutter and mach-farfield merged; combined re-bake running
+
+**Merged today:**
+- lighting: print48, depth49, cleanse50 and cleanse52 (D229–D231);
+- mach-clutter (D232);
+- crowd-r38, preferred 7 of 7 in its second blind round (D233);
+- mach-farfield (D234).
+
+**Main** is 86c9789c, not pushed. Checks:
+- vitest 1237 passed / 3 skipped;
+- checks 1/3/7 at 82.4/99.7/100;
+- check:ui 13/13;
+- D171 12.85 ms.
+
+**Running:** light-rebake53, the combined Cycles re-bake, about 3.7 h. It holds the LOCK. After the bake it runs the plates, re-renders the check:photo references, then check:ui and D171.
+
+**Next:**
+1. Review and merge the re-bake.
+2. Measure far-field daylight (D234 r2).
+3. Crowd r39 (D233 list, plus per-man frustum culling).
+4. Progress snapshot and report:progress.
+5. Round 20 when the visual stack settles. It must state the D223 r5 caveat.
+
+**For Dennis (none blocking):**
+- push;
+- the R108 fixed-point re-pick;
+- scorer proposals;
+- slice-3 targets.
+
+## PAUSE NOTE, 2026-12-21 ~10:15 (Dennis closing the laptop)
+
+**Everything is stopped:**
+- the combined Cycles re-bake (killed mid-run; the John R room was on its last part, the shop partway);
+- the lighting agent;
+- the vite preview on port 5850.
+
+No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched. The LOCK reads PAUSED.
+
+**State:**
+- **main 7ca3f248 + f111b992 (S382)**, not pushed. Merged today:
+  - lighting: print48, depth49, cleanse50, cleanse52 (D229–D231);
+  - mach-clutter (D232);
+  - crowd-r38 (D233);
+  - mach-farfield (D234).
+- **light-rebake53** (worktree agent-abafe77ce44fb29a8, head 91d6c2a8 WIP):
+  - prepared (all queue patches applied, main e69161d7 merged as instructed in D234);
+  - the bake was interrupted.
+  - **On resume:** re-run `sh world/blender/bake_all.sh` and `sh world/blender/bake_johnr.sh` in parallel (both -t 4). Check first whether any completed parts can be kept (light_finalize --parts); if in doubt, re-bake all, about 3.7 h.
+  - Then the post-bake list in D234 r4: check_bake_inputs 92/92, vitest, plates, check:photo references re-rendered, check:ui, D171, floor re-measures, far-field diagnostic.
+  - The agent was stopped. Resume it by SendMessage, or start a fresh lighting agent with this note.
+- **crowd-r39** (worktree agent-a1cfd51bc1f936df4, head 46e27b0b, clean):
+  - the code is done (culling, caps, cloth normals, skin wrap 0.2 from S383, relief cap, hand curl, hair (a), knit cap, waistcoat facings, braces tucked per S382);
+  - it needs the GPU phase after the bake merges: build, checks, 8 plates, who-check, check:ui, D171, then a blind round.
+
+**Next on "continue":** re-grant the LOCK to light-rebake53 and restart the bake → merge the bake → crowd-r39 GPU → blind round → progress snapshot.
+
+**For Dennis (none blocking):**
+- push;
+- the R108 fixed-point re-pick;
+- scorer proposals;
+- slice-3 targets.

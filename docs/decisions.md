@@ -9724,3 +9724,18 @@ check:ui on the merged main runs at the next GPU window; the r38 branch passed 1
 5. **Faces as hard-lit masks, and claw-like hands.** Diagnose first; it may be lighting on skin, not geometry.
 
 Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes from the census, not from the matched photos (D217).
+
+## D234: mach-farfield merged. Far-field content cannot be seen in the matched views; the dark far hall is a daylight-exposure question, measured after the re-bake. The combined re-bake is released (2026-12-21)
+
+1. **Merged (e69161d7).**
+   - P1–P4: 402 machines on free drive ends, 227 operators, testers and motor-bench men, and 146 work pieces, all instanced and sourced (S001, S147).
+   - The single-photo background G/A audit (D230 r4): 6 r003_bench men and line2_men.03 removed now; 17 lightmapped placements and the north-bench D199 swap queued for the re-bake.
+   - Checks:
+     - D171: +0.46 / +0.34 ms with a valid control, 12.85 ms against the 13.5 ms limit;
+     - check:ui 13/13, which is also the post-merge check:ui for crowd-r38 (D233);
+     - who-check: 0 unexpected faults;
+     - post-merge: typecheck clean; vitest 1237 passed / 3 skipped; checks 1/3/7 at 82.4/99.7/100; leakage 0 hits; tour:hash unchanged; bake inputs 91 of 91.
+   - **Known until the re-bake:** the r003 benches and flywheels stand empty.
+2. **The finding.** The new content changes 0.00–2.5 % of pixels in the 8 matched views. R112 changes 0.00 % with 106 more men in its frustum. So the "empty dark far field" (D229 3a) is **not** a content shortage: daylight-only regions print near-black under the D220 flash rule. The question becomes whether the daylight level at depth is right. That is a G/source question (window area, whitewash albedo, sky, exposure time), not a tone to fit. The pending re-bake changes it (whitewash 0.54 → 0.40, AO distance, materials), so measure after the bake, before any new change.
+3. **Cost.** The layer adds about 350 k triangles to every view, because crowd.ts draws every far man every frame with no per-man view culling. **Crowd r39 adds per-man frustum culling** as its first, cheap item, which also helps every other view.
+4. **The re-bake is released.** light-rebake53 merges main e69161d7. It then re-checks the farfield patches, runs build:env, check_bake_inputs and vitest, and runs bake_all.sh plus bake_johnr.sh in parallel, both with -t 4.
