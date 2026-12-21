@@ -1,0 +1,9 @@
+== R001_A_t1800.who.json: 55 men main, 55 branch; 0 who faults; 0 clip changes
+== R002_B_t1800.who.json: 44 men main, 44 branch; 0 who faults; 0 clip changes
+== R003_B_t1800.who.json: 36 men main, 36 branch; 0 who faults; 0 clip changes
+== R004_B_t1800.who.json: 54 men main, 54 branch; 0 who faults; 0 clip changes
+== R108_A_t1800.who.json: 53 men main, 53 branch; 0 who faults; 0 clip changes
+== R110_B_t1800.who.json: 40 men main, 40 branch; 0 who faults; 0 clip changes
+== R111_B_t1800.who.json: 35 men main, 35 branch; 0 who faults; 0 clip changes
+== R112_B_t1800.who.json: 39 men main, 39 branch; 0 who faults; 0 clip changes
+total: 0 who faults, 0 clip changes (man-views)
