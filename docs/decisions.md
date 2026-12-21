@@ -9794,3 +9794,18 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 4. **Season factor (D236 r1) goes ahead** as a runtime change on its own branch: about 1.7 for April 1914 against 4.1 for January, with the recorded caveat.
 5. **Bake scripts.** floorline@A/B must be part of the default parts of a full finalize, or the finalize must refuse to drop the floorLine record; queued for the lighting agent.
 6. **Open, not traced:** why R001's men differ in pose or clip variant between main and the branch beyond the removed placements. The crowd agent checks this in its r39 plates.
+
+## D238: roof deck is soiled cement plaster on Hy-Rib; glazing transmission in service 0.48 (range 0.30–0.65); values change with the next bake (2026-12-21)
+
+**Source.** docs/research/reflectance_and_glazing.md (hist-c3c4, S396–S406). Each input stands on its own evidence; none was chosen for its effect on the daylight factor (guardrail 1).
+
+**Conflict C3 (D235) resolved for now.** Three readings of the sawtooth deck underside: maintained white paint (no Ford evidence), boarded slope "far from white" (Ritchie, another plant; S346's "planked back slopes" as read in hist_r16), and Hy-Rib concrete with a grey cement-plaster underside (S396 p.78 caption naming the Ford sawtooth roofs, S398, S001 pp.23–24, S345). Resolution: the third, as the only one a source ties to Highland Park. Confidence low–medium, because the photographed block is probably the north-east one and S345/S346 could not be re-read (site refused access).
+
+**Rulings.**
+1. **Deck underside:** relabelled "grey cement plaster, soiled", 0.20, range 0.13–0.32, `estimate`. (Was 0.178; near neutral.)
+2. **Wall above the dado:** the queued 0.40 is withdrawn as unsupported. Concrete or Hy-Rib siding faces take 0.20 (0.13–0.40), `estimate`. Brick faces of the adjoining buildings stay as they are and are marked unsourced; historian backlog.
+3. **C4 glass:** type is 1/4 in ribbed wire glass, `estimate` (medium–low). Clean 0.80 (0.74–0.85); dirt factor 0.60 (0.40–0.76, modern standard table, no period figure exists); in service 0.48 (0.30–0.65). The value now in the model, 0.30, is the bottom of that range. Side windows 0.72 (0.60–0.79).
+4. **Before any value changes,** the lighting agent checks two things and reports: whether the renderer's transmission is normal-incidence or hemispherical (apply the 0.91 diffuse correction at most once), and that modelled sash bars are not also counted inside the transmission figure.
+5. **These are bake inputs.** They go in as queued patches and are applied in one re-bake after crowd-r39 and light-season54 have merged, followed by the daylight-factor diagnostic again as a type check (the period 2–10 % applies to this building type; it is not a target, and nothing is adjusted afterwards to reach it).
+6. **C5 stays settled** (glass faces plant east, D086).
+7. **Painted-out and broken pane shares** were set partly from R108. That a pane is painted out is an identity fact (G), but the share over the whole roof is an extrapolation from one matched plate; it joins the single-photo audit list (D230).
