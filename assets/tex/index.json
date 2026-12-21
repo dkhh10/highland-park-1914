@@ -1,7 +1,7 @@
 {
  "schema": "tex-index/0.1",
  "generator": "world/materials/gen_textures.py",
- "rights": "Procedural (seeded numpy noise); no image input. CC BY 4.0 (repository licence).",
+ "rights": "Procedural (seeded numpy noise); slots with a `scan` entry in library.json also read a CC0 scanned surface (ambientCG or Poly Haven, D209; recorded in docs/sources.md). CC BY 4.0 (repository licence).",
  "slots": [
   {
    "id": "mat.env.wood_block",
@@ -25,7 +25,7 @@
     "normal": "assets/tex/mat.env.wood_plank.normal.webp",
     "orm": "assets/tex/mat.env.wood_plank.orm.webp"
    },
-   "bytes": 94084
+   "bytes": 561110
   },
   {
    "id": "mat.env.steel_dark",
@@ -37,7 +37,7 @@
     "normal": "assets/tex/mat.env.steel_dark.normal.webp",
     "orm": "assets/tex/mat.env.steel_dark.orm.webp"
    },
-   "bytes": 97800
+   "bytes": 116872
   },
   {
    "id": "mat.env.steel_roof_light",
@@ -49,7 +49,7 @@
     "normal": "assets/tex/mat.env.steel_roof_light.normal.webp",
     "orm": "assets/tex/mat.env.steel_roof_light.orm.webp"
    },
-   "bytes": 24658
+   "bytes": 29288
   },
   {
    "id": "mat.env.deck_paint",
@@ -205,7 +205,7 @@
     "normal": "assets/tex/mat.mach.cast_iron.normal.webp",
     "orm": "assets/tex/mat.mach.cast_iron.orm.webp"
    },
-   "bytes": 221778
+   "bytes": 215554
   },
   {
    "id": "mat.mach.machined_steel",
@@ -257,15 +257,15 @@
   },
   {
    "id": "mat.mach.painted_pipe",
-   "srcPx": 512,
-   "shipPx": 256,
-   "tile_m": 0.5,
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 1.0,
    "files": {
     "albedo": "assets/tex/mat.mach.painted_pipe.albedo.webp",
     "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
     "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
    },
-   "bytes": 24866
+   "bytes": 113698
   },
   {
    "id": "mat.mach.oiled_wood",
@@ -289,7 +289,7 @@
     "normal": "assets/tex/mat.mach.sheet_steel.normal.webp",
     "orm": "assets/tex/mat.mach.sheet_steel.orm.webp"
    },
-   "bytes": 25780
+   "bytes": 28236
   },
   {
    "id": "mat.mach.canvas_belt",
@@ -328,7 +328,7 @@
    "bytes": 99222
   }
  ],
- "totalBytes": 1813528,
+ "totalBytes": 2389320,
  "detail": [
   {
    "id": "tex.cloth.woven",
