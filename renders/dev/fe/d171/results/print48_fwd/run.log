@@ -1,0 +1,76 @@
+uncapped_abc start 2026-12-21T01:45:26Z pid=91365 rounds=4 secs=12 builds=M=b8870415 P=c26f539a N=b8870415 res=/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a499eb68e8e9188de/renders/dev/fe/d171/results/print48_fwd
+machine at start: therm=1 freeMB=3869 swapMB=2254.06 load=8.58 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+build M = b8870415 (b8870415)
+build P = c26f539a (c26f539a)
+build N = b8870415 (b8870415)
+M on port 5490 (pid 93028)
+P on port 5491 (pid 93030)
+N on port 5492 (pid 93032)
+  cool wait 9x5s level 0
+round 1 M start 01:47:49 therm=0 freeMB=4953 swapMB=2254.06 load=4.54 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 1 M end   01:48:07 rc=0 therm=0 freeMB=4829 swapMB=2254.06 load=4.18 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 0x5s level 0
+round 1 P start 01:48:07 therm=0 freeMB=4829 swapMB=2254.06 load=4.18 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 1 P end   01:48:25 rc=0 therm=1 freeMB=4802 swapMB=2254.06 load=3.99 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 7x5s level 0
+round 1 N start 01:49:00 therm=0 freeMB=4666 swapMB=2254.06 load=3.16 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 1 N end   01:49:18 rc=0 therm=0 freeMB=3850 swapMB=2254.06 load=3.43 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 0x5s level 0
+round 2 M start 01:49:18 therm=0 freeMB=3845 swapMB=2254.06 load=3.43 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 2 M end   01:49:36 rc=0 therm=1 freeMB=3482 swapMB=2254.06 load=3.39 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 12x5s level 1
+round 2 P start 01:50:36 therm=1 freeMB=3885 swapMB=2254.06 load=3.16 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 2 P end   01:50:54 rc=0 therm=0 freeMB=3842 swapMB=2254.06 load=3.44 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 0x5s level 0
+round 2 N start 01:50:54 therm=0 freeMB=3842 swapMB=2254.06 load=3.44 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 2 N end   01:51:12 rc=0 therm=1 freeMB=4019 swapMB=2254.06 load=3.44 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 8x5s level 0
+round 3 M start 01:51:52 therm=0 freeMB=3678 swapMB=2254.06 load=2.65 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 3 M end   01:52:10 rc=0 therm=0 freeMB=3778 swapMB=2254.06 load=2.73 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 0x5s level 0
+round 3 P start 01:52:10 therm=0 freeMB=3778 swapMB=2254.06 load=2.73 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 3 P end   01:52:28 rc=0 therm=1 freeMB=3667 swapMB=2254.06 load=2.88 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 8x5s level 0
+round 3 N start 01:53:08 therm=0 freeMB=3661 swapMB=2254.06 load=2.50 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 3 N end   01:53:26 rc=0 therm=0 freeMB=3703 swapMB=2254.06 load=2.74 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 0x5s level 0
+round 4 M start 01:53:26 therm=0 freeMB=3704 swapMB=2254.06 load=2.74 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 4 M end   01:53:44 rc=0 therm=1 freeMB=3647 swapMB=2254.06 load=2.76 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 7x5s level 0
+round 4 P start 01:54:19 therm=0 freeMB=3763 swapMB=2254.06 load=2.40 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 4 P end   01:54:36 rc=0 therm=0 freeMB=3551 swapMB=2254.06 load=4.60 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+  cool wait 0x5s level 0
+round 4 N start 01:54:37 therm=0 freeMB=3551 swapMB=2254.06 load=4.60 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+round 4 N end   01:54:54 rc=0 therm=1 freeMB=3591 swapMB=2254.06 load=4.25 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+R110 counts M start 01:54:54
+R110 counts M rc=0
+R110 counts P start 01:55:00
+R110 counts P rc=0
+R110 counts N start 01:55:05
+R110 counts N rc=0
+machine at end: therm=2 freeMB=3940 swapMB=2254.06 load=4.44 pmset=[No thermal warning level has been recorded;No performance warning level has been recorded;No CPU power status has been recorded]
+
+Per run (uncapped, high, WebGPU, 2560x1440):
+round | build | median ms | mean ms | p99 ms | frames | backend | machine at start of reading | at end
+1 | M | 12 | 12.7 | 29.7 | 946 | webgpu | therm 0 free 1314 MB swap 2254 MB load 4.41 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 0 free 1629 MB swap 2254 MB load 4.18 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+1 | P | 12.1 | 12.63 | 32.2 | 951 | webgpu | therm 1 free 1400 MB swap 2254 MB load 4.09 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 1 free 1713 MB swap 2254 MB load 3.99 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+1 | N | 12.3 | 12.7 | 28.5 | 946 | webgpu | therm 0 free 1114 MB swap 2254 MB load 2.98 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 0 free 735 MB swap 2254 MB load 3.43 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+2 | M | 13.3 | 13.36 | 18.3 | 899 | webgpu | therm 0 free 207 MB swap 2254 MB load 3.32 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 1 free 383 MB swap 2254 MB load 3.39 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+2 | P | 11.8 | 12.53 | 29.6 | 959 | webgpu | therm 0 free 504 MB swap 2254 MB load 3.15 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 0 free 741 MB swap 2254 MB load 3.44 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+2 | N | 11.8 | 12.79 | 29.9 | 940 | webgpu | therm 1 free 506 MB swap 2254 MB load 3.56 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 1 free 925 MB swap 2254 MB load 3.44 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+3 | M | 11.1 | 12.53 | 31.1 | 959 | webgpu | therm 0 free 213 MB swap 2254 MB load 2.68 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 0 free 676 MB swap 2254 MB load 2.73 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+3 | P | 12.5 | 12.81 | 35.3 | 938 | webgpu | therm 1 free 328 MB swap 2254 MB load 2.67 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 1 free 476 MB swap 2254 MB load 2.88 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+3 | N | 11.9 | 12.64 | 28.8 | 950 | webgpu | therm 0 free 233 MB swap 2254 MB load 2.62 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 0 free 572 MB swap 2254 MB load 2.74 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+4 | M | 11.5 | 12.62 | 30.1 | 952 | webgpu | therm 0 free 101 MB swap 2254 MB load 2.71 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 1 free 540 MB swap 2254 MB load 2.76 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+4 | P | 11.8 | 12.5 | 43.7 | 961 | webgpu | therm 0 free 333 MB swap 2254 MB load 2.37 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 0 free 435 MB swap 2254 MB load 2.39 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+4 | N | 11.2 | 12.49 | 30.1 | 962 | webgpu | therm 1 free 86 MB swap 2254 MB load 4.39 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded] | therm 1 free 372 MB swap 2254 MB load 4.25 pmset [No thermal warning level has been recorded; No performance warning level has been recorded; No CPU power status has been recorded]
+
+Per build:
+build | runs | median of run medians, ms | run medians, ms | median of run means, ms | run means, ms | median of run means <40 ms | R110 draw calls | R110 triangles | R110 camera pass draws / triangles
+M | 4 | 11.75 | 12, 13.3, 11.1, 11.5 | 12.66 | 12.7, 13.36, 12.53, 12.62 | 12.13 | 519 | 1627458 | 357 / 966812
+P | 4 | 11.95 | 12.1, 11.8, 12.5, 11.8 | 12.58 | 12.63, 12.53, 12.81, 12.5 | 12.11 | 522 | 1627461 | 357 / 966812
+N | 4 | 11.85 | 12.3, 11.8, 11.9, 11.2 | 12.67 | 12.7, 12.79, 12.64, 12.49 | 12.19 | 519 | 1627458 | 357 / 966812
+
+D171 limit: high-tier uncapped frame at or under 13.5 ms on a quiet machine (thermal 0, nothing else running).
+The 15.9 ms it was set against (perf_r17.md table 5) is a MEAN of frame intervals; compare means with it, medians with each other.
+exit 0
