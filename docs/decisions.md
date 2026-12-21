@@ -9564,3 +9564,20 @@ The people line gains in R002 and R108 and loses in R003.
 2. **Hands.** Hands keep their r37 geometry. The new pieces take their triangles from elsewhere: garments, the far mesh, or a raised lod0 budget, which is not gated. Measure hand triangle counts against r37.
 3. **D221 tightened.** Mid-class garment tones keep 1.3x separation from the man's own skin only for small regions (cuff, collar). Body-covering regions (shirt body, jersey, singlet-like tops) need the r12 separation, or must be mid tones that fall outside the skin's plate range for that man. A man whose skin and shirt land in the same printed band gets a different shirt draw. The census shares must still hold within 0.02.
 4. After the fixes, run a second blind round (D222 method). The dress variety stays the strategy.
+
+## D227: crowd-r38 fix rulings. Hands restored on top of the budget; tops use the 1.8x shirt rule; bowlers only with dark jackets (2026-12-21)
+
+1. **Hands.** Cause confirmed. The r38 pieces were taken off the skin's decimation target: b2's lod0 hands had 58 triangles, against 552–594 in r37. The r38 triangles are now added on top of the per-body budget, so the skin keeps main's target at every LOD.
+   - lod0 rises to about 15.2k (not gated).
+   - The far mesh rises to about 1.6k against main's 1.46–1.48k.
+   - Frame time is re-measured by D171.
+   - `hand_tris.mjs` must show hand triangles equal to r37.
+2. **Tops (tightens D221 again).** The conflict: strict r12 COVER_SKIN would allow mid shirts only on the darkest 5.5 % of men, below the census share.
+   - Ruling: a mid shirt needs the r12 *shirt* rule (1.8x against the man's own skin). Men who qualify draw mid at the census share divided by their weight, so the pooled shares hold (0.672 / 0.134 / 0.195).
+   - A light top must print at least 1.5x the palest skin.
+   - Aprons, overalls and trousers keep 1.3x, because they sit over or below a shirt.
+3. **Apron neck strap.** The strap now follows a U at the base of the neck, 16 mm wide (estimates). This removes the V band.
+4. **Hair.** The hair mix range returns to main's 0.85–1.3. This removes the bare-scalp "skull cap".
+5. **Bowlers.** Bowlers go only with dark-jacket outfits, per the census foreman observation. The pooled share stays 0.010–0.011. This depends on the man's outfit, not on any view.
+
+Next: rebuild, then face registration, check_workers, the 8-view re-render, the who-check and D171. Then a second blind round (D222).
