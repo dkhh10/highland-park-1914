@@ -2711,7 +2711,7 @@ export class World {
     far("maxM", o.farMaxM);
     far("thinFromM", o.farThinFromM);
     far("thinKeep", o.farThinKeep);
-    // Lighting diagnosis (tools/light_zone_variants.ts): flash strength multiplier and height above the lens.
+    // Lighting diagnosis (archived: archive/plate_fits/tools/light_zone_variants.ts, D223): flash strength multiplier and height above the lens.
     if (o.flashScale !== undefined) this.lit.diagFlash.scale = o.flashScale;
     if (o.flashUp !== undefined) this.lit.diagFlash.up = o.flashUp;
     if (o.flashSide !== undefined) this.lit.diagFlash.side = o.flashSide;
@@ -2726,7 +2726,7 @@ export class World {
     if (o.hazeScale !== undefined) this.lit.diagHazeScale = o.hazeScale;
     // Frame cost of the glass view (light pass 7b): geometry-driven far-side light, or the open-sky constant.
     if (o.glassView !== undefined) this.lit.setGlassView(o.glassView);
-    // Zone split (light pass 11, tools/light_zone_split.ts): glazing and lamp-globe radiance multipliers.
+    // Zone split (light pass 11, archived: archive/plate_fits/tools/light_zone_split.ts, D223): glazing and lamp-globe radiance multipliers.
     if (o.glassScale !== undefined) this.lit.uDiagGlass.value = o.glassScale;
     if (o.lampGlobeScale !== undefined) this.lit.uDiagLampGlobe.value = o.lampGlobeScale;
     if (o.floorLineDebug !== undefined) this.lit.uDiagFloorLine.value = o.floorLineDebug; // light pass 35e

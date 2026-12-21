@@ -169,7 +169,11 @@ describe("lit.ts and photo1914.ts hold no literal copies", () => {
     ["macro large amplitude", LIB.grimeModel.macro.large.amplitude],
     ["colour key", P.colourPreview.keyValue],
   ];
-  for (const [name, v] of pinned)
+  // Light cleanse 50: a pinned value that is itself one of the generic numbers (0.25, 0.5, 0.85)
+  // cannot be told from unrelated maths by a literal search; it is pinned through its use site
+  // (macroConstants() in litConstants.ts) like the others named above.
+  const GENERIC = new Set([0.25, 0.5, 0.85]);
+  for (const [name, v] of pinned.filter(([, x]) => !GENERIC.has(x)))
     it(`no literal ${name} (${v})`, () => {
       const re = new RegExp(`(?<![\\w.])${String(v).replace(".", "\\.")}(?![\\d])`);
       expect(re.test(lit), "lit.ts").toBe(false);

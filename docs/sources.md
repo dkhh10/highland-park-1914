@@ -1102,6 +1102,13 @@ page numbers from running heads, may be off by one); not a web-fetch summary.
 
   Previous values: charge 10, k 0.5602. Confidence: medium for Bennett's wording; low for the
   season factor.
+- **S001 and R023 measurements for the 1914 print (light cleanse 50, 2026-12-21; D223).** Print points
+  and reproduction blur measured on unmatched copies only with
+  `docs/research/photo_process_scripts/07_unmatched_pages.mjs`: S001 leaves 136, 145, 214, 444 and
+  308 (ten halftone plates) and R023 (NARA "Picturing the Century" print 917, Commons copy). Figures and
+  caveats in `docs/research/photo_process_plates.md` addendum A2; used by `world/src/photo1914.params.json`
+  printStage.media (src50) and reproductionBlur.byMedium. The eight check-4 photographs were not opened.
+  Confidence: medium (halftone), low (R023, a resampled web copy).
 - **S107 addition (medium of the R001 image, historian r14, 2026-12-13).** The NARA image is a
   continuous-tone print in series 306-PSE (USIA). When and from what negative this print was made
   is not recorded in anything read; the catalogue page returned no content to an automated fetch.
