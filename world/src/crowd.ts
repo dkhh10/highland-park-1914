@@ -49,6 +49,7 @@ import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./ligh
 import { BODY_FAR_LAYOUT, standInGeometry, standInNearMan, standInManGeometry, standInPlacement, STANDIN_STATURE_M } from "./crowdStandIn";
 import { STANDIN_CLIPS, STANDIN_PLACE, STANDIN_POSES } from "./crowdStandInPoses";
 import { drawFarMan, farManInView } from "./crowdCull";
+import { relaxGeometryCloth, type RelaxStats } from "./clothNormals";
 const STANDIN_TABLES = { clips: STANDIN_CLIPS, place: STANDIN_PLACE };
 import { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams, type Pose, type StanceParams } from "./stanceVary";
 
@@ -1061,6 +1062,8 @@ export class Crowd {
   isWarmDraw: (o: THREE.Object3D) => boolean = () => false;
   maxNear = 24;
   nearDistM = 12;
+  /** crowd r39: the shirt normal relaxation per body mesh (clothNormals.ts RelaxStats), for diagnosis. */
+  static readonly clothRelax: Record<string, RelaxStats> = {};
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
   farTools = true;
   castShadowNear = true;
@@ -1469,6 +1472,16 @@ export class Crowd {
       });
       const far = (lod2 ?? skinned) as THREE.SkinnedMesh | null;
       if (!far) throw new Error("no skinned mesh in the glb");
+      // crowd r39 (D233 item 2): the shirts' and jacket's normals relaxed off the body's anatomy (clothNormals.ts), on
+      // every LOD before the far sets copy the lod2 geometry
+      const relaxed = new Set<THREE.BufferGeometry>();
+      scene.traverse((o) => {
+        const m = o as THREE.SkinnedMesh;
+        if (!m.isSkinnedMesh || relaxed.has(m.geometry)) return;
+        relaxed.add(m.geometry);
+        const st = relaxGeometryCloth(m.geometry, VARIANTS.pieces, CLIPS.regions, N_REGIONS);
+        if (st) Crowd.clothRelax[`${id}:${o.name}`] = st;
+      });
       const propIdx = CLIPS.joints.indexOf("prop");
       const propBind = new THREE.Matrix4();
       if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();
