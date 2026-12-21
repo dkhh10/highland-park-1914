@@ -2851,7 +2851,10 @@ export class Lighting {
     let s = 0;
     if (this.debugBakedOnly) s = 0;
     else if (o.matched) s = FLASH.perCamera[o.matched] ?? FLASH.defaultStrength;
-    else if (o.photo && this.photoFlash) s = o.view ? FLASH.perCamera[o.view] ?? FLASH.photoModeStrength : FLASH.photoModeStrength;
+    else if (o.photo && this.photoFlash) s = o.view ? FLASH.perCamera[o.view] ?? FLASH.photoModeStrengthFor(this.lineState) : FLASH.photoModeStrengthFor(this.lineState);
+    // light-season54 (D236 r1): the dose rule's k follows the date of the view: a dated plate its own
+    // (shop_se.json flash.rule.season54.perCamera), every other view its plant state's (A Sept 1913, B April 1914).
+    const doseK = FLASH.doseKFor(o.matched ?? o.view, this.lineState);
     // Diagnosis (World.diag flashCharge, archived archive/plate_fits/tools/flash_fit.ts, D223): an absolute charge, so a camera whose strength is 0 can be scanned.
     if (o.matched && !this.debugBakedOnly && this.diagFlash.charge != null) s = this.diagFlash.charge;
     const pan = FLASH.pan;
@@ -2930,10 +2933,10 @@ export class Lighting {
     // from the lamp: s = k d_L^2, d_L = lamp to the subject point (subject_m along the horizontal
     // forward line, rule.subjectHeight_m above the floor). Not under the diagnosis charge override.
     let dLamp: number | null = null;
-    if (FLASH.chargeFromLamp && FLASH.doseK_perM2 && this.flashSubjectM !== null && !(o.matched && this.diagFlash.charge != null)) {
+    if (FLASH.chargeFromLamp && doseK && this.flashSubjectM !== null && !(o.matched && this.diagFlash.charge != null)) {
       const sp = this.tmpV2.set(cp.x + fwd.x * this.flashSubjectM, FLASH.subjectHeight_m, cp.z + fwd.z * this.flashSubjectM);
       dLamp = L.position.distanceTo(sp);
-      s = FLASH.doseK_perM2 * dLamp * dLamp;
+      s = doseK * dLamp * dLamp;
     }
     if (L === this.flashSpot) {
       const a = THREE.MathUtils.degToRad(cutoff as number);
@@ -2968,7 +2971,7 @@ export class Lighting {
       this.flashShadow.shadow.radius = Math.min(12, Math.max(1, pen / 2 / texel));
     }
     L.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
-    const dSubj = dLamp ?? (FLASH.doseK_perM2 ? Math.sqrt(s / FLASH.doseK_perM2) : this.flashSubjectM ?? FLASH.referenceDistance_m);
+    const dSubj = dLamp ?? (doseK ? Math.sqrt(s / doseK) : this.flashSubjectM ?? FLASH.referenceDistance_m);
     this.flashSubjectE = L.intensity / (dSubj * dSubj);
     return L.intensity;
   }

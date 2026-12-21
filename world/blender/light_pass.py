@@ -3725,7 +3725,10 @@ def camera_setup(G, cfg, cid, flash_obj):
     flash_obj.data.energy = 4 * math.pi * 9 * s * e_day
     # light pass 15 (mirrors lit.ts flashSubjectE): flash illuminance at the main subject, which the
     # dose rule (charge = k d^2) puts at d = sqrt(s / k): E = 9 s e_day / d^2 = 9 k e_day
-    k = fl["rule"].get("dose_k_perM2")
+    # light-season54 (D236 r1, mirrors litConstants.ts seasonDose): a dated plate's k from its own date
+    # (rule.season54.perCamera dose_k_perM2, written from world/src/lit/seasonFactor.ts and pinned by
+    # world/test/seasonFactor.test.ts), else the D220 rule k
+    k = fl["rule"].get("season54", {}).get("perCamera", {}).get(cid, {}).get("dose_k_perM2", fl["rule"].get("dose_k_perM2"))
     FLASH_SUBJECT_E[cid] = (9 * s * e_day / ((s / k) if k else (pcam.get("subject_m") or 3.0) ** 2)) if s > 0 else 0.0
     # light pass 9b: the pan per photograph (mirrors lit.ts setFlash): height above the lens,
     # offset to the camera's right, and the lower cutoff as a 180-degree spot whose plane is

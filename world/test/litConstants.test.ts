@@ -47,11 +47,12 @@ describe("litConstants equal the data", () => {
   it("flash: per-camera strengths and the photo-mode default", () => {
     const f = flashConstants();
     // bake 16 (D067 item 3): a plate has flash or 0, by its recorded regime; light pass 14 (D073
-    // item 6): a flash plate's charge is the one dose rule k d^2 at its main-subject distance
-    const k = L.flash.rule.dose_k_perM2 as number;
+    // item 6): a flash plate's charge is the one dose rule k d^2 at its main-subject distance; light-season54 (D236
+    // r1): k is the plate's own, from its date (flash.rule.season54.perCamera; world/test/seasonFactor.test.ts)
+    const kOf = (id: string) => (L.flash.rule.season54?.perCamera?.[id]?.dose_k_perM2 ?? L.flash.rule.dose_k_perM2) as number;
     for (const [id, v] of Object.entries(L.flash.perCamera as Record<string, { flash: boolean; subject_m?: number }>)) {
       if (!v.flash) expect(f.perCamera[id]).toBe(0);
-      else expect(f.perCamera[id]).toBeCloseTo(k * (v.subject_m as number) ** 2, 1);
+      else expect(f.perCamera[id]).toBeCloseTo(kOf(id) * (v.subject_m as number) ** 2, 1);
     }
     for (const id of ["R001", "R004"]) expect(f.perCamera[id]).toBe(0);
     for (const id of ["R002", "R003", "R108", "R110", "R111", "R112"]) expect(f.perCamera[id]).toBeGreaterThan(0);
@@ -59,6 +60,8 @@ describe("litConstants equal the data", () => {
     expect(f.photoModeOn).toBe((L.flash.photoMode?.default ?? "off") === "on");
     expect(f.offset_m).toEqual(L.flash.offset_m);
   });
+  // light-season54 (D236 r1): rule.dose_k_perM2 and rule.charge keep D220's January-forenoon values as the fallback for a
+  // view with no date (none in the data); every plate and both states take k from their date (flash.rule.season54).
   it("flash dose rule (light pass 49, D220): k = T_day / (9 t_open) and charge = k x the 4.225 m median subject distance squared", () => {
     const r = L.flash.rule as { charge: number; dose_k_perM2: number; dose_src49?: { range_k_perM2: [number, number] } };
     // S320 p.231 (Bennett: workshops with skylights 10-20 s at f/16, 200 H and D, best light) converted

@@ -35,6 +35,11 @@ and into assets/light/shop_se.probes.json:
   dominantDirection  per probe x, y, z, w (world frame, unit vector TOWARDS the light; w = the
                   lobe's Rec.709 luminance Ld, E/pi units), the form probeDirections() reads
 
+A full finalize (no --parts) rebuilds the record from every fragment in build/light. light-season54 (D237
+ruling 5): it refuses (exit, nothing written) when the result would lose a floorLine state the shipped record
+holds, i.e. when build/light has no part_floorline@<state>.json for it; bake_all.sh now bakes floorline@A and
+floorline@B by default. --drop-floorline drops the record on purpose.
+
 Partial bake (light pass 24, D122 ruling 1a):
 
     <blender python> world/blender/light_finalize.py --parts lineao,bg [--run <id>]
@@ -246,6 +251,7 @@ def merge():
                       "alpha": "baked ambient occlusion, distance %.1f m (1 = open); the same distance drives the grime AO of the Blender reference (pass 4)" % bs["aoDistance_m"],
                       "three": "material.lightMap = texture (colorSpace NoColorSpace, flipY false for atlases); decode in the shader: L = pow(texel.rgb, 2.2) * range"},
          "atlases": {}, "instances": {}, "timings_s": {}, "peakMemory_GB": {}}
+    prev_states = floor_line_states_on_disk()
     for part in PARTS + OPTIONAL_PARTS:
         f = os.path.join(BUILD, f"part_{part}.json")
         if part in OPTIONAL_PARTS and not os.path.exists(f):
@@ -287,8 +293,32 @@ def merge():
                 m["peakMemory_GB"][part] = round(int(line.split()[0]) / 1e9, 2)
             if "peak memory footprint" in line:
                 m["peakMemory_GB"][part + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
+    refuse_floor_line_drop(prev_states, m, sys.argv)
     encode_floor_mask(m)
     json.dump(m, open(META, "w"), separators=(",", ":"))
+
+
+def floor_line_states_on_disk():
+    """light-season54 (D237 ruling 5): the floorLine states the shipped record holds before a full merge."""
+    if not os.path.exists(META):
+        return set()
+    try:
+        return set(((json.load(open(META)).get("floorLine") or {}).get("states") or {}).keys())
+    except ValueError:
+        return set()
+
+
+def refuse_floor_line_drop(prev_states, m, argv):
+    """light-season54 (D237 ruling 5): a full merge rebuilds the record from the fragments in build/light; the
+    floorline@<state> parts are optional there, so a full finalize without their fragments used to drop the
+    floorLine record silently (and the runtime fell back to the line AO path). Refuse that, unless asked for by
+    --drop-floorline. Bake them with the rest (bake_all.sh default parts) or name them in a partial run."""
+    lost = sorted(prev_states - set(((m.get("floorLine") or {}).get("states") or {}).keys()))
+    if lost and "--drop-floorline" not in argv:
+        raise SystemExit("light_finalize.py: REFUSED. A full finalize would drop the floorLine record of state(s) "
+                         + ", ".join(lost) + " (no build/light/part_floorline@<state>.json fragment). Bake floorline@"
+                         + " floorline@".join(lost) + " as well (bake_all.sh default parts), or pass --drop-floorline "
+                         "to drop it on purpose. Nothing was written.")
 
 
 def encode_floor_mask(m):
