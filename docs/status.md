@@ -2144,3 +2144,25 @@ waits for the night re-bake window.
 The auditor (qa-critic, read-only) is classifying every matched-photo citation in params as
 G (geometry/identity, allowed) or A (appearance fit, forbidden by D217). Output:
 `docs/qa/audit_matched_photo_citations.md`.
+
+### GPU queue (03:16, 21 Dec)
+1. **crowd-r38 holds the LOCK.** Census costumes, soiling, plate-free shirt whites (D217, D221, D223). About 2–2.5 h: build, checks, plates, who-check, check:ui, D171.
+2. **Stepwise lighting turn.** Plates of main, light-depth49 and light-cleanse50 (print48 plates already exist), then a D222 blind comparison and D137 pairs, check:ui and D171 per branch. Merge order: print48 → depth49 → cleanse50.
+3. **mach-clutter.** Sort_shelves export (CPU), then a re-render of the 8 plates for D137, then merge (D219).
+4. **Night combined re-bake.** env-beltdrops (D212), plus the rebake_queue patches:
+   - depth49 whitewash;
+   - cleanse50 materials;
+   - cleanse50 AO.
+   After it: re-measure the flatten term and the floor albedo.
+
+light-print48: blind result shows no visible difference (D222). It merges for correctness once D171 and check:ui pass; its CPU checks are finishing.
+Audit and cleanse: D223 and D224. Still on the second-pass list:
+- aisle;
+- brass;
+- haze g and colour;
+- pipe chips;
+- floor stain;
+- printTone;
+- column paint;
+- r003_bench (machinery);
+- plant.json tarpaulin words.
