@@ -9544,3 +9544,23 @@ The curve passes 20/20, and R108's reference is the known stale one.
 1. **Merge checklist.** Every merge that touches materials, textures, lighting or the print now runs `npm run check:photo` as well as check:ui.
 2. **Re-render the references.** The lighting turn re-renders the Blender reference previews (`renders/dev/light/*_baked_color.png`) for R001, R003 and R004 on main. No fixed point and no tolerance changes. If the two points still fail on fresh references, mat-scanned has a real runtime/Blender mismatch, and it is fixed or reverted.
 3. **R108.** Re-picking the stale R108 reference stays a scorer change for Dennis (scorer/ui/fixed_points.json).
+
+## D226: crowd-r38 ties main (2.00 vs 1.99). Dress variety is the right direction; it breaks hands and lets shirts read as skin. Fix before merge (2026-12-21)
+
+**Blind result.** Per D222 (single images, control pair identical, no difference seen in the control):
+- branch 2.00, main 1.99;
+- preferences 4–4.
+The people line gains in R002 and R108 and loses in R003.
+
+**New faults on the branch:**
+1. Near men's hands render as shards or paper-like flaps in R001, R108, R110, R111 and R112. This is the most likely cause of the losses. Suspect: the new pieces took triangles from the skin decimation under the fixed per-body budget, so the hands lost their geometry.
+2. Shirts read as skin: men look "shirtless" in R112 or bare-armed in R002/R004. This is the risk named in D221. A 1.3x mid-tone separation is not enough where a garment covers a large area of the torso.
+3. A V-shaped collar band on near men seen from behind.
+4. Round skull caps. Check which headwear is reading that way (hat_felt at distance, or cap_knit).
+5. Bowlers still read in R001, R004 and R108. Check whether that is the felt-hat mesh, or bowlers above their 0.01 share.
+
+**Rulings.**
+1. The branch does not merge until all five are fixed and confirmed in a re-render of the 8 views.
+2. **Hands.** Hands keep their r37 geometry. The new pieces take their triangles from elsewhere: garments, the far mesh, or a raised lod0 budget, which is not gated. Measure hand triangle counts against r37.
+3. **D221 tightened.** Mid-class garment tones keep 1.3x separation from the man's own skin only for small regions (cuff, collar). Body-covering regions (shirt body, jersey, singlet-like tops) need the r12 separation, or must be mid tones that fall outside the skin's plate range for that man. A man whose skin and shirt land in the same printed band gets a different shirt draw. The census shares must still hold within 0.02.
+4. After the fixes, run a second blind round (D222 method). The dress variety stays the strategy.
