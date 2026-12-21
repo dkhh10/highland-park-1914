@@ -227,6 +227,40 @@ def _waist_share(V, P_, F, skin_v, a_arm, arm_all, D, Dn, log):
         log("waist share %s: %d of %d shirt vertices near the waistband take the trousers' weights" % (g, n, len(idx)))
 
 
+# crowd r39 (S382; D235 ruling 5): the brace ends tucked behind the waistband take the trousers' weights (nearest point
+# on the trousers' faces), fully below the trousers' top edge and fading out BRACE_WAIST_FADE above it, so the end
+# moves with the band and cannot float off it in a bent pose (w2). Estimate. HP_CHAR_BRACE_WAIST_R39=0: off.
+BRACE_WAIST_FADE = 0.03
+# crowd r39: under the trousers' top edge the brace end keeps only this much over the shirt (CLEAR_LAYER 4 mm elsewhere):
+# measured at rest on the shipped lod0 bodies the shirt-to-trousers gap 15 mm under the edge is 5.0-13.5 mm
+# (world/tools/brace_tuck_check.ts), so at 4 mm the end would cross the trousers' 4 mm cloth on 11 of 20 ends. Estimate.
+BRACE_TUCK_CLEAR = 0.0015
+BRACE_WAIST_R39 = __import__("os").environ.get("HP_CHAR_BRACE_WAIST_R39") != "0"
+
+
+def _brace_waist(V, P_, F, D, Dn, arm_all, log):
+    import char_garments as cg
+    top = float(V[P_ == cr.PC["trousers"], 2].max())
+    tf = F[(P_[F] == cr.PC["trousers"]).all(axis=1)]
+    t = _bvh(V, tf)
+    idx = np.where((P_ == cr.PC["braces"]) & (V[:, 2] < top + BRACE_WAIST_FADE))[0]
+    n = 0
+    for i in idx:
+        al = 1.0 - min(1.0, max(0.0, (V[i, 2] - top) / BRACE_WAIST_FADE))
+        q, _, fi, _ = t.find_nearest(Vector(V[i]), 0.08)
+        if q is None or al <= 0:
+            continue
+        a, b, c = tf[fi]
+        w = cg._bary(np.array(q), V[a], V[b], V[c])
+        wi = (w[0] * D[a] + w[1] * D[b] + w[2] * D[c]).copy()
+        wi[arm_all] = 0.0
+        if wi.sum() < 1e-6:
+            continue
+        Dn[i] = (1 - al) * Dn[i] + al * wi / wi.sum()
+        n += 1
+    log("brace waist: %d of %d brace vertices at the band take the trousers' weights" % (n, len(idx)))
+
+
 def share_weights(arr, alpha=0.65, reach=0.035, log=print):
     """Outer garments take on part of the skin weights of the garment beneath (nearest point on its
     body faces, barycentric), where they lie within `reach` of it in the rest pose: the two layers
@@ -304,6 +338,8 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             Dn[i] = (1 - al) * D[i] + al * wi
             n += 1
         log("share weights %s: %d of %d vertices blended towards the garment beneath" % (g, n, len(idx)))
+    if BRACE_WAIST_R39 and (P_ == cr.PC["trousers"]).any() and (P_ == cr.PC["braces"]).any():
+        _brace_waist(V, P_, F, D, Dn, arm_all, log)
     J4, W4 = cg.top4(Dn)
     out = dict(arr)
     out["J"], out["W"] = J4, W4
@@ -370,6 +406,9 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
         near[g] = np.where(np.isin(near[g], (1, 2)), -1, near[g])
     PHASES = (("shirt_long", "shirt_rolled", "trousers"), ("jacket", "overalls", "waistcoat", "braces", "belt"),
               ("apron_half", "apron_long", "apron_long_coat"))
+    # crowd r39: the brace vertices tucked under the trousers' top edge (rest pose) keep BRACE_TUCK_CLEAR over the shirt
+    tv_ = arr["PIECE"] == cr.PC["trousers"]
+    t_top = float(arr["V"][tv_, 2].max()) if (BRACE_WAIST_R39 and tv_.any()) else None
     for rnd, phase in [(r, ph) for r in range(rounds) for ph in PHASES]:
         inners = sorted({u for g in phase for u in UNDER.get(g, ())})
         need = {g: np.zeros(len(gv[g])) for g in GARMENTS}
@@ -417,7 +456,8 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
                         dv = qw - v
                         if (dv - nb_ * dv.dot(nb_)).length > 0.012:
                             continue
-                        d = (qw - qb).dot(nb_) + CLEAR_LAYER - hv
+                        cl = BRACE_TUCK_CLEAR if (t_top is not None and g == "braces" and arr["V"][i, 2] < t_top) else CLEAR_LAYER
+                        d = (qw - qb).dot(nb_) + cl - hv
                         if d > nd[k]:
                             nd[k] = d
         moved = 0

@@ -19,11 +19,10 @@ describe("skin wrap lighting (crowd r39)", () => {
     for (const n of [0, 0.25, 0.5, 0.75]) expect(wrapDiffuse(n)).toBeGreaterThanOrEqual(n - 1e-12);
     expect(wrapDiffuse(0) - 0).toBeGreaterThan(wrapDiffuse(0.75) - 0.75);
   });
-  it("the value is a modest wrap (estimate, sources.md)", () => {
-    expect(SKIN_WRAP).toBeGreaterThan(0);
-    expect(SKIN_WRAP).toBeLessThanOrEqual(0.5);
+  it("the value is Green's skin example (S383)", () => {
+    expect(SKIN_WRAP).toBe(0.2);
     const src = readFileSync(resolve(REPO, "docs/sources.md"), "utf8");
-    expect(src).toMatch(/crowd-r39\.skinWrap = 0\.25/);
+    expect(src).toMatch(/crowd-r39\.skinWrap = 0\.2\b/);
   });
   it("is a physical lighting model (specular and indirect unchanged)", () => {
     expect(new SkinWrapLightingModel(null)).toBeInstanceOf(THREE.PhysicalLightingModel);
