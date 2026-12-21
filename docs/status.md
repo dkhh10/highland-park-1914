@@ -2090,7 +2090,7 @@ all GPU, Blender and browser work, one job at a time, in this order:
 2. **crowd-r37: merged fd863f42 (01:32).** Posture quota fixes the D205 overshoot; collar strap fixed; cuff penetration NOT fixed (two weight fixes measured worse, reverted); State A 27-in clip has no deep variant. Was: the worker build (about 36 min, 1 Blender), its checks,
    plates and who-check. The posture quota fix is runtime-only. The
    strap, collar and cuff fixes are coded but not built.
-3. **mat-scanned:** blind 1.99 vs main 1.97 (D218), no rubric win. Cast-iron granite look and the scuff repeat are being fixed in code; it re-renders its 8 plates for D137, then merges. Was: branch plates, pairs, check:ui, and the screen share
+3. **mat-scanned: merged b8870415 (02:30).** Seams now matte and packed. The vise speckle predates the branch and is still open. Blind result: 1.99 vs main 1.97 (D218), no rubric win. Cast-iron granite look and the scuff repeat are being fixed in code; it re-renders its 8 plates for D137, then merges. Was: branch plates, pairs, check:ui, and the screen share
    for W04/06/08.
 4. **sim-slice3: merged 7e2e63e4** (check:ui 13/13). Worktree removed.
 5. **fe-pathtrace:** dropped by D215 (branch kept, unmerged). Worktree
@@ -2108,7 +2108,7 @@ code-only agents run under the LOCK; neither may use the GPU until the lead name
   and the R110/R112 static-scene parity bug.
 - `light-print48` (lighting-materials): halation, tone curve, lens fall-off, optional
   hand motion blur, and making `setup_cycles` GPU-only by default.
-Both join the GPU queue after sim-slice3. **mach-clutter holds the LOCK since 01:54** (plates, pairs, check:ui, D171 probe). light-print48's code is done
+Both join the GPU queue after sim-slice3. mach-clutter's blind result is 1.98 vs 1.97 (D219); every preference went to it. Three fixes are under way before it merges. **light-print48 holds the LOCK since 02:32**; crowd-r38 (code-only for now) gets it next. light-depth49 (far-field darkness) is diagnosing, code-only. light-print48's code is done
 (c9ec754a, D216 accepts the percentile move). It is waiting for the lock: plates,
 pairs, check:ui and the D171 probe, then the blind X/Y comparison.
 mach-clutter's code is done (aacec5a5, rebased on 7884985c):
@@ -2129,3 +2129,18 @@ mach-clutter's code is done (aacec5a5, rebased on 7884985c):
   4-high tote stacks are removed. 287 props at seed 1914. The next crowd round (costume, headwear,
 dirt, faces; D215 item 1) starts after crowd-r37 merges. Far-field darkness (item 3)
 waits for the night re-bake window.
+
+### GPU queue order (02:55, 21 Dec)
+1. light-print48: holds the LOCK. It renders its plates, pairs, check:ui and D171, then goes to the blind critic.
+2. crowd-r38: code in progress. When ready it needs the worker build, the plates, the who-check and the blind critic.
+3. light-depth49: ready.
+   - Commits: flash k 3.0 (ba656a9b) and plate-free haze 0.0045 (13f4dd0d).
+   - It needs plates for main, ba656a9b and 13f4dd0d, then the blind critic on the full branch.
+   - The whitewash patch waits in `world/lighting/rebake_queue/`.
+4. mach-clutter: the D219 fixes are in code (91dabb95).
+   - It needs one CPU export of `prop.bg.sort_shelves`, then a re-render of all 8 plates for D137, then merge.
+5. Night combined re-bake: env-beltdrops (D212) plus the whitewash patch (D220).
+
+The auditor (qa-critic, read-only) is classifying every matched-photo citation in params as
+G (geometry/identity, allowed) or A (appearance fit, forbidden by D217). Output:
+`docs/qa/audit_matched_photo_citations.md`.

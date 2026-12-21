@@ -9383,3 +9383,62 @@ this (K1–K3).
 - checks 1, 3 and 7 unchanged (82.4, 99.7, 100); leakage 0.
 - tour:hash unchanged; bake inputs 91/91.
 - Slice-3 targets are not yet in the scorer. Their scope is a scorer change, reserved for Dennis.
+
+## D219: clutter wins every preference but no rubric step; it merges after its tell is fixed. Small asset passes do not move the gate: the crowd round is the lever (2026-12-21)
+
+**mach-clutter.** In the blind comparison the branch scores 1.98 and main 1.97: +0.01, inside ±0.2.
+- The critic preferred the branch in all 5 views where it saw a difference: R110 clearly; R001, R003, R111 and R112 slightly. It saw no difference in the other 3.
+- D171: +0.25 to +0.42 ms, still under 13.5 ms.
+- Five views exceed the 350 draw-call guideline. Two of them already did on main. The frame-time gate rules; the guideline does not block.
+- Ruling: the branch merges once three things are fixed in code:
+  1. the R110 near "pedestals", which read as speckled granite with oversized rod eyes;
+  2. any rod/piston interpenetration on the R110 bench;
+  3. each prop belongs to the department of its bench. Connecting rods do not go on the magneto line (R001 can).
+- Re-render only the affected views for D137. No second blind round.
+
+**Reading across four blind tests (D215, D218, this one).** PT renderer: −0.03. Scanned materials: +0.02. Clutter: +0.01. Every single-discipline pass lands inside ±0.2. The rubric has half-step resolution, and people dominate five of the eight frames. A pass that changes less than about a quarter of the frame cannot move it.
+- Ruling: crowd r38 (census costume mix plus soiling and faces, D217 ruling 4) is the next and largest lever. It gets the GPU queue ahead of light-print48.
+- Further clutter goes where the camera is close (near benches at R111, R112 and R003 centre), not to far benches the print hides.
+- Far-field darkness (D215 item 3) is the other whole-frame lever. It gets its own agent once the crowd round is building.
+
+## D220: far-field darkness. Glass, sky and window count cannot change contrast; the flash dose rule moves to the S320 exposure table; haze extinction must lose its matched-plate basis (2026-12-21)
+
+**Diagnosis** (light-depth49, Phase 1, from code and data only, no renders):
+- **Uniform terms are cancelled by exposure.** No runtime lift or fill term exists. Glass dirt, sky radiance and window count scale the interior uniformly. Both exposure rules then cancel any uniform scale:
+  - daylight: the shadow percentile;
+  - flash: dosed in local-daylight units.
+  So these levers cannot create near/far contrast, and window grime is ruled out.
+- **The toplight is even with depth.** Under the sawtooth, daylight does not fall with depth: the probe faces are flat to within about 20 % over 180 ft. Near/far contrast in the deep views therefore has to come from two things:
+  - the flash/daylight ratio. Five of the eight matched views are flash plates (R002, R003, R108, R110, R111/R112 family);
+  - occlusion and dark surfaces in the sightline.
+
+**Ruling 1: flash dose.** The rule k moves from 0.56 to 3.0 per m² (charge 10 → 53.6).
+- Basis is new and sourced: S320 p.231 (Bennett, "Rooms or workshops with skylights 10 to 20 sec." at f/16), converted through our stop, plate speed and season chain. That gives T_day ≈ 27 s (range 13–52 s).
+- It also corrects a factor-2 slip: the bake-16 rule was defined at 3 m but applied at the 4.225 m median subject.
+- Effect: about −0.73 log10 on every daylight-lit pixel of a flash plate. The flash-lit subject is unchanged. Daylight frames are unchanged.
+- No re-bake and no frame-time cost.
+- It applies identically to every flash frame and to the visitor's flash toggle. It was derived without any matched plate.
+- It merges through the D215 blind comparison, like every other change.
+
+**Ruling 2: haze extinction.** The haze extinction values (floor 0.003, roof 0.008) still cite readings of R001, a matched check-4 plate. Under D217 ruling 2 that basis is not allowed.
+- The values stay for now, because removing haze without a replacement would also be unsourced.
+- A plate-free bracket is now required: period shop-air dust and smoke and visibility data, plus physics.
+- Any change waits for that source.
+
+**Ruling 3: wall whitewash.** The wall above the dado gets the same soiling as the deck, linear albedo 0.54 → 0.40 (Bell S329, Clewell S330). This needs a shell and probe re-bake, so it joins the combined night re-bake with env-beltdrops (D212). The patch is ready and not applied.
+
+**Ruling 4: daylight frames.** For daylight frames (R001, R004, tour), depth darkness has to come from occlusion and dark surfaces in the sightline, not from the light:
+- shafting, belts and machines;
+- dark-clothed men facing away from the glazing (crowd-r38's census tones);
+- D216's 10th percentile.
+
+## D221: crowd-r38 tone rule. Mid-class garments may sit at 1.3x from skin, never on a rolled sleeve (2026-12-21)
+
+**Conflict.** Crowd r12's COVER_SKIN rule requires every garment tone to print at least 1.8x lighter or 2.5x darker than the skin. Census S379 (D217) asks for a printed mid class (0.08 of upper bodies, 0.13 of shirts). Mid tones fall inside the skins' own plate range (0.06–0.22), so the r12 rule forbids every one of them.
+
+**Ruling.** The census target wins. The r12 rule existed so that a garment edge never vanishes into the skin it touches. A mid garment meets skin only at the neck, at the cuff, and on rolled sleeves.
+- Mid-class palette entries need only MID_SKIN = 1.3x separation from the man's own skin (estimate).
+- No mid entry may appear on a rolled sleeve.
+- `check_worker_variant.mjs` enforces both conditions. The r12 rules stay unchanged for every light and dark entry.
+
+This loosens a crowd check on purpose. If the blind comparison or the who-check shows garment and skin merging at the neck or cuff, the rule tightens again.
