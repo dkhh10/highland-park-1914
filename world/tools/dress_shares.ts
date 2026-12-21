@@ -25,6 +25,8 @@ const CAT: Record<string, string[]> = {
   waistcoat_apron: ["waistcoat"],
   jacket: ["darkTop"],
   jacket_apron: ["darkTop"],
+  jacket_apron_long: ["darkTop", "apronLong"], // crowd r38 (the census mix: world/tools/costume_shares.ts)
+  coat_light: ["other"],
 };
 const APRON_TONE: Record<string, string> = { "#bab4a6": "light", "#b0a895": "light", "#c9c6bc": "light", "#a0987f": "mid", "#8a826f": "mid", "#3e3630": "dark" };
 const SKIN = (V.palettes.skin as [string, number][]).map(([c]) => c);
@@ -37,7 +39,7 @@ function more(ids: string[], st: string) {
     const l = decodeWorker(id, V, st);
     if (l.moustache) inc("moustache");
     inc(`skin${SKIN.indexOf(l.colours.skin_head) + 1}`);
-    if (l.pieces.includes("apron_long")) { inc("apronLong"); longN++; inc(`apronLong.${APRON_TONE[l.colours.apron] ?? "?"}`); }
+    if (l.pieces.includes("apron_long") || l.pieces.includes("apron_long_coat")) { inc("apronLong"); longN++; inc(`apronLong.${APRON_TONE[l.colours.apron] ?? "?"}`); }
     if (l.pieces.includes("apron_half")) inc("apronWaist");
     if (!["jacket", "jacket_apron"].includes(l.outfit)) { shirtSleeved++; if (l.colours.forearm_lower === l.colours.skin_head) rolled++; }
   }

@@ -14,6 +14,7 @@ export const PIECE_DETAIL: Record<string, string> = {
   cap_flat_back: "tex.cloth.woven",
   apron_long: "tex.cloth.canvas",
   apron_half: "tex.cloth.canvas",
+  apron_long_coat: "tex.cloth.canvas", // crowd r38: the long apron worn over the jacket
   overalls: "tex.cloth.canvas",
 };
 /** Regions that are never cloth even inside a garment piece (a rolled sleeve's forearm). */
@@ -34,7 +35,8 @@ export const HEAD_REGION = "skin_head";
  * and the knitted cap (the cap chart's creases are a cloth cap's).
  */
 export const ATLAS_BARE_REGIONS = new Set(["skin_head", "skin_hands", "forearm_lower", "hair", "moustache", "neck", "eyes"]);
-export const ATLAS_NO_PIECES = new Set(["braces", "hat_bowler", "cap_knit"]);
+// crowd r38: + hat_felt (slot 10 renamed; the felt hat was "the felt bowler" above), the leather belt and the spectacles
+export const ATLAS_NO_PIECES = new Set(["braces", "hat_bowler", "hat_felt", "cap_knit", "belt", "spectacles"]);
 /** Cloth atlas weight per piece and per region (1 = bound, 0 = not), in the variants' list order. */
 export function atlasKinds(pieces: string[], regions: string[]): { piece: number[]; region: number[] } {
   return { piece: pieces.map((p) => (ATLAS_NO_PIECES.has(p) ? 0 : 1)), region: regions.map((r) => (ATLAS_BARE_REGIONS.has(r) ? 0 : 1)) };

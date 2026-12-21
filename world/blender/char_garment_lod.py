@@ -745,6 +745,11 @@ def ribbon(Pn, Nn, width, Wfn, region, piece, layer):
 # neck strap lies on the shoulders at the base of the neck; no source gives the distance); the back is unchanged.
 NECK_STRAP_X = 0.105
 NECK_STRAP_BACK = 0.035
+# crowd r38 fix (D226 item 3): the U-shaped back of the neck strap (HP_CHAR_STRAP_V=1: the r37 V)
+NECK_STRAP_U = __import__("os").environ.get("HP_CHAR_STRAP_V") != "1"
+NECK_STRAP_U_X = 0.060     # m at H 1.7, the loop's sides at the back of the neck
+NECK_STRAP_U_DROP = 0.022  # m under the neck joint there; the centre stays NECK_STRAP_BACK down (rounded, not pointed)
+NECK_STRAP_W = 0.016       # m strap width (was 0.022): a tape, not a band
 
 
 def apron_straps(gid, G, A, base, L, lod):
@@ -765,11 +770,21 @@ def apron_straps(gid, G, A, base, L, lod):
         if l[0] < r[0]:
             l, r = r, l
         nk = L["neck"]
-        path = [l, _ray(bvh, (NECK_STRAP_X * s, nk[1], 2.5), (0, 0, -1)),
-                _ray(bvh, (0.0, 1, nk[2] - NECK_STRAP_BACK * s), (0, -1, 0)),
-                _ray(bvh, (-NECK_STRAP_X * s, nk[1], 2.5), (0, 0, -1)), r]
+        path = [l, _ray(bvh, (NECK_STRAP_X * s, nk[1], 2.5), (0, 0, -1))]
+        if NECK_STRAP_U:
+            # crowd r38 fix (D226 item 3, dev_crowd_r38.md: "a pointed V band like a hood" on near men from behind, seen
+            # once the braces gave way to a belt): the back of the loop follows the collar's curve (two points at
+            # NECK_STRAP_U_X, NECK_STRAP_U_DROP under the neck joint) round a centre NECK_STRAP_BACK down, a U at the
+            # base of the neck instead of a V down the back; the strap is narrower (NECK_STRAP_W). Estimates.
+            path += [_ray(bvh, (NECK_STRAP_U_X * s, 1, nk[2] - NECK_STRAP_U_DROP * s), (0, -1, 0)),
+                     _ray(bvh, (0.0, 1, nk[2] - NECK_STRAP_BACK * s), (0, -1, 0)),
+                     _ray(bvh, (-NECK_STRAP_U_X * s, 1, nk[2] - NECK_STRAP_U_DROP * s), (0, -1, 0))]
+        else:
+            path += [_ray(bvh, (0.0, 1, nk[2] - NECK_STRAP_BACK * s), (0, -1, 0))]
+        path += [_ray(bvh, (-NECK_STRAP_X * s, nk[1], 2.5), (0, 0, -1)), r]
         # crowd r13: 6.5 mm off the shirt (was 3), over the braces now worn under the long apron (5 mm)
-        parts.append(strap(path, bvh, 0.022 * s, 0.0065 * s, 0.002 * s, n, bw, R["apron"], gid, LAYER[gid], lod))
+        parts.append(strap(path, bvh, (NECK_STRAP_W if NECK_STRAP_U else 0.022) * s, 0.0065 * s, 0.002 * s, n, bw,
+                           R["apron"], gid, LAYER[gid], lod))
         iw = int(np.argmin(np.abs(grid[:, 0, 2] - (waist + 0.01 * s))))
     else:
         iw = 0

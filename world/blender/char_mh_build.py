@@ -19,6 +19,7 @@ Pipeline per body type (cached per process):
   7. Ambient occlusion per vertex (rest pose, hemisphere rays) into the arrays (uv0.y).
 """
 import math
+import zlib
 import os
 
 import bpy
@@ -42,6 +43,8 @@ import char_style as cs
 # of the nine outfits is in the mesh and drawn masked (the runtime cannot skip a hidden piece),
 # while one worker shows about half of it (build log "visible")
 BUDGET = {0: 13500, 1: 4600, 2: 1490}
+# crowd r38: build the belt, apron_long_coat and spectacles pieces (HP_CHAR_R38=0: off, the pre-r38 meshes)
+R38_PIECES = os.environ.get("HP_CHAR_R38", "1") != "0"
 DEFORM = [b for b in cr.BONE_ORDER if b not in ("root", "prop")]
 _BASE = {}
 _LOD = {}
@@ -982,13 +985,111 @@ def _headwear_clear(sk, pcs, V, N, F, REG, PCE, hs, rounds=4):
     return pcs
 
 
+# crowd r38 (D226 fault 5, coordinator after the first blind round: "the bareheaded hair shell reads as a round dark
+# skull cap"; census bareheaded share 0.37). Cause, from the branch's own renders (not the photos): the shell was one
+# even 4.6 mm layer from crown to rim, feathered to the scalp over 14 mm, and cut on one smooth curve round the head at
+# ear height: a helmet with a clean rim. Fix of the SHAPE only (hair colour and its mix unchanged):
+#   - short back and sides: the shell's thickness by height on the head, full on the top, about a third on the clipped
+#     back and sides (never more than main's 4.6 mm, so the cap clearance CAP_OVER_SCALP and the caps do not change);
+#   - a short-crop silhouette: tufts, the top's thickness broken by up to a third in patches of about 2.5 cm;
+#   - a broken edge: the cut line moved in and out by a smooth noise (about 2 cm and 8 mm waves, up to 5 mm), less on
+#     the forehead; the face texture's painted hairline (gen_char_faces.py, -11 to +2 mm round the field's zero line)
+#     shows as stubble where the edge falls back;
+#   - a real hairline at the temples: the line set back up to 9 mm at the temple corner above the sideburn;
+#   - the ears clear: the ear's ellipse scaled 1.25 for the cut (the field keeps 1.0), about 6 to 8 mm of skin round
+#     the top of the ear;
+#   - the clipped nape: the line raised up to 8 mm at the back.
+# Every move of the cut inwards stays under 15 mm, inside HAIR_DEEP (22 mm), so no hair-coloured scalp is exposed
+# (measured on an ellipsoid head, b1 and b3: -12.6 to +4.9 mm; hair over the ear top 4.0 -> 6.9 mm). The cut field
+# also drives the r21 scalp pull's edge keep (_r21_head), _head_free and char_head's hair paint (_hair_field_min and
+# the scalp paint), so the painted scalp and the pulled scalp follow the shell; the r19 face texture
+# (gen_char_faces.py) and the regions keep hair_field.
+# Evidence (unmatched photos only): S001 leaf 136 ("First Operations in Motor Assembling", docs/reference/photos/
+# S001_leaf136_motor-assembly-first-operations.jpg), the bareheaded men at the left and in the middle: hair fuller on
+# the top, short at back and sides, ears clear, an irregular outline; S001 leaf 052 crowd and leaf 149 for the cap
+# majority. All sizes are estimates at H 1.7 (m). HP_CHAR_HAIR_R38=0 restores the r37 shell.
+HAIR_R38 = os.environ.get("HP_CHAR_HAIR_R38") != "0"
+HAIR_SIDE_FRAC = 0.33             # thickness on the clipped back and sides, as a fraction of the top's
+HAIR_TOP_ZR = (0.045, 0.090)      # height above the eye line (m at H 1.7) from side thickness to full top thickness
+HAIR_TUFT = (0.025, 0.33)         # tuft wavelength (m) and the most it takes off the top's thickness
+HAIR_EDGE = ((0.020, 0.0035), (0.008, 0.0015))   # edge noise octaves: (wavelength, amplitude), m
+HAIR_EDGE_FRONT = 0.5             # edge noise on the forehead, as a fraction
+HAIR_TEMPLE = (0.90, 0.20, 0.009)  # temple corner: azimuth (rad from the front), half-width (rad), set-back (m)
+HAIR_EAR_SCALE = 1.25             # the ear's ellipse for the cut
+HAIR_NAPE = (2.2, 2.7, 0.008)     # nape raised: azimuth ramp (rad) and the most (m)
+
+
+def _smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _hair_coords(P, J, s):
+    """Height above the eye line (m at H 1.7) and azimuth round the skull (0 front, pi back), as in hair_field."""
+    E = 0.5 * (J["l-eye"].z + J["r-eye"].z)
+    yc = J["l-eye"].y + 0.068 * s
+    P = np.asarray(P)
+    return (P[:, 2] - E) / s, np.arctan2(np.abs(P[:, 0]), -(P[:, 1] - yc)), yc
+
+
+def _hair_noise(P, J, bid, s, lam, salt):
+    """A smooth noise in about -1..1 on the head (sum of five plane waves, the body's own phases; deterministic)."""
+    rng = np.random.default_rng(zlib.crc32(("%s/%s" % (bid, salt)).encode()))
+    d = rng.normal(size=(5, 3))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    ph = rng.uniform(0.0, 2 * math.pi, 5)
+    Q = (np.asarray(P) - np.array(J["head"])) / s
+    return np.clip(np.sin(Q @ d.T * (2 * math.pi / lam) + ph).sum(axis=1) / 1.6, -1.0, 1.0)
+
+
+def _hair_cut_field(P, J, bid, H):
+    """crowd r38: the field the shell is cut at: hair_field with the temple corner, the clear ears, the clipped nape
+    and the broken edge (see HAIR_R38)."""
+    s = H / 1.7
+    c = hair_field(P, J, bid, H)
+    if not HAIR_R38:
+        return c
+    zr, th, yc = _hair_coords(P, J, s)
+    P = np.asarray(P)
+    # temple corner, above the sideburn only
+    tc, tw, tb = HAIR_TEMPLE
+    c = c - tb * s * np.exp(-((th - tc) / tw) ** 2) * _smooth(0.020, 0.045, zr)
+    # nape
+    a0, a1, nb = HAIR_NAPE
+    c = c - nb * s * _smooth(a0, a1, th)
+    # broken edge (only where the field is near its zero line; less on the forehead)
+    n = sum(a * _hair_noise(P, J, bid, s, lam, "edge%d" % k) for k, (lam, a) in enumerate(HAIR_EDGE))
+    front = 1.0 - (1.0 - HAIR_EDGE_FRONT) * np.clip(np.cos(th), 0.0, 1.0) ** 2
+    near = np.clip(1.0 - np.abs(c) / (0.012 * s), 0.0, 1.0)
+    c = c + n * s * front * near
+    # ears last, so the noise never brings the hair back onto them: the ellipse of hair_field, scaled
+    ey, ez = (P[:, 1] - yc) / s - EAR_C[0], zr - EAR_C[1]
+    e = np.sqrt((ey / (EAR_R[0] * HAIR_EAR_SCALE)) ** 2 + (ez / (EAR_R[1] * HAIR_EAR_SCALE)) ** 2)
+    lat = np.clip((np.abs(P[:, 0]) / s - 0.058) / 0.010, 0.0, 1.0)
+    return np.minimum(c, (e - 1.0) * 0.015 * s + (1.0 - lat) * 0.05 * s)
+
+
+def _hair_thickness(P, C, J, bid, s):
+    """Offset of the shell over the scalp (m): feathered to the scalp at the cut, by zone and tuft (crowd r38)."""
+    u = np.clip(C / (0.014 * s), 0.0, 1.0)
+    feather = u * u * (3 - 2 * u)
+    if not HAIR_R38:
+        return 0.0006 + 0.0040 * s * feather     # r37: cropped hair, about 4 mm, feathered to the scalp
+    zr, th, _ = _hair_coords(P, J, s)
+    zone = HAIR_SIDE_FRAC + (1.0 - HAIR_SIDE_FRAC) * _smooth(HAIR_TOP_ZR[0], HAIR_TOP_ZR[1], zr)
+    lam, depth = HAIR_TUFT
+    tuft = 1.0 - depth * np.clip(_hair_noise(P, J, bid, s, lam, "tuft"), 0.0, 1.0) * _smooth(HAIR_TOP_ZR[0], HAIR_TOP_ZR[1], zr)
+    return 0.0006 + 0.0040 * s * feather * zone * tuft
+
+
 def _hair_shell(sk, J, V, N, F, Wf, REG, dense=None):
     """Hair as a thin shell over the scalp, clipped at the zero line of hair_field (a smooth
     curve across the triangles, not a staircase of them) and tapered to the scalp at its edge.
-    dense (crowd r30, lod0): the base mesh (V, T); the shell is refined onto it (_r30_shell_refine)."""
+    dense (crowd r30, lod0): the base mesh (V, T); the shell is refined onto it (_r30_shell_refine).
+    crowd r38: cut at _hair_cut_field and shaped by _hair_thickness (short back and sides, broken edge)."""
     s = sk.H / 1.7
     R = cr.R
-    c = hair_field(V, J, sk.bt["id"], sk.H)
+    c = _hair_cut_field(V, J, sk.bt["id"], sk.H)
     head = np.isin(REG, [R["skin_head"], R["hair"], R["neck"]])
     sel = np.where(head[F].all(axis=1) & (c[F] > 0).any(axis=1))[0]
     P, Nn, Wd, C, out = [], [], [], [], []
@@ -1033,8 +1134,7 @@ def _hair_shell(sk, J, V, N, F, Wf, REG, dense=None):
     Ns = None
     if dense is not None and R30_SHELL:
         P, Nn, Ns, C, Wd, out = _r30_shell_refine(sk, P, Nn, C, Wd, out, dense)
-    u = np.clip(C / (0.014 * s), 0.0, 1.0)
-    thick = 0.0006 + 0.0040 * s * u * u * (3 - 2 * u)     # cropped hair, about 4 mm, feathered to the scalp
+    thick = _hair_thickness(P, C, J, sk.bt["id"], s)
     hs = _part(P + Nn * thick[:, None], out, Wd, R["hair"])
     if Ns is not None:
         # crowd r30: shading normals of the shell from the head's own round surface (the dense MakeHuman skin), not
@@ -1405,7 +1505,7 @@ def _head_free(sk, J, P, lm):
     mo = st + np.array([0.0, 0.0, 0.002 * s])
     out = np.where(front & (np.hypot(P[:, 0] / (xc + 0.008 * s), (P[:, 2] - mo[2]) / (0.016 * s)) < 1.0), 0.12, out)
     out = np.where(d_eye < 0.030 * s, 0.05 + 0.25 * np.clip((d_eye / s - 0.018) / 0.012, 0, 1), out)
-    hf = hair_field(P, J, sk.bt["id"], sk.H)
+    hf = _hair_cut_field(P, J, sk.bt["id"], sk.H)    # crowd r38: the shell's own cut (r37: hair_field)
     ear = (np.abs(P[:, 0]) > 0.060 * s) & (np.abs(P[:, 2] - E[2] + 0.016 * s) < 0.036 * s)
     out = np.where(ear, 0.08, out)
     out = np.where(hf > 0.006 * s, 1.0, out)
@@ -2065,7 +2165,7 @@ def _r21_head(sk, b, out):
         if len(Fh):
             tests.append((pc, Fh, R21_SCALP_UNDER_CAP * s, True))
     hs_f = F[(body[F] & (out["REG"][F] == R["hair"]) & (out["LAYER"][F] == 1)).all(axis=1)]
-    hfield = hair_field(HV, b["J"], sk.bt["id"], sk.H)
+    hfield = _hair_cut_field(HV, b["J"], sk.bt["id"], sk.H)    # crowd r38: the shell's own cut (r37: hair_field)
     if len(hs_f):
         tests.append(("hair shell", hs_f, R21_SCALP_UNDER_HAIR, False))
     moved = {}
@@ -2288,6 +2388,193 @@ def _r21_head(sk, b, out):
 LOD_EXTRA = {("waistcoat", 0): 60}
 
 
+# ------------------------------------------------------------------------------------------------ crowd r38 pieces
+# D217 ruling 4 (census S379, world/crowd/costume_mix.json): a leather belt (instead of braces, items 4), the long bib
+# apron worn over the jacket (item 3) and steel-rimmed spectacles (item 7). Each its own piece (char_style.PIECES),
+# built here from this body's finished garments and joints, skinned like the cloth beneath (belt, apron) or rigid on
+# the head (spectacles). Dimensions are estimates.
+BELT_W = 0.032       # m: belt height (a strap of about 1 1/4 in)
+BELT_DROP = 0.020    # m: belt centre below the trousers' top edge (through the loops)
+BELT_OFF = 0.0040    # m: outer face over the trousers
+BELT_T = 0.0030      # m: strap thickness (top and bottom rims)
+BELT_N = {0: 28, 1: 16, 2: 10}
+APRON_COAT_CLEAR = 0.009   # m: the canvas over the jacket (char_resolve then holds it there in the working poses)
+APRON_COAT_SMOOTH = 8      # smoothing passes of the push field (no step at the jacket's hem)
+SPEC_R = 0.0165      # m: lens rim radius (round steel frames of about 33 mm)
+SPEC_WIRE = 0.0009   # m: wire half-thickness
+SPEC_GAP = 0.011     # m: lens plane in front of the lids
+SPEC_SEG = {0: 12, 1: 8}
+
+
+def _bary_weights(pts, bvh, V, T, Wd):
+    """Dense skin weights at points: barycentric on the nearest triangle of (V, T) with per-vertex dense weights Wd."""
+    out = np.zeros((len(pts), Wd.shape[1]))
+    for k, p in enumerate(pts):
+        q, _, fi, _ = bvh.find_nearest(Vector(p))
+        if q is None:
+            out[k, cr.BONE_ORDER.index("spine")] = 1.0
+            continue
+        a, b_, c = (Vector(V[j]) for j in T[fi])
+        bc = _bary(q, a, b_, c)
+        out[k] = bc[0] * Wd[T[fi][0]] + bc[1] * Wd[T[fi][1]] + bc[2] * Wd[T[fi][2]]
+    return out
+
+
+def _piece_part(V, F, Wd, region, piece, layer=1):
+    d = _part(V, F, Wd, region, layer)
+    d["PIECE"] = np.full(len(d["V"]), cr.PC[piece], dtype=np.int64)
+    return d
+
+
+def _belt(sk, b, L, tr, lod):
+    """A closed strap round the trousers' waist: outer face BELT_OFF over the trousers (rays from outside onto the
+    trousers mesh at each angle), top and bottom rims BELT_T deep. Region boots (leather; the boot colour)."""
+    s = L["s"]
+    V, F = tr["V"], np.asarray(tr["F"])
+    tb = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in F])
+    zt = float(V[:, 2].max())
+    zc = zt - BELT_DROP * s
+    band = V[np.abs(V[:, 2] - zc) < 0.03 * s]
+    cx, cy = float(band[:, 0].mean()), float(band[:, 1].mean())
+    n = BELT_N[lod]
+    rows = []
+    for z in (zc - 0.5 * BELT_W * s, zc + 0.5 * BELT_W * s):
+        outer, inner = [], []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            d = Vector((math.cos(a), math.sin(a), 0.0))
+            hit = tb.ray_cast(Vector((cx, cy, z)) + d * 0.6, -d, 0.6)[0]
+            r = (Vector(hit) - Vector((cx, cy, z))).length if hit is not None else 0.16 * s
+            outer.append((cx + d.x * (r + BELT_OFF), cy + d.y * (r + BELT_OFF), z))
+            inner.append((cx + d.x * (r + BELT_OFF - BELT_T), cy + d.y * (r + BELT_OFF - BELT_T), z))
+        rows.append((outer, inner))
+    (ob, ib), (ot, it) = rows
+    P = np.array(ob + ot + ib + it)
+    OB, OT, IB, IT = 0, n, 2 * n, 3 * n
+    tris = []
+    for k in range(n):
+        k1 = (k + 1) % n
+        tris += [(OB + k, OB + k1, OT + k1), (OB + k, OT + k1, OT + k)]       # outer face
+        tris += [(OT + k, OT + k1, IT + k1), (OT + k, IT + k1, IT + k)]       # top rim
+        tris += [(IB + k, IB + k1, OB + k1), (IB + k, OB + k1, OB + k)]       # bottom rim
+    bt = np.asarray(b["T"])
+    bvh = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in bt])
+    Wd = _bary_weights(P, bvh, b["V"], bt, np.asarray(b["W"]))
+    return _piece_part(P, tris, Wd, cr.R["boots"], "belt")
+
+
+def _apron_over_jacket(sk, b, apron, jacket):
+    """The long bib apron (with its straps) worn over the jacket: every vertex pushed along the body normal until it
+    lies APRON_COAT_CLEAR outside the jacket there (a ray from the body surface onto the jacket), the push field smoothed
+    over the apron so the canvas has no step at the jacket's hem, never below the needed push. Same triangles, weights
+    and regions as apron_long; piece apron_long_coat."""
+    V = apron["V"].astype(np.float64).copy()
+    F = np.asarray(apron["F"])
+    bt = np.asarray(b["T"])
+    bvh = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in bt])
+    jb = BVHTree.FromPolygons([tuple(v) for v in jacket["V"]], [tuple(int(i) for i in f) for f in np.asarray(jacket["F"])])
+    need = np.zeros(len(V))
+    nrm = np.zeros((len(V), 3))
+    for i, v in enumerate(V):
+        q, n, _, _ = bvh.find_nearest(Vector(v))
+        if q is None:
+            continue
+        nrm[i] = n
+        ha = (Vector(v) - q).dot(n)
+        hit = jb.ray_cast(q + n * 0.001, n, 0.09)
+        if hit[0] is not None:
+            hj = (hit[0] - q).dot(n)
+            need[i] = max(0.0, hj + APRON_COAT_CLEAR - ha)
+    nb = _adjacency(len(V), F)
+    push = need.copy()
+    for _ in range(APRON_COAT_SMOOTH):
+        push = np.maximum(need, _smooth_scalar(push, nb, 1))
+    V = V + nrm * push[:, None]
+    out = dict(apron)
+    out["V"] = V
+    out["N"] = cr.vertex_normals(V, F)
+    out["PIECE"] = np.full(len(V), cr.PC["apron_long_coat"], dtype=np.int64)
+    print("apron_long_coat %s: %d vertices pushed (max %.1f mm)" % (sk.bt["id"], int((need > 0).sum()), 1000 * float(push.max())))
+    return out
+
+
+def _tube(P, rr, sides, closed):
+    """A thin tube along the polyline P (n, 3): `sides`-gon cross-section of radius rr. Returns V, F."""
+    P = np.asarray(P, dtype=np.float64)
+    n = len(P)
+    V, F = [], []
+    for k in range(n):
+        a, c = P[(k - 1) % n if closed or k > 0 else k], P[(k + 1) % n if closed or k < n - 1 else k]
+        t = c - a
+        t /= max(np.linalg.norm(t), 1e-9)
+        up = np.array([0.0, 0.0, 1.0]) if abs(t[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+        u = np.cross(t, up)
+        u /= max(np.linalg.norm(u), 1e-9)
+        w = np.cross(t, u)
+        for j in range(sides):
+            ang = 2 * math.pi * j / sides
+            V.append(P[k] + rr * (math.cos(ang) * u + math.sin(ang) * w))
+    segs = n if closed else n - 1
+    for k in range(segs):
+        k1 = (k + 1) % n
+        for j in range(sides):
+            j1 = (j + 1) % sides
+            a, b_, c, d = k * sides + j, k * sides + j1, k1 * sides + j1, k1 * sides + j
+            F += [(a, b_, c), (a, c, d)]
+    return np.array(V), np.array(F, dtype=np.int64)
+
+
+def _spectacles(sk, b, lod):
+    """Round steel spectacles: two rims SPEC_GAP in front of the lids at the eye joints, a bridge over the nose and the
+    temples back along the side of the head to above the ear. Rigid on the head; region boots (dark steel). None at
+    lod 2 (under a pixel)."""
+    if lod not in SPEC_SEG:
+        return None
+    J = b["J"]
+    el, er = Vector(J["l-eye"]), Vector(J["r-eye"])
+    bvh = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in np.asarray(b["T"])])
+    n = SPEC_SEG[lod]
+    sides = 4 if lod == 0 else 3
+    parts_V, parts_F = [], []
+
+    def add(Vt, Ft):
+        off = sum(len(x) for x in parts_V)
+        parts_V.append(Vt)
+        parts_F.append(Ft + off)
+    fronts = []
+    for e in (el, er):
+        hit = bvh.ray_cast(e + Vector((0, -0.25, 0)), Vector((0, 1, 0)), 0.5)[0]
+        fronts.append((hit.y if hit is not None else e.y - 0.012) - SPEC_GAP)
+    yl = min(fronts)
+    ring_pts = {}
+    for side, e in (("l", el), ("r", er)):
+        pts = [(e.x + SPEC_R * math.cos(2 * math.pi * k / n), yl, e.z + 0.0015 + SPEC_R * 0.86 * math.sin(2 * math.pi * k / n))
+               for k in range(n)]
+        ring_pts[side] = pts
+        add(*_tube(pts, SPEC_WIRE, sides, True))
+    # bridge: inner rim points, arched over the nose
+    xi = sorted([el.x, er.x])
+    zb = 0.5 * (el.z + er.z) + 0.004
+    nose = bvh.ray_cast(Vector((0.0, -0.25, zb)), Vector((0, 1, 0)), 0.5)[0]
+    yb = min(yl, (nose.y if nose is not None else yl) - 0.003)
+    bridge = [(xi[0] + SPEC_R, yl, zb), (0.5 * (xi[0] + xi[1]), yb, zb + 0.003), (xi[1] - SPEC_R, yl, zb)]
+    add(*_tube(bridge, SPEC_WIRE, sides, False))
+    # temples: from each rim's outer edge back along the head side (rays from outside), to above the ear
+    for e in (el, er):
+        sg = 1.0 if e.x > 0 else -1.0
+        x0 = e.x + sg * SPEC_R
+        pts = [(x0, yl, e.z + 0.0015)]
+        for t in np.linspace(0.15, 1.0, 5):
+            y = yl + t * 0.095 * sk.H / 1.7
+            hit = bvh.ray_cast(Vector((sg * 0.3, y, e.z + 0.002)), Vector((-sg, 0, 0)), 0.6)[0]
+            x = (hit.x + sg * 0.004) if hit is not None else x0
+            pts.append((sg * max(sg * x, sg * x0), y, e.z + 0.002 - 0.004 * t * t))
+        add(*_tube(pts, SPEC_WIRE, sides, False))
+    V = np.concatenate(parts_V)
+    F = np.concatenate(parts_F)
+    return _piece_part(V, F, [_dense_w("head")] * len(V), cr.R["boots"], "spectacles", layer=2)
+
+
 def body_arrays(sk, lod):
     key = (sk.bt["id"], lod)
     if key in _LOD:
@@ -2320,9 +2607,30 @@ def body_arrays(sk, lod):
                 g = gl.merge([g, gl.apron_straps(gid, G, G[gid], b, L, lod)])
         garments.append(g)
         print("garment %s lod%d %s: %d triangles" % (sk.bt["id"], lod, gid, len(g["F"])))
+    # crowd r38 (D217 ruling 4): belt, long apron over the jacket, spectacles
+    gby = {gid: g for gid, g in zip(cg.GARMENTS, garments)}
+    if R38_PIECES:
+        # the 4 cm belt band is not read at far range (lod2 is the far crowd mesh): left out there, as the
+        # spectacles are, to keep the far mesh near its 1.5k budget (world_scene.md sec.6; b1 smoke 1,607)
+        if lod < 2:
+            garments.append(_belt(sk, b, L, gby["trousers"], lod))
+        garments.append(_apron_over_jacket(sk, b, gby["apron_long"], gby["jacket"]))
+        sp = _spectacles(sk, b, lod)
+        if sp is not None:
+            garments.append(sp)
+        for g in garments[len(cg.GARMENTS):]:
+            print("r38 piece %s lod%d %s: %d triangles" % (sk.bt["id"], lod, cr.PIECES[int(g["PIECE"][0])], len(g["F"])))
     gtris = sum(len(g["F"]) for g in garments)
+    # crowd r38 fix (D226 ruling 2: the hands keep their r37 geometry): the r38 pieces (the true bowler mesh, belt, long
+    # apron over the jacket, spectacles) are added on top of the budget instead of coming off the skin's decimation
+    # target. Taken from it they cut b2's skin from 2,002 to 334 triangles at lod0 and 232 to 156 at lod2, and the near
+    # men's hands became flat shards (dev_crowd_r38.md). The lod0 and lod1 budgets are not gated; the far mesh (lod2)
+    # grows by the same pieces (measured in the build log "body ... lod2").
+    r38_tris = sum(len(g["F"]) for g in garments[len(cg.GARMENTS):])
+    _hp = np.asarray(pcs["PIECE"])
+    r38_tris += int((_hp[np.asarray(pcs["F"])] == cr.PC["hat_bowler"]).all(axis=1).sum())
     # every piece counts: hidden ones are still drawn (masked)
-    target = BUDGET[lod] - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \
+    target = BUDGET[lod] + r38_tris - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \
         - (ce.n_tris(lod) if EYES_REBUILT else 0)
     V, N, F, Wf, REG, PCE = _skin(sk, b, L, lod, target)
     print("skin %s lod%d: %d triangles (target %d; headwear %d, garments %d)"
