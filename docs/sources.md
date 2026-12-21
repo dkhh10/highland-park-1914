@@ -2910,6 +2910,12 @@ critics' notes on them named the faults only (D217 r2, D235 ruling 2).
   confidence low. Peak about 2 in (5 cm) from the char_rig.py builder's note, allowed to 6.5 cm for the per-man spread.
   `crowd-r39.capWidthRamp` [0.25, 0.45] of the crown height: the band keeps its size, the bulge limit fades in above it
   (`estimate`, set where check_cap_shape.ts found no head poke on the near meshes).
+- **crowd-r39.braceTuckLead 2 cm** (`world/blender/char_garment_lod.py` and `char_resolve.py` `BRACE_TUCK_LEAD`, r39b):
+  the strap lies close on the shirt (BRACE_TUCK_OFF / BRACE_TUCK_CLEAR) from this far above the trousers' top, so it
+  goes in behind the waistband's rim rather than over it. `estimate`, confidence low: the r39 blend started 5 mm above
+  the top and left 16-18 trousers vertices per body 2 mm or more under the braces at rest
+  (world/tools/trousers_under_braces.ts; main 0); 2 cm is about half the band height of S382's button-on braces
+  (tabs inside a band of about 3.5 cm). Not yet built (needs the GPU lock).
 - **crowd-r39.capHeadClear 2 mm** (`world/src/capFrame.ts` `WS_HEAD_CLEAR_M`, capFit `wsLo`, near and far flat caps):
   the narrowed crown keeps at least this much room outside a head (hair shell, scalp) that reaches past the band
   ellipse. `estimate`, confidence low: check_cap_shape.ts counts a vertex through the crown at 1 mm; 2 mm leaves about

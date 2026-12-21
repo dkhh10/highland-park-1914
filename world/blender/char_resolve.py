@@ -235,6 +235,7 @@ BRACE_WAIST_FADE = 0.03
 # measured at rest on the shipped lod0 bodies the shirt-to-trousers gap 15 mm under the edge is 5.0-13.5 mm
 # (world/tools/brace_tuck_check.ts), so at 4 mm the end would cross the trousers' 4 mm cloth on 11 of 20 ends. Estimate.
 BRACE_TUCK_CLEAR = 0.0015
+BRACE_TUCK_LEAD = 0.02     # r39b (D239 2d): m above the trousers' top where the strap already keeps BRACE_TUCK_CLEAR
 BRACE_WAIST_R39 = __import__("os").environ.get("HP_CHAR_BRACE_WAIST_R39") != "0"
 
 
@@ -456,7 +457,8 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
                         dv = qw - v
                         if (dv - nb_ * dv.dot(nb_)).length > 0.012:
                             continue
-                        cl = BRACE_TUCK_CLEAR if (t_top is not None and g == "braces" and arr["V"][i, 2] < t_top) else CLEAR_LAYER
+                        # r39b: also BRACE_TUCK_LEAD above the top, where the strap goes in behind the rim
+                        cl = BRACE_TUCK_CLEAR if (t_top is not None and g == "braces" and arr["V"][i, 2] < t_top + BRACE_TUCK_LEAD) else CLEAR_LAYER
                         d = (qw - qb).dot(nb_) + cl - hv
                         if d > nd[k]:
                             nd[k] = d

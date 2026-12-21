@@ -688,7 +688,10 @@ def braces(G, base, L, lod):
         if tz:
             # crowd r39: the tucked end lies close on the shirt (BRACE_TUCK_OFF), inside the trousers' cloth
             zt = np.where(C[:, 1] < L["yc"], z_front + BRACE_TUCK * s, z_back + BRACE_TUCK * s)
-            tuck = smoothstep_np(zt + 0.005 * s, zt - 0.002 * s, C[:, 2])
+            # r39b (D239 2d): the close offset is reached BRACE_TUCK_LEAD above the trousers' top, so the strap already
+            # lies inside the waistband's rim where it meets it (r39 reached it only 5 mm above the top: the strap
+            # crossed over the rim, 16-18 trousers vertices per body 2 mm or more under the braces at rest)
+            tuck = smoothstep_np(zt + (BRACE_TUCK_LEAD + 0.010) * s, zt + BRACE_TUCK_LEAD * s, C[:, 2])
             off = off + (BRACE_TUCK_OFF * s - off) * tuck
         Pn, Nn = _lay(C, bvh, UV, UF, UN, off)
         for _ in range(3):
@@ -743,6 +746,7 @@ BRACE_OFF_BIB = 0.0012              # m at H 1.7: front straps under the long ap
 # crowd r39 (S382; D235 ruling 5): how far the brace ends run under the trousers' top edge, m at H 1.7 (estimate: a
 # leather tab buttoned inside a 3.5 cm band reaches about half way down it). HP_CHAR_BRACE_TUCK_R39=0: the r38 ends.
 BRACE_TUCK = 0.015
+BRACE_TUCK_LEAD = 0.02              # m at H 1.7 (r39b): the strap is close on the shirt from this far above the trousers' top
 BRACE_TUCK_OFF = 0.0015             # m at H 1.7: the tucked end over the shirt (char_resolve BRACE_TUCK_CLEAR)
 BRACE_TUCK_R39 = os.environ.get("HP_CHAR_BRACE_TUCK_R39") != "0"
 
