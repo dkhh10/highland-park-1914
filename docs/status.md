@@ -2166,3 +2166,35 @@ Audit and cleanse: D223 and D224. Still on the second-pass list:
 - column paint;
 - r003_bench (machinery);
 - plant.json tarpaulin words.
+
+## 2026-12-21 morning: lighting merged (D228, D229), crowd-r38 fixes in rebuild (D226, D227)
+
+**Merged:**
+- light-refs51 (f8158c2b): the check:photo failures were stale references.
+- light-print48 (5f05dc39).
+- light-cleanse50 with depth49 (a9ed2b19).
+- Post-merge checks: typecheck clean; vitest 1202 passed / 3 skipped; checks 1/3/7 at 82.4/99.7/100; leakage 0 hits; tour:hash unchanged; bake inputs 91 of 91.
+
+**Blind dev tests:**
+- **crowd-r38:** 2.00 vs main 1.99, a tie. The new clothing broke hands and let some shirts read as skin. Fixes are coded (6a6629be); the rebuild and re-render are running under the LOCK.
+- **Lighting stepwise:**
+  - main 1.99, depth49 2.03, cleanse 2.03;
+  - depth49 was preferred in all 6 flash views;
+  - the cleanse was invisible.
+
+**Running:**
+- crowd-r38 (holds the LOCK): rebuild, hand counts, plates, D171.
+- light-cleanse50 agent: second-pass cleanse (CPU only), plus the R108 dark-aisle check from code.
+
+**GPU queue after crowd-r38:**
+1. Second blind round for crowd-r38, then merge.
+2. mach-clutter: CPU export, 8 plates, merge.
+3. Night combined re-bake.
+4. Far-field content pass (D229 3a).
+5. Progress snapshot and report:progress.
+
+**For Dennis (none blocking):**
+- push: main is far ahead of origin;
+- the R108 fixed-point re-pick;
+- scorer proposals;
+- slice-3 targets.
