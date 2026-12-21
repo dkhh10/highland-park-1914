@@ -14,6 +14,7 @@ import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import libraryRaw from "../../materials/library.json";
 import photoRaw from "../photo1914.params.json";
 import flashLampRaw from "../../lighting/flash_lamp.json";
+import { doseK, seasonFactorRange, tDay, type DoseBase, type OvercastTable } from "./seasonFactor";
 
 type RGB = [number, number, number];
 const FT = 0.3048;
@@ -60,7 +61,7 @@ interface FlashData {
    * distance from the lamp to the subject point (subject_m along the camera's horizontal forward
    * line, subjectHeight_m above the floor), computed where the lamp is placed (lit.ts setFlash).
    */
-  rule: { charge: number; dose_k_perM2?: number; distanceFrom?: "lens" | "lamp"; subjectHeight_m?: number };
+  rule: { charge: number; dose_k_perM2?: number; distanceFrom?: "lens" | "lamp"; subjectHeight_m?: number; season54?: Season54Data };
   /** Light pass 14 (D073 item 7): flash tray flame diameter, m. */
   source_m?: number;
   default?: { strength: number };
@@ -68,6 +69,16 @@ interface FlashData {
   /** Change request (optional): radius of the flash-powder cloud, m. */
   sourceRadius_m?: number;
 }
+/** light-season54 (D236 r1): dates per plate and per state, and the dose chain without its season term (shop_se.json flash.rule.season54). */
+export interface Season54Data {
+  solarTime: string;
+  reference: { date: string; solarTime: string };
+  table: OvercastTable;
+  base: DoseBase;
+  perCamera: Record<string, { from: string; to: string; factor?: number; dose_k_perM2?: number }>;
+  perState: Record<"A" | "B", { from: string; to: string; factor?: number; dose_k_perM2?: number }>;
+}
+export type PlantState = "A" | "B";
 interface AoTier {
   method: string;
   radius_m?: number;
@@ -144,15 +155,50 @@ export function keyLightConstants() {
 /**
  * Strength of a matched plate under the flash rule (bake 16, D067 item 3): k d^2 at its main-subject distance
  * (light pass 14) if the plate has flash, else 0; rule.charge only for a flash plate without subject_m. Light pass 49
- * (D220): k = T_day / (9 t_open) = 3.0 per m^2 (S320 p.231 converted, shop_se.json flash.rule.dose_src49), so the flash
- * at the main subject is T_day / t_open = 27 x eDay; rule.charge = k x 4.225^2 (the median subject distance).
+ * (D220): k = T_day / (9 t_open) (S320 p.231 converted, shop_se.json flash.rule.dose_src49), so the flash at the main
+ * subject is T_day / t_open x eDay; rule.charge = k x 4.225^2 (the median subject distance). light-season54 (D236 r1):
+ * T_day's season factor follows the plate's own date (seasonDose), no longer one January value (3.0 per m^2).
  */
 export function flashStrengthOf(f: Pick<FlashData, "perCamera" | "rule">, id: string): number {
   const pc = f.perCamera[id];
   if (!pc?.flash) return 0;
   if (pc.charge !== undefined) return pc.charge;
-  if (pc.subject_m !== undefined && f.rule.dose_k_perM2 !== undefined) return f.rule.dose_k_perM2 * pc.subject_m * pc.subject_m;
+  const k = seasonDose(f.rule, id, "B").k;
+  if (pc.subject_m !== undefined && k !== null) return k * pc.subject_m * pc.subject_m;
   return f.rule.charge;
+}
+
+export interface SeasonDose {
+  /** Dose rule constant k (per m^2); null when the data has none. */
+  k: number | null;
+  /** Season factor and T_day (s) behind k; null for the D220 fallback. */
+  factor: number | null;
+  range: [number, number] | null;
+  tDay_s: number | null;
+  /** Which date set k: a dated plate, the plant state's date, or the D220 rule (no date). */
+  from: "plate" | "state" | "rule";
+}
+
+const seasonCache = new Map<string, SeasonDose>();
+/**
+ * light-season54 (D236 r1, D237 r4): the flash dose rule's k for a view. A dated plate (season54.perCamera) takes
+ * its own date; every other view (the visitor's walk, the photo-mode toggle, an undated camera) the date of its
+ * plant state (A September 1913, B April 1914, season54.perState). Without season54, the D220 rule k.
+ */
+export function seasonDose(rule: FlashData["rule"], view: string | null, state: PlantState): SeasonDose {
+  const s = rule.season54;
+  if (!s) return { k: rule.dose_k_perM2 ?? null, factor: null, range: null, tDay_s: null, from: "rule" };
+  const plate = view ? s.perCamera[view] : undefined;
+  const d = plate ?? s.perState[state];
+  if (!d) return { k: rule.dose_k_perM2 ?? null, factor: null, range: null, tDay_s: null, from: "rule" };
+  const key = `${d.from}|${d.to}|${s.solarTime}|${s.reference.date}|${s.reference.solarTime}`;
+  let r = seasonCache.get(key);
+  if (!r) {
+    const sr = seasonFactorRange(d.from, d.to, { solarTime: s.solarTime, reference: s.reference, table: s.table });
+    r = { k: doseK(s.base, sr.factor), factor: sr.factor, range: [sr.min, sr.max], tDay_s: tDay(s.base, sr.factor), from: plate ? "plate" : "state" };
+    seasonCache.set(key, r);
+  }
+  return { ...r, from: plate ? "plate" : "state" };
 }
 
 /** Flash: per-camera strength (matched renders, from the rule), photo-mode toggle default and strength. */
@@ -178,6 +224,17 @@ export function flashConstants() {
     photoModeOn: (f.photoMode?.default ?? "off") === "on",
     /** The visitor's toggle uses the same apparatus as the plates (bake 16): rule.charge unless photoMode.strength is set. */
     photoModeStrength: f.photoMode?.strength ?? f.rule.charge,
+    /**
+     * light-season54: the toggle's charge in a plant state: the state's k at the rule's median subject distance
+     * (rule.charge / rule.dose_k_perM2 = 4.225^2), so the flash at that subject is 9 k_state eDay. photoMode.strength wins if set.
+     */
+    photoModeStrengthFor: (state: PlantState): number => {
+      if (f.photoMode?.strength !== undefined) return f.photoMode.strength;
+      const k = seasonDose(f.rule, null, state).k;
+      return k !== null && f.rule.dose_k_perM2 ? (f.rule.charge / f.rule.dose_k_perM2) * k : f.rule.charge;
+    },
+    /** light-season54: k for a view (dated plate: its own date; otherwise the plant state's date). */
+    doseKFor: (view: string | null, state: PlantState): number | null => seasonDose(f.rule, view, state).k,
     /** eDay definition (shop_se.json flash.description): strength s lights a surface 3 m away with s x eDay. */
     referenceDistance_m: 3,
     /** Dose rule constant k (charge = k d^2, flash.rule.dose_k_perM2); null when the data has none. Light pass 15: the photo mode's flash exposure (dose chain) reads the flash at the main subject as I k / s. */

@@ -3149,3 +3149,97 @@ photograph was opened. No Firecrawl call.
   photographer and gives no date finer than 1913. Good for: R001's date stays as S103 (THF, April 1913)
   against S001 p.112 (line ready about 1 May 1913), and the maker stays unknown. Rights: PD (unchanged).
   Confidence: high (catalogue metadata).
+
+## Added by historian hist-c3c4 (2026-12-21; D237 ruling 3): roof deck, reflectances, glazing (C3, C4, C5)
+
+Use: `docs/research/reflectance_and_glazing.md`. Archive.org items were read in the session scratchpad; nothing
+was saved in the repository.
+
+- **S001 addition (roof construction, page images of leaves 44-45 re-read 2026-12-21).** p.23 foot to p.24: "Roofs
+  are generally of reinforced concrete covered with built-up roofing, flat except on the machine shop and foundry,
+  which are saw-toothed." The sentence does not exempt the sawtooth roofs from "reinforced concrete". p.23: the
+  one-storey buildings are "structural steel with concrete foundations and brick or concrete side walls". Good for:
+  the deck material (with S396-S398). Rights: PD. Confidence: high (wording); medium that the sawtooth deck is
+  meant.
+- **S396 Trussed Concrete Steel Co., "Kahn System Standards: a handbook on reinforced concrete" (Detroit and
+  Youngstown, 1913).** archive.org `cu31924015414695` (Cornell copy). Read 2026-12-21 on page images: p.78 (leaf
+  86), p.72 (leaf 79), index p.126 (leaf 132). p.78: photograph captioned "Saw Tooth Roofs, Ford Motor Co.,
+  Detroit. Hy-Rib Concrete Roofs and Sidings."; the index lists "Saw-tooth Roofs. Ford Motor Co ... 78" and
+  "Hy-Rib Roofs and Sidings ... 76-78". p.72: "Construction of 865-Foot Building at Ford Motor Co., Detroit" (a
+  multi-storey Kahn System frame). Good for: Highland Park sawtooth roofs of thin concrete on Hy-Rib, by 1913.
+  Which block is in the view is not captioned. My reading: probably the north-east block, with Factory H behind;
+  teeth glazed toward plant north (low-medium). Rights: US public domain (1913). Confidence: high (caption).
+- **S397 Trussed Concrete Steel Co., "Hy-Rib Handbook: roofs, floors, walls, sidings, partitions, ceilings,
+  furring ..." (Youngstown, 1915).** archive.org `hyribhandbookroo00trus` (Columbia copy). p.23 (leaf 25, OCR):
+  "Hy-Rib sheets are placed over purlins, concrete applied and under surface plastered." p.35 (leaf 37, OCR
+  caption): "Under side of Hy-Rib Roof, partly plastered ... Only one coat of Cement Plaster necessary." p.41
+  (leaf 43, page image), roof specification: the top "floated smooth to receive a standard roofing"; "plaster the
+  under side to a thickness of 3/8 to 1/2 inch" with Portland cement 5 parts, sand 12, lime paste 1. p.52 (OCR
+  caption): "Hy-Rib Sidings, Gas Producer Bldg., Ford Motor Co., Detroit, Mich." Good for: the underside of a
+  Hy-Rib roof is a thin grey cement-lime plaster (general practice, not a Ford statement). Rights: US public domain
+  (1915). Confidence: high (practice); medium (that Ford's underside was plastered).
+- **S398 Truscon Steel Co., "Hy-Rib and Metal Lath for concrete, stucco and plaster in roofs, floors, walls,
+  sidings ..." (Youngstown, 1919).** archive.org `hyribmetallathfo00trus` (Library of Congress copy). p.23 (leaf
+  25, page image): the same view as S396 p.78, captioned "Hy-Rib Concrete Roofs and Sidings, Ford Motor Co.,
+  Detroit. Albert Kahn, Architect." The Kahn credit places it at Highland Park (Piquette was not Kahn's). Rights:
+  US public domain (1919). Confidence: high (caption); medium (that the view is Highland Park).
+- **S399 Detroit Steel Products Co., "Fenestra Solid Steel Windows" (Detroit, 1916).** archive.org
+  `fenestrasolidste00detr`. p.1-55 (leaf 61, page image), "Important Points to Know", item 29: "1/4 inch ribbed or
+  1/4 inch wire ribbed glass is recommended for use in T. and L. Monitor sash" (their sash for sawtooth and monitor
+  roofs). Item 30: "Single strength sheet glass should never be used in sash where glass lights exceed 10 inches x
+  16 inches". p.12-11 (leaf 95, page image): "Office Building and Shops of the Ford Motor Co., Detroit", Albert
+  Kahn, Architect (the Highland Park Woodward front). Good for: the sash maker's glass recommendation for sawtooth
+  sash; Fenestra sash on at least part of the plant by 1916. Whether the 1911 machine-shop sash was Fenestra or
+  United Steel Sash is not known. Rights: US public domain (1916). Confidence: high (wording).
+- **S400 Ketchum, Milo S., "The Design of Steel Mill Buildings and the Calculation of Stresses in Framed
+  Structures" (New York: Engineering News, 1912 edition).** archive.org `designsteelmill00ketcrich`. OCR read
+  2026-12-21. pp.187-188: sawtooth examples, "The short leg of the saw tooth is glazed with ribbed wire glass"
+  (L. & N. R.R. shops); "Ribbed glass is used in the glazed tooth" (Ingersoll-Sargent, concrete roof). pp.298-302,
+  ch. XXIII: kinds of glass. "Factory ribbed" glass (21 ribs per inch) is "distinctly the most effective"; "Ribbed
+  wire glass is about 20 per cent less effective than the factory ribbed glass" (from the Insurance Engineering
+  Experiment Station, Report No. III; diffusion at depth, not transmission); skylight glass "should preferably be
+  wire glass"; ribs on the inside "for ease in keeping it clean". Rights: US public domain (1912). Confidence:
+  medium (OCR; Fig. 147's percentages not legible in OCR).
+- **S401 Mississippi Glass Co. / Mississippi Wire Glass Co., catalogue (New York, about 1920).** archive.org
+  `mississippiglass00miss`. pp.18-19 (leaves 20-21, page images): "Brief of [Report] ... Distribution of
+  Illumination Through Figured Sheet Glass Windows in a Model Room" (report no. 28482, order no. 16649-S; the
+  laboratory's name is cut off at the gutter). Model room 50 x 100 x 14 ft, ceiling and walls "White gloss finish
+  (commercial factory paint)". "Transmission of light through glass samples", per cent of clear: 1/8 hammered rough
+  104; 3/16 Syenite 87; 1/4 Maze wire 82; 1/4 Factrolite wire 88; 1/4 Pentecor wire 90 (horizontal) and 94
+  (vertical); 1/4 ribbed glass 96 (vertical) and 99 (horizontal). No ribbed wire glass row. Good for: wire figured
+  glass transmits about 0.82-0.94 of clear glass; ribbed glass without wire about 0.96-0.99. Maker's own brochure;
+  test geometry not described; test date not printed. Rights: US public domain (1920). Confidence: medium.
+- **S402 "Code of Lighting: Factories, Mills and Other Work Places" (Illuminating Engineering Society code),
+  reprinted in Public Health Reports 34 no.4 (24 January 1919), about pp.107-111.** archive.org
+  `sim_public-health-reports_1919-01-24_34_4`. OCR read 2026-12-21. "Ceilings and upper portions of walls should be
+  maintained a light color" (p.108); "Wire glass, also known as ribbed glass, should be used and is advocated for
+  practically all factory and mill windows"; "Wires of rather open mesh cause so little reduction in light as to
+  warrant no mention"; rough outer surfaces collect dirt, "more to blame for the reduction of transmitted light in
+  some cases than the translucent nature of the glass itself"; "Wire glass for skylights is, of course, a practical
+  necessity"; in sawtooth construction "the windows ... face the north to exclude the sunshine" (pp.109-111). Good
+  for: period US norms; no numbers for glass or dirt. The code's first issue date was not checked. Rights: US
+  government work, public domain. Confidence: medium-high (wording).
+- **S403 Davis, T. P., Miller, N. D., Ely, T. S., Basso, J. A. and Pearse, H. E., "The Scattering of Thermal
+  Radiation into Open Underground Shelters" (US AEC, issued 30 Oct 1959; DTIC ADA438062).** archive.org
+  `DTIC_ADA438062`. OCR read 2026-12-21. p.12: "The reflection factor for a chip of concrete from the shelter wall
+  was 36.8 per cent for visible light"; pp.20-21: smooth concrete, integrating sphere, spectral reflectance "nearly
+  constant at about 30 per cent", 32 / 31 per cent for the two receivers; unpainted shelter walls in use, partly
+  "resembling whitewash", 0.247-0.636. Good for: clean grey concrete about 0.31-0.37 (modern measurement; nearest
+  available analogue for cement plaster). Rights: US government work, public domain. Confidence: medium-high
+  (measurement), low as a 1913 analogue for cement-lime plaster.
+- **S404 BRE Global, Guidance Note GN50 "Natural light calculation methodology", version 1.0 (July 2026), pp.2-3.**
+  https://files.bregroup.com/breeam/guidancenotes/GN50-Natural-light-calculation-methodology.pdf (read through
+  pdftotext in the scratchpad). Table 1: maximum reflectance, white painted surfaces 0.8 indoors; light wood floors
+  0.4. Table 2: defaults, ceilings 0.7, walls 0.5, floors 0.2. Diffuse transmittance about the normal-incidence value
+  x 0.91. Table 4 (from BS EN 17037:2018 Table NA.2): "Polluted atmosphere" 12 to 24 per cent loss against clean
+  glazing. Table 5 (NA.3): exposure multipliers x1 vertical, x2 inclined, x3 horizontal. Table 6 (NA.4): weathered or
+  corroded glazing x3. Good for: a modern dirt factor for sloped glazing in a polluted atmosphere, about 0.52-0.76.
+  Modern guidance, not a period fact. Rights: copyright BRE Global; cite only. Confidence: high (wording).
+- **S405 Journal of the Royal Institute of British Architects 53 no.7 (May 1946), article on daylight standards
+  (author and page not identified in the OCR).** archive.org `sim_riba-journal_1946-05_53_7`. OCR read in context:
+  official UK tables make "a deduction of 20 per cent ... to allow for moderately dirty glass". UK, vertical
+  windows. Rights: in copyright (UK); cite only. Confidence: low-medium.
+- **S406 Light and Lighting 45 no.8 (August 1952), review of a code of practice on daylighting (page not
+  identified).** archive.org `sim_light-and-lighting-and-environmental-design_1952-08_45_8`. OCR read in context:
+  "dirty glass which may absorb 20 to 30 per cent. unless frequently cleaned". UK, offices. Rights: in copyright
+  (UK); cite only. Confidence: low-medium.

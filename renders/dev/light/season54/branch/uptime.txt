@@ -1,0 +1,9 @@
+20:32  up 3 days,  8:26, 11 users, load averages: 3.42 4.16 4.44
+20:32  up 3 days,  8:26, 11 users, load averages: 3.38 4.10 4.41
+20:32  up 3 days,  8:27, 11 users, load averages: 3.35 4.08 4.41
+20:32  up 3 days,  8:27, 11 users, load averages: 3.72 4.15 4.43
+20:32  up 3 days,  8:27, 11 users, load averages: 3.62 4.11 4.41
+20:32  up 3 days,  8:27, 11 users, load averages: 3.89 4.16 4.42
+20:33  up 3 days,  8:27, 11 users, load averages: 3.97 4.17 4.42
+20:33  up 3 days,  8:27, 11 users, load averages: 4.13 4.20 4.43
+20:33  up 3 days,  8:27, 11 users, load averages: 4.04 4.18 4.42

@@ -9794,3 +9794,48 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 4. **Season factor (D236 r1) goes ahead** as a runtime change on its own branch: about 1.7 for April 1914 against 4.1 for January, with the recorded caveat.
 5. **Bake scripts.** floorline@A/B must be part of the default parts of a full finalize, or the finalize must refuse to drop the floorLine record; queued for the lighting agent.
 6. **Open, not traced:** why R001's men differ in pose or clip variant between main and the branch beyond the removed placements. The crowd agent checks this in its r39 plates.
+
+## D238: roof deck is soiled cement plaster on Hy-Rib; glazing transmission in service 0.48 (range 0.30–0.65); values change with the next bake (2026-12-21)
+
+**Source.** docs/research/reflectance_and_glazing.md (hist-c3c4, S396–S406). Each input stands on its own evidence; none was chosen for its effect on the daylight factor (guardrail 1).
+
+**Conflict C3 (D235) resolved for now.** Three readings of the sawtooth deck underside: maintained white paint (no Ford evidence), boarded slope "far from white" (Ritchie, another plant; S346's "planked back slopes" as read in hist_r16), and Hy-Rib concrete with a grey cement-plaster underside (S396 p.78 caption naming the Ford sawtooth roofs, S398, S001 pp.23–24, S345). Resolution: the third, as the only one a source ties to Highland Park. Confidence low–medium, because the photographed block is probably the north-east one and S345/S346 could not be re-read (site refused access).
+
+**Rulings.**
+1. **Deck underside:** relabelled "grey cement plaster, soiled", 0.20, range 0.13–0.32, `estimate`. (Was 0.178; near neutral.)
+2. **Wall above the dado:** the queued 0.40 is withdrawn as unsupported. Concrete or Hy-Rib siding faces take 0.20 (0.13–0.40), `estimate`. Brick faces of the adjoining buildings stay as they are and are marked unsourced; historian backlog.
+3. **C4 glass:** type is 1/4 in ribbed wire glass, `estimate` (medium–low). Clean 0.80 (0.74–0.85); dirt factor 0.60 (0.40–0.76, modern standard table, no period figure exists); in service 0.48 (0.30–0.65). The value now in the model, 0.30, is the bottom of that range. Side windows 0.72 (0.60–0.79).
+4. **Before any value changes,** the lighting agent checks two things and reports: whether the renderer's transmission is normal-incidence or hemispherical (apply the 0.91 diffuse correction at most once), and that modelled sash bars are not also counted inside the transmission figure.
+5. **These are bake inputs.** They go in as queued patches and are applied in one re-bake after crowd-r39 and light-season54 have merged, followed by the daylight-factor diagnostic again as a type check (the period 2–10 % applies to this building type; it is not a target, and nothing is adjusted afterwards to reach it).
+6. **C5 stays settled** (glass faces plant east, D086).
+7. **Painted-out and broken pane shares** were set partly from R108. That a pane is painted out is an identity fact (G), but the share over the whole roof is an extrapolation from one matched plate; it joins the single-photo audit list (D230).
+
+**D238 addendum (2026-12-21, after the lighting agent's code reading).**
+- **r2 corrected.** The model has no concrete or Hy-Rib siding wall around the south-east block; every wall is a face of an adjoining building, and the 0.40 whitewash above the dado was not queued but already baked (D229, D237). It stays at 0.40, marked unsourced; the optional revert to 0.507 is not applied (equally unsourced). Historian backlog: finish of those brick faces.
+- **Transmission is used hemispherically** (no angle term in bake or runtime), so the 0.91 diffuse correction is applied once, in the library value: roof glass mean 0.437 (0.273–0.592), side windows 0.655 (0.546–0.719).
+- **Wire counted twice until now.** The shipped roof-glass texture measured 0.230 mean, not the nominal 0.30, because the wire mesh was darkened after scaling while the source figures already include the wire. The patch fixes the order.
+- **Sash bars** are geometry and not inside the transmission figure; no double count.
+- **Check gap.** `check_bake_inputs` does not hash `library.json` or `gen_textures.py`, so a material-only change leaves the bake stale unnoticed. To be closed on the glazing re-bake branch (hash the material inputs the bake reads).
+- Patch: `world/lighting/rebake_queue/light-glazing55_materials.patch` on light-season54, not applied.
+
+## D239: crowd-r39 not merged; blind round found a regression at nape and ears (2026-12-21)
+
+**Blind round** (docs/qa/dev_crowd_r39.md, method D222/D229 r4, control found identical): main preferred in 5 of 8 views, branch in 3; means 2.78 against 2.77. The critic's first fault, white torn or jagged patches where hair or skin meets the collar and around the ears, is worse on the branch in five views (worst R110: a shredded white band across the nape). The lead saw the same patch in the R110 pair before the round.
+
+**Rulings.**
+1. **Not merged.** The branch goes back to the crowd agent as r39b.
+2. **Fix list, faults only:** (a) the white patches at nape, ears and temples (new on the branch; cause to be found, candidates are the r39 hair clip rule, the cap head floor and the cloth-normal weld); (b) hair reading as a flat faceted shell with a sawtooth edge; (c) caps reading oversized or floating, and the 3 failing far cap pairs; (d) the rise of trousers-under-braces penetration from 16,286 to 43,503 vertex-frames, to be localised. Each r39 feature has an off switch; the agent bisects with them and may ship a subset.
+3. **Culling is separable** and measured (−0.3 to −0.5 ms, valid on means; R110 −21 % triangles). If the garment fixes take more than one more round, culling is split out and merged alone.
+4. **D171 rule clarified:** control validity (±0.15 ms) is read on run means. On that reading main 2672b760 measures 12.87–12.91 ms, so D237 r2 is closed: the re-bake merge is within the 13.5 ms budget.
+5. **D237 r6 partly answered:** clip assignment is identical before and after the re-bake merge; the R001 difference is render-side and untraced. Low priority.
+
+## D240: season factor per plate merged (light-season54); no blind round under D231 (2026-12-21)
+
+**Merged.** D236 r1 and r2, D237 r5, and the queued (unapplied) glazing patch of D238. Checks on main: typecheck clean; vitest 1260 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0; tour:hash unchanged; bake inputs 90 of 90. On the branch with main merged: check:ui 13/13; check:photo fails only on the stale R108 reference, no fixed point moved.
+
+**Effect as measured.** The two daylight plates are byte-identical. The six flash plates gain 0.41–0.80 print levels in the mean and 0.4–1.3 levels beyond 15 m; the flash-lit subject is unchanged. Flash ratios match the computed k per plate.
+
+**Rulings.**
+1. No blind round: D231's three conditions hold (mean change ≤ 1 level in every flash view, no fixed point moves, the lead's D137 look at R112 found no regression). No rubric claim.
+2. The season correction alone does not answer the "dark far hall" fault (about one print level). The larger lever on the evidence is the glazing transmission (D238): the re-bake with light-glazing55 starts now.
+3. Render sidecars made from a `git archive` copy inside a worktree record the worktree's commit, not the archived one. The render script should take the commit label from an argument in that case; queued for the lighting agent.
