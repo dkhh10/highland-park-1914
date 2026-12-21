@@ -4,6 +4,7 @@
   "order": [
     "orthochromaticResponse",
     "vignette",
+    "lensFlare",
     "halation",
     "exposure",
     "negative",
@@ -74,9 +75,41 @@
     }
   },
   "vignette": {
-    "strength": 0.35,
-    "power": 2.0,
-    "reasoning": "NO SOURCE (reasoning only; unchanged in light pass 15). cos^4-type fall-off of wide view lenses; multiply by 1 - strength * r^power, r = 1 at the corner."
+    "form": "cos4",
+    "halfDiagonal_deg": 32.6,
+    "formula": "factor(r) = cos^4(theta), tan(theta) = r tan(halfDiagonal_deg), i.e. 1 / (1 + r^2 tan^2(halfDiagonal_deg))^2; r = 0 at the centre and 1 at the corner of the frame. One lens for every view (never the view's own field: the print applies identically to every view).",
+    "src": {
+      "source": "Light print 48. Physics: the cos^4 law of image-plane illumination of a rectilinear (distortion-free) lens: cos^2 from the inverse square of the oblique distance, cos from the obliquity on the plate, cos from the foreshortened aperture; S320 p.108 (Cassell 1911, 'Circle of Illumination': 'A lens having a relatively large circle of illumination as compared with its focal length is known as a wide-angle lens'); S320 p.38 ('Architectural Photography': 'Wide-angle lenses ... become a necessity in most architectural work'; 'An anastigmat possesses so many advantages that no other type of lens should be employed'); S320 p.35 (rapid rectilinear = aplanat). The period lenses named (rapid rectilinear, wide-angle anastigmats of the symmetrical Dagor/Protar type) are symmetrical, not retrofocus, so cos^4 is their natural fall-off; mechanical vignetting at the small working stops of interior work (f/11 to f/32: S320 p.258, S369 pp.66-67) is neglected.",
+      "estimate": true,
+      "range": [26.6, 38.7],
+      "confidence": "medium for the form (physics), low for the angle",
+      "reason": "The half-diagonal field of a wide-angle lens on the plate. Convention taken: a 'wide-angle' lens has a focal length about equal to the plate's long side (shorter than the diagonal, S320 p.108's 'large circle of illumination as compared with its focal length'); on a 4 : 5 plate (8 x 10 in, the commercial view-camera size) that is atan(0.5 sqrt(1 + 0.8^2)) = 32.6 deg, corner factor 0.504. Range: a normal lens (focal length = plate diagonal, 26.6 deg, corner 0.64) to f = 0.8 x long side (38.7 deg, corner 0.37). The lens and plate of the Ford photographs are not recorded. Not chosen from any plate or render (D082); the matched views' own fields were not used. Replaces the pass-2 form 1 - 0.35 r^2 (NO SOURCE; withdrawn.vignetteQuadratic): corner 0.65 -> 0.50, mid-radius (r 0.5) 0.91 -> 0.81."
+    }
+  },
+  "lensFlare": {
+    "fraction": 0.011,
+    "sigma_w": 0.05,
+    "sourceCap_rel": 100,
+    "formula": "E' = E + fraction x (G_sigma * S - S), S = min(E, sourceCap_rel x negative.midIn), on the exposed value after the vignette and before the halation; G_sigma a gaussian of sigma_w x image width. Energy-conserving: light scattered out of each image point lands in the broad halo, so a uniform field is unchanged and the glow shows only round bright parts (windows, lamp shades, flash-lit shirts).",
+    "fraction_src": {
+      "source": "Light print 48. Physics: Fresnel reflectance at normal incidence R = ((n - 1) / (n + 1))^2 = 0.0426 for crown glass n = 1.52 at every uncoated air-glass surface (lens coating dates from the 1930s; in 1913 every surface was bare); a doubly reflected path exists for each pair of air-glass surfaces, so the stray light reaching the plate is about C(s, 2) R^2. S320 p.35 (rapid rectilinear: two cemented doublets, s = 4 air-glass surfaces) and p.38 (wide-angle anastigmat recommended; the symmetrical Dagor and Protar types are two cemented groups, s = 4); S320 p.97 ('Central Spot', a flare effect, cross-reference to 'Flare', entry not read).",
+      "estimate": true,
+      "range": [0.005, 0.03],
+      "confidence": "low-medium",
+      "reason": "s = 4: 6 pairs x 0.0426^2 = 0.0109 of the image light re-imaged far out of focus. Lower end 0.005: about half the doubly reflected light leaves the field or is absorbed by a blackened mount. Upper end 0.03: a 6-surface lens (Tessar, Cooke triplet: 15 pairs, 0.027) or dust and bellows scatter. No period measurement of veiling glare was read. Not chosen from any plate or render (D082)."
+    },
+    "sigma_src": {
+      "source": "estimate (geometry of the ghost images)",
+      "estimate": true,
+      "range": [0.02, 0.15],
+      "reason": "A doubly reflected ghost forms far from the plate's focal plane, so on the plate it is a disc of the order of the lens's own aperture projected over the field: broad and smooth. Modelled as one gaussian of sigma 0.05 of the width (a halo about a third of the frame across at 2 sigma each side). No period number read; the true spread is a sum of several ghosts and a nearly uniform veil (the range)."
+    },
+    "sourceCap_src": {
+      "source": "viewer engineering, declared estimate; S320 p.235 (windows in a factory picture covered 'during nine-tenths of the exposure')",
+      "estimate": true,
+      "reason": "Bounds the source at 100 x the middle of the negative's straight line (5.5 log10 stops above the threshold, 3.5 above the end of the straight line) so that a sky radiance the bake does not calibrate cannot flood the frame. Period practice reduced a window's dose by covering it for most of the exposure (S320 p.235); the cap is far above anything but open sash."
+    },
+    "reasoning": "Light print 48 (D215 ruling 2 item 5). The glow round bright sources in period interiors is mostly the uncoated lens's stray light, not plate halation: the plate is modelled backed (halation.strength_src: backed plates 'Nil'), and irradiation inside the emulsion spreads light by tens of micrometres (about 0.0002 of an 8 x 10 in plate's width: below the reproduction blur and not modelled). Applied identically to every view."
   },
   "halation": {
     "threshold_rel": 2.8,
@@ -94,12 +127,12 @@
   },
   "exposure": {
     "rule": "daylight plates: shadowThreshold; flash plates: flashDoseChain",
-    "shadowPercentile": 5,
+    "shadowPercentile": 10,
     "shadowPercentile_src": {
       "source": "S320 p.261 ('give the plate a full exposure for the deepest shadows'); S334 p.10 (exposure on the straight line; too short, no detail in the shadows); S333 II pp.9-11; S332 pp.65-66; D080 ruling 1",
       "estimate": true,
       "range": [2, 10],
-      "reason": "Period rule: the deepest shadow in which detail is wanted is placed at the plate's threshold. In the model: the 5th percentile of the frame's scene luminance taken on the plate's spectral response (orthochromaticResponse, after lens vignette and screen-space occlusion: the signal that is printed) is placed at the negative's threshold (negative.threshold: the inertia point, where the straight line meets zero density). The percentile as 'deepest shadow wanted' is the chief architect's estimate (D080 ruling 1), range 2nd to 10th; 5 is the value D080 ruled (the geometric middle of 2 and 10 is 4.5, the arithmetic 6)."
+      "reason": "Light print 48: 5 -> 10, the upper end of D080's range, for the reason that the full-shadow rule could not be followed in an occupied shop: S320 p.231 (Bennett's table) asks 'Workshops 30 sec. to 1 min.' at f/16 on a 200 H and D plate for 'a fully-exposed plate', and S320 p.235 asks for a short exposure where men work; the occupied-shop figures on disk are 1/5 to 2 s (withdrawn.timeExposure.was.exposure_src, estimate), 15 to 300 times shorter. So the deepest shadows of a working factory's daylight plate lay below the threshold and the threshold sat on a brighter tone than the 'deepest shadow wanted'. Bounded at 10 because D080's range ends there; the evidence would allow more and the lead may rule it. Effect on a synthetic log-normal frame (log10 sd 0.6, not a photograph; scratch script of the pass): share of the frame printing below display 0.05 goes from 6.2 % to 11.4 %, the median from 0.35 to 0.25. Flash plates do not use this rule (exposure.flash). Pass-15 text: Period rule: the deepest shadow in which detail is wanted is placed at the plate's threshold. In the model: the 5th percentile of the frame's scene luminance taken on the plate's spectral response (orthochromaticResponse, after lens vignette and screen-space occlusion: the signal that is printed) is placed at the negative's threshold (negative.threshold: the inertia point, where the straight line meets zero density). The percentile as 'deepest shadow wanted' is the chief architect's estimate (D080 ruling 1), range 2nd to 10th; 5 is the value D080 ruled (the geometric middle of 2 and 10 is 4.5, the arithmetic 6)."
     },
     "measure": {
       "grid": "whole frame, point-sampled into a 64 x 36 float target (2304 samples), log-encoded; read back asynchronously every 8th frame on WebGPU, every 32nd on WebGL2 (as the colour-mode key); percentile by sorting the samples on the CPU",
@@ -319,6 +352,20 @@
     },
     "reasoning": "Colour mode (not a period look). Light pass 22: exposure keyed on incident light (referenceReflectance_src); then the shoulder and gain of COLOUR_MAP (world/src/photo1914.constants.ts), sRGB. The near-field median key (pass 2 to pass 21) is withdrawn (withdrawn.colourNearFieldKey): a reflected-light median over a frame that is mostly floor printed the floor near keyValue whatever its reflectance (light_pass21.md section 2.2)."
   },
+  "evaluatedNotApplied": {
+    "note": "Light print 48 (D215 ruling 2 item 5): optics asked for and evaluated, not applied. No code reads this block.",
+    "fieldSoftness": {
+      "cornerSigma_w": [0.00016, 0.00045],
+      "src": "S320 p.44 ('Astigmatism': 'more noticeable towards the edges of the field, the centre being quite free from it'; 'may be minimised by the employment of a small aperture'); S320 p.30 (anastigmat: free from astigmatism).",
+      "estimate": true,
+      "reason": "Corner blur of a rapid rectilinear from its astigmatic difference, taken as 1 to 2 % of the focal length at the field's edge (estimate, no period figure read), at the working stops f/16 to f/11 (S320 p.258, S369 pp.66-67), focal length = plate long side: blur disc d = difference / N, gaussian sigma about d / 4: 0.00016 to 0.00045 of the width, 0.4 to 1.2 px at 2560 px; a wide-angle anastigmat (S320 p.38's recommendation) is sharper still. That is at or below the reproduction blur of the halftone copies (0.00075) and the grain cell (0.0006), so a field-dependent kernel would cost a variable-width pass for a change below a pixel. Not applied. The visible period softness is depth of field (a view camera at f/11 to f/32 focused on the main subject), which needs a per-view focus distance; proposed as a separate item."
+    },
+    "motionBlur": {
+      "exposure_s": {"flash": [0.0125, 0.143], "daylight": [0.2, 2.0]},
+      "src": "flash burn 1/80 to 1/7 s (S323, S324; docs/research/photo_process_plates.md T8); daylight 1/5 to 2 s (withdrawn.timeExposure.was.exposure_src, estimate)",
+      "reason": "Not applied in light print 48. The live view has no velocity buffer (the scene pass writes colour and depth only) and the near men are skinned meshes, the far crowd vertex-animated; a velocity target on the scene pass would cost bandwidth on every frame of the gated configuration (D171) for an effect only stills need. The cheap route is the withdrawn sub-frame accumulation (withdrawn.timeExposure), on frozen stills only, with the flash burn time for the five flash plates instead of the 1 s daylight estimate that ghosted whole bodies: at 1/80 to 1/7 s a hand moving 0.5 to 1 m/s smears 0.6 to 14 cm, bodies hardly move. Proposed to the lead as a separate item; it needs the GPU lock to verify."
+    }
+  },
   "withdrawn": {
     "note": "Light pass 15 (D080): withdrawn, kept for history only; no code reads this block (except colourNearFieldKey, read by light_pass.py display_color only for an image without a camera).",
     "lensSoftness": {
@@ -383,6 +430,11 @@
       "blackOut": 0.02,
       "whiteOut": 0.93,
       "why": "D080 finding 2: one symmetric print curve with no negative stage and no period sensitometric source; blackOut was taken from R001's 5th percentile."
+    },
+    "vignetteQuadratic": {
+      "strength": 0.35,
+      "power": 2.0,
+      "why": "Light print 48: the pass-2 form 1 - strength r^power (NO SOURCE) replaced by the cos^4 law of a wide-angle lens (vignette)."
     },
     "halationUnbacked": {
       "threshold_rel": 2.8,

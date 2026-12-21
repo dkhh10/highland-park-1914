@@ -1060,6 +1060,27 @@ page numbers from running heads, may be off by one); not a web-fetch summary.
   (226 H and D) straight line about 1 : 25, plate B (95 H and D) 1 : 111, gamma above 1
   increases contrast, landscape range about 1 : 30. Confidence: high for wording (OCR, two
   scans), medium for page numbers.
+- **S320 additions (Cassell 1911, light print 48, read 2026-12-21 as the OCR text of `cu31924030707867`,
+  which ends at about p.145 ("Copying"); page images not seen; OCR spelling garbled, quotes as
+  printed with obvious OCR slips corrected).** Anastigmat, p.30: "A lens free from the defect known as
+  astigmatism"; Aplanat, p.35: "now usually applied to lenses of the rapid rectilinear type";
+  Architectural Photography, p.38: "Wide-angle lenses, or those that include a large expanse of view,
+  become a necessity in most architectural work" and "An anastigmat possesses so many advantages that
+  no other type of lens should be employed"; Astigmatism, p.44: "usually found in portrait and
+  rectilinear lenses", "more noticeable towards the edges of the field, the centre being quite free
+  from it", "may be minimised by the employment of a small aperture, but cannot be entirely removed";
+  Central Spot, p.97: cross-reference "See 'Flare'" (the Flare entry is past the end of the OCR file,
+  not read); Circle of Illumination, p.108: "A lens having a relatively large circle of illumination as
+  compared with its focal length is known as a wide-angle lens"; Backings, p.51 (prevent "reflections
+  which cause halation"); "Compensator" Negatives, p.136 (halation without backing, "particularly
+  interiors"); Control in Printing, pp.140-141 (a bright window in an interior held back in printing;
+  "The effects of slight halation may be entirely removed in this manner"). Not found in this OCR file
+  (past its end): Flare, Halation, Irradiation, Interiors, Factories, Rectilinear, Wide-angle. Used for:
+  photo1914.params.json vignette (lens type, wide-angle), lensFlare (lens types: 4 air-glass surfaces),
+  evaluatedNotApplied.fieldSoftness. The numbers themselves are physics, not Cassell: the cos^4 law of a
+  rectilinear lens's image-plane illumination and the Fresnel reflectance ((n - 1) / (n + 1))^2 of an
+  uncoated glass surface (0.043 at n 1.52); both standard optics, no ledger source of their own.
+  Confidence: high (wording), medium (that these lens types were the Ford photographer's: not recorded).
 - **S107 addition (medium of the R001 image, historian r14, 2026-12-13).** The NARA image is a
   continuous-tone print in series 306-PSE (USIA). When and from what negative this print was made
   is not recorded in anything read; the catalogue page returned no content to an automated fetch.
