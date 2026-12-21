@@ -2853,3 +2853,22 @@ rendering. Old values kept as `*withdrawn52` fields beside the new ones.
   S381, dark at half, roughness centred on 0.5, tarnish colour the recipe default; painted-pipe bareChips 0.01 -> 0
   (recipe default), oilRuns 0.5 re-based as the D223 middle; shop pipe columns to light paint (mat.env.steel_roof_light)
   from the unmatched views S147 p.11 and S001 p.419 lower (re-rules D076 K1; dark lower band not modelled).
+
+## Flagged by machinery pass mach-farfield (2026-12-21; D217 ruling 6, D223): plate-derived values to be re-sourced
+
+No new source ids. These values rest on a matched check-4 photograph for an amount, which D217 ruling 6 does not
+allow. They are flagged here and in their own `src`. They are **not changed yet**, because changing them would stale
+the bake: the dressing instances and background placements are in the layout digest (`world/src/lit/layoutDigest.ts`).
+
+- **`world/layout/dressing_se.json` rules.densePulleys.perSegment [2, 4]** (with `slots`), source S107 (R001, NARA
+  1633486). The flag is recorded here only: the dressing file is a bake input byte for byte (the line
+  probes hash it raw: `world/test/lineProbes.test.ts`), so even a text-only `src` change would stale it. From R001: the presence and kind (small spoked pulleys with belt drops on the shaft rows north of the
+  magneto line) are G and stay. The count per 20-ft segment was read off the R001 background, so it is A.
+  Re-source the count from an unmatched plate before the next dressing re-bake:
+  - S001 pp.405-406 and 422-423, plates R039 and R040 (the machine shops' overhead belts);
+  - or S107's text.
+  Otherwise mark the value as an estimate with a non-photographic reason (one belt per machine drive in the
+  department).
+- **`mach.bg.pipe_lattice`** (background group r004_pipes): the number of runs and levels in the asset was counted
+  on R004 (audit B4 of `docs/qa/audit_matched_photo_citations.md`; `docs/research/bg_single_photo_audit.md`). Fix it
+  at the next environment touch.
