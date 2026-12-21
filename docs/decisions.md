@@ -9497,3 +9497,33 @@ The heaviest A items:
    - D017 r2 and D153 r1 are reaffirmed, and the current values contradict them.
    - postureRule.h27 is re-sourced or cut back (D217 r6).
    - The column paint conflict (D076 K1) is re-ruled from the unmatched view.
+
+## D224: light-cleanse50 accepted for testing; measured blacks beat the 1:25 rule; the remaining items get a second pass (2026-12-21)
+
+**Branch.** light-cleanse50 (25ec299b) is built on light-print48 and light-depth49. Every heavy class-A item is now plate-free. Nothing was measured on the 8 matched photos; the unmatched copies used were S001 leaves 136, 145, 214, 444 and 308, and R023.
+- Print points, blur and haze structure are changed on the branch.
+- Bake-side items are queued as patches:
+  - plank meanY 0.0594 → 0.100;
+  - canvas 0.29;
+  - grime;
+  - edge wear;
+  - parts-heap tint;
+  - AO distance 1.0 m.
+- The fit files and tools are archived in `archive/plate_fits/`.
+
+**Ruling 1 (the agent departed from the brief).** paperBlack comes from black points measured on unmatched copies (0.055 halftone, 0.012 print), not from the 1:25 print range. The scans do not reproduce reflectance faithfully, so the rule gives values the copies contradict. Both values are recorded. Accepted. A measurement on unmatched evidence beats a rule that the same evidence refutes.
+
+**Ruling 2 (weak bases).** Several grime values sit at "the middle of the parameter's own 0–1 scale". That is the D223 fallback and a weak basis. They are accepted for now and listed for a sources pass.
+
+**Ruling 3 (still to cleanse).** These items get a second pass after the blind test:
+- aisle position, wear and oil;
+- brass;
+- haze g and colour;
+- painted-pipe chips;
+- floor stain and strands;
+- printTone rgb;
+- column paint (re-rule D076 K1 from the unmatched view).
+
+The `plant.json` tarpaulin tone words go to the environment builder with the next layout re-bake.
+
+**Test plan.** One GPU turn renders main, light-print48 (plates already exist), light-depth49 and light-cleanse50 for the 8 views. That gives a stepwise blind comparison with the D222 method. The patches ride the combined night re-bake with env-beltdrops (D212) and the depth49 whitewash. After the re-bake, the flatten term and floor albedo are re-measured.
