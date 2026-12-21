@@ -1,0 +1,12 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./lit/bakeCheck" without a file extension (world/src/bgLate.ts:11:32). Add the file extension
+  - import "../instances" without a file extension (world/src/lit/layoutDigest.ts:30:70). Add the file extension
+  - import "../dressing" without a file extension (world/src/lit/layoutDigest.ts:31:52). Add the file extension
+  - import "../lampVariation" without a file extension (world/src/lit/layoutDigest.ts:32:53). Add the file extension
+  - import "./frame" without a file extension (world/src/instances.ts:13:43). Add the file extension
+  - import "./instances" without a file extension (world/src/lampVariation.ts:17:69). Add the file extension
+  - import "./frame" without a file extension (world/src/dressing.ts:13:30). Add the file extension
+  - import "./layout" without a file extension (world/src/instances.ts:14:44). Add the file extension
+  - import "./instances" without a file extension (world/src/dressing.ts:14:85). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+  ➜  Local:   http://127.0.0.1:5712/
