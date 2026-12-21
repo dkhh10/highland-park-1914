@@ -71,7 +71,18 @@ describe("background and dressing stand-ins", () => {
     // prop.bench.work and prop.bg.can_parts: lod0 and lod1 use one two-primitive glTF mesh (legitimate
     // glTF; the env pass's dado-UV2 re-export, 4a3d2060). GLTFLoader names the primitives once and
     // clones the mesh per node, so both levels carry the same piece names and share geometry.
-    for (const id of ["prop.bench.work", "prop.bg.can_parts"]) {
+    // The assets are found, not named: those the layers place whose glTF has one mesh on more than one node (the
+    // r003 benches, prop.bench.work, leave the layers once the queued D230 r4 audit patch is applied).
+    const shared = standInIds().filter((id) => {
+      const buf = readFileSync(resolve(REPO, MANIFEST_BY_ID[id].file));
+      const json = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString("utf8")) as { nodes?: { mesh?: number }[]; meshes?: { primitives: unknown[] }[] };
+      // a mesh of more than one primitive on more than one node (GLTFLoader names a one-primitive mesh after its node)
+      const meshes = (json.nodes ?? []).map((n) => n.mesh).filter((m): m is number => m !== undefined && (json.meshes?.[m]?.primitives.length ?? 0) > 1);
+      return new Set(meshes).size < meshes.length;
+    });
+    console.log(`shared-mesh assets: ${shared.join(", ")}`);
+    expect(shared.length).toBeGreaterThan(0);
+    for (const id of shared) {
       const real = await loadReal(id);
       const s = standInAsset(id)!;
       const sharing = (a: { lods: { geometry: THREE.BufferGeometry }[][] }) => a.lods[1].map((p, i) => p.geometry === a.lods[0][i]?.geometry);
