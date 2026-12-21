@@ -9369,3 +9369,17 @@ this (K1–K3).
    and densities are checked against unmatched S001 photographs and text. Anything that rests
    only on a matched photo is cut back or re-sourced. The light-print48 agent did not look at any
    reference photo, so this check does not apply to it.
+
+## D218: scanned materials win no rubric points; floor kept, cast iron and the scuff repeat go back; slice 3 sim merged (2026-12-21)
+
+**mat-scanned.** In the blind X/Y comparison (D215 ruling 3), the branch scored **1.99** and main **1.97**: +0.02, inside the ±0.2 margin.
+- The branch's one clear gain is the near floor at R001: matte, jointed and worn boards replace glossy CG streaks.
+- It introduced two defects: cast iron prints as granite (R111, R112), and the floor scuffs repeat as rectangles.
+- Ruling: these are correctness gains at close range (colour mode, walking), not a check-4 lever. The branch merges once both defects are fixed and its 8 D137 pairs are re-reviewed, with no second blind round. The rubric claim is dropped.
+- Lesson, with D215: surface detail is lost in the print at matched-camera distance. Check-4 effort stays on people, clutter and far-field darkness.
+
+**sim-slice3.** Merged after the lead's check:ui (13/13, 0 console errors).
+- typecheck clean; vitest 1184 passed, 3 skipped.
+- checks 1, 3 and 7 unchanged (82.4, 99.7, 100); leakage 0.
+- tour:hash unchanged; bake inputs 91/91.
+- Slice-3 targets are not yet in the scorer. Their scope is a scorer change, reserved for Dennis.
