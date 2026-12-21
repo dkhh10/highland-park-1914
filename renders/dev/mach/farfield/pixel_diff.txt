@@ -1,0 +1,8 @@
+R001_A 1600x1154: >2 levels 0.04 %, >8 levels 0.01 %, max 72
+R002_B 1600x1978: >2 levels 2.37 %, >8 levels 0.64 %, max 34
+R003_B 1600x856: >2 levels 3.78 %, >8 levels 2.47 %, max 97
+R004_B 1600x845: >2 levels 0.74 %, >8 levels 0.44 %, max 99
+R108_A 1600x1270: >2 levels 0.02 %, >8 levels 0.00 %, max 15
+R110_B 1600x1057: >2 levels 0.95 %, >8 levels 0.39 %, max 55
+R111_B 1600x1104: >2 levels 0.03 %, >8 levels 0.00 %, max 10
+R112_B 1600x1074: >2 levels 0.00 %, >8 levels 0.00 %, max 7
