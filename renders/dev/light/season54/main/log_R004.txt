@@ -1,0 +1,3 @@
+npm notice run highland-park-1914@0.1.0 render
+npm notice run tsx scorer/ui/render.ts --skip-build --camera R004 --state B --t 1800 --seed 1 --width 1600 --mode photo1914 --tier high --out /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-ae198a114b441af2a/renders/dev/light/season54/main/
+/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-ae198a114b441af2a/renders/dev/light/season54/main/R004_B_t1800_photo1914.png  (1600x845, sim t = 1800000 ms, hash f28918d7f25d02ad)

@@ -1,0 +1,1630 @@
+{
+  "schema": "hp-check-photo/2",
+  "setup": "field test after world.loadStage === complete (no load-time warm-up frames)",
+  "measuredAt": "2026-12-21T19:37:07.980Z",
+  "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
+  "backend": "webgpu",
+  "tolerance": 0.012,
+  "params": "world/src/photo1914.params.json",
+  "reference": "world/src/lighting/photo1914ref.ts",
+  "pass": false,
+  "curvePass": true,
+  "results": [
+    {
+      "colour": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "block": "centre",
+      "got": [
+        0.2192,
+        0.2192,
+        0.2192
+      ],
+      "want": [
+        0.2209,
+        0.2209,
+        0.2209
+      ],
+      "maxErr": 0.0018,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "block": "corner",
+      "got": [
+        0.2193,
+        0.2193,
+        0.2193
+      ],
+      "want": [
+        0.2209,
+        0.2209,
+        0.2209
+      ],
+      "maxErr": 0.0016,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "block": "centre",
+      "got": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "want": [
+        0.3021,
+        0.3021,
+        0.3021
+      ],
+      "maxErr": 0.0021,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "block": "corner",
+      "got": [
+        0.2458,
+        0.2458,
+        0.2458
+      ],
+      "want": [
+        0.2475,
+        0.2475,
+        0.2475
+      ],
+      "maxErr": 0.0017,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "block": "centre",
+      "got": [
+        0.4185,
+        0.4185,
+        0.4185
+      ],
+      "want": [
+        0.4207,
+        0.4207,
+        0.4207
+      ],
+      "maxErr": 0.0023,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "block": "corner",
+      "got": [
+        0.3349,
+        0.3349,
+        0.3349
+      ],
+      "want": [
+        0.3367,
+        0.3367,
+        0.3367
+      ],
+      "maxErr": 0.0019,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.18,
+        0.18,
+        0.18
+      ],
+      "block": "centre",
+      "got": [
+        0.488,
+        0.488,
+        0.488
+      ],
+      "want": [
+        0.4904,
+        0.4904,
+        0.4904
+      ],
+      "maxErr": 0.0023,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.18,
+        0.18,
+        0.18
+      ],
+      "block": "corner",
+      "got": [
+        0.3909,
+        0.3909,
+        0.3909
+      ],
+      "want": [
+        0.3929,
+        0.3929,
+        0.3929
+      ],
+      "maxErr": 0.002,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "block": "centre",
+      "got": [
+        0.5894,
+        0.5894,
+        0.5894
+      ],
+      "want": [
+        0.5917,
+        0.5917,
+        0.5917
+      ],
+      "maxErr": 0.0023,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "block": "corner",
+      "got": [
+        0.4749,
+        0.4749,
+        0.4749
+      ],
+      "want": [
+        0.4769,
+        0.4769,
+        0.4769
+      ],
+      "maxErr": 0.002,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.6,
+        0.1,
+        0.05
+      ],
+      "block": "centre",
+      "got": [
+        0.3027,
+        0.3027,
+        0.3027
+      ],
+      "want": [
+        0.3048,
+        0.3048,
+        0.3048
+      ],
+      "maxErr": 0.0021,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.6,
+        0.1,
+        0.05
+      ],
+      "block": "corner",
+      "got": [
+        0.2476,
+        0.2476,
+        0.2476
+      ],
+      "want": [
+        0.2493,
+        0.2493,
+        0.2493
+      ],
+      "maxErr": 0.0017,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.05,
+        0.4,
+        0.05
+      ],
+      "block": "centre",
+      "got": [
+        0.3179,
+        0.3179,
+        0.3179
+      ],
+      "want": [
+        0.32,
+        0.32,
+        0.32
+      ],
+      "maxErr": 0.0021,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.05,
+        0.4,
+        0.05
+      ],
+      "block": "corner",
+      "got": [
+        0.2582,
+        0.2582,
+        0.2582
+      ],
+      "want": [
+        0.26,
+        0.26,
+        0.26
+      ],
+      "maxErr": 0.0018,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.05,
+        0.1,
+        0.5
+      ],
+      "block": "centre",
+      "got": [
+        0.7005,
+        0.7005,
+        0.7005
+      ],
+      "want": [
+        0.7026,
+        0.7026,
+        0.7026
+      ],
+      "maxErr": 0.0022,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.05,
+        0.1,
+        0.5
+      ],
+      "block": "corner",
+      "got": [
+        0.57,
+        0.57,
+        0.57
+      ],
+      "want": [
+        0.572,
+        0.572,
+        0.572
+      ],
+      "maxErr": 0.002,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "block": "centre",
+      "got": [
+        0.8187,
+        0.8187,
+        0.8187
+      ],
+      "want": [
+        0.8206,
+        0.8206,
+        0.8206
+      ],
+      "maxErr": 0.0019,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "block": "corner",
+      "got": [
+        0.6781,
+        0.6781,
+        0.6781
+      ],
+      "want": [
+        0.6802,
+        0.6802,
+        0.6802
+      ],
+      "maxErr": 0.0021,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        1.5,
+        1.4,
+        1.3
+      ],
+      "block": "centre",
+      "got": [
+        0.9044,
+        0.9044,
+        0.9044
+      ],
+      "want": [
+        0.906,
+        0.906,
+        0.906
+      ],
+      "maxErr": 0.0016,
+      "pass": true,
+      "loadStage": "complete"
+    },
+    {
+      "colour": [
+        1.5,
+        1.4,
+        1.3
+      ],
+      "block": "corner",
+      "got": [
+        0.7967,
+        0.7967,
+        0.7967
+      ],
+      "want": [
+        0.7984,
+        0.7984,
+        0.7984
+      ],
+      "maxErr": 0.0018,
+      "pass": true,
+      "loadStage": "complete"
+    }
+  ],
+  "fixedPoints": {
+    "tolerance": 0.2,
+    "repeats": 3,
+    "repeatTolerance": 0.03,
+    "measure": "luminance of the inverted colour mapping, mean over a 9 x 9 block, divided by the image's near-field median; ratio runtime / Blender, median of 3 independent page loads; a point passes when visible, unclipped in both pictures, within the tolerance and stable (max/min of the repeats - 1 <= 0.03); a hidden point or one without a ratio fails; a camera whose file hash differs from the one recorded with its points is a stale reference and fails",
+    "staleCameras": [
+      "R108"
+    ],
+    "emptyCameras": [],
+    "pass": false,
+    "cameras": {
+      "R001": {
+        "stale": null,
+        "baked": [
+          {
+            "id": "floor_near",
+            "surface": "floor in front of the camera, 5.15 m (mat.env.wood_plank)",
+            "screen": [
+              0.5,
+              0.7296
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 1.6484,
+            "blender": 1.6774,
+            "ratio": 0.983,
+            "ratios": [
+              0.983,
+              0.983,
+              0.983
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_line",
+            "surface": "floor under the line axis, 9.84 m (mat.env.wood_plank)",
+            "screen": [
+              0.9356,
+              0.5201
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 0.5883,
+            "blender": 0.5823,
+            "ratio": 1.01,
+            "ratios": [
+              1.01,
+              1.01,
+              1.01
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "whitewash",
+            "surface": "whitewashed band of a column, 6.07 m (mat.env.paint_white)",
+            "screen": [
+              0.0139,
+              0.0282
+            ],
+            "visible": true,
+            "material": "mat.env.paint_white",
+            "runtime": 0.6321,
+            "blender": 0.6209,
+            "ratio": 1.018,
+            "ratios": [
+              1.018,
+              1.018,
+              1.018
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_far",
+            "surface": "far floor, 15.57 m (mat.env.wood_plank)",
+            "screen": [
+              0.8607,
+              0.4251
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 1.3734,
+            "blender": 1.3633,
+            "ratio": 1.007,
+            "ratios": [
+              1.007,
+              1.007,
+              1.007
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          }
+        ],
+        "full": [
+          {
+            "id": "floor_near",
+            "surface": "floor in front of the camera, 5.15 m (mat.env.wood_plank)",
+            "screen": [
+              0.5,
+              0.7296
+            ],
+            "visible": false,
+            "material": "mat.pipe_painted",
+            "runtime": 1.5852,
+            "blender": 3.6107,
+            "ratio": 0.439,
+            "ratios": [
+              0.439,
+              0.439,
+              0.439
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0,
+            "pass": false
+          },
+          {
+            "id": "floor_line",
+            "surface": "floor under the line axis, 9.84 m (mat.env.wood_plank)",
+            "screen": [
+              0.9356,
+              0.5201
+            ],
+            "visible": false,
+            "material": "mat.sheet_steel",
+            "runtime": 2.0648,
+            "blender": 1.0055,
+            "ratio": 2.053,
+            "ratios": [
+              2.053,
+              2.053,
+              2.053
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0,
+            "pass": false
+          },
+          {
+            "id": "whitewash",
+            "surface": "whitewashed band of a column, 6.07 m (mat.env.paint_white)",
+            "screen": [
+              0.0139,
+              0.0282
+            ],
+            "visible": true,
+            "material": "mat.env.paint_white",
+            "runtime": 0.9883,
+            "blender": 0.9896,
+            "ratio": 0.999,
+            "ratios": [
+              0.999,
+              0.999,
+              0.999
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_far",
+            "surface": "far floor, 15.57 m (mat.env.wood_plank)",
+            "screen": [
+              0.8607,
+              0.4251
+            ],
+            "visible": false,
+            "material": "",
+            "runtime": 4.4985,
+            "blender": 5.569,
+            "ratio": 0.808,
+            "ratios": [
+              0.808,
+              0.808,
+              0.808
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0,
+            "pass": false
+          }
+        ],
+        "exposure": {
+          "baked": [
+            96.299,
+            96.299,
+            96.299
+          ],
+          "full": [
+            96.299,
+            96.299,
+            96.299
+          ]
+        },
+        "decode": [
+          {
+            "id": "floor_near",
+            "runtimeL": 0.008089,
+            "lightmapL": 0.008091,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "floor_line",
+            "runtimeL": 0.008652,
+            "lightmapL": 0.008563,
+            "ratio": 1.01,
+            "ratios": [
+              1.01,
+              1.01,
+              1.01
+            ]
+          },
+          {
+            "id": "whitewash",
+            "runtimeL": 0.001312,
+            "lightmapL": 0.001315,
+            "ratio": 0.998,
+            "ratios": [
+              0.998,
+              0.998,
+              0.998
+            ]
+          },
+          {
+            "id": "floor_far",
+            "runtimeL": 0.007509,
+            "lightmapL": 0.007509,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "R003": {
+        "stale": null,
+        "baked": [
+          {
+            "id": "floor_near",
+            "surface": "floor in front of the camera, 4.42 m (mat.env.wood_plank)",
+            "screen": [
+              0.2711,
+              0.9085
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 1.4083,
+            "blender": 1.4748,
+            "ratio": 0.955,
+            "ratios": [
+              0.955,
+              0.955,
+              0.955
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_line",
+            "surface": "floor under the line axis, 5.62 m (mat.env.wood_plank)",
+            "screen": [
+              0.2266,
+              0.7599
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 0.5882,
+            "blender": 0.5955,
+            "ratio": 0.988,
+            "ratios": [
+              0.988,
+              0.988,
+              0.988
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "column_near",
+            "surface": "near column shaft, 8.61 m (mat.env.steel_dark)",
+            "screen": [
+              0.3269,
+              0.2183
+            ],
+            "visible": true,
+            "material": "mat.env.steel_roof_light",
+            "runtime": 1.0639,
+            "blender": 1.0485,
+            "ratio": 1.015,
+            "ratios": [
+              1.015,
+              1.015,
+              1.015
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "whitewash",
+            "surface": "whitewashed band of a column, 8.61 m (mat.env.paint_white)",
+            "screen": [
+              0.3258,
+              0.1419
+            ],
+            "visible": true,
+            "material": "mat.env.paint_white",
+            "runtime": 2.9692,
+            "blender": 2.9226,
+            "ratio": 1.016,
+            "ratios": [
+              1.016,
+              1.016,
+              1.016
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "tarp_near",
+            "surface": "hung tarpaulin, 8.91 m (mat.env.canvas)",
+            "screen": [
+              0.4008,
+              0.0925
+            ],
+            "visible": true,
+            "material": "mat.env.canvas",
+            "runtime": 1.4227,
+            "blender": 1.4006,
+            "ratio": 1.016,
+            "ratios": [
+              1.016,
+              1.016,
+              1.016
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "tarp_mid",
+            "surface": "hung tarpaulin, 9.69 m (mat.env.canvas)",
+            "screen": [
+              0.2804,
+              0.1404
+            ],
+            "visible": true,
+            "material": "mat.env.canvas",
+            "runtime": 1.446,
+            "blender": 1.4364,
+            "ratio": 1.007,
+            "ratios": [
+              1.007,
+              1.007,
+              1.007
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "tarp_far",
+            "surface": "hung tarpaulin, 10.34 m (mat.env.canvas)",
+            "screen": [
+              0.2063,
+              0.0678
+            ],
+            "visible": true,
+            "material": "mat.env.canvas",
+            "runtime": 1.3844,
+            "blender": 1.3779,
+            "ratio": 1.005,
+            "ratios": [
+              1.005,
+              1.005,
+              1.005
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_far",
+            "surface": "far floor, 17.69 m (mat.env.wood_plank)",
+            "screen": [
+              0.6095,
+              0.386
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 1.7218,
+            "blender": 1.7275,
+            "ratio": 0.997,
+            "ratios": [
+              0.997,
+              0.997,
+              0.997
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0.778,
+            "pass": true
+          }
+        ],
+        "full": [
+          {
+            "id": "floor_near",
+            "surface": "floor in front of the camera, 4.42 m (mat.env.wood_plank)",
+            "screen": [
+              0.2711,
+              0.9085
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 2.2118,
+            "blender": 1.0726,
+            "ratio": 2.062,
+            "ratios": [
+              2.062,
+              2.062,
+              2.062
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": false
+          },
+          {
+            "id": "floor_line",
+            "surface": "floor under the line axis, 5.62 m (mat.env.wood_plank)",
+            "screen": [
+              0.2266,
+              0.7599
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 0.7167,
+            "blender": 0.6848,
+            "ratio": 1.047,
+            "ratios": [
+              1.047,
+              1.047,
+              1.047
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "column_near",
+            "surface": "near column shaft, 8.61 m (mat.env.steel_dark)",
+            "screen": [
+              0.3269,
+              0.2183
+            ],
+            "visible": true,
+            "material": "mat.env.steel_dark",
+            "runtime": 1.6879,
+            "blender": 1.3677,
+            "ratio": 1.234,
+            "ratios": [
+              1.234,
+              1.234,
+              1.234
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0.556,
+            "pass": false
+          },
+          {
+            "id": "whitewash",
+            "surface": "whitewashed band of a column, 8.61 m (mat.env.paint_white)",
+            "screen": [
+              0.3258,
+              0.1419
+            ],
+            "visible": true,
+            "material": "mat.env.paint_white",
+            "runtime": 3.2786,
+            "blender": 3.6766,
+            "ratio": 0.892,
+            "ratios": [
+              0.892,
+              0.892,
+              0.892
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "tarp_near",
+            "surface": "hung tarpaulin, 8.91 m (mat.env.canvas)",
+            "screen": [
+              0.4008,
+              0.0925
+            ],
+            "visible": true,
+            "material": "mat.env.canvas",
+            "runtime": 3.0661,
+            "blender": 1.2436,
+            "ratio": 2.466,
+            "ratios": [
+              2.466,
+              2.466,
+              2.466
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": false
+          },
+          {
+            "id": "tarp_mid",
+            "surface": "hung tarpaulin, 9.69 m (mat.env.canvas)",
+            "screen": [
+              0.2804,
+              0.1404
+            ],
+            "visible": true,
+            "material": "mat.env.canvas",
+            "runtime": 2.7454,
+            "blender": 1.2036,
+            "ratio": 2.281,
+            "ratios": [
+              2.281,
+              2.281,
+              2.281
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": false
+          },
+          {
+            "id": "tarp_far",
+            "surface": "hung tarpaulin, 10.34 m (mat.env.canvas)",
+            "screen": [
+              0.2063,
+              0.0678
+            ],
+            "visible": true,
+            "material": "mat.env.canvas",
+            "runtime": 1.7654,
+            "blender": 0.922,
+            "ratio": 1.915,
+            "ratios": [
+              1.915,
+              1.915,
+              1.915
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": false
+          },
+          {
+            "id": "floor_far",
+            "surface": "far floor, 17.69 m (mat.env.wood_plank)",
+            "screen": [
+              0.6095,
+              0.386
+            ],
+            "visible": false,
+            "material": "",
+            "runtime": 0.1115,
+            "blender": 0.9536,
+            "ratio": 0.117,
+            "ratios": [
+              0.117,
+              0.117,
+              0.117
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0,
+            "pass": false
+          }
+        ],
+        "exposure": {
+          "baked": [
+            94.739,
+            94.739,
+            94.739
+          ],
+          "full": [
+            94.739,
+            94.739,
+            94.739
+          ]
+        },
+        "decode": [
+          {
+            "id": "floor_near",
+            "runtimeL": 0.009088,
+            "lightmapL": 0.00909,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "floor_line",
+            "runtimeL": 0.008089,
+            "lightmapL": 0.008091,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "column_near",
+            "runtimeL": 0.004398,
+            "lightmapL": 0.004519,
+            "ratio": 0.973,
+            "ratios": [
+              0.973,
+              0.973,
+              0.973
+            ]
+          },
+          {
+            "id": "whitewash",
+            "runtimeL": 0.007761,
+            "lightmapL": 0.007753,
+            "ratio": 1.001,
+            "ratios": [
+              1.001,
+              1.001,
+              1.001
+            ]
+          },
+          {
+            "id": "tarp_near",
+            "runtimeL": 0.002843,
+            "lightmapL": 0.002845,
+            "ratio": 0.999,
+            "ratios": [
+              0.999,
+              0.999,
+              0.999
+            ]
+          },
+          {
+            "id": "tarp_mid",
+            "runtimeL": 0.002706,
+            "lightmapL": 0.002636,
+            "ratio": 1.027,
+            "ratios": [
+              1.027,
+              1.027,
+              1.027
+            ]
+          },
+          {
+            "id": "tarp_far",
+            "runtimeL": 0.002907,
+            "lightmapL": 0.002906,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "floor_far",
+            "runtimeL": 0.009326,
+            "lightmapL": 0.009268,
+            "ratio": 1.006,
+            "ratios": [
+              1.006,
+              1.006,
+              1.006
+            ]
+          }
+        ]
+      },
+      "R004": {
+        "stale": null,
+        "baked": [
+          {
+            "id": "floor_near",
+            "surface": "floor in front of the camera, 7.25 m (mat.env.wood_plank)",
+            "screen": [
+              0.6365,
+              0.8646
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 0.6053,
+            "blender": 0.6932,
+            "ratio": 0.873,
+            "ratios": [
+              0.873,
+              0.873,
+              0.873
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_line",
+            "surface": "floor under the line axis, 8.87 m (mat.env.wood_plank)",
+            "screen": [
+              0.5334,
+              0.7842
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 0.5933,
+            "blender": 0.5932,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "column_near",
+            "surface": "near column shaft, 8.68 m (mat.env.steel_dark)",
+            "screen": [
+              0.8992,
+              0.4965
+            ],
+            "visible": true,
+            "material": "mat.env.steel_roof_light",
+            "runtime": 1.1789,
+            "blender": 1.1613,
+            "ratio": 1.015,
+            "ratios": [
+              1.015,
+              1.015,
+              1.015
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "whitewash",
+            "surface": "whitewashed band of a column, 8.68 m (mat.env.paint_white)",
+            "screen": [
+              0.8998,
+              0.3715
+            ],
+            "visible": true,
+            "material": "mat.env.paint_white",
+            "runtime": 2.4469,
+            "blender": 2.4578,
+            "ratio": 0.996,
+            "ratios": [
+              0.996,
+              0.996,
+              0.996
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_far",
+            "surface": "far floor, 20.09 m (mat.env.wood_plank)",
+            "screen": [
+              0.4521,
+              0.5986
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 1.8326,
+            "blender": 1.74,
+            "ratio": 1.053,
+            "ratios": [
+              1.053,
+              1.053,
+              1.053
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0.667,
+            "pass": true
+          }
+        ],
+        "full": [
+          {
+            "id": "floor_near",
+            "surface": "floor in front of the camera, 7.25 m (mat.env.wood_plank)",
+            "screen": [
+              0.6365,
+              0.8646
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 0.6129,
+            "blender": 0.4141,
+            "ratio": 1.48,
+            "ratios": [
+              1.48,
+              1.48,
+              1.48
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": false
+          },
+          {
+            "id": "floor_line",
+            "surface": "floor under the line axis, 8.87 m (mat.env.wood_plank)",
+            "screen": [
+              0.5334,
+              0.7842
+            ],
+            "visible": false,
+            "material": "mat.cast_iron_painted",
+            "runtime": 1.0349,
+            "blender": 1.0088,
+            "ratio": 1.026,
+            "ratios": [
+              1.026,
+              1.026,
+              1.026
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0,
+            "pass": false
+          },
+          {
+            "id": "column_near",
+            "surface": "near column shaft, 8.68 m (mat.env.steel_dark)",
+            "screen": [
+              0.8992,
+              0.4965
+            ],
+            "visible": true,
+            "material": "mat.env.steel_roof_light",
+            "runtime": 2.0106,
+            "blender": 1.0086,
+            "ratio": 1.993,
+            "ratios": [
+              1.993,
+              1.993,
+              1.993
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": false
+          },
+          {
+            "id": "whitewash",
+            "surface": "whitewashed band of a column, 8.68 m (mat.env.paint_white)",
+            "screen": [
+              0.8998,
+              0.3715
+            ],
+            "visible": true,
+            "material": "mat.env.paint_white",
+            "runtime": 3.2406,
+            "blender": 3.8873,
+            "ratio": 0.834,
+            "ratios": [
+              0.834,
+              0.834,
+              0.834
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 1,
+            "pass": true
+          },
+          {
+            "id": "floor_far",
+            "surface": "far floor, 20.09 m (mat.env.wood_plank)",
+            "screen": [
+              0.4521,
+              0.5986
+            ],
+            "visible": true,
+            "material": "mat.env.wood_plank",
+            "runtime": 2.4137,
+            "blender": 1.8507,
+            "ratio": 1.304,
+            "ratios": [
+              1.304,
+              1.304,
+              1.304
+            ],
+            "spread": 0,
+            "stable": true,
+            "clipped": false,
+            "clipFrac": {
+              "runtime": 0,
+              "blender": 0
+            },
+            "cover": 0.667,
+            "pass": false
+          }
+        ],
+        "exposure": {
+          "baked": [
+            118.759,
+            118.759,
+            118.759
+          ],
+          "full": [
+            118.759,
+            118.759,
+            118.759
+          ]
+        },
+        "decode": [
+          {
+            "id": "floor_near",
+            "runtimeL": 0.006052,
+            "lightmapL": 0.006035,
+            "ratio": 1.003,
+            "ratios": [
+              1.003,
+              1.003,
+              1.003
+            ]
+          },
+          {
+            "id": "floor_line",
+            "runtimeL": 0.007787,
+            "lightmapL": 0.007788,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "column_near",
+            "runtimeL": 0.005113,
+            "lightmapL": 0.005118,
+            "ratio": 0.999,
+            "ratios": [
+              0.999,
+              0.999,
+              0.999
+            ]
+          },
+          {
+            "id": "whitewash",
+            "runtimeL": 0.005753,
+            "lightmapL": 0.005775,
+            "ratio": 0.996,
+            "ratios": [
+              0.996,
+              0.996,
+              0.996
+            ]
+          },
+          {
+            "id": "floor_far",
+            "runtimeL": 0.008089,
+            "lightmapL": 0.008091,
+            "ratio": 1,
+            "ratios": [
+              1,
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "R108": {
+        "stale": {
+          "stale": true,
+          "recorded": "18e2228df0356131351b4fedb08928b1d7797ec1534db1a52edb07ebe6539b9e",
+          "current": "40aaf32bd6569b26ed8538ec09904209c16e9117f9d71e3852eeb6535569500e",
+          "message": "stale reference: R108: camera file hash 40aaf32bd656 differs from 18e2228df035 recorded when the points were picked; the fixed points and the Blender reference (renders/dev/light/R108_baked_color.png) belong to an older view. Re-pick the points for the current camera and update cameraSha256 in scorer/ui/fixed_points.json"
+        },
+        "baked": [],
+        "full": [],
+        "exposure": {
+          "baked": [],
+          "full": []
+        },
+        "decode": []
+      }
+    }
+  }
+}
