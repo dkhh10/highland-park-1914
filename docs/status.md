@@ -2087,12 +2087,12 @@ all GPU, Blender and browser work, one job at a time, in this order:
    overrides this. An independent critic is now scoring the plates blind
    (X/Y; the key is in the lead's scratchpad) into `docs/qa/ceiling_test.md`.
    That score decides renderer vs assets (D208).
-2. **crowd-r37 (holds the LOCK since 00:33):** the worker build (about 36 min, 1 Blender), its checks,
+2. **crowd-r37: merged fd863f42 (01:32).** Posture quota fixes the D205 overshoot; collar strap fixed; cuff penetration NOT fixed (two weight fixes measured worse, reverted); State A 27-in clip has no deep variant. Was: the worker build (about 36 min, 1 Blender), its checks,
    plates and who-check. The posture quota fix is runtime-only. The
    strap, collar and cuff fixes are coded but not built.
-3. **mat-scanned:** branch plates, pairs, check:ui, and the screen share
+3. **mat-scanned:** blind 1.99 vs main 1.97 (D218), no rubric win. Cast-iron granite look and the scuff repeat are being fixed in code; it re-renders its 8 plates for D137, then merges. Was: branch plates, pairs, check:ui, and the screen share
    for W04/06/08.
-4. **sim-slice3:** check:ui, then merge (D213, D214).
+4. **sim-slice3: merged 7e2e63e4** (check:ui 13/13). Worktree removed.
 5. **fe-pathtrace:** dropped by D215 (branch kept, unmerged). Worktree
    removed.
 6. **Night re-bake:** `env-beltdrops` (D212), plus any branch that needs
@@ -2108,6 +2108,24 @@ code-only agents run under the LOCK; neither may use the GPU until the lead name
   and the R110/R112 static-scene parity bug.
 - `light-print48` (lighting-materials): halation, tone curve, lens fall-off, optional
   hand motion blur, and making `setup_cycles` GPU-only by default.
-Both join the GPU queue after sim-slice3. The next crowd round (costume, headwear,
+Both join the GPU queue after sim-slice3. **mach-clutter holds the LOCK since 01:54** (plates, pairs, check:ui, D171 probe). light-print48's code is done
+(c9ec754a, D216 accepts the percentile move). It is waiting for the lock: plates,
+pairs, check:ui and the D171 probe, then the blind X/Y comparison.
+mach-clutter's code is done (aacec5a5, rebased on 7884985c):
+- 332 seeded props in the south-east block, reusing existing meshes, in a separate
+  instanced layer loaded late; no bake needed (91/91).
+- The R110/R112 mismatch is found and fixed: the background layer is drawn from LOD1
+  up, and `prop.bg.sort_shelves` LOD1 fills its shelves with solid blocks. Some assets
+  now use LOD0 (`BG_LOD0_ASSETS`). This touches `world.ts` in its own commit.
+- Side finding worth a later pass: no background asset's LOD0 is ever drawn at
+  runtime, so near views show LOD1. That may be a cheap fidelity gain.
+- It needs: plates and pairs, the D171 probe, check:ui, then the blind X/Y comparison.
+- Grid-breaking that needs a bake (line-lamp pitch offsets, tote stacks exactly
+  3 high) is held for the combined night re-bake. The lead checks first whether the
+  10 ft lamp pitch is sourced.
+- Not yet covered: the chassis rooms.
+- D217 r6 re-sourcing done (4bb12fc0). Every kind and density now comes from
+  unmatched S001 plates and text. Coats, bench-top cans, floor rod heaps and
+  4-high tote stacks are removed. 287 props at seed 1914. The next crowd round (costume, headwear,
 dirt, faces; D215 item 1) starts after crowd-r37 merges. Far-field darkness (item 3)
 waits for the night re-bake window.

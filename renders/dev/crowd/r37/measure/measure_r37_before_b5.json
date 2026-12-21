@@ -1,0 +1,4078 @@
+{
+ "bodies": [
+  "b5"
+ ],
+ "posture": [
+  {
+   "clip": "carry.loop",
+   "maxLean_deg": 5.5,
+   "meanLean_deg": 5.2,
+   "worst": "b5 t=0.88",
+   "maxFaceDown_deg": -4.1,
+   "maxNeckFlex_deg": 12.6,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "maxLean_deg": 24.4,
+   "meanLean_deg": 14.8,
+   "worst": "b5 t=10.87",
+   "maxFaceDown_deg": 23.8,
+   "maxNeckFlex_deg": 16.5,
+   "elbowAtContact_median_deg": 67.7,
+   "elbowAtContact_max_deg": 148.0
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "maxLean_deg": 32.0,
+   "meanLean_deg": 23.7,
+   "worst": "b5 t=4.87",
+   "maxFaceDown_deg": 12.7,
+   "maxNeckFlex_deg": 42.8,
+   "elbowAtContact_median_deg": 92.8,
+   "elbowAtContact_max_deg": 158.5
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "maxLean_deg": 13.5,
+   "meanLean_deg": 11.4,
+   "worst": "b5 t=10.93",
+   "maxFaceDown_deg": 25.2,
+   "maxNeckFlex_deg": 16.0,
+   "elbowAtContact_median_deg": 61.8,
+   "elbowAtContact_max_deg": 136.9
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "maxLean_deg": 24.2,
+   "meanLean_deg": 17.8,
+   "worst": "b5 t=10.80",
+   "maxFaceDown_deg": 14.9,
+   "maxNeckFlex_deg": 31.9,
+   "elbowAtContact_median_deg": 80.7,
+   "elbowAtContact_max_deg": 157.3
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "maxLean_deg": 22.3,
+   "meanLean_deg": 19.0,
+   "worst": "b5 t=4.40",
+   "maxFaceDown_deg": 47.8,
+   "maxNeckFlex_deg": 18.5,
+   "elbowAtContact_median_deg": 103.0,
+   "elbowAtContact_max_deg": 159.3
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "maxLean_deg": 28.7,
+   "meanLean_deg": 22.2,
+   "worst": "b5 t=2.53",
+   "maxFaceDown_deg": 18.5,
+   "maxNeckFlex_deg": 42.2,
+   "elbowAtContact_median_deg": 131.7,
+   "elbowAtContact_max_deg": 163.6
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "maxLean_deg": 22.3,
+   "meanLean_deg": 17.3,
+   "worst": "b5 t=4.40",
+   "maxFaceDown_deg": 47.8,
+   "maxNeckFlex_deg": 21.5,
+   "elbowAtContact_median_deg": 75.3,
+   "elbowAtContact_max_deg": 153.9
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "maxLean_deg": 19.8,
+   "meanLean_deg": 15.1,
+   "worst": "b5 t=0.80",
+   "maxFaceDown_deg": 21.7,
+   "maxNeckFlex_deg": 24.2,
+   "elbowAtContact_median_deg": 104.0,
+   "elbowAtContact_max_deg": 160.0
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "maxLean_deg": 22.4,
+   "meanLean_deg": 22.1,
+   "worst": "b5 t=1.07",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 2.6,
+   "elbowAtContact_median_deg": 73.7,
+   "elbowAtContact_max_deg": 74.9
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "maxLean_deg": 12.4,
+   "meanLean_deg": 12.2,
+   "worst": "b5 t=0.87",
+   "maxFaceDown_deg": 44.5,
+   "maxNeckFlex_deg": 13.7,
+   "elbowAtContact_median_deg": 85.7,
+   "elbowAtContact_max_deg": 89.2
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "maxLean_deg": 21.9,
+   "meanLean_deg": 21.8,
+   "worst": "b5 t=1.87",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 2.6,
+   "elbowAtContact_median_deg": 129.6,
+   "elbowAtContact_max_deg": 137.8
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "maxLean_deg": 19.8,
+   "meanLean_deg": 16.7,
+   "worst": "b5 t=1.60",
+   "maxFaceDown_deg": 46.6,
+   "maxNeckFlex_deg": 13.6,
+   "elbowAtContact_median_deg": 91.6,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "idle.stand",
+   "maxLean_deg": 3.0,
+   "meanLean_deg": 2.3,
+   "worst": "b5 t=3.00",
+   "maxFaceDown_deg": 44.8,
+   "maxNeckFlex_deg": 35.2,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "maxLean_deg": 21.9,
+   "meanLean_deg": 21.8,
+   "worst": "b5 t=3.67",
+   "maxFaceDown_deg": 47.3,
+   "maxNeckFlex_deg": 2.5,
+   "elbowAtContact_median_deg": 133.7,
+   "elbowAtContact_max_deg": 139.8
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "maxLean_deg": 20.5,
+   "meanLean_deg": 20.2,
+   "worst": "b5 t=3.07",
+   "maxFaceDown_deg": 42.1,
+   "maxNeckFlex_deg": 2.2,
+   "elbowAtContact_median_deg": 106.7,
+   "elbowAtContact_max_deg": 133.6
+  },
+  {
+   "clip": "inspect.piston.h35",
+   "maxLean_deg": 20.8,
+   "meanLean_deg": 7.1,
+   "worst": "b5 t=1.47",
+   "maxFaceDown_deg": 46.3,
+   "maxNeckFlex_deg": 51.5,
+   "elbowAtContact_median_deg": 122.0,
+   "elbowAtContact_max_deg": 174.9
+  },
+  {
+   "clip": "inspect.piston.right.h35",
+   "maxLean_deg": 24.5,
+   "meanLean_deg": 7.6,
+   "worst": "b5 t=0.80",
+   "maxFaceDown_deg": 46.3,
+   "maxNeckFlex_deg": 51.4,
+   "elbowAtContact_median_deg": 123.7,
+   "elbowAtContact_max_deg": 172.6
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "maxLean_deg": 14.0,
+   "meanLean_deg": 13.1,
+   "worst": "b5 t=4.33",
+   "maxFaceDown_deg": 50.4,
+   "maxNeckFlex_deg": 20.3,
+   "elbowAtContact_median_deg": 100.0,
+   "elbowAtContact_max_deg": 113.8
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "maxLean_deg": 20.7,
+   "meanLean_deg": 14.9,
+   "worst": "b5 t=3.60",
+   "maxFaceDown_deg": 50.3,
+   "maxNeckFlex_deg": 20.3,
+   "elbowAtContact_median_deg": 92.0,
+   "elbowAtContact_max_deg": 114.3
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "maxLean_deg": 14.0,
+   "meanLean_deg": 11.6,
+   "worst": "b5 t=0.73",
+   "maxFaceDown_deg": 48.5,
+   "maxNeckFlex_deg": 25.8,
+   "elbowAtContact_median_deg": 95.8,
+   "elbowAtContact_max_deg": 113.4
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "maxLean_deg": 20.4,
+   "meanLean_deg": 13.3,
+   "worst": "b5 t=1.47",
+   "maxFaceDown_deg": 48.2,
+   "maxNeckFlex_deg": 25.8,
+   "elbowAtContact_median_deg": 94.3,
+   "elbowAtContact_max_deg": 114.2
+  },
+  {
+   "clip": "place.small_part.h27",
+   "maxLean_deg": 36.7,
+   "meanLean_deg": 28.3,
+   "worst": "b5 t=0.53",
+   "maxFaceDown_deg": 52.0,
+   "maxNeckFlex_deg": 21.9,
+   "elbowAtContact_median_deg": 107.3,
+   "elbowAtContact_max_deg": 143.8
+  },
+  {
+   "clip": "place.small_part.h35",
+   "maxLean_deg": 13.3,
+   "meanLean_deg": 10.6,
+   "worst": "b5 t=4.47",
+   "maxFaceDown_deg": 46.9,
+   "maxNeckFlex_deg": 22.0,
+   "elbowAtContact_median_deg": 99.7,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "maxLean_deg": 21.9,
+   "meanLean_deg": 12.0,
+   "worst": "b5 t=4.80",
+   "maxFaceDown_deg": 46.8,
+   "maxNeckFlex_deg": 25.8,
+   "elbowAtContact_median_deg": 107.8,
+   "elbowAtContact_max_deg": 124.2
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "maxLean_deg": 17.9,
+   "meanLean_deg": 13.0,
+   "worst": "b5 t=0.26",
+   "maxFaceDown_deg": 47.2,
+   "maxNeckFlex_deg": 21.6,
+   "elbowAtContact_median_deg": 104.8,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "push.slide.h27",
+   "maxLean_deg": 22.4,
+   "meanLean_deg": 22.2,
+   "worst": "b5 t=0.00",
+   "maxFaceDown_deg": 42.4,
+   "maxNeckFlex_deg": 2.2,
+   "elbowAtContact_median_deg": 107.1,
+   "elbowAtContact_max_deg": 143.3
+  },
+  {
+   "clip": "push.slide.h35",
+   "maxLean_deg": 18.6,
+   "meanLean_deg": 17.6,
+   "worst": "b5 t=0.00",
+   "maxFaceDown_deg": 46.4,
+   "maxNeckFlex_deg": 10.3,
+   "elbowAtContact_median_deg": 94.5,
+   "elbowAtContact_max_deg": 105.5
+  },
+  {
+   "clip": "wait.h27",
+   "maxLean_deg": 26.6,
+   "meanLean_deg": 25.3,
+   "worst": "b5 t=13.60",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 4.0,
+   "elbowAtContact_median_deg": 139.0,
+   "elbowAtContact_max_deg": 143.5
+  },
+  {
+   "clip": "wait.h35",
+   "maxLean_deg": 17.1,
+   "meanLean_deg": 16.2,
+   "worst": "b5 t=7.00",
+   "maxFaceDown_deg": 47.2,
+   "maxNeckFlex_deg": 15.7,
+   "elbowAtContact_median_deg": 106.0,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "walk.loop",
+   "maxLean_deg": 4.4,
+   "meanLean_deg": 3.5,
+   "worst": "b5 t=0.79",
+   "maxFaceDown_deg": 10.1,
+   "maxNeckFlex_deg": 10.6,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "maxLean_deg": 22.6,
+   "meanLean_deg": 22.1,
+   "worst": "b5 t=1.33",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 2.7,
+   "elbowAtContact_median_deg": 128.4,
+   "elbowAtContact_max_deg": 141.8
+  },
+  {
+   "clip": "work.generic.h35",
+   "maxLean_deg": 12.3,
+   "meanLean_deg": 10.6,
+   "worst": "b5 t=0.80",
+   "maxFaceDown_deg": 38.4,
+   "maxNeckFlex_deg": 10.4,
+   "elbowAtContact_median_deg": 104.3,
+   "elbowAtContact_max_deg": 106.2
+  }
+ ],
+ "penetration": {
+  "total": 3403,
+  "frames": 78,
+  "byPiece": {
+   "hidden jacket": 1632,
+   "hidden apron_long": 1029,
+   "hidden shirt_long": 1356,
+   "hidden waistcoat": 1174,
+   "hidden shirt_rolled": 1014,
+   "hidden overalls": 615,
+   "apron_long/braces": 445,
+   "jacket/trousers": 230,
+   "overalls/shirt_rolled": 340,
+   "apron_long/trousers": 424,
+   "hidden apron_half": 273,
+   "shirt_long": 178,
+   "overalls": 151,
+   "hidden trousers": 264,
+   "apron_long/shirt_rolled": 136,
+   "shirt_rolled": 126,
+   "hidden braces": 125,
+   "apron_long": 206,
+   "jacket": 208,
+   "trousers": 68,
+   "waistcoat": 73,
+   "apron_half/jacket": 99,
+   "apron_long/shirt_long": 101,
+   "waistcoat/shirt_long": 177,
+   "waistcoat/shirt_rolled": 172,
+   "braces/shirt_long": 157,
+   "apron_half": 48,
+   "braces/shirt_rolled": 36,
+   "braces": 22,
+   "apron_half/waistcoat": 6
+  },
+  "rows": [
+   {
+    "clip": "idle.stand",
+    "piece": "hidden jacket",
+    "count": 260,
+    "frames": 6,
+    "worst": 59,
+    "at": "b5 t=2.40"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden apron_long",
+    "count": 214,
+    "frames": 7,
+    "worst": 56,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "hidden jacket",
+    "count": 211,
+    "frames": 8,
+    "worst": 29,
+    "at": "b5 t=0.80"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden shirt_long",
+    "count": 209,
+    "frames": 7,
+    "worst": 50,
+    "at": "b5 t=1.33"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden jacket",
+    "count": 187,
+    "frames": 7,
+    "worst": 51,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden waistcoat",
+    "count": 184,
+    "frames": 10,
+    "worst": 29,
+    "at": "b5 t=2.93"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden jacket",
+    "count": 180,
+    "frames": 10,
+    "worst": 34,
+    "at": "b5 t=7.20"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden apron_long",
+    "count": 178,
+    "frames": 8,
+    "worst": 36,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden shirt_long",
+    "count": 176,
+    "frames": 7,
+    "worst": 56,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden jacket",
+    "count": 174,
+    "frames": 7,
+    "worst": 39,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden jacket",
+    "count": 172,
+    "frames": 8,
+    "worst": 25,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden shirt_long",
+    "count": 164,
+    "frames": 8,
+    "worst": 24,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "hidden apron_long",
+    "count": 163,
+    "frames": 10,
+    "worst": 26,
+    "at": "b5 t=4.80"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "hidden jacket",
+    "count": 160,
+    "frames": 10,
+    "worst": 24,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "hidden shirt_long",
+    "count": 154,
+    "frames": 6,
+    "worst": 46,
+    "at": "b5 t=9.60"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "hidden waistcoat",
+    "count": 153,
+    "frames": 10,
+    "worst": 20,
+    "at": "b5 t=4.47"
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "hidden apron_long",
+    "count": 145,
+    "frames": 8,
+    "worst": 26,
+    "at": "b5 t=0.87"
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "hidden waistcoat",
+    "count": 144,
+    "frames": 8,
+    "worst": 20,
+    "at": "b5 t=0.40"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 143,
+    "frames": 10,
+    "worst": 31,
+    "at": "b5 t=1.53"
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "hidden shirt_long",
+    "count": 142,
+    "frames": 8,
+    "worst": 19,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden apron_long",
+    "count": 141,
+    "frames": 7,
+    "worst": 32,
+    "at": "b5 t=0.87"
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "hidden waistcoat",
+    "count": 139,
+    "frames": 6,
+    "worst": 26,
+    "at": "b5 t=0.20"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden waistcoat",
+    "count": 136,
+    "frames": 7,
+    "worst": 23,
+    "at": "b5 t=2.40"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden overalls",
+    "count": 129,
+    "frames": 8,
+    "worst": 21,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden waistcoat",
+    "count": 129,
+    "frames": 8,
+    "worst": 22,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden shirt_long",
+    "count": 127,
+    "frames": 10,
+    "worst": 28,
+    "at": "b5 t=7.20"
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "hidden jacket",
+    "count": 126,
+    "frames": 6,
+    "worst": 30,
+    "at": "b5 t=0.66"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "hidden shirt_long",
+    "count": 125,
+    "frames": 10,
+    "worst": 23,
+    "at": "b5 t=1.20"
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "hidden shirt_rolled",
+    "count": 121,
+    "frames": 6,
+    "worst": 29,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "hidden shirt_rolled",
+    "count": 121,
+    "frames": 6,
+    "worst": 25,
+    "at": "b5 t=0.20"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 116,
+    "frames": 7,
+    "worst": 22,
+    "at": "b5 t=1.33"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "apron_long/braces",
+    "count": 115,
+    "frames": 9,
+    "worst": 29,
+    "at": "b5 t=2.40"
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "jacket/trousers",
+    "count": 114,
+    "frames": 6,
+    "worst": 29,
+    "at": "b5 t=2.40"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 113,
+    "frames": 10,
+    "worst": 34,
+    "at": "b5 t=7.20"
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "hidden waistcoat",
+    "count": 106,
+    "frames": 6,
+    "worst": 30,
+    "at": "b5 t=2.40"
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "hidden shirt_long",
+    "count": 106,
+    "frames": 9,
+    "worst": 44,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "hidden jacket",
+    "count": 106,
+    "frames": 6,
+    "worst": 41,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden apron_long",
+    "count": 102,
+    "frames": 6,
+    "worst": 33,
+    "at": "b5 t=9.60"
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "hidden shirt_long",
+    "count": 99,
+    "frames": 6,
+    "worst": 19,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 98,
+    "frames": 7,
+    "worst": 26,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 92,
+    "frames": 8,
+    "worst": 17,
+    "at": "b5 t=0.80"
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "hidden waistcoat",
+    "count": 91,
+    "frames": 9,
+    "worst": 15,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "overalls/shirt_rolled",
+    "count": 90,
+    "frames": 6,
+    "worst": 20,
+    "at": "b5 t=0.68"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 90,
+    "frames": 8,
+    "worst": 16,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden waistcoat",
+    "count": 90,
+    "frames": 7,
+    "worst": 18,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_long/braces",
+    "count": 79,
+    "frames": 10,
+    "worst": 16,
+    "at": "b5 t=4.47"
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "apron_long/trousers",
+    "count": 78,
+    "frames": 6,
+    "worst": 23,
+    "at": "b5 t=0.66"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden overalls",
+    "count": 74,
+    "frames": 7,
+    "worst": 16,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "jacket/trousers",
+    "count": 74,
+    "frames": 2,
+    "worst": 37,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "hidden overalls",
+    "count": 73,
+    "frames": 8,
+    "worst": 14,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "hidden shirt_rolled",
+    "count": 72,
+    "frames": 6,
+    "worst": 16,
+    "at": "b5 t=0.66"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "overalls/shirt_rolled",
+    "count": 70,
+    "frames": 5,
+    "worst": 27,
+    "at": "b5 t=2.93"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "hidden overalls",
+    "count": 69,
+    "frames": 10,
+    "worst": 12,
+    "at": "b5 t=2.40"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_long/trousers",
+    "count": 68,
+    "frames": 10,
+    "worst": 8,
+    "at": "b5 t=3.27"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden overalls",
+    "count": 68,
+    "frames": 7,
+    "worst": 19,
+    "at": "b5 t=1.60"
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "apron_long/trousers",
+    "count": 65,
+    "frames": 4,
+    "worst": 19,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "hidden overalls",
+    "count": 63,
+    "frames": 5,
+    "worst": 16,
+    "at": "b5 t=7.20"
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "hidden apron_half",
+    "count": 62,
+    "frames": 6,
+    "worst": 16,
+    "at": "b5 t=0.68"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_long/trousers",
+    "count": 62,
+    "frames": 8,
+    "worst": 10,
+    "at": "b5 t=0.00"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden overalls",
+    "count": 61,
+    "frames": 4,
+    "worst": 25,
+    "at": "b5 t=8.87"
+   }
+  ],
+  "cells": [
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 115
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 114
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 90
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 79
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 78
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 74
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 70
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 68
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 65
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 62
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 60
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 54
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 53
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 51
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 51
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 48
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 47
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 45
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 44
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 43
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 43
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 43
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 43
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 42
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 42
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 42
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 41
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 41
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "trousers",
+    "body": "b5",
+    "count": 40
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 38
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 38
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 38
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 37
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 37
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 35
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 34
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 34
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 34
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 34
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 33
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 32
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 31
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 30
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 30
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 29
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 29
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 28
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 28
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 27
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "trousers",
+    "body": "b5",
+    "count": 26
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 26
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 24
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 24
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 23
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 23
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 23
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 23
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 22
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 21
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 21
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 19
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 19
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 18
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 18
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 18
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 17
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 17
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 16
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 16
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 16
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 15
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 15
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 15
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 15
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 15
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 14
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 14
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 14
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 14
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b5",
+    "count": 14
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 14
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 13
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 13
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 13
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "braces/shirt_rolled",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 10
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 10
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 10
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 10
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 9
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 8
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 8
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "braces",
+    "body": "b5",
+    "count": 8
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 8
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 8
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "braces",
+    "body": "b5",
+    "count": 8
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 7
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 7
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 7
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 7
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 7
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b5",
+    "count": 7
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 6
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 6
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 6
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 6
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "braces",
+    "body": "b5",
+    "count": 6
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 6
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 5
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 5
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "inspect.piston.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 3
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b5",
+    "count": 3
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "idle.stand",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "trousers",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "walk.loop",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "carry.loop",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b5",
+    "count": 1
+   }
+  ],
+  "regions": [
+   {
+    "region": "other",
+    "piece": "apron_long/braces",
+    "count": 445
+   },
+   {
+    "region": "other",
+    "piece": "apron_long/trousers",
+    "count": 424
+   },
+   {
+    "region": "other",
+    "piece": "overalls/shirt_rolled",
+    "count": 340
+   },
+   {
+    "region": "other",
+    "piece": "apron_long",
+    "count": 206
+   },
+   {
+    "region": "cuff",
+    "piece": "jacket/trousers",
+    "count": 190
+   },
+   {
+    "region": "other",
+    "piece": "waistcoat/shirt_long",
+    "count": 177
+   },
+   {
+    "region": "other",
+    "piece": "waistcoat/shirt_rolled",
+    "count": 172
+   },
+   {
+    "region": "other",
+    "piece": "overalls",
+    "count": 151
+   },
+   {
+    "region": "cuff",
+    "piece": "jacket",
+    "count": 145
+   },
+   {
+    "region": "cuff",
+    "piece": "shirt_long",
+    "count": 144
+   },
+   {
+    "region": "other",
+    "piece": "apron_long/shirt_rolled",
+    "count": 136
+   },
+   {
+    "region": "collar",
+    "piece": "braces/shirt_long",
+    "count": 112
+   },
+   {
+    "region": "other",
+    "piece": "apron_long/shirt_long",
+    "count": 101
+   },
+   {
+    "region": "other",
+    "piece": "apron_half/jacket",
+    "count": 99
+   },
+   {
+    "region": "other",
+    "piece": "shirt_rolled",
+    "count": 91
+   },
+   {
+    "region": "other",
+    "piece": "waistcoat",
+    "count": 73
+   },
+   {
+    "region": "other",
+    "piece": "trousers",
+    "count": 68
+   },
+   {
+    "region": "other",
+    "piece": "apron_half",
+    "count": 48
+   },
+   {
+    "region": "other",
+    "piece": "braces/shirt_long",
+    "count": 45
+   },
+   {
+    "region": "other",
+    "piece": "jacket/trousers",
+    "count": 40
+   },
+   {
+    "region": "other",
+    "piece": "braces/shirt_rolled",
+    "count": 36
+   },
+   {
+    "region": "collar",
+    "piece": "shirt_rolled",
+    "count": 35
+   },
+   {
+    "region": "collar",
+    "piece": "jacket",
+    "count": 32
+   },
+   {
+    "region": "other",
+    "piece": "jacket",
+    "count": 31
+   },
+   {
+    "region": "other",
+    "piece": "braces",
+    "count": 22
+   },
+   {
+    "region": "collar",
+    "piece": "shirt_long",
+    "count": 18
+   },
+   {
+    "region": "other",
+    "piece": "shirt_long",
+    "count": 16
+   },
+   {
+    "region": "other",
+    "piece": "apron_half/waistcoat",
+    "count": 6
+   }
+  ],
+  "regionsByBody": [
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_long/braces",
+    "count": 445
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_long/trousers",
+    "count": 424
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "overalls/shirt_rolled",
+    "count": 340
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_long",
+    "count": 206
+   },
+   {
+    "body": "b5",
+    "region": "cuff",
+    "piece": "jacket/trousers",
+    "count": 190
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "waistcoat/shirt_long",
+    "count": 177
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "waistcoat/shirt_rolled",
+    "count": 172
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "overalls",
+    "count": 151
+   },
+   {
+    "body": "b5",
+    "region": "cuff",
+    "piece": "jacket",
+    "count": 145
+   },
+   {
+    "body": "b5",
+    "region": "cuff",
+    "piece": "shirt_long",
+    "count": 144
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_long/shirt_rolled",
+    "count": 136
+   },
+   {
+    "body": "b5",
+    "region": "collar",
+    "piece": "braces/shirt_long",
+    "count": 112
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_long/shirt_long",
+    "count": 101
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_half/jacket",
+    "count": 99
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "shirt_rolled",
+    "count": 91
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "waistcoat",
+    "count": 73
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "trousers",
+    "count": 68
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_half",
+    "count": 48
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "braces/shirt_long",
+    "count": 45
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "jacket/trousers",
+    "count": 40
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "braces/shirt_rolled",
+    "count": 36
+   },
+   {
+    "body": "b5",
+    "region": "collar",
+    "piece": "shirt_rolled",
+    "count": 35
+   },
+   {
+    "body": "b5",
+    "region": "collar",
+    "piece": "jacket",
+    "count": 32
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "jacket",
+    "count": 31
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "braces",
+    "count": 22
+   },
+   {
+    "body": "b5",
+    "region": "collar",
+    "piece": "shirt_long",
+    "count": 18
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "shirt_long",
+    "count": 16
+   },
+   {
+    "body": "b5",
+    "region": "other",
+    "piece": "apron_half/waistcoat",
+    "count": 6
+   }
+  ],
+  "visible": {
+   "total": 3403,
+   "byPiece": {
+    "shirt_rolled": 126,
+    "trousers": 68,
+    "overalls": 151,
+    "waistcoat": 73,
+    "jacket": 208,
+    "apron_long": 206,
+    "apron_half": 48,
+    "jacket/trousers": 230,
+    "braces/shirt_long": 157,
+    "apron_long/braces": 445,
+    "waistcoat/shirt_long": 177,
+    "waistcoat/shirt_rolled": 172,
+    "apron_long/shirt_long": 101,
+    "apron_long/shirt_rolled": 136,
+    "overalls/shirt_rolled": 340,
+    "apron_long/trousers": 424,
+    "apron_half/jacket": 99,
+    "braces/shirt_rolled": 36,
+    "shirt_long": 178,
+    "apron_half/waistcoat": 6,
+    "braces": 22
+   },
+   "cells": [
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 115
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 114
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 90
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 79
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 78
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 74
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 70
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 68
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 65
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 62
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 60
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 54
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 53
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 51
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 51
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 48
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 47
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 45
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 44
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 42
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 42
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 42
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 41
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 41
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 40
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 38
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 38
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 38
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 37
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 37
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 35
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 33
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 32
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 31
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 30
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 30
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 29
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 29
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 28
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 28
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 27
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 26
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 26
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 24
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 24
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 22
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 21
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 21
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 19
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 19
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 18
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 18
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 18
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 17
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 17
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 13
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 13
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 13
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 9
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "braces",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "braces",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "braces",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 5
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 5
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 3
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 3
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 1
+    }
+   ]
+  },
+  "visibleOuter": {
+   "note": "crowd r19, see PEN_OUT in check_workers.py",
+   "total": 3403,
+   "perFrame": 43.63,
+   "drawn": 3403,
+   "drawnPerFrame": 43.63,
+   "byPiece": {
+    "shirt_rolled": 126,
+    "trousers": 68,
+    "overalls": 151,
+    "waistcoat": 73,
+    "jacket": 208,
+    "apron_long": 206,
+    "apron_half": 48,
+    "jacket/trousers": 230,
+    "braces/shirt_long": 157,
+    "apron_long/braces": 445,
+    "waistcoat/shirt_long": 177,
+    "waistcoat/shirt_rolled": 172,
+    "apron_long/shirt_long": 101,
+    "apron_long/shirt_rolled": 136,
+    "overalls/shirt_rolled": 340,
+    "apron_long/trousers": 424,
+    "apron_half/jacket": 99,
+    "braces/shirt_rolled": 36,
+    "shirt_long": 178,
+    "apron_half/waistcoat": 6,
+    "braces": 22
+   },
+   "drawnByPiece": {
+    "shirt_rolled": 126,
+    "trousers": 68,
+    "overalls": 151,
+    "waistcoat": 73,
+    "jacket": 208,
+    "apron_long": 206,
+    "apron_half": 48,
+    "jacket/trousers": 230,
+    "braces/shirt_long": 157,
+    "apron_long/braces": 445,
+    "waistcoat/shirt_long": 177,
+    "waistcoat/shirt_rolled": 172,
+    "apron_long/shirt_long": 101,
+    "apron_long/shirt_rolled": 136,
+    "overalls/shirt_rolled": 340,
+    "apron_long/trousers": 424,
+    "apron_half/jacket": 99,
+    "braces/shirt_rolled": 36,
+    "shirt_long": 178,
+    "apron_half/waistcoat": 6,
+    "braces": 22
+   },
+   "cells": [
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 115
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 114
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 90
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 79
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 78
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 74
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 70
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 68
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 65
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 62
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 60
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 54
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 53
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 51
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 51
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 48
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 47
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 45
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 44
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 42
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 42
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 42
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 41
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 41
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 40
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 38
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 38
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 38
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 37
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 37
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 35
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 34
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 33
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 32
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 31
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 30
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 30
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 29
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 29
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 28
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 28
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 27
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 26
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 26
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 24
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 24
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 22
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 21
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 21
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 19
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 19
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 18
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 18
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 18
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 17
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 17
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 15
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 13
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 13
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 13
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 10
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 9
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "braces",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "braces",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "braces",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 6
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 5
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 5
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "inspect.piston.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 3
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 3
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "idle.stand",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "fasten.wrench.h27",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "work.generic.h27",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "fasten.wrench.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "walk.loop",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "carry.loop",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "place.small_part.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "fasten.brace.screw.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "work.generic.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b5",
+     "count": 1
+    }
+   ]
+  }
+ }
+}

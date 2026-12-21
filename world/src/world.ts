@@ -2217,7 +2217,7 @@ export class World {
             tmpM.compose(tmpP.set(m.pos[0], 0.004, m.pos[2]), tmpQ, tmpS.set(0.9, 1, 0.7));
             this.contact.push(tmpM);
           }
-          list.push({ w: { id: m.id, state: "idle", op: null, transport: null }, pos: m.pos, yaw: m.yaw, flow: [1, 0], fixed: { clip: m.clip, phaseS: m.phaseS, body: m.body } });
+          list.push({ w: { id: m.id, state: "idle", op: null, transport: null }, pos: m.pos, yaw: m.yaw, flow: [1, 0], fixed: { clip: m.clip, phaseS: m.phaseS, body: m.body, posture: m.posture[bg.state] } });
         }
       }
       prof.time("upd.crowd", () => this.crowd.update(list, T, mode, this.animClock, this.rig.camera));
