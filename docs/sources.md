@@ -2747,3 +2747,34 @@ Rights: all items below are US publications of 1913-1916, public domain; short q
   artifacts 367411 and 255638 (https://www.thehenryford.org/collections/explore/artifact/367411). Publication
   1915, likely public domain in the US; THF images reference only. Might state expectations on cleanliness or
   dress; text not read (one web search, 2026-12-21). Confidence: not stated.
+- **S381 Querry, M. R., "Optical Constants," Contractor Report CRDC-CR-85034 (US Army Chemical Research and
+  Development Center, 1985), DTIC ADA158623.** Data read 2026-12-21 from the refractiveindex.info record that cites it
+  (https://refractiveindex.info/database/data/other/alloys/Cu-Zn/nk/Querry-Cu70Zn30.yml, "70% Cu, 30% Zn"); the report
+  itself was not opened. US government report; data used as physical reference only. Rows (wavelength um, n, k):
+  0.450 1.094 1.829; 0.550 0.527 2.765; 0.620 0.449 3.434; 0.660 0.445 3.778. Normal-incidence reflectance
+  R = ((n-1)^2 + k^2) / ((n+1)^2 + k^2), computed here: 0.434 at 450 nm, 0.789 at 550 nm, 0.871 at 620 nm, 0.891 at
+  660 nm; **clean 70/30 brass F0 about 0.89 / 0.79 / 0.43 (red / green / blue, linear)**, the same method and
+  wavelengths as S319 for iron. A laboratory surface: an upper bound for oily, tarnished shop brass. Used for
+  `world/materials/library.json` `mat.mach.brass` params.color (light cleanse 52, queued as
+  `world/lighting/rebake_queue/light-cleanse52_materials.patch`). Brass composition of the magneto's brass parts not
+  sourced (S132 p.52 names brass for non-magnetic ends, 1922, no alloy). Confidence: high for the data as tabulated, medium
+  for its use (alloy assumed).
+
+## Light cleanse 52 (second-pass cleanse, D224 ruling 3, 2026-12-21)
+
+Plate-free bases for the items D224 ruling 3 left open. Nothing measured on the 8 matched photographs and nothing set by
+rendering. Old values kept as `*withdrawn52` fields beside the new ones.
+- Haze anisotropy g 0.35 -> 0.68 and colour [0.96, 0.95, 0.92] -> neutral (`world/lighting/shop_se.json`, runtime only):
+  Mie computation, `docs/research/cleanse52_scripts/mie_g.py` (Bohren-Huffman series, pure Python; inputs: oil-mist
+  droplets 0.5-3 um from `air_and_lamps.md` sec. 3.3, soot and dust size ranges and refractive indices as estimates,
+  equal extinction shares as in `singleScatterAlbedo_src50`). g of the mixture 0.706 / 0.675 / 0.650 at 450 / 550 /
+  660 nm; scattering colour within 3 % of neutral (slightly blue). `estimate`, low.
+- printTone.rgb [1.0, 0.985, 0.95] -> [1, 1, 1] (`world/src/photo1914.params.json`): neutral default; a scan's hue
+  carries the scanner's white balance, so no copy gives the print tone.
+- Queued for the night re-bake (`world/lighting/rebake_queue/light-cleanse52_materials.patch`, after the depth49 and
+  cleanse50 patches): floor band oil 0.55 -> 0.6 and aisle from/to 1.0-2.0 -> 0.6-1.5 m, wear 0.9 -> 0.5 (layout facts:
+  stand-off, standing oval, 3-ft truck; ordering; D223 middle); stain near/strength 0.85/0.8 -> 0.5/0.5 and strands
+  0.45/1.1 -> 0.5/1.0 (D223 middle, mean-preserving); oilRoughness 0 kept as the neutral default; brass colour from
+  S381, dark at half, roughness centred on 0.5, tarnish colour the recipe default; painted-pipe bareChips 0.01 -> 0
+  (recipe default), oilRuns 0.5 re-based as the D223 middle; shop pipe columns to light paint (mat.env.steel_roof_light)
+  from the unmatched views S147 p.11 and S001 p.419 lower (re-rules D076 K1; dark lower band not modelled).

@@ -360,10 +360,16 @@
   "printTone": {
     "rgb": [
       1.0,
+      1.0,
+      1.0
+    ],
+    "rgb_withdrawn52": [
+      1.0,
       0.985,
       0.95
     ],
-    "reasoning": "NO SOURCE (unchanged in light pass 15). Slightly warm paper; R001 (NARA print) is nearly neutral, the S001 scans are grey-pink from the page."
+    "reasoning": "Light cleanse 52 (D224 ruling 3; audit P7): neutral default. The withdrawn warm tint had no source and its note compared R001 (NARA print, matched) with the S001 scans. The hue of a scanned print or page also carries the scanner's and archive's white balance, so no unmatched copy can give the 1913 print tone either; neutral until a source does. Check 4 and check:photo read this value (scorer/ui/check_photo.ts expected()), so the curve test follows it.",
+    "reasoning_withdrawn52": "NO SOURCE (unchanged in light pass 15). Slightly warm paper; R001 (NARA print) is nearly neutral, the S001 scans are grey-pink from the page."
   },
   "colourPreview": {
     "rule": "incidentMeter",
