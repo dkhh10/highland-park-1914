@@ -9667,3 +9667,23 @@ A blind round is still required for any change that claims rubric progress.
 - leakage 0 hits;
 - tour:hash unchanged;
 - bake inputs 91 of 91.
+
+## D232: mach-clutter merged; the sort-shelf rebuild joins the re-bake; draw-call overruns accepted while D171 holds (2026-12-21)
+
+1. **Merged (97860cdb).**
+   - Shop clutter is sourced from unmatched S001 leaves: 223 props after the D219 fixes. The R001 rods-in-a-can are gone, and the R110 bench lean is part of each prop's footprint.
+   - Lead D137 review of R110, R004, R112 and R001: more parts and tools on the R110 bench and small additions in R004; no regression.
+   - Who-check: 0 faults in all 8 views.
+   - check:ui 13/13. check:photo is the same as main (the only failure is the stale R108 reference).
+   - D171: +0.14 ms in both orders, control valid, 12.35 ms.
+   - Post-merge checks: typecheck clean; vitest 1217 passed / 3 skipped; checks 1/3/7 at 82.4/99.7/100; leakage 0 hits; tour:hash unchanged; bake inputs 91 of 91.
+2. **D219 fix 1 (R110 sort shelves).**
+   - The lod0 export failed UV2: 18k triangles and 3.6k islands.
+   - The asset is lightmapped in the bg bake, so any new mesh also needs a bg re-bake.
+   - Option (b): the asset is back on main's lod1 look.
+   - Option (a): a light rebuild (16-sided pistons, LM_PX 128) is queued as `world/lighting/rebake_queue/mach-clutter_sort_shelves.patch` for the night combined re-bake.
+   - Lesson for briefs: **any change to a lightmapped asset's mesh needs a bake. Check `assets/light/*.lightmap.json` first.**
+3. **Draw calls.** Camera-pass draw calls exceed the 350 guide in R002, R004, R108, R110, R111 and R112 (R004 and R110 already did on main).
+   - Accepted while the D171 frame-time gate holds.
+   - If a later change pushes D171 past 13.5 ms, merge the clutter's draws first: instance the small props per bench.
+4. **Not a progress claim.** The blind result is D219: 1.98 vs 1.97.
