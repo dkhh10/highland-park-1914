@@ -10,9 +10,24 @@
   "height": 845,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "9e48ac3f1fc627d57c5279ff13e6d102d7b0a695",
+  "commit": "c2968e4e7a880d7830fcd7fc8e473fc82a10eaa7",
   "treeClean": false,
   "modifiedTracked": [
+    "assets/char/char.worker.anim.json",
+    "assets/char/char.worker.b1.far.glb",
+    "assets/char/char.worker.b1.glb",
+    "assets/char/char.worker.b2.far.glb",
+    "assets/char/char.worker.b2.glb",
+    "assets/char/char.worker.b3.far.glb",
+    "assets/char/char.worker.b3.glb",
+    "assets/char/char.worker.b4.far.glb",
+    "assets/char/char.worker.b4.glb",
+    "assets/char/char.worker.b5.far.glb",
+    "assets/char/char.worker.b5.glb",
+    "assets/char/tex/tex.char.atlas.json",
+    "assets/char/tex/tex.char.skin.albedo.webp",
+    "assets/manifest.json",
+    "renders/dev/crowd/r21/face_registration.json",
     "renders/dev/crowd/r38/branch/R001_A.png",
     "renders/dev/crowd/r38/branch/R002_B.png",
     "renders/dev/crowd/r38/branch/R003_B.png",
@@ -22,13 +37,14 @@
     "renders/dev/crowd/r38/branch/raw/R002_B_t1800_photo1914.json",
     "renders/dev/crowd/r38/branch/raw/R003_B.log",
     "renders/dev/crowd/r38/branch/raw/R003_B_t1800_photo1914.json",
-    "renders/dev/crowd/r38/branch/raw/R004_B.log"
+    "renders/dev/crowd/r38/branch/raw/R004_B.log",
+    "renders/dev/crowd/r38/hand_tris.txt"
   ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
     "drawCalls": 472,
-    "triangles": 1299122,
+    "triangles": 1298086,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -71,7 +87,7 @@
     "key": {
       "colour": 0.0004153134784330839,
       "ortho": 0.00006299115921137854,
-      "readbacks": 29,
+      "readbacks": 31,
       "samples": 704,
       "incident": 0.008334674181917082
     },
@@ -259,18 +275,18 @@
   "workers": 14,
   "unitStages": {
     "part.flywheel.bare": 3,
+    "part.flywheel.magnets04": 3,
+    "part.flywheel.boltsdown08": 3,
+    "part.flywheel.magnets16": 3,
+    "part.flywheel.magnets12": 2,
+    "part.flywheel.magnets08": 3,
     "part.flywheel.screwsdown16": 9,
     "part.flywheel.screwsdown12": 1,
     "part.flywheel.clamps16": 2,
     "part.flywheel.clamps08": 5,
     "part.flywheel.supports16": 4,
     "part.flywheel.supports08": 2,
-    "part.flywheel.boltsdown16": 3,
-    "part.flywheel.boltsdown08": 3,
-    "part.flywheel.magnets16": 3,
-    "part.flywheel.magnets12": 2,
-    "part.flywheel.magnets08": 3,
-    "part.flywheel.magnets04": 3
+    "part.flywheel.boltsdown16": 3
   },
   "gaps": [
     "stock prop.bin.trough.short drawn full: 6 trough(s) with no station-stock buffer in the sim (magneto.B.s05.prop.trough, magneto.B.s06.prop.trough, magneto.B.s11.prop.trough, magneto.B.s12.prop.trough, magneto.B.s13.prop.trough, magneto.B.s14.prop.trough)",
@@ -286,9 +302,9 @@
     "nearestFarInViewM": 12.44,
     "farInViewWithinNearM": 0,
     "nearTriangles": {
-      "min": 5751,
-      "mean": 6232,
-      "max": 6746
+      "min": 5715,
+      "mean": 6206,
+      "max": 6710
     },
     "near": 9,
     "far": 109,
@@ -347,28 +363,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 205,
-        "bytes": 4459374
+        "ms": 268,
+        "bytes": 4457838
       },
       {
         "body": "b2",
-        "ms": 100,
-        "bytes": 4366245
+        "ms": 146,
+        "bytes": 4365649
       },
       {
         "body": "b5",
-        "ms": 134,
-        "bytes": 4501877
+        "ms": 149,
+        "bytes": 4501685
       },
       {
         "body": "b3",
-        "ms": 103,
-        "bytes": 4495110
+        "ms": 182,
+        "bytes": 4494358
       },
       {
         "body": "b4",
-        "ms": 112,
-        "bytes": 4414918
+        "ms": 124,
+        "bytes": 4415750
       }
     ],
     "carryDrawn": {},
@@ -380,9 +396,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 993084,
+    "triangles": 992284,
     "drawCalls": 388,
-    "castersTriangles": 309702
+    "castersTriangles": 309466
   },
   "materials": {
     "bound": {
@@ -433,7 +449,7 @@
       "apron #c9c6bc (linear lum 0.564)"
     ]
   },
-  "pngSha256": "de4cce1d7f23b05e21dd1e67100943b939aea8306580b6e6a59e5ec5fd326711",
+  "pngSha256": "3c9714fe7272df8c8f3361f58799774134d590f8243918c4a1f254766f85e19d",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

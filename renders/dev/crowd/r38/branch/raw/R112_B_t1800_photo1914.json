@@ -10,9 +10,24 @@
   "height": 1074,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "9e48ac3f1fc627d57c5279ff13e6d102d7b0a695",
+  "commit": "c2968e4e7a880d7830fcd7fc8e473fc82a10eaa7",
   "treeClean": false,
   "modifiedTracked": [
+    "assets/char/char.worker.anim.json",
+    "assets/char/char.worker.b1.far.glb",
+    "assets/char/char.worker.b1.glb",
+    "assets/char/char.worker.b2.far.glb",
+    "assets/char/char.worker.b2.glb",
+    "assets/char/char.worker.b3.far.glb",
+    "assets/char/char.worker.b3.glb",
+    "assets/char/char.worker.b4.far.glb",
+    "assets/char/char.worker.b4.glb",
+    "assets/char/char.worker.b5.far.glb",
+    "assets/char/char.worker.b5.glb",
+    "assets/char/tex/tex.char.atlas.json",
+    "assets/char/tex/tex.char.skin.albedo.webp",
+    "assets/manifest.json",
+    "renders/dev/crowd/r21/face_registration.json",
     "renders/dev/crowd/r38/branch/R001_A.png",
     "renders/dev/crowd/r38/branch/R002_B.png",
     "renders/dev/crowd/r38/branch/R003_B.png",
@@ -34,13 +49,14 @@
     "renders/dev/crowd/r38/branch/raw/R110_B_t1800_photo1914.json",
     "renders/dev/crowd/r38/branch/raw/R111_B.log",
     "renders/dev/crowd/r38/branch/raw/R111_B_t1800_photo1914.json",
-    "renders/dev/crowd/r38/branch/raw/R112_B.log"
+    "renders/dev/crowd/r38/branch/raw/R112_B.log",
+    "renders/dev/crowd/r38/hand_tris.txt"
   ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
     "drawCalls": 534,
-    "triangles": 1705054,
+    "triangles": 1703411,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -83,7 +99,7 @@
     "key": {
       "colour": 0.002584472197194291,
       "ortho": 0.00009766848961589858,
-      "readbacks": 29,
+      "readbacks": 31,
       "samples": 704,
       "incident": 0.010471125680864609
     },
@@ -144,7 +160,7 @@
       "blocked": false,
       "candidates": 38,
       "triangles": 688,
-      "ms": 1.4
+      "ms": 1.6
     },
     "bake": {
       "status": "verified",
@@ -334,9 +350,9 @@
     "nearestFarInViewM": 12.79,
     "farInViewWithinNearM": 0,
     "nearTriangles": {
-      "min": 5708,
-      "mean": 6204,
-      "max": 7059
+      "min": 5672,
+      "mean": 6179,
+      "max": 7074
     },
     "near": 14,
     "far": 104,
@@ -395,28 +411,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 216,
-        "bytes": 4459374
+        "ms": 292,
+        "bytes": 4457838
       },
       {
         "body": "b2",
-        "ms": 112,
-        "bytes": 4366245
+        "ms": 162,
+        "bytes": 4365649
       },
       {
         "body": "b5",
-        "ms": 133,
-        "bytes": 4501877
+        "ms": 154,
+        "bytes": 4501685
       },
       {
         "body": "b3",
-        "ms": 115,
-        "bytes": 4495110
+        "ms": 212,
+        "bytes": 4494358
       },
       {
         "body": "b4",
-        "ms": 146,
-        "bytes": 4414918
+        "ms": 124,
+        "bytes": 4415750
       }
     ],
     "carryDrawn": {},
@@ -428,9 +444,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 1018742,
+    "triangles": 1017803,
     "drawCalls": 340,
-    "castersTriangles": 346734
+    "castersTriangles": 346382
   },
   "materials": {
     "bound": {
@@ -446,9 +462,9 @@
       "mat.env.steel_roof_light": "mat.env.steel_roof_light",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
-      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
@@ -464,11 +480,11 @@
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_oiled": "mat.mach.oiled_wood",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.parts_heap_steel": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
-      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.sheet_steel": "mat.mach.sheet_steel",
@@ -481,7 +497,7 @@
       "apron #c9c6bc (linear lum 0.564)"
     ]
   },
-  "pngSha256": "132f789420b32bf0336fc67f1ed589087409d23ffb3169f3f771bd461972ba63",
+  "pngSha256": "9fc057319696256ef37a2061c15ee49083cb8aeca2a8e24f26beb4d794d08556",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

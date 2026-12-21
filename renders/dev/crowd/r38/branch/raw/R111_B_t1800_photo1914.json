@@ -10,9 +10,24 @@
   "height": 1104,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "9e48ac3f1fc627d57c5279ff13e6d102d7b0a695",
+  "commit": "c2968e4e7a880d7830fcd7fc8e473fc82a10eaa7",
   "treeClean": false,
   "modifiedTracked": [
+    "assets/char/char.worker.anim.json",
+    "assets/char/char.worker.b1.far.glb",
+    "assets/char/char.worker.b1.glb",
+    "assets/char/char.worker.b2.far.glb",
+    "assets/char/char.worker.b2.glb",
+    "assets/char/char.worker.b3.far.glb",
+    "assets/char/char.worker.b3.glb",
+    "assets/char/char.worker.b4.far.glb",
+    "assets/char/char.worker.b4.glb",
+    "assets/char/char.worker.b5.far.glb",
+    "assets/char/char.worker.b5.glb",
+    "assets/char/tex/tex.char.atlas.json",
+    "assets/char/tex/tex.char.skin.albedo.webp",
+    "assets/manifest.json",
+    "renders/dev/crowd/r21/face_registration.json",
     "renders/dev/crowd/r38/branch/R001_A.png",
     "renders/dev/crowd/r38/branch/R002_B.png",
     "renders/dev/crowd/r38/branch/R003_B.png",
@@ -31,13 +46,14 @@
     "renders/dev/crowd/r38/branch/raw/R108_A_t1800_photo1914.json",
     "renders/dev/crowd/r38/branch/raw/R110_B.log",
     "renders/dev/crowd/r38/branch/raw/R110_B_t1800_photo1914.json",
-    "renders/dev/crowd/r38/branch/raw/R111_B.log"
+    "renders/dev/crowd/r38/branch/raw/R111_B.log",
+    "renders/dev/crowd/r38/hand_tris.txt"
   ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
     "drawCalls": 513,
-    "triangles": 1645980,
+    "triangles": 1644418,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -80,7 +96,7 @@
     "key": {
       "colour": 0.002480987950112444,
       "ortho": 0.00016326375771313906,
-      "readbacks": 28,
+      "readbacks": 31,
       "samples": 704,
       "incident": 0.011054288080585964
     },
@@ -141,7 +157,7 @@
       "blocked": false,
       "candidates": 103,
       "triangles": 904,
-      "ms": 1.6
+      "ms": 2.2
     },
     "bake": {
       "status": "verified",
@@ -331,9 +347,9 @@
     "nearestFarInViewM": 14.74,
     "farInViewWithinNearM": 0,
     "nearTriangles": {
-      "min": 5708,
-      "mean": 6213,
-      "max": 7059
+      "min": 5672,
+      "mean": 6188,
+      "max": 7074
     },
     "near": 13,
     "far": 105,
@@ -392,28 +408,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 215,
-        "bytes": 4459374
+        "ms": 290,
+        "bytes": 4457838
       },
       {
         "body": "b2",
-        "ms": 115,
-        "bytes": 4366245
+        "ms": 125,
+        "bytes": 4365649
       },
       {
         "body": "b5",
-        "ms": 131,
-        "bytes": 4501877
+        "ms": 170,
+        "bytes": 4501685
       },
       {
         "body": "b3",
-        "ms": 119,
-        "bytes": 4495110
+        "ms": 150,
+        "bytes": 4494358
       },
       {
         "body": "b4",
-        "ms": 119,
-        "bytes": 4414918
+        "ms": 160,
+        "bytes": 4415750
       }
     ],
     "carryDrawn": {},
@@ -425,9 +441,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 974420,
+    "triangles": 973510,
     "drawCalls": 328,
-    "castersTriangles": 339268
+    "castersTriangles": 338942
   },
   "materials": {
     "bound": {
@@ -461,11 +477,11 @@
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_oiled": "mat.mach.oiled_wood",
-      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.parts_heap_steel": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.sheet_steel": "mat.mach.sheet_steel",
@@ -478,7 +494,7 @@
       "apron #c9c6bc (linear lum 0.564)"
     ]
   },
-  "pngSha256": "3120db27598a99cac410cf95f13caef9b20c0029c3e547fd8e008bd91258245b",
+  "pngSha256": "7340e91ae45b2e5b7cda14213021315f9e149bdfcf6f4b76016cd19809444e4a",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

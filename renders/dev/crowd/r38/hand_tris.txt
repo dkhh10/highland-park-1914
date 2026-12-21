@@ -8,3 +8,9 @@ b2.glb | b2_lod0: 548 hand triangles of 15158; b2_lod1: 58 hand triangles of 527
 b3.glb | b3_lod0: 586 hand triangles of 15159; b3_lod1: 60 hand triangles of 5289; b3_lod2: 74 hand triangles of 1634
 b4.glb | b4_lod0: 574 hand triangles of 15105; b4_lod1: 60 hand triangles of 5260; b4_lod2: 71 hand triangles of 1631
 b5.glb | b5_lod0: 572 hand triangles of 15152; b5_lod1: 58 hand triangles of 5265; b5_lod2: 76 hand triangles of 1635
+# after the hair-shell rebuild (c2968e4e code)
+b1.glb | b1_lod0: 568 hand triangles of 15157; b1_lod1: 54 hand triangles of 5278; b1_lod2: 66 hand triangles of 1634
+b2.glb | b2_lod0: 548 hand triangles of 15132; b2_lod1: 58 hand triangles of 5276; b2_lod2: 68 hand triangles of 1635
+b3.glb | b3_lod0: 586 hand triangles of 15123; b3_lod1: 60 hand triangles of 5282; b3_lod2: 74 hand triangles of 1641
+b4.glb | b4_lod0: 574 hand triangles of 15120; b4_lod1: 60 hand triangles of 5264; b4_lod2: 71 hand triangles of 1629
+b5.glb | b5_lod0: 572 hand triangles of 15119; b5_lod1: 58 hand triangles of 5264; b5_lod2: 76 hand triangles of 1643
