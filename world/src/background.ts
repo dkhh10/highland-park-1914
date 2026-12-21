@@ -20,8 +20,13 @@ import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 import { bgJitter } from "./bgJitter";
-import { BG_LATE_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
+import { BG_LATE_ASSETS, BG_LOD0_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
 import { bakedWheelAt, bakedWheelTone, wheelTilt, wheelTone } from "./stackVary";
+import type { ClutterItem, ClutterKind, ClutterZone } from "./clutter";
+
+/** mach-clutter: zones and kinds of the clutter layer by id, filled when the layer loads (inspector provenance). */
+const CLUTTER_ZONES = new Map<string, ClutterZone>();
+const CLUTTER_KINDS = new Map<string, ClutterKind>();
 
 /**
  * mach-stacks (QA round 18: the stacks of finished flywheels pale and identical at R004, W06, W08). The racks
@@ -142,6 +147,8 @@ export const BACKGROUND = backgroundRaw as unknown as BackgroundFile;
 type LatePart = Pick<BackgroundFile, "placements" | "groups" | "assets">;
 /** Placements of BG_LATE_ASSETS, filled by loadLate() (empty until then). */
 const LATE_PLACEMENTS: BgPlacement[] = [];
+/** mach-clutter: the clutter layer's props (clutterLayer.ts), filled by loadLate() after the late part. */
+const CLUTTER_ITEMS = new Map<string, ClutterItem>();
 
 /** Fetches the late part (the plugin's emitted JSON); a failure is an error and draws none of it. */
 async function fetchLatePart(errors: string[]): Promise<LatePart> {
@@ -184,6 +191,14 @@ export function backgroundItem(id: string): BgItemInfo | null {
     const a = assetsById.get(p.asset);
     return { id, kind: "placement", name: assetName(p.asset), asset: p.asset, state: p.state, photo: p.photo, confidence: p.confidence, group: groupsById.get(p.group) ?? null, note: p.note ?? a?.note ?? null, clip: null };
   }
+  const c = CLUTTER_ITEMS.get(id);
+  if (c) {
+    // mach-clutter: provenance of a clutter prop is its zone's and kind's (world/layout/clutter_se.json)
+    const z = CLUTTER_ZONES.get(c.zone);
+    const k = CLUTTER_KINDS.get(c.kind);
+    const group: BgGroup | null = z ? { id: `clutter.${z.id}`, photo: z.photo ?? [], confidence: "low", state: z.state, what: `clutter layer zone ${z.id} (${z.surface})`, why: z.src.reason ?? z.src.source } : null;
+    return { id, kind: "placement", name: assetName(c.asset), asset: c.asset, state: c.state, photo: z?.photo ?? [], confidence: "low", group, note: k ? k.src.reason ?? k.src.source : null, clip: null };
+  }
   const m = BACKGROUND.men.find((x) => x.id === id);
   if (m) return { id, kind: "man", name: "workman (illustrative)", asset: `char.worker.${m.body}`, state: m.state, photo: m.photo, confidence: m.confidence, group: groupsById.get(m.group) ?? null, note: null, clip: m.clip };
   return null;
@@ -202,8 +217,8 @@ export function validateBackground(f: BackgroundFile): string[] {
 }
 
 export interface BackgroundResult {
-  /** lowOff: not drawn on the low tier whatever its size (BG_LOW_TIER_OFF). */
-  sets: { tag: BgState; set: CulledInstances; lowOff?: boolean }[];
+  /** lowOff: not drawn on the low tier whatever its size (BG_LOW_TIER_OFF). lod0: drawn by the tier's own bands (BG_LOD0_ASSETS). */
+  sets: { tag: BgState; set: CulledInstances; lowOff?: boolean; lod0?: boolean }[];
   /** Men with their world placement (feet) and crowd yaw (the asset faces +Z; rotZ 0 faces plant -Y = world +Z). */
   men: (BgMan & { pos: [number, number, number]; yaw: number; phaseS: number; posture: { A?: PostureClass; B?: PostureClass } })[];
   instances: Record<BgState, number>;
@@ -324,7 +339,7 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
             if (id === STACK_WHEEL) m.multiply(wheelTiltMatrix(p.id, tiltM));
             set.add(m, p.id, suffix ? BG_BAKE!.placements[p.id].lightmapST : undefined, false, id === STACK_WHEEL ? wheelTone(p.id) : undefined);
           }
-          sets.push({ tag, set, lowOff: BG_LOW_TIER_OFF.has(id) });
+          sets.push({ tag, set, lowOff: BG_LOW_TIER_OFF.has(id), lod0: BG_LOD0_ASSETS.has(id) });
         }
         baked.placements += withST.length;
         baked.probe += without.length;
@@ -333,6 +348,46 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
     }
   };
   addSets(BACKGROUND.placements);
+  /**
+   * mach-clutter (D215 ruling 2 item 2): the clutter layer's props (world/layout/clutter_se.json), one culled set per
+   * (state tag, asset), probe-lit (in no bake: never a lightmap rect), a tone per prop as instance colour, not drawn on
+   * the low tier (lowOff). Loaded after the late part: module, rules and any asset not yet in come after the first view.
+   */
+  const addClutter = async (bgPlacements: readonly BgPlacement[]) => {
+    try {
+      const L = await import("./clutterLayer");
+      for (const z of L.CLUTTER_RULES.zones) CLUTTER_ZONES.set(z.id, z);
+      for (const k of L.CLUTTER_RULES.kinds) CLUTTER_KINDS.set(k.id, k);
+      const items = L.runtimeClutter({ placements: [...bgPlacements], men: BACKGROUND.men }, errors);
+      const need = [...new Set(items.map((i) => i.asset))].filter((id) => !A[id]);
+      const got = await Promise.all(need.map((id) => loadAsset(id, errors)));
+      need.forEach((id, k) => {
+        if (got[k]) A[id] = got[k]!;
+      });
+      const shadowOf = new Map(L.CLUTTER_RULES.kinds.map((k) => [k.asset, k.shadow]));
+      for (const tag of ["AB", "A", "B"] as const) {
+        const byAsset = new Map<string, ClutterItem[]>();
+        for (const i of items) if (i.state === tag) (byAsset.get(i.asset) ?? byAsset.set(i.asset, []).get(i.asset)!).push(i);
+        for (const [id, list] of byAsset) {
+          const a = A[id];
+          if (!a) {
+            gaps.push(`clutter asset ${id} missing (${list.length} props not drawn)`);
+            continue;
+          }
+          const set = new CulledInstances(a, parent, `bg.clutter.${tag}.${id}`, { pick: "background", colour: true, castShadow: shadowOf.get(id) ?? false });
+          for (const i of list) {
+            set.add(L.clutterMatrix(i, m), i.id, undefined, false, i.tone);
+            CLUTTER_ITEMS.set(i.id, i);
+          }
+          sets.push({ tag, set, lowOff: true });
+          baked.probe += list.length;
+          count[tag] += list.length;
+        }
+      }
+    } catch (e) {
+      gaps.push(`clutter layer not drawn: ${(e as Error).message}`);
+    }
+  };
   // crowd r37 (D205): posture classes by quota per state and department (crowdPosture.ts backgroundPostureClasses)
   const postureA = backgroundPostureClasses(BACKGROUND.men, "A");
   const postureB = backgroundPostureClasses(BACKGROUND.men, "B");
@@ -380,6 +435,8 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
           }
         }
         addSets(placements);
+        apply();
+        await addClutter([...BACKGROUND.placements, ...LATE_PLACEMENTS]);
         apply();
       })().finally(() => {
         lateSettled = true;

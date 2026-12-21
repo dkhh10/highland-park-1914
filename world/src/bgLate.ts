@@ -36,6 +36,24 @@ export const BG_LATE_ASSETS: ReadonlySet<string> = new Set(["mach.bg.pipe_r112_c
  */
 export const BG_NO_SHADOW_ASSETS: ReadonlySet<string> = new Set(["prop.bg.wip.pr_stand", "prop.bg.wip.litter", "prop.bg.can_parts", "prop.bg.work_slide_sheet", "prop.bg.vise_piston", "prop.bg.inspect_block", "prop.bg.wip.piston_pins", "prop.bg.wip.piston_pin_out", "prop.bg.wip.rods", "prop.bg.oil_box"]);
 
+/**
+ * mach-clutter (D215 side finding: R110 lower left and R112 left edge differ between Blender's scene and the runtime).
+ * The background layer is drawn from lod1 up on every tier (world.ts updateCulling), while Blender's copy of the scene
+ * (render_line.load_asset, light_pass.py, the ceiling-pt renders) takes lod0. For most assets the two levels look
+ * alike; the inspector's sorting shelves are not: their lod1 replaces each shelf's row of standing assemblies by one
+ * solid block (build_background.py sort_shelves), so at R110 (3 ft from the lens) the runtime draws a crate-like
+ * stack of boxes where the path trace shows the open pipe frame with assemblies, and at R112's left edge the open rack
+ * is missing. Assets listed here are drawn by the tier's own bands (lod0 near) and warmed from lod0; the rest of the
+ * layer keeps the lod1 floor. Two placements (State B); about +1,800 triangles each and one draw call more within the
+ * lod1 distance (18 m on high).
+ *
+ * Empty since D219 option (b) (2026-12-21): at lod0 the shelves' 8-sided stand-in assemblies read as granite pedestals
+ * 3 ft from the R110 lens (docs/qa/dev_mach_clutter.md), so the runtime draws main's lod1 again. The detailed lod0
+ * waits in the night re-bake queue (world/lighting/rebake_queue/mach-clutter_sort_shelves.patch), which puts the asset
+ * back here.
+ */
+export const BG_LOD0_ASSETS: ReadonlySet<string> = new Set<string>([]);
+
 /** Bake record of the background (lightmap.json background.assets): id -> { sha256 } (or a bare hash). */
 export type BakeAssets = Record<string, unknown>;
 

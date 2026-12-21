@@ -1,0 +1,114 @@
+== main render R001 A 4.08 4.31 4.03
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R001 --state A --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R001_A_t1800_photo1914.png  (1600x1154, sim t = 1800000 ms, hash 64cb68d15d545507)
+== main who R001 A
+npm notice run 'tsx' tools/who.ts --camera R001 --state A --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R001_A_t1800.who.json 55 men in view
+== main render R002 B 5.17 4.54 4.12
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R002 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R002_B_t1800_photo1914.png  (1600x1978, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== main who R002 B
+npm notice run 'tsx' tools/who.ts --camera R002 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R002_B_t1800.who.json 44 men in view
+== main render R003 B 5.91 4.74 4.19
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R003 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R003_B_t1800_photo1914.png  (1600x856, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== main who R003 B
+npm notice run 'tsx' tools/who.ts --camera R003 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R003_B_t1800.who.json 36 men in view
+== main render R004 B 6.73 4.95 4.27
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R004 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R004_B_t1800_photo1914.png  (1600x845, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== main who R004 B
+npm notice run 'tsx' tools/who.ts --camera R004 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R004_B_t1800.who.json 54 men in view
+== main render R108 A 6.39 4.93 4.28
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R108 --state A --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R108_A_t1800_photo1914.png  (1600x1270, sim t = 1800000 ms, hash 64cb68d15d545507)
+== main who R108 A
+npm notice run 'tsx' tools/who.ts --camera R108 --state A --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R108_A_t1800.who.json 53 men in view
+== main render R110 B 6.19 4.93 4.28
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R110 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R110_B_t1800_photo1914.png  (1600x1057, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== main who R110 B
+npm notice run 'tsx' tools/who.ts --camera R110 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R110_B_t1800.who.json 40 men in view
+== main render R111 B 5.70 4.89 4.28
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R111 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R111_B_t1800_photo1914.png  (1600x1104, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== main who R111 B
+npm notice run 'tsx' tools/who.ts --camera R111 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R111_B_t1800.who.json 35 men in view
+== main render R112 B 5.80 4.94 4.30
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R112 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/R112_B_t1800_photo1914.png  (1600x1074, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== main who R112 B
+npm notice run 'tsx' tools/who.ts --camera R112 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/main/who/R112_B_t1800.who.json 39 men in view
+== branch render R001 A 7.11 5.24 4.42
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R001 --state A --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R001_A_t1800_photo1914.png  (1600x1154, sim t = 1800000 ms, hash 64cb68d15d545507)
+== branch who R001 A
+npm notice run 'tsx' tools/who.ts --camera R001 --state A --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R001_A_t1800.who.json 55 men in view
+== branch render R002 B 6.90 5.36 4.49
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R002 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R002_B_t1800_photo1914.png  (1600x1978, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== branch who R002 B
+npm notice run 'tsx' tools/who.ts --camera R002 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R002_B_t1800.who.json 44 men in view
+== branch render R003 B 6.59 5.38 4.52
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R003 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R003_B_t1800_photo1914.png  (1600x856, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== branch who R003 B
+npm notice run 'tsx' tools/who.ts --camera R003 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R003_B_t1800.who.json 36 men in view
+== branch render R004 B 6.96 5.50 4.57
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R004 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R004_B_t1800_photo1914.png  (1600x845, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== branch who R004 B
+npm notice run 'tsx' tools/who.ts --camera R004 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R004_B_t1800.who.json 54 men in view
+== branch render R108 A 6.90 5.56 4.60
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R108 --state A --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R108_A_t1800_photo1914.png  (1600x1270, sim t = 1800000 ms, hash 64cb68d15d545507)
+== branch who R108 A
+npm notice run 'tsx' tools/who.ts --camera R108 --state A --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R108_A_t1800.who.json 53 men in view
+== branch render R110 B 6.25 5.48 4.59
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R110 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R110_B_t1800_photo1914.png  (1600x1057, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== branch who R110 B
+npm notice run 'tsx' tools/who.ts --camera R110 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R110_B_t1800.who.json 40 men in view
+== branch render R111 B 5.83 5.42 4.59
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R111 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R111_B_t1800_photo1914.png  (1600x1104, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== branch who R111 B
+npm notice run 'tsx' tools/who.ts --camera R111 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R111_B_t1800.who.json 35 men in view
+== branch render R112 B 6.20 5.51 4.63
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R112 --state B --t 1800 --mode photo1914 --seed 1 --width 1600 --tier high --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/ --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/R112_B_t1800_photo1914.png  (1600x1074, sim t = 1800000 ms, hash f28918d7f25d02ad)
+== branch who R112 B
+npm notice run 'tsx' tools/who.ts --camera R112 --state B --t 1800 --seed 1 --out /private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who --skip-build
+/private/tmp/claude-501/s/702063390616/scratchpad/clutter/branch/who/R112_B_t1800.who.json 39 men in view
+== chrome left:
+DONE

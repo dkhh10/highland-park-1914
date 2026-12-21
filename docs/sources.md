@@ -2696,6 +2696,81 @@ Rights: all items below are US publications of 1913-1916, public domain; short q
   "on a conveyor track, ending in an automatic elevator" (p.21). Printed 1916: corroboration only.
   Confidence: low for 1913/14.
 
+## Added by machinery pass mach-clutter (2026-12-21; D215 ruling 2 item 2, re-sourced under D217 ruling 6): bench, shelf, floor and post clutter
+
+No new source id. The ceiling test (`docs/qa/ceiling_test.md`, critic tell 2) found the benches tidy and sparse and
+the stacks, lamps, pulleys and posts on a perfect grid. **Under D217 ruling 6 no kind or density rests on the eight
+matched check-4 photographs** (R001, R002, R003, R004, R108, R110, R111, R112; S001 leaves 40, 128, 130, 132, 133 and
+NARA 1633486): they are the test set. A first version did read density and kinds from R108 and R110-R112; it was
+re-sourced the same day. Plate readings below are from **unmatched** S001 plates (reference only, nothing traced or
+shipped):
+
+- **S001 p.21 (leaf 42), photo R005:** the magneto-field benches loaded the whole length with shallow trays and loose
+  field parts. Basis for bench-top density and for loose magnets on the magneto benches.
+- **S001 p.111 (leaf 134), photo R028:** transmission covers piled along the far bench, work lying loose on the near
+  bench; two boxes and scrap on the floor; a tall can or drum at the right-hand bench.
+- **S001 p.118 (leaf 141), photo R113:** blocks and parts across the motor bench; crankshafts racked under the bench
+  front; a labelled box on a side table.
+- **S001 p.120 upper and lower (leaf 143), photos R114, R115:** one wiping cloth hanging over the front edge of a
+  working bench in each plate, among the lighter things in the frame; an open shelf rack holding piston-and-rod
+  assemblies stood on their crowns, rods up (see the R114 note above); scrap on the floor (R115).
+- **S001 p.122 lower (leaf 145), photo R031:** wooden boxes stacked (up to about three) on the floor beside the motor
+  line; a box of parts on the pipe-frame bench's low shelf.
+- **S001 p.124 (leaf 147), photo R116:** drums at the motor line's end.
+- **S001 p.284 (leaf 307), photo R109:** "barrels and boxes of parts" on the motor-assembling floor (photo index).
+- **S001 p.419 upper (leaf 444), photo R041, caption:** "the careful manner in which stock is piled ... light and
+  cleanliness of shop": reason to keep post-side floor stock sparse (0-2 per column).
+- **Text:** S001 p.104 (leaf 127) drawing and text: bench 14 x 4 ft, rods brought to the bench; S001 p.105 text: the
+  inspector sorts assemblies "according to center marks on the piston head"; rod nuts drawn up and cottered at the
+  bench (wrench, pliers).
+
+Rules: `world/layout/clutter_se.json` (every kind and zone has its own `src` with the reasoning); generator
+`world/src/clutter.ts`; report `npx tsx world/tools/clutter_report.ts`.
+
+- **Kinds** (all existing assets, no new mesh): piston-and-rod assemblies stood on their crowns (R114; on the bench
+  top is an estimate, lean 0-9 deg), rods with caps lying at any angle (the bench's work, S001 p.104), rod heaps on
+  the low shelves (R031, R113), loose small parts (R005, R028, R115), cans on the floor only (R028, R116), hand tools
+  (open-end wrench, pliers: S001 p.105 text; copper hammer laid flat: estimate), V magnets on the magneto benches
+  (R005), wiping cloths over bench edges (R114, R115), totes in stacks of 1-3 (R031, R028, R113), crates of 1-2 and
+  nail kegs (the parts barrel at 0.6 scale: 14.4 in across, 20 in high) (R109, R031). Period: every one is a
+  1913/14 hand-shop object already used in the scene; no powered tool. **Removed** in the re-sourcing: work coats on
+  column hook straps (rested only on R108); cans on bench tops (only R111/R112); rod heaps on the open floor (only
+  R110/R112); totes four high.
+- **Density:** 50-70 slots on a 14 x 4 ft piston bench top in State B and 40-60 in State A (no piece count is read
+  from any plate; the unmatched plates show tops loaded over most of their length), 16-26 on the north row's
+  benches, 12-18 on the narrow magneto benches, 1-3 cloths per piston bench, 0-2 floor props per column (287 props
+  in all at seed 1914). Kinds that would add an instanced set for one or two props are left out (draw calls). All
+  **estimate**, confidence low: the plates show the kind of load, not places or counts for these benches.
+- **Tone** (albedo multiplier per prop): clean to oily metal 0.6-0.95 with 20-30 % oil-blackened at 0.35-0.55;
+  cloths 0.5-0.85 (R114, R115: light in the frame; the D215 item 1 wish for dark cloth is withdrawn by D217).
+  Estimate by reasoning, not fitted to a plate or a render (D082).
+- **Keep-outs** (estimate, reasons in the file): 4 ft from every matched camera and tour waypoint; a background
+  man's body radius plus 0.1 ft; the magneto line corridor of both states (X 515-612, Y 143.5-159.6); tops under
+  6 ft (the flash lamp is never below 8 ft and keeps 0.3 m clearance, `world/lighting/flash_lamp.json`).
+
+- **Fixes after the blind comparison (D219; `docs/qa/dev_mach_clutter.md`), no new source:**
+  1. *R110 near sort shelves* (the "two rods on octagonal granite pedestals"): these are the inspector's sort
+     shelves (`prop.bg.sort_shelves`). Decision (option b): the runtime draws main's lod1 again (`BG_LOD0_ASSETS`
+     empty). A detailed lod0 failed the asset's UV2 check (18,128 triangles, 3,623 islands at 64 px), and the asset is
+     lightmapped in the bg bake (`assets/light/shop_se.lightmap.json`, `bg.south_piston_bench.02`). A lighter lod0
+     (16-sided pistons, rods with cap bosses and no bolts, LM_PX 128, UV2 must pass) is queued for the night
+     re-bake as `world/lighting/rebake_queue/mach-clutter_sort_shelves.patch` (option a, not built).
+  2. *Interpenetration:* a prop's lean is now part of its footprint, so a leaning rod cannot reach a neighbour.
+     The standing assemblies' lean is cut from 9 to 5 deg (estimate). Thin props no longer share a place with
+     a prop lying on the same surface (height-band tolerance 0.005 ft, was 0.02).
+  3. *Departments:* each zone names the department of its bench, and each kind names the departments it
+     belongs to (`depts`). Connecting rods and piston-and-rod assemblies go only on the piston-and-rod benches
+     (S001 pp.104-109); magnets only on the magneto benches (S001 p.110; R005). The north bench row's work is
+     named by no unmatched source, so it carries only loose fasteners and hand tools (8-14 per bench, estimate).
+     Tools, cloths, cans, totes, crates and kegs are general shop stock (`any`).
+
+- **Performance (accepted by the coordinator, 2026-12-21):** the clutter adds 13-33 camera-pass draw calls per
+  matched view. R002, R004, R108, R110, R111 and R112 then exceed the 350 high-tier budget (R004 and R110 were
+  already over on main). The overruns are accepted because the D171 frame-time gate holds: +0.14 ms in both orders
+  against main 94d34801, with the control valid (`renders/dev/mach/clutter2/d171/`).
+
+Confidence for all: low. Seed 1914 (arbitrary, for reproducibility).
+
 ## Added by historian (worker costume census, 2026-12-21; D215 ruling 2 item 1)
 
 - **S379 Historian costume census of Ford Highland Park floor workers, 1914 (count, this project, 2026-12-21).**

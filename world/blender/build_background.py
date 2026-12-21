@@ -640,16 +640,17 @@ P = {"piston_d": 3.75, "piston_L": 4.1, "pin_d": 0.75, "pin_t": 1.9, "rod_cc": 7
 IN = 1 / 12.0
 
 
-def piston(mb, base, axis, lod, detail=True, pin_dir=None):
+def piston(mb, base, axis, lod, detail=True, pin_dir=None, mats=None):
     """Model T piston, base = skirt bottom centre, axis towards the crown. Machined gray iron all
     over outside (S001 p.197); with `detail` (lod 0-1) hollow skirt, three ring grooves and the pin
     with brass bush ends across it, else a closed solid."""
+    m = (lambda x: (mats or {}).get(x, x))               # mats: material substitutions (mach-clutter fix 1)
     R, L = P["piston_d"] / 2 * IN, P["piston_L"] * IN
     # 16 sides at lod1 for the rows (sides meet at 22.5 deg: smooth-shaded, the outline reads round
     # at bench distance), 18 for the detailed piston at the men's hands
     n = {0: 20, 1: 18, 2: 6}[lod] if detail else {0: 16, 1: 16, 2: 4}[lod]
     if lod == 2 or not detail:
-        revolve(mb, base, axis, [(0, 0), (R, 0), (R, L), (0, L)], n, CI_MACH)
+        revolve(mb, base, axis, [(0, 0), (R, 0), (R, L), (0, L)], n, m(CI_MACH))
         return
     w, d, wall = 0.16 * IN, 0.09 * IN, 0.2 * IN
     prof = [(0, L - 0.45 * IN), (R - wall, L - 0.45 * IN), (R - wall, 0), (R, 0)]
@@ -657,22 +658,23 @@ def piston(mb, base, axis, lod, detail=True, pin_dir=None):
         top = L - (0.22 + k * 0.3) * IN
         prof += [(R, top - w), (R - d, top - w), (R - d, top), (R, top)]
     prof += [(R, L), (0, L)]
-    revolve(mb, base, axis, prof, n, CI_MACH)
+    revolve(mb, base, axis, prof, n, m(CI_MACH))
     # piston pin across, in brass bushes whose ends show on the skirt (S001 p.197)
     a = Vector(axis).normalized()
     side = Vector(pin_dir).normalized() if pin_dir else a.cross(Vector((0, 0, 1)) if abs(a.z) < 0.9 else Vector((1, 0, 0))).normalized()
     c = Vector(base) + a * (L - P["pin_t"] * IN)
     rb = P["pin_d"] / 2 * IN
     for sg in (-1, 1):
-        tube(mb, c + side * sg * (R - 0.12 * IN), c + side * sg * (R + 0.012 * IN), rb + 0.07 * IN, rb, seg(lod, 12), BRASS)
-    cyl_axis(mb, c - side * (R - 0.05 * IN), c + side * (R - 0.05 * IN), rb, seg(lod, 12), STL_MACH)
+        tube(mb, c + side * sg * (R - 0.12 * IN), c + side * sg * (R + 0.012 * IN), rb + 0.07 * IN, rb, seg(lod, 12), m(BRASS))
+    cyl_axis(mb, c - side * (R - 0.05 * IN), c + side * (R - 0.05 * IN), rb, seg(lod, 12), m(STL_MACH))
     return c, side
 
 
-def conrod(mb, small_c, big_c, eye_axis, lod, pin=False):
+def conrod(mb, small_c, big_c, eye_axis, lod, pin=False, mats=None):
     """Model T connecting rod (S001 p.197: steel drop forging, pin clamped in the top eye by a
     pinch screw, big end capped and babbitted, cap on two bolts, brass liners between cap and rod).
     small_c, big_c: eye centres; eye_axis: pin direction (perpendicular to the rod)."""
+    m = (lambda x: (mats or {}).get(x, x))               # mats: material substitutions (mach-clutter fix 1)
     S, Bc = Vector(small_c), Vector(big_c)
     d = (Bc - S).normalized()
     e = Vector(eye_axis)
@@ -682,33 +684,33 @@ def conrod(mb, small_c, big_c, eye_axis, lod, pin=False):
     sro, bro, bri = P["small_ro"] * IN, P["big_ro"] * IN, P["big_bore"] / 2 * IN
     sw, bw = P["small_w"] * IN, P["big_w"] * IN
     # eyes
-    tube(mb, S - e * sw / 2, S + e * sw / 2, sro, P["pin_d"] / 2 * IN, nn, FORGED)
-    tube(mb, Bc - e * bw / 2, Bc + e * bw / 2, bro, bri + P["babbitt"] * IN, nn, FORGED)
+    tube(mb, S - e * sw / 2, S + e * sw / 2, sro, P["pin_d"] / 2 * IN, nn, m(FORGED))
+    tube(mb, Bc - e * bw / 2, Bc + e * bw / 2, bro, bri + P["babbitt"] * IN, nn, m(FORGED))
     if lod < 2:
-        tube(mb, Bc - e * (bw / 2 - 0.01 * IN), Bc + e * (bw / 2 - 0.01 * IN), bri + P["babbitt"] * IN, bri, nn, BABBITT)
+        tube(mb, Bc - e * (bw / 2 - 0.01 * IN), Bc + e * (bw / 2 - 0.01 * IN), bri + P["babbitt"] * IN, bri, nn, m(BABBITT))
     # shank: I-section (flanges along the rod edges, thin web) from eye to eye
     a0, a1 = S + d * (sro - 0.05 * IN), Bc - d * (bro - 0.05 * IN)
     W, H = P["shank_w"] * IN, P["shank_h"] * IN
     if lod < 2:
         for sg in (-1, 1):
-            mb.beam(a0 + p * sg * (W / 2 - 0.08 * IN), a1 + p * sg * (W / 2 - 0.08 * IN), 0.16 * IN, H, FORGED, up=tuple(e))
-        mb.beam(a0, a1, W - 0.3 * IN, P["web"] * IN, FORGED, up=tuple(e))
+            mb.beam(a0 + p * sg * (W / 2 - 0.08 * IN), a1 + p * sg * (W / 2 - 0.08 * IN), 0.16 * IN, H, m(FORGED), up=tuple(e))
+        mb.beam(a0, a1, W - 0.3 * IN, P["web"] * IN, m(FORGED), up=tuple(e))
         # pinch-screw boss on the small eye and its screw (S001 p.106: "the pin-pinching screw in the rod top-end")
         bc = S + p * (sro + 0.12 * IN)
-        mb.beam(bc - d * 0.22 * IN, bc + d * 0.22 * IN, 0.3 * IN, sw * 0.8, FORGED, up=tuple(e))
-        cyl_axis(mb, bc + p * 0.15 * IN - d * 0.3 * IN, bc + p * 0.15 * IN - d * 0.42 * IN, 0.12 * IN, 6, STL_MACH)
+        mb.beam(bc - d * 0.22 * IN, bc + d * 0.22 * IN, 0.3 * IN, sw * 0.8, m(FORGED), up=tuple(e))
+        cyl_axis(mb, bc + p * 0.15 * IN - d * 0.3 * IN, bc + p * 0.15 * IN - d * 0.42 * IN, 0.12 * IN, 6, m(STL_MACH))
     else:
-        mb.beam(a0, a1, W, H, FORGED, up=tuple(e))
+        mb.beam(a0, a1, W, H, m(FORGED), up=tuple(e))
     # cap: bolt bosses either side of the big eye, brass liner at the joint, bolts with nuts
     for sg in (-1, 1):
         q = Bc + p * sg * (bro + 0.12 * IN)
-        mb.beam(q - d * 0.42 * IN, q + d * 0.42 * IN, 0.34 * IN, bw * 0.9, FORGED, up=tuple(e))
+        mb.beam(q - d * 0.42 * IN, q + d * 0.42 * IN, 0.34 * IN, bw * 0.9, m(FORGED), up=tuple(e))
         if lod < 2:
-            mb.beam(q - d * P["liner"] / 2 * IN, q + d * P["liner"] / 2 * IN, 0.4 * IN, bw * 0.94, BRASS, up=tuple(e))
-            cyl_axis(mb, q - d * 0.55 * IN, q + d * 0.5 * IN, 0.15 * IN, 6, STL_MACH)                # bolt
-            cyl_axis(mb, q + d * 0.42 * IN, q + d * 0.68 * IN, 0.26 * IN, 6, STL_MACH)               # nut
+            mb.beam(q - d * P["liner"] / 2 * IN, q + d * P["liner"] / 2 * IN, 0.4 * IN, bw * 0.94, m(BRASS), up=tuple(e))
+            cyl_axis(mb, q - d * 0.55 * IN, q + d * 0.5 * IN, 0.15 * IN, 6, m(STL_MACH))                # bolt
+            cyl_axis(mb, q + d * 0.42 * IN, q + d * 0.68 * IN, 0.26 * IN, 6, m(STL_MACH))               # nut
     if pin:
-        cyl_axis(mb, S - e * 1.3 * IN, S + e * 1.3 * IN, P["pin_d"] / 2 * IN, seg(lod, 10), STL_MACH)
+        cyl_axis(mb, S - e * 1.3 * IN, S + e * 1.3 * IN, P["pin_d"] / 2 * IN, seg(lod, 10), m(STL_MACH))
     return d, e, p
 
 
@@ -1523,6 +1525,7 @@ def sort_shelves(lod):
                 y = -D + 0.3 + j * (pitch + 0.08) + rng.uniform(-0.02, 0.02)
                 _pr_standing(mb, x, y, z + 0.04, rng, lean=(2.0, 12.0))
     return mb
+
 
 
 # ---- machinery pass 13: R108 cloths, R002 line end ------------------------------------------------------------

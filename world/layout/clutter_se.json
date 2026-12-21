@@ -1,0 +1,794 @@
+{
+ "schema": "clutter/0.1",
+ "about": "Machinery pass mach-clutter (D215 ruling 2 item 2; kinds and densities re-sourced from unmatched S001 plates and text under D217 ruling 6): a seeded layer of small props on the bench tops, the benches' low shelves, the floor at the bench ends and round the columns of the south-east shop block, placed irregularly. NOT simulated (no station, worker or unit link; changes no KPI). Not in any bake scene and not in the bake's layout digest (world/src/lit/layoutDigest.ts reads plant.json, dressing_se.json and background_se.json only): drawn probe-lit after the first view with the background layer's late assets (world/src/background.ts loadLate, world/src/clutterLayer.ts). Kinds that would add an instanced set for one or two props (a run of standing assemblies, an oil box, a bare flywheel, a tote of assemblies, a gauge clamp) are left out: each set is one or more draw calls in every view that sees one of its props.",
+ "generator": "world/src/clutter.ts expandClutter(rules, clutterInputsFrom(...)): rules from this file, anchors and obstacles from background_se.json, dressing_se.json and plant.json (env columns and sheets), keep-outs from world/cameras (matched cameras and tour waypoints) and the background men; per anchor a mulberry32 stream keyed by seed, zone id and anchor id. Report: npx tsx world/tools/clutter_report.ts",
+ "frame": "plant frame, feet (world_scene.md §2); rotZ degrees counter-clockwise from above; asset boxes from assets/manifest.json bbox_m",
+ "seed": 1914,
+ "seed_src": {
+  "source": "estimate",
+  "reason": "An arbitrary fixed integer so that the layer is the same on every load and in every tool (reproducibility); no physical meaning."
+ },
+ "keepOut": {
+  "cameraFt": 4.0,
+  "manFt": 1.6,
+  "maxTopFt": 6.0,
+  "marginFt": 0.04,
+  "openFrames": [
+   "mach.bg.pipe_lattice"
+  ],
+  "src": {
+   "source": "estimate",
+   "reason": "cameraFt: no floor prop within 4 ft in plan (plus its own radius) of a matched camera or a tour waypoint: the camera-clearance rule for men is 2 ft plus a 1.5-ft body (world/tools/cameraClearanceMeasure.ts CLEAR); a prop 3 ft from a lens fills a frame corner (R110's sort shelves at 3 ft cover about 13 % of the frame, docs/qa/ceiling_test.md). manFt: a background man's body radius 1.5 ft (CLEAR.BODY_R_FT) plus 0.1 ft, measured from his row-jitter segment. maxTopFt: the flash lamp is never placed below 8 ft and keeps 0.3 m from any static surface (world/lighting/flash_lamp.json clearance_m, lit.ts heightMin_m 2.438 m), so props kept under 6 ft cannot move it. marginFt: about half an inch between props, a hand's slack in a heap of parts. openFrames: the R004 pipe lattice (machinery pass 13) is an open frame of pipes whose bounding box spans 20 x 18 ft over the North Bench; as a solid it would refuse every prop on that bench."
+  },
+  "rects": [
+   {
+    "id": "magneto_line",
+    "X": [
+     515.0,
+     612.0
+    ],
+    "Y": [
+     143.5,
+     159.6
+    ],
+    "src": {
+     "source": "estimate",
+     "reason": "The magneto line of both states (world/layout/magneto_A.json, magneto_B.json: axis Y 151.5 from X 530 to 590, stations, troughs, racks and the chain drive east of it) with its men's stand-off on both sides and the R004 drive end: no floor clutter where the simulation's men and units work or the line's own props stand."
+    }
+   }
+  ]
+ },
+ "kinds": [
+  {
+   "id": "pr_standing",
+   "asset": "prop.bg.wip.piston_rod",
+   "tiltXDeg": -90,
+   "leanMaxDeg": 5,
+   "yaw": "free",
+   "tone": [
+    0.62,
+    0.95
+   ],
+   "darkShare": 0.25,
+   "darkTone": [
+    0.38,
+    0.55
+   ],
+   "shadow": false,
+   "depts": [
+    "piston_rod"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A piston-and-rod assembly standing on its piston crown, rod up: S001 p.120 upper (leaf 143, photo R114) shows a shelf rack at the motor line holding assemblies stood on their crowns, rods up (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6); S001 p.105 text: the inspector sorts assemblies 'according to center marks on the piston head'. That they also stand on the bench top, the lean up to 5 deg (cut from 9 with mach-clutter fix 2, D219: the lean is now part of each prop's footprint, so a leaning rod keeps clear of its neighbours; at 9 deg the wider footprints left about a quarter of the assemblies placed) and the oily tone are estimates."
+   }
+  },
+  {
+   "id": "rod_lying",
+   "asset": "prop.bg.wip.rod_parts",
+   "yaw": "free",
+   "tone": [
+    0.6,
+    0.95
+   ],
+   "darkShare": 0.25,
+   "darkTone": [
+    0.38,
+    0.55
+   ],
+   "shadow": false,
+   "depts": [
+    "piston_rod"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A connecting rod with its cap lying on the bench at any angle: the rods are the bench's work (S001 p.104 text and drawing, leaf 127: rods brought to the bench and assembled at its vises); unmatched plates of working benches show loose work lying across the tops (S001 p.111, leaf 134, R028; p.118, leaf 141, R113). Angle free, tone estimate."
+   }
+  },
+  {
+   "id": "rod_bundle",
+   "asset": "prop.bg.wip.rods",
+   "yaw": "free",
+   "tone": [
+    0.6,
+    0.9
+   ],
+   "darkShare": 0.2,
+   "darkTone": [
+    0.4,
+    0.55
+   ],
+   "shadow": false,
+   "depts": [
+    "piston_rod"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A loose heap of rods (the supply asset of mach-blockg, S001 p.104 text on the rods brought to the bench); placed off its supply place as a second heap, estimate."
+   }
+  },
+  {
+   "id": "litter",
+   "asset": "prop.bg.wip.litter",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.95
+   ],
+   "darkShare": 0.3,
+   "darkTone": [
+    0.35,
+    0.5
+   ],
+   "shadow": false,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Loose small parts (nuts, cotter pins, bolts), the machinery pass 33 asset: S001 p.120 lower (leaf 143, R115) and p.111 (leaf 134, R028) show small scrap and pieces on the floor by the benches, S001 p.21 (leaf 42, R005) small parts loose on the bench top between the trays (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). Count and angle estimate."
+   }
+  },
+  {
+   "id": "can",
+   "asset": "prop.bg.can_parts",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.85
+   ],
+   "darkShare": 0.3,
+   "darkTone": [
+    0.32,
+    0.48
+   ],
+   "shadow": false,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A can of small parts on the floor at a bench end or a column: S001 p.111 (leaf 134, R028) shows a tall can or drum on the floor at the right-hand bench, p.124 (leaf 147, R116) drums at the motor line's end (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). Not placed on bench tops any more (no unmatched plate shows cans there). Count and places estimated."
+   }
+  },
+  {
+   "id": "wrench",
+   "asset": "prop.tool.wrench",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.9
+   ],
+   "shadow": false,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "An open-end wrench left on the bench (the existing hand-tool asset; S001 p.105 text names the rod nuts drawn up at the bench). Period hand tool, forged steel; places and count estimated."
+   }
+  },
+  {
+   "id": "pliers",
+   "asset": "prop.tool.pliers",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.9
+   ],
+   "shadow": false,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Pliers for the cotter pins of the rod nuts (S001 p.105 text: rod bolts cottered at the bench); the existing hand-tool asset; places and count estimated."
+   }
+  },
+  {
+   "id": "hammer",
+   "asset": "prop.tool.hammer_copper",
+   "tiltXDeg": 90,
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.85
+   ],
+   "shadow": false,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A soft (copper) hammer lying on its side: the existing hand-tool asset, laid flat (tilt 90 deg about its head axis); a soft hammer is what an assembler uses to seat pins and caps without marking them (estimate)."
+   }
+  },
+  {
+   "id": "magnet",
+   "asset": "part.magnet.v",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.9
+   ],
+   "darkShare": 0.2,
+   "darkTone": [
+    0.4,
+    0.55
+   ],
+   "shadow": false,
+   "depts": [
+    "magneto"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Loose V magnets on the magneto benches (the magnet asset of slice 1, S132): S001 p.21 (leaf 42, R005) shows the magneto-field benches loaded the whole length with trays and loose field parts (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6); magnets are the commonest small part of that work (estimate)."
+   }
+  },
+  {
+   "id": "rag",
+   "asset": "prop.bg.cloth_draped",
+   "hang": true,
+   "yaw": "axis",
+   "yawJitterDeg": 12,
+   "tone": [
+    0.5,
+    0.85
+   ],
+   "shadow": false,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A wiping cloth hung over the bench edge (machinery pass 26 asset): S001 p.120 upper and lower (leaf 143, R114, R115) each show one cloth hanging over the front edge of a working bench (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). In both plates the cloths are among the lighter things in the flash-lit frame, so they are drawn mid to light (tone 0.5-0.85, estimate, not fitted to a plate or render; the D215 item 1 wish for dark cloth is withdrawn by D217)."
+   }
+  },
+  {
+   "id": "rod_heap",
+   "asset": "prop.bg.wip.rod_heap",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.9
+   ],
+   "darkShare": 0.3,
+   "darkTone": [
+    0.35,
+    0.5
+   ],
+   "shadow": false,
+   "depts": [
+    "piston_rod"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A tangle of rods on the bench's low shelf (machinery pass 11 asset): S001 p.122 lower (leaf 145, R031) shows a box of parts on the low rail shelf of the pipe-frame bench, p.118 (leaf 141, R113) crankshafts racked under the bench front (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). Not placed on the open floor any more. Estimate."
+   }
+  },
+  {
+   "id": "tote",
+   "asset": "prop.box.tote",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.9
+   ],
+   "stack": {
+    "weights": [
+     0.5,
+     0.35,
+     0.15
+    ],
+    "jitterFt": 0.08,
+    "yawJitterDeg": 9
+   },
+   "shadow": true,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Wooden tote boxes, singly or in stacks of 1 to 3: S001 p.122 lower (leaf 145, R031) shows wooden boxes stacked on the floor beside the motor line, p.111 (leaf 134, R028) boxes on the floor by the benches, p.118 (leaf 141, R113) a labelled box on a side table (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). Weights, offsets and turns estimated; no stack higher than three (none higher in those plates)."
+   }
+  },
+  {
+   "id": "crate",
+   "asset": "prop.crate.parts",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.85
+   ],
+   "stack": {
+    "weights": [
+     0.7,
+     0.3
+    ],
+    "jitterFt": 0.12,
+    "yawJitterDeg": 7
+   },
+   "shadow": true,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A wooden parts crate, sometimes two stacked: S001 p.284 (leaf 307, R109) 'barrels and boxes of parts' on the motor-assembling floor (photo index), p.122 lower (leaf 145, R031) boxes on the floor (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6); estimate."
+   }
+  },
+  {
+   "id": "keg",
+   "asset": "prop.barrel.parts",
+   "scale": 0.6,
+   "yaw": "free",
+   "tone": [
+    0.45,
+    0.8
+   ],
+   "shadow": true,
+   "depts": [
+    "any"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "A small keg of parts (nuts, cotters, pins), the parts barrel at 0.6 scale: 14.4 in across, 20 in high, the size of a common nail keg (estimate); barrels of parts stand on the floor in S001 p.284 (leaf 307, R109) (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6)."
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "piston_rags",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07",
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "edge",
+   "edges": [
+    "e",
+    "n",
+    "s"
+   ],
+   "z": 2.917,
+   "inset": [
+    0.8,
+    0.5
+   ],
+   "count": [
+    1,
+    3
+   ],
+   "mix": {
+    "rag": 1
+   },
+   "dept": "piston_rod",
+   "photo": [
+    "R114",
+    "R115"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Wiping cloths over the bench edges, 1 to 3 per 14-ft bench in State B, away from the men's hands: S001 p.120 (leaf 143, R114, R115) shows one cloth over the front edge in about 6 to 10 ft of working bench (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). The east end (no man there in State B) and the long sides between the three assemblers. State A's seven men a side leave no free edge (estimate)."
+   }
+  },
+  {
+   "id": "magneto_bench_rags",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.r003_bench.01",
+     "bg.r003_bench.03",
+     "bg.r003_bench.06",
+     "bg.r003_bench.09"
+    ]
+   },
+   "surface": "edge",
+   "z": 2.838,
+   "inset": [
+    0.6,
+    0
+   ],
+   "count": [
+    0,
+    2
+   ],
+   "mix": {
+    "rag": 1
+   },
+   "dept": "magneto",
+   "photo": [
+    "R114",
+    "R115"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Cloths over those benches' edges, as piston_rags (S001 p.120, R114, R115; estimate)."
+   }
+  },
+  {
+   "id": "south_top_B",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    50,
+    70
+   ],
+   "mix": {
+    "pr_standing": 14,
+    "rod_lying": 18,
+    "rod_bundle": 3,
+    "litter": 8,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3
+   },
+   "dept": "piston_rod",
+   "photo": [
+    "R028",
+    "R005",
+    "R113",
+    "R114"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "South Bench, State B: unmatched S001 plates of working benches in spring 1914 show the tops loaded over most of their length: p.111 (leaf 134, R028) transmission covers piled along the far bench, p.21 (leaf 42, R005) trays and loose field parts the length of the magneto-field bench, p.118 (leaf 141, R113) blocks and parts across the motor bench; p.120 (leaf 143, R114) assemblies stood on their crowns (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). The piston bench's own plates are not used and no piece count is read from any plate; 50 to 70 slots are drawn over the 14 x 4 ft top (S001 p.104 drawing) and those that find no free place stay empty (estimate). Top height 2.917 ft as the layer's other bench-top placements (background_se.json bench_supply)."
+   }
+  },
+  {
+   "id": "south_top_A",
+   "state": "A",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    40,
+    60
+   ],
+   "mix": {
+    "pr_standing": 10,
+    "rod_lying": 24,
+    "litter": 9,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3
+   },
+   "dept": "piston_rod",
+   "photo": [
+    "R028",
+    "R005"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "South Bench, State A (September 1913, old style: each man does the whole job at his vise, background_se.json piston_bench_old): no slide, so the load is spread between the vises and more rods lie loose; fewer slots than State B (estimate; no 1913 plate of this bench). Density basis as south_top_B: unmatched S001 plates of working benches in spring 1914 show the tops loaded over most of their length: p.111 (leaf 134, R028) transmission covers piled along the far bench, p.21 (leaf 42, R005) trays and loose field parts the length of the magneto-field bench, p.118 (leaf 141, R113) blocks and parts across the motor bench; p.120 (leaf 143, R114) assemblies stood on their crowns (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). The piston bench's own plates are not used and no piece count is read from any plate."
+   }
+  },
+  {
+   "id": "north_top_B",
+   "state": "B",
+   "on": {
+    "ids": [
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    50,
+    70
+   ],
+   "mix": {
+    "pr_standing": 14,
+    "rod_lying": 18,
+    "rod_bundle": 3,
+    "litter": 8,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3
+   },
+   "dept": "piston_rod",
+   "photo": [
+    "R028",
+    "R005",
+    "R113",
+    "R114"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "North Bench, State B: as south_top_B (unmatched S001 plates of working benches in spring 1914 show the tops loaded over most of their length: p.111 (leaf 134, R028) transmission covers piled along the far bench, p.21 (leaf 42, R005) trays and loose field parts the length of the magneto-field bench, p.118 (leaf 141, R113) blocks and parts across the motor bench; p.120 (leaf 143, R114) assemblies stood on their crowns (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). The piston bench's own plates are not used and no piece count is read from any plate; estimate)."
+   }
+  },
+  {
+   "id": "north_top_A",
+   "state": "A",
+   "on": {
+    "ids": [
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    40,
+    60
+   ],
+   "mix": {
+    "pr_standing": 10,
+    "rod_lying": 24,
+    "litter": 9,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3
+   },
+   "dept": "piston_rod",
+   "photo": [
+    "R028",
+    "R005"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "North Bench, State A (old-style crews, far_piston_bench_north_old); as south_top_A (estimate)."
+   }
+  },
+  {
+   "id": "piston_shelves",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07",
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "shelf",
+   "z": 0.68,
+   "inset": [
+    0.4,
+    0.45
+   ],
+   "maxTopFt": 2.55,
+   "count": [
+    3,
+    6
+   ],
+   "mix": {
+    "rod_heap": 3,
+    "litter": 2,
+    "tote": 2
+   },
+   "dept": "piston_rod",
+   "photo": [
+    "R031",
+    "R113",
+    "R114"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "The benches' low shelf (height 0.68 ft as the layer's totes there, background_se.json bench_stock): S001 p.122 lower (leaf 145, R031) a box of parts on the low shelf of the pipe-frame bench, p.118 (leaf 141, R113) crankshafts racked under the bench front, p.120 upper (leaf 143, R114) an open rack of small parts (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6); heaps, totes and loose parts, 3 to 6 per bench (estimate). Kept 0.35 ft under the top's underside (maxTopFt 2.55)."
+   }
+  },
+  {
+   "id": "piston_ends",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07",
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "ends",
+   "endStrip": {
+    "gap": 0.4,
+    "depth": 4.0
+   },
+   "count": [
+    2,
+    5
+   ],
+   "mix": {
+    "keg": 3,
+    "tote": 3,
+    "crate": 1,
+    "can": 2,
+    "litter": 2
+   },
+   "dept": "piston_rod",
+   "photo": [
+    "R028",
+    "R031",
+    "R109"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Floor at the benches' short ends: kegs, totes, crates, cans and scrap: S001 p.111 (leaf 134, R028) boxes and a can on the floor by the benches, p.122 lower (leaf 145, R031) wooden boxes stacked on the floor beside the line, p.284 (leaf 307, R109) barrels and boxes of parts (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6); a strip 4 ft deep, 0.4 ft off the end (estimate)."
+   }
+  },
+  {
+   "id": "row_top",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.north_bench.01",
+     "bg.north_bench.07",
+     "bg.north_bench.12"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.15,
+    0.12
+   ],
+   "count": [
+    8,
+    14
+   ],
+   "mix": {
+    "litter": 10,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3
+   },
+   "dept": "unidentified",
+   "photo": [
+    "R028",
+    "R113"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "The bench row north of the magneto line (background_se.json north_bench). No unmatched source names this row's work (the layout places it from a matched photo), so it carries only department-free bench stock: loose small parts and hand tools, 8 to 16 slots per 14-ft bench, fewer than the piston benches (estimate; mach-clutter fix 3, D219: no connecting rods or piston-and-rod assemblies on a bench whose department is not the piston-and-rod job). Kinds of loose small parts and tools on working benches: S001 p.111 (leaf 134, R028), p.118 (leaf 141, R113)."
+   }
+  },
+  {
+   "id": "row_ends",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.north_bench.01",
+     "bg.north_bench.07",
+     "bg.north_bench.12"
+    ]
+   },
+   "surface": "ends",
+   "endStrip": {
+    "gap": 0.4,
+    "depth": 2.5
+   },
+   "count": [
+    1,
+    3
+   ],
+   "mix": {
+    "keg": 2,
+    "tote": 3,
+    "can": 1
+   },
+   "dept": "unidentified",
+   "photo": [
+    "R028",
+    "R031"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Floor at the north row's bench ends, as piston_ends (S001 p.111 R028, p.122 R031; estimate)."
+   }
+  },
+  {
+   "id": "magneto_bench_top",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.r003_bench.01",
+     "bg.r003_bench.03",
+     "bg.r003_bench.06",
+     "bg.r003_bench.09"
+    ]
+   },
+   "surface": "top",
+   "z": 2.838,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    12,
+    18
+   ],
+   "mix": {
+    "magnet": 14,
+    "wrench": 3,
+    "pliers": 3,
+    "hammer": 2,
+    "litter": 2
+   },
+   "dept": "magneto",
+   "photo": [
+    "R005"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "The narrow benches between the State B line and its hung sheets (background_se.json r003_bench): magnets and tools beside the flywheels already there, as the magneto-field benches of S001 p.21 (leaf 42, R005) are loaded the whole length (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6); top 2.838 ft as those flywheels' placements (estimate)."
+   }
+  },
+  {
+   "id": "post_floor",
+   "state": "AB",
+   "on": {
+    "envAsset": "env.shop.column",
+    "within": {
+     "X": [
+      515.0,
+      625.0
+     ],
+     "Y": [
+      105.0,
+      180.0
+     ]
+    }
+   },
+   "surface": "post",
+   "ring": [
+    0.95,
+    2.5
+   ],
+   "count": [
+    0,
+    2
+   ],
+   "mix": {
+    "keg": 3,
+    "tote": 3,
+    "crate": 2,
+    "can": 2
+   },
+   "dept": "shop_floor",
+   "photo": [
+    "R109",
+    "R031",
+    "R028"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Post-side clutter: kegs, totes, crates and cans set against the columns, 0 to 2 per column at random (D215 ruling 2 item 2: 'break the grids ... posts'). Kinds from S001 p.284 (leaf 307, R109) barrels and boxes of parts on the floor, p.122 lower (leaf 145, R031) and p.111 (leaf 134, R028) boxes on the floor (unmatched S001 plate; the eight matched check-4 photographs R001-R004, R108, R110-R112 are test photos and are not used for kinds or density, D217 ruling 6). Cut from 0-3 to 0-2: S001 p.419 upper (leaf 444, R041) stresses 'the careful manner in which stock is piled' and the 'cleanliness of shop'. Ring 0.95-2.5 ft from the column centre (the column shaft is about 1.2 ft across, plant.json); estimate."
+   }
+  }
+ ],
+ "departments": {
+  "piston_rod": "The piston-and-rod assembling job: the South and North piston benches (background_se.json piston_bench, far_piston_bench_north) and their shelves and ends (S001 pp.104-109 text and the p.104 drawing).",
+  "magneto": "The flywheel-magneto job: the narrow benches beside the State B magneto line (background_se.json r003_bench; S001 p.110 text on the magneto assembling line; p.21, leaf 42, R005 magneto-field benches).",
+  "unidentified": "Benches whose work no unmatched source names (the north_bench row): department-free stock and tools only.",
+  "shop_floor": "The floor round the columns: shop stock containers only.",
+  "any": "Kinds that any bench or floor of the shop carries: hand tools (S001 p.105 text), loose fasteners, cloths (R114, R115), cans, totes, crates and kegs of stock (R028, R031, R109).",
+  "src": {
+   "source": "estimate",
+   "reason": "mach-clutter fix 3 (D219): every prop must belong to the department of its bench. Department of each anchor from its layout group's own sourced text; kinds that are parts of one job (connecting rods, piston-and-rod assemblies, magnets) only in that job's zones."
+  }
+ }
+}
