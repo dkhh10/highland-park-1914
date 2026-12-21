@@ -9817,3 +9817,14 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 - **Sash bars** are geometry and not inside the transmission figure; no double count.
 - **Check gap.** `check_bake_inputs` does not hash `library.json` or `gen_textures.py`, so a material-only change leaves the bake stale unnoticed. To be closed on the glazing re-bake branch (hash the material inputs the bake reads).
 - Patch: `world/lighting/rebake_queue/light-glazing55_materials.patch` on light-season54, not applied.
+
+## D239: crowd-r39 not merged; blind round found a regression at nape and ears (2026-12-21)
+
+**Blind round** (docs/qa/dev_crowd_r39.md, method D222/D229 r4, control found identical): main preferred in 5 of 8 views, branch in 3; means 2.78 against 2.77. The critic's first fault, white torn or jagged patches where hair or skin meets the collar and around the ears, is worse on the branch in five views (worst R110: a shredded white band across the nape). The lead saw the same patch in the R110 pair before the round.
+
+**Rulings.**
+1. **Not merged.** The branch goes back to the crowd agent as r39b.
+2. **Fix list, faults only:** (a) the white patches at nape, ears and temples (new on the branch; cause to be found, candidates are the r39 hair clip rule, the cap head floor and the cloth-normal weld); (b) hair reading as a flat faceted shell with a sawtooth edge; (c) caps reading oversized or floating, and the 3 failing far cap pairs; (d) the rise of trousers-under-braces penetration from 16,286 to 43,503 vertex-frames, to be localised. Each r39 feature has an off switch; the agent bisects with them and may ship a subset.
+3. **Culling is separable** and measured (−0.3 to −0.5 ms, valid on means; R110 −21 % triangles). If the garment fixes take more than one more round, culling is split out and merged alone.
+4. **D171 rule clarified:** control validity (±0.15 ms) is read on run means. On that reading main 2672b760 measures 12.87–12.91 ms, so D237 r2 is closed: the re-bake merge is within the 13.5 ms budget.
+5. **D237 r6 partly answered:** clip assignment is identical before and after the re-bake merge; the R001 difference is render-side and untraced. Low priority.
