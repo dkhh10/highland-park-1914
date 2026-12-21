@@ -9442,3 +9442,24 @@ this (K1–K3).
 - `check_worker_variant.mjs` enforces both conditions. The r12 rules stay unchanged for every light and dark entry.
 
 This loosens a crowd check on purpose. If the blind comparison or the who-check shows garment and skin merging at the neck or cuff, the rule tightens again.
+
+## D222: print48 is invisible to the critic and merges for correctness; blind method fixed for position bias (2026-12-21)
+
+**print48.** The blind result is 1.99 for both sets, and the critic saw no difference in any view. The plates do differ:
+- R001 (daylight; the D216 percentile move): mean print 80.8 → 72.8, with 31 % of pixels changed by more than 10 levels.
+- Corners darken by 2–13 levels under the cos⁴ vignette.
+- The flash views change by 1–2 levels.
+
+Ruling, per D216: the branch merges for physical correctness once its D171 probe and check:ui pass. The rubric claim is dropped.
+
+**Method fault found by the critic.** In side-by-side crops with X on the left and Y on the right, the right panel looks softer. The softness followed the position, not the plate, and showed even when X was placed next to itself. The likely cause is display down-scaling. Every earlier test put X left and Y right, so the critics' "slight" preferences there are suspect:
+- ceiling test: Y 7:1, but unblinded PT 4 / RT 4, which is consistent with the bias;
+- materials: Y 5:1;
+- clutter: Y 4:1.
+
+The content differences the critics named are unaffected, and so are all rubric scores. No score in those tests moved on a "slight" preference.
+
+**Rulings.**
+1. From now on, blind comparisons show X and Y as separate single images. Any side-by-side or stacked crop randomises the side per crop. Each test includes one control: X against X.
+2. The rubric score stays the decision metric. Preferences are context only.
+3. D219's "every preference went to the branch" for clutter partly survives: in R112 the branch was X (left) and was still preferred. The rest is not evidence.
