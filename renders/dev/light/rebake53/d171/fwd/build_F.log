@@ -1,0 +1,33 @@
+build_ref 9f6c3958 (9f6c3958) -> /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-abafe77ce44fb29a8/build/d171/F
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../instances" without a file extension (world/src/lit/layoutDigest.ts:30:70). Add the file extension
+  - import "./lit/bakeCheck" without a file extension (world/src/bgLate.ts:11:32). Add the file extension
+  - import "../dressing" without a file extension (world/src/lit/layoutDigest.ts:31:52). Add the file extension
+  - import "../beltDrops" without a file extension (world/src/lit/layoutDigest.ts:32:52). Add the file extension
+  - import "../lampVariation" without a file extension (world/src/lit/layoutDigest.ts:33:53). Add the file extension
+  - import "./frame" without a file extension (world/src/beltDrops.ts:18:43). Add the file extension
+  - import "./instances" without a file extension (world/src/lampVariation.ts:17:69). Add the file extension
+  - import "./frame" without a file extension (world/src/dressing.ts:13:30). Add the file extension
+  - import "./frame" without a file extension (world/src/instances.ts:13:43). Add the file extension
+  - import "./instances" without a file extension (world/src/dressing.ts:14:85). Add the file extension
+  - import "./layout" without a file extension (world/src/instances.ts:14:44). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 2000 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 17.6s of the 17.8s build (99%).
+
+  total  %build  calls   avg    max  callback
+  17.5s     98%      2  8.8s  17.5s  plugin vite:worker-import-meta-url · transform
+  17.4s     98%    519  33ms   3.5s  plugin hp-bones-pack · load
+      -       -    315     -      -  plugin vite:asset · load
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+Some callbacks overlapped, so the rows add up to more than 17.6s.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
+build_ref done F
