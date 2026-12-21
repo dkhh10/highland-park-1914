@@ -9739,3 +9739,27 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 2. **The finding.** The new content changes 0.00–2.5 % of pixels in the 8 matched views. R112 changes 0.00 % with 106 more men in its frustum. So the "empty dark far field" (D229 3a) is **not** a content shortage: daylight-only regions print near-black under the D220 flash rule. The question becomes whether the daylight level at depth is right. That is a G/source question (window area, whitewash albedo, sky, exposure time), not a tone to fit. The pending re-bake changes it (whitewash 0.54 → 0.40, AO distance, materials), so measure after the bake, before any new change.
 3. **Cost.** The layer adds about 350 k triangles to every view, because crowd.ts draws every far man every frame with no per-man view culling. **Crowd r39 adds per-man frustum culling** as its first, cheap item, which also helps every other view.
 4. **The re-bake is released.** light-rebake53 merges main e69161d7. It then re-checks the farfield patches, runs build:env, check_bake_inputs and vitest, and runs bake_all.sh plus bake_johnr.sh in parallel, both with -t 4.
+
+## D235: daylight research logged; five source conflicts open; no lighting value changes until the re-bake is measured (2026-12-21)
+
+**Source.** docs/research/daylight_at_depth.md (hist-daylight, S384–S395). No Highland Park light level exists in any source found.
+
+**What the sources establish.**
+- A roof-lit hall is lit evenly: period daylight factors are 2–10 % under roof light and about 1.5 % at the point of work in machine shops (S385, S386). Daylight does not fall off with depth, so the dark far hall on flash plates comes from the flash-to-daylight ratio alone. This agrees with D234.
+- Lamps off by day is supported.
+- The CIE overcast sky is supported (S384).
+
+**Conflicts, logged and not yet resolved.**
+- **C1, daylight exposure time.** The model's 27 s (Bennett, S320) against S368 p.35, where skylit factories were "often" exposed "a second or two": a factor of 3–10.
+- **C2, flash regime.** D220 treats every flash plate as flash replacing the long exposure. Daylight time exposure with flash fill is equally period practice (S367 p.122). Which regime a given plate used is a G fact per plate (motion blur, shadow evidence), to be read by the historian, never set by tone.
+- **C3, reflectances.** Maintained white is 0.53–0.70 (S387, S388, S392). The model's deck is 0.178 effective and the queued wall is 0.40, both below that band. Against it: a boarded sawtooth slope is "generally far from white" (S388).
+- **C4, glass.** Wired glass over the machine shop is assumed and unsourced (S001 p.24 states it only for craneways and the auto shed).
+- **C5.** The 1912 Iron Age section neither confirms nor contradicts the east-facing glazing.
+
+**Rulings.**
+1. The running re-bake finishes with its queued values. Nothing changes mid-bake.
+2. After the bake, the lighting agent computes the model's own daylight factor on the working plane at several depths, by calculation from the bake, and reports it next to the period range (2–10 % roof-lit, 1.5 % at the work). This is a diagnostic. **No input is tuned to hit it** (the historian's warning stands: that would back-solve an input from an output). If the model falls far outside the range, the inputs with open conflicts (C3, C4) are re-examined on their own evidence.
+3. C1 and C2 go back to the historian for a per-plate regime reading (G facts only) before any change to the flash rule.
+4. The season factor (2–4) is flagged: by S384 it fits a January forenoon but is high for April or September midday. The dates of States A and B are September 1913 and April 1914, so this needs a look with the lighting agent.
+
+**Housekeeping.** S384 is now Kimball and Hand 1922 on main. crowd-r39's ledger text that mentions a withdrawn S384 must be reworded at its next main merge.

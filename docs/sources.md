@@ -2893,3 +2893,156 @@ the bake: the dressing instances and background placements are in the layout dig
 - **`mach.bg.pipe_lattice`** (background group r004_pipes): the number of runs and levels in the asset was counted
   on R004 (audit B4 of `docs/qa/audit_matched_photo_citations.md`; `docs/research/bg_single_photo_audit.md`). Fix it
   at the next environment touch.
+
+## Added by historian hist-daylight (2026-12-21; D234 ruling 2): daylight at depth, reflectances, interior exposure practice
+
+Detail, tables and the model check: `docs/research/daylight_at_depth.md`. All text sources below were read as archive.org
+djvu OCR text, streamed and searched (nothing saved in the repository); "page image" marks the pages seen as images.
+Page numbers come from the running heads in the OCR and may be off by one where marked "about". No matched check-4
+photograph was opened. No Firecrawl call.
+
+- **S001 addition (p.24, leaf 45, page image read 2026-12-21).** "The exterior walls of all factory buildings show
+  about 75 per cent of glass, double strength, in steel sash. The roofs of two of the four crane-ways and of the auto
+  shed are nearly 100 per cent ribbed wire glass." The glazing type of the machine-shop sawtooth is **not stated**
+  (same page: machine shop and foundry roofs "saw-toothed"). "Double strength" is clear sheet window glass, so the
+  ledger's "ribbed wire glass" applies to two craneways and the auto shed only. Dated 1914-15. Confidence: high.
+- **S362 addition (Iron Age 6 June 1912, p.1385, page image read 2026-12-21 at 3084 px).** Fig. 3, "[Cross-section of
+  the] Works, from the West to the East": the machine shop between "Craneway" and "Main Building" is drawn as a
+  sawtooth, each tooth a long low slope and a short steep face; the steep faces point toward the Main Building side
+  of the drawing. Text p.1384-1385: "steel supporting columns on the machine-shop floors, carrying saw-tooth roofs at
+  one story hight"; the foundry also sawtooth. Fig. 4 plan: two machine shops either side of Craneway No. 1, the
+  four-storey buildings outside them. The drawing's viewing direction is not stated, so which compass side the
+  steep faces look to is **not resolved**; the section is of the 1912 west machine shop, not the south-east block.
+  Fig. 5 caption (p.1384 in the OCR, not on the leaf read): "A General View of the Foundry Pouring Floor, Showing the
+  [artifi]cial Lighting": still not read. Rights: US public domain (1912). Confidence: high for the drawing's shape,
+  low for orientation.
+- **S384 Kimball, Herbert H. and Hand, Irving F., "Daylight illumination on horizontal, vertical, and sloping
+  surfaces," Monthly Weather Review 50 no. 12 (December 1922), pp.615-628.** archive.org
+  `sim_monthly-weather-review_1922-12_50_12`; pp.617-618 read on the **page images**, the rest as OCR. Rights: US
+  government work, public domain. Good for: Table 4 (p.618), illumination from skylight, Washington, "skies with so
+  dense a cloud layer that the position of the sun could not be seen", no seasonal variation: on a horizontal
+  surface 726 foot-candles at solar altitude 20.2 deg, 1,505 at 41.0 deg, 2,150 at 61.4 deg; on a vertical surface
+  (mean of azimuths) 279, 613, 932. Table 3 (p.617), Chicago, cloudy sky, winter, sun 20 deg: sky brightness near the
+  horizon (2 deg altitude) 0.25-0.42 of the zenith (zenith 614 and 500 millilamberts). Fig. 4 (p.618): Washington, dense clouds, sun
+  40 deg, about 2,000 millilamberts at the zenith and about 800 near the horizon. Synopsis (p.615, OCR): "With a
+  cloudy sky the illumination on a horizontal surface is considerably more than twice that on a vertical surface";
+  Chicago's smoky Loop gives about 2/3 of Washington's clear-sky light on surfaces facing away from the sun.
+  pp.626-628 (OCR): saw-tooth roof application, Table 13 "Shading effect in saw-tooth-roof construction" (per cent of
+  skylight cut off by the adjacent tooth, by glazing tilt and lune width; OCR'd cells about 4 to 53). Charts are computed "for latitude 42 deg north". Measured 1921-22, Washington and Chicago, not
+  Detroit. Confidence: high (tables read on the page image).
+- **S385 "The Lighting of Factories and Workshops," The Illuminating Engineer (London) vol. 8 no. 9 (September
+  1915), pp.372-373 and 387-389: a summary, with tables reproduced, of the First Report of the (British)
+  Departmental Committee on Lighting in Factories and Workshops (1915).** archive.org
+  `sim_light-and-lighting-and-environmental-design_1915-09_8_9`. The Report itself was not found on archive.org and
+  was not read; its command-paper number was not checked. Rights: US public domain (1915); UK: editor L. Gaster died
+  1928, the Report is Crown copyright long expired; cite and quote briefly. Good for: roof lighting "very uniform and
+  may attain from 2 to 10 per cent. of the outside unobstructed illumination" (p.372); "whitewashing the glass to keep
+  out the direct rays of the sun is largely practised in summer" (p.373); in roof-lighted buildings "the daylight
+  factor is of the order of two per cent", at the centre of some side-lit rooms "as low as 0.01 per cent" (p.387);
+  "an average day in December the illumination varies from 500 foot-candles at 10 a.m. to 700 foot-candles at
+  mid-day", June mid-day "of the order of 4,000" (pp.387-388; British outdoor figures); mid-point daylight factors:
+  roof lighting, foundries 1.4 %, all factories excluding foundries 2.3 %, including 1.9 %; combined roof and side
+  0.6 / 1.8 / 1.0 %; side only 0.25 % (p.388); table p.389, engineering, "(a) Machine Shops": daylight factor at the
+  point of work, range 0.23-5.2 %, mid-point 1.5 % (floor mid-point blank in the OCR); forges and heavy work: floor
+  1.2 %, point of work 0.3-3.4 %, mid-point 1.0 %; artificial light at the point of work in machine shops range
+  0.57-10, mid-point 1.6 foot-candles. British factories, survey
+  1913-15. Confidence: medium-high (OCR of a table; the machine-shop row is read with its column alignment partly
+  garbled).
+- **S386 Ogley, D. H., "Works Lighting" (London, 1918).** archive.org `b32746283` (Wellcome copy). Rights: US
+  public domain (1918); author's death year not established, so UK status open: cite briefly. Good for: quotes the
+  Departmental Committee (S385) at length, pp.121-132: span roofs "may vary from 2% to 10% of the outside unobstructed
+  illumination" (p.124); a foundry with dirty glass "mean daylight factor ... only .38% compared with 5.8% in the
+  case of an inferior installation with clean glass" (p.125); daylight factor definition (p.130); a "sill ratio" of
+  1 : 100 as a minimum, with which "artificial light would only be required towards the end of a winter's day"
+  (p.130); dirty walls and ceilings: "this effect is specially marked in factories lighted from a saw-tooth roof,
+  where much of the light entering the windows is reflected from the sloping ceiling down on to the work" (about
+  p.20 and p.132, both quoting the Committee); "the long slope should be kept clean and whitewashed" (p.123); window
+  to floor area "1 to 4 and 1 to 5 being American figures for factories" (p.129); preface: a factory with average
+  daylight 32 foot-candles, minimum 8.6 (figures quoted from a Mr. Thorp). British. Confidence: medium (OCR).
+- **S387 Brown, W. S. (F. P. Sheldon & Son), "Daylight vs. Sunlight in Sawtooth-Roof Construction," Transactions of
+  the American Society of Mechanical Engineers 40 (1918), pp.603-625, with discussion.** archive.org
+  `sim_american-society-of-mechanical-engineers-transactions_1918_40`. Rights: US public domain (1918). Good for: a
+  design method, not measurements: in the worked example the sawtooth ceiling "painted white" is assigned
+  "coefficient of reflection R = 0.60" and a white slag roof 0.5 (pp.619-620); the direct sky light "has been found to
+  constitute the major portion of the total" (p.621); "whitewashing the glass results in some protection against
+  direct solar rays ... but also in glare and considerable loss of light"; "deeply ribbed glass produces glare";
+  "Whatever glass is used, cleanliness is essential"; black ceiling and roof would cut the example's daylight by 30
+  per cent (p.621). No foot-candle figures ("could doubtless be approximated", p.611). Textile-mill practice, New
+  England. Confidence: high (wording, OCR).
+- **S388 Clinton, W. C., reply to the discussion of his paper on predetermining illumination, The Illuminating
+  Engineer (London) vol. 7 (May 1914), pp.235 and 242.** archive.org
+  `sim_light-and-lighting-and-environmental-design_january-december-1914`. Rights: US public domain (1914); UK status
+  of the author not established: cite briefly. Good for: reflection coefficients "given by Dr. L. Bloch, as 66.5 per
+  cent. for limewash", "the surfaces being new and clean. Under working conditions no doubt these would be
+  considerably diminished" (p.242); T. E. Ritchie (p.235) thought 66 per cent "somewhat high for the generality" of
+  whitewashed ceilings and noted the long slope of sawtooth roofs "was usually boarded, and was generally far from
+  white"; Clinton: "safer to neglect the reflecting power of the boarded portion of an ordinary factory saw-tooth
+  roof" (p.242). Also in the same volume (Feb 1914, p.89): a factory with north skylights "where the top light was
+  whitewashed over in the summer". Confidence: medium (OCR; Bloch's own measurement not read).
+- **S389 Marks, L. B., "Principles and Design of Interior Illumination," in: Lectures on Illuminating Engineering
+  delivered at the Johns Hopkins University, October and November 1910, vol. 2 (Baltimore, 1911), pp.649-680
+  (about).** archive.org `lecturesonillumi02unse`. Rights: US public domain (1911). Good for: white paper on a table
+  in "an average room" against outdoors, "a difference of say 1000 to 1"; an outside view "might require say
+  one-fifth of a second, while the necessary exposure for an interior might well be, say 5 minutes with the same
+  stop" (p.650); sky classes of the American Luxfer Prism Co., Chicago 1897: an overcast sky gives "about double the
+  illumination on a perfectly clear day" (p.652); Ruzicka: interior minimum on a dark day not below 1 per cent of sky
+  brightness, "about 2 foot-candles" (p.652); Norton's glass tests: "factory ribbed glass almost perfect diffusion"
+  (p.653); a weaving room where daylight sufficed down to 3.2 foot-candles, below which artificial light was added
+  (p.675, after Marks, Illuminating Engineer, Feb-Mar 1910). Side-lit rooms, mostly offices and mills. Confidence:
+  medium-high (OCR).
+- **S390 Clewell, C. E., "Industrial Lighting," Journal of the Franklin Institute 188 no. 1 (July 1919), pp.69-70
+  (about).** archive.org `sim_journal-of-the-franklin-institute_1919-07_188_1`. Rights: US public domain (1919).
+  Good for: "plain window glass is assumed to absorb about 10 per cent. of the light normally incident upon its
+  surface" (p.69, with a transmission-against-angle figure); Norton's tests (MIT, summarised from the Insurance
+  Engineering Experiment Station): rough or hammered glass "very little action as a diffusing medium"; "ribbed wire
+  glass is about 20 per cent. less effective than the ordinary factory ribbed glass" (a room-depth effect, not a
+  transmission); Aberthaw Construction Co. (1918): dirt on the rough surfaces "can be obviated" (p.70). Confidence:
+  medium-high (OCR).
+- **S391 Schereschewsky, J. W. and Tuck, D. H., "Studies in Vocational Diseases," Public Health Bulletin No. 71 (US
+  Public Health Service, 1915).** archive.org `cu31924002289209`. Rights: US government work, public domain. Good
+  for: measured albedo, New York women's-garment workshops (side-lit lofts, survey 1913-14): average albedo of walls
+  65 per cent, of ceilings 73 per cent; 33.4 per cent of walls and 44.8 per cent of ceilings reflected 80 per cent or
+  more; ceilings "mat alabastine on plaster" mostly; "alabastine ... highest albedo, with whitewash and white paint
+  next" (p.119); dark-coloured walls and stairs "about 5 to 10 per cent" (about p.140). Not a machine shop; dates
+  the measuring practice and the order of finishes. Confidence: medium-high (OCR; Appendix C Table 1 not read).
+- **S392 Powell, A. L. and Prideaux, D. W., "Effect of Maintenance and Color of Surroundings on Resultant
+  Illumination," Lighting Data Bulletin LD 101C (Harrison, N. J.: Edison Lamp Works of General Electric, about
+  1928).** archive.org `EffectOfMaintenanceAndColorOfSurroundingsOnResultantIllumination`. Date: inferred from the
+  bibliography (latest entry 1927); not printed in what was read. Rights: US, about 1928; renewal not checked; cite
+  briefly. Good for: reflection factors "White - new 82 to 89%", "White - old 75 to 85%", "Natural wood brown stain
+  17 to 29%"; 26 white paints, initial mean 81.1 per cent; average over 20 months for samples "close to the ceiling in
+  a factory building" with metallic and graphitic dust: 52.9 to 69.9 per cent (Table 4); a surface "dark brown or
+  smoke covered possibly only 10 per cent"; "Any porous paint, such as calcimine or whitewash, is particularly
+  susceptible". About 14 years after State B. Confidence: medium (OCR of a table).
+- **S367 addition (Photo-Miniature No. 135, "Flashlight Photography", Dec 1914, OCR re-read 2026-12-21).** p.114: the
+  flashlight "has brought financial success to many specialists in the photography of engineering and machine-shop
+  work"; p.122: "In making difficult interiors by daylight, a few inches of ribbon burnt here and there during the
+  exposure will serve to illuminate deep shadows ... This device has proved immensely useful in photographing heavy
+  machinery where cast shadows are liable to obliterate desirable details"; p.132 (open flash for an interior):
+  "open or uncover the lens, and ignite the powder ... Close the lens immediately after the flash. Let the ordinary
+  lights of the room burn as usual". Same volume, home-portraiture issue (about p.419-421): prints "made with the
+  flashlight combined with daylight, to obtain instantaneous exposure". Confidence: high (wording).
+- **S368 addition (Photo-Miniature No. 157, "Exposure Indoors", Jan 1917, OCR re-read 2026-12-21).** p.35: "Not so
+  simple is the factory, where the large number of employees is almost certain to assure us some movement in even a
+  brief space of time ... In those factories which have skylights and window-space of any commensurate dimensions,
+  it will be found possible often to keep the exposure to a second or two, unless the size of the room is so great
+  that the lens must be stopped down to secure definition throughout. In other cases it is better to introduce one
+  or more flashes than risk movement, for the pictures of such places ordinarily are taken for record ... definition
+  is the chief desideratum." p.49: Bennett's table "reduced ... to apply the very rapid plate (200 H. & D.) and a lens
+  working at f/8": "Workshops 7 seconds to 1 minute"; "Same with skylights. 3 to 6 seconds"; Burton's table "Fairly
+  lighted interior 20 seconds". Confidence: high (wording).
+- **S393 Spooner & Wells Highland Park Plant photographs collection, 1913 (Benson Ford Research Center, The Henry
+  Ford), as described in the SNAC record (snaccooperative.org, Spooner & Wells, ark 11780255).** Seen only as a web
+  search summary (the SNAC pages did not answer); **not read**. Reported content: photographs "taken for Fred H.
+  Colvin, editor of the American Machinist" by the Detroit firm Spooner & Wells, "primarily of the interior of Ford
+  Motor Company's Highland Park Plant in 1913"; many appeared in American Machinist 8 May to 18 Sept 1913 (the S142,
+  S143 series). Rights: catalogue metadata; cite only. Confidence: low until the finding aid is read.
+- **S394 The Henry Ford, "From Frames to Film at Ford Motor Company" (blog article, thehenryford.org), seen only as a
+  web search summary; not read.** Reported content: Henry Ford bought a movie camera in 1913 and in 1914 ordered a
+  motion-picture department at Highland Park, handling film and still photography, two men in 1914. Rights: cite
+  only. Confidence: low.
+- **S395 Biggs, Lindy, "The Rational Factory: Architecture, Technology, and Work in America's Age of Mass
+  Production" (Baltimore: Johns Hopkins University Press, 1996), ch. 5 "The Crystal Palace: The Ford Motor Company's
+  Highland Park Plant, 1910-1914".** Seen only as a web search summary (the chapter title, and that the plant was
+  called the "Crystal Palace" for its glass; the same nickname is reported for Babson, "Working Detroit", 1984); not
+  read. Rights: in copyright; cite and paraphrase only. Secondary. Confidence: low.
