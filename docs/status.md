@@ -2260,3 +2260,13 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - the R108 fixed-point re-pick;
 - scorer proposals;
 - slice-3 targets.
+
+## State on 2026-12-21, evening (after the combined re-bake, D237)
+
+- **Merged:** light-rebake53 (2bbb5163): full re-bake of shop_se and John R with all queued patches and env-beltdrops. Checks on main: typecheck clean; vitest 1246 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0; tour:hash unchanged; bake inputs 90 of 90; check:ui 13/13; check:photo fails only on the stale R108 reference.
+- **Not established:** D171 for this merge (13.52 / 13.42 ms, control spread 1.0 ms on a loaded machine). The crowd-r39 run must be valid and uses this main as M.
+- **Measured:** working-plane daylight factor 1.19 % median, under the period 2–10 %. Nothing tuned.
+- **Running:** crowd-r39 GPU phase (holds the LOCK); light-season54 code phase (D236 r1, r2; D237 r5; no GPU until the LOCK); hist-c3c4 (reflectances and glazing, docs only).
+- **Next:** review and blind-test crowd-r39, then merge; light-season54 render phase and blind round; progress snapshot and `npm run report:progress`; round 20 when the stack settles (with the D223 r5 caveat).
+- **Agent run log addition:** light-rebake53, lighting-materials, Opus, about 250k tokens, 7.1 h wall (bake 5.9 h).
+- **For Dennis (none blocking):** R108 fixed-point re-pick; scorer proposals; main is ahead of origin (push when he says).
