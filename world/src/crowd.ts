@@ -49,6 +49,8 @@ import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./ligh
 import { BODY_FAR_LAYOUT, standInGeometry, standInNearMan, standInManGeometry, standInPlacement, STANDIN_STATURE_M } from "./crowdStandIn";
 import { STANDIN_CLIPS, STANDIN_PLACE, STANDIN_POSES } from "./crowdStandInPoses";
 import { drawFarMan, farManInView } from "./crowdCull";
+import { SkinWrapLightingModel } from "./skinLight";
+import { relaxHandClips } from "./handPose";
 import { relaxGeometryCloth, type RelaxStats } from "./clothNormals";
 const STANDIN_TABLES = { clips: STANDIN_CLIPS, place: STANDIN_PLACE };
 import { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams, type Pose, type StanceParams } from "./stanceVary";
@@ -635,7 +637,7 @@ function headVary(regionN: N): N {
  */
 const EYE_AO_SHARE = 0.35; // char_mh_build.py EYE_AO_SHARE (crowd r16)
 const HAIR_ROUGHNESS = 0.78; // char_head.py: the prototype's hair roughness (estimate)
-interface SkinNodes { colour: N; normal: N; roughness: N; ao: N; specAO: N }
+interface SkinNodes { colour: N; normal: N; roughness: N; ao: N; specAO: N; wrapMask: N }
 function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N, other: N, normal: N, roughness: N, ao: N, look: THREE.DataTexture, row: N, regionN: N): SkinNodes {
   const m = SKIN_META!;
   const r = L.int(row);
@@ -677,6 +679,8 @@ function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N
     roughness: L.mix(roughness, rS, flag),
     ao: L.mix(ao, aoS, flag),
     specAO,
+    // crowd r39 (D235 ruling 3): the skin wrap term (skinLight.ts) on skin only: not on cloth, the eyes or the hair mix
+    wrapMask: flag.mul(L.float(1).sub(eye)).mul(L.float(1).sub(hairMix)),
   };
 }
 
@@ -913,6 +917,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
       this.roughnessNode = sk.roughness;
       this.aoNode = sk.ao;
       this.eyeSpecAO = sk.specAO;
+      this.skinWrapMask = sk.wrapMask;
     }
     this.shown = shown;
     // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
@@ -940,6 +945,14 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   }
   /** crowd r23: the eye's specular occlusion (skinNodes specAO); null without the skin textures. */
   private eyeSpecAO: N | null = null;
+  /** crowd r39 (D235 ruling 3): skin mask of the wrap-lighting term (skinLight.ts); null without the skin textures. */
+  private skinWrapMask: N | null = null;
+  /** crowd r39: the skin wrap term on (diagnosis switch; off with ?skinwrap=0). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static skinWrapOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("skinwrap") !== "0";
+  override setupLightingModel() {
+    return this.skinWrapMask && NearCrowdMaterial.skinWrapOn ? new SkinWrapLightingModel(this.skinWrapMask) : new THREE.PhysicalLightingModel();
+  }
   override setupSpecular() {
     super.setupSpecular();
     if (this.eyeSpecAO) {
@@ -1063,6 +1076,8 @@ export class Crowd {
   maxNear = 24;
   nearDistM = 12;
   /** crowd r39: the shirt normal relaxation per body mesh (clothNormals.ts RelaxStats), for diagnosis. */
+  /** crowd r39 (D235 ruling 4): frames changed per relaxed-hand clip, per body (handPose.ts). */
+  static readonly handRelax: Record<string, Record<string, number>> = {};
   static readonly clothRelax: Record<string, RelaxStats> = {};
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
   farTools = true;
@@ -1482,6 +1497,14 @@ export class Crowd {
         const st = relaxGeometryCloth(m.geometry, VARIANTS.pieces, CLIPS.regions, N_REGIONS);
         if (st) Crowd.clothRelax[`${id}:${o.name}`] = st;
       });
+      // crowd r39 (D235 ruling 4): relaxed hands in the idle and wait clips (handPose.ts), near rig only. The rest
+      // rotations are the bind-pose bones' as loaded, before any mixer has posed them.
+      const restQ = new Map<string, THREE.Quaternion>();
+      scene.traverse((o) => {
+        const m = /(fingers2?_[LR])$/.exec(o.name);
+        if ((o as THREE.Bone).isBone && m && !restQ.has(m[1])) restQ.set(m[1], o.quaternion.clone());
+      });
+      Crowd.handRelax[id] = relaxHandClips(gltf.animations as unknown as THREE.AnimationClip[], (b) => restQ.get(b) ?? null);
       const propIdx = CLIPS.joints.indexOf("prop");
       const propBind = new THREE.Matrix4();
       if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();
@@ -1791,11 +1814,12 @@ export class Crowd {
     const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { clips?: NeighbourCollision; mixed?: NeighbourCollisionMixed } }).neighbourCollision;
     const ownVariant = spreadNeighbourVariants(ownRows, nc?.clips ?? {}, nc?.mixed ?? {});
     const ranked = list
-      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos), farIn: farManInView(this.frustum, x.pos) }))
+      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
       .sort((a, b) => a.d - b.d);
     let nNear = 0;
     const gaps = new Set<string>();
-    for (const { x, d, inView, farIn } of ranked) {
+    for (const { x, d, inView } of ranked) {
+      const farIn = inView; // crowd r39 (D235 ruling 1): one sphere for the near and far tests
       const look = this.lookOf(x.w.id);
       let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       // crowd r07: a carry clip excluded on his body (the wheel through him, diag_carry.py) is not
@@ -2047,12 +2071,11 @@ export class Crowd {
     }
   }
   private readonly frustum = new THREE.Frustum();
-  private readonly sphere = new THREE.Sphere();
-  /** A standing man (sphere 1.2 m around his middle, a margin for arms and tools) touches the view frustum. */
+  /** A man's sphere touches the view frustum. Crowd r39 (D235 ruling 1): the near test uses the far cull's sphere
+   * (crowdCull.ts: measured body reach 1.31 m plus 0.35 m tool margin, radius 1.7 m; was 1.2 m, smaller than the reach),
+   * so a man whose hand or tool is in frame is never left out of the near set at the frame edge. */
   private inView(pos: [number, number, number]): boolean {
-    this.sphere.center.set(pos[0], pos[1] + 0.9, pos[2]);
-    this.sphere.radius = 1.2;
-    return this.frustum.intersectsSphere(this.sphere);
+    return farManInView(this.frustum, pos);
   }
 
   private setNearProp(man: NearMan, propAsset: string | null, toolPart: string | null): void {

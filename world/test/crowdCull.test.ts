@@ -77,6 +77,18 @@ describe("far crowd view culling (crowd r39, D234 r3)", () => {
     expect(block).toMatch(/continue;/);
   });
 
+  it("the near in-view test uses the same 1.7 m sphere (D235 ruling 1; was 1.2 m, under the measured reach)", () => {
+    const src = readFileSync(resolve(REPO, "world/src/crowd.ts"), "utf8");
+    const at = src.indexOf("private inView(pos: [number, number, number]): boolean {");
+    expect(at).toBeGreaterThan(0);
+    const body = src.slice(at, src.indexOf("}", at));
+    expect(body).toMatch(/return farManInView\(this\.frustum, pos\);/);
+    expect(src).not.toMatch(/sphere\.radius = 1\.2/);
+    // a man whose root is 1.5 m outside the left edge (beyond the old 1.2 m sphere) can still reach in: he stays near-eligible
+    const edge = 10 * Math.tan((25 * Math.PI) / 180);
+    expect(farManInView(fr, [-(edge + 1.5), 0, -10])).toBe(true);
+  });
+
   it("the estimate's camera equals the runtime's matched camera", () => {
     for (const v of MATCHED_VIEWS) {
       const file = JSON.parse(readFileSync(resolve(REPO, `world/cameras/${v}.json`), "utf8"));

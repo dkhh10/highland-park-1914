@@ -2854,6 +2854,63 @@ rendering. Old values kept as `*withdrawn52` fields beside the new ones.
   (recipe default), oilRuns 0.5 re-based as the D223 middle; shop pipe columns to light paint (mat.env.steel_roof_light)
   from the unmatched views S147 p.11 and S001 p.419 lower (re-rules D076 K1; dark lower band not modelled).
 
+## Added by crowd r39 (2026-12-21; D234 r3, D235 rulings 1-4): culling bound, cap fit, cloth normals, hair cut, skin
+
+Two new source ids (graphics references, not period sources). Every other value below is `estimate` with its reason.
+Ids used in code comments: `crowd-r39.<name>`. No scored plate (R001-R004, R108, R110-R112) gave any value here: the
+critics' notes on them named the faults only (D217 r2, D235 ruling 2).
+
+- **S382 Green, S., "Real-Time Approximations to Subsurface Scattering," in R. Fernando (ed.), GPU Gems (Addison-Wesley,
+  2004), ch. 16.** The wrap-lighting form of a diffuse term for translucent materials such as skin:
+  diffuse = max(0, (N.L + w) / (1 + w)), w in 0..1. Gives the form, not a value for skin. Cited from the published
+  chapter; not re-opened in this session. Confidence for the form: high.
+- **S383 Penner, E. and Borshukov, G., "Pre-Integrated Skin Shading," in W. Engel (ed.), GPU Pro 2 (A K Peters, 2011).**
+  Scattering in skin carries light past the geometric terminator, more on small radii of curvature; used here only for
+  the order of the softening at face scale. Cited from the published chapter; not re-opened in this session. Confidence
+  for that use: low.
+- **crowd-r39.skinWrap = 0.25** (`world/src/skinLight.ts` `SKIN_WRAP`, near crowd material, skin only): S382 form,
+  value `estimate`: light reaches N.L = -0.25 (about 14 deg past the terminator), the order of S383's softening at face
+  curvature. Scalar, so no hue shift (D227). Confidence low. Diagnosis basis: the near skin material had no subsurface
+  term (crowd r39 item 6).
+- **crowd-r39.skinRelief max 1.3** (`world/src/workerVariant.ts` `SKIN_VARY.relief`, was [1.1, 2.1], now [1.1, 1.3]):
+  `estimate`. Measured on `assets/char/tex/tex.char.skin.packed.webp`: the strongest 1 % of skin normals tilt 45 deg
+  at relief 1.0 and reach the 0.95 xy clamp (72 deg) at 1.6 and above, an unphysical slope for skin relief.
+- **crowd-r39.cullRadius 1.7 m, centre 0.9 m** (`world/src/crowdCull.ts`; near and far in-view test): measured body
+  reach 1.307 m (`world/tools/crowd_cull_bound.ts`, every lod2 vertex skinned by every bone-texture row, b2
+  `place.small_part.magnet.h27`) plus `crowd-r39.cullTool` 0.35 m, `estimate` (a 12 in wrench and about 3 cm of stance
+  turn). Draw decision only, no sim value.
+- **crowd-r39.capCrownClear 2 cm, capOverMax 3 cm, capPeakMax 6.5 cm** (`world/src/capFrame.ts` `CROWN_CLEAR_M`,
+  `CAP_OVER_MAX_M`, `PEAK_MAX_M`; near flat caps): `estimate`, confidence low. Reasoning: a soft flat cap of the
+  period lies on the crown of the head, its fullness falling forward to the peak, not standing up or out; built
+  crowns measured 5-8 cm over the head and 24-29 cm across on 14-15 cm heads (`world/tools/cap_dims.ts`). The one
+  dimension found, a 10.5 in (26.7 cm) flat-lying crown of a reproduction cut from a 1910s cap, came from a web search
+  snippet only (the pages refused automated reads; unverified): used as an upper bound for the crown across, `estimate`,
+  confidence low. Peak about 2 in (5 cm) from the char_rig.py builder's note, allowed to 6.5 cm for the per-man spread.
+  `crowd-r39.capWidthRamp` [0.25, 0.45] of the crown height: the band keeps its size, the bulge limit fades in above it
+  (`estimate`, set where check_cap_shape.ts found no head poke on the near meshes).
+- **crowd-r39.clothRelax** (`world/src/clothNormals.ts` `CLOTH_RELAX`: 6 iterations, lambda 0.6, keep 0.85; shirts and
+  jacket, torso and sleeve regions): `estimate`. Reasoning: the shirt meshes are an offset of the body, so their normals
+  carried the body's muscle relief; cloth over a torso does not follow it. Values chosen to halve the mean normal
+  deviation to neighbours (measured lod0 17-18 deg to 9-12 deg; `world/tools/cloth_relax_report.ts`) while keeping the
+  fold relief of the cloth atlas, which is a separate normal map.
+- **crowd-r39.edgeSmooth** (`clothNormals.ts` `EDGE_SMOOTH`, corner 50 deg over 3 vertices, move 6 mm): measurement tool
+  only, not used at runtime. `estimate`.
+- **crowd-r39.hairClipRaise 16 mm, azimuth 1.05-1.45 rad, none above 75 mm over the eye line; hairDeepCut 8 mm**
+  (`world/blender/char_mh_build.py` `HAIR_CLIP_RAISE`, `HAIR_CLIP_TOP`, `HAIR_DEEP_CUT`): the short back and sides
+  clipped from the ear and nape to about the widest part of the skull, the top kept long: S001 leaf 136 (bareheaded men,
+  not a scored plate), shape only. The sizes are `estimate`: 16 mm moves the cut on the side to about the top of the ear
+  on the stand-in head (`world/blender/diag_hair_r39.py`: band 25-34 mm on the side, 17-20 mm at the back); 8 mm keeps
+  hair-coloured scalp out of the clipped band (0 stand-in points, from 373-455 under the r38 rule). The band's paint is
+  the existing stubble level `v["stubble"]` (no new tone). Confidence low.
+- **crowd-r39.handCurl** (idle and wait clips, middle finger joint no more than about 10 deg past the knuckle):
+  `estimate`, relaxed-hand anatomy (at rest the finger joints flex a little and about evenly from knuckle to tip; a
+  middle joint bent much more than the knuckle is the hooked "claw" shape). Applied at load to the near rig's clips
+  (`world/src/handPose.ts`, `HAND_CURL_EXCESS_DEG` 10): idle.stand (excess 21.6 deg to 10) and every wait.* clip and
+  posture variant (16 to 10) on b1-b5 (`world/tools/hand_relax_report.ts`); work clips keep their grip.
+- **crowd-r39.knitTop 0.058 H** (`world/blender/char_rig.py` `KNIT_TOP_H`, was 0.074 H; next character build): the
+  knit dome above the band scaled down; `estimate` (a knitted cap lies close on the crown; built crown 3.4-3.6 cm over
+  the head, `world/tools/cap_dims.ts`). Confidence low.
+
 ## Flagged by machinery pass mach-farfield (2026-12-21; D217 ruling 6, D223): plate-derived values to be re-sourced
 
 No new source ids. These values rest on a matched check-4 photograph for an amount, which D217 ruling 6 does not
