@@ -1,6 +1,6 @@
 {
  "schema": "clutter/0.1",
- "about": "Machinery pass mach-clutter (D215 ruling 2 item 2): a seeded layer of small props on the bench tops, the benches' low shelves, the floor at the bench ends and round the columns of the south-east shop block, placed irregularly. NOT simulated (no station, worker or unit link; changes no KPI). Not in any bake scene and not in the bake's layout digest (world/src/lit/layoutDigest.ts reads plant.json, dressing_se.json and background_se.json only): drawn probe-lit after the first view with the background layer's late assets (world/src/background.ts loadLate, world/src/clutterLayer.ts).",
+ "about": "Machinery pass mach-clutter (D215 ruling 2 item 2): a seeded layer of small props on the bench tops, the benches' low shelves, the floor at the bench ends and round the columns of the south-east shop block, placed irregularly. NOT simulated (no station, worker or unit link; changes no KPI). Not in any bake scene and not in the bake's layout digest (world/src/lit/layoutDigest.ts reads plant.json, dressing_se.json and background_se.json only): drawn probe-lit after the first view with the background layer's late assets (world/src/background.ts loadLate, world/src/clutterLayer.ts). Kinds that would add an instanced set for one or two props (a run of standing assemblies, an oil box, a bare flywheel, a tote of assemblies, a gauge clamp) are left out: each set is one or more draw calls in every view that sees one of its props.",
  "generator": "world/src/clutter.ts expandClutter(rules, clutterInputsFrom(...)): rules from this file, anchors and obstacles from background_se.json, dressing_se.json and plant.json (env columns and sheets), keep-outs from world/cameras (matched cameras and tour waypoints) and the background men; per anchor a mulberry32 stream keyed by seed, zone id and anchor id. Report: npx tsx world/tools/clutter_report.ts",
  "frame": "plant frame, feet (world_scene.md §2); rotZ degrees counter-clockwise from above; asset boxes from assets/manifest.json bbox_m",
  "seed": 1914,
@@ -58,26 +58,6 @@
    "src": {
     "source": "estimate",
     "reason": "A piston-and-rod assembly standing on its piston crown, rod up, leaning: S001 p.105 plate (R110) shows the bench's near end packed with assemblies standing on their crowns, rods up at varied lean; S001 p.107 plates (R111, R112) the same along the north bench; S001 p.105 text: the inspector sorts assemblies 'according to center marks on the piston head' onto shelves. Lean up to 9 deg and the oily tone are estimates (hand-set parts, cutting oil)."
-   }
-  },
-  {
-   "id": "pr_run",
-   "asset": "prop.bg.wip.pr_stand",
-   "yaw": "axis",
-   "yawJitterDeg": 25,
-   "tone": [
-    0.62,
-    0.95
-   ],
-   "darkShare": 0.2,
-   "darkTone": [
-    0.4,
-    0.55
-   ],
-   "shadow": false,
-   "src": {
-    "source": "estimate",
-    "reason": "A short run of assemblies standing on their crowns (the existing asset of machinery pass 32), as in the R110 and R112 plates (S001 pp.105, 107); turned off the bench axis by up to 25 deg (estimate: set down by hand)."
    }
   },
   {
@@ -157,20 +137,6 @@
    }
   },
   {
-   "id": "oil_box",
-   "asset": "prop.bg.oil_box",
-   "yaw": "free",
-   "tone": [
-    0.45,
-    0.8
-   ],
-   "shadow": false,
-   "src": {
-    "source": "estimate",
-    "reason": "A shallow box of oil (S001 p.104 text, operation 1: pistons dipped in oil; mach-blockg asset); a second one away from the vise, estimate."
-   }
-  },
-  {
    "id": "wrench",
    "asset": "prop.tool.wrench",
    "yaw": "free",
@@ -214,20 +180,6 @@
    }
   },
   {
-   "id": "gauge_clamp",
-   "asset": "prop.tool.gauge_clamp",
-   "yaw": "free",
-   "tone": [
-    0.55,
-    0.9
-   ],
-   "shadow": false,
-   "src": {
-    "source": "estimate",
-    "reason": "A small gauge or clamp of the existing hand-tool set, left on the top; estimate."
-   }
-  },
-  {
    "id": "magnet",
    "asset": "part.magnet.v",
    "yaw": "free",
@@ -244,20 +196,6 @@
    "src": {
     "source": "estimate",
     "reason": "Loose V magnets on the magneto benches (the magnet asset of slice 1, S132): R003 (S001 p.110 upper) shows the narrow benches behind the line loaded with parts; which parts lie loose there is not legible, magnets are the commonest small part of that work (estimate)."
-   }
-  },
-  {
-   "id": "flywheel_bare",
-   "asset": "part.flywheel.bare",
-   "yaw": "free",
-   "tone": [
-    0.6,
-    0.9
-   ],
-   "shadow": false,
-   "src": {
-    "source": "estimate",
-    "reason": "A bare flywheel waiting on the magneto bench (slice-1 asset, S001/S132/S311); R003 shows round parts on the benches behind the line; estimate."
    }
   },
   {
@@ -317,20 +255,6 @@
    "src": {
     "source": "estimate",
     "reason": "Wooden tote boxes, singly or in uneven stacks of 1 to 4 (the slice-1 tote, photos R001, R004; the layer's own stacks are three high and nearly square, a tell, D215). Weights, offsets and turns estimated."
-   }
-  },
-  {
-   "id": "tote_assemblies",
-   "asset": "prop.bg.tote_assemblies",
-   "yaw": "free",
-   "tone": [
-    0.55,
-    0.9
-   ],
-   "shadow": false,
-   "src": {
-    "source": "estimate",
-    "reason": "A tote of finished assemblies (machinery pass 11 asset, photos R109, R110, R114); on the low shelf; estimate."
    }
   },
   {
@@ -475,16 +399,13 @@
    ],
    "mix": {
     "pr_standing": 30,
-    "pr_run": 6,
     "rod_lying": 16,
     "rod_bundle": 3,
     "litter": 6,
     "can": 3,
     "wrench": 4,
     "pliers": 3,
-    "hammer": 3,
-    "gauge_clamp": 2,
-    "oil_box": 1
+    "hammer": 3
    },
    "photo": [
     "R110"
@@ -514,14 +435,12 @@
    ],
    "mix": {
     "pr_standing": 22,
-    "pr_run": 5,
     "rod_lying": 24,
     "litter": 8,
     "can": 3,
     "wrench": 4,
     "pliers": 3,
-    "hammer": 3,
-    "gauge_clamp": 2
+    "hammer": 3
    },
    "photo": [
     "R110"
@@ -551,16 +470,13 @@
    ],
    "mix": {
     "pr_standing": 30,
-    "pr_run": 6,
     "rod_lying": 16,
     "rod_bundle": 3,
     "litter": 6,
     "can": 3,
     "wrench": 4,
     "pliers": 3,
-    "hammer": 3,
-    "gauge_clamp": 2,
-    "oil_box": 1
+    "hammer": 3
    },
    "photo": [
     "R111",
@@ -591,14 +507,12 @@
    ],
    "mix": {
     "pr_standing": 22,
-    "pr_run": 5,
     "rod_lying": 24,
     "litter": 8,
     "can": 3,
     "wrench": 4,
     "pliers": 3,
-    "hammer": 3,
-    "gauge_clamp": 2
+    "hammer": 3
    },
    "photo": [
     "R111",
@@ -632,7 +546,6 @@
    "mix": {
     "rod_heap": 3,
     "can": 3,
-    "tote_assemblies": 2,
     "litter": 2,
     "tote": 2
    },
@@ -776,9 +689,7 @@
     "wrench": 3,
     "pliers": 3,
     "can": 3,
-    "oil_box": 1,
     "hammer": 2,
-    "flywheel_bare": 1,
     "litter": 2
    },
    "photo": [

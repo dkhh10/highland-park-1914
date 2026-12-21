@@ -67,6 +67,19 @@ export function inView(cam: { position: { X: number; Y: number; Z: number }; tar
   return Math.hypot(...d);
 }
 
+/** Primitives (draw calls per instanced set) of each LOD level of an asset file. */
+export function primitivesPerLevel(file: string, repo = REPO): number[] {
+  const b = readFileSync(resolve(repo, file));
+  const n = b.readUInt32LE(12);
+  const j = JSON.parse(b.subarray(20, 20 + n).toString('utf8'));
+  const out = [0, 0, 0];
+  for (const node of j.nodes) {
+    const m = /_lod(\d)$/.exec(node.name ?? '');
+    if (m && node.mesh !== undefined) out[Number(m[1])] += j.meshes[node.mesh].primitives.length;
+  }
+  return out;
+}
+
 function main(): void {
   const asJson = process.argv.includes('--json');
   const { items, src } = nodeClutter();
@@ -81,7 +94,9 @@ function main(): void {
   const triTotal = [0, 1, 2].map((l) => items.reduce((s, i) => s + level(i)[l], 0));
   // per camera: props in frustum (centre within 4 % of the frame edge), state-matched, within 60 ft;
   // the runtime's level: background rule (minLevel 1), high tier lod2M 45 m = 147.6 ft
-  const cams: Record<string, { props: number; tris: number; sets: number; shadowProps: number }> = {};
+  const prims = new Map<string, number[]>();
+  for (const id of new Set(items.map((i) => i.asset))) prims.set(id, primitivesPerLevel((src.manifest.find((e) => e.id === id) as unknown as { file: string }).file));
+  const cams: Record<string, { props: number; tris: number; sets: number; shadowProps: number; drawCalls: number; shadowDrawCalls: number }> = {};
   for (const f of readdirSync(resolve(REPO, 'world/cameras')).filter((f) => /^R\d+\.json$/.test(f)).sort()) {
     const c = json(`world/cameras/${f}`);
     const id = f.replace('.json', '');
@@ -96,7 +111,16 @@ function main(): void {
       sets.add(`${i.state}:${i.asset}`);
       tris += (tri.get(i.asset) ?? [0, 0, 0])[d < 147.6 ? 1 : 2];
     }
-    cams[id] = { props, tris, sets: sets.size, shadowProps };
+    // draw calls: one per primitive of level 1 per set in view (the background rule draws these sets from lod1);
+    // the key shadow pass draws the casting sets once more
+    let drawCalls = 0, shadowDrawCalls = 0;
+    for (const k of sets) {
+      const asset = k.slice(k.indexOf(':') + 1);
+      const pc = (prims.get(asset) ?? [1, 1, 1])[1];
+      drawCalls += pc;
+      if (items.some((i) => i.asset === asset && i.shadow)) shadowDrawCalls += pc;
+    }
+    cams[id] = { props, tris, sets: sets.size, shadowProps, drawCalls, shadowDrawCalls };
   }
   const setsByState = { A: new Set<string>(), B: new Set<string>() };
   for (const i of items) for (const s of ['A', 'B'] as const) if (i.state === 'AB' || i.state === s) setsByState[s].add(`${i.state}:${i.asset}`);
@@ -107,7 +131,7 @@ function main(): void {
     console.log(`by zone: ${JSON.stringify(report.byZone)}`);
     console.log(`by kind: ${JSON.stringify(report.byKind)}`);
     console.log(`triangles of all props: lod0 ${triTotal[0]}, lod1 ${triTotal[1]}, lod2 ${triTotal[2]}`);
-    for (const [id, c] of Object.entries(cams)) console.log(`  ${id}: ${c.props} props in view (${c.shadowProps} casting), ${c.sets} sets, ${c.tris} triangles at the drawn level`);
+    for (const [id, c] of Object.entries(cams)) console.log(`  ${id}: ${c.props} props in view (${c.shadowProps} casting), ${c.sets} sets, ${c.drawCalls} draw calls (+${c.shadowDrawCalls} in the key shadow pass), ${c.tris} triangles at the drawn level`);
   }
 }
 

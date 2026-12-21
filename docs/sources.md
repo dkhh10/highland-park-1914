@@ -2623,13 +2623,14 @@ piston head" (the assemblies stand on their crowns). Rules: `world/layout/clutte
 its own `src` with the reasoning); generator `world/src/clutter.ts`; report `npx tsx world/tools/clutter_report.ts`.
 
 - **Kinds** (all existing assets, no new mesh): standing piston-and-rod assembly (`prop.bg.wip.piston_rod` stood on
-  its crown, lean 0-9 deg), runs of standing assemblies, rods with caps lying at any angle, rod heaps, loose small
-  parts, cans of parts, oil boxes, hand tools (open-end wrench, pliers, copper hammer laid flat, gauge clamp),
-  V magnets and a bare flywheel on the magneto benches, dark oily rags over bench edges, totes in uneven stacks of
+  its crown, lean 0-9 deg), rods with caps lying at any angle, rod heaps, loose small parts, cans of parts, hand
+  tools (open-end wrench, pliers, copper hammer laid flat), V magnets on the magneto benches, dark oily rags over
+  bench edges, totes in uneven stacks of
   1-4, crates (1-2), nail kegs (the parts barrel at 0.6 scale: 14.4 in across, 20 in high), dark work coats on
   column hook straps. Period: every one is a 1913/14 hand-shop object already used in the scene; no powered tool.
 - **Density:** about 50-60 visible pieces on a 14 x 4 ft piston bench top (R110 reading), 20-30 on the north row's
-  benches, 12-18 on the narrow magneto benches; 0-3 floor props per column, 0-1 coat strap per column. All
+  benches, 12-18 on the narrow magneto benches; 0-3 floor props per column, 0-1 coat strap per column (332 props in
+  all at seed 1914). Kinds that would add an instanced set for one or two props are left out (draw calls). All
   **estimate**, confidence low: the plates show the kind of load and its rough count, not places.
 - **Tone** (albedo multiplier per prop): clean to oily metal 0.6-0.95 with 20-30 % oil-blackened at 0.35-0.55;
   rags 0.32-0.6 and coats 0.3-0.55 (D215 ruling 2 item 1: no pale cloth near the camera). Estimate by reasoning,
