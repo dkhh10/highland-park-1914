@@ -9581,3 +9581,19 @@ The people line gains in R002 and R108 and loses in R003.
 5. **Bowlers.** Bowlers go only with dark-jacket outfits, per the census foreman observation. The pooled share stays 0.010–0.011. This depends on the man's outfit, not on any view.
 
 Next: rebuild, then face registration, check_workers, the 8-view re-render, the who-check and D171. Then a second blind round (D222).
+
+## D228: D225 resolved, stale references re-rendered; the lighting stepwise test is under way (2026-12-21)
+
+**References.** The check:photo references were re-rendered on main 4a964f27 (light-refs51, merged f8158c2b). The new readings: R003 floor_far 1.21 → 1.008, R004 column_near 1.291 → 1.003. All other points read 0.94–1.047, and R108 is still a stale reference. The two failures were stale references, not a fault in mat-scanned.
+- The lossless bake lightmaps no longer exist in any tree, so the references read the shipped WebP atlases (quality 90). That is the same input the runtime reads. Accepted.
+- The R108 re-pick is still Dennis's scorer decision.
+
+**light-cleanse50 checks.** These cover print48, depth49 and the cleanse together:
+- check:photo is identical to main ratio for ratio (the print, blur and haze changes do not reach colour mode);
+- check:ui is 13/13;
+- D171: C − M is −0.2 ms on the medians in both orders, and means are 12.32–12.54 ms. The forward control misses ±0.15 on the median measure only (thermal level and load), and C ≤ M on every measure.
+- print48's unexplained +0.8 ms in reverse order did not reproduce on this branch, which contains print48. That is enough to close it.
+
+**Print-level effect of the cleanse.** The halftone black moves from the per-page values 0.016–0.06 to one plate-free value, 0.055. In the S001 views, the share of near-black pixels falls from 37–44 % to 0 %, so the blacks lift. A worse rubric is expected and accepted (D223 r5).
+
+**Next.** A blind three-way comparison of main, depth49 and cleanse, with a control set (D222 method). The merge order stays print48 → depth49 → cleanse50, and it is decided on the result.
