@@ -9809,3 +9809,11 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 5. **These are bake inputs.** They go in as queued patches and are applied in one re-bake after crowd-r39 and light-season54 have merged, followed by the daylight-factor diagnostic again as a type check (the period 2–10 % applies to this building type; it is not a target, and nothing is adjusted afterwards to reach it).
 6. **C5 stays settled** (glass faces plant east, D086).
 7. **Painted-out and broken pane shares** were set partly from R108. That a pane is painted out is an identity fact (G), but the share over the whole roof is an extrapolation from one matched plate; it joins the single-photo audit list (D230).
+
+**D238 addendum (2026-12-21, after the lighting agent's code reading).**
+- **r2 corrected.** The model has no concrete or Hy-Rib siding wall around the south-east block; every wall is a face of an adjoining building, and the 0.40 whitewash above the dado was not queued but already baked (D229, D237). It stays at 0.40, marked unsourced; the optional revert to 0.507 is not applied (equally unsourced). Historian backlog: finish of those brick faces.
+- **Transmission is used hemispherically** (no angle term in bake or runtime), so the 0.91 diffuse correction is applied once, in the library value: roof glass mean 0.437 (0.273–0.592), side windows 0.655 (0.546–0.719).
+- **Wire counted twice until now.** The shipped roof-glass texture measured 0.230 mean, not the nominal 0.30, because the wire mesh was darkened after scaling while the source figures already include the wire. The patch fixes the order.
+- **Sash bars** are geometry and not inside the transmission figure; no double count.
+- **Check gap.** `check_bake_inputs` does not hash `library.json` or `gen_textures.py`, so a material-only change leaves the bake stale unnoticed. To be closed on the glazing re-bake branch (hash the material inputs the bake reads).
+- Patch: `world/lighting/rebake_queue/light-glazing55_materials.patch` on light-season54, not applied.
