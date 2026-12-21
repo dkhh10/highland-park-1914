@@ -9597,3 +9597,21 @@ Next: rebuild, then face registration, check_workers, the 8-view re-render, the 
 **Print-level effect of the cleanse.** The halftone black moves from the per-page values 0.016–0.06 to one plate-free value, 0.055. In the S001 views, the share of near-black pixels falls from 37–44 % to 0 %, so the blacks lift. A worse rubric is expected and accepted (D223 r5).
 
 **Next.** A blind three-way comparison of main, depth49 and cleanse, with a control set (D222 method). The merge order stays print48 → depth49 → cleanse50, and it is decided on the result.
+
+## D229: the lighting stepwise test is unblinded; print48, depth49 and cleanse50 merge; next lever is far-field content, not light (2026-12-21)
+
+**Result.** In the blind three-way test (D222 method, the control held):
+- main scores 1.99, depth49 2.03, cleanse 2.03;
+- depth49 is preferred over main in all 6 flash views;
+- cleanse cannot be told from depth49 in any view.
+
+**Rulings.**
+1. **Merges.** The +0.04 gain is inside ±0.2, so it is not counted as rubric progress (D215). The merges are for correctness: the flash charge is sourced (S320 Bennett) and the fitted values are gone (D223). The direction was the same in every view that could show it, and that is the first time in these dev tests. Merged: light-print48 (5f05dc39), then light-cleanse50 including depth49 (a9ed2b19).
+   - Checks: typecheck clean; vitest 1202 passed, 3 skipped; checks 1/3/7 at 82.4/99.7/100; leakage 0 hits; tour:hash unchanged; bake inputs 91 of 91.
+   - On the same code (branch plus the fresh refs), the lighting agent ran check:ui 13/13 and check:photo, which match main's.
+2. **The cleanse is free.** Removing the matched-photo fits (D223) cost nothing visible. Earlier check-4 scores still carry the D223 r5 note.
+3. **Critic faults to act on.** These are faults, not targets (D217 r2).
+   - (a) **The dark far field is empty.** The deep hall falls to a smooth, featureless dark, without the small highlights of men, bright metal and windows. This is a content fault: far-hall men, machines and their specular highlights, with density sourced from unmatched photos (S001) and the layout. It is not a light value. It goes to the crowd and machinery queue after crowd-r38 and mach-clutter merge.
+   - (b) **R108's right aisle floor and roof go near-black.** Check on G grounds only: the flash's photographed position, the lamp state, and the depth49 daylight path in that bay. Do not raise a value until R108 matches.
+   - (c) **R001 and R004 do not respond.** These are daylight views, and R004's evenly lit deep aisle is a tell. The pending night re-bake (whitewash 0.40, AO distance, materials, belt drops) is the next lever there. Measure after the bake.
+4. **Process.** From now on, critic briefs also bar docs/status.md and branch names.
