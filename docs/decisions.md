@@ -9780,3 +9780,17 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 3. **Shutter time.** t_open = 1 s stays, on period practice (S367 p.132). The plates bound it only from below.
 4. **Posed stillness (D153's open cause).** R001's men held still for the camera. The withdrawn time exposure ghosted 7 of 8 men because our men kept working. Modelling a "hold still" pose for daylight time-exposure views is a legitimate G-based option; it is queued behind crowd r39, not started.
 5. **For the historian's backlog:** line-shaft rpm (unsourced), who made the plates, and the unread Spooner & Wells collection.
+
+## D237: combined re-bake merged (light-rebake53); D171 not valid on a loaded machine; daylight factor 1.2 % leaves C3 and C4 open (2026-12-21)
+
+**What merged (2bbb5163).** Full Cycles re-bake of shop_se (all parts, floorline@A/B, floorRefl) and John R, with the queued patches applied in order (D229, D230, D231, D232, D234) and env-beltdrops (D207). Bake record now holds this run's real timings, labelled rebake53-2026-12-21.
+
+**Checks on main after the merge.** typecheck clean; vitest 1246 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0 hits; tour:hash unchanged; bake inputs 90 of 90 (the bg list fell from 42 to 40 assets with the placement removals; johnrConfig added); check:ui 13/13; check:photo fails only on the stale R108 reference (Dennis's re-pick). D137: the lead viewed the pairs for R001, R003, R004 and R110; no regression. The R110 change is the north-bench swap (D199), R001's is the 17 removed placements.
+
+**Rulings.**
+1. **No rubric claim.** Mean print level moves by −1.0 to +2.6 per view; merged for correctness (the bake now matches its inputs). No blind round (D231 does not apply strictly, since R003 moves 2.6 levels, but the change is the sum of patches already tested blind in D229 and D233).
+2. **D171 is not established for this merge.** F 13.52 / 13.42 ms against M 13.47 / 13.19 and control 13.69 / 12.66: the control spread (1.0 ms) breaks the ±0.15 ms validity rule, on a machine with under 400 MB free. The next D171 run (crowd-r39, which includes per-man culling) uses this main as M and must be valid; if main then measures above 13.5 ms the lighting agent traces it.
+3. **Daylight factor (D235 r2).** The model's working-plane median is 1.19 % (p10–p90 0.66–1.70 %), flat with depth, 0.37 % by the east wall. That is under the period 2–10 % for roof-lit shops and a little under 1.5 % at the work. Nothing is tuned to it. C3 (reflectances) and C4 (glazing transmission) go to the historian to be settled on their own evidence; any value that changes then needs a bake.
+4. **Season factor (D236 r1) goes ahead** as a runtime change on its own branch: about 1.7 for April 1914 against 4.1 for January, with the recorded caveat.
+5. **Bake scripts.** floorline@A/B must be part of the default parts of a full finalize, or the finalize must refuse to drop the floorLine record; queued for the lighting agent.
+6. **Open, not traced:** why R001's men differ in pose or clip variant between main and the branch beyond the removed placements. The crowd agent checks this in its r39 plates.
