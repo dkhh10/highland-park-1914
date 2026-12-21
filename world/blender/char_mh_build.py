@@ -19,6 +19,7 @@ Pipeline per body type (cached per process):
   7. Ambient occlusion per vertex (rest pose, hemisphere rays) into the arrays (uv0.y).
 """
 import math
+import zlib
 import os
 
 import bpy
@@ -984,13 +985,111 @@ def _headwear_clear(sk, pcs, V, N, F, REG, PCE, hs, rounds=4):
     return pcs
 
 
+# crowd r38 (D226 fault 5, coordinator after the first blind round: "the bareheaded hair shell reads as a round dark
+# skull cap"; census bareheaded share 0.37). Cause, from the branch's own renders (not the photos): the shell was one
+# even 4.6 mm layer from crown to rim, feathered to the scalp over 14 mm, and cut on one smooth curve round the head at
+# ear height: a helmet with a clean rim. Fix of the SHAPE only (hair colour and its mix unchanged):
+#   - short back and sides: the shell's thickness by height on the head, full on the top, about a third on the clipped
+#     back and sides (never more than main's 4.6 mm, so the cap clearance CAP_OVER_SCALP and the caps do not change);
+#   - a short-crop silhouette: tufts, the top's thickness broken by up to a third in patches of about 2.5 cm;
+#   - a broken edge: the cut line moved in and out by a smooth noise (about 2 cm and 8 mm waves, up to 5 mm), less on
+#     the forehead; the face texture's painted hairline (gen_char_faces.py, -11 to +2 mm round the field's zero line)
+#     shows as stubble where the edge falls back;
+#   - a real hairline at the temples: the line set back up to 9 mm at the temple corner above the sideburn;
+#   - the ears clear: the ear's ellipse scaled 1.25 for the cut (the field keeps 1.0), about 6 to 8 mm of skin round
+#     the top of the ear;
+#   - the clipped nape: the line raised up to 8 mm at the back.
+# Every move of the cut inwards stays under 15 mm, inside HAIR_DEEP (22 mm), so no hair-coloured scalp is exposed
+# (measured on an ellipsoid head, b1 and b3: -12.6 to +4.9 mm; hair over the ear top 4.0 -> 6.9 mm). The cut field
+# also drives the r21 scalp pull's edge keep (_r21_head), _head_free and char_head's hair paint (_hair_field_min and
+# the scalp paint), so the painted scalp and the pulled scalp follow the shell; the r19 face texture
+# (gen_char_faces.py) and the regions keep hair_field.
+# Evidence (unmatched photos only): S001 leaf 136 ("First Operations in Motor Assembling", docs/reference/photos/
+# S001_leaf136_motor-assembly-first-operations.jpg), the bareheaded men at the left and in the middle: hair fuller on
+# the top, short at back and sides, ears clear, an irregular outline; S001 leaf 052 crowd and leaf 149 for the cap
+# majority. All sizes are estimates at H 1.7 (m). HP_CHAR_HAIR_R38=0 restores the r37 shell.
+HAIR_R38 = os.environ.get("HP_CHAR_HAIR_R38") != "0"
+HAIR_SIDE_FRAC = 0.33             # thickness on the clipped back and sides, as a fraction of the top's
+HAIR_TOP_ZR = (0.045, 0.090)      # height above the eye line (m at H 1.7) from side thickness to full top thickness
+HAIR_TUFT = (0.025, 0.33)         # tuft wavelength (m) and the most it takes off the top's thickness
+HAIR_EDGE = ((0.020, 0.0035), (0.008, 0.0015))   # edge noise octaves: (wavelength, amplitude), m
+HAIR_EDGE_FRONT = 0.5             # edge noise on the forehead, as a fraction
+HAIR_TEMPLE = (0.90, 0.20, 0.009)  # temple corner: azimuth (rad from the front), half-width (rad), set-back (m)
+HAIR_EAR_SCALE = 1.25             # the ear's ellipse for the cut
+HAIR_NAPE = (2.2, 2.7, 0.008)     # nape raised: azimuth ramp (rad) and the most (m)
+
+
+def _smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _hair_coords(P, J, s):
+    """Height above the eye line (m at H 1.7) and azimuth round the skull (0 front, pi back), as in hair_field."""
+    E = 0.5 * (J["l-eye"].z + J["r-eye"].z)
+    yc = J["l-eye"].y + 0.068 * s
+    P = np.asarray(P)
+    return (P[:, 2] - E) / s, np.arctan2(np.abs(P[:, 0]), -(P[:, 1] - yc)), yc
+
+
+def _hair_noise(P, J, bid, s, lam, salt):
+    """A smooth noise in about -1..1 on the head (sum of five plane waves, the body's own phases; deterministic)."""
+    rng = np.random.default_rng(zlib.crc32(("%s/%s" % (bid, salt)).encode()))
+    d = rng.normal(size=(5, 3))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    ph = rng.uniform(0.0, 2 * math.pi, 5)
+    Q = (np.asarray(P) - np.array(J["head"])) / s
+    return np.clip(np.sin(Q @ d.T * (2 * math.pi / lam) + ph).sum(axis=1) / 1.6, -1.0, 1.0)
+
+
+def _hair_cut_field(P, J, bid, H):
+    """crowd r38: the field the shell is cut at: hair_field with the temple corner, the clear ears, the clipped nape
+    and the broken edge (see HAIR_R38)."""
+    s = H / 1.7
+    c = hair_field(P, J, bid, H)
+    if not HAIR_R38:
+        return c
+    zr, th, yc = _hair_coords(P, J, s)
+    P = np.asarray(P)
+    # temple corner, above the sideburn only
+    tc, tw, tb = HAIR_TEMPLE
+    c = c - tb * s * np.exp(-((th - tc) / tw) ** 2) * _smooth(0.020, 0.045, zr)
+    # nape
+    a0, a1, nb = HAIR_NAPE
+    c = c - nb * s * _smooth(a0, a1, th)
+    # broken edge (only where the field is near its zero line; less on the forehead)
+    n = sum(a * _hair_noise(P, J, bid, s, lam, "edge%d" % k) for k, (lam, a) in enumerate(HAIR_EDGE))
+    front = 1.0 - (1.0 - HAIR_EDGE_FRONT) * np.clip(np.cos(th), 0.0, 1.0) ** 2
+    near = np.clip(1.0 - np.abs(c) / (0.012 * s), 0.0, 1.0)
+    c = c + n * s * front * near
+    # ears last, so the noise never brings the hair back onto them: the ellipse of hair_field, scaled
+    ey, ez = (P[:, 1] - yc) / s - EAR_C[0], zr - EAR_C[1]
+    e = np.sqrt((ey / (EAR_R[0] * HAIR_EAR_SCALE)) ** 2 + (ez / (EAR_R[1] * HAIR_EAR_SCALE)) ** 2)
+    lat = np.clip((np.abs(P[:, 0]) / s - 0.058) / 0.010, 0.0, 1.0)
+    return np.minimum(c, (e - 1.0) * 0.015 * s + (1.0 - lat) * 0.05 * s)
+
+
+def _hair_thickness(P, C, J, bid, s):
+    """Offset of the shell over the scalp (m): feathered to the scalp at the cut, by zone and tuft (crowd r38)."""
+    u = np.clip(C / (0.014 * s), 0.0, 1.0)
+    feather = u * u * (3 - 2 * u)
+    if not HAIR_R38:
+        return 0.0006 + 0.0040 * s * feather     # r37: cropped hair, about 4 mm, feathered to the scalp
+    zr, th, _ = _hair_coords(P, J, s)
+    zone = HAIR_SIDE_FRAC + (1.0 - HAIR_SIDE_FRAC) * _smooth(HAIR_TOP_ZR[0], HAIR_TOP_ZR[1], zr)
+    lam, depth = HAIR_TUFT
+    tuft = 1.0 - depth * np.clip(_hair_noise(P, J, bid, s, lam, "tuft"), 0.0, 1.0) * _smooth(HAIR_TOP_ZR[0], HAIR_TOP_ZR[1], zr)
+    return 0.0006 + 0.0040 * s * feather * zone * tuft
+
+
 def _hair_shell(sk, J, V, N, F, Wf, REG, dense=None):
     """Hair as a thin shell over the scalp, clipped at the zero line of hair_field (a smooth
     curve across the triangles, not a staircase of them) and tapered to the scalp at its edge.
-    dense (crowd r30, lod0): the base mesh (V, T); the shell is refined onto it (_r30_shell_refine)."""
+    dense (crowd r30, lod0): the base mesh (V, T); the shell is refined onto it (_r30_shell_refine).
+    crowd r38: cut at _hair_cut_field and shaped by _hair_thickness (short back and sides, broken edge)."""
     s = sk.H / 1.7
     R = cr.R
-    c = hair_field(V, J, sk.bt["id"], sk.H)
+    c = _hair_cut_field(V, J, sk.bt["id"], sk.H)
     head = np.isin(REG, [R["skin_head"], R["hair"], R["neck"]])
     sel = np.where(head[F].all(axis=1) & (c[F] > 0).any(axis=1))[0]
     P, Nn, Wd, C, out = [], [], [], [], []
@@ -1035,8 +1134,7 @@ def _hair_shell(sk, J, V, N, F, Wf, REG, dense=None):
     Ns = None
     if dense is not None and R30_SHELL:
         P, Nn, Ns, C, Wd, out = _r30_shell_refine(sk, P, Nn, C, Wd, out, dense)
-    u = np.clip(C / (0.014 * s), 0.0, 1.0)
-    thick = 0.0006 + 0.0040 * s * u * u * (3 - 2 * u)     # cropped hair, about 4 mm, feathered to the scalp
+    thick = _hair_thickness(P, C, J, sk.bt["id"], s)
     hs = _part(P + Nn * thick[:, None], out, Wd, R["hair"])
     if Ns is not None:
         # crowd r30: shading normals of the shell from the head's own round surface (the dense MakeHuman skin), not
@@ -1407,7 +1505,7 @@ def _head_free(sk, J, P, lm):
     mo = st + np.array([0.0, 0.0, 0.002 * s])
     out = np.where(front & (np.hypot(P[:, 0] / (xc + 0.008 * s), (P[:, 2] - mo[2]) / (0.016 * s)) < 1.0), 0.12, out)
     out = np.where(d_eye < 0.030 * s, 0.05 + 0.25 * np.clip((d_eye / s - 0.018) / 0.012, 0, 1), out)
-    hf = hair_field(P, J, sk.bt["id"], sk.H)
+    hf = _hair_cut_field(P, J, sk.bt["id"], sk.H)    # crowd r38: the shell's own cut (r37: hair_field)
     ear = (np.abs(P[:, 0]) > 0.060 * s) & (np.abs(P[:, 2] - E[2] + 0.016 * s) < 0.036 * s)
     out = np.where(ear, 0.08, out)
     out = np.where(hf > 0.006 * s, 1.0, out)
@@ -2067,7 +2165,7 @@ def _r21_head(sk, b, out):
         if len(Fh):
             tests.append((pc, Fh, R21_SCALP_UNDER_CAP * s, True))
     hs_f = F[(body[F] & (out["REG"][F] == R["hair"]) & (out["LAYER"][F] == 1)).all(axis=1)]
-    hfield = hair_field(HV, b["J"], sk.bt["id"], sk.H)
+    hfield = _hair_cut_field(HV, b["J"], sk.bt["id"], sk.H)    # crowd r38: the shell's own cut (r37: hair_field)
     if len(hs_f):
         tests.append(("hair shell", hs_f, R21_SCALP_UNDER_HAIR, False))
     moved = {}
