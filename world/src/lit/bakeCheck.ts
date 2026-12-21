@@ -155,6 +155,31 @@ export function checkFloorMaskInput(meta: unknown, loaded: string | null): Floor
  * have read it: the shop's (checkFloorMaskInput) and, light pass 46, the John R room's
  * (roomLight.ts checkRoomFloorMask: parts floor, shell, inst, probes).
  */
+/**
+ * light-rebake53: a room's bake settings without their prose (keys ending in _why..., _src..., _withdrawn..., or
+ * "note"), as light_johnr.py bake_settings_record writes them into the bake record. Compared by value, so a changed
+ * setting (aoDistance_m, samples, atlas sizes) shows as a stale input while an edited reason does not.
+ */
+export function bakeSettingsRecord(o: unknown): unknown {
+  if (Array.isArray(o)) return o.map(bakeSettingsRecord);
+  if (o && typeof o === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(o)) if (!/(_why\w*|_src\w*|_withdrawn\w*|^note)$/.test(k)) out[k] = bakeSettingsRecord(v);
+    return out;
+  }
+  return o;
+}
+
+/** Deep equality of two JSON values (key order ignored). */
+export function jsonEqual(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => jsonEqual(v, b[i]));
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+    return jsonEqual(ka, kb) && ka.every((k) => jsonEqual((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+  }
+  return a === b;
+}
+
 export function checkMaskRecord(record: unknown, loaded: string | null, required: readonly string[]): FloorMaskCheck {
   const fm = obj(record);
   const reasons: string[] = [];
