@@ -10,14 +10,14 @@
   "height": 1057,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "d76ca74d95598bc4ee0fc5e37842365e650f5121",
+  "commit": "750f839abecad10f7f97c01158d5fcb36ad8e2ad",
   "treeClean": true,
   "modifiedTracked": [],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 553,
-    "triangles": 1674289,
+    "drawCalls": 550,
+    "triangles": 1663369,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -58,8 +58,8 @@
   "lighting": {
     "exposure": 11.685360033063997,
     "key": {
-      "colour": 0.005390193871613955,
-      "ortho": 0.0004624442954082042,
+      "colour": 0.005441888010550524,
+      "ortho": 0.00044945901026949286,
       "readbacks": 32,
       "samples": 704,
       "incident": 0.012145613015249999
@@ -67,16 +67,16 @@
     "photo": {
       "rule": "flash",
       "exposure": 11.685360033063997,
-      "fitHi": 1.7192450620379998,
-      "fitLp": 1.719114895507426,
-      "shadowLum": 0.0004624442954082042,
-      "lumLo": 0.0000582421307626646,
-      "lumHi": 0.2791323661804199,
+      "fitHi": 1.7192362925096165,
+      "fitLp": 1.7190564319848705,
+      "shadowLum": 0.00044945901026949286,
+      "lumLo": 0.00006759584357496351,
+      "lumHi": 0.27916643023490906,
       "flashE": 0.483927475102269,
       "target": {
         "exposure": 11.685360033063997,
-        "dLo": 0.00013016653057376892,
-        "dHi": 1.5390886259357615
+        "dLo": 0.00017986052474615604,
+        "dHi": 1.5390997561469542
       },
       "reproSigma_w": 0.0008185676392572944
     },
@@ -109,19 +109,19 @@
       },
       "clearanceNominal": {
         "d": 1.289,
-        "name": "bg.B.prop.bg.sort_shelves.lm@lod0|propbgsort_shelves_lod0_1",
+        "name": "bg.B.prop.bg.sort_shelves.lm@lod1|propbgsort_shelves_lod1_1",
         "instance": 0
       },
       "clearancePlaced": {
         "d": 1.289,
-        "name": "bg.B.prop.bg.sort_shelves.lm@lod0|propbgsort_shelves_lod0_1",
+        "name": "bg.B.prop.bg.sort_shelves.lm@lod1|propbgsort_shelves_lod1_1",
         "instance": 0
       },
       "moved": false,
       "blocked": false,
       "candidates": 1,
-      "triangles": 1010,
-      "ms": 0.9
+      "triangles": 146,
+      "ms": 0.7
     },
     "bake": {
       "status": "verified",
@@ -372,12 +372,12 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 200,
+        "ms": 204,
         "bytes": 4413558
       },
       {
         "body": "b2",
-        "ms": 99,
+        "ms": 98,
         "bytes": 4321009
       },
       {
@@ -392,7 +392,7 @@
       },
       {
         "body": "b4",
-        "ms": 381,
+        "ms": 405,
         "bytes": 4371002
       }
     ],
@@ -405,9 +405,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 1005304,
-    "drawCalls": 382,
-    "castersTriangles": 338589
+    "triangles": 1001664,
+    "drawCalls": 381,
+    "castersTriangles": 334949
   },
   "materials": {
     "bound": {
@@ -432,20 +432,20 @@
       "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
+      "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
       "mat.cast_iron": "mat.mach.cast_iron",
       "mat.steel_machined": "mat.mach.machined_steel",
-      "mat.steel_rolled": "mat.mach.sheet_steel",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
-      "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_oiled": "mat.mach.oiled_wood",
-      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.parts_heap_steel": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.sheet_steel": "mat.mach.sheet_steel",
@@ -463,7 +463,7 @@
       "sleeve_upper #c2c5c8 (linear lum 0.556)"
     ]
   },
-  "pngSha256": "53b0a5796f98bd59356b846eac01822f5816dc7f725b42757841b2195b6a7cdc",
+  "pngSha256": "6ed60990fca81c50ab7216604f731e01b510871b817e72122e6d2c578fcbb500",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
