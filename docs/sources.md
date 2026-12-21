@@ -2611,6 +2611,35 @@ Rights: all items below are US publications of 1913-1916, public domain; short q
   "on a conveyor track, ending in an automatic elevator" (p.21). Printed 1916: corroboration only.
   Confidence: low for 1913/14.
 
+## Added by historian (worker costume census, 2026-12-21; D215 ruling 2 item 1)
+
+- **S379 Historian costume census of Ford Highland Park floor workers, 1914 (count, this project, 2026-12-21).**
+  A by-eye count, one row per man, of 218 men in 54 non-scored photographs: S001 page images (52 photographs,
+  150 ppi halftones; leaves listed in `docs/research/costume_census.md` 3.1), S303 Ford print 197 (R018, A/B
+  boundary) and S304 Ford print 917 (R023, spring 1914). Classes: headwear, outermost upper garment and its
+  printed tone, shirt tone, sleeves, apron kind and tone, braces or belt, trouser tone, overalls, shoes, face,
+  spectacles, age by eye, neckwear, gloves, soiling. Departments: benches and sub-lines (88 men), machine shop
+  (71), chassis and body lines (59). Results (all): heads 195 read, flat cap 50 %, bare 39 %, soft felt hat 9 %,
+  knitted cap 1 %, bowler 1 %, boater 1 %; torsos 208 read, shirt 44 %, jacket or coat 35 %, waistcoat 12 %,
+  overalls 4 %, sweater 2 %, light coat 3 %; printed torso tone light 34 %, mid 8 %, dark 58 %; aprons 105 read,
+  long light 17 %, long dark 10 %, long mid 1 %, waist 1 % (9 of 31 long aprons over a jacket); braces 15,
+  belt 8, overall straps 9 (32 read); trousers dark 83 % (63 read); moustache 21 % of 89 faces, no beard;
+  spectacles 8 men. It re-reads the photograph pool of the 2026-12-19 headwear count and the crowd r34
+  garment count (not independent of them); the recommended targets in `world/crowd/costume_mix.json` average
+  the readers. The eight matched check-4 plates (R001-R004, R108, R110-R112) were not opened. Per-man table:
+  `docs/research/costume_census_men.tsv`. State A: no non-scored photograph; State B shares are used as an
+  `estimate`. Rights: the underlying images are public domain (S001, S303, S304, recorded); viewed only.
+  Confidence: low-medium for the pooled classes (reader error about one man in ten on garment class), low for
+  every department split, tone, age and support (small n, 150 ppi halftones).
+- **S001 addition (badge, p.44, leaf 67, page image read 2026-12-21).** "The Ford badge, here shown full size, is a
+  piece of sheet German-silver stamping, with a spring safety pin and catch fixed on its back" and "All Ford
+  employees paid from the time-keeper's office must wear this badge". Where it is worn is not stated; one is seen
+  on the chest of an overall suit in S001 p.126 (leaf 149). Date: 1914 practice. Confidence: high for the rule,
+  low for the position.
+- **S001 addition (clothing text search, 2026-12-21).** OCR of all leaves searched for work-dress words (section 9
+  of the census note). No statement of men's work dress, colour, fabric or a dress rule found. Goggles and
+  leather leggings "supplied by the company" in the foundry (leaf 353, OCR; out of scope).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
@@ -2628,3 +2657,8 @@ Rights: all items below are US publications of 1913-1916, public domain; short q
   more v.47 page images pending. The HathiTrust copy of S001 (`mdp.39015002059551`, see S001):
   fold-outs not yet compared; free, high priority.
 - Not checked at all: Nevins 1954 (S015) text, Sorensen 1956, Britannica, Wikipedia.
+- **S380 Ford Motor Company, "Helpful Hints and Advice to Ford Employes" (1915).** Pamphlet of the Sociological
+  Department on conduct and home life under the profit-sharing plan; The Henry Ford, digital collections
+  artifacts 367411 and 255638 (https://www.thehenryford.org/collections/explore/artifact/367411). Publication
+  1915, likely public domain in the US; THF images reference only. Might state expectations on cleanliness or
+  dress; text not read (one web search, 2026-12-21). Confidence: not stated.
