@@ -1,0 +1,872 @@
+{
+ "schema": "clutter/0.1",
+ "about": "Machinery pass mach-clutter (D215 ruling 2 item 2): a seeded layer of small props on the bench tops, the benches' low shelves, the floor at the bench ends and round the columns of the south-east shop block, placed irregularly. NOT simulated (no station, worker or unit link; changes no KPI). Not in any bake scene and not in the bake's layout digest (world/src/lit/layoutDigest.ts reads plant.json, dressing_se.json and background_se.json only): drawn probe-lit after the first view with the background layer's late assets (world/src/background.ts loadLate, world/src/clutterLayer.ts).",
+ "generator": "world/src/clutter.ts expandClutter(rules, clutterInputsFrom(...)): rules from this file, anchors and obstacles from background_se.json, dressing_se.json and plant.json (env columns and sheets), keep-outs from world/cameras (matched cameras and tour waypoints) and the background men; per anchor a mulberry32 stream keyed by seed, zone id and anchor id. Report: npx tsx world/tools/clutter_report.ts",
+ "frame": "plant frame, feet (world_scene.md §2); rotZ degrees counter-clockwise from above; asset boxes from assets/manifest.json bbox_m",
+ "seed": 1914,
+ "seed_src": {
+  "source": "estimate",
+  "reason": "An arbitrary fixed integer so that the layer is the same on every load and in every tool (reproducibility); no physical meaning."
+ },
+ "keepOut": {
+  "cameraFt": 4.0,
+  "manFt": 1.6,
+  "maxTopFt": 6.0,
+  "marginFt": 0.04,
+  "openFrames": [
+   "mach.bg.pipe_lattice"
+  ],
+  "src": {
+   "source": "estimate",
+   "reason": "cameraFt: no floor prop within 4 ft in plan (plus its own radius) of a matched camera or a tour waypoint: the camera-clearance rule for men is 2 ft plus a 1.5-ft body (world/tools/cameraClearanceMeasure.ts CLEAR); a prop 3 ft from a lens fills a frame corner (R110's sort shelves at 3 ft cover about 13 % of the frame, docs/qa/ceiling_test.md). manFt: a background man's body radius 1.5 ft (CLEAR.BODY_R_FT) plus 0.1 ft, measured from his row-jitter segment. maxTopFt: the flash lamp is never placed below 8 ft and keeps 0.3 m from any static surface (world/lighting/flash_lamp.json clearance_m, lit.ts heightMin_m 2.438 m), so props kept under 6 ft cannot move it. marginFt: about half an inch between props, a hand's slack in a heap of parts. openFrames: the R004 pipe lattice (machinery pass 13) is an open frame of pipes whose bounding box spans 20 x 18 ft over the North Bench; as a solid it would refuse every prop on that bench."
+  },
+  "rects": [
+   {
+    "id": "magneto_line",
+    "X": [
+     515.0,
+     612.0
+    ],
+    "Y": [
+     143.5,
+     159.6
+    ],
+    "src": {
+     "source": "estimate",
+     "reason": "The magneto line of both states (world/layout/magneto_A.json, magneto_B.json: axis Y 151.5 from X 530 to 590, stations, troughs, racks and the chain drive east of it) with its men's stand-off on both sides and the R004 drive end: no floor clutter where the simulation's men and units work or the line's own props stand."
+    }
+   }
+  ]
+ },
+ "kinds": [
+  {
+   "id": "pr_standing",
+   "asset": "prop.bg.wip.piston_rod",
+   "tiltXDeg": -90,
+   "leanMaxDeg": 9,
+   "yaw": "free",
+   "tone": [
+    0.62,
+    0.95
+   ],
+   "darkShare": 0.25,
+   "darkTone": [
+    0.38,
+    0.55
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A piston-and-rod assembly standing on its piston crown, rod up, leaning: S001 p.105 plate (R110) shows the bench's near end packed with assemblies standing on their crowns, rods up at varied lean; S001 p.107 plates (R111, R112) the same along the north bench; S001 p.105 text: the inspector sorts assemblies 'according to center marks on the piston head' onto shelves. Lean up to 9 deg and the oily tone are estimates (hand-set parts, cutting oil)."
+   }
+  },
+  {
+   "id": "pr_run",
+   "asset": "prop.bg.wip.pr_stand",
+   "yaw": "axis",
+   "yawJitterDeg": 25,
+   "tone": [
+    0.62,
+    0.95
+   ],
+   "darkShare": 0.2,
+   "darkTone": [
+    0.4,
+    0.55
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A short run of assemblies standing on their crowns (the existing asset of machinery pass 32), as in the R110 and R112 plates (S001 pp.105, 107); turned off the bench axis by up to 25 deg (estimate: set down by hand)."
+   }
+  },
+  {
+   "id": "rod_lying",
+   "asset": "prop.bg.wip.rod_parts",
+   "yaw": "free",
+   "tone": [
+    0.6,
+    0.95
+   ],
+   "darkShare": 0.25,
+   "darkTone": [
+    0.38,
+    0.55
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A connecting rod with its cap lying on the bench at any angle: R110 and R112 (S001 pp.105, 107) show rods lying across the tops between the standing assemblies ('a dense forest of connecting rods', docs/qa/ceiling_test.md R110 note). Angle free, tone estimate."
+   }
+  },
+  {
+   "id": "rod_bundle",
+   "asset": "prop.bg.wip.rods",
+   "yaw": "free",
+   "tone": [
+    0.6,
+    0.9
+   ],
+   "darkShare": 0.2,
+   "darkTone": [
+    0.4,
+    0.55
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A loose heap of rods (the supply asset of mach-blockg, S001 p.104 text on the rods brought to the bench); placed off its supply place as a second heap, estimate."
+   }
+  },
+  {
+   "id": "litter",
+   "asset": "prop.bg.wip.litter",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.95
+   ],
+   "darkShare": 0.3,
+   "darkTone": [
+    0.35,
+    0.5
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "Loose small parts (nuts, cotter pins, bolts) as machinery pass 33 (S001, S107 photos R110, R112, R001); more of them and at any angle, estimate."
+   }
+  },
+  {
+   "id": "can",
+   "asset": "prop.bg.can_parts",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.85
+   ],
+   "darkShare": 0.3,
+   "darkTone": [
+    0.32,
+    0.48
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A can of small parts (machinery pass 33, photos R110, R111): R111 and R112 show round cans on the bench tops; count and places estimated."
+   }
+  },
+  {
+   "id": "oil_box",
+   "asset": "prop.bg.oil_box",
+   "yaw": "free",
+   "tone": [
+    0.45,
+    0.8
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A shallow box of oil (S001 p.104 text, operation 1: pistons dipped in oil; mach-blockg asset); a second one away from the vise, estimate."
+   }
+  },
+  {
+   "id": "wrench",
+   "asset": "prop.tool.wrench",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.9
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "An open-end wrench left on the bench (the existing hand-tool asset; S001 p.105 text names the rod nuts drawn up at the bench). Period hand tool, forged steel; places and count estimated."
+   }
+  },
+  {
+   "id": "pliers",
+   "asset": "prop.tool.pliers",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.9
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "Pliers for the cotter pins of the rod nuts (S001 p.105 text: rod bolts cottered at the bench); the existing hand-tool asset; places and count estimated."
+   }
+  },
+  {
+   "id": "hammer",
+   "asset": "prop.tool.hammer_copper",
+   "tiltXDeg": 90,
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.85
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A soft (copper) hammer lying on its side: the existing hand-tool asset, laid flat (tilt 90 deg about its head axis); a soft hammer is what an assembler uses to seat pins and caps without marking them (estimate)."
+   }
+  },
+  {
+   "id": "gauge_clamp",
+   "asset": "prop.tool.gauge_clamp",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.9
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A small gauge or clamp of the existing hand-tool set, left on the top; estimate."
+   }
+  },
+  {
+   "id": "magnet",
+   "asset": "part.magnet.v",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.9
+   ],
+   "darkShare": 0.2,
+   "darkTone": [
+    0.4,
+    0.55
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "Loose V magnets on the magneto benches (the magnet asset of slice 1, S132): R003 (S001 p.110 upper) shows the narrow benches behind the line loaded with parts; which parts lie loose there is not legible, magnets are the commonest small part of that work (estimate)."
+   }
+  },
+  {
+   "id": "flywheel_bare",
+   "asset": "part.flywheel.bare",
+   "yaw": "free",
+   "tone": [
+    0.6,
+    0.9
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A bare flywheel waiting on the magneto bench (slice-1 asset, S001/S132/S311); R003 shows round parts on the benches behind the line; estimate."
+   }
+  },
+  {
+   "id": "rag",
+   "asset": "prop.bg.cloth_draped",
+   "hang": true,
+   "yaw": "axis",
+   "yawJitterDeg": 12,
+   "tone": [
+    0.32,
+    0.6
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A wiping rag hung over the bench edge (machinery pass 26 asset, R108: 'white cloths or garments' over edges, S001 p.19). Darkened to a used, oily rag (tone 0.32-0.6, estimate; D215 ruling 2 item 1 asks for no pale cloth near the camera)."
+   }
+  },
+  {
+   "id": "rod_heap",
+   "asset": "prop.bg.wip.rod_heap",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.9
+   ],
+   "darkShare": 0.3,
+   "darkTone": [
+    0.35,
+    0.5
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A tangle of rods on a low shelf or the floor (machinery pass 11 asset; photos R110, R112 show heaps under and beside the benches); estimate."
+   }
+  },
+  {
+   "id": "tote",
+   "asset": "prop.box.tote",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.9
+   ],
+   "stack": {
+    "weights": [
+     0.4,
+     0.35,
+     0.2,
+     0.05
+    ],
+    "jitterFt": 0.08,
+    "yawJitterDeg": 9
+   },
+   "shadow": true,
+   "src": {
+    "source": "estimate",
+    "reason": "Wooden tote boxes, singly or in uneven stacks of 1 to 4 (the slice-1 tote, photos R001, R004; the layer's own stacks are three high and nearly square, a tell, D215). Weights, offsets and turns estimated."
+   }
+  },
+  {
+   "id": "tote_assemblies",
+   "asset": "prop.bg.tote_assemblies",
+   "yaw": "free",
+   "tone": [
+    0.55,
+    0.9
+   ],
+   "shadow": false,
+   "src": {
+    "source": "estimate",
+    "reason": "A tote of finished assemblies (machinery pass 11 asset, photos R109, R110, R114); on the low shelf; estimate."
+   }
+  },
+  {
+   "id": "crate",
+   "asset": "prop.crate.parts",
+   "yaw": "free",
+   "tone": [
+    0.5,
+    0.85
+   ],
+   "stack": {
+    "weights": [
+     0.7,
+     0.3
+    ],
+    "jitterFt": 0.12,
+    "yawJitterDeg": 7
+   },
+   "shadow": true,
+   "src": {
+    "source": "estimate",
+    "reason": "A wooden parts crate, sometimes two stacked (environment asset, photo R109); estimate."
+   }
+  },
+  {
+   "id": "keg",
+   "asset": "prop.barrel.parts",
+   "scale": 0.6,
+   "yaw": "free",
+   "tone": [
+    0.45,
+    0.8
+   ],
+   "shadow": true,
+   "src": {
+    "source": "estimate",
+    "reason": "A small keg of parts (nuts, cotters, pins), the parts barrel at 0.6 scale: 14.4 in across, 20 in high, the size of a common nail keg (estimate); barrels of small parts stand on the floor in R109 (S001 p.284)."
+   }
+  },
+  {
+   "id": "coats",
+   "asset": "prop.clothing.coats_on_hook",
+   "yaw": "free",
+   "tone": [
+    0.3,
+    0.55
+   ],
+   "shadow": true,
+   "src": {
+    "source": "estimate",
+    "reason": "Work coats on a hook strap round a column (environment asset, R108: garments hung on posts near the line); dark (tone 0.3-0.55, D215 ruling 2 item 1: dark jackets and coats, no pale cloth); which columns carry them is an estimate."
+   }
+  }
+ ],
+ "zones": [
+  {
+   "id": "piston_rags",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07",
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "edge",
+   "edges": [
+    "e",
+    "n",
+    "s"
+   ],
+   "z": 2.917,
+   "inset": [
+    0.8,
+    0.5
+   ],
+   "count": [
+    2,
+    4
+   ],
+   "mix": {
+    "rag": 1
+   },
+   "photo": [
+    "R108",
+    "R110"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Wiping rags over the bench edges, 2 to 4 per bench in State B, away from the men's hands (estimate; R108 shows cloths over edges at the magneto line, R110 a cloth on the bench's near edge). The east end (no man there in State B) and the long sides between the three assemblers. State A's seven men a side leave no free edge."
+   }
+  },
+  {
+   "id": "magneto_bench_rags",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.r003_bench.01",
+     "bg.r003_bench.03",
+     "bg.r003_bench.06",
+     "bg.r003_bench.09"
+    ]
+   },
+   "surface": "edge",
+   "z": 2.838,
+   "inset": [
+    0.6,
+    0
+   ],
+   "count": [
+    0,
+    2
+   ],
+   "mix": {
+    "rag": 1
+   },
+   "photo": [
+    "R003",
+    "R108"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Rags over those benches' edges (as piston_rags; estimate)."
+   }
+  },
+  {
+   "id": "south_top_B",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    70,
+    90
+   ],
+   "mix": {
+    "pr_standing": 30,
+    "pr_run": 6,
+    "rod_lying": 16,
+    "rod_bundle": 3,
+    "litter": 6,
+    "can": 3,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3,
+    "gauge_clamp": 2,
+    "oil_box": 1
+   },
+   "photo": [
+    "R110"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "South Bench, State B (S001 p.105 plate R110, spring 1914): the top beside the work-slide is covered with standing assemblies, rods lying across them, cans and tools; the plate's density is read as about 50-60 visible pieces over the 14 x 4 ft top; 70 to 90 slots are drawn and those that find no free place stay empty, which leaves about that many (estimate). Top height 2.917 ft as the layer's other bench-top placements (background_se.json bench_supply)."
+   }
+  },
+  {
+   "id": "south_top_A",
+   "state": "A",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    60,
+    80
+   ],
+   "mix": {
+    "pr_standing": 22,
+    "pr_run": 5,
+    "rod_lying": 24,
+    "litter": 8,
+    "can": 3,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3,
+    "gauge_clamp": 2
+   },
+   "photo": [
+    "R110"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "South Bench, State A (September 1913, old style: each man does the whole job at his vise, background_se.json piston_bench_old): no slide, so the load is spread between the vises; density as State B less the slide's feed (estimate; no 1913 plate of this bench)."
+   }
+  },
+  {
+   "id": "north_top_B",
+   "state": "B",
+   "on": {
+    "ids": [
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    70,
+    90
+   ],
+   "mix": {
+    "pr_standing": 30,
+    "pr_run": 6,
+    "rod_lying": 16,
+    "rod_bundle": 3,
+    "litter": 6,
+    "can": 3,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3,
+    "gauge_clamp": 2,
+    "oil_box": 1
+   },
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "North Bench, State B (S001 p.107 plates R111, R112): 'a cluttered bench of rods and caps' (docs/qa/ceiling_test.md), the same density as the South Bench (estimate)."
+   }
+  },
+  {
+   "id": "north_top_A",
+   "state": "A",
+   "on": {
+    "ids": [
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    60,
+    80
+   ],
+   "mix": {
+    "pr_standing": 22,
+    "pr_run": 5,
+    "rod_lying": 24,
+    "litter": 8,
+    "can": 3,
+    "wrench": 4,
+    "pliers": 3,
+    "hammer": 3,
+    "gauge_clamp": 2
+   },
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "North Bench, State A (old-style crews, far_piston_bench_north_old); as south_top_A (estimate)."
+   }
+  },
+  {
+   "id": "piston_shelves",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07",
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "shelf",
+   "z": 0.68,
+   "inset": [
+    0.4,
+    0.45
+   ],
+   "maxTopFt": 2.55,
+   "count": [
+    4,
+    7
+   ],
+   "mix": {
+    "rod_heap": 3,
+    "can": 3,
+    "tote_assemblies": 2,
+    "litter": 2,
+    "tote": 2
+   },
+   "photo": [
+    "R110",
+    "R111"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "The benches' low shelf (height 0.68 ft as the layer's totes there, background_se.json bench_stock): R111 shows 'the parts under the bench visible in the dark' (docs/qa/ceiling_test.md); heaps, cans and totes, 4 to 7 per bench (estimate). Kept 0.35 ft under the top's underside (maxTopFt 2.55)."
+   }
+  },
+  {
+   "id": "piston_ends",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.piston_bench.07",
+     "far.far_piston_bench_north.01"
+    ]
+   },
+   "surface": "ends",
+   "endStrip": {
+    "gap": 0.4,
+    "depth": 4.0
+   },
+   "count": [
+    3,
+    6
+   ],
+   "mix": {
+    "keg": 3,
+    "tote": 3,
+    "crate": 1,
+    "rod_heap": 2,
+    "can": 2,
+    "litter": 2
+   },
+   "photo": [
+    "R110",
+    "R112"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Floor at the benches' short ends: kegs, tote stacks, rod heaps and cans (R110 and R112 show stock and boxes beside the benches in the dark; machinery pass 11 'tote stacks and rod tangles on the floor at the bench ends'); a strip 4 ft deep, 0.4 ft off the end (estimate)."
+   }
+  },
+  {
+   "id": "row_top",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.north_bench.01",
+     "bg.north_bench.07",
+     "bg.north_bench.12"
+    ]
+   },
+   "surface": "top",
+   "z": 2.917,
+   "inset": [
+    0.15,
+    0.12
+   ],
+   "count": [
+    20,
+    30
+   ],
+   "mix": {
+    "rod_lying": 25,
+    "pr_standing": 10,
+    "litter": 8,
+    "can": 3,
+    "wrench": 3,
+    "pliers": 2,
+    "hammer": 2
+   },
+   "photo": [
+    "R001"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "The bench row north of the magneto line (background_se.json north_bench, R001: men at vises beyond the line, 'a man holding two rods'): rods and parts on the tops, 20 to 30 per 14-ft bench (estimate)."
+   }
+  },
+  {
+   "id": "row_ends",
+   "state": "AB",
+   "on": {
+    "ids": [
+     "bg.north_bench.01",
+     "bg.north_bench.07",
+     "bg.north_bench.12"
+    ]
+   },
+   "surface": "ends",
+   "endStrip": {
+    "gap": 0.4,
+    "depth": 2.5
+   },
+   "count": [
+    1,
+    3
+   ],
+   "mix": {
+    "keg": 2,
+    "tote": 3,
+    "rod_heap": 2,
+    "can": 1
+   },
+   "photo": [
+    "R001"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Floor at the north row's bench ends (as piston_ends; estimate)."
+   }
+  },
+  {
+   "id": "magneto_bench_top",
+   "state": "B",
+   "on": {
+    "ids": [
+     "bg.r003_bench.01",
+     "bg.r003_bench.03",
+     "bg.r003_bench.06",
+     "bg.r003_bench.09"
+    ]
+   },
+   "surface": "top",
+   "z": 2.838,
+   "inset": [
+    0.12,
+    0.1
+   ],
+   "count": [
+    12,
+    18
+   ],
+   "mix": {
+    "magnet": 14,
+    "wrench": 3,
+    "pliers": 3,
+    "can": 3,
+    "oil_box": 1,
+    "hammer": 2,
+    "flywheel_bare": 1,
+    "litter": 2
+   },
+   "photo": [
+    "R003"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "The narrow benches between the State B line and its hung sheets (background_se.json r003_bench, R003): parts and tools beside the flywheels already there; top 2.838 ft as those flywheels' placements (estimate)."
+   }
+  },
+  {
+   "id": "post_floor",
+   "state": "AB",
+   "on": {
+    "envAsset": "env.shop.column",
+    "within": {
+     "X": [
+      515.0,
+      625.0
+     ],
+     "Y": [
+      105.0,
+      180.0
+     ]
+    }
+   },
+   "surface": "post",
+   "ring": [
+    0.95,
+    2.5
+   ],
+   "count": [
+    0,
+    3
+   ],
+   "mix": {
+    "keg": 3,
+    "tote": 3,
+    "crate": 2,
+    "can": 2,
+    "rod_heap": 1
+   },
+   "photo": [
+    "R001",
+    "R004",
+    "R109"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Post-side clutter: kegs, tote stacks, crates and cans set against the columns, 0 to 3 per column at random (D215 ruling 2 item 2: 'break the grids ... posts'; R004 and R001 show stock and boxes along the columns, R109 kegs and crates on the floor). Ring 0.95-2.5 ft from the column centre (the column shaft is about 1.2 ft across, plant.json); estimate."
+   }
+  },
+  {
+   "id": "post_coats",
+   "state": "AB",
+   "on": {
+    "envAsset": "env.shop.column",
+    "within": {
+     "X": [
+      515.0,
+      625.0
+     ],
+     "Y": [
+      105.0,
+      180.0
+     ]
+    }
+   },
+   "surface": "post",
+   "ring": [
+    0,
+    0
+   ],
+   "onAnchor": true,
+   "count": [
+    0,
+    1
+   ],
+   "mix": {
+    "coats": 1
+   },
+   "photo": [
+    "R108"
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Coats on a hook strap round some columns (R108; dressing_se.json coat01 is one such); about one column in two (estimate)."
+   }
+  }
+ ]
+}

@@ -2611,6 +2611,35 @@ Rights: all items below are US publications of 1913-1916, public domain; short q
   "on a conveyor track, ending in an automatic elevator" (p.21). Printed 1916: corroboration only.
   Confidence: low for 1913/14.
 
+## Added by machinery pass mach-clutter (2026-12-21; D215 ruling 2 item 2): bench, shelf, floor and post clutter
+
+No new source id. The ceiling test (`docs/qa/ceiling_test.md`, critic tell 2) found the benches tidy and sparse and
+the stacks, lamps, pulleys and posts on a perfect grid, where the plates are dense and irregular. Plate readings
+(reference only, nothing traced or shipped): **S001 p.105 (leaf 128), photo R110**: the South Bench's near end packed
+with piston-and-rod assemblies standing on their piston crowns, rods up at varied lean, rods lying across them, cans
+and a cloth at the edge; **S001 p.107 (leaf 130), photos R111, R112**: the North Bench as dense, with round cans and
+caps among the assemblies; **S001 p.105 text**: the inspector sorts assemblies "according to center marks on the
+piston head" (the assemblies stand on their crowns). Rules: `world/layout/clutter_se.json` (every kind and zone has
+its own `src` with the reasoning); generator `world/src/clutter.ts`; report `npx tsx world/tools/clutter_report.ts`.
+
+- **Kinds** (all existing assets, no new mesh): standing piston-and-rod assembly (`prop.bg.wip.piston_rod` stood on
+  its crown, lean 0-9 deg), runs of standing assemblies, rods with caps lying at any angle, rod heaps, loose small
+  parts, cans of parts, oil boxes, hand tools (open-end wrench, pliers, copper hammer laid flat, gauge clamp),
+  V magnets and a bare flywheel on the magneto benches, dark oily rags over bench edges, totes in uneven stacks of
+  1-4, crates (1-2), nail kegs (the parts barrel at 0.6 scale: 14.4 in across, 20 in high), dark work coats on
+  column hook straps. Period: every one is a 1913/14 hand-shop object already used in the scene; no powered tool.
+- **Density:** about 50-60 visible pieces on a 14 x 4 ft piston bench top (R110 reading), 20-30 on the north row's
+  benches, 12-18 on the narrow magneto benches; 0-3 floor props per column, 0-1 coat strap per column. All
+  **estimate**, confidence low: the plates show the kind of load and its rough count, not places.
+- **Tone** (albedo multiplier per prop): clean to oily metal 0.6-0.95 with 20-30 % oil-blackened at 0.35-0.55;
+  rags 0.32-0.6 and coats 0.3-0.55 (D215 ruling 2 item 1: no pale cloth near the camera). Estimate by reasoning,
+  not fitted to a plate or a render (D082).
+- **Keep-outs** (estimate, reasons in the file): 4 ft from every matched camera and tour waypoint; a background
+  man's body radius plus 0.1 ft; the magneto line corridor of both states (X 515-612, Y 143.5-159.6); tops under
+  6 ft (the flash lamp is never below 8 ft and keeps 0.3 m clearance, `world/lighting/flash_lamp.json`).
+
+Confidence for all: low. Seed 1914 (arbitrary, for reproducibility).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
