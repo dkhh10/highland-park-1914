@@ -2512,7 +2512,10 @@ def body_arrays(sk, lod):
     # crowd r38 (D217 ruling 4): belt, long apron over the jacket, spectacles
     gby = {gid: g for gid, g in zip(cg.GARMENTS, garments)}
     if R38_PIECES:
-        garments.append(_belt(sk, b, L, gby["trousers"], lod))
+        # the 4 cm belt band is not read at far range (lod2 is the far crowd mesh): left out there, as the
+        # spectacles are, to keep the far mesh near its 1.5k budget (world_scene.md sec.6; b1 smoke 1,607)
+        if lod < 2:
+            garments.append(_belt(sk, b, L, gby["trousers"], lod))
         garments.append(_apron_over_jacket(sk, b, gby["apron_long"], gby["jacket"]))
         sp = _spectacles(sk, b, lod)
         if sp is not None:
