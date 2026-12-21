@@ -19,9 +19,28 @@
   "height": 1080,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "20eb96579951f93ccd6ac378ed6cc860351c0aa9",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "43fcd9c4dae4b6096f8f72e3de0529ae2cfb0510",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/mat/scanned/branch/R001_A.png",
+    "renders/dev/mat/scanned/branch/R002_B.png",
+    "renders/dev/mat/scanned/branch/R003_B.png",
+    "renders/dev/mat/scanned/branch/R004_B.png",
+    "renders/dev/mat/scanned/branch/R108_A.png",
+    "renders/dev/mat/scanned/branch/R110_B.png",
+    "renders/dev/mat/scanned/branch/R111_B.png",
+    "renders/dev/mat/scanned/branch/R112_B.png",
+    "renders/dev/mat/scanned/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R004_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R108_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R110_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R111_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R112_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/tour/W04_A_t1800_colour.json",
+    "renders/dev/mat/scanned/branch/tour/W04_A_t1800_colour.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -56,8 +75,8 @@
   "lighting": {
     "exposure": 117.12946692107889,
     "key": {
-      "colour": 0.00043002831996764135,
-      "ortho": 0.00007830581307644024,
+      "colour": 0.00043568143975269584,
+      "ortho": 0.00008035655628191307,
       "readbacks": 30,
       "samples": 704,
       "incident": 0.008537561266916667
@@ -67,8 +86,8 @@
       "exposure": 117.12946692107889,
       "fitHi": 1.6997086559642753,
       "fitLp": 1.5888721883492634,
-      "shadowLum": 0.00007830581307644024,
-      "lumLo": 0.0000369581684935838,
+      "shadowLum": 0.00008035655628191307,
+      "lumLo": 0.000037190377042861655,
       "lumHi": 0.0027090362273156643,
       "flashE": 0,
       "target": null,
@@ -330,7 +349,7 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 204,
+        "ms": 203,
         "bytes": 4413558
       },
       {
@@ -340,17 +359,17 @@
       },
       {
         "body": "b5",
-        "ms": 141,
+        "ms": 139,
         "bytes": 4457557
       },
       {
         "body": "b3",
-        "ms": 104,
+        "ms": 103,
         "bytes": 4449970
       },
       {
         "body": "b4",
-        "ms": 104,
+        "ms": 98,
         "bytes": 4371002
       }
     ],
@@ -381,9 +400,9 @@
       "mat.env.steel_roof_light": "mat.env.steel_roof_light",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
-      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
@@ -419,7 +438,7 @@
       "sleeve_upper #c2c5c8 (linear lum 0.556)"
     ]
   },
-  "pngSha256": "0b694f29c96e85b5ef4942d2ae19c9998e62aa5cdd0a6f2e8ea065cff721cd0d",
+  "pngSha256": "1a7a293b2830f660b6954a8162bde3c6ea048466e22737bef2bd993a8a33871a",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

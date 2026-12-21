@@ -19,9 +19,26 @@
   "height": 1080,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "20eb96579951f93ccd6ac378ed6cc860351c0aa9",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "43fcd9c4dae4b6096f8f72e3de0529ae2cfb0510",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/mat/scanned/branch/R001_A.png",
+    "renders/dev/mat/scanned/branch/R002_B.png",
+    "renders/dev/mat/scanned/branch/R003_B.png",
+    "renders/dev/mat/scanned/branch/R004_B.png",
+    "renders/dev/mat/scanned/branch/R108_A.png",
+    "renders/dev/mat/scanned/branch/R110_B.png",
+    "renders/dev/mat/scanned/branch/R111_B.png",
+    "renders/dev/mat/scanned/branch/R112_B.png",
+    "renders/dev/mat/scanned/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R004_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R108_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R110_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R111_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R112_B_t1800_photo1914.json"
+  ],
   "simNowMs": 1800000,
   "stateHash": "64cb68d15d545507",
   "renderer": {
@@ -56,8 +73,8 @@
   "lighting": {
     "exposure": 113.65876844888388,
     "key": {
-      "colour": 0.0003286975989068768,
-      "ortho": 0.00004642486237571575,
+      "colour": 0.00033122599701436044,
+      "ortho": 0.00004646017259801738,
       "readbacks": 30,
       "samples": 704,
       "incident": 0.008798265313333333
@@ -67,8 +84,8 @@
       "exposure": 113.65876844888388,
       "fitHi": 1.6997086559642753,
       "fitLp": 1.5888721883492634,
-      "shadowLum": 0.00004642486237571575,
-      "lumLo": 0.00002365754517086316,
+      "shadowLum": 0.00004646017259801738,
+      "lumLo": 0.000024303670215886086,
       "lumHi": 0.0026722713373601437,
       "flashE": 0,
       "target": null,
@@ -243,10 +260,6 @@
   "unitStages": {
     "part.flywheel.bare": 3,
     "part.flywheel.screwsdown16": 5,
-    "part.flywheel.magnets16": 2,
-    "part.flywheel.magnets12": 1,
-    "part.flywheel.magnets08": 1,
-    "part.flywheel.magnets04": 2,
     "part.flywheel.screwsdown12": 1,
     "part.flywheel.screwsdown08": 1,
     "part.flywheel.screwsdown04": 2,
@@ -258,7 +271,11 @@
     "part.flywheel.boltsdown16": 1,
     "part.flywheel.boltsdown12": 2,
     "part.flywheel.boltsdown08": 4,
-    "part.flywheel.boltsdown04": 5
+    "part.flywheel.boltsdown04": 5,
+    "part.flywheel.magnets16": 2,
+    "part.flywheel.magnets12": 1,
+    "part.flywheel.magnets08": 1,
+    "part.flywheel.magnets04": 2
   },
   "gaps": [
     "stock prop.bin.trough drawn full: 10 trough(s) with no station-stock buffer in the sim (magneto.A.prop.trough01, magneto.A.prop.trough05, magneto.A.prop.trough06, magneto.A.prop.trough07, magneto.A.prop.trough12, magneto.A.prop.trough13, magneto.A.prop.trough14, magneto.A.prop.trough15, magneto.A.prop.trough16, magneto.A.prop.trough17)",
@@ -344,27 +361,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 201,
+        "ms": 188,
         "bytes": 4413558
       },
       {
         "body": "b2",
-        "ms": 91,
+        "ms": 98,
         "bytes": 4321009
       },
       {
         "body": "b5",
-        "ms": 127,
+        "ms": 133,
         "bytes": 4457557
       },
       {
         "body": "b3",
-        "ms": 114,
+        "ms": 117,
         "bytes": 4449970
       },
       {
         "body": "b4",
-        "ms": 122,
+        "ms": 118,
         "bytes": 4371002
       }
     ],
@@ -407,13 +424,13 @@
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
       "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.parts_heap_steel": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
-      "mat.pipe_painted": "mat.mach.painted_pipe",
-      "mat.cloth_rag": "mat.env.canvas",
       "mat.wood_oiled": "mat.mach.oiled_wood",
+      "mat.cloth_rag": "mat.env.canvas",
       "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
@@ -435,7 +452,7 @@
       "sleeve_upper #c2c5c8 (linear lum 0.556)"
     ]
   },
-  "pngSha256": "a0d40af41f19c5a39b68141e2e978818645e511b45a445e491162736825db554",
+  "pngSha256": "1f6a63a417fd2a5d4f2a3375d59c12bbd4b8151c24046f6f78f114abeefb2c7b",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

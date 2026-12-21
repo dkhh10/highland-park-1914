@@ -174,3 +174,46 @@ steel_dark 6.6, bench wood 5.4, painted_pipe 4.8, none 6.8; W08 floor 25.8, pain
 - **Where it still looks synthetic, beyond this pass:** clean edges, uniform machine tone between units,
   flat decal oil stains, the regular line furniture. These are the D215 items 2 and 4 (clutter, wear
   paths), not surface texture.
+
+## 7. Fix 1 after the dev critic (docs/qa/dev_mat_scanned.md: branch 1.99 vs main 1.97, no win)
+
+Critic defects: (1) vises and raw castings print as granite speckle (R111, R112); (2) floor scuffs
+repeat as faint rectangles (R111). Lead's note: bright seam lines in W08 (they predate the branch).
+
+Changes (b55a391a code, 43fcd9c4 textures; library.json keeps the old values under `was`/`fix1`):
+- cast_iron scan: detail 0.7 to 0.35, chroma 0.15 to 0, normalMix 1.0 to 0.35, height 0.5 to 0.2 mm,
+  roughMix 0.6 to 0.3, new `smooth_m` 3 mm (drops the finest rust pits).
+- floor scan: `highpass_m` 0.06 with `keepLow` 0.25 (the scan's large pale patches no longer survive as
+  board-sized blocks), boardMargin 0.04 to 0.08.
+- floor seams: oil wicked into the seams made them the glossiest texels (rough = lerp(r1, r0, oil)), on
+  top of open 2 mm grooves. New `seamRough` 0.9 (applied after the scan) and `seamFill` 0.6 (dirt-packed
+  seams, less groove depth).
+- Regenerated (CPU, `-t 4 --only`): wood_plank albedo/normal/orm 257,030 / 47,320 / 256,760 bytes;
+  cast_iron 10,912 / 97,304 / 107,338. Floor meanY 0.0594 kept; soak.flatten recomputed to
+  [0.08161, 0.05271, 0.02907]; tex_means.json recomputed. No re-bake (means kept).
+
+Re-render (branch 43fcd9c4, same commands, names and sizes as section 6): `branch/<view>.png`,
+`branch/tour/`, pairs rebuilt in `pairs/` (main fd863f42 left). Same state hashes as main in all 8 views.
+Draw calls equal in 6 views; R110 520 vs 519 and R111 514 vs 513, each with exactly +1 triangle. The
+material change cannot add geometry, and the pre-fix branch matched main exactly, so I read this as a
+one-triangle helper that differs between runs (not verified by a repeat run). Sidecars say
+treeClean false only because the tracked render outputs were being overwritten; code tree = 43fcd9c4.
+Crops (main left, branch right): `crops/R111_B_vise_fix1.jpg`, `crops/R112_B_vise_fix1.jpg`,
+`crops/R111_B_floor_fix1.jpg`, `crops/W08_B_colour_seams_fix1.jpg`.
+
+**My reading (builder; the blind critic decides).**
+- **Vises (R111, R112): not fixed by this pass.** The jaw faces still print as fine salt-and-pepper
+  speckle, and main shows the same speckle. So the speckle comes from the castIron recipe itself
+  (normalStrength 2.5 and its dark-fleck term at print scale), not from the scan; the scan's own share is
+  now a soft mottle. Removing the scan (the fallback in `fix1`) would not remove it. Next step, not done:
+  lower the recipe's fine-scale normal and fleck contrast for cast_iron (re-generate, CPU only).
+- **Floor (R111): the block-shaped patches are gone; pale streaks remain.** The scuffs now run as pale
+  streaks along single boards (board-length, not rectangles), clearly visible in the plate. They still
+  read as sanded rather than oil-darkened. Possible next step: lower keepLow or clamp the scan's
+  brightening (lum rel > 1) on the floor.
+- **Seams (W08): the long bright dotted lines are gone**; seams now read as dark, filled joints. A few
+  short bright ticks remain at board butt joints (end grain), mostly next to oil decals.
+- Checks after fix 1: check:ui 13/13 (0 console, 0 page errors, 2 of 3391 frames > 100 ms incl. loads,
+  0 excl.); score --skip-ui: check 1 82.4 PASS, 3 99.7 PASS, 7 100 PASS, leakage 0 hits (2
+  allowlisted); 4, 5, 6 not run (scratch run). typecheck clean, vitest --maxWorkers=2 1146 pass /
+  3 skipped, check_bake_inputs 91/91.

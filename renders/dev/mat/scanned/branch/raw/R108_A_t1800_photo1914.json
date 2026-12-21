@@ -10,9 +10,18 @@
   "height": 1270,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "20eb96579951f93ccd6ac378ed6cc860351c0aa9",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "43fcd9c4dae4b6096f8f72e3de0529ae2cfb0510",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/mat/scanned/branch/R001_A.png",
+    "renders/dev/mat/scanned/branch/R002_B.png",
+    "renders/dev/mat/scanned/branch/R003_B.png",
+    "renders/dev/mat/scanned/branch/R004_B.png",
+    "renders/dev/mat/scanned/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R004_B_t1800_photo1914.json"
+  ],
   "simNowMs": 1800000,
   "stateHash": "64cb68d15d545507",
   "renderer": {
@@ -58,8 +67,8 @@
   "lighting": {
     "exposure": 71.09032542030772,
     "key": {
-      "colour": 0.0009424640596790907,
-      "ortho": 0.00016109160787891597,
+      "colour": 0.0009387283235892687,
+      "ortho": 0.0001649705518502742,
       "readbacks": 30,
       "samples": 704,
       "incident": 0.01035578021316739
@@ -69,7 +78,7 @@
       "exposure": 71.09032542030772,
       "fitHi": 1.7183059724871468,
       "fitLp": 1.7128542985017405,
-      "shadowLum": 0.00016109160787891597,
+      "shadowLum": 0.0001649705518502742,
       "lumLo": 0.00005385162148741074,
       "lumHi": 0.14979538321495056,
       "flashE": 0.0795448148960963,
@@ -386,27 +395,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 206,
+        "ms": 223,
         "bytes": 4413558
       },
       {
         "body": "b2",
-        "ms": 100,
+        "ms": 113,
         "bytes": 4321009
       },
       {
         "body": "b5",
-        "ms": 131,
+        "ms": 137,
         "bytes": 4457557
       },
       {
         "body": "b3",
-        "ms": 113,
+        "ms": 125,
         "bytes": 4449970
       },
       {
         "body": "b4",
-        "ms": 133,
+        "ms": 134,
         "bytes": 4371002
       }
     ],
@@ -477,7 +486,7 @@
       "sleeve_upper #c2c5c8 (linear lum 0.556)"
     ]
   },
-  "pngSha256": "59db0cd3c6655fce6436037ba55a08c2daad289d550ef56f0d9938d7e9fa0ff9",
+  "pngSha256": "e99aa5b15b6031b87f921586f9dbbc1a3973436e6f5b5ebc47d125a52b03b1e6",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

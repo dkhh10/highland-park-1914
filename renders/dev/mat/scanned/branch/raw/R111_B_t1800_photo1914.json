@@ -10,14 +10,27 @@
   "height": 1104,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "20eb96579951f93ccd6ac378ed6cc860351c0aa9",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "43fcd9c4dae4b6096f8f72e3de0529ae2cfb0510",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/mat/scanned/branch/R001_A.png",
+    "renders/dev/mat/scanned/branch/R002_B.png",
+    "renders/dev/mat/scanned/branch/R003_B.png",
+    "renders/dev/mat/scanned/branch/R004_B.png",
+    "renders/dev/mat/scanned/branch/R108_A.png",
+    "renders/dev/mat/scanned/branch/R110_B.png",
+    "renders/dev/mat/scanned/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R004_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R108_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R110_B_t1800_photo1914.json"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 513,
-    "triangles": 1633515,
+    "drawCalls": 514,
+    "triangles": 1633516,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -58,9 +71,9 @@
   "lighting": {
     "exposure": 67.88809892513738,
     "key": {
-      "colour": 0.002474163373715852,
-      "ortho": 0.00017410222790203989,
-      "readbacks": 29,
+      "colour": 0.0024797902017946634,
+      "ortho": 0.00017737032612785697,
+      "readbacks": 28,
       "samples": 704,
       "incident": 0.011054288080585964
     },
@@ -69,7 +82,7 @@
       "exposure": 67.88809892513738,
       "fitHi": 1.7191015508802145,
       "fitLp": 1.7181581544555253,
-      "shadowLum": 0.00017410222790203989,
+      "shadowLum": 0.00017737032612785697,
       "lumLo": 0.000024981340175145306,
       "lumHi": 0.07661794126033783,
       "flashE": 0.08329687921733453,
@@ -372,27 +385,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 222,
+        "ms": 206,
         "bytes": 4413558
       },
       {
         "body": "b2",
-        "ms": 103,
+        "ms": 102,
         "bytes": 4321009
       },
       {
         "body": "b5",
-        "ms": 126,
+        "ms": 129,
         "bytes": 4457557
       },
       {
         "body": "b3",
-        "ms": 111,
+        "ms": 119,
         "bytes": 4449970
       },
       {
         "body": "b4",
-        "ms": 120,
+        "ms": 137,
         "bytes": 4371002
       }
     ],
@@ -440,12 +453,12 @@
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.pipe_painted": "mat.mach.painted_pipe",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.parts_heap_steel": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
-      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.sheet_steel": "mat.mach.sheet_steel",
@@ -461,7 +474,7 @@
       "sleeve_upper #c2c5c8 (linear lum 0.556)"
     ]
   },
-  "pngSha256": "2271db8129fef48eb97e1fbaab6fe26d2dd7e5190dede14c9e4a90f18c92f062",
+  "pngSha256": "0167764ded3b1ef0c6b8c66875ac75a6ac1c579c599710ed2420ae00a9463536",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

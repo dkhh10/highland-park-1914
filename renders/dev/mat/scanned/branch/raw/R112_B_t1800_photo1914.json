@@ -10,9 +10,24 @@
   "height": 1074,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "20eb96579951f93ccd6ac378ed6cc860351c0aa9",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "43fcd9c4dae4b6096f8f72e3de0529ae2cfb0510",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/mat/scanned/branch/R001_A.png",
+    "renders/dev/mat/scanned/branch/R002_B.png",
+    "renders/dev/mat/scanned/branch/R003_B.png",
+    "renders/dev/mat/scanned/branch/R004_B.png",
+    "renders/dev/mat/scanned/branch/R108_A.png",
+    "renders/dev/mat/scanned/branch/R110_B.png",
+    "renders/dev/mat/scanned/branch/R111_B.png",
+    "renders/dev/mat/scanned/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R004_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R108_A_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R110_B_t1800_photo1914.json",
+    "renders/dev/mat/scanned/branch/raw/R111_B_t1800_photo1914.json"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -60,22 +75,22 @@
     "key": {
       "colour": 0.0022269587081466947,
       "ortho": 0.00010433584975544363,
-      "readbacks": 28,
+      "readbacks": 31,
       "samples": 704,
       "incident": 0.010471125680864609
     },
     "photo": {
       "rule": "flash",
       "exposure": 70.76037148890904,
-      "fitHi": 1.7191626395387136,
-      "fitLp": 1.7185654121788514,
+      "fitHi": 1.7191600741170971,
+      "fitLp": 1.7185483093680751,
       "shadowLum": 0.00010433584975544363,
-      "lumLo": 0.000019408280422794633,
+      "lumLo": 0.000019624785636551678,
       "lumHi": 0.051678672432899475,
       "flashE": 0.07991573047843549,
       "target": {
         "exposure": 70.76037148890904,
-        "dLo": 0.0005972273598623297,
+        "dLo": 0.0006117647490220393,
         "dHi": 1.5487774831834227
       },
       "reproSigma_w": 0.00075
@@ -372,27 +387,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 206,
+        "ms": 211,
         "bytes": 4413558
       },
       {
         "body": "b2",
-        "ms": 103,
+        "ms": 108,
         "bytes": 4321009
       },
       {
         "body": "b5",
-        "ms": 127,
+        "ms": 135,
         "bytes": 4457557
       },
       {
         "body": "b3",
-        "ms": 116,
+        "ms": 114,
         "bytes": 4449970
       },
       {
         "body": "b4",
-        "ms": 144,
+        "ms": 150,
         "bytes": 4371002
       }
     ],
@@ -461,7 +476,7 @@
       "sleeve_upper #c2c5c8 (linear lum 0.556)"
     ]
   },
-  "pngSha256": "0ad25445390a270861533f51aee642e4677299311a3f37fd216d30984c920bec",
+  "pngSha256": "ea992f22997b3031f5d4d8cc22a81b973b852f3f3580939cdb614b116840e20b",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
