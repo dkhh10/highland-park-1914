@@ -1594,7 +1594,7 @@ def _hair_field_min(ref, bk):
         Vh = _zip_positions(D["V"], ht["up"], ht["lo"], D["s"])
         hv, _ = _eval_map(ref["head"]["map"], Vh, ht["T"], D["s"] / s_ref)
         P = (bk["bc"][:, :, None] * hv[T[bk["k"]]]).sum(axis=1)
-        hf = cmb.hair_field(P, D["J"], bid, D["H"]) * (s_ref / D["s"])
+        hf = cmb._hair_cut_field(P, D["J"], bid, D["H"]) * (s_ref / D["s"])   # crowd r38: the shell's own cut
         out = hf if out is None else np.minimum(out, hf)
     log("hair paint: the smallest hair field of %d bodies at each texel" % len(ON_BODIES))
     return out
@@ -1694,7 +1694,7 @@ def _paint_head(P, N, cav, fl, v, mo_face, fade, D, hf_cap=None):
     # waves carried most of the variance and read as blotches the size of a fingertip; now 1.5 .. 4 mm (scale 2.5 mm,
     # lo 0.6, hi 1.6) at +-0.07: a fine even shadow, no lattice (still 48 broadband waves). Estimates.
     A = np.maximum(A, beard * v["stubble"] * np.clip(0.95 + 0.07 * _noise3b(P, 0.0025 * s, 41, lo=0.6, hi=1.6), 0.75, 1.15))
-    hf = cmb.hair_field(P, D["J"], D["bid"], D["H"])
+    hf = cmb._hair_cut_field(P, D["J"], D["bid"], D["H"])   # crowd r38: the shell's own cut (r37: hair_field)
     if hf_cap is not None:
         hf = np.minimum(hf, hf_cap)
     # the scalp under the hair shell: hair colour with strands (the shell samples these texels too)

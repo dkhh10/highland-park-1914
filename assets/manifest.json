@@ -25,26 +25,26 @@
         "min": [
           -0.5533,
           0,
-          -0.1442
+          -0.1536
         ],
         "max": [
           0.5533,
-          1.759,
+          1.7626,
           0.35
         ]
       },
       "triangles": [
-        13396,
-        4540,
-        1484
+        15157,
+        5278,
+        1634
       ],
       "trianglesVisibleMax": [
-        7301,
-        2330,
-        747
+        7612,
+        2497,
+        726
       ],
-      "bytes": 2486180,
-      "bytesRaw": 10386764,
+      "bytes": 2530460,
+      "bytesRaw": 10531172,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -165,26 +165,26 @@
         "min": [
           -0.5472,
           0.0016,
-          -0.1279
+          -0.1306
         ],
         "max": [
           0.5472,
-          1.7617,
+          1.7655,
           0.3473
         ]
       },
       "triangles": [
-        1484,
-        1484,
-        1484
+        1634,
+        1634,
+        1634
       ],
       "trianglesVisibleMax": [
-        747,
-        747,
-        747
+        726,
+        726,
+        726
       ],
-      "bytes": 27072,
-      "bytesRaw": 76616,
+      "bytes": 29320,
+      "bytesRaw": 83340,
       "vatFiles": [
         "assets/char/vat/char.worker.b1.idle.vat.bin",
         "assets/char/vat/char.worker.b1.walk.vat.bin",
@@ -201,7 +201,7 @@
         "assets/char/vat/char.worker.b1.work.generic.vat.bin",
         "assets/char/vat/char.worker.b1.inspect.piston.vat.bin"
       ],
-      "vatBytes": 80482064,
+      "vatBytes": 87630352,
       "boneTexture": "assets/char/vat/char.worker.b1.bones.bin",
       "boneTextureBytes": 4212384,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -229,26 +229,26 @@
         "min": [
           -0.5745,
           0,
-          -0.1534
+          -0.1507
         ],
         "max": [
           0.5745,
-          1.8643,
+          1.8675,
           0.378
         ]
       },
       "triangles": [
-        13390,
-        4533,
-        1462
+        15132,
+        5276,
+        1635
       ],
       "trianglesVisibleMax": [
-        7212,
-        2301,
-        721
+        7526,
+        2501,
+        729
       ],
-      "bytes": 2435788,
-      "bytesRaw": 10376548,
+      "bytes": 2480428,
+      "bytesRaw": 10524748,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -369,26 +369,26 @@
         "min": [
           -0.5691,
           0.0016,
-          -0.1228
+          -0.1323
         ],
         "max": [
           0.5691,
-          1.8666,
+          1.8706,
           0.3737
         ]
       },
       "triangles": [
-        1462,
-        1462,
-        1462
+        1635,
+        1635,
+        1635
       ],
       "trianglesVisibleMax": [
-        721,
-        721,
-        721
+        729,
+        729,
+        729
       ],
-      "bytes": 26216,
-      "bytesRaw": 73672,
+      "bytes": 28700,
+      "bytesRaw": 81892,
       "vatFiles": [
         "assets/char/vat/char.worker.b2.idle.vat.bin",
         "assets/char/vat/char.worker.b2.walk.vat.bin",
@@ -405,7 +405,7 @@
         "assets/char/vat/char.worker.b2.work.generic.vat.bin",
         "assets/char/vat/char.worker.b2.inspect.piston.vat.bin"
       ],
-      "vatBytes": 77035568,
+      "vatBytes": 85843280,
       "boneTexture": "assets/char/vat/char.worker.b2.bones.bin",
       "boneTextureBytes": 4212384,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -433,26 +433,26 @@
         "min": [
           -0.5354,
           0,
-          -0.1739
+          -0.177
         ],
         "max": [
           0.5354,
-          1.6765,
+          1.6794,
           0.3337
         ]
       },
       "triangles": [
-        13388,
-        4547,
-        1467
+        15123,
+        5282,
+        1641
       ],
       "trianglesVisibleMax": [
-        7323,
-        2323,
-        735
+        7610,
+        2503,
+        743
       ],
-      "bytes": 2502140,
-      "bytesRaw": 10379828,
+      "bytes": 2546528,
+      "bytesRaw": 10526220,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -573,26 +573,26 @@
         "min": [
           -0.5328,
           0.0016,
-          -0.1474
+          -0.1325
         ],
         "max": [
           0.5328,
-          1.6784,
+          1.6821,
           0.3305
         ]
       },
       "triangles": [
-        1467,
-        1467,
-        1467
+        1641,
+        1641,
+        1641
       ],
       "trianglesVisibleMax": [
-        735,
-        735,
-        735
+        743,
+        743,
+        743
       ],
-      "bytes": 26668,
-      "bytesRaw": 74324,
+      "bytes": 29104,
+      "bytesRaw": 82704,
       "vatFiles": [
         "assets/char/vat/char.worker.b3.idle.vat.bin",
         "assets/char/vat/char.worker.b3.walk.vat.bin",
@@ -609,7 +609,7 @@
         "assets/char/vat/char.worker.b3.work.generic.vat.bin",
         "assets/char/vat/char.worker.b3.inspect.piston.vat.bin"
       ],
-      "vatBytes": 77801456,
+      "vatBytes": 86800640,
       "boneTexture": "assets/char/vat/char.worker.b3.bones.bin",
       "boneTextureBytes": 4212384,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -637,26 +637,26 @@
         "min": [
           -0.539,
           0,
-          -0.1646
+          -0.1674
         ],
         "max": [
           0.539,
-          1.7885,
+          1.7921,
           0.3435
         ]
       },
       "triangles": [
-        13355,
-        4532,
-        1461
+        15120,
+        5264,
+        1629
       ],
       "trianglesVisibleMax": [
-        7243,
-        2337,
-        726
+        7586,
+        2515,
+        727
       ],
-      "bytes": 2479140,
-      "bytesRaw": 10376268,
+      "bytes": 2523888,
+      "bytesRaw": 10525880,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -777,26 +777,26 @@
         "min": [
           -0.5341,
           0.0016,
-          -0.15
+          -0.1491
         ],
         "max": [
           0.5341,
-          1.7911,
+          1.795,
           0.3389
         ]
       },
       "triangles": [
-        1461,
-        1461,
-        1461
+        1629,
+        1629,
+        1629
       ],
       "trianglesVisibleMax": [
-        726,
-        726,
-        726
+        727,
+        727,
+        727
       ],
-      "bytes": 26444,
-      "bytesRaw": 73460,
+      "bytes": 29100,
+      "bytesRaw": 82112,
       "vatFiles": [
         "assets/char/vat/char.worker.b4.idle.vat.bin",
         "assets/char/vat/char.worker.b4.walk.vat.bin",
@@ -813,7 +813,7 @@
         "assets/char/vat/char.worker.b4.work.generic.vat.bin",
         "assets/char/vat/char.worker.b4.inspect.piston.vat.bin"
       ],
-      "vatBytes": 76780272,
+      "vatBytes": 86162400,
       "boneTexture": "assets/char/vat/char.worker.b4.bones.bin",
       "boneTextureBytes": 4212384,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -841,26 +841,26 @@
         "min": [
           -0.536,
           0,
-          -0.1712
+          -0.1787
         ],
         "max": [
           0.536,
-          1.7042,
+          1.7075,
           0.3391
         ]
       },
       "triangles": [
-        13382,
-        4524,
-        1468
+        15119,
+        5264,
+        1643
       ],
       "trianglesVisibleMax": [
-        7281,
-        2321,
-        732
+        7566,
+        2493,
+        739
       ],
-      "bytes": 2515924,
-      "bytesRaw": 10379340,
+      "bytes": 2560052,
+      "bytesRaw": 10526716,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -981,26 +981,26 @@
         "min": [
           -0.5301,
           0.0015,
-          -0.139
+          -0.1448
         ],
         "max": [
           0.5301,
-          1.7066,
+          1.7102,
           0.3368
         ]
       },
       "triangles": [
-        1468,
-        1468,
-        1468
+        1643,
+        1643,
+        1643
       ],
       "trianglesVisibleMax": [
-        732,
-        732,
-        732
+        739,
+        739,
+        739
       ],
-      "bytes": 26672,
-      "bytesRaw": 75164,
+      "bytes": 29040,
+      "bytesRaw": 83032,
       "vatFiles": [
         "assets/char/vat/char.worker.b5.idle.vat.bin",
         "assets/char/vat/char.worker.b5.walk.vat.bin",
@@ -1017,7 +1017,7 @@
         "assets/char/vat/char.worker.b5.work.generic.vat.bin",
         "assets/char/vat/char.worker.b5.inspect.piston.vat.bin"
       ],
-      "vatBytes": 78822640,
+      "vatBytes": 87183584,
       "boneTexture": "assets/char/vat/char.worker.b5.bones.bin",
       "boneTextureBytes": 4212384,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."

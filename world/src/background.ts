@@ -9,7 +9,7 @@
 // hashes match background.assets (Lighting.verifyBackground); the rest (totes, hand trucks,
 // the platform truck: no UV2) and every placement of a rejected bake take the probes.
 
-import { backgroundPostureClasses, type PostureClass } from "./crowdPosture";
+import { backgroundPostureClasses, departmentOf, quotaPostureClasses, type PostureClass } from "./crowdPosture";
 import * as THREE from "three/webgpu";
 // D171 second part B: the layout file without the late assets' placements (bundled); those are fetched in loadLate().
 import backgroundRaw, { lateUrl } from "virtual:hp-background-layout";
@@ -23,6 +23,7 @@ import { bgJitter } from "./bgJitter";
 import { BG_LATE_ASSETS, BG_LOD0_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
 import { bakedWheelAt, bakedWheelTone, wheelTilt, wheelTone } from "./stackVary";
 import type { ClutterItem, ClutterKind, ClutterZone } from "./clutter";
+import type { FarFieldMan, FarFieldRules } from "./farfield";
 
 /** mach-clutter: zones and kinds of the clutter layer by id, filled when the layer loads (inspector provenance). */
 const CLUTTER_ZONES = new Map<string, ClutterZone>();
@@ -149,6 +150,24 @@ type LatePart = Pick<BackgroundFile, "placements" | "groups" | "assets">;
 const LATE_PLACEMENTS: BgPlacement[] = [];
 /** mach-clutter: the clutter layer's props (clutterLayer.ts), filled by loadLate() after the late part. */
 const CLUTTER_ITEMS = new Map<string, ClutterItem>();
+/** mach-farfield: the far-field layer's props and men (farfieldLayer.ts) and its rules, filled by loadLate(). */
+const FARFIELD_ITEMS = new Map<string, ClutterItem>();
+const FARFIELD_MEN = new Map<string, FarFieldMan>();
+let FARFIELD_RULES_LOADED: FarFieldRules | null = null;
+
+/** mach-farfield: what the inspector shows for a far-field prop or man: the rule of its section, with its source. */
+function farFieldInfo(id: string): BgItemInfo | null {
+  const r = FARFIELD_RULES_LOADED;
+  const p = FARFIELD_ITEMS.get(id);
+  const m = FARFIELD_MEN.get(id);
+  if (!r || (!p && !m)) return null;
+  const section = p ? p.zone.replace(/^ff\./, "") : m!.group.replace(/^ff_/, "");
+  const rule = section === "machines" ? (m ? r.operators : r.machines) : section === "block_test" ? r.testers : r.motorBenches;
+  const why = [rule.src.source, rule.src.locator, rule.src.quote ? `"${rule.src.quote}"` : "", rule.src.reason].filter(Boolean).join("; ");
+  const group: BgGroup = { id: `farfield.${section}`, photo: [], confidence: rule.src.confidence ?? "low", state: (p ?? m)!.state, what: `far-field layer, ${section} (world/layout/farfield_se.json)`, why };
+  if (p) return { id, kind: "placement", name: assetName(p.asset), asset: p.asset, state: p.state, photo: [], confidence: group.confidence, group, note: null, clip: null };
+  return { id, kind: "man", name: "workman (illustrative)", asset: `char.worker.${m!.body}`, state: m!.state, photo: [], confidence: group.confidence, group, note: `works at ${m!.at}`, clip: m!.clip };
+}
 
 /** Fetches the late part (the plugin's emitted JSON); a failure is an error and draws none of it. */
 async function fetchLatePart(errors: string[]): Promise<LatePart> {
@@ -199,6 +218,8 @@ export function backgroundItem(id: string): BgItemInfo | null {
     const group: BgGroup | null = z ? { id: `clutter.${z.id}`, photo: z.photo ?? [], confidence: "low", state: z.state, what: `clutter layer zone ${z.id} (${z.surface})`, why: z.src.reason ?? z.src.source } : null;
     return { id, kind: "placement", name: assetName(c.asset), asset: c.asset, state: c.state, photo: z?.photo ?? [], confidence: "low", group, note: k ? k.src.reason ?? k.src.source : null, clip: null };
   }
+  const ff = farFieldInfo(id);
+  if (ff) return ff;
   const m = BACKGROUND.men.find((x) => x.id === id);
   if (m) return { id, kind: "man", name: "workman (illustrative)", asset: `char.worker.${m.body}`, state: m.state, photo: m.photo, confidence: m.confidence, group: groupsById.get(m.group) ?? null, note: null, clip: m.clip };
   return null;
@@ -353,7 +374,7 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
    * (state tag, asset), probe-lit (in no bake: never a lightmap rect), a tone per prop as instance colour, not drawn on
    * the low tier (lowOff). Loaded after the late part: module, rules and any asset not yet in come after the first view.
    */
-  const addClutter = async (bgPlacements: readonly BgPlacement[]) => {
+  const addClutter = async (bgPlacements: readonly BgPlacement[]): Promise<ClutterItem[]> => {
     try {
       const L = await import("./clutterLayer");
       for (const z of L.CLUTTER_RULES.zones) CLUTTER_ZONES.set(z.id, z);
@@ -384,8 +405,60 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
           count[tag] += list.length;
         }
       }
+      return items;
     } catch (e) {
       gaps.push(`clutter layer not drawn: ${(e as Error).message}`);
+      return [];
+    }
+  };
+  /**
+   * mach-farfield (D229 ruling 3a): the far-field layer (world/layout/farfield_se.json, farfield.ts): machines, their
+   * work pieces, one culled set per (state tag, asset), probe-lit, no key shadow, not drawn on the low tier; its men
+   * join the layer's men (FF_MEN below; not on the low tier either). After the clutter layer, whose props it keeps
+   * clear of.
+   */
+  const addFarField = async (bgPlacements: readonly BgPlacement[], clutter: ClutterItem[]) => {
+    try {
+      const L = await import("./farfieldLayer");
+      const r = L.runtimeFarField({ placements: [...bgPlacements], men: BACKGROUND.men }, clutter, errors);
+      if (!r) return;
+      FARFIELD_RULES_LOADED = L.FARFIELD_RULES;
+      const need = [...new Set(r.props.map((i) => i.asset))].filter((id) => !A[id]);
+      const got = await Promise.all(need.map((id) => loadAsset(id, errors)));
+      need.forEach((id, k) => {
+        if (got[k]) A[id] = got[k]!;
+      });
+      for (const tag of ["AB", "A", "B"] as const) {
+        const byAsset = new Map<string, ClutterItem[]>();
+        for (const i of r.props) if (i.state === tag) (byAsset.get(i.asset) ?? byAsset.set(i.asset, []).get(i.asset)!).push(i);
+        for (const [id, list] of byAsset) {
+          const a = A[id];
+          if (!a) {
+            gaps.push(`far-field asset ${id} missing (${list.length} props not drawn)`);
+            continue;
+          }
+          const set = new CulledInstances(a, parent, `bg.farfield.${tag}.${id}`, { pick: "background", castShadow: false });
+          for (const i of list) {
+            set.add(instanceMatrix({ X: i.X, Y: i.Y, Z: i.Z, rotZ: i.rotZ, sx: 1, sy: 1, sz: 1 }, m), i.id, undefined, false);
+            FARFIELD_ITEMS.set(i.id, i);
+          }
+          sets.push({ tag, set, lowOff: true });
+          baked.probe += list.length;
+          count[tag] += list.length;
+        }
+      }
+      // posture classes of the layer's own men only (the background men keep the classes they had: their quotas are
+      // not reshuffled by men added after them)
+      const pA = quotaPostureClasses(r.men.filter((x) => x.state !== "B").map((x) => ({ id: x.id, dept: departmentOf(x.id) })));
+      const pB = quotaPostureClasses(r.men.filter((x) => x.state !== "A").map((x) => ({ id: x.id, dept: departmentOf(x.id) })));
+      for (const x of r.men) {
+        FARFIELD_MEN.set(x.id, x);
+        const rz = (x.rotZ * Math.PI) / 180;
+        const w = plantToWorld({ X: x.X, Y: x.Y, Z: 0 });
+        FF_MEN.push({ id: x.id, at: { X: x.X, Y: x.Y, Z: 0 }, rotZ: x.rotZ, body: x.body, clip: x.clip, state: x.state, simulated: false, illustrative: true, photo: [], confidence: "low", group: x.group, pos: [w.x, 0, w.z], yaw: rz, phaseS: hash01(x.id) * 60 + (x.clip.length % 7), posture: { A: pA.get(x.id), B: pB.get(x.id) } } as BackgroundResult["men"][number]);
+      }
+    } catch (e) {
+      gaps.push(`far-field layer not drawn: ${(e as Error).message}`);
     }
   };
   // crowd r37 (D205): posture classes by quota per state and department (crowdPosture.ts backgroundPostureClasses)
@@ -403,6 +476,9 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
     const clip = x.clip;
     return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: rz + j.yaw, phaseS: hash01(x.id) * 60 + (clip.length % 7), posture: { A: postureA.get(x.id), B: postureB.get(x.id) } };
   });
+  /** mach-farfield: the far-field layer's men (filled by loadLate); drawn with the layer's men except on the low tier. */
+  const FF_MEN: BackgroundResult["men"] = [];
+  let menAll: BackgroundResult["men"] = men;
   let st = initial.state;
   let vis = initial.visible;
   let low = false;
@@ -413,7 +489,12 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
   let late: Promise<void> | null = null;
   let lateSettled = false;
   return {
-    sets, men, instances: count, baked,
+    sets,
+    get men() {
+      return low ? men : menAll;
+    },
+    instances: count,
+    baked,
     loadLate() {
       late ??= (async () => {
         const part = await fetchLatePart(errors);
@@ -436,7 +517,10 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
         }
         addSets(placements);
         apply();
-        await addClutter([...BACKGROUND.placements, ...LATE_PLACEMENTS]);
+        const clutter = await addClutter([...BACKGROUND.placements, ...LATE_PLACEMENTS]);
+        apply();
+        await addFarField([...BACKGROUND.placements, ...LATE_PLACEMENTS], clutter);
+        menAll = [...men, ...FF_MEN];
         apply();
       })().finally(() => {
         lateSettled = true;

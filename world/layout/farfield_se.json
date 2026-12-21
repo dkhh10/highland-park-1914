@@ -1,0 +1,54 @@
+{
+ "schema": "farfield/0.1",
+ "about": "Far-field layer (machinery pass mach-farfield; D229 ruling 3a, D230 ruling 4): machines on the free drive ends of the machining departments, their operators, a tester at every motor-test block, and a man at every cylinder block of the motor benches. Expanded by world/src/farfield.ts expandFarField (node tools and runtime alike); not simulated, no effect on any KPI; in no bake scene and outside the bake's layout digest (props probe-lit, men crowd instances like the background men). Every count rule below carries its source; places follow the layout (drive ends of dressing_se.json, benches and test blocks of the background and dressing layers). No matched photograph sets a number here (D217 r2, D223): the targets come from S001 text, the 20 Feb 1914 plan (S106 p.20) and unmatched S001 plates (R039, R040, R114). Plan and inventory: docs/research/farfield_plan.md, world/tools/farfield_inventory.ts.",
+ "seed": 20261221,
+ "seed_src": {"source": "estimate", "reason": "derived: the seed of the seeded choices (machine type order, which machines are manned, bench side, clip, body); a date, no meaning"},
+ "keepOut": {
+  "cameraFt": 15,
+  "rects": [
+   {"id": "magneto_line_envelope", "X": [500, 612], "Y": [146.5, 157.5], "src": {"source": "estimate", "reason": "the simulated magneto line's envelope with its men (world/test/background.test.ts keeps background items out of Y 147-156.5; 0.5 ft more each side)"}},
+   {"id": "aisle_south", "X": [484, 741], "Y": [43, 62], "src": {"source": "S106", "locator": "Engineering Magazine v.47 p.20 ground plan (plant.json bldg.shop.aisle_south)", "reason": "monorail aisle kept open"}},
+   {"id": "aisle_cylinder", "X": [484, 741], "Y": [209, 225], "src": {"source": "S106", "locator": "Engineering Magazine v.47 p.20 ground plan (plant.json bldg.shop.aisle_cylinder)", "reason": "monorail aisle kept open"}}
+  ],
+  "marginFt": 0.3,
+  "manHalfFt": 0.8,
+  "src": {"source": "estimate", "reason": "cameraFt: this layer is far-field content; nothing of it stands within 15 ft (4.6 m) in plan of a matched camera or a tour waypoint, so it never enters a near frame (the clutter layer's 4 ft rule is for near props). marginFt and manHalfFt as make_background.ts (machine box margin 0.3 ft; a man's 1.6-ft plan box)."}
+ },
+ "machines": {
+  "types": ["mach.bg.lathe", "mach.bg.drill_press", "mach.bg.miller"],
+  "departments": [
+   "bldg.shop.cylinder_machining",
+   "bldg.shop.cylinder_head",
+   "bldg.shop.piston",
+   "bldg.shop.brake_band",
+   "bldg.shop.piston_ring",
+   "bldg.shop.differential_case",
+   "bldg.shop.differential_gear",
+   "bldg.shop.differential_gears",
+   "bldg.shop.tool_room"
+  ],
+  "usedFt": 0.8,
+  "work": {"mach.bg.drill_press": "prop.bg.wip.drill_jig", "mach.bg.miller": "prop.bg.wip.mill_work"},
+  "src": {"source": "S001", "locator": "pp.422-423 (leaves 447-448); p.39 (leaf 62); pp.405-406 (leaves 429/431); unmatched plates R039 (p.419 lower) and R040 (p.420); S106 p.20 plan", "quote": "unusually close grouping of the machinery, especially in the main machine shop", "reason": "The belted departments of the plan (dressing_se.json rules.countershafts.departments) carry belt drops and countershafts that end at placeholder machine pulleys (dressing_se.json dimensions.beltSmall: 'until the machinery builder places machines'). S001 describes every machine tool belt-driven from overhead countershafts (pp.405-406) and the machines grouped so close 'that there seems to be no room for operators' (p.422); R039 lower and R040 (unmatched) show rows of lathes and drill presses, each with its belt, in close rows on both sides of an aisle. So each free drive end takes one machine: one per belt, the lower bound of what those plates show (they also show machines on shared countershafts). Machine types generic (lathe, upright drill, miller), as the far hall (make_background.ts section 7d): no source places a named machine at a drive end. Pressed Steel is left out: its machines are punch presses on a belt conveyor (plan caption), for which no asset exists yet (queued). Motor Assembly, Transmission Cover and Transmission Assembly are assembly departments and are left out.", "confidence": "low"}
+ },
+ "operators": {
+  "menPerMachine": 0.5,
+  "clip": "work.generic.h35",
+  "atFt": 1.0,
+  "src": {"source": "S001", "locator": "leaf 232 (piston machining, p.209): 'Set in banks of four-machines each, all four attended by one man'; 'One man attends two of these fine tools' (Reed-Prentice lathes); 'One man and one Ferracute press'; leaf 237 (p.214, piston rings): 'Two machines and one man'", "reason": "The only machine-to-man figures found in S001 for the machining departments run from one man to four machines to one man to one machine, most often one man to two (three of the four cases at 0.5 or below, one at 1.0); 0.5 men per machine is taken for every department of the layer, the men already standing at machines (background groups machines, far_machines, far_hung_shafting) counted first. Which machines are manned: seeded. Estimate from text, confidence low.", "confidence": "low"}
+ },
+ "testers": {
+  "asset": "mach.bg.motor_test_block",
+  "menPerBlock": 1,
+  "clip": "work.generic.h35",
+  "src": {"source": "S001", "locator": "p.132 (leaf 155); sim/params/motor_B.json motor.B.test.testers_per_block", "quote": "one tester to every test-block", "reason": "Every test block of the far hall (dressing far.far_block_test, 19 blocks as S001 p.131) gets its tester where it has none. Head tester, assistant and helpers are not placed (helpers' count not printed). Both states as the blocks (the block test layer is AB).", "confidence": "high"}
+ },
+ "motorBenches": {
+  "bench": "prop.bg.bench_motor",
+  "block": "prop.bg.wip.cylinder_block",
+  "menPerBlock": 1,
+  "clips": ["fasten.wrench.h35", "place.small_part.h35", "work.generic.h35"],
+  "standFt": 1.25,
+  "src": {"source": "S147", "locator": "Ford Factory Facts p.21 (sim/params/motor_A.json motor.A.men_per_motor); S001 pp.116-118 (motor_B crews of 1-2 men per operation); S145 p.975 (assemblers on either side of the bench)", "quote": "than where one or two men assemble the entire motor", "reason": "One man per motor on the bench, the lower end of 'one or two'; the motor_B list gives 1-2 men per operation along the lines. The men already at a bench within 2.5 ft of a block are counted. Side (north or south of the bench) seeded, the other side when the first is taken; 1.25 ft from the bench edge as the background bench men (make_background.ts STAND). The motor department held far more men than this (S001 p.116: 1,100 men on separate benches in October 1913, 9-hour day); where they stood is not known, so only the benches already laid out get crews.", "confidence": "low"}
+ }
+}

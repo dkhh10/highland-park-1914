@@ -46,7 +46,15 @@ describe('clutter layer (mach-clutter)', () => {
     const per: Record<string, number> = {};
     for (const i of items) per[i.zone] = (per[i.zone] ?? 0) + 1;
     console.log(`clutter: ${items.length} props; per zone ${JSON.stringify(per)}`);
-    for (const z of ['south_top_B', 'south_top_A', 'north_top_B', 'north_top_A', 'row_top', 'magneto_bench_top', 'post_floor', 'piston_rags']) expect(per[z] ?? 0, z).toBeGreaterThan(3);
+    // a zone whose host benches are all gone from the layout (e.g. the r003 benches once the queued D230 r4 audit patch,
+    // world/lighting/rebake_queue/mach-farfield_bg_audit.patch, is applied) has nothing to stand on: exempt, and empty
+    const placed = new Set<string>(['world/layout/background_se.json', 'world/layout/dressing_se.json'].flatMap((f) => (JSON.parse(readFileSync(resolve(REPO, f), 'utf8')).placements as { id: string }[]).map((p) => p.id)));
+    const hosted = (id: string) => {
+      const ids = (zones.get(id)!.on as { ids?: string[] }).ids;
+      return !ids || ids.some((h) => placed.has(h));
+    };
+    for (const z of rules.zones) if (!hosted(z.id)) expect(per[z.id] ?? 0, `${z.id} (no host)`).toBe(0);
+    for (const z of ['south_top_B', 'south_top_A', 'north_top_B', 'north_top_A', 'row_top', 'magneto_bench_top', 'post_floor', 'piston_rags'].filter(hosted)) expect(per[z] ?? 0, z).toBeGreaterThan(3);
     expect(items.length).toBeGreaterThan(150);
     expect(items.length).toBeLessThan(600);
   });

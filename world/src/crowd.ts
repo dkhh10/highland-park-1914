@@ -34,7 +34,7 @@ import animMapRaw from "../layout/anim_map.json";
 import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
 import { departmentOf, postureVariant, type PostureClass } from "./crowdPosture";
-import { CAP_SHAPE, capShape, capSlumpCode, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, SKIN_LOOK_REGIONS, SKIN_VARY, skinVary, type VariantTables, type WorkerLook } from "./workerVariant";
+import { CAP_SHAPE, capShape, capSlumpCode, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, SKIN_LOOK_REGIONS, SKIN_VARY, skinVary, soilExponent, soilLevel, type VariantTables, type WorkerLook } from "./workerVariant";
 import { capFrames, CROWN_RAMP, PEAK_RAMP, type CapFrame } from "./capFrame";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
@@ -181,7 +181,7 @@ function skinTextures(): { albedo: THREE.Texture; packed: THREE.Texture } | null
 
 const MANIFEST_IDS = new Set(MANIFEST.map((e) => e.id));
 const N_REGIONS = 16;
-const LOOK_W = N_REGIONS + 16; // 16 region colours, then one flag texel per piece (up to 16)
+const LOOK_W = N_REGIONS + 24; // 16 region colours, then one flag texel per piece (up to 24; crowd r38: 20 pieces)
 const LOOK_ROWS = 1024;
 
 /** One worker to draw this frame, placed by world.ts. */
@@ -457,7 +457,10 @@ function lookNodes(look: THREE.DataTexture, row: N, packedWear: boolean): { colo
   // (makeFar): a ninth vertex buffer (colour + instance matrix + anim) exceeds the 8 that WebGPU
   // guarantees (mobile devices: pipeline creation fails).
   const wear = packedWear ? L.uv(1).x : L.attribute("color", "vec4").w;
-  const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb.mul(wear));
+  // crowd r38: the man's own soiling deepens the built wear, per region (workerVariant.ts SOIL: the exponent rides in the
+  // region texel's alpha, 1 = as built)
+  const rt = L.textureLoad(look, L.ivec2(region, r));
+  const colour = L.vertexStage(rt.rgb.mul(L.max(wear, 0.001).pow(L.max(rt.a, 1))));
   const piece = L.int(L.uv(1).y.add(0.5));
   // crowd r31: one load of the piece texel; .r = shown, .gba = the man's cap shape on a flat-cap piece (capDeform)
   const texel = L.textureLoad(look, L.ivec2(piece.add(N_REGIONS), r)).toVar("pieceTexel");
@@ -1134,7 +1137,9 @@ export class Crowd {
   lookOf(id: string): WorkerLook {
     let l = this.looks.get(id);
     if (!l) {
-      l = decodeWorker(id, VARIANTS, this.plantState);
+      // crowd r38: the census department splits (crowdPosture.ts departmentOf; the line men's transport is not known
+      // here: the simulated men are the magneto line's, benches)
+      l = decodeWorker(id, VARIANTS, this.plantState, departmentOf(id));
       this.looks.set(id, l);
     }
     return l;
@@ -1154,6 +1159,8 @@ export class Crowd {
     // crowd r32: his own skin (workerVariant.ts skinVary): red channel of the skin regions here, relief and weathering
     // in the body piece's texel below (skinNodes)
     const sv = skinVary(id);
+    // crowd r38: his soiling (workerVariant.ts soilLevel), as a wear exponent per region in the texel's alpha
+    const soil = soilLevel(id, departmentOf(id));
     CLIPS.regions.forEach((name, i) => {
       const hex = l.colours[name] ?? "#808080";
       c.setStyle(hex, THREE.SRGBColorSpace); // stored linear (texelFetch, no conversion)
@@ -1170,7 +1177,7 @@ export class Crowd {
           console.info(`[crowd] clothing albedo ${note} above ${ALBEDO_MAX.toFixed(3)} (library whitewash): clamped at load; palette change request for the crowd builder`);
         }
       }
-      this.lookData.set([c.r, c.g, c.b, 1], base + i * 4);
+      this.lookData.set([c.r, c.g, c.b, soilExponent(name, soil)], base + i * 4);
     });
     // crowd r15: G of the body piece's texel = the face variant (faceNodes)
     // (with moustache tiles: face + faces when he wears the moustache, gen_char_faces.py)
