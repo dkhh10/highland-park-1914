@@ -1,0 +1,585 @@
+{
+ "bodies": {
+  "b1": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 6,
+     "of": 36,
+     "clear_mm": 6.9
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 8.0
+    },
+    "braces / shirt_long": {
+     "under": 4,
+     "of": 90,
+     "clear_mm": 13.5
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 90,
+     "clear_mm": 12.8
+    }
+   },
+   "posed": {
+    "idle.stand": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 5,
+      "mean": 3.3
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "place.small_part.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "fasten.wrench.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "work.generic.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "inspect.piston.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 5.4
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    }
+   }
+  },
+  "b2": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 4,
+     "of": 36,
+     "clear_mm": 7.4
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 11.8
+    },
+    "braces / shirt_long": {
+     "under": 0,
+     "of": 80,
+     "clear_mm": 16.0
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 80,
+     "clear_mm": 20.4
+    }
+   },
+   "posed": {
+    "idle.stand": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "place.small_part.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "fasten.wrench.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "work.generic.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "inspect.piston.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    }
+   }
+  },
+  "b3": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 6,
+     "of": 36,
+     "clear_mm": 7.4
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 10.9
+    },
+    "braces / shirt_long": {
+     "under": 8,
+     "of": 98,
+     "clear_mm": 9.0
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 98,
+     "clear_mm": 7.7
+    }
+   },
+   "posed": {
+    "idle.stand": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 7,
+      "mean": 5.8
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "place.small_part.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 7,
+      "mean": 7.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "fasten.wrench.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 7,
+      "mean": 7.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "work.generic.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 7,
+      "mean": 7.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "inspect.piston.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 7,
+      "mean": 6.7
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    }
+   }
+  },
+  "b4": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 5,
+     "of": 36,
+     "clear_mm": 5.3
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 9.5
+    },
+    "braces / shirt_long": {
+     "under": 6,
+     "of": 90,
+     "clear_mm": 9.4
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 90,
+     "clear_mm": 7.8
+    }
+   },
+   "posed": {
+    "idle.stand": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "place.small_part.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "fasten.wrench.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "work.generic.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "inspect.piston.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 6,
+      "mean": 6.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    }
+   }
+  },
+  "b5": {
+   "rest": {
+    "apron_long neck strap / shirt_long": {
+     "under": 4,
+     "of": 36,
+     "clear_mm": 5.5
+    },
+    "apron_long neck strap / shirt_rolled": {
+     "under": 0,
+     "of": 36,
+     "clear_mm": 7.8
+    },
+    "braces / shirt_long": {
+     "under": 1,
+     "of": 90,
+     "clear_mm": 12.7
+    },
+    "braces / shirt_rolled": {
+     "under": 0,
+     "of": 90,
+     "clear_mm": 15.6
+    }
+   },
+   "posed": {
+    "idle.stand": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 2,
+      "mean": 1.2
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "place.small_part.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 3,
+      "mean": 2.7
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "fasten.wrench.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 3,
+      "mean": 2.9
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "work.generic.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 2,
+      "mean": 2.0
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    },
+    "inspect.piston.h35": {
+     "apron_long / shirt_long": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "apron_long / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     },
+     "braces / shirt_long": {
+      "max": 4,
+      "mean": 2.1
+     },
+     "braces / shirt_rolled": {
+      "max": 0,
+      "mean": 0.0
+     }
+    }
+   }
+  }
+ },
+ "lod": 0
+}

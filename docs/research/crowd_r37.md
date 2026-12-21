@@ -69,6 +69,15 @@ Measured at rest (`world/blender/diag_strap_collar.py`: strap vertices whose out
 (mm: smallest distance from the strap to the collar). Under the band collar (shirt_rolled) nothing was under, before or
 after.
 
+Posed, in the shipped (resolved) arrays, main clips (`--posed`; `strap_collar_posed_{main,branch}.json`, the most
+strap vertices under a shirt_long collar in any frame): braces main b1 6, b2 0, b3 7, b4 6, b5 4; branch 1, 0, 1, 0, 1.
+The apron strap counts 0 posed on main as well: `char_resolve` lifts it over the fall, which is the kinked flap seen at
+R112, not a clean lie; on the branch it is clear before resolve.
+
+Seen (pairs below): at R112 the flap on his right shoulder and the dark slot and sliver at the brace on his left are
+gone at plate scale. Close up (0.7 m) the soft collar's fall still stands off the shirt and shows its shaded underside
+from above and behind: the fall's own stand-off (`opening_spec` soft_collar, 15-28 mm off the body), not changed here.
+
 **Fix:** `NECK_STRAP_X` 0.075 -> 0.105 and `BRACE_SHOULDER_X` 0.0864 -> 0.100 (m at H 1.7): both cross the shoulders
 outside the fall. Estimates (a bib apron's neck strap and braces lie on the shoulders at the base of the neck; no
 source gives the distance). The back and front of both paths are unchanged.
@@ -87,24 +96,64 @@ Main 9d44c2f4 (389 posed frames; `renders/dev/crowd/r37/measure/measure_r37_befo
 - collar 334 (0.86 per frame): braces/shirt_long 130, shirt_rolled 110, jacket 48, shirt_long 46;
 - cuff 3,759 (9.66 per frame): jacket/trousers 2,257, shirt_long 894, jacket 608.
 
-**Cuff cause** (`world/blender/diag_cuff.py`, b3, `renders/dev/crowd/r37/diag_cuff_b3_main.txt`): the long sleeve's
-cuff ends 13-14 mm short of the wrist joint and takes the weights of the dense sleeve's edge, hand 0.03-0.05; the
-visible skin it lies over carries hand 0.31-0.45 (MakeHuman's wrist blend reaches 4-5 cm up the forearm). With the
-wrist bent 45-85 deg in the work clips that skin follows the hand into the cuff: up to 16 cuff vertices per frame,
-2-23 mm inside. **Fix** (`char_garment_lod.cuff_skin_weights`): the cuff rings (shirt_long `cuff`, jacket
-`sleeve_hem`) take the body's weights at the opening, blended back to the sleeve's own weights over the 5 cm band.
+**Cuff cause** (`world/blender/diag_cuff.py`, b3, `renders/dev/crowd/r37/diag_cuff_b3_main.txt`): geometry against
+wrist flexion. The long-sleeve cuff ends 13-14 mm short of the wrist joint, weighted to the forearm (hand 0.03-0.05).
+With the wrist bent 45-85 deg in the work clips the heel of the hand (skin weighted hand 0.3-0.5 where it enters)
+turns up into the cuff: up to 16 cuff vertices per frame, 2-23 mm inside the visible skin.
+
+**Two fixes tried, neither shipped:**
+1. The cuff rings take the body's weights at the opening, blended back to the sleeve's over the 5 cm band. Built
+   with the full worker build: the skin under the cuff itself carries hand 0.04-0.14, so the weights barely moved
+   (cuff hand weight max 0.05 -> 0.14) and the cuff count did not change (3,759 -> 3,764; shirt_long 894 -> 912,
+   jacket 608 -> 595). Reverted.
+2. The cuff and the last 5 cm of the sleeve move 35 % of their forearm weight to the hand (the cuff pushed by the
+   hand heel). diag_cuff on b3, work.generic h27/h35: worse, up to 39 cuff vertices per frame against 16, 26 mm
+   deep (the cuff now swings into the back of the wrist). Reverted.
+
+The remaining route is the cuff's opening against the hand at flexion (a looser cuff, or less wrist flexion in the
+work clips); crowd r19's flare of the dense sleeve (`HP_CUFF_FLARE`) was within the re-drape scatter. Not attempted
+in this round. The cuffs are as on main.
 
 **jacket/trousers in the cuff region** (2,257, the largest cell) is mostly at the 27 in clips and idle, where the
 hands hang by the thighs. The layering test compares heights along the normal of the nearest body point; for a sleeve
 vertex beside the thigh that point is the forearm, and a trouser surface further out along that normal counts the
 sleeve as "under" the trousers whether or not they touch. Not verified (see section 5); not changed.
 
-AFTER: (to be filled)
+**After** (branch, same measure, `measure/measure_r37_after.json`): total 21,617 (55.6 per frame, was 55.9).
+- collar 158 (0.41 per frame, was 334): braces/shirt_long 130 -> 6, shirt_long 46 -> 2, shirt_rolled 110 -> 100,
+  jacket 48 -> 50;
+- cuff 3,765 (was 3,759): jacket/trousers 2,257 -> 2,257, shirt_long 894 -> 910, jacket 608 -> 598 (no cuff change
+  ships; the small moves come through `char_resolve`, which sees every garment).
 
 ## 4. Checks
 
-(to be filled)
+- Worker build (`build_workers.py`, `-t 4`) and `pack_char.ts`: 10 glbs. Geometry differs from main in every glb (by
+  design: straps), triangle counts per LOD unchanged (`glb_geometry_main_vs_branch.txt`). `bones.bin` and every clip
+  unchanged, so face cover is unchanged by construction (it depends on the skeleton and clips only; not re-run).
+  `anim.json`: far vertex counts (one per body at most) and VAT widths. Skin atlas textures re-baked (albedo -80 B,
+  packed +186 B; the bake samples the garments).
+- Asset size: +759 bytes over the 15 changed tracked asset files against main.
+- Reach `check_workers.py --reach-only`: worst 0.0199 m, OK.
+- `check_men_work.ts`: near 0 of 71, far 0 of 64 failing; `--varied`: the same, hand/prop displacement 0.00 mm.
+- Face registration: worst 3.49 mm (tolerance 4.0), 0 failures.
+- `check_bake_inputs`: 91 of 91.
+- Who-check (D142) against main 9d44c2f4, 8 plates at t 1800 (`who_main9d44c2f4_vs_branch.txt`): 0 who faults in
+  every view (no man moved, turned or changed body); 25 clip changes over the man-views, all posture variants of the
+  same base clip from the quota (section 1). Near men changed: `north_bench.07` (R001, R003) wrench v5 -> v0;
+  `piston_bench.08` (R110) wrench v5 -> v2; `far_piston_bench_north.04` (R110, R111, R112) small_part v1 -> v6.
+- D137 pairs: `pair_<plate>_main_left_branch_right.jpg` (8); crops of the changed near men (5) and of the R112 collar
+  (plate crop, and close crops in colour and photo1914).
 
 ## 5. Not done / uncertain
 
-(to be filled)
+- Cuffs: no fix ships (section 3). jacket/trousers in the cuff region (2,257) is not verified as real contact.
+- The soft collar's fall stand-off (section 2, close view) is not changed.
+- State A: two `line2_men` keep a class their 27 in clip cannot realise (section 1).
+- The simulated line men keep the independent posture draw.
+
+## 6. Run checks (branch)
+
+typecheck 0 errors; `npx vitest run --maxWorkers=2` 1132 passed, 6 skipped, after re-recording
+`renders/dev/crowd/r21/face_registration.json` for the rebuilt glbs (the one failure before was that hash pin);
+`check:ui` 13/13; tour hash 5e1760b2...7e04; `score --skip-ui`: check 1 82.4, check 3 99.7, check 7 100, leakage 0 hits
+(2 allowlisted).

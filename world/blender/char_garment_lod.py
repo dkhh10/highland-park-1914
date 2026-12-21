@@ -432,8 +432,6 @@ def garment_lod(gid, g, lod, L, target):
                 spec = dict(spec, rings=spec["rings"][:-2] + [(d + fp, r) for d, r in last])
             collar = kind in ("band_collar", "soft_collar", "jacket_collar")
             Vr, Fr, Wr = rings(P, Nn, A, Wl, spec, stand=neck_frames(P, L) if collar else None)
-            if kind in CUFF_SKIN_KINDS and L.get("wfn") is not None:
-                Wr = cuff_skin_weights(Wr, P, spec, L, s)
             if collar:
                 Vr = jaw_clear(Vr, L)
                 if kind != "band_collar":
@@ -455,27 +453,6 @@ def garment_lod(gid, g, lod, L, target):
     out = merge(parts)
     out["surface_tris"] = surf_tris
     return out
-
-
-# Crowd r37 (cuff penetration): a long sleeve's opening took the weights of the dense sleeve's edge, almost pure
-# forearm (hand 0.03-0.05 on b3), while the skin it lies over, 15-46 mm short of the wrist joint, carries hand 0.31-0.45
-# (MakeHuman's wrist blend). With the wrist bent 45-85 deg in the work clips that skin follows the hand into the cuff:
-# on b3 up to 16 cuff vertices per frame 2-23 mm inside the visible skin (world/blender/diag_cuff.py). The cuff now
-# takes the weights of the body beneath it at the opening, blended back to the sleeve's own weights over
-# CUFF_SKIN_REACH along the sleeve (the band's top joins the sleeve surface with the sleeve's weights).
-CUFF_SKIN_KINDS = ("cuff", "sleeve_hem")
-CUFF_SKIN_REACH = 0.050   # m at H 1.7: the lod0 cuff band's length (opening_spec "cuff")
-
-
-def cuff_skin_weights(Wr, P, spec, L, s):
-    """Per ring: (1 - a) x body weights at the opening points + a x the ring's own weights, a = d / CUFF_SKIN_REACH."""
-    n = len(P)
-    Wb = np.asarray(L["wfn"](P), dtype=np.float64)
-    Wr = np.array(Wr, dtype=np.float64)
-    for k, (d, _) in enumerate(spec["rings"]):
-        a = float(np.clip(np.mean(d) / (CUFF_SKIN_REACH * s), 0.0, 1.0))
-        Wr[k * n:(k + 1) * n] = (1.0 - a) * Wb + a * Wr[k * n:(k + 1) * n]
-    return Wr
 
 
 JAW_CLEAR = 0.012     # m at H 1.7: collar points keep this far from the face and jaw skin (estimate)
@@ -699,7 +676,9 @@ def braces(G, base, L, lod):
 
 
 BRACE_N = {0: 44, 1: 18, 2: 10}    # centre-line points per strap per LOD
-# |x| where a strap crosses the top of the shoulder, m at H 1.7 (crowd r14: 1.20 x 0.072 = 0.0864)
+# |x| where a strap crosses the top of the shoulder, m at H 1.7. Crowd r14: 1.20 x 0.072 = 0.0864, which ran under the
+# soft collar's fall on b1, b3, b4, b5 (1-8 of 90 brace vertices at rest, 4-7 in the main clips posed; the R112 near
+# man's notch beside the brace; diag_strap_collar.py). Crowd r37: 0.100, clear of the fall (estimate, as NECK_STRAP_X).
 BRACE_SHOULDER_X = 0.100
 BRACE_W = 0.034                     # m at H 1.7: strap width (3.4 cm; period braces 1 1/4 to 1 1/2 in, estimate)
 BRACE_OFF = 0.003                   # m at H 1.7: centre line over the shirt
