@@ -46,8 +46,13 @@ export const BG_NO_SHADOW_ASSETS: ReadonlySet<string> = new Set(["prop.bg.wip.pr
  * is missing. Assets listed here are drawn by the tier's own bands (lod0 near) and warmed from lod0; the rest of the
  * layer keeps the lod1 floor. Two placements (State B); about +1,800 triangles each and one draw call more within the
  * lod1 distance (18 m on high).
+ *
+ * Empty since D219 option (b) (2026-12-21): at lod0 the shelves' 8-sided stand-in assemblies read as granite pedestals
+ * 3 ft from the R110 lens (docs/qa/dev_mach_clutter.md), so the runtime draws main's lod1 again. The detailed lod0
+ * waits in the night re-bake queue (world/lighting/rebake_queue/mach-clutter_sort_shelves.patch), which puts the asset
+ * back here.
  */
-export const BG_LOD0_ASSETS: ReadonlySet<string> = new Set(["prop.bg.sort_shelves"]);
+export const BG_LOD0_ASSETS: ReadonlySet<string> = new Set<string>([]);
 
 /** Bake record of the background (lightmap.json background.assets): id -> { sha256 } (or a bare hash). */
 export type BakeAssets = Record<string, unknown>;

@@ -2750,11 +2750,11 @@ Rules: `world/layout/clutter_se.json` (every kind and zone has its own `src` wit
 
 - **Fixes after the blind comparison (D219; `docs/qa/dev_mach_clutter.md`), no new source:**
   1. *R110 near sort shelves* (the "two rods on octagonal granite pedestals"): these are the inspector's sort
-     shelves (`prop.bg.sort_shelves`), drawn at lod0 since this pass, with 8-sided assemblies and an open big-end
-     ring. A detailed-parts version was written and exported once (2026-12-21) but **not packed or committed**.
-     It fails the asset's UV2 check (18,128 lod0 triangles, 3,623 islands at 64 px), and the asset is lightmapped
-     in the bg bake (`assets/light/shop_se.lightmap.json`, `bg.south_piston_bench.02`), so any new mesh needs a
-     bg re-bake. Open; the lead decides.
+     shelves (`prop.bg.sort_shelves`). Decision (option b): the runtime draws main's lod1 again (`BG_LOD0_ASSETS`
+     empty). A detailed lod0 failed the asset's UV2 check (18,128 triangles, 3,623 islands at 64 px), and the asset is
+     lightmapped in the bg bake (`assets/light/shop_se.lightmap.json`, `bg.south_piston_bench.02`). A lighter lod0
+     (16-sided pistons, rods with cap bosses and no bolts, LM_PX 128, UV2 must pass) is queued for the night
+     re-bake as `world/lighting/rebake_queue/mach-clutter_sort_shelves.patch` (option a, not built).
   2. *Interpenetration:* a prop's lean is now part of its footprint, so a leaning rod cannot reach a neighbour.
      The standing assemblies' lean is cut from 9 to 5 deg (estimate). Thin props no longer share a place with
      a prop lying on the same surface (height-band tolerance 0.005 ft, was 0.02).
@@ -2763,6 +2763,11 @@ Rules: `world/layout/clutter_se.json` (every kind and zone has its own `src` wit
      (S001 pp.104-109); magnets only on the magneto benches (S001 p.110; R005). The north bench row's work is
      named by no unmatched source, so it carries only loose fasteners and hand tools (8-14 per bench, estimate).
      Tools, cloths, cans, totes, crates and kegs are general shop stock (`any`).
+
+- **Performance (accepted by the coordinator, 2026-12-21):** the clutter adds 13-33 camera-pass draw calls per
+  matched view. R002, R004, R108, R110, R111 and R112 then exceed the 350 high-tier budget (R004 and R110 were
+  already over on main). The overruns are accepted because the D171 frame-time gate holds: +0.14 ms in both orders
+  against main 94d34801, with the control valid (`renders/dev/mach/clutter2/d171/`).
 
 Confidence for all: low. Seed 1914 (arbitrary, for reproducibility).
 
