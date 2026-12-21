@@ -19,6 +19,10 @@
  *                layout, the bake's asset hashes; checkFloorReflInputs).
  *  - johnrMask:  light pass 46: the John R room's floor mask (assets/light/johnr_fa.lightmap.json) as the
  *                shop's: the file and each room part (checkMaskRecord).
+ *  - material: light-glazing55 (D238 addendum): materialInputs.library against the hash of world/materials/library.json
+ *                without prose (bakeCheck.ts materialRecord, canonical JSON) and materialInputs.genTextures against
+ *                world/materials/gen_textures.py. bake_all.sh writes the digest of the inputs it bakes with to
+ *                build/light/material_inputs.json (--material-digest) and a full light_finalize.py records it.
  *  - johnrConfig: light-rebake53: world/lighting/johnr_fa.json bakeSettings (prose keys dropped) against the copy the
  *                John R bake recorded (bakeSettingsRecord). The shop's shop_se.json is not hashed this way yet: its
  *                bakeSettings mix bake and runtime keys only by name; see the light-rebake53 report.
@@ -27,6 +31,7 @@
  *
  *   npx tsx world/tools/check_bake_inputs.ts --repo <dir>    reads the layout and bake files under <dir>
  *                                                            (negative tests on a copy)
+ *   npx tsx world/tools/check_bake_inputs.ts --material-digest  prints {library, genTextures} of the tree (bake_all.sh)
  *   npx tsx world/tools/check_bake_inputs.ts --only floorRefl only the lines of these kinds (comma list) count, for
  *                                                            the output and the exit code (bake_all.sh, light pass 47)
  */
@@ -34,7 +39,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { bakeAssetsText, bakeSettingsRecord, jsonEqual, checkFloorMaskInput, checkFloorReflInputs, checkLayoutInput, checkMaskRecord, roomMaskReadingParts, specWindowKey } from '../src/lit/bakeCheck';
+import { bakeAssetsText, bakeSettingsRecord, canonicalJson, jsonEqual, materialRecord, checkFloorMaskInput, checkFloorReflInputs, checkLayoutInput, checkMaskRecord, roomMaskReadingParts, specWindowKey } from '../src/lit/bakeCheck';
 import { layoutDigest, layoutLinesOf } from '../src/lit/layoutDigest';
 import { loadPlant } from '../src/layout';
 
@@ -54,6 +59,15 @@ export async function layoutDigestOf(repo = REPO): Promise<string | null> {
   if (!files.every((p) => existsSync(f(p)))) return null;
   const [plant, dress, bg] = files.map((p) => JSON.parse(readFileSync(f(p), 'utf8')));
   return layoutDigest(layoutLinesOf(loadPlant(plant), dress, bg.placements), shaText);
+}
+
+/** light-glazing55: the material inputs under `repo` (null entries for a missing file). */
+export function materialDigestOf(repo = REPO): { library: string | null; genTextures: string | null } {
+  const lib = resolve(repo, 'world/materials/library.json');
+  return {
+    library: existsSync(lib) ? shaText(canonicalJson(materialRecord(JSON.parse(readFileSync(lib, 'utf8'))))) : null,
+    genTextures: sha(resolve(repo, 'world/materials/gen_textures.py')),
+  };
 }
 
 export async function bakeInputLines(repo = REPO, metaPath = 'assets/light/shop_se.lightmap.json'): Promise<InputLine[]> {
@@ -96,6 +110,15 @@ export async function bakeInputLines(repo = REPO, metaPath = 'assets/light/shop_
     // the runtime then leaves the shipped table off without a word. Regenerate it: sh world/blender/floor_refl.sh
     out.push({ kind: 'floorRefl', id: FLOOR_REFL_FILE, ok: false, note: 'table shipped but no floorRefl record (regenerate: sh world/blender/floor_refl.sh)' });
   }
+  // light-glazing55 (D238 addendum): the material inputs (library.json without prose, gen_textures.py)
+  {
+    const now = materialDigestOf(repo);
+    const rec = m.materialInputs as { library?: string; genTextures?: string } | undefined;
+    for (const k of ['library', 'genTextures'] as const) {
+      const ok = !!rec?.[k] && rec[k] === now[k];
+      out.push({ kind: 'material', id: k === 'library' ? 'world/materials/library.json (no prose)' : 'world/materials/gen_textures.py', ok, note: !rec ? 'not recorded (bake predates the record)' : ok ? undefined : `mismatch: recorded ${rec[k]?.slice(0, 12)}, now ${now[k]?.slice(0, 12)}` });
+    }
+  }
   // light pass 46: the John R room's floor mask
   const jp = resolve(repo, 'assets/light/johnr_fa.lightmap.json');
   if (existsSync(jp)) {
@@ -117,6 +140,12 @@ export async function bakeInputLines(repo = REPO, metaPath = 'assets/light/shop_
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.includes('--material-digest')) {
+    // light-glazing55: bake_all.sh records the material inputs it bakes with (build/light/material_inputs.json)
+    const ri0 = process.argv.indexOf('--repo');
+    console.log(JSON.stringify(materialDigestOf(ri0 > 0 ? resolve(process.argv[ri0 + 1]) : REPO)));
+    process.exit(0);
+  }
   const ri = process.argv.indexOf('--repo');
   const oi = process.argv.indexOf('--only');
   const only = oi > 0 ? process.argv[oi + 1].split(',') : null;

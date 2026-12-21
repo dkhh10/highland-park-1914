@@ -725,11 +725,14 @@ def glassWired(p, R, rng, tile):
     fb, fp = float(broken.mean()), float(painted.mean())
     normal_ = (1 - broken - painted)
     al = lin(alb)
+    # light-glazing55 (D238 r4): the wire is inside the sourced wire-glass transmission (S401 'wire glasses', per cent
+    # of clear), so its shadow goes in BEFORE the mean is normalised and the slot's mean stays transmission x meanScale;
+    # it was lerped in after the normalisation and cut the mean a second time (shipped 0.30 -> 0.23)
+    al = al * (1 - wire)[..., None] + lin(col([0.05, 0.05, 0.05])) * wire[..., None]
     m_norm = float((lum(al) * normal_).sum() / max(normal_.sum(), 1))
     m0 = (M - fb * B - fp * Pv) / max(1 - fb - fp, 1e-6)
     al = al * (m0 / max(m_norm, 1e-6)) * normal_[..., None] + B * broken[..., None] + lin(col(p.get("paintColor", [0.1, 0.1, 0.095]))) * painted[..., None]
     alb = enc(np.clip(al, 0, 1))
-    alb = lerp(alb, col([0.05, 0.05, 0.05]), (wire * (1 - broken))[..., None])
     # alpha = opacity of the straight-through share: wire opaque, dirt diffuses (the rest of
     # the transmitted light leaves diffusely, library.json params.diffuseShare); a broken pane is
     # an open hole (all straight), a painted pane scatters what little it passes

@@ -170,6 +170,30 @@ export function bakeSettingsRecord(o: unknown): unknown {
   return o;
 }
 
+/**
+ * light-glazing55 (D238 addendum, check gap): the material inputs of a bake. The bake reads every slot, alias, factor
+ * and grime term of world/materials/library.json (light_pass.py bind_materials, build_slot_material, build_glass) and
+ * the textures world/materials/gen_textures.py makes from them. The record is library.json without prose (keys src,
+ * src*, *_src*, *_why*, *_withdrawn*, note, notes, reason), as canonical JSON (keys sorted), hashed; gen_textures.py
+ * is hashed as a file. A change of either marks the bake stale. Prose keys may change freely.
+ */
+export function materialRecord(o: unknown): unknown {
+  if (Array.isArray(o)) return o.map(materialRecord);
+  if (o && typeof o === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(o)) if (!/^(src\w*|notes?|reason)$|(_src\w*|_why\w*|_withdrawn\w*)$/.test(k)) out[k] = materialRecord(v);
+    return out;
+  }
+  return o;
+}
+
+/** Canonical JSON text (object keys sorted at every level), for hashing. */
+export function canonicalJson(o: unknown): string {
+  if (Array.isArray(o)) return `[${o.map(canonicalJson).join(',')}]`;
+  if (o && typeof o === 'object') return `{${Object.keys(o).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson((o as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(o);
+}
+
 /** Deep equality of two JSON values (key order ignored). */
 export function jsonEqual(a: unknown, b: unknown): boolean {
   if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => jsonEqual(v, b[i]));

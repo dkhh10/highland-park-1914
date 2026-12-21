@@ -82,3 +82,55 @@ describe.skipIf(!existsSync(metaPath))('shipped bake: the floor mask is the one 
     expect(lines.filter((l) => l.kind === 'floorMask').length).toBe(1 + maskReadingParts(JSON.parse(readFileSync(metaPath, 'utf8'))).length);
   });
 });
+
+// light-glazing55 (D238 addendum, check gap): the material inputs the bake reads are hashed, so a material-only change
+// (library.json values or gen_textures.py) shows the bake as stale; prose keys may change freely.
+describe('material inputs of the bake (check_bake_inputs.ts materialDigestOf)', async () => {
+  const { materialRecord, canonicalJson } = await import('../src/lit/bakeCheck');
+  const { materialDigestOf } = await import('../tools/check_bake_inputs');
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync, cpSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const lib = JSON.parse(readFileSync(repo('world/materials/library.json'), 'utf8'));
+  const digestOf = (l: unknown, gen = readFileSync(repo('world/materials/gen_textures.py'), 'utf8')) => {
+    const d = mkdtempSync(join(tmpdir(), 'hp-mat-'));
+    mkdirSync(join(d, 'world/materials'), { recursive: true });
+    writeFileSync(join(d, 'world/materials/library.json'), JSON.stringify(l));
+    writeFileSync(join(d, 'world/materials/gen_textures.py'), gen);
+    const r = materialDigestOf(d);
+    rmSync(d, { recursive: true, force: true });
+    return r;
+  };
+  it('canonical: key order and whitespace do not matter; the tree digest equals the file digest', () => {
+    expect(canonicalJson({ b: 1, a: [1, { d: 2, c: 3 }] })).toBe('{"a":[1,{"c":3,"d":2}],"b":1}');
+    expect(digestOf(lib)).toEqual(materialDigestOf());
+  });
+  it('prose keys (src, *_src*, note, reason, *_why*, *_withdrawn*) do not count; a value does', () => {
+    const l2 = structuredClone(lib);
+    const glass = l2.slots.find((s: { id: string }) => s.id === 'mat.env.glass_wired');
+    glass.src.reason = 'changed prose';
+    glass.src.locator = 'changed locator';
+    expect(digestOf(l2).library).toBe(materialDigestOf().library);
+    expect(JSON.stringify(materialRecord(glass))).not.toContain('changed');
+    glass.params.transmission += 0.01;
+    expect(digestOf(l2).library).not.toBe(materialDigestOf().library);
+  });
+  it('a change of gen_textures.py counts', () => {
+    expect(digestOf(lib, readFileSync(repo('world/materials/gen_textures.py'), 'utf8') + '\n# x\n').genTextures).not.toBe(materialDigestOf().genTextures);
+  });
+  it('the shipped record is checked: a material line per input, and a record matching the files on disk passes', async () => {
+    const lines = await bakeInputLines();
+    const mat = lines.filter((l) => l.kind === 'material');
+    expect(mat.length).toBe(2);
+    // a copy of the bake record with the current digest recorded: both lines match
+    const d = mkdtempSync(join(tmpdir(), 'hp-matrec-'));
+    const m = JSON.parse(readFileSync(repo('assets/light/shop_se.lightmap.json'), 'utf8'));
+    m.materialInputs = { ...materialDigestOf() };
+    mkdirSync(join(d, 'assets/light'), { recursive: true });
+    writeFileSync(join(d, 'assets/light/shop_se.lightmap.json'), JSON.stringify(m));
+    cpSync(repo('world/materials'), join(d, 'world/materials'), { recursive: true });
+    const l2 = (await bakeInputLines(d)).filter((l) => l.kind === 'material');
+    rmSync(d, { recursive: true, force: true });
+    expect(l2.every((l) => l.ok)).toBe(true);
+  });
+});
