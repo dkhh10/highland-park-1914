@@ -1697,6 +1697,14 @@ def _paint_head(P, N, cav, fl, v, mo_face, fade, D, hf_cap=None):
     hf = cmb._hair_cut_field(P, D["J"], D["bid"], D["H"])   # crowd r38: the shell's own cut (r37: hair_field)
     if hf_cap is not None:
         hf = np.minimum(hf, hf_cap)
+    # crowd r39 (D233 item 3, option (a)): the clipped back and sides, between the r38 line and the raised cut, are
+    # stubble on the scalp: the hair mix at the stubble paint's own level v["stubble"] with its own fine variation (as
+    # the beard stubble above), ramped in over 4 mm below the r38 line; never more than the stubble level, so no fade of
+    # the hair tone is introduced. Under the shell (hf > 0) the hair paint below takes over.
+    if getattr(cmb, "HAIR_R39", False):
+        hc = cmb._hair_clip_field(P, D["J"], D["bid"], D["H"])
+        clip = _ss(-0.004 * s, 0.0, hc) * (1 - _ss(-0.0025 * s, 0.002 * s, hf))
+        A = np.maximum(A, clip * v["stubble"] * np.clip(0.95 + 0.07 * _noise3b(P, 0.0025 * s, 43, lo=0.6, hi=1.6), 0.75, 1.15))
     # the scalp under the hair shell: hair colour with strands (the shell samples these texels too)
     # crowd r21 fix round ("hairline seam", a light line under main's hair-shell edge): the hair colour now starts
     # 2.5 mm below the shell's zero line (it started 1.5 mm below), so the skin that shows under the shell's feathered
