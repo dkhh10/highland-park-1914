@@ -1,0 +1,41 @@
+ok   centre rgb [0.01,0.01,0.01]   got 0.2192 0.2192 0.2192  want 0.2209 0.2209 0.2209  |err| 0.0018
+ok   corner rgb [0.01,0.01,0.01]   got 0.2193 0.2193 0.2193  want 0.2209 0.2209 0.2209  |err| 0.0016
+ok   centre rgb [0.05,0.05,0.05]   got 0.3 0.3 0.3  want 0.3021 0.3021 0.3021  |err| 0.0021
+ok   corner rgb [0.05,0.05,0.05]   got 0.2458 0.2458 0.2458  want 0.2475 0.2475 0.2475  |err| 0.0017
+ok   centre rgb [0.12,0.12,0.12]   got 0.4185 0.4185 0.4185  want 0.4207 0.4207 0.4207  |err| 0.0023
+ok   corner rgb [0.12,0.12,0.12]   got 0.3349 0.3349 0.3349  want 0.3367 0.3367 0.3367  |err| 0.0019
+ok   centre rgb [0.18,0.18,0.18]   got 0.488 0.488 0.488  want 0.4904 0.4904 0.4904  |err| 0.0023
+ok   corner rgb [0.18,0.18,0.18]   got 0.3909 0.3909 0.3909  want 0.3929 0.3929 0.3929  |err| 0.002
+ok   centre rgb [0.3,0.3,0.3]      got 0.5894 0.5894 0.5894  want 0.5917 0.5917 0.5917  |err| 0.0023
+ok   corner rgb [0.3,0.3,0.3]      got 0.4749 0.4749 0.4749  want 0.4769 0.4769 0.4769  |err| 0.002
+ok   centre rgb [0.6,0.1,0.05]     got 0.3027 0.3027 0.3027  want 0.3048 0.3048 0.3048  |err| 0.0021
+ok   corner rgb [0.6,0.1,0.05]     got 0.2476 0.2476 0.2476  want 0.2493 0.2493 0.2493  |err| 0.0017
+ok   centre rgb [0.05,0.4,0.05]    got 0.3179 0.3179 0.3179  want 0.32 0.32 0.32  |err| 0.0021
+ok   corner rgb [0.05,0.4,0.05]    got 0.2582 0.2582 0.2582  want 0.26 0.26 0.26  |err| 0.0018
+ok   centre rgb [0.05,0.1,0.5]     got 0.7005 0.7005 0.7005  want 0.7026 0.7026 0.7026  |err| 0.0022
+ok   corner rgb [0.05,0.1,0.5]     got 0.57 0.57 0.57  want 0.572 0.572 0.572  |err| 0.002
+ok   centre rgb [0.8,0.8,0.8]      got 0.8187 0.8187 0.8187  want 0.8206 0.8206 0.8206  |err| 0.0019
+ok   corner rgb [0.8,0.8,0.8]      got 0.6781 0.6781 0.6781  want 0.6802 0.6802 0.6802  |err| 0.0021
+ok   centre rgb [1.5,1.4,1.3]      got 0.9044 0.9044 0.9044  want 0.906 0.906 0.906  |err| 0.0016
+ok   corner rgb [1.5,1.4,1.3]      got 0.7967 0.7967 0.7967  want 0.7984 0.7984 0.7984  |err| 0.0018
+curve PASS (20/20, backend webgpu)
+FAIL fixed R108 stale reference: R108: camera file hash 40aaf32bd656 differs from 18e2228df035 recorded when the points were picked; the fixed points and the Blender reference (renders/dev/light/R108_baked_color.png) belong to an older view. Re-pick the points for the current camera and update cameraSha256 in scorer/ui/fixed_points.json
+ok   fixed R001 floor_near       ratio 0.94
+ok   fixed R001 floor_line       ratio 1.014
+ok   fixed R001 whitewash        ratio 1.015
+ok   fixed R001 floor_far        ratio 0.993
+ok   fixed R003 floor_near       ratio 0.984
+ok   fixed R003 floor_line       ratio 1.005
+ok   fixed R003 column_near      ratio 1.021
+ok   fixed R003 whitewash        ratio 1.024
+ok   fixed R003 tarp_near        ratio 1.022
+ok   fixed R003 tarp_mid         ratio 1.02
+ok   fixed R003 tarp_far         ratio 1.012
+ok   fixed R003 floor_far        ratio 1.008
+ok   fixed R004 floor_near       ratio 1.013
+ok   fixed R004 floor_line       ratio 1.008
+ok   fixed R004 column_near      ratio 1.003
+ok   fixed R004 whitewash        ratio 0.992
+ok   fixed R004 floor_far        ratio 1.047
+fixed points FAIL (tolerance 0.2)
+check:photo FAIL -> /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a7db60d125f81b36f/scorer/out/check_photo.json

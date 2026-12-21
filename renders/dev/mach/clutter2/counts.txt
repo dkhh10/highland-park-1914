@@ -1,0 +1,8 @@
+R001_A: camera pass draws 318 -> 333, tris 985741 -> 992805; all passes draws 400 -> 417, tris 1265936 -> 1273660; hash 64cb68d15d545507/64cb68d15d545507; commit 94d34801/d76ca74d clean True/True; errors 0/0
+R002_B: camera pass draws 350 -> 377, tris 941628 -> 965920; all passes draws 500 -> 529, tris 1544977 -> 1572909; hash f28918d7f25d02ad/f28918d7f25d02ad; commit 94d34801/d76ca74d clean True/True; errors 0/0
+R003_B: camera pass draws 271 -> 289, tris 989516 -> 1001142; all passes draws 400 -> 426, tris 1636324 -> 1649658; hash f28918d7f25d02ad/f28918d7f25d02ad; commit 94d34801/d76ca74d clean True/True; errors 0/0
+R004_B: camera pass draws 388 -> 421, tris 975847 -> 1025495; all passes draws 475 -> 511, tris 1283091 -> 1335687; hash f28918d7f25d02ad/f28918d7f25d02ad; commit 94d34801/d76ca74d clean True/True; errors 0/0
+R108_A: camera pass draws 348 -> 361, tris 1016885 -> 1021297; all passes draws 544 -> 561, tris 1591296 -> 1595956; hash 64cb68d15d545507/64cb68d15d545507; commit 94d34801/d76ca74d clean True/True; errors 0/0
+R110_B: camera pass draws 357 -> 382, tris 966812 -> 1005304; all passes draws 522 -> 553, tris 1627461 -> 1674289; hash f28918d7f25d02ad/f28918d7f25d02ad; commit 94d34801/d76ca74d clean True/True; errors 0/0
+R111_B: camera pass draws 328 -> 351, tris 958419 -> 977153; all passes draws 516 -> 545, tris 1633518 -> 1656420; hash f28918d7f25d02ad/f28918d7f25d02ad; commit 94d34801/d76ca74d clean True/True; errors 0/0
+R112_B: camera pass draws 340 -> 365, tris 1002905 -> 1023441; all passes draws 537 -> 572, tris 1692744 -> 1717432; hash f28918d7f25d02ad/f28918d7f25d02ad; commit 94d34801/d76ca74d clean True/True; errors 0/0
