@@ -3248,3 +3248,105 @@ Ids used in code comments: `crowd-r39.<name>`. No scored plate gave any value he
   reach 1.307 m (`world/tools/crowd_cull_bound.ts`, every lod2 vertex skinned by every bone-texture row, b2
   `place.small_part.magnet.h27`) plus `crowd-r39.cullTool` 0.35 m, `estimate` (a 12 in wrench and about 3 cm of stance
   turn). Draw decision only, no sim value.
+
+## Added by historian hist-backlog56 (2026-12-21; D236 r5, D238 addendum, D242 r3): shaft speeds, wall finish, Bennett's base light, glass dirt, plate makers, cap sizes
+
+Study: `docs/research/backlog56.md`. No matched plate opened; no tone read; nothing downloaded into the repo.
+
+- **S407 Kent, William, "The Mechanical Engineer's Pocket-Book," 8th ed., rewritten (New York: Wiley, 1910).**
+  archive.org `mechenginpocket00kentrich` (UC Davis copy). Read 2026-12-21. p.1109 (scan leaf n1156, page image):
+  "SPEED OF SHAFTING. — Machine shops 120 to 240; Wood-working 250 to 300; Cotton and woollen mills 300 to 400"
+  (unit: revolutions per minute, from the preceding sentence). p.1121 (leaf n1168, page image), in Kent's abridgement
+  of F. W. Taylor's nine-year belting experiment: "The belt speed for maximum economy should be from 4000 to 4500
+  ft. per minute"; "The best distance from center to center of shafts is from 20 to 25 ft." Good for: period
+  machine-shop line-shaft rpm range; Taylor's economic belt speed (a recommendation, not typical practice). Not a
+  Ford source. Rights: US public domain (1910). Confidence: high (wording).
+- **S408 Colvin, Fred H. and Stanley, Frank A., "American Machinists' Handbook and Dictionary of Shop Terms," 2nd
+  ed. (New York: McGraw-Hill, copyright 1914; this copy the "fourteenth impression", printing date not stated).**
+  archive.org `americanmachinis00colv`. p.441 (scan leaf n470, page image), "Group Driving of Machines": "Friction
+  load of 2 1/2 to 3-inch shafting, with bearings 8 to 10 feet and running at 150 to 200 revolutions per minute, is
+  about 1 horse-power for every 30 feet of shafting. This includes the friction of countershafts of the machines
+  driven by it." Colvin is the American Machinist editor of S142-S145. Good for: group-drive line-shaft rpm, period
+  practice. Rights: US public domain (1914). Confidence: high (wording); medium as a Highland Park analogue.
+- **S409 Price, George M., "The Modern Factory: Safety, Sanitation and Welfare," 1st ed. (New York: Wiley, 1914).**
+  archive.org `in.ernet.dli.2015.23474`. p.246 (leaf n270, page image): outside walls of loft buildings "should be
+  light in color, painted or lime washed". p.249 (leaf n273, page image): "The glass should also be kept clean, as
+  about 30 per cent of light is lost through glass which is covered with dust and 72 per cent through glass which is
+  very dirty", footnote "Nussbaum: Leitfaden der Hygiene" (not read). p.508 (leaf n532, page image): English law
+  whitewashing every 14 months; "Most American states have only the most indefinite legal provisions for general
+  cleanliness ... Indiana and New York require factories to be limewashed when conducive to health or
+  cleanliness" (Michigan not named). OCR only, page not verified: "In all labor codes and factory laws there are
+  rules and regulations requiring the owner to clean the walls and ceilings and to limewash them at certain
+  intervals". Good for: a period dirt factor (dusty 0.70, very dirty 0.28 transmission kept; method unknown,
+  secondhand German figure); 1914 US legal norm on limewashing. Rights: US public domain (1914). Confidence: medium.
+- **S410 Discussion of a paper on daylight illumination (P. J. Waldram and co-author), The Illuminating Engineer
+  (London) vol. 16 nos. 4-5 (April-May 1923), p.119.** archive.org
+  `sim_light-and-lighting-and-environmental-design_april-may-1923_16_4-5`, leaf n38 (page image). Mr. A. Blok: in
+  a central block of offices in the City of London, windows cleaned once in two months, "an accumulation of dirt
+  during two months in this locality actually diminished the illumination in the room by about 25 per cent". Another
+  speaker asks, for "many large factories, having very extensive areas of glass", for a limit of absorption "by the
+  dirty glass" at which cleaning becomes essential (no such figure existed). Good for: a dated period dirt loss on
+  vertical glass (x0.75 after two months); absence of a factory figure in 1923. Rights: published 1923, US public
+  domain; UK author rights not checked, cite briefly. Confidence: medium.
+- **S411 "Dirty Skylights Cut Efficiency," Hospital Management vol. 16 no. 3 (September 1923).** archive.org
+  `sim_hospital-management_1923-09_16_3` (OCR; page not identified; the same text in Hospital, Medical and Nursing
+  World, Feb 1924). "If they are dirty, 50 per cent of their efficiency is lost; that means they must be gone over
+  about once each week". Good for: a period assertion (not a measurement) for skylight dirt, x0.50. Rights: US
+  public domain (1923). Confidence: low.
+- **S412 The Henry Ford, "Ford Motor Company Photographic and Film Department" (research topic page,
+  thehenryford.org/collections/explore/popular-research-topics/ford-motor-company-photographic-and-film-department),
+  read 2026-12-21 through a web fetch.** In 1914 Henry Ford told Ambrose B. Jewett of the Advertising Department "to
+  acquire a camera and someone to operate it"; the Photographic Department made films and stills, "Initially located
+  in the administration building of the Highland Park Plant"; before it "the company employed various photographers
+  and photographic firms"; named Ford photographers (undated): George Ebling, Joseph Farkas, Michael Malley, E.S.
+  Purrington, William Stettler, C.E. Wagner. Archival citations: Acc. 96, Box 3, letter from Fred H. Colvin to R.H.
+  Berry, Detroit Trust Co., 26 Nov 1926, "regarding photographs taken by Spooner & Wells of Ford Motor Company
+  manufacturing for publication"; Acc. 75, Box 10, Folder 6, "Information Regarding Materials Used by the
+  Photographic Department, 9-30-1919" (not read); Acc. 96, Box 11, A.B. Jewett interview (not read); Acc. 1481,
+  C.E. Wagner collection (not read). No statement on flash, plates or cameras for 1913-14. Rights: copyright The
+  Henry Ford; cite only. Confidence: medium (archive's own summary).
+- **S413 Spooner & Wells, Inc., period credits and advertisement.** Scientific American 96 no.7 (16 Feb 1907),
+  classified advertisements, archive.org `sim_scientific-american_1907-02-16_96_7` and
+  `scientific-american-1907-02-16` (OCR of two scans): "ALL THAT'S GOOD IN PHOTOGRAPHS.—For publication or private
+  orders. Developing, printing private orders. Spooner & Wells, Inc., ... Broadway, cor. 65th St., New York" (street
+  number garbled: "1461" / "1931"). Photo credits "Spooner & Wells" in Leslie's Weekly 1906-1916 (motor shows, races,
+  Jamestown Exposition) and "Photograph by Spooner & Wells, N. Y." (The Outing Magazine, Jan 1910), seen as
+  archive.org full-text search highlights only. Good for: the firm was a New York publication photographer
+  specialising in motoring subjects; conflicts with SNAC's "Detroit firm" (S393, summary). No flash or camera
+  practice stated. Rights: US public domain. Confidence: medium (OCR).
+- **S001 addition (OCR only; local raw PDFs absent in this worktree).** About p.175, leaf 198, front-axle chapter:
+  "The Celfor drills ... are driven at 430 revolutions per" minute (spindle speed; printed page not verified). Search
+  of all OCR leaves for revolution, r.p.m., per minute, line shaft, countershaft, belt, whitewash, paint, white: no
+  line-shaft or countershaft speed and no wall finish stated.
+- **S142 addition (Am. Mach. 38, p.761, leaf 888, OCR, read 2026-12-21).** "Power distribution is by line shaft and
+  belting, divided into groups, of course, and driven by electric motors with current from direct-connected
+  generators on the gas-engine shaft. The line shafting runs either lengthwise or crosswise of the shop, according
+  to the layout of tools desired." No shaft speed. S145 (22 May 1913, leaf 984, OCR): "many of the machines are
+  driven by belts, and the various groups of line shafting are run in such direction as best suits the particular
+  group of machines". No shaft speed anywhere in Am. Mach. 38-39 pages naming Ford (OCR).
+- **S320 addition (Cassell 1911, pp.231-232, scan `cassellscyclopae00jone` leaves n258-n259, page images read
+  2026-12-21; supersedes "Table II not legible").** p.231: "These exposures, being correct for the best possible
+  light in June, must be multiplied by the figures obtained from the graph (called 'Table II.')". Table III "Value of
+  daylight throughout the year" (read on a full-resolution crop), multipliers by hour and date, columns 31 May-10
+  Jul, 20 May & 20 Jul, 5 May & 5 Aug, 20 Apr & 20 Aug, 5 Apr & 5 Sep, 20 Mar & 20 Sep, 5 Mar & 5 Oct, 20 Feb & 20
+  Oct, "Feb. 5 & Nov. 20" (as printed), 20 Jan & 20 Nov, 5 Jan to 5 Dec: noon 1, 1, 1, 1 1/4, 1 1/4, 1 1/2, 2, 2 1/2,
+  2 1/2, 3, 4; 11/1 o'clock 1, 1, 1 1/4, 1 1/4, 1 1/2, 2, 2 1/2, 3, 3 1/2, 4, 4 1/2; 10/2 o'clock 1, 1 1/4, 1 1/4,
+  1 1/2, 2, 2, 3, 4, 4, 5, 6; 9/3 o'clock 1 1/4, 1 1/2, 1 1/2, 2, 2 1/2, 3, 4, 5, 8, 10, 12; 8/4 o'clock 1 1/2,
+  1 1/2, 2, 2 1/2, 3, 4 1/2, 6, 12. "This daylight table disregards the effect of the weather. When the light shows
+  any appreciable departure from the best for the time of year, the exposure should be multiplied by 2; if the
+  weather is dull, multiply by 3; and if very dull or gloomy, by 4 or 5." p.232: "Subject x Time value x Weather x
+  Lens aperture"; example 1 "September 14, 2 p.m., a fine, clear day", weather 1, time value 2; example 2 "April 17,
+  10.30 a.m., slightly dull [2]", time value 1 1/2. Good for: Bennett's base is fine, clear weather at midday in
+  June (England), with a separate weather factor; per-date time values. Confidence: high (page images).
+- **S382 addition (Sears Catalog 124, 1912, page images read 2026-12-21).** Measurement blank, scan leaf n3
+  (unnumbered), "Men's sizes, 6 3/4 to 7 3/4", hat size against "Measures Around Head, Inches": 6 3/8 19 3/4,
+  6 1/2 20 1/4, 6 5/8 20 5/8, 6 3/4 21, 6 7/8 21 3/8, 7 21 3/4, 7 1/8 22 1/8, 7 1/4 22 1/2, 7 3/8 22 7/8, 7 1/2
+  23 1/4, 7 5/8 23 3/4, 7 3/4 24 1/4. p.343 (leaf n350), "Men's Summer Caps": "Full English golf style", "Extra
+  full shape English golf style", "Extra large shape English golf style", "Engineers' All Leather Cap. Large
+  visor", leather yacht cap; all sizes 6 3/4 to 7 3/4; no crown diameter or visor depth printed. p.342 (leaf n349),
+  "Men's Hats": derbies crown 5 to 5 1/2 in high, brim 2 to 2 1/8 in; soft felts crown 4 1/2 to 6 1/4 in, brim
+  2 5/8 to 4 in (e.g. "Fedora or Tourist Style" crown 5 5/8, bound edge brim 2 3/4; Army crown 5 3/4, brim 3).
+  Good for: per-man headband circumference 21-24 1/4 in; felt hat crown and brim ranges; crown fullness grades.
+  Confidence: high (page images).
+- **S393 note.** Still not read: snaccooperative.org timed out twice (also through Firecrawl, 1 call). Partly
+  corroborated by S412's catalogue citation (Acc. 96, Box 3). Its "Detroit firm" conflicts with S413 (New York).
