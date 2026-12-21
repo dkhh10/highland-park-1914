@@ -29,7 +29,7 @@ VAR = json.load(open(os.path.join(REPO, "assets/char/char.worker.variants.json")
 PIECES, REGIONS = VAR["pieces"], VAR["regions"]
 # crowd r13 atlas binding (world/src/garmentKinds.ts atlasKinds)
 ATLAS_BARE = {"skin_head", "skin_hands", "forearm_lower", "hair", "moustache", "neck", "eyes"}
-ATLAS_NO_PIECE = {"braces", "hat_bowler", "cap_knit"}
+ATLAS_NO_PIECE = {"braces", "hat_bowler", "hat_felt", "cap_knit", "belt", "spectacles"}   # crowd r38: + hat_felt, belt, spectacles
 TONE_MAX = 1.25
 BODIES = ["b1", "b2", "b3", "b4", "b5"]
 VIEWS = [("front", 0.0), ("back34", 145.0), ("side", 90.0), ("back", 180.0)]

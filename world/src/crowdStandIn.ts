@@ -201,8 +201,11 @@ function poseParts(p: PoseJoints): Part[] {
     add(inFrame(new THREE.BoxGeometry(0.16, 0.012, 0.08), headF, top.clone().add(V(0, -0.025, pc === "cap_flat_back" ? -0.13 : 0.13))), "cap", pc, 0.9);
   }
   add(inFrame(blob(V(0.094, 0.06, 0.104), 12, 6), headF, top.clone().add(V(0, -0.005, 0))), "cap", "cap_knit", 0.9);
-  add(limb(top.clone().add(V(0, -0.02, 0)), top.clone().add(V(0, 0.07, 0)), 0.1, 0.085, 12).applyMatrix4(headF), "cap", "hat_bowler", 0.9);
-  add(limb(top.clone().add(V(0, -0.03, 0)), top.clone().add(V(0, -0.02, 0)), 0.15, 0.15, 14).applyMatrix4(headF), "cap", "hat_bowler", 0.9);
+  // crowd r38: the soft felt hat (slot 10, named hat_bowler before) and the true bowler share the stand-in shape
+  for (const pc of ["hat_felt", "hat_bowler"]) {
+    add(limb(top.clone().add(V(0, -0.02, 0)), top.clone().add(V(0, 0.07, 0)), 0.1, 0.085, 12).applyMatrix4(headF), "cap", pc, 0.9);
+    add(limb(top.clone().add(V(0, -0.03, 0)), top.clone().add(V(0, -0.02, 0)), 0.15, 0.15, 14).applyMatrix4(headF), "cap", pc, 0.9);
+  }
   // arms: shoulder -> elbow (sleeve), elbow -> wrist (forearm region: rolled sleeve or cuff), hand
   for (const s of ["L", "R"]) {
     const sh = J(`upperarm_${s}`);

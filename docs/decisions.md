@@ -9687,3 +9687,40 @@ A blind round is still required for any change that claims rubric progress.
    - Accepted while the D171 frame-time gate holds.
    - If a later change pushes D171 past 13.5 ms, merge the clutter's draws first: instance the small props per bench.
 4. **Not a progress claim.** The blind result is D219: 1.98 vs 1.97.
+
+## D233: crowd-r38 merged. The second blind round prefers it 7 of 7; crowd r39 targets the faults left (2026-12-21)
+
+**Result.** Second blind round, D222 method, with a tighter blind (no status.md, no addenda); the control held:
+- branch 1.98, main 1.94;
+- the branch was preferred in all 7 views with a preference (4 clear, 3 slight), with 1 tie.
+
+The +0.04 mean is inside ±0.2, so it is not counted as rubric progress (D215). But a 7–0 split in one direction is the strongest consistent signal of any dev test so far (sign test p ≈ 0.016). The change is the sourced census dress (S379), so it merges.
+
+**Merge (48e6b6c0).** Post-merge checks:
+- typecheck clean;
+- vitest 1226 passed / 3 skipped;
+- checks 1/3/7 at 82.4/99.7/100;
+- leakage 0 hits;
+- tour:hash unchanged;
+- bake inputs 91 of 91.
+
+Branch checks:
+- who-check 0 faults in 8 views;
+- face registration worst 3.49 mm;
+- hands at the r37 counts;
+- D171: within ±0.15 ms of main (the hair rebuild changed triangles by under 0.2 %).
+
+check:ui on the merged main runs at the next GPU window; the r38 branch passed 13/13 earlier.
+
+**Known and accepted.**
+- check_workers fails at 77.8 per frame against a budget of 32. Main also failed, at 64–68 per frame, from the old garment pairs.
+- The far mesh is about 1.64k triangles, over its 1.5k guide.
+
+**Crowd r39** (after the re-bake, so it does not compete for the GPU). Faults, ranked by the two critics:
+1. **Cap shapes.** No swollen or pointed caps; flat caps from behind must not read as oversized discs. Check the cap meshes and scale against the census and S001.
+2. **Shirts reading as skin** under braces, and pale sleeves. This is shading and fold detail, not a lighter or darker tone.
+3. **Bare-head hair.** Shape option (a) from the r38 report: a higher back-and-sides cut showing stubble-toned scalp, with the painted margin reworked. The tone fade (b) stays excluded.
+4. **Garment edges:** jagged vest bands, the U yoke band, and the loose brace and flap.
+5. **Faces as hard-lit masks, and claw-like hands.** Diagnose first; it may be lighting on skin, not geometry.
+
+Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes from the census, not from the matched photos (D217).

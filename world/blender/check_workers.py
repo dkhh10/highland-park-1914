@@ -69,7 +69,10 @@ PEN_BUDGET = 32.0
 # the measure by body; the measure itself is unchanged)
 PEN_CELLS = {}
 # crowd r13: layer pairs added to the measure (braces over the long shirt, the long apron over the braces)
-NEW_PAIRS = (("braces", "shirt_long"), ("apron_long", "braces"))
+NEW_PAIRS = (("braces", "shirt_long"), ("apron_long", "braces"),
+             # crowd r38: the belt and the long apron over the jacket
+             ("belt", "trousers"), ("belt", "shirt_long"), ("belt", "shirt_rolled"), ("apron_long", "belt"),
+             ("apron_long_coat", "jacket"), ("apron_long_coat", "trousers"))
 # crowd r15 (Part B): the same measure on visible surfaces only: an inner surface's triangles that the outer
 # piece hides (char_cover.py COVER masks, AND over the triangle, the runtime's rule in world/src/coverMask.ts)
 # are left out of the surface a vertex is tested against. Thresholds, pairs and frames unchanged.
@@ -389,7 +392,7 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
             return fs[((c.astype(np.int64) >> cr.PC[piece]) & 1) == 0]
         test = {}
         for name in (skin_pieces or ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket",
-                                     "apron_long", "apron_half", "braces")):
+                                     "apron_long", "apron_half", "braces", "belt", "apron_long_coat")):
             test[name] = np.where((P_ == cr.PC[name]) & ~skin_v)[0]
         garm_f = {n: F[(P_[F] == cr.PC[n]).all(axis=1) & ~skin_v[F].any(axis=1)] for n in test}
         # 2026-12-10 (crowd pass 7): an outer garment without sleeves (waistcoat, apron, braces,
@@ -402,7 +405,7 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         for k in range(arr["J"].shape[1]):
             a_arm += np.where(np.isin(arr["J"][:, k], arm_ids), arr["W"][:, k], 0.0)
         garm_f_body = {n: f[(a_arm[f] < 0.5).all(axis=1)] for n, f in garm_f.items()}
-        SLEEVELESS = ("waistcoat", "apron_long", "apron_half", "braces", "overalls")
+        SLEEVELESS = ("waistcoat", "apron_long", "apron_half", "braces", "overalls", "belt", "apron_long_coat")
         if os.environ.get("PEN_LAYER_SLEEVES") == "1":
             SLEEVELESS = ()
         LAYERS = [("waistcoat", "shirt_long"), ("waistcoat", "shirt_rolled"), ("apron_long", "shirt_long"),
