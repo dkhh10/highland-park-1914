@@ -203,8 +203,9 @@ Crops (main left, branch right): `crops/R111_B_vise_fix1.jpg`, `crops/R112_B_vis
 
 **My reading (builder; the blind critic decides).**
 - **Vises (R111, R112): not fixed by this pass.** The jaw faces still print as fine salt-and-pepper
-  speckle, and main shows the same speckle. So the speckle comes from the castIron recipe itself
-  (normalStrength 2.5 and its dark-fleck term at print scale), not from the scan; the scan's own share is
+  speckle, and main shows the same speckle. So the speckle predates the scan. My unverified guess is the castIron
+  recipe itself (normalStrength 2.5, fine dark flecks at print scale); I did not confirm which slot the
+  vise mesh binds to; the scan's own share is
   now a soft mottle. Removing the scan (the fallback in `fix1`) would not remove it. Next step, not done:
   lower the recipe's fine-scale normal and fleck contrast for cast_iron (re-generate, CPU only).
 - **Floor (R111): the block-shaped patches are gone; pale streaks remain.** The scuffs now run as pale
