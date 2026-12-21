@@ -10,14 +10,37 @@
   "height": 1074,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "8472c385efd3eb5765a98363443548e05b6be9dd",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "9e48ac3f1fc627d57c5279ff13e6d102d7b0a695",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/crowd/r38/branch/R001_A.png",
+    "renders/dev/crowd/r38/branch/R002_B.png",
+    "renders/dev/crowd/r38/branch/R003_B.png",
+    "renders/dev/crowd/r38/branch/R004_B.png",
+    "renders/dev/crowd/r38/branch/R108_A.png",
+    "renders/dev/crowd/r38/branch/R110_B.png",
+    "renders/dev/crowd/r38/branch/R111_B.png",
+    "renders/dev/crowd/r38/branch/raw/R001_A.log",
+    "renders/dev/crowd/r38/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R002_B.log",
+    "renders/dev/crowd/r38/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R003_B.log",
+    "renders/dev/crowd/r38/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R004_B.log",
+    "renders/dev/crowd/r38/branch/raw/R004_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R108_A.log",
+    "renders/dev/crowd/r38/branch/raw/R108_A_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R110_B.log",
+    "renders/dev/crowd/r38/branch/raw/R110_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R111_B.log",
+    "renders/dev/crowd/r38/branch/raw/R111_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R112_B.log"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
     "drawCalls": 534,
-    "triangles": 1659694,
+    "triangles": 1705054,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -58,8 +81,8 @@
   "lighting": {
     "exposure": 70.76037148890904,
     "key": {
-      "colour": 0.0024530795560342117,
-      "ortho": 0.00009768960444489494,
+      "colour": 0.002584472197194291,
+      "ortho": 0.00009766848961589858,
       "readbacks": 29,
       "samples": 704,
       "incident": 0.010471125680864609
@@ -69,14 +92,14 @@
       "exposure": 70.76037148890904,
       "fitHi": 1.7191633683530807,
       "fitLp": 1.7185702709412987,
-      "shadowLum": 0.00009768960444489494,
+      "shadowLum": 0.00009766848961589858,
       "lumLo": 0.00001934625834110193,
-      "lumHi": 0.054288238286972046,
+      "lumHi": 0.05432399362325668,
       "flashE": 0.07991573047843549,
       "target": {
         "exposure": 70.76037148890904,
         "dLo": 0.000593097411781959,
-        "dHi": 1.5525185168239568
+        "dHi": 1.552566836640091
       },
       "reproSigma_w": 0.00075
     },
@@ -121,7 +144,7 @@
       "blocked": false,
       "candidates": 38,
       "triangles": 688,
-      "ms": 1.3
+      "ms": 1.4
     },
     "bake": {
       "status": "verified",
@@ -311,9 +334,9 @@
     "nearestFarInViewM": 12.79,
     "farInViewWithinNearM": 0,
     "nearTriangles": {
-      "min": 4815,
-      "mean": 5388,
-      "max": 6294
+      "min": 5708,
+      "mean": 6204,
+      "max": 7059
     },
     "near": 14,
     "far": 104,
@@ -372,28 +395,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 206,
-        "bytes": 4442970
+        "ms": 216,
+        "bytes": 4459374
       },
       {
         "body": "b2",
-        "ms": 102,
-        "bytes": 4350169
+        "ms": 112,
+        "bytes": 4366245
       },
       {
         "body": "b5",
-        "ms": 129,
-        "bytes": 4484433
+        "ms": 133,
+        "bytes": 4501877
       },
       {
         "body": "b3",
         "ms": 115,
-        "bytes": 4477350
+        "bytes": 4495110
       },
       {
         "body": "b4",
-        "ms": 106,
-        "bytes": 4397386
+        "ms": 146,
+        "bytes": 4414918
       }
     ],
     "carryDrawn": {},
@@ -405,9 +428,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 996242,
+    "triangles": 1018742,
     "drawCalls": 340,
-    "castersTriangles": 335304
+    "castersTriangles": 346734
   },
   "materials": {
     "bound": {
@@ -437,8 +460,8 @@
       "mat.cast_iron": "mat.mach.cast_iron",
       "mat.steel_machined": "mat.mach.machined_steel",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
-      "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
+      "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.parts_bulk": "mat.mach.machined_steel",
@@ -458,7 +481,7 @@
       "apron #c9c6bc (linear lum 0.564)"
     ]
   },
-  "pngSha256": "84de9190ee72686666f891e3efc40fc55900f89da5fbc021dab4fcf11a918326",
+  "pngSha256": "132f789420b32bf0336fc67f1ed589087409d23ffb3169f3f771bd461972ba63",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

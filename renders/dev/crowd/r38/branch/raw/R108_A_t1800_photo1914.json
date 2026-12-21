@@ -10,14 +10,28 @@
   "height": 1270,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "8472c385efd3eb5765a98363443548e05b6be9dd",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "9e48ac3f1fc627d57c5279ff13e6d102d7b0a695",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/crowd/r38/branch/R001_A.png",
+    "renders/dev/crowd/r38/branch/R002_B.png",
+    "renders/dev/crowd/r38/branch/R003_B.png",
+    "renders/dev/crowd/r38/branch/R004_B.png",
+    "renders/dev/crowd/r38/branch/raw/R001_A.log",
+    "renders/dev/crowd/r38/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R002_B.log",
+    "renders/dev/crowd/r38/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R003_B.log",
+    "renders/dev/crowd/r38/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R004_B.log",
+    "renders/dev/crowd/r38/branch/raw/R004_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R108_A.log"
+  ],
   "simNowMs": 1800000,
   "stateHash": "64cb68d15d545507",
   "renderer": {
     "drawCalls": 541,
-    "triangles": 1541063,
+    "triangles": 1611894,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -58,8 +72,8 @@
   "lighting": {
     "exposure": 71.09032542030772,
     "key": {
-      "colour": 0.0009346732313195341,
-      "ortho": 0.00015431556676048785,
+      "colour": 0.0009412261870227228,
+      "ortho": 0.00015248122508637607,
       "readbacks": 29,
       "samples": 704,
       "incident": 0.01035578021316739
@@ -67,15 +81,15 @@
     "photo": {
       "rule": "flash",
       "exposure": 71.09032542030772,
-      "fitHi": 1.7188611706923764,
-      "fitLp": 1.7165556198699368,
-      "shadowLum": 0.00015431556676048785,
-      "lumLo": 0.000036068850022275,
+      "fitHi": 1.718749493609413,
+      "fitLp": 1.7158111059835146,
+      "shadowLum": 0.00015248122508637607,
+      "lumLo": 0.00004036718382849358,
       "lumHi": 0.14979538321495056,
       "flashE": 0.0795448148960963,
       "target": {
         "exposure": 71.09032542030772,
-        "dLo": 0.0023055508224395973,
+        "dLo": 0.00293838762589829,
         "dHi": 1.5910845764250432
       },
       "reproSigma_w": 0.00075
@@ -121,7 +135,7 @@
       "blocked": false,
       "candidates": 1,
       "triangles": 464,
-      "ms": 0.7
+      "ms": 0.6
     },
     "bake": {
       "status": "verified",
@@ -316,9 +330,9 @@
     "nearestFarInViewM": 9.63,
     "farInViewWithinNearM": 8,
     "nearTriangles": {
-      "min": 4795,
-      "mean": 5427,
-      "max": 6292
+      "min": 5618,
+      "mean": 6234,
+      "max": 7135
     },
     "near": 24,
     "far": 120,
@@ -387,27 +401,27 @@
       {
         "body": "b1",
         "ms": 204,
-        "bytes": 4442970
+        "bytes": 4459374
       },
       {
         "body": "b2",
-        "ms": 84,
-        "bytes": 4350169
+        "ms": 99,
+        "bytes": 4366245
       },
       {
         "body": "b5",
-        "ms": 133,
-        "bytes": 4484433
+        "ms": 132,
+        "bytes": 4501877
       },
       {
         "body": "b3",
-        "ms": 115,
-        "bytes": 4477350
+        "ms": 118,
+        "bytes": 4495110
       },
       {
         "body": "b4",
-        "ms": 122,
-        "bytes": 4397386
+        "ms": 136,
+        "bytes": 4414918
       }
     ],
     "carryDrawn": {
@@ -421,9 +435,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 1005185,
+    "triangles": 1037280,
     "drawCalls": 348,
-    "castersTriangles": 269663
+    "castersTriangles": 289031
   },
   "materials": {
     "bound": {
@@ -438,9 +452,9 @@
       "mat.env.steel_roof_light": "mat.env.steel_roof_light",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
-      "mat.env.paint_white": "mat.env.paint_white",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
@@ -449,18 +463,18 @@
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
       "mat.steel_rolled": "mat.mach.sheet_steel",
-      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.parts_heap_steel": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.cloth_rag": "mat.env.canvas",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.wood_raw": "mat.mach.oiled_wood",
-      "mat.cast_iron_painted": "mat.mach.painted_pipe",
       "mat.steel_machined": "mat.mach.machined_steel",
       "mat.cast_iron": "mat.mach.cast_iron",
+      "mat.cast_iron_painted": "mat.mach.painted_pipe",
       "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
       "mat.mach.brass": "mat.mach.brass",
@@ -474,7 +488,7 @@
       "apron #c9c6bc (linear lum 0.564)"
     ]
   },
-  "pngSha256": "2b9c51ea155f2a857683032f4aea2f81941527f21617888e12823349f2a65131",
+  "pngSha256": "52467fa1b9abe204ca932b7266d361efc755e304801e98fb7bcbdd36a1f1730e",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

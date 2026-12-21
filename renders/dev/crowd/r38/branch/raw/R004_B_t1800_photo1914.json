@@ -10,14 +10,25 @@
   "height": 845,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 159.0.8154.110",
-  "commit": "8472c385efd3eb5765a98363443548e05b6be9dd",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "9e48ac3f1fc627d57c5279ff13e6d102d7b0a695",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/crowd/r38/branch/R001_A.png",
+    "renders/dev/crowd/r38/branch/R002_B.png",
+    "renders/dev/crowd/r38/branch/R003_B.png",
+    "renders/dev/crowd/r38/branch/raw/R001_A.log",
+    "renders/dev/crowd/r38/branch/raw/R001_A_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R002_B.log",
+    "renders/dev/crowd/r38/branch/raw/R002_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R003_B.log",
+    "renders/dev/crowd/r38/branch/raw/R003_B_t1800_photo1914.json",
+    "renders/dev/crowd/r38/branch/raw/R004_B.log"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
     "drawCalls": 472,
-    "triangles": 1272819,
+    "triangles": 1299122,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -58,25 +69,25 @@
   "lighting": {
     "exposure": 285.7543856209671,
     "key": {
-      "colour": 0.00041124695952672174,
+      "colour": 0.0004153134784330839,
       "ortho": 0.00006299115921137854,
-      "readbacks": 28,
+      "readbacks": 29,
       "samples": 704,
       "incident": 0.008334674181917082
     },
     "photo": {
       "rule": "shadow",
       "exposure": 285.7543856209671,
-      "fitHi": 1.4472556491580513,
-      "fitLp": 1.4163865611035826,
+      "fitHi": 1.4528726702452386,
+      "fitLp": 1.4220035821907702,
       "shadowLum": 0.00006299115921137854,
       "lumLo": 0.00003089852907578461,
-      "lumHi": 0.0024355323985219,
+      "lumHi": 0.0024758640211075544,
       "flashE": 0,
       "target": {
         "exposure": 285.7543856209671,
         "dLo": 0.030869088054468665,
-        "dHi": 1.2347976649925139
+        "dHi": 1.2395721329166232
       },
       "reproSigma_w": 0.00075
     },
@@ -275,9 +286,9 @@
     "nearestFarInViewM": 12.44,
     "farInViewWithinNearM": 0,
     "nearTriangles": {
-      "min": 4908,
-      "mean": 5416,
-      "max": 5903
+      "min": 5751,
+      "mean": 6232,
+      "max": 6746
     },
     "near": 9,
     "far": 109,
@@ -336,28 +347,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 189,
-        "bytes": 4442970
+        "ms": 205,
+        "bytes": 4459374
       },
       {
         "body": "b2",
-        "ms": 110,
-        "bytes": 4350169
+        "ms": 100,
+        "bytes": 4366245
       },
       {
         "body": "b5",
-        "ms": 118,
-        "bytes": 4484433
+        "ms": 134,
+        "bytes": 4501877
       },
       {
         "body": "b3",
-        "ms": 101,
-        "bytes": 4477350
+        "ms": 103,
+        "bytes": 4495110
       },
       {
         "body": "b4",
-        "ms": 102,
-        "bytes": 4397386
+        "ms": 112,
+        "bytes": 4414918
       }
     ],
     "carryDrawn": {},
@@ -369,9 +380,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 974127,
+    "triangles": 993084,
     "drawCalls": 388,
-    "castersTriangles": 302356
+    "castersTriangles": 309702
   },
   "materials": {
     "bound": {
@@ -422,7 +433,7 @@
       "apron #c9c6bc (linear lum 0.564)"
     ]
   },
-  "pngSha256": "beea7f7d5d66012e638ce838c9a008fd70bae43e25756a864f47f03afb3f1e93",
+  "pngSha256": "de4cce1d7f23b05e21dd1e67100943b939aea8306580b6e6a59e5ec5fd326711",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

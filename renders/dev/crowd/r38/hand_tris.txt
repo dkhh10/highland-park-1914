@@ -1,0 +1,10 @@
+b1.glb | b1_lod0: 572 hand triangles of 13396; b1_lod1: 54 hand triangles of 4540; b1_lod2: 66 hand triangles of 1484
+b2.glb | b2_lod0: 552 hand triangles of 13390; b2_lod1: 58 hand triangles of 4533; b2_lod2: 68 hand triangles of 1462
+b3.glb | b3_lod0: 594 hand triangles of 13388; b3_lod1: 60 hand triangles of 4547; b3_lod2: 74 hand triangles of 1467
+b4.glb | b4_lod0: 562 hand triangles of 13355; b4_lod1: 60 hand triangles of 4532; b4_lod2: 71 hand triangles of 1461
+b5.glb | b5_lod0: 572 hand triangles of 13382; b5_lod1: 58 hand triangles of 4524; b5_lod2: 76 hand triangles of 1468
+b1.glb | b1_lod0: 568 hand triangles of 15168; b1_lod1: 54 hand triangles of 5287; b1_lod2: 66 hand triangles of 1654
+b2.glb | b2_lod0: 548 hand triangles of 15158; b2_lod1: 58 hand triangles of 5272; b2_lod2: 68 hand triangles of 1632
+b3.glb | b3_lod0: 586 hand triangles of 15159; b3_lod1: 60 hand triangles of 5289; b3_lod2: 74 hand triangles of 1634
+b4.glb | b4_lod0: 574 hand triangles of 15105; b4_lod1: 60 hand triangles of 5260; b4_lod2: 71 hand triangles of 1631
+b5.glb | b5_lod0: 572 hand triangles of 15152; b5_lod1: 58 hand triangles of 5265; b5_lod2: 76 hand triangles of 1635
