@@ -33,7 +33,7 @@ import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
 import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
-import { departmentOf, postureVariant } from "./crowdPosture";
+import { departmentOf, postureVariant, type PostureClass } from "./crowdPosture";
 import { CAP_SHAPE, capShape, capSlumpCode, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, SKIN_LOOK_REGIONS, SKIN_VARY, skinVary, type VariantTables, type WorkerLook } from "./workerVariant";
 import { capFrames, CROWN_RAMP, PEAK_RAMP, type CapFrame } from "./capFrame";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
@@ -197,7 +197,8 @@ export interface CrowdWorker {
    * one looping idle-safe clip on the decorative clock with a phase offset. Near the camera he
    * takes a near rig under the same distance rule as the simulated men (D021); never a proxy.
    */
-  fixed?: { clip: string; phaseS: number; body: string };
+  /** posture: his class in the current state (background.ts, crowdPosture.ts backgroundPostureClasses); absent = his own draw. */
+  fixed?: { clip: string; phaseS: number; body: string; posture?: PostureClass };
   /**
    * Posture variant (D015 depth stagger, world/layout/crowd_stagger.json): pattern[i mod 4] of his
    * station index on the line; absent = the hash rule of char.worker.anim.json `clipVariants`.
@@ -1797,7 +1798,8 @@ export class Crowd {
         // crowd r34 follow-up (D196 ruling 2): the variant of his posture class (department shares, crowdPosture.ts);
         // crowd r35: the upright class plays the upright variant v5 where his clip has it
         // crowd r36 (D204 ruling 4): the played clip first, then the variant from that clip's own posture row
-        const pr = resolvePosturePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, (c) => postureVariant(x.w.id, body.id, c, departmentOf(x.w.id), true) ?? hashVariant(x.w.id), true);
+        // crowd r37 (D205): his class is the layer's quota class for the state (fixed.posture)
+        const pr = resolvePosturePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, (c) => postureVariant(x.w.id, body.id, c, departmentOf(x.w.id), true, undefined, x.fixed?.posture) ?? hashVariant(x.w.id), true);
         if (pr.clip !== choice.clip) {
           if (pr.substitutedFrom) st.substituted[`${pr.substitutedFrom}>${pr.clip}`] = (st.substituted[`${pr.substitutedFrom}>${pr.clip}`] ?? 0) + 1;
           choice = fixedClip({ clip: pr.clip, phaseS: x.fixed.phaseS }, mode, wallS);

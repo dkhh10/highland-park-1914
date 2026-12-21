@@ -2070,3 +2070,62 @@ Running: light pass 42, frontend far-crowd shader. Started: crowd r34
 pulleys). For Dennis: reboot when convenient; scorer proposals D188
 (a)/(b) and D194 (`--skip-perf`); R108 fixed-point re-pick; phone run;
 downloads D1–D7 (check 4 needs 20 reference photos, has 8); "push".
+
+## GPU queue while build/d171/LOCK holds (2026-12-20, 22:10)
+
+The machine overloaded at 21:00 (load 84, 12 GB swap). The lead serialises
+all GPU, Blender and browser work, one job at a time, in this order:
+
+1. **ceiling-pt:** done (branch `ceiling-pt`, 63d4f8de, not merged). All
+   8 views were rendered in Cycles, GPU only with 4 threads, at 646–1759 s
+   per view. Four views peaked 0.04–1.06 GB over the 6 GB cap (R002 7.06 GB).
+   The peak builds up inside one Blender process. Pairs are in that
+   worktree under `renders/dev/ceiling/pairs/`. R110 (lower left, about
+   13 %) and R112 (left edge, about 4 %) are not clean comparisons: the
+   static scene differs there. Note: `light_pass.setup_cycles` turns on the
+   CPU device as well as the GPU, so a caller gets about 600 % CPU unless it
+   overrides this. An independent critic is now scoring the plates blind
+   (X/Y; the key is in the lead's scratchpad) into `docs/qa/ceiling_test.md`.
+   That score decides renderer vs assets (D208).
+2. **crowd-r37 (holds the LOCK since 00:33):** the worker build (about 36 min, 1 Blender), its checks,
+   plates and who-check. The posture quota fix is runtime-only. The
+   strap, collar and cuff fixes are coded but not built.
+3. **mat-scanned:** branch plates, pairs, check:ui, and the screen share
+   for W04/06/08.
+4. **sim-slice3:** check:ui, then merge (D213, D214).
+5. **fe-pathtrace:** dropped by D215 (branch kept, unmerged). Worktree
+   removed.
+6. **Night re-bake:** `env-beltdrops` (D212), plus any branch that needs
+   a bake.
+
+Agents waiting in this queue are paused, not stopped; each resumes by
+message.
+
+**After D215 (00:50, 21 Dec).** Ceiling test unblinded: PT 1.96, RT 1.99. The assets
+are the ceiling. `ceiling-pt` is merged (767ae365) and its worktree removed. Two new
+code-only agents run under the LOCK; neither may use the GPU until the lead names it:
+- `mach-clutter` (machinery-builder): bench and bin density, breaking the regular grids,
+  and the R110/R112 static-scene parity bug.
+- `light-print48` (lighting-materials): halation, tone curve, lens fall-off, optional
+  hand motion blur, and making `setup_cycles` GPU-only by default.
+Both join the GPU queue after sim-slice3. light-print48's code is done
+(c9ec754a, D216 accepts the percentile move). It is waiting for the lock: plates,
+pairs, check:ui and the D171 probe, then the blind X/Y comparison.
+mach-clutter's code is done (aacec5a5, rebased on 7884985c):
+- 332 seeded props in the south-east block, reusing existing meshes, in a separate
+  instanced layer loaded late; no bake needed (91/91).
+- The R110/R112 mismatch is found and fixed: the background layer is drawn from LOD1
+  up, and `prop.bg.sort_shelves` LOD1 fills its shelves with solid blocks. Some assets
+  now use LOD0 (`BG_LOD0_ASSETS`). This touches `world.ts` in its own commit.
+- Side finding worth a later pass: no background asset's LOD0 is ever drawn at
+  runtime, so near views show LOD1. That may be a cheap fidelity gain.
+- It needs: plates and pairs, the D171 probe, check:ui, then the blind X/Y comparison.
+- Grid-breaking that needs a bake (line-lamp pitch offsets, tote stacks exactly
+  3 high) is held for the combined night re-bake. The lead checks first whether the
+  10 ft lamp pitch is sourced.
+- Not yet covered: the chassis rooms.
+- D217 r6 re-sourcing done (4bb12fc0). Every kind and density now comes from
+  unmatched S001 plates and text. Coats, bench-top cans, floor rod heaps and
+  4-high tote stacks are removed. 287 props at seed 1914. The next crowd round (costume, headwear,
+dirt, faces; D215 item 1) starts after crowd-r37 merges. Far-field darkness (item 3)
+waits for the night re-bake window.

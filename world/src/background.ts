@@ -9,6 +9,7 @@
 // hashes match background.assets (Lighting.verifyBackground); the rest (totes, hand trucks,
 // the platform truck: no UV2) and every placement of a rejected bake take the probes.
 
+import { backgroundPostureClasses, type PostureClass } from "./crowdPosture";
 import * as THREE from "three/webgpu";
 // D171 second part B: the layout file without the late assets' placements (bundled); those are fetched in loadLate().
 import backgroundRaw, { lateUrl } from "virtual:hp-background-layout";
@@ -204,7 +205,7 @@ export interface BackgroundResult {
   /** lowOff: not drawn on the low tier whatever its size (BG_LOW_TIER_OFF). */
   sets: { tag: BgState; set: CulledInstances; lowOff?: boolean }[];
   /** Men with their world placement (feet) and crowd yaw (the asset faces +Z; rotZ 0 faces plant -Y = world +Z). */
-  men: (BgMan & { pos: [number, number, number]; yaw: number; phaseS: number })[];
+  men: (BgMan & { pos: [number, number, number]; yaw: number; phaseS: number; posture: { A?: PostureClass; B?: PostureClass } })[];
   instances: Record<BgState, number>;
   /** Shows the A or B items; AB stays. */
   setState(state: "A" | "B"): void;
@@ -332,6 +333,9 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
     }
   };
   addSets(BACKGROUND.placements);
+  // crowd r37 (D205): posture classes by quota per state and department (crowdPosture.ts backgroundPostureClasses)
+  const postureA = backgroundPostureClasses(BACKGROUND.men, "A");
+  const postureB = backgroundPostureClasses(BACKGROUND.men, "B");
   const men = BACKGROUND.men.map((x) => {
     // crowd r07 (QA round 07: bench men evenly spaced, all square to the bench): a seeded shift
     // along the row (perpendicular to his facing; bench rows +-BG_ROW_JITTER_M, other groups
@@ -342,7 +346,7 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
     const ft = 0.3048;
     const w = plantToWorld({ X: x.at.X + (Math.cos(rz) * j.along) / ft, Y: x.at.Y + (Math.sin(rz) * j.along) / ft, Z: 0 });
     const clip = x.clip;
-    return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: rz + j.yaw, phaseS: hash01(x.id) * 60 + (clip.length % 7) };
+    return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: rz + j.yaw, phaseS: hash01(x.id) * 60 + (clip.length % 7), posture: { A: postureA.get(x.id), B: postureB.get(x.id) } };
   });
   let st = initial.state;
   let vis = initial.visible;

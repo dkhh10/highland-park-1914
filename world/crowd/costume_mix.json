@@ -1,0 +1,70 @@
+{
+  "schema": "costume-mix/0.1",
+  "status": "target table for the crowd builder; read by no code yet. Shares are of the men of a crowd (or of a department), realised over many ids, not per man.",
+  "derivation": "docs/research/costume_census.md (historian, branch hist-costume, 2026-12-21)",
+  "src": "S379 (this census, by eye on non-scored photographs: S001 pages, S303 cph.3a21293, S304 Ford print 917), read together with the earlier non-scored counts already in docs/sources.md (S001 additions: crowd r34 garment count; historian headwear count of 2026-12-19). The 8 matched check-4 plates (R001-R004, R108, R110-R112) were not opened and are not counted.",
+  "vocabulary": "headwear and outfit ids as in assets/char/char.worker.variants.json (world/blender/char_style.py). Ids marked new_* have no piece or palette in the crowd system yet.",
+  "printTone": "light / mid / dark = how a garment prints on the period plate (orthochromatic: blue prints light, red, brown, tan and yellow print dark). They are targets for the printed result, not albedo colours.",
+  "confidence": "low-medium overall; every department split low (n per class under 90 men); every share marked estimate is reasoned, not counted",
+  "stateA": {
+    "rule": "State A (September 1913) uses the State B shares. estimate: no non-scored photograph of September 1913 with men exists in the local material (S379 section 6; D203 ruling 2). Season changes below are estimates.",
+    "seasonEstimate": { "cap_knit": 0.0, "new_hat_boater": 0.01, "note": "September in Detroit is warm: knitted caps (seen only on a winter plate, S303 Ford print 197) dropped; straw boaters allowed at about one man in a hundred (2 boaters in the 2 non-scored headwear counts, both 1914 summer-or-later). estimate" }
+  },
+  "headwear": {
+    "_note": "share of men whose head is readable. cap_flat / cap_flat_low / cap_flat_back split the flat caps by how they sit (85 / 15 / 0 % of 71 readable caps, S001 addition headwear count). new_hat_soft_felt = soft felt hat with a brim all round and a soft or crushed crown; the current hat_bowler (9 %) stands in for it but the evidence gives bowlers about 1 %.",
+    "all": { "cap_flat": 0.44, "cap_flat_low": 0.08, "cap_flat_back": 0.0, "none": 0.37, "new_hat_soft_felt": 0.09, "cap_knit": 0.01, "hat_bowler": 0.01, "src": "S379 (195 heads) and S001 addition headwear count (140 heads), same photograph pool read twice; mean of the two readers" },
+    "bench_sub": { "cap_flat": 0.38, "cap_flat_low": 0.07, "cap_flat_back": 0.0, "none": 0.42, "new_hat_soft_felt": 0.11, "cap_knit": 0.01, "hat_bowler": 0.01, "src": "S379 (78 heads) and S001 addition headwear count (67 heads); applies to the magneto line, which has no non-scored photograph" },
+    "machine": { "cap_flat": 0.51, "cap_flat_low": 0.09, "cap_flat_back": 0.0, "none": 0.36, "new_hat_soft_felt": 0.03, "cap_knit": 0.0, "hat_bowler": 0.01, "src": "S379 (68 heads) and S001 addition headwear count (46 heads)" },
+    "chassis": { "cap_flat": 0.46, "cap_flat_low": 0.08, "cap_flat_back": 0.0, "none": 0.31, "new_hat_soft_felt": 0.12, "cap_knit": 0.01, "hat_bowler": 0.02, "src": "S379 (49 heads) and S001 addition headwear count (27 heads); the one bowler is a foreman (S304)" }
+  },
+  "upperGarment": {
+    "_note": "outermost garment of the upper body, share of men with a legible torso. shirt = shirt sleeves with no waistcoat or coat; overalls = bib overalls or overall suit; new_sweater = knitted jersey or sweater; new_light_coat = pale chore coat or duster.",
+    "all": { "shirt": 0.51, "jacket": 0.31, "waistcoat": 0.10, "overalls": 0.05, "new_sweater": 0.01, "new_light_coat": 0.02, "src": "S379 (208 torsos: shirt 0.44, jacket 0.35, waistcoat 0.12, overalls 0.04, sweater 0.02, light coat 0.03) and S001 addition crowd r34 count (144 torsos: 0.56 / 0.28 / 0.08 / 0.06 / - / 0.01); mean of the two readers" },
+    "bench_sub": { "shirt": 0.45, "jacket": 0.35, "waistcoat": 0.09, "overalls": 0.02, "new_sweater": 0.05, "new_light_coat": 0.04, "src": "S379 only (82 torsos); low" },
+    "machine": { "shirt": 0.39, "jacket": 0.42, "waistcoat": 0.14, "overalls": 0.01, "new_sweater": 0.0, "new_light_coat": 0.04, "src": "S379 only (69 torsos); low" },
+    "chassis": { "shirt": 0.48, "jacket": 0.25, "waistcoat": 0.14, "overalls": 0.11, "new_sweater": 0.02, "new_light_coat": 0.0, "src": "S379 only (57 torsos); low" }
+  },
+  "shirtTone": {
+    "_note": "printed tone of the shirt of shirt-sleeved men (and of the sleeves under a waistcoat). new_check = small-check pattern shirt; stripe shirts: none seen in 97 non-scored shirts (S379) nor in the r34 count, so the current stripe outfits (0.04) have no support beyond an estimate.",
+    "all": { "light": 0.60, "nearWhite": 0.07, "mid": 0.11, "dark": 0.20, "new_check": 0.02, "stripe": 0.0, "src": "S379 (97 shirts: light 0.64 incl. near-white, mid 0.14, dark 0.20, check 0.02) and S001 addition crowd r34 (81 shirts: near-white 0.07, light 0.63, mid 0.07, dark 0.22)" }
+  },
+  "torsoPrintTone": {
+    "_note": "printed tone of the outermost upper garment over all men (waistcoat over a light shirt counted dark; a bib apron not counted). The current crowd realises light 0.53, mid 0.00, dark 0.47 (20,000 ids, State B, plate tone > 0.25 = light; S379 section 5).",
+    "all": { "light": 0.38, "mid": 0.08, "dark": 0.54, "src": "S379 (208: light 0.34, mid 0.08, dark 0.58) and S001 addition crowd r34 (144: light 0.42 with waistcoats dark)" }
+  },
+  "sleeves": {
+    "all": { "rolled": 0.19, "down": 0.81, "src": "S379 (113 arms: rolled 0.17) and S001 addition headwear-posture count (73: rolled 0.22). The current sleevesDown p = 0.83 already fits." }
+  },
+  "apron": {
+    "_note": "share of men whose apron status is readable. long = bib or waist-tied apron to the knee or below. 9 of the 31 long aprons in S379 are worn OVER a jacket or coat: the crowd system has only a waist apron on jackets.",
+    "all": { "none": 0.68, "long_light": 0.16, "long_mid": 0.04, "long_dark": 0.10, "waist": 0.02, "longOverJacketShareOfLong": 0.29, "src": "S379 (105: none 0.70, long light 0.17, long dark 0.10, long mid 0.01, waist 0.01) and S001 addition crowd r34 (107: apron 0.35: long light 0.14, long mid 0.07, long dark 0.10, waist 0.03); longOverJacket S379 only" },
+    "bench_sub": { "none": 0.68, "long_light": 0.10, "long_mid": 0.02, "long_dark": 0.18, "waist": 0.02, "src": "S379 (40); dark long aprons cluster on the motor line's hot and oily operations (S001 p.124 leaf 147)" },
+    "machine": { "none": 0.62, "long_light": 0.27, "long_mid": 0.0, "long_dark": 0.11, "waist": 0.0, "src": "S379 (37)" },
+    "chassis": { "none": 0.86, "long_light": 0.14, "long_mid": 0.0, "long_dark": 0.0, "waist": 0.0, "src": "S379 (28)" }
+  },
+  "trouserSupport": {
+    "_note": "men whose waist or back is readable, overall wearers left out (their straps belong to the overalls). The crowd system has braces only; new_belt is missing.",
+    "all": { "braces": 0.65, "new_belt": 0.35, "src": "S379 (23 men: braces 15, belt 8); low" }
+  },
+  "lowerBody": {
+    "trousers": { "dark": 0.82, "mid": 0.08, "light": 0.05, "stripe": 0.05, "src": "S379 (63 legs readable); light and stripe are overall legs" },
+    "overallsTone": { "dark": 0.35, "mid": 0.15, "new_pale": 0.25, "new_hickory_stripe": 0.25, "src": "S379 (9 overall wearers: pale 3, hickory stripe 3, dark 1, mid 2); estimate for the split, n = 9" },
+    "shoes": { "dark_laced_boot_or_shoe": 1.0, "src": "S379 (about 7 men with feet visible, all dark leather laced boots or low shoes); matches the current boot piece" }
+  },
+  "grooming": {
+    "moustache": 0.25, "moustacheRange": [0.15, 0.35], "beard": 0.0,
+    "src": "S379 (89 readable faces: moustache 0.21, beard 0); S001 addition (24 faces: 0.38); S302 addition (55 street faces, 1915-17: 0.09). Current 0.30 is inside the range. estimate for the point value",
+    "spectacles": 0.09, "spectaclesSrc": "S379 (8 of 89 readable faces; a lower bound); new piece",
+    "ageByEye": { "under25": 0.43, "25to45": 0.43, "over45": 0.14, "src": "S379 (103 men, by eye from face and hair; low). No text source gives an age distribution (S001 searched)." }
+  },
+  "accessories": {
+    "_note": "items the crowd system lacks. Shares of all 218 men counted unless stated.",
+    "new_badge": { "share": 1.0, "src": "S001 p.44 (leaf 67), page image: 'All Ford employees paid from the time-keeper's office must wear this badge'; German-silver stamping with a safety pin. Where it is worn is not stated; one is seen on the chest of an overall suit (S001 p.126, leaf 149). Small and bright; position estimate" },
+    "new_tie_or_neckerchief": { "share": 0.04, "src": "S379 (ties 6, mostly foremen and posed groups; neckerchiefs 2; scarf 1)" },
+    "new_gloves": { "share": 0.02, "src": "S379 (3 men, brazing and heavy handling)" }
+  },
+  "soiling": {
+    "_note": "not coded per man; noted on 8 men whose cloth surface reads (stained aprons, oily trouser legs, soiled overalls and chore jackets). No near man looks clean-pressed except in two posed group photographs (S001 leaves 212, 284). estimate: wear and soiling on every work garment, strongest on aprons, overall legs and chassis-line men.",
+    "src": "S379"
+  }
+}

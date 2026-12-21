@@ -18,7 +18,14 @@
 // Per kind the sorted lines are hashed (sha_env, sha_dressing, sha_bg); the digest is the SHA-256 of
 // "env <sha_env>\ndressing <sha_dressing>\nbg <sha_bg>\n". Composed because the runtime holds the env and
 // dressing sets in memory but not the background layer's late placements before the first view: it
-// takes sha_bg from the build (ui/build/background_split_plugin.ts, over the whole layout file).
+// takes sha_bg from the build (ui/build/background_split_plugin.ts, over every placement of the layout file, early and
+// late, with the same line rule).
+//
+// Scope (light pass 47, D206 ruling 1): only the fields a bake part reads (the same for all ten parts; evidence in
+// world/blender/layout_digest.py). Background placements: id, asset, state, at.X/Y/Z, rotZ; their simulated, photo,
+// confidence, group and note are not hashed. The background men are not hashed at all: no bake scene holds them; their
+// place reaches only the floor mask, which is its own hashed input (floorMask). So a crowd pass that changes men's
+// clips, bodies or places, or any metadata, leaves the bake verified (world/test/layoutDigest.test.ts).
 
 import { expandEnvInstances, isEnvDrawExcluded, type Instance } from "../instances";
 import { expandDressing, type DressingRules } from "../dressing";

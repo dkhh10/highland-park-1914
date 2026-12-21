@@ -2583,6 +2583,99 @@ like". Downloaded 2026-12-20, 2K (2048 x 2048) JPG, maps: diffuse, OpenGL normal
   (plate seams every 0.33 m: rejected, seams would show through the cell blend) were fetched to choose and
   then deleted; nothing of them ships.
 
+## Added by historian (slice 3 inputs, 2026-12-20; D209)
+
+Report: `docs/research/slice3_inputs.md`; targets: `docs/research/slice3_targets_proposal.md`. Tables:
+`sim/params/motor_A.json`, `motor_B.json`, `transmission_A.json`, `transmission_B.json`. No new source id.
+Rights: all items below are US publications of 1913-1916, public domain; short quotes only; no image added.
+
+- **S001 addition (pp.113-127, leaves 136-150, page images read 2026-12-20).** The motor-assembling
+  operation list, 84 numbered operations plus 19 1/2, each with "Number of Men" and "Time, Sec.", headed
+  "FIRST ASSEMBLING LINE" (ops 1-28) and "SECOND ASSEMBLING LINE" (ops 29-84), practice of about May 1914;
+  photograph captions for ops 10, 14, 15, 17, 19 1/2, 27/28 (slide), 35, 44-47, 48-57, 58, 59, 72, 78, 84.
+  p.116: full-length ways first tried November 1913; motors "moved by hand, now, May 8, 1914"; 472 men,
+  8 hours; October 1913 "separate benches", 1,100 men, 9 hours; p.116 reads "226 minutes" on the image
+  (output; OCR gave "^30"). Good for: State B operations, crews and times; State A method. Confidence:
+  high for the transcription; medium for the interpretation of the columns (C-M3).
+- **S001 addition (pp.102-103, leaves 125-126).** Iron-table pushing where rails do not suit (p.102);
+  "chain-driven on rails" for 4 May 1914 (p.103), conflicting with p.116 (C-M1). Good for: transport
+  mode. Confidence: high (text).
+- **S001 addition (pp.108-109, leaves 131-132).** Piston-and-rod bench: old style one man, six operations;
+  new style 3 men a side plus inspector, operations 1-3 at 10 s each, inspection about 8 s plus 2 s
+  shelving, rejects back to the assemblers, vises 60 in apart. Good for: piston bench feeding motor op 49.
+  Confidence: high.
+- **S001 addition (pp.115, 111, leaves 138, 134).** Transmission-cover assembling split into 23 operations
+  in June 1913 on flat-top metal tables; "At the present time 23 men, each working one of the 23
+  operations for 8 hours"; photograph of two gray-iron flat-top benches of different heights. Good for:
+  transmission-cover crew and method. Confidence: high (text); no operation names or times exist.
+- **S001 addition (pp.131-133, leaves 154-156).** Motor-test blocks: 19 on 1 June 1914; Westinghouse
+  20-hp DC motor, 750 rpm; run until 20 A, "say, from 3 to 5 minutes", elastic; head tester, assistant,
+  one tester per block, helpers; faults on cards, 4-man repair department, retest; Form No. 386;
+  motors to the chassis line in truck loads of 5. Good for: block test and the chassis link. Confidence:
+  high (text), medium for the 3-5 min ("say").
+- **S001 addition (pp.282-286, leaves 305-309).** Conveyors: overhead belt and gravity slides to "the two
+  widely separated lines of motor assemblers"; brake-band belt and chutes "Installed, August, 1914"
+  (before that, hand truck delivery); the transmission and magneto line, chain elevator, two gravity
+  chutes, bell signals, 300-lb spring brake, racks at the motor lines; 98 lb per assembly. Dated by
+  S106 v.48 (Oct 1914-Mar 1915): after State B. Confidence: high (text), low for April 1914.
+- **S001 addition (p.323, leaf 346).** Transmission test machine with three lever brakes (reverse, slow
+  speed, brake), "located in the transmission-assembly line". Undated (published 1915). Confidence: high (text).
+- **S145 addition (American Machinist v.38 no.24, 12 Jun 1913, pp.973-976, "Machining the Ford
+  Cylinders-II", Internet Archive `sim_american-machinist_january-2-june-26-1913_38` leaves 1131-1133;
+  local text layer).** Steam box, water test, motor-assembling benches with parts bins in the centre and
+  assemblers on either side (p.975, Fig. 23), belt-driven crankshaft running-in stands "each stand
+  accommodating two motors" (Fig. 24), final running-in of the power-plant unit by an electric motor
+  "for a specified length of time ... at varying speeds" until the inspector's O.K. (p.976, Fig. 25); no
+  gas or spark before the car is assembled. Good for: State A method and test. Confidence: medium (text
+  layer read, page images not seen).
+- **S145 addition (American Machinist v.39 no.3, 17 Jul 1913, pp.95-98, "Methods Used on the Ford
+  Transmissions", leaves 100-103; local text layer).** "Testing the transmission" (p.98, Fig. 9): bench for
+  the tester, overhead track with gripping tongs, band levers for low speed, reverse and brake; "every
+  transmission is thoroughly tested before it is assembled". Good for: transmission test, State A.
+  Confidence: medium (text layer).
+- **S143 addition (p.442).** "the various parts are delivered to the assemblers in lots sufficient for 50
+  cars each". Used only as a low-confidence option for State A motor delivery. Confidence: low for motors.
+- **S106 addition (HathiTrust full-text search snippets, read 2026-12-20, 3 Firecrawl calls).** v.47 May
+  1914 p.203 (seq 259): "In March, 1914, 500 men were assembling" motors (staffing input; the rest of the
+  sentence is an output, in the targets proposal); the same page also prints chassis time figures,
+  skipped. v.48 (Oct 1914-Mar 1915) p.349 (seq 371) and p.351 (seq 373): the conveyor chapter reprinted
+  in S001 pp.282-286, which dates it after State B; p.346 (seq 368) transmission-cover slide-way
+  (machining, slice 4). Confidence: medium (OCR snippets, page images not seen).
+- **S147 addition (pp.19, 21, local spreads).** Motor Block Test photograph (p.19); "than where one or two
+  men assemble the entire motor"; "The final operation in the motor assembly line is the block test";
+  motors "placed upon a special truck and wheeled to the Final Assembling line"; transmission assembled
+  "on a conveyor track, ending in an automatic elevator" (p.21). Printed 1916: corroboration only.
+  Confidence: low for 1913/14.
+
+## Added by historian (worker costume census, 2026-12-21; D215 ruling 2 item 1)
+
+- **S379 Historian costume census of Ford Highland Park floor workers, 1914 (count, this project, 2026-12-21).**
+  A by-eye count, one row per man, of 218 men in 54 non-scored photographs: S001 page images (52 photographs,
+  150 ppi halftones; leaves listed in `docs/research/costume_census.md` 3.1), S303 Ford print 197 (R018, A/B
+  boundary) and S304 Ford print 917 (R023, spring 1914). Classes: headwear, outermost upper garment and its
+  printed tone, shirt tone, sleeves, apron kind and tone, braces or belt, trouser tone, overalls, shoes, face,
+  spectacles, age by eye, neckwear, gloves, soiling. Departments: benches and sub-lines (88 men), machine shop
+  (71), chassis and body lines (59). Results (all): heads 195 read, flat cap 50 %, bare 39 %, soft felt hat 9 %,
+  knitted cap 1 %, bowler 1 %, boater 1 %; torsos 208 read, shirt 44 %, jacket or coat 35 %, waistcoat 12 %,
+  overalls 4 %, sweater 2 %, light coat 3 %; printed torso tone light 34 %, mid 8 %, dark 58 %; aprons 105 read,
+  long light 17 %, long dark 10 %, long mid 1 %, waist 1 % (9 of 31 long aprons over a jacket); braces 15,
+  belt 8, overall straps 9 (32 read); trousers dark 83 % (63 read); moustache 21 % of 89 faces, no beard;
+  spectacles 8 men. It re-reads the photograph pool of the 2026-12-19 headwear count and the crowd r34
+  garment count (not independent of them); the recommended targets in `world/crowd/costume_mix.json` average
+  the readers. The eight matched check-4 plates (R001-R004, R108, R110-R112) were not opened. Per-man table:
+  `docs/research/costume_census_men.tsv`. State A: no non-scored photograph; State B shares are used as an
+  `estimate`. Rights: the underlying images are public domain (S001, S303, S304, recorded); viewed only.
+  Confidence: low-medium for the pooled classes (reader error about one man in ten on garment class), low for
+  every department split, tone, age and support (small n, 150 ppi halftones).
+- **S001 addition (badge, p.44, leaf 67, page image read 2026-12-21).** "The Ford badge, here shown full size, is a
+  piece of sheet German-silver stamping, with a spring safety pin and catch fixed on its back" and "All Ford
+  employees paid from the time-keeper's office must wear this badge". Where it is worn is not stated; one is seen
+  on the chest of an overall suit in S001 p.126 (leaf 149). Date: 1914 practice. Confidence: high for the rule,
+  low for the position.
+- **S001 addition (clothing text search, 2026-12-21).** OCR of all leaves searched for work-dress words (section 9
+  of the census note). No statement of men's work dress, colour, fabric or a dress rule found. Goggles and
+  leather leggings "supplied by the company" in the foundry (leaf 353, OCR; out of scope).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
@@ -2600,3 +2693,8 @@ like". Downloaded 2026-12-20, 2K (2048 x 2048) JPG, maps: diffuse, OpenGL normal
   more v.47 page images pending. The HathiTrust copy of S001 (`mdp.39015002059551`, see S001):
   fold-outs not yet compared; free, high priority.
 - Not checked at all: Nevins 1954 (S015) text, Sorensen 1956, Britannica, Wikipedia.
+- **S380 Ford Motor Company, "Helpful Hints and Advice to Ford Employes" (1915).** Pamphlet of the Sociological
+  Department on conduct and home life under the profit-sharing plan; The Henry Ford, digital collections
+  artifacts 367411 and 255638 (https://www.thehenryford.org/collections/explore/artifact/367411). Publication
+  1915, likely public domain in the US; THF images reference only. Might state expectations on cleanliness or
+  dress; text not read (one web search, 2026-12-21). Confidence: not stated.

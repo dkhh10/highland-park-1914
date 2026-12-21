@@ -44,4 +44,25 @@ describe("background layout split", () => {
     // the early part alone would differ (the late placements are in it)
     expect(bgLayoutSha({ placements: early.placements })).not.toBe(want);
   });
+  it("light pass 47 (D206 ruling 1): bgLayoutSha holds only the fields the bake reads (no men, no metadata)", () => {
+    const want = bgLayoutSha(layout);
+    const copy = () => JSON.parse(JSON.stringify(layout));
+    // men: clip only, then every field; placements: metadata only
+    const clip = copy();
+    clip.men[0].clip = clip.men[0].clip === "idle.stand" ? "work.generic.h35" : "idle.stand";
+    expect(bgLayoutSha(clip)).toBe(want);
+    const men = copy();
+    for (const m of men.men) Object.assign(m, { clip: "idle.stand", body: "b1", rotZ: m.rotZ + 90, at: { ...m.at, X: m.at.X + 1 }, photo: [], confidence: "high" });
+    for (const p of men.placements) Object.assign(p, { photo: [], confidence: "high", group: "x", note: "edited", simulated: true });
+    expect(bgLayoutSha(men)).toBe(want);
+    // a placement moved, turned, re-tagged or given another asset changes it
+    const edits: ((p: { at: { X: number }; rotZ: number; state: string; asset: string }) => void)[] = [
+      (p) => (p.at.X += 0.01), (p) => (p.rotZ += 1), (p) => (p.state = p.state === "AB" ? "B" : "AB"), (p) => (p.asset = `${p.asset}.x`),
+    ];
+    for (const e of edits) {
+      const c = copy();
+      e(c.placements[3]);
+      expect(bgLayoutSha(c)).not.toBe(want);
+    }
+  });
 });

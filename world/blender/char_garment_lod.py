@@ -648,7 +648,7 @@ def braces(G, base, L, lod):
         path = [_ray(bvh, (x, -1, waist + 0.025 * s), (0, 1, 0)),
                 _ray(bvh, (x * 1.05, -1, 0.70 * H), (0, 1, 0)),
                 _ray(bvh, (x * 1.15, -1, 0.77 * H), (0, 1, 0)),
-                _ray(bvh, (x * 1.20, L["yc"] - 0.01, 2.5), (0, 0, -1)),
+                _ray(bvh, (sg * BRACE_SHOULDER_X * s, L["yc"] - 0.01, 2.5), (0, 0, -1)),
                 _ray(bvh, (x * 1.00, 1, 0.77 * H), (0, -1, 0)),
                 _ray(bvh, (x * 0.45, 1, 0.725 * H), (0, -1, 0)),
                 _ray(bvh, (0.0, 1, 0.695 * H), (0, -1, 0)),
@@ -676,6 +676,10 @@ def braces(G, base, L, lod):
 
 
 BRACE_N = {0: 44, 1: 18, 2: 10}    # centre-line points per strap per LOD
+# |x| where a strap crosses the top of the shoulder, m at H 1.7. Crowd r14: 1.20 x 0.072 = 0.0864, which ran under the
+# soft collar's fall on b1, b3, b4, b5 (1-8 of 90 brace vertices at rest, 4-7 in the main clips posed; the R112 near
+# man's notch beside the brace; diag_strap_collar.py). Crowd r37: 0.100, clear of the fall (estimate, as NECK_STRAP_X).
+BRACE_SHOULDER_X = 0.100
 BRACE_W = 0.034                     # m at H 1.7: strap width (3.4 cm; period braces 1 1/4 to 1 1/2 in, estimate)
 BRACE_OFF = 0.003                   # m at H 1.7: centre line over the shirt
 BRACE_OFF_BIB = 0.0012              # m at H 1.7: front straps under the long apron's bib
@@ -730,6 +734,19 @@ def ribbon(Pn, Nn, width, Wfn, region, piece, layer):
     return part(V, F, Wfn(V), region, piece, layer, N=N)
 
 
+# the long apron's neck strap: where it crosses the shoulders (|x| at the neck joint's depth) and how far under the
+# neck joint it runs at the back, m at H 1.7.
+# Crowd r37 (D205, the R112 near man's "collar notch"): the strap is laid on the dense shirts, which have no collar (the
+# soft collar's stand and fall are built later from the neck opening, garment_lod/rings). At |x| 0.075 its path crossed
+# the fall's footprint on the shoulders: 4-6 of its 36 lod0 vertices lay under the shirt_long fall at rest on every
+# body (strap to collar 5.3-7.4 mm), so from behind the fall bridged over the strap, a dark slot under the collar with
+# the strap rising out of it (world/blender/diag_strap_collar.py). At 0.105 it crosses the shoulders outside the fall:
+# 0 under at rest on every body, 15-19 mm to the soft collar, 23-29 mm to the band collar. Estimate (a bib apron's
+# neck strap lies on the shoulders at the base of the neck; no source gives the distance); the back is unchanged.
+NECK_STRAP_X = 0.105
+NECK_STRAP_BACK = 0.035
+
+
 def apron_straps(gid, G, A, base, L, lod):
     """Neck strap (bib apron) and waist tie with a knot at the back."""
     s, H, waist = L["s"], L["H"], L["waist"]
@@ -748,9 +765,9 @@ def apron_straps(gid, G, A, base, L, lod):
         if l[0] < r[0]:
             l, r = r, l
         nk = L["neck"]
-        path = [l, _ray(bvh, (0.075 * s, nk[1], 2.5), (0, 0, -1)),
-                _ray(bvh, (0.0, 1, nk[2] - 0.035 * s), (0, -1, 0)),
-                _ray(bvh, (-0.075 * s, nk[1], 2.5), (0, 0, -1)), r]
+        path = [l, _ray(bvh, (NECK_STRAP_X * s, nk[1], 2.5), (0, 0, -1)),
+                _ray(bvh, (0.0, 1, nk[2] - NECK_STRAP_BACK * s), (0, -1, 0)),
+                _ray(bvh, (-NECK_STRAP_X * s, nk[1], 2.5), (0, 0, -1)), r]
         # crowd r13: 6.5 mm off the shirt (was 3), over the braces now worn under the long apron (5 mm)
         parts.append(strap(path, bvh, 0.022 * s, 0.0065 * s, 0.002 * s, n, bw, R["apron"], gid, LAYER[gid], lod))
         iw = int(np.argmin(np.abs(grid[:, 0, 2] - (waist + 0.01 * s))))

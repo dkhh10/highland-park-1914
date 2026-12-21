@@ -9020,3 +9020,352 @@ Dennis answered "go ahead" to the three questions of D208.
    untouched. A slice-3 engine supply feeding the chassis line is built as
    a separate scenario, off by default, until Dennis has run the holdout
    judgement.
+
+## D210: light pass 47 merged; D206 ruling 1 rested on a wrong premise (2026-12-20)
+
+Main d3c1b751 = 15d97f9c + `light-pass47` (d6ed41ac).
+
+**D206 ruling 1 withdrawn.** The background part of the layout digest
+never hashed the whole file. It hashes one line per placement from `id`,
+`asset`, `state`, `at` and `rotZ`. Men are not in it: they are in no bake
+scene, and only reach the floor mask, which is hashed separately. My
+ruling read a misleading plugin comment. The agent corrected the comments
+and added tests: a change to men's clips or bodies keeps 91 of 91; a
+placement moved 0.01 ft fails all 10 layout parts.
+
+**Merged:**
+- floorRefl regeneration inside `bake_all.sh`. It runs when the `probes`
+  part is baked or the floorRefl check fails. A skip exits 3 with a loud
+  warning.
+- **Deviation accepted:** `probes@A` and `probes@B` alone do not trigger
+  regeneration. They are not inputs, and the staleness check covers any
+  real change.
+- A gap fixed: a full finalize used to drop the floorRefl record silently.
+  It is now reported as stale.
+- Lossless ship gates for shell, inst and bg (VP8L, "exact"). Skipped
+  tests are down from 6 to 3; the lossy floor and floorLine atlases
+  remain.
+
+**Plates:** 7 of 8 identical; R002 has 5 pixels off by 1 code.
+
+**D171 waived:** no runtime change.
+
+**Queued, not urgent:** moving a man without regenerating the floor mask
+leaves the foot-traffic wear stale, and no check catches it.
+
+This was the last infrastructure-only lighting pass under D208 ruling 2.
+
+Checks on main: tsc 0; vitest 1144 passed, 3 skipped; check 1 82.4,
+3 99.7, 7 100; leakage 0 hits, 2 allowlisted; tour hash 5e1760b2…7e04;
+bake inputs 91/91.
+
+## D211: slice 3 inputs merged; conflicts ruled before any run (2026-12-20)
+
+`hist-slice3` (be5e69cf; `docs/research/slice3_inputs.md`) merged. It adds
+`sim/params/motor_A.json`, `motor_B.json`, `transmission_A.json` and
+`transmission_B.json`.
+- motor B: 91 operations with printed men and seconds (S001
+  pp.118–127).
+- motor A: bench method; operation times carried back from May 1914 as
+  estimates.
+- transmission: operation times are gaps.
+- No chassis table or scorer file changed.
+
+**The lead has not read `slice3_targets_proposal.md`'s values.** Whether
+those targets enter `scorer/targets.json` is Dennis's decision (scorer
+change). Until then, slice 3 has no check 1 rows.
+
+### Rulings, made before any slice-3 run so none can follow a result
+
+- **C-M1, how motors moved.** Baseline: pushed by hand along the line
+  (S001 p.116, 8 May). Chain on rails is a sensitivity run; its speed
+  and spacing are estimates, labelled as such.
+- **C-M2, line arrangement.** Two complete parallel lines. Op 70 is
+  shared between them, as printed.
+- **C-M3, positions per operation.** One work position per operation per
+  line, with the printed crew.
+  - The staffing totals (472 or 500 men in B, 1,100 in A) are **not**
+    inputs to position counts.
+  - The sim reports its own headcount, and the gap to the staffing
+    figures is a finding.
+  - Reason: allocating positions from the staffing total would carry an
+    aggregate into the operation structure.
+- **C-M4, staffing dates.** State A is October 1913. State B uses 500
+  men (March 1914), with 472 (8 May) as the alternative. Both are
+  reported, never fitted.
+- **C-M6, work content.** Pre-registered: the printed work content sums
+  to under half of S001's labour per motor. No input changes for it. If
+  the sim under-predicts labour, that is the finding.
+- **C-M7, State A walking share.** The baseline **includes** the
+  stop-watch walking share of 0.444, as an estimate.
+  - It is the only measured evidence of how 1913 bench work spent its
+    time, and it comes from a bench job in the same department (S001
+    p.106).
+  - A sensitivity run with 0 is reported beside it.
+  - Fixed now, before any result exists.
+- **C-M8, transmission assembly.** In State B it sits where the February
+  1914 plan puts it, next to motor assembly.
+- **C-M10, motor test.** The 19 blocks stand in the BLOCK TEST bay. The
+  yard MOTOR TEST label is unexplained; it is drawn on the plan page as
+  context only.
+- **C-M11.** Each state uses its own test method.
+- **C-M12, C-M13.** Accepted as the historian proposed (old-style piston
+  time a gap; op 19½ as printed, low confidence).
+- **Holdout guard (D209).** `motor.B.link.chassis.batch` duplicates the
+  frozen `chassis.B.motor_delivery.truck_capacity`.
+  - The slice-3 scenario references only the chassis one.
+  - The motor-to-chassis coupling stays a separate scenario, off by
+    default, until Dennis's holdout judgement.
+- **Check 7:** the estimate share rises by about 170 fields (motor A).
+  Reported as measured.
+
+## D212: belt drops over empty floor hidden on a branch; held for one combined re-bake (2026-12-20)
+
+`env-beltdrops` (f55c561c) hides belt drops with no driven machine within
+5 ft of the drop's foot. The radius is the lathe headstock reach, about
+4 ft, plus 1 ft margin. The rule is data-driven, in `plant.json`
+`lineShafting.beltDrops`, so slice 4 machines bring their drops back.
+
+**Counts:**
+
+| Asset | Before | After |
+|---|---|---|
+| 24-in drops | 291 | 15 |
+| small drops | 633 | 109 |
+| countershafts | 198 | 20 |
+| hung drops | 36 | 36 (all over machines) |
+
+Shafts, hangers and pulleys are unchanged.
+
+**Evidence:**
+- Plates: R002, R004, R108 and R110 identical; R001, R003, R111 and R112
+  change by at most 0.46 % of pixels, all in distant belt verticals.
+- No man moved (`tools/who.ts`, eight plates).
+- Before/after views into cylinder machining and pressed steel show the
+  empty-floor belts gone.
+
+**Rulings:**
+1. **Countershafts hidden too.** Each carried its own belt down to an
+   empty placeholder pulley, so it is the same fault.
+2. **Not merged yet.** The drops are in the bake scene (shadows, an oil
+   stain under each drop) and in the layout digest. Without a re-bake the
+   runtime correctly refuses the bake: 80 of 91 inputs match, everything
+   falls back to probe lighting, and R001 changes by 13.5 %.
+3. **One combined re-bake**, when the machine is free (a night window,
+   one Cycles job at a time, after the ceiling test). It carries
+   `env-beltdrops` and, if it needs a bake, the scanned-materials pass
+   (`mat-scanned`). The floor-reflection table is regenerated
+   automatically (D210).
+   - The branch stays as it is until then, and its worktree is kept.
+
+## D213: slice 3 simulation built; the moving line comes out slower than the benches; the op 59 reading goes to a blind re-read (2026-12-20)
+
+`sim-slice3` (f8e3b0e3; `docs/research/sim_slice3.md`). New network model
+(`netscenario/0.1`) with scenarios `motor_B`, `motor_B_chain`, `motor_A`
+and `motor_A_walk0`.
+- All six existing scenarios have bit-identical hashes; no chassis file
+  changed.
+- Determinism: Node and worker give identical runs.
+- Little's law holds within 5 %, and the perturbation tests behave as
+  expected.
+- Transmission and cover are left out: their operation times are gaps,
+  so none were invented.
+
+**Results as measured (seeds 1–10; no slice-3 targets exist):**
+
+| Scenario | Motors/h | Labour min/motor | Men in sim | Bottleneck |
+|---|---|---|---|---|
+| motor_B | 18.4 | 830 | 254 | op 59 (1 man, 355 s, per line) |
+| motor_A | 19.4 | 323 | 104 | — |
+
+- State B needs about 2.6× State A's labour per motor. That runs against
+  every account of the moving lines, so it is a finding, not a pass.
+- Sim headcount against the staffing figures: B 254 against 500 or 472;
+  A 104 against 1,100. Also a finding.
+
+**Rulings:**
+1. **Op 59 goes to a blind re-read (`hist-op59`).** The historian reads
+   the page images for op 59, op 66 and the meaning of the "Men" column,
+   without being told the simulation result.
+   - Honesty note: this re-read was triggered by an output. Only a
+     transcription error proven from the page may change the input. A
+     merely more favourable reading may not.
+   - If the page is ambiguous, both readings are run and reported side
+     by side.
+2. **Chain sensitivity (16.0/h, slower than hand-pushed):** a model
+   artefact of moving all stretches together. It is labelled as such and
+   not used as evidence.
+3. **Warm-up:** slice-3 scenarios use 3 warm-up shifts, then an 8-hour
+   window, so State A's start-up wave does not distort the window. This
+   is a measurement rule fixed now, for all slice-3 scenarios alike.
+4. **Merge waits for check:ui**, which needs the GPU after the ceiling
+   test, and for the op 59 ruling. The branch stays as it is.
+5. **Scorer proposals** (a slice-3 scope for check 3, `slice3/` in
+   check 7, net-model browser parity) are listed for Dennis.
+
+## D214: op 59 ruled from the blind re-read; the baseline stays, the photo count becomes a sensitivity (2026-12-20)
+
+`hist-op59` (6081e7f4) merged. It is documentation only:
+`slice3_inputs.md` §12, plus a correction to the op 70 cell. The
+historian read leaves 138–147 and 149 without seeing any simulation
+output.
+- **Op 59 is transcribed correctly:** "1, 355". No transcription error.
+- **The "Men" column is defined nowhere (C-M14, logged).**
+  - p.117 glosses it as "number of men employed on each job".
+  - The op 59 caption is plural ("All men at this bench … they").
+  - The best reading, R1 (p ≈ 0.6): crew per motor, with elapsed time
+    for that crew. The number of places per operation is not printed.
+
+**Ruling:**
+1. **Baseline unchanged.** The page's lower bound is 2 men at the op 59
+   bench at once. The baseline already has 2 places (one per line), so
+   the page forces no change. D213's rule holds: only page proof changes
+   an input.
+2. **Sensitivity `motor_B_op59_photo`:** 4 places in total, from the men
+   counted in the one undated photograph (low confidence). It is reported
+   beside the baseline. Neither run is preferred because of its output.
+3. **C-M3 refined:** an operation gets more than one place only where the
+   page shows several men doing that operation at once. Op 59 is the
+   only such case so far (2 at least, already met).
+4. **Op 66:** its crew stays a gap, estimated at 1, as before. When op 59
+   is relieved, op 66 limits next, so it is flagged for the next source
+   search.
+5. Even so, the finding that State B is slower than State A stands as
+   measured. It is reported, not fixed.
+
+## D215: the ceiling test says assets, not the renderer; investment moves to people, clutter, darkness and wear (2026-12-21)
+
+**Evidence.** The ceiling test (D208 ruling 1; branch `ceiling-pt`, merged 767ae365) rendered
+the 8 matched views of the same dynamic scene in Blender Cycles (512 spp, OIDN) and in the
+browser, through the same photo1914 print step. An independent QA critic (Opus 5.5, built
+none of it) scored both sets blind. The plates were labelled X and Y at random per view,
+and the critic had no access to the key. It used round 19's scale against the matched period
+photos (`docs/qa/ceiling_test.md`). After unblinding: **PT 1.96, RT 1.99** (round 19:
+1.98). The critic preferred PT in 4 views and RT in 4. Its estimated repeatability is ±0.2.
+At most, PT helps lighting and cavity shading in some views. In others, the browser's
+GTAO, baked AO and contact shadows do as well.
+
+**Ruling 1 (D208 branch taken).** PT scores near 2, so under D208 ruling 1 the assets are the
+ceiling. No further agent time goes to renderer work for check 4.
+- The `fe-pathtrace` prototype (f6e798a1) stays on its branch, unmerged. It also could not
+  carry our grime and wear graphs or the far crowd (its gaps G4 and G5).
+- Its queue slot is dropped.
+- It can be reopened later as a stills feature, never as the route to the gate.
+
+**Ruling 2 (what to build, in order of impact; from the critic's top 5).**
+1. **People** (30–50 % of the frame in five views). This is the crowd-builder's next round
+   after r37:
+   - costume and headwear mix to the period plates: dark jackets and coats, soft and knitted
+     caps, fewer white shirts and aprons;
+   - dirt and creases, and cloth that hangs with weight;
+   - faces and hands with stubble, moustaches, grime and less smooth skin;
+   - variety in body and posture;
+   - no pale outfits on near men.
+2. **Clutter and density** (20–30 %). Machinery and environment builders:
+   - bench and bin loads (rods, caps, tools, rags, oily parts) placed irregularly;
+   - break the regular grids of stacks, lamps, pulleys and posts.
+3. **Far-field darkness** (20–40 % of the deep views). Lighting: the hall should fall off
+   to near-black within a few bays, as the plates do. Any change goes through the gate rules
+   (D200, D204) and the bake input check.
+4. **Material wear** (15–25 %). Lighting and materials:
+   - oil, swarf and wear paths on the floors;
+   - darker, oilier parts;
+   - remove the tiling dot grime pattern (R001 sheet and bins).
+   - The scanned textures (`mat-scanned`, D209) are the first step and stay in the queue.
+5. **Print optics** (whole frame, low intensity): halation, motion blur on moving hands, a
+   harder tone curve. This is the cheapest item and is allowed because the spec defines the
+   1914 photo mode. It must apply equally to every view and must never be tuned per photo.
+
+**Ruling 3 (method).** The blind X/Y set-up used here becomes the template for the D208
+development critic.
+- A branch's plates are scored blind against main's plates.
+- The key stays with the lead.
+- These are development scores only, never QA round scores.
+- A workstream counts as progress only if it wins that blind comparison by more than the
+  critic's ±0.2.
+
+**Side findings.**
+- `light_pass.setup_cycles` turns on the CPU device as well as the GPU (about 600 % CPU).
+  The next lighting agent makes it GPU-only by default, with a flag for hybrid.
+- The Cycles memory peak builds up inside one Blender process: render one view per process.
+- R110 and R112 have unexplained static-scene differences between Blender's copy and the
+  runtime (a crate vs a bench; a shelf rack). These go to the environment builder as a
+  layout-parity bug.
+
+## D216: light-print48. The daylight shadow percentile moves from 5 to 10 on new exposure evidence; the print changes go to a blind comparison (2026-12-21)
+
+**Request.** Branch `light-print48` (c9ec754a) asks for a change to D080 ruling 1. The daylight
+exposure key moves from the 5th to the 10th percentile of scene luminance, the top of D080's
+own range (2nd to 10th).
+
+**Evidence given.**
+- S320 p.231 asks for 30 s to 1 min to expose a workshop plate fully.
+- S320 p.235 asks for a short exposure where men are working.
+- The 1/5 to 2 s on disk is 15 to 300 times shorter than a full exposure. So a working
+  factory's daylight plate could not reach detail in its deepest shadows, and the
+  "deepest shadow with detail" sits higher in the luminance distribution.
+- The agent did not look at or measure any reference photo.
+
+**Ruling.** Accepted. D080 asked for the middle of each range *unless evidence says otherwise*.
+This is new sourced evidence about exposure practice, not a fit to a plate. The value stays
+inside the ruled range. It applies to every daylight frame, free cameras and the tour, and to
+no flash frame.
+
+The rest of the branch is accepted as physics plus estimates:
+- lens flare (stray light of an uncoated lens, energy-conserving);
+- cos⁴ vignette for one fixed wide-angle lens;
+- field softness evaluated and not applied (≤ 1.2 px);
+- motion blur deferred to a stills-only sub-frame pass using the S323/S324 flash burn time.
+
+`setup_cycles` becomes GPU-only by default, with `--hybrid` or `HP_CYCLES_HYBRID=1` to opt back in.
+
+**Gate.**
+- D215 ruling 3 applies. The branch merges only if its 8 plates beat main's in the blind X/Y
+  critic comparison by more than ±0.2, after D137 pairs, check:ui (including check:photo) and
+  the D171 probe.
+- If it does not win, the code may still merge for its correctness gains. The rubric claim is
+  then withdrawn.
+- The agent's own note stands: the crushed blacks of the plates are mostly scene darkness
+  (D215 item 3), not print.
+
+**Open.** S320's backing-page citation differs between the params (p.50) and the OCR
+(pp.51–52). The historian checks it on the next pass.
+
+## D217: crowd targets come from the costume census, not from the critic's wording; D215 item 1 corrected (2026-12-21)
+
+**Evidence.** Census S379 (`docs/research/costume_census.md`, merged 95467ad2) covers 54
+period photographs and 218 men. It excludes the 8 matched check-4 photos, which were never
+opened. The target mix is in `world/crowd/costume_mix.json`.
+
+**The lead's error.** D215 ruling 2 item 1 took its costume wishes from the critic, who read
+them off the 8 matched photos: "soft and knitted caps", "fewer white shirts and aprons" and
+"no pale outfits on near men". Those photos are the test set. Steering the crowd by them is
+fitting to the test, of the same kind guardrail 1 forbids for KPIs. The historian flagged
+this (K1–K3).
+
+**Rulings.**
+1. The census mix is the crowd's target. D215 item 1's specific wishes are withdrawn.
+   - Knitted caps: 1 % in State B, 0 % in State A.
+   - The apron share stays at about 32 %. Some long aprons move to mid and dark tones.
+   - Light upper bodies fall from 0.53 to about 0.38, and printed mid tones are added.
+   - Near men are drawn from the same mix as everyone else, with no placement rule by view.
+2. A general standing rule for every workstream: **critic notes on the matched photos say
+   what is wrong, never what the target is.** Targets come from sources and unmatched
+   photos. The blind X/Y comparison (D215 ruling 3) then tests the result.
+3. K4: the two readers of nearly the same photos are averaged. K5: moustache share 0.25.
+4. **Order of the next crowd round, after crowd-r37**, by likely effect on the frame:
+   - a soft felt hat piece (0.09; most bowlers become this; bowler 0.01);
+   - mid printed tones for shirts and jackets;
+   - a long apron worn over a jacket;
+   - a belt as an alternative to braces;
+   - pale and hickory-stripe overalls;
+   - then the small pieces: spectacles, badge, tie.
+   - Faces, hands and soiling (D215) stay in the round. Soiling was seen on unmatched
+     photos too, so it stays.
+5. State A uses the State B shares, marked `estimate`. No unmatched September 1913
+   photograph with men exists in the local material.
+6. **The same error in the mach-clutter brief.** The lead's brief let the machinery builder look
+   at the matched photos for density and object types. Before mach-clutter merges, its prop kinds
+   and densities are checked against unmatched S001 photographs and text. Anything that rests
+   only on a matched photo is cut back or re-sourced. The light-print48 agent did not look at any
+   reference photo, so this check does not apply to it.
