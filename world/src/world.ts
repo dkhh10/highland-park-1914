@@ -2823,7 +2823,7 @@ export class World {
     const photoFile = MATCHED_CAMERAS[camId ?? ""]?.photoFile;
     const pf = `${camId && MATCHED_CAMERAS[camId] ? camId : ""}|${photoFile ?? ""}`;
     if (pf !== this.post.photoFor || !this.printMediumSet) {
-      this.post.setPhoto(camId && MATCHED_CAMERAS[camId] ? camId : null, photoFile);
+      this.post.setPhoto(camId && MATCHED_CAMERAS[camId] ? camId : null, photoFile, MATCHED_CAMERAS[camId ?? ""]?.photoFrameW_px ?? null);
       this.printMediumSet = true;
     }
     this.renderCount++;

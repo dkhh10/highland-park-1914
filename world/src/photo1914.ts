@@ -362,12 +362,12 @@ export class PostPass {
    * the page's paper black; a free camera (cameraId null) gets the medium of `photoFile` (or the
    * default). D080: no per-camera exposure key (withdrawn, D080).
    */
-  setPhoto(cameraId: string | null, photoFile: string | null | undefined): void {
+  setPhoto(cameraId: string | null, photoFile: string | null | undefined, frameW_px: number | null = null): void {
     const e = photoPrintFor(cameraId, photoFile);
     this.printMedium = e.medium;
     this.printWhite.value = e.white;
     this.printBlack.value = e.black;
-    this.reproSigma_w = reproSigmaFor(photoFile);
+    this.reproSigma_w = reproSigmaFor(photoFile, undefined, frameW_px);
     this.photoFor = `${cameraId ?? ""}|${photoFile ?? ""}`;
   }
 

@@ -156,18 +156,15 @@ export function printMedium(m: PrintMedium, p = PHOTO_PARAMS): { white: number; 
   return { white: e.paperWhite, black: e.paperBlack };
 }
 /**
- * Print stage of one matched photograph (light pass 8): the medium's paper white and the page's
- * paper black (printStage.paperBlackByPage, else the medium's). Light pass 15 (D080): no exposure
- * key per camera any more (the withdrawn keyValueByCamera); the exposure follows the chain's rule.
+ * Print stage of one matched photograph: the medium's paper white and black. Light cleanse 50
+ * (D223): one pair per medium, measured on unmatched copies; the per-page blacks of light pass 8
+ * (printStage.paperBlackByPage_withdrawn50) are withdrawn: every page of a medium prints alike. Light pass 15 (D080): no exposure key per camera (the withdrawn keyValueByCamera).
  */
 export function photoPrintFor(cameraId: string | null | undefined, photoFile: string | null | undefined, p = PHOTO_PARAMS): { medium: PrintMedium; white: number; black: number } {
   void cameraId;
   const medium = printMediumFor(photoFile, p);
   const m = printMedium(medium, p);
-  const name = (photoFile ?? "").split("/").pop() ?? "";
-  let black = m.black;
-  for (const [prefix, b] of Object.entries(p.printStage.paperBlackByPage as Record<string, number>)) if (name.startsWith(prefix)) black = b;
-  return { medium, white: m.white, black };
+  return { medium, white: m.white, black: m.black };
 }
 /**
  * The print medium of a matched camera's photograph (printStage.bySource: prefix of the photo
@@ -179,16 +176,19 @@ export function printMediumFor(photoFile: string | null | undefined, p = PHOTO_P
   return p.printStage.default as PrintMedium;
 }
 /**
- * Light pass 29 (D153 ruling 1): sigma (fraction of the image width) of the reproduction blur of
- * the photograph a view is compared with: the page's own entry (reproductionBlur.byPage, keyed by
- * the photo file's page prefix like printStage.paperBlackByPage), else its medium's
- * (reproductionBlur.byMedium through printMediumFor). A view with no photograph (free and tour
- * cameras) has no reproduction: reproductionBlur.freeCameras (zero).
+ * Reproduction blur sigma (fraction of the image width) of the photograph a view is compared with.
+ * Light cleanse 50 (D223): one value per medium, measured on UNMATCHED copies only
+ * (docs/research/photo_process_scripts/07_unmatched_pages.mjs). A halftone page's blur is a property
+ * of the page (sigma_pagePx, file px of the S001 scans); a view's share of it is that figure over the
+ * width of its plate in the file (frameW_px, the camera's photoCrop width: geometry of the reproduction,
+ * not a fitted value), else the medium's sigma_w. The per-page entry of light pass 29 (byPage_withdrawn50) is
+ * withdrawn. A view with no photograph (free and tour cameras) has no reproduction:
+ * reproductionBlur.freeCameras (zero).
  */
-export function reproSigmaFor(photoFile: string | null | undefined, p = PHOTO_PARAMS): number {
+export function reproSigmaFor(photoFile: string | null | undefined, p = PHOTO_PARAMS, frameW_px: number | null = null): number {
   if (!photoFile) return p.reproductionBlur.freeCameras.sigma_w;
-  const name = photoFile.split("/").pop() ?? "";
-  for (const [prefix, e] of Object.entries(p.reproductionBlur.byPage as Record<string, { sigma_w: number }>)) if (name.startsWith(prefix)) return e.sigma_w;
-  return p.reproductionBlur.byMedium[printMediumFor(photoFile, p)].sigma_w;
+  const e = p.reproductionBlur.byMedium[printMediumFor(photoFile, p)] as { sigma_w: number; sigma_pagePx?: number };
+  if (e.sigma_pagePx !== undefined && frameW_px && frameW_px > 0) return e.sigma_pagePx / frameW_px;
+  return e.sigma_w;
 }
 

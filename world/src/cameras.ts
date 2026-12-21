@@ -17,6 +17,8 @@ export interface MatchedCameraFile {
   notes?: string;
   /** The photograph (docs/reference/photos/...): its source picks the 1914 mode's print medium. */
   photoFile?: string;
+  /** The photograph's plate frame in the file [x, y, w, h] (file px): the reproduction's geometry. */
+  photoCrop?: number[];
 }
 
 export interface MatchedCamera {
@@ -30,6 +32,8 @@ export interface MatchedCamera {
   confidence: string;
   timeOfDay: string | null;
   photoFile: string | null;
+  /** Light cleanse 50: width of the photograph's plate in the file (photoCrop[2], file px), or null. */
+  photoFrameW_px: number | null;
 }
 
 const files = import.meta.glob("../cameras/R*.json", { eager: true, import: "default" }) as Record<string, MatchedCameraFile>;
@@ -49,7 +53,7 @@ export function toMatched(c: MatchedCameraFile): MatchedCamera {
   const yaw = Math.atan2(-dx, -dz);
   const pitch = Math.atan2(dy, Math.hypot(dx, dz));
   const hfov = c.hfov_deg ?? (c.focalLength_mm_35eq ? hfovFromFocal(c.focalLength_mm_35eq) : 55);
-  return { id: c.photo, state: c.state, position: [p.x, p.y, p.z], yaw, pitch, hfovDeg: hfov, aspect: c.sensorAspect ?? 1.5, confidence: c.confidence ?? "unknown", timeOfDay: c.timeOfDay ?? null, photoFile: c.photoFile ?? null };
+  return { id: c.photo, state: c.state, position: [p.x, p.y, p.z], yaw, pitch, hfovDeg: hfov, aspect: c.sensorAspect ?? 1.5, confidence: c.confidence ?? "unknown", timeOfDay: c.timeOfDay ?? null, photoFile: c.photoFile ?? null, photoFrameW_px: c.photoCrop?.[2] ?? null };
 }
 
 export const MATCHED_CAMERAS: Record<string, MatchedCamera> = Object.fromEntries(
