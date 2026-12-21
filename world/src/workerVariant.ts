@@ -48,6 +48,10 @@ export interface VariantTables {
   support?: { p: number; swap: [string, string] };
   spectaclesProbability?: number;
   hatPieces?: string[];
+  /** crowd r38 fix (D226 ruling 3): body-covering tops (char_style.TOP_SKIN, top_tone_weights, top_palette) */
+  topSkin?: { midMinRatio: number; lightFloorRatio: number; lightFloorTone: number; midFeasible: Record<string, number> };
+  /** crowd r38 fix (D226 item 5): the bowler only with these outfits, raised by 1 / their share (man_headwear_weights) */
+  bowlerOutfits?: string[];
 }
 
 export interface WorkerLook {
@@ -168,7 +172,16 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string,
   const su = t.support;
   if (su && opieces.includes(su.swap[0]) && unit("support") < su.p) opieces = opieces.map((p) => (p === su.swap[0] ? su.swap[1] : p));
   const hw = (state && dept ? t.headwearByStateDept?.[state]?.[dept] : undefined) ?? (state ? t.headwearByState?.[state] : undefined);
-  const head = pick(unit("headwear"), t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted));
+  let hwList = t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted);
+  if (t.bowlerOutfits) {
+    // crowd r38 fix (char_style.man_headwear_weights): the bowler only with a dark jacket, raised by 1 / J
+    const ow = t.outfits.map((x) => [x.id, sw ? (sw[x.id] ?? 0) : x.weight] as Weighted);
+    const tot = ow.reduce((a, [, w]) => a + w, 0);
+    const j = tot ? ow.filter(([id]) => t.bowlerOutfits!.includes(id)).reduce((a, [, w]) => a + w, 0) / tot : 0;
+    const wears = t.bowlerOutfits.includes(outfit) && j > 0;
+    hwList = hwList.map(([h, w]) => [h, h === "hat_bowler" ? (wears ? w / j : 0) : w] as Weighted);
+  }
+  const head = pick(unit("headwear"), hwList);
   const skw = t.skinWeightsByState?.[state ?? "B"] ?? t.skinWeightsByState?.B;
   const skin = pick(unit("skin"), skw ? P.skin.map(([c], i) => [c, skw[i] ?? 0] as Weighted).filter(([, w]) => w > 0) : P.skin);
   const hair = pick(unit("hair"), hairPalette(P.hair, skin, head, t.bareHeadHair));
@@ -183,8 +196,35 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string,
   };
   let shirtPal: Weighted[];
   if (o.shirt === "light" && r38 && t.shirtTone && t.shirtSkin) {
-    const cls = pick(unit("tone"), entries(rolled ? t.shirtTone.rolled : t.shirtTone.down));
-    shirtPal = classPal("shirt", cls, t.shirtSkin.minRatio);
+    const tones = rolled ? t.shirtTone.rolled : t.shirtTone.down;
+    const ts = t.topSkin;
+    if (ts) {
+      // crowd r38 fix (char_style.top_tone_weights, top_palette): mid by the shirt rule, raised by 1 / F; light above the floor
+      const sk = plateTone(skin, cw!);
+      const ratio = (c: string) => { const tc = plateTone(c, cw!); return Math.max(sk / tc, tc / sk); };
+      const midPal = t.classPalettes!.shirt.mid;
+      const ok = midPal.some(([c]) => ratio(c) >= ts.midMinRatio);
+      const tot = Object.values(tones).reduce((a, b) => a + b, 0);
+      const mid = (tones.mid ?? 0) / tot;
+      let w: Weighted[] = entries(tones);
+      if (mid > 0) {
+        const m = ok ? Math.min(1, mid / ts.midFeasible[state ?? "B"]) : 0;
+        const f = (1 - m) / (1 - mid);
+        w = entries(tones).map(([k, v]) => [k, k === "mid" ? m : (v / tot) * f] as Weighted);
+      }
+      const cls = pick(unit("tone"), w);
+      if (cls === "mid") {
+        const strict = midPal.filter(([c]) => ratio(c) >= ts.midMinRatio);
+        shirtPal = strict.length ? strict : midPalette(midPal, skin, t.midSkin!.minRatio, cw!);
+      } else {
+        let pal = t.classPalettes!.shirt[cls];
+        if (cls === "light") { const fl = pal.filter(([c]) => plateTone(c, cw!) >= ts.lightFloorTone); if (fl.length) pal = fl; }
+        shirtPal = cover(contrastPalette(pal, skin, t.shirtSkin.minRatio, cw!));
+      }
+    } else {
+      const cls = pick(unit("tone"), entries(tones));
+      shirtPal = classPal("shirt", cls, t.shirtSkin.minRatio);
+    }
   } else if (o.shirt === "stripe" || (o.shirt === "light" && !r38)) {
     shirtPal = o.shirt === "stripe" ? P.shirtStripe : P.shirtLight;
     // crowd r11: a striped shirt whose stripe grounds all print within shirtSkin.minRatio of the skin takes its
@@ -323,8 +363,11 @@ export function capShape(workerId: string): CapShape {
  * the men show a heavier day's stubble and a blotchier, deeper-relieved face; the smooth young end barely moves. The
  * hands and face also take the soiling exponent (SOIL). Estimates (no source counts stubble; S379 counts moustaches
  * and spectacles only).
+ * Crowd r38 fix (D226 item 4, dev_crowd_r38.md: "a round skull cap" on the bareheaded vise man in R111/R112): the hair mix
+ * scales the whole hair mask, the scalp included, so 0.9..1.7 (clamped at 1) filled the scalp to a flat dark cap. Back to
+ * main's 0.85..1.3; the relief and tile contrast stay.
  */
-export const SKIN_VARY = { relief: [1.1, 2.1], weather: { contrast: 0.85, hairLo: 0.9, hairHi: 1.7, roughLo: -0.06, roughHi: 0.12 }, ruddy: [0.94, 1.06] } as const;
+export const SKIN_VARY = { relief: [1.1, 2.1], weather: { contrast: 0.85, hairLo: 0.85, hairHi: 1.3, roughLo: -0.06, roughHi: 0.12 }, ruddy: [0.94, 1.06] } as const;
 export interface SkinVary { relief: number; weather: number; ruddy: number }
 export function skinVary(workerId: string): SkinVary {
   const h0 = fnv1a32(workerId);

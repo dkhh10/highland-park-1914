@@ -2523,8 +2523,16 @@ def body_arrays(sk, lod):
         for g in garments[len(cg.GARMENTS):]:
             print("r38 piece %s lod%d %s: %d triangles" % (sk.bt["id"], lod, cr.PIECES[int(g["PIECE"][0])], len(g["F"])))
     gtris = sum(len(g["F"]) for g in garments)
+    # crowd r38 fix (D226 ruling 2: the hands keep their r37 geometry): the r38 pieces (the true bowler mesh, belt, long
+    # apron over the jacket, spectacles) are added on top of the budget instead of coming off the skin's decimation
+    # target. Taken from it they cut b2's skin from 2,002 to 334 triangles at lod0 and 232 to 156 at lod2, and the near
+    # men's hands became flat shards (dev_crowd_r38.md). The lod0 and lod1 budgets are not gated; the far mesh (lod2)
+    # grows by the same pieces (measured in the build log "body ... lod2").
+    r38_tris = sum(len(g["F"]) for g in garments[len(cg.GARMENTS):])
+    _hp = np.asarray(pcs["PIECE"])
+    r38_tris += int((_hp[np.asarray(pcs["F"])] == cr.PC["hat_bowler"]).all(axis=1).sum())
     # every piece counts: hidden ones are still drawn (masked)
-    target = BUDGET[lod] - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \
+    target = BUDGET[lod] + r38_tris - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \
         - (ce.n_tris(lod) if EYES_REBUILT else 0)
     V, N, F, Wf, REG, PCE = _skin(sk, b, L, lod, target)
     print("skin %s lod%d: %d triangles (target %d; headwear %d, garments %d)"

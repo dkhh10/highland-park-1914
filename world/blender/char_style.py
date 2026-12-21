@@ -672,6 +672,81 @@ def class_palette(kind, cls, pal, skin, k=None):
     return cover_palette(contrast_palette(pal, skin, k) if k else pal, skin)
 
 
+# Crowd r38 fix (D226 ruling 3, D221 tightened; dev_crowd_r38.md: "reads as shirtless" in R112). A shirt shown on the torso is
+# a body-covering top: the 1.3x mid separation (MID_SKIN) is kept only for small regions, so
+#  - a mid-class shirt takes the shirt rule against the man's own skin (SHIRT_SKIN, 1.8x either way). The COVER_SKIN rule
+#    (lighter 1.8 / darker 2.5) would leave mid shirts only to the two darkest skins (0.055 of men), short of the census
+#    share (0.149 of sleeves-down shirts), so the shirt rule is the separation used; a conflict noted for the lead;
+#  - the class is drawn first at the census share, raised for the men who can wear a mid shirt by 1 / F (F = their
+#    share of the state's skin weights, TOP_SKIN mid feasible share) and taken from light and dark in proportion for the
+#    men who cannot, so the pooled class shares hold (costumeShares.test.ts);
+#  - a light-class top prints at least lightFloorRatio x the palest skin of the palette (0.221 -> 0.33): the cream
+#    #a2a295 (0.302) and the grey-blue #7d8a9c (0.331) sat 1.37-1.50x over the palest skin, and the R112 man in the cream
+#    shirt (rolled sleeves, a belt, no braces) read as a bare torso. Estimate: 1.5 lies between the mid (1.3) and the
+#    shirt (1.8) separations; the light class share is unchanged, only its entries.
+# Aprons, overalls and trousers are worn over or below a shirt and keep MID_SKIN.
+TOP_SKIN = dict(midMinRatio=SHIRT_SKIN["minRatio"], lightFloorRatio=1.5)
+
+
+def top_light_floor():
+    """lightFloorRatio x the plate tone of the palest skin of the palette."""
+    return TOP_SKIN["lightFloorRatio"] * max(plate_tone(c) for c in SKIN_TONES)
+
+
+def top_mid_ok(skin):
+    """Whether a man of this skin can wear a mid-class top (an entry SHIRT_SKIN apart from his skin)."""
+    ts = plate_tone(skin)
+    return any(max(ts / plate_tone(c), plate_tone(c) / ts) >= TOP_SKIN["midMinRatio"] for c, _ in SHIRT_CLASSES["mid"])
+
+
+def top_mid_feasible(state=None):
+    """F: share of the state's skin weights that can wear a mid-class top."""
+    sw = skin_weights(state)
+    tot = sum(w for _, w in sw)
+    return sum(w for c, w in sw if top_mid_ok(c)) / tot
+
+
+def top_tone_weights(tones, skin, state=None):
+    """Class weights of a top for this man: mid raised by 1 / F where he can wear it, else 0; light and dark scaled to
+    the rest, so the pooled shares equal the census's (mid capped at 1 when F is too small)."""
+    mid = tones.get("mid", 0.0)
+    tot = sum(tones.values())
+    mid /= tot
+    if mid <= 0:
+        return list(tones.items())
+    m = min(1.0, mid / round(top_mid_feasible(state), 6)) if top_mid_ok(skin) else 0.0   # rounded as in tables()
+    f = (1.0 - m) / (1.0 - mid)
+    return [(k, m if k == "mid" else v / tot * f) for k, v in tones.items()]
+
+
+def top_palette(cls, skin):
+    """Entries of a top's class this man may wear: mid by the shirt rule, light above the floor, then the usual rules."""
+    pal = SHIRT_CLASSES[cls]
+    if cls == "mid":
+        return [(c, w) for c, w in pal if max(plate_tone(skin) / plate_tone(c), plate_tone(c) / plate_tone(skin))
+                >= TOP_SKIN["midMinRatio"]] or mid_palette(pal, skin)
+    if cls == "light":
+        pal = [(c, w) for c, w in pal if plate_tone(c) >= round(top_light_floor(), 6)] or pal
+    return cover_palette(contrast_palette(pal, skin, SHIRT_SKIN["minRatio"]), skin)
+
+
+# Crowd r38 fix (D226 item 5; S379 census note: "The bowler is a foreman in a dark suit", costume_census.md): the bowler
+# is worn only with a dark jacket (BOWLER_OUTFITS); for those men its weight is raised by 1 / J (J = the jacket outfits'
+# share of the state's and department's outfit weights) so the pooled share stays the census's 0.01; the other men
+# draw their headwear without it. Not a placement rule: it depends on the man's own outfit only.
+BOWLER_OUTFITS = ["jacket", "jacket_apron_long"]
+
+
+def man_headwear_weights(outfit, state=None, dept=None):
+    hw = headwear_weights(state, dept)
+    ow = outfit_weights(state, dept)
+    tot = sum(w for _, w in ow)
+    j = sum(w for o, w in ow if o in BOWLER_OUTFITS) / tot if tot else 0.0
+    if outfit in BOWLER_OUTFITS and j > 0:
+        return [(h, w / j if h == "hat_bowler" else w) for h, w in hw]
+    return [(h, 0.0 if h == "hat_bowler" else w) for h, w in hw]
+
+
 def decode(worker_id, state=None, dept=None):
     """Appearance of a worker from his id (stable across runs; outfit, headwear and skin follow the plant
     state's weights when a state is given, OUTFIT_WEIGHTS_BY_STATE, HEADWEAR_BY_STATE, SKIN_WEIGHTS_BY_STATE; and the
@@ -680,14 +755,14 @@ def decode(worker_id, state=None, dept=None):
     outfit = pick(unit(worker_id, "outfit"), outfit_weights(state, dept))
     o = next(x for x in OUTFITS if x["id"] == outfit)
     rolled, opieces = outfit_pieces(o, worker_id)
-    head = pick(unit(worker_id, "headwear"), headwear_weights(state, dept))
+    head = pick(unit(worker_id, "headwear"), man_headwear_weights(outfit, state, dept))
     skin = pick(unit(worker_id, "skin"), skin_weights(state))
     hair = pick(unit(worker_id, "hair"), hair_palette(skin, head))
     k = SHIRT_SKIN["minRatio"]
     if o["shirt"] == "light":
         # crowd r38: class first (census shirt tone; no mid on a rolled sleeve), then an entry clear of the skin
-        cls = pick(unit(worker_id, "tone"), list(SHIRT_TONE["rolled" if rolled else "down"].items()))
-        shirt_pal = class_palette("shirt", cls, SHIRT_CLASSES[cls], skin, k)
+        cls = pick(unit(worker_id, "tone"), top_tone_weights(SHIRT_TONE["rolled" if rolled else "down"], skin, state))
+        shirt_pal = top_palette(cls, skin)
     elif o["shirt"] == "stripe":
         shirt_pal = SHIRT_STRIPE
         if not any(max(plate_tone(skin) / plate_tone(c), plate_tone(c) / plate_tone(skin)) >= k for c, _ in shirt_pal):
@@ -776,6 +851,11 @@ def tables():
         overallPrint=OVERALL_PRINT, trouserTone=TROUSER_TONE,
         classPalettes=dict(shirt=SHIRT_CLASSES, overall=OVERALL_CLASSES, trouser=TROUSER_CLASSES, apron=APRON_CLASSES),
         support=SUPPORT, spectaclesProbability=SPECTACLES_P, hatPieces=HAT_PIECES,
+        # crowd r38 fix (D226): the top rule and the bowler rule (char_style.top_tone_weights, top_palette,
+        # man_headwear_weights)
+        topSkin=dict(TOP_SKIN, lightFloorTone=round(top_light_floor(), 6),
+                     midFeasible={st: round(top_mid_feasible(st), 6) for st in ("A", "B")}),
+        bowlerOutfits=BOWLER_OUTFITS,
         rules=["shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
                "crowd r38, shirt (outfit.shirt == 'light'): class = pick(u(tone), shirtTone[rolled ? 'rolled' : 'down']); palette = classPalettes.shirt[class] filtered: a class in midClasses.shirt keeps the entries at least midSkin.minRatio apart from the skin in plate tone (else the single farthest), any other the shirtSkin filter then the coverSkin filter",
                "crowd r38, trousers: overalls -> class = pick(u(overallTone), overallTone), palette classPalettes.overall[class]; else class = pick(u(trouserTone), trouserTone), palette classPalettes.trouser[class]; filtered as the shirt (mid classes by midSkin, others by coverSkin), entry = pick(u(trousers))",

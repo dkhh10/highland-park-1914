@@ -60,6 +60,10 @@ const CP = tables.classPalettes ?? {};
 const midOf = (kind) => new Set((tables.midClasses?.[kind] ?? []).flatMap((c) => (CP[kind]?.[c] ?? []).map(([e]) => e)));
 const MID_SHIRTS = midOf("shirt");
 if (tables.classPalettes && !(tables.midSkin?.minRatio >= MID_MIN)) fails.push(`variants midSkin rule missing or below ${MID_MIN}: ${JSON.stringify(tables.midSkin)}`);
+// crowd r38 fix: the light-top floor, at least LIGHT_FLOOR x the palest skin of the palette (char_style.TOP_SKIN)
+const LIGHT_FLOOR = 1.5;
+const lightFloor = LIGHT_FLOOR * Math.max(...tables.palettes.skin.map(([c]) => plateTone(c, plateW)));
+if (tables.classPalettes && !(tables.topSkin?.lightFloorTone >= lightFloor - 1e-6 && tables.topSkin?.midMinRatio >= 1.8)) fails.push(`variants topSkin rule missing or weaker than ${LIGHT_FLOOR}x palest skin / 1.8: ${JSON.stringify(tables.topSkin)}`);
 const outfitShirt = Object.fromEntries(tables.outfits.map((o) => [o.id, o.shirt]));
 for (const state of [undefined, "A", "B"]) {
   for (const id of many) {
@@ -68,8 +72,10 @@ for (const state of [undefined, "A", "B"]) {
       shirtN++;
       const ts = plateTone(g.colours.skin_head, plateW), tc = plateTone(g.colours.torso_upper, plateW);
       const rr = Math.max(ts / tc, tc / ts);
-      // crowd r38: a mid-class shirt (census printed mid tones) passes at MID_MIN on a sleeve that is down
-      if (MID_SHIRTS.has(g.colours.torso_upper) && g.colours.forearm_lower !== g.colours.skin_head && rr >= MID_MIN) { shirtMid++; }
+      // crowd r38 fix (D226 ruling 3, D221 tightened): a shirt is a body-covering top, so a mid-class shirt needs SHIRT_MIN
+      // too (no MID_MIN exemption), and a light-class shirt prints at least LIGHT_FLOOR x the palest skin of the palette
+      if (MID_SHIRTS.has(g.colours.torso_upper)) shirtMid++;
+      if (tc >= 0.25 && tc < lightFloor) { shirtBad++; if (fails.length < 10) fails.push(`${id} (${state ?? "pooled"}): light shirt ${g.colours.torso_upper} prints ${tc.toFixed(3)}, under the top floor ${lightFloor.toFixed(3)}`); }
       else if (rr < SHIRT_MIN) { shirtBad++; if (fails.length < 10) fails.push(`${id} (${state ?? "pooled"}): shirt ${g.colours.torso_upper} on skin ${g.colours.skin_head}, plate ratio ${(Math.max(ts / tc, tc / ts)).toFixed(2)}`); }
     }
     const capped = g.pieces.some((p) => heads.has(p));
@@ -108,7 +114,8 @@ for (const state of [undefined, "A", "B"]) {
       const c = g.colours[region], tc = plateTone(c, plateW);
       if (clear(ts, tc)) continue;
       const rolledTorso = region === "torso_upper" && g.colours.forearm_lower === g.colours.skin_head;
-      if (kind && midOf(kind).has(c) && !rolledTorso && Math.max(ts / tc, tc / ts) >= MID_MIN) { coverMid++; continue; }
+      // a mid-class top on the torso needs the shirt rule (SHIRT_MIN, D226), the other mid pieces MID_MIN
+      if (kind && midOf(kind).has(c) && !rolledTorso && Math.max(ts / tc, tc / ts) >= (region === "torso_upper" ? SHIRT_MIN : MID_MIN)) { coverMid++; continue; }
       const anyClear = pal.some(([e]) => clear(ts, plateTone(e, plateW)));
       const r = Math.max(ts / tc, tc / ts);
       if (!anyClear && r >= COVER_FLOOR) { coverFallback++; continue; }
@@ -119,5 +126,5 @@ for (const state of [undefined, "A", "B"]) {
 }
 if (fails.length || scalp || shirtBad || coverBad) { console.error(`bare-scalp / shirt-skin / cover-skin check FAILED: ${scalp} of ${bare} bareheaded looks, ${shirtBad} of ${shirtN} shirts, ${coverBad} of ${coverN} body-covering pieces\n  ` + fails.join("\n  ")); process.exit(1); }
 console.log(`bare-scalp check OK: ${bare} bareheaded looks of ${many.length * 3}, every hair at least ${MIN_RATIO}x apart from the skin in plate tone`);
-console.log(`shirt-skin check OK: ${shirtN} visible shirts, every one at least ${SHIRT_MIN}x apart from the skin in plate tone, or a mid-class shirt on a sleeve that is down at least ${MID_MIN}x apart (${shirtMid})`);
+console.log(`shirt-skin check OK: ${shirtN} visible shirts, every one at least ${SHIRT_MIN}x apart from the skin in plate tone, light ones at least ${lightFloor.toFixed(3)} (${LIGHT_FLOOR}x the palest skin); mid-class shirts ${shirtMid}`);
 console.log(`cover-skin check OK: ${coverN} visible body-covering pieces, each ${COVER_LIGHTER}x lighter or ${COVER_DARKER}x darker than the skin in plate tone, or the farthest entry of its palette (${coverFallback}, every one at least ${COVER_FLOOR}x apart), or a mid-class entry at least ${MID_MIN}x apart (${coverMid})`);

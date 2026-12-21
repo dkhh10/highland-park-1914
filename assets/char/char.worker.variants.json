@@ -1102,6 +1102,19 @@
   "hat_bowler",
   "hat_felt"
  ],
+ "topSkin": {
+  "midMinRatio": 1.8,
+  "lightFloorRatio": 1.5,
+  "lightFloorTone": 0.332206,
+  "midFeasible": {
+   "A": 0.2536,
+   "B": 0.2575
+  }
+ },
+ "bowlerOutfits": [
+  "jacket",
+  "jacket_apron_long"
+ ],
  "rules": [
   "shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
   "crowd r38, shirt (outfit.shirt == 'light'): class = pick(u(tone), shirtTone[rolled ? 'rolled' : 'down']); palette = classPalettes.shirt[class] filtered: a class in midClasses.shirt keeps the entries at least midSkin.minRatio apart from the skin in plate tone (else the single farthest), any other the shirtSkin filter then the coverSkin filter",
