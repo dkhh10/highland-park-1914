@@ -19,7 +19,7 @@ import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 import { bgJitter } from "./bgJitter";
-import { BG_LATE_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
+import { BG_LATE_ASSETS, BG_LOD0_ASSETS, BG_NO_SHADOW_ASSETS, checkLateHashes, hashesBeforeFirstView, splitBaked } from "./bgLate";
 import { bakedWheelAt, bakedWheelTone, wheelTilt, wheelTone } from "./stackVary";
 import type { ClutterItem, ClutterKind, ClutterZone } from "./clutter";
 
@@ -216,8 +216,8 @@ export function validateBackground(f: BackgroundFile): string[] {
 }
 
 export interface BackgroundResult {
-  /** lowOff: not drawn on the low tier whatever its size (BG_LOW_TIER_OFF). */
-  sets: { tag: BgState; set: CulledInstances; lowOff?: boolean }[];
+  /** lowOff: not drawn on the low tier whatever its size (BG_LOW_TIER_OFF). lod0: drawn by the tier's own bands (BG_LOD0_ASSETS). */
+  sets: { tag: BgState; set: CulledInstances; lowOff?: boolean; lod0?: boolean }[];
   /** Men with their world placement (feet) and crowd yaw (the asset faces +Z; rotZ 0 faces plant -Y = world +Z). */
   men: (BgMan & { pos: [number, number, number]; yaw: number; phaseS: number })[];
   instances: Record<BgState, number>;
@@ -338,7 +338,7 @@ export function assembleBackground(parent: THREE.Object3D, A: Record<string, Loa
             if (id === STACK_WHEEL) m.multiply(wheelTiltMatrix(p.id, tiltM));
             set.add(m, p.id, suffix ? BG_BAKE!.placements[p.id].lightmapST : undefined, false, id === STACK_WHEEL ? wheelTone(p.id) : undefined);
           }
-          sets.push({ tag, set, lowOff: BG_LOW_TIER_OFF.has(id) });
+          sets.push({ tag, set, lowOff: BG_LOW_TIER_OFF.has(id), lod0: BG_LOD0_ASSETS.has(id) });
         }
         baked.placements += withST.length;
         baked.probe += without.length;

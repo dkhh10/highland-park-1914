@@ -1025,7 +1025,7 @@ export class World {
     for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
     // Dressing and background arrive after the first view: held back until warmed.
     for (const d of this.dressing?.sets ?? []) this.queueHeld(d.set, d.set.prepareLevels(lvl));
-    for (const b of this.background?.sets ?? []) this.queueHeld(b.set, b.set.prepareLevels(Math.max(1, lvl)));
+    for (const b of this.background?.sets ?? []) this.queueHeld(b.set, b.set.prepareLevels(b.lod0 ? lvl : Math.max(1, lvl)));
     // After the real sets above are queued: a set that arrived since the last call is pending now.
     if (this.standIns && this.standInsDone()) this.disposeStandIns();
     for (const o of [...Object.values(this.stockParts), ...(this.rackSets ?? [])]) {
@@ -1074,7 +1074,7 @@ export class World {
       }
       if (wantDress) for (const d of assembleDressing(this.standInRoot, this.standInRoot, A, [], "floor").sets) sets.push({ set: d.set, minLevel: lvl });
       // As buildBackground decides for a bake that passes its check (the layer's real case).
-      if (wantBg) for (const b of assembleBackground(this.standInRoot, A, [], [], { state: this.dressState, visible: false }, this.lit, !!BG_BAKE).sets) sets.push({ set: b.set, minLevel: Math.max(1, lvl) });
+      if (wantBg) for (const b of assembleBackground(this.standInRoot, A, [], [], { state: this.dressState, visible: false }, this.lit, !!BG_BAKE).sets) sets.push({ set: b.set, minLevel: b.lod0 ? lvl : Math.max(1, lvl) });
     } finally {
       texGate.deferAll = false;
     }
@@ -1780,7 +1780,8 @@ export class World {
     // Background layer (D014): from lod1 up on every tier (surrounding context, never the subject;
     // one level less per set keeps its draw calls within the high-tier budget in State A).
     const bgLod = { ...this.settings.lod, minLevel: Math.max(1, this.settings.lod.minLevel) };
-    for (const b of this.background?.sets ?? []) b.set.update(cam, this.frustum, bgLod);
+    // mach-clutter: assets of BG_LOD0_ASSETS (bgLate.ts) take the tier's own bands, as Blender's copy of the scene does.
+    for (const b of this.background?.sets ?? []) b.set.update(cam, this.frustum, b.lod0 ? this.settings.lod : bgLod);
   }
 
   private chainOdometer(v: ViewState, id: string, T: number, mode: string): number | null {

@@ -26,7 +26,7 @@ describe('clutter layer (mach-clutter)', () => {
     const photoIndex = readFileSync(resolve(REPO, 'docs/reference/photo_index.md'), 'utf8');
     for (const z of rules.zones) for (const p of z.photo ?? []) expect(photoIndex.includes(`### ${p} `), `${z.id}: photo ${p}`).toBe(true);
     for (const k of rules.kinds) expect(man.has(k.asset), `${k.id}: asset ${k.asset} in the manifest`).toBe(true);
-    for (const k of rules.kinds) expect(existsSync(resolve(REPO, (man.get(k.asset) as { file: string }).file)), `${k.asset} file`).toBe(true);
+    for (const k of rules.kinds) expect(existsSync(resolve(REPO, (man.get(k.asset) as unknown as { file: string }).file)), `${k.asset} file`).toBe(true);
   });
 
   it('is deterministic, and the runtime inputs give the same props as the node tools', () => {
