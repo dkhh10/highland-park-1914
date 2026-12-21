@@ -23,5 +23,10 @@ for CS in R001:A R002:B R003:B R004:B R108:A R110:B R111:B R112:B; do
   ( cd "$CO" && "$TSX" tools/who.ts --camera $C --state $S --t 1800 --out "$WHO" --skip-build ) > "$WHO/${C}_$S.log" 2>&1; e=$?
   echo "who $C $S rc=$e $(date -u +%T)"; [ $e -ne 0 ] && rc=$e
 done
+# r39 GPU phase: a TSL node error leaves the men drawn black with rc 0 and an unchanged who record; report the sidecars'
+# page errors so it cannot pass unseen
+for J in "$RAW"/*_t1800_photo1914.json; do
+  n=$(node -e 'const d=require(process.argv[1]); console.log((d.pageErrors||[]).length)' "$J"); echo "pageErrors $(basename "$J") $n"; [ "$n" != "0" ] && rc=9
+done
 pgrep -fl "Google Chrome for Testing|chrome-headless|--headless" | head -3
 echo "exit $rc"

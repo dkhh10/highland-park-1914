@@ -485,7 +485,7 @@ function capDeform(p: N, k: N, c4: N, n4: N, f4: N, t4: N, on: N, wsMin: number,
   const tanS = t4.x;
   // the far meshes keep the r32 shape (capFrame.ts fitShape)
   // t4.z = 2 * round(1024 * wsLo) + wsMax (capFrame.ts capWsPack): wsLo, the head's floor under the narrowed crown
-  const wsK = L.floor(t4.z.mul(0.5)), wsMaxU = t4.z.sub(wsK.mul(2)), wsLo = wsK.div(1024);
+  const wsK = t4.z.mul(0.5).floor(), wsMaxU = t4.z.sub(wsK.mul(2)), wsLo = wsK.div(1024);
   const ws = far ? k.x.max(wsMin).max(wsLo) : k.x.max(wsMin).min(wsMaxU.max(wsMin)).max(wsLo), hs = far ? k.y : k.y.min(t4.y), pl = far ? k.z : k.z.min(t4.w);
   const WR = far ? CROWN_RAMP : WIDTH_RAMP;
   const d = p.sub(c);

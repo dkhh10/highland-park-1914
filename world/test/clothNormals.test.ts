@@ -32,6 +32,15 @@ describe("cloth normal relaxation (crowd r39)", () => {
       expect(Math.hypot(g.nrm[i * 3], g.nrm[i * 3 + 1], g.nrm[i * 3 + 2])).toBeCloseTo(1, 5);
     }
   });
+  it("does not weld a fold: coincident vertices facing opposite ways keep their sides (r39 black collars)", () => {
+    // two copies of one quad at the same positions, normals +z (outer) and -z (lip turned in)
+    const q = [0, 0, 0, 0.02, 0, 0, 0.02, 0.02, 0, 0, 0.02, 0];
+    const pos = new Float32Array([...q, ...q]);
+    const nrm = new Float32Array([...Array(4).fill([0, 0, 1]).flat(), ...Array(4).fill([0, 0, -1]).flat()]);
+    const index = [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6];
+    relaxClothNormals(pos, nrm, index, 8, () => true);
+    for (let v = 0; v < 8; v++) expect(nrm[v * 3 + 2]).toBeCloseTo(v < 4 ? 1 : -1, 5);
+  });
   it("is deterministic", () => {
     const a = grid(), b = grid();
     relaxClothNormals(a.pos, a.nrm, a.idx, a.count, () => true);

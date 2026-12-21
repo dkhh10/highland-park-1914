@@ -34,14 +34,22 @@ export interface RelaxStats {
 export function relaxClothNormals(pos: ArrayLike<number>, nrm: Float32Array, index: ArrayLike<number>, count: number, selected: (i: number) => boolean, group: (i: number) => number = () => 0, opts: { iterations: number; lambda: number; keep: number } = CLOTH_RELAX): RelaxStats {
   // weld by position within a piece (uv seams split vertices; alternative garments never merge)
   const key = (i: number) => `${group(i)}:${Math.round(pos[i * 3] * 2e4)},${Math.round(pos[i * 3 + 1] * 2e4)},${Math.round(pos[i * 3 + 2] * 2e4)}`;
+  // r39 GPU phase: only vertices whose normals agree (dot > 0.5) weld: at a collar or cuff the outer surface and the
+  // turned-in lip share positions but face opposite ways, and welded they summed to a near-zero normal (the black
+  // collar bands of the first r39 plates)
   const weld = new Int32Array(count).fill(-1);
-  const ids = new Map<string, number>();
+  const ids = new Map<string, number[]>();
   let nW = 0;
   for (let i = 0; i < count; i++) {
     if (!selected(i)) continue;
     const k = key(i);
-    let w = ids.get(k);
-    if (w === undefined) ids.set(k, (w = nW++));
+    let list = ids.get(k);
+    if (!list) ids.set(k, (list = []));
+    let w = -1;
+    for (const j of list) {
+      if (nrm[i * 3] * nrm[j * 3] + nrm[i * 3 + 1] * nrm[j * 3 + 1] + nrm[i * 3 + 2] * nrm[j * 3 + 2] > 0.5) { w = weld[j]; break; }
+    }
+    if (w < 0) { w = nW++; list.push(i); }
     weld[i] = w;
   }
   const nb: Set<number>[] = Array.from({ length: nW }, () => new Set<number>());
