@@ -9839,3 +9839,14 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 1. No blind round: D231's three conditions hold (mean change ≤ 1 level in every flash view, no fixed point moves, the lead's D137 look at R112 found no regression). No rubric claim.
 2. The season correction alone does not answer the "dark far hall" fault (about one print level). The larger lever on the evidence is the glazing transmission (D238): the re-bake with light-glazing55 starts now.
 3. Render sidecars made from a `git archive` copy inside a worktree record the worktree's commit, not the archived one. The render script should take the commit label from an argument in that case; queued for the lighting agent.
+
+## D241: culling merged alone (crowd-cull39); r39 hair rule caused the nape regression and is off (2026-12-21)
+
+**Merged: crowd-cull39.** Far men outside the view frustum are not drawn. Its 8 plates are pixel-identical to main's (0 differing pixels), so no blind round. Checks on main: typecheck clean; vitest 1269 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0; tour:hash unchanged; bake inputs 90 of 90; check:ui 13/13. Gain measured on the r39 run (D239): −0.3 to −0.5 ms.
+
+**Bisect (D239 r2a).** The white band at nape, ears and temples stays with capfloor=0, clothrelax=0 and skinwrap=0 and disappears with HP_CHAR_HAIR_R39=0 in four of five views (not visible in R002 either way). Cause: the r39 hair clip rule raises the hairline and leaves a band of skin-region scalp cut along whole triangles. The 3 failing far cap pairs came from the same rule.
+
+**Rulings.**
+1. The r39b candidate ships with the hair rule off. Bare-head hair stays an open fault for a later round, to be redone with the cut band kept as hair.
+2. **Trousers under braces** stays at 44,198 vertex-frames against 16,286 on main; BRACE_TUCK_LEAD had no effect. It comes with the tuck itself (waistband top edge behind the strap at the four strap ends, 16–21 vertices per body). Accepted for the blind round as built; if the candidate merges, the crowd agent fixes it at the source (waistband edge pushed in front of the tucked strap end) in the next round, and the penetration budget failure stays listed as known.
+3. The candidate goes to a blind round against main (D222 method). It merges only if preferred or tied with no new named regression.
