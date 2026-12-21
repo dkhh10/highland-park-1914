@@ -2110,6 +2110,19 @@ code-only agents run under the LOCK; neither may use the GPU until the lead name
   hand motion blur, and making `setup_cycles` GPU-only by default.
 Both join the GPU queue after sim-slice3. light-print48's code is done
 (c9ec754a, D216 accepts the percentile move). It is waiting for the lock: plates,
-pairs, check:ui and the D171 probe, then the blind X/Y comparison. The next crowd round (costume, headwear,
+pairs, check:ui and the D171 probe, then the blind X/Y comparison.
+mach-clutter's code is done (aacec5a5, rebased on 7884985c):
+- 332 seeded props in the south-east block, reusing existing meshes, in a separate
+  instanced layer loaded late; no bake needed (91/91).
+- The R110/R112 mismatch is found and fixed: the background layer is drawn from LOD1
+  up, and `prop.bg.sort_shelves` LOD1 fills its shelves with solid blocks. Some assets
+  now use LOD0 (`BG_LOD0_ASSETS`). This touches `world.ts` in its own commit.
+- Side finding worth a later pass: no background asset's LOD0 is ever drawn at
+  runtime, so near views show LOD1. That may be a cheap fidelity gain.
+- It needs: plates and pairs, the D171 probe, check:ui, then the blind X/Y comparison.
+- Grid-breaking that needs a bake (line-lamp pitch offsets, tote stacks exactly
+  3 high) is held for the combined night re-bake. The lead checks first whether the
+  10 ft lamp pitch is sourced.
+- Not yet covered: the chassis rooms. The next crowd round (costume, headwear,
 dirt, faces; D215 item 1) starts after crowd-r37 merges. Far-field darkness (item 3)
 waits for the night re-bake window.
