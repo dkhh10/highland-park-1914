@@ -1,50 +1,50 @@
 {
  "colour_R001": {
   "incident": {
-   "meter": 0.010304,
-   "exposure": 97.0496
+   "meter": 0.010333,
+   "exposure": 96.7747
   }
  },
  "R001": {
   "medium": "photographicPrint",
   "rule": "shadowThreshold",
-  "key": 3e-06,
-  "exposureScale": 7142.7928,
+  "key": 2e-06,
+  "exposureScale": 7340.3193,
   "fit": {
-   "dHi": 1.7519,
-   "lp": 1.7519
+   "dHi": 1.7193,
+   "lp": 1.7193
   }
  },
  "colour_R003": {
   "incident": {
-   "meter": 0.010483,
-   "exposure": 95.3881
+   "meter": 0.010469,
+   "exposure": 95.5157
   }
  },
  "R003": {
   "medium": "halftonePage",
   "rule": "flashDoseChain",
-  "key": 0.079952,
-  "exposureScale": 70.7282,
+  "key": 0.079879,
+  "exposureScale": 70.7925,
   "fit": {
-   "dHi": 1.1608,
-   "lp": 1.1608
+   "dHi": 1.1552,
+   "lp": 1.1552
   }
  },
  "colour_R004": {
   "incident": {
-   "meter": 0.008326,
-   "exposure": 120.1046
+   "meter": 0.008335,
+   "exposure": 119.9807
   }
  },
  "R004": {
   "medium": "halftonePage",
   "rule": "shadowThreshold",
-  "key": 8e-06,
-  "exposureScale": 2360.0365,
+  "key": 7e-06,
+  "exposureScale": 2489.856,
   "fit": {
-   "dHi": 1.7519,
-   "lp": 1.7519
+   "dHi": 1.7193,
+   "lp": 1.7193
   }
  },
  "colour_R006": {
