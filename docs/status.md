@@ -2198,3 +2198,32 @@ Audit and cleanse: D223 and D224. Still on the second-pass list:
 - the R108 fixed-point re-pick;
 - scorer proposals;
 - slice-3 targets.
+
+## 2026-12-21 09:20: crowd-r38, mach-clutter and mach-farfield merged; combined re-bake running
+
+**Merged today:**
+- lighting: print48, depth49, cleanse50 and cleanse52 (D229–D231);
+- mach-clutter (D232);
+- crowd-r38, preferred 7 of 7 in its second blind round (D233);
+- mach-farfield (D234).
+
+**Main** is 86c9789c, not pushed. Checks:
+- vitest 1237 passed / 3 skipped;
+- checks 1/3/7 at 82.4/99.7/100;
+- check:ui 13/13;
+- D171 12.85 ms.
+
+**Running:** light-rebake53, the combined Cycles re-bake, about 3.7 h. It holds the LOCK. After the bake it runs the plates, re-renders the check:photo references, then check:ui and D171.
+
+**Next:**
+1. Review and merge the re-bake.
+2. Measure far-field daylight (D234 r2).
+3. Crowd r39 (D233 list, plus per-man frustum culling).
+4. Progress snapshot and report:progress.
+5. Round 20 when the visual stack settles. It must state the D223 r5 caveat.
+
+**For Dennis (none blocking):**
+- push;
+- the R108 fixed-point re-pick;
+- scorer proposals;
+- slice-3 targets.
