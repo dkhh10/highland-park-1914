@@ -11,8 +11,9 @@
 //   rs    the band's side reach (largest |projection| on the side axis s = n x f)
 //   tanS  the peak's fall per metre beyond rf (least squares over the peak's top surface; + = down)
 //   top   the crown's top over the band plane (highest cap vertex)
+//   hsMax, wsMax, plMax  crowd r39 fit limits (capFit below): the per-man hs, ws and pl are clamped to them
 
-export interface CapFrame { c: [number, number, number]; n: [number, number, number]; f: [number, number, number]; rf: number; rs: number; tanS: number; top: number }
+export interface CapFrame { c: [number, number, number]; n: [number, number, number]; f: [number, number, number]; rf: number; rs: number; tanS: number; top: number; hsMax?: number; wsMax?: number; plMax?: number }
 /** hs crown height factor (>= 1), ws crown bulge factor (share of the crown's bulge outside the band ellipse kept), pl peak length factor (>= 1). */
 export interface CapShapeParams { hs: number; ws: number; pl: number; fx?: number; sx?: number }
 
@@ -23,6 +24,28 @@ export interface CapShapeParams { hs: number; ws: number; pl: number; fx?: numbe
  * outside the band ellipse keeps the crown over the band.
  */
 export const CROWN_RAMP: [number, number] = [0.45, 0.85];
+/**
+ * Crowd r39 (D233 item 1: "swollen", "pointed" and "vase" caps; flat caps from behind "oversized discs"). Measured on
+ * the built meshes (world/tools/cap_dims.ts), the flat-cap crowns were 24-29 cm across seen from above over heads
+ * 14-15 cm wide (4-7.5 cm of crown beyond the head each side), their tops 0.4-5.5 cm over the head as built and up to
+ * 8 cm with the per-man raise hs, and the per-man peak reached up to 8.8 cm. A soft cloth crown cannot do this: a
+ * cap crown of about 10.5 in (26.7 cm) across lying flat (a reproduction cut from a 1910s original; low confidence)
+ * already spends about 13 cm of its 13.3 cm radius going from the band over a 7 1/8 head (band 9 cm from the axis,
+ * head top 8 cm over the band), so what is left for overhang and puff is a few centimetres, and a crown seen from
+ * above can never be wider than the cloth lying flat. The fit limits per (mesh, piece):
+ *   CROWN_CLEAR_M  the crown's top at most this far over the head's top (cloth plus a little puff; estimate)
+ *   CAP_OVER_MAX_M the crown's bulge beyond the band ellipse, at the sides and back, at most this (estimate: a
+ *                  crown about 22 cm across on a 16 cm band, under the 26.7 cm lying-flat cloth)
+ *   PEAK_MAX_M     the peak's reach beyond the band front at most this (about 2 1/2 in; estimate between the
+ *                  builder's "about 2 in" of crowd pass 9 and the 2 3/4 in of the reproduction)
+ * The crown's narrowing now starts low on the crown wall (WIDTH_RAMP), where the widest ring is; the raise keeps
+ * CROWN_RAMP. A limit below 1 for hs lowers a crown built too high (it never goes under the head: check_cap_shape.ts).
+ */
+export const CROWN_CLEAR_M = 0.02;
+export const CAP_OVER_MAX_M = 0.03;
+export const PEAK_MAX_M = 0.065;
+export const WIDTH_RAMP: [number, number] = [0.25, 0.45];
+
 /** Width (m) of the ramp from the band's front reach rf into the peak. */
 export const PEAK_RAMP: [number, number] = [-0.005, 0.01];
 
@@ -52,7 +75,7 @@ function leastAxis(M: number[][]): number[] {
  * Frames of the given pieces from a mesh's vertices. pos: xyz per vertex; region(i), piece(i): the vertex's region and
  * piece indices; bandRegion / capRegion: the cap_band and cap region indices. Pieces with no band vertex are left out.
  */
-export function capFrames(pos: ArrayLike<number>, count: number, region: (i: number) => number, piece: (i: number) => number, pieces: number[], bandRegion: number, capRegion: number): Map<number, CapFrame> {
+export function capFrames(pos: ArrayLike<number>, count: number, region: (i: number) => number, piece: (i: number) => number, pieces: number[], bandRegion: number, capRegion: number, isHead?: (i: number) => boolean): Map<number, CapFrame> {
   const out = new Map<number, CapFrame>();
   for (const pc of pieces) {
     const band: number[][] = [];
@@ -83,9 +106,52 @@ export function capFrames(pos: ArrayLike<number>, count: number, region: (i: num
       sx += fr; sy += h; sxx += fr * fr; sxy += fr * h; m++;
     }
     const tanS = m >= 3 ? -(m * sxy - sx * sy) / Math.max(1e-12, m * sxx - sx * sx) : 0;
-    out.set(pc, { c: c as [number, number, number], n: n as [number, number, number], f: f as [number, number, number], rf, rs, top, tanS: Math.max(-0.5, Math.min(1.5, tanS)) });
+    const fr: CapFrame = { c: c as [number, number, number], n: n as [number, number, number], f: f as [number, number, number], rf, rs, top, tanS: Math.max(-0.5, Math.min(1.5, tanS)) };
+    if (isHead) Object.assign(fr, capFit(pos, count, (i) => piece(i) === pc && (region(i) === capRegion || region(i) === bandRegion), (i) => piece(i) === pc && region(i) === capRegion, isHead, fr));
+    out.set(pc, fr);
   }
   return out;
+}
+
+/**
+ * Crowd r39: the fit limits of one cap piece on its head (see CROWN_CLEAR_M). headTop: the highest head vertex (hair,
+ * scalp) over the band plane inside the band ellipse. bulge: the largest reach of a crown vertex (over 1.2 cm above
+ * the band) beyond the band ellipse, outside the front quarter (the crown pulled over the peak is the cap's own
+ * shape). peak: the peak's reach beyond rf.
+ */
+export function capFit(pos: ArrayLike<number>, count: number, inPiece: (i: number) => boolean, isCrown: (i: number) => boolean, isHead: (i: number) => boolean, fr: CapFrame): { hsMax: number; wsMax: number; plMax: number; headTop: number; bulge: number; peak: number } {
+  const side = [fr.n[1] * fr.f[2] - fr.n[2] * fr.f[1], fr.n[2] * fr.f[0] - fr.n[0] * fr.f[2], fr.n[0] * fr.f[1] - fr.n[1] * fr.f[0]];
+  let headTop = 0, bulge = 0, peak = 0;
+  for (let i = 0; i < count; i++) {
+    const head = isHead(i);
+    if (!head && !inPiece(i)) continue;
+    const d = sub([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], fr.c);
+    const h = dot(d, fr.n), f = dot(d, fr.f), sd = dot(d, side);
+    const e = Math.sqrt((f / fr.rf) ** 2 + (sd / fr.rs) ** 2);
+    if (head) {
+      if (e <= 1) headTop = Math.max(headTop, h);
+      continue;
+    }
+    if (!isCrown(i)) continue;
+    const rl = Math.hypot(f, sd);
+    if (h > 0.012) {
+      if (rl > 1e-6 && f < 0.5 * rl) bulge = Math.max(bulge, rl - (e > 1e-6 ? rl / e : 0));
+    } else if (f > fr.rf) peak = Math.max(peak, f - fr.rf);
+  }
+  const hsMax = headTop > 0 ? (headTop + CROWN_CLEAR_M) / fr.top : 1;
+  const wsMax = bulge > CAP_OVER_MAX_M ? CAP_OVER_MAX_M / bulge : 1;
+  const plMax = peak > 1e-3 ? Math.max(1, PEAK_MAX_M / peak) : 1;
+  return { hsMax, wsMax, plMax, headTop, bulge, peak };
+}
+
+/**
+ * The per-man shape after the piece's fit limits (crowd r39), on the near meshes. The far meshes (far = true) keep the
+ * r32 shape with their bulge floor wsMin (CAP_SHAPE.wsFarMin) and no fit: their coarse crowns, whose wall triangles
+ * reach down to the head, let the head through when lowered or narrowed low on the wall (check_cap_shape.ts).
+ */
+export function fitShape(s: CapShapeParams, fr: CapFrame, wsMin = 0, far = false): CapShapeParams {
+  if (far) return { ...s, ws: Math.max(s.ws, wsMin) };
+  return { ...s, hs: Math.min(s.hs, fr.hsMax ?? Infinity), ws: Math.min(Math.max(s.ws, wsMin), Math.max(fr.wsMax ?? 1, wsMin)), pl: Math.min(s.pl, fr.plMax ?? Infinity) };
 }
 
 /**
@@ -95,12 +161,15 @@ export function capFrames(pos: ArrayLike<number>, count: number, region: (i: num
  * narrower, never narrower than the band it sits on. In front of the band and low (the peak) the part beyond rf is
  * stretched by pl along f, falling at the peak's own slope.
  */
-export function deformCapPoint(p: number[], fr0: CapFrame, s: CapShapeParams): number[] {
+export function deformCapPoint(p: number[], fr0: CapFrame, s0: CapShapeParams, wsMin = 0, far = false): number[] {
+  const s = fitShape(s0, fr0, wsMin, far);
   const d = sub(p, fr0.c);
   const h = dot(d, fr0.n);
   const r = sub(d, scl(fr0.n, h));
   const tC = smoothstep(CROWN_RAMP[0] * fr0.top, CROWN_RAMP[1] * fr0.top, h);
-  const kb = 1 + (s.ws - 1) * tC;
+  const WR = far ? CROWN_RAMP : WIDTH_RAMP;
+  const tW = smoothstep(WR[0] * fr0.top, WR[1] * fr0.top, h);
+  const kb = 1 + (s.ws - 1) * tW;
   const side = [fr0.n[1] * fr0.f[2] - fr0.n[2] * fr0.f[1], fr0.n[2] * fr0.f[0] - fr0.n[0] * fr0.f[2], fr0.n[0] * fr0.f[1] - fr0.n[1] * fr0.f[0]];
   const fr = dot(r, fr0.f), sr = dot(r, side);
   const rl = Math.hypot(fr, sr);
