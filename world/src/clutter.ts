@@ -41,6 +41,8 @@ export interface ClutterKind {
   shadow: boolean;
   /** Hangs from its origin (a rag over an edge): no lift, its box reaches below the surface. */
   hang?: boolean;
+  /** Departments whose benches may carry this kind (zone.dept must be one of them); "any" for general shop stock and tools. */
+  depts: string[];
   src: Src;
 }
 
@@ -70,6 +72,8 @@ export interface ClutterZone {
   count: [number, number];
   /** Kind weights. */
   mix: Record<string, number>;
+  /** The department of the anchor's work (mach-clutter fix 3, D219): only kinds of that department or "any". */
+  dept: string;
   photo?: string[];
   src: Src;
 }
@@ -179,6 +183,9 @@ const TRIES = 60;
  */
 const EDGE_MAN_FT = 0.25;
 const DEG = Math.PI / 180;
+/** Height bands that only touch (a stack's levels, a prop on a shelf under a top) do not collide; 0.005 ft. Was 0.02, which let a
+ * flat tool (0.017 ft high) share its place with a rod lying on the same top (mach-clutter fix 2, D219). */
+const BAND_TOL = 0.005;
 
 // ---------------------------------------------------------------------------------------------------------------
 // Geometry: oriented rectangles in plan.
@@ -246,9 +253,16 @@ export function posedBox(k: ClutterKind, b: Box): { fp: [number, number, number,
   const fp: [number, number, number, number] = [b.fp[0] * s, b.fp[1] * s, b.fp[2] * s, b.fp[3] * s];
   // lo, hi: the posed prop's lowest and highest point above the surface, its lift included
   if (k.hang) return { fp, lift: 0, lo: b.z0 * s, hi: b.h * s };
+  // a lean (leanMaxDeg) carries the top sideways by up to hi sin(lean): the footprint grows by that on every side,
+  // so a leaning rod cannot reach into its neighbour (mach-clutter fix 2, D219: rod through a piston on the R110 bench)
+  const grow = (r: { fp: [number, number, number, number]; lift: number; lo: number; hi: number }) => {
+    const g = Math.max(0, r.hi) * Math.sin((k.leanMaxDeg ?? 0) * DEG);
+    if (g > 0) r.fp = [r.fp[0] - g, r.fp[1] + g, r.fp[2] - g, r.fp[3] + g];
+    return r;
+  };
   if (!t) {
     const lift = -Math.min(0, b.z0) * s;
-    return { fp, lift, lo: b.z0 * s + lift, hi: b.h * s + lift };
+    return grow({ fp, lift, lo: b.z0 * s + lift, hi: b.h * s + lift });
   }
   // rotation about X: Y' = Y cos t - Z sin t, Z' = Y sin t + Z cos t, over the box corners
   let y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -257,7 +271,7 @@ export function posedBox(k: ClutterKind, b: Box): { fp: [number, number, number,
       const yy = Y * Math.cos(t) - Z * Math.sin(t), zz = Y * Math.sin(t) + Z * Math.cos(t);
       y0 = Math.min(y0, yy); y1 = Math.max(y1, yy); z0 = Math.min(z0, zz); z1 = Math.max(z1, zz);
     }
-  return { fp: [b.fp[0] * s, b.fp[1] * s, y0 * s, y1 * s], lift: -z0 * s, lo: 0, hi: (z1 - z0) * s };
+  return grow({ fp: [b.fp[0] * s, b.fp[1] * s, y0 * s, y1 * s], lift: -z0 * s, lo: 0, hi: (z1 - z0) * s });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -280,6 +294,8 @@ export function validateClutter(raw: unknown): string[] {
     srcOk(`kind ${k.id}`, k.src);
     if (!(k.tone[0] > 0 && k.tone[1] <= 1.2 && k.tone[0] <= k.tone[1])) e.push(`kind ${k.id}: bad tone`);
   }
+  const byKind = new Map((r.kinds ?? []).map((k) => [k.id, k]));
+  for (const k of r.kinds ?? []) if (!Array.isArray(k.depts) || !k.depts.length) e.push(`kind ${k.id}: no depts`);
   const zones = new Set<string>();
   for (const z of r.zones ?? []) {
     if (zones.has(z.id)) e.push(`duplicate zone ${z.id}`);
@@ -287,6 +303,11 @@ export function validateClutter(raw: unknown): string[] {
     srcOk(`zone ${z.id}`, z.src);
     if (!["A", "B", "AB"].includes(z.state)) e.push(`zone ${z.id}: bad state ${z.state}`);
     for (const k of Object.keys(z.mix)) if (!kinds.has(k)) e.push(`zone ${z.id}: unknown kind ${k}`);
+    if (!z.dept) e.push(`zone ${z.id}: no dept`);
+    for (const k of Object.keys(z.mix)) {
+      const d = byKind.get(k)?.depts ?? [];
+      if (byKind.has(k) && !d.includes("any") && !d.includes(z.dept)) e.push(`zone ${z.id} (${z.dept}): kind ${k} belongs to ${d.join(", ") || "no department"}`);
+    }
     if ((z.surface === "top" || z.surface === "shelf") && typeof z.z !== "number") e.push(`zone ${z.id}: no surface height`);
     if (z.count[0] > z.count[1] || z.count[0] < 0) e.push(`zone ${z.id}: bad count`);
   }
@@ -425,7 +446,7 @@ export function expandClutter(rules: ClutterRules, inp: ClutterInputs, stats?: C
         // obstacles in the same height band; on a top, shelf or edge the anchor is the surface, not an obstacle
         const z0 = surfaceZ + pb.lo, z1 = top;
         const own = !zoneFloor || zone.surface === "edge" || !!zone.onAnchor;
-        const hit = (o: Obs) => !(own && o.id === an.id) && stateMeets(o.state, zone.state) && o.z1 > z0 + 0.02 && o.z0 < z1 - 0.02 && overlaps(rr, o.r, m);
+        const hit = (o: Obs) => !(own && o.id === an.id) && stateMeets(o.state, zone.state) && o.z1 > z0 + BAND_TOL && o.z0 < z1 - BAND_TOL && overlaps(rr, o.r, m);
         const ob = obstacles.find(hit);
         if (ob) { no(zone.id, `obstacle ${ob.id.replace(/\.\d+$/, "").replace(/#\d+$/, "")}`); continue; }
         if (placedRects.some(hit)) { no(zone.id, "crowded"); continue; }

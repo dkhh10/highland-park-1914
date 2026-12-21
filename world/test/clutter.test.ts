@@ -47,7 +47,7 @@ describe('clutter layer (mach-clutter)', () => {
     for (const i of items) per[i.zone] = (per[i.zone] ?? 0) + 1;
     console.log(`clutter: ${items.length} props; per zone ${JSON.stringify(per)}`);
     for (const z of ['south_top_B', 'south_top_A', 'north_top_B', 'north_top_A', 'row_top', 'magneto_bench_top', 'post_floor', 'piston_rags']) expect(per[z] ?? 0, z).toBeGreaterThan(3);
-    expect(items.length).toBeGreaterThan(250);
+    expect(items.length).toBeGreaterThan(150);
     expect(items.length).toBeLessThan(600);
   });
 
@@ -84,6 +84,42 @@ describe('clutter layer (mach-clutter)', () => {
       }
       if (FLOOR(i) && !z.onAnchor) expect(i.Z - pb.lift, `${i.id} on the floor`).toBeGreaterThanOrEqual(-1e-3);
     }
+  });
+
+  it('puts only the bench department\'s own parts on a bench (fix 3, D219)', () => {
+    for (const i of items) {
+      const z = zones.get(i.zone)!, k = kinds.get(i.kind)!;
+      expect(k.depts.includes('any') || k.depts.includes(z.dept), `${i.id}: ${i.kind} (${k.depts}) in ${z.id} (${z.dept})`).toBe(true);
+    }
+    // no connecting rods or piston-and-rod assemblies outside the piston-and-rod benches, no magnets outside the magneto ones
+    for (const i of items.filter((x) => ['pr_standing', 'rod_lying', 'rod_bundle', 'rod_heap'].includes(x.kind))) expect(zones.get(i.zone)!.dept, i.id).toBe('piston_rod');
+    for (const i of items.filter((x) => x.kind === 'magnet')) expect(zones.get(i.zone)!.dept, i.id).toBe('magneto');
+    // the validator refuses a job's part on another department's bench
+    const bad = structuredClone(rules);
+    bad.zones.find((z) => z.id === 'row_top')!.mix.pr_standing = 5;
+    expect(validateClutter(bad).some((e) => e.includes('row_top') && e.includes('pr_standing'))).toBe(true);
+  });
+
+  it('keeps a leaning prop clear of its neighbours: the lean is in the footprint (fix 2, D219)', () => {
+    const k = kinds.get('pr_standing')!;
+    const b = boxFromManifest(man.get(k.asset) as never)!;
+    const lean = posedBox(k, b), upright = posedBox({ ...k, leanMaxDeg: 0 }, b);
+    const g = lean.hi * Math.sin((k.leanMaxDeg! * Math.PI) / 180);
+    expect(lean.fp[1] - upright.fp[1]).toBeCloseTo(g, 6);
+    expect(upright.fp[0] - lean.fp[0]).toBeCloseTo(g, 6);
+    // no two props on the same surface (and state) overlap in plan with their lean-grown footprints
+    const onTop = items.filter((i) => !FLOOR(i) && zones.get(i.zone)!.surface !== 'edge');
+    const rect = (i: ClutterItem) => rectOf(posedBox(kinds.get(i.kind)!, boxFromManifest(man.get(i.asset) as never)!).fp, i.X, i.Y, i.rotZ);
+    let pairs = 0;
+    for (let a = 0; a < onTop.length; a++)
+      for (let c = a + 1; c < onTop.length; c++) {
+        const A = onTop[a], C = onTop[c];
+        if (Math.abs(A.Z - C.Z) > 0.5 || (A.state !== 'AB' && C.state !== 'AB' && A.state !== C.state)) continue;
+        if (Math.hypot(A.X - C.X, A.Y - C.Y) > 2) continue;
+        pairs++;
+        expect(overlaps(rect(A), rect(C)), `${A.id} x ${C.id}`).toBe(false);
+      }
+    expect(pairs).toBeGreaterThan(100);
   });
 
   it('is outside the bake: not a layout-digest input, and every bake input still matches', async () => {
