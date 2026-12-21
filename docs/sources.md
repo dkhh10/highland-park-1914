@@ -3160,3 +3160,12 @@ was saved in the repository.
   identified).** archive.org `sim_light-and-lighting-and-environmental-design_1952-08_45_8`. OCR read in context:
   "dirty glass which may absorb 20 to 30 per cent. unless frequently cleaned". UK, offices. Rights: in copyright
   (UK); cite only. Confidence: low-medium.
+
+## Added by crowd-cull39 (per-man culling, split from crowd r39; D239 ruling 3)
+
+Ids used in code comments: `crowd-r39.<name>`. No scored plate gave any value here.
+
+- **crowd-r39.cullRadius 1.7 m, centre 0.9 m** (`world/src/crowdCull.ts`; far in-view test only, the near test keeps its 1.2 m sphere): measured body
+  reach 1.307 m (`world/tools/crowd_cull_bound.ts`, every lod2 vertex skinned by every bone-texture row, b2
+  `place.small_part.magnet.h27`) plus `crowd-r39.cullTool` 0.35 m, `estimate` (a 12 in wrench and about 3 cm of stance
+  turn). Draw decision only, no sim value.
