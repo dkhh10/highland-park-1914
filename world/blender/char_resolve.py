@@ -64,7 +64,7 @@ UNDER["apron_long"] = UNDER["apron_long"] + ("belt",)
 # 0.060 m. Estimates, check_workers --measure on the place.small_part clips (5 bodies, 193 posed frames, same drape):
 # total 16,141 -> 15,263 (jacket/trousers 2,981 -> 2,524, jacket 630 -> 440, apron_half/jacket 766 -> 576). The
 # jacket alone at 0.040 m (apron_half at 0.040) moved the share onto the apron: apron_half/jacket 684 -> 1,933.
-APRON_MAX_PUSH = {"apron_half": 0.060, "apron_long": 0.030, "jacket": 0.040, "apron_long_coat": 0.030}   # crowd r38: + the apron over the jacket, as apron_long (estimate)
+APRON_MAX_PUSH = {"apron_half": 0.060, "apron_long": 0.030, "jacket": 0.040, "apron_long_coat": 0.060}   # crowd r38: + the apron over the jacket, at the cap of the other apron worn over the jacket (apron_half); 0.030 left apron_long_coat/jacket at 20,672 vertex-frames (14.3 per frame, check_workers 21 Dec)
 APRON_ALL_CLIPS = False
 _A = __import__("os").environ.get("HP_APRON_EXP")       # "<half m>,<all clips 0|1>[,<long m>]": diagnostic scans only
 if _A:
