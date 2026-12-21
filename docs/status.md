@@ -2123,6 +2123,9 @@ mach-clutter's code is done (aacec5a5, rebased on 7884985c):
 - Grid-breaking that needs a bake (line-lamp pitch offsets, tote stacks exactly
   3 high) is held for the combined night re-bake. The lead checks first whether the
   10 ft lamp pitch is sourced.
-- Not yet covered: the chassis rooms. The next crowd round (costume, headwear,
+- Not yet covered: the chassis rooms.
+- D217 r6 re-sourcing done (4bb12fc0). Every kind and density now comes from
+  unmatched S001 plates and text. Coats, bench-top cans, floor rod heaps and
+  4-high tote stacks are removed. 287 props at seed 1914. The next crowd round (costume, headwear,
 dirt, faces; D215 item 1) starts after crowd-r37 merges. Far-field darkness (item 3)
 waits for the night re-bake window.
