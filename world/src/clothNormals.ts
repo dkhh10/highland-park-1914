@@ -126,3 +126,148 @@ export function relaxGeometryCloth(g: THREE.BufferGeometry, pieces: readonly str
   g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
   return st;
 }
+
+/**
+ * Crowd r39 (D233 item 4: "jagged vest armhole and chest bands", "sawtooth white edges where the waistcoat meets the
+ * shirt"). Measured on the shipped lod0 meshes (world/tools/cloth_edges_report.ts): the waistcoat's armhole and front
+ * edge loops turn 15-20 deg per vertex on average and its facing (lip) loops 28-35 deg, against 5-8 deg on the shirt's
+ * own neck and hem loops: the decimated edge follows the triangles, so the shirt shows through in teeth. The
+ * waistcoat's open-edge loops can be smoothed along themselves (Taubin lambda/mu, so the loop does not shrink), in
+ * bind space, corners pinned, moves capped at EDGE_MAX_MOVE_M; every other vertex stays. Deterministic.
+ * NOT WIRED into crowd.ts (r39): on the shipped lod0 it lowers the mean turn only from 19-20 to 15-16.5 deg, and a
+ * 6 mm move of the edge towards the body may let the shirt poke over it (the waistcoat sits a few mm off the shirt);
+ * neither can be judged without a render. Kept with world/tools/cloth_edges_report.ts as the measurement; the proposed
+ * fix is in the garment build (char_garment_lod.py: the facing loops keep the outer edge's vertex count).
+ */
+export const EDGE_SMOOTH_PIECES = ["waistcoat"] as const;
+export const EDGE_SMOOTH = { iterations: 6, lambda: 0.5, mu: -0.53 } as const;
+/** Corner test (estimates): turning over +-EDGE_CORNER_SPAN loop vertices above EDGE_CORNER_DEG pins the vertex. */
+export const EDGE_CORNER_SPAN = 3;
+export const EDGE_CORNER_DEG = 50;
+/** Largest move of an edge vertex (m; estimate: the teeth measured are a few mm deep on 2-4 cm edges). */
+export const EDGE_MAX_MOVE_M = 0.006;
+
+export interface EdgeStats { loops: number; vertices: number; turnBefore: number; turnAfter: number; maxMoveMm: number }
+
+/** Boundary loops of the selected vertices' triangles, as welded-vertex index chains (closed loops repeat no vertex). */
+export function boundaryLoops(pos: ArrayLike<number>, index: ArrayLike<number>, count: number, selected: (i: number) => boolean): { weld: Int32Array; loops: number[][]; wpos: Float64Array } {
+  const key = (i: number) => `${Math.round(pos[i * 3] * 2e4)},${Math.round(pos[i * 3 + 1] * 2e4)},${Math.round(pos[i * 3 + 2] * 2e4)}`;
+  const weld = new Int32Array(count).fill(-1);
+  const ids = new Map<string, number>();
+  for (let i = 0; i < count; i++) {
+    if (!selected(i)) continue;
+    const k = key(i);
+    let w = ids.get(k);
+    if (w === undefined) ids.set(k, (w = ids.size));
+    weld[i] = w;
+  }
+  const wpos = new Float64Array(ids.size * 3);
+  for (let i = 0; i < count; i++) if (weld[i] >= 0) for (let a = 0; a < 3; a++) wpos[weld[i] * 3 + a] = pos[i * 3 + a];
+  const ec = new Map<string, number>();
+  for (let t = 0; t + 2 < index.length; t += 3) {
+    const w = [weld[index[t]], weld[index[t + 1]], weld[index[t + 2]]];
+    if (w.some((x) => x < 0)) continue;
+    for (let a = 0; a < 3; a++) {
+      const u = w[a], v = w[(a + 1) % 3];
+      if (u === v) continue;
+      const k = u < v ? `${u}_${v}` : `${v}_${u}`;
+      ec.set(k, (ec.get(k) ?? 0) + 1);
+    }
+  }
+  const adj = new Map<number, number[]>();
+  for (const [k, c] of ec) {
+    if (c !== 1) continue;
+    const [u, v] = k.split("_").map(Number);
+    (adj.get(u) ?? adj.set(u, []).get(u)!).push(v);
+    (adj.get(v) ?? adj.set(v, []).get(v)!).push(u);
+  }
+  const seen = new Set<number>();
+  const loops: number[][] = [];
+  for (const s of [...adj.keys()].sort((a, b) => a - b)) {
+    if (seen.has(s) || adj.get(s)!.length !== 2) continue;
+    const L = [s];
+    seen.add(s);
+    let prev = -1, cur = s;
+    for (;;) {
+      const nx = adj.get(cur)!.find((x) => x !== prev && !seen.has(x) && adj.get(x)!.length === 2);
+      if (nx === undefined) break;
+      L.push(nx);
+      seen.add(nx);
+      prev = cur;
+      cur = nx;
+    }
+    loops.push(L);
+  }
+  return { weld, loops, wpos };
+}
+
+function meanTurn(loops: number[][], P: Float64Array): number {
+  let s = 0, m = 0;
+  for (const L of loops) {
+    if (L.length < 9) continue;
+    for (let i = 0; i < L.length; i++) {
+      const a = L[(i - 1 + L.length) % L.length], b = L[i], c = L[(i + 1) % L.length];
+      const d1 = [0, 1, 2].map((k) => P[b * 3 + k] - P[a * 3 + k]), d2 = [0, 1, 2].map((k) => P[c * 3 + k] - P[b * 3 + k]);
+      const l = Math.hypot(...d1) * Math.hypot(...d2) || 1;
+      s += Math.acos(Math.max(-1, Math.min(1, (d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2]) / l)));
+      m++;
+    }
+  }
+  return m ? (s / m) * (180 / Math.PI) : 0;
+}
+
+/** Smooths the open-edge loops (9 vertices or more, closed) of the selected vertices in place; positions xyz per vertex. */
+export function smoothEdgeLoops(pos: Float32Array, index: ArrayLike<number>, count: number, selected: (i: number) => boolean, opts: { iterations: number; lambda: number; mu: number } = EDGE_SMOOTH): EdgeStats {
+  const { weld, loops, wpos } = boundaryLoops(pos, index, count, selected);
+  const closed = loops.filter((L) => L.length >= 9);
+  const before = meanTurn(closed, wpos);
+  const P = wpos.slice();
+  // corners of the cut (the waistcoat's front points, the V of the neck) stay: a vertex whose loop turns more than
+  // EDGE_CORNER_DEG between its neighbours EDGE_CORNER_SPAN away is pinned
+  const pinned = new Set<number>();
+  for (const L of closed) for (let i = 0; i < L.length; i++) {
+    const k = EDGE_CORNER_SPAN, a = L[(i - k + L.length) % L.length], b = L[i], c = L[(i + k) % L.length];
+    const d1 = [0, 1, 2].map((j) => wpos[b * 3 + j] - wpos[a * 3 + j]), d2 = [0, 1, 2].map((j) => wpos[c * 3 + j] - wpos[b * 3 + j]);
+    const cs = (d1[0] * d2[0] + d1[1] * d2[1] + d1[2] * d2[2]) / (Math.hypot(...d1) * Math.hypot(...d2) || 1);
+    if (Math.acos(Math.max(-1, Math.min(1, cs))) * (180 / Math.PI) > EDGE_CORNER_DEG) pinned.add(b);
+  }
+  for (let it = 0; it < opts.iterations; it++) for (const f of [opts.lambda, opts.mu]) {
+    const Q = P.slice();
+    for (const L of closed) for (let i = 0; i < L.length; i++) {
+      const a = L[(i - 1 + L.length) % L.length], b = L[i], c = L[(i + 1) % L.length];
+      if (pinned.has(b)) continue;
+      for (let k = 0; k < 3; k++) Q[b * 3 + k] = P[b * 3 + k] + f * (0.5 * (P[a * 3 + k] + P[c * 3 + k]) - P[b * 3 + k]);
+    }
+    P.set(Q);
+  }
+  // the teeth are a few millimetres; no vertex moves more than EDGE_MAX_MOVE_M
+  for (let w = 0; w < P.length / 3; w++) {
+    const d = [0, 1, 2].map((k) => P[w * 3 + k] - wpos[w * 3 + k]);
+    const l = Math.hypot(...d);
+    if (l > EDGE_MAX_MOVE_M) for (let k = 0; k < 3; k++) P[w * 3 + k] = wpos[w * 3 + k] + (d[k] * EDGE_MAX_MOVE_M) / l;
+  }
+  let maxMove = 0, v = 0;
+  for (let i = 0; i < count; i++) {
+    const w = weld[i];
+    if (w < 0) continue;
+    const d = Math.hypot(P[w * 3] - wpos[w * 3], P[w * 3 + 1] - wpos[w * 3 + 1], P[w * 3 + 2] - wpos[w * 3 + 2]);
+    if (d > 0) v++;
+    maxMove = Math.max(maxMove, d);
+    for (let k = 0; k < 3; k++) pos[i * 3 + k] = P[w * 3 + k];
+  }
+  return { loops: closed.length, vertices: v, turnBefore: +before.toFixed(1), turnAfter: +meanTurn(closed, P).toFixed(1), maxMoveMm: +(maxMove * 1000).toFixed(1) };
+}
+
+/** smoothEdgeLoops on a worker geometry (crowd.ts), the waistcoat piece. */
+export function smoothGeometryEdges(g: THREE.BufferGeometry, pieces: readonly string[]): EdgeStats | null {
+  const P = g.getAttribute("position"), U1 = g.getAttribute("uv1"), idx = g.getIndex();
+  if (!P || !U1 || !idx) return null;
+  const pcs = new Set(EDGE_SMOOTH_PIECES.map((p) => pieces.indexOf(p)).filter((i) => i >= 0));
+  const n = P.count;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = P.getX(i); pos[i * 3 + 1] = P.getY(i); pos[i * 3 + 2] = P.getZ(i); }
+  const st = smoothEdgeLoops(pos, idx.array as ArrayLike<number>, n, (i) => pcs.has(Math.round(U1.getY(i))));
+  for (let i = 0; i < n; i++) P.setXYZ(i, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+  P.needsUpdate = true;
+  return st;
+}
