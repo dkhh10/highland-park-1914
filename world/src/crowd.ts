@@ -1822,12 +1822,11 @@ export class Crowd {
     const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { clips?: NeighbourCollision; mixed?: NeighbourCollisionMixed } }).neighbourCollision;
     const ownVariant = spreadNeighbourVariants(ownRows, nc?.clips ?? {}, nc?.mixed ?? {});
     const ranked = list
-      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
+      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos), farIn: farManInView(this.frustum, x.pos) }))
       .sort((a, b) => a.d - b.d);
     let nNear = 0;
     const gaps = new Set<string>();
-    for (const { x, d, inView } of ranked) {
-      const farIn = inView; // crowd r39 (D235 ruling 1): one sphere for the near and far tests
+    for (const { x, d, inView, farIn } of ranked) {
       const look = this.lookOf(x.w.id);
       let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       // crowd r07: a carry clip excluded on his body (the wheel through him, diag_carry.py) is not
@@ -2079,11 +2078,12 @@ export class Crowd {
     }
   }
   private readonly frustum = new THREE.Frustum();
-  /** A man's sphere touches the view frustum. Crowd r39 (D235 ruling 1): the near test uses the far cull's sphere
-   * (crowdCull.ts: measured body reach 1.31 m plus 0.35 m tool margin, radius 1.7 m; was 1.2 m, smaller than the reach),
-   * so a man whose hand or tool is in frame is never left out of the near set at the frame edge. */
+  private readonly sphere = new THREE.Sphere();
+  /** A standing man (sphere 1.2 m around his middle, a margin for arms and tools) touches the view frustum. */
   private inView(pos: [number, number, number]): boolean {
-    return farManInView(this.frustum, pos);
+    this.sphere.center.set(pos[0], pos[1] + 0.9, pos[2]);
+    this.sphere.radius = 1.2;
+    return this.frustum.intersectsSphere(this.sphere);
   }
 
   private setNearProp(man: NearMan, propAsset: string | null, toolPart: string | null): void {

@@ -2875,7 +2875,7 @@ rendering. Old values kept as `*withdrawn52` fields beside the new ones.
   (recipe default), oilRuns 0.5 re-based as the D223 middle; shop pipe columns to light paint (mat.env.steel_roof_light)
   from the unmatched views S147 p.11 and S001 p.419 lower (re-rules D076 K1; dark lower band not modelled).
 
-## Added by crowd r39 (2026-12-21; D234 r3, D235 rulings 1-4): culling bound, cap fit, cloth normals, hair cut, skin
+## Added by crowd r39 (2026-12-21; D234 r3, D235 rulings 1-4): cap fit, cloth normals, hair cut, skin
 
 One new source id (S383, a graphics reference, not a period source). Every other value below is `estimate` with its reason.
 Ids used in code comments: `crowd-r39.<name>`. No scored plate (R001-R004, R108, R110-R112) gave any value here: the
@@ -2893,14 +2893,10 @@ critics' notes on them named the faults only (D217 r2, D235 ruling 2).
   16.2 form and the value of its skin example (Example 16-1). Scalar, so no hue shift (D227). Not from any matched
   plate. Diagnosis basis: the near skin material had no subsurface term (crowd r39 item 6). (An unmerged draft of this
   round cited Penner and Borshukov 2011, GPU Pro 2, for 0.25 without reading it; removed before merge, it has no
-  source id in this ledger. S384 is Kimball and Hand 1922, unrelated.)
+  source id in this ledger.)
 - **crowd-r39.skinRelief max 1.3** (`world/src/workerVariant.ts` `SKIN_VARY.relief`, was [1.1, 2.1], now [1.1, 1.3]):
   `estimate`. Measured on `assets/char/tex/tex.char.skin.packed.webp`: the strongest 1 % of skin normals tilt 45 deg
   at relief 1.0 and reach the 0.95 xy clamp (72 deg) at 1.6 and above, an unphysical slope for skin relief.
-- **crowd-r39.cullRadius 1.7 m, centre 0.9 m** (`world/src/crowdCull.ts`; near and far in-view test): measured body
-  reach 1.307 m (`world/tools/crowd_cull_bound.ts`, every lod2 vertex skinned by every bone-texture row, b2
-  `place.small_part.magnet.h27`) plus `crowd-r39.cullTool` 0.35 m, `estimate` (a 12 in wrench and about 3 cm of stance
-  turn). Draw decision only, no sim value.
 - **crowd-r39.capCrownClear 2 cm, capOverMax 3 cm, capPeakMax 6.5 cm** (`world/src/capFrame.ts` `CROWN_CLEAR_M`,
   `CAP_OVER_MAX_M`, `PEAK_MAX_M`; near flat caps): `estimate`, confidence low. Reasoning: a soft flat cap of the
   period lies on the crown of the head, its fullness falling forward to the peak, not standing up or out; built
@@ -3243,3 +3239,12 @@ was saved in the repository.
   identified).** archive.org `sim_light-and-lighting-and-environmental-design_1952-08_45_8`. OCR read in context:
   "dirty glass which may absorb 20 to 30 per cent. unless frequently cleaned". UK, offices. Rights: in copyright
   (UK); cite only. Confidence: low-medium.
+
+## Added by crowd-cull39 (per-man culling, split from crowd r39; D239 ruling 3)
+
+Ids used in code comments: `crowd-r39.<name>`. No scored plate gave any value here.
+
+- **crowd-r39.cullRadius 1.7 m, centre 0.9 m** (`world/src/crowdCull.ts`; far in-view test only, the near test keeps its 1.2 m sphere): measured body
+  reach 1.307 m (`world/tools/crowd_cull_bound.ts`, every lod2 vertex skinned by every bone-texture row, b2
+  `place.small_part.magnet.h27`) plus `crowd-r39.cullTool` 0.35 m, `estimate` (a 12 in wrench and about 3 cm of stance
+  turn). Draw decision only, no sim value.
