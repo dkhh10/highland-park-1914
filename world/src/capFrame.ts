@@ -13,7 +13,7 @@
 //   top   the crown's top over the band plane (highest cap vertex)
 //   hsMax, wsMax, plMax  crowd r39 fit limits (capFit below): the per-man hs, ws and pl are clamped to them
 
-export interface CapFrame { c: [number, number, number]; n: [number, number, number]; f: [number, number, number]; rf: number; rs: number; tanS: number; top: number; hsMax?: number; wsMax?: number; plMax?: number }
+export interface CapFrame { c: [number, number, number]; n: [number, number, number]; f: [number, number, number]; rf: number; rs: number; tanS: number; top: number; hsMax?: number; wsMax?: number; plMax?: number; wsLo?: number; wsLoFar?: number }
 /** hs crown height factor (>= 1), ws crown bulge factor (share of the crown's bulge outside the band ellipse kept), pl peak length factor (>= 1). */
 export interface CapShapeParams { hs: number; ws: number; pl: number; fx?: number; sx?: number }
 
@@ -45,6 +45,13 @@ export const CROWN_CLEAR_M = 0.02;
 export const CAP_OVER_MAX_M = 0.03;
 export const PEAK_MAX_M = 0.065;
 export const WIDTH_RAMP: [number, number] = [0.25, 0.45];
+/**
+ * Crowd r39 (GPU phase): the narrowed crown keeps at least this much room outside the head where the head (hair shell,
+ * scalp) bulges past the band ellipse (capFit wsLo). The r39 hair (char_mh_build HAIR_CLIP_RAISE) fills the sides
+ * under the cap, and the narrowest crowns let it through by up to 4 mm (check_cap_shape.ts). Estimate: the check
+ * counts a vertex through at 1 mm; 2 mm leaves a cloth's thickness.
+ */
+export const WS_HEAD_CLEAR_M = 0.002;
 
 /** Width (m) of the ramp from the band's front reach rf into the peak. */
 export const PEAK_RAMP: [number, number] = [-0.005, 0.01];
@@ -119,21 +126,25 @@ export function capFrames(pos: ArrayLike<number>, count: number, region: (i: num
  * the band) beyond the band ellipse, outside the front quarter (the crown pulled over the peak is the cap's own
  * shape). peak: the peak's reach beyond rf.
  */
-export function capFit(pos: ArrayLike<number>, count: number, inPiece: (i: number) => boolean, isCrown: (i: number) => boolean, isHead: (i: number) => boolean, fr: CapFrame): { hsMax: number; wsMax: number; plMax: number; headTop: number; bulge: number; peak: number } {
+export function capFit(pos: ArrayLike<number>, count: number, inPiece: (i: number) => boolean, isCrown: (i: number) => boolean, isHead: (i: number) => boolean, fr: CapFrame): { hsMax: number; wsMax: number; plMax: number; headTop: number; bulge: number; peak: number; wsLo: number; wsLoFar: number } {
   const side = [fr.n[1] * fr.f[2] - fr.n[2] * fr.f[1], fr.n[2] * fr.f[0] - fr.n[0] * fr.f[2], fr.n[0] * fr.f[1] - fr.n[1] * fr.f[0]];
   let headTop = 0, bulge = 0, peak = 0;
+  // crowd r39 (wsLo): head points past the band ellipse and crown points, as (azimuth, height, reach past the ellipse)
+  const headOut: number[][] = [], crown: number[][] = [];
   for (let i = 0; i < count; i++) {
     const head = isHead(i);
     if (!head && !inPiece(i)) continue;
     const d = sub([pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], fr.c);
     const h = dot(d, fr.n), f = dot(d, fr.f), sd = dot(d, side);
     const e = Math.sqrt((f / fr.rf) ** 2 + (sd / fr.rs) ** 2);
+    const rl = Math.hypot(f, sd);
     if (head) {
       if (e <= 1) headTop = Math.max(headTop, h);
+      else if (h > 0 && rl > 1e-6) headOut.push([Math.atan2(sd, f), h, rl - rl / e]);
       continue;
     }
     if (!isCrown(i)) continue;
-    const rl = Math.hypot(f, sd);
+    if (rl > 1e-6 && e > 1e-6) crown.push([Math.atan2(sd, f), h, rl - rl / e]);
     if (h > 0.012) {
       if (rl > 1e-6 && f < 0.5 * rl) bulge = Math.max(bulge, rl - (e > 1e-6 ? rl / e : 0));
     } else if (f > fr.rf) peak = Math.max(peak, f - fr.rf);
@@ -141,7 +152,28 @@ export function capFit(pos: ArrayLike<number>, count: number, inPiece: (i: numbe
   const hsMax = headTop > 0 ? (headTop + CROWN_CLEAR_M) / fr.top : 1;
   const wsMax = bulge > CAP_OVER_MAX_M ? CAP_OVER_MAX_M / bulge : 1;
   const plMax = peak > 1e-3 ? Math.max(1, PEAK_MAX_M / peak) : 1;
-  return { hsMax, wsMax, plMax, headTop, bulge, peak };
+  const floor = (ramp: [number, number]) => {
+    let lo = 0;
+    for (const [az, h, over] of headOut) {
+      const tW = smoothstep(ramp[0] * fr.top, ramp[1] * fr.top, h);
+      if (tW <= 0) continue;
+      // the crown beside the head point: within 20 degrees of its azimuth, the reach interpolated at its height
+      // between the nearest crown vertex below and above it (the crown wall's chord)
+      let lo_ = [-Infinity, 0], hi_ = [Infinity, 0];
+      for (const [a, hc, oc] of crown) {
+        if (Math.abs(Math.atan2(Math.sin(a - az), Math.cos(a - az))) >= 0.35) continue;
+        if (hc <= h && hc > lo_[0]) lo_ = [hc, oc];
+        if (hc >= h && hc < hi_[0]) hi_ = [hc, oc];
+      }
+      if (!Number.isFinite(lo_[0]) || !Number.isFinite(hi_[0])) continue;
+      const c = hi_[0] - lo_[0] > 1e-6 ? lo_[1] + (hi_[1] - lo_[1]) * (h - lo_[0]) / (hi_[0] - lo_[0]) : Math.min(lo_[1], hi_[1]);
+      if (c <= 0) { lo = 1; continue; }
+      const kb = (over + WS_HEAD_CLEAR_M) / c;
+      lo = Math.max(lo, Math.min(1, 1 - (1 - kb) / tW));
+    }
+    return lo;
+  };
+  return { hsMax, wsMax, plMax, headTop, bulge, peak, wsLo: floor(WIDTH_RAMP), wsLoFar: floor(CROWN_RAMP) };
 }
 
 /**
@@ -150,8 +182,20 @@ export function capFit(pos: ArrayLike<number>, count: number, inPiece: (i: numbe
  * reach down to the head, let the head through when lowered or narrowed low on the wall (check_cap_shape.ts).
  */
 export function fitShape(s: CapShapeParams, fr: CapFrame, wsMin = 0, far = false): CapShapeParams {
-  if (far) return { ...s, ws: Math.max(s.ws, wsMin) };
-  return { ...s, hs: Math.min(s.hs, fr.hsMax ?? Infinity), ws: Math.min(Math.max(s.ws, wsMin), Math.max(fr.wsMax ?? 1, wsMin)), pl: Math.min(s.pl, fr.plMax ?? Infinity) };
+  if (far) return { ...s, ws: Math.max(s.ws, wsMin, fr.wsLoFar ?? 0) };
+  return { ...s, hs: Math.min(s.hs, fr.hsMax ?? Infinity), ws: Math.max(Math.min(Math.max(s.ws, wsMin), Math.max(fr.wsMax ?? 1, wsMin)), fr.wsLo ?? 0), pl: Math.min(s.pl, fr.plMax ?? Infinity) };
+}
+
+/**
+ * Crowd r39: the shader's t4.z carries wsMax and the head floor together: 2 * round(1024 * wsLo) + wsMax (wsMax is at
+ * most 1, so the two part exactly in float32). capWsUnpack is the inverse (the shader does the same arithmetic).
+ */
+export function capWsPack(wsMax: number, wsLo: number): number {
+  return 2 * Math.round(1024 * Math.min(1, Math.max(0, wsLo))) + Math.min(1, wsMax);
+}
+export function capWsUnpack(t: number): { wsMax: number; wsLo: number } {
+  const k = Math.floor(t / 2);
+  return { wsMax: t - 2 * k, wsLo: k / 1024 };
 }
 
 /**

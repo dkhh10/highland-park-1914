@@ -2621,12 +2621,14 @@ def body_arrays(sk, lod):
     G = cg.build(sk, b, cg.working_poses(sk))
     L = cg.landmarks(sk, b)
     garments = []
+    facing_extra = 0   # crowd r39: triangles the waistcoat's matched facings add (char_garment_lod FACING_MATCH)
     for gid in cg.GARMENTS:
         if gid == "braces":
             g = gl.braces(G, b, L, lod)
         else:
             g = gl.garment_lod(gid, G[gid], lod, L, cg.BUDGET[gid][lod] + LOD_EXTRA.get((gid, lod), 0))
             g.pop("surface_tris", None)
+            facing_extra += int(g.pop("facing_extra", 0))
             if gid.startswith("apron"):
                 g = gl.merge([g, gl.apron_straps(gid, G, G[gid], b, L, lod)])
         garments.append(g)
@@ -2653,6 +2655,9 @@ def body_arrays(sk, lod):
     r38_tris = sum(len(g["F"]) for g in garments[len(cg.GARMENTS):])
     _hp = np.asarray(pcs["PIECE"])
     r38_tris += int((_hp[np.asarray(pcs["F"])] == cr.PC["hat_bowler"]).all(axis=1).sum())
+    # crowd r39: the matched waistcoat facings likewise, on top of the budget (first build without this: lod0 hand
+    # triangles 344-364 against r38's 548-586)
+    r38_tris += facing_extra
     # every piece counts: hidden ones are still drawn (masked)
     target = BUDGET[lod] + r38_tris - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \
         - (ce.n_tris(lod) if EYES_REBUILT else 0)

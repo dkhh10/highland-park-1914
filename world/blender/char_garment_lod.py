@@ -417,6 +417,7 @@ def garment_lod(gid, g, lod, L, target):
             parts += apron_thickness(gid, V, tris, N, Wf, t, lod)
     elif lod < 2:
         vreg = _vertex_region(tris, treg, len(V))
+        facing_extra = 0
         for loop in cg.boundary_loops(tris):
             P, Nn, A = loop_frames(V, tris, N, loop)
             where = classify(gid, P, L)
@@ -427,6 +428,7 @@ def garment_lod(gid, g, lod, L, target):
             nwant = {"sleeve": 14, "neck": 18, "leg": 14, "armhole": 14}.get(where, 22)
             if lod == 1:
                 nwant = max(8, nwant // 2)
+            n_r38 = min(len(loop), nwant)
             if lod == 0 and gid in FACING_MATCH:
                 # crowd r39 (D235 ruling 5): the lip and facing take every border vertex of the surface (kept at
                 # lod0, decimate keep_border), so their first ring lies on the surface's own edge. Resampled to
@@ -435,6 +437,9 @@ def garment_lod(gid, g, lod, L, target):
                 nwant = len(loop)
             P, Nn, A, Wl = resample_loop(P, Nn, A, Wf[loop], nwant)
             spec = opening_spec(kind, t, s, lod)
+            # crowd r39: the triangles the matched facing adds over the r38 resampled loop (2 per point per strip),
+            # reported so the skin's decimation target does not pay for them (char_mh_build.body_arrays; D226 ruling 2)
+            facing_extra += 2 * sum(1 for f_ in spec["faces"] if f_ is not None) * max(0, len(P) - n_r38)
             if kind in ("soft_collar", "jacket_collar"):
                 fp = front_points(P, L, s)
                 last = spec["rings"][-2:]
@@ -461,6 +466,7 @@ def garment_lod(gid, g, lod, L, target):
         parts += placket(V, tris, Wf, L, lod, gid)
     out = merge(parts)
     out["surface_tris"] = surf_tris
+    out["facing_extra"] = locals().get("facing_extra", 0)
     return out
 
 

@@ -63,3 +63,34 @@ describe("cap fit on the built bodies (cap_dims.ts)", () => {
     expect(n).toBe(5 * 3 * 3);
   }, 60_000);
 });
+
+describe("cap width floor from the head (crowd r39 GPU phase)", () => {
+  it("packs wsMax and wsLo into one float and back", async () => {
+    const { capWsPack, capWsUnpack } = await import("../src/capFrame");
+    for (const [m, lo] of [[1, 0], [0.42, 0.73], [0.999, 1], [0.2, 0.5]]) {
+      const t = Math.fround(capWsPack(m, lo));
+      const u = capWsUnpack(t);
+      expect(u.wsMax).toBeCloseTo(m, 3);
+      expect(u.wsLo).toBeCloseTo(Math.round(lo * 1024) / 1024, 6);
+    }
+  });
+  it("keeps the narrowed crown outside a head that bulges past the band", () => {
+    // band radius 0.09; crown bulging to 0.15 at h 0.04; a head reaching 0.125 at h 0.04 (past the band ellipse)
+    const pos: number[] = [], reg: number[] = [], pc: number[] = [];
+    const BAND = 1, CAP = 2, HEAD = 3;
+    for (let k = 0; k < 36; k++) {
+      const a = (k / 36) * 2 * Math.PI;
+      pos.push(0.09 * Math.sin(a), 0, 0.09 * Math.cos(a)); reg.push(BAND); pc.push(7);
+      for (const [h, r] of [[0.02, 0.12], [0.04, 0.15], [0.07, 0.1], [0.09, 0.02]]) { pos.push(r * Math.sin(a), h, r * Math.cos(a)); reg.push(CAP); pc.push(7); }
+      for (const [h, r] of [[0.04, 0.125], [0.06, 0.0]]) { pos.push(r * Math.sin(a), h, r * Math.cos(a)); reg.push(HEAD); pc.push(0); }
+    }
+    const n = pos.length / 3;
+    const fr = capFrames(pos, n, (i) => reg[i], (i) => pc[i], [7], BAND, CAP, (i) => reg[i] === HEAD).get(7) as CapFrame;
+    expect(fr.wsLo).toBeGreaterThan(0);
+    const s = fitShape({ hs: 1, ws: 0, pl: 1 }, fr);
+    expect(s.ws).toBeGreaterThanOrEqual(fr.wsLo as number);
+    // the crown point at h 0.04 stays outside the head point beside it by at least the clearance
+    const q = deformCapPoint([0, 0.04, 0.15], fr, { hs: 1, ws: 0, pl: 1 });
+    expect(Math.hypot(q[0], q[2])).toBeGreaterThanOrEqual(0.125 + 0.0019);
+  });
+});

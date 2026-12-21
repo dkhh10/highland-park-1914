@@ -35,7 +35,7 @@ import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
 import { departmentOf, postureVariant, type PostureClass } from "./crowdPosture";
 import { CAP_SHAPE, capShape, capSlumpCode, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, SKIN_LOOK_REGIONS, SKIN_VARY, skinVary, soilExponent, soilLevel, type VariantTables, type WorkerLook } from "./workerVariant";
-import { capFrames, CROWN_RAMP, PEAK_RAMP, WIDTH_RAMP, type CapFrame } from "./capFrame";
+import { capFrames, capWsPack, CROWN_RAMP, PEAK_RAMP, WIDTH_RAMP, type CapFrame } from "./capFrame";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
@@ -484,7 +484,9 @@ function capDeform(p: N, k: N, c4: N, n4: N, f4: N, t4: N, on: N, wsMin: number,
   // crowd r39: t4 = (tanS, hsMax, wsMax, plMax), the piece's fit limits (capFrame.ts capFit, fitShape)
   const tanS = t4.x;
   // the far meshes keep the r32 shape (capFrame.ts fitShape)
-  const ws = far ? k.x.max(wsMin) : k.x.max(wsMin).min(t4.z.max(wsMin)), hs = far ? k.y : k.y.min(t4.y), pl = far ? k.z : k.z.min(t4.w);
+  // t4.z = 2 * round(1024 * wsLo) + wsMax (capFrame.ts capWsPack): wsLo, the head's floor under the narrowed crown
+  const wsK = L.floor(t4.z.mul(0.5)), wsMaxU = t4.z.sub(wsK.mul(2)), wsLo = wsK.div(1024);
+  const ws = far ? k.x.max(wsMin).max(wsLo) : k.x.max(wsMin).min(wsMaxU.max(wsMin)).max(wsLo), hs = far ? k.y : k.y.min(t4.y), pl = far ? k.z : k.z.min(t4.w);
   const WR = far ? CROWN_RAMP : WIDTH_RAMP;
   const d = p.sub(c);
   const h = d.dot(n);
@@ -536,10 +538,11 @@ function capFramesOf(g: THREE.BufferGeometry): Map<number, CapFrame> {
   capFrameCache.set(g, m);
   return m;
 }
-/** A frame as the shader's four vec4 (c, rf | n, rs | f, top | tanS, hsMax, wsMax, plMax). */
-function capFrameVec(fr: CapFrame | undefined): [THREE.Vector4, THREE.Vector4, THREE.Vector4, THREE.Vector4] {
+/** A frame as the shader's four vec4 (c, rf | n, rs | f, top | tanS, hsMax, wsMax and wsLo packed, plMax). far: the far
+ * meshes' head floor (wsLoFar, their crown ramp). */
+function capFrameVec(fr: CapFrame | undefined, far = false): [THREE.Vector4, THREE.Vector4, THREE.Vector4, THREE.Vector4] {
   if (!fr) return [new THREE.Vector4(0, 0, 0, 1), new THREE.Vector4(0, 1, 0, 1), new THREE.Vector4(0, 0, 1, 1), new THREE.Vector4(0, 1e3, 1, 1e3)];
-  return [new THREE.Vector4(...fr.c, fr.rf), new THREE.Vector4(...fr.n, fr.rs), new THREE.Vector4(...fr.f, fr.top), new THREE.Vector4(fr.tanS, fr.hsMax ?? 1e3, fr.wsMax ?? 1, fr.plMax ?? 1e3)];
+  return [new THREE.Vector4(...fr.c, fr.rf), new THREE.Vector4(...fr.n, fr.rs), new THREE.Vector4(...fr.f, fr.top), new THREE.Vector4(fr.tanS, fr.hsMax ?? 1e3, capWsPack(fr.wsMax ?? 1, (far ? fr.wsLoFar : fr.wsLo) ?? 0), fr.plMax ?? 1e3)];
 }
 const NO_CAP = capFrameVec(undefined);
 
@@ -772,7 +775,7 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   setCapFrames(frames: Map<number, CapFrame>): void {
     FLAT_CAP_IDX.forEach((pc, i) => {
       const fr = frames.get(pc);
-      const [c, n, f, t] = capFrameVec(fr);
+      const [c, n, f, t] = capFrameVec(fr, true);
       const u = this.capU[i];
       u.piece.value = fr ? pc : -1;
       u.c.value.copy(c);

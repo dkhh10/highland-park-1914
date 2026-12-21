@@ -17,7 +17,8 @@ import { boundaryLoops, EDGE_SMOOTH_PIECES, smoothEdgeLoops, type EdgeStats } fr
  */
 export function lipGap(pos: ArrayLike<number>, index: ArrayLike<number>, count: number, selected: (i: number) => boolean): number[] {
   const { loops, wpos } = boundaryLoops(pos, index, count, selected);
-  const big = loops.filter((L) => L.length >= 30), lips = loops.filter((L) => L.length >= 9 && L.length <= 22);
+  // r39 build: the lips carry the surface loop's own count (30 or more), so a lip is any other loop of 9 or more
+  const big = loops.filter((L) => L.length >= 30), lips = loops.filter((L) => L.length >= 9);
   const P = (i: number) => [wpos[i * 3], wpos[i * 3 + 1], wpos[i * 3 + 2]];
   const segD = (p: number[], a: number[], b: number[]) => {
     const ab = [0, 1, 2].map((k) => b[k] - a[k]), ap = [0, 1, 2].map((k) => p[k] - a[k]);
@@ -28,7 +29,7 @@ export function lipGap(pos: ArrayLike<number>, index: ArrayLike<number>, count: 
   for (const L of big) for (const v of L) {
     const p = P(v);
     let best = Infinity;
-    for (const M of lips) for (let i = 0; i < M.length; i++) best = Math.min(best, segD(p, P(M[i]), P(M[(i + 1) % M.length])));
+    for (const M of lips) if (M !== L) for (let i = 0; i < M.length; i++) best = Math.min(best, segD(p, P(M[i]), P(M[(i + 1) % M.length])));
     if (best < 0.03) out.push(best);
   }
   return out;

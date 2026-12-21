@@ -2910,6 +2910,11 @@ critics' notes on them named the faults only (D217 r2, D235 ruling 2).
   confidence low. Peak about 2 in (5 cm) from the char_rig.py builder's note, allowed to 6.5 cm for the per-man spread.
   `crowd-r39.capWidthRamp` [0.25, 0.45] of the crown height: the band keeps its size, the bulge limit fades in above it
   (`estimate`, set where check_cap_shape.ts found no head poke on the near meshes).
+- **crowd-r39.capHeadClear 2 mm** (`world/src/capFrame.ts` `WS_HEAD_CLEAR_M`, capFit `wsLo`, near and far flat caps):
+  the narrowed crown keeps at least this much room outside a head (hair shell, scalp) that reaches past the band
+  ellipse. `estimate`, confidence low: check_cap_shape.ts counts a vertex through the crown at 1 mm; 2 mm leaves about
+  a cloth's thickness. Added after the r39 hair (HAIR_CLIP_RAISE) filled the sides under the cap and the narrowest
+  crowns let it through by up to 4 mm on the near meshes. No photo gave it.
 - **crowd-r39.clothRelax** (`world/src/clothNormals.ts` `CLOTH_RELAX`: 6 iterations, lambda 0.6, keep 0.85; shirts and
   jacket, torso and sleeve regions): `estimate`. Reasoning: the shirt meshes are an offset of the body, so their normals
   carried the body's muscle relief; cloth over a torso does not follow it. Values chosen to halve the mean normal
