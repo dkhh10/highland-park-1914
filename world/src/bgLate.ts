@@ -51,8 +51,11 @@ export const BG_NO_SHADOW_ASSETS: ReadonlySet<string> = new Set(["prop.bg.wip.pr
  * 3 ft from the R110 lens (docs/qa/dev_mach_clutter.md), so the runtime draws main's lod1 again. The detailed lod0
  * waits in the night re-bake queue (world/lighting/rebake_queue/mach-clutter_sort_shelves.patch), which puts the asset
  * back here.
+ *
+ * light-rebake53 (combined re-bake, D212/D232): the patch is applied and the detailed lod0 rebuilt and packed
+ * (5,140 triangles, UV2 pass at LM_PX 128, 1,565 islands); the asset is back.
  */
-export const BG_LOD0_ASSETS: ReadonlySet<string> = new Set<string>([]);
+export const BG_LOD0_ASSETS: ReadonlySet<string> = new Set<string>(["prop.bg.sort_shelves"]);
 
 /** Bake record of the background (lightmap.json background.assets): id -> { sha256 } (or a bare hash). */
 export type BakeAssets = Record<string, unknown>;

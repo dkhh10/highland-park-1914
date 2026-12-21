@@ -27,7 +27,7 @@
  "generator": "world/blender/light_johnr.py --part <part> (one Blender process per part, world/blender/bake_johnr.sh) + light_johnr.py --finalize",
  "encoding": {
   "rgb": "stored = (L / range)^(1/2.2); L = outgoing radiance of a white Lambertian surface (E/pi) relative to overcast zenith radiance 1.0 (as shop_se.lightmap.json)",
-  "alpha": "baked ambient occlusion, distance 0.6 m (1 = open)"
+  "alpha": "baked ambient occlusion, distance 1.0 m (1 = open)"
  },
  "atlases": {
   "floor": {
@@ -39,9 +39,9 @@
    "range": 0.198404,
    "stats": {
     "coverage": 0.9251220703125,
-    "range": 0.19840404391288757,
-    "meanEncoded": 0.12636013329029083,
-    "meanL": 0.004033232927779149
+    "range": 0.19840359687805176,
+    "meanEncoded": 0.12635506689548492,
+    "meanL": 0.004033090157657778
    },
    "samples": 1024,
    "planar": {
@@ -52,8 +52,8 @@
     "uv": "u = (X - X0) / W, v = (Y - Y0) / H, texture decoded with a vertical flip (rows north-up); applies to the shell's floor faces at floor level"
    },
    "texelDensity_pxPerFt": 4,
-   "bytes": 414558,
-   "sha256": "b743f0059d96efbe9c679567feb8de41de8f0291f38b767e2207cb50de8bbebe",
+   "bytes": 461922,
+   "sha256": "d8f8b495b779660753d9ba09e26c39f71bf4d9bd69ac7969abc7cc953010872d",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   },
   "shell": {
@@ -66,14 +66,14 @@
    "stats": {
     "coverage": 0.5669324398040771,
     "range": 0.43024829030036926,
-    "meanEncoded": 0.17118383944034576,
-    "meanL": 0.041656580038752694
+    "meanEncoded": 0.17118240892887115,
+    "meanL": 0.041656477751503475
    },
    "samples": 512,
    "asset": "env.bldg.johnR_fa.shell",
    "uv": "TEXCOORD_1 of the shell, flipY = false; non-floor faces only",
-   "bytes": 1433874,
-   "sha256": "77b029e5d196c59c3783c646b0952ec406bcc116cbaddc8fbfaec50d46dfef72",
+   "bytes": 1582226,
+   "sha256": "9485ca95146365e53a4d829bc07fb5736fec062a9293c7169d64a1be345746e6",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   },
   "inst": {
@@ -86,13 +86,13 @@
    "stats": {
     "coverage": 0.409588098526001,
     "range": 0.8553876280784607,
-    "meanEncoded": 0.2618768811225891,
-    "meanL": 0.1128621606136429
+    "meanEncoded": 0.2618730664253235,
+    "meanL": 0.11286149219629253
    },
    "samples": 512,
    "uv": "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)",
-   "bytes": 1595034,
-   "sha256": "e9f1fd9a12311376e8b5b2b3b65d27ef4100b006021bf05f57eb7b4d6aac5747",
+   "bytes": 1631224,
+   "sha256": "d7f1311642767e8bce028b4bc6f0b35050958d05d484fc9dc16b6aebc2e9a1a8",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   }
  },
@@ -1623,30 +1623,36 @@
   }
  },
  "timings_s": {
-  "floor": 157.3,
-  "shell": 340.0,
-  "inst": 2071.9,
-  "probes": 83.2
+  "floor": 115.6,
+  "shell": 406.3,
+  "inst": 3202.5,
+  "probes": 162.3
  },
  "peakMemory_GB": {
   "floor": {
-   "rss": 1.39,
-   "footprint": 1.92
+   "rss": 1.42,
+   "footprint": 1.93
   },
   "shell": {
-   "rss": 2.25,
-   "footprint": 2.31
+   "rss": 1.88,
+   "footprint": 2.48
   },
   "inst": {
-   "rss": 2.24,
-   "footprint": 2.85
+   "rss": 2.19,
+   "footprint": 2.8
   },
   "probes": {
-   "rss": 1.4,
-   "footprint": 1.93
+   "rss": 1.45,
+   "footprint": 1.95
   }
  },
  "floorMask": {
+  "bakedWith": {
+   "floor": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
+   "shell": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
+   "inst": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
+   "probes": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16"
+  },
   "file": "assets/light/johnr_fa.floor_mask.webp",
   "px": [
    320,
@@ -1664,20 +1670,13 @@
   "encoding": "lossless webp; rows north-up (decode with a vertical flip, as the floor atlas)",
   "generator": "light_johnr.py floor_mask from world/lighting/johnr_fa.json floorMask.pattern",
   "sha256": "5cf5bd3bcbc0ad322d6e9c3c9e7338afce54cd77b4dc140a28432a1812b5d0e4",
-  "pixelSha256": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
-  "bakedWith": {
-   "floor": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
-   "shell": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
-   "inst": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16",
-   "probes": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16"
-  },
-  "bakedWithRecorded": "light pass 46 without a re-bake: the file is unchanged since 6cc7857f through the full re-bakes 4d5472bc and 4e2d0cd9, and the current inputs regenerate its pixels"
+  "pixelSha256": "c748935c1e2cc83a88ab176f5c1072d1026f1f736ec46a1fea3d6d77b6a61c16"
  },
  "instanceOrder": "index i = i-th entry of expandJohnRInstances(plant, [chassis_B]).assets[assetId] (world/src/johnR.ts)",
  "probes": {
   "file": "assets/light/johnr_fa.probes.bin",
   "bytes": 52800,
-  "sha256": "5cb7a311dc47bc889b6dde4852163147658099d26c2f1c3752c87ae3a1ca7b81",
+  "sha256": "0900f0d701294e187a6b5ae14a0da12f51dd8ba4265b75b7ddea80ddad8979cb",
   "origin_ft": {
    "X": 744.0,
    "Y": 205.0
@@ -1697,7 +1696,7 @@
   "layout": "uint32 little-endian rgb9e5 per probe face, 6 faces per probe (+x, -x, +y, -y, +z, -z, world frame); probes x fastest, then plant Y, then height (Z_ft); the format of shop_se.probes_line_<state>.bin (lighting/lineProbes.ts)",
   "encodingMaxRelError": 0.0646,
   "invalidRefilled": {
-   "count": 41,
+   "count": 40,
    "rule": "more than 15 of 26 rays (3 m) hit a back face first: inside closed geometry; refilled with the mean of valid neighbours (3 x 3 x 3)"
   },
   "samples": 1024,
@@ -1784,10 +1783,84 @@
    "mach.chassis.starter.l2": "47725d27c48fb03ce9f2706c7a906cf0724b9d3f26262e6597e065f9d706ef40",
    "mach.johnr.pendant_lamp": "10a46931d4152ada2f0a749cdffd5d04f7d0c0001725e9078a9fe289ac609ce8",
    "mach.johnr.tank_platform_rail": "3c68f17abd4dd614d420f1c212b8d683106e3baa5f5404e21151c19dfa4706cc",
-   "mach.shafting.pulley.d24": "cfc51d440c0a8ad02aee2d9a7c8343a63b0b83e442a91d752aafda32eb31ede1",
+   "mach.shafting.pulley.d24": "df9c3bb0f310c0392fa9189c0a113f951d838b5251d18c70a7207ba2da019df1",
    "prop.chassis.wheel_rack": "6579ec410dcef70a98476e0969788fc85957813145f3d4869c059a9808a80c3a",
    "prop.johnr.tank_stock": "94c45e8118f61a4f950521fc5896837da2438235719a9586ed8583676ce703e2",
    "prop.truck.motor": "16f87efa5b09a06be3112f62cd5f45f55dfd2d5ad4f75010906bedb9ae2b05d0"
+  }
+ },
+ "bakeSettings": {
+  "aoDistance_m": 1.0,
+  "samples": {
+   "floor": 1024,
+   "shell": 512,
+   "instances": 512,
+   "probes": 1024,
+   "ao": 16
+  },
+  "bounceAlbedo": "the bake's materials are the runtime albedo means of the library slots (shipped albedo texture, linearised, x cavity 0.5 + 0.5 ORM.r), flat; the floor's mean is lowered by the floor mask's oil (x 0.93 over the floor rect). Glass: light_pass.build_glass (the shop's glass recipe)",
+  "atlases": {
+   "floor": {
+    "X_ft": [
+     742,
+     822
+    ],
+    "Y_ft": [
+     200,
+     648
+    ],
+    "pxPerFt": 4,
+    "px": [
+     320,
+     1792
+    ],
+    "why": "planar floor map over the room (inner face of the west lining at 742.5 to the east wall line 818, built extent Y 203.3-643.3, rounded out): 4 px/ft (13.1 px/m, 7.6 cm texel), a little denser than the shop's 3.43 px/ft; 2.2 MB of GPU memory, no larger texture needed for a floor whose light varies over feet, not inches"
+   },
+   "shell": {
+    "px": [
+     2048,
+     2048
+    ],
+    "why": "TEXCOORD_1 of env.bldg.johnR_fa.shell (soffit, capitals' surroundings, west lining, pits, end cards); its floor faces take the planar map and leave their UV2 islands unused, as the shop's shell atlas"
+   },
+   "inst": {
+    "px": [
+     2048,
+     2048
+    ],
+    "padding_px": 2,
+    "texelsPerInstance": {
+     "env.johnR.column": 128,
+     "env.johnR.bay.east": 256,
+     "env.johnR.bay.east_door": 256,
+     "env.johnR.bay.east_closed": 64,
+     "env.johnR.sash.16x8_5_vent": 32,
+     "env.wall.sash.16x8_5": 32,
+     "env.johnR.platforms_B": 512,
+     "env.bldg.johnR.exterior": 512,
+     "env.bldg.johnR_fa.shafts": 512
+    },
+    "groundSashInRoom": 128,
+    "why": "one rect per instance, as the shop's instance atlas (lightmapST per instance). The ground-storey sash inside the built extent get 128 px, the upper-storey and outside ones 32 px (seen from the street only, behind dark cards)"
+   }
+  },
+  "probes": {
+   "X_ft": [
+    744,
+    816
+   ],
+   "Y_ft": [
+    205,
+    637
+   ],
+   "step_ft": 8,
+   "Z_ft": [
+    1,
+    5,
+    8,
+    11
+   ],
+   "why": "ambient cubes every 8 ft across the 75-ft room (10 across: between and beside the three lines) and along it (55); four levels under the 12-ft soffit. Probes inside closed geometry (column shafts and capitals, platform decks) are refilled from valid neighbours, as the shop's line probes"
   }
  }
 }

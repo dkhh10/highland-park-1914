@@ -21,8 +21,9 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPlant } from '../src/layout';
-import { expandEnvInstances, isEnvDrawExcluded, RETIRED_ASSETS } from '../src/instances';
-import { expandDressing, type DressingRules } from '../src/dressing';
+import { RETIRED_ASSETS } from '../src/instances';
+import { type DressingRules } from '../src/dressing';
+import { bakeLayoutSets } from '../src/lit/layoutDigest';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p: string) => JSON.parse(readFileSync(repo(p), 'utf8'));
@@ -64,14 +65,14 @@ function nodeHashes(d: Document): Map<string, { tris: number; inst: number; hash
 describe('environment build: committed outputs equal a fresh rebuild (bake 17)', () => {
   it('manifest instance counts equal the packer expansion (env instances + dressing, all states)', () => {
     const plant = loadPlant(json('world/layout/plant.json'));
-    const env = expandEnvInstances(plant);
-    const dress = expandDressing(plant, json('world/layout/dressing_se.json') as DressingRules);
     const count: Record<string, number> = {};
     // as world/tools/expand_instances.ts writes the build inputs since light pass 28a: the runtime's
     // draw exclusions are left out (environment pass dado-uv2 found the committed count of
-    // mach.shafting.pulley.d24 still at 561, from a build before that change; a fresh build writes 559)
-    for (const [id, l] of Object.entries(env.assets)) count[id] = (count[id] ?? 0) + l.filter((i) => !isEnvDrawExcluded(id, i, 'env')).length;
-    for (const assets of Object.values(dress.byState)) for (const [id, l] of Object.entries(assets)) if (!FOREIGN.has(id)) count[id] = (count[id] ?? 0) + l.filter((i) => !isEnvDrawExcluded(id, i, 'dressing')).length;
+    // mach.shafting.pulley.d24 still at 561, from a build before that change; a fresh build writes 559),
+    // and since D207 the belt drops with no driven machine near them (bakeLayoutSets, world/src/beltDrops.ts)
+    const s = bakeLayoutSets(plant, json('world/layout/dressing_se.json') as DressingRules, json('world/layout/background_se.json').placements);
+    for (const [id, l] of Object.entries(s.env)) count[id] = (count[id] ?? 0) + l.length;
+    for (const assets of Object.values(s.dressing)) for (const [id, l] of Object.entries(assets)) if (!FOREIGN.has(id)) count[id] = (count[id] ?? 0) + l.length;
     const bad = components.filter((a) => (a.instances ?? 0) !== (count[a.id] ?? 0)).map((a) => `${a.id}: manifest ${a.instances}, expansion ${count[a.id] ?? 0}`);
     expect(bad, 're-run `npm run build:env` (pack_env.ts writes these counts)').toEqual([]);
   });

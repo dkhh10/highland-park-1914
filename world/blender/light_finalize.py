@@ -64,7 +64,9 @@ from PIL import Image
 ROOT = os.getcwd()
 META = os.path.join(ROOT, "assets/light/shop_se.lightmap.json")
 PROBES = os.path.join(ROOT, "assets/light/shop_se.probes.json")
-RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass5-2026-12-10"
+# light-rebake53: the default was the fixed label "pass5-2026-12-10", so every later full finalize without --run
+# recorded the pass-5 run; the default is now the date of the finalize.
+RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "full-" + __import__("time").strftime("%Y-%m-%d")
 BUILD = os.path.join(ROOT, "build/light")
 # bake 17: probes@A, probes@B = the per-state line probes (light_pass.py bake_line_probes)
 PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao", "probes@A", "probes@B")

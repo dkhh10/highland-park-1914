@@ -1523,8 +1523,34 @@ def sort_shelves(lod):
                     continue
                 x = -W + 0.1 + R + k * pitch + rng.uniform(-0.02, 0.02)
                 y = -D + 0.3 + j * (pitch + 0.08) + rng.uniform(-0.02, 0.02)
-                _pr_standing(mb, x, y, z + 0.04, rng, lean=(2.0, 12.0))
+                _pr_standing_shelf(mb, x, y, z + 0.04, rng, lean=(2.0, 8.0))
     return mb
+
+
+def _pr_standing_shelf(mb, x, y, z0, rng, lean=(2.0, 8.0)):
+    """Rebake queue item mach-clutter fix 1 (D219 option a): the sort shelves' assemblies at lod0 are seen 3 ft from the
+    R110 lens, where the 8-sided group stand-ins (PR_N, PR_EN) read as octagonal pedestals and the open big-end ring as
+    an oversized eye (docs/qa/dev_mach_clutter.md). Here: a 16-sided solid piston, and a rod with 12-sided eyes, its
+    shank and the two cap bosses either side of the big end (S001 p.197: big end capped, cap on two bolts), no bolts,
+    liners or babbitt (lightmap islands: UV2 must pass at LM_PX 128). Sizes as P. Lean 2-8 deg (estimate)."""
+    R, PL = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    revolve(mb, (x, y, z0 + PL), (0, 0, -1), [(0, 0), (R, 0), (R, PL), (0, PL)], 16, CI_MACH)
+    yaw = rng.uniform(0, 2 * math.pi)
+    e = Vector((math.cos(yaw), math.sin(yaw), 0.0))           # pin axis
+    q = Vector((-math.sin(yaw), math.cos(yaw), 0.0))
+    ln = math.radians(rng.uniform(*lean)) * rng.choice((-1, 1))
+    d = Vector((0, 0, 1)) * math.cos(ln) + q * math.sin(ln)
+    S = Vector((x, y, z0 + P["pin_t"] * IN))
+    Bc = S + d * P["rod_cc"] * IN
+    sro, sw = P["small_ro"] * IN, P["small_w"] * IN
+    bro, bri, bw = P["big_ro"] * IN, P["big_bore"] / 2 * IN, P["big_w"] * IN
+    tube(mb, S - e * sw / 2, S + e * sw / 2, sro, P["pin_d"] / 2 * IN, 12, FORGED)
+    tube(mb, Bc - e * bw / 2, Bc + e * bw / 2, bro, bri, 12, FORGED)
+    mb.beam(S + d * (sro - 0.05 * IN), Bc - d * (bro - 0.03 * IN), P["shank_w"] * IN, P["shank_h"] * IN, FORGED, up=tuple(e))
+    p = d.cross(e).normalized()
+    for sg in (-1, 1):                                          # cap bolt bosses
+        c = Bc + p * sg * (bro + 0.12 * IN)
+        mb.beam(c - d * 0.42 * IN, c + d * 0.42 * IN, 0.34 * IN, bw * 0.9, FORGED, up=tuple(e))
 
 
 
@@ -2744,7 +2770,7 @@ PHOTOS = {
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "prop.bg.bench_piston": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,
-         "mach.bg.motor_test_block": 128}
+         "mach.bg.motor_test_block": 128, "prop.bg.sort_shelves": 128}
 
 
 def main():

@@ -19,6 +19,9 @@
  *                layout, the bake's asset hashes; checkFloorReflInputs).
  *  - johnrMask:  light pass 46: the John R room's floor mask (assets/light/johnr_fa.lightmap.json) as the
  *                shop's: the file and each room part (checkMaskRecord).
+ *  - johnrConfig: light-rebake53: world/lighting/johnr_fa.json bakeSettings (prose keys dropped) against the copy the
+ *                John R bake recorded (bakeSettingsRecord). The shop's shop_se.json is not hashed this way yet: its
+ *                bakeSettings mix bake and runtime keys only by name; see the light-rebake53 report.
  * Exit 1 when any input does not match. Other hash fields that are outputs (atlas files, probesSH) are
  * checked by their own tests.
  *
@@ -31,7 +34,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { bakeAssetsText, checkFloorMaskInput, checkFloorReflInputs, checkLayoutInput, checkMaskRecord, roomMaskReadingParts, specWindowKey } from '../src/lit/bakeCheck';
+import { bakeAssetsText, bakeSettingsRecord, jsonEqual, checkFloorMaskInput, checkFloorReflInputs, checkLayoutInput, checkMaskRecord, roomMaskReadingParts, specWindowKey } from '../src/lit/bakeCheck';
 import { layoutDigest, layoutLinesOf } from '../src/lit/layoutDigest';
 import { loadPlant } from '../src/layout';
 
@@ -101,6 +104,14 @@ export async function bakeInputLines(repo = REPO, metaPath = 'assets/light/shop_
     const jc = checkMaskRecord(jm.floorMask, jf ? sha(resolve(repo, jf)) : null, roomMaskReadingParts(jm));
     out.push({ kind: 'johnrMask', id: jf ?? '(no file)', ok: jc.file === 'match', note: jc.file });
     for (const [p, v] of Object.entries(jc.parts)) out.push({ kind: 'johnrMask', id: `bakedWith ${p}`, ok: v === 'match', note: v });
+    // light-rebake53: the room's bake settings (world/lighting/johnr_fa.json bakeSettings without prose) against the
+    // copy the bake recorded (light_johnr.py finalize); a bake from before this record counts as not matching
+    const jcfg = resolve(repo, 'world/lighting/johnr_fa.json');
+    if (existsSync(jcfg)) {
+      const now = bakeSettingsRecord(JSON.parse(readFileSync(jcfg, 'utf8')).bakeSettings);
+      const ok = jm.bakeSettings !== undefined && jsonEqual(now, jm.bakeSettings);
+      out.push({ kind: 'johnrConfig', id: 'johnr_fa.json bakeSettings', ok, note: jm.bakeSettings === undefined ? 'not recorded (bake predates the record)' : ok ? 'match' : 'mismatch' });
+    }
   }
   return out;
 }

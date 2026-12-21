@@ -12,6 +12,7 @@
 # (light pass 24). inst@<state>, inst and instenc must be named together (they are one part).
 #
 # Machine limit: at most two Cycles bakes project-wide; this script runs one at a time.
+# light-rebake53: every Blender process runs with -t 4 (HP_BLENDER_THREADS; machine load rule, 2026-12-21).
 # Light pass 47: after the parts and the finalize, the floor reflection table is regenerated when needed
 # (world/blender/floor_refl.sh, about 62 min; see the end of this script).
 set -e
@@ -33,7 +34,7 @@ npx tsx world/tools/expand_instances.ts
 # pass 5: the bake reads the slot textures from build/tex (gen_textures.py); a fresh tree has none,
 # so they are generated first (deterministic: the shipped assets/tex files come out unchanged
 # unless world/materials/library.json changed)
-/usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/materials/gen_textures.py \
+/usr/bin/time -l blender -b --factory-startup -t "${HP_BLENDER_THREADS:-4}" --python-exit-code 1 -P world/materials/gen_textures.py \
   > build/light/log_textures.txt 2> build/light/time_textures.txt || { tail -30 build/light/log_textures.txt; tail -30 build/light/time_textures.txt; exit 1; }
 grep -E "peak memory footprint" build/light/time_textures.txt
 for p in $PARTS; do
@@ -46,7 +47,7 @@ for p in $PARTS; do
   STATES=2097152; TILE=""
   case "$p" in inst|inst@*) STATES=524288; TILE=256;; esac
   CYCLES_CONCURRENT_STATES_MAX=$STATES HP_BAKE_TILE_PX=$TILE \
-  /usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/blender/light_pass.py -- --bake-part "$p" \
+  /usr/bin/time -l blender -b --factory-startup -t "${HP_BLENDER_THREADS:-4}" --python-exit-code 1 -P world/blender/light_pass.py -- --bake-part "$p" \
     > "build/light/log_$p.txt" 2> "build/light/time_$p.txt" || { tail -30 "build/light/log_$p.txt"; tail -30 "build/light/time_$p.txt"; exit 1; }
   grep -E "memory .*peak so far" "build/light/log_$p.txt" | tail -12 || true
   grep -E "maximum resident set size|peak memory footprint" "build/light/time_$p.txt"

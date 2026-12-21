@@ -1889,7 +1889,9 @@ def column(lod):
     mb = MB()
     r = COL_D / 2
     n = {0: 12, 1: 8, 2: 4}[lod]
-    S = "mat.env.steel_dark"
+    # light cleanse 52 (D224 ruling 3, re-rules D076 K1 from unmatched views only: S147 p.11, S001
+    # p.419 lower): light paint, soiled; was mat.env.steel_dark (dark, read on R108 and R112)
+    S = "mat.env.steel_roof_light"
     if lod < 2:
         mb.box(-0.6, 0.6, -0.6, 0.6, 0, 0.06, S, skip=("-z",))
         mb.box(-0.45, 0.45, -0.45, 0.45, G_UNDER - 0.06, G_UNDER, S)

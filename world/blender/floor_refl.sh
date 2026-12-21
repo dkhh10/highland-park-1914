@@ -25,7 +25,7 @@ mkdir -p "$D/ps" "$D/ref"
 pano() {   # pano <dir> <probescene 0|1> <state>
   echo "=== floor reflection panoramas: $1 state $3 ($(date))"
   CYCLES_CONCURRENT_STATES_MAX=2097152 P36_NOFLOW=1 P38_PANO="$D/$1" P38_PROBESCENE="$2" \
-  /usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/blender/floorrefl_pano.py -- --samples 256 --state "$3" --panow 128 \
+  /usr/bin/time -l blender -b --factory-startup -t "${HP_BLENDER_THREADS:-4}" --python-exit-code 1 -P world/blender/floorrefl_pano.py -- --samples 256 --state "$3" --panow 128 \
     > "$D/log_$1_$3.txt" 2> "$D/time_$1_$3.txt" || { tail -30 "$D/log_$1_$3.txt"; tail -30 "$D/time_$1_$3.txt"; exit 1; }
   grep -E "p38 frefl .* done" "$D/log_$1_$3.txt" || true
   grep -E "peak memory footprint" "$D/time_$1_$3.txt" || true

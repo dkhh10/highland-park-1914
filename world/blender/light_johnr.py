@@ -145,6 +145,16 @@ def peak_gb(part):
     return out
 
 
+def bake_settings_record(o):
+    """bakeSettings without prose keys (same rule as world/src/lit/bakeCheck.ts bakeSettingsRecord)."""
+    import re
+    if isinstance(o, dict):
+        return {k: bake_settings_record(v) for k, v in o.items() if not re.search(r"(_why\w*|_src\w*|_withdrawn\w*|^note)$", k)}
+    if isinstance(o, list):
+        return [bake_settings_record(v) for v in o]
+    return o
+
+
 def finalize():
     import numpy as np
     from PIL import Image
@@ -202,6 +212,10 @@ def finalize():
             meta["assets"][aid] = {"file": rec["file"], "sha256": rec["sha256"]}
     meta["hardwareInBake"] = {"assets": sorted(scene["hardware"]), "role": "occluders and reflectors (flat albedo); drawn probe-lit at run time",
                               "sha256": {k: scene["assets"][k]["sha256"] for k in sorted(scene["hardware"]) if k in scene["assets"]}}
+    # light-rebake53 (coordinator ruling 3): the bake settings it was baked with (johnr_fa.json bakeSettings without its
+    # prose: keys ending in _why, _src..., _withdrawn..., note), so world/tools/check_bake_inputs.ts can see a changed
+    # setting such as aoDistance_m. Recorded at finalize, which bake_johnr.sh runs straight after the parts.
+    meta["bakeSettings"] = bake_settings_record(BS)
     json.dump(meta, open(os.path.join(OUT, f"{NAME}.lightmap.json"), "w"), indent=1)
     log("wrote", os.path.join(OUT, f"{NAME}.lightmap.json"))
 

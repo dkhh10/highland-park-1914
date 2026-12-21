@@ -16,9 +16,11 @@ mkdir -p build/light_johnr
 npx tsx world/tools/prep_johnr_bake.ts
 for p in $PARTS; do
   echo "=== bake part $p"
-  HP_BAKE_TILE_PX=512 /usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/blender/light_johnr.py -- --part "$p" \
+  HP_BAKE_TILE_PX=512 /usr/bin/time -l blender -b --factory-startup -t "${HP_BLENDER_THREADS:-4}" --python-exit-code 1 -P world/blender/light_johnr.py -- --part "$p" \
     > "build/light_johnr/log_$p.txt" 2> "build/light_johnr/time_$p.txt" || { tail -40 "build/light_johnr/log_$p.txt"; tail -40 "build/light_johnr/time_$p.txt"; exit 1; }
   grep -E "bake part|peak memory footprint|real" "build/light_johnr/log_$p.txt" "build/light_johnr/time_$p.txt" | tail -4
 done
 # finalize: no scene, no Cycles; a Python with numpy and Pillow, as light_finalize.py in bake_all.sh
+# (Blender's own Python, found as bake_all.sh finds it: the system python3 may lack numpy; light-rebake53)
+BPY="${BPY:-$(ls -d /Applications/Blender.app/Contents/Resources/*/python/bin/python3* 2>/dev/null | head -1)}"
 "${BPY:-python3}" world/blender/light_johnr.py --finalize

@@ -1,0 +1,6 @@
+npm notice run highland-park-1914@0.1.0 render
+npm notice run tsx scorer/ui/render.ts --skip-build --camera R001 --state A --t 1800 --seed 1 --width 1600 --mode photo1914 --tier high --out /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-abafe77ce44fb29a8/renders/dev/light/rebake53/main/
+fatal: not a git repository (or any of the parent directories): .git
+note: tracked files are modified ((not a git checkout)); the sidecars record treeClean: false
+fatal: not a git repository (or any of the parent directories): .git
+/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-abafe77ce44fb29a8/renders/dev/light/rebake53/main/R001_A_t1800_photo1914.png  (1600x1154, sim t = 1800000 ms, hash 64cb68d15d545507)
