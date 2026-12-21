@@ -2835,6 +2835,27 @@ Confidence for all: low. Seed 1914 (arbitrary, for reproducibility).
   sourced (S132 p.52 names brass for non-magnetic ends, 1922, no alloy). Confidence: high for the data as tabulated, medium
   for its use (alloy assumed).
 
+- **S382 Sears, Roebuck and Co., "Catalog No. 124" (Chicago, 1912 season; archive.org metadata "1912",
+  Winterthur Museum Library scan), "Men's Suspenders", printed p.336 (archive.org leaf index n343; the page before,
+  p.335, is neckwear at n342), https://archive.org/details/catalogno12400sear.** Read 2026-12-21 (page image and the
+  item's OCR text; copies kept outside the repo). Rights: 1912 US commercial publication, public domain; nothing copied
+  into the repo. Facts (this page): 1. the suspenders on the page (about 20 men's, boys' and police-style
+  lines) are sold with "leather ends" (cowhide, calfskin, kid, pigskin; the engravings show leather tabs with a slotted buttonhole,
+  forked into two on the front ends); two lines have woven ends instead (No. 33H8720 "Special woven ends"; "Guyot"
+  style, cord or woven ends); no clip-on style is shown or described on the page;
+  one 25-cent line says "Button cast off", a metal release end, so a button fastening even there. 2. Web widths in the captions:
+  No. 33H8720 "Chester" "Fine lisle web, 1 1/8 inches wide" (read from the image); No. 33H8604 "Heavy Cross Back
+  Suspenders made of strong elastic 2-inch web ... Heavy cowhide leather ends"; No. 33H8622 "Our Heaviest Cross Back
+  Suspenders. Made of 2-inch elastic web ... Heavy cowhide ends". 3. Length 36, 37, 38 or 40 inches (typically 38). 4. Work and
+  uniform lines (No. 33H8625 "Police Suspenders ... heavy cushion back elastic web ... extra heavy leather ends";
+  No. 33H8629 "made police style ... double stitched pigskin ends ... suitable for either dress or heavy wear"; 25 to 45 cents).
+  5. Same catalogue: boys' trousers "suspender buttons"; loose "Brass Suspender Buttons, best quality" are sold per gross
+  (earlier Catalogue No. 112, "190-", same archive, no.18T4674). Not stated anywhere in the page: the number of buttons
+  on the trousers, tab dimensions (read off the engraving scale by us, see `docs/research/braces_fastening.md`).
+  Used for: `docs/research/braces_fastening.md` (fastening, tab form, web width). Confidence: high for button-on leather
+  ends and the web widths; medium for ends-per-brace and button count (read from engravings); low for tab size
+  (`estimate`).
+
 ## Light cleanse 52 (second-pass cleanse, D224 ruling 3, 2026-12-21)
 
 Plate-free bases for the items D224 ruling 3 left open. Nothing measured on the 8 matched photographs and nothing set by
