@@ -121,8 +121,18 @@ class Scan:
         chroma /= chroma.reshape(-1, 3).mean(0)[None, None, :]
         disp = disp - float(disp.mean())
         disp /= float(disp.std()) + 1e-6
-        stack = np.concatenate([(lum / m)[..., None], chroma, nrm[..., :2], rough[..., None], disp[..., None]], -1).astype(np.float32)
-        self.img = _box_wrap(stack, r) if r else stack
+        rel = lum / m
+        # dev critic of mat-scanned (dev_mat_scanned.md): a scan's own broad patches, cut into board pieces or
+        # cells, print as stencil-like rectangles. highpass_m: luminance relative to its own local mean over that
+        # radius (the patches go, grain and scratches stay); keepLow: the share of the broad variation kept
+        hp = float(cfg.get("highpass_m", 0.0))
+        if hp > 0:
+            low = _box_wrap(lum[..., None], hp * self.px_per_m)[..., 0]
+            rel = (lum / np.maximum(low, 1e-4)) * (low / m) ** float(cfg.get("keepLow", 0.0))
+        stack = np.concatenate([rel[..., None], chroma, nrm[..., :2], rough[..., None], disp[..., None]], -1).astype(np.float32)
+        # smooth_m: drop the scan's finest detail (a pitted rust scan prints as granite speckle on small castings)
+        r = max(r, float(cfg.get("smooth_m", 0.0)) * self.px_per_m)
+        self.img = _box_wrap(stack, r) if r >= 1 else stack
         # the means every variance-preserving blend centres on
         self.mean = self.img.reshape(-1, self.img.shape[2]).mean(0)
         self.H, self.W = H, W

@@ -182,6 +182,7 @@ def woodPlank(p, R, rng, tile):
     # noise is still drawn so every later draw of the recipe is unchanged
     base *= (1 + p.get("noiseGrain", 1.0) * (0.35 * grain - 0.2))[..., None]
     LAYOUT["board"] = {"row": row % nv, "seg": seg, "fv": fv, "U": U, "w": w}
+    LAYOUT["joint"] = None
     # pass 5 (blind-pair tell "empty, even floor"): per-seam gap width (boards shrink unevenly: some
     # seams tight, some open and black with packed dirt), patched boards (short replacement pieces,
     # paler and less oiled, with their own butt joints and nail pairs), worn crowns, oil drips
@@ -248,9 +249,13 @@ def woodPlank(p, R, rng, tile):
     alb = lerp(base, col(p["oil"]), oil[..., None])
     alb = lerp(alb, col([0.02, 0.018, 0.015]), (joint * smooth(0.0012, 0.0025, np.maximum(gap_v, jgap)) * 0.8)[..., None])   # open seams packed with black dirt
     alb *= (1 - 0.25 * smooth(0.6, 0.9, fbm(rng, R, 24, 3, aspect=8.0)))[..., None]   # scuffs
-    h = -joint * (0.002 + np.maximum(gap_v, jgap)) + (grain - 0.5) * 0.0008 + (pid - 0.5) * 0.001 - nails * 0.0008 + patch * 0.0008
+    # mat-scanned (dev critic, bright seam lines): a seam packed with dirt is filled, not an open groove: seamFill
+    # (0..1) takes that share of the groove's depth out of the relief where the seam is packed (as the albedo below)
+    packed = joint * smooth(0.0012, 0.0025, np.maximum(gap_v, jgap))
+    h = -joint * (0.002 + np.maximum(gap_v, jgap)) * (1 - p.get("seamFill", 0.0) * packed / np.maximum(joint, 1e-6)) + (grain - 0.5) * 0.0008 + (pid - 0.5) * 0.001 - nails * 0.0008 + patch * 0.0008
     r0, r1 = p["roughness"]
     rough = lerp(r1, r0, oil) + (grain - 0.5) * 0.1
+    LAYOUT["joint"] = joint
     return alb, None, h, rough, np.zeros_like(h)
 
 
@@ -819,6 +824,10 @@ def gen_slot(s, index):
         lum = lambda c: c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
         keepY = None if "meanY" in s else float(lum(_lin(down(np.clip(alb, 0, 1), s["shipPx"]))).mean())
         alb, h_relief, rough, scan_nxy = scan_layer.apply(alb, h, rough, fields, sc, s["params"]["roughness"])
+        if LAYOUT.get("joint") is not None and "seamRough" in s["params"]:
+            # dirt-packed seams are matte: the oil the recipe wicks into the seams made them the glossiest
+            # texels of the floor (long bright plank-edge lines in the dev critic's pairs, main and branch)
+            rough = lerp(rough, s["params"]["seamRough"], LAYOUT["joint"])
         if keepY is not None:
             alb = norm_mean_y(np.clip(alb, 0, 1), keepY, s["shipPx"])
     alb = np.clip(alb, 0, 1)
