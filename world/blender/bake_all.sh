@@ -28,7 +28,10 @@ export CYCLES_CONCURRENT_STATES_MAX=2097152
 # bake 17 (D077 item 2): probes@A and probes@B are the per-state line probes (dense grid over the
 # magneto line, baked with the state's line, furniture and proxy men present; light_pass.py
 # bake_line_probes), one process each.
-PARTS="${*:-floor shell inst@A inst@B inst instenc bg probes lineao probes@A probes@B}"
+# light-season54 (D237 ruling 5): floorline@A and floorline@B (the per-state floor inside the line rect, light pass 35e)
+# are default parts: a full finalize built without their fragments dropped the floorLine record (light_finalize.py now
+# also refuses that, see its merge()).
+PARTS="${*:-floor shell inst@A inst@B inst instenc bg probes lineao probes@A probes@B floorline@A floorline@B}"
 mkdir -p build/light
 npx tsx world/tools/expand_instances.ts
 # pass 5: the bake reads the slot textures from build/tex (gen_textures.py); a fresh tree has none,
