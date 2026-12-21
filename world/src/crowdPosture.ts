@@ -40,7 +40,7 @@ export const POSTURE_BY_DEPARTMENT: Record<Department, Record<PostureClass, numb
 };
 export const POSTURE_SOURCE = "S001 non-scored photographs, hist-caps count (docs/research/caps_posture_count.md 3.3, 6.3; D196 ruling 2)";
 
-const MACHINE_GROUPS = new Set(["machines", "far_machines", "far_hung_shafting", "far_block_test"]);
+const MACHINE_GROUPS = new Set(["machines", "far_machines", "far_hung_shafting", "far_block_test", "ff_machines", "ff_block_test"]);
 
 /** Department of a man from his background group (id bg.man.<group>.<nn>) or his line's transport id. */
 export function departmentOf(workerId: string, transport?: string): Department {

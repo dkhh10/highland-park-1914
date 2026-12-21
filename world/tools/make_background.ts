@@ -1722,6 +1722,32 @@ for (const id of ['R001', 'R003', 'R004', 'R006', 'R108']) {
   };
 }
 
+// Machinery pass mach-farfield (D230 ruling 4, D223, D217 r2): the G/A audit of the groups that cite one matched
+// photograph only (docs/research/bg_single_photo_audit.md). What is done here changes no bake input: the men are not in
+// the layout digest (world/src/lit/layoutDigest.ts: background men are not hashed) and photo/why/note are not hashed
+// either. Every PLACEMENT the audit removes stays until the night re-bake, because one placement less stales every
+// bake part (D204 ruling 3, D232 lesson); the removal is queued as world/lighting/rebake_queue/mach-farfield_bg_audit.patch.
+// (a) r003_bench: class A (a "dark mass" fill, no identifiable object at these places; audit B1). Its men leave now;
+//     they are taken out after the walk, so every obstacle box and id the walk made stays as before. Benches and
+//     pieces: queued.
+// (b) line2_men: R001 shows "a man ... with his back to the camera, another beyond him": two men. The third has no
+//     source (class A); and no matched frame holds any of the three under the current R001 pose.
+const AUDIT_REMOVED_MEN = new Set(['bg.man.line2_men.03', ...men.filter((m) => m.group === 'r003_bench').map((m) => m.id)]);
+for (let i = men.length - 1; i >= 0; i--) if (AUDIT_REMOVED_MEN.has(men[i].id)) men.splice(i, 1);
+for (const p of placements) if (p.group === 'r003_bench' && p.note?.startsWith('work of ')) p.note = `${p.note}; the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)`;
+// (c) r004_stacks: the extra wheels' heights and lean are amounts read off R004 (class A), kept because an unmatched
+//     plate shows the same kind and arrangement: R040 upper (S001 p.420, leaf 445): flywheel discs in tall stacks of
+//     uneven height beside the machines; S001 p.276 text: "the piles of fly-wheels at each machine". Re-cited.
+gR004Stacks.photo = ['R004', 'R040'];
+gR004Stacks.why = `${gR004Stacks.why} Re-cited by the D230 r4 audit (docs/research/bg_single_photo_audit.md): R004 gives the place (G); the stack heights and irregular lean rest on the unmatched R040 upper (S001 p.420, leaf 445: flywheel discs in tall stacks of uneven height) and S001 p.276 ("the piles of fly-wheels at each machine").`;
+for (const p of placements) if (p.group === gR004Stacks.id) p.photo = gR004Stacks.photo;
+// (d) north_bench: the benches are G (R001: men at benches beyond the line); the crew of 12 on three 14-ft benches is
+//     kept on S001 p.108 (a bench of this form worked by 3 men on each side, at most 18 here). Re-cited.
+gNorthBench.why = `${gNorthBench.why} D230 r4 audit: bench presence G (R001); the crew count rests on S001 p.108 ("3 men on each side of bench"), at most 18 on three benches, 12 placed.`;
+// (e) r001_pulleys: the 36-in pulley is G (the plate's large spoked pulley at that place); the seven 24-in pulleys
+//     carry a pitch read off R001 (class A) and are queued for removal with the re-bake (all eight are lightmapped).
+gR001.why = `${gR001.why} D230 r4 audit: the 36-in pulley is G; the seven 24-in idlers (pitch from the plate, class A) are queued for removal at the re-bake (world/lighting/rebake_queue/mach-farfield_bg_audit.patch).`;
+
 // Machinery pass 33: background_se.json is bundled into the first-view script, so every byte in it is a first-view
 // byte. The seeded bench pieces (sections 8, 11, 19, 20) carry no per-placement note any more: theirs only said where
 // and "seeded", which the group's what/why already say (the inspector then shows the asset's note). Section 20's

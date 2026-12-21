@@ -546,7 +546,7 @@
    "confidence": "low",
    "state": "AB",
    "what": "bench row north of the magneto line, behind the tarpaulins, men at vises on both sides",
-   "why": "R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows; machinery pass 8: Y 169, 1.5 ft further north than before, so the south-side men stand 2.28 ft from the hung sheets' plan box, clear of a 1.0-ft man disc)."
+   "why": "R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows; machinery pass 8: Y 169, 1.5 ft further north than before, so the south-side men stand 2.28 ft from the hung sheets' plan box, clear of a 1.0-ft man disc). D230 r4 audit: bench presence G (R001); the crew count rests on S001 p.108 (\"3 men on each side of bench\"), at most 18 on three benches, 12 placed."
   },
   {
    "id": "piston_vises",
@@ -850,7 +850,7 @@
    "confidence": "low",
    "state": "AB",
    "what": "R001: a large pulley and a denser row of pulleys on the girder-row line shaft Y 161.5",
-   "why": "R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop's pulley sizes; estimate."
+   "why": "R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop's pulley sizes; estimate. D230 r4 audit: the 36-in pulley is G; the seven 24-in idlers (pitch from the plate, class A) are queued for removal at the re-bake (world/lighting/rebake_queue/mach-farfield_bg_audit.patch)."
   },
   {
    "id": "r112_member",
@@ -877,12 +877,13 @@
   {
    "id": "r004_stacks",
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "state": "B",
    "what": "R004: loose finished flywheels on the stacks of the flywheel racks of section 4",
-   "why": "R004 (S001 p.110 lower): at x 0.66-0.88, y 0.38-0.62 of the crop at least four tall stacks of pale round parts, six to seven parts high, packed edge to edge into an almost solid wall, irregular in height and lean (check4_target_plate.md W3). The static racks of section 4 carry six wheels per stack in their own mesh; 0 to 3 loose wheels lie on each (six to nine per stack and shelf), with a seeded lean, turn and offset per wheel (world/src/stackVary.ts). Estimate, low."
+   "why": "R004 (S001 p.110 lower): at x 0.66-0.88, y 0.38-0.62 of the crop at least four tall stacks of pale round parts, six to seven parts high, packed edge to edge into an almost solid wall, irregular in height and lean (check4_target_plate.md W3). The static racks of section 4 carry six wheels per stack in their own mesh; 0 to 3 loose wheels lie on each (six to nine per stack and shelf), with a seeded lean, turn and offset per wheel (world/src/stackVary.ts). Estimate, low. Re-cited by the D230 r4 audit (docs/research/bg_single_photo_audit.md): R004 gives the place (G); the stack heights and irregular lean rest on the unmatched R040 upper (S001 p.420, leaf 445: flywheel discs in tall stacks of uneven height) and S001 p.276 (\"the piles of fly-wheels at each machine\")."
   },
   {
    "id": "r004_pipes",
@@ -5209,7 +5210,7 @@
    ],
    "confidence": "low",
    "group": "r003_bench",
-   "note": "work of bg.man.r003_bench.02 (work.generic.h35); piece not identified (illustrative)"
+   "note": "work of bg.man.r003_bench.02 (work.generic.h35); piece not identified (illustrative); the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)"
   },
   {
    "id": "bg.r003_bench.03",
@@ -5244,7 +5245,7 @@
    ],
    "confidence": "low",
    "group": "r003_bench",
-   "note": "work of bg.man.r003_bench.03 (work.generic.h35); piece not identified (illustrative)"
+   "note": "work of bg.man.r003_bench.03 (work.generic.h35); piece not identified (illustrative); the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)"
   },
   {
    "id": "bg.r003_bench.05",
@@ -5262,7 +5263,7 @@
    ],
    "confidence": "low",
    "group": "r003_bench",
-   "note": "work of bg.man.r003_bench.04 (work.generic.h35); piece not identified (illustrative)"
+   "note": "work of bg.man.r003_bench.04 (work.generic.h35); piece not identified (illustrative); the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)"
   },
   {
    "id": "bg.r003_bench.06",
@@ -5297,7 +5298,7 @@
    ],
    "confidence": "low",
    "group": "r003_bench",
-   "note": "work of bg.man.r003_bench.05 (work.generic.h35); piece not identified (illustrative)"
+   "note": "work of bg.man.r003_bench.05 (work.generic.h35); piece not identified (illustrative); the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)"
   },
   {
    "id": "bg.r003_bench.08",
@@ -5315,7 +5316,7 @@
    ],
    "confidence": "low",
    "group": "r003_bench",
-   "note": "work of bg.man.r003_bench.06 (work.generic.h35); piece not identified (illustrative)"
+   "note": "work of bg.man.r003_bench.06 (work.generic.h35); piece not identified (illustrative); the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)"
   },
   {
    "id": "bg.r003_bench.09",
@@ -5350,7 +5351,7 @@
    ],
    "confidence": "low",
    "group": "r003_bench",
-   "note": "work of bg.man.r003_bench.07 (work.generic.h35); piece not identified (illustrative)"
+   "note": "work of bg.man.r003_bench.07 (work.generic.h35); piece not identified (illustrative); the man is removed (D230 r4 audit, class A), the piece goes with the bench at the re-bake (rebake_queue/mach-farfield_bg_audit.patch)"
   },
   {
    "id": "bg.r001_pulleys.01",
@@ -5564,7 +5565,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5582,7 +5584,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5600,7 +5603,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5618,7 +5622,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5636,7 +5641,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5654,7 +5660,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5672,7 +5679,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5690,7 +5698,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5708,7 +5717,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5726,7 +5736,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5744,7 +5755,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5762,7 +5774,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5780,7 +5793,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5798,7 +5812,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5816,7 +5831,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5834,7 +5850,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5852,7 +5869,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5870,7 +5888,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5888,7 +5907,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5906,7 +5926,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5924,7 +5945,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5942,7 +5964,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5960,7 +5983,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5978,7 +6002,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -5996,7 +6021,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6014,7 +6040,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6032,7 +6059,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6050,7 +6078,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6068,7 +6097,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6086,7 +6116,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6104,7 +6135,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6122,7 +6154,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6140,7 +6173,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6158,7 +6192,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6176,7 +6211,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6194,7 +6230,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6212,7 +6249,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6230,7 +6268,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -6248,7 +6287,8 @@
    "state": "B",
    "simulated": false,
    "photo": [
-    "R004"
+    "R004",
+    "R040"
    ],
    "confidence": "low",
    "group": "r004_stacks",
@@ -8982,25 +9022,6 @@
    "group": "line2_men"
   },
   {
-   "id": "bg.man.line2_men.03",
-   "at": {
-    "X": 531,
-    "Y": 158.092,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b1",
-   "clip": "fasten.wrench.h27",
-   "state": "A",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001"
-   ],
-   "confidence": "low",
-   "group": "line2_men"
-  },
-  {
    "id": "bg.man.r006_elevator.01",
    "at": {
     "X": 568.83,
@@ -10411,120 +10432,6 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench"
-  },
-  {
-   "id": "bg.man.r003_bench.02",
-   "at": {
-    "X": 533,
-    "Y": 157,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b4",
-   "clip": "work.generic.h35",
-   "state": "B",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R003"
-   ],
-   "confidence": "low",
-   "group": "r003_bench"
-  },
-  {
-   "id": "bg.man.r003_bench.03",
-   "at": {
-    "X": 538,
-    "Y": 157,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b4",
-   "clip": "work.generic.h35",
-   "state": "B",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R003"
-   ],
-   "confidence": "low",
-   "group": "r003_bench"
-  },
-  {
-   "id": "bg.man.r003_bench.04",
-   "at": {
-    "X": 542,
-    "Y": 157,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b4",
-   "clip": "work.generic.h35",
-   "state": "B",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R003"
-   ],
-   "confidence": "low",
-   "group": "r003_bench"
-  },
-  {
-   "id": "bg.man.r003_bench.05",
-   "at": {
-    "X": 553,
-    "Y": 157,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b4",
-   "clip": "work.generic.h35",
-   "state": "B",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R003"
-   ],
-   "confidence": "low",
-   "group": "r003_bench"
-  },
-  {
-   "id": "bg.man.r003_bench.06",
-   "at": {
-    "X": 557,
-    "Y": 157,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b4",
-   "clip": "work.generic.h35",
-   "state": "B",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R003"
-   ],
-   "confidence": "low",
-   "group": "r003_bench"
-  },
-  {
-   "id": "bg.man.r003_bench.07",
-   "at": {
-    "X": 562,
-    "Y": 157,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b4",
-   "clip": "work.generic.h35",
-   "state": "B",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R003"
-   ],
-   "confidence": "low",
-   "group": "r003_bench"
   }
  ]
 }

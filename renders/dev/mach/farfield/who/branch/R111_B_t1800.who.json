@@ -1,0 +1,2364 @@
+{
+ "name": "R111_B_t1800",
+ "state": "B",
+ "tSec": 1800,
+ "seed": 1,
+ "men": [
+  {
+   "id": "bg.man.north_piston_bench.01",
+   "bg": true,
+   "body": "b4",
+   "clip": "inspect.piston.h35",
+   "t": 7.794,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    172.045,
+    0,
+    -43.15
+   ],
+   "yaw": 1.888,
+   "feet": [
+    0.1635,
+    1.4364,
+    0.9732
+   ],
+   "pelvis": [
+    0.1124,
+    0.868,
+    0.9692
+   ],
+   "head": [
+    0.0676,
+    0.3683,
+    0.9656
+   ],
+   "d": 1.82
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.04",
+   "bg": true,
+   "body": "b3",
+   "clip": "place.small_part.h35.v6",
+   "t": 3.154,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    172.712,
+    0,
+    -42.596
+   ],
+   "yaw": 3.0721,
+   "feet": [
+    0.5228,
+    1.2321,
+    0.9775
+   ],
+   "pelvis": [
+    0.5257,
+    0.7409,
+    0.9747
+   ],
+   "head": [
+    0.528,
+    0.3279,
+    0.9724
+   ],
+   "d": 1.99
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.05",
+   "bg": true,
+   "body": "b3",
+   "clip": "fasten.wrench.h35",
+   "t": 0.388,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    174.34,
+    0,
+    -42.596
+   ],
+   "yaw": 3.0199,
+   "feet": [
+    0.6772,
+    0.8149,
+    0.9863
+   ],
+   "pelvis": [
+    0.69,
+    0.4992,
+    0.9853
+   ],
+   "head": [
+    0.6999,
+    0.2556,
+    0.9846
+   ],
+   "d": 3.47
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.01",
+   "bg": true,
+   "body": "b3",
+   "clip": "fasten.wrench.h35",
+   "t": 1.45,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    173.115,
+    0,
+    -44.577
+   ],
+   "yaw": 0.0152,
+   "feet": [
+    0.0994,
+    0.8655,
+    0.9853
+   ],
+   "pelvis": [
+    0.068,
+    0.5273,
+    0.9841
+   ],
+   "head": [
+    0.0435,
+    0.2637,
+    0.9832
+   ],
+   "d": 3.5
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.02",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 1.747,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    174.765,
+    0,
+    -44.577
+   ],
+   "yaw": -0.0275,
+   "feet": [
+    0.3441,
+    0.6557,
+    0.9897
+   ],
+   "pelvis": [
+    0.3357,
+    0.4128,
+    0.9891
+   ],
+   "head": [
+    0.3295,
+    0.231,
+    0.9887
+   ],
+   "d": 4.67
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.06",
+   "bg": true,
+   "body": "b3",
+   "clip": "place.small_part.h35.v5",
+   "t": 2.685,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    175.825,
+    0,
+    -42.596
+   ],
+   "yaw": 3.2111,
+   "feet": [
+    0.7405,
+    0.6438,
+    0.9899
+   ],
+   "pelvis": [
+    0.753,
+    0.4065,
+    0.9894
+   ],
+   "head": [
+    0.7624,
+    0.2292,
+    0.989
+   ],
+   "d": 4.9
+  },
+  {
+   "id": "w11",
+   "bg": false,
+   "body": "b5",
+   "clip": "fasten.geared_driver.bolt.h35.v2",
+   "t": 3.213,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    175.163,
+    0,
+    -45.568
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.252,
+    0.5893,
+    0.9911
+   ],
+   "pelvis": [
+    0.2406,
+    0.3776,
+    0.9907
+   ],
+   "head": [
+    0.2322,
+    0.2212,
+    0.9904
+   ],
+   "d": 5.59
+  },
+  {
+   "id": "w12",
+   "bg": false,
+   "body": "b1",
+   "clip": "fasten.geared_driver.bolt.h35.v2",
+   "t": 5.142,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    175.713,
+    0,
+    -45.568
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.3049,
+    0.5555,
+    0.9918
+   ],
+   "pelvis": [
+    0.2967,
+    0.3599,
+    0.9914
+   ],
+   "head": [
+    0.2906,
+    0.2163,
+    0.9912
+   ],
+   "d": 6.01
+  },
+  {
+   "id": "w10",
+   "bg": false,
+   "body": "b1",
+   "clip": "place.small_part.h35.v2",
+   "t": 5.189,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    174.446,
+    0,
+    -46.787
+   ],
+   "yaw": 6.2832,
+   "feet": [
+    0.0225,
+    0.5994,
+    0.9909
+   ],
+   "pelvis": [
+    0,
+    0.383,
+    0.9904
+   ],
+   "head": [
+    -0.0167,
+    0.2227,
+    0.9901
+   ],
+   "d": 6.03
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.03",
+   "bg": true,
+   "body": "b3",
+   "clip": "fasten.wrench.h35.v5",
+   "t": 0.982,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    176.42,
+    0,
+    -44.577
+   ],
+   "yaw": 0.0783,
+   "feet": [
+    0.4766,
+    0.5421,
+    0.9921
+   ],
+   "pelvis": [
+    0.4756,
+    0.3529,
+    0.9917
+   ],
+   "head": [
+    0.4749,
+    0.2144,
+    0.9915
+   ],
+   "d": 6.07
+  },
+  {
+   "id": "w13",
+   "bg": false,
+   "body": "b1",
+   "clip": "fasten.wrench.h35.v2",
+   "t": 1.144,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    176.981,
+    0,
+    -45.568
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.3997,
+    0.4949,
+    0.9931
+   ],
+   "pelvis": [
+    0.3962,
+    0.3285,
+    0.9928
+   ],
+   "head": [
+    0.3936,
+    0.2077,
+    0.9926
+   ],
+   "d": 7.04
+  },
+  {
+   "id": "w14",
+   "bg": false,
+   "body": "b2",
+   "clip": "work.generic.h35.v0",
+   "t": 3.29,
+   "near": true,
+   "mirror": false,
+   "pos": [
+    178.248,
+    0,
+    -46.787
+   ],
+   "yaw": 6.2832,
+   "feet": [
+    0.3619,
+    0.4343,
+    0.9943
+   ],
+   "pelvis": [
+    0.3579,
+    0.2975,
+    0.9942
+   ],
+   "head": [
+    0.3551,
+    0.1992,
+    0.994
+   ],
+   "d": 8.75
+  },
+  {
+   "id": "bg.man.machines.12",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v6",
+   "t": 3.359,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    179.649,
+    0,
+    -53.822
+   ],
+   "yaw": 3.0319,
+   "feet": [
+    0.017,
+    0.3482,
+    0.9961
+   ],
+   "pelvis": [
+    0.0076,
+    0.2541,
+    0.9961
+   ],
+   "head": [
+    0.0009,
+    0.1875,
+    0.996
+   ],
+   "d": 14.74
+  },
+  {
+   "id": "bg.man.machines.01",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 1.716,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    182.873,
+    0,
+    -50.725
+   ],
+   "yaw": 6.2684,
+   "feet": [
+    0.3192,
+    0.3283,
+    0.9966
+   ],
+   "pelvis": [
+    0.316,
+    0.2442,
+    0.9965
+   ],
+   "head": [
+    0.3138,
+    0.1849,
+    0.9965
+   ],
+   "d": 14.79
+  },
+  {
+   "id": "bg.man.machines.13",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 3.124,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    182.312,
+    0,
+    -56.556
+   ],
+   "yaw": 6.2039,
+   "feet": [
+    0.0472,
+    0.3092,
+    0.997
+   ],
+   "pelvis": [
+    0.0403,
+    0.2347,
+    0.9969
+   ],
+   "head": [
+    0.0355,
+    0.1824,
+    0.9969
+   ],
+   "d": 18.52
+  },
+  {
+   "id": "bg.man.far_hung_shafting.06",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 1.969,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    189.717,
+    0,
+    -41.314
+   ],
+   "yaw": 3.1751,
+   "feet": [
+    0.939,
+    0.3069,
+    0.997
+   ],
+   "pelvis": [
+    0.9456,
+    0.2336,
+    0.997
+   ],
+   "head": [
+    0.9502,
+    0.1821,
+    0.9969
+   ],
+   "d": 18.7
+  },
+  {
+   "id": "bg.man.machines.14",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 1.952,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    186.429,
+    0,
+    -57.348
+   ],
+   "yaw": 6.3732,
+   "feet": [
+    0.1787,
+    0.281,
+    0.9976
+   ],
+   "pelvis": [
+    0.1748,
+    0.2208,
+    0.9975
+   ],
+   "head": [
+    0.172,
+    0.1787,
+    0.9975
+   ],
+   "d": 21.83
+  },
+  {
+   "id": "bg.man.machines.15",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 1.718,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    189.363,
+    0,
+    -53.822
+   ],
+   "yaw": 3.1005,
+   "feet": [
+    0.3753,
+    0.2748,
+    0.9977
+   ],
+   "pelvis": [
+    0.3739,
+    0.2177,
+    0.9977
+   ],
+   "head": [
+    0.3729,
+    0.1779,
+    0.9976
+   ],
+   "d": 21.88
+  },
+  {
+   "id": "bg.man.machines.03",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 1.247,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    191.604,
+    0,
+    -50.46
+   ],
+   "yaw": 6.3289,
+   "feet": [
+    0.5361,
+    0.2718,
+    0.9977
+   ],
+   "pelvis": [
+    0.5365,
+    0.2162,
+    0.9977
+   ],
+   "head": [
+    0.5368,
+    0.1775,
+    0.9977
+   ],
+   "d": 22.29
+  },
+  {
+   "id": "bg.man.far_block_test.04",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v0",
+   "t": 3.71,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    193.84,
+    0,
+    -39.365
+   ],
+   "yaw": 3.2145,
+   "feet": [
+    1.0319,
+    0.2862,
+    0.9974
+   ],
+   "pelvis": [
+    1.0387,
+    0.2233,
+    0.9974
+   ],
+   "head": [
+    1.0435,
+    0.1793,
+    0.9974
+   ],
+   "d": 22.95
+  },
+  {
+   "id": "bg.man.far_block_test.07",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v5",
+   "t": 0.413,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    193.798,
+    0,
+    -45.461
+   ],
+   "yaw": 3.0508,
+   "feet": [
+    0.7526,
+    0.2724,
+    0.9977
+   ],
+   "pelvis": [
+    0.7554,
+    0.2165,
+    0.9977
+   ],
+   "head": [
+    0.7575,
+    0.1776,
+    0.9977
+   ],
+   "d": 23.05
+  },
+  {
+   "id": "bg.man.machines.16",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 2.421,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    191.498,
+    0,
+    -53.294
+   ],
+   "yaw": 3.1439,
+   "feet": [
+    0.4362,
+    0.2668,
+    0.9979
+   ],
+   "pelvis": [
+    0.4355,
+    0.2138,
+    0.9978
+   ],
+   "head": [
+    0.435,
+    0.1768,
+    0.9978
+   ],
+   "d": 23.44
+  },
+  {
+   "id": "bg.man.far_block_test.05",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v5",
+   "t": 3.944,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    198.029,
+    0,
+    -39.365
+   ],
+   "yaw": 3.0592,
+   "feet": [
+    1.0138,
+    0.2667,
+    0.9979
+   ],
+   "pelvis": [
+    1.0193,
+    0.2137,
+    0.9978
+   ],
+   "head": [
+    1.0232,
+    0.1768,
+    0.9978
+   ],
+   "d": 27.11
+  },
+  {
+   "id": "bg.man.ff_block_test.010",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v5",
+   "t": 1.533,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    198.059,
+    0,
+    -45.461
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.7767,
+    0.2566,
+    0.9981
+   ],
+   "pelvis": [
+    0.7794,
+    0.2088,
+    0.9981
+   ],
+   "head": [
+    0.7813,
+    0.1755,
+    0.998
+   ],
+   "d": 27.26
+  },
+  {
+   "id": "bg.man.machines.04",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 2.419,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    197.862,
+    0,
+    -47.726
+   ],
+   "yaw": 3.0698,
+   "feet": [
+    0.6986,
+    0.2539,
+    0.9981
+   ],
+   "pelvis": [
+    0.7004,
+    0.2075,
+    0.9981
+   ],
+   "head": [
+    0.7017,
+    0.1752,
+    0.9981
+   ],
+   "d": 27.46
+  },
+  {
+   "id": "bg.man.machines.22",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v2",
+   "t": 1.133,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    193.344,
+    0,
+    -60.183
+   ],
+   "yaw": 3.2442,
+   "feet": [
+    0.2742,
+    0.2502,
+    0.9982
+   ],
+   "pelvis": [
+    0.2722,
+    0.2056,
+    0.9982
+   ],
+   "head": [
+    0.2708,
+    0.1747,
+    0.9982
+   ],
+   "d": 28.86
+  },
+  {
+   "id": "bg.man.machines.05",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 2.654,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    199.407,
+    0,
+    -47.991
+   ],
+   "yaw": 3.0148,
+   "feet": [
+    0.701,
+    0.2492,
+    0.9982
+   ],
+   "pelvis": [
+    0.7028,
+    0.2051,
+    0.9982
+   ],
+   "head": [
+    0.704,
+    0.1745,
+    0.9982
+   ],
+   "d": 29.03
+  },
+  {
+   "id": "bg.man.machines.17",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 2.187,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    198.235,
+    0,
+    -56.821
+   ],
+   "yaw": 6.358,
+   "feet": [
+    0.4416,
+    0.2419,
+    0.9984
+   ],
+   "pelvis": [
+    0.4412,
+    0.2016,
+    0.9984
+   ],
+   "head": [
+    0.4408,
+    0.1736,
+    0.9984
+   ],
+   "d": 31.04
+  },
+  {
+   "id": "bg.man.far_block_test.06",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 0.178,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    202.377,
+    0,
+    -39.365
+   ],
+   "yaw": 3.138,
+   "feet": [
+    1.0003,
+    0.2521,
+    0.9982
+   ],
+   "pelvis": [
+    1.0049,
+    0.2066,
+    0.9981
+   ],
+   "head": [
+    1.0081,
+    0.1749,
+    0.9981
+   ],
+   "d": 31.44
+  },
+  {
+   "id": "bg.man.far_block_test.08",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v5",
+   "t": 0.647,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    202.358,
+    0,
+    -45.461
+   ],
+   "yaw": 3.1051,
+   "feet": [
+    0.7948,
+    0.2447,
+    0.9983
+   ],
+   "pelvis": [
+    0.7973,
+    0.2029,
+    0.9983
+   ],
+   "head": [
+    0.7991,
+    0.174,
+    0.9983
+   ],
+   "d": 31.53
+  },
+  {
+   "id": "bg.man.far_machines.04",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v2",
+   "t": 2.485,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    197.287,
+    0,
+    -62.917
+   ],
+   "yaw": 6.279,
+   "feet": [
+    0.2845,
+    0.2379,
+    0.9985
+   ],
+   "pelvis": [
+    0.2828,
+    0.1996,
+    0.9985
+   ],
+   "head": [
+    0.2816,
+    0.1731,
+    0.9984
+   ],
+   "d": 33.64
+  },
+  {
+   "id": "bg.man.far_machines.03",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v5",
+   "t": 2.25,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    203.374,
+    0,
+    -56.821
+   ],
+   "yaw": 6.2565,
+   "feet": [
+    0.5031,
+    0.2318,
+    0.9986
+   ],
+   "pelvis": [
+    0.5031,
+    0.1967,
+    0.9986
+   ],
+   "head": [
+    0.5031,
+    0.1723,
+    0.9986
+   ],
+   "d": 35.62
+  },
+  {
+   "id": "bg.man.ff_block_test.009",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 0.832,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    206.593,
+    0,
+    -39.365
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.9903,
+    0.2414,
+    0.9984
+   ],
+   "pelvis": [
+    0.9943,
+    0.2013,
+    0.9984
+   ],
+   "head": [
+    0.9971,
+    0.1735,
+    0.9984
+   ],
+   "d": 35.65
+  },
+  {
+   "id": "bg.man.ff_block_test.011",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 1.767,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    206.593,
+    0,
+    -45.461
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.8087,
+    0.2356,
+    0.9985
+   ],
+   "pelvis": [
+    0.811,
+    0.1985,
+    0.9985
+   ],
+   "head": [
+    0.8126,
+    0.1728,
+    0.9985
+   ],
+   "d": 35.74
+  },
+  {
+   "id": "bg.man.far_machines.02",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v5",
+   "t": 2.016,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    207.35,
+    0,
+    -47.198
+   ],
+   "yaw": 3.1877,
+   "feet": [
+    0.7648,
+    0.2327,
+    0.9986
+   ],
+   "pelvis": [
+    0.7667,
+    0.1971,
+    0.9986
+   ],
+   "head": [
+    0.768,
+    0.1724,
+    0.9986
+   ],
+   "d": 36.7
+  },
+  {
+   "id": "bg.man.far_machines.11",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 2.721,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    196.067,
+    0,
+    -72.375
+   ],
+   "yaw": 3.2068,
+   "feet": [
+    0.0758,
+    0.2319,
+    0.9986
+   ],
+   "pelvis": [
+    0.0728,
+    0.1967,
+    0.9986
+   ],
+   "head": [
+    0.0707,
+    0.1723,
+    0.9986
+   ],
+   "d": 39.45
+  },
+  {
+   "id": "bg.man.ff_machines.129",
+   "bg": true,
+   "body": "b4",
+   "clip": "work.generic.h35.v6",
+   "t": 0.741,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    211.713,
+    0,
+    -47.107
+   ],
+   "yaw": 0,
+   "feet": [
+    0.7823,
+    0.2259,
+    0.9987
+   ],
+   "pelvis": [
+    0.7841,
+    0.1938,
+    0.9987
+   ],
+   "head": [
+    0.7854,
+    0.1716,
+    0.9987
+   ],
+   "d": 41.01
+  },
+  {
+   "id": "bg.man.ff_machines.132",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 2.509,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    212.497,
+    0,
+    -50.46
+   ],
+   "yaw": 0,
+   "feet": [
+    0.7096,
+    0.2227,
+    0.9988
+   ],
+   "pelvis": [
+    0.7109,
+    0.1922,
+    0.9988
+   ],
+   "head": [
+    0.7118,
+    0.1711,
+    0.9988
+   ],
+   "d": 42.34
+  },
+  {
+   "id": "bg.man.ff_machines.007",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v0",
+   "t": 2.656,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    196.117,
+    0,
+    -78.471
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    -0.023,
+    0.2273,
+    0.9987
+   ],
+   "pelvis": [
+    -0.0265,
+    0.1945,
+    0.9987
+   ],
+   "head": [
+    -0.0289,
+    0.1717,
+    0.9987
+   ],
+   "d": 44.36
+  },
+  {
+   "id": "bg.man.ff_machines.009",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v0",
+   "t": 3.375,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    198.713,
+    0,
+    -78.206
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.0349,
+    0.2238,
+    0.9988
+   ],
+   "pelvis": [
+    0.032,
+    0.1928,
+    0.9988
+   ],
+   "head": [
+    0.03,
+    0.1713,
+    0.9987
+   ],
+   "d": 45.67
+  },
+  {
+   "id": "bg.man.ff_machines.125",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 1.928,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    216.403,
+    0,
+    -50.725
+   ],
+   "yaw": 0,
+   "feet": [
+    0.7206,
+    0.218,
+    0.9989
+   ],
+   "pelvis": [
+    0.7219,
+    0.1899,
+    0.9989
+   ],
+   "head": [
+    0.7227,
+    0.1705,
+    0.9989
+   ],
+   "d": 46.22
+  },
+  {
+   "id": "bg.man.ff_machines.133",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v5",
+   "t": 2.275,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    213.609,
+    0,
+    -59.918
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.5316,
+    0.2164,
+    0.9989
+   ],
+   "pelvis": [
+    0.5317,
+    0.1891,
+    0.9989
+   ],
+   "head": [
+    0.5319,
+    0.1703,
+    0.9989
+   ],
+   "d": 46.24
+  },
+  {
+   "id": "bg.man.far_machines.01",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v5",
+   "t": 1.781,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    217.743,
+    0,
+    -41.011
+   ],
+   "yaw": 6.32,
+   "feet": [
+    0.9336,
+    0.2216,
+    0.9988
+   ],
+   "pelvis": [
+    0.9362,
+    0.1917,
+    0.9988
+   ],
+   "head": [
+    0.938,
+    0.171,
+    0.9988
+   ],
+   "d": 46.71
+  },
+  {
+   "id": "bg.man.ff_machines.131",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v2",
+   "t": 1.806,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    217.762,
+    0,
+    -47.107
+   ],
+   "yaw": 0,
+   "feet": [
+    0.7988,
+    0.2183,
+    0.9989
+   ],
+   "pelvis": [
+    0.8005,
+    0.1901,
+    0.9989
+   ],
+   "head": [
+    0.8017,
+    0.1706,
+    0.9989
+   ],
+   "d": 47.02
+  },
+  {
+   "id": "bg.man.ff_machines.130",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 2.04,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    216.403,
+    0,
+    -56.821
+   ],
+   "yaw": 0,
+   "feet": [
+    0.6054,
+    0.215,
+    0.9989
+   ],
+   "pelvis": [
+    0.6059,
+    0.1885,
+    0.9989
+   ],
+   "head": [
+    0.6063,
+    0.1702,
+    0.9989
+   ],
+   "d": 47.76
+  },
+  {
+   "id": "bg.man.ff_machines.134",
+   "bg": true,
+   "body": "b4",
+   "clip": "work.generic.h35.v2",
+   "t": 2.978,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    215.953,
+    0,
+    -59.918
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.5484,
+    0.2141,
+    0.999
+   ],
+   "pelvis": [
+    0.5486,
+    0.188,
+    0.999
+   ],
+   "head": [
+    0.5488,
+    0.17,
+    0.999
+   ],
+   "d": 48.4
+  },
+  {
+   "id": "bg.man.ff_machines.165",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 1.938,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    204.51,
+    0,
+    -78.471
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.1316,
+    0.2168,
+    0.9989
+   ],
+   "pelvis": [
+    0.1296,
+    0.1894,
+    0.9989
+   ],
+   "head": [
+    0.1282,
+    0.1704,
+    0.9989
+   ],
+   "d": 49.59
+  },
+  {
+   "id": "bg.man.ff_machines.128",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v1",
+   "t": 0.506,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    217.516,
+    0,
+    -60.183
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.5544,
+    0.2126,
+    0.999
+   ],
+   "pelvis": [
+    0.5547,
+    0.1873,
+    0.999
+   ],
+   "head": [
+    0.5549,
+    0.1699,
+    0.999
+   ],
+   "d": 49.95
+  },
+  {
+   "id": "bg.man.ff_machines.158",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v1",
+   "t": 2.982,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    203.65,
+    0,
+    -80.94
+   ],
+   "yaw": 0,
+   "feet": [
+    0.0836,
+    0.2165,
+    0.9989
+   ],
+   "pelvis": [
+    0.0813,
+    0.1892,
+    0.9989
+   ],
+   "head": [
+    0.0797,
+    0.1704,
+    0.9989
+   ],
+   "d": 50.88
+  },
+  {
+   "id": "bg.man.ff_machines.114",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v5",
+   "t": 2.16,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    212.368,
+    0,
+    -71.756
+   ],
+   "yaw": 0,
+   "feet": [
+    0.3296,
+    0.2123,
+    0.999
+   ],
+   "pelvis": [
+    0.3288,
+    0.1872,
+    0.999
+   ],
+   "head": [
+    0.3282,
+    0.1698,
+    0.999
+   ],
+   "d": 51
+  },
+  {
+   "id": "bg.man.ff_machines.127",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 1.459,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    221.774,
+    0,
+    -51.252
+   ],
+   "yaw": 0,
+   "feet": [
+    0.7302,
+    0.2125,
+    0.999
+   ],
+   "pelvis": [
+    0.7314,
+    0.1873,
+    0.999
+   ],
+   "head": [
+    0.7322,
+    0.1698,
+    0.999
+   ],
+   "d": 51.59
+  },
+  {
+   "id": "bg.man.ff_machines.175",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 1.002,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    204.534,
+    0,
+    -83.774
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.0602,
+    0.2144,
+    0.999
+   ],
+   "pelvis": [
+    0.0579,
+    0.1882,
+    0.999
+   ],
+   "head": [
+    0.0563,
+    0.1701,
+    0.9989
+   ],
+   "d": 53.64
+  },
+  {
+   "id": "bg.man.ff_machines.120",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v2",
+   "t": 2.631,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    213.38,
+    0,
+    -75.636
+   ],
+   "yaw": 0,
+   "feet": [
+    0.2857,
+    0.21,
+    0.9991
+   ],
+   "pelvis": [
+    0.2847,
+    0.186,
+    0.999
+   ],
+   "head": [
+    0.2839,
+    0.1695,
+    0.999
+   ],
+   "d": 54.15
+  },
+  {
+   "id": "bg.man.ff_machines.116",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 1.692,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    217.762,
+    0,
+    -71.491
+   ],
+   "yaw": 0,
+   "feet": [
+    0.3851,
+    0.2081,
+    0.9991
+   ],
+   "pelvis": [
+    0.3846,
+    0.1851,
+    0.9991
+   ],
+   "head": [
+    0.3842,
+    0.1693,
+    0.9991
+   ],
+   "d": 55.32
+  },
+  {
+   "id": "bg.man.ff_machines.166",
+   "bg": true,
+   "body": "b4",
+   "clip": "work.generic.h35.v5",
+   "t": 1.234,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    210.354,
+    0,
+    -81.205
+   ],
+   "yaw": 0,
+   "feet": [
+    0.1766,
+    0.2103,
+    0.999
+   ],
+   "pelvis": [
+    0.175,
+    0.1862,
+    0.999
+   ],
+   "head": [
+    0.1739,
+    0.1696,
+    0.999
+   ],
+   "d": 55.61
+  },
+  {
+   "id": "bg.man.ff_machines.122",
+   "bg": true,
+   "body": "b4",
+   "clip": "work.generic.h35.v2",
+   "t": 2.162,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    214.264,
+    0,
+    -78.471
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.2578,
+    0.2083,
+    0.9991
+   ],
+   "pelvis": [
+    0.2566,
+    0.1852,
+    0.9991
+   ],
+   "head": [
+    0.2559,
+    0.1693,
+    0.9991
+   ],
+   "d": 56.63
+  },
+  {
+   "id": "bg.man.ff_machines.118",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 3.098,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    216.632,
+    0,
+    -75.636
+   ],
+   "yaw": 0,
+   "feet": [
+    0.3189,
+    0.2076,
+    0.9991
+   ],
+   "pelvis": [
+    0.3181,
+    0.1849,
+    0.9991
+   ],
+   "head": [
+    0.3175,
+    0.1692,
+    0.9991
+   ],
+   "d": 56.73
+  },
+  {
+   "id": "bg.man.ff_machines.167",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 1.469,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    210.811,
+    0,
+    -84.302
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.1438,
+    0.2089,
+    0.9991
+   ],
+   "pelvis": [
+    0.1421,
+    0.1855,
+    0.9991
+   ],
+   "head": [
+    0.1409,
+    0.1694,
+    0.9991
+   ],
+   "d": 58.15
+  },
+  {
+   "id": "bg.man.ff_machines.119",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v1",
+   "t": 2.863,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    217.762,
+    0,
+    -77.587
+   ],
+   "yaw": 0,
+   "feet": [
+    0.3047,
+    0.2062,
+    0.9991
+   ],
+   "pelvis": [
+    0.3039,
+    0.1842,
+    0.9991
+   ],
+   "head": [
+    0.3033,
+    0.169,
+    0.9991
+   ],
+   "d": 58.8
+  },
+  {
+   "id": "bg.man.ff_machines.113",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v5",
+   "t": 0.52,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    212.368,
+    0,
+    -83.948
+   ],
+   "yaw": 0,
+   "feet": [
+    0.1676,
+    0.2078,
+    0.9991
+   ],
+   "pelvis": [
+    0.166,
+    0.185,
+    0.9991
+   ],
+   "head": [
+    0.165,
+    0.1693,
+    0.9991
+   ],
+   "d": 58.97
+  },
+  {
+   "id": "bg.man.far_machines.12",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 2.487,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    222.887,
+    0,
+    -72.11
+   ],
+   "yaw": 3.2227,
+   "feet": [
+    0.4184,
+    0.2045,
+    0.9992
+   ],
+   "pelvis": [
+    0.418,
+    0.1834,
+    0.9992
+   ],
+   "head": [
+    0.4178,
+    0.1688,
+    0.9992
+   ],
+   "d": 60.02
+  },
+  {
+   "id": "bg.man.ff_machines.121",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 2.866,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    221.545,
+    0,
+    -75.109
+   ],
+   "yaw": 0,
+   "feet": [
+    0.3696,
+    0.2045,
+    0.9992
+   ],
+   "pelvis": [
+    0.3691,
+    0.1834,
+    0.9992
+   ],
+   "head": [
+    0.3687,
+    0.1688,
+    0.9992
+   ],
+   "d": 60.46
+  },
+  {
+   "id": "bg.man.ff_machines.123",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v5",
+   "t": 2.397,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    219.429,
+    0,
+    -81.732
+   ],
+   "yaw": 0,
+   "feet": [
+    0.2704,
+    0.2039,
+    0.9992
+   ],
+   "pelvis": [
+    0.2695,
+    0.1831,
+    0.9992
+   ],
+   "head": [
+    0.2688,
+    0.1688,
+    0.9992
+   ],
+   "d": 62.69
+  },
+  {
+   "id": "bg.man.ff_machines.124",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v5",
+   "t": 1.694,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    218.646,
+    0,
+    -84.475
+   ],
+   "yaw": 0,
+   "feet": [
+    0.2311,
+    0.2036,
+    0.9992
+   ],
+   "pelvis": [
+    0.23,
+    0.1829,
+    0.9992
+   ],
+   "head": [
+    0.2292,
+    0.1687,
+    0.9992
+   ],
+   "d": 63.88
+  },
+  {
+   "id": "bg.man.ff_machines.112",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 0.754,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    216.632,
+    0,
+    -89.87
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.1502,
+    0.2033,
+    0.9992
+   ],
+   "pelvis": [
+    0.1487,
+    0.1828,
+    0.9992
+   ],
+   "head": [
+    0.1477,
+    0.1687,
+    0.9992
+   ],
+   "d": 66.19
+  },
+  {
+   "id": "bg.man.ff_machines.173",
+   "bg": true,
+   "body": "b4",
+   "clip": "work.generic.h35.v5",
+   "t": 2.408,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    209.676,
+    0,
+    -95.966
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    -0.0022,
+    0.2058,
+    0.9991
+   ],
+   "pelvis": [
+    -0.0044,
+    0.184,
+    0.9991
+   ],
+   "head": [
+    -0.0059,
+    0.169,
+    0.9991
+   ],
+   "d": 66.47
+  },
+  {
+   "id": "bg.man.ff_machines.115",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 1.926,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    220.89,
+    0,
+    -93.132
+   ],
+   "yaw": 0,
+   "feet": [
+    0.162,
+    0.2002,
+    0.9993
+   ],
+   "pelvis": [
+    0.1607,
+    0.1813,
+    0.9993
+   ],
+   "head": [
+    0.1598,
+    0.1683,
+    0.9993
+   ],
+   "d": 71.5
+  },
+  {
+   "id": "bg.man.ff_machines.105",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 0.986,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    213.38,
+    0,
+    -100.02
+   ],
+   "yaw": 0,
+   "feet": [
+    0.0081,
+    0.2025,
+    0.9992
+   ],
+   "pelvis": [
+    0.0062,
+    0.1824,
+    0.9992
+   ],
+   "head": [
+    0.0048,
+    0.1686,
+    0.9992
+   ],
+   "d": 71.92
+  },
+  {
+   "id": "bg.man.ff_machines.117",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v1",
+   "t": 1.457,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    218.646,
+    0,
+    -96.667
+   ],
+   "yaw": 0,
+   "feet": [
+    0.1035,
+    0.2005,
+    0.9992
+   ],
+   "pelvis": [
+    0.102,
+    0.1815,
+    0.9992
+   ],
+   "head": [
+    0.101,
+    0.1683,
+    0.9992
+   ],
+   "d": 72.58
+  },
+  {
+   "id": "bg.man.ff_machines.102",
+   "bg": true,
+   "body": "b2",
+   "clip": "work.generic.h35.v2",
+   "t": 0.283,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    212.597,
+    0,
+    -102.763
+   ],
+   "yaw": 0,
+   "feet": [
+    -0.028,
+    0.2022,
+    0.9992
+   ],
+   "pelvis": [
+    -0.0301,
+    0.1823,
+    0.9992
+   ],
+   "head": [
+    -0.0315,
+    0.1685,
+    0.9992
+   ],
+   "d": 73.71
+  },
+  {
+   "id": "bg.man.ff_machines.107",
+   "bg": true,
+   "body": "b5",
+   "clip": "work.generic.h35.v5",
+   "t": 1.455,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    215.725,
+    0,
+    -102.062
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.0186,
+    0.2007,
+    0.9992
+   ],
+   "pelvis": [
+    0.0168,
+    0.1816,
+    0.9992
+   ],
+   "head": [
+    0.0155,
+    0.1684,
+    0.9992
+   ],
+   "d": 74.96
+  },
+  {
+   "id": "bg.man.ff_machines.104",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 0.752,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    217.762,
+    0,
+    -101.971
+   ],
+   "yaw": 0,
+   "feet": [
+    0.0438,
+    0.1997,
+    0.9993
+   ],
+   "pelvis": [
+    0.0421,
+    0.1811,
+    0.9993
+   ],
+   "head": [
+    0.0409,
+    0.1682,
+    0.9993
+   ],
+   "d": 76.12
+  },
+  {
+   "id": "bg.man.ff_machines.106",
+   "bg": true,
+   "body": "b3",
+   "clip": "work.generic.h35.v5",
+   "t": 1.221,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    221.774,
+    0,
+    -102.062
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.0872,
+    0.1979,
+    0.9993
+   ],
+   "pelvis": [
+    0.0858,
+    0.1802,
+    0.9993
+   ],
+   "head": [
+    0.0848,
+    0.168,
+    0.9993
+   ],
+   "d": 78.71
+  },
+  {
+   "id": "bg.man.ff_machines.098",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v5",
+   "t": 1.969,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    222.002,
+    0,
+    -108.686
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    0.0331,
+    0.1965,
+    0.9993
+   ],
+   "pelvis": [
+    0.0315,
+    0.1795,
+    0.9993
+   ],
+   "head": [
+    0.0304,
+    0.1678,
+    0.9993
+   ],
+   "d": 84.02
+  },
+  {
+   "id": "bg.man.ff_machines.099",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 2.203,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    219.429,
+    0,
+    -112.212
+   ],
+   "yaw": 0,
+   "feet": [
+    -0.0241,
+    0.1969,
+    0.9993
+   ],
+   "pelvis": [
+    -0.0259,
+    0.1797,
+    0.9993
+   ],
+   "head": [
+    -0.0271,
+    0.1679,
+    0.9993
+   ],
+   "d": 85.37
+  },
+  {
+   "id": "bg.man.ff_machines.111",
+   "bg": true,
+   "body": "b1",
+   "clip": "work.generic.h35.v1",
+   "t": 0.988,
+   "near": false,
+   "mirror": false,
+   "pos": [
+    222.002,
+    0,
+    -114.782
+   ],
+   "yaw": 3.1416,
+   "feet": [
+    -0.0153,
+    0.1954,
+    0.9994
+   ],
+   "pelvis": [
+    -0.017,
+    0.179,
+    0.9994
+   ],
+   "head": [
+    -0.0182,
+    0.1677,
+    0.9994
+   ],
+   "d": 88.95
+  }
+ ]
+}
