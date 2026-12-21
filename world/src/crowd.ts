@@ -533,7 +533,8 @@ function capFramesOf(g: THREE.BufferGeometry): Map<number, CapFrame> {
     const reg = (i: number) => Math.floor(u0.getX(i) * N_REGIONS), pc = (i: number) => Math.round(u1.getY(i));
     const hair = CLIPS.regions.indexOf("hair"), scalp = CLIPS.regions.indexOf("skin_head"), bodyPc = VARIANTS.pieces.indexOf("body");
     // crowd r39: with the head under it, for the fit limits (capFrame.ts capFit)
-    m = capFrames(xyz, pos.count, reg, pc, FLAT_CAP_IDX.filter((i) => i >= 0), CLIPS.regions.indexOf("cap_band"), CLIPS.regions.indexOf("cap"), (i) => pc(i) === bodyPc && (reg(i) === hair || reg(i) === scalp));
+    m = capFrames(xyz, pos.count, reg, pc, FLAT_CAP_IDX.filter((i) => i >= 0), CLIPS.regions.indexOf("cap_band"), CLIPS.regions.indexOf("cap"), R39.capFit ? (i) => pc(i) === bodyPc && (reg(i) === hair || reg(i) === scalp) : undefined);
+    if (!R39.capFloor) for (const fr of m.values()) { fr.wsLo = 0; fr.wsLoFar = 0; }
   }
   capFrameCache.set(g, m);
   return m;
@@ -585,6 +586,10 @@ function skinAlphaOutput(): N {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const CROWD_DIAG = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("crowddiag");
+/** crowd r39b (D239 bisect): off switches of the r39 runtime features, ?clothrelax=0, ?handrelax=0, ?capfloor=0 (no head
+ * floor under the narrowed crown), ?capfit=0 (no fit limits at all: the r32 cap shapes). Diagnostic only. */
+const R39_OFF = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "");
+const R39 = { clothRelax: R39_OFF.get("clothrelax") !== "0", handRelax: R39_OFF.get("handrelax") !== "0", capFloor: R39_OFF.get("capfloor") !== "0", capFit: R39_OFF.get("capfit") !== "0" };
 function applyCrowdDiag(m: THREE.MeshStandardNodeMaterial): void {
   if (CROWD_DIAG === "white") m.colorNode = L.vec3(1, 1, 1);
   else if (CROWD_DIAG === "albedo") m.outputNode = L.vec4((L.max(m.colorNode as N, L.vec3(0, 0, 0)) as N).pow(L.vec3(1 / 2.2, 1 / 2.2, 1 / 2.2)), 1);
@@ -1497,7 +1502,7 @@ export class Crowd {
         const m = o as THREE.SkinnedMesh;
         if (!m.isSkinnedMesh || relaxed.has(m.geometry)) return;
         relaxed.add(m.geometry);
-        const st = relaxGeometryCloth(m.geometry, VARIANTS.pieces, CLIPS.regions, N_REGIONS);
+        const st = R39.clothRelax ? relaxGeometryCloth(m.geometry, VARIANTS.pieces, CLIPS.regions, N_REGIONS) : null;
         if (st) Crowd.clothRelax[`${id}:${o.name}`] = st;
       });
       // crowd r39 (D235 ruling 4): relaxed hands in the idle and wait clips (handPose.ts), near rig only. The rest
@@ -1507,7 +1512,7 @@ export class Crowd {
         const m = /(fingers2?_[LR])$/.exec(o.name);
         if ((o as THREE.Bone).isBone && m && !restQ.has(m[1])) restQ.set(m[1], o.quaternion.clone());
       });
-      Crowd.handRelax[id] = relaxHandClips(gltf.animations as unknown as THREE.AnimationClip[], (b) => restQ.get(b) ?? null);
+      if (R39.handRelax) Crowd.handRelax[id] = relaxHandClips(gltf.animations as unknown as THREE.AnimationClip[], (b) => restQ.get(b) ?? null);
       const propIdx = CLIPS.joints.indexOf("prop");
       const propBind = new THREE.Matrix4();
       if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();
