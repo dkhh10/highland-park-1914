@@ -35,7 +35,7 @@ import clipExclRaw from "../layout/clip_exclusions.json";
 import { carryBody, resolvePairing, resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
 import { departmentOf, postureVariant, type PostureClass } from "./crowdPosture";
 import { CAP_SHAPE, capShape, capSlumpCode, coatRegions, coatTone, decodeWorker, FLAT_CAP_PIECES, SKIN_LOOK_REGIONS, SKIN_VARY, skinVary, soilExponent, soilLevel, type VariantTables, type WorkerLook } from "./workerVariant";
-import { capFrames, CROWN_RAMP, PEAK_RAMP, type CapFrame } from "./capFrame";
+import { capFrames, capWsPack, CROWN_RAMP, PEAK_RAMP, WIDTH_RAMP, type CapFrame } from "./capFrame";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
@@ -49,6 +49,9 @@ import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./ligh
 import { BODY_FAR_LAYOUT, standInGeometry, standInNearMan, standInManGeometry, standInPlacement, STANDIN_STATURE_M } from "./crowdStandIn";
 import { STANDIN_CLIPS, STANDIN_PLACE, STANDIN_POSES } from "./crowdStandInPoses";
 import { drawFarMan, farManInView } from "./crowdCull";
+import { SkinWrapLightingModel } from "./skinLight";
+import { relaxHandClips } from "./handPose";
+import { relaxGeometryCloth, type RelaxStats } from "./clothNormals";
 const STANDIN_TABLES = { clips: STANDIN_CLIPS, place: STANDIN_PLACE };
 import { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams, type Pose, type StanceParams } from "./stanceVary";
 
@@ -476,16 +479,22 @@ function lookNodes(look: THREE.DataTexture, row: N, packedWear: boolean): { colo
  * capFrame.ts deformCapPoint (the reference the clearance check runs). ALU only: the shape comes from the piece texel
  * lookNodes already loads, the frame from uniforms. Normals are left as built. on: 1 on the worn flat cap's vertices.
  */
-function capDeform(p: N, k: N, c4: N, n4: N, f4: N, tanS: N, on: N, wsMin: number, shown: N): N {
+function capDeform(p: N, k: N, c4: N, n4: N, f4: N, t4: N, on: N, wsMin: number, shown: N, far = false): N {
   const c = c4.xyz, rf = c4.w, n = n4.xyz, rs = n4.w, f = f4.xyz, top = f4.w;
-  const ws = k.x.max(wsMin), hs = k.y, pl = k.z;
+  // crowd r39: t4 = (tanS, hsMax, wsMax, plMax), the piece's fit limits (capFrame.ts capFit, fitShape)
+  const tanS = t4.x;
+  // the far meshes keep the r32 shape (capFrame.ts fitShape)
+  // t4.z = 2 * round(1024 * wsLo) + wsMax (capFrame.ts capWsPack): wsLo, the head's floor under the narrowed crown
+  const wsK = t4.z.mul(0.5).floor(), wsMaxU = t4.z.sub(wsK.mul(2)), wsLo = wsK.div(1024);
+  const ws = far ? k.x.max(wsMin).max(wsLo) : k.x.max(wsMin).min(wsMaxU.max(wsMin)).max(wsLo), hs = far ? k.y : k.y.min(t4.y), pl = far ? k.z : k.z.min(t4.w);
+  const WR = far ? CROWN_RAMP : WIDTH_RAMP;
   const d = p.sub(c);
   const h = d.dot(n);
   const r = d.sub(n.mul(h));
   const sd = n.cross(f);
   const h0 = top.mul(CROWN_RAMP[0]);
   const tC = L.smoothstep(h0, top.mul(CROWN_RAMP[1]), h);
-  const kb = L.float(1).add(ws.sub(1).mul(tC));
+  const kb = L.float(1).add(ws.sub(1).mul(L.smoothstep(top.mul(WR[0]), top.mul(WR[1]), h)));
   const fr = r.dot(f), sr = r.dot(sd);
   const rl = L.sqrt(fr.mul(fr).add(sr.mul(sr))).max(1e-6);
   const ef = fr.div(rf), es = sr.div(rs);
@@ -521,15 +530,20 @@ function capFramesOf(g: THREE.BufferGeometry): Map<number, CapFrame> {
   else {
     const xyz = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) { xyz[i * 3] = pos.getX(i); xyz[i * 3 + 1] = pos.getY(i); xyz[i * 3 + 2] = pos.getZ(i); }
-    m = capFrames(xyz, pos.count, (i) => Math.floor(u0.getX(i) * N_REGIONS), (i) => Math.round(u1.getY(i)), FLAT_CAP_IDX.filter((i) => i >= 0), CLIPS.regions.indexOf("cap_band"), CLIPS.regions.indexOf("cap"));
+    const reg = (i: number) => Math.floor(u0.getX(i) * N_REGIONS), pc = (i: number) => Math.round(u1.getY(i));
+    const hair = CLIPS.regions.indexOf("hair"), scalp = CLIPS.regions.indexOf("skin_head"), bodyPc = VARIANTS.pieces.indexOf("body");
+    // crowd r39: with the head under it, for the fit limits (capFrame.ts capFit)
+    m = capFrames(xyz, pos.count, reg, pc, FLAT_CAP_IDX.filter((i) => i >= 0), CLIPS.regions.indexOf("cap_band"), CLIPS.regions.indexOf("cap"), R39.capFit ? (i) => pc(i) === bodyPc && (reg(i) === hair || reg(i) === scalp) : undefined);
+    if (!R39.capFloor) for (const fr of m.values()) { fr.wsLo = 0; fr.wsLoFar = 0; }
   }
   capFrameCache.set(g, m);
   return m;
 }
-/** A frame as the shader's three vec4 and tanS (c, rf | n, rs | f, top | tanS). */
-function capFrameVec(fr: CapFrame | undefined): [THREE.Vector4, THREE.Vector4, THREE.Vector4, number] {
-  if (!fr) return [new THREE.Vector4(0, 0, 0, 1), new THREE.Vector4(0, 1, 0, 1), new THREE.Vector4(0, 0, 1, 1), 0];
-  return [new THREE.Vector4(...fr.c, fr.rf), new THREE.Vector4(...fr.n, fr.rs), new THREE.Vector4(...fr.f, fr.top), fr.tanS];
+/** A frame as the shader's four vec4 (c, rf | n, rs | f, top | tanS, hsMax, wsMax and wsLo packed, plMax). far: the far
+ * meshes' head floor (wsLoFar, their crown ramp). */
+function capFrameVec(fr: CapFrame | undefined, far = false): [THREE.Vector4, THREE.Vector4, THREE.Vector4, THREE.Vector4] {
+  if (!fr) return [new THREE.Vector4(0, 0, 0, 1), new THREE.Vector4(0, 1, 0, 1), new THREE.Vector4(0, 0, 1, 1), new THREE.Vector4(0, 1e3, 1, 1e3)];
+  return [new THREE.Vector4(...fr.c, fr.rf), new THREE.Vector4(...fr.n, fr.rs), new THREE.Vector4(...fr.f, fr.top), new THREE.Vector4(fr.tanS, fr.hsMax ?? 1e3, capWsPack(fr.wsMax ?? 1, (far ? fr.wsLoFar : fr.wsLo) ?? 0), fr.plMax ?? 1e3)];
 }
 const NO_CAP = capFrameVec(undefined);
 
@@ -572,6 +586,10 @@ function skinAlphaOutput(): N {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const CROWD_DIAG = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("crowddiag");
+/** crowd r39b (D239 bisect): off switches of the r39 runtime features, ?clothrelax=0, ?handrelax=0, ?capfloor=0 (no head
+ * floor under the narrowed crown), ?capfit=0 (no fit limits at all: the r32 cap shapes). Diagnostic only. */
+const R39_OFF = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "");
+const R39 = { clothRelax: R39_OFF.get("clothrelax") !== "0", handRelax: R39_OFF.get("handrelax") !== "0", capFloor: R39_OFF.get("capfloor") !== "0", capFit: R39_OFF.get("capfit") !== "0" };
 function applyCrowdDiag(m: THREE.MeshStandardNodeMaterial): void {
   if (CROWD_DIAG === "white") m.colorNode = L.vec3(1, 1, 1);
   else if (CROWD_DIAG === "albedo") m.outputNode = L.vec4((L.max(m.colorNode as N, L.vec3(0, 0, 0)) as N).pow(L.vec3(1 / 2.2, 1 / 2.2, 1 / 2.2)), 1);
@@ -627,7 +645,7 @@ function headVary(regionN: N): N {
  */
 const EYE_AO_SHARE = 0.35; // char_mh_build.py EYE_AO_SHARE (crowd r16)
 const HAIR_ROUGHNESS = 0.78; // char_head.py: the prototype's hair roughness (estimate)
-interface SkinNodes { colour: N; normal: N; roughness: N; ao: N; specAO: N }
+interface SkinNodes { colour: N; normal: N; roughness: N; ao: N; specAO: N; wrapMask: N }
 function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N, other: N, normal: N, roughness: N, ao: N, look: THREE.DataTexture, row: N, regionN: N): SkinNodes {
   const m = SKIN_META!;
   const r = L.int(row);
@@ -669,6 +687,8 @@ function skinNodes(tx: { albedo: THREE.Texture; packed: THREE.Texture }, base: N
     roughness: L.mix(roughness, rS, flag),
     ao: L.mix(ao, aoS, flag),
     specAO,
+    // crowd r39 (D235 ruling 3): the skin wrap term (skinLight.ts) on skin only: not on cloth, the eyes or the hair mix
+    wrapMask: flag.mul(L.float(1).sub(eye)).mul(L.float(1).sub(hairMix)),
   };
 }
 
@@ -756,17 +776,17 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   private readonly shownNode: N;
   private readonly capNode: N;
   /** crowd r31: the band frames of the three flat-cap pieces of this set's geometry (setCapFrames; piece -1: none). */
-  private readonly capU = FLAT_CAP_IDX.map(() => ({ piece: L.uniform(-1), c: L.uniform(new THREE.Vector4()), n: L.uniform(new THREE.Vector4()), f: L.uniform(new THREE.Vector4()), t: L.uniform(0) }));
+  private readonly capU = FLAT_CAP_IDX.map(() => ({ piece: L.uniform(-1), c: L.uniform(new THREE.Vector4()), n: L.uniform(new THREE.Vector4()), f: L.uniform(new THREE.Vector4()), t: L.uniform(new THREE.Vector4()) }));
   setCapFrames(frames: Map<number, CapFrame>): void {
     FLAT_CAP_IDX.forEach((pc, i) => {
       const fr = frames.get(pc);
-      const [c, n, f, t] = capFrameVec(fr);
+      const [c, n, f, t] = capFrameVec(fr, true);
       const u = this.capU[i];
       u.piece.value = fr ? pc : -1;
       u.c.value.copy(c);
       u.n.value.copy(n);
       u.f.value.copy(f);
-      u.t.value = t;
+      u.t.value.copy(t);
     });
   }
   constructor(private readonly bones: THREE.DataTexture, anim: THREE.InstancedBufferAttribute, look: THREE.DataTexture, appear: { value: number }) {
@@ -802,7 +822,7 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
       const U = this.capU;
       const pick = (k: "c" | "n" | "f" | "t") => L.select(pieceN.equal(U[0].piece), U[0][k], L.select(pieceN.equal(U[1].piece), U[1][k], U[2][k]));
       const on = L.select(pieceN.equal(U[0].piece).or(pieceN.equal(U[1].piece)).or(pieceN.equal(U[2].piece)), L.float(1), L.float(0));
-      posL.assign(capDeform(posL, this.capNode, pick("c"), pick("n"), pick("f"), pick("t"), on, CAP_SHAPE.wsFarMin, this.shownNode));
+      posL.assign(capDeform(posL, this.capNode, pick("c"), pick("n"), pick("f"), pick("t"), on, CAP_SHAPE.wsFarMin, this.shownNode, true));
       const a = this.animNode;
       const rA = L.int(a.x);
       const rB = L.int(a.y);
@@ -854,7 +874,7 @@ const HALF = halfTable();
  * every near man (row per object: mesh.userData.lookRow, read at draw time), so a man added to the
  * pool mid-tour needs no new pipeline (colour or shadow pass).
  */
-const capObj = (o?: THREE.Object3D) => o?.userData.capFrame as [THREE.Vector4, THREE.Vector4, THREE.Vector4, number] | undefined;
+const capObj = (o?: THREE.Object3D) => o?.userData.capFrame as [THREE.Vector4, THREE.Vector4, THREE.Vector4, THREE.Vector4] | undefined;
 class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   readonly row: N = L.uniform(0).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.lookRow as number | undefined) ?? 0);
   private readonly shown: N;
@@ -865,7 +885,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     c: L.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[0] ?? NO_CAP[0]),
     n: L.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[1] ?? NO_CAP[1]),
     f: L.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[2] ?? NO_CAP[2]),
-    t: L.uniform(0).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[3] ?? 0),
+    t: L.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => capObj(object)?.[3] ?? NO_CAP[3]),
   };
   constructor(look: THREE.DataTexture) {
     super();
@@ -905,6 +925,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
       this.roughnessNode = sk.roughness;
       this.aoNode = sk.ao;
       this.eyeSpecAO = sk.specAO;
+      this.skinWrapMask = sk.wrapMask;
     }
     this.shown = shown;
     // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
@@ -932,6 +953,14 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   }
   /** crowd r23: the eye's specular occlusion (skinNodes specAO); null without the skin textures. */
   private eyeSpecAO: N | null = null;
+  /** crowd r39 (D235 ruling 3): skin mask of the wrap-lighting term (skinLight.ts); null without the skin textures. */
+  private skinWrapMask: N | null = null;
+  /** crowd r39: the skin wrap term on (diagnosis switch; off with ?skinwrap=0). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static skinWrapOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("skinwrap") !== "0";
+  override setupLightingModel() {
+    return this.skinWrapMask && NearCrowdMaterial.skinWrapOn ? new SkinWrapLightingModel(this.skinWrapMask) : new THREE.PhysicalLightingModel();
+  }
   override setupSpecular() {
     super.setupSpecular();
     if (this.eyeSpecAO) {
@@ -1054,6 +1083,10 @@ export class Crowd {
   isWarmDraw: (o: THREE.Object3D) => boolean = () => false;
   maxNear = 24;
   nearDistM = 12;
+  /** crowd r39: the shirt normal relaxation per body mesh (clothNormals.ts RelaxStats), for diagnosis. */
+  /** crowd r39 (D235 ruling 4): frames changed per relaxed-hand clip, per body (handPose.ts). */
+  static readonly handRelax: Record<string, Record<string, number>> = {};
+  static readonly clothRelax: Record<string, RelaxStats> = {};
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
   farTools = true;
   castShadowNear = true;
@@ -1462,6 +1495,24 @@ export class Crowd {
       });
       const far = (lod2 ?? skinned) as THREE.SkinnedMesh | null;
       if (!far) throw new Error("no skinned mesh in the glb");
+      // crowd r39 (D233 item 2): the shirts' and jacket's normals relaxed off the body's anatomy (clothNormals.ts), on
+      // every LOD before the far sets copy the lod2 geometry
+      const relaxed = new Set<THREE.BufferGeometry>();
+      scene.traverse((o) => {
+        const m = o as THREE.SkinnedMesh;
+        if (!m.isSkinnedMesh || relaxed.has(m.geometry)) return;
+        relaxed.add(m.geometry);
+        const st = R39.clothRelax ? relaxGeometryCloth(m.geometry, VARIANTS.pieces, CLIPS.regions, N_REGIONS) : null;
+        if (st) Crowd.clothRelax[`${id}:${o.name}`] = st;
+      });
+      // crowd r39 (D235 ruling 4): relaxed hands in the idle and wait clips (handPose.ts), near rig only. The rest
+      // rotations are the bind-pose bones' as loaded, before any mixer has posed them.
+      const restQ = new Map<string, THREE.Quaternion>();
+      scene.traverse((o) => {
+        const m = /(fingers2?_[LR])$/.exec(o.name);
+        if ((o as THREE.Bone).isBone && m && !restQ.has(m[1])) restQ.set(m[1], o.quaternion.clone());
+      });
+      if (R39.handRelax) Crowd.handRelax[id] = relaxHandClips(gltf.animations as unknown as THREE.AnimationClip[], (b) => restQ.get(b) ?? null);
       const propIdx = CLIPS.joints.indexOf("prop");
       const propBind = new THREE.Matrix4();
       if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();

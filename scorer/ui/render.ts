@@ -127,6 +127,9 @@ try {
       if (job.camera) q.set("matched", job.camera);
       if (mode === "photo1914") q.set("photo", "1");
       if (arg("renderer")) q.set("renderer", arg("renderer") as string);
+      // crowd r39b (D239 bisect): extra page switches, e.g. HP_RENDER_QUERY="skinwrap=0&capfloor=0" (diagnostic renders
+      // only; recorded in the sidecar as extraQuery)
+      for (const [k, v] of new URLSearchParams(process.env.HP_RENDER_QUERY ?? "")) q.set(k, v);
       await page.goto(`${served.url}?${q}`);
       await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000 });
       await page.waitForFunction((t: number) => window.__hp.simNow() >= t, tSec * 1000, { timeout: 180000 });

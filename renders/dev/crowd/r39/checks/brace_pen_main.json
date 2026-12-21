@@ -1,0 +1,334 @@
+{
+ "frames": 1442,
+ "total": 18483,
+ "byPiece": {
+  "trousers/braces": 16286,
+  "hidden braces": 2203,
+  "braces": 1089,
+  "braces/shirt_long": 552,
+  "braces/shirt_rolled": 498,
+  "braces/trousers": 58
+ },
+ "rows": [
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "piece": "trousers/braces",
+   "count": 723,
+   "frames": 50,
+   "worst": 21,
+   "at": "b1 t=0.73"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "piece": "trousers/braces",
+   "count": 695,
+   "frames": 50,
+   "worst": 21,
+   "at": "b1 t=0.73"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "piece": "trousers/braces",
+   "count": 635,
+   "frames": 50,
+   "worst": 21,
+   "at": "b1 t=2.07"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "piece": "trousers/braces",
+   "count": 634,
+   "frames": 49,
+   "worst": 21,
+   "at": "b1 t=0.73"
+  },
+  {
+   "clip": "inspect.piston.right.h35",
+   "piece": "trousers/braces",
+   "count": 626,
+   "frames": 49,
+   "worst": 20,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "piece": "trousers/braces",
+   "count": 624,
+   "frames": 50,
+   "worst": 20,
+   "at": "b1 t=0.93"
+  },
+  {
+   "clip": "inspect.piston.h35",
+   "piece": "trousers/braces",
+   "count": 617,
+   "frames": 50,
+   "worst": 21,
+   "at": "b1 t=0.80"
+  },
+  {
+   "clip": "wait.h35",
+   "piece": "trousers/braces",
+   "count": 612,
+   "frames": 54,
+   "worst": 19,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "piece": "trousers/braces",
+   "count": 611,
+   "frames": 50,
+   "worst": 20,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "place.small_part.h35",
+   "piece": "trousers/braces",
+   "count": 583,
+   "frames": 49,
+   "worst": 19,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "piece": "trousers/braces",
+   "count": 578,
+   "frames": 49,
+   "worst": 19,
+   "at": "b1 t=2.71"
+  },
+  {
+   "clip": "wait.h27",
+   "piece": "trousers/braces",
+   "count": 558,
+   "frames": 54,
+   "worst": 15,
+   "at": "b3 t=0.00"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "piece": "trousers/braces",
+   "count": 552,
+   "frames": 50,
+   "worst": 20,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "piece": "trousers/braces",
+   "count": 493,
+   "frames": 49,
+   "worst": 20,
+   "at": "b1 t=12.00"
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "piece": "trousers/braces",
+   "count": 478,
+   "frames": 38,
+   "worst": 20,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "piece": "trousers/braces",
+   "count": 465,
+   "frames": 40,
+   "worst": 19,
+   "at": "b1 t=0.40"
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "piece": "trousers/braces",
+   "count": 457,
+   "frames": 40,
+   "worst": 18,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "piece": "trousers/braces",
+   "count": 456,
+   "frames": 41,
+   "worst": 18,
+   "at": "b1 t=0.80"
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "piece": "trousers/braces",
+   "count": 454,
+   "frames": 46,
+   "worst": 20,
+   "at": "b1 t=1.07"
+  },
+  {
+   "clip": "place.small_part.h27",
+   "piece": "trousers/braces",
+   "count": 453,
+   "frames": 49,
+   "worst": 15,
+   "at": "b3 t=3.27"
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "piece": "trousers/braces",
+   "count": 437,
+   "frames": 45,
+   "worst": 15,
+   "at": "b3 t=5.00"
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "piece": "trousers/braces",
+   "count": 421,
+   "frames": 39,
+   "worst": 18,
+   "at": "b1 t=1.93"
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "piece": "trousers/braces",
+   "count": 417,
+   "frames": 45,
+   "worst": 15,
+   "at": "b3 t=5.00"
+  },
+  {
+   "clip": "work.generic.h35",
+   "piece": "trousers/braces",
+   "count": 413,
+   "frames": 35,
+   "worst": 20,
+   "at": "b1 t=2.40"
+  },
+  {
+   "clip": "walk.loop",
+   "piece": "trousers/braces",
+   "count": 383,
+   "frames": 30,
+   "worst": 20,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "piece": "trousers/braces",
+   "count": 383,
+   "frames": 45,
+   "worst": 15,
+   "at": "b3 t=3.13"
+  },
+  {
+   "clip": "push.slide.h35",
+   "piece": "trousers/braces",
+   "count": 379,
+   "frames": 35,
+   "worst": 16,
+   "at": "b1 t=0.80"
+  },
+  {
+   "clip": "idle.stand",
+   "piece": "trousers/braces",
+   "count": 378,
+   "frames": 30,
+   "worst": 20,
+   "at": "b1 t=2.40"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "piece": "trousers/braces",
+   "count": 366,
+   "frames": 45,
+   "worst": 15,
+   "at": "b3 t=0.00"
+  },
+  {
+   "clip": "carry.loop",
+   "piece": "trousers/braces",
+   "count": 359,
+   "frames": 30,
+   "worst": 21,
+   "at": "b1 t=0.00"
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "piece": "trousers/braces",
+   "count": 349,
+   "frames": 37,
+   "worst": 15,
+   "at": "b3 t=0.80"
+  },
+  {
+   "clip": "push.slide.h27",
+   "piece": "trousers/braces",
+   "count": 349,
+   "frames": 35,
+   "worst": 14,
+   "at": "b1 t=0.93"
+  },
+  {
+   "clip": "work.generic.h27",
+   "piece": "trousers/braces",
+   "count": 348,
+   "frames": 34,
+   "worst": 15,
+   "at": "b3 t=0.00"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "piece": "hidden braces",
+   "count": 201,
+   "frames": 38,
+   "worst": 12,
+   "at": "b3 t=7.40"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "piece": "hidden braces",
+   "count": 185,
+   "frames": 41,
+   "worst": 11,
+   "at": "b1 t=6.80"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "piece": "hidden braces",
+   "count": 152,
+   "frames": 32,
+   "worst": 11,
+   "at": "b1 t=3.87"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "piece": "braces",
+   "count": 141,
+   "frames": 37,
+   "worst": 8,
+   "at": "b1 t=9.60"
+  },
+  {
+   "clip": "work.generic.h35",
+   "piece": "hidden braces",
+   "count": 123,
+   "frames": 21,
+   "worst": 14,
+   "at": "b1 t=1.33"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "piece": "braces",
+   "count": 122,
+   "frames": 33,
+   "worst": 10,
+   "at": "b4 t=2.40"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "piece": "hidden braces",
+   "count": 121,
+   "frames": 27,
+   "worst": 8,
+   "at": "b1 t=3.13"
+  }
+ ]
+}

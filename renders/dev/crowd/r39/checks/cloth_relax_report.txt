@@ -1,0 +1,15 @@
+char.worker.b1_lod0    {"vertices":2846,"ringDevBefore":12.08,"ringDevAfter":4.2}
+char.worker.b1_lod1    {"vertices":1006,"ringDevBefore":16.31,"ringDevAfter":5.81}
+char.worker.b1_lod2    {"vertices":307,"ringDevBefore":16.11,"ringDevAfter":8.91}
+char.worker.b2_lod0    {"vertices":2906,"ringDevBefore":13.06,"ringDevAfter":4.32}
+char.worker.b2_lod1    {"vertices":1014,"ringDevBefore":17.67,"ringDevAfter":6.31}
+char.worker.b2_lod2    {"vertices":290,"ringDevBefore":23.42,"ringDevAfter":8.95}
+char.worker.b3_lod0    {"vertices":2845,"ringDevBefore":12.24,"ringDevAfter":4.09}
+char.worker.b3_lod1    {"vertices":997,"ringDevBefore":16.23,"ringDevAfter":5.76}
+char.worker.b3_lod2    {"vertices":299,"ringDevBefore":18.98,"ringDevAfter":8.31}
+char.worker.b4_lod0    {"vertices":2855,"ringDevBefore":12.33,"ringDevAfter":4.19}
+char.worker.b4_lod1    {"vertices":1000,"ringDevBefore":16.73,"ringDevAfter":5.93}
+char.worker.b4_lod2    {"vertices":295,"ringDevBefore":18.59,"ringDevAfter":7.54}
+char.worker.b5_lod0    {"vertices":2847,"ringDevBefore":11.97,"ringDevAfter":4.12}
+char.worker.b5_lod1    {"vertices":1010,"ringDevBefore":15.92,"ringDevAfter":5.99}
+char.worker.b5_lod2    {"vertices":299,"ringDevBefore":17.64,"ringDevAfter":8.58}

@@ -1,0 +1,289 @@
+mouth seal b1: 89 vertices of the mouth's inside brought to 2.5 mm behind the lips (corners at +-27.2 mm)
+mouth close b1: 470 vertices drawn to the lip line
+garment b1 lod0 shirt_long: 1406 triangles
+garment b1 lod0 shirt_rolled: 1185 triangles
+garment trousers lod0: 54 long edges split
+garment b1 lod0 trousers: 1036 triangles
+garment overalls lod0: 63 long edges split
+garment b1 lod0 overalls: 1026 triangles
+garment b1 lod0 waistcoat: 1443 triangles
+garment b1 lod0 jacket: 1459 triangles
+garment b1 lod0 apron_long: 930 triangles
+garment b1 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b1 lod0 braces: 172 triangles
+apron_long_coat b1: 247 vertices pushed (max 37.6 mm)
+r38 piece b1 lod0 belt: 168 triangles
+r38 piece b1 lod0 apron_long_coat: 930 triangles
+r38 piece b1 lod0 spectacles: 288 triangles
+skin b1 lod0: 2070 triangles (target 1993; headwear 2004, garments 10595)
+r30 shell b1: 177 -> 477 triangles (edge limit 22.0 mm), longest edge left 45.7 mm
+headwear clear b1: 62 vertex moves
+face AO: 35 specks raised, eyeball occlusion at 0.35
+resolve b1 lod0: cached b1_lod0_fed99daf83e6.npz
+[char_head] r21 lids b1 l: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] r21 lids b1 r: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+r21 head b1: main triangles removed 1899 (skin 1033, eyes 556, lashes 384), vertices dropped 1066; straddling the cut kept 64
+[char_head] r21 lids b1 l: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] r21 lids b1 r: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] head: mouth bag 376 triangles, eye sockets 954
+[char_head] head: 6188 dense triangles, cut loop 48 vertices, lips zipped with 40 triangles, eye margins 49 / 49
+[char_head] hand: 3276 dense triangles (left, 1638 faces; right 1638 faces), wrist loop 20 vertices, mirror map worst 0.00 mm
+[char_head] layout lod0: 4 head islands, 5 hand islands; face 1219 px/m at 512 px
+[char_head] reference lod0: head 1118 triangles, hand 328 triangles, 1 s
+[char_head] r21 lids b1 l: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+[char_head] r21 lids b1 r: eyeball r 15.5 mm, iris half-height 5.75 mm; visible at the iris column -5.7 .. 0.7 mm -> -5.2 .. 3.1 mm (targets -5.25 .. 3.17)
+r21 head b1: scalp under cap_flat: 1 tests moved, most 9.1 mm
+r21 head b1: scalp under cap_knit: 3 tests moved, most 5.2 mm
+r21 head b1: scalp under cap_flat_low: 5 tests moved, most 11.3 mm
+r21 head b1: scalp under hair shell: 23 tests moved, most 11.3 mm
+r21 head b1: 28 scalp vertices pulled in under the caps and hair shell, most 11.4 mm
+r21 head b1: 455 head vertices made rigid on the head round the eyes (388 fully)
+r23 face b1: 425 head vertices made rigid on the head above the mouth (287 fully)
+r22 seam weights b1: 83 head vertices near the cut take main's neck weights (63 fully)
+r21 head b1: 58 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b1: 44 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 3.4 mm, after largest 0.8 mm
+r21 head b1: skirt on the cut loop, 44 edges, 88 triangles, 12 mm down
+r22 hidden follow b1: 5 of main's kept skin vertices under the head part take its weights (5 fully; deepest 18.9 mm)
+r27 scalp follow b1: 64 head-part scalp vertices under the hair shell take its weights, 98 neighbours half-way; largest weight change 0.34; 64 sunk (largest 6.0 mm), 98 neighbours half
+r21 head b1: removed main head skin bbox [-0.083 -0.152  1.478] .. [0.083 0.057 1.698]; new head bbox [-0.083 -0.153  1.475] .. [0.083 0.056 1.697]
+r21 head b1: cut loop gap to main's kept skin surface: median 0.3 mm, 90th 3.6 mm
+r21 head b1: 1506 triangles, 945 vertices (eyes 300 triangles); cut loop 48 vertices, largest distance to main's kept skin 7.3 mm
+r22 shell lift b1: 68 shell samples under 0.4 mm of the head part before; 26 vertices lifted, most 3.50 mm; 44 samples left after
+r21 head b1 lod0: 15889 triangles (main 16282), 11025 vertices (main 11146)
+r27 final b1 lod0: 34 covered skin_head vertices take the shell's weights and sink (largest 5.0 mm)
+body b1 lod0: 15889 triangles (budget 13500)
+face maps b1: nose tip [ 0.    -0.153  1.553], lip line [ 0.    -0.134  1.526]
+mouth seal b2: 87 vertices of the mouth's inside brought to 2.6 mm behind the lips (corners at +-26.7 mm)
+mouth close b2: 480 vertices drawn to the lip line
+garment b2 lod0 shirt_long: 1406 triangles
+garment b2 lod0 shirt_rolled: 1186 triangles
+garment trousers lod0: 58 long edges split
+garment b2 lod0 trousers: 1044 triangles
+garment overalls lod0: 49 long edges split
+garment b2 lod0 overalls: 998 triangles
+garment b2 lod0 waistcoat: 1428 triangles
+garment jacket lod0: 2 long edges split
+garment b2 lod0 jacket: 1552 triangles
+garment b2 lod0 apron_long: 930 triangles
+garment b2 lod0 apron_half: 552 triangles
+braces lod0 side +1: 2 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b2 lod0 braces: 172 triangles
+apron_long_coat b2: 225 vertices pushed (max 48.1 mm)
+r38 piece b2 lod0 belt: 168 triangles
+r38 piece b2 lod0 apron_long_coat: 930 triangles
+r38 piece b2 lod0 spectacles: 288 triangles
+skin b2 lod0: 2002 triangles (target 1918; headwear 2004, garments 10654)
+r30 shell b2: 135 -> 435 triangles (edge limit 23.3 mm), longest edge left 36.6 mm
+headwear clear b2: 69 vertex moves
+face AO: 39 specks raised, eyeball occlusion at 0.35
+resolve b2 lod0: cached b2_lod0_b1451ccf11ab.npz
+[char_head] r21 lids b2 l: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+[char_head] r21 lids b2 r: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+r21 head b2: main triangles removed 1885 (skin 1019, eyes 556, lashes 384), vertices dropped 1053; straddling the cut kept 54
+[char_head] r21 lids b2 l: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+[char_head] r21 lids b2 r: eyeball r 15.3 mm, iris half-height 6.09 mm; visible at the iris column -5.5 .. 0.8 mm -> -5.5 .. 3.4 mm (targets -5.56 .. 3.44)
+r21 head b2: scalp under cap_flat: 1 tests moved, most 7.5 mm
+r21 head b2: scalp under cap_knit: 3 tests moved, most 4.0 mm
+r21 head b2: scalp under cap_flat_low: 3 tests moved, most 10.4 mm
+r21 head b2: scalp under hair shell: 27 tests moved, most 11.1 mm
+r21 head b2: 27 scalp vertices pulled in under the caps and hair shell, most 11.2 mm
+r21 head b2: 470 head vertices made rigid on the head round the eyes (391 fully)
+r23 face b2: 445 head vertices made rigid on the head above the mouth (289 fully)
+r22 seam weights b2: 86 head vertices near the cut take main's neck weights (52 fully)
+r21 head b2: 46 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b2: 45 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.6 mm, after largest 0.8 mm
+r21 head b2: skirt on the cut loop, 42 edges, 84 triangles, 13 mm down
+r22 hidden follow b2: 3 of main's kept skin vertices under the head part take its weights (3 fully; deepest 15.2 mm)
+r27 scalp follow b2: 43 head-part scalp vertices under the hair shell take its weights, 79 neighbours half-way; largest weight change 0.21; 43 sunk (largest 5.3 mm), 79 neighbours half
+r21 head b2: removed main head skin bbox [-0.088 -0.161  1.574] .. [0.088 0.041 1.804]; new head bbox [-0.088 -0.161  1.571] .. [0.088 0.045 1.799]
+r21 head b2: cut loop gap to main's kept skin surface: median 0.4 mm, 90th 4.4 mm
+r21 head b2: 1502 triangles, 943 vertices (eyes 300 triangles); cut loop 44 vertices, largest distance to main's kept skin 9.4 mm
+r22 shell lift b2: 14 shell samples under 0.4 mm of the head part before; 21 vertices lifted, most 4.00 mm; 4 samples left after
+r21 head b2 lod0: 15848 triangles (main 16231), 10996 vertices (main 11106)
+r27 final b2 lod0: 25 covered skin_head vertices take the shell's weights and sink (largest 6.4 mm)
+body b2 lod0: 15848 triangles (budget 13500)
+face maps b2: nose tip [ 0.    -0.161  1.648], lip line [ 0.    -0.144  1.622]
+mouth seal b3: 90 vertices of the mouth's inside brought to 2.4 mm behind the lips (corners at +-30.1 mm)
+mouth close b3: 456 vertices drawn to the lip line
+garment b3 lod0 shirt_long: 1406 triangles
+garment b3 lod0 shirt_rolled: 1185 triangles
+garment trousers lod0: 44 long edges split
+garment b3 lod0 trousers: 1016 triangles
+garment overalls lod0: 48 long edges split
+garment b3 lod0 overalls: 996 triangles
+garment waistcoat lod0: 1 long edges split
+garment b3 lod0 waistcoat: 1469 triangles
+garment b3 lod0 jacket: 1460 triangles
+garment b3 lod0 apron_long: 930 triangles
+garment b3 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 3 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 3 tucked centre points outside the trousers' cloth
+garment b3 lod0 braces: 172 triangles
+apron_long_coat b3: 261 vertices pushed (max 42.8 mm)
+r38 piece b3 lod0 belt: 168 triangles
+r38 piece b3 lod0 apron_long_coat: 930 triangles
+r38 piece b3 lod0 spectacles: 288 triangles
+skin b3 lod0: 2113 triangles (target 2040; headwear 2004, garments 10572)
+r30 shell b3: 158 -> 458 triangles (edge limit 21.0 mm), longest edge left 39.9 mm
+headwear clear b3: 76 vertex moves
+face AO: 41 specks raised, eyeball occlusion at 0.35
+resolve b3 lod0: cached b3_lod0_f9a542fc490b.npz
+[char_head] r21 lids b3 l: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+[char_head] r21 lids b3 r: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+r21 head b3: main triangles removed 1918 (skin 1052, eyes 556, lashes 384), vertices dropped 1072; straddling the cut kept 67
+[char_head] r21 lids b3 l: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+[char_head] r21 lids b3 r: eyeball r 15.8 mm, iris half-height 5.48 mm; visible at the iris column -6.4 .. 0.1 mm -> -5.0 .. 2.4 mm (targets -5.00 .. 2.52)
+r21 head b3: scalp under cap_flat: 2 tests moved, most 8.2 mm
+r21 head b3: scalp under cap_knit: 2 tests moved, most 1.3 mm
+r21 head b3: scalp under cap_flat_low: 4 tests moved, most 8.3 mm
+r21 head b3: scalp under hair shell: 27 tests moved, most 9.4 mm
+r21 head b3: 33 scalp vertices pulled in under the caps and hair shell, most 9.5 mm
+r21 head b3: 441 head vertices made rigid on the head round the eyes (384 fully)
+r23 face b3: 400 head vertices made rigid on the head above the mouth (287 fully)
+r22 seam weights b3: 83 head vertices near the cut take main's neck weights (66 fully)
+r21 head b3: 59 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b3: 47 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.1 mm, after largest 0.8 mm
+r21 head b3: skirt on the cut loop, 48 edges, 96 triangles, 11 mm down
+r22 hidden follow b3: 3 of main's kept skin vertices under the head part take its weights (1 fully; deepest 16.4 mm)
+r27 scalp follow b3: 84 head-part scalp vertices under the hair shell take its weights, 87 neighbours half-way; largest weight change 0.31; 84 sunk (largest 5.7 mm), 87 neighbours half
+r21 head b3: removed main head skin bbox [-0.084 -0.164  1.402] .. [0.084 0.054 1.612]; new head bbox [-0.084 -0.164  1.393] .. [0.084 0.05  1.616]
+r21 head b3: cut loop gap to main's kept skin surface: median 0.5 mm, 90th 3.2 mm
+r21 head b3: 1514 triangles, 949 vertices (eyes 300 triangles); cut loop 48 vertices, largest distance to main's kept skin 4.9 mm
+r22 shell lift b3: 56 shell samples under 0.4 mm of the head part before; 29 vertices lifted, most 4.00 mm; 34 samples left after
+r21 head b3 lod0: 15879 triangles (main 16283), 11015 vertices (main 11138)
+r27 final b3 lod0: 47 covered skin_head vertices take the shell's weights and sink (largest 4.8 mm)
+body b3 lod0: 15879 triangles (budget 13500)
+face maps b3: nose tip [ 0.    -0.164  1.476], lip line [ 0.    -0.142  1.446]
+mouth seal b4: 84 vertices of the mouth's inside brought to 2.5 mm behind the lips (corners at +-28.8 mm)
+mouth close b4: 473 vertices drawn to the lip line
+garment b4 lod0 shirt_long: 1406 triangles
+garment b4 lod0 shirt_rolled: 1186 triangles
+garment trousers lod0: 52 long edges split
+garment b4 lod0 trousers: 1032 triangles
+garment overalls lod0: 54 long edges split
+garment b4 lod0 overalls: 1007 triangles
+garment waistcoat lod0: 1 long edges split
+garment b4 lod0 waistcoat: 1450 triangles
+garment b4 lod0 jacket: 1459 triangles
+garment apron_long lod0: 1 long edges split
+garment b4 lod0 apron_long: 934 triangles
+garment b4 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 2 of 3 tucked centre points outside the trousers' cloth
+garment b4 lod0 braces: 172 triangles
+apron_long_coat b4: 253 vertices pushed (max 49.4 mm)
+r38 piece b4 lod0 belt: 168 triangles
+r38 piece b4 lod0 apron_long_coat: 934 triangles
+r38 piece b4 lod0 spectacles: 288 triangles
+skin b4 lod0: 2083 triangles (target 2008; headwear 2004, garments 10588)
+r30 shell b4: 162 -> 461 triangles (edge limit 22.4 mm), longest edge left 41.9 mm
+headwear clear b4: 115 vertex moves
+face AO: 52 specks raised, eyeball occlusion at 0.35
+resolve b4 lod0: cached b4_lod0_fe6b5c5dcbc0.npz
+[char_head] r21 lids b4 l: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+[char_head] r21 lids b4 r: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+r21 head b4: main triangles removed 1930 (skin 1074, eyes 556, lashes 384), vertices dropped 1058; straddling the cut kept 55
+[char_head] r21 lids b4 l: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+[char_head] r21 lids b4 r: eyeball r 16.0 mm, iris half-height 5.85 mm; visible at the iris column -6.8 .. -0.1 mm -> -5.4 .. 2.5 mm (targets -5.34 .. 2.43)
+r21 head b4: scalp under cap_flat: 1 tests moved, most 9.5 mm
+r21 head b4: scalp under cap_knit: 1 tests moved, most 6.1 mm
+r21 head b4: scalp under cap_flat_low: 3 tests moved, most 9.7 mm
+r21 head b4: scalp under hair shell: 15 tests moved, most 8.8 mm
+r21 head b4: 31 scalp vertices pulled in under the caps and hair shell, most 9.7 mm
+r21 head b4: 451 head vertices made rigid on the head round the eyes (386 fully)
+r23 face b4: 412 head vertices made rigid on the head above the mouth (278 fully)
+r22 seam weights b4: 87 head vertices near the cut take main's neck weights (64 fully)
+r21 head b4: 50 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b4: 51 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.9 mm, after largest 0.8 mm
+r21 head b4: skirt on the cut loop, 48 edges, 96 triangles, 12 mm down
+r22 hidden follow b4: 3 of main's kept skin vertices under the head part take its weights (3 fully; deepest 20.2 mm)
+r27 scalp follow b4: 47 head-part scalp vertices under the hair shell take its weights, 77 neighbours half-way; largest weight change 0.22; 47 sunk (largest 6.1 mm), 77 neighbours half
+r21 head b4: removed main head skin bbox [-0.083 -0.167  1.503] .. [0.083 0.033 1.718]; new head bbox [-0.083 -0.167  1.495] .. [0.083 0.048 1.726]
+r21 head b4: cut loop gap to main's kept skin surface: median 0.4 mm, 90th 2.1 mm
+r21 head b4: 1514 triangles, 949 vertices (eyes 300 triangles); cut loop 48 vertices, largest distance to main's kept skin 3.6 mm
+r22 shell lift b4: 190 shell samples under 0.4 mm of the head part before; 52 vertices lifted, most 4.00 mm; 44 samples left after
+r21 head b4 lod0: 15856 triangles (main 16272), 11024 vertices (main 11133)
+r27 final b4 lod0: 30 covered skin_head vertices take the shell's weights and sink (largest 6.1 mm)
+body b4 lod0: 15856 triangles (budget 13500)
+face maps b4: nose tip [ 0.    -0.167  1.576], lip line [ 0.    -0.143  1.549]
+mouth seal b5: 82 vertices of the mouth's inside brought to 2.4 mm behind the lips (corners at +-26.4 mm)
+mouth close b5: 459 vertices drawn to the lip line
+garment b5 lod0 shirt_long: 1405 triangles
+garment b5 lod0 shirt_rolled: 1186 triangles
+garment trousers lod0: 54 long edges split
+garment b5 lod0 trousers: 1035 triangles
+garment overalls lod0: 64 long edges split
+garment b5 lod0 overalls: 1028 triangles
+garment b5 lod0 waistcoat: 1439 triangles
+garment b5 lod0 jacket: 1459 triangles
+garment apron_long lod0: 1 long edges split
+garment b5 lod0 apron_long: 934 triangles
+garment b5 lod0 apron_half: 552 triangles
+braces lod0 side +1: 1 of 2 tucked centre points outside the trousers' cloth
+braces lod0 side -1: 1 of 2 tucked centre points outside the trousers' cloth
+garment b5 lod0 braces: 172 triangles
+apron_long_coat b5: 273 vertices pushed (max 50.9 mm)
+r38 piece b5 lod0 belt: 168 triangles
+r38 piece b5 lod0 apron_long_coat: 934 triangles
+r38 piece b5 lod0 spectacles: 288 triangles
+skin b5 lod0: 2068 triangles (target 1988; headwear 2004, garments 10600)
+r30 shell b5: 145 -> 444 triangles (edge limit 21.4 mm), longest edge left 36.2 mm
+headwear clear b5: 99 vertex moves
+face AO: 40 specks raised, eyeball occlusion at 0.35
+resolve b5 lod0: cached b5_lod0_b931e1538944.npz
+[char_head] r21 lids b5 l: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+[char_head] r21 lids b5 r: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+r21 head b5: main triangles removed 1911 (skin 1045, eyes 556, lashes 384), vertices dropped 1084; straddling the cut kept 64
+[char_head] r21 lids b5 l: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+[char_head] r21 lids b5 r: eyeball r 15.0 mm, iris half-height 5.58 mm; visible at the iris column -5.5 .. 0.7 mm -> -5.1 .. 3.0 mm (targets -5.10 .. 3.10)
+r21 head b5: scalp under cap_flat: 1 tests moved, most 7.5 mm
+r21 head b5: scalp under cap_knit: 4 tests moved, most 8.1 mm
+r21 head b5: scalp under cap_flat_low: 1 tests moved, most 0.3 mm
+r21 head b5: scalp under hair shell: 35 tests moved, most 7.8 mm
+r21 head b5: 31 scalp vertices pulled in under the caps and hair shell, most 8.4 mm
+r21 head b5: 453 head vertices made rigid on the head round the eyes (388 fully)
+r23 face b5: 421 head vertices made rigid on the head above the mouth (287 fully)
+r22 seam weights b5: 67 head vertices near the cut take main's neck weights (50 fully)
+r21 head b5: 44 head vertices near the cut sunk 0.8 mm under main's straddling neck skin
+r21 head b5: 41 cut-loop vertices put on main's kept skin (within 5 mm): distance before median 0.8 / largest 4.2 mm, after largest 0.8 mm
+r21 head b5: skirt on the cut loop, 44 edges, 88 triangles, 12 mm down
+r22 hidden follow b5: 2 of main's kept skin vertices under the head part take its weights (1 fully; deepest 2.5 mm)
+r27 scalp follow b5: 55 head-part scalp vertices under the hair shell take its weights, 84 neighbours half-way; largest weight change 0.39; 55 sunk (largest 5.1 mm), 84 neighbours half
+r21 head b5: removed main head skin bbox [-0.083 -0.149  1.433] .. [0.083 0.057 1.649]; new head bbox [-0.084 -0.148  1.428] .. [0.084 0.056 1.648]
+r21 head b5: cut loop gap to main's kept skin surface: median 0.5 mm, 90th 5.3 mm
+r21 head b5: 1506 triangles, 945 vertices (eyes 300 triangles); cut loop 46 vertices, largest distance to main's kept skin 13.0 mm
+r22 shell lift b5: 9 shell samples under 0.4 mm of the head part before; 18 vertices lifted, most 1.57 mm; 8 samples left after
+r21 head b5 lod0: 15847 triangles (main 16252), 10998 vertices (main 11137)
+r27 final b5 lod0: 40 covered skin_head vertices take the shell's weights and sink (largest 5.1 mm)
+body b5 lod0: 15847 triangles (budget 13500)
+face maps b5: nose tip [ 0.    -0.148  1.504], lip line [ 0.    -0.131  1.478]
+wrote /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a1cfd51bc1f936df4/build/assets/char/tex/face_maps.npz
+variant 0 young, clean-shaven      mul 0.61..1.30 (mean 0.926 on the face) A max 0.95
+variant 1 mid-age, day's stubble   mul 0.57..1.30 (mean 0.847 on the face) A max 0.95
+variant 2 older, weathered         mul 0.60..1.30 (mean 0.835 on the face) A max 0.95
+variant 3 young, grimy             mul 0.57..1.30 (mean 0.851 on the face) A max 0.95
+moustache tile 0: 0 texels
+moustache tile 1: 0 texels
+moustache tile 2: 0 texels
+moustache tile 3: 0 texels
+feature layers: face made in this process (gen_char_faces.texture); skin /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a1cfd51bc1f936df4/build/assets/char/tex/skin_features.npz
+registration b1: worst 3.2 mm
+registration b2: worst 3.5 mm
+registration b3: worst 3.3 mm
+registration b4: worst 3.4 mm
+registration b5: worst 3.3 mm
+  b2 face None lidline_l        generator layer  3.49 mm
+  b4 face None lidline_r        generator layer  3.37 mm
+  b3 face 1 moustache        shipped texture  3.34 mm
+  b4 face None lidline_l        generator layer  3.31 mm
+  b5 face None lidline_l        generator layer  3.29 mm
+  b1 face None lidline_l        generator layer  3.21 mm
+  b2 face None lidline_r        generator layer  3.14 mm
+  b3 face None lidline_l        generator layer  3.09 mm
+face registration: worst 3.49 mm (tolerance 4.0), 0 failures, moustache weight on the nose at most 0.011 (/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a1cfd51bc1f936df4/renders/dev/crowd/r39/r39b/checks/face_registration.json)
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

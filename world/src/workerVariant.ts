@@ -367,7 +367,9 @@ export function capShape(workerId: string): CapShape {
  * scales the whole hair mask, the scalp included, so 0.9..1.7 (clamped at 1) filled the scalp to a flat dark cap. Back to
  * main's 0.85..1.3; the relief and tile contrast stay.
  */
-export const SKIN_VARY = { relief: [1.1, 2.1], weather: { contrast: 0.85, hairLo: 0.85, hairHi: 1.3, roughLo: -0.06, roughHi: 0.12 }, ruddy: [0.94, 1.06] } as const;
+// crowd r39 (D235 ruling 3): relief capped at 1.3 (was 2.1). At 1.6 and above the strongest 1 % of the skin normal map
+// hit the 0.95 xy clamp (72 deg tilt; 45 deg at 1.0), an unphysical slope that lit faces as hard planes. Estimate.
+export const SKIN_VARY = { relief: [1.1, 1.3], weather: { contrast: 0.85, hairLo: 0.85, hairHi: 1.3, roughLo: -0.06, roughHi: 0.12 }, ruddy: [0.94, 1.06] } as const;
 export interface SkinVary { relief: number; weather: number; ruddy: number }
 export function skinVary(workerId: string): SkinVary {
   const h0 = fnv1a32(workerId);

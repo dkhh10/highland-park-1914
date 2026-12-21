@@ -9839,3 +9839,26 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 1. No blind round: D231's three conditions hold (mean change ≤ 1 level in every flash view, no fixed point moves, the lead's D137 look at R112 found no regression). No rubric claim.
 2. The season correction alone does not answer the "dark far hall" fault (about one print level). The larger lever on the evidence is the glazing transmission (D238): the re-bake with light-glazing55 starts now.
 3. Render sidecars made from a `git archive` copy inside a worktree record the worktree's commit, not the archived one. The render script should take the commit label from an argument in that case; queued for the lighting agent.
+
+## D241: culling merged alone (crowd-cull39); r39 hair rule caused the nape regression and is off (2026-12-21)
+
+**Merged: crowd-cull39.** Far men outside the view frustum are not drawn. Its 8 plates are pixel-identical to main's (0 differing pixels), so no blind round. Checks on main: typecheck clean; vitest 1269 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0; tour:hash unchanged; bake inputs 90 of 90; check:ui 13/13. Gain measured on the r39 run (D239): −0.3 to −0.5 ms.
+
+**Bisect (D239 r2a).** The white band at nape, ears and temples stays with capfloor=0, clothrelax=0 and skinwrap=0 and disappears with HP_CHAR_HAIR_R39=0 in four of five views (not visible in R002 either way). Cause: the r39 hair clip rule raises the hairline and leaves a band of skin-region scalp cut along whole triangles. The 3 failing far cap pairs came from the same rule.
+
+**Rulings.**
+1. The r39b candidate ships with the hair rule off. Bare-head hair stays an open fault for a later round, to be redone with the cut band kept as hair.
+2. **Trousers under braces** stays at 44,198 vertex-frames against 16,286 on main; BRACE_TUCK_LEAD had no effect. It comes with the tuck itself (waistband top edge behind the strap at the four strap ends, 16–21 vertices per body). Accepted for the blind round as built; if the candidate merges, the crowd agent fixes it at the source (waistband edge pushed in front of the tucked strap end) in the next round, and the penetration budget failure stays listed as known.
+3. The candidate goes to a blind round against main (D222 method). It merges only if preferred or tied with no new named regression.
+
+## D242: crowd-r39b merged after its blind round; glazing texture capped at clean glass (2026-12-21)
+
+**Blind round** (docs/qa/dev_crowd_r39b.md; control found identical): branch preferred in 4 views (R108, R111, R001, R112), main in none, no preference in 4; means 2.89 against 2.82. Within ±0.2: no rubric progress claimed. Third crowd or lighting round in a row with a consistent direction (D229, D233).
+
+**Merged: crowd-r39b** (cloth normals, knit tops, matched waistcoat facings, tucked braces, relaxed hands, skin wrap 0.2; hair rule off). Checks on main: typecheck clean; vitest 1293 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0; tour:hash unchanged; bake inputs 90 of 90; check:ui 13/13, 0 errors. check:photo not rerun (no material, light or print change in runtime defaults beyond skin wrap; it runs with the glazing bake's references).
+
+**Rulings.**
+1. The merged build differs from the blind-tested one only in the near in-view sphere (1.2 m, as main), which can change men at the frame edge. Not rendered; the glazing bake's plates of main will show it, and the lead compares R112 and R003 against the r39b plates then.
+2. **Known and accepted with this merge:** trousers under braces 44,198 vertex-frames (main before: 16,286). Next crowd round fixes it at the waistband.
+3. **Next crowd fault list (r40), faults only:** hair as a flat block with a stepped hairline and jagged nape edge; ears as pale blobs; caps as oversized identical discs; faceted collar rings; stiff pale hands with fused fingertips; ink-dark crease streaks on some shirts (new with r39b); black slots between arm and torso; men intersecting each other on the far line; braces ending short of the trousers under aprons.
+4. **Glazing texture (light-glazing55).** The generator clipped after scaling, so the means fell 6–15 % short; fixed by solving for the mean after clipping. That exposed pixels transmitting more than clean glass (up to 1.17 of incident light). Ruling: no glazed pixel exceeds the clean value; a broken pane is an open hole at exactly 1.0; the mean is reached by narrowing the unsourced pane-to-pane dirt spread by the least amount needed. The spread stays `estimate` on the audit list (first set by eye from R108).

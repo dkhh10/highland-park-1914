@@ -2875,6 +2875,85 @@ rendering. Old values kept as `*withdrawn52` fields beside the new ones.
   (recipe default), oilRuns 0.5 re-based as the D223 middle; shop pipe columns to light paint (mat.env.steel_roof_light)
   from the unmatched views S147 p.11 and S001 p.419 lower (re-rules D076 K1; dark lower band not modelled).
 
+## Added by crowd r39 (2026-12-21; D234 r3, D235 rulings 1-4): cap fit, cloth normals, hair cut, skin
+
+One new source id (S383, a graphics reference, not a period source). Every other value below is `estimate` with its reason.
+Ids used in code comments: `crowd-r39.<name>`. No scored plate (R001-R004, R108, R110-R112) gave any value here: the
+critics' notes on them named the faults only (D217 r2, D235 ruling 2).
+
+- **S383 Green, S., "Real-Time Approximations to Subsurface Scattering," in R. Fernando (ed.), GPU Gems (Addison-Wesley,
+  2004; NVIDIA Corporation), ch. 16.** Read 2026-12-21 on NVIDIA's free online edition
+  (https://developer.nvidia.com/gpugems/gpugems/part-iii-materials/chapter-16-real-time-approximations-subsurface-scattering).
+  Section 16.2 "Simple Scattering Approximations": `float wrap_diffuse = max(0, (dot(L, N) + wrap) / (1 + wrap));`,
+  wrap "a floating-point number between 0 and 1 that controls how far the lighting will wrap around the object"; "This
+  is a cheap way to simulate scattering for skin shaders." Example 16-1 ("Excerpt from the Skin Shader Effect
+  Incorporating Wrap Lighting") sets `float wrap = 0.2;`. Confidence: high for the form; medium for 0.2 as a skin value
+  (one example shader, not a measurement).
+- **crowd-r39.skinWrap = 0.2** (`world/src/skinLight.ts` `SKIN_WRAP`, near crowd material, skin only): S383 section
+  16.2 form and the value of its skin example (Example 16-1). Scalar, so no hue shift (D227). Not from any matched
+  plate. Diagnosis basis: the near skin material had no subsurface term (crowd r39 item 6). (An unmerged draft of this
+  round cited Penner and Borshukov 2011, GPU Pro 2, for 0.25 without reading it; removed before merge, it has no
+  source id in this ledger.)
+- **crowd-r39.skinRelief max 1.3** (`world/src/workerVariant.ts` `SKIN_VARY.relief`, was [1.1, 2.1], now [1.1, 1.3]):
+  `estimate`. Measured on `assets/char/tex/tex.char.skin.packed.webp`: the strongest 1 % of skin normals tilt 45 deg
+  at relief 1.0 and reach the 0.95 xy clamp (72 deg) at 1.6 and above, an unphysical slope for skin relief.
+- **crowd-r39.capCrownClear 2 cm, capOverMax 3 cm, capPeakMax 6.5 cm** (`world/src/capFrame.ts` `CROWN_CLEAR_M`,
+  `CAP_OVER_MAX_M`, `PEAK_MAX_M`; near flat caps): `estimate`, confidence low. Reasoning: a soft flat cap of the
+  period lies on the crown of the head, its fullness falling forward to the peak, not standing up or out; built
+  crowns measured 5-8 cm over the head and 24-29 cm across on 14-15 cm heads (`world/tools/cap_dims.ts`). The one
+  dimension found, a 10.5 in (26.7 cm) flat-lying crown of a reproduction cut from a 1910s cap, came from a web search
+  snippet only (the pages refused automated reads; unverified): used as an upper bound for the crown across, `estimate`,
+  confidence low. Peak about 2 in (5 cm) from the char_rig.py builder's note, allowed to 6.5 cm for the per-man spread.
+  `crowd-r39.capWidthRamp` [0.25, 0.45] of the crown height: the band keeps its size, the bulge limit fades in above it
+  (`estimate`, set where check_cap_shape.ts found no head poke on the near meshes).
+- **crowd-r39.braceTuckLead 2 cm** (`world/blender/char_garment_lod.py` and `char_resolve.py` `BRACE_TUCK_LEAD`, r39b):
+  the strap lies close on the shirt (BRACE_TUCK_OFF / BRACE_TUCK_CLEAR) from this far above the trousers' top, so it
+  goes in behind the waistband's rim rather than over it. `estimate`, confidence low: the r39 blend started 5 mm above
+  the top and left 16-18 trousers vertices per body 2 mm or more under the braces at rest
+  (world/tools/trousers_under_braces.ts; main 0); 2 cm is about half the band height of S382's button-on braces
+  (tabs inside a band of about 3.5 cm). Not yet built (needs the GPU lock).
+- **crowd-r39.capHeadClear 2 mm** (`world/src/capFrame.ts` `WS_HEAD_CLEAR_M`, capFit `wsLo`, near and far flat caps):
+  the narrowed crown keeps at least this much room outside a head (hair shell, scalp) that reaches past the band
+  ellipse. `estimate`, confidence low: check_cap_shape.ts counts a vertex through the crown at 1 mm; 2 mm leaves about
+  a cloth's thickness. Added after the r39 hair (HAIR_CLIP_RAISE) filled the sides under the cap and the narrowest
+  crowns let it through by up to 4 mm on the near meshes. No photo gave it.
+- **crowd-r39.clothRelax** (`world/src/clothNormals.ts` `CLOTH_RELAX`: 6 iterations, lambda 0.6, keep 0.85; shirts and
+  jacket, torso and sleeve regions): `estimate`. Reasoning: the shirt meshes are an offset of the body, so their normals
+  carried the body's muscle relief; cloth over a torso does not follow it. Values chosen to halve the mean normal
+  deviation to neighbours (measured lod0 17-18 deg to 9-12 deg; `world/tools/cloth_relax_report.ts`) while keeping the
+  fold relief of the cloth atlas, which is a separate normal map.
+- **crowd-r39.edgeSmooth** (`clothNormals.ts` `EDGE_SMOOTH`, corner 50 deg over 3 vertices, move 6 mm): measurement tool
+  only, not used at runtime. `estimate`.
+- **crowd-r39.hairClipRaise 16 mm, azimuth 1.05-1.45 rad, none above 75 mm over the eye line; hairDeepCut 8 mm**
+  (`world/blender/char_mh_build.py` `HAIR_CLIP_RAISE`, `HAIR_CLIP_TOP`, `HAIR_DEEP_CUT`): the short back and sides
+  clipped from the ear and nape to about the widest part of the skull, the top kept long: S001 leaf 136 (bareheaded men,
+  not a scored plate), shape only. The sizes are `estimate`: 16 mm moves the cut on the side to about the top of the ear
+  on the stand-in head (`world/blender/diag_hair_r39.py`: band 25-34 mm on the side, 17-20 mm at the back); 8 mm keeps
+  hair-coloured scalp out of the clipped band (0 stand-in points, from 373-455 under the r38 rule). The band's paint is
+  the existing stubble level `v["stubble"]` (no new tone). Confidence low.
+- **crowd-r39.handCurl** (idle and wait clips, middle finger joint no more than about 10 deg past the knuckle):
+  `estimate`, relaxed-hand anatomy (at rest the finger joints flex a little and about evenly from knuckle to tip; a
+  middle joint bent much more than the knuckle is the hooked "claw" shape). Applied at load to the near rig's clips
+  (`world/src/handPose.ts`, `HAND_CURL_EXCESS_DEG` 10): idle.stand (excess 21.6 deg to 10) and every wait.* clip and
+  posture variant (16 to 10) on b1-b5 (`world/tools/hand_relax_report.ts`); work clips keep their grip.
+- **crowd-r39.braceTuck 15 mm x s, braceTuckClear 1.5 mm, braceWaistFade 3 cm** (`world/blender/char_garment_lod.py`
+  `BRACE_TUCK`, `BRACE_TUCK_OFF`; `world/blender/char_resolve.py` `BRACE_TUCK_CLEAR`, `BRACE_WAIST_FADE`; next
+  character build): the brace ends run behind the trousers' waistband and take the trousers' weights there. Fastening
+  from S382 (button-on braces, leather tabs on buttons inside the waistband; tabs and buttons not seen). The sizes are
+  `estimate`: 15 mm is about half the 3.5 cm band (a tab reaching a button inside it); 1.5 mm because the
+  shirt-to-trousers gap 15 mm under the edge measures 5.0-13.5 mm on the shipped lod0 bodies at rest
+  (`world/tools/brace_tuck_check.ts`): at the usual 4 mm layer clearance 11 of 20 ends would cross the trousers' cloth,
+  at 1.5 mm all 20 stay behind its outer surface (18 of 20 also behind the band's facing). Width `BRACE_W` 34 mm x s
+  (32.4-36.0 mm over b1-b5) is inside S382's 32-51 mm range: unchanged.
+- **crowd-r39.facingMatch** (`char_garment_lod.py` `FACING_MATCH`, waistcoat, lod0): the lip and facing of each opening
+  take every border vertex of the surface edge instead of 14-22 resampled points. Measured on the shipped lod0
+  (`world/tools/cloth_edges_report.ts`): surface edge to lip 2.7-3.4 mm median, 10-18 mm p95, 19-25 mm at most (the
+  teeth); 0 by construction after the build. Cost about +500 triangles per waistcoat lod0 (lip strips on about 250
+  edge points instead of about 130). Not a sourced value: a mesh construction rule.
+- **crowd-r39.knitTop 0.058 H** (`world/blender/char_rig.py` `KNIT_TOP_H`, was 0.074 H; next character build): the
+  knit dome above the band scaled down; `estimate` (a knitted cap lies close on the crown; built crown 3.4-3.6 cm over
+  the head, `world/tools/cap_dims.ts`). Confidence low.
+
 ## Flagged by machinery pass mach-farfield (2026-12-21; D217 ruling 6, D223): plate-derived values to be re-sourced
 
 No new source ids. These values rest on a matched check-4 photograph for an amount, which D217 ruling 6 does not
