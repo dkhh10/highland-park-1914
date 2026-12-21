@@ -9383,3 +9383,20 @@ this (K1–K3).
 - checks 1, 3 and 7 unchanged (82.4, 99.7, 100); leakage 0.
 - tour:hash unchanged; bake inputs 91/91.
 - Slice-3 targets are not yet in the scorer. Their scope is a scorer change, reserved for Dennis.
+
+## D219: clutter wins every preference but no rubric step; it merges after its tell is fixed. Small asset passes do not move the gate: the crowd round is the lever (2026-12-21)
+
+**mach-clutter.** In the blind comparison the branch scores 1.98 and main 1.97: +0.01, inside ±0.2.
+- The critic preferred the branch in all 5 views where it saw a difference: R110 clearly; R001, R003, R111 and R112 slightly. It saw no difference in the other 3.
+- D171: +0.25 to +0.42 ms, still under 13.5 ms.
+- Five views exceed the 350 draw-call guideline. Two of them already did on main. The frame-time gate rules; the guideline does not block.
+- Ruling: the branch merges once three things are fixed in code:
+  1. the R110 near "pedestals", which read as speckled granite with oversized rod eyes;
+  2. any rod/piston interpenetration on the R110 bench;
+  3. each prop belongs to the department of its bench. Connecting rods do not go on the magneto line (R001 can).
+- Re-render only the affected views for D137. No second blind round.
+
+**Reading across four blind tests (D215, D218, this one).** PT renderer: −0.03. Scanned materials: +0.02. Clutter: +0.01. Every single-discipline pass lands inside ±0.2. The rubric has half-step resolution, and people dominate five of the eight frames. A pass that changes less than about a quarter of the frame cannot move it.
+- Ruling: crowd r38 (census costume mix plus soiling and faces, D217 ruling 4) is the next and largest lever. It gets the GPU queue ahead of light-print48.
+- Further clutter goes where the camera is close (near benches at R111, R112 and R003 centre), not to far benches the print hides.
+- Far-field darkness (D215 item 3) is the other whole-frame lever. It gets its own agent once the crowd round is building.
