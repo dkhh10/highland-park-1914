@@ -79,14 +79,55 @@ function fmix32(h: number): number {
   return h >>> 0;
 }
 
-/** His posture class: u = fmix32(fnv1a32(id) ^ 0x2c1b3c6d) / 2^32 against the department's cumulative shares. */
-export function postureClass(workerId: string, dept: Department): PostureClass {
-  const u = fmix32((fnv1a32(workerId) ^ 0x2c1b3c6d) >>> 0) / 4294967296;
+/** His posture draw u = fmix32(fnv1a32(id) ^ 0x2c1b3c6d) / 2^32, in [0, 1). */
+export function postureU(workerId: string): number {
+  return fmix32((fnv1a32(workerId) ^ 0x2c1b3c6d) >>> 0) / 4294967296;
+}
+
+/** The class of a position p in [0, 1) against the department's cumulative shares. */
+function classAt(p: number, dept: Department): PostureClass {
   const s = POSTURE_BY_DEPARTMENT[dept];
   const tot = s.upright + s.shallow + s.deep;
-  if (u < s.upright / tot) return "upright";
-  if (u < (s.upright + s.shallow) / tot) return "shallow";
+  if (p < s.upright / tot) return "upright";
+  if (p < (s.upright + s.shallow) / tot) return "shallow";
   return "deep";
+}
+
+/**
+ * His posture class drawn alone: his own u against the department's cumulative shares. Used for the simulated line
+ * men, whose set changes with the run; the background men take backgroundPostureClasses (a quota per department).
+ */
+export function postureClass(workerId: string, dept: Department): PostureClass {
+  return classAt(postureU(workerId), dept);
+}
+
+/**
+ * Crowd r37 (D205 "upright overshoots"): the classes of a fixed set of men by quota, per department. An independent
+ * draw per man (postureClass) realises the shares only up to binomial noise: on main the State B background drew 24 of
+ * 44 bench men and 45 of 60 machine-shop men upright (0.545 and 0.75 against 0.50 and 0.68), and every one of them
+ * played an upright clip, so the overshoot was the draw itself, not the substitution or the exclusions
+ * (docs/research/crowd_r37.md 1). Here the men of each department are ranked by the same u (so the order of men is
+ * the old one) and the man of rank i takes the class at the position (i + 0.5) / n: each class gets round(n x
+ * cumulative share) men, within half a man of the department's shares.
+ */
+export function quotaPostureClasses(men: { id: string; dept: Department }[]): Map<string, PostureClass> {
+  const out = new Map<string, PostureClass>();
+  const by = new Map<Department, { id: string; u: number }[]>();
+  for (const m of men) {
+    const l = by.get(m.dept) ?? [];
+    l.push({ id: m.id, u: postureU(m.id) });
+    by.set(m.dept, l);
+  }
+  for (const [dept, l] of by) {
+    l.sort((a, b) => a.u - b.u || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    l.forEach((m, i) => out.set(m.id, classAt((i + 0.5) / l.length, dept)));
+  }
+  return out;
+}
+
+/** The background men of one state ("AB" men are in both), their classes by quotaPostureClasses. */
+export function backgroundPostureClasses(men: { id: string; state: string }[], state: "A" | "B"): Map<string, PostureClass> {
+  return quotaPostureClasses(men.filter((m) => m.state === "AB" || m.state === state).map((m) => ({ id: m.id, dept: departmentOf(m.id) })));
 }
 
 /**
@@ -122,12 +163,13 @@ export function hasDeep(bodyId: string, clip: string, table: PostureTable = POST
  * played clip first, then asks this, then applies the exclusions); null = no variants.
  * Upright: v5 where the clip has it and `background` allows it (background men), else the least-bent ranked variant;
  * shallow: the middle rank; deep: v6 where the clip has it and `background` allows it, else the most-bent rank.
- * `table` (tests): a posture table in place of assets/char/char.worker.posture.json.
+ * `table` (tests): a posture table in place of assets/char/char.worker.posture.json. `cls`: his class when it is
+ * already known (background men: backgroundPostureClasses); else his own draw (postureClass).
  */
-export function postureVariant(workerId: string, bodyId: string, clip: string, dept: Department, background = false, table: PostureTable = POSTURE): string | null {
+export function postureVariant(workerId: string, bodyId: string, clip: string, dept: Department, background = false, table: PostureTable = POSTURE, cls?: PostureClass): string | null {
   const r = rankedVariants(bodyId, clip, table);
   if (!r) return null;
-  const c = postureClass(workerId, dept);
+  const c = cls ?? postureClass(workerId, dept);
   if (c === "upright" && background && hasUpright(bodyId, clip, table)) return UPRIGHT_VARIANT;
   if (c === "deep" && background && hasDeep(bodyId, clip, table)) return DEEP_VARIANT;
   const k = c === "upright" ? 0 : c === "shallow" ? 1 : 2;

@@ -11,11 +11,12 @@
 // without a lean row (idle, walk, carry) count as upright, as the count does for walking and carrying men. Men seen in
 // several views are counted once (by id, the first record). --layer resolves each background man's variant as the
 // runtime does (crowd r36: clipPairing.ts resolvePosturePairing, the played clip first, then crowdPosture.ts
-// postureVariant on that clip with the upright and deep variants), without a browser. Prints the shares per department and overall, and the target shares of D196.
+// postureVariant on that clip with the upright and deep variants; crowd r37: the class is the layer's quota class for the
+// state, crowdPosture.ts backgroundPostureClasses), without a browser. Prints the shares per department and overall, and the target shares of D196.
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { departmentOf, postureVariant, POSTURE_BY_DEPARTMENT, type Department } from "../src/crowdPosture";
+import { backgroundPostureClasses, departmentOf, postureVariant, POSTURE_BY_DEPARTMENT, type Department } from "../src/crowdPosture";
 import { resolvePosturePairing, type ClipExclusions, type PairingCatalogue } from "../src/clipPairing";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -68,9 +69,10 @@ if (isMain) {
   if (li >= 0) {
     const st = (process.argv[li + 1] ?? "B").toUpperCase();
     const bg = json("world/layout/background_se.json") as { men: { id: string; body: string; clip: string; state: string }[] };
+    const CLASSES = backgroundPostureClasses(bg.men, st === "A" ? "A" : "B");
     for (const m of bg.men) {
       if (m.state !== "AB" && m.state !== st) continue;
-      const pr = resolvePosturePairing(EXCL, ANIM as unknown as PairingCatalogue, m.body, m.clip, (c) => postureVariant(m.id, m.body, c, departmentOf(m.id), true) ?? "v0", true);
+      const pr = resolvePosturePairing(EXCL, ANIM as unknown as PairingCatalogue, m.body, m.clip, (c) => postureVariant(m.id, m.body, c, departmentOf(m.id), true, undefined, CLASSES.get(m.id)) ?? "v0", true);
       men.push({ id: m.id, body: m.body, clip: pr.clip, dept: departmentOf(m.id), bg: true });
     }
     console.log(`background layer, state ${st}: ${men.length} men`);

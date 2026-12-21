@@ -9291,3 +9291,112 @@ development critic.
 - R110 and R112 have unexplained static-scene differences between Blender's copy and the
   runtime (a crate vs a bench; a shelf rack). These go to the environment builder as a
   layout-parity bug.
+
+## D216: light-print48. The daylight shadow percentile moves from 5 to 10 on new exposure evidence; the print changes go to a blind comparison (2026-12-21)
+
+**Request.** Branch `light-print48` (c9ec754a) asks for a change to D080 ruling 1. The daylight
+exposure key moves from the 5th to the 10th percentile of scene luminance, the top of D080's
+own range (2nd to 10th).
+
+**Evidence given.**
+- S320 p.231 asks for 30 s to 1 min to expose a workshop plate fully.
+- S320 p.235 asks for a short exposure where men are working.
+- The 1/5 to 2 s on disk is 15 to 300 times shorter than a full exposure. So a working
+  factory's daylight plate could not reach detail in its deepest shadows, and the
+  "deepest shadow with detail" sits higher in the luminance distribution.
+- The agent did not look at or measure any reference photo.
+
+**Ruling.** Accepted. D080 asked for the middle of each range *unless evidence says otherwise*.
+This is new sourced evidence about exposure practice, not a fit to a plate. The value stays
+inside the ruled range. It applies to every daylight frame, free cameras and the tour, and to
+no flash frame.
+
+The rest of the branch is accepted as physics plus estimates:
+- lens flare (stray light of an uncoated lens, energy-conserving);
+- cos⁴ vignette for one fixed wide-angle lens;
+- field softness evaluated and not applied (≤ 1.2 px);
+- motion blur deferred to a stills-only sub-frame pass using the S323/S324 flash burn time.
+
+`setup_cycles` becomes GPU-only by default, with `--hybrid` or `HP_CYCLES_HYBRID=1` to opt back in.
+
+**Gate.**
+- D215 ruling 3 applies. The branch merges only if its 8 plates beat main's in the blind X/Y
+  critic comparison by more than ±0.2, after D137 pairs, check:ui (including check:photo) and
+  the D171 probe.
+- If it does not win, the code may still merge for its correctness gains. The rubric claim is
+  then withdrawn.
+- The agent's own note stands: the crushed blacks of the plates are mostly scene darkness
+  (D215 item 3), not print.
+
+**Open.** S320's backing-page citation differs between the params (p.50) and the OCR
+(pp.51–52). The historian checks it on the next pass.
+
+## D217: crowd targets come from the costume census, not from the critic's wording; D215 item 1 corrected (2026-12-21)
+
+**Evidence.** Census S379 (`docs/research/costume_census.md`, merged 95467ad2) covers 54
+period photographs and 218 men. It excludes the 8 matched check-4 photos, which were never
+opened. The target mix is in `world/crowd/costume_mix.json`.
+
+**The lead's error.** D215 ruling 2 item 1 took its costume wishes from the critic, who read
+them off the 8 matched photos: "soft and knitted caps", "fewer white shirts and aprons" and
+"no pale outfits on near men". Those photos are the test set. Steering the crowd by them is
+fitting to the test, of the same kind guardrail 1 forbids for KPIs. The historian flagged
+this (K1–K3).
+
+**Rulings.**
+1. The census mix is the crowd's target. D215 item 1's specific wishes are withdrawn.
+   - Knitted caps: 1 % in State B, 0 % in State A.
+   - The apron share stays at about 32 %. Some long aprons move to mid and dark tones.
+   - Light upper bodies fall from 0.53 to about 0.38, and printed mid tones are added.
+   - Near men are drawn from the same mix as everyone else, with no placement rule by view.
+2. A general standing rule for every workstream: **critic notes on the matched photos say
+   what is wrong, never what the target is.** Targets come from sources and unmatched
+   photos. The blind X/Y comparison (D215 ruling 3) then tests the result.
+3. K4: the two readers of nearly the same photos are averaged. K5: moustache share 0.25.
+4. **Order of the next crowd round, after crowd-r37**, by likely effect on the frame:
+   - a soft felt hat piece (0.09; most bowlers become this; bowler 0.01);
+   - mid printed tones for shirts and jackets;
+   - a long apron worn over a jacket;
+   - a belt as an alternative to braces;
+   - pale and hickory-stripe overalls;
+   - then the small pieces: spectacles, badge, tie.
+   - Faces, hands and soiling (D215) stay in the round. Soiling was seen on unmatched
+     photos too, so it stays.
+5. State A uses the State B shares, marked `estimate`. No unmatched September 1913
+   photograph with men exists in the local material.
+6. **The same error in the mach-clutter brief.** The lead's brief let the machinery builder look
+   at the matched photos for density and object types. Before mach-clutter merges, its prop kinds
+   and densities are checked against unmatched S001 photographs and text. Anything that rests
+   only on a matched photo is cut back or re-sourced. The light-print48 agent did not look at any
+   reference photo, so this check does not apply to it.
+
+## D218: scanned materials win no rubric points; floor kept, cast iron and the scuff repeat go back; slice 3 sim merged (2026-12-21)
+
+**mat-scanned.** In the blind X/Y comparison (D215 ruling 3), the branch scored **1.99** and main **1.97**: +0.02, inside the ±0.2 margin.
+- The branch's one clear gain is the near floor at R001: matte, jointed and worn boards replace glossy CG streaks.
+- It introduced two defects: cast iron prints as granite (R111, R112), and the floor scuffs repeat as rectangles.
+- Ruling: these are correctness gains at close range (colour mode, walking), not a check-4 lever. The branch merges once both defects are fixed and its 8 D137 pairs are re-reviewed, with no second blind round. The rubric claim is dropped.
+- Lesson, with D215: surface detail is lost in the print at matched-camera distance. Check-4 effort stays on people, clutter and far-field darkness.
+
+**sim-slice3.** Merged after the lead's check:ui (13/13, 0 console errors).
+- typecheck clean; vitest 1184 passed, 3 skipped.
+- checks 1, 3 and 7 unchanged (82.4, 99.7, 100); leakage 0.
+- tour:hash unchanged; bake inputs 91/91.
+- Slice-3 targets are not yet in the scorer. Their scope is a scorer change, reserved for Dennis.
+
+## D219: clutter wins every preference but no rubric step; it merges after its tell is fixed. Small asset passes do not move the gate: the crowd round is the lever (2026-12-21)
+
+**mach-clutter.** In the blind comparison the branch scores 1.98 and main 1.97: +0.01, inside ±0.2.
+- The critic preferred the branch in all 5 views where it saw a difference: R110 clearly; R001, R003, R111 and R112 slightly. It saw no difference in the other 3.
+- D171: +0.25 to +0.42 ms, still under 13.5 ms.
+- Five views exceed the 350 draw-call guideline. Two of them already did on main. The frame-time gate rules; the guideline does not block.
+- Ruling: the branch merges once three things are fixed in code:
+  1. the R110 near "pedestals", which read as speckled granite with oversized rod eyes;
+  2. any rod/piston interpenetration on the R110 bench;
+  3. each prop belongs to the department of its bench. Connecting rods do not go on the magneto line (R001 can).
+- Re-render only the affected views for D137. No second blind round.
+
+**Reading across four blind tests (D215, D218, this one).** PT renderer: −0.03. Scanned materials: +0.02. Clutter: +0.01. Every single-discipline pass lands inside ±0.2. The rubric has half-step resolution, and people dominate five of the eight frames. A pass that changes less than about a quarter of the frame cannot move it.
+- Ruling: crowd r38 (census costume mix plus soiling and faces, D217 ruling 4) is the next and largest lever. It gets the GPU queue ahead of light-print48.
+- Further clutter goes where the camera is close (near benches at R111, R112 and R003 centre), not to far benches the print hides.
+- Far-field darkness (D215 item 3) is the other whole-frame lever. It gets its own agent once the crowd round is building.
