@@ -57,6 +57,8 @@ from char_style import PIECES  # noqa: E402
 # names the procedural Body still builds and the MakeHuman build drops (ids past the shipped list)
 LEGACY_PIECES = ["face_detail", "cuff_roll", "overall_bib", "jacket_hem"]
 PC = {n: i for i, n in enumerate(PIECES + LEGACY_PIECES)}
+KNIT_R39 = os.environ.get("HP_CHAR_KNIT_R39") != "0"   # crowd r39: the lower knit cap (cap_knit)
+KNIT_TOP_H = 0.058                                    # crowd r39: knit cap profile top, fraction of H (was 0.074; estimate)
 HEAD_PIECES = ["cap_flat", "cap_knit", "hat_felt", "cap_flat_low", "cap_flat_back", "hat_bowler"]
 # trouser waist (fraction of stature): period trousers sat at the natural waist, above the navel,
 # held by braces (R001, R003, R053)
@@ -1127,6 +1129,12 @@ class Body:
         R0 = 0.049 * H * hb
         prof = [(R0 * 1.00, -0.004 * H), (R0 * 1.06, 0.010 * H), (R0 * 1.02, 0.018 * H),
                 (R0 * 1.00, 0.040 * H), (R0 * 0.80, 0.060 * H), (R0 * 0.40, 0.072 * H), (R0 * 0.05, 0.074 * H)]
+        if KNIT_R39:
+            # crowd r39 (D235 ruling 5; r39 item 2: the knit crown stood 3.4-3.6 cm over the head, a tall forward dome,
+            # world/tools/cap_dims.ts): the dome above the band (from 0.040 H) scaled so the top is KNIT_TOP_H, about
+            # 0.058 H; band and rim unchanged. Estimate (a knitted cap lies close on the crown). HP_CHAR_KNIT_R39=0: r38.
+            prof = [(r, z if z <= 0.040 * H else 0.040 * H + (z - 0.040 * H) * (KNIT_TOP_H - 0.040) / (0.074 - 0.040))
+                    for r, z in prof]
         self.lathe_piece(prof, c, 1.0, 1.10, lambda i: R["cap_band"] if i < 3 else R["cap"], PC["cap_knit"],
                          tilt=math.radians(6))
 

@@ -216,6 +216,8 @@ def _regions(sk, J, V, W, eye_mask):
     R = cr.R
     dom = np.array(cr.BONE_ORDER)[W.argmax(axis=1)]
     hf = hair_field(V, J, sk.bt["id"], H)
+    # crowd r39: the hair region also stays HAIR_DEEP_CUT inside the raised cut (the clipped band is scalp)
+    hcut = _hair_cut_field(V, J, sk.bt["id"], H) if HAIR_R39 else None
     eye_c = {sd: J["%s-eye" % sd] for sd in "lr"}
     eye_z = 0.5 * (J["l-eye"].z + J["r-eye"].z)
     eye_y = J["l-eye"].y
@@ -247,7 +249,7 @@ def _regions(sk, J, V, W, eye_mask):
                 r = R["hair"]
             else:
                 r = R["eyes"]
-        elif b in ("head", "neck") and hf[i] > HAIR_DEEP * H / 1.7:
+        elif b in ("head", "neck") and hf[i] > HAIR_DEEP * H / 1.7 and (hcut is None or hcut[i] > HAIR_DEEP_CUT * H / 1.7):
             r = R["hair"]
         elif b in ("head", "neck") and z < J["neck"].z + 0.018 * H / 1.7:
             # below the collar line: shirt (was jagged skin); inside the opening: skin
@@ -1017,6 +1019,22 @@ HAIR_EDGE_FRONT = 0.5             # edge noise on the forehead, as a fraction
 HAIR_TEMPLE = (0.90, 0.20, 0.009)  # temple corner: azimuth (rad from the front), half-width (rad), set-back (m)
 HAIR_EAR_SCALE = 1.25             # the ear's ellipse for the cut
 HAIR_NAPE = (2.2, 2.7, 0.008)     # nape raised: azimuth ramp (rad) and the most (m)
+# crowd r39 (D233 item 3, option (a) of the r38 report; critics: "hair reads as a smooth dark rubbery helmet with a hard
+# hairline"). The period's short back and sides were clipped close (hand clippers) from the ear and the nape up to about
+# the widest part of the skull, the scalp showing through the stubble there; only the top kept length (S001 leaf 136, the
+# bareheaded men; unmatched). So the shell's cut moves up on the sides and back by HAIR_CLIP_RAISE (azimuth ramp from the
+# temple to above the ear, full round the back) and the band between the r38 line and the new one is painted as clipped
+# stubble on the scalp (char_head.py _paint_head, on the stubble paint's own basis v["stubble"]; no tone fade), not as
+# hair and not as bare skin. HAIR_DEEP (the scalp coloured as hair under the shell) is measured from the raised cut as
+# well (HAIR_DEEP_CUT), so no hair-coloured scalp shows in the clipped band. Estimates at H 1.7 (m).
+HAIR_CLIP_RAISE = (1.05, 1.45, 0.016)   # azimuth ramp (rad from the front) and the raise of the cut (m)
+HAIR_CLIP_TOP = 0.075                   # no raise above this height over the eye line (m): the top keeps its length
+HAIR_DEEP_CUT = 0.008                   # region "hair" only this far inside the raised cut (m)
+# crowd r39b (D239 bisect): OFF by default. Renders of our own model (R110, R111, R112, R003 at t 1800) show the raised
+# cut leaving a jagged light band of skin-region scalp at the nape, behind the ears and under the caps; with it off
+# (build a) the band is gone, the nape/side first-hit hair counts equal main's (world/tools/nape_holes.ts) and
+# check_cap_shape passes (3 far pairs failed with it on). HP_CHAR_HAIR_R39=1 turns the r39 clipped back and sides on.
+HAIR_R39 = os.environ.get("HP_CHAR_HAIR_R39") == "1"
 
 
 def _smooth(a, b, x):
@@ -1042,9 +1060,10 @@ def _hair_noise(P, J, bid, s, lam, salt):
     return np.clip(np.sin(Q @ d.T * (2 * math.pi / lam) + ph).sum(axis=1) / 1.6, -1.0, 1.0)
 
 
-def _hair_cut_field(P, J, bid, H):
+def _hair_cut_field(P, J, bid, H, clip=True):
     """crowd r38: the field the shell is cut at: hair_field with the temple corner, the clear ears, the clipped nape
-    and the broken edge (see HAIR_R38)."""
+    and the broken edge (see HAIR_R38). crowd r39: with clip, the clipped back and sides raise the cut
+    (HAIR_CLIP_RAISE); clip=False gives the r38 line, the lower edge of the painted stubble band (_hair_clip_field)."""
     s = H / 1.7
     c = hair_field(P, J, bid, H)
     if not HAIR_R38:
@@ -1057,6 +1076,9 @@ def _hair_cut_field(P, J, bid, H):
     # nape
     a0, a1, nb = HAIR_NAPE
     c = c - nb * s * _smooth(a0, a1, th)
+    if clip and HAIR_R39:
+        r0, r1, rr = HAIR_CLIP_RAISE
+        c = c - rr * s * _smooth(r0, r1, th) * (1.0 - _smooth(HAIR_CLIP_TOP - 0.015, HAIR_CLIP_TOP, zr))
     # broken edge (only where the field is near its zero line; less on the forehead)
     n = sum(a * _hair_noise(P, J, bid, s, lam, "edge%d" % k) for k, (lam, a) in enumerate(HAIR_EDGE))
     front = 1.0 - (1.0 - HAIR_EDGE_FRONT) * np.clip(np.cos(th), 0.0, 1.0) ** 2
@@ -1067,6 +1089,12 @@ def _hair_cut_field(P, J, bid, H):
     e = np.sqrt((ey / (EAR_R[0] * HAIR_EAR_SCALE)) ** 2 + (ez / (EAR_R[1] * HAIR_EAR_SCALE)) ** 2)
     lat = np.clip((np.abs(P[:, 0]) / s - 0.058) / 0.010, 0.0, 1.0)
     return np.minimum(c, (e - 1.0) * 0.015 * s + (1.0 - lat) * 0.05 * s)
+
+
+def _hair_clip_field(P, J, bid, H):
+    """crowd r39: the r38 cut line (no clip raise): > 0 above it. The band between it and _hair_cut_field's zero line is
+    the clipped stubble."""
+    return _hair_cut_field(P, J, bid, H, clip=False)
 
 
 def _hair_thickness(P, C, J, bid, s):
@@ -2597,12 +2625,14 @@ def body_arrays(sk, lod):
     G = cg.build(sk, b, cg.working_poses(sk))
     L = cg.landmarks(sk, b)
     garments = []
+    facing_extra = 0   # crowd r39: triangles the waistcoat's matched facings add (char_garment_lod FACING_MATCH)
     for gid in cg.GARMENTS:
         if gid == "braces":
             g = gl.braces(G, b, L, lod)
         else:
             g = gl.garment_lod(gid, G[gid], lod, L, cg.BUDGET[gid][lod] + LOD_EXTRA.get((gid, lod), 0))
             g.pop("surface_tris", None)
+            facing_extra += int(g.pop("facing_extra", 0))
             if gid.startswith("apron"):
                 g = gl.merge([g, gl.apron_straps(gid, G, G[gid], b, L, lod)])
         garments.append(g)
@@ -2629,6 +2659,9 @@ def body_arrays(sk, lod):
     r38_tris = sum(len(g["F"]) for g in garments[len(cg.GARMENTS):])
     _hp = np.asarray(pcs["PIECE"])
     r38_tris += int((_hp[np.asarray(pcs["F"])] == cr.PC["hat_bowler"]).all(axis=1).sum())
+    # crowd r39: the matched waistcoat facings likewise, on top of the budget (first build without this: lod0 hand
+    # triangles 344-364 against r38's 548-586)
+    r38_tris += facing_extra
     # every piece counts: hidden ones are still drawn (masked)
     target = BUDGET[lod] + r38_tris - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \
         - (ce.n_tris(lod) if EYES_REBUILT else 0)

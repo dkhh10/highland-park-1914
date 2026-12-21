@@ -29,7 +29,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 function pokes(pos: Float32Array, cnt: number, idx: ArrayLike<number>, region: (i: number) => number, piece: (i: number) => number, pc: number, fr: CapFrame, s: CapShapeParams | null, set?: number[]) {
   const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const tris: number[][][] = [];
-  const P = (i: number) => { const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]; return s ? deformCapPoint(p, fr, s) : p; };
+  const P = (i: number) => { const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]; return s ? deformCapPoint(p, fr, s, WS_MIN, WS_MIN > 0) : p; };
   const cache = new Map<number, number[]>();
   const Q = (i: number) => { let v = cache.get(i); if (!v) { v = P(i); cache.set(i, v); } return v; };
   let top = 0;
@@ -91,6 +91,8 @@ const corners: [string, CapShapeParams][] = [
 // crowd r32: the slump as the shader decodes it (quantised in the piece texel)
 const samples: CapShapeParams[] = Array.from({ length: 120 }, (_, i) => { const c = capShape(`check.cap.${i}`); return { ...c, ...capSlumpDecode(capSlumpCode(c)) }; });
 let fail = 0;
+// crowd r39: the far meshes' bulge floor, passed to deformCapPoint with the piece's fit limits (crowd.ts does the same)
+let WS_MIN = 0;
 const verbose = process.argv.includes("--verbose");
 for (const b of ["b1", "b2", "b3", "b4", "b5"]) {
   for (const file of [`assets/char/char.worker.${b}.glb`, `assets/char/char.worker.${b}.far.glb`]) {
@@ -103,7 +105,8 @@ for (const b of ["b1", "b2", "b3", "b4", "b5"]) {
       const pos = flat("POSITION", 3), u0 = flat("TEXCOORD_0", 2), u1 = flat("TEXCOORD_1", 2);
       const cnt = prim.getAttribute("POSITION")!.getCount();
       const region = (i: number) => Math.floor(u0[i * 2] * 16), piece = (i: number) => Math.round(u1[i * 2 + 1]);
-      const frames = capFrames(pos, cnt, region, piece, PIECES, R("cap_band"), R("cap"));
+      // crowd r39: with the head under the cap, for the fit limits (capFrame.ts capFit), as crowd.ts computes them
+      const frames = capFrames(pos, cnt, region, piece, PIECES, R("cap_band"), R("cap"), (i) => piece(i) === 0 && (region(i) === R("hair") || region(i) === R("skin_head")));
       for (const pc of PIECES) {
         const fr = frames.get(pc);
         if (!fr) { console.log(`${mesh.getName()} ${V.pieces[pc]}: no band`); fail++; continue; }
@@ -111,6 +114,7 @@ for (const b of ["b1", "b2", "b3", "b4", "b5"]) {
         const base = pokes(pos, cnt, idx, region, piece, pc, fr, null);
         // the far meshes take the crown bulge no lower than wsFarMin (crowd.ts does the same)
         const far = mesh.getName().endsWith(".far");
+        WS_MIN = far ? CAP_SHAPE.wsFarMin : 0;
         const lim = (s: CapShapeParams) => (far ? { ...s, ws: Math.max(s.ws, CAP_SHAPE.wsFarMin) } : s);
         const res = corners.map(([k, s]) => [k, pokes(pos, cnt, idx, region, piece, pc, fr, lim(s), base.set)] as const);
         let sampleMax = 0;

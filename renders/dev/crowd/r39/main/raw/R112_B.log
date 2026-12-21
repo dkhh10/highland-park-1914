@@ -1,0 +1,4 @@
+fatal: not a git repository (or any of the parent directories): .git
+note: tracked files are modified ((not a git checkout)); the sidecars record treeClean: false
+fatal: not a git repository (or any of the parent directories): .git
+/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a1cfd51bc1f936df4/renders/dev/crowd/r39/main/raw/R112_B_t1800_photo1914.png  (1600x1074, sim t = 1800000 ms, hash f28918d7f25d02ad)

@@ -1,0 +1,1 @@
+check_cap_shape: OK (no cap shape lets the head through more than the built cap)

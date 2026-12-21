@@ -252,6 +252,9 @@ def loop_frames(V, F, N, loop):
 
 
 SLEEVE_FACING = (0.050, 0.040)     # m at H 1.7, lod0 and lod1 (crowd r18)
+# crowd r39 (D235 ruling 5): garments whose lod0 openings keep every border vertex in their lip and facing
+# (HP_CHAR_FACING_R39=0: the r38 resampled loops). The jacket's loops have the same pattern; not ruled, not changed.
+FACING_MATCH = ("waistcoat",) if os.environ.get("HP_CHAR_FACING_R39") != "0" else ()
 
 
 def opening_spec(kind, t, s, lod):
@@ -414,6 +417,7 @@ def garment_lod(gid, g, lod, L, target):
             parts += apron_thickness(gid, V, tris, N, Wf, t, lod)
     elif lod < 2:
         vreg = _vertex_region(tris, treg, len(V))
+        facing_extra = 0
         for loop in cg.boundary_loops(tris):
             P, Nn, A = loop_frames(V, tris, N, loop)
             where = classify(gid, P, L)
@@ -424,8 +428,18 @@ def garment_lod(gid, g, lod, L, target):
             nwant = {"sleeve": 14, "neck": 18, "leg": 14, "armhole": 14}.get(where, 22)
             if lod == 1:
                 nwant = max(8, nwant // 2)
+            n_r38 = min(len(loop), nwant)
+            if lod == 0 and gid in FACING_MATCH:
+                # crowd r39 (D235 ruling 5): the lip and facing take every border vertex of the surface (kept at
+                # lod0, decimate keep_border), so their first ring lies on the surface's own edge. Resampled to
+                # 14-22 points, the lip's polygon cut across the 41-101-vertex edge and the shirt showed between
+                # them in teeth ("jagged vest armhole and chest bands"; world/tools/cloth_edges_report.ts)
+                nwant = len(loop)
             P, Nn, A, Wl = resample_loop(P, Nn, A, Wf[loop], nwant)
             spec = opening_spec(kind, t, s, lod)
+            # crowd r39: the triangles the matched facing adds over the r38 resampled loop (2 per point per strip),
+            # reported so the skin's decimation target does not pay for them (char_mh_build.body_arrays; D226 ruling 2)
+            facing_extra += 2 * sum(1 for f_ in spec["faces"] if f_ is not None) * max(0, len(P) - n_r38)
             if kind in ("soft_collar", "jacket_collar"):
                 fp = front_points(P, L, s)
                 last = spec["rings"][-2:]
@@ -452,6 +466,7 @@ def garment_lod(gid, g, lod, L, target):
         parts += placket(V, tris, Wf, L, lod, gid)
     out = merge(parts)
     out["surface_tris"] = surf_tris
+    out["facing_extra"] = locals().get("facing_extra", 0)
     return out
 
 
@@ -643,9 +658,15 @@ def braces(G, base, L, lod):
     parts = []
     n = BRACE_N[lod]
     bw = _weights_fn(base)
+    tz = _trouser_top(G, s) if BRACE_TUCK_R39 else None
     for sg in (1.0, -1.0):
         x = 0.072 * s * sg
-        path = [_ray(bvh, (x, -1, waist + 0.025 * s), (0, 1, 0)),
+        # crowd r39 (S382; D235 ruling 5): the ends run BRACE_TUCK under the trousers' top edge, behind the waistband
+        # (button-on braces fasten on buttons inside the band, so the tabs and buttons do not show; S382 p.336). r38:
+        # the ends stopped on the shirt 2.5 cm over the waist line, at or above the band, and floated in bent poses (w2)
+        z_front = tz(x, -1) - BRACE_TUCK * s if tz else waist + 0.025 * s
+        z_back = tz(-x * 0.80, 1) - BRACE_TUCK * s if tz else waist + 0.025 * s
+        path = [_ray(bvh, (x, -1, z_front), (0, 1, 0)),
                 _ray(bvh, (x * 1.05, -1, 0.70 * H), (0, 1, 0)),
                 _ray(bvh, (x * 1.15, -1, 0.77 * H), (0, 1, 0)),
                 _ray(bvh, (sg * BRACE_SHOULDER_X * s, L["yc"] - 0.01, 2.5), (0, 0, -1)),
@@ -653,7 +674,7 @@ def braces(G, base, L, lod):
                 _ray(bvh, (x * 0.45, 1, 0.725 * H), (0, -1, 0)),
                 _ray(bvh, (0.0, 1, 0.695 * H), (0, -1, 0)),
                 _ray(bvh, (-x * 0.55, 1, 0.64 * H), (0, -1, 0)),
-                _ray(bvh, (-x * 0.80, 1, waist + 0.025 * s), (0, -1, 0))]
+                _ray(bvh, (-x * 0.80, 1, z_back), (0, -1, 0))]
         C = _catmull(path, n)
         lift = np.zeros(n)
         if sg < 0:
@@ -664,6 +685,14 @@ def braces(G, base, L, lod):
         # is never more than the measure's 2 mm under a strap; full offset again above the bib top
         front = smoothstep_np(L["yc"] - 0.02, L["yc"] - 0.06, C[:, 1]) * smoothstep_np(0.80 * H, 0.76 * H, C[:, 2])
         off = (BRACE_OFF + (BRACE_OFF_BIB - BRACE_OFF) * front) * s + lift
+        if tz:
+            # crowd r39: the tucked end lies close on the shirt (BRACE_TUCK_OFF), inside the trousers' cloth
+            zt = np.where(C[:, 1] < L["yc"], z_front + BRACE_TUCK * s, z_back + BRACE_TUCK * s)
+            # r39b (D239 2d): the close offset is reached BRACE_TUCK_LEAD above the trousers' top, so the strap already
+            # lies inside the waistband's rim where it meets it (r39 reached it only 5 mm above the top: the strap
+            # crossed over the rim, 16-18 trousers vertices per body 2 mm or more under the braces at rest)
+            tuck = smoothstep_np(zt + (BRACE_TUCK_LEAD + 0.010) * s, zt + BRACE_TUCK_LEAD * s, C[:, 2])
+            off = off + (BRACE_TUCK_OFF * s - off) * tuck
         Pn, Nn = _lay(C, bvh, UV, UF, UN, off)
         for _ in range(3):
             Pn[1:-1] = 0.5 * Pn[1:-1] + 0.25 * (Pn[:-2] + Pn[2:])
@@ -672,7 +701,38 @@ def braces(G, base, L, lod):
             Nn[1:-1] = 0.5 * Nn[1:-1] + 0.25 * (Nn[:-2] + Nn[2:])
             Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
         parts.append(ribbon(Pn, Nn, BRACE_W * s, bw, R["overall_bib"], "braces", LAYER["braces"]))
+        if tz and "trousers" in G:
+            _tuck_report(Pn, G["trousers"], s, sg, lod)
     return merge(parts)
+
+
+def _trouser_top(G, s):
+    """crowd r39: the trousers' top edge height (z, m) near a point (x, front -1 / back +1), from the draped trousers."""
+    if "trousers" not in G:
+        return None
+    V = np.asarray(G["trousers"]["V"])
+    yc = float(np.median(V[:, 1]))
+
+    def fn(x, side):
+        m = (np.abs(V[:, 0] - x) < 0.025 * s) & ((V[:, 1] - yc) * side > 0)
+        return float(V[m, 2].max()) if m.any() else float(V[:, 2].max())
+    return fn
+
+
+def _tuck_report(Pn, trousers, s, sg, lod):
+    """crowd r39: the brace's centre points under the trousers' top edge: how many lie outside the trousers' cloth
+    (signed distance to the trousers surface along its normal > -fabric thickness). Logged for the build record."""
+    tb = BVHTree.FromPolygons([tuple(map(float, v)) for v in trousers["V"]], [tuple(int(i) for i in f) for f in trousers["F"]])
+    top = float(np.asarray(trousers["V"])[:, 2].max())
+    out, n = 0, 0
+    for p in Pn:
+        q, nrm, _, _ = tb.find_nearest(Vector(p), 0.05)
+        if q is None or p[2] > top:
+            continue
+        n += 1
+        if (Vector(p) - q).dot(nrm) > -FABRIC_T["trousers"] * s:
+            out += 1
+    print("braces lod%d side %+d: %d of %d tucked centre points outside the trousers' cloth" % (lod, int(sg), out, n), flush=True)
 
 
 BRACE_N = {0: 44, 1: 18, 2: 10}    # centre-line points per strap per LOD
@@ -683,6 +743,12 @@ BRACE_SHOULDER_X = 0.100
 BRACE_W = 0.034                     # m at H 1.7: strap width (3.4 cm; period braces 1 1/4 to 1 1/2 in, estimate)
 BRACE_OFF = 0.003                   # m at H 1.7: centre line over the shirt
 BRACE_OFF_BIB = 0.0012              # m at H 1.7: front straps under the long apron's bib
+# crowd r39 (S382; D235 ruling 5): how far the brace ends run under the trousers' top edge, m at H 1.7 (estimate: a
+# leather tab buttoned inside a 3.5 cm band reaches about half way down it). HP_CHAR_BRACE_TUCK_R39=0: the r38 ends.
+BRACE_TUCK = 0.015
+BRACE_TUCK_LEAD = 0.02              # m at H 1.7 (r39b): the strap is close on the shirt from this far above the trousers' top
+BRACE_TUCK_OFF = 0.0015             # m at H 1.7: the tucked end over the shirt (char_resolve BRACE_TUCK_CLEAR)
+BRACE_TUCK_R39 = os.environ.get("HP_CHAR_BRACE_TUCK_R39") != "0"
 
 
 def smoothstep_np(e0, e1, x):
