@@ -2087,10 +2087,10 @@ all GPU, Blender and browser work, one job at a time, in this order:
    overrides this. An independent critic is now scoring the plates blind
    (X/Y; the key is in the lead's scratchpad) into `docs/qa/ceiling_test.md`.
    That score decides renderer vs assets (D208).
-2. **crowd-r37 (holds the LOCK since 00:33):** the worker build (about 36 min, 1 Blender), its checks,
+2. **crowd-r37: merged fd863f42 (01:32).** Posture quota fixes the D205 overshoot; collar strap fixed; cuff penetration NOT fixed (two weight fixes measured worse, reverted); State A 27-in clip has no deep variant. Was: the worker build (about 36 min, 1 Blender), its checks,
    plates and who-check. The posture quota fix is runtime-only. The
    strap, collar and cuff fixes are coded but not built.
-3. **mat-scanned:** branch plates, pairs, check:ui, and the screen share
+3. **mat-scanned (holds the LOCK since 01:33):** branch plates, pairs, check:ui, and the screen share
    for W04/06/08.
 4. **sim-slice3:** check:ui, then merge (D213, D214).
 5. **fe-pathtrace:** dropped by D215 (branch kept, unmerged). Worktree
