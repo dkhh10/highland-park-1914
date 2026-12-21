@@ -9442,3 +9442,58 @@ this (K1–K3).
 - `check_worker_variant.mjs` enforces both conditions. The r12 rules stay unchanged for every light and dark entry.
 
 This loosens a crowd check on purpose. If the blind comparison or the who-check shows garment and skin merging at the neck or cuff, the rule tightens again.
+
+## D222: print48 is invisible to the critic and merges for correctness; blind method fixed for position bias (2026-12-21)
+
+**print48.** The blind result is 1.99 for both sets, and the critic saw no difference in any view. The plates do differ:
+- R001 (daylight; the D216 percentile move): mean print 80.8 → 72.8, with 31 % of pixels changed by more than 10 levels.
+- Corners darken by 2–13 levels under the cos⁴ vignette.
+- The flash views change by 1–2 levels.
+
+Ruling, per D216: the branch merges for physical correctness once its D171 probe and check:ui pass. The rubric claim is dropped.
+
+**Method fault found by the critic.** In side-by-side crops with X on the left and Y on the right, the right panel looks softer. The softness followed the position, not the plate, and showed even when X was placed next to itself. The likely cause is display down-scaling. Every earlier test put X left and Y right, so the critics' "slight" preferences there are suspect:
+- ceiling test: Y 7:1, but unblinded PT 4 / RT 4, which is consistent with the bias;
+- materials: Y 5:1;
+- clutter: Y 4:1.
+
+The content differences the critics named are unaffected, and so are all rubric scores. No score in those tests moved on a "slight" preference.
+
+**Rulings.**
+1. From now on, blind comparisons show X and Y as separate single images. Any side-by-side or stacked crop randomises the side per crop. Each test includes one control: X against X.
+2. The rubric score stays the decision metric. Preferences are context only.
+3. D219's "every preference went to the branch" for clutter partly survives: in R112 the branch was X (left) and was still preferred. The rest is not evidence.
+
+## D223: the audit finds 26 appearance fits to the check-4 photos; a plate-free cleanse is ordered, and check-4 scores so far are flagged (2026-12-21)
+
+**Evidence.** The independent audit (`docs/qa/audit_matched_photo_citations.md`) classified every citation of the 8 matched photos in params and config:
+- class A, appearance fit, forbidden by D217: 26 active items;
+- class M, mixed or unclear: 33 items;
+- class G, geometry and identity evidence: about 3,600, nearly all placement photoRef tags;
+- sim/params: 65 hits, all operation-level evidence, no KPI values.
+
+The heaviest A items:
+1. the 1914 print's paper white and black points, measured on the matched crops and in practice set per view;
+2. the reproduction blur, measured on the matched S001 views' scene edges;
+3. the haze extinction and its layer structure;
+4. the plank-floor meanY, raised to match floor prints in R001, R004 and R108;
+5. the light shirt tones, from D038 item 3;
+6. the AO distance;
+7. canvas tone;
+8. floor-grime parameters;
+9. the `r003_bench` density fill;
+10. the parts-heap tint.
+
+**Reading.** Earlier passes, mostly before D082 and D217, tuned the look toward the test photos. The rubric still sits at about 2/5, so the fits did not buy much. They do mean that check-4 scores up to round 19 are not clean measurements of a twin built from sources. This is reported as is (guardrail 7).
+
+**Rulings.**
+1. **Scope of G (allowed).** Facts about the photographed moment that define the matched camera count as G: pose, lens, whether a flash was used and where it stood, whether lamps were lit, sky condition. They are the photographic counterpart of camera pose. Everything that sets how surfaces, light strength or the print look is A.
+2. **Cleanse.** Every class-A item is replaced by a plate-free value: sources, physics, or unmatched photos (D217 ruling 2). Where no plate-free basis exists, take the middle of the sourced range, mark it `estimate`, and record that choice. Never keep a fitted value just because it looks better.
+3. **Order.** Work by visual weight: the print points and the blur first (they act on the whole frame in all 8 views), then haze structure, floor meanY, shirt tones, AO distance, canvas, grime, parts tint. `r003_bench` goes to the machinery builder, and SHIRT_LIGHT to crowd-r38 if it is still open.
+4. **Fit tools.** `flash_fit_surfaces.json`, `tone_regions.*` and the `tools/*fit*` scripts move to an archive folder, so they cannot run by accident.
+5. **Measuring the effect.** The cleanse branch is compared blind against main with the D222 method. A drop in the rubric is expected, and it is accepted. The next numbered QA round reports check 4 on the cleansed twin and says plainly that earlier rounds included fits.
+6. **Contradictions to fix with the cleanse:**
+   - D038 item 3 is withdrawn.
+   - D017 r2 and D153 r1 are reaffirmed, and the current values contradict them.
+   - postureRule.h27 is re-sourced or cut back (D217 r6).
+   - The column paint conflict (D076 K1) is re-ruled from the unmatched view.
