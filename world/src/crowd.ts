@@ -48,6 +48,7 @@ import atlasMetaRaw from "../../assets/char/tex/tex.char.atlas.json";
 import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./lighting/occluders";
 import { BODY_FAR_LAYOUT, standInGeometry, standInNearMan, standInManGeometry, standInPlacement, STANDIN_STATURE_M } from "./crowdStandIn";
 import { STANDIN_CLIPS, STANDIN_PLACE, STANDIN_POSES } from "./crowdStandInPoses";
+import { drawFarMan, farManInView } from "./crowdCull";
 const STANDIN_TABLES = { clips: STANDIN_CLIPS, place: STANDIN_PLACE };
 import { applyStance, GLTF_AXES, STANCE_PARENT, STANCE_SKIP, stanceParams, type Pose, type StanceParams } from "./stanceVary";
 
@@ -984,6 +985,8 @@ export interface CrowdStats {
   /** Triangles drawn per near man this frame (worn pieces only), min / mean / max; null with no near man. */
   nearTriangles: { min: number; mean: number; max: number } | null;
   far: number;
+  /** crowd r39 (D234 r3): men not drawn this frame because their far body lies outside the view frustum (crowdCull.ts). */
+  culled: number;
   mirrored: number;
   /** Capsule stand-ins drawn (none since QA round 07; kept for the check-6 schema). */
   proxies: number;
@@ -1046,7 +1049,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { held: 0, standIns: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], loadLog: [], carryDrawn: {}, hiddenDraws: { standIn: 0, unfilled: 0, warm: 0 } };
+  stats: CrowdStats = { held: 0, standIns: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, culled: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], loadLog: [], carryDrawn: {}, hiddenDraws: { standIn: 0, unfilled: 0, warm: 0 } };
   /** Set by the world: true while `o` is drawn by its load-time warm-up (fe-first-view draw audit). */
   isWarmDraw: (o: THREE.Object3D) => boolean = () => false;
   maxNear = 24;
@@ -1736,7 +1739,7 @@ export class Crowd {
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
     const nearTris: number[] = [];
-    const st: CrowdStats = { ...this.stats, held: 0, standIns: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, held: 0, standIns: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, culled: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     if (this.who) {
       this.who = [];
@@ -1768,11 +1771,11 @@ export class Crowd {
     const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { clips?: NeighbourCollision; mixed?: NeighbourCollisionMixed } }).neighbourCollision;
     const ownVariant = spreadNeighbourVariants(ownRows, nc?.clips ?? {}, nc?.mixed ?? {});
     const ranked = list
-      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
+      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos), farIn: farManInView(this.frustum, x.pos) }))
       .sort((a, b) => a.d - b.d);
     let nNear = 0;
     const gaps = new Set<string>();
-    for (const { x, d, inView } of ranked) {
+    for (const { x, d, inView, farIn } of ranked) {
       const look = this.lookOf(x.w.id);
       let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       // crowd r07: a carry clip excluded on his body (the wheel through him, diag_carry.py) is not
@@ -1922,6 +1925,14 @@ export class Crowd {
           this.whoNear.push({ id: x.w.id, body: body.id, headwear: hw, man });
         }
         st.near++;
+        continue;
+      }
+      // crowd r39 (D234 r3): a far man whose bound (crowdCull.ts, measured reach plus a tool margin) misses the
+      // view frustum is not drawn, nor is his far tool; his occluder spheres stay (he may shade what is in view).
+      // A man holding a carried unit is always drawn (the unit's drawn-once check counts it in his hands).
+      if (!drawFarMan(farIn, isCarry && !!propAsset)) {
+        if (occ && d <= this.occluderM) this.addSpheres(occ, body, this.bodyRows(body, choice), this.mtmp, row);
+        st.culled++;
         continue;
       }
       const set = body.far[mirror ? 1 : 0];
