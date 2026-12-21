@@ -1,0 +1,3821 @@
+{
+  "schema": "netscenario/0.1",
+  "id": "motor_B_chain",
+  "line": "motor",
+  "state": "B",
+  "unit": "motor",
+  "note": "SENSITIVITY (D211 C-M1), MODEL ARTEFACT (D213 ruling 2): State B with the four stretches of each line on a chain (speed and spacing are estimates). Every stretch advances all its motors at once, so a stretch stands while its tail waits for the off-chain op 59 bench; the result reflects that synchronous-advance rule, not the 1914 chain, and is not used as evidence. Not the baseline.",
+  "paramTables": [
+    "motor_B.json",
+    "motor_estimates.json",
+    "chassis_B.json"
+  ],
+  "basis": [
+    {
+      "param": "motor.est.structure.positions"
+    },
+    {
+      "param": "motor.est.structure.transmission"
+    },
+    {
+      "param": "motor.est.structure.rough_cylinders"
+    },
+    {
+      "param": "motor.B.lines.count"
+    },
+    {
+      "param": "motor.B.line.drive_alt_chain"
+    }
+  ],
+  "shift": {
+    "hours": {
+      "param": "motor.B.shift.hours_per_day"
+    }
+  },
+  "workerPerformance": {
+    "pace": {
+      "param": "motor.est.worker.pace"
+    },
+    "spread": {
+      "param": "motor.est.worker.spread"
+    },
+    "allowance": {
+      "param": "motor.est.worker.allowance"
+    }
+  },
+  "pools": [],
+  "buffers": [
+    {
+      "id": "motor.B.buf.testq",
+      "kind": "wip",
+      "capacity": {
+        "param": "motor.est.B.testq.capacity"
+      }
+    },
+    {
+      "id": "motor.B.buf.repairq",
+      "kind": "wip",
+      "capacity": {
+        "param": "motor.est.B.testq.capacity"
+      },
+      "basis": [
+        {
+          "param": "motor.est.B.test.fault_share"
+        }
+      ]
+    },
+    {
+      "id": "motor.B.buf.tested",
+      "kind": "wip",
+      "capacity": {
+        "param": "motor.est.B.tested.capacity"
+      }
+    },
+    {
+      "id": "motor.B.buf.slide1",
+      "kind": "wip",
+      "capacity": {
+        "param": "motor.est.B.slide27.capacity"
+      },
+      "basis": [
+        {
+          "param": "motor.B.cylinder.slide_to_op28"
+        }
+      ]
+    },
+    {
+      "id": "motor.B.buf.cam1",
+      "kind": "parts",
+      "part": "camshaft with gear and bearings",
+      "capacity": {
+        "param": "motor.est.B.cam_buffer.capacity"
+      }
+    },
+    {
+      "id": "motor.B.buf.pistons1",
+      "kind": "parts",
+      "part": "piston-and-rod assembly",
+      "capacity": {
+        "param": "motor.est.B.piston_shelf.capacity"
+      }
+    },
+    {
+      "id": "motor.B.buf.slide2",
+      "kind": "wip",
+      "capacity": {
+        "param": "motor.est.B.slide27.capacity"
+      },
+      "basis": [
+        {
+          "param": "motor.B.cylinder.slide_to_op28"
+        }
+      ]
+    },
+    {
+      "id": "motor.B.buf.cam2",
+      "kind": "parts",
+      "part": "camshaft with gear and bearings",
+      "capacity": {
+        "param": "motor.est.B.cam_buffer.capacity"
+      }
+    },
+    {
+      "id": "motor.B.buf.pistons2",
+      "kind": "parts",
+      "part": "piston-and-rod assembly",
+      "capacity": {
+        "param": "motor.est.B.piston_shelf.capacity"
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "motor.B.op70",
+      "kind": "team",
+      "group": "line",
+      "ops": [
+        "motor.B.op70"
+      ],
+      "workers": {
+        "param": "motor.est.B.op70.men"
+      },
+      "maxMen": {
+        "param": "motor.est.B.op70.men"
+      },
+      "opCrew": {
+        "motor.B.op70": {
+          "param": "motor.est.B.op70.men"
+        }
+      },
+      "places": [
+        "motor.B.line1",
+        "motor.B.line2"
+      ]
+    },
+    {
+      "id": "motor.B.L1.op01",
+      "group": "line",
+      "ops": [
+        "motor.B.op01"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op01.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op01.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op02",
+      "group": "line",
+      "ops": [
+        "motor.B.op02"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op02.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op02.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op03",
+      "group": "line",
+      "ops": [
+        "motor.B.op03"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op03.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op03.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op04",
+      "group": "line",
+      "ops": [
+        "motor.B.op04"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op04.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op04.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op05",
+      "group": "line",
+      "ops": [
+        "motor.B.op05"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op05.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op05.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op06",
+      "group": "line",
+      "ops": [
+        "motor.B.op06"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op06.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op06.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op07",
+      "group": "line",
+      "ops": [
+        "motor.B.op07"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op07.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op07.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op08",
+      "group": "line",
+      "ops": [
+        "motor.B.op08"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op08.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op08.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op09",
+      "group": "line",
+      "ops": [
+        "motor.B.op09"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op09.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op09.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op10",
+      "group": "line",
+      "ops": [
+        "motor.B.op10"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op10.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op10.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op11",
+      "group": "line",
+      "ops": [
+        "motor.B.op11"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op11.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op11.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op12",
+      "group": "line",
+      "ops": [
+        "motor.B.op12"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op12.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op12.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op13",
+      "group": "line",
+      "ops": [
+        "motor.B.op13"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op13.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op13.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op14",
+      "group": "line",
+      "ops": [
+        "motor.B.op14"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op14.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op14.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op15",
+      "group": "line",
+      "ops": [
+        "motor.B.op15"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op15.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op15.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op16",
+      "group": "line",
+      "ops": [
+        "motor.B.op16"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op16.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op16.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op17",
+      "group": "line",
+      "ops": [
+        "motor.B.op17"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op17.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op17.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op18",
+      "group": "line",
+      "ops": [
+        "motor.B.op18"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op18.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op18.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op19",
+      "group": "line",
+      "ops": [
+        "motor.B.op19"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op19.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op19.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op19h",
+      "group": "line",
+      "ops": [
+        "motor.B.op19h"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op19h.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op19h.workers"
+      },
+      "push": {
+        "param": "motor.est.B.push.time_s"
+      }
+    },
+    {
+      "id": "motor.B.L1.op20",
+      "group": "line",
+      "ops": [
+        "motor.B.op20"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op20.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op20.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op21",
+      "group": "line",
+      "ops": [
+        "motor.B.op21"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op21.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op21.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op22",
+      "group": "line",
+      "ops": [
+        "motor.B.op22"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op22.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op22.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op23",
+      "group": "line",
+      "ops": [
+        "motor.B.op23"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op23.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op23.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op24",
+      "group": "line",
+      "ops": [
+        "motor.B.op24"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op24.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op24.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op25",
+      "group": "line",
+      "ops": [
+        "motor.B.op25"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op25.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op25.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op26",
+      "group": "line",
+      "ops": [
+        "motor.B.op26"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op26.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op26.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op27",
+      "group": "line",
+      "ops": [
+        "motor.B.op27"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op27.workers"
+      },
+      "maxMen": {
+        "param": "motor.est.both.op27.max_men"
+      },
+      "crewTimes": [
+        {
+          "men": {
+            "param": "motor.est.both.op27.crew_alt"
+          },
+          "time": {
+            "param": "motor.est.both.op27.time_2men_s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motor.B.L1.op28",
+      "group": "line",
+      "ops": [
+        "motor.B.op28"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op28.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op28.workers"
+      },
+      "push": {
+        "param": "motor.est.B.push.time_s"
+      }
+    },
+    {
+      "id": "motor.B.L1.op29",
+      "group": "line",
+      "ops": [
+        "motor.B.op29"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op29.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op29.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op30",
+      "group": "line",
+      "ops": [
+        "motor.B.op30"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op30.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op30.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op31",
+      "group": "line",
+      "ops": [
+        "motor.B.op31"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op31.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op31.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op32",
+      "group": "line",
+      "ops": [
+        "motor.B.op32"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op32.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op32.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op33",
+      "group": "line",
+      "ops": [
+        "motor.B.op33"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op33.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op33.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op34",
+      "group": "line",
+      "ops": [
+        "motor.B.op34"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op34.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op34.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op35",
+      "group": "line",
+      "ops": [
+        "motor.B.op35"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op35.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op35.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op44",
+      "group": "line",
+      "ops": [
+        "motor.B.op44"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op44.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op44.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op45",
+      "group": "line",
+      "ops": [
+        "motor.B.op45"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op45.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op45.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op46",
+      "group": "line",
+      "ops": [
+        "motor.B.op46"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op46.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op46.workers"
+      },
+      "consumes": [
+        {
+          "buffer": "motor.B.buf.cam1",
+          "qty": {
+            "param": "motor.est.B.camshafts_per_motor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motor.B.L1.op47",
+      "group": "line",
+      "ops": [
+        "motor.B.op47"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op47.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op47.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op48",
+      "group": "line",
+      "ops": [
+        "motor.B.op48"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op48.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op48.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op49",
+      "group": "line",
+      "ops": [
+        "motor.B.op49"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op49.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op49.workers"
+      },
+      "consumes": [
+        {
+          "buffer": "motor.B.buf.pistons1",
+          "qty": {
+            "param": "motor.est.B.pistons_per_motor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motor.B.L1.op50",
+      "group": "line",
+      "ops": [
+        "motor.B.op50"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op50.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op50.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op51",
+      "group": "line",
+      "ops": [
+        "motor.B.op51"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op51.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op51.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op52",
+      "group": "line",
+      "ops": [
+        "motor.B.op52"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op52.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op52.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op53",
+      "group": "line",
+      "ops": [
+        "motor.B.op53"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op53.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op53.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op54",
+      "group": "line",
+      "ops": [
+        "motor.B.op54"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op54.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op54.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op55",
+      "group": "line",
+      "ops": [
+        "motor.B.op55"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op55.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op55.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op56",
+      "group": "line",
+      "ops": [
+        "motor.B.op56"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op56.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op56.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op57",
+      "group": "line",
+      "ops": [
+        "motor.B.op57"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op57.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op57.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op58",
+      "group": "line",
+      "ops": [
+        "motor.B.op58"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op58.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op58.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op59",
+      "group": "line",
+      "ops": [
+        "motor.B.op59"
+      ],
+      "kind": "parallel",
+      "workers": {
+        "param": "motor.B.op59.workers"
+      },
+      "basis": [
+        {
+          "param": "motor.est.B.structure.op59"
+        }
+      ],
+      "push": {
+        "param": "motor.est.B.push.time_s"
+      }
+    },
+    {
+      "id": "motor.B.L1.op60",
+      "group": "line",
+      "ops": [
+        "motor.B.op60"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op60.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op60.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op61",
+      "group": "line",
+      "ops": [
+        "motor.B.op61"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op61.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op61.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op62",
+      "group": "line",
+      "ops": [
+        "motor.B.op62"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op62.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op62.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op63",
+      "group": "line",
+      "ops": [
+        "motor.B.op63"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op63.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op63.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op64",
+      "group": "line",
+      "ops": [
+        "motor.B.op64"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op64.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op64.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op65",
+      "group": "line",
+      "ops": [
+        "motor.B.op65"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op65.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op65.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op66",
+      "group": "line",
+      "ops": [
+        "motor.B.op66"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.est.B.op66.men"
+      },
+      "maxMen": {
+        "param": "motor.est.B.op66.men"
+      },
+      "opCrew": {
+        "motor.B.op66": {
+          "param": "motor.est.B.op66.men"
+        }
+      }
+    },
+    {
+      "id": "motor.B.L1.op67",
+      "group": "line",
+      "ops": [
+        "motor.B.op67"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op67.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op67.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op68",
+      "group": "line",
+      "ops": [
+        "motor.B.op68"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op68.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op68.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op69",
+      "group": "line",
+      "ops": [
+        "motor.B.op69"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op69.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op69.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op71",
+      "group": "line",
+      "ops": [
+        "motor.B.op71"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op71.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op71.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op72",
+      "group": "line",
+      "ops": [
+        "motor.B.op72"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op72.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op72.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op73",
+      "group": "line",
+      "ops": [
+        "motor.B.op73"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op73.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op73.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op74",
+      "group": "line",
+      "ops": [
+        "motor.B.op74"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op74.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op74.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op75",
+      "group": "line",
+      "ops": [
+        "motor.B.op75"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op75.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op75.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op76",
+      "group": "line",
+      "ops": [
+        "motor.B.op76"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op76.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op76.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op77",
+      "group": "line",
+      "ops": [
+        "motor.B.op77"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op77.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op77.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op78",
+      "group": "line",
+      "ops": [
+        "motor.B.op78"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op78.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op78.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op79",
+      "group": "line",
+      "ops": [
+        "motor.B.op79"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op79.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op79.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op80",
+      "group": "line",
+      "ops": [
+        "motor.B.op80"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op80.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op80.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op81",
+      "group": "line",
+      "ops": [
+        "motor.B.op81"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op81.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op81.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op82",
+      "group": "line",
+      "ops": [
+        "motor.B.op82"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op82.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op82.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op83",
+      "group": "line",
+      "ops": [
+        "motor.B.op83"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op83.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op83.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.op84",
+      "group": "line",
+      "ops": [
+        "motor.B.op84"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op84.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op84.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op36",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op36"
+      ],
+      "workers": {
+        "param": "motor.B.op36.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op36.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op37",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op37"
+      ],
+      "workers": {
+        "param": "motor.B.op37.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op37.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op38",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op38"
+      ],
+      "workers": {
+        "param": "motor.B.op38.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op38.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op39",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op39"
+      ],
+      "workers": {
+        "param": "motor.B.op39.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op39.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op40",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op40"
+      ],
+      "workers": {
+        "param": "motor.B.op40.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op40.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op41",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op41"
+      ],
+      "workers": {
+        "param": "motor.B.op41.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op41.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op42",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op42"
+      ],
+      "workers": {
+        "param": "motor.B.op42.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op42.workers"
+      }
+    },
+    {
+      "id": "motor.B.L1.cam.op43",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op43"
+      ],
+      "workers": {
+        "param": "motor.B.op43.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op43.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.a.pb1",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb1"
+      ],
+      "workers": {
+        "param": "motor.B.pb1.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb1.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.a.pb2",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb2"
+      ],
+      "workers": {
+        "param": "motor.B.pb2.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb2.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.a.pb3",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb3"
+      ],
+      "workers": {
+        "param": "motor.B.pb3.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb3.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.b.pb1",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb1"
+      ],
+      "workers": {
+        "param": "motor.B.pb1.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb1.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.b.pb2",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb2"
+      ],
+      "workers": {
+        "param": "motor.B.pb2.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb2.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.b.pb3",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb3"
+      ],
+      "workers": {
+        "param": "motor.B.pb3.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb3.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.insp",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb4"
+      ],
+      "workers": {
+        "param": "motor.B.pb4.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb4.workers"
+      },
+      "places": [
+        "motor.B.pbench1.a",
+        "motor.B.pbench1.b"
+      ],
+      "basis": [
+        {
+          "param": "motor.B.pb.style"
+        }
+      ]
+    },
+    {
+      "id": "motor.B.L2.op01",
+      "group": "line",
+      "ops": [
+        "motor.B.op01"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op01.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op01.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op02",
+      "group": "line",
+      "ops": [
+        "motor.B.op02"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op02.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op02.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op03",
+      "group": "line",
+      "ops": [
+        "motor.B.op03"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op03.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op03.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op04",
+      "group": "line",
+      "ops": [
+        "motor.B.op04"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op04.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op04.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op05",
+      "group": "line",
+      "ops": [
+        "motor.B.op05"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op05.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op05.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op06",
+      "group": "line",
+      "ops": [
+        "motor.B.op06"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op06.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op06.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op07",
+      "group": "line",
+      "ops": [
+        "motor.B.op07"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op07.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op07.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op08",
+      "group": "line",
+      "ops": [
+        "motor.B.op08"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op08.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op08.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op09",
+      "group": "line",
+      "ops": [
+        "motor.B.op09"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op09.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op09.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op10",
+      "group": "line",
+      "ops": [
+        "motor.B.op10"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op10.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op10.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op11",
+      "group": "line",
+      "ops": [
+        "motor.B.op11"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op11.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op11.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op12",
+      "group": "line",
+      "ops": [
+        "motor.B.op12"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op12.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op12.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op13",
+      "group": "line",
+      "ops": [
+        "motor.B.op13"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op13.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op13.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op14",
+      "group": "line",
+      "ops": [
+        "motor.B.op14"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op14.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op14.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op15",
+      "group": "line",
+      "ops": [
+        "motor.B.op15"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op15.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op15.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op16",
+      "group": "line",
+      "ops": [
+        "motor.B.op16"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op16.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op16.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op17",
+      "group": "line",
+      "ops": [
+        "motor.B.op17"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op17.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op17.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op18",
+      "group": "line",
+      "ops": [
+        "motor.B.op18"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op18.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op18.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op19",
+      "group": "line",
+      "ops": [
+        "motor.B.op19"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op19.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op19.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op19h",
+      "group": "line",
+      "ops": [
+        "motor.B.op19h"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op19h.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op19h.workers"
+      },
+      "push": {
+        "param": "motor.est.B.push.time_s"
+      }
+    },
+    {
+      "id": "motor.B.L2.op20",
+      "group": "line",
+      "ops": [
+        "motor.B.op20"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op20.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op20.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op21",
+      "group": "line",
+      "ops": [
+        "motor.B.op21"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op21.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op21.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op22",
+      "group": "line",
+      "ops": [
+        "motor.B.op22"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op22.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op22.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op23",
+      "group": "line",
+      "ops": [
+        "motor.B.op23"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op23.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op23.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op24",
+      "group": "line",
+      "ops": [
+        "motor.B.op24"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op24.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op24.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op25",
+      "group": "line",
+      "ops": [
+        "motor.B.op25"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op25.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op25.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op26",
+      "group": "line",
+      "ops": [
+        "motor.B.op26"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op26.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op26.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op27",
+      "group": "line",
+      "ops": [
+        "motor.B.op27"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op27.workers"
+      },
+      "maxMen": {
+        "param": "motor.est.both.op27.max_men"
+      },
+      "crewTimes": [
+        {
+          "men": {
+            "param": "motor.est.both.op27.crew_alt"
+          },
+          "time": {
+            "param": "motor.est.both.op27.time_2men_s"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motor.B.L2.op28",
+      "group": "line",
+      "ops": [
+        "motor.B.op28"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op28.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op28.workers"
+      },
+      "push": {
+        "param": "motor.est.B.push.time_s"
+      }
+    },
+    {
+      "id": "motor.B.L2.op29",
+      "group": "line",
+      "ops": [
+        "motor.B.op29"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op29.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op29.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op30",
+      "group": "line",
+      "ops": [
+        "motor.B.op30"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op30.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op30.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op31",
+      "group": "line",
+      "ops": [
+        "motor.B.op31"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op31.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op31.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op32",
+      "group": "line",
+      "ops": [
+        "motor.B.op32"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op32.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op32.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op33",
+      "group": "line",
+      "ops": [
+        "motor.B.op33"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op33.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op33.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op34",
+      "group": "line",
+      "ops": [
+        "motor.B.op34"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op34.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op34.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op35",
+      "group": "line",
+      "ops": [
+        "motor.B.op35"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op35.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op35.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op44",
+      "group": "line",
+      "ops": [
+        "motor.B.op44"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op44.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op44.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op45",
+      "group": "line",
+      "ops": [
+        "motor.B.op45"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op45.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op45.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op46",
+      "group": "line",
+      "ops": [
+        "motor.B.op46"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op46.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op46.workers"
+      },
+      "consumes": [
+        {
+          "buffer": "motor.B.buf.cam2",
+          "qty": {
+            "param": "motor.est.B.camshafts_per_motor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motor.B.L2.op47",
+      "group": "line",
+      "ops": [
+        "motor.B.op47"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op47.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op47.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op48",
+      "group": "line",
+      "ops": [
+        "motor.B.op48"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op48.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op48.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op49",
+      "group": "line",
+      "ops": [
+        "motor.B.op49"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op49.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op49.workers"
+      },
+      "consumes": [
+        {
+          "buffer": "motor.B.buf.pistons2",
+          "qty": {
+            "param": "motor.est.B.pistons_per_motor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "motor.B.L2.op50",
+      "group": "line",
+      "ops": [
+        "motor.B.op50"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op50.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op50.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op51",
+      "group": "line",
+      "ops": [
+        "motor.B.op51"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op51.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op51.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op52",
+      "group": "line",
+      "ops": [
+        "motor.B.op52"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op52.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op52.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op53",
+      "group": "line",
+      "ops": [
+        "motor.B.op53"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op53.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op53.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op54",
+      "group": "line",
+      "ops": [
+        "motor.B.op54"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op54.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op54.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op55",
+      "group": "line",
+      "ops": [
+        "motor.B.op55"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op55.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op55.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op56",
+      "group": "line",
+      "ops": [
+        "motor.B.op56"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op56.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op56.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op57",
+      "group": "line",
+      "ops": [
+        "motor.B.op57"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op57.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op57.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op58",
+      "group": "line",
+      "ops": [
+        "motor.B.op58"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op58.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op58.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op59",
+      "group": "line",
+      "ops": [
+        "motor.B.op59"
+      ],
+      "kind": "parallel",
+      "workers": {
+        "param": "motor.B.op59.workers"
+      },
+      "basis": [
+        {
+          "param": "motor.est.B.structure.op59"
+        }
+      ],
+      "push": {
+        "param": "motor.est.B.push.time_s"
+      }
+    },
+    {
+      "id": "motor.B.L2.op60",
+      "group": "line",
+      "ops": [
+        "motor.B.op60"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op60.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op60.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op61",
+      "group": "line",
+      "ops": [
+        "motor.B.op61"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op61.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op61.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op62",
+      "group": "line",
+      "ops": [
+        "motor.B.op62"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op62.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op62.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op63",
+      "group": "line",
+      "ops": [
+        "motor.B.op63"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op63.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op63.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op64",
+      "group": "line",
+      "ops": [
+        "motor.B.op64"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op64.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op64.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op65",
+      "group": "line",
+      "ops": [
+        "motor.B.op65"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op65.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op65.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op66",
+      "group": "line",
+      "ops": [
+        "motor.B.op66"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.est.B.op66.men"
+      },
+      "maxMen": {
+        "param": "motor.est.B.op66.men"
+      },
+      "opCrew": {
+        "motor.B.op66": {
+          "param": "motor.est.B.op66.men"
+        }
+      }
+    },
+    {
+      "id": "motor.B.L2.op67",
+      "group": "line",
+      "ops": [
+        "motor.B.op67"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op67.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op67.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op68",
+      "group": "line",
+      "ops": [
+        "motor.B.op68"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op68.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op68.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op69",
+      "group": "line",
+      "ops": [
+        "motor.B.op69"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op69.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op69.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op71",
+      "group": "line",
+      "ops": [
+        "motor.B.op71"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op71.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op71.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op72",
+      "group": "line",
+      "ops": [
+        "motor.B.op72"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op72.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op72.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op73",
+      "group": "line",
+      "ops": [
+        "motor.B.op73"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op73.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op73.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op74",
+      "group": "line",
+      "ops": [
+        "motor.B.op74"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op74.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op74.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op75",
+      "group": "line",
+      "ops": [
+        "motor.B.op75"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op75.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op75.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op76",
+      "group": "line",
+      "ops": [
+        "motor.B.op76"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op76.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op76.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op77",
+      "group": "line",
+      "ops": [
+        "motor.B.op77"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op77.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op77.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op78",
+      "group": "line",
+      "ops": [
+        "motor.B.op78"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op78.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op78.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op79",
+      "group": "line",
+      "ops": [
+        "motor.B.op79"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op79.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op79.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op80",
+      "group": "line",
+      "ops": [
+        "motor.B.op80"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op80.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op80.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op81",
+      "group": "line",
+      "ops": [
+        "motor.B.op81"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op81.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op81.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op82",
+      "group": "line",
+      "ops": [
+        "motor.B.op82"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op82.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op82.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op83",
+      "group": "line",
+      "ops": [
+        "motor.B.op83"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op83.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op83.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.op84",
+      "group": "line",
+      "ops": [
+        "motor.B.op84"
+      ],
+      "kind": "team",
+      "workers": {
+        "param": "motor.B.op84.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op84.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op36",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op36"
+      ],
+      "workers": {
+        "param": "motor.B.op36.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op36.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op37",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op37"
+      ],
+      "workers": {
+        "param": "motor.B.op37.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op37.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op38",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op38"
+      ],
+      "workers": {
+        "param": "motor.B.op38.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op38.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op39",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op39"
+      ],
+      "workers": {
+        "param": "motor.B.op39.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op39.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op40",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op40"
+      ],
+      "workers": {
+        "param": "motor.B.op40.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op40.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op41",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op41"
+      ],
+      "workers": {
+        "param": "motor.B.op41.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op41.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op42",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op42"
+      ],
+      "workers": {
+        "param": "motor.B.op42.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op42.workers"
+      }
+    },
+    {
+      "id": "motor.B.L2.cam.op43",
+      "kind": "team",
+      "group": "cam_bench",
+      "ops": [
+        "motor.B.op43"
+      ],
+      "workers": {
+        "param": "motor.B.op43.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.op43.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.a.pb1",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb1"
+      ],
+      "workers": {
+        "param": "motor.B.pb1.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb1.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.a.pb2",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb2"
+      ],
+      "workers": {
+        "param": "motor.B.pb2.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb2.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.a.pb3",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb3"
+      ],
+      "workers": {
+        "param": "motor.B.pb3.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb3.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.b.pb1",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb1"
+      ],
+      "workers": {
+        "param": "motor.B.pb1.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb1.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.b.pb2",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb2"
+      ],
+      "workers": {
+        "param": "motor.B.pb2.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb2.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.b.pb3",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb3"
+      ],
+      "workers": {
+        "param": "motor.B.pb3.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb3.workers"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.insp",
+      "kind": "team",
+      "group": "piston_bench",
+      "ops": [
+        "motor.B.pb4"
+      ],
+      "workers": {
+        "param": "motor.B.pb4.workers"
+      },
+      "maxMen": {
+        "param": "motor.B.pb4.workers"
+      },
+      "places": [
+        "motor.B.pbench2.a",
+        "motor.B.pbench2.b"
+      ],
+      "basis": [
+        {
+          "param": "motor.B.pb.style"
+        }
+      ]
+    },
+    {
+      "id": "motor.B.test",
+      "kind": "parallel",
+      "group": "test",
+      "ops": [
+        "motor.B.test01"
+      ],
+      "workers": [
+        {
+          "param": "motor.B.test.blocks"
+        },
+        {
+          "param": "motor.B.test.testers_per_block"
+        }
+      ],
+      "elastic": {
+        "min": {
+          "param": "motor.B.test.run_time_min"
+        },
+        "max": {
+          "param": "motor.B.test.run_time_max"
+        },
+        "queue": "motor.B.buf.testq"
+      },
+      "handling": {
+        "param": "motor.est.both.test.handling_s"
+      },
+      "fail": {
+        "share": {
+          "param": "motor.est.B.test.fault_share"
+        },
+        "to": "motor.B.buf.repairq"
+      },
+      "basis": [
+        {
+          "param": "motor.B.test.block_drive"
+        }
+      ]
+    },
+    {
+      "id": "motor.B.repair",
+      "kind": "parallel",
+      "group": "repair",
+      "ops": [
+        "motor.est.B.repair"
+      ],
+      "workers": {
+        "param": "motor.B.repair.men"
+      },
+      "loop": {
+        "from": "motor.B.buf.repairq",
+        "to": "motor.B.buf.testq"
+      }
+    },
+    {
+      "id": "motor.B.test.head",
+      "kind": "overhead",
+      "group": "test",
+      "workers": {
+        "param": "motor.B.test.head_tester_and_assistant"
+      }
+    },
+    {
+      "id": "motor.B.test.helpers",
+      "kind": "overhead",
+      "group": "test",
+      "workers": {
+        "param": "motor.est.B.test.helpers"
+      }
+    },
+    {
+      "id": "motor.B.truck",
+      "kind": "truck",
+      "group": "truck",
+      "trucks": {
+        "param": "motor.est.B.truck.trucks"
+      },
+      "crew": {
+        "param": "motor.est.B.truck.crew"
+      },
+      "batch": {
+        "param": "chassis.B.motor_delivery.truck_capacity"
+      },
+      "load": {
+        "param": "motor.est.B.truck.load_s"
+      },
+      "unload": {
+        "param": "motor.est.B.truck.unload_s"
+      },
+      "distance": {
+        "param": "motor.B.link.chassis.distance"
+      },
+      "loadedSpeed": {
+        "param": "motor.est.both.truck.loaded_speed"
+      },
+      "emptySpeed": {
+        "param": "motor.est.both.walk.speed"
+      }
+    }
+  ],
+  "flows": [
+    {
+      "id": "motor.B.line1",
+      "main": true,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.L1.op01"
+        },
+        {
+          "station": "motor.B.L1.op02"
+        },
+        {
+          "station": "motor.B.L1.op03"
+        },
+        {
+          "station": "motor.B.L1.op04"
+        },
+        {
+          "station": "motor.B.L1.op05"
+        },
+        {
+          "station": "motor.B.L1.op06"
+        },
+        {
+          "station": "motor.B.L1.op07"
+        },
+        {
+          "station": "motor.B.L1.op08"
+        },
+        {
+          "station": "motor.B.L1.op09"
+        },
+        {
+          "station": "motor.B.L1.op10"
+        },
+        {
+          "station": "motor.B.L1.op11"
+        },
+        {
+          "station": "motor.B.L1.op12"
+        },
+        {
+          "station": "motor.B.L1.op13"
+        },
+        {
+          "station": "motor.B.L1.op14"
+        },
+        {
+          "station": "motor.B.L1.op15"
+        },
+        {
+          "station": "motor.B.L1.op16"
+        },
+        {
+          "station": "motor.B.L1.op17"
+        },
+        {
+          "station": "motor.B.L1.op18"
+        },
+        {
+          "station": "motor.B.L1.op19"
+        },
+        {
+          "station": "motor.B.L1.op19h"
+        },
+        {
+          "station": "motor.B.L1.op20"
+        },
+        {
+          "station": "motor.B.L1.op21"
+        },
+        {
+          "station": "motor.B.L1.op22"
+        },
+        {
+          "station": "motor.B.L1.op23"
+        },
+        {
+          "station": "motor.B.L1.op24"
+        },
+        {
+          "station": "motor.B.L1.op25"
+        },
+        {
+          "station": "motor.B.L1.op26"
+        },
+        {
+          "station": "motor.B.L1.op27"
+        },
+        {
+          "buffer": "motor.B.buf.slide1"
+        },
+        {
+          "station": "motor.B.L1.op28"
+        },
+        {
+          "station": "motor.B.L1.op29"
+        },
+        {
+          "station": "motor.B.L1.op30"
+        },
+        {
+          "station": "motor.B.L1.op31"
+        },
+        {
+          "station": "motor.B.L1.op32"
+        },
+        {
+          "station": "motor.B.L1.op33"
+        },
+        {
+          "station": "motor.B.L1.op34"
+        },
+        {
+          "station": "motor.B.L1.op35"
+        },
+        {
+          "station": "motor.B.L1.op44"
+        },
+        {
+          "station": "motor.B.L1.op45"
+        },
+        {
+          "station": "motor.B.L1.op46"
+        },
+        {
+          "station": "motor.B.L1.op47"
+        },
+        {
+          "station": "motor.B.L1.op48"
+        },
+        {
+          "station": "motor.B.L1.op49"
+        },
+        {
+          "station": "motor.B.L1.op50"
+        },
+        {
+          "station": "motor.B.L1.op51"
+        },
+        {
+          "station": "motor.B.L1.op52"
+        },
+        {
+          "station": "motor.B.L1.op53"
+        },
+        {
+          "station": "motor.B.L1.op54"
+        },
+        {
+          "station": "motor.B.L1.op55"
+        },
+        {
+          "station": "motor.B.L1.op56"
+        },
+        {
+          "station": "motor.B.L1.op57"
+        },
+        {
+          "station": "motor.B.L1.op58"
+        },
+        {
+          "station": "motor.B.L1.op59"
+        },
+        {
+          "station": "motor.B.L1.op60"
+        },
+        {
+          "station": "motor.B.L1.op61"
+        },
+        {
+          "station": "motor.B.L1.op62"
+        },
+        {
+          "station": "motor.B.L1.op63"
+        },
+        {
+          "station": "motor.B.L1.op64"
+        },
+        {
+          "station": "motor.B.L1.op65"
+        },
+        {
+          "station": "motor.B.L1.op66"
+        },
+        {
+          "station": "motor.B.L1.op67"
+        },
+        {
+          "station": "motor.B.L1.op68"
+        },
+        {
+          "station": "motor.B.L1.op69"
+        },
+        {
+          "station": "motor.B.op70"
+        },
+        {
+          "station": "motor.B.L1.op71"
+        },
+        {
+          "station": "motor.B.L1.op72"
+        },
+        {
+          "station": "motor.B.L1.op73"
+        },
+        {
+          "station": "motor.B.L1.op74"
+        },
+        {
+          "station": "motor.B.L1.op75"
+        },
+        {
+          "station": "motor.B.L1.op76"
+        },
+        {
+          "station": "motor.B.L1.op77"
+        },
+        {
+          "station": "motor.B.L1.op78"
+        },
+        {
+          "station": "motor.B.L1.op79"
+        },
+        {
+          "station": "motor.B.L1.op80"
+        },
+        {
+          "station": "motor.B.L1.op81"
+        },
+        {
+          "station": "motor.B.L1.op82"
+        },
+        {
+          "station": "motor.B.L1.op83"
+        },
+        {
+          "station": "motor.B.L1.op84"
+        },
+        {
+          "buffer": "motor.B.buf.testq"
+        },
+        {
+          "station": "motor.B.test"
+        },
+        {
+          "buffer": "motor.B.buf.tested"
+        },
+        {
+          "station": "motor.B.truck"
+        }
+      ],
+      "end": {
+        "complete": true
+      }
+    },
+    {
+      "id": "motor.B.cam1",
+      "main": false,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.L1.cam.op36"
+        },
+        {
+          "station": "motor.B.L1.cam.op37"
+        },
+        {
+          "station": "motor.B.L1.cam.op38"
+        },
+        {
+          "station": "motor.B.L1.cam.op39"
+        },
+        {
+          "station": "motor.B.L1.cam.op40"
+        },
+        {
+          "station": "motor.B.L1.cam.op41"
+        },
+        {
+          "station": "motor.B.L1.cam.op42"
+        },
+        {
+          "station": "motor.B.L1.cam.op43"
+        }
+      ],
+      "end": {
+        "part": "motor.B.buf.cam1"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.a",
+      "main": false,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.pbench1.a.pb1"
+        },
+        {
+          "station": "motor.B.pbench1.a.pb2"
+        },
+        {
+          "station": "motor.B.pbench1.a.pb3"
+        },
+        {
+          "station": "motor.B.pbench1.insp"
+        }
+      ],
+      "end": {
+        "part": "motor.B.buf.pistons1"
+      }
+    },
+    {
+      "id": "motor.B.pbench1.b",
+      "main": false,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.pbench1.b.pb1"
+        },
+        {
+          "station": "motor.B.pbench1.b.pb2"
+        },
+        {
+          "station": "motor.B.pbench1.b.pb3"
+        },
+        {
+          "station": "motor.B.pbench1.insp"
+        }
+      ],
+      "end": {
+        "part": "motor.B.buf.pistons1"
+      }
+    },
+    {
+      "id": "motor.B.line2",
+      "main": true,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.L2.op01"
+        },
+        {
+          "station": "motor.B.L2.op02"
+        },
+        {
+          "station": "motor.B.L2.op03"
+        },
+        {
+          "station": "motor.B.L2.op04"
+        },
+        {
+          "station": "motor.B.L2.op05"
+        },
+        {
+          "station": "motor.B.L2.op06"
+        },
+        {
+          "station": "motor.B.L2.op07"
+        },
+        {
+          "station": "motor.B.L2.op08"
+        },
+        {
+          "station": "motor.B.L2.op09"
+        },
+        {
+          "station": "motor.B.L2.op10"
+        },
+        {
+          "station": "motor.B.L2.op11"
+        },
+        {
+          "station": "motor.B.L2.op12"
+        },
+        {
+          "station": "motor.B.L2.op13"
+        },
+        {
+          "station": "motor.B.L2.op14"
+        },
+        {
+          "station": "motor.B.L2.op15"
+        },
+        {
+          "station": "motor.B.L2.op16"
+        },
+        {
+          "station": "motor.B.L2.op17"
+        },
+        {
+          "station": "motor.B.L2.op18"
+        },
+        {
+          "station": "motor.B.L2.op19"
+        },
+        {
+          "station": "motor.B.L2.op19h"
+        },
+        {
+          "station": "motor.B.L2.op20"
+        },
+        {
+          "station": "motor.B.L2.op21"
+        },
+        {
+          "station": "motor.B.L2.op22"
+        },
+        {
+          "station": "motor.B.L2.op23"
+        },
+        {
+          "station": "motor.B.L2.op24"
+        },
+        {
+          "station": "motor.B.L2.op25"
+        },
+        {
+          "station": "motor.B.L2.op26"
+        },
+        {
+          "station": "motor.B.L2.op27"
+        },
+        {
+          "buffer": "motor.B.buf.slide2"
+        },
+        {
+          "station": "motor.B.L2.op28"
+        },
+        {
+          "station": "motor.B.L2.op29"
+        },
+        {
+          "station": "motor.B.L2.op30"
+        },
+        {
+          "station": "motor.B.L2.op31"
+        },
+        {
+          "station": "motor.B.L2.op32"
+        },
+        {
+          "station": "motor.B.L2.op33"
+        },
+        {
+          "station": "motor.B.L2.op34"
+        },
+        {
+          "station": "motor.B.L2.op35"
+        },
+        {
+          "station": "motor.B.L2.op44"
+        },
+        {
+          "station": "motor.B.L2.op45"
+        },
+        {
+          "station": "motor.B.L2.op46"
+        },
+        {
+          "station": "motor.B.L2.op47"
+        },
+        {
+          "station": "motor.B.L2.op48"
+        },
+        {
+          "station": "motor.B.L2.op49"
+        },
+        {
+          "station": "motor.B.L2.op50"
+        },
+        {
+          "station": "motor.B.L2.op51"
+        },
+        {
+          "station": "motor.B.L2.op52"
+        },
+        {
+          "station": "motor.B.L2.op53"
+        },
+        {
+          "station": "motor.B.L2.op54"
+        },
+        {
+          "station": "motor.B.L2.op55"
+        },
+        {
+          "station": "motor.B.L2.op56"
+        },
+        {
+          "station": "motor.B.L2.op57"
+        },
+        {
+          "station": "motor.B.L2.op58"
+        },
+        {
+          "station": "motor.B.L2.op59"
+        },
+        {
+          "station": "motor.B.L2.op60"
+        },
+        {
+          "station": "motor.B.L2.op61"
+        },
+        {
+          "station": "motor.B.L2.op62"
+        },
+        {
+          "station": "motor.B.L2.op63"
+        },
+        {
+          "station": "motor.B.L2.op64"
+        },
+        {
+          "station": "motor.B.L2.op65"
+        },
+        {
+          "station": "motor.B.L2.op66"
+        },
+        {
+          "station": "motor.B.L2.op67"
+        },
+        {
+          "station": "motor.B.L2.op68"
+        },
+        {
+          "station": "motor.B.L2.op69"
+        },
+        {
+          "station": "motor.B.op70"
+        },
+        {
+          "station": "motor.B.L2.op71"
+        },
+        {
+          "station": "motor.B.L2.op72"
+        },
+        {
+          "station": "motor.B.L2.op73"
+        },
+        {
+          "station": "motor.B.L2.op74"
+        },
+        {
+          "station": "motor.B.L2.op75"
+        },
+        {
+          "station": "motor.B.L2.op76"
+        },
+        {
+          "station": "motor.B.L2.op77"
+        },
+        {
+          "station": "motor.B.L2.op78"
+        },
+        {
+          "station": "motor.B.L2.op79"
+        },
+        {
+          "station": "motor.B.L2.op80"
+        },
+        {
+          "station": "motor.B.L2.op81"
+        },
+        {
+          "station": "motor.B.L2.op82"
+        },
+        {
+          "station": "motor.B.L2.op83"
+        },
+        {
+          "station": "motor.B.L2.op84"
+        },
+        {
+          "buffer": "motor.B.buf.testq"
+        },
+        {
+          "station": "motor.B.test"
+        },
+        {
+          "buffer": "motor.B.buf.tested"
+        },
+        {
+          "station": "motor.B.truck"
+        }
+      ],
+      "end": {
+        "complete": true
+      }
+    },
+    {
+      "id": "motor.B.cam2",
+      "main": false,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.L2.cam.op36"
+        },
+        {
+          "station": "motor.B.L2.cam.op37"
+        },
+        {
+          "station": "motor.B.L2.cam.op38"
+        },
+        {
+          "station": "motor.B.L2.cam.op39"
+        },
+        {
+          "station": "motor.B.L2.cam.op40"
+        },
+        {
+          "station": "motor.B.L2.cam.op41"
+        },
+        {
+          "station": "motor.B.L2.cam.op42"
+        },
+        {
+          "station": "motor.B.L2.cam.op43"
+        }
+      ],
+      "end": {
+        "part": "motor.B.buf.cam2"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.a",
+      "main": false,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.pbench2.a.pb1"
+        },
+        {
+          "station": "motor.B.pbench2.a.pb2"
+        },
+        {
+          "station": "motor.B.pbench2.a.pb3"
+        },
+        {
+          "station": "motor.B.pbench2.insp"
+        }
+      ],
+      "end": {
+        "part": "motor.B.buf.pistons2"
+      }
+    },
+    {
+      "id": "motor.B.pbench2.b",
+      "main": false,
+      "entry": "unlimited",
+      "path": [
+        {
+          "station": "motor.B.pbench2.b.pb1"
+        },
+        {
+          "station": "motor.B.pbench2.b.pb2"
+        },
+        {
+          "station": "motor.B.pbench2.b.pb3"
+        },
+        {
+          "station": "motor.B.pbench2.insp"
+        }
+      ],
+      "end": {
+        "part": "motor.B.buf.pistons2"
+      }
+    }
+  ],
+  "sync": [
+    {
+      "id": "motor.B.L1.chain.g1",
+      "flow": "motor.B.line1",
+      "stations": [
+        "motor.B.L1.op01",
+        "motor.B.L1.op02",
+        "motor.B.L1.op03",
+        "motor.B.L1.op04",
+        "motor.B.L1.op05",
+        "motor.B.L1.op06",
+        "motor.B.L1.op07",
+        "motor.B.L1.op08",
+        "motor.B.L1.op09",
+        "motor.B.L1.op10",
+        "motor.B.L1.op11",
+        "motor.B.L1.op12",
+        "motor.B.L1.op13",
+        "motor.B.L1.op14",
+        "motor.B.L1.op15",
+        "motor.B.L1.op16",
+        "motor.B.L1.op17",
+        "motor.B.L1.op18",
+        "motor.B.L1.op19"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    },
+    {
+      "id": "motor.B.L1.chain.g2",
+      "flow": "motor.B.line1",
+      "stations": [
+        "motor.B.L1.op20",
+        "motor.B.L1.op21",
+        "motor.B.L1.op22",
+        "motor.B.L1.op23",
+        "motor.B.L1.op24",
+        "motor.B.L1.op25",
+        "motor.B.L1.op26",
+        "motor.B.L1.op27"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    },
+    {
+      "id": "motor.B.L1.chain.g3",
+      "flow": "motor.B.line1",
+      "stations": [
+        "motor.B.L1.op29",
+        "motor.B.L1.op30",
+        "motor.B.L1.op31",
+        "motor.B.L1.op32",
+        "motor.B.L1.op33",
+        "motor.B.L1.op34",
+        "motor.B.L1.op35",
+        "motor.B.L1.op44",
+        "motor.B.L1.op45",
+        "motor.B.L1.op46",
+        "motor.B.L1.op47",
+        "motor.B.L1.op48",
+        "motor.B.L1.op49",
+        "motor.B.L1.op50",
+        "motor.B.L1.op51",
+        "motor.B.L1.op52",
+        "motor.B.L1.op53",
+        "motor.B.L1.op54",
+        "motor.B.L1.op55",
+        "motor.B.L1.op56",
+        "motor.B.L1.op57",
+        "motor.B.L1.op58"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    },
+    {
+      "id": "motor.B.L1.chain.g4",
+      "flow": "motor.B.line1",
+      "stations": [
+        "motor.B.L1.op60",
+        "motor.B.L1.op61",
+        "motor.B.L1.op62",
+        "motor.B.L1.op63",
+        "motor.B.L1.op64",
+        "motor.B.L1.op65",
+        "motor.B.L1.op66",
+        "motor.B.L1.op67",
+        "motor.B.L1.op68",
+        "motor.B.L1.op69",
+        "motor.B.op70",
+        "motor.B.L1.op71",
+        "motor.B.L1.op72",
+        "motor.B.L1.op73",
+        "motor.B.L1.op74",
+        "motor.B.L1.op75",
+        "motor.B.L1.op76",
+        "motor.B.L1.op77",
+        "motor.B.L1.op78",
+        "motor.B.L1.op79",
+        "motor.B.L1.op80",
+        "motor.B.L1.op81",
+        "motor.B.L1.op82",
+        "motor.B.L1.op83",
+        "motor.B.L1.op84"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    },
+    {
+      "id": "motor.B.L2.chain.g1",
+      "flow": "motor.B.line2",
+      "stations": [
+        "motor.B.L2.op01",
+        "motor.B.L2.op02",
+        "motor.B.L2.op03",
+        "motor.B.L2.op04",
+        "motor.B.L2.op05",
+        "motor.B.L2.op06",
+        "motor.B.L2.op07",
+        "motor.B.L2.op08",
+        "motor.B.L2.op09",
+        "motor.B.L2.op10",
+        "motor.B.L2.op11",
+        "motor.B.L2.op12",
+        "motor.B.L2.op13",
+        "motor.B.L2.op14",
+        "motor.B.L2.op15",
+        "motor.B.L2.op16",
+        "motor.B.L2.op17",
+        "motor.B.L2.op18",
+        "motor.B.L2.op19"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    },
+    {
+      "id": "motor.B.L2.chain.g2",
+      "flow": "motor.B.line2",
+      "stations": [
+        "motor.B.L2.op20",
+        "motor.B.L2.op21",
+        "motor.B.L2.op22",
+        "motor.B.L2.op23",
+        "motor.B.L2.op24",
+        "motor.B.L2.op25",
+        "motor.B.L2.op26",
+        "motor.B.L2.op27"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    },
+    {
+      "id": "motor.B.L2.chain.g3",
+      "flow": "motor.B.line2",
+      "stations": [
+        "motor.B.L2.op29",
+        "motor.B.L2.op30",
+        "motor.B.L2.op31",
+        "motor.B.L2.op32",
+        "motor.B.L2.op33",
+        "motor.B.L2.op34",
+        "motor.B.L2.op35",
+        "motor.B.L2.op44",
+        "motor.B.L2.op45",
+        "motor.B.L2.op46",
+        "motor.B.L2.op47",
+        "motor.B.L2.op48",
+        "motor.B.L2.op49",
+        "motor.B.L2.op50",
+        "motor.B.L2.op51",
+        "motor.B.L2.op52",
+        "motor.B.L2.op53",
+        "motor.B.L2.op54",
+        "motor.B.L2.op55",
+        "motor.B.L2.op56",
+        "motor.B.L2.op57",
+        "motor.B.L2.op58"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    },
+    {
+      "id": "motor.B.L2.chain.g4",
+      "flow": "motor.B.line2",
+      "stations": [
+        "motor.B.L2.op60",
+        "motor.B.L2.op61",
+        "motor.B.L2.op62",
+        "motor.B.L2.op63",
+        "motor.B.L2.op64",
+        "motor.B.L2.op65",
+        "motor.B.L2.op66",
+        "motor.B.L2.op67",
+        "motor.B.L2.op68",
+        "motor.B.L2.op69",
+        "motor.B.op70",
+        "motor.B.L2.op71",
+        "motor.B.L2.op72",
+        "motor.B.L2.op73",
+        "motor.B.L2.op74",
+        "motor.B.L2.op75",
+        "motor.B.L2.op76",
+        "motor.B.L2.op77",
+        "motor.B.L2.op78",
+        "motor.B.L2.op79",
+        "motor.B.L2.op80",
+        "motor.B.L2.op81",
+        "motor.B.L2.op82",
+        "motor.B.L2.op83",
+        "motor.B.L2.op84"
+      ],
+      "spacing": {
+        "param": "motor.est.B.chain.spacing"
+      },
+      "speed": {
+        "param": "motor.est.B.chain.speed"
+      }
+    }
+  ]
+}
