@@ -1,6 +1,6 @@
 // Who a worker is: outfit, head, colours and height, fixed by his number for the whole run and the same in both
 // years (D252). Pure. Neighbours carry following numbers, so following numbers never share an outfit or a head.
-import { spread } from "./timing";
+import { sizeOf, spread } from "./timing";
 
 type RGB = readonly number[];
 export interface Wardrobe {
@@ -38,5 +38,5 @@ export function castOf(n: number, w: Wardrobe): Cast {
   let d_ = dealt.get(w); if (!d_) dealt.set(w, (d_ = deal(DEAL, w))); const [outfit, head] = d_[n % DEAL];
   const pick = (t: RGB[], q: number) => t[Math.floor(spread(n, q) * t.length) % t.length].map((x) => x * (0.9 + 0.2 * spread(n, q + 4))), d = w.outfits[outfit].dyes, dirt = w.outfits[outfit].foreman ? 0.35 : 0.8 + 0.45 * spread(n, 5);
   const trousers = pick(d.trousers, 1), tone = w.heads[head].tone;
-  return { outfit, head, scale: 0.965 + 0.06 * spread(n, 1), tints: [[...pick(d.shirt, 0), dirt], [...trousers, dirt], [...(d.outer ? pick(d.outer, 2) : trousers), dirt], [...tone.map((x, i) => x / ARM_TONE[i]), 1]] };
+  return { outfit, head, scale: sizeOf(n), tints: [[...pick(d.shirt, 0), dirt], [...trousers, dirt], [...(d.outer ? pick(d.outer, 2) : trousers), dirt], [...tone.map((x, i) => x / ARM_TONE[i]), 1]] };
 }

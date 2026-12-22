@@ -18,8 +18,8 @@ const server = await createServer({ configFile: resolve(REPO, "world/stage/men/t
 const { browser, how } = await launchChrome(); console.log(how);
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 }); page.on("console", (m) => { const t = m.text(); if (!/vite|DevTools/.test(t)) console.log("[page]", t.slice(0, 1200)); }); page.on("pageerror", (e) => console.log("[error]", String(e.stack ?? e).slice(0, 1500)));
 try {
-  await page.goto(`${server.resolvedUrls!.local[0]}?gap=${GAP}&w=${W}&h=${H}&ss=${ss}${arg("q") ? "&" + arg("q") : ""}`);
-  await page.waitForFunction(() => window.__men?.ready, null, { timeout: 240000 });
+  await page.goto(`${server.resolvedUrls!.local[0]}?gap=${GAP}&w=${W}&h=${H}&ss=${ss}&root=${encodeURIComponent(REPO)}${arg("q") ? "&" + arg("q") : ""}`);
+  await page.waitForFunction(() => window.__men?.ready || window.__menError, null, { timeout: 240000 });
   const grab = async (f: string) => { const u = await page.evaluate(() => { const c = window.__men.renderer.domElement as HTMLCanvasElement; return new Promise<string>((ok) => c.toBlob((b) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.readAsDataURL(b!); }, "image/png")); }); writeFileSync(f, Buffer.from(u.split(",")[1], "base64")); };
   const shot = (t: number, v: [number[], number[], number, number]) => page.evaluate(([t, a, b, f]: any) => window.__men.shot(t, a, b, f), [t, v[0], v[1], v[2]]);
   const pre = arg("eval"); if (pre) console.log("eval", JSON.stringify(await page.evaluate(pre)));

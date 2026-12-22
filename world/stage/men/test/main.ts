@@ -1,5 +1,6 @@
 // Neutral scene: grey floor and wall, one hard key light, soft fill. ?who=new|old, driven by tools/men_shot.ts.
 import * as THREE from "three/webgpu";
+addEventListener("unhandledrejection", () => ((window as any).__menError = true));
 import { castOf } from "../cast";
 import { CLIPS, type ClipName } from "../clipdata";
 import { lodAt } from "../crowd";
@@ -17,7 +18,7 @@ const key = new THREE.DirectionalLight(new THREE.Color(1, .95, .87), Number(q.ge
 const std = (c: number, r = .9, m = 0) => new THREE.MeshStandardNodeMaterial({ color: c, roughness: r, metalness: m }); const add = (g: THREE.BufferGeometry, mt: THREE.Material, p: number[], ry = 0, rx = 0, rz = 0, to: THREE.Object3D = scene) => { const m = new THREE.Mesh(g, mt); m.position.set(p[0], p[1], p[2]); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
 add(new THREE.PlaneGeometry(60, 60), std(0x6d675f), [0, 0, 0], 0, -Math.PI / 2);
 // ?row=<list of number:clip:heading, or names outfit/head/clip>; one man per entry, 1.15 m apart. ?lod=n forces a level.
-const crowd = await loadCrowd((p) => new URL(`../../../../assets/${p}`, import.meta.url).href, 1), w = wardrobeOf(crowd), outs = crowd.parts.map((p, i) => [p, i] as const).filter(([p]) => p.kind === "outfit"), heads = crowd.parts.map((p, i) => [p, i] as const).filter(([p]) => p.kind === "head"); scene.add(crowd.group);
+const crowd = await loadCrowd((p) => `/@fs${q.get("root")}/assets/${p}`, 1), w = wardrobeOf(crowd), outs = crowd.parts.map((p, i) => [p, i] as const).filter(([p]) => p.kind === "outfit"), heads = crowd.parts.map((p, i) => [p, i] as const).filter(([p]) => p.kind === "head"); scene.add(crowd.group);
 crowd.group.children[1].layers.set(0); (crowd.group.children[1] as any).material.colorWrite = false; (crowd.group.children[1] as any).material.depthWrite = false;
 const api: any = { ready: false, THREE, scene, renderer, key, crowd };
 interface One { n: number; o: number; h: number; clip: ClipName; heading: number; x: number; z: number; slot: number; tints: any; scale: number }

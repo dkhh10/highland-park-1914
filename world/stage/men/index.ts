@@ -10,15 +10,15 @@ import { Crowd, lodAt, type Placed, type Play } from "./crowd";
 import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { loadCrowdTextures } from "./textures";
-import { clipOf, MAX_RATE, numberOf, phaseOf } from "./timing";
+import { clipOf, numberOf, phaseOf, walk, type Gait } from "./timing";
 
-interface Man { n: number; cast: Cast; at: Placed; play: Play; from: Play | null; mix: number; x: number; z: number; slot: number; frame: number }
+interface Man { n: number; cast: Cast; at: Placed; play: Play; from: Play | null; mix: number; gait: Gait; slot: number; frame: number }
 /** Men's height the frustum test and the shadow test use. */
 const TALL = 1.95, WIDE = 1.1;
 /** Inner face of the window wall, and the height below which light can come through it. */
 const WALL = HALL.maxX, WINDOW_TOP = JOHN_R.clearHeight * FT;
 /** What lies in the hands of a man in this clip; parts that are carried belong to the cars module. */
-export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "rag">> = { line_wrench: "wrench", frame_low: "wrench", line_low: "wrench", bend_low: "wrench", kneel: "wrench", stand_wipe: "rag" };
+export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "rag" | "hammer" | "brace">> = { line_wrench: "wrench", frame_low: "wrench", line_low: "wrench", bend_low: "wrench", kneel: "wrench", line_hammer: "hammer", line_tap: "hammer", frame_tap: "hammer", line_brace: "brace", stand_wipe: "rag" };
 /** A change of clip takes this long (s of wall time). */
 const FADE = 0.35;
 /** Beyond this distance shadows of men are not drawn; nearer than NEAR they come from the finer mesh. */
@@ -48,17 +48,17 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
     },
     setYear() { men.clear(); },
     update(f: StageFrame) {
-      drawn = casters = 0; if (!f.paused) wall += f.dt; const cam = ctx.camera, e = cam.position, rate = f.paused ? 0 : f.dt * Math.min(f.speed, MAX_RATE);
+      drawn = casters = 0; if (!f.paused) wall += f.dt; const cam = ctx.camera, e = cam.position, dt = f.paused ? 0 : f.dt;
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       for (const p of f.men) {
         let m = men.get(p.id);
-        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale }, play: { clip: "", phase: 0 }, from: null, mix: 0, x: p.x, z: p.z, slot: -1, frame: -9 })); }
-        const part = crowd.parts[outfits[m.cast.outfit]], name = clipOf(p, f.year, f.t), clip = have(part.body, name), made = CLIPS[name].speed, walks = made > 0, gone = Math.hypot(p.x - m.x, p.z - m.z);
-        if (m.play.clip !== clip) { if (m.play.clip && m.frame === now - 1) { m.from = { ...m.play }; m.mix = 1; } m.play = { clip, phase: 0.61 * m.n % 1 }; }
+        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale }, play: { clip: "", phase: 0 }, from: null, mix: 0, gait: { clip: "", phase: 0, x: p.x, z: p.z }, slot: -1, frame: -9 })); }
+        const part = crowd.parts[outfits[m.cast.outfit]], name = clipOf(p, f.year, f.t, f.speed), clip = have(part.body, name);
+        if (m.play.clip !== clip) { if (m.play.clip && m.frame === now - 1) { m.from = { ...m.play }; m.mix = 1; } m.play = { clip, phase: 0 }; }
         // feet are locked to the way really gone, hands to the clock
-        if (walks) m.play.phase += Math.min(gone, 2.2 * Math.max(rate, 1e-3)) / (made * CLIPS[name].seconds * m.at.scale); else m.play.phase = phaseOf(p, f.year, f.t, f.speed);
+        walk(m.gait, p, name, dt, f.speed); m.play.phase = CLIPS[name].speed > 0 ? m.gait.phase : phaseOf(p, f.year, f.t, f.speed);
         if (m.from) { m.mix -= f.dt / FADE; if (m.mix <= 0) m.from = null; }
-        m.x = p.x; m.z = p.z; const a = m.at; a.x = p.x; a.y = p.y; a.z = p.z; a.heading = p.heading;
+        const a = m.at; a.x = p.x; a.y = p.y; a.z = p.z; a.heading = p.heading;
         ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15;
         const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), seen = fr.intersectsSphere(ball), cast = d < SHADOW && lit(p);
         if ((!seen && !cast) || crowd.full) continue;

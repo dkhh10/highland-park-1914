@@ -35,7 +35,9 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
     super(); this.side = THREE.DoubleSide; (this as any).shadowSide = THREE.DoubleSide;
     const basis = storage(b.basis, "uint", b.basis.count).toReadOnly() as N, pal = storage(b.pal, "vec4", b.pal.count).toReadOnly() as N, tab = storage(b.table, "vec4", b.table.count).toReadOnly() as N;
     const aPos = attribute("aPos", "vec4") as N, aNrm = attribute("aNrm", "vec4") as N, aUv = attribute("aUv", "vec2") as N, aUv2 = attribute("aUv2", "vec2") as N, aWi = attribute("aWi", "uvec4") as N, aWw = attribute("aWw", "vec4") as N, aMat = attribute("aMat", "uvec4") as N, inst = attribute("inst", "uvec4") as N;
-    const vN = varying(vec3(0), "vManN") as N, vAo = varying(float(0), "vManAo") as N, vId = varying(float(0), "vManMat") as N, vA = varying(vec4(0), "vManA") as N, vB = varying(vec4(0), "vManB") as N, vUv = varying(vec4(0), "vManUv") as N, vL = varying(vec4(0), "vManL") as N;
+    // On a tile GPU everything that travels from vertex to pixel is stored for every triangle: only uv, normal, occlusion and one
+    // flat number (man, part, material) travel; what is constant over a man or a material is read again in the pixel.
+    const vNa = varying(vec4(0), "vManN") as N, vUv = varying(vec4(0), "vManUv") as N, vKey = (varying(uint(0), "vManKey") as N).setInterpolation("flat", "either");
     const wC = b.bones * 3, wP = wC + KC / 4 + KF / 4;
     this.positionNode = Fn(() => {
       const base = inst.x.mul(uint(b.stride)).toVar(), old = inst.y.mul(uint(b.stride)).toVar(), row = inst.z.mul(uint(TABLE.stride)).toVar(), T0 = tab.element(row).toVar(), T3 = tab.element(row.add(3)).toVar();
@@ -59,19 +61,20 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
       const M = rows(base), h = vec4(p, 1), at = pal.element(base.add(wP)).xyz;
       const nw = vec3(M[0].xyz.dot(n), M[1].xyz.dot(n), M[2].xyz.dot(n)).normalize(); (normalLocal as N).assign(nw);
       if (!shadow) {
-        const id = int(aMat.x).toVar(), L = tab.element(row.add(TABLE.look).add(uint(id))).toVar(), U1 = tab.element(row.add(1)).toVar(), U2 = tab.element(row.add(2)).toVar();
-        const tint = pal.element(base.add(wP + 2).add(id.equal(3).select(uint(0), id.equal(4).select(uint(1), id.equal(1).select(uint(3), uint(2)))))).toVar(), tinted = id.greaterThan(0).and(id.notEqual(2)).and(id.lessThan(9)).and(id.notEqual(6));
-        vN.assign(nw); vAo.assign(ao.clamp()); vId.assign(float(id)); vA.assign(vec4(L.rgb.mul(tinted.select(tint.rgb, vec3(1))), L.w)); vB.assign(tab.element(row.add(TABLE.look + MATS.length).add(uint(id))));
-        vL.assign(vec4(T3.z, T3.w, tab.element(row.add(TABLE.look + MATS.indexOf("hair"))).x, tinted.select(tint.w, float(1))));
-        vUv.assign(vec4(aUv.mul(U1.zw).add(U1.xy), aUv2.mul(U2.zw).add(U2.xy)));
+        const U1 = tab.element(row.add(1)).toVar(), U2 = tab.element(row.add(2)).toVar();
+        vNa.assign(vec4(nw, ao.clamp())); vUv.assign(vec4(aUv.mul(U1.zw).add(U1.xy), aUv2.mul(U2.zw).add(U2.xy)));
+        vKey.assign(aMat.x.bitOr(inst.z.shiftLeft(uint(5))).bitOr(inst.x.shiftLeft(uint(16))));
         const P = rows(old), h0 = vec4(q, 1), at0 = pal.element(old.add(wP)).xyz; (positionPrevious as N).assign(vec3(P[0].dot(h0), P[1].dot(h0), P[2].dot(h0)).add(at0));
       }
       return vec3(M[0].dot(h), M[1].dot(h), M[2].dot(h)).add(at);
     })();
     if (shadow) { this.colorNode = vec4(0, 0, 0, 1); this.wrapN = vec3(0); this.fuzzN = vec3(0); return; }
     // ---- surface
-    const is = (n: string) => vId.sub(MATS.indexOf(n)).abs().lessThan(.5);
-    const uv = vUv.xy, uv2 = vUv.zw, skin = vId.lessThan(1.5), head = is("head"), eye = is("eye"), hair = is("hair").or(is("brow")), cloth = vB.z.greaterThan(-.5), sewn = uv2.x.greaterThan(-.5);
+    const id = int(vKey.bitAnd(uint(31))).toVar(), row = vKey.shiftRight(uint(5)).bitAnd(uint(2047)).mul(uint(TABLE.stride)).toVar(), man = vKey.shiftRight(uint(16)).mul(uint(b.stride)).toVar(), is = (n: string) => id.equal(MATS.indexOf(n));
+    const T3 = tab.element(row.add(3)).toVar(), look = tab.element(row.add(TABLE.look).add(uint(id))).toVar(), vB = tab.element(row.add(TABLE.look + MATS.length).add(uint(id))).toVar();
+    const tint = pal.element(man.add(wP + 2).add(id.equal(3).select(uint(0), id.equal(4).select(uint(1), id.equal(1).select(uint(3), uint(2)))))).toVar(), tinted = id.greaterThan(0).and(id.notEqual(2)).and(id.lessThan(9)).and(id.notEqual(6));
+    const vA = vec4(look.rgb.mul(tinted.select(tint.rgb, vec3(1))), look.w).toVar(), vL = vec4(T3.z, T3.w, tab.element(row.add(TABLE.look + MATS.indexOf("hair"))).x, tinted.select(tint.w, float(1))).toVar(), vAo = vNa.w;
+    const uv = vUv.xy, uv2 = vUv.zw, skin = id.lessThan(2), head = is("head"), eye = is("eye"), hair = is("hair").or(is("brow")), cloth = vB.z.greaterThan(-.5), sewn = uv2.x.greaterThan(-.5);
     const lay = (v: N) => int(v.add(.5));
     const cH = (texture(t.head, uv) as N).depth(lay(vL.y)), nH = (texture(t.headN, uv) as N).depth(lay(vL.y)), cA = (texture(t.arm, uv) as N).depth(lay(vL.y)), nA = (texture(t.armN, uv) as N).depth(lay(vL.y));
     const m1 = (texture(t.mac, uv2) as N).depth(lay(vL.x)), m2 = (texture(t.mac2, uv2) as N).depth(lay(vL.x)), fab = (texture(t.fabrics, uv.div(vB.z.fract().max(.02))) as N).depth(int(vB.z.max(0)));
@@ -94,7 +97,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
     const near = smoothstep(9, 2, dist);
     // detail normal in a frame made from screen derivatives of position and uv
     const nrm = Fn(() => {
-      const N0 = vN.normalize().toVar(); N0.assign(hair.select(N0, frontFacing.select(N0, N0.negate())));
+      const N0 = vNa.xyz.normalize().toVar(); N0.assign(hair.select(N0, frontFacing.select(N0, N0.negate())));
       const det = (coord: N, s: N) => { const dp1 = dFdx(positionWorld) as N, dp2 = dFdy(positionWorld) as N, d1 = dFdx(coord) as N, d2 = dFdy(coord) as N; const a = dp2.cross(N0), b2 = N0.cross(dp1); const T = a.mul(d1.x).add(b2.mul(d2.x)), B = a.mul(d1.y).add(b2.mul(d2.y)); const inv = max(T.dot(T), B.dot(B)).max(1e-20).inverseSqrt(); return T.mul(inv).mul(s.x).add(B.mul(inv).mul(s.y)); };
       const sHead = nH.xy.mul(2).sub(1), sArm = nA.xy.mul(2).sub(1), sFab = fab.xy.mul(2).sub(1).mul(vB.w).mul(near), sMac = m1.xy.mul(2).sub(1).mul(1.6);
       const dU = det(uv, skin.select(mix(sArm, sHead, head.select(1, 0)).mul(head.select(1.0, .85)), cloth.select(sFab, vec2(0)))), dM = det(uv2, cloth.and(sewn).select(sMac, vec2(0)));
