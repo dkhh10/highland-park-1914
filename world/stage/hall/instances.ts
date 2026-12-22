@@ -5,13 +5,14 @@ import * as THREE from "three/webgpu";
 import { DrawPool, type PoolAttribute, type PoolLayer } from "../core/pool";
 import { HALL_ROWS } from "./materials";
 
-export interface PartMeta { cls: "masonry" | "floor" | "object" | "glass" | "glow" | "decal"; dist: number[]; shadow?: boolean; spin?: number; run?: number }
+export interface PartMeta { cls: "masonry" | "floor" | "object" | "glass" | "glow" | "decal" | "ext"; dist: number[]; shadow?: boolean }
 interface Part { meta: PartMeta; name: string; casts: boolean; over: boolean; order: number; first: number; lods: number; tris: number[]; n: number; pos: Float32Array; rows: Float32Array[]; r: number; layer: PoolLayer; shade: PoolLayer | null; out: Float32Array[]; dark: Float32Array[] }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), PV = new THREE.Matrix4();
 const STRIDE = HALL_ROWS.length * 4;
 /** Seen from above the soffit the hall opens like a model: the slab and what hangs from it are not drawn (they still throw their shadows). */
-const OVERHEAD = /^(ceiling|backing|pipe|conduit|shaft_bar|shaft\d|hanger|pulley|belt_|motor|lamp)/, SOFFIT = 3.7;
+const OVERHEAD = /^(ceiling|backing|pipe|conduit|lamp)/;
+export const SOFFIT = 3.7;
 const ATTRIBUTES: PoolAttribute[] = ["position", "normal", "uv", "uv1", "color", "_mask"];
 
 export class PartField {
@@ -34,7 +35,7 @@ export class PartField {
     this.group.add(this.pool.group);
     const layers = new Map<string, PoolLayer>();
     // near and solid things first, floor and soffit last: instances carry no depth order of their own
-    const orderOf = (t: { name: string; meta: PartMeta }) => t.meta.cls === "decal" ? 5 : t.meta.cls === "glass" ? 10 : t.name.startsWith("column") ? -4 : t.meta.cls === "floor" || t.name === "ceiling" ? 1 : t.meta.cls === "masonry" ? -2 : -3;
+    const orderOf = (t: { name: string; meta: PartMeta }) => t.meta.cls === "decal" ? 5 : t.meta.cls === "glass" ? 10 : t.meta.cls === "ext" ? 2 /* after the walls, which hide most of it */ : t.name.startsWith("column") ? -4 : t.meta.cls === "floor" || t.name === "ceiling" ? 1 : t.meta.cls === "masonry" ? -2 : -3;
     const layer = (material: THREE.Material, order: number, shadow: boolean, receive: boolean): PoolLayer => {
       const k = `${material.uuid}/${order}/${shadow}`;
       let l = layers.get(k);
@@ -43,10 +44,10 @@ export class PartField {
     };
     for (const { name, meta, nodes, rows, material, rects, px } of this.todo) {
       const n = rows.length, order = orderOf({ name, meta });
-      const casts = meta.cls !== "glass" && meta.cls !== "glow" && meta.cls !== "floor" && meta.cls !== "decal" && meta.shadow !== false;
+      const casts = meta.cls !== "glass" && meta.cls !== "glow" && meta.cls !== "floor" && meta.cls !== "decal" && meta.cls !== "ext" && meta.shadow !== false;
       const p: Part = {
         meta, name, casts, over: OVERHEAD.test(name), order, first: 0, lods: nodes.length, tris: nodes.map((q) => (q.geometry.index?.count ?? 0) / 3), n, pos: new Float32Array(n * 3), rows: nodes.map(() => new Float32Array(n * STRIDE)), r: 0,
-        layer: layer(material, order, false, meta.cls !== "glass"), shade: casts ? layer(material, 0, true, false) : null, out: nodes.map(() => new Float32Array(n * STRIDE)), dark: casts ? nodes.map(() => new Float32Array(n * STRIDE)) : [],
+        layer: layer(material, order, false, meta.cls !== "glass" && meta.cls !== "ext"), shade: casts ? layer(material, 0, true, false) : null, out: nodes.map(() => new Float32Array(n * STRIDE)), dark: casts ? nodes.map(() => new Float32Array(n * STRIDE)) : [],
       };
       rows.forEach((r, i) => {
         V.set(r[0], r[2], -r[1]); Q.setFromAxisAngle(UP, (r[3] * Math.PI) / 180); S.set(r[4], r[5], r[4]);

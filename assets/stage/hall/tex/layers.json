@@ -3,48 +3,48 @@
  "px": 1024,
  "layers": [
   {
-   "id": "limewash",
-   "scan": "white_rough_plaster",
-   "size": 1.6,
-   "alpha": "paint",
+   "id": "smooth",
+   "scan": "painted_plaster_wall",
+   "size": 2.0,
+   "alpha": "height",
    "mean": [
-    0.58,
-    0.5796,
-    0.5473
+    0.4074,
+    0.3661,
+    0.3507
    ],
-   "meanY": 0.5773,
-   "rough": 0.52,
-   "source": "https://polyhaven.com/a/white_rough_plaster",
+   "meanY": 0.3738,
+   "rough": 0.919,
+   "source": "https://polyhaven.com/a/painted_plaster_wall",
    "licence": "CC0-1.0"
   },
   {
    "id": "board",
-   "scan": "concrete_layers_02",
-   "size": 2.0,
+   "scan": "wood_textured_concrete",
+   "size": 1.8,
    "alpha": "height",
    "mean": [
-    0.2074,
-    0.1966,
-    0.1769
+    0.2519,
+    0.2039,
+    0.1459
    ],
-   "meanY": 0.1974,
-   "rough": 0.822,
-   "source": "https://polyhaven.com/a/concrete_layers_02",
+   "meanY": 0.2099,
+   "rough": 0.857,
+   "source": "https://polyhaven.com/a/wood_textured_concrete",
    "licence": "CC0-1.0"
   },
   {
-   "id": "cast",
-   "scan": "concrete_wall_007",
-   "size": 2.16,
+   "id": "brick",
+   "scan": "red_brick_03",
+   "size": 1.0,
    "alpha": "height",
    "mean": [
-    0.2582,
-    0.2255,
-    0.1569
+    0.1549,
+    0.0998,
+    0.0832
    ],
-   "meanY": 0.2275,
-   "rough": 0.774,
-   "source": "https://polyhaven.com/a/concrete_wall_007",
+   "meanY": 0.1103,
+   "rough": 0.532,
+   "source": "https://polyhaven.com/a/red_brick_03",
    "licence": "CC0-1.0"
   },
   {
@@ -78,82 +78,37 @@
    "licence": "CC0-1.0"
   },
   {
-   "id": "floor_oil",
-   "scan": "damaged_concrete_floor",
-   "size": 4.5,
+   "id": "floor_smooth",
+   "scan": "concrete_floor_worn_001",
+   "size": 3.0,
    "alpha": "height",
    "mean": [
-    0.0667,
-    0.0454,
-    0.028
+    0.1584,
+    0.1614,
+    0.1516
    ],
-   "meanY": 0.0486,
-   "rough": 0.942,
-   "source": "https://polyhaven.com/a/damaged_concrete_floor",
+   "meanY": 0.1601,
+   "rough": 0.541,
+   "source": "https://polyhaven.com/a/concrete_floor_worn_001",
    "licence": "CC0-1.0"
   },
   {
-   "id": "floor_crack",
-   "scan": "cracked_concrete_02",
-   "size": 2.23,
-   "alpha": "height",
-   "mean": [
-    0.1186,
-    0.093,
-    0.0686
-   ],
-   "meanY": 0.0967,
-   "rough": 0.947,
-   "source": "https://polyhaven.com/a/cracked_concrete_02",
-   "licence": "CC0-1.0"
-  },
-  {
-   "id": "brick_in",
-   "scan": "whitewashed_brick",
+   "id": "paving",
+   "scan": "brick_pavement_04",
    "size": 2.0,
    "alpha": "height",
    "mean": [
-    0.3846,
-    0.3261,
-    0.2698
-   ],
-   "meanY": 0.3345,
-   "rough": 0.929,
-   "source": "https://polyhaven.com/a/whitewashed_brick",
-   "licence": "CC0-1.0"
-  },
-  {
-   "id": "brick_out",
-   "scan": "red_brick_03",
-   "size": 1.0,
-   "alpha": "height",
-   "mean": [
-    0.1549,
-    0.0998,
-    0.0832
-   ],
-   "meanY": 0.1103,
-   "rough": 0.532,
-   "source": "https://polyhaven.com/a/red_brick_03",
-   "licence": "CC0-1.0"
-  },
-  {
-   "id": "steel_paint",
-   "scan": "green_metal_rust",
-   "size": 1.0,
-   "alpha": "height",
-   "mean": [
-    0.0499,
-    0.0742,
+    0.0659,
+    0.0443,
     0.0343
    ],
-   "meanY": 0.0662,
-   "rough": 0.504,
-   "source": "https://polyhaven.com/a/green_metal_rust",
+   "meanY": 0.0482,
+   "rough": 0.951,
+   "source": "https://polyhaven.com/a/brick_pavement_04",
    "licence": "CC0-1.0"
   },
   {
-   "id": "rust",
+   "id": "iron",
    "scan": "rusty_metal_04",
    "size": 2.0,
    "alpha": "height",
@@ -184,62 +139,92 @@
   },
   {
    "id": "timber",
-   "scan": "rough_wood",
+   "scan": "plywood",
    "size": 0.5,
    "alpha": "height",
    "mean": [
-    0.1528,
-    0.1285,
-    0.1007
+    0.2644,
+    0.1522,
+    0.0679
    ],
-   "meanY": 0.1317,
-   "rough": 0.51,
-   "source": "https://polyhaven.com/a/rough_wood",
+   "meanY": 0.1699,
+   "rough": 0.748,
+   "source": "https://polyhaven.com/a/plywood",
    "licence": "CC0-1.0"
   },
   {
-   "id": "leather",
-   "scan": "brown_leather",
-   "size": 0.4,
+   "id": "wool",
+   "scan": "poly_wool_herringbone",
+   "size": 0.27,
    "alpha": "height",
    "mean": [
-    0.0834,
-    0.0274,
-    0.0056
+    0.212,
+    0.1983,
+    0.182
    ],
-   "meanY": 0.0377,
-   "rough": 0.662,
-   "source": "https://polyhaven.com/a/brown_leather",
+   "meanY": 0.2,
+   "rough": 0.628,
+   "source": "https://polyhaven.com/a/poly_wool_herringbone",
    "licence": "CC0-1.0"
   },
   {
-   "id": "cloth",
-   "scan": "hessian_230",
-   "size": 0.268,
+   "id": "linen",
+   "scan": "rough_linen",
+   "size": 0.27,
    "alpha": "height",
    "mean": [
-    0.2808,
-    0.1986,
-    0.1064
+    0.36,
+    0.36,
+    0.36
    ],
-   "meanY": 0.2094,
-   "rough": 0.584,
-   "source": "https://polyhaven.com/a/hessian_230",
+   "meanY": 0.36,
+   "rough": 0.659,
+   "source": "https://polyhaven.com/a/rough_linen",
    "licence": "CC0-1.0"
   },
   {
-   "id": "smooth",
-   "scan": "painted_plaster_wall",
-   "size": 2.0,
-   "alpha": "height",
+   "id": "props0",
+   "scan": "wine_barrel_01, wooden_bucket_01, wooden_stool_01, wooden_ladder",
+   "size": 1.0,
+   "alpha": "metal",
    "mean": [
-    0.4074,
-    0.3661,
-    0.3507
+    0.2,
+    0.2,
+    0.2
    ],
-   "meanY": 0.3738,
-   "rough": 0.919,
-   "source": "https://polyhaven.com/a/painted_plaster_wall",
+   "meanY": 0.2,
+   "rough": 0.6,
+   "source": "https://polyhaven.com/a/wine_barrel_01; https://polyhaven.com/a/wooden_bucket_01; https://polyhaven.com/a/wooden_stool_01; https://polyhaven.com/a/wooden_ladder",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "props1",
+   "scan": "bench_vice_01, wooden_broom, rusted_spade_01, pipe_wrench",
+   "size": 1.0,
+   "alpha": "metal",
+   "mean": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "meanY": 0.2,
+   "rough": 0.6,
+   "source": "https://polyhaven.com/a/bench_vice_01; https://polyhaven.com/a/wooden_broom; https://polyhaven.com/a/rusted_spade_01; https://polyhaven.com/a/pipe_wrench",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "props2",
+   "scan": "WoodenTable_01, metal_jug, cross_pein_hammer, Lantern_01",
+   "size": 1.0,
+   "alpha": "metal",
+   "mean": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "meanY": 0.2,
+   "rough": 0.6,
+   "source": "https://polyhaven.com/a/WoodenTable_01; https://polyhaven.com/a/metal_jug; https://polyhaven.com/a/cross_pein_hammer; https://polyhaven.com/a/Lantern_01",
    "licence": "CC0-1.0"
   }
  ]

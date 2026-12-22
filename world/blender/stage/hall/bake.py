@@ -47,7 +47,8 @@ def place(name, rows, level, lm):
         P.append(np.c_[p[:, 0] * c - p[:, 1] * s + r[0], p[:, 0] * s + p[:, 1] * c + r[1], p[:, 2] + r[2]]); F.append(t + k); k += len(p)
         if lm:
             x, y, w, h = LM["rects"][r[6]]; UV.append(np.c_[(x + v[:, 8] * w) / PX, (y + v[:, 9] * h) / PX])
-            col = np.tile(np.array(PAINT), (len(v), 1)); bare = mask[:, 3] < .5; col[bare] = BARE; col[bare & (layer == LID["brick_out"])] = BRICK
+            col = np.tile(np.array(PAINT), (len(v), 1)); bare = mask[:, 3] < .5; col[bare] = BARE; col[bare & (layer == LID["brick"])] = BRICK
+            if name == "ceiling": col *= .92  # greyed by soot (materials.ts)
             if KIT[name]["cls"] == "floor": col[:] = FLOOR
             C.append(col); A.append(mask[:, 2] * 4)
     return [np.concatenate(x) if x else None for x in (P, UV, C, A, F)]
