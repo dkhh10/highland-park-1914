@@ -91,7 +91,7 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   sw = sw.mul(door.mul(smoothstep(0.3, 0.7, w2.r)).mul(-0.42).add(1)); c = mix(c, sw, walk); nx = mix(nx, sN.xy.mul(2).sub(1).mul(0.7), walk);
   c = mix(c, vec3(0.27, 0.255, 0.23).mul(mix(0.7, 1.15, w2.g)), kerb);
   // yard: cinders and trodden earth
-  const e1 = A(4, p, 1.7), en = Nn(3, p.yx, 0.6); c = mix(c, mix(vec3(lum(e1.rgb)), e1.rgb, 0.35).mul(mix(vec3(0.42, 0.40, 0.38), vec3(0.78, 0.72, 0.64), smoothstep(0.4, 0.66, w1.r))).mul(mix(0.8, 1.15, w2.b)), yard); nx = mix(nx, en.xy.mul(2).sub(1).mul(1.3), yard);
+  const far = smoothstep(0.03, 0.20, fw), e1 = mix(A(4, p, 1.7), A(4, p.yx.mul(0.83), 1.7).level(6), far.mul(0.85).add(0.15)), en = Nn(3, p.yx, 0.6); c = mix(c, mix(vec3(lum(e1.rgb)), e1.rgb, 0.35).mul(mix(vec3(0.42, 0.40, 0.38), vec3(0.78, 0.72, 0.64), smoothstep(0.40, 0.62, w1.r.mul(mix(float(0.55), float(0.12), far)).add(texture(noise, p.yx.mul(vec2(1, -1)).add(p.mul(0.4)).div(67)).r.mul(mix(float(0.45), float(0.88), far)))))).mul(mix(0.8, 1.15, w2.b)), yard); nx = mix(nx, en.xy.mul(2).sub(1).mul(1.3), yard);
   // drips, droppings, straw; dirt washed into the gutters; a few damp hollows
   const st = texture(stain, p.div(4.6)), gut = max(smoothstep(3.0, 0.2, abs(X.sub(879.2))), smoothstep(1.6, 0.1, abs(X.sub(830.4))).mul(0.6)).mul(road);
   c = c.mul(st.r.mul(0.5).mul(max(door, road.mul(0.8))).oneMinus()); c = mix(c, vec3(0.20, 0.155, 0.085), smoothstep(0.80, 0.90, texture(noise, p.div(0.61)).b.mul(0.5).add(w1.b.mul(0.5))).mul(road).mul(0.55)); c = mix(c, vec3(0.085, 0.07, 0.052), gut.mul(w2.r.mul(0.6).add(0.35)));
@@ -146,6 +146,8 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
     both.add([x + 12, x + 14.5], [Y + w * 0.6, Y + w * 0.6 + 2.5], [h, h + 15], [0.13, 0.075, 0.06]); if (rnd() < 0.5) both.add([1938, 1939], [Y - 6, Y - 5], [0, 34], [0.08, 0.07, 0.06]); Y += w + 5 + rnd() * 26;
   }
   for (const [X, Y, r, h] of [[1500, 790, 5, 95], [1640, 742, 6, 120], [1720, 560, 4, 70]]) for (let k = 0; k < 4; k++) both.add([X - r + k * 0.5, X + r - k * 0.5], [Y - r + k * 0.5, Y + r - k * 0.5], [(h * k) / 4, (h * (k + 1)) / 4], [0.15, 0.09, 0.07]);
+  // round the hall there is only a dark table: the machine shop to the west and the plant beyond are not built, and a view from above should not show sky there
+  for (const [X, Y] of [[[-1700, l.x[0] / FT - 1.5], [-900, 1900]], [[l.x[0] / FT - 1.5, 818], [-900, l.y[0] / FT - 1.5]], [[l.x[0] / FT - 1.5, 818], [l.y[1] / FT + 1.5, 1900]]] as [[number, number], [number, number]][]) both.add(X, Y, [-1, -0.4], [0.055, 0.052, 0.048]);
   // wires between the poles, 118 ft apart
   const wp: number[] = [];
   for (const z of [31.9, 29.3]) for (const x of [-3.6, -1.8, 1.8, 3.6]) for (let Y = 89; Y < 700; Y += 118) for (let k = 0; k < 12; k++) for (const t of [k / 12, (k + 1) / 12]) wp.push((882 + x) * FT, (z - 8.8 * t * (1 - t)) * FT, -(Y + t * 118) * FT);

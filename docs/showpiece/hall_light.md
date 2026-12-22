@@ -50,6 +50,8 @@ set `material.userData.noHallLight = true` before their first render.
   `street.webp` (`street_shade.py`), so it needs no shadow map.
 - The reflected room light on the floor is grey, not coloured: the core's floor reflections take the hall's share away again as
   one grey number, and a coloured share would leave its hue behind (`hallGreyShine` in `ambient.ts`).
+- From above, with the roof open, the street, yard and sky are drawn at 0.28 of their light (`setHeight` in `exterior.ts`): the eye is adapted to the
+  room, and the paths of light must stay the brightest thing. This is a view of a model, not a physical one; at eye height the factor is 1.
 
 ## 4. Probe grid, for code that wants to sample it directly
 
