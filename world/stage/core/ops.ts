@@ -1,0 +1,82 @@
+// What the men of an operation visibly do: work point on the chassis, side, reach. The operations
+// and men per operation are sourced (S001 pp.142-150, sim scenario); the work point follows from
+// the named part, the side and posture are ESTIMATES (S001 states neither). facts_core.md section 3.
+
+import type { WorkReach } from "../contract";
+
+/** One man's work point: a = metres ahead of mid wheelbase, h = height above the floor plane of the tyres, side +1 left / -1 right / 0 alternate by line position. */
+export interface Anchor { a: number; h: number; side: 1 | -1 | 0; reach: WorkReach }
+const w = (a: number, side: 1 | -1 | 0, reach: WorkReach = "over_frame", h = 0.62): Anchor => ({ a, h, side, reach });
+
+/** Main line, State B, operation number to work points (one per man; more men repeat the list shifted). */
+export const LINE_OPS: Record<number, Anchor[]> = {
+  3: [w(-1.27, 1, "low", 0.45), w(-1.27, -1, "low", 0.45), w(1.27, 1, "low", 0.45)], // axles under the frame
+  4: [w(1.2, 1, "waist"), w(1.2, -1, "waist")], // front axle, lamp brackets, guards
+  5: [w(0.6, 1, "low", 0.45), w(0.6, -1, "low", 0.45)], // truss rods, rock shaft
+  6: [w(1.5, 0, "waist")], // front spring
+  7: [w(-0.9, 1), w(-0.9, -1)], // fender irons
+  8: [w(-0.35, 1, "waist", 0.8), w(-0.35, -1, "waist", 0.8)], // gasoline tank and feed pipe
+  9: [w(-1.1, 0, "low", 0.42)], // grease differential
+  10: [w(0.9, 1, "over_frame", 0.75), w(0.9, -1, "over_frame", 0.75)], // place motor
+  11: [w(0.7, 1), w(0.7, -1)], 12: [w(1.45, 0, "low", 0.45)], 13: [w(0.95, 0, "over_frame", 0.95)],
+  14: [w(1.4, 1), w(1.4, -1)], 15: [w(0.3, 0, "low", 0.42)], 16: [w(0.6, 1), w(0.6, -1)], 17: [w(-1.1, 0, "low", 0.42)],
+  18: [w(0.35, 1, "waist", 0.95), w(0.35, -1, "waist", 0.95)], // dash assembly
+  19: [w(-0.5, 0, "low", 0.4)], 20: [w(0.4, 0, "waist", 1.0)], 21: [w(0.1, 0, "low", 0.5)], 22: [w(0.2, 0, "waist", 1.05)],
+  23: [w(0.95, 0, "over_frame", 0.8)], 24: [w(0.6, 0)], 25: [w(1.2, 1, "low", 0.45), w(-1.1, -1, "low", 0.45)],
+  26: [w(0.5, 1, "waist", 0.95), w(0.5, -1, "waist", 0.95)], 27: [w(0.85, 0, "over_frame", 0.95)], 28: [w(1.45, 0, "waist", 0.7)],
+  29: [w(-0.1, 0, "low", 0.5)], 30: [w(0.7, 1, "low", 0.4), w(0.7, -1, "low", 0.4)],
+  31: [w(1.0, 1, "low", 0.4), w(0.4, 1, "low", 0.4), w(1.0, -1, "low", 0.4), w(0.4, -1, "low", 0.4)],
+  32: [w(0.9, 0, "over_frame", 0.8)],
+  33: [w(1.27, 1, "low", 0.4), w(1.27, -1, "low", 0.4)], // wheels
+  34: [w(0.7, 0)], 35: [w(0.9, 1, "over_frame", 0.8), w(-0.8, 1, "waist", 0.8), w(0.2, -1, "waist", 0.9)], // checkers
+  36: [w(1.2, 0, "low", 0.45)], 37: [w(0.7, 0, "over_frame", 0.8)],
+  38: [w(1.5, 0, "waist", 0.95)], 39: [w(1.4, 0, "waist", 1.0)], 40: [w(1.45, 0, "low", 0.55)],
+  41: [w(0.1, 0, "low", 0.4)], 42: [w(0.9, 0, "over_frame", 0.8)], 43: [w(0.3, 0, "waist", 0.9)],
+  44: [w(1.5, 1, "waist", 1.0), w(-0.6, -1, "low", 0.5)], 45: [w(-0.1, 0, "waist", 0.95)],
+};
+export const opNumber = (op: string | null | undefined): number => Number(/op(\d+)/.exec(op ?? "")?.[1] ?? 0);
+
+/** Side line (ops 1 and 2): men round a frame on the track, chassis-local [a, l]. */
+export const SIDE_SLOTS: Record<number, [number, number][]> = {
+  1: [[0.9, 0.78], [0.9, -0.78], [-0.6, 0.78]],
+  2: [[1.35, 0.78], [1.35, -0.78], [-1.35, 0.78], [-1.35, -0.78], [0.1, 0.78], [0.1, -0.78]],
+};
+
+/** A work place round a crosswise chassis of 1913, chassis-local. `at` = [a, l, h] the hands' work point. */
+export interface Place { a: number; l: number; at: [number, number, number]; reach: WorkReach }
+const pl = (a: number, l: number, at: [number, number, number], reach: WorkReach): Place => ({ a, l, at, reach });
+export const PLACES = {
+  S1: pl(0.42, 0.66, [0.6, 0.25, 0.68], "over_frame"), S2: pl(-0.42, 0.66, [-0.35, 0.27, 0.68], "over_frame"),
+  S3: pl(0.42, -0.66, [0.6, -0.25, 0.68], "over_frame"), S4: pl(-0.42, -0.66, [-0.35, -0.27, 0.55], "low"),
+  F: pl(2.1, 0, [1.6, 0, 0.7], "waist"), R: pl(-1.98, 0, [-1.35, 0, 0.45], "low"),
+  WFL: pl(1.27, 1.14, [1.27, 0.75, 0.38], "low"), WFR: pl(1.27, -1.14, [1.27, -0.75, 0.38], "low"),
+  WRL: pl(-1.27, 1.14, [-1.27, 0.75, 0.38], "low"), WRR: pl(-1.27, -1.14, [-1.27, -0.75, 0.38], "low"),
+} as const satisfies Record<string, Place>;
+export type PlaceId = keyof typeof PLACES;
+
+/**
+ * Work places of a 1913 gang through its step: rows = equal parts of the operation, columns = man.
+ * No place twice in a row, so two men never share one. Five steps in S001's order; places are estimates.
+ */
+export const GANG_PLACES: Record<number, PlaceId[][]> = {
+  1: [["WFL", "WRL", "WFR", "WRR", "R"]],
+  2: [["F", "WRL", "WRR", "WFL"], ["S1", "S2", "S4", "S3"]],
+  3: [["WFL", "WFR", "R"], ["WRL", "WRR", "F"]],
+  4: [
+    ["S1", "S3", "S2", "S4", "F"],
+    ["F", "S1", "S4", "S2", "WFR"],
+    ["S3", "WFL", "S2", "R", "S4"],
+    ["S2", "S1", "F", "S3", "S4"],
+    ["WFR", "S4", "S1", "S2", "S3"],
+    ["S1", "F", "S3", "S4", "WRL"],
+  ],
+  5: [["F", "S4", "S1"], ["S2", "F", "S3"]],
+};
+/** Where a gang waits beside a stand for its kit: chassis-local, turned to the aisle. */
+export const WAIT_PLACES: [number, number][] = [[0.42, 0.84], [2.08, -0.4], [-0.42, -0.84], [2.05, 0.4], [-0.42, 0.84], [0.42, -0.84]];
+
+/** Share of op04 after which a component has left the floor beside the stand (order S142 p.761, S143 p.443; shares are estimates). */
+export const KIT_USED_AT: Record<string, number> = { motor: 0.08, dash: 0.28, tank: 0.42, muffler: 0.58, radiator: 0.72, small_parts: 0.9 };
+
+/** Operations that put a part on the car; shown first when several run on one car (contract CarPose.work). */
+export const FITTING_OPS = new Set([1, 2, 3, 8, 10, 18, 19, 33, 38]);
