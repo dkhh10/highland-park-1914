@@ -1,0 +1,333 @@
+// The score played: a fixed set of Web Audio nodes, built once. Per blow only a buffer source and
+// its envelope are created. Runs the same on a live and on an offline context.
+//
+//   blow, near   source > envelope > slot (low-pass, gain, panner; two mirror images; send)
+//   blow, far    grain in the field worklet
+//   steady       loop > low-pass > gain > panner, and a send
+//   all sends    > the hall's impulse response > master limiter > out
+
+import type { Year } from "../contract";
+import { LINES, ROOM, db, direct, directCutoff, firstReflections, hallImpulse, heard, scattered } from "./acoustics";
+import type { Bank, Piece } from "./bank";
+import workletText from "./field.worklet.js?raw";
+import { KeptPlaces, LIMITS, RateCap, VoicePool } from "./limiter";
+import type { Ear, ScoreOut, Sound, Steady, SteadyKind } from "./score";
+import { LOOP_LEVEL, SHOTS, type LoopId, type ShotId } from "./sounds";
+
+/** Seconds between deciding and hearing a blow: room for one late frame. */
+const AHEAD = 0.05;
+/** Level at the ear (dB) that plays at -12 dBFS in the loudest 10 ms, and how much of the real dynamic range is kept (estimates). */
+const REF = 97, RANGE = 0.86;
+export interface Pose extends Ear { /** Unit vector of the look, horizontal part used. */ fx: number; fy: number; fz: number }
+export interface EngineStats { shots: Partial<Record<ShotId, number[]>>; hrtf: number; pan: number; field: number; drop: number; log?: { t: number; shot: string; x: number; z: number; level: number; place: string }[] }
+
+interface Slot { input: GainNode; low: BiquadFilterNode; dry: GainNode; pan: PannerNode; up: DelayNode; upGain: GainNode; side: DelayNode; sideGain: GainNode; sidePan: StereoPannerNode; send: GainNode; playing: { src: AudioBufferSourceNode; env: GainNode; until: number } | null }
+
+/** A gain and distance law shared by everything that sounds. */
+export function gains(level: number, r: number): { dry: number; wet: number; ear: number } {
+  const ear = heard(level, r), d = direct(r), s = scattered(r), a = 10 ** (((ear - REF) * RANGE - 12) / 20);
+  return { dry: a * Math.sqrt(d / (d + s)), wet: a * Math.sqrt(s / (d + s)) * 0.707, ear };
+}
+/** The way in from the street: through the wall of glass, or round through door D, whichever is louder. */
+export function fromOutside(x: number, z: number, ear: Ear): { x: number; z: number; r: number; loss: number; low: number } {
+  const D = ROOM.door, wall = Math.hypot(x - ear.x, z - ear.z), door = Math.hypot(x - D.x, z - D.z) + Math.hypot(D.x - ear.x, D.z - ear.z);
+  const a = { x: Math.min(x, ROOM.eastX + 1), z, r: Math.max(1.5, wall), loss: 17, low: 520 }, b = { x: D.x, z: D.z, r: door, loss: 5, low: 2600 };
+  return heard(-a.loss, a.r) > heard(-b.loss, b.r) ? a : b;
+}
+
+class Loop {
+  key: string | null = null;
+  free = 0;
+  readonly src: AudioBufferSourceNode[] = [];
+  readonly mixers: GainNode[] = [];
+  readonly low: BiquadFilterNode; readonly dry: GainNode; readonly wet: GainNode; readonly pan: PannerNode;
+  constructor(ctx: BaseAudioContext, bank: Bank, loops: LoopId[], out: AudioNode, room: AudioNode, hrtf = false) {
+    this.low = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 8000, Q: 0.5 });
+    this.dry = new GainNode(ctx, { gain: 0 }); this.wet = new GainNode(ctx, { gain: 0 });
+    this.pan = new PannerNode(ctx, { panningModel: hrtf ? "HRTF" : "equalpower", rolloffFactor: 0 });
+    loops.forEach((id, i) => {
+      const p = bank.loops[id], s = new AudioBufferSourceNode(ctx, { buffer: bank.buffer, loop: true, loopStart: p.at, loopEnd: p.at + p.len });
+      const g = new GainNode(ctx, { gain: i ? 0 : 1 });
+      s.connect(g).connect(this.low);
+      s.start(0, p.at + p.len * ((this.src.length * 0.37 + loops.length * 0.21 + id.length * 0.13) % 1));
+      this.src.push(s); this.mixers.push(g);
+    });
+    this.low.connect(this.dry).connect(this.pan).connect(out);
+    this.low.connect(this.wet).connect(room);
+  }
+  place(t: number, x: number, y: number, z: number): void {
+    this.pan.positionX.setTargetAtTime(x, t, 0.04); this.pan.positionY.setTargetAtTime(y, t, 0.04); this.pan.positionZ.setTargetAtTime(z, t, 0.04);
+  }
+  jump(t: number, x: number, y: number, z: number): void {
+    for (const [p, v] of [[this.pan.positionX, x], [this.pan.positionY, y], [this.pan.positionZ, z]] as const) { p.cancelScheduledValues(t); p.setValueAtTime(v, t); }
+  }
+  set(t: number, dry: number, wet: number, low: number, tau = 0.06): void {
+    this.dry.gain.setTargetAtTime(dry, t, tau); this.wet.gain.setTargetAtTime(wet, t, tau); this.low.frequency.setTargetAtTime(low, t, tau);
+  }
+}
+
+const KINDS: Record<Exclude<SteadyKind, "water">, { slots: LoopId[][]; rest: LoopId[]; hold: number }> = {
+  engine: { slots: [["idleA", "drive"], ["idleC", "drive"], ["idleB", "drive"]], rest: ["idleB", "idleA", "idleC"], hold: 5 },
+  truck: { slots: [["truckA"], ["truckB"], ["truckC"], ["truckA"], ["truckB"]], rest: ["truckC", "truckB"], hold: 5 },
+  murmur: { slots: [["murmurA"], ["murmurB"], ["murmurC"]], rest: ["murmurB", "murmurC"], hold: 6 },
+};
+
+export class Engine {
+  readonly stats: EngineStats = { shots: {}, hrtf: 0, pan: 0, field: 0, drop: 0 };
+  readonly out: GainNode;
+  readonly field: AudioWorkletNode;
+  private readonly world: GainNode; // everything that stands still when the plant's clock does
+  private readonly dry: GainNode; private readonly wet: GainNode; // the hands of the shown year
+  private readonly hall: ConvolverNode;
+  private readonly hrtf: Slot[] = []; private readonly pans: Slot[] = [];
+  private readonly pool = new VoicePool(LIMITS);
+  private readonly cap = new RateCap(260, 90);
+  private readonly last: Partial<Record<ShotId, number>> = {};
+  private readonly groups: Record<Exclude<SteadyKind, "water">, { slots: Loop[]; rest: Loop; kept: KeptPlaces<string> }>;
+  private readonly water: Loop; private readonly hum: Loop; private readonly shop: Loop; private readonly street: Loop;
+  private readonly begun = new Set<string>();
+  private seed = 41;
+  private tick = 0;
+  private quietUntil = 0;
+  private reopen = 0;
+  private pose: Pose = { x: 0, y: 1.6, z: 0, fx: 0, fy: 0, fz: -1 };
+
+  static async create(ctx: BaseAudioContext, bank: Bank, calm = false): Promise<Engine> {
+    const url = URL.createObjectURL(new Blob([workletText], { type: "text/javascript" }));
+    try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+    return new Engine(ctx, bank, calm);
+  }
+
+  private constructor(readonly ctx: BaseAudioContext, private readonly bank: Bank, private readonly calm: boolean) {
+    this.out = new GainNode(ctx, { gain: 1 });
+    this.world = new GainNode(ctx, { gain: 1 });
+    const cut = new BiquadFilterNode(ctx, { type: "highpass", frequency: 32, Q: 0.6 });
+    const master = new AudioWorkletNode(ctx, "hp-master", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: { ceiling: calm ? 0.5 : 0.82 } });
+    this.world.connect(cut).connect(master).connect(this.out).connect(ctx.destination);
+    const ir = hallImpulse(ctx.sampleRate), buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
+    buf.copyToChannel(ir[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ir[1] as Float32Array<ArrayBuffer>, 1);
+    const hall = this.hall = new ConvolverNode(ctx, { buffer: buf, disableNormalization: true });
+    hall.connect(this.world);
+    this.dry = new GainNode(ctx, { gain: 1 }); this.wet = new GainNode(ctx, { gain: 1, channelCount: 2, channelCountMode: "explicit" });
+    this.dry.connect(this.world); this.wet.connect(hall);
+    this.field = new AudioWorkletNode(ctx, "hp-field", { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
+    this.field.port.postMessage({ data: bank.head }, [bank.head.buffer]);
+    this.field.connect(this.world, 0); this.field.connect(hall, 1);
+    for (let i = 0; i < LIMITS.hrtf; i++) this.hrtf.push(this.slot("HRTF"));
+    for (let i = 0; i < LIMITS.pan; i++) this.pans.push(this.slot("equalpower"));
+    this.groups = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, {
+      slots: v.slots.map((l, i) => new Loop(ctx, bank, l, this.dry, this.wet, i === 0 && k !== "murmur")), rest: new Loop(ctx, bank, v.rest, this.dry, this.wet), kept: new KeptPlaces<string>(v.slots.length, v.hold),
+    }])) as typeof this.groups;
+    for (const g of Object.values(this.groups)) { const n = g.rest.mixers.length; g.rest.mixers.forEach((m, i) => { m.gain.value = 1 / Math.sqrt(n); g.rest.src[i].playbackRate.value = 0.86 + 0.13 * i; }); }
+    this.water = new Loop(ctx, bank, ["water"], this.dry, this.wet);
+    this.hum = new Loop(ctx, bank, ["hum"], this.world, hall);
+    this.shop = new Loop(ctx, bank, ["shop"], this.world, hall);
+    this.street = new Loop(ctx, bank, ["street"], this.world, hall);
+    this.hum.src[0].playbackRate.value = 0.3;
+    this.hum.jump(0, (LINES.x[0] + LINES.x[2]) / 2, 2.2, LINES.driveZ);
+  }
+
+  private slot(model: PanningModelType): Slot {
+    const c = this.ctx, input = new GainNode(c), low = new BiquadFilterNode(c, { type: "lowpass", Q: 0.5 }), dry = new GainNode(c), pan = new PannerNode(c, { panningModel: model, rolloffFactor: 0 });
+    const up = new DelayNode(c, { maxDelayTime: 0.05 }), upGain = new GainNode(c), side = new DelayNode(c, { maxDelayTime: 0.2 }), sideGain = new GainNode(c), sidePan = new StereoPannerNode(c), send = new GainNode(c);
+    input.connect(low);
+    low.connect(dry).connect(pan).connect(this.dry);
+    low.connect(up).connect(upGain).connect(pan);
+    low.connect(side).connect(sideGain).connect(sidePan).connect(this.dry);
+    input.connect(send).connect(this.wet);
+    return { input, low, dry, pan, up, upGain, side, sideGain, sidePan, send, playing: null };
+  }
+
+  private rnd(): number { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296; }
+  private piece(shot: ShotId): Piece {
+    const list = this.bank.shots[shot], n = list.length;
+    let k = Math.floor(this.rnd() * n);
+    if (k === this.last[shot]) k = (k + 1 + Math.floor(this.rnd() * (n - 1))) % n; // never the same recording twice running
+    this.last[shot] = k;
+    const s = (this.stats.shots[shot] ??= list.map(() => 0));
+    s[k]++;
+    return list[k];
+  }
+  /** -1 left to +1 right of the listener. */
+  private side(x: number, z: number): number {
+    const dx = x - this.pose.x, dz = z - this.pose.z, r = Math.hypot(dx, dz), h = Math.hypot(this.pose.fx, this.pose.fz) || 1;
+    return r < 0.3 ? 0 : (dz * this.pose.fx - dx * this.pose.fz) / (r * h);
+  }
+
+  listener(p: Pose): void {
+    this.pose = p;
+    const l = this.ctx.listener;
+    if (l.positionX) {
+      l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z;
+      l.forwardX.value = p.fx; l.forwardY.value = p.fy; l.forwardZ.value = p.fz;
+    } else {
+      l.setPosition(p.x, p.y, p.z);
+      l.setOrientation(p.fx, p.fy, p.fz, 0, 1, 0);
+    }
+  }
+
+  /** One frame of the score. `now` is the context's time. */
+  frame(s: ScoreOut, now = this.ctx.currentTime): void {
+    if (this.reopen && now >= this.reopen) {
+      this.field.port.postMessage({ clear: true, fade: 1, tau: 0.1 });
+      this.reopen = 0;
+    }
+    if (now >= this.quietUntil) this.blows(s.sounds, now);
+    if (this.tick++ % 3 === 0) this.steady(s, now);
+  }
+
+  private blows(list: Sound[], now: number): void {
+    const grains: number[] = [], p = this.pose;
+    // loudest first, so that a crowded frame gives the places to those who would be heard
+    const heardNow = list.map((s) => { const r = Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z); return { s, r, g: gains(this.calm ? Math.min(s.level, 92) : s.level, r) }; }).sort((a, b) => b.g.ear - a.g.ear);
+    for (const { s, r, g } of heardNow) {
+      const when = now + AHEAD + s.delay, e = this.bank.shots[s.shot] ? this.piece(s.shot) : null;
+      if (!e) continue;
+      const rate = 1 + (this.rnd() - 0.5) * 2 * SHOTS[s.shot].rate, len = e.len / rate, norm = 10 ** ((-12 - e.db) / 20);
+      const at = this.pool.place(g.ear, r, when, len + 0.03, s.soft);
+      if (at.place !== "field") this.stats[at.place]++;
+      if (this.stats.log && at.place !== "drop") this.stats.log.push({ t: when, shot: s.shot, x: s.x, z: s.z, level: g.ear, place: at.place });
+      if (at.place === "drop") continue;
+      if (at.place === "field") {
+        if (!this.cap.take(now)) { this.stats.drop++; continue; }
+        this.stats.field++;
+        const q = this.side(s.x, s.z), a = ((q + 1) * Math.PI) / 4, b = ((q * 0.6 + 1) * Math.PI) / 4;
+        grains.push(when, e.at, e.len, rate, g.dry * norm * Math.cos(a), g.dry * norm * Math.sin(a), g.wet * norm * Math.cos(b) * 1.41, g.wet * norm * Math.sin(b) * 1.41, directCutoff(r) * (s.soft ? 0.45 : 1), s.soft ? 0.018 : 0.0005);
+        continue;
+      }
+      this.voice(at.place === "hrtf" ? this.hrtf[at.slot] : this.pans[at.slot], e, s, r, rate, norm * g.dry, norm * g.wet, when, len);
+    }
+    if (grains.length) { const a = Float64Array.from(grains); this.field.port.postMessage({ grains: a }, [a.buffer]); }
+  }
+
+  private voice(v: Slot, e: Piece, s: Sound, r: number, rate: number, dry: number, wet: number, when: number, len: number): void {
+    const old = v.playing;
+    if (old && old.until > when) {
+      old.env.gain.setTargetAtTime(0, Math.max(this.ctx.currentTime, when - 0.02), 0.004);
+      old.src.stop(when);
+    }
+    const p = this.pose, [up, side] = firstReflections(s.x, s.y, s.z, p.x, p.y, p.z), set = (a: AudioParam, x: number) => a.setValueAtTime(x, when);
+    set(v.low.frequency, directCutoff(r)); set(v.dry.gain, dry); set(v.send.gain, wet);
+    set(v.pan.positionX, s.x); set(v.pan.positionY, s.y); set(v.pan.positionZ, s.z);
+    set(v.up.delayTime, Math.min(0.049, up.delay)); set(v.upGain.gain, dry * up.gain * 0.7);
+    set(v.side.delayTime, Math.min(0.19, side.delay)); set(v.sideGain.gain, dry * side.gain * 0.7); set(v.sidePan.pan, Math.max(-1, Math.min(1, this.side(side.x, side.z))));
+    const src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer, playbackRate: rate }), env = new GainNode(this.ctx);
+    src.connect(env).connect(v.input);
+    src.start(when, e.at, e.len);
+    src.onended = () => { env.disconnect(); if (v.playing?.src === src) v.playing = null; };
+    v.playing = { src, env, until: when + len };
+  }
+
+  // ------------------------------------------------------------------ steady sounds
+
+  private steady(s: ScoreOut, now: number): void {
+    const p = this.pose, by: Record<SteadyKind, Steady[]> = { truck: [], engine: [], murmur: [], water: [] };
+    for (const q of s.steady) by[q.kind].push(q);
+    const way = (q: Steady) => {
+      if (q.outside) { const w = fromOutside(q.x, q.z, p), g = gains(q.level - w.loss, w.r); return { x: w.x, y: 1.6, z: w.z, low: Math.min(w.low, directCutoff(w.r)), ...g }; }
+      const r = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+      return { x: q.x, y: q.y, z: q.z, low: directCutoff(r), ...gains(q.level, r) };
+    };
+    for (const kind of ["engine", "truck", "murmur"] as const) {
+      const g = this.groups[kind], list = by[kind].map((q) => ({ q, w: way(q) })), rest = g.kept.assign(list.map(({ q, w }) => ({ key: q.key, level: w.ear }))), at = new Map(list.map((l) => [l.q.key, l]));
+      g.kept.at.forEach((key, i) => {
+        const v = g.slots[i];
+        if (v.key !== key) {
+          // another source takes the place: silent first, then moved
+          v.set(now, 0, 0, 8000, 0.03);
+          v.key = key; v.free = now + 0.14;
+          return;
+        }
+        if (key === null || now < v.free) return;
+        const { q, w } = at.get(key)!, norm = 10 ** ((-12 - this.bank.loops[KINDS[kind].slots[i][0]].db) / 20) * 0.5;
+        if (v.free) { v.jump(now, w.x, w.y, w.z); v.free = 0; } else v.place(now, w.x, w.y, w.z);
+        const starts = q.mode === "start" && !this.begun.has(key);
+        v.set(now, w.dry * norm, w.wet * norm, w.low, starts ? 0.01 : 0.06);
+        for (const src of v.src) src.playbackRate.setTargetAtTime(q.rate, now, 0.12);
+        if (kind === "engine") {
+          if (starts) this.start(v, now, key);
+          else if (!this.begun.has(key) || q.mode === "drive") { v.mixers[0].gain.setTargetAtTime(q.mode === "drive" ? 0.25 : 1, now, 0.25); v.mixers[1].gain.setTargetAtTime(q.mode === "drive" ? 1 : 0, now, 0.25); }
+        }
+      });
+      // those without a place of their own sound together from where most of them are
+      let e = 0, d = 0, x = 0, z = 0, low = 0;
+      for (const { q, w } of list) if (rest.has(q.key)) { const k = w.wet * w.wet + w.dry * w.dry; e += w.wet * w.wet; d += w.dry * w.dry; x += w.x * k; z += w.z * k; low += w.low * k; }
+      const sum = e + d, norm = 10 ** ((-12 + 21) / 20) * 0.5;
+      if (sum > 1e-12) g.rest.place(now, x / sum, 1, z / sum);
+      g.rest.set(now, Math.sqrt(d) * norm, Math.sqrt(e) * norm, sum > 1e-12 ? low / sum : 2000, 0.15);
+    }
+    const near = by.water.map(way).sort((a, b) => b.ear - a.ear)[0], n = 10 ** (9 / 20) * 0.5;
+    if (near) this.water.place(now, near.x, near.y, near.z);
+    this.water.set(now, (near?.dry ?? 0) * n, (near?.wet ?? 0) * n, near?.low ?? 6000, 0.12);
+    this.fixed(this.hum, LOOP_LEVEL.hum + db(Math.max(1e-6, s.chains)), Math.abs(p.z - LINES.driveZ) + 1.5, 2500, now, s.chains > 0 ? 0.35 : 0.2);
+    this.hum.src[0].playbackRate.setTargetAtTime(s.chains > 0 ? 1 : 0.3, now, 0.22);
+    this.shop.place(now, ROOM.westX - 0.5, 1.8, p.z);
+    this.fixed(this.shop, LOOP_LEVEL.shop - 12, Math.max(2, p.x - ROOM.westX) + 3, 420, now, 0.3);
+    const st = fromOutside(ROOM.eastX + 7, p.z, p);
+    this.street.place(now, st.x, 1.8, st.z);
+    this.fixed(this.street, LOOP_LEVEL.street - st.loss, st.r, st.low, now, 0.3);
+  }
+  private fixed(v: Loop, level: number, r: number, low: number, now: number, tau: number): void {
+    const g = gains(level, r), n = 10 ** (9 / 20) * 0.5;
+    v.set(now, g.dry * n, g.wet * n, Math.min(low, directCutoff(r)), tau);
+  }
+
+  /** Two pulls at the crank, the motor catches and settles into its idle: one recording, the loop after it is cut from the same one. */
+  private start(v: Loop, now: number, key: string): void {
+    this.begun.add(key);
+    const s = this.bank.start, src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer }), env = new GainNode(this.ctx, { gain: 1.25 }), t = now + 0.02;
+    src.connect(env).connect(v.low);
+    v.mixers[1].gain.setTargetAtTime(0, now, 0.01);
+    v.mixers[0].gain.cancelScheduledValues(now);
+    v.mixers[0].gain.setTargetAtTime(0, now, 0.01);
+    v.mixers[0].gain.setTargetAtTime(1, t + s.len - 0.9, 0.35);
+    src.start(t, s.at, s.len);
+    src.onended = () => { env.disconnect(); this.begun.delete(key); };
+  }
+
+  // ------------------------------------------------------------------ year, pause
+
+  /**
+   * The change of year, under a second: the old year's hands stop, the hall rings out, and in that
+   * gap the three chains take up their slack (1914) or let go (1913) before the new year opens.
+   */
+  turn(year: Year, now = this.ctx.currentTime): void {
+    this.silence(now);
+    this.quietUntil = now + 0.42;
+    this.reopen = now + 0.4;
+    this.field.port.postMessage({ fade: 0, tau: 0.045 });
+    for (const g of [this.dry.gain, this.wet.gain]) {
+      g.cancelScheduledValues(now);
+      g.setTargetAtTime(0, now, 0.045);
+      g.setTargetAtTime(1, now + 0.4, 0.13);
+    }
+    if (this.calm) return;
+    const list = this.bank.shots.slack, p = this.pose, z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, p.z - 2));
+    LINES.x.forEach((x, i) => {
+      if (year === "1913" && i) return;
+      const r = Math.hypot(x - p.x, z - p.z), g = gains(SHOTS.slack.level - (year === "1913" ? 7 : 0), Math.max(1.5, r)), e = list[i % list.length], when = now + (year === "1914" ? 0.2 + 0.15 * i : 0.03);
+      const src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer, playbackRate: year === "1914" ? 1 - 0.04 * i : 0.8 }), dry = new GainNode(this.ctx, { gain: g.dry * 10 ** ((-12 - e.db) / 20) }), wet = new GainNode(this.ctx, { gain: g.wet * 10 ** ((-12 - e.db) / 20) });
+      const pan = new StereoPannerNode(this.ctx, { pan: Math.max(-1, Math.min(1, this.side(x, z))) });
+      // past the closed gate of the year: straight into the hall
+      src.connect(dry).connect(pan).connect(this.world); src.connect(wet).connect(this.hall);
+      src.start(when, e.at, e.len);
+      src.onended = () => { pan.disconnect(); wet.disconnect(); };
+    });
+  }
+  /** Ends everything that is scheduled. */
+  silence(now = this.ctx.currentTime): void {
+    for (const v of [...this.hrtf, ...this.pans]) if (v.playing) {
+      v.playing.env.gain.setTargetAtTime(0, now, 0.04);
+      try { v.playing.src.stop(now + 0.25); } catch { /* it has ended already */ }
+    }
+    this.pool.clear();
+  }
+  pause(on: boolean, now = this.ctx.currentTime): void {
+    this.world.gain.cancelScheduledValues(now);
+    this.world.gain.setTargetAtTime(on ? 0 : 1, now, on ? 0.11 : 0.08);
+  }
+  mute(on: boolean, now = this.ctx.currentTime): void {
+    this.out.gain.cancelScheduledValues(now);
+    this.out.gain.setTargetAtTime(on ? 0 : 1, now, 0.03);
+  }
+}

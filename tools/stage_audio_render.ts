@@ -1,0 +1,138 @@
+// Renders the stage's sound without a sound card and measures it: the simulation and the score run
+// in Node along a fixed path, the engine itself plays in Chrome's OfflineAudioContext.
+//
+//   tools/gpu_lock.sh sound npx tsx tools/stage_audio_render.ts [--only walk1913,walk1914] [--out build/audio] [--from 20]
+//
+// Writes per scene a WAV, a spectrogram (ffmpeg) and one report.json with loudness (LUFS, BS.1770),
+// peak, onset rate, balance, rhythm and which recordings were played how often.
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createSim, warmupMs, type SimEvent } from "../sim/src/index";
+import { loadScenarioFiles, SCENARIO_DIR } from "../sim/node/files";
+import type { Result, Step } from "../world/stage/audio/dev/render";
+import type { Pose } from "../world/stage/audio/engine";
+import { Score } from "../world/stage/audio/score";
+import type { Year } from "../world/stage/contract";
+import { Director, STAGE_EVENTS } from "../world/stage/core/director";
+import { RATE, centroid, dB, envelope, loudness, onsets, peak, rms, spectra, writeWav, type Sig } from "./stage_audio_dsp";
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), ".."), argOf = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
+const OUT = resolve(REPO, argOf("out", "build/audio")), only = argOf("only", "").split(",").filter(Boolean), FPS = 30;
+mkdirSync(OUT, { recursive: true });
+
+/** Points of a path: seconds, x, z, compass yaw (0 = along the lines to the exit, 90 = to the right). */
+type Leg = [number, number, number, number];
+interface Scene { name: string; seconds: number; path: Leg[]; clock: { at: number; year?: Year; speed?: number; paused?: boolean }[]; calm?: boolean }
+const S = { x: 245.82, z: -87.48 };
+/** 12 s at the entrance, then along the aisle at walking pace to where the finished cars leave, look round. */
+const WALK: Leg[] = [[0, S.x, S.z, 0], [12, S.x, S.z, 0], [50, S.x, -140, 0], [55, S.x, -147, 0], [60, S.x, -147, 60]];
+const still = (z: number, x = S.x): Leg[] => [[0, x, z, 0]];
+const SCENES: Scene[] = [
+  { name: "walk1913", seconds: 60, path: WALK, clock: [{ at: 0, year: "1913" }] },
+  { name: "walk1914", seconds: 60, path: WALK, clock: [{ at: 0, year: "1914" }] },
+  { name: "end1914", seconds: 60, path: still(-152), clock: [{ at: 0, year: "1914" }] },
+  { name: "drive1914", seconds: 30, path: still(-166), clock: [{ at: 0, year: "1914" }] },
+  { name: "change", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 8, year: "1914" }, { at: 16, year: "1913" }] },
+  { name: "clock1913", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
+  { name: "clock1914", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1914" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
+];
+const FROM = Number(argOf("from", "20"));
+
+function pose(path: Leg[], t: number): Pose {
+  let i = 0;
+  while (i < path.length - 2 && path[i + 1][0] <= t) i++;
+  const a = path[i], b = path[i + 1] ?? a, u = b === a ? 0 : Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))), m = (k: 1 | 2 | 3) => a[k] + (b[k] - a[k]) * u, yaw = (m(3) * Math.PI) / 180;
+  return { x: m(1), y: 1.66, z: m(2), fx: Math.sin(yaw), fy: 0, fz: -Math.cos(yaw) };
+}
+/** A year's simulation, stepped with the frames. */
+function plant(year: Year) {
+  const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2")), sim = createSim(f.scenario, f.tables, { seed: 1 });
+  sim.step(warmupMs(sim.shiftMs));
+  const d = new Director(year, sim.layout(), f.tables as never);
+  let evs: SimEvent[] = [];
+  sim.on((e) => { if (!STAGE_EVENTS || (STAGE_EVENTS as readonly string[]).includes(e.type)) evs.push(e); });
+  d.setView(sim.view(), []);
+  let t = sim.now, viewed = sim.now;
+  const go = (dtSim: number, speed: number, paused: boolean, dt: number) => {
+    t += dtSim;
+    if (t > viewed) { viewed = Math.max(t, viewed + Math.max(60, 40 * speed)); sim.step(Math.round(viewed)); d.setView(sim.view(), evs); evs = []; }
+    return d.frame(t, speed, paused, dt);
+  };
+  for (let i = 0; i < FROM * 20; i++) go(50, 1, false, 0.05);
+  return go;
+}
+function steps(s: Scene): Step[] {
+  const out: Step[] = [], plants = new Map<Year, ReturnType<typeof plant>>();
+  let year: Year = s.clock[0].year!, speed = 1, paused = false, score = new Score(year), k = 1;
+  for (const c of s.clock) if (c.year && !plants.has(c.year)) plants.set(c.year, plant(c.year));
+  for (let i = 0; i < s.seconds * FPS; i++) {
+    const t = i / FPS, step: Step = { t, pose: pose(s.path, t), out: null };
+    while (k < s.clock.length && s.clock[k].at <= t) {
+      const c = s.clock[k++];
+      if (c.year) { year = c.year; score = new Score(year); step.year = year; }
+      if (c.speed) speed = c.speed;
+      if (c.paused !== undefined) step.pause = paused = c.paused;
+    }
+    const dt = 1 / FPS, f = plants.get(year)!(paused ? 0 : dt * 1000 * speed, speed, paused, dt);
+    // the module does not update while the plant stands still (the context sleeps)
+    if (!paused) step.out = score.frame(f, step.pose);
+    out.push(step);
+  }
+  return out;
+}
+
+const r1 = (x: number) => Math.round(x * 10) / 10, fromB64 = (s: string): Sig => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+/** Strongest repetition between 1 and 6 s in the onset strength, 0..1, and its period. */
+function rhythm(x: Sig): { period: number; strength: number } {
+  const e = envelope(x, 20), d = e.map((v, i) => Math.max(0, v - (e[i - 1] ?? v))), m = d.reduce((a, b) => a + b, 0) / d.length, q = d.map((v) => v - m), e0 = q.reduce((a, b) => a + b * b, 0);
+  let best = { period: 0, strength: 0 };
+  for (let lag = 50; lag <= 300; lag++) { let s = 0; for (let i = lag; i < q.length; i++) s += q[i] * q[i - lag]; s /= e0 * ((q.length - lag) / q.length); if (s > best.strength) best = { period: lag * 0.02, strength: Math.round(s * 100) / 100 }; }
+  return best;
+}
+function measure(l: Sig, r: Sig, from = 0, to = l.length / RATE) {
+  const L = l.subarray(from * RATE, to * RATE), R = r.subarray(from * RATE, to * RATE), mono = L.map((v, i) => (v + R[i]) / 2), sec = to - from;
+  const short = envelope(mono, 100), sorted = [...short].sort((a, b) => a - b), pct = (p: number) => sorted[Math.floor(p * (sorted.length - 1))];
+  const on = onsets(mono, { gap: 0.05, over: 0.2 }), lu = loudness([L, R]);
+  let lr = 0, ll = 0, rr = 0;
+  for (let i = 0; i < L.length; i++) { lr += L[i] * R[i]; ll += L[i] ** 2; rr += R[i] ** 2; }
+  const jump = (x: Sig) => { let m = 0; for (let i = 1; i < x.length; i++) m = Math.max(m, Math.abs(x[i] - x[i - 1])); return m; };
+  return {
+    lufs: r1(lu.integrated), peak: r1(dB(Math.max(peak(L), peak(R)))), level10: r1(pct(0.1)), level50: r1(pct(0.5)), level95: r1(pct(0.95)),
+    crest: r1(dB(peak(mono)) - dB(rms(mono))), onsetsPerSecond: r1(on.length / sec), centroidHz: Math.round(centroid(mono)), balance: r1(10 * Math.log10(rr / ll)), correlation: Math.round((100 * lr) / Math.sqrt(ll * rr)) / 100,
+    rhythm: rhythm(mono), biggestStep: Math.round(1000 * Math.max(jump(L), jump(R))) / 1000,
+    perSecond: Array.from({ length: Math.floor(sec) }, (_, i) => r1(dB(rms(mono, i * RATE, (i + 1) * RATE)))),
+  };
+}
+
+const work = SCENES.filter((s) => !only.length || only.includes(s.name)).map((s) => { const t0 = performance.now(), st = steps(s); console.log(`${s.name}: score of ${st.length} frames in ${Math.round(performance.now() - t0)} ms, ${st.reduce((a, b) => a + (b.out?.sounds.length ?? 0), 0)} sounds`); return { s, st }; });
+const { createServer } = await import("vite");
+const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
+await server.listen();
+const { chromium } = await import("playwright-core"), browser = await chromium.launch({ channel: "chrome", headless: true });
+const report: Record<string, unknown> = {};
+try {
+  const page = await browser.newPage();
+  page.on("console", (m) => { if (m.type() === "error") console.log("[page]", m.text().slice(0, 600)); });
+  page.on("pageerror", (e) => console.log("[page error]", e.message));
+  await page.goto(`${server.resolvedUrls!.local[0]}audio/dev/render.html`);
+  await page.waitForFunction(() => "__render" in window, undefined, { timeout: 60_000 });
+  for (const { s, st } of work) {
+    const res = await page.evaluate(([st, n, c]) => (window as unknown as { __render(a: unknown, b: unknown, c: unknown): Promise<unknown> }).__render(st, n, c), [st, s.seconds, !!s.calm] as const) as Result;
+    const l = fromB64(res.left), r = fromB64(res.right), wav = join(OUT, `${s.name}.wav`);
+    writeWav(wav, [l, r]);
+    execFileSync("ffmpeg", ["-y", "-v", "error", "-i", wav, "-lavfi", "aformat=channel_layouts=stereo,showspectrumpic=s=1400x620:legend=1:scale=log:fscale=log:drange=90:limit=-8:stop=16000", "-frames:v", "1", "-q:v", "4", join(OUT, `${s.name}.jpg`)]);
+    const ms = [...res.frameMs].sort((a, b) => a - b), all = measure(l, r), { log, ...stats } = res.stats;
+    const near = (log ?? []).filter((q) => q.place !== "field");
+    report[s.name] = { ...all, parts: s.clock.length > 1 ? s.clock.map((c, i) => ({ ...c, ...measure(l, r, c.at + (i ? 1 : 0), s.clock[i + 1]?.at ?? s.seconds), perSecond: undefined })) : undefined, engineMs: { median: ms[ms.length >> 1], p99: ms[Math.floor(ms.length * 0.99)] }, renderRatio: Math.round((1000 * res.renderMs) / (s.seconds * 1000)) / 1000, dropped: res.dropped, places: { hrtf: stats.hrtf, pan: stats.pan, field: stats.field, drop: stats.drop }, shots: stats.shots, loudest: near.sort((a, b) => b.level - a.level).slice(0, 12).map((q) => `${q.t.toFixed(1)}s ${q.shot} ${q.level.toFixed(0)} dB ${q.x.toFixed(1)},${q.z.toFixed(1)}`) };
+    console.log(s.name, JSON.stringify({ ...(report[s.name] as object), shots: undefined, loudest: undefined, parts: undefined }));
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}
+void spectra;
+writeFileSync(join(OUT, "report.json"), JSON.stringify(report, null, 1));
+process.exit(0);
