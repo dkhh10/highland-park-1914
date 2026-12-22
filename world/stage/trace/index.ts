@@ -31,7 +31,6 @@ class Web {
   head = 0; count = 0;
   first = -1; from = 0;
   constructor(mat: THREE.Material, quad: THREE.BufferGeometry) {
-    this.buf.setUsage(THREE.DynamicDrawUsage);
     this.mesh = mesh(quad, this.buf, mat);
   }
   clear(): void { this.lamps.clear(); this.head = this.count = this.from = 0; this.first = -1; }
@@ -44,7 +43,8 @@ class Web {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.count;
     this.mesh.visible = this.count > 0;
     if (this.head === this.from) return;
-    this.buf.clearUpdateRanges();
+    // three.js empties the ranges when it uploads; until then (paths hidden) they have to add up
+    if (this.buf.updateRanges.length > 64) { this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, RING * STRIDE); }
     if (this.head > this.from) this.buf.addUpdateRange(this.from * STRIDE, (this.head - this.from) * STRIDE);
     else { this.buf.addUpdateRange(this.from * STRIDE, (RING - this.from) * STRIDE); if (this.head) this.buf.addUpdateRange(0, this.head * STRIDE); }
     this.buf.needsUpdate = true;
@@ -158,7 +158,7 @@ export function createModule(): StageModule {
       quad.setIndex([0, 1, 2, 0, 2, 3]);
       const mat = material(piped);
       webs = { "1913": new Web(mat, quad), "1914": new Web(mat, quad) };
-      liveBuf = new THREE.InstancedInterleavedBuffer(liveData, STRIDE, 1); liveBuf.setUsage(THREE.DynamicDrawUsage);
+      liveBuf = new THREE.InstancedInterleavedBuffer(liveData, STRIDE, 1);
       live = mesh(quad, liveBuf, mat); live.renderOrder = 1;
       root.name = "trace"; root.add(webs["1913"].mesh, webs["1914"].mesh, live);
       (piped ? overlay.scene : c.scene).add(root);
