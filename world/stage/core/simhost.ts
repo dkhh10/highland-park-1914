@@ -1,0 +1,108 @@
+// The two simulations, each in its own worker, warmed up and kept ready (D021: a run opens on the
+// line as it stands after one shift). Same worker, same code and same JSON as the scorer.
+
+import { warmupMs, type Layout, type ParamTable, type SimEvent, type ViewState } from "../../../sim/src/index";
+import { spawnSimWorker } from "../../../sim/worker/spawn";
+import type { SimClient } from "../../../sim/worker/client";
+import type { StageFrame, Year } from "../contract";
+import { Director, STAGE_EVENTS } from "./director";
+
+const scenarios = import.meta.glob(["../../../sim/scenarios/slice2/chassis_A_sep1913.json", "../../../sim/scenarios/slice2/chassis_B.json"], { eager: true, import: "default" }) as Record<string, { id: string; paramTables: string[] }>;
+const tables = import.meta.glob("../../../sim/params/*.json", { eager: true, import: "default" }) as Record<string, ParamTable>;
+export const SCENARIO: Record<Year, string> = { "1913": "chassis_A_sep1913", "1914": "chassis_B" };
+
+export const SPEEDS = [1, 2, 5, 15, 60, 300, 1000] as const;
+/** Warm-up pieces, only to report progress. */
+const CHUNK = 30 * 60 * 1000;
+
+export class YearSim {
+  director!: Director;
+  layout!: Layout;
+  /** Simulated ms shown now, and the simulated time of the newest state. */
+  t = 0;
+  viewT = 0;
+  origin = 0;
+  private client: SimClient;
+  private events: SimEvent[] = [];
+  private busy = false;
+  private newest: ViewState | null = null;
+  ready = false;
+
+  constructor(readonly year: Year, private readonly seed = 1) {
+    this.client = spawnSimWorker(`sim-${year}`);
+    this.client.onEvents((e) => { for (const x of e) this.events.push(x); });
+  }
+
+  async load(progress: (f: number) => void): Promise<void> {
+    const scenario = Object.values(scenarios).find((s) => s.id === SCENARIO[this.year])!;
+    const params = scenario.paramTables.map((n) => ({ ...Object.entries(tables).find(([p]) => p.endsWith(`/${n}`))![1], file: n }));
+    const r = await this.client.load(scenario, params, this.seed, { logRetainMs: 60 * 60 * 1000 });
+    this.layout = r.layout;
+    const warm = warmupMs(r.shiftMs);
+    for (let t = 0; t < warm;) {
+      t = Math.min(warm, t + CHUNK);
+      await this.client.step(t);
+      progress(t / warm);
+    }
+    await this.client.setEvents({ enabled: true, types: STAGE_EVENTS });
+    this.director = new Director(this.year, r.layout, params as never);
+    const v = await this.client.view();
+    this.t = this.viewT = this.origin = v.t;
+    this.director.setView(v, []);
+    this.ready = true;
+  }
+
+  /** Live clock: moves time on and asks the worker for the state just ahead of it. */
+  tick(dtWall: number, speed: number, paused: boolean): StageFrame {
+    if (!paused) {
+      this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT + 250 * speed);
+      const lead = Math.max(60, 40 * speed);
+      if (!this.busy && (this.viewT - this.t < lead * 0.5)) {
+        this.busy = true;
+        void this.client.step(Math.round(this.t + lead), { view: true }).then((r) => {
+          this.newest = r.view!;
+          this.busy = false;
+        });
+      }
+    }
+    this.take();
+    return this.director.frame(this.t, speed, paused, dtWall);
+  }
+  private take(): void {
+    if (!this.newest) return;
+    const v = this.newest;
+    this.newest = null;
+    this.viewT = v.t;
+    this.director.setView(v, this.events);
+    this.events = [];
+  }
+
+  /** Captures: exact time steps, independent of the wall clock. */
+  async stepTo(t: number, speed = 1, dtWall = 0): Promise<StageFrame> {
+    if (t > this.viewT || this.viewT === this.origin) {
+      const r = await this.client.step(Math.round(Math.max(t, this.viewT)), { view: true });
+      this.newest = r.view!;
+      this.take();
+    }
+    this.t = t;
+    return this.director.frame(t, speed, false, dtWall);
+  }
+  /** Seconds after the opening, with men and trucks settled into their motion. */
+  async seek(seconds: number): Promise<StageFrame> {
+    const end = this.origin + seconds * 1000, from = Math.max(this.origin, end - 20000);
+    if (from > this.t + 1) {
+      const r = await this.client.step(Math.round(from), { view: true });
+      this.events = [];
+      this.newest = r.view!;
+      this.director.reset();
+      this.take();
+    }
+    let f = this.director.frame(from, 1, false, 0);
+    for (let t = from; t < end - 1;) {
+      t = Math.min(end, t + 100);
+      f = await this.stepTo(t, 1, 0);
+    }
+    this.t = end;
+    return f;
+  }
+}
