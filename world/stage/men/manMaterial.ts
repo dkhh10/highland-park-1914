@@ -27,6 +27,8 @@ export interface ManTextures { head: THREE.Texture; headN: THREE.Texture; arm: T
 export interface ManBuffers { basis: THREE.StorageBufferAttribute; cur: THREE.StorageBufferAttribute; prev: THREE.StorageBufferAttribute; nd: number; k: number; bones: number; stride: number; posR: number; uvR: number[]; uv2R: number[]; scales: number[][] }
 
 export class ManMaterial extends THREE.MeshStandardNodeMaterial {
+  /** Cost tests only: skip the residual basis, or the surface. */
+  static noBasis = false; static flat = false;
   private wrapN!: N; private fuzzN!: N;
   /** Number of basis components used (LOD). */
   constructor(b: ManBuffers, t: ManTextures, looks: MatLook[], kUsed: number) {
@@ -41,7 +43,7 @@ export class ManMaterial extends THREE.MeshStandardNodeMaterial {
     this.positionNode = Fn(() => {
       const base = slot.mul(uint(b.stride)).toVar();
       const p = aPos.xyz.mul(b.posR).toVar(), q = p.toVar(), n = aNrm.xyz.toVar(), ao = aNrm.w.toVar();
-      if (kUsed > 0) If(vertexIndex.lessThan(uint(b.nd)), () => {
+      if (kUsed > 0 && !ManMaterial.noBasis) If(vertexIndex.lessThan(uint(b.nd)), () => {
         Loop({ start: int(0), end: int(kUsed), type: "int", condition: "<" }, ({ i }: any) => {
           const at = vertexIndex.mul(uint(K)).add(uint(i)).mul(2).toVar(), s = sp.element(i).toVar();
           const w = cur.element(base.add(wOff).add(uint(i).div(4))).element(uint(i).mod(4)).toVar(), wp = prv.element(base.add(wOff).add(uint(i).div(4))).element(uint(i).mod(4));
@@ -77,6 +79,8 @@ export class ManMaterial extends THREE.MeshStandardNodeMaterial {
       If(skin, () => { c.assign(mix(cA.rgb, cH.rgb, head.select(1, 0))); rgh.assign(mix(nA.b, nH.b, head.select(1, 0))); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(.08); }).ElseIf(hair, () => { rgh.assign(mix(.9, vA.w, smoothstep(8, 1.5, dist))); c.assign(vA.rgb.mul(uv.x.mul(1.1).add(.45)).mul(uv.y.mul(.5).add(.6))); }).ElseIf(cloth, () => {
         c.mulAssign(fab.b.mul(1.2).add(.4)); If(sewn, () => {
           const dirt = m1.b, wear = m2.r; c.mulAssign(m2.g.mul(2)); const grime = vec3(.040, .032, .025); const lum = c.dot(vec3(.3, .6, .1)); c.assign(mix(c, mix(grime, c.mul(vec3(.42, .36, .29)), .45), dirt.mul(.86).mul(smoothstep(.0, .06, lum).mul(.5).add(.5)))); c.assign(mix(c, c.mul(1.5).add(.018), wear.mul(.45))); c.mulAssign(m2.b.mul(1.33).clamp(.4, 1.25)); rgh.subAssign(dirt.mul(.12));
+        }).ElseIf(is("cap"), () => { // the crown's eight panels meet at the button
+          const rr = uv.length(), pn = uv.y.atan(uv.x).div(Math.PI / 4).fract().sub(.5).abs().mul(Math.PI / 4).mul(rr), on = smoothstep(.16, .14, rr); c.mulAssign(mix(float(1), smoothstep(.0002, .0016, pn).mul(.55).add(.45), on)); c.mulAssign(mix(1, 1.18, smoothstep(.006, .002, pn).mul(on))); c.mulAssign(fab.b.sub(.5).mul(.9).add(1));
         }).Else(() => { // boots, cap band: dust near the ground, scuffs from the weave
           const dust = uv2.x.add(1).negate().mul(.2 / 1).clamp(0, 1); c.assign(mix(vec3(.13, .115, .095), c, smoothstep(.0, .12, dust).mul(.6).add(.4))); rgh.addAssign(smoothstep(.10, .0, dust).mul(.2)); });
       });
@@ -92,8 +96,9 @@ export class ManMaterial extends THREE.MeshStandardNodeMaterial {
       return N0.add(dU).add(dM).normalize();
     })();
     this.colorNode = vec4(S.rgb, 1); this.roughnessNode = S.w.clamp(.05, 1); this.metalnessNode = is("metal").or(is("steel")).select(float(.9), float(0));
-    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1));
-    this.wrapN = mix(vec3(vB.y), vec3(.30, .11, .06), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); void roughness; void uniform;
+    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1)).max(skin.select(.16, .07));
+    if (ManMaterial.flat) { this.colorNode = vec4(vA.rgb, 1); this.roughnessNode = float(.9); this.metalnessNode = float(0); this.normalNode = (transformDirection as N)(vN.normalize(), cameraViewMatrix); this.aoNode = vAo; }
+    this.wrapN = mix(vec3(vB.y), vec3(.17, .07, .045), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); void roughness; void uniform;
   }
   override setupLightingModel(): any { return new ManLighting(this.wrapN, this.fuzzN); }
 }

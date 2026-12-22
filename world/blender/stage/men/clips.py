@@ -51,7 +51,7 @@ def arm_ik(J, R, P, s, grip, bar, palm, pole, reachback=.0):
     if np.linalg.norm(h1) < 1e-6: h1 = np.cross(E - S, -pv)
     h1 /= np.linalg.norm(h1); R[i_s] = limb(i_s, i_e, S, E, h0, h1); Rf = limb(i_e, i_w, E, W, h0, h1); ax = (W - E) / np.linalg.norm(W - E)
     # wrist twist spread along the forearm
-    rel = Rh @ Rf.T; v = rlog(rel); tw = v @ ax; R[i_e] = rot(ax, tw * .3) @ Rf; R[BI["foreb." + s]] = rot(ax, tw * .75) @ Rf; R[i_w] = Rh; return D > (a + b) * .995
+    rel = Rh @ Rf.T; v = rlog(rel); tw = v @ ax; R[i_e] = rot(ax, tw * .3) @ Rf; R[BI["foreb." + s]] = rot(ax, tw * .75) @ Rf; R[i_w] = Rh; return max(0., D - (a + b) * .99)
 
 
 def leg_ik(J, R, P, s, ankle):
@@ -93,6 +93,12 @@ def spine_pitch(R, deg, share=(1., .9, .75, .55, .4, .3, .2, .1)):
     return R
 
 
+def lean_to_reach(R, short, lever=.42):
+    """Pitch the trunk by the smoothed envelope of the reach shortfall (m)."""
+    from scipy.ndimage import maximum_filter1d
+    deg = smooth_loop(maximum_filter1d(np.asarray(short), 13, mode="wrap"), 3.5); return spine_pitch(R, np.degrees(deg / lever), (0, .5, .8, 1, 1, .9, .8, .7))
+
+
 def build(m):
     d = MEN[m]; V, J = body(d["body"], d["height"]); _, W = mh_skel(); out = {}; cm = lambda f: retarget(os.path.join(DL, "cmu", f + ".bvh"), J)
     # ---- walk
@@ -117,9 +123,13 @@ def build(m):
         for s in "LR":
             f = R[t][BI["foot." + s]].copy(); leg_ik(J, R[t], P, s, an[s][t]); R[t][BI["foot." + s]] = f
     P = fk_all(J, R, r); sho = (P[:, BI["uparm.L"]] + P[:, BI["uparm.R"]]).mean(0) / 2; hz = sho[2] + .43; miss = 0
+    for _ in range(4):
+        sf = []
+        for t in range(T): P = fk(J, R[t], r[t]); sf.append(max(arm_ik(J, R[t].copy(), P, s, np.array([sg * .235, 1.03, hz]), np.array([sg * 1., 0, 0]), np.array([0, -.45, 1.]), np.array([sg * .75, -1, -.25])) for s, sg in (("L", 1), ("R", -1))))
+        R = lean_to_reach(R, sf)
     for t in range(T):
         for s in "LR":
-            sg = 1 if s == "L" else -1; P = fk(J, R[t], r[t]); grip = np.array([sg * .235, 1.03, hz]); miss += arm_ik(J, R[t], P, s, grip, np.array([sg * 1., 0, 0]), np.array([0, -.45, 1.]), np.array([sg * .75, -1, -.25])); set_fingers(J, R[t], s, "grip", .5, seed=ord(s))
+            sg = 1 if s == "L" else -1; P = fk(J, R[t], r[t]); grip = np.array([sg * .235, 1.03, hz]); miss += arm_ik(J, R[t], P, s, grip, np.array([sg * 1., 0, 0]), np.array([0, -.45, 1.]), np.array([sg * .75, -1, -.25])) > .002; set_fingers(J, R[t], s, "grip", .5, seed=ord(s))
     out["push"] = (R, r, v); print("  push reach misses", miss, "handle z", round(hz, 3))
     # ---- work: bent over the frame, right hand on a wrench, left hand holding the rail
     R, r = cm("62_25"); R, r = yaw_fix(R, r, np.array([0, 0, 1.])); fw = (R[80:260, BI["pelvis"]] @ np.array([0, 0, 1.])).mean(0); R, r = yaw_fix(R, r, fw); R, r, _ = loop(R, r, 80, 270, (110, 150), 12); T = len(R)
@@ -137,11 +147,16 @@ def build(m):
     toe = max(an[s][2] for s in "LR") + .2; rail = np.array([0, FRAME_TOP, toe + .05]); nut = rail + [-.07, -.035, -.012]; ph = np.arange(T) / T; miss = 0; tool = []
     # stroke angle of the wrench: five pulls per loop, quick pull, slower return, one pause
     n = 5; u = (ph * n) % 1; k = np.floor(ph * n); st = np.where(u < .42, .5 - .5 * np.cos(np.pi * u / .42), .5 + .5 * np.cos(np.pi * (u - .42) / .58)); amp = np.array([1, .9, 1.05, .35, .8])[k.astype(int)]; ang = smooth_loop(np.radians(18 - 46 * st * amp), 1.2)
+    def grips(t): a = ang[t]; shaft = np.array([-np.cos(a) * .96, np.sin(a), -.28]); shaft /= np.linalg.norm(shaft); return (("R", nut + shaft * .155, -shaft, np.array([0, -.55, 1.]), np.array([-1, .35, -.5])), ("L", rail + [.23 + .004 * np.sin(2 * np.pi * ph[t]), .004, .012], np.array([1., 0, -.12]), np.array([0, -1., .25]), np.array([1, .3, -.55]))), shaft
+    for _ in range(4):
+        sf = []
+        for t in range(T): P = fk(J, R[t], r[t]); sf.append(max(arm_ik(J, R[t].copy(), P, *g) for g in grips(t)[0]))
+        R = lean_to_reach(R, sf)
     for t in range(T):
         P = fk(J, R[t], r[t])
         for s in "LR": leg_ik(J, R[t], P, s, an[s])
-        P = fk(J, R[t], r[t]); a = ang[t]; shaft = np.array([-np.cos(a) * .96, np.sin(a), -.28]); shaft /= np.linalg.norm(shaft); g = nut + shaft * .155; miss += arm_ik(J, R[t], P, "R", g, -shaft, np.array([0, -.55, 1.]), np.array([-1, .35, -.5])); set_fingers(J, R[t], "R", "tool", .5, 3); tool.append((nut, shaft))
-        g = rail + [.23 + .004 * np.sin(2 * np.pi * ph[t]), .004, .012]; miss += arm_ik(J, R[t], P, "L", g, np.array([1., 0, -.12]), np.array([0, -1., .25]), np.array([1, .3, -.55])); set_fingers(J, R[t], "L", "rest", .5, 5)
+        P = fk(J, R[t], r[t]); a = ang[t]; shaft = np.array([-np.cos(a) * .96, np.sin(a), -.28]); shaft /= np.linalg.norm(shaft); g = nut + shaft * .155; miss += arm_ik(J, R[t], P, "R", g, -shaft, np.array([0, -.55, 1.]), np.array([-1, .35, -.5])) > .002; set_fingers(J, R[t], "R", "tool", .5, 3); tool.append((nut, shaft))
+        g = rail + [.23 + .004 * np.sin(2 * np.pi * ph[t]), .004, .012]; miss += arm_ik(J, R[t], P, "L", g, np.array([1., 0, -.12]), np.array([0, -1., .25]), np.array([1, .3, -.55])) > .002; set_fingers(J, R[t], "L", "rest", .5, 5)
         # eyes on the nut
         P = fk(J, R[t], r[t]); h = BI["head"]; look = R[t][h] @ np.array([0, -1.05, 1.]); want = nut - P[h]; R[t][h] = rexp(rlog(align(look, want)[None])[0] * .55) @ R[t][h]
     out["work"] = (R, r, 0.); print("  work misses", miss, "rail", rail.round(3)); np.savez(os.path.join(CACHE, "tool_%s.npz" % m), nut=nut, shaft=np.array([x[1] for x in tool]), rail=rail, handle=np.array([0, 1.03, hz]))

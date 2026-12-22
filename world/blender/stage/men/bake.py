@@ -28,6 +28,28 @@ def iron(X, G, names, s=2.2):
     return X
 
 
+def untangle(X, G, it=14):
+    """Where a garment has folded through itself (faces turned over at an edge), relax that patch."""
+    F = G.Fs; e = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1); fi = np.tile(np.arange(len(F)), 3); o = np.lexsort((e[:, 1], e[:, 0])); e, fi = e[o], fi[o]; s = np.where((e[1:] == e[:-1]).all(1))[0]; pa, pb, pe = fi[s], fi[s + 1], e[s]; u = np.unique(e, axis=0); A = sp.coo_matrix((np.ones(2 * len(u)), (np.r_[u[:, 0], u[:, 1]], np.r_[u[:, 1], u[:, 0]])), (X.shape[1],) * 2).tocsr(); A = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; M = np.zeros(X.shape[:2])
+    for t, x in enumerate(X): n = np.cross(x[F[:, 1]] - x[F[:, 0]], x[F[:, 2]] - x[F[:, 0]]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); bad = (n[pa] * n[pb]).sum(1) < -.1; np.maximum.at(M[t], pe[bad].ravel(), 1.)
+    c = int((M.max(0) > 0).sum())
+    from scipy.ndimage import gaussian_filter1d as gf
+    m = M.T
+    for _ in range(3): m = np.maximum(m, (A @ m) * 1.6)
+    m = np.clip(gf(np.clip(m, 0, 1), 2., axis=1, mode="wrap") * 1.6, 0, 1).T; X = X.copy()
+    for t in range(len(X)):
+        if m[t].max() > .01:
+            for _ in range(it): X[t] += (A @ X[t] - X[t]) * (m[t] * .7)[:, None]
+    print("  untangle %-10s %d vertices" % (G.name, c)); return X
+
+
+def lift(X, G, Y, H, gap):
+    """Keep garment G at least `gap` outside garment H, which lies under it."""
+    X = X.copy()
+    for t in range(len(X)): N = vnormals(Y[t], H.Fs); q, tr, w, _ = BVH(Y[t], H.Fs).closest(X[t]); n = np.einsum("nk,nkj->nj", w, N[H.Fs[tr]]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); d = ((X[t] - q) * n).sum(1); near = np.linalg.norm(X[t] - q, axis=1) < .03; X[t] += n * (np.clip(gap - d, 0, .03) * near)[:, None]
+    return X
+
+
 def garments(m, F):
     fit = MEN[m]["outfit"]; out = [trousers(F, **fit.get("trousers", {})), shirt(F, **fit.get("shirt", {}))]
     for k, fn in (("waistcoat", waistcoat), ("braces", braces), ("apron", apron)):
@@ -72,20 +94,25 @@ def bake(m, clipname=None):
     from maps import Atlas
     clipname = clipname or MEN[m]["clip"]; f0 = figure(m); f = shod(f0, m); Ft = Fit(f); z = np.load(os.path.join(CACHE, "clips_%s.npz" % m)); R, r = z[clipname + "_R"], z[clipname + "_root"]; T = len(R); J = f["J"]; cl = np.load(os.path.join(CACHE, "cloth_%s_%s.npz" % (m, clipname))); P = np.stack([fk(J, a, b) for a, b in zip(R, r)]); nb = len(BONES); tb = np.einsum("tbij,bj->tbi", R, J); Bt = P - tb
     parts = []; used = cl["used"]; cV, cW = f["CV"][used], f["CW"][used]; btr = cl["bodyF"]; Ft.full = BVH(cV, btr); GS = garments(m, Ft); at = Atlas(m, GS, Ft)
+    TR = {}; under = next(g for g in GS if g.name == "shirt")
     for G in GS:
-        X = close_loop(cl[G.name + "_X"].astype(np.float64)); X = iron(X, G, ["loop"]) if G.name == "apron" else X; p = cloth_part(G, X, at); W = cloth_weights(G, G.X0, cV, btr, cW, 4 if G.name == "braces" else 10); p["W4"], p["wi"], p["ww"] = top4(W[p["part"]]); p["dyn"] = True; parts.append(p)
+        X = close_loop(cl[G.name + "_X"].astype(np.float64)); X = iron(X, G, ["loop"]) if G.name == "apron" else X; X = untangle(X, G) if G.name != "braces" else X
+        if G.name in ("braces", "apron", "waistcoat"): X = lift(X, G, TR["shirt"], under, .0032)
+        TR[G.name] = X
+    for G in GS:
+        X = TR[G.name]; p = cloth_part(G, X, at); W = cloth_weights(G, G.X0, cV, btr, cW, 4 if G.name == "braces" else 10); p["W4"], p["wi"], p["ww"] = top4(W[p["part"]]); p["dyn"] = True; parts.append(p)
     # buttons of the waistcoat and brace ends ride on the cloth: small discs on the tracks
     for G in GS:
         if G.name == "waistcoat":
-            X = close_loop(cl["waistcoat_X"].astype(np.float64)); N = np.stack([vnormals(x, G.Fs) for x in X]); q = next(p for p in parts if p["name"] == "waistcoat")
+            X = TR["waistcoat"]; N = np.stack([vnormals(x, G.Fs) for x in X]); q = next(p for p in parts if p["name"] == "waistcoat")
             for b in G.buttons: parts.append(disc(X[:, G.part[b]], N[:, G.part[b]], .0078, .0028, "button", q["W4"][b], q["wi"][b], q["ww"][b]))
         if G.name == "shirt" and "apron" not in MEN[m]["outfit"] or G.name == "shirt":
-            X = close_loop(cl["shirt_X"].astype(np.float64)); N = np.stack([vnormals(x, G.Fs) for x in X]); q = next(p for p in parts if p["name"] == "shirt"); pn = G.panels["front"]; y1 = pn.uv[pn.edge["slitL"]][-1][1]
+            X = TR["shirt"]; N = np.stack([vnormals(x, G.Fs) for x in X]); q = next(p for p in parts if p["name"] == "shirt"); pn = G.panels["front"]; y1 = pn.uv[pn.edge["slitL"]][-1][1]
             for dy, dx in ((-.008, .0), (.05, .012), (.105, .013)):
                 i = np.argmin(np.linalg.norm(pn.uv - [dx, y1 + dy], axis=1)); parts.append(disc(X[:, G.part[i]], N[:, G.part[i]], .0052, .0022, "button", q["W4"][i], q["wi"][i], q["ww"][i]))
     # badge: the hourly man's metal badge on waistcoat, brace or shirt (S001 p. 44)
     host = {"A": ("braces", "bL", None), "B": ("waistcoat", "fL", (.095, None)), "C": ("apron", "skirt", (.075, None))}[m]; G = next(g for g in GS if g.name == host[0]); pn = G.panels[host[1]]; q = next(p for p in parts if p["name"] == host[0]); yy = Ft.armpit - .02 if host[0] != "apron" else Ft.armpit - .085
-    tgt = np.argmin(np.linalg.norm(pn.uv - [host[2][0], yy], axis=1)) if host[2] else pn.n + int(np.argmin(np.abs(pn.P[pn.n:pn.n + pn.n // 2, 1] - yy))); i = G.off[host[1]] + tgt; X = close_loop(cl[host[0] + "_X"].astype(np.float64)); N = np.stack([vnormals(x, G.Fs) for x in X]); parts.append(disc(X[:, G.part[i]], N[:, G.part[i]], .0150, .0016, "metal", q["W4"][i], q["wi"][i], q["ww"][i], seg=20))
+    tgt = np.argmin(np.linalg.norm(pn.uv - [host[2][0], yy], axis=1)) if host[2] else pn.n + int(np.argmin(np.abs(pn.P[pn.n:pn.n + pn.n // 2, 1] - yy))); i = G.off[host[1]] + tgt; X = TR[host[0]]; N = np.stack([vnormals(x, G.Fs) for x in X]); parts.append(disc(X[:, G.part[i]], N[:, G.part[i]], .0150, .0016, "metal", q["W4"][i], q["wi"][i], q["ww"][i], seg=20))
     # ---- skinned parts
     def stat(name, V, F, uv, mat, W, uv2=None, N=None): a, b, c = top4(W); parts.append(dict(name=name, F=np.asarray(F, np.int32), uv=uv, uv2=np.full((len(V), 2), -1.) if uv2 is None else uv2, mat=np.full(len(V), MAT[mat]) if isinstance(mat, str) else mat, V=V, N0=vnormals(V, F) if N is None else N, W4=a, wi=b, ww=c, dyn=False))
     from heads import uvs
@@ -94,13 +121,15 @@ def bake(m, clipname=None):
     for s, a, b in (("L", 21451, 22221), ("R", 23021, 23791)):
         t = tri[((tri >= a) & (tri < b)).all(1)] - a; V = f0["X"][a:b]; c = V.mean(0); rad = np.linalg.norm(V - c, axis=1).max(); c = np.array([(V[:, 0].max() + V[:, 0].min()) / 2, (V[:, 1].max() + V[:, 1].min()) / 2, V[:, 2].min() + .0118]); g = np.radians(MEN[m].get('gaze', (0, 0))); ax = np.array([np.sin(g[0]) * np.cos(g[1]), -np.sin(g[1]), np.cos(g[0]) * np.cos(g[1])]); r1 = np.cross([0, 1., 0], ax); r1 /= np.linalg.norm(r1); r2 = np.cross(ax, r1); q = V - c; e = np.stack([q @ r1, q @ r2], 1) / .012; e[q @ ax < 0] = 3; stat("eye" + s, V, t, e, "eye", np.tile(hb, (b - a, 1)))
     # hands, forearms and the open neck: body triangles that can be seen past the clothes
-    base = mh_base(); BT = tri_fan(base["F"]); BTt = tri_fan(base["FT"]); Wb = f0["W"]; hw = Wb[:, BI["head"]] + Wb[:, BI["neck2"]] + Wb[:, BI["neck"]] * .6; ft = sum(Wb[:, BI[b + s]] for b in ("foot.", "toe.") for s in "LR"); keep = (hw[BT].max(1) < .5) & (ft[BT].max(1) < .3); BT, BTt = BT[keep], BTt[keep]; vis = np.zeros(len(BT), bool); dynF = [p for p in parts if p["dyn"]]; ids = np.unique(BT)
+    base = mh_base(); BT = tri_fan(base["F"]); BTt = tri_fan(base["FT"]); Wb = f0["W"]; hw = Wb[:, BI["head"]] + Wb[:, BI["neck2"]] + Wb[:, BI["neck"]] * .6; ft = sum(Wb[:, BI[b + s]] for b in ("foot.", "toe.") for s in "LR"); keep = (hw[BT].max(1) < .5) & (ft[BT].max(1) < .3); BT, BTt = BT[keep], BTt[keep]; vis = np.zeros(len(BT), bool); top = np.zeros(len(f0["V"])); dynF = [p for p in parts if p["dyn"]]; ids = np.unique(BT)
     for t in np.linspace(0, T - 1, 5).astype(int):
-        CVt = np.concatenate([p["X"][t] for p in dynF]); o = np.cumsum([0] + [len(p["X"][t]) for p in dynF]); CF = np.concatenate([p["F"] + k for p, k in zip(dynF, o)]); Vt = skin(f0["V"], Wb, J, R[t], P[t]); Nt = vnormals(Vt, BT); a = np.zeros(len(Vt)); a[ids] = BVH(np.concatenate([CVt, Vt]), np.concatenate([CF, BT + len(CVt)])).ao(Vt[ids], Nt[ids], 64, 2., .003); vis |= (a[BT] > .015).any(1)
-    for _ in range(2): v = np.zeros(len(f0["V"]), bool); v[BT[vis]] = True; vis |= v[BT].any(1)
+        CVt = np.concatenate([p["X"][t] for p in dynF]); o = np.cumsum([0] + [len(p["X"][t]) for p in dynF]); CF = np.concatenate([p["F"] + k for p, k in zip(dynF, o)]); Vt = skin(f0["V"], Wb, J, R[t], P[t]); Nt = vnormals(Vt, BT); a = np.zeros(len(Vt)); a[ids] = BVH(np.concatenate([CVt, Vt]), np.concatenate([CF, BT + len(CVt)])).ao(Vt[ids], Nt[ids], 64, 2., .0005); top = np.maximum(top, a); vis |= (a[BT] > .015).any(1)
+    from scipy.sparse.csgraph import connected_components as cc
+    tv = BT[vis]; _, lab = cc(sp.coo_matrix((np.ones(2 * len(tv)), (np.r_[tv[:, 0], tv[:, 0]], np.r_[tv[:, 1], tv[:, 2]])), (len(f0["V"]),) * 2), directed=False); size = np.bincount(lab[tv[:, 0]], minlength=lab.max() + 1); vis &= size[lab[BT[:, 0]]] > 150   # stray specks under the cloth go
+    for _ in range(1): v = np.zeros(len(f0["V"]), bool); v[BT[vis]] = True; vis |= v[BT].any(1)
     F_, Ft_ = BT[vis], BTt[vis]; eb = np.unique(np.sort(np.concatenate([BT[:, [0, 1]], BT[:, [1, 2]], BT[:, [2, 0]]]), 1), axis=0); Ab = sp.coo_matrix((np.ones(2 * len(eb)), (np.r_[eb[:, 0], eb[:, 1]], np.r_[eb[:, 1], eb[:, 0]])), (len(Wb),) * 2).tocsr(); Ab = sp.diags(1 / np.maximum(np.asarray(Ab.sum(1)).ravel(), 1)) @ Ab; fw = sum(Wb[:, i] for q, i in BI.items() if q[0] == "f" and q[1].isdigit()); fk_ = np.clip(1 - fw * 1.5, 0, 1)[:, None]; Wb = Wb.copy()
     for _ in range(14): Wb += (Ab @ Wb - Wb) * .6 * fk_
-    pr, inv = np.unique(np.stack([F_.ravel(), Ft_.ravel()], 1), axis=0, return_inverse=True); NB = vnormals(f0["V"], BT); from maps import arm_uv; stat("arm", f0["V"][pr[:, 0]], inv.reshape(-1, 3), arm_uv(base["T"][pr[:, 1]]), "arm", Wb[pr[:, 0]], N=NB[pr[:, 0]])
+    pr, inv = np.unique(np.stack([F_.ravel(), Ft_.ravel()], 1), axis=0, return_inverse=True); NB = vnormals(f0["V"], BT); tuck = f0["V"] - NB * (.009 * np.clip(1 - top / .12, 0, 1))[:, None]; from maps import arm_uv; stat("arm", tuck[pr[:, 0]], inv.reshape(-1, 3), arm_uv(base["T"][pr[:, 1]]), "arm", Wb[pr[:, 0]], N=NB[pr[:, 0]])
     for k, s in enumerate("LR"):
         b = boot(f0, s, cap=m != "A", seed=ord(m) - 65); mt = np.array([MAT[{"upper": "leather", "sole": "sole", "lace": "lace"}[t]] for t in b["tag"]]); stat("boot" + s, b["V"], b["F"], np.stack([b["loc"][:, 2] * .28 + b["V"][:, 0], b["V"][:, 1]], 1), mt, b["W"], uv2=np.stack([-1 - np.clip(b["loc"][:, 1] + .026, 0, .2) * 5, b["loc"][:, 2]], 1))
     for h in strands_for(m, f0) + cap_for(m, f0, at): a = np.tile(hb, (len(h["V"]), 1)); stat(h["name"], h["V"], h["F"], h["uv"], h["mat"] if not isinstance(h["mat"], str) else h["mat"], a, uv2=h.get("uv2"), N=h.get("N"))

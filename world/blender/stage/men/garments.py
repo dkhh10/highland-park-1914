@@ -72,7 +72,7 @@ def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17, stud=False):
     bd = yn - .018; nbk = seg(.16, h); back = {"hem": (np.array([(-W2, yb), (W2, yb)]), nb), "sideL": (np.array([(W2, yb), (W2, ya)]), nsd), "armL": (arm(1), na), "shL": (sho, ns), "neck": (curve((nx, yn), (nx * .6, bd), (0, bd - .004), (-nx * .6, bd), (-nx, yn)), nbk), "shR": (sho[::-1] * [-1, 1], ns), "armR": (arm(-1)[::-1], na), "sideR": (np.array([(-W2, ya), (-W2, yb)]), nsd)}
     per = 2 * C2; P += [Panel("front", front, h, F.torso(1, per)), Panel("back", back, h, F.torso(-1, per))]
     AL = 2 * plen(arm(1)); seams = [("front", "sideL", "back", "sideL"), ("front", "sideR", "back", "sideR"), ("front", "shL", "back", "shL"), ("front", "shR", "back", "shR")]
-    armL = np.linalg.norm(F.j("forea.L") - F.j("uparm.L")); fore = np.linalg.norm(F.j("hand.L") - F.j("forea.L")); Ls = armL + (.05 if sleeve == "rolled" else fore + .012); w0 = AL * .93; w1 = .30 if sleeve == "rolled" else .27
+    armL = np.linalg.norm(F.j("forea.L") - F.j("uparm.L")); fore = np.linalg.norm(F.j("hand.L") - F.j("forea.L")); Ls = armL + (.05 if sleeve == "rolled" else fore - .040); w0 = AL * .93; w1 = .30 if sleeve == "rolled" else .235
     lo, hi = 0., .2
     for _ in range(30):     # cap height so that the cap seam equals the armhole
         hc = (lo + hi) / 2; cap = curve((-w0 / 2, -hc), (-w0 / 4, -hc * .42), (0, 0), (w0 / 4, -hc * .42), (w0 / 2, -hc)); lo, hi = (hc, hi) if plen(cap) < AL else (lo, hc)
@@ -101,9 +101,10 @@ def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17, stud=False):
     for i, n in enumerate(names):
         if n.startswith("roll"): sti[pf == i] = 14
         if n == "band": sti[pf == i] = 25
+        if n.startswith("sleeve") and sleeve != "rolled": sti[pf == i] = 7   # flannel: too soft a sleeve knots at the raised arm
     G.fabric["stiff"] = sti; rho = np.where(np.isin(pf, [i for i, n in enumerate(names) if n.startswith("roll")]), SHIRT["rho"] * (3 if sleeve == "rolled" else 1.6), SHIRT["rho"]); G.fabric["rho"] = rho; G.waist_pins = ("front", "back"); G.links = []
     if stud:   # collar button done up, the placket below it gapes a little
-        a, b = G.ids("band", "e1"), G.ids("band", "e2")[::-1]; G.links = [(G.part[i], G.part[j], .002) for i, j in zip(a, b)]; p = G.panels["front"]; l, r = G.ids("front", "slitL"), G.ids("front", "slitR")[::-1]; k = len(l) // 2; G.links += [(G.part[l[q]], G.part[r[q]], .003) for q in (0, k)]
+        a, b = G.ids("band", "e1"), G.ids("band", "e2")[::-1]; G.links = [(G.part[i], G.part[j], .002) for i, j in zip(a, b)]; p = G.panels["front"]; l, r = G.ids("front", "slitL"), G.ids("front", "slitR")[::-1]; G.links += [(G.part[l[q]], G.part[r[q]], .002) for q in range(0, len(l) - 1, 2)]
     return G
 
 

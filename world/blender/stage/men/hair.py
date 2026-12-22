@@ -83,8 +83,8 @@ def cap_for(m, f, atlas=None, show=False):
         for i in range(n): j = (i + 1) % n; a, b, c_, d = l * n + i, l * n + j, (l + 1) * n + i, (l + 1) * n + j; Fc += [(a, b, c_), (b, d, c_)] if (i + l) % 2 else [(a, d, c_), (a, b, d)]
     for i in range(n): Fc.append(((L_ - 1) * n + i, (L_ - 1) * n + (i + 1) % n, L_ * n))
     Fc = np.array(Fc, np.int32); uv = np.zeros((len(X), 2)); rim = len(G0) + len(mid) - 1
-    for l in range(L_): q = X[l * n:(l + 1) * n]; e = th * R0 * 1.05; h = np.linalg.norm(q - band, axis=1); uv[l * n:(l + 1) * n] = np.stack([e, h], 1) if l < rim else np.stack([q[:, 0], q[:, 2]], 1)
-    uv[-1] = X[-1][[0, 2]]
+    for l in range(L_): q = X[l * n:(l + 1) * n]; e = th * R0 * 1.05; h = np.linalg.norm(q - band, axis=1); uv[l * n:(l + 1) * n] = np.stack([e + .3, h], 1) if l < rim else q[:, [0, 2]] - X[-1][[0, 2]]
+    uv[-1] = 0
     if show or not os.path.exists(c):
         rng = np.random.default_rng(ord(m)); e = np.unique(np.sort(np.concatenate([Fc[:, [0, 1]], Fc[:, [1, 2]], Fc[:, [2, 0]]]), 1), axis=0); L0 = np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1) * (1 + (.034 + .012 * rng.normal(size=len(e))) * np.clip(np.linalg.norm((X[e].mean(1) - H['c'])[:, [0, 2]], axis=1) / .07 - .45, 0, 1)); fab = SimpleCloth(X, Fc, e, L0, rho=.5, ks=900., kappa=3.2e-4); bV, bF = f32(V), i32(F); pin = np.arange(2 * n); peakhold = [2 * n + (rows - 1) * n + i for i in range(n) if fr[i] > .93]; X1 = fab.settle(bV, bF, pin, peakhold, 70); np.savez(c, X=X1)
     X1 = np.load(c)["X"]; out = []
@@ -96,7 +96,7 @@ def cap_for(m, f, atlas=None, show=False):
     out.append(dict(name="capband", mat="leather", V=Vb, F=np.array(q, np.int32), uv=Vb[:, [0, 1]], N=Nb))
     # peak: a stiff cloth-covered crescent below the front of the crown
     ang = np.radians(np.linspace(-62, 62, 25)); ri = np.interp(ang % (2 * np.pi), np.r_[th, 2 * np.pi], np.r_[r, r[0]]); yb = np.interp(ang % (2 * np.pi), np.r_[th, 2 * np.pi], np.r_[band[:, 1], band[0, 1]]) + .002; di = np.stack([np.sin(ang), 0 * ang, np.cos(ang)], 1); wd = .050 * np.clip(np.cos(ang * 90 / 66), 0, 1) ** .62 + .002; Pk, uvk = [], []
-    for k, q in enumerate(np.linspace(0, 1, 7)): fw = np.array([0, 0, 1.]) * .75 + di * .25; fw = fw / np.linalg.norm(fw, axis=1)[:, None]; p = H["c"] * [1, 0, 1] + di * (ri + .001)[:, None] + fw * (wd * q)[:, None] + np.array([0, 1., 0]) * (yb - wd * q * .42 - .010 * (np.sin(ang) ** 2) * q - .10 * wd * q * q)[:, None]; Pk.append(p); uvk.append(np.stack([p[:, 0], p[:, 2]], 1))
+    for k, q in enumerate(np.linspace(0, 1, 7)): fw = np.array([0, 0, 1.]) * .75 + di * .25; fw = fw / np.linalg.norm(fw, axis=1)[:, None]; p = H["c"] * [1, 0, 1] + di * (ri + .001)[:, None] + fw * (wd * q)[:, None] + np.array([0, 1., 0]) * (yb - wd * q * .42 - .010 * (np.sin(ang) ** 2) * q - .10 * wd * q * q)[:, None]; Pk.append(p); uvk.append(np.stack([p[:, 0] + 1, p[:, 2]], 1))
     Pk = np.array(Pk); a, b = 7, 25; gi = np.arange(a * b).reshape(a, b); FQ = np.concatenate([np.stack([gi[:-1, :-1].ravel(), gi[1:, :-1].ravel(), gi[:-1, 1:].ravel()], 1), np.stack([gi[:-1, 1:].ravel(), gi[1:, :-1].ravel(), gi[1:, 1:].ravel()], 1)]); Vt = Pk.reshape(-1, 3); Nt = vnormals(Vt, FQ); s_ = np.sign(Nt[:, 1].mean()); FQ = FQ if s_ > 0 else FQ[:, ::-1]; Nt = Nt * s_; th_ = .0032; bot = Vt - Nt * th_; rimi = gi[-1]; Rv = np.vstack([Vt[rimi], Vt[rimi] - Nt[rimi] * th_ / 2 + di * .0011, bot[rimi]]); Rn = np.vstack([Nt[rimi] * .6 + di, di, -Nt[rimi] * .6 + di]); q = []
     for l in (0, 1):
         for i in range(b - 1): q += [(l * b + i, (l + 1) * b + i, l * b + i + 1), (l * b + i + 1, (l + 1) * b + i, (l + 1) * b + i + 1)]
