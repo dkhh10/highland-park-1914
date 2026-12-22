@@ -9985,3 +9985,15 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 **Ruling.** Hoist, slides, chutes and platforms are drawn at the simulated zone of their operation. Their order along the line and their form follow the plan. Positions are read from the scenario's zones by operation id, never typed in, so that a later model version moves them without new code. The viewer states that these positions are an estimate and differ from the plan by up to about 25 m.
 
 **After the judgement.** First change of the next model version: zones placed from the plan's supply points, with its own prediction (D108 ruling 2). This is now the largest known layout error of the 1914 hall.
+
+## D250: stage hall merged as the base; the building is too old for its date (2026-12-22)
+
+**Merged on `showpiece`:** `stage-hall` b070ee5c with `stage-core` 8126a977. Seen by the lead in the agent's proof shots: live sun through the sash, deep shadow, haze, both years on the same columns. A clear step over the old room by the lead's eye; no critic has judged it. **Not established:** the 4 ms hall budget (3.8 to 3.9 ms at the 10th percentile, medians 7.6 and 10.7 ms on a loaded machine); medium tier and WebGL2 untested; triangles and draws are computed, not measured.
+
+**Rulings.**
+1. **Age.** S004 gives the building as completed around 1911, so it is about two to three years old. Peeling limewash in large flakes, rust and crumbled edges are the wear of decades and go. What stays is the wear of use: soot, oil, hand grease, knocks at truck height, drips, drying cracks, a patch or two. The same holds for sash paint, lamps and doors.
+2. **West wall (K5): sash stays,** as an estimate. Two photographs (S004 1 and 2, audit57 section 3) show a finished west front of piers and sash before the shop was built against it; the plan's plain line does not exclude sash, and R011 is not placed along the wall. Stated in the viewer.
+3. **Limewash 0.51: accepted as an estimate.** R016 and R017 establish the fact that columns were light-painted; the value is not taken from their tones. The machine shop's 0.20 is another material (D238).
+4. **Lamps unlit: stays** (`air_and_lamps.md`), morning hour.
+5. **Drill presses and emery stands in the west bay go:** no source puts machine tools in this room. A line shaft stays only where a photograph or plan supports it; benches with hand tools may stay as estimates.
+6. The dark west bay is a result of the bake. No fill light; exposure and eye adaptation belong to the core.
