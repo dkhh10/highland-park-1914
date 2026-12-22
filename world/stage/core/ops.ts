@@ -93,8 +93,8 @@ export const CREW: Record<string, { men: number[]; at: [number, number][] }> = {
   motor: { men: [1, 2, 3], at: [[0.42, 0.66], [2.1, 0], [0.42, -0.66]] },
   dash: { men: [0], at: [[0.42, -0.66]] }, tank: { men: [1], at: [[-0.42, 0.66]] }, muffler: { men: [2], at: [[-0.42, -0.66]] }, radiator: { men: [3], at: [[2.1, 0]] },
 };
-/** The carrier's timetable (ms before the part goes on): sets out for the kit, lifts the part; and how long his hands stay on it afterwards. Estimates. */
-export const CARRY = { go: 14000, lift: 7000, hold: 2000 } as const;
+/** The carrier's timetable (ms before the part goes on): sets out for the kit, leaves with it, having spent `up` raising it; and how long his hands stay on it afterwards. Estimates. */
+export const CARRY = { go: 14000, lift: 7000, up: 900, hold: 2000 } as const;
 /** 1914: parts that a man takes from the stock beside or over the line and holds until the car is there. Hands reach the car after this share of the operation. */
 export const FETCHED: Readonly<Record<number, { part: string; on: number; next: number }>> = { 8: { part: "tank", on: 0.34, next: 0.62 }, 18: { part: "dash", on: 0.34, next: 0.62 }, 38: { part: "radiator", on: 0.34, next: 0.62 } };
 

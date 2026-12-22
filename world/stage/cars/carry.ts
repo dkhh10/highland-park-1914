@@ -2,6 +2,7 @@
 // what (ManPose.carrying) and when a part is on (CarPose.fitted); here the part follows the hands in between.
 // All shapes are modelled in the frame of the car, so a carried part is the car's own part, moved.
 import * as THREE from "three/webgpu";
+import { CARRY } from "../core/ops";
 import { A as ROWS, FT, standAt } from "../core/plan";
 import type { CarPose, StageFrame } from "../contract";
 import type { Part } from "./batch";
@@ -11,7 +12,7 @@ import { componentOf, type Plant, type Put } from "./plant";
 /** Height of the middle of a carried part (m) and distance from a man's axis to it when he carries it alone. Estimates. */
 const HIGH: Record<string, number> = { frame: 0.92, front_axle: 0.72, rear_axle: 0.72, motor: 1.0, tank: 1.12, dash: 1.12, radiator: 1.08, muffler: 0.98 }, REACH = 0.4;
 /** Simulated ms: out of the kit into the hands, and out of the hands onto the car. */
-const LIFT = 900, FIT = 1300;
+const LIFT = CARRY.up, FIT = 1300;
 /** These come with their part but were never in anybody's hands: they show when it sits. */
 const EXTRA = new Set(["hoses", "tank_fit"]);
 

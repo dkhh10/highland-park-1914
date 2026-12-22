@@ -7,7 +7,7 @@ import type { Layout, SimEvent, UnitView, ViewState, WorkerView } from "../../..
 import { hash01 } from "../../src/instances";
 import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
 import { Agent, faceTo, turnTo, type Box, type Goal } from "./agent";
-import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor } from "./ops";
+import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, SLIDE_FOOT, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { Track } from "./track";
@@ -411,7 +411,9 @@ export class ChoreoB {
     Object.assign(g, { key: `fetch:${s.m}`, x, z, heading: -s.side * Math.PI / 2, action: "work", reach: table ? "waist" : "overhead", target: [x - s.side * 0.42, table ? 1.12 : 2.15, z], carrying: null, going: "walk" });
     if (Math.hypot(a.x - x, a.z - z) < 0.12) {
       if (q.at < 0) q.at = t;
-      if (t - q.at > 1300) { q.have = true; q.at = -1; }
+      const up = (t - q.at - 1300) / CARRY.up; // it comes down in his hands while he still stands there
+      if (up > 0) { g.carrying = F.part; g.reach = "waist"; g.target = [x - s.side * 0.42, (table ? 1.12 : 2.15) + ((table ? 1.12 : 1.15) - (table ? 1.12 : 2.15)) * Math.min(1, up), z]; }
+      if (up >= 1) { q.have = true; q.at = -1; }
     } else q.at = -1;
   }
   private aisleX(line: 1 | 2 | 3): number {

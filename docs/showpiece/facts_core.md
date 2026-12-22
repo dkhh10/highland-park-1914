@@ -24,7 +24,7 @@ simulation. Numbers live in `world/stage/core/plan.ts` and `ops.ts`.
 | Chassis crosswise to the row; radiators towards each row's truck aisle | estimate (D247): lengthwise leaves 1 to 2 ft between neighbours |
 | Shafts and columns already as on the 1914 plan | estimate (D248) |
 | Place, side and posture of each man of a gang; changes of place inside an operation | estimate; S001 gives gang and work, not places |
-| Who fetches a part and how: one man for tank, dash, muffler and radiator, two for an axle, three for frame and motor (`CREW`); sets out 14 s before the part goes on, lifts it 7 s before (`CARRY`) | estimate; S001 pp.135-136 gives only that parts were brought by hand |
+| Who fetches a part and how: one man for tank, dash, muffler and radiator, two for an axle, three for frame and motor (`CREW`); sets out 14 s before the part goes on, raises it in the last 0.9 s before he leaves the stock, 7 s before (`CARRY`) | estimate; S001 pp.135-136 gives only that parts were brought by hand |
 | Order in which kits go onto the car inside operation 4 (engine .08, dash .28, tank .42, muffler .58, radiator .72, small parts .90 of the operation) | estimate; the simulation times only the whole operation |
 | Kits lie beside the stand; which kit lies where | estimate; that everything was brought by hand is S001 pp.135-136 |
 | Truck aisles, docks at the south end, return through the west bay, order of the trucks | estimate; stock locations and distances are not stated in S001 |
@@ -94,29 +94,38 @@ The Gilbreths did not make one at Highland Park, and the panel does not say they
 
 ## 5. Cost of a frame
 
-GPU milliseconds (median) on the M2 for 2560 x 1440 output, high tier (render scale 0.55), hall and cars real,
-men still stand-ins, 60 frames per view, 22 December 2026, machine load 69-80 from other projects.
-Every pass ran about twice as slow in part of the frames (p90 of the whole frame 24-28 ms); the 10 % best took 10.4-13.4 ms.
+Paired: version A (before round 2, 8f535d81) and version B by turns in one run, 8 blocks of 24 frames, camera moving, simulation
+running, 2560 x 1440, high tier (render scale 0.55), hall and cars real, men still stand-ins, M2, 22 December 2026, load 5-13.
+`tools/stage_ab.ts`; median ms, difference = median of the block-by-block differences.
 
-| Pass | 1913 start | 1914 start | range over six views |
+| View | main thread A | B | B - A | GPU A | B | B - A |
+|---|---|---|---|---|---|---|
+| 1913 start | 7.9 | 4.8 | -3.1 | 13.9 | 12.1 | -3.8 (quarters -9.7 to -1.1) |
+| 1913 along | 9.2 | 5.3 | -3.8 | 15.0 | 22.3 | -0.2 (quarters -55 to +8: disturbed) |
+| 1914 start | 8.2 | 3.7 | -4.2 | 15.2 | 13.2 | -1.9 (quarters -52 to -1.1) |
+| 1914 along | 7.9 | 4.0 | -3.8 | 13.7 | 12.4 | -1.5 (quarters -2.7 to -1.3) |
+
+After this run the chain, rails and tank got their finest level back up to 2.6 m; that is not in these numbers.
+Targets: main thread 6 ms, met in all four views; GPU 11 ms, not met (best quarter 11.4-12.8).
+
+- Main thread: hall and cars draw through one `DrawPool` each (`core/pool.ts`), so three.js handles a few meshes instead of
+  hundreds. Render bundles would gain at most the 0.1-0.2 ms that recording draws still takes (CPU profile, 1914 start: 3.4 ms a
+  frame, `writeBuffer` 0.9, draw 0.12), and a bundle would freeze a draw list that changes every frame: not used.
+- GPU: cars are the largest part of the scene pass (4.4 of 7.8 ms in 1914, 1.7-2.5 of 5.9 in 1913). Levels of detail now
+  change at half the distance they did (the finest ends at 1.3 m), except tank, chain and rails, where straps and round rollers were lost. The sun shadow costs 0.7 ms, so caching its static part would gain little: not done.
+- **GPU numbers count only when every frame waits for the GPU.** With frames in the queue the work of other programs lands inside
+  our passes. The table of 22 December that stood here before (13.8 ms) was measured with a queue.
+
+Live smoothness (`tools/stage_smooth.ts`: our page by turns with an empty page that only clears the screen, three rounds of 8 s):
+
+| | frames late | over 60 ms | longest |
 |---|---|---|---|
-| scene | 5.8 | 7.2 | 4.4-7.3 |
-| temporal upscaling | 2.6 | 2.7 | 2.6-3.1 |
-| curve and lens | 1.1 | 1.2 | 1.1-1.3 |
-| bloom | 0.7 | 0.7 | 0.7 |
-| contact occlusion | 0.4 | 0.4 | 0.4-0.5 |
-| sun shadow | 0.4 | 0.3 | 0.3-0.6 |
-| combine | 0.4 | 0.4 | 0.4 |
-| haze and shafts | 0.3 | 0.3 | 0.2-0.4 |
-| floor reflection | 0.3 | 0.3 | 0.2-0.4 |
-| **whole frame** | **13.8** | **13.8** | **13.8-14.8** |
+| 1913 | 46 % | 35 % | 200 ms |
+| 1914 | 15 % | 11 % | 150 ms |
+| empty page | 26 % | 21 % | 233 ms |
 
-The target of 13.5 ms is just missed, and the real men still have to fit. Measure again with
-`tools/stage_shot.ts --cam start --size 2560x1440 --gpu 60`.
-
-Live in the browser at 2560 x 1440 (`world/stage/core/test/shell.ui.ts --size 2560x1440`, same day, load 20-80), the
-result changed from run to run: median 16.7 ms in most runs, but also 33 ms and once 83 ms, with single frames up to
-200 ms. The main thread needs 13-15 ms a frame there, about two thirds of it three.js submitting the draws. In the slow
-stretches the main thread was mostly idle, so the wait was for the GPU; other programs used it too, and how much is
-theirs was not separated. At 1600 x 900 the median was 16.7 ms in five of
-six WebGPU measurements (two of the six with stand-in hall and cars) and 33 ms in the sixth.
+In the late frames of ours the main thread was free, no pipeline was made and the longest garbage collection took 3.9 ms; the GPU
+finished 160-450 ms after the submit. The empty page has the same stretches, so at least most of them come from other work on the GPU;
+which program is not known. 1913 was late more often than the empty page and 1914 less often: with three rounds that may be chance or
+our heavier frame, this is not separated. Median and p99 of single live runs (`core/test/shell.ui.ts --size 2560x1440`): 1913 16.7 / 16.8 ms
+at load 12 and 66.7 / 150 at load 21; 1914 16.8 / 167 and 16.7 / 16.8 in the same two runs.
