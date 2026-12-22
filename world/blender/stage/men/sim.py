@@ -59,7 +59,16 @@ def shod(f, m):
     """The figure with boots in place of bare feet, as collider."""
     f = dict(f); foot = sum(f["CW"][:, BI[b + s]] for b in ("foot.", "toe.") for s in "LR"); F = f["CF"][~(foot[f["CF"]] > .5).any(1)]; V, W = [f["CV"]], [f["CW"]]; o = len(f["CV"]); Fs = [F]
     for s in "LR": a, b, c = collider_foot(boot(f, s, cap=m != "A", seed=ord(m) - 65)); V.append(a); W.append(c); Fs.append(b + o); o += len(a)
-    f["CV"], f["CW"], f["CF"] = np.concatenate(V), np.concatenate(W), i32(np.concatenate(Fs)); return f
+    f["CV"], f["CW"], f["CF"] = np.concatenate(V), np.concatenate(W), i32(np.concatenate(Fs)); f["CV"] = seat(f); return f
+
+
+def seat(f):
+    """Collider without the gluteal cleft and with a fuller seat: trousers span it, they do not follow it."""
+    import scipy.sparse as sp
+    V, F = f["CV"].copy(), f["CF"]; cr = f["J"][BI["thigh.L"]][1]; y0, y1 = cr - .16, cr + .30; b = f["CW"][:, BI["pelvis"]] + f["CW"][:, BI["spine1"]] + f["CW"][:, BI["spine2"]] + sum(f["CW"][:, BI["thigh." + s]] for s in "LR"); m = np.clip((V[:, 1] - y0) / .06, 0, 1) * np.clip((y1 - V[:, 1]) / .06, 0, 1) * np.clip(b * 2 - .6, 0, 1); m *= np.clip((V[:, 2].mean() + .03 - V[:, 2]) / .05, 0, 1)
+    e = np.unique(np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0); A = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(V),) * 2).tocsr(); A = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; V0 = V.copy()
+    for _ in range(260): V += (A @ V - V) * m[:, None] * .8
+    n = vnormals(V0, F); d = V - V0; d -= n * np.minimum((d * n).sum(1), 0)[:, None]; l = np.linalg.norm(d, axis=1, keepdims=True); d *= np.minimum(1, .05 / np.maximum(l, 1e-9)); return V0 + d + n * (m * .007)[:, None]   # outward only: never inside the real body
 
 
 def dress(m, clipname, out=None, outfit=None):

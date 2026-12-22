@@ -108,9 +108,9 @@ def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17, stud=False):
     return G
 
 
-def trousers(F, h=.0150, hip=.13, knee=.51, hem=.43, turn=False):
+def trousers(F, h=.0150, hip=.19, knee=.54, hem=.44, turn=False):
     """High-waisted wool trousers: two fronts, two backs, waistband. y = world height."""
-    yw = F.waist + .012; yc = F.crotch - .035; hy = F.crotch + .10; gw = F.girth(F.waist) + .045; gh = F.girth(hy) + hip; ank = F.j("foot.L")[1]; ye = ank - .03; hipx = F.j("thigh.L")[0]; P, seams = [], []; nl = seg(yc - ye, h * 1.05); no = seg(yw - ye, h); nh = seg(hem / 2, h); nc = seg(yw - yc + .05, h)
+    yw = F.waist + .012; yc = F.crotch - .052; hy = F.crotch + .10; gw = F.girth(F.waist) + .045; gh = F.girth(hy) + hip; ank = F.j("foot.L")[1]; ye = ank - .03; hipx = F.j("thigh.L")[0]; P, seams = [], []; nl = seg(yc - ye, h * 1.05); no = seg(yw - ye, h); nh = seg(hem / 2, h); nc = seg(yw - yc + .05, h)
     qw, qh = gw / 4, gh / 4; yk = (F.j("shin.L")[1])
     def tl(s): return s
     def place(k, front):
@@ -120,7 +120,7 @@ def trousers(F, h=.0150, hip=.13, knee=.51, hem=.43, turn=False):
             c = np.stack([np.interp(-y, -chain[:, 1], chain[:, q]) for q in (0, 2)], 1); wl = np.interp(y, [ye, yk, yc], [hem / 2, knee / 2, width_c[front]]); u = np.clip(x / wl, 0, 1.0); th = np.pi * u; r = wl / np.pi; r = np.maximum(r, .062); leg = np.stack([c[:, 0] + sg * r * np.cos(th), y, c[:, 1] + .018 * np.interp(y, [yk, yc], [0, 1]) + sz * r * np.sin(th)], 1)
             a, b, cz = F.ell(y, None, .016); q = np.interp(y, [hy, yw], [qh, qw]); u = np.clip(x / q, 0, 1.); th = np.pi / 2 * u; tor = np.stack([sg * a * np.cos(th), y, cz + sz * b * np.sin(th)], 1); w = np.clip((y - yc + .02) / .09, 0, 1)[:, None]; w = w * w * (3 - 2 * w); return leg * (1 - w) + tor * w
         return f
-    width_c = {True: qh + .055, False: qh + .115}
+    width_c = {True: qh + .055, False: qh + .135}
     for k in "LR":
         for front in (True, False):
             n = ("f" if front else "b") + k; wc = width_c[front]; hk = wc - qh; q = qh; dart = 0
@@ -170,7 +170,7 @@ def apron(F, h=.0155, side=.40):
     sk = Panel("skirt", e, h, pl); nw = F.torso(1, None, .03)
     # neck loop: bib corner, over the shoulder by the neck, round the nape
     x0 = bw - .012; up = lambda sg: [nw(np.array([sg * x]), np.array([y]))[0] for x, y in ((x0, yt - .01), (x0 * .98, yt + .05), (.092, yt + .12))]; top = float(F.ridge(np.array([.08]))[0]) + .015; nz = F.neck[2]
-    loop_ = up(1) + [np.array([.082, top, nz + .03]), np.array([.074, top + .012, nz - .035]), np.array([.035, top + .012, nz - .083]), np.array([0, top + .010, nz - .092])]; loop_ = np.array(loop_ + [q * [-1, 1, 1] for q in loop_[:-1][::-1]]); n1, _ = strip(F, "loop", curve(*loop_, n=8), .026, h=.013, slack=.94)
+    loop_ = up(1) + [np.array([.082, top, nz + .03]), np.array([.074, top + .012, nz - .035]), np.array([.035, top + .012, nz - .083]), np.array([0, top + .010, nz - .092])]; loop_ = np.array(loop_ + [q * [-1, 1, 1] for q in loop_[:-1][::-1]]); n1, _ = strip(F, "loop", curve(*loop_, n=8), .026, h=.013, slack=.86)
     ties = []
     for sg in (1, -1):
         th = np.linspace(2 * np.pi * (ww - .008) / per, np.pi - .02, 14); a, b_, c = F.ell(np.full(14, yw), None, .035); q = np.stack([sg * a * np.sin(th), yw - .008 + .012 * (th - th[0]), c + b_ * np.cos(th)], 1); p, _ = strip(F, "tie" + "LR"[sg < 0], q, .022, h=.013); ties.append(p)

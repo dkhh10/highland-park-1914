@@ -9,7 +9,7 @@ import { launchChrome, REPO } from "../scorer/ui/harness";
 const arg = (n: string, d = "") => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : d; };
 /** name -> eye, target, vertical field of view, time (s). */
 const V: Record<string, [number[], number[], number, number]> = {
-  trio: [[0, 1.55, 6], [0, .82, .1], 27, .4], trio_side: [[5.2, 1.5, 3.0], [0, .88, .1], 24, .9], trio_back: [[-1.8, 1.6, -5.7], [0, .9, 0], 25, .4],
+  trio: [[0, 1.55, 6], [0, .82, .1], 27, .4], trio_side: [[5.2, 1.5, 3.0], [0, .88, .1], 24, .9], trio_back: [[-1.0, 1.6, -5.4], [0, .85, 0], 28, .4],
   A15: [[-1.75, 1.45, 1.55], [-1.42, .88, .15], 50, .5], B15: [[.35, 1.55, 1.5], [0, 1.10, 0], 46, .3], C15: [[.55, 1.55, 1.40], [1.24, 1.10, .1], 48, .5],
   B_full: [[.9, 1.4, 2.9], [0, .88, 0], 36, .3], C_side: [[2.95, 1.35, 1.9], [1.3, .85, .2], 38, .5], A_side: [[-3.3, 1.3, 1.6], [-1.45, .75, .15], 38, .5],
   head_A: [[-1.62, 1.02, 1.35], [-1.50, 1.16, .55], 20, .5], head_B: [[.28, 1.60, .92], [.03, 1.55, .08], 21, .3], head_C: [[.72, 1.50, .98], [1.12, 1.41, .27], 24, .5], head_Bs: [[.95, 1.62, .35], [0, 1.55, .03], 20, .3], head_Cb: [[1.95, 1.75, -.55], [1.2, 1.53, .2], 22, .5],
@@ -27,6 +27,7 @@ try {
   const pre = arg("eval"); if (pre) console.log("eval", JSON.stringify(await page.evaluate(pre)));
   for (const n of arg("views").split(",").filter(Boolean)) { const v = V[n]; await shot(v[3] - 1 / 30, v); await shot(v[3], v); await grab(resolve(out, `${who}_${n}.png`)); console.log("shot", n); }
   if (arg("clip")) for (const n of arg("clip").split(",")) { const v = V[n]; const d = resolve(out, `${who}_${n}_f`); mkdirSync(d, { recursive: true }); const N = Math.round(Number(arg("secs", "5")) * 30); for (let i = 0; i < N; i++) { await shot(i / 30, v); await grab(resolve(d, String(i).padStart(4, "0") + ".png")); } console.log("clip", n, N); }
+  if (arg("thru")) { const v = V[arg("gpuview", "trio")]; await shot(0, v); await shot(1 / 30, v); console.log("thru", JSON.stringify(await page.evaluate((n: number) => window.__men.thru(n), Number(arg("thru"))))); }
   if (arg("gpu")) { const v = V[arg("gpuview", "trio")]; await shot(0, v); console.log("gpu", JSON.stringify(await page.evaluate((n: number) => window.__men.gpu(n), Number(arg("gpu"))))); }
 } finally { await browser.close(); await server.close(); }
 process.exit(0);
