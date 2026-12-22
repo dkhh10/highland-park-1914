@@ -1,5 +1,5 @@
 """Combines the bake steps into what the viewer loads (assets/stage/hall/light).
-Light map: sky + bounced sun, denoised inside each chart, gutters filled, gamma 2.2 WebP.
+Light map: sky + bounced sun, denoised, gutters filled, gamma 3 WebP, colour apart.
 Probes: six facets per probe to L1 (c, gx, gy, gz) in world axes; probes inside solids take their neighbours.
 Run python3 world/blender/stage/hall/bake_pack.py [years]
 """
@@ -16,22 +16,28 @@ LUM = np.array([.2126, .7152, .0722])
 
 
 def denoise(E, valid):
-    """Joint bilateral on log irradiance, twice; keeps contact shadows, removes sampling grain."""
-    X = np.log(np.maximum(E, 1e-4)); L0 = nd.gaussian_filter(X @ LUM * valid, 1.2) / np.maximum(nd.gaussian_filter(valid.astype(float), 1.2), 1e-3)
-    for sig in (.16, .10):
-        num = np.zeros_like(X); den = np.zeros(valid.shape)
-        for dy in range(-3, 4):
-            for dx in range(-3, 4):
+    """Outliers to the local median, then a joint bilateral on log irradiance. Where a patch is noisier than it is
+    structured (the dark west side) the range filter opens up, so grain does not turn into blotches."""
+    v = valid.astype(float); Y = E @ LUM; med = nd.median_filter(np.where(valid, Y, 0), 3); hot = valid & (med > 1e-4) & (Y > 2.2 * med)
+    E = np.where(hot[..., None], E * (med / np.maximum(Y, 1e-9))[..., None], E); X = np.log(np.maximum(E, 1e-4)); G = X @ LUM
+    ga = lambda f, s: nd.gaussian_filter(f * v, s) / np.maximum(nd.gaussian_filter(v, s), 1e-3)
+    fine, mean = ga(G, .9), ga(G, 1.6); grain = np.sqrt(np.maximum(ga((G - fine) ** 2, 2.5), 0))  # pixel noise around a small blur
+    L0 = mean
+    for pas, (R, sp) in enumerate(((5, 14.), (4, 9.))):
+        sig = np.clip(grain * (1.1 if pas == 0 else .6), .10 if pas == 0 else .07, .6); num = np.zeros_like(X); den = np.zeros(valid.shape)
+        for dy in range(-R, R + 1):
+            for dx in range(-R, R + 1):
                 v2 = np.roll(valid, (dy, dx), (0, 1)); g = np.roll(L0, (dy, dx), (0, 1))
-                w = v2 * np.exp(-(dx * dx + dy * dy) / 7. - ((g - L0) / sig) ** 2 / 2)
+                w = v2 * np.exp(-(dx * dx + dy * dy) / sp - ((g - L0) / sig) ** 2 / 2)
                 num += w[..., None] * np.roll(X, (dy, dx), (0, 1)); den += w
-        X = np.where(den[..., None] > 1e-6, num / np.maximum(den, 1e-6)[..., None], X); L0 = X @ LUM
+        X = np.where(den[..., None] > 1e-6, num / np.maximum(den, 1e-6)[..., None], X); L0 = ga(X @ LUM, .7)
     return np.exp(X)
 
 
 def lightmap(y):
     a, b = np.load(f"{B}/{y}_lm_sky.npy"), np.load(f"{B}/{y}_lm_sun.npy"); valid = a[..., 3] > .5
-    E = denoise(np.maximum(a[..., :3] + b[..., :3], 0), valid)
+    E = np.maximum(a[..., :3] + b[..., :3], 0); valid &= nd.gaussian_filter(E @ LUM, 1.) > 3e-4  # buried faces stay out of the filter
+    E = denoise(E, valid)
     # black interiors (faces buried in other masonry) and gutters take the nearest lit texel of their own tile
     good = valid & (E @ LUM > 2e-4); out = E.copy()
     for x, yy, w, h in LAY["lm"][y]["rects"]:

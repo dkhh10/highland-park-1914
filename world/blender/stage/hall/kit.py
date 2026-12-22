@@ -311,6 +311,14 @@ def pit(seed, q):
     return m
 
 
+def pit_jacket():
+    """Dark solid around a pit: no sun finds a joint between its thin faces."""
+    w, L, d = PITS[0][1] - PITS[0][0], PITS[0][3] - PITS[0][2], D["pits"]["s"]["depth"]["ft"] * FT; m = Mesh().style(**{**BARE, "tint": (.2, .2, .2)}); h = d + .3
+    for x in (-.2, w + .2): m.box((.3, L + .7, h), (x, L / 2, -.012 - h / 2), b=0)
+    for y in (-.2, L + .2): m.box((w + .7, .3, h), (w / 2, y, -.012 - h / 2), b=0)
+    m.box((w + .7, L + .7, .1), (w / 2, L / 2, -d - .3), b=0); return m
+
+
 def backing(door=False, floor_=True, west=True):
     """Dark core of walls, slab and ground: closes every hairline joint. One bay."""
     m = Mesh().style(layer="smooth", tint=(.02, .02, .02), grime=1.); w = XE - XW
@@ -319,8 +327,8 @@ def backing(door=False, floor_=True, west=True):
     if floor_: m.box((w + .5, h, .1), (w / 2, y, -.08), b=0)
     else: m.box((w + .5, h, .1), (w / 2, y, -1.45), b=0)
     if west:
-        for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF), (-WALL / 2 - .01, yy, FTF / 2), b=0)
-        m.box((WALL - .22, 5.3, SASH["sill"] - .14), (-WALL / 2 - .01, y, SASH["sill"] / 2 - .07), b=0); m.box((WALL - .24, h, FTF - 11.5 * FT - .06), (-WALL / 2 - .01, y, (FTF + 11.5 * FT) / 2 + .03), b=0)
+        for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF + .1), (-WALL / 2 - .01, yy, FTF / 2 - .05), b=0)
+        m.box((WALL - .22, 5.3, SASH["sill"] - .02), (-WALL / 2 - .01, y, SASH["sill"] / 2 - .13), b=0); m.box((WALL - .24, h, FTF - 11.5 * FT - .06), (-WALL / 2 - .01, y, (FTF + 11.5 * FT) / 2 + .03), b=0)
     else: m.box((.1, h, FTF), (-.12, y, FTF / 2), b=0)
     for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF), (w + WALL / 2 + .01, yy, FTF / 2), b=0)
     if not door: m.box((WALL - .22, 5.3, SASH["sill"] - .14), (w + WALL / 2 + .01, y, SASH["sill"] / 2 - .07), b=0)
@@ -333,7 +341,7 @@ def main():
     for i, y in enumerate(D["facadeY"][:-1]):
         a, b = y * FT, (y + 20) * FT; ps = [(p[0], p[1], max(p[2], a) - a, min(p[3], b) - a) for p in PITS if p[2] < b and p[3] > a]
         if ps: part(f"floor_pit{i}", "floor", [floor(ps)], [400], lm="planar"); print("pit bay", i, ps)
-    if PITS: part("pit", "masonry", [pit(50, 0), pit(50, 1)], [25, 80], lm=[64, 128]); part("backing_pit", "object", [backing(False, False)], [400])
+    if PITS: part("pit", "masonry", [pit(50, 0), pit(50, 1)], [25, 80], lm=[64, 128]); part("backing_pit", "object", [backing(False, False)], [400]); part("pit_jacket", "object", [pit_jacket()], [80])
     part("backing_door", "object", [backing(True)], [400])
     for i, q in enumerate(D["planBoxes"]["westWall"]): part(f"shaft{i}", "masonry", [shaft((q["Y"][1] - q["Y"][0]) * FT, 30 + i, 0), shaft((q["Y"][1] - q["Y"][0]) * FT, 30 + i, 1)], [30, 400], lm=[176, 120])
     part("end_wall", "masonry", [end_wall(40, 0), end_wall(40, 1)], [30, 400], lm=[128, 40])

@@ -56,7 +56,7 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture): Exterior {
   const cl = texture(noise, vec2(away.z.div(away.y.max(0.03).add(0.12)).mul(0.16), away.x.div(away.y.max(0.03).add(0.12)).mul(0.23))), veil = smoothstep(0.42, 0.75, cl.r).mul(smoothstep(0.02, 0.2, away.y));
   sky.colorNode = mix(skyRadiance(away), vec3(1.15, 1.12, 1.06), veil.mul(0.28)).mul(uLight);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(390, 48, 24), sky);
-  dome.position.set(l.x[1], 0, mid); dome.renderOrder = -10; dome.frustumCulled = false;
+  dome.position.set(l.x[1], 0, mid); dome.renderOrder = 4; dome.frustumCulled = false;
 
   const mat = new THREE.MeshBasicNodeMaterial({ name: "hall_exterior" });
   {

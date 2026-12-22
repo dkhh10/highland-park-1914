@@ -79,3 +79,14 @@ floor, soffit, walls, columns and shafts: `E = 2 * colour * pow(grey, gamma) * r
 | clear sky with city haze | CIE clear sky, polluted (type 13); 14,000 lux horizontal without sun | estimate; CIE S 011 / ISO 15469 |
 
 Status: format fixed 2026-12-22. Numbers in the tables are what `light.json` states; the file wins.
+
+## Measured bake (22 Dec, 192 samples, Metal, `-t 4`)
+
+About 5 min per year in four resumable steps (1914: 90 + 57 + 68 + 58 s, 1913: 94 + 61 + 70 + 52 s). `bake_pack.py`
+takes outliers to the local median and widens its filter where grain exceeds structure; the dark west side needs it.
+Mean irradiance at 1.5 m height without direct sun, in lux (probe grid, 1 unit = 6,000 lux), from the west wall to the windows:
+
+| X, ft | 743 | 756 | 769 | 782 | 795 | 808 |
+|---|---|---|---|---|---|---|
+| 1913 | 150 | 150 | 250 | 380 | 880 | 2,170 |
+| 1914 | 180 | 130 | 200 | 290 | 680 | 1,800 |

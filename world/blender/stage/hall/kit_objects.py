@@ -202,7 +202,7 @@ def oil_can(m, at, r=I3):
 def coat(m, y, z, seed, q):
     """A jacket hung by its loop: drawn-in top, folds running down, two limp sleeves."""
     rng = rngof(seed, 71); tint = CLOTHS[int(rng.integers(len(CLOTHS)))]; Lh = rng.uniform(.68, .98); W = rng.uniform(.30, .40); ph = rng.random(6) * 6.28
-    m.style(layer="cloth", tint=tuple(np.array(tint) * rng.uniform(1.6, 2.4)), metal=0., grime=.35)
+    m.style(layer="cloth", tint=tuple((np.array(tint) * .55 + np.mean(tint) * .45) * rng.uniform(.8, 1.5)), metal=0., grime=.35)
     def fn(u, v):
         a = u * 2 * np.pi; w = W * (.16 + .84 * np.clip(v * 3.2, 0, 1) ** .7) * (1 + .13 * v) / 2; d = .045 + .075 * np.clip(v * 2, 0, 1)
         f = 1 + (.10 * np.sin(5 * a + ph[0] + v * 2) + .08 * np.sin(8 * a + ph[1] - v) + .05 * np.sin(13 * a + ph[2])) * np.clip(v * 2.5, 0, 1)
@@ -211,7 +211,7 @@ def coat(m, y, z, seed, q):
     m.patch(fn, 44 if q == 0 else 12, 16 if q == 0 else 4, 1.1, Lh, lm=False, uv=lambda u, v, P: np.c_[u * 1.1, v * Lh], cav=.8)
     for s in (-1, 1):
         n = 9 if q == 0 else 3; t = np.linspace(0, 1, n); l = Lh * rng.uniform(.66, .8)
-        m.tube(np.c_[.07 + .03 * np.sin(t * 3 + ph[1]) + .03 * t, y + s * (W * .40 + .05 * np.sin(t * 2.6)), z - .10 - t * l], np.interp(t, [0, .15, .6, 1], [.03, .062, .055, .052]) * (1 + .07 * np.sin(t * 17 + ph[2])), 10 if q == 0 else 5, cav=.8)
+        m.tube(np.c_[.07 + .03 * np.sin(t * 3 + ph[1]) + .03 * t, y + s * (W * .40 + .05 * np.sin(t * 2.6)), z - .10 - t * l], np.interp(t, [0, .15, .6, 1], [.026, .050, .044, .042]) * (1 + .07 * np.sin(t * 17 + ph[2])), 10 if q == 0 else 5, cav=.8)
 
 
 def hat(m, y, z, seed, q):
@@ -219,7 +219,7 @@ def hat(m, y, z, seed, q):
     if k == 0:  # derby
         m.style(layer="cloth", tint=(.13, .12, .115), metal=0., grime=.4).lathe([(.150, .012), (.152, .018), (.135, .006), (.100, .004), (.098, .035), (.094, .085), (.070, .122), (.035, .137), (0, .140)], s, at, r, crease=75)
     elif k == 1:  # soft felt
-        m.style(layer="cloth", tint=(.38, .32, .25), metal=0., grime=.5).lathe([(.158, .004), (.156, .010), (.110, .012), (.096, .016), (.092, .06), (.080, .105), (.055, .112), (.020, .098), (0, .096)], s, at, r, crease=75)
+        m.style(layer="cloth", tint=(.27, .24, .20), metal=0., grime=.5).lathe([(.158, .004), (.156, .010), (.110, .012), (.096, .016), (.092, .06), (.080, .105), (.055, .112), (.020, .098), (0, .096)], s, at, r, crease=75)
     else:  # cloth cap
         m.style(layer="cloth", tint=(.42, .38, .33), metal=0., grime=.45).lathe([(.098, 0), (.100, .02), (.132, .036), (.128, .058), (.075, .074), (.012, .078), (.010, .084), (0, .085)], s, at, r, crease=75)
         m.box((.075, .15, .006), at + r @ [.118, 0, .006], r @ rot("y", 12), b=.002)

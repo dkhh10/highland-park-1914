@@ -47,8 +47,8 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const t = texture(tx.lm, st); lmNodes.push(t);
     const h = texture(tx.lmc, st); lmcNodes.push(h);
     const E = h.rgb.mul(2).mul(pow(t.g, LM_GAMMA)).mul(uniforms.lmRange).mul(uLight);
-    const Ep = hall.irradiance(positionWorld.add(normalWorldGeometry.mul(0.2)), normalWorldGeometry);
-    return mix(Ep, E, uniforms.lmOn).mul(hall.relief(positionWorld.add(normalWorldGeometry.mul(0.2)), nDetailWorld, normalWorldGeometry));
+    // no light map yet (a year not baked): a flat 1200 lux instead, so that the hall can still be built
+    return mix(vec3(0.2).mul(uLight), E, uniforms.lmOn).mul(hall.relief(positionWorld.add(normalWorldGeometry.mul(0.2)), nDetailWorld, normalWorldGeometry));
   };
   const toWorld = (nv: any) => nv.transformDirection((TSL as any).cameraWorldMatrix);
 
@@ -78,7 +78,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const inD = step(0.01, mk.z).mul(smoothstep(0.006, -0.006, y.sub(edge))).mul(step(0.5, mk.w));
     const scuff = clamp(smoothstep(0.62, 0.80, w2.g.mul(0.55).add(texture(tx.stain, q.div(2.3)).g.mul(0.5)).add(mk.y.mul(0.34)).add(smoothstep(0.35, 0.0, y).mul(0.12))), 0, 1);
     const dk = inD.mul(float(1).sub(scuff.mul(0.8))).toVar();
-    c = mix(c, vec3(0.082, 0.070, 0.056).mul(mix(0.75, 1.3, w1.g)), dk); rough = mix(rough, float(0.52), dk);
+    c = mix(c, vec3(0.082, 0.070, 0.056).mul(mix(0.75, 1.3, w1.g)), dk); rough = mix(rough, float(0.66), dk);
     // soot under the soffit, rain-like streaks, hands and shoulders, floor dirt
     const soot = smoothstep(2.3, 3.66, y).mul(smoothstep(0.25, 0.85, w1.r.mul(0.6).add(w2.r.mul(0.4)))).mul(0.42);
     const run = smoothstep(0.58, 0.82, nz(vec2(st.x.add(st.y).mul(0.9).add(seed.mul(9)), y.mul(0.09).add(seed)), 1.7).g).mul(0.35).mul(step(0.01, mk.z));
@@ -88,7 +88,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     c = c.mul(mix(vec3(1), vec3(0.30, 0.24, 0.17), hand)); rough = mix(rough, float(0.42), hand.mul(0.8));
     c = c.mul(mix(vec3(1), vec3(0.34, 0.28, 0.21), low));
     c = c.mul(col.rgb.mul(2));
-    let nn = nxy(sN).mul(mix(1.25, 0.95, paint)).add(nxy(lN).mul(paint.mul(0.35).add(0.05)));
+    let nn = nxy(sN).mul(mix(1.25, 0.95, paint)).mul(mix(1, 0.45, dk.mul(isBrick))).add(nxy(lN).mul(paint.mul(0.35).add(0.05)));
     const nv = bump(nn, q).toVar();
     masonry.colorNode = c; masonry.roughnessNode = clamp(rough, 0.2, 1); masonry.metalnessNode = float(0); masonry.normalNode = nv;
     masonry.aoNode = mix(sN.a, float(1), paint.mul(0.5));

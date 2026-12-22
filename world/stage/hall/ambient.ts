@@ -39,6 +39,8 @@ export class HallAmbient {
     const q = this.uvw(pos), v = vec4(1, n.x, n.y, n.z);
     return max(vec3(dot(this.tex[0].sample(q).level(0), v), dot(this.tex[1].sample(q).level(0), v), dot(this.tex[2].sample(q).level(0), v)), 0).mul(uLight);
   }
+  /** The same from the green channel only, one texture read instead of three; for blurred reflections. */
+  private grey(pos: any, n: any): any { return max(dot(this.tex[1].sample(this.uvw(pos)).level(0), vec4(1, n.x, n.y, n.z)), 0).mul(uLight).mul(vec3(1.05, 1, 0.88)); }
   /** How much more or less light a detail normal catches than the smooth surface: relief under light maps. */
   relief(pos: any, nDetail: any, nGeo: any): any {
     const q = this.uvw(pos), g = this.tex[1].sample(q).level(0);
@@ -76,7 +78,7 @@ export class HallAmbient {
       const bc = r.mul(r).mul(tc).mul(1.1).add(0.012);
       const zc = abs(fract(hc.z.negate().sub(R.y0).div(R.bay).add(0.5)).sub(0.5)).mul(R.bay);
       const cover = clamp(float(0.27).sub(zc).div(bc).add(0.5), 0, 1).mul(clamp(float(0.54).div(bc), 0, 1)).mul(step(0.05, tc)).mul(step(tc, te)).mul(clamp(min(hc.y, float(R.clear).sub(hc.y)).div(bc).add(0.5), 0, 1)).mul(step(1e-4, tc));
-      const ec = this.irradiance(hc.sub(vec3(d.x.sign().mul(0.5), 0, 0)), vec3(d.x.sign().negate(), 0, 0)).mul(mix(0.08, 0.42, step(1.07, hc.y))).div(Math.PI);
+      const ec = this.grey(hc.sub(vec3(d.x.sign().mul(0.5), 0, 0)), vec3(d.x.sign().negate(), 0, 0)).mul(mix(0.08, 0.42, step(1.07, hc.y))).div(Math.PI);
       hit = mix(hit, ec, cover);
     }
     return hit;

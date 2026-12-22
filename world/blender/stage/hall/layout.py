@@ -80,7 +80,7 @@ def structure(S, A, year):
         S.block(XW, XW + 20, *q["Y"])
     if year == "1914" and "pit" in KIT:
         w, (a, b) = D["pits"]["s"]["width"]["ft"], D["pits"]["s"]["ft"]
-        for x in D["lineX"]: S.put("pit", x - w / 2, D["southEndY"] + a, lm=A.rect(64, 128)); S.block(x - w / 2, x + w / 2, D["southEndY"] + a, D["southEndY"] + b)
+        for x in D["lineX"]: S.put("pit_jacket", x - w / 2, D["southEndY"] + a); S.put("pit", x - w / 2, D["southEndY"] + a, lm=A.rect(64, 128)); S.block(x - w / 2, x + w / 2, D["southEndY"] + a, D["southEndY"] + b)
     # the two leaves of door D stand open, folded back against the outside wall
     a, b = D["door"]["Y"]; S.put("door_leaf", XE + 1.62, a - 7.3); S.put("door_leaf", XE + 1.62, b + .1)
     if "end_wall" in KIT:

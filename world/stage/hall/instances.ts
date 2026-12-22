@@ -44,6 +44,8 @@ export class PartField {
       mesh.name = `${name}.L${l}`; mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false;
       mesh.castShadow = meta.cls !== "glass" && meta.cls !== "glow" && meta.cls !== "floor" && meta.cls !== "decal" && meta.shadow !== false;
       mesh.receiveShadow = meta.cls !== "glass";
+      // near and solid things first, floor and soffit last: instances carry no depth order of their own
+      mesh.renderOrder = (name.startsWith("column") ? -4 : meta.cls === "floor" || name === "ceiling" ? 1 : meta.cls === "masonry" ? -2 : -3) + l * 0.1;
       if (meta.cls === "decal") mesh.renderOrder = 5;
       if (meta.cls === "glass") mesh.renderOrder = 10;
       this.group.add(mesh);

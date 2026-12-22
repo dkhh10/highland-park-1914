@@ -7,7 +7,7 @@
 import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { prune, quantize, reorder } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,11 +19,27 @@ const doc = new Document();
 const buf = doc.createBuffer();
 const scene = doc.createScene('hall_kit');
 const S = 18;
+await MeshoptSimplifier.ready;
+/** Stock with hundreds of loose pieces gets one more step by simplifying: [from LOD, share of its triangles]. */
+const STEPS: Record<string, { from: [number, number][]; dist: number[] }> = {};
+for (const k of ['rack_bins0', 'rack_bins1', 'rack_bins2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45]], dist: [6, 24, 95] };
+for (const k of ['crates0', 'crates1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.4]], dist: [7, 24, 80] };
+for (const k of ['shelf0', 'shelf1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.25]], dist: [7, 20, 80] };
+for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [9, 24, 60] };
+STEPS.lamp = STEPS.lamp_high = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [9, 24, 70] };
+const outLods: Record<string, number[]> = {};
 for (const [name, p] of Object.entries(kit)) {
-  p.lods.forEach((l, i) => {
+  const from = STEPS[name]?.from ?? p.lods.map((_, i) => [i, 1] as [number, number]); outLods[name] = [];
+  from.forEach(([src, share], i) => {
+    const l = p.lods[src];
     const v = new Float32Array(raw.buffer.slice(raw.byteOffset + l.off, raw.byteOffset + l.off + l.verts * S * 4));
-    const f = new Uint32Array(raw.buffer.slice(raw.byteOffset + l.off + l.verts * S * 4, raw.byteOffset + l.off + l.verts * S * 4 + l.tris * 12));
+    let f = new Uint32Array(raw.buffer.slice(raw.byteOffset + l.off + l.verts * S * 4, raw.byteOffset + l.off + l.verts * S * 4 + l.tris * 12));
     const n = l.verts;
+    if (share < 1) {
+      const xyz = new Float32Array(n * 3); for (let k = 0; k < n; k++) xyz.set([v[k * S], v[k * S + 1], v[k * S + 2]], k * 3);
+      f = new Uint32Array(MeshoptSimplifier.simplify(f, xyz, 3, Math.floor(l.tris * share) * 3, 1, ['Prune'])[0]);
+    }
+    outLods[name].push(f.length / 3);
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), lm = new Uint16Array(n * 2), col = new Uint16Array(n * 4), mask = new Uint8Array(n * 4);
     const q16 = (x: number) => Math.max(0, Math.min(65535, Math.round(x * 65535)));
     for (let k = 0; k < n; k++) {
@@ -50,5 +66,5 @@ doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({
 const out = join(root, 'assets/stage/hall/kit.glb');
 await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(out, doc);
 console.log(`${out} ${(statSync(out).size / 1e6).toFixed(2)} MB`);
-const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: p.dist, shadow: p.shadow, spin: p.spin, run: p.run, lods: p.lods.map((l: any) => l.tris) }]));
+const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: STEPS[k]?.dist ?? p.dist, shadow: p.shadow, spin: p.spin, run: p.run, lods: outLods[k] }]));
 writeFileSync(join(root, 'assets/stage/hall/parts.json'), JSON.stringify(meta));

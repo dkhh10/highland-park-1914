@@ -80,7 +80,12 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
           if (nodes.some((n) => !n)) { c.gap(`hall: missing mesh ${name}`); continue; }
           const mat = meta.cls === "masonry" ? mats.masonry : meta.cls === "floor" ? mats.floor : meta.cls === "glass" ? mats.glass : meta.cls === "glow" ? mats.glow : meta.cls === "decal" ? mats.decal : meta.spin ? mats.spin : meta.run ? mats.belt : mats.object;
           if (meta.cls === "decal") f.add(name, meta, nodes, rowsOf, mat, Object.values(lay.decals.rects), lay.decals.px);
-          else f.add(name, meta, nodes, rowsOf, mat, lay.lm[y].rects, lay.lm[y].px);
+          else {
+            // sunlight falls at most 4.9 m into the room at this hour: what stands farther in throws no sun shadow
+            const deep = meta.cls === "object" && !name.startsWith("backing") ? rowsOf.filter((r) => r[0] < lay.x[1] - 9) : [], rest = deep.length ? rowsOf.filter((r) => r[0] >= lay.x[1] - 9) : rowsOf;
+            if (rest.length) f.add(name, meta, nodes, rest, mat, lay.lm[y].rects, lay.lm[y].px);
+            if (deep.length) f.add(`${name}.deep`, { ...meta, shadow: false }, nodes, deep, mat, lay.lm[y].rects, lay.lm[y].px);
+          }
         }
         fields[y] = f; root.add(f.group);
       }
