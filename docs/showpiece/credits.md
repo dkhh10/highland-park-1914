@@ -8,22 +8,18 @@ packed by `world/blender/stage/hall/textures.py` and `props.py`; CC0 asks for no
 
 | Used as | Asset | Author |
 |---|---|---|
-| limewash | white_rough_plaster | Rob Tuytel |
-| board-marked concrete | concrete_layers_02 | Rob Tuytel |
-| cast concrete | concrete_wall_007 | Dario Barresi, Rico Cilliers, Charlotte Baglioni |
-| floor, worn | concrete_floor_02 | Rob Tuytel |
-| floor, plain | garage_floor | Jenelle van Heerden |
-| floor, oil-soaked | damaged_concrete_floor | Rob Tuytel |
-| floor, cracked | cracked_concrete_02 | Charlotte Baglioni |
-| limewashed brick | whitewashed_brick | Charlotte Baglioni |
-| facade brick | red_brick_03 | Rob Tuytel |
-| painted steel | green_metal_rust | Rob Tuytel |
-| rust | rusty_metal_04 | Amal Kumar |
+| limewash grain, painted steel, smooth surfaces | painted_plaster_wall | Amal Kumar |
+| board-marked concrete | wood_textured_concrete | Dimitrios Savva |
+| brick, limewashed and bare | red_brick_03 | Rob Tuytel |
+| floor, dusting | concrete_floor_02 | Rob Tuytel |
+| dust, sweepings, yard | garage_floor | Jenelle van Heerden |
+| floor, sidewalk | concrete_floor_worn_001 | Dimitrios Savva, Rico Cilliers |
+| street paving | brick_pavement_04 | Charlotte Baglioni |
+| stock iron | rusty_metal_04 | Amal Kumar |
 | planks | old_planks_02 | Rob Tuytel |
-| timber | rough_wood | Rob Tuytel |
-| belts | brown_leather | Rob Tuytel |
-| cloth | hessian_230 | colormass, Rico Cilliers |
-| smooth surfaces | painted_plaster_wall | Amal Kumar |
+| timber | plywood | Rob Tuytel |
+| coats, caps, hats | poly_wool_herringbone | colormass, Rico Cilliers |
+| rags, waste, aprons | rough_linen | colormass, Rico Cilliers |
 | barrel | wine_barrel_01 | James Ray Cock |
 | bucket | wooden_bucket_01 | James Ray Cock |
 | stool | wooden_stool_01 | Kuutti Siitonen |
@@ -37,5 +33,5 @@ packed by `world/blender/stage/hall/textures.py` and `props.py`; CC0 asks for no
 | hammer | cross_pein_hammer | Tics |
 | lantern | Lantern_01 | Rajil Jose Macatangay |
 
-Everything else in the hall (geometry, stains, noise, painted marks, chalk, notices, light) is made by the
+Everything else in the hall (geometry, clothes and rags, street, cars, stains, noise, painted marks, chalk, notices, light) is made by the
 scripts in `world/blender/stage/hall/`.

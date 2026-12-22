@@ -22,10 +22,12 @@ const S = 18;
 await MeshoptSimplifier.ready;
 /** Stock with hundreds of loose pieces gets one more step by simplifying: [from LOD, share of its triangles]. */
 const STEPS: Record<string, { from: [number, number][]; dist: number[] }> = {};
-for (const k of ['rack_bins0', 'rack_bins1', 'rack_bins2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45]], dist: [6, 24, 95] };
-for (const k of ['crates0', 'crates1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.4]], dist: [7, 24, 80] };
-for (const k of ['shelf0', 'shelf1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.25]], dist: [7, 20, 80] };
-for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [9, 24, 60] };
+for (const k of ['rack_bins0', 'rack_bins1', 'rack_bins2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45], [1, 0.22]], dist: [3.4, 15, 32, 95] };
+for (const k of ['crates0', 'crates1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.4], [1, 0.18]], dist: [6, 18, 36, 80] };
+for (const k of ['shelf0', 'shelf1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45], [1, 0.15], [1, 0.07]], dist: [4.5, 9, 18, 34, 80] };
+for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [2, 1], [2, 0.3]], dist: [4, 10, 24, 60] };
+for (const k of ['sill_junk0', 'sill_junk1', 'sill_junk2', 'sill_junk3']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [6, 16, 45] };
+for (const k of ['foot0', 'foot1', 'foot2', 'foot3', 'foot4']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.35]], dist: [6, 16, 45] };
 STEPS.lamp = STEPS.lamp_high = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [9, 24, 70] };
 const outLods: Record<string, number[]> = {};
 for (const [name, p] of Object.entries(kit)) {
@@ -38,6 +40,8 @@ for (const [name, p] of Object.entries(kit)) {
     if (share < 1) {
       const xyz = new Float32Array(n * 3); for (let k = 0; k < n; k++) xyz.set([v[k * S], v[k * S + 1], v[k * S + 2]], k * 3);
       f = new Uint32Array(MeshoptSimplifier.simplify(f, xyz, 3, Math.floor(l.tris * share) * 3, 1, ['Prune'])[0]);
+      if (f.length < 24 * 3) f = new Uint32Array(MeshoptSimplifier.simplifySloppy(new Uint32Array(raw.buffer.slice(raw.byteOffset + l.off + l.verts * S * 4, raw.byteOffset + l.off + l.verts * S * 4 + l.tris * 12)), xyz, 3, null, Math.floor(l.tris * share) * 3, 1)[0]); // all pieces were small: merge them instead
+      if (f.length < 24) throw new Error(`${name}: nothing left at share ${share}`);
     }
     outLods[name].push(f.length / 3);
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), lm = new Uint16Array(n * 2), col = new Uint16Array(n * 4), mask = new Uint8Array(n * 4);
@@ -66,5 +70,5 @@ doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({
 const out = join(root, 'assets/stage/hall/kit.glb');
 await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(out, doc);
 console.log(`${out} ${(statSync(out).size / 1e6).toFixed(2)} MB`);
-const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: STEPS[k]?.dist ?? p.dist, shadow: p.shadow, spin: p.spin, run: p.run, lods: outLods[k] }]));
+const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: STEPS[k]?.dist ?? p.dist, shadow: p.shadow, lods: outLods[k] }]));
 writeFileSync(join(root, 'assets/stage/hall/parts.json'), JSON.stringify(meta));

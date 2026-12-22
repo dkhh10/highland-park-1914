@@ -106,12 +106,31 @@ def services(S, year):
                     S.put("lamp_high" if year == "1914" and x > 784 else "lamp", x + .03, y + dy, z - .08, rz=360 * h01(i, x, dy), s=1., sz=.92 + .16 * h01(i, x, dy, 2))
 
 
+def outside(S, year):
+    """John R Street and the yard (kit_exterior.py). X, Y of docks and tracks S106 p.20; the street track S106 p.672, 1914 only."""
+    for k, (X, Y, n) in enumerate(((902, 299, 5), (934, 372, 3), (896, 496, 4), (921, 571, 5), (906, 682, 3))):
+        for i in range(n): S.put(f"boxcar{int(h01(k, i, 5) < .45)}", X + 18 + i * 40.6, Y, .13 / FT - .35, rz=180 * int(h01(k, i, 6) < .5), seed=h01(k, i, 7))
+    for Y in (285, 299, 372, 392, 472, 496, 571, 585, 612, 682):
+        for i in range(12): S.put("yard_track", 890 + 20 * i, Y, -.35)
+    for X0, Y0, n in ((915, 509, 12), (915, 310, 12)):
+        for i in range(n): S.put("dock_bay", X0 + 19 * i, Y0, -.35)
+        for i in range(9): S.put(f"freight{i % 2}", X0 + 8 + 14 * i, Y0 + 9 + 26 * h01(i, Y0), 1.1 / FT - .35, rz=90 * int(h01(i, 8) * 4))
+    for y in range(89, 780, 118): S.put("pole", 882.0, y, -.3)
+    S.put("hydrant", 880.9, 592, .1); S.put("hydrant", 880.9, 300, .1)
+    for i, y in enumerate((556., 660., 470.)): S.put(f"freight{i % 2}", 886.5, y, -.3, rz=90)
+    if year == "1914":
+        for i in range(12): S.put("street_track", D_STREET, 593.5 - 20 * (i + 1) + (6.5 if i == 11 else 0), 0.)
+
+
+D_STREET = 832.7
+
+
 def main():
     out = dict(schema="hall_layout/1", clear=CLEAR * FT, x=[XW * FT, XE * FT], y=[FY[0] * FT, FY[-1] * FT], bay=20 * FT, sets={}, lm={}, blockers={}, decals=json.load(open(f"{ROOT}/assets/stage/hall/tex/decals.json")), sun=D["sun"])
     try: import layout_dressing as ld
     except ImportError: ld = None
     for year in ("1913", "1914"):
-        S, A = Set(), Atlas(); structure(S, A, year); services(S, year)
+        S, A = Set(), Atlas(); structure(S, A, year); services(S, year); outside(S, year)
         if ld: ld.dress(S, A, year, D, KIT)
         out["sets"][year] = S.a; out["blockers"][year] = S.b; out["lm"][year] = dict(px=LMPX, rects=A.r)
         print(year, sum(len(v) for v in S.a.values()), "instances,", sum(len(v) * KIT[k]["lods"][0]["tris"] for k, v in S.a.items() if k in KIT), "tris at LOD0, atlas y", A.y + A.row,

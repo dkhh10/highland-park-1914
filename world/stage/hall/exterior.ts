@@ -1,15 +1,20 @@
 // What stands outside the glass: morning sky, John R Street, the yard with its docks, cars and poles
 // (footprints: plant.json buildings, S106 p.20; heights, colours and small things are estimates).
-// Low detail, unlit materials that compute sky and sun themselves, so no shadow map is spent on it.
+// Unlit materials that compute sky and sun themselves, so no shadow map is spent on it: the shade of cars,
+// docks and poles on the ground comes from street.webp (street_shade.py).
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { Year } from "../contract";
 import type { HallLayout } from "./constants";
 import { skyRadiance, uLight, uSunDir } from "./sky";
-const { positionWorld, cameraPosition, vec2, vec3, vec4, float, attribute, normalWorldGeometry, texture, mix, max, dot, smoothstep, exp, clamp } = TSL as any;
+import type { LayerTextures } from "./textures";
+const { positionWorld, cameraPosition, vec2, vec3, vec4, float, int, attribute, varying, uniform, uv, hash, floor, fract, abs, min, step, fwidth, normalWorldGeometry, texture, mix, max, dot, smoothstep, exp, clamp } = TSL as any;
+const lum = (c: any) => dot(c, vec3(0.2126, 0.7152, 0.0722));
 
 export interface Exterior { group: THREE.Group; draws: number; tris: number; setYear(y: Year): void }
 const FT = 0.3048;
+/** Ground covered by street.webp (m; plant X from the west, Y from the south). Same numbers in street_shade.py. */
+const STREET = { x0: 819 * FT, w: 131 * FT, y0: 60 * FT, h: 720 * FT };
 type RGB = [number, number, number];
 
 class Boxes {
@@ -36,18 +41,65 @@ class Boxes {
 }
 const rnd = (() => { let s = 1914; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; })();
 
-function boxcar(b: Boxes, X: number, Y: number): void {
-  const red: RGB = [0.115 + rnd() * 0.04, 0.045, 0.03], L = 37;
-  b.add([X, X + L], [Y - 4.4, Y + 4.4], [3.7, 11.8], red).add([X - 0.6, X + L + 0.6], [Y - 4.9, Y + 4.9], [11.8, 12.2], [0.09, 0.08, 0.07]).add([X, X + L], [Y - 0.9, Y + 0.9], [12.2, 12.9], [0.12, 0.1, 0.08]);
-  b.add([X + 0.4, X + L - 0.4], [Y - 4, Y + 4], [2.9, 3.7], [0.03, 0.028, 0.025]).add([X + 15.5, X + 21.5], [Y - 4.65, Y + 4.65], [4, 11.2], [red[0] * 0.85, 0.036, 0.025]);
-  for (const t of [X + 5.5, X + L - 5.5]) for (const w of [-2.7, 2.7]) b.add([t + w - 1.35, t + w + 1.35], [Y - 2.7, Y + 2.7], [0.2, 2.9], [0.03, 0.026, 0.022]);
-}
-function pole(b: Boxes, X: number, Y: number): void {
-  b.add([X - 0.45, X + 0.45], [Y - 0.45, Y + 0.45], [0, 34], [0.09, 0.07, 0.055]);
-  for (const z of [31.4, 28.8]) b.add([X - 4, X + 4], [Y - 0.2, Y + 0.2], [z, z + 0.4], [0.08, 0.065, 0.05]);
+/** Sun and sky on a surface out of doors (1 unit = 6,000 lux), with haze towards the distance. */
+function daylit(alb: any, N: any, ao: any, sun: any, spec: any = float(0)): any {
+  const P = positionWorld, d = P.sub(cameraPosition).length(), haze = clamp(float(1).sub(exp(d.sub(25).max(0).div(-420))), 0, 0.8);
+  const E = vec3(2.05, 2.3, 2.75).mul(N.y.mul(0.5).add(0.5)).add(vec3(0.62, 0.57, 0.48).mul(float(1).sub(N.y).mul(0.5))).mul(ao).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, uSunDir), 0)).mul(sun));
+  return vec4(mix(alb.mul(E).div(Math.PI).add(spec), vec3(1.05, 1.04, 0.98), haze).mul(uLight), 1);
 }
 
-export function buildExterior(l: HallLayout, noise: THREE.Texture): Exterior {
+/** Cars, poles, freight, track: instanced kit parts of class "ext" (kit_exterior.py). */
+export function extMaterial(L: LayerTextures, noise: THREE.Texture): THREE.Material {
+  const m = new THREE.MeshBasicNodeMaterial({ name: "hall_ext" }), sizes = L.layers.map((l) => l.size);
+  const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), P = positionWorld;
+  const kk = varying(col.a.mul(255)).add(0.5).floor(), paint = step(99.5, kk), k = kk.sub(paint.mul(100));
+  const q = uv(0).add(vec2(seed.mul(17.3), seed.mul(5.1))).div((TSL as any).uniformArray(sizes, "float").element(int(k)));
+  const sA = texture(L.albedo, q).depth(int(k)).toVar(), sN = texture(L.normal, q).depth(int(k)).toVar(), hz = P.x.add(P.z);
+  const w = texture(noise, vec2(hz.div(3.1), P.y.div(4.3)).add(seed)).toVar(), run = texture(noise, vec2(hz.div(0.9), P.y.div(14)).add(seed)).g;
+  const N0 = normalWorldGeometry.normalize(), N = N0.add(vec3(sN.x.sub(0.5), 0, sN.x.sub(0.5)).mul(paint.oneMinus().mul(0.5))).normalize();
+  // every car its own red; sun and soot have dulled the paint, dirt is thrown up from the wheels
+  let c = sA.rgb.mul(col.rgb.mul(2)).mul(mix(0.78, 1.24, w.r)).mul(mix(1, seed.mul(0.7).add(0.62), paint)).toVar();
+  c = mix(c, vec3(lum(c)).mul(vec3(1.15, 0.98, 0.86)), paint.mul(seed.mul(0.35).add(0.15)));
+  c = c.mul(mix(1, 0.62, smoothstep(0.48, 0.70, run).mul(mk.z)));
+  c = mix(c, vec3(0.115, 0.095, 0.072), smoothstep(1.9, 0.4, P.y).mul(w.g.mul(0.7).add(0.15)).mul(mk.z)); c = mix(c, vec3(0.055, 0.05, 0.045), smoothstep(0.5, 0.95, N0.y).mul(0.4).mul(mk.z));
+  const V = cameraPosition.sub(P).normalize(), H = V.add(uSunDir).normalize(), spec = vec3(11.7, 9.7, 7.2).mul(max(dot(N, H), 0).pow(40)).mul(0.05).mul(max(dot(N, uSunDir), 0));
+  m.colorNode = daylit(c, N, mk.x.mul(sN.a).mul(mix(float(0.42), float(1), smoothstep(-0.1, 1.5, P.y.add(N0.y.max(0).mul(2))))), 1, spec);
+  return m;
+}
+
+/** Sidewalk, street and yard: one mesh, zones by distance from the wall (S106 p.20: street 60 ft; surfaces are estimates). */
+function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Texture, shade: THREE.Texture, rect: { x0: number; w: number; y0: number; h: number }, year: any): THREE.Material {
+  const m = new THREE.MeshBasicNodeMaterial({ name: "hall_ground" }), P = positionWorld, p = vec2(P.x, P.z.negate()), X = P.x.div(FT);
+  const A = (k: number, q: any, s = 1) => texture(L.albedo, q.div(L.layers[k].size * s)).depth(int(k)), Nn = (k: number, q: any, s = 1) => texture(L.normal, q.div(L.layers[k].size * s)).depth(int(k));
+  const fw = max(fwidth(p.x), fwidth(p.y)), w1 = texture(noise, p.div(9.1)).toVar(), w2 = texture(noise, p.yx.div(2.3)).toVar();
+  const wob = w2.g.sub(0.5).mul(0.02), walk = step(X, 829.3), kerb = step(829.3, X).mul(step(X, 829.9)).add(step(880, X).mul(step(X, 880.6))), road = step(829.9, X).mul(step(X, 880)), yard = step(886, X);
+  // brick paving, courses across the street, sunk and polished in the wheel tracks
+  const pv = A(6, p.yx), pn = Nn(6, p.yx), wear = texture(noise, vec2(P.x.div(3.3), P.z.div(61))).g;
+  let c = pv.rgb.mul(mix(0.78, 1.25, w1.r)).mul(1.12).toVar(); let nx = pn.xy.mul(2).sub(1).mul(0.9).toVar(), rough = pn.b.toVar();
+  const rut = smoothstep(0.5, 0.68, wear).toVar();
+  c = mix(c, vec3(0.155, 0.128, 0.098), smoothstep(0.42, 0.72, w2.r.mul(0.6).add(w1.g.mul(0.5))).mul(rut.mul(-0.7).add(1)).mul(0.62)); c = c.mul(rut.mul(-0.24).add(1));
+  // sidewalk of 5-ft flags, tooled joints; oil and tyre marks in front of the door
+  const sA = A(5, p, 0.9), sN = Nn(5, p, 0.9), fl = (v: any) => abs(fract(v.div(1.524)).sub(0.5)).oneMinus().sub(0.5).mul(1.524), jt = smoothstep(max(fw, 0.006), 0, min(fl(p.x.sub(249.9)), fl(p.y)).sub(0.004)).mul(clamp(float(0.01).div(fw), 0, 1));
+  const cell = floor(p.sub(vec2(249.9, 0)).div(1.524).add(0.5)), door = exp(P.z.add(612.5 * FT).div(2.3).pow(2).negate());
+  let sw = vec3(lum(sA.rgb)).mul(vec3(1.10, 1.0, 0.86)).mul(1.75).mul(hash(cell.x.mul(31).add(cell.y.mul(7)).add(4000)).mul(0.22).add(0.86)).mul(mix(0.82, 1.12, w1.g)).mul(jt.mul(-0.6).add(1));
+  sw = sw.mul(door.mul(smoothstep(0.3, 0.7, w2.r)).mul(-0.42).add(1)); c = mix(c, sw, walk); nx = mix(nx, sN.xy.mul(2).sub(1).mul(0.7), walk);
+  c = mix(c, vec3(0.27, 0.255, 0.23).mul(mix(0.7, 1.15, w2.g)), kerb);
+  // yard: cinders and trodden earth
+  const e1 = A(4, p, 1.7), en = Nn(3, p.yx, 0.6); c = mix(c, e1.rgb.mul(mix(vec3(0.42, 0.40, 0.38), vec3(0.95, 0.86, 0.74), smoothstep(0.4, 0.62, w1.r))).mul(mix(0.8, 1.15, w2.b)), yard); nx = mix(nx, en.xy.mul(2).sub(1).mul(1.3), yard);
+  // drips, droppings, straw; dirt washed into the gutters; a few damp hollows
+  const st = texture(stain, p.div(4.6)), gut = max(smoothstep(3.0, 0.2, abs(X.sub(879.2))), smoothstep(1.6, 0.1, abs(X.sub(830.4))).mul(0.6)).mul(road);
+  c = c.mul(st.r.mul(0.5).mul(max(door, road.mul(0.8))).oneMinus()); c = mix(c, vec3(0.20, 0.155, 0.085), smoothstep(0.80, 0.90, texture(noise, p.div(0.61)).b.mul(0.5).add(w1.b.mul(0.5))).mul(road).mul(0.55)); c = mix(c, vec3(0.085, 0.07, 0.052), gut.mul(w2.r.mul(0.6).add(0.35)));
+  const damp = smoothstep(0.60, 0.72, w1.g.mul(0.65).add(w2.r.mul(0.35)).add(gut.mul(0.16))).mul(walk.oneMinus()).toVar(); c = c.mul(damp.mul(-0.42).add(1)); rough = mix(mix(rough, float(0.85), walk), float(0.32), damp);
+  const N = normalWorldGeometry.add(vec3(nx.x, 0, nx.y.negate()).mul(0.8)).normalize();
+  const uvs = vec2(P.x.sub(rect.x0).div(rect.w), P.z.negate().sub(rect.y0).div(rect.h)), sh = texture(shade, clamp(uvs, 0.002, 0.998)), inside = step(uvs.x, 1).mul(step(0, uvs.y)).mul(step(uvs.y, 1));
+  const sun = mix(float(0.75), mix(sh.r, sh.g, year), inside), ao = mix(float(1), sh.b, inside);
+  const V = cameraPosition.sub(P).normalize(), R = V.negate().reflect(N), F = float(1).sub(max(dot(N, V), 0)).pow(5).mul(0.9).add(0.04), gl = damp.mul(0.75).add(0.08);
+  const spec = skyRadiance(vec3(R.x, R.y.abs().add(0.03), R.z)).mul(F).mul(gl).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, V.add(uSunDir).normalize()), 0).pow(mix(float(18), float(160), damp))).mul(sun).mul(mix(float(0.03), float(0.5), damp)).mul(F.add(0.05)));
+  void [wob, rough, step];
+  m.colorNode = daylit(c, N, ao.mul(pn.a.mul(0.5).add(0.5)), sun, spec);
+  return m;
+}
+export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: LayerTextures, stain: THREE.Texture, shade: THREE.Texture): Exterior {
   const group = new THREE.Group(); group.name = "hall_exterior";
   const mid = -(l.y[0] + l.y[1]) / 2;
   const sky = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
@@ -65,29 +117,23 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture): Exterior {
     // window grids of the distant buildings: dark sash in light piers
     const along = P.z.add(P.x), cell = along.div(1.6).fract().sub(0.5).abs(), lvl = P.y.div(4.0).fract();
     const pane = smoothstep(0.42, 0.38, cell).mul(smoothstep(0.2, 0.24, lvl)).mul(smoothstep(0.92, 0.88, lvl)).mul(N.y.oneMinus()).mul(a.w);
-    // roadway: ruts and damp between the stones
-    const road = N.y.mul(smoothstep(0.02, -0.02, P.y)).mul(smoothstep(l.x[1] + 3, l.x[1] + 4.2, P.x)), rut = smoothstep(0.55, 0.75, texture(noise, vec2(P.x.div(2.1), P.z.div(37))).g);
-    const alb = mix(a.xyz, vec3(0.05, 0.055, 0.06), pane.mul(0.85)).mul(mix(0.72, 1.24, g)).mul(mix(1, 0.72, rut.mul(road)));
-    const skyE = vec3(2.05, 2.3, 2.75).mul(N.y.mul(0.5).add(0.5)).add(vec3(0.62, 0.57, 0.48).mul(float(1).sub(N.y).mul(0.5)));
-    const E = skyE.mul(mix(0.55, 1, smoothstep(0, 1.6, P.y.add(N.y.mul(2))))).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, uSunDir), 0)));
-    const d = P.sub(cameraPosition).length(), haze = clamp(float(1).sub(exp(d.sub(25).max(0).div(-420))), 0, 0.8);
-    mat.colorNode = vec4(mix(alb.mul(E).div(Math.PI), vec3(1.05, 1.04, 0.98), haze).mul(uLight), 1);
+    const alb = mix(a.xyz, vec3(0.05, 0.055, 0.06), pane.mul(0.85)).mul(mix(0.72, 1.24, g));
+    mat.colorNode = daylit(alb, N, mix(float(0.55), float(1), smoothstep(0, 1.6, P.y.add(N.y.mul(2)))), 1);
   }
-  const both = new Boxes(), stone: RGB = [0.19, 0.175, 0.155], walk: RGB = [0.30, 0.285, 0.25], earth: RGB = [0.155, 0.13, 0.10];
-  // sidewalk and kerb along the building, roadway (60 ft, S106 p.20), far kerb, yard
-  both.add([819.4, 829.5], [-250, 1050], [-1, -0.05], walk).add([829.5, 830.1], [-250, 1050], [-1, 0], [0.33, 0.31, 0.28]).add([830.1, 880], [-250, 1050], [-1.5, -0.5], stone).add([880, 1500], [-250, 1050], [-1.5, -0.3], earth);
+  const both = new Boxes(), year = uniform(0);
+  // the street falls from the wall to the far gutter; the cars leave on the level strip next to the wall
+  const prof: [number, number][] = [[819, -0.004], [829.3, -0.02], [829.9, -0.02], [838, -0.02], [862, -0.05], [879.4, -0.17], [880, -0.17], [880.05, -0.02], [886, -0.03], [889, -0.11], [1500, -0.11]];
+  const gp: number[] = [], gi: number[] = [], Y0 = -250, Y1 = 1050;
+  prof.forEach(([X, y], i) => { gp.push(X * FT, y, -Y0 * FT, X * FT, y, -Y1 * FT); if (i) { const k = i * 2; gi.push(k - 2, k, k + 1, k - 2, k + 1, k - 1); } });
+  const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3)); gg.setIndex(gi); gg.computeVertexNormals();
+  const ground = new THREE.Mesh(gg, groundMaterial(layers, noise, stain, shade, STREET, year)); ground.name = "street_ground"; ground.frustumCulled = false; ground.renderOrder = 3;
   both.add([883, 1300], [6, 65], [0, 78], [0.30, 0.28, 0.25], 1).add([883, 1300], [65, 105], [0, 52], [0.22, 0.2, 0.18], 0.6).add([883, 925], [105, 200], [0, 78], [0.30, 0.28, 0.25], 1).add([925, 1300], [105, 165], [0, 78], [0.29, 0.27, 0.24], 1);
   both.add([905, 1082], [418, 450], [0, 17], [0.15, 0.095, 0.078], 0.7).add([900, 1262], [708, 752], [0, 24], [0.155, 0.1, 0.082], 0.8).add([900, 1262], [787, 858], [0, 26], [0.16, 0.105, 0.085], 0.8);
-  for (const [X, Y] of [[915, [509, 557]], [915, [310, 358]], [1130, [409, 458]]] as [number, [number, number]][]) {
-    both.add([X, X + 380], Y, [0, 3.6], [0.17, 0.145, 0.115]).add([X + 4, X + 380], [Y[0] + 6, Y[1] - 6], [15.4, 16.2], [0.10, 0.095, 0.09]);
-    for (let k = 0; k < 20; k++) for (const y of [Y[0] + 8, Y[1] - 8]) both.add([X + 8 + k * 19, X + 8.7 + k * 19], [y, y + 0.7], [3.6, 15.4], [0.12, 0.10, 0.08]);
-    for (let k = 0; k < 26; k++) { const x = X + 6 + rnd() * 200, y = Y[0] + 8 + rnd() * 28, s = 2 + rnd() * 3.4; both.add([x, x + s], [y, y + s], [3.6, 3.6 + 1.6 + rnd() * 4], [0.2 + rnd() * 0.08, 0.15 + rnd() * 0.05, 0.09]); }
-  }
-  for (const Y of [285, 299, 372, 392, 472, 496, 571, 585, 612, 682]) { both.add([890, 1400], [Y - 2.6, Y - 2.3], [-0.3, 0.12], [0.13, 0.11, 0.1]).add([890, 1400], [Y + 2.3, Y + 2.6], [-0.3, 0.12], [0.13, 0.11, 0.1]); }
-  for (const [X, Y, n] of [[902, 299, 5], [934, 372, 3], [896, 496, 4], [921, 571, 5], [906, 682, 3]]) for (let k = 0; k < n; k++) boxcar(both, X + k * 40.5, Y);
-  for (let Y = 30; Y < 780; Y += 118) pole(both, 882.5, Y);
-  for (const z of [31.9, 29.3]) for (const x of [-3.6, -1.8, 1.8, 3.6]) for (let Y = 30; Y < 730; Y += 118) for (let k = 0; k < 6; k++) { const s = (t: number) => z - 2.2 * 4 * t * (1 - t), a = k / 6, h = (s(a) + s(a + 1 / 6)) / 2; both.add([882.5 + x - 0.04, 882.5 + x + 0.04], [Y + a * 118, Y + (a + 1 / 6) * 118], [h - 0.04, h + 0.04], [0.02, 0.02, 0.02]); }
+  both.add([1130, 1510], [409, 458], [0, 3.6], [0.17, 0.145, 0.115]).add([1134, 1510], [415, 452], [15.4, 16.2], [0.10, 0.095, 0.09]);
+  // wires between the poles, 118 ft apart
+  for (const z of [31.9, 29.3]) for (const x of [-3.6, -1.8, 1.8, 3.6]) for (let Y = 89; Y < 700; Y += 118) for (let k = 0; k < 6; k++) { const s = (t: number) => z - 2.2 * 4 * t * (1 - t), a = k / 6, h = (s(a) + s(a + 1 / 6)) / 2; both.add([882 + x - 0.04, 882 + x + 0.04], [Y + a * 118, Y + (a + 1 / 6) * 118], [h - 0.04, h + 0.04], [0.02, 0.02, 0.02]); }
+  void rnd;
   const o = both.mesh(mat, "street"); o.frustumCulled = false;
-  group.add(dome, o);
-  return { group, draws: 2, tris: 2300 + both.i.length / 3, setYear() {} };
+  group.add(dome, ground, o);
+  return { group, draws: 3, tris: 2300 + (gi.length + both.i.length) / 3, setYear(y) { year.value = y === "1914" ? 1 : 0; } };
 }

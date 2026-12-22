@@ -3,10 +3,10 @@
 // docs/showpiece/facts_hall.md. Light: docs/showpiece/hall_light.md.
 
 import * as THREE from "three/webgpu";
-import type { StageContext, StageFrame, StageModule, WalkBlocker, Year } from "../contract";
+import type { StageContext, StageModule, WalkBlocker, Year } from "../contract";
 import { HallAmbient, HallAmbientLight, registerHallLight, roomOf } from "./ambient";
-import { HALL_DIR, SHAFT, SUN_REF, type HallLayout, type LayerInfo } from "./constants";
-import { buildExterior, type Exterior } from "./exterior";
+import { HALL_DIR, SUN_REF, type HallLayout, type LayerInfo } from "./constants";
+import { buildExterior, extMaterial, type Exterior } from "./exterior";
 import { PartField, type PartMeta } from "./instances";
 import { makeMaterials, type HallMaterials } from "./materials";
 import { flatProbes, parseProbes, type ProbeGrid } from "./probes";
@@ -51,11 +51,11 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       layout = lay;
       const parts = (await json<Record<string, PartMeta & { lods: unknown[] }>>("parts.json"))!;
       light = await json<LightFile>("light/light.json");
-      const [tex, stain, noise, s13, s14, marks] = await Promise.all([
+      const [tex, stain, noise, s13, s14, marks, street] = await Promise.all([
         loadLayers(layers.layers.map((_, i) => url(`tex/L${String(i).padStart(2, "0")}.webp`)), layers.layers, layers.px, px, aniso),
         loadPlain(url("tex/stain.webp"), { repeat: true, aniso }), loadPlain(url("tex/noise.webp"), { repeat: true }),
         loadPlain(url("splat_1913.webp"), { aniso: 4, flipY: false }), loadPlain(url("splat_1914.webp"), { aniso: 4, flipY: false }),
-        loadPlain(url("tex/decals.webp"), { srgb: true, aniso: 8 }),
+        loadPlain(url("tex/decals.webp"), { srgb: true, aniso: 8 }), loadPlain(url("street.webp"), { aniso: 4, flipY: false }),
       ]);
       splat["1913"] = s13; splat["1914"] = s14;
       if (light) for (const y of ["1913", "1914"] as Year[]) {
@@ -66,9 +66,9 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       const lo: [number, number, number] = [lay.x[0], 0, -lay.y[1]], hi: [number, number, number] = [lay.x[1], lay.clear, -lay.y[0]];
       const rows = [...new Set(["column_a", "column_b"].flatMap((k) => (lay.sets["1913"][k] ?? []).map((r) => r[0])))];
       hall = new HallAmbient(probes["1913"] ?? flatProbes(lo, hi, [0.34, 0.33, 0.31], [0.5, -0.05, 0.1]), roomOf(lay, rows));
-      mats = makeMaterials({ layers: tex, stain, noise, splat: s13, lm: lm["1913"] ?? noise, lmc: lmc["1913"] ?? noise, decals: marks }, hall, { x0: lay.x[0], w: lay.x[1] + 0.2 - lay.x[0], y0: lay.y[0], len: lay.y[1] - lay.y[0] });
+      mats = makeMaterials({ layers: tex, stain, noise, splat: s13, lm: lm["1913"] ?? noise, lmc: lmc["1913"] ?? noise, decals: marks }, hall, { x0: lay.x[0], w: lay.x[1] + 0.2 - lay.x[0], y0: lay.y[0], len: lay.y[1] - lay.y[0], bay: lay.bay, rows });
       ambientLight = new HallAmbientLight(hall); c.scene.add(ambientLight);
-      ext = buildExterior(lay, noise); root.add(ext.group);
+      ext = buildExterior(lay, noise, tex, stain, street); const extMat = extMaterial(tex, noise); root.add(ext.group);
       const node = new Map<string, THREE.Mesh>();
       glb.updateMatrixWorld(true);
       glb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { const m = o as THREE.Mesh; m.matrix.copy(m.matrixWorld); m.matrixAutoUpdate = false; node.set(m.name.replace(/[._]?L(\d)$/, ".L$1"), m); } });
@@ -78,7 +78,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
           const meta = parts[name]; if (!meta) { c.gap(`hall: no kit part ${name}`); continue; }
           const nodes = meta.lods.map((_, i) => node.get(`${name}.L${i}`)!);
           if (nodes.some((n) => !n)) { c.gap(`hall: missing mesh ${name}`); continue; }
-          const mat = meta.cls === "masonry" ? mats.masonry : meta.cls === "floor" ? mats.floor : meta.cls === "glass" ? mats.glass : meta.cls === "glow" ? mats.glow : meta.cls === "decal" ? mats.decal : meta.spin ? mats.spin : meta.run ? mats.belt : mats.object;
+          const mat = meta.cls === "masonry" ? mats.masonry : meta.cls === "floor" ? mats.floor : meta.cls === "glass" ? mats.glass : meta.cls === "glow" ? mats.glow : meta.cls === "decal" ? mats.decal : meta.cls === "ext" ? extMat : mats.object;
           if (meta.cls === "decal") f.add(name, meta, nodes, rowsOf, mat, Object.values(lay.decals.rects), lay.decals.px);
           else {
             // sunlight falls at most 4.9 m into the room at this hour: what stands farther in throws no sun shadow
@@ -94,9 +94,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       apply(year);
     },
     setYear(y) { apply(y); },
-    update(f: StageFrame) {
-      // the shaft turns in real time; it stands when the visitor stops the clock
-      if (!f.paused && f.speed > 0) { const s = Math.min(f.speed, 1) * f.dt; mats.uniforms.turn.value = (mats.uniforms.turn.value + (SHAFT.rpm / 60) * 2 * Math.PI * s) % (Math.PI * 2); mats.uniforms.travel.value = (mats.uniforms.travel.value + SHAFT.beltSpeed * s) % 40; }
+    update() {
       uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); },
     blockers(): readonly WalkBlocker[] { return layout.blockers[year].map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ })); },
     stats() { const s = fields[year]?.stats() ?? { draws: 0, tris: 0 }; return { draws: s.draws + ext.draws, tris: s.tris + ext.tris }; },

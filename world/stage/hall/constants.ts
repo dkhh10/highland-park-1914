@@ -20,6 +20,3 @@ export interface HallLayout {
   sun: Record<"1913" | "1914", { directionWorld: [number, number, number]; altitudeDeg: number }>;
 }
 export interface LayerInfo { id: string; size: number; mean: [number, number, number]; meanY: number; rough: number }
-
-/** Axis of the overhead line shaft (world x, y); it runs along z. Same numbers as layout_dressing.py. */
-export const SHAFT = { x: 751.0 * 0.3048, y: 10.35 * 0.3048, rpm: 180, beltSpeed: 5.1 } as const;

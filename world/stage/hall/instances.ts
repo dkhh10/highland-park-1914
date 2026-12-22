@@ -3,7 +3,7 @@
 
 import * as THREE from "three/webgpu";
 
-export interface PartMeta { cls: "masonry" | "floor" | "object" | "glass" | "glow" | "decal"; dist: number[]; shadow?: boolean; spin?: number; run?: number }
+export interface PartMeta { cls: "masonry" | "floor" | "object" | "glass" | "glow" | "decal" | "ext"; dist: number[]; shadow?: boolean }
 interface Lod { mesh: THREE.InstancedMesh; tris: number; lm: THREE.InstancedBufferAttribute; seed: THREE.InstancedBufferAttribute }
 interface Part { meta: PartMeta; lods: Lod[]; n: number; pos: Float32Array; mat: Float32Array[]; lm: Float32Array; seed: Float32Array; r: number }
 
@@ -43,11 +43,12 @@ export class PartField {
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.name = `${name}.L${l}`; mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false;
       mesh.castShadow = meta.cls !== "glass" && meta.cls !== "glow" && meta.cls !== "floor" && meta.cls !== "decal" && meta.shadow !== false;
-      mesh.receiveShadow = meta.cls !== "glass";
+      mesh.receiveShadow = meta.cls !== "glass" && meta.cls !== "ext";
       // near and solid things first, floor and soffit last: instances carry no depth order of their own
       mesh.renderOrder = (name.startsWith("column") ? -4 : meta.cls === "floor" || name === "ceiling" ? 1 : meta.cls === "masonry" ? -2 : -3) + l * 0.1;
       if (meta.cls === "decal") mesh.renderOrder = 5;
       if (meta.cls === "glass") mesh.renderOrder = 10;
+      if (meta.cls === "ext") mesh.renderOrder = 2; // after the walls, which hide most of it
       this.group.add(mesh);
       p.lods.push({ mesh, tris: (node.geometry.index?.count ?? 0) / 3, lm, seed });
     });
