@@ -169,12 +169,12 @@ function loop(now: number): void {
   steady(dt);
   if (!$("dev").hidden && frameNo % 20 === 0) dev(dt);
 }
-/** Frames that keep coming late although the main thread is idle: the GPU has too much to do, so render smaller. */
+/** Frames that keep coming late although the main thread waits for a good part of them: the GPU has too much to do, so render smaller. */
 const late: number[] = [];
 function steady(dt: number): void {
   late.push(dt);
   if (late.length < 150) return;
-  const mid = [...late].sort((a, b) => a - b)[75], idle = cpu.reduce((a, b) => a + b, 0) / cpu.length < 11;
+  const mid = [...late].sort((a, b) => a - b)[75], idle = cpu.reduce((a, b) => a + b, 0) / cpu.length < mid * 700;
   late.length = 0;
   if (mid > 0.0195 && idle && pipe.scale > 0.44) {
     pipe.scale = Math.max(0.44, pipe.scale - 0.06);

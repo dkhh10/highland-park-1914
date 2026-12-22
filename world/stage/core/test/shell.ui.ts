@@ -1,5 +1,5 @@
 // The shell in a real browser: start, walk, collide, fly, change the year, pause, speed.
-//   tools/gpu_lock.sh shell npx tsx world/stage/core/test/shell.ui.ts [--from hall=../stage-hall] [--size 1600x900] [--fps 8] [--renderer webgl2]
+//   tools/gpu_lock.sh shell npx tsx world/stage/core/test/shell.ui.ts [--from hall=../stage-hall] [--size 1600x900] [--fps 8] [--renderer webgl2] [--built]
 import { loadavg } from "node:os";
 import { resolve } from "node:path";
 
@@ -9,9 +9,10 @@ const [W, H] = arg("size", "1600x900").split("x").map(Number);
 type Live = { year: string; entered: boolean; paused: boolean; speed: number; now: number; t: number; frame: number; fly: boolean; x: number; y: number; z: number; yaw: number; cpu: number; men: number[][]; backend: string; gaps: string[]; info: { draws: number; triangles: number } };
 declare const window: { __stageLive(): Live; __stageError?: string };
 
-const { createServer } = await import("vite");
-const server = await createServer({ configFile: resolve(import.meta.dirname, "../../vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
-await server.listen();
+const { createServer, preview } = await import("vite");
+const configFile = resolve(import.meta.dirname, "../../vite.config.ts"), built = process.argv.includes("--built"); // the page made by build:stage
+const server = built ? await preview({ configFile, logLevel: "error", preview: { port: 5199 } }) : await createServer({ configFile, logLevel: "error", server: { port: 0, hmr: false, watch: null } });
+if ("listen" in server) await server.listen();
 const { chromium } = await import("playwright-core");
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist"] });
 let bad = 0;
@@ -24,7 +25,7 @@ try {
   await page.goto(`${server.resolvedUrls!.local[0]}${r ? `?renderer=${r}` : ""}`);
   await page.waitForFunction(() => window.__stageError || !(document.getElementById("enter") as HTMLButtonElement).disabled, undefined, { timeout: 300_000 });
   const live = () => page.evaluate(() => window.__stageLive());
-  console.log(`ready after ${((Date.now() - t0) / 1000).toFixed(1)} s (dev server, load ${loadavg()[0].toFixed(0)})`);
+  console.log(`ready after ${((Date.now() - t0) / 1000).toFixed(1)} s (${built ? "built page" : "dev server"}, load ${loadavg()[0].toFixed(0)})`);
   check("start screen shows no panels", await page.locator("#hud").isHidden());
   await page.click("#enter");
   await page.waitForTimeout(600);
