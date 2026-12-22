@@ -26,29 +26,103 @@ function waiting(n: number, t: number): ClipName {
   return own[(Math.floor(t / 1000 / bout + spread(n, 2)) + Math.floor(n / 3)) % 2];
 }
 
-export function clipOf(p: TimedPose, year: Year, t: number): ClipName {
-  const n = numberOf(p.id), moving = p.speed > STILL;
+/** What the hands do most in an operation besides pulling a wrench, from its list of movements (chassis_estimates.json: cotter and nail = taps, align = blows, start / light / connect without tightening = fingers). Which clip shows it: estimate. */
+const only = (s: string): ReadonlySet<string> => new Set(s.split(" "));
+export const TAPS = only("B.op06 B.op11 B.op15 B.op16 B.op20 B.op25 B.op27 B.op28 B.op31 B.op32 B.op36 B.op40 A.op02"), BLOWS = only("B.op11 B.op14 B.op18 B.op22 B.op23 B.op24 B.op33 B.op34 B.op38 A.op03"), FINGERS = only("B.op09 B.op21 B.op26 B.op30 B.op35 B.op37 B.op42 B.op43 A.op05");
+
+/** A stretch of a man's work: one clip from phase `a` to `b` (may pass 1), evenly, in `s` seconds. */
+interface Piece { clip: ClipName; a: number; b: number; s: number }
+interface Program { pieces: Piece[]; total: number }
+type Kind = "line" | "frame" | "line_low" | "bend_low" | "kneel" | "low";
+/** While a hand rests the clip creeps on at this share of its pace, so that the man still breathes. */
+const CREEP = 0.07;
+
+/** Pulls of a wrench clip in one round of the loop (crowdclips.py `wrench`); between two pulls the hand is still for a moment, and there a man may wait as long as he likes. */
+const PULLS = 5;
+/**
+ * The round of work of one man, about a minute long: fingers start a nut, a few pulls, set again, look, feel the nut,
+ * the next one; taps, blows or a crank brace where the operation has them. All rhythms are estimates.
+ */
+function compose(kind: Kind, op: string, n: number): Program {
+  const pieces: Piece[] = [], seed = Math.imul(n + 1, 2654435761) ^ Math.imul(op.length * 31 + (Number(op.slice(-2)) || 0), 40503); let k = 0, total = 0;
+  const r = (): number => { let h = Math.imul(seed + ++k * 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const pace = 0.84 + 0.16 * r(), at = new Map<ClipName, number>();
+  const add = (clip: ClipName, a: number, b: number, s: number) => { pieces.push({ clip, a, b, s }); total += s; at.set(clip, b); };
+  const run = (clip: ClipName, a: number, b: number) => add(clip, a, b, (b - a) * CLIPS[clip].seconds / pace);
+  const rest = (clip: ClipName, s: number) => { const a = at.get(clip) ?? 0; add(clip, a, a + CREEP * s / CLIPS[clip].seconds, s); };
+  /** Pulls from the start of one to the end of another, with short waits where the wrench is set again. */
+  const pulls = (clip: ClipName, from: number, count: number) => {
+    let a = from / PULLS - 0.03; for (let i = 0; i < count; i++) { const b = (from + i + 1) / PULLS - 0.03; run(clip, a, b); a = b; if (i < count - 1 && r() < 0.55) { const s = 0.2 + 0.7 * r() * r(); rest(clip, s); a = at.get(clip)!; } }
+  };
+  const fingers: ClipName | null = kind === "line" ? "line_fit" : kind === "frame" ? "frame_fit" : kind === "low" ? "low_fit" : null, taps: ClipName | null = kind === "line" ? "line_tap" : kind === "frame" ? "frame_tap" : null;
+  const wrench: ClipName = kind === "line" ? "line_wrench" : kind === "frame" ? "frame_low" : kind === "low" ? "line_low" : kind;
+  const feel = (s: number) => { if (!fingers) return; const l = pieces[pieces.length - 1], a = l?.clip === fingers ? l.b : Math.floor(r() * 8) / 8; run(fingers, a, a + s * pace / CLIPS[fingers].seconds); };
+  if (!fingers) {
+    // one posture only: the loop goes on, with a long look now and then
+    let a = -0.03; at.set(wrench, a); const rounds = 5 + Math.floor(r() * 3);
+    for (let i = 0; i < rounds * PULLS; i++) { const b = (i + 1) / PULLS - 0.03; run(wrench, a, b); a = b; const q = r(), s = q < 0.22 ? 1.2 + 1.8 * r() : q < 0.6 ? 0.2 + 0.6 * r() : 0; if (s && i < rounds * PULLS - 1) { rest(wrench, s); a = at.get(wrench)!; } }
+    return { pieces, total };
+  }
+  const nuts = 5 + Math.floor(r() * 3), crank = kind === "line" && r() < 0.4;
+  for (let i = 0; i < nuts; i++) {
+    feel(2 + 2.8 * r());
+    if (FINGERS.has(op)) { rest(fingers, 0.4 + 0.9 * r()); continue; }
+    if (crank && r() < 0.6) { run("line_brace", 0, 0.98 + (r() < 0.4 ? 0.5 : 0)); feel(0.8 + 0.8 * r()); }
+    // the third pull is the one that brings the nut home (mark "tighten"), so every bout runs past it
+    const from = Math.floor(r() * 2), count = (wrench === "line_low" ? 2 : 3) - from + Math.floor(r() * 4);
+    pulls(wrench, from, Math.max(2, count)); rest(wrench, 0.5 + 1.3 * r());
+    if (taps && TAPS.has(op) && r() < 0.7) { feel(1 + r()); run(taps, 0, r() < 0.5 ? 0.98 : 0.52); }
+    if (taps && BLOWS.has(op) && r() < 0.6) { feel(0.9 + r()); if (kind === "line") run("line_hammer", 0, r() < 0.6 ? 0.99 : 0.74); else run(taps, 0, 0.98); }
+  }
+  // a man who only uses his fingers comes round to the phase he began with
+  const z = pieces[pieces.length - 1], o = pieces[0]; if (z.clip === o.clip) run(z.clip, z.b, z.b + frac(o.a - z.b));
+  return { pieces, total };
+}
+const programs = new Map<string, Program>();
+/** Clip and phase of a man's hands at simulated time t; a pure function, the map only spares the sums. */
+function hands(kind: Kind, op: string, n: number, t: number): { clip: ClipName; phase: number } {
+  const key = `${kind}|${op}|${n}`; let g = programs.get(key); if (!g) programs.set(key, (g = compose(kind, op, n)));
+  let q = frac(t / 1000 / g.total + spread(n, 0)) * g.total;
+  for (const p of g.pieces) { if (q < p.s) return { clip: p.clip, phase: frac(p.a + (p.b - p.a) * q / p.s) }; q -= p.s; }
+  const p = g.pieces[g.pieces.length - 1]; return { clip: p.clip, phase: frac(p.b) };
+}
+
+const steady = (clip: ClipName, n: number, t: number) => ({ clip, phase: frac(t / 1000 / CLIPS[clip].seconds + spread(n, 0)) });
+function play(p: TimedPose, year: Year, t: number): { clip: ClipName; phase: number } {
+  const n = numberOf(p.id), moving = p.speed > STILL, calm = () => steady(waiting(n, t), n, t);
   switch (p.action) {
-    case "push_truck": return moving ? "push" : n % 2 ? "push_stand" : waiting(n, t);
-    case "walk": return moving ? "walk" : waiting(n, t);
-    case "carry": return moving ? "carry" : "stand_hold";
-    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" ? "sit" : p.carrying ? "stand_hold" : waiting(n, t);
+    case "push_truck": return moving ? steady("push", n, t) : n % 2 ? steady("push_stand", n, t) : calm();
+    case "walk": return moving ? steady("walk", n, t) : calm();
+    case "carry": return steady(moving ? "carry" : "stand_hold", n, t);
+    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" ? steady("sit", n, t) : p.carrying ? steady("stand_hold", n, t) : calm();
     case "work": {
-      if (moving) return p.carrying ? "carry" : "walk";
-      const h = p.target ? p.target[1] - p.y : { over_frame: year === "1913" ? 0.68 : 0.95, waist: 1, low: 0.45, floor: 0.2, pit: 0.2, overhead: 1.5 }[p.reach];
-      if (h >= 0.86) return p.reach === "over_frame" && !p.carrying ? "line_wrench" : "line_fit";
-      if (year === "1914" && h >= 0.6) return "line_low";
-      if (h >= 0.58) return p.reach === "waist" ? "line_low" : "frame_low";
-      return n % 2 ? "kneel" : "bend_low";
+      if (moving) return steady(p.carrying ? "carry" : "walk", n, t);
+      const h = p.target ? p.target[1] - p.y : { over_frame: year === "1913" ? 0.68 : 0.95, waist: 1, low: 0.45, floor: 0.2, pit: 0.2, overhead: 1.5 }[p.reach], op = /[AB]\.op\d+/.exec(p.op ?? "")?.[0] ?? "";
+      if (h >= 0.86) return p.carrying || h > 1.4 ? steady("line_fit", n, t) : hands("line", op, n, t);
+      if ((year === "1914" && h >= 0.6) || (h >= 0.58 && p.reach === "waist")) return hands("low", op, n, t);
+      if (h >= 0.58) return hands("frame", op, n, t);
+      return hands(n % 2 ? "kneel" : "bend_low", op, n, t);
     }
   }
 }
+/** At high playback speeds the clips run at a whole fraction of the clock. */
+const clock = (t: number, speed: number): number => t / Math.max(1, Math.ceil(speed / MAX_RATE - 1e-9));
+
+export function clipOf(p: TimedPose, year: Year, t: number, speed = 1): ClipName { return play(p, year, clock(t, speed)).clip; }
 
 /**
- * Phase 0..1 inside the clip at simulated time t (ms, StageFrame.t) and playback speed. Walking clips follow the
- * ground in the picture, so for walk, carry and push this value is only a stand-in.
+ * Phase 0..1 inside the clip at simulated time t (ms, StageFrame.t) and playback speed (give clipOf the same speed).
+ * Walking clips follow the ground: their phase is `walk`'s.
  */
-export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number {
-  const slow = Math.max(1, Math.ceil(speed / MAX_RATE - 1e-9)), n = numberOf(p.id);
-  return frac(t / 1000 / slow / CLIPS[clipOf(p, year, t)].seconds + spread(n, 0));
+export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number { return play(p, year, clock(t, speed)).phase; }
+
+/** Height of man n against the figure he is made from. */
+export const sizeOf = (n: number): number => 0.965 + 0.06 * spread(n, 1);
+/** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. */
+export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number }
+/** Moves a gait on by the way really gone. `dt` = ms of wall clock of the frame, 0 when paused. Returns the clip of this frame. */
+export function walk(g: Gait, p: TimedPose & { x: number; z: number }, clip: ClipName, dt: number, speed: number): Gait {
+  const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { g.clip = clip; g.phase = frac(0.61 * n); }
+  if (made > 0) g.phase = frac(g.phase + Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n)));
+  g.x = p.x; g.z = p.z; return g;
 }

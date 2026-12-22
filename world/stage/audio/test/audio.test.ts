@@ -1,8 +1,9 @@
 import type { ManPose } from "../../contract";
 import { CLIPS } from "../../men/clipdata";
-import { clipOf, phaseOf } from "../../men/timing";
+import { clipOf, phaseOf, walk, type Gait } from "../../men/timing";
 import marks from "../../../../assets/stage/men/hits.json";
-import { strokes, type Hands } from "../strokes";
+import { Feet } from "../feet";
+import { idle, KIND, strokes, type Hands } from "../strokes";
 import { describe, expect, it } from "vitest";
 import type { StageFrame } from "../../contract";
 import { run } from "../../core/test/helpers";
@@ -110,32 +111,86 @@ describe("room", () => {
   });
 });
 
+type Clips = Record<string, { hits: { phase: number; kind: string }[] }>;
 describe("strokes of the hands", () => {
-  const man: ManPose = { id: "w7", x: 0, y: 0, z: 0, heading: 0, action: "work", reach: "over_frame", op: "x", progress: 0, speed: 0, target: [0, 0.95, 0], carrying: null };
+  const man = (n: number, op: string, o: Partial<ManPose> = {}): ManPose => ({ id: `w${n}`, x: 0, y: 0, z: 0, heading: 0, action: "work", reach: "over_frame", op: `chassis.${op}.work`, progress: 0, speed: 0, target: [0, 0.95, 0], carrying: null, ...o });
   const list = { hits: [{ at: 0.5, shot: "tap" as const, gain: 0 }, { at: 0.6, shot: "heavy" as const, gain: 0 }], cues: [], seconds: 60 };
+  /** What strokes() plays at 60 frames a second; t in ms of the plant. */
   const play = (pose: ManPose, near: boolean, seconds: number, speed = 1) => {
-    const hands: Hands = { phrase: list, next: 0, clip: null, phase: 0 }, got: { t: number; shot: string }[] = [], n = seconds * 60;
-    for (let i = 1; i <= n; i++) for (const s of strokes(pose, "1914", (i * 1000 * speed) / 60, speed, hands, (i - 1) / n, i / n, near)) got.push({ t: ((i - 1 + s.when) * speed) / 60, shot: s.hit.shot });
+    const hands: Hands = { ...idle(), phrase: list }, got: { t: number; shot: string }[] = [], n = seconds * 60, step = (1000 * speed) / 60;
+    for (let i = 1; i <= n; i++) for (const s of strokes(pose, "1914", i * step, speed, hands, (i - 1) / n, i / n, near)) got.push({ t: (i - 1 + s.when) * step, shot: s.hit.shot });
     return got;
   };
-  it("strikes near men exactly at the marks of the clip on screen, over the end of the loop too", () => {
-    const clip = clipOf(man, "1914", 0), own = (marks.clips as Record<string, { seconds: number; hits: { phase: number }[] }>)[clip], got = play(man, true, 30).filter((g) => g.shot !== "heavy");
-    expect(own.hits.length).toBeGreaterThan(0);
-    expect(Math.abs(got.length - (30 / CLIPS[clip].seconds) * own.hits.length)).toBeLessThanOrEqual(own.hits.length);
-    for (const g of got) {
-      const p = phaseOf(man, "1914", g.t * 1000, 1), off = Math.min(...own.hits.map((h) => Math.min(Math.abs(p - h.phase), 1 - Math.abs(p - h.phase))));
-      expect(off * CLIPS[clip].seconds).toBeLessThan(0.002);
+  /** What the picture shows: the moments at which clip and phase of timing.ts, looked at every millisecond, reach a mark. */
+  const shown = (pose: ManPose, seconds: number, speed = 1) => {
+    const due: { t: number; shot: string }[] = [], end = seconds * 1000 * speed;
+    let clip = "", was = 0;
+    for (let t = 0; t <= end; t += speed) {
+      const c = clipOf(pose, "1914", t, speed), q = phaseOf(pose, "1914", t, speed);
+      if (c === clip) for (const h of (marks.clips as Clips)[c]?.hits ?? []) if (was <= q ? h.phase > was && h.phase <= q : h.phase > was || h.phase <= q) due.push({ t, shot: KIND[h.kind] });
+      clip = c; was = q;
     }
+    return due;
+  };
+  it("strikes near men when the clip on screen does, through pauses and changes of clip, no more and no less", () => {
+    const kinds = new Set<string>();
+    for (const op of ["B.op13", "B.op25", "B.op33", "B.op42"]) for (const n of [1, 4, 7, 12]) for (const y of [0.95, 0.7, 0.4]) for (const speed of [1, 4]) {
+      const m = man(n, op, { target: [0, y, 0] }), due = shown(m, 100, speed).filter((d) => d.t > 40 * speed), got = play(m, true, 100, speed).filter((g) => g.shot !== "heavy" && g.t > 40 * speed);
+      const name = `${op} man ${n} height ${y} at ${speed}x`;
+      expect(got.map((g) => g.shot), name).toEqual(due.map((d) => d.shot));
+      got.forEach((g, i) => expect(Math.abs(g.t - due[i].t), name).toBeLessThan((1000 * speed) / 60 + speed));
+      due.forEach((d) => kinds.add(d.shot));
+    }
+    expect([...kinds].sort()).toEqual(["brace", "clink", "hammer", "tap", "tighten", "wrench"]);
   });
-  it("keeps parts set down from the list, drops its tool strokes near and plays the list alone further off", () => {
-    expect(play(man, true, 30).filter((g) => g.shot === "heavy")).toHaveLength(1);
-    expect(play(man, true, 30).some((g) => g.shot === "tap")).toBe(false);
-    expect(play(man, false, 30).map((g) => g.shot)).toEqual(["tap", "heavy"]);
+  it("plays nothing when the speed or the clock jumps", () => {
+    const m = man(4, "B.op13"), hands: Hands = { ...idle(), phrase: { ...list, hits: [] } };
+    let extra = 0;
+    for (let i = 1; i < 400; i++) { const t = i * 5000; strokes(m, "1914", t, 1, hands, 0, 0, true); extra += strokes(m, "1914", t + 17, 4, hands, 0, 0, true).length; }
+    expect(extra).toBe(0);
   });
-  it("is silent for a man who waits, and holds together at 4x", () => {
-    expect(play({ ...man, action: "wait" }, true, 30)).toHaveLength(0);
-    const slow = play(man, true, 60).length / 60, fast = play(man, true, 60, 4).length / 60; // blows per second heard
-    expect(fast).toBeLessThan(slow * 2.6);
-    expect(fast).toBeGreaterThan(slow);
+  it("keeps parts with weight from the list, drops its tool strokes near and plays the list alone further off", () => {
+    const m = man(7, "B.op13");
+    expect(play(m, true, 30).filter((g) => g.shot === "heavy")).toHaveLength(1);
+    expect(play(m, true, 30).some((g) => g.shot === "tap")).toBe(false);
+    expect(play(m, false, 30).map((g) => g.shot)).toEqual(["tap", "heavy"]);
   });
+  it("is silent for a man who waits", () => expect(play(man(7, "B.op13", { action: "wait" }), true, 30)).toHaveLength(0));
+  it("knows a sound for every kind of mark in the file", () => {
+    for (const c of Object.values(marks.clips as Clips)) for (const h of c.hits) expect(KIND[h.kind], h.kind).toBeDefined();
+  });
+});
+
+describe("feet", () => {
+  it("sets a heel down when the walk of the picture does, also when the sound starts later", () => {
+    for (const year of ["1913", "1914"] as const) {
+      const score = new Score(year), feet = new Feet(), gaits = new Map<string, Gait>();
+      let due = 0, got = 0, heard = 0, wrong = 0, k = 0;
+      run(year, 12, (f) => {
+        const late = k++ > 300;
+        // as the men module counts
+        const heels = new Map<string, number>();
+        for (const p of f.men) {
+          let g = gaits.get(p.id);
+          if (!g) gaits.set(p.id, (g = { clip: "", phase: 0, x: p.x, z: p.z }));
+          const before = { ...g }, clip = clipOf(p, year, f.t, f.speed);
+          walk(g, p, clip, f.paused ? 0 : f.dt, f.speed);
+          if (before.clip !== clip || CLIPS[clip].speed === 0) continue;
+          for (const h of (marks.clips as Clips)[clip].hits) if (before.phase <= g.phase ? h.phase > before.phase && h.phase <= g.phase : h.phase > before.phase || h.phase <= g.phase) heels.set(p.id, (heels.get(p.id) ?? 0) + 1);
+        }
+        feet.follow(f);
+        for (const p of f.men) { const a = heels.get(p.id) ?? 0, b = feet.of(p.id).length; due += a; got += b; if (a !== b) wrong++; }
+        if (!late) score.follow(f);
+        else {
+          const near = f.men.filter((p) => p.y <= 0.2 && Math.abs(p.x - EAR.x) + Math.abs(p.z - EAR.z) <= 16), want = near.reduce((a, p) => a + (heels.get(p.id) ?? 0), 0);
+          const out = score.frame(f, EAR).sounds.filter((q) => q.shot === "step" && Math.abs(q.x - EAR.x) + Math.abs(q.z - EAR.z) <= 16);
+          if (k > 302 && out.length !== want) wrong++;
+          heard += out.length;
+        }
+      });
+      expect(wrong, year).toBe(0);
+      expect(got).toBe(due);
+      if (year === "1913") { expect(due).toBeGreaterThan(200); expect(heard).toBeGreaterThan(20); }
+    }
+  }, 60000);
 });

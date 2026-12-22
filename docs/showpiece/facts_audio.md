@@ -113,14 +113,25 @@ hall separate directions far better than a recording does; the quieter bed stand
 
 ## 7. Ear and eye strike together
 
-Sound asks for strokes in one place, `strokes()` in `world/stage/audio/strokes.ts`. The three nearest men at work,
-none further than 7 m, strike at the marks of the clip they play: `clipOf()` and `phaseOf()` in
-`world/stage/men/timing.ts`, marks in `assets/stage/men/hits.json`, format in `docs/showpiece/men_format.md`
-section 6 (branch stage-men, 1b4650d5). No number is copied. All others follow the list of movements of their
-operation, whose strokes nobody can see. Three and not all, because a clip pulls its wrench almost without pause.
+Interface: `world/stage/men/timing.ts`, `clipdata.ts` and `assets/stage/men/hits.json`, taken unchanged from
+stage-men 38b49d20; format in `docs/showpiece/men_format.md` section 6 there. No number is copied.
 
-- **Not in step on screen yet**: the picture does not use `timing.ts` so far; it will with the new runtime of the men.
-- For a man heard from his clip, the clip's strokes replace the list's wrench, brace, taps and hammer. Parts set
-  down, tools taken up and the hoist still come from the list and have no mark in the picture.
-- Still wanted from the men: `set` marks where a part touches the car, `tap` for split pins, a pose that
-  hammers, brace strokes, and heel strikes in walk, carry and push (steps follow the ground, not the foot).
+- **Hands** (`world/stage/audio/strokes.ts`): every man at work within 7 m strikes when his clip passes a mark:
+  wrench, tighten, hammer, tap, brace (one a turn), set (heard as the clink of a nut or small part). Further off, the
+  list of movements of his operation goes on, whose strokes nobody can see. Near, the list keeps only what has
+  weight or is not in the picture: parts set down, tools taken up, hoist, press.
+- **Feet** (`world/stage/audio/feet.ts`): `walk()` is counted for every walking man on every frame, also before
+  the sound starts, so heels fall as the picture shows them. Above 4x, steps are drawn for the bed as before.
+- **How many men.** The first version held this to the three nearest, because the clips pulled without pause. Since the
+  men work in rounds of 30 to 90 s the limit is gone. Blows a second from within 7 m, over 60 s (counted in the score,
+  not heard in the sound):
+
+| | men at work there | list only | marks, 3 men | marks, all |
+|---|---|---|---|---|
+| 1913 entrance, middle, end | 2.9, 6.5, 0.9 | 4.2, 8.3, 1.4 | 4.0, 8.9, 1.4 | 3.9, 9.0, 1.4 |
+| 1914 entrance, middle, end | 3.2, 6.7, 2.9 | 4.5, 6.4, 1.5 | 5.1, 5.7, 2.3 | 5.8, 4.8, 2.2 |
+
+- The tests derive the expected blows and heels from `timing.ts` itself, sampled every millisecond, for four operations,
+  four men, three working heights, 1x and 4x. Nothing is missing and nothing is added.
+- The picture shows this only once the new crowd of stage-men is in.
+- The measurements of section 5 were made before this change; they are to be repeated when the worker values follow D253.
