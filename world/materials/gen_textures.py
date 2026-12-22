@@ -719,17 +719,70 @@ def glassWired(p, R, rng, tile):
     lum = lambda c: c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
     tl = float(lum(lin(col(p["tint"]))).mean())
     ms = p.get("meanScale", 1.0)
-    M = tl * ms                                           # target mean (linear luminance of the map)
-    B = 1.0                                               # broken: open to the sky (map 1 = T / tintLum)
+    T = float(p["transmission"])
+    # light-glazing55 (D242 r4). Map units: a pixel's transmission is lum(map) / tl x T (light_pass.py build_glass,
+    # lit.ts glassMaterial). Rules: (1) no glazed pixel transmits more than a clean pane (map luminance <= tl, i.e.
+    # transmission <= T, the hemispherical clean value); (2) a broken pane is an open hole and transmits exactly 1.0
+    # (map = tl / T, grey), never more; (3) the mean over the whole tile is T x meanScale. The pane-to-pane dirt
+    # pattern (paneDirt, footDirt, sashColumnSpread, streaks; an unsourced estimate first set by eye from R108, on the
+    # D230 / D238 r7 audit list) is narrowed about its mean by the least amount that lets the glazed mean be reached
+    # under the cap: its relative transmission q is contracted, q_c = qm + c (q - qm), with c the largest value <= 1
+    # whose 99.5th percentile, scaled to the target mean, stays at or under the cap. The structure (foot gradient,
+    # column spread, streaks, wire) is kept, only its amplitude shrinks. A final bisection on the scale (with the cap)
+    # makes the mean exact; a target the cap cannot reach is a hard error.
+    B = tl / T                                            # broken: map luminance of an open hole (transmission 1.0)
     Pv = float(lum(lin(col(p.get("paintColor", [0.1, 0.1, 0.095])))).mean())   # painted out: nearly opaque
     fb, fp = float(broken.mean()), float(painted.mean())
     normal_ = (1 - broken - painted)
-    al = lin(alb)
-    m_norm = float((lum(al) * normal_).sum() / max(normal_.sum(), 1))
-    m0 = (M - fb * B - fp * Pv) / max(1 - fb - fp, 1e-6)
-    al = al * (m0 / max(m_norm, 1e-6)) * normal_[..., None] + B * broken[..., None] + lin(col(p.get("paintColor", [0.1, 0.1, 0.095]))) * painted[..., None]
+    M = tl * ms                                           # target mean map luminance over the whole tile
+    m0 = (M - fb * B - fp * Pv) / max(1 - fb - fp, 1e-6)  # ... over the glazed (normal) pixels
+    r0 = m0 / tl                                          # glazed mean relative to a clean pane
+    al0 = lin(alb)                                        # the dirt pattern, before the wire
+    if r0 > 1:
+        raise SystemExit(f"glassWired: glazed mean {r0:.4f} of clean is not reachable under the clean-pane cap (meanScale too high for the broken / painted shares)")
+    sel_n = normal_ > 0.5
+    q0 = lum(al0) / tl                                    # relative transmission per pixel (1 = clean pane)
+    qm0 = float(q0[sel_n].mean())
+    # light-glazing55 (D238 r4): the wire is inside the sourced wire-glass transmission (S401 'wire glasses', per cent
+    # of clear), so its shadow goes in BEFORE the mean is set, and is not cut again afterwards; it is not contracted
+    wire_al = lin(col([0.05, 0.05, 0.05]))
+    def with_c(c):
+        qc = qm0 + c * (q0 - qm0)
+        a_ = al0 * (np.maximum(qc, 1e-6) / np.maximum(q0, 1e-6))[..., None]   # same hue, contracted luminance
+        return a_ * (1 - wire)[..., None] + wire_al * wire[..., None]
+    def over_cap(c):                                      # p99.5 of the pattern scaled to the target mean, rel. to clean
+        q = lum(with_c(c))[sel_n] / tl
+        return float(np.percentile(q, 99.5)) * r0 / float(q.mean())
+    c = 1.0
+    if over_cap(1.0) > 1:
+        clo, chi = 0.0, 1.0
+        if over_cap(0.0) > 1:
+            raise SystemExit(f"glassWired: glazed mean {r0:.4f} of clean not reachable under the cap even with no pane spread")
+        for _ in range(30):
+            cm = 0.5 * (clo + chi)
+            clo, chi = (cm, chi) if over_cap(cm) <= 1 else (clo, cm)
+        c = clo
+    al = with_c(c)
+    capped = lambda k: np.minimum(lum(al) * k / tl, 1.0)  # relative transmission after scale and cap
+    mean_at = lambda k: float(capped(k)[sel_n].mean())
+    if mean_at(1e6) < r0:
+        raise SystemExit(f"glassWired: glazed mean {r0:.4f} of clean not reachable under the cap (max {mean_at(1e6):.4f})")
+    lo, hi = 0.0, 1.0
+    while mean_at(hi) < r0:
+        hi *= 2
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if mean_at(mid) < r0 else (lo, mid)
+    k = hi
+    qf = capped(k)
+    al = al * (qf * tl / np.maximum(lum(al), 1e-9))[..., None]          # luminance = capped value, hue kept
+    al = np.minimum(al, 1.0)
+    tq = qf[sel_n] * T
+    print(f"[tex] {'glassWired T=' + str(T)}: contraction c {c:.3f}, scale {k:.4f}; glazed transmission min {tq.min():.3f} "
+          f"p10 {np.percentile(tq, 10):.3f} p90 {np.percentile(tq, 90):.3f} max {tq.max():.3f}; at the cap "
+          f"{100 * float((qf[sel_n] >= 0.9999).mean()):.1f} % of glazed pixels; broken {100 * fb:.1f} %, painted {100 * fp:.1f} %")
+    al = al * normal_[..., None] + B * broken[..., None] + lin(col(p.get("paintColor", [0.1, 0.1, 0.095]))) * painted[..., None]
     alb = enc(np.clip(al, 0, 1))
-    alb = lerp(alb, col([0.05, 0.05, 0.05]), (wire * (1 - broken))[..., None])
     # alpha = opacity of the straight-through share: wire opaque, dirt diffuses (the rest of
     # the transmitted light leaves diffusely, library.json params.diffuseShare); a broken pane is
     # an open hole (all straight), a painted pane scatters what little it passes

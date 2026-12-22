@@ -36,12 +36,12 @@
     320,
     1792
    ],
-   "range": 0.198404,
+   "range": 0.198765,
    "stats": {
     "coverage": 0.9251220703125,
-    "range": 0.19840359687805176,
-    "meanEncoded": 0.12635506689548492,
-    "meanL": 0.004033090157657778
+    "range": 0.19876475632190704,
+    "meanEncoded": 0.14743869006633759,
+    "meanL": 0.005470153546925539
    },
    "samples": 1024,
    "planar": {
@@ -52,8 +52,8 @@
     "uv": "u = (X - X0) / W, v = (Y - Y0) / H, texture decoded with a vertical flip (rows north-up); applies to the shell's floor faces at floor level"
    },
    "texelDensity_pxPerFt": 4,
-   "bytes": 461922,
-   "sha256": "d8f8b495b779660753d9ba09e26c39f71bf4d9bd69ac7969abc7cc953010872d",
+   "bytes": 462502,
+   "sha256": "b9a7c24ed55351fbb3ba8bc0ed7d8e1d46b4f08beab96f25950dc6cc78f1b3be",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   },
   "shell": {
@@ -62,18 +62,18 @@
     2048,
     2048
    ],
-   "range": 0.430248,
+   "range": 0.430249,
    "stats": {
     "coverage": 0.5669324398040771,
-    "range": 0.43024829030036926,
-    "meanEncoded": 0.17118240892887115,
-    "meanL": 0.041656477751503475
+    "range": 0.43024903535842896,
+    "meanEncoded": 0.18315042555332184,
+    "meanL": 0.04264428847747189
    },
    "samples": 512,
    "asset": "env.bldg.johnR_fa.shell",
    "uv": "TEXCOORD_1 of the shell, flipY = false; non-floor faces only",
-   "bytes": 1582226,
-   "sha256": "9485ca95146365e53a4d829bc07fb5736fec062a9293c7169d64a1be345746e6",
+   "bytes": 1608208,
+   "sha256": "4c5750f2003a36ec98b23ebaa414284457f7fdd4ffee295d6cbc0ff5465dec90",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   },
   "inst": {
@@ -84,15 +84,15 @@
    ],
    "range": 0.855388,
    "stats": {
-    "coverage": 0.409588098526001,
+    "coverage": 0.40987086296081543,
     "range": 0.8553876280784607,
-    "meanEncoded": 0.2618730664253235,
-    "meanL": 0.11286149219629253
+    "meanEncoded": 0.27097469568252563,
+    "meanL": 0.11548049208400872
    },
    "samples": 512,
    "uv": "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)",
-   "bytes": 1631224,
-   "sha256": "d7f1311642767e8bce028b4bc6f0b35050958d05d484fc9dc16b6aebc2e9a1a8",
+   "bytes": 1611810,
+   "sha256": "3b46e4c544e31bd844ac04ac625e7586ba8c22992f8449ffae50cd67b1ca4174",
    "encoding": "lossless webp, method 4, exact (as shop_se's shell and inst atlases, light pass 7d)"
   }
  },
@@ -1623,27 +1623,27 @@
   }
  },
  "timings_s": {
-  "floor": 115.6,
-  "shell": 406.3,
-  "inst": 3202.5,
-  "probes": 162.3
+  "floor": 111.4,
+  "shell": 261.5,
+  "inst": 3667.1,
+  "probes": 122.8
  },
  "peakMemory_GB": {
   "floor": {
-   "rss": 1.42,
+   "rss": 1.37,
    "footprint": 1.93
   },
   "shell": {
-   "rss": 1.88,
-   "footprint": 2.48
+   "rss": 2.14,
+   "footprint": 2.21
   },
   "inst": {
-   "rss": 2.19,
-   "footprint": 2.8
+   "rss": 2.22,
+   "footprint": 2.85
   },
   "probes": {
    "rss": 1.45,
-   "footprint": 1.95
+   "footprint": 1.96
   }
  },
  "floorMask": {
@@ -1676,7 +1676,7 @@
  "probes": {
   "file": "assets/light/johnr_fa.probes.bin",
   "bytes": 52800,
-  "sha256": "0900f0d701294e187a6b5ae14a0da12f51dd8ba4265b75b7ddea80ddad8979cb",
+  "sha256": "ed4fd68c0d55184f2838b176051329a730804176f95856b0e26fb467e6e98c39",
   "origin_ft": {
    "X": 744.0,
    "Y": 205.0
@@ -1701,31 +1701,31 @@
   },
   "samples": 1024,
   "levelMeanLum": [
-   0.00368,
-   0.00539,
-   0.00459,
-   0.00281
+   0.00505,
+   0.00762,
+   0.00657,
+   0.00414
   ],
   "levelMaxFaceLum": [
-   0.28924,
-   0.26227,
-   0.16247,
-   0.03941
+   0.28928,
+   0.26232,
+   0.16252,
+   0.05645
   ]
  },
  "keyLight": {
   "direction_world": [
-   0.9582,
-   0.286,
-   0.0108
+   0.9604,
+   0.2787,
+   -0.0025
   ],
   "direction_plant": {
-   "X": 0.9582,
-   "Y": -0.0108,
-   "Z": 0.286
+   "X": 0.9604,
+   "Y": 0.0025,
+   "Z": 0.2787
   },
-  "elevation_deg": 16.6,
-  "azimuthPlant_deg": -0.6,
+  "elevation_deg": 16.2,
+  "azimuthPlant_deg": 0.1,
   "probesUsed": 275,
   "share": 0.5,
   "how": "Ld-weighted mean dominant lobe (light_pass.read_probes rule) of the probes at the level nearest 5 ft within 6 ft of the three line axes; direction TOWARDS the light"
@@ -1862,5 +1862,10 @@
    ],
    "why": "ambient cubes every 8 ft across the 75-ft room (10 across: between and beside the three lines) and along it (55); four levels under the 12-ft soffit. Probes inside closed geometry (column shafts and capitals, platform decks) are refilled from valid neighbours, as the shop's line probes"
   }
+ },
+ "materialInputs": {
+  "library": "72e430883c607e3a9f0b0fe2301baa9540a52debb376c9fb17d2d6209adba84c",
+  "genTextures": "e2c08e636c8044a4ea749fa3036663daae7e74abcc6fc845369dfb79df814e2a",
+  "rule": "check_bake_inputs.ts materialDigestOf, as bake_johnr.sh read them"
  }
 }

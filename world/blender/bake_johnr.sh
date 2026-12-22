@@ -13,6 +13,8 @@ set -e
 export CYCLES_CONCURRENT_STATES_MAX=2097152
 PARTS="${*:-floor shell inst probes}"
 mkdir -p build/light_johnr
+# light-glazing55 (D238 addendum): the material inputs these parts read; the finalize records them (materialInputs)
+npx tsx world/tools/check_bake_inputs.ts --material-digest > build/light_johnr/material_inputs.json
 npx tsx world/tools/prep_johnr_bake.ts
 for p in $PARTS; do
   echo "=== bake part $p"

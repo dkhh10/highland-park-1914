@@ -623,6 +623,14 @@ def main():
     assert m["bakeId"] in [b["id"] for b in lighting["bakes"]], "bake id not defined in shop_se.json"
     m["bakeRun"] = RUN
     m.pop("partialBakes", None)     # a full finalize supersedes every partial run
+    # light-glazing55 (D238 addendum): the material inputs the bake read, written by bake_all.sh at its start
+    # (check_bake_inputs.ts --material-digest); without that file the record is dropped, so the check reports it
+    mi = os.path.join(BUILD, "material_inputs.json")
+    if os.path.exists(mi):
+        m["materialInputs"] = {**json.load(open(mi)), "rule": "check_bake_inputs.ts materialDigestOf: sha256 of library.json without prose (canonical JSON) and of gen_textures.py, as bake_all.sh read them", "run": RUN}
+    else:
+        m.pop("materialInputs", None)
+        print("WARNING: build/light/material_inputs.json missing: no materialInputs record (check_bake_inputs reports the bake stale)")
     ids = list(m["instances"].keys()) + [m["atlases"]["shell"]["asset"]]
     m["assets"] = {i: {"sha256": sha(os.path.join(ROOT, f"assets/env/{i}.glb"))} for i in ids}
     if "background" in m:

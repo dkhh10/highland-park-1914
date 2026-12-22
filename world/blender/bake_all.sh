@@ -33,6 +33,9 @@ export CYCLES_CONCURRENT_STATES_MAX=2097152
 # also refuses that, see its merge()).
 PARTS="${*:-floor shell inst@A inst@B inst instenc bg probes lineao probes@A probes@B floorline@A floorline@B}"
 mkdir -p build/light
+# light-glazing55 (D238 addendum): the material inputs this bake reads (library.json without prose, gen_textures.py);
+# a full light_finalize.py copies them into the bake record (materialInputs), check_bake_inputs.ts compares them
+npx tsx world/tools/check_bake_inputs.ts --material-digest > build/light/material_inputs.json
 npx tsx world/tools/expand_instances.ts
 # pass 5: the bake reads the slot textures from build/tex (gen_textures.py); a fresh tree has none,
 # so they are generated first (deterministic: the shipped assets/tex files come out unchanged
