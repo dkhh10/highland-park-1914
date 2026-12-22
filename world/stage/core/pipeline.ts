@@ -91,6 +91,12 @@ export class Pipeline {
   private readonly bloomUp: THREE.RenderTarget[] = Array.from({ length: 4 }, (_, i) => rt(`bloom up ${i}`));
   /** Light traces at output size (overlay.ts), made when they are first wanted. */
   private traceRT: THREE.RenderTarget | null = null;
+  /** Change of year: the picture that is held, and the mixture shown. Made when first wanted. */
+  private heldRT: THREE.RenderTarget | null = null; private mixRT: THREE.RenderTarget | null = null;
+  private held = false; private lastShown: THREE.Texture | null = null;
+  private tKeep: any; private tHeld: any; private tNew: any;
+  private readonly h = { amount: uniform(0), far: uniform(0), z0: uniform(0), turn: uniform(new THREE.Matrix4()) };
+  private readonly heldView = new THREE.Matrix4();
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
 
   // uniforms
@@ -100,7 +106,7 @@ export class Pipeline {
     reset: uniform(1), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "keep" | "mixed", THREE.NodeMaterial>;
   private tHist: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -393,6 +399,19 @@ export class Pipeline {
       return vec4(dec(rgb(res).max(0)).min(vec3(2000)), num.add(wmax));
     })();
 
+    // ---------------------------------------------------------- the change of year
+    this.tKeep = texture(this.hist[0].texture); this.tHeld = texture(this.hist[0].texture); this.tNew = texture(this.hist[0].texture);
+    const keep = Fn(() => this.tKeep.load(ivec2(screenCoordinate.xy)))();
+    const mixed = Fn(() => {
+      const p = uv(), now = this.tNew.load(ivec2(screenCoordinate.xy)).toVar();
+      // the held picture stays where it was in the room when the visitor turns his head
+      const q = this.h.turn.mul(vec4(viewAt(p, float(0.5)), 0)).xyz.toVar(), c = u.proj.mul(vec4(q, 1)).toVar(), o = c.xy.div(c.w).mul(vec2(0.5, -0.5)).add(0.5).toVar();
+      const seen = q.z.lessThan(0).and(o.x.greaterThan(0)).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1));
+      const P = toWorld(viewAt(p, depthAt(p).min(0.99999))), away = clamp(abs(P.z.sub(this.h.z0)).div(70), 0, 1).sqrt();
+      const m = smoothstep(0, 1, this.h.amount.mul(this.h.far.add(1)).sub(this.h.far.mul(away)));
+      return vec4(mix(select(seen, this.tHeld.sample(o).level(0).rgb, now.rgb), now.rgb, m), 1);
+    })();
+
     // ---------------------------------------------------------- bloom, the eye, the curve
     this.tDown = texture(this.hist[0].texture);
     // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
@@ -454,7 +473,7 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     overlay.depth = tDepth;
     void normalize; void step;
   }
@@ -480,6 +499,20 @@ export class Pipeline {
   }
   /** The picture jumps (year, capture camera): forget what was there. */
   cut(): void { this.fresh = 1; }
+
+  /** Keeps the picture shown last; until reveal() has run its course it lies over the new one. */
+  hold(): void {
+    if (!this.full || !this.lastShown) return;
+    this.heldRT ??= rt("held picture"); this.mixRT ??= rt("two years");
+    for (const t of [this.heldRT, this.mixRT]) if (t.width !== this.out.x || t.height !== this.out.y) { if (t === this.mixRT && this.lastShown === t.texture) continue; t.setSize(this.out.x, this.out.y); }
+    this.tKeep.value = this.lastShown;
+    this.pass(this.m.keep, this.heldRT);
+    this.heldView.copy(this.camera.matrixWorldInverse);
+    this.h.z0.value = this.camera.position.z;
+    this.held = true; this.h.amount.value = 0;
+  }
+  reveal(amount: number, far: number): void { this.h.amount.value = amount; this.h.far.value = far; }
+  release(): void { this.held = false; }
 
   private pass(m: THREE.NodeMaterial, target: THREE.RenderTarget | null): void {
     this.quad.material = m;
@@ -534,6 +567,13 @@ export class Pipeline {
     this.tHist.value = old.texture; this.tEye.value = eOld.texture;
     this.pass(this.m.near, this.nearRT);
     this.pass(this.m.taa, H);
+    let shown = H;
+    if (this.held) {
+      this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
+      this.tHeld.value = this.heldRT!.texture; this.tNew.value = H.texture;
+      this.pass(this.m.mixed, (shown = this.mixRT!));
+    }
+    this.lastShown = shown.texture;
     const traced = overlay.shown > 0;
     if (traced) {
       overlay.uDusk.value = 1 + 2.2 * THREE.MathUtils.smoothstep(c.position.y, 3.2, 7);
@@ -546,7 +586,7 @@ export class Pipeline {
     }
     // the eye keeps looking at the hall, not at the lamps
     this.tMeter.value = traced ? this.litRT[a].texture : this.bloomRT[3].texture;
-    let src = H.texture;
+    let src = shown.texture;
     this.bloomRT.forEach((t, k) => {
       this.tDown.value = src;
       this.texel.value.set(1 / (src.image as { width: number }).width, 1 / (src.image as { height: number }).height);
@@ -560,7 +600,7 @@ export class Pipeline {
       this.texel.value.set(1 / s.width, 1 / s.height);
       this.pass(this.m.up, this.bloomUp[k]);
     }
-    this.tFinal.value = H.texture; this.tEyeNow.value = E.texture;
+    this.tFinal.value = shown.texture; this.tEyeNow.value = E.texture;
     this.pass(traced ? this.m.finalt : this.m.final, null);
   }
   private readonly mrt = mrt({ output, velocity, gbuf: vec4(normalView, roughness), ambient: vec4(ambD, dot(ambS, vec3(1 / 3))) });

@@ -7,6 +7,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Year } from "./contract";
+import { Change } from "./core/change";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
 import { overlay } from "./core/overlay";
@@ -110,17 +111,26 @@ function caption(): void {
   captionTimer = window.setTimeout(() => c.classList.remove("on"), 6500);
 }
 
-/** Holds the last picture over the new one and lets it dissolve: same place, same light, other year. */
+/** Without the pipeline (WebGL2) the held picture is a canvas over the page. It is drawn again first: its buffer is not kept. */
 function holdPicture(): void {
   const src = pipe.renderer.domElement, f = $<HTMLCanvasElement>("fade");
+  void pipe.renderer.render(scene, camera);
   f.width = src.width; f.height = src.height;
   f.getContext("2d")!.drawImage(src, 0, 0);
-  f.getAnimations().forEach((a) => a.cancel());
-  f.animate([{ opacity: 1 }, { opacity: 1, offset: 0.08 }, { opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.4,0,.3,1)" });
+  f.style.opacity = "1";
 }
+const change = new Change({
+  hold: () => (pipe.full ? pipe.hold() : holdPicture()),
+  reveal: (a, far) => { if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a)); },
+  release: () => { pipe.release(); $("fade").style.opacity = "0"; },
+  turn: (y) => applyYear(y),
+});
+const brief = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let wantYear: Year | null = null;
+/** The key again while it changes: straight to the end. */
 function setYear(y: Year): void {
-  if (y !== year) wantYear = y;
+  if (change.running) change.start(y);
+  else if (y !== year) wantYear = y;
 }
 function applyYear(y: Year): void {
   year = y;
@@ -190,9 +200,10 @@ const broken = new Set<StageModule>();
 function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
+  const seen = change.view(f);
   for (const m of modules) {
     if (broken.has(m)) continue;
-    try { m.update(f); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
+    try { m.update(m.id === "trace" ? f : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
       broken.add(m);
       gaps.push(`module ${names.get(m)} stopped: ${(e as Error).message}`);
       console.error(`module ${names.get(m)}`, e);
@@ -208,14 +219,12 @@ function loop(now: number): void {
   last = now;
   if (!running) return;
   const t0 = performance.now();
-  if (wantYear && sims[wantYear].ready) {
-    holdPicture();
-    applyYear(wantYear);
-    wantYear = null;
-  }
+  if (wantYear && sims[wantYear].ready) { change.start(wantYear, brief); wantYear = null; }
+  change.advance(dt);
+  visitor.rooted = change.rooted;
   sims[year].director.guest = entered && !visitor.fly ? visitor : null;
   traceTick(dt);
-  show(sims[year].tick(real, SPEEDS[speedI], paused), dt);
+  show(sims[year].tick(real, SPEEDS[speedI] * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   steady(dt);
@@ -284,14 +293,15 @@ async function boot(): Promise<void> {
 }
 /** Draws both years once in full, so that no shader is built when the visitor turns round or changes the year. */
 function rehearse(first: Year, second: Year): void {
-  holdPicture();
+  const once = (y: Year) => show(sims[y].tick(0.001, 1, false), 0.001);
   for (const y of [second, first]) {
     applyYear(y);
     const culled: THREE.Object3D[] = [];
     scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
-    show(sims[y].tick(0.001, 1, false), 0.001);
+    once(y);
     for (const o of culled) o.frustumCulled = true;
   }
+  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); overlay.shown = 0.001; once(first); overlay.shown = 0; }
   last = 0;
 }
 function enter(): void {
@@ -344,14 +354,16 @@ function captureApi(): void {
     move(x: number, y: number, z: number, yaw: number, pitch: number) { visitor.set(x, y, z, yaw, pitch); visitor.update(0, camera, []); },
     /** One frame, dt ms of simulated time later. */
     async step(dtMs: number, speed = 1) {
-      const s = sims[year];
-      const f = await s.stepTo(s.t + dtMs * speed, speed, dtMs / 1000);
+      change.advance(dtMs / 1000);
+      const s = sims[year], v = speed * change.pace, f = await s.stepTo(s.t + dtMs * v, v, dtMs / 1000);
       (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update();
       show(f, dtMs / 1000, true);
     },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
     info: () => ({ ...pipe.info, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
     passes: () => pipe.passes(),
+    /** Presses the key of the other year; the change runs in the steps that follow. */
+    async turn(y: Year) { if (!sims[y].ready) await sims[y].load(() => undefined); change.start(y); },
     /** Runs the plant's clock on without pictures, in steps of one second, so that the traces are drawn; 0 s = only show or hide them. */
     async trace(on: boolean, sec = 0) {
       overlay.on = on;

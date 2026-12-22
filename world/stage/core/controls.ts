@@ -13,6 +13,8 @@ export class Visitor {
   yaw = 0; pitch = 0;
   fly = false;
   enabled = false;
+  /** Feet still, head free: while the year changes. */
+  rooted = false;
   moved = 0;
   private readonly keys = new Set<string>();
   private vx = 0; private vz = 0; private vy = 0;
@@ -74,7 +76,7 @@ export class Visitor {
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + this.dPitch * k)); this.dPitch *= 1 - k;
 
     let f = 0, r = 0, u = 0;
-    if (this.enabled) {
+    if (this.enabled && !this.rooted) {
       const K = this.keys;
       f = (K.has("KeyW") || K.has("ArrowUp") ? 1 : 0) - (K.has("KeyS") || K.has("ArrowDown") ? 1 : 0);
       r = (K.has("KeyD") || K.has("ArrowRight") ? 1 : 0) - (K.has("KeyA") || K.has("ArrowLeft") ? 1 : 0);
