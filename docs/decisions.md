@@ -10007,3 +10007,16 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 2. The three existing men go into the real hall first, so that contact, light, smearing and cost show before variety is paid for.
 3. Grip, living faces, folds, construction of the clothes and visible work are fixed before the men are multiplied.
 4. **Open risks:** nearest level at 91,000 to 136,000 triangles against 30,000; GPU cost not established; download estimated at 30 MB for 12 outfits and 16 heads, hence about 10 and 12 for 25 MB.
+
+## D252: who the men are and what they wear in the showpiece (2026-12-22)
+
+**Evidence.** `docs/showpiece/facts_workforce.md` (S417-S428), conflicts W1 to W8. All proposals accepted.
+
+1. **Origins:** 12 heads after the company count of November 1914 (4 American-born, 3 Polish, 2 Russian Empire, 1 Romanian/Hungarian/South Slav, 1 Italian, 1 German/British/Canadian). `estimate`: the count covers the whole workforce, is seven months after State B, and was read in a reprint. Foreign-born 71 % (W4); "Russian" means from the Russian Empire (W3). No number of nationalities is shown (W7).
+2. **African American men:** none among the 12 heads (W8). No evidence for this floor at either date; the one documented hire (February 1914) was in the power house. This replaces, for the new viewer only, the 0.5 % of D203 ruling 5, which was derived from 1916. It says what we could find, not that nobody was there; the facts file says so and a better source reopens it.
+3. **Women:** none on this floor; no evidence found.
+4. **Clothes:** overalls about 25 % (W1: 11 and 6 % against a new reading of 20 to 38 %; one reader, 150 ppi halftones). Turn-down collars open and without tie are the norm. Moustaches 2 or 3 of 12 (W5), ties only on the foreman (W6). State A dress is `estimate`: no dated chassis-floor photograph with men exists for it in our set.
+5. **Badge:** design of the S001 engraving in both years (W2); 1913 and the place on the left breast are `estimate`.
+6. **Paths of light:** the viewer shows "Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence that Ford used them here."
+
+**Holdout.** The historian saw output figures in passing on two leaves of S001, in a caption and in search results, and recorded none. The lead searched both files for such figures by pattern and found none.
