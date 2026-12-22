@@ -24,7 +24,7 @@ const REF = 82.5, RANGE = 0.86;
  */
 const EVEN = 82, SETTLE = 0.4, SETTLE_TIME = 2.6, SETTLE_MOST = 9;
 export interface Pose extends Ear { /** Unit vector of the look, horizontal part used. */ fx: number; fy: number; fz: number }
-export interface EngineStats { shots: Partial<Record<ShotId, number[]>>; hrtf: number; pan: number; field: number; drop: number; log?: { t: number; shot: string; x: number; z: number; level: number; place: string }[] }
+export interface EngineStats { shots: Partial<Record<ShotId, number[]>>; hrtf: number; pan: number; field: number; drop: number; /** When motors were started. */ starts?: number[]; log?: { t: number; shot: string; x: number; z: number; level: number; place: string }[] }
 
 interface Slot { input: GainNode; low: BiquadFilterNode; dry: GainNode; pan: PannerNode; up: DelayNode; upGain: GainNode; side: DelayNode; sideGain: GainNode; sidePan: StereoPannerNode; send: GainNode; playing: { src: AudioBufferSourceNode; env: GainNode; until: number } | null }
 
@@ -96,6 +96,8 @@ export class Engine {
   private readonly groups: Record<Exclude<SteadyKind, "water">, { slots: Loop[]; rest: Loop; kept: KeptPlaces<string> }>;
   private readonly water: Loop; private readonly hum: Loop; private readonly shop: Loop; private readonly street: Loop;
   private readonly begun = new Set<string>();
+  /** Motors about to be started that wait for their place, with the time after which it is too late. */
+  private readonly due = new Map<string, number>();
   private seed = 41;
   private tick = 0;
   private quietUntil = 0;
@@ -266,7 +268,11 @@ export class Engine {
     for (const kind of ["engine", "truck", "murmur"] as const) {
       const g = this.groups[kind], list = by[kind].map((q) => ({ q, w: way(q) }));
       for (const { w } of list) this.steadyEnergy += 10 ** (w.ear / 10);
-      const rest = g.kept.assign(list.map(({ q, w }) => ({ key: q.key, level: w.ear }))), at = new Map(list.map((l) => [l.q.key, l]));
+      const rest = g.kept.assign(list.map(({ q, w }) => {
+        if (q.mode === "start" && !this.begun.has(q.key) && !this.due.has(q.key)) this.due.set(q.key, now + 0.8);
+        // a start goes before all motors that merely run
+        return { key: q.key, level: w.ear + (now < (this.due.get(q.key) ?? 0) || this.begun.has(q.key) ? 20 : 0) };
+      })), at = new Map(list.map((l) => [l.q.key, l]));
       g.kept.at.forEach((key, i) => {
         const v = g.slots[i];
         if (v.key !== key) {
@@ -278,7 +284,7 @@ export class Engine {
         if (key === null || now < v.free) return;
         const { q, w } = at.get(key)!, norm = 10 ** ((-12 - this.bank.loops[KINDS[kind].slots[i][0]].db) / 20) * 0.5;
         if (v.free) { v.jump(now, w.x, w.y, w.z); v.free = 0; } else v.place(now, w.x, w.y, w.z);
-        const starts = q.mode === "start" && !this.begun.has(key);
+        const starts = kind === "engine" && now < (this.due.get(key) ?? 0) && !this.begun.has(key);
         v.set(now, w.dry * norm, w.wet * norm, w.low, starts ? 0.01 : 0.06);
         for (const src of v.src) src.playbackRate.setTargetAtTime(q.rate, now, 0.12);
         if (kind === "engine") {
@@ -313,14 +319,15 @@ export class Engine {
   /** Three pulls at the crank (left out by `skip` where a friction drive spins it), the motor catches, stumbles and settles: one recording, running over into the loop. */
   private start(v: Loop, now: number, key: string, skip: number): void {
     this.begun.add(key);
-    const s = this.bank.start, len = s.len - skip, src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer }), env = new GainNode(this.ctx, { gain: 1.7 }), t = now + 0.02;
+    (this.stats.starts ??= []).push(now);
+    const s = this.bank.start, len = s.len - skip, src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer }), env = new GainNode(this.ctx, { gain: 2.4 }), t = now + 0.02;
     src.connect(env).connect(v.low);
     v.mixers[1].gain.setTargetAtTime(0, now, 0.01);
     v.mixers[0].gain.cancelScheduledValues(now);
     v.mixers[0].gain.setTargetAtTime(0, now, 0.01);
     v.mixers[0].gain.setTargetAtTime(1, t + len - 0.9, 0.35);
     src.start(t, s.at + skip, len);
-    src.onended = () => { env.disconnect(); this.begun.delete(key); };
+    src.onended = () => { env.disconnect(); this.begun.delete(key); this.due.delete(key); };
   }
 
   // ------------------------------------------------------------------ year, pause
@@ -331,6 +338,7 @@ export class Engine {
    */
   turn(year: Year, now = this.ctx.currentTime): void {
     this.silence(now);
+    this.due.clear();
     this.quietUntil = now + 0.42;
     this.reopen = now + 0.4;
     this.field.port.postMessage({ fade: 0, tau: 0.045 });

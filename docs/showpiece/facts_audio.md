@@ -29,7 +29,7 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 | Links are heard at idler, drive and along the trough beside the visitor | the same link step runs through the whole chain |
 | Hum of the chain drive (motor and gears, three slightly different) | S106 shows one drive for three lines; its noise is synthesised |
 | Slack taken up when the year changes to 1914, three clanks | dramaturgy, not an event of the simulation |
-| 1914: motors run from op 44 until the car has left; 6 dB quieter from 11 to 14 s after the start | the exhaust hose (S001 p.150) only makes sense on a running motor; the two numbers are estimates |
+| 1914: motors run from op 44 until the car has left; 11 dB quieter from 11 to 14 s after the start | the exhaust hose (S001 p.150) only makes sense on a running motor; the two numbers are estimates |
 | 1913: the finished car's motor is cranked by hand where it stands, runs during that operation and is stopped; the car is then pushed out | the simulation has starting in operation 5; S001 does not describe completion in 1913 |
 | Trucks: iron wheels, knocks every 0.7 to 2.9 m, about a third squeak once a turn | wheel 13.4 in from the cars builder |
 | Talk: murmur where two or more men stand waiting, 6 dB quieter in 1914; calls every 5 to 14 s (1913), 18 to 42 s (1914), never nearer than 11 m, no words | fewer men stand waiting in 1914 because the simulation says so; how much was said is not known to us |

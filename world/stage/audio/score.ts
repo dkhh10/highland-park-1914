@@ -12,7 +12,7 @@ import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 /** Above this clock speed single blows give way to the bed. */
 export const REAL_SPEED = 4;
 /** 1914: once the motor runs, the men attach an exhaust hose (S001 p.150 op 44). When, and how much quieter it gets, are estimates. */
-const HOSE_AFTER = 11, HOSE_DB = 6;
+const HOSE_AFTER = 11, HOSE_DB = 11;
 /** Pace of feet and wheels in the bed, against real time. */
 const BED_PACE = 1.5;
 /** Chain pitch 4 in: the cars builder's estimate (docs/showpiece/facts_cars.md), so eye and ear agree. */
@@ -247,7 +247,7 @@ export class Score {
       }
       // the same link step runs through the whole trough: heard from its nearest point
       const z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, ear.z));
-      if (Math.abs(z - LINES.idlerZ) > 4 && Math.abs(z - LINES.driveZ) > 4) say("linkdrop", x, y, z, 1, late + 0.02);
+      if (Math.abs(z - LINES.idlerZ) > 4 && Math.abs(z - LINES.driveZ) > 4) say("linkdrop", x, y, z, -1, late + 0.02);
     }
     if (this.year !== "1914" || bed || !f.chains.some((c) => c.running)) return;
     // axles creak on the rails as the chain takes the cars along
