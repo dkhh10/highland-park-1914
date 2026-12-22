@@ -9880,3 +9880,31 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 **D243 addendum (2026-12-21, after mach-shaftrpm).** Conflict 2 was misread. The "about 70 rpm" in the model is not a line shaft: it is the worm shaft of the magneto line drive, derived from the chain speed (44 in/min, 12-tooth sprocket, 40:1 worm), an operation-level fact, and it stays. The model has no line-shaft speed at all: shafts, pulleys and belts are static meshes. 175 rpm (120–240, `estimate`, S407, S408) is now recorded in `world/src/shaftSpeed.ts` with the derived countershaft speeds (306–350 rpm) and belt speeds (641–1,649 ft/min), used by nothing yet. Backlog, for the walkable view (check 4 and goal 1, "watch production happen"): turning shafts and pulleys and running belts, with a treatment for spoke strobing above 45° per frame (480 rpm pulleys at the top of the range). Flash plates freeze motion, so the matched views do not depend on it.
 
 **D243 addendum 2 (2026-12-22).** Speeds follow the drawn pulley diameters (mach-shaftspin, not yet merged): countershafts turn at 175 rpm (drawn 12-in driver, not the 24-in first assumed), machine pulleys at 176.8–350 rpm, belts at 366–1,100 ft/min. The "306–350 rpm countershaft" figure above is withdrawn. Pulley diameters are the model's own estimates; historian backlog: Highland Park pulley sizes (period practice S407, S408; geometry read from plates is G evidence).
+
+## D244: pane audit, pulley sizes and brick faces: what the sources do and do not support (2026-12-22)
+
+**Source.** docs/research/audit57.md (hist-audit57, S414–S416, additions to S001, S004, S302–S304). Docs only; no matched plate was opened and no tone was read from any photograph.
+
+**Found.**
+- Wall sash on unmatched street faces: no pane painted out or missing in about 230 (R023), 390 (R045) and 55 (R018) panes counted by eye (±15 %); 95 % upper bounds about 1.3 %, 0.8 % and 6 %.
+- Roof sash: shares not established (one plate, about 45 panes, none clearly dark; painted share 0 to about 7 %).
+- Wired glass was used "so that in case of accident no glass can be dropped" (S001 p.393; new buildings 1914–15).
+- The lowest pane row of the John R ground-storey sash is obscured, translucent glass (R023, spring 1914).
+- Highland Park pulley diameters: none stated or drawn in the ledger's sources. Period practice only: countershaft pulleys 8–12 in (S416, not Ford).
+- Brick faces: Factory H is reinforced concrete faced with red brick, with piers and steel sash (S004). No source mentions whitewash. Finish of the shop-side faces not found.
+- Pane-to-pane dirt spread: no source.
+
+**Conflicts and resolutions.**
+1. **Broken panes (K2).** D242 r4 made a broken pane an open hole at 1.0. S001 p.393 says wired glass holds broken glass in the sash. Resolution: where the glass is wired (roof), a broken pane stays in place and transmits as a clean pane at most; the open hole is withdrawn. The SE block's glass type is itself an estimate, so this stays `estimate`. Applied at the next re-bake, not by re-running the current one.
+2. **Wall sash shares (K3).** The model's 3 % painted and 1 % broken have no source; the only counts (street faces of the same plant) show none. Resolution: `glass_window` shares go to 0 painted and 0 broken, `estimate`, basis the unmatched counts; the difference between street sash and clerestory or party sash is recorded as the open doubt. Next re-bake.
+3. **Painted panes on the roof (K1).** Near-black opaque panes at 3.5 % have no source; the one period practice found is a thin white coat over a whole slope, not Ford. No change: neither is supported for this shop. Marked unsourced.
+4. **Brick finish (K4).** 0.40 stays, unsourced. The S004 and R023 evidence is about exterior faces; the interior finish is still unknown.
+5. **John R west wall (K5).** Solid wall against a probable sash-and-pier face: environment builder's backlog with D243 r1, low confidence until plans are seen.
+
+**Rulings on the historian's questions.**
+1. Tone spread between panes read from unmatched photos: not taken. D223 r2 would allow it, but a pane's tone in a print mixes dirt with sky, reflection and exposure, so the number would not be a dirt spread. `paneSpread55` stays an unsourced estimate.
+2. Counting painted or broken panes on the eight matched plates: no. A record that may not set the share has no use, and holding it invites the fit D217 r2 forbids.
+3. The obscured lowest row on the John R ground storey is modelled (sourced, G) at the next re-bake.
+4. Pulley diameters stay the model's own estimates (D243 addendum 2). Reading them off unmatched plates by measurement is allowed G work; backlog, low priority.
+
+**Queued for the next re-bake (after light-glazing55 merges):** rulings 1 and 2 of the conflicts, ruling 3 of the questions. Sources that would settle the walls (Kahn and Ford drawings, Sanborn sheets, full-resolution DPL construction photos) need a person or a download and are listed for Dennis; none is blocking.
