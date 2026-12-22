@@ -54,18 +54,18 @@ export class YearSim {
 
   /** Live clock: moves time on and asks the worker for the state just ahead of it. */
   tick(dtWall: number, speed: number, paused: boolean): StageFrame {
+    this.take(); // first, or a request made after a drop in speed would ask for the past
     if (!paused) {
       this.t = Math.min(this.t + Math.min(dtWall, 0.1) * speed * 1000, this.viewT + 250 * speed);
       const lead = Math.max(60, 40 * speed);
       if (!this.busy && (this.viewT - this.t < lead * 0.5)) {
         this.busy = true;
-        void this.client.step(Math.round(this.t + lead), { view: true }).then((r) => {
+        void this.client.step(Math.round(Math.max(this.t + lead, this.viewT + 1)), { view: true }).then((r) => {
           this.newest = r.view!;
           this.busy = false;
         });
       }
     }
-    this.take();
     return this.director.frame(this.t, speed, paused, dtWall);
   }
   private take(): void {

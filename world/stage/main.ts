@@ -1,6 +1,6 @@
 // The showpiece viewer: shell, both simulations, year change. docs/showpiece/brief.md, contract.ts.
 //
-// URL (development and captures): ?year=1914&capture=1&off=men,cars&standin=hall&tier=high&renderer=webgl2&dev=1
+// URL (development and captures): ?year=1914&capture=1&off=men,cars&standin=hall&tier=high&renderer=webgl2&dev=1&set=ao=0,ssr=0,scale=0.5
 
 import * as THREE from "three/webgpu";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -28,6 +28,11 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.08, 420);
 const sun = makeSun(q.get("year") === "1914" ? "1914" : "1913");
 const pipe = new Pipeline(scene, camera, sun, { tier, post: q.get("post") !== "0" }, q.get("renderer") === "webgl2");
+for (const kv of (q.get("set") ?? "").split(",").filter(Boolean)) {
+  const [k, v] = kv.split("=");
+  if (k === "scale") pipe.scale = Number(v);
+  else if (k in pipe.on) (pipe.on as Record<string, boolean>)[k] = v !== "0";
+}
 const visitor = new Visitor($("view"));
 const sims: Record<Year, YearSim> = { "1913": new YearSim("1913"), "1914": new YearSim("1914") };
 const modules: StageModule[] = [];

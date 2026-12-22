@@ -6,6 +6,7 @@
 //   ... --cam 'start;810,300,5.4,20,-3'                                 several, with ; between them
 //   ... --off men,cars  --standin hall  --tier medium  --renderer webgl2
 //   ... --from hall=../stage-hall,cars=../stage-cars                     modules straight from other worktrees
+//   ... --set ao=0,ssr=0,shafts=0,bloom=0,lens=0,scale=0.5               parts of the pipeline, for comparing
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
 //
