@@ -193,11 +193,11 @@ def apron(F, h=.0155, side=.40):
     G.links = lk; pf = G.pid[G.F[:, 0]]; G.fabric["stiff"] = np.where(pf > 0, 8., 1.); return G
 
 
-def braces(F, width=.034, off=.045):
+def braces(F, width=.034, off=.045, sx=.098):
     """Button-on web braces crossing at the back (S382); ends run inside the waistband."""
     P = []; yw = F.waist + .03; f, b = F.torso(1, None, off), F.torso(-1, None, off * .8); one = lambda g, x, y: g(np.array([x]), np.array([y]))[0]
     for sg in (1, -1):
-        sx = .098; top = float(F.ridge(np.array([sx]))[0]) + off * .55; q = [one(f, sg * .088, yw), one(f, sg * .094, yw + .12), one(f, sg * .10, F.armpit), one(f, sg * .102, top - .06), np.array([sg * sx, top, F.neck[2] + .015]), np.array([sg * (sx - .006), top - .012, F.neck[2] - .05]), one(b, sg * .075, top - .09), one(b, sg * .02, F.armpit - .02), one(b, -sg * .035, yw + .10), one(b, -sg * .055, yw)]
+        top = float(F.ridge(np.array([sx]))[0]) + off * .55; q = [one(f, sg * .088, yw), one(f, sg * .094, yw + .12), one(f, sg * (sx + .002), F.armpit), one(f, sg * (sx + .004), top - .06), np.array([sg * sx, top, F.neck[2] + .015]), np.array([sg * (sx - .006), top - .012, F.neck[2] - .05]), one(b, sg * .075, top - .09), one(b, sg * .02, F.armpit - .02), one(b, -sg * .035, yw + .10), one(b, -sg * .055, yw)]
         P.append(strip(F, "b" + "LR"[sg < 0], curve(*q, n=8), width, slack=.965)[0])
     G = Garment("braces", P, [], dict(WEB), lambda n, c: np.stack([c[:, 0] * .5, c[:, 1] - .03, np.interp(c[:, 1], F.ys, F.sec[:, 2])], 1))
     G.hold = [];

@@ -1,0 +1,91 @@
+// Packs outfits, heads and body clips into the one file the browser loads (world/stage/men/crowd.ts):
+// LOD index lists over one vertex set per part, quantised attributes, Meshopt compression.
+//   npx tsx world/blender/stage/men/packcrew.ts            all of build/men/raw/crew.json
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { gzipSync } from "node:zlib";
+import { MeshoptSimplifier as S, MeshoptEncoder as E } from "meshoptimizer";
+
+const REPO = resolve(import.meta.dirname, "../../../.."), RAW = resolve(REPO, "build/men/raw"), OUT = resolve(REPO, "assets/stage/men");
+await S.ready; await E.ready; mkdirSync(OUT, { recursive: true });
+const TY: Record<string, any> = { f4: Float32Array, u2: Uint16Array, u4: Uint32Array, i2: Int16Array };
+const STRAND = new Set(["hair", "brow", "mous", "lash"]);
+/** Triangles per LOD: cloth, small things on it, boots, hands; face, headwear; all strands of a part together. */
+const LODS = [
+  { cloth: 13500, small: 1, eye: 700, boot: 2400, arm: 4000, head: 6000, cap: 1500, strand: 5400 },
+  { cloth: 7000, small: .5, eye: 260, boot: 1100, arm: 1800, head: 2600, cap: 700, strand: 2200 },
+  { cloth: 2300, small: .1, eye: 60, boot: 360, arm: 460, head: 800, cap: 240, strand: 600 },
+  { cloth: 620, small: 0, eye: 16, boot: 90, arm: 110, head: 220, cap: 90, strand: 0 },
+  { cloth: 170, small: 0, eye: 0, boot: 32, arm: 30, head: 56, cap: 30, strand: 0 },
+];
+const cls = (n: string): keyof (typeof LODS)[0] => STRAND.has(n) ? "strand" : n === "head" ? "head" : n.startsWith("boot") ? "boot" : n === "arm" ? "arm" : n.startsWith("eye") ? "eye" : ["cap", "peak", "hat", "shell"].includes(n) ? "cap" : ["trousers", "shirt", "waistcoat", "apron", "braces", "coat", "bib", "collar"].includes(n) ? "cloth" : "small";
+const bytes = (a: ArrayBufferView) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+const c8 = (x: number) => Math.max(-127, Math.min(127, Math.round(x * 127)));
+
+interface Raw { get(n: string): any; man: any }
+const read = (name: string): Raw => { const man = JSON.parse(readFileSync(resolve(RAW, name + ".json"), "utf8")), buf = readFileSync(resolve(RAW, name + ".bin")); return { man, get: (n) => { const [o, t, sh] = man.files[n]; const c = sh.reduce((a: number, b: number) => a * b, 1), T = TY[t]; return new T(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + c * T.BYTES_PER_ELEMENT)); } }; };
+const blocks: { n: string; b: Uint8Array; count: number; stride: number; kind: string }[] = [];
+const wide = (n: string, a: Uint8Array, count: number, stride: number) => { for (let at = 0, c = 0; at < stride; c++) { const w = Math.min(256, stride - at), q = new Uint8Array(count * w); for (let i = 0; i < count; i++) q.set(a.subarray(i * stride + at, i * stride + at + w), i * w); blocks.push({ n: `${n}.${c}`, b: E.encodeVertexBuffer(q, count, w), count, stride: w, kind: "ATTRIBUTES" }); at += w; } };
+
+let V = 0, I_ = 0, B = 0;
+function part(raw: Raw, h: { name: string; kind: string; body: string; layer: number; arm: number; looks: any; clips: any }) {
+  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), idx: Uint32Array = get("idx"), { nv, nd, k: K } = man, names: string[] = man.parts;
+  const at = new Float32Array(nv * 6); for (let i = 0; i < nv; i++) { for (let q = 0; q < 3; q++) at[i * 6 + q] = nrm[i * 3 + q]; at[i * 6 + 3] = uv2[i * 2]; at[i * 6 + 4] = uv2[i * 2 + 1]; at[i * 6 + 5] = mat[i]; }
+  const by = new Map<string, number[]>(), strands: { p: number; tri: number[] }[] = names.map((_, p) => ({ p, tri: [] }));
+  for (let i = 0; i < idx.length; i += 3) { const p = pid[idx[i]], c = cls(names[p]); if (c === "strand") strands[p].tri.push(idx[i], idx[i + 1], idx[i + 2]); else { let l = by.get(c); if (!l) by.set(c, (l = [])); l.push(idx[i], idx[i + 1], idx[i + 2]); } }
+  const base = new Map([...by].map(([c, t]) => [c, Uint32Array.from(t)]));
+  const lods = LODS.map((L, li) => {
+    const out: number[] = [];
+    for (const [c, tri] of base) {
+      const want = L[c as "cloth"], target = Math.floor((want > 1 ? want : (want * tri.length) / 3)) * 3; if (target <= 0) continue; let I: Uint32Array = tri;
+      if (target < I.length) { [I] = S.simplifyWithAttributes(I, pos, 3, at, 6, [.3, .3, .3, .5, .5, 2], null, target, 1, li < 2 ? [] : ["Prune"]); if (li > 1 && I.length > target * 1.3) [I] = S.simplifySloppy(I, pos, 3, null, target, 1); if (li === 0) base.set(c, I); }
+      for (const x of I) out.push(x);
+    }
+    const all = strands.reduce((a, s) => a + s.tri.length / 3, 0), every = Math.max(1, all / Math.max(1, L.strand));
+    if (L.strand) for (const s of strands) {   // strips are connected runs: keep every n-th
+      const root = new Map<number, number>(), f = (x: number): number => { let r = x; while ((root.get(r) ?? r) !== r) r = root.get(r)!; return r; };
+      for (let i = 0; i < s.tri.length; i += 3) for (const q of [1, 2]) { const a = f(s.tri[i]), b = f(s.tri[i + q]); if (a !== b) root.set(Math.max(a, b), Math.min(a, b)); }
+      const id = new Map<number, number>(), skip = names[s.p] === "brow" ? Math.min(3, every) : every; if (li > 1 && names[s.p] === "lash") continue;
+      for (let i = 0; i < s.tri.length; i += 3) { const r = f(s.tri[i]); if (!id.has(r)) id.set(r, id.size); if (Math.floor(id.get(r)! / skip) * skip > id.get(r)! - 1) out.push(s.tri[i], s.tri[i + 1], s.tri[i + 2]); }
+    }
+    return Uint32Array.from(out);
+  });
+  const used = new Uint8Array(nv); for (const l of lods) for (const x of l) used[x] = 1;
+  // order for the vertex cache inside the two groups (moving, rigid)
+  const keep: number[] = [], seen = new Uint8Array(nv); for (const g of [0, 1]) for (const l of lods) for (const x of l) if (!seen[x] && (x < nd ? 0 : 1) === g) { seen[x] = 1; keep.push(x); }
+  const map = new Int32Array(nv).fill(-1); let d = 0; keep.forEach((v, i) => { map[v] = i; if (v < nd) d++; }); const n = keep.length;
+  let R = 0; for (const i of keep) for (let q = 0; q < 3; q++) R = Math.max(R, Math.abs(pos[i * 3 + q]));
+  const rng = (a: Float32Array) => { const lo = [1e9, 1e9], hi = [-1e9, -1e9]; for (const i of keep) for (let q = 0; q < 2; q++) { lo[q] = Math.min(lo[q], a[i * 2 + q]); hi[q] = Math.max(hi[q], a[i * 2 + q]); } return [lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1]]; }, ru = rng(uv), ru2 = rng(uv2);
+  const vb = new ArrayBuffer(n * 32), i16 = new Int16Array(vb), i8 = new Int8Array(vb), u16 = new Uint16Array(vb), u8 = new Uint8Array(vb);
+  keep.forEach((i, j) => {
+    for (let q = 0; q < 3; q++) { i16[j * 16 + q] = Math.round((pos[i * 3 + q] / R) * 32767); i8[j * 32 + 8 + q] = c8(nrm[i * 3 + q]); } i8[j * 32 + 11] = c8(ao[i]);
+    for (let q = 0; q < 2; q++) { u16[j * 16 + 6 + q] = Math.round(((uv[i * 2 + q] - ru[q]) / (ru[q + 2] || 1)) * 65535); u16[j * 16 + 8 + q] = Math.round(((uv2[i * 2 + q] - ru2[q]) / (ru2[q + 2] || 1)) * 65535); }
+    let s = 0; for (let q = 0; q < 4; q++) { u8[j * 32 + 20 + q] = wi[i * 4 + q]; const w = q < 3 ? Math.round(ww[i * 4 + q] * 255) : 255 - s; u8[j * 32 + 24 + q] = Math.max(0, w); s += w; } u8[j * 32 + 28] = mat[i];
+  });
+  blocks.push({ n: h.name + ".vert", b: E.encodeVertexBuffer(new Uint8Array(vb), n, 32), count: n, stride: 32, kind: "ATTRIBUTES" });
+  const sc: number[][] = []; if (K) {
+    const bp = get("bp"), bn = get("bn"), ba = get("ba");
+    for (let k = 0; k < K; k++) {
+      let a = 1e-9, b = 1e-9, c = 1e-9; for (let i = 0; i < d; i++) { const v = keep[i]; for (let q = 0; q < 3; q++) { a = Math.max(a, Math.abs(bp[(k * nd + v) * 3 + q])); b = Math.max(b, Math.abs(bn[(k * nd + v) * 3 + q])); } c = Math.max(c, Math.abs(ba[k * nd + v])); }
+      b = Math.min(b, 1); sc.push([a, b, c]); const bb = new Int8Array(d * 8);
+      for (let i = 0; i < d; i++) { const v = keep[i]; for (let q = 0; q < 3; q++) { bb[i * 8 + q] = c8(bp[(k * nd + v) * 3 + q] / a); bb[i * 8 + 4 + q] = c8(bn[(k * nd + v) * 3 + q] / b); } bb[i * 8 + 3] = c8(ba[k * nd + v] / c); }
+      blocks.push({ n: `${h.name}.basis${k}`, b: E.encodeVertexBuffer(bytes(bb), d, 8), count: d, stride: 8, kind: "ATTRIBUTES" });
+    }
+  }
+  const ranges = lods.map((l, i) => { const I = l.map((x) => map[x]), big = n > 65535, r = [I_, I.length]; if (I.length) blocks.push({ n: `${h.name}.lod${i}`, b: E.encodeIndexBuffer(bytes(big ? I : Uint16Array.from(I)), I.length, big ? 4 : 2), count: I.length, stride: big ? 4 : 2, kind: "TRIANGLES" }); I_ += I.length; return r; });
+  const w = K ? (get("w") as Float32Array) : null; if (w) { const q = Int16Array.from(w, (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)), T = w.length / K; blocks.push({ n: h.name + ".w", b: E.encodeVertexBuffer(bytes(q), T, K * 2), count: T, stride: K * 2, kind: "ATTRIBUTES" }); }
+  const p = { ...h, nv: n, nd: K ? d : 0, k: K, posR: R, uvR: ru, uv2R: ru2, basis: sc, lods: ranges, at: { v: V, b: B } }; V += n; B += (K ? d : 0) * K * 2; console.log(h.name.padEnd(12), `verts ${n} (moving ${K ? d : 0}) tris ${lods.map((l) => l.length / 3).join(" ")}`); return p;
+}
+function body(name: string, rows: Float32Array, frames: number, stride: number, clips: any, head: number[]) {
+  let R = 1; for (const x of rows) R = Math.max(R, Math.abs(x)); const q = Int16Array.from(rows, (x) => Math.round((x / R) * 32767)); wide(name + ".rows", bytes(q), frames, stride * 2); return { name, clips, rowR: R, frames, head, stride: stride * 2 };
+}
+
+const bodies: any[] = [], parts: any[] = []; let bones = 54;
+  const crew = JSON.parse(readFileSync(resolve(RAW, "crew.json"), "utf8")); bones = crew.bones;
+  for (const b of crew.bodies) { const r = read("body_" + b); bodies.push(body(b, r.get("rows"), r.man.frames, bones * 12, r.man.clips, r.man.head)); }
+  const count: Record<string, number> = { outfit: 0, head: 0 };   // map layers follow the parts that are in the file
+  for (const p of crew.parts) if (existsSync(resolve(RAW, `part_${p.name}.json`)) && existsSync(resolve(OUT, p.kind === "head" ? `${p.name}_nrm.webp` : `outfit_${p.name}_mac2.webp`))) { p.layer = count[p.kind]++; p.arm = p.kind === "head" ? p.layer : 0; const r = read("part_" + p.name); parts.push(part(r, { ...p, clips: r.man.clips ?? {} })); }
+let o = 0; const dir = blocks.map((b) => { const r = [b.n, o, b.b.length, b.count, b.stride, b.kind]; o += (b.b.length + 3) & ~3; return r; });
+const head = Buffer.from(JSON.stringify({ version: 2, bones, nv: V, ni: I_, nb: B, bodies, parts, blocks: dir })), pad = (4 - (head.length % 4)) % 4, f = Buffer.alloc(4 + head.length + pad + o, 32); f.writeUInt32LE(head.length + pad, 0); head.copy(f, 4); blocks.forEach((b, i) => f.set(b.b, 4 + head.length + pad + (dir[i][1] as number)));
+writeFileSync(resolve(OUT, "crowd.bin"), f); const sum = (re: RegExp) => (blocks.filter((b) => re.test(b.n)).reduce((a, b) => a + b.b.length, 0) / 1e6).toFixed(2);
+console.log(`file ${(f.length / 1e6).toFixed(2)} MB, gzip ${(gzipSync(f).length / 1e6).toFixed(2)} | vertices ${sum(/vert$/)} basis ${sum(/basis/)} index ${sum(/lod/)} clips ${sum(/rows/)} weights ${sum(/\.w$/)}`);

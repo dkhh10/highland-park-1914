@@ -65,12 +65,12 @@ def garments(m, F):
     return out
 
 
-THICK = dict(trousers=.0026, shirt=.0012, waistcoat=.0034, braces=.0018, apron=.0018)
+THICK = dict(trousers=.0026, shirt=.0012, waistcoat=.0034, braces=.0018, apron=.0018, coat=.0034, bib=.0022)
 
 
 def cloth_part(G, X, atlas):
     """Panel vertices plus a folded edge along free borders. X (T,n,3) particle tracks."""
-    T = len(X); Xp = X[:, G.part]; N = np.stack([vnormals(x, G.Fs) for x in X])[:, G.part]; F = G.F.copy(); F = F[~G.hide[G.part[F]].all(1)] if hasattr(G, "hide") else F; uv = G.uv.copy(); names = list(G.panels); mats = np.array([{"trousers": "trousers", "shirt": "shirt", "braces": "web", "apron": "apron"}.get(G.name, "vest")] * len(uv), object)
+    T = len(X); Xp = X[:, G.part]; N = np.stack([vnormals(x, G.Fs) for x in X])[:, G.part]; F = G.F.copy(); F = F[~G.hide[G.part[F]].all(1)] if hasattr(G, "hide") else F; uv = G.uv.copy(); names = list(G.panels); mats = np.array([getattr(G, "mat", None) or {"trousers": "trousers", "shirt": "shirt", "braces": "web", "apron": "apron"}.get(G.name, "vest")] * len(uv), object)
     if G.name == "waistcoat": mats[G.pid == names.index("back")] = "vestback"
     uv2 = atlas.uv2(G, G.uv, G.pid); src = np.arange(len(uv))
     b = boundary(G.Fs); 
@@ -78,7 +78,7 @@ def cloth_part(G, X, atlas):
         # faces run a->b with the cloth on the left; the inward direction comes from the opposite vertex
         eF = np.concatenate([G.F[:, [0, 1]], G.F[:, [1, 2]], G.F[:, [2, 0]]]); eO = np.concatenate([G.F[:, 2], G.F[:, 0], G.F[:, 1]]); eS = np.concatenate([G.Fs[:, [0, 1]], G.Fs[:, [1, 2]], G.Fs[:, [2, 0]]]); key = {tuple(x) for x in b.tolist()}; sel = np.array([tuple(x) in key for x in eS.tolist()]); e, o = eF[sel], eO[sel]; v = np.unique(e); ix = np.full(len(uv), -1); ix[v] = np.arange(len(v)); IN = np.zeros((T, len(v), 3)); 
         for k in (0, 1): np.add.at(IN, (slice(None), ix[e[:, k]]), Xp[:, o] - Xp[:, e].mean(2))
-        IN /= np.maximum(np.linalg.norm(IN, axis=2, keepdims=True), 1e-9); t = THICK[G.name] * (2.2 if G.name in ("shirt", "trousers", "waistcoat", "apron") else 1); P0, N0 = Xp[:, v], N[:, v]; A = P0 - N0 * t; B_ = A + IN * .011; n0 = len(uv); m_ = len(v); Xp = np.concatenate([Xp, P0, A, A, B_], 1); N = np.concatenate([N, -IN, -IN, -N0, -N0], 1); uv = np.concatenate([uv, uv[v], uv[v] + t, uv[v], uv[v] + .011]); uv2 = np.concatenate([uv2] + [uv2[v]] * 4); mats = np.concatenate([mats] + [mats[v]] * 4); src = np.concatenate([src] + [v] * 4); a, c = ix[e[:, 0]], ix[e[:, 1]]; q = lambda i, j: [np.stack([i + a, j + a, i + c], 1), np.stack([i + c, j + a, j + c], 1)]; F = np.vstack([F] + q(n0, n0 + m_) + q(n0 + 2 * m_, n0 + 3 * m_))
+        IN /= np.maximum(np.linalg.norm(IN, axis=2, keepdims=True), 1e-9); t = THICK[G.name] * (2.2 if G.name != "braces" else 1); P0, N0 = Xp[:, v], N[:, v]; A = P0 - N0 * t; B_ = A + IN * .011; n0 = len(uv); m_ = len(v); Xp = np.concatenate([Xp, P0, A, A, B_], 1); N = np.concatenate([N, -IN, -IN, -N0, -N0], 1); uv = np.concatenate([uv, uv[v], uv[v] + t, uv[v], uv[v] + .011]); uv2 = np.concatenate([uv2] + [uv2[v]] * 4); mats = np.concatenate([mats] + [mats[v]] * 4); src = np.concatenate([src] + [v] * 4); a, c = ix[e[:, 0]], ix[e[:, 1]]; q = lambda i, j: [np.stack([i + a, j + a, i + c], 1), np.stack([i + c, j + a, j + c], 1)]; F = np.vstack([F] + q(n0, n0 + m_) + q(n0 + 2 * m_, n0 + 3 * m_))
     return dict(name=G.name, F=F, uv=uv, uv2=uv2, mat=np.array([MAT[x] for x in mats]), X=Xp, N=N, src=src, part=G.part[src])
 
 

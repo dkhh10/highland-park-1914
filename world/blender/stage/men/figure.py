@@ -11,6 +11,10 @@ def laplacian(n, F, V=None):
 
 
 def face_coeffs(face):
+    if len(face) == 3:   # crowd faces: number idx of the sheet drawn with this seed
+        rng = np.random.default_rng(face[0]); m = np.array(MALE)
+        for i in range(face[1] + 1): c = rng.normal(size=100) * 1.2
+        c[:5] = c[:5] * .8 + m * .9; return c
     seed, idx = face; rng = np.random.default_rng(seed); m = np.array(MALE)
     for i in range(16):
         c = rng.normal(size=100) * 1.15; c[:len(m)] = c[:len(m)] * .7 + m
@@ -23,6 +27,10 @@ def figure(m, force=False):
     d = MEN[m]; V, J = body(d["body"], d["height"]); j, W = mh_skel(); D = ict(); c = face_coeffs(d["face"])
     X = D["V"] + np.einsum("k,kij->ij", c, D["I"].astype(float))
     for e, w in d.get("expr", {}).items(): X = X + w * D["E"][list(D["ex"]).index(e)]
+    if "ears" in d:   # the scans' ears are large: smaller and closer to the skull
+        from heads import uvs; u = uvs(); n = 14062; e = np.zeros(len(X), bool); e[:n] = ((u[:n, 0] < .115) | ((u[:n, 0] > .885) & (u[:n, 0] <= 1))) & (u[:n, 1] > .38) & (u[:n, 1] < .70)
+        for sg in (1, -1):
+            i = np.where(e & (X[:, 0] * sg > 0))[0]; x0 = np.quantile(X[i, 0] * sg, .12); w = np.clip((X[i, 0] * sg - x0) / 1.0, 0, 1); c = X[i][w > .5].mean(0); X[i, 0] = sg * np.where(w > 0, x0 + (X[i, 0] * sg - x0) * (1 - .30 * w * (1 - d["ears"]) / .15), X[i, 0] * sg); X[i, 1:] = c[1:] + (X[i, 1:] - c[1:]) * (1 - (1 - d["ears"]) * w)[:, None]
     X = X / 100; g = D["G"]; F = [[i for i in f if i >= 0] for f in D["F"]]; skinF = tri_fan([f for f, k in zip(F, g) if k in ("M_Face", "M_BackHead")])
     nl = slice(21451, 23021); eye = {"L": X[21451:22221].mean(0), "R": X[23021:23791].mean(0)}
     if eye["L"][0] < eye["R"][0]: eye = {"L": eye["R"], "R": eye["L"]}
