@@ -95,3 +95,9 @@ Every pass ran about twice as slow in part of the frames (p90 of the whole frame
 
 The target of 13.5 ms is just missed, and the real men still have to fit. Measure again with
 `tools/stage_shot.ts --cam start --size 2560x1440 --gpu 60`.
+
+Live in the browser at 2560 x 1440 (`world/stage/core/test/shell.ui.ts --size 2560x1440`, same day, load 20-80), the
+result changed from run to run: median 16.7 ms in most runs, but also 33 ms and once 83 ms, with single frames up to
+200 ms. The main thread needs 13-15 ms a frame there, about two thirds of it three.js submitting the draws. In the slow
+stretches the main thread was mostly idle, so the wait was for the GPU; other programs used it too, and how much is
+theirs was not separated. At 1600 x 900 the median was 16.7 ms in both years in five of six measurements.

@@ -61,7 +61,7 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
     cam.updateProjectionMatrix();
     shadow.bias = 0;
     shadow.normalBias = 0.012;
-    shadow.autoUpdate = every === 1;
+    shadow.autoUpdate = false;
     shadow.radius = 1;
     light.shadow = shadow;
     const depth = new THREE.DepthTexture(px, py);
@@ -141,7 +141,8 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
       const s = m.light.shadow;
       s.camera.up.copy(this.up);
       s.camera.coordinateSystem = THREE.WebGPUCoordinateSystem;
-      if (force || m.every === 1 || this.frame % m.every === 0) { s.updateMatrices(m.light); s.needsUpdate = true; }
+      // the far map takes the third frame, the near map the other two: never both, that would cost a frame in time
+      if (force || (this.frame % 3 === 0) === (m.every !== 1)) { s.updateMatrices(m.light); s.needsUpdate = true; }
     });
     this.frame++;
   }
