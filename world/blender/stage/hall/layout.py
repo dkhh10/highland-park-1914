@@ -17,6 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..",
 D = json.load(open(f"{ROOT}/build/hall/derived.json")); KIT = json.load(open(f"{ROOT}/build/hall/kit/kit.json"))
 FY = D["facadeY"]; NB = len(FY) - 1; XW, XE = D["westWallInner"], D["eastWallInner"]; CLEAR = D["clearHeight"]
 LMPX = 2048
+WEST_SASH = True
 
 
 def h01(*k):
@@ -56,9 +57,14 @@ def structure(S, A, year):
         S.put("floor" if not (year == "1914" and f"floor_pit{i}" in KIT) else f"floor_pit{i}", XW, y, lm=A.strip(4 + k * 396, 4 + r * fl, 388, fl))
         S.put("ceiling", XW, y, lm=A.strip(800, 4 + i * cl, 194, cl), seed=h01(i, 1))
         door = y == D["doorBay"][0]
-        S.put("backing_door" if door else "backing_pit" if year == "1914" and f"floor_pit{i}" in KIT else "backing", XW, y)
+        # K5: the west face was finished as an outer front of piers and sash before the shop was built against it
+        # (audit57.md section 3, S004; low to medium confidence). Bays behind the enclosures stay closed.
+        west = WEST_SASH and not any(q["Y"][0] < y + 20 and y < q["Y"][1] for q in sh)
+        S.put("backing_door" if door else "backing_pit" if year == "1914" and f"floor_pit{i}" in KIT else "backing" if west else "backing_solid", XW, y)
         S.put("east_bay_door" if door else "east_bay", XE, y, lm=A.rect(128, 88))
-        S.put("west_bay", XW, y, lm=A.rect(64, 48))
+        if west:
+            S.put("east_bay", XW, y + 20, rz=180, lm=A.rect(96, 66)); S.put("sash_closed", XW - .75, y + 18, D["sash"]["sill"], rz=180); S.put("glass_shop", XW - .75, y + 18, D["sash"]["sill"], rz=180)
+        else: S.put("west_bay", XW, y, lm=A.rect(64, 48))
         if not door:
             v = h01(i, 0, 7); kind = "closed" if v > D["ventShare"] + .15 else ("vent1", "vent2", "vent3")[int(h01(i, 3) * 3)]
             S.put(f"sash_{kind}", XE + .75, y + 2, D["sash"]["sill"], seed=h01(i, 9)); S.put(f"glass_{kind}", XE + .75, y + 2, D["sash"]["sill"], seed=h01(i, 9))

@@ -503,6 +503,7 @@ def build(part, D):
     for i in range(2): part(f"bench{i}", "object", [bench(i + 1, 0), bench(i + 1, 1)], [12, 90], **A(wood))
     for i in range(3): part(f"coats{i}", "object", [coat_rail(i + 1, 0), coat_rail(i + 1, 1)], [14, 60], **A(dark))
     part("buckets", "object", [buckets(1, 0), buckets(1, 1)], [12, 50], **A((.12, .05, .04)))
+    part("bucket_fire", "object", [buckets(2, 0, 1), buckets(2, 1, 1)], [12, 50], nobake=True)
     part("scrap_bin", "object", [scrap_bin(1, 0), scrap_bin(1, 1)], [9, 50], **A(dark))
     part("switchboard", "object", [switchboard(1, 0), switchboard(1, 1)], [10, 45], **A(dark))
     part("trestle", "object", [trestle(1, 0), trestle(1, 1)], [12, 70], **A(wood))

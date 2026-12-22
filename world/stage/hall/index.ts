@@ -77,7 +77,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
           const meta = parts[name]; if (!meta) { c.gap(`hall: no kit part ${name}`); continue; }
           const nodes = meta.lods.map((_, i) => node.get(`${name}.L${i}`)!);
           if (nodes.some((n) => !n)) { c.gap(`hall: missing mesh ${name}`); continue; }
-          const mat = meta.cls === "masonry" ? mats.masonry : meta.cls === "floor" ? mats.floor : meta.cls === "glass" ? mats.glass : meta.cls === "decal" ? mats.decal : meta.spin ? mats.spin : meta.run ? mats.belt : mats.object;
+          const mat = meta.cls === "masonry" ? mats.masonry : meta.cls === "floor" ? mats.floor : meta.cls === "glass" ? mats.glass : meta.cls === "glow" ? mats.glow : meta.cls === "decal" ? mats.decal : meta.spin ? mats.spin : meta.run ? mats.belt : mats.object;
           if (meta.cls === "decal") f.add(name, meta, nodes, rowsOf, mat, Object.values(lay.decals.rects), lay.decals.px);
           else f.add(name, meta, nodes, rowsOf, mat, lay.lm[y].rects, lay.lm[y].px);
         }

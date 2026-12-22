@@ -27,6 +27,7 @@ STEP = ""
 
 # reflectances (hall_light.md section 6)
 PAINT, DADO, BARE, BRICK, FLOOR = (.475, .452, .400), (.080, .070, .058), (.29, .275, .245), (.17, .095, .070), (.142, .130, .112)
+SHOP = (.052, .050, .045)  # radiance seen through the west panes; 1 = 6000 lux x sr^-1
 T_SKY, T_SUN, SCATTER, OBSCURED = .72 * .91, .70, .05, .62
 
 
@@ -113,7 +114,7 @@ def scene(img):
     P, UV, C, A, F = [np.concatenate(a) for a in acc]
     lmo = mesh("lm", P, F, UV, C, A); lmo.data.materials.append(mat("masonry", masonry(img))); lmo.data.shade_smooth()
     for name, rows in SET.items():
-        if KIT[name]["cls"] in ("masonry", "floor", "glass") or KIT[name].get("nobake"): continue
+        if KIT[name]["cls"] in ("masonry", "floor", "glass", "glow") or KIT[name].get("nobake"): continue
         p, _, _, _, f = place(name, rows, 9, False)
         o = mesh(name, p, f); o.data.materials.append(mat(name, diffuse(KIT[name].get("albedo", [.10, .09, .08]))))
     mg, mo = mat("glass", glass), mat("obscured", obscured)
@@ -122,6 +123,9 @@ def scene(img):
         v, t = lod(name, 0); low = v[t[:, 0], 11] > .5
         p, _, _, _, f = place(name, rows, 0, False); sel = np.tile(low, len(rows))
         o = mesh(name, p, f[~sel]); o.data.materials.append(mg); o = mesh(name + "_low", p, f[sel]); o.data.materials.append(mo)
+    if "glass_shop" in SET:  # borrowed light of the sawtooth shop behind the west sash (estimate, hall_light.md section 6)
+        def glow(nt): e = nt.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (*SHOP, 1); e.inputs[1].default_value = 1. if STEP.endswith("sky") else 0.; return e.outputs[0]
+        p, _, _, _, f = place("glass_shop", SET["glass_shop"], 0, False); o = mesh("shop", p, f); o.data.materials.append(mat("shop", glow))
     xe = LAY["x"][1]; ym = sum(LAY["y"]) / 2
     v = np.array([[xe + .5, ym - 400, -.05], [xe + 260, ym - 400, -.05], [xe + 260, ym + 400, -.05], [xe + .5, ym + 400, -.05]])
     o = mesh("street", v, np.array([[0, 1, 2], [0, 2, 3]])); o.data.materials.append(mat("street", diffuse((.215, .2, .175))))
@@ -144,7 +148,7 @@ def lights(sc, kind):
             l = bpy.data.lights.new("portal", "AREA"); l.shape = "RECTANGLE"; l.size = h; l.size_y = w; l.cycles.is_portal = True
             o = bpy.data.objects.new("portal", l); o.location = (x, y, z); o.rotation_euler = (0, math.pi / 2, 0); sc.collection.objects.link(o)
         sw, sh = D["sash"]["w"] * FT, D["sash"]["h"] * FT
-        for r in [r for n, rows in SET.items() if n.startswith("sash_") for r in rows]: portal(r[0] + .4, r[1] + sw / 2, r[2] + sh / 2, sh + .3, sw + .3)
+        for r in [r for n, rows in SET.items() if n.startswith("sash_") for r in rows if r[0] > LAY["x"][1]]: portal(r[0] + .4, r[1] + sw / 2, r[2] + sh / 2, sh + .3, sw + .3)
         a, b = D["door"]["Y"][0] * FT, D["door"]["Y"][1] * FT; portal(LAY["x"][1] + .5, (a + b) / 2, D["door"]["height"] * FT / 2, D["door"]["height"] * FT, b - a)
     else:
         l = bpy.data.lights.new("sun", "SUN"); l.energy = skylib.SUN_OUTSIDE; l.color = skylib.SUN_COLOUR; l.angle = math.radians(.6); o = bpy.data.objects.new("sun", l)

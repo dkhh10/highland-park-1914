@@ -96,11 +96,11 @@ def dress(S, A, year, D, KIT):
             y += L + (.2 if h01(y, tag, 7) < .66 else 4.2)
 
     if year == "1913":
-        run(116, 184, STORE, 1); run(208, 226, STORE, 2); run(228, 388, STORE + ["bench0"], 3); run(411, 587, STORE + ["bench_vice0"], 4); run(612, 738, STORE, 5)
+        run(116, 184, STORE + ["barrels0"], 1); run(208, 226, STORE, 2); run(228, 388, STORE + ["bench0"], 3); run(411, 587, STORE + ["bench_vice0"], 4); run(612, 738, STORE + ["barrels1", "barrels0"], 5)
         for a, b in ((124, 180), (264, 332), (468, 552), (620, 732)): island(a, b, 751.6, a)
         for y in (372., 416., 580.): S.put("trestle", 748.6, y - 6); S.block(748.6, 751.9, y - 7, y + 5)
     else:
-        run(208, 232, STORE, 2); run(340, 388, WORK, 3); run(411, 587, WORK + STORE[:4], 4, 1.6); run(612, 738, STORE, 5)
+        run(208, 232, STORE, 2); run(340, 388, WORK, 3); run(411, 587, WORK + STORE[:4], 4, 1.6); run(612, 738, STORE + ["barrels1", "barrels0"], 5)
         for a, b in ((474, 546), (650, 732)): island(a, b, 751.6, a)
         S.put("trestle", 749, 418); S.block(749, 752.3, 417, 429)
         # the repair corner: benches and stools facing the room
@@ -120,7 +120,7 @@ def dress(S, A, year, D, KIT):
         for k, x in enumerate((753., 762.5, 783., 789., 799., 808.)):
             y = a + 3 * (k % 2)
             while y < b - 8:
-                p, q = pick(STORE + ["crates0", "barrels0"], y, x), pick(STORE + ["crates1", "barrels1"], y, x, 3)
+                p, q = pick(STORE + ["crates0"], y, x), pick(STORE + ["crates1"], y, x, 3)
                 L = max(size(p)[1], size(q)[1])
                 if y + L > b: break
                 S.put(p, x + .06, y, seed=h01(y, x)); S.put(q, x - .06, y + size(q)[1], rz=180, seed=h01(y, x, 2)); S.block(x - 2.6, x + 2.6, y, y + L); y += L + (.3 if h01(y, x, 7) < .7 else 5)
@@ -128,7 +128,7 @@ def dress(S, A, year, D, KIT):
         for k, x in enumerate((776., 784., 800., 809.)):
             y = 662.
             while y < 742:
-                p = pick(STORE + ["barrels0", "crates0"], y, x); S.put(p, x, y, seed=h01(y, x)); q = pick(STORE + ["barrels1"], y, x, 3); S.put(q, x - .1, y + size(q)[1], rz=180); L = max(size(p)[1], size(q)[1]); S.block(x - 2.6, x + 2.6, y, y + L); y += L + (.3 if h01(y, x, 7) < .7 else 5)
+                p = pick(STORE + ["crates0"], y, x); S.put(p, x, y, seed=h01(y, x)); q = pick(STORE, y, x, 3); S.put(q, x - .1, y + size(q)[1], rz=180); L = max(size(p)[1], size(q)[1]); S.block(x - 2.6, x + 2.6, y, y + L); y += L + (.3 if h01(y, x, 7) < .7 else 5)
 
     # ---------------------------------------------------------------- at the columns
     for j, x in enumerate(D["rowsX"]):
@@ -142,7 +142,7 @@ def dress(S, A, year, D, KIT):
             elif u < .70: decal(f"note{i % 3}", x, yf + side * .02, 1.55, .2, .27, "N" if side > 0 else "S")
             v = h01(i, j, 17)
             if v < .5: decal(f"chalk{int(v * 8) % 4}", x + .1, y - side * (half + .022), 1.42, .34, .21, "S" if side > 0 else "N")
-            if i % 5 == 2 + j: S.put("buckets", x + .69, y - side * (half - .02), rz=-90 * side)
+            if i % 5 == 2 + j: S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
             if i % 4 == 1 and j == 1: S.put("switchboard", x - half, y, rz=180); decal("danger", x - half - .02, y, 2.14, .34, .22, "W")
     # window piers: hats nowhere near the sun; a broom, a bucket, a lantern on the sill
     for i, y in enumerate(FY):

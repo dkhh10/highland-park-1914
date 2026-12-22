@@ -11,13 +11,13 @@ import { skyRadiance, uLight, uSunDir } from "./sky";
 
 const {
   Fn, vec2, vec3, vec4, float, int, max, min, clamp, mix, fract, abs, dot, cross, sin, cos, exp, sqrt, floor, step, smoothstep, texture, attribute, uv, varying, dFdx, dFdy, fwidth,
-  positionLocal, normalLocal, positionWorld, positionView, positionViewDirection, normalViewGeometry, normalWorldGeometry, normalView, normalWorld, cameraViewMatrix, uniform, pow, instanceIndex, hash,
+  positionLocal, normalLocal, positionWorld, positionView, positionViewDirection, normalViewGeometry, normalWorldGeometry, normalView, normalWorld, cameraViewMatrix, cameraPosition, uniform, pow, instanceIndex, hash,
 } = TSL as any;
 
 export const LAYER = { limewash: 0, board: 1, cast: 2, floorWorn: 3, floorPlain: 4, floorOil: 5, floorCrack: 6, brickIn: 7, brickOut: 8, steel: 9, rust: 10, planks: 11, timber: 12, leather: 13, cloth: 14, smooth: 15 } as const;
 
 export interface HallTextures { layers: LayerTextures; stain: THREE.Texture; noise: THREE.Texture; splat: THREE.Texture; lm: THREE.Texture; decals: THREE.Texture }
-export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; spin: THREE.Material; belt: THREE.Material; uniforms: { lmRange: any; lmOn: any; turn: any; travel: any }; lmNodes: any[]; splatNodes: any[] }
+export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; spin: THREE.Material; belt: THREE.Material; uniforms: { lmRange: any; lmOn: any; turn: any; travel: any }; lmNodes: any[]; splatNodes: any[] }
 
 const lum = (c: any) => dot(c, vec3(0.2126, 0.7152, 0.0722));
 const LM_GAMMA = 2.2;
@@ -207,10 +207,23 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     glass.colorNode = vec4(colr.mul(uLight), al);
     glass.premultipliedAlpha = true; glass.blending = THREE.CustomBlending; glass.blendSrc = THREE.OneFactor; glass.blendDst = THREE.OneMinusSrcAlphaFactor; glass.blendSrcAlpha = THREE.ZeroFactor; glass.blendDstAlpha = THREE.OneFactor;
   }
+  // west sash: the machine shop behind it, seen through dirty panes (radiance as in bake.py SHOP)
+  const glow = new THREE.MeshBasicNodeMaterial({ name: "hall_glow", side: THREE.DoubleSide });
+  {
+    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), st = uv(0), id = varying(col.r.mul(2)), P = positionWorld;
+    const r1 = hash(id.mul(991).add(seed.mul(7919)).add(3)), r2 = hash(id.mul(613).add(seed.mul(5407)).add(11));
+    const d = P.sub(cameraPosition).normalize(), t = float(7).div(d.x.abs().max(0.15)), H = P.add(d.mul(t));
+    const teeth = smoothstep(3.0, 6.5, H.y), col1 = smoothstep(0.30, 0.05, abs(fract(H.z.div(6.1)).sub(0.5)).mul(6.1)).mul(teeth.oneMinus());
+    const stuff = nz(vec2(H.z, H.y.mul(1.6)), 9).r.mul(0.6).add(nz(vec2(H.z, H.y), 2.6).g.mul(0.4));
+    const scene = mix(float(0.030).mul(mix(0.35, 1.5, stuff)).mul(mix(0.45, 1, smoothstep(0.4, 2.2, H.y))), float(0.13), teeth).mul(mix(1, 0.45, col1));
+    const ed = min(min(st.x, st.x.oneMinus()).mul(0.32), min(st.y, st.y.oneMinus()).mul(0.52));
+    const film = clamp(r1.mul(0.5).add(0.25).add(nz(st.add(r2.mul(7)), 1.4).r.sub(0.5).mul(0.8)).add(exp(ed.mul(-22)).mul(0.6)), 0.1, 0.95);
+    glow.colorNode = vec4(mix(vec3(scene), vec3(0.050, 0.046, 0.038), film.mul(0.75)).mul(mix(1, 0.7, film)).mul(vec3(1.02, 1, 0.95)).mul(uLight), 1);
+  }
   void [skyRadiance, varying, instanceIndex, fract, floor, sqrt, cos, vec4, normalWorld, normalView, cameraViewMatrix, fwidth, Fn, L];
   // walls are open shells: both faces must stop the sun
   for (const m of [masonry, object, spin, belt]) m.shadowSide = THREE.DoubleSide;
-  return { masonry, floor: floorM, object, glass, decal, spin, belt, uniforms, lmNodes, splatNodes };
+  return { masonry, floor: floorM, object, glass, decal, glow, spin, belt, uniforms, lmNodes, splatNodes };
 }
 /** Mean floor reflectance 0.13 (bake value) is reached by this gain; checked in dev.ts. */
 export const uniforms_floorGain = uniform(1);

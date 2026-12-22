@@ -311,13 +311,16 @@ def pit(seed, q):
     return m
 
 
-def backing(door=False, floor_=True):
+def backing(door=False, floor_=True, west=True):
     """Dark core of walls, slab and ground: closes every hairline joint. One bay."""
     m = Mesh().style(layer="smooth", tint=(.02, .02, .02), grime=1.); w = XE - XW
     y = BAY / 2; h = BAY + .02
     m.box((w + .6, h, .12), (w / 2, y, FTF - .02), b=0); 
     if floor_: m.box((w + .5, h, .1), (w / 2, y, -.08), b=0)
-    m.box((.1, h, FTF), (-.12, y, FTF / 2), b=0)
+    if west:
+        for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF), (-WALL / 2 - .01, yy, FTF / 2), b=0)
+        m.box((WALL - .22, 5.3, SASH["sill"] - .14), (-WALL / 2 - .01, y, SASH["sill"] / 2 - .07), b=0); m.box((WALL - .24, h, FTF - 11.5 * FT - .06), (-WALL / 2 - .01, y, (FTF + 11.5 * FT) / 2 + .03), b=0)
+    else: m.box((.1, h, FTF), (-.12, y, FTF / 2), b=0)
     for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF), (w + WALL / 2 + .01, yy, FTF / 2), b=0)
     if not door: m.box((WALL - .22, 5.3, SASH["sill"] - .14), (w + WALL / 2 + .01, y, SASH["sill"] / 2 - .07), b=0)
     m.box((WALL - .24, h, FTF - 11.5 * FT - .06), (w + WALL / 2 + .01, y, (FTF + 11.5 * FT) / 2 + .03), b=0)
@@ -325,7 +328,7 @@ def backing(door=False, floor_=True):
 
 
 def main():
-    part("backing", "object", [backing()], [400])
+    part("backing", "object", [backing()], [400]); part("backing_solid", "object", [backing(west=False)], [400])
     for i, y in enumerate(D["facadeY"][:-1]):
         a, b = y * FT, (y + 20) * FT; ps = [(p[0], p[1], max(p[2], a) - a, min(p[3], b) - a) for p in PITS if p[2] < b and p[3] > a]
         if ps: part(f"floor_pit{i}", "floor", [floor(ps)], [400], lm="planar"); print("pit bay", i, ps)
@@ -347,6 +350,7 @@ def main():
         a, g = sash(d, 0); b, _ = sash(d, 1)
         part(f"sash_{n}", "object", [a, b], [16, 400], pair=f"glass_{n}")
         part(f"glass_{n}", "glass", [g], [400])
+        if n == "closed": part("glass_shop", "glow", [g], [400])
     part("lamp", "object", [lamp(0), lamp(1)], [12, 70])
     part("lamp_high", "object", [lamp(0, .14), lamp(1, .14)], [12, 70])
     part("pipe4", "object", [pipe_run(.057, 0, flange=True), pipe_run(.057, 1)], [16, 200])

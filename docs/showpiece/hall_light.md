@@ -16,6 +16,7 @@ sum is the full light. No other ambient, hemisphere or environment light may be 
 | the same light after its first bounce (floor patch lights the ceiling) | hall | yes |
 | sky through the windows, any number of bounces | hall | yes |
 | sun on John R Street, bounced in through the windows | hall | yes |
+| daylight of the machine shop through the west sash | hall | yes |
 | sun scattered forward by the dirt on the panes | hall | yes (diffuse share of the glass) |
 | lamps | nobody: unlit by day (`docs/research/air_and_lamps.md`) | no |
 | shading by men, cars and trucks | core (GTAO or SSGI); they are not in the bake | no |
@@ -74,6 +75,7 @@ CPU helper: `sampleProbes(probes, x, y, z)` in `world/stage/hall/probes.ts`.
 | dark dado | 0.07 | S391 "dark walls 5 to 10 per cent" |
 | concrete floor, oiled | 0.13 mean | estimate: concrete 0.31 (S403) x 0.44 soiling (S329) |
 | street and yard | 0.20 | estimate |
+| panes of the west sash (borrowed light of the machine shop) | radiance 0.05, about 300 cd/m2 | estimate: shop at 1,000 to 1,500 lux (`air_and_lamps.md` 2.1 gives a few hundred to a few thousand), surfaces at 0.35, part of the roof glass in view |
 | clear sky with city haze | CIE clear sky, polluted (type 13); 14,000 lux horizontal without sun | estimate; CIE S 011 / ISO 15469 |
 
 Status: format fixed 2026-12-22. Numbers in the tables are what `light.json` states; the file wins.

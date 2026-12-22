@@ -33,7 +33,7 @@ def lightmap(y):
     a, b = np.load(f"{B}/{y}_lm_sky.npy"), np.load(f"{B}/{y}_lm_sun.npy"); valid = a[..., 3] > .5
     E = denoise(np.maximum(a[..., :3] + b[..., :3], 0), valid)
     # black interiors (faces buried in other masonry) and gutters take the nearest lit texel of their own tile
-    good = valid & (E @ LUM > 2e-3); out = E.copy()
+    good = valid & (E @ LUM > 2e-4); out = E.copy()
     for x, yy, w, h in LAY["lm"][y]["rects"]:
         s = (slice(int(yy), int(yy + h)), slice(int(x), int(x + w))); g = good[s]
         if not g.any(): continue

@@ -19,6 +19,7 @@ Dimensions come from `world/layout/plant.json` through `world/blender/stage/hall
 | Board marks, patches, flaking, soot, stains, hand grease, cracks, puddles | estimate; none is copied from a plate |
 | Door D: 14 x 10 ft opening at Y 606 to 620 ft; two plank leaves folded back outside | opening S106 p.672; leaves: estimate |
 | Three enclosures on the west wall, 20 ft deep, Y 185-207, 389-410, 588-611 | S106 p.20, S001 leaf 47; purpose unknown (D128); brick, plank doors, height: estimate |
+| West wall with the same piers and sash as the east wall, dirty, shut, the machine shop glimmering behind it; closed brick at the enclosures | estimate, low to medium: the west front was finished as an outer face of piers and sash before the shop was built against it (S004 photographs 1 and 2, `docs/research/audit57.md` section 3, K5). Against it: the plan draws a plain line, R011 shows one small window. One switch, `WEST_SASH` in `layout.py`, closes the wall again |
 | Plain brick walls at the south and north end | estimate; no plan shows an end wall |
 | No radiators on the first floor | S001 p.24 (first floors heated "indirectly") |
 | Pits under the three starting drives, 1914 only, 20 x 3.5 x 3.5 ft, steps at the south end | S001 p.147, p.150; size: estimate |
