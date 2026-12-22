@@ -9964,3 +9964,36 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 7. **Critics** built nothing, compare blind with the previous version, and judge the running walkthrough. Two rounds without a clear win change the approach.
 
 **Housekeeping.** `renders/` was removed from the checkout of the three clean parked worktrees (sparse checkout; the files stay in git). `light-print48` with its uncommitted files was not touched.
+
+## D248: 1913 rows stand in the east and middle bays (2026-12-22)
+
+**Conflict (core builder).** D247 ruling 2 and the brief put row 1 in the west bay (dossier section 2 proposal, estimate). The west-wall shafts at Y 185-207, 389-410 and 588-611, X about 742.5-762.5 (D128: S106 p.20 and S001 leaf 47, both Feb 1914), would stand inside about 7 of its 50 stands.
+
+**Ruling.** Row 0 in the east bay, row 1 in the middle bay, 50 stands each, Y 120 to 720 ft, chassis crosswise. Trucks run along the window wall for row 0 (dossier section 2: aisle along the window wall, R057) and along the west side of row 1. The west bay holds stock and through traffic where the shafts leave room. The shafts stand in both years: that they existed in September 1913 is an estimate from the February 1914 plans.
+
+**Reason.** Plan evidence outranks my layout estimate, and the shafts must not vanish between two years shown in the same hall. The rows remain an estimate. Only the drawn layout changes; the simulation's truck distances are frozen inputs (D108) and stay as they are.
+
+## D249: 1914 supply equipment stands where its operation is simulated, until the holdout judgement (2026-12-22)
+
+**Conflict (core builder, `docs/showpiece/facts_core.md` section 3).** The simulation spreads the 43 zones evenly along the line (`chassis.B.station.zone_length`, estimate, low confidence). The plan (S106 p.672) shows where parts came down. The operations sit south of their supply points: tank 10-12 m against 15.5-16.7; engine 14-16 against 36-41; dash 31-33 against 52-53; wheels 61-63 against 80-82; radiator 71-73 against 83-85.
+
+**Options rejected.**
+- Changing the zones now: the chassis inputs are frozen until Dennis's judgement (D108 ruling 1). A second, unfrozen scenario for the viewer would show the visitor another model than the one being judged.
+- Stretching the drawn line: cars would change speed and spacing on a chain that has one speed.
+- Equipment at the plan position with the work elsewhere: engines would hang 22 m from the car that receives them.
+
+**Ruling.** Hoist, slides, chutes and platforms are drawn at the simulated zone of their operation. Their order along the line and their form follow the plan. Positions are read from the scenario's zones by operation id, never typed in, so that a later model version moves them without new code. The viewer states that these positions are an estimate and differ from the plan by up to about 25 m.
+
+**After the judgement.** First change of the next model version: zones placed from the plan's supply points, with its own prediction (D108 ruling 2). This is now the largest known layout error of the 1914 hall.
+
+## D250: stage hall merged as the base; the building is too old for its date (2026-12-22)
+
+**Merged on `showpiece`:** `stage-hall` b070ee5c with `stage-core` 8126a977. Seen by the lead in the agent's proof shots: live sun through the sash, deep shadow, haze, both years on the same columns. A clear step over the old room by the lead's eye; no critic has judged it. **Not established:** the 4 ms hall budget (3.8 to 3.9 ms at the 10th percentile, medians 7.6 and 10.7 ms on a loaded machine); medium tier and WebGL2 untested; triangles and draws are computed, not measured.
+
+**Rulings.**
+1. **Age.** S004 gives the building as completed around 1911, so it is about two to three years old. Peeling limewash in large flakes, rust and crumbled edges are the wear of decades and go. What stays is the wear of use: soot, oil, hand grease, knocks at truck height, drips, drying cracks, a patch or two. The same holds for sash paint, lamps and doors.
+2. **West wall (K5): sash stays,** as an estimate. Two photographs (S004 1 and 2, audit57 section 3) show a finished west front of piers and sash before the shop was built against it; the plan's plain line does not exclude sash, and R011 is not placed along the wall. Stated in the viewer.
+3. **Limewash 0.51: accepted as an estimate.** R016 and R017 establish the fact that columns were light-painted; the value is not taken from their tones. The machine shop's 0.20 is another material (D238).
+4. **Lamps unlit: stays** (`air_and_lamps.md`), morning hour.
+5. **Drill presses and emery stands in the west bay go:** no source puts machine tools in this room. A line shaft stays only where a photograph or plan supports it; benches with hand tools may stay as estimates.
+6. The dark west bay is a result of the bake. No fill light; exposure and eye adaptation belong to the core.

@@ -39,8 +39,9 @@ No panels on arrival. The engineer's view (inspector, citations, what-if, KPIs) 
 - Plant frame, line positions, column grid and door D: `world/src/johnR.ts` `johnRDerived()`,
   `world/layout/chassis_B.json`, `docs/research/slice2_build_dossier.md` section 1. Reuse, never copy.
 - **State A stands in the same hall** (estimate, probability about 0.55, dossier 1.4). Rows run
-  north-south, Y 120 to 720 ft, row 0 in the east bay, row 1 in the west bay, middle bay = truck
-  aisle. Chassis stand **crosswise** (estimate, C6). The hall is therefore open over Y 100 to 740
+  north-south, Y 120 to 720 ft, row 0 in the east bay, row 1 in the middle bay (D248). Trucks run
+  along the window wall for row 0 and along the west side of row 1; the west bay holds stock and
+  the three plan shafts, which stand in both years. Chassis stand **crosswise** (estimate, C6). The hall is therefore open over Y 100 to 740
   in 1913; in 1914 it is the Final Assembly room of the plan. The viewer says that this is an estimate.
 - Simulation inputs for the chassis are frozen (D108). Scenarios: `chassis_A_sep1913` and
   `chassis_B` in `sim/scenarios/slice2/`. Nobody edits `sim/` or `scorer/`.

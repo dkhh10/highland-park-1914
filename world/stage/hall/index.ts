@@ -1,0 +1,109 @@
+// The hall of the showpiece viewer: ground storey of the John R building for both years, its
+// daylight without the direct sun, and what stands in it. Facts and estimates:
+// docs/showpiece/facts_hall.md. Light: docs/showpiece/hall_light.md.
+
+import * as THREE from "three/webgpu";
+import type { StageContext, StageFrame, StageModule, WalkBlocker, Year } from "../contract";
+import { HallAmbient, HallAmbientLight, registerHallLight, roomOf } from "./ambient";
+import { HALL_DIR, SHAFT, SUN_REF, type HallLayout, type LayerInfo } from "./constants";
+import { buildExterior, type Exterior } from "./exterior";
+import { PartField, type PartMeta } from "./instances";
+import { makeMaterials, type HallMaterials } from "./materials";
+import { flatProbes, parseProbes, type ProbeGrid } from "./probes";
+import { setSkySun, uLight } from "./sky";
+import { loadLayers, loadPlain } from "./textures";
+
+interface LightFile {
+  lightmap: { range: Record<Year, number> };
+  probes: { n: [number, number, number]; min: [number, number, number]; max: [number, number, number] };
+}
+
+export function createHall(): StageModule & { stats(): { draws: number; tris: number }; force(): void } {
+  let ctx: StageContext, layout: HallLayout, hall: HallAmbient, mats: HallMaterials, ext: Exterior, light: LightFile | null = null;
+  const fields: Partial<Record<Year, PartField>> = {}, lm: Partial<Record<Year, THREE.Texture>> = {}, lmc: Partial<Record<Year, THREE.Texture>> = {}, splat: Partial<Record<Year, THREE.Texture>> = {}, probes: Partial<Record<Year, ProbeGrid>> = {};
+  const root = new THREE.Group(); root.name = "hall";
+  let year: Year = "1913", ambientLight: HallAmbientLight;
+  const url = (p: string) => ctx.assetUrl(`${HALL_DIR.replace(/^assets\//, "")}/${p}`);
+  const json = async <T>(p: string): Promise<T | null> => { const r = await fetch(url(p)); return r.ok && (r.headers.get("content-type") ?? "").includes("json") ? ((await r.json()) as T) : null; };
+
+  const apply = (y: Year) => {
+    year = y;
+    for (const k of ["1913", "1914"] as Year[]) if (fields[k]) fields[k]!.group.visible = k === y;
+    const p = probes[y]; if (p) hall.set(p);
+    for (const n of mats.lmNodes) n.value = lm[y] ?? lm["1913"] ?? n.value;
+    for (const n of mats.lmcNodes) n.value = lmc[y] ?? n.value;
+    for (const n of mats.splatNodes) n.value = splat[y]!;
+    mats.uniforms.lmOn.value = lm[y] ? 1 : 0;
+    mats.uniforms.lmRange.value = light?.lightmap.range[y] ?? 1;
+    setSkySun(new THREE.Vector3(...layout.sun[y].directionWorld));
+    ext.setYear(y);
+    fields[y]?.update(ctx.camera, true);
+  };
+
+  return {
+    id: "hall",
+    async init(c) {
+      ctx = c;
+      registerHallLight();
+      const px = c.tier === "high" ? 1024 : 512, aniso = c.tier === "high" ? 8 : 4;
+      const [lay, layers, glb] = await Promise.all([json<HallLayout>("layout.json"), json<{ px: number; layers: LayerInfo[] }>("tex/layers.json"), c.loadGlb("stage/hall/kit.glb")]);
+      if (!lay || !layers) throw new Error("hall: layout.json or layers.json missing");
+      layout = lay;
+      const parts = (await json<Record<string, PartMeta & { lods: unknown[] }>>("parts.json"))!;
+      light = await json<LightFile>("light/light.json");
+      const [tex, stain, noise, s13, s14, marks] = await Promise.all([
+        loadLayers(layers.layers.map((_, i) => url(`tex/L${String(i).padStart(2, "0")}.webp`)), layers.layers, layers.px, px, aniso),
+        loadPlain(url("tex/stain.webp"), { repeat: true, aniso }), loadPlain(url("tex/noise.webp"), { repeat: true }),
+        loadPlain(url("splat_1913.webp"), { aniso: 4, flipY: false }), loadPlain(url("splat_1914.webp"), { aniso: 4, flipY: false }),
+        loadPlain(url("tex/decals.webp"), { srgb: true, aniso: 8 }),
+      ]);
+      splat["1913"] = s13; splat["1914"] = s14;
+      if (light) for (const y of ["1913", "1914"] as Year[]) {
+        if (!light.lightmap.range[y]) { c.gap(`hall: no baked light for ${y}`); continue; }
+        const [t, h, b] = await Promise.all([loadPlain(url(`light/lm_${y}.webp`), {}), loadPlain(url(`light/lmc_${y}.webp`), {}), fetch(url(`light/probes_${y}.bin`)).then((r) => r.arrayBuffer())]);
+        for (const q of [t, h]) { q.generateMipmaps = false; q.minFilter = THREE.LinearFilter; } lm[y] = t; lmc[y] = h; probes[y] = parseProbes(b, light.probes);
+      } else c.gap("hall: no baked light yet, flat probes in use");
+      const lo: [number, number, number] = [lay.x[0], 0, -lay.y[1]], hi: [number, number, number] = [lay.x[1], lay.clear, -lay.y[0]];
+      const rows = [...new Set(["column_a", "column_b"].flatMap((k) => (lay.sets["1913"][k] ?? []).map((r) => r[0])))];
+      hall = new HallAmbient(probes["1913"] ?? flatProbes(lo, hi, [0.34, 0.33, 0.31], [0.5, -0.05, 0.1]), roomOf(lay, rows));
+      mats = makeMaterials({ layers: tex, stain, noise, splat: s13, lm: lm["1913"] ?? noise, lmc: lmc["1913"] ?? noise, decals: marks }, hall, { x0: lay.x[0], w: lay.x[1] + 0.2 - lay.x[0], y0: lay.y[0], len: lay.y[1] - lay.y[0] });
+      ambientLight = new HallAmbientLight(hall); c.scene.add(ambientLight);
+      ext = buildExterior(lay, noise); root.add(ext.group);
+      const node = new Map<string, THREE.Mesh>();
+      glb.updateMatrixWorld(true);
+      glb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { const m = o as THREE.Mesh; m.matrix.copy(m.matrixWorld); m.matrixAutoUpdate = false; node.set(m.name.replace(/[._]?L(\d)$/, ".L$1"), m); } });
+      for (const y of ["1913", "1914"] as Year[]) {
+        const f = new PartField(`hall_${y}`);
+        for (const [name, rowsOf] of Object.entries(lay.sets[y])) {
+          const meta = parts[name]; if (!meta) { c.gap(`hall: no kit part ${name}`); continue; }
+          const nodes = meta.lods.map((_, i) => node.get(`${name}.L${i}`)!);
+          if (nodes.some((n) => !n)) { c.gap(`hall: missing mesh ${name}`); continue; }
+          const mat = meta.cls === "masonry" ? mats.masonry : meta.cls === "floor" ? mats.floor : meta.cls === "glass" ? mats.glass : meta.cls === "glow" ? mats.glow : meta.cls === "decal" ? mats.decal : meta.spin ? mats.spin : meta.run ? mats.belt : mats.object;
+          if (meta.cls === "decal") f.add(name, meta, nodes, rowsOf, mat, Object.values(lay.decals.rects), lay.decals.px);
+          else {
+            // sunlight falls at most 4.9 m into the room at this hour: what stands farther in throws no sun shadow
+            const deep = meta.cls === "object" && !name.startsWith("backing") ? rowsOf.filter((r) => r[0] < lay.x[1] - 9) : [], rest = deep.length ? rowsOf.filter((r) => r[0] >= lay.x[1] - 9) : rowsOf;
+            if (rest.length) f.add(name, meta, nodes, rest, mat, lay.lm[y].rects, lay.lm[y].px);
+            if (deep.length) f.add(`${name}.deep`, { ...meta, shadow: false }, nodes, deep, mat, lay.lm[y].rects, lay.lm[y].px);
+          }
+        }
+        f.build((c.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend === true);
+        fields[y] = f; root.add(f.group);
+      }
+      c.scene.add(root);
+      uLight.value = c.sun.intensity / SUN_REF;
+      apply(year);
+    },
+    setYear(y) { apply(y); },
+    update(f: StageFrame) {
+      // the shaft turns in real time; it stands when the visitor stops the clock
+      mats.uniforms.turnBefore.value = mats.uniforms.turn.value;
+      if (!f.paused && f.speed > 0) { const s = Math.min(f.speed, 1) * f.dt; mats.uniforms.turn.value = (mats.uniforms.turn.value + (SHAFT.rpm / 60) * 2 * Math.PI * s) % (Math.PI * 2); mats.uniforms.travel.value = (mats.uniforms.travel.value + SHAFT.beltSpeed * s) % 40; }
+      uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); },
+    blockers(): readonly WalkBlocker[] { return layout.blockers[year].map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ })); },
+    stats() { const s = fields[year]?.stats() ?? { draws: 0, tris: 0 }; return { draws: s.draws + ext.draws, tris: s.tris + ext.tris }; },
+    force() { fields[year]?.update(ctx.camera, true); },
+    dispose() { for (const f of Object.values(fields)) f?.dispose(); ambientLight.removeFromParent(); root.removeFromParent(); },
+  };
+}
+export { createHall as createModule };

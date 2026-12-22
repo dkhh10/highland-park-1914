@@ -1,0 +1,131 @@
+// Headless captures of the showpiece viewer (world/stage): stills, videos and GPU timings.
+//
+//   tools/gpu_lock.sh shot npx tsx tools/stage_shot.ts --year 1913 --cam start --t 60 --out build/a.jpg
+//   ... --year both --cam start,along,near --out build/shots/            one file per year and view
+//   ... --cam 770,262,5.45,12,-3 --size 2560x1440                       X,Y,Z ft, compass yaw, pitch (deg)
+//   ... --cam 'start;810,300,5.4,20,-3'                                 several, with ; between them
+//   ... --off men,cars  --standin hall  --tier medium  --renderer webgl2
+//   ... --from hall=../stage-hall,cars=../stage-cars                     modules straight from other worktrees
+//   ... --set ao=0,ssr=0,shafts=0,bloom=0,lens=0,scale=0.5               parts of the pipeline, for comparing
+//   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
+//   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
+//   ... --trace 600                                                     paths of light over 600 s of the plant's time; with --seconds and --speed 60 it is drawn during the video
+//
+// t is seconds after the opening state (one shift warmed up, D021). Stills settle the temporal
+// passes over --settle frames (24) with time standing still; --live keeps men moving while they
+// settle, which shows what a visitor sees. Run it from your own worktree, always under gpu_lock.
+
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { loadavg } from "node:os";
+import { dirname, extname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseView, viewToWorld, type View } from "../world/stage/core/cameras";
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const arg = (n: string, d: string): string => {
+  const i = process.argv.indexOf(`--${n}`);
+  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d;
+};
+const has = (n: string) => process.argv.includes(`--${n}`);
+type Api = {
+  gaps: string[]; backend: string;
+  load(y: string): Promise<void>; seek(s: number): Promise<void>;
+  look(x: number, y: number, z: number, yaw: number, pitch: number, fov?: number): void;
+  move(x: number, y: number, z: number, yaw: number, pitch: number): void;
+  step(dt: number, speed?: number): Promise<void>; wait(): Promise<void>;
+  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>;
+};
+declare const window: { __stage?: Api; __stageError?: string };
+
+const [W, H] = arg("size", "1600x900").split("x").map(Number);
+const years = arg("year", "1913") === "both" ? ["1913", "1914"] : [arg("year", "1913")];
+const camArg = arg("cam", "start");
+const cams = camArg.includes(";") || /^[-\d.]+,/.test(camArg) ? camArg.split(";") : camArg.split(",");
+const out = resolve(REPO, arg("out", "build/stage/shot.jpg")), seconds = Number(arg("seconds", "0")), fps = Number(arg("fps", "30")), speed = Number(arg("speed", "1"));
+const t = Number(arg("t", "60")), settle = Number(arg("settle", "24")), gpu = Number(arg("gpu", "0"));
+
+if (arg("from", "")) process.env.STAGE_FROM = arg("from", "");
+const { createServer } = await import("vite");
+const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
+await server.listen();
+const base = server.resolvedUrls!.local[0];
+const { chromium } = await import("playwright-core");
+const browser = await chromium.launch({ channel: "chrome", headless: !has("headed"), args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--enable-webgpu-developer-features", "--disable-dawn-features=timestamp_quantization"] });
+let failed = false;
+try {
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
+  page.on("pageerror", (e) => console.log("[page error]", e.message));
+  const u = new URLSearchParams({ capture: "1", year: years[0] });
+  for (const k of ["off", "standin", "tier", "renderer", "post", "set"]) if (arg(k, "")) u.set(k, arg(k, ""));
+  await page.goto(`${base}?${u}`);
+  await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
+  const err = await page.evaluate(() => window.__stageError);
+  if (err) throw new Error(err);
+  for (const y of years) {
+    await page.evaluate(async ([y, t]) => { await window.__stage!.load(y as string); await window.__stage!.seek(t as number); }, [y, t]);
+    if (arg("trace", "")) await page.evaluate((n) => window.__stage!.trace(true, n), Number(arg("trace", "0")));
+    for (const c of cams) {
+      const v: View = parseView(c), P = viewToWorld(v);
+      await page.evaluate(async ({ P, fov, n, dt }) => {
+        const s = window.__stage!;
+        s.look(...(P as [number, number, number, number, number]), fov);
+        for (let i = 0; i < n; i++) await s.step(dt);
+        await s.wait();
+      }, { P, fov: v.fov, n: settle, dt: has("live") ? 1000 / 60 : 0 });
+      const file = extname(out) ? (years.length * cams.length > 1 ? out.replace(/(\.\w+)$/, `_${y}_${/,/.test(c) ? "cam" : c}$1`) : out) : resolve(out, `${y}_${/,/.test(c) ? `cam${cams.indexOf(c)}` : c}.jpg`);
+      mkdirSync(dirname(file), { recursive: true });
+      if (gpu) {
+        const r = await page.evaluate(async (n) => {
+          const s = window.__stage!, all: Record<string, number>[] = [];
+          await s.passes();
+          // frames back to back, or the GPU clocks down between them and every pass looks slow
+          for (let i = 0; i < n; i += 16) {
+            for (let k = 0; k < 16; k++) await s.step(1000 / 60);
+            await s.wait();
+            all.push(...(await s.passes()).slice(2));
+          }
+          return { all, info: s.info(), backend: s.backend };
+        }, gpu);
+        const keys = [...new Set(r.all.flatMap((a) => Object.keys(a)))], med = (k: string, f = 0.5) => { const v = r.all.map((a) => a[k] ?? 0).sort((a, b) => a - b); return v[Math.floor((v.length - 1) * f)]; };
+        console.log(`GPU ${y} ${c} ${W}x${H} ${r.backend}, load ${loadavg().map((x) => x.toFixed(0)).join(" ")}, ${JSON.stringify(r.info)}`);
+        for (const k of keys.sort((a, b) => med(b) - med(a))) console.log(`  ${k.padEnd(34)} median ${med(k).toFixed(2).padStart(7)} ms   p10 ${med(k, 0.1).toFixed(2).padStart(7)}   p90 ${med(k, 0.9).toFixed(2).padStart(7)}`);
+      }
+      if (seconds > 0) {
+        const n = Math.round(seconds * fps), to = arg("to", ""), Q = to ? viewToWorld(parseView(to)) : P;
+        const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", arg("crf", "17"), "-preset", "medium", "-movflags", "+faststart", file.replace(/\.\w+$/, ".mp4")], { stdio: ["pipe", "inherit", "inherit"] });
+        const done = new Promise<void>((ok, no) => ff.on("close", (code) => (code ? no(new Error(`ffmpeg ${code}`)) : ok())));
+        const sub = Math.max(1, Math.round(60 / fps)); // the viewer runs at 60: temporal passes see the same steps
+        for (let i = 0; i < n; i++) {
+          await page.evaluate(async ({ P, Q, i, n, sub, fps, speed }) => {
+            const s = window.__stage!;
+            for (let k = 0; k < sub; k++) {
+              const f = Math.min(1, (i + k / sub) / Math.max(1, n - 1)), e = f * f * (3 - 2 * f), m = P.map((a, j) => a + (Q[j] - a) * e);
+              s.move(...(m as [number, number, number, number, number]));
+              await s.step(1000 / fps / sub, speed);
+            }
+            await s.wait();
+          }, { P: [...P], Q: [...Q], i, n, sub, fps, speed });
+          const shot = await page.screenshot({ type: "jpeg", quality: 95 });
+          if (!ff.stdin.write(shot)) await new Promise((ok) => ff.stdin.once("drain", ok));
+        }
+        ff.stdin.end();
+        await done;
+        console.log(file.replace(/\.\w+$/, ".mp4"));
+      } else if (!has("no-image")) {
+        writeFileSync(file, await page.screenshot(extname(file) === ".png" ? { type: "png" } : { type: "jpeg", quality: Number(arg("quality", "88")) }));
+        console.log(file);
+      }
+    }
+  }
+  const gaps = await page.evaluate(() => window.__stage!.gaps);
+  if (gaps.length) console.log("gaps:", gaps.join(" | "));
+} catch (e) {
+  failed = true;
+  console.error("stage_shot failed:", (e as Error).message);
+} finally {
+  await browser.close();
+  await server.close();
+}
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,246 @@
+{
+ "schema": "hall_layers/1",
+ "px": 1024,
+ "layers": [
+  {
+   "id": "limewash",
+   "scan": "white_rough_plaster",
+   "size": 1.6,
+   "alpha": "paint",
+   "mean": [
+    0.58,
+    0.5796,
+    0.5473
+   ],
+   "meanY": 0.5773,
+   "rough": 0.52,
+   "source": "https://polyhaven.com/a/white_rough_plaster",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "board",
+   "scan": "concrete_layers_02",
+   "size": 2.0,
+   "alpha": "height",
+   "mean": [
+    0.2074,
+    0.1966,
+    0.1769
+   ],
+   "meanY": 0.1974,
+   "rough": 0.822,
+   "source": "https://polyhaven.com/a/concrete_layers_02",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "cast",
+   "scan": "concrete_wall_007",
+   "size": 2.16,
+   "alpha": "height",
+   "mean": [
+    0.2582,
+    0.2255,
+    0.1569
+   ],
+   "meanY": 0.2275,
+   "rough": 0.774,
+   "source": "https://polyhaven.com/a/concrete_wall_007",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "floor_worn",
+   "scan": "concrete_floor_02",
+   "size": 2.0,
+   "alpha": "height",
+   "mean": [
+    0.2009,
+    0.1694,
+    0.1145
+   ],
+   "meanY": 0.1722,
+   "rough": 0.517,
+   "source": "https://polyhaven.com/a/concrete_floor_02",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "floor_plain",
+   "scan": "garage_floor",
+   "size": 1.886,
+   "alpha": "height",
+   "mean": [
+    0.203,
+    0.1541,
+    0.0956
+   ],
+   "meanY": 0.1603,
+   "rough": 0.636,
+   "source": "https://polyhaven.com/a/garage_floor",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "floor_oil",
+   "scan": "damaged_concrete_floor",
+   "size": 4.5,
+   "alpha": "height",
+   "mean": [
+    0.0667,
+    0.0454,
+    0.028
+   ],
+   "meanY": 0.0486,
+   "rough": 0.942,
+   "source": "https://polyhaven.com/a/damaged_concrete_floor",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "floor_crack",
+   "scan": "cracked_concrete_02",
+   "size": 2.23,
+   "alpha": "height",
+   "mean": [
+    0.1186,
+    0.093,
+    0.0686
+   ],
+   "meanY": 0.0967,
+   "rough": 0.947,
+   "source": "https://polyhaven.com/a/cracked_concrete_02",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "brick_in",
+   "scan": "whitewashed_brick",
+   "size": 2.0,
+   "alpha": "height",
+   "mean": [
+    0.3846,
+    0.3261,
+    0.2698
+   ],
+   "meanY": 0.3345,
+   "rough": 0.929,
+   "source": "https://polyhaven.com/a/whitewashed_brick",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "brick_out",
+   "scan": "red_brick_03",
+   "size": 1.0,
+   "alpha": "height",
+   "mean": [
+    0.1549,
+    0.0998,
+    0.0832
+   ],
+   "meanY": 0.1103,
+   "rough": 0.532,
+   "source": "https://polyhaven.com/a/red_brick_03",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "steel_paint",
+   "scan": "green_metal_rust",
+   "size": 1.0,
+   "alpha": "height",
+   "mean": [
+    0.0499,
+    0.0742,
+    0.0343
+   ],
+   "meanY": 0.0662,
+   "rough": 0.504,
+   "source": "https://polyhaven.com/a/green_metal_rust",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "rust",
+   "scan": "rusty_metal_04",
+   "size": 2.0,
+   "alpha": "height",
+   "mean": [
+    0.1062,
+    0.0742,
+    0.0569
+   ],
+   "meanY": 0.0798,
+   "rough": 0.703,
+   "source": "https://polyhaven.com/a/rusty_metal_04",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "planks",
+   "scan": "old_planks_02",
+   "size": 2.0,
+   "alpha": "height",
+   "mean": [
+    0.1231,
+    0.0917,
+    0.0641
+   ],
+   "meanY": 0.0964,
+   "rough": 0.674,
+   "source": "https://polyhaven.com/a/old_planks_02",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "timber",
+   "scan": "rough_wood",
+   "size": 0.5,
+   "alpha": "height",
+   "mean": [
+    0.1528,
+    0.1285,
+    0.1007
+   ],
+   "meanY": 0.1317,
+   "rough": 0.51,
+   "source": "https://polyhaven.com/a/rough_wood",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "leather",
+   "scan": "brown_leather",
+   "size": 0.4,
+   "alpha": "height",
+   "mean": [
+    0.0834,
+    0.0274,
+    0.0056
+   ],
+   "meanY": 0.0377,
+   "rough": 0.662,
+   "source": "https://polyhaven.com/a/brown_leather",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "cloth",
+   "scan": "hessian_230",
+   "size": 0.268,
+   "alpha": "height",
+   "mean": [
+    0.2808,
+    0.1986,
+    0.1064
+   ],
+   "meanY": 0.2094,
+   "rough": 0.584,
+   "source": "https://polyhaven.com/a/hessian_230",
+   "licence": "CC0-1.0"
+  },
+  {
+   "id": "smooth",
+   "scan": "painted_plaster_wall",
+   "size": 2.0,
+   "alpha": "height",
+   "mean": [
+    0.4074,
+    0.3661,
+    0.3507
+   ],
+   "meanY": 0.3738,
+   "rough": 0.919,
+   "source": "https://polyhaven.com/a/painted_plaster_wall",
+   "licence": "CC0-1.0"
+  }
+ ]
+}

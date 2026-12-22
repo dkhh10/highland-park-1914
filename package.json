@@ -17,6 +17,8 @@
     "tour:hash": "tsx scorer/tour_hash.ts",
     "dev": "vite --config ui/vite.config.ts",
     "build:ui": "vite build --config ui/vite.config.ts",
+    "dev:stage": "vite --config world/stage/vite.config.ts",
+    "build:stage": "vite build --config world/stage/vite.config.ts",
     "check:ui": "tsx scorer/ui/check_ui.ts",
     "check:perf": "tsx scorer/ui/check_perf.ts",
     "check:photo": "tsx scorer/ui/check_photo.ts",

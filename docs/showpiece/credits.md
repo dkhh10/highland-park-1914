@@ -1,4 +1,4 @@
-# Credits of the showpiece assets
+# Credits and licences of the showpiece assets
 
 One row per third-party asset that a shipped file is derived from.
 
@@ -18,3 +18,86 @@ Requested acknowledgement: "The data used in this project was obtained from moca
 database was created with funding from NSF EIA-0196217."
 
 The MIT licence text of ICT-FaceKit must ship with the site (site credits page).
+
+## Hall (`assets/stage/hall/`)
+
+All scans come from Poly Haven (https://polyhaven.com), licence **CC0 1.0** (public domain dedication;
+https://polyhaven.com/license). Page of each asset: `https://polyhaven.com/a/<name>`. Resized, retoned and
+packed by `world/blender/stage/hall/textures.py` and `props.py`; CC0 asks for no credit, we give it anyway.
+
+| Used as | Asset | Author |
+|---|---|---|
+| limewash | white_rough_plaster | Rob Tuytel |
+| board-marked concrete | concrete_layers_02 | Rob Tuytel |
+| cast concrete | concrete_wall_007 | Dario Barresi, Rico Cilliers, Charlotte Baglioni |
+| floor, worn | concrete_floor_02 | Rob Tuytel |
+| floor, plain | garage_floor | Jenelle van Heerden |
+| floor, oil-soaked | damaged_concrete_floor | Rob Tuytel |
+| floor, cracked | cracked_concrete_02 | Charlotte Baglioni |
+| limewashed brick | whitewashed_brick | Charlotte Baglioni |
+| facade brick | red_brick_03 | Rob Tuytel |
+| painted steel | green_metal_rust | Rob Tuytel |
+| rust | rusty_metal_04 | Amal Kumar |
+| planks | old_planks_02 | Rob Tuytel |
+| timber | rough_wood | Rob Tuytel |
+| belts | brown_leather | Rob Tuytel |
+| cloth | hessian_230 | colormass, Rico Cilliers |
+| smooth surfaces | painted_plaster_wall | Amal Kumar |
+| barrel | wine_barrel_01 | James Ray Cock |
+| bucket | wooden_bucket_01 | James Ray Cock |
+| stool | wooden_stool_01 | Kuutti Siitonen |
+| ladder | wooden_ladder | Miroslav Turura |
+| vice | bench_vice_01 | Yann Kervran, Antanas Kep |
+| broom | wooden_broom | Balen |
+| spade | rusted_spade_01 | Blemonade |
+| pipe wrench | pipe_wrench | Will Evarts |
+| low table | WoodenTable_01 | Ethan Place |
+| jug | metal_jug | Anzor Lezhava |
+| hammer | cross_pein_hammer | Tics |
+| lantern | Lantern_01 | Rajil Jose Macatangay |
+
+Everything else in the hall (geometry, stains, noise, painted marks, chalk, notices, light) is made by the
+scripts in `world/blender/stage/hall/`.
+
+## Cars and line equipment (`world/stage/cars`, `assets/stage/cars`)
+
+All geometry and all textures are our own: written as code in `world/blender/stage/cars/` (`geo.py`, `car.py`, `plant.py`, `textures.py`).
+No scanned material, model or photograph of others is shipped. Shapes and sizes were read from public-domain books
+(Page, *The Model T Ford Car*, 1915; Arnold and Faurote, *Ford Methods and the Ford Shops*, 1915); archive photographs were looked at
+for shape only and are not in the repository. List of sources: `docs/showpiece/facts_cars.md`.
+
+| Tool in the build | Licence |
+|---|---|
+| Blender (geometry kernel, occlusion rays) | GPL-3, not shipped |
+| basis_universal (`basisu`, KTX2 encoder) | Apache-2.0, not shipped; transcoder already in the project |
+| meshoptimizer (via gltf-transform) | MIT |
+
+## Sound (`assets/stage/audio/`)
+
+All recordings are CC0 1.0 (public domain dedication), read from the licence field of each Internet Archive
+item on 22 Dec 2026. They belong to the sound effects collections of the USC School of Cinematic Arts
+(Red Library, Gold Tapes, Sunset Editorial), digitised and released by Craig Smith; overview:
+https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial. The original recordists are
+not named there. Everything was cut, filtered, levelled and partly slowed by `tools/stage_audio_build.ts`;
+the recordings themselves are not in this repository. No recording is of Highland Park.
+
+| Heard as | Recording | Item (archive.org/details/...) |
+|---|---|---|
+| Model T: crank, start, one idle | R04-24 Model T Crank and Start | Red_Library_Cars_3 |
+| Model T: idles, driving away | Model T Ford Car steady idle; Model T Ford drives away | SSE_Library_VEHICLES |
+| hammer, parts set down | Metal hits against metal foley; Blacksmith hitting anvil; Heavy metal objects crashing on stone floor | SSE_Library_METAL |
+| wrench, nut started | Misc metal hitting metal | SSE_Library_METAL |
+| tightening, tools, sheet metal, wrench | R08-55, R15-07, R16-36, R27-37, R27-39 | Red_Library_Metal |
+| squeak | R16-29 Squeaky Wheel | Red_Library_Metal |
+| taps on split pins; brace | R28-41 Hammer, Metal Stakes; R18-01 Large Ratchet | Red_Library_Tools |
+| wheel, parts bin | R15-08 Noisy Metal Item Dropping | Red_Library_Foley_Props_3 |
+| chain hoist | R26-19 Foley Chains | Red_Library_Foley_Props_4 |
+| chain links, slack | Hitting chain with metal object | SSE_Library_CHAINS |
+| truck wheels, knocks | R20-26, R29-10, R29-11 | Red_Library_Carts |
+| steps | R10-50 Footsteps on Hard Stone; R30-17 Slow Hard Footsteps | Red_Library_Footsteps_2, Red_Library_Footsteps_4 |
+| murmur | G29-46, G29-47; R05-07, R08-01; Group of men murmur | GOLD_TAPE_28_29_30_Crowds, Red_Library_Crowds_Men, SSE_Library_CROWDS |
+| calls | R24-03, R28-33 | Red_Library_Voices_Men_2 |
+| street | R26-15 Horses and Wagons on Hard Surface | Red_Library_Wagons |
+
+Made by the script, no recording: drive hum, shop next door, water, bodies of heavy blows, ring of axle and frame,
+reverberation of the hall.

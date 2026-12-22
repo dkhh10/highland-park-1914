@@ -37,12 +37,22 @@ export interface ManPose {
 
 export interface CarPose {
   id: number;
+  /** Origin: middle of the wheelbase, at the height of the tyre contact plane. */
   x: number; y: number; z: number;
   heading: number;
   /** Last build stage reached (scenario milestone id); null = first parts only. */
   stage: string | null;
   /** Metres rolled since the previous frame (wheel and chain phase); 0 when standing. */
   rolled: number;
+  /**
+   * Component ids on the car beyond `stage` (1913 op04: motor, dash, tank, ...). The kit leaves the
+   * piles when a man lifts it (ManPose.carrying) and its id appears here once it sits on the car; in
+   * between it is in his hands. The simulation does not time the parts inside one operation, so
+   * their order and moment are an estimate of the choreography.
+   */
+  fitted?: readonly string[];
+  /** Operation running on the car now and its 0..1; null or absent when nobody works on it. */
+  work?: { op: string; progress: number } | null;
 }
 
 export interface TruckPose {
