@@ -6,17 +6,17 @@ export const IN = 0.0254;
 export const HUB_Y = 0.381, AXLE_Z = 1.27, WHEEL_X = 28 * IN;
 /** Milestones of sim/scenarios/slice2/chassis_B.json in order, with the groups each one adds. */
 const ADDS_1914: [string, string[]][] = [
-  ["brackets", ["brackets"]], ["springs", ["springs"]], ["axles", ["front_axle", "rear_axle"]], ["front_guards", ["front_guards"]], ["tank", ["tank"]],
-  ["motor", ["motor"]], ["dash", ["dash"]], ["muffler", ["muffler"]], ["pans", ["pans"]], ["wheels", ["wheels"]], ["radiator", ["radiator"]], ["started", []], ["driven_off", []],
+  ["brackets", ["brackets"]], ["springs", ["springs"]], ["axles", ["front_axle", "rear_axle"]], ["front_guards", ["front_guards"]], ["tank", ["tank", "tank_fit"]],
+  ["motor", ["motor"]], ["dash", ["dash"]], ["muffler", ["muffler"]], ["pans", ["pans"]], ["wheels", ["wheels"]], ["radiator", ["radiator", "hoses"]], ["started", []], ["driven_off", []],
 ];
 /** 1913 (chassis_A_sep1913): axles on their stands first, then the frame with its springs, wheels, everything else. */
 const ADDS_1913: [string, string[]][] = [
   ["axles", ["front_axle", "rear_axle"]], ["frame", ["frame", "brackets", "springs"]], ["wheels", ["wheels"]],
-  ["components", ["front_guards", "motor", "dash", "tank", "muffler", "radiator", "pans"]], ["driven_off", []],
+  ["components", ["front_guards", "motor", "dash", "tank", "tank_fit", "muffler", "radiator", "hoses", "pans"]], ["driven_off", []],
 ];
 /** Kit id (CarPose.fitted) to groups. */
-const FITTED: Record<string, string[]> = { motor: ["motor"], dash: ["dash"], tank: ["tank"], muffler: ["muffler"], radiator: ["radiator"], small_parts: ["front_guards", "pans"] };
-export const GROUPS = ["frame", "brackets", "springs", "front_axle", "rear_axle", "front_guards", "tank", "motor", "dash", "muffler", "pans", "radiator"] as const;
+export const FITTED: Record<string, string[]> = { front_axle: ["front_axle"], rear_axle: ["rear_axle"], frame: ["frame", "brackets", "springs"], wheels: ["wheels"], motor: ["motor"], dash: ["dash"], tank: ["tank", "tank_fit"], muffler: ["muffler"], radiator: ["radiator", "hoses"], small_parts: ["front_guards", "pans"] };
+export const GROUPS = ["frame", "brackets", "springs", "front_axle", "rear_axle", "front_guards", "tank", "motor", "dash", "muffler", "pans", "radiator", "tank_fit", "hoses"] as const;
 
 const cache = new Map<string, ReadonlySet<string>>();
 export function groupsOf(year: Year, stage: string | null, fitted?: readonly string[]): ReadonlySet<string> {
@@ -47,7 +47,7 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
     case 2: if (p > 0.3) add("springs", { y: 0.16 * (1 - ease((p - 0.3) / 0.35)) }); break;
     case 3: add("front_axle", { y: -0.22 * (1 - ease(p / 0.4)), z: 0.3 * (1 - ease(p / 0.3)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.15) / 0.45)), z: -0.4 * (1 - ease((p - 0.1) / 0.35)) }); break;
     case 4: if (p > 0.35) add("front_guards", {}); break;
-    case 8: { const q = ease((p - 0.06) / 0.4); add("tank", { x: 0.95 * (1 - ease((p - 0.04) / 0.3)), y: 0.42 * (1 - q), rz: 0.16 * (1 - q) }); break; }
+    case 8: { add("tank_fit", {}); const q = ease((p - 0.06) / 0.4); add("tank", { x: 0.95 * (1 - ease((p - 0.04) / 0.3)), y: 0.42 * (1 - q), rz: 0.16 * (1 - q) }); break; }
     case 10: { const h = 1 - ease((p - 0.12) / 0.55); add("motor", { y: 0.02 + 1.05 * h, z: 0.10 * h, rx: -0.10 * Math.min(1, h * 2.2), hoist: p }); break; }
     case 18: { const q = ease((p - 0.05) / 0.4); add("dash", { x: 1.0 * (1 - ease(p / 0.3)), y: 0.4 * (1 - q), rx: 0.2 * (1 - q) }); break; }
     case 19: if (p > 0.08) add("muffler", { y: -0.24 * (1 - ease((p - 0.08) / 0.4)) }); break;

@@ -20,6 +20,7 @@ RAIL_Y, RAIL_TOP, RAIL_D, RAIL_FL = 11.5, 25.0, 3.0, 1.5
 CRANK = 20.0
 BF = 42.4                    # front face of the block
 UJ = (4.0, 0.0, 19.6)
+COL_A = 40.0                 # steering column to the horizontal, S131 Fig. 4
 
 
 def E(e, y, h):
@@ -204,9 +205,10 @@ def front_axle(g):
         g.add(g.cyl(.52, 1.2, .08), M['japan'], T(XF - 5.8, 20.3, 13.55) @ rot('x', -90))
         g.add(g.bolt(.42, .2, castle=True, cotter=True), M['steel'], T(XF - 5.8, 22.85, 14.1))
         g.add(g.hex(.62, .3), M['japan'], T(XF - 5.8, 22.85, 13.0) @ rot('x', 180))
-    # tag wire of the front axle department
-    if lod == 0:
-        g.add(g.tube(g.helix_path(.62, .05, 1.6) + np.array([0, 0, 0]), .02, 4) if hasattr(g, 'helix_path') else None, M['copper'])
+    b = (-.4 + math.cos(math.radians(COL_A)) * 49.8 + 2.6, 7.4, 16.9); e2 = (XF - 7.4, -20.6, 14.1)
+    g.add(g.sphere(.62), M['steel'], T(*b), grime=.8); g.add(g.tube([b, e2], .34), M['japan'])
+    d = norm(np.array(e2) - np.array(b))
+    for p, q in ((b, d), (e2, -d)): g.add(g.cyl(.85, 1.7, .15), M['japan'], T(*(np.array(p) - q * .85)) @ align(q))
 
 
 # ------------------------------------------------------------------ rear axle
@@ -329,6 +331,11 @@ def tank(g):
     g.add(g.boxab((-.95, -.14, 0), (.95, .14, .42), .08), M['brass'], T(X, -8.6, Zc + R + 1.25))
     g.add(g.lathe([(0, 0), (.4, 0, .05), (.62, .3, .15), (.62, 1.4, .1), (.42, 1.6, .05), (.42, 2.6)]), M['brass'], T(X, -4.0, Zc - R - 2.3))
     g.add(g.cyl(.2, 1.2), M['brass'], T(X, -4.0, Zc - R - 1.5) @ rot('y', 90)); g.add(g.boxab((X + 1.1, -4.6, Zc - R - 1.65), (X + 1.25, -3.4, Zc - R - 1.35), .05), M['brass'])
+
+
+def tank_fit(g):
+    """Brackets, straps and feed pipe: on the car only, not on a loose tank."""
+    X, Zc, R, L = -9.0, 31.3, 5.2, 14.5
     # brackets on the rails: cast saddles with a steel strap over the tank
     for s in sides(g):
         for x in (X - 3.6, X + 3.6):
@@ -623,7 +630,6 @@ def script(g, MM, w, t, mat):
 
 
 # ------------------------------------------------------------------ dash, coil box, steering
-COL_A = 40.0
 def dash(g):
     lod = g.lod
     X, W, H, th = 22.0, 15.65, 21.5, .88
@@ -707,10 +713,6 @@ def dash(g):
     g.add(g.tube([(end[0] - 2.2, RAIL_Y - 1.0, RAIL_TOP - 1.6), (end[0] - 2.0, Y + .4, end[2] + 1.7)], .8), M['japan'])
     P = g.curve([tuple(end + np.array([-.6, 0, .5])), (end[0] + 1.0, Y - .3, 19.8), (end[0] + 2.4, Y - .8, 17.4)], per=(5, 2, 1, 1)[lod])
     g.add(g.sweep([(-.35, -.5, .15), (.35, -.5, .15), (.35, .5, .15), (-.35, .5, .15)], P, up=(1, 0, .5), scale=1.2 - .4 * np.linspace(0, 1, len(P))), M['japan'])
-    b = (end[0] + 2.6, Y - .9, 16.9); e2 = (XF - 7.4, -20.6, 14.1)
-    g.add(g.sphere(.62), M['steel'], T(*b), grime=.8); g.add(g.tube([b, e2], .34), M['japan'])
-    d = norm(np.array(e2) - np.array(b))
-    for p, q in ((b, d), (e2, -d)): g.add(g.cyl(.85, 1.7, .15), M['japan'], T(*(np.array(p) - q * .85)) @ align(q))
     # throttle and spark rods to the engine
     g.add(g.tube(g.curve([(20, 7.6, 33.6), (25, 3, 33.2), (28.3, -8.9, 24.4)], per=(5, 2, 1, 1)[lod]), .11), M['japan'])
     g.add(g.tube(g.curve([(21, 9.0, 33.5), (32, 6.0, 31), (44.5, 3.0, 26.4), (45.3, -1.0, 24.2)], per=(5, 2, 1, 1)[lod]), .11), M['japan'])
@@ -820,6 +822,14 @@ def radiator(g):
         if lod == 0:
             for i in range(24): g.add(g.boxab((1.26, -.05, 1.6), (1.36, .05, 2.25), .02), M['brass'], rot('z', 15 * i))
     if lod < 3: script(g, F(xf + .01) @ T(0, 39.3, 0), 6.2, .07, M['brass'])
+    # feet with studs and springs on the frame
+    for s in sides(g):
+        g.add(g.boxab((XF - 1.9, 8.6, 25.05), (XF - .2, 11.2, 25.3), .06), M['brass'], tone=.3)
+
+
+def hoses(g):
+    """Hoses, clips, lower pipe, studs and the stay to the board: only on a car with its radiator."""
+    lod = g.lod
     # hose from the head, lower outlet and pipe on the left
     p = np.array(E(-1.2, 0, 16.85)); q = np.array([47.2, 0, 39.7])
     d = norm(q - p)
@@ -834,9 +844,8 @@ def radiator(g):
         k0, k1 = int(a * (len(P) - 1)), max(int(a * (len(P) - 1)) + 1, int(b2 * (len(P) - 1)))
         g.add(g.tube(P[k0:k1 + 1], 1.2), M['hose'], tone=.15)
         mid = P[(k0 + k1) // 2]; dd = norm(P[k1] - P[k0]); g.add(g.ring(1.3, 1.15, .45, .03), M['steel'], T(*mid) @ align(dd), tone=.6)
-    # feet with studs and springs on the frame, stay rod to the board
+    # studs with springs, stay rod to the board
     for s in sides(g):
-        g.add(g.boxab((XF - 1.9, 8.6, 25.05), (XF - .2, 11.2, 25.3), .06), M['brass'], tone=.3)
         g.add(g.bolt(.4, .25, castle=True, cotter=True), M['steel'], T(XF - 1.0, 10.4, 25.3))
         g.add(g.helix(.36, .16, 5, .06), M['steel'], T(XF - 1.0, 10.4, 21.0))
     g.add(g.tube([(47.2, 0, 41.2), (22.4, 0, 43.6)], .19), M['japan'], tone=.4); g.add(g.bolt(.42, .2), M['steel'], T(22.45, 0, 43.6) @ rot('y', 90)); g.add(g.bolt(.42, .2), M['steel'], T(46.6, 0, 41.26) @ rot('y', 90))
@@ -913,4 +922,4 @@ def wheel_r(g): wheel(g, True)
 
 
 GROUPS = dict(frame=frame, brackets=brackets, springs=springs, front_axle=front_axle, rear_axle=rear_axle, front_guards=front_guards,
-              tank=tank, motor=motor, dash=dash, muffler=muffler, pans=pans, radiator=radiator, wheel_f=wheel_f, wheel_r=wheel_r)
+              tank=tank, tank_fit=tank_fit, motor=motor, dash=dash, muffler=muffler, pans=pans, radiator=radiator, hoses=hoses, wheel_f=wheel_f, wheel_r=wheel_r)

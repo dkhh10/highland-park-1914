@@ -60,3 +60,43 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Tyres | light grey, no carbon black | every plate |
 | Dash | wood, dark varnish, metal edge strip | R017, R057; F (flat brass trim) |
 | Fenders, running boards, hood | **not on the chassis line**: only their irons | R016, R017, R018, S131 Fig.6 |
+
+## What carries the cars, 1913
+
+| Item | Value | Basis | Code |
+|---|---|---|---|
+| Tall horse under the rear end of the frame | top 22, heavy uprights, splayed boards, foot blocks | S143 plate R057 | shape S, sizes E |
+| Short stands under the axle tubes | top 12.6 (front beam) and 13.5 (rear tube) | R057; height follows from the 15 in hub | shape S, sizes E |
+| Stands go when the wheels are on, the tall horse stays | one hub height for all stages | the simulation has no lifting operation | E |
+| Hand trucks | 66 x 28 deck at 17, four iron wheels of 13.4 | no source found for the truck of the chassis department | E |
+| What lies where beside a stand | front of the car on the truck aisle, tank and frame along the side | R057 (tank on the floor beside the stand); the rest by the core's `KIT_AT` | E |
+| Units on a truck | as `chassis.A.truck.*.load` | simulation | see params |
+
+## What carries the cars, 1914
+
+| Item | Value | Basis | Code |
+|---|---|---|---|
+| Rail tops | 24.5 and 26.75 | `chassis_B.json` through core `B.railTop` | see params |
+| Rail | two flat strips with a slot, on pairs of angle legs with flared feet, low tie rod | S001 p.144 plate, R007 | shape S |
+| Distance between the rails | 30 | must pass the springs and carry both axles | E |
+| Chain | one roller chain in a trough between the rails, driven at the north end, idler with take-up screws at the south | R007 and R015 to R017 | shape S; pitch 4, height 6.6 under the rail E |
+| Pusher behind the rear axle | one per car | none of the plates shows how the car is held to the chain | E |
+| Motor hoist | per line two hand chain blocks on trolleys, side by side, each on its own light-painted beam across the lines; doubled load chain; one sling round the front end, one round the transmission end; the motor hangs level, lengthwise | S001 p.144 plate "Lowering Motor to Place on Chassis" | shape S |
+| Runways | five pairs of beams across all lines, 54 apart | plan of April 1914 (S106 p.672) shows five Engine Conveyor tracks over the lines | count T, spacing E |
+| Tanks on a platform over the lines, on end | deck at 83 | R007 (platform and tanks); underside read as 78 to 86 | E |
+| Dash platform | same platform again | S106 plan names it | E |
+| Radiator slide | steep wooden trough with plank sides, table with a lip at its foot | S001 plate leaf 168, R012 | shape S, sizes E |
+| Wheel chute from the floor above, wheels on edge in rows | 36 x 12 clear | S147 p.23, S106 plan; R012 | E |
+| Belt casing of a chain drive | riveted sheet steel, dark below, light above | R015 to R017 | shape S, sizes E |
+| Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size and number |
+| Exhaust hood | sheet-iron box in a pipe frame with a duct, hose to the tail pipe | R018 | shape S, sizes E |
+| Racks, benches, barrels, rod bundles on the column rows | three-deck whitewashed box racks | S001 leaves 165, 168 | things S, places E |
+
+**Estimate, D249: places along the 1914 lines.** Hoist, platforms, slide, chutes, starter and hood stand at the simulated zone of
+their operation (`ZONES` in `world/stage/core/plan.ts`: 8 tank, 10 motor, 18 dash, 33 wheels, 38 radiator, 44 starting), not at the
+supply point of the April 1914 plan. The two differ by up to about 25 m. The module reads them from the core and types none in;
+they move when the zones move. The 1914 stocks stand where the core puts them; the module only arranges `count` pieces there.
+
+**Estimate: moments inside an operation.** The simulation gives start and end of an operation, not when the part touches the frame.
+The motor travels across for the first 12 per cent of operation 10, sinks until 67 per cent, is unhooked at 70 per cent. While it
+sinks the car moves with the chain and the hoist stays on its beam, so its chains lean; how the men coped with that is not described.

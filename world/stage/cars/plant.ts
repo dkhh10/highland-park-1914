@@ -1,0 +1,350 @@
+// What carries the cars and what waits beside them. 1913: horses, stands, trucks, kits. 1914: rails, chains,
+// platforms, hoist, slide, chutes, starter, stocks. Positions come from core/plan.ts (D248, D249); shapes from
+// world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
+import * as THREE from "three/webgpu";
+import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
+import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
+import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
+import type { Part } from "./batch";
+import { IN, ease } from "./car";
+
+export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
+export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const RAD = Math.PI / 180;
+/** Pose in the parts' axes: X ahead, Y left, Z up (in); turns about X, Y, Z (deg, applied X, then Y, then Z). */
+export function pose(X = 0, Y = 0, Z = 0, rx = 0, ry = 0, rz = 0): THREE.Matrix4 {
+  return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(ry * RAD, rz * RAD, rx * RAD, "YXZ")).setPosition(Y * IN, Z * IN, X * IN);
+}
+const at = (x: number, y: number, z: number, h: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(h).setPosition(x, y, z);
+export type Item = [part: string, m: THREE.Matrix4];
+
+/** Component ids of 1913 and part names of 1914 stocks to one vocabulary. */
+export function componentOf(part: string): string {
+  const p = part.toLowerCase();
+  if (/front/.test(p)) return "front_axle";
+  if (/rear/.test(p)) return "rear_axle";
+  for (const k of ["frame", "wheel", "motor", "dash", "radiator", "tank", "muffler", "small", "fluid"]) if (p.includes(k)) return k === "wheel" ? "wheels" : k === "small" ? "small_parts" : k === "fluid" ? "fluids" : k;
+  return p;
+}
+const GROUPS_OF: Record<string, string[]> = { front_axle: ["front_axle"], rear_axle: ["rear_axle"], frame: ["frame", "brackets", "springs"], motor: ["motor"], dash: ["dash"], radiator: ["radiator"], tank: ["tank"], muffler: ["muffler"] };
+
+export class Loads {
+  constructor(private readonly parts: Map<string, Part>) {}
+  private rests = new Map<string, { m: THREE.Matrix4; h: number }>();
+  private cache = new Map<string, Item[]>();
+  /** Groups turned as given, lowest point on z = 0 and centred over the origin; h = height (in). */
+  rest(groups: string[], rx = 0, ry = 0, rz = 0): { m: THREE.Matrix4; h: number } {
+    const key = `${groups}|${rx}|${ry}|${rz}`;
+    let r = this.rests.get(key);
+    if (r) return r;
+    const R = pose(0, 0, 0, rx, ry, rz), b = new THREE.Box3(), v = V();
+    for (const g of groups) { const p = this.parts.get(g)!.lods[2].getAttribute("position"); for (let i = 0; i < p.count; i++) b.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(R)); }
+    const c = b.getCenter(V());
+    r = { m: new THREE.Matrix4().makeTranslation(-c.x, -b.min.y, -c.z).multiply(R), h: (b.max.y - b.min.y) / IN };
+    this.rests.set(key, r);
+    return r;
+  }
+  private group(groups: string[], p: THREE.Matrix4, rx = 0, ry = 0, rz = 0): Item[] {
+    const m = p.multiply(this.rest(groups, rx, ry, rz).m);
+    return groups.map((g) => [g, m]);
+  }
+  /**
+   * Unit i of a component as it lies in its place. "kit": beside a stand; "truck": on the deck of a hand truck;
+   * "floor": in a line-side stock, X along the aisle. Origin: middle of the footprint, on the surface.
+   */
+  unit(comp: string, i: number, where: "kit" | "truck" | "floor"): Item[] {
+    const key = `${comp}|${i}|${where}`;
+    let q = this.cache.get(key);
+    if (!q) this.cache.set(key, (q = this.make(comp, i, where)));
+    return q;
+  }
+  private make(comp: string, i: number, where: string): Item[] {
+    const j = (k: number, a: number) => (hash(i * 7.7 + k + comp.length) - 0.5) * 2 * a, kit = where === "kit", truck = where === "truck";
+    switch (comp) {
+      case "front_axle":
+        if (kit) return this.group(["front_axle"], pose(0, 0, 0, 0, 0, 6));
+        return truck ? this.group(["front_axle"], pose(j(1, 1.5), i % 2 ? 4 : -4, i * 4.4, 0, 0, (i % 2 ? 90 : -90) + j(2, 1.5)))
+          : this.group(["front_axle"], pose((i % 2 ? 6 : -6) + j(1, 1), j(3, 1.5), 3.5 + i * 4.4, 0, 0, (i % 2 ? 180 : 0) + j(2, 1.5)));
+      case "rear_axle": return this.group(["rear_axle"], pose(kit ? 0 : (i % 2 ? 6 : -6) + j(1, 1), j(2, 1), (where === "floor" ? 3.5 : 0) + (kit ? 0 : i * 6.4), 0, 0, (i % 2 ? 180 : 0) + (kit ? -4 : j(3, 1.2))));
+      case "frame": return this.group(GROUPS_OF.frame, pose(truck ? 20 : 0, j(1, 0.6), i * 7.2, 0, 0, j(2, 1)));
+      case "wheels": {
+        const out: Item[] = [];
+        for (let k = 0; k < 4; k++) {
+          const w = i * 4 + k, g = k < 2 ? "wheel_f" : "wheel_r";
+          if (kit) out.push([g, pose(j(k, 0.8), j(k + 9, 0.8), 2.2 + k * 4.9, -90 + 0.01, 0, 0).multiply(pose(0, 0, 0, 0, hash(k + 3) * 360, 0))]);
+          else { const row = w % 4, col = (w >> 2) % 2, tier = w >> 3; out.push([g, pose(col ? 15.6 : -15.4, -8.4 + row * 5.0, 15.2 + tier * 28.6, 0, 0, 0).multiply(pose(0, 0, 0, 0, hash(w) * 360, 0))]); }
+        }
+        return out;
+      }
+      case "motor": {
+        // two on a truck stand crosswise; the cradle sits under pan and front bearing
+        const p = truck ? pose(i ? 15.5 : -15.5, 0, 0, 0, 0, i ? 90 : -90) : pose(0, 0, 0, 0, 0, kit ? 5 : j(1, 3)), low = this.parts.get("motor")!.lods[2]; low.computeBoundingBox();
+        return [["cradle", p.clone()], ["motor", p.clone().multiply(pose(-26, 0, 2.6 - low.boundingBox!.min.y / IN))]];
+      }
+      case "dash": return kit ? this.group(["dash"], pose(0, 0, 0, 0, 0, 12), 0, 36, 0) : this.group(["dash"], pose(i * 5.2 - (truck ? 26 : 30), j(1, 0.6), 0, 0, 0, j(2, 1.2)));
+      case "radiator": return this.group(["radiator"], pose(kit ? 0 : (i - 3.5) * 6.2, j(1, 0.5), 0, 0, kit ? -4 : -3 + j(3, 1), kit ? 0 : j(2, 1.5)));
+      case "tank": {
+        if (kit) return this.group(["tank"], pose(0, 0, 0, 0, 0, 80));
+        if (where === "floor") { const c = i % 4, r = (i >> 2) % 3, t = Math.floor(i / 12); return this.group(["tank"], pose((c - 1.5) * 12, (r - 1) * 12, t * 29.2), 90, 0, 0); } // on end, two high (R007)
+        const row = i < 5 ? 0 : i < 9 ? 1 : 2, n = row ? i - (row === 1 ? 5 : 9) : i;
+        return this.group(["tank"], pose((n - (4 - row) / 2) * 11, j(1, 1), row * 9.4));
+      }
+      case "muffler": return kit ? this.group(["muffler"], pose(0, 0, 0, 0, 0, 4)) : this.group(["muffler"], pose(j(1, 2), ((i % 4) - 1.5) * 7.4, (where === "floor" ? 3.5 : 0) + (i >> 2) * 6.6, 0, 0, i % 2 ? 180 : 0));
+      case "small_parts": {
+        const out: Item[] = [["crate", kit ? pose(4, 0, 0, 0, 0, 78) : pose((i % 4 - 1.5) * 15, 0, (i >> 2) * 9.4, 0, 0, 90)]];
+        if (kit) { out.push(...this.group(["pans"], pose(-24, 0, 0, 0, 0, 70)), ...this.group(["front_guards"], pose(-22, 0, 7, 0, 0, 84))); }
+        return out;
+      }
+      case "fluids": return kit ? [0, 1, 2].map((k) => ["can", pose([0, 12.5, 4][k], [0, 3, -13][k], 0, 0, 0, k * 130)] as Item) : [["can", pose((i % 4 - 1.5) * 13, i < 4 ? -6.6 : 6.6, 0, 0, 0, hash(i) * 360)]];
+    }
+    return [["crate", pose(0, 0, 0)]];
+  }
+}
+
+const M = new THREE.Matrix4(), N = new THREE.Matrix4(), O = new THREE.Matrix4();
+const TRUCK_WHEELS = [[23.6, 8.8], [23.6, -8.8], [-23.6, 8.8], [-23.6, -8.8]].map(([x, y]) => pose(x, y, 6.7));
+const HORSE_X = -38;
+
+export class Plant {
+  private readonly roll = new Map<string, number>();
+  private readonly odo = new Map<string, number>();
+  private readonly fixed: Record<"1913" | "1914", [string, THREE.Matrix4][]>;
+  private readonly tracks: number[] = [];
+  /** Where each kit lay when it was last on the floor, for the way of its parts to the car. */
+  readonly kitAt = new Map<string, THREE.Matrix4>();
+  constructor(readonly loads: Loads, private readonly put: Put) {
+    this.fixed = { "1913": [], "1914": this.lines() };
+  }
+  forget(): void { this.odo.clear(); this.roll.clear(); this.kitAt.clear(); }
+  private items(list: Item[], base: THREE.Matrix4, key: string, seed: number): void {
+    list.forEach(([part, m], k) => this.put(part, `${key}/${k}`, N.multiplyMatrices(base, m), hash(seed + k * 3.3)));
+  }
+
+  // ------------------------------------------------------------------ 1913
+  year1913(f: StageFrame, block: WalkBlocker[]): void {
+    const on = new Map<number, CarPose>();
+    for (const c of f.cars) if (c.stage !== "driven_off") on.set(Math.round(c.x * 10) * 100000 + Math.round(-c.z * 10), c);
+    for (let i = 0; i < A.perRow * A.rows.length; i++) {
+      const s = standAt(i), h = standHeading(s.row), c = on.get(Math.round(s.x * 10) * 100000 + Math.round(-s.z * 10));
+      M.makeRotationY(h).setPosition(s.x, 0, s.z);
+      const wheels = !!c && (c.stage === "wheels" || c.stage === "components" || !!c.fitted?.includes("wheels"));
+      const j = (k: number, a: number) => (hash(i * 13.1 + k) - 0.5) * 2 * a;
+      // short stands under the axles until the wheels are on, then out of the way behind the car
+      for (let k = 0; k < 4; k++) {
+        const front = k < 2, side = k % 2 ? 1 : -1;
+        const p = wheels ? pose(-66 - 9 * (k >> 1) + j(k, 2), side * 9 - 4 + j(k + 9, 2), 0, 0, 0, j(k + 5, 25)) : pose((front ? 50 : -50) + j(k, 0.4), side * (front ? 15.5 : 18) + j(k + 3, 0.7), front ? -0.05 : 0.95, 0, 0, j(k + 5, 4));
+        if (!wheels && !front) p.multiply(new THREE.Matrix4().makeScale(1, 1.0, 1));
+        this.put("axle_stand", i * 8 + k, N.multiplyMatrices(M, p), hash(i * 8 + k));
+      }
+      this.put("horse", i, N.multiplyMatrices(M, pose(HORSE_X + j(20, 0.8), j(21, 0.8), 0, 0, 0, j(22, 2))), hash(i + 0.3));
+    }
+    for (const t of f.trucks) {
+      const r = (this.roll.get(t.id) ?? 0) + t.rolled / (6.7 * IN); this.roll.set(t.id, r);
+      const base = at(t.x, t.y, t.z, t.heading), comp = componentOf(t.component), seed = hash(t.id.length + r * 0 + Number(/(\d+)$/.exec(t.id)?.[1] ?? 0));
+      this.put("truck", t.id, base, seed);
+      TRUCK_WHEELS.forEach((w, k) => this.put("truck_wheel", `${t.id}/${k}`, N.multiplyMatrices(base, w).multiply(O.makeRotationX(r + k)), seed));
+      if (comp === "wheels" || comp === "dash") this.put("truck_rack", t.id, base, seed);
+      O.copy(base).multiply(pose(0, 0, 17)); const deck = O.clone();
+      for (let i = 0; i < t.load; i++) this.items(this.loads.unit(comp, i, "truck"), deck, `${t.id}/${i}`, i + seed * 50);
+      block.push({ minX: t.x - 0.45, maxX: t.x + 0.45, minZ: t.z - 0.95, maxZ: t.z + 0.95 });
+    }
+    for (const p of f.piles) {
+      const comp = componentOf(p.part);
+      if (p.id.startsWith("dock.")) {
+        const base = at(p.x, 0, p.z, EAST), n = Math.round(p.count / 3);
+        for (const y of [-20, 20]) this.put("bearer", `${p.id}/b${y}`, N.multiplyMatrices(base, pose(y, 0, 0)), hash(y));
+        const up = O.copy(base).multiply(pose(0, 0, 3.5)).clone();
+        for (let i = 0; i < n; i++) this.items(this.loads.unit(comp, i, "truck"), up, `${p.id}/${i}`, i);
+      } else {
+        const base = at(p.x, 0, p.z, p.heading + (hash(p.x * 3 + p.z) - 0.5) * 0.1);
+        this.kitAt.set(p.id, base);
+        this.items(this.loads.unit(comp, 0, "kit"), base, p.id, hash(p.z) * 100);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ 1914
+  private lines(): [string, THREE.Matrix4][] {
+    const out: [string, THREE.Matrix4][] = [], BAY = 96 * IN, z = (s: number) => B.southZ - s;
+    B.lineX.forEach((x, l) => {
+      const rail = B.railTop[l] > 0.65 ? "rail_hi" : "rail_lo", low = B.railTop[l] / IN - 26.75;
+      for (let k = 0; k < 44; k++) out.push([rail, at(x, 0, z(B.chainEndM - (k + 1) * BAY), NORTH)]);
+      const y0 = this.chainY(l) - 20.15 * IN;
+      out.push(["idler", at(x, y0 + 12.42 * IN, z(B.chainEndM - 41 * BAY), NORTH)], ["drive", at(x, low * IN, z(B.chainEndM), NORTH)]);
+      // rollers from rail height down to the floor, under the wheels
+      for (let k = 0; k < 3; k++) {
+        const a = B.chainEndM + 0.45 + k * BAY, y = (s: number) => this.runOutY(l, s) - 6.0 * IN;
+        const p = Math.atan2(y(a + BAY) - y(a), BAY);
+        out.push(["starter", at(x, y(a), z(a), NORTH).multiply(new THREE.Matrix4().makeRotationX(-p))]);
+        if (y(a) > 0.08) for (const q of [0.4, 1.9]) out.push(["bearer", at(x, y(a + q) - 3.6 * IN, z(a + q), NORTH)]);
+      }
+      const st = ZONES[44].mid;
+      for (const d of [-0.66, 0, 0.66]) out.push(["friction_frame", at(x, 0, z(st - 1.27 + d), NORTH)]);
+      out.push(["hood", at(x, 0, z(st - 0.35), NORTH)]);
+    });
+    // platforms over the lines for tanks (op 8), dashes (op 18) and radiators (op 38)
+    const x0 = B.lineX[2] - 2.7, slideFoot = 118 * IN + 39 * IN;
+    for (const s of [ZONES[8].mid, ZONES[18].mid, ZONES[38].mid - slideFoot]) {
+      for (let k = 0; k < 4; k++) out.push(["bridge", at(x0 + k * 120 * IN, 0, z(s), EAST)]);
+      for (const x of [x0 + 0.3, B.lineX[2] - 1.42, (B.lineX[1] + COLUMN_X[0]) / 2 - 0.35, (B.lineX[0] + B.lineX[1]) / 2 + 0.62, B.lineX[0] + 1.32]) out.push(["bridge_post", at(x, 0, z(s), EAST)]);
+    }
+    // five crosswise runways for the motor hoists (plan of April 1914: five tracks over the lines)
+    for (let k = 0; k < 5; k++) {
+      const s = ZONES[10].mid + (26.7 * IN) + (k - 2) * 54 * IN; this.tracks.push(s);
+      for (const d of [-13.7, 13.7]) for (let q = 0; q < 4; q++) out.push(["hoist_beam", at(249.2 - 4 * 120 * IN + q * 120 * IN, 129.5 * IN, z(s + d * IN), EAST)]);
+    }
+    // frame lines (operations 1 and 2) with their presses
+    for (const t of CHASSIS_LAYOUT.transports) {
+      const p = t.path, L = Math.hypot(p[p.length - 1].X - p[0].X, p[p.length - 1].Y - p[0].Y) * 0.3048;
+      if (!/side|frame/.test(t.id) && lineLike(t.id)) continue;
+      const a = polylineAt(p, 0), b = polylineAt(p, 1), h = Math.atan2(wx(b.X) - wx(a.X), wz(b.Y) - wz(a.Y)), n = Math.max(1, Math.round(L / BAY));
+      for (let k = 0; k < n; k++) { const q = polylineAt(p, k / n); out.push(["side_rail", at(wx(q.X), 0, wz(q.Y), h)]); }
+      const q = polylineAt(p, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
+    }
+    // small parts for the fitters: racks, benches and bundles on the column rows, clear of the men (estimate)
+    const kinds = ["bin_rack", "bench", "rods", "bin_rack", "barrel", "bench"];
+    for (let i = 0; i + 1 < COLUMN_Z.length; i++) {
+      const c = (COLUMN_Z[i] + COLUMN_Z[i + 1]) / 2, s = B.southZ - c;
+      if (s < 4 || s > B.chainEndM - 3) continue;
+      const near = [8, 10, 18, 19, 33, 38].some((o) => Math.abs(s - ZONES[o].mid) < (o === 38 ? 5 : 3.6));
+      out.push([kinds[i % 6], at(COLUMN_X[1] + 0.2, 0, c + 0.4 * hash(i), i % 2 ? 0.02 : NORTH + 0.03)], [kinds[(i + 2) % 6], at(COLUMN_X[1] + 0.1, 0, c - 1.9 + 0.3 * hash(i + 5), NORTH - 0.02)]);
+      if (!near) out.push([kinds[(i + 3) % 6], at(COLUMN_X[0] + 0.1, 0, c + 0.3, NORTH)]);
+    }
+    return out;
+  }
+  /** Height of the chain's roller centres: the trough hangs 6.6 in under the rail. */
+  private chainY(l: number): number { return B.railTop[l] - 6.6 * IN; }
+  private runOutY(l: number, s: number): number { const f = Math.max(0, Math.min(1, (s - B.chainEndM - 1) / (B.starterM - 2 - B.chainEndM))); return (B.railTop[l] + 0.03 - 0.381) * (1 - f); }
+
+  year1914(f: StageFrame, block: WalkBlocker[]): void {
+    this.fixed["1914"].forEach(([part, m], i) => this.put(part, i, m, hash(i * 1.37)));
+    const z = (s: number) => B.southZ - s, BAY = 96 * IN, two = 8 * IN;
+    B.lineX.forEach((x, l) => {
+      const c = f.chains.find((q) => q.transport.endsWith(`line${l + 1}`)), odo = c?.odometer ?? 0, was = this.odo.get(`${l}`) ?? odo, d = odo - was; this.odo.set(`${l}`, odo);
+      const y = this.chainY(l), u = ((odo % two) + two) % two, a0 = B.chainEndM - 41 * BAY, still = Math.abs(d) > 0.5;
+      for (let k = 0; k < 41; k++) {
+        const s = a0 + k * BAY;
+        this.put("chain", l * 200 + k, at(x, y, z(s + u), NORTH), hash(k), 1, at(x, y, z(s + u - (still ? 0 : d)), NORTH));
+        this.put("chain", l * 200 + 100 + k, at(x, y - 15.45 * IN, z(s + two - u), NORTH), hash(k + 50), 1, at(x, y - 15.45 * IN, z(s + two - u + (still ? 0 : d)), NORTH));
+      }
+      const turn = (odo * Math.PI) / 6 / (4 * IN) + Math.PI / 12;
+      for (const [k, s] of [[0, a0], [1, B.chainEndM]] as const) this.put("sprocket", l * 2 + k, at(x, y - 7.73 * IN, z(s), NORTH).multiply(O.makeRotationX(turn % (Math.PI * 2))), hash(l + k), 1);
+      const work = f.cars.find((q) => Math.abs(q.x - x) < 0.1 && q.work && /op44/.test(q.work.op)), spin = work && !f.paused ? (f.t / 1000) * 20 : 0;
+      for (const [k, dd] of [-0.66, 0, 0.66].entries()) for (const side of [1, -1]) this.put("friction", l * 10 + k * 2 + (side > 0 ? 1 : 0), at(x + side * 28 * IN, B.railTop[l] + 0.03 - 0.381 - 5.75 * IN, z(ZONES[44].mid - 1.27 + dd), NORTH).multiply(O.makeRotationX((spin + k) % (Math.PI * 2))), 0.4);
+      block.push({ minX: x - 0.48, maxX: x + 0.48, minZ: z(B.starterM), maxZ: z(-6) }, { minX: x + 0.9, maxX: x + 1.25, minZ: z(B.chainEndM + 0.45), maxZ: z(B.chainEndM - 0.45) });
+    });
+    for (const c of f.cars) {
+      const l = B.lineX.findIndex((x) => Math.abs(x - c.x) < 0.05), s = B.southZ - c.z;
+      if (l < 0 || c.y < 0.15) continue;
+      const bare = c.stage === null || c.stage === "brackets" || c.stage === "springs";
+      M.makeRotationY(NORTH).setPosition(c.x, B.railTop[l], c.z);
+      if (bare && !(c.work && /op0?3\b/.test(c.work.op) && c.work.progress > 0.5)) for (const e of [34, -34]) this.put("saddle", c.id * 2 + (e > 0 ? 1 : 0), N.multiplyMatrices(M, pose(e, 0, 0)), hash(c.id + e));
+      if (s > 1.6 && s < B.chainEndM + 1.2) this.put("dog", c.id, N.multiplyMatrices(M, pose(-57.4, 0, -6.6)), hash(c.id));
+    }
+    for (const p of f.piles) this.stock(p, f, block);
+    for (const x of [wx(776)]) for (const e of [34, -34]) this.put("bearer", `stack${e}`, at(x, 0.15 - 3.5 * IN, wz(232) - e * IN, NORTH), 0.3);
+  }
+
+  private clear(x: number, z: number, hx: number, hz: number): boolean {
+    return !COLUMN_X.some((c) => Math.abs(c - x) < COLUMN_HALF + hx) || !COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + hz);
+  }
+  private stock(p: PilePose, f: StageFrame, block: WalkBlocker[]): void {
+    const comp = componentOf(p.part), n = p.count, key = p.id, H = 83 * IN;
+    const along = (s: number, x = 0, y = 0) => at(p.x + x, y, p.z - s, NORTH);
+    const box = (hx: number, s0: number, s1: number) => block.push({ minX: p.x - hx, maxX: p.x + hx, minZ: p.z - s1, maxZ: p.z - s0 });
+    const unit = (i: number, base: THREE.Matrix4, k = i, as: "floor" | "truck" = "floor") => this.items(this.loads.unit(comp, k, as), base, `${key}/${i}`, i + hash(p.x) * 90);
+    switch (comp) {
+      case "front_axle": case "rear_axle": {
+        const base = along(0); for (const e of [-14, 14]) this.put("bearer", `${key}/b${e}`, N.multiplyMatrices(base, pose(e, 0, 0)), hash(e + p.x));
+        for (let i = 0; i < n; i++) unit(i, base);
+        box(0.55, -0.7, 0.7); break;
+      }
+      case "tank": for (let i = 0; i < n; i++) unit(i, along(0, 0, H)); break;
+      case "dash": for (let i = 0; i < n; i++) unit(i, at(p.x - 0.75 + 1.5 * (i % 2), H, p.z + (i % 2 ? 0.05 : -0.05), EAST).multiply(pose(-8 + (i >> 1) * 0.6, 0, 0)), i >> 1); break;
+      case "muffler": {
+        const base = along(0); for (const e of [-20, 20]) this.put("bearer", `${key}/b${e}`, N.multiplyMatrices(base, pose(e, 0, 0)).multiply(new THREE.Matrix4().makeScale(0.55, 1, 1)), hash(e));
+        for (let i = 0; i < n; i++) unit(i, base); box(0.4, -0.8, 0.8); break;
+      }
+      case "radiator": {
+        // down the slide to the table beside the line, the rest on the platform
+        const foot = p.z - 0.5; this.put("slide", key, at(p.x, 0, foot, NORTH), hash(p.x));
+        for (let i = 0; i < n; i++) {
+          const g = this.loads.rest(["radiator"]);
+          if (i === 0) this.put("radiator", `${key}/0`, at(p.x, 39.5 * IN, foot, NORTH).multiply(pose(-9, 0, 0, 0, 0, 4)).multiply(g.m), 0.2);
+          else if (i < 10) { const q = (i - 0.2) / 10; this.put("radiator", `${key}/${i}`, at(p.x, 0, foot, NORTH).multiply(pose(-30 - 88 * q, 0, 40 + 44 * q, 0, 31 - 12, hash(i) * 3)).multiply(g.m), hash(i)); }
+          else { const k = i - 10; this.put("radiator", `${key}/${i}`, at(p.x - 0.35 + 0.7 * (k % 2), H, foot + (118 + 14 + (k >> 1) * 6.5) * IN, NORTH).multiply(pose(0, 0, 0, 0, -3, hash(i) * 4 - 2)).multiply(g.m), hash(i)); }
+        }
+        box(0.4, -3.2, 0.6); break;
+      }
+      case "wheels": case "wheel": {
+        this.put("chute", key, along(2.2), 0.4);
+        for (let r = 0; r < 4; r++) this.put("wheel_rack", `${key}/${r}`, along(-4.6 + r * 1.62), hash(r));
+        for (let i = 0; i < n; i++) {
+          const g = (i >> 1) % 2 ? "wheel_f" : "wheel_r", t = hash(i * 3.1) * 360;
+          if (i < 32) this.put(g, `${key}/${i}`, along(-4.6 + (i >> 3) * 1.62).multiply(pose(-26 + 7.4 * (i % 8), 0, 17.0, 0, 5, 90)).multiply(pose(0, 0, 0, 0, t, 0)), hash(i));
+          else { const k = i - 32, c = Math.floor(k / 8), h = k % 8; this.put(g, `${key}/${i}`, along(3.5 + c * 0.84).multiply(pose((hash(i) - 0.5) * 1.6, (hash(i + 0.4) - 0.5) * 1.6, 2.2 + h * 4.9, -90.01)).multiply(pose(0, 0, 0, 0, t, 0)), hash(i)); }
+        }
+        box(0.42, -5.4, 1.0); box(0.42, 1.6, 2.9); box(0.42, 3.1, 3.1 + 0.84 * Math.max(1, Math.ceil((n - 32) / 8))); break;
+      }
+      case "motor": this.motors(p, f, block); break;
+      default: for (let i = 0; i < Math.min(n, 12); i++) unit(i, along(0), i, "truck");
+    }
+  }
+
+  /** Motor stock under the runways and the hoist of this line, driven by operation 10. */
+  private motors(p: PilePose, f: StageFrame, block: WalkBlocker[]): void {
+    const l = B.lineX.reduce((b, x, i) => (Math.abs(x - p.x - 1.8) < Math.abs(B.lineX[b] - p.x - 1.8) ? i : b), 0), x = B.lineX[l], y0 = (B.railTop[l] + 0.03 - 0.381);
+    const car = f.cars.find((c) => Math.abs(c.x - x) < 0.05 && c.work && /op10\b/.test(c.work.op)), q = car ? car.work!.progress : -1, C = 26.7 * IN;
+    const row0 = 2, // the middle runway: over the middle of the zone
+       slots: [number, number][] = [];
+    for (const r of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const c of [0.31, -0.33]) { const s = this.tracks[row0 + r]; if (s !== undefined && this.clear(p.x + c, B.southZ - s, 0.24, 0.5)) slots.push([p.x + c, s]); }
+    // motor 0 hangs ready in the slings, except while the hoist is away with the one that goes in now
+    const back = q < 0 ? 1 : ease((q - 0.9) / 0.1), away = q >= 0 && q < 0.88, mb = this.parts();
+    for (let i = 0; i < p.count; i++) {
+      if (i === 0) continue;
+      const [sx, s] = slots[Math.min(i, slots.length - 1)];
+      this.items(this.loads.unit("motor", 0, "floor"), at(sx, 0, B.southZ - s, NORTH), `${p.id}/${i}`, i);
+    }
+    const [hx, hs] = slots[0], LIFT = y0 + 1.07;
+    this.put("cradle", `${p.id}/c0`, at(hx, 0, B.southZ - hs, NORTH), 0.5);
+    let X = hx, S = hs, Y = 0, tilt = 0, load = p.count > 0 || q >= 0, trolleyX = hx;
+    const floorY = 2.6 * IN - mb;
+    if (away) {
+      const t = ease(q / 0.12), h = 1 - ease((q - 0.12) / 0.55), zc = B.southZ - car!.z;
+      const r = ease((q - 0.75) / 0.12);
+      load = q < 0.7;
+      // the same path as arrivals() case 10 from the moment the motor is over the frame
+      trolleyX = X = q < 0.75 ? hx + (x - hx) * t : x + (hx - x) * r;
+      S = q < 0.12 ? hs + (zc + C - hs) * ease((q - 0.03) / 0.09) : q < 0.75 ? zc + C : zc + C + (hs - zc - C) * r;
+      Y = q < 0.12 ? LIFT : q < 0.7 ? y0 + 0.02 + 1.05 * h : y0 + 0.02 + 1.0 * ease((q - 0.7) / 0.06);
+      tilt = q < 0.12 ? -0.1 * t : -0.1 * Math.min(1, h * 2.2);
+      if (q >= 0.12 && load) S += 0.1 * h;
+    } else Y = q >= 0 ? (q < 0.9 ? LIFT - (LIFT - floorY) * ease((q - 0.84) / 0.06) : floorY + (LIFT - floorY) * back) : LIFT;
+    const mm = at(X, Y, B.southZ - S, NORTH).multiply(O.makeRotationX(tilt)).multiply(pose(-26.7, 0, 0));
+    if (load && !(away && q >= 0.12)) this.put("motor", `${p.id}/hang${l}`, mm, 0.37);
+    N.copy(mm); if (!load) N.multiply(new THREE.Matrix4().makeScale(0.3, 1, 1));
+    this.put("sling", l, N, 0.4 + l * 0.1);
+    const track = this.tracks[row0], top = 129.5 * IN;
+    [[40.4, 13.7], [13.0, -13.7]].forEach(([hook, side], k) => {
+      const seat = V(0, (k ? 40.6 : 41.6) * IN, hook * IN).applyMatrix4(mm), tz = B.southZ - (track + side * IN);
+      this.put("hoist", l * 2 + k, at(trolleyX, top, tz, EAST), 0.5 + 0.1 * k);
+      const a = V(trolleyX, top - 9.5 * IN, tz), b = V(seat.x, seat.y + 8 * IN, seat.z), dir = V().subVectors(b, a), len = dir.length(), m = Math.max(1, Math.round(len / (5.6 * IN)));
+      this.put("hook", l * 2 + k, at(b.x, b.y, b.z, EAST), 0.3);
+      const turn = new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), dir.clone().divideScalar(len)), one = V(1, len / (m * 5.6 * IN), 1);
+      for (const fall of [1, -1]) for (let i = 0; i < m; i++) {
+        const c = a.clone().addScaledVector(dir, i / m).add(V(0, 0, fall * (2.3 - 0.9 * (i / m)) * IN).applyAxisAngle(V(0, 1, 0), Math.PI / 2));
+        this.put("links", (l * 2 + k) * 400 + i * 2 + (fall > 0 ? 1 : 0), new THREE.Matrix4().compose(c, turn, one), 0.3);
+      }
+      // endless hand chain from the wheel to breast height
+      const low = 1.15, hy = top - 9.5 * IN, hm = Math.round((hy - low) / (5.6 * IN));
+      for (const fall of [1, -1]) for (let i = 0; i < hm; i++) this.put("links", (l * 2 + k) * 400 + 200 + i * 2 + (fall > 0 ? 1 : 0), new THREE.Matrix4().compose(V(trolleyX + fall * 4.6 * IN * Math.cos(Math.min(1, i / (hm - 1)) ** 8 * 1.4), hy - ((hy - low) * i) / hm, tz - 4.85 * IN), new THREE.Quaternion(), V(0.62, (hy - low) / hm / (5.6 * IN), 0.62)), 0.6);
+    });
+    const ss = slots.slice(0, Math.max(1, p.count)).map((s) => s[1]);
+    block.push({ minX: p.x - 0.6, maxX: p.x + 0.6, minZ: B.southZ - Math.max(...ss) - 0.6, maxZ: B.southZ - Math.min(...ss) + 0.6 });
+  }
+  /** Lowest point of the motor in the car frame (m). */
+  private parts(): number { return this.low ??= (() => { const r = this.loads.unit("motor", 0, "floor")[1][1]; return 2.6 * IN - r.elements[13]; })(); }
+  private low?: number;
+}
+const lineLike = (id: string): boolean => /line[123]$/.test(id);

@@ -87,25 +87,27 @@ export class Batch {
   }
   begin(): void { for (const s of this.main) s.n = 0; for (const s of this.shad) s.n = 0; }
   /** key names the same thing from frame to frame; seed varies its surface; cut = no motion since the last frame. */
-  put(key: string | number, M: THREE.Matrix4, v: View, frame: number, seed: number, dirt = 1, cut = false): void {
+  put(key: string | number, M: THREE.Matrix4, v: View, frame: number, seed: number, dirt = 1, cut = false, before?: THREE.Matrix4): void {
     const e = M.elements;
     S.center.copy(this.part.centre).applyMatrix4(M); S.radius = this.part.radius;
     const d = S.center.distanceTo(v.eye), px = (S.radius * v.focal) / Math.max(0.05, d - S.radius);
+    const near = Math.max(0, d - S.radius), seen = px > 1.2 && v.frustum.intersectsSphere(S), casts = this.shad.length > 0 && near < v.shadowFar && px > 4;
+    if (!seen && !casts) return;
     let P = this.prev.get(key);
     const cur = scratch;
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) cur[r * 4 + c] = e[c * 4 + r];
     if (!P) this.prev.set(key, (P = { m: new Float32Array(cur), f: frame }));
-    const old = cut || P.f < frame - 1 ? cur : P.m;
+    let old = cut || P.f < frame - 1 ? cur : P.m;
+    if (before && !cut) { old = scratch2; const b = before.elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) old[r * 4 + c] = b[c * 4 + r]; }
     // the level whose modelling error (geo.py EPS) stays under about a pixel at the nearest point of the part
     const q = Math.max(0.25, d - S.radius * 0.8) / (v.focal * v.bias);
     let lod = q < ERR[0] ? 0 : q < ERR[1] ? 1 : q < ERR[2] ? 2 : 3;
-    const near = Math.max(0, d - S.radius);
-    if (v.frustum.intersectsSphere(S) && px > 1.2) {
+    if (seen) {
       while (lod < 3 && this.main[lod].n >= this.main[lod].cap) lod++;
       const s = this.main[Math.min(lod, this.main.length - 1)];
       if (s.n < s.cap) write(s, cur, old, seed, dirt);
     }
-    if (this.shad.length && near < v.shadowFar) {
+    if (casts) {
       const s = this.shad[Math.min(this.shad.length - 1, near < 2.2 ? 0 : near < 12 ? 1 : 2)];
       if (s.n < s.cap) write(s, cur, cur, seed, dirt);
     }
@@ -122,7 +124,7 @@ export class Batch {
 }
 /** Modelling error of levels 1 to 3 (m), geo.py EPS. */
 const ERR = [0.00115, 0.0043, 0.0152];
-const scratch = new Float32Array(12);
+const scratch = new Float32Array(12), scratch2 = new Float32Array(12);
 function write(s: Slot, cur: Float32Array, old: Float32Array, seed: number, dirt: number): void {
   const o = s.n++ * STRIDE;
   s.data.set(cur, o); s.data.set(old, o + 12);

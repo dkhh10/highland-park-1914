@@ -76,7 +76,7 @@ def truck(g):
     for i in range(n):
         w = 2 * W / n; y = -W + i * w; beam(g, (-L - .6 * math.sin(i * 2.3), y + .06, H - 1.6), (L + .6 * math.sin(i * 1.7), y + w - .08, H + .06 * math.sin(i * 5)), 'deck', r=.1, tone=.45, grime=.9)
         nails(g, [(x, y + w / 2, H) for x in (-31.5, -23, 0, 23, 31.5)])
-    for x in (-31, -23.6, 0, 23.6, 31): beam(g, (x - 1.4, -W + 3.2, H - 5.0), (x + 1.4, W - 3.2, H - 1.6), 'deck')
+    for x in (-31, -15, 0, 15, 31): beam(g, (x - 1.4, -W + 3.2, H - 5.0), (x + 1.4, W - 3.2, H - 1.6), 'deck')
     for x in (-23.6, 23.6): g.add(g.cyl(.6, 2 * W - 1.0, .06), M['steel'], T(x, -W + .5, 6.7) @ rot('x', -90))
     # push bar at the rear
     P = g.bend([(-31.5, -11.5, H - 3), (-34.5, -11.5, H + 2), (-38.5, -11.5, 37), (-38.5, 11.5, 37), (-34.5, 11.5, H + 2), (-31.5, 11.5, H - 3)], 2.6)
@@ -224,8 +224,8 @@ def rail(g, top):
         beam(g, (0, 2.0, zt - 1.2), (BAY - .1, 3.4, zt + 1.7), 'deck', tone=.3, grime=1.2)
         g.add(g.boxab((0, .95, zt - 1.15), (BAY, 2.0, zt - .85), .03), M['rail'], tone=.3, grime=1)
         for x in (12, 48, 84): g.add(g.bolt(.4, .2), M['steel'], T(x, 3.4, zt + .4) @ rot('x', -90), grime=1)
-        g.add(g.boxab((0, 1.2, zt - 12.4), (BAY, 1.5, zt - 11.6), .03), M['machine'], grime=1)              # guide of the return run
-    for x in (24, 72): g.add(g.boxab((x - 1, -3.6, zt - 12.7), (x + 1, 3.6, zt - 12.3), .05), M['machine'])
+        g.add(g.boxab((0, 1.2, zt - 16.8), (BAY, 1.5, zt - 16.2), .03), M['machine'], grime=1)              # guide of the return run
+    for x in (24, 72): g.add(g.boxab((x - 1, -3.6, zt - 17.0), (x + 1, 3.6, zt - 16.8), .05), M['machine'])
 
 
 def rail_lo(g): rail(g, 24.5)
@@ -236,12 +236,12 @@ def _links(g, n, pitch=4.0, z=0.0, roll=1.0):
     for i in range(n):
         x = i * pitch
         with g.push(T(x, 0, z)):
-            g.add(g.cyl(roll, 1.5, .06, n=(20, 11, 6, 4)[g.lod]), M['chain'], T(0, -.75, 0) @ rot('x', -90), tone=.7, grime=.7)
-            if g.lod < 2: g.add(g.cyl(.34, 3.0, .08), M['steel'], T(0, -1.5, 0) @ rot('x', -90), tone=.35, grime=.9)
+            g.add(g.cyl(roll, 1.5, .06, n=(20, 9, 6, 4)[g.lod]), M['chain'], T(0, -.75, 0) @ rot('x', -90), tone=.7, grime=.7)
+            if g.lod < 1: g.add(g.cyl(.34, 3.0, .08), M['steel'], T(0, -1.5, 0) @ rot('x', -90), tone=.35, grime=.9)
             o = .9 if i % 2 else 1.2
             for s in (1, -1):
-                pl = g.plate([(-.85, -.8, .7), (.4, -.62, .8), (pitch - .4, -.62, .8), (pitch + .85, -.8, .7), (pitch + .85, .8, .7), (pitch - .4, .62, .8), (.4, .62, .8), (-.85, .8, .7)], .24) if g.lod < 2 else g.box(pitch + 1.4, 1.5, .24, 0)
-                g.add(pl, M['chain'], T(0, s * o + (.12 if s > 0 else .12), 0) @ rot('x', 90) @ (T(0, 0, 0) if g.lod < 2 else T(pitch / 2, 0, .12)), tone=.35 + .2 * (i % 3), grime=.8)
+                pl = g.plate([(-.85, -.8, .7), (.4, -.62, .8), (pitch - .4, -.62, .8), (pitch + .85, -.8, .7), (pitch + .85, .8, .7), (pitch - .4, .62, .8), (.4, .62, .8), (-.85, .8, .7)], .24) if g.lod < 1 else g.box(pitch + 1.4, 1.5, .24, 0)
+                g.add(pl, M['chain'], T(0, s * o + (.12 if s > 0 else .12), 0) @ rot('x', 90) @ (T(0, 0, 0) if g.lod < 1 else T(pitch / 2, 0, .12)), tone=.35 + .2 * (i % 3), grime=.8)
 
 
 def chain(g):
@@ -271,9 +271,9 @@ def sprocket(g):
 
 def idler(g):
     """South end frame of a chain: two wide flat uprights, bearings on take-up screws; axle at the origin, floor at z = -FLOOR (R007)."""
-    F = 17.2
+    F = 12.42
     for s in sides(g):
-        g.add(g.sweep([(-2.0, -.5, .1), (2.0, -.5, .1), (2.0, .5, .1), (-2.0, .5, .1)], g.bend([(-7.5, 8.2, -F + .5), (-1.5, 7.6, -F + 1.0), (-.6, 6.4, -F + 7), (-.6, 6.2, 5.2)], 2.0), up=(1, 0, 0.001), roll=None), M['machine'], grime=.9)
+        g.add(g.sweep([(-2.0, -.5, .1), (2.0, -.5, .1), (2.0, .5, .1), (-2.0, .5, .1)], g.bend([(-7.5, 8.2, -F + .5), (-1.5, 7.6, -F + 1.0), (-.6, 6.4, -F + 5), (-.6, 6.2, 5.2)], 2.0), up=(1, 0, 0.001), roll=None), M['machine'], grime=.9)
         g.add(g.boxab((-6, 5.0, -3.4), (9, 7.4, -2.2), .15), M['machine']); g.add(g.boxab((-6, 5.0, 2.2), (9, 7.4, 3.4), .15), M['machine'])
         g.add(g.boxab((-2.5, 4.6, -2.2), (2.5, 7.8, 2.2), .4), M['iron'], tone=.4, grime=1)
         g.add(g.lathe([(0, 0), (1.9, 0, .1), (1.9, 1.0, .2), (1.2, 1.2, .1), (0, 1.2)]), M['iron'], T(0, 7.6, 0) @ rot('x', -90))
@@ -288,13 +288,13 @@ def idler(g):
 def drive(g):
     """North end drive of a chain (R015 to R017): countershaft with a spur pair beside the rail, belt casing of riveted sheet steel up to the soffit,
     dark to breast height, light above. Floor origin on the line axis at the head shaft; casing on the left (-X is upstream)."""
-    zs = 17.2
+    zs = 12.42
     for s in sides(g):
         g.add(g.boxab((-7, 6.0, 0), (7, 9.0, 1.2), .2), M['machine'], grime=1); g.add(g.sweep([(-4.5, -.9, .2), (4.5, -.9, .2), (4.5, .9, .2), (-4.5, .9, .2)], [(0, 7.5, 1.0), (0, 7.5, zs - 2)], scale=[1, .62], up=(0, 1, 0), fixed_up=True), M['machine'], grime=.9)
         g.add(g.boxab((-2.8, 5.6, zs - 2.3), (2.8, 9.4, zs + 2.4), .6), M['machine']); g.add(g.lathe([(0, 0), (.5, 0), (.5, .4, .05), (.8, .45, .08), (.8, 1.3, .2), (0, 1.4)]), M['brass'], T(0, 7.5, zs + 2.4))
-    g.add(g.cyl(1.2, 52, .06), M['steel'], T(0, -46, zs) @ rot('x', -90), grime=.8)
+    g.add(g.cyl(.62, 52, .06), M['steel'], T(0, -46, zs) @ rot('x', -90), grime=.8)
     # large gear behind a guard, pinion shaft and pulley inside the casing
-    with g.push(T(0, -30, zs), rot('x', 90)):
+    with g.push(T(0, -35.4, zs), rot('x', 90)):
         n = 54; k = (1, 1, 0, 0)[g.lod]
         o = [((11.2 if (i % 4) in (1, 2) else 10.2) * math.cos(2 * math.pi * i / (4 * n)), (11.2 if (i % 4) in (1, 2) else 10.2) * math.sin(2 * math.pi * i / (4 * n))) for i in range(4 * n)] if k else g.circle(10.8)
         g.add(g.plate(o, 2.4, holes=[(6.2 * math.cos(q), 6.2 * math.sin(q), 2.3) for q in np.radians(np.arange(0, 360, 60))], bev=.0), M['iron'], tone=.35, grime=1.2)
@@ -439,8 +439,8 @@ def sling(g):
 
 # ------------------------------------------------------------------ 1914: platforms, slides, racks
 def bridge(g):
-    """10-ft length of a crosswise platform over the lines, X 0..120 along the platform, 78 in wide, deck top at 92 in (estimate)."""
-    H = 92.0
+    """10-ft length of a crosswise platform over the lines, X 0..120 along the platform, 78 in wide, deck top at 83 in (estimate; two tanks on end below the soffit, R007)."""
+    H = 83.0
     for y in (-34, 0, 34): beam(g, (0, y - 1.5, H - 9.5), (120, y + 1.5, H - 1.6), tone=.5, grime=.5)
     for i in range(20): beam(g, (i * 6 + .05, -39 + .5 * math.sin(i * 3), H - 1.6), (i * 6 + 5.9, 39 + .5 * math.sin(i * 5), H), 'deck', tone=.5 + .1 * math.sin(i * 9), grime=.8)
     for s in sides(g):
@@ -452,20 +452,20 @@ def bridge(g):
 def bridge_post(g):
     """Post pair of a platform with braces; origin floor, platform centre line, y across it."""
     for s in sides(g):
-        beam(g, (-2.8, 31.2, 1.5), (2.8, 36.8, 82.5), 'whitepaint', tone=.3, grime=.8); beam(g, (-6, 28, 0), (6, 40, 1.5), 'deck')
-        plank(g, (0, 31.4, 58), (0, 12, 81), 3.6, 1.6, up=(1, 0, 0)); plank(g, (2.8, 34, 60), (24, 34, 81), 3.6, 1.6, up=(0, 1, 0)); plank(g, (-2.8, 34, 60), (-24, 34, 81), 3.6, 1.6, up=(0, 1, 0))
+        beam(g, (-2.8, 31.2, 1.5), (2.8, 36.8, 73.5), 'whitepaint', tone=.3, grime=.8); beam(g, (-6, 28, 0), (6, 40, 1.5), 'deck')
+        plank(g, (0, 31.4, 50), (0, 12, 72), 3.6, 1.6, up=(1, 0, 0)); plank(g, (2.8, 34, 50), (24, 34, 72), 3.6, 1.6, up=(0, 1, 0)); plank(g, (-2.8, 34, 50), (-24, 34, 72), 3.6, 1.6, up=(0, 1, 0))
 
 
 def slide(g):
     """Radiator slide from the platform down to the line (R012, leaf 168): inclined trough with side boards, table with a lip, legs.
-    Origin floor at the table's end; the slide rises towards -X (south): table top 40 in, upper end 92 in at x = -118."""
-    a, b = np.array([-30.0, 0, 39.0]), np.array([-118.0, 0, 92.0]); n = norm(np.array([b[2] - a[2], 0, a[0] - b[0]]))
+    Origin floor at the table's end; the slide rises towards -X (south): table top 40 in, upper end 83 in at x = -118."""
+    a, b = np.array([-30.0, 0, 39.0]), np.array([-118.0, 0, 83.0]); n = norm(np.array([b[2] - a[2], 0, a[0] - b[0]]))
     for y in (-7.6, 0, 7.6): plank(g, a + [0, y, 0], b + [0, y, 0], 7.4, 1.0, up=n, mat='deck', grime=.5)
     for y in (-12.2, 12.2): plank(g, a + [0, y, 0] + n * 3.4, b + [0, y, 0] + n * 3.4, 9.0, 1.2, up=(0, 1, 0))
     for y in (-4.6, 4.6): g.add(g.sweep([(-.9, 0), (.9, 0), (.9, .14), (-.9, .14)], [a + [0, y, 0] + n * .5, b + [0, y, 0] + n * .5], up=n), M['rail'], tone=.4)
     beam(g, (-31, -13, 38), (2, 13, 39.4), 'deck'); beam(g, (1, -13, 39.4), (2.4, 13, 44), tone=.6)
     for s in sides(g):
-        beam(g, (-31, 11.6, 39.4), (1, 13, 43)); beam(g, (-2.4, 10, 0), (.8, 13, 38)); beam(g, (-31, 10, 0), (-27.8, 13, 38)); plank(g, (-29, 12, 6), (-1, 12, 32), 3, .9, up=(0, 1, 0)); beam(g, (-76, 10.4, 0), (-72.8, 13.4, 64))
+        beam(g, (-31, 11.6, 39.4), (1, 13, 43)); beam(g, (-2.4, 10, 0), (.8, 13, 38)); beam(g, (-31, 10, 0), (-27.8, 13, 38)); plank(g, (-29, 12, 6), (-1, 12, 32), 3, .9, up=(0, 1, 0)); beam(g, (-76, 10.4, 0), (-72.8, 13.4, 60))
 
 
 def chute(g):
@@ -488,13 +488,15 @@ def wheel_rack(g):
         for y in (-17, 17): beam(g, (x - .6, y - .9, 0 if i % 4 == 0 else 14), (x + .6, y + .9, 27))
 
 
-def axle_rack(g):
-    """Rack for axles lying crosswise in three tiers; 40 in deep, posts at y = +-22, tiers at 8, 24, 40 in."""
-    for x in (-15, 15):
-        for y in (-22, 22): beam(g, (x - 1.5, y - 1.5, 0), (x + 1.5, y + 1.5, 52), tone=.4)
-    for z in (8, 24, 40):
-        for y in (-22, 22): beam(g, (-19, y - 3.4, z - 3.2), (19, y - 1.5, z)); g.add(g.boxab((-19, y - 3.4, z), (19, y - 1.5, z + .15), .02), M['rail'], tone=.2)
-    for x in (-15, 15): beam(g, (x - .8, -22, 0), (x + .8, 22, 3)); plank(g, (x + 1.8, -20, 8), (x + 1.8, 20, 48), 3, .9, up=(1, 0, 0))
+def saddle(g):
+    """Trestle that holds a bare frame above the rails until its axles are on; origin rail top, 7.6 in high (estimate)."""
+    beam(g, (-1.6, -17, 4.6), (1.6, 17, 7.6), tone=.5)
+    for s in sides(g): beam(g, (-1.4, 13.2, .1), (1.4, 16.8, 4.6)); beam(g, (-5, 12.8, 0), (5, 17.2, .9), tone=.3)
+
+
+def bearer(g):
+    """Floor timber under a stock, 60 x 4 x 3.5 in, lying across."""
+    beam(g, (-2, -30, 0), (2, 30, 3.5), tone=.4, grime=1)
 
 
 def side_rail(g):
@@ -526,4 +528,4 @@ def press(g):
 
 GROUPS = dict(horse=horse, axle_stand=axle_stand, truck=truck, truck_wheel=truck_wheel, truck_rack=truck_rack, crate=crate, can=can, cradle=cradle, barrel=barrel, bench=bench, bin_rack=bin_rack, rods=rods,
               rail_lo=rail_lo, rail_hi=rail_hi, chain=chain, dog=dog, sprocket=sprocket, idler=idler, drive=drive, starter=starter, friction=friction, friction_frame=friction_frame, hood=hood,
-              hoist_beam=hoist_beam, hoist=hoist, links=links, hook=hook, sling=sling, bridge=bridge, bridge_post=bridge_post, slide=slide, chute=chute, wheel_rack=wheel_rack, axle_rack=axle_rack, side_rail=side_rail, press=press)
+              hoist_beam=hoist_beam, hoist=hoist, links=links, hook=hook, sling=sling, bridge=bridge, bridge_post=bridge_post, slide=slide, chute=chute, wheel_rack=wheel_rack, saddle=saddle, bearer=bearer, side_rail=side_rail, press=press)
