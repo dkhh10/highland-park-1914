@@ -9943,3 +9943,24 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 1. Altitude transfer: Detroit's sun altitude at 10:00 on the date is matched against the table's noon row at its own latitude, and the value is read from the nearest column, as Bennett reads his table in his own worked example (S320 p.232). The table latitude 51.5 N is an estimate (the book names no place). The three alternatives stay selectable for sensitivity only (R108 moves up to +16 % under them, the others within 1.4 %).
 2. A date range is reduced by the geometric middle of its smallest and largest daily value, as in season54. Estimate.
 3. Not merged yet. Render phase after crowd-r40 and mach-shaftspin in the GPU queue.
+
+## D247: new lead, new approach: a showpiece viewer beside the old one (2026-12-22)
+
+**Mandate (Dennis, 2026-12-22).** Bring the plant to life; the moving chassis line is the showpiece. Alive, photoreal, correct, engaging. The photo test (check 4) no longer blocks the next slice but is still measured. Zero budget, smooth on the 24 GB Mac, nothing tuned to the test photos. All other rules of `CLAUDE.md` stand.
+
+**Diagnosis from the files, not from the scores.**
+- The Model T frame has 132 triangles, a wheel about 1,300, a John R column 70. The complete chassis has 10,440. The showpiece runs on blockout models.
+- The chassis room shows an empty, evenly grey hall without men (`renders/dev/fe/slice2/`), and State A has no place in the viewer (D127 ruling 6).
+- Daylight is baked, with only a small key-light box around the camera. Three r187 ships SSGI, SSR, TAAU, god rays and light-probe grids; the viewer uses GTAO of these.
+- Ten blind rounds inside plus or minus 0.2 (`docs/handoff.md` section 2).
+
+**Rulings.**
+1. **A new viewer, `world/stage/`,** on the unchanged simulation. The old viewer stays as it is, as reference and for checks 3 to 6, until the stage has passed it. Contract: `world/stage/contract.ts`; brief: `docs/showpiece/brief.md`. Branch `showpiece`; not merged to `main` until critics prefer it.
+2. **State A gets its place now,** superseding D127 ruling 6: ground floor of the John R building, as an estimate (dossier C5, about 0.55), rows at Y 120 to 720 ft. **C6:** chassis crosswise to the row, as an estimate: at 12-ft centres a lengthwise chassis leaves 1 to 2 ft between neighbours, too little for gangs and trucks. The viewer states both as estimates. Reason: waiting for a plan that may not exist withholds half of what the project is for, and the same hall in both years makes the change visible.
+3. **Men are rebuilt, not improved.** Simulated cloth baked to vertex animation replaces skinned shells. It has to beat the old men blind before a crowd is built from it.
+4. **Generative image-to-3D (TRELLIS.2 on Apple silicon) is not the base:** about 15 GB of disk and 24 GB of memory on a machine with 15 GB of disk free and other projects running, and its image encoder has its own gated licence.
+5. **Downloads:** Dennis's "only free tools and assets" is read as approval for free, redistributable assets (CC0 first, CC-BY with credit), replacing one-by-one approval. No accounts, no gated or non-commercial terms, no metered services.
+6. **Parked branches** crowd-r40, light-exposure58 and mach-shaftspin stay parked; the shaft rotation is taken over by the stage. Nothing more is spent on the old viewer's plates.
+7. **Critics** built nothing, compare blind with the previous version, and judge the running walkthrough. Two rounds without a clear win change the approach.
+
+**Housekeeping.** `renders/` was removed from the checkout of the three clean parked worktrees (sparse checkout; the files stay in git). `light-print48` with its uncommitted files was not touched.

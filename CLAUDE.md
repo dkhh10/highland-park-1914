@@ -48,7 +48,9 @@ Build it as **vertical slices**, never as a thin layer over everything:
 3. Slice 3: engine and transmission lines feeding slice 2.
 4. Slice 4: the rest of the machine shops and material flow.
 5. Slice 5: full plant exterior, connecting buildings, drive-off and shipping.
-Each slice must pass the checklist gates for its scope before the next one starts.
+Each slice must pass the checklist gates for its scope before the next one starts, except
+check 4: the photo test no longer blocks the next slice (Dennis, 2026-12-22). It is still
+measured and reported honestly.
 
 ## 3. What good looks like
 

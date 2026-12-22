@@ -1,0 +1,117 @@
+// Contract of the showpiece viewer (docs/showpiece/brief.md, D247). Owner: the lead. Builders
+// implement StageModule in their own folder and import only this file, three, and world/src
+// helpers; no module imports another module. Change requests go to the lead.
+//
+// World frame: metres, +Y up, as world/src/frame.ts plantToWorld() (x = X_ft * 0.3048,
+// z = -Y_ft * 0.3048). Heading: radians about +Y, 0 = facing world +Z, positive turns to +X.
+// Every moving thing comes from the simulation through StageFrame. Nothing here is a KPI target.
+
+import type * as THREE from "three/webgpu";
+
+export type Year = "1913" | "1914";
+export type StageTier = "high" | "medium" | "low";
+
+/** What a man is visibly doing. Modules choose clips from this; `op` allows a finer choice. */
+export type ManAction = "work" | "walk" | "push_truck" | "carry" | "wait" | "rest";
+/** Where the hands are, for the clip family. */
+export type WorkReach = "floor" | "low" | "waist" | "over_frame" | "overhead" | "pit";
+
+export interface ManPose {
+  /** Stable simulation worker id: appearance is a hash of it, the same in every run. */
+  id: string;
+  x: number; y: number; z: number;
+  heading: number;
+  action: ManAction;
+  reach: WorkReach;
+  /** Simulation operation id, null when none. */
+  op: string | null;
+  /** 0..1 through the current operation or walk; -1 if not applicable. */
+  progress: number;
+  /** Ground speed (m of world per second of simulated time), for foot-locked gait. */
+  speed: number;
+  /** World point the hands work at, if any. */
+  target: [number, number, number] | null;
+  /** Part in the hands or on the truck. */
+  carrying: string | null;
+}
+
+export interface CarPose {
+  id: number;
+  x: number; y: number; z: number;
+  heading: number;
+  /** Last build stage reached (scenario milestone id); null = first parts only. */
+  stage: string | null;
+  /** Metres rolled since the previous frame (wheel and chain phase); 0 when standing. */
+  rolled: number;
+}
+
+export interface TruckPose {
+  id: string;
+  x: number; y: number; z: number;
+  heading: number;
+  component: string;
+  /** Units still on the truck. */
+  load: number;
+  rolled: number;
+}
+
+/** Parts lying beside a stand (1913) or at a line-side stock (1914). */
+export interface PilePose { id: string; x: number; y: number; z: number; heading: number; part: string; count: number; capacity: number }
+
+export interface ChainState { transport: string; running: boolean; speed: number; odometer: number }
+
+/** A simulation event made spatial, for sound and small effects. */
+export interface StageEvent { t: number; type: string; op: string | null; part: string | null; x: number; y: number; z: number }
+
+export interface StageFrame {
+  year: Year;
+  /** Simulated time (ms) and simulated ms per wall ms. */
+  t: number; speed: number; paused: boolean;
+  /** Wall-clock seconds since the previous frame. */
+  dt: number;
+  men: readonly ManPose[];
+  cars: readonly CarPose[];
+  trucks: readonly TruckPose[];
+  piles: readonly PilePose[];
+  chains: readonly ChainState[];
+  /** Events since the last frame; dropped when speed > 20. */
+  events: readonly StageEvent[];
+  /** Cars finished since the visitor started watching this year. */
+  finished: number;
+}
+
+export interface StageSun {
+  /** Unit vector from the scene towards the sun, world frame. */
+  direction: THREE.Vector3;
+  /** Linear Rec.709 radiometric colour x intensity as used by the DirectionalLight. */
+  colour: THREE.Color; intensity: number;
+  /** Clock hour, for example 8.5. */
+  hour: number;
+}
+
+export interface StageContext {
+  renderer: THREE.WebGPURenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  tier: StageTier;
+  sun: StageSun;
+  /** Resolve a repo path under assets/ to a URL (works in dev and in the build). */
+  assetUrl(path: string): string;
+  /** Loads a .glb with Meshopt and KTX2 set up; cached. */
+  loadGlb(path: string): Promise<THREE.Group>;
+  /** Report a missing asset or an estimate shown on screen; listed in the dev panel. */
+  gap(message: string): void;
+}
+
+export interface WalkBlocker { minX: number; maxX: number; minZ: number; maxZ: number }
+
+export interface StageModule {
+  readonly id: "hall" | "men" | "cars" | "audio" | "trace";
+  init(ctx: StageContext): Promise<void>;
+  /** Switch instantly; the core hides the change behind its transition. */
+  setYear(year: Year): void;
+  update(frame: StageFrame): void;
+  /** Things the visitor cannot walk through (hall and cars). */
+  blockers?(): readonly WalkBlocker[];
+  dispose(): void;
+}
