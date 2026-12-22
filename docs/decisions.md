@@ -10020,3 +10020,18 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 6. **Paths of light:** the viewer shows "Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence that Ford used them here."
 
 **Holdout.** The historian saw output figures in passing on two leaves of S001, in a caption and in search results, and recorded none. The lead searched both files for such figures by pattern and found none.
+
+## D253: the viewer runs the chassis model of record; waiting men are shown as waiting (2026-12-22)
+
+**Finding.** In the new viewer about four fifths of the 1914 men wait. An independent diagnosis (sim engineer, read only, shares of time only) found that the choreography loses no work: the simulation says it. Working share under the viewer's settings: 18.4 % in 1914, 21.7 % in 1913.
+
+**Error found on the way.** D010 (d) and D013 F5 fixed, before any chassis run, that no fitted magneto value carries over to the chassis line: pace 1.0, spread 0.49, allowance 0.083. `sim/node/predict_chassis.ts` applies this set. `world/stage/core/simhost.ts` does not: it loads `worker_performance.json` with the CAL-08 fit (0.75, 0.5, 0). The visitor therefore sees another model than the one frozen by D108 and to be judged.
+
+**Ruling.**
+1. `simhost.ts` applies the D013 set to both chassis years. No file under `sim/` changes, no input changes; this restores a rule older than the finding. It was noticed because the picture looked wrong, and it moves the picture in the wanted direction (more work, some rest). That is said here so that nobody takes it for a tuned input: any other value would be one.
+2. Whether the old viewer (`ui/`) has the same error is to be checked. Not yet done.
+3. **Waiting stays visible.** Most men will still wait. Main causes: estimated operation times (low to low-medium confidence) and estimated car spacing; preparing parts, fetching stock and helping a neighbour are not modelled. S001 p.140 (as quoted in `docs/research/chassis.md`, page not rechecked) speaks for less waiting, so much of it is probably a gap of the model and not history.
+4. **What waiting men may do on screen:** stand ready, watch the coming car, walk back to meet it, lean, wipe hands. Holding the next part is allowed, marked `estimate`. Not allowed: preparing or sorting parts, helping, or anything that reads as work. Resting only where the simulation says so; the 30 % resting poses of idle 1913 gangs go.
+5. The engineer panel says "in this model, with estimated operation times" wherever it shows waiting.
+
+**For the version after the judgement (D108 ruling 2):** operation times, spacing, zone lengths, side-line work, explicit preparation and fetching. Not tried, and no effect on any output was looked at.
