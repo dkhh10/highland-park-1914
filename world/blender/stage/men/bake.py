@@ -106,6 +106,13 @@ def bake(m, clipname=None):
     TR = {}; under = next(g for g in GS if g.name == "shirt")
     for G in GS:
         X = close_loop(cl[G.name + "_X"].astype(np.float64)); X = iron(X, G, ["loop"]) if G.name == "apron" else X; X = hems(untangle(X, G), G) if G.name != "braces" else X
+        if G.name == "apron":   # smoothing shortens the tapes: bring their ends back onto the cloth they are sewn to
+            X = X.copy(); sk = np.unique(G.part[G.ids("skirt")]); tape = np.setdiff1d(np.arange(G.n), sk); E = {}
+            isk = np.zeros(G.n, bool); isk[sk] = True
+            for p_, q_, l_ in G.links:
+                if l_ < .0045 and not isk[p_] and isk[q_]: E.setdefault((G.X0[q_][0] > 0, G.X0[q_][1] > Ft.waist + .06), []).append((p_, q_))   # the four sewn ends only
+            for L_ in E.values():
+                a_, b_ = np.array(L_).T; dd = (X[:, b_] - X[:, a_]).mean(1); r_ = np.linalg.norm(G.X0[tape] - G.X0[a_].mean(0), axis=1); w_ = np.clip(1 - r_ / .16, 0, 1); X[:, tape] += dd[:, None] * (w_ * w_ * (3 - 2 * w_))[None, :, None]; print("  tape end gap closed: %.1f mm" % (np.linalg.norm(dd, axis=1).mean() * 1000))
         if G.name in ("trousers", "shirt"): X = lift(X, body_t, btr, .0032)
         if G.name in ("braces", "apron", "waistcoat"): X = lift(X, TR["shirt"], under.Fs, .0065 if G.name == "waistcoat" else .0035)
         if G.name == "waistcoat":   # left front lies over the right one
@@ -115,6 +122,7 @@ def bake(m, clipname=None):
         V = next(g for g in GS if g.name == "waistcoat"); dead = np.ones(under.n, bool); bd = np.unique(boundary(V.Fs))
         for t in range(0, T, 4):
             x = TR["shirt"][t]; d = np.linalg.norm(BVH(TR["waistcoat"][t], V.Fs).closest(x)[0] - x, axis=1); e = np.sqrt(((x[:, None] - TR["waistcoat"][t][bd][None]) ** 2).sum(2).min(1)); dead &= (d < .03) & (e > .035)
+        names = list(under.panels); off = ~np.isin(under.pid, [i for i, q in enumerate(names) if q.startswith(("front", "back"))]); dead[np.unique(under.part[np.flatnonzero(off)])] = False   # never a sleeve or the collar
         under.hide = dead; print("  shirt under waistcoat: %d of %d vertices hidden" % (dead.sum(), under.n))
     for G in GS:
         X = TR[G.name]; p = cloth_part(G, X, at); W = cloth_weights(G, G.X0, cV, btr, cW, 4 if G.name == "braces" else 10); p["W4"], p["wi"], p["ww"] = top4(W[p["part"]]); p["dyn"] = True; parts.append(p)

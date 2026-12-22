@@ -73,8 +73,8 @@ Produced by `world/blender/stage/men/bake.py`, `pack.ts`, `basis_test.py` and `t
 | Man, clip | Vertices (simulated cloth) | Triangles LOD 0 to 4 | File | gzip |
 |---|---|---|---|---|
 | A, work | 76,077 (13,537) | 91,131 / 44,597 / 8,297 / 2,017 / 434 | 2.82 MB | 2.05 MB |
-| B, walk | 87,527 (13,863) | 100,949 / 49,515 / 8,412 / 2,127 / 409 | 2.94 MB | 2.15 MB |
-| C, push | 130,870 (17,139) | 136,361 / 67,221 / 8,256 / 2,090 / 517 | 3.73 MB | 2.46 MB |
+| B, walk | 87,420 (13,857) | 100,799 / 49,443 / 8,386 / 2,116 / 454 | 3.00 MB | 2.20 MB |
+| C, push | 130,870 (17,139) | 136,361 / 67,221 / 8,257 / 2,090 / 517 | 3.73 MB | 2.46 MB |
 
 Maps: 2.95 MB for all three, of which 0.37 MB are fabric tiles that every outfit shares. This is over the
 paper budget twice: LOD 0 has 3 to 4.5 times the 30,000 triangles planned, mostly hair ribbons (32,000 to
@@ -84,9 +84,9 @@ paper budget twice: LOD 0 has 3 to 4.5 times the 30,000 triangles planned, mostl
 
 | K | A work | B walk | C push |
 |---|---|---|---|
-| 0 (bone skinning only) | 7.6 / 23 | 14.9 / 50 | 37.8 / 168 |
-| 16 | 1.6 / 5.2 | 1.3 / 4.1 | 2.2 / 8.0 |
-| 24 | 1.2 / 3.8 | 0.7 / 2.3 | 1.2 / 4.6 |
+| 0 (bone skinning only) | 7.6 / 23 | 14.4 / 48 | 37.8 / 168 |
+| 16 | 1.6 / 5.2 | 1.3 / 4.0 | 2.2 / 7.9 |
+| 24 | 1.2 / 3.8 | 0.7 / 2.2 | 1.2 / 4.5 |
 
 **One basis for several clips.** The paper assumed K = 24 for all clips of an outfit. That does not hold.
 Outfit A on walk, push and work needs K = 48 for 1.0 to 1.3 mm rms; K = 24 gives 2.4 to 2.7 mm.
@@ -95,7 +95,7 @@ on a quarter of the vertices and interpolate, which by itself costs 1.3 to 1.6 m
 
 **GPU, 150 men, 1440p, 4x MSAA, headless Chrome.** Timestamp queries were unusable: the
 cheapest setting measured slowest, because other jobs shared the machine. Frames sent back to back, best burst of
-six, two rounds (`--thru 40`), on the build before the last clothing fix:
+six, two rounds (`--thru 40`), measured on an earlier build, before the clothing fixes of the final one; not repeated since:
 
 | Setting | Round 1, ms | Round 2, ms |
 |---|---|---|
@@ -110,3 +110,8 @@ six, two rounds (`--thru 40`), on the build before the last clothing fix:
 The spread is larger than the effects, so no single factor can be named as dominant. Lowest crowd minus lowest
 empty frame is 3.2 ms against a budget of 3.5 ms, without the 270 men beyond 25 m. That is an indication, not a pass: it has
 to be repeated on an idle machine. CPU for poses and upload: 0.4 to 0.8 ms per frame.
+
+**What it means for the full crowd (estimate, from the numbers above).** Heads, boots, hands and hair must be shared
+files, not part of every outfit; hair at LOD 0 must fall to about a quarter of its ribbons. With K = 48 on a quarter of
+the vertices an outfit comes to roughly 1.4 MB, so 12 outfits, 16 heads and shared parts are nearer 30 MB than 25 MB.
+Ten outfits and 12 heads fit the budget. The runtime for shared parts and carrier vertices does not exist yet.

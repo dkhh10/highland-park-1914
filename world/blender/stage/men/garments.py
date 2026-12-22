@@ -56,7 +56,7 @@ def worn(G, F, amp=.022, scale=.05, seed=0, bags=()):
 def seg(L_, h): return max(2, int(round(L_ / h)))
 SHIRT = dict(rho=.17, ks=500., kb=45., kappa=4.0e-6)
 WOOL = dict(rho=.42, ks=900., kb=90., kappa=1.6e-5)
-VEST = dict(rho=.55, ks=1200., kb=160., kappa=5.0e-5)
+VEST = dict(rho=.55, ks=1800., kb=420., kappa=2.0e-4)   # cloth, canvas interlining and lining together (estimate)
 DUCK = dict(rho=.38, ks=1500., kb=260., kappa=1.1e-4)
 WEB = dict(rho=.45, ks=2500., kb=1500., kappa=8.0e-5)
 
