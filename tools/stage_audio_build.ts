@@ -30,6 +30,11 @@ function source(name: string): Sig {
   if (have) return have;
   const walk = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
   const f = walk(SRC).find((p) => p.includes(name) && /\.(wav|ogg|flac)$/i.test(p));
+  if (!f && process.argv.includes("--draft")) { // to try the engine before all recordings are there; never for the real sprite
+    const n = Float32Array.from({ length: 70 * RATE }, (_, i) => (rnd() - 0.5) * Math.exp(-((i % 24000) / 1500)));
+    files.set(name, n);
+    return n;
+  }
   if (!f) throw new Error(`no source ${name} under ${SRC}`);
   const x = read(f)[0];
   files.set(name, x);
@@ -56,7 +61,7 @@ const BLOWS: Partial<Record<ShotId, Cut[]>> = {
   clink: [{ src: "Misc_metal", to: 20, n: 6, len: 0.28, gap: 0.5, c: [3.5, 5.5], hp: 700, rate: 1.1 }, { src: "R27-39", n: 4, len: 0.2, gap: 0.24, c: [3.8, 5], hp: 700 }],
   wrench: [{ src: "Misc_metal", from: 20.5, n: 8, len: 0.17, gap: 0.6, c: [2, 3.6], hp: 350 }, { src: "R16-36", from: 7, n: 4, len: 0.16, gap: 0.3, c: [1.8, 3.2], hp: 350 }],
   brace: [{ src: "R18-01", from: 7, n: 9, len: 0.13, gap: 0.24, hp: 500, over: 0.3 }],
-  tighten: [{ src: "R08-55", n: 5, len: 0.26, gap: 0.24, hp: 180 }, { src: "R27-37", n: 4, len: 0.26, gap: 0.3, c: [1, 2.2], hp: 180 }],
+  tighten: [{ src: "R08-55", n: 5, c: [1, 2.8], len: 0.26, gap: 0.24, hp: 180 }, { src: "R27-37", n: 4, len: 0.26, gap: 0.3, c: [1, 2.2], hp: 180 }],
   tool: [{ src: "R27-39", n: 4, len: 0.36, gap: 0.3, c: [2.5, 4.2], hp: 250, rate: 0.9 }, { src: "R27-37", n: 3, len: 0.4, gap: 0.45, c: [1.9, 3], hp: 200 }],
   light: [{ src: "R27-37", n: 6, len: 0.28, gap: 0.28, c: [2, 3.4], hp: 300, rate: 1.15 }, { src: "R08-55", n: 2, len: 0.2, gap: 0.2, c: [2.5, 4], hp: 300, rate: 1.1 }],
   medium: [{ src: "Metal_hits_against", n: 5, len: 0.45, gap: 0.2, hp: 60, rate: 0.82, body: [96, 0.09, -5] }, { src: "R15-07", n: 3, len: 0.35, gap: 0.45, c: [0.8, 1.7], hp: 60, body: [88, 0.1, -6] }],
@@ -64,7 +69,7 @@ const BLOWS: Partial<Record<ShotId, Cut[]>> = {
   wheel: [{ src: "R15-08", n: 4, len: 0.3, gap: 0.4, c: [0.1, 0.9], hp: 45, lp: 1800, over: 0.2, body: [84, 0.1, 0] }],
   sheet: [{ src: "R15-07", n: 6, len: 0.5, gap: 0.45, c: [0.3, 1.0], hp: 70 }],
   bin: [{ src: "R15-08", from: 14, n: 2, len: 0.7, gap: 0.12, c: [1.5, 5], hp: 150, over: 0.3 }, { src: "R27-39", n: 4, len: 0.6, gap: 0.1, c: [3, 5], hp: 200, rate: 0.8 }],
-  squeak: [{ src: "R16-29", n: 4, len: 0.45, gap: 0.2, hp: 400, lp: 5000, over: 0.15 }],
+  squeak: [{ src: "R16-29", n: 6, c: [2, 4.5], len: 0.45, gap: 0.2, hp: 400, lp: 5000, over: 0.15 }],
   hoist: [{ src: "R26-19", n: 8, len: 0.5, gap: 0.08, c: [1.5, 7], hp: 300, rate: 0.85, over: 0.3 }],
   step: [{ src: "R10-50", n: 8, len: 0.24, gap: 0.3, hp: 70, lp: 6500, over: 0.2 }, { src: "R30-17", n: 6, len: 0.26, gap: 0.4, hp: 70, lp: 6500, over: 0.2 }],
   link: [{ src: "Hitting_chain", n: 5, len: 0.4, gap: 0.3, hp: 60, rate: 0.7, over: 0.3, body: [110, 0.07, -3] }],
@@ -147,7 +152,10 @@ function modal(f0: number, seconds: number, decay: number, bright: number): Sig 
 const mix = (...p: [Sig, number][]): Sig => { const y = new Float32Array(Math.max(...p.map(([s]) => s.length))); for (const [s, g] of p) { const k = 10 ** (g / 20); s.forEach((v, i) => { y[i] += v * k; }); } return y; };
 
 const shots = {} as Record<ShotId, Sig[]>;
-for (const [id, list] of Object.entries(BLOWS) as [ShotId, Cut[]][]) shots[id] = list.flatMap((c) => cut(id, c));
+for (const [id, list] of Object.entries(BLOWS) as [ShotId, Cut[]][]) shots[id] = list.flatMap((c) => {
+  try { return cut(id, c); } catch (e) { if (!LIST) throw e; console.warn(`  ! ${(e as Error).message}`); return []; }
+});
+if (LIST) process.exit(0); // only shows the choice, writes nothing
 const L = (x: Sig, d = SHOT_DB) => level(x, d, 10);
 // an axle set down: a forged bar rings short, its housing thuds; a frame: long channel steel, lower and longer
 shots.axle = [0, 1, 2, 3].map((i) => L(ends(mix([L(shots.heavy[i % shots.heavy.length]), 0], [L(modal(205 + 34 * i, 0.9, 0.22, 0.72)), -7]), 0.001, 0.3)));
@@ -222,9 +230,9 @@ const loops: Record<LoopId, Sig> = {
   truckA: even(filt(loop(source("R29-11"), 12, 7.1, 0.8), 45, 6500), 400, 0.8),
   truckB: even(filt(loop(source("R20-26"), 8, 6.3, 0.8), 45, 6500), 400, 0.8),
   truckC: even(filt(loop(source("R29-10"), 12, 7.7, 0.8), 45, 6500), 400, 0.8),
-  murmurA: murmur(["G29-46", 4], ["G29-47", 6], ["Group_of_men_murmur", 8], 9.7),
-  murmurB: murmur(["Group_of_men_murmur", 30], ["G29-46", 22], ["R08-01", 12], 8.9),
-  murmurC: murmur(["R08-01", 40], ["Group_of_men_murmur", 44], ["G29-46", 30], 8.3),
+  murmurA: murmur(["G29-46", 6], ["G29-47", 5], ["Group_of_men_murmur", 8], 9.7),
+  murmurB: murmur(["Group_of_men_murmur", 28], ["R05-07", 22], ["R08-01", 12], 8.9),
+  murmurC: murmur(["R08-01", 40], ["R05-07", 50], ["G29-46", 28], 8.3),
   street: even(filt(loop(source("R26-15"), 20, 14.5, 1.2), 60, 3500), 700, 0.6),
   water: water(3.1), hum: hum(5), shop: shop(11.3),
 };

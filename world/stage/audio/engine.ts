@@ -18,6 +18,11 @@ import { LOOP_LEVEL, SHOTS, type LoopId, type ShotId } from "./sounds";
 const AHEAD = 0.05;
 /** Level at the ear (dB) that plays at -12 dBFS in the loudest 10 ms, and how much of the real dynamic range is kept (estimates). */
 const REF = 97, RANGE = 0.86;
+/**
+ * The ear settles into a noise level within seconds: half of the difference to EVEN dB is taken back,
+ * slowly and by one law for both years, so a quieter year stays quieter but its small sounds come up.
+ */
+const EVEN = 82, SETTLE = 0.5, SETTLE_TIME = 2.6, SETTLE_MOST = 9;
 export interface Pose extends Ear { /** Unit vector of the look, horizontal part used. */ fx: number; fy: number; fz: number }
 export interface EngineStats { shots: Partial<Record<ShotId, number[]>>; hrtf: number; pan: number; field: number; drop: number; log?: { t: number; shot: string; x: number; z: number; level: number; place: string }[] }
 
@@ -90,6 +95,10 @@ export class Engine {
   private tick = 0;
   private quietUntil = 0;
   private reopen = 0;
+  /** Mean energy at the ear and when it was last brought up to date. */
+  private noise = 10 ** (EVEN / 10);
+  private noiseAt = -1;
+  private readonly ear: GainNode;
   private pose: Pose = { x: 0, y: 1.6, z: 0, fx: 0, fy: 0, fz: -1 };
 
   static async create(ctx: BaseAudioContext, bank: Bank, calm = false): Promise<Engine> {
@@ -103,7 +112,8 @@ export class Engine {
     this.world = new GainNode(ctx, { gain: 1 });
     const cut = new BiquadFilterNode(ctx, { type: "highpass", frequency: 32, Q: 0.6 });
     const master = new AudioWorkletNode(ctx, "hp-master", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: { ceiling: calm ? 0.5 : 0.82 } });
-    this.world.connect(cut).connect(master).connect(this.out).connect(ctx.destination);
+    this.ear = new GainNode(ctx, { gain: 1 });
+    this.world.connect(cut).connect(this.ear).connect(master).connect(this.out).connect(ctx.destination);
     const ir = hallImpulse(ctx.sampleRate), buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
     buf.copyToChannel(ir[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ir[1] as Float32Array<ArrayBuffer>, 1);
     const hall = this.hall = new ConvolverNode(ctx, { buffer: buf, disableNormalization: true });
@@ -173,13 +183,14 @@ export class Engine {
       this.reopen = 0;
     }
     if (now >= this.quietUntil) this.blows(s.sounds, now);
-    if (this.tick++ % 3 === 0) this.steady(s, now);
+    if (this.tick++ % 3 === 0) { this.steady(s, now); this.settle(now); }
   }
 
   private blows(list: Sound[], now: number): void {
     const grains: number[] = [], p = this.pose;
     // loudest first, so that a crowded frame gives the places to those who would be heard
     const heardNow = list.map((s) => { const r = Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z); return { s, r, g: gains(this.calm ? Math.min(s.level, 92) : s.level, r) }; }).sort((a, b) => b.g.ear - a.g.ear);
+    for (const { g } of heardNow) this.blowEnergy += 10 ** (g.ear / 10) * 0.06; // a blow counts for about 60 ms
     for (const { s, r, g } of heardNow) {
       const when = now + AHEAD + s.delay, e = this.bank.shots[s.shot] ? this.piece(s.shot) : null;
       if (!e) continue;
@@ -218,9 +229,23 @@ export class Engine {
     v.playing = { src, env, until: when + len };
   }
 
+  private blowEnergy = 0;
+  private steadyEnergy = 0;
+  private settle(now: number): void {
+    const dt = this.noiseAt < 0 ? 0 : now - this.noiseAt;
+    this.noiseAt = now;
+    const e = this.steadyEnergy + (dt > 0 ? this.blowEnergy / dt : 0);
+    this.blowEnergy = 0;
+    if (dt <= 0) this.noise = Math.max(this.steadyEnergy, 10 ** (EVEN / 10 - 1)); // enters already used to it
+    else this.noise += (e - this.noise) * (1 - Math.exp(-dt / SETTLE_TIME));
+    const back = Math.max(-SETTLE_MOST, Math.min(SETTLE_MOST, SETTLE * (EVEN - db(this.noise))));
+    this.ear.gain.setTargetAtTime(10 ** (back / 20), now, dt > 0 ? 0.25 : 0.001);
+  }
+
   // ------------------------------------------------------------------ steady sounds
 
   private steady(s: ScoreOut, now: number): void {
+    this.steadyEnergy = 0;
     const p = this.pose, by: Record<SteadyKind, Steady[]> = { truck: [], engine: [], murmur: [], water: [] };
     for (const q of s.steady) by[q.kind].push(q);
     const way = (q: Steady) => {
@@ -229,7 +254,9 @@ export class Engine {
       return { x: q.x, y: q.y, z: q.z, low: directCutoff(r), ...gains(q.level, r) };
     };
     for (const kind of ["engine", "truck", "murmur"] as const) {
-      const g = this.groups[kind], list = by[kind].map((q) => ({ q, w: way(q) })), rest = g.kept.assign(list.map(({ q, w }) => ({ key: q.key, level: w.ear }))), at = new Map(list.map((l) => [l.q.key, l]));
+      const g = this.groups[kind], list = by[kind].map((q) => ({ q, w: way(q) }));
+      for (const { w } of list) this.steadyEnergy += 10 ** (w.ear / 10);
+      const rest = g.kept.assign(list.map(({ q, w }) => ({ key: q.key, level: w.ear }))), at = new Map(list.map((l) => [l.q.key, l]));
       g.kept.at.forEach((key, i) => {
         const v = g.slots[i];
         if (v.key !== key) {
@@ -269,6 +296,7 @@ export class Engine {
   }
   private fixed(v: Loop, level: number, r: number, low: number, now: number, tau: number): void {
     const g = gains(level, r), n = 10 ** (9 / 20) * 0.5;
+    this.steadyEnergy += 10 ** (g.ear / 10);
     v.set(now, g.dry * n, g.wet * n, Math.min(low, directCutoff(r)), tau);
   }
 

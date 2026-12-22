@@ -42,6 +42,7 @@ export class StageAudio implements StageModule {
       this.setMuted(!this.muted);
     }, o);
     document.addEventListener("visibilitychange", () => this.settle(), o);
+    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, cost: [...this.cost], stats: this.engine?.stats }); // read-only, for tests
     ctx.gap("sound: loudness, room and tool noises are estimates (docs/showpiece/facts_audio.md)");
   }
 
@@ -98,8 +99,14 @@ export class StageAudio implements StageModule {
     cam.getWorldPosition(pos);
     cam.getWorldDirection(dir);
     const p: Pose = { x: pos.x, y: pos.y, z: pos.z, fx: dir.x, fy: dir.y, fz: dir.z };
-    e.listener(p);
-    e.frame(this.score.frame(f, p));
+    try {
+      e.listener(p);
+      e.frame(this.score.frame(f, p));
+    } catch (x) {
+      e.pause(true); // rather silence than a hall that hangs on its last loops
+      this.engine = null;
+      throw x;
+    }
     this.cost.push(performance.now() - t0);
     if (this.cost.length > 600) this.cost.shift();
   }

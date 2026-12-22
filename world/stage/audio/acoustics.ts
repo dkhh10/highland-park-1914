@@ -29,8 +29,8 @@ export const BANDS = [125, 250, 500, 1000, 2000, 4000, 8000] as const;
 const CONCRETE = [0.02, 0.02, 0.03, 0.03, 0.04, 0.05, 0.06], GLASS = [0.18, 0.06, 0.04, 0.03, 0.02, 0.02, 0.02], BRICK = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.06];
 /** Absorption area of one clothed man, m2 (estimate). */
 const MAN = [0.15, 0.25, 0.45, 0.6, 0.7, 0.7, 0.7];
-/** Wood, tyres, belts, stock in bins, cloth: equivalent area of the contents, m2 (estimate). */
-const CONTENTS = [90, 110, 130, 150, 160, 170, 180];
+/** Cars or chassis on the floor, tyres, upholstery, wood, stock in bins and racks, belts: equivalent area of the contents, m2 (estimate). */
+const CONTENTS = [260, 340, 430, 520, 560, 600, 620];
 /** Air absorption at 18 C and 50 % humidity, dB per metre (ISO 9613-1 order of magnitude; estimate). */
 export const AIR_DB = [0.0004, 0.0011, 0.0024, 0.0047, 0.0095, 0.026, 0.085] as const;
 

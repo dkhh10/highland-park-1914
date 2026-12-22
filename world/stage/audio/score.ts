@@ -243,7 +243,7 @@ export class Score {
       }
       // the same link step runs through the whole trough: heard from its nearest point
       const z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, ear.z));
-      if (Math.abs(z - LINES.idlerZ) > 4 && Math.abs(z - LINES.driveZ) > 4) say("linkdrop", x, y, z, -7, late + 0.02);
+      if (Math.abs(z - LINES.idlerZ) > 4 && Math.abs(z - LINES.driveZ) > 4) say("linkdrop", x, y, z, -4, late + 0.02);
     }
     if (this.year !== "1914" || bed || !f.chains.some((c) => c.running)) return;
     // axles creak on the rails as the chain takes the cars along

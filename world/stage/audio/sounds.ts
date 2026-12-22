@@ -5,7 +5,7 @@
 export type ShotId =
   | "hammer" | "tap" | "clink" | "wrench" | "brace" | "tighten" | "tool" | "light" | "medium" | "heavy"
   | "wheel" | "sheet" | "bin" | "axle" | "frame" | "press" | "hoist" | "step" | "link" | "linkdrop" | "slack"
-  | "knock" | "call" | "squeak" | "crank";
+  | "knock" | "call" | "squeak";
 export type LoopId = "idleA" | "idleB" | "idleC" | "drive" | "truckA" | "truckB" | "truckC" | "murmurA" | "murmurB" | "murmurC" | "street" | "water" | "hum" | "shop";
 
 export interface ShotSpec { level: number; /** Random spread of level (dB) and playback rate (share). */ spread: number; rate: number }
@@ -28,13 +28,12 @@ export const SHOTS: Record<ShotId, ShotSpec> = {
   press: { level: 97, spread: 1, rate: 0.02 },
   hoist: { level: 84, spread: 3, rate: 0.06 },
   step: { level: 69, spread: 4, rate: 0.1 },
-  link: { level: 85, spread: 1.2, rate: 0.03 },
-  linkdrop: { level: 78, spread: 1.2, rate: 0.04 },
+  link: { level: 91, spread: 1.2, rate: 0.03 },
+  linkdrop: { level: 84, spread: 1.2, rate: 0.04 },
   slack: { level: 96, spread: 1, rate: 0.03 },
-  knock: { level: 88, spread: 4, rate: 0.1 },
+  knock: { level: 84, spread: 4, rate: 0.1 },
   call: { level: 88, spread: 3, rate: 0.05 },
-  squeak: { level: 76, spread: 4, rate: 0.1 },
-  crank: { level: 84, spread: 2, rate: 0.05 },
+  squeak: { level: 73, spread: 4, rate: 0.1 },
 };
 /** Continuous sounds: level at 1 m (estimate). */
-export const LOOP_LEVEL = { idle: 79, drive: 86, truck: 84, murmur: 68, water: 70, hum: 76, street: 74, shop: 78 } as const;
+export const LOOP_LEVEL = { idle: 79, drive: 86, truck: 76, murmur: 62, water: 68, hum: 84, street: 74, shop: 76 } as const;
