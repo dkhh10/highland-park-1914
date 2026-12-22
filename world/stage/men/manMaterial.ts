@@ -56,12 +56,12 @@ export class ManMaterial extends THREE.MeshStandardNodeMaterial {
         for (let j = 0; j < 4; j++) { const c = "xyzw"[j], o = base.add(uint(aWi[c]).mul(3)).toVar(); for (let a = 0; a < 3; a++) r[a].addAssign(buf.element(o.add(a)).mul(aWw[c])); }
         return r;
       };
-      const M = rows(cur), P = rows(prv), h = vec4(p, 1), h0 = vec4(q, 1);
+      const M = rows(cur), P = rows(prv), h = vec4(p, 1), h0 = vec4(q, 1), at = cur.element(base.add(b.stride - 1)).xyz, at0 = prv.element(base.add(b.stride - 1)).xyz;
       const nw = vec3(M[0].xyz.dot(n), M[1].xyz.dot(n), M[2].xyz.dot(n)).normalize();
       vN.assign(nw); (normalLocal as N).assign(nw); vAo.assign(ao.clamp()); const id = int(aMat.x); vId.assign(float(id)); vA.assign(lookA.element(id)); vB.assign(lookB.element(id)); vT.assign(lookC.element(id).x);
       vUv.assign(vec4(aUv.mul(vec2(b.uvR[2], b.uvR[3])).add(vec2(b.uvR[0], b.uvR[1])), aUv2.mul(vec2(b.uv2R[2], b.uv2R[3])).add(vec2(b.uv2R[0], b.uv2R[1]))));
-      (positionPrevious as N).assign(vec3(P[0].dot(h0), P[1].dot(h0), P[2].dot(h0)));
-      return vec3(M[0].dot(h), M[1].dot(h), M[2].dot(h));
+      (positionPrevious as N).assign(vec3(P[0].dot(h0), P[1].dot(h0), P[2].dot(h0)).add(at0));
+      return vec3(M[0].dot(h), M[1].dot(h), M[2].dot(h)).add(at);
     })();
     void vTan;
     // ---- surface

@@ -2,7 +2,9 @@
 import * as THREE from "three/webgpu";
 import type { ManTextures } from "./manMaterial";
 const urls = import.meta.glob("../../../assets/stage/men/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-const url = (n: string) => { const k = Object.keys(urls).find((u) => u.endsWith("/" + n)); if (!k) throw new Error("missing " + n); return urls[k]; };
+let url = (n: string): string => { const k = Object.keys(urls).find((u) => u.endsWith("/" + n)); if (!k) throw new Error("missing " + n); return urls[k]; };
+/** The stage serves the maps itself (StageContext.assetUrl); the test scene takes them through vite. */
+export function mapsFrom(f: (name: string) => string): void { url = f; }
 const L = new THREE.TextureLoader();
 async function map(n: string, srgb: boolean, flip: boolean): Promise<THREE.Texture> { const t = await L.loadAsync(url(n)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = flip; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
 let fab: Promise<THREE.DataArrayTexture> | null = null;
