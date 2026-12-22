@@ -48,6 +48,9 @@ export default defineConfig({
   cacheDir: resolve(REPO, "build", "vite-stage"),
   plugins: [files()],
   server: { fs: { allow: [REPO, resolve(REPO, "..", "..", "..")] }, host: "127.0.0.1", port: 5191, hmr: process.env.STAGE_NO_HMR ? false : undefined },
+  // three as it is, never bundled apart: two copies of it break the node system
+  resolve: { dedupe: ["three"] },
+  optimizeDeps: { exclude: ["three"], noDiscovery: true, include: [] },
   worker: { format: "es" },
   build: { outDir: OUT, emptyOutDir: true, target: "es2022", chunkSizeWarningLimit: 3000 },
 });

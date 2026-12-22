@@ -30,7 +30,7 @@ type Api = {
   look(x: number, y: number, z: number, yaw: number, pitch: number, fov?: number): void;
   move(x: number, y: number, z: number, yaw: number, pitch: number): void;
   step(dt: number, speed?: number): Promise<void>; wait(): Promise<void>;
-  info(): Record<string, number>; passes(): Promise<Record<string, number>>;
+  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>;
 };
 declare const window: { __stage?: Api; __stageError?: string };
 
@@ -73,12 +73,12 @@ try {
       if (gpu) {
         const r = await page.evaluate(async (n) => {
           const s = window.__stage!, all: Record<string, number>[] = [];
-          for (let i = 0; i < n; i++) {
-            const w0 = performance.now();
-            await s.step(1000 / 60);
-            const cpu = performance.now() - w0;
+          await s.passes();
+          // frames back to back, or the GPU clocks down between them and every pass looks slow
+          for (let i = 0; i < n; i += 16) {
+            for (let k = 0; k < 16; k++) await s.step(1000 / 60);
             await s.wait();
-            all.push({ ...(await s.passes()), "cpu (js, one frame)": cpu });
+            all.push(...(await s.passes()).slice(2));
           }
           return { all, info: s.info(), backend: s.backend };
         }, gpu);

@@ -30,6 +30,8 @@ export interface ParamLike { params: { id: string; value: unknown }[] }
 const num = (id: string) => hash01(Number(id.slice(1)), 13, 7);
 
 export class ChoreoA {
+  /** Where the visitor stands; walking men go round him. */
+  guest: { x: number; z: number } | null = null;
   readonly agents = new Map<string, Agent>();
   readonly men: Agent[] = [];
   cars: CarPose[] = [];
@@ -497,7 +499,7 @@ export class ChoreoA {
       else a.step(g, t, dt, (p, q) => routeA(p, q, num(a.id) * 2 - 1));
     }
     this.buildCars(t);
-    if (!this.jump && dt > 0 && dt < 1) separate(this.men, this.boxes, dt);
+    if (!this.jump && dt > 0 && dt < 1) separate(this.men, this.boxes, dt, this.guest);
     this.men.forEach((a, i) => {
       if (this.jump && a.placed) for (const b of this.boxes) pushOut(a, [b], 0.2);
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0[i], a.z - z0[i]) / dt : 0);

@@ -135,7 +135,7 @@ export interface Box { x0: number; x1: number; z0: number; z1: number }
  * Moving men give way: pushed sideways out of other men (deterministic, in id order) and out of
  * boxes. Men at their place never move for others, so a work place stays exact.
  */
-export function separate(men: Agent[], boxes: Box[], dt: number, radius = 0.42): void {
+export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: number; z: number } | null = null, radius = 0.42): void {
   const cell = 1.0;
   const grid = new Map<number, Agent[]>();
   const key = (x: number, z: number) => Math.floor(x / cell) * 4096 + Math.floor(z / cell);
@@ -164,6 +164,15 @@ export function separate(men: Agent[], boxes: Box[], dt: number, radius = 0.42):
           pz += -s * hx * (radius - d);
         }
       }
+    if (guest) {
+      // the visitor counts as a man who keeps his place, with a little more room round him
+      const dx = m.x - guest.x, dz = m.z - guest.z, d = Math.hypot(dx, dz);
+      if (d < 0.75) {
+        const hx = Math.sin(m.heading), hz = Math.cos(m.heading), s = Math.sign(dx * hz - dz * hx) || 1;
+        px += s * hz * (0.75 - d);
+        pz += -s * hx * (0.75 - d);
+      }
+    }
     const L = Math.hypot(px, pz);
     if (L > 1e-6) {
       const k = Math.min(maxPush, L) / L;
