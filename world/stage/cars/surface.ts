@@ -2,9 +2,10 @@
 // the material number; two texture arrays carry the surface detail and the marks of handling.
 // Values: measured or handbook reflectances where a source is named in docs/showpiece/facts_cars.md, else estimate.
 import * as THREE from "three/webgpu";
+import { pooledPosition } from "../core/pool";
 import {
-  Fn, If, abs, attribute, cameraPosition, clamp, color, float, floor, int, ivec2, length, materialColor, max, mix, mat3, normalGeometry, normalLocal, normalMap, normalWorldGeometry, positionGeometry, positionLocal, positionPrevious,
-  positionWorld, smoothstep, texture, uniform, uniformArray, uv, varying, vec2, vec3, vec4, fract, sin, dot,
+  If, abs, attribute, cameraPosition, clamp, color, float, floor, int, ivec2, length, materialColor, max, mix, mat3, normalGeometry, normalMap, normalWorldGeometry, 
+  smoothstep, texture, uniform, uniformArray, uv, varying, vec2, vec3, vec4, fract,
 } from "three/tsl";
 void [If, abs, cameraPosition, color, floor, ivec2, length, materialColor, mat3, normalGeometry, clamp];
 
@@ -45,7 +46,8 @@ const SURF: Record<Mat, Surf> = {
 export interface SurfaceSet { near: THREE.MeshStandardNodeMaterial; far: THREE.MeshStandardNodeMaterial; shadow: THREE.MeshStandardNodeMaterial; blueWheels: { value: number }; dispose(): void }
 
 /** Rows of an instance: 3 x vec4 matrix now, 3 x vec4 a frame ago, 1 x vec4 (seed, dirt, wear, reserved). */
-export const STRIDE = 28;
+export const ROWS = ["iM0", "iM1", "iM2", "iP0", "iP1", "iP2", "iX"];
+export const STRIDE = ROWS.length * 4;
 
 export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | null): SurfaceSet {
   const P = MATS.map((k) => SURF[k]);
@@ -55,19 +57,12 @@ export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | nu
   const blueWheels = uniform(0);
 
   const row = (n: string) => attribute(n, "vec4") as unknown as ReturnType<typeof vec4>;
-  const place = (p: ReturnType<typeof vec3>, k: string) => { const q = vec4(p, 1); return vec3(dot(row(`${k}0`), q), dot(row(`${k}1`), q), dot(row(`${k}2`), q)); };
   /** Instance placement with its own previous matrix, so an instance may change its slot or its level between frames. */
-  const position = Fn(((_: unknown, builder: { needsPreviousData(): boolean }) => {
-    const p = positionGeometry.toVar() as unknown as ReturnType<typeof vec3>, n = normalLocal.toVar();
-    if (builder.needsPreviousData()) positionPrevious.assign(place(p, "iP"));
-    normalLocal.assign(vec3(dot(row("iM0").xyz, n), dot(row("iM1").xyz, n), dot(row("iM2").xyz, n)).normalize());
-    return place(p, "iM");
-  }) as never);
-  void positionLocal;
+  const position = () => pooledPosition(ROWS.slice(0, 3), ROWS.slice(3, 6)) as ReturnType<typeof vec3>;
 
   const make = (near: boolean): THREE.MeshStandardNodeMaterial => {
     const m = new THREE.MeshStandardNodeMaterial();
-    m.positionNode = (position as unknown as () => ReturnType<typeof vec3>)();
+    m.positionNode = position();
     const vc = attribute("color", "vec4") as unknown as ReturnType<typeof vec4>;
     const id = int(vc.w.mul(255).add(0.5));
     const isWheel = id.equal(int(MATS.indexOf("wheel"))).select(float(1), float(0));
@@ -111,7 +106,6 @@ export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | nu
   };
   const near = make(true), far = make(false);
   const shadow = new THREE.MeshStandardNodeMaterial();
-  shadow.positionNode = (position as unknown as () => ReturnType<typeof vec3>)();
-  void sin; void positionWorld;
+  shadow.positionNode = position();
   return { near, far, shadow, blueWheels: blueWheels as unknown as { value: number }, dispose() { near.dispose(); far.dispose(); shadow.dispose(); } };
 }

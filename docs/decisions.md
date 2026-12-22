@@ -9997,3 +9997,41 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 4. **Lamps unlit: stays** (`air_and_lamps.md`), morning hour.
 5. **Drill presses and emery stands in the west bay go:** no source puts machine tools in this room. A line shaft stays only where a photograph or plan supports it; benches with hand tools may stay as estimates.
 6. The dark west bay is a result of the bake. No fill light; exposure and eye adaptation belong to the core.
+
+## D251: the rebuilt men replace the old workers; first in the hall, then as a crowd (2026-12-22)
+
+**Evidence.** `docs/showpiece/critics/men_prototype.md`: two blind critics found the prototype (`stage-men` cf353ab0) clearly better than the old workers, at about 3 of 5 against about 1.5. Bare test scene, stills and frame sheets only.
+
+**Ruling.**
+1. The new men are built out to the crowd; the old workers are not carried over into the new viewer.
+2. The three existing men go into the real hall first, so that contact, light, smearing and cost show before variety is paid for.
+3. Grip, living faces, folds, construction of the clothes and visible work are fixed before the men are multiplied.
+4. **Open risks:** nearest level at 91,000 to 136,000 triangles against 30,000; GPU cost not established; download estimated at 30 MB for 12 outfits and 16 heads, hence about 10 and 12 for 25 MB.
+
+## D252: who the men are and what they wear in the showpiece (2026-12-22)
+
+**Evidence.** `docs/showpiece/facts_workforce.md` (S417-S428), conflicts W1 to W8. All proposals accepted.
+
+1. **Origins:** 12 heads after the company count of November 1914 (4 American-born, 3 Polish, 2 Russian Empire, 1 Romanian/Hungarian/South Slav, 1 Italian, 1 German/British/Canadian). `estimate`: the count covers the whole workforce, is seven months after State B, and was read in a reprint. Foreign-born 71 % (W4); "Russian" means from the Russian Empire (W3). No number of nationalities is shown (W7).
+2. **African American men:** none among the 12 heads (W8). No evidence for this floor at either date; the one documented hire (February 1914) was in the power house. This replaces, for the new viewer only, the 0.5 % of D203 ruling 5, which was derived from 1916. It says what we could find, not that nobody was there; the facts file says so and a better source reopens it.
+3. **Women:** none on this floor; no evidence found.
+4. **Clothes:** overalls about 25 % (W1: 11 and 6 % against a new reading of 20 to 38 %; one reader, 150 ppi halftones). Turn-down collars open and without tie are the norm. Moustaches 2 or 3 of 12 (W5), ties only on the foreman (W6). State A dress is `estimate`: no dated chassis-floor photograph with men exists for it in our set.
+5. **Badge:** design of the S001 engraving in both years (W2); 1913 and the place on the left breast are `estimate`.
+6. **Paths of light:** the viewer shows "Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence that Ford used them here."
+
+**Holdout.** The historian saw output figures in passing on two leaves of S001, in a caption and in search results, and recorded none. The lead searched both files for such figures by pattern and found none.
+
+## D253: the viewer runs the chassis model of record; waiting men are shown as waiting (2026-12-22)
+
+**Finding.** In the new viewer about four fifths of the 1914 men wait. An independent diagnosis (sim engineer, read only, shares of time only) found that the choreography loses no work: the simulation says it. Working share under the viewer's settings: 18.4 % in 1914, 21.7 % in 1913.
+
+**Error found on the way.** D010 (d) and D013 F5 fixed, before any chassis run, that no fitted magneto value carries over to the chassis line: pace 1.0, spread 0.49, allowance 0.083. `sim/node/predict_chassis.ts` applies this set. `world/stage/core/simhost.ts` does not: it loads `worker_performance.json` with the CAL-08 fit (0.75, 0.5, 0). The visitor therefore sees another model than the one frozen by D108 and to be judged.
+
+**Ruling.**
+1. `simhost.ts` applies the D013 set to both chassis years. No file under `sim/` changes, no input changes; this restores a rule older than the finding. It was noticed because the picture looked wrong, and it moves the picture in the wanted direction (more work, some rest). That is said here so that nobody takes it for a tuned input: any other value would be one.
+2. Whether the old viewer (`ui/`) has the same error is to be checked. Not yet done.
+3. **Waiting stays visible.** Most men will still wait. Main causes: estimated operation times (low to low-medium confidence) and estimated car spacing; preparing parts, fetching stock and helping a neighbour are not modelled. S001 p.140 (as quoted in `docs/research/chassis.md`, page not rechecked) speaks for less waiting, so much of it is probably a gap of the model and not history.
+4. **What waiting men may do on screen:** stand ready, watch the coming car, walk back to meet it, lean, wipe hands. Holding the next part is allowed, marked `estimate`. Not allowed: preparing or sorting parts, helping, or anything that reads as work. Resting only where the simulation says so; the 30 % resting poses of idle 1913 gangs go.
+5. The engineer panel says "in this model, with estimated operation times" wherever it shows waiting.
+
+**For the version after the judgement (D108 ruling 2):** operation times, spacing, zone lengths, side-line work, explicit preparation and fetching. Not tried, and no effect on any output was looked at.

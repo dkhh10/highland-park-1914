@@ -189,7 +189,7 @@ def bench(seed, q, L=3.66):
                     for d in (-1, 1): m.box((.032, .010, .009), np.array([x, y, H + .006]) + rr @ [s * .096, d * .013, 0], rr @ rot("z", s * d * 14), b=.002)
             else:  # ball-pein hammer
                 m.style(**WOOD).tube(np.array([x, y, H + .016]) + np.array([[0, 0, 0], [.12, 0, 0], [.27, 0, 0]]) @ rr.T, [.010, .008, .012], 7); m.style(**IRON).lathe([(0, -.05), (.014, -.05), (.016, -.03), (.010, -.01), (.012, .015), (.014, .025), (.009, .045), (0, .052)], 9, np.array([x, y, H + .018]) + rr @ [.27, 0, 0], rr @ rot("x", 90))
-        lumps_m = Mesh(); lumps(lumps_m, .12, .07, seed, dict(layer="cloth", tint=(.55, .5, .42), metal=0., grime=.7), 9); m.merge(lumps_m, (.55, L * .8, H))
+        rag_at(m, (.50, L * .8, H), seed, 0, .8)
     crate(m, .4, .6, .28, (.36, L * .33, .255), q=1, seed=seed + 4, fill="bracket"); crate(m, .36, .5, .22, (.36, L * .7, .255), q=1, seed=seed + 5, open_=False)
     return m
 
@@ -199,30 +199,47 @@ def oil_can(m, at, r=I3):
 
 
 # ---------------------------------------------------------------- clothes, pails, buckets, brooms
+_CLOTH = {}
+GARMENTS = ["jacket0", "jacket1", "waistcoat", "jacket0", "longcoat", "jacket1", "apron"]
+
+
+def sim(m, name, at, q, r=I3, layer="wool", tint=(.5, .5, .5), grime=.25, press=None):
+    """A piece from cloth.py (cloth simulation), its seams and folds in the mesh; press = (height, spread): trodden flat."""
+    if not _CLOTH: _CLOTH.update(np.load(os.path.join(ROOT, "build/hall/cloth.npz")))
+    flip = name == "jacket1"; name = "jacket0" if flip else name  # the second jacket of cloth.py came to rest askew; the first one serves mirrored
+    V, F = _CLOTH[f"{name}_v{q}"].astype(float), _CLOTH[f"{name}_f{q}"].astype(int); r = np.asarray(r, float)
+    if flip: V = V.copy(); V[:, 1] *= -1; V[:, 4] *= -1; F = F[:, ::-1]
+    if press:
+        h, b = press; V = V.copy(); top = V[:, 2].max(); k = h / top; V[:, :3] *= (b, b, k); N = V[:, 3:6] / (b, b, k); V[:, 3:6] = N / np.linalg.norm(N, axis=1, keepdims=True)
+    m.style(layer=layer, tint=tint, metal=0., grime=grime); return m.add(V[:, :3] @ r.T + np.asarray(at, float), V[:, 3:6] @ r.T, V[:, 6:8], F, cav=V[:, 8], wear=V[:, 9])
+
+
 def coat(m, y, z, seed, q):
-    """A jacket hung by its loop: drawn-in top, folds running down, two limp sleeves."""
-    rng = rngof(seed, 71); tint = CLOTHS[int(rng.integers(len(CLOTHS)))]; Lh = rng.uniform(.68, .98); W = rng.uniform(.30, .40); ph = rng.random(6) * 6.28
-    m.style(layer="cloth", tint=tuple((np.array(tint) * .55 + np.mean(tint) * .45) * rng.uniform(.8, 1.5)), metal=0., grime=.35)
-    def fn(u, v):
-        a = u * 2 * np.pi; w = W * (.16 + .84 * np.clip(v * 3.2, 0, 1) ** .7) * (1 + .13 * v) / 2; d = .045 + .075 * np.clip(v * 2, 0, 1)
-        f = 1 + (.10 * np.sin(5 * a + ph[0] + v * 2) + .08 * np.sin(8 * a + ph[1] - v) + .05 * np.sin(13 * a + ph[2])) * np.clip(v * 2.5, 0, 1)
-        sag = .03 * np.sin(2 * a + ph[3]) * v + .02 * np.sin(a + ph[4]) * v
-        return np.c_[.012 + d * (1 + np.cos(a) * f) * .8, y + w * np.sin(a) * f + .03 * np.sin(v * 3 + ph[5]) * v, z - v * Lh + sag]
-    m.patch(fn, 44 if q == 0 else 12, 16 if q == 0 else 4, 1.1, Lh, lm=False, uv=lambda u, v, P: np.c_[u * 1.1, v * Lh], cav=.8)
-    for s in (-1, 1):
-        n = 9 if q == 0 else 3; t = np.linspace(0, 1, n); l = Lh * rng.uniform(.66, .8)
-        m.tube(np.c_[.07 + .03 * np.sin(t * 3 + ph[1]) + .03 * t, y + s * (W * .40 + .05 * np.sin(t * 2.6)), z - .10 - t * l], np.interp(t, [0, .15, .6, 1], [.026, .050, .044, .042]) * (1 + .07 * np.sin(t * 17 + ph[2])), 10 if q == 0 else 5, cav=.8)
+    """One garment on its nail; mirrored by a turn of a few degrees, cloth and tone by chance."""
+    rng = rngof(seed, 71); name = GARMENTS[int(rng.integers(len(GARMENTS)))]; t = np.array(CLOTHS[int(rng.integers(len(CLOTHS)))]); t = (t * .7 + t.mean() * .3) * rng.uniform(1.3, 2.3)
+    if name == "apron": layer, t = "linen", np.array([.62, .56, .45]) * rng.uniform(.5, 1.)
+    else: layer = "wool"
+    return sim(m, name, (.004, y, z), q, rot("z", rng.normal(0, 7)), layer, tuple(t), .3)
 
 
 def hat(m, y, z, seed, q):
-    rng = rngof(seed, 91); k = int(rng.integers(3)); s = 20 if q == 0 else 8; r = R(("y", 62 + rng.normal(0, 6)), ("x", rng.normal(0, 10))); at = np.array([.05, y, z])
-    if k == 0:  # derby
-        m.style(layer="cloth", tint=(.13, .12, .115), metal=0., grime=.4).lathe([(.150, .012), (.152, .018), (.135, .006), (.100, .004), (.098, .035), (.094, .085), (.070, .122), (.035, .137), (0, .140)], s, at, r, crease=75)
-    elif k == 1:  # soft felt
-        m.style(layer="cloth", tint=(.27, .24, .20), metal=0., grime=.5).lathe([(.158, .004), (.156, .010), (.110, .012), (.096, .016), (.092, .06), (.080, .105), (.055, .112), (.020, .098), (0, .096)], s, at, r, crease=75)
-    else:  # cloth cap
-        m.style(layer="cloth", tint=(.42, .38, .33), metal=0., grime=.45).lathe([(.098, 0), (.100, .02), (.132, .036), (.128, .058), (.075, .074), (.012, .078), (.010, .084), (0, .085)], s, at, r, crease=75)
-        m.box((.075, .15, .006), at + r @ [.118, 0, .006], r @ rot("y", 12), b=.002)
+    """Cap, derby or soft felt on the shelf or a nail; an oval head, brim and crown each a little out of true."""
+    rng = rngof(seed, 91); k = int(rng.integers(4)); nu, nv = {0: (56, 26), 1: (22, 10), 2: (11, 5)}[q]; r = R(("y", 60 + rng.normal(0, 6)), ("x", rng.normal(0, 12))); at = np.array([.062, y, z]); ph = rng.random(4) * 6.28
+    if k < 2:  # cloth cap: eight pieces, soft crown drawn forward, stiff peak
+        prof = np.array([(.090, .000), (.092, .018), (.098, .030), (.124, .040), (.134, .052), (.124, .066), (.085, .074), (.035, .078), (0, .079)]); tint = np.array(CLOTHS[int(rng.integers(len(CLOTHS)))]) * 2.; lay = "wool"
+        def f(a, h, rad): sl = np.clip((h - .03) / .04, 0, 1); return np.c_[rad * 1.12 * np.cos(a) + .022 * sl, rad * .96 * np.sin(a), h - .020 * sl * np.cos(a) + .005 * sl * np.sin(3 * a + ph[0]) - .0022 * sl * np.abs(np.cos(4 * a)) ** 12]
+    elif k == 2:  # derby
+        prof = np.array([(.150, .016), (.153, .020), (.150, .022), (.128, .010), (.100, .006), (.094, .008), (.094, .040), (.090, .080), (.074, .112), (.045, .130), (0, .137)]); tint = np.array([.11, .10, .10]); lay = "wool"
+        def f(a, h, rad): br = np.clip((rad - .10) / .05, 0, 1); return np.c_[rad * 1.14 * np.cos(a), rad * .95 * np.sin(a), h + br * .022 * np.abs(np.sin(a)) ** 2 - br * .010 * np.cos(a) ** 2]
+    else:  # soft felt with a creased crown
+        prof = np.array([(.158, .006), (.160, .009), (.157, .011), (.120, .008), (.098, .008), (.092, .014), (.090, .050), (.084, .090), (.066, .112), (.036, .116), (0, .112)]); tint = np.array([.36, .30, .24]) * rng.uniform(.5, 1.1); lay = "wool"
+        def f(a, h, rad): br = np.clip((rad - .10) / .06, 0, 1); cr = np.clip((h - .07) / .045, 0, 1); return np.c_[rad * 1.12 * np.cos(a) - .012 * cr, rad * (.96 - .22 * cr * np.clip(np.cos(a), 0, 1)) * np.sin(a), h + br * (.012 * np.sin(a) ** 2 + .008 * np.sin(2 * a + ph[1])) - cr * .030 * np.exp(-(rad * np.sin(a) / .022) ** 2)]
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(prof, axis=0).T))]; s /= s[-1]
+    fn = lambda u, v: f(u * 2 * np.pi, np.interp(v, s, prof[:, 1]), np.interp(v, s, prof[:, 0])) @ r.T + at
+    m.style(layer=lay, tint=tuple(tint), metal=0., grime=.35); m.patch(fn, nu, nv, .8, .26, lm=False, uv=lambda u, v, P: np.c_[u * .7, v * .26], cav=.95)
+    if k == 2 and q < 2: m.style(layer="linen", tint=(.06, .055, .055), metal=0., grime=.2); m.patch(lambda u, v: f(u * 2 * np.pi, .010 + v * .022, np.full(len(u), .0955)) @ r.T + at, nu, 1, .6, .02, lm=False)
+    if k < 2 and q < 2: m.patch(lambda u, v: np.c_[(.088 + v * .062 * np.cos((u - .5) * 2.2)) * 1.12 * np.cos((u - .5) * 1.9) , (.088 + v * .03) * .98 * np.sin((u - .5) * 1.9), .004 - .020 * v ** 1.5 + .006 * np.cos((u - .5) * 3)] @ r.T + at, 14 if q == 0 else 5, 4 if q == 0 else 1, .16, .06, lm=False)
+    return m
 
 
 def coat_rail(seed, q, L=2.6):
@@ -299,103 +316,106 @@ def trestle(seed, q):
     return m
 
 
+def split_pin(m, x, y, rz): m.style(**BRIGHT); m.tube(np.array([[0, .001, 0], [.02, .0015, .001], [.036, .003, .001], [.040, 0, .001], [.036, -.003, .001], [.02, -.0015, .001], [0, -.001, 0]]) @ rz.T + [x, y, .0022], .0011, 4)
+def splinter(m, x, y, z, rz, rng): m.style(**{**WOOD, "tint": (1.05, .88, .66), "grime": .4}); m.box((rng.uniform(.010, .05), rng.uniform(.004, .012), .002), (x, y, z + .0018), rz @ rot("x", rng.normal(0, 5)), b=0)
+def threads(m, at, r, n, seed, tint=(.95, .9, .78), h=.05):
+    """Cotton waste: a nest of loose yarn."""
+    rng = rngof(seed, 301); m.style(layer="linen", tint=tint, metal=0., grime=.3)
+    for _ in range(n):
+        k = 9; t = np.linspace(0, 1, k); a = rng.random() * 6.28 + np.cumsum(rng.normal(0, .9, k)); st = r * .32; p = np.cumsum(np.c_[np.cos(a), np.sin(a)] * st, 0); p -= p.mean(0); p += rng.normal(0, r * .35, 2); d = np.hypot(*p.T) / r
+        m.tube(np.c_[p, np.maximum(h * (1 - np.clip(d, 0, 1) ** 2) * rng.uniform(.5, 1.1) + rng.normal(0, .004, k), .0015)] + np.asarray(at, float), .0014, 3, caps=False)
+    return m
+
+
 def litter(seed):
-    """About fifty dropped things on 1.6 m of floor: nuts, washers, split pins, chips, a rag, wire."""
+    """Dropped things on 1.8 m of floor: nuts, washers, split pins, chips, wire, a rag or some waste."""
     m = Mesh(); rng = rngof(seed, 123)
-    for i in range(46):
-        a, d = rng.random() * 6.28, rng.random() ** .6 * .9; x, y = d * math.cos(a), d * math.sin(a); k = rng.random(); rz = rot("z", rng.uniform(0, 360))
-        if k < .42: m.style(**[IRON, BRIGHT, RUST][int(rng.integers(3))]); bit(m, ["nut", "washer", "washer", "nut"][int(rng.integers(4))], (x, y, .0005), rz, rng.uniform(.8, 1.4))
-        elif k < .55: m.style(**[IRON, RUST][int(rng.integers(2))]); bit(m, "bolt", (x, y, .0085), rz @ rot("y", 90), rng.uniform(.8, 1.3))
-        elif k < .72: m.style(**BRIGHT); m.tube(np.array([[0, .001, 0], [.02, .0015, .001], [.036, .003, .001], [.040, 0, .001], [.036, -.003, .001], [.02, -.0015, .001], [0, -.001, 0]]) @ rz.T + [x, y, .0022], .0011, 4)
-        elif k < .90: m.style(**{**WOOD, "tint": (1.6, 1.35, 1.0), "grime": .2}); m.box((rng.uniform(.012, .05), rng.uniform(.006, .02), .002), (x, y, .0018), rz @ rot("x", rng.normal(0, 5)), b=0)
-        else: a2 = np.linspace(0, rng.uniform(3, 9), 14); m.style(**RUST); m.tube(np.c_[.02 * np.cos(a2) + a2 * .006, .02 * np.sin(a2), .002 + .002 * abs(np.sin(a2))] @ rz.T + [x, y, 0], .0009, 4)
-    if seed % 2: n = Mesh(); lumps(n, .10, .05, seed, dict(layer="cloth", tint=(.5, .46, .40), metal=0., grime=.8), 10); m.merge(n, (.35, -.2, 0))
-    if seed % 3 == 0: n = Mesh(); lumps(n, .30, .035, seed, dict(layer="floor_plain", tint=(1.9, 1.55, 1.05), metal=0., grime=0), 10, .5); m.merge(n, (-.3, .25, 0))
+    for i in range(64):
+        a, d = rng.random() * 6.28, rng.random() ** .6 * 1.0; x, y = d * math.cos(a), d * math.sin(a); k = rng.random(); rz = rot("z", rng.uniform(0, 360))
+        if k < .42: m.style(**[IRON, BRIGHT, IRON][int(rng.integers(3))]); bit(m, ["nut", "washer", "washer", "nut"][int(rng.integers(4))], (x, y, .0005), rz, rng.uniform(.8, 1.4))
+        elif k < .55: m.style(**IRON); bit(m, "bolt", (x, y, .0085), rz @ rot("y", 90), rng.uniform(.8, 1.3))
+        elif k < .72: split_pin(m, x, y, rz)
+        elif k < .90: splinter(m, x, y, 0, rz, rng)
+        else: a2 = np.linspace(0, rng.uniform(3, 9), 14); m.style(**IRON); m.tube(np.c_[.02 * np.cos(a2) + a2 * .006, .02 * np.sin(a2), .002 + .002 * abs(np.sin(a2))] @ rz.T + [x, y, 0], .0009, 4)
+    if seed % 3 == 0: threads(m, (.42, -.25, 0), .07, 14, seed, (.6, .55, .46), .02)
+    if seed % 3 == 1: rag_at(m, (.36, -.2, 0), seed, 1, .7)
     return m
 
 
-# ---------------------------------------------------------------- line shaft, machines
-SHAFT_Z = 10.35 * FT
+def rag_at(m, at, seed, q, s=1., tone=1.):
+    """A crumpled wiping rag from cloth.py, oily."""
+    rng = rngof(seed, 311); n = Mesh(); sim(n, f"rag{seed % 3}", (0, 0, 0), q, layer="linen", tint=tuple(np.array([[.50, .43, .33], [.30, .26, .21], [.42, .44, .46], [.44, .30, .26]][int(rng.integers(4))]) * tone), grime=.55, press=(rng.uniform(.055, .085), rng.uniform(1.25, 1.5)))
+    return m.merge(n, at, rot("z", rng.uniform(0, 360)), s)
 
 
-def hanger(q):
-    """Cast drop hanger with ring-oiled bearing and drip pan, from the soffit (z = 0) down to the shaft."""
-    m = Mesh(); d = 12 * FT - SHAFT_Z; b = .006 if q == 0 else 0; m.style(**TIMBER).box((.50, .14, .07), (0, 0, -.035), b=b); m.style(**CAST)
-    m.box((.40, .10, .022), (0, 0, -.081), b=b); y0 = -.09
-    for s in (-1, 1): m.tube([[s * .16, 0, y0], [s * .15, 0, y0 - .12], [s * .10, 0, -d + .04], [s * .065, 0, -d - .02]], [.026, .021, .019, .024], 8 if q == 0 else 5)
-    m.box((.17, .05, .03), (0, 0, -d - .058), b=b); m.lathe([(.032, -.085), (.046, -.085), (.052, -.06), (.052, .06), (.046, .085), (.032, .085)], 16 if q == 0 else 7, (0, 0, -d), rot("x", 90)); m.cyl(.013, .05, 8, (0, 0, -d + .05))
-    m.style(**{**RUST, "tint": (.3, .28, .26)}).lathe([(0, -.012), (.055, -.012), (.075, .012), (.070, .012), (.05, -.006), (0, -.006)], 14 if q == 0 else 6, (0, 0, -d - .10))
-    if q == 0:
-        for x in (-.17, .17): m.style(**IRON).cyl(.012, .012, 6, (x, .03, -.105)); m.cyl(.012, .012, 6, (x, -.03, -.105))
+def waste(seed, q):
+    m = Mesh(); lumps(m, .13, .06, seed, dict(layer="linen", tint=(.62, .58, .49), metal=0., grime=.4), 12 if q == 0 else 5)
+    return threads(m, (0, 0, .012), .17, 90, seed, h=.075) if q == 0 else m
+
+
+def spill(seed, q):
+    """A tin knocked over, its nuts or split pins across the floor."""
+    m = Mesh(); rng = rngof(seed, 331); r = rot("z", rng.uniform(-30, 30)); s = 20 if q == 0 else 8
+    m.style(**{**CAST, "tint": (1.3, 1.3, 1.25), "grime": .5}).lathe([(0, 0), (.05, 0), (.052, .004), (.052, .13), (.049, .131), (.048, .006), (0, .005)], s, (-.06, 0, .052), r @ rot("y", 90))
+    if q: return m
+    for i in range(110):
+        t = rng.random() ** 1.7; a = rng.normal(0, .42); d = .02 + t * .62; p = r @ np.array([d * math.cos(a), d * math.sin(a), 0]); rz = rot("z", rng.uniform(0, 360)); z = .0005 + max(0, .02 - d * .12) * rng.random()
+        if seed % 2: m.style(**[IRON, BRIGHT][i % 3 == 0]); bit(m, "nut", (p[0], p[1], z), rz @ rot("x", rng.choice([0, 0, 90])) if z < .002 else rz, 1.)
+        else: split_pin(m, p[0], p[1], rz)
     return m
 
 
-def shaft_bar(q):
-    """20 ft of 2 3/16-in turned shafting along y about the origin, one plate coupling."""
-    m = Mesh().style(**BRIGHT); m.cyl(.0278, 20 * FT + .004, 16 if q == 0 else 7, (0, 0, 0), rot("x", -90), b=0); m.style(**CAST)
-    m.lathe([(.028, -.09), (.05, -.09), (.054, -.03), (.115, -.028), (.120, -.022), (.120, .022), (.115, .028), (.054, .03), (.05, .09), (.028, .09)], 24 if q == 0 else 9, (0, 1.3, 0), rot("x", -90), crease=35)
-    if q == 0:
-        for k in range(6): a = k * 1.047; m.style(**IRON).cyl(.012, .062, 6, (.085 * math.cos(a), 1.269, .085 * math.sin(a)), rot("x", -90))
+def sweep(seed, q):
+    """Sweepings pushed together: dust, chips, pins, scraps of paper and waste."""
+    m = Mesh(); rng = rngof(seed, 341); lumps(m, .34, .05, seed, dict(layer="floor_plain", tint=(.62, .52, .40), metal=0., grime=0.), 20 if q == 0 else 6, .8)
+    if q: return m
+    for i in range(120):
+        a, d = rng.random() * 6.28, rng.random() ** .7 * .42; x, y = d * math.cos(a), d * math.sin(a); z = max(0, .046 * (1 - (d / .34) ** 1.6)); rz = rot("z", rng.uniform(0, 360)); k = rng.random()
+        if k < .6: splinter(m, x, y, z, rz @ rot("y", rng.normal(0, 14)), rng)
+        elif k < .75: split_pin(m, x, y, rz)
+        elif k < .9: m.style(**IRON); bit(m, "washer", (x, y, z), rz, 1.)
+        else: m.style(layer="linen", tint=(1.4, 1.25, .95), metal=0., grime=.3).box((rng.uniform(.03, .08), rng.uniform(.03, .06), .0006), (x, y, z + .006), rz @ R(("x", rng.normal(0, 18)), ("y", rng.normal(0, 18))), b=0)
+    return threads(m, (.12, .05, .03), .08, 12, seed, (.6, .55, .45), .03)
+
+
+def keg(m, at, q, seed, fill="bolt", h=.36, r=.13):
+    """Nail keg with the head out."""
+    s = 22 if q == 0 else 9; at = np.asarray(at, float); m.style(**{**TIMBER, "tint": (.62, .54, .43)})
+    m.lathe([(0, .01), (r * .88, .01), (r * .88, 0), (r, h * .3), (r * 1.03, h * .5), (r, h * .72), (r * .90, h), (r * .82, h), (r * .92, h * .6), (0, h * .58)], s, at, crease=60); m.style(**IRON)
+    for z in (.10, .24, .76, .90): rr = r * (1.035 - .55 * abs(z - .5) ** 2 * .9); m.lathe([(rr - .004, h * z - .012), (rr + .003, h * z - .012), (rr + .003, h * z + .012), (rr - .004, h * z + .012)], s, at)
+    n = Mesh(); heap(n, -r * .72, r * .72, -r * .72, r * .72, h * .62, .05, fill, seed, n=42 if q == 0 else 0); return m.merge(n, at)
+
+
+def tin(m, at, q, r=.05, h=.12, tint=(1.0, 1.0, .96), fill=None):
+    s = 20 if q == 0 else 8; m.style(**{**CAST, "tint": tint, "grime": .55}).lathe([(0, 0), (r, 0), (r + .002, .004), (r, .008), (r, h - .006), (r + .002, h - .003), (r, h), (r - .003, h - .004), (r - .003, h * .7), (0, h * .7)], s, at, crease=50)
+    if fill: m.style(layer="smooth", tint=fill, metal=0., grime=.1).lathe([(r - .004, h * .74), (0, h * .75)], s, at)
     return m
 
 
-def pulley(rad, face, q, arms=6):
-    """Split cast-iron pulley about the y axis, crowned rim, curved arms."""
-    m = Mesh().style(**CAST); s = 40 if q == 0 else 14; f = face / 2; t = .011
-    m.style(**{**BRIGHT, "tint": (.75, .72, .66), "grime": .6}).lathe([(rad - .003, -f), (rad, 0), (rad - .003, f)], s, (0, 0, 0), rot("x", -90), crease=70); m.style(**CAST)
-    m.lathe([(rad - .003, f), (rad - t, f), (rad - t - .004, 0), (rad - t, -f), (rad - .003, -f)], s, (0, 0, 0), rot("x", -90)); hub = max(.055, rad * .16)
-    m.lathe([(.028, -f * .8), (hub, -f * .8), (hub + .004, 0), (hub, f * .8), (.028, f * .8)], 18 if q == 0 else 7, (0, 0, 0), rot("x", -90))
-    for k in range(arms):
-        a = k * 2 * math.pi / arms; n = 6 if q == 0 else 2; t_ = np.linspace(hub * .9, rad - t, n); c = a + .25 * np.sin((t_ - hub) / (rad - hub) * math.pi) * (.6 if rad > .2 else .2)
-        m.tube(np.c_[t_ * np.cos(c), 0 * t_, t_ * np.sin(c)], np.linspace(.019, .013, n) * (rad / .3) ** .5, 7 if q == 0 else 4, caps=False)
-    if q == 0:
-        for sg in (-1, 1): m.box((.03, face * .7, .05), (sg * (rad - .03), 0, 0), b=.003); m.style(**IRON).cyl(.006, .06, 6, (sg * (rad - .045), 0, -.03)); m.style(**CAST)
+def foot(k, q):
+    """What collects at the foot of a column: at most 0.30 m deep, 0.6 m wide, back edge on the column."""
+    m = Mesh(); rng = rngof(k, 351)
+    if k == 0: keg(m, (.145, -.14, 0), q, 1); oil_can(m, np.array([.10, .14, 0.]), rot("z", 200)); rag_at(m, (.17, .24, 0), 1, q, .55)
+    elif k == 1: crate(m, .27, .40, .24, (.145, -.05, 0), open_=False, q=q, seed=11); tin(m, (.10, -.16, .262), q, fill=(.12, .09, .05)); rag_at(m, (.17, .02, .262), 2, q, .5); tin(m, (.08, .22, 0), q, .07, .17, (.7, .9, .75))
+    elif k == 2: crate(m, .28, .44, .17, (.15, 0, 0), q=q, seed=12, fill="bracket"); crate(m, .20, .28, .11, (.14, -.10, .19), rot("z", 12), q=q, seed=13, fill="nut"); m.style(**{**CAST, "tint": (.7, .7, .7)}); m.box((.012, .30, .045), (.24, .30, .03), R(("x", 8), ("z", 14)), b=.003)
+    elif k == 3: n = waste(5, q); m.merge(n, (.17, .06, 0), s=.8); tin(m, (.10, -.2, 0), q, .085, .20, (.5, .5, .5), (.05, .04, .03)); tin(m, (.2, -.12, 0), q, .04, .09)
+    elif k == 4: keg(m, (.14, -.17, 0), q, 5, "nut", .33, .125); keg(m, (.15, .13, 0), q, 6, "clip", .30, .12)
+    else:
+        for i in range(5): m.style(**(OLDWOOD if i % 2 else {**TIMBER, "tint": (.62, .55, .45), "grime": .7})).box((.022, .12, 1.1 + .25 * rng.random()), (.03 + i * .026, -.16 + .07 * i, .60), R(("y", -4 - i), ("x", rng.normal(0, 3))), b=.002 if q == 0 else 0, grain="z")
+        tin(m, (.2, .24, 0), q, .06, .15, (1.1, .5, .35))
     return m
 
 
-def belt(r1, z1, r2, z2, x2=0., w=.075, q=0, cross=False):
-    """Open leather belt between a pulley of radius r1 at height z1 and r2 at (x2, z2); uv.y runs along it."""
-    d = np.array([x2, z2 - z1]); L = np.hypot(*d); u = d / L; n = np.array([-u[1], u[0]]); s = (r1 - r2) / L; c = math.sqrt(1 - s * s); pts = []
-    A = lambda sg: sg * n * c + u * s
-    a0, a1 = A(1), A(-1); N = 14 if q == 0 else 5
-    def arc(cen, r, p, q_, way):
-        t0 = math.atan2(p[1], p[0]); t1 = math.atan2(q_[1], q_[0]);
-        while way * (t1 - t0) <= 0: t1 += way * 2 * math.pi
-        return [np.array(cen) + r * np.array([math.cos(t), math.sin(t)]) for t in np.linspace(t0, t1, N)]
-    pts += arc((0, z1), r1, a0, a1, 1 if (a0[1] * u[0] - a0[0] * u[1]) > 0 else -1)
-    k = 8 if q == 0 else 3
-    P, Q = pts[-1], np.array([x2, z2]) + r2 * a1; pts += [P + (Q - P) * t + n * -.035 * math.sin(math.pi * t) * (L / 2) for t in np.linspace(0, 1, k)[1:-1]]
-    b2 = arc((x2, z2), r2, a1, a0, 1 if (a1[0] * u[1] - a1[1] * u[0]) > 0 else -1); pts += b2
-    P, Q = pts[-1], np.array([0, z1]) + r1 * a0; pts += [P + (Q - P) * t + n * .012 * math.sin(math.pi * t) * (L / 2) for t in np.linspace(0, 1, k)[1:]]
-    p = np.array(pts); s_ = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9; nn = np.c_[t[:, 1], -t[:, 0]]
-    m = Mesh().style(layer="leather", tint=(1.5, 1.35, 1.15), metal=0., grime=.6); M = len(p)
-    cen = np.array([x2 / 2, (z1 + z2) / 2]); sg = np.sign(np.sum((p - cen) * nn)); nn = nn * sg
-    for o, f in ((.003, 1), (-.003, -1)):
-        q3 = p + nn * o; V = np.vstack([np.c_[q3[:, 0], np.full(M, -w / 2), q3[:, 1]], np.c_[q3[:, 0], np.full(M, w / 2), q3[:, 1]]]); NN = np.tile(np.c_[nn[:, 0], np.zeros(M), nn[:, 1]] * f, (2, 1)); i = np.arange(M - 1)
-        F = np.vstack([np.c_[i, i + 1, i + 1 + M], np.c_[i, i + 1 + M, i + M]])
-        if np.cross(V[1] - V[0], V[1 + M] - V[0]) @ NN[0] < 0: F = F[:, ::-1]
-        m.add(V, NN, np.r_[np.c_[np.zeros(M), s_], np.c_[np.full(M, w), s_]], F, wear=np.full(2 * M, .4))
+def sill_junk(k, q):
+    """Under the windows: boxes, tins and rolled things, 0.33 m deep, 1.6 m long."""
+    m = Mesh(); rng = rngof(k, 361); y = .05
+    while y < 1.45:
+        c = rng.random()
+        if c < .45: w = rng.uniform(.28, .46); crate(m, rng.uniform(.22, .30), w, rng.uniform(.12, .26), (.17, y + w / 2, 0), rot("z", rng.normal(0, 5)), open_=rng.random() < .75, q=q, seed=k * 7 + int(y * 50), fill=KINDS[int(rng.integers(8))]); y += w + rng.uniform(.02, .16)
+        elif c < .62: keg(m, (.15, y + .14, 0), q, k * 5 + int(y * 40), KINDS[int(rng.integers(4))]); y += .32
+        elif c < .85: r = rng.uniform(.04, .075); tin(m, (rng.uniform(.09, .2), y + r, 0), q, r, rng.uniform(.1, .22), tuple(rng.uniform(.5, 1.3, 3)), (.06, .05, .035)); y += 2 * r + rng.uniform(.01, .1)
+        else: rag_at(m, (.18, y + .14, 0), k + 1, q, .7); y += .34
     return m
-
-
-def drill_press(q):
-    """Belt-driven sensitive drill on a floor column (generic form of about 1910)."""
-    m = Mesh(); s = 20 if q == 0 else 8; b = .008 if q == 0 else 0; m.style(**CAST)
-    m.box((.62, .42, .06), (.31, 0, .03), b=b); m.cyl(.065, 1.62, s, (.12, 0, .05)); m.lathe([(.11, 0), (.11, .03), (.075, .09), (.066, .12)], s, (.12, 0, .06)); m.cyl(.085, .15, s, (.12, 0, .86)); m.box((.34, .07, .06), (.28, 0, .92), b=b)
-    m.style(**{**BRIGHT, "grime": .7}).cyl(.17, .035, s + 8, (.44, 0, .95)); m.style(**CAST); m.box((.38, .10, .13), (.28, 0, 1.55), b=b); m.cyl(.05, .30, s, (.44, 0, 1.34)); m.style(**BRIGHT).cyl(.018, .62, 12, (.44, 0, 1.12)); m.cyl(.026, .07, 10, (.44, 0, 1.08)); m.cyl(.006, .11, 8, (.44, 0, .985)); m.style(**CAST)
-    m.box((.10, .36, .10), (.06, 0, 1.70), b=b); m.merge(pulley(.10, .07, q, 4), (.44, 0, 1.70), rot("x", 90)); m.style(**CAST).cyl(.02, .42, 10, (.02, -.21, 1.70), rot("x", -90)); m.merge(pulley(.11, .08, q, 4), (.02, .17, 1.70)); m.style(**BRIGHT).tube([[.40, -.06, 1.42], [.46, -.2, 1.40], [.5, -.33, 1.34]], .008, 7); m.style(**IRON).lathe([(0, -.018), (.014, -.012), (.018, 0), (.014, .012), (0, .018)], 9, (.5, -.33, 1.34))
-    return m
-
-
-def grinder(q):
-    """Double-ended emery stand with tool rests and water pot."""
-    m = Mesh().style(**CAST); s = 26 if q == 0 else 9; b = .01 if q == 0 else 0; c = (.35, 0, 1.0)
-    m.lathe([(0, 0), (.24, 0), (.25, .03), (.20, .06), (.11, .16), (.095, .75), (.12, .86), (0, .86)], s, (.35, 0, 0), crease=45); m.box((.17, .34, .10), (.35, 0, .90), b=b)
-    for y in (-.12, .12): m.cyl(.055, .09, s, (.35, y - .045, 1.0), rot("x", -90))
-    m.style(**BRIGHT).cyl(.02, .70, 12, (.35, -.35, 1.0), rot("x", -90))
-    for sg in (-1, 1):
-        m.style(layer="floor_plain", tint=(.95, .9, .85), metal=0., grime=.35).cyl(.15 if sg > 0 else .135, .045, s + 8, (.35, sg * .29 - .0225, 1.0), rot("x", -90), b=.004); m.style(**CAST).cyl(.05, .062, 14, (.35, sg * .29 - .031, 1.0), rot("x", -90)); m.box((.10, .12, .014), (.53, sg * .29, .97), b=.003); m.box((.02, .03, .2), (.53, sg * .24, .88), b=.004)
-    m.merge(pulley(.08, .09, q, 4), (.35, 0, 1.0)); return m
 
 
 # ---------------------------------------------------------------- scanned props
@@ -407,10 +427,10 @@ _NPZ = {}
 
 def prop(m, name, at=(0, 0, 0), r=I3, q=0, s=1., tone=1.):
     if not _NPZ: _NPZ.update(np.load(os.path.join(ROOT, "build/hall/props.npz")))
-    V, F = _NPZ[f"{name}_v{q}"], _NPZ[f"{name}_f{q}"].astype(int); l, k = SLOT[name]; uv = np.clip(V[:, 6:8] % 1.0001, .004, .996) * .5 + [.5 * (k % 2), .5 * (k // 2)]; t = TONE.get(name, 1.) * tone; br = V[:, 8] > .5
+    V, F = _NPZ[f"{name}_v{q}"], _NPZ[f"{name}_f{q}"].astype(int); l, k = SLOT[name]; uv = np.clip(V[:, 6:8] % 1.0001, .004, .996) * .5 + [.5 * (k % 2), .5 * (k // 2)]; t = TONE.get(name, 1.) * tone; tt = (t * .60, t * .66, t * .70) if name in ("bucket", "barrel", "stool", "ladder", "table") else (t, t, t); br = V[:, 8] > .5
     r = np.asarray(r); P, N = (V[:, :3] * s) @ r.T + np.asarray(at, float), V[:, 3:6] @ r.T
     keep = ~br[F[:, 0]]
-    m.style(layer=f"props{l}", tint=(t, t, t), metal=METAL.get(name, 0.), grime=.25).add(P, N, uv, F[keep])
+    m.style(layer=f"props{l}", tint=tt, metal=METAL.get(name, 0.), grime=.25).add(P, N, uv, F[keep])
     if br.any(): m.style(layer="timber", tint=(1.5, 1.15, .6), metal=0., grime=.3).add(P, N, np.c_[P[:, 0] * .3, P[:, 2]], F[~keep])
     return m
 
@@ -442,7 +462,7 @@ def crib_panel(q, counter=False, L=10 * FT, Hh=2.25):
 
 def one_coat(seed, q, with_hat):
     """A coat on a nail in the column."""
-    m = Mesh().style(**IRON).cyl(.004, .07, 6, (-.01, 0, 1.70), rot("y", 82), b=0); coat(m, 0, 1.71, seed, q)
+    m = Mesh().style(**IRON).cyl(.004, .075, 6, (-.01, 0, 1.70), rot("y", 78), b=0); coat(m, 0, 1.712, seed, q)
     if with_hat: hat(m, 0, 1.76, seed + 5, q)
     return m
 
@@ -468,16 +488,6 @@ def notice_board(q):
     return m
 
 
-def motor(q):
-    """Belted group motor on a wall bracket: frame, end bells, feet."""
-    m = Mesh().style(**CAST); s = 26 if q == 0 else 9; r = rot("x", -90)
-    m.lathe([(0, 0), (.10, 0), (.21, .05), (.27, .09), (.27, .14), (.29, .15), (.29, .45), (.27, .46), (.27, .51), (.21, .55), (.10, .60), (0, .60)], s, (.5, -.3, 0), r, crease=35)
-    for y in (-.15, .15): m.box((.50, .08, .05), (.5, y, -.30), b=.006 if q == 0 else 0)
-    m.style(**BRIGHT).cyl(.022, .30, 10, (.5, .28, 0), r); m.merge(pulley(.10, .13, q, 4), (.5, .46, 0)); m.style(**TIMBER)
-    for y in (-.32, .55): m.box((1.0, .12, .10), (.45, y, -.38), b=.005 if q == 0 else 0, grain="x"); m.box((.95, .09, .09), (.42, y, -.78), rot("y", -38), b=.005 if q == 0 else 0, grain="x")
-    m.box((.7, 1.1, .05), (.5, .1, -.335), b=.004 if q == 0 else 0, grain="y"); return m
-
-
 def decal():
     m = Mesh(); m.style(layer="smooth", tint=(1, 1, 1)).add([[-.5, 0, -.5], [.5, 0, -.5], [.5, 0, .5], [-.5, 0, .5]], [[0, -1, 0]] * 4, [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1, 2], [0, 2, 3]]); return m
 
@@ -486,10 +496,8 @@ def build(part, D):
     for i in range(2): part(f"bench_vice{i}", "object", [bench_vice(i + 3, 0), bench_vice(i + 3, 1)], [12, 90], albedo=[.13, .11, .08])
     for i in range(2): part(f"barrels{i}", "object", [barrels(i + 1, 0), barrels(i + 1, 1)], [12, 80], albedo=[.12, .10, .08])
     part("crib_panel", "object", [crib_panel(0), crib_panel(1)], [14, 90], albedo=[.12, .10, .08]); part("crib_counter", "object", [crib_panel(0, True), crib_panel(1, True)], [14, 90], albedo=[.12, .10, .08])
-    for i in range(4): part(f"coat{i}", "object", [one_coat(i + 21, 0, i % 2 == 0), one_coat(i + 21, 1, i % 2 == 0)], [12, 50], nobake=True)
+    for i in range(6): part(f"coat{i}", "object", [one_coat(i + 21, k, i % 2 == 0) for k in (0, 1, 2)], [4.5, 13, 50], nobake=True)
     part("shaft_door", "object", [shaft_door(0), shaft_door(1)], [16, 120], albedo=[.10, .09, .08]); part("notice_board", "object", [notice_board(0), notice_board(1)], [12, 50], nobake=True)
-    part("motor", "object", [motor(0), motor(1)], [14, 60], nobake=True)
-    part("belt_motor", "object", [belt(.215, SHAFT_Z, .10, 2.55, .0, q=0), belt(.215, SHAFT_Z, .10, 2.55, .0, q=1)], [14, 60], nobake=True, run=1)
     for n in ("barrel", "bucket", "stool", "ladder", "broom", "spade", "table", "jug", "lantern", "hammer", "wrench"):
         a, b = prop(Mesh(), n, q=0), prop(Mesh(), n, q=1); part(n, "object", [a, b], [9 if n not in ("barrel", "table") else 13, 45], nobake=n not in ("barrel", "table"), albedo=[.12, .10, .08])
     part("decal", "decal", [decal()], [45], shadow=False, nobake=True)
@@ -501,21 +509,23 @@ def build(part, D):
     part("rack_rods", "object", [rack_rods(1, 0), rack_rods(1, 1)], [12, 80], **A(wood))
     for i in range(2): part(f"shelf{i}", "object", [shelf(i + 1, 0), shelf(i + 1, 1)], [11, 80], **A(wood))
     for i in range(2): part(f"bench{i}", "object", [bench(i + 1, 0), bench(i + 1, 1)], [12, 90], **A(wood))
-    for i in range(3): part(f"coats{i}", "object", [coat_rail(i + 1, 0), coat_rail(i + 1, 1)], [14, 60], **A(dark))
+    for i in range(3): part(f"coats{i}", "object", [coat_rail(i + 1, 0), coat_rail(i + 1, 1), coat_rail(i + 1, 2)], [4, 12, 60], **A(dark))
     part("buckets", "object", [buckets(1, 0), buckets(1, 1)], [12, 50], **A((.12, .05, .04)))
     part("bucket_fire", "object", [buckets(2, 0, 1), buckets(2, 1, 1)], [12, 50], nobake=True)
     part("scrap_bin", "object", [scrap_bin(1, 0), scrap_bin(1, 1)], [9, 50], **A(dark))
     part("switchboard", "object", [switchboard(1, 0), switchboard(1, 1)], [10, 45], **A(dark))
     part("trestle", "object", [trestle(1, 0), trestle(1, 1)], [12, 70], **A(wood))
-    for i in range(4): part(f"litter{i}", "object", [litter(i + 1)], [9], shadow=False, nobake=True)
-    for n, r, h, st, res in (("rags", .30, .16, dict(layer="cloth", tint=(.62, .57, .48), metal=0., grime=.6), 16), ("waste", .34, .30, dict(layer="cloth", tint=(1.5, 1.4, 1.2), metal=0., grime=.35), 18), ("sawdust", .55, .20, dict(layer="floor_plain", tint=(1.9, 1.5, 1.0), metal=0., grime=0.), 16)):
-        part(n, "object", [lumps(Mesh(), r, h, 3, st, res), lumps(Mesh(), r, h, 3, st, 5)], [10, 40], **A((.25, .2, .14)))
+    for i in range(6): part(f"litter{i}", "object", [litter(i + 1)], [8], shadow=False, nobake=True)
+    part("sawdust", "object", [lumps(Mesh(), .55, .16, 3, dict(layer="floor_plain", tint=(1.5, 1.2, .82), metal=0., grime=0.), r) for r in (22, 6)], [10, 40], nobake=True)
+    for i in range(3): part(f"rag{i}", "object", [rag_at(Mesh(), (0, 0, 0), i * 4 + i, q) for q in (0, 1)], [4, 26], nobake=True)
+    for i in range(2): part(f"waste{i}", "object", [waste(i + 1, 0), waste(i + 1, 1)], [6, 26], nobake=True)
+    for i in range(2): part(f"spill{i}", "object", [spill(i + 1, 0), spill(i + 1, 1)], [9, 22], shadow=False, nobake=True)
+    m0, m1 = Mesh(), Mesh()
+    for m, q in ((m0, 0), (m1, 1)): crate(m, .16, .26, .09, (0, 0, 0), q=q, seed=31, fill="nut"); tin(m, (.02, .21, 0), q, .035, .08)
+    part("tin_box", "object", [m0, m1], [6, 28], nobake=True)
+    for i in range(2): part(f"sweep{i}", "object", [sweep(i + 1, 0), sweep(i + 1, 1)], [8, 30], shadow=False, nobake=True)
+    for i in range(6): part(f"foot{i}", "object", [foot(i, 0), foot(i, 1)], [8, 45], nobake=True)
+    for i in range(4): part(f"sill_junk{i}", "object", [sill_junk(i + 1, 0), sill_junk(i + 1, 1)], [8, 45], nobake=True)
+    m = Mesh(); m.style(layer="smooth", tint=(1, 1, 1)).add([[-.5, -.31, .003], [.5, -.31, .003], [.5, .31, .003], [-.5, .31, .003]], [[0, 0, 1]] * 4, [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1, 2], [0, 2, 3]]); part("decal_floor", "decal", [m], [30], shadow=False, nobake=True)
     m = Mesh(); oil_can(m, np.zeros(3)); part("oil_can", "object", [m], [14], nobake=True)
     m = Mesh(); pail(m, (0, 0, 0), 4, 0); part("pail", "object", [m], [16], nobake=True)
-    part("hanger", "object", [hanger(0), hanger(1)], [14, 70], nobake=True)
-    part("shaft_bar", "object", [shaft_bar(0), shaft_bar(1)], [16, 110], nobake=True, spin=1)
-    for n, r, f in (("pulley_l", .355, .13), ("pulley_m", .215, .11), ("pulley_s", .13, .10)): part(n, "object", [pulley(r, f, 0), pulley(r, f, 1)], [16, 80], nobake=True, spin=1)
-    part("drill", "object", [drill_press(0), drill_press(1)], [12, 60], **A(dark)); part("grinder", "object", [grinder(0), grinder(1)], [12, 60], **A(dark))
-    z = SHAFT_Z
-    part("belt_drill", "object", [belt(.215, z, .11, 1.70, .75, q=0), belt(.215, z, .11, 1.70, .75, q=1)], [14, 60], nobake=True, run=1)
-    part("belt_grind", "object", [belt(.355, z, .08, 1.0, .45, q=0), belt(.355, z, .08, 1.0, .45, q=1)], [14, 60], nobake=True, run=1)

@@ -3,7 +3,7 @@
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
 import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
-import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
+import { SLIDE_FOOT, A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { IN, ease } from "./car";
@@ -186,7 +186,7 @@ export class Plant {
       out.push(["hood", at(x, 0, z(st - 0.35), NORTH)]);
     });
     // platforms over the lines for tanks (op 8), dashes (op 18) and radiators (op 38)
-    const x0 = B.lineX[2] - 2.7, slideFoot = 118 * IN + 39 * IN;
+    const x0 = B.lineX[2] - 2.7, slideFoot = SLIDE_FOOT;
     for (const s of [ZONES[8].mid, ZONES[18].mid, ZONES[38].mid - slideFoot]) {
       for (let k = 0; k < 4; k++) out.push(["bridge", at(x0 + k * 120 * IN, 0, z(s), EAST)]);
       for (const x of [x0 + 0.3, B.lineX[2] - 1.42, (B.lineX[1] + COLUMN_X[0]) / 2 - 0.35, (B.lineX[0] + B.lineX[1]) / 2 + 0.62, B.lineX[0] + 1.32]) out.push(["bridge_post", at(x, 0, z(s), EAST)]);

@@ -6,7 +6,7 @@ import type { CarPose, PilePose, TruckPose } from "../contract";
 import type { FloorView, Layout, SimEvent, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
 import { Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
-import { GANG_PLACES, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
+import { CARRY, CREW, GANG_PLACES, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
@@ -183,9 +183,13 @@ export class ChoreoA {
     const n = table.length, ph = g.state === "walking" ? 0 : Math.min(n - 1, Math.floor(prog * n));
     const p = PLACES[table[ph][i % table[ph].length]];
     let carrying: string | null = null;
-    if (step === 4 && g.state === "working" && ph > 0 && op && i < 2) {
+    if (op && g.state === "working") {
+      const goal = this.bring(g, i, t, stand, step, op, prog);
+      if (goal) return goal;
+    }
+    if (step === 4 && g.state === "working" && ph > 0 && op && i === 0) {
       const into = t - (op.startT + (ph / n) * (op.endT - op.startT));
-      const part = i === 0 ? "small_parts" : "dash";
+      const part = "small_parts";
       if (into < 6500) {
         const k = KIT_AT[part], [x, z] = local(s.x, s.z, h, k[0], k[1] - Math.sign(k[1]) * 0.5);
         const [kx, kz] = local(s.x, s.z, h, k[0], k[1]);
@@ -199,6 +203,36 @@ export class ChoreoA {
       action: g.state === "resting" ? "rest" : g.state === "working" ? "work" : "wait", reach: p.reach, op: op?.id ?? null, progress: op ? prog : -1,
       target: [tx, p.at[2], tz], carrying, by: g.state === "walking" && g.endT ? g.endT : undefined,
     };
+  }
+
+  /** When the parts of a step go on (ms before that: CARRY); short operations leave less time to fetch them. */
+  private timing(id: string, op: { startT: number; endT: number }): { on: number; k: number } {
+    const lead = (KIT_USED_AT[id] ?? 0.1) * (op.endT - op.startT);
+    return { on: op.startT + lead, k: Math.min(1, (lead * 0.95) / CARRY.go) };
+  }
+  /** A man of the crew that brings a part: to the kit, back with it in his hands, and on the car. */
+  private bring(g: Gang, i: number, t: number, stand: number, step: number, op: { id: string; startT: number; endT: number }, prog: number): Goal | null {
+    for (const c of this.comps) {
+      const crew = CREW[c.id];
+      if (!crew || this.steps.indexOf(c.step) + 1 !== step) continue;
+      const men = crew.men.filter((m) => m < g.men.length), j = men.indexOf(i);
+      if (j < 0) continue;
+      const { on, k } = this.timing(c.id, op);
+      if (t < on - CARRY.go * k || t > on + CARRY.hold) continue;
+      const s = standAt(stand), h = standHeading(s.row), kit = KIT_AT[c.id], end = crew.at[j];
+      const lifting = t < on - CARRY.lift * k, held = !lifting && t < on;
+      const home: [number, number] = [crew.at.reduce((a, q) => a + q[0], 0) / crew.at.length, crew.at.reduce((a, q) => a + q[1], 0) / crew.at.length];
+      if (lifting) {
+        const up = Math.max(0, 1 - (on - CARRY.lift * k - t) / CARRY.up); // the part rises with the hands before the feet move
+        // a pair takes the part at its ends, a single man steps up to it from the car's side
+        const at: [number, number] = men.length > 1 ? [kit[0] + (end[0] - home[0]) * 0.8, kit[1] + (end[1] - home[1]) * 0.62] : [kit[0], kit[1] - Math.sign(kit[1]) * 0.5];
+        const [x, z] = local(s.x, s.z, h, at[0], at[1]), [kx, kz] = local(s.x, s.z, h, kit[0], kit[1]);
+        return { key: `lift:${stand}:${c.id}`, x, z, heading: faceTo(x, z, kx, kz), action: "work", reach: "floor", op: op.id, progress: prog, target: [kx, 0.3 + 0.55 * up, kz], carrying: t >= on - CARRY.lift * k - CARRY.up ? c.id : null };
+      }
+      const [x, z] = local(s.x, s.z, h, end[0], end[1]), [tx, tz] = local(s.x, s.z, h, end[0] * 0.82, end[1] * 0.35);
+      return { key: `bring:${stand}:${c.id}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", going: held ? "carry" : "walk", reach: "waist", op: op.id, progress: prog, target: [tx, 0.8, tz], carrying: held ? c.id : null, by: on - 600 };
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------ trucks
@@ -510,13 +544,13 @@ export class ChoreoA {
   }
 
   /** Share of the running operation at a stand (the gang there), or null. */
-  private running(stand: number, t: number): { step: number; op: string; progress: number } | null {
+  private running(stand: number, t: number): { step: number; op: string; progress: number; startT: number; endT: number; men: number } | null {
     const L = this.view!.floor!.locations[stand], g = L?.gang ? this.gangs.get(L.gang) : undefined;
     const op = g && g.state === "working" ? this.workers.get(g.men[0])?.op : null;
     if (!g || !op) return null;
-    return { step: this.steps.indexOf(g.station), op: op.id, progress: Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) };
+    return { step: this.steps.indexOf(g.station), op: op.id, startT: op.startT, endT: op.endT, men: g.men.length, progress: Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) };
   }
-  /** Components of the running step that are on the car already: the same rule takes the kit off the floor. */
+  /** Components of the running step that are on the car already. */
   private fitted(step: number, progress: number): string[] {
     return this.comps.filter((c) => this.steps.indexOf(c.step) === step && progress > (KIT_USED_AT[c.id] ?? 0.1)).map((c) => c.id);
   }
@@ -549,7 +583,12 @@ export class ChoreoA {
       for (const c of this.comps) {
         if (!have.has(c.id)) continue;
         const step = this.steps.indexOf(c.step);
-        if (step < due || (r && step === r.step && r.progress > (KIT_USED_AT[c.id] ?? 0.1))) continue;
+        if (step < due) continue;
+        if (r && step === r.step) {
+          // off the floor when its crew lifts it; without a crew when it is on the car
+          const crew = CREW[c.id]?.men.some((m) => m < r.men), q = this.timing(c.id, r);
+          if (t >= q.on - (crew ? CARRY.lift * q.k + CARRY.up : 0)) continue;
+        }
         const k = KIT_AT[c.id] ?? [2.2, 1.15, 0], [x, z] = local(s.x, s.z, h, k[0], k[1]);
         out.push({ id: `kit.${L.index}.${c.id}`, x, y: 0, z, heading: h + k[2], part: c.id, count: 1, capacity: 1 });
       }

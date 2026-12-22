@@ -16,7 +16,8 @@ Dimensions come from `world/layout/plant.json` through `world/blender/stage/hall
 | Lowest row of panes obscured, the rest clear | S304 (print of the John R front) |
 | Red brick spandrels and light concrete piers outside, limewashed brick and concrete inside | outside R023, S304; inside: estimate |
 | Dark dado, 3.5 ft on columns, 3 ft on walls | dado: plates; heights: estimate |
-| Board marks, patches, flaking, soot, stains, hand grease, cracks, puddles | estimate; none is copied from a plate |
+| Age: two to three years. Whole limewash, unevenly brushed, greyed by soot towards the soffit; board marks; hairline drying cracks; about one repaired place in twenty fields of 2.7 m; hand grease at 1.3 m; scrapes at 0.36, 0.66 and 0.95 m (hub, truck deck, boxes); a few drips; sound paint on sash and steel with dust and putty smears | age: S004 (finished about 1911), ruling D250; form boards 6 in by 12 ft and every mark: estimate; none is copied from a plate |
+| Floor: a sound trowelled slab with tooled joints on the column lines and half-way between them, oiled and stained | concrete S001 p.23; joints, stains: estimate |
 | Door D: 14 x 10 ft opening at Y 606 to 620 ft; two plank leaves folded back outside | opening S106 p.672; leaves: estimate |
 | Three enclosures on the west wall, 20 ft deep, Y 185-207, 389-410, 588-611 | S106 p.20, S001 leaf 47; purpose unknown (D128); brick, plank doors, height: estimate |
 | West wall with the same piers and sash as the east wall, dirty, shut, the machine shop glimmering behind it; closed brick at the enclosures | estimate, low to medium: the west front was finished as an outer face of piers and sash before the shop was built against it (S004 photographs 1 and 2, `docs/research/audit57.md` section 3, K5). Against it: the plan draws a plain line, R011 shows one small window. One switch, `WEST_SASH` in `layout.py`, closes the wall again |
@@ -31,7 +32,7 @@ Dimensions come from `world/layout/plant.json` through `world/blender/stage/hall
 | Pendant lamps in enamelled shades, not lit | unlit by day: `docs/research/air_and_lamps.md`; form, height, spacing: estimate |
 | Shorter lamp cords over the three lines in 1914 | estimate; follows D249 (nothing fixed hangs over the lines) |
 | Pipes, hangers, conduit, slate switch panels with open knife switches | estimate |
-| Line shaft over the west bay with hangers, pulleys, belts, two group motors, four or five sensitive drills and two or three emery stands per year | estimate; no source shows machine tools in this room. The shaft turns at 180 rpm (estimate) and stops with the clock |
+| No line shaft, belts, motors or machine tools | removed in round 2: no photograph or plan puts them in this room (D250) |
 
 ## 3. Things in the room
 
@@ -48,8 +49,10 @@ places of `world/stage/core/plan.ts`.
 | 1914: the west bay half empty: repair benches, overflow stock | estimate from the change of method: parts come down beside the lines (S001 pp.139-150) |
 | Stock rooms south of the 1914 line start and north of door D | rooms of other departments on the plan (S106 p.20); contents: estimate |
 | Scrap bin with rod ends; pails on hooks | dossier section 4 (R017, R018); position: estimate |
-| Coats, derbies, soft hats, caps on rails and column nails | estimate |
-| Red fire buckets, brooms, spades, wooden buckets, barrels, ladders, stools, lantern, jugs, rags, waste, sawdust, dropped nuts, washers, split pins | estimate |
+| Jackets, long coats, waistcoats, aprons, caps, derbies, soft hats on rails and column nails | estimate; cut and cloth of ordinary working clothes, hung by cloth simulation (`cloth.py`) |
+| At the feet of the columns, at most 0.3 m deep: nail kegs, boxes, tins, oil cans, planks, waste; under the window sills: boxes, kegs, tins, rags | estimate |
+| On the floor: nuts, washers, bolts, split pins, chips, wire, rags, cotton waste, spilled tins, sweepings, chalk tallies | estimate; under and beside the three lines of 1914 and between the horses of 1913 most. The line-side racks, benches, stocks and tools belong to the cars module |
+| Red fire buckets, brooms, spades, wooden buckets, barrels, ladders, stools, lantern, jugs, sawdust | estimate |
 
 ## 4. Outside
 
@@ -57,8 +60,13 @@ places of `world/stage/core/plan.ts`.
 |---|---|
 | John R Street 60 ft wide, buildings, docks and tracks east of it | S106 p.20 (`plant.json`); heights: estimate |
 | Buildings W and X at full height | they were under construction in 1914 (S001 p.391): simplification, seen only from the south end |
-| Sidewalk, kerb, poles, wires, boxcars, crates | estimate |
-| Not shown: the tank conveyor along the kerb (S106 p.672) and the finished cars parked on John R Street (S001) | gap |
+| Angle-iron track on the street from door D 233.5 ft to the south, 1914 only | S001 pp.139-140, S106 p.672 (rails about 11 and 16 ft from the wall); section of the irons, cross timbers, 5-ft gauge: estimate |
+| Yard tracks ending at the street, docks 1 to 3 with roofs | S106 p.20; forms: estimate |
+| Two kinds of 36-ft wooden box car: vertical sheathing with truss rods; horizontal boards behind outside steel posts and braces. No lettering | estimate; both kinds were in use by 1913, no source shows which stood here |
+| Around the hall, seen only from above: a plain dark surface where the machine shop and the rest of the plant stood | gap, not modelled |
+| Beyond the yard, more than 300 m away: frame houses, three stacks, poles, in haze; the foundry group at S106 p.20 | backdrop: estimate, no source shows this view |
+| Brick paving with wheel tracks, 5-ft sidewalk flags, kerbs, poles, wires, hydrants, freight | estimate |
+| Not shown: the tank conveyor along the kerb (S106 p.672), the body chute (S001 p.139) and the finished cars parked on John R Street (S001) | gap |
 
 ## 5. Light
 

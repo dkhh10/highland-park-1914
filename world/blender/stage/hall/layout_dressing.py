@@ -9,7 +9,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..",
 RECT = list(json.load(open(f"{ROOT}/assets/stage/hall/tex/decals.json"))["rects"])
 W0 = 742.6                       # face of the west wall (ft)
 SH = [(185, 207), (389, 410), (588, 611)]
-SHAFT_X = 751.0
 free = lambda y0, y1: not any(a - .4 < y1 and y0 < b + .4 for a, b in SH)
 
 
@@ -53,27 +52,6 @@ def dress(S, A, year, D, KIT):
     # coats and pails where the gangs hang them: on the shafts' sides and the clear stretches of the wall
     for i, (a, b) in enumerate(SH):
         S.put(f"coats{i}", W0 + 8 + 2.6 / FT, b + .02, rz=90); S.put(f"coats{(i + 1) % 3}", W0 + 9, a - .02, rz=270)
-
-    # ---------------------------------------------------------------- line shaft over the west bay, both years
-    from kit_objects import SHAFT_Z
-    zs = SHAFT_Z / FT; z0 = D["clearHeight"]; rpm = 0
-    def shafting(y0, n):
-        for k in range(n):
-            S.put("shaft_bar", SHAFT_X, y0 + 20 * k, zs)
-            for d in (4.0, 14.0): S.put("hanger", SHAFT_X, y0 + 20 * k + d, z0)
-    shafting(212, 8); shafting(414, 8)
-    def machine(p, bel, pul, y):
-        """Machine under the shaft: its belt pulley sits at the part's own offset, the belt hangs from x = SHAFT_X."""
-        dx = {"drill": .75, "grinder": .45}[p]; own = {"drill": .02, "grinder": .35}[p]; dy = {"drill": .17, "grinder": 0.}[p]
-        S.put(pul, SHAFT_X, y + dy / FT, zs); S.put(bel, SHAFT_X, y + dy / FT); S.put(p, SHAFT_X + (dx - own) / FT, y); S.block(SHAFT_X + (dx - own) / FT, SHAFT_X + (dx - own + .7) / FT, y - 1.1, y + 1.1)
-        S.put("litter1", SHAFT_X + 3.4, y + 1, seed=.3); S.put("oil_can", SHAFT_X + (dx - own) / FT + .3, y - 1.35)
-    for y in (344., 352.) if year == "1914" else (232., 240., 338., 346.): machine("drill", "belt_drill", "pulley_m", y)
-    for y in (362.,) if year == "1914" else (254., 360.): machine("grinder", "belt_grind", "pulley_l", y)
-    for y in (430., 438., 446.): machine("drill", "belt_drill", "pulley_m", y)
-    machine("grinder", "belt_grind", "pulley_l", 458.); machine("grinder", "belt_grind", "pulley_l", 560.)
-    for y in (376., 574.):
-        S.put("pulley_m", SHAFT_X, y + .46 / FT, zs); S.put("motor", SHAFT_X - .5 / FT, y, 2.55 / FT); S.put("belt_motor", SHAFT_X, y + .46 / FT)
-        S.put("switchboard", W0 + .02, y - 3)
 
     # ---------------------------------------------------------------- west wall and west bay
     def run(y0, y1, kinds, tag, gap=.25):
@@ -131,40 +109,74 @@ def dress(S, A, year, D, KIT):
                 p = pick(STORE + ["crates0"], y, x); S.put(p, x, y, seed=h01(y, x)); q = pick(STORE, y, x, 3); S.put(q, x - .1, y + size(q)[1], rz=180); L = max(size(p)[1], size(q)[1]); S.block(x - 2.6, x + 2.6, y, y + L); y += L + (.3 if h01(y, x, 7) < .7 else 5)
 
     # ---------------------------------------------------------------- at the columns
+    face = half + .012 / FT
     for j, x in enumerate(D["rowsX"]):
         for i, y in enumerate(FY):
             if not 118 < y < 725: continue
-            u = h01(i, j, 11); side = 1 if h01(i, j, 12) < .5 else -1; yf = y + side * (half + .01)
-            if u < .30: S.put(f"coat{int(h01(i, j, 13) * 4) % 4}", x + .1 * side, yf, rz=90 * side)
-            elif u < .42: S.put("broom", x + .35, yf + side * .55, rz=8, seed=.5)
-            elif u < .52: S.put("bucket", x - .1, yf + side * .75)
-            elif u < .62: S.put("pail", x + .3, yf + side * .4); S.put("pail", x - .25, yf + side * .45)
-            elif u < .70: decal(f"note{i % 3}", x, yf + side * .02, 1.55, .2, .27, "N" if side > 0 else "S")
+            side = 1 if h01(i, j, 12) < .5 else -1
+            for q, sd in enumerate((side, -side)):  # south and north face; the men pass on the other two
+                u = h01(i, j, 11 + 40 * q); yf = y + sd * face
+                if q == 1 and i % 5 == 2 + j: u = 1.  # the fire bucket hangs here
+                if u < (.34 if q == 0 else .16): S.put(f"coat{int(h01(i, j, 13 + q) * 6) % 6}", x + (h01(i, j, 14 + q) - .5) * .5, yf, rz=90 * sd)
+                elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .45, rz=8, seed=.5)
+                elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
+                w = h01(i, j, 61 + q)
+                if w < (.62 if q == 0 else .34): S.put(f"foot{int(h01(i, j, 63 + q) * 6) % 6}", x + (h01(i, j, 64 + q) - .5) * .5, yf, rz=90 * sd)
+                elif w < .74: S.put("pail", x + .3, yf + sd * .4); S.put("pail", x - .25, yf + sd * .45)
+                elif w < .80: S.put("bucket", x - .1, yf + sd * .5)
             v = h01(i, j, 17)
-            if v < .5: decal(f"chalk{int(v * 8) % 4}", x + .1, y - side * (half + .022), 1.42, .34, .21, "S" if side > 0 else "N")
+            if v < .7: decal(f"chalk{int(v * 40) % 4}", x + .1, y - side * (half + .022), 1.42, .34, .21, "S" if side > 0 else "N")
+            for f, sg in (("E", 1), ("W", -1)):
+                if h01(i, j, 18 + sg) < .35: decal(f"chalk{int(h01(i, j, 21 + sg) * 4) % 4}", x + sg * (half + .022), y + .1, 1.36 + .2 * h01(i, j, 23), .32, .20, f)
             if i % 5 == 2 + j: S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
             if i % 4 == 1 and j == 1: S.put("switchboard", x - half, y, rz=180); decal("danger", x - half - .02, y, 2.14, .34, .22, "W")
-    # window piers: hats nowhere near the sun; a broom, a bucket, a lantern on the sill
+    # window wall: brooms and buckets at the piers, boxes and tins under the sills, jugs and lanterns on them
     for i, y in enumerate(FY):
         if not 118 < y < 725: continue
         u = h01(i, 5, 31)
         if u < .22: S.put("broom", 817.5, y + .4, rz=95)
         elif u < .40: S.put("bucket", 817.2, y - .3)
         elif u < .5: S.put("spade", 817.75, y, rz=90)
+        if y + 20 < 725 and y != D["doorBay"][0]:
+            for k in range(3):
+                if h01(i, k, 71) < .62: S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 817.72, y + 7.6 + k * 5.6 + h01(i, k, 73) * .5, rz=180)
+        if y == D["doorBay"][0]: continue  # no sill at door D
         if h01(i, 5, 32) < .28: S.put("jug", 817.86, y + 4 + 9 * h01(i, 3, 3), 3.02)
         elif h01(i, 5, 33) < .2: S.put("lantern", 817.85, y + 5 + 8 * h01(i, 3, 5), 3.02)
 
     # ---------------------------------------------------------------- on the floor
-    lanes = (802., 785.) if year == "1913" else (806.6, 795., 783.)
-    n = 0
+    lanes = (811.5, 801.5, 791., 782.) if year == "1913" else (815.4, 806.6, 803.6, 797.2, 793., 786.6)
     for i in range(int((720 - 120) / 6.0)):
-        for x in (*lanes, 758., 774.):
-            if h01(i, x, 41) < (.62 if year == "1913" else .55):
-                y = 121 + i * 6 + 5 * h01(i, x, 42); xx = x + 7 * (h01(i, x, 43) - .5)
+        for x in (*lanes, 772., 758.):
+            if h01(i, x, 41) < .62:
+                y = 121 + i * 6 + 5 * h01(i, x, 42); xx = x + 3 * (h01(i, x, 43) - .5)
                 if xx < 763.5 and not free(y - 2, y + 2): continue
-                S.put(f"litter{int(h01(i, x, 44) * 4)}", xx, y, rz=360 * h01(i, x, 45)); n += 1
+                S.put(f"litter{int(h01(i, x, 44) * 6) % 6}", xx, y, rz=360 * h01(i, x, 45))
+            # wiping rags, waste, spilled tins, sweepings: where the hands are, never piled in a lane
+            k = h01(i, x, 46)
+            if k < .34:
+                y = 121 + i * 6 + 5 * h01(i, x, 47); xx = x + 2.4 * (h01(i, x, 48) - .5)
+                if xx < 763.5 and not free(y - 2, y + 2): continue
+                S.put("rag0" if k < .07 else "rag1" if k < .13 else "rag2" if k < .19 else f"waste{i % 2}" if k < .24 else f"spill{i % 2}" if k < .285 else f"sweep{i % 2}", xx, y, rz=360 * h01(i, x, 49))
+            if h01(i, x, 51) < .10: S.put("decal_floor", x + 1.2 * (h01(i, x, 52) - .5), 123 + i * 6, rz=360 * h01(i, x, 53), s=.42, lm=RECT.index(f"chalk{i % 4}"))
+    if year == "1914":  # what falls through the chassis stays under the rails until the sweeper comes
+        for l, x in enumerate(D["lineX"]):
+            for i in range(130):
+                y = 229 + i * 2.45; k = h01(l, i, 81); xx = x + 1.7 * (h01(l, i, 82) - .5)
+                if k > .74: continue
+                S.put(f"litter{i % 6}" if k < .26 else f"rag{i % 3}" if k < .36 else f"waste{i % 2}" if k < .45 else f"sweep{i % 2}" if k < .58 else f"spill{i % 2}" if k < .66 else "tin_box", xx, y, rz=360 * h01(l, i, 83), s=.8 if k < .66 else 1.)
+            for i in range(120):  # and beside them, where the men wipe their hands and strip the parts: flat things only, they stand here
+                y = 228 + i * 2.7; k = h01(l, i, 91); sd = 1 if h01(l, i, 92) < .5 else -1; xx = x + sd * (2.3 + 2.2 * h01(l, i, 93))
+                if k < .62: S.put(f"litter{i % 6}" if k < .30 else f"rag{i % 3}" if k < .37 else f"waste{i % 2}" if k < .42 else f"sweep{i % 2}" if k < .50 else f"spill{i % 2}", xx, y, rz=360 * h01(l, i, 94), s=.85)
+    else:  # and between the horses of 1913, where each gang drops what it does not need
+        for r in range(2):
+            for i in range(50):
+                y0 = 120 + (i + .5) * 12; x0 = (801.25, 782.5)[r]
+                for j in range(3):
+                    k = h01(r, i, j, 84)
+                    if k < .6: S.put("tin_box" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else "oil_can", x0 + 9 * (h01(r, i, j, 85) - .5), y0 + (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1), rz=360 * h01(r, i, j, 88), s=.8)
     for y in range(150, 720, 45):
-        if free(y - 3, y + 3) and not (year == "1914" and 232 < y < 338): S.put(pick(["rags", "waste", "sawdust"], y, 3), 756.8 + 1.6 * h01(y, 6), y + 9 * h01(y, 5))
+        if free(y - 3, y + 3) and not (year == "1914" and 232 < y < 338): S.put("sawdust", 756.8 + 1.6 * h01(y, 6), y + 9 * h01(y, 5))
     for y in (300, 540) if year == "1914" else (168, 258, 380, 460, 640):
         if free(y - 3, y + 3): S.put("scrap_bin", 756.2, y); S.block(756.3, 758.2, y, y + 2.2)
     # fire buckets and coat rails on the open wall
