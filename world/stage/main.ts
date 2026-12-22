@@ -1,0 +1,268 @@
+// The showpiece viewer: shell, both simulations, year change. docs/showpiece/brief.md, contract.ts.
+//
+// URL (development and captures): ?year=1914&capture=1&off=men,cars&standin=hall&tier=high&renderer=webgl2&dev=1
+
+import * as THREE from "three/webgpu";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Year } from "./contract";
+import { Visitor } from "./core/controls";
+import { Pipeline, stageSun } from "./core/pipeline";
+import { START } from "./core/plan";
+import { SPEEDS, YearSim } from "./core/simhost";
+import { standInCars, standInHall, standInMen } from "./core/standins";
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const q = new URLSearchParams(location.search);
+const capture = q.get("capture") === "1";
+const off = new Set((q.get("off") ?? "").split(",").filter(Boolean));
+const forced = new Set((q.get("standin") ?? "").split(",").filter(Boolean));
+const coarse = matchMedia("(pointer: coarse)").matches;
+const tier = (q.get("tier") ?? (coarse ? "low" : "high")) as StageTier;
+document.body.classList.toggle("capture", capture);
+
+const gaps: string[] = [];
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, 1, 0.08, 420);
+const sun = stageSun("1913-09-15");
+const pipe = new Pipeline(scene, camera, sun, { tier, post: q.get("post") !== "0" }, q.get("renderer") === "webgl2");
+const visitor = new Visitor($("view"));
+const sims: Record<Year, YearSim> = { "1913": new YearSim("1913"), "1914": new YearSim("1914") };
+const modules: StageModule[] = [];
+
+let year: Year = q.get("year") === "1914" ? "1914" : "1913";
+let speedI = 0, paused = false, entered = false, running = false;
+let frameNo = 0;
+
+// ------------------------------------------------------------------ modules
+
+const assetUrl = (p: string) => new URL(`files/${p.replace(/^\/?(assets\/)?/, "")}`, document.baseURI).href;
+const found = import.meta.glob(["./hall/index.ts", "./men/index.ts", "./cars/index.ts", "./audio/index.ts", "./trace/index.ts"]) as Record<string, () => Promise<{ createModule(): StageModule }>>;
+
+async function loadModules(): Promise<void> {
+  const gltf = new GLTFLoader();
+  gltf.setMeshoptDecoder(MeshoptDecoder);
+  gltf.setKTX2Loader(new KTX2Loader().setTranscoderPath(assetUrl("basis/")).detectSupport(pipe.renderer as never));
+  const cache = new Map<string, Promise<THREE.Group>>();
+  const ctx: StageContext = {
+    renderer: pipe.renderer, scene, camera, tier, sun, assetUrl,
+    loadGlb: (p) => {
+      let g = cache.get(p);
+      if (!g) cache.set(p, (g = gltf.loadAsync(assetUrl(p)).then((r) => r.scene as unknown as THREE.Group)));
+      return g;
+    },
+    gap: (m) => void (gaps.includes(m) || gaps.push(m)),
+  };
+  const stand: Record<string, () => StageModule> = { hall: standInHall, men: standInMen, cars: standInCars };
+  await Promise.all(["hall", "men", "cars", "audio", "trace"].map(async (id) => {
+    if (off.has(id)) return;
+    let m: StageModule | null = null;
+    const real = found[`./${id}/index.ts`];
+    if (real && !forced.has(id)) {
+      try {
+        m = (await real()).createModule();
+        await m.init(ctx);
+      } catch (e) {
+        console.error(`module ${id}`, e);
+        ctx.gap(`module ${id} failed: ${(e as Error).message}`);
+        m = null;
+      }
+    }
+    if (!m && stand[id]) {
+      m = stand[id]();
+      await m.init(ctx);
+    }
+    if (m) modules.push(m);
+  }));
+  for (const m of modules) m.setYear(year);
+}
+const blockers = (): WalkBlocker[] => modules.flatMap((m) => (m.blockers ? [...m.blockers()] : []));
+
+// ------------------------------------------------------------------ year, time
+
+const CAPTIONS: Record<Year, string> = {
+  "1913": "September. Each car is built where it stands. That the rows stood in this hall is an estimate.",
+  "1914": "April. The car moves to the men.",
+};
+let captionTimer = 0;
+function caption(): void {
+  const c = $("caption");
+  c.innerHTML = "";
+  const b = document.createElement("b"), s = document.createElement("span");
+  b.textContent = year;
+  s.textContent = CAPTIONS[year];
+  c.append(b, s);
+  c.classList.add("on");
+  clearTimeout(captionTimer);
+  captionTimer = window.setTimeout(() => c.classList.remove("on"), 6500);
+}
+
+/** Holds the last picture over the new one and lets it dissolve: same place, same light, other year. */
+function holdPicture(): void {
+  const src = pipe.renderer.domElement, f = $<HTMLCanvasElement>("fade");
+  f.width = src.width; f.height = src.height;
+  f.getContext("2d")!.drawImage(src, 0, 0);
+  f.getAnimations().forEach((a) => a.cancel());
+  f.animate([{ opacity: 1 }, { opacity: 1, offset: 0.08 }, { opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.4,0,.3,1)" });
+}
+let wantYear: Year | null = null;
+function setYear(y: Year): void {
+  if (y !== year) wantYear = y;
+}
+function applyYear(y: Year): void {
+  year = y;
+  sims[y].director.reset();
+  for (const m of modules) m.setYear(y);
+  pipe.cut();
+  document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
+  if (entered) caption();
+}
+function setSpeed(i: number): void {
+  speedI = Math.max(0, Math.min(SPEEDS.length - 1, i));
+  $("speed").textContent = `${SPEEDS[speedI]}x`;
+}
+function setPaused(p: boolean): void {
+  paused = p;
+  $("pause").textContent = p ? "Play" : "Pause";
+}
+
+// ------------------------------------------------------------------ frame
+
+let lastFrame: StageFrame | null = null;
+function show(f: StageFrame, dt: number, still = false): void {
+  lastFrame = f;
+  for (const m of modules) m.update(f);
+  if (!still) visitor.update(dt, camera, blockers());
+  pipe.render(dt);
+  frameNo++;
+}
+let last = 0;
+const cpu: number[] = [];
+function loop(now: number): void {
+  const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016);
+  last = now;
+  if (!running) return;
+  const t0 = performance.now();
+  if (wantYear && sims[wantYear].ready) {
+    holdPicture();
+    applyYear(wantYear);
+    wantYear = null;
+  }
+  show(sims[year].tick(dt, SPEEDS[speedI], paused), dt);
+  cpu.push(performance.now() - t0);
+  if (cpu.length > 120) cpu.shift();
+  if (!$("dev").hidden && frameNo % 20 === 0) dev(dt);
+}
+function dev(dt: number): void {
+  const i = pipe.renderer.info.render, f = lastFrame!;
+  $("dev").textContent = [
+    `${year}  t ${((f.t - sims[year].origin) / 1000).toFixed(1)} s  ${SPEEDS[speedI]}x  ${pipe.backend} ${tier}`,
+    `${(1 / dt).toFixed(0)} fps  cpu ${(cpu.reduce((a, b) => a + b, 0) / cpu.length).toFixed(1)} ms  draws ${i.drawCalls}  tris ${(i.triangles / 1e6).toFixed(2)} M`,
+    `men ${f.men.length}  cars ${f.cars.length}  trucks ${f.trucks.length}`,
+    `at X ${(visitor.x / 0.3048).toFixed(1)} Y ${(-visitor.z / 0.3048).toFixed(1)} ft  yaw ${visitor.yaw.toFixed(2)} pitch ${visitor.pitch.toFixed(2)}`,
+    ...gaps.map((g) => `gap: ${g}`),
+  ].join("\n");
+}
+
+function resize(): void {
+  const cap = tier === "high" ? 2560 : tier === "medium" ? 1920 : 1280;
+  const ratio = Math.min(devicePixelRatio, cap / innerWidth);
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect > 1 ? 58 : 74;
+  camera.updateProjectionMatrix();
+  pipe.resize(innerWidth, innerHeight, capture ? 1 : ratio);
+}
+
+// ------------------------------------------------------------------ start
+
+const LOOK = { yaw: -0.62, pitch: -0.02 }; // north-east: along the hall and into the windows
+async function boot(): Promise<void> {
+  await pipe.init();
+  $("view").append(pipe.renderer.domElement);
+  addEventListener("resize", resize);
+  resize();
+  visitor.set(START.x, START.eye, START.z, LOOK.yaw, LOOK.pitch);
+  const part = { a: 0, b: 0, m: 0 };
+  const bar = () => ($("bar").firstElementChild as HTMLElement).style.setProperty("width", `${Math.round(((part.a + part.b + part.m) / 3) * 100)}%`);
+  const first = year, second: Year = year === "1913" ? "1914" : "1913";
+  const mods = loadModules().then(() => { part.m = 1; bar(); });
+  const s1 = sims[first].load((f) => { part.a = f; bar(); });
+  const s2 = capture ? Promise.resolve() : sims[second].load((f) => { part.b = f; bar(); });
+  await Promise.all([mods, s1]);
+  if (capture) return captureApi();
+  running = true;
+  void pipe.renderer.setAnimationLoop(loop);
+  await s2;
+  const e = $<HTMLButtonElement>("enter");
+  e.disabled = false;
+  $("enter-label").textContent = "Walk in";
+  $("bar").style.visibility = "hidden";
+  e.focus();
+  e.onclick = enter;
+}
+function enter(): void {
+  entered = visitor.enabled = true;
+  $("start").classList.add("gone");
+  $("hud").hidden = false;
+  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year<br>Shift faster, F fly, P pause";
+  setTimeout(() => $("hints").classList.add("gone"), 14000);
+  if (!coarse) void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined);
+  caption();
+  dispatchEvent(new CustomEvent("stage:enter")); // sound may start only after a gesture
+}
+visitor.onKey = (code, e) => {
+  if (!entered) return;
+  if (code === "Space") { e.preventDefault(); setYear((wantYear ?? year) === "1913" ? "1914" : "1913"); }
+  else if (code === "KeyF") visitor.fly = !visitor.fly;
+  else if (code === "KeyP") setPaused(!paused);
+  else if (code === "Period" || code === "Equal" || code === "BracketRight") setSpeed(speedI + 1);
+  else if (code === "Comma" || code === "Minus" || code === "Slash") setSpeed(speedI - 1);
+  else if (code === "Backquote" || code === "KeyI") $("dev").hidden = !$("dev").hidden;
+};
+document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => (b.onclick = () => { setYear(b.dataset.year as Year); b.blur(); }));
+$("pause").onclick = () => { setPaused(!paused); $("pause").blur(); };
+$("slower").onclick = () => { setSpeed(speedI - 1); $("slower").blur(); };
+$("faster").onclick = () => { setSpeed(speedI + 1); $("faster").blur(); };
+if (q.get("dev") === "1") $("dev").hidden = false;
+
+// ------------------------------------------------------------------ captures (tools/stage_shot.ts)
+
+/** Everything a capture needs, in exact simulated time and without the wall clock. */
+function captureApi(): void {
+  const api = {
+    gaps,
+    backend: pipe.backend,
+    async load(y: Year) {
+      if (!sims[y].ready) await sims[y].load(() => undefined);
+      if (y !== year) applyYear(y);
+    },
+    async seek(sec: number) { lastFrame = await sims[year].seek(sec); for (const m of modules) m.update(lastFrame); },
+    look(x: number, y: number, z: number, yaw: number, pitch: number, fov?: number) {
+      if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      visitor.set(x, y, z, yaw, pitch);
+      visitor.fly = true;
+      visitor.update(0, camera, []);
+      pipe.cut();
+    },
+    /** Moves the camera without a cut (sequences). */
+    move(x: number, y: number, z: number, yaw: number, pitch: number) { visitor.set(x, y, z, yaw, pitch); visitor.update(0, camera, []); },
+    /** One frame, dt ms of simulated time later. */
+    async step(dtMs: number, speed = 1) {
+      const s = sims[year];
+      const f = await s.stepTo(s.t + dtMs * speed, speed, dtMs / 1000);
+      show(f, dtMs / 1000, true);
+    },
+    async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
+    info: () => ({ draws: pipe.renderer.info.render.drawCalls, triangles: pipe.renderer.info.render.triangles, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
+    passes: () => pipe.passes(),
+    pipe, scene, camera, modules, sims, visitor, THREE,
+  };
+  (window as unknown as Record<string, unknown>).__stage = api;
+}
+
+void boot().catch((e) => {
+  console.error(e);
+  $("enter-label").textContent = `Could not start: ${(e as Error).message}`;
+  (window as unknown as Record<string, unknown>).__stageError = String(e);
+});

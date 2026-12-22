@@ -1,0 +1,5 @@
+{
+  "extends": "../../ui/tsconfig.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": ["**/*.ts", "../../tools/stage_shot.ts"]
+}
