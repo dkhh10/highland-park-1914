@@ -25,7 +25,8 @@ const STEPS: Record<string, { from: [number, number][]; dist: number[] }> = {};
 for (const k of ['rack_bins0', 'rack_bins1', 'rack_bins2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45], [1, 0.22]], dist: [3.4, 15, 32, 95] };
 for (const k of ['crates0', 'crates1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.4], [1, 0.18]], dist: [6, 18, 36, 80] };
 for (const k of ['shelf0', 'shelf1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45], [1, 0.15], [1, 0.07]], dist: [4.5, 9, 18, 34, 80] };
-for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [2, 1], [2, 0.3]], dist: [4, 10, 24, 60] };
+for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.4]], dist: [5, 16, 60] };
+for (const k of ['wheel_row0', 'wheel_row1']) STEPS[k] = { from: [[0, 1], [1, 1], [2, 1], [2, 0.35]], dist: [6, 15, 34, 95] };
 for (const k of ['sill_junk0', 'sill_junk1', 'sill_junk2', 'sill_junk3']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [6, 16, 45] };
 for (const k of ['foot0', 'foot1', 'foot2', 'foot3', 'foot4']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.35]], dist: [6, 16, 45] };
 // small things on the floor: the full piece only where the visitor stands on it

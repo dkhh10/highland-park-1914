@@ -46,42 +46,53 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   const uniforms = { lmRange: uniform(1), lmOn: uniform(0) };
   const lmNodes: any[] = [], lmcNodes: any[] = [], splatNodes: any[] = [];
 
-  const lightmapped = (nDetailWorld: any) => {
-    const r = attribute("aLm", "vec4"), st = varying(r.xy.add(uv(1).mul(r.zw)));
+  const toWorld = (nv: any) => nv.transformDirection((TSL as any).cameraWorldMatrix), Nw = toWorld(normalViewGeometry); // one normal travels, not two
+  // On a tile GPU everything that goes from the vertices to the pixels is stored for every triangle, so it travels packed:
+  // mask; tint with the layer number and the instance's seed in one number; surface and light map coordinates.
+  const carry = (lm: boolean) => {
+    const c = attribute("color", "vec4"), r = attribute("aLm", "vec4"), mk = varying(attribute("_mask", "vec4")), t = varying(vec4(c.rgb, c.a.mul(255).add(0.5).floor().add(attribute("aSeed", "vec4").x.mul(0.96).add(0.02))));
+    const u4 = lm ? varying(vec4(uv(0), r.xy.add(uv(1).mul(r.zw)))) : varying(uv(0)), k = t.w.floor().toVar();
+    return { mk, col: t.xyz, k, seed: t.w.sub(k).sub(0.02).div(0.96).toVar(), st: u4.xy, lm: lm ? u4.zw : null };
+  };
+  const lightmapped = (nDetailWorld: any, st: any) => {
     const t = texture(tx.lm, st); lmNodes.push(t);
     const h = texture(tx.lmc, st); lmcNodes.push(h);
     const E = h.rgb.mul(2).mul(pow(t.g, LM_GAMMA)).mul(uniforms.lmRange).mul(uLight);
     // no light map yet (a year not baked): a flat 1200 lux instead, so that the hall can still be built
-    return mix(vec3(0.2).mul(uLight), E, uniforms.lmOn).mul(hall.relief(positionWorld.add(normalWorldGeometry.mul(0.2)), nDetailWorld, normalWorldGeometry));
+    return mix(vec3(0.2).mul(uLight), E, uniforms.lmOn).mul(hall.relief(positionWorld.add(Nw.mul(0.2)), nDetailWorld, Nw));
   };
-  const toWorld = (nv: any) => nv.transformDirection((TSL as any).cameraWorldMatrix);
 
   // ---------------------------------------------------------------- masonry
   // Two to three years old (S004, D250): whole limewash on board-marked concrete, and the wear of use only.
   const masonry = new THREE.MeshStandardNodeMaterial({ name: "hall_masonry" });
   {
-    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0);
-    const k = varying(col.a.mul(255)).add(0.5).floor(), P = positionWorld, y = P.y, isCol = step(0.24, mk.z).mul(step(mk.z, 0.28));
-    const NG = normalWorldGeometry, upright = step(abs(NG.y), 0.6), hz = mix(P.x, P.z, step(0.5, abs(NG.x)));
-    const q = st.add(vec2(seed.mul(13.7), seed.mul(7.9))), isBrick = step(1.5, k).mul(step(k, 2.5)), isBoard = step(0.5, k).mul(step(k, 1.5));
+    const { mk, col, k, seed, st, lm } = carry(true), P = positionWorld, y = P.y, isCol = step(0.24, mk.z).mul(step(mk.z, 0.28));
+    const NG = Nw, upright = step(abs(NG.y), 0.6), hz = mix(P.x, P.z, step(0.5, abs(NG.x)));
+    // the soffit is one surface over all bays: its boards run across the hall, by world position
+    const q = mix(vec2(P.x, P.z), st.add(vec2(seed.mul(13.7), seed.mul(7.9))), upright).toVar(), isBrick = step(1.5, k).mul(step(k, 2.5)), isBoard = step(0.5, k).mul(step(k, 1.5));
     const sz = (TSL as any).uniformArray(sizes.map((s, i) => (i === LAYER.board ? s * 1.5 : s)), "float").element(int(k));
     const sA = A(k, q.div(sz)).toVar(), sN = N(k, q.div(sz)).toVar();
     const w1 = nz(q.add(P.xz.mul(0.37)), 5.3).toVar(), w2 = nz(q.yx.add(P.zx.mul(0.21)), 1.9).toVar();
     const fw = max(fwidth(q.x), fwidth(q.y)).toVar();
-    // form boards of about 6 in by 12 ft: every board a little higher or lower, a fin of grout in the joints
-    const bf = fract(q.y.div(0.152)).toVar(), bi = floor(q.y.div(0.152)), bu = q.x.div(3.66).add(hash(bi.add(500))), bj = floor(bu);
-    const h1 = hash(bi.mul(17).add(bj.mul(5)).add(9000)).sub(0.5).toVar(), h2 = hash(bi.mul(29).add(bj.mul(11)).add(7000)).sub(0.5), seen = smoothstep(0.10, 0.02, fw).mul(isBoard).toVar();
-    const jw = max(fw.mul(0.8), 0.004), dj = min(bf, bf.oneMinus()).mul(0.152), db = min(fract(bu), fract(bu).oneMinus()).mul(3.66);
-    const joint = max(smoothstep(jw, 0, dj), smoothstep(jw, 0, db).mul(0.8)).mul(clamp(float(0.004).div(fw), 0.35, 1)).mul(isBoard).mul(w2.r.mul(0.7).add(0.6)).toVar();
+    // form boards of 4 to 10 in by 8 to 16 ft, ends staggered. On walls and columns they show; on the soffit three coats of wash
+    // leave a joint only here and there, and what the eye finds first is where one day's pour met the next (every third bay)
+    const jit = (i: any) => hash(i.add(20500)).sub(0.5).mul(0.62), see = mix(0.30, 0.75, upright).toVar();
+    const t0 = q.y.div(0.170), ti = floor(t0).toVar(), tf = t0.sub(ti).toVar(), jl = jit(ti).toVar(), jh = jit(ti.add(1)).add(1).toVar(), bi = ti.add(step(jh, tf)).sub(step(tf, jl)).toVar();
+    const blen = mix(2.4, 4.9, hash(bi.mul(7).add(150000))), bu = q.x.div(blen).add(hash(bi.add(30000)).mul(9)), bj = floor(bu);
+    const h1 = hash(bi.mul(17).add(bj.mul(5)).add(400000)).sub(0.5).mul(see).toVar(), h2 = hash(bi.mul(29).add(bj.mul(11)).add(600000)).sub(0.5).mul(see), seen = smoothstep(0.10, 0.02, fw).mul(isBoard).toVar();
+    const el = tf.sub(jl), eh = tf.sub(jh), jw = max(fw.mul(0.8), 0.004), dj = min(abs(el), abs(eh)).mul(0.170), db = min(fract(bu), fract(bu).oneMinus()).mul(blen);
+    const joint = max(smoothstep(jw, 0, dj), smoothstep(jw, 0, db).mul(0.8)).mul(clamp(float(0.004).div(fw), 0.10, 1)).mul(isBoard).mul(mix(smoothstep(0.52, 0.72, w1.b.mul(0.6).add(w2.g.mul(0.4))).mul(0.55), w2.r.mul(0.7).add(0.6), upright)).toVar();
+    const pz = P.z.add(w2.g.sub(0.5).mul(0.03)).sub(1.9).div(18.288), pd0 = abs(fract(pz).sub(0.5)).sub(0.5).negate().mul(18.288), pour = smoothstep(max(fw, 0.012), 0, pd0).mul(clamp(float(0.012).div(fw), 0.15, 1)).mul(isBoard).mul(upright.oneMinus()).toVar();
+    const day = hash(floor(pz).add(7000)).sub(0.5).mul(isBoard).mul(upright.oneMinus());
     // limewash laid on with a wide brush, in patches, along and across the boards; thin where the brush ran dry
     const s1 = nz(vec2(q.x.mul(0.15), q.y.mul(1.3)).add(seed), 1).toVar(), s2 = nz(vec2(q.y.mul(0.17).add(0.31), q.x.mul(1.4)), 1).toVar(), way = smoothstep(0.40, 0.60, w1.r);
-    const str = mix(s1.g, s2.g, way).mul(0.65).add(mix(s1.b, s2.b, way).mul(0.35)).toVar();
+    const str = mix(s1.g, s2.g, way).mul(0.65).add(mix(s1.b, s2.b, way).mul(0.35)).sub(0.5).mul(mix(0.70, 1, upright)).add(0.5).toVar();
     const paint = step(0.5, mk.w);
     const bare = sA.rgb.mul(mix(float(0.27 / 0.21), float(1.15), isBrick)).mul(mix(0.85, 1.12, w1.r)).mul(h1.mul(0.12).add(1)).toVar();
-    let wash = vec3(0.628, 0.603, 0.545).mul(str.sub(0.5).mul(isBoard.mul(-0.17).add(0.34)).add(1)).mul(mix(0.92, 1.06, w1.g)).mul(h1.mul(seen).mul(0.055).add(1)).mul(sA.a.sub(0.5).mul(isBoard.mul(-0.09).add(0.14)).add(1));
+    let wash = vec3(0.628, 0.603, 0.545).mul(str.sub(0.5).mul(isBoard.mul(-0.17).add(0.34)).add(1)).mul(mix(0.92, 1.06, w1.g)).mul(h1.mul(seen).mul(0.055).add(1)).mul(day.mul(0.07).add(1)).mul(sA.a.sub(0.5).mul(isBoard.mul(-0.09).add(0.14)).add(1));
     wash = mix(wash, vec3(0.42, 0.402, 0.362), smoothstep(0.44, 0.24, str).mul(0.42)).mul(mix(isBoard.mul(0.10).add(0.80), 1, sN.a));
     let c = mix(bare, wash, paint).toVar(), rough = mix(sN.b.mul(0.8).add(0.16), float(0.90).sub(str.mul(0.06)), paint).toVar();
-    c = c.mul(joint.mul(-0.26).add(1));
+    c = c.mul(joint.mul(-0.26).add(1)).mul(pour.mul(-0.30).add(1));
     // drying cracks: hairlines, here and there
     const cn = nz(q.add(w2.rg.mul(0.16)), 2.3).r, crack = smoothstep(1.4, 0.2, abs(cn.sub(0.5)).div(max(fwidth(cn), 1e-4))).mul(clamp(float(0.0016).div(fw), 0, 1)).mul(smoothstep(0.56, 0.64, w1.b.mul(0.35).add(w1.g.mul(0.65)))).mul(isBrick.oneMinus()).toVar();
     c = c.mul(crack.mul(-0.55).add(1));
@@ -112,15 +123,15 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     c = c.mul(mix(vec3(1), vec3(0.46, 0.38, 0.28), hand.mul(0.85))); rough = mix(rough, float(0.46), hand.mul(0.75));
     // floor dirt: mops and brooms
     const low = smoothstep(0.26, 0.0, y.add(w2.g.sub(0.5).mul(0.16))).mul(step(0.01, mk.z)); c = mix(c, vec3(0.115, 0.095, 0.072), low.mul(0.62));
-    c = c.mul(col.rgb.mul(2));
+    c = c.mul(col.mul(2));
     const lN = n(0, q.yx.mul(1.03).add(3.1));
-    let nn = nxy(sN).mul(mix(1.15, 0.8, paint)).mul(isBoard.mul(paint).mul(-0.45).add(1)).mul(pm.mul(-0.8).add(1)).mul(mix(1, 0.7, dk)).add(nxy(lN).mul(paint.mul(0.4))).toVar();
-    const side = step(0.5, bf).mul(2).sub(1);
-    nn = nn.add(vec2(h2.mul(0.045), h1.mul(0.095).add(side.mul(joint).mul(0.55))).mul(seen).mul(pm.oneMinus())).add(vec2(0, side.mul(crack).mul(0.3)));
+    let nn = nxy(sN).mul(mix(1.15, 0.8, paint)).mul(isBoard.mul(paint).mul(mix(-0.80, -0.50, upright)).add(1)).mul(pm.mul(-0.8).add(1)).mul(mix(1, 0.7, dk)).add(nxy(lN).mul(paint.mul(0.4))).toVar();
+    const side = step(abs(el), abs(eh)).mul(-2).add(1);
+    nn = nn.add(vec2(h2.mul(0.045), h1.mul(0.095).add(side.mul(joint).mul(0.55).mul(see))).mul(seen).mul(pm.oneMinus())).add(vec2(0, side.mul(crack).mul(0.3)));
     const nv = bump(nn, q).toVar();
     masonry.colorNode = c; masonry.roughnessNode = clamp(rough, 0.2, 1); masonry.metalnessNode = float(0); masonry.normalNode = nv;
     masonry.aoNode = mix(sN.a, float(1), paint.mul(0.5));
-    masonry.userData.hallIrradiance = lightmapped(toWorld(nv));
+    masonry.userData.hallIrradiance = lightmapped(toWorld(nv), lm);
   }
 
   // ---------------------------------------------------------------- floor
@@ -141,12 +152,14 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     let rough = mix(mix(n1.b, n2.b, f1), m1.b, f2).mul(0.45).add(0.38).toVar();
     const hgt = mix(mix(a1.a, a2.a, f1), b1.a, f2).toVar();
     c = c.mul(mix(0.84, 1.16, w1.r));
-    // traffic: polished pale paths with grey dust between them
-    c = c.mul(mix(0.82, 1.20, sp.g.mul(0.8).add(w2.g.mul(0.2)))); rough = rough.sub(sp.g.mul(0.10));
-    // oil: soaked in, darkest in the hollows, slightly glossy
-    const oil = clamp(sp.r.mul(1.45).add(w2.r.sub(0.5).mul(0.9)).add(w3.g.sub(0.5).mul(0.35)).sub(hgt.sub(0.5).mul(0.5)).sub(0.13), 0, 1).toVar();
-    c = mix(c, vec3(0.043, 0.036, 0.027).mul(w3.r.mul(0.5).add(0.75)).add(c.mul(0.16)), smoothstep(0.08, 0.75, oil).mul(0.92));
-    rough = mix(rough, float(0.40).add(w3.r.mul(0.16)), smoothstep(0.1, 0.7, oil));
+    // traffic: iron wheels and boots burnish the slab, a shade darker and smoother than the dusty concrete beside it
+    const lane = smoothstep(0.18, 0.95, sp.g.add(w2.g.sub(0.5).mul(0.35))).toVar();
+    c = c.mul(mix(1.14, 0.86, lane)); rough = rough.sub(lane.mul(0.22)); nn = nn.mul(lane.mul(-0.35).add(1));
+    // a little oil and dirt trodden in is brown; where it drips every day it is black, darkest in the hollows, slightly glossy
+    const oil = clamp(sp.r.mul(1.45).add(w2.r.sub(0.5).mul(0.9)).add(w3.g.sub(0.5).mul(0.35)).sub(hgt.sub(0.5).mul(0.5)).sub(0.13), 0, 1).toVar(), blk = smoothstep(0.30, 0.72, oil).toVar();
+    c = mix(c, c.mul(vec3(0.66, 0.59, 0.49)), smoothstep(0.08, 0.38, oil));
+    c = mix(c, vec3(0.036, 0.030, 0.023).mul(w3.r.mul(0.5).add(0.75)).add(c.mul(0.12)), blk.mul(0.92));
+    rough = mix(rough, float(0.36).add(w3.r.mul(0.16)), blk);
     // tooled joints on the column lines and half-way between them, packed with dirt; hairlines run out from them
     const jd = (v: any, pitch: number) => abs(fract(v.div(pitch).add(0.5)).sub(0.5)).mul(pitch), dJ = min(jd(p.y.sub(roomBox.y0), roomBox.bay / 2), jd(p.x.sub(roomBox.rows[0]), Math.abs(roomBox.rows[1] - roomBox.rows[0]) / 2)).toVar();
     const jt = smoothstep(max(fw, 0.0045), 0, dJ.sub(0.0035)).mul(clamp(float(0.006).div(fw), 0, 1)).toVar(), lip = smoothstep(0.05, 0.004, dJ).mul(w3.g.mul(0.6).add(0.2));
@@ -169,40 +182,43 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const nv = bump(nn.mul(0.9), p).toVar();
     floorM.colorNode = c; floorM.roughnessNode = clamp(rough, 0.03, 1); floorM.metalnessNode = float(0); floorM.normalNode = nv;
     floorM.userData.hallGreyShine = true; // see ambient.ts
-    floorM.userData.hallIrradiance = lightmapped(toWorld(nv));
+    const fr = attribute("aLm", "vec4"); floorM.userData.hallIrradiance = lightmapped(toWorld(nv), varying(fr.xy.add(uv(1).mul(fr.zw))));
   }
 
   // ---------------------------------------------------------------- steel, wood, cloth, glass bulbs
   const object = new THREE.MeshPhysicalNodeMaterial({ name: "hall_object" });
   {
-    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), P = positionWorld;
+    const { mk, col, k: kk, seed, st } = carry(false), P = positionWorld;
     // layer number, +100 for oil-painted steel, +200 for the window sash (meshlib.py ALIAS)
-    const kk = varying(col.a.mul(255)).add(0.5).floor(), sash = step(199.5, kk), steel = step(99.5, kk), k = kk.sub(steel.mul(100)).sub(sash.mul(100));
-    const own = step(k, LAYER.props - 0.5), q = uv(0).add(vec2(seed.mul(17.3), seed.mul(5.1)).mul(own));
+    const sash = step(199.5, kk), steel = step(99.5, kk), k = kk.sub(steel.mul(100)).sub(sash.mul(100));
+    const own = step(k, LAYER.props - 0.5), q = st.add(vec2(seed.mul(17.3), seed.mul(5.1)).mul(own));
     const sz = (TSL as any).uniformArray(sizes.map((s) => s), "float").element(int(k));
     const sA = A(k, q.div(sz)).toVar(), sN = N(k, q.div(sz)).toVar();
     const w1 = nz(q.add(P.xz), 1.3).toVar(), w2 = nz(P.xy.add(P.zy.mul(0.7)).add(seed), 0.41).toVar();
     const isIron = step(LAYER.iron - 0.5, k).mul(step(k, LAYER.iron + 0.5)), isCloth = step(LAYER.wool - 0.5, k).mul(step(k, LAYER.linen + 0.5)), isWood = step(LAYER.planks - 0.5, k).mul(step(k, LAYER.timber + 0.5));
     // stock iron is dark and oily, with a brown bloom, not rusted
     const base = mix(sA.rgb, vec3(lum(sA.rgb)).mul(vec3(1.04, 0.95, 0.86)), isIron.mul(0.72));
-    let c = base.mul(col.rgb.mul(2)).mul(mix(mix(float(0.80), float(0.93), steel), mix(float(1.17), float(1.06), steel), w1.r)).toVar();
+    let c = base.mul(col.mul(2)).mul(mix(mix(float(0.80), float(0.93), steel), mix(float(1.17), float(1.06), steel), w1.r)).toVar();
     let rough = mix(mix(sN.b.mul(0.85).add(0.1), float(0.40).add(w1.g.mul(0.18)), steel), float(0.52).add(w1.g.mul(0.2)), isIron).toVar(), metal = mk.w.mul(sA.a.mul(0.3).add(0.7)).toVar();
     // bright rubbed edges on wood and bare metal; painted steel only dulls there
     const rub = mk.y.mul(smoothstep(0.35, 0.7, w2.g)).mul(steel.oneMinus()).mul(isCloth.oneMinus());
     c = c.mul(mix(1, 1.45, rub)); rough = rough.sub(rub.mul(0.12));
     const gr = clamp(mk.z.mul(smoothstep(0.2, 0.85, w1.r.mul(0.5).add(w2.g.mul(0.5))).mul(1.1)).add(mk.x.oneMinus().mul(isCloth.mul(-0.6).add(0.7))), 0, 1).toVar();
-    c = mix(c, vec3(0.040, 0.032, 0.024), gr.mul(isCloth.mul(-0.30).add(0.72))); metal = metal.mul(float(1).sub(gr.mul(0.7))); rough = mix(mix(rough, mix(float(0.62), float(0.9), isCloth), gr.mul(0.6)), float(0.96), isCloth);
+    c = mix(c, mix(vec3(0.040, 0.032, 0.024), vec3(0.078, 0.067, 0.053), isCloth), gr.mul(isCloth.mul(-0.30).add(0.72))); metal = metal.mul(float(1).sub(gr.mul(0.7))); rough = mix(mix(rough, mix(float(0.62), float(0.9), isCloth), gr.mul(0.6)), float(0.96), isCloth);
+    // worn cloth: greyed by dust, most on what faces up; its nap catches light from behind along the edges
+    const nap = float(1).sub(abs(dot(positionViewDirection, normalViewGeometry))).pow(3);
+    c = mix(c, vec3(0.175, 0.158, 0.130), isCloth.mul(Nw.y.mul(0.5).add(0.5).mul(w1.g).mul(0.34).add(0.05))).mul(isCloth.mul(nap).mul(0.9).add(1));
     // putty and whitewash smeared over the bars of the sash by glaziers and painters
     const putty = smoothstep(0.62, 0.72, w2.g.mul(0.6).add(w1.g.mul(0.4))).mul(sash).mul(0.75);
     c = mix(c, vec3(0.36, 0.33, 0.275), putty); rough = mix(rough, float(0.85), putty);
     // settled dust on what faces up
-    const up = smoothstep(0.55, 0.95, normalWorldGeometry.y).mul(smoothstep(0.3, 0.8, w1.g.add(sash.mul(0.25)))).mul(mix(float(0.5), float(0.75), sash)).mul(isCloth.mul(-0.7).add(1));
+    const up = smoothstep(0.55, 0.95, Nw.y).mul(smoothstep(0.3, 0.8, w1.g.add(sash.mul(0.25)))).mul(mix(float(0.5), float(0.75), sash)).mul(isCloth.mul(-0.7).add(1));
     c = mix(c, vec3(0.21, 0.185, 0.15), up); rough = mix(rough, float(0.95), up); metal = metal.mul(up.oneMinus());
     const nv = bump(nxy(sN).mul(mix(mix(float(0.9), float(0.45), steel), float(0.7), isWood)), q).toVar();
-    object.colorNode = c; object.roughnessNode = clamp(rough, 0.16, 1); object.metalnessNode = metal; object.normalNode = nv; object.aoNode = mk.x.mul(sN.a);
+    object.colorNode = c; object.roughnessNode = clamp(rough, 0.16, 1); object.metalnessNode = metal; object.normalNode = nv; object.aoNode = mk.x.mul(sN.a).pow(mix(float(1), float(0.45), isCloth));
     // wool and linen scatter; next to no shine, even at a glance along the cloth
     object.specularIntensityNode = mix(float(1), float(0.12), isCloth);
-    object.userData.hallIrradiance = hall.irradiance(P.add(normalWorldGeometry.mul(0.12)), toWorld(nv)).mul(mk.x.mul(0.6).add(0.4));
+    object.userData.hallIrradiance = hall.irradiance(P.add(Nw.mul(0.12)), toWorld(nv)).mul(mix(mk.x, mk.x.sqrt(), isCloth).mul(0.6).add(0.4));
   }
 
   // ---------------------------------------------------------------- paint marks, signs, chalk

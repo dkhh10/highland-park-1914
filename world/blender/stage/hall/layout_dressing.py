@@ -20,6 +20,11 @@ def dress(S, A, year, D, KIT):
         L, dp = size(p)[1], size(p)[0]; S.put(p, x, y, **k)
         if block: S.block(x, x + dp, y, y + L)
         return y + L
+    def rail(p, x, y, rz=0):
+        """A coat rail from (x, y), its hooks filled."""
+        S.put(p, x, y, rz=rz); dx, dy = {0: (0, 1), 90: (-1, 0), 180: (0, -1), 270: (1, 0)}[rz]
+        for i in range(9):
+            if i % 4 != 2 and h01(x, y, i) < .84: t = (i + .5) * 2.6 / 9 / FT; S.put(f"coat{int(h01(x, y, i, 2) * 6) % 6}", x + dx * t, y + dy * t, .02 / FT, rz=rz, s=.96 + .08 * h01(x, i), sz=1.)
     def back(p, y1, x, **k):
         """Same part facing west, its back at x; runs south from y1."""
         L, dp = size(p)[1], size(p)[0]; S.put(p, x, y1, rz=180, **k); S.block(x - dp, x, y1 - L, y1)
@@ -51,7 +56,7 @@ def dress(S, A, year, D, KIT):
         decal(f"chalk{i}", W0 + 19.99, a + 16.0, 1.38, .52, .32, "E")
     # coats and pails where the gangs hang them: on the shafts' sides and the clear stretches of the wall
     for i, (a, b) in enumerate(SH):
-        S.put(f"coats{i}", W0 + 8 + 2.6 / FT, b + .02, rz=90); S.put(f"coats{(i + 1) % 3}", W0 + 9, a - .02, rz=270)
+        rail(f"coats{i}", W0 + 8 + 2.6 / FT, b + .02, 90); rail(f"coats{(i + 1) % 3}", W0 + 9, a - .02, 270)
 
     # ---------------------------------------------------------------- west wall and west bay
     def run(y0, y1, kinds, tag, gap=.25):
@@ -63,7 +68,9 @@ def dress(S, A, year, D, KIT):
             if y + L > y1: break
             if h01(y, tag, 5) < .10:
                 S.put(pick(["ladder", "barrel", "trestle"][:2], y, 9), W0 + 1.6, y + 1.8, rz=90 * h01(y, 2)); y += 3.6; continue
-            wall(p, y, seed=h01(y, tag, 1)); y += L + gap + h01(y, tag, 2) * .8
+            if p.startswith("coats"): rail(p, W0, y); S.block(W0, W0 + 1.6, y, y + L)
+            else: wall(p, y, seed=h01(y, tag, 1))
+            y += L + gap + h01(y, tag, 2) * .8
     def island(y0, y1, x, tag, kinds=STORE):
         """Double rack file in the west bay: one side opens east, the other west; gangways every 25 ft."""
         y = y0
@@ -78,11 +85,20 @@ def dress(S, A, year, D, KIT):
         for a, b in ((124, 180), (264, 332), (468, 552), (620, 732)): island(a, b, 751.6, a)
         for y in (372., 416., 580.): S.put("trestle", 748.6, y - 6); S.block(748.6, 751.9, y - 7, y + 5)
     else:
-        run(208, 232, STORE, 2); run(340, 388, WORK, 3); run(411, 587, WORK + STORE[:4], 4, 1.6); run(612, 738, STORE + ["barrels1", "barrels0"], 5)
+        # what the trucks bring from the other departments waits here until it is carried to the lines: wheels, tanks, small stock;
+        # along the wall the benches of the repair men and the places where the gangs wash, eat and leave their coats
+        MEN = ["wall_bench0", "coats1", "wall_bench1", "coats0"]
+        run(208, 232, STORE, 2); run(340, 388, WORK + MEN[:2], 3, .8); run(411, 470, WORK + MEN, 4, .8); run(470, 587, STORE[:6] + ["bench_vice0", "wall_bench0", "crates1"], 4, .7); run(612, 738, STORE + ["barrels1", "barrels0"], 5)
+        S.put("wash_trough", W0 + 8, 410.1 + .4, rz=0); S.block(W0 + 8, W0 + 10, 410, 421)
         for a, b in ((474, 546), (650, 732)): island(a, b, 751.6, a)
+        for a, b, tag in ((342, 386, 1), (430, 470, 2), (551, 586, 3), (613, 646, 4)):
+            y = a
+            while y < b - 6:
+                p = pick(["wheel_row0", "wheel_row1", "tank_pile0", "wheel_row0", "crates0", "tank_pile1", "crates1", "wheel_row1"], y, tag, 21); L = size(p)[1]
+                if y + L > b: break
+                wall(p, y, 752.2, seed=h01(y, tag, 1)); q = pick(["tank_pile1", "wheel_row1", "crates1", "tank_pile0", "wheel_row0"], y, tag, 22)
+                back(q, y + size(q)[1], 751.9, seed=h01(y, tag, 4)); y += max(L, size(q)[1]) + (.5 if h01(y, tag, 7) < .7 else 3.4)
         S.put("trestle", 749, 418); S.block(749, 752.3, 417, 429)
-        # the repair corner: benches and stools facing the room
-        for k, y in enumerate((466., 480.5)): wall(f"bench_vice{k}", y, 756.4) if False else None
 
     # tool crib between the south shaft and the first bench: slatted front, racks behind
     y = 208.2 if year == "1913" else 210.

@@ -51,11 +51,11 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       layout = lay;
       const parts = (await json<Record<string, PartMeta & { lods: unknown[] }>>("parts.json"))!;
       light = await json<LightFile>("light/light.json");
-      const [tex, stain, noise, s13, s14, marks, street] = await Promise.all([
+      const [tex, stain, noise, s13, s14, marks, street, yard] = await Promise.all([
         loadLayers(layers.layers.map((_, i) => url(`tex/L${String(i).padStart(2, "0")}.webp`)), layers.layers, layers.px, px, aniso),
         loadPlain(url("tex/stain.webp"), { repeat: true, aniso }), loadPlain(url("tex/noise.webp"), { repeat: true }),
         loadPlain(url("splat_1913.webp"), { aniso: 4, flipY: false }), loadPlain(url("splat_1914.webp"), { aniso: 4, flipY: false }),
-        loadPlain(url("tex/decals.webp"), { srgb: true, aniso: 8 }), loadPlain(url("street.webp"), { aniso: 4, flipY: false }),
+        loadPlain(url("tex/decals.webp"), { srgb: true, aniso: 8 }), loadPlain(url("street.webp"), { aniso: 4, flipY: false }), loadPlain(url("yard.webp"), { aniso, flipY: false }),
       ]);
       splat["1913"] = s13; splat["1914"] = s14;
       if (light) for (const y of ["1913", "1914"] as Year[]) {
@@ -68,7 +68,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       hall = new HallAmbient(probes["1913"] ?? flatProbes(lo, hi, [0.34, 0.33, 0.31], [0.5, -0.05, 0.1]), roomOf(lay, rows));
       mats = makeMaterials({ layers: tex, stain, noise, splat: s13, lm: lm["1913"] ?? noise, lmc: lmc["1913"] ?? noise, decals: marks }, hall, { x0: lay.x[0], w: lay.x[1] + 0.2 - lay.x[0], y0: lay.y[0], len: lay.y[1] - lay.y[0], bay: lay.bay, rows });
       ambientLight = new HallAmbientLight(hall); c.scene.add(ambientLight);
-      ext = buildExterior(lay, noise, tex, stain, street); const extMat = extMaterial(tex, noise); root.add(ext.group);
+      ext = buildExterior(lay, noise, tex, stain, street, yard); const extMat = extMaterial(tex, noise); root.add(ext.group);
       const node = new Map<string, THREE.Mesh>();
       glb.updateMatrixWorld(true);
       glb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { const m = o as THREE.Mesh; m.matrix.copy(m.matrixWorld); m.matrixAutoUpdate = false; node.set(m.name.replace(/[._]?L(\d)$/, ".L$1"), m); } });
@@ -96,7 +96,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
     },
     setYear(y) { apply(y); },
     update() {
-      uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); ext.setHeight(ctx.camera.matrixWorld.elements[13]); },
+      uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); ext.update(ctx.camera); },
     blockers(): readonly WalkBlocker[] { return layout.blockers[year].map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ })); },
     stats() { const s = fields[year]?.stats() ?? { draws: 0, tris: 0 }; return { draws: s.draws + ext.draws, tris: s.tris + ext.tris }; },
     force() { fields[year]?.update(ctx.camera, true); },
