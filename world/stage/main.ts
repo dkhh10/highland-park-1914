@@ -241,7 +241,7 @@ function enter(): void {
   entered = visitor.enabled = true;
   $("start").classList.add("gone");
   $("hud").hidden = false;
-  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year<br>Shift faster, F fly, P pause";
+  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year<br>Shift faster, F fly, P pause, Esc frees the mouse";
   setTimeout(() => $("hints").classList.add("gone"), 14000);
   if (!coarse) void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined);
   caption();
@@ -300,7 +300,7 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, frame: frameNo, fly: visitor.fly,
+  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly,
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info,
 });

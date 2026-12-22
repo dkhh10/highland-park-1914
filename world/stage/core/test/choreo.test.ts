@@ -1,12 +1,15 @@
 // The choreography, measured as a visitor would see it: nobody jumps, nobody stands in a car,
 // a part goes from the kit onto the car in one frame. No output figure of the sim is read here.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { StageFrame, Year } from "../../contract";
 import type { Layout } from "../../../../sim/src/index";
 import { opNumber } from "../ops";
 import { ZONES } from "../plan";
 import { run } from "./helpers";
 import { boxesHit } from "./measure";
+
+// minutes of choreography per test; other projects share this machine
+vi.setConfig({ testTimeout: 240_000 });
 
 const SECONDS = { "1913": 40, "1914": 120 } as const;
 

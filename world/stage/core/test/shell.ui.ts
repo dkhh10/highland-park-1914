@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 if (arg("from", "")) process.env.STAGE_FROM = arg("from", "");
 const [W, H] = arg("size", "1600x900").split("x").map(Number);
-type Live = { year: string; entered: boolean; paused: boolean; speed: number; t: number; frame: number; fly: boolean; x: number; y: number; z: number; yaw: number; cpu: number; men: number[][]; backend: string; gaps: string[]; info: { draws: number; triangles: number } };
+type Live = { year: string; entered: boolean; paused: boolean; speed: number; now: number; t: number; frame: number; fly: boolean; x: number; y: number; z: number; yaw: number; cpu: number; men: number[][]; backend: string; gaps: string[]; info: { draws: number; triangles: number } };
 declare const window: { __stageLive(): Live; __stageError?: string };
 
 const { createServer } = await import("vite");
@@ -32,7 +32,7 @@ try {
   check("walk in", a.entered && !(await page.locator("#hud").isHidden()), `${a.backend}, ${a.gaps.length} gaps`);
   await page.waitForTimeout(1500);
   let b = await live();
-  check("time runs at 1x", b.t > a.t && Math.abs((b.t - a.t) / 1500 - 1) < 0.5, `${((b.t - a.t) / 1500).toFixed(2)} s per s`);
+  check("time runs at 1x", b.t > a.t && Math.abs((b.t - a.t) / (b.now - a.now) - 1) < 0.1, `${((b.t - a.t) / (b.now - a.now)).toFixed(3)} s per s`);
   check("men move", b.men.some((m, i) => Math.hypot(m[0] - a.men[i][0], m[1] - a.men[i][1]) > 0.3));
 
   a = await live();
@@ -53,6 +53,7 @@ try {
   b = await live();
   check("year changes in place on one key", Math.hypot(b.x - a.x, b.z - a.z) < 0.02 && Math.abs(b.yaw - a.yaw) < 1e-3, `${ms} ms, no loading`);
   await page.waitForTimeout(1200);
+  await page.evaluate(() => document.exitPointerLock()); // a visitor presses Esc
   await page.click('#years button[data-year="1913"]');
   await page.waitForFunction(() => window.__stageLive().year === "1913", undefined, { timeout: 10_000 });
   check("year changes with the visible control", true);
@@ -65,10 +66,10 @@ try {
   await page.click("#pause");
   for (let i = 0; i < 3; i++) await page.click("#faster");
   a = await live(); await page.waitForTimeout(2000); b = await live();
-  check("speed", b.speed === 15 && (b.t - a.t) / 2000 > 7, `${((b.t - a.t) / 2000).toFixed(1)} s per s at 15x`);
+  check("speed", b.speed === 15 && (b.t - a.t) / (b.now - a.now) > 12, `${((b.t - a.t) / (b.now - a.now)).toFixed(1)} s per s at 15x`);
   for (let i = 0; i < 3; i++) await page.click("#faster");
   a = await live(); await page.waitForTimeout(3000); b = await live();
-  console.log(`      at 1000x: ${((b.t - a.t) / 3000).toFixed(0)} s per s reached`);
+  console.log(`      at 1000x: ${((b.t - a.t) / (b.now - a.now)).toFixed(0)} s per s reached`);
   for (let i = 0; i < 6; i++) await page.click("#slower");
   await page.keyboard.press("KeyF"); await page.keyboard.down("KeyE"); await page.waitForTimeout(700); await page.keyboard.up("KeyE");
   b = await live();
