@@ -1,0 +1,43 @@
+# Facts behind the men
+
+Every value is sourced or marked **estimate**. Source ids: `docs/sources.md`.
+
+## Dress
+
+| Fact used | Value | Source |
+|---|---|---|
+| Headwear | caps 44 to 54 %, bare 35 to 39 %, soft felt hats about 9 % | S379, `docs/research/costume_census.md` |
+| How caps sit | level 85 %, pulled down 15 %, never pushed back | S379 |
+| Shirt tone | light 64 %, mid 14 %, dark 20 %; no stripes seen | S379 |
+| Rolled sleeves | 17 to 22 % | S379 |
+| Aprons | 30 to 35 % | S379 |
+| Moustache | about 25 % (15 to 35), no beards | S379 |
+| Braces against belts | 65 % / 35 %; web 1 to 1.5 in wide, buttoned inside the waistband, no clips | S382, `docs/research/braces_fastening.md` |
+| Trousers | dark 83 % | S379 |
+| Badge | German-silver Ford badge worn by every hourly man; place on the body not stated | S001 p.44 |
+| Badge place, diameter 35 mm | on the chest: brace, waistcoat, apron bib (one is seen on the chest of an overall suit, S001 p.126) | estimate |
+| Two of three prototype men have rolled sleeves (more than the census share) | chosen to show forearms | estimate, not for the crowd mix |
+| Garment cut (panel shapes, ease, hem widths, five-button waistcoat, high waist) | working cut of about 1910 | estimate |
+| Cloth weights: shirt 170, trousers 420, waistcoat 550, apron 380 g/m2 | typical flannel shirting, heavy wool, duck | estimate |
+| Boot shape, 26 mm heel, 148 mm shaft | laced ankle boot | estimate |
+
+## People
+
+| Fact used | Value | Source |
+|---|---|---|
+| Faces | random draws from the ICT-FaceKit identity space (seed 11, draws 5, 9, 13); nobody is portrayed | invented |
+| Ages 24, 52, 44; stature 1.735, 1.70, 1.68 m | inside the range asked for | estimate |
+| Dirt on cuffs, knees, apron, hands | where hands wipe and knees rest | estimate |
+
+## Work clip
+
+| Fact used | Value | Source |
+|---|---|---|
+| Frame half width 0.29 m, top 0.635 m above the plane the tyres stand on | cars builder, from Page 1915 fig. 5 | as given by the lead |
+| Wrench 0.25 m open-end, five strokes per loop, one of them short | | estimate |
+| Truck handle height 1.03 m, trunk lean 24 degrees | | estimate |
+| Walk speed 1.24 to 1.29 m/s, push 1.02 to 1.06 m/s | from the mocap stride after retargeting; the runtime scales the rate to the simulated speed | estimate |
+
+Open: on the 1914 line the car rides on rails, so the frame top stands about 0.91 m above the floor
+(lines 1 and 3, rail tops 24.5 in, S001 p.111, with `B.railTop + 0.03 - 0.381` of the core plan). The bent
+clip here serves 1913 only; 1914 needs a second, nearly upright work clip.

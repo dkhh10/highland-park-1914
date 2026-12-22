@@ -57,7 +57,7 @@ def seg(L_, h): return max(2, int(round(L_ / h)))
 SHIRT = dict(rho=.17, ks=500., kb=45., kappa=4.0e-6)
 WOOL = dict(rho=.42, ks=900., kb=90., kappa=1.6e-5)
 VEST = dict(rho=.55, ks=1200., kb=160., kappa=5.0e-5)
-DUCK = dict(rho=.38, ks=1500., kb=260., kappa=3.0e-5)
+DUCK = dict(rho=.38, ks=1500., kb=260., kappa=1.1e-4)
 WEB = dict(rho=.45, ks=2500., kb=1500., kappa=8.0e-5)
 
 
@@ -166,7 +166,7 @@ def apron(F, h=.0155, side=.40):
     sk = Panel("skirt", e, h, pl); nw = F.torso(1, None, .03)
     # neck loop: bib corner, over the shoulder by the neck, round the nape
     x0 = bw - .012; up = lambda sg: [nw(np.array([sg * x]), np.array([y]))[0] for x, y in ((x0, yt - .01), (x0 * .98, yt + .05), (.092, yt + .12))]; top = float(F.ridge(np.array([.08]))[0]) + .015; nz = F.neck[2]
-    loop_ = up(1) + [np.array([.082, top, nz + .03]), np.array([.074, top + .012, nz - .035]), np.array([.035, top + .012, nz - .083]), np.array([0, top + .010, nz - .092])]; loop_ = np.array(loop_ + [q * [-1, 1, 1] for q in loop_[:-1][::-1]]); n1, _ = strip(F, "loop", curve(*loop_, n=8), .026, h=.013)
+    loop_ = up(1) + [np.array([.082, top, nz + .03]), np.array([.074, top + .012, nz - .035]), np.array([.035, top + .012, nz - .083]), np.array([0, top + .010, nz - .092])]; loop_ = np.array(loop_ + [q * [-1, 1, 1] for q in loop_[:-1][::-1]]); n1, _ = strip(F, "loop", curve(*loop_, n=8), .026, h=.013, slack=.94)
     ties = []
     for sg in (1, -1):
         th = np.linspace(2 * np.pi * (ww - .008) / per, np.pi - .02, 14); a, b_, c = F.ell(np.full(14, yw), None, .035); q = np.stack([sg * a * np.sin(th), yw - .008 + .012 * (th - th[0]), c + b_ * np.cos(th)], 1); p, _ = strip(F, "tie" + "LR"[sg < 0], q, .022, h=.013); ties.append(p)
@@ -185,7 +185,7 @@ def apron(F, h=.0155, side=.40):
         for x in (-.012, 0, .012): sg = 1 if first == hold[0] else -1; lk.append((G.part[pt(sg * (x0 + x), yt)], G.part[o + n + first], abs(d[first] - d[end[0]]) + .004))
     for p in ties: G.hold += [(G.part[i], .022) for i in G.ids(p.name)]
     G.hold += [(G.part[pt(sg * ww * q, yw)], .026) for sg in (1, -1) for q in (1, .97)]
-    G.links = lk; pf = G.pid[G.F[:, 0]]; G.fabric["stiff"] = np.where(pf > 0, 3., 1.); return G
+    G.links = lk; pf = G.pid[G.F[:, 0]]; G.fabric["stiff"] = np.where(pf > 0, 8., 1.); return G
 
 
 def braces(F, width=.034, off=.045):
