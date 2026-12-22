@@ -54,8 +54,7 @@ hidden tab. `prefers-reduced-motion` plays no clanks at the change of year and l
 
 ## 4. Known gaps
 
-- Hands on screen and blows in the ear are not yet locked together: section 7 names the data that would do it.
-  Place, operation and, for the wrench and for steps, the pace agree; the single stroke does not.
+- Hands on screen and blows in the ear: section 7 says what agrees and what does not yet.
 - The hammer of a Ford assembler of 1914, a Ford chain block and the chain drive itself are stood in for by
   other tools of the same kind.
 
@@ -88,32 +87,16 @@ each, standing still: entrance, middle (z -118), end of the line (z -150).
 These are choices for being heard on loudspeakers and headphones, not historical values. Two ears in a real
 hall separate directions far better than a recording does; the quieter bed stands in for that.
 
-## 7. What ear and eye need to strike together
+## 7. Ear and eye strike together
 
-Looked up on branch stage-men at 2f43bd5a. There is no men module yet (`world/stage/men/index.ts`), so nothing
-says which man plays which clip at which moment. The baked files carry one clip each and no stroke marks:
+Sound asks for strokes in one place, `strokes()` in `world/stage/audio/strokes.ts`. The three nearest men at work,
+none further than 7 m, strike at the marks of the clip they play: `clipOf()` and `phaseOf()` in
+`world/stage/men/timing.ts`, marks in `assets/stage/men/hits.json`, format in `docs/showpiece/men_format.md`
+section 6 (branch stage-men, 1b4650d5). No number is copied. All others follow the list of movements of their
+operation, whose strokes nobody can see. Three and not all, because a clip pulls its wrench almost without pause.
 
-| Clip | Loop | Strokes, from `world/blender/stage/men/clips.py` | Used now |
-|---|---|---|---|
-| work (man A), wrench | 110 frames at 30 = 3.67 s | five pulls, one each 0.2 of the loop: pull from phase k/5 to (k + 0.42)/5, return until (k + 1)/5; size 1, 0.9, 1.05, 0.35, 0.8; right hand; the left holds the rail | wrench strokes 0.733 s apart |
-| walk (man B) | 34 frames = 1.13 s at 1.26 m/s | two steps; heel strikes not marked | step length 0.715 m |
-| push (man C) | 41 frames = 1.37 s at 1.02 m/s | two steps; heel strikes not marked | step length 0.70 m |
-
-Needed, and enough:
-
-1. **In each clip's header, `marks`**: a list of `{ phase: 0..1, hand: "L" | "R" | "both" | "footL" | "footR", kind, size: 0..1 }`,
-   one entry per contact that would be heard. `kind` is one of `strike` (hammer lands), `seat` (wrench set on the
-   nut), `pull` (moment of greatest force), `click` (brace turned through), `set` (part touches the car),
-   `pick` (part leaves the stack), `heel`. For the wrench loop that is `seat` at k/5 and `pull` at (k + 0.21)/5.
-2. **Which clip a man plays and at which phase, as a pure function both can call**: `clipAt(man: ManPose, t): { clip, phase }`,
-   in `world/stage/core/` or `contract.ts`, because modules may not import one another. Today sound works out
-   its own strokes from the same simulated operation.
-3. **For blows that are rare and loud** (motor lowered, axle set down, last pull on a nut): the clip bends to the
-   operation. Sound already knows their moment as a share of the operation (`phrase()` in
-   `world/stage/audio/phrases.ts`); moved into the core, the men could aim the `set` mark at it.
-
-The men builder is making 1 and 2 (`hits.json`, `world/stage/men/timing.ts`, `docs/showpiece/men_format.md` section 6).
-Sound asks for strokes in one place only, `strokes()` in `world/stage/audio/strokes.ts`.
-
-With 1 and 2, sound plays the marks of the men within about 8 m and keeps its own strokes for the rest, whose
-hands nobody can follow.
+- **Not in step on screen yet**: the picture does not use `timing.ts` so far; it will with the new runtime of the men.
+- For a man heard from his clip, the clip's strokes replace the list's wrench, brace, taps and hammer. Parts set
+  down, tools taken up and the hoist still come from the list and have no mark in the picture.
+- Still wanted from the men: `set` marks where a part touches the car, `tap` for split pins, a pose that
+  hammers, brace strokes, and heel strikes in walk, carry and push (steps follow the ground, not the foot).

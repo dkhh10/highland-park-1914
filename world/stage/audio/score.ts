@@ -7,7 +7,7 @@ import type { StageFrame, Year } from "../contract";
 import { hash01 } from "../../src/instances";
 import { LINES, ROOM } from "./acoustics";
 import { density, phrase, type Phrase } from "./phrases";
-import { strokes } from "./strokes";
+import { SEEN, SEEN_MEN, strokes, type Hands } from "./strokes";
 import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
@@ -35,7 +35,7 @@ export interface ScoreOut {
 }
 export interface Ear { x: number; y: number; z: number }
 
-interface Man { who: number; op: string | null; progress: number; phrase: Phrase | null; next: number; cue: number; stride: number; left: boolean; carrying: string | null; car: number; fresh: boolean }
+interface Man extends Hands { who: number; op: string | null; progress: number; cue: number; stride: number; left: boolean; carrying: string | null; car: number; fresh: boolean }
 interface Motor { since: number; seed: number }
 
 const PART: Record<string, [ShotId, number, number]> = {
@@ -61,6 +61,8 @@ export class Score {
   private last = -1;
   private wall = 0;
   private reach = 0;
+  /** Within this distance (m) a man strikes with the clip on screen. */
+  private seen = SEEN;
   private ear: Ear | null = null;
   private ownStride = 0;
   private dockZ = Infinity;
@@ -94,11 +96,11 @@ export class Score {
       out.sounds.push({ delay, shot, level: s.level + gain + (this.rnd() - 0.5) * s.spread, x, y, z, soft, who });
     };
     if (!f.paused && dtSim > 0) {
-      this.work(f, first, dt, dtSim, bed, say);
+      this.work(f, ear, first, dt, dtSim, bed, say);
       this.floor(f, dt, dtSim, bed, say, ear);
       this.lines(f, bed, dt, say, ear);
       this.deliveries(f, say);
-    } else if (first) this.work(f, true, 0, 0, bed, say);
+    } else if (first) this.work(f, ear, true, 0, 0, bed, say);
     out.reach = this.near(f, ear, dt);
     this.ownSteps(ear, dt, f, out);
     this.steady(f, out, dtSim, bed, ear);
@@ -108,11 +110,11 @@ export class Score {
 
   // ------------------------------------------------------------------ hands
 
-  private work(f: StageFrame, first: boolean, dt: number, dtSim: number, bed: boolean, say: Say): void {
+  private work(f: StageFrame, ear: Ear, first: boolean, dt: number, dtSim: number, bed: boolean, say: Say): void {
     let started: { id: string; m: Man; op: string; car: number }[] | null = null;
     for (const p of f.men) {
       let m = this.men.get(p.id);
-      if (!m) this.men.set(p.id, (m = { who: this.rnd(), op: null, progress: 0, phrase: null, next: 0, cue: 0, stride: this.rnd(), left: false, carrying: p.carrying, car: -1, fresh: true }));
+      if (!m) this.men.set(p.id, (m = { who: this.rnd(), op: null, progress: 0, phrase: null, next: 0, clip: null, phase: 0, cue: 0, stride: this.rnd(), left: false, carrying: p.carrying, car: -1, fresh: true }));
       const works = p.op !== null && p.progress >= 0;
       if (works && (m.op !== p.op || p.progress < m.progress - 0.2)) {
         m.op = p.op; m.phrase = null;
@@ -156,10 +158,11 @@ export class Score {
       const x = p.target ? p.target[0] : p.x, y = p.target ? p.target[1] : 0.9, z = p.target ? p.target[2] : p.z;
       if (bed) {
         if (p.action === "work" && this.rnd() < density(q) * (f.speed > 100 ? 4 : f.speed > 20 ? 3 : 2) * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt, true, m.who);
-        strokes(p, this.year, f.t, m, p1); // moves on, so that a slower clock finds its place
+        strokes(p, this.year, f.t, f.speed, m, p0, p1, false); // moves on, so that a slower clock finds its place
         continue;
       }
-      for (const h of strokes(p, this.year, f.t, m, p1)) say(h.shot, x, y, z, h.gain, p1 > p0 ? (dt * Math.max(0, h.at - p0)) / (p1 - p0) : 0, bed, m.who);
+      const seen = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2 <= this.seen * this.seen;
+      for (const { hit, when } of strokes(p, this.year, f.t, f.speed, m, p0, p1, seen)) say(hit.shot, x, y, z, hit.gain, dt * when, bed, m.who);
     }
   }
   private carAt(f: StageFrame, x: number, z: number): number {
@@ -175,6 +178,7 @@ export class Score {
     const d: number[] = [];
     for (const p of f.men) if (p.action === "work" && p.progress >= 0 && this.men.get(p.id)?.phrase?.hits.length) d.push(Math.hypot(p.x - ear.x, p.z - ear.z));
     d.sort((a, b) => a - b);
+    this.seen = Math.min(SEEN, d[SEEN_MEN - 1] ?? SEEN) + 1e-6;
     const want = Math.max(5, Math.min(18, d[Math.min(9, d.length - 1)] ?? 10));
     return (this.reach = this.reach ? this.reach + (want - this.reach) * (1 - Math.exp(-dt / 1.5)) : want);
   }

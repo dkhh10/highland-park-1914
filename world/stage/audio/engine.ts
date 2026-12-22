@@ -43,6 +43,8 @@ const FOCUS_FAR = 1.4, FOCUS_DB = 18;
 export const focus = (r: number, reach: number): number => { const u = Math.max(0, Math.min(1, (r / reach - 1) / (FOCUS_FAR - 1))); return -FOCUS_DB * u * u * (3 - 2 * u); };
 /** Corner below which distant feet, wheels and talk are left out, so that the bed has no floor of rumble (Hz). */
 const lowCut = (r: number): number => 60 + 240 * Math.min(1, r / 14);
+/** What a blow of the bed loses to its slow attack and dull tone, given back (measured, 1x against 60x). */
+const SOFT_DB = 5;
 /** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
 const HALL = 0.6;
 /** A gain and distance law shared by everything that sounds. */
@@ -230,8 +232,8 @@ export class Engine {
     if (dt <= 0) return 1;
     const e = energy / dt;
     if (!s.bed) { this.usual = this.usual ? this.usual + (e - this.usual) * (1 - Math.exp(-dt / 6)) : e; this.lately = 0; return 1; }
-    this.lately = this.lately ? this.lately + (e - this.lately) * (1 - Math.exp(-dt / 0.3)) : e;
-    return this.usual && this.lately ? Math.max(0.2, Math.min(5, Math.sqrt((this.usual * 10 ** ((1 + 4 * s.rush) / 10)) / this.lately))) : 1;
+    this.lately = this.lately ? this.lately + (e - this.lately) * (1 - Math.exp(-dt / 0.12)) : e;
+    return this.usual && this.lately ? Math.max(0.2, Math.min(8, Math.sqrt((this.usual * 10 ** ((SOFT_DB + 1 + 4 * s.rush) / 10)) / this.lately))) : 1;
   }
 
   private blows(s0: ScoreOut, now: number): void {
