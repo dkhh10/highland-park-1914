@@ -70,6 +70,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Stands go when the wheels are on, the tall horse stays | one hub height for all stages | the simulation has no lifting operation | E |
 | Hand trucks | 66 x 28 deck at 17, four iron wheels of 13.4 | no source found for the truck of the chassis department | E |
 | What lies where beside a stand | front of the car on the truck aisle, tank and frame along the side | R057 (tank on the floor beside the stand); the rest by the core's `KIT_AT` | E |
+| Dashes on a truck | upright, leaning against the handle, no rack | none | E |
 | Units on a truck | as `chassis.A.truck.*.load` | simulation | see params |
 
 ## What carries the cars, 1914
@@ -88,7 +89,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Radiator slide | steep wooden trough with plank sides, table with a lip at its foot | S001 plate leaf 168, R012 | shape S, sizes E |
 | Wheel chute from the floor above, wheels on edge in rows | 36 x 12 clear | S147 p.23, S106 plan; R012 | E |
 | Belt casing of a chain drive | riveted sheet steel, dark below, light above | R015 to R017 | shape S, sizes E |
-| Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size and number |
+| Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size; one pair per line at the end of operation 44 (E) |
 | Exhaust hood | sheet-iron box in a pipe frame with a duct, hose to the tail pipe | R018 | shape S, sizes E |
 | Racks, benches, barrels, rod bundles on the column rows | three-deck whitewashed box racks | S001 leaves 165, 168 | things S, places E |
 
