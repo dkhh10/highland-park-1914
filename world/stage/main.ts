@@ -147,7 +147,7 @@ function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
   for (const m of modules) m.update(f);
   if (!still) visitor.update(dt, camera, blockers());
-  pipe.render(dt);
+  pipe.render(dt, f.paused);
   frameNo++;
 }
 let last = 0;

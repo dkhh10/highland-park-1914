@@ -84,15 +84,15 @@ export class Pipeline {
   private readonly shaftRT = rt("shafts");
   private readonly litRT = [rt("lit a", THREE.HalfFloatType, THREE.RGBAFormat, false), rt("lit b", THREE.HalfFloatType, THREE.RGBAFormat, false)];
   private readonly hist = [rt("history a"), rt("history b")];
-  private readonly bloomRT: THREE.RenderTarget[] = Array.from({ length: 6 }, (_, i) => rt(`bloom down ${i}`));
-  private readonly bloomUp: THREE.RenderTarget[] = Array.from({ length: 5 }, (_, i) => rt(`bloom up ${i}`));
+  private readonly bloomRT: THREE.RenderTarget[] = Array.from({ length: 5 }, (_, i) => rt(`bloom down ${i}`));
+  private readonly bloomUp: THREE.RenderTarget[] = Array.from({ length: 4 }, (_, i) => rt(`bloom up ${i}`));
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
 
   // uniforms
   private readonly u = {
     proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewOld: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
     size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), near: uniform(0.08), far: uniform(420),
-    reset: uniform(1), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
+    reset: uniform(1), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
   private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "up" | "eye" | "final" | "taa", THREE.NodeMaterial>;
@@ -256,7 +256,9 @@ export class Pipeline {
           const s = float(0).toVar();
           If(near, () => { s.assign(step(q0.z, texture(shadowMaps[0].depth).load(ivec2(vec2(q0.x, q0.y.oneMinus()).mul(vec2(shadowMaps[0].node.shadow.mapSize.x, shadowMaps[0].node.shadow.mapSize.y)))).r)); })
             .Else(() => { s.assign(step(q1.z, texture(shadowMaps[1].depth).load(ivec2(vec2(q1.x, q1.y.oneMinus()).mul(vec2(shadowMaps[1].node.shadow.mapSize.x, shadowMaps[1].node.shadow.mapSize.y)))).r)); });
-          sum.addAssign(s.mul(dens(P.y)).mul(exp(t.mul(-0.007))));
+          // dust hangs in drifting swathes, half as much again or half as little (estimate)
+          const swath = sin(P.x.mul(1.3).add(P.y.mul(2.1)).add(u.air.mul(0.21))).add(sin(P.z.mul(1.1).sub(P.y.mul(1.7)).sub(u.air.mul(0.16)))).add(sin(P.z.mul(2.9).add(P.x.mul(2.3)).add(u.air.mul(0.27)))).mul(0.17).add(1);
+          sum.addAssign(s.mul(dens(P.y)).mul(swath).mul(exp(t.mul(-0.007))));
         });
         L.addAssign(u.sun.mul(sum.mul(dt).mul(phase)));
       });
@@ -307,19 +309,19 @@ export class Pipeline {
       const p = uv(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar();
       const enc = (c: any) => c.div(luminance(c).mul(k).add(1)), dec = (c: any) => c.div(luminance(c).mul(k).negate().add(1).max(1e-3));
       const pin = p.mul(u.size), at = floor(pin.sub(u.jitter)).toVar();
-      const sum = vec3(0).toVar(), sw = float(0).toVar(), m1 = vec3(0).toVar(), m2 = vec3(0).toVar(), best = float(2).toVar(), bp = vec2(0).toVar(), wmax = float(0).toVar();
+      const sum = vec3(0).toVar(), sw = float(0).toVar(), soft = vec3(0).toVar(), ss = float(0).toVar(), m1 = vec3(0).toVar(), m2 = vec3(0).toVar(), best = float(2).toVar(), bp = vec2(0).toVar(), wmax = float(0).toVar();
       const ycc = (c: any) => vec3(dot(c, vec3(0.25, 0.5, 0.25)), dot(c, vec3(0.5, 0, -0.5)), dot(c, vec3(-0.25, 0.5, -0.25)));
       const rgb = (c: any) => vec3(c.x.add(c.y).sub(c.z), c.x.add(c.z), c.x.sub(c.y).sub(c.z));
       for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
         const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)).toVar();
         const e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
-        sum.addAssign(c.mul(w)); sw.addAssign(w); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
+        sum.addAssign(c.mul(w)); sw.addAssign(w); const v = exp(dot(e, e).mul(-1.1)).toVar(); soft.addAssign(c.mul(v)); ss.addAssign(v); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
         if ((x + y) % 2 === 0) { // centre and corners are enough to find the nearer surface
           const dd = tDepth.load(ivec2(q)).r.toVar();
           If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
         }
       }
-      const cur = sum.div(sw), mean = m1.div(9), sd = sqrt(m2.div(9).sub(mean.mul(mean)).max(0));
+      const mean = m1.div(9), sd = sqrt(m2.div(9).sub(mean.mul(mean)).max(0));
       const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
       const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
       // was this surface in sight a frame ago? If everything read there was clearly nearer, something has moved away from it
@@ -338,6 +340,8 @@ export class Pipeline {
       const box = sd.mul(mix(1.35, 0.9, clamp(speed.div(12), 0, 1))).add(0.0015), dv = h.sub(mean).toVar(), q = abs(dv.div(box)), qm = max(q.x, max(q.y, q.z));
       const clipped = select(qm.greaterThan(1), mean.add(dv.div(qm)), h);
       const num = select(ok.and(seen), min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
+      // a place that has just come into sight has this frame only: smooth it, or the coarse pixels show as steps
+      const cur = mix(soft.div(ss), sum.div(sw), clamp(num.div(4), 0, 1));
       // a pixel that no sample came close to waits for a better one
       const al = max(wmax.div(num.mul(0.9).add(wmax)), 0.035).toVar();
       const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));
@@ -352,19 +356,19 @@ export class Pipeline {
       const c = t(0, 0).toVar(), a = t(-2, -2).toVar(), b = t(0, -2).toVar(), d = t(2, -2).toVar(), e = t(-2, 0).toVar(), f = t(2, 0).toVar(), g = t(-2, 2).toVar(), h = t(0, 2).toVar(), i = t(2, 2).toVar();
       return vec4(box4(t(-1, -1), t(1, -1), t(-1, 1), t(1, 1)).mul(0.5).add(box4(a, b, e, c).add(box4(b, d, c, f)).add(box4(e, c, g, h)).add(box4(c, f, h, i)).mul(0.125)), 1);
     })();
-    this.tUpSmall = texture(this.bloomRT[5].texture); this.tUpBig = texture(this.bloomRT[4].texture);
+    this.tUpSmall = texture(this.bloomRT[4].texture); this.tUpBig = texture(this.bloomRT[3].texture);
     const up = Fn(() => {
       const p = uv(), o = this.texel, s = vec3(0).toVar();
       for (const [x, y, w] of [[-1, -1, 1], [0, -1, 2], [1, -1, 1], [-1, 0, 2], [0, 0, 4], [1, 0, 2], [-1, 1, 1], [0, 1, 2], [1, 1, 1]] as const) s.addAssign(this.tUpSmall.sample(p.add(vec2(x, y).mul(o))).rgb.mul(w / 16));
       return vec4(mix(this.tUpBig.sample(p).rgb, s, 0.62), 1);
     })();
-    this.tMeter = texture(this.bloomRT[4].texture);
+    this.tMeter = texture(this.bloomRT[3].texture);
     const eye = Fn(() => {
       const sum = float(0).toVar(), w = float(0).toVar();
       Loop({ start: int(0), end: int(14 * 8), type: "int", condition: "<" }, ({ i }: any) => {
         const x = float(i.mod(int(14))).add(0.5).div(14), y = float(i.div(int(14))).add(0.5).div(8);
         const k = exp(vec2(x.sub(0.5).mul(1.5), y.sub(0.55).mul(1.6)).length().pow(2).mul(-2)); // looks ahead and a little down
-        sum.addAssign(luminance(this.tMeter.sample(vec2(x, y)).rgb).clamp(0.002, 0.7).log2().mul(k)); w.addAssign(k);
+        sum.addAssign(luminance(this.tMeter.sample(vec2(x, y)).rgb).clamp(0.002, 0.45).log2().mul(k)); w.addAssign(k);
       });
       // an eye between the darkest and the brightest place in the hall adapts about three stops, not fully
       const want = clamp(float(0.135).div(pow(2, sum.div(w).mul(0.8).add(-3.4 * 0.2))), 1.2, 9), old = this.tEye.load(ivec2(0)).r;
@@ -400,7 +404,7 @@ export class Pipeline {
     })();
 
     this.m = { ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final, "curve and lens") };
-    void normalize; void sin; void step;
+    void normalize; void step;
   }
 
   resize(w: number, h: number, ratio: number): void {
@@ -414,8 +418,9 @@ export class Pipeline {
     this.sceneRT.setSize(this.W, this.H); this.litRT.forEach((t) => t.setSize(this.W, this.H));
     for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
     for (const t of this.hist) t.setSize(this.out.x, this.out.y);
-    this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 1)), Math.max(2, this.out.y >> (i + 1))));
-    this.bloomUp.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 1)), Math.max(2, this.out.y >> (i + 1))));
+    // from a quarter of the size: the picture is free of single bright pixels by now, and half size costs three times as much
+    this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
+    this.bloomUp.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
     this.u.size.value.set(this.W, this.H); this.u.half.value.set(this.W / 2, this.H / 2); this.u.out.value.copy(this.out);
     this.cut();
   }
@@ -430,8 +435,10 @@ export class Pipeline {
     this.names.label = null;
   }
 
-  render(dt: number): void {
+  /** `still`: the simulation is paused, so the dust hangs still as well. */
+  render(dt: number, still = false): void {
     const r = this.renderer, c = this.camera, u = this.u;
+    if (!still) u.air.value += Math.min(dt, 0.1);
     if (!this.full) {
       const L = this.sunLight;
       L.target.position.set(HALL.maxX - 3, 0, Math.round(c.position.z)); L.target.updateMatrixWorld();
@@ -479,8 +486,8 @@ export class Pipeline {
       src = t.texture;
     });
     this.pass(this.m.eye, E);
-    for (let k = 4; k >= 0; k--) {
-      const s = k === 4 ? this.bloomRT[5] : this.bloomUp[k + 1];
+    for (let k = 3; k >= 0; k--) {
+      const s = k === 3 ? this.bloomRT[4] : this.bloomUp[k + 1];
       this.tUpSmall.value = s.texture; this.tUpBig.value = this.bloomRT[k].texture;
       this.texel.value.set(1 / s.width, 1 / s.height);
       this.pass(this.m.up, this.bloomUp[k]);
