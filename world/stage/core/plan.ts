@@ -5,7 +5,8 @@
 import plantRaw from "../../layout/plant.json";
 import chassisB from "../../../sim/params/chassis_B.json";
 import chassisEst from "../../../sim/params/chassis_estimates.json";
-import { johnRDerived, type JohnRDerived, type ParamTable } from "../../src/johnR";
+import { johnRDerived, paramFeet, type JohnRDerived, type ParamTable } from "../../src/johnR";
+import scenarioB from "../../../sim/scenarios/slice2/chassis_B.json";
 import type { PlantLayout } from "../../src/layout";
 
 export const FT = 0.3048;
@@ -38,7 +39,7 @@ export const HALL = {
 /** The plan's west shafts (D128) as built, plus the south one (Y 185 to 207) that stands in the opened hall of 1913 (D248). */
 export const SHAFTS_FT = [{ X: [742.5, 762.5], Y: [185, 207] }, ...JOHN_R.westShafts.map((s) => ({ X: s.X, Y: s.Y }))];
 
-/** Visitor's first position: on the west column line in the middle of a bay, free in both years. */
+/** Truck openings keep clear of this bay. */
 export const VISITOR_Y_FT = 333.3;
 /** Middles of the 20-ft bays on the west column line where returning trucks cross into the west bay (not at the visitor's bay). */
 export const TRUCK_OPENINGS_Z: number[] = COLUMN_Z.slice(0, -1).map((c, i) => (c + COLUMN_Z[i + 1]) / 2).filter((z) => Math.abs(z - wz(VISITOR_Y_FT)) > 2);
@@ -156,7 +157,29 @@ export const B = {
   streetX: wx(832.7),
   streetEndZ: wz(330),
 } as const;
+/**
+ * Work zone of every main-line operation (metres from the south end of the line), read from the
+ * scenario and its parameters (D249): equipment that serves an operation stands at `mid`. Zones and
+ * so all these positions are estimates, up to about 25 m from the supply points on the 1914 plan.
+ */
+export const ZONES: Readonly<Record<number, { startM: number; endM: number; mid: number; z: number }>> = (() => {
+  const T = [chassisB, chassisEst] as unknown as ParamTable[];
+  const chain = scenarioB.transport.find((t) => t.kind === "paced_chain") as unknown as { id: string; zones: { start: { param: string }; length: { param: string } } };
+  const a = paramFeet(T, chain.zones.start.param) * FT, L = paramFeet(T, chain.zones.length.param) * FT;
+  const out: Record<number, { startM: number; endM: number; mid: number; z: number }> = {};
+  scenarioB.stations.filter((q) => (q.position as { line?: string }).line === chain.id).forEach((q, i) => {
+    const op = Number(/op(\d+)/.exec(q.ops[0])![1]), startM = a + i * L;
+    out[op] = { startM, endM: startM + L, mid: startM + L / 2, z: wz(JOHN_R.southEndY) - startM - L / 2 };
+  });
+  return out;
+})();
+export const ZONE_NOTE = "Positions along the 1914 lines are estimated, up to about 25 m from the plan of April 1914.";
 /** Axle seat on the rail: height of the tyre contact plane above the floor for a chassis on the rails. */
 export const carYOnRail = (line: number): number => B.railTop[line] + 0.03 - CAR.wheelR;
 
-export const START = { x: wx(767.9), z: wz(VISITOR_Y_FT), eye: 1.66 } as const;
+/**
+ * The visitor's first place, the same in both years: between the noses of two cars of the window row
+ * in 1913, between lines 1 and 2 in 1914 just past the place where the motor goes in, 11 ft from the windows,
+ * at the edge of the sun. Chosen by measurement: few men stand close in front of him in either year.
+ */
+export const START = { x: wx(806.5), z: wz(287), eye: 1.66 } as const;

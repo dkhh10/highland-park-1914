@@ -1,7 +1,7 @@
 // Named views for captures and critics. Plant feet and compass degrees (0 = plant north, 90 = east).
 export interface View { X: number; Y: number; Z: number; yaw: number; pitch: number; fov?: number }
 export const VIEWS: Record<string, View> = {
-  start: { X: 767.9, Y: 333.3, Z: 5.45, yaw: 35, pitch: -1 },
+  start: { X: 806.5, Y: 287, Z: 5.45, yaw: 14, pitch: -6 },
   // along the row and the lines, from the same place in both years
   along: { X: 770.5, Y: 262, Z: 5.45, yaw: 12, pitch: -3 },
   between: { X: 790.4, Y: 190, Z: 5.45, yaw: 2, pitch: -4 },

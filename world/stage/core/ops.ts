@@ -34,6 +34,11 @@ export const LINE_OPS: Record<number, Anchor[]> = {
   41: [w(0.1, 0, "low", 0.4)], 42: [w(0.9, 0, "over_frame", 0.8)], 43: [w(0.3, 0, "waist", 0.9)],
   44: [w(1.5, 1, "waist", 1.0), w(-0.6, -1, "low", 0.5)], 45: [w(-0.1, 0, "waist", 0.95)],
 };
+/** What a man of this operation has in his hands when the next car comes near (parts: S001 pp.142-150; that he holds it ready: estimate). */
+export const HELD: Readonly<Record<number, string>> = {
+  4: "lamp_bracket", 5: "truss_rod", 7: "fender_iron", 12: "spark_plugs", 17: "grease_cups", 19: "exhaust_pipe", 20: "name_plate",
+  23: "commutator", 24: "gas_pipe", 26: "hood_block", 30: "motor_pan", 33: "wheel",
+};
 export const opNumber = (op: string | null | undefined): number => Number(/op(\d+)/.exec(op ?? "")?.[1] ?? 0);
 
 /** Side line (ops 1 and 2): men round a frame on the track, chassis-local [a, l]. */

@@ -85,7 +85,7 @@ export function standInHall(): StageModule {
       }
       for (const x of COLUMN_X) for (const z of COLUMN_Z) blockers.push({ minX: x - COLUMN_HALF, maxX: x + COLUMN_HALF, minZ: z - COLUMN_HALF, maxZ: z + COLUMN_HALF });
       // sky light through the sash, bounced: a plain fill, in the stage's units (klx, see pipeline.ts)
-      const sky = new THREE.HemisphereLight(0xcfdcf2, 0x9a8a74, 9);
+      const sky = new THREE.HemisphereLight(0xcfdcf2, 0x9a8a74, 0.45);
       both.add(sky);
       // the street outside, bright: a gradient card for the windows
       ctx.scene.add(both, g1914);
