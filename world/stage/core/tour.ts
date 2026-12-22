@@ -22,7 +22,7 @@ const HIGH = 9.6;
 const k = (t: number, X: number, Y: number, yaw: number, pitch: number, Z = EYE): Key => ({ t, X, Y, Z, yaw, pitch });
 
 /** Seconds after the opening state at which each year is first seen: in 1913 men bring a motor to the car right ahead ten seconds later, in 1914 a finished car goes off when the guided walk gets to the door. */
-export const OPENING: Record<Year, number> = { "1913": 292, "1914": 36 };
+export const OPENING: Record<Year, number> = { "1913": 292, "1914": 48 };
 /** Seconds of the tour at which the key for 1914 is pressed. */
 export const TURN = 41;
 const PATH_1913: Key[] = [
@@ -35,9 +35,9 @@ const PATH_1914: Key[] = [
   k(TURN, 806.5, 287, 14, -6), k(TURN + 6, 806.5, 287, 9, -7), k(TURN + 9, 806.6, 291, 20, -12),
   k(TURN + 15, 806.6, 318, 12, -10), k(TURN + 19, 806.6, 334, -14, -10), k(TURN + 22, 806.6, 341, -4, -9, 6.6), k(TURN + 24.5, 806.6, 345, 0, -14, HIGH), k(TURN + 34.5, 806.6, 352, 0, -14, HIGH),
 ];
-/** Where the finished cars leave: seen from beside the end of the lines, door D ahead on the right. */
+/** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
 const CUT = TURN + 34.5;
-const AT_DOOR = { X: 796.5, Y: 592, Z: EYE };
+const AT_DOOR = { X: 796.5, Y: 629, Z: EYE };
 /** Further north than this only cars that a driver has taken off the line (m, world z). */
 const READY = B.southZ - B.starterM - 1.5;
 /** Longest wait for a car at the end (s). */

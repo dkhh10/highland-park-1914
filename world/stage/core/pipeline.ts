@@ -84,7 +84,7 @@ export class Pipeline {
   // targets
   private readonly sceneRT: THREE.RenderTarget;
   private readonly aoRT = rt("ao", THREE.HalfFloatType, THREE.RGFormat, false);
-  private readonly ssrRT = rt("reflection");
+  private readonly ssrRT = [rt("reflection a"), rt("reflection b")];
   private readonly nearRT = new THREE.RenderTarget(1, 1, { count: 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   private readonly shaftRT = rt("shafts");
   private readonly litRT = [rt("lit a", THREE.HalfFloatType, THREE.RGBAFormat, false), rt("lit b", THREE.HalfFloatType, THREE.RGBAFormat, false)];
@@ -105,11 +105,11 @@ export class Pipeline {
   private readonly u = {
     proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewOld: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
     size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), near: uniform(0.08), far: uniform(420),
-    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
+    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
   private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "keep" | "mixed", THREE.NodeMaterial>;
-  private tHist: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tTrace: any;
+  private tHist: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
     this.T = TIERS[o.tier];
@@ -212,6 +212,7 @@ export class Pipeline {
 
     // ---------------------------------------------------------- floor reflections (half size)
     const FLAT = 0.015; // the floor itself, not the hammer that lies on it: a metal reflects otherwise
+    const tOld = (this.tOld = texture(this.litRT[1].texture)), tSsrOld = (this.tSsrOld = texture(this.ssrRT[1].texture));
     const ssr = Fn(() => {
       const p = snap(uv()).toVar(), d = depthAt(p).toVar(), res = vec4(0).toVar(), G = tG.load(px(p)).toVar();
       const P = viewAt(p, d).toVar(), Pw = toWorld(P).toVar(), Nw = u.viewInv.mul(vec4(G.xyz.normalize(), 0)).xyz.toVar();
@@ -241,6 +242,14 @@ export class Pipeline {
           const q = proj(P.add(Rv.mul(hi))).toVar(), e = min(q, vec2(1).sub(q)), fade = smoothstep(0, 0.06, e.x).mul(smoothstep(0, 0.05, e.y));
           const c = tCol.load(px(q)).rgb.min(vec3(12));
           res.assign(vec4(c.mul(fade), fade));
+        });
+        // one ray per pixel is a coarse guess: it is averaged with those of the frames before on the same bit of floor, or the
+        // spread of the rays stands as a fine pattern beside the rails that the temporal upscaling cannot settle
+        const V0 = u.viewOld.mul(vec4(Pw, 1)).toVar(), c0 = u.proj.mul(V0).toVar(), o = c0.xy.div(c0.w).mul(vec2(0.5, -0.5)).add(0.5).toVar();
+        const same = o.x.greaterThan(0).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1)).and(u.reset.lessThan(0.5)).and(abs(tOld.load(pxOld(o)).a.add(V0.z)).lessThan(V0.z.negate().mul(0.05).add(0.02)));
+        If(same, () => {
+          const old = tSsrOld.load(ivec2(o.mul(u.ssrOld).clamp(vec2(0), u.ssrOld.sub(1)))), way = o.sub(p).mul(u.size).length();
+          res.assign(mix(old, res, mix(0.09, 0.4, clamp(way.div(8), 0, 1))));
         });
       });
       return res;
@@ -284,9 +293,8 @@ export class Pipeline {
     })();
 
     // ---------------------------------------------------------- light put together (render size)
-    const tAo = texture(this.aoRT.texture), tSsr = texture(this.ssrRT.texture), tShaft = texture(this.shaftRT.texture);
+    const tAo = texture(this.aoRT.texture), tSsr = (this.tSsr = texture(this.ssrRT[0].texture)), tShaft = texture(this.shaftRT.texture);
     void gate;
-    const tOld = (this.tOld = texture(this.litRT[1].texture));
     const lit = Fn(() => {
       const p = uv(), at = ivec2(screenCoordinate.xy), c = tCol.load(at).rgb.max(0).min(vec3(2000)).toVar(), d = tDepth.load(at).r, amb = tAmb.load(at).toVar(), G = tG.load(at).toVar();
       const z = viewZ(d).negate().toVar();
@@ -500,7 +508,7 @@ export class Pipeline {
     this.W = even(this.out.x * this.scale); this.H = even(this.out.y * this.scale);
     this.P = even(this.out.x * this.settled); this.Q = even(this.out.y * this.settled);
     this.sceneRT.setSize(this.W, this.H); this.nearRT.setSize(this.W, this.H);
-    for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
+    for (const t of [this.aoRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
     overlay.uDepthSize.value.set(this.W, this.H);
     u.size.value.set(this.W, this.H); u.half.value.set(this.W / 2, this.H / 2); u.out.value.set(this.P, this.Q);
   }
@@ -577,9 +585,14 @@ export class Pipeline {
     u.litOld.value.set(this.litRT[1 - a].width, this.litRT[1 - a].height); u.outOld.value.set(this.hist[1 - a].width, this.hist[1 - a].height);
     const H = this.hist[a], old = this.hist[1 - a], E = this.eyeRT[a], eOld = this.eyeRT[1 - a];
     if (this.on.ao) this.pass(this.m.ao, this.aoRT);
-    if (u.ssrOn.value > 0.001) this.pass(this.m.ssr, this.ssrRT);
-    if (this.on.shafts) this.pass(this.m.shafts, this.shaftRT);
     this.tOld.value = this.litRT[1 - a].texture;
+    if (u.ssrOn.value > 0.001) {
+      const now = this.ssrRT[a], before = this.ssrRT[1 - a];
+      now.setSize(this.W / 2, this.H / 2); u.ssrOld.value.set(before.width, before.height);
+      this.tSsrOld.value = before.texture; this.tSsr.value = now.texture;
+      this.pass(this.m.ssr, now);
+    }
+    if (this.on.shafts) this.pass(this.m.shafts, this.shaftRT);
     this.pass(this.m.lit, this.litRT[a]);
     this.tLit.value = this.litRT[a].texture;
     this.tHist.value = old.texture; this.tEye.value = eOld.texture;

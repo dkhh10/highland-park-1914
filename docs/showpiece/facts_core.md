@@ -70,9 +70,9 @@ parts are S001's, that he holds them ready is an estimate.
 
 ## 3a. Paths of light (`world/stage/trace/`)
 
-An interpretation, and labelled so on screen. The form follows the chronocyclegraphs of Frank B. and Lillian M. Gilbreth (small lamps
-on the hands, a current interrupted at a steady beat, one long exposure; general knowledge, **no entry in `docs/sources.md` yet**).
-The Gilbreths did not make one at Highland Park, and the panel does not say they did.
+An interpretation, and labelled so on screen, in the historian's words (D252, `facts_workforce.md` section 3, S422 to S424):
+"Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence
+that Ford used them here." The panel also says that the ways between the work places are our estimate.
 
 | Shown | Status |
 |---|---|
@@ -80,6 +80,15 @@ The Gilbreths did not make one at Highland Park, and the panel does not say they
 | Who works at which car or zone, when he walks, when a car moves | simulation |
 | The way a man takes between two places, the height of his hand (about 1.04 m, or the work point), the place of the lamp on a car (1.32 m over the wheels' plane) | estimate (choreography) |
 | Window of 600 s of simulated time; older dashes go out | choice |
+
+## 3b. The change of year and the guided walk
+
+| Shown | Status |
+|---|---|
+| The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
+| Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (5.5 s in all; again after the first time: 1.1 s) | staging |
+| First moments: the 1913 simulation is entered 292 s after its opening state, just before men bring a motor to the car right ahead; the 1914 one at 48 s | choice of a moment; what happens is the simulation's |
+| The guided walk: way, pace and views | staging; the last beat waits for the next car that the simulation finishes |
 
 ## 4. Light and visitor
 
