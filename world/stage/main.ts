@@ -35,7 +35,7 @@ for (const kv of (q.get("set") ?? "").split(",").filter(Boolean)) {
 }
 const visitor = new Visitor($("view"));
 const sims: Record<Year, YearSim> = { "1913": new YearSim("1913"), "1914": new YearSim("1914") };
-const modules: StageModule[] = [];
+const modules: StageModule[] = [], names = new Map<StageModule, string>();
 
 let year: Year = q.get("year") === "1914" ? "1914" : "1913";
 let speedI = 0, paused = false, entered = false, running = false;
@@ -79,7 +79,7 @@ async function loadModules(): Promise<void> {
       m = stand[id]();
       await m.init(ctx);
     }
-    if (m) modules.push(m);
+    if (m) { modules.push(m); names.set(m, id); }
   }));
   for (const m of modules) m.setYear(year);
   // Both faces cast: with only the far faces in the shadow map, sun creeps in along every inner corner.
@@ -143,9 +143,17 @@ function setPaused(p: boolean): void {
 // ------------------------------------------------------------------ frame
 
 let lastFrame: StageFrame | null = null;
+const broken = new Set<StageModule>();
 function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
-  for (const m of modules) m.update(f);
+  for (const m of modules) {
+    if (broken.has(m)) continue;
+    try { m.update(f); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
+      broken.add(m);
+      gaps.push(`module ${names.get(m)} stopped: ${(e as Error).message}`);
+      console.error(`module ${names.get(m)}`, e);
+    }
+  }
   if (!still) visitor.update(dt, camera, blockers());
   pipe.render(dt, f.paused);
   frameNo++;
@@ -153,7 +161,7 @@ function show(f: StageFrame, dt: number, still = false): void {
 let last = 0;
 const cpu: number[] = [];
 function loop(now: number): void {
-  const dt = Math.min(0.1, last ? (now - last) / 1000 : 0.016);
+  const real = Math.min(0.25, last ? (now - last) / 1000 : 0.016), dt = Math.min(0.1, real); // the plant's clock stays right down to 4 frames a second
   last = now;
   if (!running) return;
   const t0 = performance.now();
@@ -163,18 +171,18 @@ function loop(now: number): void {
     wantYear = null;
   }
   sims[year].director.guest = entered && !visitor.fly ? visitor : null;
-  show(sims[year].tick(dt, SPEEDS[speedI], paused), dt);
+  show(sims[year].tick(real, SPEEDS[speedI], paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   steady(dt);
   if (!$("dev").hidden && frameNo % 20 === 0) dev(dt);
 }
-/** Frames that keep coming late although the main thread is idle: the GPU has too much to do, so render smaller. */
+/** Frames that keep coming late although the main thread waits for a good part of them: the GPU has too much to do, so render smaller. */
 const late: number[] = [];
 function steady(dt: number): void {
   late.push(dt);
   if (late.length < 150) return;
-  const mid = [...late].sort((a, b) => a - b)[75], idle = cpu.reduce((a, b) => a + b, 0) / cpu.length < 11;
+  const mid = [...late].sort((a, b) => a - b)[75], idle = cpu.reduce((a, b) => a + b, 0) / cpu.length < mid * 700;
   late.length = 0;
   if (mid > 0.0195 && idle && pipe.scale > 0.44) {
     pipe.scale = Math.max(0.44, pipe.scale - 0.06);

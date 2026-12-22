@@ -73,3 +73,32 @@ parts are S001's, that he holds them ready is an estimate.
 | Haze: extinction 0.005 per m at the floor to 0.010 under the soffit, albedo 0.5 | upper part of the bracket in `docs/research/air_and_lamps.md` (0.001-0.005 and 0.003-0.012); estimate |
 | Exposure adapts to about 80 % of the brightness change, within three stops | estimate, an eye and not a camera |
 | Eye height 1.66 m, start at X 806.5 Y 287 ft | choice: beside a standing car in 1913, between lines 1 and 2 in 1914 |
+
+## 5. Cost of a frame
+
+GPU milliseconds (median) on the M2 for 2560 x 1440 output, high tier (render scale 0.55), hall and cars real,
+men still stand-ins, 60 frames per view, 22 December 2026, machine load 69-80 from other projects.
+Every pass ran about twice as slow in part of the frames (p90 of the whole frame 24-28 ms); the 10 % best took 10.4-13.4 ms.
+
+| Pass | 1913 start | 1914 start | range over six views |
+|---|---|---|---|
+| scene | 5.8 | 7.2 | 4.4-7.3 |
+| temporal upscaling | 2.6 | 2.7 | 2.6-3.1 |
+| curve and lens | 1.1 | 1.2 | 1.1-1.3 |
+| bloom | 0.7 | 0.7 | 0.7 |
+| contact occlusion | 0.4 | 0.4 | 0.4-0.5 |
+| sun shadow | 0.4 | 0.3 | 0.3-0.6 |
+| combine | 0.4 | 0.4 | 0.4 |
+| haze and shafts | 0.3 | 0.3 | 0.2-0.4 |
+| floor reflection | 0.3 | 0.3 | 0.2-0.4 |
+| **whole frame** | **13.8** | **13.8** | **13.8-14.8** |
+
+The target of 13.5 ms is just missed, and the real men still have to fit. Measure again with
+`tools/stage_shot.ts --cam start --size 2560x1440 --gpu 60`.
+
+Live in the browser at 2560 x 1440 (`world/stage/core/test/shell.ui.ts --size 2560x1440`, same day, load 20-80), the
+result changed from run to run: median 16.7 ms in most runs, but also 33 ms and once 83 ms, with single frames up to
+200 ms. The main thread needs 13-15 ms a frame there, about two thirds of it three.js submitting the draws. In the slow
+stretches the main thread was mostly idle, so the wait was for the GPU; other programs used it too, and how much is
+theirs was not separated. At 1600 x 900 the median was 16.7 ms in five of
+six WebGPU measurements (two of the six with stand-in hall and cars) and 33 ms in the sixth.
