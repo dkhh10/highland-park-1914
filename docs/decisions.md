@@ -10035,3 +10035,9 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 5. The engineer panel says "in this model, with estimated operation times" wherever it shows waiting.
 
 **For the version after the judgement (D108 ruling 2):** operation times, spacing, zone lengths, side-line work, explicit preparation and fetching. Not tried, and no effect on any output was looked at.
+
+## D254: the 1914 motor hoist runs across the line, not along it (2026-12-23)
+
+**Conflict.** The lead's brief asked for a trolley that travels with the car. The plate S001 p.144 and the plan S106 show the runway beams lying across the lines, so a trolley can follow a car sideways only. S147 p.23 says the motor is lowered "while the chassis is moving", without saying how the drift was taken up.
+
+**Ruling.** The plate stands; the brief was wrong. The motor hangs plumb over the place where the car will be and is seated during the last 13 cm of its way (about 4 s, `estimate`). Chains lean 3.6 degrees at most, the motor tilts 0.6 (test in `world/stage/cars`).
