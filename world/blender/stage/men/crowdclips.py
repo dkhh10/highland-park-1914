@@ -167,13 +167,14 @@ def build(name, B):
         for b in ("pelvis",): R[:, BI[b]] = rot((0, 0, 1), a)[None] @ R[:, BI[b]]
         return B.plant(R, r, feet)
     H0, h0 = B.cut("40_10", 0, 128, (90, 118), 12); H1, h1 = lean(H0, h0, .035, {"L": (.10, .02, 10), "R": (-.17, .10, -26)}); T = len(H1); ph = np.arange(T) / T; wy = J[BI["pelvis"]][1] - J[BI["pelvis"]][1]
-    def hip(k, sg): p = at_bone(H1, h1, "pelvis", lambda t: np.array([sg * .165, .075, .025])); return lambda t: (k, p(t), (0, .80, -.45), (-sg, .10, -.1), (sg * 1., -.05, -.75), "flat")
+    s_ = B.V[:13380] - J[BI["pelvis"]]; wide_ = np.abs(s_[(np.abs(s_[:, 1] - .075) < .012) & (np.abs(s_[:, 2] - .025) < .05) & (np.abs(s_[:, 0]) < .26)][:, 0]).max() + .004   # palms lie on the hip, not beside it
+    def hip(k, sg): p = at_bone(H1, h1, "pelvis", lambda t: np.array([sg * wide_, .075, .025])); return lambda t: (k, p(t), (0, .80, -.45), (-sg, .10, -.1), (sg * 1., -.05, -.75), "flat")
     hl, hr = hip("L", 1), hip("R", -1); R, r = B.reach(H1.copy(), h1, lambda t: [hl(t), hr(t)]); add("stand_hips", R, r)
     F1, f1 = lean(*B.cut("18_08", 70, 290, (100, 150), 12), -.03, {"L": (.15, .09, 24), "R": (-.10, .0, -9)}); T = len(F1); ch = at_bone(F1, f1, "spine3" if "spine3" in BI else "spine2", lambda t: np.zeros(3)); el = (J[BI["forea.L"]][1] + J[BI["uparm.L"]][1]) / 2; up = J[BI["uparm.L"]]; cb = "spine3" if "spine3" in BI else "spine2"; rel = lambda x, y, z: (lambda t: np.array([x, y, z]) - J[BI[cb]])
     fl = at_bone(F1, f1, cb, rel(-(abs(up[0]) - .045), el - .045, .150)); fr = at_bone(F1, f1, cb, rel(abs(up[0]) - .010, el - .010, .150))
     R, r = B.reach(F1.copy(), f1, lambda t: [("L", fl(t), (.10, 1., .15), (.25, .0, -1.), (1., -.75, .15), "flat"), ("R", fr(t), (-.10, -1., .10) if False else (.05, 1., -.1), (-.25, .0, -1.), (-1., -.75, .15), "flat")]); add("stand_fold", R, r)
     # one hand on the hip, looks along the line and back
-    G1, g1 = lean(H0, h0, .035, {"L": (.10, .0, 14), "R": (-.18, .07, -20)}); T = len(G1); q = at_bone(G1, g1, "pelvis", lambda t: np.array([.165, .075, .025])); tw = smooth_loop(np.where((np.arange(T) / T > .15) & (np.arange(T) / T < .78), 1., 0.), 4.)
+    G1, g1 = lean(H0, h0, .035, {"L": (.10, .0, 14), "R": (-.18, .07, -20)}); T = len(G1); q = at_bone(G1, g1, "pelvis", lambda t: np.array([wide_, .075, .025])); tw = smooth_loop(np.where((np.arange(T) / T > .15) & (np.arange(T) / T < .78), 1., 0.), 4.)
     for t in range(T):
         for b, w in (("spine2", .06), ("spine3", .14), ("neck", .3), ("neck2", .5), ("head", .75)):
             if b in BI:
@@ -240,7 +241,7 @@ def build(name, B):
             f_ = np.array([sg * .16, .10, 1.]); R[t][BI["thigh." + q]] = align(J[BI["shin." + q]] - J[BI["thigh." + q]], f_); R[t][BI["shin." + q]] = align(J[BI["foot." + q]] - J[BI["shin." + q]], np.array([sg * .03, -1., .34])); R[t][BI["foot." + q]] = R[t][BI["toe." + q]] = rot((1, 0, 0), np.radians(-14))
     def wheel(t): a = .10 * np.sin(2 * np.pi * ph[t]); ax = np.array([0, .8, -.6]); u_ = np.array([1., 0, 0]); w_ = np.cross(ax, u_); p = lambda q: wl + .19 * (np.cos(q) * u_ + np.sin(q) * w_); d = lambda q: -np.sin(q) * u_ + np.cos(q) * w_; return [("L", p(a - .35), -d(a - .35), -ax, (1, -.8, -.2), "handle"), ("R", p(np.pi + a + .35), d(np.pi + a + .35), -ax, (-1, -.8, -.2), "handle")]
     R, r = B.reach(R, r, wheel); R = B.look(R, r, np.array([0, .6, 6.]), .3); add("sit", R, r, rail=wl)
-    np.savez(os.path.join(CACHE, "crowd_%s.npz" % name), J=J, names=np.array(list(out)), **{n + "_" + q: np.asarray(x) for n, d in out.items() for q, x in d.items() if q not in ("hits", "tool")}); return out
+    f = os.path.join(CACHE, "crowd_%s.npz" % name); np.savez(f + ".b.npz", J=J, names=np.array(list(out)), **{n + "_" + q: np.asarray(x) for n, d in out.items() for q, x in d.items() if q not in ("hits", "tool")}); os.replace(f + ".b.npz", f); return out
 
 
 def extra(name, B):
@@ -261,6 +262,9 @@ def extra(name, B):
     R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -20); R, r = B.plant(R, r, {"L": (.16, .15, 12), "R": (-.16, -.08, -16)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, FRAME_TOP + .01, .45])
     def fit(t): a = 2 * np.pi * ph[t]; tw = np.sin(a * 6) * (.5 + .5 * np.cos(a)); p = .010 * np.sin(a * 2); return [("L", c + [.13, .01 + p * .3, .0], (.35, .1, 1.), (-1., -.45, .1), (1, -.3, -.4), "part"), ("R", c + [-.09 + .006 * tw, .02 + p, .0], (np.sin(.6 * tw) * .6, .35, 1.), (.9, -.55, .25), (-1, -.35, -.4), "part")]
     R, r = B.reach(R, r, fit); R = B.look(R, r, c, .6); add("frame_fit", R, r, rail=c, tool="part", hits=[dict(phase=.375, hand="R", kind="set", gain=-9.), dict(phase=.875, hand="R", kind="set", gain=-11.)])
+    # the same upright at the frame of the moving line, 1914
+    R, r = B.cut("62_01", 110, 300, (110, 150)); R = spine_pitch(R, 4); R, r = B.plant(R, r, {"L": (.14, .15, 10), "R": (-.15, -.12, -14)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, .965, .62]); r[:, 2] += .06; R, r = B.legs(R, r)
+    R, r = B.reach(R, r, fit); R = B.look(R, r, c, .6); add("rail_fit", R, r, rail=c, tool="part", hits=[dict(phase=.375, hand="R", kind="set", gain=-8.), dict(phase=.875, hand="R", kind="set", gain=-10.)])
     # the same beside the car at knee to hip height, 1914
     R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -6); R, r = B.plant(R, r, {"L": (.18, .21, 14), "R": (-.17, -.14, -18)}); T = len(R); ph = np.arange(T) / T; r = r + [0, -.05, .03]; R, r = B.legs(R, r); c = np.array([0, .74, .66])
     R, r = B.reach(R, r, fit); R = B.look(R, r, c, .6); add("low_fit", R, r, rail=c, tool="part", hits=[dict(phase=.375, hand="R", kind="set", gain=-9.), dict(phase=.875, hand="R", kind="set", gain=-11.)])
@@ -297,9 +301,10 @@ def _box(a, b, r=.009):
 
 def export():
     """The lengths of body A count for all: the runtime stretches the others by a few per cent."""
-    c = json.load(open(os.path.join(CACHE, "clips_A.json"))); root = os.path.join(BUILD, "..", "..")
+    c = json.load(open(os.path.join(CACHE, "clips_A.json"))); root = os.path.join(BUILD, "..", ".."); z = np.load(os.path.join(CACHE, "crowd_A.npz"))
+    def hand(n): q = z[n + "_nut"] if n + "_nut" in z else z[n + "_rail"] if n + "_rail" in z else None; return "" if q is None or n == "sit" else ", hand: [%g, %g, %g]" % tuple(np.round(q, 3))
     json.dump({"version": 1, "clips": {n: {"seconds": d["seconds"], "hits": d["hits"]} for n, d in c.items() if d["hits"]}}, open(os.path.join(root, "assets/stage/men/hits.json"), "w"), indent=1)
-    open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s) and ground speed it was made at (m/s).\nexport const CLIPS = {\n" + "".join("  %s: { seconds: %g, speed: %g },\n" % (n, d["seconds"], d["speed"]) for n, d in c.items()) + "} as const;\nexport type ClipName = keyof typeof CLIPS;\n")
+    open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead).\nexport const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number] }> = {\n" + "".join("  %s: { seconds: %g, speed: %g%s },\n" % (n, d["seconds"], d["speed"], hand(n)) for n, d in c.items()) + "};\nexport type ClipName = " + " | ".join('"%s"' % n for n in c) + ";\n")
 
 
 def entry(d): return dict(seconds=round(len(d["R"]) / FPS, 3), speed=round(float(d["speed"]), 4), hits=sorted(d.get("hits", []), key=lambda h: h["phase"]))

@@ -6,13 +6,14 @@ import { FT, HALL, JOHN_R } from "../core/plan";
 import { SHADOW_LAYER } from "../core/pool";
 import { castOf, type Cast, type Wardrobe } from "./cast";
 import { CLIPS } from "./clipdata";
-import { Crowd, lodAt, type Placed, type Play } from "./crowd";
+import { Crowd, KEEP, lodAt, type Placed, type Play } from "./crowd";
 import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { loadCrowdTextures } from "./textures";
-import { clipOf, numberOf, phaseOf, walk, type Gait } from "./timing";
+import { stance, stand, stepping, type Stance } from "./stance";
+import { numberOf, playOf, STILL, walk, type ClipName, type Gait } from "./timing";
 
-interface Man { n: number; cast: Cast; at: Placed; play: Play; from: Play | null; mix: number; gait: Gait; slot: number; frame: number }
+interface Man { n: number; cast: Cast; at: Placed; clip: string; phase: number; from: Play | null; mix: number; gait: Gait; st: Stance; slot: number; frame: number; wait: number; plays: Play[] }
 /** Men's height the frustum test and the shadow test use. */
 const TALL = 1.95, WIDE = 1.1;
 /** Inner face of the window wall, and the height below which light can come through it. */
@@ -52,19 +53,25 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       for (const p of f.men) {
         let m = men.get(p.id);
-        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale }, play: { clip: "", phase: 0 }, from: null, mix: 0, gait: { clip: "", phase: 0, x: p.x, z: p.z }, slot: -1, frame: -9 })); }
-        const part = crowd.parts[outfits[m.cast.outfit]], name = clipOf(p, f.year, f.t, f.speed), clip = have(part.body, name);
-        if (m.play.clip !== clip) { if (m.play.clip && m.frame === now - 1) { m.from = { ...m.play }; m.mix = 1; } m.play = { clip, phase: 0 }; }
-        // feet are locked to the way really gone, hands to the clock
-        walk(m.gait, p, name, dt, f.speed); m.play.phase = CLIPS[name].speed > 0 ? m.gait.phase : phaseOf(p, f.year, f.t, f.speed);
-        if (m.from) { m.mix -= f.dt / FADE; if (m.mix <= 0) m.from = null; }
-        const a = m.at; a.x = p.x; a.y = p.y; a.z = p.z; a.heading = p.heading;
-        ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15;
-        const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), seen = fr.intersectsSphere(ball), cast = d < SHADOW && lit(p);
-        if ((!seen && !cast) || crowd.full) continue;
-        const lod = lodAt(d), w = m.mix * m.mix * (3 - 2 * m.mix), slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.play, m.from, m.from ? w : 0, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3), before = m.frame === now - 1 ? m.slot : slot;
-        m.slot = slot; m.frame = now;
-        const held = TOOLS[name], tool = held && lod < 3 ? tools.get(held === "rag" ? `rag_${part.body}` : held) : undefined; if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
+        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0 }, clip: "", phase: 0, from: null, mix: 0, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), slot: -1, frame: -9, wait: 0, plays: [] })); }
+        // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
+        const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
+        ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15; const seen = fr.intersectsSphere(ball), cast = d < SHADOW && lit(p), fresh = (now + m.n) % every === 0 || now - m.frame >= every;
+        if (!seen && !cast && (now + m.n) % 4) continue;
+        let slot = m.slot, before = m.slot;
+        if (fresh) {
+          const since = m.wait; m.wait = 0; const now_ = playOf(p, f.year, f.t, f.speed), name = now_.clip, clip = have(part.body, name);
+          walk(m.gait, p, name, since, f.speed); stand(m.st, p, name, m.n, since, m.cast.scale);
+          if (m.clip !== clip) { if (m.clip && now - m.frame <= KEEP) { m.from = { clip: m.clip, phase: m.phase, w: 0 }; m.mix = 1; } m.clip = clip; }
+          // feet are locked to the way really gone, hands to the clock
+          m.phase = CLIPS[name].speed > 0 ? m.gait.phase : now_.phase;
+          if (m.from) { m.mix -= since / FADE; if (m.mix <= 0) m.from = null; }
+          if ((!seen && !cast) || crowd.full) continue;
+          const a = m.at, s = m.st, step = stepping(s), left = m.from ? m.mix * m.mix * (3 - 2 * m.mix) : 0, own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y; a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz;
+          m.plays.length = 0; m.plays.push({ clip, phase: m.phase, w: own * (1 - left) }); if (m.from && left > 0.01) { m.from.w = own * left; m.plays.push(m.from); } else m.plays[0].w = own; if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
+          slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; m.frame = now;
+        }
+        const held = TOOLS[m.clip as ClipName], tool = held && lod < 3 ? tools.get(held === "rag" ? `rag_${part.body}` : held) : undefined; if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
         for (const q of [outfits[m.cast.outfit], heads[m.cast.head]]) { if (seen) crowd.draw(q, lod, slot, before); if (cast) crowd.draw(q, d < NEAR ? 2 : 3, slot, before, true); }
         if (seen) drawn++; if (cast) casters++;
       }

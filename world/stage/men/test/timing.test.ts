@@ -60,13 +60,13 @@ describe("clip and phase of a man", () => {
     const notes = (k: string) => ops.find((o) => o.op_id === `chassis.${k}.work`)?.time_s?.notes ?? "";
     for (const k of TAPS) expect(notes(k), k).toMatch(/x (cotter|nail)/); for (const k of BLOWS) expect(notes(k), k).toMatch(/x align/); for (const k of FINGERS) expect(notes(k), k).not.toMatch(/x tighten|x cotter/);
     const clips = (op: string) => { const s = new Set<string>(); for (let n = 0; n < 12; n++) for (let t = 0; t < 80e3; t += 500) s.add(clipOf(works(n, 0.95, `chassis.${op}.work`), "1914", t)); return s; };
-    expect(clips("B.op33")).toContain("line_hammer"); expect(clips("B.op25")).toContain("line_tap"); expect(clips("B.op13")).not.toContain("line_hammer"); expect([...clips("B.op42")]).toEqual(["line_fit"]);
+    expect(clips("B.op33")).toContain("line_hammer"); expect(clips("B.op25")).toContain("line_tap"); expect(clips("B.op13")).not.toContain("line_hammer"); expect([...clips("B.op42")]).toEqual(["rail_fit"]);
   });
   it("steps by the ground really gone, the same for everyone who counts along", () => {
-    const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0 }; walk(g, p, "walk", 16, 1); const from = g.phase; let turns = 0, was = from;
-    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7), n = 900; for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1000 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
+    const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0 }; walk(g, p, "walk", 1 / 60, 1); const from = g.phase; let turns = 0, was = from;
+    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
     expect(turns).toBe(10); expect(Math.min(Math.abs(g.phase - from), 1 - Math.abs(g.phase - from))).toBeLessThan(1e-6);
-    const h = g.phase; walk(g, p, "walk", 16, 1); expect(g.phase).toBe(h);
+    const h = g.phase; walk(g, p, "walk", 1 / 60, 1); expect(g.phase).toBe(h);
   });
   it("shows at least four outlines of waiting men, changing now and then", () => {
     const at = (t: number) => Array.from({ length: 60 }, (_, n) => clipOf(man(n), "1913", t));

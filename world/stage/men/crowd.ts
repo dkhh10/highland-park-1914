@@ -21,12 +21,16 @@ export const KC = 32, KF = 8;
 const TAIL = 6;
 export const rowsPerMan = (bones: number): number => bones * 3 + KC / 4 + KF / 4 + TAIL;
 export const LOD_DIST = [2.8, 6.5, 14, 32, 1e9];
+/** Blocks are written one after the other round a ring this many full frames long, so a block stays readable for KEEP frames. */
+const RING = 5;
+export const KEEP = 3;
 /** Residual components evaluated per LOD: cloth, face. */
 export const LOD_K = [32, 20, 8, 0, 0], LOD_F = [8, 8, 0, 0, 0];
 export const lodAt = (d: number): number => { let l = 0; while (d > LOD_DIST[l]) l++; return l; };
 
-export interface Play { clip: string; phase: number }
-export interface Placed { x: number; y: number; z: number; heading: number; scale: number }
+export interface Play { clip: string; phase: number; /** Share of this clip; all shares of a man add up to 1. */ w: number }
+/** `lx`, `lz`: lean, metres sideways per metre of height, the feet staying where they are. */
+export interface Placed { x: number; y: number; z: number; heading: number; scale: number; lx: number; lz: number }
 /** Colour factors of shirt, trousers, outer garment and skin. */
 export type Tints = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
 
@@ -53,13 +57,13 @@ export class Crowd {
   private readonly inst: THREE.InstancedBufferAttribute; private readonly args: THREE.IndirectStorageBufferAttribute;
   /** [layer][part * 5 + lod] -> instance words waiting for end(). */
   private readonly lists: number[][][];
-  private half = 0; private n = 0; private serial = 0;
+  private at = 0; private n = 0; private serial = 0;
   readonly bodies = new Map<string, Body>(); readonly parts: PartHeader[]; readonly weights: Float32Array[] = [];
   triangles = 0; draws = 0;
 
   private constructor(readonly h: CrowdHeader, geo: THREE.BufferGeometry, basis: THREE.StorageBufferAttribute, tex: CrowdTextures, looks: (p: PartHeader) => MatLook[], readonly capacity: number, shadowLayer: number) {
     this.parts = h.parts; this.stride = rowsPerMan(h.bones);
-    this.data = new Float32Array(2 * capacity * this.stride * 4); this.pal = new THREE.StorageBufferAttribute(this.data, 4);
+    this.data = new Float32Array(RING * capacity * this.stride * 4); this.pal = new THREE.StorageBufferAttribute(this.data, 4);
     this.inst = new THREE.InstancedBufferAttribute(new Uint32Array(capacity * 8 * 4), 4); this.args = new THREE.IndirectStorageBufferAttribute(new Uint32Array(h.parts.length * 10 * 5), 5);
     this.lists = [0, 1].map(() => Array.from({ length: h.parts.length * 5 }, () => []));
     const table = new Float32Array(h.parts.length * TABLE.stride * 4);
@@ -100,7 +104,7 @@ export class Crowd {
     return c;
   }
 
-  begin(): void { this.half ^= 1; this.n = 0; this.serial++; for (const l of this.lists) for (const a of l) a.length = 0; }
+  begin(): void { this.at += this.n; if (this.at + this.capacity > RING * this.capacity) this.at = 0; this.n = 0; this.serial++; for (const l of this.lists) for (const a of l) a.length = 0; }
   get frame(): number { return this.serial; }
   get full(): boolean { return this.n >= this.capacity; }
 
@@ -109,17 +113,18 @@ export class Crowd {
     const f = (((phase % 1) + 1) % 1) * c.frames, a = Math.floor(f) % c.frames, u = fine ? f - Math.floor(f) : 0;
     if (u > 0.01) { this.blend.push({ r: R, o: (c.at + a) * st, w: w * (1 - u) }, { r: R, o: (c.at + ((a + 1) % c.frames)) * st, w: w * u }); } else this.blend.push({ r: R, o: (c.at + a) * st, w });
   }
-  /**
-   * Writes a man's rows for this frame. `play` is what he does, `from` what he did, `mix` 1..0 how much of it is left;
-   * `face` the eight weights of his face. Returns the slot for draw().
-   */
-  put(body: string, outfit: number, m: Placed, play: Play, from: Play | null, mix: number, face: ArrayLike<number> | null, tints: Tints, fine: boolean): number {
-    const B = this.bodies.get(body)!, nb = this.h.bones, D = this.data, slot = this.half * this.capacity + this.n++, o = slot * this.stride * 4, c = Math.cos(m.heading) * m.scale, s = Math.sin(m.heading) * m.scale, st = nb * 12, L = this.blend;
-    L.length = 0; const cl = B.h.clips[play.clip]; if (from && mix > 0.01) { this.frames(B.rows, st, cl, play.phase, 1 - mix, fine); this.frames(B.rows, st, B.h.clips[from.clip], from.phase, mix, fine); } else this.frames(B.rows, st, cl, play.phase, 1, fine);
-    for (let e = 0; e < nb * 12; e += 4) { let x = 0, y = 0, z = 0, w = 0; for (const q of L) { const i = q.o + e; x += q.r[i] * q.w; y += q.r[i + 1] * q.w; z += q.r[i + 2] * q.w; w += q.r[i + 3] * q.w; } D[o + e] = x; D[o + e + 1] = y; D[o + e + 2] = z; D[o + e + 3] = w; }
-    for (let j = 0; j < nb; j++) { const e = o + j * 12; for (let q = 0; q < 4; q++) { const x = D[e + q], z = D[e + 8 + q]; D[e + q] = c * x + s * z; D[e + 4 + q] *= m.scale; D[e + 8 + q] = -s * x + c * z; } }
+  /** Writes a man's rows for this frame: `plays` is what he does and what is left of what he did; `face` the eight weights of his face. Returns the slot for draw(), good until KEEP frames later. */
+  put(body: string, outfit: number, m: Placed, plays: readonly Play[], face: ArrayLike<number> | null, tints: Tints, fine: boolean): number {
+    const B = this.bodies.get(body)!, nb = this.h.bones, D = this.data, slot = this.at + this.n++, o = slot * this.stride * 4, c = Math.cos(m.heading) * m.scale, s = Math.sin(m.heading) * m.scale, st = nb * 12, L = this.blend;
+    L.length = 0; for (const p of plays) this.frames(B.rows, st, B.h.clips[p.clip], p.phase, p.w, fine);
+    // sum of the frames, turned to his heading and scaled in the same pass: this loop is most of what the crowd costs the main thread
+    const h = m.scale, n = L.length, A = L[0], a = A.r, wa = A.w, oa = A.o;
+    if (n === 1) for (let j = 0; j < st; j += 12) for (let q = 0; q < 4; q++) { const e = j + q, x = a[oa + e], z = a[oa + e + 8]; D[o + e] = c * x + s * z; D[o + e + 4] = a[oa + e + 4] * h; D[o + e + 8] = c * z - s * x; }
+    else if (n === 2) { const b = L[1].r, wb = L[1].w, ob = L[1].o; for (let j = 0; j < st; j += 12) for (let q = 0; q < 4; q++) { const e = j + q, x = a[oa + e] * wa + b[ob + e] * wb, z = a[oa + e + 8] * wa + b[ob + e + 8] * wb; D[o + e] = c * x + s * z; D[o + e + 4] = (a[oa + e + 4] * wa + b[ob + e + 4] * wb) * h; D[o + e + 8] = c * z - s * x; } }
+    else for (let j = 0; j < st; j += 12) for (let q = 0; q < 4; q++) { const e = j + q; let x = 0, y = 0, z = 0; for (const f of L) { x += f.r[f.o + e] * f.w; y += f.r[f.o + e + 4] * f.w; z += f.r[f.o + e + 8] * f.w; } D[o + e] = c * x + s * z; D[o + e + 4] = y * h; D[o + e + 8] = c * z - s * x; }
+    if (m.lx || m.lz) for (let j = o; j < o + st; j += 12) for (let e = j; e < j + 4; e++) { const y = D[e + 4]; D[e] += m.lx * y; D[e + 8] += m.lz * y; }
     let w = o + nb * 12; const P = this.parts[outfit], W = this.weights[outfit];
-    if (fine && W.length) { L.length = 0; const a = P.clips[play.clip], b = from && mix > 0.01 ? P.clips[from.clip] : undefined; if (a) this.frames(W, P.k, a, play.phase, b ? 1 - mix : 1, true); if (b) this.frames(W, P.k, b, from!.phase, mix, true); for (let k = 0; k < KC; k++) { let x = 0; if (k < P.k) for (const q of L) x += q.r[q.o + k] * q.w; D[w + k] = x; } } else D.fill(0, w, w + KC);
+    if (fine && W.length) { L.length = 0; for (const p of plays) { const a = P.clips[p.clip] ?? P.clips.line_fit; if (a) this.frames(W, P.k, a, p.phase, p.w, true); } for (let k = 0; k < KC; k++) { let x = 0; if (k < P.k) for (const q of L) x += q.r[q.o + k] * q.w; D[w + k] = x; } } else D.fill(0, w, w + KC);
     w += KC; for (let k = 0; k < KF; k++) D[w + k] = face && fine ? face[k] : 0;
     w += KF; D[w] = m.x; D[w + 1] = m.y; D[w + 2] = m.z; D[w + 3] = 1;
     w += 4; const hd = B.h.head; D[w] = hd[0]; D[w + 1] = hd[1]; D[w + 2] = hd[2]; D[w + 3] = 0;
@@ -134,8 +139,9 @@ export class Crowd {
   end(): void {
     const A = this.args.array as Uint32Array, I = this.inst.array as Uint32Array; let k = 0, at = 0; this.triangles = this.draws = 0;
     for (const s of [0, 1]) { const off = this.offsets[s]; off.length = 0; this.lists[s].forEach((l, i) => { const n = l.length / 4; if (!n || at + n > I.length / 4) return; const [first, count] = this.parts[Math.floor(i / 5)].lods[i % 5]; I.set(l, at * 4); A.set([count, n, first, 0, at], k * 5); off.push(k * 20); at += n; k++; this.draws++; if (!s) this.triangles += (count / 3) * n; }); this.group.children[s].visible = off.length > 0; }
-    const up = (a: THREE.BufferAttribute, from: number, n: number) => { a.clearUpdateRanges(); if (n) { a.addUpdateRange(from, n); a.needsUpdate = true; } };
-    up(this.args, 0, k * 5); up(this.inst, 0, at * 4); up(this.pal, this.half * this.capacity * this.stride * 4, this.n * this.stride * 4);
+    // blocks that no frame has sent yet stay in the list: three.js empties it once they are on the GPU
+    const up = (a: THREE.BufferAttribute, from: number, n: number) => { if (a !== this.pal) a.clearUpdateRanges(); else if (a.updateRanges.length > 7) { a.clearUpdateRanges(); from = 0; n = this.data.length; } if (n) { a.addUpdateRange(from, n); a.needsUpdate = true; } };
+    up(this.args, 0, k * 5); up(this.inst, 0, at * 4); up(this.pal, this.at * this.stride * 4, this.n * this.stride * 4);
   }
   dispose(): void { this.group.removeFromParent(); for (const g of this.geo) g.dispose(); }
 }

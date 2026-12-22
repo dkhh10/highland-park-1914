@@ -8,18 +8,18 @@ import garments as g_
 DENIM = dict(rho=.40, ks=1300., kb=170., kappa=4.5e-5)
 JUMP = dict(rho=.36, ks=1300., kb=170., kappa=5.5e-5)
 SACK = dict(rho=.55, ks=1200., kb=200., kappa=1.1e-4)
-TR = dict(rise=.045, brk=.004)
+TR = dict(rise=.045, brk=.010)
 OUTFITS = {   # cut pattern, body it is cut for
     "shirt_a": dict(body="A", trousers=dict(TR), shirt=dict(sleeve="long"), braces={}),
     "shirt_d": dict(body="D", trousers=dict(TR), shirt=dict(sleeve="rolled"), belt=True),
-    "shirt_c": dict(body="C", trousers=dict(TR, hip=.20), shirt=dict(sleeve="long"), braces=dict(sx=.116)),
-    "apron_c": dict(body="C", trousers=dict(TR, hip=.20), shirt=dict(sleeve="long"), apron={}),
+    "shirt_c": dict(body="C", trousers=dict(TR, hip=.17), shirt=dict(sleeve="long"), braces=dict(sx=.116)),
+    "apron_c": dict(body="C", trousers=dict(TR, hip=.17), shirt=dict(sleeve="long"), apron={}),
     "bib_d": dict(body="D", trousers=dict(TR, hip=.27, knee=.60, hem=.50, denim=True), shirt=dict(sleeve="long"), braces={}, bib={}),
     "jumper_b": dict(body="B", trousers=dict(TR, hip=.26, knee=.60, hem=.50, denim=True), shirt=dict(sleeve="long"), coat=dict(kind="jumper", closed=2)),
     "jacket_a": dict(body="A", trousers=dict(TR), shirt=dict(sleeve="long"), coat=dict(kind="jumper", closed=0)),
-    "sack_b": dict(body="B", trousers=dict(TR, hip=.21), shirt=dict(sleeve="long"), coat=dict(kind="sack", closed=0)),
+    "sack_b": dict(body="B", trousers=dict(TR, hip=.17), shirt=dict(sleeve="long"), coat=dict(kind="sack", closed=0)),
     "vest_d": dict(body="D", trousers=dict(TR), shirt=dict(sleeve="long"), waistcoat={}),
-    "vest_b": dict(body="B", trousers=dict(TR, hip=.21), shirt=dict(sleeve="rolled", stud=True), waistcoat={}, tie=True),
+    "vest_b": dict(body="B", trousers=dict(TR, hip=.17), shirt=dict(sleeve="rolled", stud=True), waistcoat={}, tie=True),
 }
 CLIPS = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit"]   # carry, hammer and sit take their folds from the pose (crew.py)
 
@@ -90,11 +90,11 @@ def dress2(name, clip, settle=20, trans=26, log=True):
     def keep(G, X): a = len(lay.F); res[G.name] = np.stack(X[i0:i0 + T + 1]).astype(np.float32); lay.add(X, G.Fs); at[G.name] = (a, len(lay.F))
     for G in suit(o, F):
         S = Solver(G); q = G.name
-        if q == "trousers": ky = F.j("shin.L")[1]; worn(G, F, .024, .060, seed, [("f" + k, .13, ky, .085, .08) for k in "LR"] + [("b" + k, .14, ky, .05, .06) for k in "LR"]); S = Solver(G); S.tris(np.full(G.n, .005)); wb = np.unique(G.part[G.ids("wband")]); t, w, d = pin_to(G.X0, bV[0], bF, wb); S.pins(wb, t, w, np.clip(d, .008, .014), np.full(len(wb), 2e-4)); X = run(S, lay, n, log=q, mu=.35, selfT=.006)
+        if q == "trousers": ky = F.j("shin.L")[1]; cr = F.crotch; worn(G, F, .050, .050, seed, [q_ for k in "LR" for q_ in (("f" + k, .13, ky, .085, .12), ("b" + k, .14, ky + .02, .05, .11), ("b" + k, .16, cr - .02, .07, .07), ("f" + k, .20, cr + .01, .045, .06), ("f" + k, .11, F.j("foot.L")[1] + .10, .05, .07))]); S = Solver(G); S.tris(np.full(G.n, .005)); wb = np.unique(G.part[G.ids("wband")]); t, w, d = pin_to(G.X0, bV[0], bF, wb); S.pins(wb, t, w, np.clip(d, .008, .014), np.full(len(wb), 2e-4)); X = run(S, lay, n, log=q, mu=.35, selfT=.006)
         elif q == "shirt":
             worn(G, F, .036, .038, seed + 1, [("sleeve" + k, 0., -.30, .07, .08) for k in "LR"]); S = Solver(G); th = np.full(G.n, .0045)
             for r in ("rollL", "rollR"): th[G.part[G.ids(r)]] = .008
-            S.tris(th); hem = np.unique(G.part[np.r_[G.ids("front", "hem"), G.ids("back", "hem")]]); X0 = G.X0.copy(); a, b, c = F.ell(np.full(len(hem), F.waist + .006), None, .006); ph = np.arctan2(X0[hem, 0] / a, (X0[hem, 2] - c) / b); X0[hem] = np.stack([a * np.sin(ph), np.full(len(hem), F.waist + .036), c + b * np.cos(ph)], 1); t, w, d = pin_to(X0, bV[0], bF, hem); S.pins(hem, t, w, np.full(len(hem), .005), np.full(len(hem), 1e-5)); S.links(G.links, 1e-6); X = run(S, lay, n, log=q, mu=.3, selfT=.005)
+            S.tris(th); hem = np.unique(G.part[np.r_[G.ids("front", "hem"), G.ids("back", "hem")]]); X0 = G.X0.copy(); a, b, c = F.ell(np.full(len(hem), F.waist + .006), None, .006); ph = np.arctan2(X0[hem, 0] / a, (X0[hem, 2] - c) / b); X0[hem] = np.stack([a * np.sin(ph), np.full(len(hem), F.waist + .084), c + b * np.cos(ph)], 1); t, w, d = pin_to(X0, bV[0], bF, hem); S.pins(hem, t, w, np.full(len(hem), .005), np.full(len(hem), 1e-5)); S.links(G.links, 1e-6); X = run(S, lay, n, log=q, mu=.3, selfT=.005)
         elif q == "waistcoat": S.tris(np.full(G.n, .006)); S.links(G.links); X = run(S, lay, n, log=q, mu=.35, selfT=.006)
         elif q == "braces": S.tris(np.full(G.n, .0045)); e = np.unique(np.concatenate([G.part[G.ids(p, r)] for p in ("bL", "bR") for r in ("start", "end")])); t, w, d = pin_to(G.X0, bV[0], bF, e); hv = np.array([x for x, _ in G.hold]); ho = np.array([x for _, x in G.hold]); t2, w2, _ = pin_to(G.X0, bV[0], bF, hv); S.pins(np.r_[e, hv], np.r_[t, t2], np.r_[w, w2], np.r_[np.full(len(e), .011), ho], np.r_[np.full(len(e), 1e-5), np.full(len(hv), 3e-3)]); S.links(G.links, 1e-5); X = run(S, lay, n, it=4, log=q, mu=.35, selfOn=0, warm=24)
         elif q == "bib":
