@@ -1,0 +1,185 @@
+// The single table of drawn positions for both years (D247, D248). Plant feet in, world metres out.
+// Every number not read from johnRDerived()/chassis_B.json is an ESTIMATE of placement; the list
+// with reasons is docs/showpiece/facts_core.md. No figure here feeds the simulation.
+
+import plantRaw from "../../layout/plant.json";
+import chassisB from "../../../sim/params/chassis_B.json";
+import chassisEst from "../../../sim/params/chassis_estimates.json";
+import { johnRDerived, paramFeet, type JohnRDerived, type ParamTable } from "../../src/johnR";
+import scenarioB from "../../../sim/scenarios/slice2/chassis_B.json";
+import type { PlantLayout } from "../../src/layout";
+
+export const FT = 0.3048;
+export const wx = (Xft: number): number => Xft * FT;
+export const wz = (Yft: number): number => -Yft * FT;
+
+export const JOHN_R: JohnRDerived = johnRDerived(plantRaw as unknown as PlantLayout, [chassisB, chassisEst] as unknown as ParamTable[]);
+
+/** Headings (contract: radians about +Y, 0 = world +Z = plant south, positive towards +X = east). */
+export const SOUTH = 0;
+export const EAST = Math.PI / 2;
+export const NORTH = Math.PI;
+export const WEST = -Math.PI / 2;
+
+/** Chassis plan extents from its origin (mid wheelbase, m): 100 in wheelbase and 56 in gauge are sourced (S001 p.20), the overhangs estimates; frame 23.2 in wide outside, about +-0.5 in (scaled by the cars builder from S131, Page 1915, p.34 Fig. 5; docs/showpiece/facts_cars.md) plus 1.6 in for the motor arms. */
+export const CAR = { front: 1.78, rear: 1.66, axle: 1.27, wheelR: 0.381, hub: 0.82, frameHalf: 0.33, wheelIn: 0.6 } as const;
+
+/** Interior column half-size used for clearances (m); capital flare is above head height. Estimate. */
+export const COLUMN_HALF = 0.31;
+export const COLUMN_X = JOHN_R.rowsX.map(wx); // [middle row, west row]
+/** Column lines over the whole hall (20-ft grid, phase of the built rows). */
+export const COLUMN_Y_FT: number[] = JOHN_R.facadeY.filter((y) => y > 95 && y < 748);
+export const COLUMN_Z = COLUMN_Y_FT.map(wz);
+
+export const HALL = {
+  minX: wx(JOHN_R.westWallInner), maxX: wx(JOHN_R.eastWallInner),
+  southZ: wz(100), northZ: wz(740),
+  door: { x: wx(JOHN_R.eastWallInner + JOHN_R.eastWallThickness / 2), z: wz((JOHN_R.door.Y[0] + JOHN_R.door.Y[1]) / 2), halfW: ((JOHN_R.door.Y[1] - JOHN_R.door.Y[0]) / 2) * FT },
+} as const;
+/** The plan's west shafts (D128) as built, plus the south one (Y 185 to 207) that stands in the opened hall of 1913 (D248). */
+export const SHAFTS_FT = [{ X: [742.5, 762.5], Y: [185, 207] }, ...JOHN_R.westShafts.map((s) => ({ X: s.X, Y: s.Y }))];
+
+/** Truck openings keep clear of this bay. */
+export const VISITOR_Y_FT = 333.3;
+/** Middles of the 20-ft bays on the west column line where returning trucks cross into the west bay (not at the visitor's bay). */
+export const TRUCK_OPENINGS_Z: number[] = COLUMN_Z.slice(0, -1).map((c, i) => (c + COLUMN_Z[i + 1]) / 2).filter((z) => Math.abs(z - wz(VISITOR_Y_FT)) > 2);
+
+// ------------------------------------------------------------------ 1913
+
+export interface RowPlan {
+  /** Mid-wheelbase line of the row (ft). */
+  X: number;
+  /** Which way the radiators point: +1 east, -1 west; always towards the row's own truck aisle. */
+  dir: 1 | -1;
+  /** Truck aisle lanes (ft): stopping place, running lane, return lane. */
+  pocket: number; lane: number; back: number;
+  /** Lane of a finished car being taken out (ft). */
+  out: number;
+}
+export const A = {
+  Y0: 120, pitchFt: 12, perRow: 50,
+  rows: [
+    { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.9, out: 814.6 },
+    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 764.7, out: 771.6 },
+  ] as RowPlan[],
+  /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
+  walk: { C: 790.2, E: 811.2, W: 771.6 },
+  /** Loading docks at the south end: truck rows and the stock behind them (ft). */
+  dockCols: 11, dockY: [112.5, 105.6], dockStockY: 100.9, dockX: [747.5, 814.5] as [number, number], crossY: 120.6, crossBackY: 117.6,
+  /** Finished cars of row 1 go round the north end of the rows (ft). */
+  northY: 730,
+  /** Gap line used for walking, measured from the car on the south side of the gap (m). */
+  gapFromCar: 1.95,
+} as const;
+
+/** Kits beside a stand, chassis-local (a forward, l to the left, m) and turn relative to the chassis. */
+export const KIT_AT: Record<string, [number, number, number]> = {
+  front_axle: [2.05, 1.15, 0], rear_axle: [2.4, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [2.2, 1.15, 0],
+  motor: [2.2, 1.15, 0], dash: [2.2, -1.15, 0], radiator: [1.75, -1.4, 0], tank: [-0.1, 1.5, 0],
+  muffler: [-0.1, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [2.2, -1.15, 0],
+};
+
+/** Stand centre (m, world) of location i. Rows run south to north from Y0 (estimate). */
+export function standAt(index: number): { x: number; z: number; row: number; dir: 1 | -1 } {
+  const row = Math.floor(index / A.perRow), r = A.rows[row];
+  return { x: wx(r.X), z: wz(A.Y0 + ((index % A.perRow) + 0.5) * A.pitchFt), row, dir: r.dir };
+}
+export const standHeading = (row: number): number => (A.rows[row].dir === 1 ? EAST : WEST);
+
+/** Chassis-local (a forward, l left) to world offset for a heading. */
+export function local(x: number, z: number, h: number, a: number, l: number): [number, number] {
+  const s = Math.sin(h), c = Math.cos(h);
+  // forward = (sin h, cos h) in (x, z); left of forward = (cos h, -sin h)
+  return [x + a * s + l * c, z + a * c - l * s];
+}
+export function toLocal(x: number, z: number, h: number, px: number, pz: number): [number, number] {
+  const s = Math.sin(h), c = Math.cos(h), dx = px - x, dz = pz - z;
+  return [dx * s + dz * c, dx * c - dz * s];
+}
+
+/** Walkable gap south of stand k (k = 0..50), world z. */
+export function gapZ(k: number): number {
+  // gap k lies between stands k-1 and k; its walking line is gapFromCar north of stand k-1
+  return wz(A.Y0 + (k - 0.5) * A.pitchFt) - A.gapFromCar;
+}
+export function nearestGap(z: number): number {
+  const k = Math.round((-z - A.gapFromCar) / FT / A.pitchFt - A.Y0 / A.pitchFt + 0.5);
+  return Math.max(0, Math.min(A.perRow, k));
+}
+
+/** Where a waiting man stands on a column line: x (m), z (m). Clear of columns, gaps and truck openings. */
+export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
+  const out: { x: number; z: number; line: 0 | 1 | 2 }[] = [];
+  const pitch = 0.62;
+  for (const line of [0, 1, 2] as const) {
+    for (let z = wz(122); z > wz(718); z -= pitch) {
+      if (line === 2) {
+        // third choice: along the stock of the west bay, clear of the shafts
+        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2)) && Math.floor(-z / 3.1) % 2) out.push({ x: wx(760.6), z, line });
+        continue;
+      }
+      if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + 0.3)) continue;
+      if (Math.abs(z - wz(VISITOR_Y_FT)) < 1.6 && line === 1) continue;
+      if (line === 0) {
+        const g = columnDodge(gapZ(nearestGap(z)));
+        if (Math.abs(g - z) < 0.5) continue;
+      } else if (TRUCK_OPENINGS_Z.some((m) => Math.abs(m - z) < 0.95)) continue;
+      out.push({ x: COLUMN_X[line], z, line });
+    }
+  }
+  return out;
+})();
+
+/** A crossing line z moved clear of the nearest column. */
+export function columnDodge(z: number, clear = COLUMN_HALF + 0.32): number {
+  for (const c of COLUMN_Z) {
+    const d = z - c;
+    if (Math.abs(d) < clear) return c + (d >= 0 ? clear : -clear);
+  }
+  return z;
+}
+
+// ------------------------------------------------------------------ 1914
+
+export const B = {
+  lineX: JOHN_R.lineX.map(wx),
+  railTop: JOHN_R.railTop.map((h) => h * FT),
+  southZ: wz(JOHN_R.southEndY),
+  /** Chain run drawn to the plan's 327 ft (S106 p.672). */
+  chainEndM: 327 * FT,
+  /** Where a finished chassis waits for its driver: over the motor-starting drive (s 327 to 359.5 ft). */
+  starterM: 351 * FT,
+  /** Man's distance from the line axis (chassis_B.json standOff 0.9 m, plus hub clearance). */
+  standOff: 1.02,
+  /** Next frame of a line, ready south of its entry (m before s = 0). */
+  headM: -3.9,
+  /** John R street track centre (between the rails 11 and 16 ft from the wall, S106 p.672). */
+  streetX: wx(832.7),
+  streetEndZ: wz(330),
+} as const;
+/**
+ * Work zone of every main-line operation (metres from the south end of the line), read from the
+ * scenario and its parameters (D249): equipment that serves an operation stands at `mid`. Zones and
+ * so all these positions are estimates, up to about 25 m from the supply points on the 1914 plan.
+ */
+export const ZONES: Readonly<Record<number, { startM: number; endM: number; mid: number; z: number }>> = (() => {
+  const T = [chassisB, chassisEst] as unknown as ParamTable[];
+  const chain = scenarioB.transport.find((t) => t.kind === "paced_chain") as unknown as { id: string; zones: { start: { param: string }; length: { param: string } } };
+  const a = paramFeet(T, chain.zones.start.param) * FT, L = paramFeet(T, chain.zones.length.param) * FT;
+  const out: Record<number, { startM: number; endM: number; mid: number; z: number }> = {};
+  scenarioB.stations.filter((q) => (q.position as { line?: string }).line === chain.id).forEach((q, i) => {
+    const op = Number(/op(\d+)/.exec(q.ops[0])![1]), startM = a + i * L;
+    out[op] = { startM, endM: startM + L, mid: startM + L / 2, z: wz(JOHN_R.southEndY) - startM - L / 2 };
+  });
+  return out;
+})();
+export const ZONE_NOTE = "Positions along the 1914 lines are estimated, up to about 25 m from the plan of April 1914.";
+/** Axle seat on the rail: height of the tyre contact plane above the floor for a chassis on the rails. */
+export const carYOnRail = (line: number): number => B.railTop[line] + 0.03 - CAR.wheelR;
+
+/**
+ * The visitor's first place, the same in both years: between the noses of two cars of the window row
+ * in 1913, between lines 1 and 2 in 1914 just past the place where the motor goes in, 11 ft from the windows,
+ * at the edge of the sun. Chosen by measurement: few men stand close in front of him in either year.
+ */
+export const START = { x: wx(806.5), z: wz(287), eye: 1.66 } as const;

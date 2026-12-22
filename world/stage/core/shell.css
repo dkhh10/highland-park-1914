@@ -1,0 +1,34 @@
+:root { color-scheme: dark; --paper: #efe6d3; --ink: rgba(18, 14, 10, 0.62); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0907; color: var(--paper); font-family: "Gill Sans", "Gill Sans Nova", "Avenir Next", "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; }
+#view, #view canvas, #fade { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#view canvas { outline: none; }
+#fade { pointer-events: none; opacity: 0; }
+#start { position: fixed; inset: 0; display: grid; place-items: end start; padding: clamp(24px, 7vw, 110px); background: linear-gradient(75deg, rgba(8, 6, 4, 0.86), rgba(8, 6, 4, 0.25) 60%, rgba(8, 6, 4, 0.05)); transition: opacity 1.1s ease; }
+#start.gone { opacity: 0; pointer-events: none; }
+h1 { font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-weight: 400; font-size: clamp(44px, 8.5vw, 128px); line-height: 0.95; letter-spacing: -0.01em; margin: 0 0 18px; }
+.sub { margin: 0 0 34px; font-size: clamp(16px, 1.5vw, 21px); max-width: 34ch; line-height: 1.4; opacity: 0.86; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+#enter { padding: 14px 26px; border: 1px solid rgba(239, 230, 211, 0.75); font-size: 18px; transition: background 0.2s, color 0.2s; }
+#enter:disabled { opacity: 0.55; cursor: default; }
+#enter:not(:disabled):hover { background: var(--paper); color: #17110b; }
+#bar { height: 1px; width: min(320px, 60vw); margin-top: 22px; background: rgba(239, 230, 211, 0.18); }
+#bar i { display: block; height: 100%; width: 0; background: var(--paper); transition: width 0.4s ease; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#hud button { pointer-events: auto; }
+#years { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; background: var(--ink); backdrop-filter: blur(10px); border-radius: 999px; }
+#years button { padding: 9px 22px; border-radius: 999px; font-size: 19px; letter-spacing: 0.04em; font-variant-numeric: lining-nums tabular-nums; opacity: 0.62; }
+#years button[aria-pressed="true"] { background: var(--paper); color: #17110b; opacity: 1; }
+#time { position: absolute; right: 26px; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 2px; font-size: 15px; background: var(--ink); backdrop-filter: blur(10px); border-radius: 999px; padding: 4px 8px; opacity: 0.8; }
+#time button { padding: 6px 10px; min-width: 34px; }
+#time output { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+#caption { position: absolute; left: clamp(20px, 4vw, 60px); top: clamp(20px, 5vh, 56px); max-width: 44ch; opacity: 0; transition: opacity 0.9s ease; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.8); }
+#caption.on { opacity: 1; }
+#caption b { display: block; font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-weight: 400; font-size: clamp(40px, 6vw, 84px); line-height: 1; margin-bottom: 8px; }
+#caption span { display: block; font-size: 15px; line-height: 1.45; opacity: 0.9; }
+#hints { position: absolute; left: clamp(20px, 4vw, 60px); bottom: 32px; font-size: 14px; line-height: 1.7; opacity: 0.75; transition: opacity 1.2s; text-shadow: 0 1px 10px #000; }
+#hints.gone { opacity: 0; }
+#dev { position: fixed; left: 8px; top: 8px; margin: 0; padding: 8px 10px; font: 11px/1.45 ui-monospace, Menlo, monospace; background: rgba(0, 0, 0, 0.72); color: #cfe3c8; pointer-events: none; max-width: 60ch; white-space: pre-wrap; }
+body.capture #hud, body.capture #start, body.capture #dev, body.capture #fade { display: none !important; }
+@media (max-width: 720px) { #time { bottom: auto; top: 18px; right: 14px; } #hints { display: none; } }
