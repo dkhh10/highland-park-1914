@@ -87,6 +87,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
             if (deep.length) f.add(`${name}.deep`, { ...meta, shadow: false }, nodes, deep, mat, lay.lm[y].rects, lay.lm[y].px);
           }
         }
+        f.build((c.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend === true);
         fields[y] = f; root.add(f.group);
       }
       c.scene.add(root);
@@ -96,6 +97,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
     setYear(y) { apply(y); },
     update(f: StageFrame) {
       // the shaft turns in real time; it stands when the visitor stops the clock
+      mats.uniforms.turnBefore.value = mats.uniforms.turn.value;
       if (!f.paused && f.speed > 0) { const s = Math.min(f.speed, 1) * f.dt; mats.uniforms.turn.value = (mats.uniforms.turn.value + (SHAFT.rpm / 60) * 2 * Math.PI * s) % (Math.PI * 2); mats.uniforms.travel.value = (mats.uniforms.travel.value + SHAFT.beltSpeed * s) % 40; }
       uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); },
     blockers(): readonly WalkBlocker[] { return layout.blockers[year].map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ })); },

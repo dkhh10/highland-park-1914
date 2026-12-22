@@ -6,6 +6,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import { HALL, JOHN_R, FT } from "./plan";
+import { SHADOW_LAYER } from "./pool";
 
 const { Fn, If, Loop, float, int, ivec2, vec2, vec3, vec4, uniform, texture, positionWorld, screenCoordinate, interleavedGradientNoise, select } = TSL as any;
 const W = THREE as any;
@@ -13,6 +14,8 @@ const W = THREE as any;
 const CLEAR = JOHN_R.clearHeight * FT;
 /** Sun outside over sun behind the glass (hall_light.md section 3: 10 against 7). */
 const OUTSIDE = 10 / 7;
+/** Looks for a caster at so many places: with six, a thin shadow was found or missed from pixel to pixel. */
+const SEEK = 10;
 const TAN = Math.tan((0.53 / 2) * (Math.PI / 180));
 
 export const uNoise = uniform(0);
@@ -59,6 +62,7 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
     const cam = shadow.camera as THREE.OrthographicCamera;
     Object.assign(cam, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2, near: 0, far: range });
     cam.updateProjectionMatrix();
+    cam.layers.enable(SHADOW_LAYER);
     shadow.bias = 0;
     shadow.normalBias = 0.012;
     shadow.autoUpdate = false;
@@ -74,6 +78,8 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
   private filter(range: number, w: number, h: number, px: number, py: number, taps: number) {
     return ({ depthTexture, shadowCoord }: any) => Fn(() => {
       const uvz = vec3(shadowCoord).toVar();
+      // never finer than the map: a sliver narrower than a texel would stand as a row of dashes
+      const texel = Math.max(w / px, h / py), least = texel * (texel < 0.02 ? 1.2 : 0.8);
       const bias = float((1.6 * Math.max(w / px, h / py) + 0.004) / range);
       const z = uvz.z.sub(bias);
       const phi = interleavedGradientNoise(screenCoordinate.xy.add(uNoise.mul(5.588238))).mul(Math.PI * 2).toVar();
@@ -81,14 +87,14 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
       // distance to what blocks the sun, from a few raw depths around the point
       const size = vec2(px, py), search = vec2(0.045 / w, 0.045 / h);
       const sum = float(0).toVar(), n = float(0).toVar();
-      Loop({ start: int(0), end: int(6), type: "int", condition: "<" }, ({ i }: any) => {
-        const d = texture(depthTexture).load(ivec2(uvz.xy.add(spot(float(i), 6).mul(search)).mul(size).clamp(vec2(0), size.sub(1)))).r;
+      Loop({ start: int(0), end: int(SEEK), type: "int", condition: "<" }, ({ i }: any) => {
+        const d = texture(depthTexture).load(ivec2(uvz.xy.add(spot(float(i), SEEK).mul(search)).mul(size).clamp(vec2(0), size.sub(1)))).r;
         If(d.lessThan(z), () => { sum.addAssign(d); n.addAssign(1); });
       });
       const lit = float(1).toVar();
       If(n.greaterThan(0), () => {
         const gap = z.sub(sum.div(n)).mul(range).max(0);
-        const rad = gap.mul(TAN).clamp(Math.max(w / px, h / py) * 0.8, 0.045);
+        const rad = gap.mul(TAN).clamp(least, Math.max(0.045, least));
         const r2 = vec2(rad.div(w), rad.div(h));
         const acc = float(0).toVar();
         Loop({ start: int(0), end: int(taps), type: "int", condition: "<" }, ({ i }: any) => {
@@ -113,6 +119,8 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
       return vec3(lit.mul(select(inside, float(1), float(OUTSIDE))));
     })();
   }
+  /** place() does the work; the base class would write a warning to the console in every frame. */
+  updateBefore(): void {}
   build(builder: any, ...rest: any[]) {
     builder.addSequentialNode(this);
     return super.build(builder, ...rest);

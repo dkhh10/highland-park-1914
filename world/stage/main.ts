@@ -9,6 +9,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Year } from "./contract";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
+import { overlay } from "./core/overlay";
 import { START, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import borrowed from "virtual:stage-from";
@@ -130,13 +131,55 @@ function applyYear(y: Year): void {
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
   if (entered) caption();
+  if (overlay.on) traceText();
 }
-function setSpeed(i: number): void {
+
+// ------------------------------------------------------------------ paths of light (trace/index.ts)
+
+/** While the first ten minutes are drawn the plant's clock runs at 60x; anything the visitor does to the clock ends that. */
+const RUSH = SPEEDS.indexOf(60);
+let rushFrom = -1;
+const TRACE_TEXT: Record<Year, string> = {
+  "1913": "The men go to the cars.",
+  "1914": "The cars go to the men.",
+};
+function traceText(): void {
+  $("trace-text").innerHTML = "";
+  const b = document.createElement("strong"), s = document.createElement("span");
+  b.textContent = TRACE_TEXT[year];
+  s.textContent = " Each dash is half a second of the plant's time: long and wide apart is fast, run together is slow. An interpretation in the manner of the Gilbreths' chronocyclegraphs, not a record. Who works where and when comes from the simulation; the ways between are our estimate.";
+  $("trace-text").append(b, s);
+}
+function setTrace(on: boolean): void {
+  overlay.on = on;
+  $("trace").setAttribute("aria-pressed", String(on));
+  $("trace-note").classList.toggle("on", on);
+  if (on) traceText();
+  else endRush();
+}
+function endRush(): void { if (rushFrom >= 0) { const s = rushFrom; rushFrom = -1; setSpeed(s, true); } }
+/** Called every frame. */
+function traceTick(dt: number): void {
+  overlay.ease(dt);
+  if (!overlay.on) return;
+  const full = overlay.drawn >= overlay.window - 0.5;
+  if (!full && rushFrom < 0 && !paused && !rushed[year] && speedI < RUSH) { rushFrom = speedI; rushed[year] = true; setSpeed(RUSH, true); }
+  if (full) endRush();
+  if (frameNo % 10 === 0) {
+    ($("trace-bar").firstElementChild as HTMLElement).style.width = `${(100 * overlay.drawn) / overlay.window}%`;
+    $("trace-time").textContent = `${Math.floor(overlay.drawn / 60)} min ${String(Math.floor(overlay.drawn % 60)).padStart(2, "0")} s of the shift${full ? ", the last ten minutes" : ""}`;
+  }
+}
+const rushed: Record<Year, boolean> = { "1913": false, "1914": false };
+
+function setSpeed(i: number, own = false): void {
+  if (!own) rushFrom = -1;
   speedI = Math.max(0, Math.min(SPEEDS.length - 1, i));
   $("speed").textContent = `${SPEEDS[speedI]}x`;
 }
 function setPaused(p: boolean): void {
   paused = p;
+  if (p) endRush();
   $("pause").textContent = p ? "Play" : "Pause";
 }
 
@@ -146,6 +189,7 @@ let lastFrame: StageFrame | null = null;
 const broken = new Set<StageModule>();
 function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
+  if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
   for (const m of modules) {
     if (broken.has(m)) continue;
     try { m.update(f); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
@@ -154,7 +198,6 @@ function show(f: StageFrame, dt: number, still = false): void {
       console.error(`module ${names.get(m)}`, e);
     }
   }
-  if (!still) visitor.update(dt, camera, blockers());
   pipe.render(dt, f.paused);
   frameNo++;
 }
@@ -171,6 +214,7 @@ function loop(now: number): void {
     wantYear = null;
   }
   sims[year].director.guest = entered && !visitor.fly ? visitor : null;
+  traceTick(dt);
   show(sims[year].tick(real, SPEEDS[speedI], paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
@@ -254,7 +298,7 @@ function enter(): void {
   entered = visitor.enabled = true;
   $("start").classList.add("gone");
   $("hud").hidden = false;
-  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year<br>Shift faster, F fly, P pause, Esc frees the mouse";
+  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year, T draws the paths of light<br>Shift faster, F fly, P pause, Esc frees the mouse";
   setTimeout(() => $("hints").classList.add("gone"), 14000);
   if (!coarse) void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined);
   caption();
@@ -265,12 +309,14 @@ visitor.onKey = (code, e) => {
   if (code === "Space") { e.preventDefault(); setYear((wantYear ?? year) === "1913" ? "1914" : "1913"); }
   else if (code === "KeyF") visitor.fly = !visitor.fly;
   else if (code === "KeyP") setPaused(!paused);
+  else if (code === "KeyT") setTrace(!overlay.on);
   else if (code === "Period" || code === "Equal" || code === "BracketRight") setSpeed(speedI + 1);
   else if (code === "Comma" || code === "Minus" || code === "Slash") setSpeed(speedI - 1);
   else if (code === "Backquote" || code === "KeyI") $("dev").hidden = !$("dev").hidden;
 };
 document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => (b.onclick = () => { setYear(b.dataset.year as Year); b.blur(); }));
 $("pause").onclick = () => { setPaused(!paused); $("pause").blur(); };
+$("trace").onclick = () => { setTrace(!overlay.on); $("trace").blur(); };
 $("slower").onclick = () => { setSpeed(speedI - 1); $("slower").blur(); };
 $("faster").onclick = () => { setSpeed(speedI + 1); $("faster").blur(); };
 if (q.get("dev") === "1") $("dev").hidden = false;
@@ -306,6 +352,13 @@ function captureApi(): void {
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
     info: () => ({ ...pipe.info, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
     passes: () => pipe.passes(),
+    /** Runs the plant's clock on without pictures, in steps of one second, so that the traces are drawn; 0 s = only show or hide them. */
+    async trace(on: boolean, sec = 0) {
+      overlay.on = on;
+      const s = sims[year], T = modules.find((m) => m.id === "trace");
+      for (let i = 0; i < sec * 2; i++) { lastFrame = await s.stepTo(s.t + 500, 30, 1 / 60); T?.update(lastFrame); }
+      overlay.ease(9);
+    },
     pipe, scene, camera, modules, sims, visitor, THREE,
   };
   (window as unknown as Record<string, unknown>).__stage = api;
@@ -313,7 +366,7 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly,
+  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info,
 });

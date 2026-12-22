@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 if (arg("from", "")) process.env.STAGE_FROM = arg("from", "");
 const [W, H] = arg("size", "1600x900").split("x").map(Number);
-type Live = { year: string; entered: boolean; paused: boolean; speed: number; now: number; t: number; frame: number; fly: boolean; x: number; y: number; z: number; yaw: number; cpu: number; men: number[][]; backend: string; gaps: string[]; info: { draws: number; triangles: number } };
+type Live = { year: string; entered: boolean; paused: boolean; speed: number; now: number; t: number; frame: number; fly: boolean; x: number; y: number; z: number; yaw: number; trace: { on: boolean; shown: number; drawn: number }; cpu: number; men: number[][]; backend: string; gaps: string[]; info: { draws: number; triangles: number } };
 declare const window: { __stageLive(): Live; __stageError?: string };
 
 const { createServer, preview } = await import("vite");
@@ -68,7 +68,20 @@ try {
   for (let i = 0; i < 3; i++) await page.click("#faster");
   a = await live(); await page.waitForTimeout(2000); b = await live();
   check("speed", b.speed === 15 && (b.t - a.t) / (b.now - a.now) > 12, `${((b.t - a.t) / (b.now - a.now)).toFixed(1)} s per s at 15x`);
-  for (let i = 0; i < 3; i++) await page.click("#faster");
+  for (let i = 0; i < 3; i++) await page.click("#slower");
+  await page.keyboard.press("KeyT");
+  await page.waitForTimeout(3500);
+  b = await live();
+  const note = await page.locator("#trace-text").innerText();
+  check("paths of light: one key, the clock runs ahead to draw them", b.trace.on && b.trace.shown === 1 && b.speed === 60 && b.trace.drawn > 60 && /interpretation/i.test(note) && /estimate/i.test(note), `${b.trace.drawn.toFixed(0)} s drawn, "${note.split(".")[0]}"`);
+  await page.click("#pause"); await page.waitForTimeout(200);
+  b = await live();
+  check("the visitor's own clock setting comes back", b.speed === 1 && b.paused);
+  await page.click("#pause"); await page.click("#trace"); await page.waitForTimeout(1500);
+  b = await live();
+  check("paths of light: off with the visible control", !b.trace.on && b.trace.shown === 0);
+  // after the paths: at this speed ten minutes are drawn at once and there would be no rush to see
+  for (let i = 0; i < 6; i++) await page.click("#faster");
   a = await live(); await page.waitForTimeout(3000); b = await live();
   console.log(`      at 1000x: ${((b.t - a.t) / (b.now - a.now)).toFixed(0)} s per s reached`);
   for (let i = 0; i < 6; i++) await page.click("#slower");

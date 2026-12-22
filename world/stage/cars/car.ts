@@ -47,12 +47,10 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
     case 2: if (p > 0.3) add("springs", { y: 0.16 * (1 - ease((p - 0.3) / 0.35)) }); break;
     case 3: add("front_axle", { y: -0.22 * (1 - ease(p / 0.4)), z: 0.3 * (1 - ease(p / 0.3)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.15) / 0.45)), z: -0.4 * (1 - ease((p - 0.1) / 0.35)) }); break;
     case 4: if (p > 0.35) add("front_guards", {}); break;
-    case 8: { add("tank_fit", {}); const q = ease((p - 0.06) / 0.4); add("tank", { x: 0.95 * (1 - ease((p - 0.04) / 0.3)), y: 0.42 * (1 - q), rz: 0.16 * (1 - q) }); break; }
+    case 8: { add("tank_fit", {}); break; } // the tank itself comes in a man's hands (carry.ts), as do dash and radiator
     case 10: { const h = 1 - ease((p - 0.12) / 0.55); add("motor", { y: 0.02 + 1.05 * h, z: 0.10 * h, rx: -0.10 * Math.min(1, h * 2.2), hoist: p }); break; }
-    case 18: { const q = ease((p - 0.05) / 0.4); add("dash", { x: 1.0 * (1 - ease(p / 0.3)), y: 0.4 * (1 - q), rx: 0.2 * (1 - q) }); break; }
     case 19: if (p > 0.08) add("muffler", { y: -0.24 * (1 - ease((p - 0.08) / 0.4)) }); break;
     case 30: if (p > 0.3) add("pans", {}); break;
-    case 38: { const q = ease((p - 0.05) / 0.4); add("radiator", { z: 0.34 * (1 - ease((p - 0.1) / 0.4)), y: 0.36 * (1 - q), x: -0.7 * (1 - ease(p / 0.26)) }); break; }
   }
   return out;
 }

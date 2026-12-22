@@ -1,10 +1,10 @@
 // Instanced drawing with levels of detail. Every instance carries its matrix of this frame and of the frame
-// before, so motion vectors stay right when it changes level or slot. Shadows come from their own meshes, one
-// level coarser, on layer 1: the core's sun must see that layer (index.ts enables it on shadow cameras).
+// before, so motion vectors stay right when it changes level or slot. Shadows are drawn apart, one level
+// coarser. All parts share one DrawPool (core/pool.ts): three meshes and one upload for the whole module.
 import * as THREE from "three/webgpu";
-import { STRIDE, type SurfaceSet } from "./surface";
+import { DrawPool, type PoolLayer } from "../core/pool";
+import { ROWS, STRIDE, type SurfaceSet } from "./surface";
 
-export const SHADOW_LAYER = 1;
 export interface Part { name: string; lods: THREE.BufferGeometry[]; centre: THREE.Vector3; radius: number }
 
 /** Reads <name>.<lod> meshes of a pack.mts file into plain float geometry. */
@@ -42,34 +42,24 @@ export function readParts(root: THREE.Object3D): Map<string, Part> {
   return out;
 }
 
+/** The three draws of the module: near and far material, shadow. */
+export class CarPool {
+  readonly draw: DrawPool; readonly near: PoolLayer; readonly far: PoolLayer; readonly shadow: PoolLayer;
+  private readonly first = new Map<Part, number>();
+  constructor(parts: Iterable<Part>, mats: SurfaceSet, indirect: boolean) {
+    const shapes: THREE.BufferGeometry[] = [];
+    for (const p of parts) { this.first.set(p, shapes.length); shapes.push(...p.lods); }
+    this.draw = new DrawPool("cars", shapes, ["position", "normal", "uv", "color"], ROWS, indirect, 4096);
+    this.near = this.draw.layer("cars.near", mats.near); this.far = this.draw.layer("cars.far", mats.far); this.shadow = this.draw.layer("cars.shadow", mats.shadow, { shadow: true });
+  }
+  range(p: Part, lod: number): number { return this.first.get(p)! + lod; }
+}
 class Slot {
-  readonly mesh: THREE.Mesh;
-  readonly data: Float32Array;
-  readonly buf: THREE.InstancedInterleavedBuffer;
+  data = new Float32Array(4 * STRIDE);
   n = 0;
-  constructor(readonly src: THREE.BufferGeometry, mat: THREE.Material, readonly cap: number, shadow: boolean) {
-    this.data = new Float32Array(cap * STRIDE);
-    this.buf = new THREE.InstancedInterleavedBuffer(this.data, STRIDE, 1);
-    this.buf.setUsage(THREE.DynamicDrawUsage);
-    const g = new THREE.InstancedBufferGeometry();
-    g.setIndex(src.index);
-    for (const k of ["position", "normal", "uv", "color"]) if (!shadow || k === "position" || k === "normal") g.setAttribute(k, src.getAttribute(k));
-    ["iM0", "iM1", "iM2", "iP0", "iP1", "iP2", "iX"].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(this.buf, 4, i * 4)));
-    g.instanceCount = 0;
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-    this.mesh = new THREE.Mesh(g, mat);
-    this.mesh.frustumCulled = false;
-    this.mesh.matrixAutoUpdate = false;
-    this.mesh.visible = false;
-    this.mesh.castShadow = shadow;
-    this.mesh.receiveShadow = !shadow;
-    if (shadow) this.mesh.layers.set(SHADOW_LAYER);
-  }
-  flush(): void {
-    (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
-    this.mesh.visible = this.n > 0;
-    if (this.n) { this.buf.clearUpdateRanges(); this.buf.addUpdateRange(0, this.n * STRIDE); this.buf.needsUpdate = true; }
-  }
+  constructor(readonly tris: number, readonly range: number, readonly layer: PoolLayer, readonly cap: number) {}
+  room(): void { if ((this.n + 1) * STRIDE > this.data.length) { const d = new Float32Array(this.data.length * 2); d.set(this.data); this.data = d; } }
+  flush(): void { this.layer.run(this.range, this.data, this.n); }
 }
 
 export interface View { frustum: THREE.Frustum; eye: THREE.Vector3; /** Screen height in pixels per metre at 1 m. */ focal: number; /** Largest shadow distance (m). */ shadowFar: number; /** The sun comes through the east windows and reaches no further west than this x. */ shadowX: number; bias: number }
@@ -77,13 +67,14 @@ const S = new THREE.Sphere();
 
 export class Batch {
   private readonly main: Slot[]; private readonly shad: Slot[];
+  private readonly err: number[];
   /** Matrix a frame ago per key; written with the current one at every put. */
   private readonly prev = new Map<string | number, { m: Float32Array; f: number }>();
-  readonly group = new THREE.Group();
-  constructor(readonly part: Part, mats: SurfaceSet, cap: number, readonly opts: { still?: boolean; noShadow?: boolean } = {}) {
-    this.main = part.lods.map((g, i) => new Slot(g, i < 2 ? mats.near : mats.far, i === 0 ? Math.min(cap, 24) : i === 1 ? Math.min(cap, 90) : cap, false));
-    this.shad = opts.noShadow ? [] : part.lods.slice(1).map((g) => new Slot(g, mats.shadow, cap, true));
-    for (const s of [...this.main, ...this.shad]) { s.mesh.name = `cars.${part.name}`; this.group.add(s.mesh); }
+  constructor(readonly part: Part, pool: CarPool, cap: number) {
+    this.err = KEEP.test(part.name) ? FINE : ERR;
+    const tris = (i: number) => part.lods[i].index!.count / 3;
+    this.main = part.lods.map((_, i) => new Slot(tris(i), pool.range(part, i), i < 2 ? pool.near : pool.far, i === 0 ? Math.min(cap, 24) : i === 1 ? Math.min(cap, 90) : cap));
+    this.shad = part.lods.slice(1).map((_, i) => new Slot(tris(i + 1), pool.range(part, i + 1), pool.shadow, cap));
   }
   begin(): void { for (const s of this.main) s.n = 0; for (const s of this.shad) s.n = 0; }
   /** key names the same thing from frame to frame; seed varies its surface; cut = no motion since the last frame. */
@@ -99,9 +90,9 @@ export class Batch {
     if (!P) this.prev.set(key, (P = { m: new Float32Array(cur), f: frame }));
     let old = cut || P.f < frame - 1 ? cur : P.m;
     if (before && !cut) { old = scratch2; const b = before.elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) old[r * 4 + c] = b[c * 4 + r]; }
-    // the level whose modelling error (geo.py EPS) stays under about a pixel at the nearest point of the part
+    // the level whose modelling error (geo.py EPS) stays under about a pixel at the nearest point of the part.
     const q = Math.max(0.25, d - S.radius * 0.8) / (v.focal * v.bias);
-    let lod = q < ERR[0] ? 0 : q < ERR[1] ? 1 : q < ERR[2] ? 2 : 3;
+    const E = this.err; let lod = q < E[0] ? 0 : q < E[1] ? 1 : q < E[2] ? 2 : 3;
     if (seen) {
       while (lod < 3 && this.main[lod].n >= this.main[lod].cap) lod++;
       const s = this.main[Math.min(lod, this.main.length - 1)];
@@ -120,16 +111,18 @@ export class Batch {
   }
   /** Triangles and draws of this frame: [drawn, in the shadow maps, draws, shadow draws]. */
   cost(): [number, number, number, number] {
-    const t = (l: Slot[]) => l.reduce((a, s) => a + (s.n * s.src.index!.count) / 3, 0), d = (l: Slot[]) => l.filter((s) => s.n).length;
+    const t = (l: Slot[]) => l.reduce((a, s) => a + s.n * s.tris, 0), d = (l: Slot[]) => l.filter((s) => s.n).length;
     return [t(this.main), t(this.shad), d(this.main), d(this.shad)];
   }
   forget(): void { this.prev.clear(); }
-  dispose(): void { this.group.removeFromParent(); for (const s of [...this.main, ...this.shad]) s.mesh.geometry.dispose(); }
 }
 /** Modelling error of levels 1 to 3 (m), geo.py EPS. */
-const ERR = [0.00115, 0.0043, 0.0152];
+// Metres per pixel up to which a level is good enough, for bias 2: a screen pixel each. Straps of the tank and the round
+// rollers of the chain are lost in the next level, so these keep theirs twice as long
+const ERR = [0.00057, 0.00215, 0.0076], FINE = [0.00115, 0.0043, 0.0152], KEEP = /^(tank|chain|rail|slide|drive|idler)/;
 const scratch = new Float32Array(12), scratch2 = new Float32Array(12);
 function write(s: Slot, cur: Float32Array, old: Float32Array, seed: number, dirt: number): void {
+  s.room();
   const o = s.n++ * STRIDE;
   s.data.set(cur, o); s.data.set(old, o + 12);
   s.data[o + 24] = seed; s.data[o + 25] = dirt; s.data[o + 26] = 0; s.data[o + 27] = 0;
