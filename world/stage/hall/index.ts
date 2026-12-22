@@ -57,6 +57,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       ]);
       splat["1913"] = s13; splat["1914"] = s14;
       if (light) for (const y of ["1913", "1914"] as Year[]) {
+        if (!light.lightmap.range[y]) { c.gap(`hall: no baked light for ${y}`); continue; }
         const [t, b] = await Promise.all([loadPlain(url(`light/lm_${y}.webp`), {}), fetch(url(`light/probes_${y}.bin`)).then((r) => r.arrayBuffer())]);
         t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; lm[y] = t; probes[y] = parseProbes(b, light.probes);
       } else c.gap("hall: no baked light yet, flat probes in use");
@@ -92,3 +93,4 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
     dispose() { for (const f of Object.values(fields)) f?.dispose(); ambientLight.removeFromParent(); root.removeFromParent(); },
   };
 }
+export { createHall as createModule };

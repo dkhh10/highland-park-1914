@@ -1,0 +1,80 @@
+"""Combines the bake steps into what the viewer loads (assets/stage/hall/light).
+Light map: sky + bounced sun, denoised inside each chart, gutters filled, gamma 2.2 WebP.
+Probes: six facets per probe to L1 (c, gx, gy, gz) in world axes; probes inside solids take their neighbours.
+Run python3 world/blender/stage/hall/bake_pack.py [years]
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from meshlib import FT
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+B, OUT = f"{ROOT}/build/hall/bake", f"{ROOT}/assets/stage/hall/light"; os.makedirs(OUT, exist_ok=True)
+LAY = json.load(open(f"{ROOT}/assets/stage/hall/layout.json")); D = json.load(open(f"{ROOT}/build/hall/derived.json"))
+LUM = np.array([.2126, .7152, .0722])
+
+
+def denoise(E, valid):
+    """Joint bilateral on log irradiance, twice; keeps contact shadows, removes sampling grain."""
+    X = np.log(np.maximum(E, 1e-4)); L0 = nd.gaussian_filter(X @ LUM * valid, 1.2) / np.maximum(nd.gaussian_filter(valid.astype(float), 1.2), 1e-3)
+    for sig in (.16, .10):
+        num = np.zeros_like(X); den = np.zeros(valid.shape)
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                v2 = np.roll(valid, (dy, dx), (0, 1)); g = np.roll(L0, (dy, dx), (0, 1))
+                w = v2 * np.exp(-(dx * dx + dy * dy) / 7. - ((g - L0) / sig) ** 2 / 2)
+                num += w[..., None] * np.roll(X, (dy, dx), (0, 1)); den += w
+        X = np.where(den[..., None] > 1e-6, num / np.maximum(den, 1e-6)[..., None], X); L0 = X @ LUM
+    return np.exp(X)
+
+
+def lightmap(y):
+    a, b = np.load(f"{B}/{y}_lm_sky.npy"), np.load(f"{B}/{y}_lm_sun.npy"); valid = a[..., 3] > .5
+    E = denoise(np.maximum(a[..., :3] + b[..., :3], 0), valid)
+    # black interiors (faces buried in other masonry) and gutters take the nearest lit texel of their own tile
+    good = valid & (E @ LUM > 2e-3); out = E.copy()
+    for x, yy, w, h in LAY["lm"][y]["rects"]:
+        s = (slice(int(yy), int(yy + h)), slice(int(x), int(x + w))); g = good[s]
+        if not g.any(): continue
+        i = nd.distance_transform_edt(~g, return_distances=False, return_indices=True); out[s] = E[s][i[0], i[1]]
+    m = np.zeros(valid.shape, bool)
+    for x, yy, w, h in LAY["lm"][y]["rects"]: m[int(yy):int(yy + h), int(x):int(x + w)] = True
+    i = nd.distance_transform_edt(~m, return_distances=False, return_indices=True); out = out[i[0], i[1]]
+    rng = float(np.percentile(out[m] @ LUM, 99.95) * 1.3); q = np.clip(out / rng, 0, 1) ** (1 / 2.2)
+    q = q + (np.random.default_rng(1).random(q.shape[:2])[..., None] - .5) / 255
+    Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{OUT}/lm_{y}.webp", quality=93, method=4)
+    f = [r for r in LAY["lm"][y]["rects"]]
+    print(y, "range", round(rng, 3), "bytes", os.path.getsize(f"{OUT}/lm_{y}.webp")); return rng, out
+
+
+def probes(y):
+    n = (24, 6, 229); N = np.prod(n)
+    A = np.load(f"{B}/{y}_pr_sky.npy")[..., :3] + np.load(f"{B}/{y}_pr_sun.npy")[..., :3]
+    F = np.maximum(A.reshape(-1, 3)[:N * 6].reshape(n[2], n[1], n[0], 6, 3), 0)  # Y, height, X, facet, rgb
+    x0, x1 = LAY["x"]; y0, y1 = LAY["y"]; X = np.linspace(x0 + .25, x1 - .15, n[0]); Y = np.linspace(y0 + .4, y1 - .4, n[2]); Z = np.linspace(.18, LAY["clear"] - .12, n[1])
+    yy, zz, xx = np.meshgrid(Y, Z, X, indexing="ij"); bad = np.zeros(xx.shape, bool)
+    half = np.where(zz > 2.8, .29 + (zz - 2.8) * .82, .29)
+    for cx in D["rowsX"]:
+        for cy in D["facadeY"]: bad |= (abs(xx - cx * FT) < half) & (abs(yy - cy * FT) < half)
+    for q in D["planBoxes"]["westWall"]: bad |= (xx < x0 + 20 * FT + .03) & (yy > q["Y"][0] * FT - .03) & (yy < q["Y"][1] * FT + .03)
+    # single outliers of the path tracer
+    L = F @ LUM; med = nd.median_filter(L, size=(3, 1, 3, 1)); F *= np.minimum(1, (med * 1.6 + .02) / np.maximum(L, 1e-6))[..., None]
+    i = nd.distance_transform_edt(bad, sampling=(1, .8, 1), return_distances=False, return_indices=True); F = F[i[0], i[1], i[2]]
+    F = nd.gaussian_filter(F, (.45, .35, .45, 0, 0))
+    P = [F[..., k, :] for k in range(6)]  # +x -x +y -y +z -z in plant axes
+    c = sum(P) / 6; g = [(P[0] - P[1]) / 2, (P[4] - P[5]) / 2, -(P[2] - P[3]) / 2]  # world x, y, z = plant x, z, -y
+    # c from all six facets; the pair means differ, so fit c per axis would need L2: this is the L1 least squares
+    V = np.stack([c, *g], -1)[::-1]  # world z grows southwards
+    np.concatenate([V[..., k, :].astype("<f2").ravel() for k in range(3)]).tofile(f"{OUT}/probes_{y}.bin")
+    eye = (abs(zz - 1.5) < .4) & ~bad
+    print(y, "probes: mean E at 1.5 m", (c @ LUM)[eye].mean().round(3), "by x:", [(round(float(X[k] / FT)), round(float((c @ LUM)[:, 2, k].mean()), 3)) for k in range(0, 24, 4)])
+    return dict(n=list(n), min=[float(X[0]), float(Z[0]), float(-Y[-1])], max=[float(X[-1]), float(Z[-1]), float(-Y[0])])
+
+
+p = f"{OUT}/light.json"; J = json.load(open(p)) if os.path.exists(p) else dict(lightmap=dict(range={}))
+J.update(schema="hall_light/1", unit="irradiance; 1 = 6000 lux (estimate)", sun=dict(intensity=7.0, colour=[1.17, .97, .72], outside=10.0, glass=.70, solarHour=8.5, dates={"1913": "1913-09-15", "1914": "1914-04-15"}))
+J["lightmap"].update(px=LAY["lm"]["1914"]["px"], gamma=2.2)
+for y in sys.argv[1:] or ("1913", "1914"):
+    J["lightmap"]["range"][y] = round(lightmap(y)[0], 5); J["probes"] = probes(y)
+json.dump(J, open(p, "w"), indent=1)

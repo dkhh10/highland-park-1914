@@ -82,7 +82,7 @@ def column(seed, q):
     if F.size and np.dot(np.cross(P[0, 1] - P[0, 0], P[1, 0] - P[0, 0]), nrm[0]) < 0: F = F[:, ::-1]; N = -N
     N = N.reshape(-1, 3); fl = np.einsum("ij,ij->i", N, nrm) < 0; N[fl] *= -1
     m.add(P.reshape(-1, 3), N, U.reshape(-1, 2), F, lm=(lm.reshape(-1, 2), 2.6, arc[-1]), wear=np.tile(cor, nzr))
-    m.slab((-B, -B, zb), (B, B, CLEAR + .01), step=.3 if q == 0 else 9, disp=.002, chip=.012 if q == 0 else 0, b=.01, faces="xXyYz" if q == 0 else "xXyY", seed=seed)
+    m.slab((-B, -B, zb), (B, B, CLEAR + .01), step=.3 if q == 0 else 9, disp=.002, chip=.012 if q == 0 else 0, b=.01, faces="xXyYz", seed=seed)
     return m
 
 
@@ -148,7 +148,7 @@ def west_bay(seed, q):
 def ceiling(seed, q, w):
     m = Mesh().style(**{**PAINT, "grime": 0.})
     def fn(u, v):
-        P = np.c_[u * w, v * BAY, np.zeros(len(u))]
+        P = np.c_[u * w, v * (BAY + .008) - .004, np.zeros(len(u))]
         P[:, 2] = CLEAR + (noise3(P + seed * 11, 1.3, seed) * .003 if q == 0 else 0)
         return P
     m.patch(fn, 44 if q == 0 else 1, 12 if q == 0 else 1, w, BAY, uv=lambda u, v, P: np.c_[P[:, 1], P[:, 0]], flip=True)
@@ -159,7 +159,7 @@ def floor(pits):
     """One 20-ft bay strip wall to wall, y 0..20 ft. pits: list of (x0, x1, y0, y1) metres to leave open."""
     m = Mesh().style(layer="floor_worn", tint=(1, 1, 1), grime=0, metal=0); w = XE + .2 - XW
     us = sorted({0., 1., *[(p[i] - XW) / w for p in pits for i in (0, 1)]}); vs = sorted({0., 1., *[p[i] / BAY for p in pits for i in (2, 3)]})
-    fn = lambda u, v: np.c_[u * w, v * BAY, np.zeros(len(u))]
+    fn = lambda u, v: np.c_[u * w, v * (BAY + .004) - .002, np.zeros(len(u))]
     skip = (lambda u, v: np.any([(XW + u * w > p[0]) & (XW + u * w < p[1]) & (v * BAY > p[2]) & (v * BAY < p[3]) for p in pits], axis=0)) if pits else None
     m.patch(fn, 1, 1, w, BAY, us=us, vs=vs, skip=skip)
     return m
@@ -238,9 +238,9 @@ def door_leaf(q=0):
 
 
 # ------------------------------------------------------------ hung services
-def lamp(q):
+def lamp(q, L=1.0):
     """Pendant: ceiling block, twisted cord, brass socket, white-enamelled dome, clear lamp (unlit by day, air_and_lamps.md)."""
-    m = Mesh(); L = 1.0; seg = 28 if q == 0 else 10
+    m = Mesh(); seg = 28 if q == 0 else 10
     m.style(layer="timber", tint=(.6, .55, .5)).cyl(.055, .03, 14 if q == 0 else 6, (0, 0, -.03))
     m.style(layer="cloth", tint=(.16, .15, .13)).tube([[0, 0, -.02], [.004, 0, -L * .5], [0, .003, -L]], .0042, 6 if q == 0 else 3, caps=False)
     m.style(layer="smooth", tint=(.62, .45, .2), metal=.9, grime=.6).lathe([(0, -L + .03), (.012, -L + .028), (.021, -L), (.021, -L - .055), (.028, -L - .06), (.028, -L - .075)][::-1], 12 if q == 0 else 6)
@@ -268,7 +268,7 @@ def pipe_run(rad, q, layer="steel_paint", tint=(1, 1, 1), flange=False, seed=0):
         for yy in (1.6, 4.7):
             m.style(layer="rust", tint=(.5, .45, .42), grime=.5, metal=.5)
             m.lathe([(rad + .001, -.012), (rad + .005, -.012), (rad + .005, .012), (rad + .001, .012)], 16, (0, yy, 0), rot("x", 90))
-            m.cyl(.006, .34, 6, (0, yy, rad), b=0); m.cyl(.012, .012, 6, (0, yy, rad + .02)); m.style(layer=layer, tint=tint, grime=.6, metal=0.)
+            m.cyl(.006, .14, 6, (0, yy, rad), b=0); m.cyl(.012, .012, 6, (0, yy, rad + .02)); m.style(layer=layer, tint=tint, grime=.6, metal=0.)
     return m
 
 
@@ -283,7 +283,19 @@ def conduit(q, seed=0):
     return m
 
 
+def backing():
+    """Dark core of walls, slab and ground: closes every hairline joint. One bay."""
+    m = Mesh().style(layer="smooth", tint=(.02, .02, .02), grime=1.); w = XE - XW
+    y = BAY / 2; h = BAY + .02
+    m.box((w + .6, h, .12), (w / 2, y, FTF - .02), b=0); m.box((w + .5, h, .1), (w / 2, y, -.08), b=0)
+    m.box((.1, h, FTF), (-.12, y, FTF / 2), b=0)
+    for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF), (w + WALL / 2 + .01, yy, FTF / 2), b=0)
+    m.box((WALL - .24, h, FTF - 11.5 * FT - .06), (w + WALL / 2 + .01, y, (FTF + 11.5 * FT) / 2 + .03), b=0)
+    return m
+
+
 def main():
+    part("backing", "object", [backing()], [400])
     part("column_a", "masonry", [column(1, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[96, 96])
     part("column_b", "masonry", [column(2, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[96, 96])
     part("east_pier", "masonry", [east_pier(3, 0), east_pier(3, 1)], [26, 400], lm=[64, 64])
@@ -298,6 +310,7 @@ def main():
         part(f"sash_{n}", "object", [a, b], [16, 400], pair=f"glass_{n}")
         part(f"glass_{n}", "glass", [g], [400])
     part("lamp", "object", [lamp(0), lamp(1)], [12, 70])
+    part("lamp_high", "object", [lamp(0, .14), lamp(1, .14)], [12, 70])
     part("pipe4", "object", [pipe_run(.057, 0, flange=True), pipe_run(.057, 1)], [16, 200])
     part("pipe2", "object", [pipe_run(.030, 0, tint=(.9, .9, .92)), pipe_run(.030, 1)], [16, 120])
     part("pipe1", "object", [pipe_run(.021, 0, "rust", (.7, .65, .6)), pipe_run(.021, 1, "rust", (.7, .65, .6))], [14, 90])

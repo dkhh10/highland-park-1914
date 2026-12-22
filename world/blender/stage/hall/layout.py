@@ -56,6 +56,7 @@ def structure(S, A, year):
         S.put("floor" if not (year == "1914" and f"floor_pit{i}" in KIT) else f"floor_pit{i}", XW, y, lm=A.strip(4 + k * 396, 4 + r * fl, 388, fl))
         S.put("ceiling", XW, y, lm=A.strip(800, 4 + i * cl, 194, cl), seed=h01(i, 1))
         door = y == D["doorBay"][0]
+        S.put("backing", XW, y)
         S.put("east_bay_door" if door else "east_bay", XE, y, lm=A.rect(128, 88))
         S.put("west_bay", XW, y, lm=A.rect(64, 48))
         if not door:
@@ -80,16 +81,18 @@ def clear_of_shafts(x, y0, y1): return x > XW + 21 or not any(a - 1 < y1 and y0 
 
 
 def services(S, year):
+    """Pipes and conduit hug the soffit; nothing hangs over the three lines of 1914 (D249)."""
     z = CLEAR
     for i in range(NB):
         y = FY[i]
-        S.put("pipe4", 772.0, y, z - 1.45, seed=h01(i, 21)); S.put("pipe2", 773.1, y, z - 1.35, seed=h01(i, 22))
-        S.put("pipe1", 788.4, y, z - 1.3, seed=h01(i, 23)); S.put("pipe2", 797.6, y, z - 1.35, rz=0, seed=h01(i, 24))
+        S.put("pipe4", 772.0, y, z - .14 / FT - .19, seed=h01(i, 21)); S.put("pipe2", 773.0, y, z - .14 / FT - .10, seed=h01(i, 22))
+        S.put("pipe1", 777.0, y, z - .14 / FT - .07, seed=h01(i, 23)); S.put("pipe2", 764.0, y, z - .14 / FT - .10, seed=h01(i, 24)) if clear_of_shafts(764, y, y + 20) or True else None
         for x in (805.6, 780.4): S.put("conduit", x, y, z, seed=h01(i, x))
         if clear_of_shafts(755, y, y + 20): S.put("conduit", 755.2, y, z, seed=h01(i, 755))
         for x in (805.6, 780.4, 755.2):
             for dy in (5., 15.):
-                if clear_of_shafts(x, y + dy - 1, y + dy + 1): S.put("lamp", x + .03, y + dy, z - .08, rz=360 * h01(i, x, dy), s=1., sz=.92 + .16 * h01(i, x, dy, 2))
+                if clear_of_shafts(x, y + dy - 1, y + dy + 1):
+                    S.put("lamp_high" if year == "1914" and x > 784 else "lamp", x + .03, y + dy, z - .08, rz=360 * h01(i, x, dy), s=1., sz=.92 + .16 * h01(i, x, dy, 2))
 
 
 def main():
