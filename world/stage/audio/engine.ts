@@ -243,10 +243,11 @@ export class Engine {
     let heardNow = list.map((s) => { const r = Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z); return { s, r, g: gains(this.calm ? Math.min(s.level, 92) : s.level, r, this.reach) }; }).sort((a, b) => b.g.ear - a.g.ear);
     if (s0.bed) { const all = heardNow.length; heardNow = heardNow.filter(() => this.cap.take(now)); this.stats.drop += all - heardNow.length; }
     // a blow counts for about 60 ms; in the bed none may stand for more than a thirtieth of a usual second
-    const energy = (ear: number) => 10 ** (ear / 10) * 0.06, most = s0.bed && this.usual ? this.usual / 30 : Infinity;
+    const energy = (ear: number) => 10 ** (ear / 10) * 0.06, most = s0.bed && this.usual ? this.usual / 30 : Infinity, one = energy(EVEN);
     let sum = 0;
     for (const { g } of heardNow) sum += Math.min(most, energy(g.ear));
-    const lift = this.even(sum, s0, now);
+    // one heavy part set down beside the visitor must not decide how loud the bed will be
+    const lift = this.even(s0.bed ? sum : heardNow.reduce((a, { g }) => a + Math.min(one, energy(g.ear)), 0), s0, now);
     this.blowEnergy += sum * lift * lift;
     if (s0.bed) for (const { g } of heardNow) { const k = lift * Math.min(1, Math.sqrt(most / energy(g.ear))); g.dry *= k; g.wet *= k; }
     for (const { s, r, g } of heardNow) {

@@ -48,8 +48,8 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 
 Up to 4x every blow falls at its simulated moment. Above that, blows are drawn from the same work at two to four
 times the real rate, at most 260 a second, and played softly without places of their own: a denser hall, not a
-faster one. That bed takes its loudness from the same plant at real pace and is set 1 dB (5x) to 5 dB (1000x)
-above it; no single blow in it may stand out. Pause fades out and puts the audio context to sleep; so does a
+faster one. That bed takes its loudness from the same plant at real pace and is meant to rise from 1 dB (5x)
+to 5 dB (1000x) above it; no single blow in it may stand out. Pause fades out and puts the audio context to sleep; so does a
 hidden tab. `prefers-reduced-motion` plays no clanks at the change of year and limits peaks further.
 
 ## 4. Known gaps
@@ -60,15 +60,39 @@ hidden tab. `prefers-reduced-motion` plays no clanks at the change of year and l
 
 ## 5. Measured (tools/stage_audio_render.ts, 22 Dec 2026)
 
-Nobody has listened to it yet. Same 60 s walk in both years, rendered offline:
+Nobody has listened to it yet. The same 60 s walk in both years, rendered offline, first version and round 2:
 
-| | 1913 | 1914 |
-|---|---|---|
-| Loudness, peak | -24.8 LUFS, -4.6 dBFS | -28.4 LUFS, -11.3 dBFS |
-| Median level of 100 ms pieces | -31 dB | -37 dB |
-| Blows placed | 14 369 | 2 453 |
-| 40-125 Hz against 1-4 kHz | about even | 7 dB weaker |
-| Repetition while standing at the entrance | none at the chain's step | weak peaks at 1.10, 2.24, 3.34 s: the chain's step on three lines |
+| | 1913 first | 1913 now | 1914 first | 1914 now |
+|---|---|---|---|---|
+| Loudness | -24.8 LUFS | -27.4 | -28.4 LUFS | -28.4 |
+| Peak | -4.6 dBFS | -3.5 | -11.3 dBFS | -10.0 |
+| 125-1000 Hz | -33.5 dB | -36.8 | -41.3 dB | -41.5 |
+| 1-4 kHz | -37.9 dB | -38.9 | -39.6 dB | -39.6 |
+| 9-16 kHz | -66.2 dB | -63.4 | -64.2 dB | -62.6 |
+
+(Bands measured on the sum of both channels.) Against the aims of section 6, standing still for 30 s:
+
+| | Events a minute | Share of time 6 dB up | Seconds with an event | Bed, dB(A) | Median event | Chain step |
+|---|---|---|---|---|---|---|
+| 1913 entrance | 18 -> 126 | 5 -> 15 % | 27 -> 90 % | -31.6 -> -36.7 | 8.3 -> 8.3 dB | -0.02 -> 0.06 |
+| 1913 middle | 50 -> 188 | 6 -> 17 % | 63 -> 100 % | -31.5 -> -35.7 | 6.9 -> 8.7 dB | -0.04 -> 0.20 |
+| 1913 end | 12 -> 124 | 3 -> 15 % | 17 -> 97 % | -32.1 -> -37.1 | 7.8 -> 8.7 dB | -0.01 -> -0.01 |
+| 1914 entrance | 94 -> 180 | 9 -> 19 % | 83 -> 100 % | -35.7 -> -37.8 | 7.7 -> 10.4 dB | 0.16 -> 0.34 |
+| 1914 middle | 122 -> 216 | 10 -> 25 % | 93 -> 100 % | -37.0 -> -41.8 | 8.1 -> 11.7 dB | 0.11 -> 0.40 |
+| 1914 end | 72 -> 132 | 10 -> 19 % | 90 -> 100 % | -37.8 -> -41.1 | 8.2 -> 14.1 dB | 0.44 -> 0.59 |
+
+Clock, 1913 at the entrance, median level: 1x -35 dB, 5x and 60x -36, 1000x -34.5 (first version: -29 to -30, -31,
+-33.5, -39). In the live page 1000x came out 4.5 to 8 dB above 1x in three runs. At 1000x it still has short holes.
+
+Missed: 1913 has too few events at the entrance and at the end (aim 150), stays under 20 % of the time at every
+place, and its events stand just under 9 dB. 1914 has more than planned in the middle. The wrench loop of the
+men's clips brings a repetition of its own into the middle of 1913 (0.20, aim below 0.1). Turning the
+nearest men up by 5 dB was tried and dropped: no more events in 1913, and a weaker chain in 1914.
+
+What these numbers cannot tell: whether a hammer sounds like a hammer, whether the hall feels like this hall,
+whether the added ring sounds like metal or like a toy, whether the repeated wrench tires the ear, whether
+direction is right on headphones, whether the smeared murmur still sounds like men. The event count also takes the
+beats of the chain and a squeaking wheel for events; it does not know a man from a truck.
 
 ## 6. Round 2: aims, written down before tuning
 
