@@ -458,9 +458,8 @@ export class Pipeline {
     const final = (traced: boolean) => Fn(() => {
       const p = uv(), q = p.sub(0.5), r2 = dot(q, vec2(1.2, 1).mul(q)).toVar(), o = vec2(1).div(u.out);
       const c0 = this.tFinal.sample(p).rgb.toVar();
-      // the lens: colour drifts apart by less than a pixel towards the corners
-      const ca = q.mul(r2.mul(0.0016)).mul(u.lensOn);
-      const c = vec3(this.tFinal.sample(p.add(ca)).r, c0.g, this.tFinal.sample(p.sub(ca)).b).toVar();
+      // (a drift of the colours towards the corners stood here: two more reads of the full picture for less than a pixel)
+      const c = c0.toVar();
       // upscaling softens: put back local contrast, limited by what is there
       const e = this.tEyeNow.load(ivec2(0)).r;
       const n = [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([x, y]) => this.tFinal.sample(p.add(vec2(x, y).mul(o))).rgb);
@@ -553,6 +552,10 @@ export class Pipeline {
     if (!still) u.air.value += Math.min(dt, 0.1);
     if (!this.full) {
       this.shadow!.place();
+      // no meter on this path: the eye opens with the way to the windows and with the look away from them (fitted to the meter of the full path)
+      const e = c.matrixWorld.elements, deep = THREE.MathUtils.smoothstep(HALL.maxX - e[12], 4, 20), away = 0.5 + 0.5 * e[8], want = e[12] > HALL.maxX ? 2 : 4.7 + 4.3 * Math.max(deep * 0.6, deep * away);
+      r.toneMappingExposure += (want - r.toneMappingExposure) * (this.fresh > 0 ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 1.5));
+      if (this.fresh > 0) this.fresh--;
       r.render(this.scene, c);
       this.info.draws = r.info.render.drawCalls + poolStats.draws(); this.info.triangles = r.info.render.triangles + poolStats.triangles();
       return;

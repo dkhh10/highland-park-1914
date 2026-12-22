@@ -22,18 +22,18 @@ const HIGH = 9.6;
 const k = (t: number, X: number, Y: number, yaw: number, pitch: number, Z = EYE): Key => ({ t, X, Y, Z, yaw, pitch });
 
 /** Seconds after the opening state at which each year is first seen: in 1913 men bring a motor to the car right ahead ten seconds later, in 1914 a finished car goes off when the guided walk gets to the door. */
-export const OPENING: Record<Year, number> = { "1913": 292, "1914": 48 };
+export const OPENING: Record<Year, number> = { "1913": 292, "1914": 60 };
 /** Seconds of the tour at which the key for 1914 is pressed. */
 export const TURN = 41;
 const PATH_1913: Key[] = [
   k(0, 806.5, 286.5, 12, -7), k(6.5, 806.3, 288, 6, -10),
-  k(10, 801, 288.2, -40, -9), k(14, 791.4, 288.4, -28, -6),
-  k(17.5, 790.2, 294, 0, -5), k(19, 790.2, 296, 1, -7, 6.4), k(22, 790.2, 298.5, 4, -13, HIGH), k(32.5, 790.2, 302, 1, -13, HIGH),
-  k(35, 790.4, 296, 20, -9, 7), k(37, 793.5, 288.8, 55, -6), k(39.8, 804.5, 287.4, 26, -5), k(TURN, 806.5, 287, 14, -6),
+  k(10, 801, 288.2, -40, -9), k(14, 791.4, 288.6, -28, -6),
+  k(16, 790.1, 294, 2, -6), k(20.5, 790.1, 311.5, 0, -6), k(21.6, 790.1, 313, 1, -8, 6.4), k(24.2, 790.1, 314, 4, -13, HIGH), k(33, 790.1, 316, 1, -13, HIGH),
+  k(35.4, 790.4, 312.6, 30, -9, 6.6), k(37, 793.6, 312, 62, -6), k(40, 804.6, 311.8, 24, -6), k(TURN, 806.5, 311.6, 14, -6),
 ];
 const PATH_1914: Key[] = [
-  k(TURN, 806.5, 287, 14, -6), k(TURN + 6, 806.5, 287, 9, -7), k(TURN + 9, 806.6, 291, 20, -12),
-  k(TURN + 15, 806.6, 318, 12, -10), k(TURN + 19, 806.6, 334, -14, -10), k(TURN + 22, 806.6, 341, -4, -9, 6.6), k(TURN + 24.5, 806.6, 345, 0, -14, HIGH), k(TURN + 34.5, 806.6, 352, 0, -14, HIGH),
+  k(TURN, 806.5, 311.6, 14, -6), k(TURN + 6, 806.5, 311.6, 10, -7), k(TURN + 9, 806.4, 314, 24, -13),
+  k(TURN + 14, 806.4, 326, 16, -11), k(TURN + 18.5, 806.4, 341, -10, -10), k(TURN + 21, 806.5, 346, -3, -9, 6.6), k(TURN + 23.6, 806.6, 349, 0, -14, HIGH), k(TURN + 34.5, 806.6, 355, 0, -14, HIGH),
 ];
 /** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
 const CUT = TURN + 34.5;
@@ -82,8 +82,8 @@ export class Tour {
     this.t += dt;
     const H = this.hand, beats: [number, () => void][] = [
       [0, () => H.words("1913", "September. Each car is built where it stands.", 6)],
-      [21.8, () => { H.trace(true); H.words("", "Ten minutes of the shift, drawn in light: the men go to the cars.", 9.5); }],
-      [32.6, () => H.trace(false)],
+      [23, () => { H.trace(true); H.words("", "Ten minutes of the shift, drawn in light: the men go to the cars.", 9.5); }],
+      [33.2, () => H.trace(false)],
       [TURN, () => H.turn("1914")],
       [TURN + 2.2, () => H.words("1914", "April. The car moves to the men.", 7)],
       [TURN + 23.8, () => { H.trace(true); H.words("", "Ten minutes now: the cars go to the men.", 9); }],

@@ -1,4 +1,4 @@
-// Holds the frame rate: fewer pixels first, then less haze and no floor reflections, in steps too small to see, and back
+// Holds the frame rate: fewer pixels first, then a coarser haze, in steps too small to see, and back
 // again slowly. Judged by the time the GPU needs for our own passes, never by late frames alone: when another program
 // keeps the GPU busy, a coarser picture would help nobody.
 //
@@ -15,10 +15,11 @@ export const LADDER: readonly Level[] = [
   { scale: 0.5, settled: 0.9, haze: 1, ssr: 1, cost: 0.92 },
   { scale: 0.48, settled: 0.85, haze: 0.8, ssr: 1, cost: 0.88 },
   { scale: 0.46, settled: 0.8, haze: 0.65, ssr: 1, cost: 0.84 },
-  { scale: 0.44, settled: 0.75, haze: 0.55, ssr: 0, cost: 0.8 },
-  { scale: 0.42, settled: 0.7, haze: 0.5, ssr: 0, cost: 0.77 },
+  { scale: 0.44, settled: 0.75, haze: 0.55, ssr: 1, cost: 0.81 },
+  { scale: 0.42, settled: 0.7, haze: 0.5, ssr: 1, cost: 0.78 },
 ];
 export const START_LEVEL = 2;
+// Occlusion (0.45 ms) and floor reflections (0.3 ms) stay on at every level: without them the floor changes its tone, and that shows.
 
 /** 60 pictures a second; faster screens get what is left over. */
 const FRAME = 1 / 60;

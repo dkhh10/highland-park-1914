@@ -30,7 +30,7 @@ body.ready #bar { opacity: 0; }
 #time output { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 #caption { position: absolute; left: clamp(20px, 4vw, 60px); top: clamp(20px, 5vh, 56px); max-width: 44ch; opacity: 0; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.8); }
 #caption b { display: block; font-family: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; font-weight: 400; font-size: clamp(40px, 6vw, 84px); line-height: 1; margin-bottom: 8px; }
-#caption span { display: block; font-size: 15px; line-height: 1.45; opacity: 0.9; }
+#caption span { display: block; font-size: clamp(17px, 1.75vw, 27px); line-height: 1.45; opacity: 0.9; }
 #trace { position: absolute; left: calc(50% + 122px); bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 9px; padding: 11px 18px 11px 14px; font-size: 15px; background: var(--ink); backdrop-filter: blur(10px); border-radius: 999px; opacity: 0.85; }
 #trace i { width: 9px; height: 9px; border-radius: 50%; background: #ffb45a; opacity: 0.55; }
 #trace[aria-pressed="true"] { opacity: 1; background: rgba(60, 34, 10, 0.78); }
