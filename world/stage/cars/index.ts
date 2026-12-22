@@ -11,6 +11,9 @@ import { surfaces, type SurfaceSet } from "./surface";
 
 const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
+/** ?set=carstats writes the cost of this module to the console. */
+const REPORT = typeof location !== "undefined" && location.search.includes("carstats");
+
 export function createModule(): StageModule {
   let ctx: StageContext, mats: SurfaceSet, year: Year = "1913", frameNo = 0, cut = true, plant: Plant;
   const root = new THREE.Group(); root.name = "cars";
@@ -67,7 +70,7 @@ export function createModule(): StageModule {
     id: "cars",
     async init(c) {
       ctx = c;
-      view.bias = { high: 1.5, medium: 2, low: 3.2 }[c.tier]; view.shadowFar = { high: 60, medium: 40, low: 0 }[c.tier];
+      view.bias = { high: 2, medium: 2.6, low: 4 }[c.tier]; view.shadowFar = { high: 60, medium: 40, low: 0 }[c.tier];
       const ktx = new KTX2Loader().setTranscoderPath(ctx.assetUrl("basis/")).detectSupport(ctx.renderer as never);
       const tex = async (n: string) => { const t = await ktx.loadAsync(ctx.assetUrl(`stage/cars/${n}.ktx2`)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return t as unknown as THREE.Texture; };
       const [detail, marks, car, gear] = await Promise.all([tex("detail"), tex("marks"), ctx.loadGlb("stage/cars/car.glb"), ctx.loadGlb("stage/cars/plant.glb")]);
@@ -92,8 +95,12 @@ export function createModule(): StageModule {
       blockers = [];
       for (const b of batches.values()) b.begin();
       cars(f);
-      if (f.year === "1913") plant.year1913(f, blockers); else plant.year1914(f, blockers);
+      if (f.year === "1913") plant.year1913(f, blockers); else { plant.eyeZ = view.eye.z; plant.year1914(f, blockers); }
       for (const b of batches.values()) b.end(frameNo);
+      if (REPORT && frameNo % 20 === 0) {
+        const all = [...batches].map(([n, b]) => [n, b.cost()] as const), sum = [0, 1, 2, 3].map((k) => all.reduce((a, q) => a + q[1][k], 0));
+        console.info(`cars ${f.year}: triangles ${sum[0]} + shadow ${sum[1]}, draws ${sum[2]} + ${sum[3]}; ${all.sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 16).map(([n, c]) => `${n} ${Math.round(c[0] / 1000)}k+${Math.round(c[1] / 1000)}k`).join(", ")}`);
+      }
       cut = false;
     },
     blockers: () => blockers,

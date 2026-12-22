@@ -189,6 +189,7 @@ class G:
         V = np.stack([np.outer(P[:, 0], c), np.outer(P[:, 0], s), np.outer(P[:, 1], np.ones(n + 1))], -1)
         N = np.stack([np.outer(Nn[:, 0], c), np.outer(Nn[:, 0], s), np.outer(Nn[:, 1], np.ones(n + 1))], -1)
         UV = np.stack([np.outer(np.full(len(P), rm), th), np.outer(A, np.ones(n + 1))], -1)
+        flat = np.abs(Nn[:, 1]) > .97; UV[flat] = V[flat][:, :, :2]      # end faces take a flat projection, not a fan
         F = []
         w = n + 1; j = np.arange(n)
         for a, b in segs:

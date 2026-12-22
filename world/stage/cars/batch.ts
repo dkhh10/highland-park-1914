@@ -108,7 +108,7 @@ export class Batch {
       if (s.n < s.cap) write(s, cur, old, seed, dirt);
     }
     if (casts) {
-      const s = this.shad[Math.min(this.shad.length - 1, near < 2.2 ? 0 : near < 12 ? 1 : 2)];
+      const s = this.shad[Math.min(this.shad.length - 1, near < 1.2 ? 0 : near < 6 ? 1 : 2)];
       if (s.n < s.cap) write(s, cur, cur, seed, dirt);
     }
     P.m.set(cur); P.f = frame;
@@ -118,7 +118,11 @@ export class Batch {
     for (const s of this.shad) s.flush();
     if (frame % 600 === 0) for (const [k, p] of this.prev) if (p.f < frame - 300) this.prev.delete(k);
   }
-  counts(): number[] { return this.main.map((s) => s.n); }
+  /** Triangles and draws of this frame: [drawn, in the shadow maps, draws, shadow draws]. */
+  cost(): [number, number, number, number] {
+    const t = (l: Slot[]) => l.reduce((a, s) => a + (s.n * s.src.index!.count) / 3, 0), d = (l: Slot[]) => l.filter((s) => s.n).length;
+    return [t(this.main), t(this.shad), d(this.main), d(this.shad)];
+  }
   forget(): void { this.prev.clear(); }
   dispose(): void { this.group.removeFromParent(); for (const s of [...this.main, ...this.shad]) s.mesh.geometry.dispose(); }
 }

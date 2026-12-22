@@ -21,7 +21,7 @@ const SURF: Record<Mat, Surf> = {
   scale: { c: [0.12, 0.115, 0.115], r: 0.46, m: 0.6, layer: 3, n: 0.9, prints: 0.3, oil: 0.8, dust: 0.5 },
   brass: { c: [0.78, 0.55, 0.25], r: 0.2, m: 1, layer: 4, n: 0.4, prints: 0.8, oil: 0.15, dust: 0.2 },
   aluminium: { c: [0.72, 0.72, 0.71], r: 0.47, m: 1, layer: 1, n: 0.55, prints: 0.6, oil: 0.9, dust: 0.4 },
-  tyre: { c: [0.37, 0.345, 0.3], r: 0.78, m: 0, layer: 5, n: 0.8, prints: 1, oil: 0.75, dust: 1.3 },
+  tyre: { c: [0.31, 0.29, 0.255], r: 0.78, m: 0, layer: 5, n: 0.8, prints: 1, oil: 0.75, dust: 1.3 },
   varnish: { c: [0.05, 0.0245, 0.0135], r: 0.19, m: 0, layer: 6, n: 0.6, prints: 0.9, oil: 0.2, dust: 0.5, tone: 0.8 },
   pine: { c: [0.235, 0.178, 0.122], r: 0.82, m: 0, layer: 7, n: 1, prints: 0.7, oil: 0.6, dust: 1.1, tone: 1.3 },
   terne: { c: [0.46, 0.455, 0.44], r: 0.4, m: 1, layer: 8, n: 0.9, prints: 1, oil: 0.25, dust: 0.3 },

@@ -72,7 +72,7 @@ export class Loads {
         const out: Item[] = [];
         for (let k = 0; k < 4; k++) {
           const w = i * 4 + k, g = k < 2 ? "wheel_f" : "wheel_r";
-          if (kit) out.push([g, pose(j(k, 0.8), j(k + 9, 0.8), 2.2 + k * 4.9, -90 + 0.01, 0, 0).multiply(pose(0, 0, 0, 0, hash(k + 3) * 360, 0))]);
+          if (kit) out.push([g, pose(j(k, 0.8), j(k + 9, 0.8), 2.2 + k * 4.3, -90 + 0.01, 0, 0).multiply(pose(0, 0, 0, 0, hash(k + 3) * 360, 0))]);
           else { const row = w % 4, col = (w >> 2) % 2, tier = w >> 3; out.push([g, pose(col ? 15.6 : -15.4, -8.4 + row * 5.0, 15.2 + tier * 28.6, 0, 0, 0).multiply(pose(0, 0, 0, 0, hash(w) * 360, 0))]); }
         }
         return out;
@@ -93,7 +93,7 @@ export class Loads {
       case "muffler": return kit ? this.group(["muffler"], pose(0, 0, 0, 0, 0, 4)) : this.group(["muffler"], pose(j(1, 2), ((i % 4) - 1.5) * 7.4, (where === "floor" ? 3.5 : 0) + (i >> 2) * 6.6, 0, 0, i % 2 ? 180 : 0));
       case "small_parts": {
         const out: Item[] = [["crate", kit ? pose(4, 0, 0, 0, 0, 78) : pose((i % 4 - 1.5) * 15, 0, (i >> 2) * 9.4, 0, 0, 90)]];
-        if (kit) { out.push(...this.group(["pans"], pose(-24, 0, 0, 0, 0, 70)), ...this.group(["front_guards"], pose(-34, 2, 0, 0, 0, 74), 0, 78, 0)); }
+        if (kit) { out.push(...this.group(["pans"], pose(-24, 0, 0, 0, 0, 70))); }
         return out;
       }
       case "fluids": return kit ? [0, 1, 2].map((k) => ["can", pose([0, 12.5, 4][k], [0, 3, -13][k], 0, 0, 0, k * 130)] as Item) : [["can", pose((i % 4 - 1.5) * 13, i < 4 ? -6.6 : 6.6, 0, 0, 0, hash(i) * 360)]];
@@ -192,7 +192,7 @@ export class Plant {
     }
     // five crosswise runways for the motor hoists (plan of April 1914: five tracks over the lines)
     for (let k = 0; k < 5; k++) {
-      const s = ZONES[10].mid + (26.7 * IN) + (k - 2) * 54 * IN; this.tracks.push(s);
+      const s = ZONES[10].startM + 0.35 + 26.7 * IN + (k - 2) * 54 * IN; this.tracks.push(s); // the car has gone about 0.35 m into the zone when its motor comes down
       for (const d of [-13.7, 13.7]) for (let q = 0; q < 4; q++) out.push(["hoist_beam", at(249.2 - 4 * 120 * IN + q * 120 * IN, 129.5 * IN, z(s + d * IN), EAST)]);
     }
     // frame lines (operations 1 and 2) with their presses
@@ -230,7 +230,7 @@ export class Plant {
       for (let k = 0; k < 41; k++) {
         const s = a0 + k * BAY;
         this.put("chain", l * 200 + k, at(x, y, z(s + u), NORTH), hash(k), 1, at(x, y, z(s + u - (still ? 0 : d)), NORTH));
-        this.put("chain", l * 200 + 100 + k, at(x, y - 15.45 * IN, z(s + two - u), NORTH), hash(k + 50), 1, at(x, y - 15.45 * IN, z(s + two - u + (still ? 0 : d)), NORTH));
+        if (Math.abs(z(s) - this.eyeZ) < 30) this.put("chain", l * 200 + 100 + k, at(x, y - 15.45 * IN, z(s + two - u), NORTH), hash(k + 50), 1, at(x, y - 15.45 * IN, z(s + two - u + (still ? 0 : d)), NORTH));
       }
       const turn = (odo * Math.PI) / 6 / (4 * IN) + Math.PI / 12;
       for (const [k, s] of [[0, a0], [1, B.chainEndM]] as const) this.put("sprocket", l * 2 + k, at(x, y - 7.73 * IN, z(s), NORTH).multiply(O.makeRotationX(turn % (Math.PI * 2))), hash(l + k), 1);
@@ -287,7 +287,7 @@ export class Plant {
         for (let i = 0; i < n; i++) {
           const g = (i >> 1) % 2 ? "wheel_f" : "wheel_r", t = hash(i * 3.1) * 360;
           if (i < 32) this.put(g, `${key}/${i}`, along(-4.6 + (i >> 3) * 1.62).multiply(pose(-26 + 7.4 * (i % 8), 0, 17.0, 0, 5, 90)).multiply(pose(0, 0, 0, 0, t, 0)), hash(i));
-          else { const k = i - 32, c = Math.floor(k / 8), h = k % 8; this.put(g, `${key}/${i}`, along(3.5 + c * 0.84).multiply(pose((hash(i) - 0.5) * 1.6, (hash(i + 0.4) - 0.5) * 1.6, 2.2 + h * 4.9, -90.01)).multiply(pose(0, 0, 0, 0, t, 0)), hash(i)); }
+          else { const k = i - 32, c = Math.floor(k / 8), h = k % 8; this.put(g, `${key}/${i}`, along(3.5 + c * 0.84).multiply(pose((hash(i) - 0.5) * 1.6, (hash(i + 0.4) - 0.5) * 1.6, 2.2 + h * 4.3, -90.01)).multiply(pose(0, 0, 0, 0, t, 0)), hash(i)); }
         }
         box(0.42, -5.4, 1.0); box(0.42, 1.6, 2.9); box(0.42, 3.1, 3.1 + 0.84 * Math.max(1, Math.ceil((n - 32) / 8))); break;
       }
@@ -354,6 +354,8 @@ export class Plant {
   }
   /** Lowest point of the motor in the car frame (m). */
   private parts(): number { return this.low ??= (() => { const r = this.loads.unit("motor", 0, "floor")[1][1]; return 2.6 * IN - r.elements[13]; })(); }
+  /** Where the visitor stands (z), for things seen only from close by. */
+  eyeZ = 0;
   private drive = 0;
   private low?: number;
   private readonly hoists = [0, 1, 2].map(() => ({ id: -1, q: -1, z: 0 }));
