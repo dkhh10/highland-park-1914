@@ -41,10 +41,10 @@ def lightmap(y):
     m = np.zeros(valid.shape, bool)
     for x, yy, w, h in LAY["lm"][y]["rects"]: m[int(yy):int(yy + h), int(x):int(x + w)] = True
     i = nd.distance_transform_edt(~m, return_distances=False, return_indices=True); out = out[i[0], i[1]]
-    rng = float(np.percentile(out[m] @ LUM, 99.95) * 1.3); q = np.clip(out / rng, 0, 1) ** (1 / 2.2)
-    q = q + (np.random.default_rng(1).random(q.shape[:2])[..., None] - .5) / 255
-    Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{OUT}/lm_{y}.webp", quality=93, method=4)
-    f = [r for r in LAY["lm"][y]["rects"]]
+    Y = np.maximum(out @ LUM, 1e-5); rng = float(np.percentile(Y[m], 99.95) * 1.3); q = np.clip(Y / rng, 0, 1) ** (1 / 3.0)
+    q = np.clip(q + (np.random.default_rng(1).random(q.shape) - .5) / 255, 0, 1); Image.fromarray((np.dstack([q] * 3) * 255 + .5).astype(np.uint8)).save(f"{OUT}/lm_{y}.webp", quality=94, method=4)
+    # colour apart from brightness and at half size: 8-bit video chroma would tint the dark end of the hall
+    h = out / Y[..., None]; h = np.dstack([nd.gaussian_filter(h[..., k], 1.2) for k in range(3)])[::2, ::2]; Image.fromarray((np.clip(h / 2, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{OUT}/lmc_{y}.webp", quality=95, method=4)
     print(y, "range", round(rng, 3), "bytes", os.path.getsize(f"{OUT}/lm_{y}.webp")); return rng, out
 
 
@@ -74,7 +74,7 @@ def probes(y):
 
 p = f"{OUT}/light.json"; J = json.load(open(p)) if os.path.exists(p) else dict(lightmap=dict(range={}))
 J.update(schema="hall_light/1", unit="irradiance; 1 = 6000 lux (estimate)", sun=dict(intensity=7.0, colour=[1.17, .97, .72], outside=10.0, glass=.70, solarHour=8.5, dates={"1913": "1913-09-15", "1914": "1914-04-15"}))
-J["lightmap"].update(px=LAY["lm"]["1914"]["px"], gamma=2.2)
+J["lightmap"].update(px=LAY["lm"]["1914"]["px"], gamma=3.0)
 for y in sys.argv[1:] or ("1913", "1914"):
     J["lightmap"]["range"][y] = round(lightmap(y)[0], 5); J["probes"] = probes(y)
 json.dump(J, open(p, "w"), indent=1)

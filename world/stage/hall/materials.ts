@@ -16,11 +16,11 @@ const {
 
 export const LAYER = { limewash: 0, board: 1, cast: 2, floorWorn: 3, floorPlain: 4, floorOil: 5, floorCrack: 6, brickIn: 7, brickOut: 8, steel: 9, rust: 10, planks: 11, timber: 12, leather: 13, cloth: 14, smooth: 15 } as const;
 
-export interface HallTextures { layers: LayerTextures; stain: THREE.Texture; noise: THREE.Texture; splat: THREE.Texture; lm: THREE.Texture; decals: THREE.Texture }
-export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; spin: THREE.Material; belt: THREE.Material; uniforms: { lmRange: any; lmOn: any; turn: any; travel: any }; lmNodes: any[]; splatNodes: any[] }
+export interface HallTextures { layers: LayerTextures; stain: THREE.Texture; noise: THREE.Texture; splat: THREE.Texture; lm: THREE.Texture; lmc: THREE.Texture; decals: THREE.Texture }
+export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; spin: THREE.Material; belt: THREE.Material; uniforms: { lmRange: any; lmOn: any; turn: any; travel: any }; lmNodes: any[]; lmcNodes: any[]; splatNodes: any[] }
 
 const lum = (c: any) => dot(c, vec3(0.2126, 0.7152, 0.0722));
-const LM_GAMMA = 2.2;
+const LM_GAMMA = 3;
 
 /** Rotates a tangent-space normal (xy, -1..1) into view space with screen derivatives of its uv. */
 const bump = (nxy: any, st: any) => {
@@ -40,12 +40,13 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   const nz = (p: any, period: number) => texture(tx.noise, p.div(period));
   const nxy = (t: any) => t.xy.mul(2).sub(1);
   const uniforms = { lmRange: uniform(1), lmOn: uniform(0), turn: uniform(0), travel: uniform(0) };
-  const lmNodes: any[] = [], splatNodes: any[] = [];
+  const lmNodes: any[] = [], lmcNodes: any[] = [], splatNodes: any[] = [];
 
   const lightmapped = (nDetailWorld: any) => {
     const r = attribute("aLm", "vec4"), st = varying(r.xy.add(uv(1).mul(r.zw)));
     const t = texture(tx.lm, st); lmNodes.push(t);
-    const E = pow(t.rgb, vec3(LM_GAMMA)).mul(uniforms.lmRange).mul(uLight);
+    const h = texture(tx.lmc, st); lmcNodes.push(h);
+    const E = h.rgb.mul(2).mul(pow(t.g, LM_GAMMA)).mul(uniforms.lmRange).mul(uLight);
     const Ep = hall.irradiance(positionWorld.add(normalWorldGeometry.mul(0.2)), normalWorldGeometry);
     return mix(Ep, E, uniforms.lmOn).mul(hall.relief(positionWorld.add(normalWorldGeometry.mul(0.2)), nDetailWorld, normalWorldGeometry));
   };
@@ -67,9 +68,10 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     let c = sA.rgb.mul(gain).mul(mix(0.82, 1.12, w1.r)).toVar();
     let rough = sN.b.mul(0.9).add(0.08).toVar();
     // limewash: sound in most places, flaking where damp or knocked
-    const flakeZone = clamp(smoothstep(0.50, 0.78, w1.r.mul(0.62).add(w2.g.mul(0.38))).add(mk.y.mul(0.75)).add(smoothstep(0.5, 0.0, y).mul(0.35)), 0, 1);
+    // the building was three years old (S004: finished about 1911): knocked corners and a few damp spots, no ruin
+    const flakeZone = clamp(smoothstep(0.60, 0.86, w1.r.mul(0.62).add(w2.g.mul(0.38))).mul(0.62).add(mk.y.mul(0.72)).add(smoothstep(0.4, 0.0, y).mul(0.22)), 0, 1);
     const paint = clamp(mk.w.mul(1).mul(smoothstep(0.0, 0.28, lw.a.sub(flakeZone.mul(1.02)).add(0.14))), 0, 1).toVar();
-    const wash = mix(vec3(0.53, 0.505, 0.445), lw.rgb.mul(0.9), 0.42).mul(mix(0.80, 1.06, w1.g)).mul(mix(0.9, 1.04, sA.a)).mul(mix(0.72, 1.0, sN.a));
+    const wash = mix(vec3(0.645, 0.617, 0.552), lw.rgb.mul(1.04), 0.36).mul(mix(0.80, 1.06, w1.g)).mul(mix(0.9, 1.04, sA.a)).mul(mix(0.72, 1.0, sN.a));
     c = mix(c, wash, paint); rough = mix(rough, float(0.88), paint);
     // dark dado, hand-cut edge, scuffed back to what is under it
     const dado = mk.z.mul(4), edge = dado.add(w2.r.sub(0.5).mul(0.05)).add(sin(P.x.add(P.z).mul(2.1).add(seed.mul(40))).mul(0.008));
@@ -128,7 +130,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const dust = clamp(sp.g.oneMinus().mul(sp.r.oneMinus()).mul(smoothstep(0.35, 0.8, w2.g)), 0, 1).mul(0.30);
     c = mix(c, vec3(0.235, 0.205, 0.165), dust); rough = mix(rough, float(0.93), dust);
     // wet: water and thin oil standing in the hollows
-    const lvl = sp.b.mul(1.25).sub(hgt.mul(0.35)).sub(w3.r.mul(0.26)).sub(w2.b.mul(0.12)).toVar();
+    const lvl = sp.b.mul(0.98).sub(hgt.mul(0.35)).sub(w3.r.mul(0.26)).sub(w2.b.mul(0.12)).toVar();
     const damp = smoothstep(0.10, 0.36, lvl).toVar(), pool = smoothstep(0.34, 0.42, lvl).toVar();
     c = c.mul(mix(1, 0.52, damp)); rough = mix(mix(rough, float(0.26), damp.mul(0.75)), float(0.035), pool); nn = nn.mul(mix(1, 0.4, damp).mul(mix(1, 0.02, pool)));
     c = mix(vec3(lum(c)).mul(vec3(1.085, 0.995, 0.86)), c, 0.28).mul(uniforms_floorGain);
@@ -223,7 +225,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   void [skyRadiance, varying, instanceIndex, fract, floor, sqrt, cos, vec4, normalWorld, normalView, cameraViewMatrix, fwidth, Fn, L];
   // walls are open shells: both faces must stop the sun
   for (const m of [masonry, object, spin, belt]) m.shadowSide = THREE.DoubleSide;
-  return { masonry, floor: floorM, object, glass, decal, glow, spin, belt, uniforms, lmNodes, splatNodes };
+  return { masonry, floor: floorM, object, glass, decal, glow, spin, belt, uniforms, lmNodes, lmcNodes, splatNodes };
 }
 /** Mean floor reflectance 0.13 (bake value) is reached by this gain; checked in dev.ts. */
 export const uniforms_floorGain = uniform(1);

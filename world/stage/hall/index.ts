@@ -20,7 +20,7 @@ interface LightFile {
 
 export function createHall(): StageModule & { stats(): { draws: number; tris: number }; force(): void } {
   let ctx: StageContext, layout: HallLayout, hall: HallAmbient, mats: HallMaterials, ext: Exterior, light: LightFile | null = null;
-  const fields: Partial<Record<Year, PartField>> = {}, lm: Partial<Record<Year, THREE.Texture>> = {}, splat: Partial<Record<Year, THREE.Texture>> = {}, probes: Partial<Record<Year, ProbeGrid>> = {};
+  const fields: Partial<Record<Year, PartField>> = {}, lm: Partial<Record<Year, THREE.Texture>> = {}, lmc: Partial<Record<Year, THREE.Texture>> = {}, splat: Partial<Record<Year, THREE.Texture>> = {}, probes: Partial<Record<Year, ProbeGrid>> = {};
   const root = new THREE.Group(); root.name = "hall";
   let year: Year = "1913", ambientLight: HallAmbientLight;
   const url = (p: string) => ctx.assetUrl(`${HALL_DIR.replace(/^assets\//, "")}/${p}`);
@@ -31,6 +31,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
     for (const k of ["1913", "1914"] as Year[]) if (fields[k]) fields[k]!.group.visible = k === y;
     const p = probes[y]; if (p) hall.set(p);
     for (const n of mats.lmNodes) n.value = lm[y] ?? lm["1913"] ?? n.value;
+    for (const n of mats.lmcNodes) n.value = lmc[y] ?? n.value;
     for (const n of mats.splatNodes) n.value = splat[y]!;
     mats.uniforms.lmOn.value = lm[y] ? 1 : 0;
     mats.uniforms.lmRange.value = light?.lightmap.range[y] ?? 1;
@@ -59,13 +60,13 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       splat["1913"] = s13; splat["1914"] = s14;
       if (light) for (const y of ["1913", "1914"] as Year[]) {
         if (!light.lightmap.range[y]) { c.gap(`hall: no baked light for ${y}`); continue; }
-        const [t, b] = await Promise.all([loadPlain(url(`light/lm_${y}.webp`), {}), fetch(url(`light/probes_${y}.bin`)).then((r) => r.arrayBuffer())]);
-        t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; lm[y] = t; probes[y] = parseProbes(b, light.probes);
+        const [t, h, b] = await Promise.all([loadPlain(url(`light/lm_${y}.webp`), {}), loadPlain(url(`light/lmc_${y}.webp`), {}), fetch(url(`light/probes_${y}.bin`)).then((r) => r.arrayBuffer())]);
+        for (const q of [t, h]) { q.generateMipmaps = false; q.minFilter = THREE.LinearFilter; } lm[y] = t; lmc[y] = h; probes[y] = parseProbes(b, light.probes);
       } else c.gap("hall: no baked light yet, flat probes in use");
       const lo: [number, number, number] = [lay.x[0], 0, -lay.y[1]], hi: [number, number, number] = [lay.x[1], lay.clear, -lay.y[0]];
       const rows = [...new Set(["column_a", "column_b"].flatMap((k) => (lay.sets["1913"][k] ?? []).map((r) => r[0])))];
       hall = new HallAmbient(probes["1913"] ?? flatProbes(lo, hi, [0.34, 0.33, 0.31], [0.5, -0.05, 0.1]), roomOf(lay, rows));
-      mats = makeMaterials({ layers: tex, stain, noise, splat: s13, lm: lm["1913"] ?? noise, decals: marks }, hall, { x0: lay.x[0], w: lay.x[1] + 0.2 - lay.x[0], y0: lay.y[0], len: lay.y[1] - lay.y[0] });
+      mats = makeMaterials({ layers: tex, stain, noise, splat: s13, lm: lm["1913"] ?? noise, lmc: lmc["1913"] ?? noise, decals: marks }, hall, { x0: lay.x[0], w: lay.x[1] + 0.2 - lay.x[0], y0: lay.y[0], len: lay.y[1] - lay.y[0] });
       ambientLight = new HallAmbientLight(hall); c.scene.add(ambientLight);
       ext = buildExterior(lay, noise); root.add(ext.group);
       const node = new Map<string, THREE.Mesh>();

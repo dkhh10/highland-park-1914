@@ -52,28 +52,30 @@ export class HallAmbient {
     const ty = max(select(d.y.greaterThan(0), float(R.clear), float(0)).sub(pos.y).mul(inv.y), 0.01);
     const t = min(min(tx, ty), 60), h = pos.add(d.mul(t)).toVar();
     const blur = r.mul(r).mul(t).mul(1.1).add(0.012).toVar();
-    const wall = tx.lessThan(ty), east = wall.and(d.x.greaterThan(0));
+    const wall = tx.lessThan(ty);
     // what a wall, soffit or floor sends back
     const nH = select(wall, vec3(d.x.sign().negate(), 0, 0), vec3(0, d.y.sign().negate(), 0));
     const alb = select(wall, mix(float(0.07), float(0.42), clamp(h.y.sub(0.95).div(blur).add(0.5), 0, 1)), select(d.y.greaterThan(0), float(0.42), float(0.12)));
     const solid = this.irradiance(h.add(nH.mul(0.4)), nH).mul(alb).div(Math.PI).toVar();
-    // the window wall: box-filtered openings, 16 x 8.5 ft in every 20-ft bay
-    const band = (v: any, a: number, b: number) => clamp(v.sub(a).div(blur).add(0.5), 0, 1).mul(clamp(float(b).sub(v).div(blur).add(0.5), 0, 1));
-    const zb = fract(h.z.negate().sub(R.y0).div(R.bay)).mul(R.bay);
-    const wide = clamp(blur.sub(1.5).div(4), 0, 1);
-    const open = mix(band(zb, 0.61, R.bay - 0.61), float(0.8), wide).mul(band(h.y, 0.914, 3.505));
+    // the window wall: box-filtered openings, 16 x 8.5 ft in every 20-ft bay. Always taken on its own plane, also
+    // where the ray meets floor or soffit first: a rough surface sees the windows in part, not on or off.
+    const te = select(d.x.greaterThan(1e-4), min(tx, 200), float(200)).toVar(), hE = pos.add(d.mul(te)).toVar(), bE = r.mul(r).mul(te).mul(1.1).add(0.012).toVar();
+    const band = (v: any, a: number, b: number) => clamp(min(v.add(bE.mul(0.5)), float(b)).sub(max(v.sub(bE.mul(0.5)), float(a))).div(bE), 0, 1);
+    const zb = fract(hE.z.negate().sub(R.y0).div(R.bay)).mul(R.bay);
+    const wide = clamp(bE.sub(1.5).div(4), 0, 1);
+    const open = mix(band(zb, 0.61, R.bay - 0.61), float(0.8), wide).mul(band(hE.y, 0.914, 3.505)).mul(clamp(d.x.mul(12), 0, 1));
     // sash bars, seen only in near-mirror reflections
-    const bar = (v: any, pitch: number, w: number) => { const f = abs(fract(v.div(pitch)).sub(0.5)).mul(-1).add(0.5).mul(pitch); return mix(float(1), clamp(f.sub(w / 2).div(blur).add(0.5), 0, 1), clamp(float(pitch * 0.6).sub(blur).div(pitch * 0.6), 0, 1)); };
-    const bars = bar(zb.sub(0.6096), 0.3251, 0.034).mul(bar(h.y.sub(0.9144), 0.5182, 0.034)).mul(mix(0.98, 0.86, clamp(blur.div(0.3), 0, 1)));
+    const bar = (v: any, pitch: number, w: number) => { const f = abs(fract(v.div(pitch)).sub(0.5)).mul(-1).add(0.5).mul(pitch); return mix(float(1), clamp(f.sub(w / 2).div(bE).add(0.5), 0, 1), clamp(float(pitch * 0.6).sub(bE).div(pitch * 0.6), 0, 1)); };
+    const bars = bar(zb.sub(0.6096), 0.3251, 0.034).mul(bar(hE.y.sub(0.9144), 0.5182, 0.034)).mul(mix(0.98, 0.86, clamp(bE.div(0.3), 0, 1)));
     const sky = mix(vec3(0.42, 0.4, 0.36), skyRadiance(d), clamp(d.y.sub(0.09).div(r.mul(0.5).add(0.05)).add(0.5), 0, 1)).mul(0.66).mul(uLight);
-    const lowRow = clamp(float(0.914 + 0.518).sub(h.y).div(blur).add(0.5), 0, 1);
-    let hit = select(east, mix(solid, mix(sky, vec3(0.62, 0.6, 0.54).mul(uLight), lowRow).mul(bars), open), solid).toVar();
+    const lowRow = clamp(float(0.914 + 0.518).sub(hE.y).div(bE).add(0.5), 0, 1);
+    let hit = mix(solid, mix(sky, vec3(0.62, 0.6, 0.54).mul(uLight), lowRow).mul(bars), open).toVar();
     // columns between here and there
     for (const cx of R.rows) {
       const tc = float(cx).sub(pos.x).mul(inv.x), hc = pos.add(d.mul(tc));
       const bc = r.mul(r).mul(tc).mul(1.1).add(0.012);
       const zc = abs(fract(hc.z.negate().sub(R.y0).div(R.bay).add(0.5)).sub(0.5)).mul(R.bay);
-      const cover = clamp(float(0.27).sub(zc).div(bc).add(0.5), 0, 1).mul(clamp(float(0.54).div(bc), 0, 1)).mul(step(0.05, tc)).mul(step(tc, t)).mul(step(hc.y, R.clear)).mul(step(0, hc.y));
+      const cover = clamp(float(0.27).sub(zc).div(bc).add(0.5), 0, 1).mul(clamp(float(0.54).div(bc), 0, 1)).mul(step(0.05, tc)).mul(step(tc, te)).mul(clamp(min(hc.y, float(R.clear).sub(hc.y)).div(bc).add(0.5), 0, 1)).mul(step(1e-4, tc));
       const ec = this.irradiance(hc.sub(vec3(d.x.sign().mul(0.5), 0, 0)), vec3(d.x.sign().negate(), 0, 0)).mul(mix(0.08, 0.42, step(1.07, hc.y))).div(Math.PI);
       hit = mix(hit, ec, cover);
     }

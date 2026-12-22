@@ -62,8 +62,8 @@ CPU helper: `sampleProbes(probes, x, y, z)` in `world/stage/hall/probes.ts`.
 
 ## 5. Light maps
 
-`lm_<year>.webp` (2048 x 2048) holds irradiance without the direct sun for floor, soffit, walls, columns and shafts:
-`E = pow(texel, gamma) * range`, both in `light.json`. Only the hall's own materials read it.
+`lm_<year>.webp` (2048 x 2048, grey) and `lmc_<year>.webp` (1024 x 1024, colour) hold irradiance without the direct sun for
+floor, soffit, walls, columns and shafts: `E = 2 * colour * pow(grey, gamma) * range`, both numbers in `light.json`. Only the hall's own materials read it.
 
 ## 6. Values used in the bake
 
@@ -71,7 +71,7 @@ CPU helper: `sampleProbes(probes, x, y, z)` in `world/stage/hall/probes.ts`.
 |---|---|---|
 | glass, sky light | 0.72 x 0.91 (hemispherical) | `reflectance_and_glazing.md` section 6 (S390, S404), S404 |
 | glass, share scattered by dirt | 0.05 | estimate |
-| limewashed soffit, walls, columns, soiled | 0.45 | estimate: whitewash 0.665 (S388) x 0.65 (S392 low end); "light-painted" columns (R016, R017), no Ford value |
+| limewashed soffit, walls, columns, in use for three years | 0.51 | estimate: whitewash 0.665 (S388) x 0.77 (S392: factory paint keeps 0.65 to 0.86); "light-painted" columns (R016, R017), no Ford value |
 | dark dado | 0.07 | S391 "dark walls 5 to 10 per cent" |
 | concrete floor, oiled | 0.13 mean | estimate: concrete 0.31 (S403) x 0.44 soiling (S329) |
 | street and yard | 0.20 | estimate |

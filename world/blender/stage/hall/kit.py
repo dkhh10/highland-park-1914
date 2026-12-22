@@ -304,9 +304,9 @@ PITS = [(x * FT - D["pits"]["s"]["width"]["ft"] * FT / 2, x * FT + D["pits"]["s"
 def pit(seed, q):
     """Pit under a starting drive (S001 p.147, p.150; size is an estimate): concrete walls, bottom, three steps at the south end."""
     w, L, d = PITS[0][1] - PITS[0][0], PITS[0][3] - PITS[0][2], D["pits"]["s"]["depth"]["ft"] * FT; st = .3 if q == 0 else 9; m = Mesh().style(**{**BARE, "tint": (.72, .68, .62)})
-    m.slab((-.3, 0, -d), (0, L, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="X", seed=seed); m.slab((w, 0, -d), (w + .3, L, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="x", seed=seed + 1)
-    m.slab((0, -.3, -d), (w, 0, .002), step=st, disp=.004, chip=0, faces="Y", seed=seed + 2); m.slab((0, L, -d), (w, L + .3, .002), step=st, disp=.004, chip=0, faces="y", seed=seed + 3)
-    m.slab((0, 0, -d - .2), (w, L, -d), step=st, disp=.004, chip=0, faces="Z", seed=seed + 4)
+    m.slab((-.3, -.05, -d - .05), (0, L + .05, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="X", seed=seed); m.slab((w, -.05, -d - .05), (w + .3, L + .05, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="x", seed=seed + 1)
+    m.slab((-.05, -.3, -d - .05), (w + .05, 0, .002), step=st, disp=.004, chip=0, faces="Y", seed=seed + 2); m.slab((-.05, L, -d - .05), (w + .05, L + .3, .002), step=st, disp=.004, chip=0, faces="y", seed=seed + 3)
+    m.slab((-.05, -.05, -d - .2), (w + .05, L + .05, -d), step=st, disp=.004, chip=0, faces="Z", seed=seed + 4)
     for i in range(3): m.slab((0, i * .28, -d), (w, (i + 1) * .28, -.27 * (i + 1)), step=st, disp=.003, chip=.01 if q == 0 else 0, faces="ZY", seed=seed + 5 + i)
     return m
 
@@ -317,6 +317,7 @@ def backing(door=False, floor_=True, west=True):
     y = BAY / 2; h = BAY + .02
     m.box((w + .6, h, .12), (w / 2, y, FTF - .02), b=0); 
     if floor_: m.box((w + .5, h, .1), (w / 2, y, -.08), b=0)
+    else: m.box((w + .5, h, .1), (w / 2, y, -1.45), b=0)
     if west:
         for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF), (-WALL / 2 - .01, yy, FTF / 2), b=0)
         m.box((WALL - .22, 5.3, SASH["sill"] - .14), (-WALL / 2 - .01, y, SASH["sill"] / 2 - .07), b=0); m.box((WALL - .24, h, FTF - 11.5 * FT - .06), (-WALL / 2 - .01, y, (FTF + 11.5 * FT) / 2 + .03), b=0)

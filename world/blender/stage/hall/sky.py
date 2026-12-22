@@ -21,5 +21,5 @@ def radiance(d, sun):
     """d (n,3) plant axes, z up."""
     ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); mix = lambda a, b, t: a + (b - a) * t[:, None]
     cc = d @ sun; L = cie(d[:, 2], cc) * scale(sun)
-    col = mix(mix(np.array([[.94, 1., 1.12]]), np.array([[.72, .99, 1.5]]), ss(.02, .75, d[:, 2])), np.array([[1.1, 1., .82]]), ss(.35, .98, cc) * .85)
+    col = mix(mix(np.array([[.94, 1., 1.12]]), np.array([[.82, 1., 1.27]]), ss(.02, .75, d[:, 2])), np.array([[1.1, 1., .82]]), ss(.35, .98, cc) * .85)
     return col * L[:, None]

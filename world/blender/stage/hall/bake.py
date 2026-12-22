@@ -26,7 +26,7 @@ PX = LM["px"]; SUN = np.array(LAY["sun"][YEAR]["directionWorld"]); SUN = np.arra
 STEP = ""
 
 # reflectances (hall_light.md section 6)
-PAINT, DADO, BARE, BRICK, FLOOR = (.475, .452, .400), (.080, .070, .058), (.29, .275, .245), (.17, .095, .070), (.142, .130, .112)
+PAINT, DADO, BARE, BRICK, FLOOR = (.535, .510, .455), (.080, .070, .058), (.29, .275, .245), (.17, .095, .070), (.142, .130, .112)
 SHOP = (.052, .050, .045)  # radiance seen through the west panes; 1 = 6000 lux x sr^-1
 T_SKY, T_SUN, SCATTER, OBSCURED = .72 * .91, .70, .05, .62
 
