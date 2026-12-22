@@ -9932,3 +9932,14 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 3. The lossy webp lifts single pixels to 1.018 of clean glass at runtime; accepted, below anything visible.
 4. D244's queue (broken panes stay in the sash, wall shares to 0, obscured John R ground row) goes into the next re-bake.
 5. GPU queue: crowd-r40, then mach-shaftspin, then the D243 exposure-rule redo (its code phase starts now, without GPU).
+
+## D246: exposure rule redo (light-exposure58): audit result and two rulings before its render phase (2026-12-22)
+
+**Audit (lighting agent, code phase, nothing rendered).** D220's 2.83 lumped season, hour and an overcast sky. D240 (season54) replaced it with a ratio of overcast to overcast, so weather cancelled: on main weather is counted zero times. The 2.83 survives only in fallback constants that do not reach the dose. Under the new rule weather is counted once (time value × weather 3), and a test pins that.
+
+**Consequence by arithmetic, not yet seen on a plate:** the daylight dose k rises 2.1 to 2.3 times on every flash plate, so daylight-lit parts fall about 0.32 to 0.36 log10 against the flash subject. This is a large change; it gets plates, D137 pairs and a blind round, and D231 cannot apply.
+
+**Rulings on what D243 left undefined.**
+1. Altitude transfer: Detroit's sun altitude at 10:00 on the date is matched against the table's noon row at its own latitude, and the value is read from the nearest column, as Bennett reads his table in his own worked example (S320 p.232). The table latitude 51.5 N is an estimate (the book names no place). The three alternatives stay selectable for sensitivity only (R108 moves up to +16 % under them, the others within 1.4 %).
+2. A date range is reduced by the geometric middle of its smallest and largest daily value, as in season54. Estimate.
+3. Not merged yet. Render phase after crowd-r40 and mach-shaftspin in the GPU queue.
