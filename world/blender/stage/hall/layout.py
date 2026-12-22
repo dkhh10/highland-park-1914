@@ -56,7 +56,7 @@ def structure(S, A, year):
         S.put("floor" if not (year == "1914" and f"floor_pit{i}" in KIT) else f"floor_pit{i}", XW, y, lm=A.strip(4 + k * 396, 4 + r * fl, 388, fl))
         S.put("ceiling", XW, y, lm=A.strip(800, 4 + i * cl, 194, cl), seed=h01(i, 1))
         door = y == D["doorBay"][0]
-        S.put("backing", XW, y)
+        S.put("backing_door" if door else "backing_pit" if year == "1914" and f"floor_pit{i}" in KIT else "backing", XW, y)
         S.put("east_bay_door" if door else "east_bay", XE, y, lm=A.rect(128, 88))
         S.put("west_bay", XW, y, lm=A.rect(64, 48))
         if not door:
@@ -65,13 +65,18 @@ def structure(S, A, year):
     for i, y in enumerate(FY):
         S.put("east_pier", XE, y, lm=A.rect(64, 64)); S.put("west_pier", XW, y, lm=A.rect(64, 64))
         for j, x in enumerate(D["rowsX"]):
-            S.put("column_a" if h01(i, j, 3) < .5 else "column_b", x, y, rz=90 * int(h01(i, j, 5) * 4), lm=A.rect(96, 96))
+            S.put("column_a" if h01(i, j, 3) < .5 else "column_b", x, y, rz=90 * int(h01(i, j, 5) * 4), lm=A.rect(80, 80))
             r = D["column"]["shaft"] / 2; S.block(x - r, x + r, y - r, y + r)
     S.block(XE - .1, XE + 2, FY[0] - 5, FY[-1] + 5); S.block(XW - 2, XW + .4, FY[0] - 5, FY[-1] + 5)
     S.block(XW, XE, FY[0] - 3, FY[0]); S.block(XW, XE, FY[-1], FY[-1] + 3)
     for i, q in enumerate(sh):
-        if f"shaft{i}" in KIT: S.put(f"shaft{i}", XW, q["Y"][0], lm=A.rect(192, 192))
+        if f"shaft{i}" in KIT: S.put(f"shaft{i}", XW, q["Y"][0], lm=A.rect(176, 120))
         S.block(XW, XW + 20, *q["Y"])
+    if year == "1914" and "pit" in KIT:
+        w, (a, b) = D["pits"]["s"]["width"]["ft"], D["pits"]["s"]["ft"]
+        for x in D["lineX"]: S.put("pit", x - w / 2, D["southEndY"] + a, lm=A.rect(64, 128)); S.block(x - w / 2, x + w / 2, D["southEndY"] + a, D["southEndY"] + b)
+    # the two leaves of door D stand open, folded back against the outside wall
+    a, b = D["door"]["Y"]; S.put("door_leaf", XE + 1.62, a - 7.3); S.put("door_leaf", XE + 1.62, b + .1)
     if "end_wall" in KIT:
         S.put("end_wall", XW, FY[0], lm=A.rect(128, 40)); S.put("end_wall", XE, FY[-1], rz=180, lm=A.rect(128, 40))
 
@@ -86,7 +91,7 @@ def services(S, year):
     for i in range(NB):
         y = FY[i]
         S.put("pipe4", 772.0, y, z - .14 / FT - .19, seed=h01(i, 21)); S.put("pipe2", 773.0, y, z - .14 / FT - .10, seed=h01(i, 22))
-        S.put("pipe1", 777.0, y, z - .14 / FT - .07, seed=h01(i, 23)); S.put("pipe2", 764.0, y, z - .14 / FT - .10, seed=h01(i, 24)) if clear_of_shafts(764, y, y + 20) or True else None
+        S.put("pipe1", 777.0, y, z - .14 / FT - .07, seed=h01(i, 23)); S.put("pipe2", 764.0, y, z - .14 / FT - .10, seed=h01(i, 24))
         for x in (805.6, 780.4): S.put("conduit", x, y, z, seed=h01(i, x))
         if clear_of_shafts(755, y, y + 20): S.put("conduit", 755.2, y, z, seed=h01(i, 755))
         for x in (805.6, 780.4, 755.2):
@@ -96,7 +101,7 @@ def services(S, year):
 
 
 def main():
-    out = dict(schema="hall_layout/1", clear=CLEAR * FT, x=[XW * FT, XE * FT], y=[FY[0] * FT, FY[-1] * FT], bay=20 * FT, sets={}, lm={}, blockers={}, sun=D["sun"])
+    out = dict(schema="hall_layout/1", clear=CLEAR * FT, x=[XW * FT, XE * FT], y=[FY[0] * FT, FY[-1] * FT], bay=20 * FT, sets={}, lm={}, blockers={}, decals=json.load(open(f"{ROOT}/assets/stage/hall/tex/decals.json")), sun=D["sun"])
     try: import layout_dressing as ld
     except ImportError: ld = None
     for year in ("1913", "1914"):

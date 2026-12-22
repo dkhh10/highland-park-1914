@@ -113,6 +113,78 @@ def stains(n, rng):
     return np.dstack([R, G, B])
 
 
+# four 512-px prop maps per layer: lower left, lower right, upper left, upper right
+PROP_LAYERS = [["wine_barrel_01", "wooden_bucket_01", "wooden_stool_01", "wooden_ladder"], ["bench_vice_01", "wooden_broom", "rusted_spade_01", "pipe_wrench"],
+               ["WoodenTable_01", "metal_jug", "cross_pein_hammer", "Lantern_01"]]
+
+
+def props(dl, meta):
+    """Scanned props share three more layers; the tone of new wood and metal is taken down to shop use."""
+    H = N // 2
+    for j, names in enumerate(PROP_LAYERS):
+        D, NR, HC = np.zeros((N, N, 3), np.float32), np.zeros((N, N, 3), np.float32), np.zeros((N, N, 3), np.float32)
+        for q, scan in enumerate(names):
+            t = f"{dl}/{scan}/textures/"; f = {k: [t + x for x in sorted(os.listdir(t)) if k in x and "bristle" not in x and "glass" not in x] for k in ("_diff_", "_nor_", "_arm_", "_rough_")}
+            d, nor = load(f["_diff_"][0], H), load(f["_nor_"][0], H); arm = load(f["_arm_"][0], H) if f["_arm_"] else np.dstack([np.ones((H, H)), load(f["_rough_"][0], H)[..., 0], np.zeros((H, H))])
+            y, x = (N - H - H * (q // 2)), H * (q % 2); s = (slice(y, y + H), slice(x, x + H)); D[s] = d
+            NR[s] = np.dstack([nor[..., 0], nor[..., 1], arm[..., 1]]); HC[s] = np.dstack([arm[..., 2], arm[..., 0], arm[..., 0] * 0])
+        i = len(LAYERS) + j
+        save(np.vstack([D, NR, (HC[0::2] + HC[1::2]) / 2]), f"{OUT}/L{i:02d}.webp")
+        meta.append(dict(id=f"props{j}", scan=", ".join(names), size=1.0, alpha="metal", mean=[.2, .2, .2], meanY=.2, rough=.6, source="; ".join(f"https://polyhaven.com/a/{n}" for n in names), licence="CC0-1.0"))
+
+
+GLYPH = {  # strokes on a 4 x 6 field, painted with a flat brush
+    "0": [[(1, 0), (3, 0), (4, 1), (4, 5), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0)]], "1": [[(1, 5), (2, 6), (2, 0)], [(1, 0), (3, 0)]], "2": [[(0, 5), (1, 6), (3, 6), (4, 5), (4, 4), (0, 0), (4, 0)]],
+    "3": [[(0, 5), (1, 6), (3, 6), (4, 5), (4, 4), (3, 3.2), (4, 2), (4, 1), (3, 0), (1, 0), (0, 1)], [(1.5, 3.2), (3, 3.2)]], "4": [[(3, 0), (3, 6), (0, 2), (4, 2)]], "5": [[(4, 6), (0, 6), (0, 3.4), (3, 3.6), (4, 2.6), (4, 1), (3, 0), (1, 0), (0, 1)]],
+    "6": [[(4, 5), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0), (3, 0), (4, 1), (4, 2.4), (3, 3.3), (0, 3)]], "7": [[(0, 6), (4, 6), (1.4, 0)]], "8": [[(1, 3.2), (0, 4.2), (0, 5), (1, 6), (3, 6), (4, 5), (4, 4.2), (3, 3.2), (1, 3.2), (0, 2), (0, 1), (1, 0), (3, 0), (4, 1), (4, 2), (3, 3.2)]],
+    "9": [[(0, 1), (1, 0), (3, 0), (4, 1), (4, 5), (3, 6), (1, 6), (0, 5), (0, 3.7), (1, 2.8), (4, 3)]], "A": [[(0, 0), (2, 6), (4, 0)], [(.8, 2), (3.2, 2)]], "B": [[(0, 0), (0, 6), (3, 6), (4, 5), (4, 4), (3, 3.2), (0, 3.2)], [(3, 3.2), (4, 2), (4, 1), (3, 0), (0, 0)]],
+    "D": [[(0, 0), (0, 6), (2.6, 6), (4, 4.6), (4, 1.4), (2.6, 0), (0, 0)]], "E": [[(4, 6), (0, 6), (0, 0), (4, 0)], [(0, 3.1), (3, 3.1)]], "G": [[(4, 5), (3, 6), (1, 6), (0, 5), (0, 1), (1, 0), (3, 0), (4, 1), (4, 2.8), (2.4, 2.8)]], "N": [[(0, 0), (0, 6), (4, 0), (4, 6)]],
+    "R": [[(0, 0), (0, 6), (3, 6), (4, 5), (4, 4), (3, 3), (0, 3)], [(2, 3), (4, 0)]],
+}
+
+
+def decals():
+    """1024 sheet, straight alpha. Column 0..3: sectional numbers and letters; then a danger sign,
+    three notices without readable text, chalk tallies. The brushwork is ours; that such marks and
+    signs were there: S001 p.36 and p.438 (facts_hall.md)."""
+    from PIL import ImageDraw
+    rng = np.random.default_rng(7); K = 4; sheet = np.zeros((N, N, 4), np.float32); nz = tile_noise(N, 24, rng, 5, .6); nf = tile_noise(N, 90, rng, 3, .6); rects = {}
+    def strokes(w, h, chars, brush, pad, jitter=.0, fill=.74):
+        im = Image.new("L", (w * K, h * K), 0); d = ImageDraw.Draw(im); cw = (w - 2 * pad) / len(chars); gw = cw * fill / 4; gh = (h - 2 * pad) / 6
+        for i, c in enumerate(chars):
+            for st in GLYPH[c]:
+                p = [((pad + cw * (i + (1 - fill) / 2) + (x + rng.normal(0, jitter)) * gw) * K, (h - pad - (y + rng.normal(0, jitter)) * gh) * K) for x, y in st]
+                d.line(p, fill=255, width=int(brush * K), joint="curve")
+                for x, y in p: d.ellipse([x - brush * K / 2, y - brush * K / 2, x + brush * K / 2, y + brush * K / 2], fill=255)
+        return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255
+    def put(name, x, y, w, h, rgb, a): sheet[y:y + h, x:x + w, :3] = rgb; sheet[y:y + h, x:x + w, 3] = a; rects[name] = [x, y, w, h]
+    for i, c in enumerate("0123456789AB"):  # painted marks, thin where the brush ran dry
+        x, y = (i % 6) * 100 + 4, (i // 6) * 170 + 4; m = strokes(92, 162, c, 15, 14, .05); s = (slice(y, y + 162), slice(x, x + 92))
+        put(c, x, y, 92, 162, (.09, .08, .075), np.clip(m * 1.1, 0, 1) * np.clip(1.25 - 1.1 * np.clip((nf[s] - .55) * 5, 0, 1) * (nz[s] > .5), .12, .95))
+    w, h = 300, 190; x, y = 640, 4; m = strokes(w, h, "DANGER", 9, 34, .02, .58); s = (slice(y, y + h), slice(x, x + w)); wear = np.clip((nz[s] - .66) * 7, 0, 1)
+    b = np.ones((h, w)); b[:5] = b[-5:] = 0; b[:, :5] = b[:, -5:] = 0; base = np.array([.80, .77, .68]) * (.85 + .2 * nz[s][..., None]); red = np.array([.52, .07, .05]); fr = np.zeros((h, w)); fr[12:22, 12:-12] = fr[-22:-12, 12:-12] = 1; fr[12:-12, 12:22] = fr[12:-12, -22:-12] = 1
+    col = base * (1 - np.maximum(m, fr)[..., None]) + red * np.maximum(m, fr)[..., None]; col = col * (1 - wear[..., None]) + np.array([.28, .20, .14]) * wear[..., None]; put("danger", x, y, w, h, col, b)
+    for i in range(3):  # typed and printed sheets, words as grey dashes: nothing to read, so nothing invented
+        w, h = 118, 164; x, y = 640 + i * 126, 210; s = (slice(y, y + h), slice(x, x + w)); col = np.array([.70, .63, .48]) * (.8 + .3 * nz[s][..., None]); ink = np.zeros((h, w)); yy = 20
+        if i: ink[14:24, 24:w - 24] = nf[14:24, 24:w - 24] > .33; yy = 36
+        while yy < h - 22:
+            xx = 14 + int(rng.integers(0, 6)); end = w - 14 - int(rng.integers(0, 40))
+            while xx < end: l = int(rng.integers(5, 19)); ink[yy:yy + 3, xx:min(xx + l, end)] = .75; xx += l + 4
+            yy += 9 if rng.random() < .85 else 17
+        a = np.ones((h, w)); c = int(rng.integers(8, 26)); a[np.add.outer(np.arange(h), np.arange(w)) < c] = 0; put(f"note{i}", x, y, w, h, col * (1 - ink[..., None] * .8), a)
+    for i in range(4):  # chalk: strokes of five, ticks, a circled cross
+        w, h = 240, 150; x, y = i * 250 + 4, 400; im = Image.new("L", (w * K, h * K), 0); d = ImageDraw.Draw(im); X = 16
+        for g in range(int(rng.integers(3, 6))):
+            for k in range(4 if g < 3 else int(rng.integers(1, 4))): xx = X + k * 8 + rng.normal(0, 1); d.line([(xx * K, (30 + rng.normal(0, 4)) * K), ((xx + rng.normal(0, 3)) * K, (82 + rng.normal(0, 5)) * K)], fill=230, width=9)
+            if g < 3: d.line([((X - 6) * K, 74 * K), ((X + 32) * K, 38 * K)], fill=230, width=9)
+            X += 46
+        if i % 2: d.ellipse([30 * K, 98 * K, 66 * K, 134 * K], outline=220, width=9); d.line([(38 * K, 106 * K), (58 * K, 126 * K)], fill=220, width=9); d.line([(58 * K, 106 * K), (38 * K, 126 * K)], fill=220, width=9)
+        m = np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255; g = np.random.default_rng(i).random((h, w)); m = m * (nd.gaussian_filter(g, .7) > .43); m = np.maximum(m, .16 * nd.gaussian_filter(m, 7) * 3)
+        put(f"chalk{i}", x, y, w, h, (.78, .77, .73), np.clip(m, 0, .85))
+    a = (np.clip(sheet, 0, 1) * 255 + .5).astype(np.uint8); Image.fromarray(a, "RGBA").save(f"{OUT}/decals.webp", quality=90, alpha_quality=92, method=4, exact=True)
+    json.dump(dict(px=N, rects=rects), open(f"{OUT}/decals.json", "w"))
+
+
 def main(dl):
     os.makedirs(OUT, exist_ok=True)
     meta = []
@@ -134,6 +206,7 @@ def main(dl):
         meta.append(dict(id=lid, scan=scan, size=size, alpha=alpha, mean=[round(float(v), 4) for v in ma], meanY=round(float(ma @ LUM), 4),
                          rough=round(float(arm[..., 1].mean()), 3), source=f"https://polyhaven.com/a/{scan}", licence="CC0-1.0"))
         print(i, lid, meta[-1]["meanY"], meta[-1]["rough"])
+    props(dl, meta); decals()
     rng = np.random.default_rng(1914)
     save(stains(1024, rng), f"{OUT}/stain.webp", 88)
     save(np.dstack([tile_noise(512, 4, rng, 6, .6), tile_noise(512, 16, rng, 5, .6), tile_noise(512, 64, rng, 3, .7)]), f"{OUT}/noise.webp", 90)

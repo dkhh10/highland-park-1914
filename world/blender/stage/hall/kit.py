@@ -283,21 +283,59 @@ def conduit(q, seed=0):
     return m
 
 
-def backing():
+def shaft(L, seed, q):
+    """Enclosure on the west wall (plan S106 p.20; D128): 20 ft deep, whitewashed brick, full height."""
+    m = Mesh().style(**{**PAINT, "layer": "brick_in", "grime": DADO_W})
+    m.slab((-.05, 0, 0), (20 * FT, L, CLEAR + .02), step=.4 if q == 0 else 9, disp=.003, chip=.006 if q == 0 else 0, b=.008, faces="XyY", seed=seed)
+    return m
+
+
+def end_wall(seed, q):
+    """End of the building (no plan shows it: estimate): brick between two pilasters, origin at the south-west inside corner."""
+    w = XE - XW; m = Mesh().style(**{**PAINT, "layer": "brick_in", "grime": DADO_W}); m.slab((-.1, -.3, 0), (w + .1, 0, CLEAR + .02), step=.8 if q == 0 else 20, disp=.003, b=.004, faces="Y", seed=seed)
+    m.style(**{**PAINT, "grime": DADO_W})
+    for x in (25 * FT, 50 * FT): m.slab((x - .25, -.05, 0), (x + .25, .13, CLEAR + .02), step=.3 if q == 0 else 9, disp=.003, chip=.015 if q == 0 else 0, faces="xXY", seed=seed + 1)
+    return m
+
+
+PITS = [(x * FT - D["pits"]["s"]["width"]["ft"] * FT / 2, x * FT + D["pits"]["s"]["width"]["ft"] * FT / 2, (D["southEndY"] + D["pits"]["s"]["ft"][0]) * FT, (D["southEndY"] + D["pits"]["s"]["ft"][1]) * FT) for x in D["lineX"]] if D.get("pits") else []
+
+
+def pit(seed, q):
+    """Pit under a starting drive (S001 p.147, p.150; size is an estimate): concrete walls, bottom, three steps at the south end."""
+    w, L, d = PITS[0][1] - PITS[0][0], PITS[0][3] - PITS[0][2], D["pits"]["s"]["depth"]["ft"] * FT; st = .3 if q == 0 else 9; m = Mesh().style(**{**BARE, "tint": (.72, .68, .62)})
+    m.slab((-.3, 0, -d), (0, L, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="X", seed=seed); m.slab((w, 0, -d), (w + .3, L, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="x", seed=seed + 1)
+    m.slab((0, -.3, -d), (w, 0, .002), step=st, disp=.004, chip=0, faces="Y", seed=seed + 2); m.slab((0, L, -d), (w, L + .3, .002), step=st, disp=.004, chip=0, faces="y", seed=seed + 3)
+    m.slab((0, 0, -d - .2), (w, L, -d), step=st, disp=.004, chip=0, faces="Z", seed=seed + 4)
+    for i in range(3): m.slab((0, i * .28, -d), (w, (i + 1) * .28, -.27 * (i + 1)), step=st, disp=.003, chip=.01 if q == 0 else 0, faces="ZY", seed=seed + 5 + i)
+    return m
+
+
+def backing(door=False, floor_=True):
     """Dark core of walls, slab and ground: closes every hairline joint. One bay."""
     m = Mesh().style(layer="smooth", tint=(.02, .02, .02), grime=1.); w = XE - XW
     y = BAY / 2; h = BAY + .02
-    m.box((w + .6, h, .12), (w / 2, y, FTF - .02), b=0); m.box((w + .5, h, .1), (w / 2, y, -.08), b=0)
+    m.box((w + .6, h, .12), (w / 2, y, FTF - .02), b=0); 
+    if floor_: m.box((w + .5, h, .1), (w / 2, y, -.08), b=0)
     m.box((.1, h, FTF), (-.12, y, FTF / 2), b=0)
     for yy in (0, BAY): m.box((WALL - .16, 1.1, FTF), (w + WALL / 2 + .01, yy, FTF / 2), b=0)
+    if not door: m.box((WALL - .22, 5.3, SASH["sill"] - .14), (w + WALL / 2 + .01, y, SASH["sill"] / 2 - .07), b=0)
     m.box((WALL - .24, h, FTF - 11.5 * FT - .06), (w + WALL / 2 + .01, y, (FTF + 11.5 * FT) / 2 + .03), b=0)
     return m
 
 
 def main():
     part("backing", "object", [backing()], [400])
-    part("column_a", "masonry", [column(1, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[96, 96])
-    part("column_b", "masonry", [column(2, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[96, 96])
+    for i, y in enumerate(D["facadeY"][:-1]):
+        a, b = y * FT, (y + 20) * FT; ps = [(p[0], p[1], max(p[2], a) - a, min(p[3], b) - a) for p in PITS if p[2] < b and p[3] > a]
+        if ps: part(f"floor_pit{i}", "floor", [floor(ps)], [400], lm="planar"); print("pit bay", i, ps)
+    if PITS: part("pit", "masonry", [pit(50, 0), pit(50, 1)], [25, 80], lm=[64, 128]); part("backing_pit", "object", [backing(False, False)], [400])
+    part("backing_door", "object", [backing(True)], [400])
+    for i, q in enumerate(D["planBoxes"]["westWall"]): part(f"shaft{i}", "masonry", [shaft((q["Y"][1] - q["Y"][0]) * FT, 30 + i, 0), shaft((q["Y"][1] - q["Y"][0]) * FT, 30 + i, 1)], [30, 400], lm=[176, 120])
+    part("end_wall", "masonry", [end_wall(40, 0), end_wall(40, 1)], [30, 400], lm=[128, 40])
+    part("door_leaf", "object", [door_leaf(0)], [120])
+    part("column_a", "masonry", [column(1, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[80, 80])
+    part("column_b", "masonry", [column(2, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[80, 80])
     part("east_pier", "masonry", [east_pier(3, 0), east_pier(3, 1)], [26, 400], lm=[64, 64])
     part("east_bay", "masonry", [east_bay(5, 0), east_bay(5, 1)], [30, 400], lm=[128, 88])
     part("east_bay_door", "masonry", [east_bay(6, 0, True), east_bay(6, 1, True)], [30, 400], lm=[128, 88])

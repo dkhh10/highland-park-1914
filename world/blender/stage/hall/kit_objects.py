@@ -1,10 +1,11 @@
 """Things that stand, hang and lie in the hall. All forms and sizes are estimates of ordinary shop
 equipment of about 1913 unless facts_hall.md gives a source. Origin on the floor at the back edge;
 y runs along the wall, +x points into the room."""
-import math
+import math, os
 import numpy as np
 from meshlib import FT, I3, Mesh, R, fbm, noise3, rot
 
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 WOOD = dict(layer="planks", tint=(1.0, .92, .80), metal=0., grime=.55)
 TIMBER = dict(layer="timber", tint=(.95, .86, .72), metal=0., grime=.6)
 OLDWOOD = dict(layer="planks", tint=(.62, .55, .47), metal=0., grime=.8)
@@ -397,7 +398,101 @@ def grinder(q):
     m.merge(pulley(.08, .09, q, 4), (.35, 0, 1.0)); return m
 
 
+# ---------------------------------------------------------------- scanned props
+SLOT = dict(barrel=(0, 0), bucket=(0, 1), stool=(0, 2), ladder=(0, 3), vice=(1, 0), broom=(1, 1), spade=(1, 2), wrench=(1, 3), table=(2, 0), jug=(2, 1), hammer=(2, 2), lantern=(2, 3))
+METAL = dict(vice=.55, spade=.4, wrench=.7, jug=.6, lantern=.6)
+TONE = dict(table=.75, stool=.8, ladder=.8, broom=.85, bucket=.85, barrel=.95)
+_NPZ = {}
+
+
+def prop(m, name, at=(0, 0, 0), r=I3, q=0, s=1., tone=1.):
+    if not _NPZ: _NPZ.update(np.load(os.path.join(ROOT, "build/hall/props.npz")))
+    V, F = _NPZ[f"{name}_v{q}"], _NPZ[f"{name}_f{q}"].astype(int); l, k = SLOT[name]; uv = np.clip(V[:, 6:8] % 1.0001, .004, .996) * .5 + [.5 * (k % 2), .5 * (k // 2)]; t = TONE.get(name, 1.) * tone; br = V[:, 8] > .5
+    r = np.asarray(r); P, N = (V[:, :3] * s) @ r.T + np.asarray(at, float), V[:, 3:6] @ r.T
+    keep = ~br[F[:, 0]]
+    m.style(layer=f"props{l}", tint=(t, t, t), metal=METAL.get(name, 0.), grime=.25).add(P, N, uv, F[keep])
+    if br.any(): m.style(layer="timber", tint=(1.5, 1.15, .6), metal=0., grime=.3).add(P, N, np.c_[P[:, 0] * .3, P[:, 2]], F[~keep])
+    return m
+
+
+def bench_vice(seed, q): m = bench(seed, q); return prop(m, "vice", (.60, 2.6, .86), rot("z", -90), q)
+
+
+def barrels(seed, q):
+    m = Mesh(); rng = rngof(seed, 7)
+    for i, (x, y) in enumerate(((.42, .42), (.46, 1.24), (1.16, .80), (.40, 2.05))[: 3 + seed % 2]): prop(m, "barrel", (x + rng.normal(0, .03), y + rng.normal(0, .03), 0), rot("z", rng.uniform(0, 360)), q, tone=rng.uniform(.7, 1.05))
+    if q == 0: prop(m, "jug", (.44, .40, .878), rot("z", 40), 0)
+    return m
+
+
+def crib_panel(q, counter=False, L=10 * FT, Hh=2.25):
+    """Tool crib front: slats on rails (form is an estimate); the counter version has an opening with a shelf."""
+    m = Mesh().style(**TIMBER); b = .004 if q == 0 else 0
+    for y in (.05, L - .05): m.box((.09, .09, Hh), (0, y, Hh / 2), b=b, grain="z")
+    for z in (.08, 1.02, Hh - .05): m.box((.045, L - .1, .09), (0, L / 2, z), b=b, grain="y")
+    m.style(**OLDWOOD); n = 26
+    for i in range(n):
+        y = .1 + (i + .5) * (L - .2) / n
+        if counter and .28 < (i + .5) / n < .72:
+            m.box((.02, .068, .92), (.03, y, .54), rot("x", .4 * math.sin(i * 7)), b=b, grain="z"); m.box((.02, .068, .42), (.03, y, Hh - .22), b=b, grain="z"); continue
+        m.box((.02, .068, Hh - .06), (.03, y, Hh / 2 + .01), rot("x", .5 * math.sin(i * 5.3)), b=b, grain="z")
+    if counter: m.style(**{**TIMBER, "tint": (.8, .68, .52)}).box((.42, L * .46, .04), (.06, L / 2, 1.07), b=b, grain="y")
+    return m
+
+
+def one_coat(seed, q, with_hat):
+    """A coat on a nail in the column."""
+    m = Mesh().style(**IRON).cyl(.004, .07, 6, (-.01, 0, 1.70), rot("y", 82), b=0); coat(m, 0, 1.71, seed, q)
+    if with_hat: hat(m, 0, 1.76, seed + 5, q)
+    return m
+
+
+def shaft_door(q):
+    """Closed pair of plank doors in the shaft's face, 6 x 8 ft (plant.json westShafts door, estimate)."""
+    m = Mesh(); b = .004 if q == 0 else 0; w, h = 6 * FT, 8 * FT; m.style(**TIMBER)
+    for y in (-.06, w + .06): m.box((.07, .12, h + .12), (.02, y, (h + .12) / 2), b=b, grain="z")
+    m.box((.075, w + .30, .16), (.022, w / 2, h + .13), b=b, grain="y"); m.style(**{**OLDWOOD, "tint": (.66, .62, .56)}); n = 12
+    for i in range(n): m.box((.03, w / n - .004, h), (.018, (i + .5) * w / n, h / 2 + .01), b=b, grain="z")
+    for y in (w * .25, w * .75):
+        for z in (.32, 1.22, 2.12): m.box((.028, w / 2 - .06, .15), (.045, y, z), b=b, grain="y")
+        m.box((.026, .13, 1.06), (.044, y, .77), rot("x", 38 if y < w / 2 else -38), b=b, grain="z")
+    m.style(**IRON)
+    for z in (.32, 2.12):
+        for y in (.30, w - .30): m.box((.006, .58, .045), (.062, y, z), b=.001)
+    m.tube([[.05, w / 2 + .08, 1.02], [.10, w / 2 + .08, 1.05], [.10, w / 2 + .08, 1.18], [.05, w / 2 + .08, 1.21]], .008, 7); return m
+
+
+def notice_board(q):
+    m = Mesh().style(**OLDWOOD).box((.02, 1.1, .8), (.01, 0, 1.6), b=.003 if q == 0 else 0, grain="y"); m.style(**TIMBER)
+    for z in (1.19, 2.01): m.box((.03, 1.16, .05), (.015, 0, z), b=.003 if q == 0 else 0, grain="y")
+    return m
+
+
+def motor(q):
+    """Belted group motor on a wall bracket: frame, end bells, feet."""
+    m = Mesh().style(**CAST); s = 26 if q == 0 else 9; r = rot("x", -90)
+    m.lathe([(0, 0), (.10, 0), (.21, .05), (.27, .09), (.27, .14), (.29, .15), (.29, .45), (.27, .46), (.27, .51), (.21, .55), (.10, .60), (0, .60)], s, (.5, -.3, 0), r, crease=35)
+    for y in (-.15, .15): m.box((.50, .08, .05), (.5, y, -.30), b=.006 if q == 0 else 0)
+    m.style(**BRIGHT).cyl(.022, .30, 10, (.5, .28, 0), r); m.merge(pulley(.10, .13, q, 4), (.5, .46, 0)); m.style(**TIMBER)
+    for y in (-.32, .55): m.box((1.0, .12, .10), (.45, y, -.38), b=.005 if q == 0 else 0, grain="x"); m.box((.95, .09, .09), (.42, y, -.78), rot("y", -38), b=.005 if q == 0 else 0, grain="x")
+    m.box((.7, 1.1, .05), (.5, .1, -.335), b=.004 if q == 0 else 0, grain="y"); return m
+
+
+def decal():
+    m = Mesh(); m.style(layer="smooth", tint=(1, 1, 1)).add([[-.5, 0, -.5], [.5, 0, -.5], [.5, 0, .5], [-.5, 0, .5]], [[0, -1, 0]] * 4, [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1, 2], [0, 2, 3]]); return m
+
+
 def build(part, D):
+    for i in range(2): part(f"bench_vice{i}", "object", [bench_vice(i + 3, 0), bench_vice(i + 3, 1)], [12, 90], albedo=[.13, .11, .08])
+    for i in range(2): part(f"barrels{i}", "object", [barrels(i + 1, 0), barrels(i + 1, 1)], [12, 80], albedo=[.12, .10, .08])
+    part("crib_panel", "object", [crib_panel(0), crib_panel(1)], [14, 90], albedo=[.12, .10, .08]); part("crib_counter", "object", [crib_panel(0, True), crib_panel(1, True)], [14, 90], albedo=[.12, .10, .08])
+    for i in range(4): part(f"coat{i}", "object", [one_coat(i + 21, 0, i % 2 == 0), one_coat(i + 21, 1, i % 2 == 0)], [12, 50], nobake=True)
+    part("shaft_door", "object", [shaft_door(0), shaft_door(1)], [16, 120], albedo=[.10, .09, .08]); part("notice_board", "object", [notice_board(0), notice_board(1)], [12, 50], nobake=True)
+    part("motor", "object", [motor(0), motor(1)], [14, 60], nobake=True)
+    part("belt_motor", "object", [belt(.215, SHAFT_Z, .10, 2.55, .0, q=0), belt(.215, SHAFT_Z, .10, 2.55, .0, q=1)], [14, 60], nobake=True, run=1)
+    for n in ("barrel", "bucket", "stool", "ladder", "broom", "spade", "table", "jug", "lantern", "hammer", "wrench"):
+        a, b = prop(Mesh(), n, q=0), prop(Mesh(), n, q=1); part(n, "object", [a, b], [9 if n not in ("barrel", "table") else 13, 45], nobake=n not in ("barrel", "table"), albedo=[.12, .10, .08])
+    part("decal", "decal", [decal()], [45], shadow=False, nobake=True)
     d1 = [9, 26, 90]
     A = lambda rgb: dict(albedo=list(rgb))
     wood = (.13, .11, .08); dark = (.07, .06, .055)

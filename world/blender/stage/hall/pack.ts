@@ -50,5 +50,5 @@ doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({
 const out = join(root, 'assets/stage/hall/kit.glb');
 await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(out, doc);
 console.log(`${out} ${(statSync(out).size / 1e6).toFixed(2)} MB`);
-const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: p.dist, shadow: p.shadow, lods: p.lods.map((l: any) => l.tris) }]));
+const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: p.dist, shadow: p.shadow, spin: p.spin, run: p.run, lods: p.lods.map((l: any) => l.tris) }]));
 writeFileSync(join(root, 'assets/stage/hall/parts.json'), JSON.stringify(meta));

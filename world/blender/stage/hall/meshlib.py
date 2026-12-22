@@ -11,7 +11,7 @@ import numpy as np
 
 FT = .3048
 LAYERS = ["limewash", "board", "cast", "floor_worn", "floor_plain", "floor_oil", "floor_crack", "brick_in", "brick_out",
-          "steel_paint", "rust", "planks", "timber", "leather", "cloth", "smooth"]
+          "steel_paint", "rust", "planks", "timber", "leather", "cloth", "smooth", "props0", "props1", "props2"]
 LID = {n: i for i, n in enumerate(LAYERS)}
 
 

@@ -3,7 +3,7 @@
 
 import * as THREE from "three/webgpu";
 
-export interface PartMeta { cls: "masonry" | "floor" | "object" | "glass" | "prop" | "mesh"; dist: number[]; shadow?: boolean }
+export interface PartMeta { cls: "masonry" | "floor" | "object" | "glass" | "decal"; dist: number[]; shadow?: boolean; spin?: number; run?: number }
 interface Lod { mesh: THREE.InstancedMesh; tris: number; lm: THREE.InstancedBufferAttribute; seed: THREE.InstancedBufferAttribute }
 interface Part { meta: PartMeta; lods: Lod[]; n: number; pos: Float32Array; mat: Float32Array[]; lm: Float32Array; seed: Float32Array; r: number }
 
@@ -42,8 +42,9 @@ export class PartField {
       const mesh = new THREE.InstancedMesh(g, material, n);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.name = `${name}.L${l}`; mesh.frustumCulled = false; mesh.count = 0; mesh.visible = false;
-      mesh.castShadow = meta.cls !== "glass" && meta.cls !== "floor" && meta.shadow !== false;
+      mesh.castShadow = meta.cls !== "glass" && meta.cls !== "floor" && meta.cls !== "decal" && meta.shadow !== false;
       mesh.receiveShadow = meta.cls !== "glass";
+      if (meta.cls === "decal") mesh.renderOrder = 5;
       if (meta.cls === "glass") mesh.renderOrder = 10;
       this.group.add(mesh);
       p.lods.push({ mesh, tris: (node.geometry.index?.count ?? 0) / 3, lm, seed });
