@@ -1,7 +1,6 @@
 """Surface detail of the stage cars as two tileable texture arrays (no photographs, no downloads).
-detail (512 px, 12 layers, 0.25 m per tile): R,G = normal, B = roughness offset, A = albedo factor.
-marks (1024 px, 2 layers, 0.8 m per tile): R = finger marks and wiping, G = oil film and drips, B = dust and assembly dirt, A = slow variation;
-second layer: 1913/14 floor grime for stands, rails and trucks.
+detail (512 px, 14 layers, 0.25 m per tile): R,G = normal, B = roughness offset, A = albedo factor.
+marks (1024 px, 1 layer, 0.8 m per tile): R = finger marks and wiping, G = oil film and drips, B = dust and assembly dirt, A = slow variation.
 Run: python3 world/blender/stage/cars/textures.py <numpy+pillow python not needed: writes PNG through Pillow>, then basisu makes KTX2.
 """
 import os
@@ -99,7 +98,15 @@ wv = np.where((wx * wy) > 0, np.abs(wx), np.abs(wy)); L.append(layer(wv * 1.2 + 
 pb = noise(N, 70, 200, slope=.1); L.append(layer(pb * .36 + lump * .2, .26, .05 * pb, .9 + .05 * lump + .02 * pb))
 # 11 worn painted machine steel: chips down to metal in the albedo channel (< 0.5)
 ch = ss(noise(N, 8, 90, slope=.7), 1.55, 1.75); L.append(layer(peel * .1 - ch * .5 + lines(N, 60, 1, .5) * .6, .24, -.10 * ch + .05 * lines(N, 60, 1, .8) + .04 * noise(N, 3, 20), .93 + .04 * noise(N, 2, 16) - .5 * ch))
-assert len(L) == 12
+# 12 radiator fins, 76 to a tile (0.13 in apart), lines along u; from a distance the mip levels give one even dark tone
+f_ = (np.arange(N) / N * 76) % 1; fin = np.tile(np.exp(-((f_ - .5) / .16) ** 2)[:, None], (1, N))
+L.append(layer(fin * 1.4, .5, .12 * (1 - fin), .42 + .5 * fin + .03 * noise(N, 2, 30)))
+# 13 galvanised sheet: zinc crystals of 5 to 15 mm, each with its own tone
+pts = rng.uniform(0, N, (620, 2)); val = rng.normal(0, 1, 620); yy, xx = np.mgrid[0:N, 0:N]; best = np.full((N, N), 1e9); sec = best.copy(); own = np.zeros((N, N), int)
+for i, (px, py) in enumerate(pts):
+    dx, dy = np.abs(xx - px), np.abs(yy - py); d = np.hypot(np.minimum(dx, N - dx), np.minimum(dy, N - dy)); hit = d < best; sec = np.where(hit, best, np.minimum(sec, d)); own = np.where(hit, i, own); best = np.where(hit, d, best)
+cr = np.clip(val[own], -2, 2); L.append(layer(blur(cr, 1.2) * .10 + noise(N, 3, 20) * .2, .16, .05 * cr + .03 * noise(N, 2, 14), np.clip(.80 + .07 * cr + .04 * noise(N, 1, 9), 0, 1)))
+assert len(L) == 14
 
 M = 1024
 
@@ -128,7 +135,7 @@ def marks(prints, wipe, oil, dust):
 
 
 prints_a = print_marks(M, 34)
-K = [marks(1.0, .28, 1.0, .8), marks(.4, .2, 1.0, 1.0)]
+K = [marks(1.0, .28, 1.0, .8)]
 
 
 def ktx(name, layers, mip=True):
@@ -137,9 +144,11 @@ def ktx(name, layers, mip=True):
         p = os.path.join(TMP, f'{name}_{i:02d}.png'); Image.fromarray(a, 'RGBA').save(p); fs += ['-file', p]
     o = os.path.join(OUT, f'{name}.ktx2')
     subprocess.run(['basisu', '-ktx2', '-uastc', '-uastc_level', '1', '-uastc_rdo_l', '2.0', '-linear', '-mipmap', '-mip_linear', '-tex_type', '2darray', '-output_file', o] + fs, check=True, stdout=subprocess.DEVNULL)
+    if name == 'detail': print('LAYER_MEAN (surface.ts):', ', '.join(f'[{a[..., 2].mean() / 255:.3f}, {a[..., 3].mean() / 255:.3f}]' for a in layers))
+    else: print('MARKS_MEAN (surface.ts):', (layers[0].reshape(-1, 4).mean(0) / 255).round(3).tolist())
     print(name, len(layers), 'layers', round(os.path.getsize(o) / 1e6, 2), 'MB')
 
 
 ktx('detail', L); ktx('marks', K)
-Image.fromarray(np.vstack([np.hstack([a[:256, :256, :3] for a in L[:6]]), np.hstack([a[:256, :256, :3] for a in L[6:]]), np.hstack([np.dstack([a[:256, :256, 3]] * 3) for a in L[:6]]), np.hstack([np.dstack([a[:256, :256, 3]] * 3) for a in L[6:]])])).save(os.path.join(TMP, 'sheet.png'))
+Image.fromarray(np.vstack([np.hstack([a[:256, :256, :3] for a in L[:6]]), np.hstack([a[:256, :256, :3] for a in L[6:12]]), np.hstack([np.dstack([a[:256, :256, 3]] * 3) for a in L[:6]]), np.hstack([np.dstack([a[:256, :256, 3]] * 3) for a in L[6:12]])])).save(os.path.join(TMP, 'sheet.png'))
 Image.fromarray(np.hstack([K[0][..., i] for i in range(4)])).resize((2048, 512)).save(os.path.join(TMP, 'marks_sheet.png'))

@@ -36,7 +36,7 @@ export function groupsOf(year: Year, stage: string | null, fitted?: readonly str
 const opNo = (op: string): number => Number(/op(\d+)/.exec(op)?.[1] ?? 0);
 export const ease = (t: number): number => { const q = Math.max(0, Math.min(1, t)); return q * q * (3 - 2 * q); };
 /** Part on its way to the car (1914): group -> offset in the car frame (x left, y up, z ahead) and turns about x and z. */
-export interface Arrival { group: string; x: number; y: number; z: number; rx: number; rz: number; /** Hangs on the hoist. */ hoist?: number }
+export interface Arrival { group: string; x: number; y: number; z: number; rx: number; rz: number }
 export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
   const w = c.work;
   if (!w) return [];
@@ -48,7 +48,7 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
     case 3: add("front_axle", { y: -0.22 * (1 - ease(p / 0.4)), z: 0.3 * (1 - ease(p / 0.3)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.15) / 0.45)), z: -0.4 * (1 - ease((p - 0.1) / 0.35)) }); break;
     case 4: if (p > 0.35) add("front_guards", {}); break;
     case 8: { add("tank_fit", {}); break; } // the tank itself comes in a man's hands (carry.ts), as do dash and radiator
-    case 10: { const h = 1 - ease((p - 0.12) / 0.55); add("motor", { y: 0.02 + 1.05 * h, z: 0.10 * h, rx: -0.10 * Math.min(1, h * 2.2), hoist: p }); break; }
+    case 10: break; // the motor hangs on the hoist (Plant.motors)
     case 19: if (p > 0.08) add("muffler", { y: -0.24 * (1 - ease((p - 0.08) / 0.4)) }); break;
     case 30: if (p > 0.3) add("pans", {}); break;
   }
@@ -60,8 +60,18 @@ export function wheelsArriving(c: CarPose): number[] | null {
   const p = c.work.progress;
   return [0.02, 0.05, 0.42, 0.46].map((t0) => (p < t0 ? Infinity : 0.55 * (1 - ease((p - t0) / 0.18))));
 }
-/** Rear wheels turned by the starting drive: operation 44, from the moment the rear axle is over the grooved wheels. */
-export const spinning = (c: CarPose, rearS: number, driveS: number): boolean => !!c.work && opNo(c.work.op) === 44 && rearS > driveS - 0.2;
+/** Rear wheels turned by the starting drive: operation 44, while the rear tyres rest on the grooved wheels (their weighted lever follows for a hand's breadth or two). */
+export const spinning = (c: CarPose, rearS: number, driveS: number): boolean => !!c.work && opNo(c.work.op) === 44 && Math.abs(rearS - driveS) < 0.36;
+/** On the high rails the axles slide and the wheels hang in the air; they roll on the floor and on the roller frames past the chain. */
+export const rolls = (c: CarPose, s: number, chainEnd: number): boolean => c.y < 0.03 || s > chainEnd + 0.3;
+
+const SEAT = new THREE.Matrix4();
+/** Place of a car. On the rails the front beam and the rear tube are the seats: 6.1 and 3.4 cm under the hub line, which is 3 cm above the rail. */
+export function carMatrix(c: CarPose, out: THREE.Matrix4): THREE.Matrix4 {
+  out.makeRotationY(c.heading).setPosition(c.x, c.y, c.z);
+  if (c.y > 0.02) { const k = Math.min(1, c.y / 0.27); out.multiply(SEAT.makeRotationX(-0.0106 * k).setPosition(0, 0.0175 * k, 0)); }
+  return out;
+}
 
 const T = new THREE.Matrix4(), R = new THREE.Matrix4();
 /** Wheel i (front left, front right, rear left, rear right) turned by `roll` rad, pushed out by d. */

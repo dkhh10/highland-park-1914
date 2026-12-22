@@ -1,13 +1,13 @@
 // StageModule "cars": Model T chassis in every stage, stands, trucks, lines, chains, hoists, parts and piles.
 import * as THREE from "three/webgpu";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
-import { HALL, B as LINES, ZONES } from "../core/plan";
+import { HALL, B as LINES } from "../core/plan";
 import type { StageContext, StageFrame, StageModule, WalkBlocker, Year } from "../contract";
 import { Batch, CarPool, readParts, type Part, type View } from "./batch";
-import { AXLE_Z, GROUPS, Shares, HUB_Y, arrivals, groupsOf, spinning, wheelMatrix, wheelsArriving } from "./car";
+import { AXLE_Z, GROUPS, Shares, HUB_Y, arrivals, carMatrix, groupsOf, rolls, spinning, wheelMatrix, wheelsArriving } from "./car";
 import { CAP } from "./caps";
 import { Carry } from "./carry";
-import { Loads, Plant, componentOf } from "./plant";
+import { Loads, Plant, STARTER_S } from "./plant";
 import { surfaces, type SurfaceSet } from "./surface";
 
 const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -31,12 +31,8 @@ export function createModule(): StageModule {
     const dt = f.paused ? 0 : f.dt * f.speed;
     for (const c of f.cars) {
       const seed = hash(c.id), has = groupsOf(f.year, c.stage, c.fitted), dirt = 0.75 + 0.6 * hash(c.id + 0.5);
-      const r = ((roll.get(c.id) ?? seed * 6.28) + c.rolled / HUB_Y) % (Math.PI * 2000); roll.set(c.id, r);
-      M.makeRotationY(c.heading).setPosition(c.x, c.y, c.z);
-      if (f.year === "1914" && c.y > 0.02) {
-        // on the rails the front beam and the rear tube are the seats: 6.1 and 3.4 cm under the hub line, which is 3 cm above the rail
-        const k = Math.min(1, c.y / 0.27); A.makeRotationX(-0.0106 * k).setPosition(0, 0.0175 * k, 0); M.multiply(A);
-      }
+      const r = ((roll.get(c.id) ?? seed * 6.28) + (f.year === "1913" || rolls(c, LINES.southZ - c.z, LINES.chainEndM) ? c.rolled / HUB_Y : 0)) % (Math.PI * 2000); roll.set(c.id, r);
+      if (f.year === "1914") carMatrix(c, M); else M.makeRotationY(c.heading).setPosition(c.x, c.y, c.z);
       if (c.stage === "started") { const t = f.t / 1000; A.makeTranslation(0.0004 * Math.sin(t * 71 + seed * 9), 0.0005 * Math.sin(t * 83), 0); if (!f.paused) M.multiply(A); }
       for (const g of GROUPS) if (has.has(g)) { const m = carry.toCar(f, c, g, M); if (m) put(g, c.id, m, seed, dirt); }
       carry.seen(c.id, has);
@@ -44,7 +40,7 @@ export function createModule(): StageModule {
       const wa = has.has("wheels") ? null : wheelsArriving(c);
       if (has.has("wheels") || wa) for (let i = 0; i < 4; i++) {
         const d = wa ? wa[i] : 0; if (!Number.isFinite(d)) continue;
-        let s = spin.get(c.id) ?? 0; if (i === 2 && spinning(c, LINES.southZ - c.z - AXLE_Z, ZONES[44].mid - AXLE_Z)) spin.set(c.id, (s += dt * 9));
+        let s = spin.get(c.id) ?? 0; if (i === 2 && spinning(c, LINES.southZ - c.z - AXLE_Z, STARTER_S)) spin.set(c.id, (s += Math.min(0.5, dt) * 9));
         put(i < 2 ? "wheel_f" : "wheel_r", c.id * 4 + i, wheelMatrix(i, r * (1 + 0.003 * i) + i * 1.7 + seed * 5 + (i > 1 ? s : 0), d, B).premultiply(M), hash(c.id * 4 + i + 0.25), dirt);
       }
       const h = Math.abs(Math.sin(c.heading)) > 0.7 ? [1.75, 0.8] : [0.8, 1.75];
@@ -52,11 +48,12 @@ export function createModule(): StageModule {
     }
   }
 
-  return {
+  const module: StageModule & { dev: unknown } = {
     id: "cars",
     async init(c) {
       ctx = c;
       view.bias = { high: 2, medium: 1.4, low: 0.8 }[c.tier]; view.shadowFar = { high: 60, medium: 40, low: 0 }[c.tier]; // bigger = finer meshes
+      const q = /carbias([\d.]+)/.exec(typeof location === "undefined" ? "" : location.search); if (q) view.bias = Number(q[1]); // ?set=carbias1.4, for comparing
       const ktx = new KTX2Loader().setTranscoderPath(ctx.assetUrl("basis/")).detectSupport(ctx.renderer as never);
       const tex = async (n: string) => { const t = await ktx.loadAsync(ctx.assetUrl(`stage/cars/${n}.ktx2`)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return t as unknown as THREE.Texture; };
       const [detail, marks, car, gear] = await Promise.all([tex("detail"), tex("marks"), ctx.loadGlb("stage/cars/car.glb"), ctx.loadGlb("stage/cars/plant.glb")]);
@@ -94,7 +91,9 @@ export function createModule(): StageModule {
       cut = false;
     },
     blockers: () => blockers,
+    dev: { view, batches, root, get pool() { return pool; }, get mats() { return mats; }, get plant() { return plant; } }, // for dev/cost.ts
     dispose() { pool?.draw.dispose(); mats?.dispose(); root.removeFromParent(); },
   };
+  return module;
 }
 export type { Part };
