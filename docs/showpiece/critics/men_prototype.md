@@ -7,9 +7,9 @@ Bare test scene, not the hall. Two critics who built nothing (Opus, Sonnet; both
 | Critic | Result | New men | Old men |
 |---|---|---|---|
 | 1, game and film characters | new in 6 of 6 pairs, 93 to 98 % | about 3 of 5 | about 1.5 of 5 |
-| 2, costume and casting | same version throughout by description, 90 to 99 % | about 2 to 3 of 5 | about 1.5 of 5 |
+| 2, costume and casting | new in 6 of 6 pairs after correcting two letters, 90 to 99 % | about 2 to 3 of 5 | about 1.5 of 5 |
 
-- Critic 2 gave letters for p1 and p5 that point to the old men while describing the new ones. Recheck asked.
+- Critic 2 first gave the wrong letters for p1 and p5 (old men named, new men described). Asked neutrally to reopen the four files, the critic corrected both: new men in 6 of 6 pairs, scores unchanged.
 - p5 repeats p1, so there are five independent pairs. The two casts are easy to tell apart, so the pairs are not independent votes.
 - The old bending and pushing clips do not fit the props of the test scene; this favours the new men.
 - Believed (critic 1)? At 1.5 m no; at 6 m for a glance; in a crowd at 20 m "probably", without having seen one.
