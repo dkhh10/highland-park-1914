@@ -7,6 +7,7 @@ import type { StageFrame, Year } from "../contract";
 import { hash01 } from "../../src/instances";
 import { LINES, ROOM } from "./acoustics";
 import { density, phrase, type Phrase } from "./phrases";
+import { SEEN, SEEN_MEN, strokes, type Hands } from "./strokes";
 import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
@@ -18,17 +19,23 @@ const BED_PACE = 1.5;
 /** Chain pitch 4 in: the cars builder's estimate (docs/showpiece/facts_cars.md), so eye and ear agree. */
 export const CHAIN_PITCH = 4 * 0.0254;
 
-export interface Sound { /** Seconds after the start of the frame. */ delay: number; shot: ShotId; /** dB at 1 m. */ level: number; x: number; y: number; z: number; /** Belongs to the bed, never a voice of its own. */ soft: boolean }
+export interface Sound { /** Seconds after the start of the frame. */ delay: number; shot: ShotId; /** dB at 1 m. */ level: number; x: number; y: number; z: number; /** Belongs to the bed, never a voice of its own. */ soft: boolean; /** Whose hand or tool it is, 0..1: keeps one man's blows alike. */ who?: number }
 export type SteadyKind = "truck" | "engine" | "murmur" | "water";
 export interface Steady { kind: SteadyKind; key: string; x: number; y: number; z: number; level: number; rate: number; outside: boolean; /** Motors: running idle, under load, or being started now. */ mode?: "idle" | "drive" | "start"; /** Started with the hand crank; otherwise spun by the friction drive in the floor. */ crank?: boolean; seed: number }
 export interface ScoreOut {
   sounds: Sound[]; steady: Steady[];
   /** Chains that run now, 0..1 of the three. */
   chains: number;
+  /** Clock above REAL_SPEED: nothing keeps a place of its own. */
+  bed: boolean;
+  /** How far the clock is above that, 0 at REAL_SPEED to 1 at 1000x. */
+  rush: number;
+  /** How far the tenth-nearest man at work is (m), slowly following. */
+  reach: number;
 }
 export interface Ear { x: number; y: number; z: number }
 
-interface Man { op: string | null; progress: number; phrase: Phrase | null; next: number; cue: number; stride: number; left: boolean; carrying: string | null; car: number; fresh: boolean }
+interface Man extends Hands { who: number; op: string | null; progress: number; cue: number; stride: number; left: boolean; carrying: string | null; car: number; fresh: boolean }
 interface Motor { since: number; seed: number }
 
 const PART: Record<string, [ShotId, number, number]> = {
@@ -38,7 +45,10 @@ const PART: Record<string, [ShotId, number, number]> = {
   "gasoline tank": ["sheet", 0, 1], muffler: ["sheet", -3, 1], small_parts: ["bin", 0, 1], fluids: ["bin", -4, 1],
 };
 const partSound = (part: string | null): [ShotId, number, number] => PART[part ?? ""] ?? (/axle/.test(part ?? "") ? PART.rear_axle : /motor|engine/.test(part ?? "") ? PART.motor : /wheel/.test(part ?? "") ? PART.wheel : ["medium", 0, 1]);
-const LINE_PHASE = [0, 1 / 3, 2 / 3];
+/** The three lines share one drive but were not hung to the same link: a third apart, not exactly (estimate). */
+const LINE_PHASE = [0, 0.31, 0.65];
+/** How a voice is told apart: each line has its own ring. */
+const LINE_WHO = [0.1, 0.45, 0.8];
 
 export class Score {
   private men = new Map<string, Man>();
@@ -49,8 +59,10 @@ export class Score {
   private dropped: { x: number; z: number; t: number }[] = [];
   private seed: number;
   private last = -1;
-  private nextCall = 5;
   private wall = 0;
+  private reach = 0;
+  /** Within this distance (m) a man strikes with the clip on screen. */
+  private seen = SEEN;
   private ear: Ear | null = null;
   private ownStride = 0;
   private dockZ = Infinity;
@@ -72,24 +84,24 @@ export class Score {
   }
 
   frame(f: StageFrame, ear: Ear): ScoreOut {
-    const out: ScoreOut = { sounds: [], steady: [], chains: 0 };
+    const out: ScoreOut = { sounds: [], steady: [], chains: 0, bed: f.speed > REAL_SPEED, rush: Math.max(0, Math.min(1, Math.log(f.speed / REAL_SPEED) / Math.log(1000 / REAL_SPEED))), reach: this.reach };
     const jump = this.last >= 0 && (f.t < this.last - 1 || f.t - this.last > 3000 * Math.max(1, f.speed));
     if (jump) this.reset();
     const first = this.last < 0, dt = Math.min(0.25, Math.max(0, f.dt)), dtSim = first ? 0 : (f.t - this.last) / 1000;
     this.last = f.t;
     this.wall += dt;
     const bed = f.speed > REAL_SPEED;
-    const say = (shot: ShotId, x: number, y: number, z: number, gain = 0, delay = 0, soft = bed) => {
+    const say = (shot: ShotId, x: number, y: number, z: number, gain = 0, delay = 0, soft = bed, who?: number) => {
       const s = SHOTS[shot];
-      out.sounds.push({ delay, shot, level: s.level + gain + (this.rnd() - 0.5) * s.spread, x, y, z, soft });
+      out.sounds.push({ delay, shot, level: s.level + gain + (this.rnd() - 0.5) * s.spread, x, y, z, soft, who });
     };
     if (!f.paused && dtSim > 0) {
-      this.work(f, first, dt, dtSim, bed, say);
+      this.work(f, ear, first, dt, dtSim, bed, say);
       this.floor(f, dt, dtSim, bed, say, ear);
       this.lines(f, bed, dt, say, ear);
       this.deliveries(f, say);
-      this.calls(f, say, ear);
-    } else if (first) this.work(f, true, 0, 0, bed, say);
+    } else if (first) this.work(f, ear, true, 0, 0, bed, say);
+    out.reach = this.near(f, ear, dt);
     this.ownSteps(ear, dt, f, out);
     this.steady(f, out, dtSim, bed, ear);
     out.chains = f.chains.length ? f.chains.filter((c) => c.running).length / f.chains.length : 0;
@@ -98,11 +110,11 @@ export class Score {
 
   // ------------------------------------------------------------------ hands
 
-  private work(f: StageFrame, first: boolean, dt: number, dtSim: number, bed: boolean, say: Say): void {
+  private work(f: StageFrame, ear: Ear, first: boolean, dt: number, dtSim: number, bed: boolean, say: Say): void {
     let started: { id: string; m: Man; op: string; car: number }[] | null = null;
     for (const p of f.men) {
       let m = this.men.get(p.id);
-      if (!m) this.men.set(p.id, (m = { op: null, progress: 0, phrase: null, next: 0, cue: 0, stride: this.rnd(), left: false, carrying: p.carrying, car: -1, fresh: true }));
+      if (!m) this.men.set(p.id, (m = { who: this.rnd(), op: null, progress: 0, phrase: null, next: 0, clip: null, phase: 0, cue: 0, stride: this.rnd(), left: false, carrying: p.carrying, car: -1, fresh: true }));
       const works = p.op !== null && p.progress >= 0;
       if (works && (m.op !== p.op || p.progress < m.progress - 0.2)) {
         m.op = p.op; m.phrase = null;
@@ -145,16 +157,12 @@ export class Score {
       }
       const x = p.target ? p.target[0] : p.x, y = p.target ? p.target[1] : 0.9, z = p.target ? p.target[2] : p.z;
       if (bed) {
-        if (p.action !== "work") continue;
-        if (this.rnd() < density(q) * 2 * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt);
-        while (m.next < q.hits.length && q.hits[m.next].at <= p1) m.next++;
+        if (p.action === "work" && this.rnd() < density(q) * (f.speed > 100 ? 4 : f.speed > 20 ? 3 : 2) * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt, true, m.who);
+        strokes(p, this.year, f.t, f.speed, m, p0, p1, false); // moves on, so that a slower clock finds its place
         continue;
       }
-      while (m.next < q.hits.length && q.hits[m.next].at <= p1) {
-        const h = q.hits[m.next++];
-        // on the way between two places his hands are empty
-        if (p.action === "work" || p.action === "wait") say(h.shot, x, y, z, h.gain, p1 > p0 ? (dt * Math.max(0, h.at - p0)) / (p1 - p0) : 0);
-      }
+      const seen = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2 <= this.seen * this.seen;
+      for (const { hit, when } of strokes(p, this.year, f.t, f.speed, m, p0, p1, seen)) say(hit.shot, x, y, z, hit.gain, dt * when, bed, m.who);
     }
   }
   private carAt(f: StageFrame, x: number, z: number): number {
@@ -164,6 +172,15 @@ export class Score {
       if (q < d) [d, best] = [q, c.id];
     }
     return best;
+  }
+
+  private near(f: StageFrame, ear: Ear, dt: number): number {
+    const d: number[] = [];
+    for (const p of f.men) if (p.action === "work" && p.progress >= 0 && this.men.get(p.id)?.phrase?.hits.length) d.push(Math.hypot(p.x - ear.x, p.z - ear.z));
+    d.sort((a, b) => a - b);
+    this.seen = Math.min(SEEN, d[SEEN_MEN - 1] ?? SEEN) + 1e-6;
+    const want = Math.max(5, Math.min(18, d[Math.min(9, d.length - 1)] ?? 10));
+    return (this.reach = this.reach ? this.reach + (want - this.reach) * (1 - Math.exp(-dt / 1.5)) : want);
   }
 
   // ------------------------------------------------------------------ feet and wheels
@@ -183,13 +200,13 @@ export class Score {
       }
       m.carrying = p.carrying;
       if (p.speed < 0.25 || p.y > 0.2) continue;
-      m.stride += (Math.min(p.speed, 2.6) * dtSim * pace) / (p.action === "push_truck" ? 0.6 : 0.72);
+      m.stride += (Math.min(p.speed, 2.6) * dtSim * pace) / (p.action === "push_truck" ? 0.7 : 0.715);
       if (m.stride < 1) continue;
       m.stride %= 1;
       const far = Math.abs(p.x - ear.x) + Math.abs(p.z - ear.z) > 16;
       if (far && this.rnd() > 0.16) continue; // out there one step stands for six
       m.left = !m.left;
-      say("step", p.x, 0.05, p.z, (far ? 8 : 0) + (p.action === "push_truck" ? 2 : p.carrying ? 1.5 : 0) + (m.left ? 0.6 : 0), this.rnd() * dt);
+      say("step", p.x, 0.05, p.z, (far ? 8 : 0) + (p.action === "push_truck" ? 2 : p.carrying ? 1.5 : 0) + (m.left ? 0.6 : 0), this.rnd() * dt, bed, m.who);
     }
     if (this.dropped.length > 20) this.dropped.splice(0, 10);
     const seen = new Set<string>();
@@ -242,12 +259,17 @@ export class Score {
       const x = LINES.x[line], y = LINES.top[line] - 0.15, late = bed ? this.rnd() * dt : 0;
       // a link seats on the idler and on the driving sprocket, then its roller drops
       for (const [z, g] of [[LINES.idlerZ, 0], [LINES.driveZ, 3]] as const) {
-        say("link", x, y, z, g, late);
-        say("linkdrop", x, y, z, g, late + 0.34 + 0.03 * line);
+        say("link", x, y, z, g, late, bed, LINE_WHO[line]);
+        say("linkdrop", x, y, z, g, late + 0.17, bed, LINE_WHO[line]);
       }
-      // the same link step runs through the whole trough: heard from its nearest point
-      const z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, ear.z));
-      if (Math.abs(z - LINES.idlerZ) > 4 && Math.abs(z - LINES.driveZ) > 4) say("linkdrop", x, y, z, -1, late + 0.02);
+      // A chain does not run evenly over a sprocket: once per link it is slowed and let go again. That
+      // jerk goes through the whole line at once, and rails, frames and axles on it answer together. So it
+      // is heard beside the visitor wherever he stands, and fades like a line, not like a point.
+      const z = Math.max(LINES.driveZ + 3, Math.min(LINES.idlerZ - 3, ear.z)), r = Math.max(1, Math.hypot(x - ear.x, y - ear.y, z - ear.z)), carry = 10 * Math.log10(r);
+      say("link", x, y, z, carry - 6, late, bed, LINE_WHO[line]);
+      say("linkdrop", x, y, z, carry - 2, late + 0.17, bed, LINE_WHO[line]);
+      // cars further up and down the line knock after it, each when the jerk has taken up its play
+      for (const d of [-7.6, 7.6]) if (z + d < LINES.idlerZ && z + d > LINES.driveZ) say("linkdrop", x, y + 0.2, z + d, carry - 9, late + 0.2 + 0.05 * this.rnd(), bed, LINE_WHO[line]);
     }
     if (this.year !== "1914" || bed || !f.chains.some((c) => c.running)) return;
     // axles creak on the rails as the chain takes the cars along
@@ -257,7 +279,7 @@ export class Score {
     }
   }
 
-  // ------------------------------------------------------------------ parts set down, voices
+  // ------------------------------------------------------------------ parts set down
 
   private deliveries(f: StageFrame, say: Say): void {
     if (this.dockZ === Infinity) for (const p of f.piles) if (p.id.startsWith("dock.")) { this.dockZ = p.z; break; }
@@ -266,17 +288,6 @@ export class Score {
       const [shot, gain, n] = partSound(e.part);
       for (let i = 0; i < n; i++) say(shot, e.x, 0.1, e.z, gain - i, i * (0.42 + 0.25 * this.rnd()));
       if (shot === "axle" || shot === "frame") say("medium", e.x, 0.1, e.z, -5, 0.13 + 0.1 * this.rnd());
-    }
-  }
-  private calls(f: StageFrame, say: Say, ear: Ear): void {
-    if (this.wall < this.nextCall || !f.men.length) return;
-    this.nextCall = this.wall + (this.year === "1913" ? 5 + 9 * this.rnd() : 18 + 24 * this.rnd());
-    for (let k = 0; k < 12; k++) {
-      const p = f.men[Math.floor(this.rnd() * f.men.length)], d = Math.hypot(p.x - ear.x, p.z - ear.z);
-      // calls stay far enough away for the hall to blur them
-      if (d < 11 || d > 60 || (this.year === "1913" && p.action === "work")) continue;
-      say("call", p.x, 1.6, p.z, 0);
-      return;
     }
   }
 
@@ -322,4 +333,4 @@ export class Score {
     for (const id of this.carSpeed.keys()) if (!here.has(id)) this.carSpeed.delete(id);
   }
 }
-type Say = (shot: ShotId, x: number, y: number, z: number, gain?: number, delay?: number, soft?: boolean) => void;
+type Say = (shot: ShotId, x: number, y: number, z: number, gain?: number, delay?: number, soft?: boolean, who?: number) => void;

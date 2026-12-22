@@ -17,7 +17,7 @@ import type { Pose } from "../world/stage/audio/engine";
 import { Score } from "../world/stage/audio/score";
 import type { Year } from "../world/stage/contract";
 import { Director, STAGE_EVENTS } from "../world/stage/core/director";
-import { RATE, centroid, dB, envelope, loudness, onsets, peak, rms, spectra, writeWav, type Sig } from "./stage_audio_dsp";
+import { RATE, audible, biquad, centroid, dB, envelope, loudness, onsets, peak, rms, spectra, writeWav, type Sig } from "./stage_audio_dsp";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), ".."), argOf = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = resolve(REPO, argOf("out", "build/audio")), only = argOf("only", "").split(",").filter(Boolean), FPS = 30;
@@ -33,7 +33,6 @@ const still = (z: number, x = S.x): Leg[] => [[0, x, z, 0]];
 const SCENES: Scene[] = [
   { name: "walk1913", seconds: 60, path: WALK, clock: [{ at: 0, year: "1913" }] },
   { name: "walk1914", seconds: 60, path: WALK, clock: [{ at: 0, year: "1914" }] },
-  { name: "end1914", seconds: 60, path: still(-152), clock: [{ at: 0, year: "1914" }] },
   { name: "drive1914", seconds: 30, path: still(-166), clock: [{ at: 0, year: "1914" }] },
   { name: "change", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 8, year: "1914" }, { at: 16, year: "1913" }] },
   { name: "clock1913", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
@@ -43,6 +42,9 @@ SCENES.push(
   { name: "start1914", seconds: 40, from: 68, path: [[0, S.x, -156, -20]], clock: [{ at: 0, year: "1914" }] },
   { name: "start1913", seconds: 40, from: 5, path: [[0, S.x, -100, -20]], clock: [{ at: 0, year: "1913" }] },
 );
+/** Three places where a visitor stands: entrance, middle of the line, near its end. Without own steps. */
+const PLACES: [string, number][] = [["entrance", S.z], ["middle", -118], ["end", -150]];
+for (const year of ["1913", "1914"] as const) for (const [n, z] of PLACES) SCENES.push({ name: `${n}${year}`, seconds: 30, path: still(z), clock: [{ at: 0, year }] });
 SCENES.push({ name: "cost", seconds: 20, path: still(S.z), clock: [{ at: 0, year: "1913" }], first: true });
 /** One blow every 2.5 s from known places, nothing else: is it heard from there? Metres to the right and ahead. */
 const PROBE: [string, number, number][] = [["left 3 m", -3, 0], ["right 3 m", 3, 0], ["ahead 3 m", 0, 3], ["left 10 m", -10, 0], ["right 10 m", 10, 0], ["ahead 10 m", 0, 10], ["left 30 m", -8, 29], ["right 30 m", 8, 29], ["ahead 60 m", 0, 60]];
@@ -75,7 +77,7 @@ function plant(year: Year, from: number) {
 function steps(s: Scene): Step[] {
   if (s.name === "probe") return Array.from({ length: s.seconds * FPS }, (_, i) => {
     const t = i / FPS, p = pose(s.path, t), k = PROBE[i / FPS / 2.5];
-    return { t, pose: p, out: { sounds: k ? [{ delay: 0, shot: "hammer" as const, level: 95, x: p.x + k[1], y: 1, z: p.z - k[2], soft: false }] : [], steady: [], chains: 0 } };
+    return { t, pose: p, out: { sounds: k ? [{ delay: 0, shot: "hammer" as const, level: 95, x: p.x + k[1], y: 1, z: p.z - k[2], soft: false }] : [], steady: [], chains: 0, bed: false, rush: 0, reach: 8 } };
   });
   const out: Step[] = [], plants = new Map<Year, ReturnType<typeof plant>>();
   let year: Year = s.clock[0].year!, speed = 1, paused = false, score = new Score(year), k = 1;
@@ -98,6 +100,14 @@ function steps(s: Scene): Step[] {
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10, fromB64 = (s: string): Sig => { const b = Buffer.from(s, "base64"); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+/** How firmly the level rises again after `period` seconds: correlation of its rises, blurred by 40 ms, 1 to 5 kHz. */
+function pulse(x: Sig, period: number): number {
+  const e = envelope(biquad(biquad(x, "hp", 1000), "lp", 5000), 20), d = e.map((v, i) => Math.max(0, v - (e[i - 1] ?? v))), b = d.map((v, i) => v + ((d[i - 1] ?? 0) + (d[i + 1] ?? 0)) / 2), m = b.reduce((p, c) => p + c, 0) / b.length, q = b.map((v) => v - m), lag = Math.round(period / 0.02);
+  let a = 0, z = 0;
+  for (let i = 0; i < q.length; i++) { z += q[i] * q[i]; if (i >= lag) a += q[i] * q[i - lag]; }
+  return Math.round((100 * a * q.length) / (z * (q.length - lag))) / 100;
+}
+const LINK = 0.1016 / 0.03048; // s per chain link and line at the simulated speed, only to look for it
 /** Strongest repetition between 1 and 6 s in the onset strength, 0..1, and its period. */
 function rhythm(x: Sig): { period: number; strength: number } {
   const e = envelope(x, 20), d = e.map((v, i) => Math.max(0, v - (e[i - 1] ?? v))), m = d.reduce((a, b) => a + b, 0) / d.length, q = d.map((v) => v - m), e0 = q.reduce((a, b) => a + b * b, 0);
@@ -115,7 +125,7 @@ function measure(l: Sig, r: Sig, from = 0, to = l.length / RATE) {
   return {
     lufs: r1(lu.integrated), peak: r1(dB(Math.max(peak(L), peak(R)))), level10: r1(pct(0.1)), level50: r1(pct(0.5)), level95: r1(pct(0.95)),
     crest: r1(dB(peak(mono)) - dB(rms(mono))), onsetsPerSecond: r1(on.length / sec), centroidHz: Math.round(centroid(mono)), balance: r1(10 * Math.log10(rr / ll)), correlation: Math.round((100 * lr) / Math.sqrt(ll * rr)) / 100,
-    rhythm: rhythm(mono), biggestStep: Math.round(1000 * Math.max(jump(L), jump(R))) / 1000,
+    audible: audible([L, R]), link: pulse(mono, LINK), third: pulse(mono, LINK / 3), rhythm: rhythm(mono), biggestStep: Math.round(1000 * Math.max(jump(L), jump(R))) / 1000,
     perSecond: Array.from({ length: Math.floor(sec) }, (_, i) => r1(dB(rms(mono, i * RATE, (i + 1) * RATE)))),
   };
 }

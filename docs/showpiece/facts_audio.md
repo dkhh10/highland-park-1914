@@ -14,6 +14,7 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 | 1914: brackets fixed in a press at operation 1; no hand riveting on the chassis lines, so no rivet gun is heard | S001 pp.142-150 |
 | 1914: a man fills the radiator, lever man and driver start the motor on the friction drive and attach an exhaust hose (op 44); no hand crank is heard; the car leaves on its own power | S001 p.150 |
 | Crank braces for the nuts, a special nut brace on each line | S001 pp.134-135 |
+| Link chain on sprockets: "All the Ford chain-driven lines use the chain and sprockets of the Link Belt Engineering Company" | S001 p.189 (leaf 212), caption |
 | Three chains, their speed, length, drive and idler positions | S106 p.672, S001 pp.139-150, simulation |
 | The shop next door: "the steady hum of the lathe, the incessant tapping of the hammers, the dull thud of the presses" | S001 p.416, written about the Ford shops in general, not about this wall |
 | 1913: parts are brought by hand trucks to stands where the car is built; gangs walk from car to car | S001 pp.135-136 |
@@ -23,45 +24,103 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 
 | Heard | Reasoning |
 |---|---|
-| Loudness of every sound at 1 m (`sounds.ts`): hammer 98, heavy part 98, tap 86, wrench 81, step 69, idling motor 79, driving 86, truck 76, chain link on the sprocket 91, chain drive 84, murmur of three men 62 dB | everyday orders of magnitude; no measurement of the period. Trucks and talk were lowered and the chain raised after the first render, in which rumble (1913) and murmur (1914) covered the work: a choice for legibility, not a finding |
+| Loudness of every sound at 1 m (`sounds.ts`): hammer 98, heavy part 98, tap 86, wrench 81, step 65, idling motor 79, driving 86, truck 63, chain link on the sprocket 91, chain drive 84, murmur of three men 60 dB | everyday orders of magnitude; no measurement of the period. Trucks and talk were lowered and the chain raised after the first render, in which rumble (1913) and murmur (1914) covered the work: a choice for legibility, not a finding |
 | Which noise a hand movement makes: 1 to 3 pulls to tighten, 2 to 3 taps on a split pin, a click per turn of the brace, 1 to 3 hammer blows to line up a hole | mechanics of the movement; S001 gives the work, not the blows |
-| Chain links: pitch 4 in, so a link seats every 3.3 s per line at the simulated speed; the three lines a third of a pitch apart | pitch from the cars builder (`facts_cars.md`); offset free |
-| Links are heard at idler, drive and along the trough beside the visitor | the same link step runs through the whole chain |
+| Chain links: pitch 4 in, so a link seats every 3.3 s per line at the simulated speed; the lines 0, 0.31 and 0.65 of a pitch apart, each with its own ring | pitch from the cars builder (`facts_cars.md`); offset free |
+| The link step is heard beside the visitor everywhere along the line, fading 3 dB and not 6 per doubling of distance, and cars up and down the line knock after it | a chain on a sprocket moves unevenly once per link (polygon effect), so the whole line is jerked at the same moment, and rails, frames and axles radiate together as a line. The effect is mechanics; how loud it was is not known |
 | Hum of the chain drive (motor and gears, three slightly different) | S106 shows one drive for three lines; its noise is synthesised |
 | Slack taken up when the year changes to 1914, three clanks | dramaturgy, not an event of the simulation |
 | 1914: motors run from op 44 until the car has left; 11 dB quieter from 11 to 14 s after the start | the exhaust hose (S001 p.150) only makes sense on a running motor; the two numbers are estimates |
 | 1913: the finished car's motor is cranked by hand where it stands, runs during that operation and is stopped; the car is then pushed out | the simulation has starting in operation 5; S001 does not describe completion in 1913 |
 | Trucks: iron wheels, knocks every 0.7 to 2.9 m, about a third squeak once a turn | wheel 13.4 in from the cars builder |
-| Talk: murmur where two or more men stand waiting, 6 dB quieter in 1914; calls every 5 to 14 s (1913), 18 to 42 s (1914), never nearer than 11 m, no words | fewer men stand waiting in 1914 because the simulation says so; how much was said is not known to us |
+| Talk: murmur where two or more men stand waiting, 6 dB quieter in 1914; no calls | how much was said is not known to us. The recordings are smeared until no syllable is left (170 ms pieces without phase, three layers, one backwards); the calls of the first version were taken out, because a word in them could not be ruled out |
 | Street outside: a wagon, muffled by the glass wall by 17 dB, louder through door D | order of magnitude for single glazing with open vents |
 | Room: absorption of surfaces, men (0.6 m2 at 1 kHz) and stock; reverberation 1.8 s with 600 men, 2.2 s with 210 (1 kHz). One impulse response for 400 men serves both years | Eyring; textbook coefficients. The difference between the years is small beside the other changes |
 | Fall-off with distance in a flat room | Kuttruff's law, quoted from memory, not checked in the book |
+| Cars, men and stock take 0.2 dB per metre out of every path beyond 4 m | a full shop is quieter at a distance than an empty hall; the number is an estimate |
+| Ring and click between 5.5 and 14.5 kHz on metal blows | the recordings end near 9 kHz; free modes struck by the impacts found in the recording itself |
+| The ten nearest men at work keep their level; what is further steps back by up to 18 dB; the hall is mixed at 60 % of its computed level; feet, wheels and talk lose their low end with distance | a choice of the mix, not physics: two ears in a hall single one man out, a recording needs help |
 | Highs lost behind men and cars, 14 m reference distance | estimate |
-| 35 % of the scattered sound is heard at the source, the rest from the hall | floor and slab are close, their echoes come within some 20 ms and fuse with the blow |
+| 50 % of the scattered sound is heard at the source, the rest from the hall | floor and slab are close, their echoes come within some 20 ms and fuse with the blow |
 | Real loudness range compressed to 86 %; the ear settles within seconds and takes back two fifths of the difference to 82 dB, at most 9 dB | so that steps and hammers fit on ordinary speakers; the same law for both years |
 
 ## 3. Clock
 
-Up to 4x every blow falls at its simulated moment. Above that, blows are drawn from the same work at about
-twice the real rate and played softly without places of their own: a denser hall, not a faster one. Pause fades out
-and puts the audio context to sleep; so does a hidden tab. `prefers-reduced-motion` plays no clanks at the
-change of year and limits peaks further.
+Up to 4x every blow falls at its simulated moment. Above that, blows are drawn from the same work at two to four
+times the real rate, at most 260 a second, and played softly without places of their own: a denser hall, not a
+faster one. That bed takes its loudness from the same plant at real pace and is meant to rise from 1 dB (5x)
+to 5 dB (1000x) above it; no single blow in it may stand out. Pause fades out and puts the audio context to sleep; so does a
+hidden tab. `prefers-reduced-motion` plays no clanks at the change of year and limits peaks further.
 
 ## 4. Known gaps
 
-- Hands on screen and blows in the ear are not locked together: the men's motion clips have no mark for
-  the moment of the blow. Place and operation agree, the single stroke may not.
+- Hands on screen and blows in the ear: section 7 says what agrees and what does not yet.
 - The hammer of a Ford assembler of 1914, a Ford chain block and the chain drive itself are stood in for by
   other tools of the same kind.
 
 ## 5. Measured (tools/stage_audio_render.ts, 22 Dec 2026)
 
-Nobody has listened to it yet. Same 60 s walk in both years, rendered offline:
+Nobody has listened to it yet. The same 60 s walk in both years, rendered offline, first version and round 2:
 
-| | 1913 | 1914 |
-|---|---|---|
-| Loudness, peak | -24.8 LUFS, -4.6 dBFS | -28.4 LUFS, -11.3 dBFS |
-| Median level of 100 ms pieces | -31 dB | -37 dB |
-| Blows placed | 14 369 | 2 453 |
-| 40-125 Hz against 1-4 kHz | about even | 7 dB weaker |
-| Repetition while standing at the entrance | none at the chain's step | weak peaks at 1.10, 2.24, 3.34 s: the chain's step on three lines |
+| | 1913 first | 1913 now | 1914 first | 1914 now |
+|---|---|---|---|---|
+| Loudness | -24.8 LUFS | -27.4 | -28.4 LUFS | -28.4 |
+| Peak | -4.6 dBFS | -3.5 | -11.3 dBFS | -10.0 |
+| 125-1000 Hz | -33.5 dB | -36.8 | -41.3 dB | -41.5 |
+| 1-4 kHz | -37.9 dB | -38.9 | -39.6 dB | -39.6 |
+| 9-16 kHz | -66.2 dB | -63.4 | -64.2 dB | -62.6 |
+
+(Bands measured on the sum of both channels.) Against the aims of section 6, standing still for 30 s:
+
+| | Events a minute | Share of time 6 dB up | Seconds with an event | Bed, dB(A) | Median event | Chain step |
+|---|---|---|---|---|---|---|
+| 1913 entrance | 18 -> 126 | 5 -> 15 % | 27 -> 90 % | -31.6 -> -36.7 | 8.3 -> 8.3 dB | -0.02 -> 0.06 |
+| 1913 middle | 50 -> 188 | 6 -> 17 % | 63 -> 100 % | -31.5 -> -35.7 | 6.9 -> 8.7 dB | -0.04 -> 0.20 |
+| 1913 end | 12 -> 124 | 3 -> 15 % | 17 -> 97 % | -32.1 -> -37.1 | 7.8 -> 8.7 dB | -0.01 -> -0.01 |
+| 1914 entrance | 94 -> 180 | 9 -> 19 % | 83 -> 100 % | -35.7 -> -37.8 | 7.7 -> 10.4 dB | 0.16 -> 0.34 |
+| 1914 middle | 122 -> 216 | 10 -> 25 % | 93 -> 100 % | -37.0 -> -41.8 | 8.1 -> 11.7 dB | 0.11 -> 0.40 |
+| 1914 end | 72 -> 132 | 10 -> 19 % | 90 -> 100 % | -37.8 -> -41.1 | 8.2 -> 14.1 dB | 0.44 -> 0.59 |
+
+Clock, 1913 at the entrance, median level: 1x -35 dB, 5x and 60x -36, 1000x -34.5 (first version: -29 to -30, -31,
+-33.5, -39). In the live page 1000x came out 4.5 to 8 dB above 1x in three runs. At 1000x it still has short holes.
+
+Missed: 1913 has too few events at the entrance and at the end (aim 150), stays under 20 % of the time at every
+place, and its events stand just under 9 dB. 1914 has more than planned in the middle. The wrench loop of the
+men's clips brings a repetition of its own into the middle of 1913 (0.20, aim below 0.1). Turning the
+nearest men up by 5 dB was tried and dropped: no more events in 1913, and a weaker chain in 1914.
+
+What these numbers cannot tell: whether a hammer sounds like a hammer, whether the hall feels like this hall,
+whether the added ring sounds like metal or like a toy, whether the repeated wrench tires the ear, whether
+direction is right on headphones, whether the smeared murmur still sounds like men. The event count also takes the
+beats of the chain and a squeaking wheel for events; it does not know a man from a truck.
+
+## 6. Round 2: aims, written down before tuning
+
+Measure (`audible()` in `tools/stage_audio_dsp.ts`, it hears only the finished sound): the bed is the median
+A-weighted level of the 2 s around a moment; an event is a rise to 6 dB or more above it. Three places, 30 s
+each, standing still: entrance, middle (z -118), end of the line (z -150).
+
+| Aim | 1913 | 1914 | Reason |
+|---|---|---|---|
+| Events a minute | 150 to 240 | 90 to 180 | Blows further apart than about a quarter of a second are heard one by one; from about 8 a second they fuse into a texture. A man at work strikes about once a second and then pauses, so two to four a second is three to five men who can be followed by ear |
+| Share of time 6 dB above the bed | 20 to 35 % | 10 to 25 % | Below, the bed is all there is; above, the blows are the bed |
+| Seconds with an event | 85 % | 80 % | no moment without a man at work |
+| Chain step, correlation after one link (3.33 s) | below 0.1 | 0.3 at every place | the pulse of the year must be heard where the visitor enters |
+| Median event above the bed | 9 dB or more | 9 dB or more | just at 6 dB is only just heard |
+
+These are choices for being heard on loudspeakers and headphones, not historical values. Two ears in a real
+hall separate directions far better than a recording does; the quieter bed stands in for that.
+
+## 7. Ear and eye strike together
+
+Sound asks for strokes in one place, `strokes()` in `world/stage/audio/strokes.ts`. The three nearest men at work,
+none further than 7 m, strike at the marks of the clip they play: `clipOf()` and `phaseOf()` in
+`world/stage/men/timing.ts`, marks in `assets/stage/men/hits.json`, format in `docs/showpiece/men_format.md`
+section 6 (branch stage-men, 1b4650d5). No number is copied. All others follow the list of movements of their
+operation, whose strokes nobody can see. Three and not all, because a clip pulls its wrench almost without pause.
+
+- **Not in step on screen yet**: the picture does not use `timing.ts` so far; it will with the new runtime of the men.
+- For a man heard from his clip, the clip's strokes replace the list's wrench, brace, taps and hammer. Parts set
+  down, tools taken up and the hoist still come from the list and have no mark in the picture.
+- Still wanted from the men: `set` marks where a part touches the car, `tap` for split pins, a pose that
+  hammers, brace strokes, and heel strikes in walk, carry and push (steps follow the ground, not the foot).

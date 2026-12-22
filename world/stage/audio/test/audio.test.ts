@@ -1,3 +1,8 @@
+import type { ManPose } from "../../contract";
+import { CLIPS } from "../../men/clipdata";
+import { clipOf, phaseOf } from "../../men/timing";
+import marks from "../../../../assets/stage/men/hits.json";
+import { strokes, type Hands } from "../strokes";
 import { describe, expect, it } from "vitest";
 import type { StageFrame } from "../../contract";
 import { run } from "../../core/test/helpers";
@@ -35,8 +40,18 @@ describe("score", () => {
   it("lets a link pass at chain speed on each line", () => {
     let odo0 = 0, odo1 = 0;
     const l = play("1914", 40, (_o, f) => { odo0 ||= f.chains[0].odometer; odo1 = f.chains[0].odometer; });
-    // two sprockets per line and link
-    expect(Math.abs(count(l, "link") / 6 - (odo1 - odo0) / CHAIN_PITCH)).toBeLessThan(1.5);
+    // per link and each of three lines: idler, drive, and the line beside the visitor
+    expect(Math.abs(count(l, "link") / 9 - (odo1 - odo0) / CHAIN_PITCH)).toBeLessThan(1.5);
+    const beside = l.flatMap((o) => o.sounds).filter((q) => q.shot === "link" && Math.abs(q.z - EAR.z) < 0.01);
+    expect(new Set(beside.map((q) => q.x)).size).toBe(3);
+  }, 60000);
+  it("knows how far the tenth-nearest man at work is, and keeps one man's tool his own", () => {
+    for (const year of ["1913", "1914"] as const) {
+      const l = play(year, 10), own = l.flatMap((o) => o.sounds).filter((q) => ["brace", "wrench", "tap"].includes(q.shot));
+      expect(l.every((o) => o.reach >= 5 && o.reach <= 18)).toBe(true);
+      expect(own.every((q) => q.who !== undefined)).toBe(true);
+      expect(new Set(own.map((q) => q.who)).size).toBeGreaterThan(5);
+    }
   }, 60000);
   it("is silent about what stands still", () => {
     const l = play("1914", 12, undefined, (f) => ({ ...f, paused: true, t: 5000 }));
@@ -92,5 +107,35 @@ describe("room", () => {
     const [l] = hallImpulse(48000), g = [250, 500, 1000, 2000, 4000].map((f) => 20 * Math.log10(bandGain(l, 48000, f)));
     expect(Math.abs(g[2])).toBeLessThan(0.1);
     for (const v of g) expect(Math.abs(v)).toBeLessThan(5);
+  });
+});
+
+describe("strokes of the hands", () => {
+  const man: ManPose = { id: "w7", x: 0, y: 0, z: 0, heading: 0, action: "work", reach: "over_frame", op: "x", progress: 0, speed: 0, target: [0, 0.95, 0], carrying: null };
+  const list = { hits: [{ at: 0.5, shot: "tap" as const, gain: 0 }, { at: 0.6, shot: "heavy" as const, gain: 0 }], cues: [], seconds: 60 };
+  const play = (pose: ManPose, near: boolean, seconds: number, speed = 1) => {
+    const hands: Hands = { phrase: list, next: 0, clip: null, phase: 0 }, got: { t: number; shot: string }[] = [], n = seconds * 60;
+    for (let i = 1; i <= n; i++) for (const s of strokes(pose, "1914", (i * 1000 * speed) / 60, speed, hands, (i - 1) / n, i / n, near)) got.push({ t: ((i - 1 + s.when) * speed) / 60, shot: s.hit.shot });
+    return got;
+  };
+  it("strikes near men exactly at the marks of the clip on screen, over the end of the loop too", () => {
+    const clip = clipOf(man, "1914", 0), own = (marks.clips as Record<string, { seconds: number; hits: { phase: number }[] }>)[clip], got = play(man, true, 30).filter((g) => g.shot !== "heavy");
+    expect(own.hits.length).toBeGreaterThan(0);
+    expect(Math.abs(got.length - (30 / CLIPS[clip].seconds) * own.hits.length)).toBeLessThanOrEqual(own.hits.length);
+    for (const g of got) {
+      const p = phaseOf(man, "1914", g.t * 1000, 1), off = Math.min(...own.hits.map((h) => Math.min(Math.abs(p - h.phase), 1 - Math.abs(p - h.phase))));
+      expect(off * CLIPS[clip].seconds).toBeLessThan(0.002);
+    }
+  });
+  it("keeps parts set down from the list, drops its tool strokes near and plays the list alone further off", () => {
+    expect(play(man, true, 30).filter((g) => g.shot === "heavy")).toHaveLength(1);
+    expect(play(man, true, 30).some((g) => g.shot === "tap")).toBe(false);
+    expect(play(man, false, 30).map((g) => g.shot)).toEqual(["tap", "heavy"]);
+  });
+  it("is silent for a man who waits, and holds together at 4x", () => {
+    expect(play({ ...man, action: "wait" }, true, 30)).toHaveLength(0);
+    const slow = play(man, true, 60).length / 60, fast = play(man, true, 60, 4).length / 60; // blows per second heard
+    expect(fast).toBeLessThan(slow * 2.6);
+    expect(fast).toBeGreaterThan(slow);
   });
 });
