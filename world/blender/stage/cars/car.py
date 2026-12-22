@@ -297,7 +297,7 @@ def front_guards(g):
     y = 12.9
     P = g.curve([(X, y + .4, Z), (X, y + .6, 27.0), (X - .6, y + 1.6, 34.0), (X - 1.4, y + 2.4, 41.0)], per=(4, 2, 1, 1)[lod])
     g.add(g.sweep([(-.2, -.5, .12), (.2, -.5, .12), (.2, .5, .12), (-.2, .5, .12)], P, up=(1, 0, 0), scale=1.15 - .3 * np.linspace(0, 1, len(P))), M['japan'])
-    g.add(g.tube(g.curve([(X - 1.4, y + 2.4, 40.6), (X - 1.9, y + 2.5, 43.5), (X - 2.6, y + 2.55, 45.6)], per=(4, 2, 1, 1)[lod]), .36), M['steel'], grime=.7)
+    g.add(g.tube(g.curve([(X - 1.4, y + 2.4, 40.6), (X - 1.9, y + 2.5, 43.5), (X - 2.6, y + 2.55, 45.6)], per=(4, 2, 1, 1)[lod]), .36), M['japan'], tone=.6, grime=.7)
     g.add(g.tube(g.curve([(X - 2.3, y + 2.4, 40.4), (X - 3.0, y + 2.45, 42.6), (X - 4.0, y + 2.5, 44.6)], per=(4, 2, 1, 1)[lod]), .19), M['steel'])
     g.add(g.tube([(X - 2.3, y + 2.4, 40.4), (X - 1.0, y + .75, 28.2)], .11), M['steel'])
     arc = [(X + 5.2 * math.cos(math.radians(t)) - 1, 0, 23.2 + 5.2 * math.sin(math.radians(t))) for t in np.linspace(28, 152, (15, 8, 5, 3)[lod])]
@@ -367,15 +367,22 @@ def block_field(f):
     return d
 
 
+def head_bolts():
+    out = []
+    for e in (1.1, 6.0, 10.0, 14.0, 18.9):
+        top = 14.42 - .05 * max(0, e - 3)
+        for y in (2.2, -1.0 if e not in (1.1, 18.9) else -1.2, -4.75):
+            out.append((e, y, 13.55 if y < -4 else top - (.35 if y > 2 else 0)))
+    return out
+
+
 def head_field(f):
     top = f.poly([(0, 11.55), (0, 14.35), (3, 14.4), (20, 13.55), (20, 11.55)], 'y', -5.45, 3.15, .3)
     # chamfered left side
     d = smax(top, f.half((0, 1, .9), (2.55 + .9 * 14.2) / math.hypot(1, .9)), .4)
     d = smax(d, f.half((0, -1, 1.3), (5.0 + 1.3 * 13.6) / math.hypot(1, 1.3)), .4)
     d = smin(d, f.box((0, -5.45, 11.55), (20, 3.15, 12.35), .1), .25)
-    for e in (1.1, 6.0, 10.0, 14.0, 18.9):
-        for y in (2.45, -1.0 if e not in (1.1, 18.9) else -1.2, -4.75):
-            d = smin(d, f.cyl((e, y, 11.6), (e, y, 13.2 if y > -4 and y < 2 else 12.75), .6, rnd=.06), .35)
+    for e, y, z in head_bolts(): d = smin(d, f.cyl((e, y, 11.6), (e, y, z), .62, rnd=.06), .3)
     for e in (2.9, 7.3, 12.7, 17.1):
         d = smin(d, f.cyl((e, -2.9, 12), (e, -2.9, 13.95), 1.05, rnd=.08), .35)
         d = smax(d, -f.cyl((e, -2.9, 13.75), (e, -2.9, 14.6), .72, rnd=.02), .06)
@@ -466,12 +473,11 @@ def motor(g):
     lod = g.lod
     EM = np.eye(4); EM[:3, :3] = np.array([[-1, 0, 0], [0, 1, 0], [0, 0, 1.0]]); EM[:3, 3] = (BF, 0, CRANK)
     for n, (fn, lo, hi, res, tris, mat) in CAST.items():
-        g.add(casting(n, lo, hi, res, fn, tris, inspect.getsource(fn))[lod], M[mat], EM, grime=.55)
+        g.add(casting(n, lo, hi, res, fn, tris, inspect.getsource(fn) + (inspect.getsource(head_bolts) if n == 'head' else ''))[lod], M[mat], EM, grime=.55)
     with g.push(EM):
         # head: fifteen bolts, four plugs with porcelains
-        for e in (1.1, 6.0, 10.0, 14.0, 18.9):
-            for y in (2.45, -1.0 if e not in (1.1, 18.9) else -1.2, -4.75):
-                g.add(g.bolt(.44, 0), M['steel'], T(e, y, 13.2 if -4 < y < 2 else 12.75), tone=.3 + .4 * ((e * 3 + y) % 1), grime=.7)
+        for e, y, z in head_bolts():
+            g.add(g.bolt(.44, 0), M['steel'], T(e, y, z), tone=.3 + .4 * ((e * 3 + y) % 1), grime=.7)
         for i, e in enumerate((2.9, 7.3, 12.7, 17.1)):
             with g.push(T(e, -2.9, 13.72)):
                 g.add(g.hex(1.12, .55), M['steel'])
@@ -662,7 +668,7 @@ def dash(g):
     A = np.eye(4); A[:3, :3] = align(-dv, up=(0, 1, 0))[:3, :3]; A[:3, 3] = O          # local z up along the column, x to the left
     LL = 49.8
     with g.push(A):
-        g.add(g.lathe([(0, -LL), (.42, -LL, .05), (.42, -LL + 21), (.42, -LL + 20.9)]), M['steel'], grime=.6)
+        g.add(g.lathe([(0, -LL), (.42, -LL, .05), (.42, -LL + 21), (.42, -LL + 20.9)]), M['steel'], tone=.3, grime=.8)
         g.add(g.lathe([(.78, -32.5), (.78, -4.2)]), M['japan'])
         dz = -(O[0] - X) / -c        # distance to the dash plane
         g.add(g.lathe([(.78, 0), (1.9, 0, .1), (1.9, .3, .1), (1.1, .7, .3), (1.0, 1.8, .1), (.78, 1.8)]), M['japan'], T(0, 0, -(X - th / 2 + .4 + .4) / c - .2))
@@ -681,7 +687,7 @@ def dash(g):
         R = 7.05
         n = (64, 24, 12, 7)[lod]
         rim = [(R * math.cos(2 * math.pi * i / n), R * math.sin(2 * math.pi * i / n), 0) for i in range(n)]
-        g.add(g.sweep([(p[0] * .52, p[1] * .6) for p in g.circle(1.0, (14, 8, 5, 4)[lod])], rim, up=(0, 0, 1), closed_path=True), M['wheel'], tone=.4, grime=.6)
+        g.add(g.sweep([(p[0] * .46, p[1] * .53) for p in g.circle(1.0, (14, 8, 5, 4)[lod])], rim, up=(0, 0, 1), closed_path=True), M['wheel'], tone=.4, grime=.6)
         g.add(g.lathe([(0, -.9), (1.0, -.9, .1), (1.05, -.2, .1), (.75, .1, .1), (0, .1)]), M['japan'])
         g.add(g.bolt(.6, .1), M['brass'], T(0, 0, .1))
         for i in range(4):
@@ -706,8 +712,8 @@ def dash(g):
     d = norm(np.array(e2) - np.array(b))
     for p, q in ((b, d), (e2, -d)): g.add(g.cyl(.85, 1.7, .15), M['japan'], T(*(np.array(p) - q * .85)) @ align(q))
     # throttle and spark rods to the engine
-    g.add(g.tube(g.curve([(20, 7.6, 33.6), (25, 3, 33.2), (28.3, -8.9, 24.4)], per=(5, 2, 1, 1)[lod]), .11), M['steel'])
-    g.add(g.tube(g.curve([(21, 9.0, 33.5), (32, 6.0, 31), (44.5, 3.0, 26.4), (45.3, -1.0, 24.2)], per=(5, 2, 1, 1)[lod]), .11), M['steel'])
+    g.add(g.tube(g.curve([(20, 7.6, 33.6), (25, 3, 33.2), (28.3, -8.9, 24.4)], per=(5, 2, 1, 1)[lod]), .11), M['japan'])
+    g.add(g.tube(g.curve([(21, 9.0, 33.5), (32, 6.0, 31), (44.5, 3.0, 26.4), (45.3, -1.0, 24.2)], per=(5, 2, 1, 1)[lod]), .11), M['japan'])
 
 
 # ------------------------------------------------------------------ muffler and exhaust pipe
@@ -833,14 +839,14 @@ def radiator(g):
         g.add(g.boxab((XF - 1.9, 8.6, 25.05), (XF - .2, 11.2, 25.3), .06), M['brass'], tone=.3)
         g.add(g.bolt(.4, .25, castle=True, cotter=True), M['steel'], T(XF - 1.0, 10.4, 25.3))
         g.add(g.helix(.36, .16, 5, .06), M['steel'], T(XF - 1.0, 10.4, 21.0))
-    g.add(g.tube([(47.2, 0, 41.2), (22.4, 0, 43.6)], .19), M['steel'], tone=.4); g.add(g.bolt(.42, .2), M['steel'], T(22.45, 0, 43.6) @ rot('y', 90)); g.add(g.bolt(.42, .2), M['steel'], T(46.6, 0, 41.26) @ rot('y', 90))
+    g.add(g.tube([(47.2, 0, 41.2), (22.4, 0, 43.6)], .19), M['japan'], tone=.4); g.add(g.bolt(.42, .2), M['steel'], T(22.45, 0, 43.6) @ rot('y', 90)); g.add(g.bolt(.42, .2), M['steel'], T(46.6, 0, 41.26) @ rot('y', 90))
 
 
 # ------------------------------------------------------------------ wheels (hub at the origin, axle along +Y outwards)
 def wheel(g, rear):
     lod = g.lod
     sec, Rr = (3.45, 11.55) if rear else (3.0, 12.0)           # tyre section, rim seat radius
-    Ro = 15.0; n = (120, 44, 22, 12)[lod]; w = sec / 2
+    Ro = 15.0; n = (128, 72, 40, 20)[lod]; w = sec / 2
     c = Ro - w * .98
     # casing: round section, flattened tread band, beads into the clincher rim (revolved about Y)
     with g.push(rot('x', -90)):                               # local z = +Y outwards
@@ -855,9 +861,15 @@ def wheel(g, rear):
                 r = c + w * math.cos(math.asin(.62)); g.add(g.lathe([(r - .06, z - .09), (r + .045, z - .03), (r + .045, z + .03), (r - .06, z + .09)] if z > 0 else [(r - .06, z - .09), (r + .045, z - .03), (r + .045, z + .03), (r - .06, z + .09)], n=n), M['tyre'], tone=.55)
         # clincher rim: hooked channel; felloe with rounded inner corners
         rw = w * .92
-        g.add(g.lathe([(Rr - .1, -rw + .3), (Rr + .42, -rw + .36, .1), (Rr + .5, -rw + .06, .1), (Rr + .2, -rw - .1, .1), (Rr - .34, -rw + .12, .1), (Rr - .36, 0), (Rr - .34, rw - .12, .1), (Rr + .2, rw + .1, .1), (Rr + .5, rw - .06, .1), (Rr + .42, rw - .36, .1), (Rr - .1, rw - .3)][::1], n=n), M['wheel'], tone=.55, grime=.35) if lod < 3 else None
+        rim = [(Rr - .1, -rw + .3), (Rr + .42, -rw + .36, .1), (Rr + .5, -rw + .06, .1), (Rr + .2, -rw - .1, .1), (Rr - .5, -rw + .02, .1), (Rr - .5, rw - .02, .1), (Rr + .2, rw + .1, .1), (Rr + .5, rw - .06, .1), (Rr + .42, rw - .36, .1), (Rr - .1, rw - .3)]
+        # the visible side of the rim is its outside, so the profile runs from bead to bead round the inner face
+        m = g.lathe(rim, n=n)
+        if m is not None:
+            m.N = -m.N; m.F = m.F[:, ::-1]; g.add(m, M['wheel'], tone=.55, grime=.35)
         fi = Rr - 1.75
-        g.add(g.lathe([(Rr - .3, -.82), (Rr - .34, -.84, .06), (fi + .35, -.8, .2), (fi, -.5, .3), (fi, .5, .3), (fi + .35, .8, .2), (Rr - .34, .84, .06), (Rr - .3, .82)][::-1][::-1], n=n), M['wheel'], grime=.4)
+        m = g.lathe([(Rr - .3, -.82), (Rr - .34, -.84, .06), (fi + .35, -.8, .2), (fi, -.5, .3), (fi, .5, .3), (fi + .35, .8, .2), (Rr - .34, .84, .06), (Rr - .3, .82)], n=n)
+        if m is not None:
+            m.N = -m.N; m.F = m.F[:, ::-1]; g.add(m, M['wheel'], grime=.4)
         # hub: flange plates, barrel, brake drum (rear)
         g.add(g.lathe([(0, -.62), (2.95, -.62, .06), (2.95, -.42, .06), (2.6, -.4)]), M['wheel'], tone=.35)
         g.add(g.lathe([(2.6, .4), (2.95, .42, .06), (2.95, .62, .08), (1.6, .74, .2), (1.42, 1.1, .2), (1.3, 2.3, .06), (1.18, 2.36, .02), (1.18, 3.1, .06), (.8, 3.12, .04), (.78, 2.7), (.55, 2.66), (0, 2.66)]), M['wheel'], tone=.35)

@@ -102,5 +102,8 @@ def run(module, prefix, occluders=lambda n: []):
 
 if __name__ == '__main__':
     import car
-    before = {'motor': ['frame'], 'dash': ['frame'], 'pans': ['frame'], 'springs': ['frame'], 'radiator': ['frame'], 'muffler': ['frame'], 'tank': ['frame'], 'front_axle': [], 'rear_axle': []}
-    run(car, 'car', lambda n: before.get(n, []))
+    import plant
+    before = {'motor': ['frame'], 'dash': ['frame'], 'pans': ['frame'], 'springs': ['frame'], 'radiator': ['frame'], 'muffler': ['frame'], 'tank': ['frame']}
+    which = opt('--set')
+    if which in (None, 'car'): run(car, 'car', lambda n: before.get(n, []))
+    if which in (None, 'plant'): run(plant, 'plant')

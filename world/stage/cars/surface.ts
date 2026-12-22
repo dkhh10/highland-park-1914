@@ -1,0 +1,119 @@
+// One material for everything the cars module draws. The vertex colour carries baked occlusion, tone, grime and
+// the material number; two texture arrays carry the surface detail and the marks of handling.
+// Values: measured or handbook reflectances where a source is named in docs/showpiece/facts_cars.md, else estimate.
+import * as THREE from "three/webgpu";
+import {
+  Fn, If, abs, attribute, cameraPosition, clamp, color, float, floor, int, ivec2, length, materialColor, max, mix, mat3, normalGeometry, normalLocal, normalMap, normalWorldGeometry, positionGeometry, positionLocal, positionPrevious,
+  positionWorld, smoothstep, texture, uniform, uniformArray, uv, varying, vec2, vec3, vec4, fract, sin, dot,
+} from "three/tsl";
+void [If, abs, cameraPosition, color, floor, ivec2, length, materialColor, mat3, normalGeometry, clamp];
+
+/** Order of MATS in world/blender/stage/cars/car.py. */
+export const MATS = ["japan", "iron", "steel", "scale", "brass", "aluminium", "tyre", "varnish", "pine", "terne", "asbestos", "wheel", "copper", "hose", "core", "paper", "chain", "machine", "whitepaint", "rail", "porcelain", "leather", "deck", "coilbox"] as const;
+export type Mat = (typeof MATS)[number];
+
+interface Surf { c: [number, number, number]; r: number; m: number; layer: number; n: number; s?: number; prints?: number; oil?: number; dust?: number; tone?: number }
+/** Linear Rec.709 albedo or metal reflectance, roughness, metalness, detail layer, normal strength, detail scale, marks. */
+const SURF: Record<Mat, Surf> = {
+  japan: { c: [0.0105, 0.0098, 0.0092], r: 0.17, m: 0, layer: 0, n: 0.9, prints: 1, oil: 0.5, dust: 0.75, tone: 0.5 },
+  iron: { c: [0.17, 0.16, 0.15], r: 0.6, m: 0.45, layer: 1, n: 1.0, prints: 0.1, oil: 1, dust: 0.5 },
+  steel: { c: [0.42, 0.405, 0.385], r: 0.34, m: 1, layer: 2, n: 0.3, prints: 0.8, oil: 0.9, dust: 0.25 },
+  scale: { c: [0.12, 0.115, 0.115], r: 0.46, m: 0.6, layer: 3, n: 0.9, prints: 0.3, oil: 0.8, dust: 0.5 },
+  brass: { c: [0.78, 0.55, 0.25], r: 0.2, m: 1, layer: 4, n: 0.8, prints: 1.2, oil: 0.15, dust: 0.2 },
+  aluminium: { c: [0.72, 0.72, 0.71], r: 0.47, m: 1, layer: 1, n: 0.55, prints: 0.6, oil: 0.9, dust: 0.4 },
+  tyre: { c: [0.43, 0.405, 0.355], r: 0.74, m: 0, layer: 5, n: 0.8, prints: 0.7, oil: 0.55, dust: 0.9 },
+  varnish: { c: [0.074, 0.03, 0.014], r: 0.19, m: 0, layer: 6, n: 0.6, prints: 0.9, oil: 0.2, dust: 0.5, tone: 0.8 },
+  pine: { c: [0.36, 0.245, 0.14], r: 0.78, m: 0, layer: 7, n: 1, prints: 0.6, oil: 1.2, dust: 0.9, tone: 1 },
+  terne: { c: [0.46, 0.455, 0.44], r: 0.4, m: 1, layer: 8, n: 0.9, prints: 1, oil: 0.25, dust: 0.3 },
+  asbestos: { c: [0.64, 0.61, 0.55], r: 0.95, m: 0, layer: 9, n: 1, prints: 0.9, oil: 0.7, dust: 0.5 },
+  wheel: { c: [0.0115, 0.0105, 0.0098], r: 0.2, m: 0, layer: 6, n: 0.35, prints: 0.9, oil: 0.35, dust: 0.9, tone: 0.5 },
+  copper: { c: [0.86, 0.46, 0.3], r: 0.3, m: 1, layer: 2, n: 0.4, prints: 0.6, oil: 0.6, dust: 0.3 },
+  hose: { c: [0.028, 0.025, 0.022], r: 0.62, m: 0, layer: 10, n: 1, prints: 0.4, oil: 0.5, dust: 1, tone: 1.6 },
+  core: { c: [0.016, 0.0155, 0.015], r: 0.5, m: 0, layer: 10, n: 0.3, prints: 0.2, oil: 0.2, dust: 0.6, tone: 1.2 },
+  paper: { c: [0.6, 0.52, 0.38], r: 0.9, m: 0, layer: 10, n: 0.4, prints: 1.5, oil: 0.6, dust: 0.5, tone: 1 },
+  chain: { c: [0.3, 0.285, 0.27], r: 0.36, m: 1, layer: 3, n: 0.7, prints: 0, oil: 1.5, dust: 0.9 },
+  machine: { c: [0.05, 0.058, 0.055], r: 0.42, m: 0, layer: 11, n: 1, prints: 0.6, oil: 1.1, dust: 1 },
+  whitepaint: { c: [0.6, 0.58, 0.52], r: 0.6, m: 0, layer: 11, n: 0.7, prints: 0.9, oil: 0.6, dust: 0.9 },
+  rail: { c: [0.42, 0.405, 0.39], r: 0.27, m: 1, layer: 2, n: 0.5, prints: 0.1, oil: 1.4, dust: 0.7 },
+  porcelain: { c: [0.72, 0.7, 0.66], r: 0.12, m: 0, layer: 0, n: 0.2, prints: 1, oil: 0.2, dust: 0.2 },
+  leather: { c: [0.13, 0.066, 0.032], r: 0.62, m: 0, layer: 10, n: 1, prints: 0.3, oil: 1, dust: 0.6 },
+  deck: { c: [0.17, 0.125, 0.082], r: 0.7, m: 0, layer: 7, n: 1.2, s: 0.55, prints: 0.2, oil: 1.6, dust: 1.1, tone: 1 },
+  coilbox: { c: [0.085, 0.034, 0.015], r: 0.18, m: 0, layer: 6, n: 0.5, prints: 1, oil: 0.1, dust: 0.4, tone: 0.8 },
+};
+
+export interface SurfaceSet { near: THREE.MeshStandardNodeMaterial; far: THREE.MeshStandardNodeMaterial; shadow: THREE.MeshStandardNodeMaterial; blueWheels: { value: number }; dispose(): void }
+
+/** Rows of an instance: 3 x vec4 matrix now, 3 x vec4 a frame ago, 1 x vec4 (seed, dirt, wear, reserved). */
+export const STRIDE = 28;
+
+export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | null): SurfaceSet {
+  const P = MATS.map((k) => SURF[k]);
+  const A = uniformArray(P.map((s) => new THREE.Vector4(...s.c, s.r)), "vec4");
+  const B = uniformArray(P.map((s) => new THREE.Vector4(s.m, s.layer, s.n, s.s ?? 1)), "vec4");
+  const C = uniformArray(P.map((s) => new THREE.Vector4(s.prints ?? 0.5, s.oil ?? 0.5, s.dust ?? 0.5, s.tone ?? 0.8)), "vec4");
+  const blueWheels = uniform(0);
+
+  const row = (n: string) => attribute(n, "vec4") as unknown as ReturnType<typeof vec4>;
+  const place = (p: ReturnType<typeof vec3>, k: string) => { const q = vec4(p, 1); return vec3(dot(row(`${k}0`), q), dot(row(`${k}1`), q), dot(row(`${k}2`), q)); };
+  /** Instance placement with its own previous matrix, so an instance may change its slot or its level between frames. */
+  const position = Fn(((_: unknown, builder: { needsPreviousData(): boolean }) => {
+    const p = positionGeometry.toVar() as unknown as ReturnType<typeof vec3>, n = normalLocal.toVar();
+    if (builder.needsPreviousData()) positionPrevious.assign(place(p, "iP"));
+    normalLocal.assign(vec3(dot(row("iM0").xyz, n), dot(row("iM1").xyz, n), dot(row("iM2").xyz, n)).normalize());
+    return place(p, "iM");
+  }) as never);
+  void positionLocal;
+
+  const make = (near: boolean): THREE.MeshStandardNodeMaterial => {
+    const m = new THREE.MeshStandardNodeMaterial();
+    m.positionNode = (position as unknown as () => ReturnType<typeof vec3>)();
+    const vc = attribute("color", "vec4") as unknown as ReturnType<typeof vec4>;
+    const id = int(vc.w.mul(255).add(0.5));
+    const isWheel = id.equal(int(MATS.indexOf("wheel"))).select(float(1), float(0));
+    const a = varying(A.element(id) as unknown as ReturnType<typeof vec4>), b = varying(B.element(id) as unknown as ReturnType<typeof vec4>), c = varying(C.element(id) as unknown as ReturnType<typeof vec4>);
+    const blue = varying(isWheel.mul(blueWheels));
+    const vcol = varying(vc), inst = varying(row("iX"));
+    const seed = inst.x, ao = vcol.x, tone = vcol.y.sub(0.5), grime = vcol.z;
+    const st = uv().sub(0.5).mul(8);                       // metres (pack.mts)
+    const base = mix(a.xyz, vec3(0.006, 0.0085, 0.021), blue);
+    const up = smoothstep(0.35, 0.95, normalWorldGeometry.y);
+    const cav = ao.oneMinus();
+    let col = base.mul(tone.mul(c.w).mul(1.1).add(1)), rough = a.w.add(tone.mul(0.12)) as unknown as ReturnType<typeof float>, metal = b.x as unknown as ReturnType<typeof float>;
+    if (near && detail && marks) {
+      const sv = vec2(fract(seed.mul(7.31)), fract(seed.mul(3.77)));
+      const d = texture(detail, st.mul(b.w).mul(4).add(sv)).depth(int(b.y.add(0.5)));
+      const k = texture(marks, st.mul(1.25).add(sv.yx.mul(3.1))).depth(int(0));
+      const nxy = d.xy.sub(0.5).mul(2).mul(b.z);
+      m.normalNode = normalMap(vec3(nxy.mul(0.5).add(0.5), 1) as never);
+      const dirt = inst.y;
+      const print = k.x.mul(c.x).mul(dirt).mul(cav.oneMinus());
+      const oil = smoothstep(0.15, 1.05, k.y.mul(c.y).mul(dirt).mul(grime.mul(1.2).add(0.25)).add(cav.mul(grime).mul(0.45)));
+      const dust = k.z.mul(c.z).mul(dirt).mul(up.mul(0.75).add(0.16)).mul(0.5);
+      col = col.mul(mix(float(1), d.w.mul(1.15), 0.9)).mul(k.w.sub(0.5).mul(0.22).add(1));
+      rough = rough.add(d.z.sub(0.5)).add(k.w.sub(0.5).mul(0.10)) as never;
+      // finger marks dull a gloss and lighten black enamel a little; oil darkens a matt surface and makes it shine
+      rough = rough.add(print.mul(0.22)) as never;
+      col = mix(col, max(col, vec3(0.055, 0.05, 0.044)), print.mul(0.5));
+      col = col.mul(mix(vec3(1), vec3(0.34, 0.29, 0.24), oil.mul(0.8)));
+      rough = mix(rough, float(0.24), oil.mul(0.75)) as never;
+      metal = metal.mul(oil.mul(0.45).oneMinus()) as never;
+      col = mix(col, vec3(0.21, 0.185, 0.155), dust.mul(0.62));
+      rough = mix(rough, float(0.92), dust.mul(0.85)) as never;
+      metal = metal.mul(dust.mul(0.8).oneMinus()) as never;
+    } else {
+      col = mix(col, vec3(0.21, 0.185, 0.155), up.mul(0.06).mul(c.z).mul(inst.y));
+      col = col.mul(cav.mul(grime).mul(0.5).oneMinus());
+      rough = rough.add(0.07) as never;
+    }
+    m.colorNode = vec4(col, 1);
+    m.roughnessNode = rough.clamp(0.07, 1);
+    m.metalnessNode = metal;
+    m.aoNode = ao;
+    return m;
+  };
+  const near = make(true), far = make(false);
+  const shadow = new THREE.MeshStandardNodeMaterial();
+  shadow.positionNode = (position as unknown as () => ReturnType<typeof vec3>)();
+  void sin; void positionWorld;
+  return { near, far, shadow, blueWheels: blueWheels as unknown as { value: number }, dispose() { near.dispose(); far.dispose(); shadow.dispose(); } };
+}
