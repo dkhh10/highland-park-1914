@@ -308,6 +308,8 @@ class G:
         if size is None: size = max(np.ptp(np.array(path, float), axis=0).max(), 2 * r)
         if self.lod >= 2 and r < (0.13, 0.13, 0.13, 0.3)[self.lod]: return None
         n = n or max((8, 6, 4, 3)[self.lod], min(self.seg(r), 40))
+        if len(path) == 2 and np.ndim(scale) == 0 and size > 6:          # occlusion is stored per vertex: ends in a joint must not darken the whole rod
+            a, b = np.array(path[0], float), np.array(path[1], float); path = [a, a + (b - a) * .1, a + (b - a) * .9, b]
         return self.sweep(self.circle(r, n), path, fixed_up=False, caps=caps, scale=scale, size=size)
 
     def curve(self, pts, per=None, tension=0.5):

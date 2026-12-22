@@ -16,12 +16,12 @@ interface Surf { c: [number, number, number]; r: number; m: number; layer: numbe
 /** Linear Rec.709 albedo or metal reflectance, roughness, metalness, detail layer, normal strength, detail scale, marks. */
 const SURF: Record<Mat, Surf> = {
   japan: { c: [0.0105, 0.0098, 0.0092], r: 0.17, m: 0, layer: 0, n: 0.9, prints: 1, oil: 0.5, dust: 0.75, tone: 0.5 },
-  iron: { c: [0.17, 0.16, 0.15], r: 0.6, m: 0.45, layer: 1, n: 1.0, prints: 0.1, oil: 1, dust: 0.5 },
+  iron: { c: [0.115, 0.109, 0.103], r: 0.55, m: 0.45, layer: 1, n: 1.0, prints: 0.1, oil: 1, dust: 0.5 },
   steel: { c: [0.42, 0.405, 0.385], r: 0.34, m: 1, layer: 2, n: 0.3, prints: 0.8, oil: 0.9, dust: 0.25 },
   scale: { c: [0.12, 0.115, 0.115], r: 0.46, m: 0.6, layer: 3, n: 0.9, prints: 0.3, oil: 0.8, dust: 0.5 },
-  brass: { c: [0.78, 0.55, 0.25], r: 0.2, m: 1, layer: 4, n: 0.8, prints: 1.2, oil: 0.15, dust: 0.2 },
+  brass: { c: [0.78, 0.55, 0.25], r: 0.2, m: 1, layer: 4, n: 0.4, prints: 0.8, oil: 0.15, dust: 0.2 },
   aluminium: { c: [0.72, 0.72, 0.71], r: 0.47, m: 1, layer: 1, n: 0.55, prints: 0.6, oil: 0.9, dust: 0.4 },
-  tyre: { c: [0.43, 0.405, 0.355], r: 0.74, m: 0, layer: 5, n: 0.8, prints: 0.7, oil: 0.55, dust: 0.9 },
+  tyre: { c: [0.37, 0.345, 0.3], r: 0.78, m: 0, layer: 5, n: 0.8, prints: 1, oil: 0.75, dust: 1.3 },
   varnish: { c: [0.074, 0.03, 0.014], r: 0.19, m: 0, layer: 6, n: 0.6, prints: 0.9, oil: 0.2, dust: 0.5, tone: 0.8 },
   pine: { c: [0.36, 0.245, 0.14], r: 0.78, m: 0, layer: 7, n: 1, prints: 0.6, oil: 1.2, dust: 0.9, tone: 1 },
   terne: { c: [0.46, 0.455, 0.44], r: 0.4, m: 1, layer: 8, n: 0.9, prints: 1, oil: 0.25, dust: 0.3 },
