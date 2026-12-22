@@ -9972,3 +9972,16 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 **Ruling.** Row 0 in the east bay, row 1 in the middle bay, 50 stands each, Y 120 to 720 ft, chassis crosswise. Trucks run along the window wall for row 0 (dossier section 2: aisle along the window wall, R057) and along the west side of row 1. The west bay holds stock and through traffic where the shafts leave room. The shafts stand in both years: that they existed in September 1913 is an estimate from the February 1914 plans.
 
 **Reason.** Plan evidence outranks my layout estimate, and the shafts must not vanish between two years shown in the same hall. The rows remain an estimate. Only the drawn layout changes; the simulation's truck distances are frozen inputs (D108) and stay as they are.
+
+## D249: 1914 supply equipment stands where its operation is simulated, until the holdout judgement (2026-12-22)
+
+**Conflict (core builder, `docs/showpiece/facts_core.md` section 3).** The simulation spreads the 43 zones evenly along the line (`chassis.B.station.zone_length`, estimate, low confidence). The plan (S106 p.672) shows where parts came down. The operations sit south of their supply points: tank 10-12 m against 15.5-16.7; engine 14-16 against 36-41; dash 31-33 against 52-53; wheels 61-63 against 80-82; radiator 71-73 against 83-85.
+
+**Options rejected.**
+- Changing the zones now: the chassis inputs are frozen until Dennis's judgement (D108 ruling 1). A second, unfrozen scenario for the viewer would show the visitor another model than the one being judged.
+- Stretching the drawn line: cars would change speed and spacing on a chain that has one speed.
+- Equipment at the plan position with the work elsewhere: engines would hang 22 m from the car that receives them.
+
+**Ruling.** Hoist, slides, chutes and platforms are drawn at the simulated zone of their operation. Their order along the line and their form follow the plan. Positions are read from the scenario's zones by operation id, never typed in, so that a later model version moves them without new code. The viewer states that these positions are an estimate and differ from the plan by up to about 25 m.
+
+**After the judgement.** First change of the next model version: zones placed from the plan's supply points, with its own prediction (D108 ruling 2). This is now the largest known layout error of the 1914 hall.
