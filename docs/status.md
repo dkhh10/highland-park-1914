@@ -2308,3 +2308,9 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 |---|---|---|---|
 | Stage hall, round 1 | Opus, high | 258k | 2 h 25 min |
 | Stage core, round 1 | Opus, high | 252k | 2 h 37 min |
+| Stage cars, round 1 | Opus, high | 220k | 2 h 41 min |
+| Stage audio, round 1 | Opus, high | 291k | 1 h 46 min |
+
+- **Later the same night:** `stage-cars` (e68ef716) and `stage-audio` (13c7793b) merged on `showpiece`. Cars: 14.2 MB, GPU cost not established (contradictory pairs on a loaded machine), low tier never run. Sound: 2.3 MB, nobody has listened to it; the lead's reading of the spectrogram is that 1913 is mostly a low rumble with few distinct events. Test renders for listening: `build/listen/*.wav` (not in git).
+- **Running, second rounds:** core (main thread and GPU time, trace, carried parts, artefacts), hall (D250), sound (distinct events, chain, hit marks). Men: first prototype still in work.
+- **Waiting for a slot:** cars round 2 (hoist travels with the car, starter spinning the wheels, guard irons).
