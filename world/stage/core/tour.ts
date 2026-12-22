@@ -22,7 +22,7 @@ const HIGH = 9.6;
 const k = (t: number, X: number, Y: number, yaw: number, pitch: number, Z = EYE): Key => ({ t, X, Y, Z, yaw, pitch });
 
 /** Seconds after the opening state at which each year is first seen: in 1913 men bring a motor to the car right ahead ten seconds later, in 1914 a finished car goes off when the guided walk gets to the door. */
-export const OPENING: Record<Year, number> = { "1913": 292, "1914": 60 };
+export const OPENING: Record<Year, number> = { "1913": 703, "1914": 60 };
 /** Seconds of the tour at which the key for 1914 is pressed. */
 export const TURN = 41;
 const PATH_1913: Key[] = [
