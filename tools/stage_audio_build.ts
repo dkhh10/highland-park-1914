@@ -244,7 +244,7 @@ const loops: Record<LoopId, Sig> = {
   water: water(3.1), hum: hum(5), shop: shop(11.3),
 };
 // The start: two turns of the crank, the motor catches, then runs at the level of its own loop (idleC, same recording).
-const START_FROM = 13.6, START_LEN = 8.6;
+const START_FROM = 13.6, START_LEN = 8.6, CATCH = 2.12;
 const run = biquad(biquad(source("R04-24"), "hp", 32), "lp", 6500), start = run.slice(S(START_FROM), S(START_FROM + START_LEN));
 const raw = dB(rms(run, S(20), S(27))), crank = start.map((v) => v * 10 ** ((LOOP_DB - raw) / 20));
 const most = peak(crank);
@@ -252,7 +252,7 @@ const most = peak(crank);
 // ------------------------------------------------------------------ sprite
 
 interface Entry { at: number; len: number; db: number }
-const sprite: Sig[] = [], man = { rate: RATE, marker: 0.1, shotsEnd: 0, shots: {} as Record<string, Entry[]>, loops: {} as Record<string, Entry>, start: null as unknown as Entry };
+const sprite: Sig[] = [], man = { rate: RATE, marker: 0.1, shotsEnd: 0, shots: {} as Record<string, Entry[]>, loops: {} as Record<string, Entry>, start: null as unknown as Entry & { catch: number } };
 let pos = 0;
 const add = (x: Sig) => { const at = pos / RATE; sprite.push(x); pos += x.length; return at; };
 const gapS = (s: number) => add(new Float32Array(S(s)));
@@ -263,7 +263,7 @@ add(mark);
 for (const [id, list] of Object.entries(shots)) man.shots[id] = list.map((x) => { const e = { at: add(x), len: x.length / RATE, db: +dB(loudest(x, 10)).toFixed(2) }; gapS(0.03); return e; });
 gapS(0.1);
 man.shotsEnd = pos / RATE;
-{ const x = ends(most > 0.95 ? crank.map((v) => Math.tanh(v)) : crank, 0.01, 0.8); man.start = { at: add(x), len: x.length / RATE, db: LOOP_DB }; gapS(0.06); }
+{ const x = ends(most > 0.95 ? crank.map((v) => Math.tanh(v)) : crank, 0.01, 0.8); man.start = { at: add(x), len: x.length / RATE, db: LOOP_DB, catch: CATCH }; gapS(0.06); }
 for (const [id, x0] of Object.entries(loops)) {
   let x = level(x0, LOOP_DB, 0);
   const p = 0.9 / Math.max(0.9, peak(x));
@@ -281,6 +281,6 @@ mkdirSync(dirname(WAV), { recursive: true }); mkdirSync(OUT, { recursive: true }
 writeWav(WAV, [all]);
 execFileSync("ffmpeg", ["-y", "-v", "error", "-i", WAV, "-c:a", "libmp3lame", "-b:a", "96k", "-ac", "1", "-map_metadata", "-1", join(OUT, "sprite.mp3")]);
 const round = (e: Entry): Entry => ({ at: +e.at.toFixed(5), len: +e.len.toFixed(5), db: e.db });
-writeFileSync(join(OUT, "sprite.json"), JSON.stringify({ ...man, shots: Object.fromEntries(Object.entries(man.shots).map(([k, v]) => [k, v.map(round)])), loops: Object.fromEntries(Object.entries(man.loops).map(([k, v]) => [k, round(v)])), start: round(man.start) }) + "\n");
+writeFileSync(join(OUT, "sprite.json"), JSON.stringify({ ...man, shots: Object.fromEntries(Object.entries(man.shots).map(([k, v]) => [k, v.map(round)])), loops: Object.fromEntries(Object.entries(man.loops).map(([k, v]) => [k, round(v)])), start: { ...round(man.start), catch: CATCH } }) + "\n");
 console.log(`${Object.values(shots).flat().length} blows, ${Object.keys(loops).length} loops, ${(pos / RATE).toFixed(1)} s, peak ${dB(peak(all)).toFixed(1)} dBFS, ${(statSync(join(OUT, "sprite.mp3")).size / 1e6).toFixed(2)} MB`);
 if (!existsSync(join(OUT, "sprite.json"))) process.exit(1);

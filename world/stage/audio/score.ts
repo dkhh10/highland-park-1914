@@ -11,6 +11,8 @@ import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
 export const REAL_SPEED = 4;
+/** 1914: once the motor runs, the men attach an exhaust hose (S001 p.150 op 44). When, and how much quieter it gets, are estimates. */
+const HOSE_AFTER = 11, HOSE_DB = 6;
 /** Pace of feet and wheels in the bed, against real time. */
 const BED_PACE = 1.5;
 /** Chain pitch 4 in: the cars builder's estimate (docs/showpiece/facts_cars.md), so eye and ear agree. */
@@ -18,7 +20,7 @@ export const CHAIN_PITCH = 4 * 0.0254;
 
 export interface Sound { /** Seconds after the start of the frame. */ delay: number; shot: ShotId; /** dB at 1 m. */ level: number; x: number; y: number; z: number; /** Belongs to the bed, never a voice of its own. */ soft: boolean }
 export type SteadyKind = "truck" | "engine" | "murmur" | "water";
-export interface Steady { kind: SteadyKind; key: string; x: number; y: number; z: number; level: number; rate: number; outside: boolean; /** Motors: running idle, under load, or being started now. */ mode?: "idle" | "drive" | "start"; seed: number }
+export interface Steady { kind: SteadyKind; key: string; x: number; y: number; z: number; level: number; rate: number; outside: boolean; /** Motors: running idle, under load, or being started now. */ mode?: "idle" | "drive" | "start"; /** Started with the hand crank; otherwise spun by the friction drive in the floor. */ crank?: boolean; seed: number }
 export interface ScoreOut {
   sounds: Sound[]; steady: Steady[];
   /** Chains that run now, 0..1 of the three. */
@@ -313,7 +315,8 @@ export class Score {
       if (!e) continue;
       const age = this.wall - e.since, own = v > 0.15, outside = c.x > ROOM.eastX + 0.5;
       const mode = age < 0.3 && !bed ? "start" : own ? "drive" : "idle";
-      out.steady.push({ kind: "engine", key: String(c.id), x: c.x, y: c.y + 0.6, z: c.z, level: (own ? LOOP_LEVEL.drive : LOOP_LEVEL.idle) + 3 * (e.seed - 0.5), rate: own ? 0.8 + 0.2 * Math.min(2, v) + 0.05 * e.seed : 0.9 + 0.2 * e.seed, outside, mode, seed: e.seed });
+      const hose = this.year === "1914" && !own && !outside ? HOSE_DB * Math.min(1, Math.max(0, (age - HOSE_AFTER) / 3)) : 0;
+      out.steady.push({ kind: "engine", crank: this.year === "1913", key: String(c.id), x: c.x, y: c.y + 0.6, z: c.z, level: (own ? LOOP_LEVEL.drive : LOOP_LEVEL.idle) + 3 * (e.seed - 0.5) - hose, rate: own ? 0.8 + 0.2 * Math.min(2, v) + 0.05 * e.seed : 0.9 + 0.2 * e.seed, outside, mode, seed: e.seed });
     }
     for (const id of this.motors.keys()) if (!here.has(id)) this.motors.delete(id);
     for (const id of this.carSpeed.keys()) if (!here.has(id)) this.carSpeed.delete(id);

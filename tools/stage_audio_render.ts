@@ -25,7 +25,7 @@ mkdirSync(OUT, { recursive: true });
 
 /** Points of a path: seconds, x, z, compass yaw (0 = along the lines to the exit, 90 = to the right). */
 type Leg = [number, number, number, number];
-interface Scene { name: string; seconds: number; path: Leg[]; clock: { at: number; year?: Year; speed?: number; paused?: boolean }[]; calm?: boolean; /** Only the first frame: what the standing graph costs the audio thread. */ first?: boolean }
+interface Scene { name: string; seconds: number; path: Leg[]; clock: { at: number; year?: Year; speed?: number; paused?: boolean }[]; calm?: boolean; /** Only the first frame: what the standing graph costs the audio thread. */ first?: boolean; /** Seconds after the opening; default --from. */ from?: number }
 const S = { x: 245.82, z: -87.48 };
 /** 12 s at the entrance, then along the aisle at walking pace to where the finished cars leave, look round. */
 const WALK: Leg[] = [[0, S.x, S.z, 0], [12, S.x, S.z, 0], [50, S.x, -140, 0], [55, S.x, -147, 0], [60, S.x, -147, 60]];
@@ -39,6 +39,10 @@ const SCENES: Scene[] = [
   { name: "clock1913", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
   { name: "clock1914", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1914" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
 ];
+SCENES.push(
+  { name: "start1914", seconds: 40, from: 68, path: [[0, S.x, -156, -20]], clock: [{ at: 0, year: "1914" }] },
+  { name: "start1913", seconds: 40, from: 5, path: [[0, S.x, -100, -20]], clock: [{ at: 0, year: "1913" }] },
+);
 SCENES.push({ name: "cost", seconds: 20, path: still(S.z), clock: [{ at: 0, year: "1913" }], first: true });
 /** One blow every 2.5 s from known places, nothing else: is it heard from there? Metres to the right and ahead. */
 const PROBE: [string, number, number][] = [["left 3 m", -3, 0], ["right 3 m", 3, 0], ["ahead 3 m", 0, 3], ["left 10 m", -10, 0], ["right 10 m", 10, 0], ["ahead 10 m", 0, 10], ["left 30 m", -8, 29], ["right 30 m", 8, 29], ["ahead 60 m", 0, 60]];
@@ -52,7 +56,7 @@ function pose(path: Leg[], t: number): Pose {
   return { x: m(1), y: 1.66, z: m(2), fx: Math.sin(yaw), fy: 0, fz: -Math.cos(yaw) };
 }
 /** A year's simulation, stepped with the frames. */
-function plant(year: Year) {
+function plant(year: Year, from: number) {
   const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2")), sim = createSim(f.scenario, f.tables, { seed: 1 });
   sim.step(warmupMs(sim.shiftMs));
   const d = new Director(year, sim.layout(), f.tables as never);
@@ -65,7 +69,7 @@ function plant(year: Year) {
     if (t > viewed) { viewed = Math.max(t, viewed + Math.max(60, 40 * speed)); sim.step(Math.round(viewed)); d.setView(sim.view(), evs); evs = []; }
     return d.frame(t, speed, paused, dt);
   };
-  for (let i = 0; i < FROM * 20; i++) go(50, 1, false, 0.05);
+  for (let i = 0; i < from * 20; i++) go(50, 1, false, 0.05);
   return go;
 }
 function steps(s: Scene): Step[] {
@@ -75,7 +79,7 @@ function steps(s: Scene): Step[] {
   });
   const out: Step[] = [], plants = new Map<Year, ReturnType<typeof plant>>();
   let year: Year = s.clock[0].year!, speed = 1, paused = false, score = new Score(year), k = 1;
-  for (const c of s.clock) if (c.year && !plants.has(c.year)) plants.set(c.year, plant(c.year));
+  for (const c of s.clock) if (c.year && !plants.has(c.year)) plants.set(c.year, plant(c.year, s.from ?? FROM));
   for (let i = 0; i < s.seconds * FPS; i++) {
     const t = i / FPS, step: Step = { t, pose: pose(s.path, t), out: null };
     while (k < s.clock.length && s.clock[k].at <= t) {

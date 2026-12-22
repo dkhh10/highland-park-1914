@@ -12,7 +12,7 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 | Order and length of the hand movements inside an operation (start a nut, run it down, tighten, split pin ...) | `sim/params/chassis_estimates.json`: movement lists built from S001 pp.142-150, times estimated there |
 | 1914: chain hoist lowers the motor (op 10) | S001 plate p.144 |
 | 1914: brackets fixed in a press at operation 1; no hand riveting on the chassis lines, so no rivet gun is heard | S001 pp.142-150 |
-| 1914: a man fills the radiator, lever man and driver start the motor on the friction drive (op 44); the car leaves on its own power | S001 p.150 |
+| 1914: a man fills the radiator, lever man and driver start the motor on the friction drive and attach an exhaust hose (op 44); no hand crank is heard; the car leaves on its own power | S001 p.150 |
 | Crank braces for the nuts, a special nut brace on each line | S001 pp.134-135 |
 | Three chains, their speed, length, drive and idler positions | S106 p.672, S001 pp.139-150, simulation |
 | The shop next door: "the steady hum of the lathe, the incessant tapping of the hammers, the dull thud of the presses" | S001 p.416, written about the Ford shops in general, not about this wall |
@@ -29,8 +29,8 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 | Links are heard at idler, drive and along the trough beside the visitor | the same link step runs through the whole chain |
 | Hum of the chain drive (motor and gears, three slightly different) | S106 shows one drive for three lines; its noise is synthesised |
 | Slack taken up when the year changes to 1914, three clanks | dramaturgy, not an event of the simulation |
-| 1914: motors run from op 44 until the car has left | S001 p.150 names start and drive-off, not whether the motor idled between |
-| 1913: the finished car's motor is started where it stands, runs during that operation and is stopped; the car is then pushed out | the simulation has starting in operation 5; S001 does not describe completion in 1913 |
+| 1914: motors run from op 44 until the car has left; 6 dB quieter from 11 to 14 s after the start | the exhaust hose (S001 p.150) only makes sense on a running motor; the two numbers are estimates |
+| 1913: the finished car's motor is cranked by hand where it stands, runs during that operation and is stopped; the car is then pushed out | the simulation has starting in operation 5; S001 does not describe completion in 1913 |
 | Trucks: iron wheels, knocks every 0.7 to 2.9 m, about a third squeak once a turn | wheel 13.4 in from the cars builder |
 | Talk: murmur where two or more men stand waiting, 6 dB quieter in 1914; calls every 5 to 14 s (1913), 18 to 42 s (1914), never nearer than 11 m, no words | fewer men stand waiting in 1914 because the simulation says so; how much was said is not known to us |
 | Street outside: a wagon, muffled by the glass wall by 17 dB, louder through door D | order of magnitude for single glazing with open vents |

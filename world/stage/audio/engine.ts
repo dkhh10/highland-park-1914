@@ -282,7 +282,7 @@ export class Engine {
         v.set(now, w.dry * norm, w.wet * norm, w.low, starts ? 0.01 : 0.06);
         for (const src of v.src) src.playbackRate.setTargetAtTime(q.rate, now, 0.12);
         if (kind === "engine") {
-          if (starts) this.start(v, now, key);
+          if (starts) this.start(v, now, key, q.crank ? 0 : this.bank.start.catch);
           else if (!this.begun.has(key) || q.mode === "drive") { v.mixers[0].gain.setTargetAtTime(q.mode === "drive" ? 0.25 : 1, now, 0.25); v.mixers[1].gain.setTargetAtTime(q.mode === "drive" ? 1 : 0, now, 0.25); }
         }
       });
@@ -310,16 +310,16 @@ export class Engine {
     v.set(now, g.dry * n, g.wet * n, Math.min(low, directCutoff(r)), tau);
   }
 
-  /** Two pulls at the crank, the motor catches and settles into its idle: one recording, the loop after it is cut from the same one. */
-  private start(v: Loop, now: number, key: string): void {
+  /** Three pulls at the crank (left out by `skip` where a friction drive spins it), the motor catches, stumbles and settles: one recording, running over into the loop. */
+  private start(v: Loop, now: number, key: string, skip: number): void {
     this.begun.add(key);
-    const s = this.bank.start, src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer }), env = new GainNode(this.ctx, { gain: 1.25 }), t = now + 0.02;
+    const s = this.bank.start, len = s.len - skip, src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer }), env = new GainNode(this.ctx, { gain: 1.7 }), t = now + 0.02;
     src.connect(env).connect(v.low);
     v.mixers[1].gain.setTargetAtTime(0, now, 0.01);
     v.mixers[0].gain.cancelScheduledValues(now);
     v.mixers[0].gain.setTargetAtTime(0, now, 0.01);
-    v.mixers[0].gain.setTargetAtTime(1, t + s.len - 0.9, 0.35);
-    src.start(t, s.at, s.len);
+    v.mixers[0].gain.setTargetAtTime(1, t + len - 0.9, 0.35);
+    src.start(t, s.at + skip, len);
     src.onended = () => { env.disconnect(); this.begun.delete(key); };
   }
 
