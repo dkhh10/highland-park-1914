@@ -1,0 +1,65 @@
+// Loads the scanned layers (one opaque WebP per layer: albedo, normal.xy + roughness, height + cavity)
+// into two texture arrays, so the whole hall runs on one set of bindings.
+
+import * as THREE from "three/webgpu";
+import type { LayerInfo } from "./constants";
+
+export interface LayerTextures {
+  /** rgb albedo (sRGB), a height or paint mask */
+  albedo: THREE.DataArrayTexture;
+  /** r, g normal.xy, b roughness, a cavity */
+  normal: THREE.DataArrayTexture;
+  layers: LayerInfo[];
+}
+
+async function pixels(url: string, w: number, h: number): Promise<Uint8ClampedArray> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+  const c = new OffscreenCanvas(w, h);
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  return g.getImageData(0, 0, w, h).data;
+}
+
+export async function loadLayers(files: string[], layers: LayerInfo[], srcPx: number, px: number, anisotropy: number): Promise<LayerTextures> {
+  const n = files.length, S = px * px * 4;
+  const A = new Uint8Array(S * n), N = new Uint8Array(S * n);
+  await Promise.all(files.map(async (f, i) => {
+    const d = await pixels(f, px, px * 2.5);
+    const o1 = px * px * 4, o2 = px * px * 8, half = px / 2;
+    for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
+      // glTF-style v: flip rows so that v grows upwards
+      const s = ((px - 1 - y) * px + x) * 4, t = i * S + (y * px + x) * 4;
+      const hs = o2 + (Math.min(half - 1, (px - 1 - y) >> 1) * px + x) * 4;
+      A[t] = d[s]; A[t + 1] = d[s + 1]; A[t + 2] = d[s + 2]; A[t + 3] = d[hs];
+      N[t] = d[o1 + s]; N[t + 1] = d[o1 + s + 1]; N[t + 2] = d[o1 + s + 2]; N[t + 3] = d[hs + 1];
+    }
+  }));
+  const mk = (data: Uint8Array, srgb: boolean) => {
+    const t = new THREE.DataArrayTexture(data as Uint8Array<ArrayBuffer>, px, px, n);
+    t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = true; t.anisotropy = anisotropy;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.needsUpdate = true;
+    return t;
+  };
+  return { albedo: mk(A, true), normal: mk(N, false), layers };
+}
+
+export async function loadPlain(url: string, opts: { srgb?: boolean; repeat?: boolean; aniso?: number; flipY?: boolean }): Promise<THREE.Texture> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  const bmp = await createImageBitmap(await res.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none", imageOrientation: opts.flipY ? "flipY" : "none" });
+  const t = new THREE.Texture(bmp);
+  t.flipY = false;
+  t.wrapS = t.wrapT = opts.repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
+  t.anisotropy = opts.aniso ?? 1;
+  t.colorSpace = opts.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.needsUpdate = true;
+  return t;
+}

@@ -1,0 +1,108 @@
+"""Where everything in the showpiece hall stands, for both years.
+
+Reads  build/hall/derived.json, build/hall/kit/kit.json
+Writes assets/stage/hall/layout.json
+  sets.{both,1913,1914}.<part> = flat list of 8 numbers per instance:
+      X, Y, Z (plant metres), rotation about +Z (deg), scale xy, scale z, lightmap rect index (-1 none), seed 0..1
+  lm.{1913,1914}.rects = [x, y, w, h] in lightmap pixels
+  blockers.{both,1913,1914} = [minX, maxX, minZ, maxZ] (world metres)
+Run python3 world/blender/stage/hall/layout.py
+"""
+import json, math, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from meshlib import FT
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+D = json.load(open(f"{ROOT}/build/hall/derived.json")); KIT = json.load(open(f"{ROOT}/build/hall/kit/kit.json"))
+FY = D["facadeY"]; NB = len(FY) - 1; XW, XE = D["westWallInner"], D["eastWallInner"]; CLEAR = D["clearHeight"]
+LMPX = 2048
+
+
+def h01(*k):
+    h = 2166136261
+    for v in k:
+        h ^= int(round(v * 1000)) & 0xffffffff; h = (h * 16777619) & 0xffffffff; h ^= h >> 13
+    return (h % 100003) / 100003
+
+
+class Set:
+    def __init__(self): self.a = {}; self.b = []
+    def put(self, part, X, Y, Z=0., rz=0., s=1., sz=None, lm=-1, seed=None):
+        """X, Y, Z in plant feet."""
+        self.a.setdefault(part, []).append([round(X * FT, 4), round(Y * FT, 4), round(Z * FT, 4), round(rz % 360, 2), round(s, 4), round(sz if sz is not None else s, 4), lm,
+                                            round(seed if seed is not None else h01(X, Y, Z, len(part)), 4)])
+    def block(self, X0, X1, Y0, Y1): self.b.append([round(v, 3) for v in (min(X0, X1) * FT, max(X0, X1) * FT, -max(Y0, Y1) * FT, -min(Y0, Y1) * FT)])
+
+
+class Atlas:
+    """Contiguous strips for floor and soffit, shelves for all other masonry."""
+    def __init__(self): self.r = []; self.x = 1024; self.y = 4; self.row = 0; self.x0 = 1024
+    def rect(self, w, h):
+        if self.x + w + 2 > LMPX: self.x = self.x0; self.y += self.row + 2; self.row = 0
+        assert self.y + h + 2 <= LMPX, "lightmap atlas full"
+        self.r.append([self.x, self.y, w, h]); self.x += w + 2; self.row = max(self.row, h); return len(self.r) - 1
+    def strip(self, x, y, w, h): self.r.append([x, y, w, h]); return len(self.r) - 1
+
+
+def structure(S, A, year):
+    """Building fabric. Same in both years except the starter pits of 1914."""
+    fl, cl = 102, 51
+    sh = D["planBoxes"]["westWall"]
+    in_shaft = lambda y: any(q["Y"][0] - .5 < y < q["Y"][1] + .5 for q in sh)
+    for i in range(NB):
+        y = FY[i]
+        k, r = divmod(i, 19)
+        S.put("floor" if not (year == "1914" and f"floor_pit{i}" in KIT) else f"floor_pit{i}", XW, y, lm=A.strip(4 + k * 396, 4 + r * fl, 388, fl))
+        S.put("ceiling", XW, y, lm=A.strip(800, 4 + i * cl, 194, cl), seed=h01(i, 1))
+        door = y == D["doorBay"][0]
+        S.put("east_bay_door" if door else "east_bay", XE, y, lm=A.rect(128, 88))
+        S.put("west_bay", XW, y, lm=A.rect(64, 48))
+        if not door:
+            v = h01(i, 0, 7); kind = "closed" if v > D["ventShare"] + .15 else ("vent1", "vent2", "vent3")[int(h01(i, 3) * 3)]
+            S.put(f"sash_{kind}", XE + .75, y + 2, D["sash"]["sill"], seed=h01(i, 9)); S.put(f"glass_{kind}", XE + .75, y + 2, D["sash"]["sill"], seed=h01(i, 9))
+    for i, y in enumerate(FY):
+        S.put("east_pier", XE, y, lm=A.rect(64, 64)); S.put("west_pier", XW, y, lm=A.rect(64, 64))
+        for j, x in enumerate(D["rowsX"]):
+            S.put("column_a" if h01(i, j, 3) < .5 else "column_b", x, y, rz=90 * int(h01(i, j, 5) * 4), lm=A.rect(96, 96))
+            r = D["column"]["shaft"] / 2; S.block(x - r, x + r, y - r, y + r)
+    S.block(XE - .1, XE + 2, FY[0] - 5, FY[-1] + 5); S.block(XW - 2, XW + .4, FY[0] - 5, FY[-1] + 5)
+    S.block(XW, XE, FY[0] - 3, FY[0]); S.block(XW, XE, FY[-1], FY[-1] + 3)
+    for i, q in enumerate(sh):
+        if f"shaft{i}" in KIT: S.put(f"shaft{i}", XW, q["Y"][0], lm=A.rect(192, 192))
+        S.block(XW, XW + 20, *q["Y"])
+    if "end_wall" in KIT:
+        S.put("end_wall", XW, FY[0], lm=A.rect(128, 40)); S.put("end_wall", XE, FY[-1], rz=180, lm=A.rect(128, 40))
+
+
+SHAFTS = [q["Y"] for q in D["planBoxes"]["westWall"]]
+def clear_of_shafts(x, y0, y1): return x > XW + 21 or not any(a - 1 < y1 and y0 < b + 1 for a, b in SHAFTS)
+
+
+def services(S, year):
+    z = CLEAR
+    for i in range(NB):
+        y = FY[i]
+        S.put("pipe4", 772.0, y, z - 1.45, seed=h01(i, 21)); S.put("pipe2", 773.1, y, z - 1.35, seed=h01(i, 22))
+        S.put("pipe1", 788.4, y, z - 1.3, seed=h01(i, 23)); S.put("pipe2", 797.6, y, z - 1.35, rz=0, seed=h01(i, 24))
+        for x in (805.6, 780.4): S.put("conduit", x, y, z, seed=h01(i, x))
+        if clear_of_shafts(755, y, y + 20): S.put("conduit", 755.2, y, z, seed=h01(i, 755))
+        for x in (805.6, 780.4, 755.2):
+            for dy in (5., 15.):
+                if clear_of_shafts(x, y + dy - 1, y + dy + 1): S.put("lamp", x + .03, y + dy, z - .08, rz=360 * h01(i, x, dy), s=1., sz=.92 + .16 * h01(i, x, dy, 2))
+
+
+def main():
+    out = dict(schema="hall_layout/1", clear=CLEAR * FT, x=[XW * FT, XE * FT], y=[FY[0] * FT, FY[-1] * FT], bay=20 * FT, sets={}, lm={}, blockers={}, sun=D["sun"])
+    try: import layout_dressing as ld
+    except ImportError: ld = None
+    for year in ("1913", "1914"):
+        S, A = Set(), Atlas(); structure(S, A, year); services(S, year)
+        if ld: ld.dress(S, A, year, D, KIT)
+        out["sets"][year] = S.a; out["blockers"][year] = S.b; out["lm"][year] = dict(px=LMPX, rects=A.r)
+        print(year, sum(len(v) for v in S.a.values()), "instances,", sum(len(v) * KIT[k]["lods"][0]["tris"] for k, v in S.a.items() if k in KIT), "tris at LOD0, atlas y", A.y + A.row,
+              "missing", [k for k in S.a if k not in KIT])
+    json.dump(out, open(f"{ROOT}/assets/stage/hall/layout.json", "w"), separators=(",", ":"))
+
+
+if __name__ == "__main__": main()

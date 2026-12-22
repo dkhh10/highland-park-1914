@@ -284,11 +284,11 @@ def conduit(q, seed=0):
 
 
 def main():
-    part("column_a", "masonry", [column(1, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[64, 64])
-    part("column_b", "masonry", [column(2, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[64, 64])
+    part("column_a", "masonry", [column(1, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[96, 96])
+    part("column_b", "masonry", [column(2, 0), column(1, 1), column(1, 2)], [22, 60, 400], lm=[96, 96])
     part("east_pier", "masonry", [east_pier(3, 0), east_pier(3, 1)], [26, 400], lm=[64, 64])
-    part("east_bay", "masonry", [east_bay(5, 0), east_bay(5, 1)], [30, 400], lm=[96, 64])
-    part("east_bay_door", "masonry", [east_bay(6, 0, True), east_bay(6, 1, True)], [30, 400], lm=[96, 64])
+    part("east_bay", "masonry", [east_bay(5, 0), east_bay(5, 1)], [30, 400], lm=[128, 88])
+    part("east_bay_door", "masonry", [east_bay(6, 0, True), east_bay(6, 1, True)], [30, 400], lm=[128, 88])
     part("west_pier", "masonry", [west_pier(7, 0), west_pier(7, 1)], [26, 400], lm=[64, 64])
     part("west_bay", "masonry", [west_bay(8, 0), west_bay(8, 1)], [30, 400], lm=[64, 48])
     part("ceiling", "masonry", [ceiling(9, 0, XE + .1 - XW), ceiling(9, 1, XE + .1 - XW)], [45, 400], lm="planar")
