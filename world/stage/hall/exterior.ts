@@ -85,7 +85,7 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   sw = sw.mul(door.mul(smoothstep(0.3, 0.7, w2.r)).mul(-0.42).add(1)); c = mix(c, sw, walk); nx = mix(nx, sN.xy.mul(2).sub(1).mul(0.7), walk);
   c = mix(c, vec3(0.27, 0.255, 0.23).mul(mix(0.7, 1.15, w2.g)), kerb);
   // yard: cinders and trodden earth
-  const e1 = A(4, p, 1.7), en = Nn(3, p.yx, 0.6); c = mix(c, e1.rgb.mul(mix(vec3(0.42, 0.40, 0.38), vec3(0.72, 0.66, 0.58), smoothstep(0.4, 0.66, w1.r))).mul(mix(0.8, 1.15, w2.b)), yard); nx = mix(nx, en.xy.mul(2).sub(1).mul(1.3), yard);
+  const e1 = A(4, p, 1.7), en = Nn(3, p.yx, 0.6); c = mix(c, mix(vec3(lum(e1.rgb)), e1.rgb, 0.35).mul(mix(vec3(0.42, 0.40, 0.38), vec3(0.78, 0.72, 0.64), smoothstep(0.4, 0.66, w1.r))).mul(mix(0.8, 1.15, w2.b)), yard); nx = mix(nx, en.xy.mul(2).sub(1).mul(1.3), yard);
   // drips, droppings, straw; dirt washed into the gutters; a few damp hollows
   const st = texture(stain, p.div(4.6)), gut = max(smoothstep(3.0, 0.2, abs(X.sub(879.2))), smoothstep(1.6, 0.1, abs(X.sub(830.4))).mul(0.6)).mul(road);
   c = c.mul(st.r.mul(0.5).mul(max(door, road.mul(0.8))).oneMinus()); c = mix(c, vec3(0.20, 0.155, 0.085), smoothstep(0.80, 0.90, texture(noise, p.div(0.61)).b.mul(0.5).add(w1.b.mul(0.5))).mul(road).mul(0.55)); c = mix(c, vec3(0.085, 0.07, 0.052), gut.mul(w2.r.mul(0.6).add(0.35)));
@@ -124,8 +124,8 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   }
   const both = new Boxes(), year = uniform(0);
   // the street falls from the wall to the far gutter; the cars leave on the level strip next to the wall
-  const prof: [number, number][] = [[817.9, -0.012], [819.3, -0.012], [829.3, -0.02], [829.9, -0.02], [838, -0.02], [862, -0.05], [879.4, -0.17], [880, -0.17], [880.05, -0.02], [886, -0.03], [889, -0.11], [1500, -0.11]];
-  const gp: number[] = [], gi: number[] = [], Y0 = -250, Y1 = 1050;
+  const prof: [number, number][] = [[817.9, -0.012], [819.3, -0.012], [829.3, -0.02], [829.9, -0.02], [838, -0.02], [862, -0.05], [879.4, -0.17], [880, -0.17], [880.05, -0.02], [886, -0.03], [889, -0.11], [1500, -0.11], [2700, -0.11]];
+  const gp: number[] = [], gi: number[] = [], Y0 = -900, Y1 = 1900;
   prof.forEach(([X, y], i) => { gp.push(X * FT, y, -Y0 * FT, X * FT, y, -Y1 * FT); if (i) { const k = i * 2; gi.push(k - 2, k, k + 1, k - 2, k + 1, k - 1); } });
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3)); gg.setIndex(gi); gg.computeVertexNormals();
   const ground = new THREE.Mesh(gg, groundMaterial(layers, noise, stain, shade, STREET, year)); ground.name = "street_ground"; ground.frustumCulled = false; ground.renderOrder = 3;

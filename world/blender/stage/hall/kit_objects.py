@@ -206,7 +206,9 @@ GARMENTS = ["jacket0", "jacket1", "waistcoat", "jacket0", "longcoat", "jacket1",
 def sim(m, name, at, q, r=I3, layer="wool", tint=(.5, .5, .5), grime=.25, press=None):
     """A piece from cloth.py (cloth simulation), its seams and folds in the mesh; press = (height, spread): trodden flat."""
     if not _CLOTH: _CLOTH.update(np.load(os.path.join(ROOT, "build/hall/cloth.npz")))
+    flip = name == "jacket1"; name = "jacket0" if flip else name  # the second jacket of cloth.py came to rest askew; the first one serves mirrored
     V, F = _CLOTH[f"{name}_v{q}"].astype(float), _CLOTH[f"{name}_f{q}"].astype(int); r = np.asarray(r, float)
+    if flip: V = V.copy(); V[:, 1] *= -1; V[:, 4] *= -1; F = F[:, ::-1]
     if press:
         h, b = press; V = V.copy(); top = V[:, 2].max(); k = h / top; V[:, :3] *= (b, b, k); N = V[:, 3:6] / (b, b, k); V[:, 3:6] = N / np.linalg.norm(N, axis=1, keepdims=True)
     m.style(layer=layer, tint=tint, metal=0., grime=grime); return m.add(V[:, :3] @ r.T + np.asarray(at, float), V[:, 3:6] @ r.T, V[:, 6:8], F, cav=V[:, 8], wear=V[:, 9])

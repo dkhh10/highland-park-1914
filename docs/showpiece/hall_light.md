@@ -85,11 +85,11 @@ Status: format fixed 2026-12-22. Numbers in the tables are what `light.json` sta
 
 ## Measured bake (22 Dec, 192 samples, Metal, `-t 4`)
 
-About 5 min per year in four resumable steps (1914: 90 + 57 + 68 + 58 s, 1913: 94 + 61 + 70 + 52 s). `bake_pack.py`
+About 5 min per year in four resumable steps (1914: 94 + 51 + 70 + 32 s, 1913: 78 + 35 + 67 + 33 s; round 2, final wall colours). `bake_pack.py`
 takes outliers to the local median and widens its filter where grain exceeds structure; the dark west side needs it.
 Mean irradiance at 1.5 m height without direct sun, in lux (probe grid, 1 unit = 6,000 lux), from the west wall to the windows:
 
 | X, ft | 743 | 756 | 769 | 782 | 795 | 808 |
 |---|---|---|---|---|---|---|
-| 1913 | 150 | 150 | 250 | 380 | 880 | 2,170 |
-| 1914 | 180 | 130 | 200 | 290 | 680 | 1,800 |
+| 1913 | 150 | 150 | 250 | 380 | 860 | 2,140 |
+| 1914 | 180 | 130 | 200 | 280 | 670 | 1,780 |
