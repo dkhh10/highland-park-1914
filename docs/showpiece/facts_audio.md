@@ -23,7 +23,7 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 
 | Heard | Reasoning |
 |---|---|
-| Loudness of every sound at 1 m (`sounds.ts`): hammer 98, heavy part 98, tap 86, wrench 81, step 69, idling motor 79, driving 86, truck 84 dB | everyday orders of magnitude; no measurement of the period |
+| Loudness of every sound at 1 m (`sounds.ts`): hammer 98, heavy part 98, tap 86, wrench 81, step 69, idling motor 79, driving 86, truck 76, chain link on the sprocket 91, chain drive 84, murmur of three men 62 dB | everyday orders of magnitude; no measurement of the period. Trucks and talk were lowered and the chain raised after the first render, in which rumble (1913) and murmur (1914) covered the work: a choice for legibility, not a finding |
 | Which noise a hand movement makes: 1 to 3 pulls to tighten, 2 to 3 taps on a split pin, a click per turn of the brace, 1 to 3 hammer blows to line up a hole | mechanics of the movement; S001 gives the work, not the blows |
 | Chain links: pitch 4 in, so a link seats every 3.3 s per line at the simulated speed; the three lines a third of a pitch apart | pitch from the cars builder (`facts_cars.md`); offset free |
 | Links are heard at idler, drive and along the trough beside the visitor | the same link step runs through the whole chain |
@@ -34,10 +34,11 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 | Trucks: iron wheels, knocks every 0.7 to 2.9 m, about a third squeak once a turn | wheel 13.4 in from the cars builder |
 | Talk: murmur where two or more men stand waiting, 6 dB quieter in 1914; calls every 5 to 14 s (1913), 18 to 42 s (1914), never nearer than 11 m, no words | fewer men stand waiting in 1914 because the simulation says so; how much was said is not known to us |
 | Street outside: a wagon, muffled by the glass wall by 17 dB, louder through door D | order of magnitude for single glazing with open vents |
-| Room: absorption of surfaces, men (0.6 m2 at 1 kHz) and stock; reverberation 2.5 s with 600 men, 3.2 s with 210 (1 kHz). One impulse response for 400 men serves both years | Eyring; textbook coefficients. The difference between the years is small beside the other changes |
+| Room: absorption of surfaces, men (0.6 m2 at 1 kHz) and stock; reverberation 1.8 s with 600 men, 2.2 s with 210 (1 kHz). One impulse response for 400 men serves both years | Eyring; textbook coefficients. The difference between the years is small beside the other changes |
 | Fall-off with distance in a flat room | Kuttruff's law, quoted from memory, not checked in the book |
 | Highs lost behind men and cars, 14 m reference distance | estimate |
-| Real loudness range compressed to 86 % | so that steps and hammers fit on ordinary speakers |
+| 35 % of the scattered sound is heard at the source, the rest from the hall | floor and slab are close, their echoes come within some 20 ms and fuse with the blow |
+| Real loudness range compressed to 86 %; the ear settles within seconds and takes back two fifths of the difference to 82 dB, at most 9 dB | so that steps and hammers fit on ordinary speakers; the same law for both years |
 
 ## 3. Clock
 
@@ -52,3 +53,15 @@ change of year and limits peaks further.
   the moment of the blow. Place and operation agree, the single stroke may not.
 - The hammer of a Ford assembler of 1914, a Ford chain block and the chain drive itself are stood in for by
   other tools of the same kind.
+
+## 5. Measured (tools/stage_audio_render.ts, 22 Dec 2026)
+
+Nobody has listened to it yet. Same 60 s walk in both years, rendered offline:
+
+| | 1913 | 1914 |
+|---|---|---|
+| Loudness, peak | -24.8 LUFS, -4.6 dBFS | -28.4 LUFS, -11.3 dBFS |
+| Median level of 100 ms pieces | -31 dB | -37 dB |
+| Blows placed | 14 369 | 2 453 |
+| 40-125 Hz against 1-4 kHz | about even | 7 dB weaker |
+| Repetition while standing at the entrance | none at the chain's step | weak peaks at 1.10, 2.24, 3.34 s: the chain's step on three lines |
