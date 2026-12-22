@@ -5,18 +5,18 @@
 // What makes it calm: it goes down only when frames come late AND our passes are long; a step that did not make the passes
 // shorter is given back; a step up that had to be taken back doubles the wait before the next one.
 
-export interface Level { scale: number; settled: number; haze: number; ssr: number; /** GPU time of a frame against level 0 (measured, facts_core.md). */ cost: number }
+export interface Level { scale: number; settled: number; haze: number; ssr: number; /** GPU time of a frame against level 0 (measured by turns, 1914 start at 1440p, facts_core.md). */ cost: number }
 /** Level 0 is where the high tier starts; negative levels are for GPUs with time to spare. */
 export const LADDER: readonly Level[] = [
-  { scale: 0.67, settled: 1, haze: 1, ssr: 1, cost: 1.12 },
-  { scale: 0.61, settled: 1, haze: 1, ssr: 1, cost: 1.06 },
+  { scale: 0.67, settled: 1, haze: 1, ssr: 1, cost: 1.15 },
+  { scale: 0.61, settled: 1, haze: 1, ssr: 1, cost: 1.08 },
   { scale: 0.55, settled: 1, haze: 1, ssr: 1, cost: 1 },
-  { scale: 0.52, settled: 0.95, haze: 1, ssr: 1, cost: 0.96 },
-  { scale: 0.5, settled: 0.9, haze: 1, ssr: 1, cost: 0.92 },
-  { scale: 0.48, settled: 0.85, haze: 0.8, ssr: 1, cost: 0.88 },
-  { scale: 0.46, settled: 0.8, haze: 0.65, ssr: 1, cost: 0.84 },
-  { scale: 0.44, settled: 0.75, haze: 0.55, ssr: 1, cost: 0.81 },
-  { scale: 0.42, settled: 0.7, haze: 0.5, ssr: 1, cost: 0.78 },
+  { scale: 0.52, settled: 0.95, haze: 1, ssr: 1, cost: 0.944 },
+  { scale: 0.5, settled: 0.9, haze: 1, ssr: 1, cost: 0.913 },
+  { scale: 0.48, settled: 0.85, haze: 0.8, ssr: 1, cost: 0.879 },
+  { scale: 0.46, settled: 0.8, haze: 0.65, ssr: 1, cost: 0.846 },
+  { scale: 0.44, settled: 0.75, haze: 0.55, ssr: 1, cost: 0.822 },
+  { scale: 0.42, settled: 0.7, haze: 0.5, ssr: 1, cost: 0.787 },
 ];
 export const START_LEVEL = 2;
 // Occlusion (0.45 ms) and floor reflections (0.3 ms) stay on at every level: without them the floor changes its tone, and that shows.
@@ -24,7 +24,7 @@ export const START_LEVEL = 2;
 /** 60 pictures a second; faster screens get what is left over. */
 const FRAME = 1 / 60;
 /** GPU milliseconds of our passes: above HIGH they can be the cause of late frames; a step up must stay below ROOM. */
-const HIGH = 12.5, ROOM = 14, AIM = 13;
+const HIGH = 12.5, ROOM = 14, AIM = 13, EASY = 9.5;
 const WINDOW = 90, MIN_SECONDS = 1.2;
 const WAIT = 10, LONGEST = 160;
 
@@ -89,8 +89,10 @@ export class Governor {
       this.trial = { from, gpu };
       return say("down");
     }
-    this.quiet = late < 0.08 ? this.quiet + span : 0;
-    if (this.level > this.best && this.quiet > this.wait && (!gpu || gpu * (L[this.level - 1].cost / L[this.level].cost) < ROOM)) {
+    // late frames while our passes are short come from elsewhere: they must not keep the picture coarse for ever
+    const next = gpu && this.level > this.best ? gpu * (L[this.level - 1].cost / L[this.level].cost) : 0;
+    this.quiet = late < 0.08 || (next && next < EASY) ? this.quiet + span : 0;
+    if (this.level > this.best && this.quiet > this.wait && next < ROOM) {
       this.level--; this.lastUp = this.t; this.quiet = 0;
       return say("up");
     }

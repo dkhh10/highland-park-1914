@@ -43,6 +43,10 @@ describe("governor", () => {
     expect(turns).toBeLessThanOrEqual(4);
     expect(moves.length).toBeLessThanOrEqual(12);
   });
+  it("does not leave the picture coarse because of late frames that are not ours", () => {
+    const { g } = play(240, (t) => (t < 20 ? 19 : 7), (t) => (Math.floor(t * 2) % 3 ? 0 : 25));
+    expect(g.level).toBeLessThanOrEqual(START_LEVEL);
+  });
   it("gives a step back that did not help", () => {
     // the GPU timer shows long passes whatever the level is
     const g = new Governor(); const seen: number[] = [];
