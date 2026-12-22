@@ -7,7 +7,8 @@ import type { StageFrame, Year } from "../contract";
 import { hash01 } from "../../src/instances";
 import { LINES, ROOM } from "./acoustics";
 import { density, phrase, type Phrase } from "./phrases";
-import { SEEN, SEEN_MEN, strokes, type Hands } from "./strokes";
+import { Feet } from "./feet";
+import { SEEN, idle, strokes, type Hands } from "./strokes";
 import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
@@ -61,11 +62,13 @@ export class Score {
   private last = -1;
   private wall = 0;
   private reach = 0;
-  /** Within this distance (m) a man strikes with the clip on screen. */
-  private seen = SEEN;
   private ear: Ear | null = null;
   private ownStride = 0;
   private dockZ = Infinity;
+
+  private readonly feet = new Feet();
+  /** For frames that are not heard: feet are counted from the first frame on, as the picture does. A year has its own Score. */
+  follow(f: StageFrame): void { this.feet.follow(f); }
 
   constructor(readonly year: Year, seed = 7) { this.seed = seed; }
 
@@ -84,6 +87,7 @@ export class Score {
   }
 
   frame(f: StageFrame, ear: Ear): ScoreOut {
+    this.feet.follow(f);
     const out: ScoreOut = { sounds: [], steady: [], chains: 0, bed: f.speed > REAL_SPEED, rush: Math.max(0, Math.min(1, Math.log(f.speed / REAL_SPEED) / Math.log(1000 / REAL_SPEED))), reach: this.reach };
     const jump = this.last >= 0 && (f.t < this.last - 1 || f.t - this.last > 3000 * Math.max(1, f.speed));
     if (jump) this.reset();
@@ -114,7 +118,7 @@ export class Score {
     let started: { id: string; m: Man; op: string; car: number }[] | null = null;
     for (const p of f.men) {
       let m = this.men.get(p.id);
-      if (!m) this.men.set(p.id, (m = { who: this.rnd(), op: null, progress: 0, phrase: null, next: 0, clip: null, phase: 0, cue: 0, stride: this.rnd(), left: false, carrying: p.carrying, car: -1, fresh: true }));
+      if (!m) this.men.set(p.id, (m = { who: this.rnd(), op: null, progress: 0, ...idle(), cue: 0, stride: this.rnd(), left: false, carrying: p.carrying, car: -1, fresh: true }));
       const works = p.op !== null && p.progress >= 0;
       if (works && (m.op !== p.op || p.progress < m.progress - 0.2)) {
         m.op = p.op; m.phrase = null;
@@ -161,7 +165,7 @@ export class Score {
         strokes(p, this.year, f.t, f.speed, m, p0, p1, false); // moves on, so that a slower clock finds its place
         continue;
       }
-      const seen = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2 <= this.seen * this.seen;
+      const seen = (p.x - ear.x) ** 2 + (p.z - ear.z) ** 2 <= SEEN * SEEN;
       for (const { hit, when } of strokes(p, this.year, f.t, f.speed, m, p0, p1, seen)) say(hit.shot, x, y, z, hit.gain, dt * when, bed, m.who);
     }
   }
@@ -178,7 +182,6 @@ export class Score {
     const d: number[] = [];
     for (const p of f.men) if (p.action === "work" && p.progress >= 0 && this.men.get(p.id)?.phrase?.hits.length) d.push(Math.hypot(p.x - ear.x, p.z - ear.z));
     d.sort((a, b) => a - b);
-    this.seen = Math.min(SEEN, d[SEEN_MEN - 1] ?? SEEN) + 1e-6;
     const want = Math.max(5, Math.min(18, d[Math.min(9, d.length - 1)] ?? 10));
     return (this.reach = this.reach ? this.reach + (want - this.reach) * (1 - Math.exp(-dt / 1.5)) : want);
   }
@@ -199,7 +202,18 @@ export class Score {
         }
       }
       m.carrying = p.carrying;
-      if (p.speed < 0.25 || p.y > 0.2) continue;
+      if (p.y > 0.2) continue;
+      if (!bed) {
+        const heels = this.feet.of(p.id);
+        if (!heels.length) continue;
+        const far = Math.abs(p.x - ear.x) + Math.abs(p.z - ear.z) > 16;
+        for (const h of heels) {
+          if (far && this.rnd() > 0.16) continue; // out there one step stands for six
+          say("step", p.x, 0.05, p.z, (far ? 8 : 0) + (p.action === "push_truck" ? 2 : p.carrying ? 1.5 : 0) + h.gain, dt * h.when, bed, m.who);
+        }
+        continue;
+      }
+      if (p.speed < 0.25) continue;
       m.stride += (Math.min(p.speed, 2.6) * dtSim * pace) / (p.action === "push_truck" ? 0.7 : 0.715);
       if (m.stride < 1) continue;
       m.stride %= 1;

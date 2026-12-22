@@ -19,5 +19,10 @@ export const CLIPS = {
   line_fit: { seconds: 3.7, speed: 0 },
   line_hammer: { seconds: 2.433, speed: 0 },
   sit: { seconds: 4.033, speed: 0 },
+  line_tap: { seconds: 3.333, speed: 0 },
+  frame_tap: { seconds: 3.433, speed: 0 },
+  frame_fit: { seconds: 3.667, speed: 0 },
+  line_brace: { seconds: 3.933, speed: 0 },
+  low_fit: { seconds: 3.667, speed: 0 },
 } as const;
 export type ClipName = keyof typeof CLIPS;

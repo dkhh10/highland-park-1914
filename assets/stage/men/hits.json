@@ -1,6 +1,57 @@
 {
  "version": 1,
  "clips": {
+  "walk": {
+   "seconds": 1.133,
+   "hits": [
+    {
+     "phase": 0.265,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.706,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "carry": {
+   "seconds": 1.133,
+   "hits": [
+    {
+     "phase": 0.265,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.706,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "push": {
+   "seconds": 1.367,
+   "hits": [
+    {
+     "phase": 0.244,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.707,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
   "frame_low": {
    "seconds": 3.667,
    "hits": [
@@ -206,6 +257,23 @@
     }
    ]
   },
+  "line_fit": {
+   "seconds": 3.7,
+   "hits": [
+    {
+     "phase": 0.375,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    },
+    {
+     "phase": 0.875,
+     "hand": "R",
+     "kind": "set",
+     "gain": -10.0
+    }
+   ]
+  },
   "line_hammer": {
    "seconds": 2.433,
    "hits": [
@@ -232,6 +300,163 @@
      "hand": "R",
      "kind": "hammer",
      "gain": -9.1
+    }
+   ]
+  },
+  "line_tap": {
+   "seconds": 3.333,
+   "hits": [
+    {
+     "phase": 0.123,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -1.5
+    },
+    {
+     "phase": 0.266,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.409,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.694,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -0.9
+    },
+    {
+     "phase": 0.837,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -0.0
+    }
+   ]
+  },
+  "frame_tap": {
+   "seconds": 3.433,
+   "hits": [
+    {
+     "phase": 0.123,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.266,
+     "hand": "R",
+     "kind": "tap",
+     "gain": 0.6
+    },
+    {
+     "phase": 0.551,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -1.9
+    },
+    {
+     "phase": 0.694,
+     "hand": "R",
+     "kind": "tap",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.837,
+     "hand": "R",
+     "kind": "tap",
+     "gain": 0.6
+    }
+   ]
+  },
+  "frame_fit": {
+   "seconds": 3.667,
+   "hits": [
+    {
+     "phase": 0.375,
+     "hand": "R",
+     "kind": "set",
+     "gain": -9.0
+    },
+    {
+     "phase": 0.875,
+     "hand": "R",
+     "kind": "set",
+     "gain": -11.0
+    }
+   ]
+  },
+  "line_brace": {
+   "seconds": 3.933,
+   "hits": [
+    {
+     "phase": 0.037,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.163,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -1.5
+    },
+    {
+     "phase": 0.287,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.412,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.537,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -1.5
+    },
+    {
+     "phase": 0.662,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.787,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.912,
+     "hand": "R",
+     "kind": "brace",
+     "gain": -1.5
+    }
+   ]
+  },
+  "low_fit": {
+   "seconds": 3.667,
+   "hits": [
+    {
+     "phase": 0.375,
+     "hand": "R",
+     "kind": "set",
+     "gain": -9.0
+    },
+    {
+     "phase": 0.875,
+     "hand": "R",
+     "kind": "set",
+     "gain": -11.0
     }
    ]
   }
