@@ -14,7 +14,7 @@ const HAIR = new Set(["hair", "brow", "mous", "lash"]);
 /** Triangle targets per LOD by part class; hair keeps every n-th strand. */
 const LODS = [
   { cloth: 1, head: 14000, boot: 2400, arm: 1, small: 1, strand: 1 },
-  { cloth: .55, head: 5200, boot: 900, arm: .5, small: .5, strand: 3 },
+  { cloth: .55, head: 5200, boot: 900, arm: .5, small: .5, strand: 2 },
   { cloth: .17, head: 1300, boot: 260, arm: .16, small: .12, strand: 0 },
   { cloth: .045, head: 300, boot: 70, arm: .05, small: 0, strand: 0 },
   { cloth: .011, head: 70, boot: 16, arm: .015, small: 0, strand: 0 },

@@ -74,7 +74,7 @@ export class ManMaterial extends THREE.MeshStandardNodeMaterial {
       const r = uv.length().mul(12), ang = uv.y.atan(uv.x), fib = hash(ang.mul(40).floor()).mul(.35).add(.75), iris = vA.rgb.mul(fib).mul(mix(1.35, .75, smoothstep(2.2, 5.6, r)));
       const ey = mix(iris, vec3(.50, .45, .40).mul(mix(vec3(1), vec3(.86, .52, .46), smoothstep(8., 13., r))), smoothstep(5.3, 6.1, r)).mul(mix(.35, 1, smoothstep(.2, .9, r.sub(5.5).abs()))).mul(smoothstep(1.7, 2.1, r));
       const c = vA.rgb.toVar(), rgh = vA.w.toVar();
-      If(skin, () => { c.assign(mix(cA.rgb, cH.rgb, head.select(1, 0))); rgh.assign(mix(nA.b, nH.b, head.select(1, 0))); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(.08); }).ElseIf(hair, () => { c.assign(vA.rgb.mul(uv.x.mul(1.1).add(.45)).mul(uv.y.mul(.5).add(.6))); }).ElseIf(cloth, () => {
+      If(skin, () => { c.assign(mix(cA.rgb, cH.rgb, head.select(1, 0))); rgh.assign(mix(nA.b, nH.b, head.select(1, 0))); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(.08); }).ElseIf(hair, () => { rgh.assign(mix(.9, vA.w, smoothstep(8, 1.5, dist))); c.assign(vA.rgb.mul(uv.x.mul(1.1).add(.45)).mul(uv.y.mul(.5).add(.6))); }).ElseIf(cloth, () => {
         c.mulAssign(fab.b.mul(1.2).add(.4)); If(sewn, () => {
           const dirt = m1.b, wear = m2.r; c.mulAssign(m2.g.mul(2)); const grime = vec3(.040, .032, .025); const lum = c.dot(vec3(.3, .6, .1)); c.assign(mix(c, mix(grime, c.mul(vec3(.42, .36, .29)), .45), dirt.mul(.86).mul(smoothstep(.0, .06, lum).mul(.5).add(.5)))); c.assign(mix(c, c.mul(1.5).add(.018), wear.mul(.45))); c.mulAssign(m2.b.mul(1.33).clamp(.4, 1.25)); rgh.subAssign(dirt.mul(.12));
         }).Else(() => { // boots, cap band: dust near the ground, scuffs from the weave
@@ -88,12 +88,12 @@ export class ManMaterial extends THREE.MeshStandardNodeMaterial {
       const N0 = vN.normalize().toVar(); N0.assign(hair.select(N0, frontFacing.select(N0, N0.negate())));
       const det = (coord: N, s: N) => { const dp1 = dFdx(positionWorld) as N, dp2 = dFdy(positionWorld) as N, d1 = dFdx(coord) as N, d2 = dFdy(coord) as N; const a = dp2.cross(N0), b2 = N0.cross(dp1); const T = a.mul(d1.x).add(b2.mul(d2.x)), B = a.mul(d1.y).add(b2.mul(d2.y)); const inv = max(T.dot(T), B.dot(B)).max(1e-20).inverseSqrt(); return T.mul(inv).mul(s.x).add(B.mul(inv).mul(s.y)); };
       const sHead = nH.xy.mul(2).sub(1), sArm = nA.xy.mul(2).sub(1), sFab = fab.xy.mul(2).sub(1).mul(vB.w).mul(near), sMac = m1.xy.mul(2).sub(1).mul(1.6);
-      const dU = det(uv, skin.select(mix(sArm, sHead, head.select(1, 0)).mul(1.15), cloth.select(sFab, vec2(0)))), dM = det(uv2, cloth.and(sewn).select(sMac, vec2(0)));
+      const dU = det(uv, skin.select(mix(sArm, sHead, head.select(1, 0)).mul(head.select(1.0, .85)), cloth.select(sFab, vec2(0)))), dM = det(uv2, cloth.and(sewn).select(sMac, vec2(0)));
       return N0.add(dU).add(dM).normalize();
     })();
     this.colorNode = vec4(S.rgb, 1); this.roughnessNode = S.w.clamp(.05, 1); this.metalnessNode = is("metal").or(is("steel")).select(float(.9), float(0));
     this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1));
-    this.wrapN = mix(vec3(vB.y), vec3(.42, .13, .07), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); void roughness; void uniform;
+    this.wrapN = mix(vec3(vB.y), vec3(.30, .11, .06), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); void roughness; void uniform;
   }
   override setupLightingModel(): any { return new ManLighting(this.wrapN, this.fuzzN); }
 }

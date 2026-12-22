@@ -2,6 +2,7 @@
 panels and draped over the skull."""
 from sim import *
 from core import _f
+import scipy.sparse as sp
 
 STYLE = {  # hair (length mm on top, sides), colour jitter; moustache; the shares are census estimates
     "A": dict(cap=True, top=.030, side=.0085, n=9000, mous=None, tilt=0.),
@@ -39,7 +40,7 @@ def strands_for(m, f):
     n = S["n"] if not S["cap"] else int(S["n"] * .5); P, t, w = sample(V, F, dens + 1e-9, n, rng); nn = np.einsum("nk,nkj->nj", w, N[F[t]]); nn /= np.linalg.norm(nn, axis=1)[:, None]; hgt = np.clip((P[:, 1] - (ear[1] + .035)) / .045, 0, 1); hgt = hgt * hgt * (3 - 2 * hgt); ed = np.einsum("nk,nk->n", w, d[F[t]]); ln = (S["side"] + (S["top"] - S["side"]) * hgt) * rng.uniform(.7, 1.15, n) * np.clip(ed / .02 + .35, .35, 1)
     if S["cap"]: ln = np.minimum(ln, .014)
     # combed: parted on the left, top hair to the right and back; sides down and back
-    part = .028; sg = np.where(P[:, 0] > part, 1., -1.); comb = np.stack([sg * .8, np.zeros(n), np.full(n, -.65)], 1) * hgt[:, None] + np.array([0, -.75, -.55]) * (1 - hgt)[:, None]; cl = rng.normal(size=(60, 3)); ci = np.argmin(((P[:, None] - P[rng.integers(0, n, 60)][None]) ** 2).sum(2), 1); comb = comb + cl[ci] * .14 + rng.normal(size=(n, 3)) * .11; s = 5 if not S["cap"] else 4; Q = np.zeros((n, s, 3)); Q[:, 0] = P - nn * .001; lift = np.where(hgt > .3, .34, .24) * rng.uniform(.6, 1.3, n); dr = comb - nn * (comb * nn).sum(1, keepdims=True); dr /= np.linalg.norm(dr, axis=1)[:, None]; dr = dr + nn * lift[:, None]; dr /= np.linalg.norm(dr, axis=1)[:, None]
+    part = .030 + .004 * np.sin(P[:, 2] * 60); sg = np.where(P[:, 0] > part, 1., -1.); comb = np.stack([sg * .8, np.zeros(n), np.full(n, -.65)], 1) * hgt[:, None] + np.array([0, -.75, -.55]) * (1 - hgt)[:, None]; cl = rng.normal(size=(60, 3)); ci = np.argmin(((P[:, None] - P[rng.integers(0, n, 60)][None]) ** 2).sum(2), 1); comb = comb + cl[ci] * .14 + rng.normal(size=(n, 3)) * .11; s = 5 if not S["cap"] else 4; Q = np.zeros((n, s, 3)); Q[:, 0] = P - nn * .001; lift = np.where(hgt > .3, .34, .24) * rng.uniform(.6, 1.3, n); dr = comb - nn * (comb * nn).sum(1, keepdims=True); dr /= np.linalg.norm(dr, axis=1)[:, None]; dr = dr + nn * lift[:, None]; dr /= np.linalg.norm(dr, axis=1)[:, None]
     for i in range(1, s):
         q = Q[:, i - 1] + dr * (ln / (s - 1))[:, None]; c, tr, ww, dd = bv.closest(q); fn = np.einsum("nk,nkj->nj", ww, N[F[tr]]); h = ((q - c) * fn).sum(1); mn = .0012 + .0085 * hgt * np.clip(ln / .05, 0, 1) * rng.uniform(.25, 1., n); q = q + fn * np.maximum(0, mn * min(1, i / 2) - h)[:, None]; Q[:, i] = q; dr = q - Q[:, i - 1]; dr /= np.maximum(np.linalg.norm(dr, axis=1), 1e-6)[:, None]; dr = dr - fn * .20 * hgt[:, None] + np.array([0, -.05, 0]) + rng.normal(size=(n, 3)) * .035; dr /= np.linalg.norm(dr, axis=1)[:, None]
     side = np.cross(dr, nn); out.append(dict(name="hair", mat="hair", **ribbons(Q, np.where(hgt > .4, .00042, .00030) * rng.uniform(.8, 1.4, n) * (1.7 if not S["cap"] else 1.25), side, rng.uniform(size=n), .35, nn + side / np.linalg.norm(side, axis=1)[:, None] * rng.normal(size=(n, 1)) * .55)))
@@ -85,10 +86,12 @@ def cap_for(m, f, atlas=None, show=False):
     for l in range(L_): q = X[l * n:(l + 1) * n]; e = th * R0 * 1.05; h = np.linalg.norm(q - band, axis=1); uv[l * n:(l + 1) * n] = np.stack([e, h], 1) if l < rim else np.stack([q[:, 0], q[:, 2]], 1)
     uv[-1] = X[-1][[0, 2]]
     if show or not os.path.exists(c):
-        rng = np.random.default_rng(ord(m)); e = np.unique(np.sort(np.concatenate([Fc[:, [0, 1]], Fc[:, [1, 2]], Fc[:, [2, 0]]]), 1), axis=0); L0 = np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1) * (1 + (.045 + .02 * rng.normal(size=len(e))) * np.clip(np.linalg.norm((X[e].mean(1) - H['c'])[:, [0, 2]], axis=1) / .07 - .45, 0, 1)); fab = SimpleCloth(X, Fc, e, L0, rho=.5, ks=900., kappa=9e-5); bV, bF = f32(V), i32(F); pin = np.arange(2 * n); peakhold = [2 * n + (rows - 1) * n + i for i in range(n) if fr[i] > .93]; X1 = fab.settle(bV, bF, pin, peakhold, 70); np.savez(c, X=X1)
+        rng = np.random.default_rng(ord(m)); e = np.unique(np.sort(np.concatenate([Fc[:, [0, 1]], Fc[:, [1, 2]], Fc[:, [2, 0]]]), 1), axis=0); L0 = np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1) * (1 + (.034 + .012 * rng.normal(size=len(e))) * np.clip(np.linalg.norm((X[e].mean(1) - H['c'])[:, [0, 2]], axis=1) / .07 - .45, 0, 1)); fab = SimpleCloth(X, Fc, e, L0, rho=.5, ks=900., kappa=3.2e-4); bV, bF = f32(V), i32(F); pin = np.arange(2 * n); peakhold = [2 * n + (rows - 1) * n + i for i in range(n) if fr[i] > .93]; X1 = fab.settle(bV, bF, pin, peakhold, 70); np.savez(c, X=X1)
     X1 = np.load(c)["X"]; out = []
     # cloth thickness is not visible except at the band: a leather sweatband edge inside
-    N = vnormals(X1, Fc); out.append(dict(name="cap", mat="cap", V=X1, F=Fc, uv=uv, N=N)); b0 = X1[:n]; ins = b0 - D_ * .0035; up = ins + [0, .016, 0]; Vb = np.vstack([b0, ins, ins, up]); Nb = np.vstack([np.tile([0, -1., 0], (2 * n, 1)), -D_, -D_]); q = []
+    Fc0, uv0 = Fc, uv; X1s = X1.copy(); e = np.unique(np.sort(np.concatenate([Fc[:, [0, 1]], Fc[:, [1, 2]], Fc[:, [2, 0]]]), 1), axis=0); A = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(X1),) * 2).tocsr(); A = sp.diags(1 / np.asarray(A.sum(1)).ravel()) @ A; rad = np.linalg.norm((X1 - H["c"])[:, [0, 2]], axis=1); fr_ = np.clip(1.15 - rad / .06, .18, 1) * (np.arange(len(X1)) >= 2 * n)
+    for _ in range(14): X1s += (A @ X1s - X1s) * (fr_ * .5)[:, None]
+    X1 = X1s; X1, Fc, uv = subdivide(X1, Fc, uv); X1[-0:] = X1[-0:]; N = vnormals(X1, Fc); out.append(dict(name="cap", mat="cap", V=X1, F=Fc, uv=uv, N=N)); b0 = X1[:n]; ins = b0 - D_ * .0035; up = ins + [0, .016, 0]; Vb = np.vstack([b0, ins, ins, up]); Nb = np.vstack([np.tile([0, -1., 0], (2 * n, 1)), -D_, -D_]); q = []
     for i in range(n): j = (i + 1) % n; q += [(i, n + i, j), (j, n + i, n + j), (2 * n + i, 3 * n + i, 2 * n + j), (2 * n + j, 3 * n + i, 3 * n + j)]
     out.append(dict(name="capband", mat="leather", V=Vb, F=np.array(q, np.int32), uv=Vb[:, [0, 1]], N=Nb))
     # peak: a stiff cloth-covered crescent below the front of the crown
@@ -98,9 +101,16 @@ def cap_for(m, f, atlas=None, show=False):
     for l in (0, 1):
         for i in range(b - 1): q += [(l * b + i, (l + 1) * b + i, l * b + i + 1), (l * b + i + 1, (l + 1) * b + i, (l + 1) * b + i + 1)]
     q = np.array(q); u = np.vstack(uvk); o = len(Vt); VV = np.vstack([Vt, bot, Rv]); FF = np.vstack([FQ, FQ[:, ::-1] + o, q + 2 * o]); NNp = np.vstack([Nt, -Nt, Rn]); NNp /= np.linalg.norm(NNp, axis=1)[:, None]; out.append(dict(name="peak", mat="cap", V=VV, F=FF.astype(np.int32), uv=np.vstack([u, u, u[rimi], u[rimi] + .002, u[rimi] + .004]), N=NNp)); 
-    btn = X1[-1]; k = 10; a = np.arange(k) * 2 * np.pi / k; bv = np.vstack([btn + np.stack([np.cos(a) * .008, 0 * a, np.sin(a) * .008], 1), btn + np.stack([np.cos(a) * .006, 0 * a + .003, np.sin(a) * .006], 1), [btn + [0, .004, 0]]]); bf = []
+    btn = X1[len(uv0) - 1]; k = 10; a = np.arange(k) * 2 * np.pi / k; bv = np.vstack([btn + np.stack([np.cos(a) * .008, 0 * a, np.sin(a) * .008], 1), btn + np.stack([np.cos(a) * .006, 0 * a + .003, np.sin(a) * .006], 1), [btn + [0, .004, 0]]]); bf = []
     for i in range(k): j = (i + 1) % k; bf += [(i, k + i, j), (j, k + i, k + j), (k + i, 2 * k, k + j)]
     out.append(dict(name="capbtn", mat="cap", V=bv, F=np.array(bf, np.int32), uv=bv[:, [0, 2]])); return out
+
+
+def subdivide(V, F, uv):
+    """One step of Loop subdivision (borders kept) for a rounder silhouette."""
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); op = np.concatenate([F[:, 2], F[:, 0], F[:, 1]]); u, inv, c = np.unique(np.sort(E, 1), axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); n = len(V); so = np.zeros((len(u), 3)); np.add.at(so, inv, V[op]); mid = (V[u[:, 0]] + V[u[:, 1]]) / 2; m = np.where((c == 2)[:, None], .375 * (V[u[:, 0]] + V[u[:, 1]]) + .125 * so, mid); bd = np.zeros(n, bool); bd[u[c == 1]] = True; nb = np.zeros((n, 3)); k = np.zeros(n)
+    for a, b in ((0, 1), (1, 0)): np.add.at(nb, u[:, a], V[u[:, b]]); np.add.at(k, u[:, a], 1)
+    be = 3 / (8 * np.maximum(k, 3)); V0 = np.where(bd[:, None], V, V * (1 - k * be)[:, None] + nb * be[:, None]); t = len(F); i = inv + n; a, b, c_ = i[:t], i[t:2 * t], i[2 * t:]; F2 = np.concatenate([np.stack([F[:, 0], a, c_], 1), np.stack([a, F[:, 1], b], 1), np.stack([c_, b, F[:, 2]], 1), np.stack([a, b, c_], 1)]); return np.vstack([V0, m]), F2.astype(np.int32), np.vstack([uv, (uv[u[:, 0]] + uv[u[:, 1]]) / 2])
 
 
 class SimpleCloth:

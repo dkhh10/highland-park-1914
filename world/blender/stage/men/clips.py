@@ -143,7 +143,7 @@ def build(m):
         P = fk(J, R[t], r[t]); a = ang[t]; shaft = np.array([-np.cos(a) * .96, np.sin(a), -.28]); shaft /= np.linalg.norm(shaft); g = nut + shaft * .155; miss += arm_ik(J, R[t], P, "R", g, -shaft, np.array([0, -.55, 1.]), np.array([-1, .35, -.5])); set_fingers(J, R[t], "R", "tool", .5, 3); tool.append((nut, shaft))
         g = rail + [.23 + .004 * np.sin(2 * np.pi * ph[t]), .004, .012]; miss += arm_ik(J, R[t], P, "L", g, np.array([1., 0, -.12]), np.array([0, -1., .25]), np.array([1, .3, -.55])); set_fingers(J, R[t], "L", "rest", .5, 5)
         # eyes on the nut
-        P = fk(J, R[t], r[t]); h = BI["head"]; look = R[t][h] @ np.array([0, -.35, 1.]); want = nut - P[h]; R[t][h] = rexp(rlog(align(look, want)[None])[0] * .55) @ R[t][h]
+        P = fk(J, R[t], r[t]); h = BI["head"]; look = R[t][h] @ np.array([0, -1.05, 1.]); want = nut - P[h]; R[t][h] = rexp(rlog(align(look, want)[None])[0] * .55) @ R[t][h]
     out["work"] = (R, r, 0.); print("  work misses", miss, "rail", rail.round(3)); np.savez(os.path.join(CACHE, "tool_%s.npz" % m), nut=nut, shaft=np.array([x[1] for x in tool]), rail=rail, handle=np.array([0, 1.03, hz]))
     np.savez(os.path.join(CACHE, "clips_%s.npz" % m), J=J, **{k + "_" + q: x for k, (a, b, c) in out.items() for q, x in (("R", a), ("root", b), ("speed", np.float64(c)))}); print(m, {k: (len(a), round(float(c), 3)) for k, (a, b, c) in out.items()}); return out
 

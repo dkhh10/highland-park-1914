@@ -61,7 +61,7 @@ DUCK = dict(rho=.38, ks=1500., kb=260., kappa=1.1e-4)
 WEB = dict(rho=.45, ks=2500., kb=1500., kappa=8.0e-5)
 
 
-def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17):
+def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17, stud=False):
     """Pullover work shirt: front with a half placket slit, back, sleeves, neckband. y = world height at the shoulder end."""
     C2 = (F.girth(F.armpit - .04) + ease) / 2; W2 = C2 / 2; yb = F.waist - .055; ya = F.armpit - .035; sx = F.sh["L"][0] + .028; ys = F.sh["L"][1] + .035; nx = .072; yn = float(F.ridge(np.array([nx]))[0]) + .012; ys = min(ys, yn - .025)
     arm = lambda sg: curve((sg * W2, ya), (sg * (sx - .018), ya + .085), (sg * sx, ys), n=30); sho = np.array([(sx, ys), (nx, yn)]); na = seg(plen(arm(1)), h); ns = seg(plen(sho), h); nsd = seg(ya - yb, h); nb = seg(C2, h)
@@ -101,7 +101,10 @@ def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17):
     for i, n in enumerate(names):
         if n.startswith("roll"): sti[pf == i] = 14
         if n == "band": sti[pf == i] = 25
-    G.fabric["stiff"] = sti; rho = np.where(np.isin(pf, [i for i, n in enumerate(names) if n.startswith("roll")]), SHIRT["rho"] * (3 if sleeve == "rolled" else 1.6), SHIRT["rho"]); G.fabric["rho"] = rho; G.waist_pins = ("front", "back"); return G
+    G.fabric["stiff"] = sti; rho = np.where(np.isin(pf, [i for i, n in enumerate(names) if n.startswith("roll")]), SHIRT["rho"] * (3 if sleeve == "rolled" else 1.6), SHIRT["rho"]); G.fabric["rho"] = rho; G.waist_pins = ("front", "back"); G.links = []
+    if stud:   # collar button done up, the placket below it gapes a little
+        a, b = G.ids("band", "e1"), G.ids("band", "e2")[::-1]; G.links = [(G.part[i], G.part[j], .002) for i, j in zip(a, b)]; p = G.panels["front"]; l, r = G.ids("front", "slitL"), G.ids("front", "slitR")[::-1]; k = len(l) // 2; G.links += [(G.part[l[q]], G.part[r[q]], .003) for q in (0, k)]
+    return G
 
 
 def trousers(F, h=.0150, hip=.13, knee=.51, hem=.43, turn=False):
@@ -138,13 +141,13 @@ def trousers(F, h=.0150, hip=.13, knee=.51, hem=.43, turn=False):
 
 def waistcoat(F, h=.0145, ease=.115):
     """Five-button waistcoat, V opening, pointed fronts, cotton back."""
-    C4 = (F.girth(F.armpit - .05) + ease) / 4; ya = F.armpit - .045; yb = F.waist - .055; sx = F.sh["L"][0] - .035; nx = .078; yn = float(F.ridge(np.array([nx]))[0]) + .014; ys = float(F.ridge(np.array([sx]))[0]) + .012; yv = yn - .235; ov = .012
+    C4 = (F.girth(F.armpit - .05) + ease) / 4; ya = F.armpit - .045; yb = F.waist - .055; sx = F.sh["L"][0] - .035; nx = .078; yn = float(F.ridge(np.array([nx]))[0]) + .014; ys = float(F.ridge(np.array([sx]))[0]) + .012; yv = yn - .235; ov = .021
     arm = curve((C4, ya), (sx - .012, ya + .075), (sx, ys), n=30); sho = np.array([(sx, ys), (nx, yn)]); na, ns, nsd = seg(plen(arm), h), seg(plen(sho), h), seg(ya - yb, h); P = []
     base = F.torso(1, 4 * C4, .022)
     for k in "LR":
         sg = 1 if k == "L" else -1; neck = curve((nx, yn), (nx * .93, yn - .07), (-ov, yv), n=24); hemc = np.array([(-ov, yb - .012), (.045, yb - .062), (C4, yb)]); e = {"cf": (np.array([(-ov, yv), (-ov, yb - .012)]), seg(yv - yb, h)), "hem": (hemc, seg(C4 + .05, h)), "side": (np.array([(C4, yb), (C4, ya)]), nsd), "arm": (arm, na), "sh": (sho, ns), "neck": (neck, seg(plen(neck), h))}
         def pl(x, y, sg=sg):
-            q = base(sg * x, y); q[:, 2] += (.006 if sg > 0 else 0) * (np.abs(x) < .04); return q
+            q = base(sg * x, y); q[:, 2] += (.006 if sg > 0 else 0) * (np.abs(x) < .05); return q
         P.append(Panel("f" + k, e, h, pl))
     bn = yn - .022; back = {"hem": (np.array([(-C4, yb), (0, yb + .012), (C4, yb)]), seg(2 * C4, h)), "sideL": (np.array([(C4, yb), (C4, ya)]), nsd), "armL": (arm, na), "shL": (sho, ns), "neck": (curve((nx, yn), (nx * .55, bn), (0, bn - .003), (-nx * .55, bn), (-nx, yn)), seg(.17, h)), "shR": (sho[::-1] * [-1, 1], ns), "armR": (arm[::-1] * [-1, 1], na), "sideR": (np.array([(-C4, ya), (-C4, yb)]), nsd)}
     P.append(Panel("back", back, h, F.torso(-1, 4 * C4, .022))); seams = [("fL", "side", "back", "sideL"), ("fR", "side", "back", "sideR"), ("fL", "sh", "back", "shL"), ("fR", "sh", "back", "shR")]
@@ -152,7 +155,7 @@ def waistcoat(F, h=.0145, ease=.115):
     # buttons: left over right, four of five done up
     L_, links = plen(P[0].uv[P[0].edge["cf"]]), []; by = np.linspace(yv - .012, yb + .03, 5); G.buttons = []
     for i, y in enumerate(by):
-        a = G.ids("fL")[np.argmin(np.linalg.norm(P[0].uv - [ov * .4, y], axis=1))]; b = G.ids("fR")[np.argmin(np.linalg.norm(P[1].uv - [-ov * .4 + .002, y], axis=1))]; G.buttons.append(int(a))
+        a = G.ids("fL")[np.argmin(np.linalg.norm(P[0].uv - [-.009, y], axis=1))]; b = G.ids("fR")[np.argmin(np.linalg.norm(P[1].uv - [.009, y], axis=1))]; G.buttons.append(int(a))
         if i < 4: links.append((G.part[a], G.part[b], .005))
     G.links = links; return G
 

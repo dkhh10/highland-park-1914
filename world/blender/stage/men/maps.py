@@ -35,7 +35,7 @@ class Atlas:
 
     def write(s, path):
         m, F = s.m, s.F; rng = np.random.default_rng(ord(m) * 3); ppm = N / s.S; H = np.zeros((N, N)); D = np.zeros((N, N)); Wr = np.zeros((N, N)); Tn = np.ones((N, N)); own = np.full((N, N), -1)
-        cr = [noise(rng, N, q) for q in (4, 9, 20, 60)]; fine = noise(rng, N, 1.2)
+        cr = [noise(rng, N, q) for q in (4, 9, 20, 60)]; fold = lambda a, b: (lambda q: q / q.std())(blur(rng.normal(size=(N, N)), (a, b), mode='wrap')); wr1, wr2, wr3 = fold(5, 26), fold(9, 40), fold(7, 20); fine = noise(rng, N, 1.2)
         for G in s.GS:
             uv2 = s.uv2(G, G.uv, G.pid); t, b = raster_uv(uv2, G.F, N, N); has = t >= 0; X = np.zeros((N, N, 3)); Q = np.zeros((N, N, 2)); X[has] = np.einsum("nk,nkj->nj", b[has], G.X0[G.Fs[t[has]]]); Q[has] = np.einsum("nk,nkj->nj", b[has], G.uv[G.F[t[has]]]); own[has] = G.pid[G.F[t[has], 0]]; names = list(G.panels); wool = G.name in ("trousers", "waistcoat")
             din = distance_transform_edt(has) / ppm * 1000      # mm to the panel edge
@@ -52,7 +52,7 @@ class Atlas:
             hem = {"shirt": 9., "trousers": 32., "waistcoat": 5., "apron": 14., "braces": 3.}[G.name]; h += has * (.55 * (df < hem) - .40 * st(df, hem - 1.6) * dash(al) + .3 * np.exp(-df / 12) * cr[1] * .7)
             rect = lambda x, y, w, z, d=None: np.maximum(np.abs(Q[..., 0] - x) - w / 2, np.abs(Q[..., 1] - y) - z / 2) * 1000
             P = lambda n: has & (own == names.index(n)) & np.isin(G.pid[G.F[np.where(has, t, 0), 0]], [names.index(n)])
-            def welt(n, x, y, w, z=.016): q = rect(x, y, w, z); nonlocal_h[0] += P(n) * (1.1 * (q < 0) - 1.2 * np.exp(-((q - .5) / 1.2) ** 2) - .3 * st(-q, 2.) * dash(al)); return P(n) * np.exp(-np.maximum(q, 0) / 28)
+            def welt(n, x, y, w, z=.016): q = rect(x, y, w, z); nonlocal_h[0] += P(n) * (np.clip(-q / 1.5, 0, 1) * .7 - .8 * np.exp(-((q - .5) / 1.4) ** 2) * (.35 + .65 * (Q[..., 1] > y)) - .3 * st(-q, 2.) * dash(al)); return P(n) * np.exp(-np.maximum(q, 0) / 28)
             nonlocal_h = [h]; hand = np.zeros((N, N)); kn = F.j("shin.L")[1]; X3 = X
             if G.name == "waistcoat":
                 for k in "LR": hand += welt("f" + k, .095, F.waist + .035, .115); hand += .5 * welt("f" + k, .085, F.armpit - .055, .085)
@@ -68,7 +68,7 @@ class Atlas:
             if G.name == "shirt": el = [F.j("forea." + k) for k in "LR"]; bend = .9 * np.exp(-((np.abs(X3[..., 0]) - abs(el[0][0])) / .08) ** 2) + .5 * np.exp(-((y - F.waist - .04) / .06) ** 2) + .25
             if G.name == "apron": bend = .5 + .5 * np.exp(-((y - F.crotch) / .12) ** 2)
             if G.name == "waistcoat": bend = .25 + .3 * np.exp(-((y - F.waist - .03) / .05) ** 2)
-            ridge = lambda a: 1 - np.abs(np.clip(a, -2, 2)); h += has * (.12 + bend) * (1.1 * ridge(cr[1]) + 1.6 * ridge(cr[2])) * (1.0 if wool else .8); H = np.where(has, h, H)
+            ridge = lambda a: np.exp(-np.abs(a) * 1.6); h += has * (.22 + 1.3 * bend) * (2.0 * ridge(wr1 + .35 * cr[2]) + 2.6 * ridge(wr2 + .4 * cr[2]) + .8 * ridge(wr3) + .18 * cr[1]) * (1.0 if wool else .8); H = np.where(has, h, H)
             # dirt: oil and grime where hands wipe and knees touch, wear on the edges
             pat = np.clip(.5 + .30 * cr[2] + .28 * cr[3] + .12 * cr[1], 0, 1.3); d = .10 + .10 * pat; fr = X3[..., 2] > np.interp(y, F.ys, F.sec[:, 2])
             if G.name == "trousers": d = d + (.55 * np.exp(-((y - kn) / .085) ** 2) + .38 * np.exp(-((y - kn - .22) / .14) ** 2)) * fr * pat + .30 * np.exp(-((y - .06) / .09) ** 2) + .25 * np.exp(-((y - F.crotch - .06) / .08) ** 2) * ~fr * pat; Wr = np.where(has, .5 * np.exp(-((y - kn) / .08) ** 2) * fr + .5 * np.exp(-df / 3), Wr)
@@ -123,8 +123,8 @@ def arms(m, path, n=1024):
     hand = np.clip((wrist + .01) / .04, 0, 1); d = det * [1., 1.05, 1.1]; col = tone * np.exp(d) * np.exp(noise(rng, n, 30)[..., None] * [.02, .04, .045]); col *= np.exp((palm * .8 + kn * .5)[..., None] * [.10, -.10, -.10]); col *= np.exp(-hand[..., None] * [.03, .10, .10])
     hair = lines(n, [(np.array([[x, y], [x + 5 * np.cos(a), y + 5 * np.sin(a)]]), .7, .5) for x, y, a in zip(rng.uniform(0, n, 5000), rng.uniform(.46 * n, .8 * n, 5000), rng.normal(1.57, .7, 5000))], 1) * (wrist < -.03) * (X[..., 1] > 0); col = col * (1 - .5 * hair[..., None]) + np.array(k["hair"]) * .5 * hair[..., None]
     col = col * (1 - nail[..., None] * .55) + nail[..., None] * .55 * np.array([.50, .30, .23])
-    pat = np.clip(.55 + .16 * noise(rng, n, 18) + .13 * noise(rng, n, 4), 0, 1.1); grit = np.clip(noise(rng, n, 1.6) * .5 + .5, 0, 1); gr = hand * (.14 + .30 * palm * pat + .26 * np.clip(fing, 0, 1) * pat + .5 * np.clip(crease, 0, 1)) + .16 * np.exp(-((wrist + .03) / .05) ** 2) * pat + .10 * pat; edge = nail * np.exp(-((nail - .5) / .22) ** 2); gr = np.clip((gr + .6 * edge) * (.75 + .5 * grit) * k["grime"], 0, .82); col = col * (1 - gr[..., None]) + np.array([.030, .024, .019]) * gr[..., None]
-    pore = noise(rng, n, 1.1) - .5 * noise(rng, n, 2.8); h = pore * .5 - 2.6 * np.clip(crease, 0, 1) + det.mean(-1) * 6 * (.6 + old) + hair * .6 - edge * 1.2; h = np.where(nail > .6, blur(h, 3), h); gy, gx = np.gradient(blur(h, .5)); a = .42; rough = np.clip(.52 + .08 * gr - .14 * nail - .10 * np.clip(noise(rng, n, 22) * .5, 0, 1) * hand + .03 * noise(rng, n, 5), .25, .8)
+    pat = np.clip(.62 + .17 * noise(rng, n, 18) + .14 * noise(rng, n, 4), 0, 1.15); grit = np.clip(noise(rng, n, 1.6) * .5 + .5, 0, 1); gr = hand * (.24 + .42 * palm * pat + .40 * np.clip(fing, 0, 1) * pat + .6 * np.clip(crease, 0, 1)) + .16 * np.exp(-((wrist + .03) / .05) ** 2) * pat + .10 * pat; edge = nail * np.exp(-((nail - .5) / .22) ** 2); gr = np.clip((gr + .6 * edge) * (.75 + .5 * grit) * k["grime"], 0, .82); col = col * (1 - gr[..., None]) + np.array([.030, .024, .019]) * gr[..., None]
+    pore = noise(rng, n, 1.1) - .5 * noise(rng, n, 2.8); h = pore * .28 - 1.7 * np.clip(crease, 0, 1) + (lambda q: q - blur(q, 7))(det.mean(-1)) * 3.2 * (.5 + old) + hair * .5 - edge * 1.2; h = np.where(nail > .6, blur(h, 3), h); gy, gx = np.gradient(blur(h, .5)); a = .42; rough = np.clip(.52 + .08 * gr - .14 * nail - .10 * np.clip(noise(rng, n, 22) * .5, 0, 1) * hand + .03 * noise(rng, n, 5), .25, .8)
     Image.fromarray((np.clip(l2s(np.clip(col, .004, 1)), 0, 1) * 255 + .5).astype(np.uint8)).save(path + "_col.png"); Image.fromarray((np.stack([np.clip(.5 - .5 * a * gx, 0, 1), np.clip(.5 + .5 * a * gy, 0, 1), rough], -1) * 255 + .5).astype(np.uint8)).save(path + "_nrm.png"); print("  arm map", m)
 
 

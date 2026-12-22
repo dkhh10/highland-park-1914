@@ -70,7 +70,7 @@ def dress(m, clipname, out=None, outfit=None):
     # shirt, tucked: its lower edge is held just inside the waistband
     G = shirt(F, **fit.get("shirt", {})); worn(G, F, .03, .04, ord(m) + 1, [("sleeve" + k, 0., -.30, .07, .08) for k in "LR"]); S = Solver(G); th = np.full(G.n, .0045); 
     for q in ("rollL", "rollR"): th[G.part[G.ids(q)]] = .008
-    S.tris(th); hem = np.unique(G.part[np.r_[G.ids("front", "hem"), G.ids("back", "hem")]]); X0 = G.X0.copy(); a, b, c = F.ell(np.full(len(hem), F.waist + .006), None, .006); ph = np.arctan2(X0[hem, 0] / a, (X0[hem, 2] - c) / b); tgt = np.stack([a * np.sin(ph), np.full(len(hem), F.waist + .036), c + b * np.cos(ph)], 1); X0[hem] = tgt; t, w, o = pin_to(X0, bV[0], bF, hem); S.pins(hem, t, w, np.full(len(hem), .005), np.full(len(hem), 1e-5)); X = run(S, lay, n, log="shirt", mu=.3, selfT=.005); keep(G, X); lay.add(X, G.Fs)
+    S.tris(th); hem = np.unique(G.part[np.r_[G.ids("front", "hem"), G.ids("back", "hem")]]); X0 = G.X0.copy(); a, b, c = F.ell(np.full(len(hem), F.waist + .006), None, .006); ph = np.arctan2(X0[hem, 0] / a, (X0[hem, 2] - c) / b); tgt = np.stack([a * np.sin(ph), np.full(len(hem), F.waist + .036), c + b * np.cos(ph)], 1); X0[hem] = tgt; t, w, o = pin_to(X0, bV[0], bF, hem); S.pins(hem, t, w, np.full(len(hem), .005), np.full(len(hem), 1e-5)); S.links(G.links, 1e-6); X = run(S, lay, n, log="shirt", mu=.3, selfT=.005); keep(G, X); lay.add(X, G.Fs)
     if "waistcoat" in fit:
         G = waistcoat(F, **fit["waistcoat"]); S = Solver(G); S.tris(np.full(G.n, .006)); S.links(G.links); X = run(S, lay, n, log="waistcoat", mu=.35, selfT=.006); keep(G, X); lay.add(X, G.Fs)
     if "braces" in fit:
