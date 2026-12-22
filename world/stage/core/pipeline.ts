@@ -42,8 +42,8 @@ const ambD = property("vec3", "stageAmbientDiffuse"), ambS = property("vec3", "s
 
 interface Tier { scale: number; ao: number; ssr: boolean; shafts: number; shadow: boolean }
 const TIERS: Record<StageTier, Tier> = {
-  high: { scale: 0.6, ao: 8, ssr: true, shafts: 18, shadow: true },
-  medium: { scale: 0.58, ao: 6, ssr: true, shafts: 12, shadow: true },
+  high: { scale: 0.55, ao: 8, ssr: true, shafts: 18, shadow: true },
+  medium: { scale: 0.5, ao: 6, ssr: true, shafts: 12, shadow: true },
   low: { scale: 0.6, ao: 4, ssr: false, shafts: 8, shadow: false },
 };
 
@@ -326,7 +326,7 @@ export class Pipeline {
       const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
       // was this surface in sight a frame ago? If everything read there was clearly nearer, something has moved away from it
       const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.size).sub(0.5)).toVar(), zo = float(0).toVar();
-      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) zo.assign(max(zo, tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)))).a));
+      for (const [x, y] of [[0, 0], [1, 1]] as const) zo.assign(max(zo, tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)))).a));
       const seen = zo.greaterThan(was.mul(0.94).sub(0.03));
       // sharp history: Catmull-Rom in five reads
       const s0 = hp.mul(u.out), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
@@ -341,9 +341,9 @@ export class Pipeline {
       const clipped = select(qm.greaterThan(1), mean.add(dv.div(qm)), h);
       const num = select(ok.and(seen), min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
       // a place that has just come into sight has this frame only: smooth it, or the coarse pixels show as steps
-      const cur = mix(soft.div(ss), sum.div(sw), clamp(num.div(4), 0, 1));
+      const cur = mix(soft.div(ss), sum.div(sw), clamp(num.div(6), 0, 1));
       // a pixel that no sample came close to waits for a better one
-      const al = max(wmax.div(num.mul(0.9).add(wmax)), 0.035).toVar();
+      const al = max(wmax.div(num.mul(0.9).add(wmax)), mix(0.3, 0.035, clamp(num.div(6), 0, 1))).toVar();
       const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));
       return vec4(dec(rgb(res).max(0)).min(vec3(2000)), num.add(wmax));
     })();
