@@ -11,7 +11,7 @@ import geo
 from geo import G, T, S, rot, align, casting, smin, smax, norm
 
 MATS = ['japan', 'iron', 'steel', 'scale', 'brass', 'aluminium', 'tyre', 'varnish', 'pine', 'terne', 'asbestos',
-        'wheel', 'copper', 'hose', 'core', 'paper', 'chain', 'machine', 'whitepaint', 'rail', 'porcelain', 'leather', 'deck', 'coilbox']
+        'wheel', 'copper', 'hose', 'core', 'paper', 'chain', 'machine', 'whitepaint', 'rail', 'porcelain', 'leather', 'deck', 'coilbox', 'rope']
 M = {n: i for i, n in enumerate(MATS)}
 
 XF, XR = 50.0, -50.0        # axles

@@ -135,6 +135,22 @@ def cradle(g):
         g.add(g.plate(o, 2.0), M['pine'], T(x - 1, 0, 0) @ np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1.0]]), tone=.6, grime=.8)
 
 
+def tools(g):
+    """A fitter's things on the floor: open tray with handle, wrenches, hammer, a drift, loose nuts (estimate)."""
+    for y in (-4.6, 4.6): beam(g, (-9, y - .35, 0), (9, y + .35, 3.6), grime=1)
+    for x in (-9, 9): plank(g, (x, -4.9, 2.9), (x, 4.9, 2.9), 5.8, .7, up=(1, 0, 0), grime=1)
+    beam(g, (-9, -4.6, 0), (9, 4.6, .6)); g.add(g.cyl(.5, 18, .05), M['pine'], T(-9, 0, 5.2) @ rot('y', 90), tone=.2, grime=1)
+    def wrench(L, A, mat='scale'):
+        with g.push(A):
+            g.add(g.plate([(-L / 2 + .8, -.38, .2), (L / 2 - .8, -.3, .2), (L / 2 - .3, -.9, .3), (L / 2 + .9, -.8, .3), (L / 2 + .3, -.35, .1), (L / 2 + .3, .35, .1), (L / 2 + .9, .8, .3), (L / 2 - .3, .9, .3), (L / 2 - .8, .3, .2), (-L / 2 + .8, .38, .2), (-L / 2 + .3, .8, .3), (-L / 2 - .8, .7, .3), (-L / 2 - .3, .3, .1), (-L / 2 - .3, -.3, .1), (-L / 2 - .8, -.7, .3), (-L / 2 + .3, -.8, .3)], .3), M[mat], tone=.5, grime=.9)
+    wrench(9, T(1, -1.6, .8) @ rot('z', 8)); wrench(7.5, T(-2, 1.4, .9) @ rot('z', -14) @ rot('x', 8)); wrench(11, T(16, -5, .02) @ rot('z', 62), 'steel'); wrench(8, T(-15, 6, .02) @ rot('z', 155))
+    with g.push(T(13, 7, .75) @ rot('z', 24)):
+        g.add(g.tube([(-6.5, 0, 0), (5.6, 0, .1)], .48), M['pine'], tone=.3, grime=1.2)
+        g.add(g.sweep([(-.6, -.6, .15), (.6, -.6, .15), (.6, .6, .15), (-.6, .6, .15)], [(5.6, -1.9, .1), (5.6, 2.1, .1)]), M['steel'], tone=.3)
+    rng = np.random.default_rng(21)
+    for i in range((12, 5, 0, 0)[g.lod]): g.add(g.ring(.4, .2, .32, .03, n=6), M['steel'], T(rng.uniform(-20, 22), rng.uniform(-12, 12), 0) @ rot('z', rng.uniform(0, 60)), tone=rng.uniform(.2, .8), grime=.8)
+
+
 def barrel(g):
     prof = [(0, .8), (8.6, .8), (8.8, 0, .1), (9.4, 0, .1), (11.2, 8, 3), (11.8, 15, 5), (11.2, 22, 3), (9.4, 30, .1), (8.8, 30, .1), (8.6, 29.2), (0, 29.2)]
     m = g.lathe(prof, n=(56, 28, 14, 8)[g.lod])
@@ -428,9 +444,9 @@ def sling(g):
     def rope(P, r=.42):
         P = np.array(P, float); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); k = max(4, int(L[-1] / (.5, 1.4, 5, 12)[g.lod])); s = np.linspace(0, L[-1], k); P = np.stack([np.interp(s, L, P[:, i]) for i in range(3)], 1)
         for q in range(3 if g.lod == 0 else 1):            # three strands laid together
-            if g.lod: g.add(g.tube(P, r), M['asbestos'], tone=.15, grime=1); break
+            if g.lod: g.add(g.tube(P, r), M['rope'], tone=.15, grime=1); break
             a = s * 2.1 + q * 2.0944; t = np.gradient(P, axis=0); t = norm(t); u = norm(np.cross(t, [.2, .3, .9])); v = np.cross(t, u)
-            g.add(g.tube(P + (u * np.cos(a)[:, None] + v * np.sin(a)[:, None]) * r * .52, r * .56, 6), M['asbestos'], tone=.15 + .15 * q, grime=1)
+            g.add(g.tube(P + (u * np.cos(a)[:, None] + v * np.sin(a)[:, None]) * r * .52, r * .56, 6), M['rope'], tone=.15 + .15 * q, grime=1)
     x, z = SLING[0]
     rope(g.curve([(x, 0, z + .3), (41.8, 2.4, 37.6), (43.2, 4.6, 31), (43.6, 4.8, 22), (43.7, 3.2, 17.2), (43.7, 0, 16.0), (43.7, -3.2, 17.2), (43.6, -6.4, 22), (43.2, -6.6, 31), (41.8, -3.0, 37.6), (x, 0, z + .3)], per=6))
     x, z = SLING[1]
@@ -453,7 +469,7 @@ def bridge_post(g):
     """Post pair of a platform with braces; origin floor, platform centre line, y across it."""
     for s in sides(g):
         beam(g, (-2.8, 31.2, 1.5), (2.8, 36.8, 73.5), 'whitepaint', tone=.3, grime=.8); beam(g, (-6, 28, 0), (6, 40, 1.5), 'deck')
-        plank(g, (0, 31.4, 50), (0, 12, 72), 3.6, 1.6, up=(1, 0, 0)); plank(g, (2.8, 34, 50), (24, 34, 72), 3.6, 1.6, up=(0, 1, 0)); plank(g, (-2.8, 34, 50), (-24, 34, 72), 3.6, 1.6, up=(0, 1, 0))
+        plank(g, (0, 31.4, 59), (0, 17, 73.2), 3.6, 1.6, up=(1, 0, 0)); plank(g, (2.8, 34, 60), (16, 34, 73.2), 3.6, 1.6, up=(0, 1, 0)); plank(g, (-2.8, 34, 60), (-16, 34, 73.2), 3.6, 1.6, up=(0, 1, 0))
 
 
 def slide(g):
@@ -526,6 +542,6 @@ def press(g):
     g.add(g.tube(g.bend([(-6, 9, 6), (14, 9, 4), (18, 0, 4), (14, -9, 4), (-6, -9, 6)], 3), .7), M['machine'])
 
 
-GROUPS = dict(horse=horse, axle_stand=axle_stand, truck=truck, truck_wheel=truck_wheel, truck_rack=truck_rack, crate=crate, can=can, cradle=cradle, barrel=barrel, bench=bench, bin_rack=bin_rack, rods=rods,
+GROUPS = dict(horse=horse, axle_stand=axle_stand, truck=truck, truck_wheel=truck_wheel, truck_rack=truck_rack, crate=crate, can=can, cradle=cradle, tools=tools, barrel=barrel, bench=bench, bin_rack=bin_rack, rods=rods,
               rail_lo=rail_lo, rail_hi=rail_hi, chain=chain, dog=dog, sprocket=sprocket, idler=idler, drive=drive, starter=starter, friction=friction, friction_frame=friction_frame, hood=hood,
               hoist_beam=hoist_beam, hoist=hoist, links=links, hook=hook, sling=sling, bridge=bridge, bridge_post=bridge_post, slide=slide, chute=chute, wheel_rack=wheel_rack, saddle=saddle, bearer=bearer, side_rail=side_rail, press=press)

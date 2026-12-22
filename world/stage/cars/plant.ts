@@ -93,7 +93,7 @@ export class Loads {
       case "muffler": return kit ? this.group(["muffler"], pose(0, 0, 0, 0, 0, 4)) : this.group(["muffler"], pose(j(1, 2), ((i % 4) - 1.5) * 7.4, (where === "floor" ? 3.5 : 0) + (i >> 2) * 6.6, 0, 0, i % 2 ? 180 : 0));
       case "small_parts": {
         const out: Item[] = [["crate", kit ? pose(4, 0, 0, 0, 0, 78) : pose((i % 4 - 1.5) * 15, 0, (i >> 2) * 9.4, 0, 0, 90)]];
-        if (kit) { out.push(...this.group(["pans"], pose(-24, 0, 0, 0, 0, 70)), ...this.group(["front_guards"], pose(-22, 0, 7, 0, 0, 84))); }
+        if (kit) { out.push(...this.group(["pans"], pose(-24, 0, 0, 0, 0, 70)), ...this.group(["front_guards"], pose(-34, 2, 0, 0, 0, 74), 0, 78, 0)); }
         return out;
       }
       case "fluids": return kit ? [0, 1, 2].map((k) => ["can", pose([0, 12.5, 4][k], [0, 3, -13][k], 0, 0, 0, k * 130)] as Item) : [["can", pose((i % 4 - 1.5) * 13, i < 4 ? -6.6 : 6.6, 0, 0, 0, hash(i) * 360)]];
@@ -137,6 +137,7 @@ export class Plant {
         if (!wheels && !front) p.multiply(new THREE.Matrix4().makeScale(1, 1.0, 1));
         this.put("axle_stand", i * 8 + k, N.multiplyMatrices(M, p), hash(i * 8 + k));
       }
+      if (hash(i + 0.77) > 0.25) this.put("tools", i, N.multiplyMatrices(M, pose(j(30, 26) - 4, (j(31, 1) > 0 ? 1 : -1) * (27 + j(32, 5)), 0, 0, 0, j(33, 60))), hash(i + 0.6));
       this.put("horse", i, N.multiplyMatrices(M, pose(HORSE_X + j(20, 0.8), j(21, 0.8), 0, 0, 0, j(22, 2))), hash(i + 0.3));
     }
     for (const t of f.trucks) {
@@ -202,6 +203,8 @@ export class Plant {
       for (let k = 0; k < n; k++) { const q = polylineAt(p, k / n); out.push(["side_rail", at(wx(q.X), 0, wz(q.Y), h)]); }
       const q = polylineAt(p, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
     }
+    // tools at the feet of the men, along the lines
+    for (const [l, x] of B.lineX.entries()) for (let s = 3; s < B.chainEndM - 2; s += 2.04 * 1.5) { const q = s * 3.7 + l * 11, side = hash(q) > 0.5 ? 1 : -1; if (hash(q + 2) > 0.3) out.push(["tools", at(x + side * (0.66 + 0.06 * hash(q + 3)), 0, B.southZ - s - hash(q + 4), hash(q + 5) * 0.7 - 0.35)]); }
     // small parts for the fitters: racks, benches and bundles on the column rows, clear of the men (estimate)
     const kinds = ["bin_rack", "bench", "rods", "bin_rack", "barrel", "bench"];
     for (let i = 0; i + 1 < COLUMN_Z.length; i++) {

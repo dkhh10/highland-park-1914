@@ -89,7 +89,7 @@ L.append(layer(ring * .05 - pore * .35 + peel * .07, .2, .03 * peel + .10 * pore
 # 7 rough-sawn pine or oak, worn: grain along u, saw marks across
 saw = noise(N, 20, 90, ay=25, slope=.3); fib = noise(N, 40, 256, ax=20, slope=.2); ck = ss(noise(N, 8, 60, ax=20, slope=.5), 1.5, 2.4)
 ring7 = np.sin((np.tile(v[:, None], (1, N)) + warp * 1.6) * 2 * np.pi * 9)
-L.append(layer(saw * .22 + fib * .4 - ck * 2.2, .34, .04 * fib + .1 * ck, .74 + .10 * ring7 + .07 * fib - .45 * ck + .04 * noise(N, 1, 8)))
+L.append(layer(saw * .05 + fib * .45 - ck * 2.2, .34, .04 * fib + .1 * ck, .74 + .08 * ring7 + .10 * fib - .4 * ck + .04 * noise(N, 1, 8)))
 # 8 terne plate: dull spangle, solder runs
 sp = noise(N, 3, 26, slope=1.2); L.append(layer(sp * .14 + lines(N, 30, 1, .6) * .6, .14, .022 * sp + .05 * lines(N, 40, 1, 1.2), .92 + .02 * sp))
 # 9 woven asbestos
