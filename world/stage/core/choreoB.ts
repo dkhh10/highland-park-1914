@@ -7,7 +7,7 @@ import type { Layout, SimEvent, UnitView, ViewState, WorkerView } from "../../..
 import { hash01 } from "../../src/instances";
 import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
 import { Agent, faceTo, turnTo, type Box, type Goal } from "./agent";
-import { FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor } from "./ops";
+import { HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor } from "./ops";
 import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { Track } from "./track";
@@ -269,13 +269,13 @@ export class ChoreoB {
 
   // ------------------------------------------------------------------ men
 
-  private seatS(s: Seat, t: number, w: WorkerView | undefined): { s: number; on: Car | null } {
+  private seatS(s: Seat, t: number, w: WorkerView | undefined): { s: number; on: Car | null; next: number } {
     // his place follows the work point of the car he works on, inside his own stretch of the line
     const lo = s.zone[0] - 0.25, hi = s.zone[1] + 0.35;
     const u = w?.unit ?? null, c = u !== null ? this.body.get(u) : undefined;
     if (c && (w!.state === "working" || w!.state === "waiting_part")) {
       const d = B.southZ - c.z, over = w!.following ? 3.6 : 0;
-      return { s: Math.max(lo, Math.min(hi + over, d + s.anchor.a * 0.85)), on: c };
+      return { s: Math.max(lo, Math.min(hi + over, d + s.anchor.a * 0.85)), on: c, next: 0 };
     }
     // between two cars he goes back to where the next one meets him
     let best: Car | null = null, bd = Infinity;
@@ -285,7 +285,7 @@ export class ChoreoB {
     }
     void t;
     const meet = best ? B.southZ - best.z + s.anchor.a * 0.85 : (lo + hi) / 2;
-    return { s: Math.max(lo + 0.2, Math.min(hi - 0.2, meet)), on: null };
+    return { s: Math.max(lo + 0.2, Math.min(hi - 0.2, meet)), on: null, next: bd };
   }
 
   private goals(t: number): Map<string, Goal> {
@@ -293,7 +293,7 @@ export class ChoreoB {
     const v = this.view!, W = new Map(v.workers.map((w) => [w.id, w]));
     // main lines: places along each side in station order, no two men closer than their shoulders
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
-      const row = [...this.seats.values()].filter((s) => s.line === line && s.side === side).map((s) => { const q = this.seatS(s, t, W.get(s.m)); return { s, w: W.get(s.m), at: q.s, on: q.on }; });
+      const row = [...this.seats.values()].filter((s) => s.line === line && s.side === side).map((s) => { const q = this.seatS(s, t, W.get(s.m)); return { s, w: W.get(s.m), at: q.s, on: q.on, next: q.next }; });
       row.sort((a, b) => a.s.station - b.s.station || a.s.anchor.a - b.s.anchor.a || a.s.k - b.s.k);
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
@@ -324,7 +324,7 @@ export class ChoreoB {
         } else heading += (hash01(r.s.station, line, r.s.k) - 0.5) * 0.9 + (side === 1 ? 0.35 : -0.35);
         out.set(r.s.m, {
           key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x, z, heading, action: work ? "work" : st === "resting" ? "rest" : "wait",
-          reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, carrying: null, max: 1.3,
+          reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
         });
       });
     }

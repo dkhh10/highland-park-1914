@@ -2,6 +2,9 @@
 // a part goes from the kit onto the car in one frame. No output figure of the sim is read here.
 import { describe, expect, it } from "vitest";
 import type { StageFrame, Year } from "../../contract";
+import type { Layout } from "../../../../sim/src/index";
+import { opNumber } from "../ops";
+import { ZONES } from "../plan";
 import { run } from "./helpers";
 import { boxesHit } from "./measure";
 
@@ -45,6 +48,21 @@ describe.each(["1913", "1914"] as const)("choreography %s", (year: Year) => {
       return s;
     };
     expect(sig()).toBe(sig());
+  });
+});
+
+describe("work zones", () => {
+  it("are the ones the simulation uses", () => {
+    const d = run("1914", 0.05, () => undefined);
+    const L = (d.choreo as unknown as { layout: Layout }).layout;
+    let n = 0;
+    for (const s of L.stations) if (s.zone) {
+      const z = ZONES[opNumber(s.ops[0])];
+      expect(z.startM).toBeCloseTo(s.zone.startM, 3);
+      expect(z.endM).toBeCloseTo(s.zone.endM, 3);
+      n++;
+    }
+    expect(n).toBe(3 * Object.keys(ZONES).length);
   });
 });
 

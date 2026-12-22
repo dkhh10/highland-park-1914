@@ -1,53 +1,515 @@
-// First version: renderer, sun and a filmic curve. The full pipeline replaces build().
-import * as THREE from "three/webgpu";
-import type { StageSun, StageTier } from "../contract";
-import { dayOfYear, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
+// The render pipeline. Light first, then the eye: scene (sun with fitted shadows, the hall's own
+// indirect light) -> contact occlusion of the indirect part -> floor reflections -> haze with sun
+// shafts -> temporal upscaling -> bloom, exposure like an eye, filmic curve, lens.
+//
+// Units: 1 = 6,000 lux on a surface (docs/showpiece/hall_light.md). WebGL2 gets the scene, the sun
+// and the curve, nothing else. Costs: docs/showpiece/facts_core.md section 5.
 
-/** Clock 8:30 in Detroit, 1913/14: Central time (90 W) at 83.1 W is 27.6 min ahead of the clock, plus the equation of time. */
-export function stageSun(isoDate: string, clockHour = 8.5): StageSun {
-  const day = dayOfYear(isoDate), b = (2 * Math.PI * (day - 81)) / 364;
-  const eot = (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60;
-  const p = sunPosition({ dayOfYear: day, solarHour: clockHour + (90 - 83.1) / 15 + eot });
-  const d = sunDirectionWorld(p);
-  return { direction: new THREE.Vector3(...d), colour: new THREE.Color(1, 0.86, 0.68), intensity: 60, hour: clockHour };
+import * as THREE from "three/webgpu";
+import * as TSL from "three/tsl";
+import type { StageSun, StageTier, Year } from "../contract";
+import { dayOfYear, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
+import { FT, HALL, JOHN_R } from "./plan";
+import { SunShadowNode, gate, uNoise, uSun } from "./sunshadow";
+import { PassNames } from "./timing";
+
+const {
+  Fn, If, Loop, Break, float, int, ivec2, vec2, vec3, vec4, uniform, texture, uv, mix, max, min, clamp, abs, dot, exp, pow, sqrt, floor, step, smoothstep, select, property,
+  mrt, output, velocity, normalView, roughness, screenCoordinate, interleavedGradientNoise, getViewPosition, luminance, agxToneMapping, normalize, reflect, cross, acos, sin, cos, sRGBTransferOETF, hash,
+} = TSL as any;
+const W = THREE as any;
+
+/** The hall's bake uses solar 08:30 on both days, and these intensities (hall_light.md section 3). */
+export const SUN = { solarHour: 8.5, dates: { "1913": "1913-09-15", "1914": "1914-04-15" } as Record<Year, string>, intensity: 7, colour: [1.17, 0.97, 0.72] as const };
+export function sunDirection(y: Year): THREE.Vector3 {
+  return new THREE.Vector3(...sunDirectionWorld(sunPosition({ dayOfYear: dayOfYear(SUN.dates[y]), solarHour: SUN.solarHour }))).normalize();
+}
+export const makeSun = (y: Year): StageSun => ({ direction: sunDirection(y), colour: new THREE.Color().setRGB(...SUN.colour), intensity: SUN.intensity, hour: SUN.solarHour });
+
+// The light model keeps the indirect share apart, so that occlusion and reflections touch only that.
+const ambD = property("vec3", "stageAmbientDiffuse"), ambS = property("vec3", "stageAmbientSpecular");
+{
+  const P = W.PhysicalLightingModel.prototype, finish = P.finish;
+  if (!P.stageSplit) {
+    P.stageSplit = true;
+    P.finish = function (b: any) {
+      const r = b.context.reflectedLight;
+      if (b.renderer.getMRT?.()?.outputNodes?.ambient) { ambD.assign(r.indirectDiffuse); ambS.assign(r.indirectSpecular); }
+      finish.call(this, b);
+    };
+  }
 }
 
+interface Tier { scale: number; ao: number; ssr: boolean; shafts: number; shadow: boolean }
+const TIERS: Record<StageTier, Tier> = {
+  high: { scale: 0.6, ao: 8, ssr: true, shafts: 18, shadow: true },
+  medium: { scale: 0.58, ao: 6, ssr: true, shafts: 12, shadow: true },
+  low: { scale: 0.6, ao: 4, ssr: false, shafts: 8, shadow: false },
+};
+
+const halton = (i: number, b: number) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
+const JITTER = Array.from({ length: 32 }, (_, i) => [halton(i + 1, 2) - 0.5, halton(i + 1, 3) - 0.5]);
+
+const rt = (name: string, type: THREE.TextureDataType = THREE.HalfFloatType, format: THREE.PixelFormat = THREE.RGBAFormat, linear = true): THREE.RenderTarget => {
+  const t = new THREE.RenderTarget(1, 1, { type, format, depthBuffer: false, minFilter: linear ? THREE.LinearFilter : THREE.NearestFilter, magFilter: linear ? THREE.LinearFilter : THREE.NearestFilter });
+  t.texture.name = name;
+  t.texture.generateMipmaps = false;
+  return t;
+};
+
 export interface PipelineOptions { tier: StageTier; post: boolean }
+
 export class Pipeline {
   readonly renderer: THREE.WebGPURenderer;
   readonly sunLight: THREE.DirectionalLight;
-  exposure = 0.35;
+  readonly names = new PassNames();
+  readonly info = { draws: 0, triangles: 0 };
+  /** Switches for measuring and for critics' A/B views. */
+  readonly on = { ao: true, ssr: true, shafts: true, bloom: true, lens: true };
+  full = true;
+  private readonly T: Tier;
+  private shadow: SunShadowNode | null = null;
+  private readonly quad = new W.QuadMesh() as THREE.Mesh & { render(r: unknown): void };
+  private frame = 0;
+  private fresh = 4;
+  private W = 1; private H = 1;
+  private out = new THREE.Vector2(1, 1);
+
+  // targets
+  private readonly sceneRT: THREE.RenderTarget;
+  private readonly aoRT = rt("ao", THREE.HalfFloatType, THREE.RGFormat, false);
+  private readonly ssrRT = rt("reflection");
+  private readonly shaftRT = rt("shafts");
+  private readonly litRT = rt("lit", THREE.HalfFloatType, THREE.RGBAFormat, false);
+  private readonly hist = [rt("history a"), rt("history b")];
+  private readonly bloomRT: THREE.RenderTarget[] = Array.from({ length: 6 }, (_, i) => rt(`bloom down ${i}`));
+  private readonly bloomUp: THREE.RenderTarget[] = Array.from({ length: 5 }, (_, i) => rt(`bloom up ${i}`));
+  private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
+
+  // uniforms
+  private readonly u = {
+    proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
+    size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), near: uniform(0.08), far: uniform(420),
+    reset: uniform(1), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
+  };
+  private readonly texel = uniform(new THREE.Vector2());
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "up" | "eye" | "final" | "taa", THREE.NodeMaterial>;
+  private tHist: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any;
+
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
-    this.renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL, trackTimestamp: true, powerPreference: "high-performance" });
-    this.renderer.toneMapping = THREE.AgXToneMapping;
-    this.renderer.toneMappingExposure = this.exposure;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    const L = new THREE.DirectionalLight(sun.colour, sun.intensity);
-    L.castShadow = true;
-    L.shadow.mapSize.set(4096, 4096);
-    Object.assign(L.shadow.camera, { left: -26, right: 26, top: 14, bottom: -14, near: 1, far: 90 });
-    L.shadow.bias = -0.0004; L.shadow.normalBias = 0.02;
+    this.T = TIERS[o.tier];
+    this.renderer = new THREE.WebGPURenderer({ antialias: false, forceWebGL, trackTimestamp: true, powerPreference: "high-performance" });
+    (this.renderer as unknown as { inspector: unknown }).inspector = this.names;
+    const L = new THREE.DirectionalLight(0xffffff, 1);
+    L.name = "sun";
     this.sunLight = L;
     scene.add(L, L.target);
-    scene.background = new THREE.Color(5.5, 6.6, 8.2);
+    const S = (this.sceneRT = new THREE.RenderTarget(1, 1, { count: 4, type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }));
+    ["output", "velocity", "gbuf", "ambient"].forEach((n, i) => (S.textures[i].name = n));
+    S.textures[1].format = THREE.RGFormat;
+    S.textures[0].minFilter = S.textures[0].magFilter = THREE.LinearFilter;
+    S.depthTexture = new THREE.DepthTexture(1, 1, THREE.FloatType);
+    S.depthTexture.name = "scene depth";
+    scene.background ??= new THREE.Color(0.5, 0.56, 0.62);
   }
-  async init(): Promise<void> { await this.renderer.init(); }
+
+  async init(): Promise<void> {
+    const r = this.renderer;
+    await r.init();
+    this.full = this.o.post && this.backend === "webgpu";
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFShadowMap;
+    const L = this.sunLight;
+    L.castShadow = true;
+    if (this.full) {
+      this.shadow = new SunShadowNode(L, this.camera, this.T.shadow);
+      (L.shadow as any).shadowNode = this.shadow;
+      r.toneMapping = THREE.NoToneMapping;
+      r.outputColorSpace = THREE.LinearSRGBColorSpace;
+      this.build();
+    } else {
+      r.toneMapping = THREE.AgXToneMapping;
+      r.toneMappingExposure = 5;
+      L.shadow.mapSize.set(2048, 2048);
+      Object.assign(L.shadow.camera, { left: -22, right: 22, top: 12, bottom: -12, near: 1, far: 80 });
+      L.shadow.bias = -0.0005; L.shadow.normalBias = 0.02;
+    }
+    this.setSun();
+  }
+  /** Follows ctx.sun, which the core changes with the year. */
+  setSun(): void {
+    uSun.value.copy(this.sun.direction);
+    this.sunLight.color.copy(this.sun.colour);
+    this.sunLight.intensity = this.sun.intensity;
+    this.u.sun.value.copy(this.sun.colour).multiplyScalar(this.sun.intensity);
+    this.sunLight.position.copy(this.sun.direction).multiplyScalar(50).add(this.sunLight.target.position);
+    this.shadow?.place(true);
+  }
+
+  private build(): void {
+    const u = this.u, S = this.sceneRT, T = this.T, quad = (fragmentNode: any, name: string) => {
+      const m = new THREE.NodeMaterial();
+      m.name = name;
+      m.fragmentNode = fragmentNode;
+      m.depthTest = m.depthWrite = false;
+      return m;
+    };
+    const tCol = texture(S.textures[0]), tVel = texture(S.textures[1]), tG = texture(S.textures[2]), tAmb = texture(S.textures[3]), tDepth = texture(S.depthTexture!);
+    const px = (p: any) => ivec2(p.mul(u.size).clamp(vec2(0), u.size.sub(1)));
+    const depthAt = (p: any) => tDepth.load(px(p)).r;
+    const viewAt = (p: any, d: any) => getViewPosition(p, d, u.projInv);
+    // position of the texel that was read, not of the point asked for: flat surfaces stay flat
+    const snap = (p: any) => floor(p.mul(u.size).clamp(vec2(0), u.size.sub(1))).add(0.5).div(u.size);
+    const viewZ = (d: any) => u.near.mul(u.far).div(u.far.sub(u.near).mul(d).sub(u.far)); // negative
+    const toWorld = (v: any) => u.viewInv.mul(vec4(v, 1)).xyz;
+    const ign = (k: number) => interleavedGradientNoise(screenCoordinate.xy.add(uNoise.mul(5.588238).add(k)));
+    const clear = JOHN_R.clearHeight * FT;
+
+    // ---------------------------------------------------------- contact occlusion (GTAO, half size)
+    const ao = Fn(() => {
+      const p = snap(uv()).toVar(), d = depthAt(p).toVar(), res = vec2(1, 100).toVar();
+      If(d.lessThan(1), () => {
+        const P = viewAt(p, d).toVar(), N = tG.load(px(p)).xyz.normalize().toVar(), V = P.negate().normalize().toVar();
+        const R = 0.55, rpx = clamp(u.proj.element(1).element(1).mul(0.5 * R).div(P.z.negate()), 0.004, 0.22).toVar();
+        const a0 = ign(0).toVar(), s0 = ign(17).toVar(), vis = float(0).toVar(), aspect = u.size.y.div(u.size.x);
+        const DIR = 2, ST = T.ao / 2;
+        for (let k = 0; k < DIR; k++) {
+          const phi = a0.add(k).mul(Math.PI / DIR), om = vec2(cos(phi), sin(phi)).toVar();
+          const dir = vec3(om.x, om.y, 0), ortho = dir.sub(V.mul(dot(dir, V))).toVar(), axis = cross(dir, V).normalize().toVar();
+          const pn = N.sub(axis.mul(dot(N, axis))).toVar(), ln = pn.length().max(1e-4).toVar(), cn = clamp(dot(pn, V).div(ln), -1, 1);
+          const g = acos(cn).mul(select(dot(ortho, pn).greaterThanEqual(0), float(1), float(-1))).toVar();
+          const hz = [float(-1).toVar(), float(-1).toVar()];
+          for (const [j, sg] of [[0, 1], [1, -1]] as const) for (let i = 0; i < ST; i++) {
+            const t = pow(s0.add(i).div(ST), 1.8).mul(rpx).add(0.0012), q = snap(p.add(vec2(om.x.mul(aspect), om.y.negate()).mul(t.mul(sg)))).toVar();
+            const dl = viewAt(q, depthAt(q)).sub(P).toVar(), l = dl.length().max(1e-4).toVar();
+            const f = clamp(l.div(R), 0, 1), inside = step(1e-3, abs(q.x.sub(p.x)).add(abs(q.y.sub(p.y))).mul(u.size.x));
+            hz[j].assign(max(hz[j], mix(float(-1), dot(dl, V).div(l), f.mul(f).oneMinus().mul(inside))));
+          }
+          const h0 = g.add(max(acos(hz[1]).negate().sub(g), -Math.PI / 2)), h1 = g.add(min(acos(hz[0]).sub(g), Math.PI / 2));
+          const arc = (h: any) => cos(h.mul(2).sub(g)).negate().add(cos(g)).add(h.mul(2).mul(sin(g)));
+          vis.addAssign(ln.mul(arc(h0).add(arc(h1))).mul(0.25));
+        }
+        res.assign(vec2(clamp(vis.div(DIR), 0.02, 1), P.z.negate()));
+      });
+      return vec4(res, 0, 1);
+    })();
+
+    // ---------------------------------------------------------- floor reflections (half size)
+    const ssr = Fn(() => {
+      const p = snap(uv()).toVar(), d = depthAt(p).toVar(), res = vec4(0).toVar(), G = tG.load(px(p)).toVar();
+      const P = viewAt(p, d).toVar(), Pw = toWorld(P).toVar(), Nw = u.viewInv.mul(vec4(G.xyz.normalize(), 0)).xyz.toVar();
+      If(d.lessThan(1).and(Nw.y.greaterThan(0.9)).and(Pw.y.lessThan(0.06)).and(G.w.lessThan(0.75)).and(Pw.x.lessThan(HALL.maxX)), () => {
+        // one sharp ray, spread by the roughness, a different one each frame
+        const a = G.w.mul(G.w).toVar(), r1 = ign(5), r2 = ign(41).mul(Math.PI * 2), th = sqrt(a.mul(a).mul(r1).div(r1.mul(0.9).oneMinus().max(0.02))).min(0.6);
+        const h = Nw.add(vec3(cos(r2), 0, sin(r2)).mul(th)).normalize(), I = Pw.sub(u.viewInv.element(3).xyz).normalize();
+        const Rw = reflect(I, h).toVar();
+        Rw.y.assign(max(Rw.y, 0.015)); Rw.assign(Rw.normalize());
+        const Rv = u.view.mul(vec4(Rw, 0)).xyz.toVar(), j = ign(29).toVar(), prev = float(0).toVar(), hit = float(0).toVar(), t = float(0).toVar();
+        const proj = (v: any) => { const c = u.proj.mul(vec4(v, 1)); const n = c.xy.div(c.w); return vec2(n.x.mul(0.5).add(0.5), n.y.mul(-0.5).add(0.5)); };
+        const N = 22;
+        Loop({ start: int(0), end: int(N), type: "int", condition: "<" }, ({ i }: any) => {
+          const s = float(i).add(j.mul(0.9).add(0.1)).div(N);
+          t.assign(s.mul(s).mul(14).add(0.03));
+          const X = P.add(Rv.mul(t)).toVar();
+          If(X.z.greaterThan(-0.1), () => { Break(); });
+          const q = proj(X).toVar();
+          If(q.x.lessThan(0).or(q.x.greaterThan(1)).or(q.y.lessThan(0)).or(q.y.greaterThan(1)), () => { Break(); });
+          const dz = viewZ(depthAt(q)).sub(X.z).toVar(); // > 0: something stands in front of the ray
+          If(dz.greaterThan(0).and(dz.lessThan(t.sub(prev).mul(1.2).add(0.25))), () => { hit.assign(1); Break(); });
+          prev.assign(t);
+        });
+        If(hit.greaterThan(0.5), () => {
+          const lo = prev.toVar(), hi = t.toVar();
+          for (let k = 0; k < 4; k++) { const mI = lo.add(hi).mul(0.5).toVar(), X = P.add(Rv.mul(mI)); If(viewZ(depthAt(proj(X))).sub(X.z).greaterThan(0), () => { hi.assign(mI); }).Else(() => { lo.assign(mI); }); }
+          const q = proj(P.add(Rv.mul(hi))).toVar(), e = min(q, vec2(1).sub(q)), fade = smoothstep(0, 0.06, e.x).mul(smoothstep(0, 0.05, e.y));
+          const c = tCol.load(px(q)).rgb.min(vec3(12));
+          res.assign(vec4(c.mul(fade), fade));
+        });
+      });
+      return res;
+    })();
+
+    // ---------------------------------------------------------- haze and sun shafts (half size)
+    const shadowMaps = this.shadow!.maps;
+    const shafts = Fn(() => {
+      const p = uv(), d = depthAt(p), eye = u.viewInv.element(3).xyz, end = toWorld(viewAt(p, d)).toVar(), ray = end.sub(eye).toVar(), len = ray.length().toVar();
+      ray.divAssign(len);
+      // only the way inside the hall counts
+      const tx = select(ray.x.greaterThan(1e-4), float(HALL.maxX).sub(eye.x).div(ray.x), float(1e4)).max(0), far = min(min(len, tx), 90).toVar();
+      const inside = step(eye.x, HALL.maxX);
+      // the part of it that sun can reach: below the plane through the window heads
+      const k = uSun.y.div(uSun.x), h0 = eye.y.add(float(HALL.maxX).sub(eye.x).mul(k)), dh = ray.y.sub(ray.x.mul(k)).toVar();
+      const tc = float(clear).sub(h0).div(select(abs(dh).lessThan(1e-4), float(1e-4), dh));
+      const a = select(h0.lessThan(clear), float(0), select(dh.lessThan(0), tc, float(1e4))).max(0), b = select(h0.lessThan(clear).and(dh.greaterThan(0)), min(tc, far), far).toVar();
+      const L = vec3(0).toVar(), dens = (y: any) => mix(float(0.0015), float(0.004), clamp(y.div(clear), 0, 1)); // scattering per m: extinction 0.003 to 0.008, albedo 0.5 (air_and_lamps.md)
+      const mu = dot(ray, uSun), hg = (g: number) => float((1 - g * g) / (4 * Math.PI)).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5));
+      const phase = hg(0.78).mul(0.8).add(hg(-0.1).mul(0.2)).toVar();
+      If(b.greaterThan(a).and(inside.greaterThan(0.5)), () => {
+        const n = T.shafts, j = ign(11).toVar(), sum = float(0).toVar(), dt = b.sub(a).div(n).toVar();
+        Loop({ start: int(0), end: int(n), type: "int", condition: "<" }, ({ i }: any) => {
+          const t = a.add(dt.mul(float(i).add(j))), P = eye.add(ray.mul(t)).toVar();
+          const q0 = shadowMaps[0].matrix.mul(vec4(P, 1)).xyz.toVar(), q1 = shadowMaps[1].matrix.mul(vec4(P, 1)).xyz.toVar();
+          const near = q0.x.greaterThan(0.002).and(q0.x.lessThan(0.998)).and(q0.y.greaterThan(0.005)).and(q0.y.lessThan(0.995)).and(q0.z.lessThan(1));
+          const s = float(0).toVar();
+          If(near, () => { s.assign(step(q0.z, texture(shadowMaps[0].depth).load(ivec2(vec2(q0.x, q0.y.oneMinus()).mul(vec2(shadowMaps[0].node.shadow.mapSize.x, shadowMaps[0].node.shadow.mapSize.y)))).r)); })
+            .Else(() => { s.assign(step(q1.z, texture(shadowMaps[1].depth).load(ivec2(vec2(q1.x, q1.y.oneMinus()).mul(vec2(shadowMaps[1].node.shadow.mapSize.x, shadowMaps[1].node.shadow.mapSize.y)))).r)); });
+          sum.addAssign(s.mul(dens(P.y)).mul(exp(t.mul(-0.005))));
+        });
+        L.addAssign(u.sun.mul(sum.mul(dt).mul(phase)));
+      });
+      // sky light in the haze: brighter towards the windows (estimate, order of the hall's probes)
+      const mid = eye.x.add(ray.x.mul(far.mul(0.5))), tau = far.mul(0.005), amb = mix(0.02, 0.11, exp(float(HALL.maxX).sub(mid).max(0).mul(-0.16)));
+      const T0 = exp(tau.negate());
+      L.addAssign(vec3(0.95, 1, 1.05).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
+      return vec4(L, mix(1, T0, inside));
+    })();
+
+    // ---------------------------------------------------------- light put together (render size)
+    const tAo = texture(this.aoRT.texture), tSsr = texture(this.ssrRT.texture), tShaft = texture(this.shaftRT.texture);
+    void gate;
+    const lit = Fn(() => {
+      const p = uv(), at = ivec2(screenCoordinate.xy), c = tCol.load(at).rgb.max(0).min(vec3(2000)).toVar(), d = tDepth.load(at).r, amb = tAmb.load(at).toVar(), G = tG.load(at).toVar();
+      const z = viewZ(d).negate().toVar();
+      // four half-size neighbours, those of the same surface count
+      const h = p.mul(u.half).sub(0.5).toVar(), b = floor(h).toVar(), f = h.sub(b).toVar(), oc = float(0).toVar(), w = float(1e-4).toVar();
+      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+        const s = tAo.load(ivec2(b.add(vec2(x, y)).clamp(vec2(0), u.half.sub(1)))).xy, bw = (x ? f.x : f.x.oneMinus()).mul(y ? f.y : f.y.oneMinus()).add(0.05);
+        const k = bw.mul(exp(abs(s.y.sub(z)).div(z.mul(0.02).add(0.01)).negate())); oc.addAssign(s.x.mul(k)); w.addAssign(k);
+      }
+      const V = mix(float(1), select(w.greaterThan(1e-3), oc.div(w), float(1)), u.aoOn).toVar();
+      // light that bounces inside the cavity again (Jimenez 2016), for a mid albedo
+      const Vm = max(V, V.mul(V).mul(0.3).add(0.08).mul(V).add(V.mul(0.62)));
+      const spec = amb.a.toVar(), so = clamp(V.add(0.35).pow(mix(1, 2.5, G.w.oneMinus())), 0, 1);
+      c.subAssign(amb.rgb.mul(Vm.oneMinus()));
+      c.subAssign(vec3(spec).mul(so.oneMinus()));
+      If(u.ssrOn.greaterThan(0.5), () => {
+        const s = tSsr.sample(p).toVar();
+        If(s.a.greaterThan(0.001), () => {
+          const P = viewAt(p, d), nv = clamp(dot(P.negate().normalize(), G.xyz.normalize()), 0.02, 1);
+          // reflectance of a dielectric floor for this angle and roughness (Karis 2014)
+          const r = vec4(G.w.mul(-1).add(1), G.w.mul(-0.0275).add(0.0425), G.w.mul(-0.572).add(1.04), G.w.mul(0.022).sub(0.04));
+          const a4 = min(r.x.mul(r.x), exp(nv.mul(-9.28 * Math.LN2))).mul(r.x).add(r.y), F = a4.mul(-1.04).add(r.z).mul(0.04).add(a4.mul(1.04).add(r.w)).max(0);
+          c.assign(max(c.sub(vec3(spec.mul(so).mul(s.a))), 0).add(s.rgb.mul(F)));
+        });
+      });
+      const s = tShaft.sample(p).toVar();
+      c.assign(mix(c, c.max(0).mul(s.a).add(s.rgb), u.shaftOn));
+      return vec4(c.max(0), 1);
+    })();
+
+    // ---------------------------------------------------------- temporal upscaling
+    this.tHist = texture(this.hist[0].texture); this.tEye = texture(this.eyeRT[0].texture);
+    const tLit = texture(this.litRT.texture);
+    const taa = Fn(() => {
+      const p = uv(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar();
+      const enc = (c: any) => c.div(luminance(c).mul(k).add(1)), dec = (c: any) => c.div(luminance(c).mul(k).negate().add(1).max(1e-3));
+      const pin = p.mul(u.size), at = floor(pin.sub(u.jitter)).toVar();
+      const sum = vec3(0).toVar(), sw = float(0).toVar(), m1 = vec3(0).toVar(), m2 = vec3(0).toVar(), best = float(2).toVar(), bp = vec2(0).toVar(), wmax = float(0).toVar();
+      const ycc = (c: any) => vec3(dot(c, vec3(0.25, 0.5, 0.25)), dot(c, vec3(0.5, 0, -0.5)), dot(c, vec3(-0.25, 0.5, -0.25)));
+      const rgb = (c: any) => vec3(c.x.add(c.y).sub(c.z), c.x.add(c.z), c.x.sub(c.y).sub(c.z));
+      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
+        const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)).toVar();
+        const e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
+        sum.addAssign(c.mul(w)); sw.addAssign(w); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
+        const dd = tDepth.load(ivec2(q)).r.toVar();
+        If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
+      }
+      const cur = sum.div(sw), mean = m1.div(9), sd = sqrt(m2.div(9).sub(mean.mul(mean)).max(0));
+      const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
+      const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
+      // sharp history: Catmull-Rom in five reads
+      const s0 = hp.mul(u.out), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
+      const w0 = f.mul(f.mul(f.mul(-0.5).add(1)).sub(0.5)), w1 = f.mul(f).mul(f.mul(1.5).sub(2.5)).add(1), w2 = f.mul(f.mul(f.mul(-1.5).add(2)).add(0.5)), w3 = f.mul(f).mul(f.mul(0.5).sub(0.5));
+      const w12 = w1.add(w2).toVar(), pA = t1.sub(1).div(u.out), pB = t1.add(w2.div(w12)).div(u.out), pC = t1.add(2).div(u.out);
+      const H = (a: any, b: any) => this.tHist.sample(vec2(a, b));
+      const h4 = H(pB.x, pB.y).mul(w12.x.mul(w12.y)).add(H(pA.x, pB.y).mul(w0.x.mul(w12.y))).add(H(pC.x, pB.y).mul(w3.x.mul(w12.y))).add(H(pB.x, pA.y).mul(w12.x.mul(w0.y))).add(H(pB.x, pC.y).mul(w12.x.mul(w3.y))).toVar();
+      const hw = w12.x.mul(w12.y).add(w0.x.mul(w12.y)).add(w3.x.mul(w12.y)).add(w12.x.mul(w0.y)).add(w12.x.mul(w3.y));
+      const h = ycc(enc(h4.rgb.div(hw).max(0))).toVar(), n = this.tHist.sample(hp).a.toVar();
+      // history outside what the neighbourhood allows is pulled back to its border
+      const box = sd.mul(mix(1.35, 0.9, clamp(speed.div(12), 0, 1))).add(0.0015), dv = h.sub(mean).toVar(), q = abs(dv.div(box)), qm = max(q.x, max(q.y, q.z));
+      const clipped = select(qm.greaterThan(1), mean.add(dv.div(qm)), h);
+      const num = select(ok, min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
+      // a pixel that no sample came close to waits for a better one
+      const al = max(wmax.div(num.mul(0.9).add(wmax)), 0.035).toVar();
+      const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));
+      return vec4(dec(rgb(res).max(0)).min(vec3(2000)), num.add(wmax));
+    })();
+
+    // ---------------------------------------------------------- bloom, the eye, the curve
+    this.tDown = texture(this.hist[0].texture);
+    const down = (first: boolean) => Fn(() => {
+      const p = uv(), o = this.texel, t = (x: number, y: number) => this.tDown.sample(p.add(vec2(x, y).mul(o))).rgb;
+      const box4 = (a: any, b: any, c: any, d: any) => { if (!first) return a.add(b).add(c).add(d).mul(0.25); const w = (v: any) => float(1).div(luminance(v).add(1)); const wa = w(a), wb = w(b), wc = w(c), wd = w(d); return a.mul(wa).add(b.mul(wb)).add(c.mul(wc)).add(d.mul(wd)).div(wa.add(wb).add(wc).add(wd)); };
+      const c = t(0, 0).toVar(), a = t(-2, -2).toVar(), b = t(0, -2).toVar(), d = t(2, -2).toVar(), e = t(-2, 0).toVar(), f = t(2, 0).toVar(), g = t(-2, 2).toVar(), h = t(0, 2).toVar(), i = t(2, 2).toVar();
+      return vec4(box4(t(-1, -1), t(1, -1), t(-1, 1), t(1, 1)).mul(0.5).add(box4(a, b, e, c).add(box4(b, d, c, f)).add(box4(e, c, g, h)).add(box4(c, f, h, i)).mul(0.125)), 1);
+    })();
+    this.tUpSmall = texture(this.bloomRT[5].texture); this.tUpBig = texture(this.bloomRT[4].texture);
+    const up = Fn(() => {
+      const p = uv(), o = this.texel, s = vec3(0).toVar();
+      for (const [x, y, w] of [[-1, -1, 1], [0, -1, 2], [1, -1, 1], [-1, 0, 2], [0, 0, 4], [1, 0, 2], [-1, 1, 1], [0, 1, 2], [1, 1, 1]] as const) s.addAssign(this.tUpSmall.sample(p.add(vec2(x, y).mul(o))).rgb.mul(w / 16));
+      return vec4(mix(this.tUpBig.sample(p).rgb, s, 0.62), 1);
+    })();
+    this.tMeter = texture(this.bloomRT[4].texture);
+    const eye = Fn(() => {
+      const sum = float(0).toVar(), w = float(0).toVar();
+      Loop({ start: int(0), end: int(14 * 8), type: "int", condition: "<" }, ({ i }: any) => {
+        const x = float(i.mod(int(14))).add(0.5).div(14), y = float(i.div(int(14))).add(0.5).div(8);
+        const k = exp(vec2(x.sub(0.5).mul(1.5), y.sub(0.55).mul(1.6)).length().pow(2).mul(-2)); // looks ahead and a little down
+        sum.addAssign(luminance(this.tMeter.sample(vec2(x, y)).rgb).clamp(0.002, 0.7).log2().mul(k)); w.addAssign(k);
+      });
+      // an eye between the darkest and the brightest place in the hall adapts about three stops, not fully
+      const want = clamp(float(0.135).div(pow(2, sum.div(w).mul(0.8).add(-3.4 * 0.2))), 1.2, 9), old = this.tEye.load(ivec2(0)).r;
+      const rate = select(want.lessThan(old), float(2.2), float(1.1));
+      return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
+    })();
+    this.tFinal = texture(this.hist[0].texture); this.tEyeNow = texture(this.eyeRT[0].texture);
+    const tBloom = texture(this.bloomUp[0].texture);
+    const final = Fn(() => {
+      const p = uv(), q = p.sub(0.5), r2 = dot(q, vec2(1.2, 1).mul(q)).toVar(), o = vec2(1).div(u.out);
+      const c0 = this.tFinal.sample(p).rgb.toVar();
+      // the lens: colour drifts apart by less than a pixel towards the corners
+      const ca = q.mul(r2.mul(0.0016)).mul(u.lensOn);
+      const c = vec3(this.tFinal.sample(p.add(ca)).r, c0.g, this.tFinal.sample(p.sub(ca)).b).toVar();
+      // upscaling softens: put back local contrast, limited by what is there
+      const e = this.tEyeNow.load(ivec2(0)).r;
+      const n = [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([x, y]) => this.tFinal.sample(p.add(vec2(x, y).mul(o))).rgb);
+      const m = (v: any) => v.mul(e).div(v.mul(e).add(1)), iv = (v: any) => v.div(v.oneMinus().max(1e-3)).div(e);
+      const M = m(c).toVar(), nn = n.map((v) => m(v).toVar()), lo = min(M, min(min(nn[0], nn[1]), min(nn[2], nn[3]))), hi = max(M, max(max(nn[0], nn[1]), max(nn[2], nn[3])));
+      const avg = nn[0].add(nn[1]).add(nn[2]).add(nn[3]).mul(0.25);
+      c.assign(iv(clamp(M.add(M.sub(avg).mul(0.55)), lo.mul(0.96), hi.mul(1.02).min(vec3(0.999)))));
+      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055)));
+      c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
+      const t = agxToneMapping(c, e).toVar();
+      // AgX leaves the picture flat on purpose: contrast around mid grey and a little colour back
+      const y = luminance(t);
+      t.assign(max(mix(vec3(y), t, 1.16), 0));
+      t.assign(pow(t.div(0.18), vec3(1.2)).mul(0.18));
+      t.assign(t.div(max(max(t.r, max(t.g, t.b)), 1)));
+      const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
+      const s = sRGBTransferOETF(t);
+      return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
+    })();
+
+    this.m = { ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final, "curve and lens") };
+    void normalize; void sin; void step;
+  }
+
   resize(w: number, h: number, ratio: number): void {
-    this.renderer.setPixelRatio(ratio);
-    this.renderer.setSize(w, h, false);
+    const r = this.renderer;
+    r.setPixelRatio(ratio);
+    r.setSize(w, h, false);
+    r.getDrawingBufferSize(this.out);
+    if (!this.full) return;
+    const k = this.T.scale;
+    this.W = Math.max(8, Math.round((this.out.x * k) / 2) * 2); this.H = Math.max(8, Math.round((this.out.y * k) / 2) * 2);
+    this.sceneRT.setSize(this.W, this.H); this.litRT.setSize(this.W, this.H);
+    for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
+    for (const t of this.hist) t.setSize(this.out.x, this.out.y);
+    this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 1)), Math.max(2, this.out.y >> (i + 1))));
+    this.bloomUp.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 1)), Math.max(2, this.out.y >> (i + 1))));
+    this.u.size.value.set(this.W, this.H); this.u.half.value.set(this.W / 2, this.H / 2); this.u.out.value.copy(this.out);
+    this.cut();
   }
-  render(_dt: number): void {
-    const c = this.camera.position, L = this.sunLight;
-    L.target.position.set(c.x, 0, Math.round(c.z)); L.target.updateMatrixWorld();
-    L.position.copy(L.target.position).addScaledVector(this.sun.direction, 45);
-    this.renderer.render(this.scene, this.camera);
+  /** The picture jumps (year, capture camera): forget what was there. */
+  cut(): void { this.fresh = 1; }
+
+  private pass(m: THREE.NodeMaterial, target: THREE.RenderTarget | null): void {
+    this.quad.material = m;
+    this.quad.name = this.names.label = m.name;
+    this.renderer.setRenderTarget(target);
+    this.quad.render(this.renderer);
+    this.names.label = null;
   }
-  cut(): void {}
-  /** GPU ms of the last frame per render context. */
-  async passes(): Promise<Record<string, number>> {
-    const r = this.renderer as unknown as { resolveTimestampsAsync(t: string): Promise<number | undefined> };
-    return { render: (await r.resolveTimestampsAsync("render")) ?? -1, compute: (await r.resolveTimestampsAsync("compute")) ?? -1 };
+
+  render(dt: number): void {
+    const r = this.renderer, c = this.camera, u = this.u;
+    if (!this.full) {
+      const L = this.sunLight;
+      L.target.position.set(HALL.maxX - 3, 0, Math.round(c.position.z)); L.target.updateMatrixWorld();
+      L.position.copy(L.target.position).addScaledVector(this.sun.direction, 40);
+      r.render(this.scene, c);
+      this.info.draws = r.info.render.drawCalls; this.info.triangles = r.info.render.triangles;
+      return;
+    }
+    const i = this.frame++;
+    uNoise.value = i % 64;
+    this.shadow!.place();
+    c.updateMatrixWorld();
+    c.clearViewOffset(); c.updateProjectionMatrix();
+    velocity.setProjectionMatrix(c.projectionMatrix.clone());
+    const [jx, jy] = JITTER[i % JITTER.length];
+    c.setViewOffset(this.W, this.H, jx, jy, this.W, this.H);
+    u.jitter.value.set(jx, jy);
+    u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.view.value.copy(c.matrixWorldInverse); u.viewInv.value.copy(c.matrixWorld);
+    u.near.value = c.near; u.far.value = c.far; u.dt.value = Math.min(dt, 0.1);
+    u.reset.value = this.fresh > 0 ? 1 : 0;
+    u.aoOn.value = +this.on.ao; u.ssrOn.value = +(this.on.ssr && this.T.ssr); u.shaftOn.value = +this.on.shafts; u.bloomOn.value = +this.on.bloom; u.lensOn.value = +this.on.lens;
+    if (this.fresh > 0) this.fresh--;
+
+    r.setMRT(this.mrt);
+    r.setRenderTarget(this.sceneRT);
+    r.render(this.scene, c);
+    this.info.draws = r.info.render.drawCalls; this.info.triangles = r.info.render.triangles;
+    r.setMRT(null);
+    c.clearViewOffset(); c.updateProjectionMatrix();
+    velocity.setProjectionMatrix(null);
+
+    const a = i & 1, H = this.hist[a], old = this.hist[1 - a], E = this.eyeRT[a], eOld = this.eyeRT[1 - a];
+    if (this.on.ao) this.pass(this.m.ao, this.aoRT);
+    if (u.ssrOn.value) this.pass(this.m.ssr, this.ssrRT);
+    this.pass(this.m.shafts, this.shaftRT);
+    this.pass(this.m.lit, this.litRT);
+    this.tHist.value = old.texture; this.tEye.value = eOld.texture;
+    this.pass(this.m.taa, H);
+    let src = H.texture;
+    this.bloomRT.forEach((t, k) => {
+      this.tDown.value = src;
+      this.texel.value.set(1 / (src.image as { width: number }).width, 1 / (src.image as { height: number }).height);
+      this.pass(k ? this.m.down : this.m.down0, t);
+      src = t.texture;
+    });
+    this.pass(this.m.eye, E);
+    for (let k = 4; k >= 0; k--) {
+      const s = k === 4 ? this.bloomRT[5] : this.bloomUp[k + 1];
+      this.tUpSmall.value = s.texture; this.tUpBig.value = this.bloomRT[k].texture;
+      this.texel.value.set(1 / s.width, 1 / s.height);
+      this.pass(this.m.up, this.bloomUp[k]);
+    }
+    this.tFinal.value = H.texture; this.tEyeNow.value = E.texture;
+    this.pass(this.m.final, null);
+  }
+  private readonly mrt = mrt({ output, velocity, gbuf: vec4(normalView, roughness), ambient: vec4(ambD, dot(ambS, vec3(1 / 3))) });
+
+  /**
+   * GPU times of the frames since the last call, one record per frame. On Apple GPUs a pass starts
+   * its vertex work long before its pixels get their turn, so begin-to-end times overlap; a pass is
+   * charged from the end of the pass before it. "frame" is first begin to last end.
+   */
+  async passes(): Promise<Record<string, number>[]> {
+    type Pool = { queryOffsets: Map<string, number>; currentQueryIndex: number; querySet: unknown; resolveBuffer: unknown; resultBuffer: { mapAsync(m: number, o: number, n: number): Promise<void>; getMappedRange(o: number, n: number): ArrayBuffer; unmap(): void } };
+    const be = this.renderer.backend as unknown as { device?: any; timestampQueryPool: Record<string, Pool | null> }, pool = be.timestampQueryPool?.render;
+    if (!be.device || !pool?.currentQueryIndex) return [];
+    const at = new Map(pool.queryOffsets), n = pool.currentQueryIndex;
+    pool.currentQueryIndex = 0;
+    pool.queryOffsets.clear();
+    const e = be.device.createCommandEncoder();
+    e.resolveQuerySet(pool.querySet, 0, n, pool.resolveBuffer, 0);
+    e.copyBufferToBuffer(pool.resolveBuffer, 0, pool.resultBuffer, 0, n * 8);
+    be.device.queue.submit([e.finish()]);
+    await pool.resultBuffer.mapAsync(1, 0, n * 8);
+    const T = new BigUint64Array(pool.resultBuffer.getMappedRange(0, n * 8)), t0 = T.reduce((x, y) => (y && y < x ? y : x), T[0]);
+    const list = [...at].map(([uid, o]) => ({ name: this.names.names.get(uid) ?? "other", frame: Number(/:f(\d+)$/.exec(uid)?.[1] ?? 0), a: Number(T[o] - t0) / 1e6, b: Number(T[o + 1] - t0) / 1e6 })).sort((x, y) => x.b - y.b);
+    pool.resultBuffer.unmap();
+    const out = new Map<number, Record<string, number>>(), first = new Map<number, number>();
+    let prev = 0;
+    for (const q of list) {
+      const r = out.get(q.frame) ?? out.set(q.frame, {}).get(q.frame)!, begin = Math.max(prev, q.a);
+      if (!first.has(q.frame)) first.set(q.frame, begin);
+      r[q.name] = (r[q.name] ?? 0) + Math.max(0, q.b - begin);
+      r.frame = q.b - first.get(q.frame)!;
+      prev = Math.max(prev, q.b);
+    }
+    return [...out.values()];
   }
   get backend(): string { return (this.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend ? "webgpu" : "webgl2"; }
 }

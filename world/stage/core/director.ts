@@ -33,6 +33,8 @@ export class Director {
     this.last = -1;
   }
 
+  set guest(p: { x: number; z: number } | null) { if (this.choreo instanceof ChoreoA) this.choreo.guest = p; }
+
   frame(t: number, speed: number, paused: boolean, dtWall: number): StageFrame {
     const c = this.choreo;
     const dt = this.last < 0 ? 0 : Math.max(0, (t - this.last) / 1000);

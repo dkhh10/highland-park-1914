@@ -8,7 +8,7 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Year } from "./contract";
 import { Visitor } from "./core/controls";
-import { Pipeline, stageSun } from "./core/pipeline";
+import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
 import { START } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { standInCars, standInHall, standInMen } from "./core/standins";
@@ -25,7 +25,7 @@ document.body.classList.toggle("capture", capture);
 const gaps: string[] = [];
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.08, 420);
-const sun = stageSun("1913-09-15");
+const sun = makeSun(q.get("year") === "1914" ? "1914" : "1913");
 const pipe = new Pipeline(scene, camera, sun, { tier, post: q.get("post") !== "0" }, q.get("renderer") === "webgl2");
 const visitor = new Visitor($("view"));
 const sims: Record<Year, YearSim> = { "1913": new YearSim("1913"), "1914": new YearSim("1914") };
@@ -113,6 +113,8 @@ function setYear(y: Year): void {
 function applyYear(y: Year): void {
   year = y;
   sims[y].director.reset();
+  sun.direction.copy(sunDirection(y));
+  pipe.setSun();
   for (const m of modules) m.setYear(y);
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
@@ -149,16 +151,17 @@ function loop(now: number): void {
     applyYear(wantYear);
     wantYear = null;
   }
+  sims[year].director.guest = entered && !visitor.fly ? visitor : null;
   show(sims[year].tick(dt, SPEEDS[speedI], paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   if (!$("dev").hidden && frameNo % 20 === 0) dev(dt);
 }
 function dev(dt: number): void {
-  const i = pipe.renderer.info.render, f = lastFrame!;
+  const i = pipe.info, f = lastFrame!;
   $("dev").textContent = [
     `${year}  t ${((f.t - sims[year].origin) / 1000).toFixed(1)} s  ${SPEEDS[speedI]}x  ${pipe.backend} ${tier}`,
-    `${(1 / dt).toFixed(0)} fps  cpu ${(cpu.reduce((a, b) => a + b, 0) / cpu.length).toFixed(1)} ms  draws ${i.drawCalls}  tris ${(i.triangles / 1e6).toFixed(2)} M`,
+    `${(1 / dt).toFixed(0)} fps  cpu ${(cpu.reduce((a, b) => a + b, 0) / cpu.length).toFixed(1)} ms  draws ${i.draws}  tris ${(i.triangles / 1e6).toFixed(2)} M`,
     `men ${f.men.length}  cars ${f.cars.length}  trucks ${f.trucks.length}`,
     `at X ${(visitor.x / 0.3048).toFixed(1)} Y ${(-visitor.z / 0.3048).toFixed(1)} ft  yaw ${visitor.yaw.toFixed(2)} pitch ${visitor.pitch.toFixed(2)}`,
     ...gaps.map((g) => `gap: ${g}`),
@@ -176,7 +179,7 @@ function resize(): void {
 
 // ------------------------------------------------------------------ start
 
-const LOOK = { yaw: -0.62, pitch: -0.02 }; // north-east: along the hall and into the windows
+const LOOK = { yaw: -0.24, pitch: -0.1 }; // up the row or the line, windows on the right
 async function boot(): Promise<void> {
   await pipe.init();
   $("view").append(pipe.renderer.domElement);
@@ -251,10 +254,11 @@ function captureApi(): void {
     async step(dtMs: number, speed = 1) {
       const s = sims[year];
       const f = await s.stepTo(s.t + dtMs * speed, speed, dtMs / 1000);
+      (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update();
       show(f, dtMs / 1000, true);
     },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
-    info: () => ({ draws: pipe.renderer.info.render.drawCalls, triangles: pipe.renderer.info.render.triangles, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
+    info: () => ({ ...pipe.info, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
     passes: () => pipe.passes(),
     pipe, scene, camera, modules, sims, visitor, THREE,
   };
