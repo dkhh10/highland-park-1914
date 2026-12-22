@@ -179,7 +179,7 @@ export const carYOnRail = (line: number): number => B.railTop[line] + 0.03 - CAR
 
 /**
  * The visitor's first place, the same in both years: between the noses of two cars of the window row
- * in 1913, between lines 1 and 2 in 1914, 11 ft from the windows and at the edge of the sun.
- * No man came within 1 m of it in a minute of either year (build script of 2026-12-22).
+ * in 1913, between lines 1 and 2 in 1914 just past the place where the motor goes in, 11 ft from the windows,
+ * at the edge of the sun. Chosen by measurement: few men stand close in front of him in either year.
  */
-export const START = { x: wx(806.5), z: wz(330), eye: 1.66 } as const;
+export const START = { x: wx(806.5), z: wz(287), eye: 1.66 } as const;

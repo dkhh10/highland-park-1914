@@ -11,6 +11,7 @@ import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
 import { START } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
+import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -58,7 +59,7 @@ async function loadModules(): Promise<void> {
   await Promise.all(["hall", "men", "cars", "audio", "trace"].map(async (id) => {
     if (off.has(id)) return;
     let m: StageModule | null = null;
-    const real = found[`./${id}/index.ts`];
+    const real = borrowed[id] ?? found[`./${id}/index.ts`];
     if (real && !forced.has(id)) {
       try {
         m = (await real()).createModule();
@@ -76,6 +77,11 @@ async function loadModules(): Promise<void> {
     if (m) modules.push(m);
   }));
   for (const m of modules) m.setYear(year);
+  // Both faces cast: with only the far faces in the shadow map, sun creeps in along every inner corner.
+  scene.traverse((o) => {
+    const mat = (o as THREE.Mesh).material;
+    for (const k of Array.isArray(mat) ? mat : mat ? [mat] : []) k.shadowSide ??= THREE.DoubleSide;
+  });
 }
 const blockers = (): WalkBlocker[] => modules.flatMap((m) => (m.blockers ? [...m.blockers()] : []));
 

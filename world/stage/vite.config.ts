@@ -10,10 +10,23 @@ const BASIS = resolve(REPO, "node_modules/three/examples/jsm/libs/basis");
 const OUT = resolve(REPO, "dist", "stage");
 const TYPES: Record<string, string> = { ".glb": "model/gltf-binary", ".json": "application/json", ".ktx2": "image/ktx2", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".js": "text/javascript", ".wasm": "application/wasm", ".bin": "application/octet-stream", ".hdr": "application/octet-stream", ".exr": "application/octet-stream", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav" };
 
+/** STAGE_FROM="hall=../stage-hall,cars=../stage-cars": run modules straight from other worktrees, read only. */
+const FROM: Record<string, string> = Object.fromEntries((process.env.STAGE_FROM ?? "").split(",").filter(Boolean).map((s) => { const [id, dir] = s.split("="); return [id, resolve(REPO, dir)]; }));
+
+function borrowed(): Plugin {
+  const id = "virtual:stage-from";
+  return {
+    name: "stage-from",
+    resolveId: (s) => (s === id ? `\0${id}` : null),
+    load: (s) => (s === `\0${id}` ? `export default {${Object.entries(FROM).map(([m, dir]) => `${JSON.stringify(m)}: () => import(${JSON.stringify(join(dir, "world/stage", m, "index.ts"))})`).join(",")}};` : null),
+  };
+}
+
 function files(): Plugin {
   const find = (url: string): string | null => {
     const p = normalize(decodeURIComponent(url.split("?")[0])).replace(/^[/\\]+/, "");
     if (p.startsWith("..")) return null;
+    for (const [m, dir] of Object.entries(FROM)) if (p.startsWith(`stage/${m}/`) && existsSync(join(dir, "assets", p))) return join(dir, "assets", p);
     const f = p.startsWith("basis/") ? join(BASIS, p.slice(6)) : join(REPO, "assets", p);
     return existsSync(f) && statSync(f).isFile() ? f : null;
   };
@@ -46,7 +59,7 @@ export default defineConfig({
   base: "./",
   publicDir: false,
   cacheDir: resolve(REPO, "build", "vite-stage"),
-  plugins: [files()],
+  plugins: [files(), borrowed()],
   server: { fs: { allow: [REPO, resolve(REPO, "..", "..", "..")] }, host: "127.0.0.1", port: 5191, hmr: process.env.STAGE_NO_HMR ? false : undefined },
   // three as it is, never bundled apart: two copies of it break the node system
   resolve: { dedupe: ["three"] },

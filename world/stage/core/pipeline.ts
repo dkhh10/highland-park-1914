@@ -241,7 +241,7 @@ export class Pipeline {
       const k = uSun.y.div(uSun.x), h0 = eye.y.add(float(HALL.maxX).sub(eye.x).mul(k)), dh = ray.y.sub(ray.x.mul(k)).toVar();
       const tc = float(clear).sub(h0).div(select(abs(dh).lessThan(1e-4), float(1e-4), dh));
       const a = select(h0.lessThan(clear), float(0), select(dh.lessThan(0), tc, float(1e4))).max(0), b = select(h0.lessThan(clear).and(dh.greaterThan(0)), min(tc, far), far).toVar();
-      const L = vec3(0).toVar(), dens = (y: any) => mix(float(0.0015), float(0.004), clamp(y.div(clear), 0, 1)); // scattering per m: extinction 0.003 to 0.008, albedo 0.5 (air_and_lamps.md)
+      const L = vec3(0).toVar(), dens = (y: any) => mix(float(0.0025), float(0.005), clamp(y.div(clear), 0, 1)); // scattering per m: extinction 0.005 at the floor to 0.010 under the soffit, albedo 0.5: upper part of the bracket in docs/research/air_and_lamps.md
       const mu = dot(ray, uSun), hg = (g: number) => float((1 - g * g) / (4 * Math.PI)).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5));
       const phase = hg(0.78).mul(0.8).add(hg(-0.1).mul(0.2)).toVar();
       If(b.greaterThan(a).and(inside.greaterThan(0.5)), () => {
@@ -253,12 +253,12 @@ export class Pipeline {
           const s = float(0).toVar();
           If(near, () => { s.assign(step(q0.z, texture(shadowMaps[0].depth).load(ivec2(vec2(q0.x, q0.y.oneMinus()).mul(vec2(shadowMaps[0].node.shadow.mapSize.x, shadowMaps[0].node.shadow.mapSize.y)))).r)); })
             .Else(() => { s.assign(step(q1.z, texture(shadowMaps[1].depth).load(ivec2(vec2(q1.x, q1.y.oneMinus()).mul(vec2(shadowMaps[1].node.shadow.mapSize.x, shadowMaps[1].node.shadow.mapSize.y)))).r)); });
-          sum.addAssign(s.mul(dens(P.y)).mul(exp(t.mul(-0.005))));
+          sum.addAssign(s.mul(dens(P.y)).mul(exp(t.mul(-0.007))));
         });
         L.addAssign(u.sun.mul(sum.mul(dt).mul(phase)));
       });
       // sky light in the haze: brighter towards the windows (estimate, order of the hall's probes)
-      const mid = eye.x.add(ray.x.mul(far.mul(0.5))), tau = far.mul(0.005), amb = mix(0.02, 0.11, exp(float(HALL.maxX).sub(mid).max(0).mul(-0.16)));
+      const mid = eye.x.add(ray.x.mul(far.mul(0.5))), tau = far.mul(0.007), amb = mix(0.02, 0.11, exp(float(HALL.maxX).sub(mid).max(0).mul(-0.16)));
       const T0 = exp(tau.negate());
       L.addAssign(vec3(0.95, 1, 1.05).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
       return vec4(L, mix(1, T0, inside));
@@ -311,8 +311,10 @@ export class Pipeline {
         const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)).toVar();
         const e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
         sum.addAssign(c.mul(w)); sw.addAssign(w); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
-        const dd = tDepth.load(ivec2(q)).r.toVar();
-        If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
+        if ((x + y) % 2 === 0) { // centre and corners are enough to find the nearer surface
+          const dd = tDepth.load(ivec2(q)).r.toVar();
+          If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
+        }
       }
       const cur = sum.div(sw), mean = m1.div(9), sd = sqrt(m2.div(9).sub(mean.mul(mean)).max(0));
       const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
