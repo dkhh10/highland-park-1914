@@ -14,6 +14,8 @@ export const overlay = {
   drawn: 0,
   window: 600,
   uShown: uniform(0),
+  /** How far the hall is dimmed: less from above, where one looks for what the lines belong to. */
+  uDusk: uniform(1),
   /** Depth of the scene, render size, for hiding light behind things; null when there is no pipeline (WebGL2). */
   depth: null as any,
   uDepthSize: uniform(new THREE.Vector2(1, 1)),

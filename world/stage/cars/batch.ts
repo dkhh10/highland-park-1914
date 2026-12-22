@@ -67,9 +67,11 @@ const S = new THREE.Sphere();
 
 export class Batch {
   private readonly main: Slot[]; private readonly shad: Slot[];
+  private readonly err: number[];
   /** Matrix a frame ago per key; written with the current one at every put. */
   private readonly prev = new Map<string | number, { m: Float32Array; f: number }>();
   constructor(readonly part: Part, pool: CarPool, cap: number) {
+    this.err = KEEP.test(part.name) ? FINE : ERR;
     const tris = (i: number) => part.lods[i].index!.count / 3;
     this.main = part.lods.map((_, i) => new Slot(tris(i), pool.range(part, i), i < 2 ? pool.near : pool.far, i === 0 ? Math.min(cap, 24) : i === 1 ? Math.min(cap, 90) : cap));
     this.shad = part.lods.slice(1).map((_, i) => new Slot(tris(i + 1), pool.range(part, i + 1), pool.shadow, cap));
@@ -88,9 +90,9 @@ export class Batch {
     if (!P) this.prev.set(key, (P = { m: new Float32Array(cur), f: frame }));
     let old = cut || P.f < frame - 1 ? cur : P.m;
     if (before && !cut) { old = scratch2; const b = before.elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) old[r * 4 + c] = b[c * 4 + r]; }
-    // the level whose modelling error (geo.py EPS) stays under about a pixel at the nearest point of the part
+    // the level whose modelling error (geo.py EPS) stays under about a pixel at the nearest point of the part.
     const q = Math.max(0.25, d - S.radius * 0.8) / (v.focal * v.bias);
-    let lod = q < ERR[0] ? 0 : q < ERR[1] ? 1 : q < ERR[2] ? 2 : 3;
+    const E = this.err; let lod = q < E[0] ? 0 : q < E[1] ? 1 : q < E[2] ? 2 : 3;
     if (seen) {
       while (lod < 3 && this.main[lod].n >= this.main[lod].cap) lod++;
       const s = this.main[Math.min(lod, this.main.length - 1)];
@@ -115,7 +117,9 @@ export class Batch {
   forget(): void { this.prev.clear(); }
 }
 /** Modelling error of levels 1 to 3 (m), geo.py EPS. */
-const ERR = [0.00115, 0.0043, 0.0152];
+// Metres per pixel up to which a level is good enough, for bias 2: a screen pixel each. Straps of the tank and the round
+// rollers of the chain are lost in the next level, so these keep theirs twice as long
+const ERR = [0.00057, 0.00215, 0.0076], FINE = [0.00115, 0.0043, 0.0152], KEEP = /^(tank|chain|rail|slide|drive|idler)/;
 const scratch = new Float32Array(12), scratch2 = new Float32Array(12);
 function write(s: Slot, cur: Float32Array, old: Float32Array, seed: number, dirt: number): void {
   s.room();

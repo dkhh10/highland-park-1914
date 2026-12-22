@@ -55,7 +55,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: !has("heade
 let failed = false;
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  page.on("console", (m) => { if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
+  page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
   for (const k of ["off", "standin", "tier", "renderer", "post", "set"]) if (arg(k, "")) u.set(k, arg(k, ""));

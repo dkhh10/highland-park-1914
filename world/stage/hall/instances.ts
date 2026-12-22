@@ -11,7 +11,7 @@ interface Part { meta: PartMeta; name: string; casts: boolean; over: boolean; or
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), PV = new THREE.Matrix4();
 const STRIDE = HALL_ROWS.length * 4;
 /** Seen from above the soffit the hall opens like a model: the slab and what hangs from it are not drawn (they still throw their shadows). */
-const OVERHEAD = /^(ceiling|backing$|backing_pit|pipe|conduit|shaft_bar|hanger|pulley|belt_|motor|lamp)/, SOFFIT = 3.7;
+const OVERHEAD = /^(ceiling|backing|pipe|conduit|shaft_bar|shaft\d|hanger|pulley|belt_|motor|lamp)/, SOFFIT = 3.7;
 const ATTRIBUTES: PoolAttribute[] = ["position", "normal", "uv", "uv1", "color", "_mask"];
 
 export class PartField {

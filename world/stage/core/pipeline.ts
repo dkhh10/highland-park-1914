@@ -16,7 +16,7 @@ import { SunShadowNode, gate, uNoise, uSun } from "./sunshadow";
 import { PassNames } from "./timing";
 
 const {
-  Fn, If, Loop, Break, float, int, ivec2, vec2, vec3, vec4, uniform, texture, uv, mix, max, min, clamp, abs, dot, exp, pow, sqrt, floor, step, smoothstep, select, property,
+  Fn, If, Loop, Break, float, int, ivec2, vec2, vec3, vec4, uniform, texture, uv, mix, max, min, clamp, abs, dot, exp, pow, sqrt, floor, step, smoothstep, select, property, outputStruct,
   mrt, output, velocity, normalView, roughness, screenCoordinate, interleavedGradientNoise, getViewPosition, luminance, agxToneMapping, normalize, reflect, cross, acos, sin, cos, sRGBTransferOETF, hash,
 } = TSL as any;
 const W = THREE as any;
@@ -83,6 +83,7 @@ export class Pipeline {
   private readonly sceneRT: THREE.RenderTarget;
   private readonly aoRT = rt("ao", THREE.HalfFloatType, THREE.RGFormat, false);
   private readonly ssrRT = rt("reflection");
+  private readonly nearRT = new THREE.RenderTarget(1, 1, { count: 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   private readonly shaftRT = rt("shafts");
   private readonly litRT = [rt("lit a", THREE.HalfFloatType, THREE.RGBAFormat, false), rt("lit b", THREE.HalfFloatType, THREE.RGBAFormat, false)];
   private readonly hist = [rt("history a"), rt("history b")];
@@ -99,7 +100,7 @@ export class Pipeline {
     reset: uniform(1), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa", THREE.NodeMaterial>;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near", THREE.NodeMaterial>;
   private tHist: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
@@ -325,23 +326,39 @@ export class Pipeline {
     // ---------------------------------------------------------- temporal upscaling
     this.tHist = texture(this.hist[0].texture); this.tEye = texture(this.eyeRT[0].texture);
     const tLit = (this.tLit = texture(this.litRT[0].texture));
+    // what a pixel's surroundings allow, once per rendered pixel: mean and spread of 3 x 3, and which of them is nearest
+    const ycc = (c: any) => vec3(dot(c, vec3(0.25, 0.5, 0.25)), dot(c, vec3(0.5, 0, -0.5)), dot(c, vec3(-0.25, 0.5, -0.25)));
+    const rgb = (c: any) => vec3(c.x.add(c.y).sub(c.z), c.x.add(c.z), c.x.sub(c.y).sub(c.z));
+    const spread = property("vec4", "stageSpread");
+    const near9 = outputStruct(Fn(() => {
+      const at = floor(screenCoordinate.xy).toVar(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar(), m1 = vec3(0).toVar(), m2 = vec3(0).toVar(), best = float(2).toVar(), bi = float(4).toVar();
+      // and how bright this pixel's own surface is there: a floor that a man has just left must not begin with his leg in it
+      const zc = viewAt(at.add(0.5).div(u.size), tDepth.load(ivec2(at)).r).z.toVar(), own = float(0).toVar(), ow = float(0).toVar();
+      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
+        const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), l = tLit.load(ivec2(q)).rgb.toVar(), c = ycc(l.div(luminance(l).mul(k).add(1))).toVar();
+        m1.addAssign(c); m2.addAssign(c.mul(c));
+        if ((x + y) % 2 === 0) { // centre and corners are enough to find the nearer surface
+          const dd = tDepth.load(ivec2(q)).r.toVar(), same = exp(abs(viewAt(q.add(0.5).div(u.size), dd).z.sub(zc)).div(abs(zc).mul(0.04).add(0.02)).negate()).toVar();
+          own.addAssign(c.x.mul(same)); ow.addAssign(same);
+          If(dd.lessThan(best), () => { best.assign(dd); bi.assign((y + 1) * 3 + x + 1); });
+        }
+      }
+      const mean = m1.div(9).toVar();
+      spread.assign(vec4(sqrt(m2.div(9).sub(mean.mul(mean)).max(0)), own.div(ow)));
+      return vec4(mean, bi);
+    })(), spread);
+    const tMean = texture(this.nearRT.textures[0]), tSpread = texture(this.nearRT.textures[1]);
     const taa = Fn(() => {
       const p = uv(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar();
       const enc = (c: any) => c.div(luminance(c).mul(k).add(1)), dec = (c: any) => c.div(luminance(c).mul(k).negate().add(1).max(1e-3));
       const pin = p.mul(u.size), at = floor(pin.sub(u.jitter)).toVar();
-      const sum = vec3(0).toVar(), sw = float(0).toVar(), soft = vec3(0).toVar(), ss = float(0).toVar(), m1 = vec3(0).toVar(), m2 = vec3(0).toVar(), best = float(2).toVar(), bp = vec2(0).toVar(), wmax = float(0).toVar();
-      const ycc = (c: any) => vec3(dot(c, vec3(0.25, 0.5, 0.25)), dot(c, vec3(0.5, 0, -0.5)), dot(c, vec3(-0.25, 0.5, -0.25)));
-      const rgb = (c: any) => vec3(c.x.add(c.y).sub(c.z), c.x.add(c.z), c.x.sub(c.y).sub(c.z));
-      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
-        const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)).toVar();
-        const e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
-        sum.addAssign(c.mul(w)); sw.addAssign(w); const v = exp(dot(e, e).mul(-0.6)).toVar(); soft.addAssign(c.mul(v)); ss.addAssign(v); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
-        if ((x + y) % 2 === 0) { // centre and corners are enough to find the nearer surface
-          const dd = tDepth.load(ivec2(q)).r.toVar();
-          If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
-        }
+      const sum = vec3(0).toVar(), sw = float(0).toVar(), wmax = float(0).toVar();
+      for (const [x, y] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)), e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
+        sum.addAssign(c.mul(w)); sw.addAssign(w); wmax.assign(max(wmax, w));
       }
-      const mean = m1.div(9), sd = sqrt(m2.div(9).sub(mean.mul(mean)).max(0));
+      const here = ivec2(at.clamp(vec2(0), u.size.sub(1))), n9 = tMean.load(here).toVar(), mean = n9.rgb, s9 = tSpread.load(here).toVar(), sd = s9.rgb;
+      const bp = at.add(vec2(n9.a.mod(3), floor(n9.a.div(3))).sub(1)).clamp(vec2(0), u.size.sub(1)).toVar(), best = tDepth.load(ivec2(bp)).r;
       const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
       const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
       // was this surface in sight a frame ago? If everything read there was clearly nearer, something has moved away from it
@@ -360,8 +377,16 @@ export class Pipeline {
       const box = sd.mul(mix(1.35, 0.9, clamp(speed.div(12), 0, 1))).add(0.0015), dv = h.sub(mean).toVar(), q = abs(dv.div(box)), qm = max(q.x, max(q.y, q.z));
       const clipped = select(qm.greaterThan(1), mean.add(dv.div(qm)), h);
       const num = select(ok.and(seen), min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
+      // Ground right beside a moving man is looked up along his path, not its own, and so carries his dark rim with it. It may
+      // not trust that: with full weight it left a line on the floor in every frame, like the teeth of a comb
+      // (only behind things that move by themselves: where just the visitor walks, edges need their history)
+      const seenBy = (v: any) => { const c = u.proj.mul(v.mul(vec4(wp, 1))).toVar(); return c.xy.div(c.w).mul(vec2(0.5, -0.5)); };
+      const alone = vel.sub(seenBy(u.view).sub(seenBy(u.viewOld))).mul(u.out).length(), apart = vel.sub(tVel.load(here).xy.mul(vec2(0.5, -0.5))).mul(u.out).length();
+      const behind = viewAt(at.add(0.5).div(u.size), tDepth.load(here).r).z.sub(viewAt(bp.add(0.5).div(u.size), best).z).negate();
+      num.assign(select(alone.greaterThan(0.3).and(apart.greaterThan(0.3)).and(behind.greaterThan(0.15)), float(0), num));
       // a place that has just come into sight has this frame only: smooth it, or the coarse pixels show as steps
-      const cur = mix(soft.div(ss), sum.div(sw), clamp(num.div(6), 0, 1));
+      // so is one where the light itself changes, as under a moving shadow: what was there before does not help either
+      const cur = mix(vec3(s9.a, mean.yz), sum.div(sw), clamp(num.div(6), 0, 1).mul(smoothstep(1.1, 2.6, qm).mul(0.85).oneMinus()));
       // a pixel that no sample came close to waits for a better one
       const al = max(wmax.div(num.mul(0.9).add(wmax)), mix(0.3, 0.035, clamp(num.div(6), 0, 1))).toVar();
       const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));
@@ -373,7 +398,7 @@ export class Pipeline {
     // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
     this.traceRT = rt("light traces"); this.tTrace = texture(this.traceRT.texture);
     this.tEyeNow = texture(this.eyeRT[0].texture);
-    const dusk = mix(vec3(1), vec3(0.105, 0.125, 0.17), overlay.uShown);
+    const dusk = mix(vec3(1), vec3(0.105, 0.125, 0.17).mul(overlay.uDusk), overlay.uShown);
     const down = (first: boolean, traced = false) => Fn(() => {
       const k = traced ? this.tEye.load(ivec2(0)).r.max(0.5).toVar() : null;
       const p = uv(), o = this.texel, t = (x: number, y: number) => { const q = p.add(vec2(x, y).mul(o)), c = this.tDown.sample(q).rgb; return traced ? c.mul(dusk).add(this.tTrace.sample(q).rgb.div(k)) : c; };
@@ -429,7 +454,7 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     overlay.depth = tDepth;
     void normalize; void step;
   }
@@ -442,7 +467,7 @@ export class Pipeline {
     if (!this.full) return;
     const k = this.scale;
     this.W = Math.max(8, Math.round((this.out.x * k) / 2) * 2); this.H = Math.max(8, Math.round((this.out.y * k) / 2) * 2);
-    this.sceneRT.setSize(this.W, this.H); this.litRT.forEach((t) => t.setSize(this.W, this.H));
+    this.sceneRT.setSize(this.W, this.H); this.litRT.forEach((t) => t.setSize(this.W, this.H)); this.nearRT.setSize(this.W, this.H);
     for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
     for (const t of this.hist) t.setSize(this.out.x, this.out.y);
     if (overlay.shown > 0) this.traceRT!.setSize(this.out.x, this.out.y);
@@ -507,9 +532,11 @@ export class Pipeline {
     this.pass(this.m.lit, this.litRT[a]);
     this.tLit.value = this.litRT[a].texture;
     this.tHist.value = old.texture; this.tEye.value = eOld.texture;
+    this.pass(this.m.near, this.nearRT);
     this.pass(this.m.taa, H);
     const traced = overlay.shown > 0;
     if (traced) {
+      overlay.uDusk.value = 1 + 2.2 * THREE.MathUtils.smoothstep(c.position.y, 3.2, 7);
       this.traceRT!.setSize(this.out.x, this.out.y);
       this.names.label = "light traces";
       r.setRenderTarget(this.traceRT);

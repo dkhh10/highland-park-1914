@@ -56,7 +56,7 @@ export function createModule(): StageModule {
     id: "cars",
     async init(c) {
       ctx = c;
-      view.bias = { high: 2, medium: 2.6, low: 4 }[c.tier]; view.shadowFar = { high: 60, medium: 40, low: 0 }[c.tier];
+      view.bias = { high: 2, medium: 1.4, low: 0.8 }[c.tier]; view.shadowFar = { high: 60, medium: 40, low: 0 }[c.tier]; // bigger = finer meshes
       const ktx = new KTX2Loader().setTranscoderPath(ctx.assetUrl("basis/")).detectSupport(ctx.renderer as never);
       const tex = async (n: string) => { const t = await ktx.loadAsync(ctx.assetUrl(`stage/cars/${n}.ktx2`)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return t as unknown as THREE.Texture; };
       const [detail, marks, car, gear] = await Promise.all([tex("detail"), tex("marks"), ctx.loadGlb("stage/cars/car.glb"), ctx.loadGlb("stage/cars/plant.glb")]);
