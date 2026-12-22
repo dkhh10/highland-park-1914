@@ -1,10 +1,10 @@
 // StageModule "cars": Model T chassis in every stage, stands, trucks, lines, chains, hoists, parts and piles.
 import * as THREE from "three/webgpu";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
-import { A as ROWS, standAt } from "../core/plan";
+import { HALL, A as ROWS, B as LINES, ZONES, standAt } from "../core/plan";
 import type { StageContext, StageFrame, StageModule, WalkBlocker, Year } from "../contract";
 import { Batch, SHADOW_LAYER, readParts, type Part, type View } from "./batch";
-import { FITTED, GROUPS, Shares, HUB_Y, arrivals, groupsOf, spinning, wheelMatrix, wheelsArriving } from "./car";
+import { AXLE_Z, FITTED, GROUPS, Shares, HUB_Y, arrivals, groupsOf, spinning, wheelMatrix, wheelsArriving } from "./car";
 import { CAP } from "./caps";
 import { Loads, Plant, componentOf } from "./plant";
 import { surfaces, type SurfaceSet } from "./surface";
@@ -15,7 +15,7 @@ export function createModule(): StageModule {
   let ctx: StageContext, mats: SurfaceSet, year: Year = "1913", frameNo = 0, cut = true, plant: Plant;
   const root = new THREE.Group(); root.name = "cars";
   const batches = new Map<string, Batch>();
-  const view: View = { frustum: new THREE.Frustum(), eye: new THREE.Vector3(), focal: 1000, shadowFar: 60, bias: 1 };
+  const view: View = { frustum: new THREE.Frustum(), eye: new THREE.Vector3(), focal: 1000, shadowFar: 60, shadowX: -Infinity, bias: 1 };
   const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), PV = new THREE.Matrix4(), size = new THREE.Vector2(), eul = new THREE.Euler();
   const shares = new Shares();
   const roll = new Map<number, number>(), spin = new Map<number, number>();
@@ -54,7 +54,7 @@ export function createModule(): StageModule {
       const wa = has.has("wheels") ? null : wheelsArriving(c);
       if (has.has("wheels") || wa) for (let i = 0; i < 4; i++) {
         const d = wa ? wa[i] : 0; if (!Number.isFinite(d)) continue;
-        let s = spin.get(c.id) ?? 0; if (i === 2 && spinning(c)) spin.set(c.id, (s += dt * 9));
+        let s = spin.get(c.id) ?? 0; if (i === 2 && spinning(c, LINES.southZ - c.z - AXLE_Z, ZONES[44].mid - AXLE_Z)) spin.set(c.id, (s += dt * 9));
         put(i < 2 ? "wheel_f" : "wheel_r", c.id * 4 + i, wheelMatrix(i, r * (1 + 0.003 * i) + i * 1.7 + seed * 5 + (i > 1 ? s : 0), d, B).premultiply(M), hash(c.id * 4 + i + 0.25), dirt);
       }
       had.set(c.id, has);
@@ -67,6 +67,7 @@ export function createModule(): StageModule {
     id: "cars",
     async init(c) {
       ctx = c;
+      view.bias = { high: 1.5, medium: 2, low: 3.2 }[c.tier]; view.shadowFar = { high: 60, medium: 40, low: 0 }[c.tier];
       const ktx = new KTX2Loader().setTranscoderPath(ctx.assetUrl("basis/")).detectSupport(ctx.renderer as never);
       const tex = async (n: string) => { const t = await ktx.loadAsync(ctx.assetUrl(`stage/cars/${n}.ktx2`)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; return t as unknown as THREE.Texture; };
       const [detail, marks, car, gear] = await Promise.all([tex("detail"), tex("marks"), ctx.loadGlb("stage/cars/car.glb"), ctx.loadGlb("stage/cars/plant.glb")]);
@@ -87,6 +88,7 @@ export function createModule(): StageModule {
       view.eye.setFromMatrixPosition(cam.matrixWorld); ctx.renderer.getDrawingBufferSize(size); view.focal = (size.y / 2) * cam.projectionMatrix.elements[5];
       // every camera that draws shadows must see the shadow meshes; the core's sun keeps its maps on plain objects
       if (frameNo < 4 || frameNo % 60 === 1) ctx.scene.traverse((o) => { const L = (o as THREE.DirectionalLight).shadow?.camera?.layers; if (L) { L.enable(0); L.enable(SHADOW_LAYER); } });
+      const d = ctx.sun.direction; view.shadowX = d.x > 0.05 && d.y > 0.02 ? HALL.maxX - (3.7 * d.x) / d.y - 1 : -Infinity;
       blockers = [];
       for (const b of batches.values()) b.begin();
       cars(f);

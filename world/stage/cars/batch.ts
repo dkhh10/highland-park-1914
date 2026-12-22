@@ -72,7 +72,7 @@ class Slot {
   }
 }
 
-export interface View { frustum: THREE.Frustum; eye: THREE.Vector3; /** Screen height in pixels per metre at 1 m. */ focal: number; /** Largest shadow distance (m). */ shadowFar: number; bias: number }
+export interface View { frustum: THREE.Frustum; eye: THREE.Vector3; /** Screen height in pixels per metre at 1 m. */ focal: number; /** Largest shadow distance (m). */ shadowFar: number; /** The sun comes through the east windows and reaches no further west than this x. */ shadowX: number; bias: number }
 const S = new THREE.Sphere();
 
 export class Batch {
@@ -91,7 +91,7 @@ export class Batch {
     const e = M.elements;
     S.center.copy(this.part.centre).applyMatrix4(M); S.radius = this.part.radius;
     const d = S.center.distanceTo(v.eye), px = (S.radius * v.focal) / Math.max(0.05, d - S.radius);
-    const near = Math.max(0, d - S.radius), seen = px > 1.2 && v.frustum.intersectsSphere(S), casts = this.shad.length > 0 && near < v.shadowFar && px > 4;
+    const near = Math.max(0, d - S.radius), seen = px > 1.2 && v.frustum.intersectsSphere(S), casts = this.shad.length > 0 && near < v.shadowFar && px > 4 && S.center.x + S.radius > v.shadowX;
     if (!seen && !casts) return;
     let P = this.prev.get(key);
     const cur = scratch;

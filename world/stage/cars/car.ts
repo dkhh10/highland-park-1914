@@ -62,7 +62,8 @@ export function wheelsArriving(c: CarPose): number[] | null {
   const p = c.work.progress;
   return [0.02, 0.05, 0.42, 0.46].map((t0) => (p < t0 ? Infinity : 0.55 * (1 - ease((p - t0) / 0.18))));
 }
-export const spinning = (c: CarPose): boolean => !!c.work && opNo(c.work.op) === 44;
+/** Rear wheels turned by the starting drive: operation 44, from the moment the rear axle is over the grooved wheels. */
+export const spinning = (c: CarPose, rearS: number, driveS: number): boolean => !!c.work && opNo(c.work.op) === 44 && rearS > driveS - 0.2;
 
 const T = new THREE.Matrix4(), R = new THREE.Matrix4();
 /** Wheel i (front left, front right, rear left, rear right) turned by `roll` rad, pushed out by d. */

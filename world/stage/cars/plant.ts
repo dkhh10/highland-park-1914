@@ -181,7 +181,7 @@ export class Plant {
         if (y(a) > 0.08) for (const q of [0.4, 1.9]) out.push(["bearer", at(x, y(a + q) - 3.6 * IN, z(a + q), NORTH)]);
       }
       const st = ZONES[44].mid;
-      for (const d of [-0.66, 0, 0.66]) out.push(["friction_frame", at(x, 0, z(st - 1.27 + d), NORTH)]);
+      out.push(["friction_frame", at(x, 0, z(st - 1.27), NORTH)]);
       out.push(["hood", at(x, 0, z(st - 0.35), NORTH)]);
     });
     // platforms over the lines for tanks (op 8), dashes (op 18) and radiators (op 38)
@@ -223,6 +223,7 @@ export class Plant {
   year1914(f: StageFrame, block: WalkBlocker[]): void {
     this.fixed["1914"].forEach(([part, m], i) => this.put(part, i, m, hash(i * 1.37)));
     const z = (s: number) => B.southZ - s, BAY = 96 * IN, two = 8 * IN;
+    if (!f.paused) this.drive = (this.drive + Math.min(0.5, f.dt * f.speed) * 9) % (Math.PI * 2); // the starting drive runs all day from the line shaft
     B.lineX.forEach((x, l) => {
       const c = f.chains.find((q) => q.transport.endsWith(`line${l + 1}`)), odo = c?.odometer ?? 0, was = this.odo.get(`${l}`) ?? odo, d = odo - was; this.odo.set(`${l}`, odo);
       const y = this.chainY(l), u = ((odo % two) + two) % two, a0 = B.chainEndM - 41 * BAY, still = Math.abs(d) > 0.5;
@@ -233,8 +234,8 @@ export class Plant {
       }
       const turn = (odo * Math.PI) / 6 / (4 * IN) + Math.PI / 12;
       for (const [k, s] of [[0, a0], [1, B.chainEndM]] as const) this.put("sprocket", l * 2 + k, at(x, y - 7.73 * IN, z(s), NORTH).multiply(O.makeRotationX(turn % (Math.PI * 2))), hash(l + k), 1);
-      const work = f.cars.find((q) => Math.abs(q.x - x) < 0.1 && q.work && /op44/.test(q.work.op)), spin = work && !f.paused ? (f.t / 1000) * 20 : 0;
-      for (const [k, dd] of [-0.66, 0, 0.66].entries()) for (const side of [1, -1]) this.put("friction", l * 10 + k * 2 + (side > 0 ? 1 : 0), at(x + side * 28 * IN, B.railTop[l] + 0.03 - 0.381 - 5.75 * IN, z(ZONES[44].mid - 1.27 + dd), NORTH).multiply(O.makeRotationX((spin + k) % (Math.PI * 2))), 0.4);
+      const spin = this.drive;
+      for (const side of [1, -1]) this.put("friction", l * 2 + (side > 0 ? 1 : 0), at(x + side * 28 * IN, B.railTop[l] + 0.03 - 0.381 - 5.75 * IN, z(ZONES[44].mid - 1.27), NORTH).multiply(O.makeRotationX(spin % (Math.PI * 2))), 0.4);
       block.push({ minX: x - 0.48, maxX: x + 0.48, minZ: z(B.starterM), maxZ: z(-6) }, { minX: x + 0.9, maxX: x + 1.25, minZ: z(B.chainEndM + 0.45), maxZ: z(B.chainEndM - 0.45) });
     });
     for (const c of f.cars) {
@@ -353,6 +354,7 @@ export class Plant {
   }
   /** Lowest point of the motor in the car frame (m). */
   private parts(): number { return this.low ??= (() => { const r = this.loads.unit("motor", 0, "floor")[1][1]; return 2.6 * IN - r.elements[13]; })(); }
+  private drive = 0;
   private low?: number;
   private readonly hoists = [0, 1, 2].map(() => ({ id: -1, q: -1, z: 0 }));
 }
