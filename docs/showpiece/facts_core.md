@@ -9,11 +9,24 @@ simulation. Numbers live in `world/stage/core/plan.ts` and `ops.ts`.
 | Shown | Source |
 |---|---|
 | Operation, state, start and end of every man, gang, car and truck; belt positions, stops, milestones; stock levels | `sim/scenarios/slice2/chassis_A_sep1913.json`, `chassis_B.json` through `view()` |
+| Worker values: pace 1.0, spread 0.49, allowance 0.083, the chassis set of record; nothing fitted on the magneto line | D010 (d), D013 F5, D253; `core/record.ts`, test `record.test.ts` |
 | Opening state: the plant after one full shift | D021 |
 | Line axes, rail heights, zones, 327 ft of chain, starting drive, door D, John R track | S106 p.672, S001 pp.139-150; `world/src/johnR.ts` |
 | Columns, facade pitch, walls, west shafts | S106 p.20, S001 leaf 47 (both Feb 1914); D128 |
 | Wheelbase 100 in, gauge 56 in | S001 p.20 |
 | Frame width 23.2 in | scaled by the cars builder from S131 (Page 1915) p.34 Fig. 5, 23.2 in, about +-0.5 in; see docs/showpiece/facts_cars.md on branch stage-cars |
+
+Shares of the men's time, 20 minutes after the opening state, one seed (`waiting` = no car, no part or blocked):
+
+| | working | walking | resting | waiting |
+|---|---|---|---|---|
+| 1913, fitted values (wrong, before D253) | 22.5 % | 21.5 % | 0.0 % | 56.0 % |
+| 1913, values of record | 22.7 % | 21.0 % | 0.1 % | 56.2 % |
+| 1914, fitted values (wrong, before D253) | 18.2 % | - | 0.0 % | 81.8 % |
+| 1914, values of record | 24.2 % | - | 0.0 % | 75.8 % |
+
+Resting stays near nothing although the allowance is 8.3 %: in the simulation a man's waiting time counts against the rest he is
+owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large in this model, with estimated operation times.
 
 ## 2. September 1913
 
@@ -29,7 +42,7 @@ simulation. Numbers live in `world/stage/core/plan.ts` and `ops.ts`.
 | Kits lie beside the stand; which kit lies where | estimate; that everything was brought by hand is S001 pp.135-136 |
 | Truck aisles, docks at the south end, return through the west bay, order of the trucks | estimate; stock locations and distances are not stated in S001 |
 | Two men of an idle gang push the finished chassis to the north end or along the aisle and out through door D | estimate; the way out of the 1913 rows is not known (S142 pp.761-762 names a truck under the wheels, no men) |
-| Waiting gangs stand along the column lines | estimate |
+| Waiting gangs stand along the column lines; they rest only while the simulation has them rest | estimate |
 
 **Drawn and simulated truck trips differ.** The simulation's trip distance is a frozen input
 (D108) that does not depend on the stand. The drawn path does. A truck keeps the simulated
@@ -66,7 +79,8 @@ lines 1 and 2 from the table at the foot of the slide), holds it until his car i
 operation (`FETCHED`). Platform and slide: S106 p.672, S001; that this man fetches it, and when: estimate.
 
 A waiting man takes the next part in his hand when a car comes within 1.8 m (`HELD` in `ops.ts`): the
-parts are S001's, that he holds them ready is an estimate.
+parts are S001's, that he holds them ready is an estimate. Otherwise a waiting man only stands, looks at the car that comes from the
+south and walks back to meet it; nothing he does may read as work (D253).
 
 ## 3a. Paths of light (`world/stage/trace/`)
 

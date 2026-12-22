@@ -12,7 +12,7 @@ import { Governor, START_LEVEL } from "./core/governor";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
 import { overlay } from "./core/overlay";
-import { START, ZONE_NOTE } from "./core/plan";
+import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
 import { OPENING, Tour } from "./core/tour";
@@ -310,7 +310,7 @@ function dev(dt: number): void {
     governor.note,
     `men ${f.men.length}  cars ${f.cars.length}  trucks ${f.trucks.length}`,
     `at X ${(visitor.x / 0.3048).toFixed(1)} Y ${(-visitor.z / 0.3048).toFixed(1)} ft  yaw ${visitor.yaw.toFixed(2)} pitch ${visitor.pitch.toFixed(2)}`,
-    ...(year === "1914" ? [ZONE_NOTE] : []),
+    WAIT_NOTE, ...(year === "1914" ? [ZONE_NOTE] : []),
     ...gaps.map((g) => `gap: ${g}`),
   ].join("\n");
 }

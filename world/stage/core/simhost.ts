@@ -6,10 +6,17 @@ import { spawnSimWorker } from "../../../sim/worker/spawn";
 import type { SimClient } from "../../../sim/worker/client";
 import type { StageFrame, Year } from "../contract";
 import { Director, STAGE_EVENTS } from "./director";
+import { ofRecord } from "./record";
 
 const scenarios = import.meta.glob(["../../../sim/scenarios/slice2/chassis_A_sep1913.json", "../../../sim/scenarios/slice2/chassis_B.json"], { eager: true, import: "default" }) as Record<string, { id: string; paramTables: string[] }>;
 const tables = import.meta.glob("../../../sim/params/*.json", { eager: true, import: "default" }) as Record<string, ParamTable>;
 export const SCENARIO: Record<Year, string> = { "1913": "chassis_A_sep1913", "1914": "chassis_B" };
+
+/** What the simulation of a year is given: its scenario, and its tables with the worker values of record (D253). */
+export function inputs(year: Year): { scenario: { id: string; paramTables: string[] }; params: ParamTable[] } {
+  const scenario = Object.values(scenarios).find((s) => s.id === SCENARIO[year])!;
+  return { scenario, params: ofRecord(scenario.paramTables.map((n) => ({ ...Object.entries(tables).find(([p]) => p.endsWith(`/${n}`))![1], file: n }))) };
+}
 
 export const SPEEDS = [1, 2, 5, 15, 60, 300, 1000] as const;
 /** Warm-up pieces, only to report progress. */
@@ -34,8 +41,7 @@ export class YearSim {
   }
 
   async load(progress: (f: number) => void): Promise<void> {
-    const scenario = Object.values(scenarios).find((s) => s.id === SCENARIO[this.year])!;
-    const params = scenario.paramTables.map((n) => ({ ...Object.entries(tables).find(([p]) => p.endsWith(`/${n}`))![1], file: n }));
+    const { scenario, params } = inputs(this.year);
     const r = await this.client.load(scenario, params, this.seed, { logRetainMs: 60 * 60 * 1000 });
     this.layout = r.layout;
     const warm = warmupMs(r.shiftMs);
