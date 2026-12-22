@@ -2333,3 +2333,10 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - **Running:** core round 3 (frame-rate governor, medium-tier shadows, the change of year, first thirty seconds and guided walk, built page), men in the hall, cars round 2, sound round 2; historian on workforce, clothing and chronocyclegraphs.
 - **Queued:** hall round 3 (ceiling, yard, black specks on the far track, brick colour). Disk 17 GB free, falling.
 - **Historian (workforce, clothing, chronocyclegraph):** done, 135k tokens, 15 min; D252. The owed source entry for the Gilbreths is in `docs/sources.md`.
+
+**After midnight, 2026-12-23**
+
+- **Sound round 2 merged.** Opus, high; 219k tokens, 2 h. Agent's measurements: events per minute in 1913 at entrance / middle / end 126 / 188 / 124 (before 18 / 50 / 12), aim 150-240, so **missed at two of three places**; share of time 15 to 17 %, aim 20-35 %, missed at all three. 1914: chain repeat 0.34 / 0.40 / 0.59, aim 0.3, met. Main thread 0.2 to 0.9 ms median, slowest 1 % up to 2.8 ms, so the 1 ms limit does not hold for all frames. Nobody has listened. Measured with the wrong worker values (D253); repeat after the fix. Renders: `build/listen/round2/`.
+- **Three men in the hall** (stage-men d5f3365f), not merged: about +5 ms GPU, +18 to +33 ms submission. In work.
+- **Diagnosis of the waiting men** (sim engineer, 191k tokens, 3 min): D253. The viewer ran the magneto fit instead of the chassis model of record; being fixed on stage-core. The old viewer is to be checked for the same error.
+- **Running:** core round 3, men, cars round 2, hall round 3.
