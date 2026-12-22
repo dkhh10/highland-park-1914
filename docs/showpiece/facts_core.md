@@ -100,4 +100,5 @@ Live in the browser at 2560 x 1440 (`world/stage/core/test/shell.ui.ts --size 25
 result changed from run to run: median 16.7 ms in most runs, but also 33 ms and once 83 ms, with single frames up to
 200 ms. The main thread needs 13-15 ms a frame there, about two thirds of it three.js submitting the draws. In the slow
 stretches the main thread was mostly idle, so the wait was for the GPU; other programs used it too, and how much is
-theirs was not separated. At 1600 x 900 the median was 16.7 ms in both years in five of six measurements.
+theirs was not separated. At 1600 x 900 the median was 16.7 ms in five of
+six WebGPU measurements (two of the six with stand-in hall and cars) and 33 ms in the sixth.
