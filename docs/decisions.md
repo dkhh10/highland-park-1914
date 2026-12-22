@@ -9908,3 +9908,27 @@ Item 5 in the critic's list ("a darker garment mix") is rejected. The mix comes 
 4. Pulley diameters stay the model's own estimates (D243 addendum 2). Reading them off unmatched plates by measurement is allowed G work; backlog, low priority.
 
 **Queued for the next re-bake (after light-glazing55 merges):** rulings 1 and 2 of the conflicts, ruling 3 of the questions. Sources that would settle the walls (Kahn and Ford drawings, Sanborn sheets, full-resolution DPL construction photos) need a person or a download and are listed for Dennis; none is blocking.
+
+## D245: light-glazing55 merged: re-bake on the sourced glazing and deck; frame time and interaction check owed (2026-12-22)
+
+**Merged: light-glazing55** (6f391800). Roof glass hemispherical mean 0.437 (was 0.230 by a double-counted wire shadow, D238), wall sash 0.655, Hy-Rib deck 0.20 cement plaster; glass texture under the D242 r4 cap (no glazed pixel above a clean pane). `check_bake_inputs` now covers `library.json` and `gen_textures.py`, closing the gap that let the wire double count through (D238).
+
+**Measured.**
+- Working-plane daylight factor: median 2.10 % (p10–p90 1.19–2.74 %) at 2.5 ft, was 1.19 %; line A 1.81 %. Inside the period type range for roof-lit shops (2–10 %). Type check only; nothing was adjusted after seeing it.
+- Print-mode plates, main → branch, mean level: R001 +0.20, R002 −1.33, R003 −0.18, R004 +0.89, R108 +2.72, R110 −0.09, R111 −0.06, R112 +0.08. The print stage sets its own exposure, so doubling the transmitted light moves the prints little.
+- Blind round (docs/qa/dev_light_glazing55.md; control found identical): branch 1 view, main 1 view, none 6; mean difference 0.00. No rubric progress claimed. D231 did not apply (R108 and R002 moved by more than 1 level).
+- Bake about 12 h (planned 6) under load from other sessions.
+
+**Checks on main after the merge.** typecheck clean; vitest 1301 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0 hits, 2 allowlisted; tour:hash unchanged; bake inputs 94 of 94; check:photo curve 20 of 20 and all 17 fixed points of R001, R003, R004 pass on re-rendered references (D225), overall FAIL only on the stale R108 reference as before.
+
+**Not established, owed on a quiet machine.**
+1. **check:ui** failed twice on the branch at load averages 130–270: C6 "figures update as time runs: 0 figures changed" both times, C5 "1000x runs at about 1000x: 566 sim ms per wall ms" once. Both are wall-clock checks and the branch changes only textures, lightmaps and bake tools, so load is the likely cause; that is an expectation, not a result. Not counted as passed.
+2. **D171** not run: the load never fell below 4. Lightmap sizes and draw counts are unchanged, so no change is expected; not counted as passed.
+The lead runs both on main when the machine is quiet. If either fails there, this merge is the first suspect.
+
+**Rulings.**
+1. The share of glazed pixels at the cap (0.5 %, from contracting the pane spread to factor 0.160 roof and 0.054 window) is the lighting agent's reading of D242 r4 and is accepted. Consequence, named by the blind critic: roof panes look uniformly flat or regularly banded. The spread has no source (D244); it is not widened by eye.
+2. The window pane spread is almost gone (p10–p90 0.645–0.717). Accepted for the same reason.
+3. The lossy webp lifts single pixels to 1.018 of clean glass at runtime; accepted, below anything visible.
+4. D244's queue (broken panes stay in the sash, wall shares to 0, obscured John R ground row) goes into the next re-bake together with whatever the brick-revert patch in `world/lighting/rebake_queue/` holds.
+5. GPU queue: crowd-r40, then mach-shaftspin, then the D243 exposure-rule redo (its code phase starts now, without GPU).
