@@ -2314,3 +2314,17 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - **Later the same night:** `stage-cars` (e68ef716) and `stage-audio` (13c7793b) merged on `showpiece`. Cars: 14.2 MB, GPU cost not established (contradictory pairs on a loaded machine), low tier never run. Sound: 2.3 MB, nobody has listened to it; the lead's reading of the spectrogram is that 1913 is mostly a low rumble with few distinct events. Test renders for listening: `build/listen/*.wav` (not in git).
 - **Running, second rounds:** core (main thread and GPU time, trace, carried parts, artefacts), hall (D250), sound (distinct events, chain, hit marks). Men: first prototype still in work.
 - **Waiting for a slot:** cars round 2 (hoist travels with the car, starter spinning the wheels, guard irons).
+
+**Men and core (2026-12-22, late evening)**
+
+| Agent run | Model, effort | Tokens (harness figure at the end of the run) | Time |
+|---|---|---|---|
+| Stage core, round 2 | Opus, high | 277k | 1 h 57 min |
+| Stage men, prototype | Opus, high | 241k | 4 h 39 min |
+| Blind critic 1, men | Opus, high | 103k | 35 s |
+| Blind critic 2, men | Sonnet, high | 108k | 1 min |
+
+- **Core round 2 merged (f8077c49).** Main thread 7.9-9.2 to 3.7-5.3 ms in a paired run. GPU 12.1 to 13.2 ms where the pair was usable, with stand-in men: **the 11 ms target is not met.** The 13.8 ms of round 1 is withdrawn (other programs' work was counted). Live smoothness: 1913 46 % late frames, 1914 15 %, an empty page 26 %; whether 1913 is worse through us is not separated.
+- **Men prototype passed its gate** (D251, `docs/showpiece/critics/men_prototype.md`). Not merged yet; not seen in the hall.
+- **Running:** hall round 2, cars round 2 (cost, hoist, starter), sound round 2, men (three in the hall, then faults, then crowd). Core waits for a slot.
+- **Owed:** source entry for the Gilbreth chronocyclegraphs (none in `docs/sources.md`); a critic who has not seen the trace before; phone; the built page; scorer, full vitest and type check on `showpiece`.
