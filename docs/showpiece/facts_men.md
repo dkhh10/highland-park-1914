@@ -35,7 +35,7 @@ Every value is sourced or marked **estimate**. Source ids: `docs/sources.md`.
 |---|---|---|
 | Frame half width 0.29 m, top 0.635 m above the plane the tyres stand on | cars builder, from Page 1915 fig. 5 | as given by the lead |
 | Wrench 0.25 m open-end, five strokes per loop, one of them short | | estimate |
-| Waistcoat bending stiffness 2.0e-4 N m, four times plain wool cloth here, for cloth, interlining and lining together | | estimate |
+| Waistcoat bending stiffness 2.0e-4 (`kappa` in garments.py), about twelve times the plain wool cloth used here, for cloth, interlining and lining together | | estimate |
 | Truck handle height 1.03 m, trunk lean 24 degrees | | estimate |
 | Walk speed 1.24 to 1.29 m/s, push 1.02 to 1.06 m/s | from the mocap stride after retargeting; the runtime scales the rate to the simulated speed | estimate |
 
