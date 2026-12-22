@@ -4,7 +4,7 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { A as ROWS, standAt } from "../core/plan";
 import type { StageContext, StageFrame, StageModule, WalkBlocker, Year } from "../contract";
 import { Batch, SHADOW_LAYER, readParts, type Part, type View } from "./batch";
-import { FITTED, GROUPS, HUB_Y, arrivals, groupsOf, spinning, wheelMatrix, wheelsArriving } from "./car";
+import { FITTED, GROUPS, Shares, HUB_Y, arrivals, groupsOf, spinning, wheelMatrix, wheelsArriving } from "./car";
 import { CAP } from "./caps";
 import { Loads, Plant, componentOf } from "./plant";
 import { surfaces, type SurfaceSet } from "./surface";
@@ -17,6 +17,7 @@ export function createModule(): StageModule {
   const batches = new Map<string, Batch>();
   const view: View = { frustum: new THREE.Frustum(), eye: new THREE.Vector3(), focal: 1000, shadowFar: 60, bias: 1 };
   const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), PV = new THREE.Matrix4(), size = new THREE.Vector2(), eul = new THREE.Euler();
+  const shares = new Shares();
   const roll = new Map<number, number>(), spin = new Map<number, number>();
   let blockers: WalkBlocker[] = [];
   const put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt = 1, old?: THREE.Matrix4): void => batches.get(part)?.put(key, m, view, frameNo, seed, dirt, cut, old);
@@ -76,9 +77,10 @@ export function createModule(): StageModule {
       for (const [n, p] of parts) { const b = new Batch(p, mats, CAP[n] ?? 220); batches.set(n, b); root.add(b.group); }
       ctx.scene.add(root);
     },
-    setYear(y) { year = y; cut = true; roll.clear(); spin.clear(); started.clear(); had.clear(); plant.forget(); for (const b of batches.values()) b.forget(); mats.blueWheels.value = y === "1913" ? 1 : 0; },
-    update(f) {
-      if (f.year !== year) return;
+    setYear(y) { year = y; cut = true; roll.clear(); spin.clear(); started.clear(); had.clear(); plant.forget(); shares.forget(); for (const b of batches.values()) b.forget(); mats.blueWheels.value = y === "1913" ? 1 : 0; },
+    update(frame) {
+      if (frame.year !== year) return;
+      const f: StageFrame = { ...frame, cars: shares.apply(frame) };
       frameNo++;
       const cam = ctx.camera; cam.updateMatrixWorld();
       view.frustum.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem, cam.reversedDepth);

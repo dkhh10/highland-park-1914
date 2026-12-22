@@ -116,7 +116,7 @@ export class Plant {
   constructor(readonly loads: Loads, private readonly put: Put) {
     this.fixed = { "1913": [], "1914": this.lines() };
   }
-  forget(): void { this.odo.clear(); this.roll.clear(); this.kitAt.clear(); }
+  forget(): void { this.odo.clear(); this.roll.clear(); this.kitAt.clear(); for (const h of this.hoists) h.q = -1; }
   private items(list: Item[], base: THREE.Matrix4, key: string, seed: number): void {
     list.forEach(([part, m], k) => this.put(part, `${key}/${k}`, N.multiplyMatrices(base, m), hash(seed + k * 3.3)));
   }
@@ -295,12 +295,17 @@ export class Plant {
   /** Motor stock under the runways and the hoist of this line, driven by operation 10. */
   private motors(p: PilePose, f: StageFrame, block: WalkBlocker[]): void {
     const l = B.lineX.reduce((b, x, i) => (Math.abs(x - p.x - 1.8) < Math.abs(B.lineX[b] - p.x - 1.8) ? i : b), 0), x = B.lineX[l], y0 = (B.railTop[l] + 0.03 - 0.381);
-    const car = f.cars.find((c) => Math.abs(c.x - x) < 0.05 && c.work && /op10\b/.test(c.work.op)), q = car ? car.work!.progress : -1, C = 26.7 * IN;
+    const car = f.cars.find((c) => Math.abs(c.x - x) < 0.05 && c.work && /op10\b/.test(c.work.op)), C = 26.7 * IN;
+    // the hoist finishes its round even when the operation has ended or another one is shown
+    const st = this.hoists[l], step = f.paused ? 0 : f.dt * f.speed;
+    if (car) { if (st.id !== car.id && st.q >= 0 && st.q < 1 && step < 2) st.q = Math.min(1, st.q + 0.12 * step); else { st.id = car.id; st.q = car.work!.progress; } st.z = st.id === car.id ? car.z : st.z; }
+    else if (st.q >= 0) { st.q = step > 2 || st.q >= 1 ? -1 : Math.max(0.7, st.q) + 0.06 * step; const c = f.cars.find((k) => k.id === st.id); if (c) st.z = c.z; }
+    const q = st.q;
     const row0 = 2, // the middle runway: over the middle of the zone
        slots: [number, number][] = [];
     for (const r of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const c of [0.31, -0.33]) { const s = this.tracks[row0 + r]; if (s !== undefined && this.clear(p.x + c, B.southZ - s, 0.24, 0.5)) slots.push([p.x + c, s]); }
     // motor 0 hangs ready in the slings, except while the hoist is away with the one that goes in now
-    const back = q < 0 ? 1 : ease((q - 0.9) / 0.1), away = q >= 0 && q < 0.88, mb = this.parts();
+    const back = q < 0 ? 1 : ease((q - 0.94) / 0.06), away = q >= 0 && q < 0.88, mb = this.parts();
     for (let i = 0; i < p.count; i++) {
       if (i === 0) continue;
       const [sx, s] = slots[Math.min(i, slots.length - 1)];
@@ -311,16 +316,16 @@ export class Plant {
     let X = hx, S = hs, Y = 0, tilt = 0, load = p.count > 0 || q >= 0, trolleyX = hx;
     const floorY = 2.6 * IN - mb;
     if (away) {
-      const t = ease(q / 0.12), h = 1 - ease((q - 0.12) / 0.55), zc = B.southZ - car!.z;
+      const t = ease(q / 0.12), h = 1 - ease((q - 0.12) / 0.55), zc = B.southZ - st.z;
       const r = ease((q - 0.75) / 0.12);
       load = q < 0.7;
       // the same path as arrivals() case 10 from the moment the motor is over the frame
       trolleyX = X = q < 0.75 ? hx + (x - hx) * t : x + (hx - x) * r;
       S = q < 0.12 ? hs + (zc + C - hs) * ease((q - 0.03) / 0.09) : q < 0.75 ? zc + C : zc + C + (hs - zc - C) * r;
-      Y = q < 0.12 ? LIFT : q < 0.7 ? y0 + 0.02 + 1.05 * h : y0 + 0.02 + 1.0 * ease((q - 0.7) / 0.06);
+      Y = q < 0.12 ? LIFT : q < 0.7 ? y0 + 0.02 + 1.05 * h : y0 + 0.02 + 1.05 * ease((q - 0.7) / 0.06);
       tilt = q < 0.12 ? -0.1 * t : -0.1 * Math.min(1, h * 2.2);
       if (q >= 0.12 && load) S += 0.1 * h;
-    } else Y = q >= 0 ? (q < 0.9 ? LIFT - (LIFT - floorY) * ease((q - 0.84) / 0.06) : floorY + (LIFT - floorY) * back) : LIFT;
+    } else Y = q >= 0 ? (q < 0.94 ? LIFT - (LIFT - floorY) * ease((q - 0.88) / 0.06) : floorY + (LIFT - floorY) * back) : LIFT;
     const mm = at(X, Y, B.southZ - S, NORTH).multiply(O.makeRotationX(tilt)).multiply(pose(-26.7, 0, 0));
     if (load && !(away && q >= 0.12)) this.put("motor", `${p.id}/hang${l}`, mm, 0.37);
     N.copy(mm); if (!load) N.multiply(new THREE.Matrix4().makeScale(0.3, 1, 1));
@@ -346,5 +351,6 @@ export class Plant {
   /** Lowest point of the motor in the car frame (m). */
   private parts(): number { return this.low ??= (() => { const r = this.loads.unit("motor", 0, "floor")[1][1]; return 2.6 * IN - r.elements[13]; })(); }
   private low?: number;
+  private readonly hoists = [0, 1, 2].map(() => ({ id: -1, q: -1, z: 0 }));
 }
 const lineLike = (id: string): boolean => /line[123]$/.test(id);

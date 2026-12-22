@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { run } from "../../core/test/helpers";
 import type { Part } from "../batch";
 import { CAP } from "../caps";
+import { Shares } from "../car";
 import { Loads, Plant } from "../plant";
 
 const parts = new Map<string, Part>();
@@ -26,16 +27,18 @@ for (const set of ["car", "plant"]) for (const n of (await io.read(resolve(impor
 describe.each([["1913", 30], ["1914", 200]] as const)("plant %s", (year, seconds) => {
   it("draws known parts, finite, within budget, without jumps", () => {
     const count = new Map<string, number>(), most = new Map<string, number>(), last = new Map<string, THREE.Vector3>(), bad = new Set<string>();
-    let far = 0, who = "";
+    const here = new Set<string>(); let at = 0, far = 0, who = "";
     const plant = new Plant(new Loads(parts), (part, key, m) => {
       if (!parts.has(part)) bad.add(part);
       for (const x of m.elements) if (!Number.isFinite(x)) throw new Error(`${part} ${key}: not finite`);
       count.set(part, (count.get(part) ?? 0) + 1);
-      if (/hang|^hook$/.test(`${part === "hook" ? part : key}`)) { const k = `${part}/${key}`, q = new THREE.Vector3().setFromMatrixPosition(m), p = last.get(k); if (p && p.distanceTo(q) > far) { far = p.distanceTo(q); who = k; } last.set(k, q); }
+      if (/hang|^hook$/.test(`${part === "hook" ? part : key}`)) { const k = `${part}/${key}`, q = new THREE.Vector3().setFromMatrixPosition(m), p = last.get(k); if (p && p.distanceTo(q) > far) { far = p.distanceTo(q); who = `${k} at ${at.toFixed(1)} s`; } last.set(k, q); here.add(k); }
     });
-    let kitsAndCars = 0;
-    run(year, seconds, (f) => {
-      count.clear();
+    let kitsAndCars = 0; const shares = new Shares();
+    run(year, seconds, (g) => {
+      const f = { ...g, cars: shares.apply(g) };
+      at += 0.1; count.clear(); for (const k of last.keys()) if (!here.has(k)) last.delete(k);
+      here.clear();
       if (year === "1913") plant.year1913(f, []); else plant.year1914(f, []);
       for (const [k, n] of count) most.set(k, Math.max(most.get(k) ?? 0, n));
       kitsAndCars = Math.max(kitsAndCars, f.cars.length);

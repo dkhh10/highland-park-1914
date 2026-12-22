@@ -1,6 +1,6 @@
 // What a car consists of at every milestone of the simulation, and how a part arrives while its operation runs.
 import * as THREE from "three/webgpu";
-import type { CarPose, Year } from "../contract";
+import type { CarPose, StageFrame, Year } from "../contract";
 
 export const IN = 0.0254;
 export const HUB_Y = 0.381, AXLE_Z = 1.27, WHEEL_X = 28 * IN;
@@ -72,4 +72,26 @@ export function wheelMatrix(i: number, roll: number, d: number, out: THREE.Matri
   T.makeTranslation(x, HUB_Y, i < 2 ? AXLE_Z : -AXLE_Z);
   R.makeRotationX(left ? roll : -roll);
   return out.premultiply(T).multiply(R);
+}
+
+/**
+ * The share of an operation as the eye may see it. The core shows one operation per car; when a second one
+ * was hidden behind the first, it appears in the middle. Here it starts at 0 and catches up.
+ */
+export class Shares {
+  private seen = new Map<number, { op: string; p: number; f: number }>();
+  private n = 0;
+  forget(): void { this.seen.clear(); }
+  apply(f: StageFrame): readonly CarPose[] {
+    this.n++;
+    const step = f.paused ? 0 : f.dt * f.speed;
+    return f.cars.map((c) => {
+      const s = this.seen.get(c.id);
+      if (!c.work) { this.seen.set(c.id, { op: "", p: 0, f: this.n }); return c; }
+      const q = c.work.progress, known = s && s.f === this.n - 1 && step < 2;
+      const p = !known ? q : s.op !== c.work.op ? Math.min(q, 0.1 * step) : Math.max(s.p, Math.min(q, s.p + 0.09 * step));
+      this.seen.set(c.id, { op: c.work.op, p, f: this.n });
+      return p === q ? c : { ...c, work: { op: c.work.op, progress: p } };
+    });
+  }
 }
