@@ -115,3 +115,41 @@ to be repeated on an idle machine. CPU for poses and upload: 0.4 to 0.8 ms per f
 files, not part of every outfit; hair at LOD 0 must fall to about a quarter of its ribbons. With K = 48 on a quarter of
 the vertices an outfit comes to roughly 1.4 MB, so 12 outfits, 16 heads and shared parts are nearer 30 MB than 25 MB.
 Ten outfits and 12 heads fit the budget. The runtime for shared parts and carrier vertices does not exist yet.
+
+## 6. The full crowd (plan of 22 December, changed only here)
+
+**Parts instead of whole men.** One man is drawn from an outfit on a body, a head with hair, headwear, hands,
+boots and what he holds. All parts share one vertex store and one bone palette per man; a man's palette ends with
+his place in the hall, because 8-bit weights sum to 1 only within 1/255, which is a metre at 250 m from the origin.
+Cloth and faces both use the residual basis: cloth K = 48, face K = 8 (blink, gaze, brows, mouth).
+
+**Clips** and what they serve (`tools/men_census.ts` counts how often each is needed):
+
+| Clip | Serves | Blow |
+|---|---|---|
+| `stand_rest`, `stand_hips`, `stand_wipe` | wait, rest | |
+| `stand_hold` | wait with a small part | |
+| `walk`, `carry` | walk, carry | |
+| `push`, `push_stand` | push_truck, moving and standing | |
+| `frame_low` | 1913 work over the frame (hands 0.60 to 0.70 m) | wrench |
+| `kneel` | 1913 low and floor work (0.25 to 0.55 m) | wrench |
+| `lift` | picks up from the floor, by `progress` | |
+| `line_wrench` | 1914 over the frame, upright (0.95 m) | wrench |
+| `line_low` | 1914 low work (0.67 to 0.82 m), stooped | wrench |
+| `line_fit` | waist work (0.95 to 1.3 m), both hands | |
+| `line_hammer` | operations with a hammer in S001 | hammer |
+| `sit` | drives the finished car | |
+
+**Hit marks, for the sound.** `assets/stage/men/hits.json`:
+
+    { "version": 1,
+      "clips": { "line_hammer": { "seconds": 2.4,
+                                  "hits": [ { "phase": 0.21, "hand": "R", "kind": "hammer", "gain": 0 } ] } } }
+
+- `phase` 0 to 1 is the moment of contact inside the loop; `kind` is `wrench` (jaw takes hold, start of a pull),
+  `tighten` (end of the hard pull), `hammer`, `tap`, `set` (a part is put down); `gain` in dB relative to the kind.
+- Clip and phase of a man are a pure function in `world/stage/men/timing.ts` (no three.js, no state):
+  `clipOf(pose)` and `phaseOf(id, clip, t)`, with t = `StageFrame.t` in ms. Sound and picture call the same function
+  and so agree without talking to each other. It holds up to 2.5x speed; above that the hands no longer
+  follow the clock (they would blur) and the sound should use its own density.
+- For a clip that runs with `progress` (`lift`) the phase is the progress.

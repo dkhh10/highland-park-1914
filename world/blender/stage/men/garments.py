@@ -108,9 +108,9 @@ def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17, stud=False):
     return G
 
 
-def trousers(F, h=.0150, hip=.19, knee=.54, hem=.44, turn=False):
+def trousers(F, h=.0150, hip=.19, knee=.54, hem=.44, turn=False, rise=0., brk=0.):
     """High-waisted wool trousers: two fronts, two backs, waistband. y = world height."""
-    yw = F.waist + .012; yc = F.crotch - .052; hy = F.crotch + .10; gw = F.girth(F.waist) + .045; gh = F.girth(hy) + hip; ank = F.j("foot.L")[1]; ye = ank - .03; hipx = F.j("thigh.L")[0]; P, seams = [], []; nl = seg(yc - ye, h * 1.05); no = seg(yw - ye, h); nh = seg(hem / 2, h); nc = seg(yw - yc + .05, h)
+    yw = F.waist + .012 + rise; yc = F.crotch - .052; hy = F.crotch + .10; gw = F.girth(F.waist + rise) + .045; gh = F.girth(hy) + hip; ank = F.j("foot.L")[1]; ye = ank - .03 - brk; hipx = F.j("thigh.L")[0]; P, seams = [], []; nl = seg(yc - ye, h * 1.05); no = seg(yw - ye, h); nh = seg(hem / 2, h); nc = seg(yw - yc + .05, h)
     qw, qh = gw / 4, gh / 4; yk = (F.j("shin.L")[1])
     def tl(s): return s
     def place(k, front):
@@ -132,7 +132,7 @@ def trousers(F, h=.0150, hip=.19, knee=.54, hem=.44, turn=False):
     nq = seg(qw, h); e = {}; X = [-2 * qw, -qw, 0, qw, 2 * qw]; hb = .042
     for i, n in enumerate(("bR", "fR", "fL", "bL")): e["s" + n] = (np.array([(X[i], 0), (X[i + 1], 0)]), nq)
     e["eL"] = (np.array([(2 * qw, 0), (2 * qw, hb)]), 3); e["top"] = (np.array([(2 * qw, hb), (-2 * qw, hb)]), 4 * nq); e["eR"] = (np.array([(-2 * qw, hb), (-2 * qw, 0)]), 3)
-    def wb(x, y): a, b, c = F.ell(np.full_like(y, F.waist), None, .014); th = np.pi / 2 * x / qw; return np.stack([a * np.sin(th), yw + y, c + b * np.cos(th)], 1)
+    def wb(x, y): a, b, c = F.ell(np.full_like(y, F.waist + rise), None, .014); th = np.pi / 2 * x / qw; return np.stack([a * np.sin(th), yw + y, c + b * np.cos(th)], 1)
     P.append(Panel("wband", e, h, wb)); seams += [("wband", "s" + n, n, "waist") for n in ("bR", "fR", "fL", "bL")] + [("wband", "eL", "wband", "eR")]
     def inn(n, c):
         if n == "wband": return np.stack([np.zeros(len(c)), c[:, 1], np.interp(c[:, 1], F.ys, F.sec[:, 2])], 1)
