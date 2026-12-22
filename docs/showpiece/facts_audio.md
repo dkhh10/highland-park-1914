@@ -65,3 +65,20 @@ Nobody has listened to it yet. Same 60 s walk in both years, rendered offline:
 | Blows placed | 14 369 | 2 453 |
 | 40-125 Hz against 1-4 kHz | about even | 7 dB weaker |
 | Repetition while standing at the entrance | none at the chain's step | weak peaks at 1.10, 2.24, 3.34 s: the chain's step on three lines |
+
+## 6. Round 2: aims, written down before tuning
+
+Measure (`audible()` in `tools/stage_audio_dsp.ts`, it hears only the finished sound): the bed is the median
+A-weighted level of the 2 s around a moment; an event is a rise to 6 dB or more above it. Three places, 30 s
+each, standing still: entrance, middle (z -118), end of the line (z -150).
+
+| Aim | 1913 | 1914 | Reason |
+|---|---|---|---|
+| Events a minute | 150 to 240 | 90 to 180 | Blows further apart than about a quarter of a second are heard one by one; from about 8 a second they fuse into a texture. A man at work strikes about once a second and then pauses, so two to four a second is three to five men who can be followed by ear |
+| Share of time 6 dB above the bed | 20 to 35 % | 10 to 25 % | Below, the bed is all there is; above, the blows are the bed |
+| Seconds with an event | 85 % | 80 % | no moment without a man at work |
+| Chain step, correlation after one link (3.33 s) | below 0.1 | 0.3 at every place | the pulse of the year must be heard where the visitor enters |
+| Median event above the bed | 9 dB or more | 9 dB or more | just at 6 dB is only just heard |
+
+These are choices for being heard on loudspeakers and headphones, not historical values. Two ears in a real
+hall separate directions far better than a recording does; the quieter bed stands in for that.
