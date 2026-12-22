@@ -137,7 +137,7 @@ void cloth_set(void* h, const float* x) { Cloth* c = (Cloth*)h; memcpy(c->x.data
 // Advance one frame: collider moves linearly from A to B (nv verts, faces F). maxPush limits depenetration per substep.
 void cloth_frame(void* h, const float* A, const float* Bv, int nv, const int* F, int nf, float dt, int sub, int iters, float maxPush) {
   Cloth& c = *(Cloth*)h; float dts = dt / sub; float idt2 = 1 / (dts * dts); const V3 *a = (V3*)A, *b = (V3*)Bv;
-  static thread_local BVH B; vector<V3> cur(nv), prv(nv); int n = c.n; vector<int> ct(n, -1); vector<float> cw(3*n);
+  static BVH B; vector<V3> cur(nv), prv(nv); int n = c.n; vector<int> ct(n, -1); vector<float> cw(3*n);
   bool same = (int)B.F.size() == 3*nf && (int)B.V.size() == nv && memcmp(B.F.data(), F, 12 * nf) == 0; if (!same) B.init(A, nv, F, nf);
   // self collision candidates, once per frame
   struct SC { int p, t; float side; }; vector<SC> sc; BVH S; const int Q = 3;

@@ -123,7 +123,7 @@ def build(m):
     out["push"] = (R, r, v); print("  push reach misses", miss, "handle z", round(hz, 3))
     # ---- work: bent over the frame, right hand on a wrench, left hand holding the rail
     R, r = cm("62_25"); R, r = yaw_fix(R, r, np.array([0, 0, 1.])); fw = (R[80:260, BI["pelvis"]] @ np.array([0, 0, 1.])).mean(0); R, r = yaw_fix(R, r, fw); R, r, _ = loop(R, r, 80, 270, (110, 150), 12); T = len(R)
-    R = spine_pitch(R, -29); r = r - r.mean(0) * [1, 0, 1]
+    R = spine_pitch(R, -26); r = r - r.mean(0) * [1, 0, 1]
     # feet planted: mean ankle positions, natural stance (left foot half a step ahead)
     P = fk_all(J, R, r)
     for s in "LR":
@@ -134,7 +134,7 @@ def build(m):
     r = ground(J, R, r, V, W, 6.); P = fk_all(J, R, r); an = {s: P[:, BI["foot." + s]].mean(0) for s in "LR"}; an["L"][0] = max(an["L"][0], .11); an["R"][0] = min(an["R"][0], -.12); an["L"][2] += .10; an["R"][2] -= .06
     for s in "LR": an[s][1] = J[BI["foot." + s]][1] + SOLE
     # frame rail in front of the shins, its top at FRAME_TOP; the nut on the outer web, a little to the right
-    toe = max(an[s][2] for s in "LR") + .2; rail = np.array([0, FRAME_TOP, toe + .05]); nut = rail + [-.10, -.035, -.012]; ph = np.arange(T) / T; miss = 0; tool = []
+    toe = max(an[s][2] for s in "LR") + .2; rail = np.array([0, FRAME_TOP, toe + .05]); nut = rail + [-.07, -.035, -.012]; ph = np.arange(T) / T; miss = 0; tool = []
     # stroke angle of the wrench: five pulls per loop, quick pull, slower return, one pause
     n = 5; u = (ph * n) % 1; k = np.floor(ph * n); st = np.where(u < .42, .5 - .5 * np.cos(np.pi * u / .42), .5 + .5 * np.cos(np.pi * (u - .42) / .58)); amp = np.array([1, .9, 1.05, .35, .8])[k.astype(int)]; ang = smooth_loop(np.radians(18 - 46 * st * amp), 1.2)
     for t in range(T):
