@@ -146,8 +146,9 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
     both.add([x + 12, x + 14.5], [Y + w * 0.6, Y + w * 0.6 + 2.5], [h, h + 15], [0.13, 0.075, 0.06]); if (rnd() < 0.5) both.add([1938, 1939], [Y - 6, Y - 5], [0, 34], [0.08, 0.07, 0.06]); Y += w + 5 + rnd() * 26;
   }
   for (const [X, Y, r, h] of [[1500, 790, 5, 95], [1640, 742, 6, 120], [1720, 560, 4, 70]]) for (let k = 0; k < 4; k++) both.add([X - r + k * 0.5, X + r - k * 0.5], [Y - r + k * 0.5, Y + r - k * 0.5], [(h * k) / 4, (h * (k + 1)) / 4], [0.15, 0.09, 0.07]);
+  const table = new Boxes(), tm = new THREE.MeshBasicNodeMaterial({ name: "hall_table" }); tm.colorNode = vec3(0.045, 0.044, 0.042).mul(uLight).mul(uOutside);
   // round the hall there is only a dark table: the machine shop to the west and the plant beyond are not built, and a view from above should not show sky there
-  for (const [X, Y] of [[[-1700, l.x[0] / FT - 1.5], [-900, 1900]], [[l.x[0] / FT - 1.5, 818], [-900, l.y[0] / FT - 1.5]], [[l.x[0] / FT - 1.5, 818], [l.y[1] / FT + 1.5, 1900]]] as [[number, number], [number, number]][]) both.add(X, Y, [-1, -0.4], [0.055, 0.052, 0.048]);
+  for (const [X, Y] of [[[-1700, l.x[0] / FT], [-900, 1900]], [[l.x[0] / FT, 818], [-900, l.y[0] / FT]], [[l.x[0] / FT, 818], [l.y[1] / FT, 1900]]] as [[number, number], [number, number]][]) table.add(X, Y, [-1, -0.4], [0, 0, 0]);
   // wires between the poles, 118 ft apart
   const wp: number[] = [];
   for (const z of [31.9, 29.3]) for (const x of [-3.6, -1.8, 1.8, 3.6]) for (let Y = 89; Y < 700; Y += 118) for (let k = 0; k < 12; k++) for (const t of [k / 12, (k + 1) / 12]) wp.push((882 + x) * FT, (z - 8.8 * t * (1 - t)) * FT, -(Y + t * 118) * FT);
@@ -158,6 +159,6 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   const wires = new THREE.LineSegments(wg, wm); wires.name = "street_wires"; wires.renderOrder = 5; wires.frustumCulled = false;
   void rnd;
   const o = both.mesh(mat, "street"); o.frustumCulled = false;
-  group.add(dome, ground, o, wires);
-  return { group, draws: 4, tris: 2300 + (gi.length + both.i.length) / 3, setYear(y) { year.value = y === "1914" ? 1 : 0; }, setHeight(h) { const t = Math.max(0, Math.min(1, (h - SOFFIT) / 3)); uOutside.value = 1 - 0.72 * t * t * (3 - 2 * t); } };
+  const tb = table.mesh(tm, "table"); tb.renderOrder = 3; tb.frustumCulled = false; group.add(dome, ground, o, wires, tb);
+  return { group, draws: 5, tris: 2300 + (gi.length + both.i.length) / 3, setYear(y) { year.value = y === "1914" ? 1 : 0; }, setHeight(h) { const t = Math.max(0, Math.min(1, (h - SOFFIT) / 3)); uOutside.value = 1 - 0.72 * t * t * (3 - 2 * t); } };
 }

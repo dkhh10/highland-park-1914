@@ -63,6 +63,7 @@ places of `world/stage/core/plan.ts`.
 | Angle-iron track on the street from door D 233.5 ft to the south, 1914 only | S001 pp.139-140, S106 p.672 (rails about 11 and 16 ft from the wall); section of the irons, cross timbers, 5-ft gauge: estimate |
 | Yard tracks ending at the street, docks 1 to 3 with roofs | S106 p.20; forms: estimate |
 | Two kinds of 36-ft wooden box car: vertical sheathing with truss rods; horizontal boards behind outside steel posts and braces. No lettering | estimate; both kinds were in use by 1913, no source shows which stood here |
+| Around the hall, seen only from above: a plain dark surface where the machine shop and the rest of the plant stood | gap, not modelled |
 | Beyond the yard, more than 300 m away: frame houses, three stacks, poles, in haze; the foundry group at S106 p.20 | backdrop: estimate, no source shows this view |
 | Brick paving with wheel tracks, 5-ft sidewalk flags, kerbs, poles, wires, hydrants, freight | estimate |
 | Not shown: the tank conveyor along the kerb (S106 p.672), the body chute (S001 p.139) and the finished cars parked on John R Street (S001) | gap |
