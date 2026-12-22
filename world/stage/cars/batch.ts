@@ -118,8 +118,8 @@ export class Batch {
 }
 /** Modelling error of levels 1 to 3 (m), geo.py EPS. */
 // Metres per pixel up to which a level is good enough, for bias 2: a screen pixel each. Straps of the tank and the round
-// rollers of the chain are lost in the next level, so these keep theirs twice as long
-const ERR = [0.00057, 0.00215, 0.0076], FINE = [0.00115, 0.0043, 0.0152], KEEP = /^(tank|chain|rail|slide|drive|idler)/;
+// rollers of the chain are lost in the next level, and the bright nuts of the motor go dark, so these keep theirs twice as long
+const ERR = [0.00057, 0.00215, 0.0076], FINE = [0.00115, 0.0043, 0.0152], KEEP = /^(tank|motor|chain|rail|slide|drive|idler)/;
 const scratch = new Float32Array(12), scratch2 = new Float32Array(12);
 function write(s: Slot, cur: Float32Array, old: Float32Array, seed: number, dirt: number): void {
   s.room();

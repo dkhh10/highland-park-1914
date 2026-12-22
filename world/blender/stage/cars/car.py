@@ -11,7 +11,7 @@ import geo
 from geo import G, T, S, rot, align, casting, smin, smax, norm
 
 MATS = ['japan', 'iron', 'steel', 'scale', 'brass', 'aluminium', 'tyre', 'varnish', 'pine', 'terne', 'asbestos',
-        'wheel', 'copper', 'hose', 'core', 'paper', 'chain', 'machine', 'whitepaint', 'rail', 'porcelain', 'leather', 'deck', 'coilbox', 'rope']
+        'wheel', 'copper', 'hose', 'core', 'paper', 'chain', 'machine', 'whitepaint', 'rail', 'porcelain', 'leather', 'deck', 'coilbox', 'rope', 'greased', 'galv', 'fins']
 M = {n: i for i, n in enumerate(MATS)}
 
 XF, XR = 50.0, -50.0        # axles
@@ -795,8 +795,8 @@ def radiator(g):
     # top tank behind the face
     # core: fins and three rows of flat tubes
     zc0, zc1 = 23.0, 36.7
-    if lod < 2:
-        nf = (104, 40)[lod]
+    if lod < 1:
+        nf = 104
         zs_ = np.linspace(zc0 + .05, zc1 - .05, nf)
         x0, x1 = xb + .3, xf - .3
         V, N, UV, Fc = [], [], [], []
@@ -811,10 +811,11 @@ def radiator(g):
         g.add(m, M['core'], tone=.55)
         for k, xr in enumerate((xf - .75, xf - 1.75, xf - 2.75)[:3 - lod * 2]):
             for y in np.linspace(-7.6, 7.6, 25) + (k % 2) * .16:
-                g.add(g.lathe([(.09, zc0 - .2), (.09, zc1 + .2)], n=6 - lod * 2, size=9), M['core'], T(xr, y, 0) @ np.diag([1.9, 1, 1, 1.]), tone=.75)
-        g.add(g.boxab((xb + .28, -8.1, zc0 - .1), (xb + .3, 8.1, zc1 + .1), 0), M['core'], tone=.1) if lod else None
+                g.add(g.lathe([(.09, zc0 - .2), (.09, zc1 + .2)], n=6, size=9), M['core'], T(xr, y, 0) @ np.diag([1.9, 1, 1, 1.]), tone=.75)
     else:
-        g.add(g.boxab((xb + .2, -8.05, zc0 - .05), (xf - .35, 8.05, zc1 + .05), 0), M['core'], tone=.5)
+        # fins of 0.13 in are finer than a pixel from about 0.6 m on and crawl: here they are a texture that blurs with distance
+        for x, s in ((xf - .32, 1), (xb + .32, -1)):
+            g.add(geo.Mesh([(x, y, z) for z in (zc0 - .1, zc1 + .1) for y in (-8.1, 8.1)], [(s, 0, 0)] * 4, [(y, z) for z in (zc0, zc1) for y in (-8.1, 8.1)], [(0, 1, 3), (0, 3, 2)] if s > 0 else [(0, 3, 1), (0, 2, 3)]), M['fins'], tone=.5)
     # filler and cap, script, overflow pipe
     with g.push(T((xb + xf) / 2, 0, zt)):
         g.add(g.lathe([(1.7, -.05), (1.7, .1, .05), (1.25, .35, .3), (1.12, 1.5, .1), (1.3, 1.5, .04), (1.3, 2.35, .1), (1.0, 2.7, .3), (.35, 2.85, .1), (0, 2.85)]), M['brass'], grime=.3)

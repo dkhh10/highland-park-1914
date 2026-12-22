@@ -7,7 +7,7 @@ import { A as ROWS, FT, standAt } from "../core/plan";
 import type { CarPose, StageFrame } from "../contract";
 import type { Part } from "./batch";
 import { FITTED } from "./car";
-import { componentOf, type Plant, type Put } from "./plant";
+import { componentOf, pose, type Plant, type Put } from "./plant";
 
 /** Height of the middle of a carried part (m) and distance from a man's axis to it when he carries it alone. Estimates. */
 const HIGH: Record<string, number> = { frame: 0.92, front_axle: 0.72, rear_axle: 0.72, motor: 1.0, tank: 1.12, dash: 1.12, radiator: 1.08, muffler: 0.98 }, REACH = 0.4;
@@ -86,6 +86,8 @@ export class Carry {
   private kit(comp: string, c: CarPose, g: string): THREE.Matrix4 | null {
     const row = Math.abs(c.x - standAt(0).x) < 0.2 ? 0 : 1, i = row * ROWS.perRow + Math.round((standAt(row * ROWS.perRow).z - c.z) / (ROWS.pitchFt * FT));
     const base = this.plant.kitAt.get(`kit.${i}.${comp}`), it = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === g);
+    // on the floor the guard irons lie as single pieces ("irons"); on their way to the car they are the car's own part
+    if (base && g === "front_guards") return base.clone().multiply(pose(-46, 2, 6, 0, 0, 78)).multiply(this.plant.loads.rest(["front_guards"]).m);
     return base && it ? new THREE.Matrix4().multiplyMatrices(base, it[1]) : null;
   }
 

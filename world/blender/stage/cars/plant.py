@@ -101,6 +101,23 @@ def truck_rack(g):
         beam(g, (x - .8, -12.4, 41.5), (x + .8, 12.4, 44.5)); plank(g, (x, -11.8, 19), (x, 11.8, 40), 3, .9, up=(1, 0, 0))
 
 
+def irons(g):
+    """The front guard and lamp irons, truss rods, rock shaft and brake rods of one car, each lying flat on the floor (Page 1915 p.34 for the shapes)."""
+    flat = lambda pts, r, at, tone=.5: g.add(g.tube(g.bend([(x, y, r) for x, y in pts], 1.6), r), M['japan'], T(*at, 0) if len(at) == 2 else T(at[0], at[1], 0) @ rot('z', at[2]), tone=tone)
+    for k, (x, y, t) in enumerate(((-15, 3, 12), (-13, -5.5, 191))):
+        flat([(0, 0), (2.6, .9), (11.8, 10.0), (15.4, 10.1)], .38, (x, y, t))                       # guard iron with its foot
+        with g.push(T(x, y, 0), rot('z', t)): g.add(g.boxab((-1.4, -1.0, 0), (.5, 1.0, .4), .1), M['japan']); g.add(g.bolt(.42, .1), M['steel'], T(-.5, 0, .4))
+    for x, y, t in ((9, 6, -20), (13, -6, 38)):
+        flat([(-3.4, 5.9), (-3.4, 0), (3.4, 0), (3.4, 5.9)], .32, (x, y, t))                          # lamp fork
+        with g.push(T(x, y, 0), rot('z', t)):
+            for q in (-3.4, 3.4): g.add(g.cyl(.44, .22, .05), M['japan'], T(q, 4.3, .32))
+    for y, t in ((11.2, 3), (12.6, -1.5)): flat([(-22.4, 0), (-10, 1.8), (10, 1.8), (22.4, 0)], .19, (0, y, t))   # truss rods
+    flat([(-27, 0), (-3, .9), (28, 0)], .16, (2, -10.6, -2)); flat([(-27, 0), (4, -.7), (28, 0)], .16, (0, -12.2, 1.5))   # brake rods
+    with g.push(T(2, -1.0, 0), rot('z', 7)):                                                          # rock shaft, hand lever down on its side
+        g.add(g.tube([(-13.2, 0, .45), (13.6, 0, .45)], .42), M['japan']); g.add(g.tube(g.bend([(12.9, .3, .5), (13.4, 7, .5), (15.2, 14, .5), (16.4, 21, .6)], 2), .4), M['japan'], tone=.6)
+        g.add(g.tube([(12.2, 2.0, .35), (15.0, 17.0, .4)], .11), M['steel'])
+
+
 def crate(g):
     """Open parts box, 22 x 14 x 9 in, with nuts and bolts in it."""
     for s in sides(g): beam(g, (-11, 6.2, .8), (11, 7, 9.2)); nails(g, [(x, 7, z) for x in (-10.4, 10.4) for z in (2, 4.6, 7.4)], (0, 1, 0))
@@ -252,7 +269,7 @@ def _links(g, n, pitch=4.0, z=0.0, roll=1.0):
     for i in range(n):
         x = i * pitch
         with g.push(T(x, 0, z)):
-            g.add(g.cyl(roll, 1.5, .06, n=(20, 9, 6, 4)[g.lod]), M['chain'], T(0, -.75, 0) @ rot('x', -90), tone=.7, grime=.7)
+            g.add(g.cyl(roll, 1.5, .06, n=(20, 9, 6, 4)[g.lod]), M['greased'], T(0, -.75, 0) @ rot('x', -90), tone=.5, grime=1)
             if g.lod < 1: g.add(g.cyl(.34, 3.0, .08), M['steel'], T(0, -1.5, 0) @ rot('x', -90), tone=.35, grime=.9)
             o = .9 if i % 2 else 1.2
             for s in (1, -1):
@@ -375,15 +392,26 @@ def hood(g):
     o = [(-30, -22), (30, -22), (30, 22), (-30, 22)]
     for (x, y) in o: g.add(g.tube([(x, y, zb - 6), (x, y, CLEAR)], .7), M['machine'], grime=.8)
     for z in (zb - 4, zb + 16): g.add(g.tube([(x, y, z) for x, y in o], .6) if False else g.sweep(g.circle(.6, 8), [(x, y, z) for x, y in o], closed_path=True, fixed_up=False), M['machine'])
-    def fr(z, a, b, z2, a2, b2, mat='terne', tone=.35):
+    def fr(z, a, b, z2, a2, b2, mat='galv', tone=.5):
         for s in (1, -1):
             for (p, q, p2, q2, ax) in (((-a, s * b), (a, s * b), (-a2, s * b2), (a2, s * b2), 0), ((s * a, -b), (s * a, b), (s * a2, -b2), (s * a2, b2), 1)):
                 V = [(*p, z), (*q, z), (*q2, z2), (*p2, z2)]; n = norm(np.cross(np.subtract(V[1], V[0]), np.subtract(V[3], V[0]))); c = np.mean(V, 0); f = [(0, 1, 2), (0, 2, 3)]
                 UV = [(v[ax], v[2]) for v in V]
-                for sg in (1, -1): g.add(geo.Mesh(np.array(V) + n * .03 * sg, [n * sg] * 4, UV, f if sg > 0 else [t[::-1] for t in f]), M[mat], tone=tone, grime=.6)
+                for sg in (1, -1): out = sg * float(np.dot(n, (c[0], c[1], 0))) > 0; g.add(geo.Mesh(np.array(V) + n * .03 * sg, [n * sg] * 4, UV, f if sg > 0 else [t[::-1] for t in f]), M[mat] if out else M['machine'], tone=tone if out else .1, grime=.45 if out else 1)
+    # riveted lap seams, a rolled lower edge and a soldered patch; the inside is black with soot
+    if g.lod < 3:
+        for s in (1, -1):
+            for x in (-9, 9): g.add(g.boxab((x - .5, s * 19.03 - .06, zb + .8), (x + .5, s * 19.03 + .06, zb + 9.4), 0), M['galv'], tone=.62)
+            g.add(g.boxab((s * 27.03 - .06, -.5, zb + .8), (s * 27.03 + .06, .5, zb + 9.4), 0), M['galv'], tone=.62)
+            for y in (-7.03, 7.03): g.add(g.boxab((-.4, y - .06, zb + 26), (.4, y + .06, CLEAR), 0), M['galv'], tone=.62)
+            if g.lod < 1:
+                for x in (-9, 9):
+                    for z in np.linspace(zb + 1.4, zb + 8.8, 7): g.add(g.rivet(.16), M['galv'], T(x, s * 19.09, z) @ rot('x', -90 * s), tone=.7)
+                for x in np.linspace(-25, 25, 21): g.add(g.rivet(.16), M['galv'], T(x, s * 19.06, zb + 9.4) @ rot('x', -90 * s), tone=.7)
+        g.add(g.sweep(g.circle(.35, 6), [(x * 27, y * 19, zb) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], closed_path=True, fixed_up=False), M['galv'], tone=.4)
     fr(zb, 27, 19, zb + 10, 27, 19); fr(zb + 10, 27, 19, zb + 26, 7, 7); fr(zb + 26, 7, 7, CLEAR, 7, 7)
     for z in (zb, zb + 10, zb + 26): 
-        a, b = ((27.2, 19.2) if z < zb + 20 else (7.2, 7.2)); g.add(g.sweep([(-.3, -.8, .05), (.3, -.8, .05), (.3, .8, .05), (-.3, .8, .05)], [(x * a, y * b, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], closed_path=True), M['terne'], tone=.2)
+        a, b = ((27.2, 19.2) if z < zb + 20 else (7.2, 7.2)); g.add(g.sweep([(-.3, -.8, .05), (.3, -.8, .05), (.3, .8, .05), (-.3, .8, .05)], [(x * a, y * b, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))], closed_path=True), M['galv'], tone=.3)
     P = g.curve([(-20, -12, zb + 6), (-22, -13, zb - 14), (-25, -12, 58), (-24, -9, 36), (-30, -8, 25), (-38, -7.8, 20)], per=(12, 6, 3, 1)[g.lod])
     n = len(P); sc = 1 + (.09 * np.cos(np.arange(n) * math.pi) if g.lod < 2 else 0)
     P = np.array([P[0] + (P[-1] - P[0]) * 0 if i < 0 else p for i, p in enumerate(P)])
@@ -542,6 +570,6 @@ def press(g):
     g.add(g.tube(g.bend([(-6, 9, 6), (14, 9, 4), (18, 0, 4), (14, -9, 4), (-6, -9, 6)], 3), .7), M['machine'])
 
 
-GROUPS = dict(horse=horse, axle_stand=axle_stand, truck=truck, truck_wheel=truck_wheel, truck_rack=truck_rack, crate=crate, can=can, cradle=cradle, tools=tools, barrel=barrel, bench=bench, bin_rack=bin_rack, rods=rods,
+GROUPS = dict(horse=horse, axle_stand=axle_stand, truck=truck, truck_wheel=truck_wheel, truck_rack=truck_rack, crate=crate, irons=irons, can=can, cradle=cradle, tools=tools, barrel=barrel, bench=bench, bin_rack=bin_rack, rods=rods,
               rail_lo=rail_lo, rail_hi=rail_hi, chain=chain, dog=dog, sprocket=sprocket, idler=idler, drive=drive, starter=starter, friction=friction, friction_frame=friction_frame, hood=hood,
               hoist_beam=hoist_beam, hoist=hoist, links=links, hook=hook, sling=sling, bridge=bridge, bridge_post=bridge_post, slide=slide, chute=chute, wheel_rack=wheel_rack, saddle=saddle, bearer=bearer, side_rail=side_rail, press=press)

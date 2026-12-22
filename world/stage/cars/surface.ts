@@ -10,7 +10,7 @@ import {
 void [If, abs, cameraPosition, color, floor, ivec2, length, materialColor, mat3, normalGeometry, clamp];
 
 /** Order of MATS in world/blender/stage/cars/car.py. */
-export const MATS = ["japan", "iron", "steel", "scale", "brass", "aluminium", "tyre", "varnish", "pine", "terne", "asbestos", "wheel", "copper", "hose", "core", "paper", "chain", "machine", "whitepaint", "rail", "porcelain", "leather", "deck", "coilbox", "rope"] as const;
+export const MATS = ["japan", "iron", "steel", "scale", "brass", "aluminium", "tyre", "varnish", "pine", "terne", "asbestos", "wheel", "copper", "hose", "core", "paper", "chain", "machine", "whitepaint", "rail", "porcelain", "leather", "deck", "coilbox", "rope", "greased", "galv", "fins"] as const;
 export type Mat = (typeof MATS)[number];
 
 interface Surf { c: [number, number, number]; r: number; m: number; layer: number; n: number; s?: number; prints?: number; oil?: number; dust?: number; tone?: number }
@@ -40,14 +40,23 @@ const SURF: Record<Mat, Surf> = {
   leather: { c: [0.13, 0.066, 0.032], r: 0.62, m: 0, layer: 10, n: 1, prints: 0.3, oil: 1, dust: 0.6 },
   deck: { c: [0.125, 0.099, 0.072], r: 0.74, m: 0, layer: 7, n: 1.2, s: 0.55, prints: 0.2, oil: 1.0, dust: 1.2, tone: 1.2 },
   coilbox: { c: [0.062, 0.028, 0.0145], r: 0.18, m: 0, layer: 6, n: 0.5, prints: 1, oil: 0.1, dust: 0.4, tone: 0.8 },
+  greased: { c: [0.05, 0.046, 0.041], r: 0.6, m: 0.3, layer: 3, n: 0.6, prints: 0, oil: 0.35, dust: 1.2, tone: 0.6 },
+  galv: { c: [0.36, 0.365, 0.36], r: 0.56, m: 0.45, layer: 13, n: 0.8, prints: 0.3, oil: 0.5, dust: 1, tone: 0.6 },
+  fins: { c: [0.02, 0.0195, 0.019], r: 0.62, m: 0, layer: 12, n: 0.7, prints: 0, oil: 0.1, dust: 0.6, tone: 1 },
   rope: { c: [0.2, 0.15, 0.092], r: 0.95, m: 0, layer: 9, n: 0.6, prints: 0.3, oil: 1.3, dust: 0.8, tone: 0.8 },
 };
 
-export interface SurfaceSet { near: THREE.MeshStandardNodeMaterial; far: THREE.MeshStandardNodeMaterial; shadow: THREE.MeshStandardNodeMaterial; blueWheels: { value: number }; dispose(): void }
+export interface SurfaceSet { make(o: Level, det?: THREE.Texture | null, mar?: THREE.Texture | null): THREE.MeshStandardNodeMaterial; near: THREE.MeshStandardNodeMaterial; far: THREE.MeshStandardNodeMaterial; shadow: THREE.MeshStandardNodeMaterial; blueWheels: { value: number }; dispose(): void }
 
 /** Rows of an instance: 3 x vec4 matrix now, 3 x vec4 a frame ago, 1 x vec4 (seed, dirt, wear, reserved). */
 export const ROWS = ["iM0", "iM1", "iM2", "iP0", "iP1", "iP2", "iX"];
 export const STRIDE = ROWS.length * 4;
+
+/** Averages printed by textures.py, for a level without the marks. */
+const MARKS_MEAN = [0.021, 0.083, 0.309, 0.5] as const;
+
+/** What a level of detail reads: normal map, surface detail, marks of handling. Leaving more out saves nothing that could be measured (dev/cost.ts). */
+export interface Level { normal?: boolean; detail?: boolean; marks?: boolean }
 
 export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | null): SurfaceSet {
   const P = MATS.map((k) => SURF[k]);
@@ -60,32 +69,34 @@ export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | nu
   /** Instance placement with its own previous matrix, so an instance may change its slot or its level between frames. */
   const position = () => pooledPosition(ROWS.slice(0, 3), ROWS.slice(3, 6)) as ReturnType<typeof vec3>;
 
-  const make = (near: boolean): THREE.MeshStandardNodeMaterial => {
+  const make = (o: Level, det = detail, mar = marks): THREE.MeshStandardNodeMaterial => {
     const m = new THREE.MeshStandardNodeMaterial();
     m.positionNode = position();
     const vc = attribute("color", "vec4") as unknown as ReturnType<typeof vec4>;
-    const id = int(vc.w.mul(255).add(0.5));
-    const isWheel = id.equal(int(MATS.indexOf("wheel"))).select(float(1), float(0));
-    const a = varying(A.element(id) as unknown as ReturnType<typeof vec4>), b = varying(B.element(id) as unknown as ReturnType<typeof vec4>), c = varying(C.element(id) as unknown as ReturnType<typeof vec4>);
-    const blue = varying(isWheel.mul(blueWheels));
-    const vcol = varying(vc), inst = varying(row("iX"));
-    const seed = inst.x, ao = vcol.x, tone = vcol.y.sub(0.5), grime = vcol.z;
-    const st = uv().sub(0.5).mul(8);                       // metres (pack.mts)
+    // Whatever goes from the vertices to the pixels is stored for every triangle on a tile GPU, and that was the dearest part of this
+    // material: only the number of the material travels, its values are read in the pixel, and the rest is packed in two vec4.
+    const q = varying(vec4(vc.xyz, vc.w.mul(255))) as unknown as ReturnType<typeof vec4>, u4 = varying(vec4(uv(), row("iX").xy)) as unknown as ReturnType<typeof vec4>;
+    const id = int(q.w.add(0.5)).toVar();
+    const pick = (t: typeof A) => (t.element(id) as unknown as ReturnType<typeof vec4>).toVar() as unknown as ReturnType<typeof vec4>;
+    const a = pick(A), b = pick(B), c = pick(C);
+    const blue = id.equal(int(MATS.indexOf("wheel"))).select(blueWheels, float(0));
+    const seed = u4.z, dirt = u4.w, ao = q.x, tone = q.y.sub(0.5), grime = q.z;
+    const st = u4.xy.sub(0.5).mul(8);                       // metres (pack.mts)
     const base = mix(a.xyz, vec3(0.006, 0.0085, 0.021), blue);
     const up = smoothstep(0.35, 0.95, normalWorldGeometry.y);
     const cav = ao.oneMinus();
     let col = base.mul(tone.mul(c.w).mul(1.1).add(1)), rough = a.w.add(tone.mul(0.12)) as unknown as ReturnType<typeof float>, metal = b.x as unknown as ReturnType<typeof float>;
-    if (detail && marks) {
+    if (det && mar) {
       const sv = vec2(fract(seed.mul(7.31)), fract(seed.mul(3.77)));
-      const d = texture(detail, st.mul(b.w).mul(4).add(sv)).depth(int(b.y.add(0.5)));
-      const k = texture(marks, st.mul(1.25).add(sv.yx.mul(3.1))).depth(int(0));
+      const d = o.detail ? texture(det, st.mul(b.w).mul(4).add(sv)).depth(int(b.y.add(0.5))) : vec4(0.5, 0.5, 0.5, 0.86);
+      const k = o.marks ? texture(mar, st.mul(1.25).add(sv.yx.mul(3.1))) : vec4(...MARKS_MEAN);
       const nxy = d.xy.sub(0.5).mul(2).mul(b.z);
-      if (near) m.normalNode = normalMap(vec3(nxy.mul(0.5).add(0.5), 1) as never);
-      const dirt = inst.y;
+      if (o.normal) m.normalNode = normalMap(vec3(nxy.mul(0.5).add(0.5), 1) as never);
       const print = k.x.mul(c.x).mul(dirt).mul(cav.oneMinus());
       const oil = smoothstep(0.15, 1.05, k.y.mul(c.y).mul(dirt).mul(grime.mul(1.2).add(0.25)).add(cav.mul(grime).mul(0.45)));
       const dust = k.z.mul(c.z).mul(dirt).mul(up.mul(0.75).add(0.16)).mul(0.5);
-      col = col.mul(mix(float(1), d.w.mul(1.15), 0.9)).mul(k.w.sub(0.5).mul(0.22).add(1));
+      col = col.mul(mix(float(1), d.w.mul(1.15), 0.9));
+      col = col.mul(k.w.sub(0.5).mul(0.22).add(1));
       rough = rough.add(d.z.sub(0.5)).add(k.w.sub(0.5).mul(0.10)) as never;
       // finger marks dull a gloss and lighten black enamel a little; oil darkens a matt surface and makes it shine
       rough = rough.add(print.mul(0.22)) as never;
@@ -96,7 +107,7 @@ export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | nu
       col = mix(col, vec3(0.21, 0.185, 0.155), dust.mul(0.62));
       rough = mix(rough, float(0.92), dust.mul(0.85)) as never;
       metal = metal.mul(dust.mul(0.8).oneMinus()) as never;
-      if (!near) rough = rough.add(0.05) as never;       // the relief that is no longer drawn
+      if (!o.normal) rough = rough.add(0.05) as never;       // the relief that is no longer drawn
     }
     m.colorNode = vec4(col, 1);
     m.roughnessNode = rough.clamp(0.07, 1);
@@ -104,8 +115,8 @@ export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | nu
     m.aoNode = ao;
     return m;
   };
-  const near = make(true), far = make(false);
+  const near = make({ normal: true, detail: true, marks: true }), far = make({ detail: true, marks: true });
   const shadow = new THREE.MeshStandardNodeMaterial();
   shadow.positionNode = position();
-  return { near, far, shadow, blueWheels: blueWheels as unknown as { value: number }, dispose() { near.dispose(); far.dispose(); shadow.dispose(); } };
+  return { make, near, far, shadow, blueWheels: blueWheels as unknown as { value: number }, dispose() { near.dispose(); far.dispose(); shadow.dispose(); } };
 }
