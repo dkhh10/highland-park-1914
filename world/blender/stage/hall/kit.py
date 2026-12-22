@@ -63,11 +63,11 @@ def column(seed, q):
     G = P.reshape(-1, 3); nrm = np.c_[G[:, :2], np.zeros(len(G))]; nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
     offs = np.array([seed * 7.3, seed * 3.1, 0])
     if q == 0:
-        # uneven form boards, bruised arrises (more below 2 m), a few cast-in voids
-        am = fbm(G + offs, .8, seed) * .004
+        # slightly uneven forms, arrises knocked a little (more below 2 m): a sound column of two to three years
+        am = fbm(G + offs, .8, seed) * .0015
         cor = np.minimum(abs(abs(G[:, 0]) - abs(G[:, 1])) / .12, 1)
         hit = np.clip(fbm(G + offs, .16, seed + 3, 2) * 2 - .7 + .5 * fbm(G + offs, .9, seed + 7, 2), 0, 1) * np.clip(1 - cor, 0, 1) * np.clip(2.6 - G[:, 2], .25, 1)
-        G = G - nrm * (am + hit * .022)[:, None]
+        G = G - nrm * (am + hit * .003)[:, None]
     P = G.reshape(nzr, m1, 3)
     du = np.roll(P[:, :-1], -1, 1) - np.roll(P[:, :-1], 1, 1); du = np.concatenate([du, du[:, :1]], 1); dv = np.gradient(P, axis=0)
     N = np.cross(du, dv)
@@ -82,7 +82,7 @@ def column(seed, q):
     if F.size and np.dot(np.cross(P[0, 1] - P[0, 0], P[1, 0] - P[0, 0]), nrm[0]) < 0: F = F[:, ::-1]; N = -N
     N = N.reshape(-1, 3); fl = np.einsum("ij,ij->i", N, nrm) < 0; N[fl] *= -1
     m.add(P.reshape(-1, 3), N, U.reshape(-1, 2), F, lm=(lm.reshape(-1, 2), 2.6, arc[-1]), wear=np.tile(cor, nzr))
-    m.slab((-B, -B, zb), (B, B, CLEAR + .01), step=.3 if q == 0 else 9, disp=.002, chip=.012 if q == 0 else 0, b=.01, faces="xXyYz", seed=seed)
+    m.slab((-B, -B, zb), (B, B, CLEAR + .01), step=.3 if q == 0 else 9, disp=.002, chip=.002 if q == 0 else 0, b=.01, faces="xXyYz", seed=seed)
     return m
 
 
@@ -96,13 +96,13 @@ def bracket(m, sgn, hw, depth, seed, q=0):
     for s in (-1, 1):
         side(lambda u, v, s=s: np.c_[sgn * depth * v * u, np.full(len(u), 0) + s * (H + (B - H) * v), zf + (zb - zf) * v], .4, .75, (sgn * s) < 0)
     lo, hi = ((0, -B, zb), (depth, B, CLEAR + .01)) if sgn > 0 else ((-depth, -B, zb), (0, B, CLEAR + .01))
-    m.slab(lo, hi, step=.3 if q == 0 else 9, chip=.012 if q == 0 else 0, b=.01, faces=("X" if sgn > 0 else "x") + "yYz", seed=seed)
+    m.slab(lo, hi, step=.3 if q == 0 else 9, chip=.002 if q == 0 else 0, b=.01, faces=("X" if sgn > 0 else "x") + "yYz", seed=seed)
 
 
 def east_pier(seed, q):
     m = Mesh().style(**{**PAINT, "grime": DADO_W}); h = 1 * FT; st = .22 if q == 0 else 9
-    m.slab((0, -h, 0), (WALL * .8, h, FTF), step=st, disp=.003, chip=.018 if q == 0 else 0, faces="xyY", seed=seed, swap=True)
-    m.style(**BARE).slab((WALL * .8, -h, 0), (WALL + .02, h, FTF), step=.5 if q == 0 else 9, chip=.01, faces="XyY", seed=seed + 2, swap=True)
+    m.slab((0, -h, 0), (WALL * .8, h, FTF), step=st, disp=.003, chip=.003 if q == 0 else 0, faces="xyY", seed=seed, swap=True)
+    m.style(**BARE).slab((WALL * .8, -h, 0), (WALL + .02, h, FTF), step=.5 if q == 0 else 9, chip=.002, faces="XyY", seed=seed + 2, swap=True)
     m.style(**{**PAINT, "grime": DADO_W}); bracket(m, -1, h, .46, seed, q)
     return m
 
@@ -110,7 +110,7 @@ def east_pier(seed, q):
 def east_bay(seed, q, door=False):
     """Between two piers: brick jambs and spandrel, concrete sill and floor band. Opening 16 x 8.5 ft."""
     m = Mesh(); st = .3 if q == 0 else 9; y0, y1 = 1 * FT, 19 * FT; a, b = 2 * FT, 18 * FT; zs, zh = SASH["sill"], SASH["sill"] + SASH["h"]
-    xi, xo = .07, WALL - .05; ch = .008 if q == 0 else 0
+    xi, xo = .07, WALL - .05; ch = .001 if q == 0 else 0
     inb = {**PAINT, "layer": "brick_in", "grime": DADO_W}; outb = dict(layer="brick_out", tint=(1, 1, 1), grime=0., metal=0.); ps = D["eastWallThickness"] * FT * .6
     def brick(lo, hi, f_in, f_out, s):
         m.style(**inb).slab(lo, (ps, hi[1], hi[2]), step=st, disp=.002, chip=ch, b=.006, faces=f_in, seed=s)
@@ -118,23 +118,23 @@ def east_bay(seed, q, door=False):
     if not door:
         brick((xi, y0, 0), (xo, a, zh), "xY", "XY", seed); brick((xi, b, 0), (xo, y1, zh), "xy", "Xy", seed + 1)
         brick((xi, a, 0), (xo, b, zs - .07), "x", "X", seed + 2)
-        # sloped concrete sill, nosing worn by coats, boxes and boots
-        m.style(**{**PAINT, "layer": "cast", "grime": 0.})
-        m.slab((xi - .045, a - .05, zs - .08), (ps, b + .05, zs), step=st, disp=.004, chip=.016 if q == 0 else 0, b=.01, faces="xzZyY", seed=seed + 3)
-        m.style(**BARE).slab((ps, a - .05, zs - .09), (WALL + .05, b + .05, zs - .012), step=st, disp=.003, chip=.01 if q == 0 else 0, faces="XzZ", seed=seed + 4)
+        # sloped concrete sill, nosing rubbed by coats and boxes
+        m.style(**{**PAINT, "layer": "floor_smooth", "grime": 0.})
+        m.slab((xi - .045, a - .05, zs - .08), (ps, b + .05, zs), step=st, disp=.004, chip=.003 if q == 0 else 0, b=.01, faces="xzZyY", seed=seed + 3)
+        m.style(**BARE).slab((ps, a - .05, zs - .09), (WALL + .05, b + .05, zs - .012), step=st, disp=.003, chip=.002 if q == 0 else 0, faces="XzZ", seed=seed + 4)
     else:
         dy0, dy1 = 3 * FT, 17 * FT; zh = D["door"]["height"] * FT
         brick((xi, y0, 0), (xo, dy0, zh), "xY", "XY", seed); brick((xi, dy1, 0), (xo, y1, zh), "xy", "Xy", seed + 1)
-        m.style(layer="rust", tint=(.55, .5, .47), grime=.6, metal=.0)  # steel channel lintel and jamb angles
+        m.style(layer="steel_paint", tint=(1, 1, 1), grime=.4, metal=.0)  # steel channel lintel and jamb angles
     top = SASH["sill"] + SASH["h"] if not door else D["door"]["height"] * FT
-    m.style(**{**PAINT, "grime": 0.}).slab((.03, y0, top), (ps, y1, FTF), step=st, disp=.003, chip=.012 if q == 0 else 0, faces="xz", seed=seed + 5)
-    m.style(**BARE).slab((ps, y0, top), (WALL, y1, FTF), step=st, disp=.003, chip=.01 if q == 0 else 0, faces="Xz", seed=seed + 6)
+    m.style(**{**PAINT, "grime": 0.}).slab((.03, y0, top), (ps, y1, FTF), step=st, disp=.003, chip=.002 if q == 0 else 0, faces="xz", seed=seed + 5)
+    m.style(**BARE).slab((ps, y0, top), (WALL, y1, FTF), step=st, disp=.003, chip=.002 if q == 0 else 0, faces="Xz", seed=seed + 6)
     return m
 
 
 def west_pier(seed, q):
     m = Mesh().style(**{**PAINT, "grime": DADO_W}); h = C["shaft"] / 2; st = .22 if q == 0 else 9
-    m.slab((0, -h, 0), (.12, h, CLEAR + .05), step=st, disp=.003, chip=.018 if q == 0 else 0, faces="XyY", seed=seed, swap=True)
+    m.slab((0, -h, 0), (.12, h, CLEAR + .05), step=st, disp=.003, chip=.003 if q == 0 else 0, faces="XyY", seed=seed, swap=True)
     n = Mesh().style(**{**PAINT, "grime": DADO_W}); bracket(n, 1, h, .46, seed, q); m.merge(n, (.12, 0, 0))
     return m
 
@@ -168,7 +168,7 @@ def floor(pits):
 # ------------------------------------------------------------ steel sash and glass
 def sash(vent_deg, q):
     """16 x 8.5 ft, 15 x 5 panes, two centre-pivoted ventilators (4 x 2 panes; estimate)."""
-    m = Mesh().style(layer="steel_paint", tint=(1, 1, 1), metal=.0, grime=.5); g = Mesh()
+    m = Mesh().style(layer="sash_paint", tint=(1, 1, 1), metal=.0, grime=.25); g = Mesh()
     W, H, nc, nr = SASH["w"], SASH["h"], SASH["cols"], SASH["rows"]; px, pz = W / nc, H / nr
     fl, dp, th = .034, .036, .006
     vents = [(2, 6), (9, 13)]; vr = (2, 4)
@@ -215,7 +215,7 @@ def sash(vent_deg, q):
             for y in (a * px, b * px): m.cyl(.016, .05, 10, (0, y - .025, zc), rot("x", -90))
             tip = T(np.array([[-.03, (a + b) / 2 * px, vr[0] * pz + .02]]))[0]; an = np.array([-.03, (a + b) / 2 * px, vr[0] * pz - .14])
             m.style(layer="rust", tint=(.6, .55, .5)); m.tube([tip, (tip + an) / 2 + [-.02, 0, -.03], an], .004, 5); m.box((.012, .05, .09), an + [.012, 0, 0], b=.002)
-            m.style(layer="steel_paint", tint=(1, 1, 1))
+            m.style(layer="sash_paint", tint=(1, 1, 1))
     for r in range(nr):
         for c in range(nc):
             if not inv(c, r): pane(c, r, lambda P: P)
@@ -286,7 +286,7 @@ def conduit(q, seed=0):
 def shaft(L, seed, q):
     """Enclosure on the west wall (plan S106 p.20; D128): 20 ft deep, whitewashed brick, full height."""
     m = Mesh().style(**{**PAINT, "layer": "brick_in", "grime": DADO_W})
-    m.slab((-.05, 0, 0), (20 * FT, L, CLEAR + .02), step=.4 if q == 0 else 9, disp=.003, chip=.006 if q == 0 else 0, b=.008, faces="XyY", seed=seed)
+    m.slab((-.05, 0, 0), (20 * FT, L, CLEAR + .02), step=.4 if q == 0 else 9, disp=.003, chip=.001 if q == 0 else 0, b=.008, faces="XyY", seed=seed)
     return m
 
 
@@ -294,7 +294,7 @@ def end_wall(seed, q):
     """End of the building (no plan shows it: estimate): brick between two pilasters, origin at the south-west inside corner."""
     w = XE - XW; m = Mesh().style(**{**PAINT, "layer": "brick_in", "grime": DADO_W}); m.slab((-.1, -.3, 0), (w + .1, 0, CLEAR + .02), step=.8 if q == 0 else 20, disp=.003, b=.004, faces="Y", seed=seed)
     m.style(**{**PAINT, "grime": DADO_W})
-    for x in (25 * FT, 50 * FT): m.slab((x - .25, -.05, 0), (x + .25, .13, CLEAR + .02), step=.3 if q == 0 else 9, disp=.003, chip=.015 if q == 0 else 0, faces="xXY", seed=seed + 1)
+    for x in (25 * FT, 50 * FT): m.slab((x - .25, -.05, 0), (x + .25, .13, CLEAR + .02), step=.3 if q == 0 else 9, disp=.003, chip=.003 if q == 0 else 0, faces="xXY", seed=seed + 1)
     return m
 
 
@@ -304,10 +304,10 @@ PITS = [(x * FT - D["pits"]["s"]["width"]["ft"] * FT / 2, x * FT + D["pits"]["s"
 def pit(seed, q):
     """Pit under a starting drive (S001 p.147, p.150; size is an estimate): concrete walls, bottom, three steps at the south end."""
     w, L, d = PITS[0][1] - PITS[0][0], PITS[0][3] - PITS[0][2], D["pits"]["s"]["depth"]["ft"] * FT; st = .3 if q == 0 else 9; m = Mesh().style(**{**BARE, "tint": (.72, .68, .62)})
-    m.slab((-.3, -.05, -d - .05), (0, L + .05, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="X", seed=seed); m.slab((w, -.05, -d - .05), (w + .3, L + .05, .002), step=st, disp=.004, chip=.012 if q == 0 else 0, faces="x", seed=seed + 1)
+    m.slab((-.3, -.05, -d - .05), (0, L + .05, .002), step=st, disp=.004, chip=.002 if q == 0 else 0, faces="X", seed=seed); m.slab((w, -.05, -d - .05), (w + .3, L + .05, .002), step=st, disp=.004, chip=.002 if q == 0 else 0, faces="x", seed=seed + 1)
     m.slab((-.05, -.3, -d - .05), (w + .05, 0, .002), step=st, disp=.004, chip=0, faces="Y", seed=seed + 2); m.slab((-.05, L, -d - .05), (w + .05, L + .3, .002), step=st, disp=.004, chip=0, faces="y", seed=seed + 3)
     m.slab((-.05, -.05, -d - .2), (w + .05, L + .05, -d), step=st, disp=.004, chip=0, faces="Z", seed=seed + 4)
-    for i in range(3): m.slab((0, i * .28, -d), (w, (i + 1) * .28, -.27 * (i + 1)), step=st, disp=.003, chip=.01 if q == 0 else 0, faces="ZY", seed=seed + 5 + i)
+    for i in range(3): m.slab((0, i * .28, -d), (w, (i + 1) * .28, -.27 * (i + 1)), step=st, disp=.003, chip=.002 if q == 0 else 0, faces="ZY", seed=seed + 5 + i)
     return m
 
 
@@ -369,6 +369,7 @@ def main():
     try:
         import kit_objects
         kit_objects.build(part, D)
+        import kit_exterior; kit_exterior.build(part)
     except ImportError: pass
     write()
 

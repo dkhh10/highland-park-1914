@@ -9997,3 +9997,13 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 4. **Lamps unlit: stays** (`air_and_lamps.md`), morning hour.
 5. **Drill presses and emery stands in the west bay go:** no source puts machine tools in this room. A line shaft stays only where a photograph or plan supports it; benches with hand tools may stay as estimates.
 6. The dark west bay is a result of the bake. No fill light; exposure and eye adaptation belong to the core.
+
+## D251: the rebuilt men replace the old workers; first in the hall, then as a crowd (2026-12-22)
+
+**Evidence.** `docs/showpiece/critics/men_prototype.md`: two blind critics found the prototype (`stage-men` cf353ab0) clearly better than the old workers, at about 3 of 5 against about 1.5. Bare test scene, stills and frame sheets only.
+
+**Ruling.**
+1. The new men are built out to the crowd; the old workers are not carried over into the new viewer.
+2. The three existing men go into the real hall first, so that contact, light, smearing and cost show before variety is paid for.
+3. Grip, living faces, folds, construction of the clothes and visible work are fixed before the men are multiplied.
+4. **Open risks:** nearest level at 91,000 to 136,000 triangles against 30,000; GPU cost not established; download estimated at 30 MB for 12 outfits and 16 heads, hence about 10 and 12 for 25 MB.

@@ -10,9 +10,14 @@ import math
 import numpy as np
 
 FT = .3048
-LAYERS = ["limewash", "board", "cast", "floor_worn", "floor_plain", "floor_oil", "floor_crack", "brick_in", "brick_out",
-          "steel_paint", "rust", "planks", "timber", "leather", "cloth", "smooth", "props0", "props1", "props2"]
+LAYERS = ["smooth", "board", "brick", "floor_worn", "floor_plain", "floor_smooth", "paving", "iron", "planks", "timber", "wool", "linen",
+          "props0", "props1", "props2"]  # order of textures.py
 LID = {n: i for i, n in enumerate(LAYERS)}
+# what a surface is called in the kit -> layer, flag (100 oil-painted steel, 200 the sash: paint with putty), tone
+ALIAS = {"steel_paint": ("smooth", 100, .222), "sash_paint": ("smooth", 200, .25), "rust": ("iron", 0, .8), "cloth": ("linen", 0, .58), "brick_in": ("brick", 0, 1.), "brick_out": ("brick", 0, 1.), "cast": ("board", 0, 1.)}
+def layer_of(n):
+    if not isinstance(n, str): return n, 1.
+    b, f, t = ALIAS.get(n, (n, 0, 1.)); return LID[b] + f, t
 
 
 # ---------------------------------------------------------------- noise
@@ -68,7 +73,7 @@ class Mesh:
         P = np.asarray(P, np.float64); n = len(P)
         if n == 0: return self
         self.P.append(P); self.N.append(np.asarray(N, float)); self.UV.append(np.asarray(UV, float))
-        self.T.append(np.tile([*s["tint"], LID.get(s["layer"], s["layer"]) if isinstance(s["layer"], str) else s["layer"]], (n, 1)).astype(float))
+        lay, tone = layer_of(s["layer"]); self.T.append(np.tile([*(t * tone for t in s["tint"]), lay], (n, 1)).astype(float))
         M = np.zeros((n, 4)); M[:, 0] = cav; M[:, 1] = wear; M[:, 2] = s["grime"]; M[:, 3] = s["metal"]
         self.M.append(M)
         self.LM.append(np.zeros((n, 2)) if lm is None else np.asarray(lm[0], float))

@@ -1,6 +1,6 @@
 """Texture layers of the showpiece hall, from CC0 scans (Poly Haven; docs/showpiece/credits.md).
 
-Reads   <downloads>/<scan>/{diff,nor,arm}.jpg            (2k, git-ignored)
+Reads   <downloads>/<scan>/{diff,nor,arm}.jpg            (2k, git-ignored; nor = the nor_gl map)
 Writes  assets/stage/hall/tex/LNN.webp   1024 x 2560, opaque, three images on top of each other:
           albedo (1024 x 1024), normal.x normal.y roughness (1024 x 1024),
           height or mask, cavity, 0 (512 px high, squeezed to half height)
@@ -18,24 +18,21 @@ from scipy import ndimage as nd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 OUT = os.path.join(ROOT, "assets/stage/hall/tex")
 N = 1024
-# id, scan, real size of the scan (m), what the alpha channel of `a` holds
+# id, scan, real size of the scan (m), mean luminance to bring it to (None: as scanned), quarter turn, neutral grey
+# The building was two to three years old (S004, D250): no scan with flaking paint, spalls or heavy rust.
 LAYERS = [
-    ("limewash", "white_rough_plaster", 1.6, "paint"),   # alpha: 1 = paint, 0 = flaked off (scan 1.0 m, shown at 1.6 m)
-    ("board", "concrete_layers_02", 2.0, "height"),
-    ("cast", "concrete_wall_007", 2.16, "height"),
-    ("floor_worn", "concrete_floor_02", 2.0, "height"),
-    ("floor_plain", "garage_floor", 1.886, "height"),
-    ("floor_oil", "damaged_concrete_floor", 4.5, "height"),
-    ("floor_crack", "cracked_concrete_02", 2.23, "height"),
-    ("brick_in", "whitewashed_brick", 2.0, "height"),
-    ("brick_out", "red_brick_03", 1.0, "height"),
-    ("steel_paint", "green_metal_rust", 1.0, "height"),
-    ("rust", "rusty_metal_04", 2.0, "height"),
-    ("planks", "old_planks_02", 2.0, "height"),
-    ("timber", "rough_wood", 0.5, "height"),
-    ("leather", "brown_leather", 0.4, "height"),
-    ("cloth", "hessian_230", 0.268, "height"),
-    ("smooth", "painted_plaster_wall", 2.0, "height"),
+    ("smooth", "painted_plaster_wall", 2.0, None, 0, 0),
+    ("board", "wood_textured_concrete", 1.8, .21, 1, 0),      # real board marks; boards along u
+    ("brick", "red_brick_03", 1.0, None, 0, 0),
+    ("floor_worn", "concrete_floor_02", 2.0, None, 0, 0),
+    ("floor_plain", "garage_floor", 1.886, None, 0, 0),
+    ("floor_smooth", "concrete_floor_worn_001", 3.0, .16, 0, 0),
+    ("paving", "brick_pavement_04", 2.0, None, 0, 0),
+    ("iron", "rusty_metal_04", 2.0, None, 0, 0),
+    ("planks", "old_planks_02", 2.0, None, 0, 0),
+    ("timber", "plywood", 0.5, .17, 1, 0),                    # clean sawn grain, along v
+    ("wool", "poly_wool_herringbone", 0.27, .20, 0, 0),
+    ("linen", "rough_linen", 0.27, .36, 0, 1),
 ]
 lin = lambda x: np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4)
 srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.clip(x, 0, None) ** (1 / 2.4) - .055)
@@ -118,6 +115,10 @@ PROP_LAYERS = [["wine_barrel_01", "wooden_bucket_01", "wooden_stool_01", "wooden
                ["WoodenTable_01", "metal_jug", "cross_pein_hammer", "Lantern_01"]]
 
 
+def props_meta(j, names):
+    return dict(id=f"props{j}", scan=", ".join(names), size=1.0, alpha="metal", mean=[.2, .2, .2], meanY=.2, rough=.6, source="; ".join(f"https://polyhaven.com/a/{n}" for n in names), licence="CC0-1.0")
+
+
 def props(dl, meta):
     """Scanned props share three more layers; the tone of new wood and metal is taken down to shop use."""
     H = N // 2
@@ -130,7 +131,7 @@ def props(dl, meta):
             NR[s] = np.dstack([nor[..., 0], nor[..., 1], arm[..., 1]]); HC[s] = np.dstack([arm[..., 2], arm[..., 0], arm[..., 0] * 0])
         i = len(LAYERS) + j
         save(np.vstack([D, NR, (HC[0::2] + HC[1::2]) / 2]), f"{OUT}/L{i:02d}.webp")
-        meta.append(dict(id=f"props{j}", scan=", ".join(names), size=1.0, alpha="metal", mean=[.2, .2, .2], meanY=.2, rough=.6, source="; ".join(f"https://polyhaven.com/a/{n}" for n in names), licence="CC0-1.0"))
+        meta.append(props_meta(j, names))
 
 
 GLYPH = {  # strokes on a 4 x 6 field, painted with a flat brush
@@ -188,25 +189,26 @@ def decals():
 def main(dl):
     os.makedirs(OUT, exist_ok=True)
     meta = []
-    for i, (lid, scan, size, alpha) in enumerate(LAYERS):
+    for i, (lid, scan, size, mean, turn, grey) in enumerate(LAYERS):
         d = load(f"{dl}/{scan}/diff.jpg"); nor = load(f"{dl}/{scan}/nor.jpg"); arm = load(f"{dl}/{scan}/arm.jpg")
-        L = lin(d); Y = L @ LUM
-        if alpha == "paint":
-            sat = (d.max(2) - d.min(2))
-            m = nd.gaussian_filter(np.clip((srgb(Y) - .60) / .16, 0, 1), .8, mode="wrap")
-            A = m
-        else:
-            # height from low-passed luminance and cavity: good enough for layer blending
-            h = nd.gaussian_filter(srgb(Y), 1.2, mode="wrap") - nd.gaussian_filter(srgb(Y), 40, mode="wrap")
-            A = np.clip(.5 + h * 2.2 + (arm[..., 0] - .9), 0, 1)
-        ma = L.reshape(-1, 3).mean(0)
-        if alpha == "paint": ma = (L * A[..., None]).reshape(-1, 3).sum(0) / A.sum()
+        if turn:  # picture turned by 90 degrees counter-clockwise, normals with it
+            d, nor, arm = (np.rot90(x).copy() for x in (d, nor, arm)); nor = np.dstack([1 - nor[..., 1], nor[..., 0], nor[..., 2]])
+        L = lin(d)
+        if grey: L = np.repeat((L @ LUM)[..., None], 3, 2)
+        if mean: L = np.clip(L * mean / float((L @ LUM).mean()), 0, 1)
+        d = srgb(L); Y = L @ LUM; alpha = "height"
+        # height from low-passed luminance and cavity: good enough for layer blending
+        h = nd.gaussian_filter(srgb(Y), 1.2, mode="wrap") - nd.gaussian_filter(srgb(Y), 40, mode="wrap")
+        A = np.clip(.5 + h * 2.2 + (arm[..., 0] - .9), 0, 1); ma = L.reshape(-1, 3).mean(0)
         hc = np.dstack([A, arm[..., 0], A * 0]); hc = (hc[0::2] + hc[1::2]) / 2
         save(np.vstack([d, np.dstack([nor[..., 0], nor[..., 1], arm[..., 1]]), hc]), f"{OUT}/L{i:02d}.webp")
         meta.append(dict(id=lid, scan=scan, size=size, alpha=alpha, mean=[round(float(v), 4) for v in ma], meanY=round(float(ma @ LUM), 4),
                          rough=round(float(arm[..., 1].mean()), 3), source=f"https://polyhaven.com/a/{scan}", licence="CC0-1.0"))
         print(i, lid, meta[-1]["meanY"], meta[-1]["rough"])
-    props(dl, meta); decals()
+    if os.path.isdir(f"{dl}/wine_barrel_01"): props(dl, meta)
+    else:  # the scanned props were not fetched again: their three sheets stay as they are
+        meta += [props_meta(j, names) for j, names in enumerate(PROP_LAYERS)]
+    decals()
     rng = np.random.default_rng(1914)
     save(stains(1024, rng), f"{OUT}/stain.webp", 88)
     save(np.dstack([tile_noise(512, 4, rng, 6, .6), tile_noise(512, 16, rng, 5, .6), tile_noise(512, 64, rng, 3, .7)]), f"{OUT}/noise.webp", 90)
