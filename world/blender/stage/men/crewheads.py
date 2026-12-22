@@ -23,7 +23,7 @@ HEADS = {
     "7": dict(face=(41, 27, 1), age=29, hat=None, top=.048, side=.009, look=L0(T(.46, .285, .205), .0, .5, .4, .35, DARKB, FAIR, 1., .8, 1., 28)),
     "8": dict(face=(41, 5, 1), age=41, hat="cap", top=.030, side=.009, look=L0(T(.43, .26, .18), .25, .65, .8, .55, GREY, DARKB, 1.05, 1., 1.15, 29)),
     "9": dict(face=(41, 13, 1), age=39, body="C", hat="cap", top=.030, side=.009, mous=dict(n=360, len=.017), look=L0(T(.41, .24, .165), .2, .7, .75, .6, BLACK, BLACK, 1.2, 1., 1., 30)),
-    "x": dict(face=(41, 6, 1), age=50, body="C", hat="felt", top=.028, side=.010, look=L0(T(.44, .27, .19), .75, .2, 1., .5, GREY, GREY, .9, .9, 1.3, 31)),
+    "x": dict(face=(41, 6, 1), age=50, body="C", hat="felt", specs=True, top=.028, side=.010, look=L0(T(.44, .27, .19), .75, .2, 1., .5, GREY, GREY, .9, .9, 1.3, 31)),
     "y": dict(face=(41, 18, 1), age=54, body="C", hat=None, top=.030, side=.010, mous=dict(n=340, len=.016), look=L0(T(.42, .255, .18), .85, .1, 1.1, .5, GREY, GREY, 1., .9, 1.3, 32)),
 }
 for k, d in HEADS.items():
@@ -77,6 +77,20 @@ def felt(m, f):
     X = np.vstack(X); F_ = np.array(F_, np.int32); mt = np.full(len(X), "cap", object); mt[n:3 * n] = "web"; return [dict(name="hat", mat=mt, V=X, F=F_, uv=np.stack([X[:, 0] + X[:, 1], X[:, 2]], 1), N=vnormals(X, F_))]
 
 
+def spectacles(m, f):
+    """Small oval glasses with a thin nickel rim and straight sides (D252 1 of 12; shape and size estimate). The glass itself is not drawn."""
+    X = f["X"]; H = hair.head_frame(f); out = []; q = .0012
+    def tube(P, closed):
+        P = np.asarray(P, float); T_ = np.roll(P, -1, 0) - np.roll(P, 1, 0) if closed else np.gradient(P, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; e = np.where(np.abs(T_[:, 1:2]) > .8, [[1., 0, 0]], [[0, 1., 0]]); a = np.cross(T_, e); a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(T_, a); n, k = len(P), 4
+        V = np.concatenate([P[:, None] + q * (np.cos(w) * a + np.sin(w) * b)[:, None] for w in np.arange(k) * np.pi / 2], 1).reshape(-1, 3); r = range(n if closed else n - 1); F = np.array([t for i in r for j in range(k) for t in ((i * k + j, i * k + (j + 1) % k, (i + 1) % n * k + j), ((i + 1) % n * k + j, i * k + (j + 1) % k, (i + 1) % n * k + (j + 1) % k))]); N = V - np.repeat(P, k, 0); out.append((V, F, N / q))
+    C = []
+    for a, b in ((21451, 22221), (23021, 23791)):
+        V = X[a:b]; c = np.array([V[:, 0].mean(), V[:, 1].mean() - .003, V[:, 2].max() + .011]); C.append(c); w = np.arange(20) * np.pi / 10; sg = np.sign(c[0]); tube(c + np.stack([.0195 * np.cos(w), .0150 * np.sin(w), -.0030 * sg * np.cos(w) - .001 * np.abs(np.sin(w))], 1), True)
+        S_ = X[:14062]; S_ = S_[(np.abs(S_[:, 1] - c[1]) < .012) & (S_[:, 0] * sg > 0)]; wide = lambda z: np.abs(S_[np.abs(S_[:, 2] - z) < .010][:, 0]).max() + .0040   # the side runs along the temple to the top of the ear
+        o = c + [sg * .0195, .003, -.003]; ez = H["ear"][2]; zs = np.linspace(c[2] - .022, ez - .022, 6); xs = np.maximum.accumulate([wide(z) for z in zs]); tube(np.vstack([o, np.stack([sg * xs, np.linspace(c[1] + .003, c[1] - .002, 6), zs], 1)]), False)
+    a, b = sorted(C, key=lambda c: c[0]); w = np.linspace(0, 1, 7)[:, None]; tube(a * (1 - w) + b * w + [0, .004, 0] + (1 - 2 * w) * [.0195, 0, 0] + np.sin(np.pi * w) ** .7 * [0, .005, .010], False); return out
+
+
 def head_parts(m):
     from bake import MAT
     f = figure(m); X = f["X"]; B = moves(f, m); rng = np.random.default_rng(ord(m)); nb = len(BONES); hb = np.zeros(nb); hb[BI["head"]] = 1; out = []; J = f["J"]; D = ict(); sF = np.asarray(f["skinF"])
@@ -86,6 +100,8 @@ def head_parts(m):
     tri = tri_fan([[i for i in q if i >= 0] for q, g in zip(D["F"], D["G"]) if g.startswith("M_Sclera")])
     for s, a, b in (("L", 21451, 22221), ("R", 23021, 23791)):
         t = tri[((tri >= a) & (tri < b)).all(1)] - a; V = X[a:b]; c = np.array([(V[:, 0].max() + V[:, 0].min()) / 2, (V[:, 1].max() + V[:, 1].min()) / 2, V[:, 2].min() + .0118]); e = (V - c)[:, :2] / .012; e[V[:, 2] < c[2]] = 3; add("eye" + s, V, t, e, "eye", mv=B[:, a:b])
+    if HEADS[m].get("specs"):
+        for V, F, N in spectacles(m, f): add("specs", V, F, np.zeros((len(V), 2)), "metal", N=N)
     S = hair.STYLE[m]; sh = shell(m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", N=sh["N"])
     for h in hair.strands_for(m, f) + (hair.cap_for(m, f) if HEADS[m]["hat"] == "cap" else felt(m, f) if HEADS[m]["hat"] == "felt" else []):
         q = h["name"]; k = 1; V, F, N, u = h["V"], h["F"], h.get("N"), h["uv"]; u2 = h.get("uv2")

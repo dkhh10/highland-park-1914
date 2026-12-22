@@ -125,22 +125,29 @@ headwear) and at times a tool. `assets/stage/men/crowd.bin` holds all of them; `
   (`crowdMaterial.ts`) with the maps as texture arrays. Ten outfits are ten ranges, not ten objects.
 - Two render objects: the men, and their shadows on `SHADOW_LAYER`. Each issues one indirect draw per part and LOD
   that is in use.
-- Everything a man needs in a frame is one block of 178 rows (vec4) in one palette buffer: 54 bones x 3, 32 cloth
+- Everything a man needs in a frame is one block of 181 rows (vec4) in one palette buffer: 54 bones and one tool x 3, 32 cloth
   weights, 8 face weights, place, head offset, 4 colour factors. Two halves are written in turn, so the last frame's
   block is still there for motion vectors, and each frame uploads one range of it.
 - The instance attribute is four numbers: block now, block of the last frame, part, number of movements to read.
 - The table holds per part: scales, map layers, offsets and the look of each of the 18 materials.
 
+- From vertex to pixel travel only uv, normal and occlusion (two vec4) and one flat number with man, part and material.
+  Colours, looks and map layers are read from the buffers in the pixel. A tile GPU stores every number that travels
+  for every triangle (finding of the cars builder, `world/stage/cars/surface.ts`).
+- The tool bone: where wrench, hammer or brace is in every frame is part of the clip, so a tool never turns with the
+  wrist. The rag hangs on the left hand.
+
 **File.** `uint32` header length, JSON header, then Meshopt blocks. Written by `crew.py` and `packcrew.ts`:
 
     crowdclips.py A B C D        clips of the four bodies
+    crowdclips.py extra A B C D  later clips and all marks, without touching the simulated clips
     wardrobe.py <outfit> <clip>  cloth simulation, about 100 s each
     crewheads.py                 twelve heads: mesh, eight face movements, maps
     crew.py bodies | outfit <names> | tools | list | pictures
     npx tsx world/blender/stage/men/packcrew.ts
 
 Clips of a body are stored as a quaternion and a shift per bone, 30 frames a second for gaits, 15 for the rest. Cloth
-movements smaller than 0.15 mm are rounded away. Clips without a simulation (`carry`, `line_hammer`, `sit`) take their
+movements smaller than 0.15 mm are rounded away. Clips without a simulation (`carry`, `sit`, `line_hammer`, `line_tap`, `line_brace`, `line_fit`'s sisters) take their
 cloth weights from the simulated poses most like theirs.
 
 **Who a man is.** `cast.ts` deals outfit and head by worker number, the same in both years and for the whole run: men
@@ -168,8 +175,10 @@ weights as a pure function of number, time and clip.
 | `bend_low`, `kneel` | low and floor work below 0.58 m | wrench |
 | `line_wrench` | over the frame, upright (0.86 m and more) | wrench |
 | `line_low` | 1914 low work (0.60 to 0.86 m), stooped | wrench |
-| `line_fit` | waist work and fitting a part, both hands | |
-| `line_hammer` | made, not used: no pose says that a man hammers | hammer |
+| `line_fit`, `frame_fit`, `low_fit` | bare fingers between two bouts: start a nut, feel it; fitting a part | set |
+| `line_tap`, `frame_tap` | split pins, in operations whose movements have `cotter` or `nail` | tap |
+| `line_hammer` | blows, in operations whose movements have `align` | hammer |
+| `line_brace` | four men in ten run nuts down with a crank brace, upright work only | brace |
 | `sit` | drives the finished car | |
 
 **Waiting neighbours.** Men who stand together carry following worker numbers. Three pairs of waiting clips are dealt
@@ -182,11 +191,17 @@ they are never in step. A man changes between his two clips every 22 to 48 s.
       "clips": { "line_wrench": { "seconds": 3.7,
                                   "hits": [ { "phase": 0.208, "hand": "R", "kind": "wrench", "gain": -0.5 } ] } } }
 
-- `phase` 0 to 1 is the moment of contact inside the loop; `kind` is `wrench` (jaw takes hold, start of a pull),
-  `tighten` (end of the hard pull) or `hammer`; `tap` and `set` are kept free; `gain` in dB relative to the kind.
-- `clipOf(pose, year, t)` and `phaseOf(pose, year, t, speed)` are pure: no three.js, no state, t = `StageFrame.t` in ms.
-  Picture and sound call the same functions. Above 2.5x the loop runs at a whole fraction of the clock, so the
-  hands never go faster than 2.5x. `phaseOf` changes its value when the speed setting changes.
-- Walk, carry and push follow the ground in the picture; `phaseOf` is only a stand-in for them.
+- `phase` 0 to 1 is the moment of contact inside the loop; `gain` in dB relative to the kind. Kinds: `wrench` (jaw takes
+  hold, start of a pull), `tighten` (end of the hard pull), `hammer`, `tap`, `set` (a small part put down or home),
+  `brace` (one mark a turn), `heel` (`hand` is then the foot).
+- `clipOf(pose, year, t, speed)` and `phaseOf(pose, year, t, speed)` are pure: no three.js, no state, t = `StageFrame.t`
+  in ms. Picture and sound call the same functions with the same speed. Above 2.5x everything runs at a whole fraction
+  of the clock, so hands never go faster than 2.5x.
+- **Rounds of work.** A man's hands follow a round of 30 to 90 s made from his number and his operation: fingers start a
+  nut, two to seven pulls with short waits where the wrench is set again, a look, the next one; with taps, blows or a
+  brace where the operation has them. In a wait the clip creeps on at 7 % of its pace. Bent and kneeling men have one
+  clip only and pause in it. The order of clips and all lengths are estimates.
+- Walk, carry and push follow the ground: `walk(gait, pose, clip, dt, speed)` moves the phase on by the way really gone.
+  Whoever counts from the first frame for every man, also the far ones, gets the same steps as the picture.
 - A clip without an entry in `hits.json` makes no sound of its own.
 - Files are written by `world/blender/stage/men/crowdclips.py`; `world/stage/men/test/timing.test.ts` checks that they agree.

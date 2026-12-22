@@ -81,7 +81,7 @@ function part(raw: Raw, h: { name: string; kind: string; body: string; layer: nu
 }
 /** Bone rows as a turn (quaternion) and a shift of 16 bits each; the viewer turns them back into matrices. */
 function body(name: string, rows: Float32Array, frames: number, bones: number, clips: any, head: number[]) {
-  let R = .1; for (let i = 0; i < rows.length; i += 4) R = Math.max(R, Math.abs(rows[i + 3])); const st = bones * 7, q = new Int16Array(frames * st);
+  let R = .1; for (let i = 0; i < rows.length; i += 4) R = Math.max(R, Math.abs(rows[i + 3])); const st = bones * 7 + (bones & 1), q = new Int16Array(frames * st);
   for (let f = 0; f < frames; f++) for (let b = 0; b < bones; b++) {
     const m = rows.subarray((f * bones + b) * 12, (f * bones + b) * 12 + 12), [a, , , , , e, , , , , i] = m, t = a + e + i; let v: number[];
     if (t > 0) { const s = Math.sqrt(t + 1) * 2; v = [(m[9] - m[6]) / s, (m[2] - m[8]) / s, (m[4] - m[1]) / s, s / 4]; }

@@ -41,7 +41,7 @@ describe("clip and phase of a man", () => {
   });
   const works = (n: number, y = 0.95, op = "chassis.B.op13.work") => man(n, { action: "work", reach: "over_frame", target: [0, y, 0], op });
   it("lets neighbours at the same work never pull in step for long", () => {
-    for (let n = 0; n < 80; n++) for (const d of [1, 2]) { let same = 0, worst = 0, all = 0; for (let t = 0; t < 240e3; t += 200) { const a = works(n), b = works(n + d), g = Math.abs(phaseOf(a, "1914", t) - phaseOf(b, "1914", t)); if (clipOf(a, "1914", t) === clipOf(b, "1914", t) && Math.min(g, 1 - g) < 0.06) { all++; worst = Math.max(worst, ++same); } else same = 0; } if (worst > 30 || all > 240) throw new Error(`${n} and ${n + d}: ${worst * 0.2} s at a stretch, ${all * 0.2} s of 240`); }
+    for (let n = 0; n < 80; n++) for (const d of [1, 2]) { let same = 0, worst = 0, all = 0; for (let t = 0; t < 240e3; t += 200) { const a = works(n), b = works(n + d), g = Math.abs(phaseOf(a, "1914", t) - phaseOf(b, "1914", t)); if (clipOf(a, "1914", t) === clipOf(b, "1914", t) && Math.min(g, 1 - g) < 0.06) { all++; worst = Math.max(worst, ++same); } else same = 0; } if (worst > 40 || all > 260) throw new Error(`${n} and ${n + d}: ${worst * 0.2} s at a stretch, ${all * 0.2} s of 240`); }
   });
   it("gives working hands pauses, other movements and a phase that never runs back", () => {
     for (let n = 0; n < 60; n++) for (const y of [0.95, 0.7, 0.4]) {

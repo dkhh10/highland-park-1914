@@ -90,7 +90,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
         }).ElseIf(is("cap"), () => { // the crown's eight panels meet at the button
           const rr = uv.length(), pn = uv.y.atan(uv.x).div(Math.PI / 4).fract().sub(.5).abs().mul(Math.PI / 4).mul(rr), on = smoothstep(.16, .14, rr); c.mulAssign(mix(float(1), smoothstep(.0002, .0016, pn).mul(.55).add(.45), on)); c.mulAssign(mix(1, 1.18, smoothstep(.006, .002, pn).mul(on))); c.mulAssign(fab.b.sub(.5).mul(.5).add(1));
         }).Else(() => { // boots, cap band: dust near the ground, scuffs from the weave
-          const dust = uv2.x.add(1).negate().mul(.2 / 1).clamp(0, 1); c.assign(mix(vec3(.13, .115, .095), c, smoothstep(.0, .12, dust).mul(.6).add(.4))); rgh.addAssign(smoothstep(.10, .0, dust).mul(.2)); });
+          const dust = uv2.x.add(1).negate().mul(.2 / 1).clamp(0, 1); c.assign(mix(vec3(.085, .076, .064), c, smoothstep(.0, .07, dust).mul(.45).add(.55))); rgh.addAssign(smoothstep(.10, .0, dust).mul(.2)); });
       });
       return vec4(c, rgh);
     })().toVar();

@@ -34,8 +34,9 @@ class Body {
   /** 3 x 4 matrices of all bones, frame after frame. */
   readonly rows: Float32Array;
   constructor(readonly h: BodyHeader, raw: Int16Array, bones: number) {
-    this.rows = new Float32Array(h.frames * bones * 12); const k = h.rowR / 32767;
-    for (let i = 0, o = 0; o < this.rows.length; i += 7, o += 12) {
+    this.rows = new Float32Array(h.frames * bones * 12); const k = h.rowR / 32767, st = h.stride / 2;
+    for (let b = 0, o = 0; o < this.rows.length; b++, o += 12) {
+      const i = Math.floor(b / bones) * st + (b % bones) * 7;
       const l = 1 / Math.hypot(raw[i], raw[i + 1], raw[i + 2], raw[i + 3]), x = raw[i] * l, y = raw[i + 1] * l, z = raw[i + 2] * l, w = raw[i + 3] * l, R = this.rows;
       R[o] = 1 - 2 * (y * y + z * z); R[o + 1] = 2 * (x * y - z * w); R[o + 2] = 2 * (x * z + y * w); R[o + 3] = raw[i + 4] * k;
       R[o + 4] = 2 * (x * y + z * w); R[o + 5] = 1 - 2 * (x * x + z * z); R[o + 6] = 2 * (y * z - x * w); R[o + 7] = raw[i + 5] * k;

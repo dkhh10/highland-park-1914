@@ -14,7 +14,7 @@ RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedir
 CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "line_brace"]
 LINING, CANVAS = (.050, .046, .044), (.36, .32, .235)
 # what sets an outfit apart beyond its cut: dyes (linear colours to choose from) and fabrics; estimates inside the census tone shares
-WHITE, STRIPE, GREY, BLUE, TAN, DARK_ = (.52, .50, .45), (.33, .34, .36), (.22, .22, .22), (.14, .18, .25), (.34, .28, .20), (.085, .085, .09)
+WHITE, STRIPE, GREY, BLUE, TAN, DARK_ = (.52, .50, .45), (.33, .34, .36), (.22, .22, .22), (.150, .172, .210), (.34, .28, .20), (.085, .085, .09)
 SH = [WHITE, STRIPE, GREY, BLUE, TAN, DARK_]; TRO = [(.060, .055, .052), (.085, .070, .055), (.045, .044, .047), (.10, .092, .080), (.055, .060, .070)]
 INFO = {
     "shirt_a": dict(shirt=SH, trousers=TRO, outer=[(.12, .085, .055), (.17, .15, .13), (.05, .045, .045)], collar="soft"),
@@ -43,12 +43,23 @@ def clips_of(m):
     return z, out, at
 
 
+def tool_frames(z, c, J):
+    """Where the tool is in every frame of a clip, as axes and origin in the man's space. Wrench: x along the handle from the nut, z out of
+    its flat side. Hammer: x from the head to the hand, y the way it strikes. Brace: y up its axis, x to the crank. Else the right hand."""
+    R, r = z[c + "_R"], z[c + "_root"]; T = len(R); h = BI["hand.R"]; M = np.zeros((T, 3, 3)); u = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
+    if c + "_shaft" not in z: P = np.stack([fk(J, a, b)[h] for a, b in zip(R, r)]); return R[:, h], P + np.einsum("tij,j->ti", R[:, h], np.array([0, -.09, .02]))
+    x = u(z[c + "_shaft"]); nut = np.broadcast_to(z[c + "_nut"], (T, 3))
+    if c in WRENCHES: a = np.cross(x, np.roll(x, -4, 0)); a *= np.sign(a @ a[np.argmax(np.linalg.norm(a, axis=1))])[:, None]; a = a.sum(0); a *= np.sign(a[1] + 1e-6); k = u(a - x * (x @ a)[:, None]); return np.stack([x, np.cross(k, x), k], 2), nut
+    if c == "line_brace": y = np.tile([0, 1., 0], (T, 1)); return np.stack([x, y, np.cross(x, y)], 2), nut
+    d = np.array([0, -1., 0]); y = u(d - x * (x @ d)[:, None]); return np.stack([x, y, np.cross(x, y)], 2), z[c + "_head"]
+
+
 def bodies():
     for m in "ABCD":
-        z, cl, n = clips_of(m); f = figure(m); J = f["J"]; rows = np.zeros((n, len(BONES), 3, 4), np.float32); ref = figure("9" if m == "C" else "0")["J"][BI["head"]]
+        z, cl, n = clips_of(m); f = figure(m); J = f["J"]; rows = np.zeros((n, len(BONES) + 1, 3, 4), np.float32); ref = figure("9" if m == "C" else "0")["J"][BI["head"]]
         for c, (a, k, _) in cl.items():
-            R, r = z[c + "_R"], z[c + "_root"]; P = np.stack([fk(J, x, y) for x, y in zip(R, r)]); Bt = P - np.einsum("tbij,bj->tbi", R, J); rows[a:a + k] = resampled(np.concatenate([R, Bt[..., None]], 3), k)
-        d = J[BI["head"]] - ref; name = "body_" + m; man = dict(frames=n, clips={c: dict(at=a, frames=k, fps=q) for c, (a, k, q) in cl.items()}, head=[round(float(x), 5) for x in d], files={"rows": [0, "f4", [n, len(BONES) * 12]]})
+            R, r = z[c + "_R"], z[c + "_root"]; P = np.stack([fk(J, x, y) for x, y in zip(R, r)]); Bt = P - np.einsum("tbij,bj->tbi", R, J); Rt, pt = tool_frames(z, c, J); rows[a:a + k] = resampled(np.concatenate([np.concatenate([R, Bt[..., None]], 3), np.concatenate([Rt, pt[..., None]], 2)[:, None]], 1), k)
+        d = J[BI["head"]] - ref; name = "body_" + m; man = dict(frames=n, clips={c: dict(at=a, frames=k, fps=q) for c, (a, k, q) in cl.items()}, head=[round(float(x), 5) for x in d], files={"rows": [0, "f4", [n, (len(BONES) + 1) * 12]]})
         open(os.path.join(RAW, name + ".bin"), "wb").write(rows.astype("<f4").tobytes()); json.dump(man, open(os.path.join(RAW, name + ".json"), "w")); print(name, n, "frames, head offset mm", (d * 1000).round(1))
 
 
@@ -233,19 +244,14 @@ def outfit(name, log=True):
 WRENCHES = ("line_wrench", "frame_low", "line_low", "bend_low", "kneel")
 
 
-def in_hand(m, clip, log=True):
-    """The wrench as this clip holds it, seen from the resting right hand: nut, handle direction, normal of its flat side."""
-    f = figure(m); J = f["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); R, r, nut, x = [z[clip + q] for q in ("_R", "_root", "_nut", "_shaft")]; h = BI["hand.R"]; P = np.stack([fk(J, a, b)[h] for a, b in zip(R, r)]); H = R[:, h]; ax = np.cross(x, np.roll(x, -4, 0)); ax *= np.sign(ax @ ax[np.argmax(np.linalg.norm(ax, axis=1))])[:, None]; ax = ax.sum(0); ax /= np.linalg.norm(ax); ax *= np.sign(ax[1] + 1e-6)
-    q = np.einsum("tji,tj->ti", H, nut - P) + J[h]; d = np.einsum("tji,tj->ti", H, x); n = np.einsum("tji,j->ti", H, ax); return q, d, n, ax
-
-
 def tools():
-    """Open-end wrench (0.30 m) and a cotton rag for each body, hung on the hand bones. Sizes are estimates."""
+    """Open-end wrench (0.30 m), hammer (0.33 m) and crank brace on the tool bone, whose way is part of every clip, and a cotton rag for
+    each body in the left hand. Shapes are the common ones of the time, sizes estimates."""
     W1 = np.eye(len(BONES))
-    def write(name, V, F, mat, bone, uv):
-        n = len(V); N = vnormals(V, F); man = dict(name=name, nv=n, nd=0, k=0, parts=["cloth" if mat == "vestback" else "tool"], files={}); w4 = np.zeros((n, 4)); w4[:, 0] = 1; wi = np.zeros((n, 4), int); wi[:, 0] = BI[bone]
+    def write(name, V, F, mat, bone, uv, uv2=None):
+        n = len(V); N = vnormals(V, F); man = dict(name=name, nv=n, nd=0, k=0, parts=["cloth" if isinstance(mat, str) and mat == "vestback" else "tool"], files={}); w4 = np.zeros((n, 4)); w4[:, 0] = 1; wi = np.zeros((n, 4), int); wi[:, 0] = len(BONES) if bone == "tool" else BI[bone]
         with open(os.path.join(RAW, "part_%s.bin" % name), "wb") as fh:
-            for q, a, ty in (("pos", V, "f4"), ("nrm", N, "f4"), ("uv", uv, "f4"), ("uv2", np.tile([-3., 0], (n, 1)), "f4"), ("mat", np.full(n, MAT[mat]), "u2"), ("part", np.zeros(n), "u2"), ("ao", np.ones(n) * .85, "f4"), ("wi", wi, "u2"), ("ww", w4, "f4"), ("idx", F, "u4")): a = np.ascontiguousarray(a, "<" + ty); man["files"][q] = [fh.tell(), ty, list(a.shape)]; fh.write(a.tobytes())
+            for q, a, ty in (("pos", V, "f4"), ("nrm", N, "f4"), ("uv", uv, "f4"), ("uv2", np.tile([-3., 0], (n, 1)), "f4"), ("mat", np.full(n, MAT[mat]) if isinstance(mat, str) else mat, "u2"), ("part", np.zeros(n), "u2"), ("ao", np.ones(n) * .85, "f4"), ("wi", wi, "u2"), ("ww", w4, "f4"), ("idx", F, "u4")): a = np.ascontiguousarray(a, "<" + ty); man["files"][q] = [fh.tell(), ty, list(a.shape)]; fh.write(a.tobytes())
         json.dump(man, open(os.path.join(RAW, "part_%s.json" % name), "w"))
     # wrench in its own plane: x along the handle from the nut, y across; an open jaw, a slim handle, a closed far end
     xs = [.022, .040, .070, .150, .225, .252, .268, .284, .296, .302]; hw = [.022, .0125, .0095, .0092, .0098, .0125, .0190, .0200, .0140, .0050]; pr = [(.004, .0118), (-.014, .0125), (-.010, .021), (.004, .026), (.022, .022), (.010, 0.)]
@@ -255,11 +261,27 @@ def tools():
     e = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]); key = {(round(O[x][0], 5), round(O[x][1], 5), round(O[y][0], 5), round(O[y][1], 5)) for x, y in e}; e = np.array([x for x in e if (round(O[x[1]][0], 5), round(O[x[1]][1], 5), round(O[x[0]][0], 5), round(O[x[0]][1], 5)) not in key]); n = len(O); th = np.where((O[:, 0] > .05) & (O[:, 0] < .24), .0034, .0052)
     flat = np.concatenate([np.column_stack([O, th]), np.column_stack([O, -th]), np.column_stack([O * [1, 1.0], th * .7]), np.column_stack([O, -th * .7])]); F = np.concatenate([tri, tri[:, ::-1] + n, np.concatenate([np.stack([e[:, 0] + 2 * n, e[:, 0] + 3 * n, e[:, 1] + 2 * n], 1), np.stack([e[:, 1] + 2 * n, e[:, 0] + 3 * n, e[:, 1] + 3 * n], 1)])]).astype(np.int32); flat[:2 * n, 1] *= .93
     rng = np.random.default_rng(5); g = np.linspace(-1, 1, 13); U_, V_ = np.meshgrid(g, np.linspace(0, 1, 11)); rag = np.stack([U_ * (.022 + .075 * V_ ** .8) + .018 * np.sin(5 * V_ + 2), -.19 * V_ + .035 * np.abs(U_) * V_ + .02, .020 * np.sin(4.4 * U_ + 1.5 * V_) * (.4 + V_) + .012 * np.sin(9 * U_ - 3 * V_) * V_], -1).reshape(-1, 3); Fr = grid(11, 13)
-    for m in "ABCD":
-        J = figure(m)["J"]; far = 0.
-        for c in WRENCHES: q, d, nn, _ = in_hand(m, c); q0, d0, n0 = q.mean(0), d.mean(0), nn.mean(0); ref = (q0, d0, n0) if c == WRENCHES[0] else ref; far = max(far, np.linalg.norm(q - ref[0], axis=1).max(), np.degrees(np.arccos(np.clip(nn @ ref[2] / np.linalg.norm(ref[2]), -1, 1))).max() / 1000)
-        q0, x, nz_ = ref; x = x / np.linalg.norm(x); nz_ = nz_ - x * (nz_ @ x); nz_ /= np.linalg.norm(nz_); y = np.cross(nz_, x); write("wrench_" + m, q0 + flat @ np.stack([x, y, nz_]), F, "steel", "hand.R", flat[:, :2])
-        z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); H = z["stand_wipe_R"][:, BI["hand.L"]].mean(0); u, _, vt = np.linalg.svd(H); H = u @ vt; from clips import hand_frame; M, gc = hand_frame(J, "L"); write("rag_" + m, gc + M[:, 2] * .022 + rag @ H, Fr, "vestback", "hand.L", rag[:, :2] + rag[:, 2:]); print(m, "wrench: largest slip in the hand %.1f mm or turn %.0f deg" % (far * 1000, far * 1000))
+    write("wrench", flat, F, "steel", "tool", flat[:, :2])
+    def lathe(axis, prof, mat, n=10, at=(0, 0, 0), squash=1.):
+        """Turned body: (place along the axis, radius) from end to end."""
+        a = np.arange(n) * 2 * np.pi / n; k = "xyz".index(axis); o = [q for q in range(3) if q != k]; V_ = np.zeros((len(prof) * n, 3)); 
+        for i, (p, q) in enumerate(prof): V_[i * n:(i + 1) * n, k] = p; V_[i * n:(i + 1) * n, o[0]] = q * np.cos(a); V_[i * n:(i + 1) * n, o[1]] = q * np.sin(a) * squash
+        f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof) - 1) for j in range(n)] + [((i + 1) * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n) for i in range(len(prof) - 1) for j in range(n)]; f = np.array(f)
+        if ((V_[f[:, 1]] - V_[f[:, 0]]) * 0 + np.cross(V_[f[:, 1]] - V_[f[:, 0]], V_[f[:, 2]] - V_[f[:, 0]]) * (V_[f].mean(1) * [(q != k) for q in range(3)])).sum() < 0: f = f[:, ::-1]
+        return V_ + at, f, np.full(len(V_), MAT[mat]), np.stack([V_[:, k], np.tile(a, len(prof)) * .02], 1)
+    def rod(P, q, mat, n=8):
+        P = np.asarray(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; e = np.array([0, 0, 1.]); g_ = np.cross(e, d); a = np.arange(n) * 2 * np.pi / n; V_ = (P[:, None] + q * (np.cos(a)[None, :, None] * g_[:, None] + np.sin(a)[None, :, None] * e)).reshape(-1, 3); L_ = len(P)
+        f = np.array([t for i in range(L_ - 1) for j in range(n) for t in ((i * n + j, (i + 1) * n + j, i * n + (j + 1) % n), ((i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))]); c = V_[f]; s_ = (np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]) * (c.mean(1) - P[f[:, 0] // n])).sum(); f = f if s_ > 0 else f[:, ::-1]
+        return V_, f, np.full(len(V_), MAT[mat]), np.stack([np.repeat(np.arange(L_) * .02, n), np.tile(a, L_) * .01], 1)
+    def many(name, L_): o = np.cumsum([0] + [len(l[0]) for l in L_]); write(name, np.concatenate([l[0] for l in L_]), np.concatenate([l[1] + q for l, q in zip(L_, o)]).astype(np.int32), np.concatenate([l[2] for l in L_]), "tool", np.concatenate([l[3] for l in L_]))
+    many("hammer", [lathe("y", [(-.050, 0), (-.049, .007), (-.043, .012), (-.034, .014), (-.024, .010), (-.014, .015), (.014, .015), (.024, .0115), (.032, .0155), (.050, .0160), (.053, .0140), (.053, 0)], "steel", 12), lathe("x", [(-.022, 0), (-.021, .008), (.016, .0085), (.08, .0085), (.17, .0120), (.25, .0140), (.300, .0135), (.312, .0100), (.314, 0)], "leather", 8, squash=.72)])
+    many("brace", [lathe("y", [(-.012, 0), (-.012, .013), (.030, .015), (.034, .011), (.075, .010), (.080, .006)], "steel", 10), rod([(0, .070, 0), (0, .098, 0), (.012, .110, 0), (.083, .112, 0), (.095, .124, 0), (.095, .216, 0), (.083, .228, 0), (.012, .230, 0), (0, .242, 0), (0, .322, 0)], .0062, "steel"), lathe("y", [(.126, .007), (.128, .013), (.150, .0165), (.190, .0165), (.212, .013), (.214, .007)], "leather", 10, at=(.095, 0, 0)), lathe("y", [(.312, .008), (.316, .026), (.326, .034), (.338, .032), (.344, .018), (.345, 0)], "leather", 12)])
+    from clips import hand_frame
+    for m in "ABCD": z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); H = z["stand_wipe_R"][:, BI["hand.L"]].mean(0); u, _, vt = np.linalg.svd(H); M, gc = hand_frame(figure(m)["J"], "L"); write("rag_" + m, gc + M[:, 2] * .022 + rag @ (u @ vt), Fr, "vestback", "hand.L", rag[:, :2] + rag[:, 2:])
+    for m in "ABCD":   # how far the grip of the right hand strays from the handle, all clips
+        J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); M, gc = hand_frame(J, "R"); far = {}
+        for c in WRENCHES + ("line_hammer", "line_tap", "frame_tap", "line_brace"): Rt, pt = tool_frames(z, c, J); h = BI["hand.R"]; P = np.stack([fk(J, a, b)[h] for a, b in zip(z[c + "_R"], z[c + "_root"])]); g = P + np.einsum("tij,j->ti", z[c + "_R"][:, h], gc - J[h]); want = np.array([.095, .17, 0] if c == "line_brace" else [.175 if c in WRENCHES else .25, 0, 0]); far[c] = round(float(np.linalg.norm(pt + Rt @ want - g, axis=1).max() * 1000), 1)
+        print(m, "grip off the handle, mm:", far)
 
 
 def stiff_(info): return info["collar"] == "stiff"
@@ -273,8 +295,10 @@ def listing():
         if d.get("denim"): lk = dict(trousers=dict(layer=4, tile=.22, gain=1.6, sheen=.2), vest=dict(layer=4, tile=.22, gain=1.6, sheen=.2))
         P.append(dict(name=n, kind="outfit", body=n[-1].upper(), layer=i, arm=0, looks=lk, dyes=dict(shirt=d["shirt"], trousers=d["trousers"], outer=d["outer"]), foreman=bool(d.get("foreman"))))
     for i, (k, d) in enumerate(ch.HEADS.items()): l = d["look"]; P.append(dict(name="head_" + k, kind="head", body=d.get("body", "A"), layer=0, arm=i, looks=dict(hair=dict(colour=l["hair"]), brow=dict(colour=[round(c * .75 * l["brow"], 5) for c in l["hair"]]), cap=dict(colour=CAPS[i % len(CAPS)]), eye=dict(colour=EYES[i % len(EYES)])), tone=l["tone"], age=d["age"]))
-    for m in "ABCD": P += [dict(name="wrench_" + m, kind="tool", body=m, layer=0, arm=0, looks=dict(steel=dict(colour=[.20, .19, .18], rough=.42))), dict(name="rag_" + m, kind="tool", body=m, layer=0, arm=0, looks=dict(vestback=dict(colour=[.20, .165, .12], layer=2, tile=.2, rough=.95)))]
-    json.dump(dict(bones=len(BONES), bodies=list("ABCD"), parts=P), open(os.path.join(RAW, "crew.json"), "w")); print(len(outs), "outfits", len(ch.HEADS), "heads")
+    ash, iron = dict(colour=[.23, .155, .085], rough=.5, layer=-1), dict(colour=[.20, .19, .18], rough=.42)
+    for n in ("wrench", "hammer", "brace"): P.append(dict(name=n, kind="tool", body="A", layer=0, arm=0, looks=dict(steel=iron, leather=ash)))
+    for m in "ABCD": P += [dict(name="rag_" + m, kind="tool", body=m, layer=0, arm=0, looks=dict(vestback=dict(colour=[.20, .165, .12], layer=2, tile=.2, rough=.95)))]
+    json.dump(dict(bones=len(BONES) + 1, bodies=list("ABCD"), parts=P), open(os.path.join(RAW, "crew.json"), "w")); print(len(outs), "outfits", len(ch.HEADS), "heads")
 
 
 def pictures():

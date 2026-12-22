@@ -45,7 +45,9 @@ What was built from it, and what is estimate on top:
 | Waistcoat back of lining cloth with strap and buckle | usual cut | estimate |
 | Badge outline: front of the car, 28 x 35 mm, on the left breast | facts_workforce.md | shape sourced there; its numerals are not modelled |
 | One foreman in 48 men, waistcoat, white collar and tie | 255 of about 13,000 stood above the workman (S001 p.46), rounded | estimate |
-| Open-end wrench 0.30 m, cotton rag | | estimate |
+| Open-end wrench 0.30 m, ball hammer 0.33 m, crank brace 0.35 m high with 95 mm throw, cotton rag | common shapes | estimate |
+| Spectacles on one head of twelve, small ovals in a thin rim; the glass is not drawn | D252 | shape estimate |
+| Rounds of work: bouts of pulls, regrip, look, fingers; which operations tap, hammer or use fingers only | list of movements per operation in `sim/params/chassis_estimates.json` (S001 pp.142-150) | which clip shows it and every length: estimate |
 | Blink every 2.2 to 6 s, gaze held 0.6 to 2 s | | estimate |
 | Grease on thighs, cuffs and apron, sweat at armpit and back, shine at the knee | where the work puts it | estimate |
 

@@ -64,7 +64,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
         if ((!seen && !cast) || crowd.full) continue;
         const lod = lodAt(d), w = m.mix * m.mix * (3 - 2 * m.mix), slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.play, m.from, m.from ? w : 0, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3), before = m.frame === now - 1 ? m.slot : slot;
         m.slot = slot; m.frame = now;
-        const tool = TOOLS[name] && lod < 3 ? tools.get(`${TOOLS[name]}_${part.body}`) : undefined; if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
+        const held = TOOLS[name], tool = held && lod < 3 ? tools.get(held === "rag" ? `rag_${part.body}` : held) : undefined; if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
         for (const q of [outfits[m.cast.outfit], heads[m.cast.head]]) { if (seen) crowd.draw(q, lod, slot, before); if (cast) crowd.draw(q, d < NEAR ? 2 : 3, slot, before, true); }
         if (seen) drawn++; if (cast) casters++;
       }
