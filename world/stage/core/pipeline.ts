@@ -11,7 +11,7 @@ import type { StageSun, StageTier, Year } from "../contract";
 import { dayOfYear, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
 import { FT, HALL, JOHN_R } from "./plan";
 import { overlay } from "./overlay";
-import { SHADOW_LAYER, poolStats } from "./pool";
+import { poolStats } from "./pool";
 import { SunShadowNode, gate, uNoise, uSun } from "./sunshadow";
 import { PassNames } from "./timing";
 
@@ -70,13 +70,15 @@ export class Pipeline {
   readonly on = { ao: true, ssr: true, shafts: true, bloom: true, lens: true };
   full = true;
   private readonly T: Tier;
-  /** Render size over output size; the viewer lowers it when frames come late. */
-  scale: number;
+  /** Render size over output size, the size of the settled picture over output size, and how much of the dear effects is drawn (core/governor.ts). */
+  scale: number; settled = 1;
+  readonly share = { haze: 1, ssr: 1, ao: 1 };
   private shadow: SunShadowNode | null = null;
   private readonly quad = new W.QuadMesh() as THREE.Mesh & { render(r: unknown): void };
-  private frame = 0;
+  private frame = 0; private fadeSsr = 1;
   private fresh = 4;
-  private W = 1; private H = 1;
+  private W = 1; private H = 1; // rendered
+  private P = 1; private Q = 1; // settled
   private out = new THREE.Vector2(1, 1);
 
   // targets
@@ -93,7 +95,7 @@ export class Pipeline {
   private traceRT: THREE.RenderTarget | null = null;
   /** Change of year: the picture that is held, and the mixture shown. Made when first wanted. */
   private heldRT: THREE.RenderTarget | null = null; private mixRT: THREE.RenderTarget | null = null;
-  private held = false; private lastShown: THREE.Texture | null = null;
+  private held = false; private flat = false; private lastShown: THREE.Texture | null = null;
   private tKeep: any; private tHeld: any; private tNew: any;
   private readonly h = { amount: uniform(0), far: uniform(0), z0: uniform(0), turn: uniform(new THREE.Matrix4()) };
   private readonly heldView = new THREE.Matrix4();
@@ -103,7 +105,7 @@ export class Pipeline {
   private readonly u = {
     proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewOld: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
     size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), near: uniform(0.08), far: uniform(420),
-    reset: uniform(1), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
+    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
   private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "keep" | "mixed", THREE.NodeMaterial>;
@@ -135,19 +137,17 @@ export class Pipeline {
     r.shadowMap.type = THREE.PCFShadowMap;
     const L = this.sunLight;
     L.castShadow = true;
+    // one fitted shadow on every path: in the hall the sun counts as blocked wherever no ray through the windows can come,
+    // also outside the map. With three's own the far walls and the west bay stood in full sun
+    this.shadow = new SunShadowNode(L, this.camera, this.T.shadow, !this.full, r.coordinateSystem);
+    (L.shadow as any).shadowNode = this.shadow;
     if (this.full) {
-      this.shadow = new SunShadowNode(L, this.camera, this.T.shadow);
-      (L.shadow as any).shadowNode = this.shadow;
       r.toneMapping = THREE.NoToneMapping;
       r.outputColorSpace = THREE.LinearSRGBColorSpace;
       this.build();
     } else {
       r.toneMapping = THREE.AgXToneMapping;
       r.toneMappingExposure = 5;
-      L.shadow.mapSize.set(2048, 2048);
-      Object.assign(L.shadow.camera, { left: -22, right: 22, top: 12, bottom: -12, near: 1, far: 80 });
-      L.shadow.bias = -0.0005; L.shadow.normalBias = 0.02;
-      L.shadow.camera.layers.enable(SHADOW_LAYER);
     }
     this.setSun();
   }
@@ -171,6 +171,7 @@ export class Pipeline {
     };
     const tCol = texture(S.textures[0]), tVel = texture(S.textures[1]), tG = texture(S.textures[2]), tAmb = texture(S.textures[3]), tDepth = texture(S.depthTexture!);
     const px = (p: any) => ivec2(p.mul(u.size).clamp(vec2(0), u.size.sub(1)));
+    const pxOld = (p: any) => ivec2(p.mul(u.litOld).clamp(vec2(0), u.litOld.sub(1))); // the frame before may have had another size
     const depthAt = (p: any) => tDepth.load(px(p)).r;
     const viewAt = (p: any, d: any) => getViewPosition(p, d, u.projInv);
     // position of the texel that was read, not of the point asked for: flat surfaces stay flat
@@ -261,8 +262,8 @@ export class Pipeline {
       const mu = dot(ray, uSun), hg = (g: number) => float((1 - g * g) / (4 * Math.PI)).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5));
       const phase = hg(0.78).mul(0.8).add(hg(-0.1).mul(0.2)).toVar();
       If(b.greaterThan(a).and(inside.greaterThan(0.5)), () => {
-        const n = T.shafts, j = ign(11).toVar(), sum = float(0).toVar(), dt = b.sub(a).div(n).toVar();
-        Loop({ start: int(0), end: int(n), type: "int", condition: "<" }, ({ i }: any) => {
+        const j = ign(11).toVar(), sum = float(0).toVar(), dt = b.sub(a).div(float(u.steps)).toVar();
+        Loop({ start: int(0), end: u.steps, type: "int", condition: "<" }, ({ i }: any) => {
           const t = a.add(dt.mul(float(i).add(j))), P = eye.add(ray.mul(t)).toVar();
           const q0 = shadowMaps[0].matrix.mul(vec4(P, 1)).xyz.toVar(), q1 = shadowMaps[1].matrix.mul(vec4(P, 1)).xyz.toVar();
           const near = q0.x.greaterThan(0.002).and(q0.x.lessThan(0.998)).and(q0.y.greaterThan(0.005)).and(q0.y.lessThan(0.995)).and(q0.z.lessThan(1));
@@ -299,7 +300,7 @@ export class Pipeline {
       // a place somebody has just walked away from has no earlier frames to settle the noise: there it is averaged over
       // its whole pattern in this one, or it stands behind him as a comb
       const hp = p.sub(tVel.load(at).xy.mul(vec2(0.5, -0.5))), was = u.viewOld.mul(vec4(toWorld(viewAt(p, d)), 1)).z.negate();
-      const bare = d.lessThan(1).and(tOld.load(px(hp)).a.lessThan(was.mul(0.94).sub(0.03))).or(u.reset.greaterThan(0.5)).toVar();
+      const bare = d.lessThan(1).and(tOld.load(pxOld(hp)).a.lessThan(was.mul(0.94).sub(0.03))).or(u.reset.greaterThan(0.5)).toVar();
       If(bare, () => { for (const [x, y] of [[-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [2, 0], [-1, 1], [2, 1], [-1, 2], [0, 2], [1, 2], [2, 2]] as const) tap(x, y, float(0.25)); });
       const V = mix(float(1), select(w.greaterThan(1e-3), oc.div(w), float(1)), u.aoOn).toVar();
       // light that bounces inside the cavity again (Jimenez 2016), for a mid albedo
@@ -309,7 +310,7 @@ export class Pipeline {
       const rest = c.sub(amb.rgb).max(0).toVar(), spec = rest.mul(amb.a.div(dot(rest, vec3(1 / 3)).max(1e-5)).min(1)).toVar(), so = clamp(V.add(0.35).pow(mix(1, 2.5, G.w.oneMinus())), 0, 1);
       c.subAssign(amb.rgb.mul(Vm.oneMinus()));
       c.subAssign(spec.mul(so.oneMinus()));
-      If(u.ssrOn.greaterThan(0.5), () => {
+      If(u.ssrOn.greaterThan(0.001), () => {
         const P = viewAt(p, d).toVar();
         If(d.lessThan(1).and(G.w.lessThan(0.75)).and(toWorld(P).y.lessThan(FLAT)), () => {
           // five half-size samples, bright ones held back (Karis), or a single ray that met the sky stands as a square
@@ -320,7 +321,7 @@ export class Pipeline {
           // reflectance of a dielectric floor for this angle and roughness (Karis 2014)
           const r = vec4(G.w.mul(-1).add(1), G.w.mul(-0.0275).add(0.0425), G.w.mul(-0.572).add(1.04), G.w.mul(0.022).sub(0.04));
           const a4 = min(r.x.mul(r.x), exp(nv.mul(-9.28 * Math.LN2))).mul(r.x).add(r.y), F = a4.mul(-1.04).add(r.z).mul(0.04).add(a4.mul(1.04).add(r.w)).max(0);
-          c.assign(max(c.sub(spec.mul(so).mul(s.a)), 0).add(s.rgb.mul(F)));
+          c.assign(max(c.sub(spec.mul(so).mul(s.a.mul(u.ssrOn))), 0).add(s.rgb.mul(F).mul(u.ssrOn)));
         });
       });
       const s = tShaft.sample(p).toVar();
@@ -368,13 +369,13 @@ export class Pipeline {
       const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
       const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
       // was this surface in sight a frame ago? If everything read there was clearly nearer, something has moved away from it
-      const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.size).sub(0.5)).toVar(), zo = float(0).toVar();
-      for (const [x, y] of [[0, 0], [1, 1]] as const) zo.assign(max(zo, tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)))).a));
+      const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.litOld).sub(0.5)).toVar(), zo = float(0).toVar();
+      for (const [x, y] of [[0, 0], [1, 1]] as const) zo.assign(max(zo, tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.litOld.sub(1)))).a));
       const seen = zo.greaterThan(was.mul(0.94).sub(0.03));
       // sharp history: Catmull-Rom in five reads
-      const s0 = hp.mul(u.out), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
+      const s0 = hp.mul(u.outOld), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
       const w0 = f.mul(f.mul(f.mul(-0.5).add(1)).sub(0.5)), w1 = f.mul(f).mul(f.mul(1.5).sub(2.5)).add(1), w2 = f.mul(f.mul(f.mul(-1.5).add(2)).add(0.5)), w3 = f.mul(f).mul(f.mul(0.5).sub(0.5));
-      const w12 = w1.add(w2).toVar(), pA = t1.sub(1).div(u.out), pB = t1.add(w2.div(w12)).div(u.out), pC = t1.add(2).div(u.out);
+      const w12 = w1.add(w2).toVar(), pA = t1.sub(1).div(u.outOld), pB = t1.add(w2.div(w12)).div(u.outOld), pC = t1.add(2).div(u.outOld);
       const H = (a: any, b: any) => this.tHist.sample(vec2(a, b));
       const h4 = H(pB.x, pB.y).mul(w12.x.mul(w12.y)).add(H(pA.x, pB.y).mul(w0.x.mul(w12.y))).add(H(pC.x, pB.y).mul(w3.x.mul(w12.y))).add(H(pB.x, pA.y).mul(w12.x.mul(w0.y))).add(H(pB.x, pC.y).mul(w12.x.mul(w3.y))).toVar();
       const hw = w12.x.mul(w12.y).add(w0.x.mul(w12.y)).add(w3.x.mul(w12.y)).add(w12.x.mul(w0.y)).add(w12.x.mul(w3.y));
@@ -401,9 +402,9 @@ export class Pipeline {
 
     // ---------------------------------------------------------- the change of year
     this.tKeep = texture(this.hist[0].texture); this.tHeld = texture(this.hist[0].texture); this.tNew = texture(this.hist[0].texture);
-    const keep = Fn(() => this.tKeep.load(ivec2(screenCoordinate.xy)))();
+    const keep = Fn(() => this.tKeep.sample(uv()).level(0))();
     const mixed = Fn(() => {
-      const p = uv(), now = this.tNew.load(ivec2(screenCoordinate.xy)).toVar();
+      const p = uv(), now = this.tNew.sample(p).level(0).toVar();
       // the held picture stays where it was in the room when the visitor turns his head
       const q = this.h.turn.mul(vec4(viewAt(p, float(0.5)), 0)).xyz.toVar(), c = u.proj.mul(vec4(q, 1)).toVar(), o = c.xy.div(c.w).mul(vec2(0.5, -0.5)).add(0.5).toVar();
       const seen = q.z.lessThan(0).and(o.x.greaterThan(0)).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1));
@@ -484,25 +485,41 @@ export class Pipeline {
     r.setSize(w, h, false);
     r.getDrawingBufferSize(this.out);
     if (!this.full) return;
-    const k = this.scale;
-    this.W = Math.max(8, Math.round((this.out.x * k) / 2) * 2); this.H = Math.max(8, Math.round((this.out.y * k) / 2) * 2);
-    this.sceneRT.setSize(this.W, this.H); this.litRT.forEach((t) => t.setSize(this.W, this.H)); this.nearRT.setSize(this.W, this.H);
-    for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
-    for (const t of this.hist) t.setSize(this.out.x, this.out.y);
+    this.sizes();
+    for (const t of this.litRT) t.setSize(this.W, this.H);
+    for (const t of this.hist) t.setSize(this.P, this.Q);
     if (overlay.shown > 0) this.traceRT!.setSize(this.out.x, this.out.y);
-    overlay.uDepthSize.value.set(this.W, this.H);
     // from a quarter of the size: the picture is free of single bright pixels by now, and half size costs three times as much
     this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
     this.bloomUp.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
-    this.u.size.value.set(this.W, this.H); this.u.half.value.set(this.W / 2, this.H / 2); this.u.out.value.copy(this.out);
     this.cut();
+  }
+  /** Sizes for the present levers. The two targets that carry the past change size only when they are written next: nothing is forgotten, so a change of size does not show. */
+  private sizes(): void {
+    const even = (v: number) => Math.max(8, Math.round(v / 2) * 2), u = this.u;
+    this.W = even(this.out.x * this.scale); this.H = even(this.out.y * this.scale);
+    this.P = even(this.out.x * this.settled); this.Q = even(this.out.y * this.settled);
+    this.sceneRT.setSize(this.W, this.H); this.nearRT.setSize(this.W, this.H);
+    for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
+    overlay.uDepthSize.value.set(this.W, this.H);
+    u.size.value.set(this.W, this.H); u.half.value.set(this.W / 2, this.H / 2); u.out.value.set(this.P, this.Q);
+  }
+  get base(): number { return this.T.scale; }
+  /** New levers without a cut; false when nothing changes. */
+  setQuality(scale: number, settled: number, haze: number, ssr: number): boolean {
+    this.share.haze = haze; this.share.ssr = ssr;
+    if (scale === this.scale && settled === this.settled) return false;
+    this.scale = scale; this.settled = settled;
+    if (this.full) this.sizes();
+    return true;
   }
   /** The picture jumps (year, capture camera): forget what was there. */
   cut(): void { this.fresh = 1; }
 
   /** Keeps the picture shown last; until reveal() has run its course it lies over the new one. */
-  hold(): void {
+  hold(flat = false): void {
     if (!this.full || !this.lastShown) return;
+    this.flat = flat;
     this.heldRT ??= rt("held picture"); this.mixRT ??= rt("two years");
     for (const t of [this.heldRT, this.mixRT]) if (t.width !== this.out.x || t.height !== this.out.y) { if (t === this.mixRT && this.lastShown === t.texture) continue; t.setSize(this.out.x, this.out.y); }
     this.tKeep.value = this.lastShown;
@@ -527,9 +544,7 @@ export class Pipeline {
     const r = this.renderer, c = this.camera, u = this.u;
     if (!still) u.air.value += Math.min(dt, 0.1);
     if (!this.full) {
-      const L = this.sunLight;
-      L.target.position.set(HALL.maxX - 3, 0, Math.round(c.position.z)); L.target.updateMatrixWorld();
-      L.position.copy(L.target.position).addScaledVector(this.sun.direction, 40);
+      this.shadow!.place();
       r.render(this.scene, c);
       this.info.draws = r.info.render.drawCalls + poolStats.draws(); this.info.triangles = r.info.render.triangles + poolStats.triangles();
       return;
@@ -546,7 +561,8 @@ export class Pipeline {
     u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.viewOld.value.copy(u.view.value); u.view.value.copy(c.matrixWorldInverse); u.viewInv.value.copy(c.matrixWorld);
     u.near.value = c.near; u.far.value = c.far; u.dt.value = Math.min(dt, 0.1);
     u.reset.value = this.fresh > 0 ? 1 : 0;
-    u.aoOn.value = +this.on.ao; u.ssrOn.value = +(this.on.ssr && this.T.ssr); u.shaftOn.value = +this.on.shafts; u.bloomOn.value = +this.on.bloom; u.lensOn.value = +this.on.lens;
+    u.aoOn.value = +this.on.ao; this.fadeSsr += Math.max(-dt, Math.min(dt, this.share.ssr - this.fadeSsr)); u.ssrOn.value = this.on.ssr && this.T.ssr ? this.fadeSsr : 0;
+    u.steps.value = Math.max(4, Math.round(this.T.shafts * this.share.haze)); u.shaftOn.value = +this.on.shafts; u.bloomOn.value = +this.on.bloom; u.lensOn.value = +this.on.lens;
     if (this.fresh > 0) this.fresh--;
 
     r.setMRT(this.mrt);
@@ -557,10 +573,12 @@ export class Pipeline {
     c.clearViewOffset(); c.updateProjectionMatrix();
     velocity.setProjectionMatrix(null);
 
-    const a = i & 1, H = this.hist[a], old = this.hist[1 - a], E = this.eyeRT[a], eOld = this.eyeRT[1 - a];
+    const a = i & 1; this.litRT[a].setSize(this.W, this.H); this.hist[a].setSize(this.P, this.Q);
+    u.litOld.value.set(this.litRT[1 - a].width, this.litRT[1 - a].height); u.outOld.value.set(this.hist[1 - a].width, this.hist[1 - a].height);
+    const H = this.hist[a], old = this.hist[1 - a], E = this.eyeRT[a], eOld = this.eyeRT[1 - a];
     if (this.on.ao) this.pass(this.m.ao, this.aoRT);
-    if (u.ssrOn.value) this.pass(this.m.ssr, this.ssrRT);
-    this.pass(this.m.shafts, this.shaftRT);
+    if (u.ssrOn.value > 0.001) this.pass(this.m.ssr, this.ssrRT);
+    if (this.on.shafts) this.pass(this.m.shafts, this.shaftRT);
     this.tOld.value = this.litRT[1 - a].texture;
     this.pass(this.m.lit, this.litRT[a]);
     this.tLit.value = this.litRT[a].texture;
@@ -569,7 +587,7 @@ export class Pipeline {
     this.pass(this.m.taa, H);
     let shown = H;
     if (this.held) {
-      this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
+      if (this.flat) this.h.turn.value.identity(); else this.h.turn.value.multiplyMatrices(this.heldView, c.matrixWorld);
       this.tHeld.value = this.heldRT!.texture; this.tNew.value = H.texture;
       this.pass(this.m.mixed, (shown = this.mixRT!));
     }
@@ -594,7 +612,7 @@ export class Pipeline {
       src = t.texture;
     });
     this.pass(this.m.eye, E);
-    for (let k = 3; k >= 0; k--) {
+    for (let k = this.on.bloom ? 3 : -1; k >= 0; k--) {
       const s = k === 3 ? this.bloomRT[4] : this.bloomUp[k + 1];
       this.tUpSmall.value = s.texture; this.tUpBig.value = this.bloomRT[k].texture;
       this.texel.value.set(1 / s.width, 1 / s.height);

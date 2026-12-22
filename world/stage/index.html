@@ -13,9 +13,9 @@
     <div id="start">
       <div class="inner">
         <h1>Highland Park</h1>
-        <p class="sub">Ford Motor Company. Final assembly, half past eight in the morning.</p>
-        <button id="enter" disabled><span id="enter-label">The shift is starting</span></button>
+        <p class="sub">Ford Motor Company, September 1913, half past eight in the morning.</p>
         <div id="bar"><i></i></div>
+        <p class="ways"><button id="enter" disabled>The shift is starting</button><button id="round" disabled>or be shown round</button></p>
       </div>
     </div>
     <div id="hud" hidden>
@@ -37,7 +37,13 @@
         <div id="trace-bar"><i></i></div>
         <p id="trace-time"></p>
       </aside>
-      <div id="hints"></div>
+      <div id="hints" role="status"></div>
+      <div id="keys">
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk &ensp; <kbd>Shift</kbd> faster &ensp; <kbd>F</kbd> fly, <kbd>E</kbd><kbd>Q</kbd> up and down</p>
+        <p><kbd>Space</kbd> the other year &ensp; <kbd>T</kbd> paths of light &ensp; <kbd>G</kbd> be shown round</p>
+        <p><kbd>P</kbd> pause &ensp; <kbd>&minus;</kbd><kbd>+</kbd> slower, faster &ensp; <kbd>M</kbd> sound &ensp; <kbd>Esc</kbd> frees the mouse</p>
+      </div>
+      <div id="more"><button id="tour">Show me round</button><button id="help" aria-label="All keys">?</button></div>
     </div>
     <pre id="dev" hidden></pre>
     <script type="module" src="./main.ts"></script>

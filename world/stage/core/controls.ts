@@ -6,6 +6,7 @@ import type { WalkBlocker } from "../contract";
 import { HALL, START } from "./plan";
 
 const R = 0.28; // visitor's radius (m)
+const WALKING = /^(Key[WASDEQ]|Arrow\w+)$/;
 const WALK = 1.5, FAST = 3.6;
 
 export class Visitor {
@@ -23,11 +24,20 @@ export class Visitor {
   private look: { id: number; x: number; y: number } | null = null;
   private dYaw = 0; private dPitch = 0;
   onKey: (code: string, e: KeyboardEvent) => void = () => {};
+  /** Shown round (core/tour.ts): the place comes from there; his own looking about is added and fades. A walking key ends it. */
+  private lead: [number, number, number, number, number] | null = null;
+  private ownYaw = 0; private ownPitch = 0;
+  onWalk: () => void = () => {};
+  led(p: [number, number, number, number, number] | null): void {
+    if (!p && this.lead) { this.ownYaw = this.ownPitch = 0; this.vx = this.vz = this.vy = 0; }
+    this.lead = p;
+  }
 
   constructor(private readonly dom: HTMLElement) {
     addEventListener("keydown", (e) => {
       if (e.repeat || e.metaKey || e.ctrlKey) return;
       this.keys.add(e.code);
+      if (this.lead && WALKING.test(e.code)) this.onWalk();
       this.onKey(e.code, e);
     });
     addEventListener("keyup", (e) => this.keys.delete(e.code));
@@ -41,7 +51,7 @@ export class Visitor {
     });
     dom.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "touch" || !this.enabled) return;
-      if (e.clientX < innerWidth * 0.45 && !this.stick) this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0 };
+      if (e.clientX < innerWidth * 0.45 && !this.stick) { if (this.lead) this.onWalk(); this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0 }; }
       else if (!this.look) this.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     addEventListener("pointermove", (e) => {
@@ -72,6 +82,12 @@ export class Visitor {
   update(dt: number, camera: THREE.PerspectiveCamera, blockers: readonly WalkBlocker[]): void {
     // a trace of smoothing takes the steps out of the mouse without a feeling of lag
     const k = 1 - Math.exp(-dt * 38);
+    if (this.lead) {
+      const [x, y, z, yaw, pitch] = this.lead, d = Math.exp(-dt * 0.4), gone = Math.hypot(x - this.x, z - this.z);
+      this.ownYaw = (this.ownYaw + this.dYaw * k) * d; this.ownPitch = (this.ownPitch + this.dPitch * k) * d; this.dYaw *= 1 - k; this.dPitch *= 1 - k;
+      Object.assign(this, { x, y, z, yaw: yaw + this.ownYaw, pitch: Math.max(-1.45, Math.min(1.45, pitch + this.ownPitch)) });
+      return this.stand(gone < 1 ? gone : 0, dt, camera, y < 1.9);
+    }
     this.yaw += this.dYaw * k; this.dYaw *= 1 - k;
     this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + this.dPitch * k)); this.dPitch *= 1 - k;
 
@@ -98,12 +114,16 @@ export class Visitor {
     }
     if (this.fly) this.y = Math.max(0.3, this.y + this.vy * dt);
     else this.y += (START.eye - this.y) * (1 - Math.exp(-dt * 6));
-    const moved = Math.hypot(this.x - x0, this.z - z0);
+    this.stand(Math.hypot(this.x - x0, this.z - z0), dt, camera, !this.fly);
+  }
+  /** The eye after so much of the way: head motion with the steps. */
+  private stand(moved: number, dt: number, camera: THREE.PerspectiveCamera, onFoot: boolean): void {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
     this.moved += moved;
     this.stride += moved / 1.5; // one full gait cycle in 1.5 m
     const amp = Math.min(1, moved / Math.max(dt, 1e-3) / WALK);
     this.bob += (amp - this.bob) * (1 - Math.exp(-dt * 6));
-    const p = this.stride * Math.PI * 2, on = this.fly ? 0 : this.bob;
+    const p = this.stride * Math.PI * 2, on = onFoot ? this.bob : 0;
     const side = Math.sin(p) * 0.012 * on, rise = -Math.abs(Math.sin(p)) * 0.022 * on + 0.011 * on;
     camera.position.set(this.x + cy * side, this.y + rise, this.z - sy * side);
     camera.rotation.set(this.pitch + rise * 0.05, this.yaw, Math.sin(p) * 0.0016 * on, "YXZ");

@@ -8,8 +8,8 @@
 import type { StageFrame, Year } from "../contract";
 
 export interface Stagehand {
-  /** Keeps the picture shown last. */
-  hold(): void;
+  /** Keeps the picture shown last; `flat`: it does not follow the visitor's head, because the view jumps. */
+  hold(flat?: boolean): void;
   /** Shares of the new picture: `amount` 0..1, `far` how much later the end of the hall turns than the visitor's feet. */
   reveal(amount: number, far: number): void;
   release(): void;
@@ -43,7 +43,7 @@ export class Change {
   /** Seconds since the key, -1 when nothing changes. */
   get time(): number { return this.t; }
   /** The visitor stands while the hall changes: the held picture follows his head, not his feet. */
-  get rooted(): boolean { return this.running && this.next > 0 && this.t < this.last.at + this.last.over * 0.7; }
+  get rooted(): boolean { return this.running && this.steps[0].do !== undefined && this.next > 0 && this.t < this.last.at + this.last.over * 0.7; }
   private get last(): Step { return this.steps[this.steps.length - 1]; }
   private get end(): number { return this.steps === FULL ? this.last.at + 0.5 + WAKE : this.last.at + this.last.over; }
 
@@ -60,6 +60,13 @@ export class Change {
     if (!turned) this.hand.turn(this.to);
     this.men = this.cars = true;
     this.steps = [{ at: 0, over: 0.45, far: 0 }]; this.next = 1; this.t = 0;
+  }
+  /** A plain dissolve to another place in the same year. */
+  dissolve(seconds: number): void {
+    if (this.running) return;
+    this.hand.hold(true);
+    this.men = this.cars = true;
+    this.steps = [{ at: 0, over: seconds, far: 0 }]; this.next = 1; this.t = 0;
   }
   /** Moves on; call before the frame is made. */
   advance(dt: number): void {
