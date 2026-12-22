@@ -39,16 +39,18 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 | Fall-off with distance in a flat room | Kuttruff's law, quoted from memory, not checked in the book |
 | Cars, men and stock take 0.2 dB per metre out of every path beyond 4 m | a full shop is quieter at a distance than an empty hall; the number is an estimate |
 | Ring and click between 5.5 and 14.5 kHz on metal blows | the recordings end near 9 kHz; free modes struck by the impacts found in the recording itself |
+| The ten nearest men at work keep their level; what is further steps back by up to 18 dB; the hall is mixed at 60 % of its computed level; feet, wheels and talk lose their low end with distance | a choice of the mix, not physics: two ears in a hall single one man out, a recording needs help |
 | Highs lost behind men and cars, 14 m reference distance | estimate |
 | 50 % of the scattered sound is heard at the source, the rest from the hall | floor and slab are close, their echoes come within some 20 ms and fuse with the blow |
 | Real loudness range compressed to 86 %; the ear settles within seconds and takes back two fifths of the difference to 82 dB, at most 9 dB | so that steps and hammers fit on ordinary speakers; the same law for both years |
 
 ## 3. Clock
 
-Up to 4x every blow falls at its simulated moment. Above that, blows are drawn from the same work at about
-twice the real rate and played softly without places of their own: a denser hall, not a faster one. Pause fades out
-and puts the audio context to sleep; so does a hidden tab. `prefers-reduced-motion` plays no clanks at the
-change of year and limits peaks further.
+Up to 4x every blow falls at its simulated moment. Above that, blows are drawn from the same work at two to four
+times the real rate, at most 260 a second, and played softly without places of their own: a denser hall, not a
+faster one. That bed takes its loudness from the same plant at real pace and is set 1 dB (5x) to 5 dB (1000x)
+above it; no single blow in it may stand out. Pause fades out and puts the audio context to sleep; so does a
+hidden tab. `prefers-reduced-motion` plays no clanks at the change of year and limits peaks further.
 
 ## 4. Known gaps
 
@@ -109,6 +111,9 @@ Needed, and enough:
 3. **For blows that are rare and loud** (motor lowered, axle set down, last pull on a nut): the clip bends to the
    operation. Sound already knows their moment as a share of the operation (`phrase()` in
    `world/stage/audio/phrases.ts`); moved into the core, the men could aim the `set` mark at it.
+
+The men builder is making 1 and 2 (`hits.json`, `world/stage/men/timing.ts`, `docs/showpiece/men_format.md` section 6).
+Sound asks for strokes in one place only, `strokes()` in `world/stage/audio/strokes.ts`.
 
 With 1 and 2, sound plays the marks of the men within about 8 m and keeps its own strokes for the rest, whose
 hands nobody can follow.

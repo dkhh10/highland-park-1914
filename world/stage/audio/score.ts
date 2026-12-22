@@ -7,6 +7,7 @@ import type { StageFrame, Year } from "../contract";
 import { hash01 } from "../../src/instances";
 import { LINES, ROOM } from "./acoustics";
 import { density, phrase, type Phrase } from "./phrases";
+import { strokes } from "./strokes";
 import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
@@ -154,16 +155,11 @@ export class Score {
       }
       const x = p.target ? p.target[0] : p.x, y = p.target ? p.target[1] : 0.9, z = p.target ? p.target[2] : p.z;
       if (bed) {
-        if (p.action !== "work") continue;
-        if (this.rnd() < density(q) * (f.speed > 100 ? 4 : f.speed > 20 ? 3 : 2) * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt, true, m.who);
-        while (m.next < q.hits.length && q.hits[m.next].at <= p1) m.next++;
+        if (p.action === "work" && this.rnd() < density(q) * (f.speed > 100 ? 4 : f.speed > 20 ? 3 : 2) * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt, true, m.who);
+        strokes(p, this.year, f.t, m, p1); // moves on, so that a slower clock finds its place
         continue;
       }
-      while (m.next < q.hits.length && q.hits[m.next].at <= p1) {
-        const h = q.hits[m.next++];
-        // on the way between two places his hands are empty
-        if (p.action === "work" || p.action === "wait") say(h.shot, x, y, z, h.gain, p1 > p0 ? (dt * Math.max(0, h.at - p0)) / (p1 - p0) : 0, bed, m.who);
-      }
+      for (const h of strokes(p, this.year, f.t, m, p1)) say(h.shot, x, y, z, h.gain, p1 > p0 ? (dt * Math.max(0, h.at - p0)) / (p1 - p0) : 0, bed, m.who);
     }
   }
   private carAt(f: StageFrame, x: number, z: number): number {
@@ -177,7 +173,7 @@ export class Score {
 
   private near(f: StageFrame, ear: Ear, dt: number): number {
     const d: number[] = [];
-    for (const p of f.men) if (p.op !== null && p.progress >= 0 && this.men.get(p.id)?.phrase?.hits.length) d.push(Math.hypot(p.x - ear.x, p.z - ear.z));
+    for (const p of f.men) if (p.action === "work" && p.progress >= 0 && this.men.get(p.id)?.phrase?.hits.length) d.push(Math.hypot(p.x - ear.x, p.z - ear.z));
     d.sort((a, b) => a - b);
     const want = Math.max(5, Math.min(18, d[Math.min(9, d.length - 1)] ?? 10));
     return (this.reach = this.reach ? this.reach + (want - this.reach) * (1 - Math.exp(-dt / 1.5)) : want);
