@@ -8,10 +8,13 @@ import type { Year } from "../contract";
 import type { HallLayout } from "./constants";
 import { skyRadiance, uLight, uSunDir } from "./sky";
 import type { LayerTextures } from "./textures";
+import { HALL_ROWS } from "./materials";
+import { SOFFIT } from "./instances";
+import { pooledPosition } from "../core/pool";
 const { positionWorld, cameraPosition, vec2, vec3, vec4, float, int, attribute, varying, uniform, uv, hash, floor, fract, abs, min, step, fwidth, normalWorldGeometry, texture, mix, max, dot, smoothstep, exp, clamp } = TSL as any;
 const lum = (c: any) => dot(c, vec3(0.2126, 0.7152, 0.0722));
 
-export interface Exterior { group: THREE.Group; draws: number; tris: number; setYear(y: Year): void }
+export interface Exterior { group: THREE.Group; draws: number; tris: number; setYear(y: Year): void; setHeight(y: number): void }
 const FT = 0.3048;
 /** Ground covered by street.webp (m; plant X from the west, Y from the south). Same numbers in street_shade.py. */
 const STREET = { x0: 819 * FT, w: 131 * FT, y0: 60 * FT, h: 720 * FT };
@@ -42,16 +45,18 @@ class Boxes {
 const rnd = (() => { let s = 1914; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; })();
 
 /** Sun and sky on a surface out of doors (1 unit = 6,000 lux), with haze towards the distance. */
+/** 1 at eye height. From above, with the roof open, the eye is adapted to the room: the sunlit yard steps back there (a view of a model, not a physical one). */
+const uOutside = uniform(1);
 function daylit(alb: any, N: any, ao: any, sun: any, spec: any = float(0)): any {
   const P = positionWorld, d = P.sub(cameraPosition).length(), haze = clamp(float(1).sub(exp(d.sub(25).max(0).div(-420))), 0, 0.8);
   const E = vec3(2.05, 2.3, 2.75).mul(N.y.mul(0.5).add(0.5)).add(vec3(0.62, 0.57, 0.48).mul(float(1).sub(N.y).mul(0.5))).mul(ao).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, uSunDir), 0)).mul(sun));
-  return vec4(mix(alb.mul(E).div(Math.PI).add(spec), vec3(1.05, 1.04, 0.98), haze).mul(uLight), 1);
+  return vec4(mix(alb.mul(E).div(Math.PI).add(spec), vec3(1.05, 1.04, 0.98), haze).mul(uLight).mul(uOutside), 1);
 }
 
 /** Cars, poles, freight, track: instanced kit parts of class "ext" (kit_exterior.py). */
 export function extMaterial(L: LayerTextures, noise: THREE.Texture): THREE.Material {
   const m = new THREE.MeshBasicNodeMaterial({ name: "hall_ext" }), sizes = L.layers.map((l) => l.size);
-  const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), P = positionWorld;
+  const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), P = positionWorld;
   const kk = varying(col.a.mul(255)).add(0.5).floor(), paint = step(99.5, kk), k = kk.sub(paint.mul(100));
   const q = uv(0).add(vec2(seed.mul(17.3), seed.mul(5.1))).div((TSL as any).uniformArray(sizes, "float").element(int(k)));
   const sA = texture(L.albedo, q).depth(int(k)).toVar(), sN = texture(L.normal, q).depth(int(k)).toVar(), hz = P.x.add(P.z);
@@ -64,6 +69,7 @@ export function extMaterial(L: LayerTextures, noise: THREE.Texture): THREE.Mater
   c = mix(c, vec3(0.115, 0.095, 0.072), smoothstep(1.9, 0.4, P.y).mul(w.g.mul(0.7).add(0.15)).mul(mk.z)); c = mix(c, vec3(0.055, 0.05, 0.045), smoothstep(0.5, 0.95, N0.y).mul(0.4).mul(mk.z));
   const V = cameraPosition.sub(P).normalize(), H = V.add(uSunDir).normalize(), spec = vec3(11.7, 9.7, 7.2).mul(max(dot(N, H), 0).pow(40)).mul(0.05).mul(max(dot(N, uSunDir), 0));
   m.colorNode = daylit(c, N, mk.x.mul(sN.a).mul(mix(float(0.42), float(1), smoothstep(-0.1, 1.5, P.y.add(N0.y.max(0).mul(2))))), 1, spec);
+  m.positionNode = pooledPosition(HALL_ROWS);
   return m;
 }
 
@@ -106,7 +112,7 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   const away = positionWorld.sub(cameraPosition).normalize();
   // thin smoke and cloud, stretched along the horizon
   const cl = texture(noise, vec2(away.z.div(away.y.max(0.03).add(0.12)).mul(0.16), away.x.div(away.y.max(0.03).add(0.12)).mul(0.23))), veil = smoothstep(0.42, 0.75, cl.r).mul(smoothstep(0.02, 0.2, away.y));
-  sky.colorNode = mix(skyRadiance(away), vec3(1.15, 1.12, 1.06), veil.mul(0.28)).mul(uLight);
+  sky.colorNode = mix(skyRadiance(away), vec3(1.15, 1.12, 1.06), veil.mul(0.28)).mul(uLight).mul(uOutside);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(390, 48, 24), sky);
   dome.position.set(l.x[1], 0, mid); dome.renderOrder = 4; dome.frustumCulled = false;
 
@@ -151,5 +157,5 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   void rnd;
   const o = both.mesh(mat, "street"); o.frustumCulled = false;
   group.add(dome, ground, o, wires);
-  return { group, draws: 4, tris: 2300 + (gi.length + both.i.length) / 3, setYear(y) { year.value = y === "1914" ? 1 : 0; } };
+  return { group, draws: 4, tris: 2300 + (gi.length + both.i.length) / 3, setYear(y) { year.value = y === "1914" ? 1 : 0; }, setHeight(h) { const t = Math.max(0, Math.min(1, (h - SOFFIT) / 3)); uOutside.value = 1 - 0.72 * t * t * (3 - 2 * t); } };
 }

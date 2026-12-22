@@ -1,0 +1,121 @@
+// Sound of the stage. Loads with the other modules, stays silent until the visitor's first action
+// (the core fires `stage:enter`), then follows StageFrames. M mutes. Everything it says about the
+// plant comes from the simulation; levels and room are estimates (docs/showpiece/facts_audio.md).
+
+import * as THREE from "three/webgpu";
+import type { StageContext, StageFrame, StageModule, Year } from "../contract";
+import { loadBank, type Bank } from "./bank";
+import { Engine, type Pose } from "./engine";
+import { Score } from "./score";
+
+const dir = new THREE.Vector3(), pos = new THREE.Vector3();
+
+export class StageAudio implements StageModule {
+  readonly id = "audio" as const;
+  private ctx: AudioContext | null = null;
+  private stage: StageContext | null = null;
+  private bank: Promise<Bank | null> | null = null;
+  private engine: Engine | null = null;
+  private score = new Score("1913");
+  private year: Year = "1913";
+  private paused = false;
+  private muted = false;
+  private sleep = 0;
+  private readonly off = new AbortController();
+  /** Main-thread cost of the last frames (ms), for measurements. */
+  readonly cost: number[] = [];
+
+  async init(ctx: StageContext): Promise<void> {
+    this.stage = ctx;
+    if (typeof AudioContext === "undefined" || !("audioWorklet" in AudioContext.prototype)) {
+      ctx.gap("no sound: this browser has no AudioWorklet");
+      return;
+    }
+    // a context may be made before the gesture as long as it does not start; it decodes the sprite
+    this.ctx = new AudioContext({ latencyHint: "interactive" });
+    if (this.ctx.state === "running") void this.ctx.suspend();
+    this.bank = loadBank(this.ctx, (p) => ctx.assetUrl(p)).catch((e: Error) => { ctx.gap(`sound could not be loaded: ${e.message}`); return null; });
+    const o = { signal: this.off.signal };
+    addEventListener("stage:enter", () => void this.begin(), { ...o, once: true });
+    addEventListener("keydown", (e) => {
+      if (e.code !== "KeyM" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !this.engine) return;
+      this.setMuted(!this.muted);
+    }, o);
+    document.addEventListener("visibilitychange", () => this.settle(), o);
+    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, cost: [...this.cost], stats: this.engine?.stats }); // read-only, for tests
+    ctx.gap("sound: loudness, room and tool noises are estimates (docs/showpiece/facts_audio.md)");
+  }
+
+  private async begin(): Promise<void> {
+    const c = this.ctx!;
+    // resume first, inside the gesture; the bank may still be on its way
+    const awake = c.resume();
+    const bank = await this.bank;
+    if (!bank || this.off.signal.aborted) return;
+    await awake;
+    try {
+      this.engine = await Engine.create(c, bank, matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) {
+      this.stage!.gap(`sound could not start: ${(e as Error).message}`);
+      return;
+    }
+    // opens softly instead of jumping at the visitor
+    this.engine.out.gain.setValueAtTime(0, c.currentTime);
+    this.engine.out.gain.setTargetAtTime(1, c.currentTime + 0.05, 0.5);
+    this.score.reset();
+  }
+
+  setMuted(on: boolean): void {
+    this.muted = on;
+    this.engine?.mute(on);
+    dispatchEvent(new CustomEvent("stage:mute", { detail: { muted: on } }));
+  }
+
+  /** Silent and asleep while the plant stands still or nobody looks; awake otherwise. */
+  private settle(): void {
+    const c = this.ctx, e = this.engine;
+    if (!c || !e) return;
+    const rest = this.paused || document.hidden;
+    clearTimeout(this.sleep);
+    if (rest) {
+      e.pause(true);
+      this.sleep = window.setTimeout(() => void c.suspend(), 900); // after the fade, so nothing is cut
+    } else void c.resume().then(() => e.pause(false));
+  }
+
+  setYear(year: Year): void {
+    if (year === this.year) return;
+    this.year = year;
+    this.score = new Score(year);
+    this.engine?.turn(year);
+  }
+
+  update(f: StageFrame): void {
+    const e = this.engine;
+    if (!e) return;
+    if (f.paused !== this.paused) { this.paused = f.paused; this.settle(); }
+    if (f.year !== this.year || document.hidden) return;
+    const t0 = performance.now(), cam = this.stage!.camera;
+    cam.getWorldPosition(pos);
+    cam.getWorldDirection(dir);
+    const p: Pose = { x: pos.x, y: pos.y, z: pos.z, fx: dir.x, fy: dir.y, fz: dir.z };
+    try {
+      e.listener(p);
+      e.frame(this.score.frame(f, p));
+    } catch (x) {
+      e.pause(true); // rather silence than a hall that hangs on its last loops
+      this.engine = null;
+      throw x;
+    }
+    this.cost.push(performance.now() - t0);
+    if (this.cost.length > 600) this.cost.shift();
+  }
+
+  dispose(): void {
+    this.off.abort();
+    clearTimeout(this.sleep);
+    void this.ctx?.close();
+    this.engine = null;
+  }
+}
+export function createModule(): StageModule { return new StageAudio(); }

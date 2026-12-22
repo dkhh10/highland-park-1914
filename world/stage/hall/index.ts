@@ -87,6 +87,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
             if (deep.length) f.add(`${name}.deep`, { ...meta, shadow: false }, nodes, deep, mat, lay.lm[y].rects, lay.lm[y].px);
           }
         }
+        f.build((c.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend === true);
         fields[y] = f; root.add(f.group);
       }
       c.scene.add(root);
@@ -95,7 +96,7 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
     },
     setYear(y) { apply(y); },
     update() {
-      uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); },
+      uLight.value = ctx.sun.intensity / SUN_REF; fields[year]?.update(ctx.camera); ext.setHeight(ctx.camera.matrixWorld.elements[13]); },
     blockers(): readonly WalkBlocker[] { return layout.blockers[year].map(([minX, maxX, minZ, maxZ]) => ({ minX, maxX, minZ, maxZ })); },
     stats() { const s = fields[year]?.stats() ?? { draws: 0, tris: 0 }; return { draws: s.draws + ext.draws, tris: s.tris + ext.tris }; },
     force() { fields[year]?.update(ctx.camera, true); },

@@ -6,6 +6,7 @@ import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { HallAmbient } from "./ambient";
 import type { LayerTextures } from "./textures";
+import { pooledPosition } from "../core/pool";
 import { skyRadiance, uLight, uSunDir } from "./sky";
 
 const {
@@ -18,6 +19,9 @@ export const LAYER = { smooth: 0, board: 1, brick: 2, floorWorn: 3, floorPlain: 
 
 export interface HallTextures { layers: LayerTextures; stain: THREE.Texture; noise: THREE.Texture; splat: THREE.Texture; lm: THREE.Texture; lmc: THREE.Texture; decals: THREE.Texture }
 export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; uniforms: { lmRange: any; lmOn: any }; lmNodes: any[]; lmcNodes: any[]; splatNodes: any[] }
+
+/** Rows of an instance (core/pool.ts): matrix, place on the light map or sign sheet, seed. */
+export const HALL_ROWS = ["iM0", "iM1", "iM2", "aLm", "aSeed"];
 
 const lum = (c: any) => dot(c, vec3(0.2126, 0.7152, 0.0722));
 const LM_GAMMA = 3;
@@ -56,7 +60,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // Two to three years old (S004, D250): whole limewash on board-marked concrete, and the wear of use only.
   const masonry = new THREE.MeshStandardNodeMaterial({ name: "hall_masonry" });
   {
-    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), st = uv(0);
+    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0);
     const k = varying(col.a.mul(255)).add(0.5).floor(), P = positionWorld, y = P.y, isCol = step(0.24, mk.z).mul(step(mk.z, 0.28));
     const NG = normalWorldGeometry, upright = step(abs(NG.y), 0.6), hz = mix(P.x, P.z, step(0.5, abs(NG.x)));
     const q = st.add(vec2(seed.mul(13.7), seed.mul(7.9))), isBrick = step(1.5, k).mul(step(k, 2.5)), isBoard = step(0.5, k).mul(step(k, 1.5));
@@ -171,7 +175,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // ---------------------------------------------------------------- steel, wood, cloth, glass bulbs
   const object = new THREE.MeshPhysicalNodeMaterial({ name: "hall_object" });
   {
-    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), P = positionWorld;
+    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), P = positionWorld;
     // layer number, +100 for oil-painted steel, +200 for the window sash (meshlib.py ALIAS)
     const kk = varying(col.a.mul(255)).add(0.5).floor(), sash = step(199.5, kk), steel = step(99.5, kk), k = kk.sub(steel.mul(100)).sub(sash.mul(100));
     const own = step(k, LAYER.props - 0.5), q = uv(0).add(vec2(seed.mul(17.3), seed.mul(5.1)).mul(own));
@@ -212,7 +216,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // ---------------------------------------------------------------- window panes
   const glass = new THREE.MeshBasicNodeMaterial({ name: "hall_glass", transparent: true, depthWrite: false, side: THREE.DoubleSide });
   {
-    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), st = uv(0), P = positionWorld;
+    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0), P = positionWorld;
     const id = varying(col.r.mul(2)), low = varying(col.g.mul(2));
     const r1 = hash(id.mul(991).add(seed.mul(7919)).add(3)), r2 = hash(id.mul(613).add(seed.mul(5407)).add(11)), r3 = hash(id.mul(337).add(seed.mul(3571)).add(29));
     const g = st.add(vec2(r1.mul(7), r2.mul(5)));
@@ -238,7 +242,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // west sash: the machine shop behind it, seen through dirty panes (radiance as in bake.py SHOP)
   const glow = new THREE.MeshBasicNodeMaterial({ name: "hall_glow", side: THREE.DoubleSide });
   {
-    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), st = uv(0), id = varying(col.r.mul(2)), P = positionWorld;
+    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0), id = varying(col.r.mul(2)), P = positionWorld;
     const r1 = hash(id.mul(991).add(seed.mul(7919)).add(3)), r2 = hash(id.mul(613).add(seed.mul(5407)).add(11));
     const d = P.sub(cameraPosition).normalize(), t = float(7).div(d.x.abs().max(0.15)), H = P.add(d.mul(t));
     const teeth = smoothstep(3.0, 6.5, H.y), col1 = smoothstep(0.30, 0.05, abs(fract(H.z.div(6.1)).sub(0.5)).mul(6.1)).mul(teeth.oneMinus());
@@ -250,6 +254,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   }
   void [skyRadiance, instanceIndex, sqrt, cos, normalWorld, normalView, cameraViewMatrix, Fn, L];
   // walls are open shells: both faces must stop the sun
+  for (const m of [masonry, floorM, object, decal, glass, glow]) m.positionNode = pooledPosition(HALL_ROWS);
   for (const m of [masonry, object]) m.shadowSide = THREE.DoubleSide;
   return { masonry, floor: floorM, object, glass, decal, glow, uniforms, lmNodes, lmcNodes, splatNodes };
 }

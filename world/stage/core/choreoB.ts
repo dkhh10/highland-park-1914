@@ -7,8 +7,8 @@ import type { Layout, SimEvent, UnitView, ViewState, WorkerView } from "../../..
 import { hash01 } from "../../src/instances";
 import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
 import { Agent, faceTo, turnTo, type Box, type Goal } from "./agent";
-import { HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor } from "./ops";
-import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, carYOnRail, local, wx, wz } from "./plan";
+import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
+import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, SLIDE_FOOT, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { Track } from "./track";
 
@@ -20,6 +20,9 @@ interface Car {
 interface Out { id: number; line: 1 | 2 | 3; m: number; phase: "chain" | "ready" | "drive" | "creep"; track: Track; s: number; v: number; rolled: number; x: number; y: number; z: number; heading: number; driver: string | null; done: boolean }
 interface Seat { m: string; line: 1 | 2 | 3 | 0; side: 1 | -1; k: number; station: number; anchor: Anchor; zone: [number, number]; st: string }
 
+/** Columns as metres along the lines, evenly spaced (20-ft grid). */
+const COLUMN_S = COLUMN_Z.map((c) => B.southZ - c).sort((a, b) => a - b);
+const COLUMN_BOXES: Box[] = COLUMN_X.flatMap((cx) => COLUMN_Z.map((cz) => ({ x0: cx - COLUMN_HALF, x1: cx + COLUMN_HALF, z0: cz - COLUMN_HALF, z1: cz + COLUMN_HALF })));
 const FRAME_SEAT_SIDE = 0.61; // side-line track height: chassisLayout SIDE_SEAT_FT (2 ft, estimate)
 const STACK = 0.152; // 6 in per frame lying flat: chassisLayout STACK_PITCH_FT (estimate)
 /** Height of the frame's underside above the tyre plane (wheel radius 15 in, springs over the axles; estimate). */
@@ -34,6 +37,9 @@ export class ChoreoB {
   boxes: Box[] = [];
   out: Out[] = [];
   private seats = new Map<string, Seat>();
+  /** Seats by line and side (line * 2, + 1 on the right), in station order; cars on each line now. */
+  private rows: Seat[][] = [];
+  private readonly onLine: Car[][] = [[], [], [], []];
   private body = new Map<number, Car>();
   private view: ViewState | null = null;
   private seen = new Map<number, UnitView>();
@@ -42,12 +48,15 @@ export class ChoreoB {
   private fetch = -1;
   private shown = new Map<number, { op: string; progress: number }>();
   private wantDriver: (1 | 2 | 3)[] = [];
+  /** Men who fetch a part from the stock (ops.ts FETCHED): what they do now, and the cars that have theirs. */
+  private hands = new Map<string, { have: boolean; at: number }>();
+  private readonly given = new Map<number, Set<string>>();
 
   constructor(private readonly layout: Layout) {}
 
   reset(): void {
     this.jump = true;
-    this.out = []; this.body.clear(); this.seen.clear(); this.drive.clear(); this.wantDriver = []; this.shown.clear();
+    this.out = []; this.body.clear(); this.seen.clear(); this.drive.clear(); this.wantDriver = []; this.shown.clear(); this.hands.clear(); this.given.clear();
     for (const a of this.men) a.placed = false;
   }
 
@@ -66,6 +75,7 @@ export class ChoreoB {
       this.men.push(a);
     }
     this.seatMen(v);
+    this.sortSeats();
     const now = new Map(v.units.map((u) => [u.id, u]));
     if (!this.jump) for (const [id, u] of this.seen) if (!now.has(id)) {
       const line = lineOf(u.transport);
@@ -85,10 +95,16 @@ export class ChoreoB {
       s.workers.forEach((m, k) => {
         const list = line ? (LINE_OPS[op] ?? [{ a: 0, h: 0.6, side: 0, reach: "over_frame" } as Anchor]) : [{ a: 0, h: 1.1, side: 1, reach: "waist" } as Anchor];
         const base = list[k % list.length], extra = Math.floor(k / list.length);
-        const side = (base.side || ((L.ordinal + line) % 2 ? 1 : -1)) as 1 | -1;
+        const side = (base.side || (FETCHED[op] ? fetchSide(line) : (L.ordinal + line) % 2 ? 1 : -1)) as 1 | -1;
         this.seats.set(m, { m, line: line as 0 | 1 | 2 | 3, side, k, station: L.ordinal, st: L.id, anchor: extra ? { ...base, a: base.a - 0.7 * extra } : base, zone: L.zone ? [L.zone.startM, L.zone.endM] : [0, 0] });
       });
     }
+  }
+
+  private sortSeats(): void {
+    this.rows = Array.from({ length: 8 }, () => []);
+    for (const s of this.seats.values()) if (s.line) this.rows[s.line * 2 + (s.side === 1 ? 0 : 1)].push(s);
+    for (const r of this.rows) r.sort((a, b) => a.station - b.station || a.anchor.a - b.anchor.a || a.k - b.k);
   }
 
   // ------------------------------------------------------------------ cars
@@ -182,6 +198,7 @@ export class ChoreoB {
       c.rolled = this.jump ? 0 : Math.hypot(c.x - x0, c.z - z0);
     }
     for (const id of [...this.body.keys()]) if (!this.seen.has(id)) this.body.delete(id);
+    for (const id of [...this.given.keys()]) if (!this.seen.has(id)) this.given.delete(id);
   }
   /** Frames are carried by the three men of operation 3 of that line, between two chassis. */
   private carryTeam(line: number): Seat[] {
@@ -279,7 +296,7 @@ export class ChoreoB {
     }
     // between two cars he goes back to where the next one meets him
     let best: Car | null = null, bd = Infinity;
-    for (const q of this.body.values()) if (q.mode === "line" && q.line === s.line) {
+    for (const q of this.onLine[s.line]) {
       const d = s.zone[0] - (B.southZ - q.z);
       if (d >= -0.05 && d < bd) [best, bd] = [q, d];
     }
@@ -291,13 +308,14 @@ export class ChoreoB {
   private goals(t: number): Map<string, Goal> {
     const out = new Map<string, Goal>();
     const v = this.view!, W = new Map(v.workers.map((w) => [w.id, w]));
+    for (const l of this.onLine) l.length = 0;
+    for (const q of this.body.values()) if (q.mode === "line") this.onLine[q.line].push(q);
     // main lines: places along each side in station order, no two men closer than their shoulders
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
-      const row = [...this.seats.values()].filter((s) => s.line === line && s.side === side).map((s) => { const q = this.seatS(s, t, W.get(s.m)); return { s, w: W.get(s.m), at: q.s, on: q.on, next: q.next }; });
-      row.sort((a, b) => a.s.station - b.s.station || a.s.anchor.a - b.s.anchor.a || a.s.k - b.s.k);
+      const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); return { s, w: W.get(s.m), at: q.s, on: q.on, next: q.next }; });
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
-      const blocked = COLUMN_X.some((c) => Math.abs(c - x) < COLUMN_HALF + 0.26) ? COLUMN_Z.map((c) => B.southZ - c) : [];
+      const blocked = COLUMN_X.some((c) => Math.abs(c - x) < COLUMN_HALF + 0.26) ? COLUMN_S : [], pitch = COLUMN_S[1] - COLUMN_S[0];
       const G = 0.62;
       for (let it = 0; it < 6; it++) {
         for (let i = 1; i < pos.length; i++) {
@@ -307,8 +325,8 @@ export class ChoreoB {
             pos[i - 1] -= d; pos[i] += d;
           }
         }
-        for (let i = 0; i < pos.length; i++) for (const c of blocked) {
-          const d = pos[i] - c, need = COLUMN_HALF + 0.27;
+        if (blocked.length) for (let i = 0; i < pos.length; i++) {
+          const c = blocked[Math.max(0, Math.min(blocked.length - 1, Math.round((pos[i] - blocked[0]) / pitch)))], d = pos[i] - c, need = COLUMN_HALF + 0.27;
           if (Math.abs(d) < need) pos[i] = c + (d < 0 ? -need : need);
         }
       }
@@ -326,6 +344,7 @@ export class ChoreoB {
           key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x, z, heading, action: work ? "work" : st === "resting" ? "rest" : "wait",
           reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
         });
+        if (side === fetchSide(line)) this.fetchPart(r.s, out.get(r.s.m)!, r.on, prog, t, line);
       });
     }
     // operation 3 fetches the next frame from the stack when its chassis is done
@@ -369,6 +388,33 @@ export class ChoreoB {
       }
     }
     return out;
+  }
+  /**
+   * Tank, dash and radiator come from a stock beside the line, two of them on the platform over it. The first man of
+   * the operation takes one down, holds it until his car is there and puts it on (that he does it: estimate).
+   */
+  private fetchPart(s: Seat, g: Goal, on: Car | null, prog: number, t: number, line: 1 | 2 | 3): void {
+    const F = FETCHED[opNumber(s.st)];
+    if (!F) return;
+    let q = this.hands.get(s.m);
+    if (!q) this.hands.set(s.m, (q = { have: !on || prog < F.on, at: -1 }));
+    const got = on ? this.given.get(on.id)?.has(F.part) ?? false : false;
+    if (q.have && on && g.action === "work" && prog >= F.on && !got) {
+      q.have = false; q.at = -1;
+      (this.given.get(on.id) ?? this.given.set(on.id, new Set()).get(on.id)!).add(F.part);
+    }
+    if (q.have) { g.carrying = F.part; g.going = "carry"; g.reach = "waist"; return; }
+    if (on && (this.given.get(on.id)?.has(F.part) ?? false) && prog < F.next) return; // his hands are still on it
+    // the platform runs over all three lines (dash, tank); radiators come down a slide between lines 1 and 2, line 3 takes them from the platform
+    const zone = ZONES[opNumber(s.st)].mid, table = F.part === "radiator" && line !== 3, a = this.agents.get(s.m)!;
+    const x = g.x - s.side * (table ? 0.2 : 0), z = B.southZ - (F.part === "radiator" ? zone - (table ? -0.5 : SLIDE_FOOT) : zone);
+    Object.assign(g, { key: `fetch:${s.m}`, x, z, heading: -s.side * Math.PI / 2, action: "work", reach: table ? "waist" : "overhead", target: [x - s.side * 0.42, table ? 1.12 : 2.15, z], carrying: null, going: "walk" });
+    if (Math.hypot(a.x - x, a.z - z) < 0.12) {
+      if (q.at < 0) q.at = t;
+      const up = (t - q.at - 1300) / CARRY.up; // it comes down in his hands while he still stands there
+      if (up > 0) { g.carrying = F.part; g.reach = "waist"; g.target = [x - s.side * 0.42, (table ? 1.12 : 2.15) + ((table ? 1.12 : 1.15) - (table ? 1.12 : 2.15)) * Math.min(1, up), z]; }
+      if (up >= 1) { q.have = true; q.at = -1; }
+    } else q.at = -1;
   }
   private aisleX(line: 1 | 2 | 3): number {
     return line === 3 ? B.lineX[2] - 1.75 : (B.lineX[0] + B.lineX[1]) / 2;
@@ -437,14 +483,14 @@ export class ChoreoB {
   private build(t: number): void {
     const cars: CarPose[] = [], boxes: Box[] = [], works = this.works(t);
     for (const c of this.body.values()) {
-      cars.push({ id: c.id, x: c.x, y: c.y, z: c.z, heading: c.heading, stage: c.stage, rolled: c.mode === "line" ? c.rolled : 0, work: works.get(c.id) ?? null });
+      cars.push({ id: c.id, x: c.x, y: c.y, z: c.z, heading: c.heading, stage: c.stage, rolled: c.mode === "line" ? c.rolled : 0, work: works.get(c.id) ?? null, fitted: [...(this.given.get(c.id) ?? [])] });
       if (c.mode === "line") boxes.push({ x0: c.x - CAR.hub, x1: c.x + CAR.hub, z0: c.z - CAR.front, z1: c.z + CAR.rear });
     }
     for (const o of this.out) {
       cars.push({ id: o.id, x: o.x, y: o.y, z: o.z, heading: o.heading, stage: o.phase === "drive" || o.phase === "creep" ? "driven_off" : "started", rolled: o.rolled });
       if (o.x < HALL.maxX) boxes.push({ x0: o.x - CAR.hub, x1: o.x + CAR.hub, z0: o.z - CAR.front, z1: o.z + CAR.rear });
     }
-    for (const cx of COLUMN_X) for (const cz of COLUMN_Z) boxes.push({ x0: cx - COLUMN_HALF, x1: cx + COLUMN_HALF, z0: cz - COLUMN_HALF, z1: cz + COLUMN_HALF });
+    boxes.push(...COLUMN_BOXES);
     this.cars = cars;
     this.boxes = boxes;
     this.chains = this.view!.transports.filter((q) => q.kind === "paced_chain").map((q) => {

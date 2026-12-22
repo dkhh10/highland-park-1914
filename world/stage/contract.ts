@@ -45,9 +45,10 @@ export interface CarPose {
   /** Metres rolled since the previous frame (wheel and chain phase); 0 when standing. */
   rolled: number;
   /**
-   * Component ids on the car beyond `stage` (1913 op04: motor, dash, tank, ...). An id appears in
-   * the same frame in which its kit leaves the piles. The simulation does not time the parts inside
-   * one operation, so their order and moment are an estimate of the choreography.
+   * Component ids on the car beyond `stage` (1913 op04: motor, dash, tank, ...). The kit leaves the
+   * piles when a man lifts it (ManPose.carrying) and its id appears here once it sits on the car; in
+   * between it is in his hands. The simulation does not time the parts inside one operation, so
+   * their order and moment are an estimate of the choreography.
    */
   fitted?: readonly string[];
   /** Operation running on the car now and its 0..1; null or absent when nobody works on it. */

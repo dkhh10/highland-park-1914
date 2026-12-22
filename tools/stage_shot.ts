@@ -9,6 +9,7 @@
 //   ... --set ao=0,ssr=0,shafts=0,bloom=0,lens=0,scale=0.5               parts of the pipeline, for comparing
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
+//   ... --trace 600                                                     paths of light over 600 s of the plant's time; with --seconds and --speed 60 it is drawn during the video
 //
 // t is seconds after the opening state (one shift warmed up, D021). Stills settle the temporal
 // passes over --settle frames (24) with time standing still; --live keeps men moving while they
@@ -33,7 +34,7 @@ type Api = {
   look(x: number, y: number, z: number, yaw: number, pitch: number, fov?: number): void;
   move(x: number, y: number, z: number, yaw: number, pitch: number): void;
   step(dt: number, speed?: number): Promise<void>; wait(): Promise<void>;
-  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>;
+  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>;
 };
 declare const window: { __stage?: Api; __stageError?: string };
 
@@ -54,7 +55,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: !has("heade
 let failed = false;
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  page.on("console", (m) => { if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
+  page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
   page.on("pageerror", (e) => console.log("[page error]", e.message));
   const u = new URLSearchParams({ capture: "1", year: years[0] });
   for (const k of ["off", "standin", "tier", "renderer", "post", "set"]) if (arg(k, "")) u.set(k, arg(k, ""));
@@ -64,6 +65,7 @@ try {
   if (err) throw new Error(err);
   for (const y of years) {
     await page.evaluate(async ([y, t]) => { await window.__stage!.load(y as string); await window.__stage!.seek(t as number); }, [y, t]);
+    if (arg("trace", "")) await page.evaluate((n) => window.__stage!.trace(true, n), Number(arg("trace", "0")));
     for (const c of cams) {
       const v: View = parseView(c), P = viewToWorld(v);
       await page.evaluate(async ({ P, fov, n, dt }) => {
