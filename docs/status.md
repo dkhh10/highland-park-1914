@@ -2328,3 +2328,7 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - **Men prototype passed its gate** (D251, `docs/showpiece/critics/men_prototype.md`). Not merged yet; not seen in the hall.
 - **Running:** hall round 2, cars round 2 (cost, hoist, starter), sound round 2, men (three in the hall, then faults, then crowd). Core waits for a slot.
 - **Owed:** source entry for the Gilbreth chronocyclegraphs (none in `docs/sources.md`); a critic who has not seen the trace before; phone; the built page; scorer, full vitest and type check on `showpiece`.
+
+- **Hall round 2 merged (ff3b40a4).** Opus, high; 331k tokens, 2 h 50 min. Building at its true age, clutter, simulated coats, street and yard, final bake; 23.2 MB of 25. GPU: 3.1 to 3.8 ms plus 0.2 ms in the fastest tenth of frames, start aisle about 4 ms expected but not measured. Lead's reading of the stills: the 1914 aisle is the strongest view so far; the ceiling reads as timber planks and the yard as a simple game scene, both to be redone. No critic has judged the hall.
+- **Running:** core round 3 (frame-rate governor, medium-tier shadows, the change of year, first thirty seconds and guided walk, built page), men in the hall, cars round 2, sound round 2; historian on workforce, clothing and chronocyclegraphs.
+- **Queued:** hall round 3 (ceiling, yard, black specks on the far track, brick colour). Disk 17 GB free, falling.
