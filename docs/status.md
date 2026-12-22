@@ -2270,3 +2270,19 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - **Next:** review and blind-test crowd-r39, then merge; light-season54 render phase and blind round; progress snapshot and `npm run report:progress`; round 20 when the stack settles (with the D223 r5 caveat).
 - **Agent run log addition:** light-rebake53, lighting-materials, Opus, about 250k tokens, 7.1 h wall (bake 5.9 h).
 - **For Dennis (none blocking):** R108 fixed-point re-pick; scorer proposals; main is ahead of origin (push when he says).
+
+## State on 2026-12-22, early morning (D238 to D243; glazing re-bake running)
+
+- **Merged since D237 (all with typecheck, vitest, scorer, tour:hash and bake-input checks on main):**
+  - hist-c3c4 (docs): reflectances and glazing, S396–S406. D238 and its addendum: Hy-Rib cement-plaster deck 0.20; roof glazing in service 0.48 at normal incidence (0.437 hemispherical); the shipped roof-glass texture measured 0.230 because the wire shadow was counted twice.
+  - light-season54 (D240, merged under D231): season factor per plate date. Daylight plates byte-identical; flash plates +0.41 to +0.80 grey levels. **Its base assumption is wrong** (D243: Bennett's base light is clear weather, weather is a separate multiplier); the rule is to be redone.
+  - crowd-cull39 (D241): per-instance culling. Plates pixel-identical; −0.29 to −0.49 ms; R110 triangles −21 %.
+  - crowd-r39b (D242): cloth normals, knit tops, matched waistcoat facings, tucked braces, relaxed hands. Blind round +0.06 (4–0–4), inside ±0.2: no rubric progress claimed. The hair rule (HAIR_R39) is off; it lost the r39 round (D239, crowd-r39 not merged).
+  - hist-backlog56 (docs, S407–S413) and mach-shaftrpm (D243 with two addenda): line shafts 175 rpm as an estimate, speeds follow drawn pulley diameters; the "about 70 rpm" is the magneto worm shaft. Shafts are still static on screen.
+- **Latest checks on main:** vitest 1297 passed / 3 skipped; checks 1/3/7 at 82.4 / 99.7 / 100; leakage 0 hits; tour:hash unchanged; bake inputs 90 of 90; check:ui 13/13; check:photo fails only on the stale R108 reference. D171 on main 12.87–12.91 ms (valid run, control read on means, D239 r4).
+- **Blind rounds so far all inside ±0.2.** Check 4 has not moved on the rubric; the glazing re-bake is the first change this stretch that alters transmitted light by a large factor (roof glass mean 0.230 → 0.437).
+- **Running:** light-glazing55 (holds `build/d171/LOCK`): bake started 21 Dec ~22:09, still on part `bg` at 02:45. The machine load average is about 200 from other sessions' Blender jobs (not this project's; not stopped), so the bake is slow and D171 must wait for a quiet machine.
+- **Coded, waiting for the LOCK (nothing built or seen on screen):** crowd-r40 (hairline, waistband, collar, skin AO; head 42b4b7fd) and mach-shaftspin (rotating shafts and pulleys, `?shaftspin=0`; head 311b2a8b).
+- **Next, in order:** review and merge the glazing re-bake (D137 pairs, blind round expected, D244); redo the daylight exposure rule per D243 (runtime only); crowd-r40 GPU phase, blind round, merge; mach-shaftspin GPU phase, review, merge; progress snapshot and `npm run report:progress`; QA round 20 when the stack settles, stating the D223 r5 caveat.
+- **Agent run log addition:** light-season54, lighting-materials, Opus; crowd-cull39, crowd-r39, crowd-r39b, crowd-builder, Opus; hist-c3c4, hist-backlog56, historian, Opus; mach-shaftrpm, machinery-builder, Opus (token counts not captured for this stretch).
+- **For Dennis (none blocking):** R108 fixed-point re-pick; scorer proposals; main is ahead of origin (push when he says); other sessions' heavy jobs slow this project's bake.
