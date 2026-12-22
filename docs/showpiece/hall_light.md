@@ -46,7 +46,10 @@ set `material.userData.noHallLight = true` before their first render.
 - If the core uses another intensity, the hall multiplies all its light by `ctx.sun.intensity / 7.0`, so the balance of sun
   and room never changes. Change exposure, not the ratio.
 - The panes themselves do **not** cast shadows; sash bars, piers, walls and slab do. The 0.70 is in the intensity.
-- Exterior geometry is unlit (its light is baked into its colours), so it needs no shadow map.
+- Exterior geometry is unlit by the sun of the scene: its materials compute sky and sun themselves, with shadow and occlusion on the street from
+  `street.webp` (`street_shade.py`), so it needs no shadow map.
+- The reflected room light on the floor is grey, not coloured: the core's floor reflections take the hall's share away again as
+  one grey number, and a coloured share would leave its hue behind (`hallGreyShine` in `ambient.ts`).
 
 ## 4. Probe grid, for code that wants to sample it directly
 
@@ -71,7 +74,7 @@ floor, soffit, walls, columns and shafts: `E = 2 * colour * pow(grey, gamma) * r
 |---|---|---|
 | glass, sky light | 0.72 x 0.91 (hemispherical) | `reflectance_and_glazing.md` section 6 (S390, S404), S404 |
 | glass, share scattered by dirt | 0.05 | estimate |
-| limewashed soffit, walls, columns, in use for three years | 0.51 | estimate: whitewash 0.665 (S388) x 0.77 (S392: factory paint keeps 0.65 to 0.86); "light-painted" columns (R016, R017), no Ford value |
+| limewashed soffit, walls, columns, in use for three years | 0.51 | estimate: whitewash 0.665 (S388) x 0.77 (S392: factory paint keeps 0.65 to 0.86); "light-painted" columns (R016, R017), no Ford value; the soffit is baked at x 0.92 of that for soot (estimate) |
 | dark dado | 0.07 | S391 "dark walls 5 to 10 per cent" |
 | concrete floor, oiled | 0.13 mean | estimate: concrete 0.31 (S403) x 0.44 soiling (S329) |
 | street and yard | 0.20 | estimate |

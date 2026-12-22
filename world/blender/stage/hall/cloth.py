@@ -88,10 +88,10 @@ def run(name, data, frames, lods, wall=True, floor=False, bend=1.2, thick=.0022,
     if wall: solid((.2, 3, 3), (-.102 - .09, 0, 0)); 
     if floor: solid((3, 3, .2), (0, 0, -.1))
     md = o.modifiers.new("cloth", "CLOTH"); s, c = md.settings, md.collision_settings
-    s.quality = 9; s.mass = mass / 60; s.tension_stiffness = s.compression_stiffness = stiff; s.shear_stiffness = 6; s.bending_stiffness = bend; s.tension_damping = s.compression_damping = 8; s.shear_damping = 6; s.bending_damping = 1; s.air_damping = 5
+    s.quality = 6; s.mass = mass / 60; s.tension_stiffness = s.compression_stiffness = stiff; s.shear_stiffness = 6; s.bending_stiffness = bend; s.tension_damping = s.compression_damping = 8; s.shear_damping = 6; s.bending_damping = 1; s.air_damping = 7
     if E: s.use_sewing_springs = True; s.sewing_force_max = 6
     if pin: s.vertex_group_mass = "pin"; s.pin_stiffness = 30
-    c.use_self_collision = True; c.self_distance_min = .004; c.distance_min = .003; c.collision_quality = 4; c.self_friction = 12
+    c.use_self_collision = True; c.self_distance_min = .004; c.distance_min = .003; c.collision_quality = 3; c.self_friction = 12
     md.point_cache.frame_start = 1; md.point_cache.frame_end = frames; sc.frame_end = frames
     for f in range(1, frames + 1): sc.frame_set(f)
     dg = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bm = bmesh.new(); bm.from_mesh(m2)
@@ -118,13 +118,14 @@ def run(name, data, frames, lods, wall=True, floor=False, bend=1.2, thick=.0022,
         co = co + ([.088, 0, 0] if wall else [-(co[:, 0].min() + co[:, 0].max()) / 2, -(co[:, 1].min() + co[:, 1].max()) / 2, -co[:, 2].min()])
         A = np.c_[co[vi[lp]], vn[vi[lp]], u[lp], cav[vi[lp]], np.zeros(len(lp))].round(4); uq, inv = np.unique(A, axis=0, return_inverse=True)
         out[f"{name}_v{q}"] = uq.astype("f4"); out[f"{name}_f{q}"] = inv.reshape(-1, 3).astype("i4"); print("  lod", q, T, "tris, cavity", cav.min().round(2), cav.mean().round(2), flush=True); ev.to_mesh_clear()
+    np.savez_compressed(FILE, **out)  # after every piece: the run can be stopped and taken up again by name
 
 
 G = (7000, 1300, 260)
-run("jacket0", jacket(.72, .50, seed=1), 230, G)
-run("jacket1", jacket(.76, .54, twist=.018, seed=2), 230, G, bend=2.4)
+run("jacket0", jacket(.72, .50, seed=1), 170, G)
+run("jacket1", jacket(.76, .54, twist=.018, seed=2), 170, G, bend=2.4)
 run("longcoat", jacket(1.02, .56, sleeve=.62, twist=-.01, seed=3), 120, G, bend=3.0, mass=.45, thick=.003)
 run("waistcoat", jacket(.58, .47, sleeve=0, seed=4), 90, (4500, 900, 200))
 run("apron", apron(), 90, (3600, 800, 160), bend=.5, thick=.0012, mass=.2)
-for i, (w, h) in enumerate(((.46, .40), (.38, .52), (.60, .34))): run(f"rag{i}", rag(w, h, i + 5), 150, (2600, 420), wall=False, floor=True, bend=.12, thick=.0012, mass=.18, stiff=12)
-np.savez_compressed(FILE, **out); print("DONE")
+for i, (w, h) in enumerate(((.46, .40), (.38, .52), (.60, .34))): run(f"rag{i}", rag(w, h, i + 5), 120, (2600, 420), wall=False, floor=True, bend=.12, thick=.0012, mass=.18, stiff=12)
+print("DONE")

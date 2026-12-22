@@ -28,6 +28,9 @@ for (const k of ['shelf0', 'shelf1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.
 for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [2, 1], [2, 0.3]], dist: [4, 10, 24, 60] };
 for (const k of ['sill_junk0', 'sill_junk1', 'sill_junk2', 'sill_junk3']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [6, 16, 45] };
 for (const k of ['foot0', 'foot1', 'foot2', 'foot3', 'foot4']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.35]], dist: [6, 16, 45] };
+// small things on the floor: the full piece only where the visitor stands on it
+for (let i = 0; i < 6; i++) STEPS[`litter${i}`] = { from: [[0, 1], [0, 0.3]], dist: [3.4, 9] };
+for (const k of ['spill0', 'spill1', 'sweep0', 'sweep1', 'waste0', 'waste1']) STEPS[k] = { from: [[0, 1], [0, 0.28], [1, 1]], dist: [3.4, 9, 24] };
 STEPS.lamp = STEPS.lamp_high = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [9, 24, 70] };
 const outLods: Record<string, number[]> = {};
 for (const [name, p] of Object.entries(kit)) {

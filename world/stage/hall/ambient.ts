@@ -99,7 +99,10 @@ export class HallAmbientNode extends (THREE as any).AnalyticLightNode {
     const E = ud.hallIrradiance ?? hall.irradiance(positionWorld.add(normalWorld.mul(0.12)), normalWorld);
     builder.context.irradiance.addAssign(E);
     const refl = pow(roughness, 4).mix(positionViewDirection.negate().reflect(normalView), normalView).normalize().transformDirection(cameraWorldMatrix);
-    builder.context.radiance.addAssign(hall.radiance(positionWorld, refl, roughness));
+    const L = hall.radiance(positionWorld, refl, roughness);
+    // The core's floor reflections take this share away again as one grey number (pipeline.ts, amb.a). A blue sky in
+    // it would leave its blue behind and eat the red of the oiled floor, so the floor's sheen is grey as well.
+    builder.context.radiance.addAssign(ud.hallGreyShine ? vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))) : L);
   }
 }
 let registered = false;

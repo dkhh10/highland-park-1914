@@ -108,11 +108,11 @@ def services(S, year):
 
 def outside(S, year):
     """John R Street and the yard (kit_exterior.py). X, Y of docks and tracks S106 p.20; the street track S106 p.672, 1914 only."""
-    for k, (X, Y, n) in enumerate(((902, 299, 5), (934, 372, 3), (896, 496, 4), (921, 571, 5), (906, 682, 3))):
+    for k, (X, Y, n) in enumerate(((902, 299, 5), (934, 372, 3), (896, 496, 4), (921, 571, 5), (906, 682, 3), (946, 612, 3), (1160, 571, 4), (1130, 496, 5))):
         for i in range(n): S.put(f"boxcar{int(h01(k, i, 5) < .45)}", X + 18 + i * 40.6, Y, .13 / FT - .35, rz=180 * int(h01(k, i, 6) < .5), seed=h01(k, i, 7))
     for Y in (285, 299, 372, 392, 472, 496, 571, 585, 612, 682):
-        for i in range(12): S.put("yard_track", 890 + 20 * i, Y, -.35)
-    for X0, Y0, n in ((915, 509, 12), (915, 310, 12)):
+        for i in range(18): S.put("yard_track", 890 + 20 * i, Y, -.35)
+    for X0, Y0, n in ((915, 509, 26), (915, 310, 14)):
         for i in range(n): S.put("dock_bay", X0 + 19 * i, Y0, -.35)
         for i in range(9): S.put(f"freight{i % 2}", X0 + 8 + 14 * i, Y0 + 9 + 26 * h01(i, Y0), 1.1 / FT - .35, rz=90 * int(h01(i, 8) * 4))
     for y in range(89, 780, 118): S.put("pole", 882.0, y, -.3)

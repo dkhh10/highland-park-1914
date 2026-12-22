@@ -77,7 +77,7 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   const pv = A(6, p.yx), pn = Nn(6, p.yx), wear = texture(noise, vec2(P.x.div(3.3), P.z.div(61))).g;
   let c = pv.rgb.mul(mix(0.78, 1.25, w1.r)).mul(1.12).toVar(); let nx = pn.xy.mul(2).sub(1).mul(0.9).toVar(), rough = pn.b.toVar();
   const rut = smoothstep(0.5, 0.68, wear).toVar();
-  c = mix(c, vec3(0.155, 0.128, 0.098), smoothstep(0.42, 0.72, w2.r.mul(0.6).add(w1.g.mul(0.5))).mul(rut.mul(-0.7).add(1)).mul(0.62)); c = c.mul(rut.mul(-0.24).add(1));
+  c = mix(c, vec3(0.155, 0.128, 0.098), smoothstep(0.42, 0.72, w2.r.mul(0.6).add(w1.g.mul(0.5))).mul(rut.mul(-0.7).add(1)).mul(0.30)); c = c.mul(rut.mul(-0.24).add(1));
   // sidewalk of 5-ft flags, tooled joints; oil and tyre marks in front of the door
   const sA = A(5, p, 0.9), sN = Nn(5, p, 0.9), fl = (v: any) => abs(fract(v.div(1.524)).sub(0.5)).oneMinus().sub(0.5).mul(1.524), jt = smoothstep(max(fw, 0.006), 0, min(fl(p.x.sub(249.9)), fl(p.y)).sub(0.004)).mul(clamp(float(0.01).div(fw), 0, 1));
   const cell = floor(p.sub(vec2(249.9, 0)).div(1.524).add(0.5)), door = exp(P.z.add(612.5 * FT).div(2.3).pow(2).negate());
@@ -85,15 +85,15 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   sw = sw.mul(door.mul(smoothstep(0.3, 0.7, w2.r)).mul(-0.42).add(1)); c = mix(c, sw, walk); nx = mix(nx, sN.xy.mul(2).sub(1).mul(0.7), walk);
   c = mix(c, vec3(0.27, 0.255, 0.23).mul(mix(0.7, 1.15, w2.g)), kerb);
   // yard: cinders and trodden earth
-  const e1 = A(4, p, 1.7), en = Nn(3, p.yx, 0.6); c = mix(c, e1.rgb.mul(mix(vec3(0.42, 0.40, 0.38), vec3(0.95, 0.86, 0.74), smoothstep(0.4, 0.62, w1.r))).mul(mix(0.8, 1.15, w2.b)), yard); nx = mix(nx, en.xy.mul(2).sub(1).mul(1.3), yard);
+  const e1 = A(4, p, 1.7), en = Nn(3, p.yx, 0.6); c = mix(c, e1.rgb.mul(mix(vec3(0.42, 0.40, 0.38), vec3(0.72, 0.66, 0.58), smoothstep(0.4, 0.66, w1.r))).mul(mix(0.8, 1.15, w2.b)), yard); nx = mix(nx, en.xy.mul(2).sub(1).mul(1.3), yard);
   // drips, droppings, straw; dirt washed into the gutters; a few damp hollows
   const st = texture(stain, p.div(4.6)), gut = max(smoothstep(3.0, 0.2, abs(X.sub(879.2))), smoothstep(1.6, 0.1, abs(X.sub(830.4))).mul(0.6)).mul(road);
   c = c.mul(st.r.mul(0.5).mul(max(door, road.mul(0.8))).oneMinus()); c = mix(c, vec3(0.20, 0.155, 0.085), smoothstep(0.80, 0.90, texture(noise, p.div(0.61)).b.mul(0.5).add(w1.b.mul(0.5))).mul(road).mul(0.55)); c = mix(c, vec3(0.085, 0.07, 0.052), gut.mul(w2.r.mul(0.6).add(0.35)));
-  const damp = smoothstep(0.60, 0.72, w1.g.mul(0.65).add(w2.r.mul(0.35)).add(gut.mul(0.16))).mul(walk.oneMinus()).toVar(); c = c.mul(damp.mul(-0.42).add(1)); rough = mix(mix(rough, float(0.85), walk), float(0.32), damp);
+  const damp = smoothstep(0.62, 0.80, w1.g.mul(0.6).add(w2.r.mul(0.3)).add(gut.mul(0.30)).sub(0.04)).mul(walk.oneMinus()).toVar(); c = c.mul(damp.mul(-0.42).add(1)); rough = mix(mix(rough, float(0.85), walk), float(0.32), damp);
   const N = normalWorldGeometry.add(vec3(nx.x, 0, nx.y.negate()).mul(0.8)).normalize();
   const uvs = vec2(P.x.sub(rect.x0).div(rect.w), P.z.negate().sub(rect.y0).div(rect.h)), sh = texture(shade, clamp(uvs, 0.002, 0.998)), inside = step(uvs.x, 1).mul(step(0, uvs.y)).mul(step(uvs.y, 1));
   const sun = mix(float(0.75), mix(sh.r, sh.g, year), inside), ao = mix(float(1), sh.b, inside);
-  const V = cameraPosition.sub(P).normalize(), R = V.negate().reflect(N), F = float(1).sub(max(dot(N, V), 0)).pow(5).mul(0.9).add(0.04), gl = damp.mul(0.75).add(0.08);
+  const V = cameraPosition.sub(P).normalize(), R = V.negate().reflect(N), F = float(1).sub(max(dot(N, V), 0)).pow(5).mul(0.9).add(0.04), gl = damp.mul(0.40).add(0.05);
   const spec = skyRadiance(vec3(R.x, R.y.abs().add(0.03), R.z)).mul(F).mul(gl).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, V.add(uSunDir).normalize()), 0).pow(mix(float(18), float(160), damp))).mul(sun).mul(mix(float(0.03), float(0.5), damp)).mul(F.add(0.05)));
   void [wob, rough, step];
   m.colorNode = daylit(c, N, ao.mul(pn.a.mul(0.5).add(0.5)), sun, spec);
@@ -117,12 +117,14 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
     // window grids of the distant buildings: dark sash in light piers
     const along = P.z.add(P.x), cell = along.div(1.6).fract().sub(0.5).abs(), lvl = P.y.div(4.0).fract();
     const pane = smoothstep(0.42, 0.38, cell).mul(smoothstep(0.2, 0.24, lvl)).mul(smoothstep(0.92, 0.88, lvl)).mul(N.y.oneMinus()).mul(a.w);
-    const alb = mix(a.xyz, vec3(0.05, 0.055, 0.06), pane.mul(0.85)).mul(mix(0.72, 1.24, g));
+    const bars = max(smoothstep(0.045, 0.02, along.div(0.40).fract().sub(0.5).abs().sub(0.46).abs()), smoothstep(0.05, 0.02, lvl.mul(7).fract().sub(0.5).abs().sub(0.45).abs())), one = hash(along.div(0.40).floor().mul(17).add(P.y.div(4 / 7).floor().mul(5)).add(5000));
+    const br = texture(layers.albedo, vec2(along, P.y).div(layers.layers[2].size)).depth(int(2)).rgb, course = mix(float(1), dot(br, vec3(0.3, 0.5, 0.2)).div(0.17), a.w.mul(N.y.abs().oneMinus()).mul(0.7));
+    const alb = mix(a.xyz.mul(course), mix(vec3(0.045, 0.05, 0.055), vec3(0.10, 0.105, 0.105), one.pow(4)).mul(bars.mul(0.5).add(1)), pane.mul(0.92)).mul(mix(0.72, 1.24, g));
     mat.colorNode = daylit(alb, N, mix(float(0.55), float(1), smoothstep(0, 1.6, P.y.add(N.y.mul(2)))), 1);
   }
   const both = new Boxes(), year = uniform(0);
   // the street falls from the wall to the far gutter; the cars leave on the level strip next to the wall
-  const prof: [number, number][] = [[819, -0.004], [829.3, -0.02], [829.9, -0.02], [838, -0.02], [862, -0.05], [879.4, -0.17], [880, -0.17], [880.05, -0.02], [886, -0.03], [889, -0.11], [1500, -0.11]];
+  const prof: [number, number][] = [[817.9, -0.012], [819.3, -0.012], [829.3, -0.02], [829.9, -0.02], [838, -0.02], [862, -0.05], [879.4, -0.17], [880, -0.17], [880.05, -0.02], [886, -0.03], [889, -0.11], [1500, -0.11]];
   const gp: number[] = [], gi: number[] = [], Y0 = -250, Y1 = 1050;
   prof.forEach(([X, y], i) => { gp.push(X * FT, y, -Y0 * FT, X * FT, y, -Y1 * FT); if (i) { const k = i * 2; gi.push(k - 2, k, k + 1, k - 2, k + 1, k - 1); } });
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3)); gg.setIndex(gi); gg.computeVertexNormals();
@@ -130,10 +132,24 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   both.add([883, 1300], [6, 65], [0, 78], [0.30, 0.28, 0.25], 1).add([883, 1300], [65, 105], [0, 52], [0.22, 0.2, 0.18], 0.6).add([883, 925], [105, 200], [0, 78], [0.30, 0.28, 0.25], 1).add([925, 1300], [105, 165], [0, 78], [0.29, 0.27, 0.24], 1);
   both.add([905, 1082], [418, 450], [0, 17], [0.15, 0.095, 0.078], 0.7).add([900, 1262], [708, 752], [0, 24], [0.155, 0.1, 0.082], 0.8).add([900, 1262], [787, 858], [0, 26], [0.16, 0.105, 0.085], 0.8);
   both.add([1130, 1510], [409, 458], [0, 3.6], [0.17, 0.145, 0.115]).add([1134, 1510], [415, 452], [15.4, 16.2], [0.10, 0.095, 0.09]);
+  // the foundry group (S106 p.20), then what closes the view: frame houses, stacks and poles beyond the plant (backdrop, estimate)
+  both.add([1262, 1321], [707, 780], [0, 24], [0.15, 0.1, 0.085], 0.8); for (let k = 0; k < 14; k++) both.add([1321 + k * 34, 1346 + k * 34], [702, 862], [0, 27 + (k % 2) * 5], [0.15, 0.10, 0.085], 0.7);
+  for (let Y = 150; Y < 1040; ) {
+    const w = 19 + rnd() * 12, h = 15 + rnd() * 9, x = 1950 + rnd() * 30, t = 0.10 + rnd() * 0.16, tone: RGB = [t * 1.05, t * (0.86 + rnd() * 0.16), t * (0.7 + rnd() * 0.25)], roof: RGB = [0.07, 0.065, 0.06];
+    both.add([x, x + 40], [Y, Y + w], [0, h], tone, 0.5); for (let k = 0; k < 5; k++) both.add([x - 1, x + 41], [Y - 1.4 + k * w * 0.1, Y + w + 1.4 - k * w * 0.1], [h + k * 2.1, h + (k + 1) * 2.1], roof);
+    both.add([x + 12, x + 14.5], [Y + w * 0.6, Y + w * 0.6 + 2.5], [h, h + 15], [0.13, 0.075, 0.06]); if (rnd() < 0.5) both.add([1938, 1939], [Y - 6, Y - 5], [0, 34], [0.08, 0.07, 0.06]); Y += w + 5 + rnd() * 26;
+  }
+  for (const [X, Y, r, h] of [[1500, 790, 5, 95], [1640, 742, 6, 120], [1720, 560, 4, 70]]) for (let k = 0; k < 4; k++) both.add([X - r + k * 0.5, X + r - k * 0.5], [Y - r + k * 0.5, Y + r - k * 0.5], [(h * k) / 4, (h * (k + 1)) / 4], [0.15, 0.09, 0.07]);
   // wires between the poles, 118 ft apart
-  for (const z of [31.9, 29.3]) for (const x of [-3.6, -1.8, 1.8, 3.6]) for (let Y = 89; Y < 700; Y += 118) for (let k = 0; k < 6; k++) { const s = (t: number) => z - 2.2 * 4 * t * (1 - t), a = k / 6, h = (s(a) + s(a + 1 / 6)) / 2; both.add([882 + x - 0.04, 882 + x + 0.04], [Y + a * 118, Y + (a + 1 / 6) * 118], [h - 0.04, h + 0.04], [0.02, 0.02, 0.02]); }
+  const wp: number[] = [];
+  for (const z of [31.9, 29.3]) for (const x of [-3.6, -1.8, 1.8, 3.6]) for (let Y = 89; Y < 700; Y += 118) for (let k = 0; k < 12; k++) for (const t of [k / 12, (k + 1) / 12]) wp.push((882 + x) * FT, (z - 8.8 * t * (1 - t)) * FT, -(Y + t * 118) * FT);
+  const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3));
+  const wm = new THREE.LineBasicNodeMaterial({ name: "hall_wires", transparent: true, depthWrite: false }), wd = positionWorld.sub(cameraPosition).length();
+  // one pixel wide at any distance: the wire's share of that pixel goes into its opacity
+  wm.colorNode = vec3(0.05, 0.05, 0.055).mul(uLight); wm.opacityNode = clamp(float(16).div(wd), 0.10, 0.85);
+  const wires = new THREE.LineSegments(wg, wm); wires.name = "street_wires"; wires.renderOrder = 5; wires.frustumCulled = false;
   void rnd;
   const o = both.mesh(mat, "street"); o.frustumCulled = false;
-  group.add(dome, ground, o);
-  return { group, draws: 3, tris: 2300 + (gi.length + both.i.length) / 3, setYear(y) { year.value = y === "1914" ? 1 : 0; } };
+  group.add(dome, ground, o, wires);
+  return { group, draws: 4, tris: 2300 + (gi.length + both.i.length) / 3, setYear(y) { year.value = y === "1914" ? 1 : 0; } };
 }

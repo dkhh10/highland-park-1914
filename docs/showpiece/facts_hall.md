@@ -51,7 +51,7 @@ places of `world/stage/core/plan.ts`.
 | Scrap bin with rod ends; pails on hooks | dossier section 4 (R017, R018); position: estimate |
 | Jackets, long coats, waistcoats, aprons, caps, derbies, soft hats on rails and column nails | estimate; cut and cloth of ordinary working clothes, hung by cloth simulation (`cloth.py`) |
 | At the feet of the columns, at most 0.3 m deep: nail kegs, boxes, tins, oil cans, planks, waste; under the window sills: boxes, kegs, tins, rags | estimate |
-| On the floor: nuts, washers, bolts, split pins, chips, wire, rags, cotton waste, spilled tins, sweepings, chalk tallies | estimate. The line-side racks, benches, stocks and tools belong to the cars module |
+| On the floor: nuts, washers, bolts, split pins, chips, wire, rags, cotton waste, spilled tins, sweepings, chalk tallies | estimate; under and beside the three lines of 1914 and between the horses of 1913 most. The line-side racks, benches, stocks and tools belong to the cars module |
 | Red fire buckets, brooms, spades, wooden buckets, barrels, ladders, stools, lantern, jugs, sawdust | estimate |
 
 ## 4. Outside
@@ -63,6 +63,7 @@ places of `world/stage/core/plan.ts`.
 | Angle-iron track on the street from door D 233.5 ft to the south, 1914 only | S001 pp.139-140, S106 p.672 (rails about 11 and 16 ft from the wall); section of the irons, cross timbers, 5-ft gauge: estimate |
 | Yard tracks ending at the street, docks 1 to 3 with roofs | S106 p.20; forms: estimate |
 | Two kinds of 36-ft wooden box car: vertical sheathing with truss rods; horizontal boards behind outside steel posts and braces. No lettering | estimate; both kinds were in use by 1913, no source shows which stood here |
+| Beyond the yard, more than 300 m away: frame houses, three stacks, poles, in haze; the foundry group at S106 p.20 | backdrop: estimate, no source shows this view |
 | Brick paving with wheel tracks, 5-ft sidewalk flags, kerbs, poles, wires, hydrants, freight | estimate |
 | Not shown: the tank conveyor along the kerb (S106 p.672), the body chute (S001 p.139) and the finished cars parked on John R Street (S001) | gap |
 

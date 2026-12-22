@@ -203,10 +203,12 @@ _CLOTH = {}
 GARMENTS = ["jacket0", "jacket1", "waistcoat", "jacket0", "longcoat", "jacket1", "apron"]
 
 
-def sim(m, name, at, q, r=I3, layer="wool", tint=(.5, .5, .5), grime=.25):
-    """A piece from cloth.py (cloth simulation), its seams and folds in the mesh."""
+def sim(m, name, at, q, r=I3, layer="wool", tint=(.5, .5, .5), grime=.25, press=None):
+    """A piece from cloth.py (cloth simulation), its seams and folds in the mesh; press = (height, spread): trodden flat."""
     if not _CLOTH: _CLOTH.update(np.load(os.path.join(ROOT, "build/hall/cloth.npz")))
     V, F = _CLOTH[f"{name}_v{q}"].astype(float), _CLOTH[f"{name}_f{q}"].astype(int); r = np.asarray(r, float)
+    if press:
+        h, b = press; V = V.copy(); top = V[:, 2].max(); k = h / top; V[:, :3] *= (b, b, k); N = V[:, 3:6] / (b, b, k); V[:, 3:6] = N / np.linalg.norm(N, axis=1, keepdims=True)
     m.style(layer=layer, tint=tint, metal=0., grime=grime); return m.add(V[:, :3] @ r.T + np.asarray(at, float), V[:, 3:6] @ r.T, V[:, 6:8], F, cav=V[:, 8], wear=V[:, 9])
 
 
@@ -313,7 +315,7 @@ def trestle(seed, q):
 
 
 def split_pin(m, x, y, rz): m.style(**BRIGHT); m.tube(np.array([[0, .001, 0], [.02, .0015, .001], [.036, .003, .001], [.040, 0, .001], [.036, -.003, .001], [.02, -.0015, .001], [0, -.001, 0]]) @ rz.T + [x, y, .0022], .0011, 4)
-def splinter(m, x, y, z, rz, rng): m.style(**{**WOOD, "tint": (1.6, 1.35, 1.0), "grime": .2}); m.box((rng.uniform(.012, .07), rng.uniform(.006, .02), .002), (x, y, z + .0018), rz @ rot("x", rng.normal(0, 5)), b=0)
+def splinter(m, x, y, z, rz, rng): m.style(**{**WOOD, "tint": (1.05, .88, .66), "grime": .4}); m.box((rng.uniform(.010, .05), rng.uniform(.004, .012), .002), (x, y, z + .0018), rz @ rot("x", rng.normal(0, 5)), b=0)
 def threads(m, at, r, n, seed, tint=(.95, .9, .78), h=.05):
     """Cotton waste: a nest of loose yarn."""
     rng = rngof(seed, 301); m.style(layer="linen", tint=tint, metal=0., grime=.3)
@@ -340,7 +342,7 @@ def litter(seed):
 
 def rag_at(m, at, seed, q, s=1., tone=1.):
     """A crumpled wiping rag from cloth.py, oily."""
-    rng = rngof(seed, 311); n = Mesh(); sim(n, f"rag{seed % 3}", (0, 0, 0), q, layer="linen", tint=tuple(np.array([[.50, .43, .33], [.30, .26, .21], [.42, .44, .46], [.55, .30, .24]][int(rng.integers(4))]) * tone), grime=.55)
+    rng = rngof(seed, 311); n = Mesh(); sim(n, f"rag{seed % 3}", (0, 0, 0), q, layer="linen", tint=tuple(np.array([[.50, .43, .33], [.30, .26, .21], [.42, .44, .46], [.44, .30, .26]][int(rng.integers(4))]) * tone), grime=.55, press=(rng.uniform(.055, .085), rng.uniform(1.25, 1.5)))
     return m.merge(n, at, rot("z", rng.uniform(0, 360)), s)
 
 
@@ -397,7 +399,7 @@ def foot(k, q):
     elif k == 3: n = waste(5, q); m.merge(n, (.17, .06, 0), s=.8); tin(m, (.10, -.2, 0), q, .085, .20, (.5, .5, .5), (.05, .04, .03)); tin(m, (.2, -.12, 0), q, .04, .09)
     elif k == 4: keg(m, (.14, -.17, 0), q, 5, "nut", .33, .125); keg(m, (.15, .13, 0), q, 6, "clip", .30, .12)
     else:
-        for i in range(5): m.style(**(WOOD if i % 2 else TIMBER)).box((.022, .12, 1.1 + .25 * rng.random()), (.03 + i * .026, -.16 + .07 * i, .60), R(("y", -4 - i), ("x", rng.normal(0, 3))), b=.002 if q == 0 else 0, grain="z")
+        for i in range(5): m.style(**(OLDWOOD if i % 2 else {**TIMBER, "tint": (.62, .55, .45), "grime": .7})).box((.022, .12, 1.1 + .25 * rng.random()), (.03 + i * .026, -.16 + .07 * i, .60), R(("y", -4 - i), ("x", rng.normal(0, 3))), b=.002 if q == 0 else 0, grain="z")
         tin(m, (.2, .24, 0), q, .06, .15, (1.1, .5, .35))
     return m
 
@@ -423,10 +425,10 @@ _NPZ = {}
 
 def prop(m, name, at=(0, 0, 0), r=I3, q=0, s=1., tone=1.):
     if not _NPZ: _NPZ.update(np.load(os.path.join(ROOT, "build/hall/props.npz")))
-    V, F = _NPZ[f"{name}_v{q}"], _NPZ[f"{name}_f{q}"].astype(int); l, k = SLOT[name]; uv = np.clip(V[:, 6:8] % 1.0001, .004, .996) * .5 + [.5 * (k % 2), .5 * (k // 2)]; t = TONE.get(name, 1.) * tone; br = V[:, 8] > .5
+    V, F = _NPZ[f"{name}_v{q}"], _NPZ[f"{name}_f{q}"].astype(int); l, k = SLOT[name]; uv = np.clip(V[:, 6:8] % 1.0001, .004, .996) * .5 + [.5 * (k % 2), .5 * (k // 2)]; t = TONE.get(name, 1.) * tone; tt = (t * .60, t * .66, t * .70) if name in ("bucket", "barrel", "stool", "ladder", "table") else (t, t, t); br = V[:, 8] > .5
     r = np.asarray(r); P, N = (V[:, :3] * s) @ r.T + np.asarray(at, float), V[:, 3:6] @ r.T
     keep = ~br[F[:, 0]]
-    m.style(layer=f"props{l}", tint=(t, t, t), metal=METAL.get(name, 0.), grime=.25).add(P, N, uv, F[keep])
+    m.style(layer=f"props{l}", tint=tt, metal=METAL.get(name, 0.), grime=.25).add(P, N, uv, F[keep])
     if br.any(): m.style(layer="timber", tint=(1.5, 1.15, .6), metal=0., grime=.3).add(P, N, np.c_[P[:, 0] * .3, P[:, 2]], F[~keep])
     return m
 
@@ -516,6 +518,9 @@ def build(part, D):
     for i in range(3): part(f"rag{i}", "object", [rag_at(Mesh(), (0, 0, 0), i * 4 + i, q) for q in (0, 1)], [4, 26], nobake=True)
     for i in range(2): part(f"waste{i}", "object", [waste(i + 1, 0), waste(i + 1, 1)], [6, 26], nobake=True)
     for i in range(2): part(f"spill{i}", "object", [spill(i + 1, 0), spill(i + 1, 1)], [9, 22], shadow=False, nobake=True)
+    m0, m1 = Mesh(), Mesh()
+    for m, q in ((m0, 0), (m1, 1)): crate(m, .16, .26, .09, (0, 0, 0), q=q, seed=31, fill="nut"); tin(m, (.02, .21, 0), q, .035, .08)
+    part("tin_box", "object", [m0, m1], [6, 28], nobake=True)
     for i in range(2): part(f"sweep{i}", "object", [sweep(i + 1, 0), sweep(i + 1, 1)], [8, 30], shadow=False, nobake=True)
     for i in range(6): part(f"foot{i}", "object", [foot(i, 0), foot(i, 1)], [8, 45], nobake=True)
     for i in range(4): part(f"sill_junk{i}", "object", [sill_junk(i + 1, 0), sill_junk(i + 1, 1)], [8, 45], nobake=True)

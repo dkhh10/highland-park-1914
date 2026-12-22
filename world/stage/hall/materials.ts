@@ -74,10 +74,10 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const str = mix(s1.g, s2.g, way).mul(0.65).add(mix(s1.b, s2.b, way).mul(0.35)).toVar();
     const paint = step(0.5, mk.w);
     const bare = sA.rgb.mul(mix(float(0.27 / 0.21), float(1.15), isBrick)).mul(mix(0.85, 1.12, w1.r)).mul(h1.mul(0.12).add(1)).toVar();
-    let wash = vec3(0.628, 0.600, 0.537).mul(str.mul(0.34).add(0.83)).mul(mix(0.92, 1.06, w1.g)).mul(h1.mul(seen).mul(0.10).add(1)).mul(sA.a.sub(0.5).mul(0.14).add(1));
-    wash = mix(wash, vec3(0.42, 0.393, 0.345), smoothstep(0.44, 0.24, str).mul(0.55)).mul(mix(0.80, 1, sN.a));
+    let wash = vec3(0.628, 0.603, 0.545).mul(str.sub(0.5).mul(isBoard.mul(-0.17).add(0.34)).add(1)).mul(mix(0.92, 1.06, w1.g)).mul(h1.mul(seen).mul(0.055).add(1)).mul(sA.a.sub(0.5).mul(isBoard.mul(-0.09).add(0.14)).add(1));
+    wash = mix(wash, vec3(0.42, 0.402, 0.362), smoothstep(0.44, 0.24, str).mul(0.42)).mul(mix(isBoard.mul(0.10).add(0.80), 1, sN.a));
     let c = mix(bare, wash, paint).toVar(), rough = mix(sN.b.mul(0.8).add(0.16), float(0.90).sub(str.mul(0.06)), paint).toVar();
-    c = c.mul(joint.mul(-0.20).add(1));
+    c = c.mul(joint.mul(-0.26).add(1));
     // drying cracks: hairlines, here and there
     const cn = nz(q.add(w2.rg.mul(0.16)), 2.3).r, crack = smoothstep(1.4, 0.2, abs(cn.sub(0.5)).div(max(fwidth(cn), 1e-4))).mul(clamp(float(0.0016).div(fw), 0, 1)).mul(smoothstep(0.56, 0.64, w1.b.mul(0.35).add(w1.g.mul(0.65)))).mul(isBrick.oneMinus()).toVar();
     c = c.mul(crack.mul(-0.55).add(1));
@@ -85,7 +85,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const pc = floor(q.div(2.7)), ph = hash(pc.x.mul(13).add(pc.y.mul(71)).add(3000).add(floor(seed.mul(97)).mul(7))), pl = fract(q.div(2.7)).sub(0.5).mul(2.7).add(w2.rg.sub(0.5).mul(0.22)).add(w2.gb.sub(0.5).mul(0.05));
     const pd = max(abs(pl.x).sub(ph.mul(37).fract().mul(0.24).add(0.10)), abs(pl.y).sub(ph.mul(91).fract().mul(0.16).add(0.08))).toVar(), patchy = step(0.945, ph).mul(paint).mul(isBrick.oneMinus()).toVar();
     const pm = smoothstep(fw.add(0.004), 0, pd).mul(patchy).toVar(), pe = smoothstep(fw.add(0.010), 0, abs(pd)).mul(patchy);
-    c = mix(c, mix(vec3(0.33, 0.312, 0.278), wash.mul(0.90), step(0.5, ph.mul(53).fract())), pm).mul(pe.mul(-0.22).add(1));
+    c = mix(c, mix(vec3(0.33, 0.312, 0.278), wash.mul(0.90), max(step(0.5, ph.mul(53).fract()), upright.oneMinus())), pm).mul(pe.mul(-0.22).add(1));
     // dark oil-paint dado, cut in by hand, sound; only its foot is scuffed
     const dado = mk.z.mul(4), edge = dado.add(w2.r.sub(0.5).mul(0.018)).add(sin(hz.mul(2.1).add(seed.mul(40))).mul(0.004));
     const dk = step(0.01, mk.z).mul(smoothstep(0.003, -0.003, y.sub(edge))).mul(paint).toVar();
@@ -102,7 +102,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     // soot greys the wash towards the soffit; a few old drips run down from there
     const soot = smoothstep(1.5, 3.66, y).mul(w1.r.mul(0.7).add(w2.r.mul(0.35)).sub(0.05).mul(0.60).add(0.10)).toVar();
     const run = smoothstep(0.66, 0.80, nz(vec2(hz.mul(1.9).add(seed.mul(9)), y.mul(0.055).add(seed)), 1).g).mul(smoothstep(0.7, 3.3, y.add(w2.b.sub(0.5)))).mul(upright);
-    c = c.mul(mix(vec3(1), vec3(0.50, 0.455, 0.40), clamp(soot, 0, 0.9))).mul(mix(vec3(1), vec3(0.70, 0.61, 0.49), run.mul(0.8)));
+    c = c.mul(mix(vec3(1), vec3(0.50, 0.475, 0.435), clamp(soot, 0, 0.9))).mul(mix(vec3(1), vec3(0.70, 0.61, 0.49), run.mul(0.8)));
     // hands and shoulders: a greasy shine, most on the arrises
     const hand = exp(pow(y.sub(1.32).div(0.24), 2).negate()).mul(isCol).mul(mk.y.mul(0.65).add(0.35)).mul(smoothstep(0.36, 0.70, w2.r.mul(0.55).add(w1.g.mul(0.55)))).mul(dk.mul(0.6).oneMinus()).toVar();
     c = c.mul(mix(vec3(1), vec3(0.46, 0.38, 0.28), hand.mul(0.85))); rough = mix(rough, float(0.46), hand.mul(0.75));
@@ -110,9 +110,9 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const low = smoothstep(0.26, 0.0, y.add(w2.g.sub(0.5).mul(0.16))).mul(step(0.01, mk.z)); c = mix(c, vec3(0.115, 0.095, 0.072), low.mul(0.62));
     c = c.mul(col.rgb.mul(2));
     const lN = n(0, q.yx.mul(1.03).add(3.1));
-    let nn = nxy(sN).mul(mix(1.15, 0.8, paint)).mul(pm.mul(-0.8).add(1)).mul(mix(1, 0.7, dk)).add(nxy(lN).mul(paint.mul(0.4))).toVar();
+    let nn = nxy(sN).mul(mix(1.15, 0.8, paint)).mul(isBoard.mul(paint).mul(-0.45).add(1)).mul(pm.mul(-0.8).add(1)).mul(mix(1, 0.7, dk)).add(nxy(lN).mul(paint.mul(0.4))).toVar();
     const side = step(0.5, bf).mul(2).sub(1);
-    nn = nn.add(vec2(h2.mul(0.045), h1.mul(0.085).add(side.mul(joint).mul(0.42))).mul(seen).mul(pm.oneMinus())).add(vec2(0, side.mul(crack).mul(0.3)));
+    nn = nn.add(vec2(h2.mul(0.045), h1.mul(0.095).add(side.mul(joint).mul(0.55))).mul(seen).mul(pm.oneMinus())).add(vec2(0, side.mul(crack).mul(0.3)));
     const nv = bump(nn, q).toVar();
     masonry.colorNode = c; masonry.roughnessNode = clamp(rough, 0.2, 1); masonry.metalnessNode = float(0); masonry.normalNode = nv;
     masonry.aoNode = mix(sN.a, float(1), paint.mul(0.5));
@@ -131,7 +131,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     // the trowelled scan at two angles and scales, the dusting one where feet have opened the skin
     const a1 = a(LAYER.floorSmooth, p).toVar(), a2 = a(LAYER.floorSmooth, rotp, 0.77).toVar(), b1 = a(LAYER.floorWorn, rotp.yx, 1.2).toVar();
     const n1 = n(LAYER.floorSmooth, p).toVar(), n2 = n(LAYER.floorSmooth, rotp, 0.77).toVar(), m1 = n(LAYER.floorWorn, rotp.yx, 1.2).toVar();
-    const f1 = smoothstep(0.40, 0.60, w2.r).toVar(), f2 = smoothstep(0.50, 0.66, w1.g.add(b1.a.sub(0.5).mul(0.3)).add(sp.g.mul(0.10))).mul(0.8).toVar();
+    const f1 = smoothstep(0.40, 0.60, w2.r).toVar(), f2 = smoothstep(0.50, 0.66, w1.g.add(b1.a.sub(0.5).mul(0.3)).add(sp.g.mul(0.10))).mul(0.42).toVar();
     let c = mix(vec3(lum(mix(a1.rgb, a2.rgb, f1))).mul(vec3(1.09, 0.99, 0.85)).mul(1.02), b1.rgb.mul(0.98), f2).toVar();
     let nn = mix(mix(nxy(n1), nxy(n2), f1), nxy(m1), f2).toVar();
     let rough = mix(mix(n1.b, n2.b, f1), m1.b, f2).mul(0.45).add(0.38).toVar();
@@ -140,7 +140,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     // traffic: polished pale paths with grey dust between them
     c = c.mul(mix(0.82, 1.20, sp.g.mul(0.8).add(w2.g.mul(0.2)))); rough = rough.sub(sp.g.mul(0.10));
     // oil: soaked in, darkest in the hollows, slightly glossy
-    const oil = clamp(sp.r.mul(1.45).add(w2.r.sub(0.5).mul(0.9)).add(w3.g.sub(0.5).mul(0.35)).sub(hgt.sub(0.5).mul(0.5)).sub(0.22), 0, 1).toVar();
+    const oil = clamp(sp.r.mul(1.45).add(w2.r.sub(0.5).mul(0.9)).add(w3.g.sub(0.5).mul(0.35)).sub(hgt.sub(0.5).mul(0.5)).sub(0.13), 0, 1).toVar();
     c = mix(c, vec3(0.043, 0.036, 0.027).mul(w3.r.mul(0.5).add(0.75)).add(c.mul(0.16)), smoothstep(0.08, 0.75, oil).mul(0.92));
     rough = mix(rough, float(0.40).add(w3.r.mul(0.16)), smoothstep(0.1, 0.7, oil));
     // tooled joints on the column lines and half-way between them, packed with dirt; hairlines run out from them
@@ -164,11 +164,12 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     c = mix(vec3(lum(c)).mul(vec3(1.085, 0.995, 0.86)), c, 0.28).mul(uniforms_floorGain);
     const nv = bump(nn.mul(0.9), p).toVar();
     floorM.colorNode = c; floorM.roughnessNode = clamp(rough, 0.03, 1); floorM.metalnessNode = float(0); floorM.normalNode = nv;
+    floorM.userData.hallGreyShine = true; // see ambient.ts
     floorM.userData.hallIrradiance = lightmapped(toWorld(nv));
   }
 
   // ---------------------------------------------------------------- steel, wood, cloth, glass bulbs
-  const object = new THREE.MeshStandardNodeMaterial({ name: "hall_object" });
+  const object = new THREE.MeshPhysicalNodeMaterial({ name: "hall_object" });
   {
     const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), P = positionWorld;
     // layer number, +100 for oil-painted steel, +200 for the window sash (meshlib.py ALIAS)
@@ -186,7 +187,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const rub = mk.y.mul(smoothstep(0.35, 0.7, w2.g)).mul(steel.oneMinus()).mul(isCloth.oneMinus());
     c = c.mul(mix(1, 1.45, rub)); rough = rough.sub(rub.mul(0.12));
     const gr = clamp(mk.z.mul(smoothstep(0.2, 0.85, w1.r.mul(0.5).add(w2.g.mul(0.5))).mul(1.1)).add(mk.x.oneMinus().mul(isCloth.mul(-0.6).add(0.7))), 0, 1).toVar();
-    c = mix(c, vec3(0.040, 0.032, 0.024), gr.mul(isCloth.mul(-0.30).add(0.72))); metal = metal.mul(float(1).sub(gr.mul(0.7))); rough = mix(rough, mix(float(0.62), float(0.9), isCloth), gr.mul(0.6));
+    c = mix(c, vec3(0.040, 0.032, 0.024), gr.mul(isCloth.mul(-0.30).add(0.72))); metal = metal.mul(float(1).sub(gr.mul(0.7))); rough = mix(mix(rough, mix(float(0.62), float(0.9), isCloth), gr.mul(0.6)), float(0.96), isCloth);
     // putty and whitewash smeared over the bars of the sash by glaziers and painters
     const putty = smoothstep(0.62, 0.72, w2.g.mul(0.6).add(w1.g.mul(0.4))).mul(sash).mul(0.75);
     c = mix(c, vec3(0.36, 0.33, 0.275), putty); rough = mix(rough, float(0.85), putty);
@@ -195,6 +196,8 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     c = mix(c, vec3(0.21, 0.185, 0.15), up); rough = mix(rough, float(0.95), up); metal = metal.mul(up.oneMinus());
     const nv = bump(nxy(sN).mul(mix(mix(float(0.9), float(0.45), steel), float(0.7), isWood)), q).toVar();
     object.colorNode = c; object.roughnessNode = clamp(rough, 0.16, 1); object.metalnessNode = metal; object.normalNode = nv; object.aoNode = mk.x.mul(sN.a);
+    // wool and linen scatter; next to no shine, even at a glance along the cloth
+    object.specularIntensityNode = mix(float(1), float(0.12), isCloth);
     object.userData.hallIrradiance = hall.irradiance(P.add(normalWorldGeometry.mul(0.12)), toWorld(nv)).mul(mk.x.mul(0.6).add(0.4));
   }
 
