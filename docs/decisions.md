@@ -9964,3 +9964,11 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 7. **Critics** built nothing, compare blind with the previous version, and judge the running walkthrough. Two rounds without a clear win change the approach.
 
 **Housekeeping.** `renders/` was removed from the checkout of the three clean parked worktrees (sparse checkout; the files stay in git). `light-print48` with its uncommitted files was not touched.
+
+## D248: 1913 rows stand in the east and middle bays (2026-12-22)
+
+**Conflict (core builder).** D247 ruling 2 and the brief put row 1 in the west bay (dossier section 2 proposal, estimate). The west-wall shafts at Y 185-207, 389-410 and 588-611, X about 742.5-762.5 (D128: S106 p.20 and S001 leaf 47, both Feb 1914), would stand inside about 7 of its 50 stands.
+
+**Ruling.** Row 0 in the east bay, row 1 in the middle bay, 50 stands each, Y 120 to 720 ft, chassis crosswise. Trucks run along the window wall for row 0 (dossier section 2: aisle along the window wall, R057) and along the west side of row 1. The west bay holds stock and through traffic where the shafts leave room. The shafts stand in both years: that they existed in September 1913 is an estimate from the February 1914 plans.
+
+**Reason.** Plan evidence outranks my layout estimate, and the shafts must not vanish between two years shown in the same hall. The rows remain an estimate. Only the drawn layout changes; the simulation's truck distances are frozen inputs (D108) and stay as they are.
