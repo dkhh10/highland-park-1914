@@ -123,3 +123,32 @@ export function loudness(ch: Sig[]): { integrated: number; momentary: number[]; 
   const g1 = z.filter((e) => L(e) > -70), rel = L(mean(g1)) - 10;
   return { integrated: L(mean(g1.filter((e) => L(e) > rel))), momentary: z.map(L), peak: Math.max(...ch.map(peak)) };
 }
+
+/** A-weighted, as the ear at moderate levels (one-pole stages; the constant gain does not matter here). */
+export function aWeighted(x: Sig): Sig {
+  let y = x;
+  for (const f of [20.6, 20.6, 107.7, 737.9]) { const a = Math.exp((-2 * Math.PI * f) / RATE), z = new Float32Array(y.length); let p = 0, q = 0; for (let i = 0; i < y.length; i++) { q = a * (q + y[i] - p); p = y[i]; z[i] = q; } y = z; }
+  const a = 1 - Math.exp((-2 * Math.PI * 12194) / RATE), z = new Float32Array(y.length);
+  let p = 0, q = 0;
+  for (let i = 0; i < y.length; i++) { p += a * (y[i] - p); q += a * (p - q); z[i] = q; }
+  return z;
+}
+/**
+ * Which blows can be told apart from the bed. The bed at any moment is the median A-weighted level of
+ * the 2 s around it; an event is a rise to at least `over` dB above it (and at least 4 dB within
+ * 60 ms), no closer than 80 ms to the last. Knows nothing of the score: it judges the sound alone.
+ */
+export function audible(ch: Sig[], over = 6): { perMinute: number; share: number; secondsWithEvent: number; bed: number; above: number } {
+  const w = ch.map(aWeighted), hop = RATE / 100, n = Math.floor(w[0].length / hop), e: number[] = [];
+  for (let i = 0; i < n; i++) { let s = 0; for (const c of w) for (let k = i * hop; k < (i + 1) * hop; k++) s += c[k] * c[k]; e.push(10 * Math.log10(Math.max(1e-12, s / hop))); }
+  const bed = e.map((_, i) => { const s = e.slice(Math.max(0, i - 100), i + 100).sort((a, b) => a - b); return s[s.length >> 1]; });
+  let last = -99, loud = 0;
+  const at: number[] = [], up: number[] = [];
+  for (let i = 6; i < n - 1; i++) {
+    if (e[i] >= bed[i] + over) loud++; else continue;
+    if (e[i] < e[i - 1] || e[i] < e[i + 1] || i - last < 8 || e[i] - Math.min(...e.slice(i - 6, i)) < 4) continue;
+    at.push(i / 100); up.push(e[i] - bed[i]); last = i;
+  }
+  const sec = n / 100, mid = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1] ?? 0;
+  return { perMinute: Math.round((at.length * 60) / sec), share: Math.round((100 * loud) / n), secondsWithEvent: Math.round((100 * new Set(at.map(Math.floor)).size) / sec), bed: Math.round(10 * mid(bed)) / 10, above: Math.round(10 * mid(up)) / 10 };
+}

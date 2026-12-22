@@ -6,15 +6,15 @@
 // Plain JavaScript: loaded as text and handed to addModule() as a Blob, the same in the dev
 // server, the build and the offline renderer.
 
-const MAX = 192;
+const MAX = 192, ROW = 14, IN = 11;
 
 class Field extends AudioWorkletProcessor {
   constructor() {
     super();
     this.data = null;
     this.n = 0;
-    // one row per grain: pos, step, end, gainL, gainR, sendL, sendR, lp, z, attack, age, wait
-    this.g = new Float64Array(MAX * 12);
+    // one row per grain: pos, step, end, gainL, gainR, sendL, sendR, lp, z, attack, age, wait, hp, zh
+    this.g = new Float64Array(MAX * ROW);
     this.level = 1;
     this.goal = 1;
     this.glide = 0.001;
@@ -31,17 +31,17 @@ class Field extends AudioWorkletProcessor {
   }
 
   add(a, i) {
-    // [when, at, len, rate, gainL, gainR, sendL, sendR, lp, attack]
+    // [when, at, len, rate, gainL, gainR, sendL, sendR, lp, attack, hp]
     const g = this.g;
     let k = this.n;
     if (k >= MAX) {
       // full: the quietest one goes, unless the new one is quieter still
       let q = Infinity;
-      for (let j = 0; j < MAX; j++) { const o = j * 12, v = (g[o + 5] + g[o + 6] + g[o + 3] + g[o + 4]) * (1 - g[o] / Math.max(1, g[o + 2])); if (v < q) { q = v; k = j; } }
+      for (let j = 0; j < MAX; j++) { const o = j * ROW, v = (g[o + 5] + g[o + 6] + g[o + 3] + g[o + 4]) * (1 - g[o] / Math.max(1, g[o + 2])); if (v < q) { q = v; k = j; } }
       this.dropped++;
       if (q > a[i + 4] + a[i + 5] + a[i + 6] + a[i + 7]) return;
     } else this.n++;
-    const o = k * 12, at = a[i + 1] * sampleRate;
+    const o = k * ROW, at = a[i + 1] * sampleRate;
     g[o] = at;
     g[o + 1] = a[i + 3];
     g[o + 2] = Math.min(this.data.length - 2, at + a[i + 2] * sampleRate);
@@ -51,25 +51,28 @@ class Field extends AudioWorkletProcessor {
     g[o + 9] = 1 / Math.max(1, a[i + 9] * sampleRate);
     g[o + 10] = 0;
     g[o + 11] = Math.max(0, Math.round((a[i] - currentTime) * sampleRate));
+    g[o + 12] = 1 - Math.exp((-2 * Math.PI * a[i + 10]) / sampleRate);
+    g[o + 13] = 0;
   }
 
   process(_in, out) {
     const [dl, dr] = out[0], [sl, sr] = out[1], N = dl.length;
     if (this.data && this.queue.length) {
-      for (const a of this.queue) for (let i = 0; i < a.length; i += 10) this.add(a, i);
+      for (const a of this.queue) for (let i = 0; i < a.length; i += IN) this.add(a, i);
       this.queue.length = 0;
     }
     const g = this.g, D = this.data;
     for (let k = 0; k < this.n; k++) {
-      const o = k * 12;
-      let pos = g[o], z = g[o + 8], age = g[o + 10], wait = g[o + 11];
-      const step = g[o + 1], end = g[o + 2], a = g[o + 3], b = g[o + 4], c = g[o + 5], d = g[o + 6], lp = g[o + 7], rise = g[o + 9];
+      const o = k * ROW;
+      let pos = g[o], z = g[o + 8], zh = g[o + 13], age = g[o + 10], wait = g[o + 11];
+      const step = g[o + 1], end = g[o + 2], a = g[o + 3], b = g[o + 4], c = g[o + 5], d = g[o + 6], lp = g[o + 7], rise = g[o + 9], hp = g[o + 12];
       let i = 0;
       if (wait > 0) { const w = Math.min(N, wait); wait -= w; i = w; }
       for (; i < N && pos < end; i++) {
         const p = pos | 0, f = pos - p, x = D[p] + (D[p + 1] - D[p]) * f;
         z += lp * (x - z);
-        const v = age < 1 ? z * age : z;
+        zh += hp * (z - zh);
+        const v = age < 1 ? (z - zh) * age : z - zh;
         age += rise;
         dl[i] += v * a; dr[i] += v * b; sl[i] += v * c; sr[i] += v * d;
         pos += step;
@@ -77,10 +80,10 @@ class Field extends AudioWorkletProcessor {
       if (pos >= end) {
         // the last grain takes this place
         this.n--;
-        if (k < this.n) { g.copyWithin(o, this.n * 12, this.n * 12 + 12); k--; }
+        if (k < this.n) { g.copyWithin(o, this.n * ROW, this.n * ROW + ROW); k--; }
         continue;
       }
-      g[o] = pos; g[o + 8] = z; g[o + 10] = age; g[o + 11] = wait;
+      g[o] = pos; g[o + 8] = z; g[o + 13] = zh; g[o + 10] = age; g[o + 11] = wait;
     }
     let l = this.level;
     for (let i = 0; i < N; i++) { l += this.glide * (this.goal - l); dl[i] *= l; dr[i] *= l; sl[i] *= l; sr[i] *= l; }

@@ -33,7 +33,9 @@ export class StageAudio implements StageModule {
     }
     // a context may be made before the gesture as long as it does not start; it decodes the sprite
     this.ctx = new AudioContext({ latencyHint: "interactive" });
-    if (this.ctx.state === "running") void this.ctx.suspend();
+    // where a page may play without a gesture, a new context starts by itself, some a moment later
+    this.ctx.addEventListener("statechange", () => this.nap(), { signal: this.off.signal });
+    this.nap();
     this.bank = loadBank(this.ctx, (p) => ctx.assetUrl(p)).catch((e: Error) => { ctx.gap(`sound could not be loaded: ${e.message}`); return null; });
     const o = { signal: this.off.signal };
     addEventListener("stage:enter", () => void this.begin(), { ...o, once: true });
@@ -42,13 +44,14 @@ export class StageAudio implements StageModule {
       this.setMuted(!this.muted);
     }, o);
     document.addEventListener("visibilitychange", () => this.settle(), o);
-    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, cost: [...this.cost], stats: this.engine?.stats }); // read-only, for tests
+    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, cost: [...this.cost], stats: this.engine?.stats, db: this.loudness() }); // read-only, for tests
     ctx.gap("sound: loudness, room and tool noises are estimates (docs/showpiece/facts_audio.md)");
   }
 
   private async begin(): Promise<void> {
     const c = this.ctx!;
     // resume first, inside the gesture; the bank may still be on its way
+    this.awake = true;
     const awake = c.resume();
     const bank = await this.bank;
     if (!bank || this.off.signal.aborted) return;
@@ -65,6 +68,26 @@ export class StageAudio implements StageModule {
     this.score.reset();
   }
 
+  /** Whether the context is meant to run. */
+  private awake = false;
+  /** Asks again until the context really sleeps: WebKit can lose a suspend() that follows close on a start. */
+  private nap(): void {
+    clearTimeout(this.sleep);
+    if (this.awake || this.off.signal.aborted || this.ctx?.state !== "running") return;
+    void this.ctx.suspend().catch(() => undefined);
+    this.sleep = window.setTimeout(() => this.nap(), 400);
+  }
+
+  private meter: AnalyserNode | null = null;
+  /** RMS of what leaves the module now, dBFS (tests only: the meter is made when first asked for). */
+  private loudness(): number {
+    if (!this.engine || !this.ctx) return -200;
+    if (!this.meter) this.engine.out.connect((this.meter = new AnalyserNode(this.ctx, { fftSize: 8192 })));
+    const x = new Float32Array(8192);
+    this.meter.getFloatTimeDomainData(x);
+    return 10 * Math.log10(x.reduce((p, v) => p + v * v, 0) / x.length + 1e-20);
+  }
+
   setMuted(on: boolean): void {
     this.muted = on;
     this.engine?.mute(on);
@@ -79,8 +102,8 @@ export class StageAudio implements StageModule {
     clearTimeout(this.sleep);
     if (rest) {
       e.pause(true);
-      this.sleep = window.setTimeout(() => void c.suspend(), 900); // after the fade, so nothing is cut
-    } else void c.resume().then(() => e.pause(false));
+      this.sleep = window.setTimeout(() => { this.awake = false; this.nap(); }, 900); // after the fade, so nothing is cut
+    } else { this.awake = true; void c.resume().then(() => e.pause(false)); }
   }
 
   setYear(year: Year): void {

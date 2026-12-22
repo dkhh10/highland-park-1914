@@ -298,7 +298,7 @@ function enter(): void {
   entered = visitor.enabled = true;
   $("start").classList.add("gone");
   $("hud").hidden = false;
-  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year, T draws the paths of light<br>Shift faster, F fly, P pause, Esc frees the mouse";
+  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year, T draws the paths of light<br>Shift faster, F fly, P pause, M sound, Esc frees the mouse";
   setTimeout(() => $("hints").classList.add("gone"), 14000);
   if (!coarse) void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined);
   caption();

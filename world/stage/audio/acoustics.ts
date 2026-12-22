@@ -61,8 +61,14 @@ export function bandGain(h: Float32Array, rate: number, f: number): number {
 
 /** Nearest distance at which a source is still treated as a point (m). */
 export const NEAR = 0.8;
+/**
+ * What stands in the way: chassis, men, stock and trucks between source and ear take energy out of
+ * every path, in a low hall far more than the air does. 0.2 dB per metre beyond the first 4 (estimate).
+ */
+const FITTINGS_DB = 0.2;
+const fittings = (r: number): number => 10 ** ((-FITTINGS_DB * Math.max(0, r - 4)) / 10);
 /** Energy of the direct sound relative to 1 m. */
-export const direct = (r: number): number => 1 / Math.max(NEAR, r) ** 2;
+export const direct = (r: number): number => fittings(r) / Math.max(NEAR, r) ** 2;
 
 const RHO = 1 - reverberation(400).alpha[3];
 /** b of the flat-room law for the mean absorption here, read between its tabled values (0.1: 2.84, 0.2: 2.21). */
@@ -74,7 +80,7 @@ const FLAT_B = 2.84 - (Math.max(0, 1 - RHO - 0.1) / 0.1) * 0.63;
  */
 export function scattered(r: number): number {
   const q = (r * r) / (H * H);
-  return ((4 * RHO) / (H * H)) * ((1 + q) ** -1.5 + ((FLAT_B * RHO) / (1 - RHO)) * (FLAT_B * FLAT_B + q) ** -1.5);
+  return fittings(r) * ((4 * RHO) / (H * H)) * ((1 + q) ** -1.5 + ((FLAT_B * RHO) / (1 - RHO)) * (FLAT_B * FLAT_B + q) ** -1.5);
 }
 export const db = (energy: number): number => 10 * Math.log10(Math.max(1e-12, energy));
 /** Level at the listener of a source of `level` dB at 1 m, direct and room together. */
