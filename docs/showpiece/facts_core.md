@@ -46,8 +46,8 @@ late catches up while unloading.
 | A finished chassis runs on to the starting drive; the man of operation 45 drives it out through door D into John R Street | start on the drive: S106 p.672; that this man drives: estimate; exit and direction: estimate from the plan |
 | Walking and driving speeds (men up to 1.8 m/s, cars up to 1.8 m/s) | estimate |
 
-**Zones that do not match the plan's supply points** (positions along the line, m; for the lead).
-The simulation places operations evenly; the 1914 plan shows where the parts came down.
+**Zones and the plan's supply points** (metres from the south end of a line). The simulation places
+the operations evenly (`chassis.B.station.zone_length`, estimate); the 1914 plan shows where parts came down.
 
 | Operation | Simulated zone | Supply point on the plan |
 |---|---|---|
@@ -57,15 +57,19 @@ The simulation places operations evenly; the 1914 plan shows where the parts cam
 | 33 wheels | 61-63 | 80-82 |
 | 38 radiator | 71-73 | 83-85 |
 
-Drawn: men and cars where the simulation has them. Parts hanging at the plan's supply points
-would miss the car, so hoists and slides have to follow the simulated zone, or the plan's
-position with a visible gap. Open.
+Ruling D249: men, cars **and** supply equipment stand at the simulated zone. `ZONES` in `plan.ts` reads
+the zones from the scenario; `ZONE_NOTE` is the sentence the viewer shows for it.
+
+A waiting man takes the next part in his hand when a car comes within 1.8 m (`HELD` in `ops.ts`): the
+parts are S001's, that he holds them ready is an estimate.
 
 ## 4. Light and visitor
 
 | Shown | Status |
 |---|---|
-| 15 September 1913 and 15 April 1914, 08:30 by the clock | dates: scenario month, day estimate; hour estimate |
-| Clock is Central time (90 W), Detroit at 83.1 W, equation of time added | geometry; that the plant clock ran on Central time: estimate |
-| One sun position for both years | simplification, so that only the work changes; the two days differ by about 4 degrees in height |
-| Eye height 1.66 m, start at X 767.9 Y 333.3 ft | choice |
+| 15 September 1913 and 15 April 1914, 08:30 local solar time, about 28 and 34 degrees high | same sun as the hall's bake (`hall_light.md`); month from the scenario, day and hour estimates |
+| Sun intensity 7 (1 = 6,000 lux) and colour behind the glass, 10 outside | `hall_light.md` section 3, estimate |
+| Penumbras: sun disc 0.53 degrees | physics |
+| Haze: extinction 0.005 per m at the floor to 0.010 under the soffit, albedo 0.5 | upper part of the bracket in `docs/research/air_and_lamps.md` (0.001-0.005 and 0.003-0.012); estimate |
+| Exposure adapts to about 80 % of the brightness change, within three stops | estimate, an eye and not a camera |
+| Eye height 1.66 m, start at X 806.5 Y 287 ft | choice: beside a standing car in 1913, between lines 1 and 2 in 1914 |

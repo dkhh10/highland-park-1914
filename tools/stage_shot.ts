@@ -3,7 +3,9 @@
 //   tools/gpu_lock.sh shot npx tsx tools/stage_shot.ts --year 1913 --cam start --t 60 --out build/a.jpg
 //   ... --year both --cam start,along,near --out build/shots/            one file per year and view
 //   ... --cam 770,262,5.45,12,-3 --size 2560x1440                       X,Y,Z ft, compass yaw, pitch (deg)
+//   ... --cam 'start;810,300,5.4,20,-3'                                 several, with ; between them
 //   ... --off men,cars  --standin hall  --tier medium  --renderer webgl2
+//   ... --from hall=../stage-hall,cars=../stage-cars                     modules straight from other worktrees
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
 //
@@ -37,10 +39,11 @@ declare const window: { __stage?: Api; __stageError?: string };
 const [W, H] = arg("size", "1600x900").split("x").map(Number);
 const years = arg("year", "1913") === "both" ? ["1913", "1914"] : [arg("year", "1913")];
 const camArg = arg("cam", "start");
-const cams = /^[-\d.]+,/.test(camArg) ? [camArg] : camArg.split(",");
+const cams = camArg.includes(";") || /^[-\d.]+,/.test(camArg) ? camArg.split(";") : camArg.split(",");
 const out = resolve(REPO, arg("out", "build/stage/shot.jpg")), seconds = Number(arg("seconds", "0")), fps = Number(arg("fps", "30")), speed = Number(arg("speed", "1"));
 const t = Number(arg("t", "60")), settle = Number(arg("settle", "24")), gpu = Number(arg("gpu", "0"));
 
+if (arg("from", "")) process.env.STAGE_FROM = arg("from", "");
 const { createServer } = await import("vite");
 const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
 await server.listen();
@@ -68,7 +71,7 @@ try {
         for (let i = 0; i < n; i++) await s.step(dt);
         await s.wait();
       }, { P, fov: v.fov, n: settle, dt: has("live") ? 1000 / 60 : 0 });
-      const file = extname(out) ? (years.length * cams.length > 1 ? out.replace(/(\.\w+)$/, `_${y}_${/,/.test(c) ? "cam" : c}$1`) : out) : resolve(out, `${y}_${/,/.test(c) ? "cam" : c}.jpg`);
+      const file = extname(out) ? (years.length * cams.length > 1 ? out.replace(/(\.\w+)$/, `_${y}_${/,/.test(c) ? "cam" : c}$1`) : out) : resolve(out, `${y}_${/,/.test(c) ? `cam${cams.indexOf(c)}` : c}.jpg`);
       mkdirSync(dirname(file), { recursive: true });
       if (gpu) {
         const r = await page.evaluate(async (n) => {
@@ -84,7 +87,7 @@ try {
         }, gpu);
         const keys = [...new Set(r.all.flatMap((a) => Object.keys(a)))], med = (k: string, f = 0.5) => { const v = r.all.map((a) => a[k] ?? 0).sort((a, b) => a - b); return v[Math.floor((v.length - 1) * f)]; };
         console.log(`GPU ${y} ${c} ${W}x${H} ${r.backend}, load ${loadavg().map((x) => x.toFixed(0)).join(" ")}, ${JSON.stringify(r.info)}`);
-        for (const k of keys.sort((a, b) => med(b) - med(a))) console.log(`  ${k.padEnd(34)} median ${med(k).toFixed(2).padStart(7)} ms   p90 ${med(k, 0.9).toFixed(2).padStart(7)}`);
+        for (const k of keys.sort((a, b) => med(b) - med(a))) console.log(`  ${k.padEnd(34)} median ${med(k).toFixed(2).padStart(7)} ms   p10 ${med(k, 0.1).toFixed(2).padStart(7)}   p90 ${med(k, 0.9).toFixed(2).padStart(7)}`);
       }
       if (seconds > 0) {
         const n = Math.round(seconds * fps), to = arg("to", ""), Q = to ? viewToWorld(parseView(to)) : P;

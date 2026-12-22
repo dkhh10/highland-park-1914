@@ -68,6 +68,8 @@ export class Pipeline {
   readonly on = { ao: true, ssr: true, shafts: true, bloom: true, lens: true };
   full = true;
   private readonly T: Tier;
+  /** Render size over output size; the viewer lowers it when frames come late. */
+  scale: number;
   private shadow: SunShadowNode | null = null;
   private readonly quad = new W.QuadMesh() as THREE.Mesh & { render(r: unknown): void };
   private frame = 0;
@@ -80,7 +82,7 @@ export class Pipeline {
   private readonly aoRT = rt("ao", THREE.HalfFloatType, THREE.RGFormat, false);
   private readonly ssrRT = rt("reflection");
   private readonly shaftRT = rt("shafts");
-  private readonly litRT = rt("lit", THREE.HalfFloatType, THREE.RGBAFormat, false);
+  private readonly litRT = [rt("lit a", THREE.HalfFloatType, THREE.RGBAFormat, false), rt("lit b", THREE.HalfFloatType, THREE.RGBAFormat, false)];
   private readonly hist = [rt("history a"), rt("history b")];
   private readonly bloomRT: THREE.RenderTarget[] = Array.from({ length: 6 }, (_, i) => rt(`bloom down ${i}`));
   private readonly bloomUp: THREE.RenderTarget[] = Array.from({ length: 5 }, (_, i) => rt(`bloom up ${i}`));
@@ -88,16 +90,17 @@ export class Pipeline {
 
   // uniforms
   private readonly u = {
-    proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
+    proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewOld: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
     size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), near: uniform(0.08), far: uniform(420),
     reset: uniform(1), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
   private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "up" | "eye" | "final" | "taa", THREE.NodeMaterial>;
-  private tHist: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any;
+  private tHist: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
     this.T = TIERS[o.tier];
+    this.scale = this.T.scale;
     this.renderer = new THREE.WebGPURenderer({ antialias: false, forceWebGL, trackTimestamp: true, powerPreference: "high-performance" });
     (this.renderer as unknown as { inspector: unknown }).inspector = this.names;
     const L = new THREE.DirectionalLight(0xffffff, 1);
@@ -241,7 +244,7 @@ export class Pipeline {
       const k = uSun.y.div(uSun.x), h0 = eye.y.add(float(HALL.maxX).sub(eye.x).mul(k)), dh = ray.y.sub(ray.x.mul(k)).toVar();
       const tc = float(clear).sub(h0).div(select(abs(dh).lessThan(1e-4), float(1e-4), dh));
       const a = select(h0.lessThan(clear), float(0), select(dh.lessThan(0), tc, float(1e4))).max(0), b = select(h0.lessThan(clear).and(dh.greaterThan(0)), min(tc, far), far).toVar();
-      const L = vec3(0).toVar(), dens = (y: any) => mix(float(0.0015), float(0.004), clamp(y.div(clear), 0, 1)); // scattering per m: extinction 0.003 to 0.008, albedo 0.5 (air_and_lamps.md)
+      const L = vec3(0).toVar(), dens = (y: any) => mix(float(0.0025), float(0.005), clamp(y.div(clear), 0, 1)); // scattering per m: extinction 0.005 at the floor to 0.010 under the soffit, albedo 0.5: upper part of the bracket in docs/research/air_and_lamps.md
       const mu = dot(ray, uSun), hg = (g: number) => float((1 - g * g) / (4 * Math.PI)).div(pow(float(1 + g * g).sub(mu.mul(2 * g)), 1.5));
       const phase = hg(0.78).mul(0.8).add(hg(-0.1).mul(0.2)).toVar();
       If(b.greaterThan(a).and(inside.greaterThan(0.5)), () => {
@@ -253,12 +256,12 @@ export class Pipeline {
           const s = float(0).toVar();
           If(near, () => { s.assign(step(q0.z, texture(shadowMaps[0].depth).load(ivec2(vec2(q0.x, q0.y.oneMinus()).mul(vec2(shadowMaps[0].node.shadow.mapSize.x, shadowMaps[0].node.shadow.mapSize.y)))).r)); })
             .Else(() => { s.assign(step(q1.z, texture(shadowMaps[1].depth).load(ivec2(vec2(q1.x, q1.y.oneMinus()).mul(vec2(shadowMaps[1].node.shadow.mapSize.x, shadowMaps[1].node.shadow.mapSize.y)))).r)); });
-          sum.addAssign(s.mul(dens(P.y)).mul(exp(t.mul(-0.005))));
+          sum.addAssign(s.mul(dens(P.y)).mul(exp(t.mul(-0.007))));
         });
         L.addAssign(u.sun.mul(sum.mul(dt).mul(phase)));
       });
       // sky light in the haze: brighter towards the windows (estimate, order of the hall's probes)
-      const mid = eye.x.add(ray.x.mul(far.mul(0.5))), tau = far.mul(0.005), amb = mix(0.02, 0.11, exp(float(HALL.maxX).sub(mid).max(0).mul(-0.16)));
+      const mid = eye.x.add(ray.x.mul(far.mul(0.5))), tau = far.mul(0.007), amb = mix(0.02, 0.11, exp(float(HALL.maxX).sub(mid).max(0).mul(-0.16)));
       const T0 = exp(tau.negate());
       L.addAssign(vec3(0.95, 1, 1.05).mul(amb).mul(T0.oneMinus()).mul(0.5).mul(inside));
       return vec4(L, mix(1, T0, inside));
@@ -294,12 +297,12 @@ export class Pipeline {
       });
       const s = tShaft.sample(p).toVar();
       c.assign(mix(c, c.max(0).mul(s.a).add(s.rgb), u.shaftOn));
-      return vec4(c.max(0), 1);
+      return vec4(c.max(0), z.min(60000)); // depth travels with the light: the next frame asks what stood here
     })();
 
     // ---------------------------------------------------------- temporal upscaling
     this.tHist = texture(this.hist[0].texture); this.tEye = texture(this.eyeRT[0].texture);
-    const tLit = texture(this.litRT.texture);
+    const tLit = (this.tLit = texture(this.litRT[0].texture)), tOld = (this.tOld = texture(this.litRT[1].texture));
     const taa = Fn(() => {
       const p = uv(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar();
       const enc = (c: any) => c.div(luminance(c).mul(k).add(1)), dec = (c: any) => c.div(luminance(c).mul(k).negate().add(1).max(1e-3));
@@ -311,12 +314,18 @@ export class Pipeline {
         const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)).toVar();
         const e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
         sum.addAssign(c.mul(w)); sw.addAssign(w); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
-        const dd = tDepth.load(ivec2(q)).r.toVar();
-        If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
+        if ((x + y) % 2 === 0) { // centre and corners are enough to find the nearer surface
+          const dd = tDepth.load(ivec2(q)).r.toVar();
+          If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
+        }
       }
       const cur = sum.div(sw), mean = m1.div(9), sd = sqrt(m2.div(9).sub(mean.mul(mean)).max(0));
       const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
       const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
+      // was this surface in sight a frame ago? If everything read there was clearly nearer, something has moved away from it
+      const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.size).sub(0.5)).toVar(), zo = float(0).toVar();
+      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) zo.assign(max(zo, tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)))).a));
+      const seen = zo.greaterThan(was.mul(0.94).sub(0.03));
       // sharp history: Catmull-Rom in five reads
       const s0 = hp.mul(u.out), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
       const w0 = f.mul(f.mul(f.mul(-0.5).add(1)).sub(0.5)), w1 = f.mul(f).mul(f.mul(1.5).sub(2.5)).add(1), w2 = f.mul(f.mul(f.mul(-1.5).add(2)).add(0.5)), w3 = f.mul(f).mul(f.mul(0.5).sub(0.5));
@@ -324,11 +333,11 @@ export class Pipeline {
       const H = (a: any, b: any) => this.tHist.sample(vec2(a, b));
       const h4 = H(pB.x, pB.y).mul(w12.x.mul(w12.y)).add(H(pA.x, pB.y).mul(w0.x.mul(w12.y))).add(H(pC.x, pB.y).mul(w3.x.mul(w12.y))).add(H(pB.x, pA.y).mul(w12.x.mul(w0.y))).add(H(pB.x, pC.y).mul(w12.x.mul(w3.y))).toVar();
       const hw = w12.x.mul(w12.y).add(w0.x.mul(w12.y)).add(w3.x.mul(w12.y)).add(w12.x.mul(w0.y)).add(w12.x.mul(w3.y));
-      const h = ycc(enc(h4.rgb.div(hw).max(0))).toVar(), n = this.tHist.sample(hp).a.toVar();
+      const h = ycc(enc(h4.rgb.div(hw).max(0))).toVar(), n = h4.a.div(hw).max(0).toVar();
       // history outside what the neighbourhood allows is pulled back to its border
       const box = sd.mul(mix(1.35, 0.9, clamp(speed.div(12), 0, 1))).add(0.0015), dv = h.sub(mean).toVar(), q = abs(dv.div(box)), qm = max(q.x, max(q.y, q.z));
       const clipped = select(qm.greaterThan(1), mean.add(dv.div(qm)), h);
-      const num = select(ok, min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
+      const num = select(ok.and(seen), min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
       // a pixel that no sample came close to waits for a better one
       const al = max(wmax.div(num.mul(0.9).add(wmax)), 0.035).toVar();
       const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));
@@ -400,9 +409,9 @@ export class Pipeline {
     r.setSize(w, h, false);
     r.getDrawingBufferSize(this.out);
     if (!this.full) return;
-    const k = this.T.scale;
+    const k = this.scale;
     this.W = Math.max(8, Math.round((this.out.x * k) / 2) * 2); this.H = Math.max(8, Math.round((this.out.y * k) / 2) * 2);
-    this.sceneRT.setSize(this.W, this.H); this.litRT.setSize(this.W, this.H);
+    this.sceneRT.setSize(this.W, this.H); this.litRT.forEach((t) => t.setSize(this.W, this.H));
     for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
     for (const t of this.hist) t.setSize(this.out.x, this.out.y);
     this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 1)), Math.max(2, this.out.y >> (i + 1))));
@@ -440,7 +449,7 @@ export class Pipeline {
     const [jx, jy] = JITTER[i % JITTER.length];
     c.setViewOffset(this.W, this.H, jx, jy, this.W, this.H);
     u.jitter.value.set(jx, jy);
-    u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.view.value.copy(c.matrixWorldInverse); u.viewInv.value.copy(c.matrixWorld);
+    u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.viewOld.value.copy(u.view.value); u.view.value.copy(c.matrixWorldInverse); u.viewInv.value.copy(c.matrixWorld);
     u.near.value = c.near; u.far.value = c.far; u.dt.value = Math.min(dt, 0.1);
     u.reset.value = this.fresh > 0 ? 1 : 0;
     u.aoOn.value = +this.on.ao; u.ssrOn.value = +(this.on.ssr && this.T.ssr); u.shaftOn.value = +this.on.shafts; u.bloomOn.value = +this.on.bloom; u.lensOn.value = +this.on.lens;
@@ -458,7 +467,8 @@ export class Pipeline {
     if (this.on.ao) this.pass(this.m.ao, this.aoRT);
     if (u.ssrOn.value) this.pass(this.m.ssr, this.ssrRT);
     this.pass(this.m.shafts, this.shaftRT);
-    this.pass(this.m.lit, this.litRT);
+    this.pass(this.m.lit, this.litRT[a]);
+    this.tLit.value = this.litRT[a].texture; this.tOld.value = this.litRT[1 - a].texture;
     this.tHist.value = old.texture; this.tEye.value = eOld.texture;
     this.pass(this.m.taa, H);
     let src = H.texture;

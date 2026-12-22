@@ -9,8 +9,9 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Year } from "./contract";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
-import { START } from "./core/plan";
+import { START, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
+import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -58,7 +59,7 @@ async function loadModules(): Promise<void> {
   await Promise.all(["hall", "men", "cars", "audio", "trace"].map(async (id) => {
     if (off.has(id)) return;
     let m: StageModule | null = null;
-    const real = found[`./${id}/index.ts`];
+    const real = borrowed[id] ?? found[`./${id}/index.ts`];
     if (real && !forced.has(id)) {
       try {
         m = (await real()).createModule();
@@ -76,6 +77,11 @@ async function loadModules(): Promise<void> {
     if (m) modules.push(m);
   }));
   for (const m of modules) m.setYear(year);
+  // Both faces cast: with only the far faces in the shadow map, sun creeps in along every inner corner.
+  scene.traverse((o) => {
+    const mat = (o as THREE.Mesh).material;
+    for (const k of Array.isArray(mat) ? mat : mat ? [mat] : []) k.shadowSide ??= THREE.DoubleSide;
+  });
 }
 const blockers = (): WalkBlocker[] => modules.flatMap((m) => (m.blockers ? [...m.blockers()] : []));
 
@@ -155,15 +161,29 @@ function loop(now: number): void {
   show(sims[year].tick(dt, SPEEDS[speedI], paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
+  steady(dt);
   if (!$("dev").hidden && frameNo % 20 === 0) dev(dt);
+}
+/** Frames that keep coming late although the main thread is idle: the GPU has too much to do, so render smaller. */
+const late: number[] = [];
+function steady(dt: number): void {
+  late.push(dt);
+  if (late.length < 150) return;
+  const mid = [...late].sort((a, b) => a - b)[75], idle = cpu.reduce((a, b) => a + b, 0) / cpu.length < 11;
+  late.length = 0;
+  if (mid > 0.0195 && idle && pipe.scale > 0.44) {
+    pipe.scale = Math.max(0.44, pipe.scale - 0.06);
+    resize();
+  }
 }
 function dev(dt: number): void {
   const i = pipe.info, f = lastFrame!;
   $("dev").textContent = [
-    `${year}  t ${((f.t - sims[year].origin) / 1000).toFixed(1)} s  ${SPEEDS[speedI]}x  ${pipe.backend} ${tier}`,
+    `${year}  t ${((f.t - sims[year].origin) / 1000).toFixed(1)} s  ${SPEEDS[speedI]}x  ${pipe.backend} ${tier} at ${pipe.scale.toFixed(2)}`,
     `${(1 / dt).toFixed(0)} fps  cpu ${(cpu.reduce((a, b) => a + b, 0) / cpu.length).toFixed(1)} ms  draws ${i.draws}  tris ${(i.triangles / 1e6).toFixed(2)} M`,
     `men ${f.men.length}  cars ${f.cars.length}  trucks ${f.trucks.length}`,
     `at X ${(visitor.x / 0.3048).toFixed(1)} Y ${(-visitor.z / 0.3048).toFixed(1)} ft  yaw ${visitor.yaw.toFixed(2)} pitch ${visitor.pitch.toFixed(2)}`,
+    ...(year === "1914" ? [ZONE_NOTE] : []),
     ...gaps.map((g) => `gap: ${g}`),
   ].join("\n");
 }
@@ -197,6 +217,7 @@ async function boot(): Promise<void> {
   running = true;
   void pipe.renderer.setAnimationLoop(loop);
   await s2;
+  rehearse(first, second);
   const e = $<HTMLButtonElement>("enter");
   e.disabled = false;
   $("enter-label").textContent = "Walk in";
@@ -204,11 +225,23 @@ async function boot(): Promise<void> {
   e.focus();
   e.onclick = enter;
 }
+/** Draws both years once in full, so that no shader is built when the visitor turns round or changes the year. */
+function rehearse(first: Year, second: Year): void {
+  holdPicture();
+  for (const y of [second, first]) {
+    applyYear(y);
+    const culled: THREE.Object3D[] = [];
+    scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
+    show(sims[y].tick(0.001, 1, false), 0.001);
+    for (const o of culled) o.frustumCulled = true;
+  }
+  last = 0;
+}
 function enter(): void {
   entered = visitor.enabled = true;
   $("start").classList.add("gone");
   $("hud").hidden = false;
-  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year<br>Shift faster, F fly, P pause";
+  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year<br>Shift faster, F fly, P pause, Esc frees the mouse";
   setTimeout(() => $("hints").classList.add("gone"), 14000);
   if (!coarse) void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined);
   caption();
@@ -264,6 +297,13 @@ function captureApi(): void {
   };
   (window as unknown as Record<string, unknown>).__stage = api;
 }
+
+/** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
+(window as unknown as Record<string, unknown>).__stageLive = () => ({
+  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly,
+  x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
+  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info,
+});
 
 void boot().catch((e) => {
   console.error(e);
