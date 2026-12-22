@@ -3422,3 +3422,84 @@ counts of panes and pane states on unmatched photographs only (G, D223 r1, D230 
 - **S303 addition (R018, LoC cph 3a21293, read 2026-12-22).** Window wall seen from inside, late 1913 to early
   1914: about 50-60 panes against daylight, none dark; one dark field with a small 4-pane bright window not
   decidable (wall or painted sash). Confidence: medium (count), low (the dark field).
+
+## Added by historian (showpiece: workforce, dress, badge, chronocyclegraph; 2026-12-22)
+
+Used in `docs/showpiece/facts_workforce.md`. No chassis output figure was noted from any of these.
+
+- **S417 U.S. Commission on Industrial Relations, "Final Report and Testimony," vol. 8, Senate Doc. 415, 64th Cong.
+  (Washington: GPO, 1916), testimony of Henry Ford, pp.7626-7629 (January 1915).**
+  https://archive.org/details/industrialrelati08unitrich (OCR read 2026-12-22). p.7629: "A large proportion of our
+  employees were foreign born, many of them recent arrivals, not used to American habits and surroundings." p.7628:
+  "Ford employees, recognized by their badges, were almost daily seen in the prisoners' dock up to a year ago". Rights:
+  US government publication, public domain. Good for: foreign-born majority in words; badges in use in 1913.
+  Confidence: high for the text, no counts in it.
+- **S418 Lee, John R., "The So-Called Profit Sharing System in the Ford Plant," Annals of the American Academy of
+  Political and Social Science 65 (May 1916), pp.297-310.** https://archive.org/details/personnelemploym00amer (OCR
+  read 2026-12-22). p.305: "a large part of our working force is made up of non-English-speaking men". Rights: public
+  domain (US, 1916). Good for: languages on the floor. Confidence: high (Ford's personnel head), no counts.
+- **S419 Vallin, C. R. (photographer), panoramic group photograph of Ford Motor Company employees at Highland Park, 1913,
+  The Henry Ford, artifacts 83182-83184 (THF96484, THF96880, THF96887).** A larger copy viewed at
+  https://mavcor.yale.edu/node/3808 (2026-12-22). Rights: reference only, never shipped, not copied into the repo. Posed
+  outdoors, hats off, all departments, month not stated. Own count of the front rows: tie 25 of 59 readable necks;
+  moustache 5 or 6 of about 60 faces; no beards. Good for: only picture of the workforce in the year of State A.
+  Confidence: low-medium (one reader; not the assembly floor).
+- **S420 The Henry Ford, object record for a Ford Motor Company employee identification badge, artifact 32762.**
+  https://www.thehenryford.org/collections/explore/artifact/32762 (read 2026-12-22). Paraphrase: identification badges
+  appeared about 1912 and the design changed several times. Rights: copyrighted museum text; cite and paraphrase only.
+  Good for: date range of the badge. Confidence: medium.
+- **S421 Colvin, F. H., "The Latest Development in Motion Study," American Machinist vol. 38 no. 23, 5 June 1913,
+  pp.937-939** (local OCR of vol. 38, leaves 1088-1090; read 2026-12-22), **and "Operation Analysis by Stereoscopic
+  Photographs," vol. 39, 31 July 1913** (local OCR leaf 208), which credits "Frank B. Gilbreth, the widely recognized and
+  quoted motion-study expert". Rights: public domain. Good for: first publication found of the light-path method, lamps
+  on the fingers, interrupter, stereoscopic camera; no mention of Ford. Confidence: high (OCR).
+- **S422 Gilbreth, Frank B., US Patent 1,199,980, "Method and apparatus for the study and correction of motions," filed
+  23 May 1913, granted 3 October 1916.** https://patents.google.com/patent/US1199980A (read 2026-12-22). Rights: public
+  domain. Good for: date and principle. Confidence: high.
+- **S423 Gilbreth, F. B. and L. M., "Fatigue Study" (New York, 1916), p.120, and "Applied Motion Study" (New York, 1917),
+  pp.67-69 and 83-85** (archive.org fatiguestudyelim1916gilb and in.ernet.dli.2015.506586, a 1919 printing; OCR read
+  2026-12-22); **also a paper in the Annals of the American Academy vol. 59 (1915), JSTOR 1012897,** which uses "the
+  chronocyclegraph method". Rights: public domain (US). Good for: definitions of cyclegraph and chronocyclegraph.
+  Confidence: high.
+- **S424 Smithsonian Institution, National Museum of American History, Archives Center, finding aid to the Frank and
+  Lillian Gilbreth collection, NMAH.AC.0803** (text searched 2026-12-22). Cyclegraphs from the New England Butt Company
+  and others; "Ford" does not occur in the text. Rights: cite and paraphrase only. Good for: absence of evidence of use at
+  Ford. Confidence: medium (a finding aid does not describe every picture).
+- **S425 "Henry Ford's Melting Pot," in an ethnicity reader of Cleveland State University (Pressbooks),**
+  https://pressbooks.ulib.csuohio.edu/ethnicity/chapter/henry-fords-melting-pot/ (read 2026-12-22). Reprints the counts
+  of S375 but dates them 1916. Rights: cite only. Good for: cross-check of S375. Confidence: medium.
+- **S426 Smith, Nathaniel, "Alert Judgment: Ford's Entrepreneurial Five Dollar Day," Quarterly Journal of Austrian
+  Economics 24, no. 4 (2021), pp.542-565, DOI 10.35297/qjae.010116.** Table 1, p.559, read on the page image 2026-12-22;
+  the article was searched for nationality passages, not read in full. "FMC worker nationalities, November 1914":
+  American 3,771 (29.3 %), Polish 2,677 (20.7), Russian 2,016 (15.6), Romanian 750 (5.8), Italian 690 (5.3),
+  Austro-Hungarian 657 (5.1), German 606 (4.7); its source is Meyer 1981 p.77 (S164). Text: 71 percent foreign,
+  twenty-two nations. Rights: CC BY 4.0. Good for: closest count to State B. Confidence: medium (second hand; company
+  sheet not seen).
+- **S427 MotorCities National Heritage Area, "1914 William Perry" (PDF on motorcities.org).** Read 2026-12-22. Perry
+  hired February 1914, Highland Park powerhouse. Rights: copyrighted; cite and paraphrase only. Good for: agrees with
+  S372. Confidence: medium.
+- **S428 Sears, Roebuck and Co., Catalogue No. 124 (Chicago, 1912), pp.316-317 and 330.**
+  https://archive.org/details/catalogno12400sear (page images of pp.317 and 330 and OCR of p.316 read 2026-12-22; the year
+  is taken from the archive's catalogue, not from a title page). "Overall Suit for Railroad Men and Mechanics", heavy blue
+  denim, jacket average length 31 inches; other suits in indigo star pattern, light brown and black stripe, tan khaki and
+  steel grey; work shirts with soft turn-down collars. Rights: public domain (US). Good for: cut, pockets and colours of
+  work clothes on sale. Confidence: high for the garments, none for Ford workers in particular.
+- **S001 addition (badge, foremen, women, dress; read 2026-12-22).** p.44, leaf 67 (page image): "The Ford badge, here
+  shown full size, is a piece of sheet German-silver stamping, with a spring safety pin and catch fixed on its back. The
+  high numerals, four-places, are 9,999 and prefaced letters separate the badges into series". Engraving: Model T front
+  outline, "Ford", "A", "2356"; cut about 28 x 35 mm. p.46, leaf 69: 11 department foremen, 62 job foremen, 84 assistant
+  foremen, 98 sub-foremen, 255 men, 9 March 1914. p.58, leaf 81: "About 250 names of women are on the factory pay roll".
+  p.56, leaf 79: address notice in eight languages. p.126, leaf 149: badge high on the left breast. Leaves 164, 165,
+  167-171: overalls certain on 6 of 29 near men, possible on 7 more. Confidence: high (text), low-medium (count).
+- **S304 addition (dress, read 2026-12-22).** 11 near men: overalls certain on 2; two men with white collar and tie; soft
+  open turn-down collar on the man on the chute. Confidence: medium.
+- **S107 addition (badge, read 2026-12-22).** Existence only: bright metal badge, round or oval, about 33 mm wide
+  (`estimate`), high on the left breast of a work jacket; jackets with turn-down collars. Confidence: medium.
+- **S375 addition (table now read on THF720885, 2026-12-22).** Total 40,903, 12 January 1917. American 16,457, Polish
+  7,525, Italian 1,954, Canadian 1,819, Roumanian 1,750, Jewish 1,437, German 1,360, Russian 1,160, English 1,159, Hungarian
+  690, Austrian 573, Syrian 555, Lithuanian 541, Scotch 480, Serbian 456, Armenian 437, Irish 399, Ruthenian 368, Greek 281,
+  Bohemian 240, Croatian 159, Negro 106, others smaller. Non-English-speaking 4,772. Image reference only.
+  Confidence: high for 1917; not evidence for 1913/14.
+- **S380 addition (text now read, archive.org fordmotorcoprofitsharing, 2026-12-22).** "Do not wear loose-fitting or ragged
+  clothing, as you are liable to be caught and pulled into a machine and seriously injured"; "Always be neat and clean in
+  all things"; "no less than 53 distinct types of nationalities among its employes". No uniform. Confidence: high.

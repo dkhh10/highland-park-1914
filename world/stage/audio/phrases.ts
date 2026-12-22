@@ -88,8 +88,8 @@ export function phrase(op: string, share: number, crew: number, take: number): P
       case "start": if (r() < 0.6) hit(0.1 + 0.5 * r(), "clink", -3 * r()); break;
       case "rundown": {
         // a brace turns through, an open-end wrench is set again every part of a turn
-        const gap = cranks ? 0.42 + 0.1 * r() : 0.62 + 0.2 * r();
-        for (let s = 0.25 + 0.3 * r(), k = 0; s < d - 0.2; s += gap * (0.82 + 0.36 * r()), k++) if (r() < 0.86) hit(s / d, cranks ? "brace" : "wrench", -4 * r() - (k ? 0 : 2));
+        const gap = cranks ? 0.42 + 0.1 * r() : 0.7 + 0.07 * r(); // wrench: 0.733 s a stroke, as the men's work clip has it (stage-men clips.py)
+        for (let s = 0.25 + 0.3 * r(), k = 0; s < d - 0.2; s += gap * (cranks ? 0.82 + 0.36 * r() : 0.94 + 0.12 * r()), k++) if (r() < 0.86) hit(s / d, cranks ? "brace" : "wrench", -4 * r() - (k ? 0 : 2));
         break;
       }
       case "tighten":
