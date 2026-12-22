@@ -35,8 +35,18 @@ describe("score", () => {
   it("lets a link pass at chain speed on each line", () => {
     let odo0 = 0, odo1 = 0;
     const l = play("1914", 40, (_o, f) => { odo0 ||= f.chains[0].odometer; odo1 = f.chains[0].odometer; });
-    // two sprockets per line and link
-    expect(Math.abs(count(l, "link") / 6 - (odo1 - odo0) / CHAIN_PITCH)).toBeLessThan(1.5);
+    // per link and each of three lines: idler, drive, and the line beside the visitor
+    expect(Math.abs(count(l, "link") / 9 - (odo1 - odo0) / CHAIN_PITCH)).toBeLessThan(1.5);
+    const beside = l.flatMap((o) => o.sounds).filter((q) => q.shot === "link" && Math.abs(q.z - EAR.z) < 0.01);
+    expect(new Set(beside.map((q) => q.x)).size).toBe(3);
+  }, 60000);
+  it("knows how far the tenth-nearest man at work is, and keeps one man's tool his own", () => {
+    for (const year of ["1913", "1914"] as const) {
+      const l = play(year, 10), own = l.flatMap((o) => o.sounds).filter((q) => ["brace", "wrench", "tap"].includes(q.shot));
+      expect(l.every((o) => o.reach >= 5 && o.reach <= 18)).toBe(true);
+      expect(own.every((q) => q.who !== undefined)).toBe(true);
+      expect(new Set(own.map((q) => q.who)).size).toBeGreaterThan(5);
+    }
   }, 60000);
   it("is silent about what stands still", () => {
     const l = play("1914", 12, undefined, (f) => ({ ...f, paused: true, t: 5000 }));

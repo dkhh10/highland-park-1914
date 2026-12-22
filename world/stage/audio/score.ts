@@ -27,7 +27,9 @@ export interface ScoreOut {
   chains: number;
   /** Clock above REAL_SPEED: nothing keeps a place of its own. */
   bed: boolean;
-  /** How far the twelfth-nearest man at work is (m), slowly following. */
+  /** How far the clock is above that, 0 at REAL_SPEED to 1 at 1000x. */
+  rush: number;
+  /** How far the tenth-nearest man at work is (m), slowly following. */
   reach: number;
 }
 export interface Ear { x: number; y: number; z: number }
@@ -79,7 +81,7 @@ export class Score {
   }
 
   frame(f: StageFrame, ear: Ear): ScoreOut {
-    const out: ScoreOut = { sounds: [], steady: [], chains: 0, bed: f.speed > REAL_SPEED, reach: this.reach };
+    const out: ScoreOut = { sounds: [], steady: [], chains: 0, bed: f.speed > REAL_SPEED, rush: Math.max(0, Math.min(1, Math.log(f.speed / REAL_SPEED) / Math.log(1000 / REAL_SPEED))), reach: this.reach };
     const jump = this.last >= 0 && (f.t < this.last - 1 || f.t - this.last > 3000 * Math.max(1, f.speed));
     if (jump) this.reset();
     const first = this.last < 0, dt = Math.min(0.25, Math.max(0, f.dt)), dtSim = first ? 0 : (f.t - this.last) / 1000;
@@ -177,7 +179,7 @@ export class Score {
     const d: number[] = [];
     for (const p of f.men) if (p.op !== null && p.progress >= 0 && this.men.get(p.id)?.phrase?.hits.length) d.push(Math.hypot(p.x - ear.x, p.z - ear.z));
     d.sort((a, b) => a - b);
-    const want = Math.max(5, Math.min(18, d[Math.min(11, d.length - 1)] ?? 10));
+    const want = Math.max(5, Math.min(18, d[Math.min(9, d.length - 1)] ?? 10));
     return (this.reach = this.reach ? this.reach + (want - this.reach) * (1 - Math.exp(-dt / 1.5)) : want);
   }
 

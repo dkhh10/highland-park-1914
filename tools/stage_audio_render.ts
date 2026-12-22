@@ -77,7 +77,7 @@ function plant(year: Year, from: number) {
 function steps(s: Scene): Step[] {
   if (s.name === "probe") return Array.from({ length: s.seconds * FPS }, (_, i) => {
     const t = i / FPS, p = pose(s.path, t), k = PROBE[i / FPS / 2.5];
-    return { t, pose: p, out: { sounds: k ? [{ delay: 0, shot: "hammer" as const, level: 95, x: p.x + k[1], y: 1, z: p.z - k[2], soft: false }] : [], steady: [], chains: 0 } };
+    return { t, pose: p, out: { sounds: k ? [{ delay: 0, shot: "hammer" as const, level: 95, x: p.x + k[1], y: 1, z: p.z - k[2], soft: false }] : [], steady: [], chains: 0, bed: false, rush: 0, reach: 8 } };
   });
   const out: Step[] = [], plants = new Map<Year, ReturnType<typeof plant>>();
   let year: Year = s.clock[0].year!, speed = 1, paused = false, score = new Score(year), k = 1;

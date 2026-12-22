@@ -30,13 +30,16 @@ async function open(calm: boolean) {
   const live = () => page.evaluate(() => (window as unknown as { __stageAudio?: () => unknown }).__stageAudio?.()) as Promise<Live>;
   /** Mean level of some moments. */
   const level = async (n = 12) => { let s = 0; for (let i = 0; i < n; i++) { s += 10 ** ((await live()).db / 10); await page.waitForTimeout(170); } return 10 * Math.log10(s / n); };
+  // as text: the TypeScript runner puts a helper into functions that the page does not have
+  const hide = (on: boolean) => page.evaluate(`Object.defineProperty(document, "hidden", { configurable: true, value: ${on} }); document.dispatchEvent(new Event("visibilitychange"));`);
   const enter = async () => { await page.click("#enter"); await page.waitForFunction(() => (window as unknown as { __stageAudio(): Live }).__stageAudio().playing, undefined, { timeout: 30_000 }); await page.waitForTimeout(4000); };
-  return { page, live, level, enter };
+  return { page, live, level, enter, hide };
 }
 const total = (l: Live) => l.stats!.hrtf + l.stats!.pan + l.stats!.field;
-const ms = (c: number[]) => { const s = [...c].sort((a, b) => a - b); return `median ${s[s.length >> 1]?.toFixed(2)} ms, p99 ${s[Math.floor(s.length * 0.99)]?.toFixed(2)} ms, ${s.length} frames`; };
+/** The first frames set voices up and warm the code: they stand apart. */
+const ms = (c0: number[], first = 0) => { const c = c0.slice(first); const s = [...c].sort((a, b) => a - b); return `median ${s[s.length >> 1]?.toFixed(2)} ms, p99 ${s[Math.floor(s.length * 0.99)]?.toFixed(2)} ms, ${s.length} frames${first ? `; first ${first} frames at most ${Math.max(...c0.slice(0, first)).toFixed(1)} ms` : ""}`; };
 try {
-  const { page, live, level, enter } = await open(false);
+  const { page, live, level, enter, hide } = await open(false);
   let a = await live();
   check(!!a && !a.playing && a.state !== "running", `silent before entry (${a?.state})`);
   await enter();
@@ -45,20 +48,20 @@ try {
   const here = await level();
   check(here > -50 && here < -12, `sounds, ${here.toFixed(1)} dBFS`);
   a = await live();
-  console.log(`main thread 1913: ${ms(a.cost)}`);
+  console.log(`main thread 1913: ${ms(a.cost, 20)}`);
   await page.keyboard.press("KeyP"); await page.waitForTimeout(1600);
   a = await live();
   check(a.state === "suspended", `asleep while paused (${a.state})`);
   await page.keyboard.press("KeyP"); await page.waitForTimeout(900);
   check((await live()).state === "running", "awake again");
-  await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); });
+  await hide(true);
   await page.waitForTimeout(1600);
   const n = total(await live());
   a = await live();
   check(a.state === "suspended", `asleep in a hidden tab (${a.state})`);
   await page.waitForTimeout(1500);
   check(total(await live()) === n, "and nothing is queued up there");
-  await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange")); });
+  await hide(false);
   await page.waitForTimeout(900);
   const back = await level();
   check((await live()).state === "running" && back > -50 && back < here + 9, `back in the tab without a burst, ${back.toFixed(1)} dBFS`);

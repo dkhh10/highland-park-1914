@@ -33,7 +33,9 @@ export class StageAudio implements StageModule {
     }
     // a context may be made before the gesture as long as it does not start; it decodes the sprite
     this.ctx = new AudioContext({ latencyHint: "interactive" });
-    if (this.ctx.state === "running") void this.ctx.suspend();
+    // where a page may play without a gesture, a new context starts by itself, some a moment later
+    this.ctx.addEventListener("statechange", () => this.nap(), { signal: this.off.signal });
+    this.nap();
     this.bank = loadBank(this.ctx, (p) => ctx.assetUrl(p)).catch((e: Error) => { ctx.gap(`sound could not be loaded: ${e.message}`); return null; });
     const o = { signal: this.off.signal };
     addEventListener("stage:enter", () => void this.begin(), { ...o, once: true });
@@ -49,6 +51,7 @@ export class StageAudio implements StageModule {
   private async begin(): Promise<void> {
     const c = this.ctx!;
     // resume first, inside the gesture; the bank may still be on its way
+    this.awake = true;
     const awake = c.resume();
     const bank = await this.bank;
     if (!bank || this.off.signal.aborted) return;
@@ -63,6 +66,16 @@ export class StageAudio implements StageModule {
     this.engine.out.gain.setValueAtTime(0, c.currentTime);
     this.engine.out.gain.setTargetAtTime(1, c.currentTime + 0.05, 0.5);
     this.score.reset();
+  }
+
+  /** Whether the context is meant to run. */
+  private awake = false;
+  /** Asks again until the context really sleeps: WebKit can lose a suspend() that follows close on a start. */
+  private nap(): void {
+    clearTimeout(this.sleep);
+    if (this.awake || this.off.signal.aborted || this.ctx?.state !== "running") return;
+    void this.ctx.suspend().catch(() => undefined);
+    this.sleep = window.setTimeout(() => this.nap(), 400);
   }
 
   private meter: AnalyserNode | null = null;
@@ -89,8 +102,8 @@ export class StageAudio implements StageModule {
     clearTimeout(this.sleep);
     if (rest) {
       e.pause(true);
-      this.sleep = window.setTimeout(() => void c.suspend(), 900); // after the fade, so nothing is cut
-    } else void c.resume().then(() => e.pause(false));
+      this.sleep = window.setTimeout(() => { this.awake = false; this.nap(); }, 900); // after the fade, so nothing is cut
+    } else { this.awake = true; void c.resume().then(() => e.pause(false)); }
   }
 
   setYear(year: Year): void {

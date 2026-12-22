@@ -77,7 +77,6 @@ the recordings themselves are not in this repository. No recording is of Highlan
 | truck wheels, knocks | R20-26, R29-10, R29-11 | Red_Library_Carts |
 | steps | R10-50 Footsteps on Hard Stone; R30-17 Slow Hard Footsteps | Red_Library_Footsteps_2, Red_Library_Footsteps_4 |
 | murmur | G29-46, G29-47; R05-07, R08-01; Group of men murmur | GOLD_TAPE_28_29_30_Crowds, Red_Library_Crowds_Men, SSE_Library_CROWDS |
-| calls | R24-03, R28-33 | Red_Library_Voices_Men_2 |
 | street | R26-15 Horses and Wagons on Hard Surface | Red_Library_Wagons |
 
 Made by the script, no recording: drive hum, shop next door, water, bodies of heavy blows, ring of axle and frame,

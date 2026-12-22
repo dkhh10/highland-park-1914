@@ -35,16 +35,16 @@ interface Slot { input: GainNode; low: BiquadFilterNode; dry: GainNode; pan: Pan
 const FUSED = 0.5;
 /**
  * Attention. In the hall two ears and a turn of the head pick one man out of the din; a recording gives
- * less to go by. So the twelve nearest men at work keep their level (ScoreOut.reach is how far that goes),
+ * less to go by. So the ten nearest men at work keep their level (ScoreOut.reach is how far that goes),
  * and what is further steps back, by up to FOCUS_DB at FOCUS_FAR times that distance.
  * A choice of the mix, not physics (docs/showpiece/facts_audio.md section 6).
  */
-const FOCUS_FAR = 2.2, FOCUS_DB = 15;
+const FOCUS_FAR = 1.4, FOCUS_DB = 18;
 export const focus = (r: number, reach: number): number => { const u = Math.max(0, Math.min(1, (r / reach - 1) / (FOCUS_FAR - 1))); return -FOCUS_DB * u * u * (3 - 2 * u); };
 /** Corner below which distant feet, wheels and talk are left out, so that the bed has no floor of rumble (Hz). */
 const lowCut = (r: number): number => 60 + 240 * Math.min(1, r / 14);
 /** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
-const HALL = 0.75;
+const HALL = 0.6;
 /** A gain and distance law shared by everything that sounds. */
 export function gains(level: number, r: number, reach: number): { dry: number; wet: number; ear: number } {
   const ear = heard(level, r) + focus(r, reach), all = scattered(r), d = direct(r) + FUSED * all, s = (1 - FUSED) * all, a = 10 ** (((ear - REF) * RANGE - 12) / 20);
@@ -212,15 +212,41 @@ export class Engine {
       this.reopen = 0;
     }
     this.reach = s.reach;
-    if (now >= this.quietUntil) this.blows(s.sounds, now);
+    if (now >= this.quietUntil) this.blows(s, now);
     if (this.tick++ % 3 === 0) { this.steady(s, now); this.settle(now); }
   }
 
-  private blows(list: Sound[], now: number): void {
+  /** Energy a second of the blows at a pace the ear can follow, and lately. */
+  private usual = 0;
+  private lately = 0;
+  private blowsAt = -1;
+  /**
+   * How much to turn the bed of a fast clock up or down. Men there jump from place to place, so what is near
+   * is chance: the bed takes its loudness from the same plant at its real pace and rises with the clock.
+   */
+  private even(energy: number, s: ScoreOut, now: number): number {
+    const dt = this.blowsAt < 0 ? 0 : Math.min(0.2, now - this.blowsAt);
+    this.blowsAt = now;
+    if (dt <= 0) return 1;
+    const e = energy / dt;
+    if (!s.bed) { this.usual = this.usual ? this.usual + (e - this.usual) * (1 - Math.exp(-dt / 6)) : e; this.lately = 0; return 1; }
+    this.lately = this.lately ? this.lately + (e - this.lately) * (1 - Math.exp(-dt / 0.3)) : e;
+    return this.usual && this.lately ? Math.max(0.2, Math.min(5, Math.sqrt((this.usual * 10 ** ((1 + 4 * s.rush) / 10)) / this.lately))) : 1;
+  }
+
+  private blows(s0: ScoreOut, now: number): void {
+    const list = s0.sounds;
     const grains: number[] = [], p = this.pose;
     // loudest first, so that a crowded frame gives the places to those who would be heard
-    const heardNow = list.map((s) => { const r = Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z); return { s, r, g: gains(this.calm ? Math.min(s.level, 92) : s.level, r, this.reach) }; }).sort((a, b) => b.g.ear - a.g.ear);
-    for (const { g } of heardNow) this.blowEnergy += 10 ** (g.ear / 10) * 0.06; // a blow counts for about 60 ms
+    let heardNow = list.map((s) => { const r = Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z); return { s, r, g: gains(this.calm ? Math.min(s.level, 92) : s.level, r, this.reach) }; }).sort((a, b) => b.g.ear - a.g.ear);
+    if (s0.bed) { const all = heardNow.length; heardNow = heardNow.filter(() => this.cap.take(now)); this.stats.drop += all - heardNow.length; }
+    // a blow counts for about 60 ms; in the bed none may stand for more than a thirtieth of a usual second
+    const energy = (ear: number) => 10 ** (ear / 10) * 0.06, most = s0.bed && this.usual ? this.usual / 30 : Infinity;
+    let sum = 0;
+    for (const { g } of heardNow) sum += Math.min(most, energy(g.ear));
+    const lift = this.even(sum, s0, now);
+    this.blowEnergy += sum * lift * lift;
+    if (s0.bed) for (const { g } of heardNow) { const k = lift * Math.min(1, Math.sqrt(most / energy(g.ear))); g.dry *= k; g.wet *= k; }
     for (const { s, r, g } of heardNow) {
       const when = now + AHEAD + s.delay, e = this.bank.shots[s.shot] ? this.piece(s.shot, s.who) : null;
       if (!e) continue;
@@ -230,7 +256,7 @@ export class Engine {
       if (this.stats.log && at.place !== "drop") this.stats.log.push({ t: when, shot: s.shot, x: s.x, z: s.z, level: g.ear, place: at.place });
       if (at.place === "drop") continue;
       if (at.place === "field") {
-        if (!this.cap.take(now)) { this.stats.drop++; continue; }
+        if (!s0.bed && !this.cap.take(now)) { this.stats.drop++; continue; }
         this.stats.field++;
         const q = this.side(s.x, s.z), a = ((q + 1) * Math.PI) / 4, b = ((q * 0.6 + 1) * Math.PI) / 4;
         grains.push(when, e.at, e.len, rate, g.dry * norm * Math.cos(a), g.dry * norm * Math.sin(a), g.wet * norm * Math.cos(b) * 1.41, g.wet * norm * Math.sin(b) * 1.41, directCutoff(r) * (s.soft ? 0.45 : 1), s.soft ? 0.018 : 0.0005, s.shot === "step" || s.shot === "knock" ? 300 : lowCut(r));

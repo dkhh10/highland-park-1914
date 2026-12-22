@@ -27,12 +27,12 @@ export const SHOTS: Record<ShotId, ShotSpec> = {
   frame: { level: 99, spread: 3, rate: 0.05 },
   press: { level: 97, spread: 1, rate: 0.02 },
   hoist: { level: 84, spread: 3, rate: 0.06 },
-  step: { level: 66, spread: 4, rate: 0.1 },
+  step: { level: 65, spread: 4, rate: 0.1 },
   link: { level: 91, spread: 2, rate: 0.06 },
   linkdrop: { level: 84, spread: 3, rate: 0.11 },
   slack: { level: 96, spread: 1, rate: 0.03 },
-  knock: { level: 79, spread: 4, rate: 0.1 },
+  knock: { level: 77, spread: 4, rate: 0.1 },
   squeak: { level: 73, spread: 4, rate: 0.1 },
 };
 /** Continuous sounds: level at 1 m (estimate). */
-export const LOOP_LEVEL = { idle: 79, drive: 86, truck: 67, murmur: 60, water: 68, hum: 84, street: 74, shop: 76 } as const;
+export const LOOP_LEVEL = { idle: 79, drive: 86, truck: 63, murmur: 60, water: 68, hum: 84, street: 68, shop: 69 } as const;
