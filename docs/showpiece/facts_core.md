@@ -139,6 +139,34 @@ Targets: main thread 6 ms, met in all four views; GPU 11 ms, not met (best quart
 - **GPU numbers count only when every frame waits for the GPU.** With frames in the queue the work of other programs lands inside
   our passes. The table of 22 December that stood here before (13.8 ms) was measured with a queue.
 
+### What each pass costs, and what holds the frame rate (round 3)
+
+Start views, 2560 x 1440, render scale 0.55, stand-in men, every frame waits for the GPU, 23 December 2026, load 70-104, after cars round 2:
+
+| ms | scene | temporal upscaling | curve and lens | sun shadow | glow | combine | contact occlusion | haze | floor reflection | exposure | sum |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1914 | 5.83 | 2.53 | 0.97 | 0.83 | 0.61 | 0.52 | 0.42 | 0.34 | 0.29 | 0.02 | 12.4 |
+| 1913 | 4.93 | 2.84 | 1.09 | 0.68 | 0.69 | 0.62 | 0.47 | 0.40 | 0.41 | 0.03 | 12.2 |
+
+Before cars round 2 the 1914 scene pass was 7.65 ms (another run, so not a paired number).
+Switching a pass off, by turns with the full picture (1914 start, before cars round 2): occlusion 0.41, haze 0.36, reflection 0.23, haze with half its
+steps 0.17, glow 0.17 ms. What bought least was a drift of the colours towards the corners: dropped (two reads of the full picture; its saving is
+not measured on its own). Occlusion and reflections stay at every level, because the floor changes its tone without them.
+
+`core/governor.ts` moves between nine levels: render scale 0.67 / 0.61 / **0.55 (start)** / 0.52 / 0.50 / 0.48 / 0.46 / 0.44 / **0.42 (lowest)**; below the start the
+settled picture goes from 1 to 0.70 of the window's size and the haze to half its steps. Against the start the levels save (1914 start, by turns):
+0.83, 1.29, 1.79, 2.28, 2.63, 3.16 ms; the two finer ones cost 1.19 and 2.21 ms more. In 1913 the same run was too disturbed to give numbers.
+- Down: more than 15 % of 90 frames late **and** the lower quarter of our own GPU times above 12.5 ms. A step that does not shorten our passes is given back.
+- Up: one level after 10 s without need (doubling up to 160 s when it had to come down again), after 4 s when our passes are short.
+- Visible? Still picture, one level against the next: mean difference 1.56-1.84 of 255, where two frames of one level differ by 1.16; mean brightness moves by
+  0.25 at the first step and 0.1 or less at the others. The first step also squeezed the picture by half a pixel to a pixel at its edges (the camera took
+  its aspect from the rounded render size): mended.
+- Live, guided walk at 1440p, 100 s, other programs busy (load 121): one step down after 10 s, given back after 18 s, none after that; median 16.7, p95 66.7, p99 133 ms.
+
+Uploads: `DynamicDrawUsage` makes three.js send an attribute again without a new version. The pools of hall and cars were sent once a frame all the same; the
+paths of light were sent whole, 4.2 MB in every frame while they were on. Flag removed: 6.01 to 1.65 MB a frame with the paths, 1.80 to 1.64 without
+(1914; of the rest about 1 MB are the stand-in men). Main thread and GPU without the paths: no difference that can be measured.
+
 Live smoothness (`tools/stage_smooth.ts`: our page by turns with an empty page that only clears the screen, three rounds of 8 s):
 
 | | frames late | over 60 ms | longest |

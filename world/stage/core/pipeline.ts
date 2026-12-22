@@ -401,19 +401,7 @@ export class Pipeline {
       num.assign(select(alone.greaterThan(0.3).and(apart.greaterThan(0.3)).and(behind.greaterThan(0.15)), float(0), num));
       // a place that has just come into sight has this frame only: smooth it, or the coarse pixels show as steps
       // so is one where the light itself changes, as under a moving shadow: what was there before does not help either
-      // (blended between the coarse pixels of the same surface: taken from the nearest one alone they stood as a fine grid on
-      // the floor beside every post and rail that the visitor walked past)
-      const sharp = clamp(num.div(6), 0, 1).mul(smoothstep(1.1, 2.6, qm).mul(0.85).oneMinus()).toVar(), soft = vec3(s9.a, mean.yz).toVar();
-      If(sharp.lessThan(0.98), () => {
-        const g = pin.sub(u.jitter).sub(0.5), g0 = floor(g).toVar(), gf = g.sub(g0).toVar(), z0 = viewAt(at.add(0.5).div(u.size), tDepth.load(here).r).z.toVar(), S = vec3(0).toVar(), SW = float(0).toVar();
-        for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
-          const q = ivec2(g0.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1))).toVar(), z = viewAt(vec2(q).add(0.5).div(u.size), tDepth.load(q).r).z;
-          const w = (x ? gf.x : gf.x.oneMinus()).mul(y ? gf.y : gf.y.oneMinus()).add(1e-3).mul(exp(abs(z.sub(z0)).div(abs(z0).mul(0.04).add(0.02)).negate())).toVar();
-          S.addAssign(vec3(tSpread.load(q).a, tMean.load(q).yz).mul(w)); SW.addAssign(w);
-        }
-        soft.assign(S.div(SW));
-      });
-      const cur = mix(soft, sum.div(sw), sharp);
+      const cur = mix(vec3(s9.a, mean.yz), sum.div(sw), clamp(num.div(6), 0, 1).mul(smoothstep(1.1, 2.6, qm).mul(0.85).oneMinus()));
       // a pixel that no sample came close to waits for a better one
       const al = max(wmax.div(num.mul(0.9).add(wmax)), mix(0.3, 0.035, clamp(num.div(6), 0, 1))).toVar();
       const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));

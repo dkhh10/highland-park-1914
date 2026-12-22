@@ -36,7 +36,7 @@ describe("governor", () => {
     expect(lowest).toBeGreaterThan(START_LEVEL + 1);
     expect(g.level).toBeLessThanOrEqual(START_LEVEL);
     const ups = moves.filter((m) => m.t > 30);
-    for (let i = 1; i < ups.length; i++) expect(ups[i].t - ups[i - 1].t).toBeGreaterThan(8);
+    for (let i = 1; i < ups.length; i++) expect(ups[i].t - ups[i - 1].t).toBeGreaterThan(4);
   });
   it("does not hunt when another program comes and goes", () => {
     const { turns, moves } = play(300, () => 10.5, (t) => (Math.floor(t / 7) % 2 ? 14 : 0));

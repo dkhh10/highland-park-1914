@@ -26,7 +26,7 @@ const FRAME = 1 / 60;
 /** GPU milliseconds of our passes: above HIGH they can be the cause of late frames; a step up must stay below ROOM. */
 const HIGH = 12.5, ROOM = 14, AIM = 13, EASY = 9.5;
 const WINDOW = 90, MIN_SECONDS = 1.2;
-const WAIT = 10, LONGEST = 160;
+const WAIT = 10, LONGEST = 160, SOON = 4;
 
 export interface Sample { dt: number; /** Main thread's work in this frame (s). */ busy: number }
 const quantile = (v: number[], f: number) => [...v].sort((a, b) => a - b)[Math.floor((v.length - 1) * f)];
@@ -84,15 +84,16 @@ export class Governor {
       if (this.t - this.lastUp < 40) this.wait = Math.min(LONGEST, this.wait * 2);
       const from = this.level;
       this.level++;
-      // far too much to do: straight to the level that should fit
-      while (gpu && this.level < L.length - 1 && gpu * (L[this.level].cost / L[from].cost) > AIM * 1.12) this.level++;
+      // far too much to do: more steps at once, three at most: the reading may hold another program's work
+      while (gpu && this.level < Math.min(L.length - 1, from + 3) && gpu * (L[this.level].cost / L[from].cost) > AIM * 1.12) this.level++;
       this.trial = { from, gpu };
       return say("down");
     }
     // late frames while our passes are short come from elsewhere: they must not keep the picture coarse for ever
     const next = gpu && this.level > this.best ? gpu * (L[this.level - 1].cost / L[this.level].cost) : 0;
     this.quiet = late < 0.08 || (next && next < EASY) ? this.quiet + span : 0;
-    if (this.level > this.best && this.quiet > this.wait && next < ROOM) {
+    // with a lot of room it is another program that has pushed us down, and the way back need not take a minute
+    if (this.level > this.best && this.quiet > (next && next < EASY && this.wait <= WAIT ? SOON : this.wait) && next < ROOM) {
       this.level--; this.lastUp = this.t; this.quiet = 0;
       return say("up");
     }
