@@ -41,8 +41,8 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 
 ## 3. Clock
 
-Up to 4x every blow falls at its simulated moment. Above that, blows are drawn from the same work at the
-rate of 4x and played softly without places of their own: a denser hall, not a faster one. Pause fades out
+Up to 4x every blow falls at its simulated moment. Above that, blows are drawn from the same work at about
+twice the real rate and played softly without places of their own: a denser hall, not a faster one. Pause fades out
 and puts the audio context to sleep; so does a hidden tab. `prefers-reduced-motion` plays no clanks at the
 change of year and limits peaks further.
 

@@ -1,10 +1,11 @@
 // The sprite: one mp3 with every blow and loop, and the table that says where each lies.
 
+import { hallImpulse } from "./acoustics";
 import type { LoopId, ShotId } from "./sounds";
 
 export interface Piece { at: number; len: number; /** Level inside the sprite, dBFS: loudest 10 ms of a blow, RMS of a loop. */ db: number }
 export interface Manifest { rate: number; marker: number; shotsEnd: number; shots: Record<ShotId, Piece[]>; loops: Record<LoopId, Piece>; start: Piece }
-export interface Bank { buffer: AudioBuffer; shots: Record<ShotId, Piece[]>; loops: Record<LoopId, Piece>; start: Piece; /** Blows only, for the far field. */ head: Float32Array }
+export interface Bank { buffer: AudioBuffer; shots: Record<ShotId, Piece[]>; loops: Record<LoopId, Piece>; start: Piece; /** Blows only, for the far field. */ head: Float32Array; /** Impulse response of the hall, worked out while loading. */ hall: [Float32Array, Float32Array] }
 
 /** mp3 decoders put a different amount of silence in front; the click at `marker` shows how much. */
 export function shift(data: Float32Array, rate: number, marker: number): number {
@@ -21,7 +22,7 @@ export async function loadBank(ctx: BaseAudioContext, url: (path: string) => str
   const buffer = await ctx.decodeAudioData(raw), data = buffer.getChannelData(0), d = shift(data, buffer.sampleRate, man.marker);
   const move = (p: Piece): Piece => ({ ...p, at: p.at + d });
   return {
-    buffer, start: move(man.start),
+    buffer, start: move(man.start), hall: hallImpulse(ctx.sampleRate),
     shots: Object.fromEntries(Object.entries(man.shots).map(([k, v]) => [k, v.map(move)])) as Bank["shots"],
     loops: Object.fromEntries(Object.entries(man.loops).map(([k, v]) => [k, move(v)])) as Bank["loops"],
     head: data.slice(0, Math.ceil((man.shotsEnd + d) * buffer.sampleRate)),

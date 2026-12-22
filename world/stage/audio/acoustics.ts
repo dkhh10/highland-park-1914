@@ -48,6 +48,17 @@ export function reverberation(men: number): { alpha: number[]; t60: number[] } {
   return { alpha, t60 };
 }
 
+/** Gain (amplitude) with which a filter `h` passes noise of the octave around f. */
+export function bandGain(h: Float32Array, rate: number, f: number): number {
+  const w = (2 * Math.PI * f) / rate, al = Math.sin(w) * 0.35, a0 = 1 + al, k = al / a0, a1 = (-2 * Math.cos(w)) / a0, a2 = (1 - al) / a0;
+  const energy = (x: (i: number) => number, n: number) => {
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0, e = 0;
+    for (let i = 0; i < n; i++) { const v = x(i), y = k * (v - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; e += y * y; }
+    return e;
+  };
+  return Math.sqrt(energy((i) => h[i], h.length) / energy((i) => (i ? 0 : 1), 8192));
+}
+
 /** Nearest distance at which a source is still treated as a point (m). */
 export const NEAR = 0.8;
 /** Energy of the direct sound relative to 1 m. */
@@ -90,9 +101,10 @@ export function firstReflections(sx: number, sy: number, sz: number, lx: number,
 }
 
 /**
- * Impulse response of the hall's scattered sound, stereo, unit energy per channel. Octave-wide noise
- * bands, each with its own decay; the first part falls faster than the tail, as energy first spreads
- * along the long hall (factor 0.6, estimate). Deterministic.
+ * Impulse response of the hall's scattered sound, stereo. It passes noise around 1 kHz with gain 1 per
+ * channel; bands that ring longer are louder, as in the room. Octave-wide noise
+ * bands, each with its own decay; the first part falls much faster than the tail, as in every
+ * flat room, where energy near the source is soon spread along the hall (share 0.7, factor 0.28; estimate). Deterministic.
  */
 export function hallImpulse(rate: number, men = 400, seconds = 2.6): [Float32Array, Float32Array] {
   const n = Math.round(rate * seconds), { t60 } = reverberation(men), out: [Float32Array, Float32Array] = [new Float32Array(n), new Float32Array(n)];
@@ -103,24 +115,20 @@ export function hallImpulse(rate: number, men = 400, seconds = 2.6): [Float32Arr
       if (f * 1.4 > rate / 2) return;
       // two-pole band-pass, one octave
       const w = (2 * Math.PI * f) / rate, al = Math.sin(w) * 0.35, a0 = 1 + al, k = al / a0, a1 = (-2 * Math.cos(w)) / a0, a2 = (1 - al) / a0;
-      const late = Math.log(1000) / (t60[b] * rate), early = late / 0.6;
-      let x1 = 0, x2 = 0, y1 = 0, y2 = 0, e1 = 0.75, e2 = 0.25;
-      const d1 = Math.exp(-early), d2 = Math.exp(-late), g = 1 / Math.sqrt(k);
+      const late = Math.log(1000) / (t60[b] * rate), early = late / 0.28;
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0, e1 = 1, e2 = 0.35;
+      const d1 = Math.exp(-early), d2 = Math.exp(-late);
       for (let i = 0; i < n; i++) {
         const x = noise(), y = k * (x - x2) - a1 * y1 - a2 * y2;
         x2 = x1; x1 = x; y2 = y1; y1 = y;
-        ch[i] += y * g * (e1 + e2);
+        ch[i] += y * (e1 + e2);
         e1 *= d1; e2 *= d2;
       }
     });
     // the first scattered sound comes a few milliseconds after the direct sound and builds up
     const rise = Math.round(0.018 * rate), dead = Math.round(0.004 * rate), out0 = Math.round(0.25 * rate);
-    let sum = 0;
-    for (let i = 0; i < n; i++) {
-      ch[i] *= i < dead ? 0 : Math.min(1, (i - dead) / rise) * Math.min(1, (n - i) / out0);
-      sum += ch[i] * ch[i];
-    }
-    const g = 1 / Math.sqrt(sum);
+    for (let i = 0; i < n; i++) ch[i] *= i < dead ? 0 : Math.min(1, (i - dead) / rise) * Math.min(1, (n - i) / out0);
+    const g = 1 / bandGain(ch, rate, 1000);
     for (let i = 0; i < n; i++) ch[i] *= g;
   }
   return out;

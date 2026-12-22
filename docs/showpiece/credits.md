@@ -39,3 +39,33 @@ packed by `world/blender/stage/hall/textures.py` and `props.py`; CC0 asks for no
 
 Everything else in the hall (geometry, stains, noise, painted marks, chalk, notices, light) is made by the
 scripts in `world/blender/stage/hall/`.
+
+## Sound (`assets/stage/audio/`)
+
+All recordings are CC0 1.0 (public domain dedication), read from the licence field of each Internet Archive
+item on 22 Dec 2026. They belong to the sound effects collections of the USC School of Cinematic Arts
+(Red Library, Gold Tapes, Sunset Editorial), digitised and released by Craig Smith; overview:
+https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial. The original recordists are
+not named there. Everything was cut, filtered, levelled and partly slowed by `tools/stage_audio_build.ts`;
+the recordings themselves are not in this repository. No recording is of Highland Park.
+
+| Heard as | Recording | Item (archive.org/details/...) |
+|---|---|---|
+| Model T: crank, start, one idle | R04-24 Model T Crank and Start | Red_Library_Cars_3 |
+| Model T: idles, driving away | Model T Ford Car steady idle; Model T Ford drives away | SSE_Library_VEHICLES |
+| hammer, parts set down | Metal hits against metal foley; Blacksmith hitting anvil; Heavy metal objects crashing on stone floor | SSE_Library_METAL |
+| wrench, nut started | Misc metal hitting metal | SSE_Library_METAL |
+| tightening, tools, sheet metal, wrench | R08-55, R15-07, R16-36, R27-37, R27-39 | Red_Library_Metal |
+| squeak | R16-29 Squeaky Wheel | Red_Library_Metal |
+| taps on split pins; brace | R28-41 Hammer, Metal Stakes; R18-01 Large Ratchet | Red_Library_Tools |
+| wheel, parts bin | R15-08 Noisy Metal Item Dropping | Red_Library_Foley_Props_3 |
+| chain hoist | R26-19 Foley Chains | Red_Library_Foley_Props_4 |
+| chain links, slack | Hitting chain with metal object | SSE_Library_CHAINS |
+| truck wheels, knocks | R20-26, R29-10, R29-11 | Red_Library_Carts |
+| steps | R10-50 Footsteps on Hard Stone; R30-17 Slow Hard Footsteps | Red_Library_Footsteps_2, Red_Library_Footsteps_4 |
+| murmur | G29-46, G29-47; R05-07, R08-01; Group of men murmur | GOLD_TAPE_28_29_30_Crowds, Red_Library_Crowds_Men, SSE_Library_CROWDS |
+| calls | R24-03, R28-33 | Red_Library_Voices_Men_2 |
+| street | R26-15 Horses and Wagons on Hard Surface | Red_Library_Wagons |
+
+Made by the script, no recording: drive hum, shop next door, water, bodies of heavy blows, ring of axle and frame,
+reverberation of the hall.

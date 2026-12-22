@@ -25,7 +25,7 @@ mkdirSync(OUT, { recursive: true });
 
 /** Points of a path: seconds, x, z, compass yaw (0 = along the lines to the exit, 90 = to the right). */
 type Leg = [number, number, number, number];
-interface Scene { name: string; seconds: number; path: Leg[]; clock: { at: number; year?: Year; speed?: number; paused?: boolean }[]; calm?: boolean }
+interface Scene { name: string; seconds: number; path: Leg[]; clock: { at: number; year?: Year; speed?: number; paused?: boolean }[]; calm?: boolean; /** Only the first frame: what the standing graph costs the audio thread. */ first?: boolean }
 const S = { x: 245.82, z: -87.48 };
 /** 12 s at the entrance, then along the aisle at walking pace to where the finished cars leave, look round. */
 const WALK: Leg[] = [[0, S.x, S.z, 0], [12, S.x, S.z, 0], [50, S.x, -140, 0], [55, S.x, -147, 0], [60, S.x, -147, 60]];
@@ -39,6 +39,10 @@ const SCENES: Scene[] = [
   { name: "clock1913", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
   { name: "clock1914", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1914" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
 ];
+SCENES.push({ name: "cost", seconds: 20, path: still(S.z), clock: [{ at: 0, year: "1913" }], first: true });
+/** One blow every 2.5 s from known places, nothing else: is it heard from there? Metres to the right and ahead. */
+const PROBE: [string, number, number][] = [["left 3 m", -3, 0], ["right 3 m", 3, 0], ["ahead 3 m", 0, 3], ["left 10 m", -10, 0], ["right 10 m", 10, 0], ["ahead 10 m", 0, 10], ["left 30 m", -8, 29], ["right 30 m", 8, 29], ["ahead 60 m", 0, 60]];
+SCENES.push({ name: "probe", seconds: PROBE.length * 2.5, path: still(S.z, 238), clock: [{ at: 0, year: "1913" }] });
 const FROM = Number(argOf("from", "20"));
 
 function pose(path: Leg[], t: number): Pose {
@@ -65,6 +69,10 @@ function plant(year: Year) {
   return go;
 }
 function steps(s: Scene): Step[] {
+  if (s.name === "probe") return Array.from({ length: s.seconds * FPS }, (_, i) => {
+    const t = i / FPS, p = pose(s.path, t), k = PROBE[i / FPS / 2.5];
+    return { t, pose: p, out: { sounds: k ? [{ delay: 0, shot: "hammer" as const, level: 95, x: p.x + k[1], y: 1, z: p.z - k[2], soft: false }] : [], steady: [], chains: 0 } };
+  });
   const out: Step[] = [], plants = new Map<Year, ReturnType<typeof plant>>();
   let year: Year = s.clock[0].year!, speed = 1, paused = false, score = new Score(year), k = 1;
   for (const c of s.clock) if (c.year && !plants.has(c.year)) plants.set(c.year, plant(c.year));
@@ -80,6 +88,7 @@ function steps(s: Scene): Step[] {
     // the module does not update while the plant stands still (the context sleeps)
     if (!paused) step.out = score.frame(f, step.pose);
     out.push(step);
+    if (s.first) break;
   }
   return out;
 }
@@ -127,6 +136,10 @@ try {
     const ms = [...res.frameMs].sort((a, b) => a - b), all = measure(l, r), { log, ...stats } = res.stats;
     const near = (log ?? []).filter((q) => q.place !== "field");
     report[s.name] = { ...all, parts: s.clock.length > 1 ? s.clock.map((c, i) => ({ ...c, ...measure(l, r, c.at + (i ? 1 : 0), s.clock[i + 1]?.at ?? s.seconds), perSecond: undefined })) : undefined, engineMs: { median: ms[ms.length >> 1], p99: ms[Math.floor(ms.length * 0.99)] }, renderRatio: Math.round((1000 * res.renderMs) / (s.seconds * 1000)) / 1000, dropped: res.dropped, places: { hrtf: stats.hrtf, pan: stats.pan, field: stats.field, drop: stats.drop }, shots: stats.shots, loudest: near.sort((a, b) => b.level - a.level).slice(0, 12).map((q) => `${q.t.toFixed(1)}s ${q.shot} ${q.level.toFixed(0)} dB ${q.x.toFixed(1)},${q.z.toFixed(1)}`) };
+    if (s.name === "probe") for (const [i, [name]] of PROBE.entries()) {
+      const a = Math.round((i * 2.5 + 0.05) * RATE), e = (x: Sig, f: number, n: number) => rms(x, a + Math.round(f * RATE), a + Math.round(n * RATE)) ** 2 * (n - f), first = e(r, 0, 0.03) / e(l, 0, 0.03), early = e(l, 0, 0.08) + e(r, 0, 0.08), late = e(l, 0.08, 2.3) + e(r, 0.08, 2.3);
+      console.log(`  ${name.padEnd(11)} right minus left in the first 30 ms ${r1(10 * Math.log10(first))} dB, early to late (C80) ${r1(10 * Math.log10(early / late))} dB, level ${r1(10 * Math.log10(early + late))} dB, centroid ${Math.round(centroid(l.slice(a, a + RATE).map((v, j) => v + r[a + j])))} Hz`);
+    }
     console.log(s.name, JSON.stringify({ ...(report[s.name] as object), shots: undefined, loudest: undefined, parts: undefined }));
   }
 } finally {

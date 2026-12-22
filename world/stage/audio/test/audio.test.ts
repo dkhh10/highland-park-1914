@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { StageFrame } from "../../contract";
 import { run } from "../../core/test/helpers";
-import { heard, hallImpulse, reverberation } from "../acoustics";
+import { bandGain, heard, hallImpulse, reverberation } from "../acoustics";
 import { KeptPlaces, LIMITS, RateCap, VoicePool } from "../limiter";
 import { CHAIN_PITCH, REAL_SPEED, Score, type ScoreOut } from "../score";
 import { SHOTS } from "../sounds";
@@ -88,7 +88,9 @@ describe("room", () => {
     expect(heard(90, 1)).toBeGreaterThan(heard(90, 4)); expect(heard(90, 4)).toBeGreaterThan(heard(90, 40));
     const a = reverberation(600) as unknown as number[], b = reverberation(200) as unknown as number[];
     for (let i = 0; i < a.length; i++) expect(a[i]).toBeLessThan(b[i]);
-    const ir = hallImpulse(8000);
-    expect(Math.abs(ir[0].reduce((s, v) => s + v * v, 0) - 1)).toBeLessThan(0.01);
+    // neither bass-heavy nor thin: within a few dB from 250 Hz to 4 kHz
+    const [l] = hallImpulse(48000), g = [250, 500, 1000, 2000, 4000].map((f) => 20 * Math.log10(bandGain(l, 48000, f)));
+    expect(Math.abs(g[2])).toBeLessThan(0.1);
+    for (const v of g) expect(Math.abs(v)).toBeLessThan(5);
   });
 });

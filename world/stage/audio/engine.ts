@@ -7,7 +7,7 @@
 //   all sends    > the hall's impulse response > master limiter > out
 
 import type { Year } from "../contract";
-import { LINES, ROOM, db, direct, directCutoff, firstReflections, hallImpulse, heard, scattered } from "./acoustics";
+import { LINES, ROOM, db, direct, directCutoff, firstReflections, heard, scattered } from "./acoustics";
 import type { Bank, Piece } from "./bank";
 import workletText from "./field.worklet.js?raw";
 import { KeptPlaces, LIMITS, RateCap, VoicePool } from "./limiter";
@@ -17,20 +17,25 @@ import { LOOP_LEVEL, SHOTS, type LoopId, type ShotId } from "./sounds";
 /** Seconds between deciding and hearing a blow: room for one late frame. */
 const AHEAD = 0.05;
 /** Level at the ear (dB) that plays at -12 dBFS in the loudest 10 ms, and how much of the real dynamic range is kept (estimates). */
-const REF = 97, RANGE = 0.86;
+const REF = 82.5, RANGE = 0.86;
 /**
- * The ear settles into a noise level within seconds: half of the difference to EVEN dB is taken back,
+ * The ear settles into a noise level within seconds: two fifths of the difference to EVEN dB is taken back,
  * slowly and by one law for both years, so a quieter year stays quieter but its small sounds come up.
  */
-const EVEN = 82, SETTLE = 0.5, SETTLE_TIME = 2.6, SETTLE_MOST = 9;
+const EVEN = 82, SETTLE = 0.4, SETTLE_TIME = 2.6, SETTLE_MOST = 9;
 export interface Pose extends Ear { /** Unit vector of the look, horizontal part used. */ fx: number; fy: number; fz: number }
 export interface EngineStats { shots: Partial<Record<ShotId, number[]>>; hrtf: number; pan: number; field: number; drop: number; log?: { t: number; shot: string; x: number; z: number; level: number; place: string }[] }
 
 interface Slot { input: GainNode; low: BiquadFilterNode; dry: GainNode; pan: PannerNode; up: DelayNode; upGain: GainNode; side: DelayNode; sideGain: GainNode; sidePan: StereoPannerNode; send: GainNode; playing: { src: AudioBufferSourceNode; env: GainNode; until: number } | null }
 
+/**
+ * Part of the scattered energy that comes back from floor and slab close by within some 20 ms: the
+ * ear hears it as part of the source, at its place. The rest is the hall (estimate).
+ */
+const FUSED = 0.35;
 /** A gain and distance law shared by everything that sounds. */
 export function gains(level: number, r: number): { dry: number; wet: number; ear: number } {
-  const ear = heard(level, r), d = direct(r), s = scattered(r), a = 10 ** (((ear - REF) * RANGE - 12) / 20);
+  const ear = heard(level, r), all = scattered(r), d = direct(r) + FUSED * all, s = (1 - FUSED) * all, a = 10 ** (((ear - REF) * RANGE - 12) / 20);
   return { dry: a * Math.sqrt(d / (d + s)), wet: a * Math.sqrt(s / (d + s)) * 0.707, ear };
 }
 /** The way in from the street: through the wall of glass, or round through door D, whichever is louder. */
@@ -114,7 +119,7 @@ export class Engine {
     const master = new AudioWorkletNode(ctx, "hp-master", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: { ceiling: calm ? 0.5 : 0.82 } });
     this.ear = new GainNode(ctx, { gain: 1 });
     this.world.connect(cut).connect(this.ear).connect(master).connect(this.out).connect(ctx.destination);
-    const ir = hallImpulse(ctx.sampleRate), buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
+    const ir = bank.hall, buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
     buf.copyToChannel(ir[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ir[1] as Float32Array<ArrayBuffer>, 1);
     const hall = this.hall = new ConvolverNode(ctx, { buffer: buf, disableNormalization: true });
     hall.connect(this.world);
@@ -123,7 +128,11 @@ export class Engine {
     this.field = new AudioWorkletNode(ctx, "hp-field", { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
     this.field.port.postMessage({ data: bank.head }, [bank.head.buffer]);
     this.field.connect(this.world, 0); this.field.connect(hall, 1);
-    for (let i = 0; i < LIMITS.hrtf; i++) this.hrtf.push(this.slot("HRTF"));
+    // Chrome moves an HRTF source over 43 ms, and only while something sounds: a steady value far below
+    // hearing (and cut by the high-pass) keeps the panners awake, so a voice is in place before its blow
+    const awake = new ConstantSourceNode(ctx, { offset: 1e-5 });
+    awake.start();
+    for (let i = 0; i < LIMITS.hrtf; i++) { this.hrtf.push(this.slot("HRTF")); awake.connect(this.hrtf[i].pan); }
     for (let i = 0; i < LIMITS.pan; i++) this.pans.push(this.slot("equalpower"));
     this.groups = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, {
       slots: v.slots.map((l, i) => new Loop(ctx, bank, l, this.dry, this.wet, i === 0 && k !== "murmur")), rest: new Loop(ctx, bank, v.rest, this.dry, this.wet), kept: new KeptPlaces<string>(v.slots.length, v.hold),
@@ -214,12 +223,13 @@ export class Engine {
   private voice(v: Slot, e: Piece, s: Sound, r: number, rate: number, dry: number, wet: number, when: number, len: number): void {
     const old = v.playing;
     if (old && old.until > when) {
-      old.env.gain.setTargetAtTime(0, Math.max(this.ctx.currentTime, when - 0.02), 0.004);
+      old.env.gain.setTargetAtTime(0, this.ctx.currentTime, 0.006);
       old.src.stop(when);
     }
     const p = this.pose, [up, side] = firstReflections(s.x, s.y, s.z, p.x, p.y, p.z), set = (a: AudioParam, x: number) => a.setValueAtTime(x, when);
     set(v.low.frequency, directCutoff(r)); set(v.dry.gain, dry); set(v.send.gain, wet);
-    set(v.pan.positionX, s.x); set(v.pan.positionY, s.y); set(v.pan.positionZ, s.z);
+    const early = Math.max(this.ctx.currentTime, when - 0.05);
+    v.pan.positionX.setValueAtTime(s.x, early); v.pan.positionY.setValueAtTime(s.y, early); v.pan.positionZ.setValueAtTime(s.z, early);
     set(v.up.delayTime, Math.min(0.049, up.delay)); set(v.upGain.gain, dry * up.gain * 0.7);
     set(v.side.delayTime, Math.min(0.19, side.delay)); set(v.sideGain.gain, dry * side.gain * 0.7); set(v.sidePan.pan, Math.max(-1, Math.min(1, this.side(side.x, side.z))));
     const src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer, playbackRate: rate }), env = new GainNode(this.ctx);
@@ -237,7 +247,7 @@ export class Engine {
     const e = this.steadyEnergy + (dt > 0 ? this.blowEnergy / dt : 0);
     this.blowEnergy = 0;
     if (dt <= 0) this.noise = Math.max(this.steadyEnergy, 10 ** (EVEN / 10 - 1)); // enters already used to it
-    else this.noise += (e - this.noise) * (1 - Math.exp(-dt / SETTLE_TIME));
+    else this.noise += (e - this.noise) * (1 - Math.exp(-Math.min(dt, 0.25) / SETTLE_TIME));
     const back = Math.max(-SETTLE_MOST, Math.min(SETTLE_MOST, SETTLE * (EVEN - db(this.noise))));
     this.ear.gain.setTargetAtTime(10 ** (back / 20), now, dt > 0 ? 0.25 : 0.001);
   }
@@ -333,7 +343,7 @@ export class Engine {
     const list = this.bank.shots.slack, p = this.pose, z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, p.z - 2));
     LINES.x.forEach((x, i) => {
       if (year === "1913" && i) return;
-      const r = Math.hypot(x - p.x, z - p.z), g = gains(SHOTS.slack.level - (year === "1913" ? 7 : 0), Math.max(1.5, r)), e = list[i % list.length], when = now + (year === "1914" ? 0.2 + 0.15 * i : 0.03);
+      const r = Math.hypot(x - p.x, z - p.z), g = gains(SHOTS.slack.level - (year === "1913" ? 9 : 3), Math.max(1.5, r)), e = list[i % list.length], when = now + (year === "1914" ? 0.2 + 0.15 * i : 0.03);
       const src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer, playbackRate: year === "1914" ? 1 - 0.04 * i : 0.8 }), dry = new GainNode(this.ctx, { gain: g.dry * 10 ** ((-12 - e.db) / 20) }), wet = new GainNode(this.ctx, { gain: g.wet * 10 ** ((-12 - e.db) / 20) });
       const pan = new StereoPannerNode(this.ctx, { pan: Math.max(-1, Math.min(1, this.side(x, z))) });
       // past the closed gate of the year: straight into the hall

@@ -11,6 +11,8 @@ import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
 export const REAL_SPEED = 4;
+/** Pace of feet and wheels in the bed, against real time. */
+const BED_PACE = 1.5;
 /** Chain pitch 4 in: the cars builder's estimate (docs/showpiece/facts_cars.md), so eye and ear agree. */
 export const CHAIN_PITCH = 4 * 0.0254;
 
@@ -142,7 +144,7 @@ export class Score {
       const x = p.target ? p.target[0] : p.x, y = p.target ? p.target[1] : 0.9, z = p.target ? p.target[2] : p.z;
       if (bed) {
         if (p.action !== "work") continue;
-        if (this.rnd() < density(q) * REAL_SPEED * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt);
+        if (this.rnd() < density(q) * 2 * dt && q.hits.length) say(q.hits[Math.floor(this.rnd() * q.hits.length)].shot, x, y, z, -4, this.rnd() * dt);
         while (m.next < q.hits.length && q.hits[m.next].at <= p1) m.next++;
         continue;
       }
@@ -165,7 +167,7 @@ export class Score {
   // ------------------------------------------------------------------ feet and wheels
 
   private floor(f: StageFrame, dt: number, dtSim: number, bed: boolean, say: Say, ear: Ear): void {
-    const pace = Math.min(f.speed, REAL_SPEED) / f.speed;
+    const pace = (bed ? BED_PACE : f.speed) / f.speed;
     for (const p of f.men) {
       const m = this.men.get(p.id)!;
       // a part leaves the hands: on the trucks at the docks, and the frame laid on the rails in 1914
@@ -243,7 +245,7 @@ export class Score {
       }
       // the same link step runs through the whole trough: heard from its nearest point
       const z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, ear.z));
-      if (Math.abs(z - LINES.idlerZ) > 4 && Math.abs(z - LINES.driveZ) > 4) say("linkdrop", x, y, z, -4, late + 0.02);
+      if (Math.abs(z - LINES.idlerZ) > 4 && Math.abs(z - LINES.driveZ) > 4) say("linkdrop", x, y, z, 1, late + 0.02);
     }
     if (this.year !== "1914" || bed || !f.chains.some((c) => c.running)) return;
     // axles creak on the rails as the chain takes the cars along

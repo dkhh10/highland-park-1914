@@ -64,15 +64,15 @@ const BLOWS: Partial<Record<ShotId, Cut[]>> = {
   tighten: [{ src: "R08-55", n: 5, c: [1, 2.8], len: 0.26, gap: 0.24, hp: 180 }, { src: "R27-37", n: 4, len: 0.26, gap: 0.3, c: [1, 2.2], hp: 180 }],
   tool: [{ src: "R27-39", n: 4, len: 0.36, gap: 0.3, c: [2.5, 4.2], hp: 250, rate: 0.9 }, { src: "R27-37", n: 3, len: 0.4, gap: 0.45, c: [1.9, 3], hp: 200 }],
   light: [{ src: "R27-37", n: 6, len: 0.28, gap: 0.28, c: [2, 3.4], hp: 300, rate: 1.15 }, { src: "R08-55", n: 2, len: 0.2, gap: 0.2, c: [2.5, 4], hp: 300, rate: 1.1 }],
-  medium: [{ src: "Metal_hits_against", n: 5, len: 0.45, gap: 0.2, hp: 60, rate: 0.82, body: [96, 0.09, -5] }, { src: "R15-07", n: 3, len: 0.35, gap: 0.45, c: [0.8, 1.7], hp: 60, body: [88, 0.1, -6] }],
-  heavy: [{ src: "Heavy_metal_objets", n: 3, len: 0.9, gap: 0.5, hp: 35, rate: 0.85, over: 0.2, body: [58, 0.17, -1] }, { src: "Metal_hits_against", n: 3, len: 0.7, gap: 1.5, hp: 35, rate: 0.62, body: [64, 0.15, -1] }],
-  wheel: [{ src: "R15-08", n: 4, len: 0.3, gap: 0.4, c: [0.1, 0.9], hp: 45, lp: 1800, over: 0.2, body: [84, 0.1, 0] }],
+  medium: [{ src: "Metal_hits_against", n: 5, len: 0.45, gap: 0.2, hp: 60, rate: 0.82, body: [104, 0.08, -8] }, { src: "R15-07", n: 3, len: 0.35, gap: 0.45, c: [0.8, 1.7], hp: 60, body: [96, 0.08, -8] }],
+  heavy: [{ src: "Heavy_metal_objets", n: 3, len: 0.9, gap: 0.5, hp: 35, rate: 0.85, over: 0.2, body: [62, 0.14, -6] }, { src: "Metal_hits_against", n: 3, len: 0.7, gap: 1.5, hp: 35, rate: 0.62, body: [68, 0.13, -6] }],
+  wheel: [{ src: "R15-08", n: 4, len: 0.3, gap: 0.4, c: [0.1, 0.9], hp: 45, lp: 1800, over: 0.2, body: [96, 0.08, -3] }],
   sheet: [{ src: "R15-07", n: 6, len: 0.5, gap: 0.45, c: [0.3, 1.0], hp: 70 }],
   bin: [{ src: "R15-08", from: 14, n: 2, len: 0.7, gap: 0.12, c: [1.5, 5], hp: 150, over: 0.3 }, { src: "R27-39", n: 4, len: 0.6, gap: 0.1, c: [3, 5], hp: 200, rate: 0.8 }],
   squeak: [{ src: "R16-29", n: 6, c: [2, 4.5], len: 0.45, gap: 0.2, hp: 400, lp: 5000, over: 0.15 }],
   hoist: [{ src: "R26-19", n: 8, len: 0.5, gap: 0.08, c: [1.5, 7], hp: 300, rate: 0.85, over: 0.3 }],
   step: [{ src: "R10-50", n: 8, len: 0.24, gap: 0.3, hp: 70, lp: 6500, over: 0.2 }, { src: "R30-17", n: 6, len: 0.26, gap: 0.4, hp: 70, lp: 6500, over: 0.2 }],
-  link: [{ src: "Hitting_chain", n: 5, len: 0.4, gap: 0.3, hp: 60, rate: 0.7, over: 0.3, body: [110, 0.07, -3] }],
+  link: [{ src: "Hitting_chain", n: 5, len: 0.4, gap: 0.3, hp: 60, rate: 0.7, over: 0.3, body: [130, 0.06, -9] }],
   linkdrop: [{ src: "Hitting_chain", n: 5, len: 0.25, gap: 0.2, hp: 200, rate: 0.9, over: 0.3, c: [1.2, 6] }],
   knock: [{ src: "R20-26", n: 5, len: 0.3, gap: 0.1, hp: 60, lp: 5000, over: 0.22, body: [90, 0.06, -6] }, { src: "R29-11", n: 4, len: 0.3, gap: 0.1, hp: 60, lp: 5000, over: 0.22 }],
   call: [{ src: "R24-03", n: 4, len: 0.42, gap: 0.2, hp: 220, lp: 1500, over: 0.2 }, { src: "R28-33", n: 2, len: 0.5, gap: 0.2, hp: 220, lp: 1400, over: 0.2 }],
@@ -181,13 +181,20 @@ function loop(x: Sig, from: number, len: number, xf = 0.5): Sig {
   for (let i = 0; i < f; i++) { const t = (Math.PI / 2) * (i / f); y[n - f + i] = y[n - f + i] * Math.cos(t) + x[a + i] * Math.sin(t); }
   return y;
 }
-/** Evens out slow swells so that a loop does not breathe in its own period. */
+/** Evens out slow swells so that a loop does not breathe in its own period. Works round the seam. */
 function even(x: Sig, ms = 400, amount = 0.8): Sig {
-  const e = envelope(x, ms), h = S(ms / 1000), m = e.reduce((a, b) => a + b, 0) / e.length, y = x.slice();
-  for (let i = 0; i < y.length; i++) { const p = Math.max(0, Math.min(e.length - 1.001, i / h - 0.5)), k = Math.floor(p), v = e[k] + (e[k + 1] - e[k]) * (p - k); y[i] *= 10 ** ((amount * (m - v)) / 20); }
+  const n = Math.max(3, Math.round(x.length / S(ms / 1000))), h = x.length / n, y = x.slice();
+  const e = Array.from({ length: n }, (_, k) => dB(rms(x, Math.floor(k * h), Math.floor((k + 1) * h)))), m = e.reduce((a, b) => a + b, 0) / n;
+  for (let i = 0; i < y.length; i++) { const p = i / h - 0.5 + n, k = Math.floor(p), v = e[k % n] + (e[(k + 1) % n] - e[k % n]) * (p - k); y[i] *= 10 ** ((amount * (m - v)) / 20); }
   return y;
 }
-const filt = (x: Sig, hp: number, lp: number): Sig => biquad(biquad(x, "hp", hp), "lp", lp);
+/** Filters a loop as if it had been running for ever: no transient at its seam. */
+const filt = (x: Sig, hp: number, lp: number, bright = 0): Sig => {
+  const two = new Float32Array(x.length * 2);
+  two.set(x); two.set(x, x.length);
+  const y = biquad(biquad(two, "hp", hp), "lp", lp);
+  return (bright ? biquad(y, "peak", 1700, 0.6, bright) : y).slice(x.length);
+};
 /** Talk without words: three stretches of different recordings on top of each other, one of them backwards. */
 function murmur(a: [string, number], b: [string, number], c: [string, number], len: number): Sig {
   const part = ([src, from]: [string, number], back = false) => { const y = even(loop(source(src), from, len, 0.8), 500, 0.6); return level(back ? y.reverse() : y, LOOP_DB, 0); };
@@ -203,12 +210,12 @@ function hum(n: number): Sig {
     const w = 2 * Math.PI * q(f * d), wm = 2 * Math.PI * q(1.9 * d), ph = rnd() * 6.28;
     for (let i = 0; i < y.length; i++) { const t = i / RATE; y[i] += a * Math.sin(w * t + ph) * (1 + 0.25 * Math.sin(wm * t + ph)); }
   }
-  const air = loop(filt(noise(S(n + 1)), 200, 900), 0, n);
+  const air = filt(loop(noise(S(n + 1)), 0, n), 200, 900);
   return mix([level(y, LOOP_DB, 0), 0], [level(air, LOOP_DB, 0), -11]);
 }
 /** The machine shop next door through a brick wall: "steady hum", "tapping of the hammers", "dull thud of the presses" (S001 p.416). */
 function shop(n: number): Sig {
-  const y = level(loop(filt(biquad(noise(S(n + 1)), "lp", 220), 35, 260), 0, n), LOOP_DB, 0), at = (t: number, s: Sig, g: number) => s.forEach((v, i) => { y[(S(t) + i) % y.length] += v * 10 ** (g / 20); });
+  const y = level(loop(biquad(biquad(biquad(noise(S(n + 1)), "lp", 220), "hp", 35), "lp", 260), 0, n), LOOP_DB, 0), at = (t: number, s: Sig, g: number) => s.forEach((v, i) => { y[(S(t) + i) % y.length] += v * 10 ** (g / 20); });
   for (const f of [46, 58.5, 91, 117]) { const w = 2 * Math.PI * (Math.round(f * n) / n), ph = rnd() * 6; for (let i = 0; i < y.length; i++) y[i] += 0.02 * Math.sin((w * i) / RATE + ph); }
   for (let t = 0.3; t < n; t += 1.15 + 1.5 * rnd()) at(t, body(S(0.6), 38 + 14 * rnd(), 0.12), -17 - 5 * rnd());
   for (let t = 0.1; t < n; t += 0.16 + 0.5 * rnd()) at(t, biquad(shots.hammer[Math.floor(rnd() * shots.hammer.length)], "lp", 420), -20 - 9 * rnd());
@@ -221,15 +228,15 @@ function water(n: number): Sig {
     const f = 380 + 2600 * rnd() ** 2, d = 0.004 + 9 / f, a = (0.2 + rnd()) * (500 / f) ** 0.4, s = Math.floor(rnd() * y.length);
     for (let i = 0; i < S(d * 5); i++) { const t = i / RATE; y[(s + i) % y.length] += a * Math.sin(2 * Math.PI * f * (1 + 2.2 * t) * t) * Math.exp(-t / d) * Math.min(1, t / 0.0008); }
   }
-  return mix([level(y, LOOP_DB, 0), 0], [level(loop(filt(noise(S(n + 1)), 900, 6000), 0, n), LOOP_DB, 0), -14]);
+  return mix([level(y, LOOP_DB, 0), 0], [level(filt(loop(noise(S(n + 1)), 0, n), 900, 6000), LOOP_DB, 0), -14]);
 }
 const IDLE = "Model_T_Ford_Car_steady";
 const loops: Record<LoopId, Sig> = {
   idleA: idle(IDLE, 1.2, 9.3), idleB: idle(IDLE, 17.5, 8.1), idleC: idle("R04-24", 19, 7.6),
   drive: even(filt(loop(source("Model_T_Ford_drives"), 3.9, 3.9, 0.5), 32, 7500), 300, 0.7),
-  truckA: even(filt(loop(source("R29-11"), 12, 7.1, 0.8), 45, 6500), 400, 0.8),
-  truckB: even(filt(loop(source("R20-26"), 8, 6.3, 0.8), 45, 6500), 400, 0.8),
-  truckC: even(filt(loop(source("R29-10"), 12, 7.7, 0.8), 45, 6500), 400, 0.8),
+  truckA: even(filt(loop(source("R29-11"), 12, 7.1, 0.8), 110, 6500, 5), 400, 0.8),
+  truckB: even(filt(loop(source("R20-26"), 0.35, 6.3, 0.7), 110, 6500, 5), 400, 0.8),
+  truckC: even(filt(loop(source("R29-10"), 12, 7.7, 0.8), 110, 6500, 5), 400, 0.8),
   murmurA: murmur(["G29-46", 6], ["G29-47", 5], ["Group_of_men_murmur", 8], 9.7),
   murmurB: murmur(["Group_of_men_murmur", 28], ["R05-07", 22], ["R08-01", 12], 8.9),
   murmurC: murmur(["R08-01", 40], ["R05-07", 50], ["G29-46", 28], 8.3),
@@ -238,7 +245,7 @@ const loops: Record<LoopId, Sig> = {
 };
 // The start: two turns of the crank, the motor catches, then runs at the level of its own loop (idleC, same recording).
 const START_FROM = 13.6, START_LEN = 8.6;
-const run = filt(source("R04-24"), 32, 6500), start = run.slice(S(START_FROM), S(START_FROM + START_LEN));
+const run = biquad(biquad(source("R04-24"), "hp", 32), "lp", 6500), start = run.slice(S(START_FROM), S(START_FROM + START_LEN));
 const raw = dB(rms(run, S(20), S(27))), crank = start.map((v) => v * 10 ** ((LOOP_DB - raw) / 20));
 const most = peak(crank);
 
