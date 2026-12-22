@@ -33,11 +33,11 @@ export class ManType {
   private constructor(readonly h: ManHeader, private readonly clip: Int16Array, geo: THREE.BufferGeometry, index: THREE.BufferAttribute[], basis: THREE.StorageBufferAttribute, tex: ManTextures, looks: MatLook[], readonly capacity: number, shadowLods: number[], shadowLayer: number) {
     this.stride = h.bones * 3 + Math.ceil(h.k / 4) + 1;
     this.cur = new THREE.StorageBufferAttribute(new Float32Array(capacity * this.stride * 4), 4); this.prev = new THREE.StorageBufferAttribute(new Float32Array(capacity * this.stride * 4), 4);
-    for (const b of [this.cur, this.prev]) b.setUsage(THREE.DynamicDrawUsage);
+    // never DynamicDrawUsage here: three then uploads the whole buffer again for every mesh and pass that binds it (0.187, Attributes.update)
     const bufs = { basis, cur: this.cur, prev: this.prev, nd: h.nd, k: h.k, bones: h.bones, stride: this.stride, posR: h.posR, uvR: h.uvR, uv2R: h.uv2R, scales: h.basis };
     const make = (l: number, k: number, name: string): [THREE.Mesh, THREE.InstancedBufferAttribute] => {
       const g = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(geo.attributes)) g.setAttribute(n, a as THREE.BufferAttribute); g.setIndex(index[l]);
-      const s = new THREE.InstancedBufferAttribute(new Uint32Array(capacity), 1); s.setUsage(THREE.DynamicDrawUsage); g.setAttribute("slot", s); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+      const s = new THREE.InstancedBufferAttribute(new Uint32Array(capacity), 1); g.setAttribute("slot", s); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
       const m = new THREE.Mesh(g, new ManMaterial(bufs, tex, looks, Math.min(h.k, k))); m.frustumCulled = false; m.name = name; m.visible = false; this.group.add(m); return [m, s];
     };
     index.forEach((_, l) => { const [m, s] = make(l, LOD_K[l], `man.${h.man}.lod${l}`); m.receiveShadow = true; m.castShadow = !shadowLods.length; this.meshes.push(m); this.slots.push(s); });

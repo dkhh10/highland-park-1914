@@ -154,13 +154,32 @@ def build(name, B):
     out = {}; J = B.J; Z = np.array([0, 0, 1.])
     def add(n, R, r, speed=0., **k): out[n] = dict(R=R, root=r, speed=speed, **k); P = fk_all(J, R, r); print("  %-12s %3d frames  pelvis %.2f  head %.2f  miss %.3f" % (n, len(R), P[:, 0, 1].mean(), P[:, BI["head"], 1].mean(), getattr(B, "miss", 0))); B.miss = 0
     # ---- standing
-    for n, f, lo, hi, L_, tr, arms in (("stand_rest", "18_08", 70, 290, (100, 150), 0, ("open", "open")), ("stand_look", "40_10", 0, 128, (90, 118), 0, ("open", "open")), ("stand_hips", "40_10", 1168, 1296, (90, 118), 0, ("flat", "flat"))):
+    for n, f, lo, hi, L_, tr, arms in (("stand_rest", "18_08", 70, 290, (100, 150), 0, ("open", "open")), ("stand_look", "40_10", 0, 128, (90, 118), 0, ("open", "open"))):
         R, r = B.cut(f, lo, hi, L_, 12, tr); R, r = B.plant(R, r)
-        for k, p in zip("LR", arms):
-            if n == "stand_hips":
-                for t in range(len(R)): B.hold(R[t], k, p, t / len(R))
-            else: R = B.hang(R, r, k, p)
+        for k, p in zip("LR", arms): R = B.hang(R, r, k, p)
         add(n, R, r)
+    # waiting men that differ in outline (all estimates): hands on hips, arms folded, one hand on the hip and the
+    # head turned to the coming car. The weight is on one leg (D253).
+    def at_bone(R, r, b, off): return lambda t: fk(J, R[t], r[t])[BI[b]] + R[t][BI[b]] @ off(t)
+    def lean(R, r, x, feet):
+        """Weight on one leg: hips over that foot, that hip higher, the other leg eased."""
+        R = R.copy(); T = len(R); r = r + [x, 0, 0]; a = np.sign(x) * np.radians(4.5)
+        for b in ("pelvis",): R[:, BI[b]] = rot((0, 0, 1), a)[None] @ R[:, BI[b]]
+        return B.plant(R, r, feet)
+    H0, h0 = B.cut("40_10", 0, 128, (90, 118), 12); H1, h1 = lean(H0, h0, .035, {"L": (.10, .02, 10), "R": (-.17, .10, -26)}); T = len(H1); ph = np.arange(T) / T; wy = J[BI["pelvis"]][1] - J[BI["pelvis"]][1]
+    def hip(k, sg): p = at_bone(H1, h1, "pelvis", lambda t: np.array([sg * .165, .075, .025])); return lambda t: (k, p(t), (0, .80, -.45), (-sg, .10, -.1), (sg * 1., -.05, -.75), "flat")
+    hl, hr = hip("L", 1), hip("R", -1); R, r = B.reach(H1.copy(), h1, lambda t: [hl(t), hr(t)]); add("stand_hips", R, r)
+    F1, f1 = lean(*B.cut("18_08", 70, 290, (100, 150), 12), -.03, {"L": (.15, .09, 24), "R": (-.10, .0, -9)}); T = len(F1); ch = at_bone(F1, f1, "spine3" if "spine3" in BI else "spine2", lambda t: np.zeros(3)); el = (J[BI["forea.L"]][1] + J[BI["uparm.L"]][1]) / 2; up = J[BI["uparm.L"]]; cb = "spine3" if "spine3" in BI else "spine2"; rel = lambda x, y, z: (lambda t: np.array([x, y, z]) - J[BI[cb]])
+    fl = at_bone(F1, f1, cb, rel(-(abs(up[0]) - .045), el - .045, .150)); fr = at_bone(F1, f1, cb, rel(abs(up[0]) - .010, el - .010, .150))
+    R, r = B.reach(F1.copy(), f1, lambda t: [("L", fl(t), (.10, 1., .15), (.25, .0, -1.), (1., -.75, .15), "flat"), ("R", fr(t), (-.10, -1., .10) if False else (.05, 1., -.1), (-.25, .0, -1.), (-1., -.75, .15), "flat")]); add("stand_fold", R, r)
+    # one hand on the hip, looks along the line and back
+    G1, g1 = lean(H0, h0, .035, {"L": (.10, .0, 14), "R": (-.18, .07, -20)}); T = len(G1); q = at_bone(G1, g1, "pelvis", lambda t: np.array([.165, .075, .025])); tw = smooth_loop(np.where((np.arange(T) / T > .15) & (np.arange(T) / T < .78), 1., 0.), 4.)
+    for t in range(T):
+        for b, w in (("spine2", .06), ("spine3", .14), ("neck", .3), ("neck2", .5), ("head", .75)):
+            if b in BI:
+                for c in range(len(BONES)):
+                    if b == "head" and c == BI["head"] or b != "head" and c == BI[b]: G1[t][c] = rot((0, 1, 0), np.radians(62) * w * tw[t]) @ G1[t][c]
+    R, r = B.reach(G1.copy(), g1, lambda t: [("L", q(t), (0, .80, -.45), (-1, .10, -.1), (1., -.05, -.75), "flat")]); R = B.hang(R, r, "R"); add("stand_watch", R, r)
     # hands busy in front of the belly: a rag, or a small part held ready
     R0, r0 = B.cut("18_08", 70, 290, (100, 150), 12); R0, r0 = B.plant(R0, r0); T = len(R0); ph = np.arange(T) / T; el = J[BI["forea.L"]][1] - .02
     def wipe(t): a = 2 * np.pi * ph[t] * 4; c = np.array([.0, el, .30]); return [("L", c + [.035, -.01 + .01 * np.sin(a / 4), .01], (.55, .25, .8), (-.8, .5, .3), (.6, -1, -.2), "part"), ("R", c + [-.035 + .035 * np.sin(a), .015 + .022 * np.cos(a), .0], (-.55, .25, .8), (.8, -.45, .3), (-.6, -1, -.2), "part")]
@@ -198,7 +217,7 @@ def build(name, B):
     R, r = B.cut("62_24", 160, 360, (100, 140)); R, r = B.plant(R, r, {"L": (.17, .10, 14), "R": (-.17, -.04, -18)}); T = len(R); r = r - [0, .10, .02]; R, r = B.legs(R, r); nut = np.array([-.06, .43, .44])
     R, r, k = wrench(B, R, r, nut, nut + [.05, .10, .02], T, [1, .85, 1.05, .9, .4], left=.12); add("bend_low", R, r, rail=nut, **k)
     # one knee down
-    R, r = B.cut("62_01", 110, 300, (100, 140)); R = spine_pitch(R, 14); T = len(R); hip = .50; r = r * [.5, 0, .5] + [0, hip, -.05]; B.an = {"L": np.array([.14, J[BI["foot.L"]][1] + SOLE, .30]), "R": np.array([-.13, .155, -.40])}; B.fr = {"L": rot((0, 1, 0), .15) @ R[0, BI["foot.L"]] * 0 + rot((0, 1, 0), .12), "R": rot((1, 0, 0), np.radians(62))}
+    R, r = B.cut("62_01", 110, 300, (100, 140)); R = spine_pitch(R, 14); T = len(R); hip = .50; r = r * [.5, 0, .5] + [0, hip, -.05]; B.an = {"L": np.array([.14, J[BI["foot.L"]][1] + SOLE, .30]), "R": np.array([-.13, .175, -.40])}; B.fr = {"L": rot((0, 1, 0), .15) @ R[0, BI["foot.L"]] * 0 + rot((0, 1, 0), .12), "R": rot((1, 0, 0), np.radians(62))}
     for t in range(T):
         P = fk(J, R[t], r[t])
         for q in "LR":
@@ -243,7 +262,15 @@ def _box(a, b, r=.009):
     d = b - a; d = d / np.linalg.norm(d); u = np.cross(d, [0, 0, 1.]); u /= np.linalg.norm(u); v = np.cross(d, u); V = np.array([p + u * r * i + v * r * j for p in (a, b) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); return V, np.array([(0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7), (4, 5, 6), (4, 6, 7), (0, 2, 1), (0, 3, 2)], np.int32)
 
 
+def export():
+    """The lengths of body A count for all: the runtime stretches the others by a few per cent."""
+    c = json.load(open(os.path.join(CACHE, "clips_A.json"))); root = os.path.join(BUILD, "..", "..")
+    json.dump({"version": 1, "clips": {n: {"seconds": d["seconds"], "hits": d["hits"]} for n, d in c.items() if d["hits"]}}, open(os.path.join(root, "assets/stage/men/hits.json"), "w"), indent=1)
+    open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s) and ground speed it was made at (m/s).\nexport const CLIPS = {\n" + "".join("  %s: { seconds: %g, speed: %g },\n" % (n, d["seconds"], d["speed"]) for n, d in c.items()) + "} as const;\nexport type ClipName = keyof typeof CLIPS;\n")
+
+
 if __name__ == "__main__":
     for m in sys.argv[1:] or ["A"]:
         V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); out = build(m, B); sheet(os.path.join(BUILD, "clips_%s.png" % m), B, out)
-        json.dump({"version": 1, "clips": {n: {"seconds": round(len(d["R"]) / FPS, 3), "hits": sorted(d["hits"], key=lambda h: h["phase"])} for n, d in out.items() if "hits" in d}}, open(os.path.join(CACHE, "hits.json"), "w"), indent=1)
+        json.dump({n: dict(seconds=round(len(d["R"]) / FPS, 3), speed=round(float(d["speed"]), 4), hits=sorted(d.get("hits", []), key=lambda h: h["phase"])) for n, d in out.items()}, open(os.path.join(CACHE, "clips_%s.json" % m), "w"), indent=1)
+        if m == "A": export()

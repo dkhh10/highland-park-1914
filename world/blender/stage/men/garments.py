@@ -55,6 +55,7 @@ def worn(G, F, amp=.022, scale=.05, seed=0, bags=()):
 
 def seg(L_, h): return max(2, int(round(L_ / h)))
 SHIRT = dict(rho=.17, ks=500., kb=45., kappa=4.0e-6)
+SLEEVE = 7
 WOOL = dict(rho=.42, ks=900., kb=90., kappa=1.6e-5)
 VEST = dict(rho=.55, ks=1800., kb=420., kappa=2.0e-4)   # cloth, canvas interlining and lining together (estimate)
 DUCK = dict(rho=.38, ks=1500., kb=260., kappa=1.1e-4)
@@ -101,7 +102,7 @@ def shirt(F, h=.0140, sleeve="rolled", ease=.24, slit=.17, stud=False):
     for i, n in enumerate(names):
         if n.startswith("roll"): sti[pf == i] = 14
         if n == "band": sti[pf == i] = 25
-        if n.startswith("sleeve") and sleeve != "rolled": sti[pf == i] = 7   # flannel: too soft a sleeve knots at the raised arm
+        if n.startswith("sleeve") and sleeve != "rolled": sti[pf == i] = SLEEVE   # flannel: too soft a sleeve knots at the raised arm
     G.fabric["stiff"] = sti; rho = np.where(np.isin(pf, [i for i, n in enumerate(names) if n.startswith("roll")]), SHIRT["rho"] * (3 if sleeve == "rolled" else 1.6), SHIRT["rho"]); G.fabric["rho"] = rho; G.waist_pins = ("front", "back"); G.links = []
     if stud:   # collar button done up, the placket below it gapes a little
         a, b = G.ids("band", "e1"), G.ids("band", "e2")[::-1]; G.links = [(G.part[i], G.part[j], .002) for i, j in zip(a, b)]; p = G.panels["front"]; l, r = G.ids("front", "slitL"), G.ids("front", "slitR")[::-1]; G.links += [(G.part[l[q]], G.part[r[q]], .002) for q in range(0, len(l) - 1, 2)]

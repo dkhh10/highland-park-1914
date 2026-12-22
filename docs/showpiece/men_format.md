@@ -123,33 +123,46 @@ boots and what he holds. All parts share one vertex store and one bone palette p
 his place in the hall, because 8-bit weights sum to 1 only within 1/255, which is a metre at 250 m from the origin.
 Cloth and faces both use the residual basis: cloth K = 48, face K = 8 (blink, gaze, brows, mouth).
 
-**Clips** and what they serve (`tools/men_census.ts` counts how often each is needed):
+**Two traps, both met here.**
+
+- 8-bit skin weights add up to 1 only within 1/255. Skinning straight into world coordinates multiplies that error by
+  the distance from the origin: about a metre at x = 245 m, seen as spikes on near men. Skin around the man's own
+  origin and add his place afterwards, once.
+- Never set `DynamicDrawUsage` on a storage buffer attribute. three.js 0.187 (`Attributes.update`) then uploads the
+  whole buffer again for every mesh and pass that binds it. `needsUpdate` with an update range uploads once.
+
+**Clips** and what they serve. `clipOf(pose, year, t)` in `world/stage/men/timing.ts` is the only place that chooses;
+`tools/men_census.ts` counts how often each is needed. Waiting clips are estimates within D253: no sorting, no talking.
 
 | Clip | Serves | Blow |
 |---|---|---|
-| `stand_rest`, `stand_hips`, `stand_wipe` | wait, rest | |
-| `stand_hold` | wait with a small part | |
+| `stand_rest`, `stand_look`, `stand_hips`, `stand_fold`, `stand_watch`, `stand_wipe` | wait, rest: weight on one leg, hands on hips, arms folded, looking for the coming car, rag | |
+| `stand_hold` | wait or carry, standing, with a part | |
 | `walk`, `carry` | walk, carry | |
 | `push`, `push_stand` | push_truck, moving and standing | |
 | `frame_low` | 1913 work over the frame (hands 0.60 to 0.70 m) | wrench |
-| `kneel` | 1913 low and floor work (0.25 to 0.55 m) | wrench |
-| `lift` | picks up from the floor, by `progress` | |
-| `line_wrench` | 1914 over the frame, upright (0.95 m) | wrench |
-| `line_low` | 1914 low work (0.67 to 0.82 m), stooped | wrench |
-| `line_fit` | waist work (0.95 to 1.3 m), both hands | |
-| `line_hammer` | operations with a hammer in S001 | hammer |
+| `bend_low`, `kneel` | low and floor work below 0.58 m | wrench |
+| `line_wrench` | over the frame, upright (0.86 m and more) | wrench |
+| `line_low` | 1914 low work (0.60 to 0.86 m), stooped | wrench |
+| `line_fit` | waist work and fitting a part, both hands | |
+| `line_hammer` | made, not used: no pose says that a man hammers | hammer |
 | `sit` | drives the finished car | |
+
+**Waiting neighbours.** Men who stand together carry following worker numbers. Three pairs of waiting clips are dealt
+out by number, so men whose numbers differ by 1 or 2 never share a clip, and phases are spread by the golden ratio, so
+they are never in step. A man changes between his two clips every 22 to 48 s.
 
 **Hit marks, for the sound.** `assets/stage/men/hits.json`:
 
     { "version": 1,
-      "clips": { "line_hammer": { "seconds": 2.4,
-                                  "hits": [ { "phase": 0.21, "hand": "R", "kind": "hammer", "gain": 0 } ] } } }
+      "clips": { "line_wrench": { "seconds": 3.7,
+                                  "hits": [ { "phase": 0.208, "hand": "R", "kind": "wrench", "gain": -0.5 } ] } } }
 
 - `phase` 0 to 1 is the moment of contact inside the loop; `kind` is `wrench` (jaw takes hold, start of a pull),
-  `tighten` (end of the hard pull), `hammer`, `tap`, `set` (a part is put down); `gain` in dB relative to the kind.
-- Clip and phase of a man are a pure function in `world/stage/men/timing.ts` (no three.js, no state):
-  `clipOf(pose)` and `phaseOf(id, clip, t)`, with t = `StageFrame.t` in ms. Sound and picture call the same function
-  and so agree without talking to each other. It holds up to 2.5x speed; above that the hands no longer
-  follow the clock (they would blur) and the sound should use its own density.
-- For a clip that runs with `progress` (`lift`) the phase is the progress.
+  `tighten` (end of the hard pull) or `hammer`; `tap` and `set` are kept free; `gain` in dB relative to the kind.
+- `clipOf(pose, year, t)` and `phaseOf(pose, year, t, speed)` are pure: no three.js, no state, t = `StageFrame.t` in ms.
+  Picture and sound call the same functions. Above 2.5x the loop runs at a whole fraction of the clock, so the
+  hands never go faster than 2.5x. `phaseOf` changes its value when the speed setting changes.
+- Walk, carry and push follow the ground in the picture; `phaseOf` is only a stand-in for them.
+- A clip without an entry in `hits.json` makes no sound of its own.
+- Files are written by `world/blender/stage/men/crowdclips.py`; `world/stage/men/test/timing.test.ts` checks that they agree.

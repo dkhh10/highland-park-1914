@@ -26,7 +26,7 @@ OUTFITS = {   # cut pattern, body it is cut for
     "vest_d": dict(body="D", trousers=dict(TR), shirt=dict(sleeve="long"), waistcoat={}),
     "vest_b": dict(body="B", trousers=dict(TR, hip=.21), shirt=dict(sleeve="rolled", stud=True), waistcoat={}, tie=True),
 }
-CLIPS = ["stand_rest", "stand_look", "stand_hips", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit"]
+CLIPS = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit"]   # carry, hammer and sit take their folds from the pose (crew.py)
 
 
 def coat(F, h=.0155, kind="jumper", closed=0):
@@ -58,13 +58,30 @@ def coat(F, h=.0155, kind="jumper", closed=0):
 
 def bib(F, h=.0155):
     """Front of bib overalls: from the waistband to the breast, hung from the two straps."""
-    yw = F.waist - .015; yt = F.armpit - .050; bw, ww = .118, .185; e = {"hem": (np.array([(-ww, yw), (ww, yw)]), seg(2 * ww, h)), "sL": (np.array([(ww, yw), (ww, yw + .05)]), 4), "aL": (curve((ww, yw + .05), (ww * .82, yw + .10), (bw + .010, yw + .18), (bw, yt), n=20), seg(.30, h)), "bib": (np.array([(bw, yt), (-bw, yt)]), seg(2 * bw, h)), "aR": (curve((ww, yw + .05), (ww * .82, yw + .10), (bw + .010, yw + .18), (bw, yt), n=20)[::-1] * [-1, 1], seg(.30, h)), "sR": (np.array([(-ww, yw + .05), (-ww, yw)]), 4)}
+    yw = F.waist - .015; yt = F.armpit + .040; bw, ww = .112, .185; e = {"hem": (np.array([(-ww, yw), (ww, yw)]), seg(2 * ww, h)), "sL": (np.array([(ww, yw), (ww, yw + .05)]), 4), "aL": (curve((ww, yw + .05), (ww * .86, yw + .13), (bw + .012, yw + .22), (bw, yt), n=20), seg(yt - yw - .04, h)), "bib": (np.array([(bw, yt), (-bw, yt)]), seg(2 * bw, h)), "aR": (curve((ww, yw + .05), (ww * .86, yw + .13), (bw + .012, yw + .22), (bw, yt), n=20)[::-1] * [-1, 1], seg(yt - yw - .04, h)), "sR": (np.array([(-ww, yw + .05), (-ww, yw)]), 4)}
     base = F.torso(1, None, .055); sk = Panel("skirt", e, h, base); G = Garment("bib", [sk], [], dict(DENIM), lambda n, c: np.stack([c[:, 0] * .3, c[:, 1], np.interp(c[:, 1], F.ys, F.sec[:, 2])], 1)); pt = lambda x, y: G.part[G.ids("skirt")[np.argmin(np.linalg.norm(sk.uv - [x, y], axis=1))]]
     G.fabric["stiff"] = np.ones(len(G.F)) * 1.6; G.foot = np.unique(G.part[np.r_[G.ids("skirt", "hem"), G.ids("skirt", "sL"), G.ids("skirt", "sR")]]); G.hold = [(pt(sg * (bw - .018 - d), yt - q), .026) for sg in (1, -1) for d in (0, .014) for q in (0, .014)]; G.links = []; return G
 
 
+H = float(os.environ.get("CLOTH_H", ".0118"))     # mesh size of the big garments in the solver, m
+g_.SLEEVE = 2.5; g_.SHIRT["kappa"] = 2.6e-6; g_.WOOL["kappa"] = 1.5e-5; DENIM["kappa"] = 2.4e-5; JUMP["kappa"] = 1.8e-5; SACK["kappa"] = 5e-5
+
+
+def roll(f, clip, settle, trans, pre=45):
+    """Rest, move into the clip, the last `pre` frames of the loop as run-up, then the loop once."""
+    p, i0, T = timeline(f, clip, settle, trans); n0 = settle + trans; q = min(pre, T); return p[:n0] + p[i0 - q:i0 + T + 1], n0 + q, T
+
+
+def fitted(name):
+    """Rest figure in boots, its fit and the collider mesh of the first frame, the same for simulation, preview and bake."""
+    o = OUTFITS[name]; m = o["body"]; keep_ = MEN[m].get("outfit"); MEN[m]["outfit"] = o; f = shod(figure(m), m); MEN[m]["outfit"] = keep_; used = np.unique(f["CF"]); mp = np.full(len(f["CV"]), -1); mp[used] = np.arange(len(used)); F = Fit(f); F.full = BVH(f["CV"][used].astype(np.float32), i32(mp[f["CF"]])); return o, m, f, F
+
+
 def suit(o, F):
     """The flat garments of outfit o on fit F, in the order they are put on."""
+    o = dict(o); 
+    for k in ("shirt", "trousers", "coat"):
+        if k in o: o[k] = dict(o[k], h=H if k != "coat" else H * 1.1)
     t = dict(o["trousers"]); den = t.pop("denim", False); G = [trousers(F, **t)]; 
     if den: G[0].fabric.update(DENIM)
     G.append(shirt(F, **o["shirt"]))
@@ -74,27 +91,34 @@ def suit(o, F):
 
 
 def dress2(name, clip, settle=20, trans=26, log=True):
-    o = OUTFITS[name]; m = o["body"]; f = figure(m); MEN[m]["outfit"], keep_ = o, MEN[m].get("outfit"); f = shod(f, m); MEN[m]["outfit"] = keep_; F = Fit(f); z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); poses, i0, T = timeline(f, (z[clip + "_R"], z[clip + "_root"]), settle, trans); bV, bF, used = body_frames(f, poses); lay = Layers(bV, bF); n = len(poses); F.full = BVH(bV[0], bF); res = {}; seed = sum(map(ord, name)); quiet = "" if log else None
-    def keep(G, X): res[G.name] = np.stack(X[i0:i0 + T + 1]).astype(np.float32); lay.add(X, G.Fs)
+    o, m, f, F = fitted(name); z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); poses, i0, T = roll(f, (z[clip + "_R"], z[clip + "_root"]), settle, trans); bV, bF, used = body_frames(f, poses); lay = Layers(bV, bF); n = len(poses); res, at = {}, {}; seed = sum(map(ord, name)); quiet = "" if log else None
+    def keep(G, X): a = len(lay.F); res[G.name] = np.stack(X[i0:i0 + T + 1]).astype(np.float32); lay.add(X, G.Fs); at[G.name] = (a, len(lay.F))
     for G in suit(o, F):
         S = Solver(G); q = G.name
-        if q == "trousers": ky = F.j("shin.L")[1]; worn(G, F, .022, .055, seed, [("f" + k, .13, ky, .085, .08) for k in "LR"] + [("b" + k, .14, ky, .05, .06) for k in "LR"]); S = Solver(G); S.tris(np.full(G.n, .005)); wb = np.unique(G.part[G.ids("wband")]); t, w, d = pin_to(G.X0, bV[0], bF, wb); S.pins(wb, t, w, np.clip(d, .008, .014), np.full(len(wb), 2e-4)); X = run(S, lay, n, log=q, mu=.35, selfT=.006)
+        if q == "trousers": ky = F.j("shin.L")[1]; worn(G, F, .020, .095, seed, [("f" + k, .13, ky, .085, .08) for k in "LR"] + [("b" + k, .14, ky, .05, .06) for k in "LR"]); S = Solver(G); S.tris(np.full(G.n, .005)); wb = np.unique(G.part[G.ids("wband")]); t, w, d = pin_to(G.X0, bV[0], bF, wb); S.pins(wb, t, w, np.clip(d, .008, .014), np.full(len(wb), 2e-4)); X = run(S, lay, n, log=q, mu=.35, selfT=.006)
         elif q == "shirt":
-            worn(G, F, .03, .04, seed + 1, [("sleeve" + k, 0., -.30, .07, .08) for k in "LR"]); S = Solver(G); th = np.full(G.n, .0045)
+            worn(G, F, .036, .038, seed + 1, [("sleeve" + k, 0., -.30, .07, .08) for k in "LR"]); S = Solver(G); th = np.full(G.n, .0045)
             for r in ("rollL", "rollR"): th[G.part[G.ids(r)]] = .008
             S.tris(th); hem = np.unique(G.part[np.r_[G.ids("front", "hem"), G.ids("back", "hem")]]); X0 = G.X0.copy(); a, b, c = F.ell(np.full(len(hem), F.waist + .006), None, .006); ph = np.arctan2(X0[hem, 0] / a, (X0[hem, 2] - c) / b); X0[hem] = np.stack([a * np.sin(ph), np.full(len(hem), F.waist + .036), c + b * np.cos(ph)], 1); t, w, d = pin_to(X0, bV[0], bF, hem); S.pins(hem, t, w, np.full(len(hem), .005), np.full(len(hem), 1e-5)); S.links(G.links, 1e-6); X = run(S, lay, n, log=q, mu=.3, selfT=.005)
         elif q == "waistcoat": S.tris(np.full(G.n, .006)); S.links(G.links); X = run(S, lay, n, log=q, mu=.35, selfT=.006)
         elif q == "braces": S.tris(np.full(G.n, .0045)); e = np.unique(np.concatenate([G.part[G.ids(p, r)] for p in ("bL", "bR") for r in ("start", "end")])); t, w, d = pin_to(G.X0, bV[0], bF, e); hv = np.array([x for x, _ in G.hold]); ho = np.array([x for _, x in G.hold]); t2, w2, _ = pin_to(G.X0, bV[0], bF, hv); S.pins(np.r_[e, hv], np.r_[t, t2], np.r_[w, w2], np.r_[np.full(len(e), .011), ho], np.r_[np.full(len(e), 1e-5), np.full(len(hv), 2e-2)]); S.links(G.links, 1e-5); X = run(S, lay, n, it=4, log=q, mu=.35, selfOn=0, warm=24)
-        elif q == "bib": S.tris(np.full(G.n, .005)); hv = np.array([x for x, _ in G.hold]); t, w, d = pin_to(G.X0, bV[0], bF, np.r_[G.foot, hv]); S.pins(np.r_[G.foot, hv], t, w, np.r_[np.full(len(G.foot), .017), np.full(len(hv), .026)], np.r_[np.full(len(G.foot), 2e-4), np.full(len(hv), 1e-3)]); X = run(S, lay, n, log=q, mu=.4, selfT=.006)
+        elif q == "bib":
+            # sewn to the waistband, hung from the ends of the two straps: both are layers already simulated
+            S.tris(np.full(G.n, .005)); hv = np.array([x for x, _ in G.hold]); a0, b0 = at["trousers"]; a1, b1 = at["braces"]; V0 = lay.V[0]
+            t, w, d = pin_to(G.X0, V0, lay.F[a0:b0], G.foot); t2, w2, d2 = pin_to(G.X0, V0, lay.F[a1:b1], hv); S.pins(np.r_[G.foot, hv], np.r_[t + a0, t2 + a1], np.r_[w, w2], np.r_[np.full(len(G.foot), .004), np.full(len(hv), .004)], np.r_[np.full(len(G.foot), 2e-5), np.full(len(hv), 1e-5)]); X = run(S, lay, n, log=q, mu=.4, selfT=.006, warm=30)
         elif q == "apron": S.tris(np.full(G.n, .006)); S.links(G.links, 1e-6); hv = np.array([x for x, _ in G.hold]); t, w, d = pin_to(G.X0, bV[0], bF, hv); S.pins(hv, t, w, np.array([x for _, x in G.hold]), np.full(len(hv), 1e-3)); X = run(S, lay, n, log=q, mu=.4, selfT=.007)
-        elif q == "coat": worn(G, F, .020, .06, seed + 2); S = Solver(G); S.tris(np.full(G.n, .006)); S.links(G.links, 1e-6); X = run(S, lay, n, log=q, mu=.4, selfT=.006, drag=1.5)
+        elif q == "coat":
+            # the fronts are led by the chest while the arms come down, or a sleeve catches them; soft enough to swing
+            worn(G, F, .028, .055, seed + 2); S = Solver(G); S.tris(np.full(G.n, .006)); S.links(G.links, 1e-6)
+            nk = np.unique(G.part[G.ids("back", "neck")]); fr = np.unique(G.part[np.r_[G.ids("fL", "cf"), G.ids("fR", "cf"), G.ids("fL", "hem")[::2], G.ids("fR", "hem")[::2], G.ids("fL", "side"), G.ids("fR", "side")]]); fr = np.setdiff1d(fr, nk)
+            ids = np.r_[nk, fr]; t, w, d = pin_to(G.X0, bV[0], bF, ids); S.pins(ids, t, w, np.clip(d, .018, .060), np.r_[np.full(len(nk), 1e-3), np.full(len(fr), 6e-2)]); X = run(S, lay, n, log=q, mu=.32, selfT=.006, drag=1.5)
         keep(G, X)
     p = os.path.join(CACHE, "wear"); os.makedirs(p, exist_ok=True); np.savez(os.path.join(p, "%s-%s.npz" % (name, clip)), T=T, **res); return res, F
 
 
 COL = dict(shirt=(.42, .42, .4), trousers=(.1, .095, .09), waistcoat=(.12, .09, .07), apron=(.33, .3, .23), braces=(.2, .1, .07), bib=(.12, .14, .18), coat=(.13, .13, .14))
 def look2(name, clip, path):
-    o = OUTFITS[name]; m = o["body"]; f = figure(m); Fi = Fit(shod(f, m)); Fi.full = BVH(Fi.V, Fi.F); z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); d = np.load(os.path.join(CACHE, "wear", "%s-%s.npz" % (name, clip))); R, r = z[clip + "_R"], z[clip + "_root"]; T = len(R); P = []; f2 = shod(f, m); GS = suit(o, Fi)
+    o, m, f2, Fi = fitted(name); z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); d = np.load(os.path.join(CACHE, "wear", "%s-%s.npz" % (name, clip))); R, r = z[clip + "_R"], z[clip + "_root"]; T = len(R); P = []; GS = suit(o, Fi)
     for k, (i, yaw) in enumerate(((0, .5), (int(T * .25), -.7), (int(T * .5), 1.9), (int(T * .75), 3.6))):
         M = rot((0, 1, 0), yaw); off = [k * .95 - 1.425, 0, 0]; V = skin(f2["CV"], f2["CW"], f2["J"], R[i], fk(f2["J"], R[i], r[i])); P.append((V @ M.T + off, f2["CF"], (.42, .28, .2)))
         for G in GS: P.append((d[G.name][i] @ M.T + off, G.Fs, COL[G.name]))
