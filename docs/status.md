@@ -2295,3 +2295,16 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - **Next:** review the core shell and men prototype; blind comparison of old and new men by a critic who built nothing; integrate on `showpiece`; sound and trace modules when a builder slot is free; first critic round on the running walkthrough, against the old viewer.
 - **Limits in force:** at most 4 builders, one GPU or heavy Blender job at a time (`tools/gpu_lock.sh`), disk about 14 GB free with a stop at 6 GB, no billed services.
 - **Owed, unchanged:** D171 and check:ui on `main` after the glazing merge need a quiet machine.
+
+## State on 2026-12-22, night (branch `showpiece`)
+
+- **Merged on `showpiece`:** stage core (648229c0) and stage hall (b070ee5c). Both years are walkable with `npm run dev:stage`; men are boxes, cars load from the unmerged `stage-cars`.
+- **Measured by the core builder** (2560x1440, high tier, render scale 0.55, real hall and cars, box men, machine load 69 to 80): whole GPU frame median 13.8 to 14.8 ms over six views (target 13.5), best tenth 10.4 to 13.4. Live: 12 of 16 measurements at a median of 16.7 ms, three at 33, one at 83. Main thread 13 to 15 ms per frame, mostly draw submission. **The frame budget is not met, and the men are still to come.**
+- **Not tested:** phone, low tier; WebGL2 with the real hall. No critic has seen anything yet. No checklist score has changed.
+- **Running:** hall round 2 (right age of the building, clutter, street; D250), men prototype, cars, sound (new, branch `stage-audio`).
+- **Next:** merge cars; blind test of the men prototype; core round 2 (main-thread cost with render bundles, trace module, start view); first critic round.
+
+| Agent run | Model, effort | Tokens (harness figure at the end of the run) | Time |
+|---|---|---|---|
+| Stage hall, round 1 | Opus, high | 258k | 2 h 25 min |
+| Stage core, round 1 | Opus, high | 252k | 2 h 37 min |
