@@ -6,6 +6,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import { HALL, JOHN_R, FT } from "./plan";
+import { SHADOW_LAYER } from "./pool";
 
 const { Fn, If, Loop, float, int, ivec2, vec2, vec3, vec4, uniform, texture, positionWorld, screenCoordinate, interleavedGradientNoise, select } = TSL as any;
 const W = THREE as any;
@@ -59,6 +60,7 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
     const cam = shadow.camera as THREE.OrthographicCamera;
     Object.assign(cam, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2, near: 0, far: range });
     cam.updateProjectionMatrix();
+    cam.layers.enable(SHADOW_LAYER);
     shadow.bias = 0;
     shadow.normalBias = 0.012;
     shadow.autoUpdate = false;

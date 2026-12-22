@@ -180,8 +180,16 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
       m.z += pz * k;
     }
   }
-  for (const m of men) if (m.moving) pushOut(m, boxes, 0.2);
+  // boxes by strips of the hall, so that a man asks only those beside him
+  const strip = new Map<number, Box[]>();
+  for (const b of boxes) for (let k = Math.floor((b.z0 - 0.2) / STRIP); k <= Math.floor((b.z1 + 0.2) / STRIP); k++) {
+    const l = strip.get(k);
+    if (l) l.push(b);
+    else strip.set(k, [b]);
+  }
+  for (const m of men) if (m.moving) { const l = strip.get(Math.floor(m.z / STRIP)); if (l) pushOut(m, l, 0.2); }
 }
+const STRIP = 2;
 export function pushOut(m: { x: number; z: number }, boxes: Box[], r: number): void {
   for (const b of boxes) {
     if (m.x <= b.x0 - r || m.x >= b.x1 + r || m.z <= b.z0 - r || m.z >= b.z1 + r) continue;

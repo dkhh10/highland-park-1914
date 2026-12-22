@@ -24,6 +24,7 @@ simulation. Numbers live in `world/stage/core/plan.ts` and `ops.ts`.
 | Chassis crosswise to the row; radiators towards each row's truck aisle | estimate (D247): lengthwise leaves 1 to 2 ft between neighbours |
 | Shafts and columns already as on the 1914 plan | estimate (D248) |
 | Place, side and posture of each man of a gang; changes of place inside an operation | estimate; S001 gives gang and work, not places |
+| Who fetches a part and how: one man for tank, dash, muffler and radiator, two for an axle, three for frame and motor (`CREW`); sets out 14 s before the part goes on, lifts it 7 s before (`CARRY`) | estimate; S001 pp.135-136 gives only that parts were brought by hand |
 | Order in which kits go onto the car inside operation 4 (engine .08, dash .28, tank .42, muffler .58, radiator .72, small parts .90 of the operation) | estimate; the simulation times only the whole operation |
 | Kits lie beside the stand; which kit lies where | estimate; that everything was brought by hand is S001 pp.135-136 |
 | Truck aisles, docks at the south end, return through the west bay, order of the trucks | estimate; stock locations and distances are not stated in S001 |
@@ -60,8 +61,25 @@ the operations evenly (`chassis.B.station.zone_length`, estimate); the 1914 plan
 Ruling D249: men, cars **and** supply equipment stand at the simulated zone. `ZONES` in `plan.ts` reads
 the zones from the scenario; `ZONE_NOTE` is the sentence the viewer shows for it.
 
+Tank, dash and radiator: the first man of operations 8, 18 and 38 takes the part from the platform over the line (radiators for
+lines 1 and 2 from the table at the foot of the slide), holds it until his car is there and puts it on after about a third of the
+operation (`FETCHED`). Platform and slide: S106 p.672, S001; that this man fetches it, and when: estimate.
+
 A waiting man takes the next part in his hand when a car comes within 1.8 m (`HELD` in `ops.ts`): the
 parts are S001's, that he holds them ready is an estimate.
+
+## 3a. Paths of light (`world/stage/trace/`)
+
+An interpretation, and labelled so on screen. The form follows the chronocyclegraphs of Frank B. and Lillian M. Gilbreth (small lamps
+on the hands, a current interrupted at a steady beat, one long exposure; general knowledge, **no entry in `docs/sources.md` yet**).
+The Gilbreths did not make one at Highland Park, and the panel does not say they did.
+
+| Shown | Status |
+|---|---|
+| One dash = 0.5 s of simulated time, lit for 62 % of it, thick end in front; a lamp that stands swells with the time it stands | choice |
+| Who works at which car or zone, when he walks, when a car moves | simulation |
+| The way a man takes between two places, the height of his hand (about 1.04 m, or the work point), the place of the lamp on a car (1.32 m over the wheels' plane) | estimate (choreography) |
+| Window of 600 s of simulated time; older dashes go out | choice |
 
 ## 4. Light and visitor
 

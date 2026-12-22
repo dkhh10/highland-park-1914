@@ -81,7 +81,25 @@ export const GANG_PLACES: Record<number, PlaceId[][]> = {
 export const WAIT_PLACES: [number, number][] = [[0.42, 0.84], [2.08, -0.4], [-0.42, -0.84], [2.05, 0.4], [-0.42, 0.84], [0.42, -0.84]];
 
 /** Share of op04 after which a component has left the floor beside the stand (order S142 p.761, S143 p.443; shares are estimates). */
-export const KIT_USED_AT: Record<string, number> = { motor: 0.08, dash: 0.28, tank: 0.42, muffler: 0.58, radiator: 0.72, small_parts: 0.9 };
+export const KIT_USED_AT: Record<string, number> = { front_axle: 0.35, rear_axle: 0.6, frame: 0.4, motor: 0.08, dash: 0.28, tank: 0.42, muffler: 0.58, radiator: 0.72, small_parts: 0.9 };
+
+/**
+ * Who brings a part from its kit to the car in 1913: men of the gang (index) and where each stands while it goes on
+ * (chassis-local [a, l]). S001 pp.135-136: everything was carried by hand; who and how is an estimate.
+ */
+export const CREW: Record<string, { men: number[]; at: [number, number][] }> = {
+  front_axle: { men: [0, 1], at: [[1.27, 1.14], [1.27, -1.14]] }, rear_axle: { men: [2, 3], at: [[-1.27, 1.14], [-1.27, -1.14]] },
+  frame: { men: [0, 1, 2], at: [[2.1, 0], [-1.98, 0.3], [-1.98, -0.3]] },
+  motor: { men: [1, 2, 3], at: [[0.42, 0.66], [2.1, 0], [0.42, -0.66]] },
+  dash: { men: [0], at: [[0.42, -0.66]] }, tank: { men: [1], at: [[-0.42, 0.66]] }, muffler: { men: [2], at: [[-0.42, -0.66]] }, radiator: { men: [3], at: [[2.1, 0]] },
+};
+/** The carrier's timetable (ms before the part goes on): sets out for the kit, lifts the part; and how long his hands stay on it afterwards. Estimates. */
+export const CARRY = { go: 14000, lift: 7000, hold: 2000 } as const;
+/** 1914: parts that a man takes from the stock beside or over the line and holds until the car is there. Hands reach the car after this share of the operation. */
+export const FETCHED: Readonly<Record<number, { part: string; on: number; next: number }>> = { 8: { part: "tank", on: 0.34, next: 0.62 }, 18: { part: "dash", on: 0.34, next: 0.62 }, 38: { part: "radiator", on: 0.34, next: 0.62 } };
+
+/** Side of the man who fetches: towards the stock between lines 1 and 2. */
+export const fetchSide = (line: number): 1 | -1 => (line === 2 ? -1 : 1);
 
 /** Operations that put a part on the car; shown first when several run on one car (contract CarPose.work). */
 export const FITTING_OPS = new Set([1, 2, 3, 8, 10, 18, 19, 33, 38]);

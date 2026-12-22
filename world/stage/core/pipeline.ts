@@ -10,6 +10,8 @@ import * as TSL from "three/tsl";
 import type { StageSun, StageTier, Year } from "../contract";
 import { dayOfYear, sunDirectionWorld, sunPosition } from "../../src/lighting/sun";
 import { FT, HALL, JOHN_R } from "./plan";
+import { overlay } from "./overlay";
+import { SHADOW_LAYER, poolStats } from "./pool";
 import { SunShadowNode, gate, uNoise, uSun } from "./sunshadow";
 import { PassNames } from "./timing";
 
@@ -86,6 +88,8 @@ export class Pipeline {
   private readonly hist = [rt("history a"), rt("history b")];
   private readonly bloomRT: THREE.RenderTarget[] = Array.from({ length: 5 }, (_, i) => rt(`bloom down ${i}`));
   private readonly bloomUp: THREE.RenderTarget[] = Array.from({ length: 4 }, (_, i) => rt(`bloom up ${i}`));
+  /** Light traces at output size (overlay.ts), made when they are first wanted. */
+  private traceRT: THREE.RenderTarget | null = null;
   private readonly eyeRT = [rt("eye a", THREE.FloatType, THREE.RGBAFormat, false), rt("eye b", THREE.FloatType, THREE.RGBAFormat, false)];
 
   // uniforms
@@ -95,8 +99,8 @@ export class Pipeline {
     reset: uniform(1), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "up" | "eye" | "final" | "taa", THREE.NodeMaterial>;
-  private tHist: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa", THREE.NodeMaterial>;
+  private tHist: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
     this.T = TIERS[o.tier];
@@ -136,6 +140,7 @@ export class Pipeline {
       L.shadow.mapSize.set(2048, 2048);
       Object.assign(L.shadow.camera, { left: -22, right: 22, top: 12, bottom: -12, near: 1, far: 80 });
       L.shadow.bias = -0.0005; L.shadow.normalBias = 0.02;
+      L.shadow.camera.layers.enable(SHADOW_LAYER);
     }
     this.setSun();
   }
@@ -198,10 +203,11 @@ export class Pipeline {
     })();
 
     // ---------------------------------------------------------- floor reflections (half size)
+    const FLAT = 0.015; // the floor itself, not the hammer that lies on it: a metal reflects otherwise
     const ssr = Fn(() => {
       const p = snap(uv()).toVar(), d = depthAt(p).toVar(), res = vec4(0).toVar(), G = tG.load(px(p)).toVar();
       const P = viewAt(p, d).toVar(), Pw = toWorld(P).toVar(), Nw = u.viewInv.mul(vec4(G.xyz.normalize(), 0)).xyz.toVar();
-      If(d.lessThan(1).and(Nw.y.greaterThan(0.9)).and(Pw.y.lessThan(0.06)).and(G.w.lessThan(0.75)).and(Pw.x.lessThan(HALL.maxX)), () => {
+      If(d.lessThan(1).and(Nw.y.greaterThan(0.9)).and(Pw.y.lessThan(FLAT)).and(G.w.lessThan(0.75)).and(Pw.x.lessThan(HALL.maxX)), () => {
         // one sharp ray, spread by the roughness, a different one each frame
         const a = G.w.mul(G.w).toVar(), r1 = ign(5), r2 = ign(41).mul(Math.PI * 2), th = sqrt(a.mul(a).mul(r1).div(r1.mul(0.9).oneMinus().max(0.02))).min(0.6);
         const h = Nw.add(vec3(cos(r2), 0, sin(r2)).mul(th)).normalize(), I = Pw.sub(u.viewInv.element(3).xyz).normalize();
@@ -272,39 +278,53 @@ export class Pipeline {
     // ---------------------------------------------------------- light put together (render size)
     const tAo = texture(this.aoRT.texture), tSsr = texture(this.ssrRT.texture), tShaft = texture(this.shaftRT.texture);
     void gate;
+    const tOld = (this.tOld = texture(this.litRT[1].texture));
     const lit = Fn(() => {
       const p = uv(), at = ivec2(screenCoordinate.xy), c = tCol.load(at).rgb.max(0).min(vec3(2000)).toVar(), d = tDepth.load(at).r, amb = tAmb.load(at).toVar(), G = tG.load(at).toVar();
       const z = viewZ(d).negate().toVar();
       // four half-size neighbours, those of the same surface count
       const h = p.mul(u.half).sub(0.5).toVar(), b = floor(h).toVar(), f = h.sub(b).toVar(), oc = float(0).toVar(), w = float(1e-4).toVar();
-      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
-        const s = tAo.load(ivec2(b.add(vec2(x, y)).clamp(vec2(0), u.half.sub(1)))).xy, bw = (x ? f.x : f.x.oneMinus()).mul(y ? f.y : f.y.oneMinus()).add(0.05);
+      const tap = (x: number, y: number, bw: any) => {
+        const s = tAo.load(ivec2(b.add(vec2(x, y)).clamp(vec2(0), u.half.sub(1)))).xy;
         const k = bw.mul(exp(abs(s.y.sub(z)).div(z.mul(0.02).add(0.01)).negate())); oc.addAssign(s.x.mul(k)); w.addAssign(k);
-      }
+      };
+      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) tap(x, y, (x ? f.x : f.x.oneMinus()).mul(y ? f.y : f.y.oneMinus()).add(0.05));
+      // a place somebody has just walked away from has no earlier frames to settle the noise: there it is averaged over
+      // its whole pattern in this one, or it stands behind him as a comb
+      const hp = p.sub(tVel.load(at).xy.mul(vec2(0.5, -0.5))), was = u.viewOld.mul(vec4(toWorld(viewAt(p, d)), 1)).z.negate();
+      const bare = d.lessThan(1).and(tOld.load(px(hp)).a.lessThan(was.mul(0.94).sub(0.03))).or(u.reset.greaterThan(0.5)).toVar();
+      If(bare, () => { for (const [x, y] of [[-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [2, 0], [-1, 1], [2, 1], [-1, 2], [0, 2], [1, 2], [2, 2]] as const) tap(x, y, float(0.25)); });
       const V = mix(float(1), select(w.greaterThan(1e-3), oc.div(w), float(1)), u.aoOn).toVar();
       // light that bounces inside the cavity again (Jimenez 2016), for a mid albedo
       const Vm = max(V, V.mul(V).mul(0.3).add(0.08).mul(V).add(V.mul(0.62)));
-      const spec = amb.a.toVar(), so = clamp(V.add(0.35).pow(mix(1, 2.5, G.w.oneMinus())), 0, 1);
+      // the mirror part of the ambient light is kept as one number; its colour is that of what is left without the diffuse
+      // part. Taken out as grey it left the blue of the sky behind in every pool
+      const rest = c.sub(amb.rgb).max(0).toVar(), spec = rest.mul(amb.a.div(dot(rest, vec3(1 / 3)).max(1e-5)).min(1)).toVar(), so = clamp(V.add(0.35).pow(mix(1, 2.5, G.w.oneMinus())), 0, 1);
       c.subAssign(amb.rgb.mul(Vm.oneMinus()));
-      c.subAssign(vec3(spec).mul(so.oneMinus()));
+      c.subAssign(spec.mul(so.oneMinus()));
       If(u.ssrOn.greaterThan(0.5), () => {
-        const s = tSsr.sample(p).toVar();
-        If(s.a.greaterThan(0.001), () => {
-          const P = viewAt(p, d), nv = clamp(dot(P.negate().normalize(), G.xyz.normalize()), 0.02, 1);
+        const P = viewAt(p, d).toVar();
+        If(d.lessThan(1).and(G.w.lessThan(0.75)).and(toWorld(P).y.lessThan(FLAT)), () => {
+          // five half-size samples, bright ones held back (Karis), or a single ray that met the sky stands as a square
+          const s = vec4(0).toVar(), sw = float(0).toVar(), o = mix(0.75, 1.75, smoothstep(0.05, 0.4, G.w)).div(u.half).toVar();
+          for (const [x, y] of [[0, 0], [1, 0.4], [-0.4, 1], [-1, -0.4], [0.4, -1]] as const) { const q = tSsr.sample(p.add(vec2(x, y).mul(o))).level(0).toVar(), k = float(1).div(luminance(q.rgb).mul(3).add(1)); s.addAssign(q.mul(k)); sw.addAssign(k); }
+          s.divAssign(sw);
+          const nv = clamp(dot(P.negate().normalize(), G.xyz.normalize()), 0.02, 1);
           // reflectance of a dielectric floor for this angle and roughness (Karis 2014)
           const r = vec4(G.w.mul(-1).add(1), G.w.mul(-0.0275).add(0.0425), G.w.mul(-0.572).add(1.04), G.w.mul(0.022).sub(0.04));
           const a4 = min(r.x.mul(r.x), exp(nv.mul(-9.28 * Math.LN2))).mul(r.x).add(r.y), F = a4.mul(-1.04).add(r.z).mul(0.04).add(a4.mul(1.04).add(r.w)).max(0);
-          c.assign(max(c.sub(vec3(spec.mul(so).mul(s.a))), 0).add(s.rgb.mul(F)));
+          c.assign(max(c.sub(spec.mul(so).mul(s.a)), 0).add(s.rgb.mul(F)));
         });
       });
       const s = tShaft.sample(p).toVar();
+      If(bare, () => { for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const) s.addAssign(tShaft.sample(p.add(vec2(x, y).mul(1.25).div(u.half))).level(0)); s.divAssign(5); });
       c.assign(mix(c, c.max(0).mul(s.a).add(s.rgb), u.shaftOn));
       return vec4(c.max(0), z.min(60000)); // depth travels with the light: the next frame asks what stood here
     })();
 
     // ---------------------------------------------------------- temporal upscaling
     this.tHist = texture(this.hist[0].texture); this.tEye = texture(this.eyeRT[0].texture);
-    const tLit = (this.tLit = texture(this.litRT[0].texture)), tOld = (this.tOld = texture(this.litRT[1].texture));
+    const tLit = (this.tLit = texture(this.litRT[0].texture));
     const taa = Fn(() => {
       const p = uv(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar();
       const enc = (c: any) => c.div(luminance(c).mul(k).add(1)), dec = (c: any) => c.div(luminance(c).mul(k).negate().add(1).max(1e-3));
@@ -315,7 +335,7 @@ export class Pipeline {
       for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
         const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)).toVar();
         const e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
-        sum.addAssign(c.mul(w)); sw.addAssign(w); const v = exp(dot(e, e).mul(-1.1)).toVar(); soft.addAssign(c.mul(v)); ss.addAssign(v); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
+        sum.addAssign(c.mul(w)); sw.addAssign(w); const v = exp(dot(e, e).mul(-0.6)).toVar(); soft.addAssign(c.mul(v)); ss.addAssign(v); m1.addAssign(c); m2.addAssign(c.mul(c)); wmax.assign(max(wmax, w));
         if ((x + y) % 2 === 0) { // centre and corners are enough to find the nearer surface
           const dd = tDepth.load(ivec2(q)).r.toVar();
           If(dd.lessThan(best), () => { best.assign(dd); bp.assign(q); });
@@ -350,8 +370,13 @@ export class Pipeline {
 
     // ---------------------------------------------------------- bloom, the eye, the curve
     this.tDown = texture(this.hist[0].texture);
-    const down = (first: boolean) => Fn(() => {
-      const p = uv(), o = this.texel, t = (x: number, y: number) => this.tDown.sample(p.add(vec2(x, y).mul(o))).rgb;
+    // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
+    this.traceRT = rt("light traces"); this.tTrace = texture(this.traceRT.texture);
+    this.tEyeNow = texture(this.eyeRT[0].texture);
+    const dusk = mix(vec3(1), vec3(0.105, 0.125, 0.17), overlay.uShown);
+    const down = (first: boolean, traced = false) => Fn(() => {
+      const k = traced ? this.tEye.load(ivec2(0)).r.max(0.5).toVar() : null;
+      const p = uv(), o = this.texel, t = (x: number, y: number) => { const q = p.add(vec2(x, y).mul(o)), c = this.tDown.sample(q).rgb; return traced ? c.mul(dusk).add(this.tTrace.sample(q).rgb.div(k)) : c; };
       const box4 = (a: any, b: any, c: any, d: any) => { if (!first) return a.add(b).add(c).add(d).mul(0.25); const w = (v: any) => float(1).div(luminance(v).add(1)); const wa = w(a), wb = w(b), wc = w(c), wd = w(d); return a.mul(wa).add(b.mul(wb)).add(c.mul(wc)).add(d.mul(wd)).div(wa.add(wb).add(wc).add(wd)); };
       const c = t(0, 0).toVar(), a = t(-2, -2).toVar(), b = t(0, -2).toVar(), d = t(2, -2).toVar(), e = t(-2, 0).toVar(), f = t(2, 0).toVar(), g = t(-2, 2).toVar(), h = t(0, 2).toVar(), i = t(2, 2).toVar();
       return vec4(box4(t(-1, -1), t(1, -1), t(-1, 1), t(1, 1)).mul(0.5).add(box4(a, b, e, c).add(box4(b, d, c, f)).add(box4(e, c, g, h)).add(box4(c, f, h, i)).mul(0.125)), 1);
@@ -375,9 +400,9 @@ export class Pipeline {
       const rate = select(want.lessThan(old), float(2.2), float(1.1));
       return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
     })();
-    this.tFinal = texture(this.hist[0].texture); this.tEyeNow = texture(this.eyeRT[0].texture);
+    this.tFinal = texture(this.hist[0].texture);
     const tBloom = texture(this.bloomUp[0].texture);
-    const final = Fn(() => {
+    const final = (traced: boolean) => Fn(() => {
       const p = uv(), q = p.sub(0.5), r2 = dot(q, vec2(1.2, 1).mul(q)).toVar(), o = vec2(1).div(u.out);
       const c0 = this.tFinal.sample(p).rgb.toVar();
       // the lens: colour drifts apart by less than a pixel towards the corners
@@ -390,7 +415,8 @@ export class Pipeline {
       const M = m(c).toVar(), nn = n.map((v) => m(v).toVar()), lo = min(M, min(min(nn[0], nn[1]), min(nn[2], nn[3]))), hi = max(M, max(max(nn[0], nn[1]), max(nn[2], nn[3])));
       const avg = nn[0].add(nn[1]).add(nn[2]).add(nn[3]).mul(0.25);
       c.assign(iv(clamp(M.add(M.sub(avg).mul(0.55)), lo.mul(0.96), hi.mul(1.02).min(vec3(0.999)))));
-      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055)));
+      if (traced) { c.mulAssign(dusk); c.addAssign(this.tTrace.sample(p).rgb.div(e)); }
+      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(traced ? mix(float(0.055), float(0.12), overlay.uShown) : 0.055)));
       c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
       const t = agxToneMapping(c, e).toVar();
       // AgX leaves the picture flat on purpose: contrast around mid grey and a little colour back
@@ -403,7 +429,8 @@ export class Pipeline {
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final, "curve and lens") };
+    this.m = { ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    overlay.depth = tDepth;
     void normalize; void step;
   }
 
@@ -418,6 +445,8 @@ export class Pipeline {
     this.sceneRT.setSize(this.W, this.H); this.litRT.forEach((t) => t.setSize(this.W, this.H));
     for (const t of [this.aoRT, this.ssrRT, this.shaftRT]) t.setSize(this.W / 2, this.H / 2);
     for (const t of this.hist) t.setSize(this.out.x, this.out.y);
+    if (overlay.shown > 0) this.traceRT!.setSize(this.out.x, this.out.y);
+    overlay.uDepthSize.value.set(this.W, this.H);
     // from a quarter of the size: the picture is free of single bright pixels by now, and half size costs three times as much
     this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
     this.bloomUp.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
@@ -444,7 +473,7 @@ export class Pipeline {
       L.target.position.set(HALL.maxX - 3, 0, Math.round(c.position.z)); L.target.updateMatrixWorld();
       L.position.copy(L.target.position).addScaledVector(this.sun.direction, 40);
       r.render(this.scene, c);
-      this.info.draws = r.info.render.drawCalls; this.info.triangles = r.info.render.triangles;
+      this.info.draws = r.info.render.drawCalls + poolStats.draws(); this.info.triangles = r.info.render.triangles + poolStats.triangles();
       return;
     }
     const i = this.frame++;
@@ -465,7 +494,7 @@ export class Pipeline {
     r.setMRT(this.mrt);
     r.setRenderTarget(this.sceneRT);
     r.render(this.scene, c);
-    this.info.draws = r.info.render.drawCalls; this.info.triangles = r.info.render.triangles;
+    this.info.draws = r.info.render.drawCalls + poolStats.draws(); this.info.triangles = r.info.render.triangles + poolStats.triangles();
     r.setMRT(null);
     c.clearViewOffset(); c.updateProjectionMatrix();
     velocity.setProjectionMatrix(null);
@@ -474,15 +503,27 @@ export class Pipeline {
     if (this.on.ao) this.pass(this.m.ao, this.aoRT);
     if (u.ssrOn.value) this.pass(this.m.ssr, this.ssrRT);
     this.pass(this.m.shafts, this.shaftRT);
+    this.tOld.value = this.litRT[1 - a].texture;
     this.pass(this.m.lit, this.litRT[a]);
-    this.tLit.value = this.litRT[a].texture; this.tOld.value = this.litRT[1 - a].texture;
+    this.tLit.value = this.litRT[a].texture;
     this.tHist.value = old.texture; this.tEye.value = eOld.texture;
     this.pass(this.m.taa, H);
+    const traced = overlay.shown > 0;
+    if (traced) {
+      this.traceRT!.setSize(this.out.x, this.out.y);
+      this.names.label = "light traces";
+      r.setRenderTarget(this.traceRT);
+      r.setClearColor(0x000000, 0);
+      r.render(overlay.scene, c);
+      this.names.label = null;
+    }
+    // the eye keeps looking at the hall, not at the lamps
+    this.tMeter.value = traced ? this.litRT[a].texture : this.bloomRT[3].texture;
     let src = H.texture;
     this.bloomRT.forEach((t, k) => {
       this.tDown.value = src;
       this.texel.value.set(1 / (src.image as { width: number }).width, 1 / (src.image as { height: number }).height);
-      this.pass(k ? this.m.down : this.m.down0, t);
+      this.pass(k ? this.m.down : traced ? this.m.down0t : this.m.down0, t);
       src = t.texture;
     });
     this.pass(this.m.eye, E);
@@ -493,14 +534,15 @@ export class Pipeline {
       this.pass(this.m.up, this.bloomUp[k]);
     }
     this.tFinal.value = H.texture; this.tEyeNow.value = E.texture;
-    this.pass(this.m.final, null);
+    this.pass(traced ? this.m.finalt : this.m.final, null);
   }
   private readonly mrt = mrt({ output, velocity, gbuf: vec4(normalView, roughness), ambient: vec4(ambD, dot(ambS, vec3(1 / 3))) });
 
   /**
    * GPU times of the frames since the last call, one record per frame. On Apple GPUs a pass starts
    * its vertex work long before its pixels get their turn, so begin-to-end times overlap; a pass is
-   * charged from the end of the pass before it. "frame" is first begin to last end.
+   * charged from the end of the pass before it. "frame" is the sum: first begin to last end would count
+   * the tail of the frame before as well when frames queue up.
    */
   async passes(): Promise<Record<string, number>[]> {
     type Pool = { queryOffsets: Map<string, number>; currentQueryIndex: number; querySet: unknown; resolveBuffer: unknown; resultBuffer: { mapAsync(m: number, o: number, n: number): Promise<void>; getMappedRange(o: number, n: number): ArrayBuffer; unmap(): void } };
@@ -517,13 +559,12 @@ export class Pipeline {
     const T = new BigUint64Array(pool.resultBuffer.getMappedRange(0, n * 8)), t0 = T.reduce((x, y) => (y && y < x ? y : x), T[0]);
     const list = [...at].map(([uid, o]) => ({ name: this.names.names.get(uid) ?? "other", frame: Number(/:f(\d+)$/.exec(uid)?.[1] ?? 0), a: Number(T[o] - t0) / 1e6, b: Number(T[o + 1] - t0) / 1e6 })).sort((x, y) => x.b - y.b);
     pool.resultBuffer.unmap();
-    const out = new Map<number, Record<string, number>>(), first = new Map<number, number>();
+    const out = new Map<number, Record<string, number>>();
     let prev = 0;
     for (const q of list) {
-      const r = out.get(q.frame) ?? out.set(q.frame, {}).get(q.frame)!, begin = Math.max(prev, q.a);
-      if (!first.has(q.frame)) first.set(q.frame, begin);
-      r[q.name] = (r[q.name] ?? 0) + Math.max(0, q.b - begin);
-      r.frame = q.b - first.get(q.frame)!;
+      const r = out.get(q.frame) ?? out.set(q.frame, {}).get(q.frame)!, ms = Math.max(0, q.b - Math.max(prev, q.a));
+      r[q.name] = (r[q.name] ?? 0) + ms;
+      r.frame = (r.frame ?? 0) + ms;
       prev = Math.max(prev, q.b);
     }
     return [...out.values()];

@@ -7,17 +7,21 @@ import * as TSL from "three/tsl";
 import type { HallAmbient } from "./ambient";
 import type { LayerTextures } from "./textures";
 import { SHAFT } from "./constants";
+import { pooledPosition } from "../core/pool";
 import { skyRadiance, uLight, uSunDir } from "./sky";
 
 const {
   Fn, vec2, vec3, vec4, float, int, max, min, clamp, mix, fract, abs, dot, cross, sin, cos, exp, sqrt, floor, step, smoothstep, texture, attribute, uv, varying, dFdx, dFdy, fwidth,
-  positionLocal, normalLocal, positionWorld, positionView, positionViewDirection, normalViewGeometry, normalWorldGeometry, normalView, normalWorld, cameraViewMatrix, cameraPosition, uniform, pow, instanceIndex, hash,
+  positionWorld, positionView, positionViewDirection, normalViewGeometry, normalWorldGeometry, normalView, normalWorld, cameraViewMatrix, cameraPosition, uniform, pow, instanceIndex, hash,
 } = TSL as any;
 
 export const LAYER = { limewash: 0, board: 1, cast: 2, floorWorn: 3, floorPlain: 4, floorOil: 5, floorCrack: 6, brickIn: 7, brickOut: 8, steel: 9, rust: 10, planks: 11, timber: 12, leather: 13, cloth: 14, smooth: 15 } as const;
 
 export interface HallTextures { layers: LayerTextures; stain: THREE.Texture; noise: THREE.Texture; splat: THREE.Texture; lm: THREE.Texture; lmc: THREE.Texture; decals: THREE.Texture }
-export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; spin: THREE.Material; belt: THREE.Material; uniforms: { lmRange: any; lmOn: any; turn: any; travel: any }; lmNodes: any[]; lmcNodes: any[]; splatNodes: any[] }
+export interface HallMaterials { masonry: THREE.Material; floor: THREE.Material; object: THREE.Material; glass: THREE.Material; decal: THREE.Material; glow: THREE.Material; spin: THREE.Material; belt: THREE.Material; uniforms: { lmRange: any; lmOn: any; turn: any; turnBefore: any; travel: any }; lmNodes: any[]; lmcNodes: any[]; splatNodes: any[] }
+
+/** Rows of an instance (core/pool.ts): matrix, place on the light map or sign sheet, seed. */
+export const HALL_ROWS = ["iM0", "iM1", "iM2", "aLm", "aSeed"];
 
 const lum = (c: any) => dot(c, vec3(0.2126, 0.7152, 0.0722));
 const LM_GAMMA = 3;
@@ -39,7 +43,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   const n = (k: number, p: any, scale = 1) => N(k, p.div(sizes[k] * scale));
   const nz = (p: any, period: number) => texture(tx.noise, p.div(period));
   const nxy = (t: any) => t.xy.mul(2).sub(1);
-  const uniforms = { lmRange: uniform(1), lmOn: uniform(0), turn: uniform(0), travel: uniform(0) };
+  const uniforms = { lmRange: uniform(1), lmOn: uniform(0), turn: uniform(0), turnBefore: uniform(0), travel: uniform(0) };
   const lmNodes: any[] = [], lmcNodes: any[] = [], splatNodes: any[] = [];
 
   const lightmapped = (nDetailWorld: any) => {
@@ -55,7 +59,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // ---------------------------------------------------------------- masonry
   const masonry = new THREE.MeshStandardNodeMaterial({ name: "hall_masonry" });
   {
-    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), st = uv(0);
+    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0);
     const k = varying(col.a.mul(255)).add(0.5).floor(), P = positionWorld, y = P.y, isCol = step(0.24, mk.z);
     const q = st.add(vec2(seed.mul(13.7), seed.mul(7.9)));
     // layer size by substrate: board 2.0, cast 2.16, bricks 2.0 / 1.0
@@ -142,7 +146,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // ---------------------------------------------------------------- steel, wood, cloth, glass bulbs
   const objectMaterial = (name: string, move: "none" | "spin" | "belt") => {
     const object = new THREE.MeshStandardNodeMaterial({ name });
-    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), P = positionWorld;
+    const mk = attribute("_mask", "vec4"), col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), P = positionWorld;
     const k = varying(col.a.mul(255)).add(0.5).floor(), q = uv(0).add(vec2(seed.mul(17.3), seed.mul(5.1)).mul(step(k, 15.5))).add(vec2(0, move === "belt" ? uniforms.travel : 0));
     const sz = (TSL as any).uniformArray(sizes.map((s) => s), "float").element(int(k));
     const sA = A(k, q.div(sz)).toVar(), sN = N(k, q.div(sz)).toVar();
@@ -165,12 +169,12 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const nv = bump(nxy(sN).mul(0.9), q).toVar();
     object.colorNode = c; object.roughnessNode = clamp(rough, 0.16, 1); object.metalnessNode = metal; object.normalNode = nv; object.aoNode = mk.x.mul(sN.a);
     object.userData.hallIrradiance = hall.irradiance(P.add(normalWorldGeometry.mul(0.12)), toWorld(nv)).mul(mk.x.mul(0.6).add(0.4));
-    if (move === "spin") object.positionNode = Fn(() => {
+    object.positionNode = pooledPosition(HALL_ROWS, null, move !== "spin" ? null : (p, m, old) => {
       // every turning part sits on one axis, so one rotation in the world serves all instances
-      const c0 = cos(uniforms.turn), s0 = sin(uniforms.turn), d = positionLocal.xy.sub(vec2(SHAFT.x, SHAFT.y)), m = normalLocal.xy;
-      normalLocal.assign(vec3(m.x.mul(c0).sub(m.y.mul(s0)), m.x.mul(s0).add(m.y.mul(c0)), normalLocal.z));
-      return vec3(d.x.mul(c0).sub(d.y.mul(s0)).add(SHAFT.x), d.x.mul(s0).add(d.y.mul(c0)).add(SHAFT.y), positionLocal.z);
-    })();
+      const a0 = old ? uniforms.turnBefore : uniforms.turn, c0 = cos(a0), s0 = sin(a0), turn = (q: any) => vec2(q.x.mul(c0).sub(q.y.mul(s0)), q.x.mul(s0).add(q.y.mul(c0)));
+      const axis = vec2(SHAFT.x, SHAFT.y);
+      return { p: vec3(turn(p.xy.sub(axis)).add(axis), p.z), n: m && vec3(turn(m.xy), m.z) };
+    });
     return object;
   };
   const object = objectMaterial("hall_object", "none"), spin = objectMaterial("hall_spin", "spin"), belt = objectMaterial("hall_belt", "belt");
@@ -186,7 +190,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // ---------------------------------------------------------------- window panes
   const glass = new THREE.MeshBasicNodeMaterial({ name: "hall_glass", transparent: true, depthWrite: false, side: THREE.DoubleSide });
   {
-    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), st = uv(0), P = positionWorld;
+    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0), P = positionWorld;
     const id = varying(col.r.mul(2)), low = varying(col.g.mul(2));
     const r1 = hash(id.mul(991).add(seed.mul(7919)).add(3)), r2 = hash(id.mul(613).add(seed.mul(5407)).add(11)), r3 = hash(id.mul(337).add(seed.mul(3571)).add(29));
     const g = st.add(vec2(r1.mul(7), r2.mul(5)));
@@ -212,7 +216,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
   // west sash: the machine shop behind it, seen through dirty panes (radiance as in bake.py SHOP)
   const glow = new THREE.MeshBasicNodeMaterial({ name: "hall_glow", side: THREE.DoubleSide });
   {
-    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "float")), st = uv(0), id = varying(col.r.mul(2)), P = positionWorld;
+    const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0), id = varying(col.r.mul(2)), P = positionWorld;
     const r1 = hash(id.mul(991).add(seed.mul(7919)).add(3)), r2 = hash(id.mul(613).add(seed.mul(5407)).add(11));
     const d = P.sub(cameraPosition).normalize(), t = float(7).div(d.x.abs().max(0.15)), H = P.add(d.mul(t));
     const teeth = smoothstep(3.0, 6.5, H.y), col1 = smoothstep(0.30, 0.05, abs(fract(H.z.div(6.1)).sub(0.5)).mul(6.1)).mul(teeth.oneMinus());
@@ -223,6 +227,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     glow.colorNode = vec4(mix(vec3(scene), vec3(0.050, 0.046, 0.038), film.mul(0.75)).mul(mix(1, 0.7, film)).mul(vec3(1.02, 1, 0.95)).mul(uLight), 1);
   }
   void [skyRadiance, varying, instanceIndex, fract, floor, sqrt, cos, vec4, normalWorld, normalView, cameraViewMatrix, fwidth, Fn, L];
+  for (const m of [masonry, floorM, decal, glass, glow]) m.positionNode = pooledPosition(HALL_ROWS);
   // walls are open shells: both faces must stop the sun
   for (const m of [masonry, object, spin, belt]) m.shadowSide = THREE.DoubleSide;
   return { masonry, floor: floorM, object, glass, decal, glow, spin, belt, uniforms, lmNodes, lmcNodes, splatNodes };
