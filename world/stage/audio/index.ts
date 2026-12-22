@@ -42,7 +42,7 @@ export class StageAudio implements StageModule {
       this.setMuted(!this.muted);
     }, o);
     document.addEventListener("visibilitychange", () => this.settle(), o);
-    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, cost: [...this.cost], stats: this.engine?.stats }); // read-only, for tests
+    (window as unknown as Record<string, unknown>).__stageAudio = () => ({ state: this.ctx?.state, playing: !!this.engine, muted: this.muted, year: this.year, cost: [...this.cost], stats: this.engine?.stats, db: this.loudness() }); // read-only, for tests
     ctx.gap("sound: loudness, room and tool noises are estimates (docs/showpiece/facts_audio.md)");
   }
 
@@ -63,6 +63,16 @@ export class StageAudio implements StageModule {
     this.engine.out.gain.setValueAtTime(0, c.currentTime);
     this.engine.out.gain.setTargetAtTime(1, c.currentTime + 0.05, 0.5);
     this.score.reset();
+  }
+
+  private meter: AnalyserNode | null = null;
+  /** RMS of what leaves the module now, dBFS (tests only: the meter is made when first asked for). */
+  private loudness(): number {
+    if (!this.engine || !this.ctx) return -200;
+    if (!this.meter) this.engine.out.connect((this.meter = new AnalyserNode(this.ctx, { fftSize: 8192 })));
+    const x = new Float32Array(8192);
+    this.meter.getFloatTimeDomainData(x);
+    return 10 * Math.log10(x.reduce((p, v) => p + v * v, 0) / x.length + 1e-20);
   }
 
   setMuted(on: boolean): void {

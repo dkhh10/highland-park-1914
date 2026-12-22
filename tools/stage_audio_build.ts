@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RATE, biquad, centroid, dB, envelope, loudest, onsets, peak, read, rms, writeWav, type Sig } from "./stage_audio_dsp";
+import { RATE, biquad, centroid, dB, envelope, fft, loudest, onsets, peak, read, rms, writeWav, type Sig } from "./stage_audio_dsp";
 import type { LoopId, ShotId } from "../world/stage/audio/sounds";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,7 +75,6 @@ const BLOWS: Partial<Record<ShotId, Cut[]>> = {
   link: [{ src: "Hitting_chain", n: 5, len: 0.4, gap: 0.3, hp: 60, rate: 0.7, over: 0.3, body: [130, 0.06, -9] }],
   linkdrop: [{ src: "Hitting_chain", n: 5, len: 0.25, gap: 0.2, hp: 200, rate: 0.9, over: 0.3, c: [1.2, 6] }],
   knock: [{ src: "R20-26", n: 5, len: 0.3, gap: 0.1, hp: 60, lp: 5000, over: 0.22, body: [90, 0.06, -6] }, { src: "R29-11", n: 4, len: 0.3, gap: 0.1, hp: 60, lp: 5000, over: 0.22 }],
-  call: [{ src: "R24-03", n: 4, len: 0.42, gap: 0.2, hp: 220, lp: 1500, over: 0.2 }, { src: "R28-33", n: 2, len: 0.5, gap: 0.2, hp: 220, lp: 1400, over: 0.2 }],
 };
 
 /** Resampled by `rate` (linear between samples after a guard filter). */
@@ -149,6 +148,58 @@ function modal(f0: number, seconds: number, decay: number, bright: number): Sig 
   }
   return y;
 }
+/**
+ * The top the old recordings lack: they end near 9 kHz. Every small impact found in the recording (rises
+ * of its 2.5 to 9 kHz band) strikes a set of free modes between 5.5 and 14.5 kHz, so ring and click follow
+ * the blow itself, also when a tool clatters three times. The modes belong to the piece of metal: fixed per
+ * recording, inharmonic. Levels and decays are estimates.
+ */
+const RING: Partial<Record<ShotId, { decay: number; db: number }>> = {
+  hammer: { decay: 0.075, db: -15 }, tap: { decay: 0.045, db: -13 }, clink: { decay: 0.06, db: -11 }, wrench: { decay: 0.022, db: -12 }, brace: { decay: 0.009, db: -11 }, tighten: { decay: 0.02, db: -14 },
+  tool: { decay: 0.04, db: -13 }, light: { decay: 0.04, db: -13 }, medium: { decay: 0.05, db: -17 }, heavy: { decay: 0.07, db: -19 }, bin: { decay: 0.03, db: -13 }, hoist: { decay: 0.025, db: -12 },
+  link: { decay: 0.05, db: -16 }, linkdrop: { decay: 0.04, db: -13 }, sheet: { decay: 0.012, db: -18 },
+};
+function ring(x: Sig, o: { decay: number; db: number }): Sig {
+  const band = biquad(biquad(x, "hp", 2500), "lp", 9000), step = S(0.0005), e: number[] = [];
+  for (let i = 0; i + step <= band.length; i += step) e.push(rms(band, i, i + step));
+  const top = Math.max(...e), force = new Float32Array(x.length);
+  let last = -9;
+  for (let i = 0; i < e.length; i++) {
+    const before = Math.max(0, ...e.slice(Math.max(0, i - 6), i));
+    if (e[i] < 0.22 * top || e[i] < 1.5 * before || i - last < 8) continue;
+    // up to the peak of this rise, struck where it begins
+    const a = Math.max(...e.slice(i, i + 5)) / top;
+    for (let k = 0; k < 5; k++) force[Math.min(x.length - 1, i * step + k)] += a * Math.sin((Math.PI * (k + 0.5)) / 5);
+    last = i;
+  }
+  const y = new Float32Array(x.length);
+  for (let m = 0; m < 7; m++) {
+    const f = 5500 * (14500 / 5500) ** ((m + rnd()) / 7), d = o.decay * (0.6 + 0.8 * rnd()) * Math.sqrt(6000 / f), a = (0.5 + rnd()) * (6000 / f) ** 0.8, w = (2 * Math.PI * f) / RATE, q = Math.exp(-1 / (d * RATE));
+    let y1 = 0, y2 = 0;
+    for (let i = 0; i < y.length; i++) { const v = force[i] * Math.sin(w) + 2 * q * Math.cos(w) * y1 - q * q * y2; y2 = y1; y1 = v; y[i] += a * v; }
+  }
+  const g = 10 ** ((dB(loudest(x, 5)) + o.db - dB(loudest(y, 5))) / 20);
+  return x.map((v, i) => v + g * y[i]);
+}
+/**
+ * Talk without words. Pieces of 170 ms keep their colour but lose their phase, so voiced sounds, pauses and
+ * consonants run into each other: men, but nothing said.
+ */
+function smear(x: Sig): Sig {
+  const N = 8192, h = N / 4, y = new Float32Array(x.length), win = Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+  for (let s = 0; s < x.length; s += h) {
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; i++) re[i] = x[(s + i) % x.length] * win[i]; // round the seam: loops stay loops
+    fft(re, im);
+    for (let k = 1; k < N / 2; k++) { const a = Math.hypot(re[k], im[k]), p = 2 * Math.PI * rnd(); re[k] = a * Math.cos(p); im[k] = a * Math.sin(p); re[N - k] = re[k]; im[N - k] = -im[k]; }
+    re[0] = im[0] = re[N / 2] = im[N / 2] = 0;
+    // inverse by the forward transform of the conjugate
+    for (let k = 0; k < N; k++) im[k] = -im[k];
+    fft(re, im);
+    for (let i = 0; i < N; i++) y[(s + i) % x.length] += (re[i] / N) * win[i] * 0.67;
+  }
+  return y;
+}
 const mix = (...p: [Sig, number][]): Sig => { const y = new Float32Array(Math.max(...p.map(([s]) => s.length))); for (const [s, g] of p) { const k = 10 ** (g / 20); s.forEach((v, i) => { y[i] += v * k; }); } return y; };
 
 const shots = {} as Record<ShotId, Sig[]>;
@@ -156,6 +207,7 @@ for (const [id, list] of Object.entries(BLOWS) as [ShotId, Cut[]][]) shots[id] =
   try { return cut(id, c); } catch (e) { if (!LIST) throw e; console.warn(`  ! ${(e as Error).message}`); return []; }
 });
 if (LIST) process.exit(0); // only shows the choice, writes nothing
+for (const [id, o] of Object.entries(RING) as [ShotId, { decay: number; db: number }][]) shots[id] = shots[id].map((x) => level(ring(x, o), SHOT_DB, 10));
 const L = (x: Sig, d = SHOT_DB) => level(x, d, 10);
 // an axle set down: a forged bar rings short, its housing thuds; a frame: long channel steel, lower and longer
 shots.axle = [0, 1, 2, 3].map((i) => L(ends(mix([L(shots.heavy[i % shots.heavy.length]), 0], [L(modal(205 + 34 * i, 0.9, 0.22, 0.72)), -7]), 0.001, 0.3)));
@@ -195,9 +247,24 @@ const filt = (x: Sig, hp: number, lp: number, bright = 0): Sig => {
   const y = biquad(biquad(two, "hp", hp), "lp", lp);
   return (bright ? biquad(y, "peak", 1700, 0.6, bright) : y).slice(x.length);
 };
-/** Talk without words: three stretches of different recordings on top of each other, one of them backwards. */
+/** How much the bands that carry speech (0.5 to 4 kHz) go up and down at the rate of syllables, 3 to 10 Hz: modulation depth, clear speech is near 1. */
+function speechModulation(x: Sig): number {
+  let sum = 0;
+  for (const f of [500, 1000, 2000, 4000]) {
+    const b = biquad(biquad(x, "hp", f * 0.71), "lp", f * 1.41), e: number[] = [], h = S(0.01);
+    for (let i = 0; i + h <= b.length; i += h) e.push(rms(b, i, i + h) ** 2);
+    const m = e.reduce((p, c) => p + c, 0) / e.length;
+    let power = 0;
+    for (let k = Math.ceil(3 * e.length * 0.01); k <= 10 * e.length * 0.01; k++) { let c = 0, s = 0; e.forEach((v, i) => { const w = (2 * Math.PI * k * i) / e.length; c += v * Math.cos(w); s += v * Math.sin(w); }); power += 2 * (c * c + s * s) / (e.length * m) ** 2; }
+    sum += Math.sqrt(2 * power) / 4;
+  }
+  return sum;
+}
+/** Murmur: three stretches of different recordings on top of each other, one of them backwards. */
 function murmur(a: [string, number], b: [string, number], c: [string, number], len: number): Sig {
-  const part = ([src, from]: [string, number], back = false) => { const y = even(loop(source(src), from, len, 0.8), 500, 0.6); return level(back ? y.reverse() : y, LOOP_DB, 0); };
+  const part = ([src, from]: [string, number], back = false) => { const y = even(loop(source(src), from, len, 0.8), 500, 0.6); return level(smear(back ? y.reverse() : y), LOOP_DB, 0); };
+  const plain = ([src, from]: [string, number]) => level(loop(source(src), from, len, 0.8), LOOP_DB, 0);
+  if (process.argv.includes("--speech")) console.log(`  speech modulation 3 to 10 Hz: ${speechModulation(plain(a)).toFixed(2)} ${speechModulation(plain(b)).toFixed(2)} ${speechModulation(plain(c)).toFixed(2)} -> ${speechModulation(mix([part(a), 0], [part(b, true), -1], [part(c), -2])).toFixed(2)}`);
   return filt(mix([part(a), 0], [part(b, true), -1], [part(c), -2]), 140, 2300);
 }
 const idle = (src: string, from: number, len: number) => even(filt(loop(source(src), from, len, 0.4), 32, 6500), 600, 0.7);

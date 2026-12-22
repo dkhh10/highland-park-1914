@@ -32,11 +32,23 @@ interface Slot { input: GainNode; low: BiquadFilterNode; dry: GainNode; pan: Pan
  * Part of the scattered energy that comes back from floor and slab close by within some 20 ms: the
  * ear hears it as part of the source, at its place. The rest is the hall (estimate).
  */
-const FUSED = 0.35;
+const FUSED = 0.5;
+/**
+ * Attention. In the hall two ears and a turn of the head pick one man out of the din; a recording gives
+ * less to go by. So the twelve nearest men at work keep their level (ScoreOut.reach is how far that goes),
+ * and what is further steps back, by up to FOCUS_DB at FOCUS_FAR times that distance.
+ * A choice of the mix, not physics (docs/showpiece/facts_audio.md section 6).
+ */
+const FOCUS_FAR = 2.2, FOCUS_DB = 15;
+export const focus = (r: number, reach: number): number => { const u = Math.max(0, Math.min(1, (r / reach - 1) / (FOCUS_FAR - 1))); return -FOCUS_DB * u * u * (3 - 2 * u); };
+/** Corner below which distant feet, wheels and talk are left out, so that the bed has no floor of rumble (Hz). */
+const lowCut = (r: number): number => 60 + 240 * Math.min(1, r / 14);
+/** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
+const HALL = 0.75;
 /** A gain and distance law shared by everything that sounds. */
-export function gains(level: number, r: number): { dry: number; wet: number; ear: number } {
-  const ear = heard(level, r), all = scattered(r), d = direct(r) + FUSED * all, s = (1 - FUSED) * all, a = 10 ** (((ear - REF) * RANGE - 12) / 20);
-  return { dry: a * Math.sqrt(d / (d + s)), wet: a * Math.sqrt(s / (d + s)) * 0.707, ear };
+export function gains(level: number, r: number, reach: number): { dry: number; wet: number; ear: number } {
+  const ear = heard(level, r) + focus(r, reach), all = scattered(r), d = direct(r) + FUSED * all, s = (1 - FUSED) * all, a = 10 ** (((ear - REF) * RANGE - 12) / 20);
+  return { dry: a * Math.sqrt(d / (d + s)), wet: a * Math.sqrt(s / (d + s)) * 0.707 * HALL, ear };
 }
 /** The way in from the street: through the wall of glass, or round through door D, whichever is louder. */
 export function fromOutside(x: number, z: number, ear: Ear): { x: number; z: number; r: number; loss: number; low: number } {
@@ -50,9 +62,11 @@ class Loop {
   free = 0;
   readonly src: AudioBufferSourceNode[] = [];
   readonly mixers: GainNode[] = [];
-  readonly low: BiquadFilterNode; readonly dry: GainNode; readonly wet: GainNode; readonly pan: PannerNode;
+  readonly low: BiquadFilterNode; readonly high: BiquadFilterNode; readonly dry: GainNode; readonly wet: GainNode; readonly pan: PannerNode;
   constructor(ctx: BaseAudioContext, bank: Bank, loops: LoopId[], out: AudioNode, room: AudioNode, hrtf = false) {
     this.low = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 8000, Q: 0.5 });
+    this.high = new BiquadFilterNode(ctx, { type: "highpass", frequency: 20, Q: 0.6 });
+    this.low.connect(this.high);
     this.dry = new GainNode(ctx, { gain: 0 }); this.wet = new GainNode(ctx, { gain: 0 });
     this.pan = new PannerNode(ctx, { panningModel: hrtf ? "HRTF" : "equalpower", rolloffFactor: 0 });
     loops.forEach((id, i) => {
@@ -62,8 +76,8 @@ class Loop {
       s.start(0, p.at + p.len * ((this.src.length * 0.37 + loops.length * 0.21 + id.length * 0.13) % 1));
       this.src.push(s); this.mixers.push(g);
     });
-    this.low.connect(this.dry).connect(this.pan).connect(out);
-    this.low.connect(this.wet).connect(room);
+    this.high.connect(this.dry).connect(this.pan).connect(out);
+    this.high.connect(this.wet).connect(room);
   }
   place(t: number, x: number, y: number, z: number): void {
     this.pan.positionX.setTargetAtTime(x, t, 0.04); this.pan.positionY.setTargetAtTime(y, t, 0.04); this.pan.positionZ.setTargetAtTime(z, t, 0.04);
@@ -101,6 +115,7 @@ export class Engine {
   private seed = 41;
   private tick = 0;
   private quietUntil = 0;
+  private reach = 8;
   private reopen = 0;
   /** Mean energy at the ear and when it was last brought up to date. */
   private noise = 10 ** (EVEN / 10);
@@ -117,6 +132,8 @@ export class Engine {
   private constructor(readonly ctx: BaseAudioContext, private readonly bank: Bank, private readonly calm: boolean) {
     this.out = new GainNode(ctx, { gain: 1 });
     this.world = new GainNode(ctx, { gain: 1 });
+    // a slab and panes give way at low frequencies: the hall does not carry rumble (estimate)
+    const lean = new BiquadFilterNode(ctx, { type: "highpass", frequency: 130, Q: 0.6 });
     const cut = new BiquadFilterNode(ctx, { type: "highpass", frequency: 32, Q: 0.6 });
     const master = new AudioWorkletNode(ctx, "hp-master", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: { ceiling: calm ? 0.5 : 0.82 } });
     this.ear = new GainNode(ctx, { gain: 1 });
@@ -124,7 +141,7 @@ export class Engine {
     const ir = bank.hall, buf = new AudioBuffer({ length: ir[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate });
     buf.copyToChannel(ir[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ir[1] as Float32Array<ArrayBuffer>, 1);
     const hall = this.hall = new ConvolverNode(ctx, { buffer: buf, disableNormalization: true });
-    hall.connect(this.world);
+    hall.connect(lean).connect(this.world);
     this.dry = new GainNode(ctx, { gain: 1 }); this.wet = new GainNode(ctx, { gain: 1, channelCount: 2, channelCountMode: "explicit" });
     this.dry.connect(this.world); this.wet.connect(hall);
     this.field = new AudioWorkletNode(ctx, "hp-field", { numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2] });
@@ -160,10 +177,11 @@ export class Engine {
   }
 
   private rnd(): number { this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0; return this.seed / 4294967296; }
-  private piece(shot: ShotId): Piece {
-    const list = this.bank.shots[shot], n = list.length;
-    let k = Math.floor(this.rnd() * n);
-    if (k === this.last[shot]) k = (k + 1 + Math.floor(this.rnd() * (n - 1))) % n; // never the same recording twice running
+  /** One man's tool sounds like itself: he keeps to three of the recordings, never the same twice running. */
+  private piece(shot: ShotId, who?: number): Piece {
+    const list = this.bank.shots[shot], n = list.length, few = who === undefined ? n : Math.min(3, n), from = who === undefined ? 0 : Math.floor(who * n);
+    let j = Math.floor(this.rnd() * few), k = (from + j) % n;
+    if (k === this.last[shot] && few > 1) { j = (j + 1 + Math.floor(this.rnd() * (few - 1))) % few; k = (from + j) % n; }
     this.last[shot] = k;
     const s = (this.stats.shots[shot] ??= list.map(() => 0));
     s[k]++;
@@ -193,6 +211,7 @@ export class Engine {
       this.field.port.postMessage({ clear: true, fade: 1, tau: 0.1 });
       this.reopen = 0;
     }
+    this.reach = s.reach;
     if (now >= this.quietUntil) this.blows(s.sounds, now);
     if (this.tick++ % 3 === 0) { this.steady(s, now); this.settle(now); }
   }
@@ -200,12 +219,12 @@ export class Engine {
   private blows(list: Sound[], now: number): void {
     const grains: number[] = [], p = this.pose;
     // loudest first, so that a crowded frame gives the places to those who would be heard
-    const heardNow = list.map((s) => { const r = Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z); return { s, r, g: gains(this.calm ? Math.min(s.level, 92) : s.level, r) }; }).sort((a, b) => b.g.ear - a.g.ear);
+    const heardNow = list.map((s) => { const r = Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z); return { s, r, g: gains(this.calm ? Math.min(s.level, 92) : s.level, r, this.reach) }; }).sort((a, b) => b.g.ear - a.g.ear);
     for (const { g } of heardNow) this.blowEnergy += 10 ** (g.ear / 10) * 0.06; // a blow counts for about 60 ms
     for (const { s, r, g } of heardNow) {
-      const when = now + AHEAD + s.delay, e = this.bank.shots[s.shot] ? this.piece(s.shot) : null;
+      const when = now + AHEAD + s.delay, e = this.bank.shots[s.shot] ? this.piece(s.shot, s.who) : null;
       if (!e) continue;
-      const rate = 1 + (this.rnd() - 0.5) * 2 * SHOTS[s.shot].rate, len = e.len / rate, norm = 10 ** ((-12 - e.db) / 20);
+      const spread = 2 * SHOTS[s.shot].rate, rate = 1 + (s.who === undefined ? this.rnd() - 0.5 : ((s.who * 7.3) % 1) - 0.5 + 0.25 * (this.rnd() - 0.5)) * spread, len = e.len / rate, norm = 10 ** ((-12 - e.db) / 20);
       const at = this.pool.place(g.ear, r, when, len + 0.03, s.soft);
       if (at.place !== "field") this.stats[at.place]++;
       if (this.stats.log && at.place !== "drop") this.stats.log.push({ t: when, shot: s.shot, x: s.x, z: s.z, level: g.ear, place: at.place });
@@ -214,7 +233,7 @@ export class Engine {
         if (!this.cap.take(now)) { this.stats.drop++; continue; }
         this.stats.field++;
         const q = this.side(s.x, s.z), a = ((q + 1) * Math.PI) / 4, b = ((q * 0.6 + 1) * Math.PI) / 4;
-        grains.push(when, e.at, e.len, rate, g.dry * norm * Math.cos(a), g.dry * norm * Math.sin(a), g.wet * norm * Math.cos(b) * 1.41, g.wet * norm * Math.sin(b) * 1.41, directCutoff(r) * (s.soft ? 0.45 : 1), s.soft ? 0.018 : 0.0005);
+        grains.push(when, e.at, e.len, rate, g.dry * norm * Math.cos(a), g.dry * norm * Math.sin(a), g.wet * norm * Math.cos(b) * 1.41, g.wet * norm * Math.sin(b) * 1.41, directCutoff(r) * (s.soft ? 0.45 : 1), s.soft ? 0.018 : 0.0005, s.shot === "step" || s.shot === "knock" ? 300 : lowCut(r));
         continue;
       }
       this.voice(at.place === "hrtf" ? this.hrtf[at.slot] : this.pans[at.slot], e, s, r, rate, norm * g.dry, norm * g.wet, when, len);
@@ -261,14 +280,14 @@ export class Engine {
     const p = this.pose, by: Record<SteadyKind, Steady[]> = { truck: [], engine: [], murmur: [], water: [] };
     for (const q of s.steady) by[q.kind].push(q);
     const way = (q: Steady) => {
-      if (q.outside) { const w = fromOutside(q.x, q.z, p), g = gains(q.level - w.loss, w.r); return { x: w.x, y: 1.6, z: w.z, low: Math.min(w.low, directCutoff(w.r)), ...g }; }
+      if (q.outside) { const w = fromOutside(q.x, q.z, p), g = gains(q.level - w.loss, w.r, 1e3); return { x: w.x, y: 1.6, z: w.z, low: Math.min(w.low, directCutoff(w.r)), ...g }; }
       const r = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
-      return { x: q.x, y: q.y, z: q.z, low: directCutoff(r), ...gains(q.level, r) };
+      return { x: q.x, y: q.y, z: q.z, low: directCutoff(r), ...gains(q.level, r, this.reach) };
     };
     for (const kind of ["engine", "truck", "murmur"] as const) {
       const g = this.groups[kind], list = by[kind].map((q) => ({ q, w: way(q) }));
       for (const { w } of list) this.steadyEnergy += 10 ** (w.ear / 10);
-      const rest = g.kept.assign(list.map(({ q, w }) => {
+      const rest = g.kept.assign((s.bed ? [] : list).map(({ q, w }) => {
         if (q.mode === "start" && !this.begun.has(q.key) && !this.due.has(q.key)) this.due.set(q.key, now + 0.8);
         // a start goes before all motors that merely run
         return { key: q.key, level: w.ear + (now < (this.due.get(q.key) ?? 0) || this.begun.has(q.key) ? 20 : 0) };
@@ -286,6 +305,7 @@ export class Engine {
         if (v.free) { v.jump(now, w.x, w.y, w.z); v.free = 0; } else v.place(now, w.x, w.y, w.z);
         const starts = kind === "engine" && now < (this.due.get(key) ?? 0) && !this.begun.has(key);
         v.set(now, w.dry * norm, w.wet * norm, w.low, starts ? 0.01 : 0.06);
+        if (kind !== "engine") v.high.frequency.setTargetAtTime(lowCut(Math.hypot(w.x - p.x, w.z - p.z)), now, 0.1);
         for (const src of v.src) src.playbackRate.setTargetAtTime(q.rate, now, 0.12);
         if (kind === "engine") {
           if (starts) this.start(v, now, key, q.crank ? 0 : this.bank.start.catch);
@@ -294,9 +314,10 @@ export class Engine {
       });
       // those without a place of their own sound together from where most of them are
       let e = 0, d = 0, x = 0, z = 0, low = 0;
-      for (const { q, w } of list) if (rest.has(q.key)) { const k = w.wet * w.wet + w.dry * w.dry; e += w.wet * w.wet; d += w.dry * w.dry; x += w.x * k; z += w.z * k; low += w.low * k; }
+      for (const { q, w } of list) if (s.bed || rest.has(q.key)) { const k = w.wet * w.wet + w.dry * w.dry; e += w.wet * w.wet; d += w.dry * w.dry; x += w.x * k; z += w.z * k; low += w.low * k; }
       const sum = e + d, norm = 10 ** ((-12 + 21) / 20) * 0.5;
       if (sum > 1e-12) g.rest.place(now, x / sum, 1, z / sum);
+      if (kind !== "engine") g.rest.high.frequency.value = 300;
       g.rest.set(now, Math.sqrt(d) * norm, Math.sqrt(e) * norm, sum > 1e-12 ? low / sum : 2000, 0.15);
     }
     const near = by.water.map(way).sort((a, b) => b.ear - a.ear)[0], n = 10 ** (9 / 20) * 0.5;
@@ -311,7 +332,7 @@ export class Engine {
     this.fixed(this.street, LOOP_LEVEL.street - st.loss, st.r, st.low, now, 0.3);
   }
   private fixed(v: Loop, level: number, r: number, low: number, now: number, tau: number): void {
-    const g = gains(level, r), n = 10 ** (9 / 20) * 0.5;
+    const g = gains(level, r, 1e3), n = 10 ** (9 / 20) * 0.5;
     this.steadyEnergy += 10 ** (g.ear / 10);
     v.set(now, g.dry * n, g.wet * n, Math.min(low, directCutoff(r)), tau);
   }
@@ -351,7 +372,7 @@ export class Engine {
     const list = this.bank.shots.slack, p = this.pose, z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, p.z - 2));
     LINES.x.forEach((x, i) => {
       if (year === "1913" && i) return;
-      const r = Math.hypot(x - p.x, z - p.z), g = gains(SHOTS.slack.level - (year === "1913" ? 9 : 3), Math.max(1.5, r)), e = list[i % list.length], when = now + (year === "1914" ? 0.2 + 0.15 * i : 0.03);
+      const r = Math.hypot(x - p.x, z - p.z), g = gains(SHOTS.slack.level - (year === "1913" ? 9 : 3), Math.max(1.5, r), 1e3), e = list[i % list.length], when = now + (year === "1914" ? 0.2 + 0.15 * i : 0.03);
       const src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer, playbackRate: year === "1914" ? 1 - 0.04 * i : 0.8 }), dry = new GainNode(this.ctx, { gain: g.dry * 10 ** ((-12 - e.db) / 20) }), wet = new GainNode(this.ctx, { gain: g.wet * 10 ** ((-12 - e.db) / 20) });
       const pan = new StereoPannerNode(this.ctx, { pan: Math.max(-1, Math.min(1, this.side(x, z))) });
       // past the closed gate of the year: straight into the hall
