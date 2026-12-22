@@ -9930,5 +9930,5 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 1. The share of glazed pixels at the cap (0.5 %, from contracting the pane spread to factor 0.160 roof and 0.054 window) is the lighting agent's reading of D242 r4 and is accepted. Consequence, named by the blind critic: roof panes look uniformly flat or regularly banded. The spread has no source (D244); it is not widened by eye.
 2. The window pane spread is almost gone (p10–p90 0.645–0.717). Accepted for the same reason.
 3. The lossy webp lifts single pixels to 1.018 of clean glass at runtime; accepted, below anything visible.
-4. D244's queue (broken panes stay in the sash, wall shares to 0, obscured John R ground row) goes into the next re-bake together with whatever the brick-revert patch in `world/lighting/rebake_queue/` holds.
+4. D244's queue (broken panes stay in the sash, wall shares to 0, obscured John R ground row) goes into the next re-bake.
 5. GPU queue: crowd-r40, then mach-shaftspin, then the D243 exposure-rule redo (its code phase starts now, without GPU).
