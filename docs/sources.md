@@ -3360,3 +3360,65 @@ Study: `docs/research/backlog56.md`. No matched plate opened; no tone read; noth
   unsourced "about 70 rpm" of build_magneto.py. Animation and description only; not an input of `sim/`, so no KPI
   depends on it. Derived by arithmetic (no source): countershaft rpm = line rpm x D_driver / D_driven; belt speed
   ft/min = pi x D(in) / 12 x rpm. Pulley diameters are the model's own estimates (assets/manifest.json).
+
+## Added by historian hist-audit57 (2026-12-22; D230 r4, D238 r7 and addendum, D242 r4, D243 addendum 2)
+
+Report: `docs/research/audit57.md`. No matched check-4 plate was opened; no tone was read from any photograph;
+counts of panes and pane states on unmatched photographs only (G, D223 r1, D230 r4).
+
+- **S414 "Modern One-Story Shop," American Machinist vol. 39 no. 7 (14 Aug 1913), p.292, leaf 297.** archive.org
+  `sim_american-machinist_july-3-december-25-1913_39` (local OCR, `_pages.txt`; page image not read). One-storey
+  shops of the Wells Brothers Co. and the Wiley & Russell Mfg. Co., Greenfield, Mass.: "The southern slant of the
+  skylight is painted with a thin coat of white, while the northern slant is left clear. This keeps out the direct
+  sun rays and also aids greatly in the diffusion of light and the avoidance of injurious glare." Good for: period
+  practice of painting sun-facing roof glass, whole slope, thin white (not Ford). Rights: US public domain (1913).
+  Confidence: high (wording, OCR); not a Ford fact.
+- **S415 "Cleaning Skylights," American Machinist vol. 38 (30 Jan 1913), p.198, leaf 221.** Same series, vol. 38
+  (local OCR). Mill dust in the Pittsburgh district "adheres so closely to the glass as to thwart any efforts to
+  remove it by the ordinary method of cleaning"; one part oxalic acid to nine of water, scrubbed, then hosed. Good
+  for: qualitative period evidence that industrial dirt on skylights resisted ordinary washing. No figure. Rights: US
+  public domain (1913). Confidence: medium (OCR); not Ford.
+- **S416 American Machinist "Shop Equipment News," countershaft pulleys of 1913-14 machine tools (local OCR).**
+  (a) American Milling Machine Co. (Batavia, Ohio) plain miller, vol. 39 p.881, leaf 898, 20 Nov 1913: "dimensions
+  of countershaft pulleys, 4x12 in.; speed of countershaft, 100 to 175" (order of the figures not stated).
+  (b) Michigan Press Co. (Ypsilanti) multiple drill, vol. 40 p.874, leaf 879, 1914 (page number from scan metadata):
+  "diameter and face of tight and loose pulleys on countershaft, 8x4 in.; speed of countershaft, 750 r.p.m."
+  (c) Hayden five-spindle automatic, Cincinnati Automatic Machine Co., vol. 41 p.224, leaf 223, 6 Aug 1914:
+  "countershaft, 600 r.p.m.; 10-in. tight and loose pulleys with 4-in. double belt to main shaft". Good for: period
+  order of size of countershaft tight-and-loose pulleys (8-12 in) and countershaft speeds (100-750 rpm). None of
+  these makers is documented at Highland Park in what was read. Rights: US public domain. Confidence: medium (OCR);
+  period practice, not a Ford fact.
+- **S001 addition (page images from the local JP2 archive, read 2026-12-22).** p.393, leaf 418, new buildings
+  (1914-15): "The craneway is roofed with wired glass so that in case of accident no glass can be dropped to
+  craneway floor." Leaves 307 (p.284, "Brake-Band Chute", caption "Installed, August, 1914"), 308 (p.285, R006) and
+  445 (p.420, R040): the sawtooth glazing is not resolved pane by pane except in leaf 308 upper, where about 40-50
+  near panes (about 15-25 px each through the halftone) show no distinctly dark (painted-out) pane. Leaf 166 (p.143,
+  R011): at the far left a light wall over a dark dado with a small multi-pane window (about 6 panes visible), not a
+  full-bay sash. OCR search of all leaves for pulley, countershaft, line shaft, shafting, belt, r.p.m., revolutions:
+  no line-shaft or countershaft pulley diameter stated; the test blocks (p.132, leaf 155, OCR) are driven by a
+  20 hp motor with the transmission shaft "in line with the motor-armature shaft" (no pulley).
+- **S004 addition (local `architecture/S004_NHL_nomination_73000961_text.pdf` and `restricted/` photographs, read
+  2026-12-22).** Item 7, continuation page one (PDF p.5): Factory H "is constructed of reinforced concrete faced with
+  red brick", "continuous piers and courses of concrete slab construction which set off the steel sash windows, each
+  of which contain 75 panes of glass"; "connected at the south end of its rear (west) facade with the original
+  Highland Park factory, and the void between the two structures was filled by a one-story machine shop with a
+  saw-tooth roof". Item 7, page two (PDF p.6): "The two bays at the extreme south end of the west facade situated at
+  the point where the building was connected to the original Highland Park factory had to be bricked up when that
+  edifice was demolished." Photographs (Feb 1977, R. J. Christian, AASLH; reference only, rights not checked):
+  Photo 2 shows those two bays as four storeys of brick panels in the concrete frame, no sash; Photo 1 shows the west
+  facade from a distance with piers, floor bands and sash in every storey visible above parked cars (ground storey
+  hidden). Bibliography lists Hildebrand, Designing for Industry: The Architecture of Albert Kahn (MIT Press, cited
+  as 1971), not read. Good for: the shop's east wall (H's west face) was most likely a sash-and-pier face of red
+  brick and concrete; the ground storey is not settled. Confidence: high (wording); low-medium (inference to 1914).
+- **S304 addition (R023, NARA print 917, 1824 x 1456, read 2026-12-22).** John R building east facade, spring 1914,
+  two near bays, ground and second storey: about 230 panes (my count, +-30) with 0 painted out and 0 missing; about
+  40 panes in 7 open pivot ventilators; the lowest row of the ground-storey sash (both bays, about 27 panes) is
+  obscured stippled glass without reflection, the second storey has no such row. Facade: light concrete piers and
+  floor bands, brick spandrels, steel sash. Confidence: medium (count), high (obscured row present).
+- **S302 addition (R045, LoC det 4a23964, 4720 x 3774, read 2026-12-22).** Building A, Woodward front, 1911-13: four
+  upper sash read at 2.8x (about 14 x 7 panes each, about 390 panes): 0 painted out, 0 identifiable as missing; every
+  dark opening holds a tilted ventilator. Ground-storey panes are dark (missing panes not decidable). Confidence:
+  medium.
+- **S303 addition (R018, LoC cph 3a21293, read 2026-12-22).** Window wall seen from inside, late 1913 to early
+  1914: about 50-60 panes against daylight, none dark; one dark field with a small 4-pane bright window not
+  decidable (wall or painted sash). Confidence: medium (count), low (the dark field).
