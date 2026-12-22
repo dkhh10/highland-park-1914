@@ -41,8 +41,8 @@ const SURF: Record<Mat, Surf> = {
   deck: { c: [0.125, 0.099, 0.072], r: 0.74, m: 0, layer: 7, n: 1.2, s: 0.55, prints: 0.2, oil: 1.0, dust: 1.2, tone: 1.2 },
   coilbox: { c: [0.062, 0.028, 0.0145], r: 0.18, m: 0, layer: 6, n: 0.5, prints: 1, oil: 0.1, dust: 0.4, tone: 0.8 },
   greased: { c: [0.05, 0.046, 0.041], r: 0.6, m: 0.3, layer: 3, n: 0.6, prints: 0, oil: 0.35, dust: 1.2, tone: 0.6 },
-  galv: { c: [0.36, 0.365, 0.36], r: 0.56, m: 0.45, layer: 13, n: 0.8, prints: 0.3, oil: 0.5, dust: 1, tone: 0.6 },
-  fins: { c: [0.02, 0.0195, 0.019], r: 0.62, m: 0, layer: 12, n: 0.7, prints: 0, oil: 0.1, dust: 0.6, tone: 1 },
+  galv: { c: [0.25, 0.253, 0.25], r: 0.58, m: 0.4, layer: 13, n: 0.8, prints: 0.3, oil: 0.5, dust: 1, tone: 0.6 },
+  fins: { c: [0.007, 0.0068, 0.0066], r: 0.95, m: 0, layer: 12, n: 0.7, prints: 0, oil: 0.1, dust: 0.6, tone: 1 }, // the light that falls between deep black fins hardly comes back: darker than japan, no glare (E)
   rope: { c: [0.2, 0.15, 0.092], r: 0.95, m: 0, layer: 9, n: 0.6, prints: 0.3, oil: 1.3, dust: 0.8, tone: 0.8 },
 };
 

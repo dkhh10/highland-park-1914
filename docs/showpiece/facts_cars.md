@@ -59,6 +59,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Wheels | 1913: very dark blue-black; 1914: black | F (blue through calendar 1913, sources disagree). **Estimate** |
 | Tyres | light grey, no carbon black | every plate |
 | Dash | wood, dark varnish, metal edge strip | R017, R057; F (flat brass trim) |
+| Radiator core | black fins 0.13 in apart; modelled from close by, a texture from about half a metre on | **Estimate** (no source read for core type or spacing) |
 | Fenders, running boards, hood | **not on the chassis line**: only their irons | R016, R017, R018, S131 Fig.6 |
 
 ## What carries the cars, 1913
@@ -71,6 +72,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Hand trucks | 66 x 28 deck at 17, four iron wheels of 13.4 | no source found for the truck of the chassis department | E |
 | What lies where beside a stand | front of the car on the truck aisle, tank and frame along the side | R057 (tank on the floor beside the stand); the rest by the core's `KIT_AT` | E |
 | Dashes on a truck | upright, leaning against the handle, no rack | none | E |
+| Guard irons, lamp forks, truss rods, rock shaft, brake rods of a kit | loose pieces lying on the floor beside the box | S131 p.34 for the shapes; how a kit was laid out is not known | shape S, places E |
 | Units on a truck | as `chassis.A.truck.*.load` | simulation | see params |
 
 ## What carries the cars, 1914
@@ -90,7 +92,8 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Wheel chute from the floor above, wheels on edge in rows | 36 x 12 clear | S147 p.23, S106 plan; R012 | E |
 | Belt casing of a chain drive | riveted sheet steel, dark below, light above | R015 to R017 | shape S, sizes E |
 | Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size; one pair per line at the end of operation 44 (E) |
-| Exhaust hood | sheet-iron box in a pipe frame with a duct, hose to the tail pipe | R018 | shape S, sizes E; galvanised finish, seams and rivets E |
+| Exhaust hood | sheet-iron box in a pipe frame with a duct, hose to the tail pipe | R018 | shape S, sizes E; weathered galvanised sheet, seams and rivets E |
+| Chain rollers | dark with grease and dust, not bright | rollers run on greased track; no close plate found | E |
 | Racks, benches, barrels, rod bundles on the column rows | three-deck whitewashed box racks | S001 leaves 165, 168 | things S, places E |
 
 **Estimate, D249: places along the 1914 lines.** Hoist, platforms, slide, chutes, starter and hood stand at the simulated zone of
