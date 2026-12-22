@@ -2286,3 +2286,12 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - **Next, in order:** review and merge the glazing re-bake (D137 pairs, blind round expected, D244); redo the daylight exposure rule per D243 (runtime only); crowd-r40 GPU phase, blind round, merge; mach-shaftspin GPU phase, review, merge; progress snapshot and `npm run report:progress`; QA round 20 when the stack settles, stating the D223 r5 caveat.
 - **Agent run log addition:** light-season54, lighting-materials, Opus; crowd-cull39, crowd-r39, crowd-r39b, crowd-builder, Opus; hist-c3c4, hist-backlog56, historian, Opus; mach-shaftrpm, machinery-builder, Opus (token counts not captured for this stretch).
 - **For Dennis (none blocking):** R108 fixed-point re-pick; scorer proposals; main is ahead of origin (push when he says); other sessions' heavy jobs slow this project's bake.
+
+## State on 2026-12-22, evening (new lead, branch `showpiece`, D247)
+
+- **Approach changed:** a new viewer in `world/stage/` on the unchanged simulation, one hall for both years, rebuilt men, cars and hall. Brief: `docs/showpiece/brief.md`. Contract: `world/stage/contract.ts`. The old viewer is untouched.
+- **Running (Opus, high effort, each in a sparse worktree `.claude/worktrees/stage-*` on branch `stage-*`):** core (shell, choreography of both simulations, render pipeline, capture tool); men (prototype of three men with simulated cloth, has to beat the old men blind before a crowd is built); hall (two-bay sample first, then the whole hall in both years); cars (one complete chassis to close-up quality first, then stages, stands, lines, engine drop).
+- **Nothing visible has been delivered or measured yet.** No score has changed.
+- **Next:** review the core shell and men prototype; blind comparison of old and new men by a critic who built nothing; integrate on `showpiece`; sound and trace modules when a builder slot is free; first critic round on the running walkthrough, against the old viewer.
+- **Limits in force:** at most 4 builders, one GPU or heavy Blender job at a time (`tools/gpu_lock.sh`), disk about 14 GB free with a stop at 6 GB, no billed services.
+- **Owed, unchanged:** D171 and check:ui on `main` after the glazing merge need a quiet machine.
