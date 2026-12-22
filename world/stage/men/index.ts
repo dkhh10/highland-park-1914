@@ -17,6 +17,8 @@ interface Man { n: number; cast: Cast; at: Placed; play: Play; from: Play | null
 const TALL = 1.95, WIDE = 1.1;
 /** Inner face of the window wall, and the height below which light can come through it. */
 const WALL = HALL.maxX, WINDOW_TOP = JOHN_R.clearHeight * FT;
+/** What lies in the hands of a man in this clip; parts that are carried belong to the cars module. */
+export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "rag">> = { line_wrench: "wrench", frame_low: "wrench", line_low: "wrench", bend_low: "wrench", kneel: "wrench", stand_wipe: "rag" };
 /** A change of clip takes this long (s of wall time). */
 const FADE = 0.35;
 /** Beyond this distance shadows of men are not drawn; nearer than NEAR they come from the finer mesh. */
@@ -31,7 +33,7 @@ export function wardrobeOf(c: Crowd): Wardrobe { return { outfits: c.parts.filte
 
 export function createModule(): StageModule & { stats(): Record<string, number> } {
   const men = new Map<string, Man>(), fr = new THREE.Frustum(), pv = new THREE.Matrix4(), ball = new THREE.Sphere();
-  let ctx: StageContext, crowd: Crowd, outfits: number[] = [], heads: number[] = [], drawn = 0, casters = 0, wall = 0; let wardrobe: Wardrobe; const face = new Float32Array(8);
+  let ctx: StageContext, crowd: Crowd, outfits: number[] = [], heads: number[] = [], drawn = 0, casters = 0, wall = 0; let wardrobe: Wardrobe; const face = new Float32Array(8), tools = new Map<string, number>();
   /** Can the sun through the window wall reach this man, near enough to the visitor that his shadow is seen? */
   const lit = (p: ManPose): boolean => { const s = ctx.sun.direction, d = Math.max(0, WALL - p.x - 0.5) / s.x; return p.x > WALL ? false : d * s.y < WINDOW_TOP; };
   /** A clip the file does not hold yet falls back to the nearest one it has. */
@@ -42,7 +44,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
     async init(c: StageContext) {
       if (!(c.renderer.backend as any).isWebGPUBackend) throw new Error("men need WebGPU (storage buffers in the vertex stage)");
       ctx = c; crowd = await loadCrowd(c.assetUrl, SHADOW_LAYER);
-      crowd.parts.forEach((p, i) => (p.kind === "head" ? heads : outfits).push(i)); wardrobe = wardrobeOf(crowd); c.scene.add(crowd.group);
+      crowd.parts.forEach((p, i) => (p.kind === "tool" ? tools.set(p.name, i) : (p.kind === "head" ? heads : outfits).push(i))); wardrobe = wardrobeOf(crowd); c.scene.add(crowd.group);
     },
     setYear() { men.clear(); },
     update(f: StageFrame) {
@@ -62,6 +64,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
         if ((!seen && !cast) || crowd.full) continue;
         const lod = lodAt(d), w = m.mix * m.mix * (3 - 2 * m.mix), slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.play, m.from, m.from ? w : 0, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3), before = m.frame === now - 1 ? m.slot : slot;
         m.slot = slot; m.frame = now;
+        const tool = TOOLS[name] && lod < 3 ? tools.get(`${TOOLS[name]}_${part.body}`) : undefined; if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
         for (const q of [outfits[m.cast.outfit], heads[m.cast.head]]) { if (seen) crowd.draw(q, lod, slot, before); if (cast) crowd.draw(q, d < NEAR ? 2 : 3, slot, before, true); }
         if (seen) drawn++; if (cast) casters++;
       }

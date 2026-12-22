@@ -8,11 +8,11 @@ import { CrowdMaterial, MATS, TABLE, type CrowdTextures, type MatLook } from "./
 
 export interface ClipRange { at: number; frames: number; fps: number }
 export interface PartHeader {
-  name: string; kind: "outfit" | "head"; body: string; nv: number; nd: number; k: number; posR: number; uvR: number[]; uv2R: number[]; basis: number[][];
+  name: string; kind: "outfit" | "head" | "tool"; body: string; nv: number; nd: number; k: number; posR: number; uvR: number[]; uv2R: number[]; basis: number[][];
   /** Texture layers: outfit map or head map, arm map. */
   layer: number; arm: number; foreman?: boolean; dyes?: { shirt: number[][]; trousers: number[][]; outer: number[][] | null }; tone?: number[]; lods: [number, number][]; looks: Record<string, Partial<MatLook>>; clips: Record<string, ClipRange>; at: { v: number; b: number };
 }
-export interface BodyHeader { name: string; clips: Record<string, ClipRange>; rowR: number; frames: number; head: number[]; stride: number }
+export interface BodyHeader { name: string; clips: Record<string, ClipRange>; /** Scale of the shifts (m), bytes per frame. */ rowR: number; frames: number; head: number[]; stride: number }
 export interface CrowdHeader { version: number; bones: number; nv: number; ni: number; nb: number; bodies: BodyHeader[]; parts: PartHeader[]; blocks: [string, number, number, number, number, string][] }
 
 /** Cloth and face components the palette has room for. */
@@ -31,8 +31,17 @@ export interface Placed { x: number; y: number; z: number; heading: number; scal
 export type Tints = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
 
 class Body {
+  /** 3 x 4 matrices of all bones, frame after frame. */
   readonly rows: Float32Array;
-  constructor(readonly h: BodyHeader, raw: Int16Array) { this.rows = new Float32Array(raw.length); const k = h.rowR / 32767; for (let i = 0; i < raw.length; i++) this.rows[i] = raw[i] * k; }
+  constructor(readonly h: BodyHeader, raw: Int16Array, bones: number) {
+    this.rows = new Float32Array(h.frames * bones * 12); const k = h.rowR / 32767;
+    for (let i = 0, o = 0; o < this.rows.length; i += 7, o += 12) {
+      const l = 1 / Math.hypot(raw[i], raw[i + 1], raw[i + 2], raw[i + 3]), x = raw[i] * l, y = raw[i + 1] * l, z = raw[i + 2] * l, w = raw[i + 3] * l, R = this.rows;
+      R[o] = 1 - 2 * (y * y + z * z); R[o + 1] = 2 * (x * y - z * w); R[o + 2] = 2 * (x * z + y * w); R[o + 3] = raw[i + 4] * k;
+      R[o + 4] = 2 * (x * y + z * w); R[o + 5] = 1 - 2 * (x * x + z * z); R[o + 6] = 2 * (y * z - x * w); R[o + 7] = raw[i + 5] * k;
+      R[o + 8] = 2 * (x * z - y * w); R[o + 9] = 2 * (y * z + x * w); R[o + 10] = 1 - 2 * (x * x + y * y); R[o + 11] = raw[i + 6] * k;
+    }
+  }
 }
 
 export class Crowd {
@@ -85,7 +94,7 @@ export class Crowd {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("aPos", new THREE.BufferAttribute(pos, 4, true)); g.setAttribute("position", g.getAttribute("aPos")); g.setAttribute("aNrm", new THREE.BufferAttribute(nrm, 4, true)); g.setAttribute("normal", g.getAttribute("aNrm")); g.setAttribute("aUv", new THREE.BufferAttribute(uv, 2, true)); g.setAttribute("aUv2", new THREE.BufferAttribute(uv2, 2, true)); g.setAttribute("aWi", new THREE.BufferAttribute(wi, 4)); g.setAttribute("aWw", new THREE.BufferAttribute(ww, 4, true)); g.setAttribute("aMat", new THREE.BufferAttribute(mat, 4)); g.setIndex(new THREE.BufferAttribute(idx, 1));
     const c = new Crowd(h, g, new THREE.StorageBufferAttribute(basis, 1), tex, looks, capacity, shadowLayer);
-    for (const b of h.bodies) c.bodies.set(b.name, new Body(b, new Int16Array(wide(b.name + ".rows", b.frames, b.stride).buffer)));
+    for (const b of h.bodies) c.bodies.set(b.name, new Body(b, new Int16Array(wide(b.name + ".rows", b.frames, b.stride).buffer), h.bones));
     for (const p of h.parts) { const all = Object.values(p.clips), f = all.reduce((a, q) => Math.max(a, q.at + q.frames), 0); if (!f) { c.weights.push(new Float32Array(0)); continue; } const w = new Int16Array(block(p.name + ".w").buffer), o = new Float32Array(w.length); for (let i = 0; i < w.length; i++) o[i] = w[i] / 32767; c.weights.push(o); }
     return c;
   }
@@ -104,7 +113,7 @@ export class Crowd {
    * `face` the eight weights of his face. Returns the slot for draw().
    */
   put(body: string, outfit: number, m: Placed, play: Play, from: Play | null, mix: number, face: ArrayLike<number> | null, tints: Tints, fine: boolean): number {
-    const B = this.bodies.get(body)!, nb = this.h.bones, D = this.data, slot = this.half * this.capacity + this.n++, o = slot * this.stride * 4, c = Math.cos(m.heading) * m.scale, s = Math.sin(m.heading) * m.scale, st = B.h.stride / 2, L = this.blend;
+    const B = this.bodies.get(body)!, nb = this.h.bones, D = this.data, slot = this.half * this.capacity + this.n++, o = slot * this.stride * 4, c = Math.cos(m.heading) * m.scale, s = Math.sin(m.heading) * m.scale, st = nb * 12, L = this.blend;
     L.length = 0; const cl = B.h.clips[play.clip]; if (from && mix > 0.01) { this.frames(B.rows, st, cl, play.phase, 1 - mix, fine); this.frames(B.rows, st, B.h.clips[from.clip], from.phase, mix, fine); } else this.frames(B.rows, st, cl, play.phase, 1, fine);
     for (let e = 0; e < nb * 12; e += 4) { let x = 0, y = 0, z = 0, w = 0; for (const q of L) { const i = q.o + e; x += q.r[i] * q.w; y += q.r[i + 1] * q.w; z += q.r[i + 2] * q.w; w += q.r[i + 3] * q.w; } D[o + e] = x; D[o + e + 1] = y; D[o + e + 2] = z; D[o + e + 3] = w; }
     for (let j = 0; j < nb; j++) { const e = o + j * 12; for (let q = 0; q < 4; q++) { const x = D[e + q], z = D[e + 8 + q]; D[e + q] = c * x + s * z; D[e + 4 + q] *= m.scale; D[e + 8 + q] = -s * x + c * z; } }

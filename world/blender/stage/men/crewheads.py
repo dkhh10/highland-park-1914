@@ -50,7 +50,7 @@ def near_moves(P, X, F, B):
 def shell(m, f, rng):
     """Closed mass of hair over the scalp: skin triangles pushed out, sunk again at the hairline."""
     V, F = f["X"][:14062], f["skinF"]; N = vnormals(V, F); H = hair.head_frame(f); S = hair.STYLE[m]; d, dens = hair.hair_density(m, f); F = F[dens[F].min(1) > .02]; u = np.unique(F); mp = np.full(len(V), -1); mp[u] = np.arange(len(u)); V, N, dn, d = V[u], N[u], dens[u], d[u]; F = mp[F]
-    h = np.clip((V[:, 1] - (H["ear"][1] + .035)) / .045, 0, 1); h = h * h * (3 - 2 * h); k = rng.normal(size=(24, 3)) * 90; ph = rng.uniform(0, 6.28, 24); no = np.cos(V @ k.T + ph).sum(1) * np.sqrt(2 / 24); out = (.0016 + (S["top"] * .30 - .0016) * h) * (1 + .22 * no) * np.clip(d / .022, 0, 1) ** .7 - .0012 * (1 - np.clip(d / .006, 0, 1))
+    h = np.clip((V[:, 1] - (H["ear"][1] + .035)) / .045, 0, 1); h = h * h * (3 - 2 * h); k = rng.normal(size=(24, 3)) * 90; ph = rng.uniform(0, 6.28, 24); no = np.cos(V @ k.T + ph).sum(1) * np.sqrt(2 / 24); out = (.0016 + (S["top"] * (.12 if not S["cap"] else .30) - .0016) * h) * (1 + (.10 if not S["cap"] else .22) * no) * np.clip(d / .022, 0, 1) ** .7 - .0012 * (1 - np.clip(d / .006, 0, 1))
     if S["cap"]: rim = hair.cap_line(H, S, V); out = np.minimum(out, .0035); keep = (V[:, 1] < rim + .012)[F].all(1); F = F[keep]
     X = V + N * out[:, None]; return dict(name="shell", mat="hair", V=X, F=F, N=vnormals(X, F) * .6 + N * .4, uv=np.stack([.25 + .5 * rng.uniform(size=len(X)), np.clip(.25 + .2 * no, .1, .6)], 1))
 

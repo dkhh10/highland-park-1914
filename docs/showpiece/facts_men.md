@@ -29,6 +29,26 @@ Every value is sourced or marked **estimate**. Source ids: `docs/sources.md`.
 | Ages 24, 52, 44; stature 1.735, 1.70, 1.68 m | inside the range asked for | estimate |
 | Dirt on cuffs, knees, apron, hands | where hands wipe and knees rest | estimate |
 
+## The crowd
+
+Mix of heads, ages, clothes and headwear: `docs/showpiece/facts_workforce.md`, sections 1.5, 2.3 and 2.4 (D252).
+What was built from it, and what is estimate on top:
+
+| Fact used | Value | Source |
+|---|---|---|
+| Twelve faces | draws 5, 6, 10, 13, 17, 18, 19, 20, 26, 27, 29, 31 of seed 41 of the ICT-FaceKit identity space; ears made 14 % smaller; nobody is portrayed and no face stands for an origin | invented |
+| Ages 19 to 54, three moustaches, no beard | D252 | facts_workforce.md |
+| Seven caps, four bare heads, one soft felt hat | D252 | facts_workforce.md |
+| Ten cuts, dyes per cut | tone shares of the census | S379; colours estimate |
+| Turn-down collar, width 43 to 65 mm; jumper collar 58 mm; notch lapel to 78 mm | | estimate |
+| Braces run inside the waistband, no button shows, leather ends, slide buckle in front | S382, `docs/research/braces_fastening.md` | sourced, buckle height estimate |
+| Waistcoat back of lining cloth with strap and buckle | usual cut | estimate |
+| Badge outline: front of the car, 28 x 35 mm, on the left breast | facts_workforce.md | shape sourced there; its numerals are not modelled |
+| One foreman in 48 men, waistcoat, white collar and tie | 255 of about 13,000 stood above the workman (S001 p.46), rounded | estimate |
+| Open-end wrench 0.30 m, cotton rag | | estimate |
+| Blink every 2.2 to 6 s, gaze held 0.6 to 2 s | | estimate |
+| Grease on thighs, cuffs and apron, sweat at armpit and back, shine at the knee | where the work puts it | estimate |
+
 ## Work clip
 
 | Fact used | Value | Source |

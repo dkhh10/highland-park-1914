@@ -4,7 +4,7 @@ import { castOf } from "../cast";
 import { CLIPS, type ClipName } from "../clipdata";
 import { lodAt } from "../crowd";
 import { faceOf } from "../face";
-import { loadCrowd, wardrobeOf } from "../index";
+import { loadCrowd, TOOLS, wardrobeOf } from "../index";
 
 const q = new URLSearchParams(location.search), W = Number(q.get("w") ?? 1600), H = Number(q.get("h") ?? 1000);
 const renderer = new THREE.WebGPURenderer({ antialias: q.get("aa") !== "0", alpha: false, trackTimestamp: q.get("ts") !== "0", forceWebGL: q.get("gl") === "1" }); renderer.setPixelRatio(Number(q.get("ss") ?? 1)); renderer.setSize(W, H); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = Number(q.get("exp") ?? 1.15); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; document.body.appendChild(renderer.domElement); await renderer.init();
@@ -30,7 +30,7 @@ spec.forEach((s, i) => {
 });
 const face = new Float32Array(8);
 api.face = null; api.tris = () => crowd.triangles;
-const frame = async (t: number, _dt: number) => { crowd.begin(); for (const m of list) { const p = outs[m.o][0], d = Math.hypot(m.x - cam.position.x, 1.2 - cam.position.y, m.z - cam.position.z), l = force ? Number(force) : lodAt(d), ph = t / CLIPS[m.clip].seconds + m.n * .137, slot = crowd.put(p.body, outs[m.o][1], { x: m.x, y: 0, z: m.z, heading: m.heading, scale: m.scale }, { clip: m.clip, phase: ph }, null, 0, api.face ?? faceOf(m.n, t, m.clip, face), m.tints, l < 3); for (const k of [outs[m.o][1], heads[m.h][1]]) { crowd.draw(k, l, slot, m.slot < 0 ? slot : m.slot); crowd.draw(k, 1, slot, slot, true); } m.slot = slot; } crowd.end(); };
+const frame = async (t: number, _dt: number) => { crowd.begin(); for (const m of list) { const p = outs[m.o][0], d = Math.hypot(m.x - cam.position.x, 1.2 - cam.position.y, m.z - cam.position.z), l = force ? Number(force) : lodAt(d), ph = t / CLIPS[m.clip].seconds + m.n * .137, slot = crowd.put(p.body, outs[m.o][1], { x: m.x, y: 0, z: m.z, heading: m.heading, scale: m.scale }, { clip: m.clip, phase: ph }, null, 0, api.face ?? faceOf(m.n, t, m.clip, face), m.tints, l < 3); for (const k of [outs[m.o][1], heads[m.h][1]]) { crowd.draw(k, l, slot, m.slot < 0 ? slot : m.slot); crowd.draw(k, 1, slot, slot, true); } const tl = TOOLS[m.clip] ? crowd.parts.findIndex((q) => q.name === `${TOOLS[m.clip]}_${p.body}`) : -1; if (tl >= 0) crowd.draw(tl, l, slot, slot); m.slot = slot; } crowd.end(); };
 let last = 0;
 api.shot = async (t: number, eye: number[], at: number[], fov: number) => { cam.fov = fov; cam.position.set(...(eye as [number, number, number])); cam.lookAt(...(at as [number, number, number])); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); for (let i = 0; i < 1; i++) await frame(t, t - last); last = t; await (renderer as any).renderAsync(scene, cam); };
 // GPU cost by throughput: frames back to back keep the GPU at full clock; the best of several bursts is the least disturbed

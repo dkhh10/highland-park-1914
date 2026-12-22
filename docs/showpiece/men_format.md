@@ -116,12 +116,36 @@ files, not part of every outfit; hair at LOD 0 must fall to about a quarter of i
 the vertices an outfit comes to roughly 1.4 MB, so 12 outfits, 16 heads and shared parts are nearer 30 MB than 25 MB.
 Ten outfits and 12 heads fit the budget. The runtime for shared parts and carrier vertices does not exist yet.
 
-## 6. The full crowd (plan of 22 December, changed only here)
+## 6. The full crowd: one pool
 
-**Parts instead of whole men.** One man is drawn from an outfit on a body, a head with hair, headwear, hands,
-boots and what he holds. All parts share one vertex store and one bone palette per man; a man's palette ends with
-his place in the hall, because 8-bit weights sum to 1 only within 1/255, which is a metre at 250 m from the origin.
-Cloth and faces both use the residual basis: cloth K = 48, face K = 8 (blink, gaze, brows, mouth).
+**Parts instead of whole men.** One man is an outfit on a body (with hands, boots, badge), a head (with hair and
+headwear) and at times a tool. `assets/stage/men/crowd.bin` holds all of them; `world/stage/men/crowd.ts` draws them.
+
+- One vertex buffer, one index buffer (all parts, five LODs each), one basis buffer, one table buffer, one material
+  (`crowdMaterial.ts`) with the maps as texture arrays. Ten outfits are ten ranges, not ten objects.
+- Two render objects: the men, and their shadows on `SHADOW_LAYER`. Each issues one indirect draw per part and LOD
+  that is in use.
+- Everything a man needs in a frame is one block of 178 rows (vec4) in one palette buffer: 54 bones x 3, 32 cloth
+  weights, 8 face weights, place, head offset, 4 colour factors. Two halves are written in turn, so the last frame's
+  block is still there for motion vectors, and each frame uploads one range of it.
+- The instance attribute is four numbers: block now, block of the last frame, part, number of movements to read.
+- The table holds per part: scales, map layers, offsets and the look of each of the 18 materials.
+
+**File.** `uint32` header length, JSON header, then Meshopt blocks. Written by `crew.py` and `packcrew.ts`:
+
+    crowdclips.py A B C D        clips of the four bodies
+    wardrobe.py <outfit> <clip>  cloth simulation, about 100 s each
+    crewheads.py                 twelve heads: mesh, eight face movements, maps
+    crew.py bodies | outfit <names> | tools | list | pictures
+    npx tsx world/blender/stage/men/packcrew.ts
+
+Clips of a body are stored as a quaternion and a shift per bone, 30 frames a second for gaits, 15 for the rest. Cloth
+movements smaller than 0.15 mm are rounded away. Clips without a simulation (`carry`, `line_hammer`, `sit`) take their
+cloth weights from the simulated poses most like theirs.
+
+**Who a man is.** `cast.ts` deals outfit and head by worker number, the same in both years and for the whole run: men
+whose numbers differ by up to 3 share neither, and heads made for the stout body stay on it. `face.ts` gives eight
+weights as a pure function of number, time and clip.
 
 **Two traps, both met here.**
 

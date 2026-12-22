@@ -151,5 +151,5 @@ def fabrics(path, n=512):
 
 if __name__ == "__main__":
     fabrics(os.path.join(CACHE, "fabrics.png"))
-    LOOK['neutral'] = dict(LOOK['A'], tone=(.45, .275, .195), old=.25, grime=1.15)   # one pair of hands for all; the shader tints them to each face
+    LOOK['neutral'] = dict(LOOK['A'], tone=(.45, .275, .195), old=.25, grime=.62)   # one pair of hands for all; the shader tints them to each face
     for m in sys.argv[1:] or ['neutral']: arms(m, os.path.join(CACHE, "arm_%s" % m))
