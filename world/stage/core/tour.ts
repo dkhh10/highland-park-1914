@@ -3,7 +3,7 @@
 // simulation's. Before each view the plant runs on unseen until that work is really being done (skipTo), and a man who waits
 // is shown waiting (D253). Places in plant feet, compass degrees (0 = plant north, 90 = east, towards the windows).
 
-import type { CarPose, StageFrame, Year } from "../contract";
+import type { CarPose, ManPose, StageFrame, Year } from "../contract";
 import { STORY } from "./overlay";
 import { B, HALL, KIT_AT, local, wz, ZONES } from "./plan";
 
@@ -47,7 +47,7 @@ const DROP = 3, SITS = 21;
 /** Seconds for the picture to go dark, and to come back. */
 const DARK = 0.45;
 /** Two places on line 3 where the car visibly grows, both seen from the west side. */
-const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 422, a: 0.9, h: 0.6 }, { op: 38, from: 0.26, to: 0.33, X: 784.6, Y: 478, a: 1.5, h: 0.85 }] as const;
+const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 423.6, a: 0.9, h: 0.6 }, { op: 38, from: 0.26, to: 0.33, X: 784.6, Y: 478, a: 1.5, h: 0.85 }] as const;
 /** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
 const AT_DOOR: Record<Year, { X: number; Y: number }> = { "1913": { X: 804.5, Y: 629 }, "1914": { X: 800, Y: 623 } };
 /** Further north than this only cars that have left the line or the rows (m, world z); and the stretch where one is close enough to begin with. */
@@ -99,6 +99,9 @@ const pushed = (f: StageFrame): CarPose | undefined => {
   return c[0] && way(c[0]) > 8 && way(c[0]) < 13 ? c[0] : undefined;
 };
 const grows = (g: (typeof GROW)[number]) => (f: StageFrame): CarPose | undefined => f.cars.find((c) => Math.abs(c.x - B.lineX[2]) < 0.6 && new RegExp(`op${g.op}\\b`).test(c.work?.op ?? "") && c.work!.progress >= g.from && c.work!.progress < g.to);
+
+/** The man on the window-less side of line 3 takes the first wheel of the next car from its row: from there to the nut nobody else has the part. */
+const fetches = (f: StageFrame): ManPose | undefined => f.men.find((m) => m.handling?.at === "fl" && Math.abs(m.x - B.lineX[2]) < 3.4 && m.x < B.lineX[2]);
 
 interface Shot {
   year: Year;
@@ -177,9 +180,13 @@ export class Tour {
       },
     },
     ...GROW.map((g, i): Shot => ({
-      year: "1914", secs: i ? 7.5 : 6.5, need: { test: (f) => !!grows(g)(f), limit: 300 },
+      year: "1914", secs: i ? 7.5 : 9.2, need: { test: (f) => (i ? !!grows(g)(f) : fetches(f)?.handling?.phase === "reach"), limit: 300 },
       beats: [[0.6, (h) => h.words("", i ? "A few steps on: the radiator." : "Further down the line: the wheels.", 4.5)]],
       pose: (_t, dt, f) => {
+        if (!i) { // the look goes with the wheel: from the row to the hub
+          const m = f && fetches(f), at = m?.target ?? [B.lineX[2] - 0.9, g.h, ZONES[g.op].z];
+          return this.towards(g.X * FT, EYE * FT, wz(g.Y), [at[0], 0.62, at[2]], 1.6, dt);
+        }
         const c = f?.cars.find((q) => q.id === this.car) ?? (f ? grows(g)(f) : undefined);
         if (c) this.car = c.id;
         return this.towards(g.X * FT, EYE * FT, wz(g.Y), c ? [c.x, g.h, c.z - g.a] : [B.lineX[2], g.h, ZONES[g.op].z], 1.5, dt);
