@@ -156,14 +156,23 @@ const work = SCENES.filter((s) => !only.length || only.includes(s.name)), scored
   console.log(`${s.name}: score of ${st.length} frames in ${Math.round(performance.now() - t0)} ms, ${st.reduce((a, b) => a + (b.out?.sounds.length ?? 0), 0)} sounds`);
   return st;
 };
+/** --seconds n: longer stand at the places, the first 30 s stay the same. --scores: only the score, no browser and no lock. */
+if (argOf("seconds", "")) for (const s of work) s.seconds = Number(argOf("seconds", ""));
+if (process.argv.includes("--scores")) {
+  for (const s of work) writeFileSync(join(OUT, `${s.name}.score.json`), JSON.stringify(scored(s)));
+  process.exit(0);
+}
 const { createServer } = await import("vite");
 const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
 await server.listen();
-const { chromium } = await import("playwright-core"), browser = await chromium.launch({ channel: "chrome", headless: true });
+const { chromium } = await import("playwright-core");
 const report: Record<string, unknown> = {};
 try {
   for (const s of work) {
-    const page = await browser.newPage();
+    // a browser for each scene, and no waiting for one that has died: others want the lock
+    const browser = await chromium.launch({ channel: "chrome", headless: true }), page = await browser.newPage();
+    const most = 60 + 12 * s.seconds, guard = setTimeout(() => { console.log(`${s.name}: no result after ${most} s, given up`); void browser.close().finally(() => process.exit(1)); }, most * 1000);
+    page.on("crash", () => { console.log(`${s.name}: the page crashed`); void browser.close().finally(() => process.exit(1)); });
     page.on("console", (m) => { if (m.type() === "error") console.log("[page]", m.text().slice(0, 600)); });
     page.on("pageerror", (e) => console.log("[page error]", e.message));
     await page.goto(`${server.resolvedUrls!.local[0]}audio/dev/render.html`);
@@ -174,7 +183,8 @@ try {
     for (let i = 0; i < st.length; i += 400) await page.evaluate((x) => void (window as unknown as { __steps: unknown[] }).__steps.push(...x), st.slice(i, i + 400) as unknown[]);
     st = [];
     const res = await page.evaluate(([n, c]) => { const w = window as unknown as { __steps: unknown[]; __render(a: unknown, b: unknown, c: unknown): Promise<unknown> }; return w.__render(w.__steps, n, c); }, [s.seconds, !!s.calm] as const) as Result;
-    await page.close();
+    clearTimeout(guard);
+    await browser.close();
     const l = fromB64(res.left), r = fromB64(res.right), wav = join(OUT, `${s.name}.wav`);
     writeWav(wav, [l, r]);
     execFileSync("ffmpeg", ["-y", "-v", "error", "-i", wav, "-lavfi", "aformat=channel_layouts=stereo,showspectrumpic=s=1400x620:legend=1:scale=log:fscale=log:drange=90:limit=-8:stop=16000", "-frames:v", "1", "-q:v", "4", join(OUT, `${s.name}.jpg`)]);
@@ -189,7 +199,6 @@ try {
     console.log(s.name, JSON.stringify({ ...(report[s.name] as object), shots: undefined, loudest: undefined, parts: undefined }));
   }
 } finally {
-  await browser.close();
   await server.close();
 }
 void spectra;

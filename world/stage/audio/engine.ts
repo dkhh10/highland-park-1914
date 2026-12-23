@@ -46,7 +46,7 @@ const lowCut = (r: number): number => 60 + 240 * Math.min(1, r / 14);
 /** What a blow of the bed loses to its slow attack and dull tone, given back (measured, 1x against 60x). */
 const SOFT_DB = 5;
 /** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
-const HALL = 0.6;
+const HALL = 0.5;
 /** Seconds after the turn at which the picture's new plant has reached places so far off (m); core/change.ts and reveal(), held together by a test. */
 export const WAVE = { away: [2, 14, 34], full: [0.33, 0.58, 0.81], short: [0.3, 0.51, 0.71], skipped: [0.06, 0.14, 0.22] } as const;
 /** A gain and distance law shared by everything that sounds. */

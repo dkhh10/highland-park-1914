@@ -9,7 +9,7 @@ import { LINES, ROOM } from "./acoustics";
 import { density, phrase, type Phrase } from "./phrases";
 import { Feet } from "./feet";
 import { SEEN, idle, strokes, type Hands } from "./strokes";
-import { LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
+import { BESIDE_FAR, BESIDE_THE_CHAIN, LOOP_LEVEL, SHOTS, type ShotId } from "./sounds";
 
 /** Above this clock speed single blows give way to the bed. */
 export const REAL_SPEED = 4;
@@ -54,6 +54,8 @@ const PART: Record<string, [ShotId, number, number]> = {
 const partSound = (part: string | null): [ShotId, number, number] => PART[part ?? ""] ?? (/axle/.test(part ?? "") ? PART.rear_axle : /motor|engine/.test(part ?? "") ? PART.motor : /wheel/.test(part ?? "") ? PART.wheel : ["medium", 0, 1]);
 /** The three lines share one drive but were not hung to the same link: a third apart, not exactly (estimate). */
 const LINE_PHASE = [0, 0.31, 0.65];
+/** Seconds from the seating of a link to the drop of its roller: one stroke with a rattle to the ear, not two strokes (estimate). */
+const DROP = 0.04;
 /** How a voice is told apart: each line has its own ring. */
 const LINE_WHO = [0.1, 0.45, 0.8];
 
@@ -103,6 +105,10 @@ export class Score {
     const bed = f.speed > REAL_SPEED;
     const say = (shot: ShotId, x: number, y: number, z: number, gain = 0, delay = 0, soft = bed, who?: number) => {
       const s = SHOTS[shot];
+      if (this.year === "1914") {
+        gain += BESIDE_THE_CHAIN[shot] ?? 0;
+        if (shot !== "link" && shot !== "linkdrop") gain += BESIDE_FAR * Math.max(0, Math.min(1, (Math.hypot(x - ear.x, z - ear.z) - 6.5) / 3));
+      }
       out.sounds.push({ delay, shot, level: s.level + gain + (this.rnd() - 0.5) * s.spread, x, y, z, soft, who });
     };
     if (!f.paused && dtSim > 0) {
@@ -282,16 +288,16 @@ export class Score {
       // a link seats on the idler and on the driving sprocket, then its roller drops
       for (const [z, g] of [[LINES.idlerZ, 0], [LINES.driveZ, 3]] as const) {
         say("link", x, y, z, g, late, bed, LINE_WHO[line]);
-        say("linkdrop", x, y, z, g, late + 0.17, bed, LINE_WHO[line]);
+        say("linkdrop", x, y, z, g, late + DROP, bed, LINE_WHO[line]);
       }
       // A chain does not run evenly over a sprocket: once per link it is slowed and let go again. That
       // jerk goes through the whole line at once, and rails, frames and axles on it answer together. So it
       // is heard beside the visitor wherever he stands, and fades like a line, not like a point.
       const z = Math.max(LINES.driveZ + 3, Math.min(LINES.idlerZ - 3, ear.z)), r = Math.max(1, Math.hypot(x - ear.x, y - ear.y, z - ear.z)), carry = 10 * Math.log10(r);
       say("link", x, y, z, carry - 6, late, bed, LINE_WHO[line]);
-      say("linkdrop", x, y, z, carry - 2, late + 0.17, bed, LINE_WHO[line]);
+      say("linkdrop", x, y, z, carry - 2, late + DROP, bed, LINE_WHO[line]);
       // cars further up and down the line knock after it, each when the jerk has taken up its play
-      for (const d of [-7.6, 7.6]) if (z + d < LINES.idlerZ && z + d > LINES.driveZ) say("linkdrop", x, y + 0.2, z + d, carry - 9, late + 0.2 + 0.05 * this.rnd(), bed, LINE_WHO[line]);
+      for (const d of [-7.6, 7.6]) if (z + d < LINES.idlerZ && z + d > LINES.driveZ) say("linkdrop", x, y + 0.2, z + d, carry - 9, late + DROP + 0.03 + 0.05 * this.rnd(), bed, LINE_WHO[line]);
     }
     if (this.year !== "1914" || bed || !f.chains.some((c) => c.running)) return;
     // axles creak on the rails as the chain takes the cars along
