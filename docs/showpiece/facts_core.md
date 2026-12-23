@@ -61,6 +61,11 @@ owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large
 | Finished cars of 1914 are parked at the kerb of John R Street in a row, up to three stay; when all places are taken the farthest is gone, and those more than 45 m from a visitor on foot. After the last operation, so outside the simulation | estimate |
 | Waiting gangs stand along the column lines; they rest only while the simulation has them rest | estimate |
 
+**The first gang of a 1913 stand waits while the simulation says it works.** Until the first axle is on the stand there is nothing there to
+work at, so the men who do not fetch an axle stand and wait (D253). In the simulation the first operation starts at once for the whole gang.
+Seen over 200 s: the operation takes 5.5 s (median, 7.8 at most), the first axle is on the stand after 5.1 s (6.3 at most, sometimes only after the
+operation's end), and a man stands waiting for about 1 s or less (median), 7.2 s at most. Picture only: the event log of the simulation is the same with and without it.
+
 **Drawn and simulated truck trips differ.** The simulation's trip distance is a frozen input
 (D108) that does not depend on the stand. The drawn path does. A truck keeps the simulated
 departure and arrival, so its drawn speed varies; it is capped at 1.9 m/s and a truck that is
@@ -75,7 +80,6 @@ late catches up while unloading.
 | Sides of 1914 that are named: 37 right-side bolts, 42 left-side bolts | S001 p.150 |
 | Muffler work (19, 28) at the right, steering column and gear (22, 32) at the left | follows from where these parts sit on the model; not stated in S001 |
 | A man steps up to 0.22 m nearer to the frame when a neighbour keeps him from standing opposite his part, and only before the wheels are on (operation 33) | estimate |
-| The first gang of a 1913 stand waits until the first axles have been brought; before that there is nothing on the stand to work at | estimate, no work is shown that the simulation does not have (D253) |
 | Side of the car, posture, man's distance 1.02 m from the line axis | estimate |
 | Three men of operation 3 carry the next frame from the stack to the head of the line | estimate; S001 gives the men, not the path |
 | A finished chassis runs on to the starting drive; the man of operation 45 drives it out through door D into John R Street | start on the drive: S106 p.672; that this man drives: estimate; exit and direction: estimate from the plan |
