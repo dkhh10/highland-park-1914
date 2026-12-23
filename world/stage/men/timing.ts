@@ -201,11 +201,13 @@ export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: 
 }
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number }
+/** Phase of every walking clip at which the man stands on his left foot and the right one passes it; half a round later the other way about (read off the bones; feet.test.ts checks it). Who sets off begins there, for his feet stood side by side; who changes from one walk to another keeps his step. */
+export const PASS: Partial<Record<ClipName, number>> = { walk: 0.09, carry: 0.09, push: 0.1, carry_side: 0.86, wheel_roll_r: 0.1, wheel_roll_l: 0.6, push_car_side: 0.07, push_car_rear: 0.09, fetch_carry_l: 0.09, fetch_carry_r: 0.61, crew_walk: 0.08 };
 /** Who turns nearly on the spot also has to move his feet: metres of way that a turn by one radian counts for (estimate: a quarter turn takes one step). */
 const PIVOT = 0.45;
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
 export function walk(g: Gait, p: TimedPose & { x: number; z: number; heading?: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
-  const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { g.clip = clip; g.phase = frac(0.61 * n); }
+  const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { const to = PASS[clip], from = g.clip === "" ? undefined : PASS[g.clip]; g.phase = to === undefined || g.clip === "" ? frac(0.61 * n) : from === undefined ? frac(to + 0.5 * (n & 1)) : frac(to + g.phase - from); g.clip = clip; }
   const h = p.heading ?? g.h ?? 0, by = h - (g.h ?? h), turned = p.speed > STILL ? PIVOT * Math.abs(by - 2 * Math.PI * Math.round(by / (2 * Math.PI))) : 0; g.h = h;
   if (made > 0) g.phase = frac(g.phase + back * Math.min(Math.hypot(p.x - g.x, p.z - g.z) + turned, 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n) * widthOf(n)));
   g.x = p.x; g.z = p.z; return g;

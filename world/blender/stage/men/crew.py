@@ -275,18 +275,14 @@ def outfit(name, log=True):
     at.write(os.path.join(CACHE, "outfit_" + name)); return parts
 
 
-FEAT = ("pelvis", "spine2", "chest", "uparm.L", "uparm.R", "forea.L", "forea.R", "thigh.L", "thigh.R", "shin.L", "shin.R")
 def newcomers(name):
-    """Folds for clips that came after this outfit was made: those of the simulated poses most like theirs. Nothing else in the file changes."""
+    """Clips that this outfit was never simulated in get no folds: its cloth hangs as on the average of all poses and goes with the bones. Folds borrowed from the nearest simulated pose tore sleeves and apron open (F31, F32: up to 918 cm2 of trousers through the apron), for they belong to another bend of the elbow and the knee."""
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); F_ = man["files"]; raw = open(bp, "rb").read(); z, cl, _ = clips_of(name[-1].upper())
     # the first weights stay in the file as `w0`, so this can run again; what `hide` wrote after them goes, so run `hide` afterwards
     F_.setdefault("w0", F_["w"]); man.setdefault("clips0", man["clips"]); F_["idx"], F_["pos"] = F_.pop("idx0", F_["idx"]), F_.pop("pos0", F_["pos"]); a, ty, s = F_["w0"]; end = a + int(np.prod(s)) * 4; assert end <= len(raw), name; w = np.frombuffer(raw, "<f4", int(np.prod(s)), a).reshape(s); old = man["clips0"]; man.pop("base", None)
-    feat = lambda R: (R[:, [BI[b] for b in FEAT if b in BI]]).reshape(len(R), -1); have = [c for c in man["simulated"] if (name, c) not in FAILED]; fs = np.concatenate([feat(resampled(z[c + "_R"], old[c]["frames"])) for c in have]); ws = np.concatenate([w[old[c]["at"]:old[c]["at"] + old[c]["frames"]] for c in have]); W_, meta, at = [], {}, 0
+    have = [c for c in man["simulated"] if (name, c) not in FAILED]; W_, meta, at = [], {}, 0
     for c in CLIPN:
-        n = cl[c][1]
-        if c in have or c in old and not c.startswith(("wheel_", "push_car", "fetch_", "crew_", "dash_", "tank_", "hoist_", "board_")): q = w[old[c]["at"]:old[c]["at"] + n]
-        else: d = ((feat(resampled(z[c + "_R"], n))[:, None] - fs[None]) ** 2).sum(2); h = np.exp(-(d - d.min(1, keepdims=True)) / .35); q = gf(h @ ws / h.sum(1, keepdims=True), 1.2, axis=0, mode="nearest" if once(c) else "wrap"); print("  %s %s: nearest simulated pose %.2f away (rms of the frames)" % (name, c, float(np.sqrt(d.min(1).mean()))))
-        W_.append(q); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
+        n = cl[c][1]; W_.append(w[old[c]["at"]:old[c]["at"] + n] if c in have else np.zeros((n, w.shape[1]), np.float32)); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
     W_ = np.concatenate(W_).astype("<f4"); man["clips"] = meta; F_["w"] = [end, "f4", list(W_.shape)]
     with open(bp, "r+b") as fh: fh.truncate(end); fh.seek(end); fh.write(W_.tobytes())
     json.dump(man, open(jp, "w"))
@@ -324,6 +320,29 @@ def hide(name):
     h = np.zeros(len(g("pos")), bool); h[v[ok >= n_ * np.where(np.arange(len(v)) >= ns, .97, np.where((part[v] == man["parts"].index("shirt")) & ("coat" in man["parts"]), .60, .85))]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
     with open(bp, "r+b") as fh: fh.truncate(base); fh.seek(base); fh.write(new)
     F_["pos"] = F_["pos0"]; F_["idx"] = [base, "u4", [int((~drop).sum()), 3]]; json.dump(man, open(jp, "w")); print("  %s: %d of %d triangles lie hidden" % (name, drop.sum(), len(idx)), flush=True)
+
+
+def under(name):
+    """Runs after `hide`. With cloth that goes with the bones, what lies under it must keep out of the way: skin and inner cloth that nobody sees on a man who stands or walks is
+    left out from 4 cm (skin) or 8 cm (cloth) inside the last place one sees, and what is left there is drawn in towards the bone the more, the deeper it lies (estimates)."""
+    from scipy.spatial import cKDTree
+    jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]
+    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); idx, part = g("idx").reshape(-1, 3), g("part"); pos, nrm, wi, ww = g("pos0").copy(), g("nrm"), g("wi"), g("ww"); P_ = lambda q: [i for i, n in enumerate(man["parts"]) if n in q]
+    cov = P_(COVERS); cloth = np.where(np.isin(part, P_(("trousers", "shirt", "button", "braces", "tab", "buckle"))))[0] if cov else np.zeros(0, int); skin_ = np.where((part == man["parts"].index("arm")) & ~hands_of(wi, ww))[0]
+    CF = idx[np.isin(part[idx[:, 0]], cov)]; SF = idx[np.isin(part[idx[:, 0]], cov + P_(("shirt",)))]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((-15, 5, 28, 58)) for a in np.arange(16) * np.pi / 8]); seen = np.zeros(len(pos), int); used = np.zeros(len(pos), bool); used[idx.ravel()] = True
+    for c, t in (("stand_rest", 0.), ("walk", 0.), ("walk", .25), ("walk", .5), ("walk", .75)):
+        n = man["clips"][c]["frames"]; R, r = resampled(z[c + "_R"], n)[int(t * n)], resampled(z[c + "_root"], n)[int(t * n)]; P = fk(J, R, r); Bt = P - np.einsum("bij,bj->bi", R, J); M = np.einsum("nk,nkij->nij", ww, R[wi]); X = np.einsum("nij,nj->ni", M, pos) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, nrm); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        for v, C_ in ((cloth, CF), (skin_, SF)):
+            if not len(v) or not len(C_): continue
+            b = BVH(X.astype(float), C_); k, e = np.nonzero(N[v] @ D.T > .3); t_ = b.rays(X[v[k]] - N[v[k]] * .02, D[e], 2.)[0]; free = np.bincount(k[~((t_ > 0) & (t_ < 1.9))], minlength=len(v)); seen[v] += free > 1
+    out = np.zeros(len(pos), bool)
+    for v, far, cap, k_ in ((cloth, .080, .034, .5), (skin_, .040, .014, .5)):
+        v = v[used[v]]
+        if not len(v): continue
+        s_ = v[seen[v] > 0]; d = cKDTree(pos[s_]).query(pos[v])[0] if len(s_) else np.full(len(v), 9.); out[v[d > far]] = True; pos[v] -= nrm[v] * np.minimum(np.maximum(d - .004, 0) * k_, cap)[:, None]
+    drop = out[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); a = len(raw)
+    with open(bp, "r+b") as fh: fh.seek(a); fh.write(new); fh.write(pos.astype("<f4").tobytes())
+    F_["idx"] = [a, "u4", [int((~drop).sum()), 3]]; F_["pos"] = [a + len(new), "f4", list(pos.shape)]; json.dump(man, open(jp, "w")); print("  %s: %d of %d more triangles left out, %d points drawn in" % (name, drop.sum(), len(idx), (~out[np.r_[cloth, skin_]]).sum()), flush=True)
 
 
 def own_first(X, f_, P, N, d):
@@ -459,8 +478,8 @@ if __name__ == "__main__":
         for n in sys.argv[2:] or INFO:
             if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): newcomers(n)
     elif a == "hide":
-        for n in INFO:
-            if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): calm(n); hide(n)
+        for n in sys.argv[2:] or INFO:
+            if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): calm(n); hide(n); under(n)
     elif a == "outfit":
         for n in sys.argv[2:]: outfit(n)
     elif a == "maps":
