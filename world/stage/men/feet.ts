@@ -2,7 +2,7 @@
 // slide. After the clip has set his bones, the foot that bears him is held where it stood in the last frame and the leg is bent to it (two bones,
 // solved from the rows of the palette like the arms in reach.ts); in the air the rest is given back. Works on his own rows only, no three.js.
 import { CLIPS, type ClipName } from "./clipdata";
-import { LEG_BONES, LEGS, type V3 } from "./palm";
+import { LEG_BONES, LEGS, type Leg, type V3 } from "./palm";
 import { add, arc, at, dot, move, sub, turn, unit } from "./reach";
 
 /** What is kept of one foot between two frames; positions in the world (m), `fx`.. = where heel and ball were drawn, `off` and `yaw` = how far the drawn foot is from the clip's. */
@@ -31,30 +31,33 @@ export function standing(b: Rows, body: string, bones: number, clip: string): Ui
   m.set(clip, f); return f;
 }
 
-/** Keeps the bearing feet of one man. `rows`: his first number in the palette; x, z: where he is drawn; `down`: 1 left, 2 right foot stands. Returns the metres the legs were too short. */
+/** Keeps the bearing feet of one man. `rows`: his first number in the palette; x, z: where he is drawn; `down`: 1 left, 2 right foot stands. Returns the metres the legs were too short. Called for every near man in every frame: no garbage unless a leg must be bent. */
 export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: number, z: number, down: number, dt: number, fresh: boolean): number {
-  let short = 0;
-  (["L", "R"] as const).forEach((side, j) => {
-    const f = s[side], G = LEGS[body][side], B = LEG_BONES[side], r = (b: number): number => rows + b * 12, h = at(D, r(B.foot), G.heel), b = at(D, r(B.toe), G.ball), a = at(D, r(B.foot), G.ankle);
-    const raw = Math.atan2(b[0] - h[0], b[2] - h[2]), stands = (down >> j) & 1, onHeel = h[1] < b[1], p = onHeel ? h : b, was = onHeel ? f.heel : f.ball;
-    let shift: [number, number] = [0, 0], yaw = 0, pivot: V3 = a;
-    if (s.on && !fresh && Math.hypot(p[0] + x - was[0], p[2] + z - was[1]) < 0.6) {
-      if (stands) {
-        yaw = f.yaw - Math.atan2(Math.sin(raw - f.raw), Math.cos(raw - f.raw)); yaw = Math.max(-TURN, Math.min(TURN, yaw)); pivot = p; shift = [was[0] - p[0] - x, was[1] - p[2] - z];
-        const l = Math.hypot(...shift); if (l > FAR) shift = [(shift[0] * FAR) / l, (shift[1] * FAR) / l];
-      } else { const k = Math.exp(-dt / GIVE); yaw = f.yaw * k; shift = [f.off[0] * k, f.off[1] * k]; }
-    }
-    const c = Math.cos(yaw), n = Math.sin(yaw), put = (q: V3): [number, number, number] => { const dx = q[0] - pivot[0], dz = q[2] - pivot[2]; return [pivot[0] + shift[0] + c * dx + n * dz, q[1], pivot[2] + shift[1] + c * dz - n * dx]; };
-    const want = put(a); f.yaw = yaw; f.off = [want[0] - a[0], want[2] - a[2]]; f.raw = raw; f.down = !!stands;
-    let slid: V3 = [0, 0, 0];
-    if (Math.hypot(...f.off) > 5e-4 || Math.abs(yaw) > 2e-3) {
-      const S = at(D, r(B.thigh), G.hip), E = at(D, r(B.thigh), G.knee), W = at(D, r(B.foot), G.ankle), la = Math.hypot(...sub(E, S)), lb = Math.hypot(...sub(W, E)), sw = sub(want, S), full = Math.hypot(...sw), d = Math.min((la + lb) * 0.9985, full), dir = unit(sw), W1 = add(S, dir, d);
-      short = Math.max(short, full - d); slid = sub(W1, want);
-      const k = (d * d + la * la - lb * lb) / (2 * d), y = Math.sqrt(Math.max(0, la * la - k * k)), e = turn(arc(unit(sub(W, S)), dir), sub(E, S)); let pole = add(e, dir, -dot(e, dir)); if (Math.hypot(...pole) < 0.01) pole = [b[0] - h[0], 0, b[2] - h[2]];
-      const E1 = add(add(S, dir, k), unit(pole), y); move(D, r(B.thigh), arc(unit(sub(E, S)), unit(sub(E1, S))), S, S); move(D, r(B.shin), arc(unit(sub(W, E)), unit(sub(W1, E1))), E, E1);
-      const q: [number, number, number, number] = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]; move(D, r(B.foot), q, W, W1); move(D, r(B.toe), q, W, W1);
-    }
-    const H = put(h), T = put(b); f.heel = [H[0] + slid[0] + x, H[2] + slid[2] + z]; f.ball = [T[0] + slid[0] + x, T[2] + slid[2] + z];
-  });
-  s.on = true; return short;
+  const G = LEGS[body], a = one(D, rows, s.L, G.L, LEG_BONES.L, x, z, (down & 1) !== 0, dt, s.on && !fresh), b = one(D, rows, s.R, G.R, LEG_BONES.R, x, z, (down & 2) !== 0, dt, s.on && !fresh);
+  s.on = true; return a > b ? a : b;
+}
+function one(D: Float32Array, rows: number, f: Foot, G: Leg, B: { thigh: number; shin: number; foot: number; toe: number }, x: number, z: number, stands: boolean, dt: number, goes: boolean): number {
+  const o = rows + B.foot * 12, q = rows + B.toe * 12, H = G.heel, T = G.ball, A = G.ankle;   // heel and ball lie on y = 0 in the rest pose
+  const hx = D[o] * H[0] + D[o + 2] * H[2] + D[o + 3], hy = D[o + 4] * H[0] + D[o + 6] * H[2] + D[o + 7], hz = D[o + 8] * H[0] + D[o + 10] * H[2] + D[o + 11];
+  const bx = D[q] * T[0] + D[q + 2] * T[2] + D[q + 3], by = D[q + 4] * T[0] + D[q + 6] * T[2] + D[q + 7], bz = D[q + 8] * T[0] + D[q + 10] * T[2] + D[q + 11];
+  const ax = D[o] * A[0] + D[o + 1] * A[1] + D[o + 2] * A[2] + D[o + 3], az = D[o + 8] * A[0] + D[o + 9] * A[1] + D[o + 10] * A[2] + D[o + 11];
+  const raw = Math.atan2(bx - hx, bz - hz), onHeel = hy < by, px = onHeel ? hx : bx, pz = onHeel ? hz : bz, was = onHeel ? f.heel : f.ball; let sx = 0, sz = 0, yaw = 0, cx = ax, cz = az;
+  const ex = was[0] - px - x, ez = was[1] - pz - z;
+  if (goes && ex * ex + ez * ez < 0.36) {
+    if (stands) {
+      let d = raw - f.raw; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+      yaw = Math.max(-TURN, Math.min(TURN, f.yaw - d)); cx = px; cz = pz; const l = Math.hypot(ex, ez), k = l > FAR ? FAR / l : 1; sx = ex * k; sz = ez * k;
+    } else { const k = Math.exp(-dt / GIVE); yaw = f.yaw * k; sx = f.off[0] * k; sz = f.off[1] * k; }
+  }
+  const c = Math.cos(yaw), n = Math.sin(yaw), wx = cx + sx + c * (ax - cx) + n * (az - cz), wz = cz + sz + c * (az - cz) - n * (ax - cx); f.yaw = yaw; f.off[0] = wx - ax; f.off[1] = wz - az; f.raw = raw; f.down = stands;
+  let lx = 0, lz = 0, short = 0;
+  if (Math.abs(f.off[0]) + Math.abs(f.off[1]) > 6e-4 || Math.abs(yaw) > 2e-3) {
+    const r = (b: number): number => rows + b * 12, S = at(D, r(B.thigh), G.hip), E = at(D, r(B.thigh), G.knee), W = at(D, o, G.ankle), want: V3 = [wx, W[1], wz], la = Math.hypot(...sub(E, S)), lb = Math.hypot(...sub(W, E)), sw = sub(want, S), full = Math.hypot(...sw), d = Math.min((la + lb) * 0.9985, full), dir = unit(sw), W1 = add(S, dir, d);
+    short = full - d; lx = W1[0] - wx; lz = W1[2] - wz;
+    const k = (d * d + la * la - lb * lb) / (2 * d), y = Math.sqrt(Math.max(0, la * la - k * k)), e = turn(arc(unit(sub(W, S)), dir), sub(E, S)); let pole = add(e, dir, -dot(e, dir)); if (Math.hypot(...pole) < 0.01) pole = [bx - hx, 0, bz - hz];
+    const E1 = add(add(S, dir, k), unit(pole), y); move(D, r(B.thigh), arc(unit(sub(E, S)), unit(sub(E1, S))), S, S); move(D, r(B.shin), arc(unit(sub(W, E)), unit(sub(W1, E1))), E, E1);
+    const t: [number, number, number, number] = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]; move(D, o, t, W, W1); move(D, q, t, W, W1);
+  }
+  f.heel[0] = cx + sx + c * (hx - cx) + n * (hz - cz) + lx + x; f.heel[1] = cz + sz + c * (hz - cz) - n * (hx - cx) + lz + z;
+  f.ball[0] = cx + sx + c * (bx - cx) + n * (bz - cz) + lx + x; f.ball[1] = cz + sz + c * (bz - cz) - n * (bx - cx) + lz + z; return short;
 }

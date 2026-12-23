@@ -141,7 +141,7 @@ def outfit(name, log=True):
     have = [c for c in CLIPN if os.path.exists(os.path.join(WEAR, "%s-%s.npz" % (name, c)))]; TR = {g.name: [] for g in GS}; Rs, rs, rng_ = [], [], {}; a0 = 0
     for c in have:
         d = np.load(os.path.join(WEAR, "%s-%s.npz" % (name, c))); n = cl[c][1]; rng_[c] = (a0, n); a0 += n; Rs.append(resampled(z[c + "_R"], n)); rs.append(resampled(z[c + "_root"], n))
-        for g in GS: TR[g.name].append(resampled(close_loop(d[g.name].astype(np.float32)), n))
+        for g in GS: TR[g.name].append(resampled(d[g.name].astype(np.float32) if "lift" in c else close_loop(d[g.name].astype(np.float32)), n))
     R, r = np.concatenate(Rs).astype(float), np.concatenate(rs).astype(float); T = len(R); P = np.stack([fk(J, a, b) for a, b in zip(R, r)]); Bt = P - np.einsum("tbij,bj->tbi", R, J); body_t = [skin(cV, cW, J, R[t], P[t]).astype(np.float32) for t in range(T)]
     for g in GS:
         X = np.concatenate(TR[g.name]).astype(np.float64); q = g.name
@@ -261,7 +261,7 @@ def outfit(name, log=True):
     for c in CLIPN:
         n = cl[c][1]
         if c in rng_: q = w[rng_[c][0]:rng_[c][0] + n]
-        else: d = ((feat(resampled(z[c + "_R"], n))[:, None] - fs[None]) ** 2).sum(2); h = np.exp(-(d - d.min(1, keepdims=True)) / .35); q = gf(h @ w / h.sum(1, keepdims=True), 1.2, axis=0, mode="wrap")
+        else: d = ((feat(resampled(z[c + "_R"], n))[:, None] - fs[None]) ** 2).sum(2); h = np.exp(-(d - d.min(1, keepdims=True)) / .35); q = gf(h @ w / h.sum(1, keepdims=True), 1.2, axis=0, mode="nearest" if "lift" in c else "wrap")
         W_.append(q); meta[c] = dict(at=a1, frames=n, fps=cl[c][2]); a1 += n
     W_ = np.concatenate(W_); cat = lambda q: np.concatenate([p[q] for p in parts]); V = np.concatenate([mean[:3 * nd].reshape(-1, 3)] + [p["V"] for p in sta]); N = np.concatenate([mean[3 * nd:6 * nd].reshape(-1, 3) / .012] + [p["N0"] for p in sta]); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); ao = np.r_[mean[6 * nd:] / .02, AO[:, nd:].mean(0)]; pid = np.concatenate([np.full(len(p["mat"]), i) for i, p in enumerate(parts)])
     man = dict(name=name, nv=nv, nd=nd, k=k, parts=[p["name"] for p in parts], clips=meta, err=err, simulated=have, files={})
