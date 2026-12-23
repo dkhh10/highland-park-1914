@@ -56,6 +56,7 @@ places of `world/stage/core/plan.ts`.
 | At the feet of the columns, at most 0.3 m deep: nail kegs, boxes, tins, oil cans, planks, waste; under the window sills: boxes, kegs, tins, rags | estimate |
 | On the floor: nuts, washers, bolts, split pins, chips, wire, rags, cotton waste, spilled tins, sweepings, chalk tallies | estimate; under and beside the three lines of 1914 and between the horses of 1913 most. The line-side racks, benches, stocks and tools belong to the cars module |
 | Red fire buckets, brooms, spades, wooden buckets, barrels, ladders, stools, lantern, jugs, sawdust | estimate |
+| Window aisle: in 1913 nothing stands on its floor, for the finished cars are rolled along it; tins, pails, oil cans and jugs lie on the sills, brooms and spades lean on the piers. In 1914 kegs and boxes stand in the recess under the sills | estimate; checked against the ways of cars, trucks and men by `world/stage/hall/test/clear.test.ts` |
 
 ## 4. Outside
 

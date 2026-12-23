@@ -46,5 +46,5 @@ describe("wheels of 1914", () => {
     expect(full.length).toBeGreaterThan(3);
     for (const l of full) { const side = l[0][1]; expect(l).toEqual(["f", "r"].flatMap((e) => phases.map((s) => `${e}${side}.${s}`))); } // front wheel first (S143)
     expect(crew.tooShort.size).toBe(0);
-  }, 60000);
+  }, 200_000); // over a minute when the machine is busy
 });

@@ -41,23 +41,30 @@ is curve-fitted; report it as a finding, not as a failure to hide.
 - **Determinism:** the same seed gives identical results in the browser and in Node.
 Pass: every subtest ≥ 90. Excellent: 100.
 
-## 4. Lifelike visuals (critic + blind test)
+## 4. Lifelike visuals (measurement: rubric + blind test)
+
+**A measurement, not a gate and not a target** (Dennis, 2026-12-22 and 2026-12-23). It is run and
+reported honestly, it is exempt from the gate rule above, and no work is ordered to raise it. It is
+done by the measurer (`.claude/agents/measurer.md`), not by the critics: those judge the running
+walkthrough (`docs/showpiece/brief.md` section 6). Method and thresholds below are unchanged, so
+that rounds stay comparable. The look is never tuned to these photos.
 
 Reference set: at least 20 period photos in `docs/reference/` with estimated camera
 position, lens and time of day. For each photo, render the twin from the matched camera,
 plus a "1914 photo" mode (black and white, period lens softness and grain) for fair
 comparison.
 
-a) **Critic rubric**, 1 to 5 per photo on: geometry and proportions, materials and wear,
+a) **Rubric**, 1 to 5 per photo on: geometry and proportions, materials and wear,
    lighting and atmosphere, people (count, clothing, posture, activity), props and clutter,
    period correctness (no anachronisms).
-b) **Blind "which is real" test:** the critic sees photo and render side by side in random
+b) **Blind "which is real" test:** the measurer sees photo and render side by side in random
    order, without labels, and must name the real one with a confidence. Fool rate =
    share of pairs where it picks wrong or is under 60% confident.
 c) **Free-camera tour:** 10 fixed waypoints across the plant, rendered at 4K, scored on the
    same rubric (no reference photo; checks that the unphotographed areas hold up too).
 
-Pass: rubric average ≥ 3.5, fool rate ≥ 10%. Excellent: rubric ≥ 4.5, fool rate ≥ 40%.
+Reference marks for reading the result (the scorer prints them as "pass" and "excellent"): rubric
+average ≥ 3.5, fool rate ≥ 10%; rubric ≥ 4.5, fool rate ≥ 40%.
 
 ## 5. Interaction (automated UI test)
 

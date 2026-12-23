@@ -13,8 +13,8 @@ export interface WheelCar { id: number; x: number; y: number; z: number }
 /** The operation of a man on a car (simulated ms). */
 export interface WheelOp { startT: number; endT: number; car: WheelCar }
 
-/** South end of a full row along the line (m), and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
-const ROW_S = 63.8, ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
+/** South end of a full row along the line (m; the row beside the columns stands 1.2 m further south: with few wheels left its end lay at a column, and who took one stood in it), and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
+const ROW_S = [63.8, 62.6, 63.8, 63.8], ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
 /** The wall leaves no room for a row east of line 1: that man's wheels stand at the car already (not shown honestly, facts_core.md). */
 const HERE = 3;
 export const rowOf = (line: number, side: number): number => (side === 1 ? line - 1 : line === 1 ? HERE : line - 2);
@@ -66,8 +66,11 @@ const GO = 1.9;
 const turned = (a: number, b: number, k: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.max(0, Math.min(1, k));
 /** On foot from one place to another in T seconds, setting off and stopping within 0.35 s each; he turns into his way and, at the end, to his work. */
 export function walkTo(a: Spot, b: Spot, u: number, T: number): Spot {
-  const r = Math.min(0.45, 0.35 / T), d = (u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2) / (1 - r), way = Math.atan2(b.x - a.x, b.z - a.z);
-  return { x: a.x + (b.x - a.x) * d, z: a.z + (b.z - a.z) * d, heading: u < 0.5 ? turned(a.heading, way, (u * T) / 0.4) : turned(b.heading, way, ((1 - u) * T) / 0.45) };
+  const r = Math.min(0.45, 0.35 / T), d = (u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2) / (1 - r), way = Math.atan2(b.x - a.x, b.z - a.z), at = { x: a.x + (b.x - a.x) * d, z: a.z + (b.z - a.z) * d };
+  // a short way he goes in side steps, turning as he goes; for a longer one he faces where he goes. A quarter turn takes him 0.74 s, so he never turns faster than 180 degrees a second (estimate) unless the time is short
+  const angle = (p: number, q: number) => Math.abs(Math.atan2(Math.sin(q - p), Math.cos(q - p))), time = (p: number, q: number) => Math.max(0.35, 0.47 * angle(p, q)), t1 = time(a.heading, way), t2 = time(way, b.heading);
+  if (Math.hypot(b.x - a.x, b.z - a.z) < 0.7 || t1 + t2 > T) return { ...at, heading: turned(a.heading, b.heading, (u * T) / Math.min(T, Math.max(T * 0.6, time(a.heading, b.heading)))) };
+  return { ...at, heading: u * T < t1 ? turned(a.heading, way, (u * T) / t1) : turned(way, b.heading, 1 - ((1 - u) * T) / t2) };
 }
 const reachOf = (p: { pieces: readonly Piece[] }, w: 0 | 1): number | null => p.pieces.find((q) => q.wheel === w && q.phase === "reach")?.t0 ?? null;
 
@@ -82,7 +85,7 @@ export class WheelCrew {
   reset(): void { this.plans.clear(); this.count.fill(0); this.fresh = true; }
 
   /** The wheel at the south end of a row, or behind the `ahead` others that go before it. */
-  private end(row: number, ahead = 0): { x: number; z: number } { return rowPlace(ROW_X[row], B.southZ - ROW_S, Math.max(1 + ahead, this.count[row]), ahead); }
+  private end(row: number, ahead = 0): { x: number; z: number } { return rowPlace(ROW_X[row], B.southZ - ROW_S[row], Math.max(1 + ahead, this.count[row]), ahead); }
   /** Wheels that the other man at this row takes before this man takes his wheel `w`. */
   private before(me: string, p: Plan, w: 0 | 1): number {
     const rolls = (q: Plan, v: 0 | 1): number => q.start + (q.pieces.find((e) => e.wheel === v && e.phase === "roll")?.t0 ?? Infinity) * 1000, mine = rolls(p, w); let n = 0;
@@ -164,6 +167,6 @@ export class WheelCrew {
     }
   }
   piles(id: string, part: string, capacity: number): PilePose[] {
-    return this.count.map((n, i) => ({ id: `${id}.${["row12", "row23", "row3w", "east"][i]}`, x: i === HERE ? B.lineX[0] + STAND : ROW_X[i], y: 0, z: B.southZ - ROW_S, heading: NORTH, part, count: Math.max(0, n), capacity: capacity / 4 }));
+    return this.count.map((n, i) => ({ id: `${id}.${["row12", "row23", "row3w", "east"][i]}`, x: i === HERE ? B.lineX[0] + STAND : ROW_X[i], y: 0, z: B.southZ - ROW_S[i], heading: NORTH, part, count: Math.max(0, n), capacity: capacity / 4 }));
   }
 }
