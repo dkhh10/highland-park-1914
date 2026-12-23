@@ -87,6 +87,7 @@ late catches up while unloading.
 | Walking and driving speeds (men up to 1.8 m/s, cars up to 1.8 m/s) | estimate |
 | How a man goes (`agent.ts`, `walkTo` in `wheels.ts`): he turns on the spot until his way is less than 40 degrees beside him, faces where his way goes 0.2 s later, slows down in a bend to as little as 0.3 m/s, and turns to his work while he arrives. A way of up to 0.6 m he goes in side steps, at 0.6 m/s at most, and so the last 0.35 m. After putting on the radiator he steps back past the front wheel before he turns. Before 23 December he walked 35 to 110 degrees beside where he faced, and his thigh swung into the wheel (F53) | estimate |
 | Who takes hold of a part comes from his own place to his place at the part within half a second, on a way that only gets shorter, no faster than a man steps; from then on he stands exactly there. Before, he had to be there in the same picture: that was a jump of up to 26 cm (`stance.test.ts`) | estimate |
+| A hand truck of 1913 stands until the man who pushes it is back at the bar; so its men are called from the loading 5 s before the way has to begin, and it leaves 2 s earlier than the way takes (`choreoA.ts`). When the parts are at the stand is the simulation's | estimate |
 | The first wheel stands at the car before operation 33 begins, whatever the stagger of the man | estimate |
 
 **Zones and the plan's supply points** (metres from the south end of a line). The simulation places
