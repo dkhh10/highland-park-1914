@@ -18,6 +18,8 @@ export const HOOK = 26.7 * 0.0254, CHAIN = { ahead: (13.7 + 4.85) * 0.0254, half
 export const RUNWAY = ZONES[10].startM + DROP.middle + HOOK;
 const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
 export const isHoisted = (part: string | undefined): boolean => part === "hoist_motor";
+/** The motor comes down so far ahead of its place (m) and slides back over the last 5 cm, so that its rear end goes on the joint of the drive shaft and not through it. Estimate. */
+const JOINT = 0.05;
 /** Way the car has gone in the zone of operation 10 (m). */
 export const dropAt = (car: Pick<CarPose, "z">): number => B.southZ - car.z - ZONES[10].startM;
 /** Phase for the way a, null before and after. */
@@ -30,7 +32,7 @@ export function dropPhase(a: number): { phase: HandlingPhase; u: number; m: numb
 export function hung(car: Car): { m: THREE.Matrix4; x: number; h: number; a: number } {
   const a = dropAt(car), y0 = car.y, x = car.x - DROP.from * (1 - ease((a - DROP.reach) / (DROP.across - DROP.reach))); // the car's left is west, -x
   const h = a < DROP.seat ? DROP.lift + (DROP.hover - DROP.lift) * ease((a - DROP.lower) / (DROP.hold - DROP.lower)) : DROP.hover * (1 - ease((a - DROP.seat) / (DROP.down - DROP.seat)));
-  if (a >= DROP.seat) { const m = carMatrix(car as CarPose, new THREE.Matrix4()); m.elements[13] += h; return { m, x, h, a }; }
+  if (a >= DROP.seat) { const m = carMatrix(car as CarPose, new THREE.Matrix4()); m.elements[13] += h; const on = JOINT * ease(h / 0.05) * (1 - ease((h - 0.12) / 0.2)); m.elements[12] += on * Math.sin(car.heading); m.elements[14] += on * Math.cos(car.heading); return { m, x, h, a }; }
   // plumb under the runway, then over to the place the car has by now
   const own = RUNWAY - HOOK + (B.southZ - car.z - (RUNWAY - HOOK)) * ease((a - DROP.align) / (DROP.seat - DROP.align)), tilt = carMatrix({ ...car, x, z: B.southZ - own } as CarPose, new THREE.Matrix4());
   tilt.elements[13] += h; return { m: tilt, x, h: h + car.y - y0, a };

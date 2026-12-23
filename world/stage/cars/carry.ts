@@ -11,7 +11,7 @@ import { FITTED, groupsOf, stand, standOn } from "./car";
 import { CREWED, isCrewed } from "../crew";
 import { isFetched } from "../fetch";
 import { holding } from "../handling";
-import { HALF, hash, pose, standNear, type Plant, type Put } from "./plant";
+import { hash, pose, standNear, type Plant, type Put } from "./plant";
 import { Supply } from "./supply";
 
 /** Height of the middle of a carried part (m) and distance from a man's axis to it when he carries it alone. Estimates. */
@@ -171,7 +171,7 @@ export class Carry {
     // the first piece of a component decides for the others (the frame for its brackets and springs): GROUPS has it first
     const lead = comp ? `${c.id}/${FITTED[comp][0]}` : key, l = this.lies.get(lead);
     if (l && lead === key) {
-      const mid = this.parts.get(g)!.centre, half = HALF[comp] ?? 0.4, free = (m: THREE.Matrix4): boolean => { P0.copy(mid).applyMatrix4(m); return this.plant.hidden(P0.x, P0.y, P0.z, half); };
+      const free = (m: THREE.Matrix4): boolean => this.plant.hidden([[g, m]]);
       if (before?.has(g)) l.n ??= before.size;
       if ((before && l.n !== undefined && before.size > l.n) || f.t - l.t0 >= LIE || f.t < l.t0 || f.dt * f.speed >= 1 || (free(home) && free(l.at))) this.lies.delete(key);
     }
