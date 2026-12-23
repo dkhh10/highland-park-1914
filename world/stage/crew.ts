@@ -76,7 +76,7 @@ const between = (w: number, a: number, b: number, c: number, d: number): number 
 const aside = (part: CrewPart, slot: number, way: number): [number, number] => {
   if (part !== "motor") return [0, 0];
   if (slot === 1) return [0.16 * between(way, 0, 0.28, 0.68, 0.95), 0];
-  if (slot === 0) { const w = between(way, 0.4, 0.62, 0.94, 1); return [-0.12 * w, -0.08 * w]; }
+  if (slot === 0) { const w = between(way, 0.4, 0.62, 0.94, 1); return [-0.12 * w, -0.06 * w]; }
   const w = between(way, 0.5, 0.72, 0.9, 1); return slot === 2 ? [0.08 * w, 0.13 * w] : [0, 0];
 };
 /** Where a man stands. `way` 0 at the kit, 1 at the car: 0 in reach, grip and lift, `u` in move, 1 in seat and release. */
