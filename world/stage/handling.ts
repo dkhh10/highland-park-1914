@@ -11,6 +11,7 @@
 import type { Matrix4 } from "three/webgpu";
 import { crewed, isCrewed } from "./crew";
 import { fetched, isFetched } from "./fetch";
+import { hoisted, isHoisted } from "./hoist";
 import type { CarPose, Handling, HandlingPhase } from "./contract";
 
 export type V3 = [number, number, number];
@@ -150,6 +151,7 @@ function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
  */
 export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   if (isFetched(q.part)) return fetched(q, man, car);
+  if (isHoisted(q.part)) return hoisted(q, man, car);
   if (isCrewed(q.part)) return crewed(q, man, car);
   if (q.part === "car") return pushing(q.phase, q.u, q.slot ?? 0, man, car);
   const side = sideOf(q.at), u = Math.min(1, Math.max(0, q.u)), to = facing(q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
