@@ -9,7 +9,7 @@ from bake import MAT, THICK, untangle, hems, lift, iron, boundary, cloth_part, c
 from scipy.ndimage import gaussian_filter1d as gf
 from scipy.spatial import cKDTree
 
-K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "push_car_side", "push_car_rear", "fetch_carry_l", "fetch_carry_r", "crew_walk"); ROWS = 12
+K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "push_car_side", "push_car_rear", "fetch_carry_l", "fetch_carry_r", "crew_walk", "walk_fast"); ROWS = 12
 RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedirs(RAW, exist_ok=True)
 CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand", "fetch_lift_l", "fetch_lift_r", "fetch_seat_l", "fetch_seat_r", "fetch_hold_l", "fetch_hold_r", "fetch_carry_l", "fetch_carry_r", "crew_lift", "crew_walk", "crew_seat", "crew_guide", "crew_floor", "crew_down", "tank_lift_l", "tank_seat_l", "tank_lift_r", "tank_seat_r", "dash_lift_l", "dash_seat_l", "dash_lift_r", "dash_seat_r", "wheel_fetch", "wheel_draw", "hoist_lead", "hoist_chain", "board_l", "board_r"]
 once = lambda c: "_lift" in c or "_seat" in c or c in ("crew_guide", "crew_floor", "crew_down", "wheel_fetch", "wheel_draw", "hoist_lead", "board_l", "board_r")   # played through once, never as a loop
@@ -62,7 +62,7 @@ def tool_frames(z, c, J):
 
 def level(c, R):
     """The captured heads look over the horizon. Men who stand, walk or drive look level or a little down: 4 degrees on the average of the clip."""
-    h, n = BI["head"], BI["neck2"]; f = R[:, h] @ np.array([0, 0, 1.]); up = float(np.degrees(np.arcsin(f[:, 1])).mean()); d = np.radians(max(0, up + 4)) if c.startswith("stand") or c in ("walk", "carry", "hold_load", "sit", "push", "push_stand") else 0.
+    h, n = BI["head"], BI["neck2"]; f = R[:, h] @ np.array([0, 0, 1.]); up = float(np.degrees(np.arcsin(f[:, 1])).mean()); d = np.radians(max(0, up + 4)) if c.startswith("stand") or c in ("walk", "walk_fast", "carry", "hold_load", "sit", "push", "push_stand") else 0.
     if d <= 0: return R
     R = R.copy()
     for t in range(len(R)):

@@ -262,7 +262,7 @@ def build(name, B):
 
 SIDE = .45   # m/s, pace of a group with a heavy part (choreoA.ts)
 WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
-def drive(B, pitch=-7, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03, knee=dict(L=.0, R=-.55)):   # left knee inside the irons of the front guard (0.17 to 0.20 to his left), the right one free   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
+def drive(B, pitch=-13, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03, knee=dict(L=.2, R=-.55)):   # left knee inside the irons of the front guard (0.17 to 0.20 to his left), the right one free   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
     """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim.
 
     The origin is the point where he touches the tank: 0.30 behind the middle of the wheelbase, 0.20 to the left, 0.92 up in the car's frame.
@@ -294,6 +294,13 @@ def extra(name, B):
         def ham(t): v = x[t]; g = at + [0, .03 + lift * up[t], -.05 * up[t]] + v * .25; side = np.cross(v, [0, 1., 0]); return [("R", g, -v, np.cross(-v, np.cross([0, -1., 0], -v)) * .25 + side * 1., (-1, -.4, -.4), "hammer"), ("L", at + [hold, .0, .01], (1., 0, -.3), (-.1, -1., .25), (1, -.3, -.5), REST)]
         R, r = B.reach(R, r, ham); R = B.look(R, r, at, .6); return R, r, dict(rail=at, tool="hammer", nut=at, head=at + np.stack([0 * up, .03 + lift * up, -.05 * up], 1), shaft=x, hits=[dict(phase=round((i + up_ + .24) / n, 3), hand="R", kind=kind, gain=round(loud + 20 * np.log10(a), 1)) for i, a in enumerate(amp)])
     R, r, wl = drive(B); add("sit", R, r, rail=wl)
+    # a man in a hurry (CMU 08_01): 0.87 m a step where `walk` has 0.72, so that 2.1 m/s are long steps and not many short ones
+    R, r = B.cm("08_01"); R, r = yaw_fix(R, r, r[-5] - r[5]); R, r, sh = loop(R, r, 6, len(R) - 2, (26, 36), 6, True); T = len(R); r = r - np.outer(np.arange(T) / T, sh); r[:, 0] -= r[:, 0].mean(); r[:, 2] -= r[:, 2].mean()
+    for k in "LR":
+        M = rot((0, 0, 1), (-1 if k == "L" else 1) * np.radians(5))
+        for b in ("uparm.", "forea.", "foreb.", "hand."): R[:, BI[b + k]] = M @ R[:, BI[b + k]]
+        R = B.hang(R, r, k)
+    r = ground(J, R, r, B.V, B.W, 1.); add("walk_fast", R, r, sh[2] / (T / FPS))
     # a big part broadside before him (tank, dash on its column, radiator): walking and standing with the same half-open hands, palms up and inward, 1.02 m up, 0.36 ahead, 0.24 to each side (agreed with the cars), so that nothing jumps when he stops
     def big(c): return [("L", c + [.24, 0, 0], (.25, 0, 1.), (-.5, 1., .15), (.7, -1, -.4), "part"), ("R", c + [-.24, 0, 0], (-.25, 0, 1.), (.5, 1., .15), (-.7, -1, -.4), "part")]
     z_ = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); R, r = z_["walk_R"].copy(), z_["walk_root"].copy(); bob = r[:, 1] - r[:, 1].mean(); R = spine_pitch(R, -5, (.2, .4, .7, 1, 1, .7, .3, .1)); R, r = B.reach(R, r, lambda t: big(np.array([.0, 1.02 + bob[t], .36 + r[t][2] * .6]))); add("carry", R, r, json.load(open(os.path.join(CACHE, "clips_%s.json" % name)))["walk"]["speed"], tool="load")
@@ -383,7 +390,7 @@ if __name__ == "__main__":
         V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m)
         old = (json.load(open(g)) if os.path.exists(g) else {}) if ex else {n: entry(d) for n, d in build(m, B).items()}; old.pop("stand_talk", None)
         out = extra(m, B); z = dict(np.load(f)); z.update({n + "_" + q: np.asarray(x) for n, d in out.items() for q, x in d.items() if q not in ("hits", "tool")}); np.savez(f + ".new.npz", **z); os.replace(f + ".new.npz", f); old.update({n: entry(d) for n, d in out.items()})
-        for c in ("walk", "carry", "push"): old.setdefault(c, {})["hits"] = heels(m, B, z, c)
+        for c in ("walk", "walk_fast", "carry", "push"): old.setdefault(c, {})["hits"] = heels(m, B, z, c)
         old.setdefault("line_fit", {})["hits"] = [dict(phase=.375, hand="R", kind="set", gain=-8.), dict(phase=.875, hand="R", kind="set", gain=-10.)]
         json.dump(old, open(g, "w"), indent=1); sheet(os.path.join(BUILD, "clips_%s.png" % m), B, out)
         if m == "A": export()
