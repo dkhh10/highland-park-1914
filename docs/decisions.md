@@ -10053,3 +10053,14 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 **2. Contradiction.** D253 rests on D010 (d) and D013 (no fitted value on the chassis line). D101 item 3 of 2026-12-14 says the opposite: "the worker pace fitted on the magneto line carries over unchanged". The lead had missed this line. D108, later the same day, froze "pace 1.0 with D013 spread and allowance as the prediction of record", and `predict_chassis.ts` runs that. **D108 governs, so D253 stands;** D101 item 3 is superseded on this point.
 
 **D255, cleaned copy (2026-12-23).** `docs/research/chassis_open.md`, 17 passages removed by the critic. Kept on ruling of the lead: chain speed and line length (both are sourced inputs of the frozen model, although together they give an approximate time on the rails); men and hours by date (staffing inputs, no count beside them); the source's general reasons for the chain. `docs/sources.md` and the notes in the parameter files are being checked for the same results.
+
+## D256: the chassis holdout is not blind, and cleaning files will not make it so (2026-12-23)
+
+**Finding.** The critic's search (locations and kinds only, no values) found 19 certain places with results of a chassis line in files every builder reads: `docs/sources.md` (10), `docs/research/architecture.md` (2), `docs/reference/photo_index.md` (6) and `CLAUDE.md` section 4 rule 3 (1), which every agent reads first. Three further files are likely and were not searched. The books and scans we cite carry the figures too, and a language model may know them from its training.
+
+**Ruling.**
+1. No further purge. It would suggest a blindness that never existed; D003 said so on 2026-12-08. The source ledger keeps its quotes, since a citation cut open is worth less. `CLAUDE.md` is Dennis's.
+2. **What does protect the test:** the inputs and the prediction are frozen in git since 2026-12-14 (D108, 103acb1) and every later change would show; each input has a source or a reasoned estimate; no value was changed after a run. The judgement should therefore be read as "a frozen prediction from sourced inputs", **not** as "a prediction by people who did not know the answer".
+3. The closed files stay closed and `chassis_open.md` stays in use, as good practice.
+4. Next model version: every changed input needs its source or reasoning committed **before** the first run with it, and whoever changes it writes down which results they had seen.
+5. Shares of the men's time from our own model (`facts_core.md`) stay; they are compared with nothing. No rate, interval or labour figure of the chassis line is published by the showpiece until the judgement.
