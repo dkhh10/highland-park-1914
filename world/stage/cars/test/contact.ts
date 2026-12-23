@@ -12,6 +12,7 @@ import { looksFor } from "../../men/looks";
 import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
 import { Show } from "../show";
+import { Supply } from "../supply";
 import { parts } from "./parts";
 
 const STOP = new Error("until");
@@ -22,6 +23,8 @@ const STILL = 0.01 / 30;
 const SHAKE = 0.0015;
 /** A hand and the place it holds may part by this much in a second (m/s) before the part is not moving with the hand. */
 const SLIP = 0.12;
+/** Pieces on a slide, and their quickest speed there (m/s): steel on wood or steel, 27 degrees, one hand's breadth of start (estimate). */
+const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 /** What carries, and what belongs to a machine: they move by themselves. */
 const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddle", "hoist", "hook", "sling", "truck", "truck_wheel", "truck_rack", "cradle"]);
 const CARRIER = new Set(["truck", "sling"]);
@@ -90,6 +93,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     for (const e of middle ? [0] : [0, 1, 2]) { v.copy(p.centre); if (e === 1) v.x += p.radius; if (e === 2) v.y += p.radius; w.copy(v).applyMatrix4(J); v.applyMatrix4(I); if (middle && A && Math.abs(v.y - w.y) < 0.005) w.y = v.y; d = Math.max(d, v.distanceTo(w)); }
     return d;
   };
+  const runs: Seen[] = Supply.fixed().filter(([n]) => n === "skid" || n === "slide").map(([part, m]) => ({ part, key: "", m, c: parts.get(part)!.centre.clone().applyMatrix4(m) }));
+  /** How near the underside of a part comes to the slide it lies on. */
+  const lowest = (s: Seen, slide: Seen): number => { const g = parts.get(s.part)!.lods[2].getAttribute("position"), K = new THREE.Matrix4().copy(slide.m).invert().multiply(s.m), low = new THREE.Vector3(0, Infinity, 0); for (let i = 0; i < g.count; i += 2) { v.fromBufferAttribute(g as THREE.BufferAttribute, i).applyMatrix4(K); if (v.y < low.y) low.copy(v); } return skin(slide.part).gap(low); };
   try { led((l) => {
     if (l.f.year !== year) { first = true; year = l.f.year; show.forget(); men.setYear(year); old = new Map(); carsOld = new Map(); before = new Map(); for (const k of [...open.keys()]) close(k); }
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
@@ -122,6 +128,11 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         const near = [...cars].filter(([, m]) => v.setFromMatrixPosition(m).distanceTo(s.c) < 3.2);
         if (near.some(([id, m]) => carsOld.has(id) && drift(s, q!, m, carsOld.get(id)!, wheel) < (shakes.has(id) ? SHAKE : STILL))) { add("car"); continue; }
         if (machines.some((k) => { const a = old.get(`${k.part}|${k.key}`); return a && k.c.distanceTo(s.c) < 2 && drift(s, q!, k.m, a.m, false) < STILL; })) { add("truck or sling"); continue; }
+        // down a slide by its own weight: it touches the slide, goes downhill as the slide does, and no faster than friction lets it; on the level nothing moves by itself
+        if (SLIDES.test(s.key)) {
+          const d = v.copy(s.c).sub(q.c), way = Math.hypot(d.x, d.z), slide = runs.find((k) => Math.abs(k.c.x - s.c.x) < 0.3 && Math.abs(k.c.z - s.c.z) < 2);
+          if (slide && way > 0 && -d.y / way > 0.3 && -d.y / way < 0.7 && moved / dt < GLIDE && lowest(s, slide) < 0.03) { add("slide"); continue; }
+        }
         let gap = Infinity, held = false; I.copy(s.m).invert(); J.copy(q.m).invert();
         for (const k of hands) {
           if (k.p.distanceTo(s.c) > parts.get(s.part)!.radius + 0.7) continue;

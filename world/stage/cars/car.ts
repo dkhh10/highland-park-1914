@@ -48,7 +48,7 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
     case 2: if (p > 0.3) add("springs", { y: 0.16 * (1 - ease((p - 0.3) / 0.35)) }); break;
     case 3: add("front_axle", { y: -0.22 * (1 - ease(p / 0.4)), z: 0.3 * (1 - ease(p / 0.3)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.15) / 0.45)), z: -0.4 * (1 - ease((p - 0.1) / 0.35)) }); break;
     case 4: if (p > 0.35) add("front_guards", {}); break;
-    case 8: { add("tank_fit", {}); break; } // the tank itself comes in a man's hands (carry.ts), as do dash and radiator
+    case 8: break; // the tank comes in a man's hands with its fittings (fetch.ts), as does the radiator; the dash: carry.ts
     case 10: break; // the motor hangs on the hoist (Plant.motors)
     case 19: if (p > 0.08) add("muffler", { y: -0.24 * (1 - ease((p - 0.08) / 0.4)) }); break;
     case 30: if (p > 0.3) add("pans", {}); break;
