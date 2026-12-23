@@ -52,7 +52,9 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F30 | Feet slide, above all under load | Proven by measurement (bearing foot, 90th percentile 122 cm/s walking) | Bearing foot held in place | 1 | no |
 | F31 | Holes in the back of the khaki coat when he bends (18 s) | Proven: trousers and shirt came through the coat | Covered cloth left out; not merged | 1 | no |
 | F32 | Apron tears open at the knee and stands off like a board (wheel, right-hand man) | Not proven (guess: folds borrowed from other poses) | Own cloth simulation, running | 0 | no |
-| F33 | Men of neighbouring lines lift in the same second | Proven: same timetable (core) | Staggering ordered | 0 | no |
+| F33 | Men of neighbouring lines lift in the same second | Proven: same timetable (core) | 0 to 3.1 s offset per man, fixed seed, inside the frozen operation times (stage-core 1fdd4e31, not merged) | 1 | no |
+| F34 | A finished 1914 car rolls 1.2 m in the street with nobody on it (found by cars' test) | Proven (core): the driver got off by phase, not when the car stood; 3,874 car-seconds in 900 s | Car parks at the kerb, he gets off when it stands; 0 car-seconds after it by core's count (not merged) | 1 | no |
+| F35 | 1913 rear axle comes late or goes on without hands (core: 19 of 100 sampled cars more than 8 s late, 17 with no hands) | Proven for part: at 20 of 50 stands in the east row the axle and its men's places lay in a column. Rest not proven | Pile moved by cars; not measured again | 1 | no |
 
 Not covered: sound. Nobody outside the team has listened, and no critic can hear.
 
@@ -66,7 +68,7 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 | M2 | 1913 car pushed out | yes, one frame per second only | asked 2026-12-23 | open |
 | M3 | 1914 radiator, with M4 | no | - | in work |
 | M4 | 1914 tank | no | - | in work |
-| M5 | 1913 motor and frame | no | - | in work |
+| M5 | 1913 motor and frame | no | - | phases in; waits for the men's next crowd file, then a critic. Rear axle: F35 |
 | M6 | 1914 motor on the hoist | no | - | in work |
 | M7 | dash at pick-up | no | - | in work |
 | M8 | driver getting on | no | - | in work |
