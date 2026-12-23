@@ -134,11 +134,14 @@ def dress(S, A, year, D, KIT):
             side = 1 if h01(i, j, 12) < .5 else -1
             for q, sd in enumerate((side, -side)):  # south and north face; the men pass on the other two
                 u = h01(i, j, 11 + 40 * q); yf = y + sd * face
+                w = h01(i, j, 61 + q)
                 if q == 1 and i % 5 == 2 + j: u = 1.  # the fire bucket hangs here
-                if u < (.34 if q == 0 else .16): S.put(f"coat{int(h01(i, j, 13 + q) * 6) % 6}", x + (h01(i, j, 14 + q) - .5) * .5, yf, rz=90 * sd)
+                # 1913: trucks turn close round the first columns, and trucks and finished cars pass between those of the west row
+                if year == "1913" and y < 130: u = w = 1.
+                elif year == "1913" and j == 1: w = 1.; u = 1. if .34 <= u < .44 else u
+                if u < (.34 if q == 0 else .16): S.put(f"coat{int(h01(i, j, 13 + q) * 6) % 6}", x + (h01(i, j, 14 + q) - .5) * .2 - .25 * sd, yf, rz=90 * sd)
                 elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .45, rz=8, seed=.5)
                 elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
-                w = h01(i, j, 61 + q)
                 if w < (.62 if q == 0 else .34): S.put(f"foot{int(h01(i, j, 63 + q) * 6) % 6}", x + (h01(i, j, 64 + q) - .5) * .5, yf, rz=90 * sd)
                 elif w < .74: S.put("pail", x + .3, yf + sd * .4); S.put("pail", x - .25, yf + sd * .45)
                 elif w < .80: S.put("bucket", x - .1, yf + sd * .5)
@@ -199,8 +202,9 @@ def dress(S, A, year, D, KIT):
                 for j in range(3):
                     k = h01(r, i, j, 84)
                     dx = 9 * (h01(r, i, j, 85) - .5)
-                    if k < .15 or .52 <= k: dx = (abs(dx) + .8) * (-1, 1)[r]  # tins and cans behind the car: it is turned out over the floor before it
-                    if k < .6: S.put("tin_box" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else "oil_can", x0 + dx, y0 + (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1), rz=360 * h01(r, i, j, 88), s=.8)
+                    dy = (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1)
+                    if k < .15 or .52 <= k: dx = (.4 + abs(dx) * .7) * (-1, 1)[r]; dy = 2 * h01(r, i, j, 86) - 1  # tins under the rear of the car: no wheel comes there
+                    if k < .6: S.put("tin_box" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else "tin_box", x0 + dx, y0 + dy, rz=360 * h01(r, i, j, 88), s=.8)
     for y in range(150, 720, 45):
         if free(y - 3, y + 3) and not (year == "1914" and 232 < y < 338): S.put("sawdust", 756.8 + 1.6 * h01(y, 6), y + 9 * h01(y, 5))
     for y in (300, 540) if year == "1914" else (168, 258, 380, 460, 640):

@@ -46,7 +46,7 @@ describe("what stands in the hall", () => {
     for (const y of ["1913", "1914"] as const) {
       const F = new Floor(await props(y));
       const go = (from: string, w: Way) => { for (let s = 0; s <= w.total; s += 0.15) { const p = w.at(s); if (p.x > 820 * FT) break; F.car("car", `from ${from} after ${s.toFixed(1)} m`, p.x, p.z, p.heading); } };
-      if (y === "1913") for (let i = 0; i < 100; i++) { let w; try { w = wayOut(i); } catch { console.log("none", i); continue; } go(`stand ${i}`, w); }
+      if (y === "1913") for (let i = 0; i < 100; i++) go(`stand ${i}`, wayOut(i));
       else for (const l of [1, 2, 3] as const) go(`line ${l}`, wayToKerb(l, B.starterM, 0));
       expect(F.list(`cars_${y}`)).toEqual([]);
     }
