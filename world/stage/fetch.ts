@@ -45,16 +45,17 @@ export const FETCH: Record<FetchPart, Fetch> = {
   dash: {
     mid: [0, 0.979, 0.512], high: 1.4116, back: 0.8755, lean: -0.4731,
     near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
-    top: { p: [0.2, 1.181, 0.56], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
+    // the slide brings the board up to 1.65 m: nobody of 1.63 m reaches over that without his face in it, so his upper hand holds the upright edge before him and pulls against the tipping
+    top: { p: [0.399, 0.95, 0.56], out: [-1, 0, 0], fingers: [0, 0.35, -0.94], thick: 0 },
     under: { p: [0.21, 0.635, 0.56], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.33, 0.635, 0.549],
-    at: { a: 0.55, l: 0.83 }, table: 0.69, hold: { up: 1.21, ahead: 0.545 }, over: [0.05, 0.16, 0], kg: 14,
+    at: { a: 0.55, l: 0.85 }, table: 0.71, hold: { up: 1.21, ahead: 0.565 }, over: [0.04, 0.16, 0], kg: 14,
   },
   radiator: {
     mid: [0, 0.854, 1.242], high: 1.3857, back: 0.8442, lean: (-19 * Math.PI) / 180,
     near: { p: [0.22, 0.66, 1.194], out: [0, 0, 1], fingers: [-1, 0, 0], thick: 0 },
     top: { p: [0.13, 1.075, 1.24], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
     under: { p: [0.06, 0.557, 1.24], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.22, 0.558, 1.194],
-    at: { a: 1.87, l: 0.63 }, table: 0.6, hold: { up: 1.19, ahead: 0.41 }, over: [0.1, 0.12, 0.06], kg: 14,
+    at: { a: 1.87, l: 0.63 }, table: 0.6, hold: { up: 1.19, ahead: 0.41 }, over: [0.03, 0.12, 0.3], kg: 14,
   },
 };
 /** Seconds of the phases; `move` is the way and the wait. Estimates. */

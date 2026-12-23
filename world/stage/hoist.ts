@@ -43,7 +43,7 @@ export const TAIL: { left: Grip; right: Grip } = {
 /** Where the two men stand: 0 leads the tail at the car's left, 1 is at the chain on its right. */
 export function hoistSpot(slot: number, car: Car, a = dropAt(car)): Spot {
   const z = B.southZ - (RUNWAY - HOOK);
-  if (slot === 0) { const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - (1.12 - 0.5 * k), z: z + 0.24, heading: NORTH + (0.5 - 1.35 * k) }; }
+  if (slot === 0) { const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - (1.12 - 0.5 * k), z: z + 0.24 + 0.28 * k * (1 - k), heading: NORTH + (0.95 - 1.8 * k) }; }
   return { x: car.x + 0.77, z: z - HOOK - CHAIN.ahead, heading: -Math.PI / 2 };
 }
 /** Metres of hand chain that have run through his hands: only while the motor goes down. A stroke is 0.35 m, then the hand goes up again. */
