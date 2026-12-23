@@ -458,8 +458,8 @@ export class ChoreoB {
       if (!g) continue;
       const x0 = a.x, z0 = a.z;
       if (this.jump) a.place(g);
-      else if (g.key.startsWith("sit:")) { // up over the frame in about a second, then he goes with the car
-        const d = Math.hypot(g.x - a.x, g.z - a.z), k = d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
+      else if (g.key.startsWith("sit:")) { // up over the frame in about a second, then he goes with the car, however far it rolls in one frame
+        const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
       } else a.step(g, t, dt, (_p, q) => [q]);
