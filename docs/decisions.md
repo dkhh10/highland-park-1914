@@ -10077,3 +10077,10 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 **Result.** Leakage 0; check 1 82.4, check 3 99.7, check 7 100. Checks 4 to 6 were not run (0 as "not run").
 **Disclosure.** The scan prints the matched pattern, so the lead has now seen headline patterns of the scorer. The lead changes no chassis input before the judgement (D108).
 **Rule.** The scorer runs with `--skip-ui` before every merge round from now on.
+
+## D259: contact first; critic round 2 waits for it (2026-12-23)
+
+**Dennis, after the film of walk v4:** great progress, but the way things are added to the car and the way men move and touch things looks unrealistic. Checked frame by frame by the lead: correct. A 1914 wheel travels untouched behind a bent man (77-85 s); the men who push the 1913 car hold their hands above it (24-30 s).
+**Why our numbers missed it.** Hand contact was measured to the work point (`ManPose.target`), not to the part's surface, and nothing tested parts that move without a carrier. The lead passed on medians of about 1 cm as good news; they did not measure what a visitor sees.
+**Ruling.** New method: a part moves only while a hand, sling, slide, truck, chain or the ground carries it. Seven moments of the guided walk, not all operations; an automatic test on palm-to-surface distance (3 cm) and uncarried movement comes before the building. The method is judged on the first moment (the 1914 wheel) before the rest is built. Simulated times, crews and operations stay frozen (D108).
+**Order.** Critic round 2 and the report wait for this: the critics of round 1 named the same weakness first ("nobody is working").
