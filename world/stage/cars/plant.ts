@@ -128,15 +128,15 @@ export class Plant {
   sees?: Sees;
   /** The visitor's eye and the men in this picture, for `hidden`. */
   eye?: { x: number; y: number; z: number }; men: readonly ManPose[] = [];
-  /** Can something be laid down or taken away at this place without being seen (D259): out of the visitor's view, or behind men who stand before it; near by all of its width (2 * half) and a hand's breadth more, farther than 12 m 90 % of it? */
+  /** Can something be laid down or taken away at this place without being seen (D259): out of the visitor's view, or behind men who stand before it; near by all of its width (2 * half) and a hand's breadth more, farther than 12 m 95 % of it? */
   hidden(x: number, y: number, z: number, half: number): boolean {
     if (!this.sees || !this.sees(x, z)) return true; const e = this.eye; if (!e) return false;
-    const D = Math.hypot(x - e.x, z - e.z), a0 = Math.atan2(x - e.x, z - e.z), near = D < 12, W = (half + (near ? 0.1 : 0)) / D, w = near ? 0.14 : 0.18, cover: [number, number][] = [];
+    const D = Math.hypot(x - e.x, z - e.z), a0 = Math.atan2(x - e.x, z - e.z), near = D < 12, W = (half + (near ? 0.1 : 0)) / D, w = near ? 0.14 : 0.15, cover: [number, number][] = [];
     for (const m of this.men) {
       const d = Math.hypot(m.x - e.x, m.z - e.z); if (d < 0.5 || d > D - 0.3) continue; const high = e.y + ((y + 0.3 - e.y) * d) / D - m.y; if (high > (near ? 1.3 : 1.45)) continue; // over his shoulder
       const a = Math.atan2(m.x - e.x, m.z - e.z) - a0, q = a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); cover.push([q - w / d, q + w / d]);
     }
-    let n = 0; for (let i = 0; i < 40; i++) { const a = ((i + 0.5) / 20 - 1) * W; if (cover.some(([p, q]) => a > p && a < q)) n++; } return n >= (near ? 40 : 36);
+    let n = 0; for (let i = 0; i < 40; i++) { const a = ((i + 0.5) / 20 - 1) * W; if (cover.some(([p, q]) => a > p && a < q)) n++; } return n >= (near ? 40 : 38);
   }
   /** Parts of the kits that lie on the floor, and those a gang takes hold of now. */
   private readonly laid = new Set<string>();
@@ -236,8 +236,8 @@ export class Plant {
       for (let k = 0; k < n; k++) { const q = polylineAt(p, k / n); out.push(["side_rail", at(wx(q.X), 0, wz(q.Y), h)]); }
       const q = polylineAt(p, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
     }
-    // tools at the feet of the men, along the lines
-    for (const [l, x] of B.lineX.entries()) for (let s = 3; s < B.chainEndM - 2; s += 2.04 * 1.5) { const q = s * 3.7 + l * 11, side = hash(q) > 0.5 ? 1 : -1; if (hash(q + 2) > 0.3) out.push(["tools", at(x + side * (0.66 + 0.06 * hash(q + 3)), 0, B.southZ - s - hash(q + 4), hash(q + 5) * 0.7 - 0.35)]); }
+    // tools along the lines, half under the rail and clear of the feet of the men who go along (they walked through them at 0.66 m)
+    for (const [l, x] of B.lineX.entries()) for (let s = 3; s < B.chainEndM - 2; s += 2.04 * 1.5) { const q = s * 3.7 + l * 11, side = hash(q) > 0.5 ? 1 : -1; if (hash(q + 2) > 0.3) out.push(["tools", at(x + side * (0.44 + 0.04 * hash(q + 3)), 0, B.southZ - s - hash(q + 4), hash(q + 5) * 0.3 - 0.15)]); }
     // small parts for the fitters: racks, benches and bundles on the column rows, clear of the men (estimate)
     const kinds = ["bin_rack", "bench", "rods", "bin_rack", "barrel", "bench"];
     for (let i = 0; i + 1 < COLUMN_Z.length; i++) {
