@@ -1,0 +1,148 @@
+// Who carries it? (D259) The guided walk at 30 pictures a second, with the parts as the cars module places them and the palms as the men module
+// draws them. A part that moves must move with a hand on its surface, with the car, a truck or a sling, or roll on the floor under a hand.
+// Everything within 15 m of the visitor counts, in his view or not. Limits (D259): palm within 3 cm of the part's surface, no movement without a carrier.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import * as THREE from "three/webgpu";
+import type { ManPose, StageContext, StageFrame, Year } from "../../contract";
+import { led } from "../../core/test/led";
+import { Crowd } from "../../men/crowd";
+import { createModule as createMen } from "../../men/index";
+import { looksFor } from "../../men/looks";
+import { ARMS, ARM_BONES } from "../../men/palm";
+import { HUB_Y, stand, standOn } from "../car";
+import { Show } from "../show";
+import { parts } from "./parts";
+
+const STOP = new Error("until");
+export const PALM = 0.03, FAR = 15;
+/** Movement (m in one frame) that counts as none: 1 cm/s at 30 pictures a second. */
+const STILL = 0.01 / 30;
+/** A running motor shakes its car by half a millimetre (show.ts), and its parts with it. */
+const SHAKE = 0.0015;
+/** A hand and the place it holds may part by this much in a second (m/s) before the part is not moving with the hand. */
+const SLIP = 0.12;
+/** What carries, and what belongs to a machine: they move by themselves. */
+const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddle", "hoist", "hook", "sling", "truck", "truck_wheel", "truck_rack", "cradle"]);
+const CARRIER = new Set(["truck", "sling"]);
+
+export interface Event { year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
+export interface Report { bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; end: number }
+
+async function crowd(): Promise<Crowd> {
+  const file = readFileSync(resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin")), real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(file)) as typeof fetch;
+  try {
+    const t = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1);
+    return await Crowd.load("crowd.bin", { head: t(), headN: t(), arm: t(), armN: t(), mac: t(), mac2: t(), fabrics: t() } as never, looksFor, 620, 1);
+  } finally { globalThis.fetch = real; }
+}
+
+/** The part's surface, for the shortest way to a point given in the part's own frame. */
+class Skin {
+  private readonly t: Float32Array; private readonly box = new THREE.Box3();
+  constructor(g: THREE.BufferGeometry) {
+    const a = g.getAttribute("position"), ix = g.index, n = ix ? ix.count : a.count; this.t = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const k = ix ? ix.getX(i) : i; this.t[i * 3] = a.getX(k); this.t[i * 3 + 1] = a.getY(k); this.t[i * 3 + 2] = a.getZ(k); }
+    this.box.setFromArray(this.t);
+  }
+  private static readonly tri = new THREE.Triangle(); private static readonly q = new THREE.Vector3();
+  gap(p: THREE.Vector3): number {
+    let best = this.box.distanceToPoint(p); if (best > 0.6) return best; best = Infinity; const T = this.t, tri = Skin.tri;
+    for (let i = 0; i < T.length; i += 9) {
+      // cheap: the triangle's box
+      const dx = Math.max(Math.min(T[i], T[i + 3], T[i + 6]) - p.x, 0, p.x - Math.max(T[i], T[i + 3], T[i + 6])), dy = Math.max(Math.min(T[i + 1], T[i + 4], T[i + 7]) - p.y, 0, p.y - Math.max(T[i + 1], T[i + 4], T[i + 7])), dz = Math.max(Math.min(T[i + 2], T[i + 5], T[i + 8]) - p.z, 0, p.z - Math.max(T[i + 2], T[i + 5], T[i + 8]));
+      if (dx * dx + dy * dy + dz * dz >= best * best) continue;
+      tri.a.fromArray(T, i); tri.b.fromArray(T, i + 3); tri.c.fromArray(T, i + 6); if (tri.getArea() < 1e-10) { best = Math.min(best, tri.a.distanceTo(p)); continue; }
+      tri.closestPointToPoint(p, Skin.q); best = Math.min(best, Skin.q.distanceTo(p));
+    }
+    return best;
+  }
+}
+interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
+interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
+
+/** `until`: seconds of the walk; `from`: count only from here on. */
+export async function contact(o: { from?: number; until?: number; each?: (t: number) => void } = {}): Promise<Report> {
+  const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) skins.set(n, (s = new Skin(parts.get(n)!.lods[0]))); return s; };
+  const men = createMen(crowd), camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 400);
+  await men.init({ camera, scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p } as unknown as StageContext);
+  men.dev.all = true;
+  let now: Map<string, Seen> = new Map(), old: Map<string, Seen> = new Map(), hands: Hand[] = [], before = new Map<string, THREE.Vector3>(), cars = new Map<number, THREE.Matrix4>(), carsOld = new Map<number, THREE.Matrix4>();
+  const show = new Show(parts as never, (part, key, m) => { const p = parts.get(part); if (p) now.set(`${part}|${key}`, { part, key: String(key), m: m.clone(), c: p.centre.clone().applyMatrix4(m) }); });
+  let year: Year | null = null, last = 0, first = true; const eye = new THREE.Vector3(), look = new THREE.Vector3(), on = stand(), I = new THREE.Matrix4(), J = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3();
+  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { bad: [], popped: [], seconds: {}, seen: 0, push: [], end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
+  const close = (k: string) => { const e = open.get(k)!; open.delete(k); e.gaps.sort((a, b) => a - b); e.mid = e.gaps[e.gaps.length >> 1] ?? Infinity; const { gaps: _, ...r } = e; (r.why === "appears" ? rep.popped : rep.bad).push(r); };
+  const note = (t: number, s: Seen, speed: number, gap: number, why: string, nearest: number, view: boolean) => {
+    const k = `${s.part}|${s.key}|${why}`; let e = open.get(k);
+    if (!e) open.set(k, (e = { year: year!, part: s.part, key: s.key, from: t, to: t, frames: 0, speed: 0, way: 0, near: Infinity, mid: 0, view: false, nearest: Infinity, at: `${s.c.x.toFixed(1)} ${s.c.y.toFixed(2)} ${s.c.z.toFixed(1)}`, why, gaps: [] }));
+    e.to = t; e.frames++; e.speed = Math.max(e.speed, speed); e.way += speed / 30; e.near = Math.min(e.near, gap); e.gaps.push(gap); e.view ||= view; e.nearest = Math.min(e.nearest, nearest);
+  };
+  const add = (k: string) => { rep.seconds[k] = (rep.seconds[k] ?? 0) + 1 / 30; };
+  /** Wheels: their middles only, for they turn; and against the car without its play on the springs, up to 5 mm in a frame.
+   *  How far points of a part moved against a carrier (or the world) since the last picture. */
+  const drift = (s: Seen, q: Seen, A: THREE.Matrix4 | null, A0: THREE.Matrix4 | null, middle: boolean): number => {
+    if (A && A0) { I.copy(A).invert().multiply(s.m); J.copy(A0).invert().multiply(q.m); } else { I.copy(s.m); J.copy(q.m); }
+    const p = parts.get(s.part)!; let d = 0;
+    for (const e of middle ? [0] : [0, 1, 2]) { v.copy(p.centre); if (e === 1) v.x += p.radius; if (e === 2) v.y += p.radius; w.copy(v).applyMatrix4(J); v.applyMatrix4(I); if (middle && A && Math.abs(v.y - w.y) < 0.005) w.y = v.y; d = Math.max(d, v.distanceTo(w)); }
+    return d;
+  };
+  try { led((l) => {
+    if (l.f.year !== year) { first = true; year = l.f.year; show.forget(); men.setYear(year); old = new Map(); carsOld = new Map(); before = new Map(); for (const k of [...open.keys()]) close(k); }
+    const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
+    const f: StageFrame = l.f; if (l.t < (o.from ?? 0) - 1) { show.frame(f, ez); first = true; return; }
+    camera.position.copy(eye); camera.lookAt(v.copy(eye).add(look)); camera.updateMatrixWorld();
+    now = new Map(); show.frame(f, ez);
+    men.update({ ...f, men: f.men.filter((m) => Math.hypot(m.x - ex, m.z - ez) < FAR + 3) });
+    hands = []; const C = men.dev.crowd, D = C.data;
+    for (const m of f.men) {
+      const s = Math.hypot(m.x - ex, m.z - ez) < FAR + 3 ? men.dev.slotOf(m.id) : null; if (!s) continue;
+      const o0 = s.slot * C.stride * 4, tail = o0 + C.h.bones * 12 + 32 + 8;
+      for (const side of ["L", "R"] as const) { const b = o0 + ARM_BONES[side].hand * 12, q = ARMS[s.body][side].palm, at = (r: number) => D[b + r] * q[0] + D[b + r + 1] * q[1] + D[b + r + 2] * q[2] + D[b + r + 3]; hands.push({ man: m, side, p: new THREE.Vector3(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]) }); }
+    }
+    for (const c of f.cars) if (c.stage === "started") shakes.add(c.id);
+    cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
+    const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1; last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
+    if (!jump && count) {
+      const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
+      for (const s of now.values()) {
+        if (MACHINE.has(s.part)) continue;
+        const far = s.c.distanceTo(eye); if (far > FAR) continue;
+        const wheel = s.part.startsWith("wheel_") && s.part !== "wheel_rack", view = v.copy(s.c).sub(eye).normalize().dot(look) > 0.68;
+        let q = old.get(`${s.part}|${s.key}`);
+        // piles count their parts anew when one is taken: then the part that was nearest to this place is the same one
+        if (!q || q.c.distanceTo(s.c) > 0.12) {
+          q = undefined; let d = 0.12; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
+          if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); add("appears"); continue; }
+        }
+        const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) continue;
+        const near = [...cars].filter(([, m]) => v.setFromMatrixPosition(m).distanceTo(s.c) < 3.2);
+        if (near.some(([id, m]) => carsOld.has(id) && drift(s, q!, m, carsOld.get(id)!, wheel) < (shakes.has(id) ? SHAKE : STILL))) { add("car"); continue; }
+        if (machines.some((k) => { const a = old.get(`${k.part}|${k.key}`); return a && k.c.distanceTo(s.c) < 2 && drift(s, q!, k.m, a.m, false) < STILL; })) { add("truck or sling"); continue; }
+        let gap = Infinity, held = false; I.copy(s.m).invert(); J.copy(q.m).invert();
+        for (const k of hands) {
+          if (k.p.distanceTo(s.c) > parts.get(s.part)!.radius + 0.7) continue;
+          const g = skin(s.part).gap(v.copy(k.p).applyMatrix4(I)); gap = Math.min(gap, g); if (g > PALM) continue;
+          const b = before.get(k.man.id + k.side); if (!b) continue;
+          const slip = wheel ? Math.abs(k.p.distanceTo(s.c) - b.distanceTo(q.c)) : v.copy(k.p).applyMatrix4(I).distanceTo(w.copy(b).applyMatrix4(J)); if (slip / dt < SLIP) held = true;
+        }
+        const floor = wheel && Math.abs(s.c.y - HUB_Y) < 0.012;
+        if (held) { add(floor ? "floor and hand" : "hand"); continue; }
+        add("nobody"); note(l.t, s, moved / dt, gap, "moves", far, view);
+      }
+      for (const [k, e] of open) if (l.t - e.to > 0.25) close(k);
+      // men who push a car or a truck, or have a part in hand: where are their palms?
+      for (const m of f.men) {
+        const pushes = m.action === "push_truck", far = Math.hypot(m.x - ex, m.z - ez); if (!pushes || far > FAR || m.speed < 0.05) continue;
+        const mine = hands.filter((k) => k.man.id === m.id), gaps = mine.map((k) => { let g = Infinity; for (const s of now.values()) if (s.part !== "truck_wheel" && s.c.distanceTo(k.p) < parts.get(s.part)!.radius + 0.3) g = Math.min(g, skin(s.part).gap(v.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); return Math.min(g, 1); });
+        let e = push.get(m.id); if (!e || l.t - e.to > 0.5) push.set(m.id, (e = { man: m.id, from: l.t, to: l.t, frames: 0, ok: 0, mid: [], gaps: [] })), rep.push.push(e);
+        e.to = l.t; e.frames++; if (gaps.every((g) => g <= PALM)) e.ok++; e.gaps.push(Math.max(...gaps));
+      }
+    }
+    old = now; carsOld = cars; before = new Map(hands.map((k) => [k.man.id + k.side, k.p]));
+    if (o.until && l.t > o.until) throw STOP;
+  }); } catch (e) { if (e !== STOP) throw e; }
+  for (const k of [...open.keys()]) close(k);
+  for (const e of rep.push as (Report["push"][number] & { gaps?: number[] })[]) { const g = e.gaps!.sort((a, b) => a - b); e.mid = [g[0], g[g.length >> 1], g[g.length - 1]]; delete e.gaps; }
+  return rep;
+}

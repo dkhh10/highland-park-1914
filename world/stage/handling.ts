@@ -108,7 +108,7 @@ function behind(at: string, x: number, z: number, heading: number): Spot {
   return { x: x - ax * AHEAD - cx * BESIDE, z: z - az * AHEAD - cz * BESIDE, heading };
 }
 /** Metres a second he rolls it on the average, starting and stopping (1.4 at most; a brisk walk; estimate). */
-export const ROLL = 1.05;
+export const ROLL = 1;
 /** Metres the wheel rolls: `roll` takes rollWay / ROLL seconds, the figure in STEPS is for the nearest wheel. */
 export const rollWay = (j: Job): number => { const w = way(j); return w[w.length - 1].d; };
 

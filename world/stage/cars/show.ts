@@ -6,9 +6,8 @@ import type { StageFrame, WalkBlocker } from "../contract";
 import type { Part } from "./batch";
 import { AXLE_Z, GIVE, GROUPS, HUB_Y, Shares, arrivals, groupsOf, rolls, spinning, stand, standOn, wheelMatrix, wheelsArriving } from "./car";
 import { Carry } from "./carry";
-import { Loads, Plant, STARTER_S } from "./plant";
+import { Loads, Plant, STARTER_S, type Put } from "./plant";
 
-export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
 const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), W = new THREE.Vector3(), eul = new THREE.Euler();
 
