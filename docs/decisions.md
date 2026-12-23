@@ -10064,3 +10064,8 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 3. The closed files stay closed and `chassis_open.md` stays in use, as good practice.
 4. Next model version: every changed input needs its source or reasoning committed **before** the first run with it, and whoever changes it writes down which results they had seen.
 5. Shares of the men's time from our own model (`facts_core.md`) stay; they are compared with nothing. No rate, interval or labour figure of the chassis line is published by the showpiece until the judgement.
+
+## D257: street track and body chute stay in State B as mid-1914 detail (2026-12-23)
+
+**Conflict.** `chassis_open.md` dates the angle-iron track on John R Street and the body chute to about mid-1914 (S001 pp.139-151); State B is April 1914. The date they were laid is not known.
+**Ruling.** They stay. The operation list, the scale plan and the supply points of State B come from the same description of about June 1914, so removing only the track would make the state less consistent, not more correct. It is recorded as "mid-1914 detail, date of installation unknown" and is not evidence for April. A visitor's text about the street must say so if it names a date. The twelve waiting chassis are an estimate in both years.
