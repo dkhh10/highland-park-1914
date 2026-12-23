@@ -1,5 +1,6 @@
 // Measures what a visitor would point at: jumps, men in cars, in columns and in each other.
 import type { Year } from "../../contract";
+import { boxesFor } from "../agent";
 import { ChoreoA } from "../choreoA";
 import { run } from "./helpers";
 
@@ -29,7 +30,7 @@ export function boxesHit(year: Year, seconds: number) {
       if (m.action === "work") r.work++;
       // the table of grips says where a man with a part in his hands stands, close to the car or between its wheels: he may, down to 0.25 m in the outline, and he walks out from there
       // a man with a heavy part sets it down inside the outline of the finished car, before radiator and crank are on
-      if (i % 10 === 0 && m.y < 0.3 && !d.choreo.agents.get(m.id)!.goal?.led) for (const b of boxes) if (m.x > b.x0 - 0.12 && m.x < b.x1 + 0.12 && m.z > b.z0 - 0.12 && m.z < b.z1 + 0.12) {
+      if (i % 10 === 0 && m.y < 0.3 && !d.choreo.agents.get(m.id)!.goal?.led) for (const b of boxesFor(d.choreo.agents.get(m.id)!, boxes)) if (m.x > b.x0 - 0.12 && m.x < b.x1 + 0.12 && m.z > b.z0 - 0.12 && m.z < b.z1 + 0.12) {
         const by = d.choreo.agents.get(m.id)!, deep = Math.min(m.x - b.x0, b.x1 - m.x, m.z - b.z0, b.z1 - m.z);
         if (m.handling || by.goal?.fixed || by.inside) r.deepest = Math.max(r.deepest, deep);
         else if (walking) r.walkInBox++;
