@@ -482,15 +482,22 @@ def sling(g):
 
 
 # ------------------------------------------------------------------ 1914: platforms, slides, racks
-def bridge(g):
-    """10-ft length of a crosswise platform over the lines, X 0..120 along the platform, 78 in wide, deck top at 83 in (estimate; two tanks on end below the soffit, R007)."""
+def bridge(g, gate=None, post=60):
+    """10-ft length of a crosswise platform over the lines, X 0..120 along the platform, 78 in wide, deck top at 83 in (estimate; two tanks on end below the soffit, R007).
+    `gate` = (from, to): opening in the north railing where a slide begins (estimate)."""
     H = 83.0
     for y in (-34, 0, 34): beam(g, (0, y - 1.5, H - 9.5), (120, y + 1.5, H - 1.6), tone=.5, grime=.5)
     for i in range(20): beam(g, (i * 6 + .05, -39 + .5 * math.sin(i * 3), H - 1.6), (i * 6 + 5.9, 39 + .5 * math.sin(i * 5), H), 'deck', tone=.5 + .1 * math.sin(i * 9), grime=.8)
     for s in sides(g):
-        beam(g, (0, 38, H), (120, 39.2, H + 5)); beam(g, (0, 37.6, H + 34), (120, 39.4, H + 36.4), tone=.6); beam(g, (0, 38, H + 18), (120, 39.2, H + 21.6))
-        for x in (2, 60): beam(g, (x - 1.5, 39.2, H - 9), (x + 1.5, 41.4, H + 37))
+        for a, b in ([(0, gate[0]), (gate[1], 120)] if gate and s > 0 else [(0, 120)]):
+            beam(g, (a, 38, H), (b, 39.2, H + 5)); beam(g, (a, 37.6, H + 34), (b, 39.4, H + 36.4), tone=.6); beam(g, (a, 38, H + 18), (b, 39.2, H + 21.6))
+        for x in ((2, post) if not gate or s < 0 else sorted({2, post, gate[0] - 1.5, gate[1] + 1.5})): beam(g, (x - 1.5, 39.2, H - 9), (x + 1.5, 41.4, H + 37))
         for x in (30, 90): g.add(g.cyl(.4, CLEAR - H + 9, .03), M['machine'], T(x, 34, H - 10)); g.add(g.bolt(.6, .3, washer=True), M['steel'], T(x, 34, H - 9.6) @ rot('x', 180))
+
+
+# the slides stand 76 in east of the west line's post of the platform and in the middle of the aisle between lines 1 and 2 (plant.ts)
+def bridge_w(g): bridge(g, (11.6, 49.0))
+def bridge_e(g): bridge(g, (57.6, 95.0), post=30)
 
 
 def bridge_post(g):
@@ -510,6 +517,22 @@ def slide(g):
     beam(g, (-31, -13, 38), (2, 13, 39.4), 'deck'); beam(g, (1, -13, 39.4), (2.4, 13, 44), tone=.6)
     for s in sides(g):
         beam(g, (-31, 11.6, 39.4), (1, 13, 43)); beam(g, (-2.4, 10, 0), (.8, 13, 38)); beam(g, (-31, 10, 0), (-27.8, 13, 38)); plank(g, (-29, 12, 6), (-1, 12, 32), 3, .9, up=(0, 1, 0)); beam(g, (-76, 10.4, 0), (-72.8, 13.4, 60))
+
+
+def skid(g):
+    """Slide for dashes and tanks (S147 p.23: dashes come "by a chute", about 1916; form and sizes are estimates): two planks on edge boards with an open
+    middle, so that the steering column hangs between them. Origin as `slide`: floor at the table's end, runners level at 40 in to x = -34, then up to the deck edge at x = -118."""
+    a, b = np.array([-34.0, 0, 40.0]), np.array([-118.0, 0, 83.0]); n = norm(np.array([b[2] - a[2], 0, a[0] - b[0]]))
+    for s in sides(g):
+        y = np.array([0, 13.4, 0]); w = np.array([0, 17.2, 0])
+        plank(g, a + y - n * .6, b + y - n * .6, 4.2, 1.2, up=n, mat='deck', grime=.6, tone=.35); beam(g, (-34.5, 11.3, 38.8), (0, 15.5, 40.0), 'deck', tone=.35)
+        g.add(g.sweep([(-.8, 0), (.8, 0), (.8, .12), (-.8, .12)], [(0, 13.4, 40.0), a + y, b + y], up=(0, 0, 1)), M['rail'], tone=.4)
+        plank(g, a + w + n * .6, b + w + n * .6, 7.6, 1.1, up=(0, 1, 0)); beam(g, (-34.5, 16.65, 36.8), (0, 17.75, 44.4))
+        beam(g, (-15.2, 12.4, 40.1), (-13.4, 14.9, 43.2), tone=.7)          # stop
+        beam(g, (-3.4, 14.8, 0), (0, 16.6, 38.8)); beam(g, (-36, 14.8, 0), (-32.6, 16.6, 38.8)); beam(g, (-79, 14.8, 0), (-75.6, 16.6, 60.6))
+        plank(g, (-33.5, 15.0, 7), (-2.5, 15.0, 33), 3.2, .9, up=(0, 1, 0)); plank(g, (-77, 15.0, 14), (-35, 15.0, 9), 3.2, .9, up=(0, 1, 0))
+        nails(g, [(-1.7, 16.7, z) for z in (30, 36)] + [(-34.3, 16.7, z) for z in (9, 36)], (0, 1, 0))
+    for x, z in ((-34.3, 5), (-77.3, 10), (-77.3, 40)): beam(g, (x - .6, -14.8, z), (x + .6, 14.8, z + 3.4))
 
 
 def chute(g):
@@ -572,4 +595,4 @@ def press(g):
 
 GROUPS = dict(horse=horse, axle_stand=axle_stand, truck=truck, truck_wheel=truck_wheel, truck_rack=truck_rack, crate=crate, irons=irons, can=can, cradle=cradle, tools=tools, barrel=barrel, bench=bench, bin_rack=bin_rack, rods=rods,
               rail_lo=rail_lo, rail_hi=rail_hi, chain=chain, dog=dog, sprocket=sprocket, idler=idler, drive=drive, starter=starter, friction=friction, friction_frame=friction_frame, hood=hood,
-              hoist_beam=hoist_beam, hoist=hoist, links=links, hook=hook, sling=sling, bridge=bridge, bridge_post=bridge_post, slide=slide, chute=chute, wheel_rack=wheel_rack, saddle=saddle, bearer=bearer, side_rail=side_rail, press=press)
+              hoist_beam=hoist_beam, hoist=hoist, links=links, hook=hook, sling=sling, bridge=bridge, bridge_w=bridge_w, bridge_e=bridge_e, skid=skid, bridge_post=bridge_post, slide=slide, chute=chute, wheel_rack=wheel_rack, saddle=saddle, bearer=bearer, side_rail=side_rail, press=press)
