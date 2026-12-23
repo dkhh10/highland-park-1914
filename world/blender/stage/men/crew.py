@@ -271,6 +271,18 @@ def outfit(name, log=True):
     at.write(os.path.join(CACHE, "outfit_" + name)); return parts
 
 
+def calm(name):
+    """A sleeve or hem that snaps within one frame of the cloth simulation: that clip's movements are smoothed over a few frames."""
+    jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); a, _, s = man["files"]["w"]
+    with open(bp, "r+b") as fh:
+        fh.seek(a); w = np.frombuffer(fh.read(int(np.prod(s)) * 4), "<f4").reshape(s).copy(); n = 0
+        for c, d in man["clips"].items():
+            q = w[d["at"]:d["at"] + d["frames"]]; had = np.abs(np.roll(q, -1, 0) - q).max(); tries = 0
+            while np.abs(np.roll(q, -1, 0) - q).max() > .85 and tries < 6: q[:] = gf(q, .7, axis=0, mode="wrap"); tries += 1
+            if tries: n += 1; print("  %s %s: a jump of %.2f smoothed %d times" % (name, c, had, tries))
+        if n: fh.seek(a); fh.write(w.astype("<f4").tobytes())
+
+
 COVERS = ("coat", "waistcoat", "apron", "bib")
 def hide(name):
     """Takes out the cloth that lies under a coat, waistcoat, apron or bib in every pose, as the viewer rebuilds it: nobody sees it, and in the
@@ -419,7 +431,7 @@ if __name__ == "__main__":
         for n in sys.argv[2:] or INFO: through(n)
     elif a == "hide":
         for n in INFO:
-            if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): hide(n)
+            if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): calm(n); hide(n)
     elif a == "outfit":
         for n in sys.argv[2:]: outfit(n)
     elif a == "maps":

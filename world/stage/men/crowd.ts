@@ -30,7 +30,7 @@ const lines = (data: Float32Array | Uint32Array, size: number): { data: Float32A
   const tex = new THREE.DataTexture(all as Float32Array, TEXELS, h, size === 1 ? THREE.RedIntegerFormat : THREE.RGBAFormat, size === 1 ? THREE.UnsignedIntType : THREE.FloatType); if (size === 1) tex.internalFormat = "R32UI"; tex.needsUpdate = true; return { data: all, tex };
 };
 /** Residual components evaluated per LOD: cloth, face. */
-export const LOD_K = [32, 20, 8, 0, 0], LOD_F = [8, 8, 0, 0, 0];
+export const LOD_K = [24, 16, 8, 0, 0], LOD_F = [8, 8, 0, 0, 0];
 export const lodAt = (d: number): number => { let l = 0; while (d > LOD_DIST[l]) l++; return l; };
 
 export interface Play { clip: string; phase: number; /** Share of this clip; all shares of a man add up to 1. */ w: number }
