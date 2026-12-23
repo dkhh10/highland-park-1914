@@ -93,8 +93,6 @@ const pushed = (f: StageFrame): CarPose | undefined => {
   const way = (q: CarPose) => (q.x > HALL.maxX - 0.6 ? Math.max(0, HALL.maxX + 4 - q.x) : 2 + Math.abs(q.z - HALL.door.z)), c = f.cars.filter((q) => q.stage === "driven_off" && q.x > HALL.maxX - 1.6 && way(q) > 0).sort((a, b) => way(a) - way(b));
   return c[0] && way(c[0]) > 8 && way(c[0]) < 13 ? c[0] : undefined;
 };
-/** Another truck is about to come through the window aisle beside this car. */
-const busy = (f: StageFrame, l: Lift): boolean => f.trucks.some((q) => q.x > HALL.maxX - 3 && Math.abs(q.z - l.z) < 14 && Math.abs(q.z - l.z) > 2.5);
 const grows = (g: (typeof GROW)[number]) => (f: StageFrame): CarPose | undefined => f.cars.find((c) => Math.abs(c.x - B.lineX[2]) < 0.6 && new RegExp(`op${g.op}\\b`).test(c.work?.op ?? "") && c.work!.progress >= g.from && c.work!.progress < g.to);
 
 interface Shot {
@@ -127,11 +125,9 @@ export class Tour {
     this.lift = this.hand.lift();
     if (!this.lift || this.lift.wait < LEAD - 1.5 || this.lift.wait > LEAD + 1) { // begun at another moment than the opening
       this.hand.dissolve(1);
-      let tries = 0;
-      this.hand.skipTo((f) => {
+      this.hand.skipTo(() => {
         const l = this.hand.lift();
         if (!l || l.wait < LEAD - 0.5 || l.wait > LEAD + 0.5) return false;
-        if (++tries < 40 && busy(f, l)) return false; // better one where no other truck is about to come between
         this.lift = l; return true;
       }, 900);
     }
