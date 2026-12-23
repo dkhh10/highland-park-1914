@@ -25,7 +25,7 @@ const SHAKE = 0.0015;
 /** A hand and the place it holds may part by this much in a second (m/s) before the part is not moving with the hand. */
 const SLIP = 0.12;
 /** Key of what a man or a group carries as one piece: h/frame/<car>/<n>. */
-const mate = (key: string): string => key.slice(0, key.lastIndexOf("/"));
+const mate = (key: string): string => (key.startsWith("h/") ? key.slice(0, key.lastIndexOf("/")) : /^\d+$/.test(key) ? key : "");
 /** Pieces on a slide, and their quickest speed there (m/s): steel on wood or steel, 27 degrees, one hand's breadth of start (estimate). */
 const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 /** What carries, and what belongs to a machine: they move by themselves. */
@@ -136,6 +136,8 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         if (machines.some((k) => { const a = old.get(`${k.part}|${k.key}`); return a && k.c.distanceTo(s.c) < 2 && drift(s, q!, k.m, a.m, false) < STILL; })) { add("truck or sling"); continue; }
         // down a slide by its own weight: it touches the slide, goes downhill as the slide does, and no faster than friction lets it; on the level nothing moves by itself
         if (SLIDES.test(s.key)) {
+          const own = now.get(`${s.key.split("/")[0].includes("tank") ? "tank" : s.key.includes("radiator") ? "radiator" : "dash"}|${s.key.split("/").slice(0, 3).join("/")}`), own0 = own && old.get(`${own.part}|${own.key}`);
+          if (own && own0 && own !== s && drift(s, q, own.m, own0.m, false) < 0.0005) { add("slide"); continue; } // hoses and pipe hang on their radiator or tank, which is judged itself
           const d = v.copy(s.c).sub(q.c), way = Math.hypot(d.x, d.z), slide = runs.find((k) => Math.abs(k.c.x - s.c.x) < 0.3 && Math.abs(k.c.z - s.c.z) < 2);
           if (slide && way > 0 && -d.y / way > 0.3 && -d.y / way < 0.7 && moved / dt < GLIDE && lowest(s, slide) < 0.03) { add("slide"); continue; }
         }
@@ -151,9 +153,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         };
         let [gap, held] = grip(s, q);
         // bolted to a part that is held (frame with its springs and brackets): it must not move against that part at all
-        if (!held && s.key.startsWith("h/")) for (const k of now.values()) {
-          if (k === s || !k.key.startsWith("h/") || mate(k.key) !== mate(s.key)) continue;
-          const o = old.get(`${k.part}|${k.key}`); if (o && drift(s, q, k.m, o.m, false) < 0.0005 && grip(k, o)[1]) { held = true; break; }
+        if (!held && mate(s.key)) for (const k of now.values()) {
+          if (k === s || mate(k.key) !== mate(s.key) || k.c.distanceTo(s.c) > 2) continue;
+          const o = old.get(`${k.part}|${k.key}`) ?? was.get(k.part)?.find((g) => g.c.distanceTo(k.c) < same); // out of the hands and onto the car it gets another name if (o && drift(s, q, k.m, o.m, false) < 0.0005 && grip(k, o)[1]) { held = true; break; }
         }
         const floor = wheel && Math.abs(s.c.y - HUB_Y) < 0.012;
         if (held) { add(floor ? "floor and hand" : "hand"); continue; }

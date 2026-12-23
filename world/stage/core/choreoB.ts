@@ -485,7 +485,7 @@ export class ChoreoB {
       const from = Math.max(t, op.startT + F.on * (op.endT - op.startT)), v = this.lineAt(`chassis.B.line${line}`, t).v;
       const spot = atCar(part, { x: on.x, z: on.z - (v * (from - t)) / 1000 - v * (S.seat / 2), heading: NORTH }, s.side);
       Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null }); q.put = spot;
-      if (g.op && prog >= F.on && stands(spot)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: a.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", ...q.seat.spot }); }
+      if (g.op && prog >= F.on && stands(spot)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: a.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
       return;
     }
     if (on && has(on.id) && prog < F.next) return; // his hands are still on it

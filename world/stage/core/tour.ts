@@ -47,7 +47,7 @@ const DROP = 3, SITS = 21;
 /** Seconds for the picture to go dark, and to come back. */
 const DARK = 0.45;
 /** Two places on line 3 where the car visibly grows, both seen from the west side. */
-const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 423.6, a: 0.9, h: 0.6 }, { op: 38, from: 0.26, to: 0.33, X: 784.6, Y: 478, a: 1.5, h: 0.85 }] as const;
+const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 423.6, a: 0.9, h: 0.6 }, { op: 38, from: 0.3, to: 0.34, X: 785.2, Y: 461.4, a: 1.5, h: 0.85 }] as const;
 /** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
 const AT_DOOR: Record<Year, { X: number; Y: number }> = { "1913": { X: 804.5, Y: 629 }, "1914": { X: 800, Y: 623 } };
 /** Further north than this only cars that have left the line or the rows (m, world z); and the stretch where one is close enough to begin with. */
@@ -180,7 +180,7 @@ export class Tour {
       },
     },
     ...GROW.map((g, i): Shot => ({
-      year: "1914", secs: i ? 7.5 : 9.2, need: { test: (f) => (i ? !!grows(g)(f) : fetches(f)?.handling?.phase === "reach"), limit: 300 },
+      year: "1914", secs: i ? 6 : 10.6, need: { test: (f) => (i ? !!grows(g)(f) : fetches(f)?.handling?.phase === "reach"), limit: 300 },
       beats: [[0.6, (h) => h.words("", i ? "A few steps on: the radiator." : "Further down the line: the wheels.", 4.5)]],
       pose: (_t, dt, f) => {
         if (!i) { // the look goes with the wheel: from the row to the hub

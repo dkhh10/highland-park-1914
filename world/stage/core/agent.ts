@@ -225,7 +225,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(b);
     else strip.set(k, [b]);
   }
-  for (const m of men) if (m.moving && !m.goal?.led) { const l = strip.get(Math.floor(m.z / STRIP)); if (!l) continue;
+  for (const m of men) if (m.moving && !m.goal?.led && !m.goal?.fixed) { const l = strip.get(Math.floor(m.z / STRIP)); if (!l) continue;
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
     if (!m.inside) goRound(m, l, x, z, dt);
     if (!m.inside) continue;

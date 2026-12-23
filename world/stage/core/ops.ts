@@ -107,8 +107,8 @@ export const HAUL: Record<string, { home: [number, number]; men: { i: number; at
   frame: { home: [0, 0], men: [{ i: 0, at: [1.68, 0], face: [-1, 0] }, { i: 1, at: [-1.7, 0.27], face: [1, 0] }, { i: 2, at: [-1.7, -0.27], face: [1, 0] }] },
   motor: { home: [0.66, 0], men: [{ i: 1, at: [0.7, 0.5], face: [-0.3, -0.95] }, { i: 0, at: [1.8, 0.22], face: [-1, 0] }, { i: 2, at: [0.16, 0.46], face: [0.4, -0.92] }], ready: { i: 3, at: [0.42, -0.68], face: [0, 1] } },
 };
-/** Walking pace of a group with a heavy part (m/s, estimate) and how long they hold it over its place before it goes down (ms). */
-export const HAUL_PACE = 0.45, HAUL_OVER = 700;
+/** Walking pace of a group with a heavy part (m/s, estimate). */
+export const HAUL_PACE = 0.45;
 /** And no faster than this on the average when the operation is short: beyond it side steps slide (m/s, estimate). */
 export const HAUL_TOP = 0.7;
 /** The carrier's timetable (ms before the part goes on): sets out for the kit, leaves with it, having spent `up` raising it; and how long his hands stay on it afterwards. Estimates. */
