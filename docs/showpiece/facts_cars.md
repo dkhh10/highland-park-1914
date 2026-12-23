@@ -131,6 +131,9 @@ only 4 to 7 s in the simulation, too short for two axles by hand; about one axle
 tyre gives 4 mm (E), which makes a flat of 11 cm. The dark under a tyre is worked out from its radius and width (S131 Fig.2): the share
 of an even sky that the tread hides from below, and tyre and rim (11.5 cm high) from the side. The angle-iron track of the street (S001 p.139) is not part of this height (see the hall module).
 
+**Levels of detail (drawing only, no fact).** Every part has four built levels and, where it pays, a fifth worked out from the fourth by
+`pack.mts` (at most 18 mm off, chain 15 mm). A level gives way to the next where the error of the next is about one screen pixel.
+
 **Driver.** He sits on the bare tank (E): no source read here says what the man who drove a chassis off sat on. Contact
 point 0.30 m left of the middle, 0.20 m behind the middle of the wheelbase, 0.92 m up.
 
