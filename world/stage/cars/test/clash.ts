@@ -2,6 +2,7 @@
 // roll as wheels do? It only lists. Looked at: what is in view within 15 m, ten times a second.
 //   prop   a moving wheel or part, or a walking man's foot, shin or knee, inside a barrel, crate, bin, column, pier or wall of the hall
 //   part   a moving wheel (core of its tyre) inside a part that does not belong to its own car
+//   held   a part in the hands of men or on the hoist inside another part
 //   man    a man's trunk, thigh, shin or foot inside a wheel or part, when one of the two moves
 //   men    two men inside one another
 //   skid   a rear axle that moves sideways, a front wheel that would have to be steered beyond what a car can, a tyre that turns too little or too much
@@ -10,7 +11,7 @@
 //   frozen a step held still: a walking clip that does not go on, or a man without work who stands in a stride or on one foot
 //   empty  a working man with nothing at his palms, no tool and no part, or with a tool and nothing to use it on
 // Limits: see below. Sizes of the body as measured by the men module on its four naked bodies; times and speeds are estimates. Not looked at: hands and the last third of the forearm
-// (contact.ts), tables and racks against men, a part in hand against another part.
+// (contact.ts), arms that reach into racks, the time lapse, what is outside the picture.
 import { MeshoptDecoder } from "meshoptimizer";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -38,7 +39,7 @@ export const POSE = 1, STRIDE = 0.35, LIFTED = 0.08;
 export const REACH = 0.05, IDLE = 0.8, TOOL = 0.1;
 /** Sideways speed (m/s) of a rear axle that is still none; most a front wheel can be steered (rad): the Model T turns in a circle of 28 ft (estimate until the historian has the source); share by which a tyre's turning may miss its way. */
 export const SKID = 0.03, STEER = 0.66, ROLL = 0.08;
-export interface Clash { kind: "prop" | "part" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
+export interface Clash { kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
 
 /** Solid things of the hall on a grid of 3 cm: from where to where each cell is filled. Open crates and tubs count as full. */
 interface Solid { name: string; inv: THREE.Matrix4; m: THREE.Matrix4; r: number; c: THREE.Vector3; g: Grid }
@@ -106,6 +107,8 @@ function between(p: Limb, q: Limb): number {
 
 interface Body { t: number; yaw: number; hips: V; q: V[]; clip: string; held: number; idle: number; pose: number; turns: number[][] }
 const ROUND = [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]];
+/** Pieces that are carried as one (frame with springs, radiator with hoses): h/<part>/<who>/... */
+const mates = (a: string, b: string): boolean => a.startsWith("h/") && a.split("/").slice(0, 3).join() === b.split("/").slice(0, 3).join();
 /** Parts that belong together: the car a part is on or, for what is carried or lies about, the thing itself. */
 const owner = (s: Seen): string => { const n = Number(s.key); return Number.isInteger(n) ? `car ${s.part.startsWith("wheel_") ? Math.floor(n / 4) : n}` : s.key.startsWith("h/") ? s.key : s.key.split("/").slice(0, 2).join("/"); };
 
@@ -143,17 +146,22 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
     body0 = here0;
     if (t0 >= 0 && P.t - t0 < 0.099) return; const dt = t0 >= 0 ? P.t - t0 : 0, first = t0 < 0; t0 = P.t;
     const seen = [...P.now.values()].filter((s) => sees(s.c) && !/^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide)$/.test(s.part)), S = solids[P.year].filter((s) => Math.hypot(s.c.x - P.eye.x, s.c.z - P.eye.z) < FAR + s.r);
+    const holds = new Set(P.f.men.flatMap((m) => (m.handling?.part.startsWith("wheel_") && m.handling.carId !== null ? [`${m.handling.part}|${m.handling.carId * 4 + ["fl", "fr", "rl", "rr"].indexOf(m.handling.at)}`] : [])));
     const moves = new Set<Seen>(); for (const s of seen) { const q = P.old.get(`${s.part}|${s.key}`); if (!P.jump && q && q.c.distanceTo(s.c) / Math.max(P.dt, 1e-3) > 0.05 && q.c.distanceTo(s.c) < 0.3) moves.add(s); }
     for (const s of moves) {
       const wheel = s.part === "wheel_f" || s.part === "wheel_r", R = parts.get(s.part)!.radius, pts = wheel ? RIM : points(s.part);
       for (const h of S) { if (Math.hypot(h.c.x - s.c.x, h.c.z - s.c.z) > h.r + R) continue; let d = 0; for (const p of pts) { w.copy(p).applyMatrix4(s.m); if (w.y > 0.02) d = Math.max(d, inside(h, w)); } if (d > DEEP) note("prop", `${s.part} of ${owner(s)}`, h.name, d, s.c); }
       if (wheel) for (const q of seen) { if (owner(q) === owner(s) || q.c.distanceTo(s.c) > parts.get(q.part)!.radius + R) continue; I.copy(q.m).invert(); let g = Infinity; for (const p of RIM) g = Math.min(g, skin(q.part).gap(w.copy(p).applyMatrix4(s.m).applyMatrix4(I))); if (g < 0.04 - DEEP) note("part", `${s.part} of ${owner(s)}`, `${q.part} of ${owner(q)}`, 0.04 - g, s.c); }
     }
+    for (const s of seen) {
+      if (!/^(h|op)\//.test(s.key) && !holds.has(`${s.part}|${s.key}`)) continue; const pts = points(s.part), R = parts.get(s.part)!.radius;
+      for (const q of seen) { if (q === s || owner(q) === owner(s) && s.key.startsWith("h/") || mates(s.key, q.key) || q.c.distanceTo(s.c) > parts.get(q.part)!.radius + R) continue; I.copy(q.m).invert().multiply(s.m); let d = 0; for (const p of pts) d = Math.max(d, skin(q.part).depth(w.copy(p).applyMatrix4(I))); if (d > DEEP) note("held", `${s.part} of ${owner(s)}`, `${q.part} of ${owner(q)}`, d, s.c); }
+    }
     const near: { id: string; l: Limb[]; c: V; go: boolean }[] = [];
     for (const m of P.f.men) { v.set(m.x, m.y + 0.9, m.z); if (!sees(v)) continue; const l = limbs(P, m.id); if (!l) continue; const q = men0.get(m.id); near.push({ id: m.id, l, c: new THREE.Vector3(m.x, m.y + 0.9, m.z), go: !!q && dt > 0 && Math.hypot(q.x - m.x, q.z - m.z) / dt > 0.15 }); }
     near.forEach((m, i) => {
       for (const n of near.slice(i + 1)) { if (Math.hypot(m.c.x - n.c.x, m.c.z - n.c.z) > 1) continue; let d = 0; for (const p of m.l) for (const q of n.l) d = Math.max(d, p.r + q.r - between(p, q)); if (d > DEEP) note("men", m.go ? `${m.id} walks` : m.id, n.go ? `${n.id} walks` : n.id, d, m.c); }
-      if (m.go) for (const h of S) { if (UNDER.test(h.name) || Math.hypot(h.c.x - m.c.x, h.c.z - m.c.z) > h.r + 0.6) continue; let d = 0; for (const l of m.l) for (const k of [0, 0.5, 1]) d = Math.max(d, inside(h, w.lerpVectors(l.a, l.b, k))); if (d > DEEP) note("prop", `${m.id} walking`, h.name, d, m.c); }
+      for (const h of S) { const open = UNDER.test(h.name); if ((!m.go && !open) || Math.hypot(h.c.x - m.c.x, h.c.z - m.c.z) > h.r + 0.6) continue; let d = 0; for (const l of m.l) if (!open || !/arm/.test(l.name)) for (const k of [0, 0.5, 1]) d = Math.max(d, inside(h, w.lerpVectors(l.a, l.b, k))); if (d > DEEP) note("prop", `${m.id}${m.go ? " walking" : ""}`, h.name, d, m.c); }
       for (const s of seen) {
         if ((!m.go && !moves.has(s)) || s.c.distanceTo(m.c) > parts.get(s.part)!.radius + 1.1) continue; I.copy(s.m).invert(); let d = 0, which = ""; const wheel = s.part === "wheel_f" || s.part === "wheel_r";
         for (const l of m.l) for (let k = 0; k <= 4; k++) { w.lerpVectors(l.a, l.b, k / 4).applyMatrix4(I); const g = wheel ? Math.hypot(Math.max(0, Math.hypot(w.y, w.z) - 0.38), Math.max(0, Math.abs(w.x) - 0.035)) : skin(s.part).gap(w); if (l.r - g > (l.name === "head" || l.name === "neck" ? SKIN : DEEP) && l.r - g > d) { d = l.r - g; which = l.name; } }

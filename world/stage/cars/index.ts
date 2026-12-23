@@ -7,6 +7,7 @@ import { Batch, CarPool, readParts, type Part, type View } from "./batch";
 import { CAP } from "./caps";
 import { Contacts } from "./contact";
 import { Show } from "./show";
+import { makeNut, splitSteering } from "./steering";
 import { surfaces, type SurfaceSet } from "./surface";
 
 /** ?set=carstats writes the cost of this module to the console. */
@@ -34,7 +35,7 @@ export function createModule(): StageModule {
       const [detail, marks, car, gear] = await Promise.all([tex("detail"), tex("marks"), ctx.loadGlb("stage/cars/car.glb"), ctx.loadGlb("stage/cars/plant.glb")]);
       ktx.dispose();
       mats = surfaces(detail, marks);
-      const parts = new Map([...readParts(car), ...readParts(gear)]);
+      const parts = new Map([...readParts(car), ...readParts(gear)]); splitSteering(parts); makeNut(parts);
       pool = new CarPool(parts.values(), mats, (ctx.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend === true);
       for (const [n, p] of parts) batches.set(n, new Batch(p, pool, CAP[n] ?? 220));
       contacts = new Contacts();

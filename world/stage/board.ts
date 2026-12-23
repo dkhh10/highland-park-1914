@@ -12,7 +12,7 @@ export const BOARD_STEPS = { reach: 0.6, grip: 0.3, lift: 1.1, move: 1.4, seat: 
 /** Where he touches the seat, and where his foot stands on the iron. */
 export const TANK_SEAT: V3 = [0.2, 0.92, -0.3], IRON: V3 = [0.6, 0.44, 0.075];
 interface Way { /** Grips of the hand towards the front and of the hand towards the tail. */ fore: Grip & { on: string }; aft: Grip & { on: string }; /** x sign of his side. */ side: 1 | -1 }
-const rim: Way["fore"] = { on: "dash", p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 };
+const rim: Way["fore"] = { on: "steering", p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 };
 const drum = (side: 1 | -1): Way["aft"] => ({ on: "tank", p: [side * 0.3, 0.927, -0.229], out: [0, -1, 0], fingers: [-side, 0, 0], thick: 0 });
 const board: Way["fore"] = { on: "dash", p: [-0.3, 1.181, 0.56], out: [0, -1, 0], fingers: [0.5, 0, 0.866], thick: 0 };
 export const WAYS: Record<"l" | "r", Way> = { l: { fore: rim, aft: drum(1), side: 1 }, r: { fore: board, aft: drum(-1), side: -1 } };

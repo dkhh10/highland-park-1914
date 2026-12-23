@@ -65,6 +65,17 @@ export class Skin {
     }
     return best;
   }
+  /** How deep a point is in the solid (m), 0 outside: it lies behind the nearest triangle, and well behind it, not beside its edge. */
+  depth(p: THREE.Vector3): number {
+    if (!this.box.containsPoint(p)) return 0; let best = Infinity, on = false; const T = this.t, tri = Skin.tri, n = Skin.n, d = Skin.d;
+    for (let i = 0; i < T.length; i += 9) {
+      const dx = Math.max(Math.min(T[i], T[i + 3], T[i + 6]) - p.x, 0, p.x - Math.max(T[i], T[i + 3], T[i + 6])), dy = Math.max(Math.min(T[i + 1], T[i + 4], T[i + 7]) - p.y, 0, p.y - Math.max(T[i + 1], T[i + 4], T[i + 7])), dz = Math.max(Math.min(T[i + 2], T[i + 5], T[i + 8]) - p.z, 0, p.z - Math.max(T[i + 2], T[i + 5], T[i + 8]));
+      if (dx * dx + dy * dy + dz * dz >= best * best) continue; tri.a.fromArray(T, i); tri.b.fromArray(T, i + 3); tri.c.fromArray(T, i + 6); if (tri.getArea() < 1e-10) continue;
+      tri.closestPointToPoint(p, Skin.q); const g = Skin.q.distanceTo(p); if (g < best) { best = g; tri.getNormal(n); on = d.copy(p).sub(Skin.q).dot(n) < -0.9 * g; }
+    }
+    return on ? best : 0;
+  }
+  private static readonly n = new THREE.Vector3(); private static readonly d = new THREE.Vector3();
 }
 export interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
 export interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
@@ -132,7 +143,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         if (year === "1914" && B.lineX.some((x) => Math.abs(x - c.x) < 0.05) && B.southZ - c.z < B.starterM + 0.5) { add("chain"); continue; }
         if (f.men.some((q) => q.y > 0.85 && Math.hypot(q.x - c.x, q.z - c.z) < 1)) { add("driver"); continue; }
         I.copy(m).invert(); J.copy(m0).invert(); let gap = Infinity, held = false;
-        for (const k of hands) if (Math.hypot(k.p.x - c.x, k.p.z - c.z) < 2.4) for (const part of ["frame", "dash", "tank"]) {
+        for (const k of hands) if (Math.hypot(k.p.x - c.x, k.p.z - c.z) < 2.4) for (const part of ["frame", "dash", "tank", "steering"]) {
           const g = skin(part).gap(v.copy(k.p).applyMatrix4(I)); gap = Math.min(gap, g); if (g > PALM) continue;
           const b = before.get(k.man.id + k.side); if (b && v.copy(k.p).applyMatrix4(I).distanceTo(w.copy(b).applyMatrix4(J)) / dt < SLIP) held = true;
         }

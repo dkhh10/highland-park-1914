@@ -1,4 +1,5 @@
 // What a car consists of at every milestone of the simulation, and how a part arrives while its operation runs.
+import { KING } from "../steer";
 import * as THREE from "three/webgpu";
 import type { CarPose, StageFrame, Year } from "../contract";
 import { B, FT, HALL } from "../core/plan";
@@ -109,12 +110,15 @@ export function standOn(c: CarPose, year: Year, wheels: boolean, out: Stand): St
 
 const T = new THREE.Matrix4(), R = new THREE.Matrix4();
 /** Wheel i (front left, front right, rear left, rear right) turned by `roll` rad, pushed out by d. */
-export function wheelMatrix(i: number, roll: number, d: number, out: THREE.Matrix4, lift = 0): THREE.Matrix4 {
+export function wheelMatrix(i: number, roll: number, d: number, out: THREE.Matrix4, lift = 0, steer = 0): THREE.Matrix4 {
   const left = i % 2 === 0, x = (WHEEL_X + d) * (left ? 1 : -1);
   out.makeRotationY(left ? 0 : Math.PI);
   T.makeTranslation(x, HUB_Y + lift, i < 2 ? AXLE_Z : -AXLE_Z);
   R.makeRotationX(left ? roll : -roll);
-  return out.premultiply(T).multiply(R);
+  out.premultiply(T).multiply(R);
+  // front wheels turn about their king bolts
+  if (i < 2 && steer) { const k = left ? KING : -KING; out.premultiply(T.makeTranslation(-k, 0, -AXLE_Z)).premultiply(R.makeRotationY(steer)).premultiply(T.makeTranslation(k, 0, AXLE_Z)); }
+  return out;
 }
 
 /**
