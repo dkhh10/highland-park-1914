@@ -1,0 +1,101 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { Year } from "../../contract";
+import { run } from "../../core/test/helpers";
+import { CLIPS } from "../clipdata";
+import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose } from "../timing";
+
+const REPO = resolve(import.meta.dirname, "../../../..");
+const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
+const hits = JSON.parse(readFileSync(resolve(REPO, "assets/stage/men/hits.json"), "utf8")) as { version: number; clips: Record<string, { seconds: number; hits: { phase: number; hand: string; kind: string; gain: number }[] }> };
+
+describe("clip and phase of a man", () => {
+  it("knows neither state nor three.js", () => {
+    const src = readFileSync(resolve(REPO, "world/stage/men/timing.ts"), "utf8");
+    expect([...src.matchAll(/^import (?!type).*from "(.*)"/gm)].map((m) => m[1])).toEqual(["./clipdata"]);
+    expect(src).not.toMatch(/^(let|var) /m);
+    expect(src).not.toMatch(/Math\.random|Date\.|performance/);
+  });
+  it("gives every man of both years a clip that exists, and no walking clip to a man who stands", () => {
+    for (const year of ["1913", "1914"] as Year[]) {
+      const seen = new Set<string>(), bad: string[] = [];
+      run(year, 120, (f, i) => {
+        if (i % 30) return;
+        for (const p of f.men) {
+          const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
+          if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
+          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !["walk", "carry", "push"].includes(c)) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
+          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit")) bad.push(`${p.id} waits in ${c}`);
+        }
+      });
+      expect(bad.slice(0, 5)).toEqual([]);
+      expect(seen.size).toBeGreaterThan(8);
+    }
+  });
+  it("lets waiting men stand still for most of the time, each with his own rhythm", () => {
+    const moves = (n: number) => { const o: number[] = []; for (let t = 0; t < 60e3; t += 100) { const a = playOf(man(n), "1914", t), b = playOf(man(n), "1914", t + 100); o.push(a.clip !== b.clip ? 0 : ((((b.phase - a.phase) % 1) + 1) % 1) * CLIPS[a.clip].seconds * 10); } return o; };
+    for (let n = 0; n < 60; n++) {
+      const a = moves(n), b = moves(n + 1); expect(Math.max(...a)).toBeLessThan(1.6); expect(a.filter((v) => v < 0.25).length / a.length).toBeGreaterThan(0.4); expect(a.filter((v) => v < 0.25).length / a.length).toBeLessThan(0.9);
+      expect(a.filter((v, i) => v > 0.25 && b[i] > 0.25).length / a.length).toBeLessThan(0.5);
+    }
+  });
+  it("lets men with neighbouring numbers never wait in the same way or in step", () => {
+    for (let n = 0; n < 700; n++) for (const d of [1, 2]) for (const t of [0, 17e3, 61e3, 400e3]) {
+      const a = man(n), b = man(n + d);
+      if (clipOf(a, "1914", t) === clipOf(b, "1914", t)) throw new Error(`${n} and ${n + d} alike`);
+    }
+  });
+  const works = (n: number, y = 0.95, op = "chassis.B.op13.work") => man(n, { action: "work", reach: "over_frame", target: [0, y, 0], op });
+  it("lets neighbours at the same work never pull in step for long", () => {
+    for (let n = 0; n < 80; n++) for (const d of [1, 2]) { let same = 0, worst = 0, all = 0; for (let t = 0; t < 240e3; t += 200) { const a = works(n), b = works(n + d), g = Math.abs(phaseOf(a, "1914", t) - phaseOf(b, "1914", t)); if (clipOf(a, "1914", t) === clipOf(b, "1914", t) && Math.min(g, 1 - g) < 0.06) { all++; worst = Math.max(worst, ++same); } else same = 0; } if (worst > 40 || all > 260) throw new Error(`${n} and ${n + d}: ${worst * 0.2} s at a stretch, ${all * 0.2} s of 240`); }
+  });
+  it("gives working hands pauses, other movements and a phase that never runs back", () => {
+    for (let n = 0; n < 60; n++) for (const y of [0.95, 0.7, 0.4]) {
+      const p = works(n, y), dt = 1000 / 60, seen = new Set<string>(); let still = 0, long = 0, last = "", was = 0, frames = 0, turns = 0;
+      for (let t = 0; t < 90e3; t += dt) {
+        const c = clipOf(p, "1914", t), q = phaseOf(p, "1914", t), gone = q - was + (q < was ? 1 : 0); seen.add(c);
+        if (c === last) { if (gone >= 0.1) throw new Error(`${n} ${c} jumps ${was} to ${q}`); frames++; const pace = gone * CLIPS[c].seconds / dt * 1000; if (pace > 1.02) throw new Error(`pace ${pace}`); if (pace < 0.2) { long++; still = Math.max(still, long); } else long = 0; if (pace < 0.2) turns++; } else long = 0;
+        last = c; was = q;
+      }
+      expect(turns / frames, `${n} ${y}`).toBeGreaterThan(0.05); expect(turns / frames).toBeLessThan(0.6); expect(still * dt).toBeGreaterThan(400); expect(still * dt).toBeLessThan(4000);
+      if (y > 0.5) expect(seen.size).toBeGreaterThan(1);
+    }
+  });
+  it("shows taps, blows and bare fingers only where the operation's movements have them", () => {
+    const ops = (JSON.parse(readFileSync(resolve(REPO, "sim/params/chassis_estimates.json"), "utf8")) as { operations: { op_id: string; time_s: { notes?: string } | null }[] }).operations;
+    const notes = (k: string) => ops.find((o) => o.op_id === `chassis.${k}.work`)?.time_s?.notes ?? "";
+    for (const k of TAPS) expect(notes(k), k).toMatch(/x (cotter|nail)/); for (const k of BLOWS) expect(notes(k), k).toMatch(/x align/); for (const k of FINGERS) expect(notes(k), k).not.toMatch(/x tighten|x cotter/);
+    const clips = (op: string) => { const s = new Set<string>(); for (let n = 0; n < 12; n++) for (let t = 0; t < 80e3; t += 500) s.add(clipOf(works(n, 0.95, `chassis.${op}.work`), "1914", t)); return s; };
+    expect(clips("B.op33")).toContain("line_hammer"); expect(clips("B.op25")).toContain("line_tap"); expect(clips("B.op13")).not.toContain("line_hammer"); expect([...clips("B.op42")]).toEqual(["rail_fit"]);
+  });
+  it("steps by the ground really gone, the same for everyone who counts along", () => {
+    const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0 }; walk(g, p, "walk", 1 / 60, 1); const from = g.phase; let turns = 0, was = from;
+    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
+    expect(turns).toBe(10); expect(Math.min(Math.abs(g.phase - from), 1 - Math.abs(g.phase - from))).toBeLessThan(1e-6);
+    const h = g.phase; walk(g, p, "walk", 1 / 60, 1); expect(g.phase).toBe(h);
+  });
+  it("shows at least four outlines of waiting men, changing now and then", () => {
+    const at = (t: number) => Array.from({ length: 60 }, (_, n) => clipOf(man(n), "1913", t));
+    expect(new Set(at(0)).size).toBeGreaterThanOrEqual(4);
+    const a = at(0), b = at(60e3); expect(a.some((c, i) => c !== b[i])).toBe(true); expect(a.some((c, i) => c === b[i])).toBe(true);
+    expect(new Set(WAITING.flat()).size).toBe(6);
+  });
+  it("runs with the clock and never faster than the limit", () => {
+    for (const p of [man(4), works(4)]) for (const speed of [1, 2, 2.5, 10, 60]) for (let t = 5000; t < 65e3; t += 977) {
+      const dt = 20, c = clipOf(p, "1914", t, speed); if (clipOf(p, "1914", t + dt * speed, speed) !== c) continue;
+      const d = ((phaseOf(p, "1914", t + dt * speed, speed) - phaseOf(p, "1914", t, speed)) % 1 + 1) % 1; expect(d * CLIPS[c].seconds / (dt / 1000)).toBeLessThanOrEqual(MAX_RATE + 1e-6);
+    }
+  });
+  it("reads worker numbers", () => { expect(numberOf("w317")).toBe(317); });
+});
+
+describe("hit marks", () => {
+  it("fit the clips the picture plays", () => {
+    expect(hits.version).toBe(1); expect(Object.keys(hits.clips)).toContain("line_wrench");
+    for (const [n, c] of Object.entries(hits.clips)) {
+      expect(CLIPS[n as keyof typeof CLIPS]?.seconds, n).toBe(c.seconds); expect(c.hits.length).toBeGreaterThan(0);
+      let last = -1; for (const h of c.hits) { expect(h.phase).toBeGreaterThanOrEqual(last); last = h.phase; expect(h.phase).toBeLessThan(1); expect(["L", "R"]).toContain(h.hand); expect(["wrench", "tighten", "hammer", "tap", "set", "brace", "heel"]).toContain(h.kind); expect(Math.abs(h.gain)).toBeLessThan(20); }
+    }
+  });
+});

@@ -1,5 +1,5 @@
 """John R Street and the yard east of it: what door D and the windows look at.
-Sources: street width, buildings, docks, yard tracks S106 p.20; the angle-iron track on the street with the length
+Sources: street width, buildings, docks, yard tracks ending at John R Street S106 p.20; the angle-iron track on the street with the length
 233'6" from door D southwards S001 pp.139-140, S106 p.672. Forms, sizes and surfaces of cars, poles, freight: estimates
 of ordinary American railway and street furniture of about 1910. No lettering: no source for any.
 Parts are class "ext" (lit by sky and sun in the shader, no shadow map); mask = (cavity, wear, grime, metal)."""
@@ -124,7 +124,7 @@ def hydrant(q):
 def street_track(q):
     """20 ft of the angle-iron track of 1914 (S001 p.139): two steel angles spiked to cross timbers let into the paving; the tyres run on the flat legs."""
     m = Mesh(); L = 20 * FT; b = .003 if q == 0 else 0; g = .762
-    for i in range(7): m.style(**{**TIMBER, "tint": (.45, .40, .34), "grime": .7}).box((1.95, .18, .06), (0, (i + .5) * L / 7, -.024), b=b, grain="x")
+    for i in range(7): m.style(**{**TIMBER, "tint": (.27, .235, .20), "grime": .8}).box((1.95, .18, .06), (0, (i + .5) * L / 7, -.024), b=b, grain="x")
     for s in (-1, 1):
         m.style(**{**IRON, "tint": (.55, .50, .46), "grime": .35}).box((.10, L - .006, .010), (s * (g + .0), L / 2, .011), b=0, grain="y"); m.box((.010, L - .006, .085), (s * (g - .05), L / 2, .048), b=.002 if q == 0 else 0, grain="y")
         if q == 0:
@@ -132,15 +132,86 @@ def street_track(q):
     return m
 
 
+RAIL = dict(layer="smooth", tint=(1.0, .97, .92), metal=.85, grime=.2)
+
+
 def yard_track(q):
-    """20 ft of standard-gauge yard track along x: ties, two rails, cinders between."""
-    m = Mesh(); L = 20 * FT
-    if q:
-        m.style(**{**TIMBER, "tint": (.30, .26, .22), "grime": .8}).box((L, 2.3, .06), (L / 2, 0, -.02), b=0)
-        for s in (-1, 1): m.style(layer="smooth", tint=(.9, .85, .78), metal=.6, grime=.4).box((L, .07, .14), (L / 2, s * .75, .08), b=0)
-        return m
-    for i in range(11): m.style(**{**TIMBER, "tint": (.36, .31, .26), "grime": .8}).box((.20, 2.5, .12), ((i + .5) * L / 11, 0, -.05), b=0, grain="y")
-    for s in (-1, 1): m.style(**{**IRON, "tint": (.42, .33, .27)}).box((L, .12, .02), (L / 2, s * .75, .02), b=0); m.box((L, .018, .10), (L / 2, s * .75, .07), b=0); m.style(layer="smooth", tint=(1.1, 1.08, 1.03), metal=.9, grime=.2).box((L, .066, .035), (L / 2, s * .75, .13), b=0)
+    """20 ft of standard-gauge yard track along x. The ties lie in cinders up to their tops (yard.webp draws the ballast); far off only the rails are left."""
+    m = Mesh(); L = 20 * FT; rng = rngof(3, 415)
+    if q == 0:
+        for i in range(11): t = rng.uniform(.7, 1.1); m.style(**{**OLDWOOD, "tint": (.27 * t, .235 * t, .20 * t), "grime": .9}).box((.20, 2.45 + .12 * rng.random(), .12), ((i + .5) * L / 11 + rng.normal(0, .015), rng.normal(0, .03), -.052 + rng.uniform(-.022, .012)), rot("z", rng.normal(0, 1.2)), b=0, grain="y")
+    for s in (-1, 1):
+        if q == 0: m.style(**{**IRON, "tint": (.42, .33, .27)}).box((L, .12, .02), (L / 2, s * .75, .02), b=0)
+        m.style(**{**IRON, "tint": (.42, .33, .27)}).box((L, .02 if q == 0 else .05, .10), (L / 2, s * .75, .07), b=0); m.style(**RAIL).box((L, .066, .035), (L / 2, s * .75, .13), b=0)
+    return m
+
+
+def bumper(q):
+    """End of a yard track at the street: two posts, a cross-beam faced with iron, raking struts, a heap of cinders behind. Origin on the track centre, cars stand towards +x."""
+    m = Mesh(); W = {**TIMBER, "tint": (.27, .23, .19), "grime": .8}; b = .012 if q == 0 else 0
+    for s in (-1, 1):
+        m.style(**W).box((.30, .30, 1.45), (0, s * .75, .55), b=b, grain="z"); d = np.array([-1.5, 0, -1.02]); n = np.hypot(d[0], d[2]); m.box((n, .24, .24), (-.75, s * .75, .45), rot("y", -math.degrees(math.atan2(-d[2], -d[0]))), b=b, grain="x")
+    m.box((.32, 2.5, .34), (.05, 0, .93), b=b, grain="y")
+    if q == 0:
+        m.style(**IRON).box((.02, 1.9, .20), (.22, 0, .93), b=.003)
+        for s in (-1, 1):
+            for z in (.86, 1.0): m.cyl(.028, .03, 6, (.21, s * .75, z), rot("y", 90), b=.003)
+    rng = rngof(5, 417); ph = rng.random(6) * 6.28; nu, nv = (26, 7) if q == 0 else (12, 3)
+    def f(u, v):
+        a = u * 2 * np.pi; r = (1 - v) * (1 + .10 * np.sin(3 * a + ph[0]) + .06 * np.sin(5 * a + ph[1])); return np.c_[-.55 + 1.15 * r * np.cos(a), 1.75 * r * np.sin(a), -.16 + .62 * np.clip(1 - r, 0, 1) ** .8 + .03 * np.sin(9 * a + ph[2] + 7 * v) * r]
+    m.style(layer="floor_worn", tint=(.22, .205, .19), metal=0., grime=.1).patch(f, nu, nv, 7, 1.4, lm=False, cav=.8); return m
+
+
+def crossing(q):
+    """Planked road crossing, 12 ft along the track, planks level with the rail heads and chamfered ends."""
+    m = Mesh(); L = 12 * FT; rng = rngof(7, 419)
+    for y, n in ((0., 5), (-1.06, 2), (1.06, 2)):
+        w = .245
+        for i in range(n if q == 0 else 1):
+            t = rng.uniform(.8, 1.12); m.style(**{**OLDWOOD, "tint": (.44 * t, .385 * t, .32 * t), "grime": .7}).box((L + rng.normal(0, .03), (w - .012) if q == 0 else n * w, .14), (L / 2, y + ((i - (n - 1) / 2) * w if q == 0 else 0), .072 + rng.normal(0, .004)), b=.012 if q == 0 else 0, grain="x")
+    return m
+
+
+def tie_stack(q):
+    """Spare ties and planks beside the track."""
+    m = Mesh(); rng = rngof(9, 421)
+    for k in range(4):
+        for i in range(10 if q == 0 else 1):
+            t = rng.uniform(.75, 1.15); m.style(**{**OLDWOOD, "tint": (.36 * t, .31 * t, .26 * t), "grime": .6}); a = (2.5, .21, .17) if q == 0 else (2.5, 2.42, .17); y = (i - 4.5) * .245 + rng.normal(0, .015) if q == 0 else 0.; z = .09 + k * .185
+            m.box(a if k % 2 == 0 else (a[1], a[0], a[2]), ((rng.normal(0, .04), y, z) if k % 2 == 0 else (y, rng.normal(0, .04), z)), b=.008 if q == 0 else 0, grain="x" if k % 2 == 0 else "y")
+    return m
+
+
+def body_chute(q):
+    """The incline on which bodies came from the second floor down to John R Street (S001 p.139, p.151 caption; place about X 823-842, Y 367-410, S106 p.672).
+    Origin at its south-west foot, x east, y north. Trestle, platform, rails and boards: estimate. The street track runs under it, x 6 to 11 ft."""
+    m = Mesh(); rng = rngof(11, 423); b = .008 if q == 0 else 0; W = {**OLDWOOD, "tint": (.42, .37, .31), "grime": .6}; f = FT
+    def beam(p0, p1, w, h, tone=1.):
+        p0, p1 = np.array(p0, float) * f, np.array(p1, float) * f; d = p1 - p0; n = np.linalg.norm(d); yaw = math.degrees(math.atan2(d[1], d[0])); pit = -math.degrees(math.asin(d[2] / n)); t = tone * rng.uniform(.88, 1.1)
+        m.style(**{**W, "tint": tuple(np.array(W["tint"]) * t)}).box((n, w, h), (p0 + p1) / 2, R(("y", pit), ("z", yaw)), b=b, grain="x")
+    top, low = 13.4, 7.6; zz = lambda y: top if y >= 22 else low + (top - low) * y / 22
+    for y in (0, 11, 22, 32.5, 43):  # bents: two posts, a cap, a brace on either side
+        for x in (1.2, 17.8): beam((x, y, 0), (x, y, zz(y) - .9), .19, .19); beam((x, y, zz(y) - 3.6), (x + (3 if x < 9 else -3), y, zz(y) - .9), .10, .14)
+        beam((.3, y, zz(y) - .75), (18.7, y, zz(y) - .75), .20, .24)
+    for x in (1.2, 17.8):  # long braces and stringers
+        for a, c in ((0, 11), (11, 22), (22, 32.5), (32.5, 43)): beam((x, a, 1.2), (x, c, zz(c) - 1.4), .05, .13)
+    for x in (1.2, 6.8, 12.2, 17.8): beam((x, 22, top - .35), (x, 43.4, top - .35), .10, .20); beam((x, -.6, low - .5), (x, 22, top - .35), .10, .20)
+    n = 38 if q == 0 else 3
+    for i in range(n): y = 22 + (i + .5) * 21.4 / n; beam((.2, y, top), (18.8, y, top), 21.4 / n * f - (.008 if q == 0 else 0), .04)
+    n = 40 if q == 0 else 2; pit = math.degrees(math.atan2(top - low, 22))
+    for i in range(n):  # sliding way, 9 ft wide, boards along the fall, worn pale
+        if q == 0: x = 5 + (i % 10 + .5) * .9; k = i // 10; beam((x, k * 5.5, zz(k * 5.5) - .02), (x, k * 5.5 + 5.46, zz(k * 5.5 + 5.46) - .02), .9 * f - .006, .035, 1.35)
+        else: beam((9.5, i * 11, zz(i * 11)), (9.5, i * 11 + 11, zz(i * 11 + 11)), 9 * f, .035, 1.35)
+    for x in (4.8, 14.2): beam((x, -.4, low + .35), (x, 22, top + .35), .09, .22)
+    for x in (.4, 18.6):  # hand rails
+        for z in (1.8, 3.6): beam((x, 22, top + z), (x, 43, top + z), .04, .10)
+        for y in (22, 27.5, 32.5, 38, 43): beam((x, y, top - .3), (x, y, top + 3.7), .08, .08)
+    for z in (1.8, 3.6): beam((.4, 43, top + z), (18.6, 43, top + z), .04, .10)
+    n = 6 if q == 0 else 1
+    for i in range(n): x = -3.6 + (i + .5) * 4 / n; beam((x, 27, top), (x, 37, top), 4 / n * f - .006, .04)  # gangway to the opening in the second floor
+    m.style(**IRON)
+    if q == 0:
+        for x in (6.2, 9.5, 12.8): m.box((.05, 22.7 * f, .012), (x * f, 11 * f, (low + top) / 2 * f + .022), rot("x", pit), b=0)
     return m
 
 
@@ -172,6 +243,7 @@ def build(part):
     E = dict(shadow=False, nobake=True)
     for k in (0, 1): part(f"boxcar{k}", "ext", [boxcar(k, i) for i in range(3)], [38, 90, 400], **E)
     part("pole", "ext", [pole(0), pole(1)], [28, 400], **E); part("hydrant", "ext", [hydrant(0), hydrant(1)], [14, 120], **E)
-    part("street_track", "ext", [street_track(0), street_track(1)], [22, 160], **E); part("yard_track", "ext", [yard_track(0), yard_track(1)], [45, 260], **E)
+    part("street_track", "ext", [street_track(0), street_track(1)], [22, 160], **E); part("yard_track", "ext", [yard_track(0), yard_track(1)], [55, 260], **E)
+    part("bumper", "ext", [bumper(0), bumper(1)], [30, 200], **E); part("crossing", "ext", [crossing(0), crossing(1)], [40, 220], **E); part("body_chute", "ext", [body_chute(0), body_chute(1)], [45, 400], **E); part("tie_stack", "ext", [tie_stack(0), tie_stack(1)], [35, 200], **E)
     for k in (0, 1): part(f"freight{k}", "ext", [freight(k, 0), freight(k, 1), freight(k, 2)], [14, 30, 160], **E)
     part("dock_bay", "ext", [dock_bay(0), dock_bay(1)], [70, 400], **E)
