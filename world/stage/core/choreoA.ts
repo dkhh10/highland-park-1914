@@ -17,6 +17,8 @@ import { prepare, wayOut, type Way } from "./way";
 
 type Gang = FloorView["gangs"][number];
 type Round = FloorView["rounds"][number];
+/** Men after a truck, one behind the other (m). */
+const FILE = 0.75;
 export const TRUCK = { half: 0.95, halfW: 0.375 } as const;
 
 interface Run {
@@ -153,7 +155,7 @@ export class ChoreoA {
     let best = -1, cost = Infinity;
     for (let i = 0; i + n <= WAIT_SPOTS.length; i++) {
       const a = WAIT_SPOTS[i], b = WAIT_SPOTS[i + n - 1];
-      if (a.line !== b.line || Math.abs(a.z - b.z) > n * 0.62 + 1.4) continue;
+      if (a.line !== b.line || Math.abs(a.z - b.z) > n * (a.line === 1 ? 0.87 : 0.62) + 1.4) continue;
       let free = true;
       for (let k = 0; k < n; k++) if (this.spotTaken[i + k]) { free = false; break; }
       if (!free) continue;
@@ -483,7 +485,7 @@ export class ChoreoA {
   private sees(q: Run, r: Run): boolean {
     const dx = r.x - q.x, dz = r.z - q.z, fx = Math.sin(q.heading), fz = Math.cos(q.heading);
     const f = dx * fx + dz * fz;
-    return f > 0.15 && f < 2.75 && Math.abs(dx * fz - dz * fx) < 0.7;
+    return f > 0.15 && f < 2.75 + (Math.cos(q.heading - r.heading) > 0.5 ? FILE * (r.men.length - 1) : 0) && Math.abs(dx * fz - dz * fx) < 0.7;
   }
 
   private carrierGoal(r: Run, i: number, t: number): Goal {
@@ -515,10 +517,9 @@ export class ChoreoA {
         return { ...base, key: `put:${r.key}:${r.leg}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", reach: "floor", target: [tx, 0.2, tz], carrying: r.component, max: 2, via: [] };
       }
     }
-    // one man at the bar behind the truck, which is 0.58 m wide (cars, plant.py): two do not fit side by side. The others walk at its sides
-    const push = i === 0, free = r.x > wx(A.rows[0].back) - 0.4 ? -Math.sign(Math.cos(r.heading)) : 0, // along the window wall nobody fits between truck and piers: both on the other side
-      behind = TRUCK.half + 0.7, trail = push && r.s > behind + 0.05 && r.track ? r.track.point(r.s - behind) : null, // he goes where the truck has gone, not where its tail swings
-      [x, z] = trail ?? (push ? at(-behind, 0) : i === 1 ? at(-0.45, 0.66 * (free || 1)) : at(free && i > 2 ? 1.1 : 0.35, 0.66 * (free || (i % 2 ? 1 : -1))));
+    // one man at the bar behind the truck, which is 0.58 m wide (cars, plant.py): two do not fit side by side. The others come after him in single file: beside
+    // the truck they would walk through piers, shafts and the men who wait along the columns. They go where the truck has gone, not where its tail swings
+    const push = i === 0, behind = TRUCK.half + 0.7 + FILE * i, trail = r.s > behind + 0.05 && r.track ? r.track.point(r.s - behind) : null, [x, z] = trail ?? at(-behind, 0);
     return { ...base, key: `push:${r.key}:${standing ? r.leg : "go"}`, x, z, heading: trail ? faceTo(x, z, r.x, r.z) : r.heading, action: standing ? "wait" : push ? "push_truck" : "walk", going: push ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2, pace: r.v };
   }
 
@@ -645,8 +646,7 @@ export class ChoreoA {
       if (!g) continue;
       if (this.jump) a.place(g);
       else if (g.fixed) { // his place is the part's; the last centimetres to it go into the reach
-        const x = a.x, z = a.z, w = g.handling?.phase === "reach" ? Math.min(1, dt * 7) : 1, h = a.heading; a.place(g);
-        a.x = x + (g.x - x) * w; a.z = z + (g.z - z) * w; a.heading = h + wrap(g.heading - h) * (g.handling?.phase === "move" ? 1 : Math.min(1, dt * 7)); a.inside = true; /* he may stand between the wheels: afterwards he walks out, he is not thrown out */ a.moving = dt > 0 && Math.hypot(a.x - x, a.z - z) / dt > 0.22;
+        const x = a.x, z = a.z; a.fix(g, dt); a.inside = true; /* he may stand between the wheels: afterwards he walks out, he is not thrown out */ a.moving = dt > 0 && Math.hypot(a.x - x, a.z - z) / dt > 0.22;
       }
       else a.step(g, t, dt, (p, q) => wayBack(p, q, num(a.id) * 2 - 1));
     }
@@ -763,7 +763,7 @@ const REACH = 600, GRIP = 500;
 /** +1 when the stand lies to the left of the truck, -1 to the right. */
 const sideOf = (r: Run, standX: number): 1 | -1 => (Math.cos(r.heading) * (standX - r.x) >= 0 ? 1 : -1); // left of forward is (cos h, -sin h)
 export function dockAt(k: number): P2 {
-  const cols = A.dockCols, X = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols);
+  const cols = A.dockCols, X0 = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols), post = COLUMN_X.map((x) => x / 0.3048).find((x) => Math.abs(x - X0) < 2.6), X = post === undefined ? X0 : post + (X0 < post ? -2.6 : 2.6); // beside a column, not in it
   return [wx(X), wz(A.dockY[k >= cols ? 1 : 0])];
 }
 /** What a man cannot stand in: frame with motor, and the four wheels (cars stand crosswise, so x is their length). */
