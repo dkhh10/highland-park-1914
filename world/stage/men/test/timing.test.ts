@@ -28,8 +28,8 @@ describe("clip and phase of a man", () => {
         for (const p of f.men) {
           const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
           if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
-          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !["walk", "carry", "push"].includes(c)) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
-          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying))) bad.push(`${p.id} waits in ${c}`);
+          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !(["walk", "carry", "push"].includes(c) || (p.handling && CLIPS[c].speed > 0))) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
+          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying) || (p.handling && c.startsWith("wheel_hold")))) bad.push(`${p.id} waits in ${c}`);
         }
       });
       expect(bad.slice(0, 5)).toEqual([]);
@@ -131,6 +131,7 @@ describe("a wheel in his hands", () => {
   it("has a clip for every phase of the table, and time standing still stops him", () => {
     for (const s of STEPS.wheel) for (const at of ["fr", "rl"]) { const p = man(s.phase, 0.4, at, s.s * 1000), a = playOf(p, "1914", 1000), b = playOf(p, "1914", 9000); expect(a.clip).toMatch(/^wheel_/); expect(b).toEqual(a); }
   });
+  it("stands and waits with the wheel at his hand when he is there before the car", () => { const a = playOf(man("roll", 1, "fl"), "1914", 1000), b = playOf(man("roll", 1, "fl"), "1914", 60000); expect(a.clip).toBe("wheel_hold_l"); expect(b.clip).toBe(a.clip); expect(playOf(man("roll", 0.99, "fl"), "1914", 1000).clip).toBe("wheel_roll_l"); });
   it("the clip was made from the table: its phases have the table's lengths", () => {
     const c = CLIPS.wheel_lift_r, names = ["regrip", "lift", "seat", "release"], all = STEPS.wheel.filter((s) => names.includes(s.phase)), sum = all.reduce((q, s) => q + s.s, 0);
     for (const s of all) { const [a, b] = c.phases![s.phase]; expect((b - a) * sum).toBeCloseTo(s.s, 1); }

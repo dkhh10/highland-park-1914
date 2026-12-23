@@ -57,7 +57,7 @@ def wheel_lift(B):
     hub = g(lambda f: f["hub"]); mp = g(lambda f: f["man"]["p"]); my = g(lambda f: f["man"]["yaw"]); my = np.unwrap(my); (r0, r1), (l0, l1), (s0, s1), (e0, e1) = (ph[k] for k in ("regrip", "lift", "seat", "release")); held = l0 + .47 * (l1 - l0); z_hub = Tb["hub"][1]
     R, r = B.cm("115_08"); R, r = yaw_fix(R, r, R[0, 0] @ [0, 0, 1.]); r = r - r[0] * [1, 0, 1]
     tau = track(t, [(.30, 19.), (r1 + .10, 35.), (l0 + .20, 35.6), (held, 36.6), (l1 - .05, 46.5), (s0 + .2, 47.), (s1, 47.6), (e0 + .1, 47.8), (e1 + .1, 49.)]); R, r = warp(R, r, tau)
-    r[:, 1] -= track(t, [(0., .05), (r1, .02), (held, .02), (l1, .19), (s1, .21), (e1, .19)])                                        # stays in his knees while he holds the wheel up
+    r[:, 1] -= track(t, [(0., .05), (r1, .02), (held, .02), (l1, .245), (s1, .265), (e1, .23)])                                        # stays in his knees while he holds the wheel up
     r[:, 2] += track(t, [(0., -.02), (r1, -.13), (l0 + .1, -.13), (held, -.16), (l1, -.10), (s0 + .1, -.09), (s1, -.01), (e1, .0)])       # leans back into the load, then follows the wheel on
     r[:, 0] += track(t, [(l0, 0.), (held, .012), (l1, -.006), (s1, 0.)])
     R = spine_pitch_t(R, track(t, [(.2, 0.), (r1 + .05, -25.), (held, -25.), (l1, -4.), (e1, 0.)]))
@@ -89,8 +89,9 @@ def wheel_lift(B):
     return R[s], r[s], dict(part=hub_[s], phases={k: [round(a / Tb["seconds"], 4), round(b / Tb["seconds"], 4)] for k, (a, b) in ph.items()}, hits=[dict(phase=round((s1 - .06) / Tb["seconds"], 3), hand="R", kind="set", gain=0.)])
 
 
-NUT = np.array([0., .70, .40]); TYRE_AT = lambda deg: np.array([R_TREAD * np.cos(np.radians(deg)), .70 + R_TREAD * np.sin(np.radians(deg)), .50])
-def stoop(B, trial="62_01", lo=110, hi=300, n=(110, 150), knees=.17, back=4, z=-.10):
+HUB_Y = .657   # lowest hub in the hall; higher ones only bend the arms more
+NUT = np.array([0., HUB_Y, .40]); TYRE_AT = lambda deg: np.array([R_TREAD * np.cos(np.radians(deg)), HUB_Y + R_TREAD * np.sin(np.radians(deg)), .50])
+def stoop(B, trial="62_01", lo=110, hi=300, n=(110, 150), knees=.205, back=4, z=-.10):
     R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, {"L": (.21, .10, 20), "R": (-.21, -.10, -24)}); r = r + [0, -knees, z]; return B.legs(R, r)
 def on_tyre(deg, wob=0.):
     a = np.radians(deg); o = np.array([-np.cos(a), -np.sin(a), 0]); return TYRE_AT(deg) + o * .0135 + [0, wob, 0], o
@@ -99,11 +100,11 @@ def wheel_nut(B):
     R, r = stoop(B); T = len(R); ph = np.arange(T) / T; J = B.J; g, o = on_tyre(52)
     tw = np.where(ph < .30, .35 * np.sin(2 * np.pi * ph / .30 * 1), np.sin(2 * np.pi * (ph - .30) / .70 * 5)); tw = smooth_loop(tw, .8); inn = .018 * (.5 + .5 * np.cos(2 * np.pi * ph))   # feels for the thread, then spins it on
     def hands(t): a = .75 * tw[t]; ou = rot((0, 0, 1), a) @ np.array([.35, .90, .15]); return [("R", NUT + [0, 0, -.060 - inn[t]] - ou * .012, across(J, "R", (0, -.12, 1.), ou), ou, (-1., -.7, -.45), "part"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
-    B.fixed = True; R, r = B.reach(R, r, hands); B.fixed = False; R = B.look(R, r, NUT, .6); return R, r, dict(nut=NUT, part=np.broadcast_to([0, .70, .50], (T, 3)), hits=[dict(phase=.30, hand="R", kind="set", gain=-9.)])
+    B.fixed = True; R, r = B.reach(R, r, hands); B.fixed = False; R = B.look(R, r, NUT, .6); return R, r, dict(nut=NUT, part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=.30, hand="R", kind="set", gain=-9.)])
 def wheel_wrench(B):
     R, r = stoop(B); T = len(R); J = B.J; g, o = on_tyre(52); ph = np.arange(T) / T; amps = [1, .95, 1.05, .9, 1.]; st, at = strokes(ph, amps); ang = smooth_loop(np.radians(30 - 62 * st), 1.0); x = np.stack([-np.cos(ang), np.sin(ang), np.full(T, -.22)], 1); x /= np.linalg.norm(x, axis=1)[:, None]; nut = NUT + [0, 0, -.02]
     def hands(t): v = x[t]; return [("R", nut + v * .175, -v, (0, -.55, 1.), (-1, -.7, -.45), "wrench"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
-    B.turned = None; R, r = B.reach(R, r, hands); R = B.look(R, r, nut, .55); return R, r, dict(nut=nut, shaft=x, tool="wrench", part=np.broadcast_to([0, .70, .50], (T, 3)), hits=[dict(phase=round((i + .04) / 5, 3), hand="R", kind="wrench", gain=round(-1. * (i % 2), 1)) for i in range(5)] + [dict(phase=round(2.40 / 5, 3), hand="R", kind="tighten", gain=0.)])
+    B.turned = None; R, r = B.reach(R, r, hands); R = B.look(R, r, nut, .55); return R, r, dict(nut=nut, shaft=x, tool="wrench", part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=round((i + .04) / 5, 3), hand="R", kind="wrench", gain=round(-1. * (i % 2), 1)) for i in range(5)] + [dict(phase=round(2.40 / 5, 3), hand="R", kind="tighten", gain=0.)])
 
 
 def mirrored(R, r, d):
@@ -126,6 +127,16 @@ def wheel_roll(B, name, slow=1.18, stoop=17):
     push = .045 * np.sin(2 * np.pi * ph) + .012 * np.sin(4 * np.pi * ph)
     def hand(t): a = push[t] / R_TREAD; g = ROLL_AT + R_TREAD * np.array([0, np.cos(a), np.sin(a)]); pm = (0, -np.cos(a), -np.sin(a) - .10); return [("R", g, across(J, "R", (.15, 0, 1.), pm), pm, (-.8, .1, -1.), TOP_GRIP)]
     B.fixed = True; R, r = B.reach(R, r, hand); B.fixed = False; R = B.look(R, r, np.array([-.25, .3, 2.2]), .5); return R, r, dict(speed=v, part=np.broadcast_to(ROLL_AT, (n, 3)))
+
+
+def wheel_hold(B):
+    """Waits for the car with the wheel at his hand: the weight on both feet, the palm on the tread, he looks at what comes and shifts a little."""
+    J = B.J; R, r = B.cut("40_10", 0, 128, (90, 118), 12, 0); R = spine_pitch(R, 9, (.4, .6, .8, 1, 1, .6, .3, .1)); R, r = B.plant(R, r, {"L": (.13, .06, 8), "R": (-.10, -.12, -10)}); T = len(R); ph = np.arange(T) / T
+    for i, q in enumerate((.1, .4, .7, 1, 1, .5, .2, 0)): R[:, i] = rot((0, 0, 1), np.radians(-7) * q) @ R[:, i]
+    r = r - [0, .035, .02]; R, r = B.legs(R, r); R = B.hang(R, r, "L")
+    def hand(t): a = .006 * np.sin(2 * np.pi * ph[t]) / R_TREAD; pm = (0, -np.cos(a), -np.sin(a) - .10); return [("R", ROLL_AT + R_TREAD * np.array([0, np.cos(a), np.sin(a)]), across(J, "R", (.15, 0, 1.), pm), pm, (-.8, .1, -1.), TOP_GRIP)]
+    B.fixed = True; R, r = B.reach(R, r, hand); B.fixed = False
+    return B.look(R, r, lambda i: np.array([-.35 + .5 * np.sin(2 * np.pi * ph[i]), .95, 3.]), .6), r, dict(part=np.broadcast_to(ROLL_AT, (T, 3)))
 
 
 def spine_pitch_t(R, deg):
@@ -162,7 +173,8 @@ def look(path, B, d, yaws=(-.9, 1.9), n=10, side=False):
 def clips(B, name):
     """name -> (R, root, dict): the wheel of 1914, op 33."""
     out = {}; out["wheel_roll_r"] = wheel_roll(B, name); print("  roll miss %.3f" % B.miss); B.miss = 0; out["wheel_lift_r"] = wheel_lift(B); print("  lift miss %.3f" % B.miss); B.miss = 0
-    for k in ("roll", "lift"): out["wheel_%s_l" % k] = mirrored(*out["wheel_%s_r" % k])
+    out["wheel_hold_r"] = wheel_hold(B); print("  hold miss %.3f" % B.miss); B.miss = 0
+    for k in ("roll", "lift", "hold"): out["wheel_%s_l" % k] = mirrored(*out["wheel_%s_r" % k])
     out["wheel_nut"] = wheel_nut(B); print("  nut miss %.3f" % B.miss); B.miss = 0; out["wheel_wrench"] = wheel_wrench(B); print("  wrench miss %.3f" % B.miss, B.wrist); B.miss = 0; return out
 
 
