@@ -87,10 +87,30 @@ unless an id is given: no source found describes the grips.
 |---|---|
 | The wheel is rolled to the car with one hand on top of the tyre, not carried | estimate: a wheel of about 25 lb (chassis.B.op33.work, itself an estimate) is easier to roll than to carry |
 | He turns behind it, squats, takes two of its wooden spokes from below, one in each hand 20 cm out from the hub, waits a moment under the load, lifts with his legs | estimate; trunk and legs after CMU trial 115_08. Tried on the body first: at the tread below the middle the shortest man's face is over the tyre, above the middle nothing would stop the wheel from slipping down |
-| What keeps a part from falling | all estimates. Wheel: its spokes lie in the bent fingers. Radiator and tank: one palm up under the lower edge, the other over the top. Dash: one palm up under the lower edge, the other on the upright edge before him, pulling against the tipping. 1913 motor, axles and frame: fingers bent up under the lower edge, two or three men. 1914 motor: hangs on the hoist, the hands only lead it |
+| What keeps a part from falling | all estimates. Wheel: its spokes lie in the bent fingers. Radiator and tank: one palm up under the lower edge, the other over the top. Dash: one palm up under the lower edge, the other over the top edge (see below), pulling against the tipping. 1913 motor, axles and frame: fingers bent up under the lower edge, two or three men. 1914 motor: hangs on the hoist, the hands only lead it |
 | Squatting he looks over the tyre at the axle, sliding it on he looks at the hub | estimate |
 | Left hand steadies the wheel on the hub; the right one brings the nut from the pocket and spins it on, then draws an open-end wrench 0.42 m long from the hip pocket for running down and tightening | estimate; no source found names the tool for this nut. Nut 36 mm over the corners, 16 mm thick: estimate, the same as in `cars/steering.ts`. A brace is as likely, but with the nut 0.40 m ahead of his body its crank would run through his belly |
 | Bearing feet stand still on the floor, also in curves and when he sets off (`feet.ts`) | nature; limits 0.42 m and 46 degrees before the foot slips are estimates |
 | How fast a man turns: at most 240 degrees a second as drawn (`stance.ts`); choreography 183 walking, 149 standing, 126 with a load | 30 healthy adults of about 24 years, turning on the spot: peak 190.6 +- 27.4, mean 123.6 +- 21.4 degrees a second; half turns while walking: peak 178.8 +- 25.3, 1.98 +- 0.30 s. Sensors 2022, 22, 9322, table 2, https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9737758/ . 240 = mean and two deviations; the three others are estimates below it |
 | A turn moves the feet: a quarter turn on the spot counts as 0.7 m of way in the walking clip | estimate |
+| Dash: the upper hand lies over its top edge; while he takes it off the stand it is at the upright edge and changes over on the way up | estimate; so the board cannot tip out of his hands, and the wrist bends less |
+| Tank ahead of him 0.57 m while he waits and walks with it, both feet down, trunk upright | estimate |
+| The nut goes on by a third of a turn at a time, five times, the fingers open and go back between; the wrench swings 54 degrees and is set anew | estimate: a wrist does not turn on and on |
+| Driver of 1914: trunk leaning back a little, left knee inside the irons of the front guard, seat drawn 3 cm above the tank's top, elbows down and out of the wheel | estimate, after the measured shapes of the car (the cars' parts) |
+| Men at work below the hip see their hands: eyes at least about 0.36 m from the work and above it, trunk 35 to 45 degrees from upright (about 70 when the work is at 0.43 m), knees bent, pelvis up to 0.28 m lower | estimate. Before, the captured bend put the face beside or below the hands |
+| Short steps with empty hands: up to 0.62 m/s and more than 40 degrees off his facing he steps back or aside, he does not turn round | estimate, agreed with the choreography |
+| From 1.6 m/s on he takes longer steps (clip `walk_fast`, 0.87 m a step at 1.75 m/s; about 145 steps a minute at 2.1 m/s) | stride from CMU trial 08_01; the limit is an estimate |
 
+## Aprons and overalls as dealt
+
+S379 has a long light apron on 14 % of the men on the chassis floor and overalls on about a quarter. Who lifts or carries a big part wears no
+apron here (`lifts` in `cast.ts`): cloth and part would run through each other, and nobody carries an axle against a hanging apron (estimate).
+
+| Year, men | Apron | Overalls |
+|---|---|---|
+| 1914, all 210 | 29 = 13.8 % | 50 = 23.8 % |
+| 1913, the first 210 | 6 = 2.9 % | |
+| 1913, all 600 | 62 = 10.3 % | 25.0 % |
+
+So 1913 falls short of the source, most of all near the visitor's start: nearly all men numbered up to 320 are in the groups that lift axles, frames
+and motors, and beyond them no more than one man in five can wear one without two aprons side by side. Accepted by the lead, 24 Dec.

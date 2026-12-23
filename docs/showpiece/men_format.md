@@ -277,3 +277,11 @@ Order in every frame, for men at LOD 0 to 2: `crowd.put` (clip, heading, size, r
   whichever is lower, stays where it was drawn in the last frame, and hip, knee and ankle are solved for it; in the air the offset fades with a time constant of 0.1 s.
 * **Checks.** `tools/men_wheel.ts` (palm to the tyre's surface, bend of the wrist, slide of the bearing foot, all builds and corners), `test/feet.test.ts`, `test/timing.test.ts`.
   Film: `tools/men_shot.ts --q "wheel=w7&at=fr" --clip wheel,wheelfront --secs 16`.
+
+## Cloth that cannot tear, and a smaller file (24 Dec)
+
+- Outfit files keep the first state of everything that is changed later: `idx0`, `pos0`, `w0`, `clips0`, `wi0`, `ww0`, `bp0`, `bn0`. Every step can run again from there.
+- Clips an outfit was never simulated in, and `frame_low`, `bend_low`, `line_low` since their pose changed, get no folds: the cloth hangs as on a standing man and goes with the bones.
+- `under()` in `crew.py`: cloth beneath other cloth takes over the bones and the movement of what lies above it and stays at least 16 mm beneath; what nobody can see is left out. Braces take bones and movement of the shirt and lie 5 to 8 mm on it.
+- Neck and chest belong to the head's file; outside the open throat they lie up to 16 mm deeper, else they come through shirt and collar on a bent man (`crewheads.py`).
+- `crowd.bin.gz` lies beside `crowd.bin`. `Crowd.packed` takes the packed one and unpacks it in the browser (`DecompressionStream`), by its first bytes, not by its name; without that, or if it is missing, it takes the raw file.
