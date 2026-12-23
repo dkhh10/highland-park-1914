@@ -92,14 +92,15 @@ export class Batch {
     if (before && !cut) { old = scratch2; const b = before.elements; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) old[r * 4 + c] = b[c * 4 + r]; }
     // the level whose modelling error (geo.py EPS) stays under about a pixel at the nearest point of the part.
     const q = Math.max(0.25, d - S.radius * 0.8) / (v.focal * v.bias);
-    const E = this.part.name === "motor" && typeof key === "string" && /^op\/|\/hang/.test(key) ? DROP : this.err; let lod = q < E[0] ? 0 : q < E[1] ? 1 : q < E[2] ? 2 : 3;
+    const E = this.part.name === "motor" && typeof key === "string" && /^op\/|\/hang/.test(key) ? DROP : this.err, last = this.main.length - 1; let lod = 0;
+    while (lod < last && q >= E[lod]) lod++;
     if (seen) {
-      while (lod < 3 && this.main[lod].n >= this.main[lod].cap) lod++;
-      const s = this.main[Math.min(lod, this.main.length - 1)];
+      while (lod < last && this.main[lod].n >= this.main[lod].cap) lod++;
+      const s = this.main[lod];
       if (s.n < s.cap) write(s, cur, old, seed, dirt);
     }
     if (casts) {
-      const s = this.shad[Math.min(this.shad.length - 1, near < 1.2 ? 0 : near < 6 ? 1 : 2)];
+      const s = this.shad[Math.min(this.shad.length - 1, near < 1.2 ? 0 : near < 6 ? 1 : near < 25 ? 2 : 3)];
       if (s.n < s.cap) write(s, cur, cur, seed, dirt);
     }
     P.m.set(cur); P.f = frame;
@@ -116,11 +117,10 @@ export class Batch {
   }
   forget(): void { this.prev.clear(); }
 }
-/** Modelling error of levels 1 to 3 (m), geo.py EPS. */
-// Metres per pixel up to which a level is good enough, for bias 2: a screen pixel for level 0, and less than one
-// drawn pixel (render scale 0.55) for the others. Straps of the tank and the round
+// Up to which half pixel (m) a level is good enough, for bias 2: the next one comes in where its own error (geo.py EPS:
+// 1.1, 4.3, 15 mm; level 4, pack.mts: 18 mm) is about one screen pixel. The picture is drawn at 0.55 of that. Straps of the tank and the round
 // rollers of the chain are lost in the next level, so these keep theirs twice as long; the motor on the hoist, which people watch, three times
-const ERR = [0.00057, 0.003, 0.0107], FINE = [0.00115, 0.0043, 0.0152], KEEP = /^(tank|chain|rail|slide|drive|idler)/, DROP = [0.0018, 0.0043, 0.0152];
+const ERR = [0.00057, 0.0021, 0.0072, 0.0105], FINE = [0.00115, 0.0043, 0.0152, 0.018], KEEP = /^(tank|chain|rail|slide|drive|idler)/, DROP = [0.0018, 0.0043, 0.0152, 0.018];
 const scratch = new Float32Array(12), scratch2 = new Float32Array(12);
 function write(s: Slot, cur: Float32Array, old: Float32Array, seed: number, dirt: number): void {
   s.room();
