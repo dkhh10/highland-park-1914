@@ -4,7 +4,9 @@ import { writeFileSync } from "node:fs";
 import type { HandlingPhase } from "../world/stage/contract";
 import { facing, footing, holding, hubOf, STEPS, WHEEL, type Job, type Palm, type Spot, type V3 } from "../world/stage/handling";
 
-const at = "fr", car = { x: 0, y: 0.3295, z: 0, heading: Math.PI }, hub = hubOf(car, at), job: Job = { at, heading: car.heading, hub: { x: hub[0], z: hub[2] }, nut: { x: hub[0], z: hub[2] }, row: { x: hub[0] + (hub[0] > 0 ? 1.2 : -1.2), z: hub[2] - 2 } };
+// made for the lowest hub in the hall (rear, lines 1 and 3): for a higher one the arms only bend more, a longer reach they do not have
+const at = "fr", LOWEST = 0.657, car = { x: 0, y: 0, z: 0, heading: Math.PI }; for (let i = 0; i < 30; i++) car.y += LOWEST - hubOf(car, at)[1];
+const hub = hubOf(car, at), job: Job = { at, heading: car.heading, hub: { x: hub[0], z: hub[2] }, nut: { x: hub[0], z: hub[2] }, row: { x: hub[0] + (hub[0] > 0 ? 1.2 : -1.2), z: hub[2] - 2 } };
 const home = footing(job, "lift", 0.5), s0 = Math.sin(home.heading), c0 = Math.cos(home.heading);
 const turn = (v: readonly number[]): V3 => [v[0] * c0 - v[2] * s0, v[1], v[0] * s0 + v[2] * c0], seen = (p: readonly number[]): V3 => turn([p[0] - home.x, p[1], p[2] - home.z]);
 const wrap = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)), palm = (p: Palm | null) => p && { p: seen(p.p), out: turn(p.out), fingers: turn(p.fingers), w: p.w };
