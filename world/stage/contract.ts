@@ -63,8 +63,10 @@ export interface CarPose {
   heading: number;
   /** Last build stage reached (scenario milestone id); null = first parts only. */
   stage: string | null;
-  /** Metres rolled since the previous frame (wheel and chain phase); 0 when standing. */
+  /** Metres rolled since the previous frame (wheel and chain phase); 0 when standing, below 0 when it is shifted back. */
   rolled: number;
+  /** Angle of the front wheels (rad, to the left above 0); absent: straight ahead. Only cars on their own wheels. The rear axle follows the way, so nothing skids. */
+  steer?: number;
   /**
    * Component ids on the car beyond `stage` (1913 op04: motor, dash, tank, ...). The kit leaves the
    * piles when a man lifts it (ManPose.carrying) and its id appears here once it sits on the car; in

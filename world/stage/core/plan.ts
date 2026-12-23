@@ -26,6 +26,8 @@ export const CAR = { front: 1.78, rear: 1.66, axle: 1.27, wheelR: 0.381, hub: 0.
 
 /** Interior column half-size used for clearances (m); capital flare is above head height. Estimate. */
 export const COLUMN_HALF = 0.31;
+/** Coats, buckets and small boxes stand against the north and south faces of the columns, so deep (m, hall): men go round them. */
+export const COLUMN_THINGS = 0.3;
 export const COLUMN_X = JOHN_R.rowsX.map(wx); // [middle row, west row]
 /** Column lines over the whole hall (20-ft grid, phase of the built rows). */
 export const COLUMN_Y_FT: number[] = JOHN_R.facadeY.filter((y) => y > 95 && y < 750);
@@ -59,7 +61,7 @@ export interface RowPlan {
 export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
-    { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.9, out: 814.6 },
+    { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.1, out: 813.8 },
     { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 764.7, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
