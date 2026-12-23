@@ -1,8 +1,10 @@
 // npx tsx world/stage/cars/test/contact.cli.ts [from s] [until s]: who carries what in the guided walk, as a table.
-import { contact, type Event } from "./contact";
+import { AXLE, contact, type Event } from "./contact";
 
 const [from, until] = process.argv.slice(2).map(Number), t0 = Date.now(); let said = 0;
 const r = await contact({ from: from || 0, until: until || undefined, each: (t) => { if (t - said > 10) { said = t; console.error(`${t.toFixed(0)} s of the walk after ${((Date.now() - t0) / 1000).toFixed(0)} s`); } } });
+const unseen = (e: Event): boolean => AXLE.test(e.part) && !e.view, left = [...r.bad, ...r.popped].filter(unseen).length; r.bad = r.bad.filter((e) => !unseen(e)); r.popped = r.popped.filter((e) => !unseen(e));
+console.log(`axles of 1913 out of view, not in the lists below: ${left} rows`);
 const cm = (m: number): string => (m > 9 ? "none near" : (m * 100).toFixed(1) + " cm");
 const row = (e: Event): string => `${e.from.toFixed(1).padStart(6)}-${e.to.toFixed(1).padEnd(6)} ${e.year} ${e.part.padEnd(13)} ${e.key.padEnd(34)} ${e.speed.toFixed(2)} m/s ${e.way.toFixed(2)} m  palm: nearest ${cm(e.near)}, median ${cm(e.mid)}  ${e.nearest.toFixed(1)} m away${e.view ? ", in view" : ""}  at ${e.at}`;
 console.log(`${r.seen.toFixed(1)} s of ${r.end.toFixed(1)} s looked at (the rest: cuts and time lapse)`);

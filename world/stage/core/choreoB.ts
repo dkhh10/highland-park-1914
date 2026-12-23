@@ -2,6 +2,7 @@
 // the line, each man's station, operation and time. Which side he stands on, how he follows the car
 // inside his zone, how frames get to the line and how a finished car leaves through door D are estimates.
 
+import { BOARD_STEPS, boardSpot } from "../board";
 import type { CarPose, ChainState, Handling, PilePose } from "../contract";
 import type { Layout, SimEvent, UnitView, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
@@ -51,11 +52,17 @@ const STACK = 0.152; // 6 in per frame lying flat: chassisLayout STACK_PITCH_FT 
 const FRAME_ABOVE_TYRE = 0.52;
 
 /** Farthest place his hands get to with a small step and a small lean (m on the floor plane, from the men's clips). */
-const ARM = 0.78;
+const ARM = 0.78, CLOSER = 0.22;
 /** The driver's place in the car, chassis-local: forward, left, up (m): where he touches the seat, the origin of his clip. Agreed with cars and men. */
 const SEAT: [number, number] = [-0.3, 0.2], SEAT_UP = 0.92;
 /** How far from the car's axis he stands before he climbs in: close to the frame, between the wheels (m), and his speed on the way up (m/s; estimates). */
 const BESIDE = 0.74, CLIMB = 0.6;
+/** Seconds he takes to get on (board.ts); he stands at the car's left, on line 2 at its right. */
+const BOARDING = Object.values(BOARD_STEPS).reduce((a, b) => a + b, 0), sideOf = (o: { line: number }): "l" | "r" => (o.line === 2 ? "r" : "l");
+function boardStep(clock: number): { phase: keyof typeof BOARD_STEPS; u: number; secs: number } {
+  let t = Math.max(0, clock); for (const phase of Object.keys(BOARD_STEPS) as (keyof typeof BOARD_STEPS)[]) { const secs = BOARD_STEPS[phase]; if (t <= secs || phase === "release") return { phase, u: Math.min(1, t / secs), secs }; t -= secs; }
+  throw new Error("no phase");
+}
 
 export class ChoreoB {
   readonly agents = new Map<string, Agent>();
@@ -64,6 +71,8 @@ export class ChoreoB {
   piles: PilePose[] = [];
   chains: ChainState[] = [];
   boxes: Box[] = [];
+  /** Men of the lines who have stepped up to the frame. */
+  private readonly close = new Set<string>();
   out: Out[] = [];
   private seats = new Map<string, Seat>();
   /** Seats by line and side (line * 2, + 1 on the right), in station order; cars on each line now. */
@@ -73,7 +82,7 @@ export class ChoreoB {
   private view: ViewState | null = null;
   private seen = new Map<number, UnitView>();
   private jump = true;
-  private drive = new Map<string, { out: Out; phase: "go" | "sit" | "back" }>(); // driver man -> car
+  private drive = new Map<string, { out: Out; phase: "go" | "board" | "sit" | "off" | "back"; /** Seconds since he began to get on or off. */ clock: number }>(); // driver man -> car
   private fetch = -1;
   private shown = new Map<number, { op: string; progress: number }>();
   private wantDriver: (1 | 2 | 3)[] = [];
@@ -310,18 +319,17 @@ export class ChoreoB {
       const m = [...this.seats.values()].find((s) => s.line === line && opNumber(this.layout.stations.find((q) => q.id === s.st)?.ops[0]) === 45);
       if (o && m && !this.drive.has(m.m)) {
         o.driver = m.m;
-        this.drive.set(m.m, { out: o, phase: "go" });
+        this.drive.set(m.m, { out: o, phase: "go", clock: 0 });
       }
     }
     for (const [m, d] of this.drive) {
       const a = this.agents.get(m)!;
       if (!this.out.includes(d.out)) d.phase = "back";
-      if (d.phase === "go" && Math.hypot(a.x - d.out.x, a.z - d.out.z) < 1.25 && !a.moving) {
-        d.phase = "sit"; // he climbs in; the car goes when he sits
-      } else if (d.phase === "sit" && d.out.phase === "ready") {
-        const [x, z] = local(d.out.x, d.out.z, d.out.heading, ...SEAT);
-        if (Math.hypot(a.x - x, a.z - z) < 0.1 && Math.abs(a.y - d.out.y - SEAT_UP) < 0.1) { this.toKerb(d.out); d.out.phase = "drive"; }
-      } else if (d.phase === "sit" && d.out.phase === "parked") d.phase = "back"; // the car stands
+      const foot = boardSpot(sideOf(d.out), d.out, "reach", 0);
+      if (d.phase === "go" && Math.hypot(a.x - foot.x, a.z - foot.z) < 0.05 && !a.moving) { d.phase = "board"; d.clock = 0; }
+      else if (d.phase === "board" && (d.clock += dt) >= BOARDING) { d.phase = "sit"; this.toKerb(d.out); d.out.phase = "drive"; } // the car goes when he sits and has let go
+      else if (d.phase === "sit" && d.out.phase === "parked") { d.phase = "off"; d.clock = 0; } // the car stands
+      else if (d.phase === "off" && (d.clock += dt) >= BOARDING) d.phase = "back";
       else if (d.phase === "back" && !a.moving && a.goal?.key.startsWith("home")) this.drive.delete(m);
     }
   }
@@ -388,7 +396,7 @@ export class ChoreoB {
       row.forEach((r, i) => {
         const z = B.southZ - pos[i], w = r.w, st = w?.state ?? "starved";
         const op = w?.op ?? null, prog = op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1;
-        let target: Goal["target"] = null, heading = side === 1 ? Math.PI / 2 : -Math.PI / 2;
+        let target: Goal["target"] = null, heading = side === 1 ? Math.PI / 2 : -Math.PI / 2, near = 0;
         const work = st === "working" && r.on;
         if (r.h) {
           const { fixed, handling, ...spot } = r.h, ph = handling?.phase, inHand = ph === "grip" || ph === "roll" || ph === "regrip" || ph === "lift" || ph === "seat";
@@ -398,17 +406,21 @@ export class ChoreoB {
         if (r.on) {
           const a = Math.max(-1.45, Math.min(1.6, r.s.anchor.a)), reach = Math.max(-0.58, Math.min(0.58, r.on.z - a - z));
           // where a neighbour or a column keeps him from standing at his part, he works at the near end of it: an arm is no longer than that
-          target = [x + side * Math.min(B.standOff - 0.3, Math.sqrt(ARM * ARM - reach * reach)), r.on.y + r.s.anchor.h, z + reach];
-          heading = faceTo(x, z, target[0], target[2]);
+          const deep = B.standOff - r.s.anchor.l, arm = Math.sqrt(ARM * ARM - reach * reach);
+          if (work) near = Math.max(r.s.anchor.near, opNumber(r.s.st) < 33 ? Math.min(CLOSER, deep - arm) : 0); // no wheels yet: he steps up to the frame when a neighbour keeps him from his part
+          target = [x + side * Math.min(deep, near + arm), r.on.y + r.s.anchor.h, z + reach];
+          heading = faceTo(x + side * near, z, target[0], target[2]);
         } else {
           // he waits and shows it: his eyes are on the car that comes from the south, more so the nearer it is; with none near he stands easy
           const idle = (hash01(r.s.station, line, r.s.k) - 0.5) * 0.9 - 0.2, off = r.car && r.next < 9 ? faceTo(x, z, B.lineX[line - 1], r.car.z - CAR.front) - heading : 0, turn = Math.min(1.15, Math.abs(Math.atan2(Math.sin(off), Math.cos(off))));
           heading -= side * (turn > 0.25 ? turn + idle * 0.3 : idle);
         }
         out.set(r.s.m, {
-          key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x, z, heading, action: work ? "work" : st === "resting" ? "rest" : "wait",
+          key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x: x + side * near, z, heading, action: work ? "work" : st === "resting" ? "rest" : "wait",
           reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
         });
+        const o = this.agents.get(r.s.m)!; // his place is close at the car, between its axles, until he has stepped back
+        if (near > 0.01 || (o.inside && Math.abs(o.z - z) < 0.6 && side * (o.x - x) > 0.01)) { o.inside = true; this.close.add(r.s.m); } else this.close.delete(r.s.m);
         if (r.lift) this.atHoist(r.s, out.get(r.s.m)!, r.lift, t, line);
         if (side === fetchSide(line)) { if (isFetched(FETCHED[opNumber(r.s.st)]?.part)) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, prog, t, line); else this.fetchPart(r.s, out.get(r.s.m)!, r.on, prog, t, line); }
       });
@@ -443,8 +455,11 @@ export class ChoreoB {
       const a = this.agents.get(m)!, home = out.get(m)!, o = d.out, aisle = this.aisleX(o.line);
       const base = { reach: "waist" as const, op: "stage.drive", progress: -1, target: null, carrying: null };
       if (d.phase === "go") {
-        const [x, z] = local(o.x, o.z, o.heading, SEAT[0], o.line === 2 ? -BESIDE : BESIDE);
-        out.set(m, { ...base, key: `drive:${o.id}`, x, z, heading: faceTo(x, z, o.x, o.z), action: "wait", max: 1.6, via: [[aisle, a.z - 0.8], [aisle, z + 0.6]] });
+        const { x, z, heading } = boardSpot(sideOf(o), o, "reach", 0);
+        out.set(m, { ...base, key: `drive:${o.id}`, x, z, heading, action: "wait", max: 1.6, via: [[aisle, a.z - 0.8], [aisle, z + 0.6]] });
+      } else if (d.phase === "board" || d.phase === "off") { // reach, grip, foot on the iron, leg over, down on the tank; and the same backwards at the kerb
+        const { phase, u, secs } = boardStep(d.phase === "board" ? d.clock : BOARDING - d.clock), at = sideOf(o);
+        out.set(m, { ...base, key: `${d.phase}:${o.id}`, ...boardSpot(at, o, phase, u), action: "work", fixed: true, handling: { part: "driver", at, slot: 0, crew: 1, phase, u, ms: secs * 1000, carId: o.id } });
       } else if (d.phase === "sit") {
         const [x, z] = local(o.x, o.z, o.heading, ...SEAT);
         out.set(m, { ...base, key: `sit:${o.id}`, x, z, y: o.y + SEAT_UP, heading: o.heading, action: "rest", track: true, max: 6, target: null });
@@ -569,7 +584,7 @@ export class ChoreoB {
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
-      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => roundColumn(p, q)); if (a.inside && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
+      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => roundColumn(p, q)); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit && !a.moving) a.pose.speed = 0;
