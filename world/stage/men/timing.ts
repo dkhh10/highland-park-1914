@@ -94,6 +94,8 @@ export interface Playing { clip: ClipName; phase: number }
 
 /** How a waiting man fills his time: long stillness, then he shifts his weight or looks up, never a loop in step with the man beside him (estimate). */
 const IDLE = { still: [3, 9], share: 0.09, parts: 4 } as const;
+/** In the middle of these recordings the man bends 42 degrees over; one who waits goes to and fro in the part where he stays under about 25. */
+const BENDS: ReadonlySet<ClipName> = new Set<ClipName>(["stand_watch", "stand_look", "stand_hips"]), UPRIGHT = [-0.06, 0.4] as const;
 const idles: { ends: number[]; from: number[]; to: number[]; move: number[]; total: number }[] = [];
 function idle(clip: ClipName, n: number, t: number): Playing {
   let g = idles[n]; if (!g) {
@@ -106,7 +108,8 @@ function idle(clip: ClipName, n: number, t: number): Playing {
   }
   const q = frac(t / 1000 / g.total + spread(n, 0)) * g.total; let i = 0; while (q > g.ends[i]) i++;
   const len = g.ends[i] - (i ? g.ends[i - 1] : 0), at = q - (i ? g.ends[i - 1] : 0), rest = len - g.move[i], u = Math.max(0, (at - rest) / g.move[i]), way = g.to[i] - g.from[i], c = IDLE.share * at / len;
-  return { clip, phase: frac(g.from[i] + way * (c + (1 - IDLE.share) * u * u * (3 - 2 * u))) };
+  const v = frac(g.from[i] + way * (c + (1 - IDLE.share) * u * u * (3 - 2 * u)));
+  return { clip, phase: BENDS.has(clip) ? frac(UPRIGHT[0] + (UPRIGHT[1] - UPRIGHT[0]) * (0.5 - 0.5 * Math.cos(2 * Math.PI * v))) : v };
 }
 const steady = (clip: ClipName, n: number, t: number): Playing => ({ clip, phase: frac(t / 1000 / CLIPS[clip].seconds + spread(n, 0)) });
 /** Height (m) above which a driver on his way into the car is drawn sitting. */
