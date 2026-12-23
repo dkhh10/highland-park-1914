@@ -129,8 +129,19 @@ the last 12 cm; the share of each step in the time of the operation; the mass of
 **Not shown honestly:** the man between line 1 and the east wall has no floor for a row; each of his wheels is suddenly there, standing at
 the hub, when he begins with it (10 m from the guided walk). The test names this one exception.
 
-**Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers from the
-left with the other hand against the tank and one pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`).
+**Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers and one
+pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`), and so are their holds: the steering man walks at the car's left,
+level with the steering wheel, right hand on its rim, left hand on the side edge of the dash board (before 23 December: hand on the tank, in front of
+the rear wheel, where his foot went into the tyre).
+
+**Estimate: steering** (`world/stage/steer.ts`). Front wheels turn about their king bolts, 48 apart (S131 Fig.4, Fig.32); the steering wheel turns about
+its column. S131 pp.127-128 with Fig.35: planet gears under the wheel, the post "moves in the same direction as the hand wheel but travels slower";
+Pagé gives no ratio (full text searched). 4 to 1 is an estimate, as is that a hand goes along with
+the rim for 0.6 rad before the rim slips through it. Pagé gives no turning circle either; the curves are those of the core (`way.ts`).
+
+**Estimate: axle nut and spokes.** The castle nut on the axle end is 38 mm over the corners and 16 mm thick (E; the shape is that of the nut under the
+king bolt in the same asset). It is drawn within 9 m only. When a wheel is lifted, a spoke lies level so that both hands find one; the small turn this
+needs is spread over the roll before (E).
 
 **Estimate: heavy parts of 1913** (`world/stage/crew.ts`). S001 pp.135-136: everything was brought to the standing car and put on by hand. The crews
 are those of the simulation; who holds what is in no source read here. Front axle one man in the middle, rear axle two men at its tube, frame one
@@ -169,6 +180,11 @@ moves: what carries it? It accepts only the following. Palm limit 3 cm.
 - *a whole car*: the chain or the rollers behind it (1914, on its line), a driver on it, or a palm that goes along.
 The first picture after a cut and pictures more than 0.1 s apart are not judged. A part that is suddenly more than 12 cm from any earlier one of its
 kind (more when the clock runs faster) counts as *from nothing*.
+
+**The clash test** (`world/stage/cars/test/clash.ts`) plays the same walk and lists what goes through what. Limits: body in a part, a rack or another
+man 3 cm, head and neck 1 cm; tyre sideways 0.03 m/s; a man's turn 360 degrees a second or 20 degrees in a picture; a man's leap 10 cm in a picture; a
+working hand empty for 0.8 s. The finish line (D260) is within 8 m and in view, 0.3 s or longer; the full list goes to 15 m. Bodies are capsules
+measured on the men's own skin, so clothes that hang loose are not judged.
 
 **What the tyres stand on.** Hall floor 0; the street outside door D as drawn by the hall module (`STREET` in `car.ts`, checked by
 `test/ground.test.ts`): 12 to 20 mm lower. Every wheel stands on its own ground, the body lies on the plane through the axles. A loaded
