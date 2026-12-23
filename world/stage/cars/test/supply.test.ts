@@ -1,29 +1,14 @@
 // 1914: tanks, dashes and radiators come down a slide into a man's hands and onto the car, never through a platform; the
 // piece lies near his hands from the moment he takes it.
-import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { MeshoptDecoder } from "meshoptimizer";
-import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import { describe, expect, it } from "vitest";
 import { run } from "../../core/test/helpers";
 import { B, SLIDE_FOOT, ZONES } from "../../core/plan";
-import type { Part } from "../batch";
 import { groupsOf, stand, standOn } from "../car";
 import { Carry } from "../carry";
 import { Loads, Plant } from "../plant";
+import { parts } from "./parts";
 
-const parts = new Map<string, Part>();
-await MeshoptDecoder.ready;
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
-for (const n of (await io.read(resolve(import.meta.dirname, "../../../../assets/stage/cars/car.glb"))).getRoot().listNodes()) {
-  const m = /^(\w+)[._](\d)$/.exec(n.getName()), prim = n.getMesh()?.listPrimitives()[0];
-  if (!m || !prim) continue;
-  const a = prim.getAttribute("POSITION")!, M = new THREE.Matrix4().fromArray(n.getWorldMatrix()), v = new THREE.Vector3(), e: number[] = [], out = new Float32Array(a.getCount() * 3);
-  for (let i = 0; i < a.getCount(); i++) v.fromArray(a.getElement(i, e)).applyMatrix4(M).toArray(out, i * 3);
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(out, 3)); g.computeBoundingSphere();
-  const p = parts.get(m[1]) ?? { name: m[1], lods: [], centre: new THREE.Vector3(), radius: 0 }; p.lods[Number(m[2])] = g; if (m[2] === "0") p.centre.copy(g.boundingSphere!.center); parts.set(m[1], p);
-}
 const IN = 0.0254, KEYS = ["tank", "dash", "radiator"] as const;
 
 describe("supply of 1914", () => {
