@@ -100,9 +100,10 @@ the operations evenly (`chassis.B.station.zone_length`, estimate); the 1914 plan
 Ruling D249: men, cars **and** supply equipment stand at the simulated zone. `ZONES` in `plan.ts` reads
 the zones from the scenario; `ZONE_NOTE` is the sentence the viewer shows for it.
 
-Tank, dash and radiator: the first man of operations 8, 18 and 38 takes the part from the platform over the line (radiators for
-lines 1 and 2 from the table at the foot of the slide), holds it until his car is there and puts it on after about a third of the
-operation (`FETCHED`). Platform and slide: S106 p.672, S001; that this man fetches it, and when: estimate.
+Tank, dash and radiator: the first man of operations 8, 18 and 38 takes the part from the table at the foot of its slide when his operation
+begins, puts it on straight away and works on it for the rest of the operation (`FETCHED`, `fetchInHand`). Until then he waits with empty hands. The
+operations last 23 to 83 s here, table to car about 7 s. Before 23 December he took it after the last car and stood with it in his arms for 94 to 113 s.
+Platform and slide: S106 p.672, S001; that this man fetches it, and when: estimate.
 
 Phases of tank, dash and radiator in one man's hands (`FETCH_STEPS` in `fetch.ts`): reach 0.6 s, grip 0.3 s, lift 1.3 s, carry and wait
 as long as it takes, seat 2.4 s, let go 0.5 s. They fill the operation and never change its time. All estimates.
@@ -132,8 +133,8 @@ that Ford used them here." The panel also says that the ways between the work pl
 | The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
 | Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (about 8 s in all; again after the first time: 1.1 s). Each step runs through the hall as a wave; at one place a thing is half there for about 0.2 s | staging |
 | First moments: the 1913 simulation is entered 1212 s after its opening state, shortly before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
-| The guided walk (about 108 s, `tour.ts`): one motor carried and set by hand, a finished car pushed out, the lines of 1913; from the same place the change; then a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off. The eye is 1.66 m above the floor but for the views of the lines and the change, which are taken from 9.6 ft. For the hoist the visitor stands south-west of the drop: from the north the man who waits there would stand before the motor, and he is not moved for the picture (D253). Views change through dark (0.4 to 0.5 s in the film) | staging |
-| Viewpoints of the walk: the views of the lines from 10.1 ft (3.1 m) above the floor; the 1913 car pushed out is seen from X 803, Y 636 ft, a gap between two stands, with the eye on the middle of the car and its two men; at the first motor the eye walks 1.5 m nearer after 4 s | choice of a view; nothing stands or happens there for it |
+| The guided walk (about 104 s, `tour.ts`): one motor carried and set by hand, a finished car pushed out, the lines of 1913; from the same place the change; then a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off. The eye is 1.66 m above the floor but for the views of the lines and the change, which are taken from 9.6 ft. For the hoist the visitor stands south-west of the drop: from the north the man who waits there would stand before the motor, and he is not moved for the picture (D253). Views change through dark (0.4 to 0.5 s in the film) | staging |
+| Viewpoints of the walk: the views of the lines from 10.1 ft (3.1 m) above the floor; the 1913 car pushed out is seen from X 803, Y 636 ft, a gap between two stands, with the eye on the middle of the car and its two men; at the first motor the eye walks 1.5 m nearer after 4 s; the radiator of 1914 is seen from X 776.5, Y 465.4 ft, beyond its slide, 2.6 to 3.3 m from the man, where rays from the eye reach both his hands longest | choice of a view; nothing stands or happens there for it |
 | A finished 1913 car counts for the push-out once it is within 2.2 m of the window wall inside the hall | choice of a moment |
 | Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
 | How long the plant ran on, 1913 first view excepted: 39, 82, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
