@@ -37,13 +37,13 @@ export function hung(car: Car): { m: THREE.Matrix4; x: number; h: number; a: num
 }
 /** Tail of the motor, in its own frame: left hand at its side, right hand on top of the gear case. */
 export const TAIL: { left: Grip; right: Grip } = {
-  left: { p: [0.106, 0.5, 0.19], out: [-1, 0, 0], fingers: [0, 0.2, 0.98], thick: 0 },
+  left: { p: [0.106, 0.5, 0.19], out: [-1, 0, 0], fingers: [0, 0.8, 0.6], thick: 0 },
   right: { p: [-0.02, 0.638, 0.19], out: [0, -1, 0], fingers: [0.2, 0, 0.98], thick: 0 },
 };
 /** Where the two men stand: 0 leads the tail at the car's left, 1 is at the chain on its right. */
 export function hoistSpot(slot: number, car: Car, a = dropAt(car)): Spot {
   const z = B.southZ - (RUNWAY - HOOK);
-  if (slot === 0) { const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - (1.12 - 0.5 * k), z: z + 0.24, heading: NORTH + (0.5 - 1.05 * k) }; }
+  if (slot === 0) { const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - (1.12 - 0.5 * k), z: z + 0.24, heading: NORTH + (0.5 - 1.35 * k) }; }
   return { x: car.x + 0.77, z: z - HOOK - CHAIN.ahead, heading: -Math.PI / 2 };
 }
 /** Metres of hand chain that have run through his hands: only while the motor goes down. A stroke is 0.35 m, then the hand goes up again. */
