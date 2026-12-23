@@ -25,7 +25,7 @@ def hands_of(B, F, ix, t, free, back):
     return H, W_
 ABOUT = {"L": ((.27, 1.02, .24), (-.8, -.4, .1), (.05, .3, .95)), "R": ((-.26, .90, .20), (.9, .1, .1), (.05, -.3, .95))}   # on their way up already
 IDLE_ = {"L": ((.27, .80, .10), (-.9, -.1, -.3), (-.05, -.95, .3)), "R": ((-.27, .80, .10), (.9, -.1, -.3), (.05, -.95, .3))}
-DOWN_, OUT_ = np.array([.40, -.90, .20]), np.array([1., -.70, -.20]); DASH_ = np.array([.6, -.7, -.7])   # left elbow: under the hand while he carries; at table and car out over the part, or down and back when the hand lies flat on the dash
+DOWN_, OUT_ = np.array([.40, -.90, .20]), np.array([.75, -1., -.15]); DASH_ = np.array([.6, -.7, -.7])   # left elbow: under the hand while he carries; at table and car out over the part, or down and back when the hand lies flat on the dash
 POLE = {"L": DOWN_, "R": (-.75, -.6, -.45)}
 def solids(B, part, F, more, ix=None):
     """While he stands and walks with it, the radiator's clips also serve for tank and dash (his hands go to it at run time): he is kept out of each."""

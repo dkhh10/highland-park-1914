@@ -262,7 +262,7 @@ def build(name, B):
 
 SIDE = .45   # m/s, pace of a group with a heavy part (choreoA.ts)
 WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
-def drive(B, pitch=-7, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03):   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
+def drive(B, pitch=-7, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03, knee=dict(L=.0, R=-.55)):   # left knee inside the irons of the front guard (0.17 to 0.20 to his left), the right one free   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
     """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim.
 
     The origin is the point where he touches the tank: 0.30 behind the middle of the wheelbase, 0.20 to the left, 0.92 up in the car's frame.
@@ -271,7 +271,7 @@ def drive(B, pitch=-7, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03):  
     def legs(t):
         P = fk(J, R[t], r[t])
         for q, sg in (("L", 1), ("R", -1)):   # ball on the pad, heel lower and free in the air, knees apart round the column
-            th, sh, ft, to = (BI[b + q] for b in ("thigh.", "shin.", "foot.", "toe.")); d = unit(np.array([0, .72, .69])); ball = np.array(PEDALS[q]); f0 = J[to] - J[ft]; ank = ball - d * np.linalg.norm(f0) + np.array([0, .035, -.02]); h = P[th]; a, b = np.linalg.norm(J[sh] - J[th]), np.linalg.norm(J[ft] - J[sh]); v = ank - h; l = min(np.linalg.norm(v), (a + b) * .998); v = unit(v); c = (a * a + l * l - b * b) / (2 * a * l); pole = np.array([sg * .55, 1., .1]); pole = unit(pole - v * (pole @ v)); kn = h + v * a * c + pole * a * np.sqrt(max(0, 1 - c * c))
+            th, sh, ft, to = (BI[b + q] for b in ("thigh.", "shin.", "foot.", "toe.")); d = unit(np.array([0, .72, .69])); ball = np.array(PEDALS[q]); f0 = J[to] - J[ft]; ank = ball - d * np.linalg.norm(f0) + np.array([0, .035, -.02]); h = P[th]; a, b = np.linalg.norm(J[sh] - J[th]), np.linalg.norm(J[ft] - J[sh]); v = ank - h; l = min(np.linalg.norm(v), (a + b) * .998); v = unit(v); c = (a * a + l * l - b * b) / (2 * a * l); pole = np.array([knee[q], 1., .1]); pole = unit(pole - v * (pole @ v)); kn = h + v * a * c + pole * a * np.sqrt(max(0, 1 - c * c))
             R[t][th] = align(J[sh] - J[th], kn - h) @ rot((0, 1, 0), np.radians(sg * 8)); R[t][sh] = align(J[ft] - J[sh], h + v * l - kn); R[t][ft] = R[t][to] = align(f0, d)
     legs(0)
     for _ in range(3): P = fk(J, R[0], r[0]); X = skin(B.V, B.W, J, R[0], P)[seat]; low = X[(np.abs(X[:, 2]) < .09) & (np.abs(X[:, 0]) < .16)]; r[:, 1] -= low[:, 1].min() + .012 - up; legs(0)
