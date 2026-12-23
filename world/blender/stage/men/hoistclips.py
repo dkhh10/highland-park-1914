@@ -17,7 +17,7 @@ def hoist_lead(B, S):
         p0, p1, p2 = own(a, x, z), own(b, x, z), own(c, x, z); y = [np.degrees(q[1]) + w for q in (a, b, c)]; A, wa, pa = step(t, t1, t1 + .24 * d, p0, p1, y[0], y[1], .06); C, wc, pc = step(t, t2, t2 + .24 * d, p1, p2, y[1], y[2], .06); late = t >= t2
         q = np.where(late[:, None], C, A); yaw = np.where(late, wc, wa); pit = np.where(late, pc, pa); q[:, 1] += h_; an[k] = np.einsum("tij,tj->ti", rot((0, 1, 0), -my), q - mp * [1, 0, 1]); fr[k] = np.stack([rot((0, 1, 0), u - v) @ rot((1, 0, 0), p) for u, v, p in zip(yaw, my, pit)])
     r[:, 0] += .35 * (an["L"][:, 0] + an["R"][:, 0]) / 2; r[:, 2] += .5 * ((an["L"][:, 2] + an["R"][:, 2]) / 2)   # his weight goes over the foot that bears
-    low = ramp(t, s0 + .35 * (s1 - s0), s1); r[:, 1] -= .015 + .07 * low - .05 * ramp(t, e0, e1 + .3); r[:, 2] -= .07 * low; R = spine_pitch_t(R, 2 + 30 * low * (1 - .6 * ramp(t, e0, e1 + .3))); R, r = legs_t(B, R, r, an, fr); R, r = knees(B, R, r)
+    low = ramp(t, s0 + .35 * (s1 - s0), s1); r[:, 1] -= .015 + .17 * low - .13 * ramp(t, e0, e1 + .3); r[:, 2] -= .10 * low; R = spine_pitch_t(R, 2 + 15 * low * (1 - .6 * ramp(t, e0, e1 + .3))); R, r = legs_t(B, R, r, an, fr); R, r = knees(B, R, r)
     H, W_ = hands_of(B, F, ix, t, ABOUT, DOWN_BY); solid = solid_of(B, "motor", F, ix); R, r = grip(B, R, r, H, W_, TOPS, (.8, -.5, -.35), solid=solid); at = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: at[i], .6); s = slice(PAD, PAD + n); T_ = Tb["seconds"]
     return R[s], r[s], dict(solid=solid.cut(s), part=at[s], phases={k: [round(p / T_, 4), round(q / T_, 4)] for k, (p, q) in ph.items()}, hits=[dict(phase=round((s1 - .1) / T_, 3), hand="R", kind="set", gain=3.)])
 

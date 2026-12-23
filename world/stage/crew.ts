@@ -34,7 +34,7 @@ export const CREWED: Record<CrewPart, Crewed> = {
     // two at its left: under the lower edge of the crank case, and under the flywheel and the gear case; one at the front with both hands under it
     { at: [0.78, 0.56], face: [-0.1, -1], left: under(0.1, 0.45, 0.93, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.1, 0.45, 0.62, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
     { at: [1.7, 0], face: [-1, 0], left: under(-0.05, 0.467, 1.21, BACK), right: under(0.05, 0.467, 1.21, BACK) },
-    { at: [0.25, 0.65], face: [0.15, -1], left: under(0.18, 0.36, 0.45, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.12, 0.41, 0.28, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
+    { at: [0.25, 0.67], face: [0.15, -1], left: under(0.18, 0.36, 0.45, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.12, 0.41, 0.28, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
     { at: [0.75, -0.62], face: [0, 1], left: under(-0.05, 0.86, 0.65, [1, 0, 0], 0, [0, -1, 0]), right: under(-0.05, 0.868, 0.88, [1, 0, 0], 0, [0, -1, 0]), ready: true }] },
 };
 export const isCrewed = (part: string | undefined): part is CrewPart => part !== undefined && part in CREWED;

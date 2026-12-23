@@ -143,7 +143,7 @@ export function footing(j: Job, phase: HandlingPhase, u: number): Spot {
 }
 
 /** Middle of the axle nut in the wheel's frame (cars: the hub ends there), and how far before his body it is in the clips wheel_nut and wheel_wrench. */
-const NUT: V3 = [0.079, 0, 0], NUT_AHEAD = 0.4;
+export const NUT: V3 = [0.086, 0, 0]; const NUT_AHEAD = 0.4;
 /** The part's frame in the world. */
 const world = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [h.x + q[0] * c + q[2] * s, h.y + q[1], h.z - q[0] * s + q[2] * c]; };
 const turned = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [q[0] * c + q[2] * s, q[1], -q[0] * s + q[2] * c]; };

@@ -5,7 +5,8 @@ import type { Handling, HandlingPhase, Year } from "../../contract";
 import { run } from "../../core/test/helpers";
 import { CREWED } from "../../crew";
 import { FETCH } from "../../fetch";
-import { STEPS } from "../../handling";
+import { AXLE_NUT } from "../../cars/steering";
+import { NUT, STEPS } from "../../handling";
 import { CLIPS } from "../clipdata";
 import { aside, BLOWS, BORNE, clipOf, FETCHED, FINGERS, GUIDES, LOW_DOWN, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
@@ -88,6 +89,7 @@ describe("clip and phase of a man", () => {
     const clips = (op: string) => { const s = new Set<string>(); for (let n = 0; n < 12; n++) for (let t = 0; t < 80e3; t += 500) s.add(clipOf(works(n, 0.95, `chassis.${op}.work`), "1914", t)); return s; };
     expect(clips("B.op33")).toContain("line_hammer"); expect(clips("B.op25")).toContain("line_tap"); expect(clips("B.op13")).not.toContain("line_hammer"); expect([...clips("B.op42")]).toEqual(["rail_fit"]);
   });
+  it("puts the nut where the cars draw it", () => { expect(NUT).toEqual([AXLE_NUT.x, 0, 0]); });
   it("goes down deeper for what lies nearly on the floor", () => {
     const low = Object.entries(CREWED).flatMap(([p, c]) => c.men.flatMap((m, i) => (!m.ready && m.left.p[1] + c.kit[1] < 0.2 ? [`${p} ${i}`] : [])));
     expect([...LOW_DOWN].sort()).toEqual(low.sort());

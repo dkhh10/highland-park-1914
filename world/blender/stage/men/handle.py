@@ -106,6 +106,20 @@ def keep_out(B, R, r, solve, solid, gap=.015, most=6, loop=False):
         w = soft(np.maximum(e, 0)); full = np.clip((off - .11) / .04, 0, 1); off = np.minimum(.15, off + 1.2 * w); back = np.minimum(55, back + w * 260 * full)
         if loop: off[:] = off.max(); back[:] = back.max()
     B.once = False; print("  kept out: nearest %.3f m, hips back %.3f, trunk up %.0f deg, miss %.3f" % (-best[4], best[6], best[5], best[3])); B.miss = best[3]; B.misses.append(best[3]); return best[1], best[2]
+def head_back(B, R, r, solid, loop=False, gap=.006, most=26., again=True):
+    """After everything else, the look at the work included: whose face or neck is still in the part, or nearly, holds his head away from it, as far as it
+    takes and no farther than `most` degrees; the hands and the trunk are not touched."""
+    inside(B, R[:1], r[:1], solid); H = B.hard[B.give == 0]; V, W = B.V[H], np.asarray(B.W)[H]; T = len(R); ax, an = np.zeros((T, 3)), np.zeros(T)
+    def turned(t, w): G = R[t].copy(); [G.__setitem__(BI[b], rexp(w * k) @ G[BI[b]]) for b, k in (("neck", .3), ("neck2", .65), ("head", 1.))]; return G
+    near = lambda t, G: solid(t, skin(V, W, B.J, G, fk(B.J, G, r[t])))
+    for t in range(T):
+        d = near(t, R[t])
+        if d.min() >= gap: continue
+        P = fk(B.J, R[t], r[t]); x = skin(V, W, B.J, R[t], P)[d.argmin()]; g = np.array([solid(t, (x + e)[None])[0] - solid(t, (x - e)[None])[0] for e in np.eye(3) * .01]); a = np.cross(x - P[BI["neck"]], g); ax[t] = unit3(a)
+        an[t] = next((q for q in np.arange(2., most + .1, 2.) if near(t, turned(t, ax[t] * np.radians(q))).min() >= gap), most)
+    if not an.any(): return R
+    mode = "wrap" if loop else "nearest"; f = lambda q, s: gaussian_filter1d(q, s, mode=mode); A = np.stack([f(ax[:, i] * an, 5.) for i in range(3)], 1); A /= np.maximum(np.linalg.norm(A, axis=1), 1e-9)[:, None]; k = f(maximum_filter1d(an, 7, mode=mode), 2.5)
+    print("    head held back: up to %.0f deg in %d of %d frames" % (k.max(), (an > 0).sum(), T), flush=True); Q = np.stack([turned(t, A[t] * np.radians(k[t])) for t in range(T)]); return head_back(B, Q, r, solid, loop, gap, 8., False) if again else Q
 def step(t, a, b, p0, p1, y0, y1, up=.075):
     """One step of a foot: place and yaw (deg) before and after, seconds a..b; leaves with the heel, lands flat. -> places (n,3), yaw (rad), pitch (rad)."""
     u = ramp(t, a, b); w = np.where((t > a) & (t < b), np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)), 0.)
@@ -310,7 +324,7 @@ def kept(B, m, name, make, module, tables):
         if k == key: print("  %s: as before" % name); B.misses += misses; return C
     n = len(B.misses); C = make()
     for q, (R, r, d) in C.items():
-        if "solid" in d: d["deep"] = round(float(inside(B, R, r, d.pop("solid")).max()), 3)
+        if "solid" in d: R = head_back(B, R, r, d["solid"], d.get("speed", 0) > 0 or "hold" in q); C[q] = R, r, d; d["deep"] = round(float(inside(B, R, r, d.pop("solid")).max()), 3)
     pickle.dump((key, C, B.misses[n:]), open(f, "wb")); return C
 
 

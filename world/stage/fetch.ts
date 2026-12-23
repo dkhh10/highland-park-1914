@@ -47,7 +47,7 @@ export const FETCH: Record<FetchPart, Fetch> = {
     near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
     top: { p: [0.2, 1.181, 0.56], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
     under: { p: [0.21, 0.635, 0.56], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.33, 0.635, 0.549],
-    at: { a: 0.55, l: 0.82 }, table: 0.68, hold: { up: 1.21, ahead: 0.51 }, over: [0.06, 0.16, 0], kg: 14,
+    at: { a: 0.55, l: 0.83 }, table: 0.69, hold: { up: 1.21, ahead: 0.545 }, over: [0.05, 0.16, 0], kg: 14,
   },
   radiator: {
     mid: [0, 0.854, 1.242], high: 1.3857, back: 0.8442, lean: (-19 * Math.PI) / 180,
