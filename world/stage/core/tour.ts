@@ -40,8 +40,8 @@ export const OPENING: Record<Year, number> = { "1913": 1211.5, "1914": 63 };
 const ABOVE = { X: 806.5, Y: 287 };
 /** From the car whose motor is carried: ahead and to its left (m): at the edge of the window aisle beside the next car, and where the visitor has walked up to when the men lift; nobody stands between (searched in the live state, test). */
 const BY_LIFT: [number, number] = [2.2, -4.2], NEARER: [number, number] = [2.7, -2.2], WALK_UP = 4;
-/** Where the visitor stands for the motor hoist, in the lane between two chains; seconds after the key at which he comes down to it. */
-const BY_DROP = { X: 809.3, Y: 290 }, DOWN = 5.6;
+/** Where the visitor stands for the motor hoist: in the lane between two chains, south-west of the drop. From the north the man who waits there stands before the motor, from the window side the tank does. Seconds after the key at which he comes down to it. */
+const BY_DROP = { X: 804.6, Y: 271 }, DOWN = 5.6;
 /** Seconds of its own clock, which stands for most of the change, before a motor starts across to its car; and seconds after the key until it sits, is unhooked and the hoist has gone back. */
 const DROP = 3, SITS = 21;
 /** Seconds for the picture to go dark, and to come back. */
@@ -161,7 +161,7 @@ export class Tour {
       year: "1914", on: true, secs: SITS,
       beats: [[0, (h) => h.turn("1914")], [2.4, (h) => h.words("1914", "April. The car moves to the men. The motor waits for it.", 8)]],
       pose: (t, dt, f) => {
-        const p = this.above(t + STORY["1913"].end + 2.6), c = t > 6 && f?.year === "1914" ? this.motor(f) : undefined, e = ease((t - DOWN) / 3.2), back = ease((t - DOWN + 1.6) / 3);
+        const p = this.above(t + STORY["1913"].end + 2.6), c = t > 6 && f?.year === "1914" ? this.motor(f) : undefined, back = ease((t - DOWN + 0.4) / 3.4), e = ease((t - DOWN - 1.4) / 2.8); // over the heads first, then down
         const x = p[0] + (BY_DROP.X * FT - p[0]) * back, y = p[1] + (EYE * FT - p[1]) * e, z = p[2] + (wz(BY_DROP.Y) - p[2]) * back;
         if (!c) { this.yaw = p[3]; this.pitch = p[4]; this.fresh = false; return [x, y, z, this.yaw, this.pitch]; }
         return this.towards(x, y, z, [c.x, 1.15, c.z - 0.6], 1.1, dt);
@@ -171,9 +171,9 @@ export class Tour {
       year: "1914", on: true, secs: STORY["1914"].end + 4.2,
       beats: [[2.4, (h) => { h.trace(true); h.words("", "The same place, for as long. Now it is the cars that go.", 6); }], [STORY["1914"].end + 3.2, (h) => h.trace(false)]],
       pose: (t, dt) => {
-        const p = this.above(t), r = ease(t / 2.8), e = 1 - Math.exp(-dt * 2.6);
+        const p = this.above(t), up = ease(t / 2.4), r = ease((t - 0.9) / 3), e = t < 1.5 ? 0 : 1 - Math.exp(-dt * 2.4); // up first, then round: a man waits just behind him
         this.yaw += Math.atan2(Math.sin(p[3] - this.yaw), Math.cos(p[3] - this.yaw)) * e; this.pitch += (p[4] - this.pitch) * e;
-        return [BY_DROP.X * FT + (p[0] - BY_DROP.X * FT) * r, EYE * FT + (p[1] - EYE * FT) * r, wz(BY_DROP.Y) + (p[2] - wz(BY_DROP.Y)) * r, this.yaw, this.pitch];
+        return [BY_DROP.X * FT + (p[0] - BY_DROP.X * FT) * r, EYE * FT + (p[1] - EYE * FT) * up, wz(BY_DROP.Y) + (p[2] - wz(BY_DROP.Y)) * r, this.yaw, this.pitch];
       },
     },
     ...GROW.map((g, i): Shot => ({
