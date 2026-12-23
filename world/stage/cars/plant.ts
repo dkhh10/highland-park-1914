@@ -121,7 +121,7 @@ export class Plant {
     this.supply = new Supply(loads, put);
     this.fixed = { "1913": [], "1914": this.lines() };
   }
-  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; } }
+  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
   private items(list: Item[], base: THREE.Matrix4, key: string, seed: number): void {
     list.forEach(([part, m], k) => this.put(part, `${key}/${k}`, N.multiplyMatrices(base, m), hash(seed + k * 3.3)));
   }
@@ -315,18 +315,21 @@ export class Plant {
        slots: [number, number][] = [];
     for (const r of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const c of [0.31, -0.33]) { const s = this.tracks[row0 + r]; if (s !== undefined && this.clear(p.x + c, B.southZ - s, 0.24, 0.5)) slots.push([p.x + c, s]); }
     // one motor hangs ready in the slings, except while the hoist is away with the one that goes in now; the others lie on the
-    // floor, each in its place until it is pushed under the runway to be the next
+    // floor. The hoist fetches those under its own runway where they lie. Others get there while nobody is near; only if somebody stays until
+    // none is left under it, the next one is seen moving there by itself (named in facts_cars.md as not solved)
+    const own = slots.filter((q) => q[1] === slots[0][1]).length;
     const busy = st.id >= 0 && st.r < BACK.end, away = busy && st.r < BACK.home, onFloor = !busy || st.r >= BACK.down ? p.count - 1 : p.count, mb = this.parts();
-    if (step > 2 || !busy || st.r >= BACK.down) { if (st.next >= 0) st.floor = st.floor.filter((k) => k !== st.next); st.next = -1; }
+    if (step > 2 || !busy || st.r >= BACK.down) { if (st.next >= 0) { st.floor = st.floor.filter((k) => k !== st.next); st.at = st.next < own ? st.next : 0; } st.next = -1; }
     else if (st.next < 0 && (st.r >= 0 || st.a > DROP.across + 0.01) && st.floor.length) st.next = Math.min(...st.floor);
     while (st.floor.length > Math.max(0, onFloor)) st.floor.splice(st.floor.indexOf(Math.max(...st.floor)), 1);
-    for (let k = 1; k < slots.length && st.floor.length < onFloor; k++) if (!st.floor.includes(k)) st.floor.push(k);
-    const [hx, hs] = slots[0], LIFT = y0 + 1.07;
+    for (let k = 0; k < slots.length && st.floor.length < onFloor; k++) if (k !== st.at && !st.floor.includes(k)) st.floor.push(k);
+    if (step > 2 || Math.abs(this.eyeZ - (B.southZ - slots[0][1])) > 18) for (let k = 0; k < own; k++) { const m = Math.max(...st.floor); if (k !== st.at && k !== st.next && m >= own && m !== st.next && !st.floor.includes(k)) st.floor[st.floor.indexOf(m)] = k; }
+    const goal = st.next >= 0 && st.next < own ? st.next : st.next >= 0 ? 0 : st.at, [hx, hs] = slots[st.r >= 0 ? goal : st.at], LIFT = y0 + 1.07;
     for (const k of st.floor) {
-      const g = k !== st.next ? 0 : st.r >= 0 ? 1 : ease((st.a - DROP.across - 0.01) / (DROP.down - DROP.across - 0.01));
+      const g = k !== st.next || k < own ? 0 : st.r >= 0 ? 1 : ease((st.a - DROP.across - 0.01) / (DROP.down - DROP.across - 0.01));
       this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0] + (hx - slots[k][0]) * g, 0, B.southZ - slots[k][1] - (hs - slots[k][1]) * g, NORTH), `${p.id}/${k}`, k);
     }
-    this.put("cradle", `${p.id}/c0`, at(hx, 0, B.southZ - hs, NORTH), 0.5);
+    for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, at(slots[k][0], 0, B.southZ - slots[k][1], NORTH), hash(k + 0.5)); // an empty cradle stays where it stands
     let X = hx, S = hs, Y = LIFT, load = p.count > 0 && (!busy || st.r >= BACK.down);
     const track = this.tracks[row0], floorY = 2.6 * IN - mb, mm = new THREE.Matrix4();
     if (away) {
@@ -374,7 +377,7 @@ export class Plant {
   eyeZ = 0;
   private drive = 0;
   private low?: number;
-  private readonly hoists = [0, 1, 2].map(() => ({ id: -1, from: 0, a: 0, r: -1, /** Places taken on the floor. */ floor: [] as number[], next: -1 }));
+  private readonly hoists = [0, 1, 2].map(() => ({ id: -1, from: 0, a: 0, r: -1, /** Places taken on the floor. */ floor: [] as number[], next: -1, /** Place over which the hoist hangs. */ at: 0 }));
 }
 /** Grooved wheels of the starting drive (m from the south end): under the rear tyres in the middle of operation 44. Estimate. */
 export const STARTER_S = ZONES[44].startM + 0.28 - AXLE_Z;

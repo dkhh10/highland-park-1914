@@ -95,7 +95,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
   };
   const runs: Seen[] = Supply.fixed().filter(([n]) => n === "skid" || n === "slide").map(([part, m]) => ({ part, key: "", m, c: parts.get(part)!.centre.clone().applyMatrix4(m) }));
   /** How near the underside of a part comes to the slide it lies on. */
-  const lowest = (s: Seen, slide: Seen): number => { const g = parts.get(s.part)!.lods[2].getAttribute("position"), K = new THREE.Matrix4().copy(slide.m).invert().multiply(s.m), low = new THREE.Vector3(0, Infinity, 0); for (let i = 0; i < g.count; i += 2) { v.fromBufferAttribute(g as THREE.BufferAttribute, i).applyMatrix4(K); if (v.y < low.y) low.copy(v); } return skin(slide.part).gap(low); };
+  const lowest = (s: Seen, slide: Seen): number => { const g = parts.get(s.part)!.lods[2].getAttribute("position"), K = new THREE.Matrix4().copy(slide.m).invert().multiply(s.m), low: [number, THREE.Vector3][] = [];
+    for (let i = 0; i < g.count; i += 2) { v.fromBufferAttribute(g as THREE.BufferAttribute, i).applyMatrix4(K); low.push([v.y + 0.512 * v.x, v.clone()]); } // square to the runners, which rise 43 in on 84
+    low.sort((a, b) => a[0] - b[0]); return Math.min(...low.slice(0, 24).map(([, q]) => skin(slide.part).gap(q))); };
   try { led((l) => {
     if (l.f.year !== year) { first = true; year = l.f.year; show.forget(); men.setYear(year); old = new Map(); carsOld = new Map(); before = new Map(); for (const k of [...open.keys()]) close(k); }
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
