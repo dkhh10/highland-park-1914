@@ -17,13 +17,14 @@ def hands_of(B, F, ix, t, free, back):
         sg = 1 if k == "L" else -1; H[k] = []; have = [F[i][name] for i in ix]; w = np.array([h["w"] if h else 0. for h in have]); W_[k] = w; mid = np.argmax(w)
         for i in range(len(ix)):
             h, u = have[i], w[i]; fp, fo, ff = (free if i < mid else back)[k]; bow = np.sin(np.pi * u) * np.array([sg * .05, .05 if k == "L" else -.02, -.03]) if 0 < u < 1 else 0
-            if u == 0: p, o, f = np.array(fp, float), unit3(fo), unit3(ff)
-            else: p, o, f = np.array(fp) * (1 - u) + np.array(h["p"]) * u + bow, unit3(unit3(fo) * (1 - u) + np.array(h["out"]) * u), unit3(ff) * (1 - u) + np.array(h["fingers"]) * u
-            H[k].append((p + o * .0135, across(B.J, k, f, o), o))
+            frame = lambda f, o: (lambda x, y: np.stack([x, y, np.cross(x, y)], 1))(across(B.J, k, f, o), unit3(o)); A = frame(unit3(ff), unit3(fo))
+            if u == 0: p = np.array(fp, float)
+            else: C = frame(np.array(h["fingers"]), np.array(h["out"])); A = A @ rexp(rlog((A.T @ C)[None])[0] * u); p = np.array(fp) * (1 - u) + np.array(h["p"]) * u + bow   # the hand turns the short way, it never flips over
+            H[k].append((p + A[:, 1] * .0135, A[:, 0], A[:, 1]))
     return H, W_
 ABOUT = {"L": ((.27, 1.02, .24), (-.8, -.4, .1), (.05, .3, .95)), "R": ((-.26, .90, .20), (.9, .1, .1), (.05, -.3, .95))}   # on their way up already
 IDLE_ = {"L": ((.27, .80, .10), (-.9, -.1, -.3), (-.05, -.95, .3)), "R": ((-.27, .80, .10), (.9, -.1, -.3), (.05, -.95, .3))}
-DOWN_, OUT_ = np.array([.75, -.55, -.35]), np.array([1., -.12, -.30])   # left elbow: beside the body while he carries, outward over the part at table and car
+DOWN_, OUT_ = np.array([.40, -.85, -.20]), np.array([1., -.12, -.30])   # left elbow: beside the body while he carries, outward over the part at table and car
 POLE = {"L": DOWN_, "R": (-.75, -.6, -.45)}
 def held(B, R, r, H, W_, lever=.45, out=None):
     R, r = closer(B, R, r, H); B.fixed = True; R, r = B.reach(R, r, lambda i: [(k, *H[k][i], POLE[k] if k == "R" or out is None else DOWN_ + (OUT_ - DOWN_) * out[i], mixp(OPEN, UNDER if k == "R" else OVER, np.clip(1.6 * W_[k][i] - .6, 0, 1))) for k in "LR"], lever=lever); B.fixed = False; return R, r
@@ -70,7 +71,8 @@ def fetch_carry(B, S, name, part="radiator", slow=1.12):
 def clips(B, name):
     S = sampled(); out = {}
     for k, f in (("lift", lambda: fetch_lift(B, S)), ("seat", lambda: fetch_seat(B, S)), ("hold", lambda: fetch_hold(B, S)), ("carry", lambda: fetch_carry(B, S, name))): B.miss = 0; out["fetch_%s_l" % k] = f(); print("  fetch %s miss %.3f" % (k, B.miss)); B.miss = 0
-    for k in ("lift", "seat", "hold", "carry"): out["fetch_%s_r" % k] = mirrored(*out["fetch_%s_l" % k])
+    for k, f in (("lift", fetch_lift), ("seat", fetch_seat)): out["dash_%s_l" % k] = f(B, S, "dash"); print("  dash %s miss %.3f" % (k, B.miss)); B.miss = 0   # carried like the radiator
+    for n in list(out): out[n[:-1] + "r"] = mirrored(*out[n])
     return out
 
 

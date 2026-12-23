@@ -7,10 +7,12 @@ const cm = (m: number): string => (m > 9 ? "none near" : (m * 100).toFixed(1) + 
 const row = (e: Event): string => `${e.from.toFixed(1).padStart(6)}-${e.to.toFixed(1).padEnd(6)} ${e.year} ${e.part.padEnd(13)} ${e.key.padEnd(34)} ${e.speed.toFixed(2)} m/s ${e.way.toFixed(2)} m  palm: nearest ${cm(e.near)}, median ${cm(e.mid)}  ${e.nearest.toFixed(1)} m away${e.view ? ", in view" : ""}  at ${e.at}`;
 console.log(`${r.seen.toFixed(1)} s of ${r.end.toFixed(1)} s looked at (the rest: cuts and time lapse)`);
 console.log("part-seconds of movement by carrier:", Object.fromEntries(Object.entries(r.seconds).map(([k, v]) => [k, +v.toFixed(1)])));
-for (const [name, l] of [["MOVES WITHOUT A CARRIER", r.bad], ["APPEARS FROM NOTHING", r.popped]] as const) {
+for (const [name, l] of [["MOVES WITHOUT A CARRIER", r.bad], ["APPEARS FROM NOTHING", r.popped.filter((e) => !e.behind && !e.fingers)], ["NUTS OUT OF A MAN'S FINGERS (palm within 12 cm)", r.popped.filter((e) => e.fingers)], ["APPEARS UNSEEN, at least 90 % behind men or things (allowed by D259)", r.popped.filter((e) => e.behind && !e.fingers)]] as const) {
   console.log(`\n${name}: ${l.length} (${l.filter((e) => e.view).length} in view)`);
   for (const e of l.sort((a, b) => a.from - b.from)) console.log(row(e));
 }
+console.log(`\nON THE CAR WITHOUT HANDS, no time in the operation (F47): ${r.missed.length}, of these ${r.missed.filter((q) => q.lapse).length} in the time lapse`);
+for (const q of r.missed) console.log(`${q.t.toFixed(1).padStart(6)} car ${q.car} ${q.part.padEnd(12)} ${q.far.toFixed(1)} m${q.view ? ", in view" : ""}${q.lapse ? ", time lapse" : ""}`);
 console.log("\nMEN WHO PUSH: both palms within 3 cm of something");
 for (const p of r.push) console.log(`${p.from.toFixed(1).padStart(6)}-${p.to.toFixed(1).padEnd(6)} ${p.man.padEnd(28)} ${((100 * p.ok) / p.frames).toFixed(0)} % of ${p.frames} pictures; the farther palm ${p.mid.map(cm).join(" / ")} (least, median, most)`);
 console.log("\nARMS ON A GRIP: clip's hand to the grip / arm too short / wrist bent, at most");

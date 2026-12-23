@@ -8,7 +8,7 @@ import { atCar, atTable, FETCH, FETCH_STEPS, type FetchPart } from "../world/sta
 import { holding, type Palm, type Spot } from "../world/stage/handling";
 type V3 = [number, number, number];
 const out: Record<string, unknown> = {}, FPS = 30, line = 1, car = { id: 1, x: B.lineX[line - 1], y: carYOnRail(line - 1), z: -130, heading: NORTH, stage: "dash", rolled: 0 } as unknown as CarPose;
-for (const part of ["radiator", "tank"] as FetchPart[]) for (const [clip, phases, man] of [["lift", ["reach", "grip", "lift"], atTable(part, line, 1)], ["hold", ["move"], atCar(part, car, 1)], ["seat", ["seat", "release"], atCar(part, car, 1)]] as [string, HandlingPhase[], Spot][]) {
+for (const part of ["radiator", "tank", "dash"] as FetchPart[]) for (const [clip, phases, man] of [["lift", ["reach", "grip", "lift"], atTable(part, line, 1)], ["hold", ["move"], atCar(part, car, 1)], ["seat", ["seat", "release"], atCar(part, car, 1)]] as [string, HandlingPhase[], Spot][]) {
   const s = Math.sin(man.heading), c = Math.cos(man.heading), turn = (v: readonly number[]): V3 => [v[0] * c - v[2] * s, v[1], v[0] * s + v[2] * c], seen = (p: readonly number[]): V3 => turn([p[0] - man.x, p[1], p[2] - man.z]), palm = (p: Palm | null) => p && { p: seen(p.p), out: turn(p.out), fingers: turn(p.fingers), w: p.w };
   const len = (p: HandlingPhase) => (p === "move" ? 1 / FPS : FETCH_STEPS[p as keyof typeof FETCH_STEPS]), total = phases.reduce((a, p) => a + len(p), 0), at: Record<string, [number, number]> = {}; let t0 = 0; for (const p of phases) { at[p] = [t0, t0 + len(p)]; t0 += len(p); }
   const frames = Array.from({ length: Math.round(total * FPS) + 1 }, (_, i) => {

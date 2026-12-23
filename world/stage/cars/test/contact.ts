@@ -12,6 +12,9 @@ import { looksFor } from "../../men/looks";
 import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
 import { CREWED, isCrewed } from "../../crew";
+import { DROP, dropAt, handChain, hung, isHoisted } from "../../hoist";
+import { WHEEL } from "../../handling";
+import { AXIS, HUB, KING, RATIO, steerOf } from "../../steer";
 import { Show } from "../show";
 import { B } from "../../core/plan";
 import { Supply } from "../supply";
@@ -19,6 +22,8 @@ import { parts } from "./parts";
 
 const STOP = new Error("until");
 export const PALM = 0.03, FAR = 15;
+/** From the middle of a palm to the tips of the fingers that turn a nut on: only for the picture on which the nut goes from his fingers (drawn by the men) to the wheel; listed apart. */
+export const FINGER = 0.12;
 /** Movement (m in one frame) that counts as none: 1 cm/s at 30 pictures a second. */
 const STILL = 0.01 / 30;
 /** A running motor shakes its car by half a millimetre (show.ts), and its parts with it. */
@@ -33,8 +38,8 @@ const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddle", "hoist", "hook", "sling", "truck", "truck_wheel", "truck_rack", "cradle"]);
 const CARRIER = new Set(["truck", "sling"]);
 
-export interface Event { year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
-export interface Report { bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; end: number }
+export interface Event { /** At least 90 % of it was behind men or things as it appeared (D259 allows that; listed apart). */ behind?: true; /** A nut that a man had in his fingers until the last picture. */ fingers?: true; year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
+export interface Report { /** Parts that came on a car within 15 m without hands, because the gang had no time for them (F47). */ missed: { t: number; car: number; part: string; far: number; view: boolean; lapse: boolean }[]; bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; end: number }
 
 async function crowd(): Promise<Crowd> {
   const file = readFileSync(resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin")), real = globalThis.fetch;
@@ -46,7 +51,7 @@ async function crowd(): Promise<Crowd> {
 }
 
 /** The part's surface, for the shortest way to a point given in the part's own frame. */
-class Skin {
+export class Skin {
   private readonly t: Float32Array; private readonly box = new THREE.Box3();
   constructor(g: THREE.BufferGeometry) {
     const a = g.getAttribute("position"), ix = g.index, n = ix ? ix.count : a.count; this.t = new Float32Array(n * 3);
@@ -65,24 +70,37 @@ class Skin {
     }
     return best;
   }
+  /** How deep a point is in the solid (m), 0 outside: it lies behind the nearest triangle, and well behind it, not beside its edge. */
+  depth(p: THREE.Vector3): number {
+    if (!this.box.containsPoint(p)) return 0; let best = Infinity, on = false; const T = this.t, tri = Skin.tri, n = Skin.n, d = Skin.d;
+    for (let i = 0; i < T.length; i += 9) {
+      const dx = Math.max(Math.min(T[i], T[i + 3], T[i + 6]) - p.x, 0, p.x - Math.max(T[i], T[i + 3], T[i + 6])), dy = Math.max(Math.min(T[i + 1], T[i + 4], T[i + 7]) - p.y, 0, p.y - Math.max(T[i + 1], T[i + 4], T[i + 7])), dz = Math.max(Math.min(T[i + 2], T[i + 5], T[i + 8]) - p.z, 0, p.z - Math.max(T[i + 2], T[i + 5], T[i + 8]));
+      if (dx * dx + dy * dy + dz * dz >= best * best) continue; tri.a.fromArray(T, i); tri.b.fromArray(T, i + 3); tri.c.fromArray(T, i + 6); if (tri.getArea() < 1e-10) continue;
+      tri.closestPointToPoint(p, Skin.q); const g = Skin.q.distanceTo(p); if (g < best) { best = g; tri.getNormal(n); on = d.copy(p).sub(Skin.q).dot(n) < -0.9 * g; }
+    }
+    return on ? best : 0;
+  }
+  private static readonly n = new THREE.Vector3(); private static readonly d = new THREE.Vector3();
 }
-interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
-interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
+export interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
+export interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
 
+/** One picture of the walk, for other questions than who carries what (clash.ts). `bone`: a point of a man's body in the rest pose, where it is drawn now; null when he is not drawn as a body. */
+export interface Picture { /** The clock runs faster than the visitor walks. */ lapse: boolean; t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
 /** `until`: seconds of the walk; `from`: count only from here on. */
-export async function contact(o: { from?: number; until?: number; each?: (t: number) => void } = {}): Promise<Report> {
+export async function contact(o: { /** Only these seconds of the walk, first and last. */ spans?: readonly (readonly [number, number])[]; from?: number; until?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) skins.set(n, (s = new Skin(parts.get(n)!.lods[0]))); return s; };
   const men = createMen(crowd), camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 400);
   await men.init({ camera, scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p } as unknown as StageContext);
   men.dev.all = true;
   /** What the arms had to do, per man, phase and side (reach.ts). */
   men.dev.done = (m, side, w, d) => { if (w < 0.99 || !m.handling || !counting) return; const k = `${m.handling.phase} ${m.handling.at} ${side}`, a = (rep.arms[k] ??= { n: 0, far: 0, short: 0, wrist: 0 }); a.n++; a.far = Math.max(a.far, d.far); a.short = Math.max(a.short, d.short); a.wrist = Math.max(a.wrist, d.wrist); };
-  let counting = false;
+  let counting = false; const from = o.from ?? 0, asked = (t: number, lead = 0): boolean => (o.spans ? o.spans.some(([a, b]) => t >= a - lead && t <= b) : t >= from - lead), until = o.spans ? Math.max(...o.spans.map((q) => q[1])) : o.until;
   const seen0 = new THREE.Vector3(1e9, 0, 0); // where the eye was: a cut of the film shows men and parts that were not looked at before
   let now: Map<string, Seen> = new Map(), old: Map<string, Seen> = new Map(), hands: Hand[] = [], before = new Map<string, THREE.Vector3>(), cars = new Map<number, THREE.Matrix4>(), carsOld = new Map<number, THREE.Matrix4>();
   const show = new Show(parts as never, (part, key, m) => { const p = parts.get(part); if (p) now.set(`${part}|${key}`, { part, key: String(key), m: m.clone(), c: p.centre.clone().applyMatrix4(m) }); });
   let year: Year | null = null, last = 0, first = true; const eye = new THREE.Vector3(), look = new THREE.Vector3(), on = stand(), I = new THREE.Matrix4(), J = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3();
-  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { bad: [], popped: [], seconds: {}, seen: 0, push: [], arms: {}, both: {}, end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
+  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { missed: [], bad: [], popped: [], seconds: {}, seen: 0, push: [], arms: {}, both: {}, end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
   const close = (k: string) => { const e = open.get(k)!; open.delete(k); e.gaps.sort((a, b) => a - b); e.mid = e.gaps[e.gaps.length >> 1] ?? Infinity; const { gaps: _, ...r } = e; (r.why === "appears" ? rep.popped : rep.bad).push(r); };
   const note = (t: number, s: Seen, speed: number, gap: number, why: string, nearest: number, view: boolean) => {
     const k = `${s.part}|${s.key}|${why}`; let e = open.get(k);
@@ -98,6 +116,27 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     for (const e of middle ? [0] : [0, 1, 2]) { v.copy(p.centre); if (e === 1) v.x += p.radius; if (e === 2) v.y += p.radius; w.copy(v).applyMatrix4(J); v.applyMatrix4(I); if (middle && A && Math.abs(v.y - w.y) < 0.005) w.y = v.y; d = Math.max(d, v.distanceTo(w)); }
     return d;
   };
+  let steered = new Map<number, number>(), steeredOld = new Map<number, number>();
+  const pivot = (part: string, key: string): { at: THREE.Vector3; axis: THREE.Vector3; k: number } | null => part === "steering" ? { at: new THREE.Vector3(...HUB), axis: new THREE.Vector3(...AXIS), k: RATIO }
+    : part === "wheel_f" ? { at: new THREE.Vector3(Number(key) % 2 ? -KING : KING, 0, WHEEL.axle), axis: new THREE.Vector3(0, 1, 0), k: 1 } : null;
+  /** As drift against a car, with the turn about the axis taken out on both pictures. */
+  const pivoted = (t: NonNullable<ReturnType<typeof pivot>>, s: Seen, q: Seen, A: THREE.Matrix4, A0: THREE.Matrix4, a: number, a0: number): number => {
+    const back = (M: THREE.Matrix4, X: THREE.Matrix4, turn: number) => M.copy(X).multiply(new THREE.Matrix4().makeTranslation(t.at.x, t.at.y, t.at.z).multiply(new THREE.Matrix4().makeRotationAxis(t.axis, turn * t.k)).multiply(new THREE.Matrix4().makeTranslation(-t.at.x, -t.at.y, -t.at.z)));
+    return drift(s, q, back(new THREE.Matrix4(), A, a), back(new THREE.Matrix4(), A0, a0), s.part === "wheel_f");
+  };
+  /** Lines of sight from the eye to points of the part: how many a man's body stops (upright, 17 cm half wide, up to 1.6 m) or another part that was there before. */
+  const ray = new THREE.Raycaster();
+  const behind = (s: Seen, men: readonly ManPose[]): boolean => {
+    const g = parts.get(s.part)!.lods[2].getAttribute("position"), k = Math.max(1, Math.floor(g.count / 80)); let n = 0, hit = 0;
+    const others = [...now.values()].filter((q) => q !== s && mate(q.key) !== mate(s.key) && !(q.key.startsWith("kit.") && q.key.split("/")[0] === s.key.split("/")[0]) && old.has(`${q.part}|${q.key}`) && q.c.distanceTo(eye) < s.c.distanceTo(eye) + 1).map((q) => { const l = parts.get(q.part)!.lods, m = new THREE.Mesh(l[Math.min(2, l.length - 1)]); m.matrixWorld.copy(q.m); return m; });
+    for (let i = 0; i < g.count; i += k) {
+      v.fromBufferAttribute(g as THREE.BufferAttribute, i).applyMatrix4(s.m); n++; const dx = v.x - eye.x, dz = v.z - eye.z, L = Math.hypot(dx, dz);
+      if (men.some((m) => { const a = ((m.x - eye.x) * dx + (m.z - eye.z) * dz) / L; return a > 0.3 && a < L - 0.2 && Math.abs((m.x - eye.x) * dz - (m.z - eye.z) * dx) / L < 0.17 && eye.y + ((v.y - eye.y) * a) / L < m.y + 1.6; })) { hit++; continue; }
+      const far = v.distanceTo(eye); ray.set(eye, w.copy(v).sub(eye).normalize()); ray.far = far - 0.05; if (others.some((m) => ray.intersectObject(m, false).length)) hit++;
+    }
+    return hit >= 0.9 * n;
+  };
+  let missed = 0, nutters = new Set<string>(); // wheels to which a man was putting the nut on the last picture: until then the men draw it in his fingers
   const runs: Seen[] = Supply.fixed().filter(([n]) => n === "skid" || n === "slide").map(([part, m]) => ({ part, key: "", m, c: parts.get(part)!.centre.clone().applyMatrix4(m) }));
   /** How near the underside of a part comes to the slide it lies on. */
   const lowest = (s: Seen, slide: Seen): number => { const g = parts.get(s.part)!.lods[2].getAttribute("position"), K = new THREE.Matrix4().copy(slide.m).invert().multiply(s.m), low: [number, THREE.Vector3][] = [];
@@ -106,10 +145,11 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
   try { led((l) => {
     if (l.f.year !== year) { first = true; year = l.f.year; show.forget(); men.setYear(year); old = new Map(); carsOld = new Map(); before = new Map(); for (const k of [...open.keys()]) close(k); }
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
-    const f: StageFrame = l.f; if (l.t < (o.from ?? 0) - 1) { show.frame(f, ez); first = true; return; }
+    const f: StageFrame = l.f; if (!asked(l.t, 1)) { show.frame(f, ez); first = true; return; }
     camera.position.copy(eye); camera.lookAt(v.copy(eye).add(look)); camera.updateMatrixWorld();
-    now = new Map(); show.frame(f, ez, (x, z) => { v.set(x - ex, 0.4 - ey, z - ez); return v.length() < 20 && v.normalize().dot(look) > 0.6; }); counting = l.t >= (o.from ?? 0);
+    now = new Map(); show.frame(f, ez, (x, z) => { v.set(x - ex, 0.4 - ey, z - ez); return v.length() < 20 && v.normalize().dot(look) > 0.6; }, eye); counting = asked(l.t);
     men.update({ ...f, men: f.men.filter((m) => Math.hypot(m.x - ex, m.z - ez) < FAR + 3) });
+    for (const all = show.carry.missed; missed < all.length; missed++) { const q = all[missed], d = Math.hypot(q.x - ex, q.z - ez); v.set(q.x - ex, 0.5 - ey, q.z - ez).normalize(); if (d < FAR && counting) rep.missed.push({ t: l.t, car: q.car, part: q.comp, far: d, view: v.dot(look) > 0.68, lapse: l.clock > 1.6 }); }
     hands = []; const C = men.dev.crowd, D = C.data;
     for (const m of f.men) {
       const s = Math.hypot(m.x - ex, m.z - ez) < FAR + 3 ? men.dev.slotOf(m.id) : null; if (!s) continue;
@@ -117,8 +157,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
       for (const side of ["L", "R"] as const) { const b = o0 + ARM_BONES[side].hand * 12, q = ARMS[s.body][side].palm, at = (r: number) => D[b + r] * q[0] + D[b + r + 1] * q[1] + D[b + r + 2] * q[2] + D[b + r + 3]; hands.push({ man: m, side, p: new THREE.Vector3(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]) }); }
     }
     for (const c of f.cars) if (c.stage === "started") shakes.add(c.id);
-    cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
-    const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, cut = seen0.distanceTo(eye) > 1, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1 || cut; seen0.copy(eye); last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
+    steered = new Map(f.cars.map((c) => [c.id, steerOf(c)])); cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
+    const count = counting && f.dt > 0, dt = l.plant - last, cut = seen0.distanceTo(eye) > 1, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1 || cut; seen0.copy(eye); last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
+    if (count) o.look?.({ lapse: l.clock > 1.6, t: l.t, year: year!, dt, jump, f, eye, look, now, old, body: (id) => men.dev.slotOf(id)?.body ?? null, clip: (id) => men.dev.slotOf(id)?.clip ?? null, hands, bone: (id, b, p, out) => { const s = men.dev.slotOf(id); if (!s) return null; const o0 = s.slot * C.stride * 4, q = o0 + b * 12, tail = o0 + C.h.bones * 12 + 32 + 8, at = (r: number) => D[q + r] * p[0] + D[q + r + 1] * p[1] + D[q + r + 2] * p[2] + D[q + r + 3]; return out.set(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]); } });
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
       const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
@@ -129,7 +170,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         if (year === "1914" && B.lineX.some((x) => Math.abs(x - c.x) < 0.05) && B.southZ - c.z < B.starterM + 0.5) { add("chain"); continue; }
         if (f.men.some((q) => q.y > 0.85 && Math.hypot(q.x - c.x, q.z - c.z) < 1)) { add("driver"); continue; }
         I.copy(m).invert(); J.copy(m0).invert(); let gap = Infinity, held = false;
-        for (const k of hands) if (Math.hypot(k.p.x - c.x, k.p.z - c.z) < 2.4) for (const part of ["frame", "dash", "tank"]) {
+        for (const k of hands) if (Math.hypot(k.p.x - c.x, k.p.z - c.z) < 2.4) for (const part of ["frame", "dash", "tank", "steering"]) {
           const g = skin(part).gap(v.copy(k.p).applyMatrix4(I)); gap = Math.min(gap, g); if (g > PALM) continue;
           const b = before.get(k.man.id + k.side); if (b && v.copy(k.p).applyMatrix4(I).distanceTo(w.copy(b).applyMatrix4(J)) / dt < SLIP) held = true;
         }
@@ -143,11 +184,14 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         // piles count their parts anew when one is taken: then the part that was nearest to this place is the same one
         if (!q || q.c.distanceTo(s.c) > same) {
           q = undefined; let d = same; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
-          if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); add("appears"); continue; }
+          if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); if (behind(s, f.men)) open.get(`${s.part}|${s.key}|appears`)!.behind = true; if (s.part === "nut" && nutters.has(s.key) && g < FINGER) open.get(`${s.part}|${s.key}|appears`)!.fingers = true; add("appears"); continue; }
         }
         const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) continue;
         const near = [...cars].filter(([, m]) => v.setFromMatrixPosition(m).distanceTo(s.c) < 3.2);
         if (near.some(([id, m]) => carsOld.has(id) && drift(s, q!, m, carsOld.get(id)!, wheel) < (shakes.has(id) ? SHAKE : STILL))) { add("car"); continue; }
+        // what turns on the car: the steering wheel about its column, a front wheel about its king bolt by as much as the car is steered, a nut with its wheel. Nothing but that turn is allowed for
+        const turns = pivot(s.part, s.key); if (turns && near.some(([id, m]) => carsOld.has(id) && pivoted(turns, s, q!, m, carsOld.get(id)!, steered.get(id) ?? 0, steeredOld.get(id) ?? 0) < (shakes.has(id) ? SHAKE : STILL))) { add("car"); continue; }
+        if (s.part === "nut") { const k = now.get(`wheel_f|${s.key}`) ?? now.get(`wheel_r|${s.key}`), a = k && old.get(`${k.part}|${k.key}`); if (k && a && drift(s, q, k.m, a.m, false) < STILL) { add("on its wheel"); continue; } }
         if (machines.some((k) => { const a = old.get(`${k.part}|${k.key}`); return a && k.c.distanceTo(s.c) < 2 && drift(s, q!, k.m, a.m, false) < STILL; })) { add("truck or sling"); continue; }
         // down a slide by its own weight: it touches the slide, goes downhill as the slide does, and no faster than friction lets it; on the level nothing moves by itself
         if (SLIDES.test(s.key)) {
@@ -182,9 +226,16 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
       for (const m of f.men) {
         const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat" && (q.phase !== "move" || q.part === "car" || q.part.startsWith("wheel"))) || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
         if (isCrewed(q.part) && CREWED[q.part].men[q.slot].ready && q.u < 0.15) continue; // his hands are on their way to it; the others hold it
+        const pair = (side: string, g: number): void => { const e = (rep.both[`${q.part}${isHoisted(q.part) ? (q.slot ? " chain" : " tail") : q.slot ? ` man ${q.slot + 1}` : ""} ${q.phase} ${side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); };
+        if (isHoisted(q.part)) { // one man at the tail of the motor in the slings, the other at the hand chain from when it has come to him
+          const c = f.cars.find((k) => k.id === q.carId); if (!c) continue;
+          if (q.slot) { const a = dropAt(c); if (a < 0.1 || a > DROP.down) continue; const path = handChain(c).path; for (const k of hands) if (k.man.id === m.id) { let g = Infinity; for (let i = 1; i < path.length; i++) g = Math.min(g, new THREE.Line3(new THREE.Vector3(...path[i - 1]), new THREE.Vector3(...path[i])).closestPointToPoint(k.p, true, v).distanceTo(k.p)); pair(k.side, g); } continue; }
+          const at = parts.get("motor")!.centre.clone().applyMatrix4(hung(c).m); let motor: Seen | undefined; for (const k of now.values()) if (k.part === "motor" && k.c.distanceTo(at) < (motor ? motor.c.distanceTo(at) : 0.3)) motor = k; // the one that hangs there, not one on the floor
+          for (const k of hands) if (k.man.id === m.id) pair(k.side, motor ? skin("motor").gap(v.copy(k.p).applyMatrix4(I.copy(motor.m).invert())) : 1); continue;
+        }
         const own = isCrewed(q.part) ? `h/${q.part}/${q.carId}/` : `h/${q.part}/${m.id}/`, held = q.part.startsWith("wheel") ? [now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`)] : [...now.values()].filter((k) => k.key.startsWith(own));
         if (!held[0]) continue;
-        for (const k of hands) if (k.man.id === m.id) { const g = Math.min(...held.map((s) => skin(s!.part).gap(v.copy(k.p).applyMatrix4(I.copy(s!.m).invert())))), e = (rep.both[`${q.part} ${q.phase} ${k.side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); }
+        for (const k of hands) if (k.man.id === m.id) { const g = Math.min(...held.map((s) => skin(s!.part).gap(v.copy(k.p).applyMatrix4(I.copy(s!.m).invert())))); pair(k.side, g); }
       }
       // men who push a car or a truck, or have a part in hand: where are their palms?
       for (const m of f.men) {
@@ -194,8 +245,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         e.to = l.t; e.frames++; if (gaps.every((g) => g <= PALM)) e.ok++; e.gaps.push(Math.max(...gaps));
       }
     }
-    old = now; carsOld = cars; before = new Map(hands.map((k) => [k.man.id + k.side, k.p]));
-    if (o.until && l.t > o.until) throw STOP;
+    nutters = new Set(f.men.filter((m) => m.handling?.phase === "start" && m.handling.carId !== null).map((m) => String(m.handling!.carId! * 4 + ["fl", "fr", "rl", "rr"].indexOf(m.handling!.at))));
+    old = now; carsOld = cars; steeredOld = steered; before = new Map(hands.map((k) => [k.man.id + k.side, k.p]));
+    if (until && l.t > until) throw STOP;
   }); } catch (e) { if (e !== STOP) throw e; }
   for (const k of [...open.keys()]) close(k);
   for (const e of rep.push as (Report["push"][number] & { gaps?: number[] })[]) { const g = e.gaps!.sort((a, b) => a - b); e.mid = [g[0], g[g.length >> 1], g[g.length - 1]]; delete e.gaps; }

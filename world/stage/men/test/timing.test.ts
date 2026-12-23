@@ -26,7 +26,7 @@ describe("clip and phase of a man", () => {
     expect([...FETCHED].sort()).toEqual(Object.keys(FETCH).sort()); expect([...BORNE].sort()).toEqual(Object.keys(CREWED).sort());
     expect([...GUIDES]).toEqual(Object.entries(CREWED).flatMap(([p, c]) => c.men.flatMap((m, i) => (m.ready ? [`${p} ${i}`] : []))));
     const at = (part: string, slot: number, phase: HandlingPhase, u: number) => { const p = { id: "w5", y: 0, action: "work", reach: "low", op: null, speed: 0, target: null, carrying: null, handling: { part, at: "l", slot, crew: 1, phase, u, ms: 1000, carId: 1 } } as TimedPose; return [clipOf(p, "1914", 5000), phaseOf(p, "1914", 5000, 1)] as [string, number]; };
-    for (const [part, slot, chain] of [["radiator", 0, ["reach", "grip", "lift"]], ["tank", 0, ["seat", "release"]], ["motor", 0, ["reach", "grip", "lift"]], ["motor", 1, ["seat", "release"]], ["motor", 3, ["seat", "release"]]] as [string, number, HandlingPhase[]][]) {
+    for (const [part, slot, chain] of [["radiator", 0, ["reach", "grip", "lift"]], ["dash", 0, ["reach", "grip", "lift"]], ["dash", 0, ["seat", "release"]], ["tank", 0, ["seat", "release"]], ["motor", 0, ["reach", "grip", "lift"]], ["motor", 1, ["seat", "release"]], ["motor", 3, ["seat", "release"]]] as [string, number, HandlingPhase[]][]) {
       let last = -1; const clip = at(part, slot, chain[0], 0)[0]; expect(at(part, slot, chain[0], 0)[1]).toBeCloseTo(0, 3);
       for (const f of chain) for (let u = 0; u <= 1; u += 0.1) { const [c, q] = at(part, slot, f, u); expect(c).toBe(clip); expect(q).toBeGreaterThanOrEqual(last - 1e-3); expect(q).toBeLessThan(1); last = q; }
       expect(last).toBeGreaterThan(0.95);

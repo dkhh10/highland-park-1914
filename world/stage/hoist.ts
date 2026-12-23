@@ -11,7 +11,7 @@ import type { Grip, Held, Palm, Spot } from "./handling";
 type V3 = [number, number, number];
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 /** Metres of the car's way (0.03 m = 1 s). `cross`: over the line; `lower`: down to the frame; `align`: from the runway over to the car's own place; then down on it until `down`, slings off at `unhook`. */
-export const DROP = { reach: 0.02, across: 0.11, lower: 0.1, hold: 0.215, align: 0.15, seat: 0.235, middle: 0.3, down: 0.365, unhook: 0.385, hover: 0.42, lift: 0.62, /** From the line to the place where the next motor hangs ready (m, to the car's left). */ from: 1.49 } as const;
+export const DROP = { reach: 0.02, across: 0.11, lower: 0.1, hold: 0.215, align: 0.15, seat: 0.235, middle: 0.3, down: 0.365, unhook: 0.385, hover: 0.42, lift: 0.62, /** From the line to the place where the next motor hangs ready (m, to the car's left). */ from: 1.62 } as const;
 /** Middle between the two blocks, in the motor's own frame (m ahead), and the hand chain of the front block: ahead of the middle, to either side of the trolley, height of its wheel. */
 export const HOOK = 26.7 * 0.0254, CHAIN = { ahead: (13.7 + 4.85) * 0.0254, half: 4.6 * 0.0254, wheel: 120 * 0.0254, length: 4.25, low: 0.86 } as const;
 /** The middle runway, metres from the south end: over the middle of the way on which the motor is seated. */
@@ -37,13 +37,13 @@ export function hung(car: Car): { m: THREE.Matrix4; x: number; h: number; a: num
 }
 /** Tail of the motor, in its own frame: left hand at its side, right hand on top of the gear case. */
 export const TAIL: { left: Grip; right: Grip } = {
-  left: { p: [0.106, 0.5, 0.19], out: [-1, 0, 0], fingers: [0, 0.2, 0.98], thick: 0 },
+  left: { p: [0.106, 0.5, 0.19], out: [-1, 0, 0], fingers: [0, 0.8, 0.6], thick: 0 },
   right: { p: [-0.02, 0.638, 0.19], out: [0, -1, 0], fingers: [0.2, 0, 0.98], thick: 0 },
 };
 /** Where the two men stand: 0 leads the tail at the car's left, 1 is at the chain on its right. */
 export function hoistSpot(slot: number, car: Car, a = dropAt(car)): Spot {
   const z = B.southZ - (RUNWAY - HOOK);
-  if (slot === 0) { const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - (1.12 - 0.5 * k), z: z + 0.24, heading: NORTH + (0.5 - 1.05 * k) }; }
+  if (slot === 0) { const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - (1.12 - 0.5 * k), z: z + 0.24, heading: NORTH + (0.5 - 1.35 * k) }; }
   return { x: car.x + 0.77, z: z - HOOK - CHAIN.ahead, heading: -Math.PI / 2 };
 }
 /** Metres of hand chain that have run through his hands: only while the motor goes down. A stroke is 0.35 m, then the hand goes up again. */

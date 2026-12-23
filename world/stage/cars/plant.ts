@@ -2,7 +2,7 @@
 // platforms, hoist, slide, chutes, starter, stocks. Positions come from core/plan.ts (D248, D249); shapes from
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
-import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
+import type { CarPose, ManPose, PilePose, StageFrame, WalkBlocker } from "../contract";
 import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
@@ -114,6 +114,8 @@ export class Loads {
 const M = new THREE.Matrix4(), N = new THREE.Matrix4(), O = new THREE.Matrix4();
 const TRUCK_WHEELS = [[23.6, 8.8], [23.6, -8.8], [-23.6, 8.8], [-23.6, -8.8]].map(([x, y]) => pose(x, y, 6.7));
 const HORSE_X = -38;
+/** Half the length of a component as it lies on the floor (m); the others are shorter than 0.8 m. */
+export const HALF: Record<string, number> = { frame: 1.27, front_axle: 0.75, rear_axle: 0.75, motor: 0.5, muffler: 0.6, dash: 0.75, radiator: 0.35, tank: 0.45 };
 
 export class Plant {
   private readonly roll = new Map<string, number>();
@@ -124,6 +126,18 @@ export class Plant {
   readonly kitAt = new Map<string, THREE.Matrix4>();
   /** Is this place in the visitor's view? Set by Show. */
   sees?: Sees;
+  /** The visitor's eye and the men in this picture, for `hidden`. */
+  eye?: { x: number; y: number; z: number }; men: readonly ManPose[] = [];
+  /** Can something be laid down or taken away at this place without being seen (D259): out of the visitor's view, or behind men who stand before it; near by all of its width (2 * half) and a hand's breadth more, farther than 12 m 90 % of it? */
+  hidden(x: number, y: number, z: number, half: number): boolean {
+    if (!this.sees || !this.sees(x, z)) return true; const e = this.eye; if (!e) return false;
+    const D = Math.hypot(x - e.x, z - e.z), a0 = Math.atan2(x - e.x, z - e.z), near = D < 12, W = (half + (near ? 0.1 : 0)) / D, w = near ? 0.14 : 0.18, cover: [number, number][] = [];
+    for (const m of this.men) {
+      const d = Math.hypot(m.x - e.x, m.z - e.z); if (d < 0.5 || d > D - 0.3) continue; const high = e.y + ((y + 0.3 - e.y) * d) / D - m.y; if (high > (near ? 1.3 : 1.45)) continue; // over his shoulder
+      const a = Math.atan2(m.x - e.x, m.z - e.z) - a0, q = a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); cover.push([q - w / d, q + w / d]);
+    }
+    let n = 0; for (let i = 0; i < 40; i++) { const a = ((i + 0.5) / 20 - 1) * W; if (cover.some(([p, q]) => a > p && a < q)) n++; } return n >= (near ? 40 : 36);
+  }
   /** Parts of the kits that lie on the floor, and those a gang takes hold of now. */
   private readonly laid = new Set<string>();
   private readonly wanted = new Set<string>();
@@ -180,8 +194,8 @@ export class Plant {
         const i = Number(p.id.split(".")[1]), spot = standAt(i), own = { ...spot, y: 0, heading: standHeading(spot.row) }, [px, pz] = isCrewed(comp) ? local(own.x, own.z, own.heading, ...pileAt(comp, own)) : [p.x, p.z];
         const base = at(px, 0, pz, isCrewed(comp) ? own.heading : p.heading + (hash(p.x * 3 + p.z) - 0.5) * 0.1); // what several men lift lies where their grips are (crew.ts)
         this.kitAt.set(p.id, base);
-        // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place, at the latest when somebody reaches for it
-        if (!this.laid.has(p.id) && this.sees && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && this.sees(p.x, p.z) && !this.wanted.has(p.id)) continue;
+        // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place or men stand before it, at the latest when somebody reaches for it
+        if (!this.laid.has(p.id) && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && !this.wanted.has(p.id) && !this.hidden(p.x, 0.1, p.z, HALF[comp] ?? 0.4)) continue;
         this.laid.add(p.id);
         this.items(this.loads.unit(comp, 0, "kit"), base, p.id, hash(p.z) * 100);
       }
@@ -337,10 +351,10 @@ export class Plant {
     while (st.floor.length > Math.max(0, onFloor)) st.floor.splice(st.floor.indexOf(Math.max(...st.floor)), 1);
     for (let k = 0; k < slots.length && st.floor.length < onFloor; k++) if (k !== st.at && !st.floor.includes(k)) st.floor.push(k);
     if (step > 2 || Math.abs(this.eyeZ - (B.southZ - slots[0][1])) > 18) for (let k = 0; k < own; k++) { const m = Math.max(...st.floor); if (k !== st.at && k !== st.next && m >= own && m !== st.next && !st.floor.includes(k)) st.floor[st.floor.indexOf(m)] = k; }
-    const goal = st.next >= 0 && st.next < own ? st.next : st.next >= 0 ? 0 : st.at, [hx, hs] = slots[st.r >= 0 ? goal : 0], LIFT = y0 + DROP.lift;
+    const goal = st.next >= 0 && st.next < own ? st.next : st.next >= 0 ? 0 : st.at, [hx, hs] = slots[st.r >= 0 ? goal : 0], LIFT = y0 + DROP.lift + 0.018; // hangs as high as hoist.ts takes it over
     for (const k of st.floor) {
       const g = k !== st.next || k < own ? 0 : st.r >= 0 ? 1 : ease((st.a - DROP.across - 0.01) / (DROP.down - DROP.across - 0.01));
-      this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0] + (hx - slots[k][0]) * g, 0, B.southZ - slots[k][1] - (hs - slots[k][1]) * g, NORTH), `${p.id}/${k}`, k);
+      this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0] + (hx - slots[k][0]) * g, 0, B.southZ - slots[k][1] - (hs - slots[k][1]) * g + 0.018, NORTH), `${p.id}/${k}`, k); // 18 mm: so that it lies plumb under the slings
     }
     for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, at(slots[k][0], 0, B.southZ - slots[k][1], NORTH), hash(k + 0.5)); // an empty cradle stays where it stands
     let X = hx, S = hs, Y = LIFT, load = p.count > 0 && (!busy || st.r >= BACK.down);
@@ -354,9 +368,14 @@ export class Plant {
         const free = ease(st.r / 1.2), r = ease((st.r - BACK.up + 0.4) / (BACK.home - BACK.up + 0.4));
         X = x + (hx - x) * r; S = track + (carS - at0) * (1 - free) + (hs - track) * r; Y = y0 + 0.02 + (LIFT - y0) * ease((st.r - 0.3) / BACK.up);
       }
-    } else if (busy) Y = st.r < BACK.down ? LIFT - (LIFT - floorY) * ease((st.r - BACK.home) / (BACK.down - BACK.home)) : floorY + (LIFT - floorY) * ease((st.r - BACK.down) / (BACK.end - BACK.down));
+    } else if (busy) Y = st.r < BACK.down ? LIFT - (LIFT - floorY) * ease((st.r - BACK.home) / (BACK.down - BACK.home)) : floorY + (LIFT - floorY) * ease((st.r - BACK.down - 0.15) / (BACK.end - BACK.down - 0.15)); /* the sling closes round it first, then it rises */;
     if (st.r >= 0 && st.r >= BACK.down) X = hx + (slots[0][0] - hx) * ease((st.r - BACK.down - 0.8) / (BACK.end - BACK.down - 0.8)); // back to where the next one hangs ready
     if (!(away && st.r < 0)) mm.copy(at(X, Y, B.southZ - S, NORTH)).multiply(pose(-26.7, 0, 0));
+    if (busy && !away && st.r >= BACK.down) { // it rises as it lay, a little askew, and turns straight in the sling
+      const k = ease((st.r - BACK.down - 0.15) / (BACK.end - BACK.down - 0.15)), lay = at(hx, 0, B.southZ - hs + 0.018, NORTH).multiply(this.loads.unit("motor", 0, "floor")[1][1]), hangs = at(hx, floorY, B.southZ - hs, NORTH).multiply(pose(-26.7, 0, 0));
+      const P = V(), Q = V(), a = new THREE.Quaternion(), b = new THREE.Quaternion(), one = V(); lay.decompose(P, a, one); mm.decompose(Q, b, one);
+      mm.compose(Q.addScaledVector(P.sub(V().setFromMatrixPosition(hangs)), 1 - k), a.slerp(b, k), one);
+    }
     const trolleyX = X;
     // from here to the end of the operation the car's own motor sits in the frame
     if (st.id >= 0 && mine && !groupsOf(f.year, mine.stage, mine.fitted).has("motor")) { if (st.r >= 0) carMatrix(mine, O2); this.put("motor", `op/${mine.id}`, st.r < 0 ? mm : O2, hash(mine.id), 1); }

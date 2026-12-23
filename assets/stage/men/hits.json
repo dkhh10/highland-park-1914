@@ -765,6 +765,50 @@
      "gain": 3.0
     }
    ]
+  },
+  "dash_lift_l": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "dash_seat_l": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "R",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "dash_lift_r": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "L",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "dash_seat_r": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "L",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
   }
  }
 }

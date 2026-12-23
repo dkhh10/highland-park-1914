@@ -5,6 +5,7 @@ import { MeshoptDecoder } from "meshoptimizer";
 import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import type { Part } from "../batch";
+import { makeNut, splitSteering } from "../steering";
 
 export const parts = new Map<string, Part>();
 await MeshoptDecoder.ready;
@@ -17,3 +18,4 @@ for (const file of ["car", "plant"]) for (const n of (await io.read(resolve(impo
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(out, 3)); const ix = prim.getIndices(); if (ix) g.setIndex([...ix.getArray()!]); g.computeBoundingSphere();
   const p = parts.get(m[1]) ?? { name: m[1], lods: [], centre: new THREE.Vector3(), radius: 0 }; p.lods[Number(m[2])] = g; if (m[2] === "0") { p.centre.copy(g.boundingSphere!.center); p.radius = g.boundingSphere!.radius; } parts.set(m[1], p);
 }
+splitSteering(parts); makeNut(parts);

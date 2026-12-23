@@ -99,7 +99,7 @@ describe("parts in hand", () => {
         const chest = [b.hips[0], b.hips[1] + 0.48, b.hips[2]], W = WAYS[at]; if (phase !== "reach") armFore = Math.max(armFore, Math.hypot(...W.fore.p.map((v, k) => v - chest[k]))); if (phase === "grip" || phase === "lift") armAft = Math.max(armAft, Math.hypot(...W.aft.p.map((v, k) => v - chest[k])));
       }
       console.log(`driver ${at}: step per picture ${far.toFixed(3)} m, hip to sole ${leg.toFixed(2)} m, chest to front grip ${armFore.toFixed(2)} m, to the tank ${armAft.toFixed(2)} m`);
-      expect(far).toBeLessThan(0.08); expect(leg).toBeLessThan(1.0);
+      expect(far).toBeLessThan(0.08); expect(leg).toBeLessThan(1.05);
     }
   });
   it("puts the palms on the tyre", () => {

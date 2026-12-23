@@ -7,6 +7,7 @@ import { Batch, CarPool, readParts, type Part, type View } from "./batch";
 import { CAP } from "./caps";
 import { Contacts } from "./contact";
 import { Show } from "./show";
+import { makeNut, splitSteering } from "./steering";
 import { surfaces, type SurfaceSet } from "./surface";
 
 /** ?set=carstats writes the cost of this module to the console. */
@@ -34,7 +35,7 @@ export function createModule(): StageModule {
       const [detail, marks, car, gear] = await Promise.all([tex("detail"), tex("marks"), ctx.loadGlb("stage/cars/car.glb"), ctx.loadGlb("stage/cars/plant.glb")]);
       ktx.dispose();
       mats = surfaces(detail, marks);
-      const parts = new Map([...readParts(car), ...readParts(gear)]);
+      const parts = new Map([...readParts(car), ...readParts(gear)]); splitSteering(parts); makeNut(parts);
       pool = new CarPool(parts.values(), mats, (ctx.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend === true);
       for (const [n, p] of parts) batches.set(n, new Batch(p, pool, CAP[n] ?? 220));
       contacts = new Contacts();
@@ -52,7 +53,7 @@ export function createModule(): StageModule {
       const d = ctx.sun.direction; view.shadowX = d.x > 0.05 && d.y > 0.02 ? HALL.maxX - (3.7 * d.x) / d.y - 1 : -Infinity;
       for (const b of batches.values()) b.begin();
       contacts.begin();
-      show.frame(frame, view.eye.z, (x, z) => { spot.center.set(x, 0.4, z); return Math.hypot(x - view.eye.x, z - view.eye.z) < 20 && view.frustum.intersectsSphere(spot); });
+      show.frame(frame, view.eye.z, (x, z) => { spot.center.set(x, 0.4, z); return Math.hypot(x - view.eye.x, z - view.eye.z) < 20 && view.frustum.intersectsSphere(spot); }, view.eye);
       contacts.end();
       pool.draw.begin();
       for (const b of batches.values()) b.end(frameNo);

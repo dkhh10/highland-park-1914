@@ -9,6 +9,7 @@
 // row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
 // was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
 import type { Matrix4 } from "three/webgpu";
+import { onRim, steerOf } from "./steer";
 import { isBoarding, onBoard } from "./board";
 import { crewed, isCrewed } from "./crew";
 import { fetched, isFetched } from "./fetch";
@@ -192,7 +193,7 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
 /** A whole car that men push: `reach` (hands to the grips), `grip` (weight against it, it stands still), `move` (it rolls), `release`. The palms belong to the car, wherever his feet are. */
 function pushing(phase: HandlingPhase, u: number, slot: number, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   const c = car ?? { x: man.x, y: 0, z: man.z, heading: man.heading }, h: Held = { x: c.x, y: c.y, z: c.z, yaw: c.heading, on: "car", left: null, right: null }, g = PUSH[slot], w = phase === "reach" ? ease(u) : phase === "release" ? 1 - ease(u) : 1;
-  if (car && g) { h.left = palm(h, g.left, w); h.right = palm(h, g.right, w); }
+  if (car && g) { const s = steerOf(car); h.left = palm(h, g.on.left === "steering" ? onRim(g.left, s) : g.left, w); h.right = palm(h, g.on.right === "steering" ? onRim(g.right, s) : g.right, w); }
   return h;
 }
 /** Phases in which the part is on the car and he works on it as on any other part: his feet follow the drifting car in steps of their own (men/stance.ts). */
@@ -211,13 +212,13 @@ export function rowPlace(x: number, z: number, count: number, i: number): { x: n
 }
 
 /** The finished chassis of 1913 is pushed out by two men (S001 p.136: "pushed along by hand"; who steers, and where they take hold: estimate).
- *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels,
- *  his left hand on the rim of the steering wheel and the right one high on the back of the oval tank; slot 1 is behind, the heels of both hands against the upper edge of the rear cross member.
+ *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels, level with the
+ *  steering wheel (behind it his foot would come under the rear wheel, F38): the right hand steers on its rim, the left one pushes on the back of the dash board at its side edge; slot 1 is behind, the heels of both hands against the upper edge of the rear cross member.
  *  Where columns leave no room at its side, 2 and 3 push behind it next to each other and nobody steers. */
 export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
-  { x: 0.8, z: -0.68, turn: -0.35, on: { left: "dash", right: "tank" },
-    left: { p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 },
-    right: { p: [0.3, 0.9134, -0.287], out: [0, -0.887, 0.461], fingers: [-0.7682, 0.2952, 0.568], thick: 0 } },
+  { x: 0.8, z: -0.25, turn: -0.2, on: { left: "dash", right: "steering" },
+    left: { p: [0.375, 1.1, 0.548], out: [0, 0, 1], fingers: [0.2, 0.98, 0], thick: 0 },
+    right: { p: [0.3665, 1.3107, -0.077], out: [0, -0.6428, 0.766], fingers: [-0.8693, 0.3785, 0.3176], thick: 0.025 } },
   { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
     // on the upper rear edge, the fingers over the top: flat against the member the wrist would have to bend past 110 degrees (men, tried on the body)
     left: { p: [0.16, 0.728, -1.341], out: [0, -0.7071, 0.7071], fingers: [-0.1, 0.7036, 0.7036], thick: 0 },
