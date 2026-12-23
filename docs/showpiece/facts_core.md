@@ -79,6 +79,8 @@ late catches up while unloading.
 | Work point of an operation on the chassis | the part is named by S001: operations 3 to 8 p.144, 9 to 11 p.145, 12 to 28 p.147, 29 to 35 p.149, 36 to 45 p.150; the point is where that part sits on our model. The exact spot and how the men of one operation share it: estimate |
 | Sides of 1914 that are named: 37 right-side bolts, 42 left-side bolts | S001 p.150 |
 | Muffler work (19, 28) at the right, steering column and gear (22, 32) at the left | follows from where these parts sit on the model; not stated in S001 |
+| With the wheels on (1914, operations 36, 38, 39, 40, 44) a man at the front axle stands ahead of the wheel (1.92 m before mid wheelbase) and turns back to his work; at the steering rod he stands behind the wheel (0.52 m) | estimate; checked: the straight way from hip and shoulder to the work crosses no wheel. Where a column keeps him from that place he waits until his car has gone on |
+| Who helps to set the motor of 1913 down stands in his exact place 0.6 s before it comes down | estimate |
 | A man steps up to 0.22 m nearer to the frame when a neighbour keeps him from standing opposite his part, and only before the wheels are on (operation 33) | estimate |
 | Side of the car, posture, man's distance 1.02 m from the line axis | estimate |
 | Three men of operation 3 carry the next frame from the stack to the head of the line | estimate; S001 gives the men, not the path |
