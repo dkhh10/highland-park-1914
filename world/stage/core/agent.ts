@@ -304,6 +304,8 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
   }
   for (const m of men) if (m.moving && !m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; const l = boxesFor(m, near);
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
+    // a corner of his way that lies in an outline cannot be reached: he goes on to the next, or he would press against it for good
+    if (m.path.length > 1 && (m.x !== x || m.z !== z) && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.z) < 0.35 && l.some((b) => m.path[0][0] > b.x0 - 0.2 && m.path[0][0] < b.x1 + 0.2 && m.path[0][1] > b.z0 - 0.2 && m.path[0][1] < b.z1 + 0.2)) m.path.shift();
     if (!m.inside) goRound(m, l, x, z, dt);
     if (!m.inside) continue;
     // not thrown out at once

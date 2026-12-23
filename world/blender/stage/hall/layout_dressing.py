@@ -133,26 +133,33 @@ def dress(S, A, year, D, KIT):
         for i, y in enumerate(FY):
             if not 118 < y < 725: continue
             side = 1 if h01(i, j, 12) < .5 else -1
+            # Faces of the middle row where a man works 0.35 m from the concrete, so that nothing deeper than 0.1 m may hang or stand there. 1913: the two who
+            # lift the rear axle; stands are 12 ft apart and columns 20 ft, so it repeats every 60 ft. What was there is at the free faces. 1914: one man of line 3.
+            # At Y 123.3 the trucks turn close round the column.
+            k = round((y - 123.3) / 20); n3 = year == "1913" and j == 0
+            taken = ((1, -1) if k == 0 or k % 3 == 1 else (-1,) if k % 3 == 0 else (1,)) if n3 else (-1,) if j == 0 and k == 16 else ()
+            fire = -side if i % 5 == 2 + j else 0
+            if fire in taken: fire = 0 if -fire in taken else -fire
             for q, sd in enumerate((side, -side)):  # south and north face; the men pass on the other two
                 u = h01(i, j, 11 + 40 * q); yf = y + sd * face
                 w = h01(i, j, 61 + q)
-                if q == 1 and i % 5 == 2 + j: u = 1.  # the fire bucket hangs here
+                if n3 and sd not in taken: u *= .5 if q == 0 else .23; w *= .6  # more of them, for the other faces are bare
+                if sd == fire: u = 1.  # the fire bucket hangs here
                 # 1913: trucks turn close round the first columns, and trucks and finished cars pass between those of the west row
-                if year == "1913" and y < 130: u = w = 1.
-                elif year == "1913" and j == 0 and round((y - 163.3) / 20) % 3 == 0: u = w = 1.  # here a man at the rear axle or behind the car stands right at the column
+                if sd in taken or (year == "1913" and y < 130): u = w = 1.
                 elif year == "1913" and j == 1: w = 1.; u = 1. if .34 <= u < .44 else u
                 if u < (.34 if q == 0 else .16): p = "coat5" if j == 0 else f"coat{(0, 1, 4, 5)[int(h01(i, j, 13 + q) * 4) % 4]}"; S.put(p, x + (h01(i, j, 14 + q) - .5) * .06 + sd * mid(p), yf, rz=90 * sd)
                 elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .18, rz=4, seed=.5)
                 elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
                 busy = j == 0 and (year == "1913" or 190 < y < 560)  # men walk round these columns all day; test: clear.test.ts
                 if w < (.62 if q == 0 else .34) and not busy: p = f"foot{int(h01(i, j, 63 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 64 + q) - .5) * .1 + sd * mid(p), yf, rz=90 * sd)
-                elif w < (.74 if not busy else .42 if year == "1913" else 0): S.put("pail", x + .3, yf + sd * .24); S.put("pail", x - .25, yf + sd * .24)
+                elif w < (.74 if not busy else .42 if year == "1913" else 0): c = x - .35 * (n3 and sd < 0); S.put("pail", c + .3, yf + sd * .24); S.put("pail", c - .25, yf + sd * .24)  # 1913: a man waits at the south-east corner
                 elif .74 <= w < .80 and not busy: S.put("bucket", x - .1, yf + sd * .5)
             v = h01(i, j, 17)
             if v < .7: decal(f"chalk{int(v * 40) % 4}", x + .1, y - side * (half + .022), 1.42, .34, .21, "S" if side > 0 else "N")
             for f, sg in (("E", 1), ("W", -1)):
                 if h01(i, j, 18 + sg) < .35: decal(f"chalk{int(h01(i, j, 21 + sg) * 4) % 4}", x + sg * (half + .022), y + .1, 1.36 + .2 * h01(i, j, 23), .32, .20, f)
-            if i % 5 == 2 + j and not (year == "1913" and j == 0 and round((y - 163.3) / 20) % 3 == 0): S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
+            if fire: S.put("bucket_fire", x + fire * .21 / FT, y + fire * (half - .02), rz=90 * fire)
             if i % 4 == 1 and j == 1: S.put("switchboard", x - half, y, rz=180); decal("danger", x - half - .02, y, 2.14, .34, .22, "W")
     # window wall. The finished cars of 1913 are rolled along it with a hand's breadth to spare, so nothing stands on the floor there:
     # what the men put down lies on the sills. In 1914 the men east of line 1 have

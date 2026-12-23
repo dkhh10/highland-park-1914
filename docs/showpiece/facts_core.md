@@ -79,6 +79,10 @@ late catches up while unloading.
 | Work point of an operation on the chassis | the part is named by S001: operations 3 to 8 p.144, 9 to 11 p.145, 12 to 28 p.147, 29 to 35 p.149, 36 to 45 p.150; the point is where that part sits on our model. The exact spot and how the men of one operation share it: estimate |
 | Sides of 1914 that are named: 37 right-side bolts, 42 left-side bolts | S001 p.150 |
 | Muffler work (19, 28) at the right, steering column and gear (22, 32) at the left | follows from where these parts sit on the model; not stated in S001 |
+| With the wheels on (1914, operations 36, 38, 39, 40, 44) a man at the front axle stands ahead of the wheel (1.92 m before mid wheelbase) and turns back to his work; at the steering rod he stands behind the wheel (0.52 m) | estimate; checked: the straight way from hip and shoulder to the work crosses no wheel. Where a column or the car ahead keeps him from that place he waits; beside line 3 the columns stand too close, so these men work from the left (the side is an estimate) |
+| Who helps to set the motor of 1913 down stands in his exact place 0.6 s before it comes down | estimate |
+| At the front axle the man of operation 39 works opposite the radiator man (38), who is still at the same car; on line 3, where only the left side is free, 38 keeps the place and 39 waits | estimate; no open source names a side for operations 36, 38, 39, 40 or 44 (looked up in `chassis_open.md` and in the operation texts of S001 in `sim/params/chassis_B.json`) |
+| Tank, dash and radiator of 1914 are in a man's hands for 4.6 to 6.1 s; the test asks for at least 4 pieces of each in 240 s, each 4 to 15 s in hands | measured; limits are estimates. Before the men fetched only when their operation begins, nine of them stood for 150 to 200 s with the part in their hands, and the old limit (more than 1000 pictures) counted that waiting, see the table below |
 | A man steps up to 0.22 m nearer to the frame when a neighbour keeps him from standing opposite his part, and only before the wheels are on (operation 33) | estimate |
 | Side of the car, posture, man's distance 1.02 m from the line axis | estimate |
 | Three men of operation 3 carry the next frame from the stack to the head of the line | estimate; S001 gives the men, not the path |
@@ -261,3 +265,11 @@ finished 160-450 ms after the submit. The empty page has the same stretches, so 
 which program is not known. 1913 was late more often than the empty page and 1914 less often: with three rounds that may be chance or
 our heavier frame, this is not separated. Median and p99 of single live runs (`core/test/shell.ui.ts --size 2560x1440`): 1913 16.7 / 16.8 ms
 at load 12 and 66.7 / 150 at load 21; 1914 16.8 / 167 and 16.7 / 16.8 in the same two runs.
+
+Parts of 1914 in hands, 240 s, pictures at 10 per second in the phases lift, move and seat (reason for the change of `cars/test/supply.test.ts`):
+
+| state | pieces | tank | dash | radiator | longest in one man's hands |
+|---|---|---|---|---|---|
+| before (868148aa) | 27 | 6524 | 6687 | 6076 | 201 s |
+| men fetch when the operation begins (e8b16625) | 18 | 304 | 278 | 354 | 6 s |
+| 09746b45 | 18 | 304 | 278 | 362 | 6 s |

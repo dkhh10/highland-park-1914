@@ -141,7 +141,8 @@ export class ChoreoB {
       s.workers.forEach((m, k) => {
         const list = line ? (LINE_OPS[op] ?? [{ a: 0, h: 0.6, side: 0, reach: "over_frame" } as Anchor]) : [{ a: 0, h: 1.1, side: 1, reach: "waist" } as Anchor];
         const base = list[k % list.length], extra = Math.floor(k / list.length);
-        const side = (base.side || (FETCHED[op] ? fetchSide(line) : (L.ordinal + line) % 2 ? 1 : -1)) as 1 | -1;
+        const open = (q: number) => !line || base.stand === undefined || !COLUMN_X.some((c) => Math.abs(c - (B.lineX[line - 1] - q * B.standOff)) < COLUMN_HALF + 0.26); // beside a column nobody fits ahead of a wheel
+        const turn = op === 39 ? -fetchSide(line) /* the radiator man (38) is still at the same car */ : (L.ordinal + line) % 2 ? 1 : -1, side = (base.side || (FETCHED[op] ? fetchSide(line) : open(turn) || !open(-turn) ? turn : -turn)) as 1 | -1;
         this.seats.set(m, { m, line: line as 0 | 1 | 2 | 3, side, k, station: L.ordinal, st: L.id, anchor: extra ? { ...base, a: base.a - 0.7 * extra } : base, zone: L.zone ? [L.zone.startM, L.zone.endM] : [0, 0] });
       });
     }
@@ -150,7 +151,7 @@ export class ChoreoB {
   private sortSeats(): void {
     this.rows = Array.from({ length: 8 }, () => []);
     for (const s of this.seats.values()) if (s.line) this.rows[s.line * 2 + (s.side === 1 ? 0 : 1)].push(s);
-    for (const r of this.rows) r.sort((a, b) => a.station - b.station || a.anchor.a - b.anchor.a || a.k - b.k);
+    for (const r of this.rows) r.sort((a, b) => a.station - b.station || (a.anchor.stand ?? a.anchor.a) - (b.anchor.stand ?? b.anchor.a) || a.k - b.k);
   }
 
   // ------------------------------------------------------------------ cars
@@ -343,8 +344,8 @@ export class ChoreoB {
     const lo = s.zone[0] - 0.25, hi = s.zone[1] + 0.35;
     const u = w?.unit ?? null, c = u !== null ? this.body.get(u) : undefined;
     if (c && (w!.state === "working" || w!.state === "waiting_part")) {
-      const d = B.southZ - c.z, over = w!.following ? 3.6 : 0;
-      return { s: Math.max(lo, Math.min(hi + over, d + s.anchor.a * 0.85)), on: c, next: 0, car: c };
+      const d = B.southZ - c.z, over = (w!.following ? 3.6 : 0) + Math.max(0, s.anchor.stand ?? 0); // his car is in the zone, he himself is ahead of it
+      return { s: Math.max(lo, Math.min(hi + over, d + (s.anchor.stand ?? s.anchor.a * 0.85))), on: c, next: 0, car: c };
     }
     // between two cars he goes back to where the next one meets him
     let best: Car | null = null, bd = Infinity;
@@ -353,7 +354,7 @@ export class ChoreoB {
       if (d >= -0.05 && d < bd) [best, bd] = [q, d];
     }
     void t;
-    const meet = best ? B.southZ - best.z + s.anchor.a * 0.85 : (lo + hi) / 2;
+    const meet = best ? B.southZ - best.z + (s.anchor.stand ?? s.anchor.a * 0.85) : (lo + hi) / 2;
     return { s: Math.max(lo + 0.2, Math.min(hi - 0.2, meet)), on: null, next: bd, car: best };
   }
 
@@ -373,7 +374,8 @@ export class ChoreoB {
       const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); const w = W.get(s.m);
         const h = H.get(s.m) ?? null;
         const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put;
-        return { s, w, lift, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, pin: !!(h || put) };
+        const firm = !h && !put && !!q.on && w?.state === "working" && s.anchor.stand !== undefined; // out of his place he would work through the wheel: his neighbour makes room
+        return { s, w, lift, firm, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, pin: !!(h || put) };
       });
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
@@ -384,7 +386,7 @@ export class ChoreoB {
           const gap = pos[i] - pos[i - 1];
           if (gap < G) {
             const d = (G - gap) / 2 + 1e-4;
-            const a = row[i - 1].pin, b = row[i].pin; if (a && b) continue; // who handles a wheel, a tank or a radiator stays, his neighbour makes room
+            const A = row[i - 1], C = row[i], a = A.pin || A.firm && !C.pin /* of two at one car the earlier operation keeps the place */, b = C.pin || C.firm && !A.pin && !A.firm; if (a && b) continue; // who handles a wheel, a tank or a radiator stays, his neighbour makes room
             pos[i - 1] -= a ? 0 : b ? 2 * d : d; pos[i] += b ? 0 : a ? 2 * d : d;
           }
         }
@@ -408,17 +410,19 @@ export class ChoreoB {
         if (r.on) {
           const a = Math.max(-1.45, Math.min(1.6, r.s.anchor.a)), reach = Math.max(-0.58, Math.min(0.58, r.on.z - a - z));
           // where a neighbour or a column keeps him from standing at his part, he works at the near end of it: an arm is no longer than that
+          // a column keeps him from his place ahead of the wheel (or behind it): he would work through the wheel, so he stands and waits until his car has gone on
+          const clear = r.s.anchor.stand === undefined || Math.abs(r.on.z - r.s.anchor.stand - z) < 0.06;
           const deep = B.standOff - r.s.anchor.l, arm = Math.sqrt(ARM * ARM - reach * reach);
-          if (work) near = Math.max(r.s.anchor.near, opNumber(r.s.st) < 33 ? Math.min(CLOSER, deep - arm) : 0); // no wheels yet: he steps up to the frame when a neighbour keeps him from his part
-          target = [x + side * Math.min(deep, near + arm), r.on.y + r.s.anchor.h, z + reach];
-          heading = faceTo(x + side * near, z, target[0], target[2]);
+          if (work && clear) near = Math.max(r.s.anchor.near, opNumber(r.s.st) < 33 ? Math.min(CLOSER, deep - arm) : 0); // no wheels yet: he steps up to the frame when a neighbour keeps him from his part
+          target = clear ? [x + side * Math.min(deep, near + arm), r.on.y + r.s.anchor.h, z + reach] : null;
+          if (target) heading = faceTo(x + side * near, z, target[0], target[2]);
         } else {
           // he waits and shows it: his eyes are on the car that comes from the south, more so the nearer it is; with none near he stands easy
           const idle = (hash01(r.s.station, line, r.s.k) - 0.5) * 0.9 - 0.2, off = r.car && r.next < 9 ? faceTo(x, z, B.lineX[line - 1], r.car.z - CAR.front) - heading : 0, turn = Math.min(1.15, Math.abs(Math.atan2(Math.sin(off), Math.cos(off))));
           heading -= side * (turn > 0.25 ? turn + idle * 0.3 : idle);
         }
         out.set(r.s.m, {
-          key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x: x + side * near, z, heading, action: work ? "work" : st === "resting" ? "rest" : "wait",
+          key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x: x + side * near, z, heading, action: work && target ? "work" : st === "resting" ? "rest" : "wait",
           reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
         });
         const o = this.agents.get(r.s.m)!; // his place is close at the car, between its axles, until he has stepped back

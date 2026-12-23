@@ -7,8 +7,10 @@
 import type { WorkReach } from "../contract";
 
 /** One man's work point: a = metres ahead of mid wheelbase, h = height above the floor plane of the tyres, side +1 left / -1 right / 0 alternate by line position. */
-export interface Anchor { a: number; h: number; side: 1 | -1 | 0; reach: WorkReach; /** How far the point lies from the car's axis, and how much nearer than the others he steps to it (m). */ l: number; near: number }
-const w = (a: number, side: 1 | -1 | 0, reach: WorkReach = "over_frame", h = 0.62, l = 0.3, near = 0): Anchor => ({ a, h, side, reach, l, near });
+export interface Anchor { a: number; h: number; side: 1 | -1 | 0; reach: WorkReach; /** How far the point lies from the car's axis, and how much nearer than the others he steps to it (m). */ l: number; near: number; /** Where he stands, metres ahead, if not opposite his work: at the front axle a wheel is in the way of his trunk once the wheels are on. */ stand?: number }
+const w = (a: number, side: 1 | -1 | 0, reach: WorkReach = "over_frame", h = 0.62, l = 0.3, near = 0, stand?: number): Anchor => ({ a, h, side, reach, l, near, stand });
+/** With the wheels on (operation 34 and later) a man works at the front axle from ahead of the wheel, turned back to it, or at the steering rod from behind it. Estimates. */
+const BEFORE = 1.92, BEHIND = 0.52;
 
 /** Main line, State B, operation number to work points (one per man; more men repeat the list shifted). */
 export const LINE_OPS: Record<number, Anchor[]> = {
@@ -27,7 +29,7 @@ export const LINE_OPS: Record<number, Anchor[]> = {
   16: [w(0.45, 1, "over_frame", 0.62, 0.31), w(0.45, -1, "over_frame", 0.62, 0.31)], // rear crank-case brackets on the frame
   17: [w(-1.03, 0, "low", 0.4, 0.52)], // grease cups
   18: [w(0.55, 1, "waist", 0.72, 0.4), w(0.55, -1, "waist", 0.72, 0.4)], // dash assembly
-  19: [w(-0.9, -1, "low", 0.54, 0.26)], // muffler, at the right of the car
+  19: [w(-0.9, -1, "low", 0.52, 0.31)], // muffler, at the right of the car
   20: [w(0.5, 0, "waist", 1.0)], 21: [w(0.1, 0, "low", 0.5)], 22: [w(0.95, 1, "over_frame", 0.6, 0.28)], // name plate on the dash; pedals; steering column to the frame
   23: [w(1.18, 0, "over_frame", 0.77, 0.19, 0.06)], 24: [w(0.6, 0)], 25: [w(1.27, 1, "over_frame", 0.61, 0.32), w(0.55, -1, "over_frame", 0.66, 0.4)], // commutator; gas pipe; pins at lamp brackets and dash
   26: [w(0.5, 1, "waist", 0.95), w(0.5, -1, "waist", 0.95)], 27: [w(1.27, 0, "over_frame", 0.64)], 28: [w(-0.6, -1, "low", 0.56, 0.27)], // hood blocks; radiator studs; muffler bolts
@@ -36,10 +38,10 @@ export const LINE_OPS: Record<number, Anchor[]> = {
   32: [w(0.92, 1, "over_frame", 0.66)], // steering-gear bracket
   33: [w(1.27, 1, "low", 0.4), w(1.27, -1, "low", 0.4)], // wheels
   34: [w(0.7, 0)], 35: [w(0.9, 1, "over_frame", 0.8), w(-0.8, 1, "waist", 0.8), w(0.2, -1, "waist", 0.9)], // checkers
-  36: [w(1.2, 0, "low", 0.45)], 37: [w(0.7, -1, "over_frame", 0.74, 0.24)], // steering rod; magneto wire and the bolts of the right side
-  38: [w(1.5, 0, "waist", 0.95)], 39: [w(1.4, 0, "waist", 1.0)], 40: [w(1.3, 0, "low", 0.58)], // radiator, its water connection, nuts of its studs
+  36: [w(1.08, 0, "low", 0.45, 0.42, 0.1, BEHIND)], 37: [w(0.7, -1, "over_frame", 0.74, 0.24)], // steering rod; magneto wire and the bolts of the right side
+  38: [w(1.5, 0, "waist", 0.95, 0.3, 0.14, BEFORE)], 39: [w(1.35, 0, "waist", 0.9, 0.28, 0.2, BEFORE)], 40: [w(1.34, 0, "low", 0.58, 0.28, 0.2, BEFORE)], // radiator, its water connection, nuts of its studs
   41: [w(0.1, 0, "low", 0.4)], 42: [w(0.92, 1, "over_frame", 0.66)], 43: [w(0.55, 0, "waist", 0.95, 0.38)], // bolts of the left side; final inspection
-  44: [w(1.5, 1, "waist", 1.0), w(-0.6, -1, "low", 0.5)], 45: [w(-0.1, 0, "waist", 0.95)],
+  44: [w(1.35, 1, "waist", 0.9, 0.28, 0.2, BEFORE), w(-0.6, -1, "low", 0.5)], 45: [w(0.43, 0, "waist", 0.93, 0.15, 0.1)],
 };
 /** What a man of this operation has in his hands when the next car comes near (parts: S001 pp.142-150; that he holds it ready: estimate). */
 export const HELD: Readonly<Record<number, string>> = {
@@ -59,7 +61,7 @@ export interface Place { a: number; l: number; at: [number, number, number]; rea
 const pl = (a: number, l: number, at: [number, number, number], reach: WorkReach): Place => ({ a, l, at, reach });
 export const PLACES = {
   S1: pl(0.42, 0.66, [0.6, 0.25, 0.68], "over_frame"), S2: pl(-0.42, 0.66, [-0.35, 0.27, 0.68], "over_frame"),
-  S3: pl(0.42, -0.66, [0.6, -0.25, 0.68], "over_frame"), S4: pl(-0.42, -0.66, [-0.35, -0.27, 0.55], "low"),
+  S3: pl(0.42, -0.66, [0.6, -0.25, 0.68], "over_frame"), S4: pl(-0.42, -0.66, [-0.35, -0.33, 0.58], "low"),
   F: pl(2.08, 0, [1.31, 0, 0.58], "waist"), R: pl(-1.98, 0, [-1.35, 0, 0.45], "low"),
   WFL: pl(1.27, 1.14, [1.27, 0.75, 0.38], "low"), WFR: pl(1.27, -1.14, [1.27, -0.75, 0.38], "low"),
   WRL: pl(-1.27, 1.14, [-1.27, 0.75, 0.38], "low"), WRR: pl(-1.27, -1.14, [-1.27, -0.75, 0.38], "low"),
