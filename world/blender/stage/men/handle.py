@@ -44,6 +44,19 @@ def legs_t(B, R, r, an, fr, slack=.997):
     return R, r
 
 
+def knees(B, R, r, out=.30, own=0.):
+    """Turns each leg about the line from hip to ankle so that the knee points over the foot, `out` (rad) outward: the solver keeps the way the knee had in the capture. own: share of that kept."""
+    J = B.J
+    for t in range(len(R)):
+        P = fk(J, R[t], r[t]); pv = R[t][0] @ [0, 0, 1.]; yaw = np.arctan2(pv[0], pv[2])
+        for k, sg in (("L", 1), ("R", -1)):
+            h, n, f = (P[BI[b + k]] for b in ("thigh.", "shin.", "foot.")); ax = unit3(f - h); pr = lambda v: v - ax * (v @ ax); a = pr(n - h); w = pr(np.array([np.sin(yaw + sg * out), 0, np.cos(yaw + sg * out)]))
+            if np.linalg.norm(a) < .004: continue
+            q = np.arctan2(np.cross(a, w) @ ax, a @ w) * (1 - own); M = rot(ax, q)
+            for b in ("thigh.", "shin."): R[t][BI[b + k]] = M @ R[t][BI[b + k]]
+    return R, r
+
+
 def step(t, a, b, p0, p1, y0, y1, up=.075):
     """One step of a foot: place and yaw (deg) before and after, seconds a..b; leaves with the heel, lands flat. -> places (n,3), yaw (rad), pitch (rad)."""
     u = ramp(t, a, b); w = np.where((t > a) & (t < b), np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)), 0.)
@@ -155,7 +168,7 @@ def torus(c, r=R_TREAD - TYRE / 2, q=TYRE / 2, n=48, m=10, side=False):
 
 
 def report(B, R, r, d):
-    J = B.J; P = fk_all(J, R, r); g = lambda M, v: np.einsum("tij,j->ti", M, v); deg = lambda u, v: np.degrees(np.arccos(np.clip((u * v).sum(1) / np.linalg.norm(u, axis=1) / np.linalg.norm(v, axis=1), -1, 1)))
+    J = B.J; P = fk_all(J, R, r); side = np.einsum("tij,j->ti", R[:, 0], [1., 0, 0]); gap_ = ((P[:, BI["shin.L"]] - P[:, BI["shin.R"]]) * side).sum(1); print("knees apart, least %.2f" % gap_.min(), "CROSSED" if gap_.min() < .07 else ""); g = lambda M, v: np.einsum("tij,j->ti", M, v); deg = lambda u, v: np.degrees(np.arccos(np.clip((u * v).sum(1) / np.linalg.norm(u, axis=1) / np.linalg.norm(v, axis=1), -1, 1)))
     for k in "LR": w = deg(g(R[:, BI["hand." + k]], J[BI["f31." + k]] - J[BI["hand." + k]]), P[:, BI["hand." + k]] - P[:, BI["foreb." + k]]); e = deg(P[:, BI["forea." + k]] - P[:, BI["uparm." + k]], P[:, BI["hand." + k]] - P[:, BI["forea." + k]]); print(k, "wrist bend every 10th frame", w[::10].astype(int), "elbow", e[::10].astype(int))
     tn = np.degrees(np.linalg.norm(rlog(np.einsum("tbij,tbkj->tbik", R[1:], R[:-1])), axis=2)); w = np.argsort(-tn.max(1))[:5]; print("quickest turns", [(int(i), BONES[tn[i].argmax()], int(tn[i].max())) for i in w])
     print("pelvis", P[::10, 0, 1].round(2), "head y", P[::10, BI["head"], 1].round(2), "head z - wheel z", (P[:, BI["head"], 2] - d["part"][:, 2])[::10].round(2))
