@@ -128,6 +128,7 @@ def dress(S, A, year, D, KIT):
 
     # ---------------------------------------------------------------- at the columns
     face = half + .012 / FT
+    mid = lambda p: sum(KIT[p]["lods"][0][e][1] for e in ("lo", "hi")) / 2 / FT  # so that they hang and stand in the middle of the face: the men pass at the corners
     for j, x in enumerate(D["rowsX"]):
         for i, y in enumerate(FY):
             if not 118 < y < 725: continue
@@ -138,18 +139,20 @@ def dress(S, A, year, D, KIT):
                 if q == 1 and i % 5 == 2 + j: u = 1.  # the fire bucket hangs here
                 # 1913: trucks turn close round the first columns, and trucks and finished cars pass between those of the west row
                 if year == "1913" and y < 130: u = w = 1.
+                elif year == "1913" and j == 0 and round((y - 163.3) / 20) % 3 == 0: u = w = 1.  # here a man at the rear axle or behind the car stands right at the column
                 elif year == "1913" and j == 1: w = 1.; u = 1. if .34 <= u < .44 else u
-                if u < (.34 if q == 0 else .16): S.put(f"coat{int(h01(i, j, 13 + q) * 6) % 6}", x + (h01(i, j, 14 + q) - .5) * .2 - .25 * sd, yf, rz=90 * sd)
+                elif year == "1914" and j == 0 and abs(y - 203.3) < 1 and sd > 0: u = w = 1.  # the way of the men who carry to the head of line 3
+                if u < (.34 if q == 0 else .16): p = f"coat{int(h01(i, j, 13 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 14 + q) - .5) * .06 + sd * mid(p), yf, rz=90 * sd)
                 elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .45, rz=8, seed=.5)
                 elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
-                if w < (.62 if q == 0 else .34): S.put(f"foot{int(h01(i, j, 63 + q) * 6) % 6}", x + (h01(i, j, 64 + q) - .5) * .5, yf, rz=90 * sd)
+                if w < (.62 if q == 0 else .34): p = f"foot{int(h01(i, j, 63 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 64 + q) - .5) * .1 + sd * mid(p), yf, rz=90 * sd)
                 elif w < .74: S.put("pail", x + .3, yf + sd * .4); S.put("pail", x - .25, yf + sd * .45)
                 elif w < .80: S.put("bucket", x - .1, yf + sd * .5)
             v = h01(i, j, 17)
             if v < .7: decal(f"chalk{int(v * 40) % 4}", x + .1, y - side * (half + .022), 1.42, .34, .21, "S" if side > 0 else "N")
             for f, sg in (("E", 1), ("W", -1)):
                 if h01(i, j, 18 + sg) < .35: decal(f"chalk{int(h01(i, j, 21 + sg) * 4) % 4}", x + sg * (half + .022), y + .1, 1.36 + .2 * h01(i, j, 23), .32, .20, f)
-            if i % 5 == 2 + j: S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
+            if i % 5 == 2 + j and not (year == "1913" and j == 0 and round((y - 163.3) / 20) % 3 == 0): S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
             if i % 4 == 1 and j == 1: S.put("switchboard", x - half, y, rz=180); decal("danger", x - half - .02, y, 2.14, .34, .22, "W")
     # window wall. The finished cars of 1913 are rolled along it with a hand's breadth to spare, so nothing stands on the floor there:
     # what the men put down lies on the sills. In 1914 the boxes stand in the recess under them, behind the face of the piers' inner edge.
