@@ -78,7 +78,7 @@ describe("the next motor", () => {
   const car = (id: number, x: number, s: number, stage: string | null = null): CarPose => ({ id, x: x * FT, y: 0, z: B.southZ - s, heading: Math.PI, stage, rolled: 0 });
   const at = (cars: CarPose[]) => ({ cars }) as unknown as StageFrame;
   it("is found from the way the cars go, on the lines beside the visitor", () => {
-    const S = ZONES[10].startM, a = at([car(1, 813, S - 1.03), car(2, 813, S - 5.03), car(3, 789.2, S - 0.53), car(4, 813, S + 1)]), b = at([car(1, 813, S - 1), car(2, 813, S - 5), car(3, 789.2, S - 0.5), car(4, 813, S + 1.03)]);
+    const S = ZONES[10].startM, a = at([car(1, 813, S - 1.03), car(2, 813, S - 5.04), car(3, 789.2, S - 0.53), car(4, 813, S + 1)]), b = at([car(1, 813, S - 1), car(2, 813, S - 5), car(3, 789.2, S - 0.5), car(4, 813, S + 1.03)]);
     expect(untilDrop(a, b, 1, 5)).toMatchObject({ car: 1 });
     expect(untilDrop(a, b, 1, 5)!.seconds).toBeCloseTo(33.3, 0);
     expect(untilDrop(a, b, 1, 40)).toMatchObject({ car: 2 });

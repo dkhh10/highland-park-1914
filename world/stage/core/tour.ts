@@ -33,9 +33,9 @@ const HIGH = 9.6;
 const k = (t: number, X: number, Y: number, yaw: number, pitch: number, Z = EYE): Key => ({ t, X, Y, Z, yaw, pitch });
 
 /** Seconds of the walk before the men of 1913 set out for the motor; they need 14 to have it over the frame (core/ops.ts CARRY). */
-export const LEAD = 3.5;
+export const LEAD = 4;
 /** Seconds after the opening state at which each year is first seen: in 1913 men set out for a motor LEAD seconds later, at a stand of the window row where no truck comes between; in 1914 the guided walk picks its own moment. */
-export const OPENING: Record<Year, number> = { "1913": 1212, "1914": 63 };
+export const OPENING: Record<Year, number> = { "1913": 1211.5, "1914": 63 };
 /** Where the lines of both years are looked at and the year changes: over the lane between two chains, the motor hoists right ahead. No head is nearer than 2.5 m (test). */
 const ABOVE = { X: 806.5, Y: 287 };
 /** From the car whose motor is carried: ahead and to its left (m): at the edge of the window aisle beside the next car, and where the visitor has walked up to when the men lift; nobody stands between (searched in the live state, test). */
