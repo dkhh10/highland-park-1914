@@ -175,7 +175,7 @@ grid of 48 x 48 x 48 colours, at most 3 of 255 off in two views). A coarser fift
 Tone curve: contrast 1.2 around 0.18 as before, but with a shoulder; the old one cut off everything above 0.75. Chosen by the shape of the curve, not by a photograph.
 
 Reach: a man of 1914 stands so that his work is 0.78 m before him or nearer (estimate; an arm's length with a slight bend). Heavy parts of 1913 are carried by a
-group at 0.45 m/s and held 0.7 s over their place (estimates, `HAUL` in `ops.ts`); the men's places at the part are estimates too, set by where the hands lie. A loaded man whose way lies beside where he faces goes in side steps of at most 0.75 m/s until he has turned. A hand truck has one man at the
+group at 0.45 m/s and held 0.7 s over their place (estimates, `HAUL` in `ops.ts`); the men's places at the part are estimates too, set by where the hands lie. A loaded man whose way lies beside where he faces goes in side steps of at most 0.75 m/s until he has turned. A group with a part goes at 0.7 m/s on the average at most when the operation is short, unless a man of it comes late (estimate). Loaded and sideways faster than 0.9 m/s: 4 to 6 % of that time in 1913, before 6 to 8 % (two stretches of 110 s, seed 1). A hand truck has one man at the
 bar, 1.65 m behind its centre, since the bar is 0.58 m wide; the others of its crew walk at the sides (estimates).
 
 Open: a cool gloss on the floor in the shade beside sun patches, also under a car or a truck. It stays with reflections off and with haze off; it comes from the

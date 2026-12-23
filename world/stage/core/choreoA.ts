@@ -6,7 +6,7 @@ import type { CarPose, PilePose, TruckPose } from "../contract";
 import type { FloorView, Layout, SimEvent, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
 import { wrap, Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
-import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_OVER, HAUL_PACE, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
+import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_OVER, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
@@ -258,7 +258,7 @@ export class ChoreoA {
   private raised(id: string, op: { startT: number; endT: number }): number {
     const { on, k } = this.timing(id, op), H = HAUL[id];
     const way = Math.hypot(KIT_AT[id][0] - H.home[0], KIT_AT[id][1] - H.home[1]);
-    return on - k * (HAUL_OVER + (way / HAUL_PACE) * 1000) - CARRY.up;
+    return on - k * HAUL_OVER - Math.max((k * way) / HAUL_PACE, way / HAUL_TOP) * 1000 - CARRY.up;
   }
   /** Heavy parts off the floor: stand and part, with the ms at which all men of the group had hold of it. */
   private readonly lifted = new Map<string, number>();
