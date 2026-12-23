@@ -150,33 +150,42 @@ if (tape) {
   SCENES.length = 0; only.length = 0;
   SCENES.push({ name: "film", seconds: st[st.length - 1].t + 1 / 60, path: [], clock: [] });
 }
-const work = SCENES.filter((s) => !only.length || only.includes(s.name)).map((s) => { const t0 = performance.now(), st = tape ? (JSON.parse(readFileSync(resolve(tape), "utf8")) as Step[]) : steps(s); console.log(`${s.name}: score of ${st.length} frames in ${Math.round(performance.now() - t0)} ms, ${st.reduce((a, b) => a + (b.out?.sounds.length ?? 0), 0)} sounds`); return { s, st }; });
+/** One scene at a time: the scores of many would fill the memory. */
+const work = SCENES.filter((s) => !only.length || only.includes(s.name)), scored = (s: Scene): Step[] => {
+  const t0 = performance.now(), st = tape ? (JSON.parse(readFileSync(resolve(tape), "utf8")) as Step[]) : steps(s);
+  console.log(`${s.name}: score of ${st.length} frames in ${Math.round(performance.now() - t0)} ms, ${st.reduce((a, b) => a + (b.out?.sounds.length ?? 0), 0)} sounds`);
+  return st;
+};
 const { createServer } = await import("vite");
 const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
 await server.listen();
 const { chromium } = await import("playwright-core"), browser = await chromium.launch({ channel: "chrome", headless: true });
 const report: Record<string, unknown> = {};
 try {
-  const page = await browser.newPage();
-  page.on("console", (m) => { if (m.type() === "error") console.log("[page]", m.text().slice(0, 600)); });
-  page.on("pageerror", (e) => console.log("[page error]", e.message));
-  await page.goto(`${server.resolvedUrls!.local[0]}audio/dev/render.html`);
-  await page.waitForFunction(() => "__render" in window, undefined, { timeout: 60_000 });
-  for (const { s, st } of work) {
+  for (const s of work) {
+    const page = await browser.newPage();
+    page.on("console", (m) => { if (m.type() === "error") console.log("[page]", m.text().slice(0, 600)); });
+    page.on("pageerror", (e) => console.log("[page error]", e.message));
+    await page.goto(`${server.resolvedUrls!.local[0]}audio/dev/render.html`);
+    await page.waitForFunction(() => "__render" in window, undefined, { timeout: 60_000 });
+    let st = scored(s);
     // in pieces: a film's score is tens of megabytes
     await page.evaluate("window.__steps = []");
     for (let i = 0; i < st.length; i += 400) await page.evaluate((x) => void (window as unknown as { __steps: unknown[] }).__steps.push(...x), st.slice(i, i + 400) as unknown[]);
+    st = [];
     const res = await page.evaluate(([n, c]) => { const w = window as unknown as { __steps: unknown[]; __render(a: unknown, b: unknown, c: unknown): Promise<unknown> }; return w.__render(w.__steps, n, c); }, [s.seconds, !!s.calm] as const) as Result;
+    await page.close();
     const l = fromB64(res.left), r = fromB64(res.right), wav = join(OUT, `${s.name}.wav`);
     writeWav(wav, [l, r]);
     execFileSync("ffmpeg", ["-y", "-v", "error", "-i", wav, "-lavfi", "aformat=channel_layouts=stereo,showspectrumpic=s=1400x620:legend=1:scale=log:fscale=log:drange=90:limit=-8:stop=16000", "-frames:v", "1", "-q:v", "4", join(OUT, `${s.name}.jpg`)]);
     const ms = [...res.frameMs].sort((a, b) => a - b), all = measure(l, r), { log, ...stats } = res.stats;
     const near = (log ?? []).filter((q) => q.place !== "field");
-    report[s.name] = { ...all, parts: s.clock.length > 1 ? s.clock.map((c, i) => ({ ...c, ...measure(l, r, c.at + (i ? 1 : 0), s.clock[i + 1]?.at ?? s.seconds), perSecond: undefined })) : undefined, engineMs: { median: ms[ms.length >> 1], p99: ms[Math.floor(ms.length * 0.99)] }, renderRatio: Math.round((1000 * res.renderMs) / (s.seconds * 1000)) / 1000, dropped: res.dropped, starts: stats.starts, places: { hrtf: stats.hrtf, pan: stats.pan, field: stats.field, drop: stats.drop }, shots: stats.shots, loudest: near.sort((a, b) => b.level - a.level).slice(0, 12).map((q) => `${q.t.toFixed(1)}s ${q.shot} ${q.level.toFixed(0)} dB ${q.x.toFixed(1)},${q.z.toFixed(1)}`) };
+    report[s.name] = { ...all, parts: s.clock.length > 1 ? s.clock.flatMap((c, i) => { const from = c.at + (i ? 1 : 0), to = s.clock[i + 1]?.at ?? s.seconds; return to - from < 2 ? [] : [{ ...c, ...measure(l, r, from, to), perSecond: undefined }]; }) : undefined, engineMs: { median: ms[ms.length >> 1], p99: ms[Math.floor(ms.length * 0.99)] }, renderRatio: Math.round((1000 * res.renderMs) / (s.seconds * 1000)) / 1000, dropped: res.dropped, starts: stats.starts, places: { hrtf: stats.hrtf, pan: stats.pan, field: stats.field, drop: stats.drop }, shots: stats.shots, loudest: near.sort((a, b) => b.level - a.level).slice(0, 12).map((q) => `${q.t.toFixed(1)}s ${q.shot} ${q.level.toFixed(0)} dB ${q.x.toFixed(1)},${q.z.toFixed(1)}`) };
     if (s.name === "probe") for (const [i, [name]] of PROBE.entries()) {
       const a = Math.round((i * 2.5 + 0.05) * RATE), e = (x: Sig, f: number, n: number) => rms(x, a + Math.round(f * RATE), a + Math.round(n * RATE)) ** 2 * (n - f), first = e(r, 0, 0.03) / e(l, 0, 0.03), early = e(l, 0, 0.08) + e(r, 0, 0.08), late = e(l, 0.08, 2.3) + e(r, 0.08, 2.3);
       console.log(`  ${name.padEnd(11)} right minus left in the first 30 ms ${r1(10 * Math.log10(first))} dB, early to late (C80) ${r1(10 * Math.log10(early / late))} dB, level ${r1(10 * Math.log10(early + late))} dB, centroid ${Math.round(centroid(l.slice(a, a + RATE).map((v, j) => v + r[a + j])))} Hz`);
     }
+    writeFileSync(join(OUT, "report.json"), JSON.stringify(report, null, 1));
     console.log(s.name, JSON.stringify({ ...(report[s.name] as object), shots: undefined, loudest: undefined, parts: undefined }));
   }
 } finally {
@@ -187,10 +196,9 @@ void spectra;
 const film = argOf("film", "");
 if (tape && film) {
   // the sound opens and closes softly; --skip s: the film leaves out its first seconds
-  const to = resolve(film), from = Number(argOf("skip", "0")), end = work[0].s.seconds - from, tmp = to.replace(/(\.\w+)$/, ".sound$1");
+  const to = resolve(film), from = Number(argOf("skip", "0")), end = work[0].seconds - from, tmp = to.replace(/(\.\w+)$/, ".sound$1");
   execFileSync("ffmpeg", ["-y", "-v", "error", "-i", to, "-ss", String(from), "-i", join(OUT, "film.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `afade=t=in:d=0.4,afade=t=out:st=${Math.max(0, end - 0.6).toFixed(2)}:d=0.6`, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", tmp]);
   renameSync(tmp, to);
   console.log(`${to} has its sound`);
 }
-writeFileSync(join(OUT, "report.json"), JSON.stringify(report, null, 1));
 process.exit(0);

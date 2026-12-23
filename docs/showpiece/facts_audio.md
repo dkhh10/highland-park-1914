@@ -52,6 +52,19 @@ faster one. That bed takes its loudness from the same plant at real pace and is 
 to 5 dB (1000x) above it; no single blow in it may stand out. Pause fades out and puts the audio context to sleep; so does a
 hidden tab. `prefers-reduced-motion` plays no clanks at the change of year and limits peaks further.
 
+Change of year (all of it dramaturgy, an estimate; steps from `world/stage/core/change.ts`):
+
+- In full: motors, trucks, talk and the chain drive die away with the clock during its 1.0 s of rest and the
+  hall rings out; from 1914 the three chains let go one after the other. Once the plant has turned, the three
+  chains of 1914 take up their slack when the picture's wave reaches 2, 14 and 34 m from the visitor (0.33,
+  0.58 and 0.81 s after the turn). The drive runs up with the waking clock.
+- Later changes, 1.1 s: the old year is cut, the hall rings out, the chains follow after 0.3, 0.51 and 0.71 s.
+- Skipped with the key: 0.06, 0.14 and 0.22 s; clanks still to come are pulled forward.
+- The ear does not adapt to the pause, so 1914 is heard against 1913 and not against silence.
+
+Films: `tools/stage_shot.ts` has the audio module write its score down frame by frame while the pictures are
+taken; `tools/stage_audio_render.ts --tape` renders that and puts it into the file. No length is fixed in code.
+
 ## 4. Known gaps
 
 - Hands on screen and blows in the ear: section 7 says what agrees and what does not yet.
@@ -59,6 +72,10 @@ hidden tab. `prefers-reduced-motion` plays no clanks at the change of year and l
   other tools of the same kind.
 
 ## 5. Measured (tools/stage_audio_render.ts, 22 Dec 2026)
+
+The tables below were measured with the fitted worker values, before the model of record (D253). With D253,
+levels untouched, so far only the walks: 1913 129 events a minute, share 16 %, 93 % of seconds, median event
+8.5 dB, chain step -0.02; 1914 202, 24 %, 100 %, 12.0 dB, 0.35. The six places are not measured again yet.
 
 Nobody has listened to it yet. The same 60 s walk in both years, rendered offline, first version and round 2:
 

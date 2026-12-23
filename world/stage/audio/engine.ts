@@ -47,6 +47,8 @@ const lowCut = (r: number): number => 60 + 240 * Math.min(1, r / 14);
 const SOFT_DB = 5;
 /** The hall is heard but does not fill the gaps between blows: share of its level kept (mix, as above). */
 const HALL = 0.6;
+/** Seconds after the turn at which the picture's new plant has reached places so far off (m); core/change.ts and reveal(), held together by a test. */
+export const WAVE = { away: [2, 14, 34], full: [0.33, 0.58, 0.81], short: [0.3, 0.51, 0.71], skipped: [0.06, 0.14, 0.22] } as const;
 /** A gain and distance law shared by everything that sounds. */
 export function gains(level: number, r: number, reach: number): { dry: number; wet: number; ear: number } {
   const ear = heard(level, r) + focus(r, reach), all = scattered(r), d = direct(r) + FUSED * all, s = (1 - FUSED) * all, a = 10 ** (((ear - REF) * RANGE - 12) / 20);
@@ -422,8 +424,8 @@ export class Engine {
       // the new plant runs along the hall away from the visitor's feet: each chain a stretch further off, when
       // the wave of the picture is there (reveal(): the first time and later nearly alike); after a skip at once
       this.wave = s.empty;
-      const at = !s.empty && t.changing ? [0.06, 0.14, 0.22] : s.empty ? [0.33, 0.58, 0.81] : [0.3, 0.51, 0.71];
-      at.forEach((d, i) => this.clank(i, now + d, [2, 14, 34][i], -3, 1 - 0.04 * i));
+      const at = !s.empty && t.changing ? WAVE.skipped : s.empty ? WAVE.full : WAVE.short;
+      at.forEach((d, i) => this.clank(i, now + d, WAVE.away[i], -3, 1 - 0.04 * i));
     } else if (t && !this.rested) this.clank(0, now + 0.03, 2, -9, 0.8); // cut short: one chain lets go
     if (this.wave && !s.empty && !s.changing) {
       // the key again: what has not sounded yet comes now
