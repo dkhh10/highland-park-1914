@@ -104,7 +104,7 @@ export function createModule(): StageModule {
       // thinner than a pixel: dimmer instead of thinner
       const thin = min(r0.div(r), 1), q = d.div(r).toVar();
       // a hot thread in a soft glow: no edge anywhere, or it looks like a tube
-      const core = exp(q.mul(q).mul(-2.2)), halo = exp(q.mul(-1.15)).mul(0.13);
+      const core = exp(q.mul(q).mul(-2.2)), halo = exp(q.mul(-1.15)).mul(0.13).mul(smoothstep(3.55, 1.6, q)); // gone before the edge of its quad, or bright points stand in squares
       const k = core.add(halo).mul(thin).mul(mix(0.3, 1, u.mul(u))).mul(exp(z.mul(-0.024))).mul(smoothstep(0.35, 1.3, z)).toVar();
       if (piped) {
         // behind a car or a column it shines through faintly, as in a double exposure
