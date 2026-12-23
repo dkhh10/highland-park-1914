@@ -33,10 +33,16 @@ export interface Goal {
 }
 
 export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
-const TURN = 7; // rad/s
+/** How fast a man turns (rad/s): walking, standing; and how fast he gets into the turn (rad/s2). Estimates within what is measured: healthy adults turn on the spot with a peak of 191 +/- 27 degrees a second and
+ * walking with 179 +/- 25 (Sensors 2022, 22, 9322, table 2; facts_men.md). He looks into a bend AHEAD metres before it and keeps his pace; only from STEPS radians on (126 degrees, he goes back) he stops and turns first. */
+const TURN = 3.2, TURN_STAND = 2.6, SPIN = 16, AHEAD = 0.4, STEPS = 2.2, SLOW = 0.3;
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
+/** Pace of the last centimetres to such a place (m/s). */
+const FIX = 0.6;
+/** A walking man keeps out of the way of others: how far ahead he sees them, room from middle to middle, and how fast he steps aside (m, m/s). Estimates. */
+const AVOID = { see: 1.4, room: 0.56, pace: 0.7 } as const;
 const BESIDE = 0.72, SIDESTEP = 0.75;
 
 /** With a part in his hands on the way. */
@@ -55,6 +61,9 @@ export class Agent {
   inside = false;
   /** Seconds that he has been walking against something without getting on. */
   held = 0;
+  /** How fast he is turning just now (rad/s), and whether he has reached the place a part gives him. */
+  private spin = 0;
+  private settled = false;
   readonly pose: ManPose;
 
   constructor(readonly id: string) {
@@ -70,15 +79,35 @@ export class Agent {
     this.v = 0;
     this.moving = false;
     this.placed = true;
+    this.spin = 0;
+    this.settled = true;
+  }
+
+  /** A place that a part gives him (Goal.fixed): the last centimetres and degrees to it he goes and turns, then he is exactly there. */
+  fix(g: Goal, dt: number): void {
+    if (!this.placed || (this.settled && this.goal?.fixed)) return this.place(g);
+    const d = Math.hypot(g.x - this.x, g.z - this.z), o = this.goal, on = o?.fixed && o.key === g.key ? Math.hypot(g.x - o.x, g.z - o.z) : 0, k = Math.min(1, (FIX * dt + on) / Math.max(d, 1e-9)); // the place itself may be going on
+    this.x += (g.x - this.x) * k; this.z += (g.z - this.z) * k; this.y = g.y ?? 0; this.goal = g; this.path = []; this.left = 0; this.v = 0; this.moving = false;
+    this.turn(g.heading, TURN, dt); this.settled = k === 1 && Math.abs(wrap(g.heading - this.heading)) < 0.02;
+  }
+  private turn(to: number, max: number, dt: number): void {
+    if (dt <= 0) return;
+    const d = wrap(to - this.heading), aim = Math.max(-max, Math.min(max, d * 8)); this.spin += Math.max(-SPIN * dt, Math.min(SPIN * dt, aim - this.spin));
+    const s = this.spin * dt; if (Math.abs(s) >= Math.abs(d) && s * d >= 0) { this.heading = wrap(to); this.spin = 0; } else this.heading = wrap(this.heading + s);
+  }
+  /** Direction to the point of his way AHEAD metres on. */
+  private ahead(): number {
+    let x = this.x, z = this.z, r = AHEAD; for (const [px, pz] of this.path) { const L = Math.hypot(px - x, pz - z); if (L >= r) { x += ((px - x) * r) / L; z += ((pz - z) * r) / L; break; } r -= L; x = px; z = pz; }
+    return Math.hypot(x - this.x, z - this.z) > 1e-4 ? Math.atan2(x - this.x, z - this.z) : this.heading;
   }
 
   /** dt in seconds of simulated time. */
   step(g: Goal, now: number, dt: number, route: (p: P2, q: P2) => P2[]): void {
     if (!this.placed) return this.place(g);
     const old = this.goal;
-    this.goal = g;
+    this.goal = g; this.settled = false;
     if (g.led) this.inside = true;
-    if (!old || old.key !== g.key) {
+    if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
       this.path = g.track || direct < 0.35 ? [[g.x, g.z]] : [...(g.via ?? []), ...(g.via ? [[g.x, g.z] as P2] : route([this.x, this.z], [g.x, g.z]))];
     } else if (this.path.length) this.path[this.path.length - 1] = [g.x, g.z];
@@ -94,6 +123,7 @@ export class Agent {
       if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
       let brake = 2;
       if (loaded(g) && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
+      else if (!g.track && this.left > 0.3 && Math.abs(wrap(this.ahead() - this.heading)) > STEPS) { want = Math.min(want, SLOW); brake = 4; }
       const acc = 3 * dt;
       this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
@@ -101,8 +131,8 @@ export class Agent {
     const moved = Math.hypot(this.x - x0, this.z - z0);
     const speed = dt > 0 ? moved / dt : 0;
     this.moving = (this.path.length > 0 && (speed > 0.22 || this.left > 0.4)) || ((g.pace ?? 0) > 0.22 && speed > 0.22);
-    const want = this.moving && moved > 1e-5 ? Math.atan2(this.x - x0, this.z - z0) : g.heading;
-    this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, (loaded(g) ? TURN_LOADED : TURN) * dt);
+    const want = this.moving && moved > 1e-5 && (this.left > 0.25 || !this.path.length) ? (this.path.length ? this.ahead() : Math.atan2(this.x - x0, this.z - z0)) : g.heading;
+    this.turn(g.track && this.left < 0.8 ? g.heading : want, loaded(g) ? TURN_LOADED : this.moving ? TURN : TURN_STAND, dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;
   }
 
@@ -151,7 +181,12 @@ export function turnTo(from: number, to: number, max: number): number {
 export const faceTo = (x: number, z: number, tx: number, tz: number): number => Math.atan2(tx - x, tz - z);
 
 /** Obstacle rectangle in world axes. */
-export interface Box { x0: number; x1: number; z0: number; z1: number }
+export interface Box { x0: number; x1: number; z0: number; z1: number; /** The thing itself, without what stands against it: for a man whose place is beside it. */ bare?: Box }
+/** The boxes for this man: one whose place is at a car beside a column is not pushed away from it by the room kept for the column's coats and buckets. */
+export function boxesFor(m: Agent, l: Box[]): Box[] {
+  const g = m.goal; if (!g || !l.some((b) => b.bare && g.x > b.x0 - 0.2 && g.x < b.x1 + 0.2 && g.z > b.z0 - 0.2 && g.z < b.z1 + 0.2)) return l;
+  return l.map((b) => { if (!b.bare || g.x <= b.x0 - 0.2 || g.x >= b.x1 + 0.2 || g.z <= b.z0 - 0.2 || g.z >= b.z1 + 0.2) return b; if (m.x > b.x0 - 0.2 && m.x < b.x1 + 0.2 && m.z > b.z0 - 0.2 && m.z < b.z1 + 0.2) m.inside = true; /* later he walks out, he is not thrown out */ return b.bare; });
+}
 
 /**
  * Moving men give way: pushed sideways out of other men (deterministic, in id order) and out of
@@ -173,8 +208,8 @@ function goRound(m: Agent, l: Box[], x: number, z: number, dt: number): void {
   m.path.unshift(...(cost(ways[0]) <= cost(ways[1]) ? ways[0] : ways[1]));
 }
 
-export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: number; z: number } | null = null, radius = 0.42): void {
-  const cell = 1.0;
+export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: number; z: number } | null = null): void {
+  const cell = AVOID.see + 0.1;
   const grid = new Map<number, Agent[]>();
   const key = (x: number, z: number) => Math.floor(x / cell) * 4096 + Math.floor(z / cell);
   for (const m of men) {
@@ -182,26 +217,27 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(m);
     else grid.set(k, [m]);
   }
-  const maxPush = Math.min(0.2, 0.9 * dt);
+  const maxPush = Math.min(0.2, AVOID.pace * dt);
   for (const m of men) {
-    if (!m.moving || m.left < 0.5 || m.goal?.led) continue;
+    if (!m.moving || m.left < 0.5 || m.goal?.led || m.goal?.fixed) continue;
     let px = 0, pz = 0;
+    const hx = Math.sin(m.heading), hz = Math.cos(m.heading);
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
         const l = grid.get(key(m.x + i * cell, m.z + j * cell));
         if (!l) continue;
         for (const o of l) {
-          if (o === m || (m.goal?.carrying && o.goal?.carrying && m.goal.key === o.goal.key)) continue; // two at one part keep their places at it
-          const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz);
-          if (d >= radius) continue;
-          // push along the perpendicular of the walking direction, away from the other
-          const hx = Math.sin(m.heading), hz = Math.cos(m.heading);
-          const side = d > 1e-4 ? dx * hz - dz * hx : m.id < o.id ? 1 : -1;
-          const s = side === 0 ? (m.id < o.id ? 1 : -1) : Math.sign(side);
-          px += s * hz * (radius - d);
-          pz += -s * hx * (radius - d);
+          if (o === m || Math.abs(o.y - m.y) > 0.5 || (m.goal?.carrying && o.goal?.carrying && m.goal.key === o.goal.key)) continue; // two at one part keep their places at it
+          // he sees who is in his way ahead and steps aside in time, not when their shoulders touch
+          const dx = m.x - o.x, dz = m.z - o.z, on = -(dx * hx + dz * hz), aside = dx * hz - dz * hx, room = AVOID.room - Math.abs(aside);
+          if (room <= 0 || on < -0.3 || on > AVOID.see) continue;
+          const same = Math.cos(o.heading - m.heading) > 0.5 && o.moving, s = Math.abs(aside) < 0.06 ? (same ? (m.id < o.id ? 1 : -1) : -1) : Math.sign(aside); // straight in front of one another both go to their right
+          const k = Math.min(1, room * 2.5) * Math.min(1, 1.25 - Math.max(0, on) / AVOID.see);
+          px += s * hz * k; pz += -s * hx * k;
+          if (on > 0 && on < 0.6 && Math.abs(aside) < 0.4) m.v = Math.min(m.v, same ? Math.max(0.3, o.v - 0.1) : 0.5); // never through him: slower until there is room
         }
       }
+    px *= maxPush; pz *= maxPush;
     if (guest) {
       // the visitor counts as a man who keeps his place, with a little more room round him
       const dx = m.x - guest.x, dz = m.z - guest.z, d = Math.hypot(dx, dz);
@@ -225,7 +261,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(b);
     else strip.set(k, [b]);
   }
-  for (const m of men) if (m.moving && !m.goal?.led && !m.goal?.fixed) { const l = strip.get(Math.floor(m.z / STRIP)); if (!l) continue;
+  for (const m of men) if (m.moving && !m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; const l = boxesFor(m, near);
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
     if (!m.inside) goRound(m, l, x, z, dt);
     if (!m.inside) continue;
