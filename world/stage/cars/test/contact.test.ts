@@ -9,5 +9,6 @@ describe("nothing moves without a carrier", () => {
     const r = await contact({ from: d.from, until: d.until }), mine = [...r.bad, ...r.popped].filter((e) => e.year === d.year && d.part.test(e.part));
     expect(r.seen).toBeGreaterThan(5);
     expect(mine.map((e) => `${e.part} ${e.key} ${e.why} at ${e.from.toFixed(1)} s, ${e.speed.toFixed(2)} m/s, palm ${(e.mid * 100).toFixed(0)} cm`)).toEqual([]);
+    expect(Object.entries(r.both).filter(([, b]) => b.over).map(([k, b]) => `${k}: ${b.over} of ${b.n} pictures, up to ${(b.most * 100).toFixed(1)} cm`)).toEqual([]);
   }, 600_000);
 });

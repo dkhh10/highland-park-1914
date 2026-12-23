@@ -3,6 +3,7 @@
 // turn on the spot is made with the feet, too. Men also stand a little apart from the drawn-up row, each in his own way.
 // Pure sums on one small record per man, no three.js. All limits and offsets are estimates.
 import type { ManPose } from "../contract";
+import { FREE } from "../handling";
 import { CLIPS } from "./clipdata";
 import { spread, type ClipName } from "./timing";
 
@@ -34,7 +35,7 @@ const ease = (u: number): number => u * u * (3 - 2 * u);
 
 type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op" | "handling">;
 /** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
-export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
+export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling && !FREE.has(p.handling.phase) || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
 /** Where the feet belong for facing h: under the work, or beside the drawn-up place. */
 function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [number, number] {

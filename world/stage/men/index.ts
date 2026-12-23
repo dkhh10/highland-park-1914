@@ -9,7 +9,7 @@ import { CLIPS } from "./clipdata";
 import { Crowd, KEEP, lodAt, type Placed, type Play } from "./crowd";
 import { faceOf } from "./face";
 import { looksFor } from "./looks";
-import { reach, type Aim, type Done } from "./reach";
+import { lean, reach, type Aim, type Done } from "./reach";
 import { holding, type Palm } from "../handling";
 import { loadCrowdTextures } from "./textures";
 import { change, left, shares, turn, type Change } from "./change";
@@ -34,13 +34,13 @@ export async function loadCrowd(url: (p: string) => string, shadowLayer: number,
 /** Quarter of a second from the clip's hand to the grip and back (men; estimate). */
 const FADE = 0.25;
 /** A hand's place on the part, seen from the man, so that it goes with him while it fades. */
-function aimAt(a: Aim | null, p: Palm | null, m: ManPose, dt: number, now: boolean): Aim | null {
+function aimAt(a: Aim | null, p: Palm | null, m: Pick<Placed, "x" | "y" | "z" | "heading">, dt: number, now: boolean): Aim | null {
   const c = Math.cos(m.heading), s = Math.sin(m.heading), own = (x: number, y: number, z: number): [number, number, number] => [c * x - s * z, y, s * x + c * z];
   if (!p) { if (!a) return null; a.w -= dt / FADE; return a.w > 0 && dt > 0 ? a : null; }
   const w = now ? p.w : Math.min(p.w, (a?.w ?? 0) + dt / FADE);
-  return { p: own(p.p[0] - m.x, p.p[1] - m.y, p.p[2] - m.z), out: own(...p.out), fingers: own(...p.fingers), w };
+  return { p: own(p.p[0] - m.x, p.p[1] - m.y, p.p[2] - m.z), out: own(...p.out), fingers: own(...p.fingers), w, shift: p.shift && own(...p.shift) };
 }
-const world = (a: Aim, h: number): Aim => { const c = Math.cos(h), s = Math.sin(h), out = (v: readonly [number, number, number]): [number, number, number] => [c * v[0] + s * v[2], v[1], c * v[2] - s * v[0]]; return { p: out(a.p), out: out(a.out), fingers: out(a.fingers), w: a.w }; };
+const world = (a: Aim, h: number): Aim => { const c = Math.cos(h), s = Math.sin(h), out = (v: readonly [number, number, number]): [number, number, number] => [c * v[0] + s * v[2], v[1], c * v[2] - s * v[0]]; return { p: out(a.p), out: out(a.out), fingers: out(a.fingers), w: a.w, shift: a.shift && out(a.shift) }; };
 
 export function wardrobeOf(c: Crowd): Wardrobe { return { outfits: c.parts.filter((p) => p.kind === "outfit").map((p) => ({ body: p.body, foreman: p.foreman, share: p.share, dyes: p.dyes! })), heads: c.parts.filter((p) => p.kind === "head").map((p) => ({ body: p.body, tone: p.tone!, bare: p.bare })) }; }
 
@@ -85,9 +85,9 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           shares(m.ch, own, m.plays); if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
           slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; const gap = now - m.frame > 6; m.frame = now;
           // his palms on the part: from the one table (handling.ts), after everything else is in his bones
-          const q = p.handling, held = q ? holding(q, p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : null;
-          m.aim.L = aimAt(m.aim.L, held?.left ?? null, p, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, p, since, gap);
-          if (lod < 3 || dev.all) for (const side of ["L", "R"] as const) { const g = m.aim[side]; if (!g) continue; const done = reach(crowd.data, slot * crowd.stride * 4, part.body, side, world(g, a.heading), side === "R" ? crowd.h.bones - 1 : -1); dev.done?.(p, side, g.w, done); }
+          const q = p.handling, held = q ? holding(q, a, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : null;
+          m.aim.L = aimAt(m.aim.L, held?.left ?? null, a, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, a, since, gap);
+          if (lod < 3 || dev.all) { const o = slot * crowd.stride * 4, g = { L: m.aim.L && world(m.aim.L, a.heading), R: m.aim.R && world(m.aim.R, a.heading) }; if (g.L || g.R) lean(crowd.data, o, crowd.h.bones, part.body, g); for (const side of ["L", "R"] as const) { const e = g[side]; if (!e) continue; const done = reach(crowd.data, o, part.body, side, e, side === "R" ? crowd.h.bones - 1 : -1); dev.done?.(p, side, e.w, done); } }
         }
         const held = TOOLS[m.ch.clip as ClipName], tool = held && lod < 3 ? tools.get(held === "rag" ? `rag_${part.body}` : held) : undefined; if (tool !== undefined && seen) crowd.draw(tool, lod, slot, before);
         for (const q of [outfits[m.cast.outfit], heads[m.cast.head]]) { if (seen) crowd.draw(q, lod, slot, before); if (cast) crowd.draw(q, d < NEAR ? 2 : 3, slot, before, true); }
