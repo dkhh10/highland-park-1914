@@ -8,14 +8,15 @@ import type { ManPose, StageContext, StageFrame, Year } from "../../contract";
 import { led, type Look } from "../../core/test/led";
 import { Plant as Works } from "../../core/test/helpers";
 import { OPENING } from "../../core/tour";
-import { Crowd } from "../../men/crowd";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { Crowd, LOD_K, type CrowdHeader } from "../../men/crowd";
 import { createModule as createMen } from "../../men/index";
 import { looksFor } from "../../men/looks";
 import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
 import { CREWED, isCrewed } from "../../crew";
 import { DROP, dropAt, handChain, hung, isHoisted } from "../../hoist";
-import { WHEEL, holding } from "../../handling";
+import { BAR, WHEEL, holding } from "../../handling";
 import { AXIS, HUB, KING, RATIO, steerOf } from "../../steer";
 import { Show } from "../show";
 import { B } from "../../core/plan";
@@ -40,13 +41,31 @@ const mate = (key: string): string => (key.startsWith("h/") ? key.slice(0, key.l
 const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 /** What carries, and what belongs to a machine: they move by themselves. */
 const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddle", "hoist", "hook", "sling", "truck", "truck_wheel", "truck_rack", "cradle"]);
-const CARRIER = new Set(["truck", "sling"]);
+const CARRIER = new Set(["truck", "sling"]), BAR_AT = new THREE.Vector3(0, BAR.y, BAR.z);
 
 export interface Event { /** At least 90 % of it was behind men or things as it appeared (D259 allows that; listed apart). */ behind?: true; /** A nut that a man had in his fingers until the last picture. */ fingers?: true; year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
 export interface Report { /** Parts that came on a car within 15 m without hands, because the gang had no time for them (F47). */ missed: { t: number; car: number; part: string; far: number; view: boolean; lapse: boolean }[]; bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; end: number }
 
+/** The cloth's own movement per part, as packed (format: docs/showpiece/men_format.md); the crowd keeps it only for the GPU. */
+let folds: (part: string, k: number) => Int8Array = () => new Int8Array(0);
+/** The points of the outfit drawn in this slot of the palette, as crowdMaterial.ts sets them on the GPU: rest shape, folds, bones. */
+export interface Drawn { points: THREE.Vector3[]; /** The bone that has most of the point. */ bones: number[]; tris: number[] }
+function drawn(C: Crowd, slot: number): Drawn | null {
+  const lists = (C as unknown as { lists: number[][][] }).lists[0], g = (C as unknown as { geo: THREE.BufferGeometry[] }).geo[0], D = C.data, o = slot * C.stride * 4, tail = o + C.h.bones * 12, at = tail + 32 + 8;
+  const i = C.parts.findIndex((p, k) => p.kind === "outfit" && [0, 1, 2, 3, 4].some((l) => lists[k * 5 + l].some((q, n) => n % 4 === 0 && q === slot))); if (i < 0) return null;
+  const lod = [0, 1, 2, 3, 4].find((l) => lists[i * 5 + l].some((q, n) => n % 4 === 0 && q === slot))!, P = C.parts[i], [first, count] = P.lods[lod], ix = g.index!, A = g.getAttribute("aPos"), J = g.getAttribute("aWi"), W = g.getAttribute("aWw"), K = Math.min(P.k, LOD_K[lod]), F = Array.from({ length: K }, (_, k) => folds(P.name, k)), done = new Map<number, number>(), p = new THREE.Vector3(), out: Drawn = { points: [], bones: [], tris: [] };
+  for (let n = first; n < first + count; n++) {
+    const e = ix.getX(n); const have = done.get(e); if (have !== undefined) { out.tris.push(have); continue; } done.set(e, out.points.length); out.tris.push(out.points.length); const q = new THREE.Vector3(); p.set(A.getX(e), A.getY(e), A.getZ(e)).multiplyScalar(P.posR); const own = e - P.at.v;
+    if (own < P.nd) for (let k = 0; k < K; k++) { const c = P.basis[k][0] * D[tail + k] / 127, f = F[k]; p.x += f[own * 8] * c; p.y += f[own * 8 + 1] * c; p.z += f[own * 8 + 2] * c; }
+    let top = 0, bone = 0; for (let k = 0; k < 4; k++) { const w = W.getComponent(e, k); if (!w) continue; const b = J.getComponent(e, k), r = o + b * 12; if (w > top) { top = w; bone = b; } q.x += w * (D[r] * p.x + D[r + 1] * p.y + D[r + 2] * p.z + D[r + 3]); q.y += w * (D[r + 4] * p.x + D[r + 5] * p.y + D[r + 6] * p.z + D[r + 7]); q.z += w * (D[r + 8] * p.x + D[r + 9] * p.y + D[r + 10] * p.z + D[r + 11]); }
+    q.x += D[at]; q.y += D[at + 1]; q.z += D[at + 2]; out.points.push(q); out.bones.push(bone);
+  }
+  return out;
+}
 async function crowd(): Promise<Crowd> {
   const file = readFileSync(resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin")), real = globalThis.fetch;
+  await MeshoptDecoder.ready; const n = file.readUInt32LE(0), dir = new Map((JSON.parse(file.subarray(4, 4 + n).toString()) as CrowdHeader).blocks.map((b) => [b[0], b])), kept = new Map<string, Int8Array>();
+  folds = (part, k) => { const name = `${part}.basis${k}`; let a = kept.get(name); if (!a) { const [, o, len, count, stride, kind] = dir.get(name)!, u = new Uint8Array(count * stride); (MeshoptDecoder as unknown as { decodeGltfBuffer: (...a: unknown[]) => void }).decodeGltfBuffer(u, count, stride, new Uint8Array(file.subarray(4 + n + o, 4 + n + o + len)), kind); kept.set(name, (a = new Int8Array(u.buffer))); } return a; };
   globalThis.fetch = (async () => new Response(file)) as typeof fetch;
   try {
     const t = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1);
@@ -90,14 +109,15 @@ export interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
 export interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
 
 /** One picture of the walk, for other questions than who carries what (clash.ts). `bone`: a point of a man's body in the rest pose, where it is drawn now; null when he is not drawn as a body. */
-export interface Picture { /** The clock runs faster than the visitor walks. */ lapse: boolean; t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
+export interface Picture { /** The clock runs faster than the visitor walks. */ lapse: boolean; t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; /** The clothes and boots he is drawn in, in the world, cloth's own movement included; null when he is not drawn. */ drawn: (id: string) => Drawn | null; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
 /** When a man has a part in hand (lift, way, seat) near the visitor: seconds of the guided walk as it is now, so that no test holds seconds that a new cut of the film makes wrong. Time lapse left out; a span ends at a jump of the plant's clock. */
 export interface InHand { year: Year; part: string; man: string; from: number; to: number; /** Nearest to the eye (m). */ far: number; shot: number; /** Which of lift, way and seat are in it. */ phases: Set<string> }
-export function inHand(): { spans: InHand[]; /** First and last second of each shot, time lapse left out. */ shots: Map<number, [number, number]> } {
-  const open = new Map<string, InHand>(), spans: InHand[] = [], shots = new Map<number, [number, number]>(); let plant = 0;
+export function inHand(): { spans: InHand[]; /** First and last second of each shot, time lapse left out. */ shots: Map<number, [number, number]>; /** Seconds in which hand trucks roll within 15 m, by shot (1913). */ rolls: Map<number, number> } {
+  const rolls = new Map<number, number>(), at0 = new Map<string, [number, number]>(), open = new Map<string, InHand>(), spans: InHand[] = [], shots = new Map<number, [number, number]>(); let plant = 0;
   led((l) => {
     const cut = Math.abs(l.f.t - plant) > 10_000; plant = l.f.t; if (l.clock > 1.6) return;
     const s = shots.get(l.shot); if (s) s[1] = l.t; else shots.set(l.shot, [l.t, l.t]);
+    for (const q of l.f.trucks) { const p = at0.get(q.id); at0.set(q.id, [q.x, q.z]); if (p && !cut && Math.hypot(q.x - p[0], q.z - p[1]) > 0.003 && Math.hypot(q.x - l.at[0], q.z - l.at[2]) < FAR) rolls.set(l.shot, (rolls.get(l.shot) ?? 0) + 1 / 30); }
     for (const m of l.f.men) {
       const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "move" && q.phase !== "seat")) continue;
       const far = Math.hypot(m.x - l.at[0], m.z - l.at[2]); if (far > FAR) continue;
@@ -106,7 +126,7 @@ export function inHand(): { spans: InHand[]; /** First and last second of each s
       e.to = l.t; e.far = Math.min(e.far, far); e.phases.add(q.phase);
     }
   });
-  return { spans, shots };
+  return { spans, shots, rolls };
 }
 /** Not the guided walk: a visitor who stands 3 m from the first man, at whatever car the part is next in hands, from the reach to letting go, at `cars` cars one after the other.
  *  Returns how many he saw from beginning to end; less than asked for is a failure of the test that uses it. */
@@ -195,7 +215,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
     for (const c of f.cars) if (c.stage === "started") shakes.add(c.id);
     steered = new Map(f.cars.map((c) => [c.id, steerOf(c)])); cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
     const count = counting && f.dt > 0, dt = l.plant - last, cut = seen0.distanceTo(eye) > 1, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1 || cut; seen0.copy(eye); last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
-    if (count) o.look?.({ lapse: l.clock > 1.6, t: l.t, year: year!, dt, jump, f, eye, look, now, old, body: (id) => men.dev.slotOf(id)?.body ?? null, clip: (id) => men.dev.slotOf(id)?.clip ?? null, hands, bone: (id, b, p, out) => { const s = men.dev.slotOf(id); if (!s) return null; const o0 = s.slot * C.stride * 4, q = o0 + b * 12, tail = o0 + C.h.bones * 12 + 32 + 8, at = (r: number) => D[q + r] * p[0] + D[q + r + 1] * p[1] + D[q + r + 2] * p[2] + D[q + r + 3]; return out.set(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]); } });
+    if (count) o.look?.({ lapse: l.clock > 1.6, t: l.t, year: year!, dt, jump, f, eye, look, now, old, body: (id) => men.dev.slotOf(id)?.body ?? null, clip: (id) => men.dev.slotOf(id)?.clip ?? null, hands, drawn: (id) => { const s = men.dev.slotOf(id); return s ? drawn(C, s.slot) : null; }, bone: (id, b, p, out) => { const s = men.dev.slotOf(id); if (!s) return null; const o0 = s.slot * C.stride * 4, q = o0 + b * 12, tail = o0 + C.h.bones * 12 + 32 + 8, at = (r: number) => D[q + r] * p[0] + D[q + r + 1] * p[1] + D[q + r + 2] * p[2] + D[q + r + 3]; return out.set(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]); } });
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
       const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
@@ -211,6 +231,13 @@ export async function contact(o: { /** Something else than the guided walk (besi
           const b = before.get(k.man.id + k.side); if (b && v.copy(k.p).applyMatrix4(I).distanceTo(w.copy(b).applyMatrix4(J)) / dt < SLIP) held = true;
         }
         if (held) add("pushed by hand"); else { const o: Seen = { part: "car", key: `${c.id}/whole`, m, c: new THREE.Vector3(c.x, 0.7, c.z) }; add("nobody"); note(l.t, o, way / dt, gap, "moves", far, v.copy(o.c).sub(eye).normalize().dot(look) > 0.68); }
+      }
+      // a hand truck is a carrier for what lies on it, but not for itself: it rolls with a palm on its bar that goes with it
+      for (const s of now.values()) {
+        if (s.part !== "truck") continue; const q = old.get(`${s.part}|${s.key}`), far = s.c.distanceTo(eye); if (!q || far > FAR || q.c.distanceTo(s.c) > same) continue;
+        const moved = drift(s, q, null, null, false); if (moved < STILL * Math.max(1, dt * 30)) continue; I.copy(s.m).invert(); J.copy(q.m).invert(); let gap = Infinity, held = false;
+        for (const k of hands) { if (v.copy(k.p).applyMatrix4(I).distanceTo(BAR_AT) > 0.8) continue; const g = v.y > BAR.y - 0.1 ? skin("truck").gap(v) : Infinity; gap = Math.min(gap, g); const b = before.get(k.man.id + k.side); if (g <= PALM && b && v.distanceTo(w.copy(b).applyMatrix4(J)) / dt < SLIP) held = true; }
+        if (held) add("truck under a hand"); else { add("truck by itself"); note(l.t, s, moved / dt, gap, "moves", far, v.copy(s.c).sub(eye).normalize().dot(look) > 0.68); }
       }
       for (const s of now.values()) {
         if (MACHINE.has(s.part)) continue;

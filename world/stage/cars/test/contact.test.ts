@@ -30,6 +30,14 @@ const GRIPS = [["1913", "frame"], ["1913", "motor"], ["1914", "hoist_motor"], ["
 /** The time that shows most of lift, way and seat, a second or more; of those the nearest. */
 const best = (year: string, part: string): InHand | undefined => walk.spans.filter((s) => s.year === year && s.part === part && s.to - s.from >= 1).sort((a, b) => b.phases.size - a.phases.size || a.far - b.far)[0];
 
+describe("hand trucks of 1913", () => {
+  it("roll only with a palm on the bar", async () => {
+    const shot = [...walk.rolls].sort((a, b) => b[1] - a[1])[0]; expect(shot, "no truck rolls within 15 m of the walk").toBeDefined();
+    const [from, until] = walk.shots.get(shot[0])!, r = await contact({ from, until }); expect(r.seconds["truck under a hand"] ?? 0, "seconds with a truck under a hand").toBeGreaterThan(5);
+    expect(r.bad.filter((e) => e.part === "truck").map((e) => `${e.key} at ${e.from.toFixed(1)} to ${e.to.toFixed(1)} s, ${e.speed.toFixed(2)} m/s, palm ${(e.mid * 100).toFixed(1)} cm, ${e.nearest.toFixed(1)} m away${e.view ? ", in view" : ""}`)).toEqual([]);
+  }, 900_000);
+});
+
 describe("both palms on the part while it hangs in them, 3 cm", () => {
   it("in every kind of grip", async () => {
     const at = GRIPS.map(([year, part]) => ({ what: `${part} ${year}`, part, s: best(year, part) })), wrong: string[] = [];

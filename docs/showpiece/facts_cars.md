@@ -148,6 +148,12 @@ its rear end went 3.4 cm through the joint of the rear axle, now at most 1.9 cm.
 **Estimate: hand truck of 1913.** The man behind it has both palms on top of the bar, 0.22 m to either side of its middle (`BAR`, `pushedTruck()` in
 `world/stage/handling.ts`; used only once the men module calls it). Before, his palms were where the clip had them: 3.8 cm short of the bar to 6.1 cm beyond it, by his size.
 
+**Rule of the tests: who sits** (`SEATED` in `world/stage/cars/test/clash.ts`; lead, 23 December). A man who sits is measured by the body he is drawn in, clothes in the part or part
+in the clothes. He may sink 2 cm into what he sits on, the tank and its fittings (estimate: flesh and cloth give way); everything else keeps 3 cm, head and neck 1 cm. Every table prints
+the count with and without this rule.
+
+**Rule of the tests: hand trucks** (`world/stage/cars/test/contact.ts`). A truck carries what lies on it, but it rolls only with a palm within 3 cm of its bar that goes with it.
+
 **Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that
 of the nut under the king bolt in the same asset). It is drawn within 20 m along the line only. A wheel that is not fitted has an open hub. When a wheel is lifted, a spoke lies level so that both hands find one; the small turn this
 needs is spread over the roll before (E).
