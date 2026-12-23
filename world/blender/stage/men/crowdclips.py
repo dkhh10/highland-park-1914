@@ -262,7 +262,7 @@ def build(name, B):
 
 SIDE = .45   # m/s, pace of a group with a heavy part (choreoA.ts)
 WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
-def drive(B, pitch=-7, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.02):   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 2 cm up: his weight in the cushionless tank showed as cloth inside the metal (estimates)
+def drive(B, pitch=-7, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03):   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
     """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim.
 
     The origin is the point where he touches the tank: 0.30 behind the middle of the wheelbase, 0.20 to the left, 0.92 up in the car's frame.
