@@ -36,14 +36,14 @@ export class Show {
     this.put = put; this.plant = new Plant(new Loads(parts), put); this.carry = new Carry(parts, this.plant, put);
   }
   forget(): void { this.turn.clear(); this.steer.clear(); this.swing.clear(); this.row = []; this.roll.clear(); this.spin.clear(); this.carry.forget(); this.plant.forget(); this.shares.forget(); }
-  /** `eyeZ`: only what is far along the line from here is left out. `sees`: is this place in the visitor's view now? */
-  frame(frame: StageFrame, eyeZ: number, sees?: Sees): void {
+  /** `eyeZ`: only what is far along the line from here is left out. `sees`: is this place in the visitor's view now? `eye`: where he looks from. */
+  frame(frame: StageFrame, eyeZ: number, sees?: Sees, eye?: { x: number; y: number; z: number }): void {
     const f: StageFrame = { ...frame, cars: this.shares.apply(frame) };
-    this.blockers = []; this.eyeZ = eyeZ;
+    this.blockers = []; this.eyeZ = eyeZ; this.plant.sees = sees; this.plant.eye = eye; this.plant.men = f.men;
     this.carry.hands(f);
     this.taken(f);
     this.cars(f);
-    if (f.year === "1913") { this.plant.sees = sees; this.plant.year1913(f, this.blockers); } else { this.plant.eyeZ = eyeZ; this.plant.rowWheels = []; this.plant.year1914(f, this.blockers); this.row = this.plant.rowWheels; }
+    if (f.year === "1913") this.plant.year1913(f, this.blockers); else { this.plant.eyeZ = eyeZ; this.plant.rowWheels = []; this.plant.year1914(f, this.blockers); this.row = this.plant.rowWheels; }
   }
 
   /** Wheels that a man rolls or lifts now, by car and place, and how each of them is turned about its axle. */
@@ -105,7 +105,7 @@ export class Show {
       // in 1913 every part comes in the hands of the gang (carry.ts)
       if (f.year === "1914") for (const a of arrivals(c, has)) { B.makeRotationFromEuler(eul.set(a.rx, 0, a.rz)).setPosition(a.x, a.y, a.z).premultiply(M); put(a.group, c.id, B, seed, dirt); }
       const all = has.has("wheels");
-      const curve = this.curve(c), near = Math.abs(c.z - this.eyeZ) < 9; // a nut is smaller than a screen pixel farther off
+      const curve = this.curve(c), near = Math.abs(c.z - this.eyeZ) < 20; // farther off a nut is under two screen pixels, dark on a dark hub
       for (let i = 0; i < 4; i++) {
         const k = c.id * 4 + i, h = this.hand.get(k);
         if (!all && !c.fitted?.includes(`wheel_${AT[i]}`)) { if (h) put(i < 2 ? "wheel_f" : "wheel_r", k, this.inHand(k, h), hash(k + 0.25), dirt); continue; }

@@ -131,7 +131,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
     const f: StageFrame = l.f; if (l.t < (o.from ?? 0) - 1) { show.frame(f, ez); first = true; return; }
     camera.position.copy(eye); camera.lookAt(v.copy(eye).add(look)); camera.updateMatrixWorld();
-    now = new Map(); show.frame(f, ez, (x, z) => { v.set(x - ex, 0.4 - ey, z - ez); return v.length() < 20 && v.normalize().dot(look) > 0.6; }); counting = l.t >= (o.from ?? 0);
+    now = new Map(); show.frame(f, ez, (x, z) => { v.set(x - ex, 0.4 - ey, z - ez); return v.length() < 20 && v.normalize().dot(look) > 0.6; }, eye); counting = l.t >= (o.from ?? 0);
     men.update({ ...f, men: f.men.filter((m) => Math.hypot(m.x - ex, m.z - ez) < FAR + 3) });
     hands = []; const C = men.dev.crowd, D = C.data;
     for (const m of f.men) {
