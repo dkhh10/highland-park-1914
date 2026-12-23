@@ -47,7 +47,14 @@ set `material.userData.noHallLight = true` before their first render.
   and room never changes. Change exposure, not the ratio.
 - The panes themselves do **not** cast shadows; sash bars, piers, walls and slab do. The 0.70 is in the intensity.
 - Exterior geometry is unlit by the sun of the scene: its materials compute sky and sun themselves, with shadow and occlusion on the street from
-  `street.webp` (`street_shade.py`), so it needs no shadow map.
+  `street.webp` (`street_shade.py`). Only the street also looks into the core's wide shadow map, for the car that drives out. Panes of the
+  buildings show a room behind them (ceiling, posts, the windows of the far side), worked out in the shader: estimate.
+- **Dull surfaces.** From roughness 0.74 the room is not looked up at all, the surface takes the mean of its surroundings (irradiance / pi); faded
+  in from 0.62. Saves about half a millisecond with cars and men in the picture.
+- **Relief.** How far a bump may lighten or darken under a probe is softened (power 0.6, 0.62 to 1.4): one probe direction makes relief too harsh
+  in the dim west bay. Estimate.
+- **West sash.** The machine shop behind it is drawn along the line of sight (sawtooth roof with glass to the north, posts, shafting, machines in
+  haze). In reflections it is an even 0.05, shut at the three shafts; the baked light is unchanged.
 - **Lobe.** A surface of roughness r gathers from a cone 2.2 r^2 wide per metre of the way (GGX falls to half at 0.64 r^2 from its
   normal, twice that in the reflection, to either side). Until round 4 it was 1.1: dull concrete mirrored the windows with edges, and
   that lay on the shaded floor like smoke. The bright ring of sky around the sun is spread by the same cone (`skySoft` in `sky.ts`).
