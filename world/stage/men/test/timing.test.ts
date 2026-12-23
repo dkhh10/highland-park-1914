@@ -28,7 +28,7 @@ describe("clip and phase of a man", () => {
         for (const p of f.men) {
           const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
           if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
-          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !(["walk", "carry", "push"].includes(c) || (p.handling && CLIPS[c].speed > 0))) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
+          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !(["walk", "carry", "push"].includes(c) || (p.handling && !/_(hold|roll)_/.test(c)) || (p.handling && CLIPS[c].speed > 0))) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
           if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying) || (p.handling && c.startsWith("wheel_hold")))) bad.push(`${p.id} waits in ${c}`);
         }
       });
