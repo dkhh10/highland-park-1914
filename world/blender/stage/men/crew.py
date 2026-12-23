@@ -110,6 +110,11 @@ def badge(L_, p):
     X = L_.part("badge", np.tile(q, (len(P), 1)), np.r_[np.full(n, .0005), np.full(n, .0052), np.full(n, .0055), np.full(n, .0044), .0050], F, P[:, :2], "metal", up=P - q); return X
 
 
+def throat_uv(uv, V, limb, neck):
+    """Skin in the open neck lies flat on the chest corner of the arm map; by the body's own layout its edges ran into the grimy hands."""
+    c = limb < .3; uv = uv.copy(); uv[c] = np.stack([.15 + np.clip(V[c, 0] / .24, -.5, .5) * .26, .10 + np.clip((V[c, 1] - neck[1] + .09) / .32, -.5, .5) * .16], 1); return uv
+
+
 def outfit(name, log=True):
     t0 = time.time(); o, m, f, Ft = wd.fitted(name); f0 = figure(m); J = f["J"]; z, cl, nT = clips_of(m); info = INFO[name]; GS = wd.suit(o, Ft); by = {g.name: g for g in GS}; from maps import Atlas, arm_uv; at = Atlas(name, GS, Ft); used = np.unique(f["CF"]); mp = np.full(len(f["CV"]), -1); mp[used] = np.arange(len(used)); btr = i32(mp[f["CF"]]); cV, cW = f["CV"][used], f["CW"][used]
     if "bib" in by: by["bib"].mat = "trousers"
@@ -195,7 +200,7 @@ def outfit(name, log=True):
     def stat(nm, V, F, uv, mat, W, uv2=None, N=None): a, b, c = top4(W); parts.append(dict(name=nm, F=np.asarray(F, np.int32), uv=uv, uv2=np.full((len(V), 2), -1.) if uv2 is None else uv2, mat=np.full(len(V), MAT[mat]) if isinstance(mat, str) else mat, V=V, N0=vnormals(V, F) if N is None else N, W4=a, wi=b, ww=c, dyn=False))
     base = mh_base(); BT = tri_fan(base["F"]); BTt = tri_fan(base["FT"]); Wb = f0["W"]; hw = Wb[:, BI["head"]] + Wb[:, BI["neck2"]] + Wb[:, BI["neck"]] * .6; ft = sum(Wb[:, BI[b + s]] for b in ("foot.", "toe.") for s in "LR"); hid = sum(Wb[:, i] for q, i in BI.items() if q.split(".")[0] in ("pelvis", "thigh", "shin", "foot", "toe")) > .3; V0 = f0["V"]; ua = np.zeros(len(V0), bool)
     for s in "LR": a_, e_ = J[BI["uparm." + s]], J[BI["forea." + s]]; ua |= (((V0 - a_) @ (e_ - a_)) / ((e_ - a_) @ (e_ - a_)) < .86) & (sum(Wb[:, i] for q, i in BI.items() if q.endswith("." + s) and q.split(".")[0] in ("uparm", "forea", "foreb")) > .3)
-    limb = sum(Wb[:, i] for q, i in BI.items() if q.split(".")[0] in ("uparm", "forea", "foreb", "hand") or q[0] == "f" and q[1].isdigit()); neck = J[BI["neck"]]; vee = (np.abs(V0[:, 0]) < .085) & (V0[:, 1] > neck[1] - .24) & ((V0[:, 2] > neck[2]) | (V0[:, 1] > neck[1] - .02)); hid |= ua | ((limb < .3) & ~vee); keep = (hw[BT].max(1) < .5) & (ft[BT].max(1) < .3) & ~hid[BT].any(1); BT, BTt = BT[keep], BTt[keep]; vis = np.zeros(len(BT), bool); top = np.zeros(len(V0)); dynF = [p for p in parts if p["dyn"]]; ids = np.unique(BT)
+    limb = sum(Wb[:, i] for q, i in BI.items() if q.split(".")[0] in ("uparm", "forea", "foreb", "hand") or q[0] == "f" and q[1].isdigit()); neck = J[BI["neck"]]; vee = (np.abs(V0[:, 0]) < .115) & (V0[:, 1] > neck[1] - .24) & ((V0[:, 2] > neck[2]) | (V0[:, 1] > neck[1] - .02)); hid |= ua | ((limb < .3) & ~vee); keep = (hw[BT].max(1) < .5) & (ft[BT].max(1) < .3) & ~hid[BT].any(1); BT, BTt = BT[keep], BTt[keep]; vis = np.zeros(len(BT), bool); top = np.zeros(len(V0)); dynF = [p for p in parts if p["dyn"]]; ids = np.unique(BT)
     for t in np.linspace(0, T - 1, 9).astype(int):
         CVt = np.concatenate([p["X"][t] for p in dynF]); oo = np.cumsum([0] + [len(p["X"][t]) for p in dynF]); CF = np.concatenate([p["F"] + k for p, k in zip(dynF, oo)]); Vt = skin(V0, Wb, J, R[t], P[t]); Nt = vnormals(Vt, BT); a = np.zeros(len(Vt)); a[ids] = BVH(np.concatenate([CVt, Vt]), np.concatenate([CF, BT + len(CVt)])).ao(Vt[ids], Nt[ids], 64, 2., .0005); top = np.maximum(top, a); vis |= (a[BT] > .015).any(1)
     from scipy.sparse.csgraph import connected_components as cc
@@ -203,7 +208,7 @@ def outfit(name, log=True):
     tv = BT[vis]; _, lab = cc(sp.coo_matrix((np.ones(2 * len(tv)), (np.r_[tv[:, 0], tv[:, 0]], np.r_[tv[:, 1], tv[:, 2]])), (len(V0),) * 2), directed=False); size = np.bincount(lab[tv[:, 0]], minlength=lab.max() + 1); vis &= size[lab[BT[:, 0]]] > 150; v = np.zeros(len(V0), bool); v[BT[vis]] = True; vis |= v[BT].any(1)
     F_, Ft_ = BT[vis], BTt[vis]; eb = np.unique(np.sort(np.concatenate([BT[:, [0, 1]], BT[:, [1, 2]], BT[:, [2, 0]]]), 1), axis=0); Ab = sp.coo_matrix((np.ones(2 * len(eb)), (np.r_[eb[:, 0], eb[:, 1]], np.r_[eb[:, 1], eb[:, 0]])), (len(Wb),) * 2).tocsr(); Ab = sp.diags(1 / np.maximum(np.asarray(Ab.sum(1)).ravel(), 1)) @ Ab; fw = sum(Wb[:, i] for q, i in BI.items() if q[0] == "f" and q[1].isdigit()); fk_ = np.clip(1 - fw * 1.5, 0, 1)[:, None]; Wb = Wb.copy()
     for _ in range(14): Wb += (Ab @ Wb - Wb) * .6 * fk_
-    pr, inv = np.unique(np.stack([F_.ravel(), Ft_.ravel()], 1), axis=0, return_inverse=True); NB = vnormals(V0, BT); tuck = V0 - NB * (.009 * np.clip(1 - top / .12, 0, 1))[:, None]; stat("arm", tuck[pr[:, 0]], inv.reshape(-1, 3), arm_uv(base["T"][pr[:, 1]]), "arm", Wb[pr[:, 0]], N=NB[pr[:, 0]])
+    pr, inv = np.unique(np.stack([F_.ravel(), Ft_.ravel()], 1), axis=0, return_inverse=True); NB = vnormals(V0, BT); tuck = V0 - NB * (.009 * np.clip(1 - top / .12, 0, 1))[:, None]; stat("arm", tuck[pr[:, 0]], inv.reshape(-1, 3), throat_uv(arm_uv(base["T"][pr[:, 1]]), V0[pr[:, 0]], limb[pr[:, 0]], neck), "arm", Wb[pr[:, 0]], N=NB[pr[:, 0]])
     from boots import boot
     for s in "LR": b = boot(f0, s, cap=m != "A", seed=ord(m) - 65); mt = np.array([MAT[{"upper": "leather", "sole": "sole", "lace": "lace"}[t]] for t in b["tag"]]); stat("boot" + s, b["V"], b["F"], np.stack([b["loc"][:, 2] * .28 + b["V"][:, 0], b["V"][:, 1]], 1), mt, b["W"], uv2=np.stack([-1 - np.clip(b["loc"][:, 1] + .026, 0, .2) * 5, b["loc"][:, 2]], 1))
     # ---- light that reaches every point, on some frames; a stand-in for the head throws its share

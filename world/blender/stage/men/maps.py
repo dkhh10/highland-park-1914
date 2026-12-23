@@ -35,7 +35,7 @@ class Atlas:
 
     def write(s, path):
         m, F = s.m, s.F; rng = np.random.default_rng(sum(map(ord, m)) * 3); ppm = N / s.S; H = np.zeros((N, N)); D = np.zeros((N, N)); Wr = np.zeros((N, N)); Tn = np.ones((N, N)); own = np.full((N, N), -1)
-        cr = [noise(rng, N, q) for q in (4, 9, 20, 60)]; fold = lambda a, b: (lambda q: q / q.std())(blur(rng.normal(size=(N, N)), (a, b), mode='wrap')); wr1, wr2, wr3 = fold(5, 26), fold(9, 40), fold(7, 20); fine = noise(rng, N, 1.2)
+        cr = [noise(rng, N, q) for q in (4, 9, 20, 60)]; fold = lambda a, b: (lambda q: q / q.std())(blur(rng.normal(size=(N, N)), (a, b), mode='wrap')); wr1, wr2, wr3 = fold(5, 26), fold(9, 40), fold(7, 20); wp1, wp2 = fold(34, 6), fold(60, 15); fine = noise(rng, N, 1.2)
         for G in s.GS:
             uv2 = s.uv2(G, G.uv, G.pid); t, b = raster_uv(uv2, G.F, N, N); has = t >= 0; X = np.zeros((N, N, 3)); Q = np.zeros((N, N, 2)); X[has] = np.einsum("nk,nkj->nj", b[has], G.X0[G.Fs[t[has]]]); Q[has] = np.einsum("nk,nkj->nj", b[has], G.uv[G.F[t[has]]]); own[has] = G.pid[G.F[t[has], 0]]; names = list(G.panels); wool = G.name in ("trousers", "waistcoat", "coat", "bib")
             din = distance_transform_edt(has) / ppm * 1000      # mm to the panel edge
@@ -74,7 +74,22 @@ class Atlas:
             if G.name == "bib": bend = .35 + .4 * np.exp(-((y - F.waist - .04) / .05) ** 2)
             if G.name == "coat": el = abs(F.j("forea.L")[0]); bend = .8 * np.exp(-((np.abs(X3[..., 0]) - el) / .08) ** 2) + .35 * np.exp(-((y - F.waist) / .08) ** 2) + .15
             if G.name == "waistcoat": bend = .25 + .3 * np.exp(-((y - F.waist - .03) / .05) ** 2)
-            ridge = lambda a: np.exp(-np.abs(a) * 1.6); h += has * (.05 + .52 * bend) * (2.0 * ridge(wr1 + .35 * cr[2]) + 2.6 * ridge(wr2 + .4 * cr[2]) + .8 * ridge(wr3) + .18 * cr[1]) * (1.0 if wool else .8); H = np.where(has, h, H)
+            crease = np.zeros((N, N))
+            if G.name in ("trousers", "shirt", "coat"):
+                # folds that wear has set in the cloth: every set runs across the way the cloth is squeezed, wanders, and dies out sideways
+                ax_ = np.abs(X3[..., 0]); front = np.clip((X3[..., 2] - np.interp(y, F.ys, F.sec[:, 2])) / .05, -1, 1); g_ = lambda v, c, w: np.exp(-((v - c) / w) ** 2)
+                def folds(along, gap, where, high, i):   # along: metres across the folds; gap: metres from fold to fold
+                    ph = along / gap + .55 * cr[3] + .22 * cr[2] + i * .37; f = np.abs((ph % 1) * 2 - 1); keep = np.clip(.55 + .75 * np.roll(cr[2], 331 * i, 0) + .3 * np.roll(cr[3], 97 * i, 1), 0, 1); return high * where * keep * (np.exp(-((1 - f) / .30) ** 2) - .55 * np.exp(-(f / .34) ** 2))
+                if G.name == "trousers":
+                    lx = abs(F.j("shin.L")[0]); back = np.clip(-front, 0, 1); fore = np.clip(front, 0, 1)
+                    crease += folds(y - .85 * ax_, .040, fore * g_(y, F.crotch + .01, .075) * (ax_ < .24), 3.2, 1)                                      # whiskers from the crotch up to the hip
+                    crease += folds(y + .35 * ax_, .046, back * g_(y, F.crotch - .075, .07), 4.2, 2) + folds(y - .5 * ax_, .06, back * g_(y, F.crotch + .10, .08), 2.4, 3)   # below the seat, and over it
+                    crease += folds(y + .25 * np.abs(ax_ - lx), .030, back * g_(y, kn, .075), 4.4, 4) + folds(y - .7 * np.abs(ax_ - lx), .044, fore * g_(y, kn - .03, .10), 2.6, 5)   # behind the knee, and round the kneecap
+                    crease += folds(y + .3 * (ax_ - lx), .036, g_(y, .125, .075), 4.6, 6)                                                              # stacked over the boot
+                else:
+                    ex = abs(F.j("forea.L")[0]); crease += folds(ax_ + .5 * (y - F.j("forea.L")[1]), .030, g_(ax_, ex, .075), 3.4, 1) + folds(ax_ - .6 * (F.sh["L"][1] - y), .036, g_(ax_, F.sh["L"][0] + .02, .06) * (y < F.sh["L"][1]), 2.6, 2)   # elbow, armpit
+                crease = blur(crease, 1.6) * has
+            ridge = lambda a: np.exp(-np.abs(a) * 1.6); h += crease + has * (.05 + .52 * bend) * (2.0 * ridge(wr1 + .35 * cr[2]) + 2.6 * ridge(wr2 + .4 * cr[2]) + .8 * ridge(wr3) + .18 * cr[1]) * (1.0 if wool else .8); H = np.where(has, h, H)
             # dirt: oil and grime where hands wipe and knees touch, wear on the edges
             pat = np.clip(.5 + .30 * cr[2] + .28 * cr[3] + .12 * cr[1], 0, 1.3); d = .10 + .10 * pat; fr = X3[..., 2] > np.interp(y, F.ys, F.sec[:, 2])
             if G.name == "trousers": d = d + (.55 * np.exp(-((y - kn) / .085) ** 2) + .38 * np.exp(-((y - kn - .22) / .14) ** 2)) * fr * pat + .30 * np.exp(-((y - .06) / .09) ** 2) + .25 * np.exp(-((y - F.crotch - .06) / .08) ** 2) * ~fr * pat; Wr = np.where(has, .5 * np.exp(-((y - kn) / .08) ** 2) * fr + .5 * np.exp(-df / 3), Wr)
@@ -82,7 +97,8 @@ class Atlas:
             if G.name == "waistcoat": d = d + .35 * np.exp(-((y - F.waist - .02) / .09) ** 2) * fr * pat; Wr = np.where(has, .5 * np.exp(-df / 3), Wr)
             if G.name == "apron": d = d + .75 * np.exp(-(((y - F.crotch - .03) / .22) ** 2 + (X3[..., 0] / .20) ** 2)) * pat + .22 * pat + .25 * np.exp(-df / 25) * pat; Wr = np.where(has, .5 * np.exp(-df / 4), Wr)
             if G.name == "braces": d = d + .25 * pat; Wr = np.where(has, .6 * np.exp(-df / 2.5), Wr)
-            smear = np.clip(.9 * cr[2] + .8 * wr2 * .5 + .5 * cr[1] - .55, 0, 1)   # patches of black grease, only where hands wipe
+            # black grease where hands wipe: strokes of fingers and palms, thick in the middle and dry at the end, no round patches
+            wipe = .62 * wp1 + .50 * wp2 + .22 * cr[0] + .55 * cr[3]; smear = np.clip((wipe - .35) / 1.9, 0, 1) ** 1.2
             if G.name == "trousers": d = d + np.exp(-(((y - kn - .27) / .13) ** 2)) * fr * (.35 * pat + .9 * smear); Wr = np.maximum(Wr, has * .7 * np.exp(-((y - kn) / .075) ** 2) * fr)
             if G.name == "trousers":   # hands are wiped at the hips and on the seat; dust and oil climb from the hem
                 hip = np.exp(-((y - F.crotch - .05) / .11) ** 2) * np.clip((np.abs(X3[..., 0]) - .07) / .07, 0, 1); d = d + hip * (.40 * pat + 1.1 * smear) + np.exp(-((y - F.crotch - .02) / .13) ** 2) * ~fr * (.22 * pat + .35 * smear) + np.exp(-(y / .20)) * (.30 * pat + .30 * smear) + .5 * smear * np.exp(-((y - kn) / .30) ** 2)
@@ -95,8 +111,9 @@ class Atlas:
             for _ in range({"apron": 90, "shirt": 44, "trousers": 80, "waistcoat": 14, "braces": 0, "coat": 34, "bib": 22}[G.name]):   # drops and finger wipes
                 i = rng.integers(0, has.sum()); y_, x_ = np.argwhere(has)[i] if _ == 0 else pts[rng.integers(len(pts))]
                 if _ == 0: pts = np.argwhere(has)
-                r = rng.gamma(1.6, 3.2) + 1.5; a = rng.uniform(0, np.pi); e = rng.uniform(1, 3.5); R_ = int(r * e * 2.5) + 3; sl = np.s_[max(0, y_ - R_):y_ + R_, max(0, x_ - R_):x_ + R_]; u, v = (xx[sl] - x_) * np.cos(a) + (yy[sl] - y_) * np.sin(a), -(xx[sl] - x_) * np.sin(a) + (yy[sl] - y_) * np.cos(a); sp[sl] = np.maximum(sp[sl], np.clip(1.4 - np.sqrt((u / (r * e)) ** 2 + (v / r) ** 2) + .35 * cr[0][sl], 0, 1) * rng.uniform(.25, .75))
-            d = np.clip(d + .5 * hand * pat + sp * .8, 0, 1); D = np.where(has, d, D); Tn = np.where(has, (1 + .05 * cr[2] + .05 * cr[3]) * (1 - .30 * sweat if G.name == "shirt" else 1), Tn)
+                r = rng.gamma(1.6, 3.2) + 1.5; a = rng.uniform(0, np.pi); e = rng.uniform(1, 3.5); R_ = int(r * e * 2.5) + 3; sl = np.s_[max(0, y_ - R_):y_ + R_, max(0, x_ - R_):x_ + R_]; u, v = (xx[sl] - x_) * np.cos(a) + (yy[sl] - y_) * np.sin(a), -(xx[sl] - x_) * np.sin(a) + (yy[sl] - y_) * np.cos(a); sp[sl] = np.maximum(sp[sl], np.clip((1.5 - np.sqrt((u / (r * e)) ** 2 + (v / r) ** 2) + .35 * cr[0][sl]) / 1.5, 0, 1) * rng.uniform(.15, .6))
+            if G.name in ("trousers", "shirt", "coat"): d = d + .16 * np.clip(-crease, 0, 2) * pat; Wr = np.where(has, np.maximum(Wr, .30 * np.clip(crease - .8, 0, 1.5)), Wr)   # dust stays in the valleys, the ridges are rubbed pale
+            d = 1 - np.exp(-1.1 * np.maximum(d + .5 * hand * pat + sp * .7, 0)); D = np.where(has, d, D); Tn = np.where(has, (1 + .05 * cr[2] + .05 * cr[3]) * np.clip(1 + .11 * crease, .62, 1.25) * (1 - .30 * sweat if G.name == "shirt" else 1), Tn)
         empty = own < 0; ii = distance_transform_edt(empty, return_distances=False, return_indices=True); H, D, Wr, Tn = [q[ii[0], ii[1]] for q in (H, D, Wr, Tn)]; H = blur(H, .6); gy, gx = np.gradient(H); a = .55; im = np.stack([np.clip(.5 - .5 * a * gx, 0, 1), np.clip(.5 - .5 * a * gy, 0, 1), np.clip(D, 0, 1)], -1); Image.fromarray((im * 255 + .5).astype(np.uint8)).save(path + "_mac.png"); cav = np.clip(.75 + .22 * (H - blur(H, 5)), 0, 1); im = np.stack([Wr, np.clip(Tn * .5, 0, 1), cav], -1); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(path + "_mac2.png"); print("  outfit map", s.m, "%.2f mm/px" % (1000 / ppm))
 
 
