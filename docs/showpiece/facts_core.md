@@ -148,6 +148,24 @@ Targets: main thread 6 ms, met in all four views; GPU 11 ms, not met (best quart
 - **GPU numbers count only when every frame waits for the GPU.** With frames in the queue the work of other programs lands inside
   our passes. The table of 22 December that stood here before (13.8 ms) was measured with a queue.
 
+### Edges, light on the men, tone curve (round 4)
+
+Torn edges: share of the picture that differs by more than 24 of 255 from the same moment settled, 1600x900, 60 steps a second. Old view of the aisle with one
+part off at a time: all on 1.62 %, contact occlusion off 1.58, reflections off 1.54, haze off 1.79, full resolution 1.19, no history 6.42. So the cause is the
+history of the temporal upscaling around things that move, at 0.55 of the size. Now, with the last tone curve: aisle 1.62 to 1.09 %, walking visitor 2.71 to
+1.72, west 0.72 to 0.42. A tone curve that shows more in the shade also shows more of the difference, so the gain in edges alone is not smaller than that.
+
+Cost of the new upscaling, local exposure and probe light together, 1440p, old and new by turns, five rounds, load 17 to 21: 1914 start +0.67 ms (quarters 0.65 to
+0.73; frame 17.53), 1913 start +0.64 (0.20 to 0.90; frame 13.71). An earlier run at load 40 gave +0.46 for 1914. The upscaling itself costs no more than before.
+
+Tone curve: contrast 1.2 around 0.18 as before, but with a shoulder; the old one cut off everything above 0.75. Chosen by the shape of the curve, not by a photograph.
+
+Reach: a man of 1914 stands so that his work is 0.78 m before him or nearer (estimate; an arm's length with a slight bend). Heavy parts of 1913 are carried by a
+group at 0.45 m/s and held 0.7 s over their place (estimates, `HAUL` in `ops.ts`); the men's places at the part are estimates too, set by where the hands lie.
+
+Open: a cool gloss on the floor in the shade beside sun patches, also under a car or a truck. It stays with reflections off and with haze off; it comes from the
+hall's analytic reflection of the window wall and the sky near the sun (`hall/ambient.ts`), which does not know that something stands between.
+
 ### What each pass costs, and what holds the frame rate (round 3)
 
 Start views, 2560 x 1440, render scale 0.55, stand-in men, every frame waits for the GPU, 23 December 2026, load 70-104, after cars round 2:
