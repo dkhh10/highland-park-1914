@@ -15,7 +15,7 @@ import { overlay } from "./core/overlay";
 import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
-import { OPENING, Tour } from "./core/tour";
+import { OPENING, Tour, untilDrop } from "./core/tour";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -164,6 +164,12 @@ const tour = new Tour({
     document.body.classList.remove("led");
   },
 });
+let readying: Promise<void> | null = null;
+/** 1914 runs on behind the scenes of the guided walk; whoever goes there himself finds it where it has got to. */
+function getReady(seconds: number): void {
+  const go = () => tour.running && year === "1913" && !change.running && !wantYear;
+  readying = sims["1914"].runOn(seconds, untilDrop, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 4))).catch(() => undefined).then(() => { readying = null; });
+}
 function showRound(): void {
   if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;
   if (year !== "1913") applyYear("1913");
@@ -215,8 +221,8 @@ function traceTick(dt: number): void {
   overlay.ease(dt);
   if (!overlay.on) return;
   const full = overlay.drawn >= overlay.window - 0.5;
-  if (!full && rushFrom < 0 && !paused && !rushed[year] && speedI < RUSH) { rushFrom = speedI; rushed[year] = true; setSpeed(RUSH, true); }
-  if (full) endRush();
+  if ((tour.waits || (!full && !rushed[year])) && rushFrom < 0 && !paused && speedI < RUSH) { rushFrom = speedI; rushed[year] = true; setSpeed(RUSH, true); }
+  if (full && !tour.waits) endRush();
   if (frameNo % 10 === 0) {
     ($("trace-bar").firstElementChild as HTMLElement).style.width = `${(100 * overlay.drawn) / overlay.window}%`;
     $("trace-time").textContent = `${Math.floor(overlay.drawn / 60)} min ${String(Math.floor(overlay.drawn % 60)).padStart(2, "0")} s of the shift${full ? ", the last ten minutes" : ""}`;
@@ -423,6 +429,7 @@ function captureApi(): void {
     move(x: number, y: number, z: number, yaw: number, pitch: number) { visitor.set(x, y, z, yaw, pitch); visitor.update(0, camera, []); },
     /** One frame, dt ms of simulated time later. */
     async step(dtMs: number, speed = 1) {
+      await readying;
       beside(dtMs / 1000);
       const s = sims[year], v = (tour.running ? SPEEDS[speedI] : speed) * change.pace, f = await s.stepTo(s.t + dtMs * v, v, dtMs / 1000);
       (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update();

@@ -105,7 +105,7 @@ export class Pipeline {
   private readonly u = {
     proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewOld: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
     size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), near: uniform(0.08), far: uniform(420),
-    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
+    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
   private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "keep" | "mixed", THREE.NodeMaterial>;
@@ -377,8 +377,8 @@ export class Pipeline {
       const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
       const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
       // was this surface in sight a frame ago? If everything read there was clearly nearer, something has moved away from it
-      const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.litOld).sub(0.5)).toVar(), zo = float(0).toVar();
-      for (const [x, y] of [[0, 0], [1, 1]] as const) zo.assign(max(zo, tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.litOld.sub(1)))).a));
+      const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.litOld).sub(0.5)).toVar(), zo = float(0).toVar(), zi = float(1e4).toVar();
+      for (const [x, y] of [[0, 0], [1, 1]] as const) { const z = tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.litOld.sub(1)))).a.toVar(); zo.assign(max(zo, z)); zi.assign(min(zi, z)); }
       const seen = zo.greaterThan(was.mul(0.94).sub(0.03));
       // sharp history: Catmull-Rom in five reads
       const s0 = hp.mul(u.outOld), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
@@ -398,14 +398,21 @@ export class Pipeline {
       const seenBy = (v: any) => { const c = u.proj.mul(v.mul(vec4(wp, 1))).toVar(); return c.xy.div(c.w).mul(vec2(0.5, -0.5)); };
       const alone = vel.sub(seenBy(u.view).sub(seenBy(u.viewOld))).mul(u.out).length(), apart = vel.sub(tVel.load(here).xy.mul(vec2(0.5, -0.5))).mul(u.out).length();
       const behind = viewAt(at.add(0.5).div(u.size), tDepth.load(here).r).z.sub(viewAt(bp.add(0.5).div(u.size), best).z).negate();
-      num.assign(select(alone.greaterThan(0.3).and(apart.greaterThan(0.3)).and(behind.greaterThan(0.15)), float(0), num));
+      const rim = alone.greaterThan(0.3).and(apart.greaterThan(0.3)).and(behind.greaterThan(0.15)).toVar();
+      num.assign(select(rim, float(0), num));
+      // Ground beside a post is looked up along the post's path as long as they touch. When the visitor walks and they part, it
+      // must not take the post's dark edge with it: that stood as faint bands on the floor
+      num.assign(select(u.walks.greaterThan(0.5).and(zi.lessThan(was.mul(0.94).sub(0.03))), min(num, 0.4), num));
       // a place that has just come into sight has this frame only: smooth it, or the coarse pixels show as steps
       // so is one where the light itself changes, as under a moving shadow: what was there before does not help either
-      const cur = mix(vec3(s9.a, mean.yz), sum.div(sw), clamp(num.div(6), 0, 1).mul(smoothstep(1.1, 2.6, qm).mul(0.85).oneMinus()));
+      // Except right at the edge of a moving thing: there one surface per coarse pixel would draw the edge in stairs. Both are
+      // mixed by nearness, and the mixture is not trusted a frame later, so no dark trail stays behind
+      const near5 = sum.div(sw).toVar(), pure = vec3(s9.a, mean.yz);
+      const cur = select(rim, near5, mix(pure, near5, clamp(num.div(6), 0, 1).mul(smoothstep(1.1, 2.6, qm).mul(0.85).oneMinus())));
       // a pixel that no sample came close to waits for a better one
       const al = max(wmax.div(num.mul(0.9).add(wmax)), mix(0.3, 0.035, clamp(num.div(6), 0, 1))).toVar();
       const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));
-      return vec4(dec(rgb(res).max(0)).min(vec3(2000)), num.add(wmax));
+      return vec4(dec(rgb(res).max(0)).min(vec3(2000)), select(rim, float(0.1), num.add(wmax)));
     })();
 
     // ---------------------------------------------------------- the change of year
@@ -571,7 +578,9 @@ export class Pipeline {
     const high = (this.W * this.out.y) / this.out.x;
     c.setViewOffset(this.W, high, jx, (jy * high) / this.H, this.W, high);
     u.jitter.value.set(jx, jy);
-    u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.viewOld.value.copy(u.view.value); u.view.value.copy(c.matrixWorldInverse); u.viewInv.value.copy(c.matrixWorld);
+    u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.viewOld.value.copy(u.view.value); u.view.value.copy(c.matrixWorldInverse);
+    u.walks.value = +(Math.hypot(...[12, 13, 14].map((k) => c.matrixWorld.elements[k] - u.viewInv.value.elements[k])) > 0.002);
+    u.viewInv.value.copy(c.matrixWorld);
     u.near.value = c.near; u.far.value = c.far; u.dt.value = Math.min(dt, 0.1);
     u.reset.value = this.fresh > 0 ? 1 : 0;
     u.aoOn.value = +this.on.ao; this.fadeSsr += Math.max(-dt, Math.min(dt, this.share.ssr - this.fadeSsr)); u.ssrOn.value = this.on.ssr && this.T.ssr ? this.fadeSsr : 0;

@@ -93,6 +93,15 @@ export class YearSim {
     this.t = t;
     return this.director.frame(t, speed, false, dtWall);
   }
+  /** Runs a year on that nobody sees, a little at a time, until its next motor drop is `least` seconds away; stops when `go` says so. */
+  async runOn(least: number, next: (a: StageFrame, b: StageFrame, gap: number, least: number) => { seconds: number } | null, go: () => boolean, pause: () => Promise<unknown>): Promise<void> {
+    const a = await this.stepTo(this.t), n = next({ ...a, cars: a.cars.map((c) => ({ ...c })) }, await this.stepTo(this.t + 1000), 1, least);
+    if (!n) return;
+    for (const end = this.t + (n.seconds - least) * 1000; this.t < end - 1 && go(); ) {
+      await this.stepTo(Math.min(end, this.t + 100));
+      await pause();
+    }
+  }
   /** Seconds after the opening, with men and trucks settled into their motion. */
   async seek(seconds: number): Promise<StageFrame> {
     const end = this.origin + seconds * 1000, from = Math.max(this.origin, end - 20000);
