@@ -13,7 +13,7 @@ export function led(each: (l: Look) => void, said: (what: string, t: number) => 
   for (const y of ["1913", "1914"] as const) { plants[y].director.guest = { x: START.x, z: START.z }; plants[y].seek(OPENING[y]); }
   const change = new Change({ hold: () => undefined, reveal: () => undefined, release: () => undefined, turn: (y) => { year = y; plants[y].director.reset(); } });
   const tour = new Tour({
-    dissolve: (s) => change.dissolve(s),
+    dim: () => undefined,
     turn: (y) => { said("key", tour.t); change.start(y); },
     trace: (on) => { lines = on; drawn = 0; said(on ? "lines" : "lines end", tour.t); },
     ready: (least) => {
