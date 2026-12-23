@@ -99,12 +99,13 @@ export const CREW: Record<string, { men: number[]; at: [number, number][] }> = {
  * fills the places, so a gang of two takes the first two; `ready` waits at the car and helps to set it down. Places are estimates;
  * they are the reach of a man's hands (0.36 m) from the ends and arms of the part.
  */
+/** Places and turns are chosen so that the hands of the men's clips (0.36 m ahead, 0.24 m to each side) lie on the part: world/stage/cars/test/haul.test.ts. */
 export const HAUL: Record<string, { home: [number, number]; men: { i: number; at: [number, number]; face: [number, number] }[]; ready?: { i: number; at: [number, number]; face: [number, number] } }> = {
   // one man for the front axle, two for the rear axle: the note on the crew of step 1 (chassis.A.gang.op01.crew)
   front_axle: { home: [1.27, 0], men: [{ i: 0, at: [1.64, 0], face: [-1, 0] }] },
-  rear_axle: { home: [-1.27, 0], men: [{ i: 1, at: [-1.27, 1.14], face: [0, -1] }, { i: 2, at: [-1.27, -1.14], face: [0, 1] }] },
+  rear_axle: { home: [-1.27, 0], men: [{ i: 1, at: [-0.9, 0.98], face: [-0.42, -0.91] }, { i: 2, at: [-0.9, -0.98], face: [-0.42, 0.91] }] },
   frame: { home: [0, 0], men: [{ i: 0, at: [1.68, 0], face: [-1, 0] }, { i: 1, at: [-1.7, 0.27], face: [1, 0] }, { i: 2, at: [-1.7, -0.27], face: [1, 0] }] },
-  motor: { home: [0.66, 0], men: [{ i: 1, at: [0.6, 0.68], face: [0, -1] }, { i: 0, at: [1.78, 0], face: [-1, 0] }, { i: 2, at: [0.13, 0.68], face: [0, -1] }], ready: { i: 3, at: [0.42, -0.68], face: [0, 1] } },
+  motor: { home: [0.66, 0], men: [{ i: 1, at: [0.7, 0.5], face: [-0.3, -0.95] }, { i: 0, at: [1.55, 0.05], face: [-0.87, -0.5] }, { i: 2, at: [0.16, 0.46], face: [0.4, -0.92] }], ready: { i: 3, at: [0.42, -0.68], face: [0, 1] } },
 };
 /** Walking pace of a group with a heavy part (m/s, estimate) and how long they hold it over its place before it goes down (ms). */
 export const HAUL_PACE = 0.45, HAUL_OVER = 700;
