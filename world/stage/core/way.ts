@@ -63,6 +63,28 @@ function touch(a: Rect, b: Rect, gap: number): boolean {
   const ca = Math.cos(a.h), sa = Math.sin(a.h), cb = Math.cos(b.h), sb = Math.sin(b.h), c = Math.abs(ca * cb + sa * sb), s = Math.abs(sa * cb - ca * sb); // left of a heading is (cos, -sin), ahead (sin, cos)
   return Math.abs(dx * ca - dz * sa) < a.hx + b.hx * c + b.hz * s + gap && Math.abs(dx * sa + dz * ca) < a.hz + b.hx * s + b.hz * c + gap && Math.abs(dx * cb - dz * sb) < b.hx + a.hx * c + a.hz * s + gap && Math.abs(dx * sb + dz * cb) < b.hz + a.hx * s + a.hz * c + gap;
 }
+/** The whole outline of a car that stands at s of its way. */
+const outline = (w: Way, s: number): Rect => { const q = w.at(s), m = (CAR.front - CAR.rear) / 2; return { x: q.x + m * Math.sin(q.heading), z: q.z + m * Math.cos(q.heading), hx: CAR.hub, hz: (CAR.front + CAR.rear) / 2, h: q.heading }; };
+const GAP = 0.25;
+/** The metres of its way that a car needs free: the next 7, and all of it until it has done shifting back. */
+export const needs = (w: Way, s: number): number => Math.max(7, (w.stops.length ? w.stops[w.stops.length - 1] + 4 : 0) - s);
+/** Does a car at s of its way stand in the next metres of another's way? Then it has to go on, or neither ever moves again. */
+export function inWay(w: Way, s: number, o: Way, t: number): boolean { const me = outline(w, s); for (let d = 0.5, n = needs(o, t); d <= n; d += 0.5) if (touch(me, outline(o, t + d), GAP)) return true; return false; }
+/** May a car set off that has to shift back? Not while another stands or comes, in its next 6 m, where it is going to manoeuvre. */
+export function freeFor(w: Way, o: Way, t: number): boolean { for (let d = 0; d <= 6; d += 1) { const it = outline(o, t + d); for (let q = 0.5, n = needs(w, 0); q <= n; q += 0.5) if (touch(outline(w, q), it, GAP)) return false; } return true; }
+/**
+ * Must a car at `s` of its way `w` stop for another at `t` of `o`? Always when its next `near` metres touch the other where it stands; and when the other goes first, also when they touch the way
+ * it has before it, unless this car stands in that way already: then it goes on and clears it.
+ */
+export function gives(w: Way, s: number, near: number, o: Way, t: number, otherFirst: boolean): boolean {
+  const me = outline(w, s), it = outline(o, t); if (Math.abs(me.x - it.x) > 13 || Math.abs(me.z - it.z) > 13) return false;
+  const mine: Rect[] = []; for (let d = 0.35; d < near + 0.35; d += 0.35) mine.push(outline(w, s + Math.min(d, near)));
+  if (touch(me, it, GAP)) return false; // too late for either to wait
+  if (mine.some((r) => touch(r, it, GAP))) return true;
+  if (!otherFirst) return false;
+  const its: Rect[] = []; for (let d = 0.5, n = needs(o, t); d <= n; d += 0.5) its.push(outline(o, t + d));
+  return !its.some((q) => touch(me, q, GAP)) && mine.some((r) => its.some((q) => touch(r, q, GAP)));
+}
 /** Frame and four wheels of a car, in its own axes. */
 const BODY = ([[0, (CAR.front - CAR.rear) / 2, CAR.frameHalf, (CAR.front + CAR.rear) / 2]] as [number, number, number, number][]).concat(([1, -1] as const).flatMap((l) => ([1, -1] as const).map((a) => [l * 0.71, a * CAR.axle, 0.11, CAR.wheelR] as [number, number, number, number])));
 export const carRects = (x: number, z: number, h: number): Rect[] => BODY.map(([l, a, hx, hz]) => ({ x: x + a * Math.sin(h) + l * Math.cos(h), z: z + a * Math.cos(h) - l * Math.sin(h), hx, hz, h }));

@@ -13,7 +13,7 @@ import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACE
 import { A, CAR, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
-import { prepare, wayOut, type Way } from "./way";
+import { freeFor, gives, inWay, prepare, wayOut, type Way } from "./way";
 
 type Gang = FloorView["gangs"][number];
 type Round = FloorView["rounds"][number];
@@ -558,7 +558,8 @@ export class ChoreoA {
   }
   private moveLeaving(dt: number): void {
     // one order for all: who has the shorter way to the street goes first (all tracks end alike), so that no two wait for each other
-    const way = (c: Leaving) => c.track.total - c.s, first = (o: Leaving, c: Leaving) => way(o) < way(c) - 1e-6 || (Math.abs(way(o) - way(c)) <= 1e-6 && o.unit < c.unit), door = HALL.door, aisle = wx(A.rows[0].out);
+    const way = (c: Leaving) => c.track.total - c.s, busy = (c: Leaving) => c.s >= 0.3 && c.track.stops.some((q) => q > c.s), // still has to shift back: he has the right of way until that is done
+      first = (o: Leaving, c: Leaving) => (busy(o) !== busy(c) ? busy(o) : way(o) < way(c) - 1e-6 || (Math.abs(way(o) - way(c)) <= 1e-6 && o.unit < c.unit)), door = HALL.door, aisle = wx(A.rows[0].out);
     this.leaving.sort((a, b) => way(a) - way(b));
     for (const c of this.leaving) {
       const taken = this.units.get(c.stand);
@@ -572,13 +573,16 @@ export class ChoreoA {
         for (const o of this.leaving) {
           if (o === c) continue;
           const dx = o.x - c.x, dz = o.z - c.z, fx = Math.sin(c.heading), fz = Math.cos(c.heading), f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx);
-          if (f > 0.2 && f < 4.6 && l < 2 && first(o, c)) want = 0;
+          const clear = () => c.s < 0.3 || o.s < 0.3 || !inWay(c.track, c.s, o.track, o.s); // who stands in the way of the one that goes first goes on
+          if (f > 0.2 && f < 4.6 && l < 2 && first(o, c) && clear()) want = 0;
+          else if (c.s >= 0.3 && o.s >= 0.3 && gives(c.track, c.s, 0.9 + (c.v * c.v) / 4, o.track, o.s, first(o, c))) want = 0; // from the side, or while one is shifted back
           // the door takes one at a time: they come to it from both ends of the aisle
-          if (c.x < door.x && Math.abs(c.x - aisle) < 1.5 && Math.abs(c.z - door.z) < 7.5 && o.x < door.x + 2.6 && Math.abs(o.z - door.z) < 5.5 && first(o, c)) want = 0;
+          if (c.x < door.x && Math.abs(c.x - aisle) < 1.5 && Math.abs(c.z - door.z) < 7.5 && o.x < door.x + 2.6 && Math.abs(o.z - door.z) < 5.5 && first(o, c) && clear()) want = 0;
         }
         if (c.s < 0.3) { // sets off when nobody comes past just then
           const exit = wx(A.rows[standAt(c.stand).row].out), z = standAt(c.stand).z;
           if (this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && Math.abs(o.x - exit) < 1.5 && Math.abs(o.z - z) < 7)) want = 0;
+          if (c.track.stops.length && this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && !freeFor(c.track, o.track, o.s))) want = 0;
         }
         for (const r of this.runs) {
           const dx = r.x - c.x, dz = r.z - c.z, fx = Math.sin(c.heading), fz = Math.cos(c.heading), f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx);
