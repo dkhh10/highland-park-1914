@@ -27,12 +27,18 @@ export const SHOTS: Record<ShotId, ShotSpec> = {
   frame: { level: 99, spread: 3, rate: 0.05 },
   press: { level: 97, spread: 1, rate: 0.02 },
   hoist: { level: 84, spread: 3, rate: 0.06 },
-  step: { level: 65, spread: 4, rate: 0.1 },
+  step: { level: 62, spread: 4, rate: 0.1 },
   link: { level: 91, spread: 2, rate: 0.06 },
   linkdrop: { level: 84, spread: 3, rate: 0.11 },
   slack: { level: 96, spread: 1, rate: 0.03 },
-  knock: { level: 77, spread: 4, rate: 0.1 },
-  squeak: { level: 73, spread: 4, rate: 0.1 },
+  knock: { level: 70, spread: 4, rate: 0.1 },
+  squeak: { level: 68, spread: 4, rate: 0.1 },
 };
+/**
+ * 1914: the chain leads and the small sounds around it step back (dB). They could be counted but told
+ * nothing: a hoist rattling against the beat, fittings set down, tools far down the line. The mix, not physics.
+ */
+export const BESIDE_THE_CHAIN: Partial<Record<ShotId, number>> = { hoist: -6, clink: -4, wrench: -2, tighten: -2, linkdrop: -4 };
+export const BESIDE_FAR = -4;
 /** Continuous sounds: level at 1 m (estimate). */
-export const LOOP_LEVEL = { idle: 79, drive: 86, truck: 63, murmur: 60, water: 68, hum: 84, street: 68, shop: 69 } as const;
+export const LOOP_LEVEL = { idle: 79, drive: 86, truck: 57, murmur: 60, water: 68, hum: 84, street: 68, shop: 69 } as const;

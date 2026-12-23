@@ -9,7 +9,8 @@
 //   ... --set ao=0,ssr=0,shafts=0,bloom=0,lens=0,scale=0.5               parts of the pipeline, for comparing
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
 //   ... --turn 1914 --at 0,1,2,4,6                                     the change of year, stills at so many seconds after the key; with --seconds as video
-//   ... --tour --out build/tour.mp4                                     the guided walk through both years
+//   ... --tour --out build/tour.mp4                                     the guided walk through both years, with its sound
+//   ... --silent                                                        a video without sound (default: tours and videos get it, tools/stage_audio_render.ts)
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
 //   ... --trace 600                                                     paths of light over 600 s of the plant's time; with --seconds and --speed 60 it is drawn during the video
 //
@@ -55,6 +56,18 @@ const base = server.resolvedUrls!.local[0];
 const { chromium } = await import("playwright-core");
 const browser = await chromium.launch({ channel: "chrome", headless: !has("headed"), args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--enable-webgpu-developer-features", "--disable-dawn-features=timestamp_quantization"] });
 let failed = false;
+/** Sound of a video: the audio module writes its score down while the pictures are taken; rendered and put into the file afterwards. */
+const mute = has("silent") || arg("off", "").split(",").includes("audio");
+async function listen(page: import("playwright-core").Page): Promise<void> { if (!mute) await page.evaluate("window.__stageTape = []"); }
+async function sound(page: import("playwright-core").Page, file: string, skip = 0): Promise<void> {
+  if (mute) return;
+  const tape = file.replace(/\.\w+$/, ".sound.json"), all: string[] = [], n = Number(await page.evaluate("window.__stageTape.length"));
+  if (!n) { console.log("no sound: the audio module wrote nothing down"); return; }
+  for (let i = 0; i < n; i += 300) all.push(String(await page.evaluate(`JSON.stringify(window.__stageTape.slice(${i}, ${i + 300})).slice(1, -1)`)));
+  await page.evaluate("window.__stageTape = undefined");
+  writeFileSync(tape, `[${all.join(",")}]`);
+  await new Promise<void>((ok) => spawn("npx", ["tsx", resolve(REPO, "tools/stage_audio_render.ts"), "--tape", tape, "--film", file, "--skip", String(skip), "--out", file.replace(/\.\w+$/, ".sound")], { cwd: REPO, stdio: ["ignore", "ignore", "inherit"] }).on("close", (code) => { console.log(code ? `sound failed (${code}), the video is silent; its score is in ${tape}` : `${file} has its sound`); ok(); }));
+}
 function film(name: string): { add(jpeg: Buffer): Promise<void>; end(): Promise<void> } {
   const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", arg("crf", "17"), "-preset", "medium", "-movflags", "+faststart", name.replace(/\.\w+$/, ".mp4")], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise<void>((ok, no) => ff.on("close", (code) => (code ? no(new Error(`ffmpeg ${code}`)) : ok())));
@@ -78,6 +91,7 @@ try {
     const name = extname(out) ? out : resolve(out, "tour.mp4"), ff = film(name), sub = Math.max(1, Math.round(60 / fps)), until = Number(arg("until", "200")), begin = Number(arg("from-s", "0"));
     mkdirSync(dirname(name), { recursive: true });
     await page.evaluate(() => window.__stage!.tour(true));
+    await listen(page);
     let n = 0;
     for (let on = true; on && n / fps < until; n++) {
       on = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; let on = true; for (let k = 0; k < sub && on; k++) { await s.step(1000 / fps / sub); on = await s.tour(); } await s.wait(); return on; }, { sub, fps });
@@ -85,6 +99,7 @@ try {
     }
     await ff.end();
     console.log(`${name}, ${(n / fps).toFixed(1)} s`);
+    await sound(page, name.replace(/\.\w+$/, ".mp4"), begin);
     years.length = 0;
   }
   for (const y of years) {
@@ -137,6 +152,7 @@ try {
       if (seconds > 0) {
         const n = Math.round(seconds * fps), to = arg("to", ""), Q = to ? viewToWorld(parseView(to)) : P;
         const ff = film(file);
+        await listen(page);
         const sub = Math.max(1, Math.round(60 / fps)); // the viewer runs at 60: temporal passes see the same steps
         for (let i = 0; i < n; i++) {
           await page.evaluate(async ({ P, Q, i, n, sub, fps, speed }) => {
@@ -153,6 +169,7 @@ try {
         }
         await ff.end();
         console.log(file.replace(/\.\w+$/, ".mp4"));
+        await sound(page, file.replace(/\.\w+$/, ".mp4"));
       } else if (!has("no-image")) {
         writeFileSync(file, await page.screenshot(extname(file) === ".png" ? { type: "png" } : { type: "jpeg", quality: Number(arg("quality", "88")) }));
         console.log(file);

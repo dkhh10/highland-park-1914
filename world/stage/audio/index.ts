@@ -6,8 +6,10 @@ import * as THREE from "three/webgpu";
 import type { StageContext, StageFrame, StageModule, Year } from "../contract";
 import { loadBank, type Bank } from "./bank";
 import { Engine, type Pose } from "./engine";
-import { Score } from "./score";
+import { Score, type ScoreOut } from "./score";
 
+/** One frame of a film's sound. */
+export interface Taped { t: number; pose: Pose; out: ScoreOut | null; year?: Year }
 const dir = new THREE.Vector3(), pos = new THREE.Vector3();
 
 export class StageAudio implements StageModule {
@@ -115,6 +117,7 @@ export class StageAudio implements StageModule {
 
   update(f: StageFrame): void {
     this.score.follow(f); // also unheard: steps must be counted from the first frame
+    this.record(f);
     const e = this.engine;
     if (!e) return;
     if (f.paused !== this.paused) { this.paused = f.paused; this.settle(); }
@@ -134,6 +137,25 @@ export class StageAudio implements StageModule {
     this.cost.push(performance.now() - t0);
     if (this.cost.length > 600) this.cost.shift();
   }
+
+  /**
+   * For films (tools/stage_shot.ts): while the page holds a list `__stageTape`, every frame's score and place of
+   * the ear go into it, and tools/stage_audio_render.ts makes the sound track from them. No sound is needed here.
+   */
+  private record(f: StageFrame): void {
+    const tape = (window as unknown as { __stageTape?: Taped[] }).__stageTape;
+    if (!tape) return;
+    const cam = this.stage!.camera, last = tape[tape.length - 1];
+    cam.updateMatrixWorld();
+    cam.getWorldPosition(pos);
+    cam.getWorldDirection(dir);
+    const p: Pose = { x: pos.x, y: pos.y, z: pos.z, fx: dir.x, fy: dir.y, fz: dir.z };
+    if (last) this.reel += f.dt; else this.reel = 0;
+    tape.push({ t: this.reel, pose: p, out: f.year === this.year && !f.paused ? this.score.frame(f, p) : null, ...(last && this.year !== this.taped ? { year: this.year } : {}) });
+    this.taped = this.year;
+  }
+  private reel = 0;
+  private taped: Year = "1913";
 
   dispose(): void {
     this.off.abort();
