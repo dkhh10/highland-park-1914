@@ -46,7 +46,7 @@ export function onBoard(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
   const h: Held = { x: man.x, y: 0, z: man.z, yaw: man.heading, on: "car", left: null, right: null }; if (!car) return h;
   const W = WAYS[q.at === "r" ? "r" : "l"], s = Math.sin(car.heading), c = Math.cos(car.heading), u = Math.min(1, Math.max(0, q.u)), on = q.phase === "reach" ? ease(u) : 1;
   const dir = (v: V3): V3 => [v[2] * s + v[0] * c, v[1], v[2] * c - v[0] * s], palm = (g: Grip, w: number): Palm => { const p = dir(g.p); return { p: [car.x + p[0], car.y + p[1], car.z + p[2]], out: dir(g.out), fingers: dir(g.fingers), thick: g.thick, w }; };
-  const sits = q.phase === "seat" || q.phase === "release", hold = q.phase === "release" ? 1 - ease(u) : !W.sat ? on : q.phase === "move" ? 1 - ease((u - 0.05) / 0.25) : q.phase === "seat" ? ease((u - 0.1) / 0.5) : on;
+  const sits = q.phase === "seat" || q.phase === "release", hold = q.phase === "release" ? 1 - ease(u) : !W.sat ? on : q.phase === "move" ? 1 - ease((u - 0.02) / 0.42) : q.phase === "seat" ? ease((u - 0.1) / 0.5) : on;
   const fore = palm((sits && W.sat) || W.fore, hold), aft = palm(W.aft, q.phase === "lift" ? 1 - ease((u - 0.4) / 0.35) : q.phase === "move" || q.phase === "seat" || q.phase === "release" ? 0 : on);
   h.x = car.x; h.y = car.y; h.z = car.z; h.yaw = car.heading; if (W.side > 0) { h.left = fore; h.right = aft; } else { h.right = fore; h.left = aft; } return h;
 }

@@ -33,7 +33,8 @@ def span(F): n = len(F); return n, np.clip(np.arange(-PAD, n + PAD), 0, n - 1), 
 
 def crew_lift(B, S, who=None):
     """who: the parts that lie nearly on the floor (axles, front of the frame), for which he goes down deeper."""
-    Tb = S["0_lift"]; F = bearers(S, "lift", who or ("0", "1", "2")); n, ix, t = span(F); ph = Tb["phases"]; (a0, a1), (g0, g1), (l0, l1) = ph["reach"], ph["grip"], ph["lift"]; load = l0 + .30 * (l1 - l0); up0 = l0 + .45 * (l1 - l0); J = B.J
+    Tb = S["0_lift"]; F = bearers(S, "lift", who[:1] if who else ("0", "1", "2"))   # of the low parts the lowest: an arm bends for a higher one, it does not grow
+    n, ix, t = span(F); ph = Tb["phases"]; (a0, a1), (g0, g1), (l0, l1) = ph["reach"], ph["grip"], ph["lift"]; load = l0 + .30 * (l1 - l0); up0 = l0 + .45 * (l1 - l0); J = B.J
     R, r = B.cm("115_08"); R, r = yaw_fix(R, r, R[0, 0] @ [0, 0, 1.]); r = r - r[0] * [1, 0, 1]
     R, r = warp(R, r, track(t, [(-.2, 21.), (a1 + .05, 35.), (g1, 35.6), (up0, 36.6), (l1 - .05, 46.), (l1 + .3, 46.6)])); r[:, 0] -= r[:, 0].mean()
     r[:, 1] -= track(t, [(0., .02), (a1, .055), (load, .075), (up0, .06), (l1, .065), (l1 + .3, .065)]) + (0 if who is None else .07 * ramp(t, a0, a1) * (1 - ramp(t, load, l1))); r[:, 2] += track(t, [(0., -.10), (a1, -.16), (load, -.19), (l1, -.13), (l1 + .3, -.13)])
