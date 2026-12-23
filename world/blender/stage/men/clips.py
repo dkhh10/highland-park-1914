@@ -39,7 +39,7 @@ def set_fingers(J, R, s, pose, jitter=0., seed=0):
     for j, a in ((1, 0), (2, th[1]), (3, th[2])): acc = acc @ rot(opp, np.radians(a)); R[BI["f1%d.%s" % (j, s)]] = Rh @ acc
 
 
-def arm_ik(J, R, P, s, grip, bar, palm, pole, reachback=.0):
+def arm_ik(J, R, P, s, grip, bar, palm, pole, reachback=.0, last=None):
     """Place hand s: grip centre at `grip`, fist axis along bar, palm facing `palm`."""
     H, gc = hand_frame(J, s); bar = bar / np.linalg.norm(bar); palm = palm - bar * (palm @ bar); palm /= np.linalg.norm(palm); fing = np.cross(palm, bar) * np.sign(np.dot(np.cross(H[:, 2], H[:, 0]), H[:, 1])); Rh = np.stack([bar, fing, palm], 1) @ H.T
     i_s, i_e, i_w = BI["uparm." + s], BI["forea." + s], BI["hand." + s]; gc = gc + H[:, 2] * .024; W = grip - Rh @ (gc - J[i_w]); S = P[i_s]; a = np.linalg.norm(J[i_e] - J[i_s]); b = np.linalg.norm(J[i_w] - J[i_e]); d = W - S; D = np.linalg.norm(d); Dm = min(D, (a + b) * .995)
@@ -51,7 +51,11 @@ def arm_ik(J, R, P, s, grip, bar, palm, pole, reachback=.0):
     if np.linalg.norm(h1) < 1e-6: h1 = np.cross(E - S, -pv)
     h1 /= np.linalg.norm(h1); R[i_s] = limb(i_s, i_e, S, E, h0, h1); Rf = limb(i_e, i_w, E, W, h0, h1); ax = (W - E) / np.linalg.norm(W - E)
     # wrist twist spread along the forearm
-    rel = Rh @ Rf.T; v = rlog(rel); tw = v @ ax; R[i_e] = rot(ax, tw * .3) @ Rf; R[BI["foreb." + s]] = rot(ax, tw * .75) @ Rf; R[i_w] = Rh; return max(0., D - (a + b) * .99)
+    rel = Rh @ Rf.T; v = rlog(rel); tw = v @ ax
+    if last is not None:   # the same turn as in the frame before, not the short way round
+        if s in last: tw += 2 * np.pi * np.round((last[s] - tw) / (2 * np.pi))
+        last[s] = tw
+    R[i_e] = rot(ax, tw * .3) @ Rf; R[BI["foreb." + s]] = rot(ax, tw * .75) @ Rf; R[i_w] = Rh; return max(0., D - (a + b) * .99)
 
 
 def leg_ik(J, R, P, s, ankle):

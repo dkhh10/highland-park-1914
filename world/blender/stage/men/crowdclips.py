@@ -93,33 +93,40 @@ class Body:
     def drop(s, R, r, y):
         """Moves the pelvis so that the hips stand y metres lower."""
         return R, r - [0, y, 0]
-    def reach(s, R, r, hands, it=5, lever=.42):
+    def reach(s, R, r, hands, it=14, lever=.42):
         """hands(t) -> list of (side, grip centre, bar axis, palm, elbow pole, pose name or (fingers, thumb)); leans the trunk until every hand gets there."""
         J = s.J; T = len(R)
-        turn = {}
-        def put(t, R_, P, h, a=None):
-            sd, g, bar, palm, pole, pose = h; bar = np.asarray(bar, float); a = turn.get(sd, 0.) if a is None else a; return arm_ik(J, R_, P, sd, np.asarray(g, float), bar, rot(bar, a) @ np.asarray(palm, float), np.asarray(pole, float))
-        def wrist(R_, k): f = J[BI["f31." + k]] - J[BI["hand." + k]]; x = J[BI["hand." + k]] - J[BI["foreb." + k]]; u, w = R_[BI["hand." + k]] @ f, R_[BI["foreb." + k]] @ x; return np.arccos(np.clip(u @ w / np.linalg.norm(u) / np.linalg.norm(w), -1, 1))
-        def free():   # a round bar lets the hand turn about it: take the angle that spares the wrist
-            fr = range(0, T, max(1, T // 6))
+        turn = {}; lj = {k: J[BI["hand." + k]] - J[BI["forea." + k]] for k in "LR"}
+        def put(t, R_, P, h, a=None, last=None):
+            sd, g, bar, palm, pole, pose = h; g, bar, palm, pole = [np.asarray(q, float) for q in (g, bar, palm, pole)]; flip, a, sw, yaw = turn.get(sd, (1, 0., 0., 0.)) if a is None else a
+            bar = bar / np.linalg.norm(bar) * flip; palm = rot(bar, a) @ palm; palm = palm - bar * (palm @ bar); bar = rot(palm / np.linalg.norm(palm), yaw) @ bar; u = g - P[BI["uparm." + sd]]
+            return arm_ik(J, R_, P, sd, g, bar, palm, rot(u / np.linalg.norm(u), sw) @ pole, last=last)
+        def wrist(R_, k, last): f = J[BI["f31." + k]] - J[BI["hand." + k]]; x = J[BI["hand." + k]] - J[BI["foreb." + k]]; u, w = R_[BI["hand." + k]] @ f, R_[BI["foreb." + k]] @ x; return np.arccos(np.clip(u @ w / np.linalg.norm(u) / np.linalg.norm(w), -1, 1)), abs(last[k])
+        def free():
+            """A man takes hold the way that spares his wrist: which way round the fist sits, its turn about a round bar, the elbow, and for a flat hand where the fingers point."""
+            fr = range(0, T, max(1, T // 5)); s.wrist = {}
             for q in range(len(hands(0))):
-                if not isinstance(hands(0)[q][5], str): continue
-                best = None; lim, reg = (40, .4) if hands(0)[q][5] == 'part' else (80, .03)
-                for a in np.radians(np.arange(-lim, lim + 1, 10)):
-                    c = 0
-                    for t in fr: R_ = R[t].copy(); h = hands(t)[q]; m = put(t, R_, fk(J, R_, r[t]), h, a); c += max(0, wrist(R_, h[0]) - .35) ** 2 + 40 * m + reg * a * a
-                    if best is None or c < best[0]: best = (c, a)
-                turn[hands(0)[q][0]] = best[1]
-        for _ in range(it):
-            sf = []
-            for t in range(T): P = fk(J, R[t], r[t]); sf.append(max([put(t, R[t].copy(), P, h) for h in hands(t)] + [0]))
-            if max(sf) < 1e-4: break
-            R = lean_to_reach(R, sf, lever)
-        free(); miss = 0; 
+                pose = hands(0)[q][5]; round_ = isinstance(pose, str) and pose != "flat"; best = None; reg = .4 if pose == "part" else .05
+                for flip in ((1, -1) if round_ else (1,)):
+                    for a in np.radians(np.arange(-80, 81, 20) if round_ and pose != "part" else (-40, -20, 0, 20, 40) if round_ else (-15, 0, 15)):
+                        for sw in np.radians((-50, -25, 0, 25, 50)):
+                            for yaw in ((0.,) if round_ else np.radians((-45, -30, -15, 0, 15, 30, 45))):
+                                c = 0; hi = [0, 0]
+                                for t in fr: R_ = R[t].copy(); h = hands(t)[q]; la = {}; m = put(t, R_, fk(J, R_, r[t]), h, (flip, a, sw, yaw), la); w, tw = wrist(R_, h[0], la); c += max(0, w - .45) ** 2 * 1.5 + max(0, tw - 1.2) ** 2 * 4 + 40 * m + reg * a * a + .08 * sw * sw + .12 * yaw * yaw; hi = [max(hi[0], w), max(hi[1], tw)]
+                                if best is None or c < best[0]: best = (c, (flip, a, sw, yaw), hi)
+                turn[hands(0)[q][0]] = best[1]; s.wrist[hands(0)[q][0]] = tuple(int(np.degrees(v)) for v in best[2]) + (best[1][0],)
+        def lean(R):
+            for _ in range(it):
+                sf = []
+                for t in range(T): P = fk(J, R[t], r[t]); sf.append(max([put(t, R[t].copy(), P, h) for h in hands(t)] + [0]))
+                if max(sf) < 1e-4: break
+                R = lean_to_reach(R, sf, lever)
+            return R
+        R = lean(R); free(); R = lean(R); miss = 0; last = {}
         for t in range(T):
             P = fk(J, R[t], r[t])
             for h in hands(t):
-                miss = max(miss, put(t, R[t], P, h)); s.hold(R[t], h[0], h[5], t / T)
+                miss = max(miss, put(t, R[t], P, h, None, last)); s.hold(R[t], h[0], h[5], t / T)
         s.miss = miss; return R, r
     def hold(s, R, k, pose, ph=0.):
         g = s.grip[(k, pose)][:2] if isinstance(pose, str) and (k, pose) in s.grip else OPEN if pose == "open" else FLAT if pose == "flat" else pose; w = np.array([np.sin(2 * np.pi * (ph + q * .17)) for q in range(6)]) * (3. if pose in ("open", "flat") else .8); fingers(s.J, R, k, g, w)
@@ -152,7 +159,7 @@ REST = ([(34, 40, 18), (36, 42, 20), (40, 44, 22), (44, 46, 24)], (6, 18, 18, 30
 
 def build(name, B):
     out = {}; J = B.J; Z = np.array([0, 0, 1.])
-    def add(n, R, r, speed=0., **k): out[n] = dict(R=R, root=r, speed=speed, **k); P = fk_all(J, R, r); print("  %-12s %3d frames  pelvis %.2f  head %.2f  miss %.3f" % (n, len(R), P[:, 0, 1].mean(), P[:, BI["head"], 1].mean(), getattr(B, "miss", 0))); B.miss = 0
+    def add(n, R, r, speed=0., **k): out[n] = dict(R=R, root=r, speed=speed, **k); P = fk_all(J, R, r); print("  %-12s %3d frames  pelvis %.2f  head %.2f  miss %.3f  wrist bend, turn, way round %s" % (n, len(R), P[:, 0, 1].mean(), P[:, BI["head"], 1].mean(), getattr(B, "miss", 0), getattr(B, "wrist", {}))); B.miss = 0; B.wrist = {}
     # ---- standing
     for n, f, lo, hi, L_, tr, arms in (("stand_rest", "18_08", 70, 290, (100, 150), 0, ("open", "open")), ("stand_look", "40_10", 0, 128, (90, 118), 0, ("open", "open"))):
         R, r = B.cut(f, lo, hi, L_, 12, tr); R, r = B.plant(R, r)
@@ -172,7 +179,7 @@ def build(name, B):
     hl, hr = hip("L", 1), hip("R", -1); R, r = B.reach(H1.copy(), h1, lambda t: [hl(t), hr(t)]); add("stand_hips", R, r)
     F1, f1 = lean(*B.cut("18_08", 70, 290, (100, 150), 12), -.03, {"L": (.15, .09, 24), "R": (-.10, .0, -9)}); T = len(F1); ch = at_bone(F1, f1, "spine3" if "spine3" in BI else "spine2", lambda t: np.zeros(3)); el = (J[BI["forea.L"]][1] + J[BI["uparm.L"]][1]) / 2; up = J[BI["uparm.L"]]; cb = "spine3" if "spine3" in BI else "spine2"; rel = lambda x, y, z: (lambda t: np.array([x, y, z]) - J[BI[cb]])
     fl = at_bone(F1, f1, cb, rel(-(abs(up[0]) - .045), el - .045, .150)); fr = at_bone(F1, f1, cb, rel(abs(up[0]) - .010, el - .010, .150))
-    R, r = B.reach(F1.copy(), f1, lambda t: [("L", fl(t), (.10, 1., .15), (.25, .0, -1.), (1., -.75, .15), "flat"), ("R", fr(t), (-.10, -1., .10) if False else (.05, 1., -.1), (-.25, .0, -1.), (-1., -.75, .15), "flat")]); add("stand_fold", R, r)
+    R, r = B.reach(F1.copy(), f1, lambda t: [("L", fl(t), (-.10, -1., -.15), (.25, .0, -1.), (1., -.75, .15), "flat"), ("R", fr(t), (-.05, -1., .1), (-.25, .0, -1.), (-1., -.75, .15), "flat")]); add("stand_fold", R, r)
     # one hand on the hip, looks along the line and back
     G1, g1 = lean(H0, h0, .035, {"L": (.10, .0, 14), "R": (-.18, .07, -20)}); T = len(G1); q = at_bone(G1, g1, "pelvis", lambda t: np.array([wide_, .075, .025])); tw = smooth_loop(np.where((np.arange(T) / T > .15) & (np.arange(T) / T < .78), 1., 0.), 4.)
     for t in range(T):
@@ -247,7 +254,7 @@ def build(name, B):
 def extra(name, B):
     """Clips added after the cloth was simulated; their folds come from the simulated poses most like theirs (crew.py)."""
     out = {}; J = B.J
-    def add(n, R, r, speed=0., **k): out[n] = dict(R=R, root=r, speed=speed, **k); print("  %-12s %3d frames  miss %.3f" % (n, len(R), getattr(B, "miss", 0))); B.miss = 0
+    def add(n, R, r, speed=0., **k): out[n] = dict(R=R, root=r, speed=speed, **k); print("  %-12s %3d frames  miss %.3f  wrist bend, turn, way round %s" % (n, len(R), getattr(B, "miss", 0), getattr(B, "wrist", {}))); B.miss = 0; B.wrist = {}
     def blows(B, R, r, at, amp, T, kind, up_=.62, lo=4, hi=58, lift=.30, loud=0., hold=.17):
         ph = np.arange(T) / T; n = len(amp); u = (ph * n) % 1; q = np.floor(ph * n).astype(int); up = np.where(u < up_, .5 - .5 * np.cos(np.pi * u / up_), .5 + .5 * np.cos(np.pi * ((u - up_) / .24).clip(0, 1) ** 1.6)); up = smooth_loop(up * np.array(amp)[q], .6); ang = np.radians(lo - hi * up)   # the head rises more than the hand
         x = np.stack([-np.full(T, .55) * np.cos(ang), np.sin(ang), -np.cos(ang) * .75], 1); x /= np.linalg.norm(x, axis=1)[:, None]
