@@ -14,8 +14,6 @@ const WHEEL = { x: 0.71, w: 0.12, l: CAR.wheelR }, TRUCK = { w: 0.375, l: 0.95, 
 
 /** A sleeve may brush a coat: the trunk above is an estimate and a cell is 5 cm. */
 const BRUSH = 0.03;
-/** Still open in the trucks' turn (core): its nose touches the door of the lift shaft for a quarter of a second. Delete when that is mended. */
-const KNOWN = ["truck through shaft_door at X 762.5 Y 391.3"];
 
 class Floor {
   readonly hits = new Map<string, { by: string; prop: Standing; deep: number; where: string }>();
@@ -39,7 +37,7 @@ class Floor {
     for (const u of [-WHEEL.x, WHEEL.x]) for (const v of [-CAR.axle, CAR.axle]) this.box(by, when, x + c * u + s * v, z - s * u + c * v, h, WHEEL.w, WHEEL.l, 0, 2 * WHEEL.l);
   }
   list(name: string): string[] {
-    const l = [...this.hits.values()].filter((q) => q.by === "car" || q.deep > BRUSH).map((q) => `${q.by} through ${q.prop.part} at X ${(q.prop.at[0] / FT).toFixed(1)} Y ${(q.prop.at[1] / FT).toFixed(1)}, ${(q.deep * 100).toFixed(0)} cm, ${q.where}`).filter((s) => !KNOWN.some((k) => s.startsWith(k))).sort();
+    const l = [...this.hits.values()].filter((q) => q.by === "car" || q.deep > BRUSH).map((q) => `${q.by} through ${q.prop.part} at X ${(q.prop.at[0] / FT).toFixed(1)} Y ${(q.prop.at[1] / FT).toFixed(1)}, ${(q.deep * 100).toFixed(0)} cm, ${q.where}`).sort();
     if (process.env.CLEAR_OUT) writeFileSync(`${process.env.CLEAR_OUT}_${name}.txt`, l.join("\n") + "\n");
     return l;
   }

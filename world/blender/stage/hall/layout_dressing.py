@@ -142,7 +142,7 @@ def dress(S, A, year, D, KIT):
                 elif year == "1913" and j == 0 and round((y - 163.3) / 20) % 3 == 0: u = w = 1.  # here a man at the rear axle or behind the car stands right at the column
                 elif year == "1913" and j == 1: w = 1.; u = 1. if .34 <= u < .44 else u
                 elif year == "1914" and j == 0 and abs(y - 203.3) < 1 and sd > 0: u = w = 1.  # the way of the men who carry to the head of line 3
-                if u < (.34 if q == 0 else .16): p = f"coat{int(h01(i, j, 13 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 14 + q) - .5) * .06 + sd * mid(p), yf, rz=90 * sd)
+                if u < (.34 if q == 0 else .16): p = f"coat{int(h01(i, j, 13 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 14 + q) - .5) * .06 + sd * mid(p), yf, rz=90 * sd, s=min(1., .69 / FT / (size(p)[1] - KIT[p]["lods"][0]["lo"][1] / FT)))
                 elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .45, rz=8, seed=.5)
                 elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
                 if w < (.62 if q == 0 else .34): p = f"foot{int(h01(i, j, 63 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 64 + q) - .5) * .1 + sd * mid(p), yf, rz=90 * sd)
