@@ -299,7 +299,8 @@ export class ChoreoA {
   }
   /** An operation is over before its group had the part in hand: they do that first. */
   private owe(stand: number, was: { unit: number; stage: string | null }, t: number): void {
-    const g = [...this.gangs.values()].find((q) => this.last.get(q.id)?.stand === stand), op = g && this.last.get(g.id)!; if (!op) return;
+    // several gangs were last at this stand, one after the other: the one whose operation ends now is the latest of them
+    const g = [...this.gangs.values()].filter((q) => this.last.get(q.id)?.stand === stand).sort((p, q) => this.last.get(q.id)!.startT - this.last.get(p.id)!.startT)[0], op = g && this.last.get(g.id)!; if (!op) return;
     for (const c of this.comps) if (this.steps.indexOf(c.step) === op.step && this.byGroup(c.id, g.men.length) && this.lifted.get(`${stand}:${c.id}`)?.unit !== was.unit)
       this.lifted.set(`${stand}:${c.id}`, { t: Infinity, on: Infinity, ms: { reach: 0, grip: 0, lift: 0, move: 0, seat: 0, release: 0 }, id: c.id, stand, unit: was.unit, men: [], op: op.id, stage: was.stage, gang: g.id, startT: op.startT, endT: t });
   }
