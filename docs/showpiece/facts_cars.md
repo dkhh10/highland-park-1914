@@ -127,7 +127,7 @@ only 4 to 7 s in the simulation, too short for two axles by hand; about one axle
 **What the tyres stand on.** Hall floor 0; the street outside door D as drawn by the hall module (`STREET` in `car.ts`, checked by
 `test/ground.test.ts`): 12 to 20 mm lower. Every wheel stands on its own ground, the body lies on the plane through the axles. A loaded
 tyre gives 4 mm (E), which makes a flat of 11 cm. The dark under a tyre is worked out from its radius and width (S131 Fig.2): the share
-of an even sky that the tread hides. The angle-iron track of the street (S001 p.139) is not part of this height (see the hall module).
+of an even sky that the tread hides from below, and tyre and rim (11.5 cm high) from the side. The angle-iron track of the street (S001 p.139) is not part of this height (see the hall module).
 
 **Driver.** He sits on the bare tank (E): no source read here says what the man who drove a chassis off sat on. Contact
 point 0.30 m left of the middle, 0.20 m behind the middle of the wheelbase, 0.92 m up.
