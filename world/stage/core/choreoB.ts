@@ -142,7 +142,7 @@ export class ChoreoB {
         const list = line ? (LINE_OPS[op] ?? [{ a: 0, h: 0.6, side: 0, reach: "over_frame" } as Anchor]) : [{ a: 0, h: 1.1, side: 1, reach: "waist" } as Anchor];
         const base = list[k % list.length], extra = Math.floor(k / list.length);
         const open = (q: number) => !line || base.stand === undefined || !COLUMN_X.some((c) => Math.abs(c - (B.lineX[line - 1] - q * B.standOff)) < COLUMN_HALF + 0.26); // beside a column nobody fits ahead of a wheel
-        const turn = (L.ordinal + line) % 2 ? 1 : -1, side = (base.side || (FETCHED[op] ? fetchSide(line) : open(turn) || !open(-turn) ? turn : -turn)) as 1 | -1;
+        const turn = op === 39 ? -fetchSide(line) /* the radiator man (38) is still at the same car */ : (L.ordinal + line) % 2 ? 1 : -1, side = (base.side || (FETCHED[op] ? fetchSide(line) : open(turn) || !open(-turn) ? turn : -turn)) as 1 | -1;
         this.seats.set(m, { m, line: line as 0 | 1 | 2 | 3, side, k, station: L.ordinal, st: L.id, anchor: extra ? { ...base, a: base.a - 0.7 * extra } : base, zone: L.zone ? [L.zone.startM, L.zone.endM] : [0, 0] });
       });
     }
@@ -386,7 +386,7 @@ export class ChoreoB {
           const gap = pos[i] - pos[i - 1];
           if (gap < G) {
             const d = (G - gap) / 2 + 1e-4;
-            const A = row[i - 1], C = row[i], a = A.pin || A.firm && !C.pin && !C.firm, b = C.pin || C.firm && !A.pin && !A.firm; if (a && b) continue; // who handles a wheel, a tank or a radiator stays, his neighbour makes room
+            const A = row[i - 1], C = row[i], a = A.pin || A.firm && !C.pin /* of two at one car the earlier operation keeps the place */, b = C.pin || C.firm && !A.pin && !A.firm; if (a && b) continue; // who handles a wheel, a tank or a radiator stays, his neighbour makes room
             pos[i - 1] -= a ? 0 : b ? 2 * d : d; pos[i] += b ? 0 : a ? 2 * d : d;
           }
         }
