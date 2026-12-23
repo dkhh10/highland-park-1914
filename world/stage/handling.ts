@@ -142,8 +142,8 @@ export function footing(j: Job, phase: HandlingPhase, u: number): Spot {
   return { x: mix(e.x, j.nut.x - fx * out, k), z: mix(e.z, j.nut.z - fz * out, k), heading: to };
 }
 
-/** End of the axle nut in the wheel's frame, and how far before his body it is in the clips wheel_nut and wheel_wrench. */
-const NUT: V3 = [0.1, 0, 0], NUT_AHEAD = 0.4;
+/** Middle of the axle nut in the wheel's frame (cars: the hub ends there), and how far before his body it is in the clips wheel_nut and wheel_wrench. */
+const NUT: V3 = [0.079, 0, 0], NUT_AHEAD = 0.4;
 /** The part's frame in the world. */
 const world = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [h.x + q[0] * c + q[2] * s, h.y + q[1], h.z - q[0] * s + q[2] * c]; };
 const turned = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [q[0] * c + q[2] * s, q[1], -q[0] * s + q[2] * c]; };
@@ -171,8 +171,8 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
-    far(palm(h, other, part(u, 0.42, 0.8)));   // one hand has a spoke before the other leaves the tread
-    near(u < 0.7 ? top(1 - part(u, 0.6, 0.7)) : palm(h, mine, part(u, 0.7, 0.98)));
+    far(palm(h, other, part(u, 0.3, 0.68)));   // one hand has a spoke before the other leaves the tread
+    near(u < 0.77 ? top(1 - part(u, 0.68, 0.77)) : palm(h, mine, part(u, 0.77, 1)));
   } else if (car) {
     const hub = hubOf(car, q.at), yaw = wrap(car.heading + (side > 0 ? 0 : Math.PI));
     if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }

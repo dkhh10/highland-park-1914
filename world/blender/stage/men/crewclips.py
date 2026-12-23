@@ -43,10 +43,10 @@ def crew_lift(B, S, who=None):
 
 
 def crew_seat(B, S, who=None):
-    """Against the frame rail (0.65 m high, a hand's breadth before his thighs): the knees cannot go forward, so the back lets it down."""
+    """Against the frame rail (0.65 m high, a hand's breadth before his thighs): his knees go no farther forward than that, his hips go back and down, and the back does the rest."""
     Tb = S["0_seat"]; F = bearers(S, "seat", who or ("0", "1", "2")); n, ix, t = span(F); ph = Tb["phases"]; (s0, s1), (e0, e1) = ph["seat"], ph["release"]
-    R, r = still(B, len(ix), {"L": (.23, .05, 16), "R": (-.23, -.05, -18)}); R = spine_pitch_t(R, track(t, [(s0 + .1, 2.), (s1 - .05, 44.), (e0 + .1, 43.), (e1 + .3, 14.)]))
-    r[:, 1] -= track(t, [(s0 + .1, .05), (s1 - .05, .13), (e0 + .1, .13), (e1 + .3, .04)]); r[:, 2] += track(t, [(s0 + .1, -.05), (s1 - .05, -.16), (e0 + .1, -.16), (e1 + .3, -.05)]); R, r = knees(B, *feet_t(B, R, r))
+    R, r = still(B, len(ix), {"L": (.23, .05, 16), "R": (-.23, -.05, -18)}); R = spine_pitch_t(R, track(t, [(s0 + .1, 2.), (s1 - .05, 29.), (e0 + .1, 28.), (e1 + .3, 12.)]))
+    r[:, 1] -= track(t, [(s0 + .1, .05), (s1 - .05, .24), (e0 + .1, .24), (e1 + .3, .05)]); r[:, 2] += track(t, [(s0 + .1, -.05), (s1 - .05, -.20), (e0 + .1, -.20), (e1 + .3, -.05)]); R, r = knees(B, *feet_t(B, R, r))
     H, W_ = hands_of(B, F, ix, t, DOWN_BY, DOWN_BY); solid = round_them(B, S, "seat", ix, who); R, r = grip(B, R, r, H, W_, HOOK, solid=solid); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] + [0, .1, .1], .5); s = slice(PAD, PAD + n); T_ = Tb["seconds"]
     return R[s], r[s], dict(solid=solid.cut(s), part=mid[s], phases={k: [round(a / T_, 4), round(b / T_, 4)] for k, (a, b) in ph.items()}, hits=[dict(phase=round((s1 - .1) / T_, 3), hand="R", kind="set", gain=3.)])
 

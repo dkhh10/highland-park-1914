@@ -142,7 +142,7 @@ def wheel_lift(B):
         return res, w
     side = ("L", "left"), ("R", "right"); after = lambda sg: (np.array([sg * .13, z_hub + .10, .33]), (-sg * 1., -.35, .2), (-sg * .1, -.2, 1.)); H, W_ = {}, {}
     H["L"], W_["L"] = hand("L", "left", (np.array([.27, .80, .16]), (-.9, -.1, -.3), (-.05, -.9, .4)), after(1)); H["R"], W_["R"] = hand("R", "right", (np.array([-.27, .80, .16]), (.9, -.1, -.3), (.05, -.9, .4)), after(-1))
-    off = {"L": ramp(t, r0 + .66 * (r1 - r0), r0 + .86 * (r1 - r0)), "R": ramp(t, r0 + .86 * (r1 - r0), r1 + .04)}; go = 1 - ramp(t, e0 - .02, e0 + .16); move = ramp(t, r0 + .60 * (r1 - r0), r0 + .70 * (r1 - r0))
+    off = {"L": ramp(t, r0 + .50 * (r1 - r0), r0 + .70 * (r1 - r0)), "R": ramp(t, r0 + .86 * (r1 - r0), r1 + .04)}; go = 1 - ramp(t, e0 - .02, e0 + .16); move = ramp(t, r0 + .68 * (r1 - r0), r0 + .77 * (r1 - r0))
     def hands(i):
         out = []
         for k, sg in (("L", 1), ("R", -1)):
@@ -170,7 +170,7 @@ def wheel_nut(B):
     R, r = stoop(B); T = len(R); ph = np.arange(T) / T; J = B.J; g, o = on_tyre(52)
     tw = np.where(ph < .30, .35 * np.sin(2 * np.pi * ph / .30 * 1), np.sin(2 * np.pi * (ph - .30) / .70 * 5)); tw = smooth_loop(tw, .8); inn = .005 * (.5 + .5 * np.cos(2 * np.pi * ph))   # feels for the thread, then spins it on
     def hands(t): a = .75 * tw[t]; ou = rot((0, 0, 1), a) @ np.array([.35, .90, .15]); return [("R", NUT + [0, 0, -.060 - inn[t]] - ou * .012, across(J, "R", (0, -.12, 1.), ou), ou, (-1., -.7, -.45), "part"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
-    B.fixed = True; R, r = B.reach(R, r, hands); B.fixed = False; R = B.look(R, r, NUT, .6); return R, r, dict(nut=NUT, frame=np.stack([rot((0, 0, 1), .75 * w) for w in tw]), at=np.tile(NUT + [0, 0, .004], (T, 1)), part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=.30, hand="R", kind="set", gain=-9.)])
+    B.fixed = True; R, r = B.reach(R, r, hands); B.fixed = False; R = B.look(R, r, NUT, .6); return R, r, dict(nut=NUT, frame=np.stack([rot((0, 0, 1), .75 * w) for w in tw]), at=NUT - inn[:, None] * [0, 0, 1.4], part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=.30, hand="R", kind="set", gain=-9.)])
 def wheel_wrench(B):
     R, r = stoop(B); T = len(R); J = B.J; g, o = on_tyre(52); ph = np.arange(T) / T; amps = [1, .95, 1.05, .9, 1.]; st, at = strokes(ph, amps); ang = smooth_loop(np.radians(30 - 62 * st), 1.0); x = np.stack([-np.cos(ang), np.sin(ang), np.full(T, -.22)], 1); x /= np.linalg.norm(x, axis=1)[:, None]; nut = NUT + [0, 0, -.02]
     def hands(t): v = x[t]; return [("R", nut + v * .285, -v, (0, -.55, 1.), (-1, -.7, -.45), "wrench"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
@@ -300,11 +300,27 @@ def clips(B, name):
     out["wheel_fetch"], out["wheel_draw"] = wheel_pocket(B, out["wheel_nut"], out["wheel_wrench"]); print("  pocket miss %.3f" % B.miss); B.miss = 0; return out
 
 
+def kept(B, m, name, make, module, tables):
+    """The clips of one group, from the last run if neither its code nor its tables have changed since."""
+    import hashlib, pickle
+    here = os.path.dirname(os.path.abspath(__file__)); src = [os.path.join(here, x) for x in ("handle.py", "crowdclips.py", "solid.py", "fetch.py")] + ([module.__file__] if module else []) + [os.path.join(CACHE, "handle_%s.json" % t) for t in tables]
+    key = hashlib.sha256(b"".join(open(x, "rb").read() for x in src if os.path.exists(x))).hexdigest(); f = os.path.join(CACHE, "kept_%s_%s.pkl" % (m, name))
+    if os.path.exists(f):
+        k, C, misses = pickle.load(open(f, "rb"))
+        if k == key: print("  %s: as before" % name); B.misses += misses; return C
+    n = len(B.misses); C = make()
+    for q, (R, r, d) in C.items():
+        if "solid" in d: d["deep"] = round(float(inside(B, R, r, d.pop("solid")).max()), 3)
+    pickle.dump((key, C, B.misses[n:]), open(f, "wb")); return C
+
+
 def add(m):
     """Puts the clips into the crowd's clip file of body m; everything else in it stays as it is."""
     import fetch, crewclips, hoistclips, boardclips
-    V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.misses = []; C = {**clips(B, m), **fetch.clips(B, m), **crewclips.crew_all(B, m), **hoistclips.hoist_all(B), **boardclips.board_all(B, m)}; f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
-    deep = {n: round(float(inside(B, R, r, d["solid"]).max()), 3) for n, (R, r, d) in C.items() if "solid" in d}; print("  head, neck or trunk in the part, m (below 0: clear)", deep)
+    V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.misses = []; C = {}
+    for name, make, module, tables in (("wheel", lambda: clips(B, m), None, ("wheel",)), ("fetch", lambda: fetch.clips(B, m), fetch, ("fetch",)), ("crew", lambda: crewclips.crew_all(B, m), crewclips, ("crew",)), ("hoist", lambda: hoistclips.hoist_all(B), hoistclips, ("hoist", "crew")), ("board", lambda: boardclips.board_all(B, m), boardclips, ("board",))): C.update(kept(B, m, name, make, module, tables))
+    f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
+    deep = {n: d["deep"] for n, (R, r, d) in C.items() if "deep" in d}; print("  head, neck or trunk in the part, m (below 0: clear)", deep)
     for n, (R, r, d) in C.items():
         z[n + "_R"], z[n + "_root"], z[n + "_speed"] = R, r, np.float64(d.get("speed", 0.))
         for q in ("nut", "shaft", "frame", "at"):
