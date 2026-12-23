@@ -8,7 +8,7 @@ import { hash01 } from "../../src/instances";
 import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
 import { Agent, faceTo, turnTo, type Box, type Goal } from "./agent";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
-import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, SLIDE_FOOT, ZONES, carYOnRail, local, wx, wz } from "./plan";
+import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { Track } from "./track";
 
@@ -29,7 +29,9 @@ const STACK = 0.152; // 6 in per frame lying flat: chassisLayout STACK_PITCH_FT 
 const FRAME_ABOVE_TYRE = 0.52;
 
 /** The driver's place in the car, chassis-local: forward, left (m; estimate). */
-const SEAT: [number, number] = [-0.42, 0.18];
+const SEAT: [number, number] = [-0.3, 0.2], SEAT_UP = 0.92;
+/** How far from the car's axis he stands before he climbs in: close to the frame, between the wheels (m), and his speed on the way up (m/s; estimates). */
+const BESIDE = 0.74, CLIMB = 0.6;
 
 export class ChoreoB {
   readonly agents = new Map<string, Agent>();
@@ -53,13 +55,15 @@ export class ChoreoB {
   private wantDriver: (1 | 2 | 3)[] = [];
   /** Men who fetch a part from the stock (ops.ts FETCHED): what they do now, and the cars that have theirs. */
   private hands = new Map<string, { have: boolean; at: number }>();
+  /** Table and part -> the man who takes one down there. */
+  private atTable = new Map<string, string>();
   private readonly given = new Map<number, Set<string>>();
 
   constructor(private readonly layout: Layout) {}
 
   reset(): void {
     this.jump = true;
-    this.out = []; this.body.clear(); this.seen.clear(); this.drive.clear(); this.wantDriver = []; this.shown.clear(); this.hands.clear(); this.given.clear();
+    this.out = []; this.body.clear(); this.seen.clear(); this.drive.clear(); this.wantDriver = []; this.shown.clear(); this.hands.clear(); this.atTable.clear(); this.given.clear();
     for (const a of this.men) a.placed = false;
   }
 
@@ -263,7 +267,9 @@ export class ChoreoB {
       const a2 = o.m + o.s;
       // down from rail height over the roller frames and the short incline to the floor
       const f = Math.max(0, Math.min(1, (a2 - (B.chainEndM + 1)) / (B.starterM - 1 - B.chainEndM)));
-      o.y = carYOnRail(o.line - 1) * (1 - f);
+      // outside the street lies a little lower than the floor (hall/exterior.ts); and the car rides over joints and grit, the driver with it (estimate)
+      const X = o.x / 0.3048, ride = o.phase === "drive" || o.phase === "creep" ? Math.min(1, o.v) * (0.003 * Math.sin((2 * Math.PI * o.s) / 1.1 + o.id) + 0.0015 * Math.sin((2 * Math.PI * o.s) / 0.43)) : 0;
+      o.y = carYOnRail(o.line - 1) * (1 - f) - (X > 818 ? 0.012 + 0.008 * Math.max(0, Math.min(1, (X - 819.3) / 10)) : 0) + ride;
       o.heading = a2 < B.starterM ? NORTH : turnTo(o.heading, o.track.heading(o.s, CAR.axle), 2.5 * Math.max(dt, 0.001));
     }
     this.out = this.out.filter((o) => o.s < o.track.total - 0.05);
@@ -283,7 +289,7 @@ export class ChoreoB {
         d.phase = "sit"; // he climbs in; the car goes when he sits
       } else if (d.phase === "sit" && d.out.phase === "ready") {
         const [x, z] = local(d.out.x, d.out.z, d.out.heading, ...SEAT);
-        if (Math.hypot(a.x - x, a.z - z) < 0.1 && Math.abs(a.y - d.out.y - 0.98) < 0.1) d.out.phase = "drive";
+        if (Math.hypot(a.x - x, a.z - z) < 0.1 && Math.abs(a.y - d.out.y - SEAT_UP) < 0.1) d.out.phase = "drive";
       } else if (d.phase === "sit" && d.out.phase === "creep") d.phase = "back";
       else if (d.phase === "back" && !a.moving && a.goal?.key.startsWith("home")) this.drive.delete(m);
     }
@@ -386,11 +392,11 @@ export class ChoreoB {
       const a = this.agents.get(m)!, home = out.get(m)!, o = d.out, aisle = this.aisleX(o.line);
       const base = { reach: "waist" as const, op: "stage.drive", progress: -1, target: null, carrying: null };
       if (d.phase === "go") {
-        const [x, z] = local(o.x, o.z, o.heading, -0.2, o.line === 3 ? 1.02 : o.line === 1 ? 1.02 : -1.02);
+        const [x, z] = local(o.x, o.z, o.heading, SEAT[0], o.line === 2 ? -BESIDE : BESIDE);
         out.set(m, { ...base, key: `drive:${o.id}`, x, z, heading: faceTo(x, z, o.x, o.z), action: "wait", max: 1.6, via: [[aisle, a.z - 0.8], [aisle, z + 0.6]] });
       } else if (d.phase === "sit") {
         const [x, z] = local(o.x, o.z, o.heading, ...SEAT);
-        out.set(m, { ...base, key: `sit:${o.id}`, x, z, y: o.y + 0.98, heading: o.heading, action: "rest", track: true, max: 6, target: null });
+        out.set(m, { ...base, key: `sit:${o.id}`, x, z, y: o.y + SEAT_UP, heading: o.heading, action: "rest", track: true, max: 6, target: null });
       } else {
         const inside: P2 = [wx(812), HALL.door.z + 1.4], out1: P2 = [wx(822), HALL.door.z + 1.4];
         out.set(m, { ...home, key: `home:${o.id}`, via: a.x > HALL.door.x ? [out1, inside, [wx(806.6), wz(600)], [aisle, wz(590)], [aisle, home.z - 0.8]] : [[aisle, wz(590)], [aisle, home.z - 0.8]], max: 1.7, by: undefined });
@@ -414,15 +420,18 @@ export class ChoreoB {
     }
     if (q.have) { g.carrying = F.part; g.going = "carry"; g.reach = "waist"; return; }
     if (on && (this.given.get(on.id)?.has(F.part) ?? false) && prog < F.next) return; // his hands are still on it
-    // the platform runs over all three lines (dash, tank); radiators come down a slide between lines 1 and 2, line 3 takes them from the platform
-    const zone = ZONES[opNumber(s.st)].mid, table = F.part === "radiator" && line !== 3, a = this.agents.get(s.m)!;
-    const x = g.x - s.side * (table ? 0.2 : 0), z = B.southZ - (F.part === "radiator" ? zone - (table ? -0.5 : SLIDE_FOOT) : zone);
-    Object.assign(g, { key: `fetch:${s.m}`, x, z, heading: -s.side * Math.PI / 2, action: "work", reach: table ? "waist" : "overhead", target: [x - s.side * 0.42, table ? 1.12 : 2.15, z], carrying: null, going: "walk" });
+    // every platform ends in a slide down to a table: one between lines 1 and 2, one west of line 3 (estimate; S147 p.23 has a chute for the dash)
+    const zone = ZONES[opNumber(s.st)].mid, a = this.agents.get(s.m)!, table = `${line === 3}.${F.part}`, x = g.x - s.side * 0.2, z = B.southZ - (zone + 0.5);
+    // one at a time, or two men would lift the same piece; the other waits at his car
+    const there = this.atTable.get(table), man = there && this.hands.get(there);
+    if (there && there !== s.m && man && !man.have) return;
+    this.atTable.set(table, s.m);
+    Object.assign(g, { key: `fetch:${s.m}`, x, z, heading: -s.side * Math.PI / 2, action: "work", reach: "waist", target: [x - s.side * 0.42, 1.12, z], carrying: null, going: "walk" });
     if (Math.hypot(a.x - x, a.z - z) < 0.12) {
       if (q.at < 0) q.at = t;
-      const up = (t - q.at - 1300) / CARRY.up; // it comes down in his hands while he still stands there
-      if (up > 0) { g.carrying = F.part; g.reach = "waist"; g.target = [x - s.side * 0.42, (table ? 1.12 : 2.15) + ((table ? 1.12 : 1.15) - (table ? 1.12 : 2.15)) * Math.min(1, up), z]; }
-      if (up >= 1) { q.have = true; q.at = -1; }
+      const up = (t - q.at - 1300) / CARRY.up; // it comes into his hands while he still stands there
+      if (up > 0) g.carrying = F.part;
+      if (up >= 1) { q.have = true; q.at = -1; this.atTable.delete(table); }
     } else q.at = -1;
   }
   private aisleX(line: 1 | 2 | 3): number {
@@ -449,9 +458,12 @@ export class ChoreoB {
       if (!g) continue;
       const x0 = a.x, z0 = a.z;
       if (this.jump) a.place(g);
-      else a.step(g, t, dt, (_p, q) => [q]);
+      else if (g.key.startsWith("sit:")) { // up over the frame in about a second, then he goes with the car
+        const d = Math.hypot(g.x - a.x, g.z - a.z), k = d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
+        a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = false;
+        a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
+      } else a.step(g, t, dt, (_p, q) => [q]);
       const sit = g.key.startsWith("sit:");
-      if (sit) { const d = Math.hypot(g.x - a.x, g.z - a.z), k = d < 0.1 || d < 1.3 * dt ? 1 : (1.3 * dt) / d; a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y += Math.max(-1.4 * dt, Math.min(1.4 * dt, g.y! - a.y)); a.heading = g.heading; a.moving = false; }
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit) a.pose.speed = 0;
     }

@@ -161,7 +161,7 @@ export class ChoreoA {
     const h = num(id);
     // a gang without a stand waits; it rests only when the simulation says so (D253). Two of a group talk to each other, the others look at the work on one side or the other
     const heading = h < 0.4 && spots.length > 1 && mid !== s ? faceTo(s.x, s.z, mid.x + (h - 0.2) * 3, mid.z) : (h < 0.72) === (s.line === 0) ? EAST + (h - 0.5) * 1.1 : -EAST + (h - 0.5) * 1.1;
-    const dx = (hash01(k, 3, 9) - 0.5) * 0.24;
+    const dx = (hash01(k, 3, 9) - 0.5) * 0.06;
     return { key: `idle:${g.id}:${k}`, x: s.x + dx, z: s.z, heading, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
 
@@ -549,6 +549,19 @@ export class ChoreoA {
     const op = g && g.state === "working" ? this.workers.get(g.men[0])?.op : null;
     if (!g || !op) return null;
     return { step: this.steps.indexOf(g.station), op: op.id, startT: op.startT, endT: op.endT, men: g.men.length, progress: Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) };
+  }
+  /** The next men who set out for a part, each with his gang and the ms until then. */
+  *fetching(t: number, within: number): Generator<{ man: string; gang: string[]; part: string; stand: number; wait: number; x: number; z: number }> {
+    for (const [stand] of this.units) {
+      const r = this.running(stand, t), g = r && this.gangs.get(this.view!.floor!.locations[stand].gang!);
+      if (!r || !g) continue;
+      for (const c of this.comps) {
+        if (!CREW[c.id] || this.steps.indexOf(c.step) !== r.step) continue;
+        const { on, k } = this.timing(c.id, r), wait = on - CARRY.go * k - t;
+        if (wait < 0 || wait > within) continue;
+        for (const i of CREW[c.id].men) if (g.men[i]) { const a = this.agents.get(g.men[i])!; yield { man: a.id, gang: [...g.men], part: c.id, stand, wait, x: a.x, z: a.z }; }
+      }
+    }
   }
   /** Components of the running step that are on the car already. */
   private fitted(step: number, progress: number): string[] {
