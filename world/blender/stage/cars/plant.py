@@ -4,6 +4,7 @@ Timber sizes, bolt sizes and small shapes are estimates in period practice.
 """
 import inspect
 import math
+from functools import partial
 
 import numpy as np
 
@@ -522,12 +523,13 @@ def slide(g):
 def skid(g):
     """Slide for dashes and tanks (S147 p.23: dashes come "by a chute", about 1916; form and sizes are estimates): two planks on edge boards with an open
     middle, so that the steering column hangs between them. Origin as `slide`: floor at the table's end, runners level at 40 in to x = -34, then up to the deck edge at x = -118."""
+    beam, plank = partial(globals()['beam'], grime=1.35, tone=.3), partial(globals()['plank'], grime=1.35, tone=.3)       # handled all day, never washed
     a, b = np.array([-34.0, 0, 40.0]), np.array([-118.0, 0, 83.0]); n = norm(np.array([b[2] - a[2], 0, a[0] - b[0]]))
     for s in sides(g):
         y = np.array([0, 13.4, 0]); w = np.array([0, 17.2, 0])
         plank(g, a + y - n * .6, b + y - n * .6, 4.2, 1.2, up=n, mat='deck', grime=.6, tone=.35); beam(g, (-34.5, 11.3, 38.8), (0, 15.5, 40.0), 'deck', tone=.35)
         g.add(g.sweep([(-.8, 0), (.8, 0), (.8, .12), (-.8, .12)], [(0, 13.4, 40.0), a + y, b + y], up=(0, 0, 1)), M['rail'], tone=.4)
-        plank(g, a + w + n * .6, b + w + n * .6, 7.6, 1.1, up=(0, 1, 0)); beam(g, (-34.5, 16.65, 36.8), (0, 17.75, 44.4))
+        plank(g, a + w + n * .6, b + w + n * .6, 7.6, 1.1, up=(0, 1, 0), mat='deck', tone=.45); beam(g, (-34.5, 16.65, 36.8), (0, 17.75, 44.4), 'deck', tone=.45)
         beam(g, (-15.2, 12.4, 40.1), (-13.4, 14.9, 43.2), tone=.7)          # stop
         beam(g, (-3.4, 14.8, 0), (0, 16.6, 38.8)); beam(g, (-36, 14.8, 0), (-32.6, 16.6, 38.8)); beam(g, (-79, 14.8, 0), (-75.6, 16.6, 60.6))
         plank(g, (-33.5, 15.0, 7), (-2.5, 15.0, 33), 3.2, .9, up=(0, 1, 0)); plank(g, (-77, 15.0, 14), (-35, 15.0, 9), 3.2, .9, up=(0, 1, 0))

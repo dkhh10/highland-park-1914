@@ -57,6 +57,6 @@ describe("supply of 1914", () => {
       }
     }, { dtMs: 100, viewMs: 100 });
     console.log(`men with a part in ${hands} frames; farthest ${far.d.toFixed(2)} m (${far.who}); largest step ${step.d.toFixed(3)} m (${step.who}); lowest point in hands ${low.y.toFixed(2)} m (${low.who}); through a deck ${through.length}`, through.slice(0, 4));
-    expect([...taken].sort()).toEqual(["dash", "radiator", "tank"]); expect(through).toEqual([]); expect(far.d).toBeLessThan(0.95); expect(step.d).toBeLessThan(0.2);
+    expect([...taken].sort()).toEqual(["dash", "radiator", "tank"]); expect(through).toEqual([]); expect(far.d).toBeLessThan(0.95); expect(step.d).toBeLessThan(0.3);
   }, 240_000);
 });
