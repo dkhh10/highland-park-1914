@@ -27,6 +27,8 @@ export interface Goal {
 
 export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
 const TURN = 7; // rad/s
+/** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
+const TURN_LOADED = 2.2;
 
 export class Agent {
   x = 0; y = 0; z = 0; heading = 0;
@@ -81,7 +83,7 @@ export class Agent {
     const speed = dt > 0 ? moved / dt : 0;
     this.moving = this.path.length > 0 && (speed > 0.22 || this.left > 0.4);
     const want = this.moving && moved > 1e-5 ? Math.atan2(this.x - x0, this.z - z0) : g.heading;
-    this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, TURN * dt);
+    this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, (g.carrying ? TURN_LOADED : TURN) * dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;
   }
 
