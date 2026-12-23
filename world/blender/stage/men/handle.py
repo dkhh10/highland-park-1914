@@ -51,9 +51,12 @@ def knees(B, R, r, out=.30, own=0.):
         P = fk(J, R[t], r[t]); pv = R[t][0] @ [0, 0, 1.]; yaw = np.arctan2(pv[0], pv[2])
         for k, sg in (("L", 1), ("R", -1)):
             h, n, f = (P[BI[b + k]] for b in ("thigh.", "shin.", "foot.")); ax = unit3(f - h); pr = lambda v: v - ax * (v @ ax); a = pr(n - h); w = pr(np.array([np.sin(yaw + sg * out), 0, np.cos(yaw + sg * out)]))
-            if np.linalg.norm(a) < .004: continue
-            q = np.arctan2(np.cross(a, w) @ ax, a @ w) * (1 - own); M = rot(ax, q)
-            for b in ("thigh.", "shin."): R[t][BI[b + k]] = M @ R[t][BI[b + k]]
+            if np.linalg.norm(a) > .004:
+                M = rot(ax, np.arctan2(np.cross(a, w) @ ax, a @ w) * (1 - own))
+                for b in ("thigh.", "shin."): R[t][BI[b + k]] = M @ R[t][BI[b + k]]
+                n = h + M @ (n - h)
+            for b, u, v in (("thigh.", h, n), ("shin.", n, f)):   # the front of the bone the same way: a leg that is nearly straight has no knee to go by
+                e = unit3(v - u); c = lambda q: q - e * (q @ e); fr_ = c(R[t][BI[b + k]] @ [0, 0, 1.]); R[t][BI[b + k]] = rot(e, np.arctan2(np.cross(fr_, c(w)) @ e, fr_ @ c(w)) * (1 - own)) @ R[t][BI[b + k]]
     return R, r
 
 
@@ -104,8 +107,9 @@ def wheel_lift(B):
 
 HUB_Y = .657   # lowest hub in the hall; higher ones only bend the arms more
 NUT = np.array([0., HUB_Y, .40]); TYRE_AT = lambda deg: np.array([R_TREAD * np.cos(np.radians(deg)), HUB_Y + R_TREAD * np.sin(np.radians(deg)), .50])
+KNEES = knees
 def stoop(B, trial="62_01", lo=110, hi=300, n=(110, 150), knees=.205, back=4, z=-.10):
-    R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, {"L": (.21, .10, 20), "R": (-.21, -.10, -24)}); r = r + [0, -knees, z]; return B.legs(R, r)
+    R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, {"L": (.21, .10, 20), "R": (-.21, -.10, -24)}); r = r + [0, -knees, z]; return KNEES(B, *B.legs(R, r))
 def on_tyre(deg, wob=0.):
     a = np.radians(deg); o = np.array([-np.cos(a), -np.sin(a), 0]); return TYRE_AT(deg) + o * .0135 + [0, wob, 0], o
 def wheel_nut(B):
@@ -192,7 +196,7 @@ PUSHERS = [dict(at=(.8, -.68), turn=-.35, L=((.3725, 1.309, -.055), (-.52, -.46,
 FLAT = ([(6, 10, 6), (6, 10, 6), (8, 12, 8), (10, 14, 10)], (2, 6, 8, 24)); EDGE = ([(26, 24, 12), (26, 26, 14), (28, 28, 14), (30, 30, 16)], (4, 8, 10, 30)); RIM = ([(46, 62, 34), (48, 64, 36), (50, 64, 36), (52, 62, 34)], (18, 26, 22, 40))
 def push_car(B, name, who, walks):
     """Leans into the car: the hips behind the hands, arms nearly straight, the back leg driving. The man at the side goes the car's way and turns his chest to it."""
-    J = B.J; q = PUSHERS[who]; tn = q["turn"]; own = rot((0, 1, 0), -tn); go = own @ [0, 0, 1.]; rear = who == 1; bend, drop, back = (56, .085, -.27) if rear else (17, .05, -.06)
+    J = B.J; q = PUSHERS[who]; tn = q["turn"]; own = rot((0, 1, 0), -tn); go = own @ [0, 0, 1.]; rear = who == 1; bend, drop, back = (56, .085 if walks else .125, -.27) if rear else (17, .05, -.06)
     if walks:
         z = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); R0, r0 = z["walk_R"], z["walk_root"]; slow = 1.30 if rear else 1.22; n = int(round(len(R0) * slow)); tm = np.arange(n) / n * len(R0); R, r = warp(np.concatenate([R0, R0[:2]]), np.concatenate([r0, r0[:2]]), tm); v = float(z["walk_speed"]) / slow
         yaw = rot((0, 1, 0), np.arctan2(go[0], go[2])); R = np.einsum("ij,tbjk->tbik", yaw, R); r = r @ yaw.T; P = fk_all(J, R, r); an = {k: P[:, BI["foot." + k]] + go * (back * .55) for k in "LR"}; ft = {k: R[:, BI["foot." + k]].copy() for k in "LR"}
@@ -204,6 +208,7 @@ def push_car(B, name, who, walks):
     for t in range(n):
         P = fk(J, R[t], r[t])
         for k in "LR": leg_ik(J, R[t], P, k, an[k][t]); R[t][BI["foot." + k]] = ft[k][t]
+    if rear: R, r = knees(B, R, r, .12)
     pose = dict(FLAT=FLAT, EDGE=EDGE, RIM=RIM); H = []
     for k, sg in (("L", 1), ("R", -1)): g, o, f, h = q[k]; g = own @ (np.array(g) - [q["at"][0], 0, q["at"][1]]); o, f = own @ np.array(o), own @ np.array(f); H.append((k, g + o * .0135, across(J, k, f, o), o, q.get("pole" + k, (sg * .8, -.6, -.35)), pose[h]))
     B.fixed = True; R, r = B.reach(R, r, lambda t: H, lever=.5); B.fixed = False; R = B.look(R, r, own @ np.array([0., .9 if rear else 1.1, 5.]), .55)
@@ -222,15 +227,16 @@ def clips(B, name):
 
 def add(m):
     """Puts the clips into the crowd's clip file of body m; everything else in it stays as it is."""
-    V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); C = clips(B, m); f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
+    import fetch, crewclips
+    V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); C = {**clips(B, m), **fetch.clips(B, m), **crewclips.crew_all(B, m)}; f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
     for n, (R, r, d) in C.items():
         z[n + "_R"], z[n + "_root"], z[n + "_speed"] = R, r, np.float64(d.get("speed", 0.))
         for q in ("nut", "shaft"):
             if q in d: z[n + "_" + q] = np.asarray(d[q])
         e = entry(dict(R=R, speed=d.get("speed", 0.), hits=d.get("hits", []))); old[n] = e
         if "phases" in d: e["phases"] = d["phases"]
-        if "roll" in n or n in ("push_car_side", "push_car_rear"): e["hits"] = heels(m, B, z, n)
-        if "lift" in n: T = table()["seconds"]; q = "LR" if n.endswith("_r") else "RL"; e["hits"] = [dict(phase=round(.32 / T, 3), hand=q[0], kind="heel", gain=-2.), dict(phase=round(.60 / T, 3), hand=q[1], kind="heel", gain=-2.)] + e["hits"]
+        if d.get("speed", 0.) > 0: e["hits"] = heels(m, B, z, n)
+        if n.startswith("wheel_lift"): T = table()["seconds"]; q = "LR" if n.endswith("_r") else "RL"; e["hits"] = [dict(phase=round(.32 / T, 3), hand=q[0], kind="heel", gain=-2.), dict(phase=round(.60 / T, 3), hand=q[1], kind="heel", gain=-2.)] + e["hits"]
     np.savez(f + ".new.npz", **z); os.replace(f + ".new.npz", f); json.dump(old, open(g, "w"), indent=1)
 
 

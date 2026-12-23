@@ -20,7 +20,7 @@ interface Car {
   /** Sim position key and where it wants to be. */
   tx: number; ty: number; tz: number; mode: "line" | "side" | "stack" | "head"; line: number; order: number; v: number; path: P2[];
 }
-interface Out { id: number; line: 1 | 2 | 3; m: number; phase: "chain" | "ready" | "drive" | "creep"; track: Track; s: number; v: number; rolled: number; x: number; y: number; z: number; heading: number; driver: string | null; done: boolean }
+interface Out { id: number; line: 1 | 2 | 3; m: number; phase: "chain" | "ready" | "drive" | "parked"; pts: P2[]; /** His place at the kerb. */ place: number; track: Track; s: number; v: number; rolled: number; x: number; y: number; z: number; heading: number; driver: string | null; done: boolean }
 interface Seat { m: string; line: 1 | 2 | 3 | 0; side: 1 | -1; k: number; station: number; anchor: Anchor; zone: [number, number]; st: string }
 
 /** Columns as metres along the lines, evenly spaced (20-ft grid). */
@@ -62,6 +62,8 @@ export class ChoreoB {
   private hands = new Map<string, { have: boolean; at: number; /** Since when he puts it on, where he stands for it, and the car. */ seat?: { t: number; spot: Spot; car: number }; /** Where he puts it on: his neighbours make room there. */ put?: Spot }>();
   /** Table and part -> the man who takes one down there. */
   private atTable = new Map<string, string>();
+  /** Where the visitor stands, when he walks. */
+  guest: { x: number; z: number } | null = null;
   private readonly given = new Map<number, Set<string>>();
   /** Operation 33: the wheels, each in a man's hands from its row to its hub. */
   readonly wheels = new WheelCrew();
@@ -239,8 +241,19 @@ export class ChoreoB {
     if (line === 3) pts.push([wx(793.4), wz(596)], [wx(803), wz(610)]);
     else if (line === 2) pts.push([wx(801.5), wz(601)], [wx(806), wz(D.z / -0.3048)]);
     else pts.push([wx(806.5), wz(599)], [wx(808.5), wz(610)]);
-    pts.push([wx(818), D.z], [B.streetX, D.z], [B.streetX, B.streetEndZ]);
-    return { id, line, m, phase: "chain", track: new Track(pts, 3.2), s: 0, v: 0, rolled: 0, x: X, y: carYOnRail(line - 1), z: z(m), heading: NORTH, driver: null, done: false };
+    pts.push([wx(818), D.z]);
+    return { id, line, m, phase: "chain", pts, place: -1, track: new Track(pts, 3.2), s: 0, v: 0, rolled: 0, x: X, y: carYOnRail(line - 1), z: z(m), heading: NORTH, driver: null, done: false };
+  }
+  /** Finished cars stand at the kerb in front of the hall, one behind the other (estimate); the driver passes those that stand there and draws up at the nearest free place. */
+  private toKerb(o: Out): void {
+    const taken = new Set(this.out.map((q) => q.place)); let k = 0; while (taken.has(k)) k++;
+    const D = HALL.door.z, z = D + 10 + 7.5 * k, X = B.streetX + 2.6; o.place = k; o.track = new Track([...o.pts, [X, D], [X, z - 5.2], [B.streetX, z - 1.2], [B.streetX, z]], 3.2);
+  }
+  /** What happens to them later is outside the simulation: they are gone when no visitor is near, or the farthest when all places are taken. */
+  private clearKerb(): void {
+    const l = this.out.filter((o) => o.phase === "parked" && ![...this.drive.values()].some((d) => d.out === o)).sort((a, b) => b.place - a.place), g = this.guest;
+    if (l.length > 3) this.out.splice(this.out.indexOf(l[0]), 1);
+    if (g) this.out = this.out.filter((o) => !l.includes(o) || Math.hypot(o.x - g.x, o.z - g.z) < 45);
   }
   private moveOut(t: number, dt: number): void {
     this.out.sort((a, b) => b.s + b.m - (a.s + a.m));
@@ -257,13 +270,12 @@ export class ChoreoB {
         if (along >= B.starterM) o.phase = "ready";
       } else if (o.phase === "drive") {
         want = o.x > HALL.door.x + 2 ? 1.8 : o.x > HALL.door.x - 4 ? 1.5 : 1.7;
-        for (const q of this.out) if (q !== o && (q.phase === "drive" || q.phase === "creep")) {
+        for (const q of this.out) if (q !== o && q.phase === "drive") {
           const dx = q.x - o.x, dz = q.z - o.z, f = dx * Math.sin(o.heading) + dz * Math.cos(o.heading);
           if (f > 0 && f < 5 && Math.hypot(dx, dz) < 5.4 && q.s > o.s) want = 0;
         }
-        if (o.x > HALL.door.x + 3 && Math.cos(o.heading) > 0.98 && o.z > HALL.door.z + 7) o.phase = "creep";
-      } else if (o.phase === "creep") {
-        want = 0.35;
+        const left = o.track.total - o.s; want = Math.min(want, 0.06 + Math.sqrt(1.6 * left)); // he brakes for his place
+        if (left < 0.02) { o.phase = "parked"; o.v = want = 0; }
       }
       if (o.phase === "chain" && along < B.chainEndM && want > 0) o.v = want;
       else o.v += Math.max(-1.6 * dt, Math.min(0.7 * dt, want - o.v));
@@ -275,11 +287,11 @@ export class ChoreoB {
       // down from rail height over the roller frames and the short incline to the floor
       const f = Math.max(0, Math.min(1, (a2 - (B.chainEndM + 1)) / (B.starterM - 1 - B.chainEndM)));
       // outside the street lies a little lower than the floor (hall/exterior.ts); and the car rides over joints and grit, the driver with it (estimate)
-      const X = o.x / 0.3048, ride = o.phase === "drive" || o.phase === "creep" ? Math.min(1, o.v) * (0.003 * Math.sin((2 * Math.PI * o.s) / 1.1 + o.id) + 0.0015 * Math.sin((2 * Math.PI * o.s) / 0.43)) : 0;
+      const X = o.x / 0.3048, ride = o.phase === "drive" ? Math.min(1, o.v) * (0.003 * Math.sin((2 * Math.PI * o.s) / 1.1 + o.id) + 0.0015 * Math.sin((2 * Math.PI * o.s) / 0.43)) : 0;
       o.y = carYOnRail(o.line - 1) * (1 - f) - (X > 818 ? 0.012 + 0.008 * Math.max(0, Math.min(1, (X - 819.3) / 10)) : 0) + ride;
       o.heading = a2 < B.starterM ? NORTH : turnTo(o.heading, o.track.heading(o.s, CAR.axle), 2.5 * Math.max(dt, 0.001));
     }
-    this.out = this.out.filter((o) => o.s < o.track.total - 0.05);
+    this.clearKerb();
     // the man of operation 45 fetches the car that stands on the starting drive
     for (const line of this.wantDriver.splice(0)) {
       const o = this.out.find((q) => q.line === line && q.phase === "ready" && !q.driver);
@@ -296,8 +308,8 @@ export class ChoreoB {
         d.phase = "sit"; // he climbs in; the car goes when he sits
       } else if (d.phase === "sit" && d.out.phase === "ready") {
         const [x, z] = local(d.out.x, d.out.z, d.out.heading, ...SEAT);
-        if (Math.hypot(a.x - x, a.z - z) < 0.1 && Math.abs(a.y - d.out.y - SEAT_UP) < 0.1) d.out.phase = "drive";
-      } else if (d.phase === "sit" && d.out.phase === "creep") d.phase = "back";
+        if (Math.hypot(a.x - x, a.z - z) < 0.1 && Math.abs(a.y - d.out.y - SEAT_UP) < 0.1) { this.toKerb(d.out); d.out.phase = "drive"; }
+      } else if (d.phase === "sit" && d.out.phase === "parked") d.phase = "back"; // the car stands
       else if (d.phase === "back" && !a.moving && a.goal?.key.startsWith("home")) this.drive.delete(m);
     }
   }
@@ -577,7 +589,7 @@ export class ChoreoB {
       if (c.mode === "line") boxes.push({ x0: c.x - CAR.hub, x1: c.x + CAR.hub, z0: c.z - CAR.front, z1: c.z + CAR.rear });
     }
     for (const o of this.out) {
-      cars.push({ id: o.id, x: o.x, y: o.y, z: o.z, heading: o.heading, stage: o.phase === "drive" || o.phase === "creep" ? "driven_off" : "started", rolled: o.rolled });
+      cars.push({ id: o.id, x: o.x, y: o.y, z: o.z, heading: o.heading, stage: o.phase === "drive" || o.phase === "parked" ? "driven_off" : "started", rolled: o.rolled });
       if (o.x < HALL.maxX) boxes.push({ x0: o.x - CAR.hub, x1: o.x + CAR.hub, z0: o.z - CAR.front, z1: o.z + CAR.rear });
     }
     boxes.push(...COLUMN_BOXES);
