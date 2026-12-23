@@ -149,7 +149,7 @@ export function clipOf(p: TimedPose, year: Year, t: number, speed = 1): ClipName
 export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number { return play(p, year, clock(t, speed)).phase; }
 
 /** Height of man n against the figure he is made from. */
-export const sizeOf = (n: number): number => 0.932 + 0.062 * (spread(n, 1) + spread(n, 3));
+export const sizeOf = (n: number): number => 0.926 + 0.062 * (spread(n, 1) + spread(n, 3));
 /** Breadth and depth of a man against his height, 0.93 slight to 1.09 heavy (estimate). */
 export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spread(n, 4));
 /** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. */

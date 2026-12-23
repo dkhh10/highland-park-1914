@@ -15,7 +15,7 @@ Every value is sourced or marked **estimate**. Source ids: `docs/sources.md`.
 | Braces against belts | 65 % / 35 %; web 1 to 1.5 in wide, buttoned inside the waistband, no clips | S382, `docs/research/braces_fastening.md` |
 | Trousers | dark 83 % | S379 |
 | Badge | German-silver Ford badge worn by every hourly man; place on the body not stated | S001 p.44 |
-| Badge place, diameter 35 mm | on the chest: brace, waistcoat, apron bib (one is seen on the chest of an overall suit, S001 p.126) | estimate |
+| Badge place | high on the left breast: brace, waistcoat, bib (one is seen on the chest of a work jacket, S001 p.126); size and shape under "The crowd" | estimate |
 | Two of three prototype men have rolled sleeves (more than the census share) | chosen to show forearms | estimate, not for the crowd mix |
 | Garment cut (panel shapes, ease, hem widths, five-button waistcoat, high waist) | working cut of about 1910 | estimate |
 | Cloth weights: shirt 170, trousers 420, waistcoat 550, apron 380 g/m2 | typical flannel shirting, heavy wool, duck | estimate |
@@ -48,10 +48,20 @@ What was built from it, and what is estimate on top:
 | Open-end wrench 0.30 m, ball hammer 0.33 m, crank brace 0.35 m high with 95 mm throw, cotton rag | common shapes | estimate |
 | Spectacles on one head of twelve, small ovals in a thin rim; the glass is not drawn | D252 | shape estimate |
 | Rounds of work: bouts of pulls, regrip, look, fingers; which operations tap, hammer or use fingers only | list of movements per operation in `sim/params/chassis_estimates.json` (S001 pp.142-150) | which clip shows it and every length: estimate |
-| Place within 0.26 m of the choreography's, facing up to 14 degrees (work) or 24 degrees (wait) off, lean up to 0.17 m, turn at most 5.5 rad/s, sizes 0.95 to 1.04 of the figure | | estimate |
+| Place within 0.26 m of the choreography's, facing up to 14 degrees (work) or 24 degrees (wait) off, lean up to 0.17 m, turn at most 5.5 rad/s | | estimate |
+| Height | mean 1.71 m, spread about 6 cm: four bodies (1.68, 1.70, 1.735, 1.775 m) times 0.93 to 1.05 per man (`sizeOf`). 1.714 m is the mean of 868,445 United States recruits aged 21 to 30, 1917-18 (Davenport and Love 1921, as given in NBER working paper h0121; read in a search summary, not in the paper; no id in `sources.md` yet) | mean sourced second hand, spread estimate |
+| Build | breadth and depth 0.93 to 1.09 of what the height asks for (`widthOf`) | estimate |
+| How often each cut is dealt, of twelve men: shirts 3.2, aprons 1.7, bib overalls 2, jumper suit 1, work jacket 1.8, sack coat 1, waistcoat 1.5 | facts_workforce.md 2.3, a little evened out | estimate |
+| Shirts open 8 cm below the collar, one cut 11.5 cm | "soft open collar", facts_workforce.md 2.1 | depth estimate |
 | Waiting: still for 3 to 9 s, then a shift of weight in 2 to 6 s | | estimate |
 | Blink every 2.2 to 6 s, gaze held 0.6 to 2 s | | estimate |
 | Grease on thighs, cuffs and apron, sweat at armpit and back, shine at the knee | where the work puts it | estimate |
+
+| Stains: own place and size per man, three in ten nearly clean, the foreman clean | | estimate |
+| Reflectance as rendered in the hall: skin about 0.24, pale shirt 0.47, brown jacket 0.13 | measured in the picture against a flat 0.30 grey; what real skin and cloth have is an estimate | estimate |
+| Waiting with the wrench hanging in the hand, with a hand in the pocket, with a rag; no talking, no sorting of parts (D253) | | estimate |
+| Holding a big part: hands 1.02 m up, 0.36 ahead, 0.24 to each side | agreed with the cars' builder | estimate |
+| Sidestep with a load at 0.45 m/s, 0.42 m per double step | pace of the choreography | estimate |
 
 ## Work clip
 

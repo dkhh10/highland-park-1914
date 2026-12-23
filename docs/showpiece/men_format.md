@@ -192,9 +192,9 @@ weights as a pure function of number, time and clip.
 | `line_brace` | four men in ten run nuts down with a crank brace, upright work only | brace |
 | `sit` | drives the finished car | |
 
-**Waiting neighbours.** Men who stand together carry following worker numbers. Three pairs of waiting clips are dealt
+**Waiting neighbours.** Men who stand together carry following worker numbers. Three groups of waiting clips (`WAITING`) are dealt
 out by number, so men whose numbers differ by 1 or 2 never share a clip, and phases are spread by the golden ratio, so
-they are never in step. A man changes between his two clips every 22 to 48 s. Inside a clip he stands nearly
+they are never in step. A man changes between the clips of his group every 22 to 48 s. Inside a clip he stands nearly
 still for 3 to 9 s, then shifts his weight in 2 to 6 s, each man with his own lengths (estimate).
 
 **Hit marks, for the sound.** `assets/stage/men/hits.json`:
@@ -248,3 +248,6 @@ every man is worked out in every frame (`Crowd.keep` = 1); there are no motion v
 - **Loads.** Big parts: `carry` and `hold_load`, hands 1.02 m up, 0.36 ahead, 0.24 to each side. Small ones: `stand_hold`.
 - **Driver.** `sit` has its origin where he touches the tank; wheel and pedals as measured by the cars' builder.
 - **Waiting.** New: `stand_tool` (wrench hanging in the hand), `stand_pocket`. Folded arms and hands on hips are rare now.
+- **Sideways with a load.** `carry_side` shows when a man who carries faces across his way (`aside` in `timing.ts`); to the
+  right it runs backwards. `clipOf` still says `carry`: only the picture knows the direction.
+- **Heights, builds, cuts.** `sizeOf`, `widthOf` and `share` in `crowd.bin`; the feet's stride follows both sizes.
