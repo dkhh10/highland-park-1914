@@ -81,8 +81,14 @@ export class WheelCrew {
 
   reset(): void { this.plans.clear(); this.count.fill(0); this.fresh = true; }
 
-  /** The wheel at the south end of a row. */
-private end(row: number): { x: number; z: number } { return rowPlace(ROW_X[row], B.southZ - ROW_S, Math.max(1, this.count[row]), 0); }
+  /** The wheel at the south end of a row, or behind the `ahead` others that go before it. */
+  private end(row: number, ahead = 0): { x: number; z: number } { return rowPlace(ROW_X[row], B.southZ - ROW_S, Math.max(1 + ahead, this.count[row]), ahead); }
+  /** Wheels that the other man at this row takes before this man takes his wheel `w`. */
+  private before(me: string, p: Plan, w: 0 | 1): number {
+    const rolls = (q: Plan, v: 0 | 1): number => q.start + (q.pieces.find((e) => e.wheel === v && e.phase === "roll")?.t0 ?? Infinity) * 1000, mine = rolls(p, w); let n = 0;
+    for (const [m, q] of this.plans) if (m !== me && q.row === p.row) for (const v of [0, 1] as const) if (!q.taken[v] && rolls(q, v) < mine) n++;
+    return n;
+  }
   private job(q: WheelMan, wheel: 0 | 1, row: { x: number; z: number } | null, c: WheelCar, t: number, v: number, hub: number, nut: number): Job {
     const at = (wheel ? "r" : "f") + (q.side === 1 ? "l" : "r"), then = (T: number) => hubOf({ x: c.x, y: c.y, z: c.z - (v * (T - t)) / 1000, heading: NORTH }, at), h = then(hub), n = then(nut);
     return { at, heading: NORTH, hub: { x: h[0], z: h[2] }, nut: { x: n[0], z: n[2] }, row: row ?? { x: h[0] - q.side * 0.12, z: h[2] - 0.01 } };
@@ -120,9 +126,10 @@ private end(row: number): { x: number; z: number } { return rowPlace(ROW_X[row],
     if (car && (!p || (op && !p.known)) && S < t + 16000) this.plans.set(q.m, (p = this.plan(q, car, S, op?.endT ?? null, t, v, p)));
     const wait: Spot = { x: B.lineX[q.line - 1] - q.side * STAND, z: B.southZ - q.zone - WAIT, heading: q.side * 0.9 };
     if (!p || !car) return { ...wait, fixed: false, target: null };
+    if (!here && !p.taken[0] && t < p.start + p.pieces.find((e) => e.phase === "grip")!.t0 * 1000) p.jobs[0].row = this.end(row, this.before(q.m, p, 0));
     if (t < p.from) { const k = 1 - (p.from - t) / (GO * 1000); return k < 0 ? { ...wait, fixed: false, target: null } : { ...walkTo(wait, footing(p.jobs[0], here ? "roll" : "reach", here ? 1 : 0), k, GO), fixed: true, target: null }; }
     const s = (t - p.start) / 1000, e = p.pieces.reduce((a, b) => (s >= b.t0 ? b : a)), w = e.wheel, j = p.jobs[w], u = e.t1 > e.t0 ? Math.min(1, (s - e.t0) / (e.t1 - e.t0)) : 1;
-    if (e.phase === "back") { const n = p.jobs[1]; if (!here) n.row = this.end(row); return { ...walkTo(footing(p.jobs[0], "tighten", 1), footing(n, here ? "roll" : "reach", here ? 1 : 0), u, e.t1 - e.t0), fixed: true, target: null }; }
+    if (e.phase === "back") { const n = p.jobs[1]; if (!here) n.row = this.end(row, this.before(q.m, p, 1)); return { ...walkTo(footing(p.jobs[0], "tighten", 1), footing(n, here ? "roll" : "reach", here ? 1 : 0), u, e.t1 - e.t0), fixed: true, target: null }; }
     if (w) p.taken[0] = true;
     if (e.phase !== "reach" && e.phase !== "grip" && !p.taken[w]) { p.taken[w] = true; this.count[row]--; } // off the row as it begins to roll
     const spot = footing(j, e.phase, u), handling: Handling = { part: w ? "wheel_r" : "wheel_f", at: j.at, slot: 0, crew: 1, phase: e.phase, u, ms: (e.t1 - e.t0) * 1000, carId: car.id };
@@ -138,13 +145,17 @@ private end(row: number): { x: number; z: number } { return rowPlace(ROW_X[row],
    * The simulation books four wheels when the operation begins and has one stock for all lines; here each wheel leaves its row when it is
    * rolled away. Rows + wheels rolled away = simulated stock + wheels booked.
    */
-  stock(level: number, men: readonly { m: string; working: boolean }[]): void {
-    let want = level;
-    for (const { m, working } of men) { const p = this.plans.get(m), n = p ? Number(p.taken[0]) + Number(p.taken[1]) : 0; want += working ? 2 - n : -n; }
+  stock(level: number, men: readonly { m: string; line: number; side: number; working: boolean }[]): void {
+    let want = level; const due = [0, 0, 0, 0]; // wheels that the men at work still have to fetch from each row
+    for (const { m, line, side, working } of men) { const p = this.plans.get(m), n = p ? Number(p.taken[0]) + Number(p.taken[1]) : 0; want += working ? 2 - n : -n; if (working) due[rowOf(line, side)] += 2 - n; }
     if (this.fresh) { this.fresh = false; this.count.fill(0); }
     let d = Math.max(0, want) - this.count.reduce((a, b) => a + b, 0);
-    for (; d > 0; d--) this.count[this.count.indexOf(Math.min(...this.count))]++; // new ones come to the emptiest row
-    for (; d < 0; d++) this.count[this.count.indexOf(Math.max(...this.count))]--;
+    // A row holds what its men still need for this car, and beyond that whole sets: front, front, rear, rear between two lines, front, rear for one man. So the wheel in turn is always of the right kind (cars/plant.ts draws them by their number).
+    if (d > 0) for (const i of [0, 1, 2, 3]) for (; d > 0 && this.count[i] < due[i]; d--) this.count[i]++;
+    while (d !== 0) {
+      const set = (i: number) => Math.min(Math.abs(d), i < 2 ? 4 : 2), i = [0, 1, 2, 3].sort((a, b) => (d > 0 ? 1 : -1) * (this.count[a] - this.count[b]) || a - b)[0], n = set(i); // new ones come to the emptiest row
+      this.count[i] += d > 0 ? n : -n; d -= d > 0 ? n : -n;
+    }
   }
   piles(id: string, part: string, capacity: number): PilePose[] {
     return this.count.map((n, i) => ({ id: `${id}.${["row12", "row23", "row3w", "east"][i]}`, x: i === HERE ? B.lineX[0] + STAND : ROW_X[i], y: 0, z: B.southZ - ROW_S, heading: NORTH, part, count: Math.max(0, n), capacity: capacity / 4 }));

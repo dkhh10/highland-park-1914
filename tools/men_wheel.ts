@@ -23,12 +23,14 @@ const N = Number(process.argv[2] ?? 8), palms = new Map<string, number[]>(), fee
 let phase = "", who = "", low = 9; men.dev.done = (_p, side, w, d) => { if (w > 0.99) { put(fix, `${phase} ${side}`, d.far); put(wrist, `${phase} ${side}`, d.wrist / 100); worst.push({ v: d.far, s: `${who} ${phase} ${side} short ${(d.short * 100).toFixed(1)} cm wrist ${d.wrist.toFixed(0)}` }); } };
 const car = { id: 1, x: 0, y: 0.3295, z: 0, heading: Math.PI }, builds = new Set<string>(); let t0 = 0;
 for (const at of ["fr", "fl", "rr", "rl"]) for (let n = 0; n < N; n++) {
+  // hub heights of the hall: lines 1 and 3 low, line 2 high (choreoB, carYOnRail)
+  car.y = 0; const high = at[0] === "f" ? (n % 2 ? 0.741 : 0.683) : n % 2 ? 0.714 : 0.657; for (let i = 0; i < 30; i++) car.y += high - hubOf(car, at)[1];
   const hub = hubOf(car, at), out = Math.sign(hub[0]), job: Job = { at, heading: car.heading, hub: { x: hub[0], z: hub[2] }, nut: { x: hub[0], z: hub[2] }, row: { x: hub[0] + out * 1.3, z: hub[2] - 1.9 } }, id = `w${n * 7 + 3}`, dt = 1 / 60; men.setYear("1914"); t0 += 1e6;
   let t = 0, px = 0, pz = 0, first = true; const old = new Map<string, THREE.Vector3>();
   for (const s of STEPS.wheel) { const len = s.phase === "roll" ? rollWay(job) / ROLL : s.s;
     for (let k = 0; k < Math.round(len / dt); k++) {
       const u = (k * dt) / len, f = footing(job, s.phase, u), h = holding({ phase: s.phase, u, at }, f, car), hand = { part: `wheel_${at[0]}`, at, slot: 0, crew: 1, phase: s.phase, u, ms: len * 1000, carId: 1 };
-      const p: ManPose = { id, x: f.x, y: 0, z: f.z, heading: f.heading, action: "work", reach: "low", op: "chassis.B.op33", progress: 0.5, speed: s.phase === "roll" ? Math.hypot(f.x - px, f.z - pz) / dt : 0, target: workPoint(h, s.phase), carrying: null, handling: hand }; px = f.x; pz = f.z; phase = s.phase; who = `${id} ${at} u ${u.toFixed(2)}`;
+      const p: ManPose = { id, x: f.x, y: 0, z: f.z, heading: f.heading, action: "work", reach: "low", op: "chassis.B.op33", progress: 0.5, speed: s.phase === "roll" ? Math.hypot(f.x - px, f.z - pz) / dt : 0, target: workPoint(h, s.phase), carrying: null, handling: hand }; px = f.x; pz = f.z; phase = s.phase; who = `${id} ${at} hub ${high} u ${u.toFixed(2)}`;
       men.update({ year: "1914", t: t0 + t * 1000, speed: 1, paused: false, dt, men: [p], cars: [car as never], trucks: [], piles: [], chains: [], events: [], finished: 0 } as StageFrame); t += dt;
       const m = men.dev.slotOf(id)!, D = men.dev.crowd.data, row = m.slot * men.dev.crowd.stride * 4; builds.add(m.body);
       let slow = 9; for (const side of ["L", "R"] as const) {

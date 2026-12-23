@@ -33,7 +33,9 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   wheel_lift_r: { seconds: 3.367, speed: 0, phases: { regrip: [0, 0.2836], lift: [0.2836, 0.6716], seat: [0.6716, 0.9104], release: [0.9104, 1] } },
   wheel_roll_l: { seconds: 1.333, speed: 1.0944 },
   wheel_lift_l: { seconds: 3.367, speed: 0, phases: { regrip: [0, 0.2836], lift: [0.2836, 0.6716], seat: [0.6716, 0.9104], release: [0.9104, 1] } },
-  wheel_nut: { seconds: 3.7, speed: 0, hand: [0, 0.7, 0.4], pivot: [1.135, 0.219] },
-  wheel_wrench: { seconds: 3.7, speed: 0, hand: [0, 0.7, 0.38], pivot: [1.14, 0.211] },
+  wheel_nut: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.4], pivot: [1.095, 0.229] },
+  wheel_wrench: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.38], pivot: [1.108, 0.213] },
+  wheel_hold_r: { seconds: 3, speed: 0 },
+  wheel_hold_l: { seconds: 3, speed: 0 },
 };
-export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side" | "wheel_roll_r" | "wheel_lift_r" | "wheel_roll_l" | "wheel_lift_l" | "wheel_nut" | "wheel_wrench";
+export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side" | "wheel_roll_r" | "wheel_lift_r" | "wheel_roll_l" | "wheel_lift_l" | "wheel_nut" | "wheel_wrench" | "wheel_hold_r" | "wheel_hold_l";

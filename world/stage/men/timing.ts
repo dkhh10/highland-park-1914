@@ -120,12 +120,13 @@ const SEAT = 0.45;
  * A man with a part in his hands (world/stage/handling.ts). The clip runs along the phases of the table, so his body, the part and the
  * operation's time cannot come apart. `_r`: the part is at his right hand while he brings it, on the right side of the car.
  */
-function handles(h: Handling, n: number): Playing | null {
+function handles(h: Handling, n: number, t: number): Playing | null {
   if (!/^wheel/.test(h.part)) return null;
   const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), run = (clip: ClipName): Playing => ({ clip, phase: frac((u * h.ms) / 1000 / CLIPS[clip].seconds) });
   switch (h.phase) {
     case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
-    case "roll": case "move": return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
+    case "roll": case "move": if (h.u >= 1) return idle(`wheel_hold_${side}`, n, t);   // there already: he waits for the car, the hand on the tread
+      return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
     case "start": return run("wheel_nut");
     case "rundown": return run("wheel_wrench");
     case "tighten": return { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
@@ -133,7 +134,7 @@ function handles(h: Handling, n: number): Playing | null {
   }
 }
 function play(p: TimedPose, year: Year, t: number): Playing {
-  const own = p.handling && handles(p.handling, numberOf(p.id)); if (own) return own;
+  const own = p.handling && handles(p.handling, numberOf(p.id), t); if (own) return own;
   const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();
