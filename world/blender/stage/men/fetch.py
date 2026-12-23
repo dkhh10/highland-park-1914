@@ -23,7 +23,7 @@ def hands_of(B, F, ix, t, free, back):
     return H, W_
 ABOUT = {"L": ((.27, 1.02, .24), (-.8, -.4, .1), (.05, .3, .95)), "R": ((-.26, .90, .20), (.9, .1, .1), (.05, -.3, .95))}   # on their way up already
 IDLE_ = {"L": ((.27, .80, .10), (-.9, -.1, -.3), (-.05, -.95, .3)), "R": ((-.27, .80, .10), (.9, -.1, -.3), (.05, -.95, .3))}
-DOWN_, OUT_ = np.array([.75, -.55, -.35]), np.array([1., -.12, -.30])   # left elbow: beside the body while he carries, outward over the part at table and car
+DOWN_, OUT_ = np.array([.40, -.85, -.20]), np.array([1., -.12, -.30])   # left elbow: beside the body while he carries, outward over the part at table and car
 POLE = {"L": DOWN_, "R": (-.75, -.6, -.45)}
 def held(B, R, r, H, W_, lever=.45, out=None):
     R, r = closer(B, R, r, H); B.fixed = True; R, r = B.reach(R, r, lambda i: [(k, *H[k][i], POLE[k] if k == "R" or out is None else DOWN_ + (OUT_ - DOWN_) * out[i], mixp(OPEN, UNDER if k == "R" else OVER, np.clip(1.6 * W_[k][i] - .6, 0, 1))) for k in "LR"], lever=lever); B.fixed = False; return R, r
@@ -70,7 +70,8 @@ def fetch_carry(B, S, name, part="radiator", slow=1.12):
 def clips(B, name):
     S = sampled(); out = {}
     for k, f in (("lift", lambda: fetch_lift(B, S)), ("seat", lambda: fetch_seat(B, S)), ("hold", lambda: fetch_hold(B, S)), ("carry", lambda: fetch_carry(B, S, name))): B.miss = 0; out["fetch_%s_l" % k] = f(); print("  fetch %s miss %.3f" % (k, B.miss)); B.miss = 0
-    for k in ("lift", "seat", "hold", "carry"): out["fetch_%s_r" % k] = mirrored(*out["fetch_%s_l" % k])
+    for k, f in (("lift", fetch_lift), ("seat", fetch_seat)): out["dash_%s_l" % k] = f(B, S, "dash"); print("  dash %s miss %.3f" % (k, B.miss)); B.miss = 0   # carried like the radiator
+    for n in list(out): out[n[:-1] + "r"] = mirrored(*out[n])
     return out
 
 

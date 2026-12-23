@@ -131,10 +131,11 @@ class Body:
                 for t in range(T): P = fk(J, R[t], r[t]); sf.append(max([put(t, R[t].copy(), P, h) for h in hands(t)] + [0]))
                 if max(sf) < 1e-4: break
                 if s.fixed:   # a lean that brings the hands no nearer is taken back: it only folds the man up
-                    if best is None or max(sf) < best[0] - 1e-4: best = (max(sf), R.copy())
-                    else: return best[1]
+                    if best is None or max(sf) < best[0] - 1e-4: best = (max(sf), R.copy(), 0)
+                    elif best[2] > 2: return best[1]
+                    else: best = (*best[:2], best[2] + 1)
                 R = lean_to_reach(R, sf, lever)
-            return R
+            return best[1] if best and max(sf) > best[0] else R
         R = lean(R); (None if s.fixed else free()); R = lean(R); miss = 0; last = {}
         for t in range(T):
             P = fk(J, R[t], r[t])

@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "push_car_side", "push_car_rear", "fetch_carry_l", "fetch_carry_r", "crew_walk"); ROWS = 12
 RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedirs(RAW, exist_ok=True)
-CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand", "fetch_lift_l", "fetch_lift_r", "fetch_seat_l", "fetch_seat_r", "fetch_hold_l", "fetch_hold_r", "fetch_carry_l", "fetch_carry_r", "crew_lift", "crew_walk", "crew_seat", "crew_guide"]
+CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand", "fetch_lift_l", "fetch_lift_r", "fetch_seat_l", "fetch_seat_r", "fetch_hold_l", "fetch_hold_r", "fetch_carry_l", "fetch_carry_r", "crew_lift", "crew_walk", "crew_seat", "crew_guide", "dash_lift_l", "dash_seat_l", "dash_lift_r", "dash_seat_r"]
 once = lambda c: "_lift" in c or "_seat" in c or c == "crew_guide"   # played through once, never as a loop
 # simulations that failed (sleeves torn off in the squat, 23 Dec) or no longer fit the pose; the men who play these clips wear no apron (cast.ts)
 FAILED = {("apron_c", c) for c in ("wheel_lift_l", "wheel_nut", "wheel_wrench")}
@@ -283,7 +283,7 @@ def newcomers(name):
     feat = lambda R: (R[:, [BI[b] for b in FEAT if b in BI]]).reshape(len(R), -1); have = [c for c in man["simulated"] if (name, c) not in FAILED]; fs = np.concatenate([feat(resampled(z[c + "_R"], old[c]["frames"])) for c in have]); ws = np.concatenate([w[old[c]["at"]:old[c]["at"] + old[c]["frames"]] for c in have]); W_, meta, at = [], {}, 0
     for c in CLIPN:
         n = cl[c][1]
-        if c in have or c in old and not c.startswith(("wheel_", "push_car", "fetch_", "crew_")): q = w[old[c]["at"]:old[c]["at"] + n]
+        if c in have or c in old and not c.startswith(("wheel_", "push_car", "fetch_", "crew_", "dash_")): q = w[old[c]["at"]:old[c]["at"] + n]
         else: d = ((feat(resampled(z[c + "_R"], n))[:, None] - fs[None]) ** 2).sum(2); h = np.exp(-(d - d.min(1, keepdims=True)) / .35); q = gf(h @ ws / h.sum(1, keepdims=True), 1.2, axis=0, mode="nearest" if once(c) else "wrap"); print("  %s %s: nearest simulated pose %.2f away (rms of the frames)" % (name, c, float(np.sqrt(d.min(1).mean()))))
         W_.append(q); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
     W_ = np.concatenate(W_).astype("<f4"); man["clips"] = meta; F_["w"] = [end, "f4", list(W_.shape)]
