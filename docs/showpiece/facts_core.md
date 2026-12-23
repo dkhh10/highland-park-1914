@@ -148,6 +148,10 @@ Start views, 2560 x 1440, render scale 0.55, stand-in men, every frame waits for
 | 1914 | 5.83 | 2.53 | 0.97 | 0.83 | 0.61 | 0.52 | 0.42 | 0.34 | 0.29 | 0.02 | 12.4 |
 | 1913 | 4.93 | 2.84 | 1.09 | 0.68 | 0.69 | 0.62 | 0.47 | 0.40 | 0.41 | 0.03 | 12.2 |
 
+With the real men (work in progress in stage-men after 38b49d20, load 26-29, another run): 1914 start 16.4 ms (scene 9.07), 1914 along 13.4,
+1913 start 14.2, 1913 along 12.0 (lowest quarters 15.7, 13.2, 12.3, 11.7). The governor's lowest level takes 3.40 ms off the 1914 start (by turns, quarters 3.17
+to 3.59): about 13 ms. The full picture with real men does not fit 60 pictures a second at the 1914 start; at a lower level it does.
+
 Before cars round 2 the 1914 scene pass was 7.65 ms (another run, so not a paired number).
 Switching a pass off, by turns with the full picture (1914 start, before cars round 2): occlusion 0.41, haze 0.36, reflection 0.23, haze with half its
 steps 0.17, glow 0.17 ms. What bought least was a drift of the colours towards the corners: dropped (two reads of the full picture; its saving is
