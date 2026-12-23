@@ -2365,3 +2365,24 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - Known and visible: the next 1914 motor slides under the hoist without a man, since the simulation has no operation for it. Street rail stands where the tyre runs (hall to correct).
 
 **Whole project checked on `showpiece` (2026-12-23):** repo type check clean; full vitest 1401 passed, 1 failed, 3 skipped, the failure being the leakage scan; after the correction (D258) the scorer gives check 1 82.4, check 3 99.7, check 7 100, leakage 0. The full vitest was not repeated after the correction, only `world/stage` and the failed file (114 passed) and core and audio (53 passed). Not run: check:ui, check:perf, check 4.
+
+## PAUSE NOTE AND HANDOVER (2026-12-23, about 06:45): Dennis offline; on "continue" start here
+
+This section replaces all earlier pause notes and handovers. Read: `CLAUDE.md`, this section, `docs/showpiece/brief.md`, `docs/showpiece/critics/round-01.md`, `docs/decisions.md` from D247 on.
+
+**Where things stand.** Branch `showpiece` (checked out in the project root; the main working copy). Nothing is pushed. Both years of chassis assembly are walkable, but the one report Dennis asked for (video plus honest verdict) is **not yet given**: it follows critic round 2.
+- Last checks on `showpiece`: `world/stage` type check clean, 101/101 stage tests, scorer `--skip-ui`: check 1 82.4, check 3 99.7, check 7 100, leakage 0. Full vitest: 1401 of 1405 passed before the D258 correction, not repeated since. Not run: check:ui, check:perf, check 4.
+- All five worktrees `.claude/worktrees/stage-{core,hall,men,cars,audio}` stay. core (f50d9337), hall (ef72cd93), cars (38fab1c3) and audio (28b00691) are completely merged. **Only stage-men has unmerged work.**
+- Latest film: `build/clips/guided_walk_v4_with_sound.mp4` (not in git; older than the truck fix and the coat repair).
+
+**Next steps, in order**
+1. **Men, second delivery** (branch stage-men; see "Handover 2026-12-23" in its `docs/showpiece/facts_men.md`, if the builder managed to write it, and the last commit). Done according to the builder: ten cuts, twelve heads, holes in the khaki coat, hand contact. Still owed: check in the running hall, overalls and aprons looked at by eye, frame cost with all cuts (1914 start was 14.4 ms at 1440p, target below 15), films at 1x, skin under the new tone curve, WebGL2, trousers showing through the coat of the seated driver, B.op22 hands off by 12 cm. Do not merge before that check.
+2. Merge; before every merge round: stage type check, stage tests, `npm run score -- --skip-ui --scope all`.
+3. Small points for core: a waiting man in light clothes stands before the 1914 motor drop; black pause between radiator and drive-off; loaded men still side-step too fast in about 8 % of samples; floor bands beside posts; WebGL2 1913 frame rate.
+4. Film the walk again: `tools/gpu_lock.sh lead npx tsx tools/stage_shot.ts --tour --size 1600x900 --out build/round2/tour.mp4`.
+5. **Critic round 2**, new critics who built nothing and have not seen round 1: two newcomers (stills, captions hidden), engineer and historian, film critic (blind stills old against new: old = round 1 film `build/round1/tour.mp4`, then the film, then own cameras). Same questions as round 1. Builders of notes use `chassis_open.md`, never `chassis.md` (D255). Record in `docs/showpiece/critics/round-02.md`. Two rounds without a clear win on "alive" and the men: change the method, not the details.
+6. The report to Dennis: video and honest verdict. Then keep going (slices 3 to 5).
+
+**The old agents of this session cannot be continued after a restart.** Start new ones with the brief, their module's `facts_*.md` and their worktree. Limits: about 4 builders, one GPU, browser or Blender job at a time through `tools/gpu_lock.sh`, vitest `--maxWorkers=2`, stop below 6 GB free disk. Run `caffeinate -i` during long work. Another project of Dennis's (San Francisco 1950) may be rendering: leave it alone, and measure speed only when it is quiet.
+
+**For Dennis, none of it blocking:** holdout judgement (read D255 and D256 first); push; listening on headphones (`build/listen/round3/`, the film); if possible, two or three real people watching the walk.
