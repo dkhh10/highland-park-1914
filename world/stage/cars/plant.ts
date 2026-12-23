@@ -3,7 +3,7 @@
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
 import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
-import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
+import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { isCrewed } from "../crew";
@@ -12,6 +12,10 @@ import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
 
 export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
+/** Is this place on the floor in the visitor's view now (within 20 m)? */
+export type Sees = (x: number, z: number) => boolean;
+/** Number of the stand of 1913 a car at (x, z) stands on. */
+export const standNear = (x: number, z: number): number => { const row = Math.abs(x - standAt(0).x) < 0.2 ? 0 : 1; return row * A.perRow + Math.round((standAt(row * A.perRow).z - z) / (A.pitchFt * FT)); };
 export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const RAD = Math.PI / 180;
@@ -117,12 +121,18 @@ export class Plant {
   private readonly tracks: number[] = [];
   /** Where each kit lay when it was last on the floor, for the way of its parts to the car. */
   readonly kitAt = new Map<string, THREE.Matrix4>();
+  /** Is this place in the visitor's view? Set by Show. */
+  sees?: Sees;
+  /** Parts of the kits that lie on the floor, and those a gang takes hold of now. */
+  private readonly laid = new Set<string>();
+  private readonly wanted = new Set<string>();
+  private running = false;
   readonly supply: Supply;
   constructor(readonly loads: Loads, private readonly put: Put) {
     this.supply = new Supply(loads, put);
     this.fixed = { "1913": [], "1914": this.lines() };
   }
-  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
+  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); this.laid.clear(); this.running = false; for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; h.at = 0; } }
   private items(list: Item[], base: THREE.Matrix4, key: string, seed: number): void {
     list.forEach(([part, m], k) => this.put(part, `${key}/${k}`, N.multiplyMatrices(base, m), hash(seed + k * 3.3)));
   }
@@ -156,6 +166,8 @@ export class Plant {
       for (let i = 0; i < t.load; i++) this.items(this.loads.unit(comp, i, "truck"), deck, `${t.id}/${i}`, i + seed * 50);
       block.push({ minX: t.x - 0.45, maxX: t.x + 0.45, minZ: t.z - 0.95, maxZ: t.z + 0.95 });
     }
+    const here = new Set(f.piles.map((p) => p.id)); for (const k of this.laid) if (!here.has(k)) this.laid.delete(k);
+    this.wanted.clear(); for (const m of f.men) if (m.handling && isCrewed(m.handling.part) && m.handling.carId !== null) { const c = f.cars.find((q) => q.id === m.handling!.carId); if (c) this.wanted.add(`kit.${standNear(c.x, c.z)}.${m.handling.part}`); }
     for (const p of f.piles) {
       const comp = componentOf(p.part);
       if (p.id.startsWith("dock.")) {
@@ -166,9 +178,13 @@ export class Plant {
       } else {
         const base = at(p.x, 0, p.z, p.heading + (isCrewed(comp) ? 0 : (hash(p.x * 3 + p.z) - 0.5) * 0.1)); // what several men lift lies where their grips are (crew.ts)
         this.kitAt.set(p.id, base);
+        // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place, at the latest when somebody reaches for it
+        if (!this.laid.has(p.id) && this.sees && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && this.sees(p.x, p.z) && !this.wanted.has(p.id)) continue;
+        this.laid.add(p.id);
         this.items(this.loads.unit(comp, 0, "kit"), base, p.id, hash(p.z) * 100);
       }
     }
+    this.running = true;
   }
 
   // ------------------------------------------------------------------ 1914

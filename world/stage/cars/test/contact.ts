@@ -11,7 +11,7 @@ import { createModule as createMen } from "../../men/index";
 import { looksFor } from "../../men/looks";
 import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
-import { isCrewed } from "../../crew";
+import { CREWED, isCrewed } from "../../crew";
 import { Show } from "../show";
 import { B } from "../../core/plan";
 import { Supply } from "../supply";
@@ -78,6 +78,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
   /** What the arms had to do, per man, phase and side (reach.ts). */
   men.dev.done = (m, side, w, d) => { if (w < 0.99 || !m.handling || !counting) return; const k = `${m.handling.phase} ${m.handling.at} ${side}`, a = (rep.arms[k] ??= { n: 0, far: 0, short: 0, wrist: 0 }); a.n++; a.far = Math.max(a.far, d.far); a.short = Math.max(a.short, d.short); a.wrist = Math.max(a.wrist, d.wrist); };
   let counting = false;
+  const seen0 = new THREE.Vector3(1e9, 0, 0); // where the eye was: a cut of the film shows men and parts that were not looked at before
   let now: Map<string, Seen> = new Map(), old: Map<string, Seen> = new Map(), hands: Hand[] = [], before = new Map<string, THREE.Vector3>(), cars = new Map<number, THREE.Matrix4>(), carsOld = new Map<number, THREE.Matrix4>();
   const show = new Show(parts as never, (part, key, m) => { const p = parts.get(part); if (p) now.set(`${part}|${key}`, { part, key: String(key), m: m.clone(), c: p.centre.clone().applyMatrix4(m) }); });
   let year: Year | null = null, last = 0, first = true; const eye = new THREE.Vector3(), look = new THREE.Vector3(), on = stand(), I = new THREE.Matrix4(), J = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3();
@@ -107,7 +108,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
     const f: StageFrame = l.f; if (l.t < (o.from ?? 0) - 1) { show.frame(f, ez); first = true; return; }
     camera.position.copy(eye); camera.lookAt(v.copy(eye).add(look)); camera.updateMatrixWorld();
-    now = new Map(); show.frame(f, ez); counting = l.t >= (o.from ?? 0);
+    now = new Map(); show.frame(f, ez, (x, z) => { v.set(x - ex, 0.4 - ey, z - ez); return v.length() < 20 && v.normalize().dot(look) > 0.6; }); counting = l.t >= (o.from ?? 0);
     men.update({ ...f, men: f.men.filter((m) => Math.hypot(m.x - ex, m.z - ez) < FAR + 3) });
     hands = []; const C = men.dev.crowd, D = C.data;
     for (const m of f.men) {
@@ -117,7 +118,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     }
     for (const c of f.cars) if (c.stage === "started") shakes.add(c.id);
     cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
-    const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1; last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
+    const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, cut = seen0.distanceTo(eye) > 1, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1 || cut; seen0.copy(eye); last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
       const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
@@ -169,7 +170,8 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         // bolted to a part that is held (frame with its springs and brackets): it must not move against that part at all
         if (!held && mate(s.key)) for (const k of now.values()) {
           if (k === s || mate(k.key) !== mate(s.key) || k.c.distanceTo(s.c) > 2) continue;
-          const o = old.get(`${k.part}|${k.key}`) ?? was.get(k.part)?.find((g) => g.c.distanceTo(k.c) < same); // out of the hands and onto the car it gets another name if (o && drift(s, q, k.m, o.m, false) < 0.0005 && grip(k, o)[1]) { held = true; break; }
+          const o = old.get(`${k.part}|${k.key}`) ?? was.get(k.part)?.find((g) => g.c.distanceTo(k.c) < same); // out of the hands and onto the car it gets another name
+          if (o && drift(s, q, k.m, o.m, false) < 0.0005 && grip(k, o)[1]) { held = true; break; }
         }
         const floor = wheel && Math.abs(s.c.y - HUB_Y) < 0.012;
         if (held) { add(floor ? "floor and hand" : "hand"); continue; }
@@ -179,6 +181,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
       // both hands on a part that hangs in them: each palm within the limit, not only the nearer one
       for (const m of f.men) {
         const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat" && (q.phase !== "move" || q.part === "car" || q.part.startsWith("wheel"))) || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
+        if (isCrewed(q.part) && CREWED[q.part].men[q.slot].ready && q.u < 0.15) continue; // his hands are on their way to it; the others hold it
         const own = isCrewed(q.part) ? `h/${q.part}/${q.carId}/` : `h/${q.part}/${m.id}/`, held = q.part.startsWith("wheel") ? [now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`)] : [...now.values()].filter((k) => k.key.startsWith(own));
         if (!held[0]) continue;
         for (const k of hands) if (k.man.id === m.id) { const g = Math.min(...held.map((s) => skin(s!.part).gap(v.copy(k.p).applyMatrix4(I.copy(s!.m).invert())))), e = (rep.both[`${q.part} ${q.phase} ${k.side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); }
