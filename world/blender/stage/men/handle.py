@@ -103,7 +103,7 @@ def wheel_nut(B):
     B.fixed = True; R, r = B.reach(R, r, hands); B.fixed = False; R = B.look(R, r, NUT, .6); return R, r, dict(nut=NUT, part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=.30, hand="R", kind="set", gain=-9.)])
 def wheel_wrench(B):
     R, r = stoop(B); T = len(R); J = B.J; g, o = on_tyre(52); ph = np.arange(T) / T; amps = [1, .95, 1.05, .9, 1.]; st, at = strokes(ph, amps); ang = smooth_loop(np.radians(30 - 62 * st), 1.0); x = np.stack([-np.cos(ang), np.sin(ang), np.full(T, -.22)], 1); x /= np.linalg.norm(x, axis=1)[:, None]; nut = NUT + [0, 0, -.02]
-    def hands(t): v = x[t]; return [("R", nut + v * .175, -v, (0, -.55, 1.), (-1, -.7, -.45), "wrench"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
+    def hands(t): v = x[t]; return [("R", nut + v * .285, -v, (0, -.55, 1.), (-1, -.7, -.45), "wrench"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
     B.turned = None; R, r = B.reach(R, r, hands); R = B.look(R, r, nut, .55); return R, r, dict(nut=nut, shaft=x, tool="wrench", part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=round((i + .04) / 5, 3), hand="R", kind="wrench", gain=round(-1. * (i % 2), 1)) for i in range(5)] + [dict(phase=round(2.40 / 5, 3), hand="R", kind="tighten", gain=0.)])
 
 
@@ -170,11 +170,37 @@ def look(path, B, d, yaws=(-.9, 1.9), n=10, side=False):
     h = 2. * len(yaws); preview(path, P, (0, 1.9 - h / 2, 40), (0, 1.9 - h / 2, 0), fov=float(np.degrees(2 * np.arctan(h / 2 / 40))), W=2000, H=int(2000 * h / (1.15 * n + .4)), ss=2, nao=3)
 
 
+# ---- the finished car of 1913, pushed out by two men (PUSH in world/stage/handling.ts): places and grips in the car's frame
+PUSHERS = [dict(at=(.8, -.68), turn=-.35, L=((.3725, 1.309, -.055), (-.52, -.46, .72), (-.69, .72, -.04), "RIM"), R=((.3, .9134, -.2870), (0, -.887, .461), (-.7682, .2952, .568), "FLAT")),
+           dict(at=(0., -2.03), turn=0., L=((.16, .728, -1.341), (0, -.7071, .7071), (-.1, .7036, .7036), "EDGE"), R=((-.16, .728, -1.341), (0, -.7071, .7071), (.1, .7036, .7036), "EDGE"))]
+FLAT = ([(6, 10, 6), (6, 10, 6), (8, 12, 8), (10, 14, 10)], (2, 6, 8, 24)); EDGE = ([(26, 24, 12), (26, 26, 14), (28, 28, 14), (30, 30, 16)], (4, 8, 10, 30)); RIM = ([(46, 62, 34), (48, 64, 36), (50, 64, 36), (52, 62, 34)], (18, 26, 22, 40))
+def push_car(B, name, who, walks):
+    """Leans into the car: the hips behind the hands, arms nearly straight, the back leg driving. The man at the side goes the car's way and turns his chest to it."""
+    J = B.J; q = PUSHERS[who]; tn = q["turn"]; own = rot((0, 1, 0), -tn); go = own @ [0, 0, 1.]; rear = who == 1; bend, drop, back = (56, .085, -.27) if rear else (17, .05, -.06)
+    if walks:
+        z = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); R0, r0 = z["walk_R"], z["walk_root"]; slow = 1.30 if rear else 1.22; n = int(round(len(R0) * slow)); tm = np.arange(n) / n * len(R0); R, r = warp(np.concatenate([R0, R0[:2]]), np.concatenate([r0, r0[:2]]), tm); v = float(z["walk_speed"]) / slow
+        yaw = rot((0, 1, 0), np.arctan2(go[0], go[2])); R = np.einsum("ij,tbjk->tbik", yaw, R); r = r @ yaw.T; P = fk_all(J, R, r); an = {k: P[:, BI["foot." + k]] + go * (back * .55) for k in "LR"}; ft = {k: R[:, BI["foot." + k]].copy() for k in "LR"}
+    else:
+        R, r = B.cut("18_08", 70, 290, (100, 150), 12, 0); R, r = B.plant(R, r, {"L": (.12, .16 + back * .3, 8), "R": (-.13, -.36 + back * .5, -14)} if rear else {"L": (.10, .16, 0), "R": (-.10, -.24, -22)}); n = len(R); v = 0.; P = fk_all(J, R, r); an = {k: P[:, BI["foot." + k]].copy() for k in "LR"}; ft = {k: R[:, BI["foot." + k]].copy() for k in "LR"}
+    R = spine_pitch(R, bend, (.72, .86, .94, 1, 1, .62, .3, .1)); r = r - [0, drop, 0] + go * back
+    if not rear:
+        for i, w in enumerate((.15, .4, .7, .9, 1, 1, 1, 1)): R[:, i] = rot((0, 1, 0), -np.arctan2(go[0], go[2]) * w) @ R[:, i]
+    for t in range(n):
+        P = fk(J, R[t], r[t])
+        for k in "LR": leg_ik(J, R[t], P, k, an[k][t]); R[t][BI["foot." + k]] = ft[k][t]
+    pose = dict(FLAT=FLAT, EDGE=EDGE, RIM=RIM); H = []
+    for k, sg in (("L", 1), ("R", -1)): g, o, f, h = q[k]; g = own @ (np.array(g) - [q["at"][0], 0, q["at"][1]]); o, f = own @ np.array(o), own @ np.array(f); H.append((k, g + o * .0135, across(J, k, f, o), o, q.get("pole" + k, (sg * .8, -.6, -.35)), pose[h]))
+    B.fixed = True; R, r = B.reach(R, r, lambda t: H, lever=.5); B.fixed = False; R = B.look(R, r, own @ np.array([0., .9 if rear else 1.1, 5.]), .55)
+    return R, r, dict(speed=v, part=np.broadcast_to(own @ (np.array([0, .6, -.9]) - [q["at"][0], 0, q["at"][1]]), (n, 3)))
+
+
 def clips(B, name):
     """name -> (R, root, dict): the wheel of 1914, op 33."""
     out = {}; out["wheel_roll_r"] = wheel_roll(B, name); print("  roll miss %.3f" % B.miss); B.miss = 0; out["wheel_lift_r"] = wheel_lift(B); print("  lift miss %.3f" % B.miss); B.miss = 0
     out["wheel_hold_r"] = wheel_hold(B); print("  hold miss %.3f" % B.miss); B.miss = 0
     for k in ("roll", "lift", "hold"): out["wheel_%s_l" % k] = mirrored(*out["wheel_%s_r" % k])
+    for w, k in ((0, "side"), (1, "rear")):
+        out["push_car_" + k] = push_car(B, name, w, True); out["push_car_%s_stand" % k] = push_car(B, name, w, False); print("  push %s miss %.3f" % (k, B.miss)); B.miss = 0
     out["wheel_nut"] = wheel_nut(B); print("  nut miss %.3f" % B.miss); B.miss = 0; out["wheel_wrench"] = wheel_wrench(B); print("  wrench miss %.3f" % B.miss, B.wrist); B.miss = 0; return out
 
 
@@ -187,7 +213,7 @@ def add(m):
             if q in d: z[n + "_" + q] = np.asarray(d[q])
         e = entry(dict(R=R, speed=d.get("speed", 0.), hits=d.get("hits", []))); old[n] = e
         if "phases" in d: e["phases"] = d["phases"]
-        if "roll" in n: e["hits"] = heels(m, B, z, n)
+        if "roll" in n or n in ("push_car_side", "push_car_rear"): e["hits"] = heels(m, B, z, n)
         if "lift" in n: T = table()["seconds"]; q = "LR" if n.endswith("_r") else "RL"; e["hits"] = [dict(phase=round(.32 / T, 3), hand=q[0], kind="heel", gain=-2.), dict(phase=round(.60 / T, 3), hand=q[1], kind="heel", gain=-2.)] + e["hits"]
     np.savez(f + ".new.npz", **z); os.replace(f + ".new.npz", f); json.dump(old, open(g, "w"), indent=1)
 
