@@ -122,8 +122,8 @@ def hydrant(q):
 
 
 def street_track(q):
-    """20 ft of the angle-iron track of 1914 (S001 p.139): two steel angles spiked to cross timbers let into the paving; the tyres run on the flat legs."""
-    m = Mesh(); L = 20 * FT; b = .003 if q == 0 else 0; g = .762
+    """20 ft of the angle-iron track of 1914 (S001 p.139): two steel angles spiked to cross timbers let into the paving; the tyres run on the flat legs. No source gives the spacing of the irons; it follows from the car: 56-in gauge (S001 p.20), so the tyre's middle runs 0.711 m out and the upright leg stands just inside it."""
+    m = Mesh(); L = 20 * FT; b = .003 if q == 0 else 0; g = .705
     for i in range(7): m.style(**{**TIMBER, "tint": (.27, .235, .20), "grime": .8}).box((1.95, .18, .06), (0, (i + .5) * L / 7, -.024), b=b, grain="x")
     for s in (-1, 1):
         m.style(**{**IRON, "tint": (.55, .50, .46), "grime": .35}).box((.10, L - .006, .010), (s * (g + .0), L / 2, .011), b=0, grain="y"); m.box((.010, L - .006, .085), (s * (g - .05), L / 2, .048), b=.002 if q == 0 else 0, grain="y")

@@ -54,9 +54,7 @@ def tile_noise(n, cells, rng, octaves=5, gain=.55):
         c = cells * 2 ** o
         if c > n // 2: break
         g = rng.random((c, c)).astype(np.float32)
-        g = np.pad(g, 3, mode="wrap")
-        z = nd.zoom(g, (n / c), order=3)
-        k = int(round(3 * n / c)); z = z[k:k + n, k:k + n]
+        z = nd.zoom(g, n / c, order=3, mode="grid-wrap", grid_mode=True)  # seamless: the padded form before did not meet at the edges
         out += amp * z; tot += amp; amp *= gain
     out /= tot
     return (out - out.min()) / (out.max() - out.min())

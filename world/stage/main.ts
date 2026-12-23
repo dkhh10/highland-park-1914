@@ -11,11 +11,11 @@ import { Change } from "./core/change";
 import { Governor, START_LEVEL } from "./core/governor";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
-import { overlay } from "./core/overlay";
+import { clockAt, overlay } from "./core/overlay";
 import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
 import { Guide, type Hint } from "./core/guide";
-import { OPENING, Tour } from "./core/tour";
+import { OPENING, Tour, untilDrop } from "./core/tour";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -38,6 +38,7 @@ for (const kv of (q.get("set") ?? "").split(",").filter(Boolean)) {
   if (k === "scale") pipe.scale = Number(v);
   else if (k === "settled") pipe.settled = Number(v);
   else if (k === "haze" || k === "ssr_share") pipe.share[k === "haze" ? "haze" : "ssr"] = Number(v);
+  else if (k === "dark" || k === "bright") pipe.local[k].value = Number(v);
   else if (k in pipe.on) (pipe.on as Record<string, boolean>)[k] = v !== "0";
 }
 const visitor = new Visitor($("view"));
@@ -148,7 +149,7 @@ function applyYear(y: Year): void {
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
   if (entered && !tour.running) caption();
-  if (overlay.on) traceText();
+  if (overlay.on) { overlay.on = false; setTrace(true); }
 }
 
 // ------------------------------------------------------------------ being shown round (core/tour.ts)
@@ -157,6 +158,9 @@ const tour = new Tour({
   dissolve: (sec) => { change.dissolve(sec); pipe.cut(); },
   turn: (y) => change.start(y, brief),
   trace: (on) => setTrace(on),
+  ready: (sec) => getReady(sec),
+  skipTo,
+  lift: () => sims["1913"].director.lift(),
   words,
   over: () => {
     visitor.led(null);
@@ -164,6 +168,19 @@ const tour = new Tour({
     document.body.classList.remove("led");
   },
 });
+let readying: Promise<void> | null = null;
+/** 1914 runs on behind the scenes of the guided walk; whoever goes there himself finds it where it has got to. */
+function getReady(seconds: number): void {
+  const go = () => tour.running && year === "1913" && !wantYear;
+  readying = sims["1914"].runOn(seconds, untilDrop, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 4))).catch(() => undefined).then(() => { readying = null; });
+}
+/** The year shown runs on under the held picture; no frame is made until then. */
+let skipping: Promise<unknown> | null = null;
+function skipTo(test: (f: StageFrame) => boolean, limit: number): void {
+  const go = () => tour.running;
+  // begins after the frame in which it was asked for, so that the picture to hold is there
+  skipping = Promise.resolve().then(() => sims[year].runUntil((f) => test((lastFrame = f)), limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0)))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
+}
 function showRound(): void {
   if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;
   if (year !== "1913") applyYear("1913");
@@ -186,9 +203,6 @@ function beside(dt: number): void {
 
 // ------------------------------------------------------------------ paths of light (trace/index.ts)
 
-/** While the first ten minutes are drawn the plant's clock runs at 60x; anything the visitor does to the clock ends that. */
-const RUSH = SPEEDS.indexOf(60);
-let rushFrom = -1;
 const TRACE_TEXT: Record<Year, string> = {
   "1913": "The men go to the cars.",
   "1914": "The cars go to the men.",
@@ -197,41 +211,44 @@ function traceText(): void {
   $("trace-text").innerHTML = "";
   const b = document.createElement("strong"), s = document.createElement("span");
   b.textContent = TRACE_TEXT[year];
-  s.textContent = " Each dash is half a second of the plant's time: long and wide apart is fast, run together is slow. Who works where and when comes from the simulation; the ways between are our estimate.";
+  s.textContent = " Who works where and when comes from the simulation; the ways between are our estimate.";
   const how = document.createElement("small"); // wording from the historian (D252, facts_workforce.md section 3)
   how.textContent = "Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence that Ford used them here.";
-  $("trace-text").append(b, s, how);
+  $("trace-text").append(b, s);
+  if (year === "1914") { // D253: so that the comparison is a fair one
+    const less = document.createElement("small");
+    less.textContent = "Missing here: men who fetch stock for the lines. The simulation of 1914 does not contain that walking, so this picture is somewhat too calm.";
+    $("trace-text").append(less);
+  }
+  $("trace-text").append(how);
 }
 function setTrace(on: boolean): void {
+  if (on && !overlay.on) {
+    const e = camera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1;
+    overlay.begin(sims[year].director.focus(e[12], e[14], -e[8] / l, -e[10] / l));
+  }
   overlay.on = on;
   $("trace").setAttribute("aria-pressed", String(on));
   $("trace-note").classList.toggle("on", on);
   if (on) traceText();
-  else endRush();
 }
-function endRush(): void { if (rushFrom >= 0) { const s = rushFrom; rushFrom = -1; setSpeed(s, true); } }
-/** Called every frame. */
+/** Times the visitor's own speed: while the lines are drawn the plant's clock runs ahead. */
+let ahead = 1;
+/** Called every frame, before it is made. */
 function traceTick(dt: number): void {
-  overlay.ease(dt);
-  if (!overlay.on) return;
-  const full = overlay.drawn >= overlay.window - 0.5;
-  if (!full && rushFrom < 0 && !paused && !rushed[year] && speedI < RUSH) { rushFrom = speedI; rushed[year] = true; setSpeed(RUSH, true); }
-  if (full) endRush();
-  if (frameNo % 10 === 0) {
-    ($("trace-bar").firstElementChild as HTMLElement).style.width = `${(100 * overlay.drawn) / overlay.window}%`;
-    $("trace-time").textContent = `${Math.floor(overlay.drawn / 60)} min ${String(Math.floor(overlay.drawn % 60)).padStart(2, "0")} s of the shift${full ? ", the last ten minutes" : ""}`;
-  }
+  overlay.ease(dt, year, paused);
+  const was = ahead;
+  ahead = !overlay.on || paused || speedI > 0 ? 1 : clockAt(year, overlay.t);
+  if (Math.round(ahead) !== Math.round(was)) $("speed").textContent = `${Math.round(SPEEDS[speedI] * ahead)}x`;
 }
-const rushed: Record<Year, boolean> = { "1913": false, "1914": false };
 
-function setSpeed(i: number, own = false): void {
-  if (!own) rushFrom = -1;
+function setSpeed(i: number): void {
+  overlay.skip();
   speedI = Math.max(0, Math.min(SPEEDS.length - 1, i));
   $("speed").textContent = `${SPEEDS[speedI]}x`;
 }
 function setPaused(p: boolean): void {
   paused = p;
-  if (p) endRush();
   $("pause").textContent = p ? "Play" : "Pause";
 }
 
@@ -259,12 +276,12 @@ const cpu: number[] = [];
 function loop(now: number): void {
   const real = Math.min(0.25, last ? (now - last) / 1000 : 0.016), dt = Math.min(0.1, real); // the plant's clock stays right down to 4 frames a second
   last = now;
-  if (!running) return;
+  if (!running || skipping) return;
   const t0 = performance.now();
   if (wantYear && sims[wantYear].ready) { change.start(wantYear, brief); wantYear = null; }
   beside(dt);
   hints(dt);
-  show(sims[year].tick(real, SPEEDS[speedI] * change.pace, paused), dt);
+  show(sims[year].tick(real, SPEEDS[speedI] * ahead * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   steady(dt);
@@ -423,8 +440,9 @@ function captureApi(): void {
     move(x: number, y: number, z: number, yaw: number, pitch: number) { visitor.set(x, y, z, yaw, pitch); visitor.update(0, camera, []); },
     /** One frame, dt ms of simulated time later. */
     async step(dtMs: number, speed = 1) {
+      await skipping; await readying;
       beside(dtMs / 1000);
-      const s = sims[year], v = (tour.running ? SPEEDS[speedI] : speed) * change.pace, f = await s.stepTo(s.t + dtMs * v, v, dtMs / 1000);
+      const s = sims[year], v = (tour.running ? SPEEDS[speedI] : speed) * ahead * change.pace, f = await s.stepTo(s.t + dtMs * v, v, dtMs / 1000);
       (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update();
       show(f, dtMs / 1000, !tour.running);
     },
@@ -446,10 +464,10 @@ function captureApi(): void {
     async turn(y: Year) { if (!sims[y].ready) await sims[y].load(() => undefined); change.start(y); },
     /** Runs the plant's clock on without pictures, in steps of one second, so that the traces are drawn; 0 s = only show or hide them. */
     async trace(on: boolean, sec = 0) {
-      overlay.on = on;
+      setTrace(on); if (sec) overlay.skip();
       const s = sims[year], T = modules.find((m) => m.id === "trace");
       for (let i = 0; i < sec * 2; i++) { lastFrame = await s.stepTo(s.t + 500, 30, 1 / 60); T?.update(lastFrame); }
-      overlay.ease(9);
+      overlay.ease(0.8, year); overlay.ease(0.8, year);
     },
     pipe, scene, camera, modules, sims, visitor, THREE,
   };
@@ -458,7 +476,7 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, hint: hinted, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
+  year, entered, paused, speed: SPEEDS[speedI] * ahead, t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, hint: hinted, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
   men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time,
 });

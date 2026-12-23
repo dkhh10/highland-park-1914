@@ -86,9 +86,11 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Pusher behind the rear axle | one per car | none of the plates shows how the car is held to the chain | E |
 | Motor hoist | per line two hand chain blocks on trolleys, side by side, each on its own light-painted beam across the lines; doubled load chain; one sling round the front end, one round the transmission end; the motor hangs level, lengthwise | S001 p.144 plate "Lowering Motor to Place on Chassis" | shape S |
 | Runways | five pairs of beams across all lines, 54 apart | plan of April 1914 (S106 p.672) shows five Engine Conveyor tracks over the lines | count T, spacing E |
-| Tanks on a platform over the lines, on end | deck at 83 | R007 (platform and tanks); underside read as 78 to 86 | E |
-| Dash platform | same platform again | S106 plan names it | E |
+| Platforms for tanks, dashes and radiators | decks at 83, over all lines | R007 (platform and tanks); underside read as 78 to 86; the S106 plan names a dash platform | E |
+| Way down for dashes | open-sided slide from the platform to a table in the aisle | S147 p.23 (about 1916): dashes come by a chute to the line; used here for 1914 | **E** for 1914, sizes E |
+| Way down for tanks | same kind of slide | none | E |
 | Radiator slide | steep wooden trough with plank sides, table with a lip at its foot | S001 plate leaf 168, R012 | shape S, sizes E |
+| Where the slides end | one table between lines 1 and 2, used from both sides, one west of line 3 | room for the men; the place of a table is not in a source | E |
 | Wheel chute from the floor above, wheels on edge in rows | 36 x 12 clear | S147 p.23, S106 plan; R012 | E |
 | Belt casing of a chain drive | riveted sheet steel, dark below, light above | R015 to R017 | shape S, sizes E |
 | Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size; one pair per line at the end of operation 44 (E) |
@@ -110,3 +112,26 @@ seat it; the chains then lean by 3.6 degrees at most (test `plant.test.ts`), and
 S147 p.23 (about 1916) says the motor is lowered "while the chassis is moving"; how the men took up the drift is not described.
 The car's rear wheels turn during operation 44 while the rear tyres rest on the grooved wheels, 28 cm into the zone (E).
 On the high rails the car rests on its front beam and rear tube, so its wheels hang free and do not turn (E from R016 to R018).
+
+**Estimate: parts in the hands of the men.** Sources say who sets a part on and how long it takes, not how he holds it. A dash is
+carried by its steering column, level across both fists, the board at the man's left; a tank lies on both forearms; a radiator is held
+by its sides. The hand places are those of the men's clips (1.02 m up, 0.36 m ahead, 0.24 m to each side, scaled with the size of the
+man), so the part follows the hands, not the other way round. When a man fetches a part inside an operation is an estimate; the times
+of the operation are untouched. A dash turns with its wheel towards him in 1.7 s while it comes off the table; the next one slides down
+1.4 s after the first was taken.
+
+**Estimate: heavy parts of 1913.** The crews are those of the simulation; who takes which corner is not in a source (`HAUL` in
+`world/stage/core/ops.ts`): front axle one man, rear axle two, frame three, motor three (two at the side with both hands under it, one at its
+nose with one hand) with the fourth ready at the far rail. They
+walk at 0.45 m/s and hold the part 0.7 s over its place. The part keeps its place to the middle of the group. Step 1 (both axles) lasts
+only 4 to 7 s in the simulation, too short for two axles by hand; about one axle in three is therefore set without hands being seen.
+
+**What the tyres stand on.** Hall floor 0; the street outside door D as drawn by the hall module (`STREET` in `car.ts`, checked by
+`test/ground.test.ts`): 12 to 20 mm lower. Every wheel stands on its own ground, the body lies on the plane through the axles. A loaded
+tyre gives 4 mm (E), which makes a flat of 11 cm. The dark under a tyre is worked out from its radius and width (S131 Fig.2): the share
+of an even sky that the tread hides from below, and tyre and rim (11.5 cm high) from the side. The angle-iron track of the street (S001 p.139) is not part of this height (see the hall module).
+
+**Driver.** He sits on the bare tank (E): no source read here says what the man who drove a chassis off sat on. Contact
+point 0.30 m left of the middle, 0.20 m behind the middle of the wheelbase, 0.92 m up.
+
+**Not shown.** The next motor of 1914 moves under the hoist on its cradle without a man, because the simulation has no operation for it.

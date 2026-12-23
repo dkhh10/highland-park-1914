@@ -48,6 +48,14 @@ set `material.userData.noHallLight = true` before their first render.
 - The panes themselves do **not** cast shadows; sash bars, piers, walls and slab do. The 0.70 is in the intensity.
 - Exterior geometry is unlit by the sun of the scene: its materials compute sky and sun themselves, with shadow and occlusion on the street from
   `street.webp` (`street_shade.py`), so it needs no shadow map.
+- **Lobe.** A surface of roughness r gathers from a cone 2.2 r^2 wide per metre of the way (GGX falls to half at 0.64 r^2 from its
+  normal, twice that in the reflection, to either side). Until round 4 it was 1.1: dull concrete mirrored the windows with edges, and
+  that lay on the shaded floor like smoke. The bright ring of sky around the sun is spread by the same cone (`skySoft` in `sky.ts`).
+- **What stands between.** For the floor only, the share of the windows is taken down by what is in the way (`free` in `ambient.ts`):
+  three rays of the cone, one place on each, others in every frame, tested against the core's near sun shadow map, where men, trucks and cars stand too. A place
+  counts as filled up to 0.5 m behind what the sun meets there (estimate). It works within 9 m of the windows and 18 m of the visitor;
+  piers and sills come from the analytic window wall. Not on WebGL2, where the map has no raw depths.
+- **Roughness of the slab** (estimates): dusty 0.6 to 0.75, truck lanes 0.12 less, oil 0.44 to 0.60, fresh drips 0.42, standing water 0.035.
 - The reflected room light on the floor is grey, not coloured: the core's floor reflections take the hall's share away again as
   one grey number, and a coloured share would leave its hue behind (`hallGreyShine` in `ambient.ts`).
 - From above, with the roof open, the street, yard and sky are drawn at 0.28 of their light (`setHeight` in `exterior.ts`): the eye is adapted to the
@@ -55,11 +63,16 @@ set `material.userData.noHallLight = true` before their first render.
 
 ## 4. Probe grid, for code that wants to sample it directly
 
-`probes_<year>.bin`: little-endian half floats, three blocks (red, green, blue), each `nx*ny*nz*4` values in the
+`probes_<year>.bin`: little-endian half floats, four blocks (red, green, blue, axes), each `nx*ny*nz*4` values in the
 order x fastest, then y, then z of the **world** frame. The four values of a probe and channel are
 `(c, gx, gy, gz)`: irradiance on a surface with unit normal n is
 
-    E(n) = max(0, c + gx*n.x + gy*n.y + gz*n.z)          same unit as DirectionalLight.intensity
+    E(n) = max(0, c * (1 + qx*n.x^2 + qy*n.y^2 + qz*n.z^2) + gx*n.x + gy*n.y + gz*n.z)     same unit as DirectionalLight.intensity
+
+The fourth block holds `(qx, qy, qz, 0)`, one set for all three colours: by how much the mean of the two opposite directions of an
+axis lies over or under the mean of all six. Without it (before 23 December, round 4) `E` came out below zero for faces turned away from the
+windows, and the men there were black, although the bake had measured light on them. Now such a face at 1.5 m gets 0.077 (1913) and
+0.078 (1914) of the light on the opposite face, as baked. The sun that comes back from the floor is in the bake. Reflections use the first three blocks only.
 
 so diffuse outgoing radiance is `albedo * E / PI`, as three.js does for lights and light maps. `light.json`
 `probes` holds `n: [nx, ny, nz]`, `min` and `max` (world position of the first and the last probe centre).

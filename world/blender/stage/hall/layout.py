@@ -127,11 +127,13 @@ def outside(S, year):
 
 
 D_STREET = 832.7
+# chassis set aside along the far kerb, facing south as they came (S001 p.156: faulty ones go "across the street"); number and places: estimate
+PARKED = (676, 655, 593.5, 574, 556, 539.5, 520, 503, 484, 466.5, 447, 430)
 YROAD = 1034.  # yard road across the tracks (ft); the ruts of street_shade.py follow it
 
 
 def main():
-    out = dict(schema="hall_layout/1", clear=CLEAR * FT, x=[XW * FT, XE * FT], y=[FY[0] * FT, FY[-1] * FT], bay=20 * FT, sets={}, lm={}, blockers={}, decals=json.load(open(f"{ROOT}/assets/stage/hall/tex/decals.json")), sun=D["sun"])
+    out = dict(schema="hall_layout/1", clear=CLEAR * FT, x=[XW * FT, XE * FT], y=[FY[0] * FT, FY[-1] * FT], bay=20 * FT, sets={}, lm={}, blockers={}, parked=[[round((876.2 + .8 * h01(i, 3)) * FT, 3), round(y * FT, 3), -.148, round(.05 * h01(i, 4) - .025, 3), -.0226] for i, y in enumerate(PARKED)], decals=json.load(open(f"{ROOT}/assets/stage/hall/tex/decals.json")), sun=D["sun"])
     try: import layout_dressing as ld
     except ImportError: ld = None
     for year in ("1913", "1914"):

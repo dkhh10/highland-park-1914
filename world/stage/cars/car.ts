@@ -1,6 +1,7 @@
 // What a car consists of at every milestone of the simulation, and how a part arrives while its operation runs.
 import * as THREE from "three/webgpu";
 import type { CarPose, StageFrame, Year } from "../contract";
+import { B, FT, HALL } from "../core/plan";
 
 export const IN = 0.0254;
 export const HUB_Y = 0.381, AXLE_Z = 1.27, WHEEL_X = 28 * IN;
@@ -73,12 +74,51 @@ export function carMatrix(c: CarPose, out: THREE.Matrix4): THREE.Matrix4 {
   return out;
 }
 
+// ------------------------------------------------------------------ what the tyres stand on
+/** Height of the street outside door D, [X ft, m]: the ground of world/stage/hall/exterior.ts (test: test/ground.test.ts). */
+export const STREET: readonly [number, number][] = [[817.9, -0.012], [819.3, -0.012], [829.3, -0.02], [838, -0.02], [862, -0.05]];
+/** Behind the chain the cars run on roller frames down to the floor: height under the tyres, s metres from the south end. */
+export function runOut(line: number, s: number): number { const f = Math.max(0, Math.min(1, (s - B.chainEndM - 1) / (B.starterM - 2 - B.chainEndM))); return (B.railTop[line] + 0.03 - HUB_Y) * (1 - f); }
+export function ground(x: number, z: number, year: Year = "1913"): number {
+  const X = x / FT, s = B.southZ - z;
+  if (year === "1914" && s > B.chainEndM && s < B.starterM) { const l = B.lineX.findIndex((q) => Math.abs(q - x) < 0.95); if (l >= 0) return runOut(l, s); }
+  if (x < HALL.maxX || X < STREET[0][0]) return 0;
+  if (X < STREET[0][0] + 0.3) return ((X - STREET[0][0]) / 0.3) * STREET[0][1]; // the tyre rolls over the edge of the sill
+  for (let i = 1; i < STREET.length; i++) if (X <= STREET[i][0]) { const [a, p] = STREET[i - 1], [b, q] = STREET[i]; return p + ((q - p) * (X - a)) / (b - a); }
+  return STREET[STREET.length - 1][1];
+}
+/** A loaded tyre gives a little; the flat it stands on is then about 11 cm long (estimate). */
+export const GIVE = 0.004;
+/** Place of a car on its four wheels: every tyre on its own ground, the body on the plane through the axles. `lift`: what each wheel needs on top of the body's place (m); null while the axles rest on the rails. */
+export interface Stand { m: THREE.Matrix4; lift: [number, number, number, number]; on: boolean }
+export const stand = (): Stand => ({ m: new THREE.Matrix4(), lift: [0, 0, 0, 0], on: false });
+const E3 = new THREE.Euler(), hub = [0, 0, 0, 0], W3 = new THREE.Vector3();
+export function standOn(c: CarPose, year: Year, wheels: boolean, out: Stand): Stand {
+  const line = year === "1914" && Math.abs(Math.sin(c.heading)) < 0.02 && Math.cos(c.heading) < 0 ? B.lineX.findIndex((x) => Math.abs(x - c.x) < 0.03) : -1, s = B.southZ - c.z;
+  out.lift.fill(0); out.on = false;
+  if (!wheels || (year === "1914" && c.y > 0.02 && !(line >= 0 && s > B.chainEndM - AXLE_Z)) || (year === "1913" && c.y > 0.02)) { if (year === "1914") carMatrix(c, out.m); else out.m.makeRotationY(c.heading).setPosition(c.x, c.y, c.z); return out; }
+  const sn = Math.sin(c.heading), cs = Math.cos(c.heading);
+  for (let i = 0; i < 4; i++) {
+    const l = i % 2 ? -WHEEL_X : WHEEL_X, a = i < 2 ? AXLE_Z : -AXLE_Z, sw = s + a;
+    if (line >= 0 && sw < B.chainEndM + 0.5) { // from the rail, on which the axle lies, over to the rollers, on which the wheel stands
+      const k = ease((sw - B.chainEndM) / 0.5); hub[i] = (B.railTop[line] + (i < 2 ? 0.061 : 0.034)) * (1 - k) + (runOut(line, sw) + HUB_Y - GIVE) * k;
+    } else hub[i] = ground(c.x + a * sn + l * cs, c.z + a * cs - l * sn, year) + HUB_Y - GIVE;
+  }
+  const front = (hub[0] + hub[1]) / 2, rear = (hub[2] + hub[3]) / 2, left = (hub[0] + hub[2]) / 2, right = (hub[1] + hub[3]) / 2, mid = (front + rear) / 2;
+  // what the choreography adds while he drives is the give of the springs: the body moves, the wheels stay down
+  const ride = line >= 0 && s < B.starterM ? 0 : c.y - ground(c.x, c.z, year), body = Math.abs(ride) < 0.0075 ? ride : 0;
+  out.m.makeRotationFromEuler(E3.set(-Math.atan2(front - rear, 2 * AXLE_Z), c.heading, Math.atan2(left - right, 2 * WHEEL_X), "YXZ")).setPosition(c.x, mid - HUB_Y + body, c.z);
+  for (let i = 0; i < 4; i++) out.lift[i] = hub[i] - W3.set(i % 2 ? -WHEEL_X : WHEEL_X, HUB_Y, i < 2 ? AXLE_Z : -AXLE_Z).applyMatrix4(out.m).y;
+  out.on = !(line >= 0 && s - AXLE_Z < B.chainEndM + 0.5);
+  return out;
+}
+
 const T = new THREE.Matrix4(), R = new THREE.Matrix4();
 /** Wheel i (front left, front right, rear left, rear right) turned by `roll` rad, pushed out by d. */
-export function wheelMatrix(i: number, roll: number, d: number, out: THREE.Matrix4): THREE.Matrix4 {
+export function wheelMatrix(i: number, roll: number, d: number, out: THREE.Matrix4, lift = 0): THREE.Matrix4 {
   const left = i % 2 === 0, x = (WHEEL_X + d) * (left ? 1 : -1);
   out.makeRotationY(left ? 0 : Math.PI);
-  T.makeTranslation(x, HUB_Y, i < 2 ? AXLE_Z : -AXLE_Z);
+  T.makeTranslation(x, HUB_Y + lift, i < 2 ? AXLE_Z : -AXLE_Z);
   R.makeRotationX(left ? roll : -roll);
   return out.premultiply(T).multiply(R);
 }

@@ -1,28 +1,58 @@
-// Where the trace module and the pipeline meet: light that is drawn after the temporal upscaling, at
-// full output size, in a hall that goes dim for it. Values in this scene are after exposure (1 = white).
+// Where the trace module and the pipeline meet: lines that are drawn after the temporal upscaling, at full output size,
+// over a hall that goes a little dim for them; and the order in which they appear.
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
+import type { Year } from "../contract";
 const { uniform } = TSL as any;
+
+/** Who the drawing begins with: one man in 1913, one car in 1914 (core/director.ts picks them from the live state). */
+export interface Focus { one: string | number; gang: string[] }
+/**
+ * Seconds after the beginning at which the gang and then the whole hall join in, when the drawing has said its part, and how
+ * fast the plant's clock runs meanwhile (seconds, times). Both years cover the same length of plant time (test): a line
+ * must not be longer only because it was given longer.
+ */
+export const STORY: Record<Year, { gang: number; hall: number; end: number; clock: [number, number][] }> = {
+  "1913": { gang: 4.2, hall: 6.4, end: 9, clock: [[0, 2], [1, 3.5], [4.2, 5.5], [6.4, 22], [7.5, 60], [9, 60]] },
+  "1914": { gang: 0.7, hall: 3.2, end: 7, clock: [[0, 8], [1, 24], [3.2, 30], [7, 30]] },
+};
+export function clockAt(y: Year, t: number): number {
+  const K = STORY[y].clock;
+  if (t >= K[K.length - 1][0]) return 1;
+  const i = Math.max(0, K.findIndex((k, j) => t < K[j + 1][0])), [a, v] = K[i], [b, w] = K[i + 1];
+  return v + ((w - v) * Math.max(0, t - a)) / (b - a);
+}
 
 export const overlay = {
   scene: new THREE.Scene(),
   /** Wanted by the visitor. */
   on: false,
-  /** 0..1, follows `on` within about a second: the hall dims and the light comes up. */
+  /** 0..1, follows `on` within about a second. */
   shown: 0,
-  /** Seconds of simulated time that the trace of this year covers, up to its window. */
-  drawn: 0,
+  /** Seconds of simulated time after which a line has gone again. */
   window: 600,
+  /** Counts the beginnings: the drawing starts anew with each. */
+  runs: 0,
+  focus: null as Focus | null,
+  /** Seconds since the beginning; past the end of STORY the clock is the visitor's again. */
+  t: 0,
+  /** Seconds of simulated time drawn since the beginning. */
+  drawn: 0,
   uShown: uniform(0),
-  /** How far the hall is dimmed: less from above, where one looks for what the lines belong to. */
-  uDusk: uniform(1),
-  /** Depth of the scene, render size, for hiding light behind things; null when there is no pipeline (WebGL2). */
+  /** What is shown of the one, of his gang, of all others. */
+  uPart: [uniform(1), uniform(0), uniform(0)] as { value: number }[],
+  /** Depth of the scene, render size, for hiding lines behind things; null when there is no pipeline (WebGL2). */
   depth: null as any,
   uDepthSize: uniform(new THREE.Vector2(1, 1)),
   uOut: uniform(new THREE.Vector2(1, 1)),
-  ease(dt: number): void {
-    const k = dt / (this.on ? 1.4 : 0.7);
+  begin(focus: Focus | null): void { this.on = true; this.runs++; this.focus = focus; this.t = this.drawn = 0; this.uPart[1].value = this.uPart[2].value = focus ? 0 : 1; },
+  /** The visitor has touched the clock: show everything, and leave the clock to him. */
+  skip(): void { this.t = 1e6; },
+  ease(dt: number, y: Year, paused = false): void {
+    const k = dt / (this.on ? 0.8 : 0.7);
     this.shown = Math.max(0, Math.min(1, this.shown + (this.on ? k : -k)));
     this.uShown.value = this.shown * this.shown * (3 - 2 * this.shown);
+    if (this.on && !paused) this.t += dt;
+    [STORY[y].gang, STORY[y].hall].forEach((from, i) => { if (this.t >= from) this.uPart[i + 1].value = Math.min(1, this.uPart[i + 1].value + dt / 0.8); });
   },
 };

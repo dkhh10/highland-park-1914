@@ -13,6 +13,8 @@ export interface HallLayout {
   y: [number, number];
   bay: number;
   sets: Record<"1913" | "1914", Record<string, number[][]>>;
+  /** Chassis along the far kerb: plant X, Y (m), height, turn, lean (rad). */
+  parked?: number[][];
   /** Painted marks, signs, chalk: rectangles of tex/decals.webp by name (px). */
   decals: { px: number; rects: Record<string, [number, number, number, number]> };
   blockers: Record<"1913" | "1914", [number, number, number, number][]>;
