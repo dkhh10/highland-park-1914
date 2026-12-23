@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import type { Year } from "../../contract";
+import { run } from "../../core/test/helpers";
+import { APART_MAX, bound, climb, stance, stand, stepping, TURN, type Stance } from "../stance";
+import { CLIPS } from "../clipdata";
+import { numberOf, playOf, sizeOf } from "../timing";
+
+const pose = (o: object = {}) => ({ x: 10, z: 5, heading: 0.3, action: "wait" as const, target: null, carrying: null, ...o }) as Parameters<typeof stand>[1];
+const DT = 1 / 60;
+describe("stance", () => {
+  it("keeps the feet still for a man who waits, and puts neighbours apart in place and facing", () => {
+    const a = stance(), b = stance(); stand(a, pose(), "stand_rest", 7, DT, 1); stand(b, pose(), "stand_rest", 8, DT, 1);
+    const [x, z, h] = [a.x, a.z, a.h]; for (let i = 0; i < 300; i++) stand(a, pose(), "stand_rest", 7, DT, 1);
+    expect([a.x, a.z, a.h]).toEqual([x, z, h]); expect(Math.hypot(a.x - b.x, a.z - b.z) + Math.abs(a.h - b.h)).toBeGreaterThan(0.1);
+  });
+  it("follows a drifting car with the hands and moves the feet in steps only", () => {
+    const s = stance(), n = 5; let planted = 0, frames = 0, steps = 0, worst = 0, was = -1;
+    for (let i = 0; i < 60 * 40; i++) {
+      const x = 10 + 0.05 * i * DT, p = pose({ x, action: "work", target: [x + 0.72, 0.95, 5], heading: Math.PI / 2 }), [fx, fz] = [s.x, s.z]; stand(s, p, "line_wrench", n, DT, 1);
+      if (i < 60) continue; frames++; if (s.x === fx && s.z === fz) planted++; if (s.step >= 0 && was < 0) steps++; was = s.step;
+      const [a, y, b] = CLIPS.line_wrench.hand!, c = Math.cos(s.h), q = Math.sin(s.h); worst = Math.max(worst, Math.hypot(s.x + c * a + q * b + s.lx * y - p.target![0], s.z + c * b - q * a + s.lz * y - p.target![2]));
+    }
+    expect(planted / frames).toBeGreaterThan(0.6); expect(steps).toBeGreaterThan(5); expect(steps).toBeLessThan(30); expect(worst).toBeLessThan(0.06);
+  });
+  it("makes a turn on the spot with the feet, not faster than a man turns", () => {
+    const s = stance(); stand(s, pose(), "stand_rest", 4, DT, 1); let most = 0, stepped = 0, h = s.h; for (let i = 0; i < 240; i++) { stand(s, pose({ heading: 0.3 + Math.PI * 0.9 }), "stand_rest", 4, DT, 1); most = Math.max(most, Math.abs(s.h - h) / DT); h = s.h; if (stepping(s)) stepped++; }
+    expect(most).toBeLessThan(TURN * 1.2); expect(stepped).toBeGreaterThan(30); expect(s.step).toBe(-1); expect(Math.abs(s.h - 0.3 - Math.PI * 0.9)).toBeLessThan(0.5);
+  });
+  it("keeps every man of both years near his place, exactly there when he carries or pushes, and never jumps", () => {
+    for (const year of ["1913", "1914"] as Year[]) {
+      const men = new Map<string, Stance>(), bad: string[] = []; let far = 0;
+      run(year, 90, (f, i) => { for (const p of f.men) {
+        let s = men.get(p.id); const fresh = !s; if (!s) men.set(p.id, (s = stance())); const n = numberOf(p.id), { clip } = playOf(p, year, f.t), [x, z, px, pz, h] = [s.x, s.z, s.px, s.pz, s.h];
+        stand(s, p, clip, n, DT, sizeOf(n)); const off = Math.hypot(s.x - p.x, s.z - p.z), own = Math.hypot(p.x - px, p.z - pz), moved = Math.hypot(s.x - x, s.z - z);
+        if (bound(p) && off > 1e-9) bad.push(`${p.id} carries ${off}`); if (off > 0.75) far++;
+        if (!fresh && i > 0 && !bound(p) && own < 0.2 && moved > own + 0.08) bad.push(`${year} ${p.id} ${p.action} ${clip} jumps ${moved.toFixed(3)} at ${i}`); void h;
+      } });
+      expect(bad.slice(0, 6)).toEqual([]); expect(far).toBeLessThan(200);
+    }
+    expect(APART_MAX).toBeLessThan(0.3);
+  });
+  it("sits the driver in the car he drives, at the wheel and without steps", () => {
+    let seated = 0; const bad: string[] = [], s = new Map<string, Stance>();
+    run("1914", 900, (f) => { for (const p of f.men) {
+      if (p.op !== "stage.drive" || p.action !== "rest" || p.y < 0.5) continue; seated++; let q = s.get(p.id); if (!q) s.set(p.id, (q = stance())); const { clip } = playOf(p, "1914", f.t); stand(q, p, clip, numberOf(p.id), DT, 1);
+      if (clip !== "sit" || q.x !== p.x || q.z !== p.z || q.h !== p.heading || stepping(q)) bad.push(`${p.id} ${clip}`);
+    } });
+    expect(seated).toBeGreaterThan(60); expect(bad.slice(0, 4)).toEqual([]);
+  });
+  it("carries a man from the floor to the seat and back without a jump, the short way round", () => {
+    const from = { x: 1, y: 0, z: 2, heading: 3 }, to = { x: 2, y: 0.98, z: 2, heading: -3 }, out = { ...to };
+    climb(from, to, 1, out); expect(out.y).toBeCloseTo(0); expect(out.x).toBeCloseTo(1); expect(Math.cos(out.heading - 3)).toBeCloseTo(1);
+    climb(from, to, 0, out); expect(out).toEqual(to);
+    const at = { ...to }; climb(from, at, 0.5, at); expect(at.y).toBeCloseTo(0.49); expect(Math.abs(Math.cos(at.heading))).toBeGreaterThan(0.99); // written over its own target, as the module does
+  });
+  it("keeps a man who works low down there when he shifts his feet", () => {
+    const s = stance(); s.step = 0.5; expect(stepping(s, "line_low")!.w).toBeLessThan(0.2); expect(stepping(s, "line_wrench")!.w).toBeLessThan(0.4); expect(stepping(s, "stand_look")!.w).toBeGreaterThan(0.6);
+  });
+});

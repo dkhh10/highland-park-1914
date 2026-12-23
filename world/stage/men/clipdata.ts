@@ -1,5 +1,5 @@
-// Written by world/blender/stage/men/crowdclips.py: length of every clip (s) and ground speed it was made at (m/s).
-export const CLIPS = {
+// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead).
+export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number] }> = {
   stand_rest: { seconds: 4.033, speed: 0 },
   stand_look: { seconds: 3, speed: 0 },
   stand_hips: { seconds: 3, speed: 0 },
@@ -11,18 +11,19 @@ export const CLIPS = {
   carry: { seconds: 1.133, speed: 1.2914 },
   push: { seconds: 1.367, speed: 1.0585 },
   push_stand: { seconds: 4.033, speed: 0 },
-  frame_low: { seconds: 3.667, speed: 0 },
-  bend_low: { seconds: 3.367, speed: 0 },
-  kneel: { seconds: 3.333, speed: 0 },
-  line_wrench: { seconds: 3.7, speed: 0 },
-  line_low: { seconds: 3.667, speed: 0 },
-  line_fit: { seconds: 3.7, speed: 0 },
-  line_hammer: { seconds: 2.433, speed: 0 },
+  frame_low: { seconds: 3.667, speed: 0, hand: [-0.07, 0.6, 0.418] },
+  bend_low: { seconds: 3.367, speed: 0, hand: [-0.06, 0.43, 0.44] },
+  kneel: { seconds: 3.333, speed: 0, hand: [-0.07, 0.5, 0.47] },
+  line_wrench: { seconds: 3.7, speed: 0, hand: [-0.07, 0.925, 0.648] },
+  line_low: { seconds: 3.667, speed: 0, hand: [-0.06, 0.73, 0.7] },
+  line_fit: { seconds: 3.7, speed: 0, hand: [0, 1.12, 0.58] },
   sit: { seconds: 4.033, speed: 0 },
-  line_tap: { seconds: 3.333, speed: 0 },
-  frame_tap: { seconds: 3.433, speed: 0 },
-  frame_fit: { seconds: 3.667, speed: 0 },
-  line_brace: { seconds: 3.933, speed: 0 },
-  low_fit: { seconds: 3.667, speed: 0 },
-} as const;
-export type ClipName = keyof typeof CLIPS;
+  line_hammer: { seconds: 2.433, speed: 0, hand: [-0.02, 0.97, 0.6] },
+  line_tap: { seconds: 3.333, speed: 0, hand: [-0.02, 0.955, 0.62] },
+  frame_tap: { seconds: 3.433, speed: 0, hand: [-0.03, 0.645, 0.45] },
+  frame_fit: { seconds: 3.667, speed: 0, hand: [0, 0.645, 0.45] },
+  rail_fit: { seconds: 3.7, speed: 0, hand: [0, 0.965, 0.62] },
+  low_fit: { seconds: 3.667, speed: 0, hand: [0, 0.74, 0.66] },
+  line_brace: { seconds: 3.933, speed: 0, hand: [-0.03, 0.93, 0.6] },
+};
+export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace";
