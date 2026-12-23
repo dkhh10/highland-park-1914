@@ -69,3 +69,10 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
 export function stepping(s: Stance): { w: number; phase: number } | null {
   if (s.step < 0) return null; const u = Math.min(1, s.step), e = Math.sin(Math.PI * u); return { w: 0.62 * Math.min(1, e * 1.5), phase: (s.foot * 0.5 + 0.02 + u * 0.5 * s.halves) % 1 };
 }
+
+/** Where a man's root is while he climbs into the seat or out of it: `left` is the share of the place he comes from. */
+export interface Spot { x: number; y: number; z: number; heading: number }
+export function climb(from: Spot, to: Spot, left: number, out: Spot): void {
+  const turn = Math.atan2(Math.sin(from.heading - to.heading), Math.cos(from.heading - to.heading));
+  out.x = to.x + (from.x - to.x) * left; out.y = to.y + (from.y - to.y) * left; out.z = to.z + (from.z - to.z) * left; out.heading = to.heading + turn * left;
+}

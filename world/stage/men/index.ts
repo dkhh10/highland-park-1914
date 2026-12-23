@@ -10,18 +10,18 @@ import { Crowd, KEEP, lodAt, type Placed, type Play } from "./crowd";
 import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { loadCrowdTextures } from "./textures";
-import { stance, stand, stepping, type Stance } from "./stance";
+import { climb, stance, stand, stepping, type Spot, type Stance } from "./stance";
 import { numberOf, playOf, STILL, walk, type ClipName, type Gait } from "./timing";
 
-interface Man { n: number; cast: Cast; at: Placed; clip: string; phase: number; from: Play | null; mix: number; gait: Gait; st: Stance; slot: number; frame: number; wait: number; plays: Play[] }
+interface Man { n: number; cast: Cast; at: Placed; clip: string; phase: number; from: Play | null; mix: number; spot: Spot | null; gait: Gait; st: Stance; slot: number; frame: number; wait: number; plays: Play[] }
 /** Men's height the frustum test and the shadow test use. */
 const TALL = 1.95, WIDE = 1.1;
 /** Inner face of the window wall, and the height below which light can come through it. */
 const WALL = HALL.maxX, WINDOW_TOP = JOHN_R.clearHeight * FT;
 /** What lies in the hands of a man in this clip; parts that are carried belong to the cars module. */
 export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "rag" | "hammer" | "brace">> = { line_wrench: "wrench", frame_low: "wrench", line_low: "wrench", bend_low: "wrench", kneel: "wrench", line_hammer: "hammer", line_tap: "hammer", frame_tap: "hammer", line_brace: "brace", stand_wipe: "rag" };
-/** A change of clip takes this long (s of wall time). */
-const FADE = 0.35;
+/** A change of clip takes this long (s of wall time): in work, between two ways of waiting, into the seat of a car or out of it. */
+const FADE = 0.35, CALM = 0.85, CLIMB = 0.9;
 /** Beyond this distance shadows of men are not drawn; nearer than NEAR they come from the finer mesh. */
 const SHADOW = 26, NEAR = 7;
 
@@ -53,7 +53,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       for (const p of f.men) {
         let m = men.get(p.id);
-        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0 }, clip: "", phase: 0, from: null, mix: 0, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), slot: -1, frame: -9, wait: 0, plays: [] })); }
+        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0 }, clip: "", phase: 0, from: null, mix: 0, spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), slot: -1, frame: -9, wait: 0, plays: [] })); }
         // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
         const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
         ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15; const seen = fr.intersectsSphere(ball), cast = d < SHADOW && lit(p), fresh = (now + m.n) % every === 0 || now - m.frame >= every;
@@ -62,12 +62,12 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
         if (fresh) {
           const since = m.wait; m.wait = 0; const now_ = playOf(p, f.year, f.t, f.speed), name = now_.clip, clip = have(part.body, name);
           walk(m.gait, p, name, since, f.speed); stand(m.st, p, name, m.n, since, m.cast.scale);
-          if (m.clip !== clip) { if (m.clip && now - m.frame <= KEEP) { m.from = { clip: m.clip, phase: m.phase, w: 0 }; m.mix = 1; } m.clip = clip; }
+          if (m.clip !== clip) { if (m.clip && now - m.frame <= KEEP) { m.from = { clip: m.clip, phase: m.phase, w: 0 }; m.mix = 1; m.spot = name === "sit" || m.clip === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null; } m.clip = clip; }
           // feet are locked to the way really gone, hands to the clock
           m.phase = CLIPS[name].speed > 0 ? m.gait.phase : now_.phase;
-          if (m.from) { m.mix -= since / FADE; if (m.mix <= 0) m.from = null; }
+          if (m.from) { m.mix -= since / (m.spot ? CLIMB : clip.startsWith("stand") && m.from.clip.startsWith("stand") ? CALM : FADE); if (m.mix <= 0) m.from = m.spot = null; }
           if ((!seen && !cast) || crowd.full) continue;
-          const a = m.at, s = m.st, step = stepping(s), left = m.from ? m.mix * m.mix * (3 - 2 * m.mix) : 0, own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y; a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz;
+          const a = m.at, s = m.st, step = stepping(s), left = m.from ? m.mix * m.mix * (3 - 2 * m.mix) : 0, own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y; a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz; if (m.spot) climb(m.spot, a, left, a);
           m.plays.length = 0; m.plays.push({ clip, phase: m.phase, w: own * (1 - left) }); if (m.from && left > 0.01) { m.from.w = own * left; m.plays.push(m.from); } else m.plays[0].w = own; if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
           slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; m.frame = now;
         }

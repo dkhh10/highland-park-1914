@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
-import { APART_MAX, bound, stance, stand, stepping, TURN, type Stance } from "../stance";
+import { APART_MAX, bound, climb, stance, stand, stepping, TURN, type Stance } from "../stance";
 import { CLIPS } from "../clipdata";
 import { numberOf, playOf, sizeOf } from "../timing";
 
@@ -46,5 +46,11 @@ describe("stance", () => {
       if (clip !== "sit" || q.x !== p.x || q.z !== p.z || q.h !== p.heading || stepping(q)) bad.push(`${p.id} ${clip}`);
     } });
     expect(seated).toBeGreaterThan(60); expect(bad.slice(0, 4)).toEqual([]);
+  });
+  it("carries a man from the floor to the seat and back without a jump, the short way round", () => {
+    const from = { x: 1, y: 0, z: 2, heading: 3 }, to = { x: 2, y: 0.98, z: 2, heading: -3 }, out = { ...to };
+    climb(from, to, 1, out); expect(out.y).toBeCloseTo(0); expect(out.x).toBeCloseTo(1); expect(Math.cos(out.heading - 3)).toBeCloseTo(1);
+    climb(from, to, 0, out); expect(out).toEqual(to);
+    const at = { ...to }; climb(from, at, 0.5, at); expect(at.y).toBeCloseTo(0.49); expect(Math.abs(Math.cos(at.heading))).toBeGreaterThan(0.99); // written over its own target, as the module does
   });
 });
