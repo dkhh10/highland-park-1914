@@ -149,12 +149,24 @@ export function clipOf(p: TimedPose, year: Year, t: number, speed = 1): ClipName
 export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number { return play(p, year, clock(t, speed)).phase; }
 
 /** Height of man n against the figure he is made from. */
-export const sizeOf = (n: number): number => 0.952 + 0.085 * spread(n, 1);
-/** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. */
+export const sizeOf = (n: number): number => 0.926 + 0.062 * (spread(n, 1) + spread(n, 3));
+/** Breadth and depth of a man against his height, 0.93 slight to 1.09 heavy (estimate). */
+export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spread(n, 4));
+/** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. Nobody sidesteps faster than 0.9 m/s. */
+export interface Side { across: number; on: boolean; /** +1 ahead, -1 backwards: one end of a long load goes backwards */ along?: number }
+export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: number, dt: number): ClipName {
+  const way = Math.hypot(dx, dz); if (clip !== "carry") { s.across = s.along = 0; s.on = false; return clip; }
+  if (way > 1e-4) s.across += ((dx * Math.cos(heading) - dz * Math.sin(heading)) / way - s.across) * Math.min(1, dt / 0.15);
+  if (way > 1e-4) s.along = (s.along ?? 0) + ((dx * Math.sin(heading) + dz * Math.cos(heading)) / way - (s.along ?? 0)) * Math.min(1, dt / 0.15);
+  const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;
+}
+/** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number }
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
-export function walk(g: Gait, p: TimedPose & { x: number; z: number }, clip: ClipName, dt: number, speed: number): Gait {
+export function walk(g: Gait, p: TimedPose & { x: number; z: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
   const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { g.clip = clip; g.phase = frac(0.61 * n); }
-  if (made > 0) g.phase = frac(g.phase + Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n)));
+  if (made > 0) g.phase = frac(g.phase + back * Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n) * widthOf(n)));
   g.x = p.x; g.z = p.z; return g;
 }
+/** Which way his steps run: -1 when he goes to his right in carry_side, or backwards with a load. */
+export const steps = (s: Side): number => (s.on ? (s.across < 0 ? -1 : 1) : (s.along ?? 0) < -0.4 ? -1 : 1);

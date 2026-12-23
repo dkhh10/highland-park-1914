@@ -16,6 +16,12 @@ describe("who a man is", () => {
     const o = new Array(10).fill(0), h = new Array(12).fill(0), pairs = new Set<string>(); for (let n = 0; n < 600; n++) { const c = castOf(n, W); o[c.outfit]++; h[c.head]++; pairs.add(`${c.outfit}/${c.head}`); }
     expect(o[9]).toBeLessThan(20); expect(Math.min(...o.slice(0, 9))).toBeGreaterThan(45); expect(Math.min(...h)).toBeGreaterThan(30); expect(pairs.size).toBeGreaterThan(50);
   });
+  it("deals the cuts by their shares", () => {
+    const share = [1.5, 1, .7, 1.7, 2, 1, 1.8, 1, 1.5, 0], w: Wardrobe = { ...W, outfits: W.outfits.map((o, i) => ({ ...o, body: "ADCCDBABDB"[i], share: share[i] })) }, o = new Array(10).fill(0), all = share.reduce((a, b) => a + b);
+    for (let n = 0; n < 600; n++) o[castOf(n, w).outfit]++;
+    for (let i = 0; i < 9; i++) expect(Math.abs(o[i] / 588 - share[i] / all)).toBeLessThan(0.02);
+    for (let n = 0; n < 1100; n++) for (const d of [1, 2, 3]) if (castOf(n, w).outfit === castOf(n + d, w).outfit) throw new Error(`outfit of ${n} and ${n + d}`);
+  });
   it("is the same man every time", () => { expect(castOf(217, W)).toEqual(castOf(217, W)); });
 });
 

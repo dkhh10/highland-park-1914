@@ -60,7 +60,7 @@ class Body:
     swing = 0.   # price of an elbow swung away from its pole
     def __init__(s, V, J, W): s.V, s.J, s.W = V, J, W; s.tip = tips(V); s.grip = {(k, n): close_on(J, s.tip, k, r) for k in "LR" for n, r in BAR.items()}; s.h = V[:13380, 1].max()
     def cm(s, f):
-        p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
+        p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2", "cmu3")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
     def cut(s, f, lo, hi, n, blend=12, turn=0.):
         """Best loop in frames lo..hi of a trial, facing +Z on average, centred."""
         R, r = s.cm(f); hi = min(hi, len(R)); fw = (R[lo:hi, BI["pelvis"]] @ np.array([0, 0, 1.])).mean(0); R, r = yaw_fix(R, r, fw)
@@ -251,9 +251,13 @@ def build(name, B):
     f = os.path.join(CACHE, "crowd_%s.npz" % name); np.savez(f + ".b.npz", J=J, names=np.array(list(out)), **{n + "_" + q: np.asarray(x) for n, d in out.items() for q, x in d.items() if q not in ("hits", "tool")}); os.replace(f + ".b.npz", f); return out
 
 
+SIDE = .45   # m/s, pace of a group with a heavy part (choreoA.ts)
 WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
 def drive(B, pitch=-7, at=1., over=2., price=.8):
-    """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim."""
+    """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim.
+
+    The origin is the point where he touches the tank: 0.30 behind the middle of the wheelbase, 0.20 to the left, 0.92 up in the car's frame.
+    One number for three modules: core sends it (choreoB.ts, SEAT and SEAT_UP), the cars' tank is under it, WHEEL and PEDALS count from it."""
     J = B.J; R, r = B.cut("18_08", 70, 290, (100, 150), 12); R, r = B.plant(R, r); T = len(R); ph = np.arange(T) / T; R = spine_pitch(R, pitch); s_ = B.W[:13380]; seat = np.where(sum(s_[:, BI[b]] for b in ("pelvis", "thigh.L", "thigh.R")) > .8)[0]; r = np.tile([0., .11, -.03], (T, 1)); unit = lambda v: v / np.linalg.norm(v)
     def legs(t):
         P = fk(J, R[t], r[t])
@@ -286,6 +290,14 @@ def extra(name, B):
     z_ = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); R, r = z_["walk_R"].copy(), z_["walk_root"].copy(); bob = r[:, 1] - r[:, 1].mean(); R = spine_pitch(R, -5, (.2, .4, .7, 1, 1, .7, .3, .1)); R, r = B.reach(R, r, lambda t: big(np.array([.0, 1.02 + bob[t], .36 + r[t][2] * .6]))); add("carry", R, r, json.load(open(os.path.join(CACHE, "clips_%s.json" % name)))["walk"]["speed"], tool="load")
     R, r = B.cut("18_08", 70, 290, (100, 150), 12); R, r = B.plant(R, r); R = spine_pitch(R, -5, (.2, .4, .7, 1, 1, .7, .3, .1)); T = len(R); ph = np.arange(T) / T
     R, r = B.reach(R, r, lambda t: big(np.array([.0, 1.02 + .003 * np.sin(4 * np.pi * ph[t]), .36]))); add("hold_load", R, r, tool="load")
+    # the same load, stepping sideways to his left with a group at a long part (axles, frame, motor of 1913); to the right the clip runs backwards. Pace of the choreography, steps an estimate
+    T = 28; S = SIDE * T / 30.; ph = np.arange(T) / T; i_ = (np.linspace(0, 1, T, endpoint=False) * len(R)).astype(int); R, r = R[i_].copy(), r[i_].copy(); r[:, 0] = r[:, 0].mean() + .012 * np.sin(2 * np.pi * ph + .6); r[:, 1] = r[:, 1].mean() - .022 + .008 * np.cos(4 * np.pi * ph); r[:, 2] = r[:, 2].mean()
+    for t in range(T):
+        P = fk(J, R[t], r[t])
+        for q, mid, on, yaw in (("L", .195, .0, 7), ("R", -.165, .5, -7)):
+            u = (ph[t] - on) % 1; w = .40; e = u / w; x = mid + S * ((1 - w) * (-.5 + (e * e * (3 - 2 * e)))) if u < w else mid + S * ((1 - w) * .5 - (u - w)); up = .045 * np.sin(np.pi * e) ** 2 if u < w else 0.
+            leg_ik(J, R[t], P, q, np.array([x, J[BI["foot." + q]][1] + SOLE + up, .03 if q == "L" else -.02])); R[t][BI["foot." + q]] = R[t][BI["toe." + q]] = rot((0, 1, 0), np.radians(yaw)) @ rot((1, 0, 0), np.radians(9 * np.sin(np.pi * e) if u < w else 0))
+    R, r = B.reach(R, r, lambda t: big(np.array([.0, 1.02 + .006 * np.cos(4 * np.pi * ph[t]), .36])), it=0); add("carry_side", R, r, SIDE, tool="load", hits=[dict(phase=.40, hand="L", kind="heel", gain=-3.), dict(phase=.90, hand="R", kind="heel", gain=-3.)])
     # waits with the wrench hanging in his hand, weight on one leg, and looks up the line for the next car
     R, r = B.cut("18_08", 70, 290, (100, 150), 12); R = R.copy(); r = r + [-.035, 0, 0]; R[:, BI["pelvis"]] = rot((0, 0, 1), np.radians(-4.5))[None] @ R[:, BI["pelvis"]]; R, r = B.plant(R, r, {"L": (.17, .09, 24), "R": (-.10, .02, -10)}); T = len(R); ph = np.arange(T) / T; hp = J[BI["hand.R"]]; R = B.hang(R, r, "L")
     x_ = np.stack([.05 + 0 * ph, .52 + .05 * np.sin(2 * np.pi * ph), -.85 + .03 * np.sin(2 * np.pi * ph)], 1); x_ /= np.linalg.norm(x_, axis=1)[:, None]; g_ = np.array([-.265, J[BI["uparm.R"]][1] - .47, .11]) + .006 * np.stack([0 * ph, 0 * ph, np.sin(2 * np.pi * ph)], 1)
