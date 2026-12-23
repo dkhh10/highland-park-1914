@@ -105,7 +105,7 @@ export const HAUL: Record<string, { home: [number, number]; men: { i: number; at
   front_axle: { home: [1.27, 0], men: [{ i: 0, at: [1.64, 0], face: [-1, 0] }] },
   rear_axle: { home: [-1.27, 0], men: [{ i: 1, at: [-0.9, 0.98], face: [-0.42, -0.91] }, { i: 2, at: [-0.9, -0.98], face: [-0.42, 0.91] }] },
   frame: { home: [0, 0], men: [{ i: 0, at: [1.68, 0], face: [-1, 0] }, { i: 1, at: [-1.7, 0.27], face: [1, 0] }, { i: 2, at: [-1.7, -0.27], face: [1, 0] }] },
-  motor: { home: [0.66, 0], men: [{ i: 1, at: [0.7, 0.5], face: [-0.3, -0.95] }, { i: 0, at: [1.55, 0.05], face: [-0.87, -0.5] }, { i: 2, at: [0.16, 0.46], face: [0.4, -0.92] }], ready: { i: 3, at: [0.42, -0.68], face: [0, 1] } },
+  motor: { home: [0.66, 0], men: [{ i: 1, at: [0.7, 0.5], face: [-0.3, -0.95] }, { i: 0, at: [1.8, 0.22], face: [-1, 0] }, { i: 2, at: [0.16, 0.46], face: [0.4, -0.92] }], ready: { i: 3, at: [0.42, -0.68], face: [0, 1] } },
 };
 /** Walking pace of a group with a heavy part (m/s, estimate) and how long they hold it over its place before it goes down (ms). */
 export const HAUL_PACE = 0.45, HAUL_OVER = 700;
