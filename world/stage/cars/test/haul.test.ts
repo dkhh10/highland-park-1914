@@ -44,7 +44,7 @@ describe("driver of 1914", () => {
   // he gets off in visible steps at the kerb, still in his operation: what must not be is a car that rolls without him on it, or that he leaves before the street
   it.each([33, 100, 250])("his car rolls only while he sits on the tank, and he gets off in the street, frames of %i ms", (dtMs) => {
     const cars = new Map<string, { id: number; x: number; z: number; up: boolean }>(), wrong: string[] = []; let rolls = 0, off = 0;
-    run("1914", 200, (f) => {
+    run("1914", 260, (f) => { // the three first drivers get off 198 to 232 s after the opening
       const now = new Set<string>();
       for (const m of f.men) if (m.op === "stage.drive") {
         const up = m.y > 0.85; let q = cars.get(m.id);
