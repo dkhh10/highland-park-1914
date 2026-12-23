@@ -9,11 +9,15 @@ import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
 import { Agent, faceTo, turnTo, type Box, type Goal } from "./agent";
 import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from "../fetch";
 import type { Spot } from "../handling";
+import { DROP, dropAt, dropPhase, hoistSpot } from "../hoist";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { Track } from "./track";
 import { WheelCrew, type WheelMan } from "./wheels";
+
+/** Metres of the car's way before the zone of operation 10 when its men take their places at the hoist: 15 s (estimate). */
+const HOIST_READY = 0.45;
 
 interface Car {
   id: number; x: number; y: number; z: number; heading: number; stage: string | null; rolled: number;
@@ -350,8 +354,8 @@ export class ChoreoB {
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
       const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); const w = W.get(s.m);
         const h = H.get(s.m) ?? null;
-        const put = this.hands.get(s.m)?.put;
-        return { s, w, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, pin: !!(h || put) };
+        const lift = opNumber(s.st) === 10 ? this.hoistCar(s, W.get(s.m)) : null, put = lift ? hoistSpot(s.side > 0 ? 0 : 1, lift) : this.hands.get(s.m)?.put;
+        return { s, w, lift, at: h ? B.southZ - h.z : put ? B.southZ - put.z : q.s, on: q.on, next: q.next, car: q.car, h, pin: !!(h || put) };
       });
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
@@ -397,6 +401,7 @@ export class ChoreoB {
           key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x, z, heading, action: work ? "work" : st === "resting" ? "rest" : "wait",
           reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
         });
+        if (r.lift) this.atHoist(r.s, out.get(r.s.m)!, r.lift, t, line);
         if (side === fetchSide(line)) { if (isFetched(FETCHED[opNumber(r.s.st)]?.part)) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, prog, t, line); else this.fetchPart(r.s, out.get(r.s.m)!, r.on, prog, t, line); }
       });
     }
@@ -471,6 +476,19 @@ export class ChoreoB {
       if (up > 0) g.carrying = F.part;
       if (up >= 1) { q.have = true; q.at = -1; this.atTable.delete(table); }
     } else q.at = -1;
+  }
+  /** The car whose motor these two men bring over next: they are at their places before it comes into their zone, unless they still work on the one before. */
+  private hoistCar(s: Seat, w: WorkerView | undefined): Car | null {
+    const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && a < DROP.unhook; });
+    return c && (dropAt(c) >= 0 || w?.state !== "working" || w.unit === c.id) ? c : null;
+  }
+  /** Operation 10 (hoist.ts): one leads the hanging motor by its tail, one lowers with the hand chain. The clock is the way of the car. */
+  private atHoist(s: Seat, g: Goal, c: Car, t: number, line: 1 | 2 | 3): void {
+    const slot = s.side > 0 ? 0 : 1, spot = hoistSpot(slot, c), p = dropPhase(dropAt(c)), a = this.agents.get(s.m)!, v = this.lineAt(`chassis.B.line${line}`, t).v;
+    const there = this.jump || Math.hypot(a.x - spot.x, a.z - spot.z) < 0.08;
+    Object.assign(g, { ...spot, key: `hoist:${c.id}`, action: p && there ? "work" : "wait", reach: "waist", target: [c.x, 1.5, spot.z], carrying: null, going: "walk", fixed: there });
+    a.inside = true; // he stands between the wheels' places: there are none on the car yet
+    if (p && there) g.handling = { part: "hoist_motor", at: "", slot, crew: 2, phase: p.phase, u: p.u, ms: (p.m / Math.max(v, 0.001)) * 1000, carId: c.id };
   }
   /** Tank and radiator (fetch.ts): never without his hands, from the table to the car. The operation keeps its time: he seats the part where it went on before. */
   private fetchInHand(s: Seat, g: Goal, on: Car | null, w: WorkerView | undefined, prog: number, t: number, line: 1 | 2 | 3): void {
