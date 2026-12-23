@@ -318,7 +318,7 @@ def kept(B, m, name, make, module, tables):
     """The clips of one group, from the last run if neither its code nor its tables have changed since."""
     import hashlib, pickle
     here = os.path.dirname(os.path.abspath(__file__)); src = [os.path.join(here, x) for x in ("handle.py", "crowdclips.py", "solid.py", "fetch.py")] + ([module.__file__] if module else []) + [os.path.join(CACHE, "handle_%s.json" % t) for t in tables]
-    key = hashlib.sha256(b"".join(open(x, "rb").read() for x in src if os.path.exists(x))).hexdigest(); f = os.path.join(CACHE, "kept_%s_%s.pkl" % (m, name))
+    read = lambda x: open(x, "rb").read().split(b"def kept(")[0] if x.endswith("handle.py") else open(x, "rb").read(); key = hashlib.sha256(b"".join(read(x) for x in src if os.path.exists(x))).hexdigest(); f = os.path.join(CACHE, "kept_%s_%s.pkl" % (m, name))
     if os.path.exists(f):
         k, C, misses = pickle.load(open(f, "rb"))
         if k == key: print("  %s: as before" % name); B.misses += misses; return C
@@ -330,11 +330,12 @@ def kept(B, m, name, make, module, tables):
 
 def add(m):
     """Puts the clips into the crowd's clip file of body m; everything else in it stays as it is."""
-    import fetch, crewclips, hoistclips, boardclips
+    import depth, fetch, crewclips, hoistclips, boardclips
     V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.misses = []; C = {}
     for name, make, module, tables in (("wheel", lambda: clips(B, m), None, ("wheel",)), ("fetch", lambda: fetch.clips(B, m), fetch, ("fetch",)), ("crew", lambda: crewclips.crew_all(B, m), crewclips, ("crew",)), ("hoist", lambda: hoistclips.hoist_all(B), hoistclips, ("hoist", "crew")), ("board", lambda: boardclips.board_all(B, m), boardclips, ("board",))): C.update(kept(B, m, name, make, module, tables))
     f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
-    deep = {n: d["deep"] for n, (R, r, d) in C.items() if "deep" in d}; print("  head, neck or trunk in the part, m (below 0: clear)", deep)
+    depth.heads(B, C); bad = depth.measure(m, B, C); print("  head, neck and trunk, every point: %s" % (bad or "clear in all clips"), flush=True)
+    if bad: sys.exit("body %s, inside the part" % m)
     for n, (R, r, d) in C.items():
         z[n + "_R"], z[n + "_root"], z[n + "_speed"] = R, r, np.float64(d.get("speed", 0.))
         for q in ("nut", "shaft", "frame", "at"):
@@ -344,7 +345,6 @@ def add(m):
         if d.get("speed", 0.) > 0: e["hits"] = heels(m, B, z, n)
         if n.startswith("wheel_lift"): T = table()["seconds"]; q = "LR" if n.endswith("_r") else "RL"; e["hits"] = [dict(phase=round(.48 / T, 3), hand=q[0], kind="heel", gain=-2.), dict(phase=round(.90 / T, 3), hand=q[1], kind="heel", gain=-2.)] + e["hits"]
     if max(B.misses) > .01: sys.exit("body %s, hands miss their grips by %s m" % (m, B.misses))   # nothing written
-    if max(deep.values()) > .0: sys.exit("body %s, inside the part: %s" % (m, {k: v for k, v in deep.items() if v > 0}))
     np.savez(f + ".new.npz", **z); os.replace(f + ".new.npz", f); json.dump(old, open(g, "w"), indent=1)
 
 

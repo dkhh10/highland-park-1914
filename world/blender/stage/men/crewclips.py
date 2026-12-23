@@ -38,7 +38,7 @@ def crew_lift(B, S, who=None):
     r[:, 1] -= track(t, [(0., .02), (a1, .055), (load, .075), (up0, .06), (l1, .065), (l1 + .3, .065)]) + (0 if who is None else .07 * ramp(t, a0, a1) * (1 - ramp(t, load, l1))); r[:, 2] += track(t, [(0., -.10), (a1, -.16), (load, -.19), (l1, -.13), (l1 + .3, -.13)])
     R = spine_pitch_t(R, track(t, [(0., 0.), (a1, -14.), (load, -17.), (up0, -15.), (l1, -7.), (l1 + .3, -6.)]) + (0 if who is None else 22 * ramp(t, a0, a1) * (1 - ramp(t, up0, l1))))
     R, r = B.plant(R, r, {"L": (.23, .05, 18), "R": (-.23, -.05, -20)}); R, r = feet_t(B, R, r)
-    H, W_ = hands_of(B, F, ix, t, DOWN_BY, DOWN_BY); solid = round_them(B, S, "lift", ix, who); R, r = grip(B, R, r, H, W_, HOOK, solid=solid); up = ramp(t, a1 - .3, g1) * (1 - .6 * ramp(t, up0, l1)); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] * (1 - up[i]) + np.array([0, .75, 1.5]) * up[i], .6); s = slice(PAD, PAD + n); T_ = Tb["seconds"]
+    H, W_ = hands_of(B, F, ix, t, DOWN_BY, DOWN_BY); solid = round_them(B, S, "lift", ix, who); R, r = grip(B, R, r, H, W_, HOOK, solid=solid); up = ramp(t, a1 - .3, g1) * (1 - .15 * ramp(t, up0, l1)); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] * (1 - up[i]) + np.array([0, .75, 1.5]) * up[i], .6); s = slice(PAD, PAD + n); T_ = Tb["seconds"]
     return R[s], r[s], dict(solid=solid.cut(s), part=mid[s], phases={k: [round(a / T_, 4), round(b / T_, 4)] for k, (a, b) in ph.items()})
 
 
