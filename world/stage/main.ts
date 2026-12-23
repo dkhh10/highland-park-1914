@@ -157,6 +157,7 @@ const tour = new Tour({
   dissolve: (sec) => { change.dissolve(sec); pipe.cut(); },
   turn: (y) => change.start(y, brief),
   trace: (on) => setTrace(on),
+  ready: (sec) => getReady(sec),
   words,
   over: () => {
     visitor.led(null);

@@ -117,7 +117,7 @@ export class Tour {
     while (this.fired < beats.length && this.t >= beats[this.fired][0]) beats[this.fired++][1]();
     if (this.t < STAND - 0.6) return pose(along(PATH_1913, this.t));
     if (this.waits) {
-      const c = f?.year === "1914" ? f.cars.find((q) => q.stage === "driven_off" && q.x < HALL.maxX && q.z < READY && q.z > READY - 1.5) : undefined;
+      const c = f?.year === "1914" ? f.cars.filter((q) => q.stage === "driven_off" && q.x < HALL.maxX - 1 && q.z < READY + 1.8 && q.z > READY - 7).sort((a, b) => a.z - b.z)[0] : undefined; // off the line, and the way to the door still before it
       if (c || this.t > TRACE + SHOWN + MORE) { this.cut = this.t; this.held = 0; this.car = c?.id ?? null; H.dissolve(1.1); H.trace(false); }
     }
     if (this.cut < 0) return this.hoist(dt, pose(along(PATH_1914, Math.max(STAND, this.t))), f);

@@ -17,8 +17,7 @@ import { PassNames } from "./timing";
 
 const {
   Fn, If, Loop, Break, float, int, ivec2, vec2, vec3, vec4, uniform, texture, uv, mix, max, min, clamp, abs, dot, exp, pow, sqrt, floor, step, smoothstep, select, property, outputStruct,
-  mrt, output, velocity, normalView, roughness, screenCoordinate, interleavedGradientNoise, getViewPosition, luminance, agxToneMapping, normalize, reflect, cross, acos, sin, cos, sRGBTransferOETF, hash,
-} = TSL as any;
+  mrt, output, velocity, normalView, roughness, screenCoordinate, interleavedGradientNoise, getViewPosition, luminance, agxToneMapping, normalize, reflect, cross, acos, sin, cos, sRGBTransferOETF, hash, bool } = TSL as any;
 const W = THREE as any;
 
 /** The hall's bake uses solar 08:30 on both days, and these intensities (hall_light.md section 3). */
@@ -396,9 +395,16 @@ export class Pipeline {
       // not trust that: with full weight it left a line on the floor in every frame, like the teeth of a comb
       // (only behind things that move by themselves: where just the visitor walks, edges need their history)
       const seenBy = (v: any) => { const c = u.proj.mul(v.mul(vec4(wp, 1))).toVar(); return c.xy.div(c.w).mul(vec2(0.5, -0.5)); };
-      const alone = vel.sub(seenBy(u.view).sub(seenBy(u.viewOld))).mul(u.out).length(), apart = vel.sub(tVel.load(here).xy.mul(vec2(0.5, -0.5))).mul(u.out).length();
-      const behind = viewAt(at.add(0.5).div(u.size), tDepth.load(here).r).z.sub(viewAt(bp.add(0.5).div(u.size), best).z).negate();
-      const rim = alone.greaterThan(0.3).and(apart.greaterThan(0.3)).and(behind.greaterThan(0.15)).toVar();
+      // asked only where a neighbour is the nearest thing and moves otherwise, which is almost nowhere
+      const rim = bool(false).toVar();
+      If(abs(n9.a.sub(4)).greaterThan(0.5), () => {
+        const apart = vel.sub(tVel.load(here).xy.mul(vec2(0.5, -0.5))).mul(u.out).length();
+        If(apart.greaterThan(0.3), () => {
+          const alone = vel.sub(seenBy(u.view).sub(seenBy(u.viewOld))).mul(u.out).length();
+          const behind = viewAt(at.add(0.5).div(u.size), tDepth.load(here).r).z.sub(viewAt(bp.add(0.5).div(u.size), best).z).negate();
+          rim.assign(alone.greaterThan(0.3).and(behind.greaterThan(0.15)));
+        });
+      });
       num.assign(select(rim, float(0), num));
       // Ground beside a post is looked up along the post's path as long as they touch. When the visitor walks and they part, it
       // must not take the post's dark edge with it: that stood as faint bands on the floor

@@ -48,6 +48,7 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
   static get type() { return "SunShadowNode"; }
   readonly maps: Map[] = [];
   private frame = 0;
+  private lastZ = 1e9;
   private readonly up = new THREE.Vector3();
   /** `plain`: one map and a small fixed filter, for the path without temporal passes (WebGL2). */
   constructor(private readonly sunLight: THREE.DirectionalLight, private readonly view: THREE.Camera, high: boolean, private readonly plain = false, private readonly system: THREE.CoordinateSystem = THREE.WebGPUCoordinateSystem) {
@@ -162,7 +163,9 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
       s.camera.up.copy(this.up);
       s.camera.coordinateSystem = this.system;
       // the far map takes the third frame, the near map the other two: never both, that would cost a frame in time
-      if (force || this.plain || (this.frame % 3 === 0) === (m.every !== 1)) { s.updateMatrices(m.light); s.needsUpdate = true; }
+      // (the plain path draws its one map every second frame, and at once after a jump)
+      const jump = this.plain && Math.abs(cz - this.lastZ) > 3, due = this.plain ? this.frame % 2 === 0 : (this.frame % 3 === 0) === (m.every !== 1);
+      if (force || jump || due) { this.lastZ = cz; s.updateMatrices(m.light); s.needsUpdate = true; }
     });
     this.frame++;
   }
