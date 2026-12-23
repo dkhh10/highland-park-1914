@@ -60,6 +60,20 @@ def knees(B, R, r, out=.30, own=0.):
     return R, r
 
 
+def closer(B, R, r, H, most=.20, spare=.03):
+    """Where the arms are too short the hips go to the part, the feet stay: a small man steps in with his weight before he bends. spare: arm left over (m), for men of another size and for the way from clip to clip. H: side -> frames of (grip, bar, palm), or one for all."""
+    J = B.J; T = len(R); at = lambda k, t: H[k][t] if isinstance(H[k], list) else H[k]; P0 = fk_all(J, R, r); an = {k: P0[:, BI["foot." + k]].copy() for k in "LR"}; fr = {k: R[:, BI["foot." + k]].copy() for k in "LR"}; go = np.zeros((T, 3))
+    for _ in range(8):
+        need = np.zeros((T, 3))
+        for t in range(T):
+            P = fk(J, R[t], r[t] + go[t])
+            for k, sg in (("L", 1), ("R", -1)):
+                g, b, p = at(k, t); w = np.asarray(g) - P[BI["uparm." + k]]; g = g + w / np.linalg.norm(w) * spare; m = arm_ik(J, R[t].copy(), P, k, g, b, p, np.array([sg * .8, -.6, -.35])); d = (np.asarray(g) - P[BI["uparm." + k]]) * [1, 0, 1]
+                if m > np.linalg.norm(need[t]): need[t] = d / max(np.linalg.norm(d), 1e-6) * m
+        if np.linalg.norm(need, axis=1).max() < .002: break
+        go = go + smooth_loop(need, 3.) * 1.1; go = go * np.minimum(1, most / np.maximum(np.linalg.norm(go, axis=1), 1e-6))[:, None]
+    if not go.any(): return R, r
+    print("  hips to the part, most %.3f m" % np.linalg.norm(go, axis=1).max()); return legs_t(B, R, r + go, an, fr)
 def step(t, a, b, p0, p1, y0, y1, up=.075):
     """One step of a foot: place and yaw (deg) before and after, seconds a..b; leaves with the heel, lands flat. -> places (n,3), yaw (rad), pitch (rad)."""
     u = ramp(t, a, b); w = np.where((t > a) & (t < b), np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)), 0.)
@@ -208,9 +222,12 @@ def push_car(B, name, who, walks):
     for t in range(n):
         P = fk(J, R[t], r[t])
         for k in "LR": leg_ik(J, R[t], P, k, an[k][t]); R[t][BI["foot." + k]] = ft[k][t]
+    if rear and not walks: R, r = legs_t(B, R, r + [0, .14, 0], an, ft)   # as high as he will walk: the car starts without a jump in his hips
     if rear: R, r = knees(B, R, r, .12)
     pose = dict(FLAT=FLAT, EDGE=EDGE, RIM=RIM); H = []
     for k, sg in (("L", 1), ("R", -1)): g, o, f, h = q[k]; g = own @ (np.array(g) - [q["at"][0], 0, q["at"][1]]); o, f = own @ np.array(o), own @ np.array(f); H.append((k, g + o * .0135, across(J, k, f, o), o, q.get("pole" + k, (sg * .8, -.6, -.35)), pose[h]))
+    R, r = closer(B, R, r, {h[0]: h[1:4] for h in H})
+    if rear: R, r = knees(B, R, r, .12)
     B.fixed = True; R, r = B.reach(R, r, lambda t: H, lever=.5); B.fixed = False; R = B.look(R, r, own @ np.array([0., .9 if rear else 1.1, 5.]), .55)
     return R, r, dict(speed=v, part=np.broadcast_to(own @ (np.array([0, .6, -.9]) - [q["at"][0], 0, q["at"][1]]), (n, 3)))
 
@@ -228,7 +245,7 @@ def clips(B, name):
 def add(m):
     """Puts the clips into the crowd's clip file of body m; everything else in it stays as it is."""
     import fetch, crewclips
-    V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); C = {**clips(B, m), **fetch.clips(B, m), **crewclips.crew_all(B, m)}; f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
+    V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.misses = []; C = {**clips(B, m), **fetch.clips(B, m), **crewclips.crew_all(B, m)}; f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
     for n, (R, r, d) in C.items():
         z[n + "_R"], z[n + "_root"], z[n + "_speed"] = R, r, np.float64(d.get("speed", 0.))
         for q in ("nut", "shaft"):
@@ -237,6 +254,7 @@ def add(m):
         if "phases" in d: e["phases"] = d["phases"]
         if d.get("speed", 0.) > 0: e["hits"] = heels(m, B, z, n)
         if n.startswith("wheel_lift"): T = table()["seconds"]; q = "LR" if n.endswith("_r") else "RL"; e["hits"] = [dict(phase=round(.32 / T, 3), hand=q[0], kind="heel", gain=-2.), dict(phase=round(.60 / T, 3), hand=q[1], kind="heel", gain=-2.)] + e["hits"]
+    if max(B.misses) > .01: sys.exit("body %s, hands miss their grips by %s m" % (m, B.misses))   # nothing written
     np.savez(f + ".new.npz", **z); os.replace(f + ".new.npz", f); json.dump(old, open(g, "w"), indent=1)
 
 

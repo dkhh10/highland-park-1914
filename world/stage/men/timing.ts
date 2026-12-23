@@ -152,7 +152,7 @@ function play(p: TimedPose, year: Year, t: number): Playing {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();
     case "walk": return moving ? steady("walk", n, t) : calm();
     case "carry": return moving ? steady("carry", n, t) : idle(held(p.carrying), n, t);
-    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : p.carrying ? idle(held(p.carrying), n, t) : calm();
+    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : moving ? steady(p.carrying ? "carry" : "walk", n, t) : p.carrying ? idle(held(p.carrying), n, t) : calm();   // who has just arrived walks until he stands
     case "work": {
       if (moving) return steady(p.carrying ? "carry" : "walk", n, t);
       if (p.carrying && held(p.carrying) === "hold_load") return idle("hold_load", n, t);
