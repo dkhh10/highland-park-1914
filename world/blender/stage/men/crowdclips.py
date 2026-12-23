@@ -128,7 +128,7 @@ class Body:
             best = None
             for _ in range(it):
                 sf = []
-                for t in range(T): P = fk(J, R[t], r[t]); sf.append(max([put(t, R[t].copy(), P, h) for h in hands(t)] + [0]))
+                for t in range(T): P = fk(J, R[t], r[t]); sf.append(max([put(t, R[t].copy(), P, h) for h in hands(t) if not s.idle(h[0], t)] + [0]))
                 if max(sf) < 1e-4: break
                 if s.fixed:   # a lean that brings the hands no nearer is taken back: it only folds the man up
                     if best is None or max(sf) < best[0] - 1e-4: best = (max(sf), R.copy(), 0)
@@ -140,8 +140,10 @@ class Body:
         for t in range(T):
             P = fk(J, R[t], r[t])
             for h in hands(t):
-                miss = max(miss, put(t, R[t], P, h, None, last)); s.hold(R[t], h[0], h[5], t / T)
+                m_ = put(t, R[t], P, h, None, last); miss = miss if s.idle(h[0], t) else max(miss, m_); s.hold(R[t], h[0], h[5], t / T)
         s.miss = miss; s.misses.append(round(float(miss), 3)) if s.fixed else None; return R, r
+    loose = None   # side -> frames in which that hand holds nothing: it only hangs near a place, so the body never bends for it
+    def idle(s, k, t): return s.loose is not None and bool(s.loose[k][t])
     def hold(s, R, k, pose, ph=0.):
         g = s.grip[(k, pose)][:2] if isinstance(pose, str) and (k, pose) in s.grip else OPEN if pose == "open" else FLAT if pose == "flat" else pose; w = np.array([np.sin(2 * np.pi * (ph + q * .17)) for q in range(6)]) * (3. if pose in ("open", "flat") else .8); fingers(s.J, R, k, g, w)
     def look(s, R, r, at, a=.55, lift=0.):
@@ -363,7 +365,7 @@ def export():
     """The lengths of body A count for all: the runtime stretches the others by a few per cent."""
     c = json.load(open(os.path.join(CACHE, "clips_A.json"))); J_ = np.load(os.path.join(CACHE, "crowd_A.npz"))["J"]; root = os.path.join(BUILD, "..", ".."); z = np.load(os.path.join(CACHE, "crowd_A.npz"))
     def hand(n):
-        q = z[n + "_nut"] if n + "_nut" in z else z[n + "_rail"] if n + "_rail" in z else None
+        q = z[n + "_nut"] if n + "_nut" in z and np.ndim(z[n + "_nut"]) == 1 else z[n + "_nut"].mean(0) if n + "_nut" in z else z[n + "_rail"] if n + "_rail" in z else None
         if q is None or n in ("sit", "stand_tool"): return ""
         P = np.stack([fk(J_, a, b) for a, b in zip(z[n + "_R"][::4], z[n + "_root"][::4])]); s_ = (P[:, BI["uparm.L"]] + P[:, BI["uparm.R"]]).mean(0) / 2; low = q[2] - s_[2] < .12   # hands straight under the shoulders: then the back makes the difference
         if low: s_ = P[:, BI["spine2"]].mean(0)

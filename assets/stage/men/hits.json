@@ -512,22 +512,22 @@
    ]
   },
   "wheel_lift_r": {
-   "seconds": 3.367,
+   "seconds": 3.667,
    "hits": [
     {
-     "phase": 0.096,
+     "phase": 0.132,
      "hand": "L",
      "kind": "heel",
      "gain": -2.0
     },
     {
-     "phase": 0.179,
+     "phase": 0.247,
      "hand": "R",
      "kind": "heel",
      "gain": -2.0
     },
     {
-     "phase": 0.893,
+     "phase": 0.901,
      "hand": "R",
      "kind": "set",
      "gain": 0.0
@@ -552,22 +552,22 @@
    ]
   },
   "wheel_lift_l": {
-   "seconds": 3.367,
+   "seconds": 3.667,
    "hits": [
     {
-     "phase": 0.096,
+     "phase": 0.132,
      "hand": "R",
      "kind": "heel",
      "gain": -2.0
     },
     {
-     "phase": 0.179,
+     "phase": 0.247,
      "hand": "L",
      "kind": "heel",
      "gain": -2.0
     },
     {
-     "phase": 0.893,
+     "phase": 0.901,
      "hand": "L",
      "kind": "set",
      "gain": 0.0
@@ -807,6 +807,129 @@
      "hand": "L",
      "kind": "set",
      "gain": 0.0
+    }
+   ]
+  },
+  "wheel_draw": {
+   "seconds": 0.5,
+   "hits": [
+    {
+     "phase": 0.96,
+     "hand": "R",
+     "kind": "set",
+     "gain": -6.0
+    }
+   ]
+  },
+  "tank_lift_l": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "tank_seat_l": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "R",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "tank_lift_r": {
+   "seconds": 2.233,
+   "hits": [
+    {
+     "phase": 0.586,
+     "hand": "L",
+     "kind": "set",
+     "gain": -8.0
+    }
+   ]
+  },
+  "tank_seat_r": {
+   "seconds": 2.933,
+   "hits": [
+    {
+     "phase": 0.81,
+     "hand": "L",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "crew_down": {
+   "seconds": 2.133,
+   "hits": [
+    {
+     "phase": 0.714,
+     "hand": "R",
+     "kind": "set",
+     "gain": 3.0
+    }
+   ]
+  },
+  "hoist_lead": {
+   "seconds": 7.433,
+   "hits": [
+    {
+     "phase": 0.892,
+     "hand": "R",
+     "kind": "set",
+     "gain": 3.0
+    }
+   ]
+  },
+  "board_l": {
+   "seconds": 4.733,
+   "hits": [
+    {
+     "phase": 0.285,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 2.0
+    },
+    {
+     "phase": 0.679,
+     "hand": "R",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.872,
+     "hand": "R",
+     "kind": "set",
+     "gain": -6.0
+    }
+   ]
+  },
+  "board_r": {
+   "seconds": 4.733,
+   "hits": [
+    {
+     "phase": 0.285,
+     "hand": "R",
+     "kind": "heel",
+     "gain": 2.0
+    },
+    {
+     "phase": 0.679,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.872,
+     "hand": "R",
+     "kind": "set",
+     "gain": -6.0
     }
    ]
   }

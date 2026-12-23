@@ -11,8 +11,8 @@ from scipy.spatial import cKDTree
 
 K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "push_car_side", "push_car_rear", "fetch_carry_l", "fetch_carry_r", "crew_walk"); ROWS = 12
 RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedirs(RAW, exist_ok=True)
-CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand", "fetch_lift_l", "fetch_lift_r", "fetch_seat_l", "fetch_seat_r", "fetch_hold_l", "fetch_hold_r", "fetch_carry_l", "fetch_carry_r", "crew_lift", "crew_walk", "crew_seat", "crew_guide", "dash_lift_l", "dash_seat_l", "dash_lift_r", "dash_seat_r"]
-once = lambda c: "_lift" in c or "_seat" in c or c == "crew_guide"   # played through once, never as a loop
+CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand", "fetch_lift_l", "fetch_lift_r", "fetch_seat_l", "fetch_seat_r", "fetch_hold_l", "fetch_hold_r", "fetch_carry_l", "fetch_carry_r", "crew_lift", "crew_walk", "crew_seat", "crew_guide", "crew_floor", "crew_down", "tank_lift_l", "tank_seat_l", "tank_lift_r", "tank_seat_r", "dash_lift_l", "dash_seat_l", "dash_lift_r", "dash_seat_r", "wheel_fetch", "wheel_draw", "hoist_lead", "hoist_chain", "board_l", "board_r"]
+once = lambda c: "_lift" in c or "_seat" in c or c in ("crew_guide", "crew_floor", "crew_down", "wheel_fetch", "wheel_draw", "hoist_lead", "board_l", "board_r")   # played through once, never as a loop
 # simulations that failed (sleeves torn off in the squat, 23 Dec) or no longer fit the pose; the men who play these clips wear no apron (cast.ts)
 FAILED = {("apron_c", c) for c in ("wheel_lift_l", "wheel_nut", "wheel_wrench")}
 LINING, CANVAS = (.050, .046, .044), (.36, .32, .235)
@@ -52,6 +52,7 @@ def tool_frames(z, c, J):
     """Where the tool is in every frame of a clip, as axes and origin in the man's space. Wrench: x along the handle from the nut, z out of
     its flat side. Hammer: x from the head to the hand, y the way it strikes. Brace: y up its axis, x to the crank. Else the right hand."""
     R, r = z[c + "_R"], z[c + "_root"]; T = len(R); h = BI["hand.R"]; M = np.zeros((T, 3, 3)); u = lambda v: v / np.linalg.norm(v, axis=-1, keepdims=True)
+    if c + "_frame" in z: return np.broadcast_to(z[c + "_frame"], (T, 3, 3)), np.broadcast_to(z[c + "_at"], (T, 3))
     if c + "_shaft" not in z: P = np.stack([fk(J, a, b)[h] for a, b in zip(R, r)]); return R[:, h], P + np.einsum("tij,j->ti", R[:, h], np.array([0, -.09, .02]))
     x = u(z[c + "_shaft"]); nut = np.broadcast_to(z[c + "_nut"], (T, 3))
     if c in WRENCHES: a = np.cross(x, np.roll(x, -4, 0)); a *= np.sign(a @ a[np.argmax(np.linalg.norm(a, axis=1))])[:, None]; a = a.sum(0); a *= np.sign(a[1] + 1e-6); k = u(a - x * (x @ a)[:, None]); return np.stack([x, np.cross(k, x), k], 2), nut
@@ -283,7 +284,7 @@ def newcomers(name):
     feat = lambda R: (R[:, [BI[b] for b in FEAT if b in BI]]).reshape(len(R), -1); have = [c for c in man["simulated"] if (name, c) not in FAILED]; fs = np.concatenate([feat(resampled(z[c + "_R"], old[c]["frames"])) for c in have]); ws = np.concatenate([w[old[c]["at"]:old[c]["at"] + old[c]["frames"]] for c in have]); W_, meta, at = [], {}, 0
     for c in CLIPN:
         n = cl[c][1]
-        if c in have or c in old and not c.startswith(("wheel_", "push_car", "fetch_", "crew_", "dash_")): q = w[old[c]["at"]:old[c]["at"] + n]
+        if c in have or c in old and not c.startswith(("wheel_", "push_car", "fetch_", "crew_", "dash_", "tank_", "hoist_", "board_")): q = w[old[c]["at"]:old[c]["at"] + n]
         else: d = ((feat(resampled(z[c + "_R"], n))[:, None] - fs[None]) ** 2).sum(2); h = np.exp(-(d - d.min(1, keepdims=True)) / .35); q = gf(h @ ws / h.sum(1, keepdims=True), 1.2, axis=0, mode="nearest" if once(c) else "wrap"); print("  %s %s: nearest simulated pose %.2f away (rms of the frames)" % (name, c, float(np.sqrt(d.min(1).mean()))))
         W_.append(q); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
     W_ = np.concatenate(W_).astype("<f4"); man["clips"] = meta; F_["w"] = [end, "f4", list(W_.shape)]
@@ -399,6 +400,10 @@ def tools():
         f = np.array([t for i in range(L_ - 1) for j in range(n) for t in ((i * n + j, (i + 1) * n + j, i * n + (j + 1) % n), ((i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n))]); c = V_[f]; s_ = (np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0]) * (c.mean(1) - P[f[:, 0] // n])).sum(); f = f if s_ > 0 else f[:, ::-1]
         return V_, f, np.full(len(V_), MAT[mat]), np.stack([np.repeat(np.arange(L_) * .02, n), np.tile(a, L_) * .01], 1)
     def many(name, L_): o = np.cumsum([0] + [len(l[0]) for l in L_]); write(name, np.concatenate([l[0] for l in L_]), np.concatenate([l[1] + q for l, q in zip(L_, o)]).astype(np.int32), np.concatenate([l[2] for l in L_]), "tool", np.concatenate([l[3] for l in L_]))
+    # hexagon nut of the front axle, 36 mm over the corners, 16 mm thick, with its hole (estimate, the same as AXLE_NUT of the cars); its axis is z
+    a_ = np.arange(6) * np.pi / 3; ring = lambda q, z_: np.stack([q * np.cos(a_), q * np.sin(a_), np.full(6, z_)], 1); Vn = np.concatenate([ring(.018, -.008), ring(.018, .008), ring(.010, -.008), ring(.010, .008)]); Fn = []
+    for i in range(6): j = (i + 1) % 6; Fn += [(i, j, 6 + i), (6 + i, j, 6 + j), (6 + i, 6 + j, 18 + i), (18 + i, 6 + j, 18 + j), (j, i, 12 + i), (j, 12 + i, 12 + j), (12 + j, 12 + i, 18 + i), (12 + j, 18 + i, 18 + j)]
+    Fn = np.array(Fn); write("nut", Vn[Fn].reshape(-1, 3), np.arange(len(Fn) * 3).reshape(-1, 3).astype(np.int32), "steel", "tool", Vn[Fn].reshape(-1, 3)[:, :2])
     many("hammer", [lathe("y", [(-.050, 0), (-.049, .007), (-.043, .012), (-.034, .014), (-.024, .010), (-.014, .015), (.014, .015), (.024, .0115), (.032, .0155), (.050, .0160), (.053, .0140), (.053, 0)], "steel", 12), lathe("x", [(-.022, 0), (-.021, .008), (.016, .0085), (.08, .0085), (.17, .0120), (.25, .0140), (.300, .0135), (.312, .0100), (.314, 0)], "leather", 8, squash=.72)])
     many("brace", [lathe("y", [(-.012, 0), (-.012, .013), (.030, .015), (.034, .011), (.075, .010), (.080, .006)], "steel", 10), rod([(0, .070, 0), (0, .098, 0), (.012, .110, 0), (.083, .112, 0), (.095, .124, 0), (.095, .216, 0), (.083, .228, 0), (.012, .230, 0), (0, .242, 0), (0, .322, 0)], .0062, "steel"), lathe("y", [(.126, .007), (.128, .013), (.150, .0165), (.190, .0165), (.212, .013), (.214, .007)], "leather", 10, at=(.095, 0, 0)), lathe("y", [(.312, .008), (.316, .026), (.326, .034), (.338, .032), (.344, .018), (.345, 0)], "leather", 12)])
     from clips import hand_frame
@@ -420,8 +425,8 @@ def listing():
         if d.get("denim"): lk = dict(trousers=dict(layer=4, tile=.22, gain=1.6, sheen=.2), vest=dict(layer=4, tile=.22, gain=1.6, sheen=.2))
         P.append(dict(name=n, kind="outfit", body=n[-1].upper(), layer=i, arm=0, looks=lk, dyes=dict(shirt=d["shirt"], trousers=d["trousers"], outer=d["outer"]), foreman=bool(d.get("foreman")), share=SHARE[n]))
     for i, (k, d) in enumerate(ch.HEADS.items()): l = d["look"]; P.append(dict(name="head_" + k, kind="head", body=d.get("body", "A"), layer=0, arm=i, looks=dict(hair=dict(colour=l["hair"]), brow=dict(colour=[round(c * .75 * l["brow"], 5) for c in l["hair"]]), cap=dict(colour=CAPS[i % len(CAPS)]), eye=dict(colour=EYES[i % len(EYES)])), tone=l["tone"], bare=d["hat"] is None, age=d["age"]))
-    ash, iron = dict(colour=[.23, .155, .085], rough=.5, layer=-1), dict(colour=[.20, .19, .18], rough=.42)
-    for n in ("wrench", "hub_wrench", "hammer", "brace"): P.append(dict(name=n, kind="tool", body="A", layer=0, arm=0, looks=dict(steel=iron, leather=ash)))
+    ash, iron = dict(colour=[.23, .155, .085], rough=.5, layer=-1), dict(colour=[.20, .19, .18], rough=.42); bright = dict(colour=[.36, .345, .33], rough=.38)   # steel worn clean by hands and nuts, no brighter than that is: bare iron reflects .5 to .56, oil and scratches take a third (estimate)
+    for n in ("wrench", "hub_wrench", "nut", "hammer", "brace"): P.append(dict(name=n, kind="tool", body="A", layer=0, arm=0, looks=dict(steel=bright if n in ("hub_wrench", "nut") else iron, leather=ash)))
     for m in "ABCD": P += [dict(name="rag_" + m, kind="tool", body=m, layer=0, arm=0, looks=dict(vestback=dict(colour=[.20, .165, .12], layer=2, tile=.2, rough=.95)))]
     json.dump(dict(bones=len(BONES) + 1, arms=[i for i, b in enumerate(BONES) if b.split(".")[0] in ("uparm", "forea", "foreb", "hand") or b[0] == "f" and b[1].isdigit()] + [len(BONES)], legs=[i for i, b in enumerate(BONES) if b.split(".")[0] in ("pelvis", "spine", "spine1", "thigh", "shin", "foot", "toe", "hip", "root")], bodies=list("ABCD"), parts=P), open(os.path.join(RAW, "crew.json"), "w")); print(len(outs), "outfits", len(ch.HEADS), "heads")
 

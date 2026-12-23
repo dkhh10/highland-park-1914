@@ -121,27 +121,36 @@ const SEAT = 0.45;
  * operation's time cannot come apart. `_r`: the part is at his right hand while he brings it, on the right side of the car.
  */
 /** Parts of the tables world/stage/fetch.ts and crew.ts by name (this file imports nothing that needs three.js; timing.test.ts holds them against the tables). */
-export const FETCHED: ReadonlySet<string> = new Set(["tank", "dash", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]);
+export const FETCHED: ReadonlySet<string> = new Set(["tank", "dash", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]), LOW_DOWN: ReadonlySet<string> = new Set(["front_axle 0", "rear_axle 0", "rear_axle 1", "frame 0"]);
 /** Last frame of a clip that runs through once: its end never blends into its beginning. */
 const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds * 30);
+/** Seconds in which the nut comes out of the pocket, and the wrench out of it or back into it (estimate). */
+const POCKET = 0.5;
 /** One pass through a clip that has the phases of the table in it. */
 function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * Math.max(0, Math.min(1, h.u))) * END(clip) }; }
 function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
   // the finished car of 1913: one at its left side, the others behind it; before it rolls they stand with their weight against it
   if (h.part === "car") { const who: ClipName = h.slot === 0 ? "push_car_side" : "push_car_rear"; return moving && h.phase === "move" ? steady(who, n, 0) : idle(`${who}_stand`, n, t); }
   // tank, dash and radiator of 1914, in the arms of one man (world/stage/fetch.ts)
-  if (FETCHED.has(h.part)) { const e = h.at[1] === "r" || h.at === "r" ? "r" : "l"; return h.phase === "move" ? (moving ? steady(`fetch_carry_${e}`, n, 0) : idle(`fetch_hold_${e}`, n, t)) : once(h.part === "dash" ? (h.phase === "seat" || h.phase === "release" ? `dash_seat_${e}` : `dash_lift_${e}`) : h.phase === "seat" || h.phase === "release" ? `fetch_seat_${e}` : `fetch_lift_${e}`, h); }
-  // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top
-  if (BORNE.has(h.part)) return GUIDES.has(`${h.part} ${h.slot}`) ? once("crew_guide", h) : h.phase === "move" ? (moving ? steady("crew_walk", n, 0) : { clip: "crew_lift", phase: END("crew_lift") }) : once(h.phase === "seat" || h.phase === "release" ? "crew_seat" : "crew_lift", h);
+  if (FETCHED.has(h.part)) { const e = h.at[1] === "r" || h.at === "r" ? "r" : "l"; return h.phase === "move" ? (moving ? steady(`fetch_carry_${e}`, n, 0) : idle(`fetch_hold_${e}`, n, t)) : once(`${h.part === "radiator" ? "fetch" : (h.part as "dash" | "tank")}_${h.phase === "seat" || h.phase === "release" ? "seat" : "lift"}_${e}`, h); }
+  // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top; axles and the front of the frame lie nearly on the floor
+  const deep: ClipName = LOW_DOWN.has(`${h.part} ${h.slot}`) ? "crew_floor" : "crew_lift";
+  if (BORNE.has(h.part)) return GUIDES.has(`${h.part} ${h.slot}`) ? once("crew_guide", h) : h.phase === "move" ? (moving ? steady("crew_walk", n, 0) : { clip: deep, phase: END(deep) }) : once(h.phase === "seat" || h.phase === "release" ? (/axle/.test(h.part) ? "crew_down" : "crew_seat") : deep, h);
+  // the motor of 1914 hangs on the hoist: one man leads it, the other is at its chain (world/stage/hoist.ts)
+  if (h.part === "hoist_motor") return h.slot === 0 ? once("hoist_lead", h) : idle("hoist_chain", n, t);
+  // the driver gets on (world/stage/board.ts)
+  if (h.part === "driver") return once(h.at === "r" ? "board_r" : "board_l", h);
   if (!/^wheel/.test(h.part)) return null;
-  const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), run = (clip: ClipName): Playing => ({ clip, phase: frac((u * h.ms) / 1000 / CLIPS[clip].seconds) });
+  const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
+  /** A short stretch at the hip pocket, k = the share of it that is done; `back` runs it the other way. */
+  const pocket = (clip: ClipName, k: number, back = false): Playing => { const c = Math.max(0, Math.min(1, k)); return { clip, phase: (back ? 1 - c : c) * END(clip) }; };
   switch (h.phase) {
     case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
     case "roll": case "move": if (h.u >= 1) return idle(`wheel_hold_${side}`, n, t);   // there already: he waits for the car, the hand on the tread
       return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
-    case "start": return run("wheel_nut");
-    case "rundown": return run("wheel_wrench");
-    case "tighten": return { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
+    case "start": return s < POCKET ? pocket("wheel_fetch", s / POCKET, true) : { clip: "wheel_nut", phase: frac((s - POCKET) / CLIPS.wheel_nut.seconds) };   // the nut from the pocket, then spun on
+    case "rundown": return s < POCKET ? pocket("wheel_fetch", s / POCKET) : s < 2 * POCKET ? pocket("wheel_draw", s / POCKET - 1) : { clip: "wheel_wrench", phase: frac((s - 2 * POCKET) / CLIPS.wheel_wrench.seconds) };   // the empty hand to the pocket, back with the wrench
+    case "tighten": return left < POCKET ? pocket("wheel_draw", 1 - left / POCKET, true) : { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
     default: return once(lift, h);
   }
 }
@@ -191,11 +200,14 @@ export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: 
   const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;
 }
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
-export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number }
+export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number }
+/** Who turns nearly on the spot also has to move his feet: metres of way that a turn by one radian counts for (estimate: a quarter turn takes one step). */
+const PIVOT = 0.45;
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
-export function walk(g: Gait, p: TimedPose & { x: number; z: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
+export function walk(g: Gait, p: TimedPose & { x: number; z: number; heading?: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
   const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { g.clip = clip; g.phase = frac(0.61 * n); }
-  if (made > 0) g.phase = frac(g.phase + back * Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n) * widthOf(n)));
+  const h = p.heading ?? g.h ?? 0, by = h - (g.h ?? h), turned = p.speed > STILL ? PIVOT * Math.abs(by - 2 * Math.PI * Math.round(by / (2 * Math.PI))) : 0; g.h = h;
+  if (made > 0) g.phase = frac(g.phase + back * Math.min(Math.hypot(p.x - g.x, p.z - g.z) + turned, 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n) * widthOf(n)));
   g.x = p.x; g.z = p.z; return g;
 }
 /** Which way his steps run: -1 when he goes to his right in carry_side, or backwards with a load. */

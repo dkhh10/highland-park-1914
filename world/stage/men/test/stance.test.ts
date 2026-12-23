@@ -33,13 +33,14 @@ describe("stance", () => {
     const s = stance(); stand(s, pose(), "stand_rest", 4, DT, 1); let most = 0, stepped = 0, h = s.h; for (let i = 0; i < 240; i++) { stand(s, pose({ heading: 0.3 + Math.PI * 0.9 }), "stand_rest", 4, DT, 1); most = Math.max(most, Math.abs(s.h - h) / DT); h = s.h; if (stepping(s)) stepped++; }
     expect(most).toBeLessThan(TURN * 1.2); expect(stepped).toBeGreaterThan(30); expect(s.step).toBe(-1); expect(Math.abs(s.h - 0.3 - Math.PI * 0.9)).toBeLessThan(0.5);
   });
-  it("keeps every man of both years near his place, exactly there when he carries or pushes, and never jumps", () => {
+  it("keeps every man of both years near his place, on it within half a second when he carries or pushes, and never jumps", () => {
     for (const year of ["1913", "1914"] as Year[]) {
-      const men = new Map<string, Stance>(), bad: string[] = []; let far = 0;
+      const men = new Map<string, Stance>(), since = new Map<string, { t: number; off: number }>(), bad: string[] = []; let far = 0;
       run(year, 90, (f, i) => { for (const p of f.men) {
         let s = men.get(p.id); const fresh = !s; if (!s) men.set(p.id, (s = stance())); const n = numberOf(p.id), { clip } = playOf(p, year, f.t), [x, z, px, pz, h] = [s.x, s.z, s.px, s.pz, s.h];
         stand(s, p, clip, n, DT, sizeOf(n), widthOf(n)); const off = Math.hypot(s.x - p.x, s.z - p.z), own = Math.hypot(p.x - px, p.z - pz), moved = Math.hypot(s.x - x, s.z - z);
-        if (bound(p) && off > 1e-9) bad.push(`${p.id} carries ${off}`); if (off > 0.75) far++;
+        if (!bound(p)) since.delete(p.id); else { // he comes from his own place in his first steps: the way left only shrinks, and is gone in half a second (a snap would be a jump)
+          const q = since.get(p.id) ?? { t: 0, off: APART_MAX + 0.05 }; if (off > q.off + 1e-9 || q.t > 0.5 && off > 0.005) bad.push(`${year} ${p.id} bound for ${q.t.toFixed(2)} s, still ${off.toFixed(3)} off`); since.set(p.id, { t: q.t + DT, off }); } if (off > 0.75) far++;
         if (!fresh && i > 0 && !bound(p) && own < 0.2 && moved > own + 0.08) bad.push(`${year} ${p.id} ${p.action} ${clip} jumps ${moved.toFixed(3)} at ${i}`); void h;
       } });
       expect(bad.slice(0, 6)).toEqual([]); expect(far).toBeLessThan(200);
@@ -50,7 +51,7 @@ describe("stance", () => {
     let seated = 0; const bad: string[] = [], s = new Map<string, Stance>();
     run("1914", 900, (f) => { for (const p of f.men) {
       if (p.op !== "stage.drive" || p.action !== "rest" || p.y < 0.5) continue; seated++; let q = s.get(p.id); if (!q) s.set(p.id, (q = stance())); const { clip } = playOf(p, "1914", f.t); stand(q, p, clip, numberOf(p.id), DT, 1);
-      if (clip !== "sit" || q.x !== p.x || q.z !== p.z || q.h !== p.heading || stepping(q)) bad.push(`${p.id} ${clip}`);
+      if (clip !== "sit" || q.x !== p.x || q.z !== p.z || Math.abs(Math.sin((q.h - p.heading) / 2)) > 1e-9 || stepping(q)) bad.push(`${p.id} ${clip}`);
     } });
     expect(seated).toBeGreaterThan(60); expect(bad.slice(0, 4)).toEqual([]);
   });

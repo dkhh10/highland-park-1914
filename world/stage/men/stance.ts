@@ -10,9 +10,9 @@ import { spread, type ClipName } from "./timing";
 /** `x, z, h`: feet and facing as drawn; `lx, lz`: lean, metres sideways per metre of height; `step`: 0..1 how far a step has gone, -1 none. */
 export interface Stance {
   x: number; z: number; h: number; lx: number; lz: number; step: number; dur: number; foot: number; halves: number;
-  x0: number; z0: number; h0: number; x1: number; z1: number; h1: number; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; /** Arms turned up (rad), so that the hands meet the height of the work. */ lift: number; walked: boolean; set: boolean;
+  x0: number; z0: number; h0: number; x1: number; z1: number; h1: number; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; /** Arms turned up (rad), so that the hands meet the height of the work. */ lift: number; walked: boolean; /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean;
 }
-export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, foot: 0, halves: 1, x0: 0, z0: 0, h0: 0, x1: 0, z1: 0, h1: 0, px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, set: false });
+export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, foot: 0, halves: 1, x0: 0, z0: 0, h0: 0, x1: 0, z1: 0, h1: 0, px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, ph: 0, arrive: 0, tied: false, set: false });
 
 /** How far (m, rad) a man lets his work or his place drift before he moves his feet. */
 export const DRIFT = { work: 0.11, wait: 0.3 } as const, TWIST = { work: 0.2, wait: 0.5 } as const;
@@ -27,8 +27,8 @@ const PUSHING: Partial<Record<ClipName, readonly [number, number]>> = { push: [1
 export const pivotOf = (clip: ClipName): readonly [number, number] => CLIPS[clip].pivot ?? PUSHING[clip] ?? [1.4, 0];
 /** Way against facing (rad) up to which a walking man is turned into his way; beyond it he steps back. */
 export const ABOUT = 2.1;
-/** Quickest turn of the body (rad/s). */
-export const TURN = 5.5;
+/** Quickest turn of the body (rad/s): 240 degrees. Healthy adults turning on the spot peak at 190 +- 27 degrees a second (Sensors 2022, 22, 9322, table 2): the mean and two deviations. */
+export const TURN = 4.2;
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const both = (n: number, k: number): number => 2 * spread(n, k) - 1;
 const ease = (u: number): number => u * u * (3 - 2 * u);
@@ -57,15 +57,25 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
   // who walks freely looks where he goes, not where the plan already has him facing; else his feet would slide sideways
   const v2 = Math.hypot(s.vx, s.vz), off = walks && !tied && v2 > 0.35 ? wrap(Math.atan2(s.vx, s.vz) - p.heading) : 0;
-  const want = p.heading + (Math.abs(off) < ABOUT ? off : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
-  if (tied || !s.set || (gone > 1.2) || (!walks && Math.hypot(p.x - s.x, p.z - s.z) > 1.2)) {
-    // exactly where the choreography has him; also after a jump of the clock
-    s.h = want; [s.x, s.z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want); s.lx = s.lz = 0; s.step = -1; s.set = true; s.walked = walks; s.x0 = s.z0 = 0; return s;
+  // coming to his place he turns to the work while he still walks: seen by the choreography's facing leaving his way
+  const from = wrap(p.heading - s.ph); s.ph = p.heading;
+  if (off === 0 || Math.abs(off) < 0.12) s.arrive = 0; else if (s.set && dt > 0 && Math.abs(from) > 0.6 * dt && from * off < 0) s.arrive = Math.min(1, s.arrive + dt / 0.12);
+  const want = p.heading + (Math.abs(off) < ABOUT ? off * (1 - s.arrive) : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
+  if (!s.set || gone > 1.2 || (!tied && !walks && Math.hypot(p.x - s.x, p.z - s.z) > 1.2)) {
+    // the first time, and after a jump of the clock
+    s.h = want; s.tied = tied; [s.x, s.z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want); s.lx = s.lz = 0; s.step = -1; s.set = true; s.walked = walks; s.x0 = s.z0 = 0; return s;
   }
+  // no quicker than a man can turn, whatever the choreography says
+  const face = (): void => { const e = wrap(want - s.h), most = TURN * dt; s.h += Math.abs(e) < most ? e : Math.sign(e) * most; };
+  if (tied) { // exactly where the choreography has him; what was left of his own place and facing goes in the first steps
+    const k = Math.exp(-dt / 0.12); s.x0 = (s.tied ? s.x0 : s.x - p.x) * k; s.z0 = (s.tied ? s.z0 : s.z - p.z) * k; if (Math.hypot(s.x0, s.z0) < 0.002) s.x0 = s.z0 = 0;
+    s.x = p.x + s.x0; s.z = p.z + s.z0; face(); s.lx = s.lz = 0; s.step = -1; s.walked = walks; s.tied = true; return s;
+  }
+  if (s.tied) { s.tied = false; s.walked = false; }
   const lean = (x: number, z: number, y: number) => { const k = Math.min(1, dt / 0.12), l = Math.hypot(x, z), m = l > 0.17 ? 0.17 / l : 1; s.lx += (x * m / y - s.lx) * k; s.lz += (z * m / y - s.lz) * k; };
   if (walks) {
     const k = Math.exp(-gone / 0.45), dx = s.walked ? s.x0 : s.x - p.x, dz = s.walked ? s.z0 : s.z - p.z; s.x0 = dx * k; s.z0 = dz * k; s.x = p.x + s.x0; s.z = p.z + s.z0;
-    const e = wrap(want - s.h), most = TURN * dt; s.h += Math.abs(e) < most ? e : Math.sign(e) * Math.max(most, Math.abs(e) * Math.min(1, dt * 9)); s.walked = true; s.step = -1; lean(0, 0, 1); return s;
+    face(); s.walked = true; s.step = -1; lean(0, 0, 1); return s;
   }
   s.walked = false;
   if (s.step >= 0) {

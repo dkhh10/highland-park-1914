@@ -7,8 +7,8 @@ import { CLIPS } from "../clipdata";
 
 const FILE = resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin");
 interface Clip { at: number; frames: number }
-/** Steps from frame to frame that are played: a clip with `phases` runs once (timing.test.ts), so its end never meets its beginning. */
-const played = (c: string, q: Clip): number => q.frames - (CLIPS[c as keyof typeof CLIPS]?.phases ? 1 : 0);
+/** Steps from frame to frame that are played: a clip with `phases`, and the way of the hand to the hip pocket and back (`pocket` in timing.ts), runs once, so its end never meets its beginning. */
+const played = (c: string, q: Clip): number => q.frames - (CLIPS[c as keyof typeof CLIPS]?.phases || c === "wheel_fetch" || c === "wheel_draw" ? 1 : 0);
 describe.skipIf(!existsSync(FILE))("crowd.bin", async () => {
   await MeshoptDecoder.ready;
   const u8 = readFileSync(FILE), n = u8.readUInt32LE(0), h = JSON.parse(u8.subarray(4, 4 + n).toString()), dir = new Map<string, any[]>(h.blocks.map((b: any[]) => [b[0], b]));

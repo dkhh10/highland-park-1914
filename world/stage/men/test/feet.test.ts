@@ -5,12 +5,19 @@ import * as THREE from "three/webgpu";
 import { describe, expect, it } from "vitest";
 import type { ManPose, StageFrame } from "../../contract";
 import { Crowd } from "../crowd";
-import { createModule } from "../index";
+import { createModule, isCut } from "../index";
 import { looksFor } from "../looks";
 import { LEG_BONES, LEGS } from "../palm";
 import { at } from "../reach";
 
 const FILE = resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin");
+describe("a cut", () => {
+  it("is a jump of the clock, not a time lapse, a slow picture or a pause", () => {
+    const f = (t: number, speed: number, dt: number) => ({ t, speed, dt });
+    expect(isCut(NaN, f(0, 1, 0))).toBe(false); expect(isCut(1000, f(1033, 1, 1 / 30))).toBe(false); expect(isCut(1000, f(1400, 1, 0.4))).toBe(false); expect(isCut(1000, f(1000, 1, 0))).toBe(false); expect(isCut(0, f(6000, 180, 1 / 30))).toBe(false);
+    expect(isCut(1000, f(40500, 1, 1 / 30))).toBe(true); expect(isCut(1000, f(900, 1, 1 / 30))).toBe(true);
+  });
+});
 describe.skipIf(!existsSync(FILE))("feet on the floor", async () => {
   const real = globalThis.fetch; globalThis.fetch = (async () => new Response(readFileSync(FILE))) as typeof fetch; const t = () => new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1);
   const crowd = await Crowd.load("crowd.bin", { head: t(), headN: t(), arm: t(), armN: t(), mac: t(), mac2: t(), fabrics: t() } as never, looksFor, 620, 1); globalThis.fetch = real;

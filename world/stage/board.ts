@@ -11,11 +11,12 @@ type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 export const BOARD_STEPS = { reach: 0.6, grip: 0.3, lift: 1.1, move: 1.4, seat: 0.8, release: 0.5 } as const;
 /** Where he touches the seat, and where his foot stands on the iron. */
 export const TANK_SEAT: V3 = [0.2, 0.92, -0.3], IRON: V3 = [0.6, 0.44, 0.075];
-interface Way { /** Grips of the hand towards the front and of the hand towards the tail. */ fore: Grip & { on: string }; aft: Grip & { on: string }; /** x sign of his side. */ side: 1 | -1 }
-const rim: Way["fore"] = { on: "steering", p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 };
+interface Way { /** Grips of the hand towards the front and of the hand towards the tail. */ fore: Grip & { on: string }; aft: Grip & { on: string }; /** The front hand once he sits, if it changes its grip. */ sat?: Grip & { on: string }; /** x sign of his side. */ side: 1 | -1 }
+// The left hand takes the rim twice: from outside while he stands beside the car, and as a driver holds it when he sits. No wrist follows one grip through the turn of his body; he lets go as he swings over.
+const rim: Way["fore"] = { on: "steering", p: [0.3574, 1.3123, -0.0465], out: [0.692, -0.721, 0.039], fingers: [0.52, 0.46, -0.72], thick: 0.025 }, drive: Way["fore"] = { on: "steering", p: [0.3586, 1.3131, -0.048], out: [0.591, -0.79, 0.164], fingers: [-0.632, -0.328, 0.702], thick: 0.025 };
 const drum = (side: 1 | -1): Way["aft"] => ({ on: "tank", p: [side * 0.3, 0.927, -0.229], out: [0, -1, 0], fingers: [-side, 0, 0], thick: 0 });
 const board: Way["fore"] = { on: "dash", p: [-0.3, 1.181, 0.56], out: [0, -1, 0], fingers: [0.5, 0, 0.866], thick: 0 };
-export const WAYS: Record<"l" | "r", Way> = { l: { fore: rim, aft: drum(1), side: 1 }, r: { fore: board, aft: drum(-1), side: -1 } };
+export const WAYS: Record<"l" | "r", Way> = { l: { fore: rim, sat: drive, aft: drum(1), side: 1 }, r: { fore: board, aft: drum(-1), side: -1 } };
 export const isBoarding = (part: string | undefined): boolean => part === "driver";
 const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
 const mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -45,6 +46,7 @@ export function onBoard(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
   const h: Held = { x: man.x, y: 0, z: man.z, yaw: man.heading, on: "car", left: null, right: null }; if (!car) return h;
   const W = WAYS[q.at === "r" ? "r" : "l"], s = Math.sin(car.heading), c = Math.cos(car.heading), u = Math.min(1, Math.max(0, q.u)), on = q.phase === "reach" ? ease(u) : 1;
   const dir = (v: V3): V3 => [v[2] * s + v[0] * c, v[1], v[2] * c - v[0] * s], palm = (g: Grip, w: number): Palm => { const p = dir(g.p); return { p: [car.x + p[0], car.y + p[1], car.z + p[2]], out: dir(g.out), fingers: dir(g.fingers), thick: g.thick, w }; };
-  const fore = palm(W.fore, q.phase === "release" ? 1 - ease(u) : on), aft = palm(W.aft, q.phase === "lift" ? 1 - ease((u - 0.4) / 0.35) : q.phase === "move" || q.phase === "seat" || q.phase === "release" ? 0 : on);
+  const sits = q.phase === "seat" || q.phase === "release", hold = q.phase === "release" ? 1 - ease(u) : !W.sat ? on : q.phase === "move" ? 1 - ease((u - 0.02) / 0.42) : q.phase === "seat" ? ease((u - 0.1) / 0.5) : on;
+  const fore = palm((sits && W.sat) || W.fore, hold), aft = palm(W.aft, q.phase === "lift" ? 1 - ease((u - 0.4) / 0.35) : q.phase === "move" || q.phase === "seat" || q.phase === "release" ? 0 : on);
   h.x = car.x; h.y = car.y; h.z = car.z; h.yaw = car.heading; if (W.side > 0) { h.left = fore; h.right = aft; } else { h.right = fore; h.left = aft; } return h;
 }

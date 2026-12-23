@@ -28,33 +28,35 @@ interface Fetch {
   /** Where he stands at the car: ahead of its middle, to its side; and at the table: from the table's middle. */
   at: { a: number; l: number }; table: number;
   /** Middle of the part before his body while he carries it: up, ahead (m). */
-  hold: { up: number; ahead: number };
+  hold: { up: number; ahead: number; /** Turned to his body by so many degrees (135 if not given): so that the end of the steering column passes outside his hip. */ turn?: number };
   /** Where it is held before it goes home, from home: to his side, up, ahead (m). */
   over: V3; kg: number;
 }
 export const FETCH: Record<FetchPart, Fetch> = {
   tank: {
     mid: [0, 0.795, -0.229], high: 1.1623, back: 0.87, lean: 0,
-    // round the end of the drum from behind and below; over the top of it, a hand's breadth past its middle
+    // round the end of the drum from behind and below; over the top of it nearer to his end, so that he presses that end down against the hand below
     near: { p: [0.29, 0.77, -0.358], out: [0, 0.21, 0.98], fingers: [-1, 0, 0], thick: 0 },
-    top: { p: [0.12, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
-    under: { p: [0.27, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
-    at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.44 }, over: [0.34, 0.06, 0], kg: 8,
+    top: { p: [0.21, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.38, 0, -0.925], thick: 0 },
+    under: { p: [0.1, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
+    at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.53 }, over: [0.22, 0.06, 0], kg: 8,
   },
   // The board with coil box, steering column and wheel, held by the board alone: the column runs past his hip and the wheel lies before him.
   dash: {
     mid: [0, 0.979, 0.512], high: 1.4116, back: 0.8755, lean: -0.4731,
     near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
-    top: { p: [0.2, 1.181, 0.56], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
-    under: { p: [0.33, 0.635, 0.562], out: [0, 1, 0], fingers: [-0.954, 0, -0.3], thick: 0 }, edge: [0.33, 0.635, 0.549],
-    at: { a: 0.55, l: 0.8 }, table: 0.66, hold: { up: 1.21, ahead: 0.44 }, over: [0.06, 0.16, 0], kg: 14,
+    // the slide brings the board up to 1.65 m: nobody of 1.63 m reaches over that without his face in it, so his upper hand lies on the front face at the
+    // upright edge before him, the thumb round it, and keeps the board from tipping. That face is to his left all the way: the palm looks inward there, as his arm hangs
+    top: { p: [0.34, 1.05, 0.571], out: [0, 0, -1], fingers: [-0.64, 0.77, 0], thick: 0 },
+    under: { p: [0.26, 0.635, 0.56], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.33, 0.635, 0.549],
+    at: { a: 0.55, l: 0.87 }, table: 0.71, hold: { up: 1.21, ahead: 0.64, turn: 118 }, over: [0.04, 0.16, 0], kg: 14,
   },
   radiator: {
     mid: [0, 0.854, 1.242], high: 1.3857, back: 0.8442, lean: (-19 * Math.PI) / 180,
     near: { p: [0.22, 0.66, 1.194], out: [0, 0, 1], fingers: [-1, 0, 0], thick: 0 },
-    top: { p: [0.13, 1.075, 1.24], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
-    under: { p: [0.222, 0.558, 1.24], out: [-0.3, 0.954, 0], fingers: [-0.954, -0.3, 0], thick: 0 }, edge: [0.22, 0.558, 1.194],
-    at: { a: 1.9, l: 0.7 }, table: 0.6, hold: { up: 1.19, ahead: 0.4 }, over: [0.1, 0.12, 0.06], kg: 14,
+    top: { p: [0.13, 1.075, 1.24], out: [0, -1, 0], fingers: [0, 0, -1], thick: 0 },
+    under: { p: [0.06, 0.557, 1.24], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.22, 0.558, 1.194],
+    at: { a: 1.87, l: 0.63 }, table: 0.6, hold: { up: 1.19, ahead: 0.41 }, over: [0.03, 0.12, 0.3], kg: 14,
   },
 };
 /** Seconds of the phases; `move` is the way and the wait. Estimates. */
@@ -80,15 +82,15 @@ const M = new THREE.Matrix4(), N = new THREE.Matrix4(), P0 = new THREE.Vector3()
 const put = (F: Fetch, x: number, y: number, z: number, yaw: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z).multiply(M.makeTranslation(-F.mid[0], -F.mid[1], -F.mid[2]));
 /** The piece that lies next at the end of the table: its front looks up the slide, so that it stands to him as it will stand over the car. */
 export const onTable = (part: FetchPart, table: number): THREE.Matrix4 => { const F = FETCH[part]; return new THREE.Matrix4().makeRotationX(F.lean).setPosition(TABLE_X[table], F.high, B.southZ - footS(OP[part]) + F.back).multiply(M.makeTranslation(-F.mid[0], -F.mid[1], -F.mid[2])); }; // NORTH + half a turn = 0
-/** Half way by the middle of the part. */
-function mix(F: Fetch, a: THREE.Matrix4, b: THREE.Matrix4, k: number, arc = 0): THREE.Matrix4 {
+/** Half way by the middle of the part; `kq`: how far it has turned. */
+function mix(F: Fetch, a: THREE.Matrix4, b: THREE.Matrix4, k: number, arc = 0, kq = k): THREE.Matrix4 {
   a.decompose(P0, Q0, S); b.decompose(P1, Q1, S); P0.fromArray(F.mid).applyMatrix4(a); P1.fromArray(F.mid).applyMatrix4(b);
-  P0.lerp(P1, k); P0.y += arc; Q0.slerp(Q1, k); return new THREE.Matrix4().compose(P0, Q0, ONE).multiply(M.makeTranslation(-F.mid[0], -F.mid[1], -F.mid[2]));
+  P0.lerp(P1, k); P0.y += arc; Q0.slerp(Q1, kq); return new THREE.Matrix4().compose(P0, Q0, ONE).multiply(M.makeTranslation(-F.mid[0], -F.mid[1], -F.mid[2]));
 }
 const mirror = (v: readonly number[], side: number): V3 => [v[0] * side, v[1], v[2]];
 
 /** 0 = the near hand at the side of the part, 1 = under its corner. */
-const low = (phase: Handling["phase"], u: number): number => (phase === "lift" ? ease((u - 0.12) / 0.26) : phase === "move" ? 1 : phase === "seat" ? 1 - ease((u - 0.56) / 0.22) : 0);
+const low = (phase: Handling["phase"], u: number): number => (phase === "lift" ? ease((u - 0.1) / 0.36) : phase === "move" ? 1 : phase === "seat" ? 1 - ease((u - 0.56) / 0.22) : 0);
 function slip(F: Fetch, k: number): Grip {
   if (k <= 0) return F.near; if (k >= 1) return F.under;
   const A = F.near, B_ = F.under, m = (a: V3, b: V3): V3 => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as V3, n = (v: V3): V3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -104,15 +106,15 @@ function slip(F: Fetch, k: number): Grip {
 export function fetched(q: Pick<Handling, "phase" | "u"> & { part?: string; at: string }, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   const part = q.part as FetchPart, F = FETCH[part], side: 1 | -1 = q.at === "r" ? -1 : 1, u = Math.min(1, Math.max(0, q.u)), sh = Math.sin(man.heading), ch = Math.cos(man.heading);
   // drawn to the body it stands aslant before him, the near end at the same hand as on the table
-  const carry = put(F, man.x + sh * F.hold.ahead, F.hold.up, man.z + ch * F.hold.ahead, man.heading + side * (135 * Math.PI) / 180);
+  const carry = put(F, man.x + sh * F.hold.ahead, F.hold.up, man.z + ch * F.hold.ahead, man.heading + side * ((F.hold.turn ?? 135) * Math.PI) / 180);
   let m: THREE.Matrix4, on: Held["on"] = "hands", w = 1;
   if (q.phase === "reach" || q.phase === "grip") { m = onTable(part, tableOf(man.x)); on = "row"; w = q.phase === "reach" ? ease(u) : 1; }
   // off the table: a little up first, a short stop where the load is taken, then to the body
-  else if (q.phase === "lift") { const k = ease((u - 0.4) / 0.6); m = mix(F, onTable(part, tableOf(man.x)), carry, k, 0.035 * ease(u / 0.22) * (1 - k)); }
+  else if (q.phase === "lift") { const k = ease((u - 0.45) / 0.55); m = mix(F, onTable(part, tableOf(man.x)), carry, k, 0.035 * ease(u / 0.22) * (1 - k), ease((u - 0.35) / 0.5)); }   // turned first, then drawn in: its end does not go through his chest
   else if (q.phase === "move" || !car) m = carry;
   else {
     const home = carMatrix(car as CarPose, new THREE.Matrix4());
-    if (q.phase === "seat") { const over = N.copy(home).multiply(M.makeTranslation(F.over[0] * side, F.over[1], F.over[2])).clone(); m = u < 0.6 ? mix(F, carry, over, ease(u / 0.6)) : mix(F, over, home, ease((u - 0.6) / 0.4)); }
+    if (q.phase === "seat") { const over = N.copy(home).multiply(M.makeTranslation(F.over[0] * side, F.over[1], F.over[2])).clone(); m = u < 0.6 ? mix(F, carry, over, ease(u / 0.45), 0, ease((u - (part === "dash" ? 0.18 : 0.1)) / (part === "dash" ? 0.42 : 0.5)))   /* the board goes out first, then it turns: the column would sweep his belt */ : mix(F, over, home, ease((u - 0.6) / 0.4)); }
     else { m = home; on = "car"; w = q.phase === "release" ? 1 - ease(u) : 0; }
   }
   const palm = (g: Grip): Palm => { const f = (v: readonly number[]): V3 => new THREE.Vector3(...mirror(v, side)).transformDirection(m).toArray() as V3; return { p: new THREE.Vector3(...mirror(g.p, side)).applyMatrix4(m).toArray() as V3, out: f(g.out), fingers: f(g.fingers), thick: g.thick, w }; };
