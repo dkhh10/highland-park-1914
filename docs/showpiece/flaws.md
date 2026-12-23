@@ -55,6 +55,11 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F33 | Men of neighbouring lines lift in the same second | Proven: same timetable (core) | 0 to 3.1 s offset per man, fixed seed, inside the frozen operation times (stage-core 1fdd4e31, not merged) | 1 | no |
 | F34 | A finished 1914 car rolls 1.2 m in the street with nobody on it (found by cars' test) | Proven (core): the driver got off by phase, not when the car stood; 3,874 car-seconds in 900 s | Car parks at the kerb, he gets off when it stands; 0 car-seconds after it by core's count (not merged) | 1 | no |
 | F35 | 1913 rear axle comes late or goes on without hands (core: 19 of 100 sampled cars more than 8 s late, 17 with no hands) | Proven for part: at 20 of 50 stands in the east row the axle and its men's places lay in a column. Rest not proven | Pile moved by cars; not measured again | 1 | no |
+| F36 | 1913 push: the wall-side front wheel rolls through barrels and crates by the window wall (M2 critic, clip 3.0-5.2 s) | Not proven (guess: the hall's props stand in the cars' lane; nothing checks one against the other) | none | 0 | no |
+| F37 | 1913 push: outside the door the car turns on the spot, rear wheel skids sideways (M2 critic, 12.9-13.9 s); steering wheel does not turn at the door (8.5-10 s) | Not proven (guess: the path is rounded with a radius of 1.1 m, far tighter than a car can steer) | none | 0 | no |
+| F38 | 1913 push: the man at the steering wheel walks in front of the rear wheel, his foot goes into the tyre (M2 critic, 11.43-11.67 s) | Not proven | none | 0 | no |
+| F39 | 1913: two men walk through each other (M2 critic, 1.2-1.4 s) | Not proven. Related to F04, which covers waiting men only | none | 0 | no |
+| F40 | 1913: man in cream swings up at 45 degrees, feet together, holding nothing (0.2-0.45 s); a trouser leg drawn out into a wedge at far left (0.1-0.9 s) (M2 critic) | Not proven | none | 0 | no |
 
 Not covered: sound. Nobody outside the team has listened, and no critic can hear.
 
@@ -65,7 +70,7 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 | # | Moment | Lead has looked | Critic | State |
 |---|---|---|---|---|
 | M1 | 1914 wheel | yes | asked 2026-12-23 | open |
-| M2 | 1913 car pushed out | yes, one frame per second only | asked 2026-12-23 | open |
+| M2 | 1913 car pushed out | yes, one frame per second only; missed F36 to F40 | critic 1, 2026-12-23: **not done.** Grips of both men hold in every visible frame, planted feet of the man behind stay put; F36, F37, F38 are the worst flaws (`critics/moment-M2-pushed-out-1.md`) | in work |
 | M3 | 1914 radiator, with M4 | no | - | in work |
 | M4 | 1914 tank | no | - | in work |
 | M5 | 1913 motor and frame | no | - | phases in; waits for the men's next crowd file, then a critic. Rear axle: F35 |
