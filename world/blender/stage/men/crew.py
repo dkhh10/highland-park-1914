@@ -238,13 +238,13 @@ def outfit(name, log=True):
         X = [p["X"][t] for p in dyn]; N = [p["N"][t] for p in dyn]
         for p in sta: M = np.einsum("nb,bij->nij", p["W4"], R[t]); X.append(np.einsum("nij,nj->ni", M, p["V"]) + p["W4"] @ Bt[t]); N.append(np.einsum("nij,nj->ni", M, p["N0"]))
         N = np.concatenate(N).astype(float); return np.concatenate(X).astype(float), N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-    # a cuff can slip off the hand in the cloth simulation: near the wrist no point strays more than 5 cm from where it lies in the other frames
+    # a cuff can slip off the hand in the cloth simulation: below the elbow no point strays more than 6 cm from where it lies in the other frames
     for p in dyn:
         if p["name"] not in ("shirt", "coat"): continue
-        q = np.where((p["W4"] @ np.array([b.split(".")[0] in ("hand", "foreb") or b[0] == "f" and b[1].isdigit() for b in BONES])) > .5)[0]
+        q = np.where((p["W4"] @ np.array([b.split(".")[0] in ("hand", "foreb", "forea") or b[0] == "f" and b[1].isdigit() for b in BONES])) > .5)[0]
         if not len(q): continue
-        X_ = np.asarray(p["X"], float)[:, q]; Mt = np.einsum("nb,tbij->tnij", p["W4"][q], R); off = np.einsum("nb,tbj->tnj", p["W4"][q], Bt); u = np.linalg.solve(Mt, (X_ - off)[..., None])[..., 0]; med = np.median(u, 0); d = u - med; l = np.linalg.norm(d, axis=2); far = l > .05
-        if far.any(): u = med + d * np.minimum(1, .05 / np.maximum(l, 1e-9))[..., None]; X_ = np.einsum("tnij,tnj->tni", Mt, u) + off; p["X"] = np.array(p["X"]); p["X"][:, q] = X_; print("  cuffs of the %s held in %d of %d frames, had strayed %.2f m" % (p["name"], far.any(1).sum(), T, l.max()), flush=True)
+        X_ = np.asarray(p["X"], float)[:, q]; Mt = np.einsum("nb,tbij->tnij", p["W4"][q], R); off = np.einsum("nb,tbj->tnj", p["W4"][q], Bt); u = np.linalg.solve(Mt, (X_ - off)[..., None])[..., 0]; med = np.median(u, 0); d = u - med; l = np.linalg.norm(d, axis=2); far = l > .06
+        if far.any(): u = med + d * np.minimum(1, .06 / np.maximum(l, 1e-9))[..., None]; X_ = np.einsum("tnij,tnj->tni", Mt, u) + off; p["X"] = np.array(p["X"]); p["X"][:, q] = X_; print("  cuffs of the %s held in %d of %d frames, had strayed %.2f m" % (p["name"], far.any(1).sum(), T, l.max()), flush=True)
     AO = np.zeros((T, nv), np.float32); allFh = np.concatenate([F, hF + nv])
     for c, (a, n) in rng_.items():
         k = max(3, n // 8); fr = [int(i * n / k) for i in range(k)]; Q = []
@@ -276,16 +276,19 @@ def hide(name):
     """Takes out the cloth that lies under a coat, waistcoat, apron or bib in every pose, as the viewer rebuilds it: nobody sees it, and in the
     few movements the viewer keeps it would come through. The first lists stay in the file as `idx0` and `pos0`, so this can run again."""
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]; man.setdefault("base", F_["idx"][0] if "idx0" in F_ else len(raw)); F_.setdefault("idx0", F_["idx"]); F_.setdefault("pos0", F_["pos"])
-    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd = man["nd"]; idx, part = g("idx0").reshape(-1, 3), g("part")[:nd]; pos, nrm, wi, ww, W, B, Bn = g("pos0")[:nd], g("nrm")[:nd], g("wi")[:nd], g("ww")[:nd], g("w"), g("bp"), g("bn")
-    pos = g("pos0")[:nd]; cov = [i for i, n in enumerate(man["parts"]) if n in COVERS]; inner = np.isin(part, [i for i, n in enumerate(man["parts"]) if n in ("trousers", "shirt", "button", "braces")]); v = np.where(inner)[0]
-    CF = idx[np.isin(part[np.minimum(idx[:, 0], nd - 1)], cov) & (idx[:, 0] < nd)]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); ok = np.zeros(len(v)); n_ = 0; D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((0, 28, 58)) for a in np.arange(12) * np.pi / 6])
-    for c, d in man["clips"].items() if cov else ():
+    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd = man["nd"]; idx, part = g("idx0").reshape(-1, 3), g("part"); pos, nrm, wi, ww, W, B, Bn = g("pos0"), g("nrm"), g("wi"), g("ww"), g("w"), g("bp"), g("bn")
+    cov = [i for i, n in enumerate(man["parts"]) if n in COVERS]; inner = np.isin(part, [i for i, n in enumerate(man["parts"]) if n in ("trousers", "shirt", "button", "braces")]); v = np.where(inner)[0]; skin_ = np.where((part == man["parts"].index("arm")) & ~hands_of(wi, ww))[0]; ns = len(v); v = np.r_[v, skin_]
+    CF = idx[np.isin(part[idx[:, 0]], cov)] if cov else idx[:0]; SF = idx[np.isin(part[idx[:, 0]], cov + [man["parts"].index("shirt")])]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); ok = np.zeros(len(v)); n_ = 0; D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((0, 28, 58)) for a in np.arange(12) * np.pi / 6])
+    for c, d in man["clips"].items():
         R = resampled(z[c + "_R"], d["frames"]); r = resampled(z[c + "_root"], d["frames"])
         for t in range(0, d["frames"], max(4, d["frames"] // 6)):
-            P = fk(J, R[t], r[t]); w = W[d["at"] + t]; X0 = pos + np.tensordot(w, B, 1); N0 = nrm + np.tensordot(w, Bn, 1); Bt = P - np.einsum("bij,bj->bi", R[t], J); M = np.einsum("nk,nkij->nij", ww, R[t][wi]); X = np.einsum("nij,nj->ni", M, X0) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, N0); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+            P = fk(J, R[t], r[t]); w = W[d["at"] + t]; X0 = pos.copy(); X0[:nd] += np.tensordot(w, B, 1); N0 = nrm.copy(); N0[:nd] += np.tensordot(w, Bn, 1); Bt = P - np.einsum("bij,bj->bi", R[t], J); M = np.einsum("nk,nkij->nij", ww, R[t][wi]); X = np.einsum("nij,nj->ni", M, X0) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, N0); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
             # seen from any side at eye height or above? Counted from 25 mm inside the cloth, so that a place which comes through counts as covered
-            O = X[v] - N[v] * .025; b = BVH(X.astype(float), CF); a = N[v] @ D.T > .35; k, e = np.nonzero(a); t_ = b.rays(O[k], D[e], 2.)[0]; free = np.zeros(len(v), bool); free[k[~((t_ > 0) & (t_ < 1.9))]] = True; ok += ~free; n_ += 1
-    h = np.zeros(len(g("pos")), bool); h[v[ok >= max(n_, 1) * .90]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
+            for lo, hi, C_ in ((0, ns, CF), (ns, len(v), SF)):
+                if not len(C_) or hi == lo: continue
+                q = v[lo:hi]; O = X[q] - N[q] * .025; b = BVH(X.astype(float), C_); a = N[q] @ D.T > .35; k, e = np.nonzero(a); t_ = b.rays(O[k], D[e], 2.)[0]; free = np.zeros(len(q), bool); free[k[~((t_ > 0) & (t_ < 1.9))]] = True; ok[lo:hi] += ~free
+            n_ += 1
+    h = np.zeros(len(g("pos")), bool); h[v[ok >= n_ * np.where(np.arange(len(v)) < ns, .90, .97)]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
     with open(bp, "r+b") as fh: fh.truncate(base); fh.seek(base); fh.write(new)
     F_["pos"] = F_["pos0"]; F_["idx"] = [base, "u4", [int((~drop).sum()), 3]]; json.dump(man, open(jp, "w")); print("  %s: %d of %d triangles lie hidden" % (name, drop.sum(), len(idx)), flush=True)
 
