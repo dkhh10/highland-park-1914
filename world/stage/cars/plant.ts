@@ -38,7 +38,7 @@ export function componentOf(part: string): string {
 const GROUPS_OF: Record<string, string[]> = { front_axle: ["front_axle"], rear_axle: ["rear_axle"], frame: ["frame", "brackets", "springs"], motor: ["motor"], dash: ["dash"], radiator: ["radiator"], tank: ["tank"], muffler: ["muffler"] };
 
 export class Loads {
-  constructor(private readonly parts: Map<string, Part>) {}
+  constructor(readonly parts: Map<string, Part>) {}
   private rests = new Map<string, { m: THREE.Matrix4; h: number }>();
   private cache = new Map<string, Item[]>();
   /** Groups turned as given, lowest point on z = 0 and centred over the origin; h = height (in). */
@@ -114,8 +114,6 @@ export class Loads {
 const M = new THREE.Matrix4(), N = new THREE.Matrix4(), O = new THREE.Matrix4();
 const TRUCK_WHEELS = [[23.6, 8.8], [23.6, -8.8], [-23.6, 8.8], [-23.6, -8.8]].map(([x, y]) => pose(x, y, 6.7));
 const HORSE_X = -38;
-/** Half the length of a component as it lies on the floor (m); the others are shorter than 0.8 m. */
-export const HALF: Record<string, number> = { frame: 1.27, front_axle: 0.75, rear_axle: 0.75, motor: 0.5, muffler: 0.6, dash: 0.75, radiator: 0.35, tank: 0.45 };
 
 export class Plant {
   private readonly roll = new Map<string, number>();
@@ -128,15 +126,20 @@ export class Plant {
   sees?: Sees;
   /** The visitor's eye and the men in this picture, for `hidden`. */
   eye?: { x: number; y: number; z: number }; men: readonly ManPose[] = [];
-  /** Can something be laid down or taken away at this place without being seen (D259): out of the visitor's view, or behind men who stand before it; near by all of its width (2 * half) and a hand's breadth more, farther than 12 m 95 % of it? */
-  hidden(x: number, y: number, z: number, half: number): boolean {
-    if (!this.sees || !this.sees(x, z)) return true; const e = this.eye; if (!e) return false;
-    const D = Math.hypot(x - e.x, z - e.z), a0 = Math.atan2(x - e.x, z - e.z), near = D < 12, W = (half + (near ? 0.1 : 0)) / D, w = near ? 0.14 : 0.15, cover: [number, number][] = [];
-    for (const m of this.men) {
-      const d = Math.hypot(m.x - e.x, m.z - e.z); if (d < 0.5 || d > D - 0.3) continue; const high = e.y + ((y + 0.3 - e.y) * d) / D - m.y; if (high > (near ? 1.3 : 1.45)) continue; // over his shoulder
-      const a = Math.atan2(m.x - e.x, m.z - e.z) - a0, q = a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); cover.push([q - w / d, q + w / d]);
+  private readonly samples = new Map<string, THREE.Vector3[]>();
+  /** Can these parts be laid down or taken away where they are drawn without being seen (D259)? Judged by points of the parts themselves: each is out of the visitor's view or behind a man who stands before it; nearer than 12 m all of them, and well behind him, farther off three quarters of them (measured at stand 35: no man ever covers a frame there by more than 82 % before the gang takes it up). */
+  hidden(items: readonly (readonly [string, THREE.Matrix4])[]): boolean {
+    if (!this.sees) return true; const e = this.eye; let n = 0, open = 0, near = false; const v = new THREE.Vector3();
+    for (const [part, m] of items) {
+      let q = this.samples.get(part);
+      if (!q) { q = []; const g = this.loads.parts.get(part)?.lods; if (!g) continue; const a = g[g.length - 1].getAttribute("position"), k = Math.max(1, Math.floor(a.count / 40)); for (let i = 0; i < a.count; i += k) q.push(new THREE.Vector3().fromBufferAttribute(a as THREE.BufferAttribute, i)); this.samples.set(part, q); }
+      for (const p of q) {
+        v.copy(p).applyMatrix4(m); n++; if (!this.sees(v.x, v.z)) continue; if (!e) return false;
+        const dx = v.x - e.x, dz = v.z - e.z, L = Math.hypot(dx, dz), w = L < 12 ? 0.1 : 0.16; if (L < 12) near = true;
+        if (!this.men.some((o) => { const a = ((o.x - e.x) * dx + (o.z - e.z) * dz) / L; return a > 0.5 && a < L - 0.2 && Math.abs((o.x - e.x) * dz - (o.z - e.z) * dx) / L < w && e.y + ((v.y - e.y) * a) / L < o.y + 1.45; })) { open++; if (near) return false; }
+      }
     }
-    let n = 0; for (let i = 0; i < 40; i++) { const a = ((i + 0.5) / 20 - 1) * W; if (cover.some(([p, q]) => a > p && a < q)) n++; } return n >= (near ? 40 : 38);
+    return open <= (near ? 0 : 0.25 * n);
   }
   /** Parts of the kits that lie on the floor, and those a gang takes hold of now. */
   private readonly laid = new Set<string>();
@@ -195,7 +198,7 @@ export class Plant {
         const base = at(px, 0, pz, isCrewed(comp) ? own.heading : p.heading + (hash(p.x * 3 + p.z) - 0.5) * 0.1); // what several men lift lies where their grips are (crew.ts)
         this.kitAt.set(p.id, base);
         // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place or men stand before it, at the latest when somebody reaches for it
-        if (!this.laid.has(p.id) && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && !this.wanted.has(p.id) && !this.hidden(p.x, 0.1, p.z, HALF[comp] ?? 0.4)) continue;
+        if (!this.laid.has(p.id) && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && !this.wanted.has(p.id) && !this.hidden(this.loads.unit(comp, 0, "kit").map(([part, m]) => [part, new THREE.Matrix4().multiplyMatrices(base, m)] as const))) continue;
         this.laid.add(p.id);
         this.items(this.loads.unit(comp, 0, "kit"), base, p.id, hash(p.z) * 100);
       }
@@ -236,8 +239,8 @@ export class Plant {
       for (let k = 0; k < n; k++) { const q = polylineAt(p, k / n); out.push(["side_rail", at(wx(q.X), 0, wz(q.Y), h)]); }
       const q = polylineAt(p, 0.12); for (const s of [1, -1]) out.push(["press", at(wx(q.X) + s * 1.05, 0, wz(q.Y), s > 0 ? -Math.PI / 2 : Math.PI / 2)]);
     }
-    // tools along the lines, half under the rail and clear of the feet of the men who go along (they walked through them at 0.66 m)
-    for (const [l, x] of B.lineX.entries()) for (let s = 3; s < B.chainEndM - 2; s += 2.04 * 1.5) { const q = s * 3.7 + l * 11, side = hash(q) > 0.5 ? 1 : -1; if (hash(q + 2) > 0.3) out.push(["tools", at(x + side * (0.44 + 0.04 * hash(q + 3)), 0, B.southZ - s - hash(q + 4), hash(q + 5) * 0.3 - 0.15)]); }
+    // tools along the lines, half under the rail and clear of the feet of the men who go along (they walked through them at 0.66 m); none where the two men at the hoist go up to the line
+    for (const [l, x] of B.lineX.entries()) for (let s = 3; s < B.chainEndM - 2; s += 2.04 * 1.5) { const q = s * 3.7 + l * 11, side = hash(q) > 0.5 ? 1 : -1; if (hash(q + 2) > 0.3 && Math.abs(s + hash(q + 4) - ZONES[10].mid) > 2.5) out.push(["tools", at(x + side * (0.44 + 0.04 * hash(q + 3)), 0, B.southZ - s - hash(q + 4), hash(q + 5) * 0.3 - 0.15)]); }
     // small parts for the fitters: racks, benches and bundles on the column rows, clear of the men (estimate)
     const kinds = ["bin_rack", "bench", "rods", "bin_rack", "barrel", "bench"];
     for (let i = 0; i + 1 < COLUMN_Z.length; i++) {
