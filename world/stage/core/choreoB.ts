@@ -11,7 +11,7 @@ import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from ".
 import type { Spot } from "../handling";
 import { DROP, dropAt, dropPhase, hoistSpot } from "../hoist";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
-import { B, CAR, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
+import { B, CAR, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { wayToKerb, type Way } from "./way";
 import { WheelCrew, type WheelMan } from "./wheels";
@@ -19,17 +19,20 @@ import { WheelCrew, type WheelMan } from "./wheels";
 /** Metres of the car's way before the zone of operation 10 when its men take their places at the hoist: 15 s (estimate). */
 const HOIST_READY = 0.45;
 
-/** Straight there; where a column stands in between, round it on the side away from the nearest line. */
-function roundColumn(p: P2, q: P2): P2[] {
-  const hx = COLUMN_HALF + 0.12, hz = COLUMN_HALF + COLUMN_THINGS + 0.05;
-  for (const cx of COLUMN_X) for (const cz of COLUMN_Z) {
-    let a = 0, b = 1; for (const [u, d, h] of [[p[0] - cx, q[0] - p[0], hx], [p[1] - cz, q[1] - p[1], hz]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(u) >= h) b = -1; continue; } const s = (-h - u) / d, e = (h - u) / d; a = Math.max(a, Math.min(s, e)); b = Math.min(b, Math.max(s, e)); }
-    if (a >= b || (Math.abs(p[0] - cx) < hx && Math.abs(p[1] - cz) < hz) || (Math.abs(q[0] - cx) < hx && Math.abs(q[1] - cz) < hz)) continue;
-    const line = B.lineX.reduce((m, x) => (Math.abs(x - cx) < Math.abs(m - cx) ? x : m)), x = cx - Math.sign(line - cx) * (COLUMN_HALF + 0.32), y = Math.sign(q[1] - p[1]) || 1;
-    return [[x, cz - y * hz], [x, cz + y * hz], q];
+/** Straight there; where columns stand in between, round each of them on the side away from the nearest line. */
+function roundColumn(p: P2, q: P2, deep = 0): P2[] {
+  const hz = COLUMN_HALF + COLUMN_THINGS + 0.05; let first = 1, at: P2 | null = null;
+  for (let i = 0; i < COLUMN_X.length; i++) for (const cz of COLUMN_Z) {
+    const c = columnBox(i, cz), x0 = c.x0 - 0.12, x1 = c.x1 + 0.12, z0 = cz - hz, z1 = cz + hz, within = ([x, z]: P2) => x > x0 && x < x1 && z > z0 && z < z1;
+    let a = 0, b = 1; for (const [u, d, lo, hi] of [[p[0], q[0] - p[0], x0, x1], [p[1], q[1] - p[1], z0, z1]]) { if (Math.abs(d) < 1e-6) { if (u <= lo || u >= hi) b = -1; continue; } const s = (lo - u) / d, e = (hi - u) / d; a = Math.max(a, Math.min(s, e)); b = Math.min(b, Math.max(s, e)); }
+    if (a < b - 1e-6 && a < first && !within(p) && !within(q)) { first = a; at = [i, cz]; }
   }
-  return [q];
+  if (!at || deep > 12) return [q];
+  const [i, cz] = at, c = columnBox(i, cz), line = B.lineX.reduce((m, x) => (Math.abs(x - COLUMN_X[i]) < Math.abs(m - COLUMN_X[i]) ? x : m)), x = line > COLUMN_X[i] ? c.x0 - 0.32 : c.x1 + 0.32, y = Math.sign(q[1] - p[1]) || 1, on: P2 = [x, cz + y * hz];
+  return [[x, cz - y * hz], on, ...roundColumn(on, q, deep + 1)];
 }
+/** The same for a way with corners. */
+const roundColumns = (from: P2, way: P2[]): P2[] => way.flatMap((q, i) => roundColumn(i ? way[i - 1] : from, q));
 
 interface Car {
   id: number; x: number; y: number; z: number; heading: number; stage: string | null; rolled: number;
@@ -41,7 +44,7 @@ interface Seat { m: string; line: 1 | 2 | 3 | 0; side: 1 | -1; k: number; statio
 
 /** Columns as metres along the lines, evenly spaced (20-ft grid). */
 const COLUMN_S = COLUMN_Z.map((c) => B.southZ - c).sort((a, b) => a - b);
-const COLUMN_BOXES: Box[] = COLUMN_X.flatMap((cx) => COLUMN_Z.map((cz) => ({ x0: cx - COLUMN_HALF, x1: cx + COLUMN_HALF, z0: cz - COLUMN_HALF - COLUMN_THINGS, z1: cz + COLUMN_HALF + COLUMN_THINGS })));
+const COLUMN_BOXES: Box[] = COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z)));
 const FRAME_SEAT_SIDE = 0.61; // side-line track height: chassisLayout SIDE_SEAT_FT (2 ft, estimate)
 const STACK = 0.152; // 6 in per frame lying flat: chassisLayout STACK_PITCH_FT (estimate)
 /** Height of the frame's underside above the tyre plane (wheel radius 15 in, springs over the axles; estimate). */
@@ -566,7 +569,7 @@ export class ChoreoB {
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
-      } else a.step(g, t, dt, roundColumn);
+      } else a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => roundColumn(p, q));
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit && !a.moving) a.pose.speed = 0;

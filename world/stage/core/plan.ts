@@ -29,6 +29,14 @@ export const COLUMN_HALF = 0.31;
 /** Coats, buckets and small boxes stand against the north and south faces of the columns, so deep (m, hall): men go round them. */
 export const COLUMN_THINGS = 0.3;
 export const COLUMN_X = JOHN_R.rowsX.map(wx); // [middle row, west row]
+/** The switchboards on the west face of the west row's columns stand out so far (m, hall). */
+export const COLUMN_BOARD = 0.21;
+/** What men walk round at a column: the column with its things, and its switchboard. */
+export function columnBox(i: number, z: number): ColumnBox {
+  const x = COLUMN_X[i], bare = { x0: x - COLUMN_HALF, x1: x + COLUMN_HALF, z0: z - COLUMN_HALF, z1: z + COLUMN_HALF };
+  return { x0: bare.x0 - (i === 1 ? COLUMN_BOARD : 0), x1: bare.x1, z0: bare.z0 - COLUMN_THINGS, z1: bare.z1 + COLUMN_THINGS, bare };
+}
+interface ColumnBox { x0: number; x1: number; z0: number; z1: number; bare?: ColumnBox }
 /** Column lines over the whole hall (20-ft grid, phase of the built rows). */
 export const COLUMN_Y_FT: number[] = JOHN_R.facadeY.filter((y) => y > 95 && y < 750);
 export const COLUMN_Z = COLUMN_Y_FT.map(wz);
@@ -62,12 +70,12 @@ export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
     { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.1, out: 813.8 },
-    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 765, out: 772.7 },
+    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 764.4, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
   walk: { C: 790.2, E: 811.2, W: 771.6 },
   /** Loading docks at the south end: truck rows and the stock behind them (ft). */
-  dockCols: 11, dockY: [112.5, 105.6], dockStockY: 100.9, dockX: [747.5, 814.5] as [number, number], crossY: 120.6, crossBackY: 117.6,
+  dockCols: 11, dockY: [112.5, 105.6], dockStockY: 100.9, dockX: [747.5, 814.5] as [number, number], crossY: 119.9, crossBackY: 117.2,
   /** Finished cars of row 1 go round the north end of the rows (ft). */
   northY: 730,
   /** Gap line used for walking, measured from the car on the south side of the gap (m). */
@@ -118,23 +126,20 @@ export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
   const pitch = 0.62, aside = 0.28;
   let side = 1;
   for (const line of [0, 1, 2] as const) {
-    for (let z = wz(122); z > wz(718); z -= pitch) {
+    for (let z = wz(122); z > wz(718); z -= line === 2 ? pitch : 0.1) {
       if (line === 2) {
         // third choice: along the stock of the west bay, clear of the shafts
-        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2)) && Math.floor(-z / 3.1) % 4) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
+        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2))) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
         continue;
       }
-      if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + 0.3)) continue;
+      if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + COLUMN_THINGS + 0.22)) continue; // clear of what stands against the columns
       if (Math.abs(z - wz(VISITOR_Y_FT)) < 1.6 && line === 1) continue;
       if (line === 0) {
         const g = columnDodge(gapZ(nearestGap(z)));
         if (Math.abs(g - z) < 0.5) continue;
       } else if (TRUCK_OPENINGS_Z.some((m) => Math.abs(m - z) < 0.95)) continue;
-      if (line === 1) { // trucks pass on both sides of the west columns: one row, no wider than the columns
-        if (!out.length || out[out.length - 1].line !== 1 || out[out.length - 1].z - z > 0.8) out.push({ x: COLUMN_X[1] - 0.03, z, line });
-        continue;
-      }
-      out.push({ x: COLUMN_X[line] + (side = -side) * aside, z, line });
+      // one row, no wider than the columns: men and trucks pass on both sides
+      const last = out[out.length - 1]; if (last?.line !== line || last.z - z > 0.8) out.push({ x: COLUMN_X[line] - (line ? 0.03 : 0.12), z, line });
     }
   }
   return out;
