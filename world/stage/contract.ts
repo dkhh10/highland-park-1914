@@ -16,6 +16,25 @@ export type ManAction = "work" | "walk" | "push_truck" | "carry" | "wait" | "res
 /** Where the hands are, for the clip family. */
 export type WorkReach = "floor" | "low" | "waist" | "over_frame" | "overhead" | "pit";
 
+/** One part in hand, in this order (D259). The part is carried from the start of `lift` to the end of `seat`; before that it rests in its stock, after that on the car. */
+export type HandlingPhase = "reach" | "grip" | "lift" | "move" | "seat" | "release" | "tighten";
+/**
+ * What a man does with a part now. The part's pose follows from ONE pure function of this, the grip table (cars), the place of the
+ * man or men and the car: the picture of the part, the hands and the test all read that function, and there is no second path.
+ * The phases divide the operation's simulated time and never change it; how they divide it is an estimate of the choreography.
+ */
+export interface Handling {
+  /** Part in the grip table, for example wheel_f, and which of its places on the car, for example fl; "" when there is only one. */
+  part: string; at: string;
+  /** His hold on the part in the grip table, and how many men have hold of it: they share one phase, one `u` and one pose. */
+  slot: number; crew: number;
+  phase: HandlingPhase;
+  /** 0..1 inside the phase, and the length of the phase in simulated ms. */
+  u: number; ms: number;
+  /** Car it goes on; null when that is not known yet. */
+  carId: number | null;
+}
+
 export interface ManPose {
   /** Stable simulation worker id: appearance is a hash of it, the same in every run. */
   id: string;
@@ -33,6 +52,8 @@ export interface ManPose {
   target: [number, number, number] | null;
   /** Part in the hands or on the truck. */
   carrying: string | null;
+  /** The part he is handling, phase by phase; absent or null for all other work. */
+  handling?: Handling | null;
 }
 
 export interface CarPose {
