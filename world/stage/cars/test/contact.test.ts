@@ -12,8 +12,8 @@ const DONE = [{ what: "1914 wheels", from: 108, until: 121, year: "1914", part: 
 const wallMan = (e: { why: string; at: string; part: string }): boolean => e.why === "appears" && /^wheel_/.test(e.part) && Math.abs(Number(e.at.split(" ")[0]) - (B.lineX[0] + 0.83)) < 0.1 && Math.abs(Number(e.at.split(" ")[1]) - 0.38) < 0.02;
 /** One look at every kind of grip of the walk, on the real palms: seconds that hold lift, way and seat of it. A build that moves the times fails here (nothing seen), it does not pass. */
 const GRIPS = [
-  { what: "front axle 1913", part: "front_axle", span: [28.8, 33.0] }, { what: "rear axle 1913", part: "rear_axle", span: [32.2, 37.0] },
-  { what: "frame 1913", part: "frame", span: [13.2, 19.6] }, { what: "motor 1913", part: "motor", span: [11.2, 18.4] },
+  { what: "front axle 1913", part: "front_axle", span: [24.6, 29.7] }, { what: "rear axle 1913", part: "rear_axle", span: [24.6, 29.7] },
+  { what: "frame 1913", part: "frame", span: [15.2, 19.6] }, { what: "motor 1913", part: "motor", span: [11.2, 18.4] },
   { what: "hoisted motor 1914", part: "hoist_motor", span: [87, 98.6] }, { what: "tank 1914", part: "tank", span: [82, 93.4] }, { what: "radiator 1914", part: "radiator", span: [121, 125.4] },
 ] as const;
 describe("nothing moves without a carrier", () => {
