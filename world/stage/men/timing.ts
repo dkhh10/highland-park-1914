@@ -152,12 +152,12 @@ export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number 
 export const sizeOf = (n: number): number => 0.926 + 0.062 * (spread(n, 1) + spread(n, 3));
 /** Breadth and depth of a man against his height, 0.93 slight to 1.09 heavy (estimate). */
 export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spread(n, 4));
-/** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. */
+/** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. Nobody sidesteps faster than 0.9 m/s. */
 export interface Side { across: number; on: boolean }
 export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: number, dt: number): ClipName {
   const way = Math.hypot(dx, dz); if (clip !== "carry") { s.across = 0; s.on = false; return clip; }
   if (way > 1e-4) s.across += ((dx * Math.cos(heading) - dz * Math.sin(heading)) / way - s.across) * Math.min(1, dt / 0.15);
-  const a = Math.abs(s.across); s.on = a > (s.on ? 0.55 : 0.75); return s.on ? "carry_side" : clip;
+  const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;
 }
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number }
