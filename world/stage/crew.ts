@@ -86,7 +86,7 @@ export function crewed(q: Pick<Handling, "phase" | "u"> & { part?: string; slot?
   const [kx, ky, kz] = kitOf(part, car), [dl, da] = left(part, u); let m: THREE.Matrix4, on: Held["on"] = "hands", w = 1;
   if (q.phase === "reach" || q.phase === "grip") { m = moved(C, car, kx, ky - car.y, kz, C.turn); on = "floor"; w = q.phase === "reach" ? ease(u) : 1; }
   // a finger's breadth first, there the load is taken, then up from the knees; it comes straight with the car on the way
-  else if (q.phase === "lift") { const y = u < 0.45 ? 0.015 * ease(u / 0.2) : 0.015 + (C.up - ky + car.y - 0.015) * ease((u - 0.45) / 0.55); m = moved(C, car, kx, ky - car.y + y, kz, C.turn); }
+  else if (q.phase === "lift") { const y = u < 0.25 ? 0.015 * ease(u / 0.2) : 0.015 + (C.up - ky + car.y - 0.015) * ease((u - 0.25) / 0.75); m = moved(C, car, kx, ky - car.y + y, kz, C.turn); }
   else if (q.phase === "move") m = moved(C, car, kx * dl, C.up, kz * da, C.turn * (1 - ease(u * 1.4)));
   else if (q.phase === "seat") { m = moved(C, car, 0, C.up * (1 - ease((u - 0.12) / 0.82)), 0, 0); if (me.ready) w = ease(u / 0.32); }
   else { m = moved(C, car, 0, 0, 0, 0); on = "car"; w = q.phase === "release" ? 1 - ease(u) : 0; }

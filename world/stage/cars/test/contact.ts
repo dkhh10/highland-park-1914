@@ -46,7 +46,7 @@ async function crowd(): Promise<Crowd> {
 }
 
 /** The part's surface, for the shortest way to a point given in the part's own frame. */
-class Skin {
+export class Skin {
   private readonly t: Float32Array; private readonly box = new THREE.Box3();
   constructor(g: THREE.BufferGeometry) {
     const a = g.getAttribute("position"), ix = g.index, n = ix ? ix.count : a.count; this.t = new Float32Array(n * 3);
@@ -66,11 +66,13 @@ class Skin {
     return best;
   }
 }
-interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
-interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
+export interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
+export interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
 
+/** One picture of the walk, for other questions than who carries what (clash.ts). `bone`: a point of a man's body in the rest pose, where it is drawn now; null when he is not drawn as a body. */
+export interface Picture { t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
 /** `until`: seconds of the walk; `from`: count only from here on. */
-export async function contact(o: { from?: number; until?: number; each?: (t: number) => void } = {}): Promise<Report> {
+export async function contact(o: { from?: number; until?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) skins.set(n, (s = new Skin(parts.get(n)!.lods[0]))); return s; };
   const men = createMen(crowd), camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 400);
   await men.init({ camera, scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p } as unknown as StageContext);
@@ -119,6 +121,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     for (const c of f.cars) if (c.stage === "started") shakes.add(c.id);
     cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
     const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, cut = seen0.distanceTo(eye) > 1, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1 || cut; seen0.copy(eye); last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
+    if (count) o.look?.({ t: l.t, year: year!, dt, jump, f, eye, look, now, old, body: (id) => men.dev.slotOf(id)?.body ?? null, clip: (id) => men.dev.slotOf(id)?.clip ?? null, hands, bone: (id, b, p, out) => { const s = men.dev.slotOf(id); if (!s) return null; const o0 = s.slot * C.stride * 4, q = o0 + b * 12, tail = o0 + C.h.bones * 12 + 32 + 8, at = (r: number) => D[q + r] * p[0] + D[q + r + 1] * p[1] + D[q + r + 2] * p[2] + D[q + r + 3]; return out.set(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]); } });
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
       const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart

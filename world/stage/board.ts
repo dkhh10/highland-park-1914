@@ -28,7 +28,7 @@ export interface Foot { p: V3; down: boolean }
  */
 export function boarding(at: "l" | "r", phase: HandlingPhase, u: number): { p: V3; turn: number; hips: V3; first: Foot; second: Foot } {
   const s = WAYS[at].side, m = (v: V3): V3 => [v[0] * s, v[1], v[2]], face = -s * Math.PI / 2;
-  const floor: V3 = m([0.74, 0, 0.08]), up: V3 = m([0.56, 0.44, 0.05]), over: V3 = [0.2 + (s < 0 ? -0.12 : 0), 0.62, -0.12];
+  const floor: V3 = m([0.74, 0, 0.08]), up: V3 = m([0.56, 0.44, 0.05]), over: V3 = [0.2 + (s < 0 ? -0.22 : 0), 0.62, -0.12];
   const f0 = m([0.72, 0, 0.19]), iron = m(IRON), f1: V3 = [0.24, 0.6, 0.36], g0 = m([0.72, 0, -0.04]), g1: V3 = [0, 0.7, 0.32];
   const stand = (p: V3): V3 => [p[0], p[1] + 0.93, p[2]], sit: V3 = [TANK_SEAT[0], TANK_SEAT[1] + 0.1, TANK_SEAT[2]], arch = (a: V3, b: V3, k: number, h: number): V3 => { const q = mix(a, b, ease(k)); q[1] += h * Math.sin(Math.PI * Math.min(1, Math.max(0, k))); return q; };
   if (phase === "reach" || phase === "grip") return { p: floor, turn: face, hips: stand(floor), first: { p: f0, down: true }, second: { p: g0, down: true } };

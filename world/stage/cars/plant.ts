@@ -337,10 +337,10 @@ export class Plant {
     while (st.floor.length > Math.max(0, onFloor)) st.floor.splice(st.floor.indexOf(Math.max(...st.floor)), 1);
     for (let k = 0; k < slots.length && st.floor.length < onFloor; k++) if (k !== st.at && !st.floor.includes(k)) st.floor.push(k);
     if (step > 2 || Math.abs(this.eyeZ - (B.southZ - slots[0][1])) > 18) for (let k = 0; k < own; k++) { const m = Math.max(...st.floor); if (k !== st.at && k !== st.next && m >= own && m !== st.next && !st.floor.includes(k)) st.floor[st.floor.indexOf(m)] = k; }
-    const goal = st.next >= 0 && st.next < own ? st.next : st.next >= 0 ? 0 : st.at, [hx, hs] = slots[st.r >= 0 ? goal : 0], LIFT = y0 + DROP.lift;
+    const goal = st.next >= 0 && st.next < own ? st.next : st.next >= 0 ? 0 : st.at, [hx, hs] = slots[st.r >= 0 ? goal : 0], LIFT = y0 + DROP.lift + 0.018; // hangs as high as hoist.ts takes it over
     for (const k of st.floor) {
       const g = k !== st.next || k < own ? 0 : st.r >= 0 ? 1 : ease((st.a - DROP.across - 0.01) / (DROP.down - DROP.across - 0.01));
-      this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0] + (hx - slots[k][0]) * g, 0, B.southZ - slots[k][1] - (hs - slots[k][1]) * g, NORTH), `${p.id}/${k}`, k);
+      this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0] + (hx - slots[k][0]) * g, 0, B.southZ - slots[k][1] - (hs - slots[k][1]) * g + 0.018, NORTH), `${p.id}/${k}`, k); // 18 mm: so that it lies plumb under the slings
     }
     for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, at(slots[k][0], 0, B.southZ - slots[k][1], NORTH), hash(k + 0.5)); // an empty cradle stays where it stands
     let X = hx, S = hs, Y = LIFT, load = p.count > 0 && (!busy || st.r >= BACK.down);
