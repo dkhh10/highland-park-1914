@@ -30,3 +30,24 @@ Faults by harm (seconds of the film): idle men, hands on hips (44-65, 9-22); the
 **Fairness, the point to take most seriously:** the 1913 trails contain men fetching parts, while fetching and preparing are not modelled for 1914 (D253). Part of the calm of 1914 is walking left out. Also only 1914 finishes a car, and 1913 gets the litter and the dark bay.
 
 Would convince: the same engine twice (carried in 1913, lowered in 1914); one man followed over several cars; one chassis followed from bare frame to drive-off; trails with a key and the parts carriers of both years.
+
+## Film critic (Opus): blind stills, film, own cameras in the live scene
+
+**Blind old against new** (8 stills, 4 each; key opened by the lead afterwards): the four new ones took ranks 1 to 4 (3.5, 3, 3, 3), the four old ones ranks 5 to 8 (2, 2, 1.5, 1.5). "By a full class", mainly sunlight, floor and haze. The old version won one point: its men bend over the work with their hands on it.
+Limits: one critic; different rooms and subjects (the old version shows no men in this hall), old stills are engine renders and new ones film frames; the new frames were chosen by the lead.
+
+Scores: alive 2.5; photoreal 2.5 (empty building 3.5 to 4, men 2); engaging 3.5.
+Faults in order: nobody works; mannequins up close; clones and intersecting bodies; torn edges on everything that moves; car floats and driver stiff; dashes sink through the platform; black shadows on men; west side unfinished; outside door D a stage set; soft picture and one brown grade.
+Good: sun through the window grid, the floor, columns and depth, engines and chain track, the change of year, the light trails, the last composition.
+Two-second test: with a man near the camera no; without people yes for two or three views.
+"A convincing building inhabited by unconvincing men."
+
+**Disagreement between critics:** the film critic finds the trails self-explaining ("in seconds without a word"), the engineer calls them the best idea but asks for a key, both newcomers did not understand them in 1913. The newcomers count here, since they are the audience.
+
+## Decisions of the lead
+
+1. Men come first; no further work on the hall except the west side and the outside later.
+2. The walk is rebuilt around one engine (carried in 1913, lowered in 1914) and one car that grows.
+3. **Declined:** "give every man near the camera a task". The model has them waiting (D253), so that would be invented work. Instead the walk looks for moments and places where men really work.
+4. Trails get a key, the D252 sentence and a line that fetching is not modelled for 1914.
+5. Round 1 is a clear win over the old version in the blind test. The two-round rule of the mandate starts from here, on "alive" and on the men.
