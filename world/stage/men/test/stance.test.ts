@@ -3,7 +3,7 @@ import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
 import { APART_MAX, bound, climb, LIFT, stance, stand, stepping, TURN, type Stance } from "../stance";
 import { CLIPS } from "../clipdata";
-import { numberOf, playOf, sizeOf } from "../timing";
+import { numberOf, playOf, sizeOf, widthOf } from "../timing";
 
 const pose = (o: object = {}) => ({ x: 10, y: 0, z: 5, heading: 0.3, action: "wait" as const, target: null, carrying: null, ...o }) as Parameters<typeof stand>[1];
 const DT = 1 / 60;
@@ -38,7 +38,7 @@ describe("stance", () => {
       const men = new Map<string, Stance>(), bad: string[] = []; let far = 0;
       run(year, 90, (f, i) => { for (const p of f.men) {
         let s = men.get(p.id); const fresh = !s; if (!s) men.set(p.id, (s = stance())); const n = numberOf(p.id), { clip } = playOf(p, year, f.t), [x, z, px, pz, h] = [s.x, s.z, s.px, s.pz, s.h];
-        stand(s, p, clip, n, DT, sizeOf(n)); const off = Math.hypot(s.x - p.x, s.z - p.z), own = Math.hypot(p.x - px, p.z - pz), moved = Math.hypot(s.x - x, s.z - z);
+        stand(s, p, clip, n, DT, sizeOf(n), widthOf(n)); const off = Math.hypot(s.x - p.x, s.z - p.z), own = Math.hypot(p.x - px, p.z - pz), moved = Math.hypot(s.x - x, s.z - z);
         if (bound(p) && off > 1e-9) bad.push(`${p.id} carries ${off}`); if (off > 0.75) far++;
         if (!fresh && i > 0 && !bound(p) && own < 0.2 && moved > own + 0.08) bad.push(`${year} ${p.id} ${p.action} ${clip} jumps ${moved.toFixed(3)} at ${i}`); void h;
       } });

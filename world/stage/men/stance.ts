@@ -37,14 +37,14 @@ function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [numbe
   const d = Math.hypot(x, z), k = d > APART_MAX ? APART_MAX / d : 1; return [p.x + x * k, p.z + z * k];
 }
 
-/** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure. */
-export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number): Stance {
+/** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure, `wide` = his breadth against his height. */
+export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1): Stance {
   const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand;
   if (dt > 0) { const k = Math.min(1, dt / 0.4); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
   s.px = p.x; s.pz = p.z;
   if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; // the clip has its work at one height; the arms make up the difference to the work he really has
     const [sy, sz] = CLIPS[clip].pivot ?? [1.4, 0], b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = works && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
-    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size - s.hand[i]) * k; } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
+    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size * (i === 1 ? 1 : wide) - s.hand[i]) * k; } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
   const want = p.heading + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
   if (tied || !s.set || (gone > 1.2) || (!walks && Math.hypot(p.x - s.x, p.z - s.z) > 1.2)) {
     // exactly where the choreography has him; also after a jump of the clock

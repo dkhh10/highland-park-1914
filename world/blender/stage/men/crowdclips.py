@@ -253,7 +253,10 @@ def build(name, B):
 
 WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
 def drive(B, pitch=-7, at=1., over=2., price=.8):
-    """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim."""
+    """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim.
+
+    The origin is the point where he touches the tank: 0.30 behind the middle of the wheelbase, 0.20 to the left, 0.92 up in the car's frame.
+    One number for three modules: core sends it (choreoB.ts, SEAT and SEAT_UP), the cars' tank is under it, WHEEL and PEDALS count from it."""
     J = B.J; R, r = B.cut("18_08", 70, 290, (100, 150), 12); R, r = B.plant(R, r); T = len(R); ph = np.arange(T) / T; R = spine_pitch(R, pitch); s_ = B.W[:13380]; seat = np.where(sum(s_[:, BI[b]] for b in ("pelvis", "thigh.L", "thigh.R")) > .8)[0]; r = np.tile([0., .11, -.03], (T, 1)); unit = lambda v: v / np.linalg.norm(v)
     def legs(t):
         P = fk(J, R[t], r[t])

@@ -29,7 +29,7 @@ export async function loadCrowd(url: (p: string) => string, shadowLayer: number,
   const h = await Crowd.header(url("stage/men/crowd.bin")), names = (k: string) => h.parts.filter((p) => p.kind === k).map((p) => p.name.replace(/^head_/, ""));
   return Crowd.load(url("stage/men/crowd.bin"), await loadCrowdTextures((n) => url(`stage/men/${n}`), names("outfit"), names("head"), ["neutral"]), looksFor, 620, shadowLayer, gl);
 }
-export function wardrobeOf(c: Crowd): Wardrobe { return { outfits: c.parts.filter((p) => p.kind === "outfit").map((p) => ({ body: p.body, foreman: p.foreman, dyes: p.dyes! })), heads: c.parts.filter((p) => p.kind === "head").map((p) => ({ body: p.body, tone: p.tone!, bare: p.bare })) }; }
+export function wardrobeOf(c: Crowd): Wardrobe { return { outfits: c.parts.filter((p) => p.kind === "outfit").map((p) => ({ body: p.body, foreman: p.foreman, share: p.share, dyes: p.dyes! })), heads: c.parts.filter((p) => p.kind === "head").map((p) => ({ body: p.body, tone: p.tone!, bare: p.bare })) }; }
 
 const NECK = [1.4, 0] as const;
 
@@ -53,7 +53,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       for (const p of f.men) {
         let m = men.get(p.id);
-        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), slot: -1, frame: -9, wait: 0, plays: [] })); }
+        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), slot: -1, frame: -9, wait: 0, plays: [] })); }
         // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
         const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = crowd.keep === 1 || lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
         ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15; const seen = fr.intersectsSphere(ball), cast = d < SHADOW && lit(p), fresh = (now + m.n) % every === 0 || now - m.frame >= every;
@@ -61,7 +61,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
         let slot = m.slot, before = m.slot;
         if (fresh) {
           const since = m.wait; m.wait = 0; const now_ = playOf(p, f.year, f.t, f.speed), name = now_.clip, clip = have(part.body, name);
-          walk(m.gait, p, name, since, f.speed); stand(m.st, p, name, m.n, since, m.cast.scale);
+          walk(m.gait, p, name, since, f.speed); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide);
           const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= crowd.keep)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock

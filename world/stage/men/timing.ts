@@ -149,12 +149,14 @@ export function clipOf(p: TimedPose, year: Year, t: number, speed = 1): ClipName
 export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number { return play(p, year, clock(t, speed)).phase; }
 
 /** Height of man n against the figure he is made from. */
-export const sizeOf = (n: number): number => 0.952 + 0.085 * spread(n, 1);
+export const sizeOf = (n: number): number => 0.932 + 0.062 * (spread(n, 1) + spread(n, 3));
+/** Breadth and depth of a man against his height, 0.93 slight to 1.09 heavy (estimate). */
+export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spread(n, 4));
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number }
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
 export function walk(g: Gait, p: TimedPose & { x: number; z: number }, clip: ClipName, dt: number, speed: number): Gait {
   const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { g.clip = clip; g.phase = frac(0.61 * n); }
-  if (made > 0) g.phase = frac(g.phase + Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n)));
+  if (made > 0) g.phase = frac(g.phase + Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n) * widthOf(n)));
   g.x = p.x; g.z = p.z; return g;
 }

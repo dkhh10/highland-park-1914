@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
 import { CLIPS } from "../clipdata";
-import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose } from "../timing";
+import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -77,7 +77,7 @@ describe("clip and phase of a man", () => {
   });
   it("steps by the ground really gone, the same for everyone who counts along", () => {
     const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0 }; walk(g, p, "walk", 1 / 60, 1); const from = g.phase; let turns = 0, was = from;
-    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
+    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7) * widthOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
     expect(turns).toBe(10); expect(Math.min(Math.abs(g.phase - from), 1 - Math.abs(g.phase - from))).toBeLessThan(1e-6);
     const h = g.phase; walk(g, p, "walk", 1 / 60, 1); expect(g.phase).toBe(h);
   });
