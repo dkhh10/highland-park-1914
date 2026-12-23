@@ -583,7 +583,7 @@ export class ChoreoA {
       const c = this.leaving.find((l) => l.unit === p.unit), s = standAt(p.stand);
       const x = c?.x ?? s.x, z = c?.z ?? s.z, h = c?.heading ?? standHeading(s.row), i = [...this.pushers.keys()].filter((k) => this.pushers.get(k)!.unit === p.unit).indexOf(m);
       const rolling = !!c && c.s > 0.02;
-      const slot = s.row === 0 ? (i ? 1 : 0) : i ? 2 : 3, P = PUSH[slot], a = this.agents.get(m)!, [gx, gz] = local(x, z, h, P.z, P.x); // one steers at the car's left and pushes, one pushes behind (handling.ts); beside the west row the columns leave no room at the car's side
+      const slot = i ? 1 : 0, P = PUSH[slot], a = this.agents.get(m)!, [gx, gz] = local(x, z, h, P.z, P.x); // one steers at the car's left and pushes, one pushes behind (handling.ts)
       // he takes hold when the car is done and he stands at his place, and lets go only at the end of the way
       if (this.jump) p.hold = c ? t - REACH - GRIP : undefined;
       else if (c && p.hold === undefined && a.goal?.key === `out:${p.unit}` && !a.moving && a.left < 0.05) p.hold = t;
