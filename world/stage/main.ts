@@ -171,7 +171,7 @@ const tour = new Tour({
 let readying: Promise<void> | null = null;
 /** 1914 runs on behind the scenes of the guided walk; whoever goes there himself finds it where it has got to. */
 function getReady(seconds: number): void {
-  const go = () => tour.running && year === "1913" && !change.running && !wantYear;
+  const go = () => tour.running && year === "1913" && !wantYear;
   readying = sims["1914"].runOn(seconds, untilDrop, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 4))).catch(() => undefined).then(() => { readying = null; });
 }
 /** The year shown runs on under the held picture; no frame is made until then. */
@@ -179,7 +179,7 @@ let skipping: Promise<unknown> | null = null;
 function skipTo(test: (f: StageFrame) => boolean, limit: number): void {
   const go = () => tour.running;
   // begins after the frame in which it was asked for, so that the picture to hold is there
-  skipping = Promise.resolve().then(() => sims[year].runUntil(test, limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0)))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
+  skipping = Promise.resolve().then(() => sims[year].runUntil((f) => test((lastFrame = f)), limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0)))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
 }
 function showRound(): void {
   if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;

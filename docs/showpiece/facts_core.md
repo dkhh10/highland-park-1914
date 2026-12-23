@@ -102,10 +102,10 @@ that Ford used them here." The panel also says that the ways between the work pl
 |---|---|
 | The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
 | Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (5.5 s in all; again after the first time: 1.1 s) | staging |
-| First moments: the 1913 simulation is entered 1041.4 s after its opening state, 3.5 s before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
+| First moments: the 1913 simulation is entered 1085.6 s after its opening state, 3.5 s before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
 | The guided walk (about 90 s, `tour.ts`): one motor carried and set by hand, the lines of 1913, a finished car pushed out; then from one place the change, a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off | staging |
 | Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
-| How long the plant ran on, 1913 first view excepted: 1, 87, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
+| How long the plant ran on, 1913 first view excepted: 14, 87, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
 | How the motor travels inside operation 10 | estimate, see facts_cars.md |
 
 Traffic of 1913, two faults of the choreography found and mended on 23 December: two finished cars that came to door D from both ends of the aisle
@@ -147,6 +147,24 @@ Targets: main thread 6 ms, met in all four views; GPU 11 ms, not met (best quart
   change at half the distance they did (the finest ends at 1.3 m), except tank, chain and rails, where straps and round rollers were lost. The sun shadow costs 0.7 ms, so caching its static part would gain little: not done.
 - **GPU numbers count only when every frame waits for the GPU.** With frames in the queue the work of other programs lands inside
   our passes. The table of 22 December that stood here before (13.8 ms) was measured with a queue.
+
+### Edges, light on the men, tone curve (round 4)
+
+Torn edges: share of the picture that differs by more than 24 of 255 from the same moment settled, 1600x900, 60 steps a second. Old view of the aisle with one
+part off at a time: all on 1.62 %, contact occlusion off 1.58, reflections off 1.54, haze off 1.79, full resolution 1.19, no history 6.42. So the cause is the
+history of the temporal upscaling around things that move, at 0.55 of the size. Now, with the last tone curve: aisle 1.62 to 1.09 %, walking visitor 2.71 to
+1.72, west 0.72 to 0.42. A tone curve that shows more in the shade also shows more of the difference, so the gain in edges alone is not smaller than that.
+
+Cost of the new upscaling, local exposure and probe light together, 1440p, old and new by turns, five rounds, load 17 to 21: 1914 start +0.67 ms (quarters 0.65 to
+0.73; frame 17.53), 1913 start +0.64 (0.20 to 0.90; frame 13.71). An earlier run at load 40 gave +0.46 for 1914. The upscaling itself costs no more than before.
+
+Tone curve: contrast 1.2 around 0.18 as before, but with a shoulder; the old one cut off everything above 0.75. Chosen by the shape of the curve, not by a photograph.
+
+Reach: a man of 1914 stands so that his work is 0.78 m before him or nearer (estimate; an arm's length with a slight bend). Heavy parts of 1913 are carried by a
+group at 0.45 m/s and held 0.7 s over their place (estimates, `HAUL` in `ops.ts`); the men's places at the part are estimates too, set by where the hands lie.
+
+Open: a cool gloss on the floor in the shade beside sun patches, also under a car or a truck. It stays with reflections off and with haze off; it comes from the
+hall's analytic reflection of the window wall and the sky near the sun (`hall/ambient.ts`), which does not know that something stands between.
 
 ### What each pass costs, and what holds the frame rate (round 3)
 
