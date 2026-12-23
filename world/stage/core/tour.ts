@@ -154,7 +154,7 @@ export class Tour {
     },
     { // the ways of that hall
       year: "1913", secs: STORY["1913"].end + 1.6,
-      beats: [[0, (h) => h.ready(DROP)], [1, (h) => { h.trace(true); h.words("", "Each man leaves a line where he walks.", 6); }], [STORY["1913"].end + 1.5, (h) => h.trace(false)]],
+      beats: [[0, (h) => h.ready(DROP)], [1, (h) => { h.trace(true); h.words("", "Every man draws a line where he walks.", 6); }], [STORY["1913"].end + 1.5, (h) => h.trace(false)]],
       pose: (t) => this.above(t),
     },
     { year: "1913", secs: PATIENCE, need: { test: (f) => !!pushed(f), limit: 400 }, beats: [[0.8, (h) => h.words("", "Finished. Two men push it out.", 5)]], pose: (t, dt, f) => this.door(t, dt, f) },
@@ -169,7 +169,7 @@ export class Tour {
     },
     { // its lines, from the same place and looking the same way
       year: "1914", on: true, secs: STORY["1914"].end + 2.4,
-      beats: [[1.6, (h) => { h.trace(true); h.words("", "Now the car leaves the line.", 5); }], [STORY["1914"].end + 2.3, (h) => h.trace(false)]],
+      beats: [[1.6, (h) => { h.trace(true); h.words("", "The same minutes, the same place. Now it is the cars that go.", 5); }], [STORY["1914"].end + 2.3, (h) => h.trace(false)]],
       pose: (t, dt) => { const p = this.above(t - 0.6), e = 1 - Math.exp(-dt * 2.6); this.yaw += Math.atan2(Math.sin(p[3] - this.yaw), Math.cos(p[3] - this.yaw)) * e; this.pitch += (p[4] - this.pitch) * e; return [p[0], p[1], p[2], this.yaw, this.pitch]; },
     },
     ...GROW.map((g, i): Shot => ({
