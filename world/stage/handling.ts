@@ -201,17 +201,18 @@ export function rowPlace(x: number, z: number, count: number, i: number): { x: n
 
 /** The finished chassis of 1913 is pushed out by two men (S001 p.136: "pushed along by hand"; who steers, and where they take hold: estimate).
  *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels,
- *  his left hand on the rim of the steering wheel and the right one against the back of the tank; slot 1 is behind, both palms against the rear cross member.
+ *  his left hand on the rim of the steering wheel and the right one high on the back of the oval tank; slot 1 is behind, the heels of both hands against the upper edge of the rear cross member.
  *  Where columns leave no room at its side, 2 and 3 push behind it next to each other and nobody steers. */
 export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
   { x: 0.8, z: -0.55, turn: -0.35, on: { left: "dash", right: "tank" },
     left: { p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 },
-    right: { p: [0.3, 0.8, -0.36], out: [0, 0, 1], fingers: [-0.6, 0.8, 0], thick: 0 } },
+    right: { p: [0.3, 0.9134, -0.287], out: [0, -0.887, 0.461], fingers: [-0.85, 0.243, 0.468], thick: 0 } },
   { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
-    left: { p: [0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [-0.2, 0.98, 0], thick: 0 },
-    right: { p: [-0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [0.2, 0.98, 0], thick: 0 } },
+    // on the upper rear edge, the fingers over the top: flat against the member the wrist would have to bend past 110 degrees (men, tried on the body)
+    left: { p: [0.16, 0.728, -1.341], out: [0, -0.7071, 0.7071], fingers: [-0.1, 0.7036, 0.7036], thick: 0 },
+    right: { p: [-0.16, 0.728, -1.341], out: [0, -0.7071, 0.7071], fingers: [0.1, 0.7036, 0.7036], thick: 0 } },
   ...([1, -1] as const).map((m) => {
-    const inner: Grip = { p: [m * 0.14, 0.7, -1.342], out: [0, 0, 1], fingers: [m * 0.2, 0.98, 0], thick: 0 }, outer: Grip = { p: [m * 0.4, 0.61, -1.342], out: [0, 0, 1], fingers: [m * 0.2, 0.98, 0], thick: 0 };
+    const edge = (x: number, y: number): Grip => ({ p: [m * x, y, -1.341], out: [0, -0.7071, 0.7071], fingers: [m * 0.1, 0.7036, 0.7036], thick: 0 }), inner = edge(0.14, 0.728), outer = edge(0.4, 0.638);
     return { x: m * 0.36, z: -2.03, turn: 0, on: { left: "frame", right: "frame" }, left: m > 0 ? outer : inner, right: m > 0 ? inner : outer };
   }),
 ];
