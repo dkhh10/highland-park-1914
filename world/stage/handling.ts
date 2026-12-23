@@ -158,8 +158,8 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
-    far(palm(h, other, part(u, 0.4, 0.68)));
-    near(u < 0.68 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.68, 0.98), WHEEL.r));
+    far(palm(h, other, part(u, 0.5, 0.94)));
+    near(u < 0.6 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.6, 0.98), WHEEL.r));
   } else if (car) {
     const hub = hubOf(car, q.at), yaw = wrap(car.heading + (side > 0 ? 0 : Math.PI));
     if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }

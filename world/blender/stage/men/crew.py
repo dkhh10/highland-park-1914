@@ -9,9 +9,9 @@ from bake import MAT, THICK, untangle, hems, lift, iron, boundary, cloth_part, c
 from scipy.ndimage import gaussian_filter1d as gf
 from scipy.spatial import cKDTree
 
-K, GAIT = 32, ("walk", "carry", "push", "carry_side"); ROWS = 12
+K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l"); ROWS = 12
 RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedirs(RAW, exist_ok=True)
-CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side"]
+CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench"]
 LINING, CANVAS = (.050, .046, .044), (.36, .32, .235)
 # what sets an outfit apart beyond its cut: dyes (linear colours to choose from) and fabrics; estimates inside the census tone shares
 WHITE, STRIPE, GREY, BLUE, TAN, DARK_ = (.52, .50, .45), (.33, .34, .36), (.22, .22, .22), (.150, .172, .210), (.34, .28, .20), (.085, .085, .09)
@@ -271,14 +271,31 @@ def outfit(name, log=True):
     at.write(os.path.join(CACHE, "outfit_" + name)); return parts
 
 
+FEAT = ("pelvis", "spine2", "chest", "uparm.L", "uparm.R", "forea.L", "forea.R", "thigh.L", "thigh.R", "shin.L", "shin.R")
+def newcomers(name):
+    """Folds for clips that came after this outfit was made: those of the simulated poses most like theirs. Nothing else in the file changes."""
+    jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); F_ = man["files"]; raw = open(bp, "rb").read(); z, cl, _ = clips_of(name[-1].upper())
+    # the first weights stay in the file as `w0`, so this can run again; what `hide` wrote after them goes, so run `hide` afterwards
+    F_.setdefault("w0", F_["w"]); man.setdefault("clips0", man["clips"]); F_["idx"], F_["pos"] = F_.pop("idx0", F_["idx"]), F_.pop("pos0", F_["pos"]); a, ty, s = F_["w0"]; end = a + int(np.prod(s)) * 4; assert end <= len(raw), name; w = np.frombuffer(raw, "<f4", int(np.prod(s)), a).reshape(s); old = man["clips0"]; man.pop("base", None)
+    feat = lambda R: (R[:, [BI[b] for b in FEAT if b in BI]]).reshape(len(R), -1); have = man["simulated"]; fs = np.concatenate([feat(resampled(z[c + "_R"], old[c]["frames"])) for c in have]); ws = np.concatenate([w[old[c]["at"]:old[c]["at"] + old[c]["frames"]] for c in have]); W_, meta, at = [], {}, 0
+    for c in CLIPN:
+        n = cl[c][1]
+        if c in old: q = w[old[c]["at"]:old[c]["at"] + n]
+        else: d = ((feat(resampled(z[c + "_R"], n))[:, None] - fs[None]) ** 2).sum(2); h = np.exp(-(d - d.min(1, keepdims=True)) / .35); q = gf(h @ ws / h.sum(1, keepdims=True), 1.2, axis=0, mode="nearest" if "lift" in c else "wrap"); print("  %s %s: nearest simulated pose %.2f away (rms of the frames)" % (name, c, float(np.sqrt(d.min(1).mean()))))
+        W_.append(q); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
+    W_ = np.concatenate(W_).astype("<f4"); man["clips"] = meta; F_["w"] = [end, "f4", list(W_.shape)]
+    with open(bp, "r+b") as fh: fh.truncate(end); fh.seek(end); fh.write(W_.tobytes())
+    json.dump(man, open(jp, "w"))
+
+
 def calm(name):
     """A sleeve or hem that snaps within one frame of the cloth simulation: that clip's movements are smoothed over a few frames."""
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); a, _, s = man["files"]["w"]
     with open(bp, "r+b") as fh:
         fh.seek(a); w = np.frombuffer(fh.read(int(np.prod(s)) * 4), "<f4").reshape(s).copy(); n = 0
         for c, d in man["clips"].items():
-            q = w[d["at"]:d["at"] + d["frames"]]; had = np.abs(np.roll(q, -1, 0) - q).max(); tries = 0
-            while np.abs(np.roll(q, -1, 0) - q).max() > .85 and tries < 6: q[:] = gf(q, .7, axis=0, mode="wrap"); tries += 1
+            once = "lift" in c; snap = lambda q: np.abs(np.diff(q, axis=0) if once else np.roll(q, -1, 0) - q).max(); q = w[d["at"]:d["at"] + d["frames"]]; had = snap(q); tries = 0
+            while snap(q) > .85 and tries < 6: q[:] = gf(q, .7, axis=0, mode="nearest" if once else "wrap"); tries += 1
             if tries: n += 1; print("  %s %s: a jump of %.2f smoothed %d times" % (name, c, had, tries))
         if n: fh.seek(a); fh.write(w.astype("<f4").tobytes())
 
@@ -345,7 +362,7 @@ def through(name, K_=32, look=None):
 
 
 # ------------------------------------------------------------------ what the hands hold
-WRENCHES = ("line_wrench", "frame_low", "line_low", "bend_low", "kneel", "stand_tool")
+WRENCHES = ("wheel_wrench", "line_wrench", "frame_low", "line_low", "bend_low", "kneel", "stand_tool")
 
 
 def tools():
@@ -429,6 +446,9 @@ if __name__ == "__main__":
     elif a == "tools": tools()
     elif a == "through":
         for n in sys.argv[2:] or INFO: through(n)
+    elif a == "newcomers":
+        for n in sys.argv[2:] or INFO:
+            if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): newcomers(n)
     elif a == "hide":
         for n in INFO:
             if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): calm(n); hide(n)

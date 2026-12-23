@@ -1,5 +1,5 @@
 // Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead), and about which line he turns his arms (or bends his back) to work a little higher or lower: up, ahead.
-export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true }> = {
+export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true; /** One pass along the phases of world/stage/handling.ts, no loop: where each phase lies in the clip. */ phases?: Readonly<Record<string, readonly [number, number]>> }> = {
   stand_rest: { seconds: 4.033, speed: 0 },
   stand_look: { seconds: 3, speed: 0 },
   stand_hips: { seconds: 3, speed: 0 },
@@ -29,5 +29,11 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   stand_tool: { seconds: 4.033, speed: 0 },
   stand_pocket: { seconds: 4.033, speed: 0 },
   carry_side: { seconds: 0.933, speed: 0.45 },
+  wheel_roll_r: { seconds: 1.333, speed: 1.0944 },
+  wheel_lift_r: { seconds: 3.367, speed: 0, phases: { regrip: [0, 0.2836], lift: [0.2836, 0.6716], seat: [0.6716, 0.9104], release: [0.9104, 1] } },
+  wheel_roll_l: { seconds: 1.333, speed: 1.0944 },
+  wheel_lift_l: { seconds: 3.367, speed: 0, phases: { regrip: [0, 0.2836], lift: [0.2836, 0.6716], seat: [0.6716, 0.9104], release: [0.9104, 1] } },
+  wheel_nut: { seconds: 3.7, speed: 0, hand: [0, 0.7, 0.4], pivot: [1.135, 0.219] },
+  wheel_wrench: { seconds: 3.7, speed: 0, hand: [0, 0.7, 0.38], pivot: [1.14, 0.211] },
 };
-export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side";
+export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side" | "wheel_roll_r" | "wheel_lift_r" | "wheel_roll_l" | "wheel_lift_l" | "wheel_nut" | "wheel_wrench";

@@ -1,11 +1,11 @@
 // Which clip a man plays and where in it he is: a pure function of his pose, the year and the time, with no state
 // and no three.js, so that picture and sound can never disagree. The blows inside a clip are in
 // assets/stage/men/hits.json (docs/showpiece/men_format.md, section 6).
-import type { ManPose, Year } from "../contract";
+import type { Handling, ManPose, Year } from "../contract";
 import { CLIPS, type ClipName } from "./clipdata";
 
 export type { ClipName };
-export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying">;
+export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying" | "handling">;
 
 /** Slower than this (m/s) a man stands. */
 export const STILL = 0.22;
@@ -116,7 +116,24 @@ const steady = (clip: ClipName, n: number, t: number): Playing => ({ clip, phase
 const held = (what: string | null): ClipName => (what && /small|bolt|nut|pin|tool/.test(what) ? "stand_hold" : "hold_load");
 /** Height (m) above which a driver on his way into the car is drawn sitting. */
 const SEAT = 0.45;
+/**
+ * A man with a part in his hands (world/stage/handling.ts). The clip runs along the phases of the table, so his body, the part and the
+ * operation's time cannot come apart. `_r`: the part is at his right hand while he brings it, on the right side of the car.
+ */
+function handles(h: Handling, n: number): Playing | null {
+  if (!/^wheel/.test(h.part)) return null;
+  const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), run = (clip: ClipName): Playing => ({ clip, phase: frac((u * h.ms) / 1000 / CLIPS[clip].seconds) });
+  switch (h.phase) {
+    case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
+    case "roll": case "move": return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
+    case "start": return run("wheel_nut");
+    case "rundown": return run("wheel_wrench");
+    case "tighten": return { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
+    default: { const c = CLIPS[lift], [a, b] = c.phases![h.phase], last = 1 - 1 / Math.round(c.seconds * 30); return { clip: lift, phase: (a + (b - a) * u) * last }; }   // one pass: never blends the end into the beginning
+  }
+}
 function play(p: TimedPose, year: Year, t: number): Playing {
+  const own = p.handling && handles(p.handling, numberOf(p.id)); if (own) return own;
   const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();

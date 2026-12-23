@@ -6,6 +6,7 @@ import { CLIPS, type ClipName } from "../clipdata";
 import { lodAt } from "../crowd";
 import { faceOf } from "../face";
 import { loadCrowd, TOOLS, wardrobeOf } from "../index";
+import { wheelScene } from "./wheel";
 
 const q = new URLSearchParams(location.search), W = Number(q.get("w") ?? 1600), H = Number(q.get("h") ?? 1000);
 const renderer = new THREE.WebGPURenderer({ antialias: q.get("aa") !== "0", alpha: false, trackTimestamp: q.get("ts") !== "0", forceWebGL: q.get("gl") === "1" }); renderer.setPixelRatio(Number(q.get("ss") ?? 1)); renderer.setSize(W, H); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = Number(q.get("exp") ?? 1.15); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; document.body.appendChild(renderer.domElement); await renderer.init();
@@ -37,4 +38,8 @@ api.shot = async (t: number, eye: number[], at: number[], fov: number) => { cam.
 // GPU cost by throughput: frames back to back keep the GPU at full clock; the best of several bursts is the least disturbed
 api.thru = async (n: number, bursts = 6) => { const dev = (renderer as any).backend.device as GPUDevice, o: number[] = [], cpu: number[] = []; for (let b = 0; b < bursts; b++) { await dev.queue.onSubmittedWorkDone(); const t0 = performance.now(); for (let i = 0; i < n; i++) renderer.render(scene, cam); const t1 = performance.now(); await dev.queue.onSubmittedWorkDone(); o.push((performance.now() - t0) / n); cpu.push((t1 - t0) / n); } let up = performance.now(); for (let i = 0; i < 60; i++) await frame(i / 60, 1 / 60); up = (performance.now() - up) / 60; o.sort((a, b) => a - b); return { best: +o[0].toFixed(2), mid: +o[o.length >> 1].toFixed(2), encodeCpu: +Math.min(...cpu).toFixed(2), poseCpu: +up.toFixed(2), menTris: api.tris?.() }; };
 api.gpu = async (n: number) => { const o: number[] = []; for (let i = 0; i < n; i++) { await frame(i / 60, 1 / 60); await (renderer as any).renderAsync(scene, cam); const v = await renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER); if (v) o.push(v as number); } o.sort((a, b) => a - b); return { p25: +o[o.length >> 2].toFixed(2), menTris: api.tris?.(), median: o[o.length >> 1], min: o[0], n: o.length, info: { tris: renderer.info.render.triangles, calls: renderer.info.render.drawCalls } }; };
+if (q.has("wheel")) {   // one man and one wheel instead of the row
+  crowd.group.visible = false; const job = await wheelScene(scene, cam, renderer, (p) => `/@fs${q.get("root")}/assets/${p}`, q.get("wheel")!, q.get("at") ?? "fr"); api.job = job;
+  api.shot = async (t: number, eye: number[], at: number[], fov: number) => { cam.fov = fov; cam.position.set(...(eye as [number, number, number])); cam.lookAt(...(at as [number, number, number])); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); api.now = job.frame(t); await (renderer as any).renderAsync(scene, cam); };
+}
 await api.shot(0, [0, 1.4, 6], [0, .95, 0], 30); api.ready = true; (window as any).__men = api;
