@@ -28,5 +28,6 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   hold_load: { seconds: 4.033, speed: 0 },
   stand_tool: { seconds: 4.033, speed: 0 },
   stand_pocket: { seconds: 4.033, speed: 0 },
+  carry_side: { seconds: 0.933, speed: 0.45 },
 };
-export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket";
+export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side";

@@ -32,7 +32,8 @@ describe.skipIf(!existsSync(FILE))("crowd.bin", async () => {
   it("lets no cloth jump between two frames", () => {
     const bad: string[] = [];
     for (const p of h.parts) {
-      if (!dir.has(p.name + ".w")) continue;
+      if (!p.k) continue; // heads, tools and rags have no cloth; an outfit without its movements is an error
+      if (!dir.has(p.name + ".w")) { bad.push(`${p.name}: movements missing`); continue; }
       const w = new Int16Array(block(p.name + ".w").buffer), st = dir.get(p.name + ".w")![4] / 2;
       for (const [c, q] of Object.entries<Clip>(p.clips)) for (let f = 0; f < q.frames; f++) { let d = 0; for (let j = 0; j < st; j++) d = Math.max(d, Math.abs(w[(q.at + f) * st + j] - w[(q.at + ((f + 1) % q.frames)) * st + j]) / 32767); if (d > 1.1) bad.push(`${p.name} ${c} frame ${f}: ${d.toFixed(2)} of the range`); }
     }

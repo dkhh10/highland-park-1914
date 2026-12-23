@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
 import { CLIPS } from "../clipdata";
-import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose } from "../timing";
+import { aside, BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -77,7 +77,7 @@ describe("clip and phase of a man", () => {
   });
   it("steps by the ground really gone, the same for everyone who counts along", () => {
     const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0 }; walk(g, p, "walk", 1 / 60, 1); const from = g.phase; let turns = 0, was = from;
-    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
+    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7) * widthOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
     expect(turns).toBe(10); expect(Math.min(Math.abs(g.phase - from), 1 - Math.abs(g.phase - from))).toBeLessThan(1e-6);
     const h = g.phase; walk(g, p, "walk", 1 / 60, 1); expect(g.phase).toBe(h);
   });
@@ -103,5 +103,15 @@ describe("hit marks", () => {
       expect(CLIPS[n as keyof typeof CLIPS]?.seconds, n).toBe(c.seconds); expect(c.hits.length).toBeGreaterThan(0);
       let last = -1; for (const h of c.hits) { expect(h.phase).toBeGreaterThanOrEqual(last); last = h.phase; expect(h.phase).toBeLessThan(1); expect(["L", "R"]).toContain(h.hand); expect(["wrench", "tighten", "hammer", "tap", "set", "brace", "heel"]).toContain(h.kind); expect(Math.abs(h.gain)).toBeLessThan(20); }
     }
+  });
+  it("walks his steps backwards when he goes backwards with a load", () => {
+    const go = (dz: number) => { const s: Side = { across: 0, on: false }; for (let i = 0; i < 60; i++) aside(s, "carry", 0, dz / 60, 0, 1 / 60); return steps(s); };
+    expect([go(1.2), go(-1.2), go(0.4), go(-0.4)]).toEqual([1, -1, 1, -1]);
+    const s: Side = { across: 0, on: false, along: -1 }; aside(s, "walk", 0, -1, 0, 0.1); expect(steps(s)).toBe(1);
+  });
+  it("steps sideways with a load when he faces across his way, and only then", () => {
+    const go = (dx: number, dz: number, h: number) => { const s = { across: 0, on: false }; let c = ""; for (let i = 0; i < 60; i++) c = aside(s, "carry", dx / 60, dz / 60, h, 1 / 60); return [c, Math.sign(s.across)] as const; };
+    expect(go(.45, 0, 0)).toEqual(["carry_side", 1]); expect(go(-.45, 0, 0)).toEqual(["carry_side", -1]); expect(go(0, .45, 0)[0]).toBe("carry"); expect(go(0, .45, Math.PI / 2)).toEqual(["carry_side", -1]); expect(go(.45, .1, Math.PI)).toEqual(["carry_side", -1]);
+    expect(aside({ across: 1, on: true }, "walk", 1, 0, 0, .1)).toBe("walk");
   });
 });

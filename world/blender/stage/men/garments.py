@@ -62,12 +62,12 @@ DUCK = dict(rho=.38, ks=1500., kb=260., kappa=1.1e-4)
 WEB = dict(rho=.45, ks=2500., kb=1500., kappa=8.0e-5)
 
 
-def shirt(F, h=.0140, sleeve="rolled", ease=.21, slit=.17, stud=False):
+def shirt(F, h=.0140, sleeve="rolled", ease=.21, slit=.080, stud=False):
     """Pullover work shirt: front with a half placket slit, back, sleeves, neckband. y = world height at the shoulder end."""
     C2 = (F.girth(F.armpit - .04) + ease) / 2; W2 = C2 / 2; yb = F.waist + .046; ya = F.armpit - .035; sx = F.sh["L"][0] + .028; ys = F.sh["L"][1] + .035; nx = .072; yn = float(F.ridge(np.array([nx]))[0]) + .012; ys = min(ys, yn - .025)
     arm = lambda sg: curve((sg * W2, ya), (sg * (sx - .018), ya + .085), (sg * sx, ys), n=30); sho = np.array([(sx, ys), (nx, yn)]); na = seg(plen(arm(1)), h); ns = seg(plen(sho), h); nsd = seg(ya - yb, h); nb = seg(C2, h)
     P = []; 
-    fd = yn - .082; g = .0015; ne = seg(.15, h); nslit = seg(slit, h)
+    fd = yn - .072; g = .0015; ne = seg(.15, h); nslit = seg(slit, h)
     nf = lambda sg: curve((sg * nx, yn), (sg * nx * .86, yn - .045), (sg * g, fd), n=20)
     front = {"hem": (np.array([(-W2, yb), (W2, yb)]), nb), "sideL": (np.array([(W2, yb), (W2, ya)]), nsd), "armL": (arm(1), na), "shL": (sho, ns), "neckL": (nf(1), ne), "slitL": (np.array([(g, fd), (0, fd - slit)]), nslit), "slitR": (np.array([(0, fd - slit), (-g, fd)]), nslit), "neckR": (nf(-1)[::-1], ne), "shR": (sho[::-1] * [-1, 1], ns), "armR": (arm(-1)[::-1], na), "sideR": (np.array([(-W2, ya), (-W2, yb)]), nsd)}
     bd = yn - .018; nbk = seg(.16, h); back = {"hem": (np.array([(-W2, yb), (W2, yb)]), nb), "sideL": (np.array([(W2, yb), (W2, ya)]), nsd), "armL": (arm(1), na), "shL": (sho, ns), "neck": (curve((nx, yn), (nx * .6, bd), (0, bd - .004), (-nx * .6, bd), (-nx, yn)), nbk), "shR": (sho[::-1] * [-1, 1], ns), "armR": (arm(-1)[::-1], na), "sideR": (np.array([(-W2, ya), (-W2, yb)]), nsd)}
@@ -193,12 +193,12 @@ def apron(F, h=.0155, side=.40):
     G.links = lk; pf = G.pid[G.F[:, 0]]; G.fabric["stiff"] = np.where(pf > 0, 8., 1.); return G
 
 
-def braces(F, width=.034, off=.045, sx=.098):
+def braces(F, width=.034, off=.045, sx=.124):
     """Button-on web braces crossing at the back (S382); ends run inside the waistband."""
     P = []; yw = F.waist + .088; f, b = F.torso(1, None, off), F.torso(-1, None, off * .8); one = lambda g, x, y: g(np.array([x]), np.array([y]))[0]
     for sg in (1, -1):
         top = float(F.ridge(np.array([sx]))[0]) + off * .55; q = [one(f, sg * .088, yw), one(f, sg * .094, yw + .12), one(f, sg * (sx + .002), F.armpit), one(f, sg * (sx + .004), top - .06), np.array([sg * sx, top, F.neck[2] + .015]), np.array([sg * (sx - .006), top - .012, F.neck[2] - .05]), one(b, sg * .075, top - .09), one(b, sg * .02, F.armpit - .02), one(b, -sg * .035, yw + .10), one(b, -sg * .055, yw)]
-        P.append(strip(F, "b" + "LR"[sg < 0], curve(*q, n=8), width, slack=.965)[0])
+        P.append(strip(F, "b" + "LR"[sg < 0], curve(*q, n=8), width, slack=.945)[0])
     G = Garment("braces", P, [], dict(WEB), lambda n, c: np.stack([c[:, 0] * .5, c[:, 1] - .03, np.interp(c[:, 1], F.ys, F.sec[:, 2])], 1))
     G.hold = [];
     for p in P: mid = p.P[p.n:2 * p.n]; k = np.where(mid[:, 1] > mid[:, 1].max() - .05)[0]; G.hold += [(G.part[G.off[p.name] + j * p.n + i], .02) for i in k for j in range(p.m)]

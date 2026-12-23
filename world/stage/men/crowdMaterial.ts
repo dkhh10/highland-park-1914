@@ -94,10 +94,10 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
     const dist = (positionWorld as N).sub(cameraPosition).length();
     const S = Fn(() => {
       // eye: uv is the offset from the pupil in units of 12 mm
-      const r = uv.length().mul(12), ang = uv.y.atan(uv.x), fib = hash(ang.mul(40).floor()).mul(.35).add(.75), iris = vA.rgb.mul(fib).mul(mix(1.35, .75, smoothstep(2.2, 5.6, r)));
+      const r = uv.length().mul(12), ang = uv.y.atan(uv.x), fib = hash(ang.mul(40).floor()).mul(.35).add(.75), iris = vA.rgb.mul(fib).mul(mix(1.05, .5, smoothstep(2.2, 5.6, r)));
       const ey = mix(iris, vec3(.36, .315, .28).mul(mix(vec3(1), vec3(.86, .52, .46), smoothstep(8., 13., r))), smoothstep(5.3, 6.1, r)).mul(mix(.35, 1, smoothstep(.2, .9, r.sub(5.5).abs()))).mul(smoothstep(1.7, 2.1, r)).mul(smoothstep(.62, .10, uv.y).mul(.65).add(.35));   // the upper lid shades the ball
       const c = vA.rgb.toVar(), rgh = vA.w.toVar();
-      If(skin, () => { c.assign(mix(cA.rgb.mul(vA.rgb), cH.rgb, head.select(1, 0))); rgh.assign(mix(nA.b, nH.b, head.select(1, 0)).mul(.7).add(.30)); const scalp = smoothstep(1.3, 1.85, uv2.x.negate()).mul(head.select(1, 0)).mul(smoothstep(1, 5, dist).mul(.35).add(.6)); c.assign(mix(c, vec3(vL.z, vL.z.mul(.70), vL.z.mul(.47)), scalp)); rgh.assign(mix(rgh, .75, scalp)); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(.08); }).ElseIf(hair, () => { rgh.assign(.78); c.assign(vA.rgb.mul(uv.x.mul(.7).add(.5)).mul(uv.y.mul(.4).add(.6)).mul(fab.g.mul(1.5).add(fab.r.mul(.5)).add(.55))); }).ElseIf(cloth, () => {
+      If(skin, () => { c.assign(mix(cA.rgb.mul(vA.rgb), cH.rgb.mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b, nH.b, head.select(1, 0)).mul(.7).add(.30)); const scalp = smoothstep(1.3, 1.85, uv2.x.negate()).mul(head.select(1, 0)).mul(smoothstep(1, 5, dist).mul(.35).add(.6)); c.assign(mix(c, vec3(vL.z, vL.z.mul(.70), vL.z.mul(.47)), scalp)); rgh.assign(mix(rgh, .75, scalp)); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(.08); }).ElseIf(hair, () => { rgh.assign(.78); c.assign(vA.rgb.mul(uv.x.mul(.7).add(.5)).mul(uv.y.mul(.4).add(.6)).mul(fab.g.mul(1.5).add(fab.r.mul(.5)).add(.55))); }).ElseIf(cloth, () => {
         c.mulAssign(fab.b.mul(1.5).add(.25)); // single threads are lost beyond arm's length: the slubs and streaks of the cloth, four times coarser, still show
         c.mulAssign((texture(t.fabrics, uv.yx.div(vB.z.fract().max(.02).mul(4.3))) as N).depth(int(vB.z.max(0))).b.sub(.5).mul(.9).add(1)); If(sewn, () => {
           const amount = vL.w, place = m1.b.mul(1.5).clamp(), wear = m2.r, dirt = place.mul(stain.r.mul(1.4).add(.4)).mul(amount.mul(.95).add(.15)).toVar(); c.mulAssign(m2.g.mul(2)); const lum = c.dot(vec3(.3, .6, .1)); // light cloth goes dark where hands wipe; on dark cloth the same dirt is a pale, greasy film
@@ -119,7 +119,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
       return N0.add(dU).add(dM).normalize();
     })();
     this.colorNode = vec4(S.rgb, 1); this.roughnessNode = S.w.clamp(.05, 1); this.metalnessNode = is("metal").or(is("steel")).select(float(.9), float(0));
-    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1)).max(skin.select(.16, .07));
+    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1)).max(skin.select(.16, .36)); // cloth: in clips without a cloth simulation an armpit keeps the dark of a hanging arm; the true tenth percentile is about .3
     this.wrapN = mix(vec3(vB.y), vec3(.14, .05, .03), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); this.glossN = cloth.and(id.lessThan(9).or(is("cap"))).select(float(.3), skin.select(float(.75), float(1))); void roughness;
   }
   /** Threads shade each other: woven cloth throws back far less of a grazing light than a smooth coat of the same roughness. */

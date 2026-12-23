@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { MeshoptSimplifier as S, MeshoptEncoder as E } from "meshoptimizer";
+/** Cloth movements each outfit keeps: 24 leave a mean error of about 5 mm (32: 4 mm) and save a sixth of the download. */
+const MOVES = 24;
 
 const REPO = resolve(import.meta.dirname, "../../../.."), RAW = resolve(REPO, "build/men/raw"), OUT = resolve(REPO, "assets/stage/men");
 await S.ready; await E.ready; mkdirSync(OUT, { recursive: true });
@@ -32,7 +34,7 @@ const wide = (n: string, a: Uint8Array, count: number, stride: number) => { for 
 
 let V = 0, I_ = 0, B = 0;
 function part(raw: Raw, h: { name: string; kind: string; body: string; layer: number; arm: number; looks: any; clips: any }) {
-  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), idx: Uint32Array = get("idx"), { nv, nd, k: K } = man, names: string[] = man.parts;
+  const { get, man } = raw, pos = get("pos"), nrm = get("nrm"), uv = get("uv"), uv2 = get("uv2"), mat = get("mat"), pid = get("part"), ao = get("ao"), wi = get("wi"), ww = get("ww"), idx: Uint32Array = get("idx"), { nv, nd, k: KR } = man, K = Math.min(KR, MOVES), names: string[] = man.parts;
   const at = new Float32Array(nv * 6); for (let i = 0; i < nv; i++) { for (let q = 0; q < 3; q++) at[i * 6 + q] = nrm[i * 3 + q]; at[i * 6 + 3] = uv2[i * 2]; at[i * 6 + 4] = uv2[i * 2 + 1]; at[i * 6 + 5] = mat[i]; }
   const by = new Map<string, number[]>(), strands: { p: number; tri: number[] }[] = names.map((_, p) => ({ p, tri: [] }));
   for (let i = 0; i < idx.length; i += 3) { const p = pid[idx[i]], c = cls(names[p]); if (c === "strand") strands[p].tri.push(idx[i], idx[i + 1], idx[i + 2]); else { let l = by.get(c); if (!l) by.set(c, (l = [])); l.push(idx[i], idx[i + 1], idx[i + 2]); } }
@@ -76,7 +78,7 @@ function part(raw: Raw, h: { name: string; kind: string; body: string; layer: nu
     }
   }
   const ranges = lods.map((l, i) => { const I = l.map((x) => map[x]), big = n > 65535, r = [I_, I.length]; if (I.length) blocks.push({ n: `${h.name}.lod${i}`, b: E.encodeIndexBuffer(bytes(big ? I : Uint16Array.from(I)), I.length, big ? 4 : 2), count: I.length, stride: big ? 4 : 2, kind: "TRIANGLES" }); I_ += I.length; return r; });
-  const w = K ? (get("w") as Float32Array) : null; if (w) { const q = Int16Array.from(w, (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)), T = w.length / K; blocks.push({ n: h.name + ".w", b: E.encodeVertexBuffer(bytes(q), T, K * 2), count: T, stride: K * 2, kind: "ATTRIBUTES" }); }
+  const all = K ? (get("w") as Float32Array) : null, w = all ? Float32Array.from({ length: (all.length / KR) * K }, (_, i) => all[Math.floor(i / K) * KR + (i % K)]) : null; /* sorted by how much they move: the first ones count */ if (w) { const q = Int16Array.from(w, (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767)), T = w.length / K; blocks.push({ n: h.name + ".w", b: E.encodeVertexBuffer(bytes(q), T, K * 2), count: T, stride: K * 2, kind: "ATTRIBUTES" }); }
   const p = { ...h, nv: n, nd: K ? d : 0, k: K, posR: R, uvR: ru, uv2R: ru2, basis: sc, lods: ranges, at: { v: V, b: B } }; V += n; B += (K ? d : 0) * K * 2; console.log(h.name.padEnd(12), `verts ${n} (moving ${K ? d : 0}) tris ${lods.map((l) => l.length / 3).join(" ")}`); return p;
 }
 /** Bone rows as a turn (quaternion) and a shift of 16 bits each; the viewer turns them back into matrices. */
