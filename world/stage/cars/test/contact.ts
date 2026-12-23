@@ -12,6 +12,8 @@ import { looksFor } from "../../men/looks";
 import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
 import { CREWED, isCrewed } from "../../crew";
+import { WHEEL } from "../../handling";
+import { AXIS, HUB, KING, RATIO, steerOf } from "../../steer";
 import { Show } from "../show";
 import { B } from "../../core/plan";
 import { Supply } from "../supply";
@@ -81,7 +83,7 @@ export interface Hand { man: ManPose; side: "L" | "R"; p: THREE.Vector3 }
 export interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Vector3 }
 
 /** One picture of the walk, for other questions than who carries what (clash.ts). `bone`: a point of a man's body in the rest pose, where it is drawn now; null when he is not drawn as a body. */
-export interface Picture { t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
+export interface Picture { /** The clock runs faster than the visitor walks. */ lapse: boolean; t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
 /** `until`: seconds of the walk; `from`: count only from here on. */
 export async function contact(o: { from?: number; until?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) skins.set(n, (s = new Skin(parts.get(n)!.lods[0]))); return s; };
@@ -111,6 +113,14 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     for (const e of middle ? [0] : [0, 1, 2]) { v.copy(p.centre); if (e === 1) v.x += p.radius; if (e === 2) v.y += p.radius; w.copy(v).applyMatrix4(J); v.applyMatrix4(I); if (middle && A && Math.abs(v.y - w.y) < 0.005) w.y = v.y; d = Math.max(d, v.distanceTo(w)); }
     return d;
   };
+  let steered = new Map<number, number>(), steeredOld = new Map<number, number>();
+  const pivot = (part: string, key: string): { at: THREE.Vector3; axis: THREE.Vector3; k: number } | null => part === "steering" ? { at: new THREE.Vector3(...HUB), axis: new THREE.Vector3(...AXIS), k: RATIO }
+    : part === "wheel_f" ? { at: new THREE.Vector3(Number(key) % 2 ? -KING : KING, 0, WHEEL.axle), axis: new THREE.Vector3(0, 1, 0), k: 1 } : null;
+  /** As drift against a car, with the turn about the axis taken out on both pictures. */
+  const pivoted = (t: NonNullable<ReturnType<typeof pivot>>, s: Seen, q: Seen, A: THREE.Matrix4, A0: THREE.Matrix4, a: number, a0: number): number => {
+    const back = (M: THREE.Matrix4, X: THREE.Matrix4, turn: number) => M.copy(X).multiply(new THREE.Matrix4().makeTranslation(t.at.x, t.at.y, t.at.z).multiply(new THREE.Matrix4().makeRotationAxis(t.axis, turn * t.k)).multiply(new THREE.Matrix4().makeTranslation(-t.at.x, -t.at.y, -t.at.z)));
+    return drift(s, q, back(new THREE.Matrix4(), A, a), back(new THREE.Matrix4(), A0, a0), s.part === "wheel_f");
+  };
   const runs: Seen[] = Supply.fixed().filter(([n]) => n === "skid" || n === "slide").map(([part, m]) => ({ part, key: "", m, c: parts.get(part)!.centre.clone().applyMatrix4(m) }));
   /** How near the underside of a part comes to the slide it lies on. */
   const lowest = (s: Seen, slide: Seen): number => { const g = parts.get(s.part)!.lods[2].getAttribute("position"), K = new THREE.Matrix4().copy(slide.m).invert().multiply(s.m), low: [number, THREE.Vector3][] = [];
@@ -130,9 +140,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
       for (const side of ["L", "R"] as const) { const b = o0 + ARM_BONES[side].hand * 12, q = ARMS[s.body][side].palm, at = (r: number) => D[b + r] * q[0] + D[b + r + 1] * q[1] + D[b + r + 2] * q[2] + D[b + r + 3]; hands.push({ man: m, side, p: new THREE.Vector3(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]) }); }
     }
     for (const c of f.cars) if (c.stage === "started") shakes.add(c.id);
-    cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
+    steered = new Map(f.cars.map((c) => [c.id, steerOf(c)])); cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
     const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, cut = seen0.distanceTo(eye) > 1, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1 || cut; seen0.copy(eye); last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
-    if (count) o.look?.({ t: l.t, year: year!, dt, jump, f, eye, look, now, old, body: (id) => men.dev.slotOf(id)?.body ?? null, clip: (id) => men.dev.slotOf(id)?.clip ?? null, hands, bone: (id, b, p, out) => { const s = men.dev.slotOf(id); if (!s) return null; const o0 = s.slot * C.stride * 4, q = o0 + b * 12, tail = o0 + C.h.bones * 12 + 32 + 8, at = (r: number) => D[q + r] * p[0] + D[q + r + 1] * p[1] + D[q + r + 2] * p[2] + D[q + r + 3]; return out.set(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]); } });
+    if (count) o.look?.({ lapse: l.clock > 1.6, t: l.t, year: year!, dt, jump, f, eye, look, now, old, body: (id) => men.dev.slotOf(id)?.body ?? null, clip: (id) => men.dev.slotOf(id)?.clip ?? null, hands, bone: (id, b, p, out) => { const s = men.dev.slotOf(id); if (!s) return null; const o0 = s.slot * C.stride * 4, q = o0 + b * 12, tail = o0 + C.h.bones * 12 + 32 + 8, at = (r: number) => D[q + r] * p[0] + D[q + r + 1] * p[1] + D[q + r + 2] * p[2] + D[q + r + 3]; return out.set(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]); } });
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
       const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
@@ -162,6 +172,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) continue;
         const near = [...cars].filter(([, m]) => v.setFromMatrixPosition(m).distanceTo(s.c) < 3.2);
         if (near.some(([id, m]) => carsOld.has(id) && drift(s, q!, m, carsOld.get(id)!, wheel) < (shakes.has(id) ? SHAKE : STILL))) { add("car"); continue; }
+        // what turns on the car: the steering wheel about its column, a front wheel about its king bolt by as much as the car is steered, a nut with its wheel. Nothing but that turn is allowed for
+        const turns = pivot(s.part, s.key); if (turns && near.some(([id, m]) => carsOld.has(id) && pivoted(turns, s, q!, m, carsOld.get(id)!, steered.get(id) ?? 0, steeredOld.get(id) ?? 0) < (shakes.has(id) ? SHAKE : STILL))) { add("car"); continue; }
+        if (s.part === "nut") { const k = now.get(`wheel_f|${s.key}`) ?? now.get(`wheel_r|${s.key}`), a = k && old.get(`${k.part}|${k.key}`); if (k && a && drift(s, q, k.m, a.m, false) < STILL) { add("on its wheel"); continue; } }
         if (machines.some((k) => { const a = old.get(`${k.part}|${k.key}`); return a && k.c.distanceTo(s.c) < 2 && drift(s, q!, k.m, a.m, false) < STILL; })) { add("truck or sling"); continue; }
         // down a slide by its own weight: it touches the slide, goes downhill as the slide does, and no faster than friction lets it; on the level nothing moves by itself
         if (SLIDES.test(s.key)) {
@@ -208,7 +221,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         e.to = l.t; e.frames++; if (gaps.every((g) => g <= PALM)) e.ok++; e.gaps.push(Math.max(...gaps));
       }
     }
-    old = now; carsOld = cars; before = new Map(hands.map((k) => [k.man.id + k.side, k.p]));
+    old = now; carsOld = cars; steeredOld = steered; before = new Map(hands.map((k) => [k.man.id + k.side, k.p]));
     if (o.until && l.t > o.until) throw STOP;
   }); } catch (e) { if (e !== STOP) throw e; }
   for (const k of [...open.keys()]) close(k);
