@@ -2401,3 +2401,9 @@ This section replaces all earlier pause notes and handovers. Read: `CLAUDE.md`, 
 7. Then merge (stage type check, stage tests, `npm run score -- --skip-ui --scope all`), film the walk, critic round 2 blind against `build/round1/tour.mp4`, the one report to Dennis, slices 3 to 5.
 
 **Do not delete** `stage-men/build/men/raw` and `build/men/cache` (only `cache/wear` may go). Disk was at 15 GB free; stop below 6.
+
+**State at the pause, per branch (agents' own words; all WIP, do not merge yet)**
+- `stage-core` 082a0095, clean, type check clean. F42 built (1913 nobody above 200 degrees a second in 25 s). F39 half done (pairs nearer than 42 cm for 0.3 s: 427 to 218 in 40 s of 1913; 13 to 7 in 80 s of 1914). Column and truck fixes written, not measured. `wheels.test.ts` failed once, probably its time limit; not rerun. Stage tests, contact test, leakage not run. Next: `findSpots` in choreoA.ts and `WAIT_SPOTS` in plan.ts, `f35.ts` (are crews late through slower turning?), F45, merge cars and men, M7, M8.
+- `stage-cars` 613cc27b, clean. Steering wheel, front wheels, nuts, steering man's holds built, not measured. Last contact walk before core's merge: 3 without a carrier, 4 from nothing in view. Next, one at a time: `npx tsc --noEmit -p world/stage`, `npx vitest run world/stage/cars/test/handling.test.ts --maxWorkers=2`, `npx tsx world/stage/cars/test/clash.cli.ts`, `npx tsx world/stage/cars/test/contact.cli.ts`.
+- `stage-hall` 188ad6e3, clean. F36 cause proven, props moved; no car touched a prop in the last complete check, coats and tins moved after it. `clear.test.ts` still fails for men and trucks (1914 line 3 through columns X 792.9, Y 263, 343, 423; 1913 lift shaft X 762.5, Y 391 and 590 to 606). Switchboards STAY on the west face of the X 767.9 columns: core must give men 0.21 m more there.
+- `stage-men`: see its last commit; at the time of writing the changes for F41 to F44 were on disk.
