@@ -1,7 +1,7 @@
 """Combines the bake steps into what the viewer loads (assets/stage/hall/light).
 Light map: sky + bounced sun, denoised, gutters filled, gamma 3 WebP, colour apart.
-Probes: six facets per probe to L1 (c, gx, gy, gz) in world axes; probes inside solids take their neighbours.
-Run python3 world/blender/stage/hall/bake_pack.py [years]
+Probes: six facets per probe to L1 (c, gx, gy, gz) per channel and the share of the axes (qx, qy, qz) in world axes; probes inside solids take their neighbours.
+Run python3 world/blender/stage/hall/bake_pack.py [years] [--probes]      (--probes: leave the light maps as they are)
 """
 import json, os, sys
 import numpy as np
@@ -70,9 +70,13 @@ def probes(y):
     F = nd.gaussian_filter(F, (.45, .35, .45, 0, 0))
     P = [F[..., k, :] for k in range(6)]  # +x -x +y -y +z -z in plant axes
     c = sum(P) / 6; g = [(P[0] - P[1]) / 2, (P[4] - P[5]) / 2, -(P[2] - P[3]) / 2]  # world x, y, z = plant x, z, -y
-    # c from all six facets; the pair means differ, so fit c per axis would need L2: this is the L1 least squares
+    # Light from one side only: the sum of the two facets across the windows is far above that of the other pairs, and with one
+    # mean for all three the side away from the windows came out below zero, that is black. q keeps each pair's own mean, as a
+    # share of c (one for all channels), so that E(+-axis) is again what the six facets measured.
+    m = c @ LUM; q = np.stack([(P[0] + P[1]) @ LUM / 2, (P[4] + P[5]) @ LUM / 2, (P[2] + P[3]) @ LUM / 2, m], -1) / np.maximum(m, 1e-5)[..., None] - 1
     V = np.stack([c, *g], -1)[::-1]  # world z grows southwards
-    np.concatenate([V[..., k, :].astype("<f2").ravel() for k in range(3)]).tofile(f"{OUT}/probes_{y}.bin")
+    np.concatenate([*(V[..., k, :].astype("<f2").ravel() for k in range(3)), q[::-1].astype("<f2").ravel()]).tofile(f"{OUT}/probes_{y}.bin")
+    away = P[1] @ LUM; print(y, "facet away from the windows / towards them at 1.5 m", round(float(away[:, 2, 12:].mean() / (P[0] @ LUM)[:, 2, 12:].mean()), 3))
     eye = (abs(zz - 1.5) < .4) & ~bad
     print(y, "probes: mean E at 1.5 m", (c @ LUM)[eye].mean().round(3), "by x:", [(round(float(X[k] / FT)), round(float((c @ LUM)[:, 2, k].mean()), 3)) for k in range(0, 24, 4)])
     return dict(n=list(n), min=[float(X[0]), float(Z[0]), float(-Y[-1])], max=[float(X[-1]), float(Z[-1]), float(-Y[0])])
@@ -81,6 +85,7 @@ def probes(y):
 p = f"{OUT}/light.json"; J = json.load(open(p)) if os.path.exists(p) else dict(lightmap=dict(range={}))
 J.update(schema="hall_light/1", unit="irradiance; 1 = 6000 lux (estimate)", sun=dict(intensity=7.0, colour=[1.17, .97, .72], outside=10.0, glass=.70, solarHour=8.5, dates={"1913": "1913-09-15", "1914": "1914-04-15"}))
 J["lightmap"].update(px=LAY["lm"]["1914"]["px"], gamma=3.0)
-for y in sys.argv[1:] or ("1913", "1914"):
-    J["lightmap"]["range"][y] = round(lightmap(y)[0], 5); J["probes"] = probes(y)
+for y in [a for a in sys.argv[1:] if a[0] != "-"] or ("1913", "1914"):
+    if "--probes" not in sys.argv: J["lightmap"]["range"][y] = round(lightmap(y)[0], 5)
+    J["probes"] = probes(y)
 json.dump(J, open(p, "w"), indent=1)

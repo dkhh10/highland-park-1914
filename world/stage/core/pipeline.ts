@@ -17,8 +17,7 @@ import { PassNames } from "./timing";
 
 const {
   Fn, If, Loop, Break, float, int, ivec2, vec2, vec3, vec4, uniform, texture, uv, mix, max, min, clamp, abs, dot, exp, pow, sqrt, floor, step, smoothstep, select, property, outputStruct,
-  mrt, output, velocity, normalView, roughness, screenCoordinate, interleavedGradientNoise, getViewPosition, luminance, agxToneMapping, normalize, reflect, cross, acos, sin, cos, sRGBTransferOETF, hash,
-} = TSL as any;
+  mrt, output, velocity, normalView, roughness, screenCoordinate, interleavedGradientNoise, getViewPosition, luminance, agxToneMapping, normalize, reflect, cross, acos, sin, cos, sRGBTransferOETF, hash, bool, log2 } = TSL as any;
 const W = THREE as any;
 
 /** The hall's bake uses solar 08:30 on both days, and these intensities (hall_light.md section 3). */
@@ -43,6 +42,8 @@ const ambD = property("vec3", "stageAmbientDiffuse"), ambS = property("vec3", "s
 }
 
 interface Tier { scale: number; ao: number; ssr: boolean; shafts: number; shadow: boolean }
+/** The light that the eye opens for (exposed; the meter's target below). */
+const MIDDLE = 0.135;
 const TIERS: Record<StageTier, Tier> = {
   high: { scale: 0.55, ao: 8, ssr: true, shafts: 18, shadow: true },
   medium: { scale: 0.5, ao: 6, ssr: true, shafts: 12, shadow: true },
@@ -68,6 +69,8 @@ export class Pipeline {
   readonly info = { draws: 0, triangles: 0 };
   /** Switches for measuring and for critics' A/B views. */
   readonly on = { ao: true, ssr: true, shafts: true, bloom: true, lens: true };
+  /** How far the eye takes up what it looks at: shares of the way from a place's own brightness to the middle one, below and above it, and how much more for dark things close by. */
+  readonly local = { dark: uniform(0.3), bright: uniform(0.35), near: uniform(0.25) };
   full = true;
   private readonly T: Tier;
   /** Render size over output size, the size of the settled picture over output size, and how much of the dear effects is drawn (core/governor.ts). */
@@ -90,6 +93,7 @@ export class Pipeline {
   private readonly litRT = [rt("lit a", THREE.HalfFloatType, THREE.RGBAFormat, false), rt("lit b", THREE.HalfFloatType, THREE.RGBAFormat, false)];
   private readonly hist = [rt("history a"), rt("history b")];
   private readonly bloomRT: THREE.RenderTarget[] = Array.from({ length: 5 }, (_, i) => rt(`bloom down ${i}`));
+  private readonly nearLight = [rt("surroundings a"), rt("surroundings b")];
   private readonly bloomUp: THREE.RenderTarget[] = Array.from({ length: 4 }, (_, i) => rt(`bloom up ${i}`));
   /** Light traces at output size (overlay.ts), made when they are first wanted. */
   private traceRT: THREE.RenderTarget | null = null;
@@ -105,11 +109,11 @@ export class Pipeline {
   private readonly u = {
     proj: uniform(new THREE.Matrix4()), projInv: uniform(new THREE.Matrix4()), view: uniform(new THREE.Matrix4()), viewOld: uniform(new THREE.Matrix4()), viewInv: uniform(new THREE.Matrix4()),
     size: uniform(new THREE.Vector2()), half: uniform(new THREE.Vector2()), out: uniform(new THREE.Vector2()), jitter: uniform(new THREE.Vector2()), near: uniform(0.08), far: uniform(420),
-    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
+    reset: uniform(1), steps: uniform(18, "int"), litOld: uniform(new THREE.Vector2()), outOld: uniform(new THREE.Vector2()), ssrOld: uniform(new THREE.Vector2()), air: uniform(0), walks: uniform(0), dt: uniform(1 / 60), sun: uniform(new THREE.Color()), aoOn: uniform(1), ssrOn: uniform(1), shaftOn: uniform(1), bloomOn: uniform(1), lensOn: uniform(1),
   };
   private readonly texel = uniform(new THREE.Vector2());
-  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "keep" | "mixed", THREE.NodeMaterial>;
-  private tHist: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tTrace: any;
+  private m!: Record<"ao" | "ssr" | "shafts" | "lit" | "down" | "down0" | "down0t" | "up" | "eye" | "final" | "finalt" | "taa" | "near" | "fit" | "fit2" | "keep" | "mixed", THREE.NodeMaterial>;
+  private tHist: any; private tSsr: any; private tSsrOld: any; private tLit: any; private tOld: any; private tEye: any; private tDown: any; private tUpSmall: any; private tUpBig: any; private tFinal: any; private tEyeNow: any; private tMeter: any; private tFit: any; private tFit2: any; private tNear: any; private tTrace: any;
 
   constructor(readonly scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly sun: StageSun, readonly o: PipelineOptions, forceWebGL: boolean) {
     this.T = TIERS[o.tier];
@@ -246,7 +250,7 @@ export class Pipeline {
         // one ray per pixel is a coarse guess: it is averaged with those of the frames before on the same bit of floor, or the
         // spread of the rays stands as a fine pattern beside the rails that the temporal upscaling cannot settle
         const V0 = u.viewOld.mul(vec4(Pw, 1)).toVar(), c0 = u.proj.mul(V0).toVar(), o = c0.xy.div(c0.w).mul(vec2(0.5, -0.5)).add(0.5).toVar();
-        const same = o.x.greaterThan(0).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1)).and(u.reset.lessThan(0.5)).and(abs(tOld.load(pxOld(o)).a.add(V0.z)).lessThan(V0.z.negate().mul(0.05).add(0.02)));
+        const same = o.x.greaterThan(0).and(o.x.lessThan(1)).and(o.y.greaterThan(0)).and(o.y.lessThan(1)).and(u.reset.lessThan(0.5)).and(abs(tOld.load(pxOld(o)).a.abs().add(V0.z)).lessThan(V0.z.negate().mul(0.05).add(0.02)));
         If(same, () => {
           const old = tSsrOld.load(ivec2(o.mul(u.ssrOld).clamp(vec2(0), u.ssrOld.sub(1)))), way = o.sub(p).mul(u.size).length();
           res.assign(mix(old, res, mix(0.09, 0.4, clamp(way.div(8), 0, 1))));
@@ -308,7 +312,7 @@ export class Pipeline {
       // a place somebody has just walked away from has no earlier frames to settle the noise: there it is averaged over
       // its whole pattern in this one, or it stands behind him as a comb
       const hp = p.sub(tVel.load(at).xy.mul(vec2(0.5, -0.5))), was = u.viewOld.mul(vec4(toWorld(viewAt(p, d)), 1)).z.negate();
-      const bare = d.lessThan(1).and(tOld.load(pxOld(hp)).a.lessThan(was.mul(0.94).sub(0.03))).or(u.reset.greaterThan(0.5)).toVar();
+      const bare = d.lessThan(1).and(tOld.load(pxOld(hp)).a.abs().lessThan(was.mul(0.94).sub(0.03))).or(u.reset.greaterThan(0.5)).toVar();
       If(bare, () => { for (const [x, y] of [[-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [2, 0], [-1, 1], [2, 1], [-1, 2], [0, 2], [1, 2], [2, 2]] as const) tap(x, y, float(0.25)); });
       const V = mix(float(1), select(w.greaterThan(1e-3), oc.div(w), float(1)), u.aoOn).toVar();
       // light that bounces inside the cavity again (Jimenez 2016), for a mid albedo
@@ -335,7 +339,11 @@ export class Pipeline {
       const s = tShaft.sample(p).toVar();
       If(bare, () => { for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const) s.addAssign(tShaft.sample(p.add(vec2(x, y).mul(1.25).div(u.half))).level(0)); s.divAssign(5); });
       c.assign(mix(c, c.max(0).mul(s.a).add(s.rgb), u.shaftOn));
-      return vec4(c.max(0), z.min(60000)); // depth travels with the light: the next frame asks what stood here
+      // Depth travels with the light: the next frame asks what stood here. Below zero for what moves by itself, a man or a car,
+      // and not only because the visitor does
+      const wp = vec4(toWorld(viewAt(p, d)), 1), c1 = u.proj.mul(u.view.mul(wp)).toVar(), c0 = u.proj.mul(u.viewOld.mul(wp)).toVar();
+      const goes = d.lessThan(1).and(tVel.load(at).xy.sub(c1.xy.div(c1.w).sub(c0.xy.div(c0.w))).mul(u.out).length().greaterThan(0.5)); // clip units: a quarter of a pixel
+      return vec4(c.max(0), z.min(60000).mul(select(goes, float(-1), float(1))));
     })();
 
     // ---------------------------------------------------------- temporal upscaling
@@ -346,12 +354,12 @@ export class Pipeline {
     const rgb = (c: any) => vec3(c.x.add(c.y).sub(c.z), c.x.add(c.z), c.x.sub(c.y).sub(c.z));
     const spread = property("vec4", "stageSpread");
     const near9 = outputStruct(Fn(() => {
-      const at = floor(screenCoordinate.xy).toVar(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar(), m1 = vec3(0).toVar(), m2 = vec3(0).toVar(), best = float(2).toVar(), bi = float(4).toVar();
+      const at = floor(screenCoordinate.xy).toVar(), k = this.tEye.load(ivec2(0)).r.max(1e-3).toVar(), m1 = vec3(0).toVar(), m2 = vec3(0).toVar(), low = float(1e4).toVar(), best = float(2).toVar(), bi = float(4).toVar();
       // and how bright this pixel's own surface is there: a floor that a man has just left must not begin with his leg in it
       const zc = viewAt(at.add(0.5).div(u.size), tDepth.load(ivec2(at)).r).z.toVar(), own = float(0).toVar(), ow = float(0).toVar();
       for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
         const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), l = tLit.load(ivec2(q)).rgb.toVar(), c = ycc(l.div(luminance(l).mul(k).add(1))).toVar();
-        m1.addAssign(c); m2.addAssign(c.mul(c));
+        m1.addAssign(c); m2.addAssign(c.mul(c)); low.assign(min(low, c.x));
         if ((x + y) % 2 === 0) { // centre and corners are enough to find the nearer surface
           const dd = tDepth.load(ivec2(q)).r.toVar(), same = exp(abs(viewAt(q.add(0.5).div(u.size), dd).z.sub(zc)).div(abs(zc).mul(0.04).add(0.02)).negate()).toVar();
           own.addAssign(c.x.mul(same)); ow.addAssign(same);
@@ -359,8 +367,9 @@ export class Pipeline {
         }
       }
       const mean = m1.div(9).toVar();
-      spread.assign(vec4(sqrt(m2.div(9).sub(mean.mul(mean)).max(0)), own.div(ow)));
-      return vec4(mean, bi);
+      const sd = sqrt(m2.div(9).sub(mean.mul(mean)).max(0)).toVar();
+      spread.assign(vec4(sd.x, max(sd.y, sd.z), low, own.div(ow)));
+      return vec4(mean, bi.add(clamp(float(1).sub(ow.div(5)), 0, 0.95))); // which one is nearest, and how much of the surroundings is another surface
     })(), spread);
     const tMean = texture(this.nearRT.textures[0]), tSpread = texture(this.nearRT.textures[1]);
     const taa = Fn(() => {
@@ -372,13 +381,18 @@ export class Pipeline {
         const q = at.add(vec2(x, y)).clamp(vec2(0), u.size.sub(1)).toVar(), c = ycc(enc(tLit.load(ivec2(q)).rgb)), e = pin.sub(q.add(0.5).add(u.jitter)), w = exp(dot(e, e).mul(-2.6)).toVar();
         sum.addAssign(c.mul(w)); sw.addAssign(w); wmax.assign(max(wmax, w));
       }
-      const here = ivec2(at.clamp(vec2(0), u.size.sub(1))), n9 = tMean.load(here).toVar(), mean = n9.rgb, s9 = tSpread.load(here).toVar(), sd = s9.rgb;
-      const bp = at.add(vec2(n9.a.mod(3), floor(n9.a.div(3))).sub(1)).clamp(vec2(0), u.size.sub(1)).toVar(), best = tDepth.load(ivec2(bp)).r;
+      const here = ivec2(at.clamp(vec2(0), u.size.sub(1))), n9 = tMean.load(here).toVar(), mean = n9.rgb, s9 = tSpread.load(here).toVar(), sd = s9.xyy, bi = floor(n9.a), edge = smoothstep(0.08, 0.3, n9.a.sub(bi));
+      const bp = at.add(vec2(bi.mod(3), floor(bi.div(3))).sub(1)).clamp(vec2(0), u.size.sub(1)).toVar(), best = tDepth.load(ivec2(bp)).r;
       const vel = tVel.load(ivec2(bp)).xy.mul(vec2(0.5, -0.5)).toVar(), hp = p.sub(vel).toVar(), speed = vel.mul(u.out).length();
       const ok = hp.x.greaterThan(0).and(hp.x.lessThan(1)).and(hp.y.greaterThan(0)).and(hp.y.lessThan(1)).and(u.reset.lessThan(0.5));
       // was this surface in sight a frame ago? If everything read there was clearly nearer, something has moved away from it
-      const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.litOld).sub(0.5)).toVar(), zo = float(0).toVar();
-      for (const [x, y] of [[0, 0], [1, 1]] as const) zo.assign(max(zo, tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.litOld.sub(1)))).a));
+      const wp = toWorld(viewAt(bp.add(0.5).div(u.size), best)), was = u.viewOld.mul(vec4(wp, 1)).z.negate().toVar(), o0 = floor(hp.mul(u.litOld).sub(0.5)).toVar(), zo = float(0).toVar(), zi = float(1e4).toVar();
+      for (const [x, y] of [[0, 0], [1, 1]] as const) { const z = tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.litOld.sub(1)))).a.abs().toVar(); zo.assign(max(zo, z)); zi.assign(min(zi, z)); }
+      // Whatever stood within a coarse pixel of a moving thing carries a share of its colour: that is what makes the edge
+      // smooth while it goes along with him. When he has moved on, the wall that comes out must not keep that share: one line
+      // stayed behind with every frame, like the teeth of a comb
+      const left = bool(false).toVar();
+      for (const [x, y] of [[-1, 0], [1, -1], [0, 2], [2, 1], [0, 0], [1, 1]] as const) { const z = tOld.load(ivec2(o0.add(vec2(x, y)).clamp(vec2(0), u.litOld.sub(1)))).a.toVar(); left.assign(left.or(z.lessThan(0).and(z.negate().lessThan(was.mul(0.985).sub(0.03))))); }
       const seen = zo.greaterThan(was.mul(0.94).sub(0.03));
       // sharp history: Catmull-Rom in five reads
       const s0 = hp.mul(u.outOld), t1 = floor(s0.sub(0.5)).add(0.5).toVar(), f = s0.sub(t1).toVar();
@@ -390,18 +404,16 @@ export class Pipeline {
       const h = ycc(enc(h4.rgb.div(hw).max(0))).toVar(), n = h4.a.div(hw).max(0).toVar();
       // history outside what the neighbourhood allows is pulled back to its border
       const box = sd.mul(mix(1.35, 0.9, clamp(speed.div(12), 0, 1))).add(0.0015), dv = h.sub(mean).toVar(), q = abs(dv.div(box)), qm = max(q.x, max(q.y, q.z));
-      const clipped = select(qm.greaterThan(1), mean.add(dv.div(qm)), h);
+      const pulled = select(qm.greaterThan(1), mean.add(dv.div(qm)), h).sub(mean).toVar(), clipped = mean.add(pulled.mul(clamp(mean.x.sub(s9.z).div(pulled.x.negate().max(1e-5)), 0, 1))); // never darker than its darkest neighbour: a black line stood round men before a bright floor
       const num = select(ok.and(seen), min(n.mul(select(qm.greaterThan(2.2), float(0.6), float(1))), 28), float(0)).toVar();
-      // Ground right beside a moving man is looked up along his path, not its own, and so carries his dark rim with it. It may
-      // not trust that: with full weight it left a line on the floor in every frame, like the teeth of a comb
-      // (only behind things that move by themselves: where just the visitor walks, edges need their history)
-      const seenBy = (v: any) => { const c = u.proj.mul(v.mul(vec4(wp, 1))).toVar(); return c.xy.div(c.w).mul(vec2(0.5, -0.5)); };
-      const alone = vel.sub(seenBy(u.view).sub(seenBy(u.viewOld))).mul(u.out).length(), apart = vel.sub(tVel.load(here).xy.mul(vec2(0.5, -0.5))).mul(u.out).length();
-      const behind = viewAt(at.add(0.5).div(u.size), tDepth.load(here).r).z.sub(viewAt(bp.add(0.5).div(u.size), best).z).negate();
-      num.assign(select(alone.greaterThan(0.3).and(apart.greaterThan(0.3)).and(behind.greaterThan(0.15)), float(0), num));
+      num.assign(select(left, float(0), num));
+      // Ground beside a post is looked up along the post's path as long as they touch. When the visitor walks and they part, it
+      // must not take the post's dark edge with it: that stood as faint bands on the floor
+      num.assign(select(u.walks.greaterThan(0.5).and(zi.lessThan(was.mul(0.94).sub(0.03))), min(num, 0.4), num));
       // a place that has just come into sight has this frame only: smooth it, or the coarse pixels show as steps
       // so is one where the light itself changes, as under a moving shadow: what was there before does not help either
-      const cur = mix(vec3(s9.a, mean.yz), sum.div(sw), clamp(num.div(6), 0, 1).mul(smoothstep(1.1, 2.6, qm).mul(0.85).oneMinus()));
+      const near5 = sum.div(sw).toVar(), pure = vec3(s9.a, mean.yz);
+      const cur = mix(pure, near5, max(edge, clamp(num.div(6), 0, 1).mul(smoothstep(1.1, 2.6, qm).mul(0.85).oneMinus()))); // at an outline one surface per coarse pixel would draw stairs
       // a pixel that no sample came close to waits for a better one
       const al = max(wmax.div(num.mul(0.9).add(wmax)), mix(0.3, 0.035, clamp(num.div(6), 0, 1))).toVar();
       const res = select(num.lessThan(0.5), cur, mix(clipped, cur, clamp(al, 0, 1)));
@@ -426,10 +438,10 @@ export class Pipeline {
     // with the light traces the hall goes to dusk; their light is given after exposure, so it is divided by the eye's here
     this.traceRT = rt("light traces"); this.tTrace = texture(this.traceRT.texture);
     this.tEyeNow = texture(this.eyeRT[0].texture);
-    const dusk = mix(vec3(1), vec3(0.105, 0.125, 0.17).mul(overlay.uDusk), overlay.uShown);
+    const dusk = mix(vec3(1), vec3(0.52, 0.55, 0.62), overlay.uShown), over = (c: any, t: any, k: any) => c.mul(dusk).mul(t.a.oneMinus()).add(t.rgb.mul(0.9).div(k)); // a line covers what it lies on
     const down = (first: boolean, traced = false) => Fn(() => {
       const k = traced ? this.tEye.load(ivec2(0)).r.max(0.5).toVar() : null;
-      const p = uv(), o = this.texel, t = (x: number, y: number) => { const q = p.add(vec2(x, y).mul(o)), c = this.tDown.sample(q).rgb; return traced ? c.mul(dusk).add(this.tTrace.sample(q).rgb.div(k)) : c; };
+      const p = uv(), o = this.texel, t = (x: number, y: number) => { const q = p.add(vec2(x, y).mul(o)), c = this.tDown.sample(q).rgb; return traced ? over(c, this.tTrace.sample(q), k) : c; };
       const box4 = (a: any, b: any, c: any, d: any) => { if (!first) return a.add(b).add(c).add(d).mul(0.25); const w = (v: any) => float(1).div(luminance(v).add(1)); const wa = w(a), wb = w(b), wc = w(c), wd = w(d); return a.mul(wa).add(b.mul(wb)).add(c.mul(wc)).add(d.mul(wd)).div(wa.add(wb).add(wc).add(wd)); };
       const c = t(0, 0).toVar(), a = t(-2, -2).toVar(), b = t(0, -2).toVar(), d = t(2, -2).toVar(), e = t(-2, 0).toVar(), f = t(2, 0).toVar(), g = t(-2, 2).toVar(), h = t(0, 2).toVar(), i = t(2, 2).toVar();
       return vec4(box4(t(-1, -1), t(1, -1), t(-1, 1), t(1, 1)).mul(0.5).add(box4(a, b, e, c).add(box4(b, d, c, f)).add(box4(e, c, g, h)).add(box4(c, f, h, i)).mul(0.125)), 1);
@@ -440,6 +452,21 @@ export class Pipeline {
       for (const [x, y, w] of [[-1, -1, 1], [0, -1, 2], [1, -1, 1], [-1, 0, 2], [0, 0, 4], [1, 0, 2], [-1, 1, 1], [0, 1, 2], [1, 1, 1]] as const) s.addAssign(this.tUpSmall.sample(p.add(vec2(x, y).mul(o))).rgb.mul(w / 16));
       return vec4(mix(this.tUpBig.sample(p).rgb, s, 0.62), 1);
     })();
+    // ---------------------------------------------------------- the eye takes up what it looks at
+    // A man before a bright window: an eye that rests on him sees his face, a camera sees a cut-out. So the brightness of each
+    // place is taken apart into its surroundings, up to the edges, and what lies in them (guided filter, He 2010, on the
+    // logarithm at an eighth of the size); the surroundings move part of the way towards the middle, what lies in them stays.
+    this.tFit = texture(this.bloomRT[1].texture); this.tFit2 = texture(this.nearLight[0].texture);
+    const stops = (c: any) => log2(luminance(c).max(1e-4));
+    const fit = Fn(() => {
+      const p = uv(), m1 = float(0).toVar(), m2 = float(0).toVar(), close = float(0).toVar();
+      for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const q = p.add(vec2(x, y).mul(2).mul(this.texel)).toVar(), l = stops(this.tFit.sample(q).rgb).toVar(); close.addAssign(smoothstep(7, 1.5, tLit.load(px(q)).a.abs())); m1.addAssign(l); m2.addAssign(l.mul(l)); }
+      m1.divAssign(25); m2.divAssign(25);
+      const v = m2.sub(m1.mul(m1)).max(0), a = v.div(v.add(0.6)).toVar();
+      return vec4(a, m1.mul(a.oneMinus()), close.div(25), 1);
+    })();
+    const fit2 = Fn(() => { const p = uv(), t = vec3(0).toVar(); for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) t.addAssign(this.tFit2.sample(p.add(vec2(x, y).mul(2).mul(this.texel))).rgb); return vec4(t.div(25), 1); })();
+    this.tNear = texture(this.nearLight[1].texture);
     this.tMeter = texture(this.bloomRT[3].texture);
     const eye = Fn(() => {
       const sum = float(0).toVar(), w = float(0).toVar();
@@ -449,7 +476,7 @@ export class Pipeline {
         sum.addAssign(luminance(this.tMeter.sample(vec2(x, y)).rgb).clamp(0.002, 0.45).log2().mul(k)); w.addAssign(k);
       });
       // an eye between the darkest and the brightest place in the hall adapts about three stops, not fully
-      const want = clamp(float(0.135).div(pow(2, sum.div(w).mul(0.8).add(-3.4 * 0.2))), 1.2, 9), old = this.tEye.load(ivec2(0)).r;
+      const want = clamp(float(MIDDLE).div(pow(2, sum.div(w).mul(0.8).add(-3.4 * 0.2))), 1.2, 9), old = this.tEye.load(ivec2(0)).r;
       const rate = select(want.lessThan(old), float(2.2), float(1.1));
       return vec4(select(u.reset.greaterThan(0.5).or(old.lessThanEqual(0)), want, mix(old, want, exp(u.dt.mul(rate).negate()).oneMinus())), 0, 0, 1);
     })();
@@ -467,21 +494,26 @@ export class Pipeline {
       const M = m(c).toVar(), nn = n.map((v) => m(v).toVar()), lo = min(M, min(min(nn[0], nn[1]), min(nn[2], nn[3]))), hi = max(M, max(max(nn[0], nn[1]), max(nn[2], nn[3])));
       const avg = nn[0].add(nn[1]).add(nn[2]).add(nn[3]).mul(0.25);
       c.assign(iv(clamp(M.add(M.sub(avg).mul(0.55)), lo.mul(0.96), hi.mul(1.02).min(vec3(0.999)))));
-      if (traced) { c.mulAssign(dusk); c.addAssign(this.tTrace.sample(p).rgb.div(e)); }
-      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(traced ? mix(float(0.055), float(0.12), overlay.uShown) : 0.055)));
+      const ab = this.tNear.sample(p).rgb, here = ab.x.mul(stops(c0)).add(ab.y), way = log2(float(MIDDLE).div(e)).sub(here).toVar();
+      const go = select(way.greaterThan(0), way.mul(this.local.dark.add(this.local.near.mul(ab.z))).min(2), way.mul(this.local.bright).max(-1.6));
+      c.mulAssign(pow(2, go));
+      if (traced) c.assign(over(c, this.tTrace.sample(p), e));
+      c.assign(mix(c, tBloom.sample(p).rgb, u.bloomOn.mul(0.055)));
       c.mulAssign(mix(float(1), float(1).div(pow(r2.mul(0.55).add(1), 2)), u.lensOn));
       const t = agxToneMapping(c, e).toVar();
       // AgX leaves the picture flat on purpose: contrast around mid grey and a little colour back
       const y = luminance(t);
       t.assign(max(mix(vec3(y), t, 1.16), 0));
-      t.assign(pow(t.div(0.18), vec3(1.2)).mul(0.18));
+      // mid grey stays, and so does white: a plain power would cut everything above 0.75 and with it the soft shoulder
+      const dk = pow(t, vec3(1.2)).toVar(), br = pow(t.oneMinus().max(0), vec3(1.2));
+      t.assign(dk.div(dk.add(br.mul((0.18 / 0.82) ** 0.2)).max(1e-6)));
       t.assign(t.div(max(max(t.r, max(t.g, t.b)), 1)));
       const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
       const s = sRGBTransferOETF(t);
       return vec4(s.add(g.mul(mix(float(1 / 255), float(0.016).mul(s.oneMinus().mul(0.6).add(0.4)), u.lensOn))), 1);
     })();
 
-    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
+    this.m = { keep: quad(keep, "year change"), mixed: quad(mixed, "year change"), ao: quad(ao, "contact occlusion"), ssr: quad(ssr, "floor reflection"), shafts: quad(shafts, "haze and shafts"), lit: quad(lit, "combine"), taa: quad(taa, "temporal upscaling"), near: quad(near9, "temporal upscaling"), fit: quad(fit, "local exposure"), fit2: quad(fit2, "local exposure"), down0: quad(down(true), "bloom"), down: quad(down(false), "bloom"), up: quad(up, "bloom"), eye: quad(eye, "exposure"), final: quad(final(false), "curve and lens"), finalt: quad(final(true), "curve and lens"), down0t: quad(down(true, true), "bloom") };
     overlay.depth = tDepth;
     void normalize; void step;
   }
@@ -498,6 +530,7 @@ export class Pipeline {
     if (overlay.shown > 0) this.traceRT!.setSize(this.out.x, this.out.y);
     // from a quarter of the size: the picture is free of single bright pixels by now, and half size costs three times as much
     this.bloomRT.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
+    for (const t of this.nearLight) t.setSize(Math.max(2, this.out.x >> 3), Math.max(2, this.out.y >> 3));
     this.bloomUp.forEach((t, i) => t.setSize(Math.max(2, this.out.x >> (i + 2)), Math.max(2, this.out.y >> (i + 2))));
     this.cut();
   }
@@ -571,7 +604,9 @@ export class Pipeline {
     const high = (this.W * this.out.y) / this.out.x;
     c.setViewOffset(this.W, high, jx, (jy * high) / this.H, this.W, high);
     u.jitter.value.set(jx, jy);
-    u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.viewOld.value.copy(u.view.value); u.view.value.copy(c.matrixWorldInverse); u.viewInv.value.copy(c.matrixWorld);
+    u.proj.value.copy(c.projectionMatrix); u.projInv.value.copy(c.projectionMatrixInverse); u.viewOld.value.copy(u.view.value); u.view.value.copy(c.matrixWorldInverse);
+    u.walks.value = +(Math.hypot(...[12, 13, 14].map((k) => c.matrixWorld.elements[k] - u.viewInv.value.elements[k])) > 0.002);
+    u.viewInv.value.copy(c.matrixWorld);
     u.near.value = c.near; u.far.value = c.far; u.dt.value = Math.min(dt, 0.1);
     u.reset.value = this.fresh > 0 ? 1 : 0;
     u.aoOn.value = +this.on.ao; this.fadeSsr += Math.max(-dt, Math.min(dt, this.share.ssr - this.fadeSsr)); u.ssrOn.value = this.on.ssr && this.T.ssr ? this.fadeSsr : 0;
@@ -612,7 +647,6 @@ export class Pipeline {
     this.lastShown = shown.texture;
     const traced = overlay.shown > 0;
     if (traced) {
-      overlay.uDusk.value = 1 + 2.2 * THREE.MathUtils.smoothstep(c.position.y, 3.2, 7);
       this.traceRT!.setSize(this.out.x, this.out.y);
       this.names.label = "light traces";
       r.setRenderTarget(this.traceRT);
@@ -629,6 +663,9 @@ export class Pipeline {
       this.pass(k ? this.m.down : traced ? this.m.down0t : this.m.down0, t);
       src = t.texture;
     });
+    this.tFit.value = this.bloomRT[1].texture;
+    this.texel.value.set(1 / this.nearLight[0].width, 1 / this.nearLight[0].height);
+    this.pass(this.m.fit, this.nearLight[0]); this.pass(this.m.fit2, this.nearLight[1]);
     this.pass(this.m.eye, E);
     for (let k = this.on.bloom ? 3 : -1; k >= 0; k--) {
       const s = k === 3 ? this.bloomRT[4] : this.bloomUp[k + 1];

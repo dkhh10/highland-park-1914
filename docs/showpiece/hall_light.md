@@ -55,11 +55,16 @@ set `material.userData.noHallLight = true` before their first render.
 
 ## 4. Probe grid, for code that wants to sample it directly
 
-`probes_<year>.bin`: little-endian half floats, three blocks (red, green, blue), each `nx*ny*nz*4` values in the
+`probes_<year>.bin`: little-endian half floats, four blocks (red, green, blue, axes), each `nx*ny*nz*4` values in the
 order x fastest, then y, then z of the **world** frame. The four values of a probe and channel are
 `(c, gx, gy, gz)`: irradiance on a surface with unit normal n is
 
-    E(n) = max(0, c + gx*n.x + gy*n.y + gz*n.z)          same unit as DirectionalLight.intensity
+    E(n) = max(0, c * (1 + qx*n.x^2 + qy*n.y^2 + qz*n.z^2) + gx*n.x + gy*n.y + gz*n.z)     same unit as DirectionalLight.intensity
+
+The fourth block holds `(qx, qy, qz, 0)`, one set for all three colours: by how much the mean of the two opposite directions of an
+axis lies over or under the mean of all six. Without it (before 23 December, round 4) `E` came out below zero for faces turned away from the
+windows, and the men there were black, although the bake had measured light on them. Now such a face at 1.5 m gets 0.077 (1913) and
+0.078 (1914) of the light on the opposite face, as baked. The sun that comes back from the floor is in the bake. Reflections use the first three blocks only.
 
 so diffuse outgoing radiance is `albedo * E / PI`, as three.js does for lights and light maps. `light.json`
 `probes` holds `n: [nx, ny, nz]`, `min` and `max` (world position of the first and the last probe centre).

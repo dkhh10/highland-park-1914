@@ -74,8 +74,8 @@ export const A = {
 
 /** Kits beside a stand, chassis-local (a forward, l to the left, m) and turn relative to the chassis. */
 export const KIT_AT: Record<string, [number, number, number]> = {
-  front_axle: [2.05, 1.15, 0], rear_axle: [2.4, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [2.2, 1.15, 0],
-  motor: [2.2, 1.15, 0], dash: [2.2, -1.15, 0], radiator: [1.75, -1.4, 0], tank: [-0.1, 1.5, 0],
+  front_axle: [2.05, 1.15, 0], rear_axle: [-2.05, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [2.2, 1.15, 0],
+  motor: [0.9, 1.42, 0], dash: [2.2, -1.15, 0], radiator: [1.75, -1.4, 0], tank: [-0.1, 1.5, 0],
   muffler: [-0.1, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [2.2, -1.15, 0],
 };
 
@@ -107,15 +107,19 @@ export function nearestGap(z: number): number {
   return Math.max(0, Math.min(A.perRow, k));
 }
 
-/** Where a waiting man stands on a column line: x (m), z (m). Clear of columns, gaps and truck openings. */
+/**
+ * Where a waiting man stands on a column line: x (m), z (m). Clear of columns, gaps and truck openings. By turns on one side
+ * and the other of the line, so that neighbours are 0.83 m apart: at 0.62 m in one row, arms folded, they stood in one another.
+ */
 export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
   const out: { x: number; z: number; line: 0 | 1 | 2 }[] = [];
-  const pitch = 0.62;
+  const pitch = 0.62, aside = 0.28;
+  let side = 1;
   for (const line of [0, 1, 2] as const) {
     for (let z = wz(122); z > wz(718); z -= pitch) {
       if (line === 2) {
         // third choice: along the stock of the west bay, clear of the shafts
-        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2)) && Math.floor(-z / 3.1) % 2) out.push({ x: wx(760.6), z, line });
+        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2)) && Math.floor(-z / 3.1) % 2) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
         continue;
       }
       if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + 0.3)) continue;
@@ -124,7 +128,7 @@ export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
         const g = columnDodge(gapZ(nearestGap(z)));
         if (Math.abs(g - z) < 0.5) continue;
       } else if (TRUCK_OPENINGS_Z.some((m) => Math.abs(m - z) < 0.95)) continue;
-      out.push({ x: COLUMN_X[line], z, line });
+      out.push({ x: COLUMN_X[line] + (side = -side) * aside, z, line });
     }
   }
   return out;
