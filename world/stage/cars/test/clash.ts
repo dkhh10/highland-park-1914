@@ -120,7 +120,7 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
   const was = new Map<number, { x: number; z: number; h: number }>(), men0 = new Map<string, { x: number; z: number }>(), turn0 = new Map<string, THREE.Matrix4>(); let t0 = -1, year: Year | null = null, body0 = new Map<string, Body>();
   const end = (k: string): void => { done.push(open.get(k)!); open.delete(k); };
   await contact({ ...o, look: (P) => {
-    if (P.dt > 0.05 && !P.jump) return; // time lapse: men rush there on purpose
+    if (P.lapse || (P.dt > 0.05 && !P.jump)) { t0 = -1; was.clear(); men0.clear(); turn0.clear(); body0 = new Map(); return; } // time lapse: men rush there on purpose
     if (P.jump || P.year !== year) { year = P.year; was.clear(); men0.clear(); turn0.clear(); t0 = -1; }
     const sees = (p: V): boolean => { const d = v.copy(p).sub(P.eye).length(); return d < FAR && v.dot(P.look) / d > 0.68; };
     const note = (kind: Clash["kind"], a: string, b: string, most: number, p: V): void => { const k = `${kind}|${a}|${b}`; let e = open.get(k); if (!e) open.set(k, (e = { kind, year: P.year, a, b, from: P.t, to: P.t, pictures: 0, most: 0, nearest: Infinity, at: `${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}` })); e.to = P.t; e.pictures++; e.most = Math.max(e.most, most); e.nearest = Math.min(e.nearest, p.distanceTo(P.eye)); };

@@ -11,7 +11,7 @@ import { FITTED, groupsOf, stand, standOn } from "./car";
 import { CREWED, isCrewed } from "../crew";
 import { isFetched } from "../fetch";
 import { holding } from "../handling";
-import { hash, pose, standNear, type Plant, type Put } from "./plant";
+import { HALF, hash, pose, standNear, type Plant, type Put } from "./plant";
 import { Supply } from "./supply";
 
 /** Height of the middle of a carried part (m) and distance from a man's axis to it when he carries it alone. Estimates. */
@@ -38,6 +38,8 @@ const LIFTS: Record<string, number> = { dash: 1700 };
 const FITS: Record<string, number> = { dash: 2200 };
 /** These come with their part but were never in anybody's hands: they show when it sits. */
 const EXTRA = new Set(["hoses", "tank_fit"]);
+/** So long at most a part that had no hands lies beside the car in full view (simulated ms, estimate): then the next man's work needs it. */
+const LIE = 25000;
 
 interface Held { from: THREE.Matrix4; m: THREE.Matrix4; t0: number; at: THREE.Vector3; yaw: number; comp: string; crew: number; f: number; hx: number; hz: number }
 const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), S = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), O = new THREE.Matrix4();
@@ -47,6 +49,8 @@ export class Carry {
   private readonly held = new Map<string, Held>();
   private readonly going = new Map<string, { from: THREE.Matrix4; t0: number; arc: number; ms: number }>();
   private readonly had = new Map<number, ReadonlySet<string>>();
+  /** 1913: parts the car has by the simulation, but nobody's hands had time for: they still lie on the floor. */
+  private readonly lies = new Map<string, { at: THREE.Matrix4; t0: number }>();
   private readonly out = new THREE.Matrix4();
   private readonly on = stand();
   /** Men who have a tank or a radiator off the table. */
@@ -57,7 +61,7 @@ export class Carry {
   /** First frame after a jump: who holds something has held it for a while. */
   private fresh = true;
   constructor(private readonly parts: Map<string, Part>, private readonly plant: Plant, private readonly put: Put) {}
-  forget(): void { this.held.clear(); this.going.clear(); this.had.clear(); this.mine.clear(); this.led.clear(); this.fresh = true; }
+  forget(): void { this.held.clear(); this.going.clear(); this.lies.clear(); this.had.clear(); this.mine.clear(); this.led.clear(); this.fresh = true; }
 
   /** From A to B along the way of the part's middle; the shapes' origin is a metre away from it. */
   private between(a: THREE.Matrix4, b: THREE.Matrix4, e: number, c: THREE.Vector3, arc = 0): THREE.Matrix4 {
@@ -159,8 +163,17 @@ export class Carry {
     if (before && !before.has(g) && comp && !this.going.has(key) && f.dt * f.speed < 1) {
       const src = this.lastHeld(f, comp, c, home);
       if (src) this.going.set(key, { from: src, t0: f.t, arc: 0, ms: FITS[comp] ?? FIT });
-      else if (f.year === "1913" && !EXTRA.has(g)) { const k = this.kit(comp, c, g); if (k) this.going.set(key, { from: k, t0: f.t, arc: 0.55, ms: 2 * FIT }); }
+      // the operation was too short for his hands (D108: its time stays): nothing flies. It lies at the car until nobody sees the two places or men stand before them (D259)
+      else if (f.year === "1913" && !EXTRA.has(g)) { const k = this.kit(comp, c, g); if (k) this.lies.set(key, { at: k, t0: f.t }); }
     }
+    // the first piece of a component decides for the others (the frame for its brackets and springs): GROUPS has it first
+    const lead = comp ? `${c.id}/${FITTED[comp][0]}` : key, l = this.lies.get(lead);
+    if (l && lead === key) {
+      const mid = this.parts.get(g)!.centre, half = HALF[comp] ?? 0.4, free = (m: THREE.Matrix4): boolean => { P0.copy(mid).applyMatrix4(m); return this.plant.hidden(P0.x, P0.y, P0.z, half); };
+      if (f.t - l.t0 >= LIE || f.t < l.t0 || f.dt * f.speed >= 1 || (free(home) && free(l.at))) this.lies.delete(key);
+    }
+    if (this.lies.has(lead)) { const own = this.lies.get(key); if (own) this.put(g, `lies/${key}`, own.at, hash(c.id)); return null; }
+    this.lies.delete(key);
     const w = this.going.get(key);
     if (!w) return home;
     const k = (f.t - w.t0) / w.ms;

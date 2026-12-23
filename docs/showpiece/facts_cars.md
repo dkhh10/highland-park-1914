@@ -129,8 +129,19 @@ the last 12 cm; the share of each step in the time of the operation; the mass of
 **Not shown honestly:** the man between line 1 and the east wall has no floor for a row; each of his wheels is suddenly there, standing at
 the hub, when he begins with it (10 m from the guided walk). The test names this one exception.
 
-**Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers from the
-left with the other hand against the tank and one pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`).
+**Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers and one
+pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`), and so are their holds: the steering man walks at the car's left,
+level with the steering wheel, right hand on its rim, left hand on the side edge of the dash board (before 23 December: hand on the tank, in front of
+the rear wheel, where his foot went into the tyre).
+
+**Estimate: steering** (`world/stage/steer.ts`). Front wheels turn about their king bolts, 48 apart (S131 Fig.4, Fig.32); the steering wheel turns about
+its column. S131 pp.127-128 with Fig.35: planet gears under the wheel, the post "moves in the same direction as the hand wheel but travels slower";
+Pagé gives no ratio (full text searched). 4 to 1 is an estimate, as is that a hand goes along with
+the rim for 0.6 rad before the rim slips through it. Pagé gives no turning circle either; the curves are those of the core (`way.ts`).
+
+**Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that
+of the nut under the king bolt in the same asset). It is drawn within 20 m along the line only. A wheel that is not fitted has an open hub. When a wheel is lifted, a spoke lies level so that both hands find one; the small turn this
+needs is spread over the roll before (E).
 
 **Estimate: heavy parts of 1913** (`world/stage/crew.ts`). S001 pp.135-136: everything was brought to the standing car and put on by hand. The crews
 are those of the simulation; who holds what is in no source read here. Front axle one man in the middle, rear axle two men at its tube, frame one
@@ -141,7 +152,8 @@ At 20 of the 50 stands of the east row the rear axle would lie in a column (12 f
 0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
 hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
 **Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
-visitor does not look at the place, at the latest when somebody takes hold of it.
+visitor does not look at the place or men stand before at least 90 % of it, at the latest when somebody takes hold of it. A part for which the hands
+of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most 25 s (E).
 
 **Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
 R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand
@@ -168,7 +180,13 @@ moves: what carries it? It accepts only the following. Palm limit 3 cm.
 - *bolted on*: springs and brackets on a frame, hoses on a radiator, pipe on a tank: less than 0.5 mm against a part that is itself carried;
 - *a whole car*: the chain or the rollers behind it (1914, on its line), a driver on it, or a palm that goes along.
 The first picture after a cut and pictures more than 0.1 s apart are not judged. A part that is suddenly more than 12 cm from any earlier one of its
-kind (more when the clock runs faster) counts as *from nothing*.
+kind (more when the clock runs faster) counts as *from nothing*; if at least 90 % of it was hidden from the eye by men or by other parts at that moment it
+is listed apart. The steering wheel may turn about its column, a front wheel about its king bolt by the angle the car is steered, a nut with its wheel.
+
+**The clash test** (`world/stage/cars/test/clash.ts`) plays the same walk and lists what goes through what. Limits: body in a part, a rack or another
+man 3 cm, head and neck 1 cm; tyre sideways 0.03 m/s; a man's turn 360 degrees a second or 20 degrees in a picture; a man's leap 10 cm in a picture; a
+working hand empty for 0.8 s. The finish line (D260) is within 8 m and in view, 0.3 s or longer; the full list goes to 15 m. Bodies are capsules
+measured on the men's own skin, so clothes that hang loose are not judged.
 
 **What the tyres stand on.** Hall floor 0; the street outside door D as drawn by the hall module (`STREET` in `car.ts`, checked by
 `test/ground.test.ts`): 12 to 20 mm lower. Every wheel stands on its own ground, the body lies on the plane through the axles. A loaded

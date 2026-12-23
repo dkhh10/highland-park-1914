@@ -7,7 +7,7 @@ const cm = (m: number): string => (m > 9 ? "none near" : (m * 100).toFixed(1) + 
 const row = (e: Event): string => `${e.from.toFixed(1).padStart(6)}-${e.to.toFixed(1).padEnd(6)} ${e.year} ${e.part.padEnd(13)} ${e.key.padEnd(34)} ${e.speed.toFixed(2)} m/s ${e.way.toFixed(2)} m  palm: nearest ${cm(e.near)}, median ${cm(e.mid)}  ${e.nearest.toFixed(1)} m away${e.view ? ", in view" : ""}  at ${e.at}`;
 console.log(`${r.seen.toFixed(1)} s of ${r.end.toFixed(1)} s looked at (the rest: cuts and time lapse)`);
 console.log("part-seconds of movement by carrier:", Object.fromEntries(Object.entries(r.seconds).map(([k, v]) => [k, +v.toFixed(1)])));
-for (const [name, l] of [["MOVES WITHOUT A CARRIER", r.bad], ["APPEARS FROM NOTHING", r.popped]] as const) {
+for (const [name, l] of [["MOVES WITHOUT A CARRIER", r.bad], ["APPEARS FROM NOTHING", r.popped.filter((e) => !e.behind)], ["APPEARS UNSEEN, at least 90 % behind men or things (allowed by D259)", r.popped.filter((e) => e.behind)]] as const) {
   console.log(`\n${name}: ${l.length} (${l.filter((e) => e.view).length} in view)`);
   for (const e of l.sort((a, b) => a.from - b.from)) console.log(row(e));
 }

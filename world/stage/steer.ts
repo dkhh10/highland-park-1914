@@ -6,7 +6,7 @@ const IN = 0.0254;
 export const KING = 24 * IN;
 /** Middle of the steering wheel, and the column's axis, up towards the driver. */
 export const HUB: V3 = [8.3 * IN, 54 * IN, -0.4 * IN], AXIS: V3 = [0, Math.sin((40 * Math.PI) / 180), -Math.cos((40 * Math.PI) / 180)];
-/** Turns of the steering wheel for one of the front wheels: the planet gears under the wheel (S131 Fig. 35 shows them; 4 to 1 is an estimate, as no figure was found). */
+/** Turns of the steering wheel for one of the front wheels: the planet gears under the wheel (S131 pp.127-128, Fig. 35: same direction, slower, no figure given; 4 to 1 is an estimate). */
 export const RATIO = 4;
 /** A hand goes along with the rim so far (rad); beyond it the rim slips through it (estimate). */
 export const HAND = 0.6;

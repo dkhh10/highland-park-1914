@@ -18,11 +18,18 @@ function pieces(g: THREE.BufferGeometry): (i: number) => number {
   for (let i = 0; i < a.count; i++) { const k = `${Math.round(a.getX(i) * 2e4)},${Math.round(a.getY(i) * 2e4)},${Math.round(a.getZ(i) * 2e4)}`, o = at.get(k); if (o === undefined) at.set(k, i); else root[find(i)] = find(o); }
   for (let t = 0; t < ix.count; t += 3) { const r = find(ix.getX(t)); root[find(ix.getX(t + 1))] = r; root[find(ix.getX(t + 2))] = find(r); } return find;
 }
-/** Nut on the end of the axle: 38 mm over the corners, 16 mm thick (men module, estimate). Its middle in the frame of a wheel: in the mouth of the hub, on the thread. */
-export const AXLE_NUT = { over: 0.038, thick: 0.016, x: 0.079 } as const;
+/** Nut on the end of the axle: 36 mm over the corners, 16 mm thick (estimate). Its middle in the frame of a wheel: on the thread, standing 14 mm out of the mouth of the hub, where a wrench can take hold of it (estimate). */
+export const AXLE_NUT = { over: 0.036, thick: 0.016, x: 0.086 } as const;
+/** The wheels of the asset have a nut deep in the hub, also those that stand in the row: it is taken out (every piece, with its cotter, within 22 mm of the axis and past the floor of the mouth, 67 mm out). */
+function openHubs(parts: Map<string, Part>): void {
+  for (const w of ["wheel_f", "wheel_r"]) parts.get(w)?.lods.forEach((g, l, all) => {
+    const a = g.getAttribute("position"), find = pieces(g), rest = new Set<number>(); for (let i = 0; i < a.count; i++) if (a.getX(i) < 0.0672 || Math.hypot(a.getY(i), a.getZ(i)) > 0.022) rest.add(find(i));
+    all[l] = pick(g, (t) => rest.has(find(g.index!.getX(t * 3))));
+  });
+}
 /** The nut is one the asset has already: the castle nut under the king bolt of the front axle, laid with its axis along x and made as large. */
 export function makeNut(parts: Map<string, Part>): void {
-  const axle = parts.get("front_axle"); if (!axle || parts.has("nut")) return; const nut: Part = { name: "nut", lods: [], centre: new THREE.Vector3(), radius: 0 }, box = new THREE.Box3(new THREE.Vector3(KING - 0.021, 0.27, 1.27 - 0.021), new THREE.Vector3(KING + 0.021, 0.3175, 1.27 + 0.021)), v = new THREE.Vector3();
+  const axle = parts.get("front_axle"); if (!axle || parts.has("nut")) return; openHubs(parts); const nut: Part = { name: "nut", lods: [], centre: new THREE.Vector3(), radius: 0 }, box = new THREE.Box3(new THREE.Vector3(KING - 0.021, 0.27, 1.27 - 0.021), new THREE.Vector3(KING + 0.021, 0.3175, 1.27 + 0.021)), v = new THREE.Vector3();
   axle.lods.forEach((g, l) => {
     const a = g.getAttribute("position") as THREE.BufferAttribute, find = pieces(g), out = new Set<number>(); for (let i = 0; i < a.count; i++) if (!box.containsPoint(v.fromBufferAttribute(a, i))) out.add(find(i));
     const n = pick(g, (t) => !out.has(find(g.index!.getX(t * 3)))); if (!n.index!.count) { nut.lods[l] = nut.lods[l - 1]; return; }
