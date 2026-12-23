@@ -390,6 +390,40 @@
     }
    ]
   },
+  "rail_fit": {
+   "seconds": 3.7,
+   "hits": [
+    {
+     "phase": 0.375,
+     "hand": "R",
+     "kind": "set",
+     "gain": -8.0
+    },
+    {
+     "phase": 0.875,
+     "hand": "R",
+     "kind": "set",
+     "gain": -10.0
+    }
+   ]
+  },
+  "low_fit": {
+   "seconds": 3.667,
+   "hits": [
+    {
+     "phase": 0.375,
+     "hand": "R",
+     "kind": "set",
+     "gain": -9.0
+    },
+    {
+     "phase": 0.875,
+     "hand": "R",
+     "kind": "set",
+     "gain": -11.0
+    }
+   ]
+  },
   "line_brace": {
    "seconds": 3.933,
    "hits": [
@@ -440,23 +474,6 @@
      "hand": "R",
      "kind": "brace",
      "gain": -1.5
-    }
-   ]
-  },
-  "low_fit": {
-   "seconds": 3.667,
-   "hits": [
-    {
-     "phase": 0.375,
-     "hand": "R",
-     "kind": "set",
-     "gain": -9.0
-    },
-    {
-     "phase": 0.875,
-     "hand": "R",
-     "kind": "set",
-     "gain": -11.0
     }
    ]
   }

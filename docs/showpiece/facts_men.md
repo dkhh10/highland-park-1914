@@ -1,0 +1,68 @@
+# Facts behind the men
+
+Every value is sourced or marked **estimate**. Source ids: `docs/sources.md`.
+
+## Dress
+
+| Fact used | Value | Source |
+|---|---|---|
+| Headwear | caps 44 to 54 %, bare 35 to 39 %, soft felt hats about 9 % | S379, `docs/research/costume_census.md` |
+| How caps sit | level 85 %, pulled down 15 %, never pushed back | S379 |
+| Shirt tone | light 64 %, mid 14 %, dark 20 %; no stripes seen | S379 |
+| Rolled sleeves | 17 to 22 % | S379 |
+| Aprons | 30 to 35 % | S379 |
+| Moustache | about 25 % (15 to 35), no beards | S379 |
+| Braces against belts | 65 % / 35 %; web 1 to 1.5 in wide, buttoned inside the waistband, no clips | S382, `docs/research/braces_fastening.md` |
+| Trousers | dark 83 % | S379 |
+| Badge | German-silver Ford badge worn by every hourly man; place on the body not stated | S001 p.44 |
+| Badge place, diameter 35 mm | on the chest: brace, waistcoat, apron bib (one is seen on the chest of an overall suit, S001 p.126) | estimate |
+| Two of three prototype men have rolled sleeves (more than the census share) | chosen to show forearms | estimate, not for the crowd mix |
+| Garment cut (panel shapes, ease, hem widths, five-button waistcoat, high waist) | working cut of about 1910 | estimate |
+| Cloth weights: shirt 170, trousers 420, waistcoat 550, apron 380 g/m2 | typical flannel shirting, heavy wool, duck | estimate |
+| Boot shape, 26 mm heel, 148 mm shaft | laced ankle boot | estimate |
+
+## People
+
+| Fact used | Value | Source |
+|---|---|---|
+| Faces | random draws from the ICT-FaceKit identity space (seed 11, draws 5, 9, 13); nobody is portrayed | invented |
+| Ages 24, 52, 44; stature 1.735, 1.70, 1.68 m | inside the range asked for | estimate |
+| Dirt on cuffs, knees, apron, hands | where hands wipe and knees rest | estimate |
+
+## The crowd
+
+Mix of heads, ages, clothes and headwear: `docs/showpiece/facts_workforce.md`, sections 1.5, 2.3 and 2.4 (D252).
+What was built from it, and what is estimate on top:
+
+| Fact used | Value | Source |
+|---|---|---|
+| Twelve faces | draws 5, 6, 10, 13, 17, 18, 19, 20, 26, 27, 29, 31 of seed 41 of the ICT-FaceKit identity space; ears made 14 % smaller; nobody is portrayed and no face stands for an origin | invented |
+| Ages 19 to 54, three moustaches, no beard | D252 | facts_workforce.md |
+| Seven caps, four bare heads, one soft felt hat | D252 | facts_workforce.md |
+| Ten cuts, dyes per cut | tone shares of the census | S379; colours estimate |
+| Turn-down collar, width 43 to 65 mm; jumper collar 58 mm; notch lapel to 78 mm | | estimate |
+| Braces run inside the waistband, no button shows, leather ends, slide buckle in front | S382, `docs/research/braces_fastening.md` | sourced, buckle height estimate |
+| Waistcoat back of lining cloth with strap and buckle | usual cut | estimate |
+| Badge outline: front of the car, 28 x 35 mm, on the left breast | facts_workforce.md | shape sourced there; its numerals are not modelled |
+| One foreman in 48 men, waistcoat, white collar and tie | 255 of about 13,000 stood above the workman (S001 p.46), rounded | estimate |
+| Open-end wrench 0.30 m, ball hammer 0.33 m, crank brace 0.35 m high with 95 mm throw, cotton rag | common shapes | estimate |
+| Spectacles on one head of twelve, small ovals in a thin rim; the glass is not drawn | D252 | shape estimate |
+| Rounds of work: bouts of pulls, regrip, look, fingers; which operations tap, hammer or use fingers only | list of movements per operation in `sim/params/chassis_estimates.json` (S001 pp.142-150) | which clip shows it and every length: estimate |
+| Place within 0.26 m of the choreography's, facing up to 14 degrees (work) or 24 degrees (wait) off, lean up to 0.17 m, turn at most 5.5 rad/s, sizes 0.95 to 1.04 of the figure | | estimate |
+| Waiting: still for 3 to 9 s, then a shift of weight in 2 to 6 s | | estimate |
+| Blink every 2.2 to 6 s, gaze held 0.6 to 2 s | | estimate |
+| Grease on thighs, cuffs and apron, sweat at armpit and back, shine at the knee | where the work puts it | estimate |
+
+## Work clip
+
+| Fact used | Value | Source |
+|---|---|---|
+| Frame half width 0.29 m, top 0.635 m above the plane the tyres stand on | cars builder, from Page 1915 fig. 5 | as given by the lead |
+| Wrench 0.25 m open-end, five strokes per loop, one of them short | | estimate |
+| Waistcoat bending stiffness 2.0e-4 (`kappa` in garments.py), about twelve times the plain wool cloth used here, for cloth, interlining and lining together | | estimate |
+| Truck handle height 1.03 m, trunk lean 24 degrees | | estimate |
+| Walk speed 1.24 to 1.29 m/s, push 1.02 to 1.06 m/s | from the mocap stride after retargeting; the runtime scales the rate to the simulated speed | estimate |
+
+Open: on the 1914 line the car rides on rails, so the frame top stands about 0.91 m above the floor
+(lines 1 and 3, rail tops 24.5 in, S001 p.111, with `B.railTop + 0.03 - 0.381` of the core plan). The bent
+clip here serves 1913 only; 1914 needs a second, nearly upright work clip.

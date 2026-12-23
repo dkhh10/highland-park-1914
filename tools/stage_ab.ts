@@ -2,7 +2,7 @@
 // shared, so single numbers mean little and only the paired difference counts.
 //
 //   tools/gpu_lock.sh ab npx tsx tools/stage_ab.ts --a build/stage/base --b . --year both --cam start,along --blocks 8
-//   ... --aset ao=0 --bset ao=1            same code, other switches
+//   ... --aset ao=0 --bset ao=1            same code, other switches (also --aoff men, --bstandin men)
 //
 // Each block draws --n frames (24) of A, then of B, with the simulation running and the camera
 // moving. Reported per version: main thread per frame (choreography, each module, submission) and
@@ -34,7 +34,7 @@ try {
     p.on("console", (m) => { if (m.type() === "error") console.log(`[${k}]`, m.text().slice(0, 900)); });
     p.on("pageerror", (e) => console.log(`[${k}]`, e.message));
     const u = new URLSearchParams({ capture: "1", year: years[0] });
-    for (const q of ["off", "standin", "tier"]) if (arg(q, "")) u.set(q, arg(q, ""));
+    for (const q of ["off", "standin", "tier"]) { const v = [arg(q, ""), arg(`${k}${q}`, "")].filter(Boolean).join(","); if (v) u.set(q, v); }
     const set = [arg("set", ""), arg(`${k}set`, "")].filter(Boolean).join(",");
     if (set) u.set("set", set);
     await p.goto(`${s.resolvedUrls!.local[0]}?${u}`);
