@@ -132,11 +132,43 @@ the hub, when he begins with it (10 m from the guided walk). The test names this
 **Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers from the
 left with the other hand against the tank and one pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`).
 
-**Estimate: heavy parts of 1913.** The crews are those of the simulation; who takes which corner is not in a source (`HAUL` in
-`world/stage/core/ops.ts`): front axle one man, rear axle two, frame three, motor three (two at the side with both hands under it, one at its
-nose with one hand) with the fourth ready at the far rail. They
-walk at 0.45 m/s and hold the part 0.7 s over its place. The part keeps its place to the middle of the group. Step 1 (both axles) lasts
-only 4 to 7 s in the simulation, too short for two axles by hand; about one axle in three is therefore set without hands being seen.
+**Estimate: heavy parts of 1913** (`world/stage/crew.ts`). S001 pp.135-136: everything was brought to the standing car and put on by hand. The crews
+are those of the simulation; who holds what is in no source read here. Front axle one man in the middle, rear axle two men at its tube, frame one
+man at the front and two at the rear cross member, motor two men under its left side and one under its front, a fourth guides it down from the far
+side. Carried 0.30 to 0.47 m above its place, about 0.45 m/s. Masses (E): motor with transmission 190 kg, rear axle 60, frame 45, front axle 32.
+The place of the part depends on the car and the phase only, so all men of a group hold the same part.
+At 20 of the 50 stands of the east row the rear axle would lie in a column (12 ft pitch of the cars, 20 ft of the columns, D248); there it lies
+0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
+hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
+**Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
+visitor does not look at the place, at the latest when somebody takes hold of it.
+
+**Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
+R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand
+under the lower corner and one over the top, 8 kg (empty tank), 14 kg (dash with column and wheel), 14 kg (radiator). Feed pipe and hoses
+come with their tank or radiator. The others slide after it by their weight, one after the other, 1.4 s after it was lifted. Nobody of the
+simulation refills the slides from the platform, so the row gets shorter while the visitor is near and is full again when he is 18 m away.
+
+**Motor of 1914** (`world/stage/hoist.ts`). Source: S001 p.144 plate (see the table above). Estimates: two men of operation 10, one leads the
+tail of the hanging motor over the line, one lowers with the hand chain of the front block, 0.9 m/s of chain, hand over hand; over the line in
+3 s, down in 8.5 s, 0.62 m above its place while it crosses. The clock is the way the car has gone in the zone. The hoist fetches the next motor
+where it lies. **Not shown honestly:** the empty hoist goes back and lifts the next motor without a man; motors come to the hoist
+unseen while the visitor is 18 m away.
+
+**Driver of 1914** (`world/stage/board.ts`). Source: "The driver is sitting on the gasoline tank", S001 p.148, caption of R016. Estimates:
+where on it (0.20 m left of the middle, 0.30 m behind the middle of the wheelbase, 0.92 m up), and how he gets on: foot on the iron of the
+running board, one hand on the rim of the wheel, one on the tank, 4.7 s.
+
+**The contact test** (`world/stage/cars/test/contact.ts`) plays the guided walk at 30 pictures a second and asks of every part within 15 m that
+moves: what carries it? It accepts only the following. Palm limit 3 cm.
+- *hand*: a palm within 3 cm of its surface that goes along (slip under 0.12 m/s);
+- *car, truck, sling*: no movement against it (0.3 mm a picture; 1.5 mm on a car whose motor runs);
+- *floor and hand*: a wheel that rolls on its tread with a palm on it;
+- *slide*: tank, dash, radiator on their own slide only; within 3 cm of the runners, downhill between 0.3 and 0.7, at most 0.6 m/s;
+- *bolted on*: springs and brackets on a frame, hoses on a radiator, pipe on a tank: less than 0.5 mm against a part that is itself carried;
+- *a whole car*: the chain or the rollers behind it (1914, on its line), a driver on it, or a palm that goes along.
+The first picture after a cut and pictures more than 0.1 s apart are not judged. A part that is suddenly more than 12 cm from any earlier one of its
+kind (more when the clock runs faster) counts as *from nothing*.
 
 **What the tyres stand on.** Hall floor 0; the street outside door D as drawn by the hall module (`STREET` in `car.ts`, checked by
 `test/ground.test.ts`): 12 to 20 mm lower. Every wheel stands on its own ground, the body lies on the plane through the axles. A loaded
@@ -145,8 +177,3 @@ of an even sky that the tread hides from below, and tyre and rim (11.5 cm high) 
 
 **Levels of detail (drawing only, no fact).** Every part has four built levels and, where it pays, a fifth worked out from the fourth by
 `pack.mts` (at most 18 mm off, chain 15 mm). A level gives way to the next where the error of the next is about one screen pixel.
-
-**Driver.** He sits on the bare tank (E): no source read here says what the man who drove a chassis off sat on. Contact
-point 0.30 m left of the middle, 0.20 m behind the middle of the wheelbase, 0.92 m up.
-
-**Not shown.** The next motor of 1914 moves under the hoist on its cradle without a man, because the simulation has no operation for it.
