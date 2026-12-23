@@ -38,8 +38,8 @@ export const LEAD = 3.5;
 export const OPENING: Record<Year, number> = { "1913": 1085.6, "1914": 63 };
 /** Where the lines of both years are looked at and the year changes: over the lane between two chains, the motor hoists right ahead. No head is nearer than 2.5 m (test). */
 const ABOVE = { X: 806.5, Y: 287 };
-/** From the car whose motor is carried: ahead and to its left (m): over the next car but one step off the window aisle, so that trucks go by behind; as in 1914 the hoist is seen along the row. */
-const BY_LIFT: [number, number] = [1.8, 5];
+/** From the car whose motor is carried: ahead and to its left (m): over the heads of the next gang, clear of the trucks in the window aisle; as in 1914 the hoist is seen along the row. */
+const BY_LIFT: [number, number] = [1.6, 4.8];
 /** Seconds of its own clock, which stands for most of the change, before a motor starts across to its car; and seconds after the key until it sits, is unhooked and the hoist has gone back. */
 const DROP = 1.8, SITS = 16.5;
 /** Two places on line 3 where the car visibly grows, both seen from the west side. */
@@ -113,7 +113,7 @@ export class Tour {
   /** Seconds since the beginning, -1 when nobody is shown round. */
   t = -1;
   private at = 0; private s = 0; private fired = 0;
-  private lift: Lift | null = null; private eye: number | null = null;
+  private lift: Lift | null = null;
   private yaw = 0; private pitch = 0; private fresh = true;
   private car: number | null = null;
   private gone = -1; // when the car had left through the door
@@ -123,7 +123,7 @@ export class Tour {
   get shot(): number { return this.running ? this.at : -1; }
 
   start(): void {
-    this.t = this.at = this.s = this.fired = 0; this.fresh = true; this.car = null; this.gone = -1; this.eye = null;
+    this.t = this.at = this.s = this.fired = 0; this.fresh = true; this.car = null; this.gone = -1;
     this.lift = this.hand.lift();
     if (!this.lift || this.lift.wait < LEAD - 1.5 || this.lift.wait > LEAD + 1) { // begun at another moment than the opening
       this.hand.dissolve(1);
@@ -132,7 +132,7 @@ export class Tour {
         const l = this.hand.lift();
         if (!l || l.wait < LEAD - 0.5 || l.wait > LEAD + 0.5) return false;
         if (++tries < 40 && busy(f, l)) return false; // better one where no other truck is about to come between
-        this.lift = l; this.eye = null; return true;
+        this.lift = l; return true;
       }, 900);
     }
   }
@@ -142,14 +142,12 @@ export class Tour {
     { // men carry a motor to the car
       year: "1913", secs: LEAD + 17.5,
       beats: [[0, (h) => h.words("1913", "September. Each car is built where it stands. The men bring it the motor.", 8)]],
-      pose: (t, _dt, f) => {
+      pose: (t) => {
         const l = this.lift; if (!l) return null;
-        if (this.eye === null && f) this.eye = busy(f, l) ? HIGH : EYE; // with a truck to come, from over the men's heads
-        const eye = (this.eye ?? EYE) * FT;
-        const [x, z] = local(l.x, l.z, l.heading, ...BY_LIFT), go = 1 - Math.min(1, t / LEAD), high = 0.9 * go * go; // comes down to a man's height, slowing down
+        const [x, z] = local(l.x, l.z, l.heading, ...BY_LIFT);
         const part: P3 = [...local(l.x, l.z, l.heading, KIT_AT.motor[0], KIT_AT.motor[1]), 0.6] as unknown as P3, seat: P3 = [...local(l.x, l.z, l.heading, 0.9, 0), 0.8] as unknown as P3;
         const e = Math.max(0, Math.min(1, (t - LEAD - 7) / 5)), at: P3 = [part[0] + (seat[0] - part[0]) * e, part[2] + (seat[2] - part[2]) * e, part[1] + (seat[1] - part[1]) * e];
-        return this.towards(x, eye + high, z, at, 2);
+        return this.towards(x, HIGH * FT, z, at, 2);
       },
     },
     { // the ways of that hall

@@ -105,7 +105,7 @@ that Ford used them here." The panel also says that the ways between the work pl
 | First moments: the 1913 simulation is entered 1085.6 s after its opening state, 3.5 s before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
 | The guided walk (about 90 s, `tour.ts`): one motor carried and set by hand, the lines of 1913, a finished car pushed out; then from one place the change, a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off | staging |
 | Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
-| How long the plant ran on, 1913 first view excepted: 1, 87, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
+| How long the plant ran on, 1913 first view excepted: 14, 87, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
 | How the motor travels inside operation 10 | estimate, see facts_cars.md |
 
 Traffic of 1913, two faults of the choreography found and mended on 23 December: two finished cars that came to door D from both ends of the aisle
