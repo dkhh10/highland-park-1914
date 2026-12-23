@@ -60,7 +60,7 @@ class Body:
     swing = 0.   # price of an elbow swung away from its pole
     def __init__(s, V, J, W): s.V, s.J, s.W = V, J, W; s.tip = tips(V); s.grip = {(k, n): close_on(J, s.tip, k, r) for k in "LR" for n, r in BAR.items()}; s.h = V[:13380, 1].max()
     def cm(s, f):
-        p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
+        p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2", "cmu3")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
     def cut(s, f, lo, hi, n, blend=12, turn=0.):
         """Best loop in frames lo..hi of a trial, facing +Z on average, centred."""
         R, r = s.cm(f); hi = min(hi, len(R)); fw = (R[lo:hi, BI["pelvis"]] @ np.array([0, 0, 1.])).mean(0); R, r = yaw_fix(R, r, fw)
