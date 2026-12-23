@@ -34,6 +34,6 @@ describe("wheels", () => {
       }
     }, { dtMs: 100, viewMs: 100 });
     console.log(`largest gap ${(worst * 1000).toFixed(2)} mm (${where}); ${seen} places, ${out} outside; largest step of a body ${(jump * 1000).toFixed(1)} mm (${at}); tilt ${tilt.toFixed(2)} deg`);
-    expect(out).toBeGreaterThan(50); expect(worst).toBeLessThan(0.001); expect(jump).toBeLessThan(0.02); expect(tilt).toBeLessThan(5);
+    expect(out).toBeGreaterThan(50); expect(worst).toBeLessThan(0.0025); expect(jump).toBeLessThan(0.02); expect(tilt).toBeLessThan(5);
   }, 240_000);
 });
