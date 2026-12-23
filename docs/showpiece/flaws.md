@@ -51,7 +51,7 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F29 | Men push the 1913 car with their hands in the air (24-30 s) | Proven: hands were set to a work point, not to the surface (35 cm to more than 1 m off). Rest not proven: two side men still 18 and 22 cm off (w138, w110; guess: the clip, comparison of old and new bones ordered) | Palms on named grips; the build now stops when a hand misses by more than 1 cm | 1 | no |
 | F30 | Feet slide, above all under load | Proven by measurement (bearing foot, 90th percentile 122 cm/s walking) | Bearing foot held in place | 1 | no |
 | F31 | Holes in the back of the khaki coat when he bends (18 s) | Proven: trousers and shirt came through the coat | Covered cloth left out; not merged | 1 | no |
-| F32 | Apron tears open at the knee and stands off like a board (wheel, right-hand man) | **Not proven** (guess: folds borrowed from other poses). The men builder's own cloth simulation of the lift failed, so it proves nothing. Next test: same man, same pictures, borrowed folds off and on | **Avoided, not repaired:** the wheel men wear clothes without an apron (not merged) | 0 | no |
+| F32 | Apron tears open at the knee and stands off like a board; trousers show through, skin through a torn sleeve elbow, forearm goes into the trunk (wheel, right-hand man; M1 critic 8.2-18.5 and 24.4-25.2 s) | **Not proven** (guess: folds borrowed from other poses). The men builder's own cloth simulation of the lift failed, so it proves nothing. Next test: same man, same pictures, borrowed folds off and on | **Avoided, not repaired:** the wheel men wear clothes without an apron (not merged) | 0 | no |
 | F33 | Men of neighbouring lines lift in the same second | Proven: same timetable (core) | 0 to 3.1 s offset per man, fixed seed, inside the frozen operation times (stage-core 1fdd4e31, not merged) | 1 | no |
 | F34 | A finished 1914 car rolls 1.2 m in the street with nobody on it (found by cars' test) | Proven (core): the driver got off by phase, not when the car stood; 3,874 car-seconds in 900 s | Car parks at the kerb, he gets off when it stands; 0 car-seconds after it by core's count (not merged) | 1 | no |
 | F35 | 1913 rear axle comes late or goes on without hands (core: 19 of 100 sampled cars more than 8 s late, 17 with no hands) | Proven for part: at 20 of 50 stands in the east row the axle and its men's places lay in a column. Rest not proven | Pile moved by cars; not measured again | 1 | no |
@@ -60,6 +60,11 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F38 | 1913 push: the man at the steering wheel walks in front of the rear wheel, his foot goes into the tyre (M2 critic, 11.43-11.67 s) | Not proven | none | 0 | no |
 | F39 | 1913: two men walk through each other (M2 critic, 1.2-1.4 s) | Not proven. Related to F04, which covers waiting men only | none | 0 | no |
 | F40 | 1913: man in cream swings up at 45 degrees, feet together, holding nothing (0.2-0.45 s); a trouser leg drawn out into a wedge at far left (0.1-0.9 s) (M2 critic) | Not proven | none | 0 | no |
+| F41 | 1914 wheel: the tyre cuts into the men's necks and chests during squat and lift, both men (M1 critic, clip 8.7-10.8 s; large in the foreground 25.2-26 s) | Not proven (guess: only the palms are solved to the wheel, nothing keeps head and trunk out of it) | none | 0 | no |
+| F42 | 1914 wheel: men turn about 90 degrees within one frame at the row of wheels, feet and arms in new places (M1 critic, 3.87, 19.77, 23.80 s); other turns take only 3 to 5 frames (7.9, 18.5, 22.5 s) | Not proven (guess: clip change without a turning step) | none | 0 | no |
+| F43 | 1914 wheel: no nut and no wrench to be seen; an empty hand circles beside and below the hub (M1 critic, 11.5-22 s) | Not proven | none | 0 | no |
+| F44 | 1914 wheel: the right-hand man stands frozen in mid-stride for over 5 s with his wheel (M1 critic, 2.8-8.1 s) | Not proven (guess: walking clip stopped while he waits for the car) | none | 0 | no |
+| F45 | 1914: man in the white shirt, centre right, works in the air above the frame, no part, no tool (M1 critic, from 18.7 s) | Not proven | none | 0 | no |
 
 Not covered: sound. Nobody outside the team has listened, and no critic can hear.
 
@@ -69,7 +74,7 @@ A moment is **done** only when a fresh critic has checked it in motion or in den
 
 | # | Moment | Lead has looked | Critic | State |
 |---|---|---|---|---|
-| M1 | 1914 wheel | yes | asked 2026-12-23 | open |
+| M1 | 1914 wheel | yes; missed F41, F42, F44 | critic 1, 2026-12-23: **not done.** No part moves uncarried, no foot slides while lifting, the sequence is believable; F41, F32, F42 are the worst flaws (`critics/moment-M1-wheel-1.md`) | in work |
 | M2 | 1913 car pushed out | yes, one frame per second only; missed F36 to F40 | critic 1, 2026-12-23: **not done.** Grips of both men hold in every visible frame, planted feet of the man behind stay put; F36, F37, F38 are the worst flaws (`critics/moment-M2-pushed-out-1.md`) | in work |
 | M3 | 1914 radiator, with M4 | no | - | in work |
 | M4 | 1914 tank | no | - | in work |
