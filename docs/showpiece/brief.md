@@ -83,6 +83,9 @@ men 25, cars 15, audio 3. Real LODs and instancing. Medium is WebGL2, low is a p
 - **Never read** `eval_private/`, `docs/predictions/`, `docs/research/kpi_evidence_*` or any chassis
   output figure. No KPI target in code.
 - Commit early on your branch with explicit paths, never `git add -A`. Never push, never merge.
+- **No fix without a proven cause.** Show the cause first (switch one thing off, a test that fails, a
+  measurement at the place), then fix it. Say "not proven" when it is not. If a flaw survives two
+  attempts, the method changes. Report symptom, proof and fix; the lead keeps `docs/showpiece/flaws.md`.
 - Report plainly: what is on screen (with the shot), what you measured, what is weak or unfinished.
 
 ## 6. How we know it is better
@@ -91,3 +94,8 @@ Critics who built nothing use the running walkthrough and compare it blind with 
 version. They judge alive, photoreal, correct, engaging, and whether someone who knows nothing can
 say what changed between 1913 and 1914. Two rounds without a clear win: the approach changes.
 Checklist check 4 is still measured and reported, but no longer blocks the next slice.
+
+Each critic names the three worst flaws: what is seen, where and when. No realism scores. Every flaw
+stays in `docs/showpiece/flaws.md` until a critic who built nothing confirms that it is gone. The
+lead's own look decides only what is sent to a critic. Each D259 moment is checked by a fresh critic
+in motion or in dense frame sequences before it counts as done. Check 4 belongs to the measurer.

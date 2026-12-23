@@ -61,13 +61,19 @@ The full rubric and thresholds are in `docs/quality_checklist.md`. In short:
 | 1 | Historical fit | Headless sim run per state; KPIs within tolerance of sourced targets |
 | 2 | Holdout prediction | Calibrate on the magneto line only; predict chassis KPIs without tuning |
 | 3 | Causal plausibility | Automated perturbation tests; Little's law holds |
-| 4 | Lifelike visuals | Matched-camera renders vs period photos; critic rubric + blind "which is real" test |
+| 4 | Lifelike visuals | **Measured, blocks nothing, no target:** matched-camera renders vs period photos; rubric + blind "which is real" test, by a measurer who is not a critic |
 | 5 | Interaction | Scripted UI test of every capability in section 1 |
 | 6 | Performance | FPS and load-time budgets on target devices |
 | 7 | Sourcing | Every parameter has a citation in `docs/sources.md` |
 
 The scorer is the most important artefact of the project. Build it in Phase 1,
 before any 3D work, and never weaken it to make a number pass.
+
+Whether the walkthrough gets better is judged apart from the scorer (Dennis, 2026-12-23), as in
+`docs/showpiece/brief.md` section 6: critics who built nothing compare the running walkthrough
+blind with the previous version and name the three worst flaws (what, where, when). They give no
+realism scores. Flaws, proven causes and fixes are kept in `docs/showpiece/flaws.md`; a flaw is
+gone only when an independent critic confirms it.
 
 ## 4. Guardrails (hard rules)
 
