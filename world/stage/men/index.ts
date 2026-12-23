@@ -12,7 +12,7 @@ import { looksFor } from "./looks";
 import { loadCrowdTextures } from "./textures";
 import { change, left, shares, turn, type Change } from "./change";
 import { climb, stance, stand, stepping, type Spot, type Stance } from "./stance";
-import { aside, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Side } from "./timing";
+import { aside, steps, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Side } from "./timing";
 
 interface Man { n: number; cast: Cast; at: Placed; ch: Change; spot: Spot | null; gait: Gait; side: Side; st: Stance; slot: number; frame: number; wait: number; plays: Play[] }
 /** Men's height the frustum test and the shadow test use. */
@@ -61,7 +61,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
         let slot = m.slot, before = m.slot;
         if (fresh) {
           const since = m.wait; m.wait = 0; const now_ = playOf(p, f.year, f.t, f.speed), name = aside(m.side, now_.clip, p.x - m.gait.x, p.z - m.gait.z, p.heading, since), clip = have(part.body, name);
-          walk(m.gait, p, name, since, f.speed, m.side.across < 0 && m.side.on ? -1 : 1); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide);
+          walk(m.gait, p, name, since, f.speed, steps(m.side)); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide);
           const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= crowd.keep)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock
