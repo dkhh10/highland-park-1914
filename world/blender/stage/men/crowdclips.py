@@ -164,6 +164,24 @@ def strokes(ph, amps, split=.42):
     n = len(amps); u = (ph * n) % 1; k = np.floor(ph * n).astype(int) % n; a = np.where(u < split, .5 - .5 * np.cos(np.pi * u / split), .5 + .5 * np.cos(np.pi * (u - split) / (1 - split))); return a * np.array(amps)[k], [i / n for i in range(n)]
 
 
+EYES = .36   # m from a man's eyes to small work in his hands, at the least (estimate: near enough to see a cotter pin, far enough for both forearms between)
+def over_work(B, R, r, at, back=.10):
+    """Stands so that he sees what his hands do. The captured men bend from the hips until the face is beside their hands, or beyond and below them; here the trunk comes up and the knees give way instead.
+    Tried are turns of the trunk (deg), a lower pelvis and a step nearer or back (m); taken is the least bending with the eyes EYES from the work, above it and at least `back` behind it, and both shoulders within reach."""
+    J = B.J; i = np.linspace(0, len(R) - 1, 5).astype(int); arm = np.linalg.norm(J[BI["forea.L"]] - J[BI["uparm.L"]]) + np.linalg.norm(J[BI["hand.L"]] - J[BI["forea.L"]]); best = None; share = (1., .95, .9, .8, .7, .6, .4, .3)
+    fz = np.mean([B.an[k][2] for k in "LR"])
+    for up in range(0, 76, 5):
+        Q = spine_pitch(R[i], -up, share)
+        for low in np.arange(0, .29, .04):
+            P = fk_all(J, Q, r[i] - [0, low, 0])
+            for near in np.arange(-.12, .13, .04):
+                X = P + [0, 0, near]; h = Q[:, BI["head"]]; eye = X[:, BI["head"]] + np.einsum("tij,j->ti", h, np.array([0, .04, .09])); sh = (X[:, BI["uparm.L"]] + X[:, BI["uparm.R"]]) / 2; tr = X[:, BI["neck"]] - X[:, BI["pelvis"]]; lean = np.degrees(np.arctan2(tr[:, 2], tr[:, 1])).mean()
+                d = np.linalg.norm(eye - at, axis=1).min(); reach_ = np.linalg.norm(sh - at, axis=1).max(); far = np.maximum(0, reach_ - (arm - .01)); face = max(0, EYES - d) + max(0, (eye[:, 2] - at[2]).max() + back); stand_ = abs(X[:, BI["pelvis"], 2].mean() + .25 * tr[:, 2].mean() - fz - .02)   # weight over the feet
+                c = far * 40 + face * 30 + max(0, lean - 40) / 45. + max(0, 25 - lean) / 90. + low * 2.4 + abs(near) + stand_ * 3. + max(0, at[1] + .22 - eye[:, 1].min()) * 20
+                if best is None or c < best[0]: best = (c, up, low, near, lean, d, reach_ - arm)
+    c, up, low, near, lean, d, far = best; print("  over the work: trunk up %d deg to %.0f from upright, pelvis %.2f lower, %.2f nearer, eyes %.2f from the work, shoulders %.2f beyond the arm" % (up, lean, low, near, d, far)); return B.legs(spine_pitch(R, -up, share), r + [0, -low, near])
+
+
 def wrench(B, R, r, nut, rail, T, amps, tilt=-.28, left=.23, look=.55, base=18, sweep=46, flip=1, hit=None):
     ph = np.arange(T) / T; st, at = strokes(ph, amps); ang = smooth_loop(np.radians(base - sweep * st), 1.1); shaft = np.stack([-np.cos(ang) * .96, np.sin(ang), np.full(T, tilt)], 1); shaft /= np.linalg.norm(shaft, axis=1)[:, None]
     def hands(t): x = shaft[t]; return [("R", nut + x * .175, -x, (0, -.55, 1.), (-1, .35, -.5), "wrench"), ("L", rail + [left + .004 * np.sin(2 * np.pi * ph[t]), .004, .012], (1., 0, -.12), (0, -1., .25), (1, .3, -.55), REST)]
@@ -171,6 +189,16 @@ def wrench(B, R, r, nut, rail, T, amps, tilt=-.28, left=.23, look=.55, base=18, 
 
 
 REST = ([(34, 40, 18), (36, 42, 20), (40, 44, 22), (44, 46, 24)], (6, 18, 18, 30))   # hand laid over a rail
+
+
+def low_work(B, add):
+    """Wrench work from the knee to the hip, 1913 over the frame on its trestles and low beside it, 1914 beside the car."""
+    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -20); R, r = B.plant(R, r, {"L": (.15, .14, 12), "R": (-.17, -.10, -16)}); T = len(R); rail = np.array([0, FRAME_TOP, .43]); R, r = over_work(B, R, r, rail)
+    R, r, k = wrench(B, R, r, rail + [-.07, -.035, -.012], rail, T, [1, .9, 1.05, .35, .8]); add("frame_low", R, r, rail=rail, **k)
+    R, r = B.cut("62_24", 160, 360, (100, 140)); R, r = B.plant(R, r, {"L": (.17, .10, 14), "R": (-.17, -.04, -18)}); T = len(R); nut = np.array([-.06, .43, .44]); R, r = over_work(B, R, r, nut)
+    R, r, k = wrench(B, R, r, nut, nut + [.05, .10, .02], T, [1, .85, 1.05, .9, .4], left=.12); add("bend_low", R, r, rail=nut, **k)
+    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -6); R, r = B.plant(R, r, {"L": (.17, .20, 14), "R": (-.18, -.16, -18)}); T = len(R); nut = np.array([-.06, .73, .70]); R, r = over_work(B, R, r, nut)
+    R, r, k = wrench(B, R, r, nut, nut + [.05, .12, -.03], T, [.9, 1.05, .85, 1, .4], left=.16); add("line_low", R, r, rail=nut, **k)
 
 
 def build(name, B):
@@ -236,10 +264,7 @@ def build(name, B):
     def bar2(t): return [(k, (sg * .235, hy, hz), (sg, 0, 0), (0, -.45, 1.), (sg * .9, -1, -.1), "handle") for k, sg in (("L", 1), ("R", -1))]
     r = r + [0, 0, hz - .47 - fk_all(J, R, r)[:, [BI["uparm.L"], BI["uparm.R"]], 2].mean()]; R, r = B.legs(R, r); R, r = B.reach(R, r, bar2); add("push_stand", R, r, handle=np.array([0, hy, hz]))
     # ---- work, 1913: over the frame on its low trestles, and low beside it
-    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -20); R, r = B.plant(R, r, {"L": (.15, .14, 12), "R": (-.17, -.10, -16)}); T = len(R); rail = np.array([0, FRAME_TOP, .43])
-    R, r, k = wrench(B, R, r, rail + [-.07, -.035, -.012], rail, T, [1, .9, 1.05, .35, .8]); add("frame_low", R, r, rail=rail, **k)
-    R, r = B.cut("62_24", 160, 360, (100, 140)); R, r = B.plant(R, r, {"L": (.17, .10, 14), "R": (-.17, -.04, -18)}); T = len(R); r = r - [0, .10, .02]; R, r = B.legs(R, r); nut = np.array([-.06, .43, .44])
-    R, r, k = wrench(B, R, r, nut, nut + [.05, .10, .02], T, [1, .85, 1.05, .9, .4], left=.12); add("bend_low", R, r, rail=nut, **k)
+    low_work(B, add)
     # one knee down
     R, r = B.cut("62_01", 110, 300, (100, 140)); R = spine_pitch(R, 14); T = len(R); hip = .50; r = r * [.5, 0, .5] + [0, hip, -.05]; B.an = {"L": np.array([.14, J[BI["foot.L"]][1] + SOLE, .30]), "R": np.array([-.13, .175, -.40])}; B.fr = {"L": rot((0, 1, 0), .15) @ R[0, BI["foot.L"]] * 0 + rot((0, 1, 0), .12), "R": rot((1, 0, 0), np.radians(62))}
     for t in range(T):
@@ -251,8 +276,6 @@ def build(name, B):
     # ---- work, 1914: the car rides at 0.91 to 0.96 m and the man stands 1.02 m from its middle line
     R, r = B.cut("62_01", 110, 300, (110, 150)); R = spine_pitch(R, 4); R, r = B.plant(R, r, {"L": (.15, .16, 10), "R": (-.16, -.14, -16)}); T = len(R); rail = np.array([0, .955, .66]); r[:, 2] += .06; R, r = B.legs(R, r)
     R, r, k = wrench(B, R, r, rail + [-.07, -.03, -.012], rail, T, [1, .9, 1.05, .35, .8]); add("line_wrench", R, r, rail=rail, **k)
-    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -6); R, r = B.plant(R, r, {"L": (.17, .20, 14), "R": (-.18, -.16, -18)}); T = len(R); r = r + [0, -.05, .03]; R, r = B.legs(R, r); nut = np.array([-.06, .73, .70])
-    R, r, k = wrench(B, R, r, nut, nut + [.05, .12, -.03], T, [.9, 1.05, .85, 1, .4], left=.16); add("line_low", R, r, rail=nut, **k)
     R, r = B.cut("62_01", 110, 300, (110, 150)); R = spine_pitch(R, 2); R, r = B.plant(R, r, {"L": (.14, .15, 10), "R": (-.15, -.12, -14)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, 1.12, .58]); r[:, 2] += .05; R, r = B.legs(R, r)
     def fit(t):
         a = 2 * np.pi * ph[t]; tw = np.sin(a * 5) * (.5 + .5 * np.cos(a)); p = .012 * np.sin(a * 2); return [("L", c + [.12, -.03 + p, .02], (.25, .15, 1.), (-1., .35, .1), (1, -.7, -.3), "part"), ("R", c + [-.10 + .008 * tw, .02 + p, .0], (np.sin(.5 * tw) * .6, .55, 1.), (.9, -.35, .35), (-1, -.55, -.3), "part")]
@@ -293,6 +316,7 @@ def extra(name, B):
         x = np.stack([-np.full(T, .55) * np.cos(ang), np.sin(ang), -np.cos(ang) * .75], 1); x /= np.linalg.norm(x, axis=1)[:, None]
         def ham(t): v = x[t]; g = at + [0, .03 + lift * up[t], -.05 * up[t]] + v * .25; side = np.cross(v, [0, 1., 0]); return [("R", g, -v, np.cross(-v, np.cross([0, -1., 0], -v)) * .25 + side * 1., (-1, -.4, -.4), "hammer"), ("L", at + [hold, .0, .01], (1., 0, -.3), (-.1, -1., .25), (1, -.3, -.5), REST)]
         R, r = B.reach(R, r, ham); R = B.look(R, r, at, .6); return R, r, dict(rail=at, tool="hammer", nut=at, head=at + np.stack([0 * up, .03 + lift * up, -.05 * up], 1), shaft=x, hits=[dict(phase=round((i + up_ + .24) / n, 3), hand="R", kind=kind, gain=round(loud + 20 * np.log10(a), 1)) for i, a in enumerate(amp)])
+    low_work(B, add)   # with the trunk up, later than the cloth: crew.py gives them no simulated folds
     R, r, wl = drive(B); add("sit", R, r, rail=wl)
     # a man in a hurry (CMU 08_01): 0.87 m a step where `walk` has 0.72, so that 2.1 m/s are long steps and not many short ones
     R, r = B.cm("08_01"); R, r = yaw_fix(R, r, r[-5] - r[5]); R, r, sh = loop(R, r, 6, len(R) - 2, (26, 36), 6, True); T = len(R); r = r - np.outer(np.arange(T) / T, sh); r[:, 0] -= r[:, 0].mean(); r[:, 2] -= r[:, 2].mean()
@@ -325,17 +349,17 @@ def extra(name, B):
     # hammer: blows of S001's riveting and pinning, three hard and one light
     R, r = B.cut("62_07", 90, 205, (70, 100)); R = spine_pitch(R, -14); R, r = B.plant(R, r, {"L": (.16, .17, 10), "R": (-.16, -.14, -20)}); r[:, 2] += .05; R, r = B.legs(R, r); R, r, k = blows(B, R, r, np.array([-.02, .97, .60]), [1, 1.05, .95, .35], len(R), "hammer"); add("line_hammer", R, r, **k)
     # split pins: three short taps, a look, two more (S001 cotters; sizes and rhythm estimate)
-    R, r = B.cut("62_01", 110, 300, (100, 130)); R = spine_pitch(R, 6); R, r = B.plant(R, r, {"L": (.15, .16, 10), "R": (-.16, -.14, -18)}); r[:, 2] += .06; R, r = B.legs(R, r); R, r, k = blows(B, R, r, np.array([-.02, .955, .62]), [.42, .5, .4, .05, .45, .5, .04], len(R), "tap", loud=6.); k["hits"] = [h for h in k["hits"] if h["gain"] > -12]; add("line_tap", R, r, **k)
-    R, r = B.cut("62_25", 80, 270, (100, 130)); R = spine_pitch(R, -18); R, r = B.plant(R, r, {"L": (.15, .14, 12), "R": (-.17, -.10, -16)}); R, r, k = blows(B, R, r, np.array([-.03, FRAME_TOP + .01, .45]), [.5, .6, .04, .45, .5, .6, .04], len(R), "tap", loud=5.); k["hits"] = [h for h in k["hits"] if h["gain"] > -12]; add("frame_tap", R, r, **k)
+    R, r = B.cut("62_01", 110, 300, (100, 130)); R = spine_pitch(R, 6); R, r = B.plant(R, r, {"L": (.15, .16, 10), "R": (-.16, -.14, -18)}); R, r = over_work(B, R, r, np.array([-.02, .955, .62]), .14); R, r, k = blows(B, R, r, np.array([-.02, .955, .62]), [.42, .5, .4, .05, .45, .5, .04], len(R), "tap", loud=6.); k["hits"] = [h for h in k["hits"] if h["gain"] > -12]; add("line_tap", R, r, **k)
+    R, r = B.cut("62_25", 80, 270, (100, 130)); R = spine_pitch(R, -18); R, r = B.plant(R, r, {"L": (.15, .14, 12), "R": (-.17, -.10, -16)}); R, r = over_work(B, R, r, np.array([-.03, FRAME_TOP + .01, .45])); R, r, k = blows(B, R, r, np.array([-.03, FRAME_TOP + .01, .45]), [.5, .6, .04, .45, .5, .6, .04], len(R), "tap", loud=5.); k["hits"] = [h for h in k["hits"] if h["gain"] > -12]; add("frame_tap", R, r, **k)
     # fingers on the frame: start a nut, feel it, turn it home
-    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -20); R, r = B.plant(R, r, {"L": (.16, .15, 12), "R": (-.16, -.08, -16)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, FRAME_TOP + .01, .45])
+    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -20); R, r = B.plant(R, r, {"L": (.16, .15, 12), "R": (-.16, -.08, -16)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, FRAME_TOP + .01, .45]); R, r = over_work(B, R, r, c)
     def fit(t): a = 2 * np.pi * ph[t]; tw = np.sin(a * 6) * (.5 + .5 * np.cos(a)); p = .010 * np.sin(a * 2); return [("L", c + [.13, .01 + p * .3, .0], (.35, .1, 1.), (-1., -.45, .1), (1, -.3, -.4), "part"), ("R", c + [-.09 + .006 * tw, .02 + p, .0], (np.sin(.6 * tw) * .6, .35, 1.), (.9, -.55, .25), (-1, -.35, -.4), "part")]
     R, r = B.reach(R, r, fit); R = B.look(R, r, c, .6); add("frame_fit", R, r, rail=c, tool="part", hits=[dict(phase=.375, hand="R", kind="set", gain=-9.), dict(phase=.875, hand="R", kind="set", gain=-11.)])
     # the same upright at the frame of the moving line, 1914
-    R, r = B.cut("62_01", 110, 300, (110, 150)); R = spine_pitch(R, 4); R, r = B.plant(R, r, {"L": (.14, .15, 10), "R": (-.15, -.12, -14)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, .965, .62]); r[:, 2] += .06; R, r = B.legs(R, r)
+    R, r = B.cut("62_01", 110, 300, (110, 150)); R = spine_pitch(R, 4); R, r = B.plant(R, r, {"L": (.14, .15, 10), "R": (-.15, -.12, -14)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, .965, .62]); R, r = over_work(B, R, r, c, .14)
     R, r = B.reach(R, r, fit); R = B.look(R, r, c, .6); add("rail_fit", R, r, rail=c, tool="part", hits=[dict(phase=.375, hand="R", kind="set", gain=-8.), dict(phase=.875, hand="R", kind="set", gain=-10.)])
     # the same beside the car at knee to hip height, 1914
-    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -6); R, r = B.plant(R, r, {"L": (.18, .21, 14), "R": (-.17, -.14, -18)}); T = len(R); ph = np.arange(T) / T; r = r + [0, -.05, .03]; R, r = B.legs(R, r); c = np.array([0, .74, .66])
+    R, r = B.cut("62_25", 80, 270, (110, 150)); R = spine_pitch(R, -6); R, r = B.plant(R, r, {"L": (.18, .21, 14), "R": (-.17, -.14, -18)}); T = len(R); ph = np.arange(T) / T; c = np.array([0, .74, .66]); R, r = over_work(B, R, r, c)
     R, r = B.reach(R, r, fit); R = B.look(R, r, c, .6); add("low_fit", R, r, rail=c, tool="part", hits=[dict(phase=.375, hand="R", kind="set", gain=-9.), dict(phase=.875, hand="R", kind="set", gain=-11.)])
     # crank brace: the left hand bears on the knob, the right one turns; 2 turns a second (estimate)
     R, r = B.cut("62_01", 110, 300, (118, 122)); R = spine_pitch(R, 10); R, r = B.plant(R, r, {"L": (.15, .20, 10), "R": (-.17, -.16, -18)}); T = len(R); ph = np.arange(T) / T; r[:, 2] += .08; R, r = B.legs(R, r); at = np.array([-.03, .93, .60]); n = 8; a = 2 * np.pi * (n * ph + .035 * np.sin(2 * np.pi * n * ph))

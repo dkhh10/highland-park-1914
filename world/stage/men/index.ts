@@ -15,7 +15,7 @@ import { FREE, holding, pushedTruck, type Palm } from "../handling";
 import { loadCrowdTextures } from "./textures";
 import { change, left, shares, turn, type Change } from "./change";
 import { climb, pivotOf, stance, stand, stepping, type Spot, type Stance } from "./stance";
-import { aside, shuffles, steps, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Shuffle, type Side } from "./timing";
+import { aside, keepStep, shuffles, steps, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Shuffle, type Side } from "./timing";
 
 interface Man { n: number; cast: Cast; at: Placed; ch: Change; spot: Spot | null; gait: Gait; side: Side; shuffle: Shuffle; st: Stance; slot: number; frame: number; wait: number; plays: Play[]; /** Where his palms lie on a part, in his own axes, and how much of it still shows. */ aim: { L: Aim | null; R: Aim | null }; feet: Feet }
 /** Men's height the frustum test and the shadow test use. */
@@ -84,6 +84,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock
           m.ch.phase = CLIPS[name].speed > 0 ? m.gait.phase : now_.phase;
+          keepStep(m.ch.from, name, m.gait.phase);
           if ((!seen && !cast) || crowd.full) continue;
           const a = m.at, s = m.st, step = stepping(s, name), own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y - (dev.feet && (lod < 3 || dev.all) ? sink(m.feet, CLIPS[name].speed > 0, since) : 0); a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz; a.lift = Math.abs(s.lift) > 0.01 ? s.lift : 0; [a.sy, a.sz] = pivotOf(name); a.back = CLIPS[name].back; if (m.spot) climb(m.spot, a, left(m.ch), a);
           shares(m.ch, own, m.plays); if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
