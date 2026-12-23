@@ -30,7 +30,7 @@ describe("guided walk", () => {
     seen.last = l;
   }, (w) => said.push(w));
   it("shows the motor carried by men and set into the frame, to the end", () => {
-    expect(seen.carried).toBeGreaterThan(6);
+    expect(seen.carried).toBeGreaterThan(4); // it lies beside its place: raised, two steps, held over the frame, set down
     expect(seen.set).toBe(true);
   });
   it("shows the same work under the hoist, then wheels and radiator going on", () => {

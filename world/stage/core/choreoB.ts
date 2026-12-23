@@ -28,7 +28,9 @@ const STACK = 0.152; // 6 in per frame lying flat: chassisLayout STACK_PITCH_FT 
 /** Height of the frame's underside above the tyre plane (wheel radius 15 in, springs over the axles; estimate). */
 const FRAME_ABOVE_TYRE = 0.52;
 
-/** The driver's place in the car, chassis-local: forward, left (m; estimate). */
+/** Farthest place his hands get to with a small step and a small lean (m on the floor plane, from the men's clips). */
+const ARM = 0.78;
+/** The driver's place in the car, chassis-local: forward, left, up (m): where he touches the seat, the origin of his clip. Agreed with cars and men. */
 const SEAT: [number, number] = [-0.3, 0.2], SEAT_UP = 0.92;
 /** How far from the car's axis he stands before he climbs in: close to the frame, between the wheels (m), and his speed on the way up (m/s; estimates). */
 const BESIDE = 0.74, CLIMB = 0.6;
@@ -347,8 +349,9 @@ export class ChoreoB {
         let target: Goal["target"] = null, heading = side === 1 ? Math.PI / 2 : -Math.PI / 2;
         const work = st === "working" && r.on;
         if (r.on) {
-          const a = Math.max(-1.45, Math.min(1.6, r.s.anchor.a)), reach = Math.max(-0.85, Math.min(0.85, r.on.z - a - z));
-          target = [r.on.x - side * 0.3, r.on.y + r.s.anchor.h, z + reach];
+          const a = Math.max(-1.45, Math.min(1.6, r.s.anchor.a)), reach = Math.max(-0.58, Math.min(0.58, r.on.z - a - z));
+          // where a neighbour or a column keeps him from standing at his part, he works at the near end of it: an arm is no longer than that
+          target = [x + side * Math.min(B.standOff - 0.3, Math.sqrt(ARM * ARM - reach * reach)), r.on.y + r.s.anchor.h, z + reach];
           heading = faceTo(x, z, target[0], target[2]);
         } else {
           // he waits and shows it: his eyes are on the car that comes from the south, more so the nearer it is; with none near he stands easy
@@ -384,7 +387,7 @@ export class ChoreoB {
       const x = wx(q.X), z = wz(q.Y), slots = SIDE_SLOTS[st.ordinal + 1] ?? SIDE_SLOTS[2];
       list.forEach((s, i) => {
         const w = W.get(s.m), [a, l] = slots[i % slots.length], [gx, gz] = local(x, z, NORTH, a, l), op = w?.op ?? null, work = w?.state === "working";
-        out.set(s.m, { key: `side:${id}:${i}`, x: gx, z: gz, heading: faceTo(gx, gz, x, gz), action: work ? "work" : w?.state === "resting" ? "rest" : "wait", reach: "waist", op: op?.id ?? null, progress: op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1, target: work ? [x + (gx - x) * 0.5, 0.75, gz] : null, carrying: null });
+        out.set(s.m, { key: `side:${id}:${i}`, x: gx, z: gz, heading: faceTo(gx, gz, x, gz), action: work ? "work" : w?.state === "resting" ? "rest" : "wait", reach: "waist", op: op?.id ?? null, progress: op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1, target: work ? [gx + Math.sign(x - gx) * Math.min(0.6, Math.abs(x - gx)), 0.75, gz] : null, carrying: null });
       });
     }
     // drivers

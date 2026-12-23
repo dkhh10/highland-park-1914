@@ -504,7 +504,9 @@ export class Pipeline {
       // AgX leaves the picture flat on purpose: contrast around mid grey and a little colour back
       const y = luminance(t);
       t.assign(max(mix(vec3(y), t, 1.16), 0));
-      t.assign(pow(t.div(0.18), vec3(1.2)).mul(0.18));
+      // mid grey stays, and so does white: a plain power would cut everything above 0.75 and with it the soft shoulder
+      const dk = pow(t, vec3(1.2)).toVar(), br = pow(t.oneMinus().max(0), vec3(1.2));
+      t.assign(dk.div(dk.add(br.mul((0.18 / 0.82) ** 0.2)).max(1e-6)));
       t.assign(t.div(max(max(t.r, max(t.g, t.b)), 1)));
       const g = hash(screenCoordinate.x.add(screenCoordinate.y.mul(4096)).add(uNoise.mul(7919))).sub(0.5);
       const s = sRGBTransferOETF(t);
