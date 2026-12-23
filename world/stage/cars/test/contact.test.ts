@@ -2,7 +2,7 @@
 // The seconds are looked up in the walk as it is now (inHand), never written down here: a new cut of the film moves them.
 import { beforeAll, describe, expect, it } from "vitest";
 import { B } from "../../core/plan";
-import { contact, inHand, type InHand } from "./contact";
+import { beside, contact, inHand, type InHand } from "./contact";
 
 /** Moments that must hold: what moves there, in the shot that shows most of it. Each finished one is added; none is ever taken out. */
 const DONE = [{ what: "1914 wheels", year: "1914", part: /^wheel_/ }] as const;
@@ -25,8 +25,8 @@ describe("nothing moves without a carrier", () => {
   }, 900_000);
 });
 
-/** Every kind of grip of the walk, on the real palms. A part that nobody has in hand within 15 m of the visitor fails, it does not pass. */
-const GRIPS = [["1913", "front_axle"], ["1913", "rear_axle"], ["1913", "frame"], ["1913", "motor"], ["1914", "hoist_motor"], ["1914", "tank"], ["1914", "radiator"]] as const;
+/** Every kind of grip that the walk shows, on the real palms; the axles of 1913 are tested below, off the walk. A part that nobody has in hand within 15 m of the visitor fails, it does not pass. */
+const GRIPS = [["1913", "frame"], ["1913", "motor"], ["1914", "hoist_motor"], ["1914", "tank"], ["1914", "radiator"]] as const;
 /** The time that shows most of lift, way and seat, a second or more; of those the nearest. */
 const best = (year: string, part: string): InHand | undefined => walk.spans.filter((s) => s.year === year && s.part === part && s.to - s.from >= 1).sort((a, b) => b.phases.size - a.phases.size || a.far - b.far)[0];
 
@@ -40,5 +40,12 @@ describe("both palms on the part while it hangs in them, 3 cm", () => {
       for (const [k, b] of mine) if (b.over) wrong.push(`${k}: ${b.over} of ${b.n} pictures, up to ${(b.most * 100).toFixed(1)} cm (${s.from.toFixed(1)} to ${s.to.toFixed(1)} s, ${s.far.toFixed(1)} m)`);
     }
     expect(wrong).toEqual([]);
+  }, 900_000);
+  // the guided walk need not show them, but a visitor also walks where he likes: three cars each, wherever the part is next in hands
+  it.each(["front_axle", "rear_axle"])("1913 %s, at any stand", async (part) => {
+    const b = beside("1913", part, 3), r = await contact({ play: b.play }), mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `));
+    expect(b.seen(), "cars at which it was seen in hands").toBe(3);
+    for (const phase of ["lift", "move", "seat"]) expect(mine.filter(([k]) => k.includes(` ${phase} `)).reduce((n, [, q]) => n + q.n, 0), `pictures of ${phase}`).toBeGreaterThan(30);
+    expect(mine.filter(([, q]) => q.over).map(([k, q]) => `${k}: ${q.over} of ${q.n} pictures, up to ${(q.most * 100).toFixed(1)} cm`)).toEqual([]);
   }, 900_000);
 });

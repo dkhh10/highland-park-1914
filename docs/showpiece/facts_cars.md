@@ -185,6 +185,8 @@ moves: what carries it? It accepts only the following. Palm limit 3 cm.
 - *slide*: tank, dash, radiator on their own slide only; within 3 cm of the runners, downhill between 0.3 and 0.7, at most 0.6 m/s;
 - *bolted on*: springs and brackets on a frame, hoses on a radiator, pipe on a tank: less than 0.5 mm against a part that is itself carried;
 - *a whole car*: the chain or the rollers behind it (1914, on its line), a driver on it, or a palm that goes along.
+The palm test looks up in the walk when a part is in hands; it holds no seconds. The two axles of 1913 are tested off the walk, at three cars each wherever they
+are next in hands (`beside`), because the walk need not show them; if nobody is found it fails.
 The first picture after a cut and pictures more than 0.1 s apart are not judged. A part that is suddenly more than 12 cm from any earlier one of its
 kind (more when the clock runs faster) counts as *from nothing*; if at least 90 % of it was hidden from the eye by men or by other parts at that moment it
 is listed apart. The steering wheel may turn about its column, a front wheel about its king bolt by the angle the car is steered, a nut with its wheel.
