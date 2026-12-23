@@ -9,21 +9,23 @@ import { spread, type ClipName } from "./timing";
 /** `x, z, h`: feet and facing as drawn; `lx, lz`: lean, metres sideways per metre of height; `step`: 0..1 how far a step has gone, -1 none. */
 export interface Stance {
   x: number; z: number; h: number; lx: number; lz: number; step: number; dur: number; foot: number; halves: number;
-  x0: number; z0: number; h0: number; x1: number; z1: number; h1: number; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; walked: boolean; set: boolean;
+  x0: number; z0: number; h0: number; x1: number; z1: number; h1: number; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; /** Arms turned up (rad), so that the hands meet the height of the work. */ lift: number; walked: boolean; set: boolean;
 }
-export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, foot: 0, halves: 1, x0: 0, z0: 0, h0: 0, x1: 0, z1: 0, h1: 0, px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], walked: false, set: false });
+export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, foot: 0, halves: 1, x0: 0, z0: 0, h0: 0, x1: 0, z1: 0, h1: 0, px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, set: false });
 
 /** How far (m, rad) a man lets his work or his place drift before he moves his feet. */
 export const DRIFT = { work: 0.11, wait: 0.3 } as const, TWIST = { work: 0.2, wait: 0.5 } as const;
 /** Farthest he is drawn from the place the choreography gives him (m), and how far his facing differs (rad). */
 export const APART_MAX = 0.26, FACING = { work: 0.24, wait: 0.42 } as const;
+/** Farthest the arms are turned up or down to the work (rad): about 20 cm at the hands. */
+export const LIFT = 0.4;
 /** Quickest turn of the body (rad/s). */
 export const TURN = 5.5;
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const both = (n: number, k: number): number => 2 * spread(n, k) - 1;
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
-type Pose = Pick<ManPose, "x" | "z" | "heading" | "action" | "target" | "carrying" | "op">;
+type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op">;
 /** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
 export const bound = (p: Pose): boolean => p.carrying !== null || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
@@ -40,7 +42,9 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand;
   if (dt > 0) { const k = Math.min(1, dt / 0.4); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
   s.px = p.x; s.pz = p.z;
-  if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; for (let i = 0; i < 3; i++) s.hand[i] += (hand[i] * size - s.hand[i]) * k; }
+  if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; // the clip has its work at one height; the arms make up the difference to the work he really has
+    const [sy, sz] = CLIPS[clip].pivot ?? [1.4, 0], b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = works && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
+    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size - s.hand[i]) * k; } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
   const want = p.heading + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
   if (tied || !s.set || (gone > 1.2) || (!walks && Math.hypot(p.x - s.x, p.z - s.z) > 1.2)) {
     // exactly where the choreography has him; also after a jump of the clock

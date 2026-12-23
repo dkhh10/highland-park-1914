@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
-import { APART_MAX, bound, climb, stance, stand, stepping, TURN, type Stance } from "../stance";
+import { APART_MAX, bound, climb, LIFT, stance, stand, stepping, TURN, type Stance } from "../stance";
 import { CLIPS } from "../clipdata";
 import { numberOf, playOf, sizeOf } from "../timing";
 
-const pose = (o: object = {}) => ({ x: 10, z: 5, heading: 0.3, action: "wait" as const, target: null, carrying: null, ...o }) as Parameters<typeof stand>[1];
+const pose = (o: object = {}) => ({ x: 10, y: 0, z: 5, heading: 0.3, action: "wait" as const, target: null, carrying: null, ...o }) as Parameters<typeof stand>[1];
 const DT = 1 / 60;
 describe("stance", () => {
+  it("brings the hands to the height of the work, by the arms or by the back", () => {
+    for (const [clip, y] of [["rail_fit", .90], ["rail_fit", 1.03], ["low_fit", .68], ["line_fit", 1.22], ["frame_low", .68], ["bend_low", .5]] as const) {
+      const s = stance(), p = pose({ action: "work", target: [10.1, y, 5.6] }); for (let i = 0; i < 240; i++) stand(s, p, clip, 7, 1 / 60, 1);
+      expect(Math.abs(s.hand[1] - y)).toBeLessThan(0.02); expect(Math.abs(s.lift)).toBeLessThanOrEqual(LIFT);
+      const x = s.x + Math.cos(s.h) * s.hand[0] + Math.sin(s.h) * s.hand[2] + s.lx * s.hand[1], z = s.z + Math.cos(s.h) * s.hand[2] - Math.sin(s.h) * s.hand[0] + s.lz * s.hand[1]; expect(Math.hypot(x - 10.1, z - 5.6)).toBeLessThan(0.12);
+    }
+  });
   it("keeps the feet still for a man who waits, and puts neighbours apart in place and facing", () => {
     const a = stance(), b = stance(); stand(a, pose(), "stand_rest", 7, DT, 1); stand(b, pose(), "stand_rest", 8, DT, 1);
     const [x, z, h] = [a.x, a.z, a.h]; for (let i = 0; i < 300; i++) stand(a, pose(), "stand_rest", 7, DT, 1);
