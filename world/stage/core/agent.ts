@@ -40,10 +40,10 @@ export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
 const TURN = 3.2, TURN_STAND = 2.6, SPIN = 16, AHEAD = 0.4, STEPS = 2.2, SLOW = 0.3;
 /** He faces where his way goes this much later (s): much earlier and he would go round a bend sideways. Estimate (F53). */
 const SOON = 0.2;
-/** A bend sharper than this (rad) slows him down, the more the sharper, to SLOW at STEPS: his body turns no faster than TURN, and he shall not go sideways round a corner. Estimate (F53). */
-const BEND = 0.45;
 /** Who stands and has to go more than so far beside where he faces (rad) turns first, or his legs swing into what he stands beside; if it is no farther than SHORT (m) he takes a step or two sideways, no faster than PACE (m/s), and keeps facing as he is; who arrives and turns to his work does so for the LAST steps (m). Estimates (F53). */
 const FIRST = 0.7, SHORT = 0.6, LAST = 0.35, PACE = 0.6;
+/** Setting off he turns with his first steps: at SLOW while his way lies more than ROUND (rad) beside him, then at EDGE (m/s), and turns as quickly as a man can (rad/s; men/stance.ts, Sensors 2022, 22, 9322). Speeds: estimates. */
+const ROUND = 1.2, EDGE = 0.6, QUICK = 4.2;
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
@@ -76,6 +76,10 @@ export class Agent {
   private settled = false;
   /** On a short way beside where he faces: steps, not a walk. */
   private steps = false;
+  /** The points of his way that lead round something he met (`goRound`). */
+  round: P2[] = [];
+  /** Under way to this place: he turns on the spot only before he sets off, not again when somebody jostles him. */
+  private off = false;
   /** As long as his way has so many points he steps back (`back`). */
   private backing = 0;
   readonly pose: ManPose;
@@ -101,7 +105,7 @@ export class Agent {
   fix(g: Goal, dt: number): void {
     if (!this.placed || (this.settled && this.goal?.fixed)) return this.place(g);
     const d = Math.hypot(g.x - this.x, g.z - this.z), o = this.goal, on = o?.fixed && o.key === g.key ? Math.hypot(g.x - o.x, g.z - o.z) : 0, k = Math.min(1, (FIX * dt + on) / Math.max(d, 1e-9)); // the place itself may be going on
-    this.x += (g.x - this.x) * k; this.z += (g.z - this.z) * k; this.y = g.y ?? 0; this.goal = g; this.path = []; this.left = 0; this.v = 0; this.moving = false;
+    this.x += (g.x - this.x) * k; this.z += (g.z - this.z) * k; this.y = g.y ?? 0; this.goal = g; this.path = []; this.left = 0; this.v = 0; this.moving = this.steps = false;
     this.turn(g.heading, TURN, dt); this.settled = k === 1 && Math.abs(wrap(g.heading - this.heading)) < 0.02;
   }
   private turn(to: number, max: number, dt: number): void {
@@ -124,6 +128,7 @@ export class Agent {
     if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
       this.path = g.track || direct < 0.35 ? [[g.x, g.z]] : [...(g.via ?? []), ...(g.via ? [[g.x, g.z] as P2] : route([this.x, this.z], [g.x, g.z]))];
+      this.off = this.steps = false;
       const back = !!g.back && this.path.length > 1 && Math.hypot(this.path[0][0] - this.x, this.path[0][1] - this.z) < SHORT;
       if (this.path.length > 1 && !g.led) this.path = back ? [this.path[0], ...rounded(this.path[0], this.path.slice(1))] : rounded([this.x, this.z], this.path);
       this.backing = back ? this.path.length : 0;
@@ -134,7 +139,7 @@ export class Agent {
     if (this.path.length && dt > 0) {
       this.left = length([this.x, this.z], this.path);
       const beside = Math.abs(wrap(Math.atan2(this.path[0][0] - this.x, this.path[0][1] - this.z) - this.heading));
-      if (this.backing && this.path.length === this.backing) this.steps = true; else if (g.track || g.led || loaded(g) || beside < 0.5) this.steps = false; else if (beside > FIRST && this.left < (this.v < 0.35 ? SHORT : LAST)) this.steps = true;
+      if (this.backing && this.path.length === this.backing) this.steps = true; else if (g.track || g.led || loaded(g) || beside < 0.5 || this.left > SHORT) this.steps = false; else if (beside > FIRST && this.left < (this.v < 0.35 ? SHORT : LAST)) this.steps = true;
       const top = g.max ?? WALK_MAX;
       let want = Math.min(top, WALK);
       if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 3)));
@@ -142,7 +147,8 @@ export class Agent {
       if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
       let brake = 2;
       if (loaded(g) && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
-      else if (!g.track && !this.steps && this.left > 0.3) { const turn = Math.abs(wrap(this.ahead() - this.heading)); if (this.v < 0.35 && turn > FIRST) this.v = want = 0.06; else if (turn > BEND) { want = Math.min(want, Math.max(SLOW, WALK * (1 - (turn - BEND) / (STEPS - BEND)))); brake = 4; } }
+      else if (!g.track && !this.steps && this.left > 0.3) { const turn = Math.abs(wrap(this.ahead() - this.heading)); if (!this.off && turn > FIRST) want = Math.min(want, turn > ROUND ? SLOW : EDGE); else if (turn > STEPS) { want = Math.min(want, SLOW); brake = 4; } }
+      if (this.v > EDGE + 0.05) this.off = true;
       if (this.steps) want = Math.min(want, PACE);
       const acc = 3 * dt;
       this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
@@ -150,9 +156,9 @@ export class Agent {
     } else { this.v = 0; this.steps = false; }
     const moved = Math.hypot(this.x - x0, this.z - z0);
     const speed = dt > 0 ? moved / dt : 0;
-    this.moving = !this.steps && (this.path.length > 0 && (speed > 0.22 || this.left > 0.4)) || (!this.steps && (g.pace ?? 0) > 0.22 && speed > 0.22);
+    this.moving = !this.steps && (this.path.length > 0 && (speed > 0.22 || this.left > 0.3)) || (!this.steps && (g.pace ?? 0) > 0.22 && speed > 0.22);
     const want = this.steps && this.backing && this.path.length === this.backing ? this.heading : this.moving && moved > 1e-5 && (this.left > LAST || !this.path.length) ? (this.path.length ? this.ahead(Math.max(0.12, Math.min(AHEAD, SOON * this.v))) : Math.atan2(this.x - x0, this.z - z0)) : g.heading;
-    this.turn(g.track && this.left < 0.8 ? g.heading : want, loaded(g) ? TURN_LOADED : this.moving ? TURN : TURN_STAND, dt);
+    this.turn(g.track && this.left < 0.8 ? g.heading : want, loaded(g) ? TURN_LOADED : this.moving ? (this.off ? TURN : QUICK) : TURN_STAND, dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;
   }
 
@@ -227,18 +233,20 @@ export function boxesFor(m: Agent, l: Box[]): Box[] {
  */
 /** A man who walks straight at a column or a standing car and gets nowhere takes the nearer way round it. */
 function goRound(m: Agent, l: Box[], x: number, z: number, dt: number): void {
-  const next = m.path[0], dx = m.x - x, dz = m.z - z;
-  if (!next || Math.hypot(dx, dz) < 0.6 * m.v * dt) { m.held = 0; return; }
+  if (!m.path.length || Math.hypot(m.x - x, m.z - z) < 0.6 * m.v * dt) { m.held = 0; return; }
   if ((m.held += dt) < 0.3) return;
   m.held = 0;
   const b = l.find((q) => x > q.x0 - 0.2 && x < q.x1 + 0.2 && z > q.z0 - 0.2 && z < q.z1 + 0.2);
   if (!b) return;
+  // what is left of an earlier way round goes first: they would add up, and he would walk in circles
+  if (m.path.some((q) => !m.round.includes(q))) m.path = m.path.filter((q) => !m.round.includes(q));
   // a point of his way inside its outline cannot be reached; the last one is his place, and the column stands beside it
   while (m.path.length > 1 && m.path[0][0] > b.x0 - 0.21 && m.path[0][0] < b.x1 + 0.21 && m.path[0][1] > b.z0 - 0.21 && m.path[0][1] < b.z1 + 0.21) m.path.shift();
-  const to = m.path[0];
-  const r = 0.3, alongZ = Math.abs(dx) > Math.abs(dz), ends = alongZ ? [b.z0 - r, b.z1 + r] : [b.x0 - r, b.x1 + r], far = alongZ ? (dx < 0 ? b.x1 + r : b.x0 - r) : dz < 0 ? b.z1 + r : b.z0 - r;
+  // the side is judged by where he wants to go; a neighbour may have pushed him against it from the side
+  const to = m.path[0], dx = to[0] - m.x, dz = to[1] - m.z;
+  const r = 0.3, alongZ = Math.abs(dx) > Math.abs(dz), ends = alongZ ? [b.z0 - r, b.z1 + r] : [b.x0 - r, b.x1 + r], far = alongZ ? (dx > 0 ? b.x1 + r : b.x0 - r) : dz > 0 ? b.z1 + r : b.z0 - r;
   const ways = ends.map((e): P2[] => (alongZ ? [[m.x, e], [far, e]] : [[e, m.z], [e, far]])), cost = (w: P2[]) => length([m.x, m.z], [...w, to]);
-  m.path.unshift(...(cost(ways[0]) <= cost(ways[1]) ? ways[0] : ways[1]));
+  m.round = cost(ways[0]) <= cost(ways[1]) ? ways[0] : ways[1]; m.path.unshift(...m.round);
 }
 
 export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: number; z: number } | null = null): void {
