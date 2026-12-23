@@ -64,7 +64,7 @@ describe("the traffic of 1913, finished cars", () => {
     for (let i = 0; i < 2400; i++) { const f = p.step(0.5); if (i > 1600) for (const t of f.trucks) { all++; if (t.rolled > 0) rolled++; } }
     expect(rolled / all).toBeGreaterThan(0.4);
   });
-}, 60_000);
+}, 150_000); // 2400 half seconds of the plant: over a minute when the machine is busy
 
 describe("the drawn lines", () => {
   it("cover the same length of the plant's time in both years", () => {

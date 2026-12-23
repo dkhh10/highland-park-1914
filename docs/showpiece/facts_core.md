@@ -166,7 +166,8 @@ See-through skins (dark under a tyre, painted marks): until 23 December they wro
 in the shape of the patch. `skin()` in `pipeline.ts` blends these as well; cost 0.00 ms (quarters -0.08 to 0.01).
 
 Cost, 1914 start, 1440p: upscaling -0.42 ms (the history of a coarse pixel is asked once and not nine times), curve and lens -0.50 (the screen curve is read from a
-grid of 48 x 48 x 48 colours, at most 3 of 255 off in two views). Without gain: fewer samples of the sun's shadow (12 to 8 and 8 to 6), a loop-free shadow filter.
+grid of 48 x 48 x 48 colours, at most 3 of 255 off in two views). A coarser fifth level of the cars -0.84. Together the 1914 start now takes
+14.41 ms (was 17.18), the 1913 start 12.06, at full quality, every frame waiting for the GPU, load 48 to 62. Of the 14.41, men take about 2.3, the hall 4.9, the cars 1.9. Without gain: fewer samples of the sun's shadow (12 to 8 and 8 to 6), a loop-free shadow filter.
 
 Tone curve: contrast 1.2 around 0.18 as before, but with a shoulder; the old one cut off everything above 0.75. Chosen by the shape of the curve, not by a photograph.
 
