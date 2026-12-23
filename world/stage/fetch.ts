@@ -37,7 +37,7 @@ export const FETCH: Record<FetchPart, Fetch> = {
     mid: [0, 0.795, -0.229], high: 1.1623, back: 0.87, lean: 0,
     // round the end of the drum from behind and below; over the top of it nearer to his end, so that he presses that end down against the hand below
     near: { p: [0.29, 0.77, -0.358], out: [0, 0.21, 0.98], fingers: [-1, 0, 0], thick: 0 },
-    top: { p: [0.21, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
+    top: { p: [0.21, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.38, 0, -0.925], thick: 0 },
     under: { p: [0.1, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
     at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.53 }, over: [0.22, 0.06, 0], kg: 8,
   },
@@ -45,15 +45,16 @@ export const FETCH: Record<FetchPart, Fetch> = {
   dash: {
     mid: [0, 0.979, 0.512], high: 1.4116, back: 0.8755, lean: -0.4731,
     near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
-    // the slide brings the board up to 1.65 m: nobody of 1.63 m reaches over that without his face in it, so his upper hand holds the upright edge before him and pulls against the tipping
-    top: { p: [0.399, 0.95, 0.56], out: [-1, 0, 0], fingers: [0, 0.35, -0.94], thick: 0 },
+    // the slide brings the board up to 1.65 m: nobody of 1.63 m reaches over that without his face in it, so his upper hand lies on the front face at the
+    // upright edge before him, the thumb round it, and keeps the board from tipping. That face is to his left all the way: the palm looks inward there, as his arm hangs
+    top: { p: [0.34, 1.05, 0.571], out: [0, 0, -1], fingers: [-0.64, 0.77, 0], thick: 0 },
     under: { p: [0.26, 0.635, 0.56], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.33, 0.635, 0.549],
     at: { a: 0.55, l: 0.87 }, table: 0.71, hold: { up: 1.21, ahead: 0.64, turn: 118 }, over: [0.04, 0.16, 0], kg: 14,
   },
   radiator: {
     mid: [0, 0.854, 1.242], high: 1.3857, back: 0.8442, lean: (-19 * Math.PI) / 180,
     near: { p: [0.22, 0.66, 1.194], out: [0, 0, 1], fingers: [-1, 0, 0], thick: 0 },
-    top: { p: [0.13, 1.075, 1.24], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
+    top: { p: [0.13, 1.075, 1.24], out: [0, -1, 0], fingers: [0, 0, -1], thick: 0 },
     under: { p: [0.06, 0.557, 1.24], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.22, 0.558, 1.194],
     at: { a: 1.87, l: 0.63 }, table: 0.6, hold: { up: 1.19, ahead: 0.41 }, over: [0.03, 0.12, 0.3], kg: 14,
   },

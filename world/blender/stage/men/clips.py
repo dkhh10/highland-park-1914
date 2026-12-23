@@ -51,7 +51,7 @@ def arm_ik(J, R, P, s, grip, bar, palm, pole, reachback=.0, last=None):
     if np.linalg.norm(h1) < 1e-6: h1 = np.cross(E - S, -pv)
     h1 /= np.linalg.norm(h1); R[i_s] = limb(i_s, i_e, S, E, h0, h1); Rf = limb(i_e, i_w, E, W, h0, h1); ax = (W - E) / np.linalg.norm(W - E)
     # wrist twist spread along the forearm
-    rel = Rh @ Rf.T; v = rlog(rel); tw = v @ ax
+    rel = Rh @ Rf.T; v = rlog(rel); n_ = np.linalg.norm(v); tw = 2 * np.arctan2(np.sin(n_ / 2) * (v @ ax) / max(n_, 1e-9), np.cos(n_ / 2))   # the turn about the forearm alone, apart from the bend of the wrist: that one does not jump where bend and turn together pass half a circle
     if last is not None:   # the same turn as in the frame before, not the short way round
         if s in last: tw += 2 * np.pi * np.round((last[s] - tw) / (2 * np.pi))
         last[s] = tw

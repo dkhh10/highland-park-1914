@@ -30,7 +30,7 @@ def heads(B, C):
     full(B)
     for c, parts in tables().items():
         n = name_in(C, c); R, r, d = C[n]; S = reduce(or_, solids_of(B, parts)); Q = R
-        for _ in range(4):   # a little at a time: between two parts one long turn away from the first would end in the second
+        for _ in range(12):   # a little at a time: between two parts one long turn away from the first would end in the second
             was = Q; Q = head_back(B, Q, r, S, "hold" in c, .002, 6., False)
             if Q is was: break
         if Q is not R: C[n] = Q, r, d; print("    " + n)
