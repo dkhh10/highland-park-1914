@@ -7,9 +7,9 @@
 //   skid   a rear axle that moves sideways, a front wheel that would have to be steered beyond what a car can, a tyre that turns too little or too much
 //   turn   a man's hips turn faster than a man can, or from one picture to the next (every picture is looked at for this)
 //   leap   a man is somewhere else in the next picture
-//   frozen a step held still: a walking clip that does not go on
+//   frozen a step held still: a walking clip that does not go on, or a man without work who stands in a stride or on one foot
 //   empty  a working man with nothing at his palms, no tool and no part, or with a tool and nothing to use it on
-// Limits: see below, all estimates until agreed with the men module and a source. Not looked at: hands and the last third of the forearm
+// Limits: see below. Sizes of the body as measured by the men module on its four naked bodies; times and speeds are estimates. Not looked at: hands and the last third of the forearm
 // (contact.ts), tables and racks against men, a part in hand against another part.
 import { MeshoptDecoder } from "meshoptimizer";
 import { NodeIO } from "@gltf-transform/core";
@@ -25,15 +25,17 @@ import { AXLE_Z, HUB_Y } from "../car";
 import { FAR, Skin, contact, type Picture, type Seen } from "./contact";
 import { parts } from "./parts";
 
-export const DEEP = 0.03;
+export const DEEP = 0.03, SKIN = 0.01;
 /** Turning of the hips (rad/s) above which it is too fast, and turning in a single picture (rad) that is a jump: 360 degrees in a second, 20 in 1/30 s (estimate: a brisk turn about takes a man 1 to 1.5 s). */
 export const TURN = 2 * Math.PI, SNAP = Math.PI / 9;
-/** Hips that move so far (m) between two pictures 1/30 s apart have leapt: 4.5 m/s (estimate; the men walk at 1.0 to 1.6). */
-export const LEAP = 0.15;
+/** Hips that move so far (m) between two pictures 1/30 s apart have leapt: 3 m/s (estimate; the men walk at 1.0 to 1.6). */
+export const LEAP = 0.1;
 /** A step held still for so long (s) is frozen; still means knees and ankles move less than this (m/s) (estimate). */
 export const HELD = 0.5, STILL = 0.03;
-/** Palms farther than this (m) from every part, thing of the hall and tool are empty; so long (s) (estimate: a man may reach over between two grips). A tool reaches so far (m) from the palm. */
-export const REACH = 0.05, IDLE = 0.8, TOOL = 0.4;
+/** Without work nobody stands longer than POSE s with his feet STRIDE m apart one before the other, or one ankle LIFTED m above the other (estimate). */
+export const POSE = 1, STRIDE = 0.35, LIFTED = 0.08;
+/** Palms farther than this (m) from every part, thing of the hall and tool are empty; so long (s) (estimate: a man may reach over between two grips). A tool may be so far (m) from what it works on, measured from the palm. */
+export const REACH = 0.05, IDLE = 0.8, TOOL = 0.1;
 /** Sideways speed (m/s) of a rear axle that is still none; most a front wheel can be steered (rad): the Model T turns in a circle of 28 ft (estimate until the historian has the source); share by which a tyre's turning may miss its way. */
 export const SKID = 0.03, STEER = 0.66, ROLL = 0.08;
 export interface Clash { kind: "prop" | "part" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
@@ -78,6 +80,8 @@ function inside(s: Solid, p: THREE.Vector3): number {
 type V = THREE.Vector3;
 /** Clips in which a man takes steps. */
 const STEPS = (c: string): boolean => (CLIPS[c as keyof typeof CLIPS]?.speed ?? 0) > 0;
+/** Heights (m) of the foot of the neck, the joint of the head and the middle of the head in the rest pose. */
+const HEAD: Record<string, [number, number, number]> = { A: [1.493, 1.589, 1.62], B: [1.466, 1.555, 1.59], C: [1.45, 1.535, 1.57], D: [1.528, 1.625, 1.66] };
 interface Limb { a: V; b: V; r: number; name: string }
 /** Trunk and legs of a man as they are drawn; thinner than his clothes. */
 function limbs(P: Picture, id: string): Limb[] | null {
@@ -85,11 +89,11 @@ function limbs(P: Picture, id: string): Limb[] | null {
   for (const s of ["L", "R"] as const) {
     const J = LEGS[body][s], B = LEG_BONES[s], hip = at(B.thigh, J.hip), knee = at(B.shin, J.knee), ankle = at(B.foot, J.ankle), heel = at(B.foot, J.heel), ball = at(B.toe, J.ball), top = at(ARM_BONES[s].clav, ARMS[body][s].shoulder); if (!hip || !knee || !ankle || !heel || !ball || !top) return null;
     const el = at(ARM_BONES[s].fore, ARMS[body][s].elbow), wr = at(ARM_BONES[s].foreb, ARMS[body][s].wrist); if (!el || !wr) return null;
-    out.push({ a: top, b: el, r: 0.045, name: "upper arm" }, { a: el, b: el.clone().lerp(wr, 0.67), r: 0.035, name: "forearm" }); heel.y += 0.04; ball.y += 0.04; out.push({ a: hip, b: knee, r: 0.07, name: "thigh" }, { a: knee, b: ankle, r: 0.05, name: "shin" }, { a: heel, b: ball, r: 0.04, name: "foot" }); hips.push(hip); tops.push(top);
+    out.push({ a: top, b: el, r: 0.045, name: "upper arm" }, { a: el, b: el.clone().lerp(wr, 0.67), r: 0.035, name: "forearm" }); heel.y += 0.04; ball.y += 0.04; out.push({ a: hip, b: knee, r: 0.085, name: "thigh" }, { a: knee, b: ankle, r: 0.055, name: "shin" }, { a: heel, b: ball, r: 0.04, name: "foot" }); hips.push(hip); tops.push(top);
   }
   const low = mid(hips[0], hips[1]), high = mid(tops[0], tops[1]); high.lerp(low, 0.15); out.push({ a: low, b: high, r: 0.11, name: "trunk" });
-  // neck and head: bones 5 and 7 of the men module (core.py BONES); places in the rest pose from the height of the shoulders (estimate)
-  const k = ARMS[body].L.shoulder[1] / 1.389, n0 = at(5, [0, 1.45 * k, -0.01]), n1 = at(7, [0, 1.54 * k, 0.01]), h0 = at(7, [0, 1.6 * k, 0.03]), h1 = at(7, [0, 1.68 * k, 0.02]); if (n0 && n1 && h0 && h1) out.push({ a: n0, b: n1, r: 0.05, name: "neck" }, { a: h0, b: h1, r: 0.08, name: "head" });
+  // neck and head: bones 5 and 7 of the men module, rest places measured there
+  const [y0, y1, y2] = HEAD[body], n0 = at(5, [0, y0, 0.015]), n1 = at(7, [0, y1, 0.045]), h0 = at(7, [0, y2 - 0.03, 0.055]), h1 = at(7, [0, y2 + 0.03, 0.055]); if (n0 && n1 && h0 && h1) out.push({ a: n0, b: n1, r: 0.06, name: "neck" }, { a: h0, b: h1, r: 0.095, name: "head" });
   return out;
 }
 const seg = new THREE.Line3(), d1 = new THREE.Vector3(), d2 = new THREE.Vector3(), r0 = new THREE.Vector3(), c1 = new THREE.Vector3(), c2 = new THREE.Vector3();
@@ -100,7 +104,7 @@ function between(p: Limb, q: Limb): number {
   return c1.copy(p.a).addScaledVector(d1, s).distanceTo(c2.copy(q.a).addScaledVector(d2, t));
 }
 
-interface Body { t: number; yaw: number; hips: V; q: V[]; clip: string; held: number; idle: number; turns: number[][] }
+interface Body { t: number; yaw: number; hips: V; q: V[]; clip: string; held: number; idle: number; pose: number; turns: number[][] }
 const ROUND = [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]];
 /** Parts that belong together: the car a part is on or, for what is carried or lies about, the thing itself. */
 const owner = (s: Seen): string => { const n = Number(s.key); return Number.isInteger(n) ? `car ${s.part.startsWith("wheel_") ? Math.floor(n / 4) : n}` : s.key.startsWith("h/") ? s.key : s.key.split("/").slice(0, 2).join("/"); };
@@ -120,20 +124,21 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
     if (P.jump) body0.clear(); const here0 = new Map<string, Body>();
     for (const m of P.f.men) {
       v.set(m.x, m.y + 0.9, m.z); if (!sees(v)) continue; const b = P.body(m.id), clip = P.clip(m.id); if (!b || !clip || !LEGS[b]) continue; const J = LEGS[b], q = (["L", "R"] as const).flatMap((s) => [P.bone(m.id, LEG_BONES[s].thigh, J[s].hip, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].shin, J[s].knee, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].foot, J[s].ankle, new THREE.Vector3())!]);
-      const yaw = Math.atan2(-(q[0].z - q[3].z), q[0].x - q[3].x), hips = q[0].clone().lerp(q[3], 0.5), o0 = body0.get(m.id), old = o0 && P.t - o0.t < 0.05 ? o0 : null; let held = 0, idle = 0, turns = [[P.t, 0]];
+      const yaw = Math.atan2(-(q[0].z - q[3].z), q[0].x - q[3].x), hips = q[0].clone().lerp(q[3], 0.5), o0 = body0.get(m.id), old = o0 && P.t - o0.t < 0.05 ? o0 : null; let held = 0, idle = 0, pose = 0, turns = [[P.t, 0]];
       if (old && P.dt > 1e-3) {
         const d = Math.atan2(Math.sin(yaw - old.yaw), Math.cos(yaw - old.yaw)), way = Math.hypot(hips.x - old.hips.x, hips.z - old.hips.z); turns = [...old.turns.filter(([t]) => P.t - t < 0.2), [P.t, d]]; const rate = Math.abs(turns.reduce((a, [, e]) => a + e, 0)) / 0.2;
         const from = clip === old.clip ? clip : `${old.clip} to ${clip}`;
         if (Math.abs(d) > SNAP) note("turn", m.id, `in one picture, degrees; ${from}`, (Math.abs(d) * 180) / Math.PI, hips); else if (rate > TURN) note("turn", m.id, "degrees a second", (rate * 180) / Math.PI, hips);
         if (way > LEAP) note("leap", m.id, `metres in one picture; ${from}`, way, hips);
         const go = Math.max(...q.map((p, i) => p.distanceTo(old.q[i]))) / P.dt; held = STEPS(clip) && go < STILL ? old.held + P.dt : 0; if (held > HELD) note("frozen", m.id, `s in ${clip}${m.handling ? ` with ${m.handling.part}, ${m.handling.phase}` : ""}`, held, hips);
+        const u = q[2].clone().sub(q[5]), ahead = Math.abs(u.x * Math.sin(yaw) + u.z * Math.cos(yaw)), still = way / P.dt < 0.05 && go < 0.1 && m.y < 0.05; if (still && m.action !== "work" && (ahead > STRIDE || Math.abs(u.y) > LIFTED)) { pose = old.pose + P.dt; if (pose > POSE && !(held > HELD)) note("frozen", m.id, `s ${Math.abs(u.y) > LIFTED ? "on one foot" : "in a stride"}, ${clip}${m.handling ? ` with ${m.handling.part}, ${m.handling.phase}` : ""}`, pose, hips); }
         if (m.action === "work") { idle = old.idle; if (Math.round(P.t * 30) % 3 === 0) { // ten times a second is enough
           const tool = TOOLS[clip as keyof typeof TOOLS], far = tool && tool !== "rag" ? TOOL : REACH; let g = Infinity;
           for (const k of P.hands) if (k.man.id === m.id) { for (const s of P.now.values()) if (s.c.distanceTo(k.p) < parts.get(s.part)!.radius + far) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); if (g > far) for (const h of solids[P.year]) if (Math.hypot(h.c.x - k.p.x, h.c.z - k.p.z) < h.r + far) for (const [x, y, z] of ROUND) if (inside(h, w.set(k.p.x + x * far, k.p.y + y * far, k.p.z + z * far)) > 0) g = far; }
-          idle = g > far ? old.idle + 0.1 : 0; if (idle > IDLE) note("empty", m.id, `s in ${clip}; ${tool && tool !== "rag" ? `${tool} in hand, nothing within ${TOOL} m` : `no tool, ${g > 1 ? "nothing near" : `next thing ${(g * 100).toFixed(0)} cm away`.replace(/\d+ cm/, (e) => (parseInt(e) < 15 ? "under 15 cm" : parseInt(e) < 40 ? "15 to 40 cm" : "over 40 cm"))}`}`, idle, hips);
+          idle = g > far ? old.idle + 0.1 : 0; if (idle > IDLE) note("empty", m.id, `s in ${clip}; ${tool && tool !== "rag" ? `${tool} in hand, nothing within 10 cm` : `no tool, ${g > 1 ? "nothing near" : `next thing ${(g * 100).toFixed(0)} cm away`.replace(/\d+ cm/, (e) => (parseInt(e) < 15 ? "under 15 cm" : parseInt(e) < 40 ? "15 to 40 cm" : "over 40 cm"))}`}`, idle, hips);
         } }
       }
-      here0.set(m.id, { t: P.t, yaw, hips, q, clip, held, idle, turns });
+      here0.set(m.id, { t: P.t, yaw, hips, q, clip, held, idle, pose, turns });
     }
     body0 = here0;
     if (t0 >= 0 && P.t - t0 < 0.099) return; const dt = t0 >= 0 ? P.t - t0 : 0, first = t0 < 0; t0 = P.t;
@@ -151,8 +156,8 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
       if (m.go) for (const h of S) { if (UNDER.test(h.name) || Math.hypot(h.c.x - m.c.x, h.c.z - m.c.z) > h.r + 0.6) continue; let d = 0; for (const l of m.l) for (const k of [0, 0.5, 1]) d = Math.max(d, inside(h, w.lerpVectors(l.a, l.b, k))); if (d > DEEP) note("prop", `${m.id} walking`, h.name, d, m.c); }
       for (const s of seen) {
         if ((!m.go && !moves.has(s)) || s.c.distanceTo(m.c) > parts.get(s.part)!.radius + 1.1) continue; I.copy(s.m).invert(); let d = 0, which = ""; const wheel = s.part === "wheel_f" || s.part === "wheel_r";
-        for (const l of m.l) for (let k = 0; k <= 4; k++) { w.lerpVectors(l.a, l.b, k / 4).applyMatrix4(I); const g = wheel ? (Math.hypot(w.y, w.z) < 0.37 ? Math.max(0, Math.abs(w.x) - 0.03) : Infinity) : skin(s.part).gap(w); if (l.r - g > d) { d = l.r - g; which = l.name; } }
-        if (d > DEEP) note("man", `${m.id}${m.go ? " walking" : ""}: ${which}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, d, s.c);
+        for (const l of m.l) for (let k = 0; k <= 4; k++) { w.lerpVectors(l.a, l.b, k / 4).applyMatrix4(I); const g = wheel ? (Math.hypot(w.y, w.z) < 0.37 ? Math.max(0, Math.abs(w.x) - 0.03) : Infinity) : skin(s.part).gap(w); if (l.r - g > (l.name === "head" || l.name === "neck" ? SKIN : DEEP) && l.r - g > d) { d = l.r - g; which = l.name; } }
+        if (d > 0) note("man", `${m.id}${m.go ? " walking" : ""}: ${which}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, d, s.c);
       }
     });
     // cars on their own wheels: a rear wheel goes only where it points, and a tyre turns as far as it goes
