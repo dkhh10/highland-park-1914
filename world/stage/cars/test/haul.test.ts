@@ -41,16 +41,24 @@ describe("heavy parts of 1913", () => {
 });
 
 describe("driver of 1914", () => {
-  it.each([33, 100, 250])("sits on the tank until the car stands in the street, frames of %i ms", (dtMs) => {
-    const phase = new Map<string, number>(); let rides = 0;
+  // he gets off in visible steps at the kerb, still in his operation: what must not be is a car that rolls without him on it, or that he leaves before the street
+  it.each([33, 100, 250])("his car rolls only while he sits on the tank, and he gets off in the street, frames of %i ms", (dtMs) => {
+    const cars = new Map<string, { id: number; x: number; z: number; up: boolean }>(), wrong: string[] = []; let rolls = 0, off = 0;
     run("1914", 200, (f) => {
+      const now = new Set<string>();
       for (const m of f.men) if (m.op === "stage.drive") {
-        const up = m.y > 0.85, p = phase.get(m.id) ?? 0;
-        if (up && !p) phase.set(m.id, 1);
-        if (p && !up) throw new Error(`${m.id} off the seat at ${(f.t / 1000) % 1e4}, y ${m.y}`);
-        if (p) rides++;
-      } else phase.delete(m.id);
+        const up = m.y > 0.85; let q = cars.get(m.id);
+        if (!q) { if (!up) continue; const c = [...f.cars].sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - Math.hypot(b.x - m.x, b.z - m.z))[0]; expect(Math.hypot(c.x - m.x, c.z - m.z), `${m.id} sits on a car`).toBeLessThan(1); cars.set(m.id, (q = { id: c.id, x: c.x, z: c.z, up })); }
+        now.add(m.id); const c = f.cars.find((k) => k.id === q.id); if (!c) continue;
+        const way = Math.hypot(c.x - q.x, c.z - q.z), at = `${m.id} at ${((f.t / 1000) % 1e4).toFixed(2)}, y ${m.y.toFixed(2)}, car ${c.id} ${c.stage}`;
+        if (up && way > 0.001) rolls++;
+        if (!up && way > 0.001) wrong.push(`${at}: rolls ${(way * 1000).toFixed(0)} mm without him`);
+        if (!up && q.up) { off++; if (c.stage !== "driven_off") wrong.push(`${at}: off the seat before the street`); }
+        q.x = c.x; q.z = c.z; q.up = up;
+      }
+      for (const id of cars.keys()) if (!now.has(id)) cars.delete(id);
     }, { dtMs, viewMs: Math.max(100, dtMs) });
-    expect(rides).toBeGreaterThan(20);
-  }, 60_000);
+    console.log(`${dtMs} ms: pictures with a rolling car ${rolls}, got off ${off}`);
+    expect(wrong).toEqual([]); expect(rolls).toBeGreaterThan(20);
+  }, 300_000); // computing time only, the Mac is often busy
 });

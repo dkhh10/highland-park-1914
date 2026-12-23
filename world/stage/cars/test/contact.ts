@@ -5,7 +5,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import type { ManPose, StageContext, StageFrame, Year } from "../../contract";
-import { led } from "../../core/test/led";
+import { led, type Look } from "../../core/test/led";
+import { Plant as Works } from "../../core/test/helpers";
+import { OPENING } from "../../core/tour";
 import { Crowd } from "../../men/crowd";
 import { createModule as createMen } from "../../men/index";
 import { looksFor } from "../../men/looks";
@@ -24,6 +26,8 @@ const STOP = new Error("until");
 export const PALM = 0.03, FAR = 15;
 /** From the middle of a palm to the tips of the fingers that turn a nut on: only for the picture on which the nut goes from his fingers (drawn by the men) to the wheel; listed apart. */
 export const FINGER = 0.12;
+/** In the lists of the guided walk the axles of 1913 count only where they are in view (lead, 23 December); off the walk they have a test of their own (beside). */
+export const AXLE = /^(front|rear)_axle$/;
 /** Movement (m in one frame) that counts as none: 1 cm/s at 30 pictures a second. */
 const STILL = 0.01 / 30;
 /** A running motor shakes its car by half a millimetre (show.ts), and its parts with it. */
@@ -87,8 +91,40 @@ export interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Ve
 
 /** One picture of the walk, for other questions than who carries what (clash.ts). `bone`: a point of a man's body in the rest pose, where it is drawn now; null when he is not drawn as a body. */
 export interface Picture { /** The clock runs faster than the visitor walks. */ lapse: boolean; t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
+/** When a man has a part in hand (lift, way, seat) near the visitor: seconds of the guided walk as it is now, so that no test holds seconds that a new cut of the film makes wrong. Time lapse left out; a span ends at a jump of the plant's clock. */
+export interface InHand { year: Year; part: string; man: string; from: number; to: number; /** Nearest to the eye (m). */ far: number; shot: number; /** Which of lift, way and seat are in it. */ phases: Set<string> }
+export function inHand(): { spans: InHand[]; /** First and last second of each shot, time lapse left out. */ shots: Map<number, [number, number]> } {
+  const open = new Map<string, InHand>(), spans: InHand[] = [], shots = new Map<number, [number, number]>(); let plant = 0;
+  led((l) => {
+    const cut = Math.abs(l.f.t - plant) > 10_000; plant = l.f.t; if (l.clock > 1.6) return;
+    const s = shots.get(l.shot); if (s) s[1] = l.t; else shots.set(l.shot, [l.t, l.t]);
+    for (const m of l.f.men) {
+      const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "move" && q.phase !== "seat")) continue;
+      const far = Math.hypot(m.x - l.at[0], m.z - l.at[2]); if (far > FAR) continue;
+      const k = `${q.part}|${m.id}`; let e = open.get(k); if (e && (cut || l.t - e.to > 0.5 || e.shot !== l.shot || e.year !== l.f.year)) e = undefined;
+      if (!e) { e = { year: l.f.year, part: q.part, man: m.id, from: l.t, to: l.t, far, shot: l.shot, phases: new Set() }; open.set(k, e); spans.push(e); }
+      e.to = l.t; e.far = Math.min(e.far, far); e.phases.add(q.phase);
+    }
+  });
+  return { spans, shots };
+}
+/** Not the guided walk: a visitor who stands 3 m from the first man, at whatever car the part is next in hands, from the reach to letting go, at `cars` cars one after the other.
+ *  Returns how many he saw from beginning to end; less than asked for is a failure of the test that uses it. */
+export function beside(year: Year, part: string, cars: number, limit = 900): { play: (each: (l: Look) => void) => void; seen: () => number } {
+  let n = 0;
+  return { seen: () => n, play: (each) => {
+    const works = new Works(year), done = new Set<number>(); works.seek(OPENING[year]); let t = 0;
+    const at = (f: StageFrame, id?: number): ManPose | undefined => f.men.find((m) => m.handling?.part === part && m.handling.carId !== null && (id === undefined ? m.handling.phase === "reach" && !done.has(m.handling.carId) : m.handling.carId === id));
+    for (const end = works.t + limit; n < cars && works.t < end;) {
+      const m = at(works.step(0.1)); if (!m) continue;
+      const id = m.handling!.carId!, x = m.x - 3 * Math.sin(m.heading + 0.9), z = m.z - 3 * Math.cos(m.heading + 0.9), yaw = Math.atan2(x - m.x, z - m.z); done.add(id); // aslant behind him; the camera looks along -z at yaw 0
+      for (;;) { const f = works.step(1 / 30); if (!at(f, id)) break; t += 1 / 30; each({ t, shot: n, year, at: [x, 1.6, z, yaw, 0], f, clock: 1, lines: false, plant: works.t }); }
+      n++;
+    }
+  } };
+}
 /** `until`: seconds of the walk; `from`: count only from here on. */
-export async function contact(o: { /** Only these seconds of the walk, first and last. */ spans?: readonly (readonly [number, number])[]; from?: number; until?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
+export async function contact(o: { /** Something else than the guided walk (beside). */ play?: (each: (l: Look) => void) => void; /** Only these seconds of the walk, first and last. */ spans?: readonly (readonly [number, number])[]; from?: number; until?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) skins.set(n, (s = new Skin(parts.get(n)!.lods[0]))); return s; };
   const men = createMen(crowd), camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 400);
   await men.init({ camera, scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p } as unknown as StageContext);
@@ -142,7 +178,7 @@ export async function contact(o: { /** Only these seconds of the walk, first and
   const lowest = (s: Seen, slide: Seen): number => { const g = parts.get(s.part)!.lods[2].getAttribute("position"), K = new THREE.Matrix4().copy(slide.m).invert().multiply(s.m), low: [number, THREE.Vector3][] = [];
     for (let i = 0; i < g.count; i += 2) { v.fromBufferAttribute(g as THREE.BufferAttribute, i).applyMatrix4(K); low.push([v.y + 0.512 * v.x, v.clone()]); } // square to the runners, which rise 43 in on 84
     low.sort((a, b) => a[0] - b[0]); return Math.min(...low.slice(0, 24).map(([, q]) => skin(slide.part).gap(q))); };
-  try { led((l) => {
+  try { (o.play ?? led)((l) => {
     if (l.f.year !== year) { first = true; year = l.f.year; show.forget(); men.setYear(year); old = new Map(); carsOld = new Map(); before = new Map(); for (const k of [...open.keys()]) close(k); }
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
     const f: StageFrame = l.f; if (!asked(l.t, 1)) { show.frame(f, ez); first = true; return; }
@@ -226,6 +262,7 @@ export async function contact(o: { /** Only these seconds of the walk, first and
       for (const m of f.men) {
         const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat" && (q.phase !== "move" || q.part === "car" || q.part.startsWith("wheel"))) || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
         if (isCrewed(q.part) && CREWED[q.part].men[q.slot].ready && q.u < 0.15) continue; // his hands are on their way to it; the others hold it
+        if (!o.play && AXLE.test(q.part) && v.set(m.x - ex, 1 - ey, m.z - ez).normalize().dot(look) <= 0.68) continue;
         const pair = (side: string, g: number): void => { const e = (rep.both[`${q.part}${isHoisted(q.part) ? (q.slot ? " chain" : " tail") : q.slot ? ` man ${q.slot + 1}` : ""} ${q.phase} ${side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); };
         if (isHoisted(q.part)) { // one man at the tail of the motor in the slings, the other at the hand chain from when it has come to him
           const c = f.cars.find((k) => k.id === q.carId); if (!c) continue;
