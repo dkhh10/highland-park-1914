@@ -8,6 +8,8 @@
 // Sources. S001 p.149, op 33: "Two men. Put on wheels, place wheel nuts." R013 (S001 p.146, leaf 169): wheels stand on their treads in a
 // row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
 // was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
+import type { Matrix4 } from "three/webgpu";
+import { fetched, isFetched } from "./fetch";
 import type { CarPose, Handling, HandlingPhase } from "./contract";
 
 export type V3 = [number, number, number];
@@ -22,6 +24,8 @@ export interface Held {
   /** Is it in his hands (or under them), or does it still stand in the row or already hang on the car? */
   on: "row" | "floor" | "hands" | "car";
   left: Palm | null; right: Palm | null;
+  /** The whole frame, where a turn about the vertical is not enough. */
+  m?: Matrix4;
 }
 
 export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and behind the middle of the car. */ track: 0.7112, axle: 1.27 } as const;
@@ -144,6 +148,7 @@ function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
  */
 export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  if (isFetched(q.part)) return fetched(q, man, car);
   if (q.part === "car") return pushing(q.phase, q.u, q.slot ?? 0, man, car);
   const side = sideOf(q.at), u = Math.min(1, Math.max(0, q.u)), to = facing(q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
   // the wheel is at the hand next to the car: his right on the right side of the car, his left on the left; when he steps up and turns to it, it stays where it is
