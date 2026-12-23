@@ -10,6 +10,8 @@ const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
 const hits = JSON.parse(readFileSync(resolve(REPO, "assets/stage/men/hits.json"), "utf8")) as { version: number; clips: Record<string, { seconds: number; hits: { phase: number; hand: string; kind: string; gain: number }[] }> };
 
+/** Shorter way round between two phases: a waiting man also sways back. */
+const way = (a: number, b: number): number => { const d = (((b - a) % 1) + 1) % 1; return Math.min(d, 1 - d); };
 describe("clip and phase of a man", () => {
   it("knows neither state nor three.js", () => {
     const src = readFileSync(resolve(REPO, "world/stage/men/timing.ts"), "utf8");
@@ -26,15 +28,19 @@ describe("clip and phase of a man", () => {
           const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
           if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
           else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !["walk", "carry", "push"].includes(c)) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
-          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit")) bad.push(`${p.id} waits in ${c}`);
+          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying))) bad.push(`${p.id} waits in ${c}`);
         }
       });
       expect(bad.slice(0, 5)).toEqual([]);
       expect(seen.size).toBeGreaterThan(8);
     }
   });
+  it("never bends a waiting man far over", () => {
+    const seen = new Set<string>(); for (let n = 0; n < 60; n++) for (let t = 0; t < 120000; t += 500) { const { clip, phase } = playOf({ id: `w${n}`, x: 0, y: 0, z: 0, heading: 0, action: "wait", reach: "waist", target: null, carrying: null, speed: 0, op: null, progress: -1 } as Parameters<typeof playOf>[0], "1914", t); if (/watch|look|hips/.test(clip)) { seen.add(clip); expect(phase < 0.421 || phase > 0.899).toBe(true); } }
+    expect(seen.size).toBeGreaterThan(1);
+  });
   it("lets waiting men stand still for most of the time, each with his own rhythm", () => {
-    const moves = (n: number) => { const o: number[] = []; for (let t = 0; t < 60e3; t += 100) { const a = playOf(man(n), "1914", t), b = playOf(man(n), "1914", t + 100); o.push(a.clip !== b.clip ? 0 : ((((b.phase - a.phase) % 1) + 1) % 1) * CLIPS[a.clip].seconds * 10); } return o; };
+    const moves = (n: number) => { const o: number[] = []; for (let t = 0; t < 60e3; t += 100) { const a = playOf(man(n), "1914", t), b = playOf(man(n), "1914", t + 100); o.push(a.clip !== b.clip ? 0 : way(a.phase, b.phase) * CLIPS[a.clip].seconds * 10); } return o; };
     for (let n = 0; n < 60; n++) {
       const a = moves(n), b = moves(n + 1); expect(Math.max(...a)).toBeLessThan(1.6); expect(a.filter((v) => v < 0.25).length / a.length).toBeGreaterThan(0.4); expect(a.filter((v) => v < 0.25).length / a.length).toBeLessThan(0.9);
       expect(a.filter((v, i) => v > 0.25 && b[i] > 0.25).length / a.length).toBeLessThan(0.5);
@@ -79,12 +85,12 @@ describe("clip and phase of a man", () => {
     const at = (t: number) => Array.from({ length: 60 }, (_, n) => clipOf(man(n), "1913", t));
     expect(new Set(at(0)).size).toBeGreaterThanOrEqual(4);
     const a = at(0), b = at(60e3); expect(a.some((c, i) => c !== b[i])).toBe(true); expect(a.some((c, i) => c === b[i])).toBe(true);
-    expect(new Set(WAITING.flat()).size).toBe(6);
+    expect(new Set(WAITING.flat()).size).toBe(8);
   });
   it("runs with the clock and never faster than the limit", () => {
     for (const p of [man(4), works(4)]) for (const speed of [1, 2, 2.5, 10, 60]) for (let t = 5000; t < 65e3; t += 977) {
       const dt = 20, c = clipOf(p, "1914", t, speed); if (clipOf(p, "1914", t + dt * speed, speed) !== c) continue;
-      const d = ((phaseOf(p, "1914", t + dt * speed, speed) - phaseOf(p, "1914", t, speed)) % 1 + 1) % 1; expect(d * CLIPS[c].seconds / (dt / 1000)).toBeLessThanOrEqual(MAX_RATE + 1e-6);
+      const d = way(phaseOf(p, "1914", t, speed), phaseOf(p, "1914", t + dt * speed, speed)); expect(d * CLIPS[c].seconds / (dt / 1000)).toBeLessThanOrEqual(MAX_RATE + 1e-6);
     }
   });
   it("reads worker numbers", () => { expect(numberOf("w317")).toBe(317); });

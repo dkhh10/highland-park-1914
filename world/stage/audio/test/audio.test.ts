@@ -4,7 +4,11 @@ import { clipOf, phaseOf, walk, type Gait } from "../../men/timing";
 import marks from "../../../../assets/stage/men/hits.json";
 import { Feet } from "../feet";
 import { idle, KIND, strokes, type Hands } from "../strokes";
-import { describe, expect, it } from "vitest";
+import * as THREE from "three/webgpu";
+import { describe, expect, it, vi } from "vitest";
+import { Change } from "../../core/change";
+import { WAVE } from "../engine";
+import { StageAudio, type Taped } from "../index";
 import type { StageFrame } from "../../contract";
 import { run } from "../../core/test/helpers";
 import { bandGain, heard, hallImpulse, reverberation } from "../acoustics";
@@ -192,5 +196,63 @@ describe("feet", () => {
       expect(got).toBe(due);
       if (year === "1913") { expect(due).toBeGreaterThan(200); expect(heard).toBeGreaterThan(20); }
     }
+  }, 60000);
+});
+
+describe("change of year", () => {
+  it("lets everything die away with the clock, and nobody who comes back makes a volley", () => {
+    const score = new Score("1913"), none: never[] = [];
+    let i = 0, before = 0, rest = 0, most = 0, usual = 0;
+    run("1913", 12, (f) => {
+      i++;
+      const s = i * 0.033, gone = s > 5 && s < 8, pace = s > 4.5 && s < 8.5 ? 0.02 : 1;
+      const o = score.frame({ ...f, speed: pace, ...(gone ? { men: none, cars: none, trucks: none, piles: none, events: none } : {}) }, EAR), loud = o.steady.reduce((a, q) => a + 10 ** (q.level / 10), 0);
+      expect(o.changing).toBe(pace !== 1);
+      expect(o.empty).toBe(gone);
+      if (gone) expect(o.sounds.filter((q) => q.shot !== "step")).toHaveLength(0);
+      if (s > 4 && s < 4.4) before = Math.max(before, loud);
+      if (s > 4.6 && s < 4.9) rest = Math.max(rest, loud);
+      if (s > 2 && s < 4.4) usual = Math.max(usual, o.sounds.length);
+      if (s >= 8 && s < 8.2) most = Math.max(most, o.sounds.length);
+    });
+    expect(rest).toBeLessThan(before / 50);
+    expect(most).toBeLessThanOrEqual(usual);
+  }, 60000);
+  it("brings the chains when the wave of the picture is where they are", () => {
+    /** Seconds from the turn until the new picture outweighs the old at each distance: the formula of pipeline.ts reveal(). */
+    const wave = (keys: number[]) => {
+      let year = "1913", t = 0, turned = -1, amount = 0, far = 0;
+      const at: number[] = [], c = new Change({ hold() {}, release() {}, reveal(a, f) { amount = a; far = f; }, turn(y) { year = y; turned = t; } });
+      const go = (sec: number, to: "1913" | "1914", key: number) => { c.start(to); turned = -1; for (const end = t + sec, k = t + key; t < end; t += 1 / 60) { if (key && Math.abs(t - k) < 1 / 120) c.start(to); c.advance(1 / 60); if (turned >= 0) WAVE.away.forEach((d, i) => { if (at[i] === undefined && amount * (far + 1) - far * Math.sqrt(d / 70) >= 0.5) at[i] = t - turned; }); } };
+      keys.forEach((k, i) => { at.length = 0; go(8, i % 2 ? "1913" : "1914", k); });
+      expect(year).toBe(keys.length % 2 ? "1914" : "1913");
+      return at;
+    };
+    const close = (a: number[], b: readonly number[], by: number) => b.forEach((v, i) => expect(Math.abs(a[i] - v), `${a} against ${b}`).toBeLessThan(by));
+    close(wave([0]), WAVE.full, 0.04);
+    close(wave([0, 0, 0]), WAVE.short, 0.04);
+    expect(Math.max(...WAVE.skipped)).toBeLessThan(0.45); // over before the short dissolve is
+    close(wave([0.5]), WAVE.skipped, 0.2);
+  });
+  it("writes a film's score down frame by frame, with the change of year where it happens", () => {
+    const tape: Taped[] = [], camera = new THREE.PerspectiveCamera(), a = new StageAudio();
+    vi.stubGlobal("window", { __stageTape: tape });
+    (a as unknown as { stage: unknown }).stage = { camera };
+    camera.position.set(EAR.x, EAR.y, EAR.z);
+    run("1913", 1, (f) => a.update(f));
+    const n = tape.length;
+    a.setYear("1914");
+    run("1914", 1, (f) => a.update(f));
+    vi.unstubAllGlobals();
+    expect(tape.length).toBe(2 * n);
+    expect(tape.map((s, i) => (s.year ? i : -1)).filter((i) => i >= 0)).toEqual([n]);
+    expect(tape.every((s, i) => !i || s.t > tape[i - 1].t)).toBe(true);
+    expect(tape[2 * n - 1].t).toBeCloseTo((2 * n - 1) * 0.033, 3);
+    expect(tape[0].pose.fz).toBeCloseTo(-1, 5);
+    expect(tape.reduce((q, s) => q + (s.out?.sounds.length ?? 0), 0)).toBeGreaterThan(20);
+    // JSON turns what is not a number into null: the render would stop on it (it also turns -0 into 0, which is no matter)
+    const bad: string[] = [];
+    JSON.stringify(tape, (k, v) => { if (typeof v === "number" && !Number.isFinite(v)) bad.push(k); return v; });
+    expect(bad).toEqual([]);
   }, 60000);
 });

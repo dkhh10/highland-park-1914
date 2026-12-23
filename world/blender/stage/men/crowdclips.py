@@ -57,6 +57,7 @@ FLAT = ([(10, 14, 8), (12, 16, 8), (16, 20, 10), (20, 24, 12)], (2, 8, 8, 14))
 
 # ---------------------------------------------------------------- body
 class Body:
+    swing = 0.   # price of an elbow swung away from its pole
     def __init__(s, V, J, W): s.V, s.J, s.W = V, J, W; s.tip = tips(V); s.grip = {(k, n): close_on(J, s.tip, k, r) for k in "LR" for n, r in BAR.items()}; s.h = V[:13380, 1].max()
     def cm(s, f):
         p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
@@ -114,7 +115,7 @@ class Body:
                         for sw in np.radians((-100, -75, -50, -25, 0, 25, 50, 75, 100) if wide else (-50, -25, 0, 25, 50)):
                             for yaw in ((0.,) if round_ else np.radians((-45, -30, -15, 0, 15, 30, 45))):
                                 c = 0; hi = [0, 0, 0]
-                                for t in fr: R_ = R[t].copy(); h = hands(t)[q]; la = {}; m = put(t, R_, fk(J, R_, r[t]), h, (flip, a, sw, yaw), la); w, tw = wrist(R_, h[0], la); c += max(0, w - .45) ** 2 * 1.5 + max(0, tw - 1.2) ** 2 * 4 + 40 * m + reg * a * a + .08 * sw * sw + .12 * yaw * yaw; hs = shoulder(R_, h[0]); c += 6 * max(0, hs - 1.0) ** 2 if wide else 0; hi = [max(hi[0], w), max(hi[1], tw), max(hi[2], hs)]
+                                for t in fr: R_ = R[t].copy(); h = hands(t)[q]; la = {}; m = put(t, R_, fk(J, R_, r[t]), h, (flip, a, sw, yaw), la); w, tw = wrist(R_, h[0], la); c += max(0, w - .45) ** 2 * 1.5 + max(0, tw - 1.2) ** 2 * 4 + 40 * m + s.swing * abs(sw) + reg * a * a + .08 * sw * sw + .12 * yaw * yaw; hs = shoulder(R_, h[0]); c += 6 * max(0, hs - 1.0) ** 2 if wide else 0; hi = [max(hi[0], w), max(hi[1], tw), max(hi[2], hs)]
                                 if best is None or c < best[0]: best = (c, (flip, a, sw, yaw), hi)
                 return best
             for q in range(len(hands(0))):
@@ -247,14 +248,27 @@ def build(name, B):
     def fit(t):
         a = 2 * np.pi * ph[t]; tw = np.sin(a * 5) * (.5 + .5 * np.cos(a)); p = .012 * np.sin(a * 2); return [("L", c + [.12, -.03 + p, .02], (.25, .15, 1.), (-1., .35, .1), (1, -.7, -.3), "part"), ("R", c + [-.10 + .008 * tw, .02 + p, .0], (np.sin(.5 * tw) * .6, .55, 1.), (.9, -.35, .35), (-1, -.55, -.3), "part")]
     R, r = B.reach(R, r, fit); R = B.look(R, r, c, .6); add("line_fit", R, r, rail=c, tool="part")
-    # sit and drive (the finished car): seat 0.98 m above the floor plane of the tyres, by the choreography
-    R, r = R0.copy(), r0.copy(); T = len(R); ph = np.arange(T) / T; R = spine_pitch(R, 4); r = np.tile([0, .11, -.05], (T, 1)) + .004 * np.stack([np.sin(2 * np.pi * ph), np.cos(4 * np.pi * ph), 0 * ph], 1); wl = np.array([0, .42, .40])
-    for t in range(T):
-        for q, sg in (("L", 1), ("R", -1)):
-            f_ = np.array([sg * .16, .10, 1.]); R[t][BI["thigh." + q]] = align(J[BI["shin." + q]] - J[BI["thigh." + q]], f_); R[t][BI["shin." + q]] = align(J[BI["foot." + q]] - J[BI["shin." + q]], np.array([sg * .03, -1., .34])); R[t][BI["foot." + q]] = R[t][BI["toe." + q]] = rot((1, 0, 0), np.radians(-14))
-    def wheel(t): a = .10 * np.sin(2 * np.pi * ph[t]); ax = np.array([0, .8, -.6]); u_ = np.array([1., 0, 0]); w_ = np.cross(ax, u_); p = lambda q: wl + .19 * (np.cos(q) * u_ + np.sin(q) * w_); d = lambda q: -np.sin(q) * u_ + np.cos(q) * w_; return [("L", p(a - .35), -d(a - .35), -ax, (1, -.8, -.2), "handle"), ("R", p(np.pi + a + .35), d(np.pi + a + .35), -ax, (-1, -.8, -.2), "handle")]
-    R, r = B.reach(R, r, wheel); R = B.look(R, r, np.array([0, .6, 6.]), .3); add("sit", R, r, rail=wl)
     f = os.path.join(CACHE, "crowd_%s.npz" % name); np.savez(f + ".b.npz", J=J, names=np.array(list(out)), **{n + "_" + q: np.asarray(x) for n, d in out.items() for q, x in d.items() if q not in ("hits", "tool")}); os.replace(f + ".b.npz", f); return out
+
+
+WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
+def drive(B, pitch=-7, at=1., over=2., price=.8):
+    """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim."""
+    J = B.J; R, r = B.cut("18_08", 70, 290, (100, 150), 12); R, r = B.plant(R, r); T = len(R); ph = np.arange(T) / T; R = spine_pitch(R, pitch); s_ = B.W[:13380]; seat = np.where(sum(s_[:, BI[b]] for b in ("pelvis", "thigh.L", "thigh.R")) > .8)[0]; r = np.tile([0., .11, -.03], (T, 1)); unit = lambda v: v / np.linalg.norm(v)
+    def legs(t):
+        P = fk(J, R[t], r[t])
+        for q, sg in (("L", 1), ("R", -1)):   # ball on the pad, heel lower and free in the air, knees apart round the column
+            th, sh, ft, to = (BI[b + q] for b in ("thigh.", "shin.", "foot.", "toe.")); d = unit(np.array([0, .72, .69])); ball = np.array(PEDALS[q]); f0 = J[to] - J[ft]; ank = ball - d * np.linalg.norm(f0) + np.array([0, .035, -.02]); h = P[th]; a, b = np.linalg.norm(J[sh] - J[th]), np.linalg.norm(J[ft] - J[sh]); v = ank - h; l = min(np.linalg.norm(v), (a + b) * .998); v = unit(v); c = (a * a + l * l - b * b) / (2 * a * l); pole = np.array([sg * .55, 1., .1]); pole = unit(pole - v * (pole @ v)); kn = h + v * a * c + pole * a * np.sqrt(max(0, 1 - c * c))
+            R[t][th] = align(J[sh] - J[th], kn - h) @ rot((0, 1, 0), np.radians(sg * 8)); R[t][sh] = align(J[ft] - J[sh], h + v * l - kn); R[t][ft] = R[t][to] = align(f0, d)
+    legs(0)
+    for _ in range(3): P = fk(J, R[0], r[0]); X = skin(B.V, B.W, J, R[0], P)[seat]; low = X[(np.abs(X[:, 2]) < .09) & (np.abs(X[:, 0]) < .16)]; r[:, 1] -= low[:, 1].min() + .012; legs(0)
+    r = r + .003 * np.stack([np.sin(2 * np.pi * ph), 0 * ph, 0 * ph], 1); sway = [("spine2", 1.2), ("spine4", 1.6), ("neck2", -1.0)]
+    for t in range(T):
+        legs(t)
+    def wheel(t):
+        a = .09 * np.sin(2 * np.pi * ph[t]); ax = WHEEL_UP; u_ = np.array([1., 0, 0]); w_ = np.cross(u_, ax); w_ = w_ if w_[2] > 0 else -w_; o = lambda q: np.cos(q) * u_ + np.sin(q) * w_; d = lambda q: -np.sin(q) * u_ + np.cos(q) * w_   # w_: the far side of the rim
+        l, q = at + a, np.pi - at + a; return [("L", WHEEL + RIM * o(l), -d(l), -o(l) - over * ax, (.6, -1., -.15), "handle"), ("R", WHEEL + RIM * o(q), d(q), -o(q) - over * ax, (-.6, -1., -.15), "handle")]
+    B.swing = price; R, r = B.reach(R, r, wheel); B.swing = 0.; X = skin(B.V, B.W, J, R[0], fk(J, R[0], r[0])); P = fk(J, R[0], r[0]); print("  sit: lowest flesh %.3f  knees" % X[seat][np.abs(X[seat][:, 2]) < .09][:, 1].min(), P[BI["shin.L"]].round(2), P[BI["shin.R"]].round(2), "ankles", P[BI["foot.L"]].round(2), "elbow", P[BI["forea.L"]].round(2), "head", P[BI["head"]].round(2)); return B.look(R, r, lambda t: np.array([.9 * np.sin(2 * np.pi * ph[t]), -.7, 6.]), .5), r, WHEEL
 
 
 def extra(name, B):
@@ -266,6 +280,20 @@ def extra(name, B):
         x = np.stack([-np.full(T, .55) * np.cos(ang), np.sin(ang), -np.cos(ang) * .75], 1); x /= np.linalg.norm(x, axis=1)[:, None]
         def ham(t): v = x[t]; g = at + [0, .03 + lift * up[t], -.05 * up[t]] + v * .25; side = np.cross(v, [0, 1., 0]); return [("R", g, -v, np.cross(-v, np.cross([0, -1., 0], -v)) * .25 + side * 1., (-1, -.4, -.4), "hammer"), ("L", at + [hold, .0, .01], (1., 0, -.3), (-.1, -1., .25), (1, -.3, -.5), REST)]
         R, r = B.reach(R, r, ham); R = B.look(R, r, at, .6); return R, r, dict(rail=at, tool="hammer", nut=at, head=at + np.stack([0 * up, .03 + lift * up, -.05 * up], 1), shaft=x, hits=[dict(phase=round((i + up_ + .24) / n, 3), hand="R", kind=kind, gain=round(loud + 20 * np.log10(a), 1)) for i, a in enumerate(amp)])
+    R, r, wl = drive(B); add("sit", R, r, rail=wl)
+    # a big part broadside before him (tank, dash on its column, radiator): walking and standing with the same half-open hands, palms up and inward, 1.02 m up, 0.36 ahead, 0.24 to each side (agreed with the cars), so that nothing jumps when he stops
+    def big(c): return [("L", c + [.24, 0, 0], (.25, 0, 1.), (-.5, 1., .15), (.7, -1, -.4), "part"), ("R", c + [-.24, 0, 0], (-.25, 0, 1.), (.5, 1., .15), (-.7, -1, -.4), "part")]
+    z_ = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); R, r = z_["walk_R"].copy(), z_["walk_root"].copy(); bob = r[:, 1] - r[:, 1].mean(); R = spine_pitch(R, -5, (.2, .4, .7, 1, 1, .7, .3, .1)); R, r = B.reach(R, r, lambda t: big(np.array([.0, 1.02 + bob[t], .36 + r[t][2] * .6]))); add("carry", R, r, json.load(open(os.path.join(CACHE, "clips_%s.json" % name)))["walk"]["speed"], tool="load")
+    R, r = B.cut("18_08", 70, 290, (100, 150), 12); R, r = B.plant(R, r); R = spine_pitch(R, -5, (.2, .4, .7, 1, 1, .7, .3, .1)); T = len(R); ph = np.arange(T) / T
+    R, r = B.reach(R, r, lambda t: big(np.array([.0, 1.02 + .003 * np.sin(4 * np.pi * ph[t]), .36]))); add("hold_load", R, r, tool="load")
+    # waits with the wrench hanging in his hand, weight on one leg, and looks up the line for the next car
+    R, r = B.cut("18_08", 70, 290, (100, 150), 12); R = R.copy(); r = r + [-.035, 0, 0]; R[:, BI["pelvis"]] = rot((0, 0, 1), np.radians(-4.5))[None] @ R[:, BI["pelvis"]]; R, r = B.plant(R, r, {"L": (.17, .09, 24), "R": (-.10, .02, -10)}); T = len(R); ph = np.arange(T) / T; hp = J[BI["hand.R"]]; R = B.hang(R, r, "L")
+    x_ = np.stack([.05 + 0 * ph, .52 + .05 * np.sin(2 * np.pi * ph), -.85 + .03 * np.sin(2 * np.pi * ph)], 1); x_ /= np.linalg.norm(x_, axis=1)[:, None]; g_ = np.array([-.265, J[BI["uparm.R"]][1] - .47, .11]) + .006 * np.stack([0 * ph, 0 * ph, np.sin(2 * np.pi * ph)], 1)
+    R, r = B.reach(R, r, lambda t: [("R", g_[t], -x_[t], (1., .1, .2), (-.55, -.4, -1.), "wrench")], it=0); R = B.look(R, r, lambda t: np.array([1.6 + 1.2 * np.sin(2 * np.pi * ph[t]), .85, 2.2]), .7); add("stand_tool", R, r, tool="wrench", nut=g_ - x_ * .175, shaft=x_)
+    # one hand in the trouser pocket, the other hangs; weight on the other leg than above
+    R, r = B.cut("18_08", 70, 290, (100, 150), 12); R = R.copy(); r = r + [.035, 0, 0]; R[:, BI["pelvis"]] = rot((0, 0, 1), np.radians(4.5))[None] @ R[:, BI["pelvis"]]; R, r = B.plant(R, r, {"L": (.10, .02, 10), "R": (-.17, .10, -26)}); T = len(R); ph = np.arange(T) / T; R = B.hang(R, r, "L"); pv = BI["pelvis"]; w_ = np.abs((B.V[:13380] - J[pv])[(np.abs(B.V[:13380, 1] - J[pv][1] + .03) < .015) & (np.abs(B.V[:13380, 2] - J[pv][2] - .04) < .04) & (np.abs(B.V[:13380, 0]) < .26)][:, 0]).max()
+    def pocket(t): P = fk(J, R[t], r[t]); return [("R", P[pv] + R[t][pv] @ np.array([-(w_ - .030), -.035, .055]), (-.05, -.40, -.9), (1., 0, .15), (-.8, -.2, -1.), "flat")]
+    R, r = B.reach(R, r, pocket, it=0); R = B.look(R, r, lambda t: np.array([-1.5 + 1.3 * np.sin(2 * np.pi * ph[t] + .8), .9, 2.4]), .65); add("stand_pocket", R, r)
     # hammer: blows of S001's riveting and pinning, three hard and one light
     R, r = B.cut("62_07", 90, 205, (70, 100)); R = spine_pitch(R, -14); R, r = B.plant(R, r, {"L": (.16, .17, 10), "R": (-.16, -.14, -20)}); r[:, 2] += .05; R, r = B.legs(R, r); R, r, k = blows(B, R, r, np.array([-.02, .97, .60]), [1, 1.05, .95, .35], len(R), "hammer"); add("line_hammer", R, r, **k)
     # split pins: three short taps, a look, two more (S001 cotters; sizes and rhythm estimate)
@@ -304,7 +332,7 @@ def sheet(path, B, out, col=(.42, .3, .22)):
         d = out[k]
         for q, (t, yaw) in enumerate(((0, -.75), (len(d["R"]) // 2, 1.2))):
             V = skin(B.V, B.W, B.J, d["R"][t], fk(B.J, d["R"][t], d["root"][t])); M = rot((0, 1, 0), yaw); o = np.array([((i % cols) - 2) * 1.9 + (q - .5) * .9, -(i // cols) * 2.0, 0]); P.append((V @ M.T + o, tri_fan(mh_base()["F"]), col))
-            if "shaft" in d: a, b = d["nut"], d["nut"] + d["shaft"][t] * .29; P.append(tuple([(lambda X: X[0] @ M.T + o)(_box(a, b)), _box(a, b)[1], (.2, .25, .4)]))
+            if "shaft" in d: a = np.broadcast_to(d["nut"], (len(d["R"]), 3))[t]; b = a + d["shaft"][t] * .29; P.append(tuple([(lambda X: X[0] @ M.T + o)(_box(a, b)), _box(a, b)[1], (.2, .25, .4)]))
     preview(path, P, (0, 1 - rows + .9 - .9 + .95 - 1 + 1, 40), (0, 1 - rows + .95, 0), fov=float(np.degrees(2 * np.arctan(rows / 40))), W=1900, H=int(1900 * rows * 2 / 9.6), ss=3, nao=4)
 
 
@@ -314,10 +342,15 @@ def _box(a, b, r=.009):
 
 def export():
     """The lengths of body A count for all: the runtime stretches the others by a few per cent."""
-    c = json.load(open(os.path.join(CACHE, "clips_A.json"))); root = os.path.join(BUILD, "..", ".."); z = np.load(os.path.join(CACHE, "crowd_A.npz"))
-    def hand(n): q = z[n + "_nut"] if n + "_nut" in z else z[n + "_rail"] if n + "_rail" in z else None; return "" if q is None or n == "sit" else ", hand: [%g, %g, %g]" % tuple(np.round(q, 3))
+    c = json.load(open(os.path.join(CACHE, "clips_A.json"))); J_ = np.load(os.path.join(CACHE, "crowd_A.npz"))["J"]; root = os.path.join(BUILD, "..", ".."); z = np.load(os.path.join(CACHE, "crowd_A.npz"))
+    def hand(n):
+        q = z[n + "_nut"] if n + "_nut" in z else z[n + "_rail"] if n + "_rail" in z else None
+        if q is None or n in ("sit", "stand_tool"): return ""
+        P = np.stack([fk(J_, a, b) for a, b in zip(z[n + "_R"][::4], z[n + "_root"][::4])]); s_ = (P[:, BI["uparm.L"]] + P[:, BI["uparm.R"]]).mean(0) / 2; low = q[2] - s_[2] < .12   # hands straight under the shoulders: then the back makes the difference
+        if low: s_ = P[:, BI["spine2"]].mean(0)
+        return ", hand: [%g, %g, %g], pivot: [%g, %g]%s" % (*np.round(q, 3), *np.round(s_[1:], 3), ", back: true" if low else "")
     json.dump({"version": 1, "clips": {n: {"seconds": d["seconds"], "hits": d["hits"]} for n, d in c.items() if d["hits"]}}, open(os.path.join(root, "assets/stage/men/hits.json"), "w"), indent=1)
-    open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead).\nexport const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number] }> = {\n" + "".join("  %s: { seconds: %g, speed: %g%s },\n" % (n, d["seconds"], d["speed"], hand(n)) for n, d in c.items()) + "};\nexport type ClipName = " + " | ".join('"%s"' % n for n in c) + ";\n")
+    open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead), and about which line he turns his arms (or bends his back) to work a little higher or lower: up, ahead.\nexport const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true }> = {\n" + "".join("  %s: { seconds: %g, speed: %g%s },\n" % (n, d["seconds"], d["speed"], hand(n)) for n, d in c.items()) + "};\nexport type ClipName = " + " | ".join('"%s"' % n for n in c) + ";\n")
 
 
 def entry(d): return dict(seconds=round(len(d["R"]) / FPS, 3), speed=round(float(d["speed"]), 4), hits=sorted(d.get("hits", []), key=lambda h: h["phase"]))

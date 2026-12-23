@@ -10,7 +10,7 @@ from core import _f
 
 T = lambda r, g, b: (r, g, b)
 L0 = lambda tone, old, mid, wr, stub, stubc, hairc, brow, grime, red, seed: dict(tone=tone, old=old, mid=mid, wr=wr, stub=stub, stubc=stubc, hair=hairc, brow=brow, grime=grime, red=red, seed=seed, relief=.62, scalp=.72)
-FAIR, DARKB, BLACK, BLOND, GREY = (.115, .068, .036), (.050, .030, .018), (.020, .015, .012), (.21, .135, .070), (.20, .18, .16)
+FAIR, DARKB, BLACK, BLOND, GREY = (.092, .062, .038), (.042, .028, .019), (.020, .016, .013), (.17, .122, .072), (.20, .18, .16)
 # name: face of sheet 41, age, body, look, headwear, hair on top and at the sides (m), moustache, resting expression
 HEADS = {
     "0": dict(face=(41, 10, 1), age=22, hat="cap", top=.040, side=.009, look=L0(T(.47, .295, .215), .0, .20, .25, .15, FAIR, FAIR, 1., .7, 1.1, 21)),
@@ -52,7 +52,8 @@ def shell(m, f, rng):
     V, F = f["X"][:14062], f["skinF"]; N = vnormals(V, F); H = hair.head_frame(f); S = hair.STYLE[m]; d, dens = hair.hair_density(m, f); F = F[dens[F].min(1) > .02]; u = np.unique(F); mp = np.full(len(V), -1); mp[u] = np.arange(len(u)); V, N, dn, d = V[u], N[u], dens[u], d[u]; F = mp[F]
     h = np.clip((V[:, 1] - (H["ear"][1] + .035)) / .045, 0, 1); h = h * h * (3 - 2 * h); k = rng.normal(size=(24, 3)) * 90; ph = rng.uniform(0, 6.28, 24); no = np.cos(V @ k.T + ph).sum(1) * np.sqrt(2 / 24); out = (.0016 + (S["top"] * (.12 if not S["cap"] else .30) - .0016) * h) * (1 + (.10 if not S["cap"] else .22) * no) * np.clip(d / .022, 0, 1) ** .7 - .0012 * (1 - np.clip(d / .006, 0, 1))
     if S["cap"]: rim = hair.cap_line(H, S, V); out = np.minimum(out, .0035); keep = (V[:, 1] < rim + .012)[F].all(1); F = F[keep]
-    X = V + N * out[:, None]; return dict(name="shell", mat="hair", V=X, F=F, N=vnormals(X, F) * .6 + N * .4, uv=np.stack([.25 + .5 * rng.uniform(size=len(X)), np.clip(.25 + .2 * no, .1, .6)], 1))
+    X = V + N * out[:, None]; side = np.clip((np.abs(X[:, 0]) - .040) / .035, 0, 1); side = side * side * (3 - 2 * side)   # combed back over the top, down at the sides: metres across and along the hairs
+    comb = np.stack([.2 + side * X[:, 2] + (1 - side) * X[:, 0], .2 + side * (X[:, 1] - V[:, 1].mean()) + (1 - side) * X[:, 2]], 1); assert comb.min() > 0; return dict(name="shell", uv2=comb, mat="hair", V=X, F=F, N=vnormals(X, F) * .6 + N * .4, uv=np.stack([.25 + .5 * rng.uniform(size=len(X)), np.clip(.25 + .2 * no, .1, .6)], 1))
 
 
 def felt(m, f):
@@ -102,7 +103,7 @@ def head_parts(m):
         t = tri[((tri >= a) & (tri < b)).all(1)] - a; V = X[a:b]; c = np.array([(V[:, 0].max() + V[:, 0].min()) / 2, (V[:, 1].max() + V[:, 1].min()) / 2, V[:, 2].min() + .0118]); e = (V - c)[:, :2] / .012; e[V[:, 2] < c[2]] = 3; add("eye" + s, V, t, e, "eye", mv=B[:, a:b])
     if HEADS[m].get("specs"):
         for V, F, N in spectacles(m, f): add("specs", V, F, np.zeros((len(V), 2)), "metal", N=N)
-    S = hair.STYLE[m]; sh = shell(m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", N=sh["N"])
+    S = hair.STYLE[m]; sh = shell(m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", uv2=sh["uv2"], N=sh["N"])
     for h in hair.strands_for(m, f) + (hair.cap_for(m, f) if HEADS[m]["hat"] == "cap" else felt(m, f) if HEADS[m]["hat"] == "felt" else []):
         q = h["name"]; k = 1; V, F, N, u = h["V"], h["F"], h.get("N"), h["uv"]; u2 = h.get("uv2")
         if q in ("hair", "brow", "lash", "mous"):   # fewer, wider locks; across the lock the shader draws its hairs
@@ -117,7 +118,7 @@ def head_parts(m):
 def write(m):
     from bake import top4, MAT
     f, P = head_parts(m); dy = np.concatenate([np.full(len(p["mat"]), p["B"] is not None) for p in P]); cat = lambda q: np.concatenate([p[q] for p in P]); off = np.cumsum([0] + [len(p["mat"]) for p in P]); F = np.concatenate([p["F"] + o for p, o in zip(P, off)]); V, N = cat("V"), cat("N"); N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-    hd = [k for k, p in enumerate(P) if p["name"] not in ("hair", "brow", "lash", "mous")]; occ = np.concatenate([P[k]["F"] + off[k] for k in hd]); ao = BVH(V, occ).ao(V, N, 64, .25, .002); _, wi, ww = top4(cat("W")); order = np.r_[np.where(dy)[0], np.where(~dy)[0]]; back = np.empty(len(V), int); back[order] = np.arange(len(V)); nd = int(dy.sum()); pid = np.concatenate([np.full(len(p["mat"]), i) for i, p in enumerate(P)])
+    hd = [k for k, p in enumerate(P) if p["name"] not in ("hair", "brow", "lash", "mous")]; occ = np.concatenate([P[k]["F"] + off[k] for k in hd]); ao = BVH(V, occ).ao(V, N, 64, .25, .002); ny = f["J"][BI["neck"]][1]; ao = np.where((cat("mat") == MAT["head"]) & (V[:, 1] < ny + .05), ao * np.interp(V[:, 1], [ny - .11, ny + .05], [.5, 1.]), ao); _, wi, ww = top4(cat("W")); order = np.r_[np.where(dy)[0], np.where(~dy)[0]]; back = np.empty(len(V), int); back[order] = np.arange(len(V)); nd = int(dy.sum()); pid = np.concatenate([np.full(len(p["mat"]), i) for i, p in enumerate(P)])
     Bp = np.concatenate([p["B"] for p in P if p["B"] is not None], 1); Bn = np.concatenate([p["BN"] for p in P if p["B"] is not None], 1); d = os.path.join(BUILD, "raw"); os.makedirs(d, exist_ok=True); name = "head_" + m; man = dict(name=name, nv=len(V), nd=nd, k=8, parts=[p["name"] for p in P], files={})
     with open(os.path.join(d, "part_%s.bin" % name), "wb") as fh:
         for n, a, ty in (("pos", V[order], "f4"), ("nrm", N[order], "f4"), ("uv", cat("uv")[order], "f4"), ("uv2", cat("uv2")[order], "f4"), ("mat", cat("mat")[order], "u2"), ("part", pid[order], "u2"), ("ao", ao[order], "f4"), ("wi", wi[order], "u2"), ("ww", ww[order], "f4"), ("idx", back[F], "u4"), ("bp", Bp, "f4"), ("bn", Bn, "f4"), ("ba", np.zeros((8, nd)), "f4"), ("w", np.zeros((0, 8)), "f4")): a = np.ascontiguousarray(a, "<" + ty); man["files"][n] = [fh.tell(), ty, list(a.shape)]; fh.write(a.tobytes())
