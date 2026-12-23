@@ -94,7 +94,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
     const dist = (positionWorld as N).sub(cameraPosition).length();
     const S = Fn(() => {
       // eye: uv is the offset from the pupil in units of 12 mm
-      const r = uv.length().mul(12), ang = uv.y.atan(uv.x), fib = hash(ang.mul(40).floor()).mul(.35).add(.75), iris = vA.rgb.mul(fib).mul(mix(1.35, .75, smoothstep(2.2, 5.6, r)));
+      const r = uv.length().mul(12), ang = uv.y.atan(uv.x), fib = hash(ang.mul(40).floor()).mul(.35).add(.75), iris = vA.rgb.mul(fib).mul(mix(1.05, .5, smoothstep(2.2, 5.6, r)));
       const ey = mix(iris, vec3(.36, .315, .28).mul(mix(vec3(1), vec3(.86, .52, .46), smoothstep(8., 13., r))), smoothstep(5.3, 6.1, r)).mul(mix(.35, 1, smoothstep(.2, .9, r.sub(5.5).abs()))).mul(smoothstep(1.7, 2.1, r)).mul(smoothstep(.62, .10, uv.y).mul(.65).add(.35));   // the upper lid shades the ball
       const c = vA.rgb.toVar(), rgh = vA.w.toVar();
       If(skin, () => { c.assign(mix(cA.rgb.mul(vA.rgb), cH.rgb.mul(.84), head.select(1, 0))); rgh.assign(mix(nA.b, nH.b, head.select(1, 0)).mul(.7).add(.30)); const scalp = smoothstep(1.3, 1.85, uv2.x.negate()).mul(head.select(1, 0)).mul(smoothstep(1, 5, dist).mul(.35).add(.6)); c.assign(mix(c, vec3(vL.z, vL.z.mul(.70), vL.z.mul(.47)), scalp)); rgh.assign(mix(rgh, .75, scalp)); }).ElseIf(eye, () => { c.assign(ey); rgh.assign(.08); }).ElseIf(hair, () => { rgh.assign(.78); c.assign(vA.rgb.mul(uv.x.mul(.7).add(.5)).mul(uv.y.mul(.4).add(.6)).mul(fab.g.mul(1.5).add(fab.r.mul(.5)).add(.55))); }).ElseIf(cloth, () => {
