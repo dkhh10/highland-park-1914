@@ -16,7 +16,7 @@ const OP: Record<string, number> = { tank: 8, dash: 18, radiator: 38 };
 const footS = (comp: string): number => ZONES[OP[comp]].mid + 0.5;
 const DECK = 83 * IN, WEST = B.lineX[2] - 2.7;
 /** Pieces on one slide, the one on the table included; seconds until they have moved up. */
-const ON: Record<string, number> = { tank: 9, dash: 7, radiator: 9 }, MOVE = 1.5, WAIT = 1.4, NEXT = 0.2;
+const ON: Record<string, number> = { tank: 9, dash: 5, radiator: 9 }, MOVE = 1.5, WAIT = 1.4, NEXT = 0.2;
 /** Runners of plant.py `skid`: level at 40 in to x = -34, then up to 83 in at x = -118. */
 const RISE = 43 / 84, SLOPE = (Math.atan(RISE) * 180) / Math.PI, runner = (x: number): number => 40.12 + Math.max(0, -34 - x) * RISE;
 
@@ -85,7 +85,7 @@ export class Supply {
       q.laid = Math.max(0, Math.min(q.laid, p.count - onSlides)); onSlides += q.laid; q.t = Math.min(MOVE + 2, q.t + step);
       // one after the other: each sets off when the one before it has made room
       const back = (i: number) => 1 - ease((q.t - NEXT * i) / MOVE), n = q.laid;
-      for (let i = 0; i < n; i++) { const k = q.taken + i, m = this.piece(comp, side, i + back(i), k); for (const g of FITTED[comp]) this.put(g, g === comp ? `${p.id}/${side}/${k}` : `${p.id}/${side}/${k}/${g}`, m, hash(k * 1.9 + side)); }
+      for (let i = 0; i < n; i++) { const k = q.taken + i, m = this.piece(comp, side, Math.min(most - 1, i + back(i)), k); for (const g of FITTED[comp]) this.put(g, g === comp ? `${p.id}/${side}/${k}` : `${p.id}/${side}/${k}/${g}`, m, hash(k * 1.9 + side)); }
       const x = TABLE_X[side], w = comp === "radiator" ? 0.36 : 0.46; block.push({ minX: x - w, maxX: x + w, minZ: B.southZ - footS(comp) - 0.02, maxZ: B.southZ - footS(comp) + 2.05 });
     }
     // the rest stands on the platform

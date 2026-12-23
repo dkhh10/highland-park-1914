@@ -36,12 +36,12 @@ describe("supply of 1914", () => {
       n++; t = f.t / 1000; carry.hands(f);
       for (const c of f.cars) { const has = groupsOf("1914", c.stage, c.fitted); standOn(c, "1914", has.has("wheels"), on); for (const g of KEYS) if (has.has(g)) { const m = carry.toCar(f, c, g, on.m); if (m) seen(g, `car ${c.id}`, m); } carry.seen(c.id, has); }
       plant.year1914(f, []);
-      for (const m of f.men) if (m.carrying && (KEYS as readonly string[]).includes(m.carrying)) {
-        hands++; const q = last.get(`h/${m.carrying}/${m.id}/0`); if (!q || q.n !== n) continue;
-        const d = Math.hypot(q.p.x - m.x, q.p.z - m.z); if (d > far.d) { far.d = d; far.who = `${m.carrying} ${m.id} ${t.toFixed(1)} s`; }
+      for (const m of f.men) if (m.handling && (KEYS as readonly string[]).includes(m.handling.part) && ["lift", "move", "seat"].includes(m.handling.phase)) {
+        const part = m.handling.part; hands++; const q = last.get(`h/${part}/${m.id}/${part}`); if (!q || q.n !== n) continue;
+        const d = Math.hypot(q.p.x - m.x, q.p.z - m.z); if (d > far.d) { far.d = d; far.who = `${part} ${m.id} ${t.toFixed(1)} s`; }
       }
     }, { dtMs: 100, viewMs: 100 });
     console.log(`men with a part in ${hands} frames; farthest ${far.d.toFixed(2)} m (${far.who}); largest step ${step.d.toFixed(3)} m (${step.who}); lowest point in hands ${low.y.toFixed(2)} m (${low.who}); through a deck ${through.length}`, through.slice(0, 4));
-    expect([...taken].sort()).toEqual(["dash", "radiator", "tank"]); expect(through).toEqual([]); expect(far.d).toBeLessThan(0.95); expect(step.d).toBeLessThan(0.3);
+    expect([...taken].sort()).toEqual(["dash", "radiator", "tank"]); expect(through).toEqual([]); expect(hands).toBeGreaterThan(1000); expect(far.d).toBeLessThan(0.95); expect(step.d).toBeLessThan(0.3);
   }, 240_000);
 });

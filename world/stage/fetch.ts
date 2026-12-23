@@ -10,9 +10,9 @@ import { B, ZONES } from "./core/plan";
 import type { Grip, Held, Palm, Spot } from "./handling";
 
 type V3 = [number, number, number];
-export type FetchPart = "tank" | "radiator";
-const OP: Record<FetchPart, number> = { tank: 8, radiator: 38 };
-export const isFetched = (part: string | undefined): part is FetchPart => part === "tank" || part === "radiator";
+export type FetchPart = "tank" | "dash" | "radiator";
+const OP: Record<FetchPart, number> = { tank: 8, dash: 18, radiator: 38 };
+export const isFetched = (part: string | undefined): part is FetchPart => part === "tank" || part === "dash" || part === "radiator";
 /** World x of the two slides: between lines 1 and 2, and west of line 3. */
 export const TABLE_X = [(B.lineX[0] + B.lineX[1]) / 2, B.lineX[2] - (B.lineX[0] - B.lineX[1]) / 2] as const;
 /** End of the table, metres from the south end of the lines: half a metre past the middle of the zone. */
@@ -40,6 +40,14 @@ export const FETCH: Record<FetchPart, Fetch> = {
     top: { p: [0.12, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.8, 0, 0.6], thick: 0 },
     under: { p: [0.27, 0.663, -0.229], out: [0, 1, 0], fingers: [-0.94, 0, 0.34], thick: 0 }, round: [0.795, -0.229],
     at: { a: -0.27, l: 0.8 }, table: 0.72, hold: { up: 1.06, ahead: 0.42 }, over: [0.34, 0.06, 0], kg: 8,
+  },
+  // The board with coil box, steering column and wheel, held by the board alone: the column runs past his hip and the wheel lies before him.
+  dash: {
+    mid: [0, 0.979, 0.512], high: 1.4116, back: 0.8755, lean: -0.4731,
+    near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
+    top: { p: [0.2, 1.181, 0.56], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
+    under: { p: [0.33, 0.635, 0.562], out: [0, 1, 0], fingers: [-0.954, 0, -0.3], thick: 0 }, edge: [0.33, 0.635, 0.549],
+    at: { a: 0.55, l: 0.8 }, table: 0.7, hold: { up: 1.14, ahead: 0.44 }, over: [0.06, 0.16, 0], kg: 14,
   },
   radiator: {
     mid: [0, 0.854, 1.242], high: 1.3857, back: 0.8442, lean: (-19 * Math.PI) / 180,
