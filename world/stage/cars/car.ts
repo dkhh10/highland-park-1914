@@ -77,7 +77,7 @@ export function ground(x: number, z: number, year: Year = "1913"): number {
   const X = x / FT, s = B.southZ - z;
   if (year === "1914" && s > B.chainEndM && s < B.starterM) { const l = B.lineX.findIndex((q) => Math.abs(q - x) < 0.95); if (l >= 0) return runOut(l, s); }
   if (x < HALL.maxX || X < STREET[0][0]) return 0;
-  if (X < STREET[0][0] + 0.3) return ((X - STREET[0][0]) / 0.3) * STREET[0][1]; // the tyre rolls over the edge of the sill
+  if (X < STREET[0][0] + 0.5) return ((X - STREET[0][0]) / 0.5) * STREET[0][1]; // the tyre rolls over the edge of the sill
   for (let i = 1; i < STREET.length; i++) if (X <= STREET[i][0]) { const [a, p] = STREET[i - 1], [b, q] = STREET[i]; return p + ((q - p) * (X - a)) / (b - a); }
   return STREET[STREET.length - 1][1];
 }

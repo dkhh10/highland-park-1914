@@ -11,6 +11,7 @@ import { createModule as createMen } from "../../men/index";
 import { looksFor } from "../../men/looks";
 import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
+import { isCrewed } from "../../crew";
 import { Show } from "../show";
 import { Supply } from "../supply";
 import { parts } from "./parts";
@@ -23,6 +24,8 @@ const STILL = 0.01 / 30;
 const SHAKE = 0.0015;
 /** A hand and the place it holds may part by this much in a second (m/s) before the part is not moving with the hand. */
 const SLIP = 0.12;
+/** Key of what a man or a group carries as one piece: h/frame/<car>/<n>. */
+const mate = (key: string): string => key.slice(0, key.lastIndexOf("/"));
 /** Pieces on a slide, and their quickest speed there (m/s): steel on wood or steel, 27 degrees, one hand's breadth of start (estimate). */
 const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 /** What carries, and what belongs to a machine: they move by themselves. */
@@ -116,14 +119,15 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1; last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
+      const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
       for (const s of now.values()) {
         if (MACHINE.has(s.part)) continue;
         const far = s.c.distanceTo(eye); if (far > FAR) continue;
         const wheel = s.part.startsWith("wheel_") && s.part !== "wheel_rack", view = v.copy(s.c).sub(eye).normalize().dot(look) > 0.68;
         let q = old.get(`${s.part}|${s.key}`);
         // piles count their parts anew when one is taken: then the part that was nearest to this place is the same one
-        if (!q || q.c.distanceTo(s.c) > 0.12) {
-          q = undefined; let d = 0.12; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
+        if (!q || q.c.distanceTo(s.c) > same) {
+          q = undefined; let d = same; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
           if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); add("appears"); continue; }
         }
         const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) continue;
@@ -135,12 +139,21 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
           const d = v.copy(s.c).sub(q.c), way = Math.hypot(d.x, d.z), slide = runs.find((k) => Math.abs(k.c.x - s.c.x) < 0.3 && Math.abs(k.c.z - s.c.z) < 2);
           if (slide && way > 0 && -d.y / way > 0.3 && -d.y / way < 0.7 && moved / dt < GLIDE && lowest(s, slide) < 0.03) { add("slide"); continue; }
         }
-        let gap = Infinity, held = false; I.copy(s.m).invert(); J.copy(q.m).invert();
-        for (const k of hands) {
-          if (k.p.distanceTo(s.c) > parts.get(s.part)!.radius + 0.7) continue;
-          const g = skin(s.part).gap(v.copy(k.p).applyMatrix4(I)); gap = Math.min(gap, g); if (g > PALM) continue;
-          const b = before.get(k.man.id + k.side); if (!b) continue;
-          const slip = wheel ? Math.abs(k.p.distanceTo(s.c) - b.distanceTo(q.c)) : v.copy(k.p).applyMatrix4(I).distanceTo(w.copy(b).applyMatrix4(J)); if (slip / dt < SLIP) held = true;
+        const grip = (s: Seen, q: Seen): [number, boolean] => {
+          let gap = Infinity, held = false; I.copy(s.m).invert(); J.copy(q.m).invert();
+          for (const k of hands) {
+            if (k.p.distanceTo(s.c) > parts.get(s.part)!.radius + 0.7) continue;
+            const g = skin(s.part).gap(v.copy(k.p).applyMatrix4(I)); gap = Math.min(gap, g); if (g > PALM) continue;
+            const b = before.get(k.man.id + k.side); if (!b) continue;
+            const slip = wheel ? Math.abs(k.p.distanceTo(s.c) - b.distanceTo(q.c)) : v.copy(k.p).applyMatrix4(I).distanceTo(w.copy(b).applyMatrix4(J)); if (slip / dt < SLIP) held = true;
+          }
+          return [gap, held];
+        };
+        let [gap, held] = grip(s, q);
+        // bolted to a part that is held (frame with its springs and brackets): it must not move against that part at all
+        if (!held && s.key.startsWith("h/")) for (const k of now.values()) {
+          if (k === s || !k.key.startsWith("h/") || mate(k.key) !== mate(s.key)) continue;
+          const o = old.get(`${k.part}|${k.key}`); if (o && drift(s, q, k.m, o.m, false) < 0.0005 && grip(k, o)[1]) { held = true; break; }
         }
         const floor = wheel && Math.abs(s.c.y - HUB_Y) < 0.012;
         if (held) { add(floor ? "floor and hand" : "hand"); continue; }
@@ -149,9 +162,10 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
       for (const [k, e] of open) if (l.t - e.to > 0.25) close(k);
       // both hands on a part that hangs in them: each palm within the limit, not only the nearer one
       for (const m of f.men) {
-        const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat") || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
-        const s = now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`); if (!s) continue;
-        for (const k of hands) if (k.man.id === m.id) { const g = skin(s.part).gap(v.copy(k.p).applyMatrix4(I.copy(s.m).invert())), e = (rep.both[`${q.part} ${q.phase} ${k.side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); }
+        const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat" && (q.phase !== "move" || q.part === "car" || q.part.startsWith("wheel"))) || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
+        const own = isCrewed(q.part) ? `h/${q.part}/${q.carId}/` : `h/${q.part}/${m.id}/`, held = q.part.startsWith("wheel") ? [now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`)] : [...now.values()].filter((k) => k.key.startsWith(own));
+        if (!held[0]) continue;
+        for (const k of hands) if (k.man.id === m.id) { const g = Math.min(...held.map((s) => skin(s!.part).gap(v.copy(k.p).applyMatrix4(I.copy(s!.m).invert())))), e = (rep.both[`${q.part} ${q.phase} ${k.side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); }
       }
       // men who push a car or a truck, or have a part in hand: where are their palms?
       for (const m of f.men) {

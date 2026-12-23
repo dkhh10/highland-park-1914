@@ -9,6 +9,7 @@
 // row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
 // was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
 import type { Matrix4 } from "three/webgpu";
+import { crewed, isCrewed } from "./crew";
 import { fetched, isFetched } from "./fetch";
 import type { CarPose, Handling, HandlingPhase } from "./contract";
 
@@ -149,6 +150,7 @@ function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
  */
 export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   if (isFetched(q.part)) return fetched(q, man, car);
+  if (isCrewed(q.part)) return crewed(q, man, car);
   if (q.part === "car") return pushing(q.phase, q.u, q.slot ?? 0, man, car);
   const side = sideOf(q.at), u = Math.min(1, Math.max(0, q.u)), to = facing(q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
   // the wheel is at the hand next to the car: his right on the right side of the car, his left on the left; when he steps up and turns to it, it stays where it is

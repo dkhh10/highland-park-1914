@@ -5,7 +5,7 @@ import { sizeOf, spread, widthOf } from "./timing";
 type RGB = readonly number[];
 export interface Wardrobe {
   /** `body`: heads and outfits belong together when both or neither are for the stout body C. */
-  outfits: { body: string; foreman?: boolean; /** How often the cut is dealt against the others (1). */ share?: number; dyes: { shirt: RGB[]; trousers: RGB[]; outer: RGB[] | null } }[];
+  outfits: { body: string; foreman?: boolean; /** A long apron with a bib. */ apron?: boolean; /** How often the cut is dealt against the others (1). */ share?: number; dyes: { shirt: RGB[]; trousers: RGB[]; outer: RGB[] | null } }[];
   heads: { body: string; tone: RGB; /** No hat: dealt half as often as a head with one. */ bare?: boolean }[];
 }
 export interface Cast { /** 0..1, places his stains. */ own: number; outfit: number; head: number; scale: number; /** Build: breadth against height. */ wide: number; tints: [number[], number[], number[], number[]] }
@@ -14,6 +14,8 @@ export const FOREMAN_EVERY = 48;
 /** Tone the arm maps are painted in (linear); a man's hands take the tone of his face from it. */
 export const ARM_TONE = [.45, .275, .195];
 
+/** The men who squat to lift the wheels of 1914 (numbers of the simulation, checked in test/dress.test.ts): a long apron would catch between chest and knees (estimate). */
+export const SQUATS: ReadonlySet<number> = new Set([66, 67, 130, 131, 194, 195]);
 /** Men this far apart in number share neither outfit nor head. */
 export const APART = 4;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -24,7 +26,7 @@ export function deal(count: number, w: Wardrobe): [number, number][] {
   const best = (l: number[], cost: (i: number) => number) => l.reduce((a, b) => (cost(b) < cost(a) ? b : a), l[0]);
   for (let n = 0; n < count; n++) {
     const last = out.slice(-APART), free = (l: number[], q: 0 | 1) => { const f = l.filter((i) => !last.some((c) => c[q] === i)); return f.length ? f : l; };
-    const o = boss.length && n % FOREMAN_EVERY === 17 ? boss[Math.floor(n / FOREMAN_EVERY) % boss.length] : best(free(plain, 0), (i) => (used[i] + 0.5) / (w.outfits[i].share || 1) + 1.5 * spread(n + 31 * i, 0));
+    const o = boss.length && n % FOREMAN_EVERY === 17 ? boss[Math.floor(n / FOREMAN_EVERY) % boss.length] : best(free(SQUATS.has(n) ? plain.filter((i) => !w.outfits[i].apron) : plain, 0), (i) => (used[i] + 0.5) / (w.outfits[i].share || 1) + 1.5 * spread(n + 31 * i, 0));
     const fit = range(w.heads.length).filter((i) => (w.heads[i].body === "C") === (w.outfits[o].body === "C")), h = best(free(fit, 1), (i) => worn[i] + 2 * (pair.get(`${o}/${i}`) ?? 0) + spread(n + 17 * i, 1));
     used[o]++; worn[h] += w.heads[h].bare ? 2 : 1; pair.set(`${o}/${h}`, (pair.get(`${o}/${h}`) ?? 0) + 1); out.push([o, h]);
   }
