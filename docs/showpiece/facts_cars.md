@@ -145,6 +145,9 @@ earlier limit of 37.8 degrees reported are settled by that ruling, not found to 
 **Estimate: motor of 1914 onto the drive shaft** (`JOINT` in `world/stage/hoist.ts`). It comes down 5 cm ahead of its place and slides back over the last 5 cm; straight down
 its rear end went 3.4 cm through the joint of the rear axle, now at most 1.9 cm.
 
+**Estimate: hand truck of 1913.** The man behind it has both palms on top of the bar, 0.22 m to either side of its middle (`BAR`, `pushedTruck()` in
+`world/stage/handling.ts`; used only once the men module calls it). Before, his palms were where the clip had them: 3.8 cm short of the bar to 6.1 cm beyond it, by his size.
+
 **Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that
 of the nut under the king bolt in the same asset). It is drawn within 20 m along the line only. A wheel that is not fitted has an open hub. When a wheel is lifted, a spoke lies level so that both hands find one; the small turn this
 needs is spread over the roll before (E).

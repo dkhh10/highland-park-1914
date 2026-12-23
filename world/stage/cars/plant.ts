@@ -354,10 +354,10 @@ export class Plant {
     while (st.floor.length > Math.max(0, onFloor)) st.floor.splice(st.floor.indexOf(Math.max(...st.floor)), 1);
     for (let k = 0; k < slots.length && st.floor.length < onFloor; k++) if (k !== st.at && !st.floor.includes(k)) st.floor.push(k);
     if (step > 2 || Math.abs(this.eyeZ - (B.southZ - slots[0][1])) > 18) for (let k = 0; k < own; k++) { const m = Math.max(...st.floor); if (k !== st.at && k !== st.next && m >= own && m !== st.next && !st.floor.includes(k)) st.floor[st.floor.indexOf(m)] = k; }
-    const goal = st.next >= 0 && st.next < own ? st.next : st.next >= 0 ? 0 : st.at, [hx, hs] = slots[st.r >= 0 ? goal : 0], LIFT = y0 + DROP.lift + 0.018; // hangs as high as hoist.ts takes it over
+    const goal = st.next >= 0 && st.next < own ? st.next : st.next >= 0 ? 0 : st.at, ready = x - DROP.from, /* where the next one hangs: as far from the line as hoist.ts takes it over, not over the pile, which stands 23 cm farther off at line 2 */ [fx, hs] = slots[st.r >= 0 ? goal : 0], hx = st.r >= 0 ? fx : ready, LIFT = y0 + DROP.lift + 0.018; // hangs as high as hoist.ts takes it over
     for (const k of st.floor) {
       const g = k !== st.next || k < own ? 0 : st.r >= 0 ? 1 : ease((st.a - DROP.across - 0.01) / (DROP.down - DROP.across - 0.01));
-      this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0] + (hx - slots[k][0]) * g, 0, B.southZ - slots[k][1] - (hs - slots[k][1]) * g + 0.018, NORTH), `${p.id}/${k}`, k); // 18 mm: so that it lies plumb under the slings
+      this.items(this.loads.unit("motor", 0, "floor"), at(slots[k][0] + (fx - slots[k][0]) * g, 0, B.southZ - slots[k][1] - (hs - slots[k][1]) * g + 0.018, NORTH), `${p.id}/${k}`, k); // 18 mm: so that it lies plumb under the slings
     }
     for (let k = 0; k < own; k++) if (!st.floor.includes(k)) this.put("cradle", `${p.id}/c${k}`, at(slots[k][0], 0, B.southZ - slots[k][1], NORTH), hash(k + 0.5)); // an empty cradle stays where it stands
     let X = hx, S = hs, Y = LIFT, load = p.count > 0 && (!busy || st.r >= BACK.down);
@@ -372,7 +372,7 @@ export class Plant {
         X = x + (hx - x) * r; S = track + (carS - at0) * (1 - free) + (hs - track) * r; Y = y0 + 0.02 + (LIFT - y0) * ease((st.r - 0.3) / BACK.up);
       }
     } else if (busy) Y = st.r < BACK.down ? LIFT - (LIFT - floorY) * ease((st.r - BACK.home) / (BACK.down - BACK.home)) : floorY + (LIFT - floorY) * ease((st.r - BACK.down - 0.15) / (BACK.end - BACK.down - 0.15)); /* the sling closes round it first, then it rises */;
-    if (st.r >= 0 && st.r >= BACK.down) X = hx + (slots[0][0] - hx) * ease((st.r - BACK.down - 0.8) / (BACK.end - BACK.down - 0.8)); // back to where the next one hangs ready
+    if (st.r >= 0 && st.r >= BACK.down) X = hx + (ready - hx) * ease((st.r - BACK.down - 0.8) / (BACK.end - BACK.down - 0.8)); // back to where the next one hangs ready
     if (!(away && st.r < 0)) mm.copy(at(X, Y, B.southZ - S, NORTH)).multiply(pose(-26.7, 0, 0));
     if (busy && !away && st.r >= BACK.down) { // it rises as it lay, a little askew, and turns straight in the sling
       const k = ease((st.r - BACK.down - 0.15) / (BACK.end - BACK.down - 0.15)), lay = at(hx, 0, B.southZ - hs + 0.018, NORTH).multiply(this.loads.unit("motor", 0, "floor")[1][1]), hangs = at(hx, floorY, B.southZ - hs, NORTH).multiply(pose(-26.7, 0, 0));
