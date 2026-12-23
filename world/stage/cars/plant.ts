@@ -11,10 +11,10 @@ import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
 
 export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
-export /** Wheels in a full row; wheel i from the south end stands here (core/wheels.ts takes the same one). */
+/** Wheels in a full row; wheel i from the south end stands here (core/wheels.ts takes the same one). */
 export const ROW_FULL = 16;
 export const rowZ = (p: PilePose, i: number): number => p.z - (ROW_FULL - Math.min(p.count, ROW_FULL) + i) * ROW_PITCH;
-const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const RAD = Math.PI / 180;
 /** Pose in the parts' axes: X ahead, Y left, Z up (in); turns about X, Y, Z (deg, applied X, then Y, then Z). */
