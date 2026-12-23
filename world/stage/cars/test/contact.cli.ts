@@ -1,0 +1,19 @@
+// npx tsx world/stage/cars/test/contact.cli.ts [from s] [until s]: who carries what in the guided walk, as a table.
+import { contact, type Event } from "./contact";
+
+const [from, until] = process.argv.slice(2).map(Number), t0 = Date.now(); let said = 0;
+const r = await contact({ from: from || 0, until: until || undefined, each: (t) => { if (t - said > 10) { said = t; console.error(`${t.toFixed(0)} s of the walk after ${((Date.now() - t0) / 1000).toFixed(0)} s`); } } });
+const cm = (m: number): string => (m > 9 ? "none near" : (m * 100).toFixed(1) + " cm");
+const row = (e: Event): string => `${e.from.toFixed(1).padStart(6)}-${e.to.toFixed(1).padEnd(6)} ${e.year} ${e.part.padEnd(13)} ${e.key.padEnd(34)} ${e.speed.toFixed(2)} m/s ${e.way.toFixed(2)} m  palm: nearest ${cm(e.near)}, median ${cm(e.mid)}  ${e.nearest.toFixed(1)} m away${e.view ? ", in view" : ""}  at ${e.at}`;
+console.log(`${r.seen.toFixed(1)} s of ${r.end.toFixed(1)} s looked at (the rest: cuts and time lapse)`);
+console.log("part-seconds of movement by carrier:", Object.fromEntries(Object.entries(r.seconds).map(([k, v]) => [k, +v.toFixed(1)])));
+for (const [name, l] of [["MOVES WITHOUT A CARRIER", r.bad], ["APPEARS FROM NOTHING", r.popped]] as const) {
+  console.log(`\n${name}: ${l.length} (${l.filter((e) => e.view).length} in view)`);
+  for (const e of l.sort((a, b) => a.from - b.from)) console.log(row(e));
+}
+console.log("\nMEN WHO PUSH: both palms within 3 cm of something");
+for (const p of r.push) console.log(`${p.from.toFixed(1).padStart(6)}-${p.to.toFixed(1).padEnd(6)} ${p.man.padEnd(28)} ${((100 * p.ok) / p.frames).toFixed(0)} % of ${p.frames} pictures; the farther palm ${p.mid.map(cm).join(" / ")} (least, median, most)`);
+console.log("\nARMS ON A GRIP: clip's hand to the grip / arm too short / wrist bent, at most");
+for (const [k, a] of Object.entries(r.arms).sort()) console.log(`${k.padEnd(20)} ${String(a.n).padStart(5)} pictures  ${cm(a.far)} / ${cm(a.short)} / ${a.wrist.toFixed(0)} degrees`);
+console.log("\nTWO HANDS ON A PART: pictures, over 3 cm, farthest");
+for (const [k, a] of Object.entries(r.both).sort()) console.log(`${k.padEnd(20)} ${a.n} ${a.over} ${cm(a.most)}`);

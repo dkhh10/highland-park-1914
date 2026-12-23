@@ -58,6 +58,7 @@ FLAT = ([(10, 14, 8), (12, 16, 8), (16, 20, 10), (20, 24, 12)], (2, 8, 8, 14))
 # ---------------------------------------------------------------- body
 class Body:
     swing = 0.   # price of an elbow swung away from its pole
+    fixed = False   # hands exactly as given: no search for an easier wrist
     def __init__(s, V, J, W): s.V, s.J, s.W = V, J, W; s.tip = tips(V); s.grip = {(k, n): close_on(J, s.tip, k, r) for k in "LR" for n, r in BAR.items()}; s.h = V[:13380, 1].max()
     def cm(s, f):
         p = [os.path.join(DL, d, f + ".bvh") for d in ("cmu", "cmu2", "cmu3")]; return retarget(next(q for q in p if os.path.exists(q)), s.J)
@@ -129,7 +130,7 @@ class Body:
                 if max(sf) < 1e-4: break
                 R = lean_to_reach(R, sf, lever)
             return R
-        R = lean(R); free(); R = lean(R); miss = 0; last = {}
+        R = lean(R); (None if s.fixed else free()); R = lean(R); miss = 0; last = {}
         for t in range(T):
             P = fk(J, R[t], r[t])
             for h in hands(t):
@@ -362,7 +363,7 @@ def export():
         if low: s_ = P[:, BI["spine2"]].mean(0)
         return ", hand: [%g, %g, %g], pivot: [%g, %g]%s" % (*np.round(q, 3), *np.round(s_[1:], 3), ", back: true" if low else "")
     json.dump({"version": 1, "clips": {n: {"seconds": d["seconds"], "hits": d["hits"]} for n, d in c.items() if d["hits"]}}, open(os.path.join(root, "assets/stage/men/hits.json"), "w"), indent=1)
-    open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead), and about which line he turns his arms (or bends his back) to work a little higher or lower: up, ahead.\nexport const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true }> = {\n" + "".join("  %s: { seconds: %g, speed: %g%s },\n" % (n, d["seconds"], d["speed"], hand(n)) for n, d in c.items()) + "};\nexport type ClipName = " + " | ".join('"%s"' % n for n in c) + ";\n")
+    open(os.path.join(root, "world/stage/men/clipdata.ts"), "w").write("// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead), and about which line he turns his arms (or bends his back) to work a little higher or lower: up, ahead.\nexport const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true; /** One pass along the phases of world/stage/handling.ts, no loop: where each phase lies in the clip. */ phases?: Readonly<Record<string, readonly [number, number]>> }> = {\n" + "".join("  %s: { seconds: %g, speed: %g%s%s },\n" % (n, d["seconds"], d["speed"], hand(n), ", phases: { %s }" % ", ".join("%s: [%g, %g]" % (k, *v) for k, v in d["phases"].items()) if "phases" in d else "") for n, d in c.items()) + "};\nexport type ClipName = " + " | ".join('"%s"' % n for n in c) + ";\n")
 
 
 def entry(d): return dict(seconds=round(len(d["R"]) / FPS, 3), speed=round(float(d["speed"]), 4), hits=sorted(d.get("hits", []), key=lambda h: h["phase"]))

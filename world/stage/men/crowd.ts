@@ -57,7 +57,7 @@ class Body {
 export class Crowd {
   readonly group = new THREE.Group();
   readonly stride: number;
-  private readonly pal: THREE.StorageBufferAttribute; private readonly data: Float32Array;
+  private readonly pal: THREE.StorageBufferAttribute; /** Rows of all men, `stride` vec4 each. */ readonly data: Float32Array;
   private readonly geo: THREE.InstancedBufferGeometry[] = []; private readonly offsets: number[][] = [[], []];
   private readonly inst: THREE.InstancedBufferAttribute; private readonly args: THREE.IndirectStorageBufferAttribute;
   /** [layer][part * 5 + lod] -> instance words waiting for end(). */

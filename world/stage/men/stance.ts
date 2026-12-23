@@ -3,6 +3,7 @@
 // turn on the spot is made with the feet, too. Men also stand a little apart from the drawn-up row, each in his own way.
 // Pure sums on one small record per man, no three.js. All limits and offsets are estimates.
 import type { ManPose } from "../contract";
+import { FREE } from "../handling";
 import { CLIPS } from "./clipdata";
 import { spread, type ClipName } from "./timing";
 
@@ -32,9 +33,9 @@ const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.P
 const both = (n: number, k: number): number => 2 * spread(n, k) - 1;
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
-type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op">;
+type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op" | "handling">;
 /** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
-export const bound = (p: Pose): boolean => p.carrying !== null || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
+export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling && !FREE.has(p.handling.phase) || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
 /** Where the feet belong for facing h: under the work, or beside the drawn-up place. */
 function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [number, number] {
@@ -50,7 +51,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
   s.px = p.x; s.pz = p.z;
   if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; // the clip has its work at one height; the arms make up the difference to the work he really has
-    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = works && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
+    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = (works || p.handling) && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
     const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size * (i === 1 ? 1 : wide) - s.hand[i]) * k; } else if (PUSHING[clip]) {
     const [sy, sz] = pivotOf(clip), a = PUSH_HAND[0] - sy, b = PUSH_HAND[1] - sz, up = Math.asin(Math.max(-1, Math.min(1, (BAR / size - sy) / Math.hypot(a, b)))) - Math.atan2(a, b); s.lift += (Math.max(-LIFT, Math.min(LIFT, up)) - s.lift) * (s.set ? Math.min(1, dt / 0.25) : 1);
   } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);

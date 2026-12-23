@@ -79,7 +79,9 @@ class Atlas:
                 # folds that wear has set in the cloth: every set runs across the way the cloth is squeezed, wanders, and dies out sideways
                 ax_ = np.abs(X3[..., 0]); front = np.clip((X3[..., 2] - np.interp(y, F.ys, F.sec[:, 2])) / .05, -1, 1); g_ = lambda v, c, w: np.exp(-((v - c) / w) ** 2)
                 def folds(along, gap, where, high, i):   # along: metres across the folds; gap: metres from fold to fold
-                    ph = along / gap + .55 * cr[3] + .22 * cr[2] + i * .37; f = np.abs((ph % 1) * 2 - 1); keep = np.clip(.55 + .75 * np.roll(cr[2], 331 * i, 0) + .3 * np.roll(cr[3], 97 * i, 1), 0, 1); return high * where * keep * (np.exp(-((1 - f) / .30) ** 2) - .55 * np.exp(-(f / .34) ** 2))
+                    # no two folds of a set are alike: each has its own strength, breadth and length, and many hardly show; equal ones read as ripples in sand
+                    ph = along / gap + .95 * cr[3] + .30 * cr[2] + i * .37; q = np.random.default_rng(811 * i + ord(G.name[0])); lo = np.floor(ph).astype(int); k = np.round(ph).astype(int); S_, L_, B_ = q.gamma(1.1, .62, 257).clip(0, 1.5), q.uniform(-.55, .45, 257), q.uniform(.20, .42, 257); f = 1 - 2 * np.abs(ph - k)
+                    keep = np.clip(.5 + .75 * np.roll(cr[2], 331 * i, 0) + .3 * np.roll(cr[3], 97 * i, 1) + L_[k % 257], 0, 1); return high * where * keep * (S_[k % 257] * np.exp(-((1 - f) / B_[k % 257]) ** 2) - .275 * (S_[lo % 257] + S_[(lo + 1) % 257]) * np.exp(-(f / .34) ** 2))
                 if G.name == "trousers":
                     lx = abs(F.j("shin.L")[0]); back = np.clip(-front, 0, 1); fore = np.clip(front, 0, 1)
                     crease += folds(y - .85 * ax_, .040, fore * g_(y, F.crotch + .01, .075) * (ax_ < .24), 3.2, 1)                                      # whiskers from the crotch up to the hip

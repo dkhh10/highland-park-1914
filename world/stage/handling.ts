@@ -15,7 +15,7 @@ export interface Spot { x: number; z: number; heading: number }
 /** A place for a palm, in the part's frame: the point under the middle of the palm, the way the palm faces, the way the straight fingers point. */
 export interface Grip { p: V3; out: V3; fingers: V3; /** What the hand closes round (m); 0 = flat. */ thick: number }
 /** One palm in the world; `w` 0..1: how far the hand has come from his clip to this place. */
-export interface Palm { p: V3; out: V3; fingers: V3; thick: number; w: number }
+export interface Palm { p: V3; out: V3; fingers: V3; thick: number; w: number; /** Work on a nut: the clip's own hand, only moved by this (m), because the car drifts past a man who stands. */ shift?: V3 }
 export interface Held {
   /** Middle of the part, and the turn about the vertical that takes the part's frame to the world. */
   x: number; y: number; z: number; yaw: number;
@@ -31,12 +31,12 @@ export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
 const LOW = (12 * Math.PI) / 180, gy = -WHEEL.r * Math.sin(LOW), gz = WHEEL.r * Math.cos(LOW);
 /** Fingers of the lifting hands point away from him and 40 degrees down, which keeps the wrists nearly straight. */
 const DOWN: V3 = [-0.766, -0.643, 0];
-export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_nut", Grip> = {
+export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_steady", Grip> = {
   wheel_top: { p: [0, WHEEL.r, 0], out: [0, -1, 0], fingers: [-1, 0, 0], thick: WHEEL.tyre },
   wheel_left: { p: [0, gy, gz], out: [0, Math.sin(LOW), -Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
   wheel_right: { p: [0, gy, -gz], out: [0, Math.sin(LOW), Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
-  /** Fingertips on the axle nut, the palm a hand's length behind them. */
-  wheel_nut: { p: [0.19, -0.03, 0], out: [-0.35, 0.94, 0], fingers: [-0.94, -0.35, 0], thick: 0.04 },
+  /** The left hand rests on the tyre while the right works on the nut (from the men's clip). */
+  wheel_steady: { p: [0, 0.3105, 0.221], out: [0, -0.815, -0.58], fingers: [-0.98, 0.13, -0.17], thick: WHEEL.tyre },
 };
 
 export interface Step { phase: HandlingPhase; /** Seconds at the usual pace, and the shortest a man can do it in. */ s: number; min: number }
@@ -77,7 +77,7 @@ export function hubOf(c: Pick<CarPose, "x" | "y" | "z" | "heading">, at: string)
 }
 
 /**
- * What footing() needs: the wheel's place on the car, the hub's place half way through regrip to release (`hub`) and half way through start to tighten
+ * What footing() needs: the wheel's place on the car, the hub's place half way through seat and release (`hub`; until he lifts it, the wheel stands on the floor) and half way through start to tighten
  * (`nut`), and the wheel he takes: the row's end that is nearer to the tail of the car. `heading` is the car's.
  */
 export interface Job { at: string; heading: number; hub: { x: number; z: number }; nut: { x: number; z: number }; row: { x: number; z: number } }
@@ -104,7 +104,7 @@ function behind(at: string, x: number, z: number, heading: number): Spot {
   return { x: x - ax * AHEAD - cx * BESIDE, z: z - az * AHEAD - cz * BESIDE, heading };
 }
 /** Metres a second he rolls it on the average, starting and stopping (1.4 at most; a brisk walk; estimate). */
-export const ROLL = 1.05;
+export const ROLL = 1;
 /** Metres the wheel rolls: `roll` takes rollWay / ROLL seconds, the figure in STEPS is for the nearest wheel. */
 export const rollWay = (j: Job): number => { const w = way(j); return w[w.length - 1].d; };
 
@@ -126,13 +126,15 @@ export function footing(j: Job, phase: HandlingPhase, u: number): Spot {
   return { x: mix(e.x, j.nut.x - fx * out, k), z: mix(e.z, j.nut.z - fz * out, k), heading: to };
 }
 
+/** End of the axle nut in the wheel's frame, and how far before his body it is in the clips wheel_nut and wheel_wrench. */
+const NUT: V3 = [0.1, 0, 0], NUT_AHEAD = 0.4;
 /** The part's frame in the world. */
 const world = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [h.x + q[0] * c + q[2] * s, h.y + q[1], h.z - q[0] * s + q[2] * c]; };
 const turned = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [q[0] * c + q[2] * s, q[1], -q[0] * s + q[2] * c]; };
 const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: turned(h, g.out), fingers: turned(h, g.fingers), thick: g.thick, w });
-/** A hand on its way from one grip to the next round the tyre, clear of it in the middle of the way. */
+/** A hand on its way from one grip to the next round the tyre, sliding on it, so that the wheel is never let go. */
 function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
-  const A = Math.atan2(a.p[1], a.p[2]), t = A + wrap(Math.atan2(b.p[1], b.p[2]) - A) * k, R = r + 0.06 * Math.sin(Math.PI * k);
+  const A = Math.atan2(a.p[1], a.p[2]), t = A + wrap(Math.atan2(b.p[1], b.p[2]) - A) * k, R = r + 0.012 * Math.sin(Math.PI * k);
   return palm(h, { p: [0, R * Math.sin(t), R * Math.cos(t)], out: [0, -Math.sin(t), -Math.cos(t)], fingers: a.fingers, thick: a.thick }, 1);
 }
 
@@ -154,8 +156,8 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
-    far(palm(h, other, part(u, 0.4, 0.68)));
-    near(u < 0.68 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.68, 0.98), WHEEL.r));
+    far(palm(h, other, part(u, 0.5, 0.94)));
+    near(u < 0.6 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.6, 0.98), WHEEL.r));
   } else if (car) {
     const hub = hubOf(car, q.at), yaw = wrap(car.heading + (side > 0 ? 0 : Math.PI));
     if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }
@@ -166,17 +168,25 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
     }
     if (q.phase === "lift" || q.phase === "seat") { h.left = palm(h, G.wheel_left, 1); h.right = palm(h, G.wheel_right, 1); }
     else if (q.phase === "release") { h.left = palm(h, G.wheel_left, 1 - ease(u)); h.right = palm(h, G.wheel_right, 1 - ease(u)); }
-    else if (q.phase === "start") { const w = part(u, 0, 0.2) * (1 - part(u, 0.9, 1)); h.right = palm(h, G.wheel_nut, w); h.left = palm(h, G.wheel_top, w); }
-    // rundown and tighten: both hands are on the tool, which belongs to the men's clip
+    else { // the nut: 0.40 m before him in the clip; the car takes it past him and his right hand, or the tool in it, goes along
+      const w = q.phase === "start" ? part(u, 0, 0.2) : q.phase === "tighten" ? 1 - part(u, 0.85, 1) : 1, n = world(h, NUT), [fx, fz] = dir(to), dx = n[0] - man.x, dz = n[2] - man.z, a = dx * fx + dz * fz - NUT_AHEAD, l = dx * fz - dz * fx;
+      h.left = palm(h, G.wheel_steady, w); h.right = { ...h.left, p: n, w, shift: [a * fx + l * fz, 0, a * fz - l * fx] };
+    }
   }
   return h;
 }
 
+/** Phases in which the part is on the car and he works on it as on any other part: his feet follow the drifting car in steps of their own (men/stance.ts). */
+export const FREE: ReadonlySet<HandlingPhase> = new Set<HandlingPhase>(["start", "rundown", "tighten"]);
 /** Point his hands work at, for the clips that still go by one point (ManPose.target). */
 export function workPoint(h: Held, phase: HandlingPhase): V3 {
-  if (phase === "start" || phase === "rundown" || phase === "tighten") return world(h, [0.1, 0, 0]);
+  if (phase === "start" || phase === "rundown" || phase === "tighten") return world(h, NUT);
   if (h.left && h.right && h.left.w > 0.5 && h.right.w > 0.5) return [(h.left.p[0] + h.right.p[0]) / 2, (h.left.p[1] + h.right.p[1]) / 2, (h.left.p[2] + h.right.p[2]) / 2];
   return (h.left ?? h.right)?.p.slice() as V3 ?? [h.x, h.y + WHEEL.r, h.z];
 }
-/** Wheels stand in the row with their hubs one behind the other: hub length 14.2 cm in the model. */
-export const ROW_PITCH = 0.145;
+/** Wheels stand in the row with their hubs one behind the other: hub length 14.2 cm in the model. A full row has 16. */
+export const ROW_PITCH = 0.145, ROW_FULL = 16;
+/** Wheel i (0 = the southernmost, which goes next) of a row of `count` whose full south end is at z; nobody sets them up along a string. */
+export function rowPlace(x: number, z: number, count: number, i: number): { x: number; z: number } {
+  const k = Math.min(count, ROW_FULL) - 1 - i, q = Math.sin(k * 91.7 + x * 3.1) * 437.5; return { x: x + 0.1 * (q - Math.floor(q) - 0.5), z: z - (ROW_FULL - 1 - k) * ROW_PITCH };
+}

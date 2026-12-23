@@ -493,6 +493,138 @@
      "gain": -3.0
     }
    ]
+  },
+  "wheel_roll_r": {
+   "seconds": 1.333,
+   "hits": [
+    {
+     "phase": 0.25,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.7,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "wheel_lift_r": {
+   "seconds": 3.367,
+   "hits": [
+    {
+     "phase": 0.096,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.179,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.893,
+     "hand": "R",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "wheel_roll_l": {
+   "seconds": 1.333,
+   "hits": [
+    {
+     "phase": 0.25,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.7,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    }
+   ]
+  },
+  "wheel_lift_l": {
+   "seconds": 3.367,
+   "hits": [
+    {
+     "phase": 0.096,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.179,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -2.0
+    },
+    {
+     "phase": 0.893,
+     "hand": "L",
+     "kind": "set",
+     "gain": 0.0
+    }
+   ]
+  },
+  "wheel_nut": {
+   "seconds": 3.7,
+   "hits": [
+    {
+     "phase": 0.3,
+     "hand": "R",
+     "kind": "set",
+     "gain": -9.0
+    }
+   ]
+  },
+  "wheel_wrench": {
+   "seconds": 3.7,
+   "hits": [
+    {
+     "phase": 0.008,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.208,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.408,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -0.0
+    },
+    {
+     "phase": 0.48,
+     "hand": "R",
+     "kind": "tighten",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.608,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.808,
+     "hand": "R",
+     "kind": "wrench",
+     "gain": -0.0
+    }
+   ]
   }
  }
 }

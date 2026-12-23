@@ -15,5 +15,5 @@ for (const file of ["car", "plant"]) for (const n of (await io.read(resolve(impo
   const a = prim.getAttribute("POSITION")!, M = new THREE.Matrix4().fromArray(n.getWorldMatrix()), v = new THREE.Vector3(), e: number[] = [], out = new Float32Array(a.getCount() * 3);
   for (let i = 0; i < a.getCount(); i++) v.fromArray(a.getElement(i, e)).applyMatrix4(M).toArray(out, i * 3);
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(out, 3)); const ix = prim.getIndices(); if (ix) g.setIndex([...ix.getArray()!]); g.computeBoundingSphere();
-  const p = parts.get(m[1]) ?? { name: m[1], lods: [], centre: new THREE.Vector3(), radius: 0 }; p.lods[Number(m[2])] = g; if (m[2] === "0") p.centre.copy(g.boundingSphere!.center); parts.set(m[1], p);
+  const p = parts.get(m[1]) ?? { name: m[1], lods: [], centre: new THREE.Vector3(), radius: 0 }; p.lods[Number(m[2])] = g; if (m[2] === "0") { p.centre.copy(g.boundingSphere!.center); p.radius = g.boundingSphere!.radius; } parts.set(m[1], p);
 }
