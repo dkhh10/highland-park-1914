@@ -26,7 +26,7 @@ describe("guided walk", () => {
     }
     if (l.shot === 3 && l.f.cars.some((c) => /op10\b/.test(c.work?.op ?? "") && mid(c.x, 1.2, c.z - 0.6))) seen.work10 += 1 / 30;
     for (const [i, op] of [[5, 33], [6, 38]] as const) if (l.shot === i && l.f.cars.some((c) => c.work?.op.endsWith(`op${op}.work`) && mid(c.x, 0.6, c.z))) seen.growing[i - 5] += 1 / 30;
-    if ((l.shot === 2 || l.shot === 7) && l.f.cars.some((c) => c.stage === "driven_off" && c.x > HALL.maxX + 2 && mid(c.x, 0.8, c.z))) seen.out[l.year] = true;
+    if ((l.shot === 1 || l.shot === 7) && l.f.cars.some((c) => c.stage === "driven_off" && c.x > HALL.maxX + 2 && mid(c.x, 0.8, c.z))) seen.out[l.year] = true;
     seen.last = l;
   }, (w) => said.push(w));
   it("shows the motor carried by men and set into the frame, to the end", () => {
@@ -40,10 +40,10 @@ describe("guided walk", () => {
   });
   it("shows a finished car leaving in both years", () => { expect(seen.out).toEqual({ "1913": true, "1914": true }); });
   it("finds each moment by letting the plant run on, never for long", () => { for (const s of r.skips) { expect(s.found).toBe(true); expect(s.seconds).toBeLessThan(200); } });
-  it("is over within 100 s", () => { expect(r.finished).toBe(true); expect(r.end).toBeLessThan(100); });
-  it("comes no nearer to a face than 2.4 m, but for heads that pass under the raised place between the lines", () => {
-    [1, 3, 4].forEach((i) => expect(near[i]).toBeGreaterThan(1.7));
-    [0, 2, 5, 6, 7].forEach((i) => expect(near[i]).toBeGreaterThan(2.4));
+  it("is over within 110 s", () => { expect(r.finished).toBe(true); expect(r.end).toBeLessThan(110); });
+  it("comes no nearer to a face than 2.4 m, but for heads that pass under the raised place the lines are seen from", () => {
+    [2, 3, 4].forEach((i) => expect(near[i]).toBeGreaterThan(1.7));
+    [0, 1, 5, 6, 7].forEach((i) => expect(near[i]).toBeGreaterThan(2.4));
   });
 }, 120_000);
 

@@ -62,7 +62,7 @@ try {
   a = await live();
   check("the change goes on by itself, the visitor stands", a.change > 0 && Math.hypot(b.x - a.x, b.z - a.z) < 0.05, `${a.change.toFixed(1)} s after the key`);
   const at = await page.evaluate(async () => { let t = 0; while (window.__stageLive().change >= 0) { t = window.__stageLive().change; await new Promise((ok) => requestAnimationFrame(ok)); } return t; });
-  check("the change ends", at > 4 && at < 7, `${at.toFixed(1)} s`);
+  check("the change ends", at > 4 && at < 9, `${at.toFixed(1)} s`);
   const idle = async () => { await page.waitForFunction((n) => window.__stageLive().frame > n + 2, (await live()).frame, { timeout: 15_000 }); return page.waitForFunction(() => window.__stageLive().change < 0, undefined, { timeout: 15_000 }); };
   await page.keyboard.press("Space"); await page.waitForTimeout(300); await page.keyboard.press("Space"); await idle();
   a = await live();

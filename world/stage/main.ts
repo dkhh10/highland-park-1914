@@ -211,7 +211,7 @@ function traceText(): void {
   const b = document.createElement("strong");
   b.textContent = TRACE_TEXT[year];
   const how = document.createElement("small"); // after the historian's wording (D252, facts_workforce.md section 3)
-  how.textContent = "Light paths: our interpretation, after the Gilbreths' motion photographs of 1913. No evidence that Ford used them. The ways between the work are estimates.";
+  how.textContent = "Light paths: our interpretation, after the Gilbreths' motion photographs of 1913. No evidence that Ford used them. Ways between the work: estimates.";
   $("trace-text").append(b);
   if (year === "1914") { // D253: so that the comparison is a fair one
     const less = document.createElement("small");
