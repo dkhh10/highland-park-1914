@@ -550,7 +550,7 @@ export class ChoreoB {
       if (!st?.zone) continue;
       const line = lineOf(st.transport)!, one = def.stations.length === 1;
       if (/stock\.wheels$/.test(b.id)) { // one stock in the simulation, a row beside every line
-        this.wheels.stock(b.level, [...this.seats.values()].filter((s) => opNumber(s.st) === 33).map((s) => ({ m: s.m, working: this.view!.workers.find((w) => w.id === s.m)?.state === "working" })));
+        this.wheels.stock(b.level, [...this.seats.values()].filter((s) => opNumber(s.st) === 33).map((s) => ({ m: s.m, line: s.line, side: s.side, working: this.view!.workers.find((w) => w.id === s.m)?.state === "working" })));
         this.piles.push(...this.wheels.piles(b.id, b.part, b.capacity)); continue;
       }
       // beside the zone where it is used, in the aisle west of the line; a stock for all three lines stands between lines 1 and 2

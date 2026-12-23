@@ -37,7 +37,7 @@ const TURN = 7; // rad/s
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
-const BESIDE = 0.9, SIDESTEP = 0.75;
+const BESIDE = 0.72, SIDESTEP = 0.75;
 
 export class Agent {
   x = 0; y = 0; z = 0; heading = 0;
@@ -89,9 +89,10 @@ export class Agent {
       if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 3)));
       else if (g.by !== undefined) want = g.by > now ? Math.max(WALK_MIN, Math.min(top, this.left / ((g.by - now) / 1000))) : top;
       if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
-      if (g.carrying && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) want = Math.min(want, SIDESTEP); }
+      let brake = 2;
+      if (g.carrying && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
       const acc = 3 * dt;
-      this.v += Math.max(-acc * 2, Math.min(acc, want - this.v));
+      this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
     } else this.v = 0;
     const moved = Math.hypot(this.x - x0, this.z - z0);
@@ -187,7 +188,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
         const l = grid.get(key(m.x + i * cell, m.z + j * cell));
         if (!l) continue;
         for (const o of l) {
-          if (o === m) continue;
+          if (o === m || (m.goal?.carrying && o.goal?.carrying && m.goal.key === o.goal.key)) continue; // two at one part keep their places at it
           const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz);
           if (d >= radius) continue;
           // push along the perpendicular of the walking direction, away from the other
@@ -209,7 +210,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     }
     const L = Math.hypot(px, pz);
     if (L > 1e-6) {
-      const k = Math.min(maxPush, L) / L;
+      const k = Math.min(m.goal?.carrying ? maxPush * 0.4 : maxPush, L) / L; // a loaded man gives way more slowly
       m.x += px * k;
       m.z += pz * k;
     }

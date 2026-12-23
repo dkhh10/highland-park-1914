@@ -185,8 +185,8 @@ export function workPoint(h: Held, phase: HandlingPhase): V3 {
   if (h.left && h.right && h.left.w > 0.5 && h.right.w > 0.5) return [(h.left.p[0] + h.right.p[0]) / 2, (h.left.p[1] + h.right.p[1]) / 2, (h.left.p[2] + h.right.p[2]) / 2];
   return (h.left ?? h.right)?.p.slice() as V3 ?? [h.x, h.y + WHEEL.r, h.z];
 }
-/** Wheels stand in the row with their hubs one behind the other: hub length 14.2 cm in the model. A full row has 16. */
-export const ROW_PITCH = 0.145, ROW_FULL = 16;
+/** Wheels stand in the row with their hubs one behind the other: hub length 14.2 cm in the model. A full row has 20: with 72 in stock nobody needs those lying behind it. */
+export const ROW_PITCH = 0.145, ROW_FULL = 20;
 /** Wheel i (0 = the southernmost, which goes next) of a row of `count` whose full south end is at z; nobody sets them up along a string. */
 export function rowPlace(x: number, z: number, count: number, i: number): { x: number; z: number } {
   const k = Math.min(count, ROW_FULL) - 1 - i, q = Math.sin(k * 91.7 + x * 3.1) * 437.5; return { x: x + 0.1 * (q - Math.floor(q) - 0.5), z: z - (ROW_FULL - 1 - k) * ROW_PITCH };
