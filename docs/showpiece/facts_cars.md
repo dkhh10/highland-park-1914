@@ -117,10 +117,12 @@ On the high rails the car rests on its front beam and rear tube, so its wheels h
 carried by its steering column, level across both fists, the board at the man's left; a tank lies on both forearms; a radiator is held
 by its sides. The hand places are those of the men's clips (1.02 m up, 0.36 m ahead, 0.24 m to each side, scaled with the size of the
 man), so the part follows the hands, not the other way round. When a man fetches a part inside an operation is an estimate; the times
-of the operation are untouched.
+of the operation are untouched. A dash turns with its wheel towards him in 1.7 s while it comes off the table; the next one slides down
+1.4 s after the first was taken.
 
 **Estimate: heavy parts of 1913.** The crews are those of the simulation; who takes which corner is not in a source (`HAUL` in
-`world/stage/core/ops.ts`): front axle one man, rear axle two, frame three, motor three with the fourth ready at the far rail. They
+`world/stage/core/ops.ts`): front axle one man, rear axle two, frame three, motor three (two at the side with both hands under it, one at its
+nose with one hand) with the fourth ready at the far rail. They
 walk at 0.45 m/s and hold the part 0.7 s over its place. The part keeps its place to the middle of the group. Step 1 (both axles) lasts
 only 4 to 7 s in the simulation, too short for two axles by hand; about one axle in three is therefore set without hands being seen.
 
@@ -131,3 +133,5 @@ of an even sky that the tread hides from below, and tyre and rim (11.5 cm high) 
 
 **Driver.** He sits on the bare tank (E): no source read here says what the man who drove a chassis off sat on. Contact
 point 0.30 m left of the middle, 0.20 m behind the middle of the wheelbase, 0.92 m up.
+
+**Not shown.** The next motor of 1914 moves under the hoist on its cradle without a man, because the simulation has no operation for it.

@@ -29,6 +29,8 @@ const boxes = new Map<string, THREE.Box3>();
 const boxOf = (p: Part): THREE.Box3 => { let b = boxes.get(p.name); if (!b) { const g = p.lods[0]; g.computeBoundingBox(); boxes.set(p.name, (b = g.boundingBox!)); } return b; };
 /** Simulated ms: out of the kit into the hands, and out of the hands onto the car. */
 const LIFT = CARRY.up, FIT = 1300;
+/** A dash is turned with the wheel towards him while it comes off the table: slower, and still turning at his first step. */
+const LIFTS: Record<string, number> = { dash: 1700 };
 /** A dash comes with its wheel to the rear, so the man on the right of the car turns it half round: more time (ms). */
 const FITS: Record<string, number> = { dash: 2200 };
 /** These come with their part but were never in anybody's hands: they show when it sits. */
@@ -82,10 +84,10 @@ export class Carry {
       if (!H || fresh) {
         const from = this.fresh ? this.pose(c.comp, x, z, c.h, c.car, mid, alone, 0, 0, c.size) : this.origin(f, c.comp, c.car, groups[0], x, z, mid);
         P0.copy(mid).applyMatrix4(from);
-        this.held.set(key, (H = { from, m: new THREE.Matrix4(), t0: this.fresh ? f.t - LIFT : f.t, at: P0.clone(), yaw: c.car.heading, comp: c.comp, crew: c.n, f: this.n, hx: alone ? 0 : P0.x - x, hz: alone ? 0 : P0.z - z }));
+        this.held.set(key, (H = { from, m: new THREE.Matrix4(), t0: this.fresh ? f.t - 2 * LIFT - 1700 : f.t, at: P0.clone(), yaw: c.car.heading, comp: c.comp, crew: c.n, f: this.n, hx: alone ? 0 : P0.x - x, hz: alone ? 0 : P0.z - z }));
       }
       H.f = this.n;
-      const e = ease((f.t - H.t0) / LIFT);
+      const e = ease((f.t - H.t0) / (LIFTS[c.comp] ?? LIFT));
       const to = this.group(f, c) ?? this.pose(c.comp, c.x / c.n, c.z / c.n, c.h, c.car, mid, alone, H.hx, H.hz, c.size);
       H.m.copy(this.between(H.from, to, e, mid));
       groups.forEach((g, i) => this.put(g, `h/${key}/${i}`, H!.m, (c.car.id % 97) / 97));

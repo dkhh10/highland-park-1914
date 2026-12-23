@@ -17,7 +17,7 @@ const OP: Record<string, number> = { tank: 8, dash: 18, radiator: 38 };
 const footS = (comp: string): number => ZONES[OP[comp]].mid + 0.5;
 const DECK = 83 * IN, WEST = B.lineX[2] - 2.7;
 /** Pieces on one slide, the one on the table included; seconds until they have moved up. */
-const ON: Record<string, number> = { tank: 9, dash: 7, radiator: 9 }, MOVE = 1.5, WAIT = 0.5;
+const ON: Record<string, number> = { tank: 9, dash: 7, radiator: 9 }, MOVE = 1.5, WAIT = 1.4;
 /** Runners of plant.py `skid`: level at 40 in to x = -34, then up to 83 in at x = -118. */
 const RISE = 43 / 84, SLOPE = (Math.atan(RISE) * 180) / Math.PI, runner = (x: number): number => 40.12 + Math.max(0, -34 - x) * RISE;
 
