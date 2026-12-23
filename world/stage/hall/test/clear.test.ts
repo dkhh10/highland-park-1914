@@ -19,9 +19,6 @@ const MAN = [{ w: 0.17, l: 0.4, lo: 0.04, hi: 0.35 }, { w: 0.18, l: 0.25, lo: 0.
 /** A sleeve may brush a coat: the sizes above are estimates and a cell is 5 cm. */
 const BRUSH = 0.03;
 
-/** Open in core: the first place of the free carriers of 1913 (X 745.5 ft, Y 116.4) is 0.12 m from this rack. Delete when it is moved. */
-const KNOWN = "man through rack_bins1 at X 742.6 Y 116.0";
-
 class Floor {
   readonly hits = new Map<string, { by: string; prop: Standing; deep: number; where: string }>();
   private readonly cells = new Map<string, number[]>();
@@ -49,7 +46,7 @@ class Floor {
     for (const m of f.men) if (m.speed > 0.05 && m.y < 0.05) for (const b of MAN) this.box("man", `${when} ${m.id} ${m.action} X ${(m.x / FT).toFixed(1)} Y ${(-m.z / FT).toFixed(1)} h ${m.heading.toFixed(1)} ${m.op ?? ""}`, m.x, m.z, m.heading, b.w, b.l, b.lo, b.hi);
   }
   list(name: string): string[] {
-    const l = [...this.hits.values()].filter((q) => q.by === "car" || q.deep > BRUSH).map((q) => `${q.by} through ${q.prop.part} at X ${(q.prop.at[0] / FT).toFixed(1)} Y ${(q.prop.at[1] / FT).toFixed(1)}, ${(q.deep * 100).toFixed(0)} cm, ${q.where}`).filter((s) => !s.startsWith(KNOWN)).sort();
+    const l = [...this.hits.values()].filter((q) => q.by === "car" || q.deep > BRUSH).map((q) => `${q.by} through ${q.prop.part} at X ${(q.prop.at[0] / FT).toFixed(1)} Y ${(q.prop.at[1] / FT).toFixed(1)}, ${(q.deep * 100).toFixed(0)} cm, ${q.where}`).sort();
     if (process.env.CLEAR_OUT) writeFileSync(`${process.env.CLEAR_OUT}_${name}.txt`, l.join("\n") + "\n");
     return l;
   }

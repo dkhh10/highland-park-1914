@@ -645,7 +645,7 @@ export class ChoreoA {
     for (const c of F.carriers) {
       if (goals.has(c.worker)) continue;
       const k = free++;
-      goals.set(c.worker, { key: `free:${k}`, x: wx(745.5 + (k % 40) * 1.8), z: wz(116.4) - Math.floor(k / 40) * 0.6, heading: num(c.worker) * 6 - 3, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null });
+      goals.set(c.worker, { key: `free:${k}`, x: wx(746.5 + (k % 40) * 1.8), z: wz(116.4) - Math.floor(k / 40) * 0.6, heading: num(c.worker) * 6 - 3, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null });
     }
 
     const x0 = this.men.map((a) => a.x), z0 = this.men.map((a) => a.z);
