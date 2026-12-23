@@ -121,7 +121,7 @@ const SEAT = 0.45;
  * operation's time cannot come apart. `_r`: the part is at his right hand while he brings it, on the right side of the car.
  */
 /** Parts of the tables world/stage/fetch.ts and crew.ts by name (this file imports nothing that needs three.js; timing.test.ts holds them against the tables). */
-export const FETCHED: ReadonlySet<string> = new Set(["tank", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]);
+export const FETCHED: ReadonlySet<string> = new Set(["tank", "dash", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]);
 /** Last frame of a clip that runs through once: its end never blends into its beginning. */
 const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds * 30);
 /** One pass through a clip that has the phases of the table in it. */
@@ -129,7 +129,7 @@ function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phas
 function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
   // the finished car of 1913: one at its left side, the others behind it; before it rolls they stand with their weight against it
   if (h.part === "car") { const who: ClipName = h.slot === 0 ? "push_car_side" : "push_car_rear"; return moving && h.phase === "move" ? steady(who, n, 0) : idle(`${who}_stand`, n, t); }
-  // tank and radiator of 1914, in the arms of one man (world/stage/fetch.ts)
+  // tank, dash and radiator of 1914, in the arms of one man (world/stage/fetch.ts)
   if (FETCHED.has(h.part)) { const e = h.at[1] === "r" || h.at === "r" ? "r" : "l"; return h.phase === "move" ? (moving ? steady(`fetch_carry_${e}`, n, 0) : idle(`fetch_hold_${e}`, n, t)) : once(h.phase === "seat" || h.phase === "release" ? `fetch_seat_${e}` : `fetch_lift_${e}`, h); }
   // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top
   if (BORNE.has(h.part)) return GUIDES.has(`${h.part} ${h.slot}`) ? once("crew_guide", h) : h.phase === "move" ? (moving ? steady("crew_walk", n, 0) : { clip: "crew_lift", phase: END("crew_lift") }) : once(h.phase === "seat" || h.phase === "release" ? "crew_seat" : "crew_lift", h);

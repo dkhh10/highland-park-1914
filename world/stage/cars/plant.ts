@@ -3,10 +3,10 @@
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
 import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
-import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
+import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz, FT } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
-import { isCrewed } from "../crew";
+import { isCrewed, pileAt } from "../crew";
 import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
@@ -176,7 +176,8 @@ export class Plant {
         const up = O.copy(base).multiply(pose(0, 0, 3.5)).clone();
         for (let i = 0; i < n; i++) this.items(this.loads.unit(comp, i, "truck"), up, `${p.id}/${i}`, i);
       } else {
-        const base = at(p.x, 0, p.z, p.heading + (isCrewed(comp) ? 0 : (hash(p.x * 3 + p.z) - 0.5) * 0.1)); // what several men lift lies where their grips are (crew.ts)
+        const i = Number(p.id.split(".")[1]), spot = standAt(i), own = { ...spot, y: 0, heading: standHeading(spot.row) }, [px, pz] = isCrewed(comp) ? local(own.x, own.z, own.heading, ...pileAt(comp, own)) : [p.x, p.z];
+        const base = at(px, 0, pz, isCrewed(comp) ? own.heading : p.heading + (hash(p.x * 3 + p.z) - 0.5) * 0.1); // what several men lift lies where their grips are (crew.ts)
         this.kitAt.set(p.id, base);
         // the simulation has nobody who takes a part from the truck and lays it down: it lies there as soon as the visitor does not look at the place, at the latest when somebody reaches for it
         if (!this.laid.has(p.id) && this.sees && f.dt * f.speed > 0 && f.dt * f.speed < 1 && this.running && this.sees(p.x, p.z) && !this.wanted.has(p.id)) continue;

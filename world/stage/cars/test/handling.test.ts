@@ -8,7 +8,7 @@ import { FITTED, carMatrix, wheelMatrix } from "../car";
 import { CREWED, crewSpot, inKit, type CrewPart } from "../../crew";
 import { FETCH, atCar, atTable, onTable, type FetchPart } from "../../fetch";
 import { Show } from "../show";
-import { KIT_AT, local } from "../../core/plan";
+import { A, COLUMN_HALF, COLUMN_X, COLUMN_Z, KIT_AT, local, standAt, standHeading } from "../../core/plan";
 import { Supply } from "../supply";
 import { parts } from "./parts";
 
@@ -28,7 +28,7 @@ describe("parts in hand", () => {
   });
   it("has tank and radiator where the slide ends, with the palms on them, and one hold from there to the car", () => {
     const show = new Show(parts as never, () => {}), supply = (show as unknown as { plant: { supply: Supply } }).plant.supply as unknown as { piece(c: string, s: number, u: number, k: number): THREE.Matrix4 };
-    for (const part of ["tank", "radiator"] as FetchPart[]) {
+    for (const part of ["tank", "dash", "radiator"] as FetchPart[]) {
       const F = FETCH[part]; for (const g of [F.near, F.top, F.under]) expect(gap(part, new THREE.Vector3(...g.p)), part).toBeLessThan(0.004);
       for (const t of [0, 1]) { const a = onTable(part, t).elements, b = supply.piece(part, t, 0, 7).elements; a.forEach((v, i) => expect(Math.abs(v - b[i]), `${part} ${i}`).toBeLessThan(0.002)); }
       for (const side of [1, -1] as const) {
@@ -51,13 +51,26 @@ describe("parts in hand", () => {
     }
     for (const part of Object.keys(CREWED) as CrewPart[]) CREWED[part].men.forEach((h, slot) => {
       let last: ReturnType<typeof holding> | null = null, far = 0;
-      for (const phase of ["reach", "grip", "lift", "move", "seat", "release"] as const) { if (h.ready && phase !== "seat" && phase !== "release") continue; for (let u = 0; u <= 1; u += 0.02) {
+      for (const phase of ["reach", "grip", "lift", "move", "seat", "release"] as const) { if (h.ready && phase !== "seat" && phase !== "release") continue; for (let u = 0; u <= 1; u += 0.01) {
         const at = crewSpot(part, slot, stand, phase === "move" ? u : phase === "seat" || phase === "release" ? 1 : 0), q = holding({ part, slot, phase, u, at: "" }, at, stand);
         if (last) far = Math.max(far, Math.hypot(...[0, 1, 2].map((k) => q.left!.p[k] - last!.left!.p[k])));
         last = q;
       } }
       expect(far, `${part} ${slot}`).toBeLessThan(0.05);
     });
+  });
+  it("keeps heavy parts and their men clear of the columns at every stand of 1913", () => {
+    const bad: string[] = [], corner = new THREE.Vector3();
+    for (let i = 0; i < A.perRow * A.rows.length; i++) { const s = standAt(i), own = { x: s.x, y: 0, z: s.z, heading: standHeading(s.row) };
+      for (const part of Object.keys(CREWED) as CrewPart[]) { const g = parts.get(part)!.lods[2].getAttribute("position");
+        for (const u of [0, 0.15, 0.3, 0.45, 0.6, 0.8, 1]) {
+          const h = holding({ part, slot: 0, phase: "move", u, at: "" }, own, own);
+          for (const cx of COLUMN_X) for (const cz of COLUMN_Z) { if (Math.hypot(cx - s.x, cz - s.z) > 6) continue;
+            for (let k = 0; k < g.count; k += 7) { corner.fromBufferAttribute(g as THREE.BufferAttribute, k).applyMatrix4(h.m!); if (Math.abs(corner.x - cx) < COLUMN_HALF && Math.abs(corner.z - cz) < COLUMN_HALF) { bad.push(`${i} ${part} ${u}`); break; } }
+            CREWED[part].men.forEach((_, slot) => { const m = crewSpot(part, slot, own, u); if (Math.max(Math.abs(m.x - cx), Math.abs(m.z - cz)) < COLUMN_HALF + 0.15) bad.push(`${i} ${part} man ${slot} ${u}`); });
+          }
+        } } }
+    expect(bad).toEqual([]);
   });
   it("puts the palms on the tyre", () => {
     for (const w of ["wheel_f", "wheel_r"]) for (const g of ["wheel_top", "wheel_left", "wheel_right"] as const) expect(gap(w, new THREE.Vector3(...GRIPS[g].p)), `${w} ${g}`).toBeLessThan(0.006);

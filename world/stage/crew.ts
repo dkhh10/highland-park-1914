@@ -4,6 +4,7 @@
 // group see the same part. Core takes the men's places from crewSpot(), men and cars take part and palms from holding() in handling.ts.
 import * as THREE from "three/webgpu";
 import type { CarPose, Handling } from "./contract";
+import { COLUMN_HALF, COLUMN_X, COLUMN_Z, KIT_AT } from "./core/plan";
 import type { Grip, Held, Palm, Spot } from "./handling";
 
 type V3 = [number, number, number];
@@ -44,9 +45,30 @@ const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; retur
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 
+/** Half the length of the rear axle, and what must be free between its end and a column (m). */
+const AXLE = 0.75, FREE = 0.05;
+const kits = new Map<string, V3>();
+/**
+ * Where the part lies beside this car (as `kit`). The rear axle would lie in a column at 20 of the 50 stands of the east row: there it lies
+ * farther along the row, as little as it takes, so that it and both men are clear.
+ */
+export function kitOf(part: CrewPart, car: Car): V3 {
+  const C = CREWED[part]; if (part !== "rear_axle") return C.kit;
+  const key = `${car.x.toFixed(1)}/${car.z.toFixed(1)}`, had = kits.get(key); if (had) return had;
+  const s = Math.sin(car.heading), c = Math.cos(car.heading), a0 = C.kit[2] - 1.27; let l0 = C.kit[0];
+  for (const x of COLUMN_X) for (const z of COLUMN_Z) {
+    const dx = x - car.x, dz = z - car.z, a = dx * s + dz * c, l = dx * c - dz * s; if (Math.abs(a - a0) > COLUMN_HALF + 0.1 || Math.abs(l - C.kit[0]) >= AXLE + COLUMN_HALF + FREE) continue;
+    l0 = l < C.kit[0] ? l + AXLE + COLUMN_HALF + FREE : l - AXLE - COLUMN_HALF - FREE;
+  }
+  const r: V3 = [l0, C.kit[1], C.kit[2]]; if (kits.size > 500) kits.clear(); kits.set(key, r); return r;
+}
+/** The pile of the kit in plan [ahead, left], as KIT_AT has it for a stand without a column. */
+export const pileAt = (part: string, car: Car): [number, number] => (isCrewed(part) ? [KIT_AT[part][0], KIT_AT[part][1] + kitOf(part, car)[0] - CREWED[part].kit[0]] : [KIT_AT[part][0], KIT_AT[part][1]]);
+/** What is left of the way [left, ahead], 1 to 0. The rear axle goes ahead first, past the columns, and then sideways to the car. */
+const left = (part: CrewPart, way: number): [number, number] => (part === "rear_axle" ? [1 - ease((way - 0.3) / 0.7), 1 - ease(way / 0.7)] : [1 - way, 1 - way]);
 /** Where a man stands. `way` 0 at the kit, 1 at the car: 0 in reach, grip and lift, `u` in move, 1 in seat and release. */
 export function crewSpot(part: CrewPart, slot: number, car: Car, way: number): Spot {
-  const C = CREWED[part], m = C.men[slot], d = m.ready ? 0 : 1 - way, a = m.at[0] + C.kit[2] * d, l = m.at[1] + C.kit[0] * d, s = Math.sin(car.heading), c = Math.cos(car.heading);
+  const C = CREWED[part], m = C.men[slot], K = kitOf(part, car), [dl, da] = m.ready ? [0, 0] : left(part, way), a = m.at[0] + K[2] * da, l = m.at[1] + K[0] * dl, s = Math.sin(car.heading), c = Math.cos(car.heading);
   return { x: car.x + a * s + l * c, z: car.z + a * c - l * s, heading: wrap(car.heading + Math.atan2(m.face[1], m.face[0])) };
 }
 const M = new THREE.Matrix4(), O = new THREE.Matrix4();
@@ -55,17 +77,17 @@ function moved(C: Crewed, car: Car, x: number, y: number, z: number, turn: numbe
   return new THREE.Matrix4().makeRotationY(car.heading).setPosition(car.x, car.y, car.z).multiply(M.makeTranslation(C.mid[0] + x, C.mid[1] + y, C.mid[2] + z)).multiply(O.makeRotationY(turn)).multiply(M.makeTranslation(-C.mid[0], -C.mid[1], -C.mid[2]));
 }
 /** The part on the floor beside its car, for the pile of the kit and for the first grip. */
-export const inKit = (part: CrewPart, car: Car): THREE.Matrix4 => { const C = CREWED[part]; return moved(C, { ...car, y: 0 }, C.kit[0], C.kit[1], C.kit[2], C.turn); };
+export const inKit = (part: CrewPart, car: Car): THREE.Matrix4 => { const C = CREWED[part]; const K = kitOf(part, car); return moved(C, { ...car, y: 0 }, K[0], K[1], K[2], C.turn); };
 
 /** Part and palms. */
 export function crewed(q: Pick<Handling, "phase" | "u"> & { part?: string; slot?: number }, man: Spot, car: Car | null): Held {
   const part = q.part as CrewPart, C = CREWED[part], me = C.men[q.slot ?? 0], u = Math.min(1, Math.max(0, q.u));
   if (!car) return { x: man.x, y: 0, z: man.z, yaw: man.heading, on: "floor", left: null, right: null };
-  const [kx, ky, kz] = C.kit; let m: THREE.Matrix4, on: Held["on"] = "hands", w = 1;
+  const [kx, ky, kz] = kitOf(part, car), [dl, da] = left(part, u); let m: THREE.Matrix4, on: Held["on"] = "hands", w = 1;
   if (q.phase === "reach" || q.phase === "grip") { m = moved(C, car, kx, ky - car.y, kz, C.turn); on = "floor"; w = q.phase === "reach" ? ease(u) : 1; }
   // a finger's breadth first, there the load is taken, then up from the knees; it comes straight with the car on the way
   else if (q.phase === "lift") { const y = u < 0.45 ? 0.015 * ease(u / 0.2) : 0.015 + (C.up - ky + car.y - 0.015) * ease((u - 0.45) / 0.55); m = moved(C, car, kx, ky - car.y + y, kz, C.turn); }
-  else if (q.phase === "move") m = moved(C, car, kx * (1 - u), C.up, kz * (1 - u), C.turn * (1 - ease(u * 1.4)));
+  else if (q.phase === "move") m = moved(C, car, kx * dl, C.up, kz * da, C.turn * (1 - ease(u * 1.4)));
   else if (q.phase === "seat") { m = moved(C, car, 0, C.up * (1 - ease((u - 0.12) / 0.82)), 0, 0); if (me.ready) w = ease(u / 0.32); }
   else { m = moved(C, car, 0, 0, 0, 0); on = "car"; w = q.phase === "release" ? 1 - ease(u) : 0; }
   const palm = (g: Grip): Palm => { const f = (v: V3): V3 => new THREE.Vector3(...v).transformDirection(m).toArray() as V3; return { p: new THREE.Vector3(...g.p).applyMatrix4(m).toArray() as V3, out: f(g.out), fingers: f(g.fingers), thick: g.thick, w }; };
