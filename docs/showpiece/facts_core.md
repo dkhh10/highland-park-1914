@@ -45,6 +45,10 @@ owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large
 | 1914, operation 33 (`wheels.ts`, phases and grips in `handling.ts`): one man on each side, front wheel, then rear. He fetches the first wheel while he waits and holds it ready at his hand, the second inside the operation. What is over or short of the usual times goes into starting, running down and tightening the nut | two men, wheels and nuts: S001 p.149; front first: S143; a man who holds wheels ready beside a row: R013; phases, order within the operation and places: estimate |
 | One stock of wheels in the simulation is shown as four: rows between lines 1 and 2, between 2 and 3 and west of line 3, and the wheels of the man east of line 1. Together they are the simulated number | two chutes between the lines: S001 plan; the split and the places: estimate |
 | **Not shown honestly:** the man east of line 1 has no room for a row (wall); his wheels stand at his hand without having been fetched | known gap |
+| Finished cars roll without a skid (`way.ts`): the rear axle follows the way, circle 2.8 m at the rear axle, 42 degrees at the front wheels, turned over 0.9 m of way; where the aisle is too short the men shift the car back once (stand 99 twice), at stand 89 there is 1 cm of room | wheelbase S001 p.20; circle, steering and shifting back: estimate, no period source found yet |
+| Lanes along the window wall (1913): finished cars X 813.8, returning trucks X 815.1, men beside a truck on the side away from the piers | estimate; free of the piers (face X 818.0), checked in motion |
+| Men go round the coats and buckets at the north and south faces of the columns, 0.30 m deep | estimate; things placed by hall |
+| Finished cars of 1914 are parked at the kerb of John R Street in a row, up to three stay; when all places are taken the farthest is gone, and those more than 45 m from a visitor on foot. After the last operation, so outside the simulation | estimate |
 | Waiting gangs stand along the column lines; they rest only while the simulation has them rest | estimate |
 
 **Drawn and simulated truck trips differ.** The simulation's trip distance is a frozen input
