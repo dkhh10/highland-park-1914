@@ -27,6 +27,7 @@ export interface Held {
 export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and behind the middle of the car. */ track: 0.7112, axle: 1.27 } as const;
 /** kg. 25 lb with tyre: the figure the work content of op 33 already uses (chassis.B.op33.work, "about 25 lb each"), itself an `estimate`. */
 export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
+const STEADY = (52 * Math.PI) / 180;
 /** A little below the middle, so that the weight lies in the hands and is not held by friction alone (12 degrees: lower, and he lies with his face on the tyre; men, tried on the body; estimate). */
 const LOW = (12 * Math.PI) / 180, gy = -WHEEL.r * Math.sin(LOW), gz = WHEEL.r * Math.cos(LOW);
 /** Fingers of the lifting hands point away from him and 40 degrees down, which keeps the wrists nearly straight. */
@@ -35,8 +36,8 @@ export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_s
   wheel_top: { p: [0, WHEEL.r, 0], out: [0, -1, 0], fingers: [-1, 0, 0], thick: WHEEL.tyre },
   wheel_left: { p: [0, gy, gz], out: [0, Math.sin(LOW), -Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
   wheel_right: { p: [0, gy, -gz], out: [0, Math.sin(LOW), Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
-  /** The left hand rests on the tyre while the right works on the nut (from the men's clip). */
-  wheel_steady: { p: [0, 0.3105, 0.221], out: [0, -0.815, -0.58], fingers: [-0.98, 0.13, -0.17], thick: WHEEL.tyre },
+  /** The left hand steadies the wheel on the hub while the right one is at the nut: on his left, 52 degrees up. */
+  wheel_steady: { p: [0, WHEEL.r * Math.sin(STEADY), WHEEL.r * Math.cos(STEADY)], out: [0, -Math.sin(STEADY), -Math.cos(STEADY)], fingers: [-0.98, 0.1, -0.2], thick: WHEEL.tyre },
 };
 
 export interface Step { phase: HandlingPhase; /** Seconds at the usual pace, and the shortest a man can do it in. */ s: number; min: number }
