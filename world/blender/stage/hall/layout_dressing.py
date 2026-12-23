@@ -141,13 +141,13 @@ def dress(S, A, year, D, KIT):
                 if year == "1913" and y < 130: u = w = 1.
                 elif year == "1913" and j == 0 and round((y - 163.3) / 20) % 3 == 0: u = w = 1.  # here a man at the rear axle or behind the car stands right at the column
                 elif year == "1913" and j == 1: w = 1.; u = 1. if .34 <= u < .44 else u
-                elif year == "1914" and j == 0 and abs(y - 203.3) < 1 and sd > 0: u = w = 1.  # the way of the men who carry to the head of line 3
-                if u < (.34 if q == 0 else .16): p = f"coat{int(h01(i, j, 13 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 14 + q) - .5) * .06 + sd * mid(p), yf, rz=90 * sd, s=min(1., .69 / FT / (size(p)[1] - KIT[p]["lods"][0]["lo"][1] / FT)))
-                elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .45, rz=8, seed=.5)
+                if u < (.34 if q == 0 else .16): p = "coat5" if j == 0 else f"coat{(0, 1, 4, 5)[int(h01(i, j, 13 + q) * 4) % 4]}"; S.put(p, x + (h01(i, j, 14 + q) - .5) * .06 + sd * mid(p), yf, rz=90 * sd)
+                elif u < .44 and q == 0: S.put("broom", x + .35, yf + sd * .18, rz=4, seed=.5)
                 elif u < .54: decal(f"note{(i + q) % 3}", x, y + sd * (half + .03), 1.55, .2, .27, "N" if sd > 0 else "S")
-                if w < (.62 if q == 0 else .34): p = f"foot{int(h01(i, j, 63 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 64 + q) - .5) * .1 + sd * mid(p), yf, rz=90 * sd)
-                elif w < .74: S.put("pail", x + .3, yf + sd * .4); S.put("pail", x - .25, yf + sd * .45)
-                elif w < .80: S.put("bucket", x - .1, yf + sd * .5)
+                busy = j == 0 and (year == "1913" or 190 < y < 560)  # men walk round these columns all day; test: clear.test.ts
+                if w < (.62 if q == 0 else .34) and not busy: p = f"foot{int(h01(i, j, 63 + q) * 6) % 6}"; S.put(p, x + (h01(i, j, 64 + q) - .5) * .1 + sd * mid(p), yf, rz=90 * sd)
+                elif w < (.74 if not busy else .42 if year == "1913" else 0): S.put("pail", x + .3, yf + sd * .24); S.put("pail", x - .25, yf + sd * .24)
+                elif .74 <= w < .80 and not busy: S.put("bucket", x - .1, yf + sd * .5)
             v = h01(i, j, 17)
             if v < .7: decal(f"chalk{int(v * 40) % 4}", x + .1, y - side * (half + .022), 1.42, .34, .21, "S" if side > 0 else "N")
             for f, sg in (("E", 1), ("W", -1)):
@@ -155,7 +155,8 @@ def dress(S, A, year, D, KIT):
             if i % 5 == 2 + j and not (year == "1913" and j == 0 and round((y - 163.3) / 20) % 3 == 0): S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
             if i % 4 == 1 and j == 1: S.put("switchboard", x - half, y, rz=180); decal("danger", x - half - .02, y, 2.14, .34, .22, "W")
     # window wall. The finished cars of 1913 are rolled along it with a hand's breadth to spare, so nothing stands on the floor there:
-    # what the men put down lies on the sills. In 1914 the boxes stand in the recess under them, behind the face of the piers' inner edge.
+    # what the men put down lies on the sills. In 1914 the men east of line 1 have
+    # no more room than a step to the wall; boxes stand in the recess under the sills only beyond the ends of that line.
     # Test: world/stage/hall/test/clear.test.ts drives both years through this layout.
     SILL = 818.36  # middle of the sill, 0.18 m deep between its nosing and the sash
     for i, y in enumerate(FY):
@@ -168,8 +169,8 @@ def dress(S, A, year, D, KIT):
         if h01(i, 5, 32) < .28: j = y + 4 + 9 * h01(i, 3, 3); S.put("jug", SILL, j, 3.0, s=.9)
         elif h01(i, 5, 33) < .2: j = y + 5 + 8 * h01(i, 3, 5); S.put("lantern", SILL, j, 3.0)
         for k in range(3) if y + 20 < 725 else ():
-            if h01(i, k, 71) >= .62 or (year == "1914" and 428 < y + 7.45 + k * 5.2 < 438): continue  # there the men of 1914 pass close to the wall
-            if year == "1914": S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 818.28, y + 7.45 + k * 5.2, rz=180)
+            if h01(i, k, 71) >= .62: continue
+            if year == "1914" and not 200 < y < 560: S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 818.28, y + 7.45 + k * 5.2, rz=180)
             else:
                 at = y + 4.2 + k * 5.4 + h01(i, k, 73)
                 if abs(at - j) > 1: S.put(("tin_box", "pail", "oil_can", "tin_box")[int(h01(i, k, 72) * 4) % 4], SILL, at, 3.0, rz=180 * (k % 2) + 8 * (h01(i, k, 74) - .5))
@@ -206,8 +207,7 @@ def dress(S, A, year, D, KIT):
                     k = h01(r, i, j, 84)
                     dx = 9 * (h01(r, i, j, 85) - .5)
                     dy = (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1)
-                    if k < .15 or .52 <= k: dx = (.4 + abs(dx) * .7) * (-1, 1)[r]; dy = 2 * h01(r, i, j, 86) - 1  # tins under the rear of the car: no wheel comes there
-                    if k < .6: S.put("tin_box" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else "tin_box", x0 + dx, y0 + dy, rz=360 * h01(r, i, j, 88), s=.8)
+                    if k < .6: S.put(f"litter{i % 6}" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else f"litter{j}", x0 + dx, y0 + dy, rz=360 * h01(r, i, j, 88), s=.8)
     for y in range(150, 720, 45):
         if free(y - 3, y + 3) and not (year == "1914" and 232 < y < 338): S.put("sawdust", 756.8 + 1.6 * h01(y, 6), y + 9 * h01(y, 5))
     for y in (300, 540) if year == "1914" else (168, 258, 380, 460, 640):
