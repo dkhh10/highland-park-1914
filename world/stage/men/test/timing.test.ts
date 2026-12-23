@@ -7,7 +7,7 @@ import { CREWED } from "../../crew";
 import { FETCH } from "../../fetch";
 import { AXLE_NUT } from "../../cars/steering";
 import { NUT, STEPS } from "../../handling";
-import { CLIPS } from "../clipdata";
+import { CLIPS, type ClipName } from "../clipdata";
 import { aside, BLOWS, BORNE, clipOf, FAST, FETCHED, FINGERS, GUIDES, keepStep, LOW_DOWN, MAX_RATE, numberOf, PASS, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");

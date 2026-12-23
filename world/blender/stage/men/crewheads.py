@@ -124,11 +124,12 @@ def head_parts(m):
     S = hair.STYLE[m]; sh = fringe(shell(m, f, rng), m, f, rng); add("shell", sh["V"], sh["F"], sh["uv"], "hair", uv2=sh["uv2"], N=sh["N"])
     for h in hair.strands_for(m, f) + (hair.cap_for(m, f) if HEADS[m]["hat"] == "cap" else felt(m, f) if HEADS[m]["hat"] == "felt" else []):
         q = h["name"]; k = 1; V, F, N, u = h["V"], h["F"], h.get("N"), h["uv"]; u2 = h.get("uv2")
-        if q == "hair" and S["cap"]: continue   # under a cap only the fringe shows, and that is in the shell; locks came through it as light flecks (seen in the hall at 2 m, proven with colours)
         if q in ("hair", "brow", "lash", "mous"):   # fewer, wider locks; across the lock the shader draws its hairs
             c = {"hair": 1, "brow": 2, "lash": 3, "mous": 1}[q]; wide = {"hair": 9., "brow": 2.4, "lash": 1.8, "mous": 4.5}[q]; s = {"hair": 4 if S["cap"] else 5, "brow": 4, "lash": 4, "mous": 5}[q]; P = V.reshape(-1, s, 2, 3)[::c]; md = P.mean(2, keepdims=True); P = md + (P - md) * wide; un = u.reshape(-1, s, 2, 2)[::c]; Nn = N.reshape(-1, s, 2, 3)[::c]; r = len(P); V, N, u = P.reshape(-1, 3), Nn.reshape(-1, 3), un.reshape(-1, 2); i = (np.arange(r)[:, None] * 2 * s + np.arange(s - 1)[None] * 2).ravel(); F = np.concatenate([np.stack([i, i + 1, i + 2], 1), np.stack([i + 1, i + 3, i + 2], 1)]); u2 = np.stack([np.full(len(V), -1.), np.tile([0., 1.], len(V) // 2)], 1); root = np.repeat(P[:, 0].mean(1), 2 * s, 0)
             mv = None if q == "hair" else near_moves(root, hx, sF, B[:, :n])
             if q == "lash": mv = np.repeat(near_moves(P[:, 0].mean(1), hx, sF, B[:, :n]), 2 * s, 1)
+            if q == "hair" and S["cap"]:   # under a cap only the locks that show, none through its cloth
+                H_ = hair.head_frame(f); ok = (V[:, 1] < hair.cap_line(H_, S, V) - .002).reshape(-1, 2 * s).all(1); V, N, u, u2 = (x.reshape(r, 2 * s, -1)[ok].reshape(int(ok.sum()) * 2 * s, -1) for x in (V, N, u, u2)); h1 = len(F) // 2; r = int(ok.sum()); F = np.concatenate([F[:r * (s - 1)], F[h1:h1 + r * (s - 1)]])
             if q == "hair":   # a bare head without locks looks like a tight cap: they stay, but lie in the light as the mass beneath them does, not each in its own; that is what made the flecks
                 bv = BVH(f["X"][:14062], f["skinF"]); _, tk, w_, _ = bv.closest(V); sm = np.einsum("nk,nkj->nj", w_, vnormals(f["X"][:14062], f["skinF"])[f["skinF"][tk]]); N = sm + .15 * N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); N /= np.linalg.norm(N, axis=1, keepdims=True); u = np.stack([u[:, 0], .22 + .25 * u[:, 1]], 1)
         else: mv = None

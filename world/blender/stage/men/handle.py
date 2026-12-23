@@ -83,8 +83,8 @@ HARD = ("head", "neck", "neck2", "pelvis", "spine1", "spine2", "spine3", "spine4
 LEGS_ = ("thigh.L", "thigh.R")   # looked after by the solver too (a man at the wheel had his thigh 5 to 6 cm in the tyre), but the build does not stop for them
 def inside(B, R, r, part, own=None):
     """How deep (m) head, neck and trunk are in the part, frame by frame; below 0 they are clear of it (the trunk may be SOFT deeper). part(t, X) -> distance of the points X from its surface."""
-    if getattr(B, "hard", None) is None: B.hard = np.where(np.isin(np.asarray(B.W).argmax(1), [BI[b] for b in HARD + LEGS_]))[0][::3]; B.give = np.where(np.isin(np.asarray(B.W).argmax(1)[B.hard], [BI[b] for b in ("head", "neck", "neck2")]), 0., SOFT)
-    V, W = B.V[B.hard], np.asarray(B.W)[B.hard]; return np.array([-(part(t, skin(V, W, B.J, R[t], fk(B.J, R[t], r[t]))) + B.give).min() for t in range(len(R))])
+    if getattr(B, "hard", None) is None: B.hard = np.where(np.isin(np.asarray(B.W).argmax(1), [BI[b] for b in HARD + LEGS_]))[0][::3]; B.give = np.where(np.isin(np.asarray(B.W).argmax(1)[B.hard], [BI[b] for b in ("head", "neck", "neck2")]), 0., SOFT); B.thigh = np.isin(np.asarray(B.W).argmax(1)[B.hard], [BI[b] for b in LEGS_]); B.give[B.thigh] = .03   # as much as the clash list allows
+    V, W = B.V[B.hard], np.asarray(B.W)[B.hard]; d = [part(t, skin(V, W, B.J, R[t], fk(B.J, R[t], r[t]))) + B.give for t in range(len(R))]; B.above = np.array([-q[~B.thigh].min() for q in d]); return np.array([-q.min() for q in d])   # `above`: without the thighs
 def worst(B, R, r, hands, n=4):
     J = B.J; e = []
     for t in range(len(R)):
@@ -92,7 +92,7 @@ def worst(B, R, r, hands, n=4):
         for h in hands(t): i = BI["hand." + h[0]]; e.append((round(float(np.linalg.norm(P[i] + R[t][i] @ (hand_frame(J, h[0])[1] - J[i]) - h[1])), 3), t - PAD, h[0]))
     return sorted(e, reverse=True)[::3][:n]
 def solid_of(B, name, F, ix=None): return Solid(name=name, cache=CACHE, M=np.array([F[i]["m"] for i in (range(len(F)) if ix is None else ix)]).reshape(-1, 3, 4))
-def keep_out(B, R, r, solve, solid, gap=.015, most=6, loop=False):
+def keep_out(B, R, r, solve, solid, gap=.015, most=9, loop=False):
     """A man does not put his face through what he lifts. solve(R, r) brings the palms to the grips; where head, neck or chest then come nearer to the part than
     `gap` (cloth and air) his hips go back from it, the feet stay (up to 15 cm), and if that is not enough he straightens his back; the hands are solved anew each time. The best try counts."""
     T = len(R); R0, r0 = R, r; J = B.J; P0 = fk_all(J, R, r); an = {k: P0[:, BI["foot." + k]].copy() for k in "LR"}; fr = {k: R[:, BI["foot." + k]].copy() for k in "LR"}; back = np.zeros(T); off = np.zeros(T); best = None; had = len(B.misses)
@@ -100,11 +100,11 @@ def keep_out(B, R, r, solve, solid, gap=.015, most=6, loop=False):
     for i in range(most):
         Q, q = (spine_pitch_t(R0, -back) if back.any() else R0.copy()), r0 + d * off[:, None]
         if off.any(): Q, q = legs_t(B, Q, q, an, fr)
-        R, r = solve(Q, q); e = inside(B, R, r, solid) + gap; m = max(B.misses[had:] or [0]); del B.misses[had:]; c = max(e.max(), 0) + 5 * max(0, m - .004)
+        R, r = solve(Q, q); e = inside(B, R, r, solid) + gap; u_ = B.above + gap; m = max(B.misses[had:] or [0]); del B.misses[had:]; c = max(u_.max(), 0) + .5 * max(e.max(), 0) + 5 * max(0, m - .004) + .0002 * back.max()
         if best is None or c < best[0]: best = (c, R, r, m, e.max() - gap, back.max(), off.max())
         print("    try %d: nearest %.3f at %d, miss %.3f, hips back %.3f, trunk up %.0f" % (i, gap - e.max(), e.argmax(), m, off.max(), back.max()), flush=True)
         if e.max() < .003 and m < .01: break
-        w = soft(np.maximum(e, 0)); full = np.clip((off - .11) / .04, 0, 1); off = np.minimum(.15, off + 1.2 * w); back = np.minimum(55, back + w * 260 * full)
+        w = soft(np.maximum(e, 0)); full = np.clip((off - .11) / .04, 0, 1); off = np.minimum(.15, off + (1.2 if i < 2 else 2.4) * w); back = np.minimum(55, back + soft(np.maximum(u_, 0)) * 260 * full)   # a thigh in the part is no reason to straighten the back
         if loop: off[:] = off.max(); back[:] = back.max()
     B.once = False; print("  kept out: nearest %.3f m, hips back %.3f, trunk up %.0f deg, miss %.3f" % (-best[4], best[6], best[5], best[3])); B.miss = best[3]; B.misses.append(best[3]); return best[1], best[2]
 def head_back(B, R, r, solid, loop=False, gap=.006, most=26., again=True):

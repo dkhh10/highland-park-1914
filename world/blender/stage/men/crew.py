@@ -339,6 +339,16 @@ def under(name):
     from scipy.spatial import cKDTree
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]
     g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); idx, part = g("idx").reshape(-1, 3), g("part"); pos, nrm, wi, ww, bp_, bn_ = g("pos0").copy(), g("nrm"), g("wi").copy(), g("ww").copy(), g("bp").copy(), g("bn").copy(); nd = man["nd"]; add = np.zeros_like(pos); hang = hanging(man, g("w0")); add[:nd] = np.tensordot(hang, bp_, 1); base_ = pos + add; P_ = lambda q: [i for i, n in enumerate(man["parts"]) if n in q]
+    # braces had folds of their own beside those of the shirt: at the shoulder up to a third of them lay under it, up to 4 cm deep (dark ragged seam). They lie on the shirt: its bones, its movement, at least 5 mm above it
+    b = np.where(np.isin(part, P_(("braces", "tab", "buckle"))))[0]; S_ = idx[part[idx[:, 0]] == man["parts"].index("shirt")]
+    if len(b):
+        q, tk, w_, _d = BVH(base_.astype(float), S_).closest(base_[b].astype(float)); f_ = S_[tk]; n_ = np.cross(base_[f_[:, 1]] - base_[f_[:, 0]], base_[f_[:, 2]] - base_[f_[:, 0]]); n_ /= np.maximum(np.linalg.norm(n_, axis=1, keepdims=True), 1e-12); o_ = ((base_[b] - q) * n_).sum(1); near = _d < .03
+        web = np.isin(part[b], P_(("braces",))); base_[b] += n_ * ((np.where(web, np.clip(o_, .005, .008), np.maximum(o_, .010)) - o_) * near)[:, None]   # leather and buckles over the web; b, f_, w_ = b[near], f_[near], w_[near]
+        full = np.zeros((len(b), len(BONES))); rows = np.arange(len(b))[:, None]
+        for e in range(3): np.add.at(full, (np.repeat(rows, wi.shape[1], 1), wi[f_[:, e]]), ww[f_[:, e]] * w_[:, e:e + 1])
+        top = np.argsort(-full, 1)[:, :wi.shape[1]]; t_ = np.take_along_axis(full, top, 1); wi[b] = top; ww[b] = t_ / t_.sum(1, keepdims=True); k = (b < nd) & (f_ < nd).all(1); b, f_, w_ = b[k], f_[k], w_[k]
+        for b_ in (bp_, bn_): b_[:, b] = (b_[:, f_] * w_[None, :, :, None]).sum(2)
+        pos[b] = base_[b] - np.tensordot(hang, bp_[:, b], 1)
     # the shoulder of a shirt under a waistcoat belongs to the upper arm and lies under cloth all the same; at apron and bib an upper arm only hangs beside them
     cov = P_(COVERS); cloth = np.where(np.isin(part, P_(("trousers", "shirt", "button", "braces", "tab", "buckle"))))[0] if cov else np.zeros(0, int); sleeve = (ww * np.isin(wi, [i for i, b in enumerate(BONES) if b.split(".")[0] in (("forea", "foreb", "hand") if P_(("waistcoat",)) else ("uparm", "forea", "foreb", "hand")) or b[0] == "f" and b[1].isdigit()])).sum(1) > .3; cloth = cloth[~sleeve[cloth]] if not P_(("coat",)) else cloth; skin_ = np.where((part == man["parts"].index("arm")) & ~hands_of(wi, ww))[0]
     CF = idx[np.isin(part[idx[:, 0]], cov)]; SF = idx[np.isin(part[idx[:, 0]], P_(("coat", "shirt")))]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((-15, 5, 28, 58)) for a in np.arange(16) * np.pi / 8]); seen = np.zeros(len(pos), int); shut = np.zeros(len(pos)); used = np.zeros(len(pos), bool); used[idx.ravel()] = True
