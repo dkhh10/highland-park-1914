@@ -11,6 +11,7 @@ import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, 
 import { B, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { Track } from "./track";
+import { WheelCrew, type WheelMan } from "./wheels";
 
 interface Car {
   id: number; x: number; y: number; z: number; heading: number; stage: string | null; rolled: number;
@@ -60,12 +61,14 @@ export class ChoreoB {
   /** Table and part -> the man who takes one down there. */
   private atTable = new Map<string, string>();
   private readonly given = new Map<number, Set<string>>();
+  /** Operation 33: the wheels, each in a man's hands from its row to its hub. */
+  readonly wheels = new WheelCrew();
 
   constructor(private readonly layout: Layout) {}
 
   reset(): void {
     this.jump = true;
-    this.out = []; this.body.clear(); this.seen.clear(); this.drive.clear(); this.wantDriver = []; this.shown.clear(); this.hands.clear(); this.atTable.clear(); this.given.clear();
+    this.out = []; this.body.clear(); this.seen.clear(); this.drive.clear(); this.wantDriver = []; this.shown.clear(); this.hands.clear(); this.atTable.clear(); this.given.clear(); this.wheels.reset();
     for (const a of this.men) a.placed = false;
   }
 
@@ -318,27 +321,39 @@ export class ChoreoB {
     return { s: Math.max(lo + 0.2, Math.min(hi - 0.2, meet)), on: null, next: bd, car: best };
   }
 
+  private wheelGoal(s: Seat, w: WorkerView | undefined, q: { on: Car | null; next: number; car: Car | null }, t: number) {
+    const man: WheelMan = { m: s.m, line: s.line as 1 | 2 | 3, side: s.side, zone: s.zone[0] }, op = w?.state === "working" && w.op && q.on ? { startT: w.op.startT, endT: w.op.endT, car: q.on } : null;
+    return this.wheels.goal(man, t, this.lineAt(`chassis.B.line${s.line}`, t).v, op, !op && !q.on && q.car && w?.state !== "resting" ? { car: q.car, way: q.next } : null);
+  }
   private goals(t: number): Map<string, Goal> {
     const out = new Map<string, Goal>();
     const v = this.view!, W = new Map(v.workers.map((w) => [w.id, w]));
     for (const l of this.onLine) l.length = 0;
     for (const q of this.body.values()) if (q.mode === "line") this.onLine[q.line].push(q);
+    // who has a wheel in his hands stands where the wheel wants him; everybody else makes room for him, the men of the next line too
+    const H = new Map([...this.seats.values()].filter((s) => s.line && opNumber(s.st) === 33).map((s) => { const w = W.get(s.m); return [s.m, this.wheelGoal(s, w, this.seatS(s, t, w), t)] as const; }));
     // main lines: places along each side in station order, no two men closer than their shoulders
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
-      const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); return { s, w: W.get(s.m), at: q.s, on: q.on, next: q.next, car: q.car }; });
+      const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); const w = W.get(s.m);
+        const h = H.get(s.m) ?? null;
+        return { s, w, at: h ? B.southZ - h.z : q.s, on: q.on, next: q.next, car: q.car, h };
+      });
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
       const blocked = COLUMN_X.some((c) => Math.abs(c - x) < COLUMN_HALF + 0.26) ? COLUMN_S : [], pitch = COLUMN_S[1] - COLUMN_S[0];
-      const G = 0.62;
+      const G = 0.62, beside = [...H].filter(([m, h]) => !row.some((r) => r.s.m === m) && Math.abs(h.x - x) < 0.5).map(([, h]) => B.southZ - h.z);
       for (let it = 0; it < 6; it++) {
         for (let i = 1; i < pos.length; i++) {
           const gap = pos[i] - pos[i - 1];
           if (gap < G) {
             const d = (G - gap) / 2 + 1e-4;
-            pos[i - 1] -= d; pos[i] += d;
+            const a = row[i - 1].h, b = row[i].h; if (a && b) continue; // who handles a wheel stays, his neighbour makes room
+            pos[i - 1] -= a ? 0 : b ? 2 * d : d; pos[i] += b ? 0 : a ? 2 * d : d;
           }
         }
+        for (const q of beside) for (let i = 0; i < pos.length; i++) { const d = pos[i] - q; if (!row[i].h && Math.abs(d) < G) pos[i] = q + (d < 0 ? -G : G); }
         if (blocked.length) for (let i = 0; i < pos.length; i++) {
+          if (row[i].h) continue;
           const c = blocked[Math.max(0, Math.min(blocked.length - 1, Math.round((pos[i] - blocked[0]) / pitch)))], d = pos[i] - c, need = COLUMN_HALF + 0.27;
           if (Math.abs(d) < need) pos[i] = c + (d < 0 ? -need : need);
         }
@@ -348,6 +363,11 @@ export class ChoreoB {
         const op = w?.op ?? null, prog = op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1;
         let target: Goal["target"] = null, heading = side === 1 ? Math.PI / 2 : -Math.PI / 2;
         const work = st === "working" && r.on;
+        if (r.h) {
+          const { fixed, handling, ...spot } = r.h, ph = handling?.phase, inHand = ph === "grip" || ph === "roll" || ph === "regrip" || ph === "lift" || ph === "seat";
+          out.set(r.s.m, { key: `wheel:${r.s.m}`, ...spot, action: handling && !(ph === "roll" && handling.u >= 1) ? "work" : st === "resting" && !handling ? "rest" : "wait", going: "walk", reach: "low", op: op?.id ?? null, progress: prog, carrying: inHand ? "wheel" : null, max: 1.8, fixed, handling });
+          return;
+        }
         if (r.on) {
           const a = Math.max(-1.45, Math.min(1.6, r.s.anchor.a)), reach = Math.max(-0.58, Math.min(0.58, r.on.z - a - z));
           // where a neighbour or a column keeps him from standing at his part, he works at the near end of it: an arm is no longer than that
@@ -461,6 +481,7 @@ export class ChoreoB {
       if (!g) continue;
       const x0 = a.x, z0 = a.z;
       if (this.jump) a.place(g);
+      else if (g.fixed) { const d = Math.hypot(g.x - a.x, g.z - a.z); a.place(g); a.moving = dt > 0 && d / dt > 0.22; }
       else if (g.key.startsWith("sit:")) { // up over the frame in about a second, then he goes with the car, however far it rolls in one frame
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
@@ -507,7 +528,7 @@ export class ChoreoB {
   private build(t: number): void {
     const cars: CarPose[] = [], boxes: Box[] = [], works = this.works(t);
     for (const c of this.body.values()) {
-      cars.push({ id: c.id, x: c.x, y: c.y, z: c.z, heading: c.heading, stage: c.stage, rolled: c.mode === "line" ? c.rolled : 0, work: works.get(c.id) ?? null, fitted: [...(this.given.get(c.id) ?? [])] });
+      cars.push({ id: c.id, x: c.x, y: c.y, z: c.z, heading: c.heading, stage: c.stage, rolled: c.mode === "line" ? c.rolled : 0, work: works.get(c.id) ?? null, fitted: [...(this.given.get(c.id) ?? []), ...this.wheels.fitted(c.id, t)] });
       if (c.mode === "line") boxes.push({ x0: c.x - CAR.hub, x1: c.x + CAR.hub, z0: c.z - CAR.front, z1: c.z + CAR.rear });
     }
     for (const o of this.out) {
@@ -528,6 +549,10 @@ export class ChoreoB {
       const st = this.layout.stations.find((s) => s.id === def.stations[0]);
       if (!st?.zone) continue;
       const line = lineOf(st.transport)!, one = def.stations.length === 1;
+      if (/stock\.wheels$/.test(b.id)) { // one stock in the simulation, a row beside every line
+        this.wheels.stock(b.level, [...this.seats.values()].filter((s) => opNumber(s.st) === 33).map((s) => ({ m: s.m, working: this.view!.workers.find((w) => w.id === s.m)?.state === "working" })));
+        this.piles.push(...this.wheels.piles(b.id, b.part, b.capacity)); continue;
+      }
       // beside the zone where it is used, in the aisle west of the line; a stock for all three lines stands between lines 1 and 2
       const s = (st.zone.startM + st.zone.endM) / 2 + (/front/.test(b.id) ? 1.3 : /rear/.test(b.id) ? -0.9 : 0);
       const x = one ? B.lineX[line - 1] - (line === 3 ? 1.95 : line === 2 ? 1.7 : 1.93) : (B.lineX[0] + B.lineX[1]) / 2;
