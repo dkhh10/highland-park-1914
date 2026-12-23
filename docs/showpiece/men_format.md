@@ -126,8 +126,9 @@ headwear) and at times a tool. `assets/stage/men/crowd.bin` holds all of them; `
 - Two render objects: the men, and their shadows on `SHADOW_LAYER`. Each issues one indirect draw per part and LOD
   that is in use.
 - Everything a man needs in a frame is one block of 181 rows (vec4) in one palette buffer: 54 bones and one tool x 3, 32 cloth
-  weights, 8 face weights, place, head offset, 4 colour factors. Two halves are written in turn, so the last frame's
-  block is still there for motion vectors, and each frame uploads one range of it.
+  weights, 8 face weights, place, head offset, 4 colour factors. The buffer is a ring of five full frames, so a
+  block stays readable for three frames: the last one serves motion vectors, and a man who stands 18 m or more away is
+  worked out only every second or third frame and drawn from his last block in between. Who walks moves in every frame.
 - The instance attribute is four numbers: block now, block of the last frame, part, number of movements to read.
 - The table holds per part: scales, map layers, offsets and the look of each of the 18 materials.
 
@@ -149,6 +150,16 @@ headwear) and at times a tool. `assets/stage/men/crowd.bin` holds all of them; `
 Clips of a body are stored as a quaternion and a shift per bone, 30 frames a second for gaits, 15 for the rest. Cloth
 movements smaller than 0.15 mm are rounded away. Clips without a simulation (`carry`, `sit`, `line_hammer`, `line_tap`, `line_brace`, `line_fit`'s sisters) take their
 cloth weights from the simulated poses most like theirs.
+
+**Hands.** `Body.reach` in `crowdclips.py` tries which way round a fist sits on its bar, how far it turns about it, where
+the elbow points and, for a flat hand, where the fingers point, and takes the way that spares the wrist. An elbow that
+would turn the shoulder by more than 95 degrees is thrown out. A turn of a bone by about 180 degrees between two frames, or against the
+bone beside it, makes the blend of the two matrices collapse: the cloth offsets there grow to metres and one frame fills
+the screen with black. `test/packed.test.ts` reads `crowd.bin` and fails on such a jump.
+
+**Where he stands.** `stance.ts` puts a man within 0.26 m of the choreography's place, by number, with his own facing. His feet
+stay planted; he leans after the moving car with his hands on the work and then makes a step. Who carries, pushes or
+drives is drawn exactly at the choreography's place, because the cars module draws the part there.
 
 **Who a man is.** `cast.ts` deals outfit and head by worker number, the same in both years and for the whole run: men
 whose numbers differ by up to 3 share neither, and heads made for the stout body stay on it. `face.ts` gives eight
@@ -175,7 +186,7 @@ weights as a pure function of number, time and clip.
 | `bend_low`, `kneel` | low and floor work below 0.58 m | wrench |
 | `line_wrench` | over the frame, upright (0.86 m and more) | wrench |
 | `line_low` | 1914 low work (0.60 to 0.86 m), stooped | wrench |
-| `line_fit`, `frame_fit`, `low_fit` | bare fingers between two bouts: start a nut, feel it; fitting a part | set |
+| `line_fit`, `rail_fit`, `frame_fit`, `low_fit` | bare fingers between two bouts: start a nut, feel it; fitting a part | set |
 | `line_tap`, `frame_tap` | split pins, in operations whose movements have `cotter` or `nail` | tap |
 | `line_hammer` | blows, in operations whose movements have `align` | hammer |
 | `line_brace` | four men in ten run nuts down with a crank brace, upright work only | brace |
@@ -183,7 +194,8 @@ weights as a pure function of number, time and clip.
 
 **Waiting neighbours.** Men who stand together carry following worker numbers. Three pairs of waiting clips are dealt
 out by number, so men whose numbers differ by 1 or 2 never share a clip, and phases are spread by the golden ratio, so
-they are never in step. A man changes between his two clips every 22 to 48 s.
+they are never in step. A man changes between his two clips every 22 to 48 s. Inside a clip he stands nearly
+still for 3 to 9 s, then shifts his weight in 2 to 6 s, each man with his own lengths (estimate).
 
 **Hit marks, for the sound.** `assets/stage/men/hits.json`:
 
@@ -194,7 +206,7 @@ they are never in step. A man changes between his two clips every 22 to 48 s.
 - `phase` 0 to 1 is the moment of contact inside the loop; `gain` in dB relative to the kind. Kinds: `wrench` (jaw takes
   hold, start of a pull), `tighten` (end of the hard pull), `hammer`, `tap`, `set` (a small part put down or home),
   `brace` (one mark a turn), `heel` (`hand` is then the foot).
-- `clipOf(pose, year, t, speed)` and `phaseOf(pose, year, t, speed)` are pure: no three.js, no state, t = `StageFrame.t`
+- `playOf(pose, year, t, speed)` gives clip and phase in one go. `clipOf(pose, year, t, speed)` and `phaseOf(pose, year, t, speed)` are pure: no three.js, no state, t = `StageFrame.t`
   in ms. Picture and sound call the same functions with the same speed. Above 2.5x everything runs at a whole fraction
   of the clock, so hands never go faster than 2.5x.
 - **Rounds of work.** A man's hands follow a round of 30 to 90 s made from his number and his operation: fingers start a

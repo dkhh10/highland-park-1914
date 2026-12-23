@@ -48,6 +48,8 @@ What was built from it, and what is estimate on top:
 | Open-end wrench 0.30 m, ball hammer 0.33 m, crank brace 0.35 m high with 95 mm throw, cotton rag | common shapes | estimate |
 | Spectacles on one head of twelve, small ovals in a thin rim; the glass is not drawn | D252 | shape estimate |
 | Rounds of work: bouts of pulls, regrip, look, fingers; which operations tap, hammer or use fingers only | list of movements per operation in `sim/params/chassis_estimates.json` (S001 pp.142-150) | which clip shows it and every length: estimate |
+| Place within 0.26 m of the choreography's, facing up to 14 degrees (work) or 24 degrees (wait) off, lean up to 0.17 m, turn at most 5.5 rad/s, sizes 0.95 to 1.04 of the figure | | estimate |
+| Waiting: still for 3 to 9 s, then a shift of weight in 2 to 6 s | | estimate |
 | Blink every 2.2 to 6 s, gaze held 0.6 to 2 s | | estimate |
 | Grease on thighs, cuffs and apron, sweat at armpit and back, shine at the knee | where the work puts it | estimate |
 
