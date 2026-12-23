@@ -40,11 +40,11 @@ export function boarding(at: "l" | "r", phase: HandlingPhase, u: number): { p: V
 export function boardSpot(at: "l" | "r", car: Car, phase: HandlingPhase, u: number): Spot & { y: number } {
   const b = boarding(at, phase, u), s = Math.sin(car.heading), c = Math.cos(car.heading); return { x: car.x + b.p[2] * s + b.p[0] * c, y: car.y + b.p[1], z: car.z + b.p[2] * c - b.p[0] * s, heading: car.heading + b.turn };
 }
-/** His hands: both hold from grip on; the hand at the tail lets go when he has turned, the one at the front when he sits. */
+/** His hands: both hold from grip on; the hand at the tail pushes off and lets go while he straightens up on the iron (the tank is then an arm and a half below his shoulder), the one at the front when he sits. */
 export function onBoard(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car: Car | null): Held {
   const h: Held = { x: man.x, y: 0, z: man.z, yaw: man.heading, on: "car", left: null, right: null }; if (!car) return h;
   const W = WAYS[q.at === "r" ? "r" : "l"], s = Math.sin(car.heading), c = Math.cos(car.heading), u = Math.min(1, Math.max(0, q.u)), on = q.phase === "reach" ? ease(u) : 1;
   const dir = (v: V3): V3 => [v[2] * s + v[0] * c, v[1], v[2] * c - v[0] * s], palm = (g: Grip, w: number): Palm => { const p = dir(g.p); return { p: [car.x + p[0], car.y + p[1], car.z + p[2]], out: dir(g.out), fingers: dir(g.fingers), thick: g.thick, w }; };
-  const fore = palm(W.fore, q.phase === "release" ? 1 - ease(u) : on), aft = palm(W.aft, q.phase === "move" ? 1 - ease((u - 0.35) / 0.35) : q.phase === "seat" || q.phase === "release" ? 0 : on);
+  const fore = palm(W.fore, q.phase === "release" ? 1 - ease(u) : on), aft = palm(W.aft, q.phase === "lift" ? 1 - ease((u - 0.4) / 0.35) : q.phase === "move" || q.phase === "seat" || q.phase === "release" ? 0 : on);
   h.x = car.x; h.y = car.y; h.z = car.z; h.yaw = car.heading; if (W.side > 0) { h.left = fore; h.right = aft; } else { h.right = fore; h.left = aft; } return h;
 }

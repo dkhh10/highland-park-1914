@@ -17,9 +17,10 @@ def hands_of(B, F, ix, t, free, back):
         sg = 1 if k == "L" else -1; H[k] = []; have = [F[i][name] for i in ix]; w = np.array([h["w"] if h else 0. for h in have]); W_[k] = w; mid = np.argmax(w)
         for i in range(len(ix)):
             h, u = have[i], w[i]; fp, fo, ff = (free if i < mid else back)[k]; bow = np.sin(np.pi * u) * np.array([sg * .05, .05 if k == "L" else -.02, -.03]) if 0 < u < 1 else 0
-            if u == 0: p, o, f = np.array(fp, float), unit3(fo), unit3(ff)
-            else: p, o, f = np.array(fp) * (1 - u) + np.array(h["p"]) * u + bow, unit3(unit3(fo) * (1 - u) + np.array(h["out"]) * u), unit3(ff) * (1 - u) + np.array(h["fingers"]) * u
-            H[k].append((p + o * .0135, across(B.J, k, f, o), o))
+            frame = lambda f, o: (lambda x, y: np.stack([x, y, np.cross(x, y)], 1))(across(B.J, k, f, o), unit3(o)); A = frame(unit3(ff), unit3(fo))
+            if u == 0: p = np.array(fp, float)
+            else: C = frame(np.array(h["fingers"]), np.array(h["out"])); A = A @ rexp(rlog((A.T @ C)[None])[0] * u); p = np.array(fp) * (1 - u) + np.array(h["p"]) * u + bow   # the hand turns the short way, it never flips over
+            H[k].append((p + A[:, 1] * .0135, A[:, 0], A[:, 1]))
     return H, W_
 ABOUT = {"L": ((.27, 1.02, .24), (-.8, -.4, .1), (.05, .3, .95)), "R": ((-.26, .90, .20), (.9, .1, .1), (.05, -.3, .95))}   # on their way up already
 IDLE_ = {"L": ((.27, .80, .10), (-.9, -.1, -.3), (-.05, -.95, .3)), "R": ((-.27, .80, .10), (.9, -.1, -.3), (.05, -.95, .3))}
