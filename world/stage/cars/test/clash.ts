@@ -19,6 +19,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as THREE from "three/webgpu";
 import type { Year } from "../../contract";
+import { CAR } from "../../core/plan";
+import { CIRCLE } from "../../core/way";
 import { CLIPS } from "../../men/clipdata";
 import { TOOLS } from "../../men/index";
 import { ARMS, ARM_BONES, LEGS, LEG_BONES } from "../../men/palm";
@@ -38,7 +40,8 @@ export const POSE = 1, STRIDE = 0.35, LIFTED = 0.08;
 /** Palms farther than this (m) from every part, thing of the hall and tool are empty; so long (s) (estimate: a man may reach over between two grips). A tool may be so far (m) from what it works on, measured from the palm. */
 export const REACH = 0.05, IDLE = 0.8, TOOL = 0.1;
 /** Sideways speed (m/s) of a rear axle that is still none; most a front wheel can be steered (rad): the Model T turns in a circle of 28 ft (estimate until the historian has the source); share by which a tyre's turning may miss its way. */
-export const SKID = 0.03, STEER = 0.66, ROLL = 0.08;
+/** Front wheels: no farther round than the circle of D260 asks for (CIRCLE in core/way.ts, an estimate; no second one here), and half a degree for the steps the way is made of. */
+export const SKID = 0.03, STEER = Math.atan((2 * CAR.axle) / CIRCLE) + 0.01, ROLL = 0.08;
 export interface Clash { kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
 
 /** Solid things of the hall on a grid of 3 cm: from where to where each cell is filled. Open crates and tubs count as full. */

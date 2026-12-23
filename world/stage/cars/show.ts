@@ -18,6 +18,8 @@ const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(),
 const B2 = new THREE.Matrix4(), W4 = new THREE.Matrix4(), NUT = new THREE.Matrix4().makeTranslation(AXLE_NUT.x, 0, 0), SPOKE = Math.PI / 6; // twelve spokes
 const AT = ["fl", "fr", "rl", "rr"], IN_HAND: ReadonlySet<string> = new Set(["roll", "move", "regrip", "lift", "seat"]);
 
+/** More factory time than this between two pictures, beyond what the clock explains, is a jump (ms). */
+const SKIP = 10_000;
 export class Show {
   readonly plant: Plant; readonly carry: Carry;
   blockers: WalkBlocker[] = [];
@@ -35,9 +37,12 @@ export class Show {
     };
     this.put = put; this.plant = new Plant(new Loads(parts), put); this.carry = new Carry(parts, this.plant, put);
   }
+  private last = 0;
   forget(): void { this.turn.clear(); this.steer.clear(); this.swing.clear(); this.row = []; this.roll.clear(); this.spin.clear(); this.carry.forget(); this.plant.forget(); this.shares.forget(); }
   /** `eyeZ`: only what is far along the line from here is left out. `sees`: is this place in the visitor's view now? `eye`: where he looks from. */
   frame(frame: StageFrame, eyeZ: number, sees?: Sees, eye?: { x: number; y: number; z: number }): void {
+    // the film lets the plant run on for minutes behind a dark picture (skipTo in core/tour.ts): what was done meanwhile is done, nothing of it is still to be shown
+    const on = frame.t - this.last; if (this.last && (on < 0 || on > frame.dt * frame.speed * 1000 + SKIP)) this.forget(); this.last = frame.t;
     const f: StageFrame = { ...frame, cars: this.shares.apply(frame) };
     this.blockers = []; this.eyeZ = eyeZ; this.plant.sees = sees; this.plant.eye = eye; this.plant.men = f.men;
     this.carry.hands(f);

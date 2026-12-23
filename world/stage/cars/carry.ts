@@ -57,6 +57,8 @@ export class Carry {
   private readonly mine = new Set<string>();
   /** Heavy parts of 1913 that men lead by the table of grips, and in which frame last. */
   private readonly led = new Map<string, number>();
+  /** 1913: components that came on a car without hands (F47), for the count in test/contact.ts. */
+  readonly missed: { car: number; comp: string; x: number; z: number }[] = [];
   private n = 0;
   /** First frame after a jump: who holds something has held it for a while. */
   private fresh = true;
@@ -164,7 +166,7 @@ export class Carry {
       const src = this.lastHeld(f, comp, c, home);
       if (src) this.going.set(key, { from: src, t0: f.t, arc: 0, ms: FITS[comp] ?? FIT });
       // the operation was too short for his hands (D108: its time stays): nothing flies. It lies at the car until nobody sees the two places or men stand before them (D259)
-      else if (f.year === "1913" && !EXTRA.has(g)) { const k = this.kit(comp, c, g); if (k) this.lies.set(key, { at: k, t0: f.t }); }
+      else if (f.year === "1913" && !EXTRA.has(g)) { if (g === FITTED[comp][0]) this.missed.push({ car: c.id, comp, x: c.x, z: c.z }); const k = this.kit(comp, c, g); if (k) this.lies.set(key, { at: k, t0: f.t }); }
     }
     // the first piece of a component decides for the others (the frame for its brackets and springs): GROUPS has it first
     const lead = comp ? `${c.id}/${FITTED[comp][0]}` : key, l = this.lies.get(lead);
