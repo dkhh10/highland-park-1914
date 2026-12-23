@@ -53,8 +53,13 @@ def heap(m, x0, x1, y0, y1, z, h, kind, seed, n=46, style=None, floor=True):
     m.patch(lambda u, v: np.c_[x0 + u * d, y0 + v * w, H(u, v)], 4, 4, d, w, lm=False, cav=.55)
     m.style(**st)
     for _ in range(n):
-        u, v = rng.random(2) * .92 + .04
+        u, v = rng.random(2) * .92 + .04; k0 = len(m.P)
         bit(m, kind, (x0 + u * d, y0 + v * w, float(H(np.array([u]), np.array([v]))[0]) + .003), R(("x", rng.uniform(55, 125)), ("y", rng.uniform(-25, 25)), ("z", rng.uniform(0, 360))), rng.uniform(.85, 1.15))
+        q = np.vstack(m.P[k0:]); lo, hi = q.min(0), q.max(0)  # a long piece that would stick out through the side is pushed back in
+        for ax, a, b in ((0, x0, x1), (1, y0, y1)):
+            s = max(a - lo[ax], 0) + min(b - hi[ax], 0) if hi[ax] - lo[ax] < b - a else (a + b - lo[ax] - hi[ax]) / 2
+            if s:
+                for p in m.P[k0:]: p[:, ax] += s
     return m
 
 

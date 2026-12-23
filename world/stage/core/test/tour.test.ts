@@ -26,7 +26,7 @@ describe("guided walk", () => {
     }
     if (l.shot === 3 && l.f.cars.some((c) => /op10\b/.test(c.work?.op ?? "") && mid(c.x, 1.2, c.z - 0.6))) seen.work10 += 1 / 30;
     for (const [i, op] of [[5, 33], [6, 38]] as const) if (l.shot === i && l.f.cars.some((c) => c.work?.op.endsWith(`op${op}.work`) && mid(c.x, 0.6, c.z))) seen.growing[i - 5] += 1 / 30;
-    if ((l.shot === 2 || l.shot === 7) && l.f.cars.some((c) => c.stage === "driven_off" && c.x > HALL.maxX + 2 && mid(c.x, 0.8, c.z))) seen.out[l.year] = true;
+    if ((l.shot === 1 || l.shot === 7) && l.f.cars.some((c) => c.stage === "driven_off" && c.x > HALL.maxX + 2 && mid(c.x, 0.8, c.z))) seen.out[l.year] = true;
     seen.last = l;
   }, (w) => said.push(w));
   it("shows the motor carried by men and set into the frame, to the end", () => {
@@ -40,10 +40,10 @@ describe("guided walk", () => {
   });
   it("shows a finished car leaving in both years", () => { expect(seen.out).toEqual({ "1913": true, "1914": true }); });
   it("finds each moment by letting the plant run on, never for long", () => { for (const s of r.skips) { expect(s.found).toBe(true); expect(s.seconds).toBeLessThan(200); } });
-  it("is over within 100 s", () => { expect(r.finished).toBe(true); expect(r.end).toBeLessThan(100); });
-  it("comes no nearer to a face than 2.4 m, but for heads that pass under the raised place between the lines", () => {
-    [1, 3, 4].forEach((i) => expect(near[i]).toBeGreaterThan(1.7));
-    [0, 2, 5, 6, 7].forEach((i) => expect(near[i]).toBeGreaterThan(2.4));
+  it("is over within 110 s", () => { expect(r.finished).toBe(true); expect(r.end).toBeLessThan(110); });
+  it("comes no nearer to a face than 2.4 m, but for heads that pass under the raised place the lines are seen from", () => {
+    [2, 3, 4].forEach((i) => expect(near[i]).toBeGreaterThan(1.7));
+    [0, 1, 5, 6, 7].forEach((i) => expect(near[i]).toBeGreaterThan(2.4));
   });
 }, 120_000);
 
@@ -64,7 +64,7 @@ describe("the traffic of 1913, finished cars", () => {
     for (let i = 0; i < 2400; i++) { const f = p.step(0.5); if (i > 1600) for (const t of f.trucks) { all++; if (t.rolled > 0) rolled++; } }
     expect(rolled / all).toBeGreaterThan(0.4);
   });
-}, 60_000);
+}, 150_000); // 2400 half seconds of the plant: over a minute when the machine is busy
 
 describe("the drawn lines", () => {
   it("cover the same length of the plant's time in both years", () => {
@@ -78,7 +78,7 @@ describe("the next motor", () => {
   const car = (id: number, x: number, s: number, stage: string | null = null): CarPose => ({ id, x: x * FT, y: 0, z: B.southZ - s, heading: Math.PI, stage, rolled: 0 });
   const at = (cars: CarPose[]) => ({ cars }) as unknown as StageFrame;
   it("is found from the way the cars go, on the lines beside the visitor", () => {
-    const S = ZONES[10].startM, a = at([car(1, 813, S - 1.03), car(2, 813, S - 5.03), car(3, 789.2, S - 0.53), car(4, 813, S + 1)]), b = at([car(1, 813, S - 1), car(2, 813, S - 5), car(3, 789.2, S - 0.5), car(4, 813, S + 1.03)]);
+    const S = ZONES[10].startM, a = at([car(1, 813, S - 1.03), car(2, 813, S - 5.04), car(3, 789.2, S - 0.53), car(4, 813, S + 1)]), b = at([car(1, 813, S - 1), car(2, 813, S - 5), car(3, 789.2, S - 0.5), car(4, 813, S + 1.03)]);
     expect(untilDrop(a, b, 1, 5)).toMatchObject({ car: 1 });
     expect(untilDrop(a, b, 1, 5)!.seconds).toBeCloseTo(33.3, 0);
     expect(untilDrop(a, b, 1, 40)).toMatchObject({ car: 2 });

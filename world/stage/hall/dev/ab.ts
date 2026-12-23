@@ -44,6 +44,7 @@ try {
         const m = (f: (r: any) => number) => med(q.f.map(f)), g = G[k];
         g.scene.push(m((r) => r.scene ?? 0)); g.rel.push(m((r) => (r.scene ?? 0) / r["temporal upscaling"])); g.sun.push(m((r) => r["sun shadow"] ?? 0)); g.all.push(m((r) => Object.entries(r).reduce((s, [k, v]) => (k === "frame" ? s : s + (v as number)), 0))); g.tris = q.t;
       }
+      if (arg("shots", "")) for (const k of ["old", "new"] as K[]) { await pages[k].p.evaluate(async (P) => { const s = (window as any).__stage; s.look(...P); for (let i = 0; i < 24; i++) { await s.step(1000 / 60); await s.wait(); } }, P); await pages[k].p.screenshot({ path: `${arg("shots", "")}/${y}_${cams.indexOf(c)}_${k}.jpg`, type: "jpeg", quality: 88 }); }
       const d = (f: "scene" | "rel" | "all") => { const x = G.new[f].map((v, i) => v - G.old[f][i]); return `${med(x).toFixed(2)} (${med(x, 0.25).toFixed(2)}..${med(x, 0.75).toFixed(2)})`; };
       console.log(`${y} ${c}, load ${loadavg()[0].toFixed(0)}: ${(["old", "new"] as K[]).map((k) => `${k} scene ${med(G[k].scene).toFixed(2)} ms best ${med(G[k].scene, 0).toFixed(2)}, x control ${med(G[k].rel).toFixed(2)}, shadow ${med(G[k].sun).toFixed(2)}, all ${med(G[k].all).toFixed(2)}, ${(G[k].tris / 1e6).toFixed(2)} M`).join(" | ")} | new - old: scene ${d("scene")}, x control ${d("rel")}, all ${d("all")}`);
     }

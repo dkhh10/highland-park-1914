@@ -20,8 +20,8 @@ const LOOK: Partial<Record<Mat, [number, number, number, number, number]>> = {
 };
 const JAPAN: [number, number, number, number, number] = [0.0105, 0.0098, 0.0092, 0.2, 0];
 const BODY = ["frame", "brackets", "springs", "front_axle", "rear_axle", "front_guards", "tank", "motor", "dash", "muffler", "pans", "radiator", "tank_fit", "hoses"];
-/** Nearer than this (m) a car is drawn with the finer mesh. */
-const FINE = 24;
+/** Nearer than this (m) a car is drawn with the finer mesh, once the eye is out of doors; through the panes nobody sees the difference. */
+const FINE = 24, WALL = 818 * 0.3048;
 
 export interface Parked { group: THREE.Group; tris: number; update(camera: THREE.Camera): void }
 
@@ -59,7 +59,7 @@ export function buildParked(car: THREE.Object3D, at: number[][], daylit: (alb: a
   let key = "";
   return { group, tris: at.length * levels[1].tris + 3 * (levels[0].tris - levels[1].tris),
     update(camera) {
-      const p = camera.position, near = at.map(([x, y]) => (Math.hypot(x - p.x, p.y - 0.8, -y - p.z) < FINE ? 1 : 0)), k = near.join("");
+      const p = camera.position, out = p.x > WALL, near = at.map(([x, y]) => (out && Math.hypot(x - p.x, p.y - 0.8, -y - p.z) < FINE ? 1 : 0)), k = near.join("");
       if (k === key) return;
       key = k;
       levels.forEach((l, i) => {

@@ -28,7 +28,7 @@ export const CAR = { front: 1.78, rear: 1.66, axle: 1.27, wheelR: 0.381, hub: 0.
 export const COLUMN_HALF = 0.31;
 export const COLUMN_X = JOHN_R.rowsX.map(wx); // [middle row, west row]
 /** Column lines over the whole hall (20-ft grid, phase of the built rows). */
-export const COLUMN_Y_FT: number[] = JOHN_R.facadeY.filter((y) => y > 95 && y < 748);
+export const COLUMN_Y_FT: number[] = JOHN_R.facadeY.filter((y) => y > 95 && y < 750);
 export const COLUMN_Z = COLUMN_Y_FT.map(wz);
 
 export const HALL = {

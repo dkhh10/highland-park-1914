@@ -6,13 +6,17 @@ import { DrawPool, type PoolAttribute, type PoolLayer } from "../core/pool";
 import { HALL_ROWS } from "./materials";
 
 export interface PartMeta { cls: "masonry" | "floor" | "object" | "glass" | "glow" | "decal" | "ext"; dist: number[]; shadow?: boolean }
-interface Part { meta: PartMeta; name: string; casts: boolean; over: boolean; order: number; first: number; lods: number; tris: number[]; n: number; pos: Float32Array; rows: Float32Array[]; r: number; layer: PoolLayer; shade: PoolLayer | null; out: Float32Array[]; dark: Float32Array[] }
+interface Part { meta: PartMeta; name: string; casts: boolean; over: boolean; order: number; first: number; lods: number; tris: number[]; n: number; pos: Float32Array; rows: Float32Array[]; r: number; near: number[]; soft: boolean; layer: PoolLayer; shade: PoolLayer | null; out: Float32Array[]; dark: Float32Array[] }
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), S = new THREE.Vector3(), PV = new THREE.Matrix4();
 const STRIDE = HALL_ROWS.length * 4;
 /** Seen from above the soffit the hall opens like a model: the slab and what hangs from it are not drawn (they still throw their shadows). */
 const OVERHEAD = /^(ceiling|backing|pipe|conduit|lamp)/;
 export const SOFFIT = 3.7;
+/** Small things on floor and sills: their fine mesh is for the visitor who bends over them. */
+const SMALL = /^(litter|spill|sweep|sill_junk|tin_box|coat)/;
+/** From this distance (m) loose things throw the shadow of the next coarser mesh. Not the building and its sash, whose shadow is the picture on the floor. */
+const SHADE = 5;
 const ATTRIBUTES: PoolAttribute[] = ["position", "normal", "uv", "uv1", "color", "_mask"];
 
 export class PartField {
@@ -46,7 +50,7 @@ export class PartField {
       const n = rows.length, order = orderOf({ name, meta });
       const casts = meta.cls !== "glass" && meta.cls !== "glow" && meta.cls !== "floor" && meta.cls !== "decal" && meta.cls !== "ext" && meta.shadow !== false;
       const p: Part = {
-        meta, name, casts, over: OVERHEAD.test(name), order, first: 0, lods: nodes.length, tris: nodes.map((q) => (q.geometry.index?.count ?? 0) / 3), n, pos: new Float32Array(n * 3), rows: nodes.map(() => new Float32Array(n * STRIDE)), r: 0,
+        meta, name, casts, near: SMALL.test(name) ? meta.dist.map((v, i, a) => (i < a.length - 1 ? v * 0.6 : v)) : meta.dist, soft: meta.cls === "object" && !/^(sash|column|beam)/.test(name), over: OVERHEAD.test(name), order, first: 0, lods: nodes.length, tris: nodes.map((q) => (q.geometry.index?.count ?? 0) / 3), n, pos: new Float32Array(n * 3), rows: nodes.map(() => new Float32Array(n * STRIDE)), r: 0,
         layer: layer(material, order, false, meta.cls !== "glass" && meta.cls !== "ext"), shade: casts ? layer(material, 0, true, false) : null, out: nodes.map(() => new Float32Array(n * STRIDE)), dark: casts ? nodes.map(() => new Float32Array(n * STRIDE)) : [],
       };
       rows.forEach((r, i) => {
@@ -87,7 +91,7 @@ export class PartField {
     const open = cy > SOFFIT;
     this.pool.begin();
     for (const p of this.parts) {
-      const cnt = p.tris.map(() => 0), dk = p.tris.map(() => 0), dist = p.meta.dist;
+      const cnt = p.tris.map(() => 0), dk = p.tris.map(() => 0), dist = p.near;
       for (let i = 0; i < p.n; i++) {
         const X = p.pos[i * 3], Y = p.pos[i * 3 + 1], Z = p.pos[i * 3 + 2], x = X - cx, z = Z - cz, d = Math.max(0, Math.hypot(x, Y - cy, z) - p.r);
         let l = 0;
@@ -96,7 +100,7 @@ export class PartField {
         l = Math.min(l, p.lods - 1);
         const o = i * STRIDE;
         // behind the visitor only what can throw a shadow into view (sun low from the south-east)
-        if (p.casts && x * fx + z * fz >= -p.r - 14) copy(p.rows[l], o, p.dark[l], dk[l]++ * STRIDE);
+        if (p.casts && x * fx + z * fz >= -p.r - 14) { const s = p.soft && d > SHADE ? Math.min(l + 1, p.lods - 1) : l; copy(p.rows[s], o, p.dark[s], dk[s]++ * STRIDE); }
         let seen = !(open && p.over);
         for (let k = 0; k < PL && seen; k++) { const f = F[k]; seen = f[0] * X + f[1] * Y + f[2] * Z + f[3] >= -p.r - 0.05; }
         if (seen) copy(p.rows[l], o, p.out[l], cnt[l]++ * STRIDE);

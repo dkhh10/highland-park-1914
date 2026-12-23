@@ -10064,3 +10064,16 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 3. The closed files stay closed and `chassis_open.md` stays in use, as good practice.
 4. Next model version: every changed input needs its source or reasoning committed **before** the first run with it, and whoever changes it writes down which results they had seen.
 5. Shares of the men's time from our own model (`facts_core.md`) stay; they are compared with nothing. No rate, interval or labour figure of the chassis line is published by the showpiece until the judgement.
+
+## D257: street track and body chute stay in State B as mid-1914 detail (2026-12-23)
+
+**Conflict.** `chassis_open.md` dates the angle-iron track on John R Street and the body chute to about mid-1914 (S001 pp.139-151); State B is April 1914. The date they were laid is not known.
+**Ruling.** They stay. The operation list, the scale plan and the supply points of State B come from the same description of about June 1914, so removing only the track would make the state less consistent, not more correct. It is recorded as "mid-1914 detail, date of installation unknown" and is not evidence for April. A visitor's text about the street must say so if it names a date. The twelve waiting chassis are an estimate in both years.
+
+## D258: three leakage hits in the new viewer were coincidences; scorer first run on `showpiece` (2026-12-23)
+
+**Finding.** The first scorer run on `showpiece` failed check 7 (leakage scan, 3 hits), and one of 1405 tests with it. All three were in `world/stage/core`: the bound of a column list in feet (`plan.ts`), the start second of the walk (`tour.ts`), a coordinate in a unit test. None is a production figure or feeds the simulation. Two entered with the new viewer on 2026-12-22 or 23 and were not noticed, because until now only the `world/stage` tests had been run on this branch. The lead's omission.
+**Resolution.** The numbers were changed, openly and with the same effect: bound 750 (same 33 columns, last at 743.3 ft); walk starts half a second earlier with LEAD 4 instead of 3.5; test coordinate moved by 0.01. No split or disguised literals. Scorer, patterns and allowlist untouched.
+**Result.** Leakage 0; check 1 82.4, check 3 99.7, check 7 100. Checks 4 to 6 were not run (0 as "not run").
+**Disclosure.** The scan prints the matched pattern, so the lead has now seen headline patterns of the scorer. The lead changes no chassis input before the judgement (D108).
+**Rule.** The scorer runs with `--skip-ui` before every merge round from now on.

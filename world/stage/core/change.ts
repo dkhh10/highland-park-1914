@@ -8,8 +8,8 @@
 import type { StageFrame, Year } from "../contract";
 
 export interface Stagehand {
-  /** Keeps the picture shown last; `flat`: it does not follow the visitor's head, because the view jumps. */
-  hold(flat?: boolean): void;
+  /** Keeps the picture shown last. */
+  hold(): void;
   /** Shares of the new picture: `amount` 0..1, `far` how much later the end of the hall turns than the visitor's feet. */
   reveal(amount: number, far: number): void;
   release(): void;
@@ -19,11 +19,13 @@ interface Step { at: number; do?: "men" | "turn" | "cars" | "all"; over: number;
 
 /** Seconds. The first time in full; whoever goes back and forth to compare gets the short one. */
 const REST = 1.0, WAKE = 1.1;
+// Each step runs down the hall as a wave: at any one place it takes over / (far + 1), about a fifth of a second, so that no
+// man and no car is seen half there.
 const FULL: Step[] = [
-  { at: REST, do: "men", over: 0.65, far: 0 },
-  { at: 1.75, do: "turn", over: 1.25, far: 2.6 },
-  { at: 3.05, do: "cars", over: 0.8, far: 1.6 },
-  { at: 3.9, do: "all", over: 0.7, far: 0.6 },
+  { at: REST, do: "men", over: 0.9, far: 4 },
+  { at: 2.05, do: "turn", over: 1.9, far: 7 },
+  { at: 4.1, do: "cars", over: 1.1, far: 5 },
+  { at: 5.35, do: "all", over: 0.95, far: 4 },
 ];
 const SHORT: Step[] = [{ at: 0, do: "turn", over: 1.1, far: 2.2 }];
 /** The clock never stands quite still: a speed of nought has no meaning for the modules. */
@@ -53,20 +55,13 @@ export class Change {
     this.known.add(to);
     this.to = to; this.t = 0; this.next = 0;
   }
-  /** Straight to the end, over a short dissolve. */
+  /** Straight to the end, at once. */
   private finish(): void {
     const turned = this.steps.slice(0, this.next).some((s) => s.do === "turn");
     this.hand.hold();
     if (!turned) this.hand.turn(this.to);
     this.men = this.cars = true;
     this.steps = [{ at: 0, over: 0.45, far: 0 }]; this.next = 1; this.t = 0;
-  }
-  /** A plain dissolve to another place in the same year. */
-  dissolve(seconds: number): void {
-    if (this.running) return;
-    this.hand.hold(true);
-    this.men = this.cars = true;
-    this.steps = [{ at: 0, over: seconds, far: 0 }]; this.next = 1; this.t = 0;
   }
   /** Moves on; call before the frame is made. */
   advance(dt: number): void {
