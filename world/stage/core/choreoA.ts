@@ -20,6 +20,8 @@ type Round = FloorView["rounds"][number];
 const COLUMN_BOXES: Box[] = [...COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z))), ...SHAFTS_FT.map((s) => ({ x0: wx(s.X[0]), x1: wx(s.X[1]), z0: wz(s.Y[1]), z1: wz(s.Y[0]) }))];
 /** Men after a truck, one behind the other (m). */
 const FILE = 0.75;
+/** A truck stands until its man is back at the bar; after so many seconds it goes all the same, so that no aisle is blocked for good (the test counts that). */
+const ALONE = 12, CALL = 5, EASE = 2; // the men are called to the bar CALL s before the way must begin, and it leaves EASE s early, because it waits for them at every stand (s, estimates)
 export const TRUCK = { half: 0.95, halfW: 0.375 } as const;
 
 interface Run {
@@ -28,7 +30,7 @@ interface Run {
   /** Next stop index; stops.length = on the way back, stops.length + 1 = parked. */
   leg: number; s: number; v: number; rolled: number; dock: number;
   /** Sim ms when it stood at the current stop. */
-  /** Seconds stood in front of another that stands too, and the place on the track up to which it now goes on regardless. */ held: number; free: number; stoodAt: number; load: number; x: number; z: number; heading: number;
+  /** Seconds stood in front of another that stands too, and the place on the track up to which it now goes on regardless. */ held: number; free: number; /** Seconds it has stood because nobody is at its bar. */ alone: number; /** The loading is done: the men go to the bar. */ called: boolean; stoodAt: number; load: number; x: number; z: number; heading: number;
 }
 interface Leaving { unit: number; track: Way; steer: number; s: number; v: number; rolled: number; x: number; z: number; heading: number; men: string[]; stand: number; outside: number; waited: number }
 
@@ -396,7 +398,7 @@ export class ChoreoA {
     });
     const track = new Track(pts, 1.1);
     const S = stopIdx.map((i) => track.at[i]);
-    const run: Run = { key, id, component: r.component, round: r, men: r.men, track, stops: S, leg: 0, s: 0, v: 0, rolled: 0, dock, stoodAt: 0, held: 0, free: 0, load: r.locations.length, x: xd, z: zd, heading: NORTH };
+    const run: Run = { key, id, component: r.component, round: r, men: r.men, track, stops: S, leg: 0, s: 0, v: 0, rolled: 0, dock, stoodAt: 0, held: 0, free: 0, alone: 0, called: false, load: r.locations.length, x: xd, z: zd, heading: NORTH };
     // opened in the middle of a round: put it where the schedule has it
     if (this.jump || t - r.startT > 6000) {
       if (this.jump) {
@@ -434,7 +436,8 @@ export class ChoreoA {
         r.stoodAt = 0;
         const need = left / Math.max(0.5, (due - t) / 1000);
         let want = Math.min(1.9, Math.max(1.0, need));
-        if (r.leg === 0 && r.s < 0.01 && (due - t) / 1000 > left / 1.42 && dt < 2) want = 0; // still loading
+        if (r.leg === 0 && (due - t) / 1000 < left / 1.42 + CALL) r.called = true;
+        if (r.leg === 0 && r.s < 0.01 && (due - t) / 1000 > left / 1.42 + EASE && dt < 2) want = 0; // still loading
         want = Math.min(want, Math.max(0.12, left * 1.1));
         if (want > 0 && r.s >= r.free) {
           const way = this.blocked(r);
@@ -443,6 +446,8 @@ export class ChoreoA {
           if (way !== "wait") r.held = 0;
           else if ((r.held += dt) > 6 + 6 * num(r.men[0])) { r.held = 0; r.free = r.s + 3.2; }
         }
+        // it stands until the man who pushes it is back at the bar; the next way takes what is left of the time (cars, D259)
+        if (r.v < 0.05 && want > 0 && dt < 2 && !this.atBar(r)) { if ((r.alone += dt) < ALONE) want = 0; } else r.alone = 0;
         r.v += Math.max(-4 * dt, Math.min(1.6 * dt, want - r.v));
         const d = Math.min(left, r.v * dt);
         r.s += d;
@@ -467,6 +472,16 @@ export class ChoreoA {
     for (const r of this.runs) if (r.leg > r.stops.length) this.parked.push({ id: r.id, component: r.component, dock: r.dock });
     this.runs = this.runs.filter((r) => r.leg <= r.stops.length);
     if (this.view) this.syncRuns(this.view.floor!, t);
+  }
+  /** Is the man who pushes it at his place behind it? */
+  private atBar(r: Run): boolean {
+    const m = this.agents.get(r.men[0]), [x, z] = this.behind(r, 0).at;
+    return !m || Math.hypot(m.x - x, m.z - z) < 0.06;
+  }
+  /** Place of man i behind the truck: where it has gone, not where its tail swings. */
+  private behind(r: Run, i: number): { at: P2; trail: boolean } {
+    const far = TRUCK.half + 0.7 + FILE * i, trail = r.s > far + 0.05 && r.track ? r.track.point(r.s - far) : null;
+    return { at: trail ?? local(r.x, r.z, r.heading, -far, 0), trail: trail !== null };
   }
   /** Something stands or rolls in the way just ahead. */
   private blocked(r: Run): false | "turn" | "wait" {
@@ -498,7 +513,7 @@ export class ChoreoA {
     const n = r.men.length;
     const at = (a: number, l: number): P2 => local(r.x, r.z, r.heading, a, l);
     const base = { op: "chassis.A.carriers", progress: -1, reach: "waist" as const };
-    if (r.leg === 0 && r.s < 0.01) {
+    if (r.leg === 0 && r.s < 0.01 && !r.called) {
       // loading: between the stock and the truck, in turns
       // each man keeps his side of the truck and turns between the stock and the truck
       const period = 7000 + 3000 * num(r.men[i]), ph = ((t / period + num(r.men[i])) % 1 + 1) % 1, side = i % 2 ? 1 : -1;
@@ -525,7 +540,7 @@ export class ChoreoA {
     }
     // one man at the bar behind the truck, which is 0.58 m wide (cars, plant.py): two do not fit side by side. The others come after him in single file: beside
     // the truck they would walk through piers, shafts and the men who wait along the columns. They go where the truck has gone, not where its tail swings
-    const push = i === 0, behind = TRUCK.half + 0.7 + FILE * i, trail = r.s > behind + 0.05 && r.track ? r.track.point(r.s - behind) : null, [x, z] = trail ?? at(-behind, 0);
+    const push = i === 0, { at: [x, z], trail } = this.behind(r, i);
     return { ...base, key: `push:${r.key}:${standing ? r.leg : "go"}`, x, z, heading: trail ? faceTo(x, z, r.x, r.z) : r.heading, action: standing ? "wait" : push ? "push_truck" : "walk", going: push ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2, pace: r.v };
   }
 
