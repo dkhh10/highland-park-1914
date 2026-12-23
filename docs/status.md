@@ -2359,3 +2359,7 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - Two aims narrowly missed at the 1913 entrance (148 against 150 events/min; 8.9 against 9 dB), and also 1914 middle (28 % against 25) and 1914 end (88 against 90). Aims not moved.
 - Nobody has listened. For Dennis, when convenient: `build/listen/round3/` and `build/clips/change_of_year_with_sound_12s.mp4`.
 - Critic round 1 complete, film critic (Opus, about 260k tokens): see `docs/showpiece/critics/round-01.md`. Working now: core, men, cars. Hall and audio idle.
+
+**Round 2 builds merged (2026-12-23):** men early delivery (ba20e3b2), core round 4 (c7712491), hall floor reflection (e910c997), cars round 3 (b96c5a53). Lead-run test results are in the merge order: 82, 92, 92 passed; the cars merge see next entry. Core now works on eye height, thinner light paths, contrast, 1914 cost; hall on the west side and the view out of door D; men on overalls, builds, heads.
+- **For the next model version, after the judgement:** the 1913 step that sets both axles lasts 4 to 7 s in the frozen inputs, too short to do by hand (cars round 3). Not changed (D108).
+- Known and visible: the next 1914 motor slides under the hoist without a man, since the simulation has no operation for it. Street rail stands where the tyre runs (hall to correct).
