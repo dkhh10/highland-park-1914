@@ -58,6 +58,7 @@ FLAT = ([(10, 14, 8), (12, 16, 8), (16, 20, 10), (20, 24, 12)], (2, 8, 8, 14))
 # ---------------------------------------------------------------- body
 class Body:
     swing = 0.   # price of an elbow swung away from its pole
+    misses = []   # of every clip that grips a real part, in the order they are made
     fixed = False   # hands exactly as given: no search for an easier wrist
     def __init__(s, V, J, W): s.V, s.J, s.W = V, J, W; s.tip = tips(V); s.grip = {(k, n): close_on(J, s.tip, k, r) for k in "LR" for n, r in BAR.items()}; s.h = V[:13380, 1].max()
     def cm(s, f):
@@ -124,10 +125,14 @@ class Body:
                 if best[2][2] > 1.65: best = search(q, True)   # no shoulder turns that far: another elbow
                 turn[hands(0)[q][0]] = best[1]; s.wrist[hands(0)[q][0]] = tuple(int(np.degrees(v)) for v in best[2]) + (best[1][0],)
         def lean(R):
+            best = None
             for _ in range(it):
                 sf = []
                 for t in range(T): P = fk(J, R[t], r[t]); sf.append(max([put(t, R[t].copy(), P, h) for h in hands(t)] + [0]))
                 if max(sf) < 1e-4: break
+                if s.fixed:   # a lean that brings the hands no nearer is taken back: it only folds the man up
+                    if best is None or max(sf) < best[0] - 1e-4: best = (max(sf), R.copy())
+                    else: return best[1]
                 R = lean_to_reach(R, sf, lever)
             return R
         R = lean(R); (None if s.fixed else free()); R = lean(R); miss = 0; last = {}
@@ -135,7 +140,7 @@ class Body:
             P = fk(J, R[t], r[t])
             for h in hands(t):
                 miss = max(miss, put(t, R[t], P, h, None, last)); s.hold(R[t], h[0], h[5], t / T)
-        s.miss = miss; return R, r
+        s.miss = miss; s.misses.append(round(float(miss), 3)) if s.fixed else None; return R, r
     def hold(s, R, k, pose, ph=0.):
         g = s.grip[(k, pose)][:2] if isinstance(pose, str) and (k, pose) in s.grip else OPEN if pose == "open" else FLAT if pose == "flat" else pose; w = np.array([np.sin(2 * np.pi * (ph + q * .17)) for q in range(6)]) * (3. if pose in ("open", "flat") else .8); fingers(s.J, R, k, g, w)
     def look(s, R, r, at, a=.55, lift=0.):

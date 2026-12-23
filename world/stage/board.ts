@@ -1,0 +1,50 @@
+// The driver of 1914 gets on the finished chassis (D259). There is no body yet: "The driver is sitting on the gasoline tank"
+// (S001 p.148, caption of R016). He steps up on the iron that carries the running board, one hand on the rim of the steering wheel and one on the tank, brings the
+// other leg over the frame and sits down looking ahead. No source describes how he got on: way, holds and times are an estimate.
+// Car's frame: x to its left, y up, z ahead. From the car's right (line 2) the hands change places and he holds the dash instead of the wheel.
+import type { CarPose, Handling, HandlingPhase } from "./contract";
+import type { Grip, Held, Palm, Spot } from "./handling";
+
+type V3 = [number, number, number];
+type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
+/** Seconds; the car waits for him anyway. */
+export const BOARD_STEPS = { reach: 0.6, grip: 0.3, lift: 1.1, move: 1.4, seat: 0.8, release: 0.5 } as const;
+/** Where he touches the seat, and where his foot stands on the iron. */
+export const TANK_SEAT: V3 = [0.2, 0.92, -0.3], IRON: V3 = [0.6, 0.44, 0.075];
+interface Way { /** Grips of the hand towards the front and of the hand towards the tail. */ fore: Grip & { on: string }; aft: Grip & { on: string }; /** x sign of his side. */ side: 1 | -1 }
+const rim: Way["fore"] = { on: "dash", p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 };
+const drum = (side: 1 | -1): Way["aft"] => ({ on: "tank", p: [side * 0.3, 0.927, -0.229], out: [0, -1, 0], fingers: [-side, 0, 0], thick: 0 });
+const board: Way["fore"] = { on: "dash", p: [-0.3, 1.181, 0.56], out: [0, -1, 0], fingers: [0.5, 0, 0.866], thick: 0 };
+export const WAYS: Record<"l" | "r", Way> = { l: { fore: rim, aft: drum(1), side: 1 }, r: { fore: board, aft: drum(-1), side: -1 } };
+export const isBoarding = (part: string | undefined): boolean => part === "driver";
+const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
+const mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+/** One foot: the sole's middle, and whether it stands. */
+export interface Foot { p: V3; down: boolean }
+/**
+ * His origin (soles while he stands, the seat while he sits), the turn from the car's heading, the middle of his hips and both soles, in the car's frame.
+ * lift: the foot next to the front goes on the iron (0 to 0.4), then he pushes himself up on it. move: the other leg over the frame while he turns ahead.
+ * seat: he lets himself down on the tank, and the first foot follows inside.
+ */
+export function boarding(at: "l" | "r", phase: HandlingPhase, u: number): { p: V3; turn: number; hips: V3; first: Foot; second: Foot } {
+  const s = WAYS[at].side, m = (v: V3): V3 => [v[0] * s, v[1], v[2]], face = -s * Math.PI / 2;
+  const floor: V3 = m([0.74, 0, 0.08]), up: V3 = m([0.56, 0.44, 0.05]), over: V3 = [0.2 + (s < 0 ? -0.12 : 0), 0.62, -0.12];
+  const f0 = m([0.72, 0, 0.19]), iron = m(IRON), f1: V3 = [0.24, 0.6, 0.36], g0 = m([0.72, 0, -0.04]), g1: V3 = [0, 0.7, 0.32];
+  const stand = (p: V3): V3 => [p[0], p[1] + 0.93, p[2]], sit: V3 = [TANK_SEAT[0], TANK_SEAT[1] + 0.1, TANK_SEAT[2]], arch = (a: V3, b: V3, k: number, h: number): V3 => { const q = mix(a, b, ease(k)); q[1] += h * Math.sin(Math.PI * Math.min(1, Math.max(0, k))); return q; };
+  if (phase === "reach" || phase === "grip") return { p: floor, turn: face, hips: stand(floor), first: { p: f0, down: true }, second: { p: g0, down: true } };
+  if (phase === "lift") { const k = ease((u - 0.38) / 0.62), p = mix(floor, up, k); return { p, turn: face, hips: stand(p), first: { p: arch(f0, iron, u / 0.4, 0.12), down: u >= 0.4 }, second: { p: arch(g0, m([0.66, 0.37, -0.04]), (u - 0.55) / 0.45, 0), down: u < 0.55 } }; }
+  if (phase === "move") { const k = ease(u), p = mix(up, over, k); return { p, turn: face * (1 - ease((u - 0.1) / 0.9)), hips: mix(stand(up), [over[0], 1.24, over[2]], k), first: { p: iron, down: true }, second: { p: arch(m([0.66, 0.37, -0.04]), g1, u / 0.85, 0.34), down: u >= 0.85 } }; }
+  const k = phase === "seat" ? ease(u) : 1; return { p: mix(over, TANK_SEAT, k), turn: 0, hips: mix([over[0], 1.24, over[2]], sit, k), first: { p: arch(iron, f1, phase === "seat" ? (u - 0.1) / 0.8 : 1, 0.3), down: phase !== "seat" || u >= 0.9 }, second: { p: g1, down: true } };
+}
+/** Origin and heading in the world. */
+export function boardSpot(at: "l" | "r", car: Car, phase: HandlingPhase, u: number): Spot & { y: number } {
+  const b = boarding(at, phase, u), s = Math.sin(car.heading), c = Math.cos(car.heading); return { x: car.x + b.p[2] * s + b.p[0] * c, y: car.y + b.p[1], z: car.z + b.p[2] * c - b.p[0] * s, heading: car.heading + b.turn };
+}
+/** His hands: both hold from grip on; the hand at the tail lets go when he has turned, the one at the front when he sits. */
+export function onBoard(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car: Car | null): Held {
+  const h: Held = { x: man.x, y: 0, z: man.z, yaw: man.heading, on: "car", left: null, right: null }; if (!car) return h;
+  const W = WAYS[q.at === "r" ? "r" : "l"], s = Math.sin(car.heading), c = Math.cos(car.heading), u = Math.min(1, Math.max(0, q.u)), on = q.phase === "reach" ? ease(u) : 1;
+  const dir = (v: V3): V3 => [v[2] * s + v[0] * c, v[1], v[2] * c - v[0] * s], palm = (g: Grip, w: number): Palm => { const p = dir(g.p); return { p: [car.x + p[0], car.y + p[1], car.z + p[2]], out: dir(g.out), fingers: dir(g.fingers), thick: g.thick, w }; };
+  const fore = palm(W.fore, q.phase === "release" ? 1 - ease(u) : on), aft = palm(W.aft, q.phase === "move" ? 1 - ease((u - 0.35) / 0.35) : q.phase === "seat" || q.phase === "release" ? 0 : on);
+  h.x = car.x; h.y = car.y; h.z = car.z; h.yaw = car.heading; if (W.side > 0) { h.left = fore; h.right = aft; } else { h.right = fore; h.left = aft; } return h;
+}

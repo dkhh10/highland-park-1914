@@ -26,7 +26,7 @@ IDLE_ = {"L": ((.27, .80, .10), (-.9, -.1, -.3), (-.05, -.95, .3)), "R": ((-.27,
 DOWN_, OUT_ = np.array([.75, -.55, -.35]), np.array([1., -.12, -.30])   # left elbow: beside the body while he carries, outward over the part at table and car
 POLE = {"L": DOWN_, "R": (-.75, -.6, -.45)}
 def held(B, R, r, H, W_, lever=.45, out=None):
-    B.fixed = True; R, r = B.reach(R, r, lambda i: [(k, *H[k][i], POLE[k] if k == "R" or out is None else DOWN_ + (OUT_ - DOWN_) * out[i], mixp(OPEN, UNDER if k == "R" else OVER, np.clip(1.6 * W_[k][i] - .6, 0, 1))) for k in "LR"], lever=lever); B.fixed = False; return R, r
+    R, r = closer(B, R, r, H); B.fixed = True; R, r = B.reach(R, r, lambda i: [(k, *H[k][i], POLE[k] if k == "R" or out is None else DOWN_ + (OUT_ - DOWN_) * out[i], mixp(OPEN, UNDER if k == "R" else OVER, np.clip(1.6 * W_[k][i] - .6, 0, 1))) for k in "LR"], lever=lever); B.fixed = False; return R, r
 def feet_t(B, R, r):
     an, fr = {k: np.broadcast_to(B.an[k], (len(R), 3)) for k in "LR"}, {k: np.broadcast_to(B.fr[k], (len(R), 3, 3)) for k in "LR"}; return legs_t(B, R, r, an, fr)
 
