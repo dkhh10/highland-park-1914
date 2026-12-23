@@ -39,7 +39,7 @@ export const OPENING: Record<Year, number> = { "1913": 1211.5, "1914": 63 };
 /** Where the lines of both years are looked at and the year changes: over the lane between two chains, the motor hoists right ahead. No head is nearer than 2.5 m (test). */
 const ABOVE = { X: 806.5, Y: 287 };
 /** From the car whose motor is carried: ahead and to its left (m): at the edge of the window aisle beside the next car, and where the visitor has walked up to when the men lift; nobody stands between (searched in the live state, test). */
-const BY_LIFT: [number, number] = [2.2, -4.2], NEARER: [number, number] = [2.7, -2.2], WALK_UP = 4;
+const BY_LIFT: [number, number] = [2.2, -4.2], NEARER: [number, number] = [2.7, -2.4], WALK_UP = 4;
 /** Where the visitor stands for the motor hoist: in the lane between two chains, south-west of the drop. From the north the man who waits there stands before the motor, from the window side the tank does. Seconds after the key at which he comes down to it. */
 const BY_DROP = { X: 804.6, Y: 271 }, DOWN = 5.6;
 /** Seconds of its own clock, which stands for most of the change, before a motor starts across to its car; and seconds after the key until it sits, is unhooked and the hoist has gone back. */
@@ -47,7 +47,7 @@ const DROP = 3, SITS = 21;
 /** Seconds for the picture to go dark, and to come back. */
 const DARK = 0.45;
 /** Two places on line 3 where the car visibly grows, both seen from the west side. */
-const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 423.6, a: 0.9, h: 0.6 }, { op: 38, from: 0.3, to: 0.34, X: 785.2, Y: 461.4, a: 1.5, h: 0.85 }] as const;
+const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 423.6, a: 0.9, h: 0.6 }, { op: 38, from: 0.3, to: 0.34, X: 784.5, Y: 460.2, a: 1.5, h: 0.85 }] as const;
 /** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
 const AT_DOOR: Record<Year, { X: number; Y: number }> = { "1913": { X: 804.5, Y: 629 }, "1914": { X: 800, Y: 623 } };
 /** Further north than this only cars that have left the line or the rows (m, world z); and the stretch where one is close enough to begin with. */
@@ -144,7 +144,7 @@ export class Tour {
 
   private readonly shots: Shot[] = [
     { // men carry a motor to the car
-      year: "1913", secs: LEAD + 17.5,
+      year: "1913", secs: LEAD + 15.4,
       beats: [[0, (h) => h.words("1913", "September. Each car is built where it stands. The men bring it the motor.", 8)]],
       pose: (t) => {
         const l = this.lift; if (!l) return null;
@@ -180,7 +180,7 @@ export class Tour {
       },
     },
     ...GROW.map((g, i): Shot => ({
-      year: "1914", secs: i ? 6 : 10.6, need: { test: (f) => (i ? !!grows(g)(f) : fetches(f)?.handling?.phase === "reach"), limit: 300 },
+      year: "1914", secs: i ? 5.4 : 10.6, need: { test: (f) => (i ? !!grows(g)(f) : fetches(f)?.handling?.phase === "reach"), limit: 300 },
       beats: [[0.6, (h) => h.words("", i ? "A few steps on: the radiator." : "Further down the line: the wheels.", 4.5)]],
       pose: (_t, dt, f) => {
         if (!i) { // the look goes with the wheel: from the row to the hub

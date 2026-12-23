@@ -119,7 +119,7 @@ export class WheelCrew {
   }
 
   /** The end of the operation is known only when it begins: the plan then moves by some centimetres, and he follows within 1.5 s. */
-  private job0(p: Plan, w: 0 | 1, t: number): Job {
+  jobNow(p: Plan, w: 0 | 1, t: number): Job {
     const j = p.jobs[w], s = w ? undefined : p.slip, k = s ? Math.max(0, 1 - (t - s.t) / 1500) : 0;
     return s && k ? { ...j, hub: { x: j.hub.x + s.x * k, z: j.hub.z + s.z * k } } : j;
   }
@@ -134,7 +134,7 @@ export class WheelCrew {
     if (!p || !car) return { ...wait, fixed: false, target: null };
     if (!here && !p.taken[0] && t < p.start + p.pieces.find((e) => e.phase === "grip")!.t0 * 1000) p.jobs[0].row = this.end(row, this.before(q.m, p, 0));
     if (t < p.from) { const k = 1 - (p.from - t) / (GO * 1000); return k < 0 ? { ...wait, fixed: false, target: null } : { ...walkTo(wait, footing(p.jobs[0], here ? "roll" : "reach", here ? 1 : 0), k, GO), fixed: true, target: null }; }
-    const s = (t - p.start) / 1000, e = p.pieces.reduce((a, b) => (s >= b.t0 ? b : a)), w = e.wheel, j = this.job0(p, w, t), u = e.t1 > e.t0 ? Math.min(1, (s - e.t0) / (e.t1 - e.t0)) : 1;
+    const s = (t - p.start) / 1000, e = p.pieces.reduce((a, b) => (s >= b.t0 ? b : a)), w = e.wheel, j = this.jobNow(p, w, t), u = e.t1 > e.t0 ? Math.min(1, (s - e.t0) / (e.t1 - e.t0)) : 1;
     if (e.phase === "back") { const n = p.jobs[1]; if (!here) n.row = this.end(row, this.before(q.m, p, 1)); return { ...walkTo(footing(p.jobs[0], "tighten", 1), footing(n, here ? "roll" : "reach", here ? 1 : 0), u, e.t1 - e.t0), fixed: true, target: null }; }
     if (w) p.taken[0] = true;
     if (e.phase !== "reach" && e.phase !== "grip" && !p.taken[w]) { p.taken[w] = true; this.count[row]--; } // off the row as it begins to roll
