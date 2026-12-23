@@ -134,9 +134,9 @@ export function footing(j: Job, phase: HandlingPhase, u: number): Spot {
 const world = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [h.x + q[0] * c + q[2] * s, h.y + q[1], h.z - q[0] * s + q[2] * c]; };
 const turned = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [q[0] * c + q[2] * s, q[1], -q[0] * s + q[2] * c]; };
 const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: turned(h, g.out), fingers: turned(h, g.fingers), thick: g.thick, w });
-/** A hand on its way from one grip to the next round the tyre, clear of it in the middle of the way. */
+/** A hand on its way from one grip to the next round the tyre, sliding on it, so that the wheel is never let go. */
 function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
-  const A = Math.atan2(a.p[1], a.p[2]), t = A + wrap(Math.atan2(b.p[1], b.p[2]) - A) * k, R = r + 0.06 * Math.sin(Math.PI * k);
+  const A = Math.atan2(a.p[1], a.p[2]), t = A + wrap(Math.atan2(b.p[1], b.p[2]) - A) * k, R = r + 0.012 * Math.sin(Math.PI * k);
   return palm(h, { p: [0, R * Math.sin(t), R * Math.cos(t)], out: [0, -Math.sin(t), -Math.cos(t)], fingers: a.fingers, thick: a.thick }, 1);
 }
 
@@ -158,8 +158,8 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
-    far(palm(h, other, part(u, 0.4, 0.68)));
-    near(u < 0.68 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.68, 0.98), WHEEL.r));
+    far(palm(h, other, part(u, 0.5, 0.94)));
+    near(u < 0.6 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.6, 0.98), WHEEL.r));
   } else if (car) {
     const hub = hubOf(car, q.at), yaw = wrap(car.heading + (side > 0 ? 0 : Math.PI));
     if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }

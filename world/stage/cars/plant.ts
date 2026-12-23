@@ -6,11 +6,15 @@ import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
 import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
+import { ROW_PITCH, WHEEL } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
 
 export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
-export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+export /** Wheels in a full row; wheel i from the south end stands here (core/wheels.ts takes the same one). */
+export const ROW_FULL = 16;
+export const rowZ = (p: PilePose, i: number): number => p.z - (ROW_FULL - Math.min(p.count, ROW_FULL) + i) * ROW_PITCH;
+const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const RAD = Math.PI / 180;
 /** Pose in the parts' axes: X ahead, Y left, Z up (in); turns about X, Y, Z (deg, applied X, then Y, then Z). */
@@ -267,20 +271,28 @@ export class Plant {
         const base = along(0); for (const e of [-20, 20]) this.put("bearer", `${key}/b${e}`, N.multiplyMatrices(base, pose(e, 0, 0)).multiply(new THREE.Matrix4().makeScale(0.55, 1, 1)), hash(e));
         for (let i = 0; i < n; i++) unit(i, base); box(0.4, -0.8, 0.8); break;
       }
-      case "wheels": case "wheel": {
-        this.put("chute", key, along(2.2), 0.4);
-        for (let r = 0; r < 4; r++) this.put("wheel_rack", `${key}/${r}`, along(-4.6 + r * 1.62), hash(r));
-        for (let i = 0; i < n; i++) {
-          const g = (i >> 1) % 2 ? "wheel_f" : "wheel_r", t = hash(i * 3.1) * 360;
-          if (i < 32) this.put(g, `${key}/${i}`, along(-4.6 + (i >> 3) * 1.62).multiply(pose(-26 + 7.4 * (i % 8), 0, 17.0, 0, 5, 90)).multiply(pose(0, 0, 0, 0, t, 0)), hash(i));
-          else { const k = i - 32, c = Math.floor(k / 8), h = k % 8; this.put(g, `${key}/${i}`, along(3.5 + c * 0.84).multiply(pose((hash(i) - 0.5) * 1.6, (hash(i + 0.4) - 0.5) * 1.6, 2.2 + h * 4.3, -90.01)).multiply(pose(0, 0, 0, 0, t, 0)), hash(i)); }
-        }
-        box(0.42, -5.4, 1.0); box(0.42, 1.6, 2.9); box(0.42, 3.1, 3.1 + 0.84 * Math.max(1, Math.ceil((n - 32) / 8))); break;
-      }
+      case "wheels": case "wheel": this.row(p, block); break;
       case "motor": this.motors(p, f, block); break;
       default: for (let i = 0; i < Math.min(n, 12); i++) unit(i, along(0), i, "truck");
     }
   }
+
+  /** Wheels stand on their treads in a row beside the line, hub behind hub, as in R013 (S001 p.146); the southernmost goes next. `p.z`: south end of a full row. */
+  private row(p: PilePose, block: WalkBlocker[]): void {
+    const wall = p.id.endsWith(".east"), n = Math.min(p.count, wall ? 6 : ROW_FULL), part = (k: number) => ((k >> 1) % 2 ? "wheel_f" : "wheel_r");
+    for (let i = 0; i < p.count; i++) {
+      const k = p.count - 1 - i, spin = hash(k * 3.1 + p.x) * 6.28, on = i < n; // counted from the north, a wheel keeps its number when others go
+      // against the wall one behind the other, leaning; in the row upright, their axles along the line; more of them lie in stacks behind the row
+      const q = i - n, m = !on ? at(p.x + 0.02 * (hash(k) - 0.5), 0.055 + 0.11 * (q % 7), p.z - ROW_FULL * ROW_PITCH - 0.85 - 0.84 * Math.floor(q / 7), NORTH).multiply(O.makeRotationZ(Math.PI / 2))
+        : wall ? at(p.x + 0.14, 0.375, p.z - 0.4 - 0.8 * i, NORTH).multiply(O.makeRotationZ(-0.16)) : at(p.x, WHEEL.r, rowZ(p, i), -Math.PI / 2);
+      this.put(part(k), `${p.id}/${k}`, m.multiply(O.makeRotationX(spin)), hash(k + p.x));
+      if (on && !wall) this.rowWheels.push({ x: p.x, z: rowZ(p, i), spin });
+    }
+    if (n && !wall) block.push({ minX: p.x - 0.4, maxX: p.x + 0.4, minZ: rowZ(p, n - 1) - 0.1, maxZ: rowZ(p, 0) + 0.1 });
+    if (p.count > n) block.push({ minX: p.x - 0.42, maxX: p.x + 0.42, minZ: p.z - ROW_FULL * ROW_PITCH - 0.85 - 0.84 * Math.ceil((p.count - n) / 7), maxZ: p.z - ROW_FULL * ROW_PITCH - 0.4 });
+  }
+  /** Where the wheels of the rows stand in this frame, and how each is turned: the one that is rolled away goes on from there. */
+  rowWheels: { x: number; z: number; spin: number }[] = [];
 
   /** Motor stock under the runways and the hoist of this line, driven by operation 10. */
   private motors(p: PilePose, f: StageFrame, block: WalkBlocker[]): void {

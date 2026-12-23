@@ -55,12 +55,6 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
   }
   return out;
 }
-/** Outward offset of each wheel (front left, front right, rear left, rear right) while op 33 runs; Infinity = not there yet. */
-export function wheelsArriving(c: CarPose): number[] | null {
-  if (!c.work || opNo(c.work.op) !== 33) return null;
-  const p = c.work.progress;
-  return [0.02, 0.05, 0.42, 0.46].map((t0) => (p < t0 ? Infinity : 0.55 * (1 - ease((p - t0) / 0.18))));
-}
 /** Rear wheels turned by the starting drive: operation 44, while the rear tyres rest on the grooved wheels (their weighted lever follows for a hand's breadth or two). */
 export const spinning = (c: CarPose, rearS: number, driveS: number): boolean => !!c.work && opNo(c.work.op) === 44 && Math.abs(rearS - driveS) < 0.36;
 /** On the high rails the axles slide and the wheels hang in the air; they roll on the floor and on the roller frames past the chain. */
