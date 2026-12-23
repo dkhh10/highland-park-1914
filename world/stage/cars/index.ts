@@ -4,9 +4,10 @@ import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { HALL, B as LINES } from "../core/plan";
 import type { StageContext, StageFrame, StageModule, WalkBlocker, Year } from "../contract";
 import { Batch, CarPool, readParts, type Part, type View } from "./batch";
-import { AXLE_Z, GROUPS, Shares, HUB_Y, arrivals, carMatrix, groupsOf, rolls, spinning, wheelMatrix, wheelsArriving } from "./car";
+import { AXLE_Z, GIVE, GROUPS, Shares, HUB_Y, arrivals, groupsOf, rolls, spinning, stand, standOn, wheelMatrix, wheelsArriving } from "./car";
 import { CAP } from "./caps";
 import { Carry } from "./carry";
+import { Contacts } from "./contact";
 import { Loads, Plant, STARTER_S } from "./plant";
 import { surfaces, type SurfaceSet } from "./surface";
 
@@ -24,7 +25,8 @@ export function createModule(): StageModule {
   const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), PV = new THREE.Matrix4(), size = new THREE.Vector2(), eul = new THREE.Euler();
   const shares = new Shares();
   const roll = new Map<number, number>(), spin = new Map<number, number>();
-  let blockers: WalkBlocker[] = [];
+  let blockers: WalkBlocker[] = [], contacts: Contacts;
+  const on = stand(), W = new THREE.Vector3();
   const put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt = 1, old?: THREE.Matrix4): void => batches.get(part)?.put(key, m, view, frameNo, seed, dirt, cut, old);
   let carry: Carry;
   function cars(f: StageFrame): void {
@@ -32,7 +34,7 @@ export function createModule(): StageModule {
     for (const c of f.cars) {
       const seed = hash(c.id), has = groupsOf(f.year, c.stage, c.fitted), dirt = 0.75 + 0.6 * hash(c.id + 0.5);
       const r = ((roll.get(c.id) ?? seed * 6.28) + (f.year === "1913" || rolls(c, LINES.southZ - c.z, LINES.chainEndM) ? c.rolled / HUB_Y : 0)) % (Math.PI * 2000); roll.set(c.id, r);
-      if (f.year === "1914") carMatrix(c, M); else M.makeRotationY(c.heading).setPosition(c.x, c.y, c.z);
+      M.copy(standOn(c, f.year, has.has("wheels"), on).m);
       if (c.stage === "started") { const t = f.t / 1000; A.makeTranslation(0.0004 * Math.sin(t * 71 + seed * 9), 0.0005 * Math.sin(t * 83), 0); if (!f.paused) M.multiply(A); }
       for (const g of GROUPS) if (has.has(g)) { const m = carry.toCar(f, c, g, M); if (m) put(g, c.id, m, seed, dirt); }
       carry.seen(c.id, has);
@@ -41,7 +43,8 @@ export function createModule(): StageModule {
       if (has.has("wheels") || wa) for (let i = 0; i < 4; i++) {
         const d = wa ? wa[i] : 0; if (!Number.isFinite(d)) continue;
         let s = spin.get(c.id) ?? 0; if (i === 2 && spinning(c, LINES.southZ - c.z - AXLE_Z, STARTER_S)) spin.set(c.id, (s += Math.min(0.5, dt) * 9));
-        put(i < 2 ? "wheel_f" : "wheel_r", c.id * 4 + i, wheelMatrix(i, r * (1 + 0.003 * i) + i * 1.7 + seed * 5 + (i > 1 ? s : 0), d, B).premultiply(M), hash(c.id * 4 + i + 0.25), dirt);
+        put(i < 2 ? "wheel_f" : "wheel_r", c.id * 4 + i, wheelMatrix(i, r * (1 + 0.003 * i) + i * 1.7 + seed * 5 + (i > 1 ? s : 0), d, B, on.lift[i]).premultiply(M), hash(c.id * 4 + i + 0.25), dirt);
+        if (on.on && !wa) { W.setFromMatrixPosition(B); contacts.put(W.x, W.y - HUB_Y + GIVE, W.z, c.heading, view.eye); }
       }
       const h = Math.abs(Math.sin(c.heading)) > 0.7 ? [1.75, 0.8] : [0.8, 1.75];
       if (c.y < 1.2) blockers.push({ minX: c.x - h[0], maxX: c.x + h[0], minZ: c.z - h[1], maxZ: c.z + h[1] });
@@ -64,7 +67,8 @@ export function createModule(): StageModule {
       carry = new Carry(parts, plant, put);
       pool = new CarPool(parts.values(), mats, (ctx.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend === true);
       for (const [n, p] of parts) batches.set(n, new Batch(p, pool, CAP[n] ?? 220));
-      root.add(pool.draw.group);
+      contacts = new Contacts();
+      root.add(pool.draw.group, contacts.mesh);
       ctx.scene.add(root);
     },
     setYear(y) { year = y; cut = true; roll.clear(); spin.clear(); carry.forget(); plant.forget(); shares.forget(); for (const b of batches.values()) b.forget(); mats.blueWheels.value = y === "1913" ? 1 : 0; },
@@ -78,9 +82,11 @@ export function createModule(): StageModule {
       const d = ctx.sun.direction; view.shadowX = d.x > 0.05 && d.y > 0.02 ? HALL.maxX - (3.7 * d.x) / d.y - 1 : -Infinity;
       blockers = [];
       for (const b of batches.values()) b.begin();
+      contacts.begin();
       carry.hands(f);
       cars(f);
       if (f.year === "1913") plant.year1913(f, blockers); else { plant.eyeZ = view.eye.z; plant.year1914(f, blockers); }
+      contacts.end();
       pool.draw.begin();
       for (const b of batches.values()) b.end(frameNo);
       pool.draw.end();
@@ -92,7 +98,7 @@ export function createModule(): StageModule {
     },
     blockers: () => blockers,
     dev: { view, batches, root, get pool() { return pool; }, get mats() { return mats; }, get plant() { return plant; } }, // for dev/cost.ts
-    dispose() { pool?.draw.dispose(); mats?.dispose(); root.removeFromParent(); },
+    dispose() { pool?.draw.dispose(); contacts?.dispose(); mats?.dispose(); root.removeFromParent(); },
   };
   return module;
 }

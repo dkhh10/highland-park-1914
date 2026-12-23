@@ -23,9 +23,9 @@ const SURF: Record<Mat, Surf> = {
   brass: { c: [0.78, 0.55, 0.25], r: 0.2, m: 1, layer: 4, n: 0.4, prints: 0.8, oil: 0.15, dust: 0.2 },
   aluminium: { c: [0.72, 0.72, 0.71], r: 0.47, m: 1, layer: 1, n: 0.55, prints: 0.6, oil: 0.9, dust: 0.4 },
   tyre: { c: [0.31, 0.29, 0.255], r: 0.78, m: 0, layer: 5, n: 0.8, prints: 1, oil: 0.75, dust: 1.3 },
-  varnish: { c: [0.05, 0.0245, 0.0135], r: 0.19, m: 0, layer: 6, n: 0.6, prints: 0.9, oil: 0.2, dust: 0.5, tone: 0.8 },
+  varnish: { c: [0.05, 0.0245, 0.0135], r: 0.27, m: 0, layer: 6, n: 0.22, prints: 0.9, oil: 0.2, dust: 0.5, tone: 0.8 },
   pine: { c: [0.235, 0.178, 0.122], r: 0.82, m: 0, layer: 7, n: 1, prints: 0.7, oil: 0.6, dust: 1.1, tone: 1.3 },
-  terne: { c: [0.46, 0.455, 0.44], r: 0.4, m: 1, layer: 8, n: 0.9, prints: 1, oil: 0.25, dust: 0.3 },
+  terne: { c: [0.46, 0.455, 0.44], r: 0.5, m: 1, layer: 8, n: 0.35, prints: 1, oil: 0.25, dust: 0.3 },
   asbestos: { c: [0.64, 0.61, 0.55], r: 0.95, m: 0, layer: 9, n: 1, prints: 0.9, oil: 0.7, dust: 0.5 },
   wheel: { c: [0.0115, 0.0105, 0.0098], r: 0.2, m: 0, layer: 6, n: 0.35, prints: 0.9, oil: 0.35, dust: 0.9, tone: 0.5 },
   copper: { c: [0.86, 0.46, 0.3], r: 0.3, m: 1, layer: 2, n: 0.4, prints: 0.6, oil: 0.6, dust: 0.3 },
@@ -39,7 +39,7 @@ const SURF: Record<Mat, Surf> = {
   porcelain: { c: [0.72, 0.7, 0.66], r: 0.12, m: 0, layer: 0, n: 0.2, prints: 1, oil: 0.2, dust: 0.2 },
   leather: { c: [0.13, 0.066, 0.032], r: 0.62, m: 0, layer: 10, n: 1, prints: 0.3, oil: 1, dust: 0.6 },
   deck: { c: [0.125, 0.099, 0.072], r: 0.74, m: 0, layer: 7, n: 1.2, s: 0.55, prints: 0.2, oil: 1.0, dust: 1.2, tone: 1.2 },
-  coilbox: { c: [0.062, 0.028, 0.0145], r: 0.18, m: 0, layer: 6, n: 0.5, prints: 1, oil: 0.1, dust: 0.4, tone: 0.8 },
+  coilbox: { c: [0.062, 0.028, 0.0145], r: 0.25, m: 0, layer: 6, n: 0.22, prints: 1, oil: 0.1, dust: 0.4, tone: 0.8 },
   greased: { c: [0.05, 0.046, 0.041], r: 0.6, m: 0.3, layer: 3, n: 0.6, prints: 0, oil: 0.35, dust: 1.2, tone: 0.6 },
   galv: { c: [0.25, 0.253, 0.25], r: 0.58, m: 0.4, layer: 13, n: 0.8, prints: 0.3, oil: 0.5, dust: 1, tone: 0.6 },
   fins: { c: [0.007, 0.0068, 0.0066], r: 0.95, m: 0, layer: 12, n: 0.7, prints: 0, oil: 0.1, dust: 0.6, tone: 1 }, // the light that falls between deep black fins hardly comes back: darker than japan, no glare (E)
@@ -97,7 +97,7 @@ export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | nu
       const dust = k.z.mul(c.z).mul(dirt).mul(up.mul(0.75).add(0.16)).mul(0.5);
       col = col.mul(mix(float(1), d.w.mul(1.15), 0.9));
       col = col.mul(k.w.sub(0.5).mul(0.22).add(1));
-      rough = rough.add(d.z.sub(0.5)).add(k.w.sub(0.5).mul(0.10)) as never;
+      rough = rough.add(d.z.sub(0.5).mul(b.z.mul(3).min(1))).add(k.w.sub(0.5).mul(0.10)) as never;
       // finger marks dull a gloss and lighten black enamel a little; oil darkens a matt surface and makes it shine
       rough = rough.add(print.mul(0.22)) as never;
       col = mix(col, max(col, vec3(0.055, 0.05, 0.044)), print.mul(0.5));

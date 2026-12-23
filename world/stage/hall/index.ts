@@ -66,6 +66,10 @@ export function createHall(): StageModule & { stats(): { draws: number; tris: nu
       const lo: [number, number, number] = [lay.x[0], 0, -lay.y[1]], hi: [number, number, number] = [lay.x[1], lay.clear, -lay.y[0]];
       const rows = [...new Set(["column_a", "column_b"].flatMap((k) => (lay.sets["1913"][k] ?? []).map((r) => r[0])))];
       hall = new HallAmbient(probes["1913"] ?? flatProbes(lo, hi, [0.34, 0.33, 0.31], [0.5, -0.05, 0.1]), roomOf(lay, rows));
+      const sunLight = c.scene.children.find((o) => (o as THREE.DirectionalLight).isDirectionalLight) as THREE.DirectionalLight | undefined;
+      const near = ((sunLight?.shadow as unknown as { shadowNode?: { maps?: { matrix: unknown; depth: THREE.DepthTexture; range: number; node: { shadow: THREE.DirectionalLightShadow } }[] } } | undefined)?.shadowNode?.maps ?? []);
+      // the plain path (WebGL2) has one map without raw depths
+      if (near.length > 1) hall.casters = { matrix: near[0].matrix, depth: near[0].depth, range: near[0].range, px: [near[0].node.shadow.mapSize.x, near[0].node.shadow.mapSize.y] };
       mats = makeMaterials({ layers: tex, stain, noise, splat: s13, lm: lm["1913"] ?? noise, lmc: lmc["1913"] ?? noise, decals: marks }, hall, { x0: lay.x[0], w: lay.x[1] + 0.2 - lay.x[0], y0: lay.y[0], len: lay.y[1] - lay.y[0], bay: lay.bay, rows });
       ambientLight = new HallAmbientLight(hall); c.scene.add(ambientLight);
       ext = buildExterior(lay, noise, tex, stain, street, yard); const extMat = extMaterial(tex, noise); root.add(ext.group);

@@ -34,10 +34,13 @@ export function setSkySun(dir: THREE.Vector3): void {
 }
 
 /** Radiance of the open sky in direction d (unit, world). Below the horizon: the horizon value. */
-export const skyRadiance = Fn(([d]: any) => {
-  const cz = max(d.y, 0.02), cc = clamp(d.dot(uSunDir), -1, 1), chi = acos(cc);
+const radiance = (d: any, soft: any) => {
+  const cz = max(d.y, 0.02), cc = clamp(d.dot(uSunDir), -1, 1), chi = soft ? acos(cc).pow(2).add(soft.mul(soft)).sqrt() : acos(cc);
   const L = float(1).add(exp(float(SKY.b).div(cz)).mul(SKY.a)).mul(float(1).add(exp(chi.mul(SKY.d)).sub(Math.exp((SKY.d * Math.PI) / 2)).mul(SKY.c)).add(cc.mul(cc).mul(SKY.e)));
   const near = smoothstep(0.35, 0.98, cc), up = smoothstep(0.02, 0.75, d.y);
   const col = mix(mix(vec3(0.94, 1.0, 1.12), vec3(0.82, 1.0, 1.27), up), vec3(1.1, 1.0, 0.82), near.mul(0.85));
   return col.mul(L).mul(uSkyScale);
-});
+};
+export const skyRadiance = Fn(([d]: any) => radiance(d, null));
+/** The same seen through a cone of half-width `soft` (rad): the bright ring around the sun spreads out, as in a rough surface. */
+export const skySoft = Fn(([d, soft]: any) => radiance(d, soft));

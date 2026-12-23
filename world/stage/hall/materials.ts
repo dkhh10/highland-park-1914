@@ -35,6 +35,7 @@ const bump = (nxy: any, st: any) => {
   return T.mul(nxy.x.mul(k)).add(B.mul(nxy.y.mul(k))).add(N).normalize();
 };
 
+const uRough = uniform(0.46);
 export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0: number; w: number; y0: number; len: number; bay: number; rows: number[] }): HallMaterials {
   const L = tx.layers, sizes = L.layers.map((l) => l.size);
   const A = (k: any, p: any) => texture(L.albedo, p).depth(int(k));
@@ -149,17 +150,17 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const f1 = smoothstep(0.40, 0.60, w2.r).toVar(), f2 = smoothstep(0.50, 0.66, w1.g.add(b1.a.sub(0.5).mul(0.3)).add(sp.g.mul(0.10))).mul(0.42).toVar();
     let c = mix(vec3(lum(mix(a1.rgb, a2.rgb, f1))).mul(vec3(1.09, 0.99, 0.85)).mul(1.02), b1.rgb.mul(0.98), f2).toVar();
     let nn = mix(nxy(n1), nxy(n2), f1).mul(f2.mul(0.8).add(1)).toVar(); // opened skin: rougher
-    let rough = mix(mix(n1.b, n2.b, f1), float(0.86), f2).mul(0.45).add(0.38).toVar();
+    let rough = mix(mix(n1.b, n2.b, f1), float(0.86), f2).mul(0.45).add(uRough).toVar();
     const hgt = mix(mix(a1.a, a2.a, f1), b1.a, f2).toVar();
     c = c.mul(mix(0.84, 1.16, w1.r));
     // traffic: iron wheels and boots burnish the slab, a shade darker and smoother than the dusty concrete beside it
     const lane = smoothstep(0.18, 0.95, sp.g.add(w2.g.sub(0.5).mul(0.35))).toVar();
-    c = c.mul(mix(1.14, 0.83, lane)); rough = rough.sub(lane.mul(0.22)); nn = nn.mul(lane.mul(-0.35).add(1));
+    c = c.mul(mix(1.14, 0.83, lane)); rough = rough.sub(lane.mul(0.12)); nn = nn.mul(lane.mul(-0.35).add(1));
     // a little oil and dirt trodden in is brown; where it drips every day it is black, darkest in the hollows, slightly glossy
     const oil = clamp(sp.r.mul(1.45).add(w2.r.sub(0.5).mul(0.9)).add(w3.g.sub(0.5).mul(0.35)).sub(hgt.sub(0.5).mul(0.5)).sub(0.13), 0, 1).toVar(), blk = smoothstep(0.30, 0.72, oil).toVar();
     c = mix(c, c.mul(vec3(0.62, 0.55, 0.45)), smoothstep(0.05, 0.36, oil));
     c = mix(c, vec3(0.036, 0.030, 0.023).mul(w3.r.mul(0.5).add(0.75)).add(c.mul(0.12)), blk.mul(0.92));
-    rough = mix(rough, float(0.36).add(w3.r.mul(0.16)), blk);
+    rough = mix(rough, float(0.44).add(w3.r.mul(0.16)), blk);
     // tooled joints on the column lines and half-way between them, packed with dirt; hairlines run out from them
     const jd = (v: any, pitch: number) => abs(fract(v.div(pitch).add(0.5)).sub(0.5)).mul(pitch), dJ = min(jd(p.y.sub(roomBox.y0), roomBox.bay / 2), jd(p.x.sub(roomBox.rows[0]), Math.abs(roomBox.rows[1] - roomBox.rows[0]) / 2)).toVar();
     const jt = smoothstep(max(fw, 0.0045), 0, dJ.sub(0.0035)).mul(clamp(float(0.006).div(fw), 0, 1)).toVar(), lip = smoothstep(0.05, 0.004, dJ).mul(w3.g.mul(0.6).add(0.2));
@@ -169,7 +170,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const s1 = texture(tx.stain, p.div(3.7)).toVar(), s2 = texture(tx.stain, rotp.div(5.9).add(0.37)).toVar();
     const pipe = exp(pow(p.x.sub(772.0 * 0.3048).div(0.16), 2).negate()).add(exp(pow(p.x.sub(764.0 * 0.3048).div(0.12), 2).negate())).mul(0.7);
     const drip = clamp(s1.r.mul(smoothstep(0.15, 0.6, sp.r.add(w1.r.sub(0.45)).add(pipe))).add(s2.r.mul(smoothstep(0.35, 0.7, sp.r.add(w1.g.sub(0.4))))), 0, 1).toVar();
-    c = c.mul(float(1).sub(drip.mul(0.72))); rough = mix(rough, float(0.30), drip.mul(0.8));
+    c = c.mul(float(1).sub(drip.mul(0.72))); rough = mix(rough, float(0.42), drip.mul(0.8));
     const drag = s1.g.mul(0.35).add(s2.g.mul(0.3)).mul(sp.g.mul(0.7).add(0.3)); c = c.mul(float(1).sub(drag.mul(0.8)));
     // dust and sawdust in the corners nobody sweeps
     const dust = clamp(sp.g.oneMinus().mul(sp.r.oneMinus()).mul(smoothstep(0.35, 0.8, w2.g)), 0, 1).mul(0.30);
