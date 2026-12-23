@@ -10090,3 +10090,13 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 **D259, first numbers and definition of done (2026-12-23).** Test by cars on the whole walk, 30 fps, parts within 15 m (stage-cars 0477781b, not re-run by the lead). Movements without a carrier: 93 before (53 in view), 71 now (41 in view). Parts appearing from nothing: 64 (23 in view), now 61 (17 in view). Cuts and time lapse are not covered (89.7 of 107.7 s judged). The walk changed in between, so only the wheels are proven progress. **Done means: in view 0 and 0.** The 1914 tank joins the list as an eighth moment, with the radiator. Out of view is listed, not built. No added men, no changed times.
 
 **D259, second moment accepted (2026-12-23).** The 1913 car pushed out (stage-cars, push1.mp4) judged by the lead at one frame per second: one man steers and walks along, one pushes with both palms on the frame end. In view of the walk now 20 movements without a carrier and 5 parts from nothing (agent's figures). The test accepts three more carriers (slide downhill at most 0.6 m/s, part bolted to a held part, hoses), and its search radius grows with the time lapse; reviewed by the lead as description only, not in the code.
+
+## D260: how critics work; one flaw log; nobody signs off their own work (2026-12-23)
+
+**Dennis, before critic round 2.** Rulings as carried out:
+1. `qa-critic` is rewritten after brief section 6: walkthrough critic, blind old against new, three worst flaws (what, where, when), no realism scores. The scorer rounds and check 4 move to a new role, `measurer`. CLAUDE.md section 3 and checklist check 4 say the same. Method, thresholds and scorer code of check 4 are unchanged, so results stay comparable; the marks are for reading the result, not a target.
+2. `docs/showpiece/flaws.md` is the one flaw log.
+3. No fix without a proven cause; two failed attempts change the method.
+4. **The lead's acceptance does not count as done.** "Method accepted" for the 1914 wheel and "accepted" for the 1913 push (D259) are withdrawn as sign-offs. They stand only as permission to go on with the same method. Both moments are open until a fresh critic has checked them.
+**Honest look back:** several round 1 fixes were made before a cause was proven (F02, F10, F14, F15). Not one of the 27 faults of round 1 has been confirmed gone by an independent critic.
+**Left as it is:** the scorer still averages check 4 into the overall figure and prints "pass" or "fail" for it (scorer changes are Dennis's), and CLAUDE.md sections 6 and 8 still describe the QA critic as the one who runs the scorer.

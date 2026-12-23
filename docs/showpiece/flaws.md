@@ -1,0 +1,72 @@
+# Flaw log
+
+The one list of visible and audible flaws of the walkthrough. Kept by the lead; critics and builders
+report, they do not edit it. Started 2026-12-23 with critic round 1.
+
+**Rules.** (1) No fix without a proven cause. (2) *Attempts* counts fixes that reached a build. After two
+failed ones the method changes, not the details. (3) *Gone* is written only when a critic who built
+nothing has looked for the symptom in motion or in dense frames and not found it. The builder's word
+and the lead's look are not enough. (4) Symptoms are never deleted; a returning flaw keeps its number.
+
+**Cause:** *proven* (how) / *not proven* (best guess). **Confirmed:** *no* until a critic says *gone*.
+Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided_walk_v4_with_sound.mp4`.
+
+## From critic round 1
+
+| # | Symptom (what, where, when) | Cause | Fix so far | Attempts | Confirmed gone |
+|---|---|---|---|---|---|
+| F01 | Most near men stand idle, hands on hips or arms folded, both years (9-22, 38-42, 44-65 s) | Proven for the amount: most men wait in the frozen model (shares measured, D253). Not proven for the impression that nobody works | Walk goes to moments where men work; more kinds of waiting, fewer folded arms | 1 | no |
+| F02 | Men are mannequins at 1 to 1.5 m: smeared eyes, waxy skin, painted hair, rubber sleeves (5-6 s) | **Not proven** (guess: skin roughness and albedo, eye shading, hair without strands) | Skin, eyes, hair, weave reworked; done before a cause was shown | 1 | no |
+| F03 | Neighbours carry the same oil stain on the same thigh | Not separately proven; stain sat at one fixed place of a shared texture according to the men builder | Stain shifted per man, three in ten nearly clean | 1 | no |
+| F04 | Waiting men stand inside one another | Proven: waiting places had no minimum distance (190 pairs under 0.7 m per moment, 2 after) | Minimum distance in the choreography | 1 | no |
+| F05 | Torn, comb-like edges on everything that moves (13, 18-20, 85-88 s) | Proven: history of the temporal upscaling (parts switched off one at a time, facts_core.md) | History rejected where a mover uncovers something. 1.62 to 1.09 % of the aisle picture; **no gain on the driving car** | 1 | no |
+| F06 | Finished car floats, no contact shadow (82-93 s) | Proven in two parts: contact patch was a lit surface that mirrored the sky; later pale rectangles, because transparent patches overwrote the floor's surface data | Tyres on their own ground, dark under tyres; then pipeline fix. The second fix has not been looked at by cars | 2 | no; if a critic still sees it, change the method |
+| F07 | Driver sits above the tank, arms stiff, touches nothing (82-93 s) | Proven for one part: he fell through the car at low frame rates (tests at 33, 100, 250 ms). Seat height was wrong by measurement | Seat, hands, feet placed; frame rate independent | 1 | no |
+| F08 | Two dashes sink through platform and railing (46-47 s) | Not separately proven (no path existed for them, cars) | Slide and table, one after the other | 1 | no |
+| F09 | Men in shade are black, eyes black holes (18-20 s; 1914 beside a sunlit floor) | Proven: the probe format lost the light, faces came out below zero | Fourth block in the probe file, baked again | 1 | no |
+| F10 | West side unfinished: flat grey panes, brick and crates like wet plastic | Not separately proven (nothing stood behind the panes) | Machine shop behind the panes, softer relief | 1 | no |
+| F11 | Outside door D a stage set: seam in the sky, streaked paving, no cars | Proven for the seam: noise texture did not tile (43 of 255 at the edge, 3 inside). Rest not proven | Textures made anew, brick paving, rooms in windows, twelve waiting chassis | 1 | no |
+| F12 | Bluish-white patches on shaded floor like fog (83-88 s) | Proven: window and sky term switched off alone on a frozen frame, patches vanish; reflection cone half as wide as it should be | Cone, slab roughness and blocking corrected | 1 | no |
+| F13 | Soft, smeared picture; ceiling and columns look brushed | **Not proven** | none | 0 | no |
+| F14 | One brown-grey grade, men and room merge | **Not proven.** (The flatter picture of v3 was our own later fault: local exposure adapted by two stops, measured) | Weaker adaptation; the grade itself untouched | 0 | no |
+| F15 | 1913 light trails not understood: "sparks, lasers or a screensaver", hide the factory (23-33 s); 1914 trails understood by one of two newcomers | Not proven; only what two newcomers said | Begin with one man, key, hall visible; then thin threads behind men and cars, shorter | 2 | no; if new newcomers fail again, **another way of explaining**, not another redesign |
+| F16 | Trails without key and without the sentence that they are our interpretation | Proven: absent from the film | Key and sentence on screen | 1 | no |
+| F17 | One sees *that* it changed, not *why*; the car never visibly grows (44-76 s) | Proven: the route passed neither motor, wheels nor radiator | Walk rebuilt around one motor and one car | 1 | no |
+| F18 | 1913 motor lift begins, then the cut (36-43 s) | Proven: the cut came before the lift | Shown to the end | 1 | no |
+| F19 | The chain's movement is hardly visible (44-64 s) | Not proven (guess: camera moves faster than the chain) | Standing views beside the line | 1 | no |
+| F20 | The cut suggests one invention; S001 records steps from October 1913 to February 1914 | Proven: nothing on screen says so | none | 0 | no |
+| F21 | Dashes are held almost motionless, without weight (46-55 s) | See F28 | Part of D259 | 0 | no |
+| F22 | Empty line end, slow beginning of the ending (78-92 s) | Not proven | Ending begins with a car close by | 1 | no |
+| F23 | Few overalls and aprons, near-identical braces (throughout) | Proven: four cuts in the hall | Ten cuts, not merged yet | 0 | no |
+| F24 | Unfair to 1913: its trails contain men fetching parts, 1914 leaves fetching out | Proven: not in the model (D253) | Said on screen; the model stays frozen | 1 | no |
+| F25 | Only 1914 finishes a car | Proven: 1913 had no such view | A finished 1913 car is pushed out | 1 | no |
+| F26 | Faces fill the lens (12, 16, 50 s) | Proven: path too close | At least 2.4 m at eye height | 1 | no |
+| F27 | Men and cars fade in as ghosts at the change of year (45 s) | Not separately proven | Places turn in 0.2 s, no transparency | 1 | no |
+
+## From Dennis, 2026-12-23 (v4), and found since
+
+| # | Symptom | Cause | Fix so far | Attempts | Confirmed gone |
+|---|---|---|---|---|---|
+| F28 | Parts join the car untouched; a wheel floats through the aisle (77-85 s) | Proven: parts flew on their own path; test on the whole walk, 53 such movements in view | One table for part, palms and man (D259) | 1, moment by moment below | no |
+| F29 | Men push the 1913 car with their hands in the air (24-30 s) | Proven: hands were set to a work point, not to the surface (35 cm to more than 1 m off) | Palms on named grips | 1 | no |
+| F30 | Feet slide, above all under load | Proven by measurement (bearing foot, 90th percentile 122 cm/s walking) | Bearing foot held in place | 1 | no |
+| F31 | Holes in the back of the khaki coat when he bends (18 s) | Proven: trousers and shirt came through the coat | Covered cloth left out; not merged | 1 | no |
+| F32 | Apron tears open at the knee and stands off like a board (wheel, right-hand man) | Not proven (guess: folds borrowed from other poses) | Own cloth simulation, running | 0 | no |
+| F33 | Men of neighbouring lines lift in the same second | Proven: same timetable (core) | Staggering ordered | 0 | no |
+
+Not covered: sound. Nobody outside the team has listened, and no critic can hear.
+
+## D259 moments
+
+A moment is **done** only when a fresh critic has checked it in motion or in dense frames.
+
+| # | Moment | Lead has looked | Critic | State |
+|---|---|---|---|---|
+| M1 | 1914 wheel | yes | asked 2026-12-23 | open |
+| M2 | 1913 car pushed out | yes, one frame per second only | asked 2026-12-23 | open |
+| M3 | 1914 radiator, with M4 | no | - | in work |
+| M4 | 1914 tank | no | - | in work |
+| M5 | 1913 motor and frame | no | - | in work |
+| M6 | 1914 motor on the hoist | no | - | in work |
+| M7 | dash at pick-up | no | - | in work |
+| M8 | driver getting on | no | - | in work |
