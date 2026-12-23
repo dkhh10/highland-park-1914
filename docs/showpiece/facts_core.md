@@ -102,7 +102,9 @@ that Ford used them here." The panel also says that the ways between the work pl
 | The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
 | Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (5.5 s in all; again after the first time: 1.1 s) | staging |
 | First moments: the 1913 simulation is entered 703 s after its opening state, just before men bring a motor to the car right ahead; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
-| The guided walk: way, pace and views | staging; the last beat waits for the next car that the simulation finishes |
+| The guided walk: way, pace and views | staging |
+| Its stop at the motor drop: before the key for 1914 is pressed, the unseen 1914 simulation runs on until, by the places and speed of its cars, a car reaches operation 10 on a line beside the visitor 6.5 s later; that car's motor is looked at until it is unhooked (12.7 s) | moment and car from the live state (`untilDrop` in `tour.ts`); how the motor travels inside the operation: estimate, see facts_cars.md |
+| Its last beat: with the paths of 1914 drawn, the plant's clock stays at 60x until the simulation has a finished car driven off, then the view cuts to door D | live state; the drive from the line to the door: estimate (section 3) |
 
 ## 4. Light and visitor
 
