@@ -47,8 +47,9 @@ function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [numbe
 
 /** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure, `wide` = his breadth against his height. */
 export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1): Stance {
-  const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand;
-  if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
+  const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, goes = !walks && !tied && Math.hypot(s.vx, s.vz) > 0.15 && gone < 1.2, hand = CLIPS[clip].hand;
+  // who has just come into the picture, or has jumped with the clock, has no way behind him: counted from there it gave thousands of metres a second, and for a second he faced wherever that pointed
+  if (!s.set || gone > 1.2) s.vx = s.vz = 0; else if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
   s.px = p.x; s.pz = p.z;
   if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; // the clip has its work at one height; the arms make up the difference to the work he really has
     const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = (works || p.handling) && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
@@ -68,7 +69,9 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   // no quicker than a man can turn, whatever the choreography says
   const face = (): void => { const e = wrap(want - s.h), most = TURN * dt; s.h += Math.abs(e) < most ? e : Math.sign(e) * most; };
   if (tied) { // exactly where the choreography has him; what was left of his own place and facing goes in the first steps
-    const k = Math.exp(-dt / 0.12); s.x0 = (s.tied ? s.x0 : s.x - p.x) * k; s.z0 = (s.tied ? s.z0 : s.z - p.z) * k; if (Math.hypot(s.x0, s.z0) < 0.002) s.x0 = s.z0 = 0;
+    if (!s.tied) { s.x0 = s.x - p.x; s.z0 = s.z - p.z; }
+    // his own pace included no quicker than 2.2 m/s; who walks on with it takes up to half a second for a quarter of a metre
+    const l = Math.hypot(s.x0, s.z0), off_ = Math.min(Math.max(l * (1 - Math.exp(-dt / 0.12)), 0.3 * dt), Math.max(0.65 * dt, 2.2 * dt - gone)), k = l > 0.002 ? Math.max(0, 1 - off_ / l) : 0; s.x0 *= k; s.z0 *= k;
     s.x = p.x + s.x0; s.z = p.z + s.z0; face(); s.lx = s.lz = 0; s.step = -1; s.walked = walks; s.tied = true; return s;
   }
   if (s.tied) { s.tied = false; s.walked = false; }
@@ -82,9 +85,9 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
     s.step += dt / s.dur; const u = ease(Math.min(1, s.step)); s.x = s.x0 + (s.x1 - s.x0) * u; s.z = s.z0 + (s.z1 - s.z0) * u; s.h = s.h0 + wrap(s.h1 - s.h0) * u; if (s.step >= 1) s.step = -1;
   }
   const [x, z] = place(s, p, clip, n, s.h), dx = x - s.x, dz = z - s.z, turn = wrap(want - s.h);
-  if (s.step < 0 && dt > 0 && (Math.hypot(dx, dz) > (works ? DRIFT.work : DRIFT.wait) || Math.abs(turn) > (works ? TWIST.work : TWIST.wait))) {
+  if (s.step < 0 && dt > 0 && (Math.hypot(dx, dz) > (works || goes ? DRIFT.work : DRIFT.wait) || Math.abs(turn) > (works ? TWIST.work : TWIST.wait))) {
     // the step goes as far ahead of a drifting car as he let it get away
-    const v = Math.hypot(s.vx, s.vz), a = works && v > 0.01 ? 0.8 * DRIFT.work / v : 0, [gx, gz] = place(s, p, clip, n, want);
+    const v = Math.hypot(s.vx, s.vz), a = goes && !works ? Math.min(0.4, 0.55 * v) / v : works && v > 0.01 ? 0.8 * DRIFT.work / v : 0, [gx, gz] = place(s, p, clip, n, want);
     s.x0 = s.x; s.z0 = s.z; s.h0 = s.h; s.x1 = gx + s.vx * a; s.z1 = gz + s.vz * a; s.h1 = want; const far = Math.hypot(s.x1 - s.x0, s.z1 - s.z0);
     s.halves = Math.max(1, Math.round(Math.max(far / 0.45, Math.abs(turn) / 1.1))); s.dur = Math.max(0.55 * s.halves, Math.abs(turn) * 1.5 / TURN); s.foot ^= 1; s.step = 0;
   }

@@ -275,14 +275,24 @@ def outfit(name, log=True):
     at.write(os.path.join(CACHE, "outfit_" + name)); return parts
 
 
+def first(F_, but=()):
+    """`under` keeps the first lists as `wi0` and so on; back to them before anything is worked out anew."""
+    for q in ("wi", "ww", "bp", "bn"): F_[q] = F_.pop(q + "0", F_[q])
+
+
+def hanging(man, w):
+    """Movements of the cloth on a man who stands: the state for every clip without folds of its own. Not the average of all poses, for in that the apron lay behind the left knee."""
+    d = man["clips0"]["stand_rest"]; return w[d["at"] + d["frames"] // 2]
+
+
 def newcomers(name):
-    """Clips that this outfit was never simulated in get no folds: its cloth hangs as on the average of all poses and goes with the bones. Folds borrowed from the nearest simulated pose tore sleeves and apron open (F31, F32: up to 918 cm2 of trousers through the apron), for they belong to another bend of the elbow and the knee."""
+    """Clips that this outfit was never simulated in get no folds: its cloth hangs as on a man who stands and goes with the bones. An apron does so in all clips. Folds borrowed from the nearest simulated pose tore sleeves and apron open (F31, F32: up to 918 cm2 of trousers through the apron), for they belong to another bend of the elbow and the knee."""
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); F_ = man["files"]; raw = open(bp, "rb").read(); z, cl, _ = clips_of(name[-1].upper())
     # the first weights stay in the file as `w0`, so this can run again; what `hide` wrote after them goes, so run `hide` afterwards
-    F_.setdefault("w0", F_["w"]); man.setdefault("clips0", man["clips"]); F_["idx"], F_["pos"] = F_.pop("idx0", F_["idx"]), F_.pop("pos0", F_["pos"]); a, ty, s = F_["w0"]; end = a + int(np.prod(s)) * 4; assert end <= len(raw), name; w = np.frombuffer(raw, "<f4", int(np.prod(s)), a).reshape(s); old = man["clips0"]; man.pop("base", None)
-    have = [c for c in man["simulated"] if (name, c) not in FAILED]; W_, meta, at = [], {}, 0
+    F_.setdefault("w0", F_["w"]); man.setdefault("clips0", man["clips"]); first(F_); F_["idx"], F_["pos"] = F_.pop("idx0", F_["idx"]), F_.pop("pos0", F_["pos"]); a, ty, s = F_["w0"]; end = a + int(np.prod(s)) * 4; assert end <= len(raw), name; w = np.frombuffer(raw, "<f4", int(np.prod(s)), a).reshape(s); old = man["clips0"]; man.pop("base", None)
+    have = [c for c in man["simulated"] if (name, c) not in FAILED]; W_, meta, at, still = [], {}, 0, hanging(man, w)
     for c in CLIPN:
-        n = cl[c][1]; W_.append(w[old[c]["at"]:old[c]["at"] + n] if c in have else np.zeros((n, w.shape[1]), np.float32)); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
+        n = cl[c][1]; W_.append(w[old[c]["at"]:old[c]["at"] + n] if c in have and "apron" not in man["parts"] else np.tile(still, (n, 1))); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
     W_ = np.concatenate(W_).astype("<f4"); man["clips"] = meta; F_["w"] = [end, "f4", list(W_.shape)]
     with open(bp, "r+b") as fh: fh.truncate(end); fh.seek(end); fh.write(W_.tobytes())
     json.dump(man, open(jp, "w"))
@@ -304,7 +314,7 @@ COVERS = ("coat", "waistcoat", "apron", "bib")
 def hide(name):
     """Takes out the cloth that lies under a coat, waistcoat, apron or bib in every pose, as the viewer rebuilds it: nobody sees it, and in the
     few movements the viewer keeps it would come through. The first lists stay in the file as `idx0` and `pos0`, so this can run again."""
-    jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]; man.setdefault("base", F_["idx"][0] if "idx0" in F_ else len(raw)); F_.setdefault("idx0", F_["idx"]); F_.setdefault("pos0", F_["pos"])
+    jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]; first(F_); man.setdefault("base", F_["idx"][0] if "idx0" in F_ else len(raw)); F_.setdefault("idx0", F_["idx"]); F_.setdefault("pos0", F_["pos"])
     g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd = man["nd"]; idx, part = g("idx0").reshape(-1, 3), g("part"); pos, nrm, wi, ww, W, B, Bn = g("pos0"), g("nrm"), g("wi"), g("ww"), g("w"), g("bp"), g("bn")
     cov = [i for i, n in enumerate(man["parts"]) if n in COVERS]; inner = np.isin(part, [i for i, n in enumerate(man["parts"]) if n in ("trousers", "shirt", "button", "braces")]); v = np.where(inner)[0]; skin_ = np.where((part == man["parts"].index("arm")) & ~hands_of(wi, ww))[0]; ns = len(v); v = np.r_[v, skin_]
     CF = idx[np.isin(part[idx[:, 0]], cov)] if cov else idx[:0]; SF = idx[np.isin(part[idx[:, 0]], cov + [man["parts"].index("shirt")])]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); ok = np.zeros(len(v)); n_ = 0; D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((0, 28, 58)) for a in np.arange(12) * np.pi / 6])
@@ -324,25 +334,39 @@ def hide(name):
 
 def under(name):
     """Runs after `hide`. With cloth that goes with the bones, what lies under it must keep out of the way: skin and inner cloth that nobody sees on a man who stands or walks is
-    left out from 4 cm (skin) or 8 cm (cloth) inside the last place one sees, and what is left there is drawn in towards the bone the more, the deeper it lies (estimates)."""
+    left out from 4 cm (skin) or 8 cm (cloth) inside the last place one sees, and what is left there is drawn in towards the bone the more, the deeper it lies (estimates). It also takes over the bones of the cloth above it, so that both bend in the same places and the one
+    cannot come through the other; without that a bent elbow and knee still broke through."""
     from scipy.spatial import cKDTree
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]
-    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); idx, part = g("idx").reshape(-1, 3), g("part"); pos, nrm, wi, ww = g("pos0").copy(), g("nrm"), g("wi"), g("ww"); P_ = lambda q: [i for i, n in enumerate(man["parts"]) if n in q]
-    cov = P_(COVERS); cloth = np.where(np.isin(part, P_(("trousers", "shirt", "button", "braces", "tab", "buckle"))))[0] if cov else np.zeros(0, int); skin_ = np.where((part == man["parts"].index("arm")) & ~hands_of(wi, ww))[0]
-    CF = idx[np.isin(part[idx[:, 0]], cov)]; SF = idx[np.isin(part[idx[:, 0]], cov + P_(("shirt",)))]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((-15, 5, 28, 58)) for a in np.arange(16) * np.pi / 8]); seen = np.zeros(len(pos), int); used = np.zeros(len(pos), bool); used[idx.ravel()] = True
+    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); idx, part = g("idx").reshape(-1, 3), g("part"); pos, nrm, wi, ww, bp_, bn_ = g("pos0").copy(), g("nrm"), g("wi").copy(), g("ww").copy(), g("bp").copy(), g("bn").copy(); nd = man["nd"]; add = np.zeros_like(pos); add[:nd] = np.tensordot(hanging(man, g("w0")), bp_, 1); base_ = pos + add; P_ = lambda q: [i for i, n in enumerate(man["parts"]) if n in q]
+    cov = P_(COVERS); cloth = np.where(np.isin(part, P_(("trousers", "shirt", "button", "braces", "tab", "buckle"))))[0] if cov else np.zeros(0, int); sleeve = (ww * np.isin(wi, [i for i, b in enumerate(BONES) if b.split(".")[0] in ("uparm", "forea", "foreb", "hand") or b[0] == "f" and b[1].isdigit()])).sum(1) > .3; cloth = cloth[~sleeve[cloth]] if not P_(("coat",)) else cloth; skin_ = np.where((part == man["parts"].index("arm")) & ~hands_of(wi, ww))[0]
+    CF = idx[np.isin(part[idx[:, 0]], cov)]; SF = idx[np.isin(part[idx[:, 0]], P_(("coat", "shirt")))]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((-15, 5, 28, 58)) for a in np.arange(16) * np.pi / 8]); seen = np.zeros(len(pos), int); shut = np.zeros(len(pos)); used = np.zeros(len(pos), bool); used[idx.ravel()] = True
     for c, t in (("stand_rest", 0.), ("walk", 0.), ("walk", .25), ("walk", .5), ("walk", .75)):
-        n = man["clips"][c]["frames"]; R, r = resampled(z[c + "_R"], n)[int(t * n)], resampled(z[c + "_root"], n)[int(t * n)]; P = fk(J, R, r); Bt = P - np.einsum("bij,bj->bi", R, J); M = np.einsum("nk,nkij->nij", ww, R[wi]); X = np.einsum("nij,nj->ni", M, pos) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, nrm); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        n = man["clips"][c]["frames"]; R, r = resampled(z[c + "_R"], n)[int(t * n)], resampled(z[c + "_root"], n)[int(t * n)]; P = fk(J, R, r); Bt = P - np.einsum("bij,bj->bi", R, J); M = np.einsum("nk,nkij->nij", ww, R[wi]); X = np.einsum("nij,nj->ni", M, base_) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, nrm); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
         for v, C_ in ((cloth, CF), (skin_, SF)):
             if not len(v) or not len(C_): continue
-            b = BVH(X.astype(float), C_); k, e = np.nonzero(N[v] @ D.T > .3); t_ = b.rays(X[v[k]] - N[v[k]] * .02, D[e], 2.)[0]; free = np.bincount(k[~((t_ > 0) & (t_ < 1.9))], minlength=len(v)); seen[v] += free > 1
-    out = np.zeros(len(pos), bool)
+            b = BVH(X.astype(float), C_); k, e = np.nonzero(N[v] @ D.T > .3); t_ = b.rays(X[v[k]] - N[v[k]] * .02, D[e], 2.)[0]; free = np.bincount(k[~((t_ > 0) & (t_ < 1.9))], minlength=len(v)); seen[v] += free > 1; shut[v] += (1 - free / np.maximum(np.bincount(k, minlength=len(v)), 1)) / 5
+    out = np.zeros(len(pos), bool); Vs = figure(m)["V"]; Ns = vnormals(Vs, tri_fan(mh_base()["F"]))
     for v, far, cap, k_ in ((cloth, .080, .034, .5), (skin_, .040, .014, .5)):
         v = v[used[v]]
         if not len(v): continue
-        s_ = v[seen[v] > 0]; d = cKDTree(pos[s_]).query(pos[v])[0] if len(s_) else np.full(len(v), 9.); out[v[d > far]] = True; pos[v] -= nrm[v] * np.minimum(np.maximum(d - .004, 0) * k_, cap)[:, None]
+        s_ = v[seen[v] > 0]; d = cKDTree(base_[s_]).query(base_[v])[0] if len(s_) else np.full(len(v), 9.); out[v[d > far]] = True; C_ = SF if v[0] in set(skin_) else CF; bare = v[0] in set(skin_); n_ = nrm[v].copy() if bare else Ns[cKDTree(Vs).query(base_[v], k=12)[1]].mean(1); n_ /= np.maximum(np.linalg.norm(n_, axis=1, keepdims=True), 1e-9)   # out of the body, for the folded edge of a cloth has normals every way
+        c_ = np.clip((shut[v] - .2) / .3, 0, 1); move = -n_ * (np.minimum(np.maximum(d - .004, 0) * k_, cap) + (0. if bare else .010) * c_)[:, None]
+        back = np.where(sleeve[v], .025, .05)[:, None]
+        for dir_ in () if bare else (n_, np.tile([0., 0., 1.], (len(v), 1))):   # at least 16 mm under the cloth of a standing man, square to the body and seen from in front
+            o_ = base_[v] + move; t_ = BVH(base_.astype(float), C_).rays((o_ - dir_ * back).astype(float), dir_.astype(float), .08)[0]; t_ = np.where((t_ > 0) & (t_ < .08), t_, .08); move -= dir_ * (np.maximum(back[:, 0] + .016 - t_, 0) * c_)[:, None]
+        pos[v] += move
+        C_ = np.unique(C_); q = np.clip(d / (.4 * far), 0, 1); q = np.maximum(q * q * (3 - 2 * q), 0 if bare else np.clip((shut[v] - .35) / .25, 0, 1))[:, None]; dd, kk = cKDTree(base_[C_]).query(base_[v], k=8); a_ = 1 / np.maximum(dd, 1e-3); a_ /= a_.sum(1, keepdims=True)
+        full = np.zeros((len(v), len(BONES))); rows = np.arange(len(v))[:, None]; np.add.at(full, (np.repeat(rows, wi.shape[1], 1), wi[v]), ww[v] * (1 - q))
+        for e in range(8): cv = C_[kk[:, e]]; np.add.at(full, (np.repeat(rows, wi.shape[1], 1), wi[cv]), ww[cv] * q * a_[:, e:e + 1])
+        top = np.argsort(-full, 1)[:, :wi.shape[1]]; t_ = np.take_along_axis(full, top, 1); wi[v] = top; ww[v] = t_ / t_.sum(1, keepdims=True); pos[v] += add[v] * q; m_ = v < nd; bp_[:, v[m_]] *= 1 - q[m_][None]; bn_[:, v[m_]] *= 1 - q[m_][None]
     drop = out[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); a = len(raw)
-    with open(bp, "r+b") as fh: fh.seek(a); fh.write(new); fh.write(pos.astype("<f4").tobytes())
-    F_["idx"] = [a, "u4", [int((~drop).sum()), 3]]; F_["pos"] = [a + len(new), "f4", list(pos.shape)]; json.dump(man, open(jp, "w")); print("  %s: %d of %d more triangles left out, %d points drawn in" % (name, drop.sum(), len(idx), (~out[np.r_[cloth, skin_]]).sum()), flush=True)
+    with open(bp, "r+b") as fh:
+        fh.seek(a); fh.write(new); F_["idx"] = [a, "u4", [int((~drop).sum()), 3]]
+        for n, q in (("pos", pos), ("wi", wi), ("ww", ww), ("bp", bp_), ("bn", bn_)):
+            if n != "pos": F_[n + "0"] = F_[n]
+            fh.write(b"\0" * (-fh.tell() % 4)); F_[n] = [fh.tell(), F_[n][1], list(q.shape)]; fh.write(q.astype("<" + F_[n][1]).tobytes())
+    json.dump(man, open(jp, "w")); print("  %s: %d of %d more triangles left out, %d points drawn in" % (name, drop.sum(), len(idx), (~out[np.r_[cloth, skin_]]).sum()), flush=True)
 
 
 def own_first(X, f_, P, N, d):

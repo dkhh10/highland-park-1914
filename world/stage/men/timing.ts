@@ -199,6 +199,13 @@ export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: 
   if (way > 1e-4) s.along = (s.along ?? 0) + ((dx * Math.sin(heading) + dz * Math.cos(heading)) / way - (s.along ?? 0)) * Math.min(1, dt / 0.15);
   const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;
 }
+/** Short steps back or to the side with empty hands while he waits or works (F53): he keeps his face to the work and moves his feet, he does not turn into the way and walk off. True while he does; the stance then makes the steps. Way and facing more than 0.7 rad apart, no faster than 0.6 m/s (core's rule), with a margin so that it does not flicker. */
+export interface Shuffle { on: boolean; x: number; z: number }
+export function shuffles(s: Shuffle, p: Pick<TimedPose, "action" | "carrying" | "speed" | "op"> & { handling?: unknown }, dx: number, dz: number, heading: number, dt: number): boolean {
+  const way = Math.hypot(dx, dz); if (p.action !== "wait" && p.action !== "work" || p.carrying || p.handling || p.op === "stage.drive" || p.speed <= STILL || p.speed > (s.on ? 0.75 : 0.62) || way > 0.8 * Math.max(dt, 0.02)) { s.on = false; s.x = s.z = 0; return false; }
+  if (way > 1e-4) { const k = s.x || s.z ? Math.min(1, dt / 0.1) : 1; s.x += (dx / way - s.x) * k; s.z += (dz / way - s.z) * k; }
+  const l = Math.hypot(s.x, s.z); return (s.on = l > 0.2 && (s.x * Math.sin(heading) + s.z * Math.cos(heading)) / l < Math.cos(s.on ? 0.5 : 0.7));
+}
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number }
 /** Phase of every walking clip at which the man stands on his left foot and the right one passes it; half a round later the other way about (read off the bones; feet.test.ts checks it). Who sets off begins there, for his feet stood side by side; who changes from one walk to another keeps his step. */
