@@ -116,14 +116,15 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     const count = l.t >= (o.from ?? 0) && f.dt > 0, dt = l.plant - last, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1; last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
+      const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
       for (const s of now.values()) {
         if (MACHINE.has(s.part)) continue;
         const far = s.c.distanceTo(eye); if (far > FAR) continue;
         const wheel = s.part.startsWith("wheel_") && s.part !== "wheel_rack", view = v.copy(s.c).sub(eye).normalize().dot(look) > 0.68;
         let q = old.get(`${s.part}|${s.key}`);
         // piles count their parts anew when one is taken: then the part that was nearest to this place is the same one
-        if (!q || q.c.distanceTo(s.c) > 0.12) {
-          q = undefined; let d = 0.12; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
+        if (!q || q.c.distanceTo(s.c) > same) {
+          q = undefined; let d = same; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
           if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); add("appears"); continue; }
         }
         const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) continue;
