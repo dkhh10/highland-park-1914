@@ -137,7 +137,10 @@ the rear wheel, where his foot went into the tyre).
 **Estimate: steering** (`world/stage/steer.ts`). Front wheels turn about their king bolts, 48 apart (S131 Fig.4, Fig.32); the steering wheel turns about
 its column. S131 pp.127-128 with Fig.35: planet gears under the wheel, the post "moves in the same direction as the hand wheel but travels slower";
 Pagé gives no ratio (full text searched). 4 to 1 is an estimate, as is that a hand goes along with
-the rim for 0.6 rad before the rim slips through it. Pagé gives no turning circle either; the curves are those of the core (`way.ts`).
+the rim for 0.6 rad before the rim slips through it. Pagé gives no turning circle either. The curve is D260's: 2.8 m at the rear axle, an
+estimate (`CIRCLE` in `core/way.ts`); a wider one does not fit the hall. The limit for the front wheels in the clash test (42.2 degrees plus 0.6 for the steps of
+the way) is computed from that same number and the wheelbase, so it is the same estimate and no second check of it. The 6 cars of 1913 and 2 of 1914 that an
+earlier limit of 37.8 degrees reported are settled by that ruling, not found to be right.
 
 **Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that
 of the nut under the king bolt in the same asset). It is drawn within 20 m along the line only. A wheel that is not fitted has an open hub. When a wheel is lifted, a spoke lies level so that both hands find one; the small turn this
@@ -153,7 +156,8 @@ At 20 of the 50 stands of the east row the rear axle would lie in a column (12 f
 hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
 **Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
 visitor does not look at the place or men stand before it (all of it nearer than 12 m, 90 % farther off), at the latest when somebody takes hold of it. A part for which the hands
-of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E).
+of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E). This is a trick, flaw F47;
+`contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS").
 
 **Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
 R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand
