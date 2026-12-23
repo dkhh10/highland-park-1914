@@ -510,10 +510,11 @@ export class ChoreoB {
       if (!on || has(on.id)) return;
       // where the car will be when the part goes home
       const v = this.lineAt(`chassis.B.line${line}`, t).v, spot = atCar(part, { x: on.x, z: on.z - v * (S.seat / 2), heading: NORTH }, s.side);
-      Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null }); q.put = spot;
+      Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null, via: this.pastWheel(spot, on, a) }); q.put = spot;
       if (stands(spot)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: a.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
       return;
     }
+    if (on && a.z < on.z - CAR.axle - CAR.wheelR && Math.abs(a.x - on.x) < CAR.hub + 0.1) { g.via = [[g.x, a.z]]; g.back = true; } // a step back past the front wheel first, then along the car
     if (!on || !op || has(on.id)) return; // he waits for his car, or works on what he has put on
     // one at a time, or two men would lift the same piece; the other waits until he has gone
     Object.assign(g, { action: "wait", target: null });
@@ -528,6 +529,11 @@ export class ChoreoB {
     if (e >= S.reach + S.grip + S.lift) { q.have = true; q.at = -1; this.atTable.delete(table); hold("move", 0, 1, on.id); return; }
     g.fixed = true;
     if (e < S.reach) hold("reach", e / S.reach, S.reach, on.id); else if (e < S.reach + S.grip) hold("grip", (e - S.reach) / S.grip, S.grip, on.id); else hold("lift", (e - S.reach - S.grip) / S.lift, S.lift, on.id);
+  }
+  /** A place before the front axle, near the middle of the car: the wheel stands beside the straight way to it, so he goes in from ahead of the wheel. */
+  private pastWheel(p: { x: number; z: number }, c: { x: number; z: number }, from: { x: number; z: number }): P2[] | undefined {
+    const side = Math.sign(p.x - c.x), out = c.x + side * (CAR.hub + 0.35), wheel = c.z - CAR.axle - CAR.wheelR; // cars go north, -z
+    return p.z < wheel && from.z > wheel - 0.05 ? [[out, p.z]] : undefined;
   }
   private aisleX(line: 1 | 2 | 3): number {
     return line === 3 ? B.lineX[2] - 1.75 : (B.lineX[0] + B.lineX[1]) / 2;

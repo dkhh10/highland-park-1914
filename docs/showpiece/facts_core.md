@@ -85,6 +85,9 @@ late catches up while unloading.
 | A finished chassis runs on to the starting drive; the man of operation 45 drives it out through door D into John R Street | start on the drive: S106 p.672; that this man drives: estimate; exit and direction: estimate from the plan |
 | The driver gets on by the step at the car's side (`BOARD_STEPS` in `board.ts`: reach, grip, lift, move, seat, release); the car starts only after that, and at the kerb he gets off the same way backwards, with the car standing. After the last operation, so outside the simulation | estimate |
 | Walking and driving speeds (men up to 1.8 m/s, cars up to 1.8 m/s) | estimate |
+| How a man goes (`agent.ts`, `walkTo` in `wheels.ts`): he turns on the spot until his way is less than 40 degrees beside him, faces where his way goes 0.2 s later, slows down in a bend to as little as 0.3 m/s, and turns to his work while he arrives. A way of up to 0.6 m he goes in side steps, at 0.6 m/s at most, and so the last 0.35 m. After putting on the radiator he steps back past the front wheel before he turns. Before 23 December he walked 35 to 110 degrees beside where he faced, and his thigh swung into the wheel (F53) | estimate |
+| Who takes hold of a part comes from his own place to his place at the part within half a second, on a way that only gets shorter, no faster than a man steps; from then on he stands exactly there. Before, he had to be there in the same picture: that was a jump of up to 26 cm (`stance.test.ts`) | estimate |
+| The first wheel stands at the car before operation 33 begins, whatever the stagger of the man | estimate |
 
 **Zones and the plan's supply points** (metres from the south end of a line). The simulation places
 the operations evenly (`chassis.B.station.zone_length`, estimate); the 1914 plan shows where parts came down.
