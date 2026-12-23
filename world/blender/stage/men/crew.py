@@ -264,6 +264,27 @@ def outfit(name, log=True):
     at.write(os.path.join(CACHE, "outfit_" + name)); return parts
 
 
+COVERS = ("coat", "waistcoat", "apron", "bib")
+def hide(name):
+    """Takes out the cloth that lies under a coat, waistcoat, apron or bib in every pose, as the viewer rebuilds it: nobody sees it, and in the
+    few movements the viewer keeps it would come through. The first lists stay in the file as `idx0` and `pos0`, so this can run again."""
+    jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]; man.setdefault("base", F_["idx"][0] if "idx0" in F_ else len(raw)); F_.setdefault("idx0", F_["idx"]); F_.setdefault("pos0", F_["pos"])
+    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd = man["nd"]; idx, part = g("idx0").reshape(-1, 3), g("part")[:nd]; pos, nrm, wi, ww, W, B, Bn = g("pos0")[:nd], g("nrm")[:nd], g("wi")[:nd], g("ww")[:nd], g("w"), g("bp"), g("bn")
+    cov = [i for i, n in enumerate(man["parts"]) if n in COVERS]; inner = np.isin(part, [i for i, n in enumerate(man["parts"]) if n in ("trousers", "shirt", "button", "braces")]); v = np.where(inner)[0]
+    if not cov: return print("  %s: nothing lies over it" % name)
+    CF = idx[np.isin(part[np.minimum(idx[:, 0], nd - 1)], cov) & (idx[:, 0] < nd)]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); ok = np.zeros(len(v)); n_ = 0; D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((0, 28, 58)) for a in np.arange(12) * np.pi / 6])
+    for c, d in man["clips"].items():
+        R = resampled(z[c + "_R"], d["frames"]); r = resampled(z[c + "_root"], d["frames"])
+        for t in range(0, d["frames"], max(4, d["frames"] // 6)):
+            P = fk(J, R[t], r[t]); w = W[d["at"] + t]; X0 = pos + np.tensordot(w, B, 1); N0 = nrm + np.tensordot(w, Bn, 1); Bt = P - np.einsum("bij,bj->bi", R[t], J); M = np.einsum("nk,nkij->nij", ww, R[t][wi]); X = np.einsum("nij,nj->ni", M, X0) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, N0); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+            # seen from any side at eye height or above? Counted from 25 mm inside the cloth, so that a place which comes through counts as covered
+            O = X[v] - N[v] * .025; b = BVH(X.astype(float), CF); a = N[v] @ D.T > .35; k, e = np.nonzero(a); t_ = b.rays(O[k], D[e], 2.)[0]; free = np.zeros(len(v), bool); free[k[~((t_ > 0) & (t_ < 1.9))]] = True; ok += ~free; n_ += 1
+    h = np.zeros(len(g("pos")), bool); h[v[ok >= n_ * .90]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
+    push = np.array(g("pos0")); push[v] -= nrm[v] * (.010 * np.clip((ok / n_ - .4) / .4, 0, 1))[:, None]   # and what is covered most of the time lies a little deeper
+    with open(bp, "r+b") as fh: fh.truncate(base); fh.seek(base); fh.write(push.astype("<f4").tobytes()); fh.write(new)
+    F_["pos"] = [base, "f4", list(push.shape)]; base += push.nbytes; F_["idx"] = [base, "u4", [int((~drop).sum()), 3]]; json.dump(man, open(jp, "w")); print("  %s: %d of %d triangles lie hidden" % (name, drop.sum(), len(idx)), flush=True)
+
+
 # ------------------------------------------------------------------ what the hands hold
 WRENCHES = ("line_wrench", "frame_low", "line_low", "bend_low", "kneel", "stand_tool")
 
@@ -347,6 +368,9 @@ if __name__ == "__main__":
     elif a == "list": listing()
     elif a == "pictures": pictures()
     elif a == "tools": tools()
+    elif a == "hide":
+        for n in INFO:
+            if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): hide(n)
     elif a == "outfit":
         for n in sys.argv[2:]: outfit(n)
     elif a == "maps":
