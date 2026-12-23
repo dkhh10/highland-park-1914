@@ -39,7 +39,9 @@ is an estimate. Source ids: `docs/sources.md`. Recordings: `docs/showpiece/credi
 | Fall-off with distance in a flat room | Kuttruff's law, quoted from memory, not checked in the book |
 | Cars, men and stock take 0.2 dB per metre out of every path beyond 4 m | a full shop is quieter at a distance than an empty hall; the number is an estimate |
 | Ring and click between 5.5 and 14.5 kHz on metal blows | the recordings end near 9 kHz; free modes struck by the impacts found in the recording itself |
-| The ten nearest men at work keep their level; what is further steps back by up to 18 dB; the hall is mixed at 60 % of its computed level; feet, wheels and talk lose their low end with distance | a choice of the mix, not physics: two ears in a hall single one man out, a recording needs help |
+| The ten nearest men at work keep their level; what is further steps back by up to 18 dB; the hall is mixed at 50 % of its computed level; feet, wheels and talk lose their low end with distance | a choice of the mix, not physics: two ears in a hall single one man out, a recording needs help |
+| 1914: hoist rattle 6 dB, fittings set down 4, wrenches and final pulls 2, and everything but the chain another 4 beyond some 8 m quieter than the same sound in 1913 | a choice of the mix, not physics: the chain leads, the small sounds around it step back |
+| A link seats and its roller drops 0.04 s later (0.17 s until round 2) | estimate; at 0.17 s each link was heard as two strokes |
 | Highs lost behind men and cars, 14 m reference distance | estimate |
 | 50 % of the scattered sound is heard at the source, the rest from the hall | floor and slab are close, their echoes come within some 20 ms and fuse with the blow |
 | Real loudness range compressed to 86 %; the ear settles within seconds and takes back two fifths of the difference to 82 dB, at most 9 dB | so that steps and hammers fit on ordinary speakers; the same law for both years |
@@ -73,9 +75,25 @@ taken; `tools/stage_audio_render.ts --tape` renders that and puts it into the fi
 
 ## 5. Measured (tools/stage_audio_render.ts, 22 Dec 2026)
 
-The tables below were measured with the fitted worker values, before the model of record (D253). With D253,
-levels untouched, so far only the walks: 1913 129 events a minute, share 16 %, 93 % of seconds, median event
-8.5 dB, chain step -0.02; 1914 202, 24 %, 100 %, 12.0 dB, 0.35. The six places are not measured again yet.
+### With the model of record (D253), 23 Dec 2026
+
+Standing still for 30 s, the same levels as in round 2 -> after tuning. Aims: section 6, unchanged; bold misses them.
+
+| | Events a minute | Share of time 6 dB up | Seconds with an event | Bed, dB(A) | Median event | Chain step |
+|---|---|---|---|---|---|---|
+| 1913 entrance | 88 -> **148** | 17 -> 21 % | 80 -> 97 % | -37.9 -> -40.7 | 8.9 -> **8.9** dB | 0.01 -> 0.01 |
+| 1913 middle | 194 -> 194 | 22 -> 26 % | 97 -> 97 % | -39.6 -> -41.7 | 10.9 -> 13.0 dB | 0.01 -> 0.01 |
+| 1913 end | 166 -> 198 | 16 -> 20 % | 93 -> 100 % | -38.0 -> -39.4 | 9.9 -> 11.0 dB | -0.02 -> 0.01 |
+| 1914 entrance | 184 -> 146 | 20 -> 22 % | 100 -> 100 % | -39.9 -> -43.9 | 11.7 -> 9.6 dB | 0.34 -> 0.45 |
+| 1914 middle | 180 -> 136 | 30 -> **28** % | 100 -> 100 % | -44.3 -> -48.1 | 16.3 -> 17.2 dB | 0.52 -> 0.52 |
+| 1914 end | 142 -> **88** | 21 -> 17 % | 100 -> 90 % | -41.2 -> -42.2 | 14.8 -> 16.7 dB | 0.65 -> 0.68 |
+
+The 60 s walks: 1913 129 -> 169 events a minute, 16 -> 20 %, median 8.5 -> 9.0 dB, -27.8 -> -28.0 LUFS; 1914
+202 -> 170, 24 -> 24 %, 12.0 -> 12.0 dB, -28.1 -> -30.2 LUFS. One half-minute is a small sample: whether a part
+falls near the visitor moves the count by tens. In 1914 each link counted twice, once for its seat and once for its drop,
+which made about 100 of the events a minute; in 1913 wheels, knocks and feet covered the tools.
+
+### Rounds 1 and 2, with the fitted worker values (22 Dec 2026)
 
 Nobody has listened to it yet. The same 60 s walk in both years, rendered offline, first version and round 2:
 
