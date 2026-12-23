@@ -7,6 +7,8 @@ import { numberOf, playOf, sizeOf, widthOf } from "../timing";
 
 const pose = (o: object = {}) => ({ x: 10, y: 0, z: 5, heading: 0.3, action: "wait" as const, target: null, carrying: null, ...o }) as Parameters<typeof stand>[1];
 const DT = 1 / 60;
+/** Fastest that a man's feet carry him while he takes hold of a part (m/s): the limit of core/test/wheels.test.ts. */
+const STEP = 2.3;
 describe("stance", () => {
   it("brings the hands to the height of the work, by the arms or by the back", () => {
     for (const [clip, y] of [["rail_fit", .90], ["rail_fit", 1.03], ["low_fit", .68], ["line_fit", 1.22], ["frame_low", .68], ["bend_low", .5]] as const) {
@@ -40,7 +42,10 @@ describe("stance", () => {
         let s = men.get(p.id); const fresh = !s; if (!s) men.set(p.id, (s = stance())); const n = numberOf(p.id), { clip } = playOf(p, year, f.t), [x, z, px, pz, h] = [s.x, s.z, s.px, s.pz, s.h];
         stand(s, p, clip, n, DT, sizeOf(n), widthOf(n)); const off = Math.hypot(s.x - p.x, s.z - p.z), own = Math.hypot(p.x - px, p.z - pz), moved = Math.hypot(s.x - x, s.z - z);
         if (!bound(p)) since.delete(p.id); else { // he comes from his own place in his first steps: the way left only shrinks, and is gone in half a second (a snap would be a jump)
-          const q = since.get(p.id) ?? { t: 0, off: APART_MAX + 0.05 }; if (off > q.off + 1e-9 || q.t > 0.5 && off > 0.005) bad.push(`${year} ${p.id} bound for ${q.t.toFixed(2)} s, still ${off.toFixed(3)} off`); since.set(p.id, { t: q.t + DT, off }); } if (off > 0.75) far++;
+          // Until 23 December he had to be exactly there in the very picture in which he takes hold: that demanded the snap we fight. It stays bounded: the way left only shrinks, no faster
+          // than a man steps, and after half a second he is exactly there. That his palms are on the part from the grip on, within 3 cm, is cars/test/contact.test.ts.
+          const q = since.get(p.id) ?? { t: 0, off: APART_MAX + 0.05 }; if (off > q.off + 1e-9 || q.t > 0.5 && off > 0.005) bad.push(`${year} ${p.id} bound for ${q.t.toFixed(2)} s, still ${off.toFixed(3)} off`);
+          if (!fresh && i > 0 && p.op !== "stage.drive" && moved > Math.max(own, STEP * DT) + 0.001) bad.push(`${year} ${p.id} ${p.action} ${p.handling?.part ?? ""} ${p.handling?.phase ?? ""} takes his place at ${(moved / DT).toFixed(2)} m/s`); since.set(p.id, { t: q.t + DT, off }); } if (off > 0.75) far++;
         if (!fresh && i > 0 && !bound(p) && own < 0.2 && moved > own + 0.08) bad.push(`${year} ${p.id} ${p.action} ${clip} jumps ${moved.toFixed(3)} at ${i}`); void h;
       } });
       expect(bad.slice(0, 6)).toEqual([]); expect(far).toBeLessThan(200);

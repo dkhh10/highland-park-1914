@@ -49,9 +49,11 @@ type Car = Pick<CarPose, "x" | "y" | "z" | "heading">;
 
 /** Half the length of the rear axle, and what must be free between its end and a column (m). */
 const AXLE = 0.75, FREE = 0.05;
+/** The two men stand 0.34 m behind the axle, and need 0.2 m more behind them (m). To the side they are narrower than the axle is long. */
+const BEHIND = 0.54;
 const kits = new Map<string, V3>();
 /**
- * Where the part lies beside this car (as `kit`). The rear axle would lie in a column at 20 of the 50 stands of the east row: there it lies
+ * Where the part lies beside this car (as `kit`). The rear axle or its men would meet a column at some stands of both rows: there it lies
  * farther along the row, as little as it takes, so that it and both men are clear.
  */
 export function kitOf(part: CrewPart, car: Car): V3 {
@@ -59,7 +61,7 @@ export function kitOf(part: CrewPart, car: Car): V3 {
   const key = `${car.x.toFixed(1)}/${car.z.toFixed(1)}`, had = kits.get(key); if (had) return had;
   const s = Math.sin(car.heading), c = Math.cos(car.heading), a0 = C.kit[2] - 1.27; let l0 = C.kit[0];
   for (const x of COLUMN_X) for (const z of COLUMN_Z) {
-    const dx = x - car.x, dz = z - car.z, a = dx * s + dz * c, l = dx * c - dz * s; if (Math.abs(a - a0) > COLUMN_HALF + 0.1 || Math.abs(l - C.kit[0]) >= AXLE + COLUMN_HALF + FREE) continue;
+    const dx = x - car.x, dz = z - car.z, a = dx * s + dz * c, l = dx * c - dz * s; if (a > a0 + COLUMN_HALF + 0.1 || a < a0 - BEHIND - COLUMN_HALF || Math.abs(l - C.kit[0]) >= AXLE + COLUMN_HALF + FREE) continue;
     l0 = l < C.kit[0] ? l + AXLE + COLUMN_HALF + FREE : l - AXLE - COLUMN_HALF - FREE;
   }
   const r: V3 = [l0, C.kit[1], C.kit[2]]; if (kits.size > 500) kits.clear(); kits.set(key, r); return r;

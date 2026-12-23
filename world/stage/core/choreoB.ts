@@ -53,6 +53,8 @@ const FRAME_ABOVE_TYRE = 0.52;
 
 /** Farthest place his hands get to with a small step and a small lean (m on the floor plane, from the men's clips). */
 const ARM = 0.78, CLOSER = 0.22;
+/** Whoever is first seen this long after his operation began has put his part on (ms, estimate). */
+const FETCH_LATE = 9000;
 /** The driver's place in the car, chassis-local: forward, left, up (m): where he touches the seat, the origin of his clip. Agreed with cars and men. */
 const SEAT: [number, number] = [-0.3, 0.2], SEAT_UP = 0.92;
 /** How far from the car's axis he stands before he climbs in: close to the frame, between the wheels (m), and his speed on the way up (m/s; estimates). */
@@ -422,7 +424,7 @@ export class ChoreoB {
         const o = this.agents.get(r.s.m)!; // his place is close at the car, between its axles, until he has stepped back
         if (near > 0.01 || (o.inside && Math.abs(o.z - z) < 0.6 && side * (o.x - x) > 0.01)) { o.inside = true; this.close.add(r.s.m); } else this.close.delete(r.s.m);
         if (r.lift) this.atHoist(r.s, out.get(r.s.m)!, r.lift, t, line);
-        if (side === fetchSide(line)) { if (isFetched(FETCHED[opNumber(r.s.st)]?.part)) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, prog, t, line); else this.fetchPart(r.s, out.get(r.s.m)!, r.on, prog, t, line); }
+        if (side === fetchSide(line)) { if (isFetched(FETCHED[opNumber(r.s.st)])) this.fetchInHand(r.s, out.get(r.s.m)!, r.on, w, t, line); }
       });
     }
     // operation 3 fetches the next frame from the stack when its chassis is done
@@ -470,36 +472,6 @@ export class ChoreoB {
     }
     return out;
   }
-  /**
-   * Tank, dash and radiator come from a stock beside the line, two of them on the platform over it. The first man of
-   * the operation takes one down, holds it until his car is there and puts it on (that he does it: estimate).
-   */
-  private fetchPart(s: Seat, g: Goal, on: Car | null, prog: number, t: number, line: 1 | 2 | 3): void {
-    const F = FETCHED[opNumber(s.st)];
-    if (!F) return;
-    let q = this.hands.get(s.m);
-    if (!q) this.hands.set(s.m, (q = { have: !on || prog < F.on, at: -1 }));
-    const got = on ? this.given.get(on.id)?.has(F.part) ?? false : false;
-    if (q.have && on && g.action === "work" && prog >= F.on && !got) {
-      q.have = false; q.at = -1;
-      (this.given.get(on.id) ?? this.given.set(on.id, new Set()).get(on.id)!).add(F.part);
-    }
-    if (q.have) { g.carrying = F.part; g.going = "carry"; g.reach = "waist"; return; }
-    if (on && (this.given.get(on.id)?.has(F.part) ?? false) && prog < F.next) return; // his hands are still on it
-    // every platform ends in a slide down to a table: one between lines 1 and 2, one west of line 3 (estimate; S147 p.23 has a chute for the dash)
-    const zone = ZONES[opNumber(s.st)].mid, a = this.agents.get(s.m)!, table = `${line === 3}.${F.part}`, x = g.x - s.side * 0.2, z = B.southZ - (zone + 0.5);
-    // one at a time, or two men would lift the same piece; the other waits at his car
-    const there = this.atTable.get(table), man = there && this.hands.get(there);
-    if (there && there !== s.m && man && !man.have) return;
-    this.atTable.set(table, s.m);
-    Object.assign(g, { key: `fetch:${s.m}`, x, z, heading: -s.side * Math.PI / 2, action: "work", reach: "waist", target: [x - s.side * 0.42, 1.12, z], carrying: null, going: "walk" });
-    if (Math.hypot(a.x - x, a.z - z) < 0.12) {
-      if (q.at < 0) q.at = t;
-      const up = (t - q.at - 1300) / CARRY.up; // it comes into his hands while he still stands there
-      if (up > 0) g.carrying = F.part;
-      if (up >= 1) { q.have = true; q.at = -1; this.atTable.delete(table); }
-    } else q.at = -1;
-  }
   /** The car whose motor these two men bring over next: they are at their places before it comes into their zone, unless they still work on the one before. */
   private hoistCar(s: Seat, w: WorkerView | undefined): Car | null {
     const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && a < DROP.unhook; });
@@ -513,13 +485,16 @@ export class ChoreoB {
     a.inside = true; // he stands between the wheels' places: there are none on the car yet
     if (p && there) g.handling = { part: "hoist_motor", at: "", slot, crew: 2, phase: p.phase, u: p.u, ms: (p.m / Math.max(v, 0.001)) * 1000, carId: c.id };
   }
-  /** Tank and radiator (fetch.ts): never without his hands, from the table to the car. The operation keeps its time: he seats the part where it went on before. */
-  private fetchInHand(s: Seat, g: Goal, on: Car | null, w: WorkerView | undefined, prog: number, t: number, line: 1 | 2 | 3): void {
-    const F = FETCHED[opNumber(s.st)], part = F.part as FetchPart, at = s.side > 0 ? "l" : "r", S = FETCH_STEPS;
+  /**
+   * Tank, dash and radiator (fetch.ts), never without his hands. When his operation begins he takes the part from the table, brings it over and puts it on; the rest of the operation he works on it.
+   * The operation keeps its time. Until then he waits with empty hands: nobody holds a radiator while a car comes nearer at the pace of the chain.
+   */
+  private fetchInHand(s: Seat, g: Goal, on: Car | null, w: WorkerView | undefined, t: number, line: 1 | 2 | 3): void {
+    const part = FETCHED[opNumber(s.st)] as FetchPart, at = s.side > 0 ? "l" : "r", S = FETCH_STEPS, op = w?.op;
     const has = (id: number) => this.given.get(id)?.has(part) ?? false, give = (id: number) => (this.given.get(id) ?? this.given.set(id, new Set()).get(id)!).add(part);
     const hold = (phase: Handling["phase"], u: number, sec: number, carId: number): void => { g.handling = { part, at, slot: 0, crew: 1, phase, u, ms: sec * 1000, carId }; g.carrying = null; g.reach = "waist"; g.going = "carry"; };
     let q = this.hands.get(s.m);
-    if (!q) { this.hands.set(s.m, (q = { have: !on || prog < F.on, at: -1 })); if (!q.have) give(on!.id); }
+    if (!q) { this.hands.set(s.m, (q = { have: false, at: -1 })); if (on && op && t - op.startT > FETCH_LATE) give(on.id); } // seen for the first time in the middle of it: the part is on
     const a = this.agents.get(s.m)!, stands = (p: Spot) => !a.moving && Math.hypot(a.x - p.x, a.z - p.z) < 0.05;
     if (q.seat) {
       const e = (t - q.seat.t) / 1000, id = q.seat.car, c = this.body.get(id);
@@ -532,17 +507,17 @@ export class ChoreoB {
     }
     if (q.have) {
       hold("move", 0, 1, on && !has(on.id) ? on.id : -1);
-      const op = w?.op;
-      if (!on || !op || has(on.id)) return;
-      // where the car will be when the part goes home; he is there before that and waits with it in his hands
-      const from = Math.max(t, op.startT + F.on * (op.endT - op.startT)), v = this.lineAt(`chassis.B.line${line}`, t).v;
-      const spot = atCar(part, { x: on.x, z: on.z - (v * (from - t)) / 1000 - v * (S.seat / 2), heading: NORTH }, s.side);
-      Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null }); q.put = spot;
-      if (g.op && prog >= F.on && stands(spot)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: a.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
+      if (!on || has(on.id)) return;
+      // where the car will be when the part goes home
+      const v = this.lineAt(`chassis.B.line${line}`, t).v, spot = atCar(part, { x: on.x, z: on.z - v * (S.seat / 2), heading: NORTH }, s.side);
+      Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null, via: this.pastWheel(spot, on, a) }); q.put = spot;
+      if (stands(spot)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: a.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
       return;
     }
-    if (on && has(on.id) && prog < F.next) return; // his hands are still on it
-    // one at a time, or two men would lift the same piece; the other waits at his car
+    if (on && a.z < on.z - CAR.axle - CAR.wheelR && Math.abs(a.x - on.x) < CAR.hub + 0.1) { g.via = [[g.x, a.z]]; g.back = true; } // a step back past the front wheel first, then along the car
+    if (!on || !op || has(on.id)) return; // he waits for his car, or works on what he has put on
+    // one at a time, or two men would lift the same piece; the other waits until he has gone
+    Object.assign(g, { action: "wait", target: null });
     const table = `${line === 3}.${part}`, there = this.atTable.get(table), man = there && this.hands.get(there);
     if (there && there !== s.m && man && !man.have) return;
     this.atTable.set(table, s.m);
@@ -551,9 +526,14 @@ export class ChoreoB {
     if (q.at < 0 && !stands(spot)) return;
     if (q.at < 0) q.at = t;
     const e = (t - q.at) / 1000;
-    if (e >= S.reach + S.grip + S.lift) { q.have = true; q.at = -1; this.atTable.delete(table); hold("move", 0, 1, -1); return; }
+    if (e >= S.reach + S.grip + S.lift) { q.have = true; q.at = -1; this.atTable.delete(table); hold("move", 0, 1, on.id); return; }
     g.fixed = true;
-    if (e < S.reach) hold("reach", e / S.reach, S.reach, -1); else if (e < S.reach + S.grip) hold("grip", (e - S.reach) / S.grip, S.grip, -1); else hold("lift", (e - S.reach - S.grip) / S.lift, S.lift, -1);
+    if (e < S.reach) hold("reach", e / S.reach, S.reach, on.id); else if (e < S.reach + S.grip) hold("grip", (e - S.reach) / S.grip, S.grip, on.id); else hold("lift", (e - S.reach - S.grip) / S.lift, S.lift, on.id);
+  }
+  /** A place before the front axle, near the middle of the car: the wheel stands beside the straight way to it, so he goes in from ahead of the wheel. */
+  private pastWheel(p: { x: number; z: number }, c: { x: number; z: number }, from: { x: number; z: number }): P2[] | undefined {
+    const side = Math.sign(p.x - c.x), out = c.x + side * (CAR.hub + 0.35), wheel = c.z - CAR.axle - CAR.wheelR; // cars go north, -z
+    return p.z < wheel && from.z > wheel - 0.05 ? [[out, p.z]] : undefined;
   }
   private aisleX(line: 1 | 2 | 3): number {
     return line === 3 ? B.lineX[2] - 1.75 : (B.lineX[0] + B.lineX[1]) / 2;

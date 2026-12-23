@@ -75,7 +75,7 @@ export const GANG_PLACES: Record<number, PlaceId[][]> = {
   2: [["F", "WRL", "WRR", "WFL"], ["S1", "S2", "S4", "S3"]],
   3: [["WFL", "WFR", "R"], ["WRL", "WRR", "F"]],
   4: [
-    ["S1", "S3", "S2", "S4", "F"],
+    ["F", "S1", "S2", "S3", "S4"], // each where he has just let go of the motor (crew.ts), so that nobody walks round the car first
     ["F", "S1", "S4", "S2", "WFR"],
     ["S3", "WFL", "S2", "R", "S4"],
     ["S2", "S1", "F", "S3", "S4"],
@@ -120,8 +120,8 @@ export const HAUL_PACE = 0.45;
 export const HAUL_TOP = 0.7;
 /** The carrier's timetable (ms before the part goes on): sets out for the kit, leaves with it, having spent `up` raising it; and how long his hands stay on it afterwards. Estimates. */
 export const CARRY = { go: 14000, lift: 7000, up: 900, hold: 2000 } as const;
-/** 1914: parts that a man takes from the stock beside or over the line and holds until the car is there. Hands reach the car after this share of the operation. */
-export const FETCHED: Readonly<Record<number, { part: string; on: number; next: number }>> = { 8: { part: "tank", on: 0.34, next: 0.62 }, 18: { part: "dash", on: 0.34, next: 0.62 }, 38: { part: "radiator", on: 0.34, next: 0.62 } };
+/** 1914: parts that a man takes from the stock beside the line when his operation begins, and puts on straight away (that he does it, and then: estimate). */
+export const FETCHED: Readonly<Record<number, "tank" | "dash" | "radiator">> = { 8: "tank", 18: "dash", 38: "radiator" };
 
 /** Side of the man who fetches: towards the stock between lines 1 and 2. */
 export const fetchSide = (line: number): 1 | -1 => (line === 2 ? -1 : 1);

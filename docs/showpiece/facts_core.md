@@ -54,10 +54,17 @@ owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large
 | Waiting men of 1913 stand in single rows along the column lines, 0.8 m apart, clear of what stands at the columns | estimate; that they wait and how many comes from the simulation |
 | Men with a truck go behind it in single file, 0.75 m apart | estimate; the truck is 0.58 m wide (cars), between columns and shafts there is no room beside it |
 | Trucks load in 20 places at the south end, none beside a column; they cross to the west bay in bays without a shaft | estimate; places in the picture only, no time or count of the simulation depends on them |
+| Carriers without a truck stand from X 746.5 ft eastwards, clear of the rack beside them | estimate |
+| The tank of a 1913 kit lies 0.22 m behind the middle of the car | estimate, so that the man at it is not in the way of the motor men |
 | The wheel row between lines 2 and 3 of 1914 stands 0.45 m further south than the others and holds 16 | estimate, so that nobody has to stand in the column to take its last wheels; the wheels of all rows together are the stock of the simulation |
 | Men go round the coats and buckets at the north and south faces of the columns, 0.30 m deep | estimate; things placed by hall |
 | Finished cars of 1914 are parked at the kerb of John R Street in a row, up to three stay; when all places are taken the farthest is gone, and those more than 45 m from a visitor on foot. After the last operation, so outside the simulation | estimate |
 | Waiting gangs stand along the column lines; they rest only while the simulation has them rest | estimate |
+
+**The first gang of a 1913 stand waits while the simulation says it works.** Until the first axle is on the stand there is nothing there to
+work at, so the men who do not fetch an axle stand and wait (D253). In the simulation the first operation starts at once for the whole gang.
+Seen over 200 s: the operation takes 5.5 s (median, 7.8 at most), the first axle is on the stand after 5.1 s (6.3 at most, sometimes only after the
+operation's end), and a man stands waiting for about 1 s or less (median), 7.2 s at most. Picture only: the event log of the simulation is the same with and without it.
 
 **Drawn and simulated truck trips differ.** The simulation's trip distance is a frozen input
 (D108) that does not depend on the stand. The drawn path does. A truck keeps the simulated
@@ -73,12 +80,14 @@ late catches up while unloading.
 | Sides of 1914 that are named: 37 right-side bolts, 42 left-side bolts | S001 p.150 |
 | Muffler work (19, 28) at the right, steering column and gear (22, 32) at the left | follows from where these parts sit on the model; not stated in S001 |
 | A man steps up to 0.22 m nearer to the frame when a neighbour keeps him from standing opposite his part, and only before the wheels are on (operation 33) | estimate |
-| The first gang of a 1913 stand waits until the first axles have been brought; before that there is nothing on the stand to work at | estimate, no work is shown that the simulation does not have (D253) |
 | Side of the car, posture, man's distance 1.02 m from the line axis | estimate |
 | Three men of operation 3 carry the next frame from the stack to the head of the line | estimate; S001 gives the men, not the path |
 | A finished chassis runs on to the starting drive; the man of operation 45 drives it out through door D into John R Street | start on the drive: S106 p.672; that this man drives: estimate; exit and direction: estimate from the plan |
 | The driver gets on by the step at the car's side (`BOARD_STEPS` in `board.ts`: reach, grip, lift, move, seat, release); the car starts only after that, and at the kerb he gets off the same way backwards, with the car standing. After the last operation, so outside the simulation | estimate |
 | Walking and driving speeds (men up to 1.8 m/s, cars up to 1.8 m/s) | estimate |
+| How a man goes (`agent.ts`, `walkTo` in `wheels.ts`): he turns on the spot until his way is less than 40 degrees beside him, faces where his way goes 0.2 s later, slows down in a bend to as little as 0.3 m/s, and turns to his work while he arrives. A way of up to 0.6 m he goes in side steps, at 0.6 m/s at most, and so the last 0.35 m. After putting on the radiator he steps back past the front wheel before he turns. Before 23 December he walked 35 to 110 degrees beside where he faced, and his thigh swung into the wheel (F53) | estimate |
+| Who takes hold of a part comes from his own place to his place at the part within half a second, on a way that only gets shorter, no faster than a man steps; from then on he stands exactly there. Before, he had to be there in the same picture: that was a jump of up to 26 cm (`stance.test.ts`) | estimate |
+| The first wheel stands at the car before operation 33 begins, whatever the stagger of the man | estimate |
 
 **Zones and the plan's supply points** (metres from the south end of a line). The simulation places
 the operations evenly (`chassis.B.station.zone_length`, estimate); the 1914 plan shows where parts came down.
@@ -94,9 +103,13 @@ the operations evenly (`chassis.B.station.zone_length`, estimate); the 1914 plan
 Ruling D249: men, cars **and** supply equipment stand at the simulated zone. `ZONES` in `plan.ts` reads
 the zones from the scenario; `ZONE_NOTE` is the sentence the viewer shows for it.
 
-Tank, dash and radiator: the first man of operations 8, 18 and 38 takes the part from the platform over the line (radiators for
-lines 1 and 2 from the table at the foot of the slide), holds it until his car is there and puts it on after about a third of the
-operation (`FETCHED`). Platform and slide: S106 p.672, S001; that this man fetches it, and when: estimate.
+Tank, dash and radiator: the first man of operations 8, 18 and 38 takes the part from the table at the foot of its slide when his operation
+begins, puts it on straight away and works on it for the rest of the operation (`FETCHED`, `fetchInHand`). Until then he waits with empty hands. The
+operations last 23 to 83 s here, table to car about 7 s. Before 23 December he took it after the last car and stood with it in his arms for 94 to 113 s.
+Platform and slide: S106 p.672, S001; that this man fetches it, and when: estimate.
+
+Phases of tank, dash and radiator in one man's hands (`FETCH_STEPS` in `fetch.ts`): reach 0.6 s, grip 0.3 s, lift 1.3 s, carry and wait
+as long as it takes, seat 2.4 s, let go 0.5 s. They fill the operation and never change its time. All estimates.
 
 A waiting man takes the next part in his hand when a car comes within 1.8 m (`HELD` in `ops.ts`): the
 parts are S001's, that he holds them ready is an estimate. Otherwise a waiting man only stands, looks at the car that comes from the
@@ -124,6 +137,8 @@ that Ford used them here." The panel also says that the ways between the work pl
 | Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (about 8 s in all; again after the first time: 1.1 s). Each step runs through the hall as a wave; at one place a thing is half there for about 0.2 s | staging |
 | First moments: the 1913 simulation is entered 1212 s after its opening state, shortly before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
 | The guided walk (about 104 s, `tour.ts`): one motor carried and set by hand, a finished car pushed out, the lines of 1913; from the same place the change; then a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off. The eye is 1.66 m above the floor but for the views of the lines and the change, which are taken from 9.6 ft. For the hoist the visitor stands south-west of the drop: from the north the man who waits there would stand before the motor, and he is not moved for the picture (D253). Views change through dark (0.4 to 0.5 s in the film) | staging |
+| Viewpoints of the walk: the views of the lines from 10.1 ft (3.1 m) above the floor; the 1913 car pushed out is seen from X 803, Y 636 ft, a gap between two stands, with the eye on the middle of the car and its two men; at the first motor the eye walks 1.5 m nearer after 4 s; the radiator of 1914 is seen from X 776.5, Y 465.4 ft, beyond its slide, 2.6 to 3.3 m from the man, where rays from the eye reach both his hands longest | choice of a view; nothing stands or happens there for it |
+| A finished 1913 car counts for the push-out once it is within 2.2 m of the window wall inside the hall | choice of a moment |
 | Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
 | How long the plant ran on, 1913 first view excepted: 39, 82, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
 | How the motor travels inside operation 10 | estimate, see facts_cars.md |

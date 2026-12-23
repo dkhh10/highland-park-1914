@@ -25,6 +25,8 @@ export interface Goal {
   max?: number; track?: boolean;
   /** The place itself goes at this speed (m/s): he keeps pace with it, and does not only run after it. */
   pace?: number;
+  /** He steps back to the first point of `via`, facing as he is, before he turns and goes: there is no room to turn where he stands. */
+  back?: boolean;
   /** He walks at a part with others and keeps his place at it: nothing pushes him aside. */
   led?: boolean;
   /** Exactly here, at once: his feet belong to a part in his hands (handling.ts). */
@@ -36,6 +38,12 @@ export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
 /** How fast a man turns (rad/s): walking, standing; and how fast he gets into the turn (rad/s2). Estimates within what is measured: healthy adults turn on the spot with a peak of 191 +/- 27 degrees a second and
  * walking with 179 +/- 25 (Sensors 2022, 22, 9322, table 2; facts_men.md). He looks into a bend AHEAD metres before it and keeps his pace; only from STEPS radians on (126 degrees, he goes back) he stops and turns first. */
 const TURN = 3.2, TURN_STAND = 2.6, SPIN = 16, AHEAD = 0.4, STEPS = 2.2, SLOW = 0.3;
+/** He faces where his way goes this much later (s): much earlier and he would go round a bend sideways. Estimate (F53). */
+const SOON = 0.2;
+/** A bend sharper than this (rad) slows him down, the more the sharper, to SLOW at STEPS: his body turns no faster than TURN, and he shall not go sideways round a corner. Estimate (F53). */
+const BEND = 0.45;
+/** Who stands and has to go more than so far beside where he faces (rad) turns first, or his legs swing into what he stands beside; if it is no farther than SHORT (m) he takes a step or two sideways, no faster than PACE (m/s), and keeps facing as he is; who arrives and turns to his work does so for the LAST steps (m). Estimates (F53). */
+const FIRST = 0.7, SHORT = 0.6, LAST = 0.35, PACE = 0.6;
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
@@ -66,6 +74,10 @@ export class Agent {
   /** How fast he is turning just now (rad/s), and whether he has reached the place a part gives him. */
   private spin = 0;
   private settled = false;
+  /** On a short way beside where he faces: steps, not a walk. */
+  private steps = false;
+  /** As long as his way has so many points he steps back (`back`). */
+  private backing = 0;
   readonly pose: ManPose;
 
   constructor(readonly id: string) {
@@ -98,8 +110,8 @@ export class Agent {
     const s = this.spin * dt; if (Math.abs(s) >= Math.abs(d) && s * d >= 0) { this.heading = wrap(to); this.spin = 0; } else this.heading = wrap(this.heading + s);
   }
   /** Direction to the point of his way AHEAD metres on. */
-  private ahead(): number {
-    let x = this.x, z = this.z, r = AHEAD; for (const [px, pz] of this.path) { const L = Math.hypot(px - x, pz - z); if (L >= r) { x += ((px - x) * r) / L; z += ((pz - z) * r) / L; break; } r -= L; x = px; z = pz; }
+  private ahead(far = AHEAD): number {
+    let x = this.x, z = this.z, r = far; for (const [px, pz] of this.path) { const L = Math.hypot(px - x, pz - z); if (L >= r) { x += ((px - x) * r) / L; z += ((pz - z) * r) / L; break; } r -= L; x = px; z = pz; }
     return Math.hypot(x - this.x, z - this.z) > 1e-4 ? Math.atan2(x - this.x, z - this.z) : this.heading;
   }
 
@@ -112,12 +124,17 @@ export class Agent {
     if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
       this.path = g.track || direct < 0.35 ? [[g.x, g.z]] : [...(g.via ?? []), ...(g.via ? [[g.x, g.z] as P2] : route([this.x, this.z], [g.x, g.z]))];
+      const back = !!g.back && this.path.length > 1 && Math.hypot(this.path[0][0] - this.x, this.path[0][1] - this.z) < SHORT;
+      if (this.path.length > 1 && !g.led) this.path = back ? [this.path[0], ...rounded(this.path[0], this.path.slice(1))] : rounded([this.x, this.z], this.path);
+      this.backing = back ? this.path.length : 0;
     } else if (this.path.length) this.path[this.path.length - 1] = [g.x, g.z];
     else if (Math.hypot(g.x - this.x, g.z - this.z) > 0.004) this.path = [[g.x, g.z]];
 
     const x0 = this.x, z0 = this.z;
     if (this.path.length && dt > 0) {
       this.left = length([this.x, this.z], this.path);
+      const beside = Math.abs(wrap(Math.atan2(this.path[0][0] - this.x, this.path[0][1] - this.z) - this.heading));
+      if (this.backing && this.path.length === this.backing) this.steps = true; else if (g.track || g.led || loaded(g) || beside < 0.5) this.steps = false; else if (beside > FIRST && this.left < (this.v < 0.35 ? SHORT : LAST)) this.steps = true;
       const top = g.max ?? WALK_MAX;
       let want = Math.min(top, WALK);
       if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 3)));
@@ -125,15 +142,16 @@ export class Agent {
       if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
       let brake = 2;
       if (loaded(g) && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
-      else if (!g.track && this.left > 0.3 && Math.abs(wrap(this.ahead() - this.heading)) > STEPS) { want = Math.min(want, SLOW); brake = 4; }
+      else if (!g.track && !this.steps && this.left > 0.3) { const turn = Math.abs(wrap(this.ahead() - this.heading)); if (this.v < 0.35 && turn > FIRST) this.v = want = 0.06; else if (turn > BEND) { want = Math.min(want, Math.max(SLOW, WALK * (1 - (turn - BEND) / (STEPS - BEND)))); brake = 4; } }
+      if (this.steps) want = Math.min(want, PACE);
       const acc = 3 * dt;
       this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
-    } else this.v = 0;
+    } else { this.v = 0; this.steps = false; }
     const moved = Math.hypot(this.x - x0, this.z - z0);
     const speed = dt > 0 ? moved / dt : 0;
-    this.moving = (this.path.length > 0 && (speed > 0.22 || this.left > 0.4)) || ((g.pace ?? 0) > 0.22 && speed > 0.22);
-    const want = this.moving && moved > 1e-5 && (this.left > 0.25 || !this.path.length) ? (this.path.length ? this.ahead() : Math.atan2(this.x - x0, this.z - z0)) : g.heading;
+    this.moving = !this.steps && (this.path.length > 0 && (speed > 0.22 || this.left > 0.4)) || (!this.steps && (g.pace ?? 0) > 0.22 && speed > 0.22);
+    const want = this.steps && this.backing && this.path.length === this.backing ? this.heading : this.moving && moved > 1e-5 && (this.left > LAST || !this.path.length) ? (this.path.length ? this.ahead(Math.max(0.12, Math.min(AHEAD, SOON * this.v))) : Math.atan2(this.x - x0, this.z - z0)) : g.heading;
     this.turn(g.track && this.left < 0.8 ? g.heading : want, loaded(g) ? TURN_LOADED : this.moving ? TURN : TURN_STAND, dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;
   }
@@ -169,6 +187,19 @@ export class Agent {
     p.handling = g.handling ?? null;
     return p;
   }
+}
+
+/** Corners of a way walked round, not to the point: from CORNER before to CORNER behind it (m, estimate); the way passes the corner by a third of that. */
+const CORNER = 0.28;
+function rounded(from: P2, path: P2[]): P2[] {
+  const out: P2[] = []; let p = from;
+  path.forEach((c, i) => {
+    const q = path[i + 1]; if (!q) { out.push(c); return; }
+    const a = Math.hypot(c[0] - p[0], c[1] - p[1]), b = Math.hypot(q[0] - c[0], q[1] - c[1]), R = Math.min(CORNER, a / 2, b / 2); if (R < 0.05) { out.push(c); p = c; return; }
+    const A: P2 = [c[0] + ((p[0] - c[0]) * R) / a, c[1] + ((p[1] - c[1]) * R) / a], B: P2 = [c[0] + ((q[0] - c[0]) * R) / b, c[1] + ((q[1] - c[1]) * R) / b];
+    out.push(A, [(A[0] + 2 * c[0] + B[0]) / 4, (A[1] + 2 * c[1] + B[1]) / 4], B); p = c;
+  });
+  return out;
 }
 
 export function wrap(a: number): number {

@@ -46,8 +46,9 @@ const BY_DROP = { X: 804.6, Y: 271 }, DOWN = 5.6;
 const DROP = 3, SITS = 21;
 /** Seconds for the picture to go dark, and to come back. */
 const DARK = 0.45;
-/** Two places on line 3 where the car visibly grows, both seen from the west side. */
-const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 423.6, a: 0.9, h: 0.6 }, { op: 38, from: 0.3, to: 0.34, X: 784.5, Y: 459.3, a: 1.5, h: 0.85 }] as const;
+/** Two places on line 3 where the car visibly grows. The wheels from the west side; the radiator from beyond its slide, 2.6 to 3.3 m from the man who takes it off, at his side, so that
+ *  his hands are not behind his shoulder (searched with rays from eye to hand over the whole of his work). */
+const GROW = [{ op: 33, X: 784.6, Y: 423.6 }, { op: 38, X: 776.5, Y: 465.4 }] as const;
 /** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
 const AT_DOOR: Record<Year, { X: number; Y: number }> = { "1913": { X: 803, Y: 636 }, "1914": { X: 800, Y: 623 } };
 /** Further north than this only cars that have left the line or the rows (m, world z); and the stretch where one is close enough to begin with. */
@@ -100,10 +101,12 @@ const pushed = (f: StageFrame): CarPose | undefined => {
   const way = (q: CarPose) => (q.x > HALL.maxX - 0.6 ? Math.max(0, HALL.maxX + 4 - q.x) : 2 + Math.abs(q.z - HALL.door.z)), c = f.cars.filter((q) => q.stage === "driven_off" && q.x > HALL.maxX - IN_LANE && way(q) > 0).sort((a, b) => way(a) - way(b));
   return c[0] && way(c[0]) > 8 && way(c[0]) < 13 ? c[0] : undefined;
 };
-const grows = (g: (typeof GROW)[number]) => (f: StageFrame): CarPose | undefined => f.cars.find((c) => Math.abs(c.x - B.lineX[2]) < 0.6 && new RegExp(`op${g.op}\\b`).test(c.work?.op ?? "") && c.work!.progress >= g.from && c.work!.progress < g.to);
 
 /** The man on the window-less side of line 3 takes the first wheel of the next car from its row: from there to the nut nobody else has the part. */
 const fetches = (f: StageFrame): ManPose | undefined => f.men.find((m) => m.handling?.at === "fl" && Math.abs(m.x - B.lineX[2]) < 3.4 && m.x < B.lineX[2]);
+
+/** The man who takes the radiator for the car on line 3 from its slide (fetch.ts): rack, way and seating follow one another. */
+const radiates = (f: StageFrame): ManPose | undefined => f.men.find((m) => m.handling?.part === "radiator" && Math.abs(m.x - B.lineX[2]) < 3);
 
 interface Shot {
   year: Year;
@@ -182,16 +185,15 @@ export class Tour {
       },
     },
     ...GROW.map((g, i): Shot => ({
-      year: "1914", secs: i ? 5.4 : 10.6, need: { test: (f) => (i ? !!grows(g)(f) : fetches(f)?.handling?.phase === "reach"), limit: 300 },
+      year: "1914", secs: i ? 7.6 : 10.6, need: { test: (f) => (i ? radiates(f)?.handling?.phase === "grip" : fetches(f)?.handling?.phase === "reach"), limit: 300 },
       beats: [[0.6, (h) => h.words("", i ? "A few steps on: the radiator." : "Further down the line: the wheels.", 4.5)]],
       pose: (_t, dt, f) => {
         if (!i) { // the look goes with the wheel: from the row to the hub
-          const m = f && fetches(f), at = m?.target ?? [B.lineX[2] - 0.9, g.h, ZONES[g.op].z];
+          const m = f && fetches(f), at = m?.target ?? [B.lineX[2] - 0.9, 0.6, ZONES[g.op].z];
           return this.towards(g.X * FT, EYE * FT, wz(g.Y), [at[0], 0.62, at[2]], 1.6, dt);
         }
-        const c = f?.cars.find((q) => q.id === this.car) ?? (f ? grows(g)(f) : undefined);
-        if (c) this.car = c.id;
-        return this.towards(g.X * FT, EYE * FT, wz(g.Y), c ? [c.x, g.h, c.z - g.a] : [B.lineX[2], g.h, ZONES[g.op].z], 1.5, dt);
+        const m = f && radiates(f), c = f?.cars.find((q) => q.id === (this.car ??= m?.handling?.carId ?? null)); // on the part in his hands, then on it at the car
+        return this.towards(g.X * FT, EYE * FT, wz(g.Y), m ? [m.x + 0.4 * Math.sin(m.heading), 0.95, m.z + 0.4 * Math.cos(m.heading)] : c ? [c.x + 0.3, 0.85, c.z - 1.25] : [B.lineX[2] - 1, 0.95, ZONES[g.op].z], 2, dt);
       },
     })),
     { year: "1914", secs: PATIENCE, need: { test: atDoor, limit: 300 }, beats: [[0.8, (h) => h.words("", "And drives off.", 4)]], pose: (t, dt, f) => this.door(t, dt, f) },
