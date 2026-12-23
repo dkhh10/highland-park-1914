@@ -12,9 +12,9 @@ import { looksFor } from "./looks";
 import { loadCrowdTextures } from "./textures";
 import { change, left, shares, turn, type Change } from "./change";
 import { climb, stance, stand, stepping, type Spot, type Stance } from "./stance";
-import { numberOf, playOf, STILL, walk, type ClipName, type Gait } from "./timing";
+import { aside, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Side } from "./timing";
 
-interface Man { n: number; cast: Cast; at: Placed; ch: Change; spot: Spot | null; gait: Gait; st: Stance; slot: number; frame: number; wait: number; plays: Play[] }
+interface Man { n: number; cast: Cast; at: Placed; ch: Change; spot: Spot | null; gait: Gait; side: Side; st: Stance; slot: number; frame: number; wait: number; plays: Play[] }
 /** Men's height the frustum test and the shadow test use. */
 const TALL = 1.95, WIDE = 1.1;
 /** Inner face of the window wall, and the height below which light can come through it. */
@@ -53,15 +53,15 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       for (const p of f.men) {
         let m = men.get(p.id);
-        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), slot: -1, frame: -9, wait: 0, plays: [] })); }
+        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), side: { across: 0, on: false }, slot: -1, frame: -9, wait: 0, plays: [] })); }
         // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
         const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = crowd.keep === 1 || lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
         ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15; const seen = fr.intersectsSphere(ball), cast = d < SHADOW && lit(p), fresh = (now + m.n) % every === 0 || now - m.frame >= every;
         if (!seen && !cast && (now + m.n) % 4) continue;
         let slot = m.slot, before = m.slot;
         if (fresh) {
-          const since = m.wait; m.wait = 0; const now_ = playOf(p, f.year, f.t, f.speed), name = now_.clip, clip = have(part.body, name);
-          walk(m.gait, p, name, since, f.speed); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide);
+          const since = m.wait; m.wait = 0; const now_ = playOf(p, f.year, f.t, f.speed), name = aside(m.side, now_.clip, p.x - m.gait.x, p.z - m.gait.z, p.heading, since), clip = have(part.body, name);
+          walk(m.gait, p, name, since, f.speed, m.side.across < 0 && m.side.on ? -1 : 1); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide);
           const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= crowd.keep)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock

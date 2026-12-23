@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
 import { CLIPS } from "../clipdata";
-import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose, widthOf } from "../timing";
+import { aside, BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -103,5 +103,10 @@ describe("hit marks", () => {
       expect(CLIPS[n as keyof typeof CLIPS]?.seconds, n).toBe(c.seconds); expect(c.hits.length).toBeGreaterThan(0);
       let last = -1; for (const h of c.hits) { expect(h.phase).toBeGreaterThanOrEqual(last); last = h.phase; expect(h.phase).toBeLessThan(1); expect(["L", "R"]).toContain(h.hand); expect(["wrench", "tighten", "hammer", "tap", "set", "brace", "heel"]).toContain(h.kind); expect(Math.abs(h.gain)).toBeLessThan(20); }
     }
+  });
+  it("steps sideways with a load when he faces across his way, and only then", () => {
+    const go = (dx: number, dz: number, h: number) => { const s = { across: 0, on: false }; let c = ""; for (let i = 0; i < 60; i++) c = aside(s, "carry", dx / 60, dz / 60, h, 1 / 60); return [c, Math.sign(s.across)] as const; };
+    expect(go(.45, 0, 0)).toEqual(["carry_side", 1]); expect(go(-.45, 0, 0)).toEqual(["carry_side", -1]); expect(go(0, .45, 0)[0]).toBe("carry"); expect(go(0, .45, Math.PI / 2)).toEqual(["carry_side", -1]); expect(go(.45, .1, Math.PI)).toEqual(["carry_side", -1]);
+    expect(aside({ across: 1, on: true }, "walk", 1, 0, 0, .1)).toBe("walk");
   });
 });
