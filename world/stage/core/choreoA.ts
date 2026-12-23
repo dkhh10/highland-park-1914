@@ -20,6 +20,8 @@ type Round = FloorView["rounds"][number];
 const COLUMN_BOXES: Box[] = [...COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z))), ...SHAFTS_FT.map((s) => ({ x0: wx(s.X[0]), x1: wx(s.X[1]), z0: wz(s.Y[1]), z1: wz(s.Y[0]) }))];
 /** Men after a truck, one behind the other (m). */
 const FILE = 0.75;
+/** To the next heavy part he walks as fast as he must to be there when its operation begins, up to where walking turns into running (m/s, estimate): he need not run then. */
+const BRISK_WALK = 2.1;
 /** A truck stands until its man is back at the bar; after so many seconds it goes all the same, so that no aisle is blocked for good (the test counts that). */
 const ALONE = 12, CALL = 5, EASE = 2; // the men are called to the bar CALL s before the way must begin, and it leaves EASE s early, because it waits for them at every stand (s, estimates)
 export const TRUCK = { half: 0.95, halfW: 0.375 } as const;
@@ -201,7 +203,7 @@ export class ChoreoA {
       const c = this.comps.filter((q) => this.steps.indexOf(q.step) + 1 === step && !!HAUL[q.id] && this.places(q.id, crew.length, stand).includes(j)).sort((q, r) => KIT_USED_AT[q.id] - KIT_USED_AT[r.id])[0];
       if (c && this.kits.get(stand)?.has(c.id)) {
         const spot = crewSpot(c.id as CrewPart, this.places(c.id, crew.length, stand).indexOf(j), { x: s.x, y: 0, z: s.z, heading: h }, 0);
-        return { key: `lift:${stand}:${c.id}`, ...spot, action: g.state === "resting" ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null, by: g.endT ? g.endT : undefined };
+        return { key: `lift:${stand}:${c.id}`, ...spot, action: g.state === "resting" ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null, by: g.endT ? g.endT : undefined, max: BRISK_WALK };
       }
     }
     if (g.state === "waiting_part" || (g.state === "resting" && !op)) {
