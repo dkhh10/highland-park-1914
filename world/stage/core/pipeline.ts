@@ -63,6 +63,19 @@ const rt = (name: string, type: THREE.TextureDataType = THREE.HalfFloatType, for
 
 export interface PipelineOptions { tier: StageTier; post: boolean }
 
+/**
+ * A see-through skin over a surface (a painted number, the dark under a tyre) covers the colour and the light that belongs to it
+ * by its own opacity and leaves the rest of the record as it was. three.js blends only the colour and writes the other targets
+ * over, so the floor took the patch's roughness and lost its own light: a pale mirror in the shape of the patch.
+ */
+export function skin(m: THREE.Material): void {
+  if (!m.transparent || (m as any).mrtNode || m.blendEquation === THREE.MaxEquation) return;
+  (m as any).mrtNode = mrt({ gbuf: vec4(0), ambient: vec4(ambD, output.a) });
+  m.needsUpdate = true;
+  if (m.blending !== THREE.NormalBlending) return; // the panes of glass bring their own
+  m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
+}
+
 export class Pipeline {
   readonly renderer: THREE.WebGPURenderer;
   readonly sunLight: THREE.DirectionalLight;
@@ -673,7 +686,7 @@ export class Pipeline {
     this.tFinal.value = shown.texture; this.tEyeNow.value = E.texture;
     this.pass(traced ? this.m.finalt : this.m.final, null);
   }
-  private readonly mrt = mrt({ output, velocity, gbuf: vec4(normalView, roughness), ambient: vec4(ambD, dot(ambS, vec3(1 / 3))) });
+  private readonly mrt = mrt({ output, velocity, gbuf: vec4(normalView, roughness), ambient: vec4(ambD, dot(ambS, vec3(1 / 3))) }).setBlendMode("gbuf", new W.BlendMode(W.MaterialBlending)).setBlendMode("ambient", new W.BlendMode(W.MaterialBlending));
 
   /**
    * GPU times of the frames since the last call, one record per frame. On Apple GPUs a pass starts

@@ -10,7 +10,7 @@ import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Yea
 import { Change } from "./core/change";
 import { Governor, START_LEVEL } from "./core/governor";
 import { Visitor } from "./core/controls";
-import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
+import { Pipeline, makeSun, sunDirection, skin } from "./core/pipeline";
 import { clockAt, overlay } from "./core/overlay";
 import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
@@ -93,7 +93,7 @@ async function loadModules(): Promise<void> {
   // Both faces cast: with only the far faces in the shadow map, sun creeps in along every inner corner.
   scene.traverse((o) => {
     const mat = (o as THREE.Mesh).material;
-    for (const k of Array.isArray(mat) ? mat : mat ? [mat] : []) k.shadowSide ??= THREE.DoubleSide;
+    for (const k of Array.isArray(mat) ? mat : mat ? [mat] : []) { k.shadowSide ??= THREE.DoubleSide; if (pipe.full) skin(k); }
   });
 }
 const blockers = (): WalkBlocker[] => modules.flatMap((m) => (m.blockers ? [...m.blockers()] : []));

@@ -101,11 +101,11 @@ that Ford used them here." The panel also says that the ways between the work pl
 | Shown | Status |
 |---|---|
 | The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
-| Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (5.5 s in all; again after the first time: 1.1 s) | staging |
-| First moments: the 1913 simulation is entered 1085.6 s after its opening state, 3.5 s before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
-| The guided walk (about 90 s, `tour.ts`): one motor carried and set by hand, the lines of 1913, a finished car pushed out; then from one place the change, a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off | staging |
+| Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (about 8 s in all; again after the first time: 1.1 s). Each step runs through the hall as a wave; at one place a thing is half there for about 0.2 s | staging |
+| First moments: the 1913 simulation is entered 1212 s after its opening state, shortly before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
+| The guided walk (about 104 s, `tour.ts`): one motor carried and set by hand, a finished car pushed out, the lines of 1913; from the same place the change; then a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off. The eye is 1.66 m above the floor but for the views of the lines and the change, which are taken from 9.6 ft. Views change through dark | staging |
 | Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
-| How long the plant ran on, 1913 first view excepted: 14, 87, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
+| How long the plant ran on, 1913 first view excepted: 39, 82, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
 | How the motor travels inside operation 10 | estimate, see facts_cars.md |
 
 Traffic of 1913, two faults of the choreography found and mended on 23 December: two finished cars that came to door D from both ends of the aisle
@@ -157,6 +157,16 @@ history of the temporal upscaling around things that move, at 0.55 of the size. 
 
 Cost of the new upscaling, local exposure and probe light together, 1440p, old and new by turns, five rounds, load 17 to 21: 1914 start +0.67 ms (quarters 0.65 to
 0.73; frame 17.53), 1913 start +0.64 (0.20 to 0.90; frame 13.71). An earlier run at load 40 gave +0.46 for 1914. The upscaling itself costs no more than before.
+
+Local exposure after that round was found to flatten the sun: of the light between the darkest and the brightest 5 % of the picture, 5.8 stops were left at the
+1913 start, 4.5 at the 1914 start and 5.3 in the aisle, against 8.0, 6.9 and 8.4 without it. It is now 0.08 for the dark, 0.1 for the bright and 0.2 for things near by
+(was 0.3, 0.35, 0.25); with 0.05, 0.1, 0.2 it measured 7.5, 5.9 and 7.3. The numbers are chosen by eye in our own hall, not by a photograph.
+
+See-through skins (dark under a tyre, painted marks): until 23 December they wrote over the floor's normals, roughness and bounce light, and the floor became a pale mirror
+in the shape of the patch. `skin()` in `pipeline.ts` blends these as well; cost 0.00 ms (quarters -0.08 to 0.01).
+
+Cost, 1914 start, 1440p: upscaling -0.42 ms (the history of a coarse pixel is asked once and not nine times), curve and lens -0.50 (the screen curve is read from a
+grid of 48 x 48 x 48 colours, at most 3 of 255 off in two views). Without gain: fewer samples of the sun's shadow (12 to 8 and 8 to 6), a loop-free shadow filter.
 
 Tone curve: contrast 1.2 around 0.18 as before, but with a shoulder; the old one cut off everything above 0.75. Chosen by the shape of the curve, not by a photograph.
 
