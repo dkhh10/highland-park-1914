@@ -203,6 +203,63 @@ _CLOTH = {}
 GARMENTS = ["jacket0", "jacket1", "waistcoat", "jacket0", "longcoat", "jacket1", "apron"]
 
 
+# length and chest of the cuts in cloth.py; first and last button from the collar, number, side pockets, sleeves
+CUT = dict(jacket0=(.72, .50, .33, .60, 4, .60, True), longcoat=(1.02, .56, .34, .78, 5, .70, True), waistcoat=(.58, .47, .32, .62, 5, .46, False))
+
+
+def tailor(m, name, V, F, r, at, q, tint, hand=1):
+    """What a tailor adds to the bare cloth: stitched edges and seams, pocket flaps, buttons and holes. Placed on the simulated
+    mesh through its pattern coordinates (u round the body from the front opening, v down from the collar, metres)."""
+    from scipy.spatial import cKDTree
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    L, chest, b0, b1, nb, pk, sl = CUT[name]; W, H = chest * 2 + .15, L + .15; uv = V[:, 6:8]; a, b, c = uv[F[:, 0]], uv[F[:, 1]], uv[F[:, 2]]
+    area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]); area = area * hand; mid = (a + b + c) / 3
+    # body and sleeves are separate pieces of cloth; the pattern of the left one (from u = 1) lies partly over that of the body
+    _, weld = np.unique(V[:, :3].round(4), axis=0, return_inverse=True); g = weld.reshape(-1)[F]; n = g.max() + 1
+    _, comp = connected_components(coo_matrix((np.ones(len(g) * 2), (np.r_[g[:, 0], g[:, 1]], np.r_[g[:, 1], g[:, 2]])), (n, n)), directed=False); comp = comp[g[:, 0]]; piece = np.zeros(len(F), int)
+    for k in np.unique(comp):
+        lo = mid[comp == k, 0].min(); piece[comp == k] = 2 if lo > 2.5 else 1 if lo > .9 else 0
+    out = np.where(piece == 1, area > 1e-9, area < -1e-9); T, pc = F[out], piece[out]; tree = [cKDTree(mid[out][pc == k]) if (pc == k).any() else None for k in range(3)]; ids = [np.flatnonzero(pc == k) for k in range(3)]
+    def on(p, lift, part=0):
+        """Pattern points -> places and normals on the outer face."""
+        p = np.atleast_2d(np.asarray(p, float)); P, N = np.empty((len(p), 3)), np.empty((len(p), 3)); _, near = tree[part].query(p, k=min(12, len(ids[part]))); near = ids[part][near]
+        for i, (x, ks) in enumerate(zip(p, near)):
+            best = None
+            for k in ks:
+                A, B, C = uv[T[k]]; d = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); w1 = ((x[0] - A[0]) * (C[1] - A[1]) - (x[1] - A[1]) * (C[0] - A[0])) / d; w2 = ((B[0] - A[0]) * (x[1] - A[1]) - (B[1] - A[1]) * (x[0] - A[0])) / d
+                w = np.array([1 - w1 - w2, w1, w2]); e = -w.min()
+                if best is None or e < best[0]: best = (e, k, w)
+                if e <= 0: break
+            w = np.clip(best[2], 0, 1); w /= w.sum(); P[i] = w @ V[T[best[1]], :3]; N[i] = w @ V[T[best[1]], 3:6]
+        N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); return P + N * lift, N
+    def sheet(p0, p1, w, nu, nv, tone, lift, edge=0., part=0):
+        """A strip from p0 to p1 of width w on the cloth, its rim turned under."""
+        p0, p1 = np.array(p0, float), np.array(p1, float); d = p1 - p0; n = np.array([-d[1], d[0]]) / np.hypot(*d); us, vs = np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1)
+        g = np.array([p0 + d * u + n * w * (v - .5) for v in vs for u in us]); P, N = on(g, lift, part); k = nu + 1; J, I = np.meshgrid(np.arange(nv), np.arange(nu), indexing="ij"); a = (J * k + I).ravel(); Q = np.vstack([np.c_[a, a + 1, a + 1 + k], np.c_[a, a + 1 + k, a + k]])
+        t = P[Q]; nn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); bad = (nn * N[Q].mean(1)).sum(1) < 0; Q[bad] = Q[bad][:, ::-1]
+        side = np.repeat(vs, k) * 2 - 1; along = P[np.minimum(np.arange(len(P)) + k, len(P) - 1)] - P[np.maximum(np.arange(len(P)) - k, 0)]; along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-9); N = N + along * (side * edge)[:, None]; N /= np.linalg.norm(N, axis=1, keepdims=True)
+        m.style(layer="wool", tint=tuple(np.asarray(tint) * tone), metal=0., grime=.3); m.add(P @ r.T + at, N @ r.T, g, Q, cav=np.full(len(P), .9), wear=np.zeros(len(P)))
+    sheet((.014, .30 * H), (.014, .97 * H), .005, 22 if q == 0 else 6, 1, .50, .0012); 
+    if q == 0:
+        sheet((W - .014, .30 * H), (W - .014, .97 * H), .005, 22, 1, .50, .0012); sheet((.03, H - .028), (W - .03, H - .028), .005, 44, 1, .50, .0012)
+        for u in (.26, .5, .74): sheet((u * W, .20 * H), (u * W, .97 * H), .007, 22, 2, .62, .0010, .8)
+        if sl:
+            for k, o in ((1, 1.), (2, 3.)): sheet((o + .02, .60 - .085), (o + .48, .60 - .085), .005, 16, 1, .50, .0012, 0., k); sheet((o + .25, .05), (o + .25, .58), .006, 16, 2, .62, .0010, .8, k)
+    for u in (.13, .87):  # pocket flaps
+        sheet(((u - .062) * W, pk * H + .022), ((u + .062) * W, pk * H + .022), .052, 8 if q == 0 else 3, 3 if q == 0 else 1, 1.06, .0042, .35); sheet(((u - .064) * W, pk * H - .006), ((u + .064) * W, pk * H - .006), .006, 8 if q == 0 else 3, 1, .45, .0034)
+        if q == 0: sheet(((u - .062) * W, pk * H + .047), ((u + .062) * W, pk * H + .047), .004, 8, 1, .45, .0036)
+    vs = np.linspace(b0, b1, nb) * L + .05
+    P, N = on([(W - .032, v) for v in vs], .0008)
+    if sl and q == 0:
+        for k, o in ((1, 1.), (2, 3.)): p, n = on([(o + .12 + .024 * j, .57) for j in range(3)], .0008, k); P, N = np.vstack([P, p]), np.vstack([N, n])
+    for i, (p, n) in enumerate(zip(P, N)):
+        z = n / np.linalg.norm(n); x = np.cross([0, 0, 1.], z); x = x / max(np.linalg.norm(x), 1e-6); M = r @ np.c_[x, np.cross(z, x), z]; R_ = .0105 if i < nb else .0075
+        m.style(layer="smooth", tint=(.16, .12, .09), metal=0., grime=.1).lathe([(R_, 0), (R_, .0022), (R_ * .86, .0034), (R_ * .62, .0022), (0, .0020)] if q == 0 else [(R_, 0), (R_ * .8, .003), (0, .003)], 14 if q == 0 else 6, r @ p + at, M)
+    if q == 0:
+        for v in vs: sheet((.020, v), (.042, v), .0035, 3, 1, .30, .0014)
+
+
 def sim(m, name, at, q, r=I3, layer="wool", tint=(.5, .5, .5), grime=.25, press=None):
     """A piece from cloth.py (cloth simulation), its seams and folds in the mesh; press = (height, spread): trodden flat."""
     if not _CLOTH: _CLOTH.update(np.load(os.path.join(ROOT, "build/hall/cloth.npz")))
@@ -211,12 +268,13 @@ def sim(m, name, at, q, r=I3, layer="wool", tint=(.5, .5, .5), grime=.25, press=
     if flip: V = V.copy(); V[:, 1] *= -1; V[:, 4] *= -1; F = F[:, ::-1]
     if press:
         h, b = press; V = V.copy(); top = V[:, 2].max(); k = h / top; V[:, :3] *= (b, b, k); N = V[:, 3:6] / (b, b, k); V[:, 3:6] = N / np.linalg.norm(N, axis=1, keepdims=True)
+    if layer == "wool" and name in CUT and q < 2: tailor(m, name, V, F, r, np.asarray(at, float), q, tint, -1 if flip else 1)
     m.style(layer=layer, tint=tint, metal=0., grime=grime); return m.add(V[:, :3] @ r.T + np.asarray(at, float), V[:, 3:6] @ r.T, V[:, 6:8], F, cav=V[:, 8], wear=V[:, 9])
 
 
 def coat(m, y, z, seed, q):
     """One garment on its nail; mirrored by a turn of a few degrees, cloth and tone by chance."""
-    rng = rngof(seed, 71); name = GARMENTS[int(rng.integers(len(GARMENTS)))]; t = np.array(CLOTHS[int(rng.integers(len(CLOTHS)))]); t = (t * .7 + t.mean() * .3) * rng.uniform(1.3, 2.3)
+    rng = rngof(seed, 71); name = GARMENTS[int(rng.integers(len(GARMENTS)))]; t = np.array(CLOTHS[int(rng.integers(len(CLOTHS)))]); t = (t * .7 + t.mean() * .3) * rng.uniform(2.2, 3.3)
     if name == "apron": layer, t = "linen", np.array([.62, .56, .45]) * rng.uniform(.5, 1.)
     else: layer = "wool"
     return sim(m, name, (.004, y, z), q, rot("z", rng.normal(0, 7)), layer, tuple(t), .3)
@@ -226,7 +284,7 @@ def hat(m, y, z, seed, q):
     """Cap, derby or soft felt on the shelf or a nail; an oval head, brim and crown each a little out of true."""
     rng = rngof(seed, 91); k = int(rng.integers(4)); nu, nv = {0: (56, 26), 1: (22, 10), 2: (11, 5)}[q]; r = R(("y", 60 + rng.normal(0, 6)), ("x", rng.normal(0, 12))); at = np.array([.062, y, z]); ph = rng.random(4) * 6.28
     if k < 2:  # cloth cap: eight pieces, soft crown drawn forward, stiff peak
-        prof = np.array([(.090, .000), (.092, .018), (.098, .030), (.124, .040), (.134, .052), (.124, .066), (.085, .074), (.035, .078), (0, .079)]); tint = np.array(CLOTHS[int(rng.integers(len(CLOTHS)))]) * 2.; lay = "wool"
+        prof = np.array([(.090, .000), (.092, .018), (.098, .030), (.124, .040), (.134, .052), (.124, .066), (.085, .074), (.035, .078), (0, .079)]); tint = np.array(CLOTHS[int(rng.integers(len(CLOTHS)))]) * 2.6; lay = "wool"
         def f(a, h, rad): sl = np.clip((h - .03) / .04, 0, 1); return np.c_[rad * 1.12 * np.cos(a) + .022 * sl, rad * .96 * np.sin(a), h - .020 * sl * np.cos(a) + .005 * sl * np.sin(3 * a + ph[0]) - .0022 * sl * np.abs(np.cos(4 * a)) ** 12]
     elif k == 2:  # derby
         prof = np.array([(.150, .016), (.153, .020), (.150, .022), (.128, .010), (.100, .006), (.094, .008), (.094, .040), (.090, .080), (.074, .112), (.045, .130), (0, .137)]); tint = np.array([.11, .10, .10]); lay = "wool"
@@ -243,15 +301,14 @@ def hat(m, y, z, seed, q):
 
 
 def coat_rail(seed, q, L=2.6):
+    """Board with nine hooks and a shelf; hats and pails on it. The coats on the hooks are the parts coat0 to coat5 (layout_dressing.py), so that each is stored once."""
     m = Mesh().style(**{**OLDWOOD, "tint": (.5, .44, .37)}); rng = rngof(seed, 41); Z = 1.72; b = .004 if q == 0 else 0
     m.box((.026, L, .13), (.013, L / 2, Z), b=b, grain="y"); m.box((.15, L, .022), (.085, L / 2, Z + .20), b=b, grain="y")
     for y in (.2, L - .2): m.box((.13, .03, .12), (.07, y, Z + .13), b=b)
     n = 9
     for i in range(n):
         y = (i + .5) * L / n; m.style(**IRON).tube([[.02, y, Z + .01], [.07, y, Z + .012], [.088, y, Z + .035], [.085, y, Z + .055]], .0045, 5); m.tube([[.02, y, Z - .02], [.05, y, Z - .035], [.066, y, Z - .02], [.066, y, Z]], .0045, 5)
-        k = rng.random()
-        if k < .72: coat(m, y, Z + .02, seed * 13 + i, q)
-        if rng.random() < .62: hat(m, y, Z + .05, seed * 17 + i, q)
+        if i % 4 == 2: hat(m, y, Z + .05, seed * 17 + i, q)
         if rng.random() < .35: pail(m, (.095, y + rng.normal(0, .03), Z + .211), seed * 5 + i, q)
     return m
 
@@ -492,6 +549,70 @@ def decal():
     m = Mesh(); m.style(layer="smooth", tint=(1, 1, 1)).add([[-.5, 0, -.5], [.5, 0, -.5], [.5, 0, .5], [-.5, 0, .5]], [[0, -1, 0]] * 4, [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1, 2], [0, 2, 3]]); return m
 
 
+# ---------------------------------------------------------------- stock that waits in the west bay in 1914 (estimate; the parts themselves are Model T parts of docs/showpiece/facts_cars.md)
+def wheel_row(seed, q, n=11):
+    """Wheels stood on edge between two rails on a low timber frame: 30 in over the tyre, twelve spokes, grey-white tyres."""
+    m = Mesh(); rng = rngof(seed, 431); p = .155; L = n * p + .30; b = .004 if q == 0 else 0
+    for x in (.10, .52): m.style(**TIMBER).box((.075, L, .09), (x, L / 2, .115), b=b, grain="y")
+    for y in (.06, L - .06): m.box((.66, .09, .07), (.31, y, .035), b=b, grain="x"); m.box((.07, .07, .92), (.03, y, .46), b=b, grain="z")
+    m.box((.045, L, .09), (.03, L / 2, .86), b=b, grain="y")
+    s, t = ((26, 9), (14, 6), (9, 4))[q]
+    for i in range(n):
+        if rng.random() < .10: continue
+        y = .19 + i * p; lean = rng.normal(0, 2.0) + 3; M = R(("x", 90 + lean), ("z", rng.normal(0, 1.5))); at = np.array([.33 + rng.normal(0, .006), y, .47]); front = i % 3 == 0; r1 = .381
+        a = np.linspace(0, 2 * np.pi, t, endpoint=False); w = .038 if front else .044
+        m.style(layer="linen", tint=(1.05, 1.0, .92), metal=0., grime=.35).lathe([(r1 - w + w * np.cos(k), w * np.sin(k)) for k in np.r_[a, a[:1]]], s, at, M)
+        m.style(layer="steel_paint", tint=(.10, .095, .09), metal=0., grime=.3).lathe([(r1 - 2 * w - .018, -.024), (r1 - 2 * w + .008, -.024), (r1 - 2 * w + .008, .024), (r1 - 2 * w - .018, .024), (r1 - 2 * w - .018, -.024)], s, at, M, crease=30)
+        if q < 2:
+            for k in range(12): c = k * 30 + 7 * i; d = R(("z", c)); m.box((r1 - 2 * w - .07, .030 if q == 0 else .034, .024), at + M @ (d @ np.array([(r1 - 2 * w + .05) / 2, 0, 0])), M @ d, b=0)
+            m.lathe([(0, -.05), (.052, -.05), (.052, -.018), (.075, -.014), (.075, .014), (.052, .018), (.040, .07), (0, .07)], 12 if q == 0 else 7, at, M, crease=35)
+        else: m.lathe([(0, -.01), (r1 - 2 * w - .02, -.01), (r1 - 2 * w - .02, .01), (0, .01)], s, at, M)
+    if q == 0: m.style(layer="linen", tint=(1.2, 1.1, .85), metal=0., grime=.1).box((.002, .10, .14), (-.006, L * .5, .86), rot("x", 4), b=0)
+    return m
+
+
+def tank_pile(seed, q):
+    """Gasoline tanks of terne plate, laid three, two and one high on skids with chocks."""
+    m = Mesh(); rng = rngof(seed, 433); r, L = .1245, .86; s = (22, 12, 8)[q]
+    for x in (.15, .75): m.style(**TIMBER).box((.09, 1.5, .08), (x, .75, .04), b=.004 if q == 0 else 0, grain="y"); [m.box((.09, .06, .07), (x, y, .11), b=0) for y in (.02, 1.36)] if q < 2 else None
+    for row, n in enumerate((5, 4, 3)):
+        for i in range(n):
+            if row == 2 and rng.random() < .3: continue
+            at = np.array([.02 + rng.normal(0, .015), .175 + row * r + i * (2 * r + .004), .08 + r + row * 1.735 * r]) ; t = rng.uniform(.85, 1.1)
+            prof = [(0, .012), (r - .018, .012), (r - .010, 0), (r, 0), (r, .18), (r + .003, .19), (r, .20), (r, L - .20), (r + .003, L - .19), (r, L - .18), (r, L), (r - .010, L), (r - .018, L - .012), (0, L - .012)] if q == 0 else [(0, .01), (r, .0), (r, L), (0, L - .01)]
+            m.style(layer="smooth", tint=(.92 * t, .91 * t, .87 * t), metal=.85, grime=.45).lathe(prof, s, at, R(("z", 0)) @ rot("y", 90), crease=35)
+            if q == 0: a = rng.uniform(-60, 60); d = rot("x", a) @ np.array([0, 0, 1.]); m.style(**BRASS).cyl(.032, .022, 12, at + [L * .5, 0, 0] + d * (r - .004), rot("x", a), b=.002)
+    return m
+
+
+def wash_trough(q, L=2.6):
+    """Wash place of the gang: galvanised trough on iron legs, a pipe with taps over it, soap, roller towel."""
+    m = Mesh(); G = dict(layer="smooth", tint=(.62, .63, .62), metal=.55, grime=.5); b = .003 if q == 0 else 0
+    for x, z, w, r in ((.27, .62, .42, 0), (.05, .74, .26, 90), (.49, .74, .26, 90)): m.style(**G).box((w, L, .014), (x, L / 2, z), rot("y", r), b=b)
+    for y in (.007, L - .007): m.box((.44, .014, .26), (.27, y, .74), b=b)
+    for y in (.3, L - .3):
+        for x in (.08, .46): m.style(**IRON).box((.04, .04, .62), (x, y, .31), b=b)
+    m.style(**IRON).tube([[.05, .0, .2], [.05, .0, 1.12], [.05, L, 1.12]], .017, 8 if q == 0 else 5); m.style(**G).tube([[.27, L * .5, .61], [.27, L * .5, .02]], .025, 8 if q == 0 else 5)
+    for i in range(5):
+        y = (i + .5) * L / 5; m.style(**BRASS).tube([[.05, y, 1.12], [.13, y, 1.14], [.16, y, 1.12], [.16, y, 1.06]], .011, 7 if q == 0 else 4)
+        if q == 0: m.box((.012, .06, .012), (.12, y, 1.175), b=0); m.cyl(.007, .03, 6, (.12, y, 1.145))
+    if q == 0:
+        for y in (.52, 1.83): m.style(layer="smooth", tint=(1.0, .92, .62), metal=0., grime=.3).box((.05, .085, .03), (.30 + .1 * (y > 1), y, .642), rot("z", 20 * y), b=.008)
+    m.style(**TIMBER).box((.03, .62, .10), (.02, L + .38, 1.62), b=b, grain="y"); m.cyl(.018, .56, 8 if q == 0 else 5, (.085, L + .10, 1.60), rot("x", -90))
+    def f(u, v): a = u * 2 * np.pi; h = .46; z = np.where(u < .5, 1.60 - h * u * 2, 1.60 - h * (1 - u) * 2); return np.c_[.085 + .020 * np.cos(u * 2 * np.pi) * 1.1 + .006 * np.sin(v * 14 + u * 5), L + .16 + v * .40 + .010 * np.sin(u * 9), z]
+    m.style(layer="linen", tint=(1.5, 1.42, 1.25), metal=0., grime=.35).patch(f, 28 if q == 0 else 8, 10 if q == 0 else 3, .9, .4, lm=False); return m
+
+
+def wall_bench(seed, q, L=2.9):
+    """Plank bench where the gang eats and changes, pails and a jacket thrown down on it."""
+    m = Mesh(); rng = rngof(seed, 437); b = .005 if q == 0 else 0; m.style(**OLDWOOD).box((.30, L, .038), (.20, L / 2, .45), b=b, grain="y")
+    for y in (.25, L / 2, L - .25): m.box((.26, .04, .43), (.20, y, .215), b=b, grain="z")
+    m.box((.022, L - .5, .10), (.20, L / 2, .32), b=0, grain="y")
+    for i in range(3): pail(m, (.20 + rng.normal(0, .03), .35 + i * .62 + rng.uniform(0, .3), .469), seed * 7 + i, q)
+    sim(m, "rag2", (.20, L - .45, .47), min(q, 1), rot("z", 80), "wool", tuple(np.array(CLOTHS[seed % 3]) * 2.6), .3, (.10, 1.1))
+    return m
+
+
 def build(part, D):
     for i in range(2): part(f"bench_vice{i}", "object", [bench_vice(i + 3, 0), bench_vice(i + 3, 1)], [12, 90], albedo=[.13, .11, .08])
     for i in range(2): part(f"barrels{i}", "object", [barrels(i + 1, 0), barrels(i + 1, 1)], [12, 80], albedo=[.12, .10, .08])
@@ -502,6 +623,10 @@ def build(part, D):
         a, b = prop(Mesh(), n, q=0), prop(Mesh(), n, q=1); part(n, "object", [a, b], [9 if n not in ("barrel", "table") else 13, 45], nobake=n not in ("barrel", "table"), albedo=[.12, .10, .08])
     part("decal", "decal", [decal()], [45], shadow=False, nobake=True)
     d1 = [9, 26, 90]
+    for i in range(2): part(f"wheel_row{i}", "object", [wheel_row(i + 1, k) for k in (0, 1, 2)], [9, 26, 90], albedo=[.16, .15, .13])
+    for i in range(2): part(f"tank_pile{i}", "object", [tank_pile(i + 1, k) for k in (0, 1, 2)], [8, 30, 95], albedo=[.2, .2, .19])
+    part("wash_trough", "object", [wash_trough(0), wash_trough(1)], [11, 60], albedo=[.15, .15, .14])
+    for i in range(2): part(f"wall_bench{i}", "object", [wall_bench(i + 1, 0), wall_bench(i + 1, 1)], [9, 50], albedo=[.10, .08, .06])
     A = lambda rgb: dict(albedo=list(rgb))
     wood = (.13, .11, .08); dark = (.07, .06, .055)
     for i in range(3): part(f"rack_bins{i}", "object", [rack_bins(i + 1, 0), rack_bins(i + 1, 1)], [10, 95], **A(wood))
@@ -509,7 +634,7 @@ def build(part, D):
     part("rack_rods", "object", [rack_rods(1, 0), rack_rods(1, 1)], [12, 80], **A(wood))
     for i in range(2): part(f"shelf{i}", "object", [shelf(i + 1, 0), shelf(i + 1, 1)], [11, 80], **A(wood))
     for i in range(2): part(f"bench{i}", "object", [bench(i + 1, 0), bench(i + 1, 1)], [12, 90], **A(wood))
-    for i in range(3): part(f"coats{i}", "object", [coat_rail(i + 1, 0), coat_rail(i + 1, 1), coat_rail(i + 1, 2)], [4, 12, 60], **A(dark))
+    for i in range(3): part(f"coats{i}", "object", [coat_rail(i + 1, 0), coat_rail(i + 1, 1)], [6, 40], **A(dark))
     part("buckets", "object", [buckets(1, 0), buckets(1, 1)], [12, 50], **A((.12, .05, .04)))
     part("bucket_fire", "object", [buckets(2, 0, 1), buckets(2, 1, 1)], [12, 50], nobake=True)
     part("scrap_bin", "object", [scrap_bin(1, 0), scrap_bin(1, 1)], [9, 50], **A(dark))
