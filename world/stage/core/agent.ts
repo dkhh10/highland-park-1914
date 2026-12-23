@@ -1,7 +1,7 @@
 // A man as the choreography moves him: the simulation says what he does, this says how he gets
 // there. He never jumps while time runs at walking pace; after a scrub or a load he is placed.
 
-import type { ManAction, ManPose, WorkReach } from "../contract";
+import type { Handling, ManAction, ManPose, WorkReach } from "../contract";
 import { length, type P2 } from "./route";
 
 export interface Goal {
@@ -27,6 +27,9 @@ export interface Goal {
   pace?: number;
   /** He walks at a part with others and keeps his place at it: nothing pushes him aside. */
   led?: boolean;
+  /** Exactly here, at once: his feet belong to a part in his hands (handling.ts). */
+  fixed?: boolean;
+  handling?: Handling | null;
 }
 
 export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
@@ -127,6 +130,7 @@ export class Agent {
     p.speed = speed;
     p.target = this.moving ? null : g.target;
     p.carrying = g.carrying;
+    p.handling = g.handling ?? null;
     return p;
   }
 }

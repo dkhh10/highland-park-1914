@@ -88,14 +88,10 @@ export const facing = (at: string, heading = NORTH): number => wrap(heading - si
 /** The wheel's way over the floor from the row to its place before the hub: towards the car at first, then along it to its tail. `heading` is the way it rolls. */
 function way(j: Job): { x: number; z: number; heading: number; d: number }[] {
   const to = facing(j.at, j.heading), [fx, fz] = dir(to), [bx, bz] = dir(j.heading + Math.PI);
-  const across = (j.hub.x - j.row.x) * fx + (j.hub.z - j.row.z) * fz - CLEAR, along = (j.hub.x - j.row.x) * bx + (j.hub.z - j.row.z) * bz, long = along > 1.1, c = long ? 0.6 : across, e = long ? 0.8 : along;
-  const res: { x: number; z: number; heading: number; d: number }[] = [], n = 48;
+  const across = (j.hub.x - j.row.x) * fx + (j.hub.z - j.row.z) * fz - CLEAR, along = (j.hub.x - j.row.x) * bx + (j.hub.z - j.row.z) * bz;
+  const res: { x: number; z: number; heading: number; d: number }[] = [], n = 48, p = across * 0.7, q0 = along * 0.65; // one bend: it leaves the row towards the car and comes to the hub along it
   for (let i = 0; i <= n; i++) {
-    let a: number, b: number; // across and along
-    const u = i / n;
-    if (!long) { a = c * (1 - (1 - u) * (1 - u)); b = e * u * u; }
-    else if (u < 0.4) { const v = u / 0.4; a = c * (1 - (1 - v) * (1 - v)); b = e * v * v; }
-    else { const v = (u - 0.4) / 0.6; a = mix(c, across, ease(v)); b = mix(e, along, v); }
+    const u = i / n, v = 1 - u, a = 3 * v * v * u * p + 3 * v * u * u * across + u * u * u * across, b = 3 * v * u * u * (along - q0) + u * u * u * along;
     const x = j.row.x + fx * a + bx * b, z = j.row.z + fz * a + bz * b, q = res[i - 1];
     res.push({ x, z, heading: 0, d: q ? q.d + Math.hypot(x - q.x, z - q.z) : 0 });
   }

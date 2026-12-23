@@ -534,7 +534,7 @@ export class ChoreoA {
         }
         if (c.s < 0.3) { // sets off when nobody comes past just then
           const exit = wx(A.rows[standAt(c.stand).row].out), z = standAt(c.stand).z;
-          if (this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && Math.abs(o.x - exit) < 1.5 && Math.abs(o.z - z) < 5)) want = 0;
+          if (this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && Math.abs(o.x - exit) < 1.5 && Math.abs(o.z - z) < 7)) want = 0;
         }
         for (const r of this.runs) {
           const dx = r.x - c.x, dz = r.z - c.z, fx = Math.sin(c.heading), fz = Math.cos(c.heading), f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx);

@@ -1,0 +1,140 @@
+// Operation 33 of 1914, "Two men. Put on wheels, place wheel nuts" (S001 p.149): who takes which wheel when. The phases, the feet and
+// the grips are handling.ts; here they get their place in time: inside the real operation of the simulation, which they never change
+// (D108, D259). The first wheel is fetched while the man waits for the next car (as the man in R013 holds his ready), the second one inside
+// the operation. Row places, order and turns are estimates.
+import { footing, holding, hubOf, rollWay, ROLL, ROW_PITCH, STAND, STEPS, WHEEL, workPoint, type Job, type Spot } from "../handling";
+import type { Handling, HandlingPhase, PilePose } from "../contract";
+import type { Goal } from "./agent";
+import { B, NORTH } from "./plan";
+
+export interface WheelMan { m: string; line: 1 | 2 | 3; side: 1 | -1; /** Start of the zone, metres along the line. */ zone: number }
+export interface WheelCar { id: number; x: number; y: number; z: number }
+/** The operation of a man on a car (simulated ms). */
+export interface WheelOp { startT: number; endT: number; car: WheelCar }
+
+/** South end of a full row along the line (m), wheels in it, and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
+const ROW_S = 63.8, ROW_N = 16, ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
+/** The wall leaves no room for a row east of line 1: that man's wheels stand at the car already (not shown honestly, facts_core.md). */
+const HERE = 3;
+export const rowOf = (line: number, side: number): number => (side === 1 ? line - 1 : line === 1 ? HERE : line - 2);
+/** Two men of neighbouring lines share a row and its end: s from one man's `reach` to the other's. */
+export const TURN = 4;
+/** Where he waits, metres along the line into his zone: clear of the other man's way at the row. Walking back to the row (m/s), and at the briskest; the wait with the wheel standing at his hand before the car is there (s). */
+const WAIT = 0.75, BACK = 1.2, BACK_MAX = 1.6, EARLY = 1.2;
+
+export type Piece = { wheel: 0 | 1; phase: HandlingPhase | "back"; t0: number; t1: number };
+export interface Plan { unit: number; start: number; /** Start of `reach` of the first wheel (ms). */ from: number; pieces: Piece[]; jobs: [Job, Job]; row: number; taken: [boolean, boolean]; known: boolean }
+
+const PUT: readonly HandlingPhase[] = ["regrip", "lift", "seat", "release", "start", "rundown", "tighten"], step = (p: HandlingPhase) => STEPS.wheel.find((q) => q.phase === p)!;
+/** What gives way first when the operation is short, and grows when it is long. */
+const NUT: readonly HandlingPhase[] = ["rundown", "start", "tighten"];
+
+/**
+ * The pieces from the start of the operation (s): the first wheel on, back to the row, the second one on. `late` moves the second fetch
+ * back by so much (or forward), taken from the work on the other nut. `short`: seconds missing even at the shortest times.
+ */
+export function timetable(D: number, back: number, roll: number, here: boolean, late = 0): { pieces: Piece[]; short: number } {
+  const L: { wheel: 0 | 1; phase: Piece["phase"]; s: number; min: number }[] = PUT.map((p) => ({ wheel: 0, ...step(p) }));
+  L.push({ wheel: 0, phase: "back", s: back / BACK + 0.3, min: back / BACK_MAX + 0.2 });
+  if (!here) L.push({ wheel: 1, ...step("reach") }, { wheel: 1, ...step("grip") }, { wheel: 1, phase: "roll", s: roll / ROLL, min: roll / 1.3 });
+  for (const p of PUT) L.push({ wheel: 1, ...step(p) });
+  let miss = L.reduce((a, q) => a + q.s, 0) - D;
+  if (miss < 0) { const w = L.filter((q) => (NUT as readonly string[]).includes(q.phase)), k = 1 - miss / w.reduce((a, q) => a + q.s, 0); for (const q of w) q.s *= k; miss = 0; }
+  else for (const some of [...NUT.map((p) => [p as string]), ["back", "reach", "grip", "roll", "regrip", "release", "seat", "lift"]]) {
+    const w = L.filter((q) => some.includes(q.phase)), can = w.reduce((a, q) => a + q.s - q.min, 0); if (miss <= 0 || can <= 0) continue;
+    const k = Math.min(1, miss / can); miss -= k * can; for (const q of w) q.s -= k * (q.s - q.min);
+  }
+  if (late) { // all three pieces of work on a nut give or take
+    const of = (w: 0 | 1) => L.filter((q) => q.wheel === w && (NUT as readonly string[]).includes(q.phase)), room = (l: typeof L) => l.reduce((a, q) => a + q.s - q.min, 0), give = of(late > 0 ? 1 : 0), take = of(late > 0 ? 0 : 1), r = room(give), d = Math.min(Math.abs(late), r);
+    if (r > 0) { for (const q of give) q.s -= (d * (q.s - q.min)) / r; const n = take.reduce((a, q) => a + q.s, 0); for (const q of take) q.s += (d * q.s) / n; }
+  }
+  const k = miss > 1e-6 ? D / (D + miss) : 1; let t = 0;
+  return { short: Math.max(0, miss), pieces: L.map((q) => ({ wheel: q.wheel, phase: q.phase, t0: t, t1: (t += q.s * k) })) };
+}
+/** Seconds to walk from his waiting place to the row. */
+const GO = 1.9;
+const turned = (a: number, b: number, k: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.max(0, Math.min(1, k));
+/** On foot from one place to another in T seconds, setting off and stopping within 0.35 s each; he turns into his way and, at the end, to his work. */
+export function walkTo(a: Spot, b: Spot, u: number, T: number): Spot {
+  const r = Math.min(0.45, 0.35 / T), d = (u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2) / (1 - r), way = Math.atan2(b.x - a.x, b.z - a.z);
+  return { x: a.x + (b.x - a.x) * d, z: a.z + (b.z - a.z) * d, heading: u < 0.5 ? turned(a.heading, way, (u * T) / 0.4) : turned(b.heading, way, ((1 - u) * T) / 0.45) };
+}
+const reachOf = (p: { pieces: readonly Piece[] }, w: 0 | 1): number | null => p.pieces.find((q) => q.wheel === w && q.phase === "reach")?.t0 ?? null;
+
+export class WheelCrew {
+  readonly plans = new Map<string, Plan>();
+  /** Wheels standing in each row, and those of the man without one. */
+  readonly count = [0, 0, 0, 0];
+  private fresh = true;
+  /** Operations that are too short even at the shortest times, and turns at a row that could not be kept apart: for the test. */
+  readonly tooShort = new Set<string>(); readonly crowded = new Set<string>();
+
+  reset(): void { this.plans.clear(); this.count.fill(0); this.fresh = true; }
+
+  /** The wheel at the south end of a row. */
+  private end(row: number): { x: number; z: number } { return { x: ROW_X[row], z: B.southZ - ROW_S - (ROW_N - Math.max(1, Math.min(this.count[row], ROW_N))) * ROW_PITCH }; }
+  private job(q: WheelMan, wheel: 0 | 1, row: { x: number; z: number } | null, c: WheelCar, t: number, v: number, hub: number, nut: number): Job {
+    const at = (wheel ? "r" : "f") + (q.side === 1 ? "l" : "r"), then = (T: number) => hubOf({ x: c.x, y: c.y, z: c.z - (v * (T - t)) / 1000, heading: NORTH }, at), h = then(hub), n = then(nut);
+    return { at, heading: NORTH, hub: { x: h[0], z: h[2] }, nut: { x: n[0], z: n[2] }, row: row ?? { x: h[0] - q.side * 0.12, z: h[2] - 0.01 } };
+  }
+  private plan(q: WheelMan, c: WheelCar, S: number, E: number | null, t: number, v: number, old: Plan | undefined): Plan {
+    const row = rowOf(q.line, q.side), here = row === HERE, place = here ? null : this.end(row), D = E === null ? 40 : (E - S) / 1000;
+    let T = timetable(D, 1.5, 2.4, here), late = 0, jobs!: [Job, Job];
+    const mid = (w: 0 | 1, a: HandlingPhase, b: HandlingPhase) => S + 500 * (T.pieces.find((p) => p.wheel === w && p.phase === a)!.t0 + T.pieces.find((p) => p.wheel === w && p.phase === b)!.t1);
+    const other = here || E === null ? undefined : [...this.plans].find(([m, p]) => m !== q.m && p.row === row && p.known && Math.abs(p.start - S) < 60000)?.[1], o = other ? (reachOf(other, 1) ?? 0) + (other.start - S) / 1000 : null;
+    for (let i = 0; i < 4; i++) {
+      jobs = [this.job(q, 0, old && !here ? old.jobs[0].row : place, c, t, v, mid(0, "regrip", "release"), mid(0, "start", "tighten")), this.job(q, 1, place, c, t, v, mid(1, "regrip", "release"), mid(1, "start", "tighten"))];
+      const a = footing(jobs[0], "tighten", 1), b = footing(jobs[1], here ? "roll" : "reach", here ? 1 : 0), back = Math.hypot(a.x - b.x, a.z - b.z), roll = here ? 0 : rollWay(jobs[1]);
+      T = timetable(D, back, roll, here, late);
+      const gap = o === null ? 9 : reachOf(T, 1)! - o;
+      if (Math.abs(gap) < TURN - 0.02) {
+        const tries = [TURN - gap, -TURN - gap].map((d) => ({ d: late + d, g: Math.abs(reachOf(timetable(D, back, roll, here, late + d), 1)! - o!) })).sort((m, n) => n.g - m.g || Math.abs(m.d) - Math.abs(n.d));
+        late = tries[0].d; T = timetable(D, back, roll, here, late);
+      }
+    }
+    if (o !== null && Math.abs(reachOf(T, 1)! - o) < TURN - 0.1) this.crowded.add(`${c.id}/${q.m}`);
+    if (T.short > 0.01 && E !== null) this.tooShort.add(`${c.id}/${q.m}`);
+    // before the car is there: the first wheel. At a shared row the man of the line further east goes first
+    const early = EARLY + (!here && row < 2 && q.side === 1 ? TURN : 0), r = here ? 0 : rollWay(jobs[0]) / ROLL, pre: Piece[] = here ? [{ wheel: 0, phase: "roll", t0: -early, t1: -early }] : [];
+    if (!here) { let a = -(early + r + step("reach").s + step("grip").s); for (const [phase, s] of [["reach", step("reach").s], ["grip", step("grip").s], ["roll", r]] as const) pre.push({ wheel: 0, phase, t0: a, t1: (a += s) }); }
+    return { unit: c.id, start: S, from: S + pre[0].t0 * 1000, pieces: [...pre, ...T.pieces], jobs, row, taken: old?.taken ?? [false, false], known: E !== null };
+  }
+
+  /** What the man does now. `op`: his operation; `next`: the car that comes and how far it still has to its place (m). */
+  goal(q: WheelMan, t: number, v: number, op: WheelOp | null, next: { car: WheelCar; way: number } | null): Spot & Pick<Goal, "handling" | "target"> & { fixed: boolean } {
+    const row = rowOf(q.line, q.side), here = row === HERE, car = op?.car ?? next?.car ?? null, S = op ? op.startT : next && v > 0 ? t + (next.way / v) * 1000 : Infinity;
+    let p = this.plans.get(q.m);
+    if (p && p.unit !== car?.id) { this.plans.delete(q.m); p = undefined; }
+    if (car && (!p || (op && !p.known)) && S < t + 16000) this.plans.set(q.m, (p = this.plan(q, car, S, op?.endT ?? null, t, v, p)));
+    const wait: Spot = { x: B.lineX[q.line - 1] - q.side * STAND, z: B.southZ - q.zone - WAIT, heading: q.side * 0.9 };
+    if (!p || !car) return { ...wait, fixed: false, target: null };
+    if (t < p.from) { const k = 1 - (p.from - t) / (GO * 1000); return k < 0 ? { ...wait, fixed: false, target: null } : { ...walkTo(wait, footing(p.jobs[0], here ? "roll" : "reach", here ? 1 : 0), k, GO), fixed: true, target: null }; }
+    const s = (t - p.start) / 1000, e = p.pieces.reduce((a, b) => (s >= b.t0 ? b : a)), w = e.wheel, j = p.jobs[w], u = e.t1 > e.t0 ? Math.min(1, (s - e.t0) / (e.t1 - e.t0)) : 1;
+    if (e.phase === "back") { const n = p.jobs[1]; if (!here) n.row = this.end(row); return { ...walkTo(footing(p.jobs[0], "tighten", 1), footing(n, here ? "roll" : "reach", here ? 1 : 0), u, e.t1 - e.t0), fixed: true, target: null }; }
+    if (w) p.taken[0] = true;
+    if (e.phase !== "reach" && e.phase !== "grip" && !p.taken[w]) { p.taken[w] = true; this.count[row]--; } // off the row as it begins to roll
+    const spot = footing(j, e.phase, u), handling: Handling = { part: w ? "wheel_r" : "wheel_f", at: j.at, slot: 0, crew: 1, phase: e.phase, u, ms: (e.t1 - e.t0) * 1000, carId: car.id };
+    return { ...spot, fixed: true, handling, target: workPoint(holding(handling, spot, { ...car, heading: NORTH }), e.phase) };
+  }
+
+  /** Wheels that hang on a car while the operation runs on it: each from the moment the man lets go of it. */
+  *fitted(car: number, t: number): Generator<string> {
+    for (const p of this.plans.values()) if (p.unit === car && p.known) for (const w of [0, 1] as const) if (t >= p.start + p.pieces.find((e) => e.wheel === w && e.phase === "release")!.t0 * 1000) yield `wheel_${p.jobs[w].at}`;
+  }
+
+  /**
+   * The simulation books four wheels when the operation begins and has one stock for all lines; here each wheel leaves its row when it is
+   * rolled away. Rows + wheels rolled away = simulated stock + wheels booked.
+   */
+  stock(level: number, men: readonly { m: string; working: boolean }[]): void {
+    let want = level;
+    for (const { m, working } of men) { const p = this.plans.get(m), n = p ? Number(p.taken[0]) + Number(p.taken[1]) : 0; want += working ? 2 - n : -n; }
+    if (this.fresh) { this.fresh = false; this.count.fill(0); }
+    let d = Math.max(0, want) - this.count.reduce((a, b) => a + b, 0);
+    for (; d > 0; d--) this.count[this.count.indexOf(Math.min(...this.count))]++; // new ones come to the emptiest row
+    for (; d < 0; d++) this.count[this.count.indexOf(Math.max(...this.count))]--;
+  }
+  piles(id: string, part: string, capacity: number): PilePose[] {
+    return this.count.map((n, i) => ({ id: `${id}.${["row12", "row23", "row3w", "east"][i]}`, x: i === HERE ? B.lineX[0] + STAND : ROW_X[i], y: 0, z: B.southZ - ROW_S, heading: NORTH, part, count: Math.max(0, n), capacity: capacity / 4 }));
+  }
+}
