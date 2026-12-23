@@ -6,14 +6,14 @@ import { ARMS, ARM_BONES, type Arm, type V3 } from "./palm";
 export interface Aim { /** Under the middle of the palm, and the ways palm and fingers point, all from the man's place (m). */ p: V3; out: V3; fingers: V3; /** 0..1: how much of the way from the clip's hand to this one. */ w: number }
 type Q = [number, number, number, number]; type V = [number, number, number];
 
-const sub = (a: V3, b: V3): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a: V3, b: V3, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
-const cross = (a: V3, b: V3): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = (a: V3): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const qmul = (a: Q, b: Q): Q => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
-const turn = (q: Q, v: V3): V => { const u: V = [q[0], q[1], q[2]], t = cross(u, v); return add(add(v, t, 2 * q[3]), cross(u, t), 2); };
+export const sub = (a: V3, b: V3): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a: V3, b: V3, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+export const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
+export const cross = (a: V3, b: V3): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const unit = (a: V3): V => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const qmul = (a: Q, b: Q): Q => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+export const turn = (q: Q, v: V3): V => { const u: V = [q[0], q[1], q[2]], t = cross(u, v); return add(add(v, t, 2 * q[3]), cross(u, t), 2); };
 /** The shortest turn that takes a to b (unit vectors). */
-function arc(a: V3, b: V3): Q {
+export function arc(a: V3, b: V3): Q {
   const d = dot(a, b); if (d < -0.9999) { const c = unit(cross(a, Math.abs(a[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])); return [c[0], c[1], c[2], 0]; }
   const c = cross(a, b), s = Math.sqrt((1 + d) * 2); return [c[0] / s, c[1] / s, c[2] / s, s / 2];
 }
@@ -31,10 +31,10 @@ function between(f0: V3, o0: V3, f1: V3, o1: V3): Q {
 const twist = (q: Q, f: V3): Q => { const d = q[0] * f[0] + q[1] * f[1] + q[2] * f[2], l = Math.hypot(d, q[3]) || 1; return [(f[0] * d) / l, (f[1] * d) / l, (f[2] * d) / l, q[3] / l]; };
 
 /** Rows of one man: point and direction through a bone. */
-const at = (D: Float32Array, r: number, v: V3): V => [D[r] * v[0] + D[r + 1] * v[1] + D[r + 2] * v[2] + D[r + 3], D[r + 4] * v[0] + D[r + 5] * v[1] + D[r + 6] * v[2] + D[r + 7], D[r + 8] * v[0] + D[r + 9] * v[1] + D[r + 10] * v[2] + D[r + 11]];
+export const at = (D: Float32Array, r: number, v: V3): V => [D[r] * v[0] + D[r + 1] * v[1] + D[r + 2] * v[2] + D[r + 3], D[r + 4] * v[0] + D[r + 5] * v[1] + D[r + 6] * v[2] + D[r + 7], D[r + 8] * v[0] + D[r + 9] * v[1] + D[r + 10] * v[2] + D[r + 11]];
 const along = (D: Float32Array, r: number, v: V3): V => [D[r] * v[0] + D[r + 1] * v[1] + D[r + 2] * v[2], D[r + 4] * v[0] + D[r + 5] * v[1] + D[r + 6] * v[2], D[r + 8] * v[0] + D[r + 9] * v[1] + D[r + 10] * v[2]];
 /** Turns a bone by q, taking the point `from` to `to`. */
-function move(D: Float32Array, r: number, q: Q, from: V3, to: V3): void {
+export function move(D: Float32Array, r: number, q: Q, from: V3, to: V3): void {
   for (let c = 0; c < 4; c++) { const w = c === 3 ? 1 : 0, v = turn(q, [D[r + c] - w * from[0], D[r + 4 + c] - w * from[1], D[r + 8 + c] - w * from[2]]); D[r + c] = v[0] + w * to[0]; D[r + 4 + c] = v[1] + w * to[1]; D[r + 8 + c] = v[2] + w * to[2]; }
 }
 /** Middle of his palm, from the man's place (m). */

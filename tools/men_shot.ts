@@ -10,6 +10,8 @@ const arg = (n: string, d = "") => { const i = process.argv.indexOf("--" + n); r
 const GAP = Number(arg("gap", "1.15")), N = Number(arg("n", "10")), VIEWS: Record<string, (x: number) => [number[], number[], number, number]> = {
   // the wheel (?wheel=): from behind the tail of the car, from the side, close on the hands
   wheel: () => [[4.0, 1.6, .5], [1.35, .74, -1.95], 34, .4], wheelside: () => [[1.1, 1.5, 2.3], [1.2, .75, -1.6], 34, .4], wheelnear: () => [[2.35, 1.4, -.15], [.95, .72, -1.27], 34, .4],
+  // from the car: his hands and face over the hub; and the feet
+  wheelfront: () => [[-.55, 1.5, -.35], [.86, .80, -1.35], 36, .4], wheelhub: () => [[.35, 1.25, -.75], [.80, .78, -1.28], 34, .4], wheelfeet: () => [[2.5, .7, .5], [1.2, .12, -1.5], 34, .4],
   row: () => [[0, 1.5, 12 * N / 10 + 1], [0, .86, 0], 21, .4], back: () => [[0, 1.6, -12 * N / 10 - 1], [0, .86, 0], 21, .4],
   man: (x) => [[x + .35, 1.5, 3.4], [x, .90, 0], 33, .4], side: (x) => [[x + 3.2, 1.5, 1.0], [x, .90, 0], 33, .4], rear: (x) => [[x - .8, 1.6, -3.2], [x, .9, 0], 33, .4],
   head: (x) => [[x + .30, 1.64, .95], [x, 1.60, .05], 22, .4], headside: (x) => [[x + 1.0, 1.66, .1], [x, 1.60, .03], 22, .4], chest: (x) => [[x + .3, 1.45, 1.35], [x, 1.18, .05], 32, .4], hands: (x) => [[x + .6, 1.5, 1.3], [x + .05, 1.0, .35], 26, .4], feet: (x) => [[x + .6, .55, 1.3], [x, .16, 0], 28, .4], waist: (x) => [[x + .5, 1.2, 1.2], [x, .95, 0], 32, .4], rearup: (x) => [[x - .5, 1.6, -1.4], [x, 1.15, 0], 34, .4],

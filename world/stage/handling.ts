@@ -27,14 +27,17 @@ export interface Held {
 export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and behind the middle of the car. */ track: 0.7112, axle: 1.27 } as const;
 /** kg. 25 lb with tyre: the figure the work content of op 33 already uses (chassis.B.op33.work, "about 25 lb each"), itself an `estimate`. */
 export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
+const STEADY = (52 * Math.PI) / 180;
 /** A little below the middle, so that the weight lies in the hands and is not held by friction alone (12 degrees: lower, and he lies with his face on the tyre; men, tried on the body; estimate). */
 const LOW = (12 * Math.PI) / 180, gy = -WHEEL.r * Math.sin(LOW), gz = WHEEL.r * Math.cos(LOW);
 /** Fingers of the lifting hands point away from him and 40 degrees down, which keeps the wrists nearly straight. */
 const DOWN: V3 = [-0.766, -0.643, 0];
-export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_nut", Grip> = {
+export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_steady" | "wheel_nut", Grip> = {
   wheel_top: { p: [0, WHEEL.r, 0], out: [0, -1, 0], fingers: [-1, 0, 0], thick: WHEEL.tyre },
   wheel_left: { p: [0, gy, gz], out: [0, Math.sin(LOW), -Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
   wheel_right: { p: [0, gy, -gz], out: [0, Math.sin(LOW), Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
+  /** The left hand steadies the wheel on the hub while the right one is at the nut: on his left, 52 degrees up. */
+  wheel_steady: { p: [0, WHEEL.r * Math.sin(STEADY), WHEEL.r * Math.cos(STEADY)], out: [0, -Math.sin(STEADY), -Math.cos(STEADY)], fingers: [-0.98, 0.1, -0.2], thick: WHEEL.tyre },
   /** Fingertips on the axle nut, the palm a hand's length behind them. */
   wheel_nut: { p: [0.19, -0.03, 0], out: [-0.35, 0.94, 0], fingers: [-0.94, -0.35, 0], thick: 0.04 },
 };
@@ -136,6 +139,11 @@ function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
   return palm(h, { p: [0, R * Math.sin(t), R * Math.cos(t)], out: [0, -Math.sin(t), -Math.cos(t)], fingers: a.fingers, thick: a.thick }, 1);
 }
 
+/** The hand at the nut: it feels for the thread, then spins it on, 8 short turns of the wrist (estimate). */
+function spun(u: number): Grip {
+  const g = GRIPS.wheel_nut, a = 0.7 * Math.sin(2 * Math.PI * 8 * Math.max(0, u - 0.3)) + 0.2 * Math.sin(2 * Math.PI * 4 * Math.min(u, 0.3)) * (u < 0.25 ? 1 : 0), c = Math.cos(a), s = Math.sin(a), t = (v: readonly number[]): [number, number, number] => [v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c];
+  return { ...g, p: t(g.p), out: t(g.out), fingers: t(g.fingers) };
+}
 /**
  * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
@@ -166,8 +174,8 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
     }
     if (q.phase === "lift" || q.phase === "seat") { h.left = palm(h, G.wheel_left, 1); h.right = palm(h, G.wheel_right, 1); }
     else if (q.phase === "release") { h.left = palm(h, G.wheel_left, 1 - ease(u)); h.right = palm(h, G.wheel_right, 1 - ease(u)); }
-    else if (q.phase === "start") { const w = part(u, 0, 0.2) * (1 - part(u, 0.9, 1)); h.right = palm(h, G.wheel_nut, w); h.left = palm(h, G.wheel_top, w); }
-    // rundown and tighten: both hands are on the tool, which belongs to the men's clip
+    else if (q.phase === "start") { const w = part(u, 0, 0.2) * (1 - part(u, 0.9, 1)); h.right = palm(h, spun(u), w); h.left = palm(h, G.wheel_steady, part(u, 0, 0.2)); }
+    else h.left = palm(h, G.wheel_steady, 1); // rundown and tighten: the right hand is on the wrench, which belongs to the men's clip
   }
   return h;
 }
