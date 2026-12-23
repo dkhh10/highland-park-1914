@@ -217,3 +217,11 @@ still for 3 to 9 s, then shifts his weight in 2 to 6 s, each man with his own le
   Whoever counts from the first frame for every man, also the far ones, gets the same steps as the picture.
 - A clip without an entry in `hits.json` makes no sound of its own.
 - Files are written by `world/blender/stage/men/crowdclips.py`; `world/stage/men/test/timing.test.ts` checks that they agree.
+
+## From one clip into the next (`change.ts`)
+
+A change takes 0.35 s between two jobs for the hands, 0.75 s down to low work or up from it, 0.85 s between two ways of
+waiting and 0.9 s into the seat of a car or out of it (all `estimate`). A change that is broken off keeps the mixture he
+stands in and fades it as a whole, so no limb jumps. During a climb his place, height and facing move with the same share
+(`climb` in `stance.ts`), because the choreography puts him on the seat within one frame. A step shows at most 62 % of the
+walking clip while he waits, 36 % while he works and 16 % at low work, else the upright walk pulls a bent man up.
