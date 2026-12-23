@@ -50,7 +50,7 @@ def make(year):
     rng = np.random.default_rng(int(year)); n1, n2, n3 = big_noise(int(year), 9), big_noise(int(year) + 1, 3.1), big_noise(77, 21)
     oil = np.zeros((H, W)); wear = np.zeros((H, W)); wet = np.zeros((H, W))
     # common ground: the hall was in use in both years; columns collect dirt at their feet
-    oil += .05 + .20 * (n3 - .45)
+    oil += .07 + .30 * (n3 - .45)
     for x in D["rowsX"]:
         for y in D["facadeY"]: oil += .34 * spot(x, y, 2.6, 2.6, 3) * (.5 + n2)
     # foot dirt carried in: from the street at door D, out of the three shafts, from the ends of the hall
@@ -73,7 +73,7 @@ def make(year):
         ways = [([(813.6, 100), (813.6, 735)], 16, .75), ([(770.4, 100), (770.4, 735)], 16, .8), ([(764.7, 120), (764.7, 730)], 7, .6), ([(790.2, 110), (790.2, 730)], 6, .5)]
         for i in range(64): y = rng.uniform(118, 706); a, b = ((813.4, 806.5) if i % 2 else (770.4, 776.5)); ways.append(([(a, y), (a, y + 7), ((a + b) / 2, y + 12), (b, y + 14)], 2, .4))
         for y in (190, 330, 410, 560, 700): ways.append(([(770.4, y - 9), (769, y), (764, y + 5), (757, y + 7)], 5, .7))
-        tr = tracks(rng, ways, .9); wear += .55 * tr; oil += .16 * tr * (n1 > .45)
+        tr = tracks(rng, ways, .9); wear += .55 * tr; oil += .26 * tr * (.4 + n2)
     else:
         a, b = D["southEndY"], 556
         for x in D["lineX"]:
@@ -83,7 +83,7 @@ def make(year):
             wet += .75 * spot(x, 599, 2.6, 6) + .55 * spot(x + rng.normal(0, 1), 585, 2.2, 7) + .5 * spot(x, 502, 1.8, 6)  # drain boxes, starter, radiators filled
         for y in np.arange(a, 590, 7): oil += .55 * rng.random() * spot(rng.uniform(784, 817), y, rng.uniform(.5, 1.6), rng.uniform(.5, 1.6))
         wear += .75 * band(806.6, 1.3, 1.6) * along(215, 590) + .7 * band(794.7, 1.1, 1.4) * along(215, 590) + .85 * band(776, 3.4, 3) * along(205, 640) + .6 * band(762.5, 2.5, 2.5) * along(335, 580)
-        tr = tracks(rng, [([(806.6, 215), (806.6, 590)], 7, .4), ([(776, 200), (776, 640)], 16, 1.1), ([(762.5, 335), (762.5, 580)], 7, .8), *(([(776, y), (775, y + 8), (769, y + 13), (762.5, y + 16)], 4, .6) for y in (330, 450, 566))], .9); wear += .5 * tr; oil += .14 * tr * (n1 > .45)
+        tr = tracks(rng, [([(806.6, 215), (806.6, 590)], 7, .4), ([(776, 200), (776, 640)], 16, 1.1), ([(762.5, 335), (762.5, 580)], 7, .8), *(([(776, y), (775, y + 8), (769, y + 13), (762.5, y + 16)], 4, .6) for y in (330, 450, 566))], .9); wear += .5 * tr; oil += .22 * tr * (.4 + n2)
         wear += .8 * spot(806, 613, 13, 6, 4); wet += .5 * spot(812, 614, 4, 5)
         for x in (752, 761): oil += .4 * band(x, 1.8, 2) * along(238, 332) * (.4 + n2)
     for _ in range(46):  # forgotten puddles and mopped spots

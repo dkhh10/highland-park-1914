@@ -240,12 +240,12 @@ def tailor(m, name, V, F, r, at, q, tint, hand=1):
         t = P[Q]; nn = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); bad = (nn * N[Q].mean(1)).sum(1) < 0; Q[bad] = Q[bad][:, ::-1]
         side = np.repeat(vs, k) * 2 - 1; along = P[np.minimum(np.arange(len(P)) + k, len(P) - 1)] - P[np.maximum(np.arange(len(P)) - k, 0)]; along /= np.maximum(np.linalg.norm(along, axis=1, keepdims=True), 1e-9); N = N + along * (side * edge)[:, None]; N /= np.linalg.norm(N, axis=1, keepdims=True)
         m.style(layer="wool", tint=tuple(np.asarray(tint) * tone), metal=0., grime=.3); m.add(P @ r.T + at, N @ r.T, g, Q, cav=np.full(len(P), .9), wear=np.zeros(len(P)))
-    sheet((.014, .30 * H), (.014, .97 * H), .005, 22 if q == 0 else 6, 1, .62, .0012); 
+    sheet((.014, .30 * H), (.014, .97 * H), .005, 22 if q == 0 else 6, 1, .50, .0012); 
     if q == 0:
-        sheet((W - .014, .30 * H), (W - .014, .97 * H), .005, 22, 1, .62, .0012); sheet((.03, H - .028), (W - .03, H - .028), .005, 44, 1, .62, .0012)
+        sheet((W - .014, .30 * H), (W - .014, .97 * H), .005, 22, 1, .50, .0012); sheet((.03, H - .028), (W - .03, H - .028), .005, 44, 1, .50, .0012)
         for u in (.26, .5, .74): sheet((u * W, .20 * H), (u * W, .97 * H), .007, 22, 2, .62, .0010, .8)
         if sl:
-            for k, o in ((1, 1.), (2, 3.)): sheet((o + .02, .60 - .085), (o + .48, .60 - .085), .005, 16, 1, .62, .0012, 0., k); sheet((o + .25, .05), (o + .25, .58), .006, 16, 2, .62, .0010, .8, k)
+            for k, o in ((1, 1.), (2, 3.)): sheet((o + .02, .60 - .085), (o + .48, .60 - .085), .005, 16, 1, .50, .0012, 0., k); sheet((o + .25, .05), (o + .25, .58), .006, 16, 2, .62, .0010, .8, k)
     for u in (.13, .87):  # pocket flaps
         sheet(((u - .062) * W, pk * H + .022), ((u + .062) * W, pk * H + .022), .052, 8 if q == 0 else 3, 3 if q == 0 else 1, 1.06, .0042, .35); sheet(((u - .064) * W, pk * H - .006), ((u + .064) * W, pk * H - .006), .006, 8 if q == 0 else 3, 1, .45, .0034)
         if q == 0: sheet(((u - .062) * W, pk * H + .047), ((u + .062) * W, pk * H + .047), .004, 8, 1, .45, .0036)

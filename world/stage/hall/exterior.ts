@@ -141,7 +141,8 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   // sidewalk of 5-ft flags, tooled joints; oil and tyre marks in front of the door
   const sA = A(5, p, 0.9), sN = Nn(5, p, 0.9), fl = (v: any) => abs(fract(v.div(1.524)).sub(0.5)).oneMinus().sub(0.5).mul(1.524), jt = smoothstep(max(fw, 0.006), 0, min(fl(p.x.sub(249.9)), fl(p.y)).sub(0.004)).mul(clamp(float(0.01).div(fw), 0, 1));
   const cell = floor(p.sub(vec2(249.9, 0)).div(1.524).add(0.5)), door = exp(P.z.add(612.5 * FT).div(2.3).pow(2).negate());
-  let sw = vec3(lum(sA.rgb)).mul(vec3(1.10, 1.0, 0.86)).mul(1.28).mul(hash(cell.x.mul(31).add(cell.y.mul(7)).add(4000)).mul(0.22).add(0.86)).mul(mix(0.82, 1.12, w1.g)).mul(jt.mul(-0.6).add(1));
+  let sw = vec3(lum(sA.rgb)).mul(vec3(1.10, 1.0, 0.86)).mul(1.08).mul(hash(cell.x.mul(31).add(cell.y.mul(7)).add(4000)).mul(0.22).add(0.86)).mul(mix(0.82, 1.12, w1.g)).mul(jt.mul(-0.6).add(1));
+  sw = sw.mul(mix(1, 0.52, smoothstep(0.46, 0.74, w1.b.mul(0.55).add(w2.g.mul(0.45)).add(smoothstep(822, 829, X).mul(0.13))))).mul(texture(stain, p.div(3.1)).r.mul(-0.55).add(1)); // soot, trodden dirt towards the kerb, drips
   sw = sw.mul(door.mul(smoothstep(0.3, 0.7, w2.r)).mul(-0.42).add(1)); c = mix(c, sw, walk); nx = mix(nx, sN.xy.mul(2).sub(1).mul(0.7), walk);
   c = mix(c, vec3(0.185, 0.172, 0.150).mul(mix(0.6, 1.15, w2.g)), kerb);
   // yard: rolled cinders and trodden earth, coarse ballast along the tracks, wagon ruts with water in them (yard.webp, street_shade.py)
@@ -155,7 +156,7 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   // drips, droppings, straw; dirt washed into the gutters; a few damp hollows
   const st = texture(stain, p.div(4.6)), gut = max(smoothstep(3.0, 0.2, abs(X.sub(879.2))), smoothstep(1.6, 0.1, abs(X.sub(830.4))).mul(0.6)).mul(road);
   c = c.mul(st.r.mul(0.5).mul(max(door, road.mul(0.8))).oneMinus()); c = mix(c, vec3(0.20, 0.155, 0.085), smoothstep(0.80, 0.90, texture(noise, p.div(0.61)).b.mul(0.5).add(w1.b.mul(0.5))).mul(road).mul(0.55)); c = mix(c, vec3(0.085, 0.07, 0.052), gut.mul(w2.r.mul(0.6).add(0.35)));
-  const lvl = mix(w1.g.mul(0.6).add(w2.r.mul(0.3)).add(gut.mul(0.34)).add(rut.mul(road).mul(0.08)).sub(0.03), yt.b.add(w2.r.sub(0.5).mul(0.22)).add(w3.b.sub(0.5).mul(0.10)).add(0.28), yard).sub(walk.mul(0.06)).toVar();
+  const lvl = mix(w1.g.mul(0.6).add(w2.r.mul(0.3)).add(gut.mul(w2.b).mul(0.44)).add(rut.mul(road).mul(0.08)).sub(0.03), yt.b.add(w2.r.sub(0.5).mul(0.22)).add(w3.b.sub(0.5).mul(0.10)).add(0.28), yard).sub(walk.mul(0.06)).toVar();
   const damp = smoothstep(0.60, 0.80, lvl).toVar(), pool = smoothstep(0.80, 0.835, lvl.sub(pn.a.sub(0.8).mul(road).mul(0.08))).toVar(); c = c.mul(damp.mul(-0.42).add(1)).mul(pool.mul(-0.45).add(1)); nx = nx.mul(pool.oneMinus()); rough = mix(mix(rough, float(0.85), walk), float(0.32), damp);
   const N = normalWorldGeometry.add(vec3(nx.x, 0, nx.y.negate()).mul(0.8)).normalize();
   const uvs = vec2(P.x.sub(rect.x0).div(rect.w), P.z.negate().sub(rect.y0).div(rect.h)), sh = texture(shade, clamp(uvs, 0.002, 0.998)), inside = step(uvs.x, 1).mul(step(0, uvs.y)).mul(step(uvs.y, 1));

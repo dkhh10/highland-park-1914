@@ -90,8 +90,8 @@ def dress(S, A, year, D, KIT):
         MEN = ["wall_bench0", "coats1", "wall_bench1", "coats0"]
         run(208, 232, STORE, 2); run(340, 388, WORK + MEN[:2], 3, .8); run(411, 470, WORK + MEN, 4, .8); run(470, 587, STORE[:6] + ["bench_vice0", "wall_bench0", "crates1"], 4, .7); run(612, 738, STORE + ["barrels1", "barrels0"], 5)
         S.put("wash_trough", W0 + 8, 410.1 + .4, rz=0); S.block(W0 + 8, W0 + 10, 410, 421)
-        for a, b in ((474, 546), (650, 732)): island(a, b, 751.6, a)
-        for a, b, tag in ((342, 386, 1), (430, 470, 2), (551, 586, 3), (613, 646, 4)):
+        for a, b in ((524, 548), (650, 732)): island(a, b, 751.6, a)
+        for a, b, tag in ((342, 386, 1), (430, 520, 2), (551, 586, 3), (613, 646, 4)):
             y = a
             while y < b - 6:
                 p = pick(["wheel_row0", "wheel_row1", "tank_pile0", "wheel_row0", "crates0", "tank_pile1", "crates1", "wheel_row1"], y, tag, 21); L = size(p)[1]

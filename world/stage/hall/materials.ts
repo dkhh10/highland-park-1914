@@ -111,7 +111,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const band = at(0.36, 0.075).add(at(0.66, 0.055).mul(0.8)).add(at(0.95, 0.06).mul(0.5)).mul(upright).mul(step(0.01, mk.z)).toVar();
     const kn = smoothstep(0.60, 0.70, hn.g).mul(band).toVar(), rub = smoothstep(0.60, 0.72, hn.r).mul(band).mul(kn.oneMinus());
     const scr = smoothstep(0.66, 0.74, fine).mul(at(0.62, 0.42)).mul(smoothstep(0.42, 0.6, w2.r)).mul(upright).mul(step(0.01, mk.z)).mul(clamp(float(0.012).div(fw), 0, 1));
-    const chip = mk.y.mul(smoothstep(0.62, 0.70, w2.g.mul(0.55).add(nz(P.zy.add(P.xy), 0.31).g.mul(0.45)))).mul(smoothstep(1.7, 0.3, y)).mul(step(0.01, mk.z));
+    const chip = mk.y.mul(smoothstep(0.62, 0.70, w2.g.mul(0.55).add(fine.mul(0.45)))).mul(smoothstep(1.7, 0.3, y)).mul(step(0.01, mk.z));
     c = mix(c, mix(vec3(0.34, 0.315, 0.27), vec3(0.30, 0.275, 0.235), dk), clamp(kn.mul(0.75).add(scr.mul(0.5)).add(chip.mul(0.9)), 0, 0.92)); rough = mix(rough, float(0.82), clamp(kn.add(chip), 0, 1));
     c = c.mul(rub.mul(-0.45).add(1));
     // soot greys the wash towards the soffit; a few old drips run down from there
@@ -145,19 +145,19 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const w1 = nz(p, 9.7).toVar(), w2 = nz(rotp, 2.7).toVar(), w3 = nz(p, 0.83).toVar(), fw = max(fwidth(p.x), fwidth(p.y));
     // the trowelled scan at two angles and scales, the dusting one where feet have opened the skin
     const a1 = a(LAYER.floorSmooth, p).toVar(), a2 = a(LAYER.floorSmooth, rotp, 0.77).toVar(), b1 = a(LAYER.floorWorn, rotp.yx, 1.2).toVar();
-    const n1 = n(LAYER.floorSmooth, p).toVar(), n2 = n(LAYER.floorSmooth, rotp, 0.77).toVar(), m1 = n(LAYER.floorWorn, rotp.yx, 1.2).toVar();
+    const n1 = n(LAYER.floorSmooth, p).toVar(), n2 = n(LAYER.floorSmooth, rotp, 0.77).toVar();
     const f1 = smoothstep(0.40, 0.60, w2.r).toVar(), f2 = smoothstep(0.50, 0.66, w1.g.add(b1.a.sub(0.5).mul(0.3)).add(sp.g.mul(0.10))).mul(0.42).toVar();
     let c = mix(vec3(lum(mix(a1.rgb, a2.rgb, f1))).mul(vec3(1.09, 0.99, 0.85)).mul(1.02), b1.rgb.mul(0.98), f2).toVar();
-    let nn = mix(mix(nxy(n1), nxy(n2), f1), nxy(m1), f2).toVar();
-    let rough = mix(mix(n1.b, n2.b, f1), m1.b, f2).mul(0.45).add(0.38).toVar();
+    let nn = mix(nxy(n1), nxy(n2), f1).mul(f2.mul(0.8).add(1)).toVar(); // opened skin: rougher
+    let rough = mix(mix(n1.b, n2.b, f1), float(0.86), f2).mul(0.45).add(0.38).toVar();
     const hgt = mix(mix(a1.a, a2.a, f1), b1.a, f2).toVar();
     c = c.mul(mix(0.84, 1.16, w1.r));
     // traffic: iron wheels and boots burnish the slab, a shade darker and smoother than the dusty concrete beside it
     const lane = smoothstep(0.18, 0.95, sp.g.add(w2.g.sub(0.5).mul(0.35))).toVar();
-    c = c.mul(mix(1.14, 0.86, lane)); rough = rough.sub(lane.mul(0.22)); nn = nn.mul(lane.mul(-0.35).add(1));
+    c = c.mul(mix(1.14, 0.83, lane)); rough = rough.sub(lane.mul(0.22)); nn = nn.mul(lane.mul(-0.35).add(1));
     // a little oil and dirt trodden in is brown; where it drips every day it is black, darkest in the hollows, slightly glossy
     const oil = clamp(sp.r.mul(1.45).add(w2.r.sub(0.5).mul(0.9)).add(w3.g.sub(0.5).mul(0.35)).sub(hgt.sub(0.5).mul(0.5)).sub(0.13), 0, 1).toVar(), blk = smoothstep(0.30, 0.72, oil).toVar();
-    c = mix(c, c.mul(vec3(0.66, 0.59, 0.49)), smoothstep(0.08, 0.38, oil));
+    c = mix(c, c.mul(vec3(0.62, 0.55, 0.45)), smoothstep(0.05, 0.36, oil));
     c = mix(c, vec3(0.036, 0.030, 0.023).mul(w3.r.mul(0.5).add(0.75)).add(c.mul(0.12)), blk.mul(0.92));
     rough = mix(rough, float(0.36).add(w3.r.mul(0.16)), blk);
     // tooled joints on the column lines and half-way between them, packed with dirt; hairlines run out from them
