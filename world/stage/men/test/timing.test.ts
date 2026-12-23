@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
 import { CLIPS } from "../clipdata";
-import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose } from "../timing";
+import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -31,6 +31,13 @@ describe("clip and phase of a man", () => {
       });
       expect(bad.slice(0, 5)).toEqual([]);
       expect(seen.size).toBeGreaterThan(8);
+    }
+  });
+  it("lets waiting men stand still for most of the time, each with his own rhythm", () => {
+    const moves = (n: number) => { const o: number[] = []; for (let t = 0; t < 60e3; t += 100) { const a = playOf(man(n), "1914", t), b = playOf(man(n), "1914", t + 100); o.push(a.clip !== b.clip ? 0 : ((((b.phase - a.phase) % 1) + 1) % 1) * CLIPS[a.clip].seconds * 10); } return o; };
+    for (let n = 0; n < 60; n++) {
+      const a = moves(n), b = moves(n + 1); expect(Math.max(...a)).toBeLessThan(1.6); expect(a.filter((v) => v < 0.25).length / a.length).toBeGreaterThan(0.4); expect(a.filter((v) => v < 0.25).length / a.length).toBeLessThan(0.9);
+      expect(a.filter((v, i) => v > 0.25 && b[i] > 0.25).length / a.length).toBeLessThan(0.5);
     }
   });
   it("lets men with neighbouring numbers never wait in the same way or in step", () => {

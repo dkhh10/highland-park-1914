@@ -39,4 +39,12 @@ describe("stance", () => {
     }
     expect(APART_MAX).toBeLessThan(0.3);
   });
+  it("sits the driver in the car he drives, at the wheel and without steps", () => {
+    let seated = 0; const bad: string[] = [], s = new Map<string, Stance>();
+    run("1914", 900, (f) => { for (const p of f.men) {
+      if (p.op !== "stage.drive" || p.action !== "rest" || p.y < 0.5) continue; seated++; let q = s.get(p.id); if (!q) s.set(p.id, (q = stance())); const { clip } = playOf(p, "1914", f.t); stand(q, p, clip, numberOf(p.id), DT, 1);
+      if (clip !== "sit" || q.x !== p.x || q.z !== p.z || q.h !== p.heading || stepping(q)) bad.push(`${p.id} ${clip}`);
+    } });
+    expect(seated).toBeGreaterThan(60); expect(bad.slice(0, 4)).toEqual([]);
+  });
 });

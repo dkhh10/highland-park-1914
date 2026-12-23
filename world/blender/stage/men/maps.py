@@ -68,7 +68,7 @@ class Atlas:
             h = nonlocal_h[0]
             # crumple: ridged noise, stronger where the body bends
             y = X3[..., 1]; bend = np.zeros((N, N))
-            if G.name == "trousers": bend = .7 * np.exp(-((y - kn) / .10) ** 2) + .6 * np.exp(-((y - F.crotch) / .07) ** 2) + .7 * np.exp(-((y - .10) / .08) ** 2)
+            if G.name == "trousers": bend = .30 + .7 * np.exp(-((y - kn) / .10) ** 2) + .6 * np.exp(-((y - F.crotch) / .07) ** 2) + .7 * np.exp(-((y - .10) / .08) ** 2)
             if G.name == "shirt": el = [F.j("forea." + k) for k in "LR"]; bend = .9 * np.exp(-((np.abs(X3[..., 0]) - abs(el[0][0])) / .08) ** 2) + .5 * np.exp(-((y - F.waist - .04) / .06) ** 2) + .25
             if G.name == "apron": bend = .5 + .5 * np.exp(-((y - F.crotch) / .12) ** 2)
             if G.name == "bib": bend = .35 + .4 * np.exp(-((y - F.waist - .04) / .05) ** 2)
@@ -84,13 +84,15 @@ class Atlas:
             if G.name == "braces": d = d + .25 * pat; Wr = np.where(has, .6 * np.exp(-df / 2.5), Wr)
             smear = np.clip(.9 * cr[2] + .8 * wr2 * .5 + .5 * cr[1] - .55, 0, 1)   # patches of black grease, only where hands wipe
             if G.name == "trousers": d = d + np.exp(-(((y - kn - .27) / .13) ** 2)) * fr * (.35 * pat + .9 * smear); Wr = np.maximum(Wr, has * .7 * np.exp(-((y - kn) / .075) ** 2) * fr)
+            if G.name == "trousers":   # hands are wiped at the hips and on the seat; dust and oil climb from the hem
+                hip = np.exp(-((y - F.crotch - .05) / .11) ** 2) * np.clip((np.abs(X3[..., 0]) - .07) / .07, 0, 1); d = d + hip * (.40 * pat + 1.1 * smear) + np.exp(-((y - F.crotch - .02) / .13) ** 2) * ~fr * (.22 * pat + .35 * smear) + np.exp(-(y / .20)) * (.30 * pat + .30 * smear) + .5 * smear * np.exp(-((y - kn) / .30) ** 2)
             if G.name == "apron": d = d + np.exp(-(((y - F.crotch - .06) / .20) ** 2 + (X3[..., 0] / .24) ** 2)) * .9 * smear
             if G.name == "shirt":
                 wx = np.abs(X3[..., 0]); d = d + np.clip((wx - abs(F.j("foreb.L")[0]) - .05) / .08, 0, 1) * (.35 * pat + .8 * smear); sweat = np.exp(-(((wx - F.sh["L"][0] + .01) / .075) ** 2 + ((y - F.armpit - .01) / .095) ** 2)) + .8 * np.exp(-((X3[..., 0] / .075) ** 2 + ((y - F.armpit - .02) / .15) ** 2)) * ~fr; sweat = np.clip((sweat + .18 * cr[3] + .08 * cr[2] - .42) / .16, 0, 1) * has
             if G.name == "coat": wx = np.abs(X3[..., 0]); d = d + np.clip((wx - abs(F.j("foreb.L")[0]) - .04) / .08, 0, 1) * (.35 * pat + .7 * smear) + .3 * np.exp(-((y - F.waist + .06) / .10) ** 2) * fr * (pat + smear); Wr = np.where(has, .5 * np.exp(-df / 3) + .3 * np.exp(-((wx - abs(F.j("forea.L")[0])) / .05) ** 2), Wr)
             if G.name == "bib": d = d + .25 * pat + .6 * smear * np.exp(-((y - F.waist - .10) / .10) ** 2); Wr = np.where(has, .5 * np.exp(-df / 3), Wr)
             sp = np.zeros((N, N))
-            for _ in range({"apron": 90, "shirt": 26, "trousers": 40, "waistcoat": 14, "braces": 0, "coat": 34, "bib": 22}[G.name]):   # drops and finger wipes
+            for _ in range({"apron": 90, "shirt": 44, "trousers": 80, "waistcoat": 14, "braces": 0, "coat": 34, "bib": 22}[G.name]):   # drops and finger wipes
                 i = rng.integers(0, has.sum()); y_, x_ = np.argwhere(has)[i] if _ == 0 else pts[rng.integers(len(pts))]
                 if _ == 0: pts = np.argwhere(has)
                 r = rng.gamma(1.6, 3.2) + 1.5; a = rng.uniform(0, np.pi); e = rng.uniform(1, 3.5); R_ = int(r * e * 2.5) + 3; sl = np.s_[max(0, y_ - R_):y_ + R_, max(0, x_ - R_):x_ + R_]; u, v = (xx[sl] - x_) * np.cos(a) + (yy[sl] - y_) * np.sin(a), -(xx[sl] - x_) * np.sin(a) + (yy[sl] - y_) * np.cos(a); sp[sl] = np.maximum(sp[sl], np.clip(1.4 - np.sqrt((u / (r * e)) ** 2 + (v / r) ** 2) + .35 * cr[0][sl], 0, 1) * rng.uniform(.25, .75))

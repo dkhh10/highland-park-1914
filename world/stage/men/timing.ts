@@ -92,14 +92,32 @@ const short = new Map<string, string>();
 const shortOf = (op: string | null): string => { if (!op) return ""; let s = short.get(op); if (s === undefined) short.set(op, (s = /[AB]\.op\d+/.exec(op)?.[0] ?? "")); return s; };
 export interface Playing { clip: ClipName; phase: number }
 
+/** How a waiting man fills his time: long stillness, then he shifts his weight or looks up, never a loop in step with the man beside him (estimate). */
+const IDLE = { still: [3, 9], share: 0.09, parts: 4 } as const;
+const idles: { ends: number[]; from: number[]; to: number[]; move: number[]; total: number }[] = [];
+function idle(clip: ClipName, n: number, t: number): Playing {
+  let g = idles[n]; if (!g) {
+    g = idles[n] = { ends: [], from: [], to: [], move: [], total: 0 }; let a = 0;
+    for (let i = 0; i < IDLE.parts; i++) {
+      // the parts add up to two whole rounds of the clip, so the end meets the beginning
+      const still = IDLE.still[0] + (IDLE.still[1] - IDLE.still[0]) * frac(spread(n, i) * 7.3 + 0.29 * i), b = i === IDLE.parts - 1 ? 2 : (2 * (i + 1)) / IDLE.parts + 0.22 * (spread(n, i + 1) - 0.5), move = (b - a) * (6 + 3 * spread(n, i + 2));
+      g.from.push(a); g.to.push(b); g.move.push(move); g.ends.push((g.total += still + move)); a = b;
+    }
+  }
+  const q = frac(t / 1000 / g.total + spread(n, 0)) * g.total; let i = 0; while (q > g.ends[i]) i++;
+  const len = g.ends[i] - (i ? g.ends[i - 1] : 0), at = q - (i ? g.ends[i - 1] : 0), rest = len - g.move[i], u = Math.max(0, (at - rest) / g.move[i]), way = g.to[i] - g.from[i], c = IDLE.share * at / len;
+  return { clip, phase: frac(g.from[i] + way * (c + (1 - IDLE.share) * u * u * (3 - 2 * u))) };
+}
 const steady = (clip: ClipName, n: number, t: number): Playing => ({ clip, phase: frac(t / 1000 / CLIPS[clip].seconds + spread(n, 0)) });
+/** Height (m) above which a driver on his way into the car is drawn sitting. */
+const SEAT = 0.45;
 function play(p: TimedPose, year: Year, t: number): Playing {
-  const n = numberOf(p.id), moving = p.speed > STILL, calm = () => steady(waiting(n, t), n, t);
+  const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
-    case "push_truck": return moving ? steady("push", n, t) : n % 2 ? steady("push_stand", n, t) : calm();
+    case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();
     case "walk": return moving ? steady("walk", n, t) : calm();
-    case "carry": return steady(moving ? "carry" : "stand_hold", n, t);
-    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" ? steady("sit", n, t) : p.carrying ? steady("stand_hold", n, t) : calm();
+    case "carry": return moving ? steady("carry", n, t) : idle("stand_hold", n, t);
+    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : p.carrying ? idle("stand_hold", n, t) : calm();
     case "work": {
       if (moving) return steady(p.carrying ? "carry" : "walk", n, t);
       const h = p.target ? p.target[1] - p.y : { over_frame: year === "1913" ? 0.68 : 0.95, waist: 1, low: 0.45, floor: 0.2, pit: 0.2, overhead: 1.5 }[p.reach], op = shortOf(p.op);

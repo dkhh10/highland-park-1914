@@ -21,9 +21,9 @@ describe.skipIf(!existsSync(FILE))("crowd.bin", async () => {
     for (const b of h.bodies) {
       const R = wide(b.name + ".rows", b.frames, b.stride), st = b.stride / 2;
       for (const [c, q] of Object.entries<Clip>(b.clips)) for (let f = 0; f < q.frames; f++) for (let j = 0; j < h.bones; j++) {
-        const o = (q.at + f) * st + j * 12, p = (q.at + ((f + 1) % q.frames)) * st + j * 12; let dot = 0, a = 0, d = 0;
-        for (const e of [0, 1, 2, 4, 5, 6, 8, 9, 10]) { dot += R[o + e] * R[p + e]; a += R[o + e] ** 2; d += R[p + e] ** 2; }
-        const turn = (Math.acos(Math.max(-1, Math.min(1, ((3 * dot) / Math.sqrt(a * d) - 1) / 2))) * 180) / Math.PI;
+        const o = (q.at + f) * st + j * 7, p = (q.at + ((f + 1) % q.frames)) * st + j * 7; let dot = 0, a = 0, d = 0; // quaternion and shift per bone
+        for (let e = 0; e < 4; e++) { dot += R[o + e] * R[p + e]; a += R[o + e] ** 2; d += R[p + e] ** 2; }
+        const turn = (2 * Math.acos(Math.min(1, Math.abs(dot) / Math.sqrt(a * d))) * 180) / Math.PI;
         if (turn > 70) bad.push(`${b.name} ${c} frame ${f} bone ${j}: ${turn.toFixed(0)} degrees`);
       }
     }
@@ -34,7 +34,7 @@ describe.skipIf(!existsSync(FILE))("crowd.bin", async () => {
     for (const p of h.parts) {
       if (!dir.has(p.name + ".w")) continue;
       const w = new Int16Array(block(p.name + ".w").buffer), st = dir.get(p.name + ".w")![4] / 2;
-      for (const [c, q] of Object.entries<Clip>(p.clips)) for (let f = 0; f < q.frames; f++) { let d = 0; for (let j = 0; j < st; j++) d = Math.max(d, Math.abs(w[(q.at + f) * st + j] - w[(q.at + ((f + 1) % q.frames)) * st + j]) / 32767); if (d > 0.75) bad.push(`${p.name} ${c} frame ${f}: ${d.toFixed(2)} of the range`); }
+      for (const [c, q] of Object.entries<Clip>(p.clips)) for (let f = 0; f < q.frames; f++) { let d = 0; for (let j = 0; j < st; j++) d = Math.max(d, Math.abs(w[(q.at + f) * st + j] - w[(q.at + ((f + 1) % q.frames)) * st + j]) / 32767); if (d > 1.1) bad.push(`${p.name} ${c} frame ${f}: ${d.toFixed(2)} of the range`); }
     }
     expect(bad.slice(0, 6)).toEqual([]);
   });

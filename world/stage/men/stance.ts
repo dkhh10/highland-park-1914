@@ -23,9 +23,9 @@ const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.P
 const both = (n: number, k: number): number => 2 * spread(n, k) - 1;
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
-type Pose = Pick<ManPose, "x" | "z" | "heading" | "action" | "target" | "carrying">;
-/** What he carries or pushes is drawn at the place of the choreography, so there he must be exactly there. */
-export const bound = (p: Pose): boolean => p.carrying !== null || p.action === "push_truck" || p.action === "rest" && p.target !== null;
+type Pose = Pick<ManPose, "x" | "z" | "heading" | "action" | "target" | "carrying" | "op">;
+/** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
+export const bound = (p: Pose): boolean => p.carrying !== null || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
 /** Where the feet belong for facing h: under the work, or beside the drawn-up place. */
 function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [number, number] {

@@ -105,15 +105,21 @@ class Body:
         def free():
             """A man takes hold the way that spares his wrist: which way round the fist sits, its turn about a round bar, the elbow, and for a flat hand where the fingers point."""
             fr = range(0, T, max(1, T // 5)); s.wrist = {}
-            for q in range(len(hands(0))):
+            def shoulder(R_, k):   # turn of the upper arm about itself, against the trunk
+                ax = J[BI["forea." + k]] - J[BI["uparm." + k]]; ax = ax / np.linalg.norm(ax); v = rlog((R_[BI["spine4"]].T @ R_[BI["uparm." + k]])[None])[0]; n = np.linalg.norm(v); tw = 2 * np.arctan2(np.sin(n / 2) * (v @ ax) / max(n, 1e-9), np.cos(n / 2)); return abs((tw + np.pi) % (2 * np.pi) - np.pi)
+            def search(q, wide):
                 pose = hands(0)[q][5]; round_ = isinstance(pose, str) and pose != "flat"; best = None; reg = .4 if pose == "part" else .05
                 for flip in ((1, -1) if round_ else (1,)):
                     for a in np.radians(np.arange(-80, 81, 20) if round_ and pose != "part" else (-40, -20, 0, 20, 40) if round_ else (-15, 0, 15)):
-                        for sw in np.radians((-50, -25, 0, 25, 50)):
+                        for sw in np.radians((-100, -75, -50, -25, 0, 25, 50, 75, 100) if wide else (-50, -25, 0, 25, 50)):
                             for yaw in ((0.,) if round_ else np.radians((-45, -30, -15, 0, 15, 30, 45))):
-                                c = 0; hi = [0, 0]
-                                for t in fr: R_ = R[t].copy(); h = hands(t)[q]; la = {}; m = put(t, R_, fk(J, R_, r[t]), h, (flip, a, sw, yaw), la); w, tw = wrist(R_, h[0], la); c += max(0, w - .45) ** 2 * 1.5 + max(0, tw - 1.2) ** 2 * 4 + 40 * m + reg * a * a + .08 * sw * sw + .12 * yaw * yaw; hi = [max(hi[0], w), max(hi[1], tw)]
+                                c = 0; hi = [0, 0, 0]
+                                for t in fr: R_ = R[t].copy(); h = hands(t)[q]; la = {}; m = put(t, R_, fk(J, R_, r[t]), h, (flip, a, sw, yaw), la); w, tw = wrist(R_, h[0], la); c += max(0, w - .45) ** 2 * 1.5 + max(0, tw - 1.2) ** 2 * 4 + 40 * m + reg * a * a + .08 * sw * sw + .12 * yaw * yaw; hs = shoulder(R_, h[0]); c += 6 * max(0, hs - 1.0) ** 2 if wide else 0; hi = [max(hi[0], w), max(hi[1], tw), max(hi[2], hs)]
                                 if best is None or c < best[0]: best = (c, (flip, a, sw, yaw), hi)
+                return best
+            for q in range(len(hands(0))):
+                best = search(q, False)
+                if best[2][2] > 1.65: best = search(q, True)   # no shoulder turns that far: another elbow
                 turn[hands(0)[q][0]] = best[1]; s.wrist[hands(0)[q][0]] = tuple(int(np.degrees(v)) for v in best[2]) + (best[1][0],)
         def lean(R):
             for _ in range(it):
