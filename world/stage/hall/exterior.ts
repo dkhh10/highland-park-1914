@@ -1,7 +1,8 @@
 // What stands outside the glass: morning sky, John R Street, the yard with its docks, cars and poles
 // (footprints: plant.json buildings, S106 p.20; heights, colours and small things are estimates).
 // Unlit materials that compute sky and sun themselves, so no shadow map is spent on it: the shade of cars,
-// docks and poles on the ground comes from street.webp (street_shade.py).
+// docks and poles on the ground comes from street.webp (street_shade.py). Only what drives there is looked up in the
+// core's wide shadow map of the sun, which reaches down to the street.
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { Year } from "../contract";
@@ -11,9 +12,12 @@ import type { LayerTextures } from "./textures";
 import { HALL_ROWS } from "./materials";
 import { SOFFIT } from "./instances";
 import { pooledPosition } from "../core/pool";
-const { positionWorld, cameraPosition, vec2, vec3, vec4, float, int, attribute, varying, uniform, uv, hash, floor, fract, abs, min, step, fwidth, normalWorldGeometry, texture, mix, max, dot, smoothstep, exp, clamp } = TSL as any;
+import { buildParked } from "./parked";
+const { positionWorld, cameraPosition, vec2, vec3, vec4, float, int, attribute, varying, uniform, uv, hash, floor, fract, select, abs, min, step, fwidth, normalWorldGeometry, texture, mix, max, dot, smoothstep, exp, clamp, Fn, If } = TSL as any;
 const lum = (c: any) => dot(c, vec3(0.2126, 0.7152, 0.0722));
 
+/** The core's wide shadow map of the sun as set in index.ts. */
+export interface SunMap { matrix: any; depth: THREE.DepthTexture; range: number; px: [number, number] }
 export interface Exterior { group: THREE.Group; draws: number; tris: number; setYear(y: Year): void; update(camera: THREE.Camera): void }
 const FT = 0.3048;
 /** Ground covered by street.webp (m; plant X from the west, Y from the south). Same numbers in street_shade.py. */
@@ -53,8 +57,9 @@ class Boxes {
   /** A mill building with depth in its walls: sash set back behind piers, sills, lintels and a parapet with coping. Floors: heights of the storeys (ft). */
   mill(X: [number, number], Y: [number, number], floors: number[], rgb: RGB, o: { bay?: number; pier?: number; sill?: number; head?: number; trim?: RGB; z0?: number } = {}): this {
     const { bay = 16, pier = 2.6, sill = 3.4, head = 1.6, trim = [0.30, 0.285, 0.255] as RGB, z0 = 0 } = o, g = 1.1, H = z0 + floors.reduce((a, b) => a + b, 0), top = H + 2.2;
-    this.add([X[0] + g, X[1] - g], [Y[0] + g, Y[1] - g], [z0, H + 0.5], rgb, 2);
-    let z = z0;
+    let z = z0; // the sash of every storey knows how high its ceiling is (m, in hundredths behind the 2)
+    floors.forEach((h, i) => { this.add([X[0] + g, X[1] - g], [Y[0] + g, Y[1] - g], [z, z + h + (i === floors.length - 1 ? 0.5 : 0)], rgb, 2 + ((z + h - 0.9) * FT) / 100); z += h; });
+    z = z0;
     for (const h of floors) { const a = z === z0 ? z0 : z - head, b = z + sill; this.ring(X, Y, [a, b], 0.35, rgb); this.ring(X, Y, [b, b + 0.35], 0.05, trim); z += h; }
     this.ring(X, Y, [H - head, top], 0.35, rgb); this.ring([X[0] - 0.3, X[1] + 0.3], [Y[0] - 0.3, Y[1] + 0.3], [top, top + 0.5], 0, trim, 2.2);
     const nx = Math.max(1, Math.round((X[1] - X[0]) / bay)), ny = Math.max(1, Math.round((Y[1] - Y[0]) / bay));
@@ -127,17 +132,19 @@ export function extMaterial(L: LayerTextures, noise: THREE.Texture): THREE.Mater
 }
 
 /** Sidewalk, street and yard: one mesh, zones by distance from the wall (S106 p.20: street 60 ft; surfaces are estimates). */
-function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Texture, shade: THREE.Texture, yardMap: THREE.Texture, rect: typeof STREET, year: any): THREE.Material {
+function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Texture, shade: THREE.Texture, yardMap: THREE.Texture, rect: typeof STREET, year: any, sunMap: SunMap | null): THREE.Material {
   const m = new THREE.MeshBasicNodeMaterial({ name: "hall_ground" }), P = positionWorld, p = vec2(P.x, P.z.negate()), X = P.x.div(FT);
   const A = (k: number, q: any, s = 1) => texture(L.albedo, q.div(L.layers[k].size * s)).depth(int(k)), Nn = (k: number, q: any, s = 1) => texture(L.normal, q.div(L.layers[k].size * s)).depth(int(k));
   const fw = max(fwidth(p.x), fwidth(p.y)), w1 = texture(noise, p.div(9.1)).toVar(), w2 = texture(noise, p.yx.div(2.3)).toVar(), st = texture(stain, p.div(4.6)).toVar();
   const wob = w2.g.sub(0.5).mul(0.02), walk = step(X, 829.3), kerb = step(829.3, X).mul(step(X, 829.9)).add(step(880, X).mul(step(X, 880.6))), road = step(829.9, X).mul(step(X, 880)), yard = step(886, X);
   // brick paving, courses across the street, sunk and polished in the wheel tracks
   // laid on edge as paving bricks were: 8 by 3 1/2 in of each shows
-  const pq = p.yx.mul(vec2(0.98, 1.13)), pv = A(6, pq), pn = Nn(6, pq), wear = texture(noise, vec2(P.x.div(3.3), P.z.div(61))).g;
+  const pq = p.yx.mul(vec2(0.98, 1.13)), pv = A(6, pq), pn = Nn(6, pq);
+  // wheels keep to four pairs of tracks, 56 in wide, and wander; nothing runs dead straight along the street
+  const wan = texture(noise, vec2(P.z.div(71), 0.37)).toVar(), lane = (X0: number, k: any) => [0, 4.67].map((d) => exp(X.sub(X0 + d).add(k.sub(0.5).mul(5)).div(1.0).pow(2).negate())).reduce((a: any, b: any) => a.add(b));
   let c = mix(vec3(lum(pv.rgb)).mul(vec3(1.20, 1.0, 0.84)), pv.rgb, 0.50).mul(mix(0.70, 1.20, w1.r)).mul(0.80).toVar(); let nx = pn.xy.mul(2).sub(1).mul(0.9).toVar(), rough = pn.b.toVar();
-  const rut = smoothstep(0.5, 0.68, wear).toVar();
-  c = mix(c, vec3(0.096, 0.082, 0.066), smoothstep(0.38, 0.70, w2.r.mul(0.6).add(w1.g.mul(0.5))).mul(rut.mul(-0.7).add(1)).mul(0.55)); c = c.mul(rut.mul(-0.32).add(1)).mul(mix(1.12, 0.72, smoothstep(0.35, 0.65, texture(noise, vec2(P.x.div(19), P.z.div(83))).r)));
+  const rut = lane(836.5, wan.r).add(lane(846.5, wan.g)).add(lane(856, wan.r)).add(lane(866, wan.g)).mul(w1.b.mul(0.9).add(0.1)).min(1).mul(road).toVar();
+  c = mix(c, vec3(0.096, 0.082, 0.066), smoothstep(0.38, 0.70, w2.r.mul(0.6).add(w1.g.mul(0.5))).mul(rut.mul(-0.7).add(1)).mul(0.55)); c = c.mul(rut.mul(-0.16).add(1)).mul(mix(1.10, 0.84, smoothstep(0.35, 0.65, texture(noise, p.add(p.yx.mul(0.3)).div(27)).r)));
   // sidewalk of 5-ft flags, tooled joints; oil and tyre marks in front of the door
   const sA = A(5, p, 0.9), sN = Nn(5, p, 0.9), fl = (v: any) => abs(fract(v.div(1.524)).sub(0.5)).oneMinus().sub(0.5).mul(1.524), jt = smoothstep(max(fw, 0.006), 0, min(fl(p.x.sub(249.9)), fl(p.y)).sub(0.004)).mul(clamp(float(0.01).div(fw), 0, 1));
   const cell = floor(p.sub(vec2(249.9, 0)).div(1.524).add(0.5)), door = exp(P.z.add(612.5 * FT).div(2.3).pow(2).negate());
@@ -160,14 +167,22 @@ function groundMaterial(L: LayerTextures, noise: THREE.Texture, stain: THREE.Tex
   const damp = smoothstep(0.60, 0.80, lvl).toVar(), pool = smoothstep(0.80, 0.835, lvl.sub(pn.a.sub(0.8).mul(road).mul(0.08))).toVar(); c = c.mul(damp.mul(-0.42).add(1)).mul(pool.mul(-0.45).add(1)); nx = nx.mul(pool.oneMinus()); rough = mix(mix(rough, float(0.85), walk), float(0.32), damp);
   const N = normalWorldGeometry.add(vec3(nx.x, 0, nx.y.negate()).mul(0.8)).normalize();
   const uvs = vec2(P.x.sub(rect.x0).div(rect.w), P.z.negate().sub(rect.y0).div(rect.h)), sh = texture(shade, clamp(uvs, 0.002, 0.998)), inside = step(uvs.x, 1).mul(step(0, uvs.y)).mul(step(uvs.y, 1));
-  const sun = mix(float(0.75), mix(sh.r, sh.g, year), inside), ao = mix(float(1), sh.b, inside);
+  // the car that has just left and the man in it: five looks into the wide shadow map of the sun
+  const driven = sunMap ? Fn(() => {
+    const lit = float(1).toVar(), q = sunMap.matrix.mul(vec4(P, 1)).xyz.toVar(), at = vec2(q.x, q.y.oneMinus()), z = q.z.sub(0.02 / sunMap.range), [w, h] = sunMap.px;
+    If(X.lessThan(884).and(abs(q.x.sub(0.5)).lessThan(0.49)).and(abs(q.y.sub(0.5)).lessThan(0.49)), () => {
+      lit.assign([[0, 0], [-1.3, -0.6], [0.6, -1.3], [1.3, 0.6], [-0.6, 1.3]].map(([x, y]) => texture(sunMap.depth, at.add(vec2(x / w, y / h))).compare(z)).reduce((a: any, b: any) => a.add(b)).div(5));
+    });
+    return lit;
+  })() : float(1);
+  const sun = mix(float(0.75), mix(sh.r, sh.g, year), inside).mul(driven), ao = mix(float(1), sh.b, inside);
   const V = cameraPosition.sub(P).normalize(), R = V.negate().reflect(N), F = float(1).sub(max(dot(N, V), 0)).pow(5).mul(0.9).add(0.04), gl = max(damp.mul(0.40).add(0.05), pool);
   const spec = skyRadiance(vec3(R.x, R.y.abs().add(0.03), R.z)).mul(F).mul(gl).add(vec3(11.7, 9.7, 7.2).mul(max(dot(N, V.add(uSunDir).normalize()), 0).pow(mix(float(18), float(160), damp).add(pool.mul(1400)))).mul(sun).mul(mix(float(0.03), float(0.5), damp).add(pool.mul(6))).mul(F.add(0.05)));
   void [wob, rough, step];
   m.colorNode = daylit(c, N, ao.mul(pn.a.mul(0.5).add(0.5)), sun, spec);
   return m;
 }
-export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: LayerTextures, stain: THREE.Texture, shade: THREE.Texture, yardMap: THREE.Texture): Exterior {
+export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: LayerTextures, stain: THREE.Texture, shade: THREE.Texture, yardMap: THREE.Texture, sunMap: SunMap | null, car: THREE.Object3D | null): Exterior {
   const group = new THREE.Group(); group.name = "hall_exterior";
   const sky = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
   const away = positionWorld.sub(cameraPosition).normalize();
@@ -185,12 +200,23 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
     const along = mix(P.x, P.z, step(0.5, N.x.abs())), isSash = step(1.5, a.w).mul(N.y.abs().oneMinus()), fw = max(fwidth(along), fwidth(P.y));
     const line = (v: any, pitch: number, w: number) => smoothstep(float(w).add(fw), float(w).sub(fw).max(0), abs(fract(v.div(pitch)).sub(0.5)).sub(0.5).negate().mul(pitch)).mul(clamp(float(w * 2).div(fw), 0, 1));
     const bars = max(max(line(along, 0.36, 0.016), line(P.y, 0.52, 0.016)), line(along, 1.8, 0.05)), id = floor(along.div(0.36)).mul(17).add(floor(P.y.div(0.52)).mul(5)).add(90000);
-    // panes give back the sky, each hung a little out of true, over a dark room; some are painted or gone
-    const h1 = hash(id), h2 = hash(id.add(77000)), sheet = clamp(float(0.36).div(fw).mul(0.5), 0, 1), V = cameraPosition.sub(P).normalize(), Nt = N.add(vec3(h1.sub(0.5).mul(0.05), h2.sub(0.5).mul(0.05), h2.sub(h1).mul(0.04)).mul(sheet)).normalize(), R = V.negate().reflect(Nt);
-    const F = float(1).sub(max(dot(Nt, V), 0)).pow(5).mul(0.9).add(0.07), glint = skyRadiance(vec3(R.x, R.y.abs().add(0.05), R.z).normalize()).mul(F).mul(isSash).mul(bars.oneMinus()).mul(step(0.025, h2).mul(0.7).add(0.3).mul(h1.mul(0.24).add(0.76)));
+    // a pane gives back the sky and lets one see into the room behind: its ceiling, lit near the glass, posts, and the windows of
+    // the other side, a room's depth away. Sash hang a little out of true; some vents stand open; soot lies on the glass.
+    const h1 = hash(id), h2 = hash(id.add(77000)), sheet = clamp(float(0.36).div(fw).mul(0.5), 0, 1), V = cameraPosition.sub(P).normalize();
+    const unit = floor(along.div(1.8)).mul(13).add(floor(P.y.div(2.08))).add(40000), hu = hash(unit), open = step(hu, 0.16).mul(step(abs(fract(P.y.div(2.08)).sub(0.5)), 0.26));
+    const Nt = N.add(vec3(h1.sub(0.5).mul(0.016), h2.sub(0.5).mul(0.016).add(open.mul(0.34)).add(hu.sub(0.5).mul(0.02)), h2.sub(h1).mul(0.016)).mul(sheet)).normalize(), R = V.negate().reflect(Nt);
+    const film = texture(noise, vec2(along.div(2.9), P.y.div(2.3)).add(h1.mul(0.06))).r.mul(h1.mul(0.35).add(0.82)).toVar();
+    const F = float(1).sub(max(dot(Nt, V), 0)).pow(5).mul(0.9).add(0.07), sheen = skyRadiance(vec3(R.x, R.y.abs().add(0.05), R.z).normalize()).mul(F).mul(film.mul(-0.4).add(1.1));
+    const W = V.negate(), inv = float(1).div(dot(W, N).negate().max(0.06)), Wa = mix(W.x, W.z, step(0.5, N.x.abs())), top = fract(a.w).mul(100).sub(P.y).max(0.02), DEEP = 9;
+    const tc = select(W.y.greaterThan(0), top.div(W.y.max(1e-3)), float(3.5).sub(top).max(0.1).div(W.y.negate().max(1e-3))), tb = inv.mul(DEEP), t = min(tc, tb).toVar(), into = t.div(inv).toVar();
+    const post = (d: number) => smoothstep(0.56, 0.60, abs(fract(along.add(Wa.mul(inv).mul(d)).div(4.88)).sub(0.5)).mul(1.2)).mul(step(d, into)), farY = P.y.add(W.y.mul(t)).sub(P.y.add(top)).negate(), farA = along.add(Wa.mul(t));
+    const panes = smoothstep(0.42, 0.38, abs(fract(farA.div(4.88)).sub(0.5))).mul(smoothstep(0.55, 0.7, farY)).mul(smoothstep(2.6, 2.4, farY)).mul(step(0.08, abs(fract(farA.div(0.9)).sub(0.5))).mul(0.3).add(0.7));
+    const ceil = exp(into.div(-3.2)).mul(0.17).add(0.018).mul(select(W.y.greaterThan(0), float(1), float(0.55))).mul(step(0.10, fract(farA.div(2.44))).mul(0.35).add(0.65));
+    const room = mix(ceil, panes.mul(0.62).add(0.02), step(tb, tc)).mul(max(post(3), post(6)).mul(-0.85).add(1));
+    const glint = vec3(1, 0.96, 0.88).mul(room).mul(mix(film.mul(-0.55).add(0.95), 1, open.mul(0.5))).mul(F.oneMinus()).add(sheen).mul(isSash).mul(bars.oneMinus());
     const br = texture(layers.albedo, vec2(along, P.y).div(layers.layers[2].size)).depth(int(2)).rgb, course = mix(float(1), dot(br, vec3(0.3, 0.5, 0.2)).div(0.17), step(0.5, a.w).mul(N.y.abs().oneMinus()).mul(0.7));
     // soot under sills and copings, streaked by rain
-    const streak = texture(noise, vec2(along.div(1.7), P.y.div(19))).g, alb = mix(a.xyz.mul(course).mul(mix(1, 0.62, smoothstep(0.45, 0.7, streak))), mix(vec3(0.030, 0.032, 0.034), vec3(0.075, 0.072, 0.066), bars), isSash).mul(mix(0.72, 1.24, g));
+    const streak = texture(noise, vec2(along.div(1.7), P.y.div(19))).g, alb = mix(a.xyz.mul(course).mul(mix(1, 0.62, smoothstep(0.45, 0.7, streak))), mix(vec3(0.052, 0.050, 0.045).mul(film.mul(film)).mul(1.4), vec3(0.075, 0.072, 0.066), bars), isSash).mul(mix(0.72, 1.24, g));
     mat.colorNode = daylit(alb, N, mix(float(0.55), float(1), smoothstep(0, 1.6, P.y.add(N.y.mul(2)))).mul(isSash.mul(-0.35).add(1)), isSash.mul(-0.5).add(1), glint);
   }
   const both = new Boxes(), year = uniform(0);
@@ -199,7 +225,7 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   const gp: number[] = [], gi: number[] = [], Y0 = -900, Y1 = 1900;
   prof.forEach(([X, y], i) => { gp.push(X * FT, y, -Y0 * FT, X * FT, y, -Y1 * FT); if (i) { const k = i * 2; gi.push(k - 2, k, k + 1, k - 2, k + 1, k - 1); } });
   const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3)); gg.setIndex(gi); gg.computeVertexNormals();
-  const ground = new THREE.Mesh(gg, groundMaterial(layers, noise, stain, shade, yardMap, STREET, year)); ground.name = "street_ground"; ground.frustumCulled = false; ground.renderOrder = 3;
+  const ground = new THREE.Mesh(gg, groundMaterial(layers, noise, stain, shade, yardMap, STREET, year, sunMap)); ground.name = "street_ground"; ground.frustumCulled = false; ground.renderOrder = 3;
   const BR: RGB = [0.135, 0.088, 0.070];
   both.mill([905, 1082], [418, 450], [16], BR).mill([900, 1262], [708, 752], [22], BR).mill([900, 1262], [787, 858], [24], BR);
   for (let k = 0; k < 6; k++) both.add([930 + k * 55, 962 + k * 55], [724, 736], [22, 29], [0.10, 0.095, 0.09]).gable([929 + k * 55, 963 + k * 55], [722, 738], 29, 3, [0.055, 0.052, 0.05], BR, true); // roof monitors
@@ -235,10 +261,12 @@ export function buildExterior(l: HallLayout, noise: THREE.Texture, layers: Layer
   const up = upper.mesh(mat, "upper"), sites = { "1913": site["1913"].mesh(mat, "site_1913"), "1914": site["1914"].mesh(mat, "site_1914") };
   for (const m of [up, sites["1913"], sites["1914"]]) { m.frustumCulled = false; group.add(m); }
   const tb = table.mesh(tm, "table"); tb.renderOrder = 3; tb.frustumCulled = false; group.add(dome, ground, o, wires, tb);
-  return { group, draws: 7, tris: 2300 + (gi.length + both.i.length + upper.i.length + site["1914"].i.length) / 3,
+  const parked = car ? buildParked(car, l.parked ?? [], daylit) : null;
+  if (parked) group.add(parked.group);
+  return { group, draws: 9, tris: 2300 + (parked?.tris ?? 0) + (gi.length + both.i.length + upper.i.length + site["1914"].i.length) / 3,
     setYear(y) { year.value = y === "1914" ? 1 : 0; sites["1913"].visible = y === "1913"; sites["1914"].visible = y === "1914"; },
     update(camera) {
       const h = camera.position.y, t = Math.max(0, Math.min(1, (h - SOFFIT) / 3)); uOutside.value = 1 - 0.72 * t * t * (3 - 2 * t);
-      dome.position.copy(camera.position); up.visible = h < SOFFIT; tb.visible = !up.visible; // the dome goes with the eye, inside the far plane
+      parked?.update(camera); if (parked) parked.group.visible = h < SOFFIT + 3; dome.position.copy(camera.position); up.visible = h < SOFFIT; tb.visible = !up.visible; // the dome goes with the eye, inside the far plane
     } };
 }

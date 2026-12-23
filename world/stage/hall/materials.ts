@@ -12,6 +12,7 @@ import { skyRadiance, uLight, uSunDir } from "./sky";
 const {
   Fn, vec2, vec3, vec4, float, int, max, min, clamp, mix, fract, abs, dot, cross, sin, cos, exp, sqrt, floor, step, smoothstep, texture, attribute, uv, varying, dFdx, dFdy, fwidth,
   positionWorld, positionView, positionViewDirection, normalViewGeometry, normalWorldGeometry, normalView, normalWorld, cameraViewMatrix, cameraPosition, uniform, pow, instanceIndex, hash,
+  select, length,
 } = TSL as any;
 
 /** Order of tex/layers.json (textures.py). */
@@ -105,7 +106,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     // dark oil-paint dado, cut in by hand, sound; only its foot is scuffed
     const dado = mk.z.mul(4), edge = dado.add(w2.r.sub(0.5).mul(0.018)).add(sin(hz.mul(2.1).add(seed.mul(40))).mul(0.004));
     const dk = step(0.01, mk.z).mul(smoothstep(0.003, -0.003, y.sub(edge))).mul(paint).toVar();
-    c = mix(c, vec3(0.088, 0.076, 0.062).mul(mix(0.85, 1.18, w1.g)).mul(str.mul(0.24).add(0.88)), dk); rough = mix(rough, float(0.50).add(w2.g.mul(0.14)), dk);
+    c = mix(c, vec3(0.088, 0.076, 0.062).mul(mix(0.85, 1.18, w1.g)).mul(str.mul(0.24).add(0.88)), dk); rough = mix(rough, float(0.60).add(w2.g.mul(0.14)), dk);
     // knocks and scrapes where hub caps, truck decks and boxes pass: about 0.36, 0.66 and 0.95 m
     const hn = nz(vec2(hz.mul(0.62).add(seed.mul(7)), y.mul(6.1)), 1).toVar(), fine = nz(vec2(hz.mul(1.3).add(seed), y.mul(27)), 1).g;
     const at = (h: number, w: number) => exp(pow(y.sub(h).div(w), 2).negate());
@@ -126,7 +127,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     const low = smoothstep(0.26, 0.0, y.add(w2.g.sub(0.5).mul(0.16))).mul(step(0.01, mk.z)); c = mix(c, vec3(0.115, 0.095, 0.072), low.mul(0.62));
     c = c.mul(col.mul(2));
     const lN = n(0, q.yx.mul(1.03).add(3.1));
-    let nn = nxy(sN).mul(mix(1.15, 0.8, paint)).mul(isBoard.mul(paint).mul(mix(-0.80, -0.50, upright)).add(1)).mul(pm.mul(-0.8).add(1)).mul(mix(1, 0.7, dk)).add(nxy(lN).mul(paint.mul(0.4))).toVar();
+    let nn = nxy(sN).mul(mix(0.85, 0.62, paint)).mul(isBoard.mul(paint).mul(mix(-0.80, -0.50, upright)).add(1)).mul(pm.mul(-0.8).add(1)).mul(mix(1, 0.42, dk)).add(nxy(lN).mul(paint.mul(0.4))).toVar();
     const side = step(abs(el), abs(eh)).mul(-2).add(1);
     nn = nn.add(vec2(h2.mul(0.045), h1.mul(0.095).add(side.mul(joint).mul(0.55).mul(see))).mul(seen).mul(pm.oneMinus())).add(vec2(0, side.mul(crack).mul(0.3)));
     const nv = bump(nn, q).toVar();
@@ -215,7 +216,7 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     // settled dust on what faces up
     const up = smoothstep(0.55, 0.95, Nw.y).mul(smoothstep(0.3, 0.8, w1.g.add(sash.mul(0.25)))).mul(mix(float(0.5), float(0.75), sash)).mul(isCloth.mul(-0.7).add(1));
     c = mix(c, vec3(0.21, 0.185, 0.15), up); rough = mix(rough, float(0.95), up); metal = metal.mul(up.oneMinus());
-    const nv = bump(nxy(sN).mul(mix(mix(float(0.9), float(0.45), steel), float(0.7), isWood)), q).toVar();
+    const nv = bump(nxy(sN).mul(mix(mix(float(0.7), float(0.4), steel), float(0.42), isWood)), q).toVar();
     object.colorNode = c; object.roughnessNode = clamp(rough, 0.16, 1); object.metalnessNode = metal; object.normalNode = nv; object.aoNode = mk.x.mul(sN.a).pow(mix(float(1), float(0.45), isCloth));
     // wool and linen scatter; next to no shine, even at a glance along the cloth
     object.specularIntensityNode = mix(float(1), float(0.12), isCloth);
@@ -256,18 +257,40 @@ export function makeMaterials(tx: HallTextures, hall: HallAmbient, roomBox: { x0
     glass.colorNode = vec4(colr.mul(uLight), al);
     glass.premultipliedAlpha = true; glass.blending = THREE.CustomBlending; glass.blendSrc = THREE.OneFactor; glass.blendDst = THREE.OneMinusSrcAlphaFactor; glass.blendSrcAlpha = THREE.ZeroFactor; glass.blendDstAlpha = THREE.OneFactor;
   }
-  // west sash: the machine shop behind it, seen through dirty panes (radiance as in bake.py SHOP)
+  // West sash: the machine shop behind it, worked out along the line of sight, so it moves as one walks by. One storey under a
+  // sawtooth roof on steel posts, countershafts overhead, belt-driven machines (S001 pp.23-24, 405-406); pitch of the teeth, heights,
+  // machines and brightness: estimate. Its mean is the radiance of the bake (bake.py SHOP).
   const glow = new THREE.MeshBasicNodeMaterial({ name: "hall_glow", side: THREE.DoubleSide });
   {
     const col = attribute("color", "vec4"), seed = varying(attribute("aSeed", "vec4").x), st = uv(0), id = varying(col.r.mul(2)), P = positionWorld;
     const r1 = hash(id.mul(991).add(seed.mul(7919)).add(3)), r2 = hash(id.mul(613).add(seed.mul(5407)).add(11));
-    const d = P.sub(cameraPosition).normalize(), t = float(7).div(d.x.abs().max(0.15)), H = P.add(d.mul(t));
-    const teeth = smoothstep(3.0, 6.5, H.y), col1 = smoothstep(0.30, 0.05, abs(fract(H.z.div(6.1)).sub(0.5)).mul(6.1)).mul(teeth.oneMinus());
-    const stuff = nz(vec2(H.z, H.y.mul(1.6)), 9).r.mul(0.6).add(nz(vec2(H.z, H.y), 2.6).g.mul(0.4));
-    const scene = mix(float(0.030).mul(mix(0.35, 1.5, stuff)).mul(mix(0.45, 1, smoothstep(0.4, 2.2, H.y))), float(0.13), teeth).mul(mix(1, 0.45, col1));
+    const d = P.sub(cameraPosition).normalize(), a = d.x.abs().max(0.08), PITCH = 6.096, EAVE = 4.3, RISE = 3.0;
+    const L = Fn(() => {
+      // roof: the steep side of every tooth looks north and is glass, the sloping one is boards, brightest near the glass
+      const t0 = float(EAVE).sub(P.y).div(d.y.max(1e-3)), n = d.z.negate(), u0 = fract(P.z.add(d.z.mul(t0)).negate().div(PITCH)), k = float(RISE / PITCH);
+      const rise = d.y.max(1e-3).sub(n.mul(k)), tS = u0.mul(RISE).div(rise.max(1e-3)), tG = u0.oneMinus().mul(PITCH).div(n.max(1e-3));
+      const isGlass = step(1e-3, n).mul(step(tG, select(rise.greaterThan(1e-3), tS, float(1e4)))), t = t0.add(select(isGlass.greaterThan(0.5), tG, tS.min(40))).toVar(), hx = P.x.add(d.x.mul(t)), hy = P.y.add(d.y.mul(t));
+      const fwX = float(0.0016).mul(t.add(P.sub(cameraPosition).length())), rib = (v: any, pitch: number, w: number) => mix(float(1), smoothstep(float(w).sub(fwX), float(w).add(fwX), abs(fract(v.div(pitch)).sub(0.5)).mul(-1).add(0.5).mul(pitch).mul(2)), clamp(float(pitch * 0.5).div(fwX.mul(2)), 0, 1));
+      const pane = rib(hx, 0.61, 0.07).mul(rib(hy, 1.0, 0.09)).mul(0.30).add(0.02), us = fract(P.z.add(d.z.mul(t)).negate().div(PITCH)), board = us.mul(us).mul(0.055).add(0.022).mul(rib(hx, 2.03, 0.18).mul(0.5).add(0.5));
+      const roof = mix(board, pane, isGlass).mul(exp(t.div(-42))).add(exp(t.div(-42)).oneMinus().mul(0.058)).toVar();
+      // below the eaves: haze that is lighter upwards, and in it posts, shafting with pulleys and belts, machines, row behind row
+      const lowT = float(P.y).div(d.y.negate().max(1e-3)).min(60), haze = mix(float(0.016), float(0.044), smoothstep(-0.10, 0.14, d.y));
+      let under = mix(float(0.013), haze, exp(lowT.div(-16)).oneMinus()).toVar();
+      for (const [D, i] of [[17, 3], [10.5, 2], [4.4, 1]] as const) {
+        const tt = float(D).div(a), q = P.add(d.mul(tt)), z = q.z.add(i * 2.7), soft = tt.mul(0.0022).add(0.004), g = exp(tt.div(-34)), cell = floor(z.div(2.3)), h = hash(cell.add(i * 531 + 7000)), w = fract(z.div(2.3)).sub(0.5).mul(2.3);
+        const edge = (v: any) => smoothstep(soft, soft.negate(), v), box = (cx: any, hw: any, y0: any, y1: any) => edge(abs(w.sub(cx)).sub(hw)).mul(edge(float(y0).sub(q.y))).mul(edge(q.y.sub(y1)));
+        const lathe = box(0, h.mul(0.35).add(0.6), 0, 0.95).add(box(h.sub(0.5), 0.17, 0.9, h.mul(0.35).add(1.25))), drill = box(h.sub(0.5).mul(0.6), 0.13, 0, h.mul(0.3).add(2.0)).add(box(h.sub(0.5).mul(0.6).add(0.2), 0.3, h.mul(0.3).add(1.6), h.mul(0.3).add(1.95))).add(box(0, 0.42, 0, 0.8));
+        const post = edge(abs(fract(z.div(PITCH)).sub(0.5)).mul(PITCH).sub(0.11)), shaft = edge(abs(q.y.sub(3.55)).sub(0.035)), pul = edge(length(vec2(w.sub(h.sub(0.5)), q.y.sub(3.55))).sub(h.mul(0.16).add(0.14)));
+        const belt = edge(abs(abs(w.sub(h.sub(0.5)).sub(q.y.sub(3.55).mul(0.05))).sub(0.12)).sub(0.022)).mul(step(1.3, q.y)).mul(step(q.y, 3.5));
+        const mach = mix(lathe, drill, step(0.55, h)).min(1).mul(step(h, 0.9)), dark = max(max(mach, post), max(shaft, max(pul, belt.mul(0.8)))), lit = smoothstep(0.4, 1.6, q.y).mul(0.005).add(0.0015);
+        under.assign(mix(under, mix(haze, lit, g), dark.mul(step(q.y, EAVE))));
+      }
+      return mix(under, max(roof, 0), smoothstep(0.02, 0.05, d.y).mul(smoothstep(50, 26, t0)));
+    })();
+    // soot and oil mist on the panes: even over a whole sash, thicker along the putty and low down
     const ed = min(min(st.x, st.x.oneMinus()).mul(0.32), min(st.y, st.y.oneMinus()).mul(0.52));
-    const film = clamp(r1.mul(0.5).add(0.25).add(nz(st.add(r2.mul(7)), 1.4).r.sub(0.5).mul(0.8)).add(exp(ed.mul(-22)).mul(0.6)), 0.1, 0.95);
-    glow.colorNode = vec4(mix(vec3(scene), vec3(0.050, 0.046, 0.038), film.mul(0.75)).mul(mix(1, 0.7, film)).mul(vec3(1.02, 1, 0.95)).mul(uLight), 1);
+    const film = clamp(nz(P.zy, 3.3).g.mul(0.18).add(0.05).add(r1.sub(0.5).mul(0.09)).add(exp(ed.mul(-26)).mul(0.24)).add(smoothstep(1.5, 0.95, P.y).mul(0.08)).add(step(0.965, r2).mul(0.45)), 0.1, 0.92);
+    glow.colorNode = vec4(mix(vec3(L).mul(vec3(1.0, 1.0, 0.98)), vec3(0.050, 0.046, 0.039), film).mul(uLight), 1);
   }
   void [skyRadiance, instanceIndex, sqrt, cos, normalWorld, normalView, cameraViewMatrix, Fn, L];
   // walls are open shells: both faces must stop the sun

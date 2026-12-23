@@ -23,9 +23,19 @@ for k in ("freight0", "freight1"):
     for r in S.get(k, []): box(r[0] - 1.3, r[0] + 1.3, r[1] - 1.1, r[1] + 1.1, 0 if r[2] < .5 else 1, r[2] + .9)
 for r in S.get("bumper", []): box(r[0] - .1, r[0] + .25, r[1] - 1.3, r[1] + 1.3, 0, 1.1)
 for r in S.get("tie_stack", []): box(r[0] - 1.2, r[0] + 1.2, r[1] - 1.2, r[1] + 1.2, 0, .8)
+for x, y, *_ in L["parked"]:  # chassis: frame and motor, radiator, dash, tank, wheels
+    box(x - .30, x + .30, y - 1.75, y + 1.6, .35, .75); box(x - .28, x + .28, y - 1.45, y - 1.3, .4, 1.15); box(x - .4, x + .4, y - .55, y - .45, .5, 1.2); box(x - .3, x + .3, y + .2, y + .75, .7, .95)
+    for a in (-.71, .71):
+        for b in (-1.27, 1.27): box(x + a - .05, x + a + .05, y + b - .35, y + b + .35, 0, .72)
 yy, xx = np.mgrid[0:ny, 0:nx].astype("f4"); out = []
 solid = ((hi > .3) & (lo < 2)).astype("f4")[:, :nx]; roof = (hi > 4).astype("f4")[:, :nx]
 ao = 1 - .75 * nd.gaussian_filter(solid, 5) ** .8 - .55 * nd.gaussian_filter(roof, 14); xw = xx * PX; ao *= 1 - .45 * np.exp(-xw / 1.6)  # the building itself takes half the sky at its foot
+touch = np.zeros((ny, nx), "f4")
+for x, y, *_ in L["parked"]:
+    for u in (-.71, .71):
+        for w in (-1.27, 1.27): touch = np.maximum(touch, np.exp(-((xx * PX + X0 - x - u) / .13) ** 2 - ((yy * PX + Y0 - y - w) / .26) ** 2))
+    touch = np.maximum(touch, .35 * np.exp(-((xx * PX + X0 - x) / .6) ** 4 - ((yy * PX + Y0 - y) / 1.6) ** 4))
+ao *= 1 - .7 * touch
 for yr in ("1913", "1914"):
     for r in L["sets"][yr].get("body_chute", []):  # platform and way as slabs, posts as they stand (kit_exterior.py), feet from its corner
         at = lambda x0, x1, y0, y1, z0, z1: box(r[0] + x0 * FT, r[0] + x1 * FT, r[1] + y0 * FT, r[1] + y1 * FT, z0 * FT, z1 * FT)

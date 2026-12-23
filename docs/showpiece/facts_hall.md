@@ -21,7 +21,7 @@ Dimensions come from `world/layout/plant.json` through `world/blender/stage/hall
 | Traces of traffic: truck lanes burnished darker and smoother, thin tracks of iron wheels up the lanes and in to the stands, drips where cars stand, black under the lines of 1914, foot dirt at door D, at the three enclosures and the ends | estimate; lanes and stands follow `world/stage/core/plan.ts` |
 | Door D: 14 x 10 ft opening at Y 606 to 620 ft; two plank leaves folded back outside | opening S106 p.672; leaves: estimate |
 | Three enclosures on the west wall, 20 ft deep, Y 185-207, 389-410, 588-611 | S106 p.20, S001 leaf 47; purpose unknown (D128); brick, plank doors, height: estimate |
-| West wall with the same piers and sash as the east wall, dirty, shut, the machine shop glimmering behind it; closed brick at the enclosures | estimate, low to medium: the west front was finished as an outer face of piers and sash before the shop was built against it (S004 photographs 1 and 2, `docs/research/audit57.md` section 3, K5). Against it: the plan draws a plain line, R011 shows one small window. One switch, `WEST_SASH` in `layout.py`, closes the wall again |
+| West wall with the same piers and sash as the east wall, dirty, shut, the machine shop behind it (one storey, sawtooth roof, steel posts, overhead countershafts, belt-driven machines: S001 pp.23-24, 405-406; what is seen of it is drawn in the shader: pitch, heights, machines, brightness: estimate); closed brick at the enclosures | estimate, low to medium: the west front was finished as an outer face of piers and sash before the shop was built against it (S004 photographs 1 and 2, `docs/research/audit57.md` section 3, K5). Against it: the plan draws a plain line, R011 shows one small window. One switch, `WEST_SASH` in `layout.py`, closes the wall again |
 | Plain brick walls at the south and north end | estimate; no plan shows an end wall |
 | No radiators on the first floor | S001 p.24 (first floors heated "indirectly") |
 | Pits under the three starting drives, 1914 only, 20 x 3.5 x 3.5 ft, steps at the south end | S001 p.147, p.150; size: estimate |
@@ -66,14 +66,15 @@ places of `world/stage/core/plan.ts`.
 | Three storeys above the hall, brick with continuous piers and an overhanging cornice (seen from the street only) | four storeys and form: S004; storey heights, sash: estimate |
 | Heat treatment 1 and 2, motor test, aluminium foundry, foundry: brick walls with piers, sills and set-back sash, roof monitors | footprints and names S106 p.20; elevations, monitors: estimate |
 | Body chute on the street, 1914: trestle with platform and sliding way, the track under it | incline from the second floor S001 p.139; place about X 823-842, Y 368-411 (S106 p.672, X +-15 ft); timber form, heights, empty platform: estimate. The endless belt and gallows frame of the caption p.151 are later or undated and are left out |
-| Angle-iron track on the street from door D 233.5 ft to the south, 1914 only | S001 pp.139-140, S106 p.672 (rails about 11 and 16 ft from the wall); section of the irons, cross timbers, 5-ft gauge: estimate |
+| Angle-iron track on the street from door D 233.5 ft to the south, 1914 only | S001 pp.139-140, S106 p.672 (rails about 11 and 16 ft from the wall); section of the irons and cross timbers: estimate. No source gives the spacing of the irons: the plan reading is about 5 ft, too coarse to tell 56 from 60 in; it is set by the car's 56-in gauge (S001 p.20), tyres on the flat legs, upright legs just inside them |
 | Yard tracks ending at the street, docks 1 to 3 with roofs | S106 p.20; forms: estimate |
 | Bumpers with heaped cinders at the track ends, ties sunk in cinder ballast, planked crossings, spare ties, wagon ruts and puddles | estimate |
 | Two kinds of 36-ft wooden box car: vertical sheathing with truss rods; horizontal boards behind outside steel posts and braces. No lettering | estimate; both kinds were in use by 1913, no source shows which stood here |
 | Around the hall, seen only from above: a plain dark surface where the machine shop and the rest of the plant stood | gap, not modelled |
 | Beyond the yard, more than 300 m away: frame houses, three stacks, poles, in haze; the foundry group at S106 p.20 | backdrop: estimate, no source shows this view |
 | Brick paving (bricks on edge, about 8 by 3.5 in) with wheel tracks and puddles, 5-ft sidewalk flags, kerbs, poles, wires, hydrants, freight | estimate |
-| Not shown: the tank conveyor along the kerb (S106 p.672), the bodies and the men at the chute, and the finished cars parked on John R Street (S001) | gap |
+| Not shown: the tank conveyor along the kerb (S106 p.672), the bodies and the men at the chute, and finished cars with bodies on John R Street (S001) | gap |
+| Twelve chassis along the far kerb of John R Street, facing south, both years | that chassis stood out here: faulty ones went "across the street" to the Hospital (S001 p.156, c. mid-1914); number, places and that it was so in September 1913: estimate |
 
 ## 5. Light
 
