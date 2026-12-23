@@ -87,6 +87,23 @@ export interface Seen { part: string; key: string; m: THREE.Matrix4; c: THREE.Ve
 
 /** One picture of the walk, for other questions than who carries what (clash.ts). `bone`: a point of a man's body in the rest pose, where it is drawn now; null when he is not drawn as a body. */
 export interface Picture { /** The clock runs faster than the visitor walks. */ lapse: boolean; t: number; year: Year; dt: number; /** First picture after a cut: nothing to compare with. */ jump: boolean; f: StageFrame; eye: THREE.Vector3; look: THREE.Vector3; now: Map<string, Seen>; old: Map<string, Seen>; body: (id: string) => string | null; clip: (id: string) => string | null; /** Where each man's palms are. */ hands: Hand[]; bone: (id: string, bone: number, p: readonly number[], out: THREE.Vector3) => THREE.Vector3 | null }
+/** When a man has a part in hand (lift, way, seat) near the visitor: seconds of the guided walk as it is now, so that no test holds seconds that a new cut of the film makes wrong. Time lapse left out; a span ends at a jump of the plant's clock. */
+export interface InHand { year: Year; part: string; man: string; from: number; to: number; /** Nearest to the eye (m). */ far: number; shot: number; /** Which of lift, way and seat are in it. */ phases: Set<string> }
+export function inHand(): { spans: InHand[]; /** First and last second of each shot, time lapse left out. */ shots: Map<number, [number, number]> } {
+  const open = new Map<string, InHand>(), spans: InHand[] = [], shots = new Map<number, [number, number]>(); let plant = 0;
+  led((l) => {
+    const cut = Math.abs(l.f.t - plant) > 10_000; plant = l.f.t; if (l.clock > 1.6) return;
+    const s = shots.get(l.shot); if (s) s[1] = l.t; else shots.set(l.shot, [l.t, l.t]);
+    for (const m of l.f.men) {
+      const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "move" && q.phase !== "seat")) continue;
+      const far = Math.hypot(m.x - l.at[0], m.z - l.at[2]); if (far > FAR) continue;
+      const k = `${q.part}|${m.id}`; let e = open.get(k); if (e && (cut || l.t - e.to > 0.5 || e.shot !== l.shot || e.year !== l.f.year)) e = undefined;
+      if (!e) { e = { year: l.f.year, part: q.part, man: m.id, from: l.t, to: l.t, far, shot: l.shot, phases: new Set() }; open.set(k, e); spans.push(e); }
+      e.to = l.t; e.far = Math.min(e.far, far); e.phases.add(q.phase);
+    }
+  });
+  return { spans, shots };
+}
 /** `until`: seconds of the walk; `from`: count only from here on. */
 export async function contact(o: { /** Only these seconds of the walk, first and last. */ spans?: readonly (readonly [number, number])[]; from?: number; until?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) skins.set(n, (s = new Skin(parts.get(n)!.lods[0]))); return s; };
