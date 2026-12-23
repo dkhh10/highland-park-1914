@@ -270,19 +270,65 @@ def hide(name):
     few movements the viewer keeps it would come through. The first lists stay in the file as `idx0` and `pos0`, so this can run again."""
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); raw = open(bp, "rb").read(); F_ = man["files"]; man.setdefault("base", F_["idx"][0] if "idx0" in F_ else len(raw)); F_.setdefault("idx0", F_["idx"]); F_.setdefault("pos0", F_["pos"])
     g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd = man["nd"]; idx, part = g("idx0").reshape(-1, 3), g("part")[:nd]; pos, nrm, wi, ww, W, B, Bn = g("pos0")[:nd], g("nrm")[:nd], g("wi")[:nd], g("ww")[:nd], g("w"), g("bp"), g("bn")
-    cov = [i for i, n in enumerate(man["parts"]) if n in COVERS]; inner = np.isin(part, [i for i, n in enumerate(man["parts"]) if n in ("trousers", "shirt", "button", "braces")]); v = np.where(inner)[0]
-    if not cov: return print("  %s: nothing lies over it" % name)
+    deep = sink(name); pos_ = g("pos0") - g("nrm") * deep[:, None]; pos = pos_[:nd]; cov = [i for i, n in enumerate(man["parts"]) if n in COVERS]; inner = np.isin(part, [i for i, n in enumerate(man["parts"]) if n in ("trousers", "shirt", "button", "braces")]); v = np.where(inner)[0]
     CF = idx[np.isin(part[np.minimum(idx[:, 0], nd - 1)], cov) & (idx[:, 0] < nd)]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); ok = np.zeros(len(v)); n_ = 0; D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((0, 28, 58)) for a in np.arange(12) * np.pi / 6])
-    for c, d in man["clips"].items():
+    for c, d in man["clips"].items() if cov else ():
         R = resampled(z[c + "_R"], d["frames"]); r = resampled(z[c + "_root"], d["frames"])
         for t in range(0, d["frames"], max(4, d["frames"] // 6)):
             P = fk(J, R[t], r[t]); w = W[d["at"] + t]; X0 = pos + np.tensordot(w, B, 1); N0 = nrm + np.tensordot(w, Bn, 1); Bt = P - np.einsum("bij,bj->bi", R[t], J); M = np.einsum("nk,nkij->nij", ww, R[t][wi]); X = np.einsum("nij,nj->ni", M, X0) + np.einsum("nk,nkj->nj", ww, Bt[wi]); N = np.einsum("nij,nj->ni", M, N0); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
             # seen from any side at eye height or above? Counted from 25 mm inside the cloth, so that a place which comes through counts as covered
             O = X[v] - N[v] * .025; b = BVH(X.astype(float), CF); a = N[v] @ D.T > .35; k, e = np.nonzero(a); t_ = b.rays(O[k], D[e], 2.)[0]; free = np.zeros(len(v), bool); free[k[~((t_ > 0) & (t_ < 1.9))]] = True; ok += ~free; n_ += 1
-    h = np.zeros(len(g("pos")), bool); h[v[ok >= n_ * .90]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
-    push = np.array(g("pos0")); push[v] -= nrm[v] * (.010 * np.clip((ok / n_ - .4) / .4, 0, 1))[:, None]   # and what is covered most of the time lies a little deeper
-    with open(bp, "r+b") as fh: fh.truncate(base); fh.seek(base); fh.write(push.astype("<f4").tobytes()); fh.write(new)
+    h = np.zeros(len(g("pos")), bool); h[v[ok >= max(n_, 1) * .90]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
+    push = pos_.astype("<f4")
+    with open(bp, "r+b") as fh: fh.truncate(base); fh.seek(base); fh.write(push.tobytes()); fh.write(new)
     F_["pos"] = [base, "f4", list(push.shape)]; base += push.nbytes; F_["idx"] = [base, "u4", [int((~drop).sum()), 3]]; json.dump(man, open(jp, "w")); print("  %s: %d of %d triangles lie hidden" % (name, drop.sum(), len(idx)), flush=True)
+
+
+LAYER = {"arm": 0, "trousers": 1, "shirt": 1, "waistcoat": 2, "apron": 2, "bib": 2, "coat": 2}
+def sink(name, rounds=(5, 4, 3), most=.030):
+    """How far each point of skin, shirt and trousers has to lie deeper so that it never comes through what is worn over it, over all clips as
+    the viewer rebuilds them, with all movements and with the eight of the far levels. Returns metres per vertex."""
+    man = json.load(open(os.path.join(RAW, "part_%s.json" % name))); raw = open(os.path.join(RAW, "part_%s.bin" % name), "rb").read(); F_ = man["files"]
+    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd, nv = man["nd"], man["nv"]; idx, part = g("idx0" if "idx0" in F_ else "idx").reshape(-1, 3), g("part"); pos, nrm, wi, ww, W, B = (g(q) for q in ("pos0" if "pos0" in F_ else "pos", "nrm", "wi", "ww", "w", "bp"))
+    lay = np.array([LAYER.get(n, -1) for n in man["parts"]])[part]; m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); T_ = lay[idx].min(1); same = lay[idx].max(1) == T_; deep = np.zeros(nv); pairs = [(lo, hi) for lo, hi in ((0, 1), (0, 2), (1, 2)) if (lay == lo).any() and (lay == hi).any()]
+    import scipy.sparse as sp
+    e = np.unique(np.sort(np.concatenate([idx[:, [0, 1]], idx[:, [1, 2]], idx[:, [2, 0]]]), 1), axis=0); Ad = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (nv, nv)).tocsr(); mean_ = sp.diags(1 / np.maximum(np.asarray(Ad.sum(1)).ravel(), 1)) @ Ad
+    for q, step in enumerate(rounds):
+        need = np.zeros(nv); base = pos - nrm * deep[:, None]
+        for c, d in man["clips"].items():
+            R = resampled(z[c + "_R"], d["frames"]); r = resampled(z[c + "_root"], d["frames"])
+            for t in range(q % step, d["frames"], step):
+                P = fk(J, R[t], r[t]); Bt = P - np.einsum("bij,bj->bi", R[t], J); M = np.einsum("nk,nkij->nij", ww, R[t][wi]); at_ = np.einsum("nk,nkj->nj", ww, Bt[wi]); kk = 8 if (t // step) % 4 == 3 else 32; X0 = base.copy(); X0[:nd] += np.tensordot(W[d["at"] + t][:kk], B[:kk], 1); X = np.einsum("nij,nj->ni", M, X0) + at_
+                for lo, hi in pairs:
+                    a = np.where(lay == lo)[0]; o_ = idx[same & (T_ == hi)]; f_ = idx[same & (T_ == lo)]; N = vnormals(X, f_)[a]; th, tk, _ = BVH(X.astype(float), o_).rays(X[a] - N * .0002, -N, most); h = np.where((th > 0) & (th < most))[0]
+                    if not len(h): continue
+                    v = o_[np.maximum(tk[h], 0)]; fn = np.cross(X[v[:, 1]] - X[v[:, 0]], X[v[:, 2]] - X[v[:, 0]]); fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-12)[:, None]; h = h[(fn * N[h]).sum(1) > .3]; need[a[h]] = np.maximum(need[a[h]], th[h] + .003)
+        for _ in range(2): need = np.maximum(need, .85 * np.asarray(Ad.multiply(need[None]).max(1).todense()).ravel())
+        for _ in range(3): need = np.maximum(need, mean_ @ need)
+        deep = np.minimum(deep + need, most * 1.3); print("  %s: round %d, %d points go deeper, at most %.0f mm" % (name, q + 1, (need > .001).sum(), need.max() * 1000), flush=True)
+    return deep
+
+
+def through(name, K_=32, look=None):
+    """How much of the cloth and skin beneath comes through the outer garments, in cm2 per clip (worst frame), as the viewer rebuilds it with K_ movements."""
+    man = json.load(open(os.path.join(RAW, "part_%s.json" % name))); raw = open(os.path.join(RAW, "part_%s.bin" % name), "rb").read(); F_ = man["files"]
+    g = lambda n: np.frombuffer(raw, "<" + F_[n][1], int(np.prod(F_[n][2])), F_[n][0]).reshape(F_[n][2]); nd, nv = man["nd"], man["nv"]; idx, part = g("idx").reshape(-1, 3), g("part"); pos, nrm, wi, ww, W, B, Bn = (g(q) for q in ("pos", "nrm", "wi", "ww", "w", "bp", "bn")); lay = np.array([{"trousers": 1, "shirt": 1, "waistcoat": 2, "apron": 2, "bib": 2, "coat": 2}.get(n, 0 if n == "arm" else -1) for n in man["parts"]])[part]
+    m = name[-1].upper(); J = figure(m)["J"]; z = np.load(os.path.join(CACHE, "crowd_%s.npz" % m)); T_ = lay[idx].min(1); same = lay[idx].max(1) == T_; D = np.array([(np.cos(e) * np.sin(a), np.sin(e), np.cos(e) * np.cos(a)) for e in np.radians((0, 28, 58)) for a in np.arange(12) * np.pi / 6]); out = {}; worst = (0, None)
+    for c, d in man["clips"].items():
+        R = resampled(z[c + "_R"], d["frames"]); r = resampled(z[c + "_root"], d["frames"]); big = 0
+        for t in range(0, d["frames"], max(3, d["frames"] // 10)):
+            P = fk(J, R[t], r[t]); w = W[d["at"] + t][:K_]; X0 = pos.copy(); X0[:nd] += np.tensordot(w, B[:K_], 1); Bt = P - np.einsum("bij,bj->bi", R[t], J); M = np.einsum("nk,nkij->nij", ww, R[t][wi]); X = np.einsum("nij,nj->ni", M, X0) + np.einsum("nk,nkj->nj", ww, Bt[wi]); area = 0.; hit = np.zeros(len(idx), bool); al = BVH(X.astype(float), idx)
+            for lo, hi in ((0, 1), (0, 2), (1, 2)):
+                a, b = same & (T_ == lo), same & (T_ == hi)
+                if not a.any() or not b.any(): continue
+                q = np.where(a)[0]; C = X[idx[q]].mean(1); n_ = np.cross(X[idx[q, 1]] - X[idx[q, 0]], X[idx[q, 2]] - X[idx[q, 0]]); A = np.linalg.norm(n_, axis=1); n_ /= np.maximum(A, 1e-12)[:, None]; o_ = idx[b]; th, tk, _ = BVH(X.astype(float), o_).rays((C - n_ * .0006).astype(float), (-n_).astype(float), .03); bad = (th > 0) & (th < .03)
+                if bad.any(): f_ = o_[np.maximum(tk[bad], 0)]; fn = np.cross(X[f_[:, 1]] - X[f_[:, 0]], X[f_[:, 2]] - X[f_[:, 0]]); fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-12)[:, None]; bad[bad] = (fn * n_[bad]).sum(1) > .3
+                if bad.any(): k = np.where(bad)[0]; u_, v_ = np.meshgrid(k, np.arange(len(D)), indexing="ij"); u_, v_ = u_.ravel(), v_.ravel(); w_ = (n_[u_] * D[v_]).sum(1) > .2; tt = al.rays((C[u_[w_]] + n_[u_[w_]] * .001).astype(float), D[v_[w_]], 3.)[0]; sees = np.zeros(len(q), bool); sees[u_[w_][tt > 2.9]] = True; bad &= sees
+                hit[q[bad]] = True
+            area = .5 * np.linalg.norm(np.cross(X[idx[hit, 1]] - X[idx[hit, 0]], X[idx[hit, 2]] - X[idx[hit, 0]]), axis=1).sum() * 1e4; big = max(big, area)
+            if area > worst[0]: worst = (area, (c, t, X, hit))
+        out[c] = round(float(big), 1)
+    print("%-9s K %2d  worst %s" % (name, K_, sorted(out.items(), key=lambda q: -q[1])[:6]), flush=True); return worst, idx, lay
 
 
 # ------------------------------------------------------------------ what the hands hold
@@ -368,6 +414,8 @@ if __name__ == "__main__":
     elif a == "list": listing()
     elif a == "pictures": pictures()
     elif a == "tools": tools()
+    elif a == "through":
+        for n in sys.argv[2:] or INFO: through(n)
     elif a == "hide":
         for n in INFO:
             if os.path.exists(os.path.join(RAW, "part_%s.json" % n)): hide(n)
