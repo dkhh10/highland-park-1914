@@ -226,11 +226,11 @@ export async function contact(o: { /** Only these seconds of the walk, first and
       for (const m of f.men) {
         const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat" && (q.phase !== "move" || q.part === "car" || q.part.startsWith("wheel"))) || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
         if (isCrewed(q.part) && CREWED[q.part].men[q.slot].ready && q.u < 0.15) continue; // his hands are on their way to it; the others hold it
-        const pair = (side: string, g: number): void => { const e = (rep.both[`${q.part}${q.slot ? " chain" : ""} ${q.phase} ${side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); };
+        const pair = (side: string, g: number): void => { const e = (rep.both[`${q.part}${isHoisted(q.part) ? (q.slot ? " chain" : " tail") : q.slot ? ` man ${q.slot + 1}` : ""} ${q.phase} ${side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); };
         if (isHoisted(q.part)) { // one man at the tail of the motor in the slings, the other at the hand chain from when it has come to him
           const c = f.cars.find((k) => k.id === q.carId); if (!c) continue;
           if (q.slot) { const a = dropAt(c); if (a < 0.1 || a > DROP.down) continue; const path = handChain(c).path; for (const k of hands) if (k.man.id === m.id) { let g = Infinity; for (let i = 1; i < path.length; i++) g = Math.min(g, new THREE.Line3(new THREE.Vector3(...path[i - 1]), new THREE.Vector3(...path[i])).closestPointToPoint(k.p, true, v).distanceTo(k.p)); pair(k.side, g); } continue; }
-          let motor: Seen | undefined; for (const k of now.values()) if (k.part === "motor" && Math.hypot(k.c.x - m.x, k.c.z - m.z) < 2.6 && (!motor || k.c.distanceTo(v.setFromMatrixPosition(hung(c).m)) < motor.c.distanceTo(v))) motor = k;
+          const at = parts.get("motor")!.centre.clone().applyMatrix4(hung(c).m); let motor: Seen | undefined; for (const k of now.values()) if (k.part === "motor" && k.c.distanceTo(at) < (motor ? motor.c.distanceTo(at) : 0.3)) motor = k; // the one that hangs there, not one on the floor
           for (const k of hands) if (k.man.id === m.id) pair(k.side, motor ? skin("motor").gap(v.copy(k.p).applyMatrix4(I.copy(motor.m).invert())) : 1); continue;
         }
         const own = isCrewed(q.part) ? `h/${q.part}/${q.carId}/` : `h/${q.part}/${m.id}/`, held = q.part.startsWith("wheel") ? [now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`)] : [...now.values()].filter((k) => k.key.startsWith(own));

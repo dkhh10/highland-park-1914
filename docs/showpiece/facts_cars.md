@@ -157,7 +157,9 @@ hand: the hands are quicker there, and the part can be on the car a little after
 **Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
 visitor does not look at the place or men stand before it (all of it nearer than 12 m, 90 % farther off), at the latest when somebody takes hold of it. A part for which the hands
 of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E). This is a trick, flaw F47;
-`contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS").
+`contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS"). On 23 December, with the hall's 154c5232 merged: none in 1913, none in
+1914 within 15 m of the guided walk. When the film lets the plant run on behind a dark picture (400, 78 and 95 s) nothing of what was fitted meanwhile is
+laid beside a car (F48): a jump of more than 10 s beyond the clock starts afresh (`SKIP` in `cars/show.ts`).
 
 **Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
 R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand
