@@ -2350,3 +2350,12 @@ No Blender, Chrome or preview is running. Ports 5391 and 7265 were never touched
 - **GPU lock:** reserved by agreement for the men until their early merge.
 - **Men merged, early delivery (79775313).** One cut in several colours, both years. 77 of 77 `world/stage` tests and the type check pass on showpiece (run by the lead). Agent's cost, men off against on, before hall round 3: GPU +0.2 to +2.6 ms (limit 3.5), submission up to +0.4 ms (limit 2), update 1.1 to 1.2 ms in 1913; whole frame at the 1914 start 15.9 ms GPU, **so 60 fps holds there without reserve at best**. Known: men in 1913 nearly black against the windows, jagged outlines in motion, smooth trousers, 34,800 triangles at the nearest level (aim 30,000), no men on WebGL2 (block figures instead).
 - **Next:** film of the guided walk with the merged state, then critic round 1.
+
+**Critic round 1 (2026-12-23), state 79775313.** `docs/showpiece/critics/round-01.md`. Newcomers (Sonnet 104k, Haiku 105k tokens): change understood at about 75 and 60 %, light trails not, realism 3. Engineer and historian (Opus, about 241k): correct 3, engaging 3, change obvious 4 but "why" about 2. Film critic still at work. Decisions: trails begin with one man and one car; walk to be rebuilt around one car and one engine.
+- **For Dennis, before the holdout judgement:** D255 and D256. The chassis figures were never hidden from the builders (19 places, `CLAUDE.md` among them); the protection is the frozen commit, not ignorance.
+
+**Sound, tuning round merged (2026-12-23).** Checked by the lead on `showpiece`: `world/stage` type check clean, 80/80 stage tests. Reported by the agent, not re-run: event tables, live test in Chrome and Playwright WebKit (WebKit at the 1 ms limit). Films now carry sound; a full-length tour with sound has not been run.
+- The aims (events per minute, share of time) are design aims, not history. 1913 was made denser and 1914 sparser in the mix to meet them; events themselves come from the simulation. On the 60 s walks both years have the same event count; the chain and about 2 dB separate them.
+- Two aims narrowly missed at the 1913 entrance (148 against 150 events/min; 8.9 against 9 dB), and also 1914 middle (28 % against 25) and 1914 end (88 against 90). Aims not moved.
+- Nobody has listened. For Dennis, when convenient: `build/listen/round3/` and `build/clips/change_of_year_with_sound_12s.mp4`.
+- Critic round 1 complete, film critic (Opus, about 260k tokens): see `docs/showpiece/critics/round-01.md`. Working now: core, men, cars. Hall and audio idle.

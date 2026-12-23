@@ -225,3 +225,26 @@ waiting and 0.9 s into the seat of a car or out of it (all `estimate`). A change
 stands in and fades it as a whole, so no limb jumps. During a climb his place, height and facing move with the same share
 (`climb` in `stance.ts`), because the choreography puts him on the seat within one frame. A step shows at most 62 % of the
 walking clip while he waits, 36 % while he works and 16 % at low work, else the upright walk pulls a bent man up.
+
+## WebGL2
+
+WebGL2 reads no storage buffers in the vertex stage and starts no draw at an instance of its choice. There the rows of
+palette, part table and basis lie in textures 2,048 texels wide (`TEXELS`), and every part and level has its own mesh
+with a short instance list (`Crowd.singles`). The shader is the same. The palette holds one frame, is sent whole, and
+every man is worked out in every frame (`Crowd.keep` = 1); there are no motion vectors, because that path has no temporal passes.
+
+## Stains, arms and heads after critic round 1
+
+- **Stains.** The outfit map (`mac`, blue) says only where work soils a cut. The stain itself lies in the seventh layer
+  of `fabrics` (clouds, wiping strokes, specks) and is laid over the map with a shift made from the man's own number
+  (`Cast.own`, `Placed.own`), so no two men have the same stain. Amount: `soiled(n)`, about three in ten nearly clean. Estimate.
+- **Cloth and skin.** Woven cloth has 30 % of the usual gloss (`setupSpecular`), skin 75 %. A second, four times
+  coarser reading of the weave keeps slubs and streaks visible at the render scale of 0.55.
+- **Throat.** The body's skin runs under the neck the head brings (`under_neck`) and deeper under cloth that covers it.
+- **Reach.** Every working clip has its work at one height. `stand` turns both arms about the shoulders, or bends the back
+  about the hips where the hands hang straight down, until the hands are at `ManPose.target` (limit 0.4 rad). `pivot` and
+  `back` in `clipdata.ts` say about which line. `tools/men_contact.ts` measures what is left, per clip and operation.
+- **Heads.** `crew.py level` turns the captured heads of standing, walking and driving men to 4 degrees below level.
+- **Loads.** Big parts: `carry` and `hold_load`, hands 1.02 m up, 0.36 ahead, 0.24 to each side. Small ones: `stand_hold`.
+- **Driver.** `sit` has its origin where he touches the tank; wheel and pedals as measured by the cars' builder.
+- **Waiting.** New: `stand_tool` (wrench hanging in the hand), `stand_pocket`. Folded arms and hands on hips are rare now.

@@ -1,5 +1,5 @@
-// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead).
-export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number] }> = {
+// Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead), and about which line he turns his arms (or bends his back) to work a little higher or lower: up, ahead.
+export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true }> = {
   stand_rest: { seconds: 4.033, speed: 0 },
   stand_look: { seconds: 3, speed: 0 },
   stand_hips: { seconds: 3, speed: 0 },
@@ -11,19 +11,22 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   carry: { seconds: 1.133, speed: 1.2914 },
   push: { seconds: 1.367, speed: 1.0585 },
   push_stand: { seconds: 4.033, speed: 0 },
-  frame_low: { seconds: 3.667, speed: 0, hand: [-0.07, 0.6, 0.418] },
-  bend_low: { seconds: 3.367, speed: 0, hand: [-0.06, 0.43, 0.44] },
-  kneel: { seconds: 3.333, speed: 0, hand: [-0.07, 0.5, 0.47] },
-  line_wrench: { seconds: 3.7, speed: 0, hand: [-0.07, 0.925, 0.648] },
-  line_low: { seconds: 3.667, speed: 0, hand: [-0.06, 0.73, 0.7] },
-  line_fit: { seconds: 3.7, speed: 0, hand: [0, 1.12, 0.58] },
+  frame_low: { seconds: 3.667, speed: 0, hand: [-0.07, 0.6, 0.418], pivot: [0.995, 0.109], back: true },
+  bend_low: { seconds: 3.367, speed: 0, hand: [-0.06, 0.43, 0.44], pivot: [0.888, 0.101], back: true },
+  kneel: { seconds: 3.333, speed: 0, hand: [-0.07, 0.5, 0.47], pivot: [0.831, 0.302] },
+  line_wrench: { seconds: 3.7, speed: 0, hand: [-0.07, 0.925, 0.648], pivot: [1.294, 0.371] },
+  line_low: { seconds: 3.667, speed: 0, hand: [-0.06, 0.73, 0.7], pivot: [0.913, 0.512] },
+  line_fit: { seconds: 3.7, speed: 0, hand: [0, 1.12, 0.58], pivot: [1.309, 0.353] },
   sit: { seconds: 4.033, speed: 0 },
-  line_hammer: { seconds: 2.433, speed: 0, hand: [-0.02, 0.97, 0.6] },
-  line_tap: { seconds: 3.333, speed: 0, hand: [-0.02, 0.955, 0.62] },
-  frame_tap: { seconds: 3.433, speed: 0, hand: [-0.03, 0.645, 0.45] },
-  frame_fit: { seconds: 3.667, speed: 0, hand: [0, 0.645, 0.45] },
-  rail_fit: { seconds: 3.7, speed: 0, hand: [0, 0.965, 0.62] },
-  low_fit: { seconds: 3.667, speed: 0, hand: [0, 0.74, 0.66] },
-  line_brace: { seconds: 3.933, speed: 0, hand: [-0.03, 0.93, 0.6] },
+  line_hammer: { seconds: 2.433, speed: 0, hand: [-0.02, 0.97, 0.6], pivot: [1.316, 0.294] },
+  line_tap: { seconds: 3.333, speed: 0, hand: [-0.02, 0.955, 0.62], pivot: [1.29, 0.379] },
+  frame_tap: { seconds: 3.433, speed: 0, hand: [-0.03, 0.645, 0.45], pivot: [0.992, 0.114], back: true },
+  frame_fit: { seconds: 3.667, speed: 0, hand: [0, 0.645, 0.45], pivot: [1, 0.107], back: true },
+  rail_fit: { seconds: 3.7, speed: 0, hand: [0, 0.965, 0.62], pivot: [1.297, 0.376] },
+  low_fit: { seconds: 3.667, speed: 0, hand: [0, 0.74, 0.66], pivot: [0.919, 0.512] },
+  line_brace: { seconds: 3.933, speed: 0, hand: [-0.03, 0.93, 0.6], pivot: [1.263, 0.417] },
+  hold_load: { seconds: 4.033, speed: 0 },
+  stand_tool: { seconds: 4.033, speed: 0 },
+  stand_pocket: { seconds: 4.033, speed: 0 },
 };
-export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace";
+export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket";
