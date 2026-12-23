@@ -70,9 +70,29 @@ What was built from it, and what is estimate on top:
 | Frame half width 0.29 m, top 0.635 m above the plane the tyres stand on | cars builder, from Page 1915 fig. 5 | as given by the lead |
 | Wrench 0.25 m open-end, five strokes per loop, one of them short | | estimate |
 | Waistcoat bending stiffness 2.0e-4 (`kappa` in garments.py), about twelve times the plain wool cloth used here, for cloth, interlining and lining together | | estimate |
-| Truck handle height 1.03 m, trunk lean 24 degrees | | estimate |
+| Hands of the pushing men at 0.94 m, the bar of the truck as built (37 in, `world/blender/stage/cars/plant.py`); trunk lean 24 degrees | | estimate |
+| With a load backwards: the steps run backwards; sideways steps only below 0.9 m/s | | estimate |
 | Walk speed 1.24 to 1.29 m/s, push 1.02 to 1.06 m/s | from the mocap stride after retargeting; the runtime scales the rate to the simulated speed | estimate |
 
 Open: on the 1914 line the car rides on rails, so the frame top stands about 0.91 m above the floor
 (lines 1 and 3, rail tops 24.5 in, S001 p.111, with `B.railTop + 0.03 - 0.381` of the core plan). The bent
 clip here serves 1913 only; 1914 needs a second, nearly upright work clip.
+
+## Handover 2026-12-23
+
+**Done and committed (stage-men):** ten cuts and twelve heads packed (assets about 23 MB, uncompressed); holes in the bent khaki coat gone, seen in the
+1913 opening; skin and cloth in the sun; hands of pushers at the truck's bar; loaded men step backwards; contact with core's work points (1914 medians
+1 cm or less, worst B.op22 12 cm). Cost with ten cuts, men on against off, 1440p, scale .55: GPU +1.39 / +1.38 (1913 start, along), +1.63 / +0.14 ms
+(1914 start, along; the last one noisy), main thread at most +0.99 ms. All men tests passed before the last code and document changes were saved.
+
+**Half done:** seated cloth. Baked in `build/men/raw` (not in git): apron_c, vest_d, jacket_a. Missing: jumper_b, sack_b, bib_d (jumper_b was stopped in
+the middle). The packed `crowd.bin` is the state BEFORE this: consistent, but the driver's apron stands out like a board, coats show
+trousers at the seat, and a piece of shirt shows at the armpit of the man in front at the 1914 start (the fix is in `crew.py hide`, not packed yet).
+
+**Next command** (about 20 min, no GPU): `sh tools/men_sit.sh jumper_b sack_b bib_d`
+Then `tools/gpu_lock.sh men-look sh tools/men_job.sh` (driver, stills, 1913 opening with core's new pushers, WebGL2) and look at build/men/v12 and g7.
+
+**Do not delete** `build/men/cache` and `build/men/raw` before that: the bakes are only there. Delete `build/men/cache/wear` (about 2.5 GB) afterwards.
+**Merge:** stage-men can be merged as it is, with the faults named above. Better after the next pack.
+**Not tested:** WebGL2 with ten cuts, governor levels, the overalls, apron and shirt cuts by eye in deep bends, side steps with loads in the hall,
+faces and blinking at 1x with the new state. Regular ripples at the knees of the trousers look artificial close up.
