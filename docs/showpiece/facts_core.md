@@ -102,7 +102,7 @@ that Ford used them here." The panel also says that the ways between the work pl
 |---|---|
 | The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
 | Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (5.5 s in all; again after the first time: 1.1 s) | staging |
-| First moments: the 1913 simulation is entered 1041.4 s after its opening state, 3.5 s before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
+| First moments: the 1913 simulation is entered 1085.6 s after its opening state, 3.5 s before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
 | The guided walk (about 90 s, `tour.ts`): one motor carried and set by hand, the lines of 1913, a finished car pushed out; then from one place the change, a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off | staging |
 | Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
 | How long the plant ran on, 1913 first view excepted: 1, 87, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |

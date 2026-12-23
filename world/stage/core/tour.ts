@@ -35,15 +35,15 @@ const k = (t: number, X: number, Y: number, yaw: number, pitch: number, Z = EYE)
 /** Seconds of the walk before the men of 1913 set out for the motor; they need 14 to have it over the frame (core/ops.ts CARRY). */
 export const LEAD = 3.5;
 /** Seconds after the opening state at which each year is first seen: in 1913 men set out for a motor LEAD seconds later, at a stand of the window row where no truck comes between; in 1914 the guided walk picks its own moment. */
-export const OPENING: Record<Year, number> = { "1913": 1044.9 - LEAD, "1914": 63 };
+export const OPENING: Record<Year, number> = { "1913": 1085.6, "1914": 63 };
 /** Where the lines of both years are looked at and the year changes: over the lane between two chains, the motor hoists right ahead. No head is nearer than 2.5 m (test). */
 const ABOVE = { X: 806.5, Y: 287 };
-/** From the car whose motor is carried: ahead and to its left (m), in the window aisle, the sun behind; as in 1914 the hoist is seen from ahead and beside. */
-const BY_LIFT: [number, number] = [4.7, 4.6];
+/** From the car whose motor is carried: ahead and to its left (m): over the next car but one step off the window aisle, so that trucks go by behind; as in 1914 the hoist is seen along the row. */
+const BY_LIFT: [number, number] = [1.8, 5];
 /** Seconds of its own clock, which stands for most of the change, before a motor starts across to its car; and seconds after the key until it sits, is unhooked and the hoist has gone back. */
 const DROP = 1.8, SITS = 16.5;
 /** Two places on line 3 where the car visibly grows, both seen from the west side. */
-const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 780.6, Y: 425.9, a: 1.0, h: 0.4 }, { op: 38, from: 0.26, to: 0.33, X: 781, Y: 474.4, a: 1.5, h: 0.8 }] as const;
+const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 780.6, Y: 423, a: 1.0, h: 0.4 }, { op: 38, from: 0.26, to: 0.33, X: 781, Y: 474.4, a: 1.5, h: 0.8 }] as const;
 /** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
 const AT_DOOR: Record<Year, { X: number; Y: number; Z: number }> = { "1913": { X: 798, Y: 634, Z: HIGH }, "1914": { X: 800, Y: 623, Z: EYE } }; // 1913: a gang works there, so over their heads
 /** Further north than this only cars that have left the line or the rows (m, world z); and the stretch where one is close enough to begin with. */
@@ -146,10 +146,10 @@ export class Tour {
         const l = this.lift; if (!l) return null;
         if (this.eye === null && f) this.eye = busy(f, l) ? HIGH : EYE; // with a truck to come, from over the men's heads
         const eye = (this.eye ?? EYE) * FT;
-        const [x, z] = local(l.x, l.z, l.heading, ...BY_LIFT), go = 1 - Math.min(1, t / LEAD), away = 4 * go * go; // four metres up the aisle, slowing down
+        const [x, z] = local(l.x, l.z, l.heading, ...BY_LIFT), go = 1 - Math.min(1, t / LEAD), high = 0.9 * go * go; // comes down to a man's height, slowing down
         const part: P3 = [...local(l.x, l.z, l.heading, KIT_AT.motor[0], KIT_AT.motor[1]), 0.6] as unknown as P3, seat: P3 = [...local(l.x, l.z, l.heading, 0.9, 0), 0.8] as unknown as P3;
         const e = Math.max(0, Math.min(1, (t - LEAD - 7) / 5)), at: P3 = [part[0] + (seat[0] - part[0]) * e, part[2] + (seat[2] - part[2]) * e, part[1] + (seat[1] - part[1]) * e];
-        return this.towards(x, eye, z + away, at, 2);
+        return this.towards(x, eye + high, z, at, 2);
       },
     },
     { // the ways of that hall
@@ -169,7 +169,7 @@ export class Tour {
     },
     { // its lines, from the same place and looking the same way
       year: "1914", on: true, secs: STORY["1914"].end + 2.4,
-      beats: [[1.6, (h) => { h.trace(true); h.words("", "The same minutes, the same place. Now it is the cars that go.", 5); }], [STORY["1914"].end + 2.3, (h) => h.trace(false)]],
+      beats: [[1.6, (h) => { h.trace(true); h.words("", "The same place, for as long. Now it is the cars that go.", 5); }], [STORY["1914"].end + 2.3, (h) => h.trace(false)]],
       pose: (t, dt) => { const p = this.above(t - 0.6), e = 1 - Math.exp(-dt * 2.6); this.yaw += Math.atan2(Math.sin(p[3] - this.yaw), Math.cos(p[3] - this.yaw)) * e; this.pitch += (p[4] - this.pitch) * e; return [p[0], p[1], p[2], this.yaw, this.pitch]; },
     },
     ...GROW.map((g, i): Shot => ({

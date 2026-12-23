@@ -41,9 +41,10 @@ describe("guided walk", () => {
   it("shows a finished car leaving in both years", () => { expect(seen.out).toEqual({ "1913": true, "1914": true }); });
   it("finds each moment by letting the plant run on, never for long", () => { for (const s of r.skips) { expect(s.found).toBe(true); expect(s.seconds).toBeLessThan(200); } });
   it("is over within 100 s", () => { expect(r.finished).toBe(true); expect(r.end).toBeLessThan(100); });
-  it("comes no nearer to a face than 2.4 m, but for heads that pass under the raised place", () => {
+  it("comes no nearer to a face than 2.4 m, but for a man who goes past in the first view and heads that pass under the raised place", () => {
     [1, 3, 4].forEach((i) => expect(near[i]).toBeGreaterThan(1.7));
-    [0, 2, 5, 6, 7].forEach((i) => expect(near[i]).toBeGreaterThan(2.4));
+    expect(near[0]).toBeGreaterThan(2.2);
+    [2, 5, 6, 7].forEach((i) => expect(near[i]).toBeGreaterThan(2.4));
   });
 }, 120_000);
 
