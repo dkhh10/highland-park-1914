@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 import type { CarPose, HandlingPhase } from "../../contract";
 import { GRIPS, PUSH, ROLL, STAND, STEPS, WHEEL, footing, holding, hubOf, rollWay, type Job } from "../../handling";
 import { B, NORTH, carYOnRail } from "../../core/plan";
-import { carMatrix, wheelMatrix } from "../car";
+import { FITTED, carMatrix, wheelMatrix } from "../car";
+import { CREWED, crewSpot, inKit, type CrewPart } from "../../crew";
 import { FETCH, atCar, atTable, onTable, type FetchPart } from "../../fetch";
 import { Show } from "../show";
+import { KIT_AT, local } from "../../core/plan";
 import { Supply } from "../supply";
 import { parts } from "./parts";
 
@@ -37,6 +39,25 @@ describe("parts in hand", () => {
         expect(far, part).toBeLessThan(0.06); // no jump between two phases
       }
     }
+  });
+  it("holds the heavy parts of 1913 on their surface, from the floor to the car", () => {
+    const stand = { x: 100, y: 0, z: -100, heading: Math.PI / 2 }, off: string[] = [];
+    for (const part of Object.keys(CREWED) as CrewPart[]) CREWED[part].men.forEach((h, i) => { for (const s of ["left", "right"] as const) { const g = h[s], d = Math.min(...FITTED[part].map((q) => gap(q, new THREE.Vector3(...g.p)))); if (d > 0.006) off.push(`${part} ${i} ${s} ${d.toFixed(3)}`); expect(Math.abs(new THREE.Vector3(...g.out).dot(new THREE.Vector3(...g.fingers)))).toBeLessThan(0.05); } });
+    expect(off).toEqual([]);
+    const loads = (new Show(parts as never, () => {}) as unknown as { plant: { loads: { unit(c: string, i: number, w: string): [string, THREE.Matrix4][] } } }).plant.loads, base = new THREE.Matrix4().makeRotationY(stand.heading);
+    for (const part of Object.keys(CREWED) as CrewPart[]) { // the pile of the kit and the first grip are the same place
+      const [x, z] = local(stand.x, stand.z, stand.heading, KIT_AT[part][0], KIT_AT[part][1]), a = inKit(part, stand).elements, b = base.clone().setPosition(x, 0, z).multiply(loads.unit(part, 0, "kit").find(([g]) => g === part)![1]).elements;
+      a.forEach((v, i) => expect(Math.abs(v - b[i]), `${part} ${i}`).toBeLessThan(0.002));
+    }
+    for (const part of Object.keys(CREWED) as CrewPart[]) CREWED[part].men.forEach((h, slot) => {
+      let last: ReturnType<typeof holding> | null = null, far = 0;
+      for (const phase of ["reach", "grip", "lift", "move", "seat", "release"] as const) { if (h.ready && phase !== "seat" && phase !== "release") continue; for (let u = 0; u <= 1; u += 0.02) {
+        const at = crewSpot(part, slot, stand, phase === "move" ? u : phase === "seat" || phase === "release" ? 1 : 0), q = holding({ part, slot, phase, u, at: "" }, at, stand);
+        if (last) far = Math.max(far, Math.hypot(...[0, 1, 2].map((k) => q.left!.p[k] - last!.left!.p[k])));
+        last = q;
+      } }
+      expect(far, `${part} ${slot}`).toBeLessThan(0.05);
+    });
   });
   it("puts the palms on the tyre", () => {
     for (const w of ["wheel_f", "wheel_r"]) for (const g of ["wheel_top", "wheel_left", "wheel_right"] as const) expect(gap(w, new THREE.Vector3(...GRIPS[g].p)), `${w} ${g}`).toBeLessThan(0.006);
