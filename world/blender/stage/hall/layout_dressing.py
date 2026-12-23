@@ -14,7 +14,9 @@ free = lambda y0, y1: not any(a - .4 < y1 and y0 < b + .4 for a, b in SH)
 
 def dress(S, A, year, D, KIT):
     from layout import h01, FY
-    size = lambda p: [(KIT[p]["lods"][0]["hi"][k] - 0) / FT for k in range(3)]
+    # room a rack takes, as it was when the light was baked (some rods then stuck out through the sides): else every place along the wall would shift
+    TAKES = {"rack_bins0": (.6923, 2.5217, 2.05), "rack_bins1": (.7624, 2.536, 2.05), "rack_bins2": (.77, 2.5209, 2.05), "crates1": (.6794, 2.3448, .9502), "shelf0": (.5528, 2.2, 2.0965), "shelf1": (.4906, 2.3048, 1.95)}
+    size = lambda p: [(TAKES.get(p) or KIT[p]["lods"][0]["hi"])[k] / FT for k in range(3)]
     def wall(p, y, x=W0, block=True, **k):
         """Against the west wall, running north from y (ft); returns the far end."""
         L, dp = size(p)[1], size(p)[0]; S.put(p, x, y, **k)
