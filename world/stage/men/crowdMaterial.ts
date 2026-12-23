@@ -2,7 +2,7 @@
 // scales by the part an instance shows, colours by the man. Vertices: residual basis, then skinning about the man's own
 // origin, then his place, for this frame and the last one, so motion vectors are exact (docs/showpiece/men_format.md).
 import * as THREE from "three/webgpu";
-import { Fn, If, Loop, attribute, cameraPosition, cameraViewMatrix, dFdx, dFdy, diffuseColor, float, frontFacing, int, max, mix, normalLocal, normalView, positionPrevious, positionViewDirection, positionWorld, pow, roughness, smoothstep, storage, texture, transformDirection, uint, unpackSnorm4x8, varying, vec2, vec3, vec4, vertexIndex, hash } from "three/tsl";
+import { Fn, If, Loop, attribute, cameraPosition, cameraViewMatrix, dFdx, dFdy, diffuseColor, float, frontFacing, int, ivec2, max, mix, normalLocal, normalView, positionPrevious, positionViewDirection, positionWorld, pow, roughness, smoothstep, storage, texture, textureLoad, transformDirection, uint, unpackSnorm4x8, varying, vec2, vec3, vec4, vertexIndex, hash } from "three/tsl";
 
 type N = any;
 /** id -> look. rough, sheen (cloth fuzz), wrap (light bleeding), fabric layer (-1 none), tile size m, normal gain. */
@@ -24,7 +24,9 @@ class ManLighting extends (THREE as any).PhysicalLightingModel {
 }
 
 export interface CrowdTextures { head: THREE.DataArrayTexture; headN: THREE.DataArrayTexture; arm: THREE.DataArrayTexture; armN: THREE.DataArrayTexture; mac: THREE.DataArrayTexture; mac2: THREE.DataArrayTexture; fabrics: THREE.DataArrayTexture }
-export interface CrowdBuffers { basis: THREE.StorageBufferAttribute; pal: THREE.StorageBufferAttribute; table: THREE.StorageBufferAttribute; bones: number; stride: number }
+/** WebGL2 cannot read storage buffers in the vertex stage: there the same rows lie in textures this many texels wide. */
+export const TEXELS = 2048;
+export interface CrowdBuffers { /** WebGL2 only. */ gl?: { basis: THREE.DataTexture; pal: THREE.DataTexture; table: THREE.DataTexture }; basis: THREE.StorageBufferAttribute; pal: THREE.StorageBufferAttribute; table: THREE.StorageBufferAttribute; bones: number; stride: number }
 /** Rows of the part table: 0 scale of positions, first vertex, moving vertices, first basis word; 1, 2 uv ranges; 3 components, first weight, outfit map, skin map; then component scales and looks. */
 export const TABLE = { scale: 4, look: 4 + 48, stride: 4 + 48 + 2 * MATS.length } as const;
 const KC = 32, KF = 8;
@@ -33,7 +35,11 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
   private wrapN!: N; private fuzzN!: N;
   constructor(b: CrowdBuffers, t: CrowdTextures, shadow: boolean) {
     super(); this.side = THREE.DoubleSide; (this as any).shadowSide = THREE.DoubleSide;
-    const basis = storage(b.basis, "uint", b.basis.count).toReadOnly() as N, pal = storage(b.pal, "vec4", b.pal.count).toReadOnly() as N, tab = storage(b.table, "vec4", b.table.count).toReadOnly() as N;
+    const rowsOf = (a: THREE.StorageBufferAttribute, type: "uint" | "vec4", x?: THREE.DataTexture): N => {
+      if (!x) return storage(a, type, a.count).toReadOnly();
+      return { element: (i: N) => { const k = uint(i).toVar(), v = (textureLoad as N)(x, ivec2(int(k.mod(uint(TEXELS))), int(k.div(uint(TEXELS))))); return type === "uint" ? v.x : v; } };
+    };
+    const basis = rowsOf(b.basis, "uint", b.gl?.basis), pal = rowsOf(b.pal, "vec4", b.gl?.pal), tab = rowsOf(b.table, "vec4", b.gl?.table);
     const aPos = attribute("aPos", "vec4") as N, aNrm = attribute("aNrm", "vec4") as N, aUv = attribute("aUv", "vec2") as N, aUv2 = attribute("aUv2", "vec2") as N, aWi = attribute("aWi", "uvec4") as N, aWw = attribute("aWw", "vec4") as N, aMat = attribute("aMat", "uvec4") as N, inst = attribute("inst", "uvec4") as N;
     // On a tile GPU everything that travels from vertex to pixel is stored for every triangle: only uv, normal, occlusion and one
     // flat number (man, part, material) travel; what is constant over a man or a material is read again in the pixel.
@@ -64,7 +70,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
         const U1 = tab.element(row.add(1)).toVar(), U2 = tab.element(row.add(2)).toVar();
         vNa.assign(vec4(nw, ao.clamp())); vUv.assign(vec4(aUv.mul(U1.zw).add(U1.xy), aUv2.mul(U2.zw).add(U2.xy)));
         vKey.assign(aMat.x.bitOr(inst.z.shiftLeft(uint(5))).bitOr(inst.x.shiftLeft(uint(16))));
-        const P = rows(old), h0 = vec4(q, 1), at0 = pal.element(old.add(wP)).xyz; (positionPrevious as N).assign(vec3(P[0].dot(h0), P[1].dot(h0), P[2].dot(h0)).add(at0));
+        const P = rows(old), h0 = vec4(q, 1), at0 = pal.element(old.add(wP)).xyz; if (!b.gl) (positionPrevious as N).assign(vec3(P[0].dot(h0), P[1].dot(h0), P[2].dot(h0)).add(at0));
       }
       return vec3(M[0].dot(h), M[1].dot(h), M[2].dot(h)).add(at);
     })();

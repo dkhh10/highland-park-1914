@@ -225,3 +225,10 @@ waiting and 0.9 s into the seat of a car or out of it (all `estimate`). A change
 stands in and fades it as a whole, so no limb jumps. During a climb his place, height and facing move with the same share
 (`climb` in `stance.ts`), because the choreography puts him on the seat within one frame. A step shows at most 62 % of the
 walking clip while he waits, 36 % while he works and 16 % at low work, else the upright walk pulls a bent man up.
+
+## WebGL2
+
+WebGL2 reads no storage buffers in the vertex stage and starts no draw at an instance of its choice. There the rows of
+palette, part table and basis lie in textures 2,048 texels wide (`TEXELS`), and every part and level has its own mesh
+with a short instance list (`Crowd.singles`). The shader is the same. The palette holds one frame, is sent whole, and
+every man is worked out in every frame (`Crowd.keep` = 1); there are no motion vectors, because that path has no temporal passes.

@@ -25,9 +25,9 @@ export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "rag" | "hamme
 const SHADOW = 26, NEAR = 7;
 
 /** Loads the crowd file and its maps; also used by the test scene. */
-export async function loadCrowd(url: (p: string) => string, shadowLayer: number): Promise<Crowd> {
+export async function loadCrowd(url: (p: string) => string, shadowLayer: number, gl = false): Promise<Crowd> {
   const h = await Crowd.header(url("stage/men/crowd.bin")), names = (k: string) => h.parts.filter((p) => p.kind === k).map((p) => p.name.replace(/^head_/, ""));
-  return Crowd.load(url("stage/men/crowd.bin"), await loadCrowdTextures((n) => url(`stage/men/${n}`), names("outfit"), names("head"), ["neutral"]), looksFor, 620, shadowLayer);
+  return Crowd.load(url("stage/men/crowd.bin"), await loadCrowdTextures((n) => url(`stage/men/${n}`), names("outfit"), names("head"), ["neutral"]), looksFor, 620, shadowLayer, gl);
 }
 export function wardrobeOf(c: Crowd): Wardrobe { return { outfits: c.parts.filter((p) => p.kind === "outfit").map((p) => ({ body: p.body, foreman: p.foreman, dyes: p.dyes! })), heads: c.parts.filter((p) => p.kind === "head").map((p) => ({ body: p.body, tone: p.tone! })) }; }
 
@@ -42,8 +42,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
   return {
     id: "men",
     async init(c: StageContext) {
-      if (!(c.renderer.backend as any).isWebGPUBackend) throw new Error("men need WebGPU (storage buffers in the vertex stage)");
-      ctx = c; crowd = await loadCrowd(c.assetUrl, SHADOW_LAYER);
+      ctx = c; crowd = await loadCrowd(c.assetUrl, SHADOW_LAYER, !(c.renderer.backend as any).isWebGPUBackend);
       crowd.parts.forEach((p, i) => (p.kind === "tool" ? tools.set(p.name, i) : (p.kind === "head" ? heads : outfits).push(i))); wardrobe = wardrobeOf(crowd); c.scene.add(crowd.group);
     },
     setYear() { men.clear(); },
@@ -54,14 +53,14 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
         let m = men.get(p.id);
         if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0 }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), slot: -1, frame: -9, wait: 0, plays: [] })); }
         // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
-        const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
+        const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = crowd.keep === 1 || lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
         ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15; const seen = fr.intersectsSphere(ball), cast = d < SHADOW && lit(p), fresh = (now + m.n) % every === 0 || now - m.frame >= every;
         if (!seen && !cast && (now + m.n) % 4) continue;
         let slot = m.slot, before = m.slot;
         if (fresh) {
           const since = m.wait; m.wait = 0; const now_ = playOf(p, f.year, f.t, f.speed), name = now_.clip, clip = have(part.body, name);
           walk(m.gait, p, name, since, f.speed); stand(m.st, p, name, m.n, since, m.cast.scale);
-          const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= KEEP)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
+          const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= crowd.keep)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock
           m.ch.phase = CLIPS[name].speed > 0 ? m.gait.phase : now_.phase;
