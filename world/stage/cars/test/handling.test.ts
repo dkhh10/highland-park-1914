@@ -6,6 +6,7 @@ import { GRIPS, PUSH, ROLL, STAND, STEPS, WHEEL, footing, holding, hubOf, rollWa
 import { B, NORTH, carYOnRail } from "../../core/plan";
 import { FITTED, carMatrix, wheelMatrix } from "../car";
 import { CREWED, crewSpot, inKit, type CrewPart } from "../../crew";
+import { BOARD_STEPS, IRON, WAYS, boarding } from "../../board";
 import { CHAIN, DROP, TAIL, dropPhase, handChain, hoistSpot } from "../../hoist";
 import { FETCH, atCar, atTable, onTable, type FetchPart } from "../../fetch";
 import { Show } from "../show";
@@ -86,6 +87,20 @@ describe("parts in hand", () => {
     }
     console.log(`hoist: farthest a hand goes in one picture ${far.toFixed(3)} m, farthest from the man's axis ${reach.toFixed(2)} m`);
     expect(far).toBeLessThan(0.12); expect(reach).toBeLessThan(0.82);
+  });
+  it("has holds and a step for the driver who gets on, and no jump on his way to the tank", () => {
+    for (const w of [WAYS.l, WAYS.r]) for (const g of [w.fore, w.aft]) expect(gap(g.on, new THREE.Vector3(...g.p)), g.on).toBeLessThan(0.01);
+    for (const s of [1, -1]) expect(Math.min(gap("frame", new THREE.Vector3(s * IRON[0], IRON[1], IRON[2])), gap("brackets", new THREE.Vector3(s * IRON[0], IRON[1], IRON[2])))).toBeLessThan(0.006);
+    for (const at of ["l", "r"] as const) {
+      let old: number[][] | null = null, far = 0, leg = 0, armFore = 0, armAft = 0;
+      for (const phase of ["reach", "grip", "lift", "move", "seat", "release"] as const) for (let t = 0; t <= BOARD_STEPS[phase]; t += 1 / 30) {
+        const b = boarding(at, phase, t / BOARD_STEPS[phase]), now = [b.p, b.hips, b.first.p, b.second.p]; if (old) now.forEach((p, i) => { far = Math.max(far, Math.hypot(...p.map((v, k) => v - old![i][k]))); }); old = now;
+        for (const f of [b.first, b.second]) if (f.down) leg = Math.max(leg, Math.hypot(...f.p.map((v, k) => v - b.hips[k])));
+        const chest = [b.hips[0], b.hips[1] + 0.48, b.hips[2]], W = WAYS[at]; if (phase !== "reach") armFore = Math.max(armFore, Math.hypot(...W.fore.p.map((v, k) => v - chest[k]))); if (phase === "grip" || phase === "lift") armAft = Math.max(armAft, Math.hypot(...W.aft.p.map((v, k) => v - chest[k])));
+      }
+      console.log(`driver ${at}: step per picture ${far.toFixed(3)} m, hip to sole ${leg.toFixed(2)} m, chest to front grip ${armFore.toFixed(2)} m, to the tank ${armAft.toFixed(2)} m`);
+      expect(far).toBeLessThan(0.08); expect(leg).toBeLessThan(1.0);
+    }
   });
   it("puts the palms on the tyre", () => {
     for (const w of ["wheel_f", "wheel_r"]) for (const g of ["wheel_top", "wheel_left", "wheel_right"] as const) expect(gap(w, new THREE.Vector3(...GRIPS[g].p)), `${w} ${g}`).toBeLessThan(0.006);
