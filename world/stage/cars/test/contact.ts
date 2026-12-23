@@ -13,6 +13,7 @@ import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
 import { isCrewed } from "../../crew";
 import { Show } from "../show";
+import { B } from "../../core/plan";
 import { Supply } from "../supply";
 import { parts } from "./parts";
 
@@ -120,6 +121,19 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
       const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
+      // a whole car: the chain or the rollers behind it (1914, on a line), a driver on the tank, or a palm of a man who goes with it
+      for (const c of f.cars) {
+        const m = cars.get(c.id), m0 = carsOld.get(c.id); if (!m || !m0) continue;
+        const way = Math.hypot(m.elements[12] - m0.elements[12], m.elements[14] - m0.elements[14]), far = Math.hypot(c.x - ex, c.z - ez); if (way < STILL * Math.max(1, dt * 30) || far > FAR) continue;
+        if (year === "1914" && B.lineX.some((x) => Math.abs(x - c.x) < 0.05) && B.southZ - c.z < B.starterM + 0.5) { add("chain"); continue; }
+        if (f.men.some((q) => q.y > 0.85 && Math.hypot(q.x - c.x, q.z - c.z) < 1)) { add("driver"); continue; }
+        I.copy(m).invert(); J.copy(m0).invert(); let gap = Infinity, held = false;
+        for (const k of hands) if (Math.hypot(k.p.x - c.x, k.p.z - c.z) < 2.4) for (const part of ["frame", "dash", "tank"]) {
+          const g = skin(part).gap(v.copy(k.p).applyMatrix4(I)); gap = Math.min(gap, g); if (g > PALM) continue;
+          const b = before.get(k.man.id + k.side); if (b && v.copy(k.p).applyMatrix4(I).distanceTo(w.copy(b).applyMatrix4(J)) / dt < SLIP) held = true;
+        }
+        if (held) add("pushed by hand"); else { const o: Seen = { part: "car", key: `${c.id}/whole`, m, c: new THREE.Vector3(c.x, 0.7, c.z) }; add("nobody"); note(l.t, o, way / dt, gap, "moves", far, v.copy(o.c).sub(eye).normalize().dot(look) > 0.68); }
+      }
       for (const s of now.values()) {
         if (MACHINE.has(s.part)) continue;
         const far = s.c.distanceTo(eye); if (far > FAR) continue;
