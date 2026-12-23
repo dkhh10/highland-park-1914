@@ -26,7 +26,7 @@ describe("parts in hand", () => {
     for (const l of [0, 1, 2]) AT.forEach((at, i) => { const c = car(l, -120), p = new THREE.Vector3().setFromMatrixPosition(wheelMatrix(i, 0, 0, new THREE.Matrix4()).premultiply(carMatrix(c, new THREE.Matrix4()))); expect(p.distanceTo(new THREE.Vector3(...hubOf(c, at)))).toBeLessThan(0.001); });
   });
   it("puts the palms of the men who push the car of 1913 on its surface", () => {
-    for (const q of PUSH) for (const side of ["left", "right"] as const) { const { p, out, fingers } = q[side]; expect(gap(q.on[side], new THREE.Vector3(...p)), `${q.on[side]} ${side}`).toBeLessThan(0.01); expect(Math.abs(new THREE.Vector3(...out).dot(new THREE.Vector3(...fingers)))).toBeLessThan(0.05); }
+    for (const q of PUSH) for (const side of ["left", "right"] as const) { const g = q[side]; if (!g) continue; const { p, out, fingers } = g; expect(gap(q.on[side], new THREE.Vector3(...p)), `${q.on[side]} ${side}`).toBeLessThan(0.01); expect(Math.abs(new THREE.Vector3(...out).dot(new THREE.Vector3(...fingers)))).toBeLessThan(0.05); }
   });
   it("has tank and radiator where the slide ends, with the palms on them, and one hold from there to the car", () => {
     const show = new Show(parts as never, () => {}), supply = (show as unknown as { plant: { supply: Supply } }).plant.supply as unknown as { piece(c: string, s: number, u: number, k: number): THREE.Matrix4 };

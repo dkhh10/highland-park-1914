@@ -124,6 +124,8 @@ const SEAT = 0.45;
 export const FETCHED: ReadonlySet<string> = new Set(["tank", "dash", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]);
 /** Last frame of a clip that runs through once: its end never blends into its beginning. */
 const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds * 30);
+/** Seconds in which the nut comes out of the pocket, and the wrench out of it or back into it (estimate). */
+const POCKET = 0.5;
 /** One pass through a clip that has the phases of the table in it. */
 function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * Math.max(0, Math.min(1, h.u))) * END(clip) }; }
 function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
@@ -133,15 +135,21 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   if (FETCHED.has(h.part)) { const e = h.at[1] === "r" || h.at === "r" ? "r" : "l"; return h.phase === "move" ? (moving ? steady(`fetch_carry_${e}`, n, 0) : idle(`fetch_hold_${e}`, n, t)) : once(h.part === "dash" ? (h.phase === "seat" || h.phase === "release" ? `dash_seat_${e}` : `dash_lift_${e}`) : h.phase === "seat" || h.phase === "release" ? `fetch_seat_${e}` : `fetch_lift_${e}`, h); }
   // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top
   if (BORNE.has(h.part)) return GUIDES.has(`${h.part} ${h.slot}`) ? once("crew_guide", h) : h.phase === "move" ? (moving ? steady("crew_walk", n, 0) : { clip: "crew_lift", phase: END("crew_lift") }) : once(h.phase === "seat" || h.phase === "release" ? "crew_seat" : "crew_lift", h);
+  // the motor of 1914 hangs on the hoist: one man leads it, the other is at its chain (world/stage/hoist.ts)
+  if (h.part === "hoist_motor") return h.slot === 0 ? once("hoist_lead", h) : idle("hoist_chain", n, t);
+  // the driver gets on (world/stage/board.ts)
+  if (h.part === "driver") return once(h.at === "r" ? "board_r" : "board_l", h);
   if (!/^wheel/.test(h.part)) return null;
-  const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), run = (clip: ClipName): Playing => ({ clip, phase: frac((u * h.ms) / 1000 / CLIPS[clip].seconds) });
+  const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), s = (u * h.ms) / 1000, left = h.ms / 1000 - s;
+  /** A short stretch at the hip pocket, k = the share of it that is done; `back` runs it the other way. */
+  const pocket = (clip: ClipName, k: number, back = false): Playing => { const c = Math.max(0, Math.min(1, k)); return { clip, phase: (back ? 1 - c : c) * END(clip) }; };
   switch (h.phase) {
     case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
     case "roll": case "move": if (h.u >= 1) return idle(`wheel_hold_${side}`, n, t);   // there already: he waits for the car, the hand on the tread
       return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
-    case "start": return run("wheel_nut");
-    case "rundown": return run("wheel_wrench");
-    case "tighten": return { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
+    case "start": return s < POCKET ? pocket("wheel_fetch", s / POCKET, true) : { clip: "wheel_nut", phase: frac((s - POCKET) / CLIPS.wheel_nut.seconds) };   // the nut from the pocket, then spun on
+    case "rundown": return s < POCKET ? pocket("wheel_fetch", s / POCKET) : s < 2 * POCKET ? pocket("wheel_draw", s / POCKET - 1) : { clip: "wheel_wrench", phase: frac((s - 2 * POCKET) / CLIPS.wheel_wrench.seconds) };   // the empty hand to the pocket, back with the wrench
+    case "tighten": return left < POCKET ? pocket("wheel_draw", 1 - left / POCKET, true) : { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
     default: return once(lift, h);
   }
 }

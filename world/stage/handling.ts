@@ -36,14 +36,21 @@ export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and 
 /** kg. 25 lb with tyre: the figure the work content of op 33 already uses (chassis.B.op33.work, "about 25 lb each"), itself an `estimate`. */
 export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
 const STEADY = (52 * Math.PI) / 180;
-/** A little below the middle, so that the weight lies in the hands and is not held by friction alone (12 degrees: lower, and he lies with his face on the tyre; men, tried on the body; estimate). */
-const LOW = (12 * Math.PI) / 180, gy = -WHEEL.r * Math.sin(LOW), gz = WHEEL.r * Math.cos(LOW);
-/** Fingers of the lifting hands point away from him and 40 degrees down, which keeps the wrists nearly straight. */
-const DOWN: V3 = [-0.766, -0.643, 0];
+/**
+ * He lifts it by its wooden spokes, one in each hand, from below: the two that rise 30 degrees from the hub to either side, 20 cm out. The fingers go along his forearm, down and away from
+ * him, under the spoke and up behind it, so it hangs in them and cannot slip. At the tread it would have to be held from below, and there an arm of 0.52 m only gets with the face over the
+ * tyre; with flat palms under the spoke the wrists would be bent by 100 degrees (men, both tried on the body). The wheel stands with a spoke level (cars). Estimate.
+ */
+const SPOKE = Math.PI / 6, OUT = 0.2, HALF = 0.015, HANG = (50 * Math.PI) / 180;
+/** The spoke that rises to the side z (+1, -1 in the wheel's frame; the man is at +x). */
+const spoke = (z: 1 | -1): Grip => {
+  const n = [Math.cos(SPOKE), -z * Math.sin(SPOKE)], c = Math.cos(HANG), s = Math.sin(HANG), out: V3 = [-s, n[0] * c, n[1] * c];
+  return { p: [-out[0] * HALF, OUT * Math.sin(SPOKE) - out[1] * HALF, z * OUT * Math.cos(SPOKE) - out[2] * HALF], out, fingers: [-c, -n[0] * s, -n[1] * s], thick: 2 * HALF };
+};
 export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_steady", Grip> = {
   wheel_top: { p: [0, WHEEL.r, 0], out: [0, -1, 0], fingers: [-1, 0, 0], thick: WHEEL.tyre },
-  wheel_left: { p: [0, gy, gz], out: [0, Math.sin(LOW), -Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
-  wheel_right: { p: [0, gy, -gz], out: [0, Math.sin(LOW), Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
+  wheel_left: spoke(1),
+  wheel_right: spoke(-1),
   /** The left hand steadies the wheel on the hub while the right one is at the nut: on his left, 52 degrees up. */
   wheel_steady: { p: [0, WHEEL.r * Math.sin(STEADY), WHEEL.r * Math.cos(STEADY)], out: [0, -Math.sin(STEADY), -Math.cos(STEADY)], fingers: [-0.98, 0.1, -0.2], thick: WHEEL.tyre },
 };
@@ -51,14 +58,14 @@ export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_s
 export interface Step { phase: HandlingPhase; /** Seconds at the usual pace, and the shortest a man can do it in. */ s: number; min: number }
 /**
  * One wheel of op 33. The seconds add up to what the operation is already made of (sim/params/chassis_estimates.json, elements medium 5.14 less its
- * four paces 2.16, align 1.72, start 3.11 (0.25 of it spent on taking hold), rundown 6.13, tighten 1.73); the walk back to the row is the return walk and the four paces.
+ * four paces 2.16, align 1.72, start 3.11 (0.55 of it spent on taking hold: a quarter turn and a squat take a man more than a second), rundown 6.13, tighten 1.73); the walk back to the row is the return walk and the four paces.
  * They are shares of the operation's real length, never a time of their own (D108).
  */
 export const STEPS: Record<"wheel", readonly Step[]> = {
   wheel: [
-    { phase: "reach", s: 0.4, min: 0.35 }, { phase: "grip", s: 0.25, min: 0.2 }, { phase: "roll", s: 1.35, min: 1.1 }, { phase: "regrip", s: 0.95, min: 0.8 },
+    { phase: "reach", s: 0.4, min: 0.35 }, { phase: "grip", s: 0.25, min: 0.2 }, { phase: "roll", s: 1.35, min: 1.1 }, { phase: "regrip", s: 1.25, min: 1 },
     { phase: "lift", s: 1.3, min: 1.2 }, { phase: "seat", s: 0.8, min: 0.6 }, { phase: "release", s: 0.3, min: 0.25 },
-    { phase: "start", s: 2.86, min: 1.6 }, { phase: "rundown", s: 6.13, min: 3 }, { phase: "tighten", s: 1.73, min: 1 },
+    { phase: "start", s: 2.56, min: 1.6 }, { phase: "rundown", s: 6.13, min: 3 }, { phase: "tighten", s: 1.73, min: 1 },
   ],
 };
 
@@ -77,7 +84,7 @@ export const sideOf = (at: string): 1 | -1 => (at[1] === "l" ? 1 : -1);
 const endOf = (at: string): 1 | -1 => (at[0] === "f" ? 1 : -1);
 const NORTH = Math.PI;
 /** Share of `regrip` in which he steps up to the wheel and turns to it. */
-const stepUp = (u: number): number => part(u, 0, 0.6);
+const stepUp = (u: number): number => part(u, 0, 0.75);
 
 /** Where the hub is that a wheel goes on: car.ts, carMatrix and wheelMatrix, written out (cars/test/handling.test.ts holds them together). */
 export function hubOf(c: Pick<CarPose, "x" | "y" | "z" | "heading">, at: string): V3 {
@@ -141,12 +148,6 @@ const NUT: V3 = [0.1, 0, 0], NUT_AHEAD = 0.4;
 const world = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [h.x + q[0] * c + q[2] * s, h.y + q[1], h.z - q[0] * s + q[2] * c]; };
 const turned = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [q[0] * c + q[2] * s, q[1], -q[0] * s + q[2] * c]; };
 const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: turned(h, g.out), fingers: turned(h, g.fingers), thick: g.thick, w });
-/** A hand on its way from one grip to the next round the tyre, sliding on it, so that the wheel is never let go. */
-function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
-  const A = Math.atan2(a.p[1], a.p[2]), t = A + wrap(Math.atan2(b.p[1], b.p[2]) - A) * k, R = r + 0.012 * Math.sin(Math.PI * k);
-  return palm(h, { p: [0, R * Math.sin(t), R * Math.cos(t)], out: [0, -Math.sin(t), -Math.cos(t)], fingers: a.fingers, thick: a.thick }, 1);
-}
-
 /**
  * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
@@ -170,8 +171,8 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
   if (q.phase === "reach") near(top(ease(u)));
   else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
   else if (q.phase === "regrip") {
-    far(palm(h, other, part(u, 0.5, 0.94)));
-    near(u < 0.6 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.6, 0.98), WHEEL.r));
+    far(palm(h, other, part(u, 0.42, 0.8)));   // one hand has a spoke before the other leaves the tread
+    near(u < 0.7 ? top(1 - part(u, 0.6, 0.7)) : palm(h, mine, part(u, 0.7, 0.98)));
   } else if (car) {
     const hub = hubOf(car, q.at), yaw = wrap(car.heading + (side > 0 ? 0 : Math.PI));
     if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }
@@ -193,7 +194,7 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<H
 /** A whole car that men push: `reach` (hands to the grips), `grip` (weight against it, it stands still), `move` (it rolls), `release`. The palms belong to the car, wherever his feet are. */
 function pushing(phase: HandlingPhase, u: number, slot: number, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   const c = car ?? { x: man.x, y: 0, z: man.z, heading: man.heading }, h: Held = { x: c.x, y: c.y, z: c.z, yaw: c.heading, on: "car", left: null, right: null }, g = PUSH[slot], w = phase === "reach" ? ease(u) : phase === "release" ? 1 - ease(u) : 1;
-  if (car && g) { const s = steerOf(car); h.left = palm(h, g.on.left === "steering" ? onRim(g.left, s) : g.left, w); h.right = palm(h, g.on.right === "steering" ? onRim(g.right, s) : g.right, w); }
+  if (car && g) { const s = steerOf(car); h.left = g.left && palm(h, g.on.left === "steering" ? onRim(g.left, s) : g.left, w); h.right = palm(h, g.on.right === "steering" ? onRim(g.right, s) : g.right, w); }
   return h;
 }
 /** Phases in which the part is on the car and he works on it as on any other part: his feet follow the drifting car in steps of their own (men/stance.ts). */
@@ -213,11 +214,11 @@ export function rowPlace(x: number, z: number, count: number, i: number): { x: n
 
 /** The finished chassis of 1913 is pushed out by two men (S001 p.136: "pushed along by hand"; who steers, and where they take hold: estimate).
  *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels, level with the
- *  steering wheel (behind it his foot would come under the rear wheel, F38): the right hand steers on its rim, the left one pushes on the back of the dash board at its side edge; slot 1 is behind, the heels of both hands against the upper edge of the rear cross member.
+ *  steering wheel (behind it his foot would come under the rear wheel, F38): the right hand steers on its rim, the left arm swings; slot 1 is behind, the heels of both hands against the upper edge of the rear cross member.
  *  Where columns leave no room at its side, 2 and 3 push behind it next to each other and nobody steers. */
-export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
-  { x: 0.8, z: -0.25, turn: -0.2, on: { left: "dash", right: "steering" },
-    left: { p: [0.375, 1.1, 0.548], out: [0, 0, 1], fingers: [0.2, 0.98, 0], thick: 0 },
+export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; /** null: this hand is free. */ left: Grip | null; right: Grip; on: { left: string; right: string } }[] = [
+  { x: 0.8, z: -0.25, turn: -0.2, on: { left: "", right: "steering" },
+    left: null,   // the dash board is 0.9 m from that shoulder, his arm 0.6 m (men)
     right: { p: [0.3665, 1.3107, -0.077], out: [0, -0.6428, 0.766], fingers: [-0.8693, 0.3785, 0.3176], thick: 0.025 } },
   { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
     // on the upper rear edge, the fingers over the top: flat against the member the wrist would have to bend past 110 degrees (men, tried on the body)

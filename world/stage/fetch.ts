@@ -38,7 +38,7 @@ export const FETCH: Record<FetchPart, Fetch> = {
     // round the end of the drum from behind and below; over the top of it, a hand's breadth past its middle
     near: { p: [0.29, 0.77, -0.358], out: [0, 0.21, 0.98], fingers: [-1, 0, 0], thick: 0 },
     top: { p: [0.12, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
-    under: { p: [0.27, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
+    under: { p: [0.06, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
     at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.44 }, over: [0.34, 0.06, 0], kg: 8,
   },
   // The board with coil box, steering column and wheel, held by the board alone: the column runs past his hip and the wheel lies before him.
@@ -46,14 +46,14 @@ export const FETCH: Record<FetchPart, Fetch> = {
     mid: [0, 0.979, 0.512], high: 1.4116, back: 0.8755, lean: -0.4731,
     near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
     top: { p: [0.2, 1.181, 0.56], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
-    under: { p: [0.33, 0.635, 0.562], out: [0, 1, 0], fingers: [-0.954, 0, -0.3], thick: 0 }, edge: [0.33, 0.635, 0.549],
+    under: { p: [0.1, 0.782, 0.562], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.33, 0.635, 0.549],
     at: { a: 0.55, l: 0.8 }, table: 0.66, hold: { up: 1.21, ahead: 0.44 }, over: [0.06, 0.16, 0], kg: 14,
   },
   radiator: {
     mid: [0, 0.854, 1.242], high: 1.3857, back: 0.8442, lean: (-19 * Math.PI) / 180,
     near: { p: [0.22, 0.66, 1.194], out: [0, 0, 1], fingers: [-1, 0, 0], thick: 0 },
     top: { p: [0.13, 1.075, 1.24], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
-    under: { p: [0.222, 0.558, 1.24], out: [-0.3, 0.954, 0], fingers: [-0.954, -0.3, 0], thick: 0 }, edge: [0.22, 0.558, 1.194],
+    under: { p: [0.06, 0.557, 1.24], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.22, 0.558, 1.194],
     at: { a: 1.9, l: 0.7 }, table: 0.6, hold: { up: 1.19, ahead: 0.4 }, over: [0.1, 0.12, 0.06], kg: 14,
   },
 };
@@ -88,7 +88,7 @@ function mix(F: Fetch, a: THREE.Matrix4, b: THREE.Matrix4, k: number, arc = 0): 
 const mirror = (v: readonly number[], side: number): V3 => [v[0] * side, v[1], v[2]];
 
 /** 0 = the near hand at the side of the part, 1 = under its corner. */
-const low = (phase: Handling["phase"], u: number): number => (phase === "lift" ? ease((u - 0.12) / 0.26) : phase === "move" ? 1 : phase === "seat" ? 1 - ease((u - 0.56) / 0.22) : 0);
+const low = (phase: Handling["phase"], u: number): number => (phase === "lift" ? ease((u - 0.1) / 0.36) : phase === "move" ? 1 : phase === "seat" ? 1 - ease((u - 0.56) / 0.22) : 0);
 function slip(F: Fetch, k: number): Grip {
   if (k <= 0) return F.near; if (k >= 1) return F.under;
   const A = F.near, B_ = F.under, m = (a: V3, b: V3): V3 => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as V3, n = (v: V3): V3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
