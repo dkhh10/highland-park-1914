@@ -2386,3 +2386,18 @@ This section replaces all earlier pause notes and handovers. Read: `CLAUDE.md`, 
 **The old agents of this session cannot be continued after a restart.** Start new ones with the brief, their module's `facts_*.md` and their worktree. Limits: about 4 builders, one GPU, browser or Blender job at a time through `tools/gpu_lock.sh`, vitest `--maxWorkers=2`, stop below 6 GB free disk. Run `caffeinate -i` during long work. Another project of Dennis's (San Francisco 1950) may be rendering: leave it alone, and measure speed only when it is quiet.
 
 **For Dennis, none of it blocking:** holdout judgement (read D255 and D256 first); push; listening on headphones (`build/listen/round3/`, the film); if possible, two or three real people watching the walk.
+
+## PAUSE NOTE AND HANDOVER (2026-12-23, second pause; replaces the order of the note above)
+
+**Where we are.** Contact work (D259) under Dennis's new critic rules (D260). Read first: D259, D260, `docs/showpiece/flaws.md`, `docs/showpiece/critics/moment-M1-wheel-1.md`, `moment-M2-pushed-out-1.md`, brief sections 5 and 6. Both moments seen by fresh critics failed (M1 wheel, M2 1913 push). No flaw is confirmed gone. Nothing pushed; none of the contact work is merged into `showpiece`, it lies on `stage-men`, `stage-cars`, `stage-core`, `stage-hall` (last commits there may be "WIP:" and untested).
+
+**Next steps, in order**
+1. Each worktree: `git status`, last commit, does `-p world/stage` type check. Agents of the old session may be gone; then start new ones with the brief, flaws.md and this note.
+2. Men: general solver keeps head, neck, trunk 3 cm off the held part (F41); wheel grip above the hub must carry the weight (fingers under the rim or round spokes, or another way); turning at most 240 degrees a second (F42); nut and wrench (F43); standing pose (F44). Written, not baked. Then bake, look in the hall, clips and bones in one commit.
+3. Core: rear axle follows like a trailer, wider curve at door D, both years (F37); swept band to hall; walking men avoid each other (F39); F35 measured again; M6, M7, M8.
+4. Hall: things under the east windows out of the cars' lane (F36), check kept as a test.
+5. Cars: new place of the 1913 steering man (F38), steering wheel turns with the curve, clash list within 8 m, new contact numbers.
+6. When cars' list is clean for a moment: film (1x, 30 fps, 1600x900) to a FRESH critic. Finish line in D260.
+7. Then merge (stage type check, stage tests, `npm run score -- --skip-ui --scope all`), film the walk, critic round 2 blind against `build/round1/tour.mp4`, the one report to Dennis, slices 3 to 5.
+
+**Do not delete** `stage-men/build/men/raw` and `build/men/cache` (only `cache/wear` may go). Disk was at 15 GB free; stop below 6.
