@@ -119,7 +119,7 @@ export class CrowdMaterial extends THREE.MeshStandardNodeMaterial {
       return N0.add(dU).add(dM).normalize();
     })();
     this.colorNode = vec4(S.rgb, 1); this.roughnessNode = S.w.clamp(.05, 1); this.metalnessNode = is("metal").or(is("steel")).select(float(.9), float(0));
-    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1)).max(skin.select(.16, .07));
+    this.normalNode = (transformDirection as N)(nrm, cameraViewMatrix); this.aoNode = vAo.mul(vAo).mul(.35).add(vAo.mul(.65)).mul(hair.select(uv.y.mul(.45).add(.55), 1)).max(skin.select(.16, .24)); // cloth: in clips without a cloth simulation an armpit keeps the dark of a hanging arm; the true tenth percentile is about .3
     this.wrapN = mix(vec3(vB.y), vec3(.14, .05, .03), skin.select(1, 0)); this.fuzzN = S.rgb.mul(vB.x).add(vB.x.mul(.02)); this.glossN = cloth.and(id.lessThan(9).or(is("cap"))).select(float(.3), skin.select(float(.75), float(1))); void roughness;
   }
   /** Threads shade each other: woven cloth throws back far less of a grazing light than a smooth coat of the same roughness. */

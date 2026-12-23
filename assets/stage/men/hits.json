@@ -476,6 +476,23 @@
      "gain": -1.5
     }
    ]
+  },
+  "carry_side": {
+   "seconds": 0.933,
+   "hits": [
+    {
+     "phase": 0.4,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.9,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -3.0
+    }
+   ]
   }
  }
 }
