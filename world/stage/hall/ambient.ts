@@ -36,6 +36,11 @@ export class HallAmbient {
   }
   /** Irradiance at world position pos on a surface with unit normal n. */
   irradiance(pos: any, n: any): any {
+    const q = this.uvw(pos), v = vec4(dot(this.tex[3].sample(q).level(0).xyz, n.mul(n)).add(1), n.x, n.y, n.z);
+    return max(vec3(dot(this.tex[0].sample(q).level(0), v), dot(this.tex[1].sample(q).level(0), v), dot(this.tex[2].sample(q).level(0), v)), 0).mul(uLight);
+  }
+  /** Without the shares of the axes, for the blurred light of walls in reflections. */
+  private plain(pos: any, n: any): any {
     const q = this.uvw(pos), v = vec4(1, n.x, n.y, n.z);
     return max(vec3(dot(this.tex[0].sample(q).level(0), v), dot(this.tex[1].sample(q).level(0), v), dot(this.tex[2].sample(q).level(0), v)), 0).mul(uLight);
   }
@@ -58,7 +63,7 @@ export class HallAmbient {
     // what a wall, soffit or floor sends back
     const nH = select(wall, vec3(d.x.sign().negate(), 0, 0), vec3(0, d.y.sign().negate(), 0));
     const alb = select(wall, mix(float(0.07), float(0.42), clamp(h.y.sub(0.95).div(blur).add(0.5), 0, 1)), select(d.y.greaterThan(0), float(0.42), float(0.12)));
-    const solid = this.irradiance(h.add(nH.mul(0.4)), nH).mul(alb).div(Math.PI).toVar();
+    const solid = this.plain(h.add(nH.mul(0.4)), nH).mul(alb).div(Math.PI).toVar();
     // the window wall: box-filtered openings, 16 x 8.5 ft in every 20-ft bay. Always taken on its own plane, also
     // where the ray meets floor or soffit first: a rough surface sees the windows in part, not on or off.
     const te = select(d.x.greaterThan(1e-4), min(tx, 200), float(200)).toVar(), hE = pos.add(d.mul(te)).toVar(), bE = r.mul(r).mul(te).mul(1.1).add(0.012).toVar();

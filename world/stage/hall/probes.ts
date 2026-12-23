@@ -1,4 +1,4 @@
-// Probe grid of the hall: L1 irradiance per colour channel (docs/showpiece/hall_light.md section 4).
+// Probe grid of the hall: L1 irradiance per colour channel and the share of each axis (docs/showpiece/hall_light.md section 4).
 
 import * as THREE from "three/webgpu";
 
@@ -8,31 +8,33 @@ export interface ProbeGrid {
   max: [number, number, number];
   /** One RGBA half-float volume per colour channel: (c, gx, gy, gz). */
   data: [Uint16Array, Uint16Array, Uint16Array];
+  /** One more volume: (qx, qy, qz, 0), what the two sides across each axis get together, as a share above c. */
+  axes: Uint16Array;
 }
 
 export function parseProbes(buf: ArrayBuffer, meta: { n: [number, number, number]; min: [number, number, number]; max: [number, number, number] }): ProbeGrid {
   const len = meta.n[0] * meta.n[1] * meta.n[2] * 4;
   const all = new Uint16Array(buf);
-  if (all.length !== len * 3) throw new Error(`probes: ${all.length} values, expected ${len * 3}`);
-  return { ...meta, data: [all.slice(0, len), all.slice(len, 2 * len), all.slice(2 * len)] };
+  if (all.length !== len * 4) throw new Error(`probes: ${all.length} values, expected ${len * 4}`);
+  return { ...meta, data: [all.slice(0, len), all.slice(len, 2 * len), all.slice(2 * len, 3 * len)], axes: all.slice(3 * len) };
 }
 
 /** Uniform grid used until a bake exists. */
 export function flatProbes(min: [number, number, number], max: [number, number, number], e: [number, number, number], g: [number, number, number]): ProbeGrid {
   const h = THREE.DataUtils.toHalfFloat;
   const mk = (v: number) => { const a = new Uint16Array(8 * 4); for (let i = 0; i < 8; i++) a.set([h(v), h(v * g[0]), h(v * g[1]), h(v * g[2])], i * 4); return a; };
-  return { n: [2, 2, 2], min, max, data: [mk(e[0]), mk(e[1]), mk(e[2])] };
+  return { n: [2, 2, 2], min, max, data: [mk(e[0]), mk(e[1]), mk(e[2])], axes: new Uint16Array(8 * 4) };
 }
 
-export function probeTextures(p: ProbeGrid): [THREE.Data3DTexture, THREE.Data3DTexture, THREE.Data3DTexture] {
-  return p.data.map((d) => {
+export function probeTextures(p: ProbeGrid): THREE.Data3DTexture[] {
+  return [...p.data, p.axes].map((d) => {
     const t = new THREE.Data3DTexture(d as Uint16Array<ArrayBuffer>, p.n[0], p.n[1], p.n[2]);
     t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType;
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
     t.unpackAlignment = 1; t.needsUpdate = true;
     return t;
-  }) as [THREE.Data3DTexture, THREE.Data3DTexture, THREE.Data3DTexture];
+  });
 }
 
 /** CPU lookup: [r, g, b][c, gx, gy, gz] at a world point (trilinear). */
