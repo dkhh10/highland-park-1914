@@ -148,19 +148,25 @@ def dress(S, A, year, D, KIT):
                 if h01(i, j, 18 + sg) < .35: decal(f"chalk{int(h01(i, j, 21 + sg) * 4) % 4}", x + sg * (half + .022), y + .1, 1.36 + .2 * h01(i, j, 23), .32, .20, f)
             if i % 5 == 2 + j: S.put("bucket_fire", x - side * .21 / FT, y - side * (half - .02), rz=-90 * side)
             if i % 4 == 1 and j == 1: S.put("switchboard", x - half, y, rz=180); decal("danger", x - half - .02, y, 2.14, .34, .22, "W")
-    # window wall: brooms and buckets at the piers, boxes and tins under the sills, jugs and lanterns on them
+    # window wall. The finished cars of 1913 are rolled along it with a hand's breadth to spare, so nothing stands on the floor there:
+    # what the men put down lies on the sills. In 1914 the boxes stand in the recess under them, behind the face of the piers' inner edge.
+    # Test: world/stage/hall/test/clear.test.ts drives both years through this layout.
+    SILL = 818.36  # middle of the sill, 0.18 m deep between its nosing and the sash
     for i, y in enumerate(FY):
         if not 118 < y < 725: continue
         u = h01(i, 5, 31)
-        if u < .22: S.put("broom", 817.5, y + .4, rz=95)
-        elif u < .40: S.put("bucket", 817.2, y - .3)
-        elif u < .5: S.put("spade", 817.75, y, rz=90)
-        if y + 20 < 725 and y != D["doorBay"][0]:
-            for k in range(3):
-                if h01(i, k, 71) < .62: S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 817.72, y + 7.6 + k * 5.6 + h01(i, k, 73) * .5, rz=180)
+        if u < .22: S.put("broom", 817.9, y + .4, rz=95)
+        elif .40 <= u < .5: S.put("spade", 817.95, y, rz=90)
         if y == D["doorBay"][0]: continue  # no sill at door D
-        if h01(i, 5, 32) < .28: S.put("jug", 817.86, y + 4 + 9 * h01(i, 3, 3), 3.02)
-        elif h01(i, 5, 33) < .2: S.put("lantern", 817.85, y + 5 + 8 * h01(i, 3, 5), 3.02)
+        j = 0  # where a jug or a lantern stands
+        if h01(i, 5, 32) < .28: j = y + 4 + 9 * h01(i, 3, 3); S.put("jug", SILL, j, 3.0, s=.9)
+        elif h01(i, 5, 33) < .2: j = y + 5 + 8 * h01(i, 3, 5); S.put("lantern", SILL, j, 3.0)
+        for k in range(3) if y + 20 < 725 else ():
+            if h01(i, k, 71) >= .62: continue
+            if year == "1914": S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 818.28, y + 7.45 + k * 5.2, rz=180)
+            else:
+                at = y + 4.2 + k * 5.4 + h01(i, k, 73)
+                if abs(at - j) > 1: S.put(("tin_box", "pail", "oil_can", "tin_box")[int(h01(i, k, 72) * 4) % 4], SILL, at, 3.0, rz=180 * (k % 2) + 8 * (h01(i, k, 74) - .5))
 
     # ---------------------------------------------------------------- on the floor
     lanes = (811.5, 801.5, 791., 782.) if year == "1913" else (815.4, 806.6, 803.6, 797.2, 793., 786.6)
