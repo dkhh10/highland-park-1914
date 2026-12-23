@@ -97,7 +97,7 @@ export function surfaces(detail: THREE.Texture | null, marks: THREE.Texture | nu
       const dust = k.z.mul(c.z).mul(dirt).mul(up.mul(0.75).add(0.16)).mul(0.5);
       col = col.mul(mix(float(1), d.w.mul(1.15), 0.9));
       col = col.mul(k.w.sub(0.5).mul(0.22).add(1));
-      rough = rough.add(d.z.sub(0.5)).add(k.w.sub(0.5).mul(0.10)) as never;
+      rough = rough.add(d.z.sub(0.5).mul(b.z.mul(3).min(1))).add(k.w.sub(0.5).mul(0.10)) as never;
       // finger marks dull a gloss and lighten black enamel a little; oil darkens a matt surface and makes it shine
       rough = rough.add(print.mul(0.22)) as never;
       col = mix(col, max(col, vec3(0.055, 0.05, 0.044)), print.mul(0.5));

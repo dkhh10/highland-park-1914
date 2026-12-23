@@ -18,7 +18,7 @@ describe("heavy parts of 1913", () => {
     const now = new Map<string, { m: THREE.Matrix4; n: number }>(); let n = 0, t0 = -1;
     const put = (p: string, k: string | number, m: THREE.Matrix4) => { if (HEAVY.includes(p)) now.set(`${p}|${k}`, { m: m.clone(), n }); };
     const carry = new Carry(parts, new Plant(new Loads(all), put), put), had = new Map<number, ReadonlySet<string>>();
-    const on: Record<string, number> = {}, held: Record<string, number> = {}, gaps: number[] = []; let alone = 0;
+    const on: Record<string, number> = {}, held: Record<string, number> = {}, gaps: number[] = [], far: Record<string, number[]> = { frame: [], motor: [] }; let alone = 0;
     run("1913", 200, (f) => {
       if (t0 < 0) t0 = f.t; const t = (f.t - t0) / 1000; n++;
       carry.hands(f);
@@ -36,13 +36,15 @@ describe("heavy parts of 1913", () => {
         if (men.length < 2) alone++;
         for (const m of men) {
           M.makeRotationY(m.heading).setPosition(m.x, 0, m.z);
-          gaps.push(Math.min(...[1, -1].map((s) => { v.set(0.24 * s, 1.02, 0.36).multiplyScalar(sizeOf(numberOf(m.id))).applyMatrix4(M); return Math.min(...pts.map((p) => p.distanceTo(v))); })));
+          const two = [1, -1].map((s) => { v.set(0.24 * s, 1.02, 0.36).multiplyScalar(sizeOf(numberOf(m.id))).applyMatrix4(M); return Math.min(...pts.map((p) => p.distanceTo(v))); });
+          gaps.push(Math.min(...two)); far[g].push(Math.max(...two));
         }
       }
     }, { dtMs: 100, viewMs: 100 });
     gaps.sort((a, b) => a - b);
+    const mid = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1].toFixed(2);
     const p95 = gaps[Math.floor(gaps.length * 0.95)];
-    console.log("put on", on, "out of hands", held, `nearer hand to the part: median ${gaps[gaps.length >> 1].toFixed(2)} m, 95 % ${p95.toFixed(2)} m, frames with one man ${alone}`);
+    console.log("put on", on, "out of hands", held, `nearer hand to the part: median ${gaps[gaps.length >> 1].toFixed(2)} m, 95 % ${p95.toFixed(2)} m, frames with one man ${alone}`, `other hand: frame ${mid(far.frame)} m, motor ${mid(far.motor)} m`);
     expect(held.frame).toBe(on.frame); expect(held.motor).toBe(on.motor); expect(alone).toBe(0); expect(p95).toBeLessThan(0.3);
   }, 120_000);
 });

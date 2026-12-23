@@ -16,7 +16,7 @@ const HIGH: Record<string, number> = { frame: 0.92, front_axle: 0.72, rear_axle:
 /** Where a man's hands are when he carries a load (m; his own axes: left, up, ahead): the clips `carry` and `hold_load` of the men, times his size. */
 const HANDS = { up: 1.02, ahead: 0.36 } as const;
 /** How far above its place on the car a group carries a heavy part (m): its bottom clears the frame and the tyres, its grips lie at the hands. */
-const HAUL_UP: Record<string, number> = { front_axle: 0.58, rear_axle: 0.58, frame: 0.36, motor: 0.57 };
+const HAUL_UP: Record<string, number> = { front_axle: 0.58, rear_axle: 0.58, frame: 0.36, motor: 0.6 };
 const put3 = (x: number, y: number, z: number) => new THREE.Matrix4().makeTranslation(x, y, z);
 /** How one man holds a part: from the car's axes (left, up, ahead) to his own. Estimates. The hands hold a radiator by its sides. */
 const HOLD: Record<string, (p: Part, size: number) => THREE.Matrix4> = {
