@@ -27,7 +27,8 @@ export function boxesHit(year: Year, seconds: number) {
       const walking = m.speed > 0.25;
       if (walking) r.walkFrames++;
       if (m.action === "work") r.work++;
-      if (i % 10 === 0 && m.y < 0.3) for (const b of boxes) if (m.x > b.x0 - 0.12 && m.x < b.x1 + 0.12 && m.z > b.z0 - 0.12 && m.z < b.z1 + 0.12) {
+      // a man with a heavy part sets it down inside the outline of the finished car, before radiator and crank are on
+      if (i % 10 === 0 && m.y < 0.3 && !d.choreo.agents.get(m.id)!.goal?.led) for (const b of boxes) if (m.x > b.x0 - 0.12 && m.x < b.x1 + 0.12 && m.z > b.z0 - 0.12 && m.z < b.z1 + 0.12) {
         if (walking) r.walkInBox++;
         else { r.stillInBox++; if (r.stillInBoxEx.length < 6) r.stillInBoxEx.push(`${m.id} f${i} ${m.action} ${m.op} ${d.choreo.agents.get(m.id)!.goal!.key} (${m.x.toFixed(2)},${m.z.toFixed(2)}) box ${b.x0.toFixed(2)}..${b.x1.toFixed(2)} ${b.z0.toFixed(2)}..${b.z1.toFixed(2)}`); }
       }
