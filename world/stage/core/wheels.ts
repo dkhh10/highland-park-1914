@@ -4,6 +4,7 @@
 // the operation. Row places, order and turns are estimates.
 import { footing, holding, hubOf, rollWay, ROLL, rowPlace, STAND, STEPS, WHEEL, workPoint, type Job, type Spot } from "../handling";
 import type { Handling, HandlingPhase, PilePose } from "../contract";
+import { hash01 } from "../../src/instances";
 import type { Goal } from "./agent";
 import { B, NORTH } from "./plan";
 
@@ -22,6 +23,13 @@ export const TURN = 4;
 /** Where he waits, metres along the line into his zone: clear of the other man's way at the row. Walking back to the row (m/s), and at the briskest; the wait with the wheel standing at his hand before the car is there (s). */
 const WAIT = 0.75, BACK = 1.2, BACK_MAX = 1.6, EARLY = 1.2;
 
+/**
+ * All three lines run in step, but six men do not squat in the same second: each begins a little later than the operation (s; seeded by man and car). The
+ * two men of a car are always three places apart, which is 1.6 to 2.6 s. Estimate.
+ */
+const PLACE = [0, 3, 4, 1, 2, 5];
+export const lag = (line: number, side: number, car: number): number => 0.7 * ((PLACE[(line - 1) * 2 + (side === 1 ? 0 : 1)] + Math.floor(6 * hash01(car, 33, 1))) % 6) + 0.5 * hash01(car, line, side + 5);
+
 export type Piece = { wheel: 0 | 1; phase: HandlingPhase | "back"; t0: number; t1: number };
 export interface Plan { unit: number; start: number; /** Start of `reach` of the first wheel (ms). */ from: number; pieces: Piece[]; jobs: [Job, Job]; row: number; taken: [boolean, boolean]; known: boolean }
 
@@ -31,13 +39,15 @@ const NUT: readonly HandlingPhase[] = ["rundown", "start", "tighten"];
 
 /**
  * The pieces from the start of the operation (s): the first wheel on, back to the row, the second one on. `late` moves the second fetch
- * back by so much (or forward), taken from the work on the other nut. `short`: seconds missing even at the shortest times.
+ * back by so much (or forward), taken from the work on the other nut; `lag`: s from the start of the operation to his first piece. `short`: seconds missing even at the shortest times.
  */
-export function timetable(D: number, back: number, roll: number, here: boolean, late = 0): { pieces: Piece[]; short: number } {
+export function timetable(whole: number, back: number, roll: number, here: boolean, late = 0, lag = 0): { pieces: Piece[]; short: number; lag: number } {
   const L: { wheel: 0 | 1; phase: Piece["phase"]; s: number; min: number }[] = PUT.map((p) => ({ wheel: 0, ...step(p) }));
   L.push({ wheel: 0, phase: "back", s: back / BACK + 0.3, min: back / BACK_MAX + 0.2 });
   if (!here) L.push({ wheel: 1, ...step("reach") }, { wheel: 1, ...step("grip") }, { wheel: 1, phase: "roll", s: roll / ROLL, min: roll / 1.3 });
   for (const p of PUT) L.push({ wheel: 1, ...step(p) });
+  lag = Math.max(0, Math.min(lag, 0.8 * (whole - L.reduce((a, q) => a + q.min, 0)))); // a short operation leaves less room for it
+  const D = whole - lag;
   let miss = L.reduce((a, q) => a + q.s, 0) - D;
   if (miss < 0) { const w = L.filter((q) => (NUT as readonly string[]).includes(q.phase)), k = 1 - miss / w.reduce((a, q) => a + q.s, 0); for (const q of w) q.s *= k; miss = 0; }
   else for (const some of [...NUT.map((p) => [p as string]), ["back", "reach", "grip", "roll", "regrip", "release", "seat", "lift"]]) {
@@ -48,8 +58,8 @@ export function timetable(D: number, back: number, roll: number, here: boolean, 
     const of = (w: 0 | 1) => L.filter((q) => q.wheel === w && (NUT as readonly string[]).includes(q.phase)), room = (l: typeof L) => l.reduce((a, q) => a + q.s - q.min, 0), give = of(late > 0 ? 1 : 0), take = of(late > 0 ? 0 : 1), r = room(give), d = Math.min(Math.abs(late), r);
     if (r > 0) { for (const q of give) q.s -= (d * (q.s - q.min)) / r; const n = take.reduce((a, q) => a + q.s, 0); for (const q of take) q.s += (d * q.s) / n; }
   }
-  const k = miss > 1e-6 ? D / (D + miss) : 1; let t = 0;
-  return { short: Math.max(0, miss), pieces: L.map((q) => ({ wheel: q.wheel, phase: q.phase, t0: t, t1: (t += q.s * k) })) };
+  const k = miss > 1e-6 ? D / (D + miss) : 1; let t = lag;
+  return { short: Math.max(0, miss), lag, pieces: L.map((q) => ({ wheel: q.wheel, phase: q.phase, t0: t, t1: (t += q.s * k) })) };
 }
 /** Seconds to walk from his waiting place to the row. */
 const GO = 1.9;
@@ -79,23 +89,25 @@ private end(row: number): { x: number; z: number } { return rowPlace(ROW_X[row],
   }
   private plan(q: WheelMan, c: WheelCar, S: number, E: number | null, t: number, v: number, old: Plan | undefined): Plan {
     const row = rowOf(q.line, q.side), here = row === HERE, place = here ? null : this.end(row), D = E === null ? 40 : (E - S) / 1000;
-    let T = timetable(D, 1.5, 2.4, here), late = 0, jobs!: [Job, Job];
+    const seed = lag(q.line, q.side, c.id); let own = seed;
+    let T = timetable(D, 1.5, 2.4, here, 0, own), late = 0, jobs!: [Job, Job];
     const mid = (w: 0 | 1, a: HandlingPhase, b: HandlingPhase) => S + 500 * (T.pieces.find((p) => p.wheel === w && p.phase === a)!.t0 + T.pieces.find((p) => p.wheel === w && p.phase === b)!.t1);
     const other = here || E === null ? undefined : [...this.plans].find(([m, p]) => m !== q.m && p.row === row && p.known && Math.abs(p.start - S) < 60000)?.[1], o = other ? (reachOf(other, 1) ?? 0) + (other.start - S) / 1000 : null;
     for (let i = 0; i < 4; i++) {
       jobs = [this.job(q, 0, old && !here ? old.jobs[0].row : place, c, t, v, mid(0, "seat", "release"), mid(0, "start", "tighten")), this.job(q, 1, place, c, t, v, mid(1, "seat", "release"), mid(1, "start", "tighten"))];
       const a = footing(jobs[0], "tighten", 1), b = footing(jobs[1], here ? "roll" : "reach", here ? 1 : 0), back = Math.hypot(a.x - b.x, a.z - b.z), roll = here ? 0 : rollWay(jobs[1]);
-      T = timetable(D, back, roll, here, late);
+      T = timetable(D, back, roll, here, late, own);
       const gap = o === null ? 9 : reachOf(T, 1)! - o;
       if (Math.abs(gap) < TURN - 0.02) {
-        const tries = [TURN - gap, -TURN - gap].map((d) => ({ d: late + d, g: Math.abs(reachOf(timetable(D, back, roll, here, late + d), 1)! - o!) })).sort((m, n) => n.g - m.g || Math.abs(m.d) - Math.abs(n.d));
-        late = tries[0].d; T = timetable(D, back, roll, here, late);
+        // the work on the other nut gives way first; where that is not enough, his own beginning
+        const tries = [seed, 0, 2.6].flatMap((l) => [TURN - gap, -TURN - gap].map((d) => ({ l, d: late + d, g: Math.min(TURN - 0.02, Math.abs(reachOf(timetable(D, back, roll, here, late + d, l), 1)! - o!)) }))).sort((m, n) => n.g - m.g || Math.abs(m.l - seed) - Math.abs(n.l - seed) || Math.abs(m.d) - Math.abs(n.d));
+        late = tries[0].d; own = tries[0].l; T = timetable(D, back, roll, here, late, own);
       }
     }
     if (o !== null && Math.abs(reachOf(T, 1)! - o) < TURN - 0.1) this.crowded.add(`${c.id}/${q.m}`);
     if (T.short > 0.01 && E !== null) this.tooShort.add(`${c.id}/${q.m}`);
     // before the car is there: the first wheel. At a shared row the man of the line further east goes first
-    const early = EARLY + (!here && row < 2 && q.side === 1 ? TURN : 0), r = here ? 0 : rollWay(jobs[0]) / ROLL, pre: Piece[] = here ? [{ wheel: 0, phase: "roll", t0: -early, t1: -early }] : [];
+    const early = EARLY + 0.4 * seed + (!here && row < 2 && q.side === 1 ? TURN + 1 : 0), r = here ? 0 : rollWay(jobs[0]) / ROLL, pre: Piece[] = here ? [{ wheel: 0, phase: "roll", t0: -early, t1: -early }] : [];
     if (!here) { let a = -(early + r + step("reach").s + step("grip").s); for (const [phase, s] of [["reach", step("reach").s], ["grip", step("grip").s], ["roll", r]] as const) pre.push({ wheel: 0, phase, t0: a, t1: (a += s) }); }
     return { unit: c.id, start: S, from: S + pre[0].t0 * 1000, pieces: [...pre, ...T.pieces], jobs, row, taken: old?.taken ?? [false, false], known: E !== null };
   }
