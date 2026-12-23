@@ -10,7 +10,7 @@ import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from ".
 import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
-import { A, CAR, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
+import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
 import { freeFor, gives, inWay, prepare, wayOut, type Way } from "./way";
@@ -656,7 +656,7 @@ export class ChoreoA {
       else if (g.fixed) { // his place is the part's; the last centimetres to it go into the reach
         const x = a.x, z = a.z; a.fix(g, dt); a.inside = true; /* he may stand between the wheels: afterwards he walks out, he is not thrown out */ a.moving = dt > 0 && Math.hypot(a.x - x, a.z - z) / dt > 0.22;
       }
-      else a.step(g, t, dt, (p, q) => wayBack(p, q, num(a.id) * 2 - 1));
+      else a.step(g, t, dt, (p, q) => { const out = a.inside ? this.outOf(p, q) : []; a.own = out.length > 0; return [...out, ...wayBack(out[out.length - 1] ?? p, q, num(a.id) * 2 - 1)]; });
     }
     this.buildCars(t);
     if (!this.jump && dt > 0 && dt < 1) separate(this.men, this.boxes, dt, this.guest);
@@ -667,6 +667,20 @@ export class ChoreoA {
     this.buildPiles(t);
     this.buildTrucks();
     this.jump = false;
+  }
+
+  /** A man who has set a part down stands close at the car, between its wheels: he leaves by the gap he stands in, or past its end, and only then goes his way (F50). */
+  private outOf(p: P2, q: P2): P2[] {
+    for (const [stand] of this.units) {
+      const c = standAt(stand), h = standHeading(c.row), dx = p[0] - c.x, dz = p[1] - c.z; if (Math.abs(dx) > 2 || Math.abs(dz) > 1) continue;
+      const a = dx * Math.sin(h) + dz * Math.cos(h), l = dx * Math.cos(h) - dz * Math.sin(h), side = l < 0 ? -1 : 1;
+      if (Math.abs(a) > 1.6) return [local(c.x, c.z, h, Math.sign(a) * 2.1, l)];
+      const near = GAPS.map(([u, v]) => Math.max(u, Math.min(v, a))).sort((u, v) => Math.abs(u - a) - Math.abs(v - a))[0];
+      // with a way before him he goes on to the middle of the gap between the cars, past what is left of the kit
+      const far = Math.hypot(q[0] - c.x, q[1] - c.z) < 2.6 ? 1.15 : -Math.sin(h) * side < 0 ? A.gapFromCar : A.pitchFt * FT - A.gapFromCar;
+      return Math.abs(l) > 1 ? [] : [local(c.x, c.z, h, near, l), local(c.x, c.z, h, near, side * far)];
+    }
+    return [];
   }
 
   /** Share of the running operation at a stand (the gang there), or null. */
@@ -776,6 +790,8 @@ export function dockAt(k: number): P2 {
   const cols = A.dockCols, X = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols);
   return [wx(X), wz(A.dockY[k >= cols ? 1 : 0])];
 }
+/** Where a man's legs pass at the side of a car, ahead of its middle (m): between bracket and wheel, between the brackets of the running board, behind them. From the model's parts. */
+const GAPS = [[0.35, 0.66], [-0.36, -0.12], [-0.72, -0.72]] as const;
 /** What a man cannot stand in: frame with motor, and the four wheels (cars stand crosswise, so x is their length). */
 export function carBoxes(x: number, z: number, dir: 1 | -1): Box[] {
   const box = (a0: number, a1: number, l0: number, l1: number): Box => ({ x0: Math.min(x + dir * a0, x + dir * a1), x1: Math.max(x + dir * a0, x + dir * a1), z0: z + l0, z1: z + l1 });

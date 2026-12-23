@@ -59,6 +59,8 @@ export class Agent {
   placed = false;
   /** He has set a part down inside the outline of a car and is still stepping out of it. */
   inside = false;
+  /** On that way his path leads him out by a gap between the parts: nothing shoves him. */
+  own = false;
   /** Seconds that he has been walking against something without getting on. */
   held = 0;
   /** How fast he is turning just now (rad/s), and whether he has reached the place a part gives him. */
@@ -106,7 +108,7 @@ export class Agent {
     if (!this.placed) return this.place(g);
     const old = this.goal;
     this.goal = g; this.settled = false;
-    if (g.led) this.inside = true;
+    if (g.led) { this.inside = true; this.own = false; }
     if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
       this.path = g.track || direct < 0.35 ? [[g.x, g.z]] : [...(g.via ?? []), ...(g.via ? [[g.x, g.z] as P2] : route([this.x, this.z], [g.x, g.z]))];
@@ -267,7 +269,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (!m.inside) continue;
     // not thrown out at once
     const d = Math.hypot(m.x - x, m.z - z), most = 1.2 * dt;
-    if (d > most) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; } else if (d === 0) m.inside = false;
+    if (d === 0) m.own = m.inside = false; else if (m.own) { m.x = x; m.z = z; } else if (d > most) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; }
   }
 }
 const STRIP = 2;

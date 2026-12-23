@@ -65,10 +65,23 @@ export function kitOf(part: CrewPart, car: Car): V3 {
 /** The pile of the kit in plan [ahead, left], as KIT_AT has it for a stand without a column. */
 export const pileAt = (part: string, car: Car): [number, number] => (isCrewed(part) ? [KIT_AT[part][0], KIT_AT[part][1] + kitOf(part, car)[0] - CREWED[part].kit[0]] : [KIT_AT[part][0], KIT_AT[part][1]]);
 /** What is left of the way [left, ahead], 1 to 0. The rear axle goes ahead first, past the columns, and then sideways to the car. */
-const left = (part: CrewPart, way: number): [number, number] => (part === "rear_axle" ? [1 - ease((way - 0.3) / 0.7), 1 - ease(way / 0.7)] : [1 - way, 1 - way]);
+const left = (part: CrewPart, way: number): [number, number] => (part === "rear_axle" ? [1 - ease((way - 0.3) / 0.7), 1 - ease(way / 0.7)] : [1 - way, part === "motor" ? 1 - ease(way / 0.65) : 1 - way]);
+/** 0 until `a`, 1 from `b` to `c`, 0 again from `d` on. */
+const between = (w: number, a: number, b: number, c: number, d: number): number => ease((w - a) / (b - a)) * (1 - ease((w - c) / (d - c)));
+/**
+ * The wheels are on the car already when the motor comes: the near front wheel stands from 0.89 to 1.65 m ahead of the car's middle, the running-board bracket at 0.1 m, both out to
+ * 0.8 m at the left. The man in front goes past ahead of the wheel, the two at its side between wheel and bracket, one half a step behind the other. [ahead, left] (m) from where the
+ * motor has him; nothing at either end of the way, where lift and seat are made for his place. Estimates (F50).
+ */
+const aside = (part: CrewPart, slot: number, way: number): [number, number] => {
+  if (part !== "motor") return [0, 0];
+  if (slot === 1) return [0.16 * between(way, 0, 0.28, 0.68, 0.95), 0];
+  if (slot === 0) { const w = between(way, 0.4, 0.62, 0.94, 1); return [-0.12 * w, -0.08 * w]; }
+  const w = between(way, 0.5, 0.72, 0.9, 1); return slot === 2 ? [0.08 * w, 0.13 * w] : [0, 0];
+};
 /** Where a man stands. `way` 0 at the kit, 1 at the car: 0 in reach, grip and lift, `u` in move, 1 in seat and release. */
 export function crewSpot(part: CrewPart, slot: number, car: Car, way: number): Spot {
-  const C = CREWED[part], m = C.men[slot], K = kitOf(part, car), [dl, da] = m.ready ? [0, 0] : left(part, way), a = m.at[0] + K[2] * da, l = m.at[1] + K[0] * dl, s = Math.sin(car.heading), c = Math.cos(car.heading);
+  const C = CREWED[part], m = C.men[slot], K = kitOf(part, car), [dl, da] = m.ready ? [0, 0] : left(part, way), [xa, xl] = aside(part, slot, way), a = m.at[0] + K[2] * da + xa, l = m.at[1] + K[0] * dl + xl, s = Math.sin(car.heading), c = Math.cos(car.heading);
   return { x: car.x + a * s + l * c, z: car.z + a * c - l * s, heading: wrap(car.heading + Math.atan2(m.face[1], m.face[0])) };
 }
 const M = new THREE.Matrix4(), O = new THREE.Matrix4();
