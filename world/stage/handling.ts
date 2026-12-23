@@ -143,7 +143,8 @@ function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
  * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
  */
-export function holding(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  if (q.part === "car") return pushing(q.phase, q.u, q.slot ?? 0, man, car);
   const side = sideOf(q.at), u = Math.min(1, Math.max(0, q.u)), to = facing(q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
   // the wheel is at the hand next to the car: his right on the right side of the car, his left on the left; when he steps up and turns to it, it stays where it is
   const rolls = q.phase === "reach" || q.phase === "grip" || q.phase === "roll" || q.phase === "move", across = rolls ? wrap(man.heading + side * (Math.PI / 2)) : to, [ax, az] = dir(across), [wx, wz] = dir(across - side * (Math.PI / 2));
@@ -177,6 +178,12 @@ export function holding(q: Pick<Handling, "phase" | "u" | "at">, man: Spot, car:
   return h;
 }
 
+/** A whole car that men push: `reach` (hands to the grips), `grip` (weight against it, it stands still), `move` (it rolls), `release`. The palms belong to the car, wherever his feet are. */
+function pushing(phase: HandlingPhase, u: number, slot: number, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  const c = car ?? { x: man.x, y: 0, z: man.z, heading: man.heading }, h: Held = { x: c.x, y: c.y, z: c.z, yaw: c.heading, on: "car", left: null, right: null }, g = PUSH[slot], w = phase === "reach" ? ease(u) : phase === "release" ? 1 - ease(u) : 1;
+  if (car && g) { h.left = palm(h, g.left, w); h.right = palm(h, g.right, w); }
+  return h;
+}
 /** Phases in which the part is on the car and he works on it as on any other part: his feet follow the drifting car in steps of their own (men/stance.ts). */
 export const FREE: ReadonlySet<HandlingPhase> = new Set<HandlingPhase>(["start", "rundown", "tighten"]);
 /** Point his hands work at, for the clips that still go by one point (ManPose.target). */
@@ -194,7 +201,8 @@ export function rowPlace(x: number, z: number, count: number, i: number): { x: n
 
 /** The finished chassis of 1913 is pushed out by two men (S001 p.136: "pushed along by hand"; who steers, and where they take hold: estimate).
  *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels,
- *  his left hand on the rim of the steering wheel and the right one against the back of the tank; slot 1 is behind, both palms against the rear cross member. */
+ *  his left hand on the rim of the steering wheel and the right one against the back of the tank; slot 1 is behind, both palms against the rear cross member.
+ *  Where columns leave no room at its side, 2 and 3 push behind it next to each other and nobody steers. */
 export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
   { x: 0.8, z: -0.55, turn: -0.35, on: { left: "dash", right: "tank" },
     left: { p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 },
@@ -202,4 +210,8 @@ export const PUSH: readonly { x: number; z: number; /** Turned from the car's he
   { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
     left: { p: [0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [-0.2, 0.98, 0], thick: 0 },
     right: { p: [-0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [0.2, 0.98, 0], thick: 0 } },
+  ...([1, -1] as const).map((m) => {
+    const inner: Grip = { p: [m * 0.14, 0.7, -1.342], out: [0, 0, 1], fingers: [m * 0.2, 0.98, 0], thick: 0 }, outer: Grip = { p: [m * 0.4, 0.61, -1.342], out: [0, 0, 1], fingers: [m * 0.2, 0.98, 0], thick: 0 };
+    return { x: m * 0.36, z: -2.03, turn: 0, on: { left: "frame", right: "frame" }, left: m > 0 ? outer : inner, right: m > 0 ? inner : outer };
+  }),
 ];
