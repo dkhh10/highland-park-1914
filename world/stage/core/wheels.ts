@@ -13,8 +13,8 @@ export interface WheelCar { id: number; x: number; y: number; z: number }
 /** The operation of a man on a car (simulated ms). */
 export interface WheelOp { startT: number; endT: number; car: WheelCar }
 
-/** South end of a full row along the line (m), and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
-const ROW_S = 63.8, ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
+/** South end of a full row along the line (m; the row beside the columns stands 1.2 m further south: with few wheels left its end lay at a column, and who took one stood in it), and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
+const ROW_S = [63.8, 62.6, 63.8, 63.8], ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
 /** The wall leaves no room for a row east of line 1: that man's wheels stand at the car already (not shown honestly, facts_core.md). */
 const HERE = 3;
 export const rowOf = (line: number, side: number): number => (side === 1 ? line - 1 : line === 1 ? HERE : line - 2);
@@ -85,7 +85,7 @@ export class WheelCrew {
   reset(): void { this.plans.clear(); this.count.fill(0); this.fresh = true; }
 
   /** The wheel at the south end of a row, or behind the `ahead` others that go before it. */
-  private end(row: number, ahead = 0): { x: number; z: number } { return rowPlace(ROW_X[row], B.southZ - ROW_S, Math.max(1 + ahead, this.count[row]), ahead); }
+  private end(row: number, ahead = 0): { x: number; z: number } { return rowPlace(ROW_X[row], B.southZ - ROW_S[row], Math.max(1 + ahead, this.count[row]), ahead); }
   /** Wheels that the other man at this row takes before this man takes his wheel `w`. */
   private before(me: string, p: Plan, w: 0 | 1): number {
     const rolls = (q: Plan, v: 0 | 1): number => q.start + (q.pieces.find((e) => e.wheel === v && e.phase === "roll")?.t0 ?? Infinity) * 1000, mine = rolls(p, w); let n = 0;
@@ -167,6 +167,6 @@ export class WheelCrew {
     }
   }
   piles(id: string, part: string, capacity: number): PilePose[] {
-    return this.count.map((n, i) => ({ id: `${id}.${["row12", "row23", "row3w", "east"][i]}`, x: i === HERE ? B.lineX[0] + STAND : ROW_X[i], y: 0, z: B.southZ - ROW_S, heading: NORTH, part, count: Math.max(0, n), capacity: capacity / 4 }));
+    return this.count.map((n, i) => ({ id: `${id}.${["row12", "row23", "row3w", "east"][i]}`, x: i === HERE ? B.lineX[0] + STAND : ROW_X[i], y: 0, z: B.southZ - ROW_S[i], heading: NORTH, part, count: Math.max(0, n), capacity: capacity / 4 }));
   }
 }

@@ -10,13 +10,14 @@ import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from ".
 import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
-import { A, CAR, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
+import { A, CAR, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
 import { prepare, wayOut, type Way } from "./way";
 
 type Gang = FloorView["gangs"][number];
 type Round = FloorView["rounds"][number];
+const COLUMN_BOXES: Box[] = COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z)));
 /** Men after a truck, one behind the other (m). */
 const FILE = 0.75;
 export const TRUCK = { half: 0.95, halfW: 0.375 } as const;
@@ -152,18 +153,18 @@ export class ChoreoA {
   }
   private findSpots(g: Gang): number[] {
     const z = wz(A.Y0) - g.atM, n = g.men.length;
-    let best = -1, cost = Infinity;
-    for (let i = 0; i + n <= WAIT_SPOTS.length; i++) {
-      const a = WAIT_SPOTS[i], b = WAIT_SPOTS[i + n - 1];
-      if (a.line !== b.line || Math.abs(a.z - b.z) > n * (a.line === 1 ? 0.87 : 0.62) + 1.4) continue;
-      let free = true;
-      for (let k = 0; k < n; k++) if (this.spotTaken[i + k]) { free = false; break; }
-      if (!free) continue;
+    let best: number[] = [], cost = Infinity;
+    for (let i = 0; i < WAIT_SPOTS.length; i++) {
+      if (this.spotTaken[i]) continue;
+      // the next free ones on the same line, close together
+      const a = WAIT_SPOTS[i], l = [i];
+      for (let k = i + 1; k < WAIT_SPOTS.length && l.length < n && WAIT_SPOTS[k].line === a.line && a.z - WAIT_SPOTS[k].z < n * 0.87 + 2; k++) if (!this.spotTaken[k]) l.push(k);
+      if (l.length < n) continue;
       // small groups with breaks between them, not one queue
-      const c = Math.abs((a.z + b.z) / 2 - z) + (a.line === 0 ? 0 : (g.row === 0 ? 14 : 5) + (a.line === 2 ? 6 : 0)) + hash01(i, 5, 1) * 5 + (i > 0 && this.spotTaken[i - 1] ? 1.5 : 0);
-      if (c < cost) [best, cost] = [i, c];
+      const b = WAIT_SPOTS[l[n - 1]], c = Math.abs((a.z + b.z) / 2 - z) + (a.line === 0 ? 0 : (g.row === 0 ? 14 : 5) + (a.line === 2 ? 6 : 0)) + hash01(i, 5, 1) * 5 + (i > 0 && this.spotTaken[i - 1] ? 1.5 : 0) + (l[n - 1] - i - n + 1) * 2;
+      if (c < cost) [best, cost] = [l, c];
     }
-    return best < 0 ? [] : Array.from({ length: n }, (_, k) => best + k);
+    return best;
   }
   private idleGoal(g: Gang, i: number): Goal {
     const spots = this.idle.get(g.id) ?? [];
@@ -375,7 +376,7 @@ export class ChoreoA {
     const [xd, zd] = dockAt(dock);
     const row = A.rows[r.row], cross = wz(A.crossY), pocket = wx(row.pocket), lane = wx(row.lane);
     const stops = r.atM.map((m) => wz(A.Y0) - m);
-    const pts: P2[] = [[xd, zd], [xd, cross], [lane, cross]];
+    const pts: P2[] = [[xd, zd], [xd, cross], ...(r.row ? [[pocket, cross], [pocket, cross - 2.4]] as P2[] : [[lane, cross]] as P2[])]; // into the west lane clear of the first column
     const stopIdx: number[] = [];
     stops.forEach((z, j) => {
       const prev = j ? stops[j - 1] : cross;
@@ -702,7 +703,7 @@ export class ChoreoA {
       boxes.push(...carBoxes(s.x, s.z, s.dir));
     }
     for (const c of this.leaving) out.push({ id: c.unit, x: c.x, y: 0, z: c.z, heading: c.heading, stage: "driven_off", rolled: c.rolled, steer: c.steer });
-    for (const cx of COLUMN_X) for (const cz of COLUMN_Z) boxes.push({ x0: cx - COLUMN_HALF, x1: cx + COLUMN_HALF, z0: cz - COLUMN_HALF - COLUMN_THINGS, z1: cz + COLUMN_HALF + COLUMN_THINGS });
+    boxes.push(...COLUMN_BOXES);
     this.cars = out;
     this.boxes = boxes;
   }
