@@ -78,21 +78,16 @@ Open: on the 1914 line the car rides on rails, so the frame top stands about 0.9
 (lines 1 and 3, rail tops 24.5 in, S001 p.111, with `B.railTop + 0.03 - 0.381` of the core plan). The bent
 clip here serves 1913 only; 1914 needs a second, nearly upright work clip.
 
-## Handover 2026-12-23
+## Parts in the hands (D259)
 
-**Done and committed (stage-men):** ten cuts and twelve heads packed (assets about 23 MB, uncompressed); holes in the bent khaki coat gone, seen in the
-1913 opening; skin and cloth in the sun; hands of pushers at the truck's bar; loaded men step backwards; contact with core's work points (1914 medians
-1 cm or less, worst B.op22 12 cm). Cost with ten cuts, men on against off, 1440p, scale .55: GPU +1.39 / +1.38 (1913 start, along), +1.63 / +0.14 ms
-(1914 start, along; the last one noisy), main thread at most +0.99 ms. All men tests passed before the last code and document changes were saved.
+What is held where, in which order and for how long is in `world/stage/handling.ts` (cars); the body of the man is ours. All of it is `estimate`
+unless an id is given: no source found describes the grips.
 
-**Half done:** seated cloth. Baked in `build/men/raw` (not in git): apron_c, vest_d, jacket_a. Missing: jumper_b, sack_b, bib_d (jumper_b was stopped in
-the middle). The packed `crowd.bin` is the state BEFORE this: consistent, but the driver's apron stands out like a board, coats show
-trousers at the seat, and a piece of shirt shows at the armpit of the man in front at the 1914 start (the fix is in `crew.py hide`, not packed yet).
+| What the visitor sees | Basis |
+|---|---|
+| The wheel is rolled to the car with one hand on top of the tyre, not carried | estimate: a wheel of about 25 lb (chassis.B.op33.work, itself an estimate) is easier to roll than to carry |
+| He turns behind it, squats, takes it at both sides a little under the middle, waits a moment under the load, lifts with his legs | estimate; trunk and legs after CMU trial 115_08 |
+| Squatting he looks over the tyre at the axle, sliding it on he looks at the hub | estimate |
+| Left hand steadies the wheel on the hub, right hand spins the nut, then a wrench for both running down and tightening | estimate. A brace is as likely, but with the nut 0.40 m ahead of his body its crank would run through his belly |
+| Bearing feet stand still on the floor, also in curves and when he sets off (`feet.ts`) | nature; limits 0.42 m and 46 degrees before the foot slips are estimates |
 
-**Next command** (about 20 min, no GPU): `sh tools/men_sit.sh jumper_b sack_b bib_d`
-Then `tools/gpu_lock.sh men-look sh tools/men_job.sh` (driver, stills, 1913 opening with core's new pushers, WebGL2) and look at build/men/v12 and g7.
-
-**Do not delete** `build/men/cache` and `build/men/raw` before that: the bakes are only there. Delete `build/men/cache/wear` (about 2.5 GB) afterwards.
-**Merge:** stage-men can be merged as it is, with the faults named above. Better after the next pack.
-**Not tested:** WebGL2 with ten cuts, governor levels, the overalls, apron and shirt cuts by eye in deep bends, side steps with loads in the hall,
-faces and blinking at 1x with the new state. Regular ripples at the knees of the trousers look artificial close up.

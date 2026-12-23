@@ -60,7 +60,7 @@ def wheel_lift(B):
     r[:, 1] -= track(t, [(0., .05), (r1, .02), (held, .02), (l1, .19), (s1, .21), (e1, .19)])                                        # stays in his knees while he holds the wheel up
     r[:, 2] += track(t, [(0., -.02), (r1, -.13), (l0 + .1, -.13), (held, -.16), (l1, -.10), (s0 + .1, -.09), (s1, -.01), (e1, .0)])       # leans back into the load, then follows the wheel on
     r[:, 0] += track(t, [(l0, 0.), (held, .012), (l1, -.006), (s1, 0.)])
-    R = spine_pitch_t(R, track(t, [(.2, 0.), (r1 + .05, -20.), (held, -21.), (l1, -4.), (e1, 0.)]))
+    R = spine_pitch_t(R, track(t, [(.2, 0.), (r1 + .05, -25.), (held, -25.), (l1, -4.), (e1, 0.)]))
     # feet in the place's own frame: left foot, then right, one step each while he turns; then they stand
     q = np.array([[np.cos(my[0]), 0, np.sin(my[0])], [0, 1, 0], [-np.sin(my[0]), 0, np.cos(my[0])]]); from_ = lambda x, z: mp[0] * [1, 0, 1] + q @ [x, 0, z]; h_ = J[BI["foot.L"]][1] + SOLE
     f0 = {"L": from_(.10, .16), "R": from_(-.10, -.16)}; f1 = {"L": np.array([.21, 0, .10]), "R": np.array([-.21, 0, -.10])}; when = {"L": (.02, .34), "R": (.26, .62)}; yaw1 = {"L": 20., "R": -24.}; an, fr = {}, {}
@@ -84,13 +84,14 @@ def wheel_lift(B):
         for k, sg in (("L", 1), ("R", -1)):
             c = mixp(OPEN, TYRE_GRIP, off[k][i] * go[i]) if k == "L" or move[i] >= 1 else mixp(TOP_GRIP, OPEN, move[i]); g_, b_, o_ = H[k][i]; q = ramp(t[i], r0 + .50 * (r1 - r0), r1) if k == "R" else 1.; out.append((k, g_, b_, o_, tuple(np.array([-1., .25, -.55]) * (1 - q) + np.array([sg * .95, -.5, -.45]) * q), c))
         return out
-    B.fixed = True; R, r = B.reach(R, r, hands, lever=.5); B.fixed = False; R = B.look(R, r, lambda i: hub_[i] + [0, .1, 0], .55); s = slice(PAD, PAD + n); B.world = (mp[s], my[s])
+    B.fixed = True; R, r = B.reach(R, r, hands, lever=.5); B.fixed = False; up = ramp(t, r0 + .5 * (r1 - r0), r1) * (1 - ramp(t, l1 - .1, s0 + .35))     # going down and lifting he looks over the tyre at the axle, not into it
+    R = B.look(R, r, lambda i: (hub_[i] + [0, .1, 0]) * (1 - up[i]) + np.array([0, .62, 1.5]) * up[i], .55 + .25 * up.max()); s = slice(PAD, PAD + n); B.world = (mp[s], my[s])
     return R[s], r[s], dict(part=hub_[s], phases={k: [round(a / Tb["seconds"], 4), round(b / Tb["seconds"], 4)] for k, (a, b) in ph.items()}, hits=[dict(phase=round((s1 - .06) / Tb["seconds"], 3), hand="R", kind="set", gain=0.)])
 
 
 NUT = np.array([0., .70, .40]); TYRE_AT = lambda deg: np.array([R_TREAD * np.cos(np.radians(deg)), .70 + R_TREAD * np.sin(np.radians(deg)), .50])
 def stoop(B, trial="62_01", lo=110, hi=300, n=(110, 150), knees=.17, back=4, z=-.10):
-    R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, {"L": (.19, .10, 16), "R": (-.19, -.13, -20)}); r = r + [0, -knees, z]; return B.legs(R, r)
+    R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, {"L": (.21, .10, 20), "R": (-.21, -.10, -24)}); r = r + [0, -knees, z]; return B.legs(R, r)
 def on_tyre(deg, wob=0.):
     a = np.radians(deg); o = np.array([-np.cos(a), -np.sin(a), 0]); return TYRE_AT(deg) + o * .0135 + [0, wob, 0], o
 def wheel_nut(B):

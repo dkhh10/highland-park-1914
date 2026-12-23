@@ -27,6 +27,7 @@ export interface Held {
 export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and behind the middle of the car. */ track: 0.7112, axle: 1.27 } as const;
 /** kg. 25 lb with tyre: the figure the work content of op 33 already uses (chassis.B.op33.work, "about 25 lb each"), itself an `estimate`. */
 export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
+const STEADY = (52 * Math.PI) / 180;
 /** A little below the middle, so that the weight lies in the hands and is not held by friction alone (12 degrees: lower, and he lies with his face on the tyre; men, tried on the body; estimate). */
 const LOW = (12 * Math.PI) / 180, gy = -WHEEL.r * Math.sin(LOW), gz = WHEEL.r * Math.cos(LOW);
 /** Fingers of the lifting hands point away from him and 40 degrees down, which keeps the wrists nearly straight. */
@@ -35,8 +36,8 @@ export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_s
   wheel_top: { p: [0, WHEEL.r, 0], out: [0, -1, 0], fingers: [-1, 0, 0], thick: WHEEL.tyre },
   wheel_left: { p: [0, gy, gz], out: [0, Math.sin(LOW), -Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
   wheel_right: { p: [0, gy, -gz], out: [0, Math.sin(LOW), Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
-  /** The left hand rests on the tyre while the right works on the nut (from the men's clip). */
-  wheel_steady: { p: [0, 0.3105, 0.221], out: [0, -0.815, -0.58], fingers: [-0.98, 0.13, -0.17], thick: WHEEL.tyre },
+  /** The left hand steadies the wheel on the hub while the right one is at the nut: on his left, 52 degrees up. */
+  wheel_steady: { p: [0, WHEEL.r * Math.sin(STEADY), WHEEL.r * Math.cos(STEADY)], out: [0, -Math.sin(STEADY), -Math.cos(STEADY)], fingers: [-0.98, 0.1, -0.2], thick: WHEEL.tyre },
 };
 
 export interface Step { phase: HandlingPhase; /** Seconds at the usual pace, and the shortest a man can do it in. */ s: number; min: number }
@@ -190,3 +191,15 @@ export const ROW_PITCH = 0.145, ROW_FULL = 16;
 export function rowPlace(x: number, z: number, count: number, i: number): { x: number; z: number } {
   const k = Math.min(count, ROW_FULL) - 1 - i, q = Math.sin(k * 91.7 + x * 3.1) * 437.5; return { x: x + 0.1 * (q - Math.floor(q) - 0.5), z: z - (ROW_FULL - 1 - k) * ROW_PITCH };
 }
+
+/** The finished chassis of 1913 is pushed out by two men (S001 p.136: "pushed along by hand"; who steers, and where they take hold: estimate).
+ *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels,
+ *  his left hand on the rim of the steering wheel and the right one against the back of the tank; slot 1 is behind, both palms against the rear cross member. */
+export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
+  { x: 0.8, z: -0.55, turn: -0.35, on: { left: "dash", right: "tank" },
+    left: { p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 },
+    right: { p: [0.3, 0.8, -0.36], out: [0, 0, 1], fingers: [-0.6, 0.8, 0], thick: 0 } },
+  { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
+    left: { p: [0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [-0.2, 0.98, 0], thick: 0 },
+    right: { p: [-0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [0.2, 0.98, 0], thick: 0 } },
+];
