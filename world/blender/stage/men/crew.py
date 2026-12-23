@@ -300,7 +300,7 @@ def hide(name):
                 if not len(C_) or hi == lo: continue
                 q = v[lo:hi]; O = X[q] - N[q] * .025; b = BVH(X.astype(float), C_); a = N[q] @ D.T > .35; k, e = np.nonzero(a); t_ = b.rays(O[k], D[e], 2.)[0]; free = np.zeros(len(q), bool); free[k[~((t_ > 0) & (t_ < 1.9))]] = True; ok[lo:hi] += ~free
             n_ += 1
-    h = np.zeros(len(g("pos")), bool); h[v[ok >= n_ * np.where(np.arange(len(v)) < ns, .90, .97)]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
+    h = np.zeros(len(g("pos")), bool); h[v[ok >= n_ * np.where(np.arange(len(v)) >= ns, .97, np.where((part[v] == man["parts"].index("shirt")) & ("coat" in man["parts"]), .60, .85))]] = True; drop = h[idx].all(1); new = idx[~drop].astype("<u4").tobytes(); base = man["base"]
     with open(bp, "r+b") as fh: fh.truncate(base); fh.seek(base); fh.write(new)
     F_["pos"] = F_["pos0"]; F_["idx"] = [base, "u4", [int((~drop).sum()), 3]]; json.dump(man, open(jp, "w")); print("  %s: %d of %d triangles lie hidden" % (name, drop.sum(), len(idx)), flush=True)
 
