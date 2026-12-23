@@ -3,7 +3,7 @@
 // All shapes are modelled in the frame of the car, so a carried part is the car's own part, moved.
 import * as THREE from "three/webgpu";
 import { CARRY, HAUL } from "../core/ops";
-import { A as ROWS, FT, local, standAt } from "../core/plan";
+import { local } from "../core/plan";
 import type { CarPose, StageFrame } from "../contract";
 import { numberOf, sizeOf } from "../men/timing";
 import type { Part } from "./batch";
@@ -11,7 +11,7 @@ import { FITTED, groupsOf, stand, standOn } from "./car";
 import { CREWED, isCrewed } from "../crew";
 import { isFetched } from "../fetch";
 import { holding } from "../handling";
-import { hash, pose, type Plant, type Put } from "./plant";
+import { hash, pose, standNear, type Plant, type Put } from "./plant";
 import { Supply } from "./supply";
 
 /** Height of the middle of a carried part (m) and distance from a man's axis to it when he carries it alone. Estimates. */
@@ -144,7 +144,7 @@ export class Carry {
     return new THREE.Matrix4().makeRotationY(h).setPosition(x, y, z).multiply(O.makeTranslation(-mid.x, -mid.y, -mid.z));
   }
   private kit(comp: string, c: CarPose, g: string): THREE.Matrix4 | null {
-    const row = Math.abs(c.x - standAt(0).x) < 0.2 ? 0 : 1, i = row * ROWS.perRow + Math.round((standAt(row * ROWS.perRow).z - c.z) / (ROWS.pitchFt * FT));
+    const i = standNear(c.x, c.z);
     const base = this.plant.kitAt.get(`kit.${i}.${comp}`), it = this.plant.loads.unit(comp, 0, "kit").find((q) => q[0] === g);
     // on the floor the guard irons lie as single pieces ("irons"); on their way to the car they are the car's own part
     if (base && g === "front_guards") return base.clone().multiply(pose(-46, 2, 6, 0, 0, 78)).multiply(this.plant.loads.rest(["front_guards"]).m);
