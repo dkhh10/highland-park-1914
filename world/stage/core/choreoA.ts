@@ -5,6 +5,7 @@
 import type { CarPose, PilePose, TruckPose } from "../contract";
 import type { FloorView, Layout, SimEvent, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
+import type { Handling } from "../contract";
 import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_OVER, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
@@ -53,7 +54,8 @@ export class ChoreoA {
   private parked: { id: string; component: string; dock: number }[] = [];
   private idle = new Map<string, number[]>(); // gang -> indices into WAIT_SPOTS
   private spotTaken = new Uint8Array(WAIT_SPOTS.length);
-  private pushers = new Map<string, { stand: number; unit: number }>(); // worker -> car he takes out
+  private now = 0;
+  private pushers = new Map<string, { stand: number; unit: number; /** Since when he takes hold (ms). */ hold?: number }>(); // worker -> car he takes out
   private kits = new Map<number, Set<string>>();
   private units = new Map<number, { unit: number; stage: string | null }>(); // stand -> unit
   private truckNo = 0;
@@ -519,7 +521,7 @@ export class ChoreoA {
     this.leaving.sort((a, b) => way(a) - way(b));
     for (const c of this.leaving) {
       const taken = this.units.get(c.stand);
-      const ready = c.men.length === 0 || c.men.every((m) => { const a = this.agents.get(m)!; return a.goal?.key === `out:${c.unit}` && !a.moving && a.left < 0.05; }); // both stand behind it with their hands on it
+      const ready = c.men.length === 0 || c.men.every((m) => { const p = this.pushers.get(m); return p?.unit === c.unit && p.hold !== undefined && this.now - p.hold >= REACH + GRIP; }); // both are at their places and have taken hold
       if (c.s < 0.01 && !ready && !(taken && taken.stage !== null)) {
         c.waited += dt;
         continue;
@@ -564,6 +566,7 @@ export class ChoreoA {
     const v = this.view;
     if (!v) return;
     const F = v.floor!;
+    this.now = t;
     if (dt > 20) {
       const keepV = v;
       this.reset();
@@ -580,8 +583,14 @@ export class ChoreoA {
       const c = this.leaving.find((l) => l.unit === p.unit), s = standAt(p.stand);
       const x = c?.x ?? s.x, z = c?.z ?? s.z, h = c?.heading ?? standHeading(s.row), i = [...this.pushers.keys()].filter((k) => this.pushers.get(k)!.unit === p.unit).indexOf(m);
       const rolling = !!c && c.s > 0.02;
-      const P = s.row === 0 ? PUSH[i ? 1 : 0] : { x: i ? 0.36 : -0.36, z: PUSH[1].z, turn: 0 }, [gx, gz] = local(x, z, h, P.z, P.x); // one steers at the car's left and pushes, one pushes behind (handling.ts); beside the west row the columns leave no room at the car's side
-      goals.set(m, { key: `out:${p.unit}`, x: gx, z: gz, heading: h + P.turn, action: rolling ? "push_truck" : "wait", going: rolling && Math.hypot(this.agents.get(m)!.x - gx, this.agents.get(m)!.z - gz) < 0.8 ? "push_truck" : "walk", reach: "waist", op: "chassis.A.op05.work", progress: -1, target: null, carrying: null, track: rolling, led: rolling, pace: rolling ? c.v : undefined, max: rolling ? 2 : 1.8 });
+      const slot = s.row === 0 ? (i ? 1 : 0) : i ? 2 : 3, P = PUSH[slot], a = this.agents.get(m)!, [gx, gz] = local(x, z, h, P.z, P.x); // one steers at the car's left and pushes, one pushes behind (handling.ts); beside the west row the columns leave no room at the car's side
+      // he takes hold when the car is done and he stands at his place, and lets go only at the end of the way
+      if (this.jump) p.hold = c ? t - REACH - GRIP : undefined;
+      else if (c && p.hold === undefined && a.goal?.key === `out:${p.unit}` && !a.moving && a.left < 0.05) p.hold = t;
+      const held = p.hold === undefined ? -1 : t - p.hold, W = c ? (c.track.total / 1.3) * 1000 : 1;
+      const [phase, u, ms] = rolling ? (["move", c.s / c.track.total, W] as const) : held < REACH ? (["reach", held / REACH, REACH] as const) : (["grip", Math.min(1, (held - REACH) / GRIP), GRIP] as const);
+      const handling: Handling | null = held < 0 ? null : { part: "car", at: "", slot, crew: 2, phase, u, ms, carId: p.unit };
+      goals.set(m, { handling, key: `out:${p.unit}`, x: gx, z: gz, heading: h + P.turn, action: rolling ? "push_truck" : "wait", going: rolling && Math.hypot(this.agents.get(m)!.x - gx, this.agents.get(m)!.z - gz) < 0.8 ? "push_truck" : "walk", reach: "waist", op: "chassis.A.op05.work", progress: -1, target: null, carrying: null, track: rolling, led: rolling, pace: rolling ? c.v : undefined, max: rolling ? 2 : 1.8 });
     }
     for (const r of this.runs) r.men.forEach((m, i) => goals.set(m, this.carrierGoal(r, i, t)));
     let free = 0;
@@ -691,6 +700,8 @@ export class ChoreoA {
   }
 }
 
+/** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */
+const REACH = 600, GRIP = 500;
 /** +1 when the stand lies to the left of the truck, -1 to the right. */
 const sideOf = (r: Run, standX: number): 1 | -1 => (Math.cos(r.heading) * (standX - r.x) >= 0 ? 1 : -1); // left of forward is (cos h, -sin h)
 export function dockAt(k: number): P2 {
