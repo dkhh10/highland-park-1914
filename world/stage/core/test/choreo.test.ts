@@ -21,6 +21,7 @@ describe.each(["1913", "1914"] as const)("choreography %s", (year: Year) => {
     expect(m.jumps / m.manFrames).toBeLessThan(1e-4);
     expect(m.maxCar).toBeLessThan(3);
     expect(m.stillInBox).toBe(0);
+    expect(m.deepest).toBeLessThan(0.25);
     expect(m.walkInBox / checks).toBeLessThan(0.002);
     expect(m.stillStill / checks).toBeLessThan(0.01);
     expect(m.movePairs / checks).toBeLessThan(0.01);

@@ -21,7 +21,7 @@ describe("guided walk", () => {
     for (const m of l.f.men) { const p = inPicture(l, m.x, 1.62, m.z); if (p && Math.abs(p[0]) < 1 && Math.abs(p[1]) < 1) near[l.shot] = Math.min(near[l.shot], Math.hypot(m.x - l.at[0], 1.62 - l.at[1], m.z - l.at[2])); }
     const mid = (x: number, y: number, z: number) => { const p = inPicture(l, x, y, z); return !!p && Math.abs(p[0]) < 0.7 && Math.abs(p[1]) < 0.8; };
     if (l.shot === 0) {
-      if (l.f.men.filter((m) => m.carrying === "motor" && mid(m.x, 1, m.z)).length >= 3) seen.carried += 1 / 30;
+      if (l.f.men.filter((m) => m.handling?.part === "motor" && mid(m.x, 1, m.z)).length >= 3) seen.carried += 1 / 30;
       else if (seen.carried > 2 && l.f.cars.some((c) => c.fitted?.includes("motor") && mid(c.x, 0.8, c.z))) seen.set = true;
     }
     if (l.shot === 3 && l.f.cars.some((c) => /op10\b/.test(c.work?.op ?? "") && mid(c.x, 1.2, c.z - 0.6))) seen.work10 += 1 / 30;

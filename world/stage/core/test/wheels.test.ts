@@ -27,10 +27,10 @@ describe("wheels of 1914", () => {
     for (let t = 0; t < 280; t += dt) {
       const f = p.step(dt), now = new Set<string>();
       // on the car from the moment he lets go, and never both there and in his hands
-      for (const m of f.men) if (m.handling) { const on = f.cars.find((c) => c.id === m.handling!.carId)!.fitted!.includes(`wheel_${m.handling.at}`); expect(on, `${m.handling.at} ${m.handling.phase}`).toBe(["release", "start", "rundown", "tighten"].includes(m.handling.phase)); }
+      for (const m of f.men) if (m.handling?.part.startsWith("wheel")) { const on = f.cars.find((c) => c.id === m.handling!.carId)!.fitted!.includes(`wheel_${m.handling.at}`); expect(on, `${m.handling.at} ${m.handling.phase}`).toBe(["release", "start", "rundown", "tighten"].includes(m.handling.phase)); }
       for (const m of f.men) {
-        const h = m.handling; if (!h) continue; now.add(m.id);
-        const car = f.cars.find((c) => c.id === h.carId)!, q = holding(h, m, car), pos = [q.x, q.y, q.z], o = old.get(m.id), plan = crew.plans.get(m.id)!, foot = footing(plan.jobs[h.at[0] === "f" ? 0 : 1], h.phase, h.u);
+        const h = m.handling; if (!h?.part.startsWith("wheel")) continue; now.add(m.id);
+        const car = f.cars.find((c) => c.id === h.carId)!, q = holding(h, m, car), pos = [q.x, q.y, q.z], o = old.get(m.id), plan = crew.plans.get(m.id)!, foot = footing(crew.jobNow(plan, h.at[0] === "f" ? 0 : 1, f.t), h.phase, h.u);
         apart = Math.max(apart, Math.hypot(foot.x - m.x, foot.z - m.z));
         if (o) { fast = Math.max(fast, Math.hypot(m.x - o.m.x, m.z - o.m.z) / dt); if (o.at === h.at) far = Math.max(far, Math.hypot(...pos.map((v, i) => v - o.q[i])) / dt); }
         old.set(m.id, { m: { x: m.x, z: m.z }, at: h.at, q: pos });
