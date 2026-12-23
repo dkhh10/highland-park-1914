@@ -29,7 +29,10 @@ def heads(B, C):
     """The last word on the head, with every point: held back from the part where the quick look had missed it; the other side is mirrored anew."""
     full(B)
     for c, parts in tables().items():
-        n = name_in(C, c); R, r, d = C[n]; Q = head_back(B, R, r, reduce(or_, solids_of(B, parts)), "hold" in c, .004, 20.)
+        n = name_in(C, c); R, r, d = C[n]; S = reduce(or_, solids_of(B, parts)); Q = R
+        for _ in range(4):   # a little at a time: between two parts one long turn away from the first would end in the second
+            was = Q; Q = head_back(B, Q, r, S, "hold" in c, .002, 6., False)
+            if Q is was: break
         if Q is not R: C[n] = Q, r, d; print("    " + n)
         if n != c: o = n[:-1] + ("l" if n[-1] == "r" else "r"); C[o] = (*mirrored(Q, r, d)[:2], C[o][2])
 def measure(m, B, C):

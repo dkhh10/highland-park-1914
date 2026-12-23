@@ -73,7 +73,7 @@ const between = (w: number, a: number, b: number, c: number, d: number): number 
  * 0.8 m at the left. The man in front goes past ahead of the wheel, the two at its side between wheel and bracket, one half a step behind the other. [ahead, left] (m) from where the
  * motor has him; nothing at either end of the way, where lift and seat are made for his place. Estimates (F50).
  */
-const aside = (part: CrewPart, slot: number, way: number): [number, number] => {
+export const aside = (part: CrewPart, slot: number, way: number): [number, number] => {
   if (part !== "motor") return [0, 0];
   if (slot === 1) return [0.16 * between(way, 0, 0.28, 0.68, 0.95), 0];
   if (slot === 0) { const w = between(way, 0.4, 0.62, 0.94, 1); return [-0.12 * w, -0.08 * w]; }
