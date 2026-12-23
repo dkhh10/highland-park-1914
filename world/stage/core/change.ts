@@ -55,7 +55,7 @@ export class Change {
     this.known.add(to);
     this.to = to; this.t = 0; this.next = 0;
   }
-  /** Straight to the end, over a short dissolve. */
+  /** Straight to the end, at once. */
   private finish(): void {
     const turned = this.steps.slice(0, this.next).some((s) => s.do === "turn");
     this.hand.hold();
