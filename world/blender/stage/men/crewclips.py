@@ -33,7 +33,7 @@ def span(F): n = len(F); return n, np.clip(np.arange(-PAD, n + PAD), 0, n - 1), 
 
 def crew_lift(B, S, who=None):
     """who: the parts that lie nearly on the floor (axles, front of the frame), for which he goes down deeper."""
-    Tb = S["0_lift"]; F = bearers(S, "lift", who[:1] if who else ("0", "1", "2"))   # of the low parts the lowest: an arm bends for a higher one, it does not grow
+    Tb = S["0_lift"]; F = bearers(S, "lift", who[:1] if who else ("2",))   # of the grips the lowest: an arm bends for a higher one, it does not grow; with the mean the man at the gear case was pulled into the motor, 5 cm
     n, ix, t = span(F); ph = Tb["phases"]; (a0, a1), (g0, g1), (l0, l1) = ph["reach"], ph["grip"], ph["lift"]; load = l0 + .30 * (l1 - l0); up0 = l0 + .45 * (l1 - l0); J = B.J
     R, r = B.cm("115_08"); R, r = yaw_fix(R, r, R[0, 0] @ [0, 0, 1.]); r = r - r[0] * [1, 0, 1]
     R, r = warp(R, r, track(t, [(-.2, 21.), (a1 + .05, 35.), (g1, 35.6), (up0, 36.6), (l1 - .05, 46.), (l1 + .3, 46.6)])); r[:, 0] -= r[:, 0].mean()
@@ -46,7 +46,7 @@ def crew_lift(B, S, who=None):
 
 def crew_seat(B, S, who=None):
     """Against the frame rail (0.65 m high, a hand's breadth before his thighs): his knees go no farther forward than that, his hips go back and down, and the back does the rest."""
-    Tb = S["0_seat"]; F = bearers(S, "seat", who or ("0", "1", "2")); n, ix, t = span(F); ph = Tb["phases"]; (s0, s1), (e0, e1) = ph["seat"], ph["release"]
+    Tb = S["0_seat"]; F = bearers(S, "seat", who or ("2",)); n, ix, t = span(F); ph = Tb["phases"]; (s0, s1), (e0, e1) = ph["seat"], ph["release"]
     e = .23 if who else NEAR; R, r = still(B, len(ix), {"L": (e, .05, 16 if who else 8), "R": (-e, -.05, -18 if who else -10)}); R = spine_pitch_t(R, track(t, [(s0 + .1, 2.), (s1 - .05, 29.), (e0 + .1, 28.), (e1 + .3, 12.)]))
     r[:, 1] -= track(t, [(s0 + .1, .05), (s1 - .05, .24), (e0 + .1, .24), (e1 + .3, .05)]); r[:, 2] += track(t, [(s0 + .1, -.05), (s1 - .05, -.20), (e0 + .1, -.20), (e1 + .3, -.05)]); R, r = knees(B, *feet_t(B, R, r))
     H, W_ = hands_of(B, F, ix, t, DOWN_BY, DOWN_BY); solid = round_them(B, S, "seat", ix, who); R, r = grip(B, R, r, H, W_, HOOK, (.55 if who else .25, -.35, -.75), solid=solid); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] + [0, .1, .1], .5); s = slice(PAD, PAD + n); T_ = Tb["seconds"]

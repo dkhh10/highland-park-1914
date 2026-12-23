@@ -104,7 +104,12 @@ export class Crowd {
   }
 
   private static readonly files = new Map<string, Promise<ArrayBuffer>>();
-  private static file(url: string): Promise<ArrayBuffer> { let f = Crowd.files.get(url); if (!f) Crowd.files.set(url, (f = fetch(url).then((r) => { if (!r.ok) throw new Error(`men: no file ${url}`); return r.arrayBuffer(); }))); return f; }
+  private static file(url: string): Promise<ArrayBuffer> { let f = Crowd.files.get(url); if (!f) Crowd.files.set(url, (f = Crowd.packed(url))); return f; }
+  /** The file is stored gzipped beside the raw one, so the visitor loads the small one from any host. A host may unpack it on the way (Content-Encoding): the first two bytes tell. The raw file is for browsers without DecompressionStream and for a missing packed one. */
+  private static async packed(url: string): Promise<ArrayBuffer> {
+    if (typeof DecompressionStream !== "undefined") { const r = await fetch(url + ".gz").catch(() => null); if (r?.ok && !/html/.test(r.headers.get("content-type") ?? "")) { const b = await r.arrayBuffer(), q = new Uint8Array(b, 0, 2); if (q[0] === 0x1f && q[1] === 0x8b) return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); return b; } }
+    const r = await fetch(url); if (!r.ok) throw new Error(`men: no file ${url}`); return r.arrayBuffer();
+  }
   static async header(url: string): Promise<CrowdHeader> { const b = await Crowd.file(url); return JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, new DataView(b).getUint32(0, true)))) as CrowdHeader; }
 
   static async load(url: string, tex: CrowdTextures, looks: (p: PartHeader) => MatLook[], capacity: number, shadowLayer: number, gl = false): Promise<Crowd> {

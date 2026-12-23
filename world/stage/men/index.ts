@@ -11,7 +11,7 @@ import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { feet, plant, sink, standing, type Feet } from "./feet";
 import { lean, reach, type Aim, type Done } from "./reach";
-import { FREE, holding, type Palm } from "../handling";
+import { FREE, holding, pushedTruck, type Palm } from "../handling";
 import { loadCrowdTextures } from "./textures";
 import { change, left, shares, turn, type Change } from "./change";
 import { climb, pivotOf, stance, stand, stepping, type Spot, type Stance } from "./stance";
@@ -71,7 +71,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
       cam.updateMatrixWorld(); fr.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), cam.coordinateSystem); crowd.begin(); const now = crowd.frame;
       for (const p of f.men) {
         let m = men.get(p.id);
-        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), side: { across: 0, on: false }, shuffle: { on: false, x: 0, z: 0 }, slot: -1, frame: -9, wait: 0, plays: [], aim: { L: null, R: null }, feet: feet() })); }
+        if (!m) { const n = numberOf(p.id), cast = castOf(n, wardrobe, f.year); men.set(p.id, (m = { n, cast, at: { x: 0, y: 0, z: 0, heading: 0, scale: cast.scale, lx: 0, lz: 0, own: cast.own, wide: cast.wide }, ch: change(), spot: null, gait: { clip: "", phase: 0, x: p.x, z: p.z }, st: stance(), side: { across: 0, on: false }, shuffle: { on: false, x: 0, z: 0 }, slot: -1, frame: -9, wait: 0, plays: [], aim: { L: null, R: null }, feet: feet() })); }
         // men who stand far off are worked out every second or third frame and drawn from their last block in between; who walks or steps moves in every frame
         const d = Math.hypot(p.x - e.x, p.y + 1.2 - e.y, p.z - e.z), lod = lodAt(d), every = dev.all || crowd.keep === 1 || lod < 3 || p.speed > STILL || m.st.step >= 0 ? 1 : lod < 4 ? 2 : KEEP, part = crowd.parts[outfits[m.cast.outfit]]; m.wait += dt;
         ball.center.set(p.x, p.y + TALL / 2, p.z); ball.radius = WIDE + 0.15; const seen = dev.all || fr.intersectsSphere(ball), cast = d < SHADOW && lit(p), fresh = (now + m.n) % every === 0 || now - m.frame >= every;
@@ -91,7 +91,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           // the foot that bears him stays where it stands; a man who climbs or sits is left to his clip
           if (dev.feet && (lod < 3 || dev.all) && !m.spot && name !== "sit" && f.speed <= 2) { let top = m.plays[0]; for (const q of m.plays) if (q.w > top.w) top = q; const b = crowd.bodies.get(part.body)!, st = standing(b, part.body, crowd.h.bones, top.clip); plant(crowd.data, slot * crowd.stride * 4, part.body, m.feet, a.x, a.z, st[Math.floor(top.phase * st.length) % st.length], since, gap, s.step < 0 && top.w > 0.95 && CLIPS[top.clip as ClipName].speed === 0 && !("phases" in CLIPS[top.clip as ClipName])); } else { m.feet.on = false; m.feet.drop = 0; }
           // his palms on the part: from the one table (handling.ts), after everything else is in his bones
-          const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : null;
+          const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : name === "push" || name === "push_stand" ? pushedTruck(a, f.trucks) : null;
           // at the nut his hand, and the tool in it, goes from the nut of the clip to the nut on the axle
           if (held?.right?.shift && CLIPS[name].hand) { const c = Math.cos(a.heading), z = Math.sin(a.heading), [hx, hy, hz] = s.hand, n = held.right.p; held.right.shift = [n[0] - a.x - (c * hx + z * hz) - (a.lx ?? 0) * hy, n[1] - a.y - hy, n[2] - a.z - (c * hz - z * hx) - (a.lz ?? 0) * hy]; }
           m.aim.L = aimAt(m.aim.L, held?.left ?? null, a, since, gap); m.aim.R = aimAt(m.aim.R, held?.right ?? null, a, since, gap);

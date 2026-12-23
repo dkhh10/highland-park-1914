@@ -39,7 +39,7 @@ export const FETCH: Record<FetchPart, Fetch> = {
     near: { p: [0.29, 0.77, -0.358], out: [0, 0.21, 0.98], fingers: [-1, 0, 0], thick: 0 },
     top: { p: [0.21, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.38, 0, -0.925], thick: 0 },
     under: { p: [0.1, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
-    at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.57, turn: 85 }, over: [0.22, 0.06, 0], kg: 8,
+    at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.57 }, over: [0.22, 0.06, 0], kg: 8,
   },
   // The board with coil box, steering column and wheel, held by the board alone: the column runs past his hip and the wheel lies before him.
   dash: {

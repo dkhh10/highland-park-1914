@@ -14,7 +14,7 @@ led((l) => {
   const [ex, , ez, head] = l.at, lx = -Math.sin(head), lz = -Math.cos(head);
   for (const p of l.f.men as ManPose[]) {
     const dx = p.x - ex, dz = p.z - ez, d = Math.hypot(dx, dz); if (d > far || (dx * lx + dz * lz) / d < 0.68) continue;
-    const o = outs[castOf(numberOf(p.id), w).outfit].name; if (!G.test(o)) continue; const c = clipOf(p as TimedPose, l.f.year, l.f.t); if (!C.test(c)) continue;
+    const o = outs[castOf(numberOf(p.id), w, l.f.year).outfit].name; if (!G.test(o)) continue; const c = clipOf(p as TimedPose, l.f.year, l.f.t); if (!C.test(c)) continue;
     const k = `${l.f.year} ${p.id} ${o} ${c}`, e = by.get(k) ?? { from: l.t, to: l.t, n: 0, near: 99, year: l.f.year, op: p.op ?? "" }; e.to = l.t; e.n++; e.near = Math.min(e.near, d); by.set(k, e);
   }
 });

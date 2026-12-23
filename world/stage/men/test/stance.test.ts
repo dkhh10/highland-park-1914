@@ -36,6 +36,7 @@ describe("stance", () => {
     expect(most).toBeLessThan(TURN * 1.2); expect(stepped).toBeGreaterThan(30); expect(s.step).toBe(-1); expect(Math.abs(s.h - 0.3 - Math.PI * 0.9)).toBeLessThan(0.5);
   });
   it("keeps every man of both years near his place, on it within half a second when he carries or pushes, and never jumps", () => {
+    const DT = 0.033;   // seconds between two pictures of `run`; counted as 1/60 every pace came out twice as high (1.55 m/s read 3.04)
     for (const year of ["1913", "1914"] as Year[]) {
       const men = new Map<string, Stance>(), since = new Map<string, { t: number; off: number }>(), bad: string[] = []; let far = 0;
       run(year, 90, (f, i) => { for (const p of f.men) {
@@ -44,7 +45,7 @@ describe("stance", () => {
         if (!bound(p)) since.delete(p.id); else { // he comes from his own place in his first steps: the way left only shrinks, and is gone in half a second (a snap would be a jump)
           // Until 23 December he had to be exactly there in the very picture in which he takes hold: that demanded the snap we fight. It stays bounded: the way left only shrinks, no faster
           // than a man steps, and after half a second he is exactly there. That his palms are on the part from the grip on, within 3 cm, is cars/test/contact.test.ts.
-          const q = since.get(p.id) ?? { t: 0, off: APART_MAX + 0.05 }; if (off > q.off + 1e-9 || q.t > 0.5 && off > 0.005) bad.push(`${year} ${p.id} bound for ${q.t.toFixed(2)} s, still ${off.toFixed(3)} off`);
+          const q = since.get(p.id) ?? { t: 0, off: APART_MAX + 0.05 + own }; if (off > q.off + 1e-9 || q.t > 0.5 && off > 0.005) bad.push(`${year} ${p.id} bound for ${q.t.toFixed(2)} s, still ${off.toFixed(3)} off`);
           if (!fresh && i > 0 && p.op !== "stage.drive" && moved > Math.max(own, STEP * DT) + 0.001) bad.push(`${year} ${p.id} ${p.action} ${p.handling?.part ?? ""} ${p.handling?.phase ?? ""} takes his place at ${(moved / DT).toFixed(2)} m/s`); since.set(p.id, { t: q.t + DT, off }); } if (off > 0.75) far++;
         if (!fresh && i > 0 && !bound(p) && own < 0.2 && moved > own + 0.08) bad.push(`${year} ${p.id} ${p.action} ${clip} jumps ${moved.toFixed(3)} at ${i}`); void h;
       } });

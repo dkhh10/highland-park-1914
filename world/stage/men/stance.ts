@@ -87,7 +87,7 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   const [x, z] = place(s, p, clip, n, s.h), dx = x - s.x, dz = z - s.z, turn = wrap(want - s.h);
   if (s.step < 0 && dt > 0 && (Math.hypot(dx, dz) > (works || goes ? DRIFT.work : DRIFT.wait) || Math.abs(turn) > (works ? TWIST.work : TWIST.wait))) {
     // the step goes as far ahead of a drifting car as he let it get away
-    const v = Math.hypot(s.vx, s.vz), a = goes && !works ? Math.min(0.4, 0.55 * v) / v : works && v > 0.01 ? 0.8 * DRIFT.work / v : 0, [gx, gz] = place(s, p, clip, n, want);
+    const v = Math.hypot(s.vx, s.vz), a = goes && !works ? Math.min(0.25, 0.5 * v) / v : works && v > 0.01 ? 0.8 * DRIFT.work / v : 0, [gx, gz] = place(s, p, clip, n, want);
     s.x0 = s.x; s.z0 = s.z; s.h0 = s.h; s.x1 = gx + s.vx * a; s.z1 = gz + s.vz * a; s.h1 = want; const far = Math.hypot(s.x1 - s.x0, s.z1 - s.z0);
     s.halves = Math.max(1, Math.round(Math.max(far / 0.45, Math.abs(turn) / 1.1))); s.dur = Math.max(0.55 * s.halves, Math.abs(turn) * 1.5 / TURN); s.foot ^= 1; s.step = 0;
   }
