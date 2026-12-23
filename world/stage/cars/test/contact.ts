@@ -25,7 +25,7 @@ const SHAKE = 0.0015;
 /** A hand and the place it holds may part by this much in a second (m/s) before the part is not moving with the hand. */
 const SLIP = 0.12;
 /** Key of what a man or a group carries as one piece: h/frame/<car>/<n>. */
-const mate = (key: string): string => key.slice(0, key.lastIndexOf("/"));
+const mate = (key: string): string => (key.startsWith("h/") ? key.slice(0, key.lastIndexOf("/")) : /^\d+$/.test(key) ? key : "");
 /** Pieces on a slide, and their quickest speed there (m/s): steel on wood or steel, 27 degrees, one hand's breadth of start (estimate). */
 const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 /** What carries, and what belongs to a machine: they move by themselves. */
@@ -153,9 +153,9 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         };
         let [gap, held] = grip(s, q);
         // bolted to a part that is held (frame with its springs and brackets): it must not move against that part at all
-        if (!held && s.key.startsWith("h/")) for (const k of now.values()) {
-          if (k === s || !k.key.startsWith("h/") || mate(k.key) !== mate(s.key)) continue;
-          const o = old.get(`${k.part}|${k.key}`); if (o && drift(s, q, k.m, o.m, false) < 0.0005 && grip(k, o)[1]) { held = true; break; }
+        if (!held && mate(s.key)) for (const k of now.values()) {
+          if (k === s || mate(k.key) !== mate(s.key) || k.c.distanceTo(s.c) > 2) continue;
+          const o = old.get(`${k.part}|${k.key}`) ?? was.get(k.part)?.find((g) => g.c.distanceTo(k.c) < same); // out of the hands and onto the car it gets another name if (o && drift(s, q, k.m, o.m, false) < 0.0005 && grip(k, o)[1]) { held = true; break; }
         }
         const floor = wheel && Math.abs(s.c.y - HUB_Y) < 0.012;
         if (held) { add(floor ? "floor and hand" : "hand"); continue; }
