@@ -88,11 +88,26 @@ export const KIT_USED_AT: Record<string, number> = { front_axle: 0.35, rear_axle
  * (chassis-local [a, l]). S001 pp.135-136: everything was carried by hand; who and how is an estimate.
  */
 export const CREW: Record<string, { men: number[]; at: [number, number][] }> = {
-  front_axle: { men: [0, 1], at: [[1.27, 1.14], [1.27, -1.14]] }, rear_axle: { men: [2, 3], at: [[-1.27, 1.14], [-1.27, -1.14]] },
+  front_axle: { men: [0], at: [[1.64, 0]] }, rear_axle: { men: [1, 2], at: [[-1.27, 1.14], [-1.27, -1.14]] },
   frame: { men: [0, 1, 2], at: [[2.1, 0], [-1.98, 0.3], [-1.98, -0.3]] },
   motor: { men: [1, 2, 3], at: [[0.42, 0.66], [2.1, 0], [0.42, -0.66]] },
   dash: { men: [0], at: [[0.42, -0.66]] }, tank: { men: [1], at: [[-0.42, 0.66]] }, muffler: { men: [2], at: [[-0.42, -0.66]] }, radiator: { men: [3], at: [[2.1, 0]] },
 };
+/**
+ * Heavy parts of 1913 that several men carry as one group: [a, l, facing (a, l)] of each man when the part is over its place
+ * on the car (chassis-local, m). On the way from the kit every man keeps his place at the part. Men in the order in which a gang
+ * fills the places, so a gang of two takes the first two; `ready` waits at the car and helps to set it down. Places are estimates;
+ * they are the reach of a man's hands (0.36 m) from the ends and arms of the part.
+ */
+export const HAUL: Record<string, { home: [number, number]; men: { i: number; at: [number, number]; face: [number, number] }[]; ready?: { i: number; at: [number, number]; face: [number, number] } }> = {
+  // one man for the front axle, two for the rear axle: the note on the crew of step 1 (chassis.A.gang.op01.crew)
+  front_axle: { home: [1.27, 0], men: [{ i: 0, at: [1.64, 0], face: [-1, 0] }] },
+  rear_axle: { home: [-1.27, 0], men: [{ i: 1, at: [-1.27, 1.14], face: [0, -1] }, { i: 2, at: [-1.27, -1.14], face: [0, 1] }] },
+  frame: { home: [0, 0], men: [{ i: 0, at: [1.68, 0], face: [-1, 0] }, { i: 1, at: [-1.7, 0.27], face: [1, 0] }, { i: 2, at: [-1.7, -0.27], face: [1, 0] }] },
+  motor: { home: [0.66, 0], men: [{ i: 1, at: [0.6, 0.68], face: [0, -1] }, { i: 0, at: [1.78, 0], face: [-1, 0] }, { i: 2, at: [0.13, 0.68], face: [0, -1] }], ready: { i: 3, at: [0.42, -0.68], face: [0, 1] } },
+};
+/** Walking pace of a group with a heavy part (m/s, estimate) and how long they hold it over its place before it goes down (ms). */
+export const HAUL_PACE = 0.45, HAUL_OVER = 700;
 /** The carrier's timetable (ms before the part goes on): sets out for the kit, leaves with it, having spent `up` raising it; and how long his hands stay on it afterwards. Estimates. */
 export const CARRY = { go: 14000, lift: 7000, up: 900, hold: 2000 } as const;
 /** 1914: parts that a man takes from the stock beside or over the line and holds until the car is there. Hands reach the car after this share of the operation. */

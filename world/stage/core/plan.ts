@@ -74,8 +74,8 @@ export const A = {
 
 /** Kits beside a stand, chassis-local (a forward, l to the left, m) and turn relative to the chassis. */
 export const KIT_AT: Record<string, [number, number, number]> = {
-  front_axle: [2.05, 1.15, 0], rear_axle: [2.4, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [2.2, 1.15, 0],
-  motor: [2.2, 1.15, 0], dash: [2.2, -1.15, 0], radiator: [1.75, -1.4, 0], tank: [-0.1, 1.5, 0],
+  front_axle: [2.05, 1.15, 0], rear_axle: [-2.05, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [2.2, 1.15, 0],
+  motor: [0.9, 1.42, 0], dash: [2.2, -1.15, 0], radiator: [1.75, -1.4, 0], tank: [-0.1, 1.5, 0],
   muffler: [-0.1, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [2.2, -1.15, 0],
 };
 

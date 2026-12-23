@@ -23,6 +23,8 @@ export interface Goal {
   via?: P2[];
   /** Speed limit (m/s) and, for places that move, tracking without a route. */
   max?: number; track?: boolean;
+  /** He walks at a part with others and keeps his place at it: nothing pushes him aside. */
+  led?: boolean;
 }
 
 export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
@@ -39,6 +41,8 @@ export class Agent {
   left = 0;
   moving = false;
   placed = false;
+  /** He has set a part down inside the outline of a car and is still stepping out of it. */
+  inside = false;
   readonly pose: ManPose;
 
   constructor(readonly id: string) {
@@ -61,6 +65,7 @@ export class Agent {
     if (!this.placed) return this.place(g);
     const old = this.goal;
     this.goal = g;
+    if (g.led) this.inside = true;
     if (!old || old.key !== g.key) {
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
       this.path = g.track || direct < 0.35 ? [[g.x, g.z]] : [...(g.via ?? []), ...(g.via ? [[g.x, g.z] as P2] : route([this.x, this.z], [g.x, g.z]))];
@@ -148,7 +153,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
   }
   const maxPush = Math.min(0.2, 0.9 * dt);
   for (const m of men) {
-    if (!m.moving || m.left < 0.5) continue;
+    if (!m.moving || m.left < 0.5 || m.goal?.led) continue;
     let px = 0, pz = 0;
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
@@ -189,7 +194,13 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(b);
     else strip.set(k, [b]);
   }
-  for (const m of men) if (m.moving) { const l = strip.get(Math.floor(m.z / STRIP)); if (l) pushOut(m, l, 0.2); }
+  for (const m of men) if (m.moving && !m.goal?.led) { const l = strip.get(Math.floor(m.z / STRIP)); if (!l) continue;
+    const x = m.x, z = m.z; pushOut(m, l, 0.2);
+    if (!m.inside) continue;
+    // not thrown out at once
+    const d = Math.hypot(m.x - x, m.z - z), most = 1.2 * dt;
+    if (d > most) { m.x = x + ((m.x - x) / d) * most; m.z = z + ((m.z - z) / d) * most; } else if (d === 0) m.inside = false;
+  }
 }
 const STRIP = 2;
 export function pushOut(m: { x: number; z: number }, boxes: Box[], r: number): void {
