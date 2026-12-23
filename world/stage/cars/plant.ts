@@ -3,10 +3,11 @@
 // world/blender/stage/cars/plant.py. Everything here is an estimate of arrangement unless facts_cars.md says otherwise.
 import * as THREE from "three/webgpu";
 import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
-import { SLIDE_FOOT, A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
+import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
-import { AXLE_Z, IN, ease, carMatrix, groupsOf } from "./car";
+import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
+import { Supply } from "./supply";
 
 export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
 export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -114,10 +115,12 @@ export class Plant {
   private readonly tracks: number[] = [];
   /** Where each kit lay when it was last on the floor, for the way of its parts to the car. */
   readonly kitAt = new Map<string, THREE.Matrix4>();
+  readonly supply: Supply;
   constructor(readonly loads: Loads, private readonly put: Put) {
+    this.supply = new Supply(loads, put);
     this.fixed = { "1913": [], "1914": this.lines() };
   }
-  forget(): void { this.odo.clear(); this.roll.clear(); this.kitAt.clear(); for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; } }
+  forget(): void { this.supply.forget(); this.odo.clear(); this.roll.clear(); this.kitAt.clear(); for (const h of this.hoists) { h.id = -1; h.r = -1; h.floor = []; h.next = -1; } }
   private items(list: Item[], base: THREE.Matrix4, key: string, seed: number): void {
     list.forEach(([part, m], k) => this.put(part, `${key}/${k}`, N.multiplyMatrices(base, m), hash(seed + k * 3.3)));
   }
@@ -176,7 +179,7 @@ export class Plant {
       out.push(["idler", at(x, y0 + 12.42 * IN, z(B.chainEndM - 41 * BAY), NORTH)], ["drive", at(x, low * IN, z(B.chainEndM), NORTH)]);
       // rollers from rail height down to the floor, under the wheels
       for (let k = 0; k < 3; k++) {
-        const a = B.chainEndM + 0.45 + k * BAY, y = (s: number) => this.runOutY(l, s) - 6.0 * IN;
+        const a = B.chainEndM + 0.45 + k * BAY, y = (s: number) => runOut(l, s) - 6.0 * IN;
         const p = Math.atan2(y(a + BAY) - y(a), BAY);
         out.push(["starter", at(x, y(a), z(a), NORTH).multiply(new THREE.Matrix4().makeRotationX(-p))]);
         if (y(a) > 0.08) for (const q of [0.4, 1.9]) out.push(["bearer", at(x, y(a + q) - 3.6 * IN, z(a + q), NORTH)]);
@@ -185,12 +188,7 @@ export class Plant {
       out.push(["friction_frame", at(x, 0, z(STARTER_S), NORTH)]);
       out.push(["hood", at(x, 0, z(st - 0.35), NORTH)]);
     });
-    // platforms over the lines for tanks (op 8), dashes (op 18) and radiators (op 38)
-    const x0 = B.lineX[2] - 2.7, slideFoot = SLIDE_FOOT;
-    for (const s of [ZONES[8].mid, ZONES[18].mid, ZONES[38].mid - slideFoot]) {
-      for (let k = 0; k < 4; k++) out.push(["bridge", at(x0 + k * 120 * IN, 0, z(s), EAST)]);
-      for (const x of [x0 + 0.3, B.lineX[2] - 1.42, (B.lineX[1] + COLUMN_X[0]) / 2 - 0.35, (B.lineX[0] + B.lineX[1]) / 2 + 0.62, B.lineX[0] + 1.32]) out.push(["bridge_post", at(x, 0, z(s), EAST)]);
-    }
+    out.push(...Supply.fixed()); // platforms over the lines and slides for tanks (op 8), dashes (op 18) and radiators (op 38)
     // five crosswise runways for the motor hoists (plan of April 1914: five tracks over the lines)
     for (let k = 0; k < 5; k++) {
       const s = ZONES[10].startM + DROP.middle + 26.7 * IN + (k - 2) * 54 * IN; this.tracks.push(s); // over the middle of the way on which the motor is seated
@@ -219,7 +217,6 @@ export class Plant {
   }
   /** Height of the chain's roller centres: the trough hangs 6.6 in under the rail. */
   private chainY(l: number): number { return B.railTop[l] - 6.6 * IN; }
-  private runOutY(l: number, s: number): number { const f = Math.max(0, Math.min(1, (s - B.chainEndM - 1) / (B.starterM - 2 - B.chainEndM))); return (B.railTop[l] + 0.03 - 0.381) * (1 - f); }
 
   year1914(f: StageFrame, block: WalkBlocker[]): void {
     this.fixed["1914"].forEach(([part, m], i) => this.put(part, i, m, hash(i * 1.37)));
@@ -255,7 +252,7 @@ export class Plant {
     return !COLUMN_X.some((c) => Math.abs(c - x) < COLUMN_HALF + hx) || !COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + hz);
   }
   private stock(p: PilePose, f: StageFrame, block: WalkBlocker[]): void {
-    const comp = componentOf(p.part), n = p.count, key = p.id, H = 83 * IN;
+    const comp = componentOf(p.part), n = p.count, key = p.id;
     const along = (s: number, x = 0, y = 0) => at(p.x + x, y, p.z - s, NORTH);
     const box = (hx: number, s0: number, s1: number) => block.push({ minX: p.x - hx, maxX: p.x + hx, minZ: p.z - s1, maxZ: p.z - s0 });
     const unit = (i: number, base: THREE.Matrix4, k = i, as: "floor" | "truck" = "floor") => this.items(this.loads.unit(comp, k, as), base, `${key}/${i}`, i + hash(p.x) * 90);
@@ -265,22 +262,10 @@ export class Plant {
         for (let i = 0; i < n; i++) unit(i, base);
         box(0.55, -0.7, 0.7); break;
       }
-      case "tank": for (let i = 0; i < n; i++) unit(i, along(0, 0, H)); break;
-      case "dash": for (let i = 0; i < n; i++) unit(i, at(p.x - 0.75 + 1.5 * (i % 2), H, p.z + (i % 2 ? 0.05 : -0.05), EAST).multiply(pose(-8 + (i >> 1) * 0.6, 0, 0)), i >> 1); break;
+      case "tank": case "dash": case "radiator": this.supply.stock(comp, p, f, block); break;
       case "muffler": {
         const base = along(0); for (const e of [-20, 20]) this.put("bearer", `${key}/b${e}`, N.multiplyMatrices(base, pose(e, 0, 0)).multiply(new THREE.Matrix4().makeScale(0.55, 1, 1)), hash(e));
         for (let i = 0; i < n; i++) unit(i, base); box(0.4, -0.8, 0.8); break;
-      }
-      case "radiator": {
-        // down the slide to the table beside the line, the rest on the platform
-        const foot = p.z - 0.5; this.put("slide", key, at(p.x, 0, foot, NORTH), hash(p.x));
-        for (let i = 0; i < n; i++) {
-          const g = this.loads.rest(["radiator"]);
-          if (i === 0) this.put("radiator", `${key}/0`, at(p.x, 39.5 * IN, foot, NORTH).multiply(pose(-9, 0, 0, 0, 0, 4)).multiply(g.m), 0.2);
-          else if (i < 10) { const q = (i - 0.2) / 10; this.put("radiator", `${key}/${i}`, at(p.x, 0, foot, NORTH).multiply(pose(-30 - 88 * q, 0, 40 + 44 * q, 0, 31 - 12, hash(i) * 3)).multiply(g.m), hash(i)); }
-          else { const k = i - 10; this.put("radiator", `${key}/${i}`, at(p.x - 0.35 + 0.7 * (k % 2), H, foot + (118 + 14 + (k >> 1) * 6.5) * IN, NORTH).multiply(pose(0, 0, 0, 0, -3, hash(i) * 4 - 2)).multiply(g.m), hash(i)); }
-        }
-        box(0.4, -3.2, 0.6); break;
       }
       case "wheels": case "wheel": {
         this.put("chute", key, along(2.2), 0.4);
