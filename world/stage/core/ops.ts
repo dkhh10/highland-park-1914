@@ -29,7 +29,7 @@ export const LINE_OPS: Record<number, Anchor[]> = {
   16: [w(0.45, 1, "over_frame", 0.62, 0.31), w(0.45, -1, "over_frame", 0.62, 0.31)], // rear crank-case brackets on the frame
   17: [w(-1.03, 0, "low", 0.4, 0.52)], // grease cups
   18: [w(0.55, 1, "waist", 0.72, 0.4), w(0.55, -1, "waist", 0.72, 0.4)], // dash assembly
-  19: [w(-0.9, -1, "low", 0.54, 0.26)], // muffler, at the right of the car
+  19: [w(-0.9, -1, "low", 0.52, 0.31)], // muffler, at the right of the car
   20: [w(0.5, 0, "waist", 1.0)], 21: [w(0.1, 0, "low", 0.5)], 22: [w(0.95, 1, "over_frame", 0.6, 0.28)], // name plate on the dash; pedals; steering column to the frame
   23: [w(1.18, 0, "over_frame", 0.77, 0.19, 0.06)], 24: [w(0.6, 0)], 25: [w(1.27, 1, "over_frame", 0.61, 0.32), w(0.55, -1, "over_frame", 0.66, 0.4)], // commutator; gas pipe; pins at lamp brackets and dash
   26: [w(0.5, 1, "waist", 0.95), w(0.5, -1, "waist", 0.95)], 27: [w(1.27, 0, "over_frame", 0.64)], 28: [w(-0.6, -1, "low", 0.56, 0.27)], // hood blocks; radiator studs; muffler bolts
