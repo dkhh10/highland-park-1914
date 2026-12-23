@@ -16,8 +16,8 @@ export type ManAction = "work" | "walk" | "push_truck" | "carry" | "wait" | "res
 /** Where the hands are, for the clip family. */
 export type WorkReach = "floor" | "low" | "waist" | "over_frame" | "overhead" | "pit";
 
-/** One part in hand, in this order (D259). The part is carried from the start of `lift` to the end of `seat`; before that it rests in its stock, after that on the car. */
-export type HandlingPhase = "reach" | "grip" | "lift" | "move" | "seat" | "release" | "tighten";
+/** One part in hand (D259). Which of these an operation has, and in which order, is in the handling table (cars): a wheel is rolled first and lifted afterwards. */
+export type HandlingPhase = "reach" | "grip" | "roll" | "regrip" | "lift" | "move" | "seat" | "release" | "start" | "rundown" | "tighten";
 /**
  * What a man does with a part now. The part's pose follows from ONE pure function of this, the grip table (cars), the place of the
  * man or men and the car: the picture of the part, the hands and the test all read that function, and there is no second path.
