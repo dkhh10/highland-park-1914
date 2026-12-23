@@ -264,7 +264,7 @@ export class Plant {
         for (let i = 0; i < n; i++) unit(i, base);
         box(0.55, -0.7, 0.7); break;
       }
-      case "tank": case "dash": case "radiator": this.supply.stock(comp, p, f, block); break;
+      case "tank": case "dash": case "radiator": this.supply.eyeZ = this.eyeZ; this.supply.stock(comp, p, f, block); break;
       case "muffler": {
         const base = along(0); for (const e of [-20, 20]) this.put("bearer", `${key}/b${e}`, N.multiplyMatrices(base, pose(e, 0, 0)).multiply(new THREE.Matrix4().makeScale(0.55, 1, 1)), hash(e));
         for (let i = 0; i < n; i++) unit(i, base); box(0.4, -0.8, 0.8); break;
