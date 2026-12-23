@@ -128,7 +128,7 @@ function holdPicture(): void {
   f.style.opacity = "1";
 }
 const change = new Change({
-  hold: (flat) => (pipe.full ? pipe.hold(flat) : holdPicture()),
+  hold: () => (pipe.full ? pipe.hold() : holdPicture()),
   reveal: (a, far) => { if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a)); },
   release: () => { pipe.release(); $("fade").style.opacity = "0"; },
   turn: (y) => applyYear(y),
@@ -155,7 +155,7 @@ function applyYear(y: Year): void {
 // ------------------------------------------------------------------ being shown round (core/tour.ts)
 
 const tour = new Tour({
-  dissolve: (sec) => { change.dissolve(sec); pipe.cut(); },
+  dim: (v) => { pipe.renderer.domElement.style.opacity = v ? String(1 - v) : ""; },
   turn: (y) => change.start(y, brief),
   trace: (on) => setTrace(on),
   ready: (sec) => getReady(sec),
@@ -174,11 +174,10 @@ function getReady(seconds: number): void {
   const go = () => tour.running && year === "1913" && !wantYear;
   readying = sims["1914"].runOn(seconds, untilDrop, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 4))).catch(() => undefined).then(() => { readying = null; });
 }
-/** The year shown runs on under the held picture; no frame is made until then. */
+/** The year shown runs on while the picture is dark; no frame is made until then. */
 let skipping: Promise<unknown> | null = null;
 function skipTo(test: (f: StageFrame) => boolean, limit: number): void {
   const go = () => tour.running;
-  // begins after the frame in which it was asked for, so that the picture to hold is there
   skipping = Promise.resolve().then(() => sims[year].runUntil((f) => test((lastFrame = f)), limit, go, capture ? async () => undefined : () => new Promise((r) => setTimeout(r, 0)))).catch(() => undefined).then(() => { skipping = null; pipe.cut(); });
 }
 function showRound(): void {
@@ -209,15 +208,14 @@ const TRACE_TEXT: Record<Year, string> = {
 };
 function traceText(): void {
   $("trace-text").innerHTML = "";
-  const b = document.createElement("strong"), s = document.createElement("span");
+  const b = document.createElement("strong");
   b.textContent = TRACE_TEXT[year];
-  s.textContent = " Who works where and when comes from the simulation; the ways between are our estimate.";
-  const how = document.createElement("small"); // wording from the historian (D252, facts_workforce.md section 3)
-  how.textContent = "Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence that Ford used them here.";
-  $("trace-text").append(b, s);
+  const how = document.createElement("small"); // after the historian's wording (D252, facts_workforce.md section 3)
+  how.textContent = "Light paths: our interpretation, after the Gilbreths' motion photographs of 1913. No evidence that Ford used them. The ways between the work are estimates.";
+  $("trace-text").append(b);
   if (year === "1914") { // D253: so that the comparison is a fair one
     const less = document.createElement("small");
-    less.textContent = "Missing here: men who fetch stock for the lines. The simulation of 1914 does not contain that walking, so this picture is somewhat too calm.";
+    less.textContent = "Not simulated for 1914: men fetching stock. The picture is somewhat too calm.";
     $("trace-text").append(less);
   }
   $("trace-text").append(how);

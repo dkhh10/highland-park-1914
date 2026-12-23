@@ -9,14 +9,17 @@ import * as TSL from "three/tsl";
 import type { StageContext, StageFrame, StageModule, Year } from "../contract";
 import { overlay } from "../core/overlay";
 
-const { Fn, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, exp, float, fwidth, ivec2, length, max, min, mix, positionGeometry, screenCoordinate, select, smoothstep, uniform, varyingProperty, vec2, vec3, vec4 } = TSL as any;
+const { Fn, attribute, cameraProjectionMatrix, cameraViewMatrix, clamp, exp, float, ivec2, length, max, min, mix, positionGeometry, screenCoordinate, select, smoothstep, uniform, varyingProperty, vec2, vec3, vec4 } = TSL as any;
 
 /** Pieces kept per year; the oldest give way. */
 const RING = 1 << 16, LIVE = 1024, STRIDE = 12;
 /** A new piece after so many ms and metres; faster than JUMP (m/s) is not a walk but a new place. */
 const BEAT = 400, STEP = 0.08, JUMP = 5;
-/** Over the floor and over the dash of a car (m), and half widths of the lines (m). Choices. */
-const FLOOR = 0.015, DASH = { up: 1.32, ahead: 0.32, long: 0.75 }, WIDE = { man: 0.017, car: 0.03 };
+/**
+ * Over the floor and over the dash of a car (m), and half widths of the lines (m); no line is drawn wider than FINE of the
+ * picture's height to each side, however near it is. HALO: how much further its light reaches on the floor. Choices.
+ */
+const FLOOR = 0.015, DASH = { up: 1.32, ahead: 0.32, long: 0.05 }, WIDE = { man: 0.008, car: 0.014 }, FINE = 0.00125, HALO = 7;
 /** Colours after exposure. One for men, one for cars: at the feet, on the car and on the line alike. */
 const MAN: [number, number, number] = [1.0, 0.40, 0.035], CAR: [number, number, number] = [0.16, 0.52, 1.0];
 
@@ -77,10 +80,10 @@ export function createModule(): StageModule {
     m.blendSrc = THREE.OneFactor; m.blendDst = piped ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor;
     return m;
   };
-  /** Share in sight: what stands in front hides a line, but for a trace of it. */
+  /** Share in sight: what stands in front hides a line. */
   const open = (z: any) => {
     const sd = overlay.depth.load(ivec2(screenCoordinate.xy.div(overlay.uOut).mul(overlay.uDepthSize))).r, n = 0.08, zs = float(n * far).div(float(far).sub(sd.mul(far - n)));
-    return mix(0.07, 1, smoothstep(z.mul(0.012).add(0.22), z.mul(0.012).add(0.05), z.sub(zs)));
+    return (smoothstep(z.mul(0.012).add(0.22), z.mul(0.012).add(0.05), z.sub(zs)) as any);
   };
   const ink = (car: any) => mix(vec3(...MAN), vec3(...CAR), car);
 
@@ -96,7 +99,7 @@ export function createModule(): StageModule {
       const a1 = cut(a, b).toVar(), b1 = cut(b, a).toVar();
       const px = (p: any) => { const c = cameraProjectionMatrix.mul(vec4(p, 1)); return c.xy.div(c.w).mul(overlay.uOut).mul(0.5); };
       const pa = px(a1).toVar(), pb = px(b1).toVar(), d = pb.sub(pa).toVar(), L = length(d).toVar(), dir = select(L.greaterThan(0.01), d.div(L.max(0.01)), vec2(1, 0)).toVar();
-      const ra = C.y.mul(uFocal).div(a1.z.negate()).toVar(), rb = C.y.mul(uFocal).div(b1.z.negate()).toVar(), R = max(ra, rb).max(0.7).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
+      const most = overlay.uOut.y.mul(FINE).mul(select(C.z.lessThan(0.5), float(1.6), float(1))).toVar(), ra = min(C.y.mul(uFocal).div(a1.z.negate()), most).toVar(), rb = min(C.y.mul(uFocal).div(b1.z.negate()), most).toVar(), R = max(ra, rb).max(0.7).mul(HALO).add(1.5).toVar(), u = s.x.mul(0.5).add(0.5).toVar();
       const at = mix(pa, pb, u).add(dir.mul(s.x.mul(R))).add(vec2(dir.y.negate(), dir.x).mul(s.y.mul(R)));
       vAt.assign(vec4(mix(R.negate(), L.add(R), u), s.y.mul(R), L, 0));
       vWide.assign(vec4(ra, rb, a1.z.negate(), b1.z.negate()));
@@ -107,13 +110,15 @@ export function createModule(): StageModule {
       const u = clamp(vAt.x.div(vAt.z.max(1e-3)), 0, 1).toVar(), r0 = mix(vWide.x, vWide.y, u).toVar(), r = r0.max(0.6).toVar(), z = mix(vWide.z, vWide.w, u).toVar();
       const d = length(vec2(vAt.x.sub(clamp(vAt.x, 0, vAt.z)), vAt.y));
       // thinner than a pixel: paler instead of thinner; and paler with the distance, or the far end closes to a sheet
-      const k = smoothstep(r.add(0.6), r.sub(0.6), d).mul(min(r0.div(r), 1)).mul(exp(z.mul(-0.028))).mul(smoothstep(0.5, 1.6, z)).mul(vInk.a).mul(overlay.uShown).toVar();
-      if (piped) k.mulAssign(open(z));
-      return vec4(vInk.rgb.mul(k), k);
+      const thread = smoothstep(r.add(0.7), r.sub(0.7), d).toVar(), glow = exp(d.div(r.mul(HALO * 0.42)).pow(2).negate()).mul(0.13);
+      const far = min(r0.div(r), 1).mul(exp(z.mul(-0.05))).mul(smoothstep(0.5, 1.6, z)).mul(vInk.a).mul(overlay.uShown).toVar();
+      if (piped) far.mulAssign(open(z));
+      // the thread is a little paler than its light, as a flame is
+      return vec4(mix(vInk.rgb, vec3(1, 0.95, 0.88), thread.mul(0.22)).mul(thread.mul(0.8).add(glow)), thread.mul(0.55)).mul(far);
     })();
     return m;
   }
-  /** A flat disc on the floor under every man, in the colour of his line. */
+  /** A little light on the floor under every man, in the colour of his line. */
   function discs(piped: boolean): THREE.NodeMaterial {
     const m = base("marks", piped), A = attribute("tA", "vec4"), C = attribute("tC", "vec4"), vIt = varyingProperty("vec4", "dIt"), vC = varyingProperty("vec2", "dC");
     m.vertexNode = Fn(() => {
@@ -123,9 +128,9 @@ export function createModule(): StageModule {
     })();
     const vP = TSL.varying(positionGeometry.xy as any) as any;
     m.fragmentNode = Fn(() => {
-      const d = length(vP), w = fwidth(d).max(1e-3), k = smoothstep(1, w.mul(1.5).oneMinus().max(0), d).mul(mix(0.55, 1, smoothstep(0.6, 0.72, d))).mul(exp(vC.x.mul(-0.028))).mul(smoothstep(0.5, 1.6, vC.x)).mul(vIt.a).mul(overlay.uShown).toVar();
+      const d = length(vP), k = exp(d.mul(d).mul(-3.2)).mul(smoothstep(1, 0.8, d)).mul(0.5).mul(exp(vC.x.mul(-0.05))).mul(smoothstep(0.5, 1.6, vC.x)).mul(vIt.a).mul(overlay.uShown).toVar();
       if (piped) k.mulAssign(open(vC.x));
-      return vec4(vIt.rgb.mul(k), k);
+      return vec4(vIt.rgb.mul(k), k.mul(0.2));
     })();
     return m;
   }
@@ -171,13 +176,13 @@ export function createModule(): StageModule {
         if (m.y > 0.4) continue; // up in a car: that one's line goes on for him
         const p: Part = !F ? 2 : m.id === F.one ? 0 : F.gang.includes(m.id) || (one && Math.hypot(m.x - one.x, m.z - one.z) < 2) ? 1 : 2, l = follow(w, m.id, m.x, FLOOR, m.z, t, p, false);
         tail(l, m.x, FLOOR, m.z);
-        if (k < LIVE) { write(feetData, k, m.x, FLOOR, m.z, 0, 0, 0, 0, l); feetData[k++ * STRIDE + 9] = p === 0 ? 0.34 : 0.24; }
+        if (k < LIVE) { write(feetData, k, m.x, FLOOR, m.z, 0, 0, 0, 0, l); feetData[k++ * STRIDE + 9] = p === 0 ? 0.62 : 0.42; }
       }
       for (const c of f.cars) {
         const s = Math.sin(c.heading), q = Math.cos(c.heading), x = c.x + s * DASH.ahead, z = c.z + q * DASH.ahead, y = c.y + DASH.up, p: Part = F && c.id === F.one ? 0 : 2;
         tail(follow(w, c.id, x, y, z, t, p, true), x, y, z);
-        // the mark on the car itself, half a car long. Only where cars move: in 1913 they stand, and have no line
-        if (n < LIVE && (f.year === "1914" || c.stage === "driven_off")) write(liveData, n++, x - s * DASH.long, y, z - q * DASH.long, x + s * DASH.long, y, z + q * DASH.long, (t - w.first) / 1000, { part: p, car: true }, 1.8);
+        // the lamp on the car itself. Only where cars move: in 1913 they stand, and have no line
+        if (n < LIVE && (f.year === "1914" || c.stage === "driven_off")) write(liveData, n++, x - s * DASH.long, y, z - q * DASH.long, x + s * DASH.long, y, z + q * DASH.long, (t - w.first) / 1000, { part: p, car: true }, 2.2);
       }
       if (frameNo % 120 === 0) for (const [id, l] of w.lamps) if (l.seen < frameNo - 100) w.lamps.delete(id);
       overlay.drawn = (t - w.first) / 1000;
