@@ -191,3 +191,15 @@ export const ROW_PITCH = 0.145, ROW_FULL = 16;
 export function rowPlace(x: number, z: number, count: number, i: number): { x: number; z: number } {
   const k = Math.min(count, ROW_FULL) - 1 - i, q = Math.sin(k * 91.7 + x * 3.1) * 437.5; return { x: x + 0.1 * (q - Math.floor(q) - 0.5), z: z - (ROW_FULL - 1 - k) * ROW_PITCH };
 }
+
+/** The finished chassis of 1913 is pushed out by two men (S001 p.136: "pushed along by hand"; who steers, and where they take hold: estimate).
+ *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels,
+ *  his left hand on the rim of the steering wheel and the right one against the back of the tank; slot 1 is behind, both palms against the rear cross member. */
+export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
+  { x: 0.8, z: -0.55, turn: -0.35, on: { left: "dash", right: "tank" },
+    left: { p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 },
+    right: { p: [0.3, 0.8, -0.36], out: [0, 0, 1], fingers: [-0.6, 0.8, 0], thick: 0 } },
+  { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
+    left: { p: [0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [-0.2, 0.98, 0], thick: 0 },
+    right: { p: [-0.16, 0.7, -1.342], out: [0, 0, 1], fingers: [0.2, 0.98, 0], thick: 0 } },
+];

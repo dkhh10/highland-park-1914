@@ -2,7 +2,7 @@
 import * as THREE from "three/webgpu";
 import { describe, expect, it } from "vitest";
 import type { CarPose, HandlingPhase } from "../../contract";
-import { GRIPS, ROLL, STAND, STEPS, WHEEL, footing, holding, hubOf, rollWay, type Job } from "../../handling";
+import { GRIPS, PUSH, ROLL, STAND, STEPS, WHEEL, footing, holding, hubOf, rollWay, type Job } from "../../handling";
 import { B, NORTH, carYOnRail } from "../../core/plan";
 import { carMatrix, wheelMatrix } from "../car";
 import { parts } from "./parts";
@@ -17,6 +17,9 @@ export function gap(part: string, p: THREE.Vector3): number {
 describe("parts in hand", () => {
   it("knows the hubs as the car has them", () => {
     for (const l of [0, 1, 2]) AT.forEach((at, i) => { const c = car(l, -120), p = new THREE.Vector3().setFromMatrixPosition(wheelMatrix(i, 0, 0, new THREE.Matrix4()).premultiply(carMatrix(c, new THREE.Matrix4()))); expect(p.distanceTo(new THREE.Vector3(...hubOf(c, at)))).toBeLessThan(0.001); });
+  });
+  it("puts the palms of the men who push the car of 1913 on its surface", () => {
+    for (const q of PUSH) for (const side of ["left", "right"] as const) { const { p, out, fingers } = q[side]; expect(gap(q.on[side], new THREE.Vector3(...p)), `${q.on[side]} ${side}`).toBeLessThan(0.01); expect(Math.abs(new THREE.Vector3(...out).dot(new THREE.Vector3(...fingers)))).toBeLessThan(0.05); }
   });
   it("puts the palms on the tyre", () => {
     for (const w of ["wheel_f", "wheel_r"]) for (const g of ["wheel_top", "wheel_left", "wheel_right"] as const) expect(gap(w, new THREE.Vector3(...GRIPS[g].p)), `${w} ${g}`).toBeLessThan(0.006);
