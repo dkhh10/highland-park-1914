@@ -10,9 +10,10 @@ import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from ".
 import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
-import { A, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
+import { A, CAR, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
+import { prepare, wayOut, type Way } from "./way";
 
 type Gang = FloorView["gangs"][number];
 type Round = FloorView["rounds"][number];
@@ -26,7 +27,7 @@ interface Run {
   /** Sim ms when it stood at the current stop. */
   /** Seconds stood in front of another that stands too, and the place on the track up to which it now goes on regardless. */ held: number; free: number; stoodAt: number; load: number; x: number; z: number; heading: number;
 }
-interface Leaving { unit: number; track: Track; s: number; v: number; rolled: number; x: number; z: number; heading: number; men: string[]; stand: number; outside: number; waited: number }
+interface Leaving { unit: number; track: Way; steer: number; s: number; v: number; rolled: number; x: number; z: number; heading: number; men: string[]; stand: number; outside: number; waited: number }
 
 export interface ParamLike { params: { id: string; value: unknown }[] }
 
@@ -515,8 +516,10 @@ export class ChoreoA {
       }
     }
     // one man at the bar behind the truck, which is 0.58 m wide (cars, plant.py): two do not fit side by side. The others walk at its sides
-    const push = i === 0, [x, z] = push ? at(-(TRUCK.half + 0.7), 0) : i === 1 ? at(-0.45, 0.66) : at(0.35, i % 2 ? 0.66 : -0.66);
-    return { ...base, key: `push:${r.key}:${standing ? r.leg : "go"}`, x, z, heading: r.heading, action: standing ? "wait" : push ? "push_truck" : "walk", going: push ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2, pace: r.v };
+    const push = i === 0, free = r.x > wx(A.rows[0].back) - 0.4 ? -Math.sign(Math.cos(r.heading)) : 0, // along the window wall nobody fits between truck and piers: both on the other side
+      behind = TRUCK.half + 0.7, trail = push && r.s > behind + 0.05 && r.track ? r.track.point(r.s - behind) : null, // he goes where the truck has gone, not where its tail swings
+      [x, z] = trail ?? (push ? at(-behind, 0) : i === 1 ? at(-0.45, 0.66 * (free || 1)) : at(free && i > 2 ? 1.1 : 0.35, 0.66 * (free || (i % 2 ? 1 : -1))));
+    return { ...base, key: `push:${r.key}:${standing ? r.leg : "go"}`, x, z, heading: trail ? faceTo(x, z, r.x, r.z) : r.heading, action: standing ? "wait" : push ? "push_truck" : "walk", going: push ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2, pace: r.v };
   }
 
   // ------------------------------------------------------------------ finished cars
@@ -546,13 +549,9 @@ export class ChoreoA {
     }
   }
   private leave(stand: number, unit: number): void {
-    const s = standAt(stand), row = A.rows[s.row], out = wx(row.out), D = HALL.door;
-    const pts: P2[] = [[s.x, s.z]];
-    if (s.row === 0) pts.push([out, s.z], [out, D.z]);
-    else pts.push([out, s.z], [out, wz(A.northY)], [wx(A.rows[0].out), wz(A.northY)], [wx(A.rows[0].out), D.z]);
-    pts.push([B.streetX, D.z], [B.streetX, B.streetEndZ]);
+    const s = standAt(stand);
     const men = [...this.pushers].filter(([, p]) => p.unit === unit).map(([m]) => m);
-    this.leaving.push({ unit, track: new Track(pts, 2.4), s: 0, v: 0, rolled: 0, x: s.x, z: s.z, heading: standHeading(s.row), men, stand, outside: 0, waited: 0 });
+    this.leaving.push({ unit, track: wayOut(stand), s: 0, v: 0, rolled: 0, x: s.x, z: s.z, heading: standHeading(s.row), steer: 0, men, stand, outside: 0, waited: 0 });
   }
   private moveLeaving(dt: number): void {
     // one order for all: who has the shorter way to the street goes first (all tracks end alike), so that no two wait for each other
@@ -583,14 +582,14 @@ export class ChoreoA {
           if (f > 0.2 && f < 3.4 && l < 1.2 && (r.v > 0.05 || c.waited < 12)) want = 0;
         }
       }
+      const stop = c.track.stops.find((q) => q > c.s + 0.005); // he brakes where he changes to going back, and on again
+      if (stop !== undefined) want = Math.min(want, 0.05 + Math.sqrt(1.2 * (stop - c.s))); if (c.track.at(c.s + 0.02).back) want = Math.min(want, 0.6);
       if (want === 0) c.waited += dt;
       else c.waited = Math.max(0, c.waited - dt * 0.2);
       c.v += Math.max(-2 * dt, Math.min(0.7 * dt, want - c.v));
-      const d = Math.min(c.track.total - c.s, c.v * dt);
-      c.s += d;
-      c.rolled += d;
-      [c.x, c.z] = c.track.point(c.s);
-      c.heading = c.s < 0.05 ? c.heading : c.track.heading(c.s, CAR.axle);
+      const d = Math.min(c.track.total - c.s, c.v * dt, stop === undefined ? Infinity : stop - c.s + 0.006), p = c.track.at(c.s + d);
+      c.s += d; c.rolled += p.back ? -d : d;
+      c.x = p.x; c.z = p.z; c.heading = p.heading; c.steer = p.steer;
       if (c.outside === 0 && c.x > HALL.door.x + 2.5) {
         c.outside = 1;
       }
@@ -612,7 +611,7 @@ export class ChoreoA {
       this.setView(keepV);
     }
     if (!this.jump) {
-      this.moveRuns(t, dt);
+      this.moveRuns(t, dt); prepare();
       for (const c of this.leaving) c.rolled = 0;
       for (let left = dt; left > 1e-9; left -= 0.5) this.moveLeaving(Math.min(0.5, left));
     }
@@ -702,8 +701,8 @@ export class ChoreoA {
       out.push({ id: u.unit, x: s.x, y: 0, z: s.z, heading: h, stage: late.length ? late[0].stage : u.stage, rolled: 0, fitted: have, work: r ? { op: r.op, progress: r.progress } : null });
       boxes.push(...carBoxes(s.x, s.z, s.dir));
     }
-    for (const c of this.leaving) out.push({ id: c.unit, x: c.x, y: 0, z: c.z, heading: c.heading, stage: "driven_off", rolled: c.rolled });
-    for (const cx of COLUMN_X) for (const cz of COLUMN_Z) boxes.push({ x0: cx - COLUMN_HALF, x1: cx + COLUMN_HALF, z0: cz - COLUMN_HALF, z1: cz + COLUMN_HALF });
+    for (const c of this.leaving) out.push({ id: c.unit, x: c.x, y: 0, z: c.z, heading: c.heading, stage: "driven_off", rolled: c.rolled, steer: c.steer });
+    for (const cx of COLUMN_X) for (const cz of COLUMN_Z) boxes.push({ x0: cx - COLUMN_HALF, x1: cx + COLUMN_HALF, z0: cz - COLUMN_HALF - COLUMN_THINGS, z1: cz + COLUMN_HALF + COLUMN_THINGS });
     this.cars = out;
     this.boxes = boxes;
   }
