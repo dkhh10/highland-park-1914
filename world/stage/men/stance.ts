@@ -65,9 +65,12 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   if (works) lean(dx, dz, Math.max(0.45, s.hand[1])); else lean(0, 0, 1);
   return s;
 }
+/** Most of the walking clip that shows in a step: a man who waits steps freely; one who works keeps his hands and his back at the work, and bent low he only shuffles, else the upright walk would pull him up. */
+export const STEP = { wait: 0.62, work: 0.36, low: 0.16 } as const;
 /** How much of the walking clip shows during a step, and its phase: one half of the clip per step, left and right in turn. */
-export function stepping(s: Stance): { w: number; phase: number } | null {
-  if (s.step < 0) return null; const u = Math.min(1, s.step), e = Math.sin(Math.PI * u); return { w: 0.62 * Math.min(1, e * 1.5), phase: (s.foot * 0.5 + 0.02 + u * 0.5 * s.halves) % 1 };
+export function stepping(s: Stance, clip: ClipName = "stand_look"): { w: number; phase: number } | null {
+  if (s.step < 0) return null; const u = Math.min(1, s.step), e = Math.sin(Math.PI * u), hand = CLIPS[clip].hand, most = !hand ? STEP.wait : hand[1] < 0.85 ? STEP.low : STEP.work;
+  return { w: most * ease(Math.min(1, e * 1.2)), phase: (s.foot * 0.5 + 0.02 + u * 0.5 * s.halves) % 1 };
 }
 
 /** Where a man's root is while he climbs into the seat or out of it: `left` is the share of the place he comes from. */

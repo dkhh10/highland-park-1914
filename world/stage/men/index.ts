@@ -66,7 +66,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
           // feet are locked to the way really gone, hands to the clock
           m.ch.phase = CLIPS[name].speed > 0 ? m.gait.phase : now_.phase;
           if ((!seen && !cast) || crowd.full) continue;
-          const a = m.at, s = m.st, step = stepping(s), own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y; a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz; if (m.spot) climb(m.spot, a, left(m.ch), a);
+          const a = m.at, s = m.st, step = stepping(s, name), own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y; a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz; if (m.spot) climb(m.spot, a, left(m.ch), a);
           shares(m.ch, own, m.plays); if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
           slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; m.frame = now;
         }

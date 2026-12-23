@@ -53,4 +53,7 @@ describe("stance", () => {
     climb(from, to, 0, out); expect(out).toEqual(to);
     const at = { ...to }; climb(from, at, 0.5, at); expect(at.y).toBeCloseTo(0.49); expect(Math.abs(Math.cos(at.heading))).toBeGreaterThan(0.99); // written over its own target, as the module does
   });
+  it("keeps a man who works low down there when he shifts his feet", () => {
+    const s = stance(); s.step = 0.5; expect(stepping(s, "line_low")!.w).toBeLessThan(0.2); expect(stepping(s, "line_wrench")!.w).toBeLessThan(0.4); expect(stepping(s, "stand_look")!.w).toBeGreaterThan(0.6);
+  });
 });
