@@ -6,7 +6,7 @@ import type { CarPose, ChainState, Handling, PilePose } from "../contract";
 import type { Layout, SimEvent, UnitView, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
 import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
-import { Agent, separate, faceTo, turnTo, type Box, type Goal } from "./agent";
+import { Agent, pushOut, separate, faceTo, turnTo, type Box, type Goal } from "./agent";
 import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from "../fetch";
 import type { Spot } from "../handling";
 import { DROP, dropAt, dropPhase, hoistSpot } from "../hoist";
@@ -574,7 +574,7 @@ export class ChoreoB {
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit && !a.moving) a.pose.speed = 0;
     }
-    if (!this.jump && dt > 0 && dt < 1) { separate(this.men, [], dt, this.guest); for (const a of this.men) { a.pose.x = a.x; a.pose.z = a.z; } }
+    if (!this.jump && dt > 0 && dt < 1) { separate(this.men, [], dt, this.guest); for (const a of this.men) { if (a.goal?.via) pushOut(a, COLUMN_BOXES, 0.05); /* who steps aside on his way across the hall does not step into a column */ a.pose.x = a.x; a.pose.z = a.z; } }
     this.build(t);
     this.jump = false;
   }

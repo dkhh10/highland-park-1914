@@ -13,8 +13,11 @@ export interface WheelCar { id: number; x: number; y: number; z: number }
 /** The operation of a man on a car (simulated ms). */
 export interface WheelOp { startT: number; endT: number; car: WheelCar }
 
-/** South end of a full row along the line (m; the row beside the columns stands 1.2 m further south: with few wheels left its end lay at a column, and who took one stood in it), and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
-const ROW_S = [63.8, 62.6, 63.8, 63.8], ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
+/**
+ * South end of a row of 20 along the line (m), and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. The way of a wheel begins 0.75 m or more north of the front
+ * hub (62.5), clear of the man who waits there. The row beside the columns stands 0.45 m further south and holds 16: else who takes one of its last four from the west stands in the column.
+ */
+const ROW_S = [63.8, 63.35, 63.8, 63.8], MOST = [20, 16, 20, 20], ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
 /** The wall leaves no room for a row east of line 1: that man's wheels stand at the car already (not shown honestly, facts_core.md). */
 const HERE = 3;
 export const rowOf = (line: number, side: number): number => (side === 1 ? line - 1 : line === 1 ? HERE : line - 2);
@@ -135,7 +138,12 @@ export class WheelCrew {
     if (car && (!p || (op && !p.known)) && S < t + 16000) this.plans.set(q.m, (p = this.plan(q, car, S, op?.endT ?? null, t, v, p)));
     const wait: Spot = { x: B.lineX[q.line - 1] - q.side * STAND, z: B.southZ - q.zone - WAIT, heading: q.side * 0.9 };
     if (!p || !car) return { ...wait, fixed: false, target: null };
-    if (!here && !p.taken[0] && t < p.start + p.pieces.find((e) => e.phase === "grip")!.t0 * 1000) p.jobs[0].row = this.end(row, this.before(q.m, p, 0));
+    if (!here && !p.taken[0] && t < p.start + p.pieces.find((e) => e.phase === "grip")!.t0 * 1000) {
+      const was = p.jobs[0].row, now = this.end(row, this.before(q.m, p, 0)), roll = p.pieces.find((e) => e.phase === "roll")!;
+      p.jobs[0].row = now;
+      // new wheels came: the row now ends elsewhere. Before he sets off he plans anew; when he is on his way he rolls for as long as the way takes, out of the time he would have waited at the car
+      if (Math.hypot(now.x - was.x, now.z - was.z) > 0.12) { if (!p.known && t < p.from - (GO + 0.5) * 1000) this.plans.set(q.m, (p = this.plan(q, car, S, op?.endT ?? null, t, v, undefined))); else roll.t1 = Math.max(roll.t1, Math.min(-0.1, roll.t0 + rollWay(p.jobs[0]) / ROLL)); }
+    }
     if (t < p.from) { const k = 1 - (p.from - t) / (GO * 1000); return k < 0 ? { ...wait, fixed: false, target: null } : { ...walkTo(wait, footing(p.jobs[0], here ? "roll" : "reach", here ? 1 : 0), k, GO), fixed: true, target: null }; }
     const s = (t - p.start) / 1000, e = p.pieces.reduce((a, b) => (s >= b.t0 ? b : a)), w = e.wheel, j = this.jobNow(p, w, t), u = e.t1 > e.t0 ? Math.min(1, (s - e.t0) / (e.t1 - e.t0)) : 1;
     if (e.phase === "back") { const n = p.jobs[1]; if (!here) n.row = this.end(row, this.before(q.m, p, 1)); return { ...walkTo(footing(p.jobs[0], "tighten", 1), footing(n, here ? "roll" : "reach", here ? 1 : 0), u, e.t1 - e.t0), fixed: true, target: null }; }
@@ -162,7 +170,7 @@ export class WheelCrew {
     // A row holds what its men still need for this car, and beyond that whole sets: front, front, rear, rear between two lines, front, rear for one man. So the wheel in turn is always of the right kind (cars/plant.ts draws them by their number).
     if (d > 0) for (const i of [0, 1, 2, 3]) for (; d > 0 && this.count[i] < due[i]; d--) this.count[i]++;
     while (d !== 0) {
-      const set = (i: number) => Math.min(Math.abs(d), i < 2 ? 4 : 2), i = [0, 1, 2, 3].sort((a, b) => (d > 0 ? 1 : -1) * (this.count[a] - this.count[b]) || a - b)[0], n = set(i); // new ones come to the emptiest row
+      const set = (i: number) => Math.min(Math.abs(d), i < 2 ? 4 : 2), i = [0, 1, 2, 3].filter((r) => d < 0 || this.count[r] + (r < 2 ? 4 : 2) <= MOST[r] || this.count.every((c, q) => c >= MOST[q] - 1)).sort((a, b) => (d > 0 ? 1 : -1) * (this.count[a] - this.count[b]) || a - b)[0], n = set(i); // new ones come to the emptiest row
       this.count[i] += d > 0 ? n : -n; d -= d > 0 ? n : -n;
     }
   }
