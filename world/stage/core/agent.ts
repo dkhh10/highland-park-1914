@@ -39,6 +39,9 @@ const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
 const BESIDE = 0.72, SIDESTEP = 0.75;
 
+/** With a part in his hands on the way. */
+const loaded = (g: Goal): boolean => !!g.carrying || (g.handling?.phase === "move" && g.handling.part !== "car");
+
 export class Agent {
   x = 0; y = 0; z = 0; heading = 0;
   v = 0;
@@ -90,7 +93,7 @@ export class Agent {
       else if (g.by !== undefined) want = g.by > now ? Math.max(WALK_MIN, Math.min(top, this.left / ((g.by - now) / 1000))) : top;
       if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
       let brake = 2;
-      if (g.carrying && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
+      if (loaded(g) && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
       const acc = 3 * dt;
       this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
@@ -99,7 +102,7 @@ export class Agent {
     const speed = dt > 0 ? moved / dt : 0;
     this.moving = (this.path.length > 0 && (speed > 0.22 || this.left > 0.4)) || ((g.pace ?? 0) > 0.22 && speed > 0.22);
     const want = this.moving && moved > 1e-5 ? Math.atan2(this.x - x0, this.z - z0) : g.heading;
-    this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, (g.carrying ? TURN_LOADED : TURN) * dt);
+    this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, (loaded(g) ? TURN_LOADED : TURN) * dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;
   }
 
@@ -210,7 +213,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     }
     const L = Math.hypot(px, pz);
     if (L > 1e-6) {
-      const k = Math.min(m.goal?.carrying ? maxPush * 0.4 : maxPush, L) / L; // a loaded man gives way more slowly
+      const k = Math.min(m.goal && loaded(m.goal) ? maxPush * 0.4 : maxPush, L) / L; // a loaded man gives way more slowly
       m.x += px * k;
       m.z += pz * k;
     }
