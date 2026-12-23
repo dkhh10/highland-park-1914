@@ -161,12 +161,15 @@ def report(B, R, r, d):
     print("pelvis", P[::10, 0, 1].round(2), "head y", P[::10, BI["head"], 1].round(2), "head z - wheel z", (P[:, BI["head"], 2] - d["part"][:, 2])[::10].round(2))
 
 
+def slab(q, h=.045):
+    """A flat part drawn as a plate: its four corners in the middle plane."""
+    q = np.asarray(q, float); n = unit3(np.cross(q[1] - q[0], q[3] - q[0])) * h; return np.concatenate([q - n, q + n]), np.array([[0, 1, 2], [0, 2, 3], [6, 5, 4], [7, 6, 4], *[x for i in range(4) for x in ([i, i + 4, (i + 1) % 4], [(i + 1) % 4, i + 4, (i + 1) % 4 + 4])]])
 def look(path, B, d, yaws=(-.9, 1.9), n=10, side=False):
     P = []; T = len(d["R"])
     for row, yaw in enumerate(yaws):
         M = rot((0, 1, 0), yaw)
         for i, t in enumerate(np.linspace(0, T - 1, n).astype(int)):
-            o = np.array([(i - (n - 1) / 2) * 1.15, -row * 2., 0]); V = skin(B.V, B.W, B.J, d["R"][t], fk(B.J, d["R"][t], d["root"][t])); P.append((V @ M.T + o, tri_fan(mh_base()["F"]), (.42, .3, .22))); W_, F_ = torus(d["part"][t], side=side); P.append((W_ @ M.T + o, F_, (.10, .10, .11)))
+            o = np.array([(i - (n - 1) / 2) * 1.15, -row * 2., 0]); V = skin(B.V, B.W, B.J, d["R"][t], fk(B.J, d["R"][t], d["root"][t])); P.append((V @ M.T + o, tri_fan(mh_base()["F"]), (.42, .3, .22))); W_, F_ = slab(d["box"][t]) if "box" in d else torus(d["part"][t], side=side); P.append((W_ @ M.T + o, F_, (.10, .10, .11)))
     h = 2. * len(yaws); preview(path, P, (0, 1.9 - h / 2, 40), (0, 1.9 - h / 2, 0), fov=float(np.degrees(2 * np.arctan(h / 2 / 40))), W=2000, H=int(2000 * h / (1.15 * n + .4)), ss=2, nao=3)
 
 
