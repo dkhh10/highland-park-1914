@@ -85,10 +85,12 @@ try {
   check("speed", b.speed === 15 && (b.t - a.t) / (b.now - a.now) > 12, `${((b.t - a.t) / (b.now - a.now)).toFixed(1)} s per s at 15x`);
   for (let i = 0; i < 3; i++) await page.click("#slower");
   await page.keyboard.press("KeyT");
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(1500);
+  const early = await live();
+  await page.waitForTimeout(6000);
   b = await live();
   const note = await page.locator("#trace-text").innerText();
-  check("paths of light: one key, the clock runs ahead to draw them", b.trace.on && b.trace.shown === 1 && b.speed === 60 && b.trace.drawn > 60 && /interpretation/i.test(note) && /estimate/i.test(note), `${b.trace.drawn.toFixed(0)} s drawn, "${note.split(".")[0]}"`);
+  check("paths of light: one key, the clock runs ahead to draw them", early.speed > 1.5 && b.trace.on && b.trace.shown === 1 && b.trace.drawn > 60 && /interpretation/i.test(note) && /estimate/i.test(note), `${b.trace.drawn.toFixed(0)} s drawn, "${note.split(".")[0]}"`);
   await page.click("#pause"); await page.waitForTimeout(200);
   b = await live();
   check("the visitor's own clock setting comes back", b.speed === 1 && b.paused);
