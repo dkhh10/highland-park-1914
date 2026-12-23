@@ -23,6 +23,8 @@ export interface Goal {
   via?: P2[];
   /** Speed limit (m/s) and, for places that move, tracking without a route. */
   max?: number; track?: boolean;
+  /** The place itself goes at this speed (m/s): he keeps pace with it, and does not only run after it. */
+  pace?: number;
   /** He walks at a part with others and keeps his place at it: nothing pushes him aside. */
   led?: boolean;
 }
@@ -31,6 +33,8 @@ export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
 const TURN = 7; // rad/s
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
+/** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
+const BESIDE = 0.9, SIDESTEP = 0.75;
 
 export class Agent {
   x = 0; y = 0; z = 0; heading = 0;
@@ -77,16 +81,17 @@ export class Agent {
       this.left = length([this.x, this.z], this.path);
       const top = g.max ?? WALK_MAX;
       let want = Math.min(top, WALK);
-      if (g.track) want = Math.min(top, Math.max(0.2, this.left * 3));
+      if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? 0) + this.left * 3));
       else if (g.by !== undefined) want = g.by > now ? Math.max(WALK_MIN, Math.min(top, this.left / ((g.by - now) / 1000))) : top;
-      if (this.left < 0.5) want = Math.min(want, Math.max(0.15, this.left * 2.6)); // ease to a stand
+      if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * 2.6)); // ease to a stand
+      if (g.carrying && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) want = Math.min(want, SIDESTEP); }
       const acc = 3 * dt;
       this.v += Math.max(-acc * 2, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
     } else this.v = 0;
     const moved = Math.hypot(this.x - x0, this.z - z0);
     const speed = dt > 0 ? moved / dt : 0;
-    this.moving = this.path.length > 0 && (speed > 0.22 || this.left > 0.4);
+    this.moving = (this.path.length > 0 && (speed > 0.22 || this.left > 0.4)) || ((g.pace ?? 0) > 0.22 && speed > 0.22);
     const want = this.moving && moved > 1e-5 ? Math.atan2(this.x - x0, this.z - z0) : g.heading;
     this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, (g.carrying ? TURN_LOADED : TURN) * dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;

@@ -464,10 +464,9 @@ export class ChoreoA {
         return { ...base, key: `put:${r.key}:${r.leg}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", reach: "floor", target: [tx, 0.2, tz], carrying: r.component, max: 2, via: [] };
       }
     }
-    // behind the truck; the second pair of a motor truck walks at its sides
-    const [x, z] = i < 2 ? at(-(TRUCK.half + 0.42), i ? 0.27 : -0.27) : at(0.35, i % 2 ? 0.66 : -0.66);
-    const push = i < 2;
-    return { ...base, key: `push:${r.key}:${standing ? r.leg : "go"}`, x, z, heading: r.heading, action: standing ? "wait" : push ? "push_truck" : "walk", going: push ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2.3 };
+    // one man at the bar behind the truck, which is 0.58 m wide (cars, plant.py): two do not fit side by side. The others walk at its sides
+    const push = i === 0, [x, z] = push ? at(-(TRUCK.half + 0.7), 0) : i === 1 ? at(-0.45, 0.66) : at(0.35, i % 2 ? 0.66 : -0.66);
+    return { ...base, key: `push:${r.key}:${standing ? r.leg : "go"}`, x, z, heading: r.heading, action: standing ? "wait" : push ? "push_truck" : "walk", going: push ? "push_truck" : "walk", target: null, carrying: null, track: true, max: 2, pace: r.v };
   }
 
   // ------------------------------------------------------------------ finished cars
