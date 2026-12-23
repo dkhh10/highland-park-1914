@@ -6,7 +6,7 @@ import type { CarPose, PilePose, TruckPose } from "../contract";
 import type { FloorView, Layout, SimEvent, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
 import type { Handling, HandlingPhase } from "../contract";
-import { CREWED, CREW_STEPS, crewSpot, isCrewed, type CrewPart } from "../crew";
+import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from "../crew";
 import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
@@ -647,14 +647,14 @@ export class ChoreoA {
       if (this.jump) a.place(g);
       else if (g.fixed) { // his place is the part's; the last centimetres to it go into the reach
         const x = a.x, z = a.z, w = g.handling?.phase === "reach" ? Math.min(1, dt * 7) : 1, h = a.heading; a.place(g);
-        a.x = x + (g.x - x) * w; a.z = z + (g.z - z) * w; a.heading = h + wrap(g.heading - h) * (g.handling?.phase === "move" ? 1 : Math.min(1, dt * 7)); a.moving = dt > 0 && Math.hypot(a.x - x, a.z - z) / dt > 0.22;
+        a.x = x + (g.x - x) * w; a.z = z + (g.z - z) * w; a.heading = h + wrap(g.heading - h) * (g.handling?.phase === "move" ? 1 : Math.min(1, dt * 7)); a.inside = true; /* he may stand between the wheels: afterwards he walks out, he is not thrown out */ a.moving = dt > 0 && Math.hypot(a.x - x, a.z - z) / dt > 0.22;
       }
       else a.step(g, t, dt, (p, q) => wayBack(p, q, num(a.id) * 2 - 1));
     }
     this.buildCars(t);
     if (!this.jump && dt > 0 && dt < 1) separate(this.men, this.boxes, dt, this.guest);
     this.men.forEach((a, i) => {
-      if (this.jump && a.placed) for (const b of this.boxes) pushOut(a, [b], 0.2);
+      if (this.jump && a.placed && !a.goal?.fixed) for (const b of this.boxes) pushOut(a, [b], 0.2);
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0[i], a.z - z0[i]) / dt : 0);
     });
     this.buildPiles(t);
@@ -727,12 +727,12 @@ export class ChoreoA {
           if (t >= q.on && !this.byGroup(c.id, r.men)) continue;
           if (crew && !(HAUL[c.id] && r.men >= Math.min(2, HAUL[c.id].men.length)) && t >= q.on - CARRY.lift * q.k - CARRY.up) continue;
         }
-        const k = KIT_AT[c.id] ?? [2.2, 1.15, 0], [x, z] = local(s.x, s.z, h, k[0], k[1]);
+        const k = KIT_AT[c.id] ?? [2.2, 1.15, 0], [x, z] = local(s.x, s.z, h, ...pileAt(c.id, this.carAt(L.index)));
         out.push({ id: `kit.${L.index}.${c.id}`, x, y: 0, z, heading: h + k[2], part: c.id, count: 1, capacity: 1 });
       }
     }
     for (const q of this.lifted.values()) if (!this.offFloor(q, t)) { // in their hands, but still on the floor
-      const s = standAt(q.stand), h = standHeading(s.row), k = KIT_AT[q.id], [x, z] = local(s.x, s.z, h, k[0], k[1]);
+      const s = standAt(q.stand), h = standHeading(s.row), k = KIT_AT[q.id], [x, z] = local(s.x, s.z, h, ...pileAt(q.id, this.carAt(q.stand)));
       out.push({ id: `kit.${q.stand}.${q.id}`, x, y: 0, z, heading: h + k[2], part: q.id, count: 1, capacity: 1 });
     }
     // stock behind the docks: the source of the truck rounds has no level in the simulation (always full, estimate)
