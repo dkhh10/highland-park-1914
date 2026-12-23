@@ -62,7 +62,7 @@ export const A = {
   Y0: 120, pitchFt: 12, perRow: 50,
   rows: [
     { X: 801.25, dir: 1, pocket: 811.0, lane: 813.4, back: 815.1, out: 813.8 },
-    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 764.7, out: 772.7 },
+    { X: 782.5, dir: -1, pocket: 772.8, lane: 770.4, back: 765, out: 772.7 },
   ] as RowPlan[],
   /** Walking lanes (ft): between the two rows, window aisle, west aisle. */
   walk: { C: 790.2, E: 811.2, W: 771.6 },
@@ -121,7 +121,7 @@ export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
     for (let z = wz(122); z > wz(718); z -= pitch) {
       if (line === 2) {
         // third choice: along the stock of the west bay, clear of the shafts
-        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2)) && Math.floor(-z / 3.1) % 2) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
+        if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2)) && Math.floor(-z / 3.1) % 4) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
         continue;
       }
       if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + 0.3)) continue;
@@ -130,6 +130,10 @@ export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
         const g = columnDodge(gapZ(nearestGap(z)));
         if (Math.abs(g - z) < 0.5) continue;
       } else if (TRUCK_OPENINGS_Z.some((m) => Math.abs(m - z) < 0.95)) continue;
+      if (line === 1) { // trucks pass on both sides of the west columns: one row, no wider than the columns
+        if (!out.length || out[out.length - 1].line !== 1 || out[out.length - 1].z - z > 0.8) out.push({ x: COLUMN_X[1] - 0.03, z, line });
+        continue;
+      }
       out.push({ x: COLUMN_X[line] + (side = -side) * aside, z, line });
     }
   }

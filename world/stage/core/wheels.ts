@@ -66,8 +66,11 @@ const GO = 1.9;
 const turned = (a: number, b: number, k: number): number => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.max(0, Math.min(1, k));
 /** On foot from one place to another in T seconds, setting off and stopping within 0.35 s each; he turns into his way and, at the end, to his work. */
 export function walkTo(a: Spot, b: Spot, u: number, T: number): Spot {
-  const r = Math.min(0.45, 0.35 / T), d = (u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2) / (1 - r), way = Math.atan2(b.x - a.x, b.z - a.z);
-  return { x: a.x + (b.x - a.x) * d, z: a.z + (b.z - a.z) * d, heading: u < 0.5 ? turned(a.heading, way, (u * T) / 0.4) : turned(b.heading, way, ((1 - u) * T) / 0.45) };
+  const r = Math.min(0.45, 0.35 / T), d = (u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2) / (1 - r), way = Math.atan2(b.x - a.x, b.z - a.z), at = { x: a.x + (b.x - a.x) * d, z: a.z + (b.z - a.z) * d };
+  // a short way he goes in side steps, turning as he goes; for a longer one he faces where he goes. A quarter turn takes him 0.74 s, so he never turns faster than 180 degrees a second (estimate) unless the time is short
+  const angle = (p: number, q: number) => Math.abs(Math.atan2(Math.sin(q - p), Math.cos(q - p))), time = (p: number, q: number) => Math.max(0.35, 0.47 * angle(p, q)), t1 = time(a.heading, way), t2 = time(way, b.heading);
+  if (Math.hypot(b.x - a.x, b.z - a.z) < 0.7 || t1 + t2 > T) return { ...at, heading: turned(a.heading, b.heading, (u * T) / Math.min(T, Math.max(T * 0.6, time(a.heading, b.heading)))) };
+  return { ...at, heading: u * T < t1 ? turned(a.heading, way, (u * T) / t1) : turned(way, b.heading, 1 - ((1 - u) * T) / t2) };
 }
 const reachOf = (p: { pieces: readonly Piece[] }, w: 0 | 1): number | null => p.pieces.find((q) => q.wheel === w && q.phase === "reach")?.t0 ?? null;
 

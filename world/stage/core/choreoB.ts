@@ -6,7 +6,7 @@ import type { CarPose, ChainState, Handling, PilePose } from "../contract";
 import type { Layout, SimEvent, UnitView, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
 import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
-import { Agent, faceTo, turnTo, type Box, type Goal } from "./agent";
+import { Agent, separate, faceTo, turnTo, type Box, type Goal } from "./agent";
 import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from "../fetch";
 import type { Spot } from "../handling";
 import { DROP, dropAt, dropPhase, hoistSpot } from "../hoist";
@@ -18,6 +18,18 @@ import { WheelCrew, type WheelMan } from "./wheels";
 
 /** Metres of the car's way before the zone of operation 10 when its men take their places at the hoist: 15 s (estimate). */
 const HOIST_READY = 0.45;
+
+/** Straight there; where a column stands in between, round it on the side away from the nearest line. */
+function roundColumn(p: P2, q: P2): P2[] {
+  const hx = COLUMN_HALF + 0.12, hz = COLUMN_HALF + COLUMN_THINGS + 0.05;
+  for (const cx of COLUMN_X) for (const cz of COLUMN_Z) {
+    let a = 0, b = 1; for (const [u, d, h] of [[p[0] - cx, q[0] - p[0], hx], [p[1] - cz, q[1] - p[1], hz]]) { if (Math.abs(d) < 1e-6) { if (Math.abs(u) >= h) b = -1; continue; } const s = (-h - u) / d, e = (h - u) / d; a = Math.max(a, Math.min(s, e)); b = Math.min(b, Math.max(s, e)); }
+    if (a >= b || (Math.abs(p[0] - cx) < hx && Math.abs(p[1] - cz) < hz) || (Math.abs(q[0] - cx) < hx && Math.abs(q[1] - cz) < hz)) continue;
+    const line = B.lineX.reduce((m, x) => (Math.abs(x - cx) < Math.abs(m - cx) ? x : m)), x = cx - Math.sign(line - cx) * (COLUMN_HALF + 0.32), y = Math.sign(q[1] - p[1]) || 1;
+    return [[x, cz - y * hz], [x, cz + y * hz], q];
+  }
+  return [q];
+}
 
 interface Car {
   id: number; x: number; y: number; z: number; heading: number; stage: string | null; rolled: number;
@@ -549,16 +561,17 @@ export class ChoreoB {
       if (!g) continue;
       const x0 = a.x, z0 = a.z;
       if (this.jump) a.place(g);
-      else if (g.fixed) { const d = Math.hypot(g.x - a.x, g.z - a.z); a.place(g); a.moving = dt > 0 && d / dt > 0.22; }
+      else if (g.fixed) { a.fix(g, dt); a.moving = dt > 0 && Math.hypot(a.x - x0, a.z - z0) / dt > 0.22; }
       else if (g.key.startsWith("sit:")) { // up over the frame in about a second, then he goes with the car, however far it rolls in one frame
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
-      } else a.step(g, t, dt, (_p, q) => [q]);
+      } else a.step(g, t, dt, roundColumn);
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit && !a.moving) a.pose.speed = 0;
     }
+    if (!this.jump && dt > 0 && dt < 1) { separate(this.men, [], dt, this.guest); for (const a of this.men) { a.pose.x = a.x; a.pose.z = a.z; } }
     this.build(t);
     this.jump = false;
   }
