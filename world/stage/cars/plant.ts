@@ -276,12 +276,14 @@ export class Plant {
 
   /** Wheels stand on their treads in a row beside the line, hub behind hub, as in R013 (S001 p.146); the southernmost goes next. `p.z`: south end of a full row. */
   private row(p: PilePose, block: WalkBlocker[]): void {
-    const wall = p.id.endsWith(".east"), n = Math.min(p.count, wall ? 6 : ROW_FULL), part = (k: number) => ((k >> 1) % 2 ? "wheel_f" : "wheel_r");
+    const wall = p.id.endsWith(".east"), n = Math.min(p.count, wall ? 6 : ROW_FULL);
+    // front and rear wheels stand in the order in which they are fetched: two men share a row between two lines (front, front, rear, rear), one has the others for himself
+    const part = (k: number) => (/\.row(12|23)$/.test(p.id) ? k % 4 > 1 : k % 2 === 1) ? "wheel_f" : "wheel_r";
     for (let i = 0; i < p.count; i++) {
-      const k = p.count - 1 - i, spin = hash(k * 3.1 + p.x) * 6.28, on = i < n; // counted from the north, a wheel keeps its number when others go
+      const k = p.count - 1 - i, spin = hash(k * 3.1 + p.x) * 6.28, on = wall ? k < n : i < n; // counted from the north, a wheel keeps its number when others go
       // against the wall one behind the other, leaning; in the row upright, as men set them down: not quite in line, not quite straight; more of them lie in stacks behind the row
-      const e = rowPlace(p.x, p.z, p.count, i), tip = on && !wall ? 0.07 * (hash(k * 2.3 + p.x) - 0.5) : 0, q = i - n, m = !on ? at(p.x + 0.02 * (hash(k) - 0.5), 0.055 + 0.11 * (q % 7), p.z - ROW_FULL * ROW_PITCH - 0.85 - 0.84 * Math.floor(q / 7), NORTH).multiply(O.makeRotationZ(Math.PI / 2))
-        : wall ? at(p.x + 0.14, 0.375, p.z - 0.4 - 0.8 * i, NORTH).multiply(O.makeRotationZ(-0.16)) : at(e.x, WHEEL.r * Math.cos(tip), e.z, -Math.PI / 2 + 0.12 * (hash(k * 5.3 + p.x) - 0.5)).multiply(O.makeRotationZ(tip));
+      const e = rowPlace(p.x, p.z, p.count, i), tip = on && !wall ? 0.07 * (hash(k * 2.3 + p.x) - 0.5) : 0, q = wall ? k - n : i - n, m = !on ? at(p.x + 0.02 * (hash(k) - 0.5), 0.055 + 0.11 * (q % 7), p.z - ROW_FULL * ROW_PITCH - 0.85 - 0.84 * Math.floor(q / 7), NORTH).multiply(O.makeRotationZ(Math.PI / 2))
+        : wall ? at(p.x + 0.14, 0.375, p.z - 0.4 - 0.8 * k, NORTH).multiply(O.makeRotationZ(-0.16)) : at(e.x, WHEEL.r * Math.cos(tip), e.z, -Math.PI / 2 + 0.12 * (hash(k * 5.3 + p.x) - 0.5)).multiply(O.makeRotationZ(tip));
       this.put(part(k), `${p.id}/${k}`, m.multiply(O.makeRotationX(spin)), hash(k + p.x));
       if (on && !wall) this.rowWheels.push(m.clone());
     }

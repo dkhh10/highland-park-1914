@@ -91,7 +91,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Way down for tanks | same kind of slide | none | E |
 | Radiator slide | steep wooden trough with plank sides, table with a lip at its foot | S001 plate leaf 168, R012 | shape S, sizes E |
 | Where the slides end | one table between lines 1 and 2, used from both sides, one west of line 3 | room for the men; the place of a table is not in a source | E |
-| Wheels at the line, 1914 | stand on their treads in rows beside the lines, one behind the other along the line, 16 to a row, 14.5 cm apart (hub length of the model), up to 5 cm out of line; more lie flat behind the row | R013 (S001 p.146): wheels stand on their treads in a row beside the line | S that they stand so; numbers, spacing and the flat ones E |
+| Wheels at the line, 1914 | stand on their treads in rows beside the lines, one behind the other along the line, up to 20 to a row, 14.5 cm apart (hub length of the model), up to 5 cm out of line; more lie flat behind the row | R013 (S001 p.146): wheels stand on their treads in a row beside the line | S that they stand so; numbers, spacing and the flat ones E |
 | Belt casing of a chain drive | riveted sheet steel, dark below, light above | R015 to R017 | shape S, sizes E |
 | Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size; one pair per line at the end of operation 44 (E) |
 | Exhaust hood | sheet-iron box in a pipe frame with a duct, hose to the tail pipe | R018 | shape S, sizes E; weathered galvanised sheet, seams and rivets E |
@@ -126,7 +126,8 @@ first (S143); a man keeps two standing wheels upright with one hand on each (R01
 its tread with one hand on top (1 m/s), takes it left and right a little below the middle, lifts it with bent knees and slides it on over
 the last 12 cm; the share of each step in the time of the operation; the mass of 11.3 kg (25 lb); the wrench for running down and tightening
 (S001 p.135 names a special nut brace, but not for this operation). The time and the crew of the operation are those of the simulation.
-Not shown honestly: the man on the wall side of line 1 has no floor for a row, his wheels lean against the wall beside him.
+**Not shown honestly:** the man between line 1 and the east wall has no floor for a row; each of his wheels is suddenly there, standing at
+the hub, when he begins with it (10 m from the guided walk). The test names this one exception.
 
 **Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers from the
 left with the other hand against the tank and one pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`).
