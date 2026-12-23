@@ -564,12 +564,12 @@ export class ChoreoB {
       if (!g) continue;
       const x0 = a.x, z0 = a.z;
       if (this.jump) a.place(g);
-      else if (g.fixed) { a.fix(g, dt); a.moving = dt > 0 && Math.hypot(a.x - x0, a.z - z0) / dt > 0.22; }
+      else if (g.fixed) { a.fix(g, dt); a.inside = true; /* close at the car, where the part wants him: afterwards he steps back from it */ a.moving = dt > 0 && Math.hypot(a.x - x0, a.z - z0) / dt > 0.22; }
       else if (g.key.startsWith("sit:")) { // up over the frame in about a second, then he goes with the car, however far it rolls in one frame
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
-      } else a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => roundColumn(p, q));
+      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => roundColumn(p, q)); if (a.inside && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit && !a.moving) a.pose.speed = 0;

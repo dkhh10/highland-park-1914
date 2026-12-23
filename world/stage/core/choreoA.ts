@@ -382,8 +382,10 @@ export class ChoreoA {
     stops.forEach((z, j) => {
       const prev = j ? stops[j - 1] : cross;
       if (j === 0 || prev - z > 9) {
-        if (prev - z > 5.5) pts.push([lane, z + 4.2]);
-        pts.push([pocket, z + (prev - z > 5.5 ? 2.2 : Math.min(1.2, (prev - z) / 3))]);
+        // no point that lies behind him already: with a first stop near the south end he would drive a loop
+        const add = (x: number, to: number) => { if (to < pts[pts.length - 1][1] - 0.5) pts.push([x, to]); };
+        if (prev - z > 5.5) add(lane, z + 4.2);
+        add(pocket, z + (prev - z > 5.5 ? 2.2 : Math.min(1.2, (prev - z) / 3)));
       }
       stopIdx.push(pts.length);
       pts.push([pocket, z]);

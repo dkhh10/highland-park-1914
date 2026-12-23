@@ -248,7 +248,7 @@ export class Tour {
     // 1913: the eye stays on the two men and their hands as long as they push along the aisle, then on the car
     const men = f?.year === "1913" && c ? f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c.id) : [], n = men.length, by = c && c.x < HALL.maxX - 1.5 && n === 2;
     const look: P3 = !c ? [B.lineX[0] - 1, 0.75, wz(590)] : by ? [(c.x + men[0].x + men[1].x) / 3, 0.9, (c.z + men[0].z + men[1].z) / 3] : [c.x, 0.75, c.z - (c.x < HALL.maxX - 1.5 ? 0.6 : 0)];
-    if (by && this.t < 0.2) this.fresh = true; // there from the first picture on
+    if (by && t < 0.2) this.fresh = true; // there from the first picture on
     const p = this.towards(x, EYE * FT, z, look, 2.4, dt);
     if (this.car !== null && (!c || c.x > HALL.maxX + (f!.year === "1913" ? 4 : 5.5))) this.gone = this.t; // in 1913 they push it on along the wall
     if (this.car !== null && c && c.x > HALL.maxX + 3 && this.at === this.shots.length - 1 && cars.some((q) => q.id !== this.car && this.atEdge(q, x, z))) this.gone = this.t; // the last picture: no other car cut off by the frame
