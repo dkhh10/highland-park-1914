@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 K, GAIT = 32, ("walk", "carry", "push"); ROWS = 12
 RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedirs(RAW, exist_ok=True)
-CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace"]
+CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket"]
 LINING, CANVAS = (.050, .046, .044), (.36, .32, .235)
 # what sets an outfit apart beyond its cut: dyes (linear colours to choose from) and fabrics; estimates inside the census tone shares
 WHITE, STRIPE, GREY, BLUE, TAN, DARK_ = (.52, .50, .45), (.33, .34, .36), (.22, .22, .22), (.150, .172, .210), (.34, .28, .20), (.085, .085, .09)
@@ -54,11 +54,21 @@ def tool_frames(z, c, J):
     d = np.array([0, -1., 0]); y = u(d - x * (x @ d)[:, None]); return np.stack([x, y, np.cross(x, y)], 2), z[c + "_head"]
 
 
+def level(c, R):
+    """The captured heads look over the horizon. Men who stand, walk or drive look level or a little down: 4 degrees on the average of the clip."""
+    h, n = BI["head"], BI["neck2"]; f = R[:, h] @ np.array([0, 0, 1.]); up = float(np.degrees(np.arcsin(f[:, 1])).mean()); d = np.radians(max(0, up + 4)) if c.startswith("stand") or c in ("walk", "carry", "hold_load", "sit", "push", "push_stand") else 0.
+    if d <= 0: return R
+    R = R.copy()
+    for t in range(len(R)):
+        s = np.cross([0, 1., 0], f[t]); s /= np.linalg.norm(s); R[t, n] = rexp(s[None] * d * .4)[0] @ R[t, n]; R[t, h] = rexp(s[None] * d)[0] @ R[t, h]
+    print("  %-12s gaze %5.1f deg -> %5.1f" % (c, up, np.degrees(np.arcsin((R[:, h] @ np.array([0, 0, 1.]))[:, 1])).mean())); return R
+
+
 def bodies():
     for m in "ABCD":
         z, cl, n = clips_of(m); f = figure(m); J = f["J"]; rows = np.zeros((n, len(BONES) + 1, 3, 4), np.float32); ref = figure("9" if m == "C" else "0")["J"][BI["head"]]
         for c, (a, k, _) in cl.items():
-            R, r = z[c + "_R"], z[c + "_root"]; P = np.stack([fk(J, x, y) for x, y in zip(R, r)]); Bt = P - np.einsum("tbij,bj->tbi", R, J); Rt, pt = tool_frames(z, c, J); rows[a:a + k] = resampled(np.concatenate([np.concatenate([R, Bt[..., None]], 3), np.concatenate([Rt, pt[..., None]], 2)[:, None]], 1), k)
+            R, r = level(c, z[c + "_R"]), z[c + "_root"]; P = np.stack([fk(J, x, y) for x, y in zip(R, r)]); Bt = P - np.einsum("tbij,bj->tbi", R, J); Rt, pt = tool_frames(z, c, J); rows[a:a + k] = resampled(np.concatenate([np.concatenate([R, Bt[..., None]], 3), np.concatenate([Rt, pt[..., None]], 2)[:, None]], 1), k)
         d = J[BI["head"]] - ref; name = "body_" + m; man = dict(frames=n, clips={c: dict(at=a, frames=k, fps=q) for c, (a, k, q) in cl.items()}, head=[round(float(x), 5) for x in d], files={"rows": [0, "f4", [n, (len(BONES) + 1) * 12]]})
         open(os.path.join(RAW, name + ".bin"), "wb").write(rows.astype("<f4").tobytes()); json.dump(man, open(os.path.join(RAW, name + ".json"), "w")); print(name, n, "frames, head offset mm", (d * 1000).round(1))
 
@@ -108,6 +118,12 @@ BADGE = np.array([(0, 17.5), (7, 17.5), (8.5, 14), (8.5, 8), (13.5, 7.5), (14, 3
 def badge(L_, p):
     q, _, _, N = L_.on(p[None]); N = N[0]; up = np.array([0, 1., 0]) - N * N[1]; up /= np.linalg.norm(up); sd = np.cross(up, N); o = np.concatenate([BADGE, BADGE[1:][::-1] * [-1, 1]]); n = len(o); P = np.concatenate([q[0] + (o[:, :1] * sd + o[:, 1:] * up) * k for k in (1., 1., .88, .80)] + [q]); i = np.arange(n); j = (i + 1) % n; F = np.concatenate([np.stack([a * n + i, a * n + j, a * n + n + i], 1) for a in range(3)] + [np.stack([a * n + j, a * n + n + j, a * n + n + i], 1) for a in range(3)] + [np.stack([3 * n + i, 3 * n + j, np.full(n, 4 * n)], 1)])
     X = L_.part("badge", np.tile(q, (len(P), 1)), np.r_[np.full(n, .0005), np.full(n, .0052), np.full(n, .0055), np.full(n, .0044), .0050], F, P[:, :2], "metal", up=P - q); return X
+
+
+def under_neck(V, body, neck, limb):
+    """The head brings its own neck down to the pit of the throat: there the skin of the body runs under it, so that one edge shows and not two surfaces cutting each other."""
+    h = figure("9" if body == "C" else "0"); X = h["X"][:14062]; F = np.asarray(h["skinF"]); nk = h["J"][BI["neck"]]; Q = V - neck + nk; c, t, _, _ = BVH(X, F).closest(Q); n = np.cross(X[F[t, 1]] - X[F[t, 0]], X[F[t, 2]] - X[F[t, 0]]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+    y = V[:, 1] - neck[1]; w = np.clip((y + .150) / .045, 0, 1) * np.clip((V[:, 2] - neck[2]) / .02, 0, 1) * (np.linalg.norm(c - Q, axis=1) < .045) * (limb < .3) * (y < .10); d = np.interp(y, [-.11, -.08], [.0015, .010]); return V + (c - n * d[:, None] - Q) * w[:, None]
 
 
 def throat_uv(uv, V, limb, neck):
@@ -200,15 +216,16 @@ def outfit(name, log=True):
     def stat(nm, V, F, uv, mat, W, uv2=None, N=None): a, b, c = top4(W); parts.append(dict(name=nm, F=np.asarray(F, np.int32), uv=uv, uv2=np.full((len(V), 2), -1.) if uv2 is None else uv2, mat=np.full(len(V), MAT[mat]) if isinstance(mat, str) else mat, V=V, N0=vnormals(V, F) if N is None else N, W4=a, wi=b, ww=c, dyn=False))
     base = mh_base(); BT = tri_fan(base["F"]); BTt = tri_fan(base["FT"]); Wb = f0["W"]; hw = Wb[:, BI["head"]] + Wb[:, BI["neck2"]] + Wb[:, BI["neck"]] * .6; ft = sum(Wb[:, BI[b + s]] for b in ("foot.", "toe.") for s in "LR"); hid = sum(Wb[:, i] for q, i in BI.items() if q.split(".")[0] in ("pelvis", "thigh", "shin", "foot", "toe")) > .3; V0 = f0["V"]; ua = np.zeros(len(V0), bool)
     for s in "LR": a_, e_ = J[BI["uparm." + s]], J[BI["forea." + s]]; ua |= (((V0 - a_) @ (e_ - a_)) / ((e_ - a_) @ (e_ - a_)) < .86) & (sum(Wb[:, i] for q, i in BI.items() if q.endswith("." + s) and q.split(".")[0] in ("uparm", "forea", "foreb")) > .3)
-    limb = sum(Wb[:, i] for q, i in BI.items() if q.split(".")[0] in ("uparm", "forea", "foreb", "hand") or q[0] == "f" and q[1].isdigit()); neck = J[BI["neck"]]; vee = (np.abs(V0[:, 0]) < .115) & (V0[:, 1] > neck[1] - .24) & ((V0[:, 2] > neck[2]) | (V0[:, 1] > neck[1] - .02)); hid |= ua | ((limb < .3) & ~vee); keep = (hw[BT].max(1) < .5) & (ft[BT].max(1) < .3) & ~hid[BT].any(1); BT, BTt = BT[keep], BTt[keep]; vis = np.zeros(len(BT), bool); top = np.zeros(len(V0)); dynF = [p for p in parts if p["dyn"]]; ids = np.unique(BT)
+    limb = sum(Wb[:, i] for q, i in BI.items() if q.split(".")[0] in ("uparm", "forea", "foreb", "hand") or q[0] == "f" and q[1].isdigit()); neck = J[BI["neck"]]; vee = (np.abs(V0[:, 0]) < .115) & (V0[:, 1] > neck[1] - .24) & ((V0[:, 2] > neck[2]) | (V0[:, 1] > neck[1] - .02)); hid |= ua | ((limb < .3) & ~vee); keep = (hw[BT].max(1) < .5) & (ft[BT].max(1) < .3) & ~hid[BT].any(1); BT, BTt = BT[keep], BTt[keep]; vis = np.zeros(len(BT), bool); top = np.zeros(len(V0)); usual = []; dynF = [p for p in parts if p["dyn"]]; ids = np.unique(BT)
     for t in np.linspace(0, T - 1, 9).astype(int):
-        CVt = np.concatenate([p["X"][t] for p in dynF]); oo = np.cumsum([0] + [len(p["X"][t]) for p in dynF]); CF = np.concatenate([p["F"] + k for p, k in zip(dynF, oo)]); Vt = skin(V0, Wb, J, R[t], P[t]); Nt = vnormals(Vt, BT); a = np.zeros(len(Vt)); a[ids] = BVH(np.concatenate([CVt, Vt]), np.concatenate([CF, BT + len(CVt)])).ao(Vt[ids], Nt[ids], 64, 2., .0005); top = np.maximum(top, a); vis |= (a[BT] > .015).any(1)
+        CVt = np.concatenate([p["X"][t] for p in dynF]); oo = np.cumsum([0] + [len(p["X"][t]) for p in dynF]); CF = np.concatenate([p["F"] + k for p, k in zip(dynF, oo)]); Vt = skin(V0, Wb, J, R[t], P[t]); Nt = vnormals(Vt, BT); a = np.zeros(len(Vt)); a[ids] = BVH(np.concatenate([CVt, Vt]), np.concatenate([CF, BT + len(CVt)])).ao(Vt[ids], Nt[ids], 64, 2., .0005); top = np.maximum(top, a); usual.append(a); vis |= (a[BT] > .015).any(1)
     from scipy.sparse.csgraph import connected_components as cc
     import scipy.sparse as sp
     tv = BT[vis]; _, lab = cc(sp.coo_matrix((np.ones(2 * len(tv)), (np.r_[tv[:, 0], tv[:, 0]], np.r_[tv[:, 1], tv[:, 2]])), (len(V0),) * 2), directed=False); size = np.bincount(lab[tv[:, 0]], minlength=lab.max() + 1); vis &= size[lab[BT[:, 0]]] > 150; v = np.zeros(len(V0), bool); v[BT[vis]] = True; vis |= v[BT].any(1)
     F_, Ft_ = BT[vis], BTt[vis]; eb = np.unique(np.sort(np.concatenate([BT[:, [0, 1]], BT[:, [1, 2]], BT[:, [2, 0]]]), 1), axis=0); Ab = sp.coo_matrix((np.ones(2 * len(eb)), (np.r_[eb[:, 0], eb[:, 1]], np.r_[eb[:, 1], eb[:, 0]])), (len(Wb),) * 2).tocsr(); Ab = sp.diags(1 / np.maximum(np.asarray(Ab.sum(1)).ravel(), 1)) @ Ab; fw = sum(Wb[:, i] for q, i in BI.items() if q[0] == "f" and q[1].isdigit()); fk_ = np.clip(1 - fw * 1.5, 0, 1)[:, None]; Wb = Wb.copy()
     for _ in range(14): Wb += (Ab @ Wb - Wb) * .6 * fk_
-    pr, inv = np.unique(np.stack([F_.ravel(), Ft_.ravel()], 1), axis=0, return_inverse=True); NB = vnormals(V0, BT); tuck = V0 - NB * (.009 * np.clip(1 - top / .12, 0, 1))[:, None]; stat("arm", tuck[pr[:, 0]], inv.reshape(-1, 3), throat_uv(arm_uv(base["T"][pr[:, 1]]), V0[pr[:, 0]], limb[pr[:, 0]], neck), "arm", Wb[pr[:, 0]], N=NB[pr[:, 0]])
+    pr, inv = np.unique(np.stack([F_.ravel(), Ft_.ravel()], 1), axis=0, return_inverse=True); NB = vnormals(V0, BT); T0 = under_neck(V0, m, neck, limb); tuck = T0 - NB * np.maximum(.009 * np.clip(1 - top / .12, 0, 1), .020 * np.clip(1 - np.median(usual, 0) / .16, 0, 1) * np.clip(1 - limb / .3, 0, 1))[:, None];   # breast and shoulder skin that lies under cloth most of the time goes deeper, or it comes through when the cloth moves
+    stat("arm", tuck[pr[:, 0]], inv.reshape(-1, 3), throat_uv(arm_uv(base["T"][pr[:, 1]]), V0[pr[:, 0]], limb[pr[:, 0]], neck), "arm", Wb[pr[:, 0]], N=NB[pr[:, 0]])
     from boots import boot
     for s in "LR": b = boot(f0, s, cap=m != "A", seed=ord(m) - 65); mt = np.array([MAT[{"upper": "leather", "sole": "sole", "lace": "lace"}[t]] for t in b["tag"]]); stat("boot" + s, b["V"], b["F"], np.stack([b["loc"][:, 2] * .28 + b["V"][:, 0], b["V"][:, 1]], 1), mt, b["W"], uv2=np.stack([-1 - np.clip(b["loc"][:, 1] + .026, 0, .2) * 5, b["loc"][:, 2]], 1))
     # ---- light that reaches every point, on some frames; a stand-in for the head throws its share
@@ -246,7 +263,7 @@ def outfit(name, log=True):
 
 
 # ------------------------------------------------------------------ what the hands hold
-WRENCHES = ("line_wrench", "frame_low", "line_low", "bend_low", "kneel")
+WRENCHES = ("line_wrench", "frame_low", "line_low", "bend_low", "kneel", "stand_tool")
 
 
 def tools():
@@ -299,11 +316,11 @@ def listing():
         d = INFO[n]; lk = {}
         if d.get("denim"): lk = dict(trousers=dict(layer=4, tile=.22, gain=1.6, sheen=.2), vest=dict(layer=4, tile=.22, gain=1.6, sheen=.2))
         P.append(dict(name=n, kind="outfit", body=n[-1].upper(), layer=i, arm=0, looks=lk, dyes=dict(shirt=d["shirt"], trousers=d["trousers"], outer=d["outer"]), foreman=bool(d.get("foreman"))))
-    for i, (k, d) in enumerate(ch.HEADS.items()): l = d["look"]; P.append(dict(name="head_" + k, kind="head", body=d.get("body", "A"), layer=0, arm=i, looks=dict(hair=dict(colour=l["hair"]), brow=dict(colour=[round(c * .75 * l["brow"], 5) for c in l["hair"]]), cap=dict(colour=CAPS[i % len(CAPS)]), eye=dict(colour=EYES[i % len(EYES)])), tone=l["tone"], age=d["age"]))
+    for i, (k, d) in enumerate(ch.HEADS.items()): l = d["look"]; P.append(dict(name="head_" + k, kind="head", body=d.get("body", "A"), layer=0, arm=i, looks=dict(hair=dict(colour=l["hair"]), brow=dict(colour=[round(c * .75 * l["brow"], 5) for c in l["hair"]]), cap=dict(colour=CAPS[i % len(CAPS)]), eye=dict(colour=EYES[i % len(EYES)])), tone=l["tone"], bare=d["hat"] is None, age=d["age"]))
     ash, iron = dict(colour=[.23, .155, .085], rough=.5, layer=-1), dict(colour=[.20, .19, .18], rough=.42)
     for n in ("wrench", "hammer", "brace"): P.append(dict(name=n, kind="tool", body="A", layer=0, arm=0, looks=dict(steel=iron, leather=ash)))
     for m in "ABCD": P += [dict(name="rag_" + m, kind="tool", body=m, layer=0, arm=0, looks=dict(vestback=dict(colour=[.20, .165, .12], layer=2, tile=.2, rough=.95)))]
-    json.dump(dict(bones=len(BONES) + 1, bodies=list("ABCD"), parts=P), open(os.path.join(RAW, "crew.json"), "w")); print(len(outs), "outfits", len(ch.HEADS), "heads")
+    json.dump(dict(bones=len(BONES) + 1, arms=[i for i, b in enumerate(BONES) if b.split(".")[0] in ("uparm", "forea", "foreb", "hand") or b[0] == "f" and b[1].isdigit()] + [len(BONES)], legs=[i for i, b in enumerate(BONES) if b.split(".")[0] in ("pelvis", "spine", "spine1", "thigh", "shin", "foot", "toe", "hip", "root")], bodies=list("ABCD"), parts=P), open(os.path.join(RAW, "crew.json"), "w")); print(len(outs), "outfits", len(ch.HEADS), "heads")
 
 
 def pictures():

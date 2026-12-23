@@ -28,7 +28,7 @@ describe("clip and phase of a man", () => {
           const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
           if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
           else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !["walk", "carry", "push"].includes(c)) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
-          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit")) bad.push(`${p.id} waits in ${c}`);
+          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying))) bad.push(`${p.id} waits in ${c}`);
         }
       });
       expect(bad.slice(0, 5)).toEqual([]);
@@ -85,7 +85,7 @@ describe("clip and phase of a man", () => {
     const at = (t: number) => Array.from({ length: 60 }, (_, n) => clipOf(man(n), "1913", t));
     expect(new Set(at(0)).size).toBeGreaterThanOrEqual(4);
     const a = at(0), b = at(60e3); expect(a.some((c, i) => c !== b[i])).toBe(true); expect(a.some((c, i) => c === b[i])).toBe(true);
-    expect(new Set(WAITING.flat()).size).toBe(6);
+    expect(new Set(WAITING.flat()).size).toBe(8);
   });
   it("runs with the clock and never faster than the limit", () => {
     for (const p of [man(4), works(4)]) for (const speed of [1, 2, 2.5, 10, 60]) for (let t = 5000; t < 65e3; t += 977) {

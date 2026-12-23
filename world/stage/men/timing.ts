@@ -12,8 +12,8 @@ export const STILL = 0.22;
 /** Faster than this the hands would blur: the loop then runs at a whole fraction of the clock. */
 export const MAX_RATE = 2.5;
 
-/** Ways to wait, all estimates (D253: weight on one leg, hands on hips, arms folded, rag, watching the coming car). A man owns two of them and changes now and then; men whose numbers differ by 1 or 2 share none. */
-export const WAITING = [["stand_rest", "stand_watch"], ["stand_hips", "stand_wipe"], ["stand_fold", "stand_look"]] as const satisfies readonly (readonly ClipName[])[];
+/** Ways to wait, all estimates (D253: weight on one leg, the wrench hanging in the hand, a hand in the pocket, rag, looking up the line for the coming car). Arms folded and hands on hips stay rare: a hall full of them looks like a strike. A man owns one row and changes now and then; men whose numbers differ by 1 or 2 share no clip. Repeats weigh. */
+export const WAITING = [["stand_tool", "stand_rest", "stand_tool", "stand_fold"], ["stand_look", "stand_wipe", "stand_look", "stand_hips"], ["stand_pocket", "stand_watch", "stand_pocket", "stand_pocket"]] as const satisfies readonly (readonly ClipName[])[];
 
 /** Worker number from the simulation id; men who stand together carry following numbers. */
 const numbers = new Map<string, number>();
@@ -25,7 +25,7 @@ export const spread = (n: number, k: number): number => frac(n * [0.6180339887, 
 
 function waiting(n: number, t: number): ClipName {
   const own = WAITING[n % 3], bout = 22 + 26 * spread(n, 1);
-  return own[(Math.floor(t / 1000 / bout + spread(n, 2)) + Math.floor(n / 3)) % 2];
+  return own[(Math.floor(t / 1000 / bout + spread(n, 2)) + Math.floor(n / 3)) % own.length];
 }
 
 /** What the hands do most in an operation besides pulling a wrench, from its list of movements (chassis_estimates.json: cotter and nail = taps, align = blows, start / light / connect without tightening = fingers). Which clip shows it: estimate. */
@@ -112,6 +112,8 @@ function idle(clip: ClipName, n: number, t: number): Playing {
   return { clip, phase: BENDS.has(clip) ? frac(UPRIGHT[0] + (UPRIGHT[1] - UPRIGHT[0]) * (0.5 - 0.5 * Math.cos(2 * Math.PI * v))) : v };
 }
 const steady = (clip: ClipName, n: number, t: number): Playing => ({ clip, phase: frac(t / 1000 / CLIPS[clip].seconds + spread(n, 0)) });
+/** Big parts are held broadside with the hands where `carry` has them, small ones close to the belly. */
+const held = (what: string | null): ClipName => (what && /small|bolt|nut|pin|tool/.test(what) ? "stand_hold" : "hold_load");
 /** Height (m) above which a driver on his way into the car is drawn sitting. */
 const SEAT = 0.45;
 function play(p: TimedPose, year: Year, t: number): Playing {
@@ -119,10 +121,11 @@ function play(p: TimedPose, year: Year, t: number): Playing {
   switch (p.action) {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();
     case "walk": return moving ? steady("walk", n, t) : calm();
-    case "carry": return moving ? steady("carry", n, t) : idle("stand_hold", n, t);
-    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : p.carrying ? idle("stand_hold", n, t) : calm();
+    case "carry": return moving ? steady("carry", n, t) : idle(held(p.carrying), n, t);
+    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : p.carrying ? idle(held(p.carrying), n, t) : calm();
     case "work": {
       if (moving) return steady(p.carrying ? "carry" : "walk", n, t);
+      if (p.carrying && held(p.carrying) === "hold_load") return idle("hold_load", n, t);
       const h = p.target ? p.target[1] - p.y : { over_frame: year === "1913" ? 0.68 : 0.95, waist: 1, low: 0.45, floor: 0.2, pit: 0.2, overhead: 1.5 }[p.reach], op = shortOf(p.op);
       if (h >= 1.05) return p.carrying ? steady("line_fit", n, t) : hands("high", op, n, t);
       if (h >= 0.86) return p.carrying ? steady("rail_fit", n, t) : hands("line", op, n, t);
