@@ -36,7 +36,7 @@ export class Director {
     this.last = -1;
   }
 
-  set guest(p: { x: number; z: number } | null) { if (this.choreo instanceof ChoreoA) this.choreo.guest = p; }
+  set guest(p: { x: number; z: number } | null) { this.choreo.guest = p; }
 
   /**
    * Whom the drawn lines begin with, as seen from (x, z) looking along (dx, dz): in 1913 the man in view who sets out next for

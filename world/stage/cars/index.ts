@@ -17,6 +17,7 @@ export function createModule(): StageModule {
   const root = new THREE.Group(); root.name = "cars";
   const batches = new Map<string, Batch>();
   let pool: CarPool;
+  const spot = new THREE.Sphere(new THREE.Vector3(), 1.6);
   const view: View = { frustum: new THREE.Frustum(), eye: new THREE.Vector3(), focal: 1000, shadowFar: 60, shadowX: -Infinity, bias: 1 };
   const PV = new THREE.Matrix4(), size = new THREE.Vector2();
   let contacts: Contacts;
@@ -51,7 +52,7 @@ export function createModule(): StageModule {
       const d = ctx.sun.direction; view.shadowX = d.x > 0.05 && d.y > 0.02 ? HALL.maxX - (3.7 * d.x) / d.y - 1 : -Infinity;
       for (const b of batches.values()) b.begin();
       contacts.begin();
-      show.frame(frame, view.eye.z);
+      show.frame(frame, view.eye.z, (x, z) => { spot.center.set(x, 0.4, z); return Math.hypot(x - view.eye.x, z - view.eye.z) < 20 && view.frustum.intersectsSphere(spot); });
       contacts.end();
       pool.draw.begin();
       for (const b of batches.values()) b.end(frameNo);

@@ -7,7 +7,7 @@ import type { Part } from "./batch";
 import { AXLE_Z, GIVE, GROUPS, HUB_Y, Shares, arrivals, groupsOf, rolls, spinning, stand, standOn, wheelMatrix } from "./car";
 import { WHEEL, holding, type Held } from "../handling";
 import { Carry } from "./carry";
-import { Loads, Plant, STARTER_S, type Put } from "./plant";
+import { Loads, Plant, STARTER_S, type Put, type Sees } from "./plant";
 
 const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), W = new THREE.Vector3(), eul = new THREE.Euler(), Q = new THREE.Quaternion();
@@ -26,14 +26,14 @@ export class Show {
     this.plant = new Plant(new Loads(parts), put); this.carry = new Carry(parts, this.plant, put);
   }
   forget(): void { this.turn.clear(); this.row = []; this.roll.clear(); this.spin.clear(); this.carry.forget(); this.plant.forget(); this.shares.forget(); }
-  /** `eyeZ`: only what is far along the line from here is left out. */
-  frame(frame: StageFrame, eyeZ: number): void {
+  /** `eyeZ`: only what is far along the line from here is left out. `sees`: is this place in the visitor's view now? */
+  frame(frame: StageFrame, eyeZ: number, sees?: Sees): void {
     const f: StageFrame = { ...frame, cars: this.shares.apply(frame) };
     this.blockers = [];
     this.carry.hands(f);
     this.taken(f);
     this.cars(f);
-    if (f.year === "1913") this.plant.year1913(f, this.blockers); else { this.plant.eyeZ = eyeZ; this.plant.rowWheels = []; this.plant.year1914(f, this.blockers); this.row = this.plant.rowWheels; }
+    if (f.year === "1913") { this.plant.sees = sees; this.plant.year1913(f, this.blockers); } else { this.plant.eyeZ = eyeZ; this.plant.rowWheels = []; this.plant.year1914(f, this.blockers); this.row = this.plant.rowWheels; }
   }
 
   /** Wheels that a man rolls or lifts now, by car and place, and how each of them is turned about its axle. */
@@ -74,7 +74,8 @@ export class Show {
       if (c.stage === "started") { const t = f.t / 1000; A.makeTranslation(0.0004 * Math.sin(t * 71 + seed * 9), 0.0005 * Math.sin(t * 83), 0); if (!f.paused) M.multiply(A); }
       for (const g of GROUPS) if (has.has(g)) { const m = carry.toCar(f, c, g, M); if (m) put(g, c.id, m, seed, dirt); }
       carry.seen(c.id, has);
-      for (const a of arrivals(c, has)) { B.makeRotationFromEuler(eul.set(a.rx, 0, a.rz)).setPosition(a.x, a.y, a.z).premultiply(M); put(a.group, c.id, B, seed, dirt); }
+      // in 1913 every part comes in the hands of the gang (carry.ts)
+      if (f.year === "1914") for (const a of arrivals(c, has)) { B.makeRotationFromEuler(eul.set(a.rx, 0, a.rz)).setPosition(a.x, a.y, a.z).premultiply(M); put(a.group, c.id, B, seed, dirt); }
       const all = has.has("wheels");
       for (let i = 0; i < 4; i++) {
         const k = c.id * 4 + i, h = this.hand.get(k);
