@@ -38,8 +38,8 @@ const LIFTS: Record<string, number> = { dash: 1700 };
 const FITS: Record<string, number> = { dash: 2200 };
 /** These come with their part but were never in anybody's hands: they show when it sits. */
 const EXTRA = new Set(["hoses", "tank_fit"]);
-/** So long at most a part that had no hands lies beside the car in full view (simulated ms, estimate): then the next man's work needs it. */
-const LIE = 25000;
+/** So long at most a part that had no hands lies beside the car in full view (simulated ms, estimate); it ends sooner when the car gets its next part. */
+const LIE = 120000;
 
 interface Held { from: THREE.Matrix4; m: THREE.Matrix4; t0: number; at: THREE.Vector3; yaw: number; comp: string; crew: number; f: number; hx: number; hz: number }
 const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), S = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), O = new THREE.Matrix4();
@@ -50,7 +50,7 @@ export class Carry {
   private readonly going = new Map<string, { from: THREE.Matrix4; t0: number; arc: number; ms: number }>();
   private readonly had = new Map<number, ReadonlySet<string>>();
   /** 1913: parts the car has by the simulation, but nobody's hands had time for: they still lie on the floor. */
-  private readonly lies = new Map<string, { at: THREE.Matrix4; t0: number }>();
+  private readonly lies = new Map<string, { at: THREE.Matrix4; t0: number; /** Groups the car had just after. */ n?: number }>();
   private readonly out = new THREE.Matrix4();
   private readonly on = stand();
   /** Men who have a tank or a radiator off the table. */
@@ -170,7 +170,8 @@ export class Carry {
     const lead = comp ? `${c.id}/${FITTED[comp][0]}` : key, l = this.lies.get(lead);
     if (l && lead === key) {
       const mid = this.parts.get(g)!.centre, half = HALF[comp] ?? 0.4, free = (m: THREE.Matrix4): boolean => { P0.copy(mid).applyMatrix4(m); return this.plant.hidden(P0.x, P0.y, P0.z, half); };
-      if (f.t - l.t0 >= LIE || f.t < l.t0 || f.dt * f.speed >= 1 || (free(home) && free(l.at))) this.lies.delete(key);
+      if (before?.has(g)) l.n ??= before.size;
+      if ((before && l.n !== undefined && before.size > l.n) || f.t - l.t0 >= LIE || f.t < l.t0 || f.dt * f.speed >= 1 || (free(home) && free(l.at))) this.lies.delete(key);
     }
     if (this.lies.has(lead)) { const own = this.lies.get(key); if (own) this.put(g, `lies/${key}`, own.at, hash(c.id)); return null; }
     this.lies.delete(key);

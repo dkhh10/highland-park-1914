@@ -152,8 +152,8 @@ At 20 of the 50 stands of the east row the rear axle would lie in a column (12 f
 0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
 hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
 **Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
-visitor does not look at the place or men stand before at least 90 % of it, at the latest when somebody takes hold of it. A part for which the hands
-of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most 25 s (E).
+visitor does not look at the place or men stand before it (all of it nearer than 12 m, 90 % farther off), at the latest when somebody takes hold of it. A part for which the hands
+of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E).
 
 **Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
 R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand

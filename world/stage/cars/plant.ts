@@ -115,7 +115,7 @@ const M = new THREE.Matrix4(), N = new THREE.Matrix4(), O = new THREE.Matrix4();
 const TRUCK_WHEELS = [[23.6, 8.8], [23.6, -8.8], [-23.6, 8.8], [-23.6, -8.8]].map(([x, y]) => pose(x, y, 6.7));
 const HORSE_X = -38;
 /** Half the length of a component as it lies on the floor (m); the others are shorter than 0.8 m. */
-export const HALF: Record<string, number> = { frame: 1.27, front_axle: 0.75, rear_axle: 0.75, motor: 0.5, muffler: 0.6 };
+export const HALF: Record<string, number> = { frame: 1.27, front_axle: 0.75, rear_axle: 0.75, motor: 0.5, muffler: 0.6, dash: 0.75, radiator: 0.35, tank: 0.45 };
 
 export class Plant {
   private readonly roll = new Map<string, number>();
@@ -128,15 +128,15 @@ export class Plant {
   sees?: Sees;
   /** The visitor's eye and the men in this picture, for `hidden`. */
   eye?: { x: number; y: number; z: number }; men: readonly ManPose[] = [];
-  /** Can something be laid down or taken away at this place without being seen: out of the visitor's view, or at least 90 % of its width (2 * half) behind men who stand before it (D259)? */
+  /** Can something be laid down or taken away at this place without being seen (D259): out of the visitor's view, or behind men who stand before it; near by all of its width (2 * half) and a hand's breadth more, farther than 12 m 90 % of it? */
   hidden(x: number, y: number, z: number, half: number): boolean {
     if (!this.sees || !this.sees(x, z)) return true; const e = this.eye; if (!e) return false;
-    const D = Math.hypot(x - e.x, z - e.z), a0 = Math.atan2(x - e.x, z - e.z), W = half / D, cover: [number, number][] = [];
+    const D = Math.hypot(x - e.x, z - e.z), a0 = Math.atan2(x - e.x, z - e.z), near = D < 12, W = (half + (near ? 0.1 : 0)) / D, w = near ? 0.14 : 0.18, cover: [number, number][] = [];
     for (const m of this.men) {
-      const d = Math.hypot(m.x - e.x, m.z - e.z); if (d < 0.5 || d > D - 0.3) continue; const high = e.y + ((y + 0.3 - e.y) * d) / D - m.y; if (high > 1.45) continue; // over his shoulder
-      const a = Math.atan2(m.x - e.x, m.z - e.z) - a0, q = a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); cover.push([q - 0.18 / d, q + 0.18 / d]);
+      const d = Math.hypot(m.x - e.x, m.z - e.z); if (d < 0.5 || d > D - 0.3) continue; const high = e.y + ((y + 0.3 - e.y) * d) / D - m.y; if (high > (near ? 1.3 : 1.45)) continue; // over his shoulder
+      const a = Math.atan2(m.x - e.x, m.z - e.z) - a0, q = a - 2 * Math.PI * Math.round(a / (2 * Math.PI)); cover.push([q - w / d, q + w / d]);
     }
-    let n = 0; for (let i = 0; i < 40; i++) { const a = ((i + 0.5) / 20 - 1) * W; if (cover.some(([p, q]) => a > p && a < q)) n++; } return n >= 36;
+    let n = 0; for (let i = 0; i < 40; i++) { const a = ((i + 0.5) / 20 - 1) * W; if (cover.some(([p, q]) => a > p && a < q)) n++; } return n >= (near ? 40 : 36);
   }
   /** Parts of the kits that lie on the floor, and those a gang takes hold of now. */
   private readonly laid = new Set<string>();
@@ -371,6 +371,11 @@ export class Plant {
     } else if (busy) Y = st.r < BACK.down ? LIFT - (LIFT - floorY) * ease((st.r - BACK.home) / (BACK.down - BACK.home)) : floorY + (LIFT - floorY) * ease((st.r - BACK.down - 0.15) / (BACK.end - BACK.down - 0.15)); /* the sling closes round it first, then it rises */;
     if (st.r >= 0 && st.r >= BACK.down) X = hx + (slots[0][0] - hx) * ease((st.r - BACK.down - 0.8) / (BACK.end - BACK.down - 0.8)); // back to where the next one hangs ready
     if (!(away && st.r < 0)) mm.copy(at(X, Y, B.southZ - S, NORTH)).multiply(pose(-26.7, 0, 0));
+    if (busy && !away && st.r >= BACK.down) { // it rises as it lay, a little askew, and turns straight in the sling
+      const k = ease((st.r - BACK.down - 0.15) / (BACK.end - BACK.down - 0.15)), lay = at(hx, 0, B.southZ - hs + 0.018, NORTH).multiply(this.loads.unit("motor", 0, "floor")[1][1]), hangs = at(hx, floorY, B.southZ - hs, NORTH).multiply(pose(-26.7, 0, 0));
+      const P = V(), Q = V(), a = new THREE.Quaternion(), b = new THREE.Quaternion(), one = V(); lay.decompose(P, a, one); mm.decompose(Q, b, one);
+      mm.compose(Q.addScaledVector(P.sub(V().setFromMatrixPosition(hangs)), 1 - k), a.slerp(b, k), one);
+    }
     const trolleyX = X;
     // from here to the end of the operation the car's own motor sits in the frame
     if (st.id >= 0 && mine && !groupsOf(f.year, mine.stage, mine.fitted).has("motor")) { if (st.r >= 0) carMatrix(mine, O2); this.put("motor", `op/${mine.id}`, st.r < 0 ? mm : O2, hash(mine.id), 1); }
