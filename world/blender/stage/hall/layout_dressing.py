@@ -162,7 +162,7 @@ def dress(S, A, year, D, KIT):
         if h01(i, 5, 32) < .28: j = y + 4 + 9 * h01(i, 3, 3); S.put("jug", SILL, j, 3.0, s=.9)
         elif h01(i, 5, 33) < .2: j = y + 5 + 8 * h01(i, 3, 5); S.put("lantern", SILL, j, 3.0)
         for k in range(3) if y + 20 < 725 else ():
-            if h01(i, k, 71) >= .62: continue
+            if h01(i, k, 71) >= .62 or (year == "1914" and 428 < y + 7.45 + k * 5.2 < 438): continue  # there the men of 1914 pass close to the wall
             if year == "1914": S.put(f"sill_junk{int(h01(i, k, 72) * 4) % 4}", 818.28, y + 7.45 + k * 5.2, rz=180)
             else:
                 at = y + 4.2 + k * 5.4 + h01(i, k, 73)
@@ -198,7 +198,9 @@ def dress(S, A, year, D, KIT):
                 y0 = 120 + (i + .5) * 12; x0 = (801.25, 782.5)[r]
                 for j in range(3):
                     k = h01(r, i, j, 84)
-                    if k < .6: S.put("tin_box" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else "oil_can", x0 + 9 * (h01(r, i, j, 85) - .5), y0 + (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1), rz=360 * h01(r, i, j, 88), s=.8)
+                    dx = 9 * (h01(r, i, j, 85) - .5)
+                    if k < .15 or .52 <= k: dx = (abs(dx) + .8) * (-1, 1)[r]  # tins and cans behind the car: it is turned out over the floor before it
+                    if k < .6: S.put("tin_box" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else "oil_can", x0 + dx, y0 + (3.1 + 1.2 * h01(r, i, j, 86)) * (1 if h01(r, i, j, 87) < .5 else -1), rz=360 * h01(r, i, j, 88), s=.8)
     for y in range(150, 720, 45):
         if free(y - 3, y + 3) and not (year == "1914" and 232 < y < 338): S.put("sawdust", 756.8 + 1.6 * h01(y, 6), y + 9 * h01(y, 5))
     for y in (300, 540) if year == "1914" else (168, 258, 380, 460, 640):
