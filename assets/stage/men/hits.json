@@ -625,6 +625,40 @@
      "gain": -0.0
     }
    ]
+  },
+  "push_car_side": {
+   "seconds": 1.367,
+   "hits": [
+    {
+     "phase": 0.244,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.707,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
+  },
+  "push_car_rear": {
+   "seconds": 1.467,
+   "hits": [
+    {
+     "phase": 0.25,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    },
+    {
+     "phase": 0.705,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    }
+   ]
   }
  }
 }
