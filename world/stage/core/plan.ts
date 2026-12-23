@@ -32,7 +32,11 @@ export const COLUMN_X = JOHN_R.rowsX.map(wx); // [middle row, west row]
 /** The switchboards on the west face of the west row's columns stand out so far (m, hall). */
 export const COLUMN_BOARD = 0.21;
 /** What men walk round at a column: the column with its things, and its switchboard. */
-export const columnBox = (i: number, z: number): { x0: number; x1: number; z0: number; z1: number } => ({ x0: COLUMN_X[i] - COLUMN_HALF - (i === 1 ? COLUMN_BOARD : 0), x1: COLUMN_X[i] + COLUMN_HALF, z0: z - COLUMN_HALF - COLUMN_THINGS, z1: z + COLUMN_HALF + COLUMN_THINGS });
+export function columnBox(i: number, z: number): ColumnBox {
+  const x = COLUMN_X[i], bare = { x0: x - COLUMN_HALF, x1: x + COLUMN_HALF, z0: z - COLUMN_HALF, z1: z + COLUMN_HALF };
+  return { x0: bare.x0 - (i === 1 ? COLUMN_BOARD : 0), x1: bare.x1, z0: bare.z0 - COLUMN_THINGS, z1: bare.z1 + COLUMN_THINGS, bare };
+}
+interface ColumnBox { x0: number; x1: number; z0: number; z1: number; bare?: ColumnBox }
 /** Column lines over the whole hall (20-ft grid, phase of the built rows). */
 export const COLUMN_Y_FT: number[] = JOHN_R.facadeY.filter((y) => y > 95 && y < 750);
 export const COLUMN_Z = COLUMN_Y_FT.map(wz);
@@ -128,7 +132,7 @@ export const WAIT_SPOTS: { x: number; z: number; line: 0 | 1 | 2 }[] = (() => {
         if (!SHAFTS_FT.some((s) => z > wz(s.Y[1] + 2) && z < wz(s.Y[0] - 2))) out.push({ x: wx(760.6) + (side = -side) * aside, z, line });
         continue;
       }
-      if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + 0.3)) continue;
+      if (COLUMN_Z.some((c) => Math.abs(c - z) < COLUMN_HALF + COLUMN_THINGS + 0.22)) continue; // clear of what stands against the columns
       if (Math.abs(z - wz(VISITOR_Y_FT)) < 1.6 && line === 1) continue;
       if (line === 0) {
         const g = columnDodge(gapZ(nearestGap(z)));

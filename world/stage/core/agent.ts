@@ -33,9 +33,9 @@ export interface Goal {
 }
 
 export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
-/** How fast a man turns (rad/s): walking, standing; and how fast he gets into the turn (rad/s2). Estimates: a quarter turn takes him about 0.7 s, he looks into a bend AHEAD metres before it, and
- * from STEPS radians on he turns on the spot first, with small steps. */
-const TURN = 3.2, TURN_STAND = 2.6, SPIN = 16, AHEAD = 0.4, STEPS = 1.05, SLOW = 0.3;
+/** How fast a man turns (rad/s): walking, standing; and how fast he gets into the turn (rad/s2). Estimates within what is measured: healthy adults turn on the spot with a peak of 191 +/- 27 degrees a second and
+ * walking with 179 +/- 25 (Sensors 2022, 22, 9322, table 2; facts_men.md). He looks into a bend AHEAD metres before it and keeps his pace; only from STEPS radians on (126 degrees, he goes back) he stops and turns first. */
+const TURN = 3.2, TURN_STAND = 2.6, SPIN = 16, AHEAD = 0.4, STEPS = 2.2, SLOW = 0.3;
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
@@ -181,7 +181,12 @@ export function turnTo(from: number, to: number, max: number): number {
 export const faceTo = (x: number, z: number, tx: number, tz: number): number => Math.atan2(tx - x, tz - z);
 
 /** Obstacle rectangle in world axes. */
-export interface Box { x0: number; x1: number; z0: number; z1: number }
+export interface Box { x0: number; x1: number; z0: number; z1: number; /** The thing itself, without what stands against it: for a man whose place is beside it. */ bare?: Box }
+/** The boxes for this man: one whose place is at a car beside a column is not pushed away from it by the room kept for the column's coats and buckets. */
+export function boxesFor(m: Agent, l: Box[]): Box[] {
+  const g = m.goal; if (!g || !l.some((b) => b.bare && g.x > b.x0 - 0.2 && g.x < b.x1 + 0.2 && g.z > b.z0 - 0.2 && g.z < b.z1 + 0.2)) return l;
+  return l.map((b) => { if (!b.bare || g.x <= b.x0 - 0.2 || g.x >= b.x1 + 0.2 || g.z <= b.z0 - 0.2 || g.z >= b.z1 + 0.2) return b; if (m.x > b.x0 - 0.2 && m.x < b.x1 + 0.2 && m.z > b.z0 - 0.2 && m.z < b.z1 + 0.2) m.inside = true; /* later he walks out, he is not thrown out */ return b.bare; });
+}
 
 /**
  * Moving men give way: pushed sideways out of other men (deterministic, in id order) and out of
@@ -256,7 +261,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(b);
     else strip.set(k, [b]);
   }
-  for (const m of men) if (m.moving && !m.goal?.led && !m.goal?.fixed) { const l = strip.get(Math.floor(m.z / STRIP)); if (!l) continue;
+  for (const m of men) if (m.moving && !m.goal?.led && !m.goal?.fixed) { const near = strip.get(Math.floor(m.z / STRIP)); if (!near) continue; const l = boxesFor(m, near);
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
     if (!m.inside) goRound(m, l, x, z, dt);
     if (!m.inside) continue;

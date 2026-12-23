@@ -8,7 +8,7 @@ import { hash01 } from "../../src/instances";
 import type { Handling, HandlingPhase } from "../contract";
 import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from "../crew";
 import { PUSH } from "../handling";
-import { wrap, Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
+import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
@@ -350,7 +350,7 @@ export class ChoreoA {
     let dock = -1, cost = Infinity;
     for (let k = 0; k < cols * 2; k++) {
       const q = Math.abs((k % cols) - home) + (k >= cols ? 1.5 : 0);
-      if (!taken.has(k) && q < cost) [dock, cost] = [k, q];
+      if (!taken.has(k) && !AT_POST(k) && q < cost) [dock, cost] = [k, q];
     }
     if (dock < 0 && this.parked.length) dock = this.parked.shift()!.dock;
     return dock < 0 ? home : dock;
@@ -654,7 +654,7 @@ export class ChoreoA {
     this.buildCars(t);
     if (!this.jump && dt > 0 && dt < 1) separate(this.men, this.boxes, dt, this.guest);
     this.men.forEach((a, i) => {
-      if (this.jump && a.placed && !a.goal?.fixed) for (const b of this.boxes) pushOut(a, [b], 0.2);
+      if (this.jump && a.placed && !a.goal?.fixed) for (const b of boxesFor(a, this.boxes)) pushOut(a, [b], 0.2);
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0[i], a.z - z0[i]) / dt : 0);
     });
     this.buildPiles(t);
@@ -763,8 +763,10 @@ const OWED = 25000;
 const REACH = 600, GRIP = 500;
 /** +1 when the stand lies to the left of the truck, -1 to the right. */
 const sideOf = (r: Run, standX: number): 1 | -1 => (Math.cos(r.heading) * (standX - r.x) >= 0 ? 1 : -1); // left of forward is (cos h, -sin h)
+/** The rear row of trucks is level with the last columns: there is no room for the men between truck and column. */
+const AT_POST = (k: number): boolean => { const [x, z] = dockAt(k); return COLUMN_X.some((c) => Math.abs(c - x) < 1.13 && COLUMN_Z.some((d) => Math.abs(d - z) < 1.6)); };
 export function dockAt(k: number): P2 {
-  const cols = A.dockCols, X0 = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols), post = COLUMN_X.map((x) => x / 0.3048).find((x) => Math.abs(x - X0) < 2.6), X = post === undefined ? X0 : post + (X0 < post ? -2.6 : 2.6); // beside a column, not in it
+  const cols = A.dockCols, X = A.dockX[0] + ((k % cols) + 0.5) * ((A.dockX[1] - A.dockX[0]) / cols);
   return [wx(X), wz(A.dockY[k >= cols ? 1 : 0])];
 }
 /** What a man cannot stand in: frame with motor, and the four wheels (cars stand crosswise, so x is their length). */
