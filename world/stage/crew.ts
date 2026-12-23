@@ -69,15 +69,17 @@ const left = (part: CrewPart, way: number): [number, number] => (part === "rear_
 /** 0 until `a`, 1 from `b` to `c`, 0 again from `d` on. */
 const between = (w: number, a: number, b: number, c: number, d: number): number => ease((w - a) / (b - a)) * (1 - ease((w - c) / (d - c)));
 /**
- * The wheels are on the car already when the motor comes: the near front wheel stands from 0.89 to 1.65 m ahead of the car's middle, the running-board bracket at 0.1 m, both out to
- * 0.8 m at the left. The man in front goes past ahead of the wheel, the two at its side between wheel and bracket, one half a step behind the other. [ahead, left] (m) from where the
- * motor has him; nothing at either end of the way, where lift and seat are made for his place. Estimates (F50).
+ * The wheels are on the car already when the motor comes: the near front wheel stands from 0.89 to 1.65 m ahead of the car's middle, the running-board bracket at 0.08 m (4 cm thick,
+ * knee-high), both out to 0.8 m at the left. The man in front goes past ahead of the wheel, the one at the crank case steps back past its other side, the one at the gear case comes
+ * straight in and stands astride the bracket (men). At the pile, where nothing is in their way, the two at its side stand a little apart. [ahead, left] (m) from where the motor has
+ * him; nothing at the car, where seat is made for his place. Estimates (F50).
  */
 const aside = (part: CrewPart, slot: number, way: number): [number, number] => {
   if (part !== "motor") return [0, 0];
   if (slot === 1) return [0.16 * between(way, 0, 0.28, 0.68, 0.95), 0];
-  if (slot === 0) { const w = between(way, 0.4, 0.62, 0.94, 1); return [-0.12 * w, -0.06 * w]; }
-  const w = between(way, 0.5, 0.72, 0.9, 1); return slot === 2 ? [0.08 * w, 0.13 * w] : [0, 0];
+  const apart = 0.08 * (1 - ease(way / 0.3));
+  if (slot === 0) { const w = between(way, 0.4, 0.62, 0.94, 1); return [apart - 0.18 * w, -0.06 * w]; }
+  return slot === 2 ? [-apart, 0] : [0, 0];
 };
 /** Where a man stands. `way` 0 at the kit, 1 at the car: 0 in reach, grip and lift, `u` in move, 1 in seat and release. */
 export function crewSpot(part: CrewPart, slot: number, car: Car, way: number): Spot {
