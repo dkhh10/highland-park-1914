@@ -120,9 +120,19 @@ const SEAT = 0.45;
  * A man with a part in his hands (world/stage/handling.ts). The clip runs along the phases of the table, so his body, the part and the
  * operation's time cannot come apart. `_r`: the part is at his right hand while he brings it, on the right side of the car.
  */
+/** Parts of the tables world/stage/fetch.ts and crew.ts by name (this file imports nothing that needs three.js; timing.test.ts holds them against the tables). */
+export const FETCHED: ReadonlySet<string> = new Set(["tank", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]);
+/** Last frame of a clip that runs through once: its end never blends into its beginning. */
+const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds * 30);
+/** One pass through a clip that has the phases of the table in it. */
+function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * Math.max(0, Math.min(1, h.u))) * END(clip) }; }
 function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
   // the finished car of 1913: one at its left side, the others behind it; before it rolls they stand with their weight against it
   if (h.part === "car") { const who: ClipName = h.slot === 0 ? "push_car_side" : "push_car_rear"; return moving && h.phase === "move" ? steady(who, n, 0) : idle(`${who}_stand`, n, t); }
+  // tank and radiator of 1914, in the arms of one man (world/stage/fetch.ts)
+  if (FETCHED.has(h.part)) { const e = h.at[1] === "r" || h.at === "r" ? "r" : "l"; return h.phase === "move" ? (moving ? steady(`fetch_carry_${e}`, n, 0) : idle(`fetch_hold_${e}`, n, t)) : once(h.phase === "seat" || h.phase === "release" ? `fetch_seat_${e}` : `fetch_lift_${e}`, h); }
+  // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top
+  if (BORNE.has(h.part)) return GUIDES.has(`${h.part} ${h.slot}`) ? once("crew_guide", h) : h.phase === "move" ? (moving ? steady("crew_walk", n, 0) : { clip: "crew_lift", phase: END("crew_lift") }) : once(h.phase === "seat" || h.phase === "release" ? "crew_seat" : "crew_lift", h);
   if (!/^wheel/.test(h.part)) return null;
   const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), run = (clip: ClipName): Playing => ({ clip, phase: frac((u * h.ms) / 1000 / CLIPS[clip].seconds) });
   switch (h.phase) {
@@ -132,7 +142,7 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
     case "start": return run("wheel_nut");
     case "rundown": return run("wheel_wrench");
     case "tighten": return { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
-    default: { const c = CLIPS[lift], [a, b] = c.phases![h.phase], last = 1 - 1 / Math.round(c.seconds * 30); return { clip: lift, phase: (a + (b - a) * u) * last }; }   // one pass: never blends the end into the beginning
+    default: return once(lift, h);
   }
 }
 function play(p: TimedPose, year: Year, t: number): Playing {
@@ -175,7 +185,7 @@ export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spre
 /** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. Nobody sidesteps faster than 0.9 m/s. */
 export interface Side { across: number; on: boolean; /** +1 ahead, -1 backwards: one end of a long load goes backwards */ along?: number }
 export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: number, dt: number): ClipName {
-  const way = Math.hypot(dx, dz); if (clip !== "carry") { s.across = s.along = 0; s.on = false; return clip; }
+  const way = Math.hypot(dx, dz); if (clip !== "carry" && clip !== "crew_walk") { s.across = s.along = 0; s.on = false; return clip; }
   if (way > 1e-4) s.across += ((dx * Math.cos(heading) - dz * Math.sin(heading)) / way - s.across) * Math.min(1, dt / 0.15);
   if (way > 1e-4) s.along = (s.along ?? 0) + ((dx * Math.sin(heading) + dz * Math.cos(heading)) / way - (s.along ?? 0)) * Math.min(1, dt / 0.15);
   const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;

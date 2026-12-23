@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Handling, Year } from "../../contract";
+import type { Handling, HandlingPhase, Year } from "../../contract";
 import { run } from "../../core/test/helpers";
+import { CREWED } from "../../crew";
+import { FETCH } from "../../fetch";
 import { STEPS } from "../../handling";
 import { CLIPS } from "../clipdata";
-import { aside, BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
+import { aside, BLOWS, BORNE, clipOf, FETCHED, FINGERS, GUIDES, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -20,6 +22,16 @@ describe("clip and phase of a man", () => {
     expect(src).not.toMatch(/^(let|var) /m);
     expect(src).not.toMatch(/Math\.random|Date\.|performance/);
   });
+  it("knows the parts of the grip tables, and plays each phase of theirs from its first to its last picture", () => {
+    expect([...FETCHED].sort()).toEqual(Object.keys(FETCH).sort()); expect([...BORNE].sort()).toEqual(Object.keys(CREWED).sort());
+    expect([...GUIDES]).toEqual(Object.entries(CREWED).flatMap(([p, c]) => c.men.flatMap((m, i) => (m.ready ? [`${p} ${i}`] : []))));
+    const at = (part: string, slot: number, phase: HandlingPhase, u: number) => { const p = { id: "w5", y: 0, action: "work", reach: "low", op: null, speed: 0, target: null, carrying: null, handling: { part, at: "l", slot, crew: 1, phase, u, ms: 1000, carId: 1 } } as TimedPose; return [clipOf(p, "1914", 5000), phaseOf(p, "1914", 5000, 1)] as [string, number]; };
+    for (const [part, slot, chain] of [["radiator", 0, ["reach", "grip", "lift"]], ["tank", 0, ["seat", "release"]], ["motor", 0, ["reach", "grip", "lift"]], ["motor", 1, ["seat", "release"]], ["motor", 3, ["seat", "release"]]] as [string, number, HandlingPhase[]][]) {
+      let last = -1; const clip = at(part, slot, chain[0], 0)[0]; expect(at(part, slot, chain[0], 0)[1]).toBeCloseTo(0, 3);
+      for (const f of chain) for (let u = 0; u <= 1; u += 0.1) { const [c, q] = at(part, slot, f, u); expect(c).toBe(clip); expect(q).toBeGreaterThanOrEqual(last - 1e-3); expect(q).toBeLessThan(1); last = q; }
+      expect(last).toBeGreaterThan(0.95);
+    }
+  });
   it("gives every man of both years a clip that exists, and no walking clip to a man who stands", () => {
     for (const year of ["1913", "1914"] as Year[]) {
       const seen = new Set<string>(), bad: string[] = [];
@@ -29,7 +41,7 @@ describe("clip and phase of a man", () => {
           const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
           if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
           else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !(["walk", "carry", "push"].includes(c) || (p.handling && !/_(hold|roll)_/.test(c)) || (p.handling && CLIPS[c].speed > 0))) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
-          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying) || (p.handling && c.startsWith("wheel_hold")))) bad.push(`${p.id} waits in ${c}`);
+          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying) || (p.handling && !CLIPS[c].speed))) bad.push(`${p.id} waits in ${c}`);
         }
       });
       expect(bad.slice(0, 5)).toEqual([]);
