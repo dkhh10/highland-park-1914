@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Year } from "../../contract";
+import type { Handling, HandlingPhase, Year } from "../../contract";
 import { run } from "../../core/test/helpers";
+import { CREWED } from "../../crew";
+import { FETCH } from "../../fetch";
+import { STEPS } from "../../handling";
 import { CLIPS } from "../clipdata";
-import { BLOWS, clipOf, FINGERS, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, STILL, TAPS, WAITING, walk, type Gait, type TimedPose } from "../timing";
+import { aside, BLOWS, BORNE, clipOf, FETCHED, FINGERS, GUIDES, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -19,6 +22,16 @@ describe("clip and phase of a man", () => {
     expect(src).not.toMatch(/^(let|var) /m);
     expect(src).not.toMatch(/Math\.random|Date\.|performance/);
   });
+  it("knows the parts of the grip tables, and plays each phase of theirs from its first to its last picture", () => {
+    expect([...FETCHED].sort()).toEqual(Object.keys(FETCH).sort()); expect([...BORNE].sort()).toEqual(Object.keys(CREWED).sort());
+    expect([...GUIDES]).toEqual(Object.entries(CREWED).flatMap(([p, c]) => c.men.flatMap((m, i) => (m.ready ? [`${p} ${i}`] : []))));
+    const at = (part: string, slot: number, phase: HandlingPhase, u: number) => { const p = { id: "w5", y: 0, action: "work", reach: "low", op: null, speed: 0, target: null, carrying: null, handling: { part, at: "l", slot, crew: 1, phase, u, ms: 1000, carId: 1 } } as TimedPose; return [clipOf(p, "1914", 5000), phaseOf(p, "1914", 5000, 1)] as [string, number]; };
+    for (const [part, slot, chain] of [["radiator", 0, ["reach", "grip", "lift"]], ["tank", 0, ["seat", "release"]], ["motor", 0, ["reach", "grip", "lift"]], ["motor", 1, ["seat", "release"]], ["motor", 3, ["seat", "release"]]] as [string, number, HandlingPhase[]][]) {
+      let last = -1; const clip = at(part, slot, chain[0], 0)[0]; expect(at(part, slot, chain[0], 0)[1]).toBeCloseTo(0, 3);
+      for (const f of chain) for (let u = 0; u <= 1; u += 0.1) { const [c, q] = at(part, slot, f, u); expect(c).toBe(clip); expect(q).toBeGreaterThanOrEqual(last - 1e-3); expect(q).toBeLessThan(1); last = q; }
+      expect(last).toBeGreaterThan(0.95);
+    }
+  });
   it("gives every man of both years a clip that exists, and no walking clip to a man who stands", () => {
     for (const year of ["1913", "1914"] as Year[]) {
       const seen = new Set<string>(), bad: string[] = [];
@@ -27,8 +40,8 @@ describe("clip and phase of a man", () => {
         for (const p of f.men) {
           const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
           if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
-          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 : !["walk", "carry", "push"].includes(c)) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
-          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying))) bad.push(`${p.id} waits in ${c}`);
+          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 && !(c.startsWith("wheel_roll") && p.speed > 0) /* the wheel still creeps, and the way moves his feet */ : !(["walk", "carry", "push"].includes(c) || (p.handling && !/_(hold|roll)_/.test(c)) || (p.handling && CLIPS[c].speed > 0))) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
+          if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying) || (p.handling && !CLIPS[c].speed))) bad.push(`${p.id} waits in ${c}`);
         }
       });
       expect(bad.slice(0, 5)).toEqual([]);
@@ -77,7 +90,7 @@ describe("clip and phase of a man", () => {
   });
   it("steps by the ground really gone, the same for everyone who counts along", () => {
     const g: Gait = { clip: "", phase: 0, x: 0, z: 0 }, p = { ...man(7, { action: "walk", speed: 1.2 }), x: 0, z: 0 }; walk(g, p, "walk", 1 / 60, 1); const from = g.phase; let turns = 0, was = from;
-    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
+    const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7) * widthOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
     expect(turns).toBe(10); expect(Math.min(Math.abs(g.phase - from), 1 - Math.abs(g.phase - from))).toBeLessThan(1e-6);
     const h = g.phase; walk(g, p, "walk", 1 / 60, 1); expect(g.phase).toBe(h);
   });
@@ -103,5 +116,36 @@ describe("hit marks", () => {
       expect(CLIPS[n as keyof typeof CLIPS]?.seconds, n).toBe(c.seconds); expect(c.hits.length).toBeGreaterThan(0);
       let last = -1; for (const h of c.hits) { expect(h.phase).toBeGreaterThanOrEqual(last); last = h.phase; expect(h.phase).toBeLessThan(1); expect(["L", "R"]).toContain(h.hand); expect(["wrench", "tighten", "hammer", "tap", "set", "brace", "heel"]).toContain(h.kind); expect(Math.abs(h.gain)).toBeLessThan(20); }
     }
+  });
+  it("walks his steps backwards when he goes backwards with a load", () => {
+    const go = (dz: number) => { const s: Side = { across: 0, on: false }; for (let i = 0; i < 60; i++) aside(s, "carry", 0, dz / 60, 0, 1 / 60); return steps(s); };
+    expect([go(1.2), go(-1.2), go(0.4), go(-0.4)]).toEqual([1, -1, 1, -1]);
+    const s: Side = { across: 0, on: false, along: -1 }; aside(s, "walk", 0, -1, 0, 0.1); expect(steps(s)).toBe(1);
+  });
+  it("steps sideways with a load when he faces across his way, and only then", () => {
+    const go = (dx: number, dz: number, h: number) => { const s = { across: 0, on: false }; let c = ""; for (let i = 0; i < 60; i++) c = aside(s, "carry", dx / 60, dz / 60, h, 1 / 60); return [c, Math.sign(s.across)] as const; };
+    expect(go(.45, 0, 0)).toEqual(["carry_side", 1]); expect(go(-.45, 0, 0)).toEqual(["carry_side", -1]); expect(go(0, .45, 0)[0]).toBe("carry"); expect(go(0, .45, Math.PI / 2)).toEqual(["carry_side", -1]); expect(go(.45, .1, Math.PI)).toEqual(["carry_side", -1]);
+    expect(aside({ across: 1, on: true }, "walk", 1, 0, 0, .1)).toBe("walk");
+  });
+});
+
+describe("a wheel in his hands", () => {
+  const man = (phase: Handling["phase"], u: number, at = "fr", ms = 1300): TimedPose => ({ id: "w7", y: 0, action: "work", reach: "low", op: "chassis.B.op33", speed: phase === "roll" ? 1 : 0, target: [0, 0.7, 0], carrying: null, handling: { part: `wheel_${at[0]}`, at, slot: 0, crew: 1, phase, u, ms, carId: 1 } });
+  it("runs the lifting clip once, forward, without a jump between the phases and without meeting its own beginning", () => {
+    for (const at of ["fr", "fl"]) {
+      let last = -1; const ends: number[] = [];
+      for (const ph of ["regrip", "lift", "seat", "release"] as const) for (let i = 0; i <= 50; i++) {
+        const q = playOf(man(ph, i / 50, at), "1914", 0); expect(q.clip).toBe(`wheel_lift_${at[1]}`); expect(q.phase).toBeGreaterThanOrEqual(last - 1e-9); if (last >= 0) expect(q.phase - last).toBeLessThan(0.02); last = q.phase; if (i === 50) ends.push(q.phase);
+      }
+      expect(last).toBeLessThan(1); expect(last).toBeGreaterThan(0.98); expect(ends.length).toBe(4);
+    }
+  });
+  it("has a clip for every phase of the table, and time standing still stops him", () => {
+    for (const s of STEPS.wheel) for (const at of ["fr", "rl"]) { const p = man(s.phase, 0.4, at, s.s * 1000), a = playOf(p, "1914", 1000), b = playOf(p, "1914", 9000); expect(a.clip).toMatch(/^wheel_/); expect(b).toEqual(a); }
+  });
+  it("stands and waits with the wheel at his hand when he is there before the car", () => { const a = playOf(man("roll", 1, "fl"), "1914", 1000), b = playOf(man("roll", 1, "fl"), "1914", 60000); expect(a.clip).toBe("wheel_hold_l"); expect(b.clip).toBe(a.clip); expect(playOf(man("roll", 0.99, "fl"), "1914", 1000).clip).toBe("wheel_roll_l"); });
+  it("the clip was made from the table: its phases have the table's lengths", () => {
+    const c = CLIPS.wheel_lift_r, names = ["regrip", "lift", "seat", "release"], all = STEPS.wheel.filter((s) => names.includes(s.phase)), sum = all.reduce((q, s) => q + s.s, 0);
+    for (const s of all) { const [a, b] = c.phases![s.phase]; expect((b - a) * sum).toBeCloseTo(s.s, 1); }
   });
 });

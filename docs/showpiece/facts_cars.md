@@ -91,7 +91,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Way down for tanks | same kind of slide | none | E |
 | Radiator slide | steep wooden trough with plank sides, table with a lip at its foot | S001 plate leaf 168, R012 | shape S, sizes E |
 | Where the slides end | one table between lines 1 and 2, used from both sides, one west of line 3 | room for the men; the place of a table is not in a source | E |
-| Wheel chute from the floor above, wheels on edge in rows | 36 x 12 clear | S147 p.23, S106 plan; R012 | E |
+| Wheels at the line, 1914 | stand on their treads in rows beside the lines, one behind the other along the line, up to 20 to a row, 14.5 cm apart (hub length of the model), up to 5 cm out of line; more lie flat behind the row | R013 (S001 p.146): wheels stand on their treads in a row beside the line | S that they stand so; numbers, spacing and the flat ones E |
 | Belt casing of a chain drive | riveted sheet steel, dark below, light above | R015 to R017 | shape S, sizes E |
 | Motor starting | grooved wheels in the floor under the rear tyres, weighted lever | S147 p.23, R016 | E in size; one pair per line at the end of operation 44 (E) |
 | Exhaust hood | sheet-iron box in a pipe frame with a duct, hose to the tail pipe | R018 | shape S, sizes E; weathered galvanised sheet, seams and rivets E |
@@ -119,6 +119,18 @@ by its sides. The hand places are those of the men's clips (1.02 m up, 0.36 m ah
 man), so the part follows the hands, not the other way round. When a man fetches a part inside an operation is an estimate; the times
 of the operation are untouched. A dash turns with its wheel towards him in 1.7 s while it comes off the table; the next one slides down
 1.4 s after the first was taken.
+
+**Wheels of 1914 in the hands of the men (D259).** One table, `world/stage/handling.ts`, holds grips, times and places for core, men, cars
+and the test `cars/test/contact.test.ts`. Sources: two men put on the four wheels and place the nuts (S001 p.149, operation 33); front wheels
+first (S143); a man keeps two standing wheels upright with one hand on each (R013). Not found, so **estimates**: that a man rolls the wheel on
+its tread with one hand on top (1 m/s), takes it left and right a little below the middle, lifts it with bent knees and slides it on over
+the last 12 cm; the share of each step in the time of the operation; the mass of 11.3 kg (25 lb); the wrench for running down and tightening
+(S001 p.135 names a special nut brace, but not for this operation). The time and the crew of the operation are those of the simulation.
+**Not shown honestly:** the man between line 1 and the east wall has no floor for a row; each of his wheels is suddenly there, standing at
+the hub, when he begins with it (10 m from the guided walk). The test names this one exception.
+
+**Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers from the
+left with the other hand against the tank and one pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`).
 
 **Estimate: heavy parts of 1913.** The crews are those of the simulation; who takes which corner is not in a source (`HAUL` in
 `world/stage/core/ops.ts`): front axle one man, rear axle two, frame three, motor three (two at the side with both hands under it, one at its

@@ -7,6 +7,8 @@ import { CLIPS } from "../clipdata";
 
 const FILE = resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin");
 interface Clip { at: number; frames: number }
+/** Steps from frame to frame that are played: a clip with `phases` runs once (timing.test.ts), so its end never meets its beginning. */
+const played = (c: string, q: Clip): number => q.frames - (CLIPS[c as keyof typeof CLIPS]?.phases ? 1 : 0);
 describe.skipIf(!existsSync(FILE))("crowd.bin", async () => {
   await MeshoptDecoder.ready;
   const u8 = readFileSync(FILE), n = u8.readUInt32LE(0), h = JSON.parse(u8.subarray(4, 4 + n).toString()), dir = new Map<string, any[]>(h.blocks.map((b: any[]) => [b[0], b]));
@@ -20,7 +22,7 @@ describe.skipIf(!existsSync(FILE))("crowd.bin", async () => {
     const bad: string[] = [];
     for (const b of h.bodies) {
       const R = wide(b.name + ".rows", b.frames, b.stride), st = b.stride / 2;
-      for (const [c, q] of Object.entries<Clip>(b.clips)) for (let f = 0; f < q.frames; f++) for (let j = 0; j < h.bones; j++) {
+      for (const [c, q] of Object.entries<Clip>(b.clips)) for (let f = 0; f < played(c, q); f++) for (let j = 0; j < h.bones; j++) {
         const o = (q.at + f) * st + j * 7, p = (q.at + ((f + 1) % q.frames)) * st + j * 7; let dot = 0, a = 0, d = 0; // quaternion and shift per bone
         for (let e = 0; e < 4; e++) { dot += R[o + e] * R[p + e]; a += R[o + e] ** 2; d += R[p + e] ** 2; }
         const turn = (2 * Math.acos(Math.min(1, Math.abs(dot) / Math.sqrt(a * d))) * 180) / Math.PI;
@@ -32,9 +34,10 @@ describe.skipIf(!existsSync(FILE))("crowd.bin", async () => {
   it("lets no cloth jump between two frames", () => {
     const bad: string[] = [];
     for (const p of h.parts) {
-      if (!dir.has(p.name + ".w")) continue;
+      if (!p.k) continue; // heads, tools and rags have no cloth; an outfit without its movements is an error
+      if (!dir.has(p.name + ".w")) { bad.push(`${p.name}: movements missing`); continue; }
       const w = new Int16Array(block(p.name + ".w").buffer), st = dir.get(p.name + ".w")![4] / 2;
-      for (const [c, q] of Object.entries<Clip>(p.clips)) for (let f = 0; f < q.frames; f++) { let d = 0; for (let j = 0; j < st; j++) d = Math.max(d, Math.abs(w[(q.at + f) * st + j] - w[(q.at + ((f + 1) % q.frames)) * st + j]) / 32767); if (d > 1.1) bad.push(`${p.name} ${c} frame ${f}: ${d.toFixed(2)} of the range`); }
+      for (const [c, q] of Object.entries<Clip>(p.clips)) for (let f = 0; f < played(c, q); f++) { let d = 0; for (let j = 0; j < st; j++) d = Math.max(d, Math.abs(w[(q.at + f) * st + j] - w[(q.at + ((f + 1) % q.frames)) * st + j]) / 32767); if (d > 1.1) bad.push(`${p.name} ${c} frame ${f}: ${d.toFixed(2)} of the range`); }
     }
     expect(bad.slice(0, 6)).toEqual([]);
   });

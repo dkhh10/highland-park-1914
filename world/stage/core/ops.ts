@@ -81,7 +81,7 @@ export const GANG_PLACES: Record<number, PlaceId[][]> = {
 export const WAIT_PLACES: [number, number][] = [[0.42, 0.84], [2.08, -0.4], [-0.42, -0.84], [2.05, 0.4], [-0.42, 0.84], [0.42, -0.84]];
 
 /** Share of op04 after which a component has left the floor beside the stand (order S142 p.761, S143 p.443; shares are estimates). */
-export const KIT_USED_AT: Record<string, number> = { front_axle: 0.35, rear_axle: 0.6, frame: 0.4, motor: 0.08, dash: 0.28, tank: 0.42, muffler: 0.58, radiator: 0.72, small_parts: 0.9 };
+export const KIT_USED_AT: Record<string, number> = { front_axle: 0.62, rear_axle: 0.8, frame: 0.4, motor: 0.08, dash: 0.28, tank: 0.42, muffler: 0.58, radiator: 0.72, small_parts: 0.9 };
 
 /**
  * Who brings a part from its kit to the car in 1913: men of the gang (index) and where each stands while it goes on
@@ -107,8 +107,10 @@ export const HAUL: Record<string, { home: [number, number]; men: { i: number; at
   frame: { home: [0, 0], men: [{ i: 0, at: [1.68, 0], face: [-1, 0] }, { i: 1, at: [-1.7, 0.27], face: [1, 0] }, { i: 2, at: [-1.7, -0.27], face: [1, 0] }] },
   motor: { home: [0.66, 0], men: [{ i: 1, at: [0.7, 0.5], face: [-0.3, -0.95] }, { i: 0, at: [1.8, 0.22], face: [-1, 0] }, { i: 2, at: [0.16, 0.46], face: [0.4, -0.92] }], ready: { i: 3, at: [0.42, -0.68], face: [0, 1] } },
 };
-/** Walking pace of a group with a heavy part (m/s, estimate) and how long they hold it over its place before it goes down (ms). */
-export const HAUL_PACE = 0.45, HAUL_OVER = 700;
+/** Walking pace of a group with a heavy part (m/s, estimate). */
+export const HAUL_PACE = 0.45;
+/** And no faster than this on the average when the operation is short: beyond it side steps slide (m/s, estimate). */
+export const HAUL_TOP = 0.7;
 /** The carrier's timetable (ms before the part goes on): sets out for the kit, leaves with it, having spent `up` raising it; and how long his hands stay on it afterwards. Estimates. */
 export const CARRY = { go: 14000, lift: 7000, up: 900, hold: 2000 } as const;
 /** 1914: parts that a man takes from the stock beside or over the line and holds until the car is there. Hands reach the car after this share of the operation. */

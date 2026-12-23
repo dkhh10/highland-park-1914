@@ -1,11 +1,11 @@
 // Which clip a man plays and where in it he is: a pure function of his pose, the year and the time, with no state
 // and no three.js, so that picture and sound can never disagree. The blows inside a clip are in
 // assets/stage/men/hits.json (docs/showpiece/men_format.md, section 6).
-import type { ManPose, Year } from "../contract";
+import type { Handling, ManPose, Year } from "../contract";
 import { CLIPS, type ClipName } from "./clipdata";
 
 export type { ClipName };
-export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying">;
+export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying" | "handling">;
 
 /** Slower than this (m/s) a man stands. */
 export const STILL = 0.22;
@@ -116,13 +116,43 @@ const steady = (clip: ClipName, n: number, t: number): Playing => ({ clip, phase
 const held = (what: string | null): ClipName => (what && /small|bolt|nut|pin|tool/.test(what) ? "stand_hold" : "hold_load");
 /** Height (m) above which a driver on his way into the car is drawn sitting. */
 const SEAT = 0.45;
+/**
+ * A man with a part in his hands (world/stage/handling.ts). The clip runs along the phases of the table, so his body, the part and the
+ * operation's time cannot come apart. `_r`: the part is at his right hand while he brings it, on the right side of the car.
+ */
+/** Parts of the tables world/stage/fetch.ts and crew.ts by name (this file imports nothing that needs three.js; timing.test.ts holds them against the tables). */
+export const FETCHED: ReadonlySet<string> = new Set(["tank", "dash", "radiator"]), BORNE: ReadonlySet<string> = new Set(["front_axle", "rear_axle", "frame", "motor"]), GUIDES: ReadonlySet<string> = new Set(["motor 3"]);
+/** Last frame of a clip that runs through once: its end never blends into its beginning. */
+const END = (clip: ClipName): number => 1 - 1 / Math.round(CLIPS[clip].seconds * 30);
+/** One pass through a clip that has the phases of the table in it. */
+function once(clip: ClipName, h: Handling): Playing { const p = CLIPS[clip].phases?.[h.phase]; if (!p) return { clip, phase: 0 }; return { clip, phase: (p[0] + (p[1] - p[0]) * Math.max(0, Math.min(1, h.u))) * END(clip) }; }
+function handles(h: Handling, n: number, t: number, moving: boolean): Playing | null {
+  // the finished car of 1913: one at its left side, the others behind it; before it rolls they stand with their weight against it
+  if (h.part === "car") { const who: ClipName = h.slot === 0 ? "push_car_side" : "push_car_rear"; return moving && h.phase === "move" ? steady(who, n, 0) : idle(`${who}_stand`, n, t); }
+  // tank, dash and radiator of 1914, in the arms of one man (world/stage/fetch.ts)
+  if (FETCHED.has(h.part)) { const e = h.at[1] === "r" || h.at === "r" ? "r" : "l"; return h.phase === "move" ? (moving ? steady(`fetch_carry_${e}`, n, 0) : idle(`fetch_hold_${e}`, n, t)) : once(h.phase === "seat" || h.phase === "release" ? `fetch_seat_${e}` : `fetch_lift_${e}`, h); }
+  // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top
+  if (BORNE.has(h.part)) return GUIDES.has(`${h.part} ${h.slot}`) ? once("crew_guide", h) : h.phase === "move" ? (moving ? steady("crew_walk", n, 0) : { clip: "crew_lift", phase: END("crew_lift") }) : once(h.phase === "seat" || h.phase === "release" ? "crew_seat" : "crew_lift", h);
+  if (!/^wheel/.test(h.part)) return null;
+  const side = h.at[1] === "l" ? "l" : "r", lift: ClipName = `wheel_lift_${side}`, u = Math.max(0, Math.min(1, h.u)), run = (clip: ClipName): Playing => ({ clip, phase: frac((u * h.ms) / 1000 / CLIPS[clip].seconds) });
+  switch (h.phase) {
+    case "reach": case "grip": return { clip: lift, phase: 0 };   // stands behind the wheel; the hand comes down on it
+    case "roll": case "move": if (h.u >= 1) return idle(`wheel_hold_${side}`, n, t);   // there already: he waits for the car, the hand on the tread
+      return steady(`wheel_roll_${side}`, n, 0);   // the way moves his feet (`walk`)
+    case "start": return run("wheel_nut");
+    case "rundown": return run("wheel_wrench");
+    case "tighten": return { clip: "wheel_wrench", phase: 0.385 + 0.4 * u };   // two slow pulls, the first the strongest
+    default: return once(lift, h);
+  }
+}
 function play(p: TimedPose, year: Year, t: number): Playing {
+  const own = p.handling && handles(p.handling, numberOf(p.id), t, p.speed > STILL); if (own) return own;
   const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();
     case "walk": return moving ? steady("walk", n, t) : calm();
     case "carry": return moving ? steady("carry", n, t) : idle(held(p.carrying), n, t);
-    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : p.carrying ? idle(held(p.carrying), n, t) : calm();
+    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : moving ? steady(p.carrying ? "carry" : "walk", n, t) : p.carrying ? idle(held(p.carrying), n, t) : calm();   // who has just arrived walks until he stands
     case "work": {
       if (moving) return steady(p.carrying ? "carry" : "walk", n, t);
       if (p.carrying && held(p.carrying) === "hold_load") return idle("hold_load", n, t);
@@ -149,12 +179,24 @@ export function clipOf(p: TimedPose, year: Year, t: number, speed = 1): ClipName
 export function phaseOf(p: TimedPose, year: Year, t: number, speed = 1): number { return play(p, year, clock(t, speed)).phase; }
 
 /** Height of man n against the figure he is made from. */
-export const sizeOf = (n: number): number => 0.952 + 0.085 * spread(n, 1);
-/** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. */
+export const sizeOf = (n: number): number => 0.926 + 0.062 * (spread(n, 1) + spread(n, 3));
+/** Breadth and depth of a man against his height, 0.93 slight to 1.09 heavy (estimate). */
+export const widthOf = (n: number): number => 0.93 + 0.08 * (spread(n, 2) + spread(n, 4));
+/** A man who carries his end of a long part faces it and steps sideways: how much of his way lies across his facing (-1 to his right, 1 to his left), eased so that he does not change feet at every turn. Nobody sidesteps faster than 0.9 m/s. */
+export interface Side { across: number; on: boolean; /** +1 ahead, -1 backwards: one end of a long load goes backwards */ along?: number }
+export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: number, dt: number): ClipName {
+  const way = Math.hypot(dx, dz); if (clip !== "carry" && clip !== "crew_walk") { s.across = s.along = 0; s.on = false; return clip; }
+  if (way > 1e-4) s.across += ((dx * Math.cos(heading) - dz * Math.sin(heading)) / way - s.across) * Math.min(1, dt / 0.15);
+  if (way > 1e-4) s.along = (s.along ?? 0) + ((dx * Math.sin(heading) + dz * Math.cos(heading)) / way - (s.along ?? 0)) * Math.min(1, dt / 0.15);
+  const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;
+}
+/** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number }
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
-export function walk(g: Gait, p: TimedPose & { x: number; z: number }, clip: ClipName, dt: number, speed: number): Gait {
+export function walk(g: Gait, p: TimedPose & { x: number; z: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
   const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { g.clip = clip; g.phase = frac(0.61 * n); }
-  if (made > 0) g.phase = frac(g.phase + Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n)));
+  if (made > 0) g.phase = frac(g.phase + back * Math.min(Math.hypot(p.x - g.x, p.z - g.z), 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n) * widthOf(n)));
   g.x = p.x; g.z = p.z; return g;
 }
+/** Which way his steps run: -1 when he goes to his right in carry_side, or backwards with a load. */
+export const steps = (s: Side): number => (s.on ? (s.across < 0 ? -1 : 1) : (s.along ?? 0) < -0.4 ? -1 : 1);

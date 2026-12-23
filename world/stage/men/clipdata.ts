@@ -1,5 +1,5 @@
 // Written by world/blender/stage/men/crowdclips.py: length of every clip (s), ground speed it was made at (m/s), and where the hands work, seen from the man (m; left, up, ahead), and about which line he turns his arms (or bends his back) to work a little higher or lower: up, ahead.
-export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true }> = {
+export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: readonly [number, number, number]; pivot?: readonly [number, number]; back?: true; /** One pass along the phases of world/stage/handling.ts, no loop: where each phase lies in the clip. */ phases?: Readonly<Record<string, readonly [number, number]>> }> = {
   stand_rest: { seconds: 4.033, speed: 0 },
   stand_look: { seconds: 3, speed: 0 },
   stand_hips: { seconds: 3, speed: 0 },
@@ -28,5 +28,30 @@ export const CLIPS: Record<ClipName, { seconds: number; speed: number; hand?: re
   hold_load: { seconds: 4.033, speed: 0 },
   stand_tool: { seconds: 4.033, speed: 0 },
   stand_pocket: { seconds: 4.033, speed: 0 },
+  carry_side: { seconds: 0.933, speed: 0.45 },
+  wheel_roll_r: { seconds: 1.333, speed: 1.0944 },
+  wheel_lift_r: { seconds: 3.367, speed: 0, phases: { regrip: [0, 0.2836], lift: [0.2836, 0.6716], seat: [0.6716, 0.9104], release: [0.9104, 1] } },
+  wheel_roll_l: { seconds: 1.333, speed: 1.0944 },
+  wheel_lift_l: { seconds: 3.367, speed: 0, phases: { regrip: [0, 0.2836], lift: [0.2836, 0.6716], seat: [0.6716, 0.9104], release: [0.9104, 1] } },
+  wheel_nut: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.4], pivot: [1.095, 0.229] },
+  wheel_wrench: { seconds: 3.7, speed: 0, hand: [0, 0.657, 0.38], pivot: [1.083, 0.242] },
+  wheel_hold_r: { seconds: 3, speed: 0 },
+  wheel_hold_l: { seconds: 3, speed: 0 },
+  push_car_side: { seconds: 1.367, speed: 1.0585 },
+  push_car_side_stand: { seconds: 4.033, speed: 0 },
+  push_car_rear: { seconds: 1.467, speed: 0.9934 },
+  push_car_rear_stand: { seconds: 4.033, speed: 0 },
+  fetch_lift_l: { seconds: 2.233, speed: 0, phases: { reach: [0, 0.2727], grip: [0.2727, 0.4091], lift: [0.4091, 1] } },
+  fetch_seat_l: { seconds: 2.933, speed: 0, phases: { seat: [0, 0.8276], release: [0.8276, 1] } },
+  fetch_hold_l: { seconds: 3.333, speed: 0 },
+  fetch_carry_l: { seconds: 1.267, speed: 1.153 },
+  fetch_lift_r: { seconds: 2.233, speed: 0, phases: { reach: [0, 0.2727], grip: [0.2727, 0.4091], lift: [0.4091, 1] } },
+  fetch_seat_r: { seconds: 2.933, speed: 0, phases: { seat: [0, 0.8276], release: [0.8276, 1] } },
+  fetch_hold_r: { seconds: 3.333, speed: 0 },
+  fetch_carry_r: { seconds: 1.267, speed: 1.153 },
+  crew_lift: { seconds: 2.833, speed: 0, phases: { reach: [0, 0.2857], grip: [0.2857, 0.4286], lift: [0.4286, 1] } },
+  crew_walk: { seconds: 1.233, speed: 0.6105 },
+  crew_seat: { seconds: 2.133, speed: 0, phases: { seat: [0, 0.7619], release: [0.7619, 1] } },
+  crew_guide: { seconds: 2.133, speed: 0, phases: { seat: [0, 0.7619], release: [0.7619, 1] } },
 };
-export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket";
+export type ClipName = "stand_rest" | "stand_look" | "stand_hips" | "stand_fold" | "stand_watch" | "stand_wipe" | "stand_hold" | "walk" | "carry" | "push" | "push_stand" | "frame_low" | "bend_low" | "kneel" | "line_wrench" | "line_low" | "line_fit" | "sit" | "line_hammer" | "line_tap" | "frame_tap" | "frame_fit" | "rail_fit" | "low_fit" | "line_brace" | "hold_load" | "stand_tool" | "stand_pocket" | "carry_side" | "wheel_roll_r" | "wheel_lift_r" | "wheel_roll_l" | "wheel_lift_l" | "wheel_nut" | "wheel_wrench" | "wheel_hold_r" | "wheel_hold_l" | "push_car_side" | "push_car_side_stand" | "push_car_rear" | "push_car_rear_stand" | "fetch_lift_l" | "fetch_seat_l" | "fetch_hold_l" | "fetch_carry_l" | "fetch_lift_r" | "fetch_seat_r" | "fetch_hold_r" | "fetch_carry_r" | "crew_lift" | "crew_walk" | "crew_seat" | "crew_guide";

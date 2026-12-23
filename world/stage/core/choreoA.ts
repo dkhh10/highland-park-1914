@@ -5,8 +5,11 @@
 import type { CarPose, PilePose, TruckPose } from "../contract";
 import type { FloorView, Layout, SimEvent, ViewState, WorkerView } from "../../../sim/src/index";
 import { hash01 } from "../../src/instances";
+import type { Handling, HandlingPhase } from "../contract";
+import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from "../crew";
+import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
-import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_OVER, HAUL_PACE, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
+import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, HALL, KIT_AT, NORTH, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
@@ -29,6 +32,14 @@ export interface ParamLike { params: { id: string; value: unknown }[] }
 
 const num = (id: string) => hash01(Number(id.slice(1)), 13, 7);
 
+/** Men who have pushed a car away come back beside the wall and in through door D. */
+function wayBack(p: P2, q: P2, lateral: number): P2[] {
+  const D = HALL.door, inside: P2 = [D.x - 1.6, D.z + lateral * 0.5];
+  if (p[0] < D.x + 0.2 || q[0] > D.x) return routeA(p, q, lateral);
+  const wall = D.x + 1.1 + lateral * 0.3;
+  return [...(Math.abs(p[1] - D.z) > 1.5 ? [[wall, p[1]] as P2, [wall, inside[1]] as P2] : []), inside, ...routeA(inside, q, lateral)];
+}
+
 export class ChoreoA {
   /** Where the visitor stands; walking men go round him. */
   guest: { x: number; z: number } | null = null;
@@ -44,7 +55,8 @@ export class ChoreoA {
   private parked: { id: string; component: string; dock: number }[] = [];
   private idle = new Map<string, number[]>(); // gang -> indices into WAIT_SPOTS
   private spotTaken = new Uint8Array(WAIT_SPOTS.length);
-  private pushers = new Map<string, { stand: number; unit: number }>(); // worker -> car he takes out
+  private now = 0;
+  private pushers = new Map<string, { stand: number; unit: number; /** Since when he takes hold (ms). */ hold?: number }>(); // worker -> car he takes out
   private kits = new Map<number, Set<string>>();
   private units = new Map<number, { unit: number; stage: string | null }>(); // stand -> unit
   private truckNo = 0;
@@ -71,7 +83,7 @@ export class ChoreoA {
   reset(): void {
     this.jump = true;
     this.runs = []; this.leaving = []; this.parked = [];
-    this.idle.clear(); this.spotTaken.fill(0); this.pushers.clear(); this.kits.clear(); this.units.clear();
+    this.idle.clear(); this.spotTaken.fill(0); this.pushers.clear(); this.lifted.clear(); this.last.clear(); this.kits.clear(); this.units.clear();
     for (const a of this.men) a.placed = false;
   }
 
@@ -101,6 +113,8 @@ export class ChoreoA {
     const now = new Map<number, { unit: number; stage: string | null }>();
     for (const u of v.units) if (u.location) now.set(u.location.index, { unit: u.id, stage: u.stage ?? null });
     if (!this.jump) for (const [stand, u] of this.units) if (now.get(stand)?.unit !== u.unit) this.leave(stand, u.unit);
+    if (!this.jump) for (const [stand, u] of this.units) { const q = now.get(stand); if (q?.unit === u.unit && q.stage !== u.stage) this.owe(stand, u, v.t); }
+    for (const g of F.gangs) { const op = g.state === "working" && g.location !== null ? this.workers.get(g.men[0])?.op : null; if (op) this.last.set(g.id, { stand: g.location!, step: this.steps.indexOf(g.station), id: op.id, startT: op.startT }); }
     this.units = now;
     // kits: the events name the components; where a run was opened in the middle, the first of the list stand for the count
     for (const L of F.locations) {
@@ -175,6 +189,15 @@ export class ChoreoA {
     const op = w?.op ?? null;
     const prog = op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : 0;
     const table = GANG_PLACES[step] ?? GANG_PLACES[4];
+    if (g.state === "walking" || (!op && (g.state === "resting" || g.state === "waiting_part"))) {
+      // straight to the heavy part that he will help to lift first; if there is a rest before the work he has it there
+      const crew = g.men.filter((m) => !this.pushers.has(m)), j = crew.indexOf(g.men[i]);
+      const c = this.comps.filter((q) => this.steps.indexOf(q.step) + 1 === step && !!HAUL[q.id] && this.places(q.id, crew.length, stand).includes(j)).sort((q, r) => KIT_USED_AT[q.id] - KIT_USED_AT[r.id])[0];
+      if (c && this.kits.get(stand)?.has(c.id)) {
+        const spot = crewSpot(c.id as CrewPart, this.places(c.id, crew.length, stand).indexOf(j), { x: s.x, y: 0, z: s.z, heading: h }, 0);
+        return { key: `lift:${stand}:${c.id}`, ...spot, action: g.state === "resting" ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null, by: g.endT ? g.endT : undefined };
+      }
+    }
     if (g.state === "waiting_part" || (g.state === "resting" && !op)) {
       const [a, l] = WAIT_PLACES[i % WAIT_PLACES.length], [x, z] = local(s.x, s.z, h, a, l);
       const look = i % 2 === 1 ? h : faceTo(x, z, s.x, s.z);
@@ -183,16 +206,6 @@ export class ChoreoA {
     const n = table.length, ph = g.state === "walking" ? 0 : Math.min(n - 1, Math.floor(prog * n));
     const p = PLACES[table[ph][i % table[ph].length]];
     let carrying: string | null = null;
-    if (g.state === "walking") {
-      // straight to the heavy part that he will help to lift first
-      const crew = g.men.filter((m) => !this.pushers.has(m)), j = crew.indexOf(g.men[i]);
-      const c = this.comps.filter((q) => this.steps.indexOf(q.step) + 1 === step && HAUL[q.id]?.men.some((m) => m.i === j)).sort((q, r) => KIT_USED_AT[q.id] - KIT_USED_AT[r.id])[0];
-      if (c && this.kits.get(stand)?.has(c.id)) {
-        const H = HAUL[c.id], m = H.men.find((q) => q.i === j)!, a = m.at[0] + KIT_AT[c.id][0] - H.home[0], l = m.at[1] + KIT_AT[c.id][1] - H.home[1];
-        const [x, z] = local(s.x, s.z, h, a, l), [fx, fz] = local(s.x, s.z, h, a + m.face[0], l + m.face[1]);
-        return { key: `lift:${stand}:${c.id}`, x, z, heading: faceTo(x, z, fx, fz), action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null, by: g.endT ? g.endT : undefined };
-      }
-    }
     if (op && g.state === "working") {
       const goal = this.bring(g, i, t, stand, step, op, prog);
       if (goal) return goal;
@@ -225,7 +238,7 @@ export class ChoreoA {
     for (const c of this.comps) {
       const crew = CREW[c.id];
       if (!crew || this.steps.indexOf(c.step) + 1 !== step) continue;
-      if (HAUL[c.id] && g.men.length >= Math.min(2, HAUL[c.id].men.length)) { const q = this.haul(c.id, g, i, t, stand, op, prog); if (q) return q; continue; }
+      if (this.byGroup(c.id, g.men.length)) { const q = this.haul(c.id, g, i, t, stand, op, prog); if (q) return q; continue; }
       const men = crew.men.filter((m) => m < g.men.length), j = men.indexOf(i);
       if (j < 0) continue;
       const { on, k } = this.timing(c.id, op);
@@ -246,37 +259,74 @@ export class ChoreoA {
     return null;
   }
 
-  /** When a group should lift a heavy part to be over the car in good time (simulated ms). */
-  private raised(id: string, op: { startT: number; endT: number }): number {
-    const { on, k } = this.timing(id, op), H = HAUL[id];
-    const way = Math.hypot(KIT_AT[id][0] - H.home[0], KIT_AT[id][1] - H.home[1]);
-    return on - k * (HAUL_OVER + (way / HAUL_PACE) * 1000) - CARRY.up;
+  /** When a group takes hold of a heavy part so that it is on the car in good time (simulated ms; crew.ts has the seconds of the phases). `least`: shortest it can be done. */
+  private crewPlan(id: CrewPart, op: { startT: number; endT: number }): { on: number; k: number; way: number; start: number; need: number; least: number } {
+    const { on, k: K } = this.timing(id, op), at = CREWED[id].kit, S = CREW_STEPS, way = Math.hypot(at[0], at[2]), k = K, sum = (q: number) => HANDS.reduce((a, p) => a + S[p] * Math.max(BRISK[p], q), 0) * 1000;
+    const need = sum(k) + Math.max((k * way) / HAUL_PACE, way / HAUL_TOP) * 1000;
+    return { on, k, way, need, start: on - need, least: sum(0) + (way / HAUL_BRISK) * 1000 };
   }
-  /** Heavy parts off the floor: stand and part, with the ms at which all men of the group had hold of it. */
-  private readonly lifted = new Map<string, number>();
-  /** Several men with one heavy part: each keeps his place at it, from the kit, over the car, and down. It leaves the floor when all have hold of it. */
-  private haul(id: string, g: Gang, i: number, t: number, stand: number, op: { id: string; startT: number; endT: number }, prog: number): Goal | null {
+  /** Heavy parts in the hands of a group, by stand and part, from the moment when all were at their places and took hold. */
+  private readonly lifted = new Map<string, Lifted>();
+  /** Heavy parts that went on without a crew, and how long after the end of the operation the others were on (s): for the test. */
+  readonly alone: string[] = []; readonly over: number[] = [];
+  /** Is it in the hands of a group (then until when), and has it left the floor? */
+  private inHands(stand: number, id: string, t: number): Lifted | null { const q = this.lifted.get(`${stand}:${id}`); return q && t < q.on ? q : null; }
+  private offFloor(q: Lifted, t: number): boolean { return t >= q.t + q.ms.reach + q.ms.grip; }
+  /** Several men with one heavy part (crew.ts): each keeps his place at it, from the kit, over the car, and down. All have the same phase in the same picture. */
+  private haul(id: CrewPart, g: Gang, i: number, t: number, stand: number, op: { id: string; startT: number; endT: number }, prog: number): Goal | null {
     // the men who are here take the places in order; two may be away with a finished car
-    const crew = g.men.filter((m) => !this.pushers.has(m)), j = crew.indexOf(g.men[i]), H = HAUL[id], man = H.men.find((m) => m.i === j), me = man ?? (H.ready?.i === j ? H.ready : null);
-    if (!me) return null;
-    const { on, k } = this.timing(id, op), plan = this.raised(id, op), over = on - HAUL_OVER * k, key = `${stand}:${id}`;
-    if (t < Math.min(on - CARRY.go * k, plan - 6000 * k) || t > on + CARRY.hold * k) { this.lifted.delete(key); return null; }
-    const s = standAt(stand), h = standHeading(s.row), da = KIT_AT[id][0] - H.home[0], dl = KIT_AT[id][1] - H.home[1];
-    let up = this.lifted.get(key);
-    if (up === undefined && t >= plan && t < on) {
-      const there = (m: { i: number; at: [number, number]; face: [number, number] }) => { const w = this.agents.get(crew[m.i]); if (!w) return true; const [x, z] = local(s.x, s.z, h, m.at[0] + da, m.at[1] + dl); return Math.hypot(w.x - x, w.z - z) < 0.12 && Math.abs(wrap(w.heading - Math.atan2(...local(0, 0, h, m.face[0], m.face[1])))) < 0.4; };
-      if (this.jump || H.men.every(there)) this.lifted.set(key, (up = this.jump ? plan : t));
+    const crew = g.men.filter((m) => !this.pushers.has(m)), j = crew.indexOf(g.men[i]), H = HAUL[id], key = `${stand}:${id}`, unit = this.units.get(stand)?.unit ?? -1, who = this.places(id, crew.length, stand), n = who.indexOf(j), ready = n < 0 && H.ready?.i === j;
+    if (n < 0 && !ready) return null;
+    const { on, k, start, need, least } = this.crewPlan(id, op), S = CREW_STEPS, slot = ready ? H.men.length : n, car = this.carAt(stand), was = this.lifted.get(key);
+    if ((was?.unit === unit && was.t < Infinity) || t < Math.min(on - CARRY.go * k, start - 6000 * k)) return null;
+    if (t >= start) {
+      const there = (m: number, q: number): boolean => { const w = this.agents.get(crew[m]); if (!w) return true; const p = crewSpot(id, q, car, 0); return Math.hypot(w.x - p.x, w.z - p.z) < 0.05 && !w.moving && Math.abs(wrap(w.heading - p.heading)) < 0.2; };
+      if (this.jump ? t < on : who.every(there)) {
+        // later than planned he does it faster, but no faster than a man can; then it is on a little after its time
+        const at = this.jump ? start : t, T = Math.max(least, Math.min(need, on - at)), f = need > least ? (T - least) / (need - least) : 1, q = (p: keyof typeof BRISK) => S[p] * (BRISK[p] + (Math.max(BRISK[p], k) - BRISK[p]) * f) * 1000, ms = { reach: q("reach"), grip: q("grip"), lift: q("lift"), seat: q("seat"), release: q("release") };
+        const move = T - ms.reach - ms.grip - ms.lift - ms.seat, men = [...who, ...(H.ready ? [H.ready.i] : [])].map((m) => crew[m] ?? "");
+        this.lifted.set(key, { t: at, on: at + T, ms: { ...ms, move }, id, stand, unit, men, op: op.id, stage: was ? was.stage : this.units.get(stand)?.stage ?? null, gang: g.id, startT: op.startT, endT: op.endT });
+        if (at + T > op.endT) this.over.push((at + T - op.endT) / 1000);
+        return this.carry(g.men[i], t);
+      }
     }
-    const go = up === undefined ? Infinity : up + Math.min(CARRY.up, (on - up) * 0.4);
-    // off at once and to a stand at the end, an even pace between
-    const u = up === undefined ? 0 : Math.max(0, Math.min(1, (t - go) / Math.max(1, Math.max(over, go + 600) - go))), e = u < 0.15 ? (u * u) / 0.255 : u > 0.85 ? 1 - ((1 - u) * (1 - u)) / 0.255 : (u - 0.075) / 0.85;
-    const d = man && t < on ? 1 - e : 0, a = me.at[0] + da * d, l = me.at[1] + dl * d;
-    const [x, z] = local(s.x, s.z, h, a, l), [fx, fz] = local(s.x, s.z, h, a + me.face[0], l + me.face[1]), [tx, tz] = local(s.x, s.z, h, a + me.face[0] * 0.4, l + me.face[1] * 0.4);
-    const holds = !!man && up !== undefined && t < on, way = holds && t >= go;
-    return {
-      key: `${way ? "haul" : t >= on ? "set" : "lift"}:${key}`, x, z, heading: faceTo(x, z, fx, fz), action: man || t >= on ? "work" : "wait", going: way ? "carry" : "walk", reach: holds || t >= on ? "waist" : "floor", op: op.id, progress: prog,
-      target: [tx, holds || t >= on ? 0.7 : 0.3, tz], carrying: holds ? id : null, track: way || t >= on, led: way || t >= on, max: 2.6, by: way ? undefined : plan - 300,
-    };
+    const [tx, tz] = local(car.x, car.z, car.heading, CREWED[id].mid[2] + CREWED[id].kit[2], CREWED[id].mid[0] + CREWED[id].kit[0]);
+    return { key: `lift:${key}`, ...crewSpot(id, slot, car, 0), action: "wait", reach: "floor", op: op.id, progress: prog, target: [tx, 0.35, tz], carrying: null, max: 2.6, by: start - 300 };
+  }
+  /** An operation is over before its group had the part in hand: they do that first. */
+  private owe(stand: number, was: { unit: number; stage: string | null }, t: number): void {
+    const g = [...this.gangs.values()].find((q) => this.last.get(q.id)?.stand === stand), op = g && this.last.get(g.id)!; if (!op) return;
+    for (const c of this.comps) if (this.steps.indexOf(c.step) === op.step && this.byGroup(c.id, g.men.length) && this.lifted.get(`${stand}:${c.id}`)?.unit !== was.unit)
+      this.lifted.set(`${stand}:${c.id}`, { t: Infinity, on: Infinity, ms: { reach: 0, grip: 0, lift: 0, move: 0, seat: 0, release: 0 }, id: c.id, stand, unit: was.unit, men: [], op: op.id, stage: was.stage, gang: g.id, startT: op.startT, endT: t });
+  }
+  private owed(g: Gang, i: number, t: number): Goal | null {
+    for (const q of this.lifted.values()) if (q.gang === g.id && q.t === Infinity) { const goal = this.haul(q.id, g, i, t, q.stand, { id: q.op, startT: q.startT, endT: q.endT }, 1); if (goal) return goal; }
+    return null;
+  }
+  /** The operation each gang is at, or was at last. */
+  private readonly last = new Map<string, { stand: number; step: number; id: string; startT: number }>();
+  /** Which men of a gang take the places at a part. A gang of five has two pairs for the rear axle; they take turns from car to car (estimate). */
+  private places(id: string, men: number, stand: number): number[] {
+    const l = HAUL[id].men.map((m) => m.i); if (id !== "rear_axle" || men < 5) return l;
+    const unit = this.units.get(stand)?.unit ?? Math.max(0, ...[...this.units.values()].map((u) => u.unit)) + 1; return unit % 2 ? l.map((i) => i + 2) : l;
+  }
+  private carAt(stand: number): { x: number; y: number; z: number; heading: number } { const s = standAt(stand); return { x: s.x, y: 0, z: s.z, heading: standHeading(s.row) }; }
+  /** What a man of a group does while the part is in their hands; he lets go before he turns to anything else. */
+  private carry(m: string, t: number): Goal | null {
+    for (const [key, q] of this.lifted) {
+      const slot = q.men.indexOf(m), H = HAUL[q.id];
+      if (slot < 0 || q.t === Infinity || t > q.on + q.ms.release) continue;
+      const car = this.carAt(q.stand), C = CREWED[q.id]; let phase: HandlingPhase = "reach", u = 0, a = q.t;
+      if (t >= q.on) { phase = "release"; u = Math.min(1, (t - q.on) / q.ms.release); }
+      else for (const p of ["reach", "grip", "lift", "move", "seat"] as const) { phase = p; u = Math.max(0, Math.min(1, (t - a) / q.ms[p])); if (t < a + q.ms[p]) break; a += q.ms[p]; }
+      if (phase === "move") u = u < 0.15 ? (u * u) / 0.255 : u > 0.85 ? 1 - ((1 - u) * (1 - u)) / 0.255 : (u - 0.075) / 0.85; // off at once and to a stand at the end, an even pace between
+      const share = phase === "move" ? u : phase === "seat" || phase === "release" ? 1 : 0, mine = slot < H.men.length || share === 1 && phase !== "move", [tx, tz] = local(car.x, car.z, car.heading, C.mid[2] + C.kit[2] * (1 - share), C.mid[0] + C.kit[0] * (1 - share));
+      return {
+        key: `haul:${key}`, ...crewSpot(q.id, slot, car, share), handling: mine ? { part: q.id, at: "", slot, crew: q.men.length, phase, u, ms: q.ms[phase as keyof Lifted["ms"]], carId: q.unit } : null, fixed: mine, action: mine ? "work" : "wait", going: phase === "move" ? "carry" : "walk",
+        reach: share || phase === "move" ? "waist" : "floor", op: q.op, progress: -1, target: [tx, share ? 0.8 : 0.35, tz], carrying: null, max: 2.6,
+      };
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------ trucks
@@ -481,7 +531,7 @@ export class ChoreoA {
       const s = standAt(g.location);
       let best: Gang | null = null, cost = Infinity;
       for (const q of F.gangs) {
-        if (q.state !== "starved" || q.men.length < 2 || q.men.some((m) => this.pushers.has(m))) continue;
+        if (q.state !== "starved" || q.men.length < 2 || q.men.some((m) => this.pushers.has(m) || this.carry(m, this.now))) continue;
         const m = this.agents.get(q.men[0])!;
         const c = Math.hypot(m.x - s.x, m.z - s.z);
         if (c < cost) [best, cost] = [q, c];
@@ -489,7 +539,7 @@ export class ChoreoA {
       if (best) for (const m of best.men.slice(-2)) this.pushers.set(m, { stand: g.location, unit });
     }
     for (const [m, p] of this.pushers) {
-      const here = this.units.get(p.stand)?.unit === p.unit, out = this.leaving.some((l) => l.unit === p.unit && l.outside === 0);
+      const here = this.units.get(p.stand)?.unit === p.unit, out = this.leaving.some((l) => l.unit === p.unit);
       // his own gang has a car again: he goes back to it as long as the finished car has not left its stand
       const called = here && F.gangs.some((g) => g.state !== "starved" && g.men.includes(m));
       if ((!here && !out) || called) this.pushers.delete(m);
@@ -510,12 +560,12 @@ export class ChoreoA {
     this.leaving.sort((a, b) => way(a) - way(b));
     for (const c of this.leaving) {
       const taken = this.units.get(c.stand);
-      const ready = c.men.length === 0 || c.men.every((m) => { const a = this.agents.get(m)!; return Math.hypot(a.x - c.x, a.z - c.z) < 3.2; });
-      if (c.s < 0.01 && !ready && !(taken && taken.stage !== null) && c.waited < 45) {
+      const ready = c.men.length === 0 || c.men.every((m) => { const p = this.pushers.get(m); return p?.unit === c.unit && p.hold !== undefined && this.now - p.hold >= REACH + GRIP; }); // both are at their places and have taken hold
+      if (c.s < 0.01 && !ready && !(taken && taken.stage !== null)) {
         c.waited += dt;
         continue;
       }
-      let want = c.x > HALL.door.x + 3 ? 2.6 : 1.3;
+      let want = 1.3;
       if (dt < 1) {
         for (const o of this.leaving) {
           if (o === c) continue;
@@ -526,7 +576,7 @@ export class ChoreoA {
         }
         if (c.s < 0.3) { // sets off when nobody comes past just then
           const exit = wx(A.rows[standAt(c.stand).row].out), z = standAt(c.stand).z;
-          if (this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && Math.abs(o.x - exit) < 1.5 && Math.abs(o.z - z) < 5)) want = 0;
+          if (this.leaving.some((o) => o !== c && o.s >= 0.3 && o.outside === 0 && Math.abs(o.x - exit) < 1.5 && Math.abs(o.z - z) < 7)) want = 0;
         }
         for (const r of this.runs) {
           const dx = r.x - c.x, dz = r.z - c.z, fx = Math.sin(c.heading), fz = Math.cos(c.heading), f = dx * fx + dz * fz, l = Math.abs(dx * fz - dz * fx);
@@ -543,7 +593,6 @@ export class ChoreoA {
       c.heading = c.s < 0.05 ? c.heading : c.track.heading(c.s, CAR.axle);
       if (c.outside === 0 && c.x > HALL.door.x + 2.5) {
         c.outside = 1;
-        for (const m of c.men) this.pushers.delete(m);
       }
     }
     this.leaving = this.leaving.filter((c) => c.s < c.track.total - 0.05).slice(0, 40);
@@ -556,6 +605,7 @@ export class ChoreoA {
     const v = this.view;
     if (!v) return;
     const F = v.floor!;
+    this.now = t;
     if (dt > 20) {
       const keepV = v;
       this.reset();
@@ -567,13 +617,20 @@ export class ChoreoA {
       for (let left = dt; left > 1e-9; left -= 0.5) this.moveLeaving(Math.min(0.5, left));
     }
     const goals = new Map<string, Goal>();
-    for (const g of F.gangs) g.men.forEach((m, i) => goals.set(m, this.gangGoal(g, i, t)));
+    for (const [k, q] of this.lifted) if (q.t === Infinity && t > q.endT + OWED) { this.alone.push(`${q.unit}:${q.id}`); Object.assign(q, { t: q.endT, on: q.endT }); } else if (t > q.on + 60000 || this.units.get(q.stand)?.unit !== q.unit) this.lifted.delete(k);
+    for (const g of F.gangs) g.men.forEach((m, i) => goals.set(m, this.carry(m, t) ?? this.owed(g, i, t) ?? this.gangGoal(g, i, t)));
     for (const [m, p] of this.pushers) {
       const c = this.leaving.find((l) => l.unit === p.unit), s = standAt(p.stand);
       const x = c?.x ?? s.x, z = c?.z ?? s.z, h = c?.heading ?? standHeading(s.row), i = [...this.pushers.keys()].filter((k) => this.pushers.get(k)!.unit === p.unit).indexOf(m);
       const rolling = !!c && c.s > 0.02;
-      const [gx, gz] = local(x, z, h, rolling ? -2.0 : -2.03, i ? 0.36 : -0.36);
-      goals.set(m, { key: `out:${p.unit}`, x: gx, z: gz, heading: h, action: rolling ? "push_truck" : "wait", going: rolling && Math.hypot(this.agents.get(m)!.x - gx, this.agents.get(m)!.z - gz) < 0.8 ? "push_truck" : "walk", reach: "waist", op: "chassis.A.op05.work", progress: -1, target: null, carrying: null, track: rolling, max: rolling ? 2 : 1.8 });
+      const slot = i ? 1 : 0, P = PUSH[slot], a = this.agents.get(m)!, [gx, gz] = local(x, z, h, P.z, P.x); // one steers at the car's left and pushes, one pushes behind (handling.ts)
+      // he takes hold when the car is done and he stands at his place, and lets go only at the end of the way
+      if (this.jump) p.hold = c ? t - REACH - GRIP : undefined;
+      else if (c && p.hold === undefined && a.goal?.key === `out:${p.unit}` && !a.moving && a.left < 0.05) p.hold = t;
+      const held = p.hold === undefined ? -1 : t - p.hold, W = c ? (c.track.total / 1.3) * 1000 : 1;
+      const [phase, u, ms] = rolling ? (["move", c.s / c.track.total, W] as const) : held < REACH ? (["reach", held / REACH, REACH] as const) : (["grip", Math.min(1, (held - REACH) / GRIP), GRIP] as const);
+      const handling: Handling | null = held < 0 ? null : { part: "car", at: "", slot, crew: 2, phase, u, ms, carId: p.unit };
+      goals.set(m, { handling, key: `out:${p.unit}`, x: gx, z: gz, heading: h + P.turn, action: rolling ? "push_truck" : "wait", going: rolling && Math.hypot(this.agents.get(m)!.x - gx, this.agents.get(m)!.z - gz) < 0.8 ? "push_truck" : "walk", reach: "waist", op: "chassis.A.op05.work", progress: -1, target: null, carrying: null, track: rolling, led: rolling, fixed: rolling && p.hold !== undefined && Math.hypot(a.x - gx, a.z - gz) < 0.3, pace: rolling ? c.v : undefined, max: rolling ? 2 : 1.8 });
     }
     for (const r of this.runs) r.men.forEach((m, i) => goals.set(m, this.carrierGoal(r, i, t)));
     let free = 0;
@@ -588,12 +645,16 @@ export class ChoreoA {
       const g = goals.get(a.id);
       if (!g) continue;
       if (this.jump) a.place(g);
-      else a.step(g, t, dt, (p, q) => routeA(p, q, num(a.id) * 2 - 1));
+      else if (g.fixed) { // his place is the part's; the last centimetres to it go into the reach
+        const x = a.x, z = a.z, w = g.handling?.phase === "reach" ? Math.min(1, dt * 7) : 1, h = a.heading; a.place(g);
+        a.x = x + (g.x - x) * w; a.z = z + (g.z - z) * w; a.heading = h + wrap(g.heading - h) * (g.handling?.phase === "move" ? 1 : Math.min(1, dt * 7)); a.inside = true; /* he may stand between the wheels: afterwards he walks out, he is not thrown out */ a.moving = dt > 0 && Math.hypot(a.x - x, a.z - z) / dt > 0.22;
+      }
+      else a.step(g, t, dt, (p, q) => wayBack(p, q, num(a.id) * 2 - 1));
     }
     this.buildCars(t);
     if (!this.jump && dt > 0 && dt < 1) separate(this.men, this.boxes, dt, this.guest);
     this.men.forEach((a, i) => {
-      if (this.jump && a.placed) for (const b of this.boxes) pushOut(a, [b], 0.2);
+      if (this.jump && a.placed && !a.goal?.fixed) for (const b of this.boxes) pushOut(a, [b], 0.2);
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0[i], a.z - z0[i]) / dt : 0);
     });
     this.buildPiles(t);
@@ -615,15 +676,17 @@ export class ChoreoA {
       if (!r || !g) continue;
       for (const c of this.comps) {
         if (!CREW[c.id] || this.steps.indexOf(c.step) !== r.step) continue;
-        const { on, k } = this.timing(c.id, r), wait = on - CARRY.go * k - t;
+        const { on, k } = this.timing(c.id, r), go = this.byGroup(c.id, r.men) ? Math.min(on - CARRY.go * k, this.crewPlan(c.id, r).start - 6000 * k) : on - CARRY.go * k, wait = go - t;
         if (wait < 0 || wait > within) continue;
         for (const i of CREW[c.id].men) if (g.men[i]) { const a = this.agents.get(g.men[i])!; yield { man: a.id, gang: [...g.men], part: c.id, stand, wait, x: a.x, z: a.z }; }
       }
     }
   }
-  /** Components of the running step that are on the car already. */
-  private fitted(step: number, progress: number): string[] {
-    return this.comps.filter((c) => this.steps.indexOf(c.step) === step && progress > (KIT_USED_AT[c.id] ?? 0.1)).map((c) => c.id);
+  /** Do several men carry it here? A gang of one brings it alone. */
+  private byGroup(id: string, men: number): id is CrewPart { return isCrewed(id) && men >= Math.min(2, HAUL[id].men.length); }
+  /** Components of the running step that are on the car already: what a group carries, from the moment they let go of it. */
+  private fitted(stand: number, r: { step: number; progress: number; men: number }, t: number): string[] {
+    return this.comps.filter((c) => { if (this.steps.indexOf(c.step) !== r.step) return false; const q = this.lifted.get(`${stand}:${c.id}`); return this.byGroup(c.id, r.men) ? !!q && t >= q.on : r.progress > (KIT_USED_AT[c.id] ?? 0.1); }).map((c) => c.id);
   }
 
   private buildCars(t: number): void {
@@ -633,7 +696,10 @@ export class ChoreoA {
       const hidden = this.leaving.some((c) => c.stand === stand && c.s < 3.2);
       if (hidden) continue; // the finished car is still rolling off this stand
       const r = this.running(stand, t);
-      out.push({ id: u.unit, x: s.x, y: 0, z: s.z, heading: h, stage: u.stage, rolled: 0, fitted: r ? this.fitted(r.step, r.progress) : [], work: r ? { op: r.op, progress: r.progress } : null });
+      // the operation is over and its last part still in their hands: on the car is what was there before and what they have let go of
+      const late = r ? [] : this.comps.map((c) => this.inHands(stand, c.id, t)).filter((q) => q !== null), step = late.length ? this.comps.find((c) => c.id === late[0].id)!.step : null;
+      const have = r ? this.fitted(stand, r, t) : step ? this.comps.filter((c) => c.step === step && !late.some((q) => q.id === c.id)).map((c) => c.id) : [];
+      out.push({ id: u.unit, x: s.x, y: 0, z: s.z, heading: h, stage: late.length ? late[0].stage : u.stage, rolled: 0, fitted: have, work: r ? { op: r.op, progress: r.progress } : null });
       boxes.push(...carBoxes(s.x, s.z, s.dir));
     }
     for (const c of this.leaving) out.push({ id: c.unit, x: c.x, y: 0, z: c.z, heading: c.heading, stage: "driven_off", rolled: c.rolled });
@@ -652,18 +718,22 @@ export class ChoreoA {
       const due = L.nextStep ? this.steps.indexOf(L.nextStep) : 0;
       const r = this.running(L.index, t);
       for (const c of this.comps) {
-        if (!have.has(c.id)) continue;
+        if (!have.has(c.id) || this.lifted.has(`${L.index}:${c.id}`)) continue;
         const step = this.steps.indexOf(c.step);
         if (step < due) continue;
         if (r && step === r.step) {
           // off the floor when its crew lifts it; without a crew when it is on the car
           const crew = CREW[c.id]?.men.some((m) => m < r.men), q = this.timing(c.id, r);
-          if (t >= q.on || this.lifted.has(`${L.index}:${c.id}`)) continue;
+          if (t >= q.on && !this.byGroup(c.id, r.men)) continue;
           if (crew && !(HAUL[c.id] && r.men >= Math.min(2, HAUL[c.id].men.length)) && t >= q.on - CARRY.lift * q.k - CARRY.up) continue;
         }
-        const k = KIT_AT[c.id] ?? [2.2, 1.15, 0], [x, z] = local(s.x, s.z, h, k[0], k[1]);
+        const k = KIT_AT[c.id] ?? [2.2, 1.15, 0], [x, z] = local(s.x, s.z, h, ...pileAt(c.id, this.carAt(L.index)));
         out.push({ id: `kit.${L.index}.${c.id}`, x, y: 0, z, heading: h + k[2], part: c.id, count: 1, capacity: 1 });
       }
+    }
+    for (const q of this.lifted.values()) if (!this.offFloor(q, t)) { // in their hands, but still on the floor
+      const s = standAt(q.stand), h = standHeading(s.row), k = KIT_AT[q.id], [x, z] = local(s.x, s.z, h, ...pileAt(q.id, this.carAt(q.stand)));
+      out.push({ id: `kit.${q.stand}.${q.id}`, x, y: 0, z, heading: h + k[2], part: q.id, count: 1, capacity: 1 });
     }
     // stock behind the docks: the source of the truck rounds has no level in the simulation (always full, estimate)
     this.comps.forEach((c, i) => {
@@ -683,6 +753,14 @@ export class ChoreoA {
   }
 }
 
+/** A heavy part in the hands of its group: since when, when it is on the car, and the ms of each phase; `men` by their places at it (crew.ts). */
+interface Lifted { t: number; on: number; ms: Record<"reach" | "grip" | "lift" | "move" | "seat" | "release", number>; id: CrewPart; stand: number; unit: number; men: string[]; op: string; stage: string | null; gang: string; endT: number; startT: number }
+/** The quickest that men do it by hand: share of the seconds in crew.ts for each phase, and the pace with it (m/s). Estimates. */
+const BRISK = { reach: 0.45, grip: 0.4, lift: 0.8, seat: 0.6, release: 0.6 } as const, HANDS = ["reach", "grip", "lift", "seat"] as const, HAUL_BRISK = 0.9;
+/** After this a part whose group never came is on the car without them (ms). */
+const OWED = 25000;
+/** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */
+const REACH = 600, GRIP = 500;
 /** +1 when the stand lies to the left of the truck, -1 to the right. */
 const sideOf = (r: Run, standX: number): 1 | -1 => (Math.cos(r.heading) * (standX - r.x) >= 0 ? 1 : -1); // left of forward is (cos h, -sin h)
 export function dockAt(k: number): P2 {

@@ -1,7 +1,7 @@
 // A man as the choreography moves him: the simulation says what he does, this says how he gets
 // there. He never jumps while time runs at walking pace; after a scrub or a load he is placed.
 
-import type { ManAction, ManPose, WorkReach } from "../contract";
+import type { Handling, ManAction, ManPose, WorkReach } from "../contract";
 import { length, type P2 } from "./route";
 
 export interface Goal {
@@ -27,6 +27,9 @@ export interface Goal {
   pace?: number;
   /** He walks at a part with others and keeps his place at it: nothing pushes him aside. */
   led?: boolean;
+  /** Exactly here, at once: his feet belong to a part in his hands (handling.ts). */
+  fixed?: boolean;
+  handling?: Handling | null;
 }
 
 export const WALK = 1.35, WALK_MIN = 0.85, WALK_MAX = 1.8;
@@ -34,7 +37,10 @@ const TURN = 7; // rad/s
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
-const BESIDE = 0.9, SIDESTEP = 0.75;
+const BESIDE = 0.72, SIDESTEP = 0.75;
+
+/** With a part in his hands on the way. */
+const loaded = (g: Goal): boolean => !!g.carrying || (g.handling?.phase === "move" && g.handling.part !== "car");
 
 export class Agent {
   x = 0; y = 0; z = 0; heading = 0;
@@ -47,6 +53,8 @@ export class Agent {
   placed = false;
   /** He has set a part down inside the outline of a car and is still stepping out of it. */
   inside = false;
+  /** Seconds that he has been walking against something without getting on. */
+  held = 0;
   readonly pose: ManPose;
 
   constructor(readonly id: string) {
@@ -81,19 +89,20 @@ export class Agent {
       this.left = length([this.x, this.z], this.path);
       const top = g.max ?? WALK_MAX;
       let want = Math.min(top, WALK);
-      if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? 0) + this.left * 3));
+      if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 3)));
       else if (g.by !== undefined) want = g.by > now ? Math.max(WALK_MIN, Math.min(top, this.left / ((g.by - now) / 1000))) : top;
-      if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * 2.6)); // ease to a stand
-      if (g.carrying && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) want = Math.min(want, SIDESTEP); }
+      if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
+      let brake = 2;
+      if (loaded(g) && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
       const acc = 3 * dt;
-      this.v += Math.max(-acc * 2, Math.min(acc, want - this.v));
+      this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
     } else this.v = 0;
     const moved = Math.hypot(this.x - x0, this.z - z0);
     const speed = dt > 0 ? moved / dt : 0;
     this.moving = (this.path.length > 0 && (speed > 0.22 || this.left > 0.4)) || ((g.pace ?? 0) > 0.22 && speed > 0.22);
     const want = this.moving && moved > 1e-5 ? Math.atan2(this.x - x0, this.z - z0) : g.heading;
-    this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, (g.carrying ? TURN_LOADED : TURN) * dt);
+    this.heading = turnTo(this.heading, g.track && this.left < 0.8 ? g.heading : want, (loaded(g) ? TURN_LOADED : TURN) * dt);
     this.y = g.y !== undefined && !this.moving ? g.y : 0;
   }
 
@@ -125,6 +134,7 @@ export class Agent {
     p.speed = speed;
     p.target = this.moving ? null : g.target;
     p.carrying = g.carrying;
+    p.handling = g.handling ?? null;
     return p;
   }
 }
@@ -147,6 +157,22 @@ export interface Box { x0: number; x1: number; z0: number; z1: number }
  * Moving men give way: pushed sideways out of other men (deterministic, in id order) and out of
  * boxes. Men at their place never move for others, so a work place stays exact.
  */
+/** A man who walks straight at a column or a standing car and gets nowhere takes the nearer way round it. */
+function goRound(m: Agent, l: Box[], x: number, z: number, dt: number): void {
+  const next = m.path[0], dx = m.x - x, dz = m.z - z;
+  if (!next || Math.hypot(dx, dz) < 0.6 * m.v * dt) { m.held = 0; return; }
+  if ((m.held += dt) < 0.3) return;
+  m.held = 0;
+  const b = l.find((q) => x > q.x0 - 0.2 && x < q.x1 + 0.2 && z > q.z0 - 0.2 && z < q.z1 + 0.2);
+  if (!b) return;
+  // a point of his way inside its outline cannot be reached; the last one is his place, and the column stands beside it
+  while (m.path.length > 1 && m.path[0][0] > b.x0 - 0.21 && m.path[0][0] < b.x1 + 0.21 && m.path[0][1] > b.z0 - 0.21 && m.path[0][1] < b.z1 + 0.21) m.path.shift();
+  const to = m.path[0];
+  const r = 0.3, alongZ = Math.abs(dx) > Math.abs(dz), ends = alongZ ? [b.z0 - r, b.z1 + r] : [b.x0 - r, b.x1 + r], far = alongZ ? (dx < 0 ? b.x1 + r : b.x0 - r) : dz < 0 ? b.z1 + r : b.z0 - r;
+  const ways = ends.map((e): P2[] => (alongZ ? [[m.x, e], [far, e]] : [[e, m.z], [e, far]])), cost = (w: P2[]) => length([m.x, m.z], [...w, to]);
+  m.path.unshift(...(cost(ways[0]) <= cost(ways[1]) ? ways[0] : ways[1]));
+}
+
 export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: number; z: number } | null = null, radius = 0.42): void {
   const cell = 1.0;
   const grid = new Map<number, Agent[]>();
@@ -165,7 +191,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
         const l = grid.get(key(m.x + i * cell, m.z + j * cell));
         if (!l) continue;
         for (const o of l) {
-          if (o === m) continue;
+          if (o === m || (m.goal?.carrying && o.goal?.carrying && m.goal.key === o.goal.key)) continue; // two at one part keep their places at it
           const dx = m.x - o.x, dz = m.z - o.z, d = Math.hypot(dx, dz);
           if (d >= radius) continue;
           // push along the perpendicular of the walking direction, away from the other
@@ -187,7 +213,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     }
     const L = Math.hypot(px, pz);
     if (L > 1e-6) {
-      const k = Math.min(maxPush, L) / L;
+      const k = Math.min(m.goal && loaded(m.goal) ? maxPush * 0.4 : maxPush, L) / L; // a loaded man gives way more slowly
       m.x += px * k;
       m.z += pz * k;
     }
@@ -199,8 +225,9 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     if (l) l.push(b);
     else strip.set(k, [b]);
   }
-  for (const m of men) if (m.moving && !m.goal?.led) { const l = strip.get(Math.floor(m.z / STRIP)); if (!l) continue;
+  for (const m of men) if (m.moving && !m.goal?.led && !m.goal?.fixed) { const l = strip.get(Math.floor(m.z / STRIP)); if (!l) continue;
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
+    if (!m.inside) goRound(m, l, x, z, dt);
     if (!m.inside) continue;
     // not thrown out at once
     const d = Math.hypot(m.x - x, m.z - z), most = 1.2 * dt;

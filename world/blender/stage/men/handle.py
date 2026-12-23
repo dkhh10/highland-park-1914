@@ -1,0 +1,268 @@
+"""Clips in which a man handles a part, from reaching for it to letting go. Trunk and legs from capture, played along the
+way of the part (a time warp), hands by IK on the part's grips, fingers from what they close round. One pass, no loop."""
+import json, sys
+from crowdclips import *
+from scipy.ndimage import gaussian_filter1d
+
+R_TREAD, TYRE, HUB0 = .381, .080, .381   # wheel 30 in (S131 Fig.2), thickness of tyre and rim, hub above the floor
+PAD = 14                                 # frames held before and after: the loop filters must not mix end and start
+TYRE_GRIP = ([(38, 52, 26), (40, 54, 28), (42, 54, 28), (44, 52, 26)], (10, 14, 16, 34))   # fingers over a round tread 8 cm thick, thumb on the outer face
+mixp = lambda a, b, u: ([tuple(x * (1 - u) + y * u for x, y in zip(p, q)) for p, q in zip(a[0], b[0])], tuple(x * (1 - u) + y * u for x, y in zip(a[1], b[1])))
+unit3 = lambda v: np.asarray(v, float) / np.linalg.norm(v)
+def ramp(t, a, b): u = np.clip((np.asarray(t, float) - a) / (b - a), 0, 1); return u * u * u * (u * (6 * u - 15) + 10)
+def track(t, keys):
+    """Value through keys (time, value): stands still at every key, smooth between."""
+    out = np.full(np.shape(t), float(keys[0][1])) if np.isscalar(keys[0][1]) else np.zeros(np.shape(t) + (3,)) + keys[0][1]
+    for (a, x), (b, y) in zip(keys, keys[1:]): u = ramp(t, a, b); out = out + (np.subtract(y, x)) * (u if np.isscalar(y) else np.asarray(u)[..., None])
+    return out
+
+
+def across(J, k, fin, palm):
+    """Fist axis for fingers pointing along `fin` and the palm facing `palm`."""
+    q = unit3(palm); e = np.asarray(fin, float); e = unit3(e - q * (e @ q)); H = hand_frame(J, k)[0]; return np.cross(e, q) * np.sign(np.cross(H[:, 1], H[:, 2]) @ H[:, 0])
+
+
+def warp(R, r, tau):
+    """Capture at the frame numbers tau (fractions allowed)."""
+    i = np.clip(tau.astype(int), 0, len(R) - 2); w = tau - i; d = rexp(rlog(np.einsum("tbij,tbkj->tbik", R[i + 1], R[i])) * w[:, None, None]) if False else np.einsum("tbij,tbjk->tbik", rexp(rlog(np.einsum("tbij,tbkj->tbik", R[i + 1], R[i])) * w[:, None, None]), R[i])
+    return d, r[i] * (1 - w[:, None]) + r[i + 1] * w[:, None]
+
+
+def table(): return json.load(open(os.path.join(CACHE, "handle_wheel.json")))
+
+
+def legs_t(B, R, r, an, fr, slack=.997):
+    """Feet at given places and turns in every frame; the pelvis comes down where a leg would be too short, without a jerk."""
+    J = B.J; r = r.copy(); need = np.zeros(len(R)); l = lambda k: (np.linalg.norm(J[BI["shin." + k]] - J[BI["thigh." + k]]) + np.linalg.norm(J[BI["foot." + k]] - J[BI["shin." + k]])) * slack
+    for t in range(len(R)):
+        P = fk(J, R[t], r[t])
+        for k in "LR": h = P[BI["thigh." + k]]; hor = np.hypot(h[0] - an[k][t][0], h[2] - an[k][t][2]); need[t] = min(need[t], an[k][t][1] + np.sqrt(max(0, l(k) ** 2 - hor ** 2)) - h[1])
+    r[:, 1] += gaussian_filter1d(-maximum_filter1d(-need, 7, mode="nearest"), 2.5, mode="nearest")
+    for t in range(len(R)):
+        P = fk(J, R[t], r[t])
+        for k in "LR": leg_ik(J, R[t], P, k, an[k][t]); R[t][BI["foot." + k]] = R[t][BI["toe." + k]] = fr[k][t]
+    return R, r
+
+
+def knees(B, R, r, out=.30, own=0.):
+    """Turns each leg about the line from hip to ankle so that the knee points over the foot, `out` (rad) outward: the solver keeps the way the knee had in the capture. own: share of that kept."""
+    J = B.J
+    for t in range(len(R)):
+        P = fk(J, R[t], r[t]); pv = R[t][0] @ [0, 0, 1.]; yaw = np.arctan2(pv[0], pv[2])
+        for k, sg in (("L", 1), ("R", -1)):
+            h, n, f = (P[BI[b + k]] for b in ("thigh.", "shin.", "foot.")); ax = unit3(f - h); pr = lambda v: v - ax * (v @ ax); a = pr(n - h); w = pr(np.array([np.sin(yaw + sg * out), 0, np.cos(yaw + sg * out)]))
+            if np.linalg.norm(a) > .004:
+                M = rot(ax, np.arctan2(np.cross(a, w) @ ax, a @ w) * (1 - own))
+                for b in ("thigh.", "shin."): R[t][BI[b + k]] = M @ R[t][BI[b + k]]
+                n = h + M @ (n - h)
+            for b, u, v in (("thigh.", h, n), ("shin.", n, f)):   # the front of the bone the same way: a leg that is nearly straight has no knee to go by
+                e = unit3(v - u); c = lambda q: q - e * (q @ e); fr_ = c(R[t][BI[b + k]] @ [0, 0, 1.]); R[t][BI[b + k]] = rot(e, np.arctan2(np.cross(fr_, c(w)) @ e, fr_ @ c(w)) * (1 - own)) @ R[t][BI[b + k]]
+    return R, r
+
+
+def closer(B, R, r, H, most=.20, spare=.03):
+    """Where the arms are too short the hips go to the part, the feet stay: a small man steps in with his weight before he bends. spare: arm left over (m), for men of another size and for the way from clip to clip. H: side -> frames of (grip, bar, palm), or one for all."""
+    J = B.J; T = len(R); at = lambda k, t: H[k][t] if isinstance(H[k], list) else H[k]; P0 = fk_all(J, R, r); an = {k: P0[:, BI["foot." + k]].copy() for k in "LR"}; fr = {k: R[:, BI["foot." + k]].copy() for k in "LR"}; go = np.zeros((T, 3))
+    for _ in range(8):
+        need = np.zeros((T, 3))
+        for t in range(T):
+            P = fk(J, R[t], r[t] + go[t])
+            for k, sg in (("L", 1), ("R", -1)):
+                g, b, p = at(k, t); w = np.asarray(g) - P[BI["uparm." + k]]; g = g + w / np.linalg.norm(w) * spare; m = arm_ik(J, R[t].copy(), P, k, g, b, p, np.array([sg * .8, -.6, -.35])); d = (np.asarray(g) - P[BI["uparm." + k]]) * [1, 0, 1]
+                if m > np.linalg.norm(need[t]): need[t] = d / max(np.linalg.norm(d), 1e-6) * m
+        if np.linalg.norm(need, axis=1).max() < .002: break
+        go = go + smooth_loop(need, 3.) * 1.1; go = go * np.minimum(1, most / np.maximum(np.linalg.norm(go, axis=1), 1e-6))[:, None]
+    if not go.any(): return R, r
+    print("  hips to the part, most %.3f m" % np.linalg.norm(go, axis=1).max()); return legs_t(B, R, r + go, an, fr)
+def step(t, a, b, p0, p1, y0, y1, up=.075):
+    """One step of a foot: place and yaw (deg) before and after, seconds a..b; leaves with the heel, lands flat. -> places (n,3), yaw (rad), pitch (rad)."""
+    u = ramp(t, a, b); w = np.where((t > a) & (t < b), np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)), 0.)
+    return np.asarray(p0, float) * (1 - u)[:, None] + np.asarray(p1, float) * u[:, None] + np.stack([0 * u, up * w ** 1.3, 0 * u], 1), np.radians(y0 + (y1 - y0) * u), np.radians(22) * w * (1 - u)
+
+
+def wheel_lift(B):
+    """From rolling to the wheel on its hub, frame by frame along the shared table (world/stage/handling.ts, sampled by tools/men_handle.ts): he steps up to
+    the wheel and turns, goes down with his knees, takes the load (short stop), lifts from the legs, slides it on, lets go. In the frame of the place the table gives him."""
+    J = B.J; Tb = table(); F = Tb["frames"]; n = len(F); ph = Tb["phases"]; ix = np.clip(np.arange(-PAD, n + PAD), 0, n - 1); t = np.arange(-PAD, n + PAD) / FPS; T = len(ix); g = lambda f: np.array([f(F[i]) for i in ix], float)
+    hub = g(lambda f: f["hub"]); mp = g(lambda f: f["man"]["p"]); my = g(lambda f: f["man"]["yaw"]); my = np.unwrap(my); (r0, r1), (l0, l1), (s0, s1), (e0, e1) = (ph[k] for k in ("regrip", "lift", "seat", "release")); held = l0 + .47 * (l1 - l0); z_hub = Tb["hub"][1]
+    R, r = B.cm("115_08"); R, r = yaw_fix(R, r, R[0, 0] @ [0, 0, 1.]); r = r - r[0] * [1, 0, 1]
+    tau = track(t, [(.30, 19.), (r1 + .10, 35.), (l0 + .20, 35.6), (held, 36.6), (l1 - .05, 46.5), (s0 + .2, 47.), (s1, 47.6), (e0 + .1, 47.8), (e1 + .1, 49.)]); R, r = warp(R, r, tau)
+    r[:, 1] -= track(t, [(0., .05), (r1, .02), (held, .02), (l1, .245), (s1, .265), (e1, .23)])                                        # stays in his knees while he holds the wheel up
+    r[:, 2] += track(t, [(0., -.02), (r1, -.13), (l0 + .1, -.13), (held, -.16), (l1, -.10), (s0 + .1, -.09), (s1, -.01), (e1, .0)])       # leans back into the load, then follows the wheel on
+    r[:, 0] += track(t, [(l0, 0.), (held, .012), (l1, -.006), (s1, 0.)])
+    R = spine_pitch_t(R, track(t, [(.2, 0.), (r1 + .05, -25.), (held, -25.), (l1, -4.), (e1, 0.)]))
+    # feet in the place's own frame: left foot, then right, one step each while he turns; then they stand
+    q = np.array([[np.cos(my[0]), 0, np.sin(my[0])], [0, 1, 0], [-np.sin(my[0]), 0, np.cos(my[0])]]); from_ = lambda x, z: mp[0] * [1, 0, 1] + q @ [x, 0, z]; h_ = J[BI["foot.L"]][1] + SOLE
+    f0 = {"L": from_(.10, .16), "R": from_(-.10, -.16)}; f1 = {"L": np.array([.21, 0, .10]), "R": np.array([-.21, 0, -.10])}; when = {"L": (.02, .34), "R": (.26, .62)}; yaw1 = {"L": 20., "R": -24.}; an, fr = {}, {}
+    for k in "LR":
+        x, w, p = step(t, *when[k], f0[k], f1[k], np.degrees(my[0]) + (6 if k == "L" else -6), yaw1[k]); x[:, 1] += h_; an[k] = np.einsum("tij,tj->ti", rot((0, 1, 0), -my), x - mp * [1, 0, 1]); fr[k] = np.stack([rot((0, 1, 0), a - b) @ rot((1, 0, 0), c) for a, b, c in zip(w, my, p)])
+    R, r = legs_t(B, R, r, an, fr); inv = rot((0, 1, 0), -my); loc = lambda v: np.einsum("tij,tj->ti", inv, v); hub_ = loc(hub - mp * [1, 0, 1])
+    # hands: where the table has them, else on their way from and to the body
+    def hand(k, name, free0, free1):
+        have = [F[i][name] or dict(p=[0, 0, 0], out=[0, -1, 0], fingers=[0, 0, 1], w=0) for i in ix]; w = np.array([h["w"] for h in have]); p, o, f = (np.array([h[c] for h in have], float) for c in ("p", "out", "fingers")); p, o, f = loc(p - mp * [1, 0, 1]), loc(o), loc(f); res = []; sg = 1 if k == "L" else -1
+        for i in range(T):
+            fp, fo, ff = free0 if t[i] < (l0 + l1) / 2 else free1; u = w[i]; bow = np.sin(np.pi * u) * np.array([sg * .09, 0, -.03]) if 0 < u < 1 else 0
+            if u == 0: po, ou, fi = np.array(fp, float), unit3(fo), unit3(ff)
+            else: po, ou, fi = np.array(fp) * (1 - u) + p[i] * u + bow, unit3(unit3(fo) * (1 - u) + unit3(o[i]) * u), unit3(ff) * (1 - u) + unit3(f[i]) * u
+            res.append((po + ou * .0135, across(J, k, fi, ou), ou))
+        return res, w
+    side = ("L", "left"), ("R", "right"); after = lambda sg: (np.array([sg * .13, z_hub + .10, .33]), (-sg * 1., -.35, .2), (-sg * .1, -.2, 1.)); H, W_ = {}, {}
+    H["L"], W_["L"] = hand("L", "left", (np.array([.27, .80, .16]), (-.9, -.1, -.3), (-.05, -.9, .4)), after(1)); H["R"], W_["R"] = hand("R", "right", (np.array([-.27, .80, .16]), (.9, -.1, -.3), (.05, -.9, .4)), after(-1))
+    off = {"L": ramp(t, r0 + .86 * (r1 - r0), r1 + .08), "R": ramp(t, r1 - .06, r1 + .12)}; go = 1 - ramp(t, e0 - .02, e0 + .16); move = ramp(t, r0 + .58 * (r1 - r0), r0 + .68 * (r1 - r0))
+    def hands(i):
+        out = []
+        for k, sg in (("L", 1), ("R", -1)):
+            c = mixp(OPEN, TYRE_GRIP, off[k][i] * go[i]) if k == "L" or move[i] >= 1 else mixp(TOP_GRIP, OPEN, move[i]); g_, b_, o_ = H[k][i]; q = ramp(t[i], r0 + .50 * (r1 - r0), r1) if k == "R" else 1.; out.append((k, g_, b_, o_, tuple(np.array([-1., .25, -.55]) * (1 - q) + np.array([sg * .95, -.5, -.45]) * q), c))
+        return out
+    B.fixed = True; R, r = B.reach(R, r, hands, lever=.5); B.fixed = False; up = ramp(t, r0 + .5 * (r1 - r0), r1) * (1 - ramp(t, l1 - .1, s0 + .35))     # going down and lifting he looks over the tyre at the axle, not into it
+    R = B.look(R, r, lambda i: (hub_[i] + [0, .1, 0]) * (1 - up[i]) + np.array([0, .62, 1.5]) * up[i], .55 + .25 * up.max()); s = slice(PAD, PAD + n); B.world = (mp[s], my[s])
+    return R[s], r[s], dict(part=hub_[s], phases={k: [round(a / Tb["seconds"], 4), round(b / Tb["seconds"], 4)] for k, (a, b) in ph.items()}, hits=[dict(phase=round((s1 - .06) / Tb["seconds"], 3), hand="R", kind="set", gain=0.)])
+
+
+HUB_Y = .657   # lowest hub in the hall; higher ones only bend the arms more
+NUT = np.array([0., HUB_Y, .40]); TYRE_AT = lambda deg: np.array([R_TREAD * np.cos(np.radians(deg)), HUB_Y + R_TREAD * np.sin(np.radians(deg)), .50])
+KNEES = knees
+def stoop(B, trial="62_01", lo=110, hi=300, n=(110, 150), knees=.205, back=4, z=-.10):
+    R, r = B.cut(trial, lo, hi, n); R = spine_pitch(R, back); R, r = B.plant(R, r, {"L": (.21, .10, 20), "R": (-.21, -.10, -24)}); r = r + [0, -knees, z]; return KNEES(B, *B.legs(R, r))
+def on_tyre(deg, wob=0.):
+    a = np.radians(deg); o = np.array([-np.cos(a), -np.sin(a), 0]); return TYRE_AT(deg) + o * .0135 + [0, wob, 0], o
+def wheel_nut(B):
+    """Fingers put the axle nut on and spin it; the left hand lies on the tyre."""
+    R, r = stoop(B); T = len(R); ph = np.arange(T) / T; J = B.J; g, o = on_tyre(52)
+    tw = np.where(ph < .30, .35 * np.sin(2 * np.pi * ph / .30 * 1), np.sin(2 * np.pi * (ph - .30) / .70 * 5)); tw = smooth_loop(tw, .8); inn = .018 * (.5 + .5 * np.cos(2 * np.pi * ph))   # feels for the thread, then spins it on
+    def hands(t): a = .75 * tw[t]; ou = rot((0, 0, 1), a) @ np.array([.35, .90, .15]); return [("R", NUT + [0, 0, -.060 - inn[t]] - ou * .012, across(J, "R", (0, -.12, 1.), ou), ou, (-1., -.7, -.45), "part"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
+    B.fixed = True; R, r = B.reach(R, r, hands); B.fixed = False; R = B.look(R, r, NUT, .6); return R, r, dict(nut=NUT, part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=.30, hand="R", kind="set", gain=-9.)])
+def wheel_wrench(B):
+    R, r = stoop(B); T = len(R); J = B.J; g, o = on_tyre(52); ph = np.arange(T) / T; amps = [1, .95, 1.05, .9, 1.]; st, at = strokes(ph, amps); ang = smooth_loop(np.radians(30 - 62 * st), 1.0); x = np.stack([-np.cos(ang), np.sin(ang), np.full(T, -.22)], 1); x /= np.linalg.norm(x, axis=1)[:, None]; nut = NUT + [0, 0, -.02]
+    def hands(t): v = x[t]; return [("R", nut + v * .285, -v, (0, -.55, 1.), (-1, -.7, -.45), "wrench"), ("L", g, across(J, "L", (-.2, .1, 1.), o), o, (1, -.1, -.5), TOP_GRIP)]
+    B.turned = None; R, r = B.reach(R, r, hands); R = B.look(R, r, nut, .55); return R, r, dict(nut=nut, shaft=x, tool="wrench", part=np.broadcast_to([0, HUB_Y, .50], (T, 3)), hits=[dict(phase=round((i + .04) / 5, 3), hand="R", kind="wrench", gain=round(-1. * (i % 2), 1)) for i in range(5)] + [dict(phase=round(2.40 / 5, 3), hand="R", kind="tighten", gain=0.)])
+
+
+def mirrored(R, r, d):
+    """The same clip for the other side of the car: left and right change places."""
+    M = np.diag([-1., 1, 1]); sw = [BI[b[:-1] + {"L": "R", "R": "L"}[b[-1]]] if b[-2:] in (".L", ".R") else i for i, b in enumerate(BONES)]; q = dict(d)
+    for k in ("part",): q[k] = d[k] * [-1, 1, 1]
+    q["hits"] = [dict(h, hand={"L": "R", "R": "L"}[h["hand"]]) for h in d.get("hits", [])]; return np.einsum("ij,tbjk,kl->tbil", M, R[:, sw], M), r * [-1, 1, 1], q
+
+
+ROLL_AT = np.array([-.33, R_TREAD, .50])   # hub of the rolling wheel seen from the man: at his right, a little ahead; it rolls the way he walks
+TOP_GRIP = ([(24, 30, 14), (26, 32, 15), (28, 34, 16), (30, 36, 18)], (4, 10, 12, 20))   # palm on the round of the tread
+def wheel_roll(B, name, slow=1.18, stoop=17):
+    """Walks beside the wheel, right palm on the tread: it goes forward with the wheel and slips back, once each step of the left foot."""
+    z = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); J = B.J; R0, r0 = z["walk_R"], z["walk_root"]; n = int(round(len(R0) * slow)); tm = np.arange(n) / n * len(R0); W = len(R0); Rl = np.concatenate([R0, R0[:2]]); rl = np.concatenate([r0, r0[:2]]); R, r = warp(Rl, rl, tm); v = float(z["walk_speed"]) / slow; ph = np.arange(n) / n; an = {k: fk_all(J, R, r)[:, BI["foot." + k]] for k in "LR"}; ft = {k: R[:, BI["foot." + k]].copy() for k in "LR"}
+    r = r - [0, .055, .03]; R = spine_pitch(R, stoop, (.4, .6, .8, 1, 1, .6, .3, .1))
+    for i, q in enumerate((.1, .4, .7, 1, 1, .5, .2, 0)): R[:, i] = rot((0, 0, 1), np.radians(-7) * q) @ R[:, i]   # leans over to the wheel
+    for t in range(n):
+        P = fk(J, R[t], r[t])
+        for k in "LR": leg_ik(J, R[t], P, k, an[k][t]); R[t][BI["foot." + k]] = ft[k][t]
+    push = .045 * np.sin(2 * np.pi * ph) + .012 * np.sin(4 * np.pi * ph)
+    def hand(t): a = push[t] / R_TREAD; g = ROLL_AT + R_TREAD * np.array([0, np.cos(a), np.sin(a)]); pm = (0, -np.cos(a), -np.sin(a) - .10); return [("R", g, across(J, "R", (.15, 0, 1.), pm), pm, (-.8, .1, -1.), TOP_GRIP)]
+    B.fixed = True; R, r = B.reach(R, r, hand); B.fixed = False; R = B.look(R, r, np.array([-.25, .3, 2.2]), .5); return R, r, dict(speed=v, part=np.broadcast_to(ROLL_AT, (n, 3)))
+
+
+def wheel_hold(B):
+    """Waits for the car with the wheel at his hand: the weight on both feet, the palm on the tread, he looks at what comes and shifts a little."""
+    J = B.J; R, r = B.cut("40_10", 0, 128, (90, 118), 12, 0); R = spine_pitch(R, 9, (.4, .6, .8, 1, 1, .6, .3, .1)); R, r = B.plant(R, r, {"L": (.13, .06, 8), "R": (-.10, -.12, -10)}); T = len(R); ph = np.arange(T) / T
+    for i, q in enumerate((.1, .4, .7, 1, 1, .5, .2, 0)): R[:, i] = rot((0, 0, 1), np.radians(-7) * q) @ R[:, i]
+    r = r - [0, .035, .02]; R, r = B.legs(R, r); R = B.hang(R, r, "L")
+    def hand(t): a = .006 * np.sin(2 * np.pi * ph[t]) / R_TREAD; pm = (0, -np.cos(a), -np.sin(a) - .10); return [("R", ROLL_AT + R_TREAD * np.array([0, np.cos(a), np.sin(a)]), across(J, "R", (.15, 0, 1.), pm), pm, (-.8, .1, -1.), TOP_GRIP)]
+    B.fixed = True; R, r = B.reach(R, r, hand); B.fixed = False
+    return B.look(R, r, lambda i: np.array([-.35 + .5 * np.sin(2 * np.pi * ph[i]), .95, 3.]), .6), r, dict(part=np.broadcast_to(ROLL_AT, (T, 3)))
+
+
+def spine_pitch_t(R, deg):
+    """Trunk bent on (+) or straightened (-) by so many degrees, frame by frame."""
+    return np.concatenate([spine_pitch(R[i:i + 1].copy(), float(d), (.0, .3, .6, .9, 1, .9, .8, .7)) for i, d in enumerate(deg)])
+
+
+def fingersto(bar, palm, k):
+    """Sign of the fist axis so that the fingers point away from the man (to the car, +z)."""
+    return bar if k == "L" else -bar
+
+
+def torus(c, r=R_TREAD - TYRE / 2, q=TYRE / 2, n=48, m=10, side=False):
+    a, b = np.meshgrid(np.arange(n) * 2 * np.pi / n, np.arange(m) * 2 * np.pi / m, indexing="ij"); V = np.stack([(r + q * np.cos(b)) * np.cos(a), (r + q * np.cos(b)) * np.sin(a), q * np.sin(b)], -1).reshape(-1, 3); V = (V[:, [2, 1, 0]] if side else V) + c
+    i = lambda x, y: (x % n) * m + y % m; F = [f for x in range(n) for y in range(m) for f in ((i(x, y), i(x + 1, y), i(x + 1, y + 1)), (i(x, y), i(x + 1, y + 1), i(x, y + 1)))]; return V, np.array(F, np.int32)
+
+
+def report(B, R, r, d):
+    J = B.J; P = fk_all(J, R, r); side = np.einsum("tij,j->ti", R[:, 0], [1., 0, 0]); gap_ = ((P[:, BI["shin.L"]] - P[:, BI["shin.R"]]) * side).sum(1); print("knees apart, least %.2f" % gap_.min(), "CROSSED" if gap_.min() < .07 else ""); g = lambda M, v: np.einsum("tij,j->ti", M, v); deg = lambda u, v: np.degrees(np.arccos(np.clip((u * v).sum(1) / np.linalg.norm(u, axis=1) / np.linalg.norm(v, axis=1), -1, 1)))
+    for k in "LR": w = deg(g(R[:, BI["hand." + k]], J[BI["f31." + k]] - J[BI["hand." + k]]), P[:, BI["hand." + k]] - P[:, BI["foreb." + k]]); e = deg(P[:, BI["forea." + k]] - P[:, BI["uparm." + k]], P[:, BI["hand." + k]] - P[:, BI["forea." + k]]); print(k, "wrist bend every 10th frame", w[::10].astype(int), "elbow", e[::10].astype(int))
+    tn = np.degrees(np.linalg.norm(rlog(np.einsum("tbij,tbkj->tbik", R[1:], R[:-1])), axis=2)); w = np.argsort(-tn.max(1))[:5]; print("quickest turns", [(int(i), BONES[tn[i].argmax()], int(tn[i].max())) for i in w])
+    print("pelvis", P[::10, 0, 1].round(2), "head y", P[::10, BI["head"], 1].round(2), "head z - wheel z", (P[:, BI["head"], 2] - d["part"][:, 2])[::10].round(2))
+
+
+def slab(q, h=.045):
+    """A flat part drawn as a plate: its four corners in the middle plane."""
+    q = np.asarray(q, float); n = unit3(np.cross(q[1] - q[0], q[3] - q[0])) * h; return np.concatenate([q - n, q + n]), np.array([[0, 1, 2], [0, 2, 3], [6, 5, 4], [7, 6, 4], *[x for i in range(4) for x in ([i, i + 4, (i + 1) % 4], [(i + 1) % 4, i + 4, (i + 1) % 4 + 4])]])
+def look(path, B, d, yaws=(-.9, 1.9), n=10, side=False):
+    P = []; T = len(d["R"])
+    for row, yaw in enumerate(yaws):
+        M = rot((0, 1, 0), yaw)
+        for i, t in enumerate(np.linspace(0, T - 1, n).astype(int)):
+            o = np.array([(i - (n - 1) / 2) * 1.15, -row * 2., 0]); V = skin(B.V, B.W, B.J, d["R"][t], fk(B.J, d["R"][t], d["root"][t])); P.append((V @ M.T + o, tri_fan(mh_base()["F"]), (.42, .3, .22))); W_, F_ = slab(d["box"][t]) if "box" in d else torus(d["part"][t], side=side); P.append((W_ @ M.T + o, F_, (.10, .10, .11)))
+    h = 2. * len(yaws); preview(path, P, (0, 1.9 - h / 2, 40), (0, 1.9 - h / 2, 0), fov=float(np.degrees(2 * np.arctan(h / 2 / 40))), W=2000, H=int(2000 * h / (1.15 * n + .4)), ss=2, nao=3)
+
+
+# ---- the finished car of 1913, pushed out by two men (PUSH in world/stage/handling.ts): places and grips in the car's frame
+PUSHERS = [dict(at=(.8, -.68), turn=-.35, L=((.3725, 1.309, -.055), (-.52, -.46, .72), (-.69, .72, -.04), "RIM"), R=((.3, .9134, -.2870), (0, -.887, .461), (-.7682, .2952, .568), "FLAT")),
+           dict(at=(0., -2.03), turn=0., L=((.16, .728, -1.341), (0, -.7071, .7071), (-.1, .7036, .7036), "EDGE"), R=((-.16, .728, -1.341), (0, -.7071, .7071), (.1, .7036, .7036), "EDGE"))]
+FLAT = ([(6, 10, 6), (6, 10, 6), (8, 12, 8), (10, 14, 10)], (2, 6, 8, 24)); EDGE = ([(26, 24, 12), (26, 26, 14), (28, 28, 14), (30, 30, 16)], (4, 8, 10, 30)); RIM = ([(46, 62, 34), (48, 64, 36), (50, 64, 36), (52, 62, 34)], (18, 26, 22, 40))
+def push_car(B, name, who, walks):
+    """Leans into the car: the hips behind the hands, arms nearly straight, the back leg driving. The man at the side goes the car's way and turns his chest to it."""
+    J = B.J; q = PUSHERS[who]; tn = q["turn"]; own = rot((0, 1, 0), -tn); go = own @ [0, 0, 1.]; rear = who == 1; bend, drop, back = (56, .085 if walks else .125, -.27) if rear else (17, .05, -.06)
+    if walks:
+        z = np.load(os.path.join(CACHE, "crowd_%s.npz" % name)); R0, r0 = z["walk_R"], z["walk_root"]; slow = 1.30 if rear else 1.22; n = int(round(len(R0) * slow)); tm = np.arange(n) / n * len(R0); R, r = warp(np.concatenate([R0, R0[:2]]), np.concatenate([r0, r0[:2]]), tm); v = float(z["walk_speed"]) / slow
+        yaw = rot((0, 1, 0), np.arctan2(go[0], go[2])); R = np.einsum("ij,tbjk->tbik", yaw, R); r = r @ yaw.T; P = fk_all(J, R, r); an = {k: P[:, BI["foot." + k]] + go * (back * .55) for k in "LR"}; ft = {k: R[:, BI["foot." + k]].copy() for k in "LR"}
+    else:
+        R, r = B.cut("18_08", 70, 290, (100, 150), 12, 0); R, r = B.plant(R, r, {"L": (.12, .16 + back * .3, 8), "R": (-.13, -.36 + back * .5, -14)} if rear else {"L": (.10, .16, 0), "R": (-.10, -.24, -22)}); n = len(R); v = 0.; P = fk_all(J, R, r); an = {k: P[:, BI["foot." + k]].copy() for k in "LR"}; ft = {k: R[:, BI["foot." + k]].copy() for k in "LR"}
+    R = spine_pitch(R, bend, (.72, .86, .94, 1, 1, .62, .3, .1)); r = r - [0, drop, 0] + go * back
+    if not rear:
+        for i, w in enumerate((.15, .4, .7, .9, 1, 1, 1, 1)): R[:, i] = rot((0, 1, 0), -np.arctan2(go[0], go[2]) * w) @ R[:, i]
+    for t in range(n):
+        P = fk(J, R[t], r[t])
+        for k in "LR": leg_ik(J, R[t], P, k, an[k][t]); R[t][BI["foot." + k]] = ft[k][t]
+    if rear and not walks: R, r = legs_t(B, R, r + [0, .14, 0], an, ft)   # as high as he will walk: the car starts without a jump in his hips
+    if rear: R, r = knees(B, R, r, .12)
+    pose = dict(FLAT=FLAT, EDGE=EDGE, RIM=RIM); H = []
+    for k, sg in (("L", 1), ("R", -1)): g, o, f, h = q[k]; g = own @ (np.array(g) - [q["at"][0], 0, q["at"][1]]); o, f = own @ np.array(o), own @ np.array(f); H.append((k, g + o * .0135, across(J, k, f, o), o, q.get("pole" + k, (sg * .8, -.6, -.35)), pose[h]))
+    R, r = closer(B, R, r, {h[0]: h[1:4] for h in H})
+    if rear: R, r = knees(B, R, r, .12)
+    B.fixed = True; R, r = B.reach(R, r, lambda t: H, lever=.5); B.fixed = False; R = B.look(R, r, own @ np.array([0., .9 if rear else 1.1, 5.]), .55)
+    return R, r, dict(speed=v, part=np.broadcast_to(own @ (np.array([0, .6, -.9]) - [q["at"][0], 0, q["at"][1]]), (n, 3)))
+
+
+def clips(B, name):
+    """name -> (R, root, dict): the wheel of 1914, op 33."""
+    out = {}; out["wheel_roll_r"] = wheel_roll(B, name); print("  roll miss %.3f" % B.miss); B.miss = 0; out["wheel_lift_r"] = wheel_lift(B); print("  lift miss %.3f" % B.miss); B.miss = 0
+    out["wheel_hold_r"] = wheel_hold(B); print("  hold miss %.3f" % B.miss); B.miss = 0
+    for k in ("roll", "lift", "hold"): out["wheel_%s_l" % k] = mirrored(*out["wheel_%s_r" % k])
+    for w, k in ((0, "side"), (1, "rear")):
+        out["push_car_" + k] = push_car(B, name, w, True); out["push_car_%s_stand" % k] = push_car(B, name, w, False); print("  push %s miss %.3f" % (k, B.miss)); B.miss = 0
+    out["wheel_nut"] = wheel_nut(B); print("  nut miss %.3f" % B.miss); B.miss = 0; out["wheel_wrench"] = wheel_wrench(B); print("  wrench miss %.3f" % B.miss, B.wrist); B.miss = 0; return out
+
+
+def add(m):
+    """Puts the clips into the crowd's clip file of body m; everything else in it stays as it is."""
+    import fetch, crewclips
+    V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.misses = []; C = {**clips(B, m), **fetch.clips(B, m), **crewclips.crew_all(B, m)}; f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
+    for n, (R, r, d) in C.items():
+        z[n + "_R"], z[n + "_root"], z[n + "_speed"] = R, r, np.float64(d.get("speed", 0.))
+        for q in ("nut", "shaft"):
+            if q in d: z[n + "_" + q] = np.asarray(d[q])
+        e = entry(dict(R=R, speed=d.get("speed", 0.), hits=d.get("hits", []))); old[n] = e
+        if "phases" in d: e["phases"] = d["phases"]
+        if d.get("speed", 0.) > 0: e["hits"] = heels(m, B, z, n)
+        if n.startswith("wheel_lift"): T = table()["seconds"]; q = "LR" if n.endswith("_r") else "RL"; e["hits"] = [dict(phase=round(.32 / T, 3), hand=q[0], kind="heel", gain=-2.), dict(phase=round(.60 / T, 3), hand=q[1], kind="heel", gain=-2.)] + e["hits"]
+    if max(B.misses) > .01: sys.exit("body %s, hands miss their grips by %s m" % (m, B.misses))   # nothing written
+    np.savez(f + ".new.npz", **z); os.replace(f + ".new.npz", f); json.dump(old, open(g, "w"), indent=1)
+
+
+if __name__ == "__main__" and sys.argv[1] == "add":
+    for m in sys.argv[2:] or "ABCD": print("body", m); add(m)
+    export()
+elif __name__ == "__main__":
+    m = sys.argv[1]; V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); C = clips(B, m)
+    for k, (R, r, d) in C.items():
+        if len(sys.argv) > 3 and not any(q in k for q in sys.argv[3].split(",")): continue
+        print(k, len(R), "frames"); report(B, R, r, d); look(sys.argv[2] + "_%s.png" % k, B, dict(R=R, root=r, **d), side="roll" in k)

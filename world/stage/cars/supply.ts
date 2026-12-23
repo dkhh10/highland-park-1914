@@ -5,25 +5,26 @@
 import * as THREE from "three/webgpu";
 import type { PilePose, StageFrame, WalkBlocker } from "../contract";
 import { B, EAST, NORTH, SLIDE_FOOT, ZONES } from "../core/plan";
-import { IN, ease } from "./car";
+import { FITTED, IN, ease } from "./car";
+import { FETCH, TABLE_X, isFetched } from "../fetch";
 import { hash, pose, type Loads, type Put } from "./plant";
 
+const O = new THREE.Matrix4();
 const at = (x: number, y: number, z: number, h: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(h).setPosition(x, y, z);
-const AISLE = (B.lineX[0] - B.lineX[1]) / 2;
-/** World x of the two slides: between lines 1 and 2, and west of line 3. */
-export const TABLE_X = [(B.lineX[0] + B.lineX[1]) / 2, B.lineX[2] - AISLE] as const;
 const OP: Record<string, number> = { tank: 8, dash: 18, radiator: 38 };
 /** Table's end, metres from the south end of the lines: half a metre past the middle of the zone, as core/choreoB.ts has the man stand. */
 const footS = (comp: string): number => ZONES[OP[comp]].mid + 0.5;
 const DECK = 83 * IN, WEST = B.lineX[2] - 2.7;
 /** Pieces on one slide, the one on the table included; seconds until they have moved up. */
-const ON: Record<string, number> = { tank: 9, dash: 7, radiator: 9 }, MOVE = 1.5, WAIT = 1.4;
+const ON: Record<string, number> = { tank: 9, dash: 5, radiator: 9 }, MOVE = 1.5, WAIT = 1.4, NEXT = 0.2;
 /** Runners of plant.py `skid`: level at 40 in to x = -34, then up to 83 in at x = -118. */
 const RISE = 43 / 84, SLOPE = (Math.atan(RISE) * 180) / Math.PI, runner = (x: number): number => 40.12 + Math.max(0, -34 - x) * RISE;
 
 /** Matrix of piece number u (0 = on the table, going on in between) in the frame of the slide. */
-function place(comp: string, u: number, k: number): THREE.Matrix4 {
-  const j = (hash(k * 3.7 + comp.length) - 0.5) * 2, w = Math.min(1, u);
+export function place(comp: string, u: number, k: number): THREE.Matrix4 {
+  // the next tank and the next radiator lie where the slide ends: above the level table, so that every piece moves downhill only, and straight, for the man's hands
+  const j = (hash(k * 3.7 + comp.length) - 0.5) * 2 * (isFetched(comp) ? Math.min(1, u) : 1); if (isFetched(comp)) u += comp === "tank" ? 1.3 : 1;
+  const w = Math.min(1, u);
   if (comp === "dash") {
     // upright on the lower edge of the board, square to the runners
     const x = u < 1 ? -15.7 - 23.3 * w : -39 - 13 * (u - 1), tip = SLOPE * ease((-30 - x) / 8);
@@ -40,9 +41,13 @@ function place(comp: string, u: number, k: number): THREE.Matrix4 {
 
 export class Supply {
   /** For every slide: pieces taken so far, and how far the others still have to move up (1 = a whole place). */
-  private readonly queue = new Map<string, { taken: number; t: number }>();
+  private readonly queue = new Map<string, { taken: number; t: number; /** Pieces that lie on it. */ laid: number }>();
+  /** Pieces on the platform: more of them come only while the visitor is away. */
+  private readonly deck = new Map<string, number>();
+  /** Where the visitor stands (z). */
+  eyeZ = 1e9;
   constructor(private readonly loads: Loads, private readonly put: Put) {}
-  forget(): void { this.queue.clear(); }
+  forget(): void { this.queue.clear(); this.deck.clear(); }
   static serves(comp: string): boolean { return comp in OP; }
 
   /** Platforms with their posts and openings, and the slides. */
@@ -60,24 +65,32 @@ export class Supply {
   private foot(comp: string, side: number): THREE.Matrix4 { return at(TABLE_X[side], 0, B.southZ - footS(comp), NORTH); }
   private piece(comp: string, side: number, u: number, k: number): THREE.Matrix4 {
     const m = this.foot(comp, side).multiply(place(comp, u, k + side * 50));
-    return comp === "radiator" ? m.multiply(this.loads.rest(["radiator"]).m) : m;
+    if (comp === "radiator") m.multiply(this.loads.rest(["radiator"]).m);
+    if (isFetched(comp)) { const [x, y, z] = FETCH[comp].mid; m.multiply(O.makeTranslation(x, y, z)).multiply(O.makeRotationY(Math.PI)).multiply(O.makeTranslation(-x, -y, -z)); } // fronts up the slide
+    return m;
   }
   /** A man near x lifts the piece from the table: where it lay. */
   take(comp: string, x: number): THREE.Matrix4 {
-    const side = this.side(x), key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE }, m = this.piece(comp, side, 0, q.taken);
-    this.queue.set(key, { taken: q.taken + 1, t: -WAIT });
+    const side = this.side(x), key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE, laid: ON[comp] }, m = this.piece(comp, side, 0, q.taken);
+    this.queue.set(key, { taken: q.taken + 1, t: -WAIT, laid: q.laid - 1 });
     return m;
   }
   stock(comp: string, p: PilePose, f: StageFrame, block: WalkBlocker[]): void {
-    const step = f.paused ? 0 : f.dt * f.speed, most = ON[comp], s = footS(comp) - SLIDE_FOOT;
+    const step = f.paused ? 0 : f.dt * f.speed, most = ON[comp], s = footS(comp) - SLIDE_FOOT, full = Math.min(most, p.count >> 1); let onSlides = 0;
+    // nobody of the simulation refills the slide from the platform, so that happens while the visitor is away; the row gets shorter in the meantime
+    const away = step > 2 || Math.abs(this.eyeZ - (B.southZ - footS(comp))) > 18;
     for (const side of [0, 1]) {
-      const q = this.queue.get(`${comp}/${side}`) ?? { taken: 0, t: MOVE }; q.t = Math.min(MOVE, q.t + step);
-      const back = 1 - ease(q.t / MOVE), n = Math.min(most, side ? p.count >> 1 : p.count - (p.count >> 1));
-      for (let i = 0; i < n; i++) { const k = q.taken + i; this.put(comp, `${p.id}/${side}/${k}`, this.piece(comp, side, i + back, k), hash(k * 1.9 + side)); }
+      const key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE, laid: full }; this.queue.set(key, q);
+      if (away || q.laid < 1) q.laid = full;
+      q.laid = Math.max(0, Math.min(q.laid, p.count - onSlides)); onSlides += q.laid; q.t = Math.min(MOVE + 2, q.t + step);
+      // one after the other: each sets off when the one before it has made room
+      const back = (i: number) => 1 - ease((q.t - NEXT * i) / MOVE), n = q.laid;
+      for (let i = 0; i < n; i++) { const k = q.taken + i, m = this.piece(comp, side, Math.min(most - 1, i + back(i)), k); for (const g of FITTED[comp]) this.put(g, g === comp ? `${p.id}/${side}/${k}` : `${p.id}/${side}/${k}/${g}`, m, hash(k * 1.9 + side)); }
       const x = TABLE_X[side], w = comp === "radiator" ? 0.36 : 0.46; block.push({ minX: x - w, maxX: x + w, minZ: B.southZ - footS(comp) - 0.02, maxZ: B.southZ - footS(comp) + 2.05 });
     }
     // the rest stands on the platform
-    for (let i = 0; i < p.count - 2 * most; i++) {
+    const rest = Math.max(0, away ? p.count - onSlides : Math.min(p.count - onSlides, this.deck.get(comp) ?? Infinity)); this.deck.set(comp, rest);
+    for (let i = 0; i < rest; i++) {
       const z = B.southZ - s, x = TABLE_X[0] - 1.4 - 0.95 * i, key = `${p.id}/deck/${i}`, seed = hash(i * 5.3 + s);
       if (comp === "dash") this.put(comp, key, at(x, DECK, z + 0.3, NORTH).multiply(pose(0, 0, 0, 0, 0, seed * 8 - 4)).multiply(this.loads.rest(["dash"], 0, -43, 0).m), seed); // on the board's lower edge and the wheel
       else if (comp === "radiator") this.put(comp, key, at(TABLE_X[0] - 0.9 - 0.17 * i, DECK, z + 0.2, EAST).multiply(pose(0, 0, 0, 0, -3, seed * 4 - 2)).multiply(this.loads.rest(["radiator"]).m), seed);

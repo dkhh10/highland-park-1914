@@ -1,0 +1,229 @@
+// Parts in a man's hands (D259): the one truth for the men, the parts, the choreography and the test.
+// GRIPS says where a part can be held, STEPS how an operation runs, footing() where the man stands, holding() where the part is
+// and where his palms lie on it. Pure sums, no three.js, no memory: the same input gives the same picture at any speed.
+//
+// Part frame of a wheel: x along the axle, away from the car (towards the man), y up, z = his left while he faces the wheel.
+// This is the frame cars/car.ts hangs the wheels in. Metres, seconds, radians.
+//
+// Sources. S001 p.149, op 33: "Two men. Put on wheels, place wheel nuts." R013 (S001 p.146, leaf 169): wheels stand on their treads in a
+// row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
+// was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
+import type { Matrix4 } from "three/webgpu";
+import { isBoarding, onBoard } from "./board";
+import { crewed, isCrewed } from "./crew";
+import { fetched, isFetched } from "./fetch";
+import { hoisted, isHoisted } from "./hoist";
+import type { CarPose, Handling, HandlingPhase } from "./contract";
+
+export type V3 = [number, number, number];
+export interface Spot { x: number; z: number; heading: number }
+/** A place for a palm, in the part's frame: the point under the middle of the palm, the way the palm faces, the way the straight fingers point. */
+export interface Grip { p: V3; out: V3; fingers: V3; /** What the hand closes round (m); 0 = flat. */ thick: number }
+/** One palm in the world; `w` 0..1: how far the hand has come from his clip to this place. */
+export interface Palm { p: V3; out: V3; fingers: V3; thick: number; w: number; /** Work on a nut: the clip's own hand, only moved by this (m), because the car drifts past a man who stands. */ shift?: V3 }
+export interface Held {
+  /** Middle of the part, and the turn about the vertical that takes the part's frame to the world. */
+  x: number; y: number; z: number; yaw: number;
+  /** Is it in his hands (or under them), or does it still stand in the row or already hang on the car? */
+  on: "row" | "floor" | "hands" | "car";
+  left: Palm | null; right: Palm | null;
+  /** The whole frame, where a turn about the vertical is not enough. */
+  m?: Matrix4;
+}
+
+export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and behind the middle of the car. */ track: 0.7112, axle: 1.27 } as const;
+/** kg. 25 lb with tyre: the figure the work content of op 33 already uses (chassis.B.op33.work, "about 25 lb each"), itself an `estimate`. */
+export const MASS = { wheel_f: 11.3, wheel_r: 11.3 } as const;
+const STEADY = (52 * Math.PI) / 180;
+/** A little below the middle, so that the weight lies in the hands and is not held by friction alone (12 degrees: lower, and he lies with his face on the tyre; men, tried on the body; estimate). */
+const LOW = (12 * Math.PI) / 180, gy = -WHEEL.r * Math.sin(LOW), gz = WHEEL.r * Math.cos(LOW);
+/** Fingers of the lifting hands point away from him and 40 degrees down, which keeps the wrists nearly straight. */
+const DOWN: V3 = [-0.766, -0.643, 0];
+export const GRIPS: Record<"wheel_top" | "wheel_left" | "wheel_right" | "wheel_steady", Grip> = {
+  wheel_top: { p: [0, WHEEL.r, 0], out: [0, -1, 0], fingers: [-1, 0, 0], thick: WHEEL.tyre },
+  wheel_left: { p: [0, gy, gz], out: [0, Math.sin(LOW), -Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
+  wheel_right: { p: [0, gy, -gz], out: [0, Math.sin(LOW), Math.cos(LOW)], fingers: DOWN, thick: WHEEL.tyre },
+  /** The left hand steadies the wheel on the hub while the right one is at the nut: on his left, 52 degrees up. */
+  wheel_steady: { p: [0, WHEEL.r * Math.sin(STEADY), WHEEL.r * Math.cos(STEADY)], out: [0, -Math.sin(STEADY), -Math.cos(STEADY)], fingers: [-0.98, 0.1, -0.2], thick: WHEEL.tyre },
+};
+
+export interface Step { phase: HandlingPhase; /** Seconds at the usual pace, and the shortest a man can do it in. */ s: number; min: number }
+/**
+ * One wheel of op 33. The seconds add up to what the operation is already made of (sim/params/chassis_estimates.json, elements medium 5.14 less its
+ * four paces 2.16, align 1.72, start 3.11 (0.25 of it spent on taking hold), rundown 6.13, tighten 1.73); the walk back to the row is the return walk and the four paces.
+ * They are shares of the operation's real length, never a time of their own (D108).
+ */
+export const STEPS: Record<"wheel", readonly Step[]> = {
+  wheel: [
+    { phase: "reach", s: 0.4, min: 0.35 }, { phase: "grip", s: 0.25, min: 0.2 }, { phase: "roll", s: 1.35, min: 1.1 }, { phase: "regrip", s: 0.95, min: 0.8 },
+    { phase: "lift", s: 1.3, min: 1.2 }, { phase: "seat", s: 0.8, min: 0.6 }, { phase: "release", s: 0.3, min: 0.25 },
+    { phase: "start", s: 2.86, min: 1.6 }, { phase: "rundown", s: 6.13, min: 3 }, { phase: "tighten", s: 1.73, min: 1 },
+  ],
+};
+
+/** Middle of his body to the wheel's while he lifts it, facing it; the wheel's way out from the hub before it is slid on. */
+export const NEAR = 0.38, CLEAR = 0.12;
+/** While he rolls it, the wheel runs this far ahead of his body and beside it (men, tried on the body: with the wheel at his hip his wrist would break). */
+export const AHEAD = 0.5, BESIDE = 0.33;
+/** His distance from the line's axis at the hub, and at the nut. */
+export const STAND = WHEEL.track + CLEAR + NEAR;
+const ease = (u: number): number => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v); };
+const part = (u: number, a: number, b: number): number => ease((u - a) / (b - a));
+const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
+const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+/** Which side of the car: left +1, right -1; front axle +1, rear -1. */
+export const sideOf = (at: string): 1 | -1 => (at[1] === "l" ? 1 : -1);
+const endOf = (at: string): 1 | -1 => (at[0] === "f" ? 1 : -1);
+const NORTH = Math.PI;
+/** Share of `regrip` in which he steps up to the wheel and turns to it. */
+const stepUp = (u: number): number => part(u, 0, 0.6);
+
+/** Where the hub is that a wheel goes on: car.ts, carMatrix and wheelMatrix, written out (cars/test/handling.test.ts holds them together). */
+export function hubOf(c: Pick<CarPose, "x" | "y" | "z" | "heading">, at: string): V3 {
+  const k = c.y > 0.02 ? Math.min(1, c.y / 0.27) : 0, q = -0.0106 * k, a0 = endOf(at) * WHEEL.axle, l = sideOf(at) * WHEEL.track, a = a0 * Math.cos(q) + WHEEL.r * Math.sin(q), s = Math.sin(c.heading), o = Math.cos(c.heading);
+  return [c.x + a * s + l * o, c.y + 0.0175 * k + WHEEL.r * Math.cos(q) - a0 * Math.sin(q), c.z + a * o - l * s];
+}
+
+/**
+ * What footing() needs: the wheel's place on the car, the hub's place half way through seat and release (`hub`; until he lifts it, the wheel stands on the floor) and half way through start to tighten
+ * (`nut`), and the wheel he takes: the row's end that is nearer to the tail of the car. `heading` is the car's.
+ */
+export interface Job { at: string; heading: number; hub: { x: number; z: number }; nut: { x: number; z: number }; row: { x: number; z: number } }
+const dir = (h: number): [number, number] => [Math.sin(h), Math.cos(h)];
+/** Way he faces when he looks at the car from the side of `at`. */
+export const facing = (at: string, heading = NORTH): number => wrap(heading - sideOf(at) * (Math.PI / 2));
+
+/** The wheel's way over the floor from the row to its place before the hub: towards the car at first, then along it to its tail. `heading` is the way it rolls. */
+function way(j: Job): { x: number; z: number; heading: number; d: number }[] {
+  const to = facing(j.at, j.heading), [fx, fz] = dir(to), [bx, bz] = dir(j.heading + Math.PI);
+  const across = (j.hub.x - j.row.x) * fx + (j.hub.z - j.row.z) * fz - CLEAR, along = (j.hub.x - j.row.x) * bx + (j.hub.z - j.row.z) * bz;
+  const res: { x: number; z: number; heading: number; d: number }[] = [], n = 48, p = across * 0.7, q0 = along * 0.65; // one bend: it leaves the row towards the car and comes to the hub along it
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, v = 1 - u, a = 3 * v * v * u * p + 3 * v * u * u * across + u * u * u * across, b = 3 * v * u * u * (along - q0) + u * u * u * along;
+    const x = j.row.x + fx * a + bx * b, z = j.row.z + fz * a + bz * b, q = res[i - 1];
+    res.push({ x, z, heading: 0, d: q ? q.d + Math.hypot(x - q.x, z - q.z) : 0 });
+  }
+  for (let i = 0; i <= n; i++) { const a = res[Math.max(0, i - 1)], b = res[Math.min(n, i + 1)]; res[i].heading = i === 0 ? to : i === n ? wrap(j.heading + Math.PI) : Math.atan2(b.x - a.x, b.z - a.z); }
+  return res;
+}
+/** The man behind and beside a wheel that rolls towards `heading`. */
+function behind(at: string, x: number, z: number, heading: number): Spot {
+  const [ax, az] = dir(heading), [cx, cz] = dir(heading + sideOf(at) * (Math.PI / 2)); // c: from him to the wheel
+  return { x: x - ax * AHEAD - cx * BESIDE, z: z - az * AHEAD - cz * BESIDE, heading };
+}
+/** Metres a second he rolls it on the average, starting and stopping (1.4 at most; a brisk walk; estimate). */
+export const ROLL = 1;
+/** Metres the wheel rolls: `roll` takes rollWay / ROLL seconds, the figure in STEPS is for the nearest wheel. */
+export const rollWay = (j: Job): number => { const w = way(j); return w[w.length - 1].d; };
+
+/** Where the man's feet are and which way he faces. From regrip to release, and again from start to tighten, they do not move. */
+export function footing(j: Job, phase: HandlingPhase, u: number): Spot {
+  const w = way(j), to = facing(j.at, j.heading);
+  if (phase === "reach" || phase === "grip") return behind(j.at, w[0].x, w[0].z, to);
+  if (phase === "roll" || phase === "move") {
+    const L = w[w.length - 1].d, r = 0.25, v = u < r ? (u * u) / (2 * r) : u > 1 - r ? 1 - r - ((1 - u) * (1 - u)) / (2 * r) : u - r / 2, d = (L * v) / (1 - r); // starts and stops within a quarter of the time
+    let i = 1; while (i < w.length - 1 && w[i].d < d) i++;
+    const a = w[i - 1], b = w[i], k = Math.min(1, Math.max(0, (d - a.d) / (b.d - a.d || 1)));
+    return behind(j.at, mix(a.x, b.x, k), mix(a.z, b.z, k), wrap(a.heading + wrap(b.heading - a.heading) * k));
+  }
+  const q = w[w.length - 1], [fx, fz] = dir(to), e = { x: q.x - fx * NEAR, z: q.z - fz * NEAR };
+  if (phase === "regrip") { const k = stepUp(u), s = behind(j.at, q.x, q.z, q.heading); return { x: mix(s.x, e.x, k), z: mix(s.z, e.z, k), heading: wrap(q.heading + wrap(to - q.heading) * k) }; }
+  if (phase === "lift" || phase === "seat" || phase === "release") return { x: e.x, z: e.z, heading: to };
+  // a step along with the car, then he stands again
+  const out = STAND - WHEEL.track, k = phase === "start" ? part(u, 0, 0.3) : 1;
+  return { x: mix(e.x, j.nut.x - fx * out, k), z: mix(e.z, j.nut.z - fz * out, k), heading: to };
+}
+
+/** End of the axle nut in the wheel's frame, and how far before his body it is in the clips wheel_nut and wheel_wrench. */
+const NUT: V3 = [0.1, 0, 0], NUT_AHEAD = 0.4;
+/** The part's frame in the world. */
+const world = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [h.x + q[0] * c + q[2] * s, h.y + q[1], h.z - q[0] * s + q[2] * c]; };
+const turned = (h: Held, q: readonly number[]): V3 => { const s = Math.sin(h.yaw), c = Math.cos(h.yaw); return [q[0] * c + q[2] * s, q[1], -q[0] * s + q[2] * c]; };
+const palm = (h: Held, g: Grip, w: number): Palm => ({ p: world(h, g.p), out: turned(h, g.out), fingers: turned(h, g.fingers), thick: g.thick, w });
+/** A hand on its way from one grip to the next round the tyre, sliding on it, so that the wheel is never let go. */
+function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
+  const A = Math.atan2(a.p[1], a.p[2]), t = A + wrap(Math.atan2(b.p[1], b.p[2]) - A) * k, R = r + 0.012 * Math.sin(Math.PI * k);
+  return palm(h, { p: [0, R * Math.sin(t), R * Math.cos(t)], out: [0, -Math.sin(t), -Math.cos(t)], fingers: a.fingers, thick: a.thick }, 1);
+}
+
+/**
+ * The part and the palms in this phase, for the man where he stands. The wheel goes with him while it rolls, stands while he takes hold of both
+ * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
+ */
+export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  if (isFetched(q.part)) return fetched(q, man, car);
+  if (isBoarding(q.part)) return onBoard(q, man, car);
+  if (isHoisted(q.part)) return hoisted(q, man, car);
+  if (isCrewed(q.part)) return crewed(q, man, car);
+  if (q.part === "car") return pushing(q.phase, q.u, q.slot ?? 0, man, car);
+  const side = sideOf(q.at), u = Math.min(1, Math.max(0, q.u)), to = facing(q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
+  // the wheel is at the hand next to the car: his right on the right side of the car, his left on the left; when he steps up and turns to it, it stays where it is
+  const rolls = q.phase === "reach" || q.phase === "grip" || q.phase === "roll" || q.phase === "move", across = rolls ? wrap(man.heading + side * (Math.PI / 2)) : to, [ax, az] = dir(across), [wx, wz] = dir(across - side * (Math.PI / 2));
+  const s = rolls ? 0 : q.phase === "regrip" ? stepUp(u) : 1, by = mix(BESIDE, NEAR, s), on = AHEAD * (1 - s); // beside him, ahead of him
+  const h: Held = { x: man.x + ax * by + wx * on, y: WHEEL.r, z: man.z + az * by + wz * on, yaw: wrap(across + Math.PI / 2), on: q.phase === "reach" ? "row" : "floor", left: null, right: null };
+  const G = GRIPS, top = (w: number): Palm => { // the fingers lie across the tyre, turned a little into his way while he walks
+    const p = palm(h, G.wheel_top, w), t = wrap(across - man.heading), f = man.heading + t * 0.5; p.fingers = [Math.sin(f), 0, Math.cos(f)]; return p;
+  };
+  const near = (p: Palm): void => { if (side > 0) h.left = p; else h.right = p; }, far = (p: Palm): void => { if (side > 0) h.right = p; else h.left = p; };
+  const mine = side > 0 ? G.wheel_left : G.wheel_right, other = side > 0 ? G.wheel_right : G.wheel_left;
+  if (q.phase === "reach") near(top(ease(u)));
+  else if (q.phase === "grip" || q.phase === "roll" || q.phase === "move") near(top(1));
+  else if (q.phase === "regrip") {
+    far(palm(h, other, part(u, 0.5, 0.94)));
+    near(u < 0.6 ? top(1) : between(h, G.wheel_top, mine, part(u, 0.6, 0.98), WHEEL.r));
+  } else if (car) {
+    const hub = hubOf(car, q.at), yaw = wrap(car.heading + (side > 0 ? 0 : Math.PI));
+    if (done) { h.x = hub[0]; h.y = hub[1]; h.z = hub[2]; h.yaw = yaw; h.on = "car"; }
+    else {
+      // 0-0.22 up by 4 cm; -0.47 the load is taken; then up to the hub and over to it, clear of the car; `seat` slides it on
+      const [fx, fz] = dir(to), up = 0.04 * part(u, 0, 0.22), k = q.phase === "lift" ? part(u, 0.47, 1) : 1, c = q.phase === "lift" ? CLEAR : CLEAR * (1 - ease(u));
+      h.on = "hands"; h.y = mix(WHEEL.r + (q.phase === "lift" ? up : 0.04), hub[1], k); h.x = mix(h.x, hub[0] - fx * c, k); h.z = mix(h.z, hub[2] - fz * c, k); h.yaw = yaw;
+    }
+    if (q.phase === "lift" || q.phase === "seat") { h.left = palm(h, G.wheel_left, 1); h.right = palm(h, G.wheel_right, 1); }
+    else if (q.phase === "release") { h.left = palm(h, G.wheel_left, 1 - ease(u)); h.right = palm(h, G.wheel_right, 1 - ease(u)); }
+    else { // the nut: 0.40 m before him in the clip; the car takes it past him and his right hand, or the tool in it, goes along
+      const w = q.phase === "start" ? part(u, 0, 0.2) : q.phase === "tighten" ? 1 - part(u, 0.85, 1) : 1, n = world(h, NUT), [fx, fz] = dir(to), dx = n[0] - man.x, dz = n[2] - man.z, a = dx * fx + dz * fz - NUT_AHEAD, l = dx * fz - dz * fx;
+      h.left = palm(h, G.wheel_steady, w); h.right = { ...h.left, p: n, w, shift: [a * fx + l * fz, 0, a * fz - l * fx] };
+    }
+  }
+  return h;
+}
+
+/** A whole car that men push: `reach` (hands to the grips), `grip` (weight against it, it stands still), `move` (it rolls), `release`. The palms belong to the car, wherever his feet are. */
+function pushing(phase: HandlingPhase, u: number, slot: number, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  const c = car ?? { x: man.x, y: 0, z: man.z, heading: man.heading }, h: Held = { x: c.x, y: c.y, z: c.z, yaw: c.heading, on: "car", left: null, right: null }, g = PUSH[slot], w = phase === "reach" ? ease(u) : phase === "release" ? 1 - ease(u) : 1;
+  if (car && g) { h.left = palm(h, g.left, w); h.right = palm(h, g.right, w); }
+  return h;
+}
+/** Phases in which the part is on the car and he works on it as on any other part: his feet follow the drifting car in steps of their own (men/stance.ts). */
+export const FREE: ReadonlySet<HandlingPhase> = new Set<HandlingPhase>(["start", "rundown", "tighten"]);
+/** Point his hands work at, for the clips that still go by one point (ManPose.target). */
+export function workPoint(h: Held, phase: HandlingPhase): V3 {
+  if (phase === "start" || phase === "rundown" || phase === "tighten") return world(h, NUT);
+  if (h.left && h.right && h.left.w > 0.5 && h.right.w > 0.5) return [(h.left.p[0] + h.right.p[0]) / 2, (h.left.p[1] + h.right.p[1]) / 2, (h.left.p[2] + h.right.p[2]) / 2];
+  return (h.left ?? h.right)?.p.slice() as V3 ?? [h.x, h.y + WHEEL.r, h.z];
+}
+/** Wheels stand in the row with their hubs one behind the other: hub length 14.2 cm in the model. A full row has 20: with 72 in stock nobody needs those lying behind it. */
+export const ROW_PITCH = 0.145, ROW_FULL = 20;
+/** Wheel i (0 = the southernmost, which goes next) of a row of `count` whose full south end is at z; nobody sets them up along a string. */
+export function rowPlace(x: number, z: number, count: number, i: number): { x: number; z: number } {
+  const k = Math.min(count, ROW_FULL) - 1 - i, q = Math.sin(k * 91.7 + x * 3.1) * 437.5; return { x: x + 0.1 * (q - Math.floor(q) - 0.5), z: z - (ROW_FULL - 1 - k) * ROW_PITCH };
+}
+
+/** The finished chassis of 1913 is pushed out by two men (S001 p.136: "pushed along by hand"; who steers, and where they take hold: estimate).
+ *  Places and grips in the car's frame: x to its left, y up, z ahead, origin on the floor under its middle. Slot 0 walks at the left between the wheels,
+ *  his left hand on the rim of the steering wheel and the right one high on the back of the oval tank; slot 1 is behind, the heels of both hands against the upper edge of the rear cross member.
+ *  Where columns leave no room at its side, 2 and 3 push behind it next to each other and nobody steers. */
+export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
+  { x: 0.8, z: -0.68, turn: -0.35, on: { left: "dash", right: "tank" },
+    left: { p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 },
+    right: { p: [0.3, 0.9134, -0.287], out: [0, -0.887, 0.461], fingers: [-0.7682, 0.2952, 0.568], thick: 0 } },
+  { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
+    // on the upper rear edge, the fingers over the top: flat against the member the wrist would have to bend past 110 degrees (men, tried on the body)
+    left: { p: [0.16, 0.728, -1.341], out: [0, -0.7071, 0.7071], fingers: [-0.1, 0.7036, 0.7036], thick: 0 },
+    right: { p: [-0.16, 0.728, -1.341], out: [0, -0.7071, 0.7071], fingers: [0.1, 0.7036, 0.7036], thick: 0 } },
+  ...([1, -1] as const).map((m) => {
+    const edge = (x: number, y: number, f: number): Grip => ({ p: [m * x, y, -1.341], out: [0, -0.7071, 0.7071], fingers: [f, 0.7036, 0.7036], thick: 0 }), inner = edge(0.14, 0.741, m * 0.1), outer = edge(0.41, 0.637, m * -0.1);
+    return { x: m * 0.3, z: -2.03, turn: 0, on: { left: "frame", right: "frame" }, left: m > 0 ? outer : inner, right: m > 0 ? inner : outer };
+  }),
+];

@@ -3,6 +3,7 @@
 // turn on the spot is made with the feet, too. Men also stand a little apart from the drawn-up row, each in his own way.
 // Pure sums on one small record per man, no three.js. All limits and offsets are estimates.
 import type { ManPose } from "../contract";
+import { FREE } from "../handling";
 import { CLIPS } from "./clipdata";
 import { spread, type ClipName } from "./timing";
 
@@ -19,15 +20,22 @@ export const DRIFT = { work: 0.11, wait: 0.3 } as const, TWIST = { work: 0.2, wa
 export const APART_MAX = 0.26, FACING = { work: 0.24, wait: 0.42 } as const;
 /** Farthest the arms are turned up or down to the work (rad): about 20 cm at the hands. */
 export const LIFT = 0.4;
+/** Push bar of the truck: 37 in above the floor (world/blender/stage/cars/plant.py, truck). Hands of both pushing clips lie at 1.05 m. */
+export const BAR = 0.94;
+const PUSHING: Partial<Record<ClipName, readonly [number, number]>> = { push: [1.2, 0.25], push_stand: [1.29, 0.32] }, PUSH_HAND = [1.05, 0.71] as const;
+/** Line through both shoulders about which the arms of a clip turn: height and distance ahead (m, at the figure's size). */
+export const pivotOf = (clip: ClipName): readonly [number, number] => CLIPS[clip].pivot ?? PUSHING[clip] ?? [1.4, 0];
+/** Way against facing (rad) up to which a walking man is turned into his way; beyond it he steps back. */
+export const ABOUT = 2.1;
 /** Quickest turn of the body (rad/s). */
 export const TURN = 5.5;
 const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const both = (n: number, k: number): number => 2 * spread(n, k) - 1;
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
-type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op">;
+type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op" | "handling">;
 /** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
-export const bound = (p: Pose): boolean => p.carrying !== null || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
+export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling && !FREE.has(p.handling.phase) || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
 /** Where the feet belong for facing h: under the work, or beside the drawn-up place. */
 function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [number, number] {
@@ -37,15 +45,19 @@ function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [numbe
   const d = Math.hypot(x, z), k = d > APART_MAX ? APART_MAX / d : 1; return [p.x + x * k, p.z + z * k];
 }
 
-/** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure. */
-export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number): Stance {
+/** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure, `wide` = his breadth against his height. */
+export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1): Stance {
   const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand;
-  if (dt > 0) { const k = Math.min(1, dt / 0.4); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
+  if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
   s.px = p.x; s.pz = p.z;
   if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; // the clip has its work at one height; the arms make up the difference to the work he really has
-    const [sy, sz] = CLIPS[clip].pivot ?? [1.4, 0], b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = works && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
-    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size - s.hand[i]) * k; } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
-  const want = p.heading + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
+    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = (works || p.handling) && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
+    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size * (i === 1 ? 1 : wide) - s.hand[i]) * k; } else if (PUSHING[clip]) {
+    const [sy, sz] = pivotOf(clip), a = PUSH_HAND[0] - sy, b = PUSH_HAND[1] - sz, up = Math.asin(Math.max(-1, Math.min(1, (BAR / size - sy) / Math.hypot(a, b)))) - Math.atan2(a, b); s.lift += (Math.max(-LIFT, Math.min(LIFT, up)) - s.lift) * (s.set ? Math.min(1, dt / 0.25) : 1);
+  } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
+  // who walks freely looks where he goes, not where the plan already has him facing; else his feet would slide sideways
+  const v2 = Math.hypot(s.vx, s.vz), off = walks && !tied && v2 > 0.35 ? wrap(Math.atan2(s.vx, s.vz) - p.heading) : 0;
+  const want = p.heading + (Math.abs(off) < ABOUT ? off : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
   if (tied || !s.set || (gone > 1.2) || (!walks && Math.hypot(p.x - s.x, p.z - s.z) > 1.2)) {
     // exactly where the choreography has him; also after a jump of the clock
     s.h = want; [s.x, s.z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want); s.lx = s.lz = 0; s.step = -1; s.set = true; s.walked = walks; s.x0 = s.z0 = 0; return s;

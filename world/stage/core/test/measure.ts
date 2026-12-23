@@ -6,7 +6,7 @@ import { run } from "./helpers";
 export function boxesHit(year: Year, seconds: number) {
   const last = new Map<string, [number, number, number]>();
   const lastCar = new Map<number, [number, number]>(), lastTruck = new Map<string, [number, number]>();
-  const r = { frames: 0, men: 0, maxMan: 0, maxManAt: "", jumps: 0, maxCar: 0, carAt: "", maxTruck: 0, stillInBox: 0, stillInBoxEx: [] as string[], walkInBox: 0, stillStill: 0, stillEx: [] as string[], movePairs: 0, manFrames: 0, walkFrames: 0, work: 0, lateSum: 0, lateN: 0, ms: 0, trucks: 0, cars: 0, truckPairs: 0, truckEx: [] as string[], truckCar: 0 };
+  const r = { frames: 0, men: 0, maxMan: 0, maxManAt: "", jumps: 0, maxCar: 0, carAt: "", maxTruck: 0, stillInBox: 0, deepest: -1, stillInBoxEx: [] as string[], walkInBox: 0, stillStill: 0, stillEx: [] as string[], movePairs: 0, manFrames: 0, walkFrames: 0, work: 0, lateSum: 0, lateN: 0, ms: 0, trucks: 0, cars: 0, truckPairs: 0, truckEx: [] as string[], truckCar: 0 };
   let t0 = performance.now(), acc = 0;
   run(year, seconds, (f, i, d) => {
     acc += performance.now() - t0;
@@ -27,9 +27,12 @@ export function boxesHit(year: Year, seconds: number) {
       const walking = m.speed > 0.25;
       if (walking) r.walkFrames++;
       if (m.action === "work") r.work++;
+      // the table of grips says where a man with a part in his hands stands, close to the car or between its wheels: he may, down to 0.25 m in the outline, and he walks out from there
       // a man with a heavy part sets it down inside the outline of the finished car, before radiator and crank are on
       if (i % 10 === 0 && m.y < 0.3 && !d.choreo.agents.get(m.id)!.goal?.led) for (const b of boxes) if (m.x > b.x0 - 0.12 && m.x < b.x1 + 0.12 && m.z > b.z0 - 0.12 && m.z < b.z1 + 0.12) {
-        if (walking) r.walkInBox++;
+        const by = d.choreo.agents.get(m.id)!, deep = Math.min(m.x - b.x0, b.x1 - m.x, m.z - b.z0, b.z1 - m.z);
+        if (m.handling || by.goal?.fixed || by.inside) r.deepest = Math.max(r.deepest, deep);
+        else if (walking) r.walkInBox++;
         else { r.stillInBox++; if (r.stillInBoxEx.length < 6) r.stillInBoxEx.push(`${m.id} f${i} ${m.action} ${m.op} ${d.choreo.agents.get(m.id)!.goal!.key} (${m.x.toFixed(2)},${m.z.toFixed(2)}) box ${b.x0.toFixed(2)}..${b.x1.toFixed(2)} ${b.z0.toFixed(2)}..${b.z1.toFixed(2)}`); }
       }
     }

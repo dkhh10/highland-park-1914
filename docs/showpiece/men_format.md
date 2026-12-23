@@ -192,9 +192,9 @@ weights as a pure function of number, time and clip.
 | `line_brace` | four men in ten run nuts down with a crank brace, upright work only | brace |
 | `sit` | drives the finished car | |
 
-**Waiting neighbours.** Men who stand together carry following worker numbers. Three pairs of waiting clips are dealt
+**Waiting neighbours.** Men who stand together carry following worker numbers. Three groups of waiting clips (`WAITING`) are dealt
 out by number, so men whose numbers differ by 1 or 2 never share a clip, and phases are spread by the golden ratio, so
-they are never in step. A man changes between his two clips every 22 to 48 s. Inside a clip he stands nearly
+they are never in step. A man changes between the clips of his group every 22 to 48 s. Inside a clip he stands nearly
 still for 3 to 9 s, then shifts his weight in 2 to 6 s, each man with his own lengths (estimate).
 
 **Hit marks, for the sound.** `assets/stage/men/hits.json`:
@@ -248,3 +248,32 @@ every man is worked out in every frame (`Crowd.keep` = 1); there are no motion v
 - **Loads.** Big parts: `carry` and `hold_load`, hands 1.02 m up, 0.36 ahead, 0.24 to each side. Small ones: `stand_hold`.
 - **Driver.** `sit` has its origin where he touches the tank; wheel and pedals as measured by the cars' builder.
 - **Waiting.** New: `stand_tool` (wrench hanging in the hand), `stand_pocket`. Folded arms and hands on hips are rare now.
+- **Sideways with a load.** `carry_side` shows when a man who carries faces across his way (`aside` in `timing.ts`); to the
+  right it runs backwards. `clipOf` still says `carry`: only the picture knows the direction.
+- **Heights, builds, cuts.** `sizeOf`, `widthOf` and `share` in `crowd.bin`; the feet's stride follows both sizes.
+
+## Full crowd (23 Dec): what is left out, and how it is checked
+
+- `crew.py hide` leaves out cloth and skin that lies covered in nearly every pose (shirt under a coat 60 %, trousers and other cloth 85 %, skin
+  97 % of the poses). With few movements per outfit it would come through the coat otherwise: that was the cause of the dark holes in bent backs.
+  The first index list stays in the raw file (`idx0`), so the step can run again.
+- `crew.py calm` smooths a clip in which cloth snaps within one frame. Sleeves below the elbow stray at most 6 cm from where they lie in
+  the other frames: in one simulation a cuff had slipped off the hand.
+- `crew.py through <outfit>` measures what comes through, in cm2 of the worst frame per clip. It counts a hand laid on cloth as clean, and it still
+  counts some places nobody sees, so read it against another run of the same outfit, not as an absolute size.
+- An outfit keeps 24 movements (`MOVES` in packcrew.ts); near, middle and far levels use 24, 16 and 8 (`LOD_K` in crowd.ts).
+- `sit` is a simulated clip for aprons, coats, waistcoats and overalls: without it an apron stood out like a board on the driver's lap.
+
+## Handling clips, hands and feet at run time (23 Dec)
+
+Order in every frame, for men at LOD 0 to 2: `crowd.put` (clip, heading, size, reach by turning) -> `feet.ts` (bearing foot) -> `reach.ts` (palms on the part).
+
+* **Clips.** `wheel_roll_r/_l`, `wheel_lift_r/_l`, `wheel_nut`, `wheel_wrench`. `_r` = the wheel is at his right hand, the right side of the car. The lift is
+  built along the shared table, sampled by `tools/men_handle.ts`; `clipdata.ts` gives its `phases` (regrip, lift, seat, release) as shares of the clip. It runs
+  once: its last frame never meets the first. When the table's times change, run `men_handle.ts`, `handle.py add`, `crew.py newcomers`, `hide`, `bodies`, `list`, `pictures`, `packcrew.ts`.
+* **Folds without a new simulation.** `crew.py newcomers` takes the folds of the nearest simulated poses for every frame of a new clip. Good enough for one more
+  clip; a pose far from all simulated ones needs its own bake (`wardrobe.py`).
+* **Feet.** `standing()` reads from the clip in which frames a foot bears (low, and going back as fast as the man goes on). While it bears, heel or ball,
+  whichever is lower, stays where it was drawn in the last frame, and hip, knee and ankle are solved for it; in the air the offset fades with a time constant of 0.1 s.
+* **Checks.** `tools/men_wheel.ts` (palm to the tyre's surface, bend of the wrist, slide of the bearing foot, all builds and corners), `test/feet.test.ts`, `test/timing.test.ts`.
+  Film: `tools/men_shot.ts --q "wheel=w7&at=fr" --clip wheel,wheelfront --secs 16`.
