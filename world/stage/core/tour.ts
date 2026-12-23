@@ -49,7 +49,7 @@ const DARK = 0.45;
 /** Two places on line 3 where the car visibly grows, both seen from the west side. */
 const GROW = [{ op: 33, from: 0.02, to: 0.2, X: 784.6, Y: 423.6, a: 0.9, h: 0.6 }, { op: 38, from: 0.3, to: 0.34, X: 784.5, Y: 459.3, a: 1.5, h: 0.85 }] as const;
 /** Where the finished cars leave: they come towards the visitor, turn before him and go out through door D. */
-const AT_DOOR: Record<Year, { X: number; Y: number }> = { "1913": { X: 804.2, Y: 629 }, "1914": { X: 800, Y: 623 } };
+const AT_DOOR: Record<Year, { X: number; Y: number }> = { "1913": { X: 803, Y: 636 }, "1914": { X: 800, Y: 623 } };
 /** Further north than this only cars that have left the line or the rows (m, world z); and the stretch where one is close enough to begin with. */
 const READY = B.southZ - B.starterM - 1.5, CLOSE = [wz(593), wz(606)];
 /** Longest wait for a car at the end (s). */
@@ -245,7 +245,11 @@ export class Tour {
     const at = AT_DOOR[this.shots[this.at].year], x = at.X * FT, z = wz(at.Y), cars = f?.cars ?? [];
     let c = cars.find((q) => q.id === this.car);
     if (this.car === null && f && t > 0) { c = f.year === "1913" ? pushed(f) : going(f)[0]; if (c) this.car = c.id; }
-    const p = this.towards(x, EYE * FT, z, c ? [c.x, 0.75, c.z - (c.x < HALL.maxX - 1.5 ? 0.6 : 0)] : [B.lineX[0] - 1, 0.75, wz(590)], 2.4, dt);
+    // 1913: the eye stays on the two men and their hands as long as they push along the aisle, then on the car
+    const men = f?.year === "1913" && c ? f.men.filter((m) => m.handling?.part === "car" && m.handling.carId === c.id) : [], n = men.length, by = c && c.x < HALL.maxX - 1.5 && n === 2;
+    const look: P3 = !c ? [B.lineX[0] - 1, 0.75, wz(590)] : by ? [(c.x + men[0].x + men[1].x) / 3, 0.9, (c.z + men[0].z + men[1].z) / 3] : [c.x, 0.75, c.z - (c.x < HALL.maxX - 1.5 ? 0.6 : 0)];
+    if (by && this.t < 0.2) this.fresh = true; // there from the first picture on
+    const p = this.towards(x, EYE * FT, z, look, 2.4, dt);
     if (this.car !== null && (!c || c.x > HALL.maxX + (f!.year === "1913" ? 4 : 5.5))) this.gone = this.t; // in 1913 they push it on along the wall
     if (this.car !== null && c && c.x > HALL.maxX + 3 && this.at === this.shots.length - 1 && cars.some((q) => q.id !== this.car && this.atEdge(q, x, z))) this.gone = this.t; // the last picture: no other car cut off by the frame
     return p;
