@@ -40,6 +40,8 @@ owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large
 | Who fetches a part and how: one man for tank, dash, muffler and radiator, two for an axle, three for frame and motor (`CREW`); sets out 14 s before the part goes on, raises it in the last 0.9 s before he leaves the stock, 7 s before (`CARRY`) | estimate; S001 pp.135-136 gives only that parts were brought by hand |
 | Order in which kits go onto the car inside operation 4 (engine .08, dash .28, tank .42, muffler .58, radiator .72, small parts .90 of the operation) | estimate; the simulation times only the whole operation |
 | Kits lie beside the stand; which kit lies where | estimate; that everything was brought by hand is S001 pp.135-136 |
+| The three men who bring the 1913 motor: the one in front goes round ahead of the front wheel (0.16 m), the one at the crank case steps back 0.18 m past its other side, the one at the gear case comes straight in; at the pile the two at the side stand 0.08 m further apart each (`aside` in `crew.ts`) | estimate, so that nobody walks through the wheel |
+| Men leave the car through the gap between its parts in which they stand (`GAPS` in `choreoA.ts`) | estimate |
 | Truck aisles, docks at the south end, return through the west bay, order of the trucks | estimate; stock locations and distances are not stated in S001 |
 | Two men of an idle gang push the finished chassis to the north end or along the aisle, out through door D and to the end of the street, at a walk; it moves only while both are at their places: one at its left, who steers and pushes, one behind (`PUSH` in `handling.ts`); he takes hold 0.6 s and leans against it 0.5 s before it rolls (estimates); the lane out of the west row is at X 772.7 ft, so that he has 0.35 m to the columns (estimate); they come back in through the door | estimate; the way out of the 1913 rows is not known (S142 pp.761-762 names a truck under the wheels, no men) |
 | 1914, operation 33 (`wheels.ts`, phases and grips in `handling.ts`): one man on each side, front wheel, then rear. He fetches the first wheel while he waits and holds it ready at his hand, the second inside the operation. What is over or short of the usual times goes into starting, running down and tightening the nut | two men, wheels and nuts: S001 p.149; front first: S143; a man who holds wheels ready beside a row: R013; phases, order within the operation and places: estimate |
@@ -67,10 +69,15 @@ late catches up while unloading.
 | Shown | Status |
 |---|---|
 | Three chain lines, 45 operations, men per operation, men moving with the car inside their zone | S001 pp.142-150, S106 p.672 |
-| Work point of an operation on the chassis | follows from the part S001 names |
+| Work point of an operation on the chassis | the part is named by S001: operations 3 to 8 p.144, 9 to 11 p.145, 12 to 28 p.147, 29 to 35 p.149, 36 to 45 p.150; the point is where that part sits on our model. The exact spot and how the men of one operation share it: estimate |
+| Sides of 1914 that are named: 37 right-side bolts, 42 left-side bolts | S001 p.150 |
+| Muffler work (19, 28) at the right, steering column and gear (22, 32) at the left | follows from where these parts sit on the model; not stated in S001 |
+| A man steps up to 0.22 m nearer to the frame when a neighbour keeps him from standing opposite his part, and only before the wheels are on (operation 33) | estimate |
+| The first gang of a 1913 stand waits until the first axles have been brought; before that there is nothing on the stand to work at | estimate, no work is shown that the simulation does not have (D253) |
 | Side of the car, posture, man's distance 1.02 m from the line axis | estimate |
 | Three men of operation 3 carry the next frame from the stack to the head of the line | estimate; S001 gives the men, not the path |
 | A finished chassis runs on to the starting drive; the man of operation 45 drives it out through door D into John R Street | start on the drive: S106 p.672; that this man drives: estimate; exit and direction: estimate from the plan |
+| The driver gets on by the step at the car's side (`BOARD_STEPS` in `board.ts`: reach, grip, lift, move, seat, release); the car starts only after that, and at the kerb he gets off the same way backwards, with the car standing. After the last operation, so outside the simulation | estimate |
 | Walking and driving speeds (men up to 1.8 m/s, cars up to 1.8 m/s) | estimate |
 
 **Zones and the plan's supply points** (metres from the south end of a line). The simulation places

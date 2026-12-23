@@ -225,10 +225,12 @@ export class ChoreoA {
       if (into < 13000) carrying = "small_parts";
     }
     const [x, z] = local(s.x, s.z, h, p.a, p.l), [tx, tz] = local(s.x, s.z, h, p.at[0], p.at[1]);
+    // the first axles are still on their way: there is nothing on the stand yet that he could work at (D253, F45)
+    const run = step === 1 && g.state === "working" ? this.running(stand, t) : null, bare = !!run && !this.fitted(stand, run, t).length;
     return {
       key: `stand:${stand}:${step}:${ph}`, x, z, heading: faceTo(x, z, tx, tz),
-      action: g.state === "resting" ? "rest" : g.state === "working" ? "work" : "wait", reach: p.reach, op: op?.id ?? null, progress: op ? prog : -1,
-      target: [tx, p.at[2], tz], carrying, by: g.state === "walking" && g.endT ? g.endT : undefined,
+      action: g.state === "resting" ? "rest" : g.state === "working" && !bare ? "work" : "wait", reach: p.reach, op: op?.id ?? null, progress: op ? prog : -1,
+      target: bare ? null : [tx, p.at[2], tz], carrying, by: g.state === "walking" && g.endT ? g.endT : undefined,
     };
   }
 
