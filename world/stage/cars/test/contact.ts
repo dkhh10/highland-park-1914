@@ -35,7 +35,7 @@ const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddle", "hoist", "hook", "sling", "truck", "truck_wheel", "truck_rack", "cradle"]);
 const CARRIER = new Set(["truck", "sling"]);
 
-export interface Event { year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
+export interface Event { /** At least 90 % of it was behind men or things as it appeared (D259 allows that; listed apart). */ behind?: true; year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
 export interface Report { bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; end: number }
 
 async function crowd(): Promise<Crowd> {
@@ -121,6 +121,18 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     const back = (M: THREE.Matrix4, X: THREE.Matrix4, turn: number) => M.copy(X).multiply(new THREE.Matrix4().makeTranslation(t.at.x, t.at.y, t.at.z).multiply(new THREE.Matrix4().makeRotationAxis(t.axis, turn * t.k)).multiply(new THREE.Matrix4().makeTranslation(-t.at.x, -t.at.y, -t.at.z)));
     return drift(s, q, back(new THREE.Matrix4(), A, a), back(new THREE.Matrix4(), A0, a0), s.part === "wheel_f");
   };
+  /** Lines of sight from the eye to points of the part: how many a man's body stops (upright, 17 cm half wide, up to 1.6 m) or another part that was there before. */
+  const ray = new THREE.Raycaster();
+  const behind = (s: Seen, men: readonly ManPose[]): boolean => {
+    const g = parts.get(s.part)!.lods[2].getAttribute("position"), k = Math.max(1, Math.floor(g.count / 80)); let n = 0, hit = 0;
+    const others = [...now.values()].filter((q) => q !== s && mate(q.key) !== mate(s.key) && !(q.key.startsWith("kit.") && q.key.split("/")[0] === s.key.split("/")[0]) && old.has(`${q.part}|${q.key}`) && q.c.distanceTo(eye) < s.c.distanceTo(eye) + 1).map((q) => { const l = parts.get(q.part)!.lods, m = new THREE.Mesh(l[Math.min(2, l.length - 1)]); m.matrixWorld.copy(q.m); return m; });
+    for (let i = 0; i < g.count; i += k) {
+      v.fromBufferAttribute(g as THREE.BufferAttribute, i).applyMatrix4(s.m); n++; const dx = v.x - eye.x, dz = v.z - eye.z, L = Math.hypot(dx, dz);
+      if (men.some((m) => { const a = ((m.x - eye.x) * dx + (m.z - eye.z) * dz) / L; return a > 0.3 && a < L - 0.2 && Math.abs((m.x - eye.x) * dz - (m.z - eye.z) * dx) / L < 0.17 && eye.y + ((v.y - eye.y) * a) / L < m.y + 1.6; })) { hit++; continue; }
+      const far = v.distanceTo(eye); ray.set(eye, w.copy(v).sub(eye).normalize()); ray.far = far - 0.05; if (others.some((m) => ray.intersectObject(m, false).length)) hit++;
+    }
+    return hit >= 0.9 * n;
+  };
   const runs: Seen[] = Supply.fixed().filter(([n]) => n === "skid" || n === "slide").map(([part, m]) => ({ part, key: "", m, c: parts.get(part)!.centre.clone().applyMatrix4(m) }));
   /** How near the underside of a part comes to the slide it lies on. */
   const lowest = (s: Seen, slide: Seen): number => { const g = parts.get(s.part)!.lods[2].getAttribute("position"), K = new THREE.Matrix4().copy(slide.m).invert().multiply(s.m), low: [number, THREE.Vector3][] = [];
@@ -167,7 +179,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         // piles count their parts anew when one is taken: then the part that was nearest to this place is the same one
         if (!q || q.c.distanceTo(s.c) > same) {
           q = undefined; let d = same; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
-          if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); add("appears"); continue; }
+          if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); if (behind(s, f.men)) open.get(`${s.part}|${s.key}|appears`)!.behind = true; add("appears"); continue; }
         }
         const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) continue;
         const near = [...cars].filter(([, m]) => v.setFromMatrixPosition(m).distanceTo(s.c) < 3.2);
