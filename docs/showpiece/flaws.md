@@ -74,6 +74,8 @@ Seconds of round 1 refer to `build/round1/tour.mp4`. "v4" is `build/clips/guided
 | F52 | Bare heads near the camera show light flecks in the hair (men's own look) | Proven (men): flecks are where hair cards come through the closed mass under them (coloured green and blue in the hall) | No cards over the crown, locks in the mass itself; seen in the preview only, next bake | 0 | no |
 | F53 | 1914 wheels: men walk 35 to 110 degrees sideways, a thigh swings into the wheel (cars' list) | Proven (core): men set off and went round bends before the body had turned | Turn first, slow in bends, side steps only on the last 0.35 m or ways up to 0.6 m (stage-core af407530, not merged). Walking pictures more than 35 degrees off above 0.8 m/s: 1914 12.2 to 0.6 %, 1913 6.9 to 4.1 %. Thighs still up to 9 cm in front wheels while taking hold again; second bake | 1 | no |
 | F54 | 1913: hand trucks roll off without their man (cars) | Proven by count (619 pictures in 120 s); cause as fixed by core not reported in detail | stage-core af407530: 8 pictures left, at most 0.41 m off | 1 | no |
+| F55 | 1914 driver, about 3 m away: forearms go through the steering wheel, trunk up to 4.6 cm in the tank (cars) | Proven by the drawn body against the car | Next bake: elbows clear of the rim, sits higher | 0 | no |
+| F56 | 1914: a motor appears 3.5 m away, out of view (cars, 52.9 s) | Proven: on line 2 it waited 23 cm beside the place where the hoist takes it, and jumped at every takeover | Hangs at the takeover place (stage-cars be1c5307, not merged); 0 cases in 52-72 s by cars | 1 | no |
 
 Note on F41: palms pressed on the tread above the hub cannot carry a wheel; it would slip down between them. Above the hub the fingers have to hook under the rim or round the spokes.
 
