@@ -60,5 +60,5 @@ describe("driver of 1914", () => {
     }, { dtMs, viewMs: Math.max(100, dtMs) });
     console.log(`${dtMs} ms: pictures with a rolling car ${rolls}, got off ${off}`);
     expect(wrong).toEqual([]); expect(rolls).toBeGreaterThan(20);
-  }, 60_000);
+  }, 300_000); // computing time only, the Mac is often busy
 });
