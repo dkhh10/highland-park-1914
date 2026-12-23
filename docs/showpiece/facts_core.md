@@ -90,10 +90,11 @@ that Ford used them here." The panel also says that the ways between the work pl
 
 | Shown | Status |
 |---|---|
-| One dash = 0.5 s of simulated time, lit for 62 % of it, thick end in front; a lamp that stands swells with the time it stands | choice |
+| Continuous lines: orange on the floor under each man, blue over the dash of each car; a disc under each man. They begin with one man who is about to fetch a part (1913) or one car on a chain (1914), then his gang, then the hall; the clock runs ahead meanwhile (up to 60x and 30x) and covers the same length of plant time in both years (`STORY` in `overlay.ts`, test) | choice; the man and the car are picked from the live state (`Director.focus`) |
+| 1914 only, said on screen: men who fetch stock are missing (the simulation of 1914 does not contain that walking), so the picture is somewhat too calm | D253 |
 | Who works at which car or zone, when he walks, when a car moves | simulation |
-| The way a man takes between two places, the height of his hand (about 1.04 m, or the work point), the place of the lamp on a car (1.32 m over the wheels' plane) | estimate (choreography) |
-| Window of 600 s of simulated time; older dashes go out | choice |
+| The way a man takes between two places, the place of the line on a car (over the dash) | estimate (choreography) |
+| Window of 600 s of simulated time; older pieces go out | choice |
 
 ## 3b. The change of year and the guided walk
 
@@ -101,10 +102,16 @@ that Ford used them here." The panel also says that the ways between the work pl
 |---|---|
 | The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
 | Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (5.5 s in all; again after the first time: 1.1 s) | staging |
-| First moments: the 1913 simulation is entered 703 s after its opening state, just before men bring a motor to the car right ahead; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
-| The guided walk: way, pace and views | staging |
-| Its stop at the motor drop: before the key for 1914 is pressed, the unseen 1914 simulation runs on until, by the places and speed of its cars, a car reaches operation 10 on a line beside the visitor 6.5 s later; that car's motor is looked at until it is unhooked (12.7 s) | moment and car from the live state (`untilDrop` in `tour.ts`); how the motor travels inside the operation: estimate, see facts_cars.md |
-| Its last beat: with the paths of 1914 drawn, the plant's clock stays at 60x until the simulation has a finished car driven off, then the view cuts to door D | live state; the drive from the line to the door: estimate (section 3) |
+| First moments: the 1913 simulation is entered 1041.4 s after its opening state, 3.5 s before three men set out for a motor; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
+| The guided walk (about 90 s, `tour.ts`): one motor carried and set by hand, the lines of 1913, a finished car pushed out; then from one place the change, a motor from the hoist, the lines of 1914, wheels, radiator, a car driven off | staging |
+| Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
+| How long the plant ran on, 1913 first view excepted: 1, 87, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
+| How the motor travels inside operation 10 | estimate, see facts_cars.md |
+
+Traffic of 1913, two faults of the choreography found and mended on 23 December: two finished cars that came to door D from both ends of the aisle
+waited for each other for ever (from about 600 s on), and trucks that met at crossings did the same (none moved after 800 s). Cars now go
+by the length of way they have left; a truck that has stood 6 to 12 s before another that stands too goes on past it. The paths may then cross
+within a metre: about one pair in the hall at any moment.
 
 ## 4. Light and visitor
 

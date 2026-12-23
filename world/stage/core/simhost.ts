@@ -102,6 +102,14 @@ export class YearSim {
       await pause();
     }
   }
+  /** Runs on until something happens, but not longer than so many seconds of its time; false when it did not. */
+  async runUntil(test: (f: StageFrame) => boolean, limit: number, go: () => boolean, pause: () => Promise<unknown>): Promise<boolean> {
+    for (let n = 1, end = this.t + limit * 1000; this.t < end && go(); n++) {
+      if (test(await this.stepTo(this.t + 250))) return true;
+      if (n % 6 === 0) await pause();
+    }
+    return false;
+  }
   /** Seconds after the opening, with men and trucks settled into their motion. */
   async seek(seconds: number): Promise<StageFrame> {
     const end = this.origin + seconds * 1000, from = Math.max(this.origin, end - 20000);

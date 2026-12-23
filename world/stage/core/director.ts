@@ -5,6 +5,9 @@ import type { StageEvent, StageFrame, Year } from "../contract";
 import type { Layout, SimEvent, ViewState } from "../../../sim/src/index";
 import { ChoreoA, type ParamLike } from "./choreoA";
 import { ChoreoB } from "./choreoB";
+import type { Focus } from "./overlay";
+import { standAt, standHeading } from "./plan";
+import type { Lift } from "./tour";
 
 /** Events that make a sound or a small effect; everything else in the stream is bookkeeping. */
 export const STAGE_EVENTS = ["op.start", "op.end", "kit.delivered", "truck.round", "unit.completed", "part.arrive", "transport.state", "gang.move"];
@@ -34,6 +37,36 @@ export class Director {
   }
 
   set guest(p: { x: number; z: number } | null) { if (this.choreo instanceof ChoreoA) this.choreo.guest = p; }
+
+  /**
+   * Whom the drawn lines begin with, as seen from (x, z) looking along (dx, dz): in 1913 the man in view who sets out next for
+   * a part, in 1914 the nearest car on a chain.
+   */
+  focus(x: number, z: number, dx: number, dz: number): Focus | null {
+    const c = this.choreo, place = (px: number, pz: number) => { const ax = px - x, az = pz - z, d = Math.hypot(ax, az); return { d, in: (ax * dx + az * dz) / Math.max(d, 0.01) > 0.8 }; };
+    if (c instanceof ChoreoB) {
+      const n = c.cars.filter((q) => q.stage !== "driven_off" && place(q.x, q.z).in).map((q) => ({ q, d: Math.abs(place(q.x, q.z).d - 6) })).sort((a, b) => a.d - b.d)[0];
+      return n ? { one: n.q.id, gang: [] } : null;
+    }
+    let best: Focus | null = null, least = 1e9;
+    for (const f of c.fetching(this.last, 9000)) {
+      const p = place(f.x, f.z), cost = Math.abs(p.d - 6) + f.wait / 1000;
+      if (p.in && p.d > 3 && p.d < 22 && cost < least) { least = cost; best = { one: f.man, gang: f.gang }; }
+    }
+    return best;
+  }
+
+  /** 1913: the next motor that men fetch for a car beside the window aisle, null when no such step has begun. */
+  lift(): Lift | null {
+    if (this.choreo instanceof ChoreoB) return null;
+    let best: Lift | null = null;
+    for (const f of this.choreo.fetching(this.last, 60_000)) {
+      if (f.part !== "motor") continue;
+      const s = standAt(f.stand);
+      if (s.row === 0 && f.stand > 2 && f.stand < 41 && (!best || f.wait / 1000 < best.wait)) best = { x: s.x, z: s.z, heading: standHeading(0), wait: f.wait / 1000 };
+    }
+    return best;
+  }
 
   frame(t: number, speed: number, paused: boolean, dtWall: number): StageFrame {
     const c = this.choreo;
