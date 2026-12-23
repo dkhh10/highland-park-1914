@@ -21,6 +21,7 @@ import * as THREE from "three/webgpu";
 import type { Year } from "../../contract";
 import { CAR } from "../../core/plan";
 import { CIRCLE } from "../../core/way";
+import { isHoisted } from "../../hoist";
 import { CLIPS } from "../../men/clipdata";
 import { TOOLS } from "../../men/index";
 import { ARMS, ARM_BONES, LEGS, LEG_BONES } from "../../men/palm";
@@ -141,6 +142,7 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
         if (m.action === "work") { idle = old.idle; if (Math.round(P.t * 30) % 3 === 0) { // ten times a second is enough
           const tool = TOOLS[clip as keyof typeof TOOLS], far = tool && tool !== "rag" ? TOOL : REACH; let g = Infinity;
           for (const k of P.hands) if (k.man.id === m.id) { for (const s of P.now.values()) if (s.c.distanceTo(k.p) < parts.get(s.part)!.radius + far) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); if (g > far) for (const h of solids[P.year]) if (Math.hypot(h.c.x - k.p.x, h.c.z - k.p.z) < h.r + far) for (const [x, y, z] of ROUND) if (inside(h, w.set(k.p.x + x * far, k.p.y + y * far, k.p.z + z * far)) > 0) g = far; }
+          if (isHoisted(m.handling?.part) && m.handling!.slot) g = 0; // the hand chain runs through his hands; contact.ts measures how near
           idle = g > far ? old.idle + 0.1 : 0; if (idle > IDLE) note("empty", m.id, `s in ${clip}; ${tool && tool !== "rag" ? `${tool} in hand, nothing within 10 cm` : `no tool, ${g > 1 ? "nothing near" : `next thing ${(g * 100).toFixed(0)} cm away`.replace(/\d+ cm/, (e) => (parseInt(e) < 15 ? "under 15 cm" : parseInt(e) < 40 ? "15 to 40 cm" : "over 40 cm"))}`}`, idle, hips);
         } }
       }

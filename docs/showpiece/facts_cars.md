@@ -131,7 +131,7 @@ the hub, when he begins with it (10 m from the guided walk). The test names this
 
 **Estimate: pushing a car of 1913.** S001 p.136 says of 30 December 1913 that cars were "pushed along by hand". That one man steers and one
 pushes behind at the rear cross member is an estimate (`PUSH` in `handling.ts`), and so are their holds: the steering man walks at the car's left,
-level with the steering wheel, right hand on its rim, left hand on the side edge of the dash board (before 23 December: hand on the tank, in front of
+level with the steering wheel, right hand on its rim, the left hand free (before 23 December also the left hand on the dash board; before that: hand on the tank, in front of
 the rear wheel, where his foot went into the tyre).
 
 **Estimate: steering** (`world/stage/steer.ts`). Front wheels turn about their king bolts, 48 apart (S131 Fig.4, Fig.32); the steering wheel turns about
@@ -141,6 +141,12 @@ the rim for 0.6 rad before the rim slips through it. Pagé gives no turning circ
 estimate (`CIRCLE` in `core/way.ts`); a wider one does not fit the hall. The limit for the front wheels in the clash test (42.2 degrees plus 0.6 for the steps of
 the way) is computed from that same number and the wheelbase, so it is the same estimate and no second check of it. The 6 cars of 1913 and 2 of 1914 that an
 earlier limit of 37.8 degrees reported are settled by that ruling, not found to be right.
+
+**Estimate: motor of 1914 onto the drive shaft** (`JOINT` in `world/stage/hoist.ts`). It comes down 5 cm ahead of its place and slides back over the last 5 cm; straight down
+its rear end went 3.4 cm through the joint of the rear axle, now at most 1.9 cm.
+
+**Estimate: hand truck of 1913.** The man behind it has both palms on top of the bar, 0.22 m to either side of its middle (`BAR`, `pushedTruck()` in
+`world/stage/handling.ts`; used only once the men module calls it). Before, his palms were where the clip had them: 3.8 cm short of the bar to 6.1 cm beyond it, by his size.
 
 **Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that
 of the nut under the king bolt in the same asset). It is drawn within 20 m along the line only. A wheel that is not fitted has an open hub. When a wheel is lifted, a spoke lies level so that both hands find one; the small turn this
@@ -155,7 +161,7 @@ At 20 of the 50 stands of the east row the rear axle would lie in a column (12 f
 0.35 m farther from the car or 0.65 m nearer (E). Step 1 (both axles) lasts only 3 to 8 s in the simulation, too short for two axles by
 hand: the hands are quicker there, and the part can be on the car a little after the operation has ended. Times are not changed (D108).
 **Not shown honestly:** nobody lays a part of a kit down from the truck, because the simulation has no such work. It lies there as soon as the
-visitor does not look at the place or men stand before it (all of it nearer than 12 m, 90 % farther off), at the latest when somebody takes hold of it. A part for which the hands
+visitor does not look at the place or men stand before it (all of it nearer than 12 m, three quarters farther off, judged by points of the part itself; the test asks for 90 %), at the latest when somebody takes hold of it. A part for which the hands
 of the gang had no time (the operation was too short, D108) does not fly to the car: it lies beside it until the same holds for both places, at most until the car gets its next part or 2 minutes have gone (E). This is a trick, flaw F47;
 `contact.cli.ts` counts it ("ON THE CAR WITHOUT HANDS"). On 23 December, with the hall's 154c5232 merged: none in 1913, none in
 1914 within 15 m of the guided walk. When the film lets the plant run on behind a dark picture (400, 78 and 95 s) nothing of what was fitted meanwhile is

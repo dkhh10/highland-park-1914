@@ -15,7 +15,7 @@ import { ARMS, ARM_BONES } from "../../men/palm";
 import { HUB_Y, stand, standOn } from "../car";
 import { CREWED, isCrewed } from "../../crew";
 import { DROP, dropAt, handChain, hung, isHoisted } from "../../hoist";
-import { WHEEL } from "../../handling";
+import { WHEEL, holding } from "../../handling";
 import { AXIS, HUB, KING, RATIO, steerOf } from "../../steer";
 import { Show } from "../show";
 import { B } from "../../core/plan";
@@ -277,7 +277,8 @@ export async function contact(o: { /** Something else than the guided walk (besi
       // men who push a car or a truck, or have a part in hand: where are their palms?
       for (const m of f.men) {
         const pushes = m.action === "push_truck", far = Math.hypot(m.x - ex, m.z - ez); if (!pushes || far > FAR || m.speed < 0.05) continue;
-        const mine = hands.filter((k) => k.man.id === m.id), gaps = mine.map((k) => { let g = Infinity; for (const s of now.values()) if (s.part !== "truck_wheel" && s.c.distanceTo(k.p) < parts.get(s.part)!.radius + 0.3) g = Math.min(g, skin(s.part).gap(v.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); return Math.min(g, 1); });
+        const h = m.handling?.part === "car" && m.handling.carId !== null ? holding(m.handling, m, f.cars.find((k) => k.id === m.handling!.carId) ?? null) : null; // who steers has one hand on the rim, the other free: the table of grips says so
+        const mine = hands.filter((k) => k.man.id === m.id && !(h && !(k.side === "L" ? h.left : h.right) && (h.left || h.right))), gaps = mine.map((k) => { let g = Infinity; for (const s of now.values()) if (s.part !== "truck_wheel" && s.c.distanceTo(k.p) < parts.get(s.part)!.radius + 0.3) g = Math.min(g, skin(s.part).gap(v.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); return Math.min(g, 1); });
         let e = push.get(m.id); if (!e || l.t - e.to > 0.5) push.set(m.id, (e = { man: m.id, from: l.t, to: l.t, frames: 0, ok: 0, mid: [], gaps: [] })), rep.push.push(e);
         e.to = l.t; e.frames++; if (gaps.every((g) => g <= PALM)) e.ok++; e.gaps.push(Math.max(...gaps));
       }
