@@ -136,6 +136,8 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         if (machines.some((k) => { const a = old.get(`${k.part}|${k.key}`); return a && k.c.distanceTo(s.c) < 2 && drift(s, q!, k.m, a.m, false) < STILL; })) { add("truck or sling"); continue; }
         // down a slide by its own weight: it touches the slide, goes downhill as the slide does, and no faster than friction lets it; on the level nothing moves by itself
         if (SLIDES.test(s.key)) {
+          const own = now.get(`${s.key.split("/")[0].includes("tank") ? "tank" : s.key.includes("radiator") ? "radiator" : "dash"}|${s.key.split("/").slice(0, 3).join("/")}`), own0 = own && old.get(`${own.part}|${own.key}`);
+          if (own && own0 && own !== s && drift(s, q, own.m, own0.m, false) < 0.0005) { add("slide"); continue; } // hoses and pipe hang on their radiator or tank, which is judged itself
           const d = v.copy(s.c).sub(q.c), way = Math.hypot(d.x, d.z), slide = runs.find((k) => Math.abs(k.c.x - s.c.x) < 0.3 && Math.abs(k.c.z - s.c.z) < 2);
           if (slide && way > 0 && -d.y / way > 0.3 && -d.y / way < 0.7 && moved / dt < GLIDE && lowest(s, slide) < 0.03) { add("slide"); continue; }
         }

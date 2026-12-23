@@ -5,7 +5,7 @@
 import * as THREE from "three/webgpu";
 import type { PilePose, StageFrame, WalkBlocker } from "../contract";
 import { B, EAST, NORTH, SLIDE_FOOT, ZONES } from "../core/plan";
-import { IN, ease } from "./car";
+import { FITTED, IN, ease } from "./car";
 import { FETCH, TABLE_X, isFetched } from "../fetch";
 import { hash, pose, type Loads, type Put } from "./plant";
 
@@ -41,9 +41,13 @@ export function place(comp: string, u: number, k: number): THREE.Matrix4 {
 
 export class Supply {
   /** For every slide: pieces taken so far, and how far the others still have to move up (1 = a whole place). */
-  private readonly queue = new Map<string, { taken: number; t: number }>();
+  private readonly queue = new Map<string, { taken: number; t: number; /** Pieces that lie on it. */ laid: number }>();
+  /** Pieces on the platform: more of them come only while the visitor is away. */
+  private readonly deck = new Map<string, number>();
+  /** Where the visitor stands (z). */
+  eyeZ = 1e9;
   constructor(private readonly loads: Loads, private readonly put: Put) {}
-  forget(): void { this.queue.clear(); }
+  forget(): void { this.queue.clear(); this.deck.clear(); }
   static serves(comp: string): boolean { return comp in OP; }
 
   /** Platforms with their posts and openings, and the slides. */
@@ -67,21 +71,26 @@ export class Supply {
   }
   /** A man near x lifts the piece from the table: where it lay. */
   take(comp: string, x: number): THREE.Matrix4 {
-    const side = this.side(x), key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE }, m = this.piece(comp, side, 0, q.taken);
-    this.queue.set(key, { taken: q.taken + 1, t: -WAIT });
+    const side = this.side(x), key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE, laid: ON[comp] }, m = this.piece(comp, side, 0, q.taken);
+    this.queue.set(key, { taken: q.taken + 1, t: -WAIT, laid: q.laid - 1 });
     return m;
   }
   stock(comp: string, p: PilePose, f: StageFrame, block: WalkBlocker[]): void {
-    const step = f.paused ? 0 : f.dt * f.speed, most = ON[comp], s = footS(comp) - SLIDE_FOOT;
+    const step = f.paused ? 0 : f.dt * f.speed, most = ON[comp], s = footS(comp) - SLIDE_FOOT, full = Math.min(most, p.count >> 1); let onSlides = 0;
+    // nobody of the simulation refills the slide from the platform, so that happens while the visitor is away; the row gets shorter in the meantime
+    const away = step > 2 || Math.abs(this.eyeZ - (B.southZ - footS(comp))) > 18;
     for (const side of [0, 1]) {
-      const q = this.queue.get(`${comp}/${side}`) ?? { taken: 0, t: MOVE }; q.t = Math.min(MOVE + 2, q.t + step);
+      const key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE, laid: full }; this.queue.set(key, q);
+      if (away || q.laid < 1) q.laid = full;
+      q.laid = Math.max(0, Math.min(q.laid, p.count - onSlides)); onSlides += q.laid; q.t = Math.min(MOVE + 2, q.t + step);
       // one after the other: each sets off when the one before it has made room
-      const back = (i: number) => 1 - ease((q.t - NEXT * i) / MOVE), n = Math.min(most, side ? p.count >> 1 : p.count - (p.count >> 1));
-      for (let i = 0; i < n; i++) { const k = q.taken + i; this.put(comp, `${p.id}/${side}/${k}`, this.piece(comp, side, i + back(i), k), hash(k * 1.9 + side)); }
+      const back = (i: number) => 1 - ease((q.t - NEXT * i) / MOVE), n = q.laid;
+      for (let i = 0; i < n; i++) { const k = q.taken + i, m = this.piece(comp, side, i + back(i), k); for (const g of FITTED[comp]) this.put(g, g === comp ? `${p.id}/${side}/${k}` : `${p.id}/${side}/${k}/${g}`, m, hash(k * 1.9 + side)); }
       const x = TABLE_X[side], w = comp === "radiator" ? 0.36 : 0.46; block.push({ minX: x - w, maxX: x + w, minZ: B.southZ - footS(comp) - 0.02, maxZ: B.southZ - footS(comp) + 2.05 });
     }
     // the rest stands on the platform
-    for (let i = 0; i < p.count - 2 * most; i++) {
+    const rest = Math.max(0, away ? p.count - onSlides : Math.min(p.count - onSlides, this.deck.get(comp) ?? Infinity)); this.deck.set(comp, rest);
+    for (let i = 0; i < rest; i++) {
       const z = B.southZ - s, x = TABLE_X[0] - 1.4 - 0.95 * i, key = `${p.id}/deck/${i}`, seed = hash(i * 5.3 + s);
       if (comp === "dash") this.put(comp, key, at(x, DECK, z + 0.3, NORTH).multiply(pose(0, 0, 0, 0, 0, seed * 8 - 4)).multiply(this.loads.rest(["dash"], 0, -43, 0).m), seed); // on the board's lower edge and the wheel
       else if (comp === "radiator") this.put(comp, key, at(TABLE_X[0] - 0.9 - 0.17 * i, DECK, z + 0.2, EAST).multiply(pose(0, 0, 0, 0, -3, seed * 4 - 2)).multiply(this.loads.rest(["radiator"]).m), seed);

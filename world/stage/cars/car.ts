@@ -77,7 +77,7 @@ export function ground(x: number, z: number, year: Year = "1913"): number {
   const X = x / FT, s = B.southZ - z;
   if (year === "1914" && s > B.chainEndM && s < B.starterM) { const l = B.lineX.findIndex((q) => Math.abs(q - x) < 0.95); if (l >= 0) return runOut(l, s); }
   if (x < HALL.maxX || X < STREET[0][0]) return 0;
-  if (X < STREET[0][0] + 0.5) return ((X - STREET[0][0]) / 0.5) * STREET[0][1]; // the tyre rolls over the edge of the sill
+  if (X < STREET[0][0] + 0.3) return ((X - STREET[0][0]) / 0.3) * STREET[0][1]; // the tyre rolls over the edge of the sill
   for (let i = 1; i < STREET.length; i++) if (X <= STREET[i][0]) { const [a, p] = STREET[i - 1], [b, q] = STREET[i]; return p + ((q - p) * (X - a)) / (b - a); }
   return STREET[STREET.length - 1][1];
 }
@@ -100,7 +100,7 @@ export function standOn(c: CarPose, year: Year, wheels: boolean, out: Stand): St
   }
   const front = (hub[0] + hub[1]) / 2, rear = (hub[2] + hub[3]) / 2, left = (hub[0] + hub[2]) / 2, right = (hub[1] + hub[3]) / 2, mid = (front + rear) / 2;
   // what the choreography adds while he drives is the give of the springs: the body moves, the wheels stay down
-  const ride = line >= 0 && s < B.starterM ? 0 : c.y - ground(c.x, c.z, year), body = Math.abs(ride) < 0.0075 ? ride : 0;
+  const ride = line >= 0 && s < B.starterM ? 0 : (c.y - ground(c.x, c.z, year)) * ease(Math.abs(c.x / FT - 818.1) / 1.5), body = ride * (1 - ease((Math.abs(ride) - 0.005) / 0.007)); // at the sill the core steps down at once, the tyres roll over it: there the wheels alone say where the body is
   out.m.makeRotationFromEuler(E3.set(-Math.atan2(front - rear, 2 * AXLE_Z), c.heading, Math.atan2(left - right, 2 * WHEEL_X), "YXZ")).setPosition(c.x, mid - HUB_Y + body, c.z);
   for (let i = 0; i < 4; i++) out.lift[i] = hub[i] - W3.set(i % 2 ? -WHEEL_X : WHEEL_X, HUB_Y, i < 2 ? AXLE_Z : -AXLE_Z).applyMatrix4(out.m).y;
   out.on = !(line >= 0 && s - AXLE_Z < B.chainEndM + 0.5);
