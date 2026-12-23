@@ -10100,3 +10100,5 @@ The lead runs both on main when the machine is quiet. If either fails there, thi
 4. **The lead's acceptance does not count as done.** "Method accepted" for the 1914 wheel and "accepted" for the 1913 push (D259) are withdrawn as sign-offs. They stand only as permission to go on with the same method. Both moments are open until a fresh critic has checked them.
 **Honest look back:** several round 1 fixes were made before a cause was proven (F02, F10, F14, F15). Not one of the 27 faults of round 1 has been confirmed gone by an independent critic.
 **Left as it is:** the scorer still averages check 4 into the overall figure and prints "pass" or "fail" for it (scorer changes are Dennis's), and CLAUDE.md sections 6 and 8 still describe the QA critic as the one who runs the scorer.
+
+**D259, cost of contact (2026-12-23).** Agent-measured in the browser (men; 1914 start, wheel view, 1913 start): feet and hands together +0.2 ms median, upper quarter at most 0.5 ms, on a heavily loaded Mac. Within the limit of 1 ms, so no distance limit. Not re-run by the lead.
