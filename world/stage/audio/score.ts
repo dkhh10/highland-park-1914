@@ -29,6 +29,12 @@ export interface ScoreOut {
   chains: number;
   /** Clock above REAL_SPEED: nothing keeps a place of its own. */
   bed: boolean;
+  /** Pace of the plant, 1 at its own speed or faster; below that while the clock comes to rest or wakes (change of year). */
+  pace: number;
+  /** The clock is on its way between two speeds: only a change of year does that. */
+  changing: boolean;
+  /** Nobody and no car to be seen: the middle of a change of year. */
+  empty: boolean;
   /** How far the clock is above that, 0 at REAL_SPEED to 1 at 1000x. */
   rush: number;
   /** How far the tenth-nearest man at work is (m), slowly following. */
@@ -88,7 +94,7 @@ export class Score {
 
   frame(f: StageFrame, ear: Ear): ScoreOut {
     this.feet.follow(f);
-    const out: ScoreOut = { sounds: [], steady: [], chains: 0, bed: f.speed > REAL_SPEED, rush: Math.max(0, Math.min(1, Math.log(f.speed / REAL_SPEED) / Math.log(1000 / REAL_SPEED))), reach: this.reach };
+    const out: ScoreOut = { sounds: [], steady: [], chains: 0, bed: f.speed > REAL_SPEED, pace: Math.min(1, f.speed), changing: !Number.isInteger(f.speed), empty: !f.men.length && !f.cars.length, rush: Math.max(0, Math.min(1, Math.log(f.speed / REAL_SPEED) / Math.log(1000 / REAL_SPEED))), reach: this.reach };
     const jump = this.last >= 0 && (f.t < this.last - 1 || f.t - this.last > 3000 * Math.max(1, f.speed));
     if (jump) this.reset();
     const first = this.last < 0, dt = Math.min(0.25, Math.max(0, f.dt)), dtSim = first ? 0 : (f.t - this.last) / 1000;
@@ -108,21 +114,23 @@ export class Score {
     out.reach = this.near(f, ear, dt);
     this.ownSteps(ear, dt, f, out);
     this.steady(f, out, dtSim, bed, ear);
-    out.chains = f.chains.length ? f.chains.filter((c) => c.running).length / f.chains.length : 0;
+    out.chains = f.chains.length ? (out.pace * f.chains.filter((c) => c.running).length) / f.chains.length : 0;
     return out;
   }
 
   // ------------------------------------------------------------------ hands
 
   private work(f: StageFrame, ear: Ear, first: boolean, dt: number, dtSim: number, bed: boolean, say: Say): void {
+    if (!f.men.length) this.men.clear(); // gone for a while (change of year): whoever comes back is met in the middle of his work
     let started: { id: string; m: Man; op: string; car: number }[] | null = null;
     for (const p of f.men) {
       let m = this.men.get(p.id);
+      const met = !m;
       if (!m) this.men.set(p.id, (m = { who: this.rnd(), op: null, progress: 0, ...idle(), cue: 0, stride: this.rnd(), left: false, carrying: p.carrying, car: -1, fresh: true }));
       const works = p.op !== null && p.progress >= 0;
       if (works && (m.op !== p.op || p.progress < m.progress - 0.2)) {
         m.op = p.op; m.phrase = null;
-        m.fresh = first || p.progress > 0.12; // met in the middle: what lies behind is not played again
+        m.fresh = first || met || p.progress > 0.12; // met in the middle: what lies behind is not played again
         m.progress = m.fresh ? p.progress : 0;
         (started ??= []).push({ id: p.id, m, op: p.op!, car: this.carAt(f, p.x, p.z) });
       } else if (!works) { m.op = null; m.phrase = null; }
@@ -308,8 +316,10 @@ export class Score {
   // ------------------------------------------------------------------ steady sounds
 
   private steady(f: StageFrame, out: ScoreOut, dtSim: number, bed: boolean, ear: Ear): void {
+    /** What goes by the clock dies away with it: motors, talk, water. */
+    const calm = 14 * Math.log10(Math.max(0.01, out.pace));
     for (const t of f.trucks) {
-      const v = this.trucks.get(t.id)?.v ?? 0;
+      const v = (this.trucks.get(t.id)?.v ?? 0) * out.pace;
       if (v > 0.08) out.steady.push({ kind: "truck", key: t.id, x: t.x, y: 0.2, z: t.z, level: LOOP_LEVEL.truck + 22 * Math.log10(Math.min(2.4, v) / 1.3) + (t.load ? 0 : 2), rate: 0.62 + 0.3 * Math.min(2.2, v), outside: false, seed: hash01(t.id.charCodeAt(6), t.id.length, 5) });
     }
     // talk where men stand together
@@ -321,11 +331,11 @@ export class Score {
       if (c) { c.n++; c.x += p.x; c.z += p.z; } else cells.set(k, { n: 1, x: p.x, z: p.z });
     }
     for (const [k, c] of cells) if (c.n > 1) {
-      out.steady.push({ kind: "murmur", key: `m${k}`, x: c.x / c.n, y: 1.6, z: c.z / c.n, level: LOOP_LEVEL.murmur + 8 * Math.log10(c.n / 3) - (this.year === "1914" ? 6 : 0), rate: 0.96 + 0.08 * hash01(k, 1, 1), outside: false, seed: hash01(k, 2, 7) });
+      out.steady.push({ kind: "murmur", key: `m${k}`, x: c.x / c.n, y: 1.6, z: c.z / c.n, level: LOOP_LEVEL.murmur + 8 * Math.log10(c.n / 3) - (this.year === "1914" ? 6 : 0) + calm, rate: 0.96 + 0.08 * hash01(k, 1, 1), outside: false, seed: hash01(k, 2, 7) });
     }
     if (!bed) for (const p of f.men) {
       const m = this.men.get(p.id), c = m?.phrase?.cues[0];
-      if (c?.cue === "water" && p.progress > c.at && p.progress < c.end) out.steady.push({ kind: "water", key: p.id, x: p.x, y: 1, z: p.z, level: LOOP_LEVEL.water, rate: 1, outside: false, seed: 0.5 });
+      if (c?.cue === "water" && p.progress > c.at && p.progress < c.end) out.steady.push({ kind: "water", key: p.id, x: p.x, y: 1, z: p.z, level: LOOP_LEVEL.water + calm, rate: 1, outside: false, seed: 0.5 });
     }
     // motors
     const here = new Set<number>();
@@ -341,7 +351,7 @@ export class Score {
       const age = this.wall - e.since, own = v > 0.15, outside = c.x > ROOM.eastX + 0.5;
       const mode = age < 0.3 && !bed ? "start" : own ? "drive" : "idle";
       const hose = this.year === "1914" && !own && !outside ? HOSE_DB * Math.min(1, Math.max(0, (age - HOSE_AFTER) / 3)) : 0;
-      out.steady.push({ kind: "engine", crank: this.year === "1913", key: String(c.id), x: c.x, y: c.y + 0.6, z: c.z, level: (own ? LOOP_LEVEL.drive : LOOP_LEVEL.idle) + 3 * (e.seed - 0.5) - hose, rate: own ? 0.8 + 0.2 * Math.min(2, v) + 0.05 * e.seed : 0.9 + 0.2 * e.seed, outside, mode, seed: e.seed });
+      out.steady.push({ kind: "engine", crank: this.year === "1913", key: String(c.id), x: c.x, y: c.y + 0.6, z: c.z, level: (own ? LOOP_LEVEL.drive : LOOP_LEVEL.idle) + 3 * (e.seed - 0.5) - hose + calm, rate: (own ? 0.8 + 0.2 * Math.min(2, v) + 0.05 * e.seed : 0.9 + 0.2 * e.seed) * (0.55 + 0.45 * out.pace), outside, mode, seed: e.seed });
     }
     for (const id of this.motors.keys()) if (!here.has(id)) this.motors.delete(id);
     for (const id of this.carSpeed.keys()) if (!here.has(id)) this.carSpeed.delete(id);

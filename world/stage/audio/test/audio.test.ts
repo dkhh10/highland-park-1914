@@ -194,3 +194,24 @@ describe("feet", () => {
     }
   }, 60000);
 });
+
+describe("change of year", () => {
+  it("lets everything die away with the clock, and nobody who comes back makes a volley", () => {
+    const score = new Score("1913"), none: never[] = [];
+    let i = 0, before = 0, rest = 0, most = 0, usual = 0;
+    run("1913", 12, (f) => {
+      i++;
+      const s = i * 0.033, gone = s > 5 && s < 8, pace = s > 4.5 && s < 8.5 ? 0.02 : 1;
+      const o = score.frame({ ...f, speed: pace, ...(gone ? { men: none, cars: none, trucks: none, piles: none, events: none } : {}) }, EAR), loud = o.steady.reduce((a, q) => a + 10 ** (q.level / 10), 0);
+      expect(o.changing).toBe(pace !== 1);
+      expect(o.empty).toBe(gone);
+      if (gone) expect(o.sounds.filter((q) => q.shot !== "step")).toHaveLength(0);
+      if (s > 4 && s < 4.4) before = Math.max(before, loud);
+      if (s > 4.6 && s < 4.9) rest = Math.max(rest, loud);
+      if (s > 2 && s < 4.4) usual = Math.max(usual, o.sounds.length);
+      if (s >= 8 && s < 8.2) most = Math.max(most, o.sounds.length);
+    });
+    expect(rest).toBeLessThan(before / 50);
+    expect(most).toBeLessThanOrEqual(usual);
+  }, 60000);
+});

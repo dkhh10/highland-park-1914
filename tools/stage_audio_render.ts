@@ -2,6 +2,7 @@
 // in Node along a fixed path, the engine itself plays in Chrome's OfflineAudioContext.
 //
 //   tools/gpu_lock.sh sound npx tsx tools/stage_audio_render.ts [--only walk1913,walk1914] [--out build/audio] [--from 20]
+//   ... --tape film.sound.json --film film.mp4 [--skip 0]      sound track of a film made by tools/stage_shot.ts, put into it
 //
 // Writes per scene a WAV, a spectrogram (ffmpeg) and one report.json with loudness (LUFS, BS.1770),
 // peak, onset rate, balance, rhythm and which recordings were played how often.
@@ -10,13 +11,16 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readFileSync, renameSync } from "node:fs";
 import { createSim, warmupMs, type SimEvent } from "../sim/src/index";
 import { loadScenarioFiles, SCENARIO_DIR } from "../sim/node/files";
 import type { Result, Step } from "../world/stage/audio/dev/render";
 import type { Pose } from "../world/stage/audio/engine";
 import { Score } from "../world/stage/audio/score";
 import type { Year } from "../world/stage/contract";
+import { Change } from "../world/stage/core/change";
 import { Director, STAGE_EVENTS } from "../world/stage/core/director";
+import { ofRecord } from "../world/stage/core/record";
 import { RATE, audible, biquad, centroid, dB, envelope, loudness, onsets, peak, rms, spectra, writeWav, type Sig } from "./stage_audio_dsp";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), ".."), argOf = (n: string, d: string) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -25,7 +29,7 @@ mkdirSync(OUT, { recursive: true });
 
 /** Points of a path: seconds, x, z, compass yaw (0 = along the lines to the exit, 90 = to the right). */
 type Leg = [number, number, number, number];
-interface Scene { name: string; seconds: number; path: Leg[]; clock: { at: number; year?: Year; speed?: number; paused?: boolean }[]; calm?: boolean; /** Only the first frame: what the standing graph costs the audio thread. */ first?: boolean; /** Seconds after the opening; default --from. */ from?: number }
+interface Scene { name: string; seconds: number; path: Leg[]; clock: { at: number; year?: Year; speed?: number; paused?: boolean; /** The key again while the year changes. */ skip?: boolean }[]; calm?: boolean; /** Only the first frame: what the standing graph costs the audio thread. */ first?: boolean; /** Seconds after the opening; default --from. */ from?: number }
 const S = { x: 245.82, z: -87.48 };
 /** 12 s at the entrance, then along the aisle at walking pace to where the finished cars leave, look round. */
 const WALK: Leg[] = [[0, S.x, S.z, 0], [12, S.x, S.z, 0], [50, S.x, -140, 0], [55, S.x, -147, 0], [60, S.x, -147, 60]];
@@ -34,7 +38,10 @@ const SCENES: Scene[] = [
   { name: "walk1913", seconds: 60, path: WALK, clock: [{ at: 0, year: "1913" }] },
   { name: "walk1914", seconds: 60, path: WALK, clock: [{ at: 0, year: "1914" }] },
   { name: "drive1914", seconds: 30, path: still(-166), clock: [{ at: 0, year: "1914" }] },
-  { name: "change", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 8, year: "1914" }, { at: 16, year: "1913" }] },
+  // the change as the core runs it (core/change.ts): in full once each way, then the short one, then two skipped ones
+  { name: "change", seconds: 40, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 6, year: "1914" }, { at: 18, year: "1913" }, { at: 30, year: "1914" }, { at: 35, year: "1913" }] },
+  { name: "skip", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 5, year: "1914" }, { at: 5.5, skip: true }, { at: 12, year: "1913" }, { at: 14.5, skip: true }] },
+  { name: "skip2", seconds: 12, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 4, year: "1914" }, { at: 5.95, skip: true }] },
   { name: "clock1913", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1913" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
   { name: "clock1914", seconds: 24, path: still(S.z), clock: [{ at: 0, year: "1914" }, { at: 5, paused: true }, { at: 8, paused: false }, { at: 12, speed: 5 }, { at: 16, speed: 60 }, { at: 20, speed: 1000 }] },
 ];
@@ -59,9 +66,9 @@ function pose(path: Leg[], t: number): Pose {
 }
 /** A year's simulation, stepped with the frames. */
 function plant(year: Year, from: number) {
-  const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2")), sim = createSim(f.scenario, f.tables, { seed: 1 });
+  const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2")), tables = ofRecord(f.tables), sim = createSim(f.scenario, tables, { seed: 1 });
   sim.step(warmupMs(sim.shiftMs));
-  const d = new Director(year, sim.layout(), f.tables as never);
+  const d = new Director(year, sim.layout(), tables as never);
   let evs: SimEvent[] = [];
   sim.on((e) => { if (!STAGE_EVENTS || (STAGE_EVENTS as readonly string[]).includes(e.type)) evs.push(e); });
   d.setView(sim.view(), []);
@@ -77,20 +84,26 @@ function plant(year: Year, from: number) {
 function steps(s: Scene): Step[] {
   if (s.name === "probe") return Array.from({ length: s.seconds * FPS }, (_, i) => {
     const t = i / FPS, p = pose(s.path, t), k = PROBE[i / FPS / 2.5];
-    return { t, pose: p, out: { sounds: k ? [{ delay: 0, shot: "hammer" as const, level: 95, x: p.x + k[1], y: 1, z: p.z - k[2], soft: false }] : [], steady: [], chains: 0, bed: false, rush: 0, reach: 8 } };
+    return { t, pose: p, out: { sounds: k ? [{ delay: 0, shot: "hammer" as const, level: 95, x: p.x + k[1], y: 1, z: p.z - k[2], soft: false }] : [], steady: [], chains: 0, bed: false, pace: 1, changing: false, empty: false, rush: 0, reach: 8 } };
   });
   const out: Step[] = [], plants = new Map<Year, ReturnType<typeof plant>>();
-  let year: Year = s.clock[0].year!, speed = 1, paused = false, score = new Score(year), k = 1;
+  let year: Year = s.clock[0].year!, speed = 1, paused = false, score = new Score(year), k = 1, turned = false;
+  const change = new Change({ hold() {}, reveal() {}, release() {}, turn(y) { year = y; score = new Score(y); turned = true; } });
   for (const c of s.clock) if (c.year && !plants.has(c.year)) plants.set(c.year, plant(c.year, s.from ?? FROM));
   for (let i = 0; i < s.seconds * FPS; i++) {
     const t = i / FPS, step: Step = { t, pose: pose(s.path, t), out: null };
     while (k < s.clock.length && s.clock[k].at <= t) {
       const c = s.clock[k++];
-      if (c.year) { year = c.year; score = new Score(year); step.year = year; }
+      if (c.year) change.start(c.year);
+      if (c.skip) change.start(year); // while it runs any year ends it
       if (c.speed) speed = c.speed;
       if (c.paused !== undefined) step.pause = paused = c.paused;
     }
-    const dt = 1 / FPS, f = plants.get(year)!(paused ? 0 : dt * 1000 * speed, speed, paused, dt);
+    const dt = 1 / FPS;
+    turned = false;
+    change.advance(dt);
+    if (turned) step.year = year;
+    const v = speed * change.pace, f = change.view(plants.get(year)!(paused ? 0 : dt * 1000 * v, v, paused, dt));
     // the module does not update while the plant stands still (the context sleeps)
     if (!paused) step.out = score.frame(f, step.pose);
     out.push(step);
@@ -130,7 +143,14 @@ function measure(l: Sig, r: Sig, from = 0, to = l.length / RATE) {
   };
 }
 
-const work = SCENES.filter((s) => !only.length || only.includes(s.name)).map((s) => { const t0 = performance.now(), st = steps(s); console.log(`${s.name}: score of ${st.length} frames in ${Math.round(performance.now() - t0)} ms, ${st.reduce((a, b) => a + (b.out?.sounds.length ?? 0), 0)} sounds`); return { s, st }; });
+/** A film's own sound: what the audio module wrote down frame by frame while the pictures were taken. */
+const tape = argOf("tape", "");
+if (tape) {
+  const st = JSON.parse(readFileSync(resolve(tape), "utf8")) as Step[];
+  SCENES.length = 0; only.length = 0;
+  SCENES.push({ name: "film", seconds: st[st.length - 1].t + 1 / 60, path: [], clock: [] });
+}
+const work = SCENES.filter((s) => !only.length || only.includes(s.name)).map((s) => { const t0 = performance.now(), st = tape ? (JSON.parse(readFileSync(resolve(tape), "utf8")) as Step[]) : steps(s); console.log(`${s.name}: score of ${st.length} frames in ${Math.round(performance.now() - t0)} ms, ${st.reduce((a, b) => a + (b.out?.sounds.length ?? 0), 0)} sounds`); return { s, st }; });
 const { createServer } = await import("vite");
 const server = await createServer({ configFile: resolve(REPO, "world/stage/vite.config.ts"), logLevel: "error", server: { port: 0, hmr: false, watch: null } });
 await server.listen();
@@ -143,7 +163,10 @@ try {
   await page.goto(`${server.resolvedUrls!.local[0]}audio/dev/render.html`);
   await page.waitForFunction(() => "__render" in window, undefined, { timeout: 60_000 });
   for (const { s, st } of work) {
-    const res = await page.evaluate(([st, n, c]) => (window as unknown as { __render(a: unknown, b: unknown, c: unknown): Promise<unknown> }).__render(st, n, c), [st, s.seconds, !!s.calm] as const) as Result;
+    // in pieces: a film's score is tens of megabytes
+    await page.evaluate("window.__steps = []");
+    for (let i = 0; i < st.length; i += 400) await page.evaluate((x) => void (window as unknown as { __steps: unknown[] }).__steps.push(...x), st.slice(i, i + 400) as unknown[]);
+    const res = await page.evaluate(([n, c]) => { const w = window as unknown as { __steps: unknown[]; __render(a: unknown, b: unknown, c: unknown): Promise<unknown> }; return w.__render(w.__steps, n, c); }, [s.seconds, !!s.calm] as const) as Result;
     const l = fromB64(res.left), r = fromB64(res.right), wav = join(OUT, `${s.name}.wav`);
     writeWav(wav, [l, r]);
     execFileSync("ffmpeg", ["-y", "-v", "error", "-i", wav, "-lavfi", "aformat=channel_layouts=stereo,showspectrumpic=s=1400x620:legend=1:scale=log:fscale=log:drange=90:limit=-8:stop=16000", "-frames:v", "1", "-q:v", "4", join(OUT, `${s.name}.jpg`)]);
@@ -161,5 +184,13 @@ try {
   await server.close();
 }
 void spectra;
+const film = argOf("film", "");
+if (tape && film) {
+  // the sound opens and closes softly; --skip s: the film leaves out its first seconds
+  const to = resolve(film), from = Number(argOf("skip", "0")), end = work[0].s.seconds - from, tmp = to.replace(/(\.\w+)$/, ".sound$1");
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-i", to, "-ss", String(from), "-i", join(OUT, "film.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `afade=t=in:d=0.4,afade=t=out:st=${Math.max(0, end - 0.6).toFixed(2)}:d=0.6`, "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", tmp]);
+  renameSync(tmp, to);
+  console.log(`${to} has its sound`);
+}
 writeFileSync(join(OUT, "report.json"), JSON.stringify(report, null, 1));
 process.exit(0);

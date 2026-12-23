@@ -196,6 +196,8 @@ export class Engine {
   }
 
   listener(p: Pose): void {
+    // a jump to another place (guided walk, a view chosen): the ear goes with the picture's dissolve, not with a crack
+    if (this.tick && Math.hypot(p.x - this.pose.x, p.z - this.pose.z) > 3 && !this.turned) { const now = this.ctx.currentTime; this.silence(now); this.gate(now, 0.05, 0.12, 0.25); }
     this.pose = p;
     const l = this.ctx.listener;
     if (l.positionX) {
@@ -214,8 +216,9 @@ export class Engine {
       this.reopen = 0;
     }
     this.reach = s.reach;
+    this.change(s, now);
     if (now >= this.quietUntil) this.blows(s, now);
-    if (this.tick++ % 3 === 0) { this.steady(s, now); this.settle(now); }
+    if (this.tick++ % 3 === 0) { this.steady(s, now); this.settle(now, s.pace); }
   }
 
   /** Energy a second of the blows at a pace the ear can follow, and lately. */
@@ -291,11 +294,13 @@ export class Engine {
 
   private blowEnergy = 0;
   private steadyEnergy = 0;
-  private settle(now: number): void {
+  private settle(now: number, pace: number): void {
     const dt = this.noiseAt < 0 ? 0 : now - this.noiseAt;
     this.noiseAt = now;
     const e = this.steadyEnergy + (dt > 0 ? this.blowEnergy / dt : 0);
     this.blowEnergy = 0;
+    // the pause of a change of year is not a quiet place to get used to: 1914 is to be heard against 1913
+    if (pace < 1 || now < this.quietUntil) return;
     if (dt <= 0) this.noise = Math.max(this.steadyEnergy, 10 ** (EVEN / 10 - 1)); // enters already used to it
     else this.noise += (e - this.noise) * (1 - Math.exp(-Math.min(dt, 0.25) / SETTLE_TIME));
     const back = Math.max(-SETTLE_MOST, Math.min(SETTLE_MOST, SETTLE * (EVEN - db(this.noise))));
@@ -353,7 +358,7 @@ export class Engine {
     if (near) this.water.place(now, near.x, near.y, near.z);
     this.water.set(now, (near?.dry ?? 0) * n, (near?.wet ?? 0) * n, near?.low ?? 6000, 0.12);
     this.fixed(this.hum, LOOP_LEVEL.hum + db(Math.max(1e-6, s.chains)), Math.abs(p.z - LINES.driveZ) + 1.5, 2500, now, s.chains > 0 ? 0.35 : 0.2);
-    this.hum.src[0].playbackRate.setTargetAtTime(s.chains > 0 ? 1 : 0.3, now, 0.22);
+    this.hum.src[0].playbackRate.setTargetAtTime(0.3 + 0.7 * Math.min(1, 3 * s.chains), now, 0.22); // the drive runs down and up with the clock
     this.shop.place(now, ROOM.westX - 0.5, 1.8, p.z);
     this.fixed(this.shop, LOOP_LEVEL.shop - 12, Math.max(2, p.x - ROOM.westX) + 3, 420, now, 0.3);
     const st = fromOutside(ROOM.eastX + 7, p.z, p);
@@ -383,8 +388,9 @@ export class Engine {
   // ------------------------------------------------------------------ year, pause
 
   /**
-   * The change of year, under a second: the old year's hands stop, the hall rings out, and in that
-   * gap the three chains take up their slack (1914) or let go (1913) before the new year opens.
+   * The change of year (core/change.ts). In full the clock comes to rest first, so the old year has already
+   * died away in the hall when the plant turns; in the short form and when the key skips it, it is cut here
+   * and the hall rings out. The clanks follow with the first frame of the new year, which shows which it is.
    */
   turn(year: Year, now = this.ctx.currentTime): void {
     this.silence(now);
@@ -392,23 +398,58 @@ export class Engine {
     this.quietUntil = now + 0.42;
     this.reopen = now + 0.4;
     this.field.port.postMessage({ fade: 0, tau: 0.045 });
+    this.gate(now, 0.045, 0.4, 0.13);
+    this.turned = { year, changing: this.changing };
+  }
+  /** Shuts the hands of the year shown and opens them again. */
+  private gate(now: number, tau: number, open: number, rise: number): void {
     for (const g of [this.dry.gain, this.wet.gain]) {
       g.cancelScheduledValues(now);
-      g.setTargetAtTime(0, now, 0.045);
-      g.setTargetAtTime(1, now + 0.4, 0.13);
+      g.setTargetAtTime(0, now, tau);
+      g.setTargetAtTime(1, now + open, rise);
     }
+  }
+  private turned: { year: Year; changing: boolean } | null = null;
+  private changing = false;
+  private rested = false;
+  private wave = false;
+  private clanks: { src: AudioBufferSourceNode; when: number; line: number }[] = [];
+  /** Clanks of the change: which, and when. */
+  private change(s: ScoreOut, now: number): void {
+    const t = this.turned;
+    this.turned = null;
+    if (t?.year === "1914") {
+      // the new plant runs along the hall away from the visitor's feet: each chain a stretch further off, when
+      // the wave of the picture is there (reveal(): the first time and later nearly alike); after a skip at once
+      this.wave = s.empty;
+      const at = !s.empty && t.changing ? [0.06, 0.14, 0.22] : s.empty ? [0.33, 0.58, 0.81] : [0.3, 0.51, 0.71];
+      at.forEach((d, i) => this.clank(i, now + d, [2, 14, 34][i], -3, 1 - 0.04 * i));
+    } else if (t && !this.rested) this.clank(0, now + 0.03, 2, -9, 0.8); // cut short: one chain lets go
+    if (this.wave && !s.empty && !s.changing) {
+      // the key again: what has not sounded yet comes now
+      const left = this.clanks.filter((c) => c.when > now + 0.05);
+      left.forEach((c, i) => { c.src.stop(); this.clank(c.line, now + 0.04 + 0.08 * i, 2 + 6 * c.line, -3, 1 - 0.04 * c.line); });
+    }
+    if (!s.empty) this.wave = false;
+    // 1914 comes to rest: the drive stops, the chains let go one after the other
+    if (s.changing && s.pace < 0.06 && !this.rested && this.ran) for (const i of [0, 1, 2]) this.clank(i, now + 0.02 + 0.13 * i, 2 + 7 * i, -9, 0.82 - 0.03 * i);
+    this.rested = s.changing && s.pace < 0.06 ? true : s.pace < 1 && this.rested;
+    this.ran = s.chains > 0;
+    this.changing = s.changing;
+    this.clanks = this.clanks.filter((c) => c.when > now);
+  }
+  private ran = false;
+  private clank(line: number, when: number, away: number, gain: number, rate: number): void {
     if (this.calm) return;
-    const list = this.bank.shots.slack, p = this.pose, z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, p.z - 2));
-    LINES.x.forEach((x, i) => {
-      if (year === "1913" && i) return;
-      const r = Math.hypot(x - p.x, z - p.z), g = gains(SHOTS.slack.level - (year === "1913" ? 9 : 3), Math.max(1.5, r), 1e3), e = list[i % list.length], when = now + (year === "1914" ? 0.2 + 0.15 * i : 0.03);
-      const src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer, playbackRate: year === "1914" ? 1 - 0.04 * i : 0.8 }), dry = new GainNode(this.ctx, { gain: g.dry * 10 ** ((-12 - e.db) / 20) }), wet = new GainNode(this.ctx, { gain: g.wet * 10 ** ((-12 - e.db) / 20) });
-      const pan = new StereoPannerNode(this.ctx, { pan: Math.max(-1, Math.min(1, this.side(x, z))) });
-      // past the closed gate of the year: straight into the hall
-      src.connect(dry).connect(pan).connect(this.world); src.connect(wet).connect(this.hall);
-      src.start(when, e.at, e.len);
-      src.onended = () => { pan.disconnect(); wet.disconnect(); };
-    });
+    const p = this.pose, x = LINES.x[line], z = Math.max(LINES.driveZ, Math.min(LINES.idlerZ, p.z - away)), list = this.bank.shots.slack;
+    const r = Math.hypot(x - p.x, z - p.z), g = gains(SHOTS.slack.level + gain, Math.max(1.5, r), 1e3), e = list[line % list.length], norm = 10 ** ((-12 - e.db) / 20);
+    const src = new AudioBufferSourceNode(this.ctx, { buffer: this.bank.buffer, playbackRate: rate }), dry = new GainNode(this.ctx, { gain: g.dry * norm }), wet = new GainNode(this.ctx, { gain: g.wet * norm });
+    const pan = new StereoPannerNode(this.ctx, { pan: Math.max(-1, Math.min(1, this.side(x, z))) });
+    // past the closed gate of the year: straight into the hall
+    src.connect(dry).connect(pan).connect(this.world); src.connect(wet).connect(this.hall);
+    src.start(when, e.at, e.len);
+    src.onended = () => { pan.disconnect(); wet.disconnect(); };
+    this.clanks.push({ src, when, line });
   }
   /** Ends everything that is scheduled. */
   silence(now = this.ctx.currentTime): void {
