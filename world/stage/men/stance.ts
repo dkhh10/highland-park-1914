@@ -19,6 +19,11 @@ export const DRIFT = { work: 0.11, wait: 0.3 } as const, TWIST = { work: 0.2, wa
 export const APART_MAX = 0.26, FACING = { work: 0.24, wait: 0.42 } as const;
 /** Farthest the arms are turned up or down to the work (rad): about 20 cm at the hands. */
 export const LIFT = 0.4;
+/** Push bar of the truck: 37 in above the floor (world/blender/stage/cars/plant.py, truck). Hands of both pushing clips lie at 1.05 m. */
+export const BAR = 0.94;
+const PUSHING: Partial<Record<ClipName, readonly [number, number]>> = { push: [1.2, 0.25], push_stand: [1.29, 0.32] }, PUSH_HAND = [1.05, 0.71] as const;
+/** Line through both shoulders about which the arms of a clip turn: height and distance ahead (m, at the figure's size). */
+export const pivotOf = (clip: ClipName): readonly [number, number] => CLIPS[clip].pivot ?? PUSHING[clip] ?? [1.4, 0];
 /** Way against facing (rad) up to which a walking man is turned into his way; beyond it he steps back. */
 export const ABOUT = 2.1;
 /** Quickest turn of the body (rad/s). */
@@ -45,8 +50,10 @@ export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number,
   if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
   s.px = p.x; s.pz = p.z;
   if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; // the clip has its work at one height; the arms make up the difference to the work he really has
-    const [sy, sz] = CLIPS[clip].pivot ?? [1.4, 0], b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = works && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
-    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size * (i === 1 ? 1 : wide) - s.hand[i]) * k; } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
+    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = works && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
+    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size * (i === 1 ? 1 : wide) - s.hand[i]) * k; } else if (PUSHING[clip]) {
+    const [sy, sz] = pivotOf(clip), a = PUSH_HAND[0] - sy, b = PUSH_HAND[1] - sz, up = Math.asin(Math.max(-1, Math.min(1, (BAR / size - sy) / Math.hypot(a, b)))) - Math.atan2(a, b); s.lift += (Math.max(-LIFT, Math.min(LIFT, up)) - s.lift) * (s.set ? Math.min(1, dt / 0.25) : 1);
+  } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
   // who walks freely looks where he goes, not where the plan already has him facing; else his feet would slide sideways
   const v2 = Math.hypot(s.vx, s.vz), off = walks && !tied && v2 > 0.35 ? wrap(Math.atan2(s.vx, s.vz) - p.heading) : 0;
   const want = p.heading + (Math.abs(off) < ABOUT ? off : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));

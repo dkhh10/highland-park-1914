@@ -11,7 +11,7 @@ import { faceOf } from "./face";
 import { looksFor } from "./looks";
 import { loadCrowdTextures } from "./textures";
 import { change, left, shares, turn, type Change } from "./change";
-import { climb, stance, stand, stepping, type Spot, type Stance } from "./stance";
+import { climb, pivotOf, stance, stand, stepping, type Spot, type Stance } from "./stance";
 import { aside, steps, numberOf, playOf, STILL, walk, type ClipName, type Gait, type Side } from "./timing";
 
 interface Man { n: number; cast: Cast; at: Placed; ch: Change; spot: Spot | null; gait: Gait; side: Side; st: Stance; slot: number; frame: number; wait: number; plays: Play[] }
@@ -31,7 +31,6 @@ export async function loadCrowd(url: (p: string) => string, shadowLayer: number,
 }
 export function wardrobeOf(c: Crowd): Wardrobe { return { outfits: c.parts.filter((p) => p.kind === "outfit").map((p) => ({ body: p.body, foreman: p.foreman, share: p.share, dyes: p.dyes! })), heads: c.parts.filter((p) => p.kind === "head").map((p) => ({ body: p.body, tone: p.tone!, bare: p.bare })) }; }
 
-const NECK = [1.4, 0] as const;
 
 export function createModule(): StageModule & { stats(): Record<string, number> } {
   const men = new Map<string, Man>(), fr = new THREE.Frustum(), pv = new THREE.Matrix4(), ball = new THREE.Sphere();
@@ -67,7 +66,7 @@ export function createModule(): StageModule & { stats(): Record<string, number> 
           // feet are locked to the way really gone, hands to the clock
           m.ch.phase = CLIPS[name].speed > 0 ? m.gait.phase : now_.phase;
           if ((!seen && !cast) || crowd.full) continue;
-          const a = m.at, s = m.st, step = stepping(s, name), own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y; a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz; a.lift = Math.abs(s.lift) > 0.01 ? s.lift : 0; [a.sy, a.sz] = CLIPS[name].pivot ?? NECK; a.back = CLIPS[name].back; if (m.spot) climb(m.spot, a, left(m.ch), a);
+          const a = m.at, s = m.st, step = stepping(s, name), own = 1 - (step ? step.w : 0); a.x = s.x; a.y = p.y; a.z = s.z; a.heading = s.h; a.lx = s.lx; a.lz = s.lz; a.lift = Math.abs(s.lift) > 0.01 ? s.lift : 0; [a.sy, a.sz] = pivotOf(name); a.back = CLIPS[name].back; if (m.spot) climb(m.spot, a, left(m.ch), a);
           shares(m.ch, own, m.plays); if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
           slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; m.frame = now;
         }

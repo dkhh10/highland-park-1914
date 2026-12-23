@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Year } from "../../contract";
 import { run } from "../../core/test/helpers";
-import { APART_MAX, bound, climb, LIFT, stance, stand, stepping, TURN, type Stance } from "../stance";
+import { APART_MAX, BAR, bound, climb, LIFT, pivotOf, stance, stand, stepping, TURN, type Stance } from "../stance";
 import { CLIPS } from "../clipdata";
 import { numberOf, playOf, sizeOf, widthOf } from "../timing";
 
@@ -62,5 +62,12 @@ describe("stance", () => {
   });
   it("keeps a man who works low down there when he shifts his feet", () => {
     const s = stance(); s.step = 0.5; expect(stepping(s, "line_low")!.w).toBeLessThan(0.2); expect(stepping(s, "line_wrench")!.w).toBeLessThan(0.4); expect(stepping(s, "stand_look")!.w).toBeGreaterThan(0.6);
+  });
+  it("lays the hands of a man who pushes on the bar of the truck, whatever his height", () => {
+    for (const size of [0.93, 1, 1.05]) for (const clip of ["push", "push_stand"] as const) {
+      const s = stance(); for (let i = 0; i < 90; i++) stand(s, pose({ action: "push_truck", z: 5 + i * 0.03 }), clip, 3, 1 / 30, size);
+      const [sy, sz] = pivotOf(clip), r = Math.hypot(1.05 - sy, 0.71 - sz), at = Math.atan2(1.05 - sy, 0.71 - sz) + s.lift;
+      expect(Math.abs((sy + r * Math.sin(at)) * size - BAR)).toBeLessThan(0.025); // the tallest man standing reaches the limit of LIFT 2.3 cm above the bar
+    }
   });
 });
