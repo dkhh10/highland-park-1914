@@ -13,8 +13,10 @@ const { Fn, If, vec3, vec4, float, max, min, clamp, mix, fract, abs, dot, textur
 
 /** Width of the cone a GGX surface of roughness r gathers from, per metre of the way: the lobe falls to half at 0.64 r^2 from its normal, twice that in the reflection, to either side. */
 const CONE = 2.2;
+/** From this roughness on a surface shows no picture of the room any more. */
+const DULL = 0.74;
 
-export interface AmbientRoom { x: [number, number]; clear: number; y0: number; bay: number; rows: number[]; }
+export interface AmbientRoom { x: [number, number]; clear: number; y0: number; bay: number; rows: number[]; /** Parts of the west wall without sash (plant Y, m). */ shut: [number, number][] }
 
 export class HallAmbient {
   readonly tex: any[];
@@ -49,7 +51,8 @@ export class HallAmbient {
   relief(pos: any, nDetail: any, nGeo: any): any {
     const q = this.uvw(pos), g = this.tex[1].sample(q).level(0);
     const e = (n: any) => max(g.x.add(dot(g.yzw, n)), g.x.mul(0.15).add(1e-4));
-    return clamp(e(nDetail).div(e(nGeo)), 0.35, 1.9);
+    // softened: the light of a probe has one direction, that of a room full of pale things has many (estimate)
+    return clamp(e(nDetail).div(e(nGeo)).pow(0.6), 0.62, 1.4);
   }
   /** Depth of the room as the sun sees it, near the visitor (core/sunshadow.ts): men, trucks and cars stand in it as well as the building. */
   casters: { matrix: any; depth: THREE.DepthTexture; range: number; px: [number, number] } | null = null;
@@ -105,6 +108,12 @@ export class HallAmbient {
     const sky = mix(vec3(0.42, 0.4, 0.36), skySoft(d, r.mul(r).mul(CONE / 2)), clamp(d.y.sub(0.09).div(r.mul(0.5).add(0.05)).add(0.5), 0, 1)).mul(0.66).mul(uLight);
     const lowRow = clamp(float(0.914 + 0.518).sub(hE.y).div(bE).add(0.5), 0, 1);
     let hit = mix(solid, mix(sky, vec3(0.62, 0.6, 0.54).mul(uLight), lowRow).mul(bars).mul(blocked && this.casters ? this.free(pos, d, r) : float(1)), open).toVar();
+    // the sash of the west wall gives on the machine shop: a dim, even light (bake.py SHOP), shut where the shafts stand
+    const tw = select(d.x.lessThan(-1e-4), min(tx, 200), float(200)).toVar(), hW = pos.add(d.mul(tw)).toVar(), bW = r.mul(r).mul(tw).mul(CONE).add(0.012).toVar(), yW = hW.z.negate().sub(R.y0);
+    const part = (v: any, a: number, b: number) => clamp(min(v.add(bW.mul(0.5)), float(b)).sub(max(v.sub(bW.mul(0.5)), float(a))).div(bW), 0, 1);
+    const shut = R.shut.map(([a, b]) => step(a, hW.z.negate()).mul(step(hW.z.negate(), b))).reduce((p: any, q: any) => p.add(q), float(0));
+    const west = mix(part(fract(yW.div(R.bay)).mul(R.bay), 0.61, R.bay - 0.61), float(0.8), clamp(bW.sub(1.5).div(4), 0, 1)).mul(part(hW.y, 0.914, 3.505)).mul(clamp(d.x.mul(-12), 0, 1)).mul(shut.oneMinus());
+    hit = mix(hit, vec3(0.052, 0.050, 0.045).mul(uLight), west);
     // columns between here and there; the light on the side they turn to us is taken from where we stand, one read for both rows
     const eC = this.grey(pos, vec3(d.x.sign().negate(), 0, 0)).div(Math.PI).toVar();
     for (const cx of R.rows) {
@@ -130,10 +139,15 @@ export class HallAmbientNode extends (THREE as any).AnalyticLightNode {
   setup(builder: any): void {
     const hall = (this as any).light.hall as HallAmbient, ud = builder.material.userData;
     if (ud.noHallLight) return;
-    const E = ud.hallIrradiance ?? hall.irradiance(positionWorld.add(normalWorld.mul(0.12)), normalWorld);
+    const E = (ud.hallIrradiance ?? hall.irradiance(positionWorld.add(normalWorld.mul(0.12)), normalWorld)).toVar();
     builder.context.irradiance.addAssign(E);
-    const refl = pow(roughness, 4).mix(positionViewDirection.negate().reflect(normalView), normalView).normalize().transformDirection(cameraWorldMatrix);
-    const L = hall.radiance(positionWorld, refl, roughness, !!ud.hallGreyShine);
+    // A dull surface sends back a mean of nearly all it faces, which is its irradiance; the room is looked up only where a
+    // shape could still be told (measured by core: 0.46 ms of a frame at the 1914 start). Faded, so that no limit shows.
+    const L = E.div(Math.PI).toVar();
+    If(roughness.lessThan(DULL), () => {
+      const refl = pow(roughness, 4).mix(positionViewDirection.negate().reflect(normalView), normalView).normalize().transformDirection(cameraWorldMatrix);
+      L.assign(mix(hall.radiance(positionWorld, refl, roughness, !!ud.hallGreyShine), L, smoothstep(DULL - 0.12, DULL, roughness)));
+    });
     // The core's floor reflections take this share away again as one grey number (pipeline.ts, amb.a). A blue sky in
     // it would leave its blue behind and eat the red of the oiled floor, so the floor's sheen is grey as well.
     builder.context.radiance.addAssign(ud.hallGreyShine ? vec3(dot(L, vec3(0.2126, 0.7152, 0.0722))) : L);
@@ -147,6 +161,9 @@ export function registerHallLight(): void {
 }
 
 export function roomOf(l: HallLayout, rowsX: number[]): AmbientRoom {
-  return { x: l.x, clear: l.clear, y0: l.y[0], bay: l.bay, rows: rowsX };
+  // bays without sash in the west wall, in one piece where they are neighbours
+  const has = new Set((l.sets["1914"].glass_shop ?? []).map((r) => Math.floor((r[1] - l.y[0]) / l.bay))), shut: [number, number][] = [];
+  for (let i = 0, n = Math.round((l.y[1] - l.y[0]) / l.bay); i < n; i++) if (!has.has(i)) { const a = l.y[0] + i * l.bay, q = shut[shut.length - 1]; if (q && Math.abs(q[1] - a) < 0.1) q[1] = a + l.bay; else shut.push([a, a + l.bay]); }
+  return { x: l.x, clear: l.clear, y0: l.y[0], bay: l.bay, rows: rowsX, shut };
 }
 void Fn;
