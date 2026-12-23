@@ -107,7 +107,8 @@ export class DrawPool {
   }
   private allocate(): void {
     this.buf = new THREE.InstancedInterleavedBuffer(this.data, this.stride, 1);
-    this.buf.setUsage(THREE.DynamicDrawUsage);
+    // No DynamicDrawUsage: with it three.js uploads again in every render call (each shadow map, the picture), and from the
+    // second on the whole buffer, because the first has used up the ranges. `needsUpdate` alone uploads once a frame.
     this.args = new THREE.IndirectStorageBufferAttribute(new Uint32Array(this.commands * 5), 5);
     for (const l of this.layers) this.dress(l);
   }
@@ -153,7 +154,6 @@ export class DrawPool {
         if (!s || s.data.length < c.n * this.stride) {
           if (s) { s.mesh.removeFromParent(); s.mesh.geometry.dispose(); }
           const data = new Float32Array(Math.ceil(c.n * 1.5 + 2) * this.stride), buf = new THREE.InstancedInterleavedBuffer(data, this.stride, 1), g = this.geometry(buf);
-          buf.setUsage(THREE.DynamicDrawUsage);
           g.setDrawRange(this.ranges[c.range].first, this.ranges[c.range].count);
           s = { mesh: l.make(g), data, buf };
           this.group.add(s.mesh);

@@ -3,12 +3,14 @@ import { createSim, warmupMs, type SimEvent } from "../../../../sim/src/index";
 import { loadScenarioFiles, SCENARIO_DIR } from "../../../../sim/node/files";
 import type { StageFrame, Year } from "../../contract";
 import { Director } from "../director";
+import { ofRecord } from "../record";
 
-export function run(year: Year, seconds: number, onFrame: (f: StageFrame, i: number, d: Director) => void, o: { dtMs?: number; viewMs?: number; warm?: number } = {}): Director {
+export function run(year: Year, seconds: number, onFrame: (f: StageFrame, i: number, d: Director) => void, o: { dtMs?: number; viewMs?: number; warm?: number; fitted?: boolean } = {}): Director {
   const f = loadScenarioFiles(year === "1913" ? "chassis_A_sep1913" : "chassis_B", join(SCENARIO_DIR, "slice2"));
-  const sim = createSim(f.scenario, f.tables, { seed: 1 });
+  const tables = o.fitted ? f.tables : ofRecord(f.tables); // fitted: only to compare with what was shown before D253
+  const sim = createSim(f.scenario, tables, { seed: 1 });
   sim.step(o.warm ?? warmupMs(sim.shiftMs));
-  const d = new Director(year, sim.layout(), f.tables as never);
+  const d = new Director(year, sim.layout(), tables as never);
   let evs: SimEvent[] = [];
   sim.on((e) => evs.push(e));
   d.setView(sim.view(), []);
