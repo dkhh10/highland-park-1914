@@ -51,8 +51,8 @@ export const SHAFTS_FT = [{ X: [742.5, 762.5], Y: [185, 207] }, ...JOHN_R.westSh
 
 /** Truck openings keep clear of this bay. */
 export const VISITOR_Y_FT = 333.3;
-/** Middles of the 20-ft bays on the west column line where returning trucks cross into the west bay (not at the visitor's bay). */
-export const TRUCK_OPENINGS_Z: number[] = COLUMN_Z.slice(0, -1).map((c, i) => (c + COLUMN_Z[i + 1]) / 2).filter((z) => Math.abs(z - wz(VISITOR_Y_FT)) > 2);
+/** Middles of the 20-ft bays on the west column line where returning trucks cross into the west bay (not at the visitor's bay, nor level with a shaft: the nose came into its door). */
+export const TRUCK_OPENINGS_Z: number[] = COLUMN_Z.slice(0, -1).map((c, i) => (c + COLUMN_Z[i + 1]) / 2).filter((z) => Math.abs(z - wz(VISITOR_Y_FT)) > 2 && !SHAFTS_FT.some((q) => z < wz(q.Y[0] - 4) && z > wz(q.Y[1] + 4)));
 
 // ------------------------------------------------------------------ 1913
 
