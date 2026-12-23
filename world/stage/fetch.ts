@@ -36,10 +36,10 @@ export const FETCH: Record<FetchPart, Fetch> = {
   tank: {
     mid: [0, 0.795, -0.229], high: 1.1623, back: 0.87, lean: 0,
     // round the end of the drum from behind and below; over the top of it, a hand's breadth past its middle
-    near: { p: [0.29, 0.77, -0.358], out: [0, 0.21, 0.98], fingers: [-0.75, -0.65, 0.14], thick: 0 },
-    top: { p: [0.12, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.8, 0, 0.6], thick: 0 },
-    under: { p: [0.27, 0.663, -0.229], out: [0, 1, 0], fingers: [-0.94, 0, 0.34], thick: 0 }, round: [0.795, -0.229],
-    at: { a: -0.27, l: 0.8 }, table: 0.72, hold: { up: 1.06, ahead: 0.42 }, over: [0.34, 0.06, 0], kg: 8,
+    near: { p: [0.29, 0.77, -0.358], out: [0, 0.21, 0.98], fingers: [-1, 0, 0], thick: 0 },
+    top: { p: [0.12, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.7, 0, -0.71], thick: 0 },
+    under: { p: [0.27, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
+    at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.44 }, over: [0.34, 0.06, 0], kg: 8,
   },
   // The board with coil box, steering column and wheel, held by the board alone: the column runs past his hip and the wheel lies before him.
   dash: {
