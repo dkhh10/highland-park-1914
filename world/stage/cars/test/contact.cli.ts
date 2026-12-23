@@ -13,3 +13,7 @@ for (const [name, l] of [["MOVES WITHOUT A CARRIER", r.bad], ["APPEARS FROM NOTH
 }
 console.log("\nMEN WHO PUSH: both palms within 3 cm of something");
 for (const p of r.push) console.log(`${p.from.toFixed(1).padStart(6)}-${p.to.toFixed(1).padEnd(6)} ${p.man.padEnd(28)} ${((100 * p.ok) / p.frames).toFixed(0)} % of ${p.frames} pictures; the farther palm ${p.mid.map(cm).join(" / ")} (least, median, most)`);
+console.log("\nARMS ON A GRIP: clip's hand to the grip / arm too short / wrist bent, at most");
+for (const [k, a] of Object.entries(r.arms).sort()) console.log(`${k.padEnd(20)} ${String(a.n).padStart(5)} pictures  ${cm(a.far)} / ${cm(a.short)} / ${a.wrist.toFixed(0)} degrees`);
+console.log("\nTWO HANDS ON A PART: pictures, over 3 cm, farthest");
+for (const [k, a] of Object.entries(r.both).sort()) console.log(`${k.padEnd(20)} ${a.n} ${a.over} ${cm(a.most)}`);

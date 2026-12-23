@@ -2,7 +2,7 @@
 // the grips are handling.ts; here they get their place in time: inside the real operation of the simulation, which they never change
 // (D108, D259). The first wheel is fetched while the man waits for the next car (as the man in R013 holds his ready), the second one inside
 // the operation. Row places, order and turns are estimates.
-import { footing, holding, hubOf, rollWay, ROLL, ROW_PITCH, STAND, STEPS, WHEEL, workPoint, type Job, type Spot } from "../handling";
+import { footing, holding, hubOf, rollWay, ROLL, rowPlace, STAND, STEPS, WHEEL, workPoint, type Job, type Spot } from "../handling";
 import type { Handling, HandlingPhase, PilePose } from "../contract";
 import type { Goal } from "./agent";
 import { B, NORTH } from "./plan";
@@ -12,8 +12,8 @@ export interface WheelCar { id: number; x: number; y: number; z: number }
 /** The operation of a man on a car (simulated ms). */
 export interface WheelOp { startT: number; endT: number; car: WheelCar }
 
-/** South end of a full row along the line (m), wheels in it, and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
-const ROW_S = 63.8, ROW_N = 16, ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
+/** South end of a full row along the line (m), and the middle of each row: between lines 1 and 2, between 2 and 3, west of line 3. */
+const ROW_S = 63.8, ROW_X = [(B.lineX[0] + B.lineX[1]) / 2, (B.lineX[1] + B.lineX[2]) / 2, B.lineX[2] - 2.1] as const;
 /** The wall leaves no room for a row east of line 1: that man's wheels stand at the car already (not shown honestly, facts_core.md). */
 const HERE = 3;
 export const rowOf = (line: number, side: number): number => (side === 1 ? line - 1 : line === 1 ? HERE : line - 2);
@@ -72,7 +72,7 @@ export class WheelCrew {
   reset(): void { this.plans.clear(); this.count.fill(0); this.fresh = true; }
 
   /** The wheel at the south end of a row. */
-  private end(row: number): { x: number; z: number } { return { x: ROW_X[row], z: B.southZ - ROW_S - (ROW_N - Math.max(1, Math.min(this.count[row], ROW_N))) * ROW_PITCH }; }
+private end(row: number): { x: number; z: number } { return rowPlace(ROW_X[row], B.southZ - ROW_S, Math.max(1, this.count[row]), 0); }
   private job(q: WheelMan, wheel: 0 | 1, row: { x: number; z: number } | null, c: WheelCar, t: number, v: number, hub: number, nut: number): Job {
     const at = (wheel ? "r" : "f") + (q.side === 1 ? "l" : "r"), then = (T: number) => hubOf({ x: c.x, y: c.y, z: c.z - (v * (T - t)) / 1000, heading: NORTH }, at), h = then(hub), n = then(nut);
     return { at, heading: NORTH, hub: { x: h[0], z: h[2] }, nut: { x: n[0], z: n[2] }, row: row ?? { x: h[0] - q.side * 0.12, z: h[2] - 0.01 } };
@@ -83,7 +83,7 @@ export class WheelCrew {
     const mid = (w: 0 | 1, a: HandlingPhase, b: HandlingPhase) => S + 500 * (T.pieces.find((p) => p.wheel === w && p.phase === a)!.t0 + T.pieces.find((p) => p.wheel === w && p.phase === b)!.t1);
     const other = here || E === null ? undefined : [...this.plans].find(([m, p]) => m !== q.m && p.row === row && p.known && Math.abs(p.start - S) < 60000)?.[1], o = other ? (reachOf(other, 1) ?? 0) + (other.start - S) / 1000 : null;
     for (let i = 0; i < 4; i++) {
-      jobs = [this.job(q, 0, old && !here ? old.jobs[0].row : place, c, t, v, mid(0, "regrip", "release"), mid(0, "start", "tighten")), this.job(q, 1, place, c, t, v, mid(1, "regrip", "release"), mid(1, "start", "tighten"))];
+      jobs = [this.job(q, 0, old && !here ? old.jobs[0].row : place, c, t, v, mid(0, "seat", "release"), mid(0, "start", "tighten")), this.job(q, 1, place, c, t, v, mid(1, "seat", "release"), mid(1, "start", "tighten"))];
       const a = footing(jobs[0], "tighten", 1), b = footing(jobs[1], here ? "roll" : "reach", here ? 1 : 0), back = Math.hypot(a.x - b.x, a.z - b.z), roll = here ? 0 : rollWay(jobs[1]);
       T = timetable(D, back, roll, here, late);
       const gap = o === null ? 9 : reachOf(T, 1)! - o;

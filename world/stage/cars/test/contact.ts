@@ -27,7 +27,7 @@ const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddl
 const CARRIER = new Set(["truck", "sling"]);
 
 export interface Event { year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
-export interface Report { bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; end: number }
+export interface Report { bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; end: number }
 
 async function crowd(): Promise<Crowd> {
   const file = readFileSync(resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin")), real = globalThis.fetch;
@@ -68,10 +68,13 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
   const men = createMen(crowd), camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 400);
   await men.init({ camera, scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p } as unknown as StageContext);
   men.dev.all = true;
+  /** What the arms had to do, per man, phase and side (reach.ts). */
+  men.dev.done = (m, side, w, d) => { if (w < 0.99 || !m.handling || !counting) return; const k = `${m.handling.phase} ${m.handling.at} ${side}`, a = (rep.arms[k] ??= { n: 0, far: 0, short: 0, wrist: 0 }); a.n++; a.far = Math.max(a.far, d.far); a.short = Math.max(a.short, d.short); a.wrist = Math.max(a.wrist, d.wrist); };
+  let counting = false;
   let now: Map<string, Seen> = new Map(), old: Map<string, Seen> = new Map(), hands: Hand[] = [], before = new Map<string, THREE.Vector3>(), cars = new Map<number, THREE.Matrix4>(), carsOld = new Map<number, THREE.Matrix4>();
   const show = new Show(parts as never, (part, key, m) => { const p = parts.get(part); if (p) now.set(`${part}|${key}`, { part, key: String(key), m: m.clone(), c: p.centre.clone().applyMatrix4(m) }); });
   let year: Year | null = null, last = 0, first = true; const eye = new THREE.Vector3(), look = new THREE.Vector3(), on = stand(), I = new THREE.Matrix4(), J = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3();
-  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { bad: [], popped: [], seconds: {}, seen: 0, push: [], end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
+  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { bad: [], popped: [], seconds: {}, seen: 0, push: [], arms: {}, both: {}, end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
   const close = (k: string) => { const e = open.get(k)!; open.delete(k); e.gaps.sort((a, b) => a - b); e.mid = e.gaps[e.gaps.length >> 1] ?? Infinity; const { gaps: _, ...r } = e; (r.why === "appears" ? rep.popped : rep.bad).push(r); };
   const note = (t: number, s: Seen, speed: number, gap: number, why: string, nearest: number, view: boolean) => {
     const k = `${s.part}|${s.key}|${why}`; let e = open.get(k);
@@ -92,7 +95,7 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
     const f: StageFrame = l.f; if (l.t < (o.from ?? 0) - 1) { show.frame(f, ez); first = true; return; }
     camera.position.copy(eye); camera.lookAt(v.copy(eye).add(look)); camera.updateMatrixWorld();
-    now = new Map(); show.frame(f, ez);
+    now = new Map(); show.frame(f, ez); counting = l.t >= (o.from ?? 0);
     men.update({ ...f, men: f.men.filter((m) => Math.hypot(m.x - ex, m.z - ez) < FAR + 3) });
     hands = []; const C = men.dev.crowd, D = C.data;
     for (const m of f.men) {
@@ -131,6 +134,12 @@ export async function contact(o: { from?: number; until?: number; each?: (t: num
         add("nobody"); note(l.t, s, moved / dt, gap, "moves", far, view);
       }
       for (const [k, e] of open) if (l.t - e.to > 0.25) close(k);
+      // both hands on a part that hangs in them: each palm within the limit, not only the nearer one
+      for (const m of f.men) {
+        const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat") || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
+        const s = now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`); if (!s) continue;
+        for (const k of hands) if (k.man.id === m.id) { const g = skin(s.part).gap(v.copy(k.p).applyMatrix4(I.copy(s.m).invert())), e = (rep.both[`${q.part} ${q.phase} ${k.side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); }
+      }
       // men who push a car or a truck, or have a part in hand: where are their palms?
       for (const m of f.men) {
         const pushes = m.action === "push_truck", far = Math.hypot(m.x - ex, m.z - ez); if (!pushes || far > FAR || m.speed < 0.05) continue;

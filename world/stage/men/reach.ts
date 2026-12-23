@@ -3,7 +3,7 @@
 // body; this takes up the rest (his size, the drift of the car). Works on his own rows only, no three.js.
 import { ARMS, ARM_BONES, type Arm, type V3 } from "./palm";
 
-export interface Aim { /** Under the middle of the palm, and the ways palm and fingers point, all from the man's place (m). */ p: V3; out: V3; fingers: V3; /** 0..1: how much of the way from the clip's hand to this one. */ w: number }
+export interface Aim { /** Under the middle of the palm, and the ways palm and fingers point, all from the man's place (m). */ p: V3; out: V3; fingers: V3; /** 0..1: how much of the way from the clip's hand to this one. */ w: number; /** Instead of a grip: the clip's own hand, moved by this much and turned as it is (work on a nut that drifts past). */ shift?: V3 }
 type Q = [number, number, number, number]; type V = [number, number, number];
 
 export const sub = (a: V3, b: V3): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a: V3, b: V3, k = 1): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -42,14 +42,34 @@ export const palmOf = (D: Float32Array, rows: number, body: string, side: "L" | 
 
 /** What the solution had to do: metres from the clip's palm to the grip, metres the arm was too short, degrees the wrist is bent against the forearm. */
 export interface Done { far: number; short: number; wrist: number }
+/** Shoulder, elbow, wrist, palm as the clip has them, the turn of the hand, and where the wrist should be. */
+function plan(D: Float32Array, rows: number, body: string, side: "L" | "R", aim: Aim) {
+  const B = ARM_BONES[side], A: Arm = ARMS[body][side], r = (b: number): number => rows + b * 12;
+  const S = at(D, r(B.upper), A.shoulder), E = at(D, r(B.upper), A.elbow), W = at(D, r(B.hand), A.wrist), P = at(D, r(B.hand), A.palm), to = aim.shift ? add(P, aim.shift) : aim.p;
+  const h: Q = aim.shift ? [0, 0, 0, 1] : share(between(along(D, r(B.hand), A.fingers), along(D, r(B.hand), A.out), aim.fingers, aim.out), aim.w);
+  return { S, E, W, h, far: len(sub(to, P)), want: sub(add(P, sub(to, P), aim.w), turn(h, sub(P, W))), a: len(sub(E, S)), b: len(sub(W, E)) };
+}
+/** Arms are straight at this share of their length; beyond it a man leans. */
+const FULL = 0.985;
+/** How far (m, level) he must lean at the shoulders so that both arms reach; he bends to it with his whole body, the feet stay. */
+export function lean(D: Float32Array, rows: number, bones: number, body: string, aims: { L: Aim | null; R: Aim | null }, most = 0.14): number {
+  let sum = 0;
+  for (let i = 0; i < 2; i++) {
+    let x = 0, z = 0, y = 1;
+    for (const side of ["L", "R"] as const) {
+      const g = aims[side]; if (!g || g.w <= 0) continue; const q = plan(D, rows, body, side, g), v = sub(q.want, q.S), d = len(v), miss = d - (q.a + q.b) * FULL, flat = Math.hypot(v[0], v[2]); if (miss <= 0 || flat < 0.02) continue;
+      const k = Math.min(flat, (miss * d) / flat) / flat; if (Math.hypot(v[0], v[2]) * k > Math.hypot(x, z)) { x = v[0] * k; z = v[2] * k; y = q.S[1]; }
+    }
+    const l = Math.hypot(x, z), k = l > most - sum ? (most - sum) / (l || 1) : 1; if (l * k < 0.0005) break; sum += l * k;
+    for (let j = rows; j < rows + bones * 12; j += 12) for (let e = j; e < j + 4; e++) { D[e] += ((x * k) / y) * D[e + 4]; D[e + 8] += ((z * k) / y) * D[e + 4]; }
+  }
+  return sum;
+}
 /** `rows`: index of the man's first number in the palette. The tool lies in the right hand and goes with it. */
 export function reach(D: Float32Array, rows: number, body: string, side: "L" | "R", aim: Aim, tool = -1): Done {
   const B = ARM_BONES[side], A: Arm = ARMS[body][side], r = (b: number): number => rows + b * 12;
-  const S = at(D, r(B.upper), A.shoulder), E = at(D, r(B.upper), A.elbow), W = at(D, r(B.hand), A.wrist), P = at(D, r(B.hand), A.palm);
-  const goal: V = [P[0] + (aim.p[0] - P[0]) * aim.w, P[1] + (aim.p[1] - P[1]) * aim.w, P[2] + (aim.p[2] - P[2]) * aim.w];
-  const far = len(sub(aim.p, P)); if (aim.w <= 0) return { far, short: 0, wrist: 0 };
-  const h = share(between(along(D, r(B.hand), A.fingers), along(D, r(B.hand), A.out), aim.fingers, aim.out), aim.w);
-  const want = sub(goal, turn(h, sub(P, W))), a = len(sub(E, S)), b = len(sub(W, E)), sw = sub(want, S), full = len(sw), d = Math.max(Math.abs(a - b) + 0.01, Math.min((a + b) * 0.998, full)), n = unit(sw);
+  if (aim.w <= 0) return { far: 0, short: 0, wrist: 0 };
+  const { S, E, W, h, far, want, a, b } = plan(D, rows, body, side, aim), sw = sub(want, S), full = len(sw), d = Math.max(Math.abs(a - b) + 0.01, Math.min((a + b) * 0.998, full)), n = unit(sw);
   const W1 = add(S, n, d), x = (d * d + a * a - b * b) / (2 * d), y = Math.sqrt(Math.max(0, a * a - x * x));
   // the elbow stays on the side where the clip has it
   const e = turn(arc(unit(sub(W, S)), n), sub(E, S)); let pole = add(e, n, -dot(e, n)); if (len(pole) < 0.01) pole = add([0, -1, 0], n, n[1]);

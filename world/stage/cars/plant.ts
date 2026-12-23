@@ -6,14 +6,11 @@ import type { CarPose, PilePose, StageFrame, WalkBlocker } from "../contract";
 import { A, B, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, standAt, standHeading, wx, wz } from "../core/plan";
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
-import { ROW_PITCH, WHEEL } from "../handling";
+import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
 
 export type Put = (part: string, key: string | number, m: THREE.Matrix4, seed: number, dirt?: number, old?: THREE.Matrix4) => void;
-/** Wheels in a full row; wheel i from the south end stands here (core/wheels.ts takes the same one). */
-export const ROW_FULL = 16;
-export const rowZ = (p: PilePose, i: number): number => p.z - (ROW_FULL - Math.min(p.count, ROW_FULL) + i) * ROW_PITCH;
 export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const RAD = Math.PI / 180;
@@ -282,17 +279,17 @@ export class Plant {
     const wall = p.id.endsWith(".east"), n = Math.min(p.count, wall ? 6 : ROW_FULL), part = (k: number) => ((k >> 1) % 2 ? "wheel_f" : "wheel_r");
     for (let i = 0; i < p.count; i++) {
       const k = p.count - 1 - i, spin = hash(k * 3.1 + p.x) * 6.28, on = i < n; // counted from the north, a wheel keeps its number when others go
-      // against the wall one behind the other, leaning; in the row upright, their axles along the line; more of them lie in stacks behind the row
-      const q = i - n, m = !on ? at(p.x + 0.02 * (hash(k) - 0.5), 0.055 + 0.11 * (q % 7), p.z - ROW_FULL * ROW_PITCH - 0.85 - 0.84 * Math.floor(q / 7), NORTH).multiply(O.makeRotationZ(Math.PI / 2))
-        : wall ? at(p.x + 0.14, 0.375, p.z - 0.4 - 0.8 * i, NORTH).multiply(O.makeRotationZ(-0.16)) : at(p.x, WHEEL.r, rowZ(p, i), -Math.PI / 2);
+      // against the wall one behind the other, leaning; in the row upright, as men set them down: not quite in line, not quite straight; more of them lie in stacks behind the row
+      const e = rowPlace(p.x, p.z, p.count, i), tip = on && !wall ? 0.07 * (hash(k * 2.3 + p.x) - 0.5) : 0, q = i - n, m = !on ? at(p.x + 0.02 * (hash(k) - 0.5), 0.055 + 0.11 * (q % 7), p.z - ROW_FULL * ROW_PITCH - 0.85 - 0.84 * Math.floor(q / 7), NORTH).multiply(O.makeRotationZ(Math.PI / 2))
+        : wall ? at(p.x + 0.14, 0.375, p.z - 0.4 - 0.8 * i, NORTH).multiply(O.makeRotationZ(-0.16)) : at(e.x, WHEEL.r * Math.cos(tip), e.z, -Math.PI / 2 + 0.12 * (hash(k * 5.3 + p.x) - 0.5)).multiply(O.makeRotationZ(tip));
       this.put(part(k), `${p.id}/${k}`, m.multiply(O.makeRotationX(spin)), hash(k + p.x));
-      if (on && !wall) this.rowWheels.push({ x: p.x, z: rowZ(p, i), spin });
+      if (on && !wall) this.rowWheels.push(m.clone());
     }
-    if (n && !wall) block.push({ minX: p.x - 0.4, maxX: p.x + 0.4, minZ: rowZ(p, n - 1) - 0.1, maxZ: rowZ(p, 0) + 0.1 });
+    if (n && !wall) block.push({ minX: p.x - 0.4, maxX: p.x + 0.4, minZ: rowPlace(p.x, p.z, p.count, n - 1).z - 0.1, maxZ: rowPlace(p.x, p.z, p.count, 0).z + 0.1 });
     if (p.count > n) block.push({ minX: p.x - 0.42, maxX: p.x + 0.42, minZ: p.z - ROW_FULL * ROW_PITCH - 0.85 - 0.84 * Math.ceil((p.count - n) / 7), maxZ: p.z - ROW_FULL * ROW_PITCH - 0.4 });
   }
   /** Where the wheels of the rows stand in this frame, and how each is turned: the one that is rolled away goes on from there. */
-  rowWheels: { x: number; z: number; spin: number }[] = [];
+  rowWheels: THREE.Matrix4[] = [];
 
   /** Motor stock under the runways and the hoist of this line, driven by operation 10. */
   private motors(p: PilePose, f: StageFrame, block: WalkBlocker[]): void {

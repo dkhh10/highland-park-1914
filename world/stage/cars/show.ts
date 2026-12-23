@@ -10,7 +10,7 @@ import { Carry } from "./carry";
 import { Loads, Plant, STARTER_S, type Put } from "./plant";
 
 const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
-const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), W = new THREE.Vector3(), eul = new THREE.Euler();
+const M = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), W = new THREE.Vector3(), eul = new THREE.Euler(), Q = new THREE.Quaternion();
 
 /** Wheels in the order of car.ts, and the phases in which one is neither in its row nor on the car. */
 const AT = ["fl", "fr", "rl", "rr"], IN_HAND: ReadonlySet<string> = new Set(["roll", "move", "regrip", "lift", "seat"]);
@@ -38,7 +38,7 @@ export class Show {
 
   /** Wheels that a man rolls or lifts now, by car and place, and how each of them is turned about its axle. */
   private readonly hand = new Map<number, Held>();
-  private readonly turn = new Map<number, { x: number; z: number; a: number; off: number | null }>();
+  private readonly turn = new Map<number, { x: number; z: number; a: number; off: number | null; tilt: THREE.Quaternion; way: number }>();
   private taken(f: StageFrame): void {
     this.hand.clear();
     for (const m of f.men) {
@@ -48,13 +48,19 @@ export class Show {
   }
   private inHand(k: number, h: Held): THREE.Matrix4 {
     let t = this.turn.get(k);
-    if (!t) { // it goes on as it stood in the row
-      let a = 0, d = 0.3; for (const w of this.row) { const e = Math.hypot(w.x - h.x, w.z - h.z); if (e < d) [d, a] = [e, w.spin]; }
-      this.turn.set(k, (t = { x: h.x, z: h.z, a, off: null }));
+    if (!t) { // it goes on as it stood in the row; what it leant there, he takes out over the first hand's breadths
+      let d = 0.3; const from = new THREE.Matrix4(); let found = false;
+      for (const w of this.row) { const e = Math.hypot(w.elements[12] - h.x, w.elements[14] - h.z); if (e < d) { d = e; found = true; from.copy(w); } }
+      B.makeRotationY(h.yaw).setPosition(h.x, h.y, h.z).invert().multiply(from);
+      const q = new THREE.Quaternion(), a = found ? new THREE.Euler().setFromRotationMatrix(B, "ZYX").x : 0;
+      if (found) q.setFromRotationMatrix(B.multiply(A.makeRotationX(-a)));
+      this.turn.set(k, (t = { x: h.x, z: h.z, a, off: null, tilt: q, way: 0 }));
     }
+    const e = Math.hypot(h.x - t.x, h.z - t.z); t.way += e;
     if (h.on === "floor") t.a += ((h.x - t.x) * Math.sin(h.yaw) + (h.z - t.z) * Math.cos(h.yaw)) / WHEEL.r;
     t.x = h.x; t.z = h.z; t.off = null;
-    return B.makeRotationY(h.yaw).setPosition(h.x, h.y, h.z).multiply(A.makeRotationX(t.a));
+    B.makeRotationFromQuaternion(Q.identity().slerp(t.tilt, Math.max(0, 1 - t.way / 0.4)));
+    return B.premultiply(A.makeRotationY(h.yaw).setPosition(h.x, h.y, h.z)).multiply(A.makeRotationX(t.a));
   }
   /** The wheels of the rows as they stood in the last frame. */
   private row: Plant["rowWheels"] = [];
