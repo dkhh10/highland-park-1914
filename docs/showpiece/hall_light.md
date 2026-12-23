@@ -85,13 +85,15 @@ floor, soffit, walls, columns and shafts: `E = 2 * colour * pow(grey, gamma) * r
 
 Status: format fixed 2026-12-22. Numbers in the tables are what `light.json` states; the file wins.
 
-## Measured bake (22 Dec, 192 samples, Metal, `-t 4`)
+## Measured bake (23 Dec, round 3, 192 samples, Metal, `-t 4`)
 
-About 5 min per year in four resumable steps (1914: 94 + 51 + 70 + 32 s, 1913: 78 + 35 + 67 + 33 s; round 2, final wall colours). `bake_pack.py`
+About 4 to 5 min per year in four resumable steps (1914: 84 + 52 + 63 + 29 s). `bake_pack.py`
 takes outliers to the local median and widens its filter where grain exceeds structure; the dark west side needs it.
+Baked again in round 3 because the west bay of 1914 holds more stock; wall, floor and soffit reflectances are unchanged. The floor's new
+lanes and oil are laid over the slab in the shader and are not in the bake; its mean reflectance of 0.13 was not measured again.
 Mean irradiance at 1.5 m height without direct sun, in lux (probe grid, 1 unit = 6,000 lux), from the west wall to the windows:
 
 | X, ft | 743 | 756 | 769 | 782 | 795 | 808 |
 |---|---|---|---|---|---|---|
-| 1913 | 150 | 150 | 250 | 380 | 860 | 2,140 |
+| 1913 | 150 | 150 | 250 | 380 | 870 | 2,140 |
 | 1914 | 180 | 130 | 200 | 280 | 670 | 1,780 |

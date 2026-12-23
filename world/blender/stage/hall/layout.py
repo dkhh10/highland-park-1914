@@ -112,6 +112,9 @@ def outside(S, year):
         for i in range(n): S.put(f"boxcar{int(h01(k, i, 5) < .45)}", X + 18 + i * 40.6, Y, .13 / FT - .35, rz=180 * int(h01(k, i, 6) < .5), seed=h01(k, i, 7))
     for Y in (285, 299, 372, 392, 472, 496, 571, 585, 612, 682):
         for i in range(18): S.put("yard_track", 890 + 20 * i, Y, -.35)
+        S.put("bumper", 893.2, Y, -.35)  # the tracks end at John R Street (S106 p.20); bumpers, crossings, spare ties: estimate
+        S.put("crossing", YROAD, Y, -.35)
+    for X, Y, a in ((912, 634, 82), (899, 549, -8), (905, 402, 5)): S.put("tie_stack", X, Y, -.37, rz=a)
     for X0, Y0, n in ((915, 509, 26), (915, 310, 14)):
         for i in range(n): S.put("dock_bay", X0 + 19 * i, Y0, -.35)
         for i in range(9): S.put(f"freight{i % 2}", X0 + 8 + 14 * i, Y0 + 9 + 26 * h01(i, Y0), 1.1 / FT - .35, rz=90 * int(h01(i, 8) * 4))
@@ -119,10 +122,12 @@ def outside(S, year):
     S.put("hydrant", 880.9, 592, .1); S.put("hydrant", 880.9, 300, .1)
     for i, y in enumerate((556., 660., 470.)): S.put(f"freight{i % 2}", 886.5, y, -.3, rz=90)
     if year == "1914":
+        S.put("body_chute", 823.2, 367.4, -.05)
         for i in range(12): S.put("street_track", D_STREET, 593.5 - 20 * (i + 1) + (6.5 if i == 11 else 0), 0.)
 
 
 D_STREET = 832.7
+YROAD = 1034.  # yard road across the tracks (ft); the ruts of street_shade.py follow it
 
 
 def main():

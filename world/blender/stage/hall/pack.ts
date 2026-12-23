@@ -25,13 +25,16 @@ const STEPS: Record<string, { from: [number, number][]; dist: number[] }> = {};
 for (const k of ['rack_bins0', 'rack_bins1', 'rack_bins2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45], [1, 0.22]], dist: [3.4, 15, 32, 95] };
 for (const k of ['crates0', 'crates1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.4], [1, 0.18]], dist: [6, 18, 36, 80] };
 for (const k of ['shelf0', 'shelf1']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.45], [1, 0.15], [1, 0.07]], dist: [4.5, 9, 18, 34, 80] };
-for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [2, 1], [2, 0.3]], dist: [4, 10, 24, 60] };
+for (const k of ['coats0', 'coats1', 'coats2']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.4]], dist: [5, 16, 60] };
+for (const k of ['wheel_row0', 'wheel_row1']) STEPS[k] = { from: [[0, 1], [1, 1], [2, 1], [2, 0.35]], dist: [6, 15, 34, 95] };
 for (const k of ['sill_junk0', 'sill_junk1', 'sill_junk2', 'sill_junk3']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [6, 16, 45] };
 for (const k of ['foot0', 'foot1', 'foot2', 'foot3', 'foot4']) STEPS[k] = { from: [[0, 1], [1, 1], [1, 0.35]], dist: [6, 16, 45] };
 // small things on the floor: the full piece only where the visitor stands on it
 for (let i = 0; i < 6; i++) STEPS[`litter${i}`] = { from: [[0, 1], [0, 0.3]], dist: [3.4, 9] };
 for (const k of ['spill0', 'spill1', 'sweep0', 'sweep1', 'waste0', 'waste1']) STEPS[k] = { from: [[0, 1], [0, 0.28], [1, 1]], dist: [3.4, 9, 24] };
-STEPS.lamp = STEPS.lamp_high = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [9, 24, 70] };
+/** Switch distances (m) that are shorter than the ones the kit asks for: at these the eye does not find the change. */
+const NEAR: Record<string, number[]> = { east_bay: [24, 400], column_a: [18, 46, 400], column_b: [18, 46, 400], sash_closed: [13, 400], east_pier: [20, 400], west_pier: [20, 400], boxcar0: [30, 75, 400], boxcar1: [30, 75, 400] };
+STEPS.lamp = STEPS.lamp_high = { from: [[0, 1], [1, 1], [1, 0.3]], dist: [8, 20, 70] };
 const outLods: Record<string, number[]> = {};
 for (const [name, p] of Object.entries(kit)) {
   const from = STEPS[name]?.from ?? p.lods.map((_, i) => [i, 1] as [number, number]); outLods[name] = [];
@@ -73,5 +76,5 @@ doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({
 const out = join(root, 'assets/stage/hall/kit.glb');
 await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(out, doc);
 console.log(`${out} ${(statSync(out).size / 1e6).toFixed(2)} MB`);
-const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: STEPS[k]?.dist ?? p.dist, shadow: p.shadow, lods: outLods[k] }]));
+const meta = Object.fromEntries(Object.entries(kit as Record<string, any>).map(([k, p]) => [k, { cls: p.cls, dist: STEPS[k]?.dist ?? NEAR[k] ?? p.dist, shadow: p.shadow, lods: outLods[k] }]));
 writeFileSync(join(root, 'assets/stage/hall/parts.json'), JSON.stringify(meta));
