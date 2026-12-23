@@ -5,6 +5,9 @@ import type { CarPose, HandlingPhase } from "../../contract";
 import { GRIPS, PUSH, ROLL, STAND, STEPS, WHEEL, footing, holding, hubOf, rollWay, type Job } from "../../handling";
 import { B, NORTH, carYOnRail } from "../../core/plan";
 import { carMatrix, wheelMatrix } from "../car";
+import { FETCH, atCar, atTable, onTable, type FetchPart } from "../../fetch";
+import { Show } from "../show";
+import { Supply } from "../supply";
 import { parts } from "./parts";
 
 const AT = ["fl", "fr", "rl", "rr"], car = (line: number, z: number): CarPose => ({ id: 1, x: B.lineX[line], y: carYOnRail(line), z, heading: NORTH, stage: "dash", rolled: 0 }) as unknown as CarPose;
@@ -20,6 +23,20 @@ describe("parts in hand", () => {
   });
   it("puts the palms of the men who push the car of 1913 on its surface", () => {
     for (const q of PUSH) for (const side of ["left", "right"] as const) { const { p, out, fingers } = q[side]; expect(gap(q.on[side], new THREE.Vector3(...p)), `${q.on[side]} ${side}`).toBeLessThan(0.01); expect(Math.abs(new THREE.Vector3(...out).dot(new THREE.Vector3(...fingers)))).toBeLessThan(0.05); }
+  });
+  it("has tank and radiator where the slide ends, with the palms on them, and one hold from there to the car", () => {
+    const show = new Show(parts as never, () => {}), supply = (show as unknown as { plant: { supply: Supply } }).plant.supply as unknown as { piece(c: string, s: number, u: number, k: number): THREE.Matrix4 };
+    for (const part of ["tank", "radiator"] as FetchPart[]) {
+      const F = FETCH[part]; for (const g of [F.near, F.top]) expect(gap(part, new THREE.Vector3(...g.p)), part).toBeLessThan(0.004);
+      for (const t of [0, 1]) { const a = onTable(part, t).elements, b = supply.piece(part, t, 0, 7).elements; a.forEach((v, i) => expect(Math.abs(v - b[i]), `${part} ${i}`).toBeLessThan(0.002)); }
+      for (const side of [1, -1] as const) {
+        const line = side > 0 ? 0 : 1, c = car(line, -80.4), at = side > 0 ? "l" : "r", T = atTable(part, line + 1, side), C = atCar(part, c, side), old: Record<string, number[]> = {}; let far = 0;
+        const see = (phase: HandlingPhase, u: number, man: typeof T, fresh = false) => { const h = holding({ part, phase, u, at }, man, c); for (const s of ["left", "right"] as const) { const p = h[s]!.p, o = old[s]; if (o && !fresh) far = Math.max(far, Math.hypot(...p.map((v, i) => v - o[i]))); old[s] = [...p]; expect(gap(part, new THREE.Vector3(...p).applyMatrix4(h.m!.clone().invert())), `${part} ${phase} ${s}`).toBeLessThan(0.004); } };
+        for (const p of ["reach", "grip", "lift"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, T);
+        for (const p of ["move", "seat", "release"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, C, p === "move" && u === 0);
+        expect(far, part).toBeLessThan(0.06); // no jump between two phases
+      }
+    }
   });
   it("puts the palms on the tyre", () => {
     for (const w of ["wheel_f", "wheel_r"]) for (const g of ["wheel_top", "wheel_left", "wheel_right"] as const) expect(gap(w, new THREE.Vector3(...GRIPS[g].p)), `${w} ${g}`).toBeLessThan(0.006);

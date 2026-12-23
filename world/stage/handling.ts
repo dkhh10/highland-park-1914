@@ -8,6 +8,8 @@
 // Sources. S001 p.149, op 33: "Two men. Put on wheels, place wheel nuts." R013 (S001 p.146, leaf 169): wheels stand on their treads in a
 // row beside the line, a man keeps two upright with a hand on each. S143: front wheels first. No source describes the way a wheel
 // was taken up, so every grip, path and share below is an `estimate` (hand work on a part of this size and weight).
+import type { Matrix4 } from "three/webgpu";
+import { fetched, isFetched } from "./fetch";
 import type { CarPose, Handling, HandlingPhase } from "./contract";
 
 export type V3 = [number, number, number];
@@ -22,6 +24,8 @@ export interface Held {
   /** Is it in his hands (or under them), or does it still stand in the row or already hang on the car? */
   on: "row" | "floor" | "hands" | "car";
   left: Palm | null; right: Palm | null;
+  /** The whole frame, where a turn about the vertical is not enough. */
+  m?: Matrix4;
 }
 
 export const WHEEL = { r: 0.381, tyre: 0.077, /** Half track; hubs ahead of and behind the middle of the car. */ track: 0.7112, axle: 1.27 } as const;
@@ -144,6 +148,7 @@ function between(h: Held, a: Grip, b: Grip, k: number, r: number): Palm {
  * sides, comes up with a short stop where the weight is taken, and slides on. After `release` it belongs to the car.
  */
 export function holding(q: Pick<Handling, "phase" | "u" | "at"> & Partial<Pick<Handling, "part" | "slot">>, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
+  if (isFetched(q.part)) return fetched(q, man, car);
   if (q.part === "car") return pushing(q.phase, q.u, q.slot ?? 0, man, car);
   const side = sideOf(q.at), u = Math.min(1, Math.max(0, q.u)), to = facing(q.at, car?.heading ?? NORTH), done = q.phase === "release" || q.phase === "start" || q.phase === "rundown" || q.phase === "tighten";
   // the wheel is at the hand next to the car: his right on the right side of the car, his left on the left; when he steps up and turns to it, it stays where it is
@@ -204,15 +209,15 @@ export function rowPlace(x: number, z: number, count: number, i: number): { x: n
  *  his left hand on the rim of the steering wheel and the right one high on the back of the oval tank; slot 1 is behind, the heels of both hands against the upper edge of the rear cross member.
  *  Where columns leave no room at its side, 2 and 3 push behind it next to each other and nobody steers. */
 export const PUSH: readonly { x: number; z: number; /** Turned from the car's heading, towards the car (rad). */ turn: number; left: Grip; right: Grip; on: { left: string; right: string } }[] = [
-  { x: 0.8, z: -0.55, turn: -0.35, on: { left: "dash", right: "tank" },
+  { x: 0.8, z: -0.68, turn: -0.35, on: { left: "dash", right: "tank" },
     left: { p: [0.3725, 1.309, -0.055], out: [-0.52, -0.46, 0.72], fingers: [-0.69, 0.72, -0.04], thick: 0.025 },
-    right: { p: [0.3, 0.9134, -0.287], out: [0, -0.887, 0.461], fingers: [-0.85, 0.243, 0.468], thick: 0 } },
+    right: { p: [0.3, 0.9134, -0.287], out: [0, -0.887, 0.461], fingers: [-0.7682, 0.2952, 0.568], thick: 0 } },
   { x: 0, z: -2.03, turn: 0, on: { left: "frame", right: "frame" },
     // on the upper rear edge, the fingers over the top: flat against the member the wrist would have to bend past 110 degrees (men, tried on the body)
     left: { p: [0.16, 0.728, -1.341], out: [0, -0.7071, 0.7071], fingers: [-0.1, 0.7036, 0.7036], thick: 0 },
     right: { p: [-0.16, 0.728, -1.341], out: [0, -0.7071, 0.7071], fingers: [0.1, 0.7036, 0.7036], thick: 0 } },
   ...([1, -1] as const).map((m) => {
-    const edge = (x: number, y: number): Grip => ({ p: [m * x, y, -1.341], out: [0, -0.7071, 0.7071], fingers: [m * 0.1, 0.7036, 0.7036], thick: 0 }), inner = edge(0.14, 0.728), outer = edge(0.4, 0.638);
-    return { x: m * 0.36, z: -2.03, turn: 0, on: { left: "frame", right: "frame" }, left: m > 0 ? outer : inner, right: m > 0 ? inner : outer };
+    const edge = (x: number, y: number, f: number): Grip => ({ p: [m * x, y, -1.341], out: [0, -0.7071, 0.7071], fingers: [f, 0.7036, 0.7036], thick: 0 }), inner = edge(0.14, 0.741, m * 0.1), outer = edge(0.41, 0.637, m * -0.1);
+    return { x: m * 0.3, z: -2.03, turn: 0, on: { left: "frame", right: "frame" }, left: m > 0 ? outer : inner, right: m > 0 ? inner : outer };
   }),
 ];

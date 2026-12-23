@@ -9,7 +9,7 @@ from bake import MAT, THICK, untangle, hems, lift, iron, boundary, cloth_part, c
 from scipy.ndimage import gaussian_filter1d as gf
 from scipy.spatial import cKDTree
 
-K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l"); ROWS = 12
+K, GAIT = 32, ("walk", "carry", "push", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "push_car_side", "push_car_rear"); ROWS = 12
 RAW = os.path.join(BUILD, "raw"); WEAR = os.path.join(CACHE, "wear"); os.makedirs(RAW, exist_ok=True)
 CLIPN = ["stand_rest", "stand_hips", "stand_fold", "stand_watch", "stand_look", "stand_wipe", "stand_hold", "walk", "carry", "push", "push_stand", "frame_low", "bend_low", "kneel", "line_wrench", "line_low", "line_fit", "line_hammer", "sit", "line_tap", "frame_tap", "frame_fit", "low_fit", "rail_fit", "line_brace", "hold_load", "stand_tool", "stand_pocket", "carry_side", "wheel_roll_r", "wheel_roll_l", "wheel_lift_r", "wheel_lift_l", "wheel_nut", "wheel_wrench", "wheel_hold_r", "wheel_hold_l", "push_car_side", "push_car_side_stand", "push_car_rear", "push_car_rear_stand"]
 LINING, CANVAS = (.050, .046, .044), (.36, .32, .235)
