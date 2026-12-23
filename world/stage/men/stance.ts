@@ -10,7 +10,7 @@ import { spread, type ClipName } from "./timing";
 /** `x, z, h`: feet and facing as drawn; `lx, lz`: lean, metres sideways per metre of height; `step`: 0..1 how far a step has gone, -1 none. */
 export interface Stance {
   x: number; z: number; h: number; lx: number; lz: number; step: number; dur: number; foot: number; halves: number;
-  x0: number; z0: number; h0: number; x1: number; z1: number; h1: number; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; /** Arms turned up (rad), so that the hands meet the height of the work. */ lift: number; walked: boolean; set: boolean;
+  x0: number; z0: number; h0: number; x1: number; z1: number; h1: number; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; /** Arms turned up (rad), so that the hands meet the height of the work. */ lift: number; walked: boolean; /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean;
 }
 export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, foot: 0, halves: 1, x0: 0, z0: 0, h0: 0, x1: 0, z1: 0, h1: 0, px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, ph: 0, arrive: 0, tied: false, set: false });
 

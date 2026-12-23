@@ -21,9 +21,9 @@ const under = (x: number, y: number, z: number, fingers: V3, thick = 0, out: V3 
 const rear = (x: number, y: number): Grip => ({ p: [x, y, -1.341], out: [0, 0.7071, 0.7071], fingers: [0, -0.7071, 0.7071], thick: 0 });
 const BACK: V3 = [0, 0, -1];
 export const CREWED: Record<CrewPart, Crewed> = {
-  front_axle: { mid: [0, 0.38, 0.94], kit: [1.1501, -0.3079, 1.1106], turn: 0.1047, up: 0.4, kg: 32, men: [
+  front_axle: { mid: [0, 0.38, 0.94], kit: [1.1501, -0.3079, 1.1106], turn: 0.1047, up: 0.5, kg: 32, men: [
     { at: [1.66, 0], face: [-1, 0], left: under(-0.3, 0.323, 1.27, BACK, 0.044), right: under(0.3, 0.323, 1.27, BACK, 0.044) }] },
-  rear_axle: { mid: [0, 0.4, -0.62], kit: [1.1618, -0.2523, -1.4326], turn: -0.0698, up: 0.4, kg: 60, men: [
+  rear_axle: { mid: [0, 0.4, -0.62], kit: [1.1618, -0.2523, -1.4326], turn: -0.0698, up: 0.5, kg: 60, men: [
     { at: [-0.88, 0.45], face: [-1, 0], left: under(0.32, 0.346, -1.27, BACK, 0.066), right: under(0.56, 0.348, -1.27, BACK, 0.066) },
     { at: [-0.88, -0.45], face: [-1, 0], left: under(-0.56, 0.348, -1.27, BACK, 0.066), right: under(-0.32, 0.346, -1.27, BACK, 0.066) }] },
   frame: { mid: [0, 0.63, -0.02], kit: [1.4993, -0.4069, 0.121], turn: 0.0125, up: 0.3, kg: 45, men: [
@@ -33,8 +33,8 @@ export const CREWED: Record<CrewPart, Crewed> = {
   motor: { mid: [0, 0.6, 0.78], kit: [1.4304, -0.1727, 0.2391], turn: 0.0873, up: 0.47, kg: 190, men: [
     // two at its left: under the lower edge of the crank case, and under the flywheel and the gear case; one at the front with both hands under it
     { at: [0.78, 0.5], face: [-0.1, -1], left: under(0.1, 0.45, 0.93, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.1, 0.45, 0.62, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
-    { at: [1.49, 0], face: [-1, 0], left: under(-0.07, 0.418, 1.03, BACK), right: under(0.07, 0.418, 1.03, BACK) },
-    { at: [0.25, 0.56], face: [0.15, -1], left: under(0.18, 0.36, 0.45, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.12, 0.41, 0.28, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
+    { at: [1.59, 0], face: [-1, 0], left: under(-0.06, 0.452, 1.15, BACK), right: under(0.06, 0.452, 1.15, BACK) },
+    { at: [0.25, 0.61], face: [0.15, -1], left: under(0.18, 0.36, 0.45, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]), right: under(0.12, 0.41, 0.28, [-0.8, -0.6, 0], 0, [-0.6, 0.8, 0]) },
     { at: [0.75, -0.62], face: [0, 1], left: under(-0.05, 0.86, 0.65, [1, 0, 0], 0, [0, -1, 0]), right: under(-0.05, 0.868, 0.88, [1, 0, 0], 0, [0, -1, 0]), ready: true }] },
 };
 export const isCrewed = (part: string | undefined): part is CrewPart => part !== undefined && part in CREWED;

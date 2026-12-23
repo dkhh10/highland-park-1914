@@ -27,7 +27,7 @@ IDLE_ = {"L": ((.27, .80, .10), (-.9, -.1, -.3), (-.05, -.95, .3)), "R": ((-.27,
 DOWN_, OUT_ = np.array([.40, -.85, -.20]), np.array([1., -.12, -.30])   # left elbow: beside the body while he carries, outward over the part at table and car
 POLE = {"L": DOWN_, "R": (-.75, -.6, -.45)}
 def solids(B, part, F, more, ix=None):
-    """The radiator's clips also serve for the tank, and while he walks for the dash (his hands go to it at run time): he is kept out of each."""
+    """While he stands and walks with it, the radiator's clips also serve for tank and dash (his hands go to it at run time): he is kept out of each."""
     q = solid_of(B, part, F, ix)
     for n, G in more: q = q | solid_of(B, n, G, ix)
     return q
@@ -41,21 +41,21 @@ def feet_t(B, R, r):
 
 def fetch_lift(B, S, part="radiator"):
     """At the table: takes hold, tips it up and gets the hand under, a stop where the load comes, then draws it to his chest and leans back against it."""
-    Tb = S[part + "_lift"]; more = [("tank", S["tank_lift"]["frames"])] if part == "radiator" else []; F = Tb["frames"]; n = len(F); ix = np.clip(np.arange(-PAD, n + PAD), 0, n - 1); t = np.arange(-PAD, n + PAD) / FPS; T = len(ix); ph = Tb["phases"]; (g0, g1), (l0, l1) = ph["grip"], ph["lift"]; load = l0 + .30 * (l1 - l0)
+    Tb = S[part + "_lift"]; F = Tb["frames"]; n = len(F); ix = np.clip(np.arange(-PAD, n + PAD), 0, n - 1); t = np.arange(-PAD, n + PAD) / FPS; T = len(ix); ph = Tb["phases"]; (g0, g1), (l0, l1) = ph["grip"], ph["lift"]; load = l0 + .30 * (l1 - l0)
     R, r = still(B, T, {"L": (.15, .16, 10), "R": (-.17, -.14, -16)})
     r[:, 1] -= track(t, [(0., .0), (g1, .0), (load, .035), (l1 - .1, .03), (l1 + .3, .028)]); r[:, 2] += track(t, [(0., .0), (g1, .10), (load, .07), (l1 - .1, -.075), (l1 + .3, -.07)])
     R = spine_pitch_t(R, track(t, [(0., 1.), (g1, 3.), (load, 1.), (l1 - .1, -9.), (l1 + .3, -8.)])); R, r = feet_t(B, R, r)
-    H, W_ = hands_of(B, F, ix, t, ABOUT, ABOUT); solid = solids(B, part, F, more, ix); R, r = held(B, R, r, H, W_, out=1 - ramp(t, load + .1, l1 + .1), solid=solid); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] + [0, .05, 0], .5); s = slice(PAD, PAD + n)
+    H, W_ = hands_of(B, F, ix, t, ABOUT, ABOUT); solid = solid_of(B, part, F, ix); R, r = held(B, R, r, H, W_, out=1 - ramp(t, load + .1, l1 + .1), solid=solid); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] + [0, .05, 0], .5); s = slice(PAD, PAD + n)
     return R[s], r[s], dict(solid=solid.cut(s), part=mid[s], box=np.array([F[i]["box"] for i in ix])[s], phases={k: [round(a / Tb["seconds"], 4), round(b / Tb["seconds"], 4)] for k, (a, b) in ph.items()}, hits=[dict(phase=round(load / Tb["seconds"], 3), hand="R", kind="set", gain=-8.)])
 
 
 def fetch_seat(B, S, part="radiator"):
     """At the car: a long reach over it from the front corner, the weight on the forward foot, lets it down, takes his hands away."""
-    Tb = S[part + "_seat"]; more = [("tank", S["tank_seat"]["frames"])] if part == "radiator" else []; F = Tb["frames"]; n = len(F); ix = np.clip(np.arange(-PAD, n + PAD), 0, n - 1); t = np.arange(-PAD, n + PAD) / FPS; T = len(ix); ph = Tb["phases"]; (s0, s1), (e0, e1) = ph["seat"], ph["release"]; over = s0 + .6 * (s1 - s0)
+    Tb = S[part + "_seat"]; F = Tb["frames"]; n = len(F); ix = np.clip(np.arange(-PAD, n + PAD), 0, n - 1); t = np.arange(-PAD, n + PAD) / FPS; T = len(ix); ph = Tb["phases"]; (s0, s1), (e0, e1) = ph["seat"], ph["release"]; over = s0 + .6 * (s1 - s0)
     R, r = still(B, T, {"L": (.13, .22, 6), "R": (-.17, -.20, -18)})
     r[:, 1] -= track(t, [(s0, .035), (s0 + .5, .055), (over, .05), (s1, .06), (e1 + .3, .03)]); r[:, 2] += track(t, [(s0, -.03), (over, .09), (s1, .08), (e1 + .3, .03)])
     R = spine_pitch_t(R, track(t, [(s0, -8.), (s0 + .5, -4.), (over, 4.), (s1, 9.), (e1 + .3, 3.)])); R, r = feet_t(B, R, r)
-    H, W_ = hands_of(B, F, ix, t, IDLE_, IDLE_); solid = solids(B, part, F, more, ix); R, r = held(B, R, r, H, W_, .5, out=ramp(t, s0 - .1, over), solid=solid); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] + [0, -.10, 0], .55); s = slice(PAD, PAD + n)
+    H, W_ = hands_of(B, F, ix, t, IDLE_, IDLE_); solid = solid_of(B, part, F, ix); R, r = held(B, R, r, H, W_, .5, out=ramp(t, s0 - .1, over), solid=solid); mid = np.array([F[i]["mid"] for i in ix]); R = B.look(R, r, lambda i: mid[i] + [0, -.10, 0], .55); s = slice(PAD, PAD + n)
     return R[s], r[s], dict(solid=solid.cut(s), part=mid[s], box=np.array([F[i]["box"] for i in ix])[s], phases={k: [round(a / Tb["seconds"], 4), round(b / Tb["seconds"], 4)] for k, (a, b) in ph.items()}, hits=[dict(phase=round((s1 - .05) / Tb["seconds"], 3), hand="R", kind="set", gain=0.)])
 
 
@@ -78,7 +78,8 @@ def fetch_carry(B, S, name, part="radiator", slow=1.12):
 def clips(B, name):
     S = sampled(); out = {}
     for k, f in (("lift", lambda: fetch_lift(B, S)), ("seat", lambda: fetch_seat(B, S)), ("hold", lambda: fetch_hold(B, S)), ("carry", lambda: fetch_carry(B, S, name))): B.miss = 0; out["fetch_%s_l" % k] = f(); print("  fetch %s miss %.3f" % (k, B.miss)); B.miss = 0
-    for k, f in (("lift", fetch_lift), ("seat", fetch_seat)): out["dash_%s_l" % k] = f(B, S, "dash"); print("  dash %s miss %.3f" % (k, B.miss)); B.miss = 0   # carried like the radiator
+    for part in ("dash", "tank"):   # both carried like the radiator
+        for k, f in (("lift", fetch_lift), ("seat", fetch_seat)): out["%s_%s_l" % (part, k)] = f(B, S, part); print("  %s %s miss %.3f" % (part, k, B.miss)); B.miss = 0
     for n in list(out): out[n[:-1] + "r"] = mirrored(*out[n])
     return out
 
