@@ -176,6 +176,8 @@ export const ZONES: Readonly<Record<number, { startM: number; endM: number; mid:
 /** From the radiator table beside the line back to the platform the slide comes from (m): length of the slide on the 1914 drawing plus half the platform (cars/plant.ts). */
 export const SLIDE_FOOT = (118 + 39) * 0.0254;
 export const ZONE_NOTE = "Positions along the 1914 lines are estimated, up to about 25 m from the plan of April 1914.";
+/** Said wherever the viewer shows that men wait (D253). */
+export const WAIT_NOTE = "Many men wait in this model, with estimated operation times.";
 /** Axle seat on the rail: height of the tyre contact plane above the floor for a chassis on the rails. */
 export const carYOnRail = (line: number): number => B.railTop[line] + 0.03 - CAR.wheelR;
 

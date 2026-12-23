@@ -28,6 +28,9 @@ const STACK = 0.152; // 6 in per frame lying flat: chassisLayout STACK_PITCH_FT 
 /** Height of the frame's underside above the tyre plane (wheel radius 15 in, springs over the axles; estimate). */
 const FRAME_ABOVE_TYRE = 0.52;
 
+/** The driver's place in the car, chassis-local: forward, left (m; estimate). */
+const SEAT: [number, number] = [-0.42, 0.18];
+
 export class ChoreoB {
   readonly agents = new Map<string, Agent>();
   readonly men: Agent[] = [];
@@ -277,8 +280,10 @@ export class ChoreoB {
       const a = this.agents.get(m)!;
       if (!this.out.includes(d.out)) d.phase = "back";
       if (d.phase === "go" && Math.hypot(a.x - d.out.x, a.z - d.out.z) < 1.25 && !a.moving) {
-        d.phase = "sit";
-        d.out.phase = "drive";
+        d.phase = "sit"; // he climbs in; the car goes when he sits
+      } else if (d.phase === "sit" && d.out.phase === "ready") {
+        const [x, z] = local(d.out.x, d.out.z, d.out.heading, ...SEAT);
+        if (Math.hypot(a.x - x, a.z - z) < 0.1 && Math.abs(a.y - d.out.y - 0.98) < 0.1) d.out.phase = "drive";
       } else if (d.phase === "sit" && d.out.phase === "creep") d.phase = "back";
       else if (d.phase === "back" && !a.moving && a.goal?.key.startsWith("home")) this.drive.delete(m);
     }
@@ -286,13 +291,13 @@ export class ChoreoB {
 
   // ------------------------------------------------------------------ men
 
-  private seatS(s: Seat, t: number, w: WorkerView | undefined): { s: number; on: Car | null; next: number } {
+  private seatS(s: Seat, t: number, w: WorkerView | undefined): { s: number; on: Car | null; next: number; car: Car | null } {
     // his place follows the work point of the car he works on, inside his own stretch of the line
     const lo = s.zone[0] - 0.25, hi = s.zone[1] + 0.35;
     const u = w?.unit ?? null, c = u !== null ? this.body.get(u) : undefined;
     if (c && (w!.state === "working" || w!.state === "waiting_part")) {
       const d = B.southZ - c.z, over = w!.following ? 3.6 : 0;
-      return { s: Math.max(lo, Math.min(hi + over, d + s.anchor.a * 0.85)), on: c, next: 0 };
+      return { s: Math.max(lo, Math.min(hi + over, d + s.anchor.a * 0.85)), on: c, next: 0, car: c };
     }
     // between two cars he goes back to where the next one meets him
     let best: Car | null = null, bd = Infinity;
@@ -302,7 +307,7 @@ export class ChoreoB {
     }
     void t;
     const meet = best ? B.southZ - best.z + s.anchor.a * 0.85 : (lo + hi) / 2;
-    return { s: Math.max(lo + 0.2, Math.min(hi - 0.2, meet)), on: null, next: bd };
+    return { s: Math.max(lo + 0.2, Math.min(hi - 0.2, meet)), on: null, next: bd, car: best };
   }
 
   private goals(t: number): Map<string, Goal> {
@@ -312,7 +317,7 @@ export class ChoreoB {
     for (const q of this.body.values()) if (q.mode === "line") this.onLine[q.line].push(q);
     // main lines: places along each side in station order, no two men closer than their shoulders
     for (const line of [1, 2, 3] as const) for (const side of [1, -1] as const) {
-      const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); return { s, w: W.get(s.m), at: q.s, on: q.on, next: q.next }; });
+      const row = this.rows[line * 2 + (side === 1 ? 0 : 1)].map((s) => { const q = this.seatS(s, t, W.get(s.m)); return { s, w: W.get(s.m), at: q.s, on: q.on, next: q.next, car: q.car }; });
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
       const blocked = COLUMN_X.some((c) => Math.abs(c - x) < COLUMN_HALF + 0.26) ? COLUMN_S : [], pitch = COLUMN_S[1] - COLUMN_S[0];
@@ -339,7 +344,11 @@ export class ChoreoB {
           const a = Math.max(-1.45, Math.min(1.6, r.s.anchor.a)), reach = Math.max(-0.85, Math.min(0.85, r.on.z - a - z));
           target = [r.on.x - side * 0.3, r.on.y + r.s.anchor.h, z + reach];
           heading = faceTo(x, z, target[0], target[2]);
-        } else heading += (hash01(r.s.station, line, r.s.k) - 0.5) * 0.9 + (side === 1 ? 0.35 : -0.35);
+        } else {
+          // he waits and shows it: his eyes are on the car that comes from the south, more so the nearer it is; with none near he stands easy
+          const idle = (hash01(r.s.station, line, r.s.k) - 0.5) * 0.9 - 0.2, off = r.car && r.next < 9 ? faceTo(x, z, B.lineX[line - 1], r.car.z - CAR.front) - heading : 0, turn = Math.min(1.15, Math.abs(Math.atan2(Math.sin(off), Math.cos(off))));
+          heading -= side * (turn > 0.25 ? turn + idle * 0.3 : idle);
+        }
         out.set(r.s.m, {
           key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x, z, heading, action: work ? "work" : st === "resting" ? "rest" : "wait",
           reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
@@ -380,7 +389,7 @@ export class ChoreoB {
         const [x, z] = local(o.x, o.z, o.heading, -0.2, o.line === 3 ? 1.02 : o.line === 1 ? 1.02 : -1.02);
         out.set(m, { ...base, key: `drive:${o.id}`, x, z, heading: faceTo(x, z, o.x, o.z), action: "wait", max: 1.6, via: [[aisle, a.z - 0.8], [aisle, z + 0.6]] });
       } else if (d.phase === "sit") {
-        const [x, z] = local(o.x, o.z, o.heading, -0.42, 0.18);
+        const [x, z] = local(o.x, o.z, o.heading, ...SEAT);
         out.set(m, { ...base, key: `sit:${o.id}`, x, z, y: o.y + 0.98, heading: o.heading, action: "rest", track: true, max: 6, target: null });
       } else {
         const inside: P2 = [wx(812), HALL.door.z + 1.4], out1: P2 = [wx(822), HALL.door.z + 1.4];
@@ -442,7 +451,7 @@ export class ChoreoB {
       if (this.jump) a.place(g);
       else a.step(g, t, dt, (_p, q) => [q]);
       const sit = g.key.startsWith("sit:");
-      if (sit) { a.x = g.x; a.z = g.z; a.y += Math.max(-1.4 * dt, Math.min(1.4 * dt, g.y! - a.y)); a.heading = g.heading; a.moving = false; }
+      if (sit) { const d = Math.hypot(g.x - a.x, g.z - a.z), k = d < 0.1 || d < 1.3 * dt ? 1 : (1.3 * dt) / d; a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y += Math.max(-1.4 * dt, Math.min(1.4 * dt, g.y! - a.y)); a.heading = g.heading; a.moving = false; }
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit) a.pose.speed = 0;
     }

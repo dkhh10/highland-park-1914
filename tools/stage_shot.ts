@@ -8,6 +8,8 @@
 //   ... --from hall=../stage-hall,cars=../stage-cars                     modules straight from other worktrees
 //   ... --set ao=0,ssr=0,shafts=0,bloom=0,lens=0,scale=0.5               parts of the pipeline, for comparing
 //   ... --seconds 8 --fps 30 --speed 1 --to near --out build/walk.mp4   video, optionally moving to a second view
+//   ... --turn 1914 --at 0,1,2,4,6                                     the change of year, stills at so many seconds after the key; with --seconds as video
+//   ... --tour --out build/tour.mp4                                     the guided walk through both years
 //   ... --gpu 60                                                        GPU ms per pass over 60 moving frames
 //   ... --trace 600                                                     paths of light over 600 s of the plant's time; with --seconds and --speed 60 it is drawn during the video
 //
@@ -34,7 +36,7 @@ type Api = {
   look(x: number, y: number, z: number, yaw: number, pitch: number, fov?: number): void;
   move(x: number, y: number, z: number, yaw: number, pitch: number): void;
   step(dt: number, speed?: number): Promise<void>; wait(): Promise<void>;
-  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>;
+  info(): Record<string, number>; passes(): Promise<Record<string, number>[]>; trace(on: boolean, sec: number): Promise<void>; turn(y: string): Promise<void>; tour(start?: boolean): Promise<boolean>;
 };
 declare const window: { __stage?: Api; __stageError?: string };
 
@@ -53,6 +55,14 @@ const base = server.resolvedUrls!.local[0];
 const { chromium } = await import("playwright-core");
 const browser = await chromium.launch({ channel: "chrome", headless: !has("headed"), args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--enable-webgpu-developer-features", "--disable-dawn-features=timestamp_quantization"] });
 let failed = false;
+function film(name: string): { add(jpeg: Buffer): Promise<void>; end(): Promise<void> } {
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", arg("crf", "17"), "-preset", "medium", "-movflags", "+faststart", name.replace(/\.\w+$/, ".mp4")], { stdio: ["pipe", "inherit", "inherit"] });
+  const done = new Promise<void>((ok, no) => ff.on("close", (code) => (code ? no(new Error(`ffmpeg ${code}`)) : ok())));
+  return {
+    async add(jpeg) { if (!ff.stdin.write(jpeg)) await new Promise((ok) => ff.stdin.once("drain", ok)); },
+    async end() { ff.stdin.end(); await done; },
+  };
+}
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on("console", (m) => { if (m.type() === "error" && /pipeline|ShaderModule|WGSL/i.test(m.text())) failed = true; if (m.type() === "error" || (has("log") && m.type() !== "debug")) console.log(`[page ${m.type()}]`, m.text().slice(0, 1500)); });
@@ -63,6 +73,20 @@ try {
   await page.waitForFunction(() => window.__stage || window.__stageError, undefined, { timeout: 420_000 });
   const err = await page.evaluate(() => window.__stageError);
   if (err) throw new Error(err);
+  if (has("tour")) {
+    // the guided walk (core/tour.ts) from beginning to end; --until s stops it early, --from-s s leaves the pictures before that out
+    const name = extname(out) ? out : resolve(out, "tour.mp4"), ff = film(name), sub = Math.max(1, Math.round(60 / fps)), until = Number(arg("until", "200")), begin = Number(arg("from-s", "0"));
+    mkdirSync(dirname(name), { recursive: true });
+    await page.evaluate(() => window.__stage!.tour(true));
+    let n = 0;
+    for (let on = true; on && n / fps < until; n++) {
+      on = await page.evaluate(async ({ sub, fps }) => { const s = window.__stage!; let on = true; for (let k = 0; k < sub && on; k++) { await s.step(1000 / fps / sub); on = await s.tour(); } await s.wait(); return on; }, { sub, fps });
+      if (n / fps >= begin) await ff.add(await page.screenshot({ type: "jpeg", quality: 95 }));
+    }
+    await ff.end();
+    console.log(`${name}, ${(n / fps).toFixed(1)} s`);
+    years.length = 0;
+  }
   for (const y of years) {
     await page.evaluate(async ([y, t]) => { await window.__stage!.load(y as string); await window.__stage!.seek(t as number); }, [y, t]);
     if (arg("trace", "")) await page.evaluate((n) => window.__stage!.trace(true, n), Number(arg("trace", "0")));
@@ -92,10 +116,27 @@ try {
         console.log(`GPU ${y} ${c} ${W}x${H} ${r.backend}, load ${loadavg().map((x) => x.toFixed(0)).join(" ")}, ${JSON.stringify(r.info)}`);
         for (const k of keys.sort((a, b) => med(b) - med(a))) console.log(`  ${k.padEnd(34)} median ${med(k).toFixed(2).padStart(7)} ms   p10 ${med(k, 0.1).toFixed(2).padStart(7)}   p90 ${med(k, 0.9).toFixed(2).padStart(7)}`);
       }
+      if (arg("turn", "") && !seconds) {
+        // stills of the change of year, at so many seconds after the key
+        let now = 0;
+        for (const at of arg("at", "0,1,2,4,6").split(",").map(Number)) {
+          await page.evaluate(async ({ to, n, first }) => {
+            const s = window.__stage!;
+            if (first) await s.turn(to);
+            for (let i = 0; i < n; i++) await s.step(1000 / 60);
+            await s.wait();
+          }, { to: arg("turn", ""), n: Math.round((at - now) * 60), first: at > 0 && now === 0 });
+          now = at;
+          const f = file.replace(/(\.\w+)$/, `_turn${at}$1`);
+          writeFileSync(f, await page.screenshot({ type: "jpeg", quality: Number(arg("quality", "88")) }));
+          console.log(f);
+        }
+        continue;
+      }
+      if (arg("turn", "")) await page.evaluate((to) => window.__stage!.turn(to), arg("turn", ""));
       if (seconds > 0) {
         const n = Math.round(seconds * fps), to = arg("to", ""), Q = to ? viewToWorld(parseView(to)) : P;
-        const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", arg("crf", "17"), "-preset", "medium", "-movflags", "+faststart", file.replace(/\.\w+$/, ".mp4")], { stdio: ["pipe", "inherit", "inherit"] });
-        const done = new Promise<void>((ok, no) => ff.on("close", (code) => (code ? no(new Error(`ffmpeg ${code}`)) : ok())));
+        const ff = film(file);
         const sub = Math.max(1, Math.round(60 / fps)); // the viewer runs at 60: temporal passes see the same steps
         for (let i = 0; i < n; i++) {
           await page.evaluate(async ({ P, Q, i, n, sub, fps, speed }) => {
@@ -108,10 +149,9 @@ try {
             await s.wait();
           }, { P: [...P], Q: [...Q], i, n, sub, fps, speed });
           const shot = await page.screenshot({ type: "jpeg", quality: 95 });
-          if (!ff.stdin.write(shot)) await new Promise((ok) => ff.stdin.once("drain", ok));
+          await ff.add(shot);
         }
-        ff.stdin.end();
-        await done;
+        await ff.end();
         console.log(file.replace(/\.\w+$/, ".mp4"));
       } else if (!has("no-image")) {
         writeFileSync(file, await page.screenshot(extname(file) === ".png" ? { type: "png" } : { type: "jpeg", quality: Number(arg("quality", "88")) }));

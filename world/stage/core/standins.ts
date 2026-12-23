@@ -15,7 +15,6 @@ class Parts {
   constructor(scene: THREE.Object3D, readonly max: number, parts: { g: THREE.BufferGeometry; c: number; rough?: number; metal?: number }[]) {
     for (const p of parts) {
       const mesh = new THREE.InstancedMesh(p.g, new THREE.MeshStandardNodeMaterial({ color: p.c, roughness: p.rough ?? 0.85, metalness: p.metal ?? 0 }), max);
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       mesh.count = 0;

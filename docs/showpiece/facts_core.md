@@ -9,11 +9,24 @@ simulation. Numbers live in `world/stage/core/plan.ts` and `ops.ts`.
 | Shown | Source |
 |---|---|
 | Operation, state, start and end of every man, gang, car and truck; belt positions, stops, milestones; stock levels | `sim/scenarios/slice2/chassis_A_sep1913.json`, `chassis_B.json` through `view()` |
+| Worker values: pace 1.0, spread 0.49, allowance 0.083, the chassis set of record; nothing fitted on the magneto line | D010 (d), D013 F5, D253; `core/record.ts`, test `record.test.ts` |
 | Opening state: the plant after one full shift | D021 |
 | Line axes, rail heights, zones, 327 ft of chain, starting drive, door D, John R track | S106 p.672, S001 pp.139-150; `world/src/johnR.ts` |
 | Columns, facade pitch, walls, west shafts | S106 p.20, S001 leaf 47 (both Feb 1914); D128 |
 | Wheelbase 100 in, gauge 56 in | S001 p.20 |
 | Frame width 23.2 in | scaled by the cars builder from S131 (Page 1915) p.34 Fig. 5, 23.2 in, about +-0.5 in; see docs/showpiece/facts_cars.md on branch stage-cars |
+
+Shares of the men's time, 20 minutes after the opening state, one seed (`waiting` = no car, no part or blocked):
+
+| | working | walking | resting | waiting |
+|---|---|---|---|---|
+| 1913, fitted values (wrong, before D253) | 22.5 % | 21.5 % | 0.0 % | 56.0 % |
+| 1913, values of record | 22.7 % | 21.0 % | 0.1 % | 56.2 % |
+| 1914, fitted values (wrong, before D253) | 18.2 % | - | 0.0 % | 81.8 % |
+| 1914, values of record | 24.2 % | - | 0.0 % | 75.8 % |
+
+Resting stays near nothing although the allowance is 8.3 %: in the simulation a man's waiting time counts against the rest he is
+owed (`restOwed`), and nearly everybody waits longer than that. Waiting is large in this model, with estimated operation times.
 
 ## 2. September 1913
 
@@ -29,7 +42,7 @@ simulation. Numbers live in `world/stage/core/plan.ts` and `ops.ts`.
 | Kits lie beside the stand; which kit lies where | estimate; that everything was brought by hand is S001 pp.135-136 |
 | Truck aisles, docks at the south end, return through the west bay, order of the trucks | estimate; stock locations and distances are not stated in S001 |
 | Two men of an idle gang push the finished chassis to the north end or along the aisle and out through door D | estimate; the way out of the 1913 rows is not known (S142 pp.761-762 names a truck under the wheels, no men) |
-| Waiting gangs stand along the column lines | estimate |
+| Waiting gangs stand along the column lines; they rest only while the simulation has them rest | estimate |
 
 **Drawn and simulated truck trips differ.** The simulation's trip distance is a frozen input
 (D108) that does not depend on the stand. The drawn path does. A truck keeps the simulated
@@ -66,13 +79,14 @@ lines 1 and 2 from the table at the foot of the slide), holds it until his car i
 operation (`FETCHED`). Platform and slide: S106 p.672, S001; that this man fetches it, and when: estimate.
 
 A waiting man takes the next part in his hand when a car comes within 1.8 m (`HELD` in `ops.ts`): the
-parts are S001's, that he holds them ready is an estimate.
+parts are S001's, that he holds them ready is an estimate. Otherwise a waiting man only stands, looks at the car that comes from the
+south and walks back to meet it; nothing he does may read as work (D253).
 
 ## 3a. Paths of light (`world/stage/trace/`)
 
-An interpretation, and labelled so on screen. The form follows the chronocyclegraphs of Frank B. and Lillian M. Gilbreth (small lamps
-on the hands, a current interrupted at a steady beat, one long exposure; general knowledge, **no entry in `docs/sources.md` yet**).
-The Gilbreths did not make one at Highland Park, and the panel does not say they did.
+An interpretation, and labelled so on screen, in the historian's words (D252, `facts_workforce.md` section 3, S422 to S424):
+"Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence
+that Ford used them here." The panel also says that the ways between the work places are our estimate.
 
 | Shown | Status |
 |---|---|
@@ -80,6 +94,15 @@ The Gilbreths did not make one at Highland Park, and the panel does not say they
 | Who works at which car or zone, when he walks, when a car moves | simulation |
 | The way a man takes between two places, the height of his hand (about 1.04 m, or the work point), the place of the lamp on a car (1.32 m over the wheels' plane) | estimate (choreography) |
 | Window of 600 s of simulated time; older dashes go out | choice |
+
+## 3b. The change of year and the guided walk
+
+| Shown | Status |
+|---|---|
+| The change is a cut between two dates about seven months apart, shown in slow steps: men, stands and cars of the one year go, plant, cars and men of the other come. The words name the two months. It does not claim that the hall was rebuilt like that, or how long it took | staging |
+| Order: the clock comes to rest (1.0 s), men go, the plant changes from the visitor's feet to the ends of the hall, cars come, men come, the clock takes up (5.5 s in all; again after the first time: 1.1 s) | staging |
+| First moments: the 1913 simulation is entered 703 s after its opening state, just before men bring a motor to the car right ahead; the 1914 one at 63 s | choice of a moment; what happens is the simulation's |
+| The guided walk: way, pace and views | staging; the last beat waits for the next car that the simulation finishes |
 
 ## 4. Light and visitor
 
@@ -115,6 +138,38 @@ Targets: main thread 6 ms, met in all four views; GPU 11 ms, not met (best quart
   change at half the distance they did (the finest ends at 1.3 m), except tank, chain and rails, where straps and round rollers were lost. The sun shadow costs 0.7 ms, so caching its static part would gain little: not done.
 - **GPU numbers count only when every frame waits for the GPU.** With frames in the queue the work of other programs lands inside
   our passes. The table of 22 December that stood here before (13.8 ms) was measured with a queue.
+
+### What each pass costs, and what holds the frame rate (round 3)
+
+Start views, 2560 x 1440, render scale 0.55, stand-in men, every frame waits for the GPU, 23 December 2026, load 70-104, after cars round 2:
+
+| ms | scene | temporal upscaling | curve and lens | sun shadow | glow | combine | contact occlusion | haze | floor reflection | exposure | sum |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1914 | 5.83 | 2.53 | 0.97 | 0.83 | 0.61 | 0.52 | 0.42 | 0.34 | 0.29 | 0.02 | 12.4 |
+| 1913 | 4.93 | 2.84 | 1.09 | 0.68 | 0.69 | 0.62 | 0.47 | 0.40 | 0.41 | 0.03 | 12.2 |
+
+With the real men (work in progress in stage-men after 38b49d20, load 26-29, another run): 1914 start 16.4 ms (scene 9.07), 1914 along 13.4,
+1913 start 14.2, 1913 along 12.0 (lowest quarters 15.7, 13.2, 12.3, 11.7). The governor's lowest level takes 3.40 ms off the 1914 start (by turns, quarters 3.17
+to 3.59): about 13 ms. The full picture with real men does not fit 60 pictures a second at the 1914 start; at a lower level it does.
+
+Before cars round 2 the 1914 scene pass was 7.65 ms (another run, so not a paired number).
+Switching a pass off, by turns with the full picture (1914 start, before cars round 2): occlusion 0.41, haze 0.36, reflection 0.23, haze with half its
+steps 0.17, glow 0.17 ms. What bought least was a drift of the colours towards the corners: dropped (two reads of the full picture; its saving is
+not measured on its own). Occlusion and reflections stay at every level, because the floor changes its tone without them.
+
+`core/governor.ts` moves between nine levels: render scale 0.67 / 0.61 / **0.55 (start)** / 0.52 / 0.50 / 0.48 / 0.46 / 0.44 / **0.42 (lowest)**; below the start the
+settled picture goes from 1 to 0.70 of the window's size and the haze to half its steps. Against the start the levels save (1914 start, by turns):
+0.83, 1.29, 1.79, 2.28, 2.63, 3.16 ms; the two finer ones cost 1.19 and 2.21 ms more. In 1913 the same run was too disturbed to give numbers.
+- Down: more than 15 % of 90 frames late **and** the lower quarter of our own GPU times above 12.5 ms. A step that does not shorten our passes is given back.
+- Up: one level after 10 s without need (doubling up to 160 s when it had to come down again), after 4 s when our passes are short.
+- Visible? Still picture, one level against the next: mean difference 1.56-1.84 of 255, where two frames of one level differ by 1.16; mean brightness moves by
+  0.25 at the first step and 0.1 or less at the others. The first step also squeezed the picture by half a pixel to a pixel at its edges (the camera took
+  its aspect from the rounded render size): mended.
+- Live, guided walk at 1440p, 100 s, other programs busy (load 121): one step down after 10 s, given back after 18 s, none after that; median 16.7, p95 66.7, p99 133 ms.
+
+Uploads: `DynamicDrawUsage` makes three.js send an attribute again without a new version. The pools of hall and cars were sent once a frame all the same; the
+paths of light were sent whole, 4.2 MB in every frame while they were on. Flag removed: 6.01 to 1.65 MB a frame with the paths, 1.80 to 1.64 without
+(1914; of the rest about 1 MB are the stand-in men). Main thread and GPU without the paths: no difference that can be measured.
 
 Live smoothness (`tools/stage_smooth.ts`: our page by turns with an empty page that only clears the screen, three rounds of 8 s):
 

@@ -16,6 +16,8 @@ const CLEAR = JOHN_R.clearHeight * FT;
 const OUTSIDE = 10 / 7;
 /** Looks for a caster at so many places: with six, a thin shadow was found or missed from pixel to pixel. */
 const SEEK = 10;
+/** Width of the one map of the plain path (m), and the share of the window wall that is glass: the sun's mean where no map reaches (estimate). */
+const PLAIN = 60, GLASS = 0.55;
 const TAN = Math.tan((0.53 / 2) * (Math.PI / 180));
 
 export const uNoise = uniform(0);
@@ -47,8 +49,10 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
   readonly maps: Map[] = [];
   private frame = 0;
   private readonly up = new THREE.Vector3();
-  constructor(private readonly sunLight: THREE.DirectionalLight, private readonly view: THREE.Camera, high: boolean) {
+  /** `plain`: one map and a small fixed filter, for the path without temporal passes (WebGL2). */
+  constructor(private readonly sunLight: THREE.DirectionalLight, private readonly view: THREE.Camera, high: boolean, private readonly plain = false, private readonly system: THREE.CoordinateSystem = THREE.WebGPUCoordinateSystem) {
     super(sunLight);
+    if (plain) { this.add(PLAIN, 3.7, 2048, 256, 40, 1, 5); return; }
     const k = high ? 1 : 0.5;
     this.add(36, 3.7, 4096 * k, 512, 40, 1, high ? 12 : 6);
     this.add(210, 13, 4096 * k, 1024 * k, 60, 3, high ? 8 : 4);
@@ -70,10 +74,18 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
     light.shadow = shadow;
     const depth = new THREE.DepthTexture(px, py);
     depth.name = "SunShadow";
-    shadow.filterNode = this.filter(range, w, h, px, py, taps);
+    if (this.plain) depth.minFilter = depth.magFilter = THREE.LinearFilter;
+    shadow.filterNode = this.plain ? this.few(range, w, h, px, py) : this.filter(range, w, h, px, py, taps);
     const node = new FixedShadowNode(light, shadow) as any;
     node.depthTex = depth;
     this.maps.push({ light, node, w, h, range, texel: Math.max(w / px, h / py), every, depth, matrix: uniform(shadow.matrix) });
+  }
+  private few(range: number, w: number, h: number, px: number, py: number) {
+    const bias = (1.6 * Math.max(w / px, h / py) + 0.006) / range;
+    return ({ depthTexture, shadowCoord }: any) => {
+      const at = (x: number, y: number) => texture(depthTexture, shadowCoord.xy.add(vec2(x / px, y / py))).compare(shadowCoord.z.sub(bias));
+      return at(-0.7, -1).add(at(0.7, -1)).add(at(-0.7, 1)).add(at(0.7, 1)).add(at(0, 0)).mul(0.2);
+    };
   }
   private filter(range: number, w: number, h: number, px: number, py: number, taps: number) {
     return ({ depthTexture, shadowCoord }: any) => Fn(() => {
@@ -114,7 +126,7 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
       If(inside.not().or(gate(p)), () => {
         const q = this.maps[0].matrix.mul(vec4(p, 1)).xyz;
         const near = q.x.greaterThan(0.004).and(q.x.lessThan(0.996)).and(q.y.greaterThan(0.01)).and(q.y.lessThan(0.99));
-        If(near, () => { lit.assign(this.maps[0].node); }).Else(() => { lit.assign(this.maps[1].node); });
+        If(near, () => { lit.assign(this.maps[0].node); }).Else(() => { lit.assign(this.plain ? select(inside, float(GLASS), float(1)) : this.maps[1].node); });
       });
       return vec3(lit.mul(select(inside, float(1), float(OUTSIDE))));
     })();
@@ -137,7 +149,7 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
     this.maps.forEach((m, i) => {
       if (!m.light.parent) this.sunLight.parent!.add(m.light, m.light.target);
       // the middle of the band: at the wall between floor and soffit; the street hangs below it
-      const c = new THREE.Vector3(HALL.maxX, CLEAR / 2, i === 0 ? Math.max(HALL.northZ + 15, Math.min(HALL.southZ - 15, cz)) : (HALL.southZ + HALL.northZ) / 2);
+      const c = new THREE.Vector3(HALL.maxX, CLEAR / 2, i === 0 ? Math.max(HALL.northZ + m.w / 2 - 3, Math.min(HALL.southZ - m.w / 2 + 3, cz)) : (HALL.southZ + HALL.northZ) / 2);
       if (i === 1) c.addScaledVector(this.up, -(m.h - 3.7) / 2);
       // whole texels only, or edges crawl when the visitor walks
       const tx = m.w / m.node.shadow.mapSize.x, ty = m.h / m.node.shadow.mapSize.y;
@@ -148,9 +160,9 @@ export class SunShadowNode extends (W.ShadowBaseNode as { new (l: unknown): any 
       m.light.updateMatrixWorld(); m.light.target.updateMatrixWorld();
       const s = m.light.shadow;
       s.camera.up.copy(this.up);
-      s.camera.coordinateSystem = THREE.WebGPUCoordinateSystem;
+      s.camera.coordinateSystem = this.system;
       // the far map takes the third frame, the near map the other two: never both, that would cost a frame in time
-      if (force || (this.frame % 3 === 0) === (m.every !== 1)) { s.updateMatrices(m.light); s.needsUpdate = true; }
+      if (force || this.plain || (this.frame % 3 === 0) === (m.every !== 1)) { s.updateMatrices(m.light); s.needsUpdate = true; }
     });
     this.frame++;
   }

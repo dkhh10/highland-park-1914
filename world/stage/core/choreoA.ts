@@ -159,10 +159,10 @@ export class ChoreoA {
     }
     const s = WAIT_SPOTS[k], mid = WAIT_SPOTS[spots[Math.floor(spots.length / 2)]];
     const h = num(id);
-    // two of a group talk to each other, the others look at the work on one side or the other
+    // a gang without a stand waits; it rests only when the simulation says so (D253). Two of a group talk to each other, the others look at the work on one side or the other
     const heading = h < 0.4 && spots.length > 1 && mid !== s ? faceTo(s.x, s.z, mid.x + (h - 0.2) * 3, mid.z) : (h < 0.72) === (s.line === 0) ? EAST + (h - 0.5) * 1.1 : -EAST + (h - 0.5) * 1.1;
     const dx = (hash01(k, 3, 9) - 0.5) * 0.24;
-    return { key: `idle:${g.id}:${k}`, x: s.x + dx, z: s.z, heading, action: hash01(k, 8, 2) < 0.3 ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
+    return { key: `idle:${g.id}:${k}`, x: s.x + dx, z: s.z, heading, action: "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
   }
 
   // ------------------------------------------------------------------ gangs at a stand

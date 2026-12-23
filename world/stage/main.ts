@@ -7,11 +7,15 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import type { StageContext, StageFrame, StageModule, StageTier, WalkBlocker, Year } from "./contract";
+import { Change } from "./core/change";
+import { Governor, START_LEVEL } from "./core/governor";
 import { Visitor } from "./core/controls";
 import { Pipeline, makeSun, sunDirection } from "./core/pipeline";
 import { overlay } from "./core/overlay";
-import { START, ZONE_NOTE } from "./core/plan";
+import { START, WAIT_NOTE, ZONE_NOTE } from "./core/plan";
 import { SPEEDS, YearSim } from "./core/simhost";
+import { Guide, type Hint } from "./core/guide";
+import { OPENING, Tour } from "./core/tour";
 import borrowed from "virtual:stage-from";
 import { standInCars, standInHall, standInMen } from "./core/standins";
 
@@ -32,6 +36,8 @@ const pipe = new Pipeline(scene, camera, sun, { tier, post: q.get("post") !== "0
 for (const kv of (q.get("set") ?? "").split(",").filter(Boolean)) {
   const [k, v] = kv.split("=");
   if (k === "scale") pipe.scale = Number(v);
+  else if (k === "settled") pipe.settled = Number(v);
+  else if (k === "haze" || k === "ssr_share") pipe.share[k === "haze" ? "haze" : "ssr"] = Number(v);
   else if (k in pipe.on) (pipe.on as Record<string, boolean>)[k] = v !== "0";
 }
 const visitor = new Visitor($("view"));
@@ -97,30 +103,41 @@ const CAPTIONS: Record<Year, string> = {
   "1913": "September. Each car is built where it stands. That the rows stood in this hall is an estimate.",
   "1914": "April. The car moves to the men.",
 };
-let captionTimer = 0;
-function caption(): void {
-  const c = $("caption");
-  c.innerHTML = "";
-  const b = document.createElement("b"), s = document.createElement("span");
-  b.textContent = year;
-  s.textContent = CAPTIONS[year];
-  c.append(b, s);
-  c.classList.add("on");
-  clearTimeout(captionTimer);
-  captionTimer = window.setTimeout(() => c.classList.remove("on"), 6500);
+/** The few words over the picture. Their fading follows the frames, so that a capture shows them as a visitor sees them. */
+const said = { t: 1, until: 0 };
+function words(big: string, small: string, seconds: number): void {
+  const c = $("caption"), b = document.createElement("b"), t = document.createElement("span");
+  b.textContent = big; t.textContent = small;
+  c.replaceChildren(...(big ? [b] : []), t);
+  said.t = 0; said.until = seconds;
 }
+function wordsTick(dt: number): void {
+  if (said.t > said.until) return;
+  said.t += dt;
+  $("caption").style.opacity = String(Math.max(0, Math.min(1, said.t / 0.6, (said.until - said.t) / 0.9)));
+}
+const caption = () => words(year, CAPTIONS[year], 6.5);
 
-/** Holds the last picture over the new one and lets it dissolve: same place, same light, other year. */
+/** Without the pipeline (WebGL2) the held picture is a canvas over the page. It is drawn again first: its buffer is not kept. */
 function holdPicture(): void {
   const src = pipe.renderer.domElement, f = $<HTMLCanvasElement>("fade");
+  void pipe.renderer.render(scene, camera);
   f.width = src.width; f.height = src.height;
   f.getContext("2d")!.drawImage(src, 0, 0);
-  f.getAnimations().forEach((a) => a.cancel());
-  f.animate([{ opacity: 1 }, { opacity: 1, offset: 0.08 }, { opacity: 0 }], { duration: 1500, easing: "cubic-bezier(.4,0,.3,1)" });
+  f.style.opacity = "1";
 }
+const change = new Change({
+  hold: (flat) => (pipe.full ? pipe.hold(flat) : holdPicture()),
+  reveal: (a, far) => { if (pipe.full) pipe.reveal(a, far); else $("fade").style.opacity = String(1 - a * a * (3 - 2 * a)); },
+  release: () => { pipe.release(); $("fade").style.opacity = "0"; },
+  turn: (y) => applyYear(y),
+});
+const brief = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let wantYear: Year | null = null;
+/** The key again while it changes: straight to the end. */
 function setYear(y: Year): void {
-  if (y !== year) wantYear = y;
+  if (change.running) change.start(y);
+  else if (y !== year) wantYear = y;
 }
 function applyYear(y: Year): void {
   year = y;
@@ -130,8 +147,41 @@ function applyYear(y: Year): void {
   for (const m of modules) m.setYear(y);
   pipe.cut();
   document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.year === y)));
-  if (entered) caption();
+  if (entered && !tour.running) caption();
   if (overlay.on) traceText();
+}
+
+// ------------------------------------------------------------------ being shown round (core/tour.ts)
+
+const tour = new Tour({
+  dissolve: (sec) => { change.dissolve(sec); pipe.cut(); },
+  turn: (y) => change.start(y, brief),
+  trace: (on) => setTrace(on),
+  words,
+  over: () => {
+    visitor.led(null);
+    setTrace(false);
+    document.body.classList.remove("led");
+  },
+});
+function showRound(): void {
+  if (change.running || !sims["1913"].ready || !sims["1914"].ready) return;
+  if (year !== "1913") applyYear("1913");
+  setPaused(false); setTrace(false); setSpeed(0);
+  visitor.fly = false;
+  document.body.classList.add("led");
+  $("hud").hidden = false;
+  tour.start();
+}
+visitor.onWalk = () => tour.stop();
+/** Everything that goes on beside the plant's clock; before the frame is made. */
+function beside(dt: number): void {
+  if (tour.running) visitor.led(tour.advance(dt, lastFrame));
+  change.advance(dt);
+  visitor.rooted = change.rooted;
+  for (const y of ["1913", "1914"] as const) if (sims[y].ready) sims[y].director.guest = (entered || tour.running) && !visitor.fly && visitor.y < 2.2 ? visitor : null;
+  wordsTick(dt);
+  traceTick(dt);
 }
 
 // ------------------------------------------------------------------ paths of light (trace/index.ts)
@@ -147,8 +197,10 @@ function traceText(): void {
   $("trace-text").innerHTML = "";
   const b = document.createElement("strong"), s = document.createElement("span");
   b.textContent = TRACE_TEXT[year];
-  s.textContent = " Each dash is half a second of the plant's time: long and wide apart is fast, run together is slow. An interpretation in the manner of the Gilbreths' chronocyclegraphs, not a record. Who works where and when comes from the simulation; the ways between are our estimate.";
-  $("trace-text").append(b, s);
+  s.textContent = " Each dash is half a second of the plant's time: long and wide apart is fast, run together is slow. Who works where and when comes from the simulation; the ways between are our estimate.";
+  const how = document.createElement("small"); // wording from the historian (D252, facts_workforce.md section 3)
+  how.textContent = "Light paths: our interpretation, inspired by Frank and Lillian Gilbreth's motion photographs of 1913. We know of no evidence that Ford used them here.";
+  $("trace-text").append(b, s, how);
 }
 function setTrace(on: boolean): void {
   overlay.on = on;
@@ -190,9 +242,10 @@ const broken = new Set<StageModule>();
 function show(f: StageFrame, dt: number, still = false): void {
   lastFrame = f;
   if (!still) visitor.update(dt, camera, blockers()); // first, or the modules choose what is in view for where he looked a frame ago
+  const seen = change.view(f);
   for (const m of modules) {
     if (broken.has(m)) continue;
-    try { m.update(f); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
+    try { m.update(m.id === "trace" ? f : seen); } catch (e) { // one module at fault must not freeze the walk; it stands still and is listed as a gap
       broken.add(m);
       gaps.push(`module ${names.get(m)} stopped: ${(e as Error).message}`);
       console.error(`module ${names.get(m)}`, e);
@@ -208,39 +261,56 @@ function loop(now: number): void {
   last = now;
   if (!running) return;
   const t0 = performance.now();
-  if (wantYear && sims[wantYear].ready) {
-    holdPicture();
-    applyYear(wantYear);
-    wantYear = null;
-  }
-  sims[year].director.guest = entered && !visitor.fly ? visitor : null;
-  traceTick(dt);
-  show(sims[year].tick(real, SPEEDS[speedI], paused), dt);
+  if (wantYear && sims[wantYear].ready) { change.start(wantYear, brief); wantYear = null; }
+  beside(dt);
+  hints(dt);
+  show(sims[year].tick(real, SPEEDS[speedI] * change.pace, paused), dt);
   cpu.push(performance.now() - t0);
   if (cpu.length > 120) cpu.shift();
   steady(dt);
   if (!$("dev").hidden && frameNo % 20 === 0) dev(dt);
 }
-/** Frames that keep coming late although the main thread waits for a good part of them: the GPU has too much to do, so render smaller. */
-const late: number[] = [];
+/** Holds the frame rate by the size of the picture and the dearest effects (core/governor.ts). */
+const governor = new Governor(undefined, undefined, tier === "high" ? 0 : START_LEVEL);
+const fixed = /scale|settled/.test(q.get("set") ?? "");
+let timing = false;
 function steady(dt: number): void {
-  late.push(dt);
-  if (late.length < 150) return;
-  const mid = [...late].sort((a, b) => a - b)[75], idle = cpu.reduce((a, b) => a + b, 0) / cpu.length < mid * 700;
-  late.length = 0;
-  if (mid > 0.0195 && idle && pipe.scale > 0.44) {
-    pipe.scale = Math.max(0.44, pipe.scale - 0.06);
-    resize();
+  if (fixed || change.running) return governor.forget();
+  if (pipe.full && frameNo % 20 === 0 && !timing) {
+    timing = true;
+    void pipe.passes().then((r) => r.slice(1).forEach((x) => governor.measured(x.frame))).catch(() => undefined).finally(() => (timing = false));
   }
+  if (governor.frame({ dt, busy: cpu[cpu.length - 1] / 1000 })) quality();
+}
+function quality(): void {
+  const l = governor.ladder[governor.level], k = pipe.base / governor.ladder[START_LEVEL].scale;
+  if (pipe.setQuality(l.scale * k, l.settled, l.haze, l.ssr) && !pipe.full) resize();
+}
+addEventListener("visibilitychange", () => { governor.forget(); last = 0; });
+const guide = new Guide(), key = (k: string) => `<kbd>${k}</kbd>`;
+const HINTS: Record<Exclude<Hint, null>, string> = coarse
+  ? { walk: "Left thumb walks, right thumb looks", year: "Tap 1914: the same place seven months later", trace: "Paths of light: where men and cars went" }
+  : { walk: `${key("W")}${key("A")}${key("S")}${key("D")} walk, the mouse looks`, year: `${key("Space")} the same place seven months later`, trace: `${key("Space")} back to 1913 &ensp; ${key("T")} the paths of men and cars, in light &ensp; ${key("H")} all keys` };
+let hinted: Hint = null;
+function hints(dt: number): void {
+  if (!entered) return;
+  const h = guide.update(dt, { moved: visitor.moved, year, changing: change.running, traced: overlay.on, led: tour.running });
+  if (h === hinted) return;
+  hinted = h;
+  if (h) $("hints").innerHTML = HINTS[h];
+  $("hints").classList.toggle("on", h !== null);
+  $("years").classList.toggle("call", h === "year");
+  $("trace").classList.toggle("call", h === "trace");
 }
 function dev(dt: number): void {
   const i = pipe.info, f = lastFrame!;
   $("dev").textContent = [
     `${year}  t ${((f.t - sims[year].origin) / 1000).toFixed(1)} s  ${SPEEDS[speedI]}x  ${pipe.backend} ${tier} at ${pipe.scale.toFixed(2)}`,
     `${(1 / dt).toFixed(0)} fps  cpu ${(cpu.reduce((a, b) => a + b, 0) / cpu.length).toFixed(1)} ms  draws ${i.draws}  tris ${(i.triangles / 1e6).toFixed(2)} M`,
+    governor.note,
     `men ${f.men.length}  cars ${f.cars.length}  trucks ${f.trucks.length}`,
     `at X ${(visitor.x / 0.3048).toFixed(1)} Y ${(-visitor.z / 0.3048).toFixed(1)} ft  yaw ${visitor.yaw.toFixed(2)} pitch ${visitor.pitch.toFixed(2)}`,
-    ...(year === "1914" ? [ZONE_NOTE] : []),
+    WAIT_NOTE, ...(year === "1914" ? [ZONE_NOTE] : []),
     ...gaps.map((g) => `gap: ${g}`),
   ].join("\n");
 }
@@ -251,7 +321,8 @@ function resize(): void {
   camera.aspect = innerWidth / innerHeight;
   camera.fov = camera.aspect > 1 ? 58 : 74;
   camera.updateProjectionMatrix();
-  pipe.resize(innerWidth, innerHeight, capture ? 1 : ratio);
+  // without the pipeline there is no upscaling: there the canvas itself gets smaller
+  pipe.resize(innerWidth, innerHeight, capture ? 1 : pipe.full ? ratio : ratio * Math.min(1, pipe.scale / pipe.base));
 }
 
 // ------------------------------------------------------------------ start
@@ -271,42 +342,47 @@ async function boot(): Promise<void> {
   const s2 = capture ? Promise.resolve() : sims[second].load((f) => { part.b = f; bar(); });
   await Promise.all([mods, s1]);
   if (capture) return captureApi();
+  await sims[first].seek(OPENING[first]);
   running = true;
   void pipe.renderer.setAnimationLoop(loop);
   await s2;
+  await sims[second].seek(OPENING[second]);
   rehearse(first, second);
-  const e = $<HTMLButtonElement>("enter");
-  e.disabled = false;
-  $("enter-label").textContent = "Walk in";
-  $("bar").style.visibility = "hidden";
-  e.focus();
-  e.onclick = enter;
+  ready = true;
+  document.body.classList.add("ready"); // the hall comes out of the dark, with nothing in front of it
+  $("enter").textContent = coarse ? "Tap to walk in" : "Click to walk in";
+  $("enter").removeAttribute("disabled"); $("round").removeAttribute("disabled");
+  $("enter").focus({ preventScroll: true });
 }
+let ready = false;
 /** Draws both years once in full, so that no shader is built when the visitor turns round or changes the year. */
 function rehearse(first: Year, second: Year): void {
-  holdPicture();
+  const once = (y: Year) => show(sims[y].tick(0.001, 1, false), 0.001);
   for (const y of [second, first]) {
     applyYear(y);
     const culled: THREE.Object3D[] = [];
     scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
-    show(sims[y].tick(0.001, 1, false), 0.001);
+    once(y);
     for (const o of culled) o.frustumCulled = true;
   }
+  if (pipe.full) { pipe.hold(); pipe.reveal(0, 1); once(first); pipe.release(); overlay.shown = 0.001; once(first); overlay.shown = 0; }
   last = 0;
 }
-function enter(): void {
+function enter(round = false): void {
+  if (!ready || entered) return;
   entered = visitor.enabled = true;
   $("start").classList.add("gone");
   $("hud").hidden = false;
-  $("hints").innerHTML = coarse ? "" : "Walk W A S D, look with the mouse<br>Space changes the year, T draws the paths of light<br>Shift faster, F fly, P pause, M sound, Esc frees the mouse";
-  setTimeout(() => $("hints").classList.add("gone"), 14000);
   if (!coarse) void ($("view").requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => undefined);
-  caption();
+  if (round) showRound(); else caption();
   dispatchEvent(new CustomEvent("stage:enter")); // sound may start only after a gesture
 }
 visitor.onKey = (code, e) => {
-  if (!entered) return;
-  if (code === "Space") { e.preventDefault(); setYear((wantYear ?? year) === "1913" ? "1914" : "1913"); }
+  if (!entered) { if (/^(Key[WASD]|Arrow\w+)$/.test(code)) enter(); return; }
+  if (tour.running && /^(Space|KeyT|KeyF)$/.test(code)) tour.stop();
+  if (code === "KeyH" || e.key === "?") $("keys").classList.toggle("on");
+  else if (code === "KeyG") showRound();
+  else if (code === "Space") { e.preventDefault(); setYear((wantYear ?? year) === "1913" ? "1914" : "1913"); }
   else if (code === "KeyF") visitor.fly = !visitor.fly;
   else if (code === "KeyP") setPaused(!paused);
   else if (code === "KeyT") setTrace(!overlay.on);
@@ -315,6 +391,9 @@ visitor.onKey = (code, e) => {
   else if (code === "Backquote" || code === "KeyI") $("dev").hidden = !$("dev").hidden;
 };
 document.querySelectorAll<HTMLButtonElement>("#years button").forEach((b) => (b.onclick = () => { setYear(b.dataset.year as Year); b.blur(); }));
+$("start").onclick = (e) => enter((e.target as HTMLElement).id === "round");
+$("help").onclick = () => { $("keys").classList.toggle("on"); $("help").blur(); };
+$("tour").onclick = () => { showRound(); $("tour").blur(); };
 $("pause").onclick = () => { setPaused(!paused); $("pause").blur(); };
 $("trace").onclick = () => { setTrace(!overlay.on); $("trace").blur(); };
 $("slower").onclick = () => { setSpeed(speedI - 1); $("slower").blur(); };
@@ -344,14 +423,27 @@ function captureApi(): void {
     move(x: number, y: number, z: number, yaw: number, pitch: number) { visitor.set(x, y, z, yaw, pitch); visitor.update(0, camera, []); },
     /** One frame, dt ms of simulated time later. */
     async step(dtMs: number, speed = 1) {
-      const s = sims[year];
-      const f = await s.stepTo(s.t + dtMs * speed, speed, dtMs / 1000);
+      beside(dtMs / 1000);
+      const s = sims[year], v = (tour.running ? SPEEDS[speedI] : speed) * change.pace, f = await s.stepTo(s.t + dtMs * v, v, dtMs / 1000);
       (pipe.renderer as unknown as { _nodes: { nodeFrame: { update(): void } } })._nodes.nodeFrame.update();
-      show(f, dtMs / 1000, true);
+      show(f, dtMs / 1000, !tour.running);
+    },
+    /** The guided walk from its beginning; step() then moves it on. False when it is over. */
+    async tour(start = false) {
+      if (start) {
+        for (const y of ["1913", "1914"] as const) { if (!sims[y].ready) await sims[y].load(() => undefined); sims[y].director.guest = { x: START.x, z: START.z }; await sims[y].seek(OPENING[y]); }
+        if (year !== "1913") applyYear("1913");
+        visitor.set(START.x, START.eye, START.z, LOOK.yaw, LOOK.pitch);
+        showRound();
+        pipe.cut();
+      }
+      return tour.running;
     },
     async wait() { await (pipe.renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } } }).device?.queue.onSubmittedWorkDone(); },
     info: () => ({ ...pipe.info, men: lastFrame?.men.length, cars: lastFrame?.cars.length, trucks: lastFrame?.trucks.length }),
     passes: () => pipe.passes(),
+    /** Presses the key of the other year; the change runs in the steps that follow. */
+    async turn(y: Year) { if (!sims[y].ready) await sims[y].load(() => undefined); change.start(y); },
     /** Runs the plant's clock on without pictures, in steps of one second, so that the traces are drawn; 0 s = only show or hide them. */
     async trace(on: boolean, sec = 0) {
       overlay.on = on;
@@ -366,13 +458,13 @@ function captureApi(): void {
 
 /** Read-only state for the shell test (world/stage/core/test/shell.ui.ts). */
 (window as unknown as Record<string, unknown>).__stageLive = () => ({
-  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
+  year, entered, paused, speed: SPEEDS[speedI], t: sims[year].ready ? sims[year].t - sims[year].origin : 0, now: performance.now(), frame: frameNo, fly: visitor.fly, tour: tour.t, hint: hinted, trace: { on: overlay.on, shown: overlay.shown, drawn: overlay.drawn },
   x: visitor.x, y: visitor.y, z: visitor.z, yaw: visitor.yaw, cpu: cpu.length ? cpu.reduce((a, b) => a + b, 0) / cpu.length : 0,
-  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info,
+  men: lastFrame?.men.slice(0, 40).map((m) => [m.x, m.z]) ?? [], backend: pipe.backend, gaps, info: pipe.info, governor: { level: governor.level - START_LEVEL, note: governor.note, scale: pipe.scale, settled: pipe.settled }, change: change.time,
 });
 
 void boot().catch((e) => {
   console.error(e);
-  $("enter-label").textContent = `Could not start: ${(e as Error).message}`;
+  $("enter").textContent = `Could not start: ${(e as Error).message}`;
   (window as unknown as Record<string, unknown>).__stageError = String(e);
 });

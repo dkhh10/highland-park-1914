@@ -114,6 +114,7 @@ export class StageAudio implements StageModule {
   }
 
   update(f: StageFrame): void {
+    this.score.follow(f); // also unheard: steps must be counted from the first frame
     const e = this.engine;
     if (!e) return;
     if (f.paused !== this.paused) { this.paused = f.paused; this.settle(); }
