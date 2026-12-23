@@ -92,8 +92,8 @@ function limbs(P: Picture, id: string): Limb[] | null {
     out.push({ a: top, b: el, r: 0.045, name: "upper arm" }, { a: el, b: el.clone().lerp(wr, 0.67), r: 0.035, name: "forearm" }); heel.y += 0.04; ball.y += 0.04; out.push({ a: hip, b: knee, r: 0.085, name: "thigh" }, { a: knee, b: ankle, r: 0.055, name: "shin" }, { a: heel, b: ball, r: 0.04, name: "foot" }); hips.push(hip); tops.push(top);
   }
   const low = mid(hips[0], hips[1]), high = mid(tops[0], tops[1]); high.lerp(low, 0.15); out.push({ a: low, b: high, r: 0.11, name: "trunk" });
-  // neck and head: bones 5 and 7 of the men module, rest places measured there
-  const [y0, y1, y2] = HEAD[body], n0 = at(5, [0, y0, 0.015]), n1 = at(7, [0, y1, 0.045]), h0 = at(7, [0, y2 - 0.03, 0.055]), h1 = at(7, [0, y2 + 0.03, 0.055]); if (n0 && n1 && h0 && h1) out.push({ a: n0, b: n1, r: 0.06, name: "neck" }, { a: h0, b: h1, r: 0.095, name: "head" });
+  // neck and head: bones 5 and 7 of the men module, rest places measured there; the neck with its collar (6 cm bare, 1.5 cm of cloth: estimate)
+  const [y0, y1, y2] = HEAD[body], n0 = at(5, [0, y0, 0.015]), n1 = at(7, [0, y1, 0.045]), h0 = at(7, [0, y2 - 0.03, 0.055]), h1 = at(7, [0, y2 + 0.03, 0.055]); if (n0 && n1 && h0 && h1) out.push({ a: n0, b: n1, r: 0.075, name: "neck" }, { a: h0, b: h1, r: 0.095, name: "head" });
   return out;
 }
 const seg = new THREE.Line3(), d1 = new THREE.Vector3(), d2 = new THREE.Vector3(), r0 = new THREE.Vector3(), c1 = new THREE.Vector3(), c2 = new THREE.Vector3();
@@ -156,7 +156,7 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
       if (m.go) for (const h of S) { if (UNDER.test(h.name) || Math.hypot(h.c.x - m.c.x, h.c.z - m.c.z) > h.r + 0.6) continue; let d = 0; for (const l of m.l) for (const k of [0, 0.5, 1]) d = Math.max(d, inside(h, w.lerpVectors(l.a, l.b, k))); if (d > DEEP) note("prop", `${m.id} walking`, h.name, d, m.c); }
       for (const s of seen) {
         if ((!m.go && !moves.has(s)) || s.c.distanceTo(m.c) > parts.get(s.part)!.radius + 1.1) continue; I.copy(s.m).invert(); let d = 0, which = ""; const wheel = s.part === "wheel_f" || s.part === "wheel_r";
-        for (const l of m.l) for (let k = 0; k <= 4; k++) { w.lerpVectors(l.a, l.b, k / 4).applyMatrix4(I); const g = wheel ? (Math.hypot(w.y, w.z) < 0.37 ? Math.max(0, Math.abs(w.x) - 0.03) : Infinity) : skin(s.part).gap(w); if (l.r - g > (l.name === "head" || l.name === "neck" ? SKIN : DEEP) && l.r - g > d) { d = l.r - g; which = l.name; } }
+        for (const l of m.l) for (let k = 0; k <= 4; k++) { w.lerpVectors(l.a, l.b, k / 4).applyMatrix4(I); const g = wheel ? Math.hypot(Math.max(0, Math.hypot(w.y, w.z) - 0.38), Math.max(0, Math.abs(w.x) - 0.035)) : skin(s.part).gap(w); if (l.r - g > (l.name === "head" || l.name === "neck" ? SKIN : DEEP) && l.r - g > d) { d = l.r - g; which = l.name; } }
         if (d > 0) note("man", `${m.id}${m.go ? " walking" : ""}: ${which}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, d, s.c);
       }
     });
