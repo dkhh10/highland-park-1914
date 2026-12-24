@@ -86,9 +86,16 @@ export const A = {
 
 /** Kits beside a stand, chassis-local (a forward, l to the left, m) and turn relative to the chassis. */
 export const KIT_AT: Record<string, [number, number, number]> = {
-  front_axle: [2.05, 1.15, 0], rear_axle: [-2.05, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [2.2, 1.15, 0],
-  motor: [0.9, 1.42, 0], dash: [2.2, -1.15, 0], radiator: [1.75, -1.4, 0], tank: [-0.22, 1.5, 0],
-  muffler: [-0.1, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [2.2, -1.15, 0],
+  // nothing lies farther ahead than 1.95 m: there the finished cars of the stands behind go by (F70; before, front axles, wheels, dashes and cans lay up to 2.8 m ahead and every car went over them)
+  front_axle: [1.5, 1.15, 0], rear_axle: [-2.05, 1.15, 0], frame: [0.1, 1.5, 0], wheels: [1.55, 1.2, 0],
+  motor: [0.9, 1.42, 0], dash: [1.31, -1.25, 0], radiator: [0.5, -1.4, 0], tank: [-0.22, 1.5, 0],
+  muffler: [-0.56, -1.5, 0], small_parts: [-2.0, 1.05, 0], fluids: [1.48, -1.15, 0],
+};
+/** What each kit takes up on the floor, from its KIT_AT: ahead from and to, left from and to, height (m). Measured on the parts as drawn. */
+export const KIT_BOX: Record<string, [number, number, number, number, number]> = {
+  front_axle: [0.11, 0.42, -0.73, 0.69, 0.14], rear_axle: [-0.8, 0.74, -0.6, 1.48, 0.29], frame: [-1.34, 1.34, -0.79, 0.79, 0.34], wheels: [-0.39, 0.39, -0.38, 0.38, 0.43],
+  motor: [-0.53, 0.71, -0.3, 0.31, 0.49], dash: [-0.74, 0.62, -0.43, 0.43, 0.46], radiator: [-0.09, 0.06, -0.25, 0.24, 0.39], tank: [-0.38, 0.39, -0.19, 0.19, 0.32],
+  muffler: [-0.75, 0.97, -0.12, 0.12, 0.31], small_parts: [-1.65, 0.35, -0.74, 0.64, 0.24], fluids: [-0.13, 0.45, -0.47, 0.23, 0.43],
 };
 
 /** Stand centre (m, world) of location i. Rows run south to north from Y0 (estimate). */

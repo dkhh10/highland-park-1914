@@ -21,7 +21,7 @@ const under = (x: number, y: number, z: number, fingers: V3, thick = 0, out: V3 
 const rear = (x: number, y: number): Grip => ({ p: [x, y, -1.341], out: [0, 0.7071, 0.7071], fingers: [0, -0.7071, 0.7071], thick: 0 });
 const BACK: V3 = [0, 0, -1], AHEAD: V3 = [0, 0, 1];
 export const CREWED: Record<CrewPart, Crewed> = {
-  front_axle: { mid: [0, 0.38, 0.94], kit: [1.1501, -0.3079, 1.1106], turn: 0.1047, up: 0.62, kg: 32, men: [
+  front_axle: { mid: [0, 0.38, 0.94], kit: [1.1501, -0.3079, 0.5606], turn: 0.1047, up: 0.62, kg: 32, men: [
     { at: [1.61, 0], face: [-1, 0], left: under(-0.18, 0.321, 1.27, BACK, 0.044), right: under(0.18, 0.321, 1.27, BACK, 0.044) }] },
   rear_axle: { mid: [0, 0.4, -0.62], kit: [1.1618, -0.2523, -1.4326], turn: -0.0698, up: 0.6, kg: 60, men: [
     // both stand behind it: the tall horse for the rear end of the frame stands before it
