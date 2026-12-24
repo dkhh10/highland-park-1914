@@ -78,7 +78,7 @@ export function chainPath(x: number, z: number, side: 1 | -1 = 1, hx = x + side 
 }
 /** The hand chain of the man in this slot (0: front block, 1: rear block): from the wheel through his hand and back, corner by corner in the world, and how far it has run. */
 export function handChain(car: Car, slot: number): { path: V3[]; run: number; hand: V3 } {
-  const { x, a } = hung(car), side = slot ? 1 : -1, z = B.southZ - (RUNWAY + CHAIN.ahead[slot]), r = run(a), from = slot ? DROP.across : DROP.lower - 0.005, k = ease((a - from) / (slot ? 0.03 : 0.02)) * (1 - ease((a - DROP.down) / 0.01));
+  const { x, a } = hung(car), side = slot ? 1 : -1, z = B.southZ - (RUNWAY + CHAIN.ahead[slot]), r = run(a), from = slot ? DROP.across : DROP.lower - 0.005, k = ease((a - from) / (slot ? 0.03 : 0.02)) * (1 - ease((a - DROP.down - (slot ? 0.015 : 0)) / 0.01)); // let go, the rear one hangs beside him for half a second until he stands upright: at once it fell through his neck
   const free = x + side * CHAIN.beside[slot], hx = free + (car.x - DRAWN[slot][0] - free) * k, hz = z + (B.southZ - ZONES[10].startM - DRAWN[slot][1] - z) * k; // drawn over to him
   const q = r / CYCLE + slot * 0.4, f = q - Math.floor(q); return { path: chainPath(x, z, side, hx, hz, k), run: r, hand: [hx, 1.56 - CYCLE * STROKE * (f < STROKE ? f / STROKE : 1 - ease((f - STROKE) / (1 - STROKE))), hz] };
 }

@@ -21,7 +21,7 @@ export const LINE_OPS: Record<number, Anchor[]> = {
   7: [w(1.23, 1, "over_frame", 0.63, 0.31), w(1.23, -1, "over_frame", 0.63, 0.31)], // front fender irons and lamp brackets
   8: [w(-0.35, 1, "waist", 0.65, 0.3), w(-0.35, -1, "waist", 0.65, 0.3)], // straps of the gasoline tank and feed pipe
   9: [w(-1.24, 0, "low", 0.4)], // grease differential
-  10: [w(0.9, 1, "over_frame", 0.65, 0.29), w(0.9, -1, "over_frame", 0.65, 0.29)], // place motor
+  10: [w(1.28, 1, "over_frame", 0.63, 0.29), w(0.21, -1, "over_frame", 0.61, 0.14)], // place motor: when it is down one is at its front seat, the other at the universal joint, each where the hoist leaves him (hoist.ts)
   11: [w(-1.27, 1, "over_frame", 0.5, 0.58), w(-1.27, -1, "over_frame", 0.5, 0.58)], // rear-spring perch nuts
   12: [w(0.8, 0, "over_frame", 0.92, 0.1, 0.15)], // spark plugs, on top of the motor
   13: [w(1.28, 0, "over_frame", 0.6, 0.29)], // front support of the motor

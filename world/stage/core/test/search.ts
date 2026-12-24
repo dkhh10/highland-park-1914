@@ -17,7 +17,8 @@ import type { ChoreoA } from "../choreoA";
 import type { ChoreoB } from "../choreoB";
 import { FETCHED, GANG_PLACES, LINE_OPS, opNumber, PLACES } from "../ops";
 import type { WorkPlace } from "../places";
-import { B, CAR, HALL, NORTH, standAt, standHeading, wx } from "../plan";
+import { B, CAR, HALL, NORTH, standAt, standHeading, wx, ZONES } from "../plan";
+import { DROP, hoistSpot } from "../../hoist";
 import { OPENING } from "../tour";
 import { clothed } from "./bodies";
 import { CELL, Field } from "./field";
@@ -31,6 +32,8 @@ export const NEAR_EQUAL = 0.015, ALLOW = 0.03, AIR = 0.1;
 /** Directions are tried in steps of this (rad); moments of a man's round of work; the round is about a minute. */
 /** So deep (m) in the outline of a car he may stand, no deeper: the bound of measure.ts and choreo.test.ts. */
 const INSIDE = 0.24;
+/** Where the hoist leaves its two men, ahead and out: they stay there for the rest of operation 10. */
+const LEFT_AT = (slot: number): [number, number] => { const z = B.southZ - ZONES[10].startM - DROP.unhook, p = hoistSpot(slot, { x: 0, z } as Parameters<typeof hoistSpot>[1], DROP.unhook); return [z - p.z, Math.abs(p.x)]; };
 const STEP = Math.PI / 24, MOMENTS = 10, APART_S = 6.1;
 /** Fields of limbs: ax ay az bx by bz r, seven numbers a limb; x to his left, y up from the floor, z ahead, all from the work point. */
 interface Body { l: Float32Array; names: string[]; palm: [number, number, number]; eye: [number, number, number]; head: number }
@@ -177,7 +180,7 @@ export async function search(year: Year, o: { seconds?: number; only?: (op: numb
     for (const side of s.sides) for (const k of fits(s)) { const B_ = of(s, k), d = apart(s, k), Tl0 = wide ? s.l * side : s.l;
       for (const [da, dl] of s.slide) for (let i = 0; i < 48; i++) {
         const A0 = s.a + da, Tl = Tl0 + dl;
-        const turn = i * STEP, c = Math.cos(turn), q = Math.sin(turn), ahead = A0 - d * c, left = Tl - d * q; if (wide ? left * side < 0.3 || left * side > B.standOff || ahead < -2.4 || ahead > 2.6 || Math.min(CAR.hub - left * side, CAR.front - ahead, CAR.rear + ahead) > INSIDE : Math.abs(ahead) > 2.5 || Math.abs(left) > 1.6) continue; tried++;
+        const turn = i * STEP, c = Math.cos(turn), q = Math.sin(turn), ahead = A0 - d * c, left = Tl - d * q; if (wide ? left * side < 0.3 || left * side > B.standOff || ahead < -2.4 || ahead > 2.6 || s.key.startsWith("10.") && Math.hypot(ahead - LEFT_AT(+s.key[3])[0], left * side - LEFT_AT(+s.key[3])[1]) > 0.25 || Math.min(CAR.hub - left * side, CAR.front - ahead, CAR.rear + ahead) > INSIDE : Math.abs(ahead) > 2.5 || Math.abs(left) > 1.6) continue; tried++;
         const worst = { d: 0, id: "" }; let hidden = 0, far = 0, bare = 0, n = 0;
         for (const L of B_) { for (const b of L) {
           n++; sink(s.field, b, c, q, A0, Tl, 0, 0, worst); if (worst.d > 0.16) break;

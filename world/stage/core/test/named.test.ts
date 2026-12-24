@@ -18,7 +18,7 @@ const AT = 0.05;
  * fender irons, lamp brackets, truss rods, rock shaft and brake rods, "tank_fit" the feed pipe, "motor" the transmission, pedals and carburetor. Bolt holes of the frame count as the frame. */
 const NAMED: Readonly<Record<number, readonly (readonly string[])[]>> = {
   3: [["springs"], ["springs"], ["front_axle"]], 4: [["front_axle", "front_guards"]], 5: [["front_guards"]], 6: [["springs"]], 7: [["front_guards"]], 8: [["tank", "tank_fit"]], 9: [["rear_axle"]],
-  10: [["frame", "motor"]], 11: [["springs"]], 12: [["motor"]], 13: [["frame", "motor"]], 14: [["motor", "rear_axle"]], 15: [["motor", "rear_axle"]], 16: [["frame", "motor"]], 17: [["rear_axle"]], 18: [["dash"]],
+  10: [["frame", "motor"], ["motor", "rear_axle"]], 11: [["springs"]], 12: [["motor"]], 13: [["frame", "motor"]], 14: [["motor", "rear_axle"]], 15: [["motor", "rear_axle"]], 16: [["frame", "motor"]], 17: [["rear_axle"]], 18: [["dash"]],
   19: [["muffler"]], 20: [["dash"]], 21: [["motor"]], 22: [["dash", "steering", "frame"]], 23: [["motor"]], 24: [["frame"]], 25: [["front_guards"], ["dash"]], 26: [["dash", "motor"]], 27: [["frame", "radiator"]], 28: [["muffler"]],
   29: [["tank_fit"]], 30: [["pans"]], 31: [["pans"]], 32: [["dash", "steering", "frame"]], 33: [["nut"]], 34: [["motor"]], 35: [["frame"]], 36: [["front_axle"]], 37: [["motor", "pans", "frame"]], 38: [["radiator"]], 39: [["hoses"]],
   40: [["frame", "radiator"]], 41: [["front_axle"]], 42: [["frame"]], 43: [["dash", "motor", "frame"]], 44: [["radiator"], ["rear_axle"]], 45: [["dash", "steering"]],

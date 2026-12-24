@@ -163,6 +163,26 @@ A waiting man takes the next part in his hand when a car comes within 1.8 m (`HE
 parts are S001's, that he holds them ready is an estimate. Otherwise a waiting man only stands, looks at the car that comes from the
 south and walks back to meet it; nothing he does may read as work (D253).
 
+### Hands on the named part, waiting men, frame line (24 December)
+
+| what | value | basis |
+|---|---|---|
+| Work points (`LINE_OPS`, `PLACES` in `ops.ts`) | on a drawn surface of the part that the operation names, 5 cm at the most; `named.test.ts` holds the list of parts | the part: S001 pp.135-136, 142-150; the exact point on it: estimate |
+| Before | 55 of 163 men of 1914 in the measured window had their point more than 5 cm from any drawn part, up to 25 cm (operations 35, 38); operation 7 was at the rear irons, 14 and 15 on the side rail, 33 inside the wheel, 41 half a metre from the globe | measured 24 December; they had been set by eye |
+| Operation 3 | at the rear-spring shackles: the axle hangs 15 cm lower than on the finished car until it is on | S001 names the shackles |
+| Operation 10 after the hoist | one man at the front seat of the motor, the other at the universal joint, at the places where the hoist leaves them | S001 names motor and universal joint; who does which: estimate |
+| Operation 39 | at the lower hose; the upper one lies in the middle behind the radiator, out of reach from the side | estimate |
+| Operation 41 | S001: "In pit". The hall has no pit, so the man works from the floor and no place is free for him | **open**: deviation from the source |
+| Waiting man of 1914 between two men at work | steps back from the car until he is clear of both; beside the platform of the hoist down to the floor | estimate |
+| 1913, men who push the car out | wait 0.6 m outside their places until 0.9 s before step 5 is done | estimate |
+| 1913, tank and muffler | brought by the man whose own place it is at that time (men 3 and 5 of the gang) | S001: carried by hand; who: estimate |
+| Frame line of 1914 | the frame moves evenly, 3.3 m during operation 1 and 2.1 m during operation 2, then 0.2 m/s to the end of the line; median pace 0.20 m/s, never above 0.35. The men go with it, hands on it | "On moving line", chain-driven, to the south: S001 p.142, leaf 164; lengths and pace: estimate, the times are the simulation's |
+| Frame line, open | the frame appears under the presses out of nothing, and goes from the end of the line to the stack with nobody at it | S001 does not say how frames are brought or taken off |
+
+`points.test.ts` is gone since 24 December. It drew straight lines from the hip and shoulder of an upright man, `bodies.test.ts` measures the body as it is drawn, with
+forearms, for every man at every point where he stands for 1.5 s or longer, in the same four minutes. On the state before the table it shows man w136 of operation 36
+in the front wheel (forearm 4 cm) and in the bridge post (11 cm).
+
 ## 3a. Paths of light (`world/stage/trace/`)
 
 An interpretation, and labelled so on screen, in the historian's words (D252, `facts_workforce.md` section 3, S422 to S424):
