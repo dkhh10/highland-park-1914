@@ -39,18 +39,26 @@ export interface Heads { year: Year; a: string; b: string; ops: string; middle: 
 export interface Bodies { hits: Hit[]; heads: Heads[]; /** Pictures of men at work that were measured, by operation and line. */ seen: Map<string, number>; /** Men at work that were measured, one picture each, and how many of these stood in something or head in head. */ all: number; bad: number }
 
 /** `walk`: only what a visitor of the guided walk has in view within 8 m, twice a second, time lapse left out. */
-export async function bodies(year: Year, o: { seconds?: number; every?: number; walk?: boolean } = {}): Promise<Bodies> {
+export async function bodies(year: Year, o: { seconds?: number; every?: number; walk?: boolean; /** Seconds played picture by picture before each one that counts. */ run?: number; /** Every how many stops of the eye. */ stops?: number } = {}): Promise<Bodies> {
   const seconds = o.seconds ?? 240, every = o.every ?? 8, hits = new Map<string, Hit>(), heads = new Map<string, Heads>(), seen = new Map<string, number>();
-  const I = new THREE.Matrix4(), w = new THREE.Vector3(), done = new Set<string>(); let plant = 0, all = 0, bad = 0, tick = 0;
+  const I = new THREE.Matrix4(), w = new THREE.Vector3(), done = new Set<string>(); let plant = 0, all = 0, bad = 0, tick = 0, counts = true;
   const line = (x: number): number => (year === "1914" ? B.lineX.findIndex((q) => Math.abs(q - x) < 1.6) + 1 : 0);
+  // Where a man's feet come to rest depends on how he came: a plant in far steps shows stances that no visitor sees. So each view is played at 30 pictures a second and only its last picture counts.
+  const smooth = (each: (l: Look) => void): void => {
+    let n = 0, k = 0; for (let t = every; t <= seconds; t += every) for (let z = HALL.southZ - 4; z > HALL.northZ; z -= STOP) for (const yaw of [0, Math.PI]) {
+      if (k++ % (o.stops ?? 1)) continue; const P = new Plant(year); P.seek(OPENING[year]); for (let q = 0; q < t - o.run! - 1e-6; q += 0.5) P.step(0.5); done.clear(); n += 300; const N = Math.round(o.run! * 30);
+      for (let i = 1; i <= N; i++) { const f = P.step(1 / 30); counts = i === N; plant = t; each({ t: ++n / 30, shot: 0, year, at: [wx(790), 1.6, z, yaw, 0], f, clock: 1, lines: false, plant: P.t }); }
+    }
+  };
   const play = (each: (l: Look) => void): void => {
     const P = new Plant(year); P.seek(OPENING[year]); let n = 0;
     for (let t = 0; t < seconds; t += every) {
       const f = P.step(every); f.dt = 1 / 30; done.clear(); plant = t + every;
-      for (let z = HALL.southZ - 4; z > HALL.northZ; z -= STOP) for (const yaw of [0, Math.PI]) each({ t: ++n, shot: 0, year, at: [wx(790), 1.6, z, yaw, 0], f, clock: 1, lines: false, plant: P.t });
+      let k = 0; for (let z = HALL.southZ - 4; z > HALL.northZ; z -= STOP) for (const yaw of [0, Math.PI]) if (!(k++ % (o.stops ?? 1))) each({ t: ++n, shot: 0, year, at: [wx(790), 1.6, z, yaw, 0], f, clock: 1, lines: false, plant: P.t });
     }
   };
-  await contact({ play: o.walk ? (each) => { led(each, undefined, 10); } : play, look: (P) => {
+  await contact({ play: o.walk ? (each) => { led(each, undefined, 10); } : o.run ? smooth : play, look: (P) => {
+    if (!counts) return;
     if (o.walk && (P.year !== year || P.lapse || tick++ % 5)) return; if (o.walk) { done.clear(); plant = P.t - OPENING[year]; /* seconds of the walk */ }
     const near = P.f.men.filter((m) => Math.hypot(m.x - P.eye.x, m.z - P.eye.z) < (o.walk ? 9.5 : NEAR) && (m.z - P.eye.z) * P.look.z >= 0), things = [...P.now.values()].filter((s) => !UNDER.test(s.part));
     const at = (m: ManPose): Limb[] | null => { const l = limbs(P, m.id); return l && l.length ? clothed(l) : null; };

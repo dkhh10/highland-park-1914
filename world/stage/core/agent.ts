@@ -48,6 +48,8 @@ const ROUND = 1.2, EDGE = 0.6, QUICK = 4.2;
 /** With a tank, a dash or a radiator in his hands (rad/s, estimate). */
 const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
+/** A place that drifts no quicker than this (m/s) takes him along; the line of 1914 goes 0.03 (estimate). */
+const GO_WITH = 0.15;
 /** Pace of the last centimetres to such a place (m/s). */
 const FIX = 0.6;
 /** A walking man keeps out of the way of others: how far ahead he sees them, room from middle to middle, and how fast he steps aside (m, m/s). Estimates. */
@@ -134,9 +136,9 @@ export class Agent {
       if (this.path.length > 1 && !g.led) this.path = back ? [this.path[0], ...rounded(this.path[0], this.path.slice(1))] : rounded([this.x, this.z], this.path);
       this.backing = back ? this.path.length : 0;
     } else if (this.path.length) this.path[this.path.length - 1] = [g.x, g.z];
-    else if (Math.hypot(g.x - this.x, g.z - this.z) > 0.004) this.path = [[g.x, g.z]];
-
     const x0 = this.x, z0 = this.z;
+    // who stands at his place goes with it, exactly: with a dead band he followed a car in jolts of 5 mm, and stood elsewhere at another picture rate
+    if (!this.path.length) { const d = Math.hypot(g.x - this.x, g.z - this.z); if (d <= GO_WITH * Math.max(dt, 1 / 30)) { this.x = g.x; this.z = g.z; } else this.path = [[g.x, g.z]]; }
     if (this.path.length && dt > 0) {
       this.left = length([this.x, this.z], this.path);
       const beside = Math.abs(wrap(Math.atan2(this.path[0][0] - this.x, this.path[0][1] - this.z) - this.heading));
