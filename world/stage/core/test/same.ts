@@ -9,6 +9,7 @@ import type { Picture } from "../../cars/test/contact";
 import { Crowd } from "../../men/crowd";
 import { createModule } from "../../men/index";
 import { looksFor } from "../../men/looks";
+import { playOf } from "../../men/timing";
 import { OPENING } from "../tour";
 import { Plant } from "./helpers";
 
@@ -20,7 +21,7 @@ async function module(): Promise<ReturnType<typeof createModule>> {
   const men = createModule(async () => crowd); await men.init({ camera: new THREE.PerspectiveCamera(55, 1.6, 0.05, 400), scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0, 1, 0) }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p, gap() {} } as never);
   men.dev.all = true; return men;
 }
-export interface Man { pose: ManPose; points: THREE.Vector3[]; /** Seconds he has been at this work. */ since: number }
+export interface Man { pose: ManPose; points: THREE.Vector3[]; /** Seconds he has been at this work and in this clip: a change of what the hands do fades for just under half a second, by the clock. */ since: number }
 /** How men stood `seconds` after the opening, come to with pictures of `dt` over the last `run` seconds; dt 0 = by a jump. */
 export async function at(year: Year, seconds: number, dt: number, run = 20): Promise<Map<string, Man>> {
   const men = await module(), P = new Plant(year), T = seconds, out = new Map<string, Man>(), key = new Map<string, { k: string; t: number; x: number; z: number; h: number }>(); men.setYear(year); P.seek(OPENING[year]); let t = 0, f: StageFrame;
@@ -34,7 +35,7 @@ export async function at(year: Year, seconds: number, dt: number, run = 20): Pro
   const pic = { body: (id: string) => men.dev.slotOf(id)?.body ?? null, bone } as unknown as Picture;
   for (const m of f!.men) { const L = limbs(pic, m.id); if (!L) continue; const get = (n: string) => L.filter((l) => l.name === n); out.set(m.id, { pose: { ...m }, since: T - (key.get(m.id)?.t ?? 0), points: [...get("foot").flatMap((l) => [l.a, l.b]), ...get("thigh").map((l) => l.a), get("head")[0].b] }); }
   return out;
-  function note(f: StageFrame, t: number): void { for (const m of f.men) { const k = `${m.action} ${m.op} ${m.posture ?? ""} ${m.handling?.phase ?? ""}`, e = key.get(m.id); /* going with a car is no walk; who still turns has not arrived */ if (!e || e.k !== k || Math.hypot(m.x - e.x, m.z - e.z) > 0.15 * Math.max(t - e.t, 0.2) + 0.01 || Math.cos(m.heading - e.h) < Math.cos(0.02)) key.set(m.id, { k, t, x: m.x, z: m.z, h: m.heading }); } }
+  function note(f: StageFrame, t: number): void { for (const m of f.men) { const k = `${m.action} ${m.op} ${m.posture ?? ""} ${m.handling?.phase ?? ""} ${playOf(m, f.year, f.t, f.speed).clip}`, e = key.get(m.id); /* going with a car is no walk; who still turns has not arrived */ if (!e || e.k !== k || Math.hypot(m.x - e.x, m.z - e.z) > 0.15 * Math.max(t - e.t, 0.2) + 0.01 || Math.cos(m.heading - e.h) < Math.cos(0.02)) key.set(m.id, { k, t, x: m.x, z: m.z, h: m.heading }); } }
 }
 export interface Apart { id: string; op: string; /** Places given by the choreography (m), facing (rad). */ place: number; turn: number; other: boolean; feet: number; hips: number; head: number }
 /** Men who are at their work at least `settled` seconds in both. */

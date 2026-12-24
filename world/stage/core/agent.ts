@@ -50,6 +50,8 @@ const TURN_LOADED = 2.2;
 /** Loaded, and the way lies more than so far beside where he faces (rad): he goes in side steps, no faster than this (m/s). Estimates. */
 /** A place that drifts no quicker than this (m/s) takes him along; the line of 1914 goes 0.03 (estimate). */
 const GO_WITH = 0.15;
+/** Who gets no nearer for so long (s) goes round the man in his way, so far behind him (m). Estimates. */
+const HELD = 0.7, ROOM = 0.62;
 /** Pace of the last centimetres to such a place (m/s). */
 const FIX = 0.6;
 /** A walking man keeps out of the way of others: how far ahead he sees them, room from middle to middle, and how fast he steps aside (m, m/s). Estimates. */
@@ -92,7 +94,7 @@ export class Agent {
   }
 
   place(g: Goal): void {
-    this.goal = g;
+    this.goal = g; this.here = true;
     this.x = g.x; this.z = g.z; this.y = g.y ?? 0;
     this.heading = g.heading;
     this.path = [];
@@ -104,11 +106,25 @@ export class Agent {
     this.settled = true;
   }
 
+  /** Least way that was left so far, and how long he has not got nearer (s). */
+  private least = Infinity; private stood = 0;
+  /** Does he get no farther? Then somebody stands in his way for good. */
+  stuck(dt: number): boolean {
+    if (this.left < this.least - 0.05 || this.left > this.least + 1.5) { this.least = this.left; this.stood = 0; } else this.stood += dt;
+    return this.stood > HELD;
+  }
+  /** Round behind the back of a man who stands at his work, then to his own place from behind. */
+  behind(o: Agent): void {
+    const g = this.goal!, back = (x: number, z: number, h: number): P2 => [x - ROOM * Math.sin(h), z - ROOM * Math.cos(h)]; this.stood = 0; this.least = Infinity;
+    this.path = [back(o.x, o.z, o.heading), back(g.x, g.z, g.heading), [g.x, g.z]]; this.left = length([this.x, this.z], this.path);
+  }
+  /** He has reached the place he was sent to; being pushed a little aside there does not count as leaving. */
+  private here = false;
   /** A place that a part gives him (Goal.fixed): the last centimetres and degrees to it he goes and turns, then he is exactly there. */
   fix(g: Goal, dt: number): void {
     if (!this.placed || (this.settled && this.goal?.fixed)) return this.place(g);
     const d = Math.hypot(g.x - this.x, g.z - this.z), o = this.goal, on = o?.fixed && o.key === g.key ? Math.hypot(g.x - o.x, g.z - o.z) : 0, k = Math.min(1, (FIX * dt + on) / Math.max(d, 1e-9)); // the place itself may be going on
-    this.x += (g.x - this.x) * k; this.z += (g.z - this.z) * k; this.y = g.y ?? 0; this.goal = g; this.path = []; this.left = 0; this.v = 0; this.moving = this.steps = false;
+    this.x += (g.x - this.x) * k; this.z += (g.z - this.z) * k; this.y = g.y ?? 0; this.goal = g; this.path = []; this.left = 0; this.v = 0; this.moving = this.steps = false; this.here = true;
     this.turn(g.heading, TURN, dt); this.settled = k === 1 && Math.abs(wrap(g.heading - this.heading)) < 0.02;
   }
   private turn(to: number, max: number, dt: number): void {
@@ -127,6 +143,7 @@ export class Agent {
     if (!this.placed) return this.place(g);
     const old = this.goal;
     this.goal = g; this.settled = false;
+    if (!old || old.key !== g.key || this.left > 0.3 || Math.hypot(g.x - old.x, g.z - old.z) > 0.03 + GO_WITH * dt) this.here = false; // also when his work goes on a hand's breadth further
     if (g.led) { this.inside = true; this.own = false; }
     if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
@@ -157,6 +174,7 @@ export class Agent {
       this.v += Math.max(-acc * brake, Math.min(acc, want - this.v));
       this.advance(this.v * dt);
     } else { this.v = 0; this.steps = false; }
+    if (!this.path.length) this.here = true;
     const moved = Math.hypot(this.x - x0, this.z - z0);
     const speed = dt > 0 ? moved / dt : 0;
     this.moving = !this.steps && (this.path.length > 0 && (speed > 0.22 || this.left > 0.3)) || (!this.steps && (g.pace ?? 0) > 0.22 && speed > 0.22);
@@ -186,13 +204,13 @@ export class Agent {
     const p = this.pose, g = this.goal!;
     p.x = this.x; p.y = this.y; p.z = this.z;
     p.heading = this.heading;
-    p.action = this.moving ? (g.going ?? (g.carrying ? "carry" : "walk")) : g.action;
+    p.action = this.moving ? (g.going ?? (g.carrying ? "carry" : "walk")) : g.action === "work" && !this.here ? "wait" : g.action; // no hands at the work before he is there
     p.reach = g.reach;
     p.op = g.op;
     p.progress = g.progress;
     p.speed = speed;
     p.target = this.moving ? null : g.target;
-    p.posture = this.moving ? undefined : g.posture;
+    p.posture = this.moving || !this.here ? undefined : g.posture;
     p.carrying = g.carrying;
     p.handling = g.handling ?? null;
     return p;
@@ -265,7 +283,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
   const maxPush = Math.min(0.2, AVOID.pace * dt);
   for (const m of men) {
     if (!m.moving || m.left < 0.5 || m.goal?.led || m.goal?.fixed) continue;
-    let px = 0, pz = 0;
+    let px = 0, pz = 0, by: Agent | null = null, near = 0.75;
     const hx = Math.sin(m.heading), hz = Math.cos(m.heading);
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
@@ -274,6 +292,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
         for (const o of l) {
           if (o === m || Math.abs(o.y - m.y) > 0.5 || (m.goal?.carrying && o.goal?.carrying && m.goal.key === o.goal.key)) continue; // two at one part keep their places at it
           // he sees who is in his way ahead and steps aside in time, not when their shoulders touch
+          { const d = Math.hypot(m.x - o.x, m.z - o.z); if (!o.moving && d < near) { near = d; by = o; } }
           const dx = m.x - o.x, dz = m.z - o.z, on = -(dx * hx + dz * hz), aside = dx * hz - dz * hx, room = AVOID.room - Math.abs(aside);
           if (room <= 0 || on < -0.3 || on > AVOID.see) continue;
           const same = Math.cos(o.heading - m.heading) > 0.5 && o.moving, s = Math.abs(aside) < 0.06 ? (same ? (m.id < o.id ? 1 : -1) : -1) : Math.sign(aside); // straight in front of one another both go to their right
@@ -282,6 +301,7 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
           if (on > 0 && on < 0.6 && Math.abs(aside) < 0.4) m.v = Math.min(m.v, same ? Math.max(0.3, o.v - 0.1) : 0.5); // never through him: slower until there is room
         }
       }
+    if (m.stuck(dt) && by && m.left < 3) { m.behind(by); continue; }
     px *= maxPush; pz *= maxPush;
     if (guest) {
       // the visitor counts as a man who keeps his place, with a little more room round him
