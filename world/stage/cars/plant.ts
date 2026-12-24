@@ -346,6 +346,8 @@ export class Plant {
        slots: [number, number][] = [], lead = hoistSpot(0, { x, y: 0, z: B.southZ - ZONES[10].startM, heading: NORTH }, 0),
        leads = (px: number, s: number): boolean => Math.abs(px - lead.x) < 0.48 && Math.abs(B.southZ - s - 0.1 - lead.z) < 0.9; // where the man stands who leads the hanging motor over, none lies on the floor (line 2)
     for (const r of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const c of [0.31, -0.33]) { const s = this.tracks[row0 + r]; if (s !== undefined && this.clear(p.x + c, B.southZ - s, 0.24, 0.5) && !leads(p.x + c, s)) slots.push([p.x + c, s]); }
+    // line 2 has a pier and the leading man in the way: the rest of a full stock stands beyond the outer runways where nobody passes, else a motor that has no place comes out of nothing when the hoist takes the next one
+    for (const [r, c] of [[4, 0.31], [-3, -0.33], [-3, 0.31]]) if (slots.length < p.capacity) slots.push([p.x + c, this.tracks[row0] + r * 54 * IN]);
     // one motor hangs ready in the slings, except while the hoist is away with the one that goes in now; the others lie on the
     // floor. The hoist fetches those under its own runway where they lie. Others get there while nobody is near; only if somebody stays until
     // none is left under it, the next one is seen moving there by itself (named in facts_cars.md as not solved)

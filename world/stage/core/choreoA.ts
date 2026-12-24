@@ -364,7 +364,7 @@ export class ChoreoA {
     const taken = new Set([...this.runs.filter((q) => (q.leg === 0 && q.s < 4) || q.leg >= q.stops.length).map((q) => q.dock), ...this.parked.map((p) => p.dock)]);
     let dock = -1, cost = Infinity;
     for (let k = 0; k < cols * 2; k++) {
-      const q = Math.abs((k % cols) - home) + (k >= cols ? 1.5 : 0);
+      const q = Math.abs((k % cols) - home) + (k >= cols ? 1.5 : 0) + (taken.has((k + cols) % (2 * cols)) ? 3 : 0); // behind another truck there is no room for the men who load
       if (!taken.has(k) && !AT_POST(k) && q < cost) [dock, cost] = [k, q];
     }
     if (dock < 0 && this.parked.length) dock = this.parked.shift()!.dock;
@@ -526,7 +526,7 @@ export class ChoreoA {
     if (r.leg === 0 && r.s < 0.01 && !r.called) {
       // loading: at an end of the truck, both hands on the load. Between two trucks a load up to 1.6 m wide leaves no room for a man, and the simulation has no
       // moment at which one part goes from the stock to the truck: nothing is shown in their hands that comes from nowhere (D259). Row 1 has the stock behind it
-      const [back, front] = LOAD_ENDS[r.component] ?? [-0.99, 0.85], end = r.dock >= A.dockCols || i >= 2 ? 1 : -1, l = (i % 2 ? 1 : -1) * 0.3, edge = end > 0 ? front : back;
+      const [back, front] = LOAD_ENDS[r.component] ?? [-0.99, 0.85], end = r.dock >= A.dockCols || i >= 2 ? 1 : -1, l = (i % 2 ? 1 : -1) * 0.42, edge = end > 0 ? front : back;
       const [x, z] = at(edge + end * 0.42, l), [tx, tz] = at(edge - end * 0.04, l * 0.7);
       return { ...base, key: `load:${r.key}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", target: [tx, 0.9, tz], carrying: null };
     }

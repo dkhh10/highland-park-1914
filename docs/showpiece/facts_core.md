@@ -178,6 +178,7 @@ south and walks back to meet it; nothing he does may read as work (D253).
 | 1913, tank and muffler | brought by the man whose own place it is at that time (men 3 and 5 of the gang) | S001: carried by hand; who: estimate |
 | Frame line of 1914 | the frame moves evenly, 3.3 m during operation 1 and 2.1 m during operation 2, then 0.2 m/s to the end of the line; median pace 0.20 m/s, never above 0.35. The men go with it, hands on it | "On moving line", chain-driven, to the south: S001 p.142, leaf 164; lengths and pace: estimate, the times are the simulation's |
 | Crew of operation 1 | the press man stays at the press on the outer side of the line, his hand on its bolster; the two handlers go with the frame | "one press man and two chassis-frame handlers", S001 p.142; where each stands: estimate |
+| Loaders at the docks, 1913 | at the free end of the truck, both hands on the load; no part in their hands | where they stand: estimate. The simulation knows the time of loading but no moment for a single part, so the load is on the truck from the start of its round: open point |
 | Frame line, open | the frame appears under the presses out of nothing, and goes from the end of the line to the stack with nobody at it | S001 does not say how frames are brought or taken off |
 
 `points.test.ts` is gone since 24 December. It drew straight lines from the hip and shoulder of an upright man, `bodies.test.ts` measures the body as it is drawn, with
