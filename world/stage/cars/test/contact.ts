@@ -47,7 +47,7 @@ export interface Event { /** At least 90 % of it was behind men or things as it 
 /** What a new hold may take (lead, 24 December): seconds, and metres off the part. A step of the part from one picture to the next that is longer than the last by JOLT (m) is a jump (estimate). */
 export const REGRIP = { s: 0.5, off: 0.05 } as const, JOLT = 0.02;
 export interface Regrip { part: string; man: string; side: string; from: number; to: number; pictures: number; /** Farthest this palm, and the other one, was from the part (m). */ off: number; other: number; /** Quickest turn of the part in this stretch, and in the same lift or way before it (rad/s). */ turn: number; before: number; /** How much longer a step of the part was than the last one, at most (m). */ jolt: number; view: boolean; wrong: string[] }
-export interface Report { /** Parts that came on a car within 15 m without hands, because the gang had no time for them (F47). */ missed: { t: number; car: number; part: string; far: number; view: boolean; lapse: boolean }[]; bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; /** A hand that takes a new hold while the other one carries, as marked in the grip tables; `wrong`: which of the conditions it breaks. Then its pictures count in `both` as any others, else they are left out there. */ regrips: Regrip[]; end: number }
+export interface Report { /** Parts that came on a car within 15 m without hands, because the gang had no time for them (F47). */ missed: { t: number; car: number; part: string; far: number; view: boolean; lapse: boolean }[]; bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; /** A hand that takes a new hold while the other one carries, as marked in the grip tables; `wrong`: which of the conditions it breaks. Then its pictures count in `both` as any others, else they are left out there. */ regrips: Regrip[]; /** What a rule leaves out of the lists: why, how many cases (a picture of one man or one part), and who. */ left: Map<string, { cases: number; who: Set<string> }>; end: number }
 
 /** The cloth's own movement per part, as packed (format: docs/showpiece/men_format.md); the crowd keeps it only for the GPU. */
 let folds: (part: string, k: number) => Int8Array = () => new Int8Array(0);
@@ -159,7 +159,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
   let now: Map<string, Seen> = new Map(), old: Map<string, Seen> = new Map(), hands: Hand[] = [], before = new Map<string, THREE.Vector3>(), cars = new Map<number, THREE.Matrix4>(), carsOld = new Map<number, THREE.Matrix4>();
   const show = new Show(parts as never, (part, key, m) => { const p = parts.get(part); if (p) now.set(`${part}|${key}`, { part, key: String(key), m: m.clone(), c: p.centre.clone().applyMatrix4(m) }); });
   let year: Year | null = null, last = 0, first = true; const eye = new THREE.Vector3(), look = new THREE.Vector3(), on = stand(), I = new THREE.Matrix4(), J = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3();
-  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { missed: [], bad: [], popped: [], seconds: {}, seen: 0, push: [], arms: {}, both: {}, regrips: [], end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
+  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { missed: [], bad: [], popped: [], seconds: {}, seen: 0, push: [], arms: {}, both: {}, regrips: [], left: new Map(), end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
   const close = (k: string) => { const e = open.get(k)!; open.delete(k); e.gaps.sort((a, b) => a - b); e.mid = e.gaps[e.gaps.length >> 1] ?? Infinity; const { gaps: _, ...r } = e; (r.why === "appears" ? rep.popped : rep.bad).push(r); };
   const note = (t: number, s: Seen, speed: number, gap: number, why: string, nearest: number, view: boolean) => {
     const k = `${s.part}|${s.key}|${why}`; let e = open.get(k);
@@ -174,6 +174,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
     if (r.turn > r.before * 1.02 + 0.01) r.wrong.push(`the part turns faster than before (${r.turn.toFixed(2)} against ${r.before.toFixed(2)} rad/s)`); if (r.jolt > JOLT) r.wrong.push(`the part jumps (${cm(r.jolt)})`);
     if (r.wrong.length) for (const f of late) f(); rep.regrips.push(r);
   };
+  const leave = (why: string, who: string): void => { let e = rep.left.get(why); if (!e) rep.left.set(why, (e = { cases: 0, who: new Set() })); e.cases++; e.who.add(who); };
   const add = (k: string) => { rep.seconds[k] = (rep.seconds[k] ?? 0) + 1 / 30; };
   /** Wheels: their middles only, for they turn; and against the car without its play on the springs, up to 5 mm in a frame.
    *  How far points of a part moved against a carrier (or the world) since the last picture. */
@@ -227,6 +228,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
     steered = new Map(f.cars.map((c) => [c.id, steerOf(c)])); cars = new Map(f.cars.map((c) => [c.id, standOn(c, f.year, true, on).m.clone()]));
     const count = counting && f.dt > 0, dt = l.plant - last, cut = seen0.distanceTo(eye) > 1, jump = first || !carsOld.size || dt <= 1e-4 || dt > 0.1 || cut; seen0.copy(eye); last = l.plant; first = false; if (count && !jump) rep.seen += 1 / 30; rep.end = l.t; o.each?.(l.t);
     if (count) o.look?.({ lapse: l.clock > 1.6, t: l.t, year: year!, dt, jump, f, eye, look, now, old, body: (id) => men.dev.slotOf(id)?.body ?? null, clip: (id) => men.dev.slotOf(id)?.clip ?? null, hands, drawn: (id) => { const s = men.dev.slotOf(id); return s ? drawn(C, s.slot) : null; }, bone: (id, b, p, out) => { const s = men.dev.slotOf(id); if (!s) return null; const o0 = s.slot * C.stride * 4, q = o0 + b * 12, tail = o0 + C.h.bones * 12 + 32 + 8, at = (r: number) => D[q + r] * p[0] + D[q + r + 1] * p[1] + D[q + r + 2] * p[2] + D[q + r + 3]; return out.set(at(0) + D[tail], at(4) + D[tail + 1], at(8) + D[tail + 2]); } });
+    if (count && jump) leave("first picture after a cut, or more than 0.1 s after the last one: nothing is judged", year!);
     if (!jump && count) {
       const machines = [...now.values()].filter((s) => CARRIER.has(s.part)), was = new Map<string, Seen[]>(); for (const q of old.values()) { const l = was.get(q.part); if (l) l.push(q); else was.set(q.part, [q]); }
       const same = 0.12 * Math.max(1, dt * 30); // a part may have come so far between two pictures: 3.6 m/s, also where the time lapse sets in and the pictures lie further apart
@@ -245,7 +247,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
       }
       // a hand truck is a carrier for what lies on it, but not for itself: it rolls with a palm on its bar that goes with it
       for (const s of now.values()) {
-        if (s.part !== "truck") continue; const q = old.get(`${s.part}|${s.key}`), far = s.c.distanceTo(eye); if (!q || far > FAR || q.c.distanceTo(s.c) > same) continue;
+        if (s.part !== "truck") continue; const q = old.get(`${s.part}|${s.key}`), far = s.c.distanceTo(eye); if (!q || far > FAR) continue; if (q.c.distanceTo(s.c) > same) { leave("hand truck that is suddenly elsewhere", s.key); continue; }
         const moved = drift(s, q, null, null, false); if (moved < STILL * Math.max(1, dt * 30)) continue; I.copy(s.m).invert(); J.copy(q.m).invert(); let gap = Infinity, held = false;
         for (const k of hands) { if (v.copy(k.p).applyMatrix4(I).distanceTo(BAR_AT) > 0.8) continue; const g = v.y > BAR.y - 0.1 ? skin("truck").gap(v) : Infinity; gap = Math.min(gap, g); const b = before.get(k.man.id + k.side); if (g <= PALM && b && v.distanceTo(w.copy(b).applyMatrix4(J)) / dt < SLIP) held = true; }
         if (held) add("truck under a hand"); else { add("truck by itself"); note(l.t, s, moved / dt, gap, "moves", far, v.copy(s.c).sub(eye).normalize().dot(look) > 0.68); }
@@ -260,7 +262,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
           q = undefined; let d = same; for (const g of was.get(s.part) ?? []) { const e = g.c.distanceTo(s.c); if (e < d) [d, q] = [e, g]; }
           if (!q) { let g = Infinity; for (const k of hands) if (k.p.distanceTo(s.c) < 1.6) g = Math.min(g, skin(s.part).gap(w.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); note(l.t, s, 0, g, "appears", far, view); if (behind(s, f.men)) open.get(`${s.part}|${s.key}|appears`)!.behind = true; if (s.part === "nut" && nutters.has(s.key) && g < FINGER) open.get(`${s.part}|${s.key}|appears`)!.fingers = true; add("appears"); continue; }
         }
-        const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) continue;
+        const moved = drift(s, q, null, null, wheel); if (moved < STILL * Math.max(1, dt * 30)) { if (moved > STILL / 5) leave("part that moves with 0.2 to 1 cm/s", `${s.part} ${s.key}`); continue; }
         const near = [...cars].filter(([, m]) => v.setFromMatrixPosition(m).distanceTo(s.c) < 3.2);
         if (near.some(([id, m]) => carsOld.has(id) && drift(s, q!, m, carsOld.get(id)!, wheel) < (shakes.has(id) ? SHAKE : STILL))) { add("car"); continue; }
         // what turns on the car: the steering wheel about its column, a front wheel about its king bolt by as much as the car is steered, a nut with its wheel. Nothing but that turn is allowed for
@@ -299,8 +301,8 @@ export async function contact(o: { /** Something else than the guided walk (besi
       // both hands on a part that hangs in them: each palm within the limit, not only the nearer one
       for (const m of f.men) {
         const q = m.handling; if (!q || (q.phase !== "lift" && q.phase !== "seat" && (q.phase !== "move" || q.part === "car" || q.part.startsWith("wheel"))) || Math.hypot(m.x - ex, m.z - ez) > FAR) continue;
-        if (isCrewed(q.part) && CREWED[q.part].men[q.slot].ready && q.u < 0.15) continue; // his hands are on their way to it; the others hold it
-        if (!o.play && AXLE.test(q.part) && v.set(m.x - ex, 1 - ey, m.z - ez).normalize().dot(look) <= 0.68) continue;
+        if (isCrewed(q.part) && CREWED[q.part].men[q.slot].ready && q.u < 0.15) { leave("man at a part of a crew, his hands still on their way to it", `${m.id} ${q.part}`); continue; } // his hands are on their way to it; the others hold it
+        if (!o.play && AXLE.test(q.part) && v.set(m.x - ex, 1 - ey, m.z - ez).normalize().dot(look) <= 0.68) { leave("man with an axle of 1913 out of view", m.id); continue; }
         const pair = (side: string, g: number): void => { const e = (rep.both[`${q.part}${isHoisted(q.part) ? (q.slot ? " chain" : " tail") : q.slot ? ` man ${q.slot + 1}` : ""} ${q.phase} ${side}`] ??= { n: 0, over: 0, most: 0 }); e.n++; if (g > PALM) e.over++; e.most = Math.max(e.most, g); };
         if (isHoisted(q.part)) { // one man at the tail of the motor in the slings, the other at the hand chain from when it has come to him
           const c = f.cars.find((k) => k.id === q.carId); if (!c) continue;
@@ -309,7 +311,8 @@ export async function contact(o: { /** Something else than the guided walk (besi
           for (const k of hands) if (k.man.id === m.id) pair(k.side, motor ? skin("motor").gap(v.copy(k.p).applyMatrix4(I.copy(motor.m).invert())) : 1); continue;
         }
         const own = isCrewed(q.part) ? `h/${q.part}/${q.carId}/` : `h/${q.part}/${m.id}/`, held = q.part.startsWith("wheel") ? [now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`)] : [...now.values()].filter((k) => k.key.startsWith(own));
-        if (!held[0]) continue;
+        if (!held[0]) { leave("man with a part in hand that is not drawn in his hand", `${m.id} ${q.part}, ${q.phase}`); continue; }
+        if (!hands.some((k) => k.man.id === m.id)) leave("man with a part in hand who is not drawn with a body", `${m.id} ${q.part}`);
         const gaps = hands.filter((k) => k.man.id === m.id).map((k) => ({ side: k.side, g: Math.min(...held.map((s) => skin(s!.part).gap(v.copy(k.p).applyMatrix4(I.copy(s!.m).invert())))) }));
         // a hand that takes a new hold, as its table says
         const table = holding(q, m, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null), was0 = old.get(`${held[0].part}|${held[0].key}`);
@@ -324,7 +327,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
       }
       // men who push a car or a truck, or have a part in hand: where are their palms?
       for (const m of f.men) {
-        const pushes = m.action === "push_truck", far = Math.hypot(m.x - ex, m.z - ez); if (!pushes || far > FAR || m.speed < 0.05) continue;
+        const pushes = m.action === "push_truck", far = Math.hypot(m.x - ex, m.z - ez); if (!pushes || far > FAR) continue; if (m.speed < 0.05) { leave("man at a car or truck that he does not push faster than 5 cm/s", m.id); continue; }
         const h = m.handling?.part === "car" && m.handling.carId !== null ? holding(m.handling, m, f.cars.find((k) => k.id === m.handling!.carId) ?? null) : null; // who steers has one hand on the rim, the other free: the table of grips says so
         const mine = hands.filter((k) => k.man.id === m.id && !(h && !(k.side === "L" ? h.left : h.right) && (h.left || h.right))), gaps = mine.map((k) => { let g = Infinity; for (const s of now.values()) if (s.part !== "truck_wheel" && s.c.distanceTo(k.p) < parts.get(s.part)!.radius + 0.3) g = Math.min(g, skin(s.part).gap(v.copy(k.p).applyMatrix4(I.copy(s.m).invert()))); return Math.min(g, 1); });
         let e = push.get(m.id); if (!e || l.t - e.to > 0.5) push.set(m.id, (e = { man: m.id, from: l.t, to: l.t, frames: 0, ok: 0, mid: [], gaps: [] })), rep.push.push(e);

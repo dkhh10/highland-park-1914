@@ -4,9 +4,8 @@
 import * as THREE from "three/webgpu";
 import type { ManPose, Year } from "../../contract";
 import { contact, type Seen } from "../../cars/test/contact";
-import { between, limbs, type Limb } from "../../cars/test/clash";
+import { between, limbs, limbsIn, type Limb } from "../../cars/test/clash";
 import { parts } from "../../cars/test/parts";
-import { Skin } from "../../cars/test/contact";
 import { opNumber } from "../ops";
 import { B, FT, HALL, wx } from "../plan";
 import { OPENING } from "../tour";
@@ -41,8 +40,7 @@ export interface Bodies { hits: Hit[]; heads: Heads[]; /** Pictures of men at wo
 
 /** `walk`: only what a visitor of the guided walk has in view within 8 m, twice a second, time lapse left out. */
 export async function bodies(year: Year, o: { seconds?: number; every?: number; walk?: boolean } = {}): Promise<Bodies> {
-  const seconds = o.seconds ?? 240, every = o.every ?? 8, hits = new Map<string, Hit>(), heads = new Map<string, Heads>(), seen = new Map<string, number>(), skins = new Map<string, Skin>();
-  const skin = (n: string): Skin => { let s = skins.get(n); if (!s) { const l = parts.get(n)!.lods; skins.set(n, (s = new Skin(l[Math.min(2, l.length - 1)]))); } return s; };
+  const seconds = o.seconds ?? 240, every = o.every ?? 8, hits = new Map<string, Hit>(), heads = new Map<string, Heads>(), seen = new Map<string, number>();
   const I = new THREE.Matrix4(), w = new THREE.Vector3(), done = new Set<string>(); let plant = 0, all = 0, bad = 0, tick = 0;
   const line = (x: number): number => (year === "1914" ? B.lineX.findIndex((q) => Math.abs(q - x) < 1.6) + 1 : 0);
   const play = (each: (l: Look) => void): void => {
@@ -67,10 +65,8 @@ export async function bodies(year: Year, o: { seconds?: number; every?: number; 
         hits.set(k, { year, op, man: m.id, line: line(c.x), side: left > 0 ? "left" : "right", limb, what, deep, pictures: 1, first: OPENING[year] + plant, clip: P.clip(m.id) ?? "", place: `${ahead.toFixed(2)} ahead ${Math.abs(left).toFixed(2)} out` });
       };
       for (const s of things) {
-        const R = parts.get(s.part)!.radius; if (Math.hypot(s.c.x - m.x, s.c.z - m.z) > R + 1.2) continue; I.copy(s.m).invert(); const wheel = /^wheel_[fr]$/.test(s.part), most = new Map<string, number>();
-        for (const l of L) { if (!COUNTS(l)) continue; for (let k = 0; k <= 6; k++) { w.lerpVectors(l.a, l.b, k / 6).applyMatrix4(I); // a wheel is a full disc: nobody works through its spokes
-          const g = wheel ? Math.hypot(Math.max(0, Math.hypot(w.y, w.z) - 0.38), Math.max(0, Math.abs(w.x) - 0.035)) : skin(s.part).gap(w); if (l.r - g > DEEP) most.set(l.name, Math.max(most.get(l.name) ?? 0, l.r - g)); } }
-        for (const [limb, d] of most) note(limb, s.part, d);
+        const R = parts.get(s.part)!.radius; if (Math.hypot(s.c.x - m.x, s.c.z - m.z) > R + 1.2) continue; const most = limbsIn(L.filter(COUNTS), s, I.copy(s.m).invert()); // cars' function: a wheel is a full disc, a point inside a solid counts from its surface on
+        for (const [limb, d] of most) if (d > DEEP) note(limb, s.part, d);
       }
       for (const q of near) {
         if (q === m || Math.hypot(q.x - m.x, q.z - m.z) > 2.2) continue; const N = at(q); if (!N) continue; let d = 0; for (const a of L) for (const b of N) d = Math.max(d, a.r + b.r - between(a, b)); if (d > DEEP) note("body", `man ${q.id} (${q.action} ${opNumber(q.op)})`, d);

@@ -1,9 +1,9 @@
 // The opposite question of contact.ts (D260, F36 to F39): what goes through something else in the guided walk? And do the cars that are pushed or driven
 // roll as wheels do? It only lists. Looked at: what is in view within 15 m, ten times a second.
-//   prop   a moving wheel or part, or a walking man's foot, shin or knee, inside a barrel, crate, bin, column, pier or wall of the hall
-//   part   a moving wheel (core of its tyre) inside a part that does not belong to its own car
+//   prop   a wheel of a car, a moving part or a man inside a barrel, crate, bin, column, pier or wall of the hall
+//   part   a wheel of a car or a moving wheel (core of its tyre) inside a part that does not belong to its own car
 //   held   a part in the hands of men or on the hoist inside another part
-//   man    a man's trunk, thigh, shin or foot inside a wheel or part, when one of the two moves
+//   man    a man's trunk, neck, head, arm, thigh, shin or foot inside a wheel or part, whether they stand or move (one row for a man and a part, with every limb)
 //   men    two men inside one another
 //   skid   a rear axle that moves sideways, a front wheel that would have to be steered beyond what a car can, a tyre that turns too little or too much
 //   turn   a man's hips turn faster than a man can, or from one picture to the next (every picture is looked at for this)
@@ -11,7 +11,8 @@
 //   frozen a step held still: a walking clip that does not go on, or a man without work who stands in a stride or on one foot
 //   empty  a working man with nothing at his palms, no tool and no part, or with a tool and nothing to use it on
 // Limits: see below. Sizes of the body as measured by the men module on its four naked bodies; times and speeds are estimates. Not looked at: hands and the last third of the forearm
-// (contact.ts), arms that reach into racks, the time lapse, what is outside the picture.
+// (contact.ts), the time lapse, what is outside the picture. What a rule leaves out is counted and comes back with its reason (Found.left): until 24 December
+// a man who stood in a wheel of the line of 1914 (3 cm/s) was left out as "nothing moves", without a word.
 import { MeshoptDecoder } from "meshoptimizer";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
@@ -25,6 +26,7 @@ import { isHoisted } from "../../hoist";
 import { CLIPS } from "../../men/clipdata";
 import { TOOLS } from "../../men/index";
 import { ARMS, ARM_BONES, LEGS, LEG_BONES } from "../../men/palm";
+import type { Look } from "../../core/test/led";
 import { AXLE_Z, HUB_Y } from "../car";
 import { FAR, Skin, contact, type Drawn, type Picture, type Seen } from "./contact";
 import { parts } from "./parts";
@@ -51,12 +53,17 @@ export const SEATED = 0.02, SEAT = /^tank(_fit)?$/;
 const SITS = (clip: string | null): boolean => clip === "sit", SOFT = /^(trunk|thigh|shin|foot)$/;
 /** Bones of a man's arms and hands (men/palm.ts), and what the others are called here. */
 const ARM = (b: number): boolean => (b >= 9 && b <= 12) || (b >= 17 && b <= 31) || (b >= 33 && b <= 36) || (b >= 41 && b <= 55), LIMB: Record<number, string> = { 13: "thigh", 14: "shin", 15: "foot", 16: "foot", 37: "thigh", 38: "shin", 39: "foot", 40: "foot" };
-export interface Clash { /** Of a man who sits: found by the rule for who sits ("with"), or only by the simple body, as it was before the rule ("without"). */ rule?: "with" | "without"; kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
+export interface Clash { /** Of a man who sits: found by the rule for who sits ("with"), or only by the simple body, as it was before the rule ("without"). */ rule?: "with" | "without"; kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string; /** Man in a part: how deep each limb was at most (m). */ limbs?: Record<string, number>; /** He walked, the part moved, in at least one picture. */ walks?: true; moves?: true }
+/** What a rule leaves out: how many cases (a picture of one man, one part or a pair), who, and how deep the deepest was (m), when that was measured. */
+export interface Left { why: string; cases: number; who: Set<string>; most: number }
+export interface Found { rows: Clash[]; left: Left[] }
 
 /** Solid things of the hall on a grid of 3 cm: from where to where each cell is filled. Open crates and tubs count as full. */
 export interface Solid { name: string; inv: THREE.Matrix4; m: THREE.Matrix4; r: number; c: THREE.Vector3; g: Grid }
 export interface Grid { x0: number; z0: number; nx: number; nz: number; lo: Float32Array; hi: Float32Array }
 const CELL = 0.03, SOLID = /^(barrels?\d*|crates\d|scrap_bin|tin_box|sill_junk\d|rack_\w+|shelf\d|bench\d|bench_vice\d|trestle|column_[ab]|(east|west)_(pier|bay\w*)|door_leaf|end_wall|pail|buckets?|crib_\w+|stool|oil_can|jug|tank_pile\d|wheel_row\d|wash_trough|wall_bench\d|hydrant|pole)$/, UNDER = /^(rack|shelf|bench|wall_bench|trestle|crib|stool|wash)/;
+/** Things of the hall that stand in the plan but are not looked at, by year. */
+export function unasked(): Record<Year, string[]> { const l = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../../assets/stage/hall/layout.json"), "utf8")) as { sets: Record<Year, Record<string, unknown>> }; const y = (k: Year): string[] => Object.keys(l.sets[k]).filter((n) => !SOLID.test(n)).sort(); return { "1913": y("1913"), "1914": y("1914") }; }
 export async function hall(): Promise<Record<Year, Solid[]>> {
   const dir = resolve(import.meta.dirname, "../../../../assets/stage/hall"), layout = JSON.parse(readFileSync(resolve(dir, "layout.json"), "utf8")) as { sets: Record<Year, Record<string, number[][]>> };
   await MeshoptDecoder.ready; const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder }).read(resolve(dir, "kit.glb"));
@@ -122,7 +129,10 @@ const ROUND = [[0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 
 /** Pieces that are carried as one (frame with springs, radiator with hoses): h/<part>/<who>/... */
 const mates = (a: string, b: string): boolean => a.startsWith("h/") && a.split("/").slice(0, 3).join() === b.split("/").slice(0, 3).join();
 /** Parts that belong together: the car a part is on or, for what is carried or lies about, the thing itself. */
-const owner = (s: Seen): string => { const n = Number(s.key); return Number.isInteger(n) ? `car ${s.part.startsWith("wheel_") ? Math.floor(n / 4) : n}` : s.key.startsWith("h/") ? s.key : s.key.split("/").slice(0, 2).join("/"); };
+const carOf = (s: Seen): number | null => { if (!/^\d+$/.test(s.key)) return null; const n = Number(s.key), id = /^wheel_[fr]$/.test(s.part) ? Math.floor(n / 4) : n, c = carsNow.get(id); return c && Math.hypot(c.x - s.c.x, c.z - s.c.z) < 3 ? id : null; };
+/** Cars of this picture: posts and rails of the hall have numbers as keys too. */
+let carsNow = new Map<number, { x: number; z: number }>();
+const owner = (s: Seen): string => { const id = carOf(s); return id !== null ? `car ${id}` : /^\d+$/.test(s.key) ? `the hall, no ${s.key}` : s.key.startsWith("h/") ? s.key : s.key.split("/").slice(0, 2).join("/"); };
 
 /** The clothes of a man as a surface, the points without those of his arms. */
 interface Cloth { skin: Skin; tris: Float32Array; all: Drawn; points: V[]; bones: number[]; box: THREE.Box3 }
@@ -153,21 +163,46 @@ function inCloth(c: Cloth, s: Seen): { d: number; limb: string } {
   return { d, limb };
 }
 const solid = new Map<string, Skin>();
-export async function clash(o: { from?: number; until?: number; each?: (t: number) => void } = {}): Promise<Clash[]> {
+/** Machines that carry cars and parts or run under them. */
+const CARRIES = /^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide)$/;
+/** The surface of a part, a coarse one, as triangles and with its box. */
+const shells = new Map<string, { skin: Skin; tris: Float32Array; box: THREE.Box3 }>();
+function shell(n: string): { skin: Skin; tris: Float32Array; box: THREE.Box3 } {
+  let s = shells.get(n); if (s) return s; const l = parts.get(n)!.lods, g = l[Math.min(2, l.length - 1)], a = g.getAttribute("position"), ix = g.index, c = ix ? ix.count : a.count, tris = new Float32Array(c * 3);
+  for (let i = 0; i < c; i++) { const k = ix ? ix.getX(i) : i; tris.set([a.getX(k), a.getY(k), a.getZ(k)], i * 3); }
+  shells.set(n, (s = { skin: new Skin(g), tris, box: new THREE.Box3().setFromArray(tris) })); return s;
+}
+const K1 = new THREE.Vector3();
+/** How deep each limb is in a part (m). A wheel is a full disc. In any other part a point behind its surface counts from there on, or a man right inside a motor would be 'far from its surface'. */
+export function limbsIn(l: readonly Limb[], s: Seen, inv: THREE.Matrix4): Map<string, number> {
+  const out = new Map<string, number>(), wheel = s.part === "wheel_f" || s.part === "wheel_r", g = wheel ? null : shell(s.part);
+  for (const q of l) { const n = Math.max(1, Math.ceil(q.a.distanceTo(q.b) / 0.06)); for (let k = 0; k <= n; k++) {
+    K1.lerpVectors(q.a, q.b, k / n).applyMatrix4(inv); let gap: number;
+    if (!g) gap = Math.hypot(Math.max(0, Math.hypot(K1.y, K1.z) - 0.38), Math.max(0, Math.abs(K1.x) - 0.035));
+    else { if (g.box.distanceToPoint(K1) > q.r) continue; gap = g.skin.gap(K1); if (g.skin.depth(K1) > 0 && wound(g.tris, K1)) gap = -gap; }
+    if (q.r - gap > (out.get(q.name) ?? 0)) out.set(q.name, q.r - gap);
+  } }
+  return out;
+}
+export async function clash(o: { from?: number; until?: number; each?: (t: number) => void; /** Something else than the guided walk, as in contact(). */ play?: (each: (l: Look) => void) => void } = {}): Promise<Found> {
   const solids = await hall(), done: Clash[] = [], open = new Map<string, Clash>(), v = new THREE.Vector3(), w = new THREE.Vector3(), I = new THREE.Matrix4();
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) { const l = parts.get(n)!.lods; skins.set(n, (s = new Skin(l[Math.min(2, l.length - 1)]))); } return s; };
   const some = new Map<string, V[]>(), points = (n: string): V[] => { let l = some.get(n); if (!l) { const g = parts.get(n)!.lods, a = g[Math.min(3, g.length - 1)].getAttribute("position"), k = Math.max(1, Math.floor(a.count / 120)); l = []; for (let i = 0; i < a.count; i += k) l.push(new THREE.Vector3().fromBufferAttribute(a as THREE.BufferAttribute, i)); some.set(n, l); } return l; };
   const RIM = Array.from({ length: 24 }, (_, i) => new THREE.Vector3(0, 0.345 * Math.cos((i * Math.PI) / 12), 0.345 * Math.sin((i * Math.PI) / 12))); // the middle of the tyre's section
   const was = new Map<number, { x: number; z: number; h: number }>(), men0 = new Map<string, { x: number; z: number }>(), turn0 = new Map<string, THREE.Matrix4>(); let t0 = -1, year: Year | null = null, body0 = new Map<string, Body>();
+  const lost = new Map<string, Left>(), left = (why: string, who: string, deep = 0): void => { let e = lost.get(why); if (!e) lost.set(why, (e = { why, cases: 0, who: new Set(), most: 0 })); e.cases++; e.who.add(who); e.most = Math.max(e.most, deep); };
   const end = (k: string): void => { done.push(open.get(k)!); open.delete(k); };
   await contact({ ...o, look: (P) => {
-    if (P.lapse || (P.dt > 0.05 && !P.jump)) { t0 = -1; was.clear(); men0.clear(); turn0.clear(); body0 = new Map(); return; } // time lapse: men rush there on purpose
+    if (P.lapse || (P.dt > 0.05 && !P.jump)) { left(P.lapse ? "time lapse of the walk (pictures)" : "more than 0.05 s between two pictures (pictures)", P.year); t0 = -1; was.clear(); men0.clear(); turn0.clear(); body0 = new Map(); return; } // time lapse: men rush there on purpose
+    carsNow = new Map(P.f.cars.map((c) => [c.id, c]));
     if (P.jump || P.year !== year) { year = P.year; was.clear(); men0.clear(); turn0.clear(); t0 = -1; }
-    const sees = (p: V): boolean => { const d = v.copy(p).sub(P.eye).length(); return d < FAR && v.dot(P.look) / d > 0.68; };
-    const note = (kind: Clash["kind"], a: string, b: string, most: number, p: V, rule?: Clash["rule"]): void => { const k = `${kind}|${a}|${b}|${rule ?? ""}`; let e = open.get(k); if (!e) open.set(k, (e = { ...(rule && { rule }), kind, year: P.year, a, b, from: P.t, to: P.t, pictures: 0, most: 0, nearest: Infinity, at: `${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}` })); e.to = P.t; e.pictures++; e.most = Math.max(e.most, most); e.nearest = Math.min(e.nearest, p.distanceTo(P.eye)); };
+    const e0 = new THREE.Vector3(), sees = (p: V): boolean => { const d = e0.copy(p).sub(P.eye).length(); return d < FAR && e0.dot(P.look) / d > 0.68; };
+    /** Boots, hips or head of a man in the picture: near the visitor his middle may be below its edge. */
+    const inView = (m: { x: number; y: number; z: number }): boolean => [0.9, 0.1, 1.6].some((h) => sees(v.set(m.x, m.y + h, m.z)));
+    const note = (kind: Clash["kind"], a: string, b: string, most: number, p: V, rule?: Clash["rule"]): Clash => { const k = `${kind}|${a}|${b}|${rule ?? ""}`; let e = open.get(k); if (!e) open.set(k, (e = { ...(rule && { rule }), kind, year: P.year, a, b, from: P.t, to: P.t, pictures: 0, most: 0, nearest: Infinity, at: `${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}` })); e.to = P.t; e.pictures++; e.most = Math.max(e.most, most); e.nearest = Math.min(e.nearest, p.distanceTo(P.eye)); return e; };
     if (P.jump) body0.clear(); const here0 = new Map<string, Body>();
     for (const m of P.f.men) {
-      v.set(m.x, m.y + 0.9, m.z); if (!sees(v)) continue; const b = P.body(m.id), clip = P.clip(m.id); if (!b || !clip || !LEGS[b]) continue; const J = LEGS[b], q = (["L", "R"] as const).flatMap((s) => [P.bone(m.id, LEG_BONES[s].thigh, J[s].hip, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].shin, J[s].knee, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].foot, J[s].ankle, new THREE.Vector3())!]);
+      if (!inView(m)) continue; const b = P.body(m.id), clip = P.clip(m.id); if (!b || !clip || !LEGS[b]) { left("man in view, but not drawn with a body", m.id); continue; } const J = LEGS[b], q = (["L", "R"] as const).flatMap((s) => [P.bone(m.id, LEG_BONES[s].thigh, J[s].hip, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].shin, J[s].knee, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].foot, J[s].ankle, new THREE.Vector3())!]);
       const yaw = Math.atan2(-(q[0].z - q[3].z), q[0].x - q[3].x), hips = q[0].clone().lerp(q[3], 0.5), o0 = body0.get(m.id), old = o0 && P.t - o0.t < 0.05 ? o0 : null; let held = 0, idle = 0, pose = 0, turns = [[P.t, 0]];
       if (old && P.dt > 1e-3) {
         const d = Math.atan2(Math.sin(yaw - old.yaw), Math.cos(yaw - old.yaw)), way = Math.hypot(hips.x - old.hips.x, hips.z - old.hips.z); turns = [...old.turns.filter(([t]) => P.t - t < 0.2), [P.t, d]]; const rate = Math.abs(turns.reduce((a, [, e]) => a + e, 0)) / 0.2;
@@ -187,31 +222,35 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
     }
     body0 = here0;
     if (t0 >= 0 && P.t - t0 < 0.099) return; const dt = t0 >= 0 ? P.t - t0 : 0, first = t0 < 0; t0 = P.t;
-    const seen = [...P.now.values()].filter((s) => sees(s.c) && !/^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide)$/.test(s.part)), S = solids[P.year].filter((s) => Math.hypot(s.c.x - P.eye.x, s.c.z - P.eye.z) < FAR + s.r);
+    // the middle of a car may lie outside the picture while the man in it is seen: only what is asked about must be in view, not what it may be in
+    const about = [...P.now.values()].filter((s) => s.c.distanceTo(P.eye) < FAR + 3), all = about.filter((s) => !CARRIES.test(s.part)), carries = about.filter((s) => CARRIES.test(s.part)), seen = all.filter((s) => sees(s.c)), S = solids[P.year].filter((s) => Math.hypot(s.c.x - P.eye.x, s.c.z - P.eye.z) < FAR + s.r);
     const holds = new Set(P.f.men.flatMap((m) => (m.handling?.part.startsWith("wheel_") && m.handling.carId !== null ? [`${m.handling.part}|${m.handling.carId * 4 + ["fl", "fr", "rl", "rr"].indexOf(m.handling.at)}`] : [])));
-    const moves = new Set<Seen>(); for (const s of seen) { const q = P.old.get(`${s.part}|${s.key}`); if (!P.jump && q && q.c.distanceTo(s.c) / Math.max(P.dt, 1e-3) > 0.05 && q.c.distanceTo(s.c) < 0.3) moves.add(s); }
-    for (const s of moves) {
+    // 1 cm/s, as in contact.ts; the line of 1914 goes at 3 cm/s. Wheels of cars are asked about also when they stand
+    const moves = new Set<Seen>(); for (const s of all) { const q = P.old.get(`${s.part}|${s.key}`); if (P.jump || !q) continue; const way = q.c.distanceTo(s.c); if (way >= 0.3) left("part that is 0.3 m or more from where it was a picture ago: not taken as moving", `${s.part} of ${owner(s)}`); else if (way / Math.max(P.dt, 1e-3) > 0.01) moves.add(s); }
+    for (const s of seen) {
+      if (!moves.has(s) && !(/^wheel_[fr]$/.test(s.part) && carOf(s) !== null)) continue;
       const wheel = s.part === "wheel_f" || s.part === "wheel_r", R = parts.get(s.part)!.radius, pts = wheel ? RIM : points(s.part);
       for (const h of S) { if (Math.hypot(h.c.x - s.c.x, h.c.z - s.c.z) > h.r + R) continue; let d = 0; for (const p of pts) { w.copy(p).applyMatrix4(s.m); if (w.y > 0.02) d = Math.max(d, inside(h, w)); } if (d > DEEP) note("prop", `${s.part} of ${owner(s)}`, h.name, d, s.c); }
-      if (wheel) for (const q of seen) { if (owner(q) === owner(s) || q.c.distanceTo(s.c) > parts.get(q.part)!.radius + R) continue; I.copy(q.m).invert(); let g = Infinity; for (const p of RIM) g = Math.min(g, skin(q.part).gap(w.copy(p).applyMatrix4(s.m).applyMatrix4(I))); if (g < 0.04 - DEEP) note("part", `${s.part} of ${owner(s)}`, `${q.part} of ${owner(q)}`, 0.04 - g, s.c); }
+      if (wheel) for (const q of all) { if (owner(q) === owner(s) || q.c.distanceTo(s.c) > parts.get(q.part)!.radius + R) continue; I.copy(q.m).invert(); let g = Infinity; for (const p of RIM) g = Math.min(g, skin(q.part).gap(w.copy(p).applyMatrix4(s.m).applyMatrix4(I))); if (g < 0.04 - DEEP) note("part", `${s.part} of ${owner(s)}`, `${q.part} of ${owner(q)}`, 0.04 - g, s.c); }
     }
     for (const s of seen) {
       if (!/^(h|op)\//.test(s.key) && !holds.has(`${s.part}|${s.key}`)) continue; const pts = points(s.part), R = parts.get(s.part)!.radius;
-      for (const q of seen) { if (q === s || owner(q) === owner(s) && s.key.startsWith("h/") || mates(s.key, q.key) || q.c.distanceTo(s.c) > parts.get(q.part)!.radius + R) continue; I.copy(q.m).invert().multiply(s.m); let d = 0; for (const p of pts) d = Math.max(d, skin(q.part).depth(w.copy(p).applyMatrix4(I))); if (d > DEEP) note("held", `${s.part} of ${owner(s)}`, `${q.part} of ${owner(q)}`, d, s.c); }
+      for (const q of all) { if (q === s || owner(q) === owner(s) && s.key.startsWith("h/") || mates(s.key, q.key) || q.c.distanceTo(s.c) > parts.get(q.part)!.radius + R) continue; I.copy(q.m).invert().multiply(s.m); let d = 0; for (const p of pts) d = Math.max(d, skin(q.part).depth(w.copy(p).applyMatrix4(I))); if (d > DEEP) note("held", `${s.part} of ${owner(s)}`, `${q.part} of ${owner(q)}`, d, s.c); }
     }
     const near: { id: string; l: Limb[]; c: V; go: boolean; cloth: Cloth | null }[] = [];
-    for (const m of P.f.men) { v.set(m.x, m.y + 0.9, m.z); if (!sees(v)) continue; const l = limbs(P, m.id); if (!l) continue; const q = men0.get(m.id); near.push({ id: m.id, l, c: new THREE.Vector3(m.x, m.y + 0.9, m.z), go: !!q && dt > 0 && Math.hypot(q.x - m.x, q.z - m.z) / dt > 0.15, cloth: SITS(P.clip(m.id)) ? clothOf(P.drawn(m.id)) : null }); }
+    for (const m of P.f.men) { if (!inView(m)) continue; const l = limbs(P, m.id); if (!l) continue; const q = men0.get(m.id); near.push({ id: m.id, l, c: new THREE.Vector3(m.x, m.y + 0.9, m.z), go: !!q && dt > 0 && Math.hypot(q.x - m.x, q.z - m.z) / dt > 0.15, cloth: SITS(P.clip(m.id)) ? clothOf(P.drawn(m.id)) : null }); }
     near.forEach((m, i) => {
       for (const n of near.slice(i + 1)) { if (Math.hypot(m.c.x - n.c.x, m.c.z - n.c.z) > 1) continue; let d = 0; for (const p of m.l) for (const q of n.l) d = Math.max(d, p.r + q.r - between(p, q)); if (d > DEEP) note("men", m.go ? `${m.id} walks` : m.id, n.go ? `${n.id} walks` : n.id, d, m.c); }
-      for (const h of S) { const open = UNDER.test(h.name); if ((!m.go && !open) || Math.hypot(h.c.x - m.c.x, h.c.z - m.c.z) > h.r + 0.6) continue; let d = 0; for (const l of m.l) if (!open || !/arm/.test(l.name)) for (const k of [0, 0.5, 1]) d = Math.max(d, inside(h, w.lerpVectors(l.a, l.b, k))); if (d > DEEP) note("prop", `${m.id}${m.go ? " walking" : ""}`, h.name, d, m.c); }
-      for (const s of seen) {
-        if ((!m.go && !moves.has(s)) || s.c.distanceTo(m.c) > parts.get(s.part)!.radius + 1.1) continue; I.copy(s.m).invert(); let d = 0, which = ""; const wheel = s.part === "wheel_f" || s.part === "wheel_r";
-        for (const l of m.l) for (let k = 0; k <= 4; k++) { w.lerpVectors(l.a, l.b, k / 4).applyMatrix4(I); const g = wheel ? Math.hypot(Math.max(0, Math.hypot(w.y, w.z) - 0.38), Math.max(0, Math.abs(w.x) - 0.035)) : skin(s.part).gap(w); if (l.r - g > (l.name === "head" || l.name === "neck" ? SKIN : DEEP) && l.r - g > d) { d = l.r - g; which = l.name; } }
-        if (m.cloth) { // he sits
-          const c = inCloth(m.cloth, s); if (c.d > (SEAT.test(s.part) ? SEATED : DEEP)) note("man", `${m.id} sits: ${c.limb}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, c.d, s.c, "with");
-          if (d > 0 && SOFT.test(which)) { note("man", `${m.id} sits, simple body: ${which}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, d, s.c, "without"); continue; }
+      for (const h of S) { const open = UNDER.test(h.name); if (Math.hypot(h.c.x - m.c.x, h.c.z - m.c.z) > h.r + 0.6) continue; let d = 0, arm = 0; for (const l of m.l) for (const k of [0, 0.25, 0.5, 0.75, 1]) { const e = inside(h, w.lerpVectors(l.a, l.b, k)); if (open && /arm/.test(l.name)) arm = Math.max(arm, e); else d = Math.max(d, e); } if (d > DEEP) { const e = note("prop", m.id, h.name, d, m.c); if (m.go) e.walks = true; } else if (d > 0.01) left("man 1 to 3 cm in a thing of the hall", m.id, d); if (arm > DEEP) left("arm in a rack, shelf, bench, trestle or stool: he reaches into it", `${m.id} in ${h.name}`, arm); }
+      for (const s of all) {
+        if (s.c.distanceTo(m.c) > parts.get(s.part)!.radius + 1.1) continue; const deep = limbsIn(m.l, s, I.copy(s.m).invert()), what = `${s.part} of ${owner(s)}`;
+        const tell = (limb: string, d: number, rule?: Clash["rule"]): void => { const e = note("man", rule === "with" ? `${m.id} sits` : rule ? `${m.id} sits, simple body` : m.id, what, d, m.c, rule); (e.limbs ??= {})[limb] = Math.max(e.limbs[limb] ?? 0, d); if (m.go) e.walks = true; if (moves.has(s)) e.moves = true; };
+        if (m.cloth) { const c = inCloth(m.cloth, s), most = SEAT.test(s.part) ? SEATED : DEEP; if (c.d > most) tell(c.limb, c.d, "with"); else if (c.d > 0.01) left("who sits, 1 cm to his limit in a part (2 cm in the tank, 3 cm in others)", `${m.id} in ${what}`, c.d); }
+        for (const [limb, d] of deep) {
+          const most = limb === "head" || limb === "neck" ? SKIN : DEEP; if (d > most) tell(limb, d, m.cloth && SOFT.test(limb) ? "without" : undefined); else if (d > 0.01) left("man 1 to 3 cm in a part", `${m.id} in ${what}`, d);
         }
-        if (d > 0) note("man", `${m.id}${m.go ? " walking" : ""}: ${which}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, d, s.c);
+      }
+      for (const s of carries) { if (s.c.distanceTo(m.c) > parts.get(s.part)!.radius + 1.1) continue; for (const [limb, d] of limbsIn(m.l, s, I.copy(s.m).invert())) if (d > DEEP) left("man in a machine that carries (chain, saddle, sling, hoist, slide)", `${m.id}: ${limb} in ${s.part}`, d);
       }
     });
     // cars on their own wheels: a rear wheel goes only where it points, and a tyre turns as far as it goes
@@ -231,5 +270,5 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
     for (const [k, e] of open) if (P.t - e.to > 0.35) end(k);
   } });
   for (const k of [...open.keys()]) end(k); void seg;
-  return done.sort((a, b) => a.from - b.from);
+  return { rows: done.sort((a, b) => a.from - b.from), left: [...lost.values()].sort((a, b) => b.cases - a.cases) };
 }

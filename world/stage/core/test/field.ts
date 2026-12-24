@@ -20,8 +20,17 @@ export class Field {
   }
   /** A wheel is a full disc: nobody works through its spokes. Axis along its own x. */
   disc(m: THREE.Matrix4, r: number, half: number, id: number): void { const v = new THREE.Vector3(), h = CELL * 0.7; for (let x = -half; x <= half + 1e-6; x += h) for (let y = -r; y <= r; y += h) for (let z = -r; z <= r; z += h) if (y * y + z * z <= r * r) { v.set(x, y, z).applyMatrix4(m); this.mark(v.x, v.y, v.z, id); } }
+  /** Distances from here on; below 0 inside a solid: what the air outside cannot reach in steps from cell to cell lies inside. */
   finish(): this {
-    if (this.done) return this; this.done = true; const [nx, ny, nz] = this.n, D = this.d, I = this.id;
+    if (this.done) return this; this.done = true; const [nx, ny, nz] = this.n, D = this.d, I = this.id, N = D.length, air = new Uint8Array(N), todo = new Int32Array(N); let n = 0;
+    const go = (q: number): void => { if (!air[q] && D[q] > 0) { air[q] = 1; todo[n++] = q; } };
+    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (i === 0 || k === 0 || i === nx - 1 || k === nz - 1 || j === ny - 1) go(i + nx * (j + ny * k));
+    while (n) { const q = todo[--n], i = q % nx, r = (q - i) / nx, j = r % ny, k = (r - j) / ny; if (i) go(q - 1); if (i < nx - 1) go(q + 1); if (j) go(q - nx); if (j < ny - 1) go(q + nx); if (k) go(q - nx * ny); if (k < nz - 1) go(q + nx * ny); }
+    const deep = new Float32Array(N); for (let q = 0; q < N; q++) deep[q] = air[q] ? 0 : D[q] === 0 ? 0 : 1e6; const what = new Uint16Array(N); let some = false; for (let q = 0; q < N && !some; q++) some = deep[q] > 0;
+    this.spread(D, I); if (!some) return this; const shell = deep; this.spread(shell, what); for (let q = 0; q < N; q++) if (!air[q] && shell[q] > 0 && shell[q] < 9) D[q] = -shell[q]; return this;
+  }
+  private spread(D: Float32Array, I: Uint16Array): void {
+    const [nx, ny, nz] = this.n;
     const pass = (count: number, stride: number, starts: () => Generator<number>): void => {
       const f = new Float64Array(count), l = new Uint16Array(count), v = new Int32Array(count), z = new Float64Array(count + 1);
       for (const s of starts()) {
@@ -34,7 +43,7 @@ export class Field {
     pass(nx, 1, function* () { for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) yield nx * (j + ny * k); });
     pass(ny, nx, function* () { for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) yield i + nx * ny * k; });
     pass(nz, nx * ny, function* () { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) yield i + nx * j; });
-    for (let i = 0; i < D.length; i++) D[i] = D[i] > 9e5 ? 9 : Math.sqrt(D[i]) * CELL; return this;
+    for (let i = 0; i < D.length; i++) D[i] = D[i] > 9e5 ? 9 : Math.sqrt(D[i]) * CELL;
   }
   /** Cell of a point, -1 outside the box: there is nothing known there. */
   at(x: number, y: number, z: number): number { const [a, b, c] = this.n, i = Math.round((x - this.lo[0]) / CELL), j = Math.round((y - this.lo[1]) / CELL), k = Math.round((z - this.lo[2]) / CELL); return i < 0 || j < 0 || k < 0 || i >= a || j >= b || k >= c ? -1 : i + a * (j + b * k); }
