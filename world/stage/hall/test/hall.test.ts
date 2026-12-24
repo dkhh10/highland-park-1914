@@ -34,6 +34,11 @@ describe("hall layout", () => {
   it("keeps the lines of 1914 free but for the pits", () => {
     for (const x of B.lineX) for (let Y = 212; Y < 552; Y += 1) for (const s of [-B.standOff, 0, B.standOff]) expect(hits("1914", x + s, -Y * FT, 0.25), `line ${x} Y ${Y}`).toEqual([]);
   });
+  it("has the low platform of operation 10 beside each line of 1914, 0.50 to 0.95 m east of its axis", () => {
+    const p = (json("layout.json").sets["1914"].hoist_plank as number[][]).map((q) => [q[0], -q[1], q[3], q[4]]).sort((a, b) => b[0] - a[0]);
+    expect(p.length).toBe(3); B.lineX.forEach((x, l) => { expect(p[l][0] - x).toBeCloseTo(0.725, 2); expect(p[l].slice(1)).toEqual([-83.95, 0, 1]); });
+    expect(json("layout.json").sets["1913"].hoist_plank).toBeUndefined();
+  });
 });
 
 describe("hall light", () => {

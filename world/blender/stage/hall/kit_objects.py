@@ -378,6 +378,26 @@ def trestle(seed, q):
     return m
 
 
+def hoist_plank(q, L=1.8, W=.45, H=.20):
+    """Low platform beside the motor hoist of 1914, on which one man of operation 10 stands. Origin on the floor under its middle. L, W, H: estimates."""
+    m = Mesh(); b = .006 if q == 0 else 0; t = .045; w = (W - .010) / 2
+    for i, (tint, e) in enumerate((((.44, .46, .49), 0.), ((.53, .55, .57), .03))):  # two boards, one a little short
+        x0 = (i - .5) * (w + .010); m.style(**{**TIMBER, "tint": tint, "grime": 1.}); m.box((w, L - e, t - .001), (x0, -e / 2, H - .001 - (t - .001) / 2), b=b, grain="y")
+        # the trodden top: flat at H, black with oil and shoes where he stands, the bare wood along the edges
+        X, Y = w / 2 - b, (L - e) / 2 - b; n = (10, 72) if q == 0 else (3, 16)
+        m.patch(lambda u, v: np.c_[x0 + X * (2 * u - 1), -e / 2 + Y * (2 * v - 1), 0 * u + H], *n, 2 * X, 2 * Y, lm=False, uv=lambda u, v, P: P[:, :2] + [.31 + i * .57, .2])
+        P = m.P[-1]; even = lambda z: np.argsort(np.argsort(z)) / (len(z) - 1); f = even(fbm(P * [1.6, 1, 1], .30, 71 + i)); g = even(fbm(P, .09, 74 + i))  # shares, 0..1
+        c = np.abs(P[:, 0]) / (W / 2); tread = np.clip(1.25 - c, 0, 1) * np.clip(1.5 - np.abs(P[:, 1]) / (L / 2), 0, 1)
+        k = 1.15 - .70 * tread * (.35 + .65 * f) - .30 * g * f; k = k * (1 - .5 * np.clip((.6 * f + .4 * g - .64) / .08, 0, 1)); m.T[-1][:, :3] *= np.c_[k, k * .985, k * .96]
+    for y in (-L / 2 + .14, 0., L / 2 - .14):
+        m.style(**{**TIMBER, "tint": (.48, .49, .50), "grime": .9}); m.box((W - .03, .075, .06), (0, y, H - t - .03), b=b, grain="x")
+        for x in (-W / 2 + .06, W / 2 - .06): m.box((.075, .075, H - t - .06), (x, y, (H - t - .06) / 2), b=b, grain="z")
+        if q == 0:  # nail heads, 0.4 mm proud
+            m.style(**IRON)
+            for x in (-.17, -.06, .06, .17): m.cyl(.0055, .003, 7, (x, y + .012 * (1 if x * y > 0 else -1), H - .0026), I3, b=0)
+    return m
+
+
 def split_pin(m, x, y, rz): m.style(**BRIGHT); m.tube(np.array([[0, .001, 0], [.02, .0015, .001], [.036, .003, .001], [.040, 0, .001], [.036, -.003, .001], [.02, -.0015, .001], [0, -.001, 0]]) @ rz.T + [x, y, .0022], .0011, 4)
 def splinter(m, x, y, z, rz, rng): m.style(**{**WOOD, "tint": (1.05, .88, .66), "grime": .4}); m.box((rng.uniform(.010, .05), rng.uniform(.004, .012), .002), (x, y, z + .0018), rz @ rot("x", rng.normal(0, 5)), b=0)
 def threads(m, at, r, n, seed, tint=(.95, .9, .78), h=.05):
@@ -645,6 +665,7 @@ def build(part, D):
     part("scrap_bin", "object", [scrap_bin(1, 0), scrap_bin(1, 1)], [9, 50], **A(dark))
     part("switchboard", "object", [switchboard(1, 0), switchboard(1, 1)], [10, 45], **A(dark))
     part("trestle", "object", [trestle(1, 0), trestle(1, 1)], [12, 70], **A(wood))
+    part("hoist_plank", "object", [hoist_plank(0), hoist_plank(1)], [12, 60], nobake=True)
     for i in range(6): part(f"litter{i}", "object", [litter(i + 1)], [8], shadow=False, nobake=True)
     part("sawdust", "object", [lumps(Mesh(), .55, .16, 3, dict(layer="floor_plain", tint=(1.5, 1.2, .82), metal=0., grime=0.), r) for r in (22, 6)], [10, 40], nobake=True)
     for i in range(3): part(f"rag{i}", "object", [rag_at(Mesh(), (0, 0, 0), i * 4 + i, q) for q in (0, 1)], [4, 26], nobake=True)
