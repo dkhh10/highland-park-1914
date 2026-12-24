@@ -39,7 +39,7 @@ export interface Heads { year: Year; a: string; b: string; ops: string; middle: 
 export interface Bodies { hits: Hit[]; heads: Heads[]; /** Pictures of men at work that were measured, by operation and line. */ seen: Map<string, number>; /** Men at work that were measured, one picture each, and how many of these stood in something or head in head. */ all: number; bad: number }
 
 /** `walk`: only what a visitor of the guided walk has in view within 8 m, twice a second, time lapse left out. */
-export async function bodies(year: Year, o: { seconds?: number; every?: number; walk?: boolean; /** Seconds played picture by picture before each one that counts. */ run?: number; /** Every how many stops of the eye. */ stops?: number } = {}): Promise<Bodies> {
+export async function bodies(year: Year, o: { seconds?: number; every?: number; walk?: boolean; /** Seconds played picture by picture before each one that counts. */ run?: number; /** Every how many stops of the eye. */ stops?: number; /** Leave out the men of this operation. */ without?: number } = {}): Promise<Bodies> {
   const seconds = o.seconds ?? 240, every = o.every ?? 8, hits = new Map<string, Hit>(), heads = new Map<string, Heads>(), seen = new Map<string, number>();
   const I = new THREE.Matrix4(), w = new THREE.Vector3(), done = new Set<string>(); let plant = 0, all = 0, bad = 0, tick = 0, counts = true;
   const line = (x: number): number => (year === "1914" ? B.lineX.findIndex((q) => Math.abs(q - x) < 1.6) + 1 : 0);
@@ -63,7 +63,7 @@ export async function bodies(year: Year, o: { seconds?: number; every?: number; 
     const near = P.f.men.filter((m) => Math.hypot(m.x - P.eye.x, m.z - P.eye.z) < (o.walk ? 9.5 : NEAR) && (m.z - P.eye.z) * P.look.z >= 0), things = [...P.now.values()].filter((s) => !UNDER.test(s.part));
     const at = (m: ManPose): Limb[] | null => { const l = limbs(P, m.id); return l && l.length ? clothed(l) : null; };
     for (const m of near) {
-      if (m.action !== "work" || !m.target || m.handling || !m.op || m.speed > 0.1 || done.has(m.id)) continue; if (o.walk && (Math.hypot(m.x - P.eye.x, m.z - P.eye.z) > 8 || w.set(m.x, m.y + 1, m.z).sub(P.eye).normalize().dot(P.look) < 0.68)) continue; const L = at(m); if (!L) continue; done.add(m.id); all++; let fault = false;
+      if (m.action !== "work" || !m.target || m.handling || !m.op || opNumber(m.op) === o.without || m.speed > 0.1 || done.has(m.id)) continue; if (o.walk && (Math.hypot(m.x - P.eye.x, m.z - P.eye.z) > 8 || w.set(m.x, m.y + 1, m.z).sub(P.eye).normalize().dot(P.look) < 0.68)) continue; const L = at(m); if (!L) continue; done.add(m.id); all++; let fault = false;
       const c = P.f.cars.reduce((p, q) => (Math.hypot(q.x - m.target![0], q.z - m.target![2]) < Math.hypot(p.x - m.target![0], p.z - m.target![2]) ? q : p)), S = Math.sin(c.heading), K = Math.cos(c.heading), left = (m.x - c.x) * K - (m.z - c.z) * S, ahead = (m.x - c.x) * S + (m.z - c.z) * K;
       const op = opNumber(m.op), who = `${op} ${line(c.x)}`; seen.set(who, (seen.get(who) ?? 0) + 1);
       const note = (limb: string, what: string, deep: number): void => {
