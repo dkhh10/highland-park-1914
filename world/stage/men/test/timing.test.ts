@@ -7,8 +7,8 @@ import { CREWED } from "../../crew";
 import { FETCH } from "../../fetch";
 import { AXLE_NUT } from "../../cars/steering";
 import { NUT, STEPS } from "../../handling";
-import { CLIPS } from "../clipdata";
-import { aside, BLOWS, BORNE, clipOf, FETCHED, FINGERS, GUIDES, LOW_DOWN, MAX_RATE, numberOf, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
+import { CLIPS, type ClipName } from "../clipdata";
+import { aside, BLOWS, BORNE, clipOf, FAST, FETCHED, FINGERS, GUIDES, keepStep, LOW_DOWN, MAX_RATE, numberOf, PASS, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -41,7 +41,7 @@ describe("clip and phase of a man", () => {
         for (const p of f.men) {
           const c = clipOf(p, year, f.t), q = phaseOf(p, year, f.t, 1); seen.add(c);
           if (!CLIPS[c] || !(q >= 0 && q < 1)) bad.push(`no clip: ${p.action} ${p.reach}`);
-          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 && !(c.startsWith("wheel_roll") && p.speed > 0) /* the wheel still creeps, and the way moves his feet */ : !(["walk", "carry", "push"].includes(c) || (p.handling && !/_(hold|roll)_/.test(c)) || (p.handling && CLIPS[c].speed > 0))) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
+          else if (p.speed <= STILL ? CLIPS[c].speed !== 0 && !(c.startsWith("wheel_roll") && p.speed > 0) /* the wheel still creeps, and the way moves his feet */ : !(["walk", "walk_fast", "carry", "push"].includes(c) || (p.handling && !/_(hold|roll)_/.test(c)) || (p.handling && CLIPS[c].speed > 0))) bad.push(`${p.id} ${p.action} ${p.speed} ${c}`);
           if ((p.action === "wait" || p.action === "rest") && p.speed <= STILL && !(c.startsWith("stand_") || c === "sit" || (c === "hold_load" && p.carrying) || (p.handling && !CLIPS[c].speed))) bad.push(`${p.id} waits in ${c}`);
         }
       });
@@ -103,6 +103,11 @@ describe("clip and phase of a man", () => {
     const way = 10 * CLIPS.walk.speed * CLIPS.walk.seconds * sizeOf(7) * widthOf(7), n = 900; /* 15 s, below the limit of 2.2 m/s */ for (let i = 1; i <= n; i++) { p.x = way * i / n; walk(g, p, "walk", 1 / 60, 1); if (g.phase < was) turns++; was = g.phase; }
     expect(turns).toBe(10); expect(Math.min(Math.abs(g.phase - from), 1 - Math.abs(g.phase - from))).toBeLessThan(1e-6);
     const h = g.phase; walk(g, p, "walk", 1 / 60, 1); expect(g.phase).toBe(h);
+  });
+  it("takes longer steps in a hurry, at a rate a walking man can keep up, and goes over into them in step", () => {
+    expect(clipOf(man(7, { action: "walk", speed: 1.4 }), "1913", 0)).toBe("walk"); expect(clipOf(man(7, { action: "wait", speed: 2.1 }), "1913", 0)).toBe("walk_fast");
+    const rate = (c: ClipName, v: number): number => (120 * v) / (CLIPS[c].speed * CLIPS[c].seconds); expect(rate("walk", FAST)).toBeLessThan(140); expect(rate("walk_fast", 2.1)).toBeLessThan(150);
+    const from = [{ clip: "walk", phase: 0.5 }, { clip: "stand_look", phase: 0.5 }]; keepStep(from, "walk_fast", PASS.walk_fast! + 0.25); expect(from[0].phase).toBeCloseTo(PASS.walk! + 0.25, 6); expect(from[1].phase).toBe(0.5);
   });
   it("shows at least four outlines of waiting men, changing now and then", () => {
     const at = (t: number) => Array.from({ length: 60 }, (_, n) => clipOf(man(n), "1913", t));
