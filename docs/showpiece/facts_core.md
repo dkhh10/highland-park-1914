@@ -67,37 +67,38 @@ Seen over 200 s: the operation takes 5.5 s (median, 7.8 at most), the first axle
 operation's end), and a man stands waiting for about 1 s or less (median), 7.2 s at most. Picture only: the event log of the simulation is the same with and without it.
 
 **Points slid along the same part, 1913** (`places.ts`, search in `core/test/search.ts`). Only operations 4 ("add remaining components") and 5 ("completion"):
-their texts name no fixed place. In every other operation the hands stay at the point. Reason where the last column is
-smaller than the one before it: so much less of the man's body, clothes included, is in a part. Where it is not smaller (4,2,2; 4,4,1; 4,4,5; 4,5,2; 4,5,4; 5,2,1; 5,2,2) the
-search preferred the slid place on its other conditions (distance to other men, face to the work, free way in and out); which one decided is not recorded. 25 of the 30 men of these operations are slid, all estimates.
+their texts name no fixed place. In every other operation the hands stay at the point. Reason where the last column is smaller than the one before it: so much less of the
+body, clothes included, of the man who fits worst (up to 20 men take turns at one place) is in a part. Where it is not smaller (4,1,4; 4,4,5) the search preferred the slid place
+on its other conditions (distance to other men, face to the work, free way in and out); which one decided is not recorded. 26 of the 30 men of these operations are slid, all estimates.
 
 | Operation, stretch, man | Part | Hands now (m ahead of mid wheelbase / to the left) | Slid | Depth at the point itself | Depth now |
 |---|---|---|---|---|---|
-| 4, 1, 2 | side rail | 0.85 / 0.25 | 25 cm | 8 cm | 2 cm |
-| 4, 1, 3 | side rail | -0.75 / 0.27 | 40 cm | 5 cm | 2 cm |
-| 4, 2, 2 | side rail | 0.15 / 0.25 | 45 cm | 5 cm | 5 cm |
-| 4, 2, 3 | side rail | -0.05 / -0.33 | 30 cm | 4 cm | 1 cm |
-| 4, 2, 4 | side rail | -0.45 / 0.27 | 10 cm | 3 cm | 2 cm |
-| 4, 3, 1 | side rail | 0.35 / -0.25 | 25 cm | 6 cm | 2 cm |
-| 4, 3, 3 | side rail | -0.55 / 0.27 | 20 cm | 4 cm | 2 cm |
-| 4, 3, 4 | rear axle | -1.35 / 0.50 | 50 cm | 10 cm | 3 cm |
-| 4, 4, 1 | side rail | -0.45 / 0.27 | 10 cm | 5 cm | 5 cm |
-| 4, 4, 2 | side rail | 0.15 / 0.25 | 45 cm | 7 cm | 5 cm |
-| 4, 4, 4 | side rail | 0.35 / -0.25 | 25 cm | 6 cm | 2 cm |
-| 4, 4, 5 | side rail | -0.45 / -0.33 | 10 cm | 0 cm | 2 cm |
-| 4, 5, 2 | side rail | -0.45 / -0.33 | 10 cm | 0 cm | 0 cm |
-| 4, 5, 3 | side rail | 0.15 / 0.25 | 45 cm | 8 cm | 5 cm |
-| 4, 5, 4 | side rail | -0.45 / 0.27 | 10 cm | 5 cm | 5 cm |
-| 4, 5, 5 | side rail | 0.05 / -0.25 | 55 cm | 6 cm | 0 cm |
-| 4, 6, 1 | side rail | 0.15 / 0.25 | 45 cm | 8 cm | 5 cm |
-| 4, 6, 3 | side rail | 0.75 / -0.25 | 15 cm | 6 cm | 4 cm |
-| 4, 6, 4 | side rail | -0.55 / -0.33 | 20 cm | 8 cm | 1 cm |
-| 5, 1, 1 | front cross member | 1.31 / 0.30 | 30 cm | 9 cm | 1 cm |
+| 4, 1, 2 | side rail | 0.75 / 0.25 | 15 cm | 9 cm | 5 cm |
+| 4, 1, 3 | side rail | -0.85 / 0.27 | 50 cm | 7 cm | 2 cm |
+| 4, 1, 4 | side rail | 0.75 / -0.25 | 15 cm | 1 cm | 1 cm |
+| 4, 2, 2 | side rail | 0.15 / 0.25 | 45 cm | 9 cm | 5 cm |
+| 4, 2, 3 | side rail | -0.05 / -0.33 | 30 cm | 7 cm | 1 cm |
+| 4, 3, 1 | side rail | 0.25 / -0.25 | 35 cm | 9 cm | 6 cm |
+| 4, 3, 3 | side rail | -0.75 / 0.27 | 40 cm | 5 cm | 4 cm |
+| 4, 3, 4 | rear axle | -1.35 / -0.50 | 50 cm | 10 cm | 5 cm |
+| 4, 4, 1 | side rail | -0.55 / 0.27 | 20 cm | 8 cm | 5 cm |
+| 4, 4, 2 | side rail | 0.15 / 0.25 | 45 cm | 9 cm | 5 cm |
+| 4, 4, 4 | side rail | 0.05 / -0.25 | 55 cm | 8 cm | 4 cm |
+| 4, 4, 5 | side rail | -0.65 / -0.33 | 30 cm | 0 cm | 0 cm |
+| 4, 5, 2 | side rail | -0.05 / -0.33 | 30 cm | 8 cm | 4 cm |
+| 4, 5, 3 | side rail | 0.15 / 0.25 | 45 cm | 9 cm | 5 cm |
+| 4, 5, 4 | side rail | -0.45 / 0.27 | 10 cm | 5 cm | 3 cm |
+| 4, 5, 5 | side rail | 0.85 / -0.25 | 25 cm | 6 cm | 4 cm |
+| 4, 6, 1 | side rail | 0.15 / 0.25 | 45 cm | 9 cm | 8 cm |
+| 4, 6, 2 | front cross member | 1.31 / 0.20 | 20 cm | 4 cm | 3 cm |
+| 4, 6, 3 | side rail | 0.05 / -0.25 | 55 cm | 9 cm | 5 cm |
+| 4, 6, 4 | side rail | -0.75 / -0.33 | 40 cm | 10 cm | 8 cm |
+| 5, 1, 1 | front cross member | 1.31 / -0.30 | 30 cm | 9 cm | 1 cm |
 | 5, 1, 2 | side rail | -0.45 / -0.33 | 10 cm | 7 cm | 2 cm |
 | 5, 1, 3 | side rail | 0.95 / 0.25 | 35 cm | 5 cm | 0 cm |
-| 5, 2, 1 | side rail | -0.45 / 0.27 | 10 cm | 2 cm | 2 cm |
-| 5, 2, 2 | front cross member | 1.31 / -0.20 | 20 cm | 0 cm | 2 cm |
-| 5, 2, 3 | side rail | 0.85 / -0.25 | 25 cm | 4 cm | 0 cm |
+| 5, 2, 1 | side rail | -0.75 / 0.27 | 40 cm | 4 cm | 2 cm |
+| 5, 2, 2 | front cross member | 1.31 / -0.20 | 20 cm | 4 cm | 2 cm |
+| 5, 2, 3 | side rail | 0.75 / -0.25 | 15 cm | 4 cm | 1 cm |
 
 **Drawn and simulated truck trips differ.** The simulation's trip distance is a frozen input
 (D108) that does not depend on the stand. The drawn path does. A truck keeps the simulated
