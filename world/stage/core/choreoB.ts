@@ -20,8 +20,8 @@ import { WheelCrew, type WheelMan } from "./wheels";
 
 /** Metres of the car's way before the zone of operation 10 when its men take their places at the hoist: 15 s (estimate). */
 const HOIST_READY = 0.45;
-/** On his way from the tail of the motor to its front end he keeps this far from the axis (m): past brackets and guard irons. */
-const ROUND_FRONT = 0.98;
+/** On his way from the tail of the motor to its front end he keeps this far from the axis (m): past brackets and guard irons, and not through the motors that lie beside line 2. */
+const ROUND_FRONT = 0.88;
 /** He faces his work when no more than this is missing (rad, 3 degrees). */
 const FACING = 0.052;
 
