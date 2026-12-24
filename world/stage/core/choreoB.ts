@@ -10,7 +10,7 @@ import { CHASSIS_LAYOUT, lineOf, polylineAt } from "../../src/chassisLayout";
 import { Agent, pushOut, separate, faceTo, turnTo, type Box, type Goal } from "./agent";
 import { atCar, atTable, FETCH, FETCH_STEPS, isFetched, type FetchPart } from "../fetch";
 import type { Spot } from "../handling";
-import { DROP, dropAt, dropPhase, hoistSpot } from "../hoist";
+import { DROP, dropAt, dropPhase, hoistSpot, plankAt } from "../hoist";
 import { PLACES_1914 } from "./places";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
 import { B, CAR, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
@@ -20,6 +20,8 @@ import { WheelCrew, type WheelMan } from "./wheels";
 
 /** Metres of the car's way before the zone of operation 10 when its men take their places at the hoist: 15 s (estimate). */
 const HOIST_READY = 0.45;
+/** On his way from the tail of the motor to its front end he keeps this far from the axis (m): past brackets and guard irons. */
+const ROUND_FRONT = 0.98;
 /** He faces his work when no more than this is missing (rad, 3 degrees). */
 const FACING = 0.052;
 
@@ -485,13 +487,14 @@ export class ChoreoB {
     const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && a < DROP.unhook; });
     return c && (dropAt(c) >= 0 || w?.state !== "working" || w.unit === c.id) ? c : null;
   }
-  /** Operation 10 (hoist.ts): one leads the hanging motor by its tail, one lowers with the hand chain. The clock is the way of the car. */
+  /** Operation 10 (hoist.ts): one leads the hanging motor over by its tail and goes round to its front end, one takes the tail on the platform; both lower. The clock is the way of the car. */
   private atHoist(s: Seat, g: Goal, c: Car, t: number, line: 1 | 2 | 3): void {
-    const slot = s.side > 0 ? 0 : 1, spot = hoistSpot(slot, c), p = dropPhase(dropAt(c)), a = this.agents.get(s.m)!, v = this.lineAt(`chassis.B.line${line}`, t).v;
+    const slot = s.side > 0 ? 0 : 1, way = dropAt(c), spot = hoistSpot(slot, c), p = dropPhase(way, slot), a = this.agents.get(s.m)!, v = this.lineAt(`chassis.B.line${line}`, t).v;
     const there = this.jump || Math.hypot(a.x - spot.x, a.z - spot.z) < 0.08;
     Object.assign(g, { ...spot, key: `hoist:${c.id}`, action: p && there ? "work" : "wait", reach: "waist", target: [c.x, 1.5, spot.z], carrying: null, going: "walk", fixed: there });
+    if (!slot && way >= DROP.let && !there) { const x = c.x - ROUND_FRONT; g.via = Math.abs(a.x - x) > 0.1 && a.z > spot.z + 0.8 ? [[x, a.z - 0.35], [x, spot.z + 0.3]] : a.z > spot.z + 0.35 ? [[x, spot.z + 0.3]] : undefined; g.by = t + (Math.max(0, DROP.front - way) / Math.max(v, 0.001)) * 1000; }
     a.inside = true; // he stands between the wheels' places: there are none on the car yet
-    if (p && there) g.handling = { part: "hoist_motor", at: "", slot, crew: 2, phase: p.phase, u: p.u, ms: (p.m / Math.max(v, 0.001)) * 1000, carId: c.id };
+    if (p && there) g.handling = { part: "hoist_motor", at: p.at, slot, crew: 2, phase: p.phase, u: p.u, ms: (p.m / Math.max(v, 0.001)) * 1000, carId: c.id };
   }
   /**
    * Tank, dash and radiator (fetch.ts), never without his hands. When his operation begins he takes the part from the table, brings it over and puts it on; the rest of the operation he works on it.
@@ -574,6 +577,7 @@ export class ChoreoB {
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
       } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => roundColumn(p, q)); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
+      if (g.y === undefined) a.y = plankAt(a.x, a.z);
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
       if (sit && !a.moving) a.pose.speed = 0;

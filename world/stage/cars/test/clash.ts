@@ -61,7 +61,7 @@ export interface Found { rows: Clash[]; left: Left[] }
 /** Solid things of the hall on a grid of 3 cm: from where to where each cell is filled. Open crates and tubs count as full. */
 export interface Solid { name: string; inv: THREE.Matrix4; m: THREE.Matrix4; r: number; c: THREE.Vector3; g: Grid }
 export interface Grid { x0: number; z0: number; nx: number; nz: number; lo: Float32Array; hi: Float32Array }
-const CELL = 0.03, SOLID = /^(barrels?\d*|crates\d|scrap_bin|tin_box|sill_junk\d|rack_\w+|shelf\d|bench\d|bench_vice\d|trestle|column_[ab]|(east|west)_(pier|bay\w*)|door_leaf|end_wall|pail|buckets?|crib_\w+|stool|oil_can|jug|tank_pile\d|wheel_row\d|wash_trough|wall_bench\d|hydrant|pole)$/, UNDER = /^(rack|shelf|bench|wall_bench|trestle|crib|stool|wash)/;
+const CELL = 0.03, SOLID = /^(barrels?\d*|crates\d|scrap_bin|tin_box|sill_junk\d|hoist_plank|rack_\w+|shelf\d|bench\d|bench_vice\d|trestle|column_[ab]|(east|west)_(pier|bay\w*)|door_leaf|end_wall|pail|buckets?|crib_\w+|stool|oil_can|jug|tank_pile\d|wheel_row\d|wash_trough|wall_bench\d|hydrant|pole)$/, UNDER = /^(rack|shelf|bench|wall_bench|trestle|crib|stool|wash)/;
 /** Things of the hall that stand in the plan but are not looked at, by year. */
 export function unasked(): Record<Year, string[]> { const l = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../../../assets/stage/hall/layout.json"), "utf8")) as { sets: Record<Year, Record<string, unknown>> }; const y = (k: Year): string[] => Object.keys(l.sets[k]).filter((n) => !SOLID.test(n)).sort(); return { "1913": y("1913"), "1914": y("1914") }; }
 export async function hall(): Promise<Record<Year, Solid[]>> {
