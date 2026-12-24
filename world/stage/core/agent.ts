@@ -2,6 +2,7 @@
 // there. He never jumps while time runs at walking pace; after a scrub or a load he is placed.
 
 import type { Handling, ManAction, ManPose, WorkReach, Posture } from "../contract";
+import { freeWay } from "./free";
 import { length, type P2 } from "./route";
 
 export interface Goal {
@@ -113,6 +114,22 @@ export class Agent {
     if (this.left < this.least - 0.05 || this.left > this.least + 1.5) { this.least = this.left; this.stood = 0; } else this.stood += dt;
     return this.stood > HELD;
   }
+  /** Where he was when he last got on, and for how long he has only marked time since (s). */
+  private mark: P2 = [0, 0]; private idle = 0;
+  /** On a way from free.ts: it already goes round everything that stood there. */
+  free = false;
+  /** Has he walked for a second without leaving the spot? */
+  marksTime(dt: number): boolean {
+    if (Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) > 0.25) { this.mark = [this.x, this.z]; this.idle = 0; } else this.idle += dt;
+    if (this.idle < 1) return false; this.idle = 0; return true;
+  }
+  /** Takes a new way as far as the first point of the old one that can be reached, or to his place. */
+  goFree(boxes: Box[], men: Agent[]): void {
+    const near = boxes.filter((b) => b.x1 > this.x - 4 && b.x0 < this.x + 4 && b.z1 > this.z - 4 && b.z0 < this.z + 4), others = men.filter((o) => o !== this && Math.abs(o.x - this.x) < 4 && Math.abs(o.z - this.z) < 4), last = this.path.length - 1;
+    let k = 0; while (k < last && (Math.hypot(this.path[k][0] - this.x, this.path[k][1] - this.z) < 1.5 || near.some((b) => this.path[k][0] > b.x0 - 0.21 && this.path[k][0] < b.x1 + 0.21 && this.path[k][1] > b.z0 - 0.21 && this.path[k][1] < b.z1 + 0.21))) k++;
+    const w = freeWay([this.x, this.z], this.path[k], near, others); if (!w) return;
+    this.path = [...w, ...this.path.slice(k + (Math.hypot(w[w.length - 1][0] - this.path[k][0], w[w.length - 1][1] - this.path[k][1]) < 0.05 ? 1 : 0))]; this.left = length([this.x, this.z], this.path); this.free = true; this.stood = 0; this.least = Infinity; this.round = [];
+  }
   /** Round behind the back of a man who stands at his work, then to his own place from behind. */
   behind(o: Agent): void {
     const g = this.goal!, back = (x: number, z: number, h: number): P2 => [x - ROOM * Math.sin(h), z - ROOM * Math.cos(h)]; this.stood = 0; this.least = Infinity;
@@ -148,7 +165,7 @@ export class Agent {
     if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
       this.path = g.track || direct < 0.35 ? [[g.x, g.z]] : [...(g.via ?? []), ...(g.via ? [[g.x, g.z] as P2] : route([this.x, this.z], [g.x, g.z]))];
-      this.off = this.steps = false;
+      this.off = this.steps = this.free = false;
       const back = !!g.back && this.path.length > 1 && Math.hypot(this.path[0][0] - this.x, this.path[0][1] - this.z) < SHORT;
       if (this.path.length > 1 && !g.led) this.path = back ? [this.path[0], ...rounded(this.path[0], this.path.slice(1))] : rounded([this.x, this.z], this.path);
       this.backing = back ? this.path.length : 0;
@@ -266,8 +283,15 @@ function goRound(m: Agent, l: Box[], x: number, z: number, dt: number): void {
   while (m.path.length > 1 && m.path[0][0] > b.x0 - 0.21 && m.path[0][0] < b.x1 + 0.21 && m.path[0][1] > b.z0 - 0.21 && m.path[0][1] < b.z1 + 0.21) m.path.shift();
   // the side is judged by where he wants to go; a neighbour may have pushed him against it from the side
   const to = m.path[0], dx = to[0] - m.x, dz = to[1] - m.z;
-  const r = 0.3, alongZ = Math.abs(dx) > Math.abs(dz), ends = alongZ ? [b.z0 - r, b.z1 + r] : [b.x0 - r, b.x1 + r], far = alongZ ? (dx > 0 ? b.x1 + r : b.x0 - r) : dz > 0 ? b.z1 + r : b.z0 - r;
-  const ways = ends.map((e): P2[] => (alongZ ? [[m.x, e], [far, e]] : [[e, m.z], [e, far]])), cost = (w: P2[]) => length([m.x, m.z], [...w, to]);
+  // both ends may lead into the next thing (a kit laid down close to a car): then the two count as one, or he would stand between them for good
+  const r = 0.3, alongZ = Math.abs(dx) > Math.abs(dz), cost = (w: P2[]) => length([m.x, m.z], [...w, to]), shut = (w: P2[], c: Box): Box | undefined => l.find((q) => q !== c && w.some(([px, pz]) => px > q.x0 - 0.2 && px < q.x1 + 0.2 && pz > q.z0 - 0.2 && pz < q.z1 + 0.2));
+  let c: Box = b, ways: P2[][] = [];
+  for (let i = 0; i < 4; i++) {
+    const ends = alongZ ? [c.z0 - r, c.z1 + r] : [c.x0 - r, c.x1 + r], far = alongZ ? (dx > 0 ? c.x1 + r : c.x0 - r) : dz > 0 ? c.z1 + r : c.z0 - r;
+    ways = ends.map((e): P2[] => (alongZ ? [[m.x, e], [far, e]] : [[e, m.z], [e, far]]));
+    const s = ways.map((w) => shut(w, b)); if (!s[0] || !s[1]) { if (s[0]) ways = [ways[1], ways[1]]; else if (s[1]) ways = [ways[0], ways[0]]; break; }
+    const o = s.reduce((x, y) => ({ x0: Math.min(x!.x0, y!.x0), x1: Math.max(x!.x1, y!.x1), z0: Math.min(x!.z0, y!.z0), z1: Math.max(x!.z1, y!.z1) }))!; c = { x0: Math.min(c.x0, o.x0), x1: Math.max(c.x1, o.x1), z0: Math.min(c.z0, o.z0), z1: Math.max(c.z1, o.z1) };
+  }
   m.round = cost(ways[0]) <= cost(ways[1]) ? ways[0] : ways[1]; m.path.unshift(...m.round);
 }
 
@@ -330,7 +354,8 @@ export function separate(men: Agent[], boxes: Box[], dt: number, guest: { x: num
     const x = m.x, z = m.z; pushOut(m, l, 0.2);
     // a corner of his way that lies in an outline cannot be reached: he goes on to the next, or he would press against it for good
     if (m.path.length > 1 && (m.x !== x || m.z !== z) && Math.hypot(m.path[0][0] - m.x, m.path[0][1] - m.z) < 0.35 && l.some((b) => m.path[0][0] > b.x0 - 0.2 && m.path[0][0] < b.x1 + 0.2 && m.path[0][1] > b.z0 - 0.2 && m.path[0][1] < b.z1 + 0.2)) m.path.shift();
-    if (!m.inside) goRound(m, l, x, z, dt);
+    if (!m.inside && !m.free) goRound(m, l, x, z, dt);
+    if (m.path.length && m.left > 0.4 && m.marksTime(dt)) m.goFree(boxesFor(m, boxes), men);
     if (!m.inside) continue;
     // not thrown out at once
     const d = Math.hypot(m.x - x, m.z - z), most = 1.2 * dt;
