@@ -47,7 +47,7 @@ export function arrivals(c: CarPose, has: ReadonlySet<string>): Arrival[] {
   switch (opNo(w.op)) {
     case 1: if (p > 0.45) add("brackets", {}); break;
     case 2: if (p > 0.3) add("springs", { y: 0.16 * (1 - ease((p - 0.3) / 0.35)) }); break;
-    case 3: add("front_axle", { y: -0.22 * (1 - ease(p / 0.4)), z: 0.3 * (1 - ease(p / 0.3)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.15) / 0.45)), z: -0.4 * (1 - ease((p - 0.1) / 0.35)) }); break;
+    case 3: add("front_axle", { y: -0.22 * (1 - ease((p - 0.36) / 0.3)), z: 0.3 * (1 - ease((p - 0.36) / 0.25)) }); add("rear_axle", { y: -0.16 * (1 - ease((p - 0.36) / 0.36)), z: -0.4 * (1 - ease((p - 0.36) / 0.3)) }); break; // not before the men who bring the frame are back at them (D259)
     case 4: if (p > 0.35) add("front_guards", {}); break;
     case 8: break; // the tank comes in a man's hands with its fittings (fetch.ts), as does the radiator; the dash: carry.ts
     case 10: break; // the motor hangs on the hoist (Plant.motors)

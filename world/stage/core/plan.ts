@@ -28,6 +28,8 @@ export const CAR = { front: 1.78, rear: 1.66, axle: 1.27, wheelR: 0.381, hub: 0.
 export const COLUMN_HALF = 0.31;
 /** Coats, buckets and small boxes stand against the north and south faces of the columns, so deep (m, hall): men go round them. */
 export const COLUMN_THINGS = 0.3;
+/** What stands against the piers of the east wall (pails, hall) reaches out to here (x, m): behind the men of line 1. */
+export const EAST_THINGS = 249.37;
 export const COLUMN_X = JOHN_R.rowsX.map(wx); // [middle row, west row]
 /** The switchboards on the west face of the west row's columns stand out so far (m, hall). */
 export const COLUMN_BOARD = 0.21;

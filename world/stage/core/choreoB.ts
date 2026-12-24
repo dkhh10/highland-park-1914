@@ -13,7 +13,7 @@ import type { Spot } from "../handling";
 import { DROP, dropAt, dropPhase, hoistSpot, PLANK, plankAt } from "../hoist";
 import { PLACES_1914 } from "./places";
 import { FETCHED, fetchSide, HELD, FITTING_OPS, LINE_OPS, SIDE_SLOTS, opNumber, type Anchor, CARRY } from "./ops";
-import { B, CAR, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
+import { B, CAR, EAST_THINGS, COLUMN_HALF, COLUMN_THINGS, COLUMN_X, COLUMN_Z, columnBox, HALL, NORTH, ZONES, carYOnRail, local, wx, wz } from "./plan";
 import type { P2 } from "./route";
 import { wayToKerb, type Way } from "./way";
 import { WheelCrew, type WheelMan } from "./wheels";
@@ -422,7 +422,10 @@ const front = before(u.id, R.x, R.s);
       const back = row.map((r, i) => {
         if (r.pin || works(i)) return 0; let d = side < 0 && plankAt(x, B.southZ - pos[i]) > 0 ? OFF_PLANK : 0; // off the platform of the hoist altogether, not with half a boot on its edge
         for (let j = 0; j < row.length; j++) { const q = row[j], gap = Math.abs(pos[i] - pos[j]); if (j === i || gap >= G || !(works(j) || q.pin)) continue; const X = q.h ? q.h.x : q.lift ? null : this.hands.get(q.s.m)?.put?.x, near = X != null ? side * (X - x) : q.firm ? q.s.anchor.near : 0; d = Math.max(d, Math.sqrt(G * G - gap * gap) - near); }
-        return COLUMN_X.some((c) => Math.abs(c - (x - side * d)) < COLUMN_HALF + 0.26) && COLUMN_S.some((c) => Math.abs(pos[i] - c) < COLUMN_HALF + 0.26) ? 0 : d;
+        if (line === 1 && side < 0) d = Math.min(d, Math.max(0, EAST_THINGS - 0.36 - x));
+        const pier = d > 0 && COLUMN_S.some((c) => Math.abs(pos[i] - c) < COLUMN_HALF + COLUMN_THINGS + 0.24) ? COLUMN_X.find((c) => Math.abs(c - (x - side * d)) < COLUMN_HALF + 0.26) : undefined;
+        if (pier === undefined) return d;
+        const past = side * (x - pier) + COLUMN_HALF + 0.27; return past < 1 ? past : 0; // a pier with its pail and coat behind him: he stands beyond it, not in it and not in the man at work
       });
       row.forEach((r, i) => {
         const z = B.southZ - pos[i], w = r.w, st = w?.state ?? "starved";

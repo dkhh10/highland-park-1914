@@ -56,7 +56,7 @@ it.each(["1913", "1914"] as const)("no man of %s works at nothing", async (year:
   const bad = new Map<string, number>(), done = new Set<string>(), p = new THREE.Vector3(); let seen = 0;
   await contact({ play: (each) => {
     const P = new Plant(year); P.seek(OPENING[year]); let n = 0;
-    for (let t = 0; t < 240; t += 8) { P.step(7); let f = P.step(0.1); for (let i = 0; i < 9; i++) f = P.step(0.1); for (let z = HALL.southZ - 4; z > HALL.northZ; z -= 12) for (const yaw of [0, Math.PI]) each({ t: ++n, shot: 0, year, at: [wx(790), 1.6, z, yaw, 0], f: { ...f, dt: 1 / 30 }, clock: 1, lines: false, plant: P.t }); }
+    for (let t = 0; t < 240; t += 8) { P.step(7); let f = P.step(0.1); for (let i = 0; i < 9; i++) f = P.step(0.1); for (let z = HALL.southZ - 4; z > HALL.northZ; z -= 12) for (const yaw of [0, Math.PI]) each({ t: ++n, shot: 0, year, at: [wx(790), 1.6, z, yaw, 0], f: { ...f, dt: z === HALL.southZ - 4 && yaw === 0 ? 8 : 1 / 30 }, clock: 1, lines: false, plant: P.t }); }
   }, look: (S) => {
     for (const m of S.f.men) {
       // operations of S001 only; what a man carries is in his hands (contact.test.ts)

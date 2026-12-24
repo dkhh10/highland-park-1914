@@ -339,6 +339,10 @@ export class Plant {
     // where the car will be, and only the last 14 cm of the car's way are used to seat it.
     const st = this.hoists[l], step = f.paused ? 0 : f.dt * f.speed, near = f.cars.find((c) => { if (Math.abs(c.x - x) > 0.05) return false; const a = dropAt(c); return a >= 0 && a < DROP.unhook; });
     if (near && st.id !== near.id) Object.assign(st, { id: near.id, a: 0, r: -1 });
+    else if (!near) { // after a cut or a jump of the clock the operation can be half done: the motor is in this car already, and the hoist did not see it go in
+      const past = f.cars.find((c) => Math.abs(c.x - x) < 0.05 && dropAt(c) >= DROP.unhook && dropAt(c) < ZONES[10].endM - ZONES[10].startM && !groupsOf(f.year, c.stage, c.fitted).has("motor"));
+      if (past && st.id !== past.id) Object.assign(st, { id: past.id, a: DROP.unhook, r: BACK.end });
+    }
     const mine = f.cars.find((c) => c.id === st.id);
     if (st.id >= 0 && st.r < 0) { if (mine && near === mine) st.a = dropAt(mine); else st.r = step > 2 ? BACK.end : 0; }
     else if (st.id >= 0) st.r = step > 2 ? BACK.end : Math.min(BACK.end, st.r + step);

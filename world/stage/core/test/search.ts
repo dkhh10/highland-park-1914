@@ -135,7 +135,7 @@ async function seats14(seconds: number, only: ((op: number) => boolean) | null):
   const bare = [...cars].filter(([op]) => !seen.has(op)).map(([op]) => op); if (bare.length) console.log("no car seen at operation", bare.join(" "));
   return list.map(([key, r]): Seat => {
     const l = LINE_OPS[r.op], base = l[r.k % l.length], extra = Math.floor(r.k / l.length), a = Math.max(-1.45, Math.min(1.6, base.a - 0.7 * extra)), w = r.was[r.was.length >> 1] ?? { ahead: base.stand ?? a, out: B.standOff };
-    return { key, what: `op ${r.op} man ${r.k + 1} line ${r.line}`, men: [r.man], op: r.station, a, l: base.l, h: base.h, sides: base.side || FETCHED[r.op] ? [r.side] : [r.side, -r.side as 1 | -1], was: { ...w, side: r.side }, line: r.line, field: cars.get(r.op)!, still: still.get(`${r.op}.${r.line}`)!, z0: r.z0, z1: r.z1, y: r.y, with: r.with, stand: [...r.stand.values()], next: [], slide: [[0, 0]] };
+    return { key, what: `op ${r.op} man ${r.k + 1} line ${r.line}`, men: [r.man], op: r.station, a, l: base.l, h: base.h, sides: base.side ? [base.side] : FETCHED[r.op] ? [r.side] : [r.side, -r.side as 1 | -1], was: { ...w, side: r.side }, line: r.line, field: cars.get(r.op)!, still: still.get(`${r.op}.${r.line}`)!, z0: r.z0, z1: r.z1, y: r.y, with: r.with, stand: [...r.stand.values()], next: [], slide: [[0, 0]] };
   });
 }
 function fill(F: Field, s: Solid): void {

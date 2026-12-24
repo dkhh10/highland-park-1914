@@ -3,6 +3,7 @@
 
 import type { Handling, ManAction, ManPose, WorkReach, Posture } from "../contract";
 import { freeWay } from "./free";
+import { EAST_THINGS } from "./plan";
 import { length, type P2 } from "./route";
 
 export interface Goal {
@@ -132,7 +133,7 @@ export class Agent {
   }
   /** Round behind the back of a man who stands at his work, then to his own place from behind. */
   behind(o: Agent): void {
-    const g = this.goal!, back = (x: number, z: number, h: number): P2 => [x - ROOM * Math.sin(h), z - ROOM * Math.cos(h)]; this.stood = 0; this.least = Infinity;
+    const g = this.goal!, in_ = this.x < EAST_THINGS ? EAST_THINGS - 0.37 : Infinity /* not into what stands at the wall */, back = (x: number, z: number, h: number): P2 => [Math.min(in_, x - ROOM * Math.sin(h)), z - ROOM * Math.cos(h)]; this.stood = 0; this.least = Infinity;
     this.path = [back(o.x, o.z, o.heading), back(g.x, g.z, g.heading), [g.x, g.z]]; this.left = length([this.x, this.z], this.path);
   }
   /** He has reached the place he was sent to; being pushed a little aside there does not count as leaving. */

@@ -24,13 +24,13 @@ class Floor {
   private readonly cells = new Map<string, number[]>();
   constructor(private readonly props: Standing[]) { props.forEach((p, i) => { for (let k = 0; k < p.cells.length; k += 4) { const q = `${Math.floor(p.cells[k] * 2)},${Math.floor(p.cells[k + 1] * 2)}`; (this.cells.get(q) ?? this.cells.set(q, []).get(q)!).push(i, k); } }); }
   /** A box on the floor, turned by h, between two heights. */
-  box(by: string, when: string, x: number, z: number, h: number, w: number, l: number, lo: number, hi: number): void {
+  box(by: string, when: string, x: number, z: number, h: number, w: number, l: number, lo: number, hi: number, steps = false): void { // `steps`: a foot ahead of him over the edge of the platform is his step up
     const co = Math.cos(h), si = Math.sin(h), r = Math.hypot(w, l);
     for (let a = Math.floor((x - r) * 2); a <= Math.floor((x + r) * 2); a++) for (let b = Math.floor((z - r) * 2); b <= Math.floor((z + r) * 2); b++) {
       const c = this.cells.get(`${a},${b}`) ?? [];
       for (let i = 0; i < c.length; i += 2) {
         const prop = this.props[c[i]], q = prop.cells, k = c[i + 1], dx = q[k] - x, dz = q[k + 1] - z, deep = Math.min(w - Math.abs(co * dx - si * dz), l - Math.abs(si * dx + co * dz));
-        if (deep < 0 || q[k + 3] < lo || q[k + 2] > hi) continue;
+        if (deep < 0 || q[k + 3] < lo || q[k + 2] > hi || (steps && prop.part === "hoist_plank" && (Math.abs(si * dx + co * dz) > 0.16 || lo > 0.1))) continue;
         const id = `${by} ${prop.part} ${prop.row}`, o = this.hits.get(id);
         if (!o) this.hits.set(id, { by, prop, deep, where: when }); else if (deep > o.deep) { o.deep = deep; o.where = when; }
       }
@@ -43,7 +43,7 @@ class Floor {
   /** Trucks that roll and men who walk on the floor. */
   frame(f: StageFrame, when: string): void {
     for (const c of f.trucks) if (c.rolled) this.box("truck", `${when} ${c.id}`, c.x, c.z, c.heading, TRUCK.w, TRUCK.l, 0, TRUCK.top);
-    for (const m of f.men) if (m.speed > 0.05 && m.y < 0.05) for (const b of MAN) this.box("man", `${when} ${m.id} ${m.action} X ${(m.x / FT).toFixed(1)} Y ${(-m.z / FT).toFixed(1)} h ${m.heading.toFixed(1)} ${m.op ?? ""}`, m.x, m.z, m.heading, b.w, b.l, b.lo, b.hi);
+    for (const m of f.men) if (m.speed > 0.05 && m.y < 0.05) for (const b of MAN) this.box("man", `${when} ${m.id} ${m.action} X ${(m.x / FT).toFixed(1)} Y ${(-m.z / FT).toFixed(1)} h ${m.heading.toFixed(1)} ${m.op ?? ""}`, m.x, m.z, m.heading, b.w, b.l, b.lo, b.hi, true); // the platform of the hoist is stepped up on (core lifts him within a step of its edge, plankAt): it is in his way only where he stands himself, not where his leading foot goes
   }
   list(name: string): string[] {
     const l = [...this.hits.values()].filter((q) => q.by === "car" || q.deep > BRUSH).map((q) => `${q.by} through ${q.prop.part} at X ${(q.prop.at[0] / FT).toFixed(1)} Y ${(q.prop.at[1] / FT).toFixed(1)}, ${(q.deep * 100).toFixed(0)} cm, ${q.where}`).sort();

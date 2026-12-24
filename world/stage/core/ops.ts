@@ -14,7 +14,7 @@ const BEFORE = 1.92, BEHIND = 0.52;
 
 /** Main line, State B, operation number to work points (one per man; more men repeat the list shifted). Each point lies on the surface of the part the operation names, measured on the finished car. */
 export const LINE_OPS: Record<number, Anchor[]> = {
-  3: [w(-1.29, 1, "low", 0.5, 0.58), w(-1.29, -1, "low", 0.5, 0.58), w(1.27, 1, "low", 0.42)], // rear spring to the shackles of the axle, which hangs lower until it is on; front axle
+  3: [w(-1.29, 1, "low", 0.5, 0.58), w(-1.29, -1, "low", 0.5, 0.58), w(1.27, 1, "low", 0.37)], // rear spring to the shackles of the axle, which hangs lower until it is on; front axle
   4: [w(1.2, 1, "waist"), w(1.2, -1, "waist")], // front axle, lamp brackets, guards
   5: [w(0.17, 1, "low", 0.47, 0.34), w(0.17, -1, "low", 0.47, 0.34)], // truss rods, rock shaft
   6: [w(1.27, 0, "waist", 0.45, 0.38)], // front spring
