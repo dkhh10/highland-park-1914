@@ -344,7 +344,7 @@ def add(m):
     import depth, fetch, crewclips, hoistclips, boardclips
     V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.misses = []; C = {}
     for name, make, module, tables in (("wheel", lambda: clips(B, m), None, ("wheel",)), ("fetch", lambda: fetch.clips(B, m), fetch, ("fetch",)), ("crew", lambda: crewclips.crew_all(B, m), crewclips, ("crew",)), ("hoist", lambda: hoistclips.hoist_all(B), hoistclips, ("hoist", "crew")), ("board", lambda: boardclips.board_all(B, m), boardclips, ("board",))): C.update(kept(B, m, name, make, module, tables))
-    f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g))
+    f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m); z = dict(np.load(f)); old = json.load(open(g)); [old.pop(q, None) for q in ("hoist_chain", "hoist_front")]
     depth.heads(B, C); bad = depth.measure(m, B, C); print("  head, neck and trunk, every point: %s" % (bad or "clear in all clips"), flush=True)
     if bad: sys.exit("body %s, inside the part" % m)
     for n, (R, r, d) in C.items():

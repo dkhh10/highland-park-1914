@@ -141,8 +141,8 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   // the heavy parts of 1913, carried by a group (world/stage/crew.ts); who only guides has his hands on top; axles and the front of the frame lie nearly on the floor
   const deep: ClipName = LOW_DOWN.has(`${h.part} ${h.slot}`) ? "crew_floor" : "crew_lift";
   if (BORNE.has(h.part)) return GUIDES.has(`${h.part} ${h.slot}`) ? once("crew_guide", h) : h.phase === "move" ? (moving ? steady("crew_walk", n, 0) : { clip: deep, phase: END(deep) }) : once(h.phase === "seat" || h.phase === "release" ? (/axle/.test(h.part) ? "crew_down" : "crew_seat") : deep, h);
-  // the motor of 1914 hangs on the hoist: one man leads it, the other is at its chain (world/stage/hoist.ts)
-  if (h.part === "hoist_motor") return h.slot === 0 ? once("hoist_lead", h) : idle("hoist_chain", n, t);
+  // the motor of 1914 on the hoist: one man leads it over by its front end and guides that down with a foot on the rail; the other is on the platform at the gear case. Both lower (world/stage/hoist.ts)
+  if (h.part === "hoist_motor") return once(h.slot ? "hoist_gear" : "hoist_lead", h);
   // the driver gets on (world/stage/board.ts)
   if (h.part === "driver") return once(h.at === "r" ? "board_r" : "board_l", h);
   if (!/^wheel/.test(h.part)) return null;
