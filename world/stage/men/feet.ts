@@ -54,6 +54,7 @@ export interface Stand { rows: Rows; bones: number; clip: string; phase: number;
 /** Keeps the feet of one man. Who walks: the bearing foot is held (`down`: 1 left, 2 right foot stands). Who stands: both are on their prints, or on the way there. `rows`: his first number in the palette; x, z: where he is drawn. Returns the metres the legs were too short. Called for every near man in every frame: no garbage unless a leg must be bent. */
 export function plant(D: Float32Array, rows: number, body: string, s: Feet, x: number, z: number, down: number, dt: number, fresh: boolean, still: Stand | null = null): number {
   if (!down && !still && s.on && s.L.down !== s.R.down) down = s.L.down ? 1 : 2;   // nobody walks on air: the last foot bears until the next one does
+  if (!still || fresh || !s.on) s.L.flies = s.R.flies = false;   // a step he broke off to walk on is over: else his next one would begin where this one did
   const G = LEGS[body], goes = s.on && !fresh, a = one(D, rows, s.L, G.L, LEG_BONES.L, s.drop, x, z, still ? true : (down & 1) !== 0, dt, goes, still && goal(still, body, "L", s.L, x, z, goes)), b = one(D, rows, s.R, G.R, LEG_BONES.R, s.drop, x, z, still ? true : (down & 2) !== 0, dt, goes, still && goal(still, body, "R", s.R, x, z, goes)); if (still) down = 3;
   s.on = true; s.short = Math.min(down & 1 ? s.L.up : Infinity, down & 2 ? s.R.up : Infinity); if (s.short === Infinity) s.short = 0; return a > b ? a : b;
 }

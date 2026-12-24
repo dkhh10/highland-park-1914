@@ -35,7 +35,8 @@ describe("parts in hand", () => {
       for (const t of [0, 1]) { const a = onTable(part, t).elements, b = supply.piece(part, t, 0, 7).elements; a.forEach((v, i) => expect(Math.abs(v - b[i]), `${part} ${i}`).toBeLessThan(0.002)); }
       for (const side of [1, -1] as const) {
         const line = side > 0 ? 0 : 1, c = car(line, -80.4), at = side > 0 ? "l" : "r", T = atTable(part, line + 1, side), C = atCar(part, c, side), old: Record<string, number[]> = {}; let far = 0;
-        const see = (phase: HandlingPhase, u: number, man: typeof T, fresh = false) => { const h = holding({ part, phase, u, at }, man, c); for (const s of ["left", "right"] as const) { const p = h[s]!.p, o = old[s]; if (o && !fresh) far = Math.max(far, Math.hypot(...p.map((v, i) => v - o[i]))); old[s] = [...p]; expect(gap(part, new THREE.Vector3(...p).applyMatrix4(h.m!.clone().invert())), `${part} ${phase} ${s}`).toBeLessThan(h[s]!.regrip ? 0.05 : 0.008); } };
+        // a hand marked regrip goes round the edge, up to 5 cm off the part (lead, 24 December); the other one stays on it, and contact.ts judges the new hold itself
+        const see = (phase: HandlingPhase, u: number, man: typeof T, fresh = false) => { const h = holding({ part, phase, u, at }, man, c); for (const s of ["left", "right"] as const) { const p = h[s]!.p, o = old[s]; if (o && !fresh && !h[s]!.regrip) far = Math.max(far, Math.hypot(...p.map((v, i) => v - o[i]))); old[s] = [...p]; expect(gap(part, new THREE.Vector3(...p).applyMatrix4(h.m!.clone().invert())), `${part} ${phase} ${s}`).toBeLessThan(h[s]!.regrip ? 0.05 : 0.008); } };
         for (const p of ["reach", "grip", "lift"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, T);
         for (const p of ["move", "seat", "release"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, C, p === "move" && u === 0);
         expect(far, part).toBeLessThan(0.06); // no jump between two phases

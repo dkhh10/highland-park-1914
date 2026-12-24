@@ -116,6 +116,8 @@ const steady = (clip: ClipName, n: number, t: number): Playing => ({ clip, phase
 export const FAST = 1.6;
 const afoot = (speed: number): ClipName => (speed > FAST ? "walk_fast" : "walk");
 /** Big parts are held broadside with the hands where `carry` has them, small ones close to the belly. */
+/** Parts that are really drawn in the hands of a man without a table of grips (world/stage/cars/carry.ts). With anything else he would hold air: he stands and walks as with free hands. */
+export const SHOWN: ReadonlySet<string> = new Set(["frame", "front_axle", "rear_axle", "motor", "tank", "dash", "radiator", "muffler"]);
 const held = (what: string | null): ClipName => (what && /small|bolt|nut|pin|tool/.test(what) ? "stand_hold" : "hold_load");
 /** Height (m) above which a driver on his way into the car is drawn sitting. */
 const SEAT = 0.45;
@@ -158,6 +160,7 @@ function handles(h: Handling, n: number, t: number, moving: boolean): Playing | 
   }
 }
 function play(p: TimedPose, year: Year, t: number): Playing {
+  if (p.carrying && !SHOWN.has(p.carrying)) p = { ...p, carrying: null, action: p.action === "carry" ? "walk" : p.action };
   const own = p.handling && handles(p.handling, numberOf(p.id), t, p.speed > STILL); if (own) return own;
   const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
@@ -226,6 +229,19 @@ export function walk(g: Gait, p: TimedPose & { x: number; z: number; heading?: n
 /** From one gait into another both go on in step while one fades: a leg that stood still in the old one would drag the foot along. */
 export function keepStep(from: { clip: string; phase: number }[], clip: ClipName, phase: number): void {
   const to = PASS[clip]; if (to !== undefined) for (const q of from) { const own = PASS[q.clip as ClipName]; if (own !== undefined) q.phase = frac(own + phase - to); }
+}
+/** Seconds a new clip must be wanted before it shows (estimates): a man slows down, speeds up and turns round without standing for two pictures in between. */
+const SETTLE = { stand: 0.15, leave: 0.45, pace: 0.4 } as const;
+export interface Settle { clip: ClipName | ""; phase: number; next: ClipName | ""; t: number }
+export const settle = (): Settle => ({ clip: "", phase: 0, next: "", t: 0 });
+const gaits: ReadonlySet<string> = new Set(["walk", "walk_fast", "carry", "push"]), standing_ = (c: string): boolean => /^stand_|^hold_load$|^push_stand$/.test(c);
+/** What a man shows of what he is to play. A part in his hands and work at his place show at once; `cut`: he has just come into the picture, or the clock has jumped. */
+export function settled(s: Settle, p: Pick<TimedPose, "action" | "handling">, want: Playing, dt: number, cut: boolean): Playing {
+  const c = want.clip, was = s.clip, off = p.action === "walk" || p.action === "carry" || p.action === "push_truck";
+  const wait = cut || was === "" || was === c || p.handling || p.action === "work" && !gaits.has(c) ? 0 : gaits.has(was) && gaits.has(c) && !/carry|push/.test(was + c) ? SETTLE.pace : standing_(c) && (off || !standing_(was)) ? (off ? SETTLE.leave : SETTLE.stand) : standing_(was) && gaits.has(c) && !off ? SETTLE.stand : 0;
+  if (s.next !== c) { s.next = c; s.t = 0; } else s.t += dt;
+  if (wait > 0 && s.t < wait) { if (!CLIPS[was as ClipName].phases) s.phase = frac(s.phase + dt / CLIPS[was as ClipName].seconds); return { clip: was as ClipName, phase: s.phase }; }
+  s.clip = c; s.phase = want.phase; return want;
 }
 /** Which way his steps run: -1 when he goes to his right in carry_side, or backwards with a load. */
 export const steps = (s: Side): number => (s.on ? (s.across < 0 ? -1 : 1) : (s.along ?? 0) < -0.4 ? -1 : 1);

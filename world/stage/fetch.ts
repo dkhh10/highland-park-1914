@@ -47,7 +47,7 @@ export const FETCH: Record<FetchPart, Fetch> = {
     near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
     // the slide brings the board up to 1.65 m: nobody of 1.63 m reaches over that without his face in it, so his upper hand first lies on the front face at the
     // upright edge before him, the thumb round it, and keeps the board from tipping. When the board has come down it goes over the top edge and stays there
-    top: { p: [0.31, 1.217, 0.559], out: [0, -1, 0], fingers: [0, 0, -1], thick: 0 },
+    top: { p: [0.35, 1.181, 0.559], out: [0, -1, 0], fingers: [0, 0, -1], thick: 0 },
     first: { p: [0.34, 1.05, 0.571], out: [0, 0, -1], fingers: [-0.64, 0.77, 0], thick: 0 },
     under: { p: [0.26, 0.635, 0.56], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.33, 0.635, 0.549],
     at: { a: 0.55, l: 0.87 }, table: 0.71, hold: { up: 1.16, ahead: 0.62, turn: 118 }, over: [0.04, 0.16, 0], kg: 14,
