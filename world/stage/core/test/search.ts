@@ -88,6 +88,7 @@ function clash(A: Float32Array, ha: number, C: Float32Array, hc: number): { deep
 const POST = (a: number, l: number): Float32Array => new Float32Array([l, 0.25, a, l, 1.55, a, 0.17]);
 
 /** Neither machine nor part (bodies.ts), and what is in hands or rolls past. */
+// The tool box of 1913 lies beside its car at a place drawn by chance (cars/plant.ts, estimate): it has to keep clear of the men's places, not they of it.
 const LOOSE = /^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide|friction|truck\w*|cradle)$/;
 interface Thing { part: string; key: string; m: THREE.Matrix4 }
 const lod = (n: string): THREE.BufferGeometry => { const l = parts.get(n)!.lods; return l[Math.min(2, l.length - 1)]; };
@@ -98,7 +99,7 @@ const into = (x: number, y: number, z: number, h: number): THREE.Matrix4 => new 
 async function snapshots(year: Year, times: number[], each: (t: number, things: Thing[], f: StageFrame, P: Plant, eye: THREE.Vector3) => void): Promise<void> {
   const P = new Plant(year); P.seek(OPENING[year]); let n = 0;
   await contact({ play: (go: (l: Look) => void) => { for (let i = 0; i < times.length; i++) { const f = { ...P.step(Math.max(0.1, times[i] - (times[i - 1] ?? 0))), dt: 1 / 30, men: [] }; for (let z = HALL.southZ - 4; z > HALL.northZ; z -= 12) for (const yaw of [0, Math.PI]) go({ t: ++n, shot: i, year, at: [wx(790), 1.6, z, yaw, 0], f, clock: 1, lines: false, plant: P.t }); } },
-    look: (Q) => each(Q.f.t, [...Q.now.values()].filter((s) => !LOOSE.test(s.part) && !s.key.startsWith("h/") && Math.hypot(s.c.x - Q.eye.x, s.c.z - Q.eye.z) < 13).map((s) => ({ part: s.part, key: s.key, m: s.m })), Q.f, P, Q.eye) });
+    look: (Q) => each(Q.f.t, [...Q.now.values()].filter((s) => !LOOSE.test(s.part) && !(year === "1913" && s.part === "tools") && !s.key.startsWith("h/") && Math.hypot(s.c.x - Q.eye.x, s.c.z - Q.eye.z) < 13).map((s) => ({ part: s.part, key: s.key, m: s.m })), Q.f, P, Q.eye) });
 }
 const own = (t: Thing): number => { const n = Number(t.key); return t.key !== "" && Number.isInteger(n) ? (t.part.startsWith("wheel_") ? Math.floor(n / 4) : n) : NaN; };
 
