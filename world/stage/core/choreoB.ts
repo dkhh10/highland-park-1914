@@ -20,8 +20,6 @@ import { WheelCrew, type WheelMan } from "./wheels";
 
 /** Metres of the car's way before the zone of operation 10 when its men take their places at the hoist: 15 s (estimate). */
 const HOIST_READY = 0.45;
-/** On his way from the tail of the motor to its front end he keeps this far from the axis (m): past brackets and guard irons. */
-const ROUND_FRONT = 0.98;
 /** He faces his work when no more than this is missing (rad, 3 degrees). */
 const FACING = 0.052;
 
@@ -487,12 +485,11 @@ export class ChoreoB {
     const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && a < DROP.unhook; });
     return c && (dropAt(c) >= 0 || w?.state !== "working" || w.unit === c.id) ? c : null;
   }
-  /** Operation 10 (hoist.ts): one leads the hanging motor over by its tail and goes round to its front end, one takes the tail on the platform; both lower. The clock is the way of the car. */
+  /** Operation 10 (hoist.ts): one leads the hanging motor over by its front end, one takes the tail on the platform; both lower. The clock is the way of the car. */
   private atHoist(s: Seat, g: Goal, c: Car, t: number, line: 1 | 2 | 3): void {
-    const slot = s.side > 0 ? 0 : 1, way = dropAt(c), spot = hoistSpot(slot, c), p = dropPhase(way, slot), a = this.agents.get(s.m)!, v = this.lineAt(`chassis.B.line${line}`, t).v;
+    const slot = s.side > 0 ? 0 : 1, spot = hoistSpot(slot, c), p = dropPhase(dropAt(c), slot), a = this.agents.get(s.m)!, v = this.lineAt(`chassis.B.line${line}`, t).v;
     const there = this.jump || Math.hypot(a.x - spot.x, a.z - spot.z) < 0.08;
     Object.assign(g, { ...spot, key: `hoist:${c.id}`, action: p && there ? "work" : "wait", reach: "waist", target: [c.x, 1.5, spot.z], carrying: null, going: "walk", fixed: there });
-    if (!slot && way >= DROP.let && !there) { const x = c.x - ROUND_FRONT; g.via = Math.abs(a.x - x) > 0.1 && a.z > spot.z + 0.8 ? [[x, a.z - 0.35], [x, spot.z + 0.3]] : a.z > spot.z + 0.35 ? [[x, spot.z + 0.3]] : undefined; g.by = t + (Math.max(0, DROP.front - way) / Math.max(v, 0.001)) * 1000; }
     a.inside = true; // he stands between the wheels' places: there are none on the car yet
     if (p && there) g.handling = { part: "hoist_motor", at: p.at, slot, crew: 2, phase: p.phase, u: p.u, ms: (p.m / Math.max(v, 0.001)) * 1000, carId: c.id };
   }
