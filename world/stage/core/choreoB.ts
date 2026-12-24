@@ -37,6 +37,11 @@ function roundColumn(p: P2, q: P2, deep = 0): P2[] {
 }
 /** The same for a way with corners. */
 const roundColumns = (from: P2, way: P2[]): P2[] => way.flatMap((q, i) => roundColumn(i ? way[i - 1] : from, q));
+/** To and from a place close at a car: straight out to the lane beside the line, along it, and straight in again. That is the way in which the search (places.ts) found free; slantwise he went through brackets and wheels. */
+function besideCar(p: P2, q: P2): P2[] {
+  if (Math.abs(p[1] - q[1]) < 0.25) return [q]; const X = B.lineX.reduce((a, b) => (Math.abs(b - q[0]) < Math.abs(a - q[0]) ? b : a)), lane = X + Math.sign(q[0] - X) * B.standOff, near = (x: number): boolean => (x - X) * Math.sign(q[0] - X) > 0 && Math.abs(x - X) < B.standOff - 0.1;
+  return [...(near(p[0]) ? [[lane, p[1]] as P2] : []), ...(near(q[0]) ? [[lane, q[1]] as P2] : []), q];
+}
 
 interface Car {
   id: number; x: number; y: number; z: number; heading: number; stage: string | null; rolled: number;
@@ -573,7 +578,7 @@ export class ChoreoB {
         const d = Math.hypot(g.x - a.x, g.z - a.z), on = a.goal?.key === g.key && !a.moving && Math.abs(a.y - g.y!) < 0.1, k = on || d < 0.04 || d < CLIMB * dt ? 1 : (CLIMB * dt) / d, up = Math.min(1, (d * (1 - k)) / (BESIDE - SEAT[1]));
         a.goal = g; a.path = []; a.left = 0; a.v = 0; a.moving = k < 1; // a step up, not a man who sits already
         a.x += (g.x - a.x) * k; a.z += (g.z - a.z) * k; a.y = g.y! * (1 - up * up * (3 - 2 * up)); a.heading = turnTo(a.heading, g.heading, 4 * dt);
-      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => roundColumn(p, q)); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
+      } else { a.step(g.via ? { ...g, via: roundColumns([a.x, a.z], [...g.via, [g.x, g.z]]).slice(0, -1) } : g, t, dt, (p, q) => (g.key.startsWith("line:") ? roundColumns(p, besideCar(p, q)) : roundColumn(p, q))); if (a.inside && !this.close.has(a.id) && !this.boxes.some((b) => a.x > b.x0 - 0.12 && a.x < b.x1 + 0.12 && a.z > b.z0 - 0.12 && a.z < b.z1 + 0.12)) a.inside = false; }
       if (g.y === undefined) a.y = plankAt(a.x, a.z);
       const sit = g.key.startsWith("sit:");
       a.write(dt > 0 && !this.jump ? Math.hypot(a.x - x0, a.z - z0) / dt : 0);
