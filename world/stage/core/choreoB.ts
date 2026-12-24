@@ -406,6 +406,13 @@ export class ChoreoB {
           if (Math.abs(d) < need) pos[i] = c + (d < 0 ? -need : need);
         }
       }
+      // a waiting man between two who keep their places has no room along the line: he steps back from the car, so far that he is clear of the man at work
+      const works = (i: number): boolean => { const r = row[i]; return r.firm && Math.abs(r.on!.z - r.s.anchor.stand! - (B.southZ - pos[i])) < 0.06; }; // he has a car, and stands where he can work on it
+      const back = row.map((r, i) => {
+        if (r.pin || works(i)) return 0; let d = 0;
+        for (let j = 0; j < row.length; j++) { const q = row[j], gap = Math.abs(pos[i] - pos[j]); if (j === i || gap >= G || !(works(j) || q.pin)) continue; const X = q.h ? q.h.x : q.lift ? null : this.hands.get(q.s.m)?.put?.x, near = X != null ? side * (X - x) : q.firm ? q.s.anchor.near : 0; d = Math.max(d, Math.sqrt(G * G - gap * gap) - near); }
+        return COLUMN_X.some((c) => Math.abs(c - (x - side * d)) < COLUMN_HALF + 0.26) && COLUMN_S.some((c) => Math.abs(pos[i] - c) < COLUMN_HALF + 0.26) ? 0 : d;
+      });
       row.forEach((r, i) => {
         const z = B.southZ - pos[i], w = r.w, st = w?.state ?? "starved";
         const op = w?.op ?? null, prog = op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1;
@@ -431,7 +438,7 @@ export class ChoreoB {
           heading -= side * (turn > 0.25 ? turn + idle * 0.3 : idle);
         }
         out.set(r.s.m, {
-          key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x: x + side * near, z, heading, action: work && target ? "work" : st === "resting" ? "rest" : "wait",
+          key: `line:${line}:${side}:${r.s.station}:${r.s.k}`, x: x + side * (near > 0 ? near : -back[i]), z, heading, action: work && target ? "work" : st === "resting" ? "rest" : "wait",
           reach: r.s.anchor.reach, op: op?.id ?? null, progress: prog, target: work ? target : null, posture: work && target ? r.s.anchor.posture : undefined, carrying: !r.on && r.next < 1.8 ? (HELD[opNumber(r.s.st)] ?? null) : null, max: 1.3,
         });
         const o = this.agents.get(r.s.m)!; // his place is close at the car, between its axles, until he has stepped back
@@ -462,7 +469,7 @@ export class ChoreoB {
       const x = wx(q.X), z = wz(q.Y), slots = SIDE_SLOTS[st.ordinal + 1] ?? SIDE_SLOTS[2];
       list.forEach((s, i) => {
         const w = W.get(s.m), [a, l] = slots[i % slots.length], [gx, gz] = local(x, z, NORTH, a, l), op = w?.op ?? null, work = w?.state === "working";
-        out.set(s.m, { key: `side:${id}:${i}`, x: gx, z: gz, heading: faceTo(gx, gz, x, gz), action: work ? "work" : w?.state === "resting" ? "rest" : "wait", reach: "waist", op: op?.id ?? null, progress: op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1, target: work ? [gx + Math.sign(x - gx) * Math.min(0.6, Math.abs(x - gx)), 0.75, gz] : null, carrying: null });
+        out.set(s.m, { key: `side:${id}:${i}`, x: gx, z: gz, heading: faceTo(gx, gz, x, gz), action: work ? "work" : w?.state === "resting" ? "rest" : "wait", reach: "waist", op: op?.id ?? null, progress: op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1, target: work ? [x + Math.sign(gx - x) * 0.3, FRAME_SEAT_SIDE + 0.08, Math.max(z - 1.27, Math.min(z + 1.33, gz))] : null, carrying: null });
       });
     }
     // drivers
