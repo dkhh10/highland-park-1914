@@ -2411,3 +2411,11 @@ This section replaces all earlier pause notes and handovers. Read: `CLAUDE.md`, 
 **State, 2026-12-23 late afternoon.** `showpiece` was pushed at Dennis's word (6161f445; later commits are local). Cars finished an interim state and WAITS for men's bake: stage-cars 756f3ab4 (stage-hall 154c5232 merged). After men's commit, resume cars: merge, door sill change (`stage-cars/build/sillfix.py`, never run), type check, handling and contact tests, both full lists one after the other. The palm test fails on the old clips on purpose (front axle up to 22.8 cm, rear axle 11.8, frame lift 8.5). Core: explains the failing tests (tour.test.ts and others), caption at 22.5 s, crew size for both axles, F45, M7, M8. Hall: sill_junk1, and why its check missed it. Men: solver for bodies B, C (hoist), D, then the bake. No clip has gone to a critic since M1 and M2 failed.
 
 **State, 2026-12-23, 22:00.** Men's first bake is in (stage-men cf71e369: clips, bones, code; 63 of 63 tests by their own run). Cars merges it and runs both full lists now; the findings go into ONE second bake with F31/F32 (method change: no borrowed folds for the eight moments), F44, F51, F52, wrists, F30 in turns, rear-axle places. Then lists again, then films to fresh critics, the wheel first. Drafts: `build/clips/1913_motor_carried_draft.mp4`, `1914_radiator_draft.mp4`. Core (3cefa8cf and later) waits with code for F45, F50, M7, M8 merged with cars' and hall's branches.
+
+### State, 2026-12-24, 01:30
+
+- **Core** (b6d258f4 and one fix after it): all 26 stage test files run by core, 24 green; stance (carriers of 1913 too fast) and audio (footsteps) red until men's second bake. New permanent tests: crews (F35), points (F57). Hall e2e3d08b merged there.
+- **Men**: second bake running, body by body. Lead looked at body C: motor lift good, low work too deep in the knees; corrected before bodies B and D. End later than 02:30.
+- **Cars** (3d5088a7): waits for men, then both full lists, once.
+- **Order after the bake**: core merges men and cars, all stage tests, cars' two lists, two films, lead looks in dense frames, wheel to a fresh critic first, then M2 and the rest.
+- Nothing confirmed by a critic. No numbers re-run by the lead since D258. Nothing pushed since 6161f445.
