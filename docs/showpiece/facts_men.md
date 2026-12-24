@@ -55,6 +55,8 @@ What was built from it, and what is estimate on top:
 | Shirts open 8 cm below the collar, one cut 11.5 cm | "soft open collar", facts_workforce.md 2.1 | depth estimate |
 | Waiting: still for 3 to 9 s, then a shift of weight in 2 to 6 s | | estimate |
 | Blink every 2.2 to 6 s, gaze held 0.6 to 2 s | | estimate |
+| Apron: neck loop 24 mm wide, strings tied behind in a bow with two ends of 8 to 10 cm | usual work apron; S379 shows long light aprons, the knot is not seen | estimate |
+| A free arm turns at most 510 degrees a second (17 in 1/30 s) for any bone against the one before it | quick reach or letting go; the grips are untouched by it | estimate |
 | Grease on thighs, cuffs and apron, sweat at armpit and back, shine at the knee | where the work puts it | estimate |
 
 | Stains: own place and size per man, three in ten nearly clean, the foreman clean | | estimate |

@@ -86,8 +86,10 @@ def atwork(B, add):
             if m < .002: break
         R = B.look(R, r, c, .6); F, A = [], []
         for t in range(T):   # the nut between the tips: its axis at right angles to the line thumb to fingers, along the hand
-            p = tips(B, R[t], r[t]); q = (p[1] + p[2]) / 2; x = unit3_(q - p[0]); z = np.cross(x, p[1] - p[2]); z = z * np.sign(z @ (R[t][BI["hand.R"]] @ (B.J[BI["f21.R"]] - B.J[BI["hand.R"]]))); z = unit3_(z - x * (x @ z)); F.append(np.stack([x, np.cross(z, x), z], 1)); A.append((p[0] + q) / 2)
-        print("  %s: fingertips %.1f mm from the work" % (name, 1000 * m)); put(name, R, r, h, rail=c, tool="bolt", frame=np.array(F), at=np.array(A), hits=[dict(phase=.375, hand="R", kind="set", gain=gains[0]), dict(phase=.875, hand="R", kind="set", gain=gains[1])])
+            p = tips(B, R[t], r[t]); q = (p[1] + p[2]) / 2; x = unit3_(q - p[0]); z = np.cross(x, p[1] - p[2]); z = unit3_(z - x * (x @ z)); F.append(np.stack([x, np.cross(z, x), z], 1)); A.append((p[0] + q) / 2)
+        F = np.array(F); along = np.einsum("tij,j->ti", R[:, BI["hand.R"]], B.J[BI["f21.R"]] - B.J[BI["hand.R"]])
+        if (F[:, :, 2] * along).sum() < 0: F[:, :, 1:] *= -1   # one sign for the whole clip: chosen frame by frame the bolt turned end for end when its axis stood square to the hand (body C)
+        print("  %s: fingertips %.1f mm from the work" % (name, 1000 * m)); put(name, R, r, h, rail=c, tool="bolt", frame=F, at=np.array(A), hits=[dict(phase=.375, hand="R", kind="set", gain=gains[0]), dict(phase=.875, hand="R", kind="set", gain=gains[1])])
     def pull(name, nut, rail, amps, aside=.23, **k):
         nut, rail = np.array(nut), np.array(rail); R, r, h = stand_at(B, (nut + rail) / 2 if name.startswith("line_w") else nut); T = len(R); ph = np.arange(T) / T; st, _ = strokes(ph, amps); ang = smooth_loop(np.radians(18 - 46 * st), 1.1); x = np.stack([-np.cos(ang) * .96, np.sin(ang), np.full(T, -.28)], 1); x /= np.linalg.norm(x, axis=1)[:, None]
         R, r = B.reach(R, r, lambda t: [("R", nut + x[t] * .175, -x[t], (0, -.55, 1.), (-1, .1, -.5), "wrench"), left(rail + [aside + .004 * np.sin(2 * np.pi * ph[t]), .004, .012])]); R = B.look(R, r, nut, .55)
