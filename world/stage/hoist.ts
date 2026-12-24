@@ -59,8 +59,9 @@ export function plankAt(x: number, z: number): number {
 const STEP = 0.25;
 /** Where the two men stand. */
 export function hoistSpot(slot: number, car: Car, a = dropAt(car)): Spot {
-  const z0 = B.southZ - ZONES[10].startM; if (slot) return { x: car.x + 0.62, z: z0 - 0.75, heading: -Math.PI / 2 };
-  const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - 1.12 + 0.4 * k, z: z0 - 1.97 + 0.06 * k, heading: -0.95 + 1.7 * k };
+  const z0 = B.southZ - ZONES[10].startM; // until the motor comes he waits a step back from the rail: standing upright at it he had his shins in it (8 cm)
+  if (slot) return { x: car.x + 0.62 + 0.16 * (1 - ease((a - 0.04) / 0.04)), z: z0 - 0.75, heading: -Math.PI / 2 };
+  const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - 1.06 + 0.34 * k, /* clear of the motors on the floor, which reach to 1.31 */ z: z0 - 1.97 + 0.07 * k, heading: -0.95 + 1.7 * k };
 }
 /** Metres of hand chain that have run through a hand: only while the motor goes down. A stroke is 0.35 m, then the hand goes up the chain again. */
 const RUN = 13, CYCLE = 0.5, STROKE = 0.7;
@@ -82,7 +83,7 @@ export function handChain(car: Car, slot: number): { path: V3[]; run: number; ha
   const q = r / CYCLE + slot * 0.4, f = q - Math.floor(q); return { path: chainPath(x, z, side, hx, hz, k), run: r, hand: [hx, 1.56 - CYCLE * STROKE * (f < STROKE ? f / STROKE : 1 - ease((f - STROKE) / (1 - STROKE))), hz] };
 }
 /** From here on his right hand lets go of the nose. */
-const LET = 0.185;
+const LET = 0.16;
 /** Part and palms for the two men. */
 export function hoisted(q: { phase: HandlingPhase; u: number; slot?: number }, man: Spot, car: Car | null): Held {
   if (!car) return { x: man.x, y: 0, z: man.z, yaw: man.heading, on: "hands", left: null, right: null };
