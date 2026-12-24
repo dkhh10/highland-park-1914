@@ -134,14 +134,16 @@ def wheel_lift(B):
     J = B.J; Tb = table(); F = Tb["frames"]; n = len(F); ph = Tb["phases"]; ix = np.clip(np.arange(-PAD, n + PAD), 0, n - 1); t = np.arange(-PAD, n + PAD) / FPS; T = len(ix); g = lambda f: np.array([f(F[i]) for i in ix], float)
     hub = g(lambda f: f["hub"]); mp = g(lambda f: f["man"]["p"]); my = g(lambda f: f["man"]["yaw"]); my = np.unwrap(my); (r0, r1), (l0, l1), (s0, s1), (e0, e1) = (ph[k] for k in ("regrip", "lift", "seat", "release")); held = l0 + .47 * (l1 - l0); z_hub = Tb["hub"][1]
     R, r = B.cm("115_08"); R, r = yaw_fix(R, r, R[0, 0] @ [0, 0, 1.]); r = r - r[0] * [1, 0, 1]
-    tau = track(t, [(.22, 19.), (r1 - .15, 35.), (l0 + .20, 35.6), (held, 36.6), (l1 - .05, 46.5), (s0 + .2, 47.), (s1, 47.6), (e0 + .1, 47.8), (e1 + .1, 49.)]); R, r = warp(R, r, tau)
+    tau = track(t, [(.36 * r1, 19.), (r1 - .15, 35.), (l0 + .20, 35.6), (held, 36.6), (l1 - .05, 46.5), (s0 + .2, 47.), (s1, 47.6), (e0 + .1, 47.8), (e1 + .1, 49.)])
+    # the crouch of the recording takes 0.3 s: he goes down evenly from the first step to the grip instead
+    f_ = np.linspace(19., 35., 65); y_ = np.minimum.accumulate(np.interp(f_, np.arange(len(r)), r[:, 1])) - 1e-5 * np.arange(65); k_ = ramp(t, .30 * r1, r1 - .05); mid = (t > .30 * r1) & (t < r1 - .05); tau[mid] = np.interp(-(y_[0] + (y_[-1] - y_[0]) * k_[mid]), -y_, f_); tau = np.maximum.accumulate(tau); R, r = warp(R, r, tau)
     r[:, 1] -= track(t, [(0., .05), (r1, .02), (held, .02), (l1, .245), (s1, .265), (e1, .23)])                                        # stays in his knees while he holds the wheel up
-    r[:, 2] += track(t, [(0., .0), (.75 * r1, -.07), (r1, -.05), (l0 + .1, -.05), (held, -.08), (l1, -.05), (s0 + .1, -.05), (s1, .0), (e1, .0)])       # leans back into the load, then follows the wheel on
+    r[:, 2] += track(t, [(0., .0), (.40 * r1, -.03), (.62 * r1, -.17), (.80 * r1, -.16), (r1, -.05), (l0 + .1, -.05), (held, -.08), (l1, -.05), (s0 + .1, -.05), (s1, .0), (e1, .0)])       # leans back into the load, then follows the wheel on
     r[:, 0] += track(t, [(l0, 0.), (held, .012), (l1, -.006), (s1, 0.)])
-    R = spine_pitch_t(R, track(t, [(.1, 0.), (.75 * r1, -25.), (held, -25.), (l1, -4.), (e1, 0.)]))
+    R = spine_pitch_t(R, track(t, [(.1, 0.), (.65 * r1, -30.), (held, -25.), (l1, -4.), (e1, 0.)]))
     # feet in the place's own frame: left foot, then right, one step each while he turns; then they stand
     q = np.array([[np.cos(my[0]), 0, np.sin(my[0])], [0, 1, 0], [-np.sin(my[0]), 0, np.cos(my[0])]]); from_ = lambda x, z: mp[0] * [1, 0, 1] + q @ [x, 0, z]; h_ = J[BI["foot.L"]][1] + SOLE
-    f0 = {"L": from_(.10, .16), "R": from_(-.10, -.16)}; f1 = {"L": np.array([.21, 0, .10]), "R": np.array([-.21, 0, -.10])}; when = {"L": (.02, .50), "R": (.44, .92)}; yaw1 = {"L": 20., "R": -24.}; an, fr = {}, {}
+    f0 = {"L": from_(.10, .16), "R": from_(-.10, -.16)}; f1 = {"L": np.array([.21, 0, .10]), "R": np.array([-.21, 0, -.10])}; when = {"L": (.02, .40 * r1), "R": (.35 * r1, .74 * r1)}; yaw1 = {"L": 20., "R": -24.}; an, fr = {}, {}
     for k in "LR":
         x, w, p = step(t, *when[k], f0[k], f1[k], np.degrees(my[0]) + (6 if k == "L" else -6), yaw1[k]); x[:, 1] += h_; an[k] = np.einsum("tij,tj->ti", rot((0, 1, 0), -my), x - mp * [1, 0, 1]); fr[k] = np.stack([rot((0, 1, 0), a - b) @ rot((1, 0, 0), c) for a, b, c in zip(w, my, p)])
     R, r = legs_t(B, R, r, an, fr); R, r = knees(B, R, r, .30); inv = rot((0, 1, 0), -my); loc = lambda v: np.einsum("tij,tj->ti", inv, v); hub_ = loc(hub - mp * [1, 0, 1])
@@ -244,10 +246,19 @@ def wheel_hold(B):
     """Waits for the car with the wheel at his hand: the weight on both feet, the palm on the tread, he looks at what comes and shifts a little."""
     J = B.J; R, r = B.cut("40_10", 0, 128, (90, 118), 12, 0); R = spine_pitch(R, 9, (.4, .6, .8, 1, 1, .6, .3, .1)); R, r = B.plant(R, r, {"L": (.12, .03, 10), "R": (-.11, -.05, -14)}); T = len(R); ph = np.arange(T) / T
     for i, q in enumerate((.1, .4, .7, 1, 1, .5, .2, 0)): R[:, i] = rot((0, 0, 1), np.radians(-7) * q) @ R[:, i]
-    sway = np.sin(2 * np.pi * ph); r = r - [0, .035, .02] + np.stack([.034 * sway, -.010 * sway ** 2, .010 * np.sin(4 * np.pi * ph)], 1); R[:, 0] = rot((0, 0, 1), np.radians(-3.2) * sway) @ R[:, 0]; R, r = B.legs(R, r); R = B.hang(R, r, "L")
+    sway = np.sin(2 * np.pi * ph); r = r - [0, .035, .02] + np.stack([.050 * sway, -.016 * sway ** 2, .010 * np.sin(4 * np.pi * ph)], 1); R[:, 0] = rot((0, 0, 1), np.radians(-4.5) * sway) @ R[:, 0]; R, r = B.legs(R, r); R = B.hang(R, r, "L")
     def hand(t): a = .006 * np.sin(2 * np.pi * ph[t]) / R_TREAD; pm = (0, -np.cos(a), -np.sin(a) - .10); return [("R", ROLL_AT + R_TREAD * np.array([0, np.cos(a), np.sin(a)]), across(J, "R", (.15, 0, 1.), pm), pm, (-.8, .1, -1.), TOP_GRIP)]
     B.fixed = True; R, r = B.reach(R, r, hand); B.fixed = False
-    down = ramp(ph, .52, .62) * (1 - ramp(ph, .80, .90)); return B.look(R, r, lambda i: np.array([-.9, 1.25, 3.]) * (1 - down[i]) + np.array([-.45, .75, 1.1]) * down[i], .7), r, dict(part=np.broadcast_to(ROLL_AT, (T, 3)))
+    down = ramp(ph, .52, .62) * (1 - ramp(ph, .80, .90)); return eyes_on(R, r, J, lambda i: np.array([-1.05, .95, 2.6]) * (1 - down[i]) + np.array([-1.0, .70, 1.0]) * down[i]), r, dict(part=np.broadcast_to(ROLL_AT, (T, 3)))
+
+
+def eyes_on(R, r, J, at, low=12., most=(55., 30.)):
+    """Head and neck turned so that he looks at `at(i)`, his eyes `low` degrees below the way the face points; neck and head each take a half. For a man who looks ahead: `Body.look` reckons with eyes
+    lowered by 37 degrees, right for one who bends over his work, and put the face of a waiting man up to the ceiling."""
+    for t in range(len(R)):
+        P = fk(J, R[t], r[t]); yaw0 = np.arctan2(R[t][BI["pelvis"]][0, 2], R[t][BI["pelvis"]][2, 2]); v = np.asarray(at(t), float) - P[BI["head"]] - [0, .10, .08]; yaw = np.arctan2(v[0], v[2]) - yaw0; yaw = np.clip((yaw + np.pi) % (2 * np.pi) - np.pi, *np.radians([-most[0], most[0]])); pit = np.clip(np.arctan2(-v[1], np.hypot(v[0], v[2])) - np.radians(low), *np.radians([-10, most[1]]))
+        want = rot((0, 1, 0), yaw0 + yaw) @ rot((1, 0, 0), pit); q = rlog((want @ R[t][BI["head"]].T)[None])[0]; n1, n2 = R[t][BI["neck"]].copy(), R[t][BI["neck2"]].copy(); R[t][BI["neck"]] = rexp(q * .3) @ n1; R[t][BI["neck2"]] = rexp(q * .65) @ n2; R[t][BI["head"]] = want
+    return R
 
 
 def spine_pitch_t(R, deg):

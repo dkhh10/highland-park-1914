@@ -1,3 +1,17 @@
+# Handover, 24 December, 09:40 (delete when done)
+
+- **Do not merge stage-men yet.** The code of this WIP commit needs a new `crowd.bin`; the file in the branch is still the one of 788ec866 (06:09). Until it is packed the man on the platform shows the wrong picture in the new phase `start`, and two cases of `timing.test.ts` are red for that reason. Last state to merge: 788ec866. f70846f9 (core) is merged in.
+- **Done, tested:** foot on the platform's edge (`feet.ts`, `underFoot` in `hoist.ts`, `index.ts`): `feet.test.ts` 21 of 21. `wheels.test.ts` 2 of 2 with the new wheel phase (needs `--testTimeout=400000`). Types clean.
+- **Done, not packed, not seen in the hall:** `hoistclips.py` `hoist_lead` (foot off the rail at way 0.243 to 0.284 m; bodies A, C measured: axle and rail clear, upper arm 4 cm in front_guards left; B, D not measured) and `hoist_gear` with the last phase `start` = the hoist_tail core asked for (no switch needed; C, D measured: forearm 3 cm in the frame, D thigh 4 cm in the rail). `handle.py` `wheel_hold` (eyes on the car, weight shifts) and `wheel_lift` (2.0 s; hips 0.5 m/s instead of 1.24).
+- **Two packs stopped by the guard:** chest in the tyre while he goes down (A 1.3 cm, then C 0.4 cm). Hips now 16 to 17 cm back: A and C clear, **B and D not checked with this value**.
+- **Next, in this order** (from the worktree): `for m in B D; do build/men/venv/bin/python build/men/m1/deep.py $m | grep ==; done` (want `inside: []`); `build/men/pack36.sh > build/men/pack36.log 2>&1` (10 to 30 min, ends with PACK OK; its rekey step keeps the hoist clips of A, B, C, so take "ABC" out of `build/men/rekey_fcb.py` if hoistclips.py or hoist.ts change first); `npx vitest run --maxWorkers=1 --testTimeout=400000 world/stage/men world/stage/cars/test/handling.test.ts world/stage/core/test/same.test.ts world/stage/core/test/wheels.test.ts`; `npx tsx world/stage/cars/test/clash.cli.ts 53 67` and contact for the hoist on lines 1 to 3; look at M1 and M6 in the hall; commit with `assets/stage/men/crowd.bin`, `.gz`, `clipdata.ts`; send core the hash.
+- **For core to check:** `handling.ts` STEPS.wheel regrip 2 s (min 1.5), rundown 5.38 (was 6.13); one row in `dropPhase` and `underFoot` in his `hoist.ts`. No answer yet.
+- **Shift per place: dropped, not in the code.** Search and tables are in `build/men/ease/` (`kept/`, logs e13c, e14c). Places over 3 cm: feet up to 6 cm 1914 66 to 63, 1913 21 to 18; body up to 12 cm too 66 to 56, 21 to 17. Useful are only small changes of place for `places.ts` (man's left / ahead, cm): 1914 16.0.1 0/-6, 23.0.1 0/-3, 34.0.1 -6/-1, 34.0.3 0/-6, 38.0.1 0/-2, 44.1.2 2/0, 16.1.3 -3/-4; 1913 4.4.1 0/-6, 4.5.2 1/-3 (to be confirmed with core's list).
+- **Core's list, items 4 to 8: no clip made.** Ops 41, 40, 39, 31, 29 and 1913 S1 to S4 need another place or posture height; op 44 (15 cm) and op 20 (7 cm) another place or a step to stand on. The depth in the list cannot exceed the limb's radius (shin 7.5, thigh 10.5, upper arm 4.5, forearm 3.5 cm): on thin parts that value means right through.
+- **Lead's remark on M6** (leans far over the rail, motor runs ahead of him): core checks place and timing first; the lean is unchanged on purpose.
+- **Cause found:** `Body.look` in `crowdclips.py` reckons with eyes 37 degrees lowered; for men who look ahead use `eyes_on` in `handle.py`. Other clips with far targets (push_car, wheel_lift going down) not checked for it.
+- **Still open from before:** WebGL2 and GPU cost once under the lock against D258; critics' films; F02 isolation; F38 steering men; F40; dry run of old clips (`build/men/drymiss.py`); cars' lists; proof picture of the hoist. `build/men/raw` and `build/men/cache` are needed for every pack. `cache/wear` (2.8 GB): not checked whether it is.
+
 # Facts behind the men
 
 Every value is sourced or marked **estimate**. Source ids: `docs/sources.md`.
@@ -126,3 +140,13 @@ apron here (`lifts` in `cast.ts`): cloth and part would run through each other, 
 
 So 1913 falls short of the source, most of all near the visitor's start: nearly all men numbered up to 320 are in the groups that lift axles, frames
 and motors, and beyond them no more than one man in five can wear one without two aprons side by side. Accepted by the lead, 24 Dec.
+
+## Waiting at the wheel, going down to it, and the platform (24 December, morning)
+
+| What | Value | Source |
+|---|---|---|
+| Man with a wheel who waits for the car (op 33) | looks at the axle that comes (1 m beside, 1 to 2.6 m ahead of him), one palm on the tread, his weight goes 5 cm to either side in 3 s | estimate. Before, his face pointed at the ceiling: the aim for the head reckoned with eyes lowered by 37 degrees, which is right only for a man bent over his work |
+| Turn and squat before he lifts the wheel | 2.0 s, at least 1.5 s; hips go down at most 0.54 m/s (before 1.24) | estimate; the 0.75 s more come off the run-down of the nut, the operation keeps its length |
+| Man at the front end of the hoisted motor | takes his foot off the rail at way 0.243 to 0.284 m, before the car's front axle has come up behind it | geometry of rail and axle; when he did it: estimate |
+| Man on the platform after the slings are off | bent by about 20 degrees, the left hand on the tail, for way 0.385 to 0.48 m (3.2 s), while the empty chains go up past him | estimate |
+| Feet on the platform's edge | each foot stands on what is under it (0.2 m or 0); a foot in the air rises for what lies 0.4 m ahead of its toes, at most 2 m/s | estimate |
