@@ -58,7 +58,8 @@ const COLUMN_S = COLUMN_Z.map((c) => B.southZ - c).sort((a, b) => a - b);
 const COLUMN_BOXES: Box[] = COLUMN_X.flatMap((_, i) => COLUMN_Z.map((z) => columnBox(i, z)));
 /** Frame lines of 1914 (operations 1 and 2, S001 p.142 "on moving line", leaf 164 "chain-driven ... carried to the south"): the frame starts just south of the presses, goes FIRST metres evenly while operation 1
  * lasts and SECOND while operation 2 lasts, and rides on to END by itself. FIRST is the least that leaves room for the next frame behind it. The times are those of the simulation; places and pace are estimates. */
-const SIDE_LINE = { start: wz(polyY("chassis.B.side1", 0.12)) + 1.4, end: wz(polyY("chassis.B.side1", 0.75)), first: 3.3, second: 2.1, pace: 0.2, most: 0.35, gap: 2.9 } as const;
+const PRESS = wz(polyY("chassis.B.side1", 0.12)); // cars/plant.ts: one on either side of the line, 1.05 m from its axis
+const SIDE_LINE = { start: PRESS + 1.4, end: wz(polyY("chassis.B.side1", 0.75)), first: 3.3, second: 2.1, pace: 0.2, most: 0.35, gap: 2.9 } as const;
 const FRAME_SEAT_SIDE = 0.61; // side-line track height: chassisLayout SIDE_SEAT_FT (2 ft, estimate)
 /** From the lane down to the floor beside the platform of the hoist (m). */
 const OFF_PLANK = PLANK.far + 0.25 + 0.02 - B.standOff;
@@ -477,8 +478,13 @@ const front = before(u.id, R.x, R.s);
       const st = this.layout.stations.find((s) => s.id === id)!, tf = CHASSIS_LAYOUT.transports.find((q) => q.id === st.transport)!;
       const x = wx(polylineAt(tf.path, 0.5).X), slots = SIDE_SLOTS[st.ordinal + 1] ?? SIDE_SLOTS[2], head = SIDE_LINE.start + (st.ordinal ? SIDE_LINE.first : 0);
       list.forEach((s, i) => {
+        if (!st.ordinal && i === 2) { // "one press man and two chassis-frame handlers" (S001 p.142): he stays at the press on the outer side, his hand on its bolster
+          const w = W.get(s.m), op = w?.op ?? null, work = w?.state === "working", out1 = x > wx(756) ? 1 : -1, X = x + out1 * 0.85;
+          out.set(s.m, { key: `press:${id}`, x: X, z: PRESS - 0.67, heading: 0, action: work ? "work" : w?.state === "resting" ? "rest" : "wait", reach: "waist", op: op?.id ?? null, progress: op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1, target: work ? [X, 0.88, PRESS - 0.165] : null, carrying: null });
+          return;
+        }
         // they go along with the frame they work on, their hands on it, and back to where the next one meets them
-        const w = W.get(s.m), on = w?.state === "working" && w.unit != null ? this.body.get(w.unit) : undefined, z = on?.ride ? on.z : head, [a, l] = slots[i % slots.length], [gx, gz] = local(x, z, NORTH, a, l), op = w?.op ?? null, work = !!on?.ride;
+        const w = W.get(s.m), on = w?.state === "working" && w.unit != null ? this.body.get(w.unit) : undefined, z = on?.ride ? Math.max(on.z, SIDE_LINE.start) : head, slot = slots[i % slots.length], [a, l] = !on?.ride && st.ordinal && i < 2 ? [x > wx(756) ? slot[0] : slot[0] - 0.65, Math.sign(slot[1]) * 1.37] /* the handlers of operation 1 come past here with their frame: until it is theirs the first two stand back, between the lines one beside the other */ : slot, [gx, gz] = local(x, z, NORTH, a, l), op = w?.op ?? null, work = !!on?.ride;
         out.set(s.m, { key: `side:${id}:${i}${work ? `:${on!.id}` : ""}`, x: gx, z: gz, heading: faceTo(gx, gz, x, gz), going: "walk", track: work && Math.hypot(this.agents.get(s.m)!.x - gx, this.agents.get(s.m)!.z - gz) < 0.4,  action: work ? "work" : w?.state === "resting" ? "rest" : "wait", reach: "waist", op: op?.id ?? null, progress: op ? Math.max(0, Math.min(1, (t - op.startT) / Math.max(1, op.endT - op.startT))) : -1, target: work ? [x + Math.sign(gx - x) * 0.3, FRAME_SEAT_SIDE + 0.08, Math.max(z - 1.27, Math.min(z + 1.33, gz))] : null, carrying: null });
       });
     }

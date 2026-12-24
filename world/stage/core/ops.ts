@@ -52,8 +52,8 @@ export const opNumber = (op: string | null | undefined): number => Number(/op(\d
 
 /** Side line (ops 1 and 2): men round a frame on the track, chassis-local [a, l]. */
 export const SIDE_SLOTS: Record<number, [number, number][]> = {
-  1: [[0.9, 0.78], [0.9, -0.78], [-0.6, 0.78]],
-  2: [[1.35, 0.78], [1.35, -0.78], [-1.35, 0.78], [-1.35, -0.78], [0.1, 0.78], [0.1, -0.78]],
+  1: [[0.55, 0.78], [0.55, -0.78]], // the two frame handlers; the press man stays at the press (choreoB.ts)
+  2: [[1.35, 0.78], [1.35, -0.78], [-1.35, 0.78], [-1.35, -0.78], [-0.1, 0.78], [-0.1, -0.78]],
 };
 
 /** A work place round a crosswise chassis of 1913, chassis-local. `at` = [a, l, h] the hands' work point. */
