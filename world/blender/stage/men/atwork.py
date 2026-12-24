@@ -59,6 +59,7 @@ def stand_at(B, at, move=.6, eyes=.36, far=.50, clear=.17):
                 c = 40 * max(0, sh - (arm + .02)) + 25 * max(0, .30 - sh) + 30 * max(0, eyes - d) + 2.5 * max(0, d - far) + max(0, lean - most) / 40. + lean / 160. + low * dear + .8 * abs(near) + 12 * max(0, z + clear - at[2]) + 20 * max(0, (eye[:, 2] - at[2]).max() + .06)
                 if best is None or c < best[0]: best = (c, a, low, near, lean, d, z)
     _, a, low, near, lean, d, z = best; R = stoop(a); r = np.array([0, J[0][1] + .06, z]) + sway
+    for k, yaw in (("L", 12.), ("R", -16.)): R[:, BI["thigh." + k]] = R[:, BI["shin." + k]] = rot((0, 1, 0), np.radians(yaw))   # the knee goes where the foot points; left to the captured thigh, both knees swung across each other in a deep bend
     feet = {"L": (wide, near + step / 2, 9), "R": (-wide - .01, near - step / 2, -15)}; R, r = B.plant(R, r, feet)
     if low: R, r = B.legs(R, r - [0, low, 0])   # first stretched down to the floor, then the wanted bend
     print("  work at %.2f m = %.2f of his hip: stoop %d, lean %.0f, pelvis %.2f lower, step %.2f, %.2f nearer, eyes %.2f from the work" % (at[1], h, a, lean, low, step, near, d)); return R, r, h
@@ -72,6 +73,8 @@ def atwork(B, add):
     def left(p): return ("L", p, lay, down, POLE, LAY)
     def put(name, R, r, h, **k):
         q = knees_of(B, R, r); print("  %-11s knees %.0f %.0f" % (name, *q), flush=True); add(name, R, r, **k)
+        P = fk_all(B.J, R, r); gap = (P[:, BI["shin.L"], 0] - P[:, BI["shin.R"], 0]).min()
+        if gap < .16: bad.append("%s, knees %.2f m apart" % (name, gap))
         if h > .97 and max(q) > STRAIGHT: bad.append("%s %.0f deg" % (name, max(q)))
     def fit(name, c, gains=(-9., -11.)):
         c = np.array(c); R, r, h = stand_at(B, c, far=.45); T = len(R); ph = np.arange(T) / T; tw = np.sin(2 * np.pi * ph * 6) * (.5 + .5 * np.cos(2 * np.pi * ph)); go = np.radians(28) * tw; R0, r0 = R, r; s_ = np.zeros((T, 3)) + [-.05, .05, -.10]
@@ -103,7 +106,7 @@ def atwork(B, add):
     pull("line_wrench", [-.07, .925, .648], [0, .955, .66], [1, .9, 1.05, .35, .8]); pull("frame_low", [-.07, FRAME_TOP - .035, .418], [0, FRAME_TOP, .43], [1, .9, 1.05, .35, .8])
     pull("line_low", [-.06, .73, .70], [-.01, .85, .67], [.9, 1.05, .85, 1, .4], .16); pull("bend_low", [-.06, .43, .44], [-.01, .53, .46], [1, .85, 1.05, .9, .4], .12)
     blows("line_hammer", [-.02, .97, .60], [1, 1.05, .95, .35], "hammer"); blows("line_tap", [-.02, .955, .62], [.42, .5, .4, .05, .45, .5, .04], "tap", 6.); blows("frame_tap", [-.03, FRAME_TOP + .01, .45], [.5, .6, .04, .45, .5, .6, .04], "tap", 5.); brace([-.03, .93, .60])
-    if bad: raise SystemExit("body %s, knees bent at work of hip height: %s" % (getattr(B, "name", "?"), bad))
+    if bad: raise SystemExit("body %s, knees: %s" % (getattr(B, "name", "?"), bad))
 def unit3_(v): return v / np.linalg.norm(v)
 
 
