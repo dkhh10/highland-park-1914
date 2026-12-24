@@ -67,8 +67,9 @@ Seen over 200 s: the operation takes 5.5 s (median, 7.8 at most), the first axle
 operation's end), and a man stands waiting for about 1 s or less (median), 7.2 s at most. Picture only: the event log of the simulation is the same with and without it.
 
 **Points slid along the same part, 1913** (`places.ts`, search in `core/test/search.ts`). Only operations 4 ("add remaining components") and 5 ("completion"):
-their texts name no fixed place. In every other operation the hands stay at the point. Reason in every row: at the point itself the man's body, clothes included, is deeper
-in a part or a neighbour than after sliding, or (0 cm) all free places there bring him too close to another man. 25 of the 30 men of these operations are slid, all estimates.
+their texts name no fixed place. In every other operation the hands stay at the point. Reason where the last column is
+smaller than the one before it: so much less of the man's body, clothes included, is in a part. Where it is not smaller (4,2,2; 4,4,1; 4,4,5; 4,5,2; 4,5,4; 5,2,1; 5,2,2) the
+search preferred the slid place on its other conditions (distance to other men, face to the work, free way in and out); which one decided is not recorded. 25 of the 30 men of these operations are slid, all estimates.
 
 | Operation, stretch, man | Part | Hands now (m ahead of mid wheelbase / to the left) | Slid | Depth at the point itself | Depth now |
 |---|---|---|---|---|---|
