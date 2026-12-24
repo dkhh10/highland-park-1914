@@ -231,7 +231,7 @@ export class ChoreoA {
       }
       if (into < 13000) carrying = "small_parts";
     }
-    const [x, z] = local(s.x, s.z, h, own?.ahead ?? p.a, own?.out ?? p.l), [tx, tz] = local(s.x, s.z, h, p.at[0], p.at[1]);
+    const [x, z] = local(s.x, s.z, h, own?.ahead ?? p.a, own?.out ?? p.l), [tx, tz] = local(s.x, s.z, h, own?.at?.[0] ?? p.at[0], own?.at?.[1] ?? p.at[1]);
     // the first axles are still on their way: there is nothing on the stand yet that he could work at (D253, F45)
     const run = step === 1 && g.state === "working" ? this.running(stand, t) : null, bare = !!run && !this.fitted(stand, run, t).length;
     return {
