@@ -262,8 +262,14 @@ export const faceTo = (x: number, z: number, tx: number, tz: number): number => 
 export interface Box { x0: number; x1: number; z0: number; z1: number; /** The thing itself, without what stands against it: for a man whose place is beside it. */ bare?: Box }
 /** The boxes for this man: one whose place is at a car beside a column is not pushed away from it by the room kept for the column's coats and buckets. */
 export function boxesFor(m: Agent, l: Box[]): Box[] {
-  const g = m.goal; if (!g || !l.some((b) => b.bare && g.x > b.x0 - 0.2 && g.x < b.x1 + 0.2 && g.z > b.z0 - 0.2 && g.z < b.z1 + 0.2)) return l;
-  return l.map((b) => { if (!b.bare || g.x <= b.x0 - 0.2 || g.x >= b.x1 + 0.2 || g.z <= b.z0 - 0.2 || g.z >= b.z1 + 0.2) return b; if (m.x > b.x0 - 0.2 && m.x < b.x1 + 0.2 && m.z > b.z0 - 0.2 && m.z < b.z1 + 0.2) m.inside = true; /* later he walks out, he is not thrown out */ return b.bare; });
+  const g = m.goal, R = 0.2, holds = (b: Box, x: number, z: number): boolean => x > b.x0 - R && x < b.x1 + R && z > b.z0 - R && z < b.z1 + R; if (!g || !l.some((b) => holds(b, g.x, g.z))) return l;
+  return l.map((b) => {
+    if (!holds(b, g.x, g.z)) return b; if (holds(b, m.x, m.z)) m.inside = true; /* later he walks out, he is not thrown out */
+    if (b.bare) return b.bare;
+    // the search (places.ts) found with the real parts that he can stand there; the outline is coarser and would keep him 10 cm from his place, marking time: for him it ends at his place
+    const d = [g.x - (b.x0 - R), b.x1 + R - g.x, g.z - (b.z0 - R), b.z1 + R - g.z], k = d.indexOf(Math.min(...d)), e = d[k] + 0.001;
+    return { ...b, x0: b.x0 + (k === 0 ? e : 0), x1: b.x1 - (k === 1 ? e : 0), z0: b.z0 + (k === 2 ? e : 0), z1: b.z1 - (k === 3 ? e : 0) };
+  });
 }
 
 /**
