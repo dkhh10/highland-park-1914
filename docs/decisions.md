@@ -10169,3 +10169,5 @@ The clash list used until now left out wheels slower than 0.05 m/s, so men stand
 **D263, clips (2026-12-24, men 8bb0d8da).** Left as differences from the plate, both `estimate`: each man has one hand on the motor and one on the chain of his block (plate: both hands on the motor); B's foot on the left rail (plate: right). A stands 0.70 m from the axis.
 
 **Time limits of three men's tests raised to 240 s (2026-12-24, men 788ec866).** Two tests failed once in a slow run (126 s against 80 s); names lost, cause not proven, a time limit under load fits (one test took 23 to 44 s against 60). No other condition changed; test runs now keep every name.
+
+**hall `clear.test.ts` looser at the hoist platform (2026-12-24, core b7e7ef0b).** The platform counts only where a man himself stands, because his leading foot steps up on it. A shin or foot through its edge is no longer reported there. Covered instead by cars' clash list, which has `hoist_plank` among its solids, and by a critic who is told to look at the feet on all three lines.
