@@ -5,7 +5,7 @@ import type { Handling, ManPose, Year } from "../contract";
 import { CLIPS, type ClipName } from "./clipdata";
 
 export type { ClipName };
-export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying" | "handling">;
+export type TimedPose = Pick<ManPose, "id" | "y" | "action" | "reach" | "op" | "speed" | "target" | "carrying" | "handling" | "posture">;
 
 /** Slower than this (m/s) a man stands. */
 export const STILL = 0.22;
@@ -169,6 +169,7 @@ function play(p: TimedPose, year: Year, t: number): Playing {
       if (moving) return steady(p.carrying ? "carry" : afoot(p.speed), n, t);
       if (p.carrying && held(p.carrying) === "hold_load") return idle("hold_load", n, t);
       const h = p.target ? p.target[1] - p.y : { over_frame: year === "1913" ? 0.68 : 0.95, waist: 1, low: 0.45, floor: 0.2, pit: 0.2, overhead: 1.5 }[p.reach], op = shortOf(p.op);
+      if (p.posture && !p.carrying) return hands(p.posture, op, n, t); // place and posture were chosen together (core/places.ts)
       if (h >= 1.05) return p.carrying ? steady("line_fit", n, t) : hands("high", op, n, t);
       if (h >= 0.86) return p.carrying ? steady("rail_fit", n, t) : hands("line", op, n, t);
       if ((year === "1914" && h >= 0.6) || (h >= 0.58 && p.reach === "waist")) return hands("low", op, n, t);

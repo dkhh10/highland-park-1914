@@ -4,10 +4,10 @@
 // point is where that part sits on our model. ESTIMATES: the exact spot, the side where the text does not name
 // one, the posture, and how the men of one operation share it. facts_core.md section 3.
 
-import type { WorkReach } from "../contract";
+import type { Posture, WorkReach } from "../contract";
 
 /** One man's work point: a = metres ahead of mid wheelbase, h = height above the floor plane of the tyres, side +1 left / -1 right / 0 alternate by line position. */
-export interface Anchor { a: number; h: number; side: 1 | -1 | 0; reach: WorkReach; /** How far the point lies from the car's axis, and how much nearer than the others he steps to it (m). */ l: number; near: number; /** Where he stands, metres ahead, if not opposite his work: at the front axle a wheel is in the way of his trunk once the wheels are on. */ stand?: number }
+export interface Anchor { a: number; h: number; side: 1 | -1 | 0; reach: WorkReach; /** How far the point lies from the car's axis, and how much nearer than the others he steps to it (m). */ l: number; near: number; /** Where he stands, metres ahead, if not opposite his work: at the front axle a wheel is in the way of his trunk once the wheels are on. */ stand?: number; /** From the table of places: how he stands, and that the place is his exactly. */ posture?: Posture }
 const w = (a: number, side: 1 | -1 | 0, reach: WorkReach = "over_frame", h = 0.62, l = 0.3, near = 0, stand?: number): Anchor => ({ a, h, side, reach, l, near, stand });
 /** With the wheels on (operation 34 and later) a man works at the front axle from ahead of the wheel, turned back to it, or at the steering rod from behind it. Estimates. */
 const BEFORE = 1.92, BEHIND = 0.52;

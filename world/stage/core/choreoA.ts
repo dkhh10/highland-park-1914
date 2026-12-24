@@ -9,6 +9,7 @@ import type { Handling, HandlingPhase } from "../contract";
 import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from "../crew";
 import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
+import { PLACES_1913 } from "./places";
 import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
@@ -214,7 +215,7 @@ export class ChoreoA {
       return { key: `wait:${stand}:${step}`, x, z, heading: look + (num(g.men[i]) - 0.5) * 0.7, action: g.state === "resting" ? "rest" : "wait", reach: "waist", op: null, progress: -1, target: null, carrying: null };
     }
     const n = table.length, ph = g.state === "walking" ? 0 : Math.min(n - 1, Math.floor(prog * n));
-    const p = PLACES[table[ph][i % table[ph].length]];
+    const p = PLACES[table[ph][i % table[ph].length]], own = PLACES_1913[`${GANG_PLACES[step] ? step : 4}.${ph}.${i % table[ph].length}`];
     let carrying: string | null = null;
     if (op && g.state === "working") {
       const goal = this.bring(g, i, t, stand, step, op, prog);
@@ -230,13 +231,13 @@ export class ChoreoA {
       }
       if (into < 13000) carrying = "small_parts";
     }
-    const [x, z] = local(s.x, s.z, h, p.a, p.l), [tx, tz] = local(s.x, s.z, h, p.at[0], p.at[1]);
+    const [x, z] = local(s.x, s.z, h, own?.ahead ?? p.a, own?.out ?? p.l), [tx, tz] = local(s.x, s.z, h, p.at[0], p.at[1]);
     // the first axles are still on their way: there is nothing on the stand yet that he could work at (D253, F45)
     const run = step === 1 && g.state === "working" ? this.running(stand, t) : null, bare = !!run && !this.fitted(stand, run, t).length;
     return {
       key: `stand:${stand}:${step}:${ph}`, x, z, heading: faceTo(x, z, tx, tz),
       action: g.state === "resting" ? "rest" : g.state === "working" && !bare ? "work" : "wait", reach: p.reach, op: op?.id ?? null, progress: op ? prog : -1,
-      target: bare ? null : [tx, p.at[2], tz], carrying, by: g.state === "walking" && g.endT ? g.endT : undefined,
+      target: bare ? null : [tx, p.at[2], tz], posture: bare ? undefined : own?.posture, carrying, by: g.state === "walking" && g.endT ? g.endT : undefined,
     };
   }
 
@@ -333,7 +334,10 @@ export class ChoreoA {
       if (t >= q.on) { phase = "release"; u = Math.min(1, (t - q.on) / q.ms.release); }
       else for (const p of ["reach", "grip", "lift", "move", "seat"] as const) { phase = p; u = Math.max(0, Math.min(1, (t - a) / q.ms[p])); if (t < a + q.ms[p]) break; a += q.ms[p]; }
       // the man who helps to set it down only takes his exact place in the last moments of the way (he waits a little beside it, as men do), his hands still down
-      if (phase === "move" && slot >= H.men.length && (1 - u) * q.ms.move < SET) { phase = "seat"; u = 0; }
+      if (phase === "move" && slot >= H.men.length && (1 - u) * q.ms.move < SET) {
+        const a = this.agents.get(m), p = crewSpot(q.id, slot, car, 1); // one who is still on his way walks on, he is not pulled there
+        if (a && !a.moving && Math.hypot(a.x - p.x, a.z - p.z) < 0.05) { phase = "seat"; u = 0; }
+      }
       if (phase === "move") u = u < 0.15 ? (u * u) / 0.255 : u > 0.85 ? 1 - ((1 - u) * (1 - u)) / 0.255 : (u - 0.075) / 0.85; // off at once and to a stand at the end, an even pace between
       const share = phase === "move" ? u : phase === "seat" || phase === "release" ? 1 : 0, mine = slot < H.men.length || share === 1 && phase !== "move", [tx, tz] = local(car.x, car.z, car.heading, C.mid[2] + C.kit[2] * (1 - share), C.mid[0] + C.kit[0] * (1 - share));
       return {

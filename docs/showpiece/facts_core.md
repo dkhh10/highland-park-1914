@@ -149,6 +149,11 @@ that Ford used them here." The panel also says that the ways between the work pl
 | Before each view the unseen plant runs on until that work is being done: a gang about to fetch its motor (`Director.lift`), a car that reaches operation 10 (`untilDrop`), operations 33 and 38 on line 3, a car on its way out. Only a moment is looked for; no man is given work | live state |
 | How long the plant ran on, 1913 first view excepted: 39, 82, 92 and 2 s of its time (one seed) | measured, `core/test/led.ts` |
 | How the motor travels inside operation 10 | estimate, see facts_cars.md |
+| Where the two men of operation 10 stand (agreed 24 December, not yet built): one outside the line on a low platform along the rail, beside the rear end of the motor and next to the tank, upright, arms down and forward, hands at the motor's rear end; the other in the gap between this car and the one ahead, turned back to the motor, one foot up on the rail, the other lower between the rails, hands at the motor's front end | read from the photograph S001 p.144 "Lowering Motor to Place on Chassis" = S147 p.23 "Installing Motor on Final Assembly Line", medium confidence (small print, one moment) |
+| On which side the platform lies: the car's right. In the picture it is the near side; the hall is seen towards the south-west and the line runs north. Our stock motors stand at the left | reading of the picture; that all three lines were alike: estimate |
+| Height of the platform 0.2 m | estimate from the picture: its legs against the height of the man on it give about 0.16 to 0.21 m, its top against the rail (24.5 to 26.75 in) about 0.28 m |
+| That the man in the gap also works the hand chain, and draws the motor over the line with it | estimate; in the picture the chains hang beside him, his hands are at the motor |
+| Free width of that gap at the height of axles and frames: 1.09 m (cars 3.81 m apart, front end of the one at 1.31 m, rear axle of the next at 2.40 m) | measured on our model |
 
 Traffic of 1913, two faults of the choreography found and mended on 23 December: two finished cars that came to door D from both ends of the aisle
 waited for each other for ever (from about 600 s on), and trucks that met at crossings did the same (none moved after 800 s). Cars now go

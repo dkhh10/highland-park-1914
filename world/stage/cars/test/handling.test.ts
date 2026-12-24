@@ -35,11 +35,23 @@ describe("parts in hand", () => {
       for (const t of [0, 1]) { const a = onTable(part, t).elements, b = supply.piece(part, t, 0, 7).elements; a.forEach((v, i) => expect(Math.abs(v - b[i]), `${part} ${i}`).toBeLessThan(0.002)); }
       for (const side of [1, -1] as const) {
         const line = side > 0 ? 0 : 1, c = car(line, -80.4), at = side > 0 ? "l" : "r", T = atTable(part, line + 1, side), C = atCar(part, c, side), old: Record<string, number[]> = {}; let far = 0;
-        const see = (phase: HandlingPhase, u: number, man: typeof T, fresh = false) => { const h = holding({ part, phase, u, at }, man, c); for (const s of ["left", "right"] as const) { const p = h[s]!.p, o = old[s]; if (o && !fresh) far = Math.max(far, Math.hypot(...p.map((v, i) => v - o[i]))); old[s] = [...p]; expect(gap(part, new THREE.Vector3(...p).applyMatrix4(h.m!.clone().invert())), `${part} ${phase} ${s}`).toBeLessThan(0.008); } };
+        const see = (phase: HandlingPhase, u: number, man: typeof T, fresh = false) => { const h = holding({ part, phase, u, at }, man, c); for (const s of ["left", "right"] as const) { const p = h[s]!.p, o = old[s]; if (o && !fresh) far = Math.max(far, Math.hypot(...p.map((v, i) => v - o[i]))); old[s] = [...p]; expect(gap(part, new THREE.Vector3(...p).applyMatrix4(h.m!.clone().invert())), `${part} ${phase} ${s}`).toBeLessThan(h[s]!.regrip ? 0.05 : 0.008); } };
         for (const p of ["reach", "grip", "lift"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, T);
         for (const p of ["move", "seat", "release"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, C, p === "move" && u === 0);
         expect(far, part).toBeLessThan(0.06); // no jump between two phases
       }
+    }
+  });
+  it("moves the row on a slide up without a jump, also when the next piece is taken before the row has come to rest", () => {
+    const now = new Map<string, THREE.Vector3>(), supply = new Supply({ rest: () => ({ m: new THREE.Matrix4() }) } as never, (part, key, m) => { if (part === "dash" || part === "tank" || part === "radiator") now.set(String(key), new THREE.Vector3().setFromMatrixPosition(m)); });
+    for (const part of ["dash", "tank", "radiator"]) {
+      supply.eyeZ = B.southZ - ZONES[part === "tank" ? 8 : part === "dash" ? 18 : 38].mid; let far = 0, old = new Map<string, THREE.Vector3>();
+      for (let i = 0; i < 300; i++) {
+        if (i === 30 || i === 114) supply.take(part, B.lineX[0]); // 2.8 s apart, as the two men at one slide do
+        now.clear(); supply.stock(part, { id: part, count: 40 } as never, { dt: 1 / 30, speed: 1, paused: false } as never, []);
+        for (const [k, p] of now) if (!k.includes("deck") && old.has(k)) far = Math.max(far, p.distanceTo(old.get(k)!)); old = new Map(now);
+      }
+      expect(far, part).toBeGreaterThan(0.001); expect(far, part).toBeLessThan(0.03); // m in a thirtieth of a second: 0.9 m/s, less than the slide lets it (contact.ts)
     }
   });
   it("holds the heavy parts of 1913 on their surface, from the floor to the car", () => {

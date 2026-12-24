@@ -30,6 +30,14 @@ const GRIPS = [["1913", "frame"], ["1913", "motor"], ["1914", "hoist_motor"], ["
 /** The time that shows most of lift, way and seat, a second or more; of those the nearest. */
 const best = (year: string, part: string): InHand | undefined => walk.spans.filter((s) => s.year === year && s.part === part && s.to - s.from >= 1).sort((a, b) => b.phases.size - a.phases.size || a.far - b.far)[0];
 
+describe("hand trucks of 1913", () => {
+  it("roll only with a palm on the bar", async () => {
+    const shot = [...walk.rolls].sort((a, b) => b[1] - a[1])[0]; expect(shot, "no truck rolls within 15 m of the walk").toBeDefined();
+    const [from, until] = walk.shots.get(shot[0])!, r = await contact({ from, until }); expect(r.seconds["truck under a hand"] ?? 0, "seconds with a truck under a hand").toBeGreaterThan(5);
+    expect(r.bad.filter((e) => e.part === "truck").map((e) => `${e.key} at ${e.from.toFixed(1)} to ${e.to.toFixed(1)} s, ${e.speed.toFixed(2)} m/s, palm ${(e.mid * 100).toFixed(1)} cm, ${e.nearest.toFixed(1)} m away${e.view ? ", in view" : ""}`)).toEqual([]);
+  }, 900_000);
+});
+
 describe("both palms on the part while it hangs in them, 3 cm", () => {
   it("in every kind of grip", async () => {
     const at = GRIPS.map(([year, part]) => ({ what: `${part} ${year}`, part, s: best(year, part) })), wrong: string[] = [];
@@ -39,13 +47,15 @@ describe("both palms on the part while it hangs in them, 3 cm", () => {
       const mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `)); if (mine.reduce((n, [, b]) => n + b.n, 0) < 30) wrong.push(`${what}: not seen, ${s.from.toFixed(1)} to ${s.to.toFixed(1)} s`);
       for (const [k, b] of mine) if (b.over) wrong.push(`${k}: ${b.over} of ${b.n} pictures, up to ${(b.most * 100).toFixed(1)} cm (${s.from.toFixed(1)} to ${s.to.toFixed(1)} s, ${s.far.toFixed(1)} m)`);
     }
+    for (const g of r.regrips) if (g.wrong.length) wrong.push(`${g.part} ${g.man}, new hold of ${g.side} at ${g.from.toFixed(1)} s: ${g.wrong.join("; ")}`);
     expect(wrong).toEqual([]);
   }, 900_000);
   // the guided walk need not show them, but a visitor also walks where he likes: three cars each, wherever the part is next in hands
-  it.each(["front_axle", "rear_axle"])("1913 %s, at any stand", async (part) => {
-    const b = beside("1913", part, 3), r = await contact({ play: b.play }), mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `));
+  it.each([["1913", "front_axle"], ["1913", "rear_axle"], ["1914", "dash"]] as const)("%s %s, at any car", async (year, part) => {
+    const b = beside(year, part, 3), r = await contact({ play: b.play }), mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `));
     expect(b.seen(), "cars at which it was seen in hands").toBe(3);
     for (const phase of ["lift", "move", "seat"]) expect(mine.filter(([k]) => k.includes(` ${phase} `)).reduce((n, [, q]) => n + q.n, 0), `pictures of ${phase}`).toBeGreaterThan(30);
+    expect(r.regrips.filter((g) => g.wrong.length).map((g) => `${g.man}, new hold of ${g.side}: ${g.wrong.join("; ")}`)).toEqual([]);
     expect(mine.filter(([, q]) => q.over).map(([k, q]) => `${k}: ${q.over} of ${q.n} pictures, up to ${(q.most * 100).toFixed(1)} cm`)).toEqual([]);
   }, 900_000);
 });
