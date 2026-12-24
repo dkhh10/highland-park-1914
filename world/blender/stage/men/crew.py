@@ -290,7 +290,7 @@ def newcomers(name):
     jp, bp = (os.path.join(RAW, "part_%s.%s" % (name, e)) for e in ("json", "bin")); man = json.load(open(jp)); F_ = man["files"]; raw = open(bp, "rb").read(); z, cl, _ = clips_of(name[-1].upper())
     # the first weights stay in the file as `w0`, so this can run again; what `hide` wrote after them goes, so run `hide` afterwards
     F_.setdefault("w0", F_["w"]); man.setdefault("clips0", man["clips"]); first(F_); F_["idx"], F_["pos"] = F_.pop("idx0", F_["idx"]), F_.pop("pos0", F_["pos"]); a, ty, s = F_["w0"]; end = a + int(np.prod(s)) * 4; assert end <= len(raw), name; w = np.frombuffer(raw, "<f4", int(np.prod(s)), a).reshape(s); old = man["clips0"]; man.pop("base", None)
-    have = [c for c in man["simulated"] if (name, c) not in FAILED and c not in ("frame_low", "bend_low", "line_low", "line_fit")]; W_, meta, at, still = [], {}, 0, hanging(man, w)
+    have = [c for c in man["simulated"] if (name, c) not in FAILED and c not in ("frame_low", "bend_low", "line_low", "line_fit", "line_wrench")]; W_, meta, at, still = [], {}, 0, hanging(man, w)
     for c in CLIPN:
         n = cl[c][1]; W_.append(w[old[c]["at"]:old[c]["at"] + n] if c in have and "apron" not in man["parts"] else np.tile(still, (n, 1))); meta[c] = dict(at=at, frames=n, fps=cl[c][2]); at += n
     W_ = np.concatenate(W_).astype("<f4"); man["clips"] = meta; F_["w"] = [end, "f4", list(W_.shape)]
