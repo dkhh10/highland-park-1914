@@ -26,7 +26,7 @@ describe("stance", () => {
     // until 24 December the body stood still, leaned and stepped after the car, by up to 11 cm and when it fell due; now it goes with the work and the feet have their fixed places on the floor
     const s = stance(), n = 5, was = { L: [0, 0], R: [0, 0] }, held = { L: 0, R: 0 }; let frames = 0, steps = 0, air = 0, worst = 0, far = 0; const up = { L: false, R: false };
     for (let i = 0; i < 60 * 40; i++) {
-      const z = 10 - 0.03 * i * DT, p = pose({ z, action: "work", target: [10.72, 0.95, z], heading: Math.PI / 2 }); stand(s, p, "line_wrench", n, DT, 1, 1, true);
+      const z = 10 - 0.03 * i * DT, p = pose({ z, action: "work", target: [10.72, 0.95, z], heading: Math.PI / 2, speed: 0.03 }); stand(s, p, "line_wrench", n, DT, 1);
       if (i >= 60) { frames++; for (const k of ["L", "R"] as const) { const f = s.print[k], at = [s.x + f.x, s.z + f.z]; if (Math.hypot(at[0] - was[k][0], at[1] - was[k][1]) < 1e-9) held[k]++; else if (f.up === 0 && !up[k]) throw new Error(`${k} slides at ${i}`); if (f.up > 0 && !up[k]) steps++; up[k] = f.up > 0; far = Math.max(far, Math.hypot(f.x, f.z)); } if (up.L && up.R) air++; }
       for (const k of ["L", "R"] as const) was[k] = [s.x + s.print[k].x, s.z + s.print[k].z];
       if (i < 60) continue; const [a, , b] = s.hand, c = Math.cos(s.h), q = Math.sin(s.h); worst = Math.max(worst, Math.hypot(s.x + c * a + q * b - p.target![0], s.z + c * b - q * a - p.target![2]));
@@ -34,7 +34,7 @@ describe("stance", () => {
     expect(held.L / frames).toBeGreaterThan(0.85); expect(held.R / frames).toBeGreaterThan(0.85); expect(air).toBe(0); expect(steps).toBeGreaterThan(8); expect(steps).toBeLessThan(13); expect(worst).toBeLessThan(0.005); expect(far).toBeLessThan(0.115);
   });
   it("stands after half a second where the man, the work and the clock put him, at any picture rate and by whatever way he came", () => {
-    const end = (dt: number, from: number): number[] => { const s = stance(); for (let t = 0; t < 1.2 - 1e-9; t += dt) { const k = Math.max(0, 0.6 - t), z = 5 - 0.03 * t; stand(s, pose({ x: 10 + 1.4 * k * Math.cos(from), z: z + 1.4 * k * Math.sin(from), heading: 0.3 + from * k, action: k > 0 ? "walk" : "work", target: k > 0 ? null : [10.2, 0.95, z + 0.7] }), k > 0 ? "walk" : "line_wrench", 5, dt, 1); }
+    const end = (dt: number, from: number): number[] => { const s = stance(); for (let t = 0; t < 1.2 - 1e-9; t += dt) { const k = Math.max(0, 0.6 - t), z = 5 - 0.03 * t; stand(s, pose({ x: 10 + 1.4 * k * Math.cos(from), z: z + 1.4 * k * Math.sin(from), heading: 0.3 + from * k, speed: k > 0 ? 1.4 : 0.03, action: k > 0 ? "walk" : "work", target: k > 0 ? null : [10.2, 0.95, z + 0.7] }), k > 0 ? "walk" : "line_wrench", 5, dt, 1); }
       return [s.x, s.z, s.h, s.lift, s.print.L.x, s.print.L.z, s.print.R.x, s.print.R.z, s.left]; };
     const a = end(1 / 60, 1); for (const [dt, from] of [[1 / 30, 1], [0.1, 1], [1 / 60, 2.5], [0.1, -1]]) end(dt, from).forEach((v, i) => expect(Math.abs(v - a[i]), `${dt} ${from} ${i}`).toBeLessThan(0.004));
   });

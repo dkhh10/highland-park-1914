@@ -79,7 +79,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
         let slot = m.slot, before = m.slot;
         if (fresh) {
           const since = m.wait; m.wait = 0; const now_ = playOf(shuffles(m.shuffle, p, p.x - m.gait.x, p.z - m.gait.z, p.heading, since) ? { ...p, speed: 0 } : p, f.year, f.t, f.speed), name = aside(m.side, now_.clip, p.x - m.gait.x, p.z - m.gait.z, p.heading, since), clip = have(part.body, name);
-          walk(m.gait, p, name, since, f.speed, steps(m.side)); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide, f.year === "1914" && p.action === "work");
+          walk(m.gait, p, name, since, f.speed, steps(m.side)); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide);
           const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= crowd.keep)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock
