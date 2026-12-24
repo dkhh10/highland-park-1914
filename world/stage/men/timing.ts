@@ -112,6 +112,9 @@ function idle(clip: ClipName, n: number, t: number): Playing {
   return { clip, phase: BENDS.has(clip) ? frac(UPRIGHT[0] + (UPRIGHT[1] - UPRIGHT[0]) * (0.5 - 0.5 * Math.cos(2 * Math.PI * v))) : v };
 }
 const steady = (clip: ClipName, n: number, t: number): Playing => ({ clip, phase: frac(t / 1000 / CLIPS[clip].seconds + spread(n, 0)) });
+/** Above this pace (m/s, estimate) a man takes longer steps, not only quicker ones: `walk` would need more than 135 steps a minute, `walk_fast` begins with 110 and has 145 at 2.1 m/s. */
+export const FAST = 1.6;
+const afoot = (speed: number): ClipName => (speed > FAST ? "walk_fast" : "walk");
 /** Big parts are held broadside with the hands where `carry` has them, small ones close to the belly. */
 const held = (what: string | null): ClipName => (what && /small|bolt|nut|pin|tool/.test(what) ? "stand_hold" : "hold_load");
 /** Height (m) above which a driver on his way into the car is drawn sitting. */
@@ -159,11 +162,11 @@ function play(p: TimedPose, year: Year, t: number): Playing {
   const n = numberOf(p.id), moving = p.speed > STILL, calm = () => idle(waiting(n, t), n, t);
   switch (p.action) {
     case "push_truck": return moving ? steady("push", n, t) : n % 2 ? idle("push_stand", n, t) : calm();
-    case "walk": return moving ? steady("walk", n, t) : calm();
+    case "walk": return moving ? steady(afoot(p.speed), n, t) : calm();
     case "carry": return moving ? steady("carry", n, t) : idle(held(p.carrying), n, t);
-    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : moving ? steady(p.carrying ? "carry" : "walk", n, t) : p.carrying ? idle(held(p.carrying), n, t) : calm();   // who has just arrived walks until he stands
+    case "wait": case "rest": return p.op === "stage.drive" && p.action === "rest" && p.y > SEAT ? steady("sit", n, t) : moving ? steady(p.carrying ? "carry" : afoot(p.speed), n, t) : p.carrying ? idle(held(p.carrying), n, t) : calm();   // who has just arrived walks until he stands
     case "work": {
-      if (moving) return steady(p.carrying ? "carry" : "walk", n, t);
+      if (moving) return steady(p.carrying ? "carry" : afoot(p.speed), n, t);
       if (p.carrying && held(p.carrying) === "hold_load") return idle("hold_load", n, t);
       const h = p.target ? p.target[1] - p.y : { over_frame: year === "1913" ? 0.68 : 0.95, waist: 1, low: 0.45, floor: 0.2, pit: 0.2, overhead: 1.5 }[p.reach], op = shortOf(p.op);
       if (p.posture && !p.carrying) return hands(p.posture, op, n, t); // place and posture were chosen together (core/places.ts)
@@ -200,16 +203,29 @@ export function aside(s: Side, clip: ClipName, dx: number, dz: number, heading: 
   if (way > 1e-4) s.along = (s.along ?? 0) + ((dx * Math.sin(heading) + dz * Math.cos(heading)) / way - (s.along ?? 0)) * Math.min(1, dt / 0.15);
   const a = Math.abs(s.across); s.on = a > (s.on ? 0.65 : 0.8) && way < 0.9 * Math.max(dt, 1e-3); return s.on ? "carry_side" : clip;
 }
+/** Short steps back or to the side with empty hands while he waits or works (F53): he keeps his face to the work and moves his feet, he does not turn into the way and walk off. True while he does; the stance then makes the steps. Way and facing more than 0.7 rad apart, no faster than 0.6 m/s (core's rule), with a margin so that it does not flicker. */
+export interface Shuffle { on: boolean; x: number; z: number }
+export function shuffles(s: Shuffle, p: Pick<TimedPose, "action" | "carrying" | "speed" | "op"> & { handling?: unknown }, dx: number, dz: number, heading: number, dt: number): boolean {
+  const way = Math.hypot(dx, dz); if (p.action !== "wait" && p.action !== "work" || p.carrying || p.handling || p.op === "stage.drive" || p.speed <= STILL || p.speed > (s.on ? 0.75 : 0.62) || way > 0.8 * Math.max(dt, 0.02)) { s.on = false; s.x = s.z = 0; return false; }
+  if (way > 1e-4) { const k = s.x || s.z ? Math.min(1, dt / 0.1) : 1; s.x += (dx / way - s.x) * k; s.z += (dz / way - s.z) * k; }
+  const l = Math.hypot(s.x, s.z); return (s.on = l > 0.2 && (s.x * Math.sin(heading) + s.z * Math.cos(heading)) / l < Math.cos(s.on ? 0.5 : 0.7));
+}
 /** Where a man is in his walking clip. Whoever wants to know (picture, footsteps) keeps one of these per man and calls `walk` on every frame for every man; equal frames give equal steps. `back` = -1 runs the clip backwards (sidestep to the right). */
 export interface Gait { clip: ClipName | ""; phase: number; x: number; z: number; /** Facing in the last frame. */ h?: number }
+/** Phase of every walking clip at which the man stands on his left foot and the right one passes it; half a round later the other way about (read off the bones; feet.test.ts checks it). Who sets off begins there, for his feet stood side by side; who changes from one walk to another keeps his step. */
+export const PASS: Partial<Record<ClipName, number>> = { walk: 0.09, walk_fast: 0.033, carry: 0.09, push: 0.1, carry_side: 0.86, wheel_roll_r: 0.1, wheel_roll_l: 0.6, push_car_side: 0.07, push_car_rear: 0.09, fetch_carry_l: 0.09, fetch_carry_r: 0.61, crew_walk: 0.08 };
 /** Who turns nearly on the spot also has to move his feet: metres of way that a turn by one radian counts for (estimate: a quarter turn takes one step). */
 const PIVOT = 0.45;
 /** Moves a gait on by the way really gone. `dt` = seconds of wall clock of the frame (StageFrame.dt), 0 when paused. Returns the clip of this frame. */
 export function walk(g: Gait, p: TimedPose & { x: number; z: number; heading?: number }, clip: ClipName, dt: number, speed: number, back = 1): Gait {
-  const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { g.clip = clip; g.phase = frac(0.61 * n); }
+  const n = numberOf(p.id), made = CLIPS[clip].speed; if (g.clip !== clip) { const to = PASS[clip], from = g.clip === "" ? undefined : PASS[g.clip]; g.phase = to === undefined || g.clip === "" ? frac(0.61 * n) : from === undefined ? frac(to + 0.5 * (n & 1)) : frac(to + g.phase - from); g.clip = clip; }
   const h = p.heading ?? g.h ?? 0, by = h - (g.h ?? h), turned = p.speed > STILL ? PIVOT * Math.abs(by - 2 * Math.PI * Math.round(by / (2 * Math.PI))) : 0; g.h = h;
   if (made > 0) g.phase = frac(g.phase + back * Math.min(Math.hypot(p.x - g.x, p.z - g.z) + turned, 2.2 * Math.max(dt * Math.min(speed, MAX_RATE), 1e-3)) / (made * CLIPS[clip].seconds * sizeOf(n) * widthOf(n)));
   g.x = p.x; g.z = p.z; return g;
+}
+/** From one gait into another both go on in step while one fades: a leg that stood still in the old one would drag the foot along. */
+export function keepStep(from: { clip: string; phase: number }[], clip: ClipName, phase: number): void {
+  const to = PASS[clip]; if (to !== undefined) for (const q of from) { const own = PASS[q.clip as ClipName]; if (own !== undefined) q.phase = frac(own + phase - to); }
 }
 /** Which way his steps run: -1 when he goes to his right in carry_side, or backwards with a load. */
 export const steps = (s: Side): number => (s.on ? (s.across < 0 ? -1 : 1) : (s.along ?? 0) < -0.4 ? -1 : 1);

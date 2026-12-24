@@ -277,3 +277,14 @@ Order in every frame, for men at LOD 0 to 2: `crowd.put` (clip, heading, size, r
   whichever is lower, stays where it was drawn in the last frame, and hip, knee and ankle are solved for it; in the air the offset fades with a time constant of 0.1 s.
 * **Checks.** `tools/men_wheel.ts` (palm to the tyre's surface, bend of the wrist, slide of the bearing foot, all builds and corners), `test/feet.test.ts`, `test/timing.test.ts`.
   Film: `tools/men_shot.ts --q "wheel=w7&at=fr" --clip wheel,wheelfront --secs 16`.
+
+## Cloth that cannot tear, and a smaller file (24 Dec)
+
+- Outfit files keep the first state of everything that is changed later: `idx0`, `pos0`, `w0`, `clips0`, `wi0`, `ww0`, `bp0`, `bn0`. Every step can run again from there.
+- Clips an outfit was never simulated in, and `frame_low`, `bend_low`, `line_low`, `line_fit`, `line_wrench` since their pose changed, get no folds: the cloth hangs as on a standing man and goes with the bones.
+- `under()` in `crew.py`: cloth beneath other cloth takes over the bones and the movement of what lies above it and stays at least 16 mm beneath; what nobody can see is left out. Braces take bones and movement of the shirt and lie 5 to 8 mm on it.
+- Neck and chest belong to the head's file; outside the open throat they lie up to 16 mm deeper, else they come through shirt and collar on a bent man (`crewheads.py`).
+- `crowd.bin.gz` lies beside `crowd.bin`. `Crowd.packed` takes the packed one and unpacks it in the browser (`DecompressionStream`), by its first bytes, not by its name; without that, or if it is missing, it takes the raw file.
+- Order of the clip makers: `crowdclips.py extra`, `handle.py` (grips, checked against the parts), `atwork.py` (twelve work clips, last word on stance and hands), `soft.py` (free hands: no arm bone turns more than 17 degrees in 1/30 s while the hand is off the part, estimate), then `export()`. `crowdclips.py extra` writes the older versions of these clips, so `atwork.py` and `soft.py` always run after it. The build stops when a palm misses its grip by more than 1 cm, when head, neck or trunk are in a held part, or when a knee is bent more than 20 degrees at work of hip height.
+- Known and left: the fingertips of the men at the 1913 motor press up to 3 cm into its lower edge while they set it down (up to 7 cm at the grip from the floor), because the hand pose is one for all three bearers.
+- Bands on cloth (`crew.py under`): braces, the neck loop of the apron and its strings lie on the shirt or trousers beneath, take its bones averaged over 2 cm, and never those of the upper arm: a band spans a crease, it does not go into it. The simulated neck loop and string ends stopped 2 to 6 cm short of the apron; the loop is laid anew, corners of bib and waist are drawn to it, a bow closes the strings (cut and knot: estimates). The waist of the apron goes with the pelvis, from 16 cm below the string with the thighs.

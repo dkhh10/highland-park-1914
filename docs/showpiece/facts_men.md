@@ -55,6 +55,8 @@ What was built from it, and what is estimate on top:
 | Shirts open 8 cm below the collar, one cut 11.5 cm | "soft open collar", facts_workforce.md 2.1 | depth estimate |
 | Waiting: still for 3 to 9 s, then a shift of weight in 2 to 6 s | | estimate |
 | Blink every 2.2 to 6 s, gaze held 0.6 to 2 s | | estimate |
+| Apron: neck loop 24 mm wide, strings tied behind in a bow with two ends of 8 to 10 cm | usual work apron; S379 shows long light aprons, the knot is not seen | estimate |
+| A free arm turns at most 510 degrees a second (17 in 1/30 s) for any bone against the one before it | quick reach or letting go; the grips are untouched by it | estimate |
 | Grease on thighs, cuffs and apron, sweat at armpit and back, shine at the knee | where the work puts it | estimate |
 
 | Stains: own place and size per man, three in ten nearly clean, the foreman clean | | estimate |
@@ -87,10 +89,35 @@ unless an id is given: no source found describes the grips.
 |---|---|
 | The wheel is rolled to the car with one hand on top of the tyre, not carried | estimate: a wheel of about 25 lb (chassis.B.op33.work, itself an estimate) is easier to roll than to carry |
 | He turns behind it, squats, takes two of its wooden spokes from below, one in each hand 20 cm out from the hub, waits a moment under the load, lifts with his legs | estimate; trunk and legs after CMU trial 115_08. Tried on the body first: at the tread below the middle the shortest man's face is over the tyre, above the middle nothing would stop the wheel from slipping down |
-| What keeps a part from falling | all estimates. Wheel: its spokes lie in the bent fingers. Radiator and tank: one palm up under the lower edge, the other over the top. Dash: one palm up under the lower edge, the other on the upright edge before him, pulling against the tipping. 1913 motor, axles and frame: fingers bent up under the lower edge, two or three men. 1914 motor: hangs on the hoist, the hands only lead it |
+| What keeps a part from falling | all estimates. Wheel: its spokes lie in the bent fingers. Radiator and tank: one palm up under the lower edge, the other over the top. Dash: one palm up under the lower edge, the other over the top edge (see below), pulling against the tipping. 1913 motor, axles and frame: fingers bent up under the lower edge, two or three men. 1914 motor: hangs on the hoist, the hands only lead it |
 | Squatting he looks over the tyre at the axle, sliding it on he looks at the hub | estimate |
 | Left hand steadies the wheel on the hub; the right one brings the nut from the pocket and spins it on, then draws an open-end wrench 0.42 m long from the hip pocket for running down and tightening | estimate; no source found names the tool for this nut. Nut 36 mm over the corners, 16 mm thick: estimate, the same as in `cars/steering.ts`. A brace is as likely, but with the nut 0.40 m ahead of his body its crank would run through his belly |
 | Bearing feet stand still on the floor, also in curves and when he sets off (`feet.ts`) | nature; limits 0.42 m and 46 degrees before the foot slips are estimates |
 | How fast a man turns: at most 240 degrees a second as drawn (`stance.ts`); choreography 183 walking, 149 standing, 126 with a load | 30 healthy adults of about 24 years, turning on the spot: peak 190.6 +- 27.4, mean 123.6 +- 21.4 degrees a second; half turns while walking: peak 178.8 +- 25.3, 1.98 +- 0.30 s. Sensors 2022, 22, 9322, table 2, https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9737758/ . 240 = mean and two deviations; the three others are estimates below it |
 | A turn moves the feet: a quarter turn on the spot counts as 0.7 m of way in the walking clip | estimate |
+| Dash: the upper hand lies over its top edge; while he takes it off the stand it is at the upright edge and changes over on the way up | estimate; so the board cannot tip out of his hands, and the wrist bends less |
+| Tank ahead of him 0.57 m while he waits and walks with it, both feet down, trunk upright | estimate |
+| The nut goes on by a third of a turn at a time, five times, the fingers open and go back between; the wrench swings 54 degrees and is set anew | estimate: a wrist does not turn on and on |
+| Driver of 1914: trunk leaning back a little, left knee inside the irons of the front guard, seat drawn 3 cm above the tank's top, elbows down and out of the wheel | estimate, after the measured shapes of the car (the cars' parts) |
+| Stance at work (`atwork.py`): at work from the hip upward knees 11 to 15 degrees on the average, 20 at most, feet hip-wide and 5 to 13 cm apart lengthwise, bend from the hips; below that the knees join in, up to about 100 degrees at 0.43 m; step at most 0.20 m. Eyes 0.45 to 0.6 m from the work and above it | estimate; before, the captured lunge stood in every clip (knees 50 to 67 degrees at 0.95 m) |
+| Each of the four bodies has its habit: A bends the back, B steps wider, C in between, D stands with the right foot ahead | estimate |
+| Left hand flat on the part beside the work, elbow 0.21 to 0.25 m below the shoulder | estimate |
+| Finger work: a nut 19 mm over the flats on a half-inch bolt 60 mm long, held between thumb and two fingertips and turned home | estimate; S001 names the bolting, not the hands |
+| The 1913 motor is lifted from the floor out of a deep squat, hips at half their height, trunk upright enough that the chin clears the casting | estimate |
+| At the lowest work every second man kneels on one knee | estimate |
+| Short steps with empty hands: up to 0.62 m/s and more than 40 degrees off his facing he steps back or aside, he does not turn round | estimate, agreed with the choreography |
+| From 1.6 m/s on he takes longer steps (clip `walk_fast`, 0.87 m a step at 1.75 m/s; about 145 steps a minute at 2.1 m/s) | stride from CMU trial 08_01; the limit is an estimate |
 
+## Aprons and overalls as dealt
+
+S379 has a long light apron on 14 % of the men on the chassis floor and overalls on about a quarter. Who lifts or carries a big part wears no
+apron here (`lifts` in `cast.ts`): cloth and part would run through each other, and nobody carries an axle against a hanging apron (estimate).
+
+| Year, men | Apron | Overalls |
+|---|---|---|
+| 1914, all 210 | 29 = 13.8 % | 50 = 23.8 % |
+| 1913, the first 210 | 6 = 2.9 % | |
+| 1913, all 600 | 62 = 10.3 % | 25.0 % |
+
+So 1913 falls short of the source, most of all near the visitor's start: nearly all men numbered up to 320 are in the groups that lift axles, frames
+and motors, and beyond them no more than one man in five can wear one without two aprons side by side. Accepted by the lead, 24 Dec.
