@@ -219,7 +219,8 @@ def dress(S, A, year, D, KIT):
                     if k < .6: S.put(f"litter{i % 6}" if k < .15 else f"rag{i % 3}" if k < .28 else f"waste{i % 2}" if k < .36 else f"spill{i % 2}" if k < .44 else f"sweep{i % 2}" if k < .52 else f"litter{j}", x0 + dx, y0 + dy, rz=360 * h01(r, i, j, 88), s=.8)
     for y in range(150, 720, 45):
         if free(y - 3, y + 3) and not (year == "1914" and 232 < y < 338): S.put("sawdust", 756.8 + 1.6 * h01(y, 6), y + 9 * h01(y, 5))
-    for y in (300, 540) if year == "1914" else (168, 258, 380, 460, 640):
-        if free(y - 3, y + 3): x = 755.35 if year == "1914" and y == 300 else 756.2; S.put("scrap_bin", x, y); S.block(x + .1, x + 2., y, y + 2.2)  # 1914: between the lanes of the men who bring the frames to lines 1 and 2
+    # 1914: at Y 297 against the wall, for the crews of the frame lines (Y 230 to 345) need the whole floor between X 748.5 and 767
+    for x, y in ((743., 297), (756.2, 540)) if year == "1914" else [(756.2, y) for y in (168, 258, 380, 460, 640)]:
+        if free(y - 3, y + 3): S.put("scrap_bin", x, y); S.block(x + .1, x + 2., y, y + 2.2)
     # fire buckets and coat rails on the open wall
     for y in (384., 584., 736.): S.put("buckets", W0, y - 4)
