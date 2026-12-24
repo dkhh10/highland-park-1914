@@ -127,6 +127,6 @@ export function fetched(q: Pick<Handling, "phase" | "u"> & { part?: string; at: 
     else { m = home; on = "car"; w = q.phase === "release" ? 1 - ease(u) : 0; }
   }
   const palm = (g: Grip): Palm => { const f = (v: readonly number[]): V3 => new THREE.Vector3(...mirror(v, side)).transformDirection(m).toArray() as V3; return { p: new THREE.Vector3(...mirror(g.p, side)).applyMatrix4(m).toArray() as V3, out: f(g.out), fingers: f(g.fingers), thick: g.thick, w }; };
-  const near = palm(slip(F, low(q.phase, u))), top = palm(over(F, high(q.phase, u))), e = m.elements;
+  const near = palm(slip(F, low(q.phase, u))), hi = high(q.phase, u), top = palm(over(F, hi)), e = m.elements; if (F.first && hi > 0 && hi < 1) top.regrip = true;
   return { x: e[12], y: e[13], z: e[14], yaw: wrap(Math.atan2(e[8], e[10])), on, left: side > 0 ? top : near, right: side > 0 ? near : top, m };
 }

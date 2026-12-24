@@ -24,7 +24,7 @@ def tables():
 def solids_of(B, parts): return [solid_of(B, p, F) for p, F in parts]
 def name_in(C, c): return c if c in C else c + ("_r" if c == "wheel_lift" else "_l")
 def full(B):
-    own = np.asarray(B.W).argmax(1); B.hard = np.where(np.isin(own, [BI[b] for b in HARD]))[0]; B.give = np.where(np.isin(own[B.hard], [BI[b] for b in ("head", "neck", "neck2")]), 0., SOFT)
+    own = np.asarray(B.W).argmax(1); B.hard = np.where(np.isin(own, [BI[b] for b in HARD]))[0]; B.give = np.where(np.isin(own[B.hard], [BI[b] for b in ("head", "neck", "neck2")]), 0., SOFT); B.thigh = np.zeros(len(B.hard), bool)   # no thighs here: the solver has them
 def heads(B, C):
     """The last word on the head, with every point: held back from the part where the quick look had missed it; the other side is mirrored anew."""
     full(B)

@@ -23,7 +23,7 @@ const TALL = 1.95, WIDE = 1.1;
 /** Inner face of the window wall, and the height below which light can come through it. */
 const WALL = HALL.maxX, WINDOW_TOP = JOHN_R.clearHeight * FT;
 /** What lies in the hands of a man in this clip; parts that are carried belong to the cars module. */
-export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "hub_wrench" | "nut" | "rag" | "hammer" | "brace">> = { line_wrench: "wrench", frame_low: "wrench", line_low: "wrench", bend_low: "wrench", kneel: "wrench", stand_tool: "wrench", line_hammer: "hammer", line_tap: "hammer", frame_tap: "hammer", line_brace: "brace", wheel_wrench: "hub_wrench", wheel_draw: "hub_wrench", wheel_nut: "nut", stand_wipe: "rag" };
+export const TOOLS: Partial<Record<keyof typeof CLIPS, "wrench" | "hub_wrench" | "nut" | "bolt" | "rag" | "hammer" | "brace">> = { line_wrench: "wrench", frame_low: "wrench", line_low: "wrench", bend_low: "wrench", kneel: "wrench", stand_tool: "wrench", line_hammer: "hammer", line_tap: "hammer", frame_tap: "hammer", line_brace: "brace", wheel_wrench: "hub_wrench", wheel_draw: "hub_wrench", wheel_nut: "nut", line_fit: "bolt", rail_fit: "bolt", frame_fit: "bolt", low_fit: "bolt", stand_wipe: "rag" };
 /** Beyond this distance shadows of men are not drawn; nearer than NEAR they come from the finer mesh. */
 const SHADOW = 26, NEAR = 7;
 

@@ -22,7 +22,7 @@ export interface Spot { x: number; z: number; heading: number }
 /** A place for a palm, in the part's frame: the point under the middle of the palm, the way the palm faces, the way the straight fingers point. */
 export interface Grip { p: V3; out: V3; fingers: V3; /** What the hand closes round (m); 0 = flat. */ thick: number }
 /** One palm in the world; `w` 0..1: how far the hand has come from his clip to this place. */
-export interface Palm { p: V3; out: V3; fingers: V3; thick: number; w: number; /** Work on a nut: the clip's own hand, only moved by this (m), because the car drifts past a man who stands. */ shift?: V3 }
+export interface Palm { p: V3; out: V3; fingers: V3; thick: number; w: number; /** Work on a nut: the clip's own hand, only moved by this (m), because the car drifts past a man who stands. */ shift?: V3; /** This hand has let go and takes a new hold while the other one carries (lead, 24 December: at most 0.5 s and 5 cm off the part). The table marks exactly that stretch; the test (contact.ts) reads it here. */ regrip?: true }
 export interface Held {
   /** Middle of the part, and the turn about the vertical that takes the part's frame to the world. */
   x: number; y: number; z: number; yaw: number;

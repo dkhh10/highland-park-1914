@@ -164,11 +164,12 @@ def strokes(ph, amps, split=.42):
     n = len(amps); u = (ph * n) % 1; k = np.floor(ph * n).astype(int) % n; a = np.where(u < split, .5 - .5 * np.cos(np.pi * u / split), .5 + .5 * np.cos(np.pi * (u - split) / (1 - split))); return a * np.array(amps)[k], [i / n for i in range(n)]
 
 
+STOOP = {"A": (54, 4.5), "B": (30, 1.4), "C": (40, 2.4), "D": (47, 3.2)}   # not all men bend alike: how far from upright (deg) each body likes to lean, and how dear a bend of the knees is to him (estimates). A bends his back, B his knees, C and D something of both
 EYES = .36   # m from a man's eyes to small work in his hands, at the least (estimate: near enough to see a cotter pin, far enough for both forearms between)
 def over_work(B, R, r, at, back=.10):
     """Stands so that he sees what his hands do. The captured men bend from the hips until the face is beside their hands, or beyond and below them; here the trunk comes up and the knees give way instead.
     Tried are turns of the trunk (deg), a lower pelvis and a step nearer or back (m); taken is the least bending with the eyes EYES from the work, above it and at least `back` behind it, and both shoulders within reach."""
-    J = B.J; i = np.linspace(0, len(R) - 1, 5).astype(int); arm = np.linalg.norm(J[BI["forea.L"]] - J[BI["uparm.L"]]) + np.linalg.norm(J[BI["hand.L"]] - J[BI["forea.L"]]); best = None; share = (1., .95, .9, .8, .7, .6, .4, .3)
+    J = B.J; i = np.linspace(0, len(R) - 1, 5).astype(int); arm = np.linalg.norm(J[BI["forea.L"]] - J[BI["uparm.L"]]) + np.linalg.norm(J[BI["hand.L"]] - J[BI["forea.L"]]); best = None; share = (1., .95, .9, .8, .7, .6, .4, .3); most, knees = STOOP.get(getattr(B, "name", ""), (40, 2.4))
     fz = np.mean([B.an[k][2] for k in "LR"])
     for up in range(0, 76, 5):
         Q = spine_pitch(R[i], -up, share)
@@ -177,7 +178,7 @@ def over_work(B, R, r, at, back=.10):
             for near in np.arange(-.12, .13, .04):
                 X = P + [0, 0, near]; h = Q[:, BI["head"]]; eye = X[:, BI["head"]] + np.einsum("tij,j->ti", h, np.array([0, .04, .09])); sh = (X[:, BI["uparm.L"]] + X[:, BI["uparm.R"]]) / 2; tr = X[:, BI["neck"]] - X[:, BI["pelvis"]]; lean = np.degrees(np.arctan2(tr[:, 2], tr[:, 1])).mean()
                 d = np.linalg.norm(eye - at, axis=1).min(); reach_ = np.linalg.norm(sh - at, axis=1).max(); far = np.maximum(0, reach_ - (arm - .01)); face = max(0, EYES - d) + max(0, (eye[:, 2] - at[2]).max() + back); stand_ = abs(X[:, BI["pelvis"], 2].mean() + .25 * tr[:, 2].mean() - fz - .02)   # weight over the feet
-                c = far * 40 + face * 30 + max(0, lean - 40) / 45. + max(0, 25 - lean) / 90. + low * 2.4 + abs(near) + stand_ * 3. + max(0, at[1] + .22 - eye[:, 1].min()) * 20
+                c = far * 40 + face * 30 + max(0, lean - most) / 45. + max(0, most - 15 - lean) / 60. + low * knees + abs(near) + stand_ * 3. + max(0, at[1] + .22 - eye[:, 1].min()) * 20
                 if best is None or c < best[0]: best = (c, up, low, near, lean, d, reach_ - arm)
     c, up, low, near, lean, d, far = best; print("  over the work: trunk up %d deg to %.0f from upright, pelvis %.2f lower, %.2f nearer, eyes %.2f from the work, shoulders %.2f beyond the arm" % (up, lean, low, near, d, far)); return B.legs(spine_pitch(R, -up, share), r + [0, -low, near])
 
@@ -411,7 +412,7 @@ def entry(d): return dict(seconds=round(len(d["R"]) / FPS, 3), speed=round(float
 if __name__ == "__main__":
     ex = sys.argv[1:2] == ["extra"]   # adds the later clips and marks, leaves every simulated clip as it is
     for m in sys.argv[2 if ex else 1:] or ["A"]:
-        V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m)
+        V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.name = m; f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m)
         old = (json.load(open(g)) if os.path.exists(g) else {}) if ex else {n: entry(d) for n, d in build(m, B).items()}; old.pop("stand_talk", None)
         out = extra(m, B); z = dict(np.load(f)); z.update({n + "_" + q: np.asarray(x) for n, d in out.items() for q, x in d.items() if q not in ("hits", "tool")}); np.savez(f + ".new.npz", **z); os.replace(f + ".new.npz", f); old.update({n: entry(d) for n, d in out.items()})
         for c in ("walk", "walk_fast", "carry", "push"): old.setdefault(c, {})["hits"] = heels(m, B, z, c)
