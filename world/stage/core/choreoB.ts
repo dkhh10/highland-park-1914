@@ -400,6 +400,7 @@ const front = before(u.id, R.x, R.s);
       const x = B.lineX[line - 1] - side * B.standOff; // left of the flow is west
       const pos = row.map((r) => r.at);
       const blocked = COLUMN_X.some((c) => Math.abs(c - x) < COLUMN_HALF + 0.26) ? COLUMN_S : [], pitch = COLUMN_S[1] - COLUMN_S[0];
+      const works = (i: number): boolean => { const r = row[i]; return r.firm && Math.abs(r.on!.z - r.s.anchor.stand! - (B.southZ - pos[i])) < 0.06; }; // he has a car, and stands where he can work on it
       const G = 0.62, beside = [...H].filter(([m, h]) => !row.some((r) => r.s.m === m) && Math.abs(h.x - x) < 0.5).map(([, h]) => B.southZ - h.z);
       for (let it = 0; it < 6; it++) {
         for (let i = 1; i < pos.length; i++) {
@@ -412,13 +413,12 @@ const front = before(u.id, R.x, R.s);
         }
         for (const q of beside) for (let i = 0; i < pos.length; i++) { const d = pos[i] - q; if (!row[i].pin && Math.abs(d) < G) pos[i] = q + (d < 0 ? -G : G); }
         if (blocked.length) for (let i = 0; i < pos.length; i++) {
-          if (row[i].pin || (row[i].firm && row[i].s.anchor.posture)) continue; // the search for his place has counted the columns already, all along the way he goes with the car
+          if (row[i].pin || (works(i) && row[i].s.anchor.posture)) continue; // the search for his place has counted the columns already, all along the way he goes with the car
           const c = blocked[Math.max(0, Math.min(blocked.length - 1, Math.round((pos[i] - blocked[0]) / pitch)))], d = pos[i] - c, need = COLUMN_HALF + COLUMN_THINGS + 0.15;
           if (Math.abs(d) < need) pos[i] = c + (d < 0 ? -need : need);
         }
       }
       // a waiting man between two who keep their places has no room along the line: he steps back from the car, so far that he is clear of the man at work
-      const works = (i: number): boolean => { const r = row[i]; return r.firm && Math.abs(r.on!.z - r.s.anchor.stand! - (B.southZ - pos[i])) < 0.06; }; // he has a car, and stands where he can work on it
       const back = row.map((r, i) => {
         if (r.pin || works(i)) return 0; let d = side < 0 && plankAt(x, B.southZ - pos[i]) > 0 ? OFF_PLANK : 0; // off the platform of the hoist altogether, not with half a boot on its edge
         for (let j = 0; j < row.length; j++) { const q = row[j], gap = Math.abs(pos[i] - pos[j]); if (j === i || gap >= G || !(works(j) || q.pin)) continue; const X = q.h ? q.h.x : q.lift ? null : this.hands.get(q.s.m)?.put?.x, near = X != null ? side * (X - x) : q.firm ? q.s.anchor.near : 0; d = Math.max(d, Math.sqrt(G * G - gap * gap) - near); }

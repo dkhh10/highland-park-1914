@@ -40,7 +40,7 @@ const mate = (key: string): string => (key.startsWith("h/") ? key.slice(0, key.l
 /** Pieces on a slide, and their quickest speed there (m/s): steel on wood or steel, 27 degrees, one hand's breadth of start (estimate). */
 const SLIDES = /^chassis\.B\.stock\.(tanks|radiators|dashes)\//, GLIDE = 0.6;
 /** What carries, and what belongs to a machine: they move by themselves. */
-const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddle", "hoist", "hook", "sling", "truck", "truck_wheel", "truck_rack", "cradle"]);
+const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddle", "hoist", "hook", "sling", "truck", "truck_wheel", "truck_rack"]);
 const CARRIER = new Set(["truck", "sling"]), BAR_AT = new THREE.Vector3(0, BAR.y, BAR.z);
 
 export interface Event { /** At least 90 % of it was behind men or things as it appeared (D259 allows that; listed apart). */ behind?: true; /** A nut that a man had in his fingers until the last picture. */ fingers?: true; year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
