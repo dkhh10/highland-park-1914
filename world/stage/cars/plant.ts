@@ -171,7 +171,8 @@ export class Plant {
         if (!wheels && !front) p.multiply(new THREE.Matrix4().makeScale(1, 1.0, 1));
         this.put("axle_stand", i * 8 + k, N.multiplyMatrices(M, p), hash(i * 8 + k));
       }
-      if (hash(i + 0.77) > 0.25) this.put("tools", i, N.multiplyMatrices(M, pose(j(30, 26) - 4, (j(31, 1) > 0 ? 1 : -1) * (27 + j(32, 5)), 0, 0, 0, j(33, 60))), hash(i + 0.6));
+      // the tray lies under the middle of the car, along it: beside the car a man stands or walks on every spot sooner or later (estimate, no source)
+      if (hash(i + 0.77) > 0.25) this.put("tools", i, N.multiplyMatrices(M, pose(8 + j(30, 7), j(32, 2), 0, 0, 0, j(33, 6))), hash(i + 0.6));
       this.put("horse", i, N.multiplyMatrices(M, pose(HORSE_X + j(20, 0.8), j(21, 0.8), 0, 0, 0, j(22, 2))), hash(i + 0.3));
     }
     for (const t of f.trucks) {
