@@ -524,13 +524,11 @@ export class ChoreoA {
     const at = (a: number, l: number): P2 => local(r.x, r.z, r.heading, a, l);
     const base = { op: "chassis.A.carriers", progress: -1, reach: "waist" as const };
     if (r.leg === 0 && r.s < 0.01 && !r.called) {
-      // loading: between the stock and the truck, in turns
-      // each man keeps his side of the truck and turns between the stock and the truck
-      const period = 7000 + 3000 * num(r.men[i]), ph = ((t / period + num(r.men[i])) % 1 + 1) % 1, side = i % 2 ? 1 : -1;
-      const pick = ph < 0.45, a = n > 2 ? (i >= 2 ? 0.62 : -0.62) : pick ? -0.8 : 0.3;
-      const [x, z] = at(a, side * 0.62), [sx, sz] = at(a - 0.5, side * 0.8);
-      if (pick) return { ...base, key: `stock:${r.key}`, x, z, heading: faceTo(x, z, sx, sz), action: "work", reach: "low", target: [sx, 0.4, sz], carrying: null };
-      return { ...base, key: `load:${r.key}`, x, z, heading: faceTo(x, z, r.x, z), action: "work", target: [r.x, 0.6, z], carrying: ph < 0.7 ? r.component : null };
+      // loading: at an end of the truck, both hands on the load. Between two trucks a load up to 1.6 m wide leaves no room for a man, and the simulation has no
+      // moment at which one part goes from the stock to the truck: nothing is shown in their hands that comes from nowhere (D259). Row 1 has the stock behind it
+      const [back, front] = LOAD_ENDS[r.component] ?? [-0.99, 0.85], end = r.dock >= A.dockCols || i >= 2 ? 1 : -1, l = (i % 2 ? 1 : -1) * 0.3, edge = end > 0 ? front : back;
+      const [x, z] = at(edge + end * 0.42, l), [tx, tz] = at(edge - end * 0.04, l * 0.7);
+      return { ...base, key: `load:${r.key}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", target: [tx, 0.9, tz], carrying: null };
     }
     const standing = r.leg < r.stops.length && r.stops[r.leg] - r.s < 0.03 && r.stoodAt > 0;
     if (standing) {
@@ -813,6 +811,8 @@ const REACH = 600, GRIP = 500;
 const ASIDE = 0.6, STEP_IN = 900;
 /** +1 when the stand lies to the left of the truck, -1 to the right. */
 const sideOf = (r: Run, standX: number): 1 | -1 => (Math.cos(r.heading) * (standX - r.x) >= 0 ? 1 : -1); // left of forward is (cos h, -sin h)
+/** Rear and front end of truck and load (m from the truck's middle), where they reach beyond the truck's own -0.99 and 0.85. From the models of the loads (cars/plant.ts). */
+const LOAD_ENDS: Record<string, readonly [number, number]> = { frame: [-0.99, 1.86], rear_axle: [-0.99, 0.96], wheels: [-0.99, 0.93], dash: [-1.42, 1.54], muffler: [-1.02, 1.02] };
 /** The rear row of trucks is level with the last columns: there is no room for the men between truck and column. */
 const AT_POST = (k: number): boolean => { const [x, z] = dockAt(k); return COLUMN_X.some((c) => Math.abs(c - x) < 1.13 && COLUMN_Z.some((d) => Math.abs(d - z) < 1.6)); };
 export function dockAt(k: number): P2 {

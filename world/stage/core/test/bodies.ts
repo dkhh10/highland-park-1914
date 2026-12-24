@@ -18,6 +18,8 @@ export const DEEP = 0.03;
 const STOP = 12, NEAR = 11;
 /** Seconds a man has stood at a point before it counts as one: before that he is still coming in from his walk. */
 const SETTLED = 1.5;
+/** The crews of operations 1 and 2 of 1914 walk beside the frame with their hands on it, up to 0.35 m/s: they are at work, not on their way. */
+const BESIDE = /^chassis\.B\.side\d/;
 /** Neither machine nor part: they carry a car or run under it. */
 const UNDER = /^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide|friction)$/;
 // Of the forearm the upper two thirds count (limbs() of clash.ts ends it there): the hand is at the part on purpose and has a test of its own (contact.test.ts), but nobody works through a wheel or the frame.
@@ -41,7 +43,7 @@ export interface Bodies { hits: Hit[]; heads: Heads[]; /** Pictures of men at wo
 
 type Worker = ManPose & { target: [number, number, number]; op: string };
 /** At work at a point, standing, nothing in hands that a phase of handling moves. */
-const working = (m: ManPose, without?: number): m is Worker => m.action === "work" && !!m.target && !m.handling && !!m.op && opNumber(m.op) !== without && m.speed <= 0.1;
+const working = (m: ManPose, without?: number): m is Worker => m.action === "work" && !!m.target && !m.handling && !!m.op && opNumber(m.op) !== without && m.speed <= (BESIDE.test(m.op) ? 0.4 : 0.1);
 /** Man, operation and his work point at the nearest car, to 10 cm. */
 const pointOf = (m: Worker, cars: readonly { x: number; z: number; heading: number }[]): string => {
   const [x, , z] = m.target, c = cars.reduce((p, q) => (Math.hypot(q.x - x, q.z - z) < Math.hypot(p.x - x, p.z - z) ? q : p)), S = Math.sin(c.heading), K = Math.cos(c.heading), a = (x - c.x) * S + (z - c.z) * K, l = (x - c.x) * K - (z - c.z) * S;
