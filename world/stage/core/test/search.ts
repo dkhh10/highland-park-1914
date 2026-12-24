@@ -101,7 +101,8 @@ async function snapshots(year: Year, times: number[], each: (t: number, things: 
   await contact({ play: (go: (l: Look) => void) => { for (let i = 0; i < times.length; i++) { const f = { ...P.step(Math.max(0.1, times[i] - (times[i - 1] ?? 0))), dt: 1 / 30, men: [] }; for (let z = HALL.southZ - 4; z > HALL.northZ; z -= 12) for (const yaw of [0, Math.PI]) go({ t: ++n, shot: i, year, at: [wx(790), 1.6, z, yaw, 0], f, clock: 1, lines: false, plant: P.t }); } },
     look: (Q) => each(Q.f.t, [...Q.now.values()].filter((s) => !LOOSE.test(s.part) && !(year === "1913" && s.part === "tools") && !s.key.startsWith("h/") && Math.hypot(s.c.x - Q.eye.x, s.c.z - Q.eye.z) < 13).map((s) => ({ part: s.part, key: s.key, m: s.m })), Q.f, P, Q.eye) });
 }
-const own = (t: Thing): number => { const n = Number(t.key); return t.key !== "" && Number.isInteger(n) ? (t.part.startsWith("wheel_") ? Math.floor(n / 4) : n) : NaN; };
+/** The car a thing belongs to, NaN for what stands in the hall: rails, benches and barrels are numbered too, from 0, and must not be taken for a car. */
+const own = (t: Thing, cars: Map<number, unknown>): number => { const n = Number(t.key); return t.key !== "" && Number.isInteger(n) ? ((c: number): number => (cars.has(c) || t.part === "nut" ? c : NaN))(/^(wheel_|nut$)/.test(t.part) ? Math.floor(n / 4) : n) : NaN; };
 
 // ------------------------------------------------------------------ 1914
 async function seats14(seconds: number, only: ((op: number) => boolean) | null): Promise<Seat[]> {
@@ -120,10 +121,10 @@ async function seats14(seconds: number, only: ((op: number) => boolean) | null):
   for (const [k, F] of still) { const x1 = F.lo[0] + F.n[0] * CELL, z1 = F.lo[2] + F.n[2] * CELL; for (const s of solids) if (s.c.x > F.lo[0] - s.r && s.c.x < x1 + s.r && s.c.z > F.lo[2] - s.r && s.c.z < z1 + s.r) fill(F, s); void k; }
   const marked = new Set<string>(), seen = new Map<number, Set<string>>();
   await snapshots("1914", [15, 50, 85, 120, 155, 190, 225, 260, 295, 330], (_t, things, f, Q, eye) => {
-    const now = (Q.director.choreo as unknown as typeof inner), busy = now.view.workers.filter((w) => w.state === "working" && w.unit != null), fixed = things.filter((t) => Number.isNaN(own(t)));
+    const now = (Q.director.choreo as unknown as typeof inner), busy = now.view.workers.filter((w) => w.state === "working" && w.unit != null), fixed = things.filter((t) => Number.isNaN(own(t, now.body)));
     for (const [k, F] of still) for (const t of fixed) { const id = `${k}|${t.part}|${t.key}`; if (marked.has(id)) continue; marked.add(id); const c = parts.get(t.part)!, p = c.centre.clone().applyMatrix4(t.m); if (p.x + c.radius < F.lo[0] || p.x - c.radius > F.lo[0] + F.n[0] * CELL || p.z + c.radius < F.lo[2] || p.z - c.radius > F.lo[2] + F.n[2] * CELL) continue; put(F, t, t.m); }
     for (const w of busy) { const s = now.seats.get(w.id), op = opNumber(s?.st), F = cars.get(op), c = now.body.get(w.unit!); if (!s?.line || !F || !c || Math.abs(c.z - eye.z) > 7) continue; const id = `${w.unit}@${f.t}`, had = seen.get(op) ?? new Set<string>(); if (had.has(id) || had.size >= 3) continue; had.add(id); seen.set(op, had);
-      const M = into(c.x, 0, c.z, NORTH); for (const t of things) { const n = own(t); if (Number.isNaN(n)) continue; const q = now.body.get(n); if (!q || Math.abs(q.x - c.x) > 0.5 || Math.abs(q.z - c.z) > 6.5) continue; put(F, t, new THREE.Matrix4().multiplyMatrices(M, t.m)); } }
+      const M = into(c.x, 0, c.z, NORTH); for (const t of things) { const n = own(t, now.body); if (Number.isNaN(n)) continue; const q = now.body.get(n); if (!q || Math.abs(q.x - c.x) > 0.5 || Math.abs(q.z - c.z) > 6.5) continue; put(F, t, new THREE.Matrix4().multiplyMatrices(M, t.m)); } }
   });
   for (const F of [...cars.values(), ...still.values()]) F.finish();
   const bare = [...cars].filter(([op]) => !seen.has(op)).map(([op]) => op); if (bare.length) console.log("no car seen at operation", bare.join(" "));
