@@ -199,6 +199,8 @@ def dress(S, A, year, D, KIT):
             if h01(i, x, 51) < .10: S.put("decal_floor", x + 1.2 * (h01(i, x, 52) - .5), 123 + i * 6, rz=360 * h01(i, x, 53), s=.42, lm=RECT.index(f"chalk{i % 4}"))
     if year == "1914":  # what falls through the chassis stays under the rails until the sweeper comes
         for l, x in enumerate(D["lineX"]):
+            # the low platform beside the motor hoist: 0.50 to 0.95 m east of the line's axis, z -83.05 to -84.85: further north stand the men of operation 11 (agreed with core, whose man stands on it at -84.20). No blocker: the lane stays open
+            S.put("hoist_plank", x + .725 / .3048, 83.95 / .3048)
             for i in range(130):
                 y = 229 + i * 2.45; k = h01(l, i, 81); xx = x + 1.7 * (h01(l, i, 82) - .5)
                 if k > .74: continue

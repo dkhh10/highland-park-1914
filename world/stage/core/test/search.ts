@@ -61,8 +61,8 @@ async function draw(year: Year, wants: Want[]): Promise<Map<string, Body[]>> {
 }
 
 /** One man at one work point. */
-interface Seat { key: string; what: string; men: string[]; op: string; /** Work point, chassis-local, on the left side if both are allowed. */ a: number; l: number; h: number; sides: (1 | -1)[]; /** Now, before the search. */ was: { ahead: number; out: number; side: 1 | -1 }; line: number; field: Field; still: Field | null; /** Middle of the car while he works (world z), from to (1914). */ z0: number; z1: number; y: number; /** Other seats of the same place in time: how far their car is ahead of his, and beside it (m). */ with: Map<string, [number, number][]>; /** Men with a part in their hands there meanwhile (chassis-local). */ stand: [number, number][]; next: string[] }
-interface Choice { side: 1 | -1; posture: Posture; /** Facing against the car's, to the left above 0. */ turn: number; ahead: number; left: number; own: number; blame: string; hidden: number; far: number; bare: number }
+interface Seat { key: string; what: string; men: string[]; op: string; /** Work point, chassis-local, on the left side if both are allowed. */ a: number; l: number; h: number; sides: (1 | -1)[]; /** Now, before the search. */ was: { ahead: number; out: number; side: 1 | -1 }; line: number; field: Field; still: Field | null; /** Middle of the car while he works (world z), from to (1914). */ z0: number; z1: number; y: number; /** Other seats of the same place in time: how far their car is ahead of his, and beside it (m). */ with: Map<string, [number, number][]>; /** Men with a part in their hands there meanwhile (chassis-local). */ stand: [number, number][]; next: string[]; /** The work lies on a rail: the point may slide along it, by these (ahead, left, m). */ slide: [number, number][] }
+interface Choice { side: 1 | -1; /** Work point: ahead of mid wheelbase, to the left (1914: on his side). */ at: number; atL: number; posture: Posture; /** Facing against the car's, to the left above 0. */ turn: number; ahead: number; left: number; own: number; blame: string; hidden: number; far: number; bare: number }
 export interface Found { key: string; what: string; place: WorkPlace; /** How far the hands of the best posture miss the height of the work (m). */ miss: number; /** Depth left against things and against men (m), and in what. */ deep: number; blame: string; men: number; other: string; choice: Choice; tried: number; clear: number; why: string }
 
 /** Along a limb, chassis-local (left, up, ahead): how deep in the field. */
@@ -88,6 +88,7 @@ function clash(A: Float32Array, ha: number, C: Float32Array, hc: number): { deep
 const POST = (a: number, l: number): Float32Array => new Float32Array([l, 0.25, a, l, 1.55, a, 0.17]);
 
 /** Neither machine nor part (bodies.ts), and what is in hands or rolls past. */
+// The tool box of 1913 lies beside its car at a place drawn by chance (cars/plant.ts, estimate): it has to keep clear of the men's places, not they of it.
 const LOOSE = /^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide|friction|truck\w*|cradle)$/;
 interface Thing { part: string; key: string; m: THREE.Matrix4 }
 const lod = (n: string): THREE.BufferGeometry => { const l = parts.get(n)!.lods; return l[Math.min(2, l.length - 1)]; };
@@ -98,7 +99,7 @@ const into = (x: number, y: number, z: number, h: number): THREE.Matrix4 => new 
 async function snapshots(year: Year, times: number[], each: (t: number, things: Thing[], f: StageFrame, P: Plant, eye: THREE.Vector3) => void): Promise<void> {
   const P = new Plant(year); P.seek(OPENING[year]); let n = 0;
   await contact({ play: (go: (l: Look) => void) => { for (let i = 0; i < times.length; i++) { const f = { ...P.step(Math.max(0.1, times[i] - (times[i - 1] ?? 0))), dt: 1 / 30, men: [] }; for (let z = HALL.southZ - 4; z > HALL.northZ; z -= 12) for (const yaw of [0, Math.PI]) go({ t: ++n, shot: i, year, at: [wx(790), 1.6, z, yaw, 0], f, clock: 1, lines: false, plant: P.t }); } },
-    look: (Q) => each(Q.f.t, [...Q.now.values()].filter((s) => !LOOSE.test(s.part) && !s.key.startsWith("h/") && Math.hypot(s.c.x - Q.eye.x, s.c.z - Q.eye.z) < 13).map((s) => ({ part: s.part, key: s.key, m: s.m })), Q.f, P, Q.eye) });
+    look: (Q) => each(Q.f.t, [...Q.now.values()].filter((s) => !LOOSE.test(s.part) && !(year === "1913" && s.part === "tools") && !s.key.startsWith("h/") && Math.hypot(s.c.x - Q.eye.x, s.c.z - Q.eye.z) < 13).map((s) => ({ part: s.part, key: s.key, m: s.m })), Q.f, P, Q.eye) });
 }
 const own = (t: Thing): number => { const n = Number(t.key); return t.key !== "" && Number.isInteger(n) ? (t.part.startsWith("wheel_") ? Math.floor(n / 4) : n) : NaN; };
 
@@ -128,7 +129,7 @@ async function seats14(seconds: number, only: ((op: number) => boolean) | null):
   const bare = [...cars].filter(([op]) => !seen.has(op)).map(([op]) => op); if (bare.length) console.log("no car seen at operation", bare.join(" "));
   return list.map(([key, r]): Seat => {
     const l = LINE_OPS[r.op], base = l[r.k % l.length], extra = Math.floor(r.k / l.length), a = Math.max(-1.45, Math.min(1.6, base.a - 0.7 * extra)), w = r.was[r.was.length >> 1] ?? { ahead: base.stand ?? a, out: B.standOff };
-    return { key, what: `op ${r.op} man ${r.k + 1} line ${r.line}`, men: [r.man], op: r.station, a, l: base.l, h: base.h, sides: base.side || FETCHED[r.op] ? [r.side] : [r.side, -r.side as 1 | -1], was: { ...w, side: r.side }, line: r.line, field: cars.get(r.op)!, still: still.get(`${r.op}.${r.line}`)!, z0: r.z0, z1: r.z1, y: r.y, with: r.with, stand: [...r.stand.values()], next: [] };
+    return { key, what: `op ${r.op} man ${r.k + 1} line ${r.line}`, men: [r.man], op: r.station, a, l: base.l, h: base.h, sides: base.side || FETCHED[r.op] ? [r.side] : [r.side, -r.side as 1 | -1], was: { ...w, side: r.side }, line: r.line, field: cars.get(r.op)!, still: still.get(`${r.op}.${r.line}`)!, z0: r.z0, z1: r.z1, y: r.y, with: r.with, stand: [...r.stand.values()], next: [], slide: [[0, 0]] };
   });
 }
 function fill(F: Field, s: Solid): void {
@@ -137,6 +138,10 @@ function fill(F: Field, s: Solid): void {
 }
 
 // ------------------------------------------------------------------ 1913
+/** Where on the side rail of the frame (cars' part `frame`: straight and free from -1.1 to 1.05 m) the hands of the four men beside it may work: front men ahead, rear men behind. */
+const RAIL = Array.from({ length: 20 }, (_, i) => -0.95 + i * 0.1);
+/** Beside the frame along its side rail; at the front along the cross member under the radiator (to 0.3 m each side), at the rear along the axle (to 0.5 m). */
+const slides = (id: string, at: readonly number[]): [number, number][] => /^S/.test(id) ? RAIL.filter((q) => (at[0] > 0 ? q > 0.05 : q < 0.05)).map((q) => [q - at[0], 0]) : id === "F" ? [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3].map((q) => [0, q]) : id === "R" ? [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3, -0.4, 0.4, -0.5, 0.5].map((q) => [0, q]) : [[0, 0]];
 /** Men of all four builds, small and tall: the gangs change from stand to stand. */
 async function seats13(seconds: number): Promise<Seat[]> {
   const P = new Plant("1913"); P.seek(OPENING["1913"]); type G = { id: string; men: string[]; location: number | null }; const c = P.director.choreo as unknown as { gangs: Map<string, G>; agents: Map<string, { goal: { key: string } | null }> };
@@ -151,7 +156,7 @@ async function seats13(seconds: number): Promise<Seat[]> {
   const all = Object.entries(GANG_PLACES).flatMap(([step, rows]) => rows.flatMap((r, ph) => r.map((_, i) => `${step}.${ph}.${i}`)));
   return all.filter((k) => men.has(k)).map((key): Seat => { const [step, ph, i] = key.split(".").map(Number), row = GANG_PLACES[step][ph], p = PLACES[row[i]], sorted = [...men.get(key)!].sort((x, y) => sizeOf(numberOf(x)) * widthOf(numberOf(x)) - sizeOf(numberOf(y)) * widthOf(numberOf(y)) || (x < y ? -1 : 1)), some = sorted.length <= 6 ? sorted : [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => sorted[Math.round(u * (sorted.length - 1))]), left = (p.at[1] || p.l) < 0 ? -1 : 1;
     const beside: [string, [number, number][]][] = row.flatMap((_, j) => (j === i || !men.has(`${step}.${ph}.${j}`) ? [] : [[`${step}.${ph}.${j}`, [[0, 0]]]]));
-    return { key, what: `step ${step} stretch ${ph + 1} man ${i + 1} (${row[i]})`, men: some, op: ops.get(key)!, a: p.at[0], l: p.at[1], h: p.at[2], sides: [1], was: { ahead: p.a, out: p.l, side: left }, line: 0, field: cars.get(`${step}.${ph}`)!, still: null, z0: 0, z1: 0, y: 0, with: new Map(beside), stand: [], next: [ph ? `${step}.${ph - 1}.${i}` : "", `${step}.${ph + 1}.${i}`] }; });
+    return { key, what: `step ${step} stretch ${ph + 1} man ${i + 1} (${row[i]})`, men: some, op: ops.get(key)!, a: p.at[0], l: p.at[1], h: p.at[2], sides: [1], was: { ahead: p.a, out: p.l, side: left }, line: 0, field: cars.get(`${step}.${ph}`)!, still: null, z0: 0, z1: 0, y: 0, with: new Map(beside), stand: [], next: [ph ? `${step}.${ph - 1}.${i}` : "", `${step}.${ph + 1}.${i}`], slide: slides(row[i], p.at) }; });
 }
 
 // ------------------------------------------------------------------ the choice
@@ -163,41 +168,42 @@ export async function search(year: Year, o: { seconds?: number; only?: (op: numb
   const list = new Map<string, Choice[]>(), count = new Map<string, { tried: number; clear: number }>();
   for (const s of S) {
     const all: Choice[] = []; let tried = 0; const wide = year === "1914";
-    for (const side of s.sides) for (const k of fits(s)) { const B_ = of(s, k), d = s.men.reduce((a, m) => a + reachOf(k, s.h + s.y, numberOf(m)).d, 0) / s.men.length, Tl = wide ? s.l * side : s.l;
-      for (let i = 0; i < 48; i++) {
-        const turn = i * STEP, c = Math.cos(turn), q = Math.sin(turn), ahead = s.a - d * c, left = Tl - d * q; if (wide ? left * side < 0.3 || left * side > B.standOff || ahead < -2.4 || ahead > 2.6 : Math.abs(ahead) > 2.5 || Math.abs(left) > 1.6) continue; tried++;
+    for (const side of s.sides) for (const k of fits(s)) { const B_ = of(s, k), d = s.men.reduce((a, m) => a + reachOf(k, s.h + s.y, numberOf(m)).d, 0) / s.men.length, Tl0 = wide ? s.l * side : s.l;
+      for (const [da, dl] of s.slide) for (let i = 0; i < 48; i++) {
+        const A0 = s.a + da, Tl = Tl0 + dl;
+        const turn = i * STEP, c = Math.cos(turn), q = Math.sin(turn), ahead = A0 - d * c, left = Tl - d * q; if (wide ? left * side < 0.3 || left * side > B.standOff || ahead < -2.4 || ahead > 2.6 : Math.abs(ahead) > 2.5 || Math.abs(left) > 1.6) continue; tried++;
         const worst = { d: 0, id: "" }; let hidden = 0, far = 0, bare = 0, n = 0;
         for (const [mi, L] of B_.entries()) { const off = d - reachOf(k, s.h + s.y, numberOf(s.men[mi])).d; void off; for (const b of L) {
-          n++; sink(s.field, b, c, q, s.a, Tl, 0, 0, worst); if (worst.d > 0.16) break;
-          if (s.still) for (let z = s.z0; z <= s.z1 + 1e-6; z += 0.15) stillSink(s.still, b, c, q, s.a, Tl, B.lineX[s.line - 1], z, worst);
+          n++; sink(s.field, b, c, q, A0, Tl, 0, 0, worst); if (worst.d > 0.16) break;
+          if (s.still) for (let z = s.z0; z <= s.z1 + 1e-6; z += 0.15) stillSink(s.still, b, c, q, A0, Tl, B.lineX[s.line - 1], z, worst);
           // his eyes on the work: the last 10 cm belong to the part itself
-          const e = b.eye, ex = Tl + e[2] * q + e[0] * c, ez = s.a + e[2] * c - e[0] * q, dx = Tl - ex, dy = s.h + s.y - e[1], dz = s.a - ez, D = Math.hypot(dx, dy, dz); far += D; for (let u = 0.08; u < D - 0.1; u += 0.03) { const w = s.field.at(ex + (dx * u) / D, e[1] + (dy * u) / D, ez + (dz * u) / D); if (w >= 0 && s.field.d[w] < 0.015) { hidden++; break; } }
-          const p = b.palm, w = s.field.at(Tl + p[2] * q + p[0] * c, p[1], s.a + p[2] * c - p[0] * q); if (w < 0 || s.field.d[w] > 0.05) bare++;
+          const e = b.eye, ex = Tl + e[2] * q + e[0] * c, ez = A0 + e[2] * c - e[0] * q, dx = Tl - ex, dy = s.h + s.y - e[1], dz = A0 - ez, D = Math.hypot(dx, dy, dz); far += D; for (let u = 0.08; u < D - 0.1; u += 0.03) { const w = s.field.at(ex + (dx * u) / D, e[1] + (dy * u) / D, ez + (dz * u) / D); if (w >= 0 && s.field.d[w] < 0.015) { hidden++; break; } }
+          const p = b.palm, w = s.field.at(Tl + p[2] * q + p[0] * c, p[1], A0 + p[2] * c - p[0] * q); if (w < 0 || s.field.d[w] > 0.05) bare++;
         } }
         // the way in, upright: from the lane beside the car (1914), or from farther out on the same line of sight (1913), up to a hand's breadth before the place
         const oa = wide ? ahead : ahead - 0.5 * c, ol = wide ? side * B.standOff : left - 0.5 * q, way = Math.hypot(oa - ahead, ol - left); for (let u = 0; u < way - 0.1; u += 0.08) for (const y of [0.3, 0.6, 0.9, 1.2, 1.5]) { const w = s.field.at(ol + ((left - ol) * u) / way, y, oa + ((ahead - oa) * u) / way); if (w >= 0 && 0.17 - s.field.d[w] > worst.d) { worst.d = 0.17 - s.field.d[w]; worst.id = `way in blocked by ${s.field.names[s.field.id[w]]}`; } }
-        for (const [a, l] of s.stand) { const g = POST(a, l); for (const b of B_[0]) { const r = clash(placed(b, turn, s.a, Tl, 0, 0), -1, g, -1); if (r.deep > worst.d) { worst.d = r.deep; worst.id = "man with a part in his hands"; } } }
-        all.push({ side, posture: k, turn, ahead, left, own: worst.d, blame: worst.id, hidden: hidden / n, far: far / n, bare: bare / n });
+        for (const [a, l] of s.stand) { const g = POST(a, l); for (const b of B_[0]) { const r = clash(placed(b, turn, A0, Tl, 0, 0), -1, g, -1); if (r.deep > worst.d) { worst.d = r.deep; worst.id = "man with a part in his hands"; } } }
+        all.push({ side, at: A0, atL: Tl, posture: k, turn, ahead, left, own: worst.d, blame: worst.id, hidden: hidden / n, far: far / n, bare: bare / n });
       } }
     count.set(s.key, { tried, clear: all.filter((q) => q.own <= ALLOW).length });
     if (!all.length) { console.log("NO CANDIDATE", s.what); continue; }
-    all.sort((a, b) => a.own - b.own); const best = all[0].own; list.set(s.key, all.filter((q, i) => i < 48 || q.own < best + 0.02).slice(0, 90));
+    all.sort((a, b) => a.own - b.own); const best = all[0].own; list.set(s.key, all.filter((q, i) => i < 48 || q.own < best + 0.02).slice(0, s.slide.length > 1 ? 300 : 90));
   }
   // the men who are there together: one after the other in a fixed order, each against the choices of the others, until nobody changes
   const by = new Map(S.map((s) => [s.key, s])), pick = new Map<string, number>(), T = S.filter((s) => list.has(s.key)), few = [0, 3, 6, 9], cache = new Map<string, { deep: number; heads: number }>();
   const beside = (s: Seat, i: number, t: Seat, j: number): { deep: number; heads: number } => { const k = `${s.key}#${i}|${t.key}#${j}`, h = cache.get(k); if (h) return h; const a = list.get(s.key)![i], b = list.get(t.key)![j], out = { deep: 0, heads: 0 }; for (const [dz, dx] of s.with.get(t.key)!) { if (Math.hypot(a.ahead - b.ahead - dz, a.left - b.left - dx) > 2.1) continue; const A = of(s, a.posture), C = of(t, b.posture), wide = year === "1914";
-    for (const x of A.length > 2 ? [A[0], A[A.length - 1]] : A) for (const y of C.length > 2 ? [C[0], C[C.length - 1]] : C) for (const p of few) { const P1 = placed(x[p], a.turn, s.a, wide ? s.l * a.side : s.l, 0, 0); for (const q of few) { const r = clash(P1, x[p].head, placed(y[q], b.turn, t.a, wide ? t.l * b.side : t.l, dz, dx), y[q].head); out.deep = Math.max(out.deep, r.deep); out.heads = Math.max(out.heads, r.heads); } } }
+    for (const x of A.length > 2 ? [A[0], A[A.length - 1]] : A) for (const y of C.length > 2 ? [C[0], C[C.length - 1]] : C) for (const p of few) { const P1 = placed(x[p], a.turn, a.at, a.atL, 0, 0); for (const q of few) { const r = clash(P1, x[p].head, placed(y[q], b.turn, b.at, b.atL, dz, dx), y[q].head); out.deep = Math.max(out.deep, r.deep); out.heads = Math.max(out.heads, r.heads); } } }
     cache.set(k, out); return out; };
   const judge = (s: Seat, i: number): { deep: number; soft: number; men: number; other: string } => {
-    const a = list.get(s.key)![i]; let men = 0, other = "", same = 0; for (const k of s.with.keys()) { const j = pick.get(k), t = by.get(k); if (j === undefined || !t) continue; const r = beside(s, i, t, j), d = Math.max(r.deep, r.heads); if (d > men) { men = d; other = `${r.heads > r.deep ? "head at head" : "body"} of ${t.what}`; } if (list.get(k)![j].posture === a.posture && Math.abs(t.a - s.a) < 1.6) same++; }
+    const a = list.get(s.key)![i]; let men = 0, other = "", same = 0; for (const k of s.with.keys()) { const j = pick.get(k), t = by.get(k); if (j === undefined || !t) continue; const r = beside(s, i, t, j), d = Math.max(r.deep, r.heads); if (d > men) { men = d; other = `${r.heads > r.deep ? "head at head" : "body"} of ${t.what}`; } if (list.get(k)![j].posture === a.posture && Math.abs(list.get(k)![j].at - a.at) < 1.6) same++; }
     let way = Math.hypot(a.ahead - s.was.ahead, a.left - (year === "1914" ? s.was.out * s.was.side : s.was.out)); for (const k of s.next) { const j = pick.get(k); if (j !== undefined) { const b = list.get(k)![j]; way += Math.hypot(a.ahead - b.ahead, a.left - b.left); } }
-    return { deep: Math.max(a.own, men), men, other, soft: a.hidden + 0.4 * a.bare + 0.35 * Math.min(2, same) + 0.4 * way + 2 * Math.max(0, a.far - 0.8) + 0.05 * hash01(numberOf(s.men[0]), i, 7) };
+    return { deep: Math.max(a.own, men), men, other, soft: a.hidden + 0.4 * a.bare + 0.35 * Math.min(2, same) + 0.4 * way + 0.3 * Math.hypot(a.at - s.a, s.slide.length > 1 ? a.atL - s.l : 0) + 2 * Math.max(0, a.far - 0.8) + 0.05 * hash01(numberOf(s.men[0]), i, 7) };
   };
   for (const s of T) pick.set(s.key, 0);
   for (let sweep = 0, moved = 1; moved && sweep < 12; sweep++) { moved = 0; for (const s of T) { const L = list.get(s.key)!, J = L.map((_, i) => judge(s, i)), least = Math.max(ALLOW - NEAR_EQUAL, Math.min(...J.map((q) => q.deep))); let best = -1; J.forEach((q, i) => { if (q.deep <= least + NEAR_EQUAL && (best < 0 || q.soft < J[best].soft)) best = i; }); if (best !== pick.get(s.key)) { const now = J[pick.get(s.key)!]; if (sweep > 6 && now.deep <= J[best].deep + 1e-6) continue; pick.set(s.key, best); moved++; } } console.log(`round ${sweep + 1}: ${moved} men changed`); }
   return S.map((s): Found => { const n = count.get(s.key)!, i = pick.get(s.key); if (i === undefined) return { key: s.key, what: s.what, place: null as never, miss: least(s), deep: NaN, blame: "", men: 0, other: "", choice: null as never, ...n, why: "no posture reaches this height from outside the car" }; const a = list.get(s.key)![i], j = judge(s, i), tight = Math.max(a.own, j.men) > ALLOW;
     const why = !tight ? "clear" : a.own > ALLOW && !n.clear ? `nothing free: the least against things alone is ${(Math.min(...list.get(s.key)!.map((q) => q.own)) * 100).toFixed(0)} cm (${list.get(s.key)!.reduce((p, q) => (q.own < p.own ? q : p)).blame}); postures that reach ${(s.h + s.y).toFixed(2)} m: ${[...new Set(list.get(s.key)!.map((q) => q.posture))].join(", ")}` : `${n.clear} places are free of things, in all of them he stands closer to ${j.other || "other men"}`;
-    return { key: s.key, what: s.what, place: { ahead: +a.ahead.toFixed(3), out: +(year === "1914" ? Math.abs(a.left) : a.left).toFixed(3), posture: a.posture, ...(year === "1914" ? { side: a.side } : {}) }, miss: least(s), deep: a.own, blame: a.blame, men: j.men, other: j.other, choice: a, ...n, why }; });
+    return { key: s.key, what: s.what, place: { ahead: +a.ahead.toFixed(3), out: +(year === "1914" ? Math.abs(a.left) : a.left).toFixed(3), posture: a.posture, ...(year === "1914" ? { side: a.side } : {}), ...(s.slide.length > 1 ? { at: [+a.at.toFixed(2), +a.atL.toFixed(2)] as [number, number] } : {}) }, miss: least(s), deep: a.own, blame: a.blame, men: j.men, other: j.other, choice: a, ...n, why }; });
 }
 /** As sink, in the world: the car heads north (its ahead is -z, its left is -x). */
 function stillSink(F: Field, B_: Body, c: number, s: number, a0: number, l0: number, X: number, Z: number, worst: { d: number; id: string }): void {

@@ -7,7 +7,7 @@ import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, stand
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { isCrewed, pileAt } from "../crew";
-import { DROP, dropAt, chainPath, handChain, hung } from "../hoist";
+import { CHAIN, DROP, dropAt, chainPath, handChain, hung } from "../hoist";
 import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
@@ -396,8 +396,8 @@ export class Plant {
         const c = a.clone().addScaledVector(dir, i / m).add(V(0, 0, fall * (2.3 - 0.9 * (i / m)) * IN).applyAxisAngle(V(0, 1, 0), Math.PI / 2));
         this.put("links", (l * 2 + k) * 400 + i * 2 + (fall > 0 ? 1 : 0), new THREE.Matrix4().compose(c, turn, one), 0.3);
       }
-      // endless hand chain; the one of the front block runs through the hands of a man while the motor goes down (hoist.ts)
-      const led = !k && away && st.r < 0 && mine ? handChain(mine) : null, path = (led?.path ?? chainPath(trolleyX, tz - 4.85 * IN)).map((q) => V(...q)), pitch = 5.6 * IN * 0.62;
+      // endless hand chain; each runs through the hand of a man while the motor goes down (hoist.ts)
+      const wz = B.southZ - (track + CHAIN.ahead[k]), hand = k ? 1 : -1, beside = st.r >= BACK.down && busy ? ease((st.r - BACK.down - 0.15) / 0.6) : load ? 1 : st.r >= 0 ? 1 - ease((st.r - BACK.up) / 0.8) : 0, led = away && st.r < 0 && mine ? handChain(mine, k) : null, path = (led?.path ?? chainPath(trolleyX, wz, hand, trolleyX + hand * (CHAIN.half + (CHAIN.beside[k] - CHAIN.half) * beside))).map((q) => V(...q)), pitch = 5.6 * IN * 0.62;
       let from = led ? led.run % pitch : 0, n = 0;
       for (let q = 1; q < path.length; q++) {
         const a = path[q - 1], d = V().subVectors(path[q], a), len = d.length(), turn = new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), d.divideScalar(len || 1));
