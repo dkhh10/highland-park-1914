@@ -10171,3 +10171,18 @@ The clash list used until now left out wheels slower than 0.05 m/s, so men stand
 **Time limits of three men's tests raised to 240 s (2026-12-24, men 788ec866).** Two tests failed once in a slow run (126 s against 80 s); names lost, cause not proven, a time limit under load fits (one test took 23 to 44 s against 60). No other condition changed; test runs now keep every name.
 
 **hall `clear.test.ts` looser at the hoist platform (2026-12-24, core b7e7ef0b).** The platform counts only where a man himself stands, because his leading foot steps up on it. A shin or foot through its edge is no longer reported there. Covered instead by cars' clash list, which has `hoist_plank` among its solids, and by a critic who is told to look at the feet on all three lines.
+
+**D262, three columns under one measure (2026-12-24, core, run on 109430b8; test file unchanged since 34d58fb3).** Men at work more than 3 cm inside a part or a man. Columns: before the new clips (c4399c02), new clips (cd879d25), now.
+
+| | before | new clips | now |
+|---|---|---|---|
+| 1914 guided walk, within 8 m | 36 of 47 | 19 of 44 | 8 of 61 |
+| 1914 five views | 16 of 18 | 9 of 18 | 0 of 16 |
+| 1914 whole hall, 240 s | 1288 of 1891 | 614 of 1891 | 330 of 1604 |
+| 1913 guided walk, within 8 m | 27 of 73 | 17 of 75 | 2 of 54 |
+| 1913 five views | 31 of 40 | 21 of 40 | 10 of 41 |
+| 1913 whole hall, 240 s | 4369 of 5353 | 2808 of 5389 | 1471 of 5373 |
+
+Limits: not re-run by the lead. Men who are handling a part (`handling` set, so the hoist and the other moments), walking men and men settled less than 1.5 s are not counted. 287 fewer men count as working in the 1914 hall; cause not proven, core splits it by operation. Until then the 1914 hall share may be partly a smaller denominator. Even if all 287 were counted as faulty it would be 617 of 1891 (33 %), no better than the new clips alone.
+
+**D263, stopgap.** The platform man is drawn waiting for the last 3 s of his operation, while the simulation has him working. The picture then says less than the simulation; accepted only until a clip fits, and for no other man.

@@ -2419,3 +2419,9 @@ This section replaces all earlier pause notes and handovers. Read: `CLAUDE.md`, 
 - **Cars** (3d5088a7): waits for men, then both full lists, once.
 - **Order after the bake**: core merges men and cars, all stage tests, cars' two lists, two films, lead looks in dense frames, wheel to a fresh critic first, then M2 and the rest.
 - Nothing confirmed by a critic. No numbers re-run by the lead since D258. Nothing pushed since 6161f445.
+
+### State, 2026-12-24, 08:30
+
+- **Core** (109430b8, contains men 788ec866 and hall 41b4b44a): places, work points, side lines built; three columns in D262. Core's own runs: crews, named, same, choreo, contact, handling, clash green; hall clear.test red (boots at the platform edge), audio red (feet), bodies expected red. `sim/` and `scorer/` unchanged against showpiece (diff empty, lead).
+- **Next**: core explains 287 missing men, then four draft films for the lead (wheel, hoist, side line, push-out), then F68. Men: clips from core's list. Cars: both full lists on the commit after that. Then films to fresh critics, wheel first.
+- Nothing confirmed by a critic, nothing merged, nothing pushed since 6161f445. Lead has not re-run tests.
