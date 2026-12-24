@@ -143,14 +143,16 @@ function clothOf(d: Drawn | null): Cloth | null {
   const g = new THREE.BufferGeometry(); const tris = new Float32Array(pos); g.setAttribute("position", new THREE.BufferAttribute(tris, 3)); return { skin: new Skin(g), tris, all: d, points, bones, box: new THREE.Box3().setFromPoints(points) };
 }
 const dense = new Map<string, V[]>(), Q = new THREE.Vector3(), M1 = new THREE.Matrix4(), B1 = new THREE.Box3();
+/** Measured on a man who sits (w82): 0.97 and more on the axis of thigh and shin, 0.57 between his knees, where cloth hangs over nothing. */
+const FLESH = 0.8;
 /** Is the point inside the clothes? How often they go round it, by the angle under which each triangle is seen: open cuffs, a collar and double cloth do not mislead it as the nearest triangle alone does. */
-function wound(T: Float32Array, p: V): boolean {
+function wound(T: Float32Array, p: V, least = 0.5): boolean {
   let sum = 0;
   for (let i = 0; i < T.length; i += 9) {
     const ax = T[i] - p.x, ay = T[i + 1] - p.y, az = T[i + 2] - p.z, bx = T[i + 3] - p.x, by = T[i + 4] - p.y, bz = T[i + 5] - p.z, cx = T[i + 6] - p.x, cy = T[i + 7] - p.y, cz = T[i + 8] - p.z, a = Math.hypot(ax, ay, az), b = Math.hypot(bx, by, bz), c = Math.hypot(cx, cy, cz);
     sum += 2 * Math.atan2(ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx), a * b * c + (ax * bx + ay * by + az * bz) * c + (bx * cx + by * cy + bz * cz) * a + (cx * ax + cy * ay + cz * az) * b);
   }
-  return sum / (4 * Math.PI) > 0.5;
+  return sum / (4 * Math.PI) > least;
 }
 /** How deep clothes and part are in one another (m), and which limb it is. */
 function inCloth(c: Cloth, s: Seen): { d: number; limb: string } {
@@ -159,7 +161,7 @@ function inCloth(c: Cloth, s: Seen): { d: number; limb: string } {
   c.points.forEach((p, i) => { Q.copy(p).applyMatrix4(M1); if (!g.boundingBox!.containsPoint(Q)) return; const e = k!.depth(Q); if (e > d) { d = e; limb = name(c.bones[i]); } });
   let q = dense.get(s.part); if (!q) { const a = g.getAttribute("position"), n = Math.max(1, Math.floor(a.count / 1500)); q = []; for (let i = 0; i < a.count; i += n) q.push(new THREE.Vector3().fromBufferAttribute(a as THREE.BufferAttribute, i)); dense.set(s.part, q); }
   B1.copy(c.box).expandByScalar(-0.01);
-  for (const p of q) { Q.copy(p).applyMatrix4(s.m); if (!B1.containsPoint(Q)) continue; const e = c.skin.depth(Q); if (e <= d || !wound(c.tris, Q)) continue; let n = Infinity, bone = 0; c.all.points.forEach((w, i) => { const f = w.distanceToSquared(Q); if (f < n) { n = f; bone = c.all.bones[i]; } }); if (!ARM(bone)) { d = e; limb = name(bone); } }
+  for (const p of q) { Q.copy(p).applyMatrix4(s.m); if (!B1.containsPoint(Q)) continue; const e = c.skin.depth(Q); if (e <= d || !wound(c.tris, Q, FLESH)) continue; let n = Infinity, bone = 0; c.all.points.forEach((w, i) => { const f = w.distanceToSquared(Q); if (f < n) { n = f; bone = c.all.bones[i]; } }); if (!ARM(bone)) { d = e; limb = name(bone); } }
   return { d, limb };
 }
 const solid = new Map<string, Skin>();

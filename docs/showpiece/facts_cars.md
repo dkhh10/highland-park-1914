@@ -69,6 +69,7 @@ Fig.8 with the block length and the overall height as two separate scales; Fig.3
 | Tall horse under the rear end of the frame | top 22, heavy uprights, splayed boards, foot blocks | S143 plate R057 | shape S, sizes E |
 | Short stands under the axle tubes | top 12.6 (front beam) and 13.5 (rear tube) | R057; height follows from the 15 in hub | shape S, sizes E |
 | Stands go when the wheels are on, the tall horse stays | one hub height for all stages | the simulation has no lifting operation | E |
+| Tray of tools at a stand of 1913 | under the middle of the car, 0.03 to 0.38 m ahead of it, at most 5 cm to the side, long side along the car (at most 6 degrees off) | no source; there because beside the car men stand or walk on every spot sooner or later (measured by core) | E |
 | Hand trucks | 66 x 28 deck at 17, four iron wheels of 13.4 | no source found for the truck of the chassis department | E |
 | What lies where beside a stand | front of the car on the truck aisle, tank and frame along the side | R057 (tank on the floor beside the stand); the rest by the core's `KIT_AT` | E |
 | Dashes on a truck | upright, leaning against the handle, no rack | none | E |
