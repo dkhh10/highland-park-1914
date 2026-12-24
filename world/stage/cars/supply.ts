@@ -40,8 +40,8 @@ export function place(comp: string, u: number, k: number): THREE.Matrix4 {
 }
 
 export class Supply {
-  /** For every slide: pieces taken so far, and how far the others still have to move up (1 = a whole place). */
-  private readonly queue = new Map<string, { taken: number; t: number; /** Pieces that lie on it. */ laid: number }>();
+  /** For every slide: pieces taken so far, and one move of the row for each piece taken: seconds since, and how many were taken then. The next man may take his piece while the row still moves up: then both moves go on, none starts anew. */
+  private readonly queue = new Map<string, { taken: number; moves: { t: number; taken: number }[]; /** Pieces that lie on it. */ laid: number }>();
   /** Pieces on the platform: more of them come only while the visitor is away. */
   private readonly deck = new Map<string, number>();
   /** Where the visitor stands (z). */
@@ -71,8 +71,8 @@ export class Supply {
   }
   /** A man near x lifts the piece from the table: where it lay. */
   take(comp: string, x: number): THREE.Matrix4 {
-    const side = this.side(x), key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE, laid: ON[comp] }, m = this.piece(comp, side, 0, q.taken);
-    this.queue.set(key, { taken: q.taken + 1, t: -WAIT, laid: q.laid - 1 });
+    const side = this.side(x), key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, moves: [], laid: ON[comp] }, m = this.piece(comp, side, 0, q.taken);
+    this.queue.set(key, { taken: q.taken + 1, moves: [...q.moves, { t: -WAIT, taken: q.taken + 1 }], laid: q.laid - 1 });
     return m;
   }
   stock(comp: string, p: PilePose, f: StageFrame, block: WalkBlocker[]): void {
@@ -80,12 +80,12 @@ export class Supply {
     // nobody of the simulation refills the slide from the platform, so that happens while the visitor is away; the row gets shorter in the meantime
     const away = step > 2 || Math.abs(this.eyeZ - (B.southZ - footS(comp))) > 18;
     for (const side of [0, 1]) {
-      const key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, t: MOVE, laid: full }; this.queue.set(key, q);
+      const key = `${comp}/${side}`, q = this.queue.get(key) ?? { taken: 0, moves: [], laid: full }; this.queue.set(key, q);
       if (away || q.laid < 1) q.laid = full;
-      q.laid = Math.max(0, Math.min(q.laid, p.count - onSlides)); onSlides += q.laid; q.t = Math.min(MOVE + 2, q.t + step);
+      q.laid = Math.max(0, Math.min(q.laid, p.count - onSlides)); onSlides += q.laid; for (const v of q.moves) v.t += step; q.moves = q.moves.filter((v) => v.t < MOVE + NEXT * most);
       // one after the other: each sets off when the one before it has made room
-      const back = (i: number) => 1 - ease((q.t - NEXT * i) / MOVE), n = q.laid;
-      for (let i = 0; i < n; i++) { const k = q.taken + i, m = this.piece(comp, side, Math.min(most - 1, i + back(i)), k); for (const g of FITTED[comp]) this.put(g, g === comp ? `${p.id}/${side}/${k}` : `${p.id}/${side}/${k}/${g}`, m, hash(k * 1.9 + side)); }
+      const back = (k: number) => q.moves.reduce((n, v) => n + 1 - ease((v.t - NEXT * (k - v.taken)) / MOVE), 0), n = q.laid;
+      for (let i = 0; i < n; i++) { const k = q.taken + i, m = this.piece(comp, side, Math.min(most - 1, i + back(k)), k); for (const g of FITTED[comp]) this.put(g, g === comp ? `${p.id}/${side}/${k}` : `${p.id}/${side}/${k}/${g}`, m, hash(k * 1.9 + side)); }
       const x = TABLE_X[side], w = comp === "radiator" ? 0.36 : 0.46; block.push({ minX: x - w, maxX: x + w, minZ: B.southZ - footS(comp) - 0.02, maxZ: B.southZ - footS(comp) + 2.05 });
     }
     // the rest stands on the platform

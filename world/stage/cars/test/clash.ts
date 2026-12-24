@@ -26,7 +26,7 @@ import { CLIPS } from "../../men/clipdata";
 import { TOOLS } from "../../men/index";
 import { ARMS, ARM_BONES, LEGS, LEG_BONES } from "../../men/palm";
 import { AXLE_Z, HUB_Y } from "../car";
-import { FAR, Skin, contact, type Picture, type Seen } from "./contact";
+import { FAR, Skin, contact, type Drawn, type Picture, type Seen } from "./contact";
 import { parts } from "./parts";
 
 export const DEEP = 0.03, SKIN = 0.01;
@@ -43,7 +43,15 @@ export const REACH = 0.05, IDLE = 0.8, TOOL = 0.1;
 /** Sideways speed (m/s) of a rear axle that is still none; most a front wheel can be steered (rad): the Model T turns in a circle of 28 ft (estimate until the historian has the source); share by which a tyre's turning may miss its way. */
 /** Front wheels: no farther round than the circle of D260 asks for (CIRCLE in core/way.ts, an estimate; no second one here), and half a degree for the steps the way is made of. */
 export const SKID = 0.03, STEER = Math.atan((2 * CAR.axle) / CIRCLE) + 0.01, ROLL = 0.08;
-export interface Clash { kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
+/**
+ * Who sits is measured by the body he is drawn in, not by the simple one of limbs(), whose hips and boots are thicker than his (lead, 23 December): cloth in the part or the part in the cloth, whichever is deeper.
+ * He may sink so deep (m) into what he sits on, the tank and its fittings: flesh and cloth give way (estimate). Everything else keeps DEEP. His arms, neck and head are measured as before: a rim or a rod is thinner than an arm.
+ */
+export const SEATED = 0.02, SEAT = /^tank(_fit)?$/;
+const SITS = (clip: string | null): boolean => clip === "sit", SOFT = /^(trunk|thigh|shin|foot)$/;
+/** Bones of a man's arms and hands (men/palm.ts), and what the others are called here. */
+const ARM = (b: number): boolean => (b >= 9 && b <= 12) || (b >= 17 && b <= 31) || (b >= 33 && b <= 36) || (b >= 41 && b <= 55), LIMB: Record<number, string> = { 13: "thigh", 14: "shin", 15: "foot", 16: "foot", 37: "thigh", 38: "shin", 39: "foot", 40: "foot" };
+export interface Clash { /** Of a man who sits: found by the rule for who sits ("with"), or only by the simple body, as it was before the rule ("without"). */ rule?: "with" | "without"; kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
 
 /** Solid things of the hall on a grid of 3 cm: from where to where each cell is filled. Open crates and tubs count as full. */
 interface Solid { name: string; inv: THREE.Matrix4; m: THREE.Matrix4; r: number; c: THREE.Vector3; g: Grid }
@@ -116,6 +124,35 @@ const mates = (a: string, b: string): boolean => a.startsWith("h/") && a.split("
 /** Parts that belong together: the car a part is on or, for what is carried or lies about, the thing itself. */
 const owner = (s: Seen): string => { const n = Number(s.key); return Number.isInteger(n) ? `car ${s.part.startsWith("wheel_") ? Math.floor(n / 4) : n}` : s.key.startsWith("h/") ? s.key : s.key.split("/").slice(0, 2).join("/"); };
 
+/** The clothes of a man as a surface, the points without those of his arms. */
+interface Cloth { skin: Skin; tris: Float32Array; all: Drawn; points: V[]; bones: number[]; box: THREE.Box3 }
+function clothOf(d: Drawn | null): Cloth | null {
+  if (!d) return null; const pos: number[] = [], points: V[] = [], bones: number[] = [];
+  for (let i = 0; i < d.tris.length; i += 3) { for (const k of [d.tris[i], d.tris[i + 1], d.tris[i + 2]]) pos.push(...d.points[k].toArray()); }
+  d.points.forEach((p, i) => { if (!ARM(d.bones[i])) { points.push(p); bones.push(d.bones[i]); } });
+  const g = new THREE.BufferGeometry(); const tris = new Float32Array(pos); g.setAttribute("position", new THREE.BufferAttribute(tris, 3)); return { skin: new Skin(g), tris, all: d, points, bones, box: new THREE.Box3().setFromPoints(points) };
+}
+const dense = new Map<string, V[]>(), Q = new THREE.Vector3(), M1 = new THREE.Matrix4(), B1 = new THREE.Box3();
+/** Is the point inside the clothes? How often they go round it, by the angle under which each triangle is seen: open cuffs, a collar and double cloth do not mislead it as the nearest triangle alone does. */
+function wound(T: Float32Array, p: V): boolean {
+  let sum = 0;
+  for (let i = 0; i < T.length; i += 9) {
+    const ax = T[i] - p.x, ay = T[i + 1] - p.y, az = T[i + 2] - p.z, bx = T[i + 3] - p.x, by = T[i + 4] - p.y, bz = T[i + 5] - p.z, cx = T[i + 6] - p.x, cy = T[i + 7] - p.y, cz = T[i + 8] - p.z, a = Math.hypot(ax, ay, az), b = Math.hypot(bx, by, bz), c = Math.hypot(cx, cy, cz);
+    sum += 2 * Math.atan2(ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx), a * b * c + (ax * bx + ay * by + az * bz) * c + (bx * cx + by * cy + bz * cz) * a + (cx * ax + cy * ay + cz * az) * b);
+  }
+  return sum / (4 * Math.PI) > 0.5;
+}
+/** How deep clothes and part are in one another (m), and which limb it is. */
+function inCloth(c: Cloth, s: Seen): { d: number; limb: string } {
+  let d = 0, limb = ""; const name = (b: number): string => LIMB[b] ?? "trunk", l = parts.get(s.part)!.lods, g = l[Math.min(2, l.length - 1)]; M1.copy(s.m).invert(); g.boundingBox ?? g.computeBoundingBox();
+  let k = solid.get(s.part); if (!k) solid.set(s.part, (k = new Skin(g)));
+  c.points.forEach((p, i) => { Q.copy(p).applyMatrix4(M1); if (!g.boundingBox!.containsPoint(Q)) return; const e = k!.depth(Q); if (e > d) { d = e; limb = name(c.bones[i]); } });
+  let q = dense.get(s.part); if (!q) { const a = g.getAttribute("position"), n = Math.max(1, Math.floor(a.count / 1500)); q = []; for (let i = 0; i < a.count; i += n) q.push(new THREE.Vector3().fromBufferAttribute(a as THREE.BufferAttribute, i)); dense.set(s.part, q); }
+  B1.copy(c.box).expandByScalar(-0.01);
+  for (const p of q) { Q.copy(p).applyMatrix4(s.m); if (!B1.containsPoint(Q)) continue; const e = c.skin.depth(Q); if (e <= d || !wound(c.tris, Q)) continue; let n = Infinity, bone = 0; c.all.points.forEach((w, i) => { const f = w.distanceToSquared(Q); if (f < n) { n = f; bone = c.all.bones[i]; } }); if (!ARM(bone)) { d = e; limb = name(bone); } }
+  return { d, limb };
+}
+const solid = new Map<string, Skin>();
 export async function clash(o: { from?: number; until?: number; each?: (t: number) => void } = {}): Promise<Clash[]> {
   const solids = await hall(), done: Clash[] = [], open = new Map<string, Clash>(), v = new THREE.Vector3(), w = new THREE.Vector3(), I = new THREE.Matrix4();
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) { const l = parts.get(n)!.lods; skins.set(n, (s = new Skin(l[Math.min(2, l.length - 1)]))); } return s; };
@@ -127,7 +164,7 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
     if (P.lapse || (P.dt > 0.05 && !P.jump)) { t0 = -1; was.clear(); men0.clear(); turn0.clear(); body0 = new Map(); return; } // time lapse: men rush there on purpose
     if (P.jump || P.year !== year) { year = P.year; was.clear(); men0.clear(); turn0.clear(); t0 = -1; }
     const sees = (p: V): boolean => { const d = v.copy(p).sub(P.eye).length(); return d < FAR && v.dot(P.look) / d > 0.68; };
-    const note = (kind: Clash["kind"], a: string, b: string, most: number, p: V): void => { const k = `${kind}|${a}|${b}`; let e = open.get(k); if (!e) open.set(k, (e = { kind, year: P.year, a, b, from: P.t, to: P.t, pictures: 0, most: 0, nearest: Infinity, at: `${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}` })); e.to = P.t; e.pictures++; e.most = Math.max(e.most, most); e.nearest = Math.min(e.nearest, p.distanceTo(P.eye)); };
+    const note = (kind: Clash["kind"], a: string, b: string, most: number, p: V, rule?: Clash["rule"]): void => { const k = `${kind}|${a}|${b}|${rule ?? ""}`; let e = open.get(k); if (!e) open.set(k, (e = { ...(rule && { rule }), kind, year: P.year, a, b, from: P.t, to: P.t, pictures: 0, most: 0, nearest: Infinity, at: `${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}` })); e.to = P.t; e.pictures++; e.most = Math.max(e.most, most); e.nearest = Math.min(e.nearest, p.distanceTo(P.eye)); };
     if (P.jump) body0.clear(); const here0 = new Map<string, Body>();
     for (const m of P.f.men) {
       v.set(m.x, m.y + 0.9, m.z); if (!sees(v)) continue; const b = P.body(m.id), clip = P.clip(m.id); if (!b || !clip || !LEGS[b]) continue; const J = LEGS[b], q = (["L", "R"] as const).flatMap((s) => [P.bone(m.id, LEG_BONES[s].thigh, J[s].hip, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].shin, J[s].knee, new THREE.Vector3())!, P.bone(m.id, LEG_BONES[s].foot, J[s].ankle, new THREE.Vector3())!]);
@@ -162,14 +199,18 @@ export async function clash(o: { from?: number; until?: number; each?: (t: numbe
       if (!/^(h|op)\//.test(s.key) && !holds.has(`${s.part}|${s.key}`)) continue; const pts = points(s.part), R = parts.get(s.part)!.radius;
       for (const q of seen) { if (q === s || owner(q) === owner(s) && s.key.startsWith("h/") || mates(s.key, q.key) || q.c.distanceTo(s.c) > parts.get(q.part)!.radius + R) continue; I.copy(q.m).invert().multiply(s.m); let d = 0; for (const p of pts) d = Math.max(d, skin(q.part).depth(w.copy(p).applyMatrix4(I))); if (d > DEEP) note("held", `${s.part} of ${owner(s)}`, `${q.part} of ${owner(q)}`, d, s.c); }
     }
-    const near: { id: string; l: Limb[]; c: V; go: boolean }[] = [];
-    for (const m of P.f.men) { v.set(m.x, m.y + 0.9, m.z); if (!sees(v)) continue; const l = limbs(P, m.id); if (!l) continue; const q = men0.get(m.id); near.push({ id: m.id, l, c: new THREE.Vector3(m.x, m.y + 0.9, m.z), go: !!q && dt > 0 && Math.hypot(q.x - m.x, q.z - m.z) / dt > 0.15 }); }
+    const near: { id: string; l: Limb[]; c: V; go: boolean; cloth: Cloth | null }[] = [];
+    for (const m of P.f.men) { v.set(m.x, m.y + 0.9, m.z); if (!sees(v)) continue; const l = limbs(P, m.id); if (!l) continue; const q = men0.get(m.id); near.push({ id: m.id, l, c: new THREE.Vector3(m.x, m.y + 0.9, m.z), go: !!q && dt > 0 && Math.hypot(q.x - m.x, q.z - m.z) / dt > 0.15, cloth: SITS(P.clip(m.id)) ? clothOf(P.drawn(m.id)) : null }); }
     near.forEach((m, i) => {
       for (const n of near.slice(i + 1)) { if (Math.hypot(m.c.x - n.c.x, m.c.z - n.c.z) > 1) continue; let d = 0; for (const p of m.l) for (const q of n.l) d = Math.max(d, p.r + q.r - between(p, q)); if (d > DEEP) note("men", m.go ? `${m.id} walks` : m.id, n.go ? `${n.id} walks` : n.id, d, m.c); }
       for (const h of S) { const open = UNDER.test(h.name); if ((!m.go && !open) || Math.hypot(h.c.x - m.c.x, h.c.z - m.c.z) > h.r + 0.6) continue; let d = 0; for (const l of m.l) if (!open || !/arm/.test(l.name)) for (const k of [0, 0.5, 1]) d = Math.max(d, inside(h, w.lerpVectors(l.a, l.b, k))); if (d > DEEP) note("prop", `${m.id}${m.go ? " walking" : ""}`, h.name, d, m.c); }
       for (const s of seen) {
         if ((!m.go && !moves.has(s)) || s.c.distanceTo(m.c) > parts.get(s.part)!.radius + 1.1) continue; I.copy(s.m).invert(); let d = 0, which = ""; const wheel = s.part === "wheel_f" || s.part === "wheel_r";
         for (const l of m.l) for (let k = 0; k <= 4; k++) { w.lerpVectors(l.a, l.b, k / 4).applyMatrix4(I); const g = wheel ? Math.hypot(Math.max(0, Math.hypot(w.y, w.z) - 0.38), Math.max(0, Math.abs(w.x) - 0.035)) : skin(s.part).gap(w); if (l.r - g > (l.name === "head" || l.name === "neck" ? SKIN : DEEP) && l.r - g > d) { d = l.r - g; which = l.name; } }
+        if (m.cloth) { // he sits
+          const c = inCloth(m.cloth, s); if (c.d > (SEAT.test(s.part) ? SEATED : DEEP)) note("man", `${m.id} sits: ${c.limb}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, c.d, s.c, "with");
+          if (d > 0 && SOFT.test(which)) { note("man", `${m.id} sits, simple body: ${which}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, d, s.c, "without"); continue; }
+        }
         if (d > 0) note("man", `${m.id}${m.go ? " walking" : ""}: ${which}`, `${s.part} of ${owner(s)}${moves.has(s) ? ", moving" : ""}`, d, s.c);
       }
     });

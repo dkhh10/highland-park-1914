@@ -19,5 +19,8 @@ console.log("\nMEN WHO PUSH: both palms within 3 cm of something");
 for (const p of r.push) console.log(`${p.from.toFixed(1).padStart(6)}-${p.to.toFixed(1).padEnd(6)} ${p.man.padEnd(28)} ${((100 * p.ok) / p.frames).toFixed(0)} % of ${p.frames} pictures; the farther palm ${p.mid.map(cm).join(" / ")} (least, median, most)`);
 console.log("\nARMS ON A GRIP: clip's hand to the grip / arm too short / wrist bent, at most");
 for (const [k, a] of Object.entries(r.arms).sort()) console.log(`${k.padEnd(20)} ${String(a.n).padStart(5)} pictures  ${cm(a.far)} / ${cm(a.short)} / ${a.wrist.toFixed(0)} degrees`);
+const ok = r.regrips.filter((g) => !g.wrong.length);
+console.log(`\nA HAND TAKES A NEW HOLD while the other one carries (marked in the grip table): ${r.regrips.length}, of these against the rule ${r.regrips.length - ok.length}; pictures left out of the list below because of it: ${ok.reduce((n, g) => n + g.pictures, 0)}`);
+for (const g of r.regrips) console.log(`${g.from.toFixed(1).padStart(6)}-${g.to.toFixed(1).padEnd(6)} ${g.part} ${g.man} ${g.side}  ${g.pictures} pictures, ${cm(g.off)} off, other palm ${cm(g.other)}, turns ${g.turn.toFixed(2)} (before ${g.before.toFixed(2)}) rad/s, longest jolt ${cm(g.jolt)}${g.view ? ", in view" : ""}${g.wrong.length ? `  AGAINST THE RULE: ${g.wrong.join("; ")}` : ""}`);
 console.log("\nTWO HANDS ON A PART: pictures, over 3 cm, farthest");
 for (const [k, a] of Object.entries(r.both).sort()) console.log(`${k.padEnd(20)} ${a.n} ${a.over} ${cm(a.most)}`);
