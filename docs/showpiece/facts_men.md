@@ -97,7 +97,12 @@ unless an id is given: no source found describes the grips.
 | Tank ahead of him 0.57 m while he waits and walks with it, both feet down, trunk upright | estimate |
 | The nut goes on by a third of a turn at a time, five times, the fingers open and go back between; the wrench swings 54 degrees and is set anew | estimate: a wrist does not turn on and on |
 | Driver of 1914: trunk leaning back a little, left knee inside the irons of the front guard, seat drawn 3 cm above the tank's top, elbows down and out of the wheel | estimate, after the measured shapes of the car (the cars' parts) |
-| Men at work below the hip see their hands: eyes at least about 0.36 m from the work and above it, trunk 35 to 45 degrees from upright (about 70 when the work is at 0.43 m), knees bent, pelvis up to 0.28 m lower | estimate. Before, the captured bend put the face beside or below the hands |
+| Stance at work (`atwork.py`): at work from the hip upward knees 11 to 15 degrees on the average, 20 at most, feet hip-wide and 5 to 13 cm apart lengthwise, bend from the hips; below that the knees join in, up to about 100 degrees at 0.43 m; step at most 0.20 m. Eyes 0.45 to 0.6 m from the work and above it | estimate; before, the captured lunge stood in every clip (knees 50 to 67 degrees at 0.95 m) |
+| Each of the four bodies has its habit: A bends the back, B steps wider, C in between, D stands with the right foot ahead | estimate |
+| Left hand flat on the part beside the work, elbow 0.21 to 0.25 m below the shoulder | estimate |
+| Finger work: a nut 19 mm over the flats on a half-inch bolt 60 mm long, held between thumb and two fingertips and turned home | estimate; S001 names the bolting, not the hands |
+| The 1913 motor is lifted from the floor out of a deep squat, hips at half their height, trunk upright enough that the chin clears the casting | estimate |
+| At the lowest work every second man kneels on one knee | estimate |
 | Short steps with empty hands: up to 0.62 m/s and more than 40 degrees off his facing he steps back or aside, he does not turn round | estimate, agreed with the choreography |
 | From 1.6 m/s on he takes longer steps (clip `walk_fast`, 0.87 m a step at 1.75 m/s; about 145 steps a minute at 2.1 m/s) | stride from CMU trial 08_01; the limit is an estimate |
 
