@@ -470,7 +470,7 @@ const front = before(u.id, R.x, R.s);
       team.forEach((s, i) => {
         const [a, l] = slots[i % 3], [gx, gz] = local(c.x, c.z, NORTH, a, l), near = this.carriersAt(c);
         const dir = near ? faceTo(c.x, c.z, c.tx, c.tz) : faceTo(gx, gz, c.x, c.z);
-        out.set(s.m, { key: `carry:${c.id}:${near}`, x: gx, z: gz, heading: dir, action: "work", going: near ? "carry" : "walk", reach: "waist", op: "chassis.B.op03.work", progress: -1, target: [c.x, 0.95, c.z], carrying: near ? "frame" : null, track: near, max: 1.8, via: near ? undefined : this.southRound(s.m, gx, gz) });
+        out.set(s.m, { key: `carry:${c.id}:${near}`, x: gx, z: gz, heading: dir, action: "work", going: near ? "carry" : "walk", reach: "waist", op: "chassis.B.op03.work", progress: -1, target: ((q: P2): [number, number, number] => [q[0], c.y + FRAME_ABOVE_TYRE + 0.06, q[1]])(local(c.x, c.z, NORTH, a * 0.95, Math.sign(l) * 0.3)) /* under the side member as drawn, not the air in the middle of the frame */, carrying: near ? "frame" : null, track: near, max: 1.8, via: near ? undefined : this.southRound(s.m, gx, gz) });
       });
       }
     }
