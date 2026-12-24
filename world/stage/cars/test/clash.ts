@@ -95,9 +95,9 @@ type V = THREE.Vector3;
 const STEPS = (c: string): boolean => (CLIPS[c as keyof typeof CLIPS]?.speed ?? 0) > 0;
 /** Heights (m) of the foot of the neck, the joint of the head and the middle of the head in the rest pose. */
 const HEAD: Record<string, [number, number, number]> = { A: [1.493, 1.589, 1.62], B: [1.466, 1.555, 1.59], C: [1.45, 1.535, 1.57], D: [1.528, 1.625, 1.66] };
-interface Limb { a: V; b: V; r: number; name: string }
+export interface Limb { a: V; b: V; r: number; name: string }
 /** Trunk and legs of a man as they are drawn; thinner than his clothes. */
-function limbs(P: Picture, id: string): Limb[] | null {
+export function limbs(P: Picture, id: string): Limb[] | null {
   const body = P.body(id); if (!body || !LEGS[body]) return null; const at = (b: number, p: readonly number[]): V | null => P.bone(id, b, p, new THREE.Vector3()), out: Limb[] = [], mid = (a: V, b: V): V => a.clone().add(b).multiplyScalar(0.5), hips: V[] = [], tops: V[] = [];
   for (const s of ["L", "R"] as const) {
     const J = LEGS[body][s], B = LEG_BONES[s], hip = at(B.thigh, J.hip), knee = at(B.shin, J.knee), ankle = at(B.foot, J.ankle), heel = at(B.foot, J.heel), ball = at(B.toe, J.ball), top = at(ARM_BONES[s].clav, ARMS[body][s].shoulder); if (!hip || !knee || !ankle || !heel || !ball || !top) return null;
@@ -111,7 +111,7 @@ function limbs(P: Picture, id: string): Limb[] | null {
 }
 const seg = new THREE.Line3(), d1 = new THREE.Vector3(), d2 = new THREE.Vector3(), r0 = new THREE.Vector3(), c1 = new THREE.Vector3(), c2 = new THREE.Vector3();
 /** Shortest way between two limbs (m). */
-function between(p: Limb, q: Limb): number {
+export function between(p: Limb, q: Limb): number {
   d1.subVectors(p.b, p.a); d2.subVectors(q.b, q.a); r0.subVectors(p.a, q.a); const a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r0), c = d1.dot(r0), b = d1.dot(d2), n = a * e - b * b, cl = (x: number): number => Math.min(1, Math.max(0, x));
   let s = n > 1e-9 ? cl((b * f - c * e) / n) : 0, t = (b * s + f) / e; if (t < 0) { t = 0; s = cl(-c / a); } else if (t > 1) { t = 1; s = cl((b - c) / a); }
   return c1.copy(p.a).addScaledVector(d1, s).distanceTo(c2.copy(q.a).addScaledVector(d2, t));
