@@ -7,7 +7,7 @@ import { B, NORTH, carYOnRail } from "../../core/plan";
 import { FITTED, carMatrix, wheelMatrix } from "../car";
 import { CREWED, crewSpot, inKit, type CrewPart } from "../../crew";
 import { BOARD_STEPS, IRON, WAYS, boarding } from "../../board";
-import { CHAIN, DROP, FRONT, GEAR, TAIL, dropPhase, handChain, hoistSpot } from "../../hoist";
+import { CHAIN, DROP, FRONT, GEAR, LEAD, dropPhase, handChain, hoistSpot } from "../../hoist";
 import { FETCH, atCar, atTable, onTable, type FetchPart } from "../../fetch";
 import { Show } from "../show";
 import { A, ZONES, COLUMN_HALF, COLUMN_X, COLUMN_Z, KIT_AT, local, standAt, standHeading } from "../../core/plan";
@@ -87,9 +87,9 @@ describe("parts in hand", () => {
         } } }
     expect(bad).toEqual([]);
   });
-  // D263: places after the photograph; the leading man changes ends, so there are two hand chains and seconds in which only one of the two has the motor
-  it("has two men at the motor that comes over on the hoist: palms on its tail, its front end and the hand chains", () => {
-    for (const g of [TAIL.left, TAIL.right, FRONT, GEAR]) expect(gap("motor", new THREE.Vector3(...g.p))).toBeLessThan(0.006);
+  // D263: places after the photograph: one man at the front end all the way, one at the tail from the platform, each with a hand chain of his own
+  it("has two men at the motor that comes over on the hoist: palms on its front end, its tail and the hand chains", () => {
+    for (const g of [LEAD, FRONT, GEAR]) expect(gap("motor", new THREE.Vector3(...g.p))).toBeLessThan(0.006);
     const old: number[][] = [[], [], [], []]; let far = 0, reach = 0;
     for (let a = 0; a < DROP.unhook; a += 0.001) { // 1 mm of the car's way = 1/30 s
       const c = car(0, B.southZ - ZONES[10].startM - a), who = [0, 1].map((slot) => dropPhase(a, slot));

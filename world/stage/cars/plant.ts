@@ -342,8 +342,8 @@ export class Plant {
     if (st.id >= 0 && st.r < 0) { if (mine && near === mine) st.a = dropAt(mine); else st.r = step > 2 ? BACK.end : 0; }
     else if (st.id >= 0) st.r = step > 2 ? BACK.end : Math.min(BACK.end, st.r + step);
     const row0 = 2, // the middle runway: over the middle of the zone
-       slots: [number, number][] = [], tail = hoistSpot(0, { x, y: 0, z: B.southZ - ZONES[10].startM, heading: NORTH }, 0),
-       leads = (px: number, s: number): boolean => Math.abs(px - tail.x) < 0.52 && Math.abs(B.southZ - s - 0.1 - tail.z) < 0.9; // where the man stands who leads the hanging motor over, none lies on the floor (line 2)
+       slots: [number, number][] = [], lead = hoistSpot(0, { x, y: 0, z: B.southZ - ZONES[10].startM, heading: NORTH }, 0),
+       leads = (px: number, s: number): boolean => Math.abs(px - lead.x) < 0.48 && Math.abs(B.southZ - s - 0.1 - lead.z) < 0.9; // where the man stands who leads the hanging motor over, none lies on the floor (line 2)
     for (const r of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const c of [0.31, -0.33]) { const s = this.tracks[row0 + r]; if (s !== undefined && this.clear(p.x + c, B.southZ - s, 0.24, 0.5) && !leads(p.x + c, s)) slots.push([p.x + c, s]); }
     // one motor hangs ready in the slings, except while the hoist is away with the one that goes in now; the others lie on the
     // floor. The hoist fetches those under its own runway where they lie. Others get there while nobody is near; only if somebody stays until
