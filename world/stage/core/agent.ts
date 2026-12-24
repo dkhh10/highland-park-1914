@@ -26,6 +26,8 @@ export interface Goal {
   via?: P2[];
   /** Speed limit (m/s) and, for places that move, tracking without a route. */
   max?: number; track?: boolean;
+  /** His work itself goes on, up to so fast (m/s): once he is at it he goes along with his hands on it. */
+  along?: number;
   /** The place itself goes at this speed (m/s): he keeps pace with it, and does not only run after it. */
   pace?: number;
   /** He steps back to the first point of `via`, facing as he is, before he turns and goes: there is no room to turn where he stands. */
@@ -161,7 +163,7 @@ export class Agent {
     if (!this.placed) return this.place(g);
     const old = this.goal;
     this.goal = g; this.settled = false;
-    if (!old || old.key !== g.key || this.left > 0.3 || Math.hypot(g.x - old.x, g.z - old.z) > 0.03 + GO_WITH * dt) this.here = false; // also when his work goes on a hand's breadth further
+    if (!old || old.key !== g.key || this.left > 0.3 || Math.hypot(g.x - old.x, g.z - old.z) > 0.03 + Math.max(GO_WITH, 1.3 * (g.along ?? 0)) * dt) this.here = false; // also when his work goes on a hand's breadth further
     if (g.led) { this.inside = true; this.own = false; }
     if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
@@ -173,16 +175,16 @@ export class Agent {
     } else if (this.path.length) this.path[this.path.length - 1] = [g.x, g.z];
     const x0 = this.x, z0 = this.z;
     // who stands at his place goes with it, exactly: with a dead band he followed a car in jolts of 5 mm, and stood elsewhere at another picture rate
-    if (!this.path.length) { const d = Math.hypot(g.x - this.x, g.z - this.z); if (d <= GO_WITH * Math.max(dt, 1 / 30)) { this.x = g.x; this.z = g.z; } else this.path = [[g.x, g.z]]; }
+    if (!this.path.length) { const d = Math.hypot(g.x - this.x, g.z - this.z); if (d <= Math.max(GO_WITH, 1.3 * (g.along ?? 0)) * Math.max(dt, 1 / 30)) { this.x = g.x; this.z = g.z; } else this.path = [[g.x, g.z]]; }
     if (this.path.length && dt > 0) {
       this.left = length([this.x, this.z], this.path);
       const beside = Math.abs(wrap(Math.atan2(this.path[0][0] - this.x, this.path[0][1] - this.z) - this.heading));
       if (this.backing && this.path.length === this.backing) this.steps = true; else if (g.track || g.led || loaded(g) || beside < 0.5 || this.left > SHORT) this.steps = false; else if (beside > FIRST && this.left < (this.v < 0.35 ? SHORT : LAST)) this.steps = true;
       const top = g.max ?? WALK_MAX;
       let want = Math.min(top, WALK);
-      if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 3)));
+      if (g.track) want = Math.min(top, Math.max(0.2, (g.pace ?? g.along ?? 0) + this.left * (g.led && g.pace ? 10 : 3)));
       else if (g.by !== undefined) want = g.by > now ? Math.max(WALK_MIN, Math.min(top, this.left / ((g.by - now) / 1000))) : top;
-      if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
+      if (this.left < 0.5) want = Math.min(want, Math.max(0.15, (g.pace ?? g.along ?? 0) + this.left * (g.led && g.pace ? 10 : 2.6))); // ease to a stand
       let brake = 2;
       if (loaded(g) && !g.led && this.left > 0.05) { const [tx, tz] = this.path[0], off = Math.atan2(tx - this.x, tz - this.z) - this.heading; if (Math.cos(off) < Math.cos(BESIDE)) { want = Math.min(want, SIDESTEP); brake = 6; } }
       else if (!g.track && !this.steps && this.left > 0.3) { const turn = Math.abs(wrap(this.ahead() - this.heading)); if (!this.off && turn > FIRST) want = Math.min(want, turn > ROUND ? SLOW : EDGE); else if (turn > STEPS) { want = Math.min(want, SLOW); brake = 4; } }

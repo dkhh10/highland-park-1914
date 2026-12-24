@@ -19,7 +19,7 @@ const STOP = 12, NEAR = 11;
 /** Seconds a man has stood at a point before it counts as one: before that he is still coming in from his walk. */
 const SETTLED = 1.5;
 /** The crews of operations 1 and 2 of 1914 walk beside the frame with their hands on it, up to 0.35 m/s: they are at work, not on their way. */
-const BESIDE = /^chassis\.B\.side\d/;
+const BESIDE = /^chassis\.B\.op0[12]\b/;
 /** Neither machine nor part: they carry a car or run under it. */
 const UNDER = /^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide|friction)$/;
 // Of the forearm the upper two thirds count (limbs() of clash.ts ends it there): the hand is at the part on purpose and has a test of its own (contact.test.ts), but nobody works through a wheel or the frame.
