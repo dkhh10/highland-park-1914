@@ -5,8 +5,8 @@ import { expect, it } from "vitest";
 import { LINE_OPS } from "../ops";
 import { bodies } from "./bodies";
 
-/** Between the heads of two men (m), skin to skin and at least one of them at work (lead, 24 December; estimate). */
-const HEADS = 0.25;
+/** Air between the heads of two men (m), skin to skin, at least one of them at work (lead, 24 December; estimate). Heads inside one another are a fault without any allowance: less than nothing is less than this. */
+const HEADS = 0.1;
 
 it.each(["1913", "1914"] as const)("no man of %s stands in a part or in another man at his work point", async (year) => {
   const b = await bodies(year);

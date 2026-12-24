@@ -54,10 +54,10 @@ const ARM = (b: number): boolean => (b >= 9 && b <= 12) || (b >= 17 && b <= 31) 
 export interface Clash { /** Of a man who sits: found by the rule for who sits ("with"), or only by the simple body, as it was before the rule ("without"). */ rule?: "with" | "without"; kind: "prop" | "part" | "held" | "man" | "men" | "skid" | "turn" | "leap" | "frozen" | "empty"; year: Year; a: string; b: string; from: number; to: number; pictures: number; /** Metres deep; for skid the worst value in its own unit. */ most: number; nearest: number; at: string }
 
 /** Solid things of the hall on a grid of 3 cm: from where to where each cell is filled. Open crates and tubs count as full. */
-interface Solid { name: string; inv: THREE.Matrix4; m: THREE.Matrix4; r: number; c: THREE.Vector3; g: Grid }
-interface Grid { x0: number; z0: number; nx: number; nz: number; lo: Float32Array; hi: Float32Array }
+export interface Solid { name: string; inv: THREE.Matrix4; m: THREE.Matrix4; r: number; c: THREE.Vector3; g: Grid }
+export interface Grid { x0: number; z0: number; nx: number; nz: number; lo: Float32Array; hi: Float32Array }
 const CELL = 0.03, SOLID = /^(barrels?\d*|crates\d|scrap_bin|tin_box|sill_junk\d|rack_\w+|shelf\d|bench\d|bench_vice\d|trestle|column_[ab]|(east|west)_(pier|bay\w*)|door_leaf|end_wall|pail|buckets?|crib_\w+|stool|oil_can|jug|tank_pile\d|wheel_row\d|wash_trough|wall_bench\d|hydrant|pole)$/, UNDER = /^(rack|shelf|bench|wall_bench|trestle|crib|stool|wash)/;
-async function hall(): Promise<Record<Year, Solid[]>> {
+export async function hall(): Promise<Record<Year, Solid[]>> {
   const dir = resolve(import.meta.dirname, "../../../../assets/stage/hall"), layout = JSON.parse(readFileSync(resolve(dir, "layout.json"), "utf8")) as { sets: Record<Year, Record<string, number[][]>> };
   await MeshoptDecoder.ready; const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder }).read(resolve(dir, "kit.glb"));
   const grids = new Map<string, Grid>(), v = [0, 1, 2].map(() => new THREE.Vector3()), p = new THREE.Vector3();
@@ -84,7 +84,7 @@ async function hall(): Promise<Record<Year, Solid[]>> {
 }
 const L = new THREE.Vector3();
 /** How deep a point is inside a solid thing (m): the least way out through a side or the top; 0 outside. */
-function inside(s: Solid, p: THREE.Vector3): number {
+export function inside(s: Solid, p: THREE.Vector3): number {
   L.copy(p).applyMatrix4(s.inv); const g = s.g, x = Math.floor((L.x - g.x0) / CELL), z = Math.floor((L.z - g.z0) / CELL), at = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < g.nx && j < g.nz && L.y > g.lo[i + g.nx * j] && L.y < g.hi[i + g.nx * j];
   if (!at(x, z)) return 0; let k = 1; while (k < 12 && at(x + k, z) && at(x - k, z) && at(x, z + k) && at(x, z - k)) k++;
   return Math.min((k - 0.5) * CELL, g.hi[x + g.nx * z] - L.y);

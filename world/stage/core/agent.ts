@@ -1,7 +1,7 @@
 // A man as the choreography moves him: the simulation says what he does, this says how he gets
 // there. He never jumps while time runs at walking pace; after a scrub or a load he is placed.
 
-import type { Handling, ManAction, ManPose, WorkReach } from "../contract";
+import type { Handling, ManAction, ManPose, WorkReach, Posture } from "../contract";
 import { length, type P2 } from "./route";
 
 export interface Goal {
@@ -16,6 +16,7 @@ export interface Goal {
   op: string | null;
   progress: number;
   target: [number, number, number] | null;
+  posture?: Posture;
   carrying: string | null;
   /** Simulated ms at which he should be there. */
   by?: number;
@@ -189,6 +190,7 @@ export class Agent {
     p.progress = g.progress;
     p.speed = speed;
     p.target = this.moving ? null : g.target;
+    p.posture = this.moving ? undefined : g.posture;
     p.carrying = g.carrying;
     p.handling = g.handling ?? null;
     return p;

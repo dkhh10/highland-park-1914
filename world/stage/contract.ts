@@ -35,6 +35,8 @@ export interface Handling {
   carId: number | null;
 }
 
+/** Standing with the hands high, at the rail, low before the knees, at the frame, on one knee, bent down. */
+export type Posture = "high" | "line" | "low" | "frame" | "kneel" | "bend_low";
 export interface ManPose {
   /** Stable simulation worker id: appearance is a hash of it, the same in every run. */
   id: string;
@@ -42,6 +44,8 @@ export interface ManPose {
   heading: number;
   action: ManAction;
   reach: WorkReach;
+  /** Posture in which he works, for his whole operation; absent: chosen from the height of his work. From the table of places (core/places.ts). */
+  posture?: Posture;
   /** Simulation operation id, null when none. */
   op: string | null;
   /** 0..1 through the current operation or walk; -1 if not applicable. */
