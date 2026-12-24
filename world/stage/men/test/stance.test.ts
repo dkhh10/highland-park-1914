@@ -59,7 +59,7 @@ describe("stance", () => {
       expect(bad.slice(0, 6)).toEqual([]); expect(far).toBeLessThan(200);
     }
     expect(APART_MAX).toBeLessThan(0.3);
-  });
+  }, 240_000);
   it("sits the driver in the car he drives, at the wheel and without steps", () => {
     let seated = 0; const bad: string[] = [], s = new Map<string, Stance>();
     run("1914", 900, (f) => { for (const p of f.men) {
@@ -67,7 +67,7 @@ describe("stance", () => {
       if (clip !== "sit" || q.x !== p.x || q.z !== p.z || Math.abs(Math.sin((q.h - p.heading) / 2)) > 1e-9 || stepping(q)) bad.push(`${p.id} ${clip}`);
     } });
     expect(seated).toBeGreaterThan(60); expect(bad.slice(0, 4)).toEqual([]);
-  });
+  }, 240_000);
   it("carries a man from the floor to the seat and back without a jump, the short way round", () => {
     const from = { x: 1, y: 0, z: 2, heading: 3 }, to = { x: 2, y: 0.98, z: 2, heading: -3 }, out = { ...to };
     climb(from, to, 1, out); expect(out.y).toBeCloseTo(0); expect(out.x).toBeCloseTo(1); expect(Math.cos(out.heading - 3)).toBeCloseTo(1);

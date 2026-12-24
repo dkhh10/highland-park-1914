@@ -49,7 +49,7 @@ export const GEAR: Grip = { p: [-0.065, 0.672, 0.247], out: [0, -0.89, 0.45], fi
 /** The platform beside each line (hall part `hoist_plank`): from the car's axis to its right, from the south end, height (m). */
 export const PLANK = { near: 0.5, far: 0.95, from: ZONES[10].startM - 0.4, to: ZONES[10].startM + 1.4, top: 0.2 } as const;
 /** Feet of the man at the front end: the left one on the left rail, the right one on the floor beside it (m to the car's left, from the south end of the zone). */
-export const FEET = { rail: [0.4, 1.8], floor: [0.93, 2.02] } as const;
+export const FEET = { rail: [0.4, 1.8], floor: [0.87, 1.96] } as const;
 /** Height of what a man of 1914 stands on at (x, z): the platforms, with the step up to them. */
 export function plankAt(x: number, z: number): number {
   const s = B.southZ - z; if (s < PLANK.from - STEP || s > PLANK.to + STEP) return 0;

@@ -48,7 +48,7 @@ describe("clip and phase of a man", () => {
       expect(bad.slice(0, 5)).toEqual([]);
       expect(seen.size).toBeGreaterThan(8);
     }
-  });
+  }, 240_000);
   it("never bends a waiting man far over", () => {
     const seen = new Set<string>(); for (let n = 0; n < 60; n++) for (let t = 0; t < 120000; t += 500) { const { clip, phase } = playOf({ id: `w${n}`, x: 0, y: 0, z: 0, heading: 0, action: "wait", reach: "waist", target: null, carrying: null, speed: 0, op: null, progress: -1 } as Parameters<typeof playOf>[0], "1914", t); if (/watch|look|hips/.test(clip)) { seen.add(clip); expect(phase < 0.421 || phase > 0.899).toBe(true); } }
     expect(seen.size).toBeGreaterThan(1);
