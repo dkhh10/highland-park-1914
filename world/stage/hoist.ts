@@ -49,7 +49,7 @@ export const GEAR: Grip = { p: [-0.065, 0.672, 0.247], out: [0, -0.89, 0.45], fi
 /** The platform beside each line (hall part `hoist_plank`): from the car's axis to its right, from the south end, height (m). */
 export const PLANK = { near: 0.5, far: 0.95, from: ZONES[10].startM - 0.4, to: ZONES[10].startM + 1.4, top: 0.2 } as const;
 /** Feet of the man at the front end: the left one on the left rail, the right one on the floor beside it (m to the car's left, from the south end of the zone). */
-export const FEET = { rail: [0.4, 1.8], floor: [0.85, 1.93] } as const;
+export const FEET = { rail: [0.4, 1.8], floor: [0.93, 2.02] } as const;
 /** Height of what a man of 1914 stands on at (x, z): the platforms, with the step up to them. */
 export function plankAt(x: number, z: number): number {
   const s = B.southZ - z; if (s < PLANK.from - STEP || s > PLANK.to + STEP) return 0;
@@ -60,14 +60,14 @@ const STEP = 0.25;
 /** Where the two men stand. */
 export function hoistSpot(slot: number, car: Car, a = dropAt(car)): Spot {
   const z0 = B.southZ - ZONES[10].startM; // until the motor comes he waits a step back from the rail: standing upright at it he had his shins in it (8 cm)
-  if (slot) return { x: car.x + 0.62 + 0.16 * (1 - ease((a - 0.04) / 0.04)), z: z0 - 0.75, heading: -Math.PI / 2 };
-  const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - 1.06 + 0.34 * k, /* clear of the motors on the floor, which reach to 1.31 */ z: z0 - 1.97 + 0.07 * k, heading: -0.95 + 1.7 * k };
+  if (slot) return { x: car.x + 0.7 + 0.08 * (1 - ease((a - 0.04) / 0.04)), z: z0 - 0.75, heading: -Math.PI / 2 };
+  const k = ease((a - DROP.reach) / (DROP.across - DROP.reach)); return { x: car.x - 1.06 + 0.34 * k, /* clear of the motors on the floor, which reach to 1.31 */ z: z0 - 1.97 + 0.07 * k - 0.56 * k * (1 - k), /* a bow, or the nose comes to 36 cm before his chest */ heading: -0.95 + 1.7 * k };
 }
 /** Metres of hand chain that have run through a hand: only while the motor goes down. A stroke is 0.35 m, then the hand goes up the chain again. */
 const RUN = 13, CYCLE = 0.5, STROKE = 0.7;
 const run = (a: number): number => RUN * (Math.max(0, Math.min(a, DROP.hold) - DROP.lower) + Math.max(0, Math.min(a, DROP.down) - DROP.seat));
 /** Where each man draws his chain to: beside the motor, before his outer shoulder (m to the car's left, from the start of the zone). */
-const DRAWN: [number, number][] = [[0.63, 1.45], [-0.33, 0.97]];
+const DRAWN: [number, number][] = [[0.63, 1.45], [-0.33, 1.07]];
 /** Corners of a hand chain whose wheel is over (x, z): straight down while nobody holds it (k = 0), or drawn over to a hand at (hx, hz). The loop keeps its length. */
 export function chainPath(x: number, z: number, side: 1 | -1 = 1, hx = x + side * CHAIN.half, hz = z, k = 0): V3[] {
   const top: V3 = [x + side * CHAIN.half, CHAIN.wheel, z], back: V3 = [x - side * CHAIN.half, CHAIN.wheel, z], u: V3 = [hx, 1.6, hz], l: V3 = [hx, 1.12, hz], to = Math.hypot(back[0] - hx, z - hz), f = Math.min(1, (0.234 * (1 - k) + 0.05 * k) / to), bx = hx + (back[0] - hx) * f, bz = hz + (z - hz) * f;

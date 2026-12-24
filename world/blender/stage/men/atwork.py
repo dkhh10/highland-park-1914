@@ -39,8 +39,8 @@ def pinch(B):
 LAY = ([(12, 14, 8), (13, 15, 8), (15, 17, 9), (18, 20, 11)], (2, 8, 10, 22))   # the left hand lies on the part, fingers a little bent over it
 STRAIGHT = 20.        # most bend of a knee (deg) in any frame at work from the hip upward; the average is 11 to 15
 SHARE = np.array([.62, .74, .84, .92, 1., 1., .92, .80])   # how much of the stoop each bone of the trunk takes, pelvis first: from the hips, a little from the back
-# habits: length of the step (m, negative: right foot ahead), how dear a bend of the knees is, how much he may lean (deg) before he minds
-HABIT = {"A": (.05, 3.6, 50), "B": (.13, 1.5, 34), "C": (.09, 2.2, 42), "D": (-.10, 2.8, 46)}
+# habits: length of the step (m, negative: right foot ahead), how dear a bend of the knees is, how much he may lean (deg) before he minds. B stands nearly upright at work of hip height, so that not every back along the line is bent alike
+HABIT = {"A": (.05, 3.6, 50), "B": (.13, .9, 24), "C": (.09, 2.2, 42), "D": (-.10, 2.8, 46)}
 TRUNK = ["pelvis", "spine1", "spine2", "spine3", "spine4", "neck", "neck2", "head", "clav.L", "clav.R"]
 
 

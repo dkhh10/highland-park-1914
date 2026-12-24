@@ -13,7 +13,7 @@ import fetch, crewclips
 FETCHED = {"fetch": ("radiator", "tank", "dash"), "dash": ("dash",), "tank": ("tank",)}
 def tables():
     """clip -> [(part, frames)], on the side it was made for (the wheel right, all else left); the other side is its mirror image."""
-    S = fetch.sampled(); K = crewclips.crew_table(); out = {"wheel_lift": [("wheel", table()["frames"])], "hoist_lead": [("motor", json.load(open(os.path.join(CACHE, "handle_hoist.json")))["lead"]["frames"])]}
+    S = fetch.sampled(); K = crewclips.crew_table(); out = {"wheel_lift": [("wheel", table()["frames"])], **{"hoist_" + k: [("motor", json.load(open(os.path.join(CACHE, "handle_hoist.json")))[k]["frames"])] for k in ("lead", "gear")}}
     for c in ("fetch_lift", "fetch_seat", "dash_lift", "dash_seat", "tank_lift", "tank_seat"): p, k = c.split("_"); p = "radiator" if p == "fetch" else p; out[c] = [(p, S["%s_%s" % (p, k)]["frames"])]
     out["fetch_hold"] = [(p, S[p + "_hold"]["frames"]) for p in FETCHED["fetch"]]; m = lambda k, who: [("motor", K["%s_%s" % (i, k)]["frames"]) for i in who if "%s_%s" % (i, k) in K]
     out["crew_lift"], out["crew_seat"], out["crew_guide"] = m("lift", "012"), m("seat", "012"), m("seat", "3")

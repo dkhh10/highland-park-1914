@@ -41,13 +41,17 @@ def close_on(J, tip, s, r, lift=.024, reach=1.):
 
 
 def fingers(J, R, s, pose, wob=None):
-    """pose = (four fingers (3 angles), thumb (4)); wob (3,) small changes in degrees."""
-    H, _ = hand_frame(J, s); k, f, n = H.T; Rh = R[BI["hand." + s]]; c, th = pose; wob = np.zeros(6) if wob is None else wob
-    for i in range(2, 6):
-        acc = np.eye(3)
+    """pose = (four fingers (3 angles), thumb (4), 0..1 how far fingers and thumb close up side by side); wob (3,) small changes in degrees."""
+    H, _ = hand_frame(J, s); k, f, n = H.T; Rh = R[BI["hand." + s]]; c, th = pose[:2]; wob = np.zeros(6) if wob is None else wob; side = pose[2] if len(pose) > 2 else 0.
+    def beside(i, to, most=1.):   # turns finger i in the plane of the palm until it points along `to`
+        d = J[BI["f%d2.%s" % (i, s)]] - J[BI["f%d1.%s" % (i, s)]]; d, e = d - n * (d @ n), to - n * (to @ n); return rot(n, most * side * np.arctan2(np.cross(d, e) @ n, d @ e))
+    mid = J[BI["f32." + s]] - J[BI["f31." + s]]
+    for i in range(2, 6):   # finger tips 17 mm apart, a finger's breadth
+        acc = beside(i, mid / np.linalg.norm(mid) + k * ((i - 3) * .017 - (J[BI["f%d1.%s" % (i, s)]] - J[BI["f31." + s]]) @ k) / .085) if side else np.eye(3)
         for j in range(1, 4):
             d = (J[BI["f%d%d.%s" % (i, j + 1, s)]] - J[BI["f%d%d.%s" % (i, j, s)]]) if j < 3 else d; ax = np.cross(d / np.linalg.norm(d), n); acc = acc @ rot(ax, np.radians(c[i - 2][j - 1] + wob[i - 2])); R[BI["f%d%d.%s" % (i, j, s)]] = Rh @ acc
     td = J[BI["f12." + s]] - J[BI["f11." + s]]; td = td / np.linalg.norm(td); bend = np.cross(td, n); bend /= np.linalg.norm(bend); opp = np.cross(td, k); opp /= np.linalg.norm(opp); acc = rot(bend, np.radians(th[3])) @ rot(opp, np.radians(th[0]))
+    if side: acc = beside(1, mid, .75) @ acc
     for j, a in ((1, 0), (2, th[1]), (3, th[2])): acc = acc @ rot(opp, np.radians(a + (wob[4] if j > 1 else 0))); R[BI["f1%d.%s" % (j, s)]] = Rh @ acc
 
 
@@ -202,6 +206,20 @@ def low_work(B, add):
     R, r, k = wrench(B, R, r, nut, nut + [.05, .12, -.03], T, [.9, 1.05, .85, 1, .4], left=.16); add("line_low", R, r, rail=nut, **k)
 
 
+LAID = ([(12, 22, 14), (14, 24, 15), (17, 26, 16), (20, 28, 17)], (0, 6, 8, 6), 1.)   # laid on an upper arm: fingers side by side, the thumb along them
+TUCKED = ([(14, 18, 10), (14, 18, 10), (15, 19, 10), (16, 20, 10)], (0, 4, 6, 2), 1.)
+def leaning(B, R, r, x, feet):
+    """Weight on one leg: hips over that foot, that hip higher, the other leg eased."""
+    R = R.copy(); r = r + [x, 0, 0]; a = np.sign(x) * np.radians(4.5); b = "pelvis"; R[:, BI[b]] = rot((0, 0, 1), a)[None] @ R[:, BI[b]]; return B.plant(R, r, feet)
+def folded(B):
+    """Arms crossed: the left hand lies on the right upper arm, the right one is tucked under the left upper arm, against the ribs."""
+    J = B.J; F1, f1 = leaning(B, *B.cut("18_08", 70, 290, (100, 150), 12), -.03, {"L": (.15, .09, 24), "R": (-.10, .0, -9)}); el = (J[BI["forea.L"]][1] + J[BI["uparm.L"]][1]) / 2; up = J[BI["uparm.L"]]; cb = "spine3"
+    at = lambda x, y, z: (lambda t: fk(J, F1[t], f1[t])[BI[cb]] + F1[t][BI[cb]] @ (np.array([x, y, z]) - J[BI[cb]]))
+    fr = at(abs(up[0]) - .022, el - .025, .145); was, B.fixed = B.fixed, True
+    R, r = B.reach(F1.copy(), f1, lambda t: [("R", fr(t), (.0, -1., .05), (-.75, .0, -.9), (-1., -.9, .15), TUCKED)])
+    def fl(t): P = fk(J, R0[t], r[t]); a, e = P[BI["uparm.R"]], P[BI["forea.R"]]; x = (e - a) / np.linalg.norm(e - a); o = np.array([.30, 0, 1.]); o -= x * (o @ x); o /= np.linalg.norm(o); return a + .68 * (e - a) + o * .068, x, -o
+    R0 = R.copy(); R, r = B.reach(R, r, lambda t: [("L", *fl(t), (1., -.9, .15), LAID)]); B.fixed = was; return R, r
+
 def build(name, B):
     out = {}; J = B.J; Z = np.array([0, 0, 1.])
     def add(n, R, r, speed=0., **k): out[n] = dict(R=R, root=r, speed=speed, **k); P = fk_all(J, R, r); print("  %-12s %3d frames  pelvis %.2f  head %.2f  miss %.3f  wrist bend, turn, way round %s" % (n, len(R), P[:, 0, 1].mean(), P[:, BI["head"], 1].mean(), getattr(B, "miss", 0), getattr(B, "wrist", {}))); B.miss = 0; B.wrist = {}
@@ -222,9 +240,7 @@ def build(name, B):
     s_ = B.V[:13380] - J[BI["pelvis"]]; wide_ = np.abs(s_[(np.abs(s_[:, 1] - .075) < .012) & (np.abs(s_[:, 2] - .025) < .05) & (np.abs(s_[:, 0]) < .26)][:, 0]).max() + .004   # palms lie on the hip, not beside it
     def hip(k, sg): p = at_bone(H1, h1, "pelvis", lambda t: np.array([sg * wide_, .075, .025])); return lambda t: (k, p(t), (0, .80, -.45), (-sg, .10, -.1), (sg * 1., -.05, -.75), "flat")
     hl, hr = hip("L", 1), hip("R", -1); R, r = B.reach(H1.copy(), h1, lambda t: [hl(t), hr(t)]); add("stand_hips", R, r)
-    F1, f1 = lean(*B.cut("18_08", 70, 290, (100, 150), 12), -.03, {"L": (.15, .09, 24), "R": (-.10, .0, -9)}); T = len(F1); ch = at_bone(F1, f1, "spine3" if "spine3" in BI else "spine2", lambda t: np.zeros(3)); el = (J[BI["forea.L"]][1] + J[BI["uparm.L"]][1]) / 2; up = J[BI["uparm.L"]]; cb = "spine3" if "spine3" in BI else "spine2"; rel = lambda x, y, z: (lambda t: np.array([x, y, z]) - J[BI[cb]])
-    fl = at_bone(F1, f1, cb, rel(-(abs(up[0]) - .045), el - .045, .150)); fr = at_bone(F1, f1, cb, rel(abs(up[0]) - .010, el - .010, .150))
-    R, r = B.reach(F1.copy(), f1, lambda t: [("L", fl(t), (-.10, -1., -.15), (.25, .0, -1.), (1., -.75, .15), "flat"), ("R", fr(t), (-.05, -1., .1), (-.25, .0, -1.), (-1., -.75, .15), "flat")]); add("stand_fold", R, r)
+    add("stand_fold", *folded(B))
     # one hand on the hip, looks along the line and back
     G1, g1 = lean(H0, h0, .035, {"L": (.10, .0, 14), "R": (-.18, .07, -20)}); T = len(G1); q = at_bone(G1, g1, "pelvis", lambda t: np.array([wide_, .075, .025])); tw = smooth_loop(np.where((np.arange(T) / T > .15) & (np.arange(T) / T < .78), 1., 0.), 4.)
     for t in range(T):
@@ -286,7 +302,7 @@ def build(name, B):
 
 SIDE = .45   # m/s, pace of a group with a heavy part (choreoA.ts)
 WHEEL = np.array([.01, .45, .29]); WHEEL_UP = np.array([0, .643, -.766]); RIM = .179; PEDALS = {"L": (.026, -.02, .635), "R": (-.139, -.03, .605)}   # measured on the car by its builder, from the point where he sits; ahead = z, his left = x
-def drive(B, pitch=-13, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03, knee=dict(L=.2, R=-.55)):   # left knee inside the irons of the front guard (0.17 to 0.20 to his left), the right one free   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
+def drive(B, pitch=-13, at=.6, over=2., price=.8, pole=(1., -.8, -.4), up=.03, knee=dict(L=.27, R=-.55)):   # left knee inside the irons of the front guard (0.17 to 0.20 to his left), the right one free   # hands at ten and two, elbows out and low: at 1 rad both forearms went through the rim; 3 cm up: he sat 4 to 5 cm deep in the tank, now under 2 (estimates)
     """Sits on the tank of the finished car and drives: buttocks at the origin, left foot on the clutch, right on the brake, both fists on the rim.
 
     The origin is the point where he touches the tank: 0.30 behind the middle of the wheelbase, 0.20 to the left, 0.92 up in the car's frame.
@@ -410,6 +426,10 @@ def entry(d): return dict(seconds=round(len(d["R"]) / FPS, 3), speed=round(float
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["fold"]:   # only the crossed arms anew
+        for m in sys.argv[2:]:
+            V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); R, r = folded(B); f = os.path.join(CACHE, "crowd_%s.npz" % m); z = dict(np.load(f)); assert z["stand_fold_R"].shape == R.shape; z["stand_fold_R"], z["stand_fold_root"] = R.astype(z["stand_fold_R"].dtype), r.astype(z["stand_fold_root"].dtype); np.savez(f, **z); print(m, "stand_fold miss %.3f" % B.miss)
+        sys.exit()
     ex = sys.argv[1:2] == ["extra"]   # adds the later clips and marks, leaves every simulated clip as it is
     for m in sys.argv[2 if ex else 1:] or ["A"]:
         V, J = body(MEN[m]["body"], MEN[m]["height"]); _, W = mh_skel(); B = Body(V, J, W); B.name = m; f = os.path.join(CACHE, "crowd_%s.npz" % m); g = os.path.join(CACHE, "clips_%s.json" % m)

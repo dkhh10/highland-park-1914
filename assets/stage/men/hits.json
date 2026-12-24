@@ -877,13 +877,49 @@
    ]
   },
   "hoist_lead": {
-   "seconds": 7.433,
+   "seconds": 10.067,
    "hits": [
     {
-     "phase": 0.892,
+     "phase": 0.147,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.216,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.285,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.354,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.438,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.923,
      "hand": "R",
      "kind": "set",
      "gain": 3.0
+    },
+    {
+     "phase": 0.997,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -2.0
     }
    ]
   },
@@ -947,6 +983,17 @@
      "hand": "R",
      "kind": "heel",
      "gain": -1.0
+    }
+   ]
+  },
+  "hoist_gear": {
+   "seconds": 7.033,
+   "hits": [
+    {
+     "phase": 0.89,
+     "hand": "R",
+     "kind": "set",
+     "gain": 2.0
     }
    ]
   }
