@@ -156,6 +156,9 @@ the count with and without this rule.
 table of grips marks it (`regrip` on that palm in `handling.ts`), and only there: at most 0.5 s and 5 cm off, the other palm within 3 cm, the part neither jumps nor turns
 faster than before. The list prints every such stretch and the number of pictures left out. If one condition is broken, all its pictures count. Limits: ruling of the lead; what counts as a jump (2 cm more than the last picture's step): estimate.
 
+**Rule of the tests: men in parts** (`world/stage/cars/test/clash.ts`, since 24 December). A man is asked about against every part near him, whether he or the part moves or not; before, only against
+parts quicker than 5 cm/s, so nobody who stood at the line of 1914 (3 cm/s) was on the list. A limb right inside a solid counts from there on. One row for a man and a part, with every limb. Under the list stands what each rule leaves out.
+
 **Rule of the tests: hand trucks** (`world/stage/cars/test/contact.ts`). A truck carries what lies on it, but it rolls only with a palm within 3 cm of its bar that goes with it.
 
 **Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that

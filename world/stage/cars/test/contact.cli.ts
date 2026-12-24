@@ -24,3 +24,6 @@ console.log(`\nA HAND TAKES A NEW HOLD while the other one carries (marked in th
 for (const g of r.regrips) console.log(`${g.from.toFixed(1).padStart(6)}-${g.to.toFixed(1).padEnd(6)} ${g.part} ${g.man} ${g.side}  ${g.pictures} pictures, ${cm(g.off)} off, other palm ${cm(g.other)}, turns ${g.turn.toFixed(2)} (before ${g.before.toFixed(2)}) rad/s, longest jolt ${cm(g.jolt)}${g.view ? ", in view" : ""}${g.wrong.length ? `  AGAINST THE RULE: ${g.wrong.join("; ")}` : ""}`);
 console.log("\nTWO HANDS ON A PART: pictures, over 3 cm, farthest");
 for (const [k, a] of Object.entries(r.both).sort()) console.log(`${k.padEnd(20)} ${a.n} ${a.over} ${cm(a.most)}`);
+console.log("\nLEFT OUT of these lists, and why");
+for (const [why, l] of [...r.left].sort((a, b) => b[1].cases - a[1].cases)) console.log(`${String(l.cases).padStart(7)} cases  ${why}: ${[...l.who].slice(0, 6).join("; ")}${l.who.size > 6 ? `; ... (${l.who.size})` : ""}`);
+console.log("never asked: chains, hoists, slings, saddles and other machines (they move by themselves); wheels and nuts on their way, but only one palm asked of a wheel that rolls; parts slower than 0.2 cm/s; anything farther than 15 m");
