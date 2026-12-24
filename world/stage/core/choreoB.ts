@@ -20,6 +20,8 @@ import { WheelCrew, type WheelMan } from "./wheels";
 
 /** Metres of the car's way before the zone of operation 10 when its men take their places at the hoist: 15 s (estimate). */
 const HOIST_READY = 0.45;
+/** He faces his work when no more than this is missing (rad, 3 degrees). */
+const FACING = 0.052;
 
 /** Straight there; where columns stand in between, round each of them on the side away from the nearest line. */
 function roundColumn(p: P2, q: P2, deep = 0): P2[] {
@@ -517,7 +519,8 @@ export class ChoreoB {
       // where the car will be when the part goes home
       const v = this.lineAt(`chassis.B.line${line}`, t).v, spot = atCar(part, { x: on.x, z: on.z - v * (S.seat / 2), heading: NORTH }, s.side);
       Object.assign(g, { ...spot, key: `put:${on.id}`, action: "wait", target: null, via: this.pastWheel(spot, on, a) }); q.put = spot;
-      if (stands(spot)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: a.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
+      // he turns to the car with the part at his body first: whoever starts before that puts it on sideways, one arm short
+      if (stands(spot) && Math.cos(a.heading - spot.heading) > Math.cos(FACING)) { q.seat = { t, spot: { x: a.x, z: a.z, heading: spot.heading }, car: on.id }; hold("seat", 0, S.seat, on.id); Object.assign(g, { fixed: true, action: "work", target: [on.x, 0.85, a.z], ...q.seat.spot }); }
       return;
     }
     if (on && a.z < on.z - CAR.axle - CAR.wheelR && Math.abs(a.x - on.x) < CAR.hub + 0.1) { g.via = [[g.x, a.z]]; g.back = true; } // a step back past the front wheel first, then along the car
