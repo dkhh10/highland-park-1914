@@ -12,6 +12,8 @@ import type { Lift } from "./tour";
 /** Events that make a sound or a small effect; everything else in the stream is bookkeeping. */
 export const STAGE_EVENTS = ["op.start", "op.end", "kit.delivered", "truck.round", "unit.completed", "part.arrive", "transport.state", "gang.move"];
 
+/** ms */
+const AFTER_JUMP = 33;
 export class Director {
   readonly choreo: ChoreoA | ChoreoB;
   private pending: SimEvent[] = [];
@@ -71,8 +73,9 @@ export class Director {
   frame(t: number, speed: number, paused: boolean, dtWall: number): StageFrame {
     const c = this.choreo;
     const dt = this.last < 0 ? 0 : Math.max(0, (t - this.last) / 1000);
+    // after a jump of the clock men are put in their places; one small step more shows which of these places go along with a car
+    if (this.last < 0 || dt > 20) { c.frame(t - AFTER_JUMP, dt); c.frame(t, AFTER_JUMP / 1000); } else c.frame(t, dt);
     this.last = t;
-    c.frame(t, dt);
     const events: StageEvent[] = [];
     if (speed <= 20) for (const e of this.pending) {
       const p = this.locate(e);

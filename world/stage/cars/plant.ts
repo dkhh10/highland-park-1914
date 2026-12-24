@@ -7,7 +7,7 @@ import { A, B, local, COLUMN_HALF, COLUMN_X, COLUMN_Z, EAST, NORTH, ZONES, stand
 import { CHASSIS_LAYOUT, polylineAt } from "../../src/chassisLayout";
 import type { Part } from "./batch";
 import { isCrewed, pileAt } from "../crew";
-import { DROP, dropAt, chainPath, handChain, hung } from "../hoist";
+import { CHAIN, DROP, dropAt, chainPath, handChain, hoistSpot, hung } from "../hoist";
 import { ROW_FULL, ROW_PITCH, WHEEL, rowPlace } from "../handling";
 import { AXLE_Z, IN, ease, carMatrix, groupsOf, runOut } from "./car";
 import { Supply } from "./supply";
@@ -171,7 +171,8 @@ export class Plant {
         if (!wheels && !front) p.multiply(new THREE.Matrix4().makeScale(1, 1.0, 1));
         this.put("axle_stand", i * 8 + k, N.multiplyMatrices(M, p), hash(i * 8 + k));
       }
-      if (hash(i + 0.77) > 0.25) this.put("tools", i, N.multiplyMatrices(M, pose(j(30, 26) - 4, (j(31, 1) > 0 ? 1 : -1) * (27 + j(32, 5)), 0, 0, 0, j(33, 60))), hash(i + 0.6));
+      // the tray lies under the middle of the car, along it: beside the car a man stands or walks on every spot sooner or later (estimate, no source)
+      if (hash(i + 0.77) > 0.25) this.put("tools", i, N.multiplyMatrices(M, pose(8 + j(30, 7), j(32, 2), 0, 0, 0, j(33, 6))), hash(i + 0.6));
       this.put("horse", i, N.multiplyMatrices(M, pose(HORSE_X + j(20, 0.8), j(21, 0.8), 0, 0, 0, j(22, 2))), hash(i + 0.3));
     }
     for (const t of f.trucks) {
@@ -342,8 +343,11 @@ export class Plant {
     if (st.id >= 0 && st.r < 0) { if (mine && near === mine) st.a = dropAt(mine); else st.r = step > 2 ? BACK.end : 0; }
     else if (st.id >= 0) st.r = step > 2 ? BACK.end : Math.min(BACK.end, st.r + step);
     const row0 = 2, // the middle runway: over the middle of the zone
-       slots: [number, number][] = [];
-    for (const r of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const c of [0.31, -0.33]) { const s = this.tracks[row0 + r]; if (s !== undefined && this.clear(p.x + c, B.southZ - s, 0.24, 0.5)) slots.push([p.x + c, s]); }
+       slots: [number, number][] = [], lead = hoistSpot(0, { x, y: 0, z: B.southZ - ZONES[10].startM, heading: NORTH }, 0),
+       leads = (px: number, s: number): boolean => Math.abs(px - lead.x) < 0.48 && Math.abs(B.southZ - s - 0.1 - lead.z) < 0.9; // where the man stands who leads the hanging motor over, none lies on the floor (line 2)
+    for (const r of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const c of [0.31, -0.33]) { const s = this.tracks[row0 + r]; if (s !== undefined && this.clear(p.x + c, B.southZ - s, 0.24, 0.5) && !leads(p.x + c, s)) slots.push([p.x + c, s]); }
+    // line 2 has a pier and the leading man in the way: the rest of a full stock stands beyond the outer runways where nobody passes, else a motor that has no place comes out of nothing when the hoist takes the next one
+    for (const [r, c] of [[4, 0.31], [-3, -0.33], [-3, 0.31]]) if (slots.length < p.capacity) slots.push([p.x + c, this.tracks[row0] + r * 54 * IN]);
     // one motor hangs ready in the slings, except while the hoist is away with the one that goes in now; the others lie on the
     // floor. The hoist fetches those under its own runway where they lie. Others get there while nobody is near; only if somebody stays until
     // none is left under it, the next one is seen moving there by itself (named in facts_cars.md as not solved)
@@ -396,8 +400,8 @@ export class Plant {
         const c = a.clone().addScaledVector(dir, i / m).add(V(0, 0, fall * (2.3 - 0.9 * (i / m)) * IN).applyAxisAngle(V(0, 1, 0), Math.PI / 2));
         this.put("links", (l * 2 + k) * 400 + i * 2 + (fall > 0 ? 1 : 0), new THREE.Matrix4().compose(c, turn, one), 0.3);
       }
-      // endless hand chain; the one of the front block runs through the hands of a man while the motor goes down (hoist.ts)
-      const led = !k && away && st.r < 0 && mine ? handChain(mine) : null, path = (led?.path ?? chainPath(trolleyX, tz - 4.85 * IN)).map((q) => V(...q)), pitch = 5.6 * IN * 0.62;
+      // endless hand chain; each runs through the hand of a man while the motor goes down (hoist.ts)
+      const wz = B.southZ - (track + CHAIN.ahead[k]), hand = k ? 1 : -1, beside = st.r >= BACK.down && busy ? ease((st.r - BACK.down - 0.15) / 0.6) : load ? 1 : st.r >= 0 ? 1 - ease((st.r - BACK.up) / 0.8) : 0, led = away && st.r < 0 && mine ? handChain(mine, k) : null, path = (led?.path ?? chainPath(trolleyX, wz, hand, trolleyX + hand * (CHAIN.half + (CHAIN.beside[k] - CHAIN.half) * beside))).map((q) => V(...q)), pitch = 5.6 * IN * 0.62;
       let from = led ? led.run % pitch : 0, n = 0;
       for (let q = 1; q < path.length; q++) {
         const a = path[q - 1], d = V().subVectors(path[q], a), len = d.length(), turn = new THREE.Quaternion().setFromUnitVectors(V(0, -1, 0), d.divideScalar(len || 1));

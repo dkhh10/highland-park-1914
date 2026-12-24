@@ -53,7 +53,7 @@
    ]
   },
   "frame_low": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.008,
@@ -94,7 +94,7 @@
    ]
   },
   "bend_low": {
-   "seconds": 3.367,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.008,
@@ -217,7 +217,7 @@
    ]
   },
   "line_low": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.008,
@@ -275,7 +275,7 @@
    ]
   },
   "line_hammer": {
-   "seconds": 2.433,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.215,
@@ -304,7 +304,7 @@
    ]
   },
   "line_tap": {
-   "seconds": 3.333,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.123,
@@ -339,7 +339,7 @@
    ]
   },
   "frame_tap": {
-   "seconds": 3.433,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.123,
@@ -374,7 +374,7 @@
    ]
   },
   "frame_fit": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.375,
@@ -408,7 +408,7 @@
    ]
   },
   "low_fit": {
-   "seconds": 3.667,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.375,
@@ -425,7 +425,7 @@
    ]
   },
   "line_brace": {
-   "seconds": 3.933,
+   "seconds": 3.7,
    "hits": [
     {
      "phase": 0.037,
@@ -877,13 +877,37 @@
    ]
   },
   "hoist_lead": {
-   "seconds": 7.433,
+   "seconds": 10.067,
    "hits": [
     {
-     "phase": 0.892,
+     "phase": 0.147,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.228,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -3.0
+    },
+    {
+     "phase": 0.383,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.923,
      "hand": "R",
      "kind": "set",
      "gain": 3.0
+    },
+    {
+     "phase": 0.997,
+     "hand": "L",
+     "kind": "heel",
+     "gain": -2.0
     }
    ]
   },
@@ -930,6 +954,34 @@
      "hand": "R",
      "kind": "set",
      "gain": -6.0
+    }
+   ]
+  },
+  "walk_fast": {
+   "seconds": 1.0,
+   "hits": [
+    {
+     "phase": 0.333,
+     "hand": "L",
+     "kind": "heel",
+     "gain": 0.0
+    },
+    {
+     "phase": 0.867,
+     "hand": "R",
+     "kind": "heel",
+     "gain": -1.0
+    }
+   ]
+  },
+  "hoist_gear": {
+   "seconds": 7.033,
+   "hits": [
+    {
+     "phase": 0.89,
+     "hand": "R",
+     "kind": "set",
+     "gain": 2.0
     }
    ]
   }

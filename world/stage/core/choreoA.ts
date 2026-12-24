@@ -10,7 +10,7 @@ import { CREWED, CREW_STEPS, crewSpot, isCrewed, pileAt, type CrewPart } from ".
 import { PUSH } from "../handling";
 import { wrap, Agent, faceTo, boxesFor, pushOut, separate, turnTo, type Box, type Goal } from "./agent";
 import { PLACES_1913 } from "./places";
-import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, PLACES, WAIT_PLACES } from "./ops";
+import { CARRY, CREW, GANG_PLACES, HAUL, HAUL_PACE, HAUL_TOP, KIT_USED_AT, ON_CAR, PLACES, WAIT_PLACES } from "./ops";
 import { A, CAR, FT, COLUMN_X, COLUMN_Z, columnBox, EAST, HALL, KIT_AT, NORTH, SHAFTS_FT, TRUCK_OPENINGS_Z, WAIT_SPOTS, local, standAt, standHeading, wx, wz, B } from "./plan";
 import { routeA, type P2 } from "./route";
 import { Track } from "./track";
@@ -231,7 +231,7 @@ export class ChoreoA {
       }
       if (into < 13000) carrying = "small_parts";
     }
-    const [x, z] = local(s.x, s.z, h, own?.ahead ?? p.a, own?.out ?? p.l), [tx, tz] = local(s.x, s.z, h, p.at[0], p.at[1]);
+    const [x, z] = local(s.x, s.z, h, own?.ahead ?? p.a, own?.out ?? p.l), [tx, tz] = local(s.x, s.z, h, own?.at?.[0] ?? p.at[0], own?.at?.[1] ?? p.at[1]);
     // the first axles are still on their way: there is nothing on the stand yet that he could work at (D253, F45)
     const run = step === 1 && g.state === "working" ? this.running(stand, t) : null, bare = !!run && !this.fitted(stand, run, t).length;
     return {
@@ -266,8 +266,8 @@ export class ChoreoA {
         const [x, z] = local(s.x, s.z, h, at[0], at[1]), [kx, kz] = local(s.x, s.z, h, kit[0], kit[1]);
         return { key: `lift:${stand}:${c.id}`, x, z, heading: faceTo(x, z, kx, kz), action: "work", reach: "floor", op: op.id, progress: prog, target: [kx, 0.3 + 0.55 * up, kz], carrying: t >= on - CARRY.lift * k - CARRY.up ? c.id : null };
       }
-      const [x, z] = local(s.x, s.z, h, end[0], end[1]), [tx, tz] = local(s.x, s.z, h, end[0] * 0.82, end[1] * 0.35);
-      return { key: `bring:${stand}:${c.id}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", going: held ? "carry" : "walk", reach: "waist", op: op.id, progress: prog, target: [tx, 0.8, tz], carrying: held ? c.id : null, by: on - 600 };
+      const [x, z] = local(s.x, s.z, h, end[0], end[1]), on1 = held ? undefined : ON_CAR[c.id], [tx, tz] = local(s.x, s.z, h, on1?.[0] ?? end[0] * 0.82, on1?.[1] ?? end[1] * 0.35);
+      return { key: `bring:${stand}:${c.id}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", going: held ? "carry" : "walk", reach: "waist", op: op.id, progress: prog, target: [tx, on1?.[2] ?? 0.8, tz], carrying: held ? c.id : null, by: on - 600 };
     }
     return null;
   }
@@ -364,7 +364,7 @@ export class ChoreoA {
     const taken = new Set([...this.runs.filter((q) => (q.leg === 0 && q.s < 4) || q.leg >= q.stops.length).map((q) => q.dock), ...this.parked.map((p) => p.dock)]);
     let dock = -1, cost = Infinity;
     for (let k = 0; k < cols * 2; k++) {
-      const q = Math.abs((k % cols) - home) + (k >= cols ? 1.5 : 0);
+      const q = Math.abs((k % cols) - home) + (k >= cols ? 1.5 : 0) + (taken.has((k + cols) % (2 * cols)) ? 3 : 0); // behind another truck there is no room for the men who load
       if (!taken.has(k) && !AT_POST(k) && q < cost) [dock, cost] = [k, q];
     }
     if (dock < 0 && this.parked.length) dock = this.parked.shift()!.dock;
@@ -524,13 +524,11 @@ export class ChoreoA {
     const at = (a: number, l: number): P2 => local(r.x, r.z, r.heading, a, l);
     const base = { op: "chassis.A.carriers", progress: -1, reach: "waist" as const };
     if (r.leg === 0 && r.s < 0.01 && !r.called) {
-      // loading: between the stock and the truck, in turns
-      // each man keeps his side of the truck and turns between the stock and the truck
-      const period = 7000 + 3000 * num(r.men[i]), ph = ((t / period + num(r.men[i])) % 1 + 1) % 1, side = i % 2 ? 1 : -1;
-      const pick = ph < 0.45, a = n > 2 ? (i >= 2 ? 0.62 : -0.62) : pick ? -0.8 : 0.3;
-      const [x, z] = at(a, side * 0.62), [sx, sz] = at(a - 0.5, side * 0.8);
-      if (pick) return { ...base, key: `stock:${r.key}`, x, z, heading: faceTo(x, z, sx, sz), action: "work", reach: "low", target: [sx, 0.4, sz], carrying: null };
-      return { ...base, key: `load:${r.key}`, x, z, heading: faceTo(x, z, r.x, z), action: "work", target: [r.x, 0.6, z], carrying: ph < 0.7 ? r.component : null };
+      // loading: at an end of the truck, both hands on the load. Between two trucks a load up to 1.6 m wide leaves no room for a man, and the simulation has no
+      // moment at which one part goes from the stock to the truck: nothing is shown in their hands that comes from nowhere (D259). Row 1 has the stock behind it
+      const [back, front] = LOAD_ENDS[r.component] ?? [-0.99, 0.85], end = r.dock >= A.dockCols || i >= 2 ? 1 : -1, l = (i % 2 ? 1 : -1) * 0.42, edge = end > 0 ? front : back;
+      const [x, z] = at(edge + end * 0.42, l), [tx, tz] = at(edge - end * 0.04, l * 0.7);
+      return { ...base, key: `load:${r.key}`, x, z, heading: faceTo(x, z, tx, tz), action: "work", target: [tx, 0.9, tz], carrying: null };
     }
     const standing = r.leg < r.stops.length && r.stops[r.leg] - r.s < 0.03 && r.stoodAt > 0;
     if (standing) {
@@ -658,7 +656,7 @@ export class ChoreoA {
       const c = this.leaving.find((l) => l.unit === p.unit), s = standAt(p.stand);
       const x = c?.x ?? s.x, z = c?.z ?? s.z, h = c?.heading ?? standHeading(s.row), i = [...this.pushers.keys()].filter((k) => this.pushers.get(k)!.unit === p.unit).indexOf(m);
       const rolling = !!c && c.s > 0.02;
-      const slot = i ? 1 : 0, P = PUSH[slot], a = this.agents.get(m)!, [gx, gz] = local(x, z, h, P.z, P.x); // one steers at the car's left and pushes, one pushes behind (handling.ts)
+      const slot = i ? 1 : 0, P = PUSH[slot], a = this.agents.get(m)!, last = F.gangs.find((g) => g.location === p.stand && g.state === "working"), off = !c && last && (last.endT ?? Infinity) - t > STEP_IN ? ASIDE : 0, [gx, gz] = local(x, z, h, P.z - i * off, P.x + (i ? 0 : Math.sign(P.x) * off)); // one steers at the car's left and pushes, one pushes behind (handling.ts)
       // he takes hold when the car is done and he stands at his place, and lets go only at the end of the way
       if (this.jump) p.hold = c ? t - REACH - GRIP : undefined;
       else if (c && p.hold === undefined && a.goal?.key === `out:${p.unit}` && !a.moving && a.left < 0.05) p.hold = t;
@@ -809,8 +807,12 @@ const BRISK = { reach: 0.45, grip: 0.4, lift: 0.8, seat: 0.6, release: 0.6 } as 
 const OWED = 25000;
 /** A finished car: a man takes hold of it, and leans his weight against it before it rolls (ms, estimates). */
 const REACH = 600, GRIP = 500;
+/** Until the last man of step 5 is nearly done, those who push the car out wait this far (m) outside their places at it, and step in so long (ms) before he is. Estimates. */
+const ASIDE = 0.6, STEP_IN = 900;
 /** +1 when the stand lies to the left of the truck, -1 to the right. */
 const sideOf = (r: Run, standX: number): 1 | -1 => (Math.cos(r.heading) * (standX - r.x) >= 0 ? 1 : -1); // left of forward is (cos h, -sin h)
+/** Rear and front end of truck and load (m from the truck's middle), where they reach beyond the truck's own -0.99 and 0.85. From the models of the loads (cars/plant.ts). */
+const LOAD_ENDS: Record<string, readonly [number, number]> = { frame: [-0.99, 1.86], rear_axle: [-0.99, 0.96], wheels: [-0.99, 0.93], dash: [-1.42, 1.54], muffler: [-1.02, 1.02] };
 /** The rear row of trucks is level with the last columns: there is no room for the men between truck and column. */
 const AT_POST = (k: number): boolean => { const [x, z] = dockAt(k); return COLUMN_X.some((c) => Math.abs(c - x) < 1.13 && COLUMN_Z.some((d) => Math.abs(d - z) < 1.6)); };
 export function dockAt(k: number): P2 {

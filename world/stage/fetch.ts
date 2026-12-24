@@ -22,7 +22,7 @@ export const footS = (op: number): number => ZONES[op].mid + 0.5;
 interface Fetch {
   /** Middle of the part in the car, and how high that middle is where the slide ends, and how far from the table's end (m). */
   mid: V3; high: number; back: number; /** How far it leans down the slide there (rad). */ lean: number;
-  near: Grip; top: Grip;
+  near: Grip; top: Grip; /** Where the upper hand takes hold on the table, if it cannot reach `top` there. */ first?: Grip;
   /** Where the near hand carries the load: under the lower corner, palm up. On the table and on the car that edge is not free: it slips under while he tips the part up, and back to the side before it comes to rest. */
   under: Grip; /** Axis of the drum (y, z) round which the hand slips; without it the hand slips along a flat side. */ round?: [number, number]; /** Lower edge round which it slips. */ edge?: V3;
   /** Where he stands at the car: ahead of its middle, to its side; and at the table: from the table's middle. */
@@ -39,17 +39,18 @@ export const FETCH: Record<FetchPart, Fetch> = {
     near: { p: [0.29, 0.77, -0.358], out: [0, 0.21, 0.98], fingers: [-1, 0, 0], thick: 0 },
     top: { p: [0.21, 0.927, -0.229], out: [0, -1, 0], fingers: [-0.38, 0, -0.925], thick: 0 },
     under: { p: [0.1, 0.663, -0.229], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, round: [0.795, -0.229],
-    at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.53 }, over: [0.22, 0.06, 0], kg: 8,
+    at: { a: -0.27, l: 0.92 }, table: 0.68, hold: { up: 1.08, ahead: 0.57 }, over: [0.22, 0.06, 0], kg: 8,
   },
   // The board with coil box, steering column and wheel, held by the board alone: the column runs past his hip and the wheel lies before him.
   dash: {
     mid: [0, 0.979, 0.512], high: 1.4116, back: 0.8755, lean: -0.4731,
     near: { p: [0.34, 0.8, 0.549], out: [0, 0, 1], fingers: [-0.94, -0.34, 0], thick: 0 },
-    // the slide brings the board up to 1.65 m: nobody of 1.63 m reaches over that without his face in it, so his upper hand lies on the front face at the
-    // upright edge before him, the thumb round it, and keeps the board from tipping. That face is to his left all the way: the palm looks inward there, as his arm hangs
-    top: { p: [0.34, 1.05, 0.571], out: [0, 0, -1], fingers: [-0.64, 0.77, 0], thick: 0 },
+    // the slide brings the board up to 1.65 m: nobody of 1.63 m reaches over that without his face in it, so his upper hand first lies on the front face at the
+    // upright edge before him, the thumb round it, and keeps the board from tipping. When the board has come down it goes over the top edge and stays there
+    top: { p: [0.35, 1.181, 0.559], out: [0, -1, 0], fingers: [0, 0, -1], thick: 0 },
+    first: { p: [0.34, 1.05, 0.571], out: [0, 0, -1], fingers: [-0.64, 0.77, 0], thick: 0 },
     under: { p: [0.26, 0.635, 0.56], out: [0, 1, 0], fingers: [-1, 0, 0], thick: 0 }, edge: [0.33, 0.635, 0.549],
-    at: { a: 0.55, l: 0.87 }, table: 0.71, hold: { up: 1.21, ahead: 0.64, turn: 118 }, over: [0.04, 0.16, 0], kg: 14,
+    at: { a: 0.55, l: 0.87 }, table: 0.71, hold: { up: 1.16, ahead: 0.62, turn: 118 }, over: [0.04, 0.16, 0], kg: 14,
   },
   radiator: {
     mid: [0, 0.854, 1.242], high: 1.3857, back: 0.8442, lean: (-19 * Math.PI) / 180,
@@ -102,6 +103,14 @@ function slip(F: Fetch, k: number): Grip {
   return { p, out, fingers: n(m(A.fingers, B_.fingers)), thick: 0 };
 }
 
+/** 0 = the upper hand still where it took hold on the table, 1 = over the top edge. */
+const high = (phase: Handling["phase"], u: number): number => (phase === "reach" || phase === "grip" ? 0 : phase === "lift" ? ease((u - 0.62) / 0.3) : 1);
+/** The upper hand lets go for a moment and goes round the edge, a hand's thickness off the board; the other one carries. */
+function over(F: Fetch, k: number): Grip {
+  const A = F.first; if (!A || k >= 1) return F.top; if (k <= 0) return A; const B_ = F.top, n = (v: V3): V3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; }, m = (a: V3, b: V3, q: number): V3 => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * q) as V3;
+  const out = n(m(A.out, B_.out, k)), off = 0.05 * Math.sin(Math.PI * k), p = m(A.p, B_.p, k); for (let i = 0; i < 3; i++) p[i] -= out[i] * off; return { p, out, fingers: n(m(A.fingers, B_.fingers, k)), thick: 0 };
+}
+
 /** Part and palms for the man where he stands. */
 export function fetched(q: Pick<Handling, "phase" | "u"> & { part?: string; at: string }, man: Spot, car: Pick<CarPose, "x" | "y" | "z" | "heading"> | null): Held {
   const part = q.part as FetchPart, F = FETCH[part], side: 1 | -1 = q.at === "r" ? -1 : 1, u = Math.min(1, Math.max(0, q.u)), sh = Math.sin(man.heading), ch = Math.cos(man.heading);
@@ -118,6 +127,6 @@ export function fetched(q: Pick<Handling, "phase" | "u"> & { part?: string; at: 
     else { m = home; on = "car"; w = q.phase === "release" ? 1 - ease(u) : 0; }
   }
   const palm = (g: Grip): Palm => { const f = (v: readonly number[]): V3 => new THREE.Vector3(...mirror(v, side)).transformDirection(m).toArray() as V3; return { p: new THREE.Vector3(...mirror(g.p, side)).applyMatrix4(m).toArray() as V3, out: f(g.out), fingers: f(g.fingers), thick: g.thick, w }; };
-  const near = palm(slip(F, low(q.phase, u))), top = palm(F.top), e = m.elements;
+  const near = palm(slip(F, low(q.phase, u))), hi = high(q.phase, u), top = palm(over(F, hi)), e = m.elements; if (F.first && hi > 0 && hi < 1) top.regrip = true;
   return { x: e[12], y: e[13], z: e[14], yaw: wrap(Math.atan2(e[8], e[10])), on, left: side > 0 ? top : near, right: side > 0 ? near : top, m };
 }

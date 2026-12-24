@@ -9,8 +9,8 @@ import { wardrobeOf } from "../index";
 import { numberOf } from "../timing";
 const b = readFileSync(resolve(import.meta.dirname, "../../../../assets/stage/men/crowd.bin")), h = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()), w = wardrobeOf({ parts: h.parts } as never);
 describe("clothes", () => {
-  it("gives no apron to the men who squat with a wheel", () => {
-    const men = new Set<string>(); run("1914", 130, (f: StageFrame) => { for (const m of f.men) if (/^wheel/.test(m.handling?.part ?? "")) men.add(m.id); }, { dtMs: 200, viewMs: 200 });
-    expect(men.size).toBeGreaterThan(3); expect(w.outfits.some((o) => o.apron)).toBe(true); for (const id of men) expect(w.outfits[castOf(numberOf(id), w).outfit].apron, id).toBeFalsy();
-  }, 120_000);
+  it.each([["1913", 400, 40], ["1914", 400, 15]] as const)("gives no apron to the men of %s who take the big parts in their arms", (year, seconds, least) => {
+    const men = new Set<string>(); run(year, seconds, (f: StageFrame) => { for (const m of f.men) if (m.handling && !/^(driver|car)$/.test(m.handling.part)) men.add(m.id); }, { dtMs: 400, viewMs: 400 });
+    expect(men.size).toBeGreaterThan(least); expect(w.outfits.some((o) => o.apron)).toBe(true); for (const id of men) expect(w.outfits[castOf(numberOf(id), w, year).outfit].apron, id).toBeFalsy();
+  }, 240_000);
 });

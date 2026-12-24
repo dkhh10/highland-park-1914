@@ -7,7 +7,7 @@ import { B, NORTH, carYOnRail } from "../../core/plan";
 import { FITTED, carMatrix, wheelMatrix } from "../car";
 import { CREWED, crewSpot, inKit, type CrewPart } from "../../crew";
 import { BOARD_STEPS, IRON, WAYS, boarding } from "../../board";
-import { CHAIN, DROP, TAIL, dropPhase, handChain, hoistSpot } from "../../hoist";
+import { CHAIN, DROP, FRONT, GEAR, LEAD, dropPhase, handChain, hoistSpot } from "../../hoist";
 import { FETCH, atCar, atTable, onTable, type FetchPart } from "../../fetch";
 import { Show } from "../show";
 import { A, ZONES, COLUMN_HALF, COLUMN_X, COLUMN_Z, KIT_AT, local, standAt, standHeading } from "../../core/plan";
@@ -35,7 +35,8 @@ describe("parts in hand", () => {
       for (const t of [0, 1]) { const a = onTable(part, t).elements, b = supply.piece(part, t, 0, 7).elements; a.forEach((v, i) => expect(Math.abs(v - b[i]), `${part} ${i}`).toBeLessThan(0.002)); }
       for (const side of [1, -1] as const) {
         const line = side > 0 ? 0 : 1, c = car(line, -80.4), at = side > 0 ? "l" : "r", T = atTable(part, line + 1, side), C = atCar(part, c, side), old: Record<string, number[]> = {}; let far = 0;
-        const see = (phase: HandlingPhase, u: number, man: typeof T, fresh = false) => { const h = holding({ part, phase, u, at }, man, c); for (const s of ["left", "right"] as const) { const p = h[s]!.p, o = old[s]; if (o && !fresh) far = Math.max(far, Math.hypot(...p.map((v, i) => v - o[i]))); old[s] = [...p]; expect(gap(part, new THREE.Vector3(...p).applyMatrix4(h.m!.clone().invert())), `${part} ${phase} ${s}`).toBeLessThan(h[s]!.regrip ? 0.05 : 0.008); } };
+        // a hand marked regrip goes round the edge, up to 5 cm off the part (lead, 24 December); the other one stays on it, and contact.ts judges the new hold itself
+        const see = (phase: HandlingPhase, u: number, man: typeof T, fresh = false) => { const h = holding({ part, phase, u, at }, man, c); for (const s of ["left", "right"] as const) { const p = h[s]!.p, o = old[s]; if (o && !fresh && !h[s]!.regrip) far = Math.max(far, Math.hypot(...p.map((v, i) => v - o[i]))); old[s] = [...p]; expect(gap(part, new THREE.Vector3(...p).applyMatrix4(h.m!.clone().invert())), `${part} ${phase} ${s}`).toBeLessThan(h[s]!.regrip ? 0.05 : 0.008); } };
         for (const p of ["reach", "grip", "lift"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, T);
         for (const p of ["move", "seat", "release"] as const) for (let u = 0; u <= 1; u += 0.02) see(p, u, C, p === "move" && u === 0);
         expect(far, part).toBeLessThan(0.06); // no jump between two phases
@@ -86,13 +87,16 @@ describe("parts in hand", () => {
         } } }
     expect(bad).toEqual([]);
   });
-  it("has two men at the motor that comes over on the hoist: palms on its tail and on the hand chain", () => {
-    for (const g of [TAIL.left, TAIL.right]) expect(gap("motor", new THREE.Vector3(...g.p))).toBeLessThan(0.006);
+  // D263: places after the photograph: one man at the front end all the way, one at the tail from the platform, each with a hand chain of his own
+  it("has two men at the motor that comes over on the hoist: palms on its front end, its tail and the hand chains", () => {
+    for (const g of [LEAD, FRONT, GEAR]) expect(gap("motor", new THREE.Vector3(...g.p))).toBeLessThan(0.006);
     const old: number[][] = [[], [], [], []]; let far = 0, reach = 0;
     for (let a = 0; a < DROP.unhook; a += 0.001) { // 1 mm of the car's way = 1/30 s
-      const c = car(0, B.southZ - ZONES[10].startM - a), q = dropPhase(a)!, chain = handChain(c), len = chain.path.slice(1).reduce((s, p, i) => s + Math.hypot(...p.map((v, k) => v - chain.path[i][k])), 0);
+      const c = car(0, B.southZ - ZONES[10].startM - a), who = [0, 1].map((slot) => dropPhase(a, slot));
+      expect(who.some((q) => q && q.phase !== "grip" && q.phase !== "reach") || a < DROP.reach, `somebody has the motor at ${a}`).toBe(true);
+      for (const slot of [0, 1]) { const chain = handChain(c, slot), len = chain.path.slice(1).reduce((s, p, i) => s + Math.hypot(...p.map((v, k) => v - chain.path[i][k])), 0);
       expect(len, `chain at ${a}`).toBeGreaterThan(CHAIN.length - 0.02); expect(len, `chain at ${a}`).toBeLessThan(CHAIN.length + 0.12);
-      for (const slot of [0, 1]) {
+        const q = who[slot]; if (!q) { old[slot * 2] = []; old[slot * 2 + 1] = []; continue; }
         const man = hoistSpot(slot, c), h = holding({ part: "hoist_motor", at: "", slot, phase: q.phase, u: q.u }, man, c);
         [h.left!, h.right!].forEach((p, i) => { const o = old[slot * 2 + i]; if (o.length && p.w > 0.5) far = Math.max(far, Math.hypot(p.p[0] - o[0], p.p[1] - o[1], p.p[2] - o[2])); old[slot * 2 + i] = [...p.p]; if (p.w > 0.9) reach = Math.max(reach, Math.hypot(p.p[0] - man.x, p.p[2] - man.z)); });
       }
