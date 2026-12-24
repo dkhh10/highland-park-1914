@@ -40,8 +40,8 @@ export function reachOf(k: Posture, H: number, n: number): { d: number; miss: nu
   const up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, (H / size - sy) / r))) - at)); return { d: (sz + r * Math.cos(at + up)) * size * widthOf(n), miss: Math.abs((sy + r * Math.sin(at + up)) * size - H) };
 }
 
-interface Want { man: string; op: string; kind: Posture; H: number }
-const wantKey = (w: Want): string => `${w.man}|${w.op}|${w.kind}|${w.H.toFixed(3)}`;
+interface Want { man: string; op: string; kind: Posture; H: number; /** How far from the work he stands (m): in 1913 one place serves men of all sizes, so for most of them it is not their own best distance, and they lean. */ d: number }
+const wantKey = (w: Want): string => `${w.man}|${w.op}|${w.kind}|${w.H.toFixed(3)}|${w.d.toFixed(4)}`;
 /** The bodies of all men in all postures asked for, as the men module draws them at MOMENTS of their round. */
 async function draw(year: Year, wants: Want[]): Promise<Map<string, Body[]>> {
   const out = new Map<string, Body[]>(), P = new Plant(year); P.seek(OPENING[year]); const f0 = P.step(1), X = wx(790), Z = HALL.southZ - 40, spots: [number, number][] = [];
@@ -50,7 +50,7 @@ async function draw(year: Year, wants: Want[]): Promise<Map<string, Body[]>> {
   const rows: Want[][] = []; for (const q of wants) { let r = rows.find((l) => l.length < spots.length && !l.some((e) => e.man === q.man)); if (!r) rows.push((r = [])); r.push(q); }
   let row: Want[] = [], n = 0; const v = (): THREE.Vector3 => new THREE.Vector3();
   await contact({ play: (each) => { for (const r of rows) for (let j = 0; j < MOMENTS; j++) {
-    row = r; const men = r.map((q, i): ManPose => ({ id: q.man, x: spots[i][0], y: 0, z: spots[i][1] - reachOf(q.kind, q.H, numberOf(q.man)).d, heading: 0, action: "work", reach: "waist", op: q.op, progress: 0.5, speed: 0, target: [spots[i][0], q.H, spots[i][1]], carrying: null, handling: null, posture: q.kind }));
+    row = r; const men = r.map((q, i): ManPose => ({ id: q.man, x: spots[i][0], y: 0, z: spots[i][1] - q.d, heading: 0, action: "work", reach: "waist", op: q.op, progress: 0.5, speed: 0, target: [spots[i][0], q.H, spots[i][1]], carrying: null, handling: null, posture: q.kind }));
     each({ t: ++n, shot: 0, year, at: [X, 1.6, Z, 0, 0], f: { ...f0, t: f0.t + n * APART_S * 1000, dt: 1 / 30, men, cars: [], trucks: [], piles: [] } as StageFrame, clock: 1, lines: false, plant: n });
   } }, look: (P) => row.forEach((q, i) => {
     const raw = limbs(P, q.man); if (!raw) throw new Error(`${q.man} is not drawn`); const L = clothed(raw), [x, z] = spots[i], l = new Float32Array(L.length * W), to = (p: THREE.Vector3): [number, number, number] => [p.x - x, p.y, p.z - z];
@@ -67,7 +67,7 @@ export interface Found { key: string; what: string; place: WorkPlace; /** How fa
 
 /** Along a limb, chassis-local (left, up, ahead): how deep in the field. */
 function sink(F: Field, B: Body, c: number, s: number, a0: number, l0: number, da: number, dl: number, worst: { d: number; id: string }): void {
-  const L = B.l; for (let i = 0; i < B.names.length; i++) { if (B.names[i] === "forearm") continue; const o = i * W, r = L[o + 6];
+  const L = B.l; for (let i = 0; i < B.names.length; i++) { const o = i * W, r = L[o + 6];
     for (let k = 0; k <= 5; k++) { const u = k / 5, x = L[o] + (L[o + 3] - L[o]) * u, y = L[o + 1] + (L[o + 4] - L[o + 1]) * u, z = L[o + 2] + (L[o + 5] - L[o + 2]) * u; const q = F.at(l0 + z * s + x * c + dl, y, a0 + z * c - x * s + da); if (q < 0) continue; const d = r - F.d[q]; if (d > worst.d) { worst.d = d; worst.id = `${B.names[i]} in ${F.names[F.id[q]]}`; } } }
 }
 /** Shortest way between two limbs given as numbers. */
@@ -145,7 +145,7 @@ const RAIL = Array.from({ length: 20 }, (_, i) => -0.95 + i * 0.1);
  * op04 "add remaining components" and op05 "completion" name none (chassis_A.json: "S001 does not list them", "is not described").
  * Beside the frame along its side rail; at the front along the cross member under the radiator (to 0.3 m each side), at the rear along the axle (to 0.5 m). */
 const slides = (step: number, id: string, at: readonly number[]): [number, number][] => step < 4 ? [[0, 0]] : /^S/.test(id) ? [[0, 0] as [number, number], ...RAIL.filter((q) => (at[0] > 0 ? q > 0.05 : q < 0.05)).map((q): [number, number] => [q - at[0], 0])] : id === "F" ? [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3].map((q) => [0, q]) : id === "R" ? [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3, -0.4, 0.4, -0.5, 0.5].map((q) => [0, q]) : [[0, 0]];
-/** Men of all four builds, small and tall: the gangs change from stand to stand. */
+/** Every man who ever has the place, small to tall: with six of twenty the search called places clear in which one of the others had his thigh 10 cm in a wheel. */
 async function seats13(seconds: number): Promise<Seat[]> {
   const P = new Plant("1913"); P.seek(OPENING["1913"]); type G = { id: string; men: string[]; location: number | null }; const c = P.director.choreo as unknown as { gangs: Map<string, G>; agents: Map<string, { goal: { key: string } | null }> };
   const men = new Map<string, Set<string>>(), at: { cell: string; stand: number; t: number }[] = [], count = new Map<string, number>(), ops = new Map<string, string>(); let last = "";
@@ -157,26 +157,27 @@ async function seats13(seconds: number): Promise<Seat[]> {
     const I = M.clone().invert(), v = new THREE.Vector3(); for (const d of solids) if (Math.hypot(d.c.x - s.x, d.c.z - s.z) < d.r + 3.5) { const n = F.name(d.name); for (let i = 0; i < F.n[0]; i++) for (let k = 0; k < F.n[2]; k++) for (let j = 0; j < F.n[1]; j += 1) { v.set(F.lo[0] + i * CELL, F.lo[1] + j * CELL, F.lo[2] + k * CELL).applyMatrix4(I); if (Math.hypot(v.x - d.c.x, v.z - d.c.z) < d.r && inside(d, v) > 0) F.mark(F.lo[0] + i * CELL, F.lo[1] + j * CELL, F.lo[2] + k * CELL, n); } } } });
   for (const F of cars.values()) F.finish(); const empty = [...cars.keys()].filter((q) => ![...got].some((g) => g.startsWith(`${q}@`))); if (empty.length) console.log("no car seen at", empty.join(" "));
   const all = Object.entries(GANG_PLACES).flatMap(([step, rows]) => rows.flatMap((r, ph) => r.map((_, i) => `${step}.${ph}.${i}`)));
-  return all.filter((k) => men.has(k)).map((key): Seat => { const [step, ph, i] = key.split(".").map(Number), row = GANG_PLACES[step][ph], p = PLACES[row[i]], sorted = [...men.get(key)!].sort((x, y) => sizeOf(numberOf(x)) * widthOf(numberOf(x)) - sizeOf(numberOf(y)) * widthOf(numberOf(y)) || (x < y ? -1 : 1)), some = sorted.length <= 6 ? sorted : [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => sorted[Math.round(u * (sorted.length - 1))]), left = (p.at[1] || p.l) < 0 ? -1 : 1;
+  return all.filter((k) => men.has(k)).map((key): Seat => { const [step, ph, i] = key.split(".").map(Number), row = GANG_PLACES[step][ph], p = PLACES[row[i]], sorted = [...men.get(key)!].sort((x, y) => sizeOf(numberOf(x)) * widthOf(numberOf(x)) - sizeOf(numberOf(y)) * widthOf(numberOf(y)) || (x < y ? -1 : 1)), left = (p.at[1] || p.l) < 0 ? -1 : 1;
     const beside: [string, [number, number][]][] = row.flatMap((_, j) => (j === i || !men.has(`${step}.${ph}.${j}`) ? [] : [[`${step}.${ph}.${j}`, [[0, 0]]]]));
-    return { key, what: `step ${step} stretch ${ph + 1} man ${i + 1} (${row[i]})`, men: some, op: ops.get(key)!, a: p.at[0], l: p.at[1], h: p.at[2], sides: [1], was: { ahead: p.a, out: p.l, side: left }, line: 0, field: cars.get(`${step}.${ph}`)!, still: null, z0: 0, z1: 0, y: 0, with: new Map(beside), stand: [], next: [ph ? `${step}.${ph - 1}.${i}` : "", `${step}.${ph + 1}.${i}`], slide: slides(step, row[i], p.at) }; });
+    return { key, what: `step ${step} stretch ${ph + 1} man ${i + 1} (${row[i]})`, men: sorted, op: ops.get(key)!, a: p.at[0], l: p.at[1], h: p.at[2], sides: [1], was: { ahead: p.a, out: p.l, side: left }, line: 0, field: cars.get(`${step}.${ph}`)!, still: null, z0: 0, z1: 0, y: 0, with: new Map(beside), stand: [], next: [ph ? `${step}.${ph - 1}.${i}` : "", `${step}.${ph + 1}.${i}`], slide: slides(step, row[i], p.at) }; });
 }
 
 // ------------------------------------------------------------------ the choice
 export async function search(year: Year, o: { seconds?: number; only?: (op: number) => boolean } = {}): Promise<Found[]> {
   const S = year === "1914" ? await seats14(o.seconds ?? 420, o.only ?? null) : await seats13(o.seconds ?? 480), wants = new Map<string, Want>(), off = (s: Seat, k: Posture): number => Math.max(...s.men.map((m) => reachOf(k, s.h + s.y, numberOf(m)).miss)), least = (s: Seat): number => Math.min(...POSTURES.map((k) => off(s, k))),
     fits = (s: Seat): Posture[] => { const l = least(s); return POSTURES.filter((k) => off(s, k) < Math.max(0.02, l + 0.01)); }; // no clip reaches it: the nearest one, and the list says by how much it misses
-  for (const s of S) for (const kind of fits(s)) for (const man of s.men) { const q = { man, op: s.op, kind, H: s.h + s.y }; wants.set(wantKey(q), q); }
-  const bodies = await draw(year, [...wants.values()]), of = (s: Seat, k: Posture): Body[][] => s.men.map((m) => bodies.get(wantKey({ man: m, op: s.op, kind: k, H: s.h + s.y }))!);
+  const apart = (s: Seat, k: Posture): number => s.men.reduce((a, m) => a + reachOf(k, s.h + s.y, numberOf(m)).d, 0) / s.men.length;
+  for (const s of S) for (const kind of fits(s)) for (const man of s.men) { const q = { man, op: s.op, kind, H: s.h + s.y, d: apart(s, kind) }; wants.set(wantKey(q), q); }
+  const bodies = await draw(year, [...wants.values()]), of = (s: Seat, k: Posture): Body[][] => s.men.map((m) => bodies.get(wantKey({ man: m, op: s.op, kind: k, H: s.h + s.y, d: apart(s, k) }))!);
   const list = new Map<string, Choice[]>(), count = new Map<string, { tried: number; clear: number; unslid: number }>();
   for (const s of S) {
     const all: Choice[] = []; let tried = 0; const wide = year === "1914";
-    for (const side of s.sides) for (const k of fits(s)) { const B_ = of(s, k), d = s.men.reduce((a, m) => a + reachOf(k, s.h + s.y, numberOf(m)).d, 0) / s.men.length, Tl0 = wide ? s.l * side : s.l;
+    for (const side of s.sides) for (const k of fits(s)) { const B_ = of(s, k), d = apart(s, k), Tl0 = wide ? s.l * side : s.l;
       for (const [da, dl] of s.slide) for (let i = 0; i < 48; i++) {
         const A0 = s.a + da, Tl = Tl0 + dl;
         const turn = i * STEP, c = Math.cos(turn), q = Math.sin(turn), ahead = A0 - d * c, left = Tl - d * q; if (wide ? left * side < 0.3 || left * side > B.standOff || ahead < -2.4 || ahead > 2.6 : Math.abs(ahead) > 2.5 || Math.abs(left) > 1.6) continue; tried++;
         const worst = { d: 0, id: "" }; let hidden = 0, far = 0, bare = 0, n = 0;
-        for (const [mi, L] of B_.entries()) { const off = d - reachOf(k, s.h + s.y, numberOf(s.men[mi])).d; void off; for (const b of L) {
+        for (const L of B_) { for (const b of L) {
           n++; sink(s.field, b, c, q, A0, Tl, 0, 0, worst); if (worst.d > 0.16) break;
           if (s.still) for (let z = s.z0; z <= s.z1 + 1e-6; z += 0.15) stillSink(s.still, b, c, q, A0, Tl, B.lineX[s.line - 1], z, worst);
           // his eyes on the work: the last 10 cm belong to the part itself
@@ -210,5 +211,5 @@ export async function search(year: Year, o: { seconds?: number; only?: (op: numb
 }
 /** As sink, in the world: the car heads north (its ahead is -z, its left is -x). */
 function stillSink(F: Field, B_: Body, c: number, s: number, a0: number, l0: number, X: number, Z: number, worst: { d: number; id: string }): void {
-  const L = B_.l; for (let i = 0; i < B_.names.length; i++) { if (B_.names[i] === "forearm") continue; const o = i * W, r = L[o + 6]; for (let k = 0; k <= 4; k++) { const u = k / 4, x = L[o] + (L[o + 3] - L[o]) * u, y = L[o + 1] + (L[o + 4] - L[o + 1]) * u, z = L[o + 2] + (L[o + 5] - L[o + 2]) * u, q = F.at(X - (l0 + z * s + x * c), y, Z - (a0 + z * c - x * s)); if (q < 0) continue; const d = r - F.d[q]; if (d > worst.d) { worst.d = d; worst.id = `${B_.names[i]} in ${F.names[F.id[q]]}`; } } }
+  const L = B_.l; for (let i = 0; i < B_.names.length; i++) { const o = i * W, r = L[o + 6]; for (let k = 0; k <= 4; k++) { const u = k / 4, x = L[o] + (L[o + 3] - L[o]) * u, y = L[o + 1] + (L[o + 4] - L[o + 1]) * u, z = L[o + 2] + (L[o + 5] - L[o + 2]) * u, q = F.at(X - (l0 + z * s + x * c), y, Z - (a0 + z * c - x * s)); if (q < 0) continue; const d = r - F.d[q]; if (d > worst.d) { worst.d = d; worst.id = `${B_.names[i]} in ${F.names[F.id[q]]}`; } } }
 }

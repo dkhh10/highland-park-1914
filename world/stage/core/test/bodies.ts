@@ -18,8 +18,7 @@ export const DEEP = 0.03;
 const STOP = 12, NEAR = 11;
 /** Neither machine nor part: they carry a car or run under it. */
 const UNDER = /^(links|sling|hook|hoist|saddle|chain|sprocket|dog|skid|slide|friction)$/;
-/** Below the elbow a man reaches into the car on purpose; the hands have a test of their own (contact.test.ts). */
-const COUNTS = (l: Limb): boolean => l.name !== "forearm";
+// Of the forearm the upper two thirds count (limbs() of clash.ts ends it there): the hand is at the part on purpose and has a test of its own (contact.test.ts), but nobody works through a wheel or the frame.
 
 /** The body as thick as it is drawn, clothes included: median distance of the cloth from the axis of the limb, all four builds (cm): trunk 10 in front, 15.5 to the sides, 16 behind;
  * thigh 10.5; shin 7.5 (measured 24 December on the drawn outfits, 60 men). limbs() of clash.ts is thinner on purpose. The trunk is two rods side by side, set back. */
@@ -73,7 +72,7 @@ export async function bodies(year: Year, o: { seconds?: number; every?: number; 
         hits.set(k, { year, op, man: m.id, line: line(c.x), side: left > 0 ? "left" : "right", limb, what, deep, pictures: 1, first: OPENING[year] + plant, clip: P.clip(m.id) ?? "", place: `${ahead.toFixed(2)} ahead ${Math.abs(left).toFixed(2)} out` });
       };
       for (const s of things) {
-        const R = parts.get(s.part)!.radius; if (Math.hypot(s.c.x - m.x, s.c.z - m.z) > R + 1.2) continue; const most = limbsIn(L.filter(COUNTS), s, I.copy(s.m).invert()); // cars' function: a wheel is a full disc, a point inside a solid counts from its surface on
+        const R = parts.get(s.part)!.radius; if (Math.hypot(s.c.x - m.x, s.c.z - m.z) > R + 1.2) continue; const most = limbsIn(L, s, I.copy(s.m).invert()); // cars' function: a wheel is a full disc, a point inside a solid counts from its surface on
         for (const [limb, d] of most) if (d > DEEP) note(limb, s.part, d);
       }
       for (const q of near) {
