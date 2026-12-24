@@ -445,6 +445,7 @@ const front = before(u.id, R.x, R.s);
           const deep = B.standOff - r.s.anchor.l, arm = own ? Infinity : Math.sqrt(ARM * ARM - reach * reach);
           if (work && clear) near = Math.max(r.s.anchor.near, !own && opNumber(r.s.st) < 33 ? Math.min(CLOSER, deep - arm) : 0); // no wheels yet: he steps up to the frame when a neighbour keeps him from his part
           target = clear ? [x + side * Math.min(deep, near + arm), r.on.y + r.s.anchor.h, z + reach] : null;
+          if (target && opNumber(r.s.st) === 3 && r.s.anchor.a > 0) { const up = (f: number) => { const q = Math.max(0, Math.min(1, (prog - 0.36) / f)); return 1 - q * q * (3 - 2 * q); }; target[1] -= 0.22 * up(0.3); target[2] -= 0.3 * up(0.25); } // his hand goes with the front axle as it comes up under the spring (cars/car.ts, operation 3)
           if (target) heading = faceTo(x + side * near, z, target[0], target[2]);
         } else {
           // he waits and shows it: his eyes are on the car that comes from the south, more so the nearer it is; with none near he stands easy
