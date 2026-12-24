@@ -147,7 +147,7 @@ export function beside(year: Year, part: string, cars: number, limit = 900): { p
   } };
 }
 /** `until`: seconds of the walk; `from`: count only from here on. */
-export async function contact(o: { /** Something else than the guided walk (beside). */ play?: (each: (l: Look) => void) => void; /** Only these seconds of the walk, first and last. */ spans?: readonly (readonly [number, number])[]; from?: number; until?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
+export async function contact(o: { /** Something else than the guided walk (beside). */ play?: (each: (l: Look) => void) => void; /** Only these seconds of the walk, first and last. */ spans?: readonly (readonly [number, number])[]; from?: number; until?: number; /** Seconds the men are played before the window begins (else from the start of the walk), and metres round the visitor within which they are played: how a man stands depends on the way he came. With 1 s of run-up 16 of 22 men at work had a foot, knee or hip more than 1 cm elsewhere, up to 36 cm; 5 s were not enough either. */ lead?: number; wide?: number; each?: (t: number) => void; look?: (p: Picture) => void } = {}): Promise<Report> {
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) skins.set(n, (s = new Skin(parts.get(n)!.lods[0]))); return s; };
   const men = createMen(crowd), camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.05, 400);
   await men.init({ camera, scene: new THREE.Scene(), sun: { direction: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, renderer: { backend: { isWebGPUBackend: true } }, assetUrl: (p: string) => p } as unknown as StageContext);
@@ -213,10 +213,10 @@ export async function contact(o: { /** Something else than the guided walk (besi
   try { (o.play ?? led)((l) => {
     if (l.f.year !== year) { first = true; year = l.f.year; show.forget(); men.setYear(year); old = new Map(); carsOld = new Map(); before = new Map(); for (const k of [...open.keys()]) close(k); }
     const [ex, ey, ez, h, pitch] = l.at; eye.set(ex, ey, ez); look.set(-Math.sin(h) * Math.cos(pitch), Math.sin(pitch), -Math.cos(h) * Math.cos(pitch)); // the camera's own turn: 0 looks along -z
-    const f: StageFrame = l.f; if (!asked(l.t, 1)) { show.frame(f, ez); first = true; return; }
+    const f: StageFrame = l.f; if (!asked(l.t, o.lead ?? Infinity)) { show.frame(f, ez); first = true; return; }
     camera.position.copy(eye); camera.lookAt(v.copy(eye).add(look)); camera.updateMatrixWorld();
     now = new Map(); show.frame(f, ez, (x, z) => { v.set(x - ex, 0.4 - ey, z - ez); return v.length() < 20 && v.normalize().dot(look) > 0.6; }, eye); counting = asked(l.t);
-    men.update({ ...f, men: f.men.filter((m) => Math.hypot(m.x - ex, m.z - ez) < FAR + 3) });
+    men.update({ ...f, men: f.men.filter((m) => Math.hypot(m.x - ex, m.z - ez) < (o.wide ?? FAR + 3)) });
     for (const all = show.carry.missed; missed < all.length; missed++) { const q = all[missed], d = Math.hypot(q.x - ex, q.z - ez); v.set(q.x - ex, 0.5 - ey, q.z - ez).normalize(); if (d < FAR && counting) rep.missed.push({ t: l.t, car: q.car, part: q.comp, far: d, view: v.dot(look) > 0.68, lapse: l.clock > 1.6 }); }
     hands = []; const C = men.dev.crowd, D = C.data;
     for (const m of f.men) {

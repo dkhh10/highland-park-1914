@@ -184,7 +184,7 @@ export function limbsIn(l: readonly Limb[], s: Seen, inv: THREE.Matrix4): Map<st
   } }
   return out;
 }
-export async function clash(o: { from?: number; until?: number; each?: (t: number) => void; /** Something else than the guided walk, as in contact(). */ play?: (each: (l: Look) => void) => void } = {}): Promise<Found> {
+export async function clash(o: { from?: number; until?: number; each?: (t: number) => void; /** Something else than the guided walk, as in contact(). */ play?: (each: (l: Look) => void) => void; /** Run-up, as in contact(). */ lead?: number } = {}): Promise<Found> {
   const solids = await hall(), done: Clash[] = [], open = new Map<string, Clash>(), v = new THREE.Vector3(), w = new THREE.Vector3(), I = new THREE.Matrix4();
   const skins = new Map<string, Skin>(), skin = (n: string): Skin => { let s = skins.get(n); if (!s) { const l = parts.get(n)!.lods; skins.set(n, (s = new Skin(l[Math.min(2, l.length - 1)]))); } return s; };
   const some = new Map<string, V[]>(), points = (n: string): V[] => { let l = some.get(n); if (!l) { const g = parts.get(n)!.lods, a = g[Math.min(3, g.length - 1)].getAttribute("position"), k = Math.max(1, Math.floor(a.count / 120)); l = []; for (let i = 0; i < a.count; i += k) l.push(new THREE.Vector3().fromBufferAttribute(a as THREE.BufferAttribute, i)); some.set(n, l); } return l; };
