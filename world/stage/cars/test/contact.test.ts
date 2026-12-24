@@ -47,13 +47,15 @@ describe("both palms on the part while it hangs in them, 3 cm", () => {
       const mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `)); if (mine.reduce((n, [, b]) => n + b.n, 0) < 30) wrong.push(`${what}: not seen, ${s.from.toFixed(1)} to ${s.to.toFixed(1)} s`);
       for (const [k, b] of mine) if (b.over) wrong.push(`${k}: ${b.over} of ${b.n} pictures, up to ${(b.most * 100).toFixed(1)} cm (${s.from.toFixed(1)} to ${s.to.toFixed(1)} s, ${s.far.toFixed(1)} m)`);
     }
+    for (const g of r.regrips) if (g.wrong.length) wrong.push(`${g.part} ${g.man}, new hold of ${g.side} at ${g.from.toFixed(1)} s: ${g.wrong.join("; ")}`);
     expect(wrong).toEqual([]);
   }, 900_000);
   // the guided walk need not show them, but a visitor also walks where he likes: three cars each, wherever the part is next in hands
-  it.each(["front_axle", "rear_axle"])("1913 %s, at any stand", async (part) => {
-    const b = beside("1913", part, 3), r = await contact({ play: b.play }), mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `));
+  it.each([["1913", "front_axle"], ["1913", "rear_axle"], ["1914", "dash"]] as const)("%s %s, at any car", async (year, part) => {
+    const b = beside(year, part, 3), r = await contact({ play: b.play }), mine = Object.entries(r.both).filter(([k]) => k.startsWith(`${part} `));
     expect(b.seen(), "cars at which it was seen in hands").toBe(3);
     for (const phase of ["lift", "move", "seat"]) expect(mine.filter(([k]) => k.includes(` ${phase} `)).reduce((n, [, q]) => n + q.n, 0), `pictures of ${phase}`).toBeGreaterThan(30);
+    expect(r.regrips.filter((g) => g.wrong.length).map((g) => `${g.man}, new hold of ${g.side}: ${g.wrong.join("; ")}`)).toEqual([]);
     expect(mine.filter(([, q]) => q.over).map(([k, q]) => `${k}: ${q.over} of ${q.n} pictures, up to ${(q.most * 100).toFixed(1)} cm`)).toEqual([]);
   }, 900_000);
 });

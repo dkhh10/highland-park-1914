@@ -44,7 +44,10 @@ const MACHINE = new Set(["chain", "sprocket", "friction", "links", "dog", "saddl
 const CARRIER = new Set(["truck", "sling"]), BAR_AT = new THREE.Vector3(0, BAR.y, BAR.z);
 
 export interface Event { /** At least 90 % of it was behind men or things as it appeared (D259 allows that; listed apart). */ behind?: true; /** A nut that a man had in his fingers until the last picture. */ fingers?: true; year: Year; part: string; key: string; from: number; to: number; frames: number; /** Fastest it moved (m/s). */ speed: number; /** Metres gone without a carrier. */ way: number; /** Nearest and median distance from a palm to the surface (m). */ near: number; mid: number; view: boolean; nearest: number; at: string; why: string }
-export interface Report { /** Parts that came on a car within 15 m without hands, because the gang had no time for them (F47). */ missed: { t: number; car: number; part: string; far: number; view: boolean; lapse: boolean }[]; bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; end: number }
+/** What a new hold may take (lead, 24 December): seconds, and metres off the part. A step of the part from one picture to the next that is longer than the last by JOLT (m) is a jump (estimate). */
+export const REGRIP = { s: 0.5, off: 0.05 } as const, JOLT = 0.02;
+export interface Regrip { part: string; man: string; side: string; from: number; to: number; pictures: number; /** Farthest this palm, and the other one, was from the part (m). */ off: number; other: number; /** Quickest turn of the part in this stretch, and in the same lift or way before it (rad/s). */ turn: number; before: number; /** How much longer a step of the part was than the last one, at most (m). */ jolt: number; view: boolean; wrong: string[] }
+export interface Report { /** Parts that came on a car within 15 m without hands, because the gang had no time for them (F47). */ missed: { t: number; car: number; part: string; far: number; view: boolean; lapse: boolean }[]; bad: Event[]; popped: Event[]; /** Seconds of the walk that were looked at: without cuts and without time lapse (more than 3 times the clock). */ seen: number; /** Part-seconds of movement seen, by carrier. */ seconds: Record<string, number>; /** Palms of men who hold or push something: share within the limit. */ push: { man: string; from: number; to: number; frames: number; ok: number; mid: number[] }[]; /** Arms on a grip: farthest the hand was from it in the clip, most the arm was too short (m), most the wrist was bent (degrees). */ arms: Record<string, { n: number; far: number; short: number; wrist: number }>; /** Palms on a part that hangs in two hands: pictures, pictures over the limit, farthest (m). */ both: Record<string, { n: number; over: number; most: number }>; /** A hand that takes a new hold while the other one carries, as marked in the grip tables; `wrong`: which of the conditions it breaks. Then its pictures count in `both` as any others, else they are left out there. */ regrips: Regrip[]; end: number }
 
 /** The cloth's own movement per part, as packed (format: docs/showpiece/men_format.md); the crowd keeps it only for the GPU. */
 let folds: (part: string, k: number) => Int8Array = () => new Int8Array(0);
@@ -156,12 +159,20 @@ export async function contact(o: { /** Something else than the guided walk (besi
   let now: Map<string, Seen> = new Map(), old: Map<string, Seen> = new Map(), hands: Hand[] = [], before = new Map<string, THREE.Vector3>(), cars = new Map<number, THREE.Matrix4>(), carsOld = new Map<number, THREE.Matrix4>();
   const show = new Show(parts as never, (part, key, m) => { const p = parts.get(part); if (p) now.set(`${part}|${key}`, { part, key: String(key), m: m.clone(), c: p.centre.clone().applyMatrix4(m) }); });
   let year: Year | null = null, last = 0, first = true; const eye = new THREE.Vector3(), look = new THREE.Vector3(), on = stand(), I = new THREE.Matrix4(), J = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3();
-  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { missed: [], bad: [], popped: [], seconds: {}, seen: 0, push: [], arms: {}, both: {}, end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
+  const shakes = new Set<number>(), open = new Map<string, Event & { gaps: number[] }>(), rep: Report = { missed: [], bad: [], popped: [], seconds: {}, seen: 0, push: [], arms: {}, both: {}, regrips: [], end: 0 }, push = new Map<string, Report["push"][number] & { gaps: number[] }>();
   const close = (k: string) => { const e = open.get(k)!; open.delete(k); e.gaps.sort((a, b) => a - b); e.mid = e.gaps[e.gaps.length >> 1] ?? Infinity; const { gaps: _, ...r } = e; (r.why === "appears" ? rep.popped : rep.bad).push(r); };
   const note = (t: number, s: Seen, speed: number, gap: number, why: string, nearest: number, view: boolean) => {
     const k = `${s.part}|${s.key}|${why}`; let e = open.get(k);
     if (!e) open.set(k, (e = { year: year!, part: s.part, key: s.key, from: t, to: t, frames: 0, speed: 0, way: 0, near: Infinity, mid: 0, view: false, nearest: Infinity, at: `${s.c.x.toFixed(1)} ${s.c.y.toFixed(2)} ${s.c.z.toFixed(1)}`, why, gaps: [] }));
     e.to = t; e.frames++; e.speed = Math.max(e.speed, speed); e.way += speed / 30; e.near = Math.min(e.near, gap); e.gaps.push(gap); e.view ||= view; e.nearest = Math.min(e.nearest, nearest);
+  };
+  /** What each man carries: the part's quickest turn so far, its last step, and the new hold he is taking. */
+  const carried = new Map<string, { part: string; t: number; turn: number; step: number; now: { r: Regrip; late: (() => void)[] } | null }>(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  const settle = ({ r, late }: { r: Regrip; late: (() => void)[] }): void => {
+    const s = r.to - r.from + 1 / 30, cm = (x: number): string => `${(x * 100).toFixed(1)} cm`;
+    if (s > REGRIP.s + 1e-6) r.wrong.push(`takes ${s.toFixed(2)} s`); if (r.off > REGRIP.off) r.wrong.push(`${cm(r.off)} off the part`); if (r.other > PALM) r.wrong.push(`the other palm ${cm(r.other)} off`);
+    if (r.turn > r.before * 1.02 + 0.01) r.wrong.push(`the part turns faster than before (${r.turn.toFixed(2)} against ${r.before.toFixed(2)} rad/s)`); if (r.jolt > JOLT) r.wrong.push(`the part jumps (${cm(r.jolt)})`);
+    if (r.wrong.length) for (const f of late) f(); rep.regrips.push(r);
   };
   const add = (k: string) => { rep.seconds[k] = (rep.seconds[k] ?? 0) + 1 / 30; };
   /** Wheels: their middles only, for they turn; and against the car without its play on the springs, up to 5 mm in a frame.
@@ -299,7 +310,17 @@ export async function contact(o: { /** Something else than the guided walk (besi
         }
         const own = isCrewed(q.part) ? `h/${q.part}/${q.carId}/` : `h/${q.part}/${m.id}/`, held = q.part.startsWith("wheel") ? [now.get(`${q.part}|${(q.carId ?? 0) * 4 + ["fl", "fr", "rl", "rr"].indexOf(q.at)}`)] : [...now.values()].filter((k) => k.key.startsWith(own));
         if (!held[0]) continue;
-        for (const k of hands) if (k.man.id === m.id) { const g = Math.min(...held.map((s) => skin(s!.part).gap(v.copy(k.p).applyMatrix4(I.copy(s!.m).invert())))); pair(k.side, g); }
+        const gaps = hands.filter((k) => k.man.id === m.id).map((k) => ({ side: k.side, g: Math.min(...held.map((s) => skin(s!.part).gap(v.copy(k.p).applyMatrix4(I.copy(s!.m).invert())))) }));
+        // a hand that takes a new hold, as its table says
+        const table = holding(q, m, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null), was0 = old.get(`${held[0].part}|${held[0].key}`);
+        let c = carried.get(m.id); if (!c || c.part !== q.part || l.t - c.t > 0.1) { if (c?.now) settle(c.now); carried.set(m.id, (c = { part: q.part, t: l.t, turn: 0, step: NaN, now: null })); } c.t = l.t;
+        const turn = was0 ? qa.setFromRotationMatrix(held[0].m).angleTo(qb.setFromRotationMatrix(was0.m)) / dt : 0, step = was0 ? held[0].c.distanceTo(was0.c) : NaN, jolt = step - c.step; c.step = step;
+        const free = table.left?.regrip ? "L" : table.right?.regrip ? "R" : null;
+        if (c.now && c.now.r.side !== free) { settle(c.now); c.now = null; }
+        if (!free) { c.turn = Math.max(c.turn, turn); for (const k of gaps) pair(k.side, k.g); continue; }
+        if (!c.now) c.now = { r: { part: q.part, man: m.id, side: free, from: l.t, to: l.t, pictures: 0, off: 0, other: 0, turn: 0, before: c.turn, jolt: 0, view: false, wrong: [] }, late: [] };
+        const r = c.now.r; r.to = l.t; r.pictures++; r.turn = Math.max(r.turn, turn); if (jolt > r.jolt) r.jolt = jolt; r.view ||= v.set(m.x - ex, 1 - ey, m.z - ez).normalize().dot(look) > 0.68;
+        for (const k of gaps) if (k.side === free) { r.off = Math.max(r.off, k.g); c.now.late.push(() => pair(k.side, k.g)); } else { r.other = Math.max(r.other, k.g); pair(k.side, k.g); }
       }
       // men who push a car or a truck, or have a part in hand: where are their palms?
       for (const m of f.men) {
@@ -314,7 +335,7 @@ export async function contact(o: { /** Something else than the guided walk (besi
     old = now; carsOld = cars; steeredOld = steered; before = new Map(hands.map((k) => [k.man.id + k.side, k.p]));
     if (until && l.t > until) throw STOP;
   }); } catch (e) { if (e !== STOP) throw e; }
-  for (const k of [...open.keys()]) close(k);
+  for (const k of [...open.keys()]) close(k); for (const c of carried.values()) if (c.now) settle(c.now);
   for (const e of rep.push as (Report["push"][number] & { gaps?: number[] })[]) { const g = e.gaps!.sort((a, b) => a - b); e.mid = [g[0], g[g.length >> 1], g[g.length - 1]]; delete e.gaps; }
   return rep;
 }

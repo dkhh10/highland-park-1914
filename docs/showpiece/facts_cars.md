@@ -152,6 +152,10 @@ its rear end went 3.4 cm through the joint of the rear axle, now at most 1.9 cm.
 in the clothes. He may sink 2 cm into what he sits on, the tank and its fittings (estimate: flesh and cloth give way); everything else keeps 3 cm, head and neck 1 cm. Every table prints
 the count with and without this rule.
 
+**Rule of the tests: a hand takes a new hold** (`REGRIP` in `world/stage/cars/test/contact.ts`). While the other hand carries, one palm may leave the part where the
+table of grips marks it (`regrip` on that palm in `handling.ts`), and only there: at most 0.5 s and 5 cm off, the other palm within 3 cm, the part neither jumps nor turns
+faster than before. The list prints every such stretch and the number of pictures left out. If one condition is broken, all its pictures count. Limits: ruling of the lead; what counts as a jump (2 cm more than the last picture's step): estimate.
+
 **Rule of the tests: hand trucks** (`world/stage/cars/test/contact.ts`). A truck carries what lies on it, but it rolls only with a palm within 3 cm of its bar that goes with it.
 
 **Estimate: axle nut and spokes.** The castle nut on the axle end is 36 mm over the corners, 16 mm thick and stands 14 mm out of the hub (E; the shape is that
@@ -176,7 +180,7 @@ laid beside a car (F48): a jump of more than 10 s beyond the clock starts afresh
 **Tank, dash and radiator of 1914** (`world/stage/fetch.ts`). Source: slide with a level table, radiators standing one behind the other on it,
 R012 (S001 p.146); a chute for the dash, S147 p.23 (about 1916). Estimates: the next piece lies where the slope ends; one man carries it, one hand
 under the lower corner and one over the top, 8 kg (empty tank), 14 kg (dash with column and wheel), 14 kg (radiator). Feed pipe and hoses
-come with their tank or radiator. The others slide after it by their weight, one after the other, 1.4 s after it was lifted. Nobody of the
+come with their tank or radiator. The others slide after it by their weight, one after the other, 1.4 s after it was lifted. If the next man takes his piece before the row has come to rest, both moves of the row go on (no jump). Nobody of the
 simulation refills the slides from the platform, so the row gets shorter while the visitor is near and is full again when he is 18 m away.
 
 **Motor of 1914** (`world/stage/hoist.ts`). Source: S001 p.144 plate (see the table above). Estimates: two men of operation 10, one leads the
