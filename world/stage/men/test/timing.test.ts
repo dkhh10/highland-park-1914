@@ -8,7 +8,7 @@ import { FETCH } from "../../fetch";
 import { AXLE_NUT } from "../../cars/steering";
 import { NUT, STEPS } from "../../handling";
 import { CLIPS, type ClipName } from "../clipdata";
-import { aside, BLOWS, BORNE, clipOf, FAST, FETCHED, FINGERS, GUIDES, keepStep, LOW_DOWN, MAX_RATE, numberOf, PASS, phaseOf, playOf, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
+import { aside, BLOWS, BORNE, clipOf, FAST, FETCHED, FINGERS, GUIDES, keepStep, LOW_DOWN, MAX_RATE, numberOf, PASS, phaseOf, playOf, settle, settled, SHOWN, sizeOf, steps, STILL, TAPS, WAITING, walk, type Gait, type Side, type TimedPose, widthOf } from "../timing";
 
 const REPO = resolve(import.meta.dirname, "../../../..");
 const man = (n: number, o: Partial<TimedPose> = {}): TimedPose => ({ id: `w${n}`, y: 0, action: "wait", reach: "waist", op: null, speed: 0, target: null, carrying: null, ...o });
@@ -162,5 +162,26 @@ describe("a wheel in his hands", () => {
   it("the clip was made from the table: its phases have the table's lengths", () => {
     const c = CLIPS.wheel_lift_r, names = ["regrip", "lift", "seat", "release"], all = STEPS.wheel.filter((s) => names.includes(s.phase)), sum = all.reduce((q, s) => q + s.s, 0);
     for (const s of all) { const [a, b] = c.phases![s.phase]; expect((b - a) * sum).toBeCloseTo(s.s, 1); }
+  });
+});
+describe("what a man shows of what he is to play", () => {
+  /** Clips shown while he goes at these speeds, 30 pictures a second. */
+  const shown = (speeds: number[], o: Partial<TimedPose> = {}, first?: Partial<TimedPose>): string[] => { const s = settle(), out: string[] = []; if (first) out.push(settled(s, man(5, first), playOf(man(5, first), "1914", 0), 1 / 30, false).clip); speeds.forEach((speed, i) => { const p = man(5, { action: "walk", speed, ...o }); out.push(settled(s, p, playOf(p, "1914", 1000 + i * 33), 1 / 30, false).clip); }); return out.filter((c, i) => c !== out[i - 1]); };
+  it("does not stand for a few pictures while he turns round, nor changes his pace at every breath", () => {
+    expect(shown([1, 1, 0.1, 0, 0.1, 1, 1])).toEqual(["walk"]);
+    expect(shown(Array.from({ length: 60 }, (_, i) => FAST + 0.05 * (i % 6 < 3 ? 1 : -1)))).toHaveLength(1);
+    expect(shown(Array(40).fill(FAST + 0.2), {}, { action: "walk", speed: 1 })).toEqual(["walk", "walk_fast"]);
+  });
+  it("goes from the work to the walk without standing in between, and is at his work at once", () => {
+    const work = { action: "work" as const, target: [0, 0.95, 0.6] as [number, number, number], op: "chassis.B.op10.work" }; expect(shown([0.05, 0.15, 0.3, 0.6, 1], {}, work)).toHaveLength(2);
+    const s = settle(), a = man(5, { action: "wait" }), b = man(5, work); settled(s, a, playOf(a, "1914", 0), 1 / 30, false); expect(settled(s, b, playOf(b, "1914", 33), 1 / 30, false).clip).toBe(playOf(b, "1914", 33).clip);
+  });
+  it("comes to rest when he really stops, and shows a cut at once", () => {
+    expect(shown([1, 1, ...Array(30).fill(0)], { action: "wait" }).at(-1)).toMatch(/^stand_/);
+    const s = settle(), a = man(5, { action: "walk", speed: 1 }), b = man(5); settled(s, a, playOf(a, "1914", 0), 1 / 30, false); expect(settled(s, b, playOf(b, "1914", 9e6), 1 / 30, true).clip).toMatch(/^stand_/);
+  });
+  it("holds nothing that is not drawn", () => {
+    const src = readFileSync(resolve(REPO, "world/stage/cars/carry.ts"), "utf8"), drawn = src.match(/const HIGH: Record<string, number> = \{([^}]*)\}/)![1]; expect([...drawn.matchAll(/(\w+):/g)].map((m) => m[1]).sort()).toEqual([...SHOWN].sort());
+    for (const carrying of ["spark_plugs", "lamp_bracket"]) { expect(clipOf(man(5, { carrying }), "1914", 0)).toBe(clipOf(man(5), "1914", 0)); expect(clipOf(man(5, { carrying, action: "carry", speed: 1 }), "1914", 0)).toBe("walk"); } expect(clipOf(man(5, { carrying: "muffler" }), "1914", 0)).toBe("hold_load");
   });
 });

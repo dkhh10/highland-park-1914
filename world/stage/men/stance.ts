@@ -1,21 +1,31 @@
-// How a man stands: the choreography gives a place, a facing and the point his hands work at; feet stay where they are
-// until they have to move. While the car drifts past, he leans after it with his hands on the work, then takes a step; a
-// turn on the spot is made with the feet, too. Men also stand a little apart from the drawn-up row, each in his own way.
+// How a man stands: the choreography gives a place, a facing and the point his hands work at. Half a second after he has come there, his place, his facing
+// and his footprints depend on the man, the work and the clock only, never on the rate of the pictures or on the way he came. While the car drifts past, his body
+// goes with the work and his feet follow in short steps, one after the other, whose places on the floor are fixed (a stair over the way of the line).
+// Men also stand a little apart from the drawn-up row, each in his own way.
 // Pure sums on one small record per man, no three.js. All limits and offsets are estimates.
 import type { ManPose } from "../contract";
 import { FREE } from "../handling";
 import { CLIPS } from "./clipdata";
 import { spread, type ClipName } from "./timing";
 
-/** `x, z, h`: feet and facing as drawn; `lx, lz`: lean, metres sideways per metre of height; `step`: 0..1 how far a step has gone, -1 none. */
+/** One foot of a man who stands: where it belongs, seen from its place in the clip at his final stand (m; `up` = off the floor); while he comes to stand `swing` says how far it is on its way there (0..1), 0 before it leaves the floor, 1 when it is there. */
+export interface Print { x: number; z: number; up: number; /** -1: it stands where it came down and will be moved once more. */ swing: number; /** In a turn of several steps: the share of the way still to go (`ex, ez, eh`) for which this step is meant; 0 = his final stand. */ aim: number }
+/** `x, z, h`: place and facing as drawn; `ex, ez, eh`: how far that is from where he belongs, gone in `left` of `dur` seconds; `lift`: arms turned up (rad), so that the hands meet the height of the work; `step`: 0..1 of a turn or a longer way on the spot that is made with steps, -1 none. */
 export interface Stance {
-  x: number; z: number; h: number; lx: number; lz: number; step: number; dur: number; foot: number; halves: number;
-  x0: number; z0: number; h0: number; x1: number; z1: number; h1: number; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; /** Arms turned up (rad), so that the hands meet the height of the work. */ lift: number; walked: boolean; /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean;
+  x: number; z: number; h: number; lx: number; lz: number; step: number; dur: number; left: number; foot: number; halves: number; ex: number; ez: number; eh: number; el: number;
+  x0: number; z0: number; rx: number; rz: number; rh: number; clip: string; px: number; pz: number; vx: number; vz: number; hand: [number, number, number]; lift: number; walked: boolean; /** He stands: his feet belong to `print`. */ stands: boolean; print: { L: Print; R: Print };
+  /** Does his place move along x and z (-1, 1: which way), told by the choreography's speed, not by the pictures before. */ go: { x: number; z: number };
+  /** The choreography's facing in the last picture; share of the turn to his work he has begun while he still walks; was he bound to a part. */ ph: number; arrive: number; tied: boolean; set: boolean; lastX?: number; lastZ?: number;
 }
-export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, foot: 0, halves: 1, x0: 0, z0: 0, h0: 0, x1: 0, z1: 0, h1: 0, px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, ph: 0, arrive: 0, tied: false, set: false });
+const print = (): Print => ({ x: 0, z: 0, up: 0, swing: 1, aim: 0 });
+export const stance = (): Stance => ({ x: 0, z: 0, h: 0, lx: 0, lz: 0, step: -1, dur: 1, left: 0, foot: 0, halves: 1, ex: 0, ez: 0, eh: 0, el: 0, x0: 0, z0: 0, rx: 0, rz: 0, rh: 0, clip: "", px: 0, pz: 0, vx: 0, vz: 0, hand: [0, 1, 0.5], lift: 0, walked: false, stands: false, print: { L: print(), R: print() }, go: { x: 0, z: 0 }, ph: 0, arrive: 0, tied: false, set: false });
 
-/** How far (m, rad) a man lets his work or his place drift before he moves his feet. */
-export const DRIFT = { work: 0.11, wait: 0.3 } as const, TWIST = { work: 0.2, wait: 0.5 } as const;
+/** Seconds in which a man who comes to his place, turns to other work or lets a part go takes his stand (estimate; the work clips fade in no slower, change.ts). */
+export const ARRIVE = 0.45;
+/** Length of a step after a drifting car (m), and the way of the car during which the foot is in the air: 0.55 s at 0.03 m/s, the speed of the line. */
+export const TREAD = 0.22, WAY = 0.016;
+/** Slower than this (m/s) his place stands. */
+const RESTS = 0.004;
 /** Farthest he is drawn from the place the choreography gives him (m), and how far his facing differs (rad). */
 export const APART_MAX = 0.26, FACING = { work: 0.24, wait: 0.42 } as const;
 /** Farthest the arms are turned up or down to the work (rad): about 20 cm at the hands. */
@@ -33,7 +43,7 @@ const wrap = (a: number): number => a - 2 * Math.PI * Math.round(a / (2 * Math.P
 const both = (n: number, k: number): number => 2 * spread(n, k) - 1;
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
-type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op" | "handling">;
+type Pose = Pick<ManPose, "x" | "y" | "z" | "heading" | "action" | "target" | "carrying" | "op" | "handling"> & { speed?: number };
 /** What he carries or pushes, and the car he drives, are drawn at the place of the choreography, so there he must be exactly there. */
 export const bound = (p: Pose): boolean => p.carrying !== null || !!p.handling && !FREE.has(p.handling.phase) || p.action === "push_truck" || p.action === "rest" && (p.target !== null || p.op === "stage.drive");
 
@@ -45,54 +55,81 @@ function place(s: Stance, p: Pose, clip: ClipName, n: number, h: number): [numbe
   const d = Math.hypot(x, z), k = d > APART_MAX ? APART_MAX / d : 1; return [p.x + x * k, p.z + z * k];
 }
 
+/** Share of the way still to go when `r` of `dur` seconds are left. */
+const share = (r: number, dur: number): number => { const q = Math.max(0, Math.min(1, r / dur)); return 0.5 * q + 0.5 * ease(q); };
+/** Where a foot stands on the stair when the place is at `q` along the line and goes the way `way`: distance from q, and how far it is in the air (0..1 of the step, -1 on the floor). */
+function stair(q: number, way: number, off: number, long: number): [number, number] {
+  const w = q * way + off, i = Math.floor(w / TREAD), r = w - i * TREAD, u = Math.max(0, (r - (TREAD - long)) / long); return [((i + 0.5 + ease(u)) * TREAD - w) * way, u > 0 ? u : -1];
+}
+/** Highest lift of a foot in a step (m). */
+const UP = 0.045;
+/** Footprints for the place x, z: under the man when it rests, on the stair when it moves. The feet go half a tread apart, so one of them always stands. */
+function prints(s: Stance, n: number, x: number, z: number): void {
+  const v = Math.hypot(s.vx, s.vz), long = Math.max(WAY, Math.min(TREAD / 2, v * 0.5)), own = TREAD * spread(n, 6);
+  for (const k of ["L", "R"] as const) {
+    const f = s.print[k], o = own + (k === "R" ? TREAD / 2 : 0); f.x = f.z = f.up = 0;
+    if (s.go.x) { const [d, u] = stair(x, s.go.x, o, long); f.x = d; if (u > 0) f.up = UP * Math.sin(Math.PI * u); }
+    if (s.go.z) { const [d, u] = stair(z, s.go.z, o, long); f.z = d; if (u > 0) f.up = Math.max(f.up, UP * Math.sin(Math.PI * u)); }
+  }
+}
+/** He comes to stand: his feet go to their prints one after the other, in as many steps as the turn needs. */
+function swings(s: Stance): void {
+  const t = s.left > 0 ? 1 - s.left / s.dur : 1, first = s.foot ? "R" : "L", other = s.foot ? "L" : "R", N = s.halves; for (const k of ["L", "R"] as const) { s.print[k].swing = 1; s.print[k].aim = 0; }
+  if (t >= 1) return; const i = Math.min(N - 1, Math.floor(t * N)), u = t * N - i, now = i % 2 ? other : first, not = i % 2 ? first : other;
+  s.print[now].swing = Math.max(1e-6, u); s.print[now].aim = i + 2 >= N ? 0 : share(s.dur * (1 - (i + 2) / N), s.dur) / Math.max(1e-6, share(s.left, s.dur)); s.print[not].swing = i === 0 ? 0 : i === N - 1 ? 1 : -1;
+}
+
 /** Moves the stance on by dt seconds of wall clock (0 when paused). `size` = his height against the figure, `wide` = his breadth against his height. */
 export function stand(s: Stance, p: Pose, clip: ClipName, n: number, dt: number, size: number, wide = 1): Stance {
-  const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, goes = !walks && !tied && Math.hypot(s.vx, s.vz) > 0.15 && gone < 1.2, hand = CLIPS[clip].hand;
+  const gone = Math.hypot(p.x - s.px, p.z - s.pz), walks = CLIPS[clip].speed > 0, tied = bound(p), works = p.action === "work" && !tied && !walks, hand = CLIPS[clip].hand, fresh = !s.set || gone > 1.2;
   // who has just come into the picture, or has jumped with the clock, has no way behind him: counted from there it gave thousands of metres a second, and for a second he faced wherever that pointed
-  if (!s.set || gone > 1.2) s.vx = s.vz = 0; else if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
+  if (fresh) { s.vx = s.vz = 0; }
+  else if (dt > 0) { const k = Math.min(1, dt / (walks ? 0.12 : 0.4)); s.vx += ((p.x - s.px) / dt - s.vx) * k; s.vz += ((p.z - s.pz) / dt - s.vz) * k; }
+  // whose work goes with the line; it runs along z, against it. A man who shifts his place otherwise (small steps without a walk) is seen by the way he makes
+  const mz = !walks && (p.speed ?? 0) > RESTS ? (fresh || !s.stands || Math.abs(p.z - s.pz) < 0.2 * RESTS * dt ? -1 : Math.sign(p.z - s.pz)) : 0, mx = mz && !fresh && s.stands && Math.abs(p.x - s.px) > 0.02 * dt ? Math.sign(p.x - s.px) : 0, other = !!mz !== !!s.go.z || !!mx !== !!s.go.x; s.go.z = mz; s.go.x = mx;
   s.px = p.x; s.pz = p.z;
-  if (hand && !walks) { const k = s.set && !s.walked ? Math.min(1, dt / 0.25) : 1; // the clip has its work at one height; the arms make up the difference to the work he really has
-    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b), up = (works || p.handling) && p.target ? Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at)) : 0;
-    const to = [hand[0], sy + r * Math.sin(at + up), sz + r * Math.cos(at + up)]; s.lift += (up - s.lift) * k; for (let i = 0; i < 3; i++) s.hand[i] += (to[i] * size * (i === 1 ? 1 : wide) - s.hand[i]) * k; } else if (PUSHING[clip]) {
-    const [sy, sz] = pivotOf(clip), a = PUSH_HAND[0] - sy, b = PUSH_HAND[1] - sz, up = Math.asin(Math.max(-1, Math.min(1, (BAR / size - sy) / Math.hypot(a, b)))) - Math.atan2(a, b); s.lift += (Math.max(-LIFT, Math.min(LIFT, up)) - s.lift) * (s.set ? Math.min(1, dt / 0.25) : 1);
-  } else if (s.lift) s.lift *= Math.max(0, 1 - dt / 0.12);
+  let up = 0; if (hand && !walks) { // the clip has its work at one height; the arms make up the difference to the work he really has
+    const [sy, sz] = pivotOf(clip), b = hand[2] - sz, a = hand[1] - sy, r = Math.hypot(a, b), at = Math.atan2(a, b); if ((works || p.handling) && p.target) up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, ((p.target[1] - p.y) / size - sy) / r))) - at));
+    s.hand[0] = hand[0] * size * wide; s.hand[1] = (sy + r * Math.sin(at + up)) * size; s.hand[2] = (sz + r * Math.cos(at + up)) * size * wide;
+  } else if (PUSHING[clip]) {
+    const [sy, sz] = pivotOf(clip), a = PUSH_HAND[0] - sy, b = PUSH_HAND[1] - sz; up = Math.max(-LIFT, Math.min(LIFT, Math.asin(Math.max(-1, Math.min(1, (BAR / size - sy) / Math.hypot(a, b)))) - Math.atan2(a, b)));
+  }
   // who walks freely looks where he goes, not where the plan already has him facing; else his feet would slide sideways
   const v2 = Math.hypot(s.vx, s.vz), off = walks && !tied && v2 > 0.35 ? wrap(Math.atan2(s.vx, s.vz) - p.heading) : 0;
   // coming to his place he turns to the work while he still walks: seen by the choreography's facing leaving his way
   const from = wrap(p.heading - s.ph); s.ph = p.heading;
   if (off === 0 || Math.abs(off) < 0.12) s.arrive = 0; else if (s.set && dt > 0 && Math.abs(from) > 0.6 * dt && from * off < 0) s.arrive = Math.min(1, s.arrive + dt / 0.12);
   const want = p.heading + (Math.abs(off) < ABOUT ? off * (1 - s.arrive) : 0) + (tied || walks ? 0 : works ? FACING.work * both(n, 4) : FACING.wait * both(n, 5));
-  if (!s.set || gone > 1.2 || (!tied && !walks && Math.hypot(p.x - s.x, p.z - s.z) > 1.2)) {
-    // the first time, and after a jump of the clock
-    s.h = want; s.tied = tied; [s.x, s.z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want); s.lx = s.lz = 0; s.step = -1; s.set = true; s.walked = walks; s.x0 = s.z0 = 0; return s;
+  const [X, Z] = tied || walks ? [p.x, p.z] : place(s, p, clip, n, want), rests = !walks && clip !== "sit"; s.lx = s.lz = 0;
+  if (fresh) { // the first time, and after a jump of the clock
+    s.h = want; s.x = X; s.z = Z; s.lift = up; s.tied = tied; s.step = -1; s.left = s.ex = s.ez = s.eh = s.el = 0; s.set = true; s.walked = walks; s.stands = rests; s.x0 = s.z0 = 0; s.rx = X - p.x; s.rz = Z - p.z; s.rh = want; s.clip = clip; prints(s, n, X, Z); swings(s); return s;
   }
   // no quicker than a man can turn, whatever the choreography says
   const face = (): void => { const e = wrap(want - s.h), most = TURN * dt; s.h += Math.abs(e) < most ? e : Math.sign(e) * most; };
+  // a new stand begins when he has come, when he takes other work or lets go, and as long as his place is still moved about under him
+  const rx = X - p.x, rz = Z - p.z, was = s.left, anew = rests && dt > 0 && (!s.stands || s.clip !== clip || s.tied !== tied || Math.hypot(rx - s.rx, rz - s.rz) > 0.1 * dt + 0.002 || Math.abs(wrap(want - s.rh)) > 0.25 * dt + 0.002 || s.left === 0 && other);
+  if (anew) {
+    if (tied) { s.eh = wrap(s.h - want); s.ex = s.ez = 0; } else { s.ex = s.x + (p.x - (s.lastX ?? p.x)) - X; s.ez = s.z + (p.z - (s.lastZ ?? p.z)) - Z; s.eh = wrap(s.h - want); }
+    s.el = s.lift - up; const t = Math.abs(s.eh); s.halves = 2 + 2 * Math.floor(t / 1.2); s.dur = Math.max(ARRIVE, (1.25 * t) / TURN); if (!was) s.foot = s.eh > 0 ? 1 : 0; s.left = s.dur; s.clip = clip;
+  }
+  s.rx = rx; s.rz = rz; s.rh = want;
+  const before = s.left; if (rests && s.left > 0) { s.left = Math.max(0, s.left - dt); if (s.left < 1e-6) s.left = 0; const k = share(s.left, s.dur) / share(before, s.dur); s.ex *= k; s.ez *= k; s.eh *= k; s.el *= k; }
+  if (rests) s.lift = up + s.el; else s.lift += (up - s.lift) * Math.min(1, dt / 0.12);
+  s.step = -1;
   if (tied) { // exactly where the choreography has him; what was left of his own place and facing goes in the first steps
     if (!s.tied) { s.x0 = s.x - p.x; s.z0 = s.z - p.z; }
     // his own pace included no quicker than 2.2 m/s; who walks on with it takes up to half a second for a quarter of a metre
     const l = Math.hypot(s.x0, s.z0), off_ = Math.min(Math.max(l * (1 - Math.exp(-dt / 0.12)), 0.3 * dt), Math.max(0.65 * dt, 2.2 * dt - gone)), k = l > 0.002 ? Math.max(0, 1 - off_ / l) : 0; s.x0 *= k; s.z0 *= k;
-    s.x = p.x + s.x0; s.z = p.z + s.z0; face(); s.lx = s.lz = 0; s.step = -1; s.walked = walks; s.tied = true; return s;
-  }
-  if (s.tied) { s.tied = false; s.walked = false; }
-  const lean = (x: number, z: number, y: number) => { const k = Math.min(1, dt / 0.12), l = Math.hypot(x, z), m = l > 0.17 ? 0.17 / l : 1; s.lx += (x * m / y - s.lx) * k; s.lz += (z * m / y - s.lz) * k; };
-  if (walks) {
+    s.x = p.x + s.x0; s.z = p.z + s.z0; face(); s.ex = s.x0; s.ez = s.z0; s.eh = wrap(s.h - want); s.walked = walks; s.tied = true;
+  } else if (walks) {
+    if (s.tied) s.walked = false; s.tied = false;
     const k = Math.exp(-gone / 0.45), dx = s.walked ? s.x0 : s.x - p.x, dz = s.walked ? s.z0 : s.z - p.z; s.x0 = dx * k; s.z0 = dz * k; s.x = p.x + s.x0; s.z = p.z + s.z0;
-    face(); s.walked = true; s.step = -1; lean(0, 0, 1); return s;
+    face(); s.walked = true;
+  } else {
+    s.tied = s.walked = false; s.x = X + s.ex; s.z = Z + s.ez; s.h = want + s.eh;
+    if (s.left > 0 && (s.halves > 2 || Math.hypot(s.ex, s.ez) / share(s.left, s.dur) > 0.3)) s.step = 1 - s.left / s.dur;
   }
-  s.walked = false;
-  if (s.step >= 0) {
-    s.step += dt / s.dur; const u = ease(Math.min(1, s.step)); s.x = s.x0 + (s.x1 - s.x0) * u; s.z = s.z0 + (s.z1 - s.z0) * u; s.h = s.h0 + wrap(s.h1 - s.h0) * u; if (s.step >= 1) s.step = -1;
-  }
-  const [x, z] = place(s, p, clip, n, s.h), dx = x - s.x, dz = z - s.z, turn = wrap(want - s.h);
-  if (s.step < 0 && dt > 0 && (Math.hypot(dx, dz) > (works || goes ? DRIFT.work : DRIFT.wait) || Math.abs(turn) > (works ? TWIST.work : TWIST.wait))) {
-    // the step goes as far ahead of a drifting car as he let it get away
-    const v = Math.hypot(s.vx, s.vz), a = goes && !works ? Math.min(0.25, 0.5 * v) / v : works && v > 0.01 ? 0.8 * DRIFT.work / v : 0, [gx, gz] = place(s, p, clip, n, want);
-    s.x0 = s.x; s.z0 = s.z; s.h0 = s.h; s.x1 = gx + s.vx * a; s.z1 = gz + s.vz * a; s.h1 = want; if (goes) { const o = Math.hypot(s.x1 - p.x, s.z1 - p.z), k = o > APART_MAX + 0.03 ? (APART_MAX + 0.03) / o : 1; s.x1 = p.x + (s.x1 - p.x) * k; s.z1 = p.z + (s.z1 - p.z) * k; } const far = Math.hypot(s.x1 - s.x0, s.z1 - s.z0);
-    s.halves = Math.max(1, Math.round(Math.max(far / 0.45, Math.abs(turn) / 1.1))); s.dur = Math.max(0.55 * s.halves, Math.abs(turn) * 1.5 / TURN); s.foot ^= 1; s.step = 0;
-  }
-  if (works) lean(dx, dz, Math.max(0.45, s.hand[1])); else lean(0, 0, 1);
-  return s;
+  s.stands = rests; s.lastX = p.x; s.lastZ = p.z; if (rests) { prints(s, n, X, Z); swings(s); } return s;
 }
 /** Most of the walking clip that shows in a step: a man who waits steps freely; one who works keeps his hands and his back at the work, and bent low he only shuffles, else the upright walk would pull him up. */
 export const STEP = { wait: 0.62, work: 0.36, low: 0.16 } as const;
