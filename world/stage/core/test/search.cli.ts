@@ -13,3 +13,9 @@ if (process.argv.includes("--write") && !only) {
   // a place that stays in something is not better than the rule only when the rule is worse, so every place found is written; the list above says which are not clear
   writeFileSync(file, s.slice(0, a) + good.map((f) => `\n  "${f.key}": { ahead: ${f.place.ahead}, out: ${f.place.out}, posture: "${f.place.posture}"${f.place.side ? `, side: ${f.place.side}` : ""}${f.place.at === undefined ? "" : `, at: [${f.place.at.join(", ")}]`} },`).join("") + s.slice(b)); console.log("written", file);
 }
+// --write with --op: only these rows are written anew, the others stay as the last whole run left them
+if (process.argv.includes("--write") && only) {
+  const file = resolve(import.meta.dirname, "../places.ts"); let s = readFileSync(file, "utf8"); const i = s.indexOf(`export const PLACES_${year}`);
+  for (const f of good) { const a = s.indexOf(`\n  "${f.key}": {`, i), b = s.indexOf("\n", a + 1); if (a < 0) throw new Error(`${f.key} is not in the table`); s = `${s.slice(0, a)}\n  "${f.key}": { ahead: ${f.place.ahead}, out: ${f.place.out}, posture: "${f.place.posture}"${f.place.side ? `, side: ${f.place.side}` : ""}${f.place.at === undefined ? "" : `, at: [${f.place.at.join(", ")}]`} },${s.slice(b)}`; }
+  writeFileSync(file, s); console.log("written", good.length, "rows,", file);
+}
