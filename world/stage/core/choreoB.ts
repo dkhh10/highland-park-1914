@@ -403,9 +403,9 @@ const front = before(u.id, R.x, R.s);
       const G = 0.62, beside = [...H].filter(([m, h]) => !row.some((r) => r.s.m === m) && Math.abs(h.x - x) < 0.5).map(([, h]) => B.southZ - h.z);
       for (let it = 0; it < 6; it++) {
         for (let i = 1; i < pos.length; i++) {
-          const gap = pos[i] - pos[i - 1];
-          if (gap < G) {
-            const d = (G - gap) / 2 + 1e-4;
+          const gap = pos[i] - pos[i - 1], room = row[i].lift || row[i - 1].lift ? 0.8 : G; // the man at the hoist turns with his elbows out
+          if (gap < room) {
+            const d = (room - gap) / 2 + 1e-4;
             const A = row[i - 1], C = row[i]; if (A.firm && C.firm && A.s.anchor.posture && C.s.anchor.posture) continue; /* both places were found together */ const a = A.pin || A.firm && !C.pin /* of two at one car the earlier operation keeps the place */, b = C.pin || C.firm && !A.pin && !A.firm; if (a && b) continue; // who handles a wheel, a tank or a radiator stays, his neighbour makes room
             pos[i - 1] -= a ? 0 : b ? 2 * d : d; pos[i] += b ? 0 : a ? 2 * d : d;
           }
@@ -514,7 +514,8 @@ const front = before(u.id, R.x, R.s);
   }
   /** The car whose motor these two men bring over next: they are at their places before it comes into their zone, unless they still work on the one before. */
   private hoistCar(s: Seat, w: WorkerView | undefined): Car | null {
-    const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && a < DROP.unhook; });
+    // the man on the platform stays at his place for the 3 s his operation still has when the slings are off: at the universal joint he stood in brackets, guards and the hoist's chain (up to 12 cm), no posture fits there
+    const c = this.onLine[s.line].find((q) => { const a = dropAt(q); return a >= -HOIST_READY && (a < DROP.unhook || (s.side < 0 && w?.state === "working" && w.unit === q.id)); });
     return c && (dropAt(c) >= 0 || w?.state !== "working" || w.unit === c.id) ? c : null;
   }
   /** Operation 10 (hoist.ts): one leads the hanging motor over by its front end, one takes the tail on the platform; both lower. The clock is the way of the car. */
