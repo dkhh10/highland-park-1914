@@ -79,7 +79,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
         let slot = m.slot, before = m.slot;
         if (fresh) {
           const since = m.wait; m.wait = 0; const now_ = playOf(shuffles(m.shuffle, p, p.x - m.gait.x, p.z - m.gait.z, p.heading, since) ? { ...p, speed: 0 } : p, f.year, f.t, f.speed), name = aside(m.side, now_.clip, p.x - m.gait.x, p.z - m.gait.z, p.heading, since), clip = have(part.body, name);
-          walk(m.gait, p, name, since, f.speed, steps(m.side)); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide);
+          walk(m.gait, p, name, since, f.speed, steps(m.side)); stand(m.st, p, name, m.n, since, m.cast.scale, m.cast.wide, f.year === "1914" && p.action === "work");
           const was = m.ch.clip; if (turn(m.ch, clip, since, now - m.frame <= crowd.keep)) m.spot = name === "sit" || was === "sit" ? { x: m.at.x, y: m.at.y, z: m.at.z, heading: m.at.heading } : null;
           if (!m.ch.from.length) m.spot = null;
           // feet are locked to the way really gone, hands to the clock
@@ -90,7 +90,7 @@ export function createModule(load: (c: StageContext) => Promise<Crowd> = (c) => 
           shares(m.ch, own, m.plays); if (step) m.plays.push({ clip: have(part.body, "walk"), phase: step.phase, w: step.w });
           slot = crowd.put(part.body, outfits[m.cast.outfit], a, m.plays, lod < 2 ? faceOf(m.n, wall, name, face) : null, m.cast.tints, lod < 3); before = now - m.frame <= every ? m.slot : slot; m.slot = slot; const gap = now - m.frame > 6; m.frame = now;
           // the foot that bears him stays where it stands; a man who climbs or sits is left to his clip
-          if (dev.feet && (lod < 3 || dev.all) && !m.spot && name !== "sit" && f.speed <= 2) { let top = m.plays[0]; for (const q of m.plays) if (q.w > top.w) top = q; const b = crowd.bodies.get(part.body)!, st = standing(b, part.body, crowd.h.bones, top.clip); plant(crowd.data, slot * crowd.stride * 4, part.body, m.feet, a.x, a.z, st[Math.floor(top.phase * st.length) % st.length], since, gap, s.step < 0 && top.w > 0.95 && CLIPS[top.clip as ClipName].speed === 0 && !("phases" in CLIPS[top.clip as ClipName])); } else { m.feet.on = false; m.feet.drop = 0; }
+          if (dev.feet && (lod < 3 || dev.all) && !m.spot && name !== "sit" && f.speed <= 2) { let top = m.plays[0]; for (const q of m.plays) if (q.w > top.w) top = q; const b = crowd.bodies.get(part.body)!, st = standing(b, part.body, crowd.h.bones, top.clip); plant(crowd.data, slot * crowd.stride * 4, part.body, m.feet, a.x, a.z, st[Math.floor(top.phase * st.length) % st.length], since, gap, s.stands ? { rows: b, bones: crowd.h.bones, clip, phase: m.ch.phase, broad: m.cast.scale * (m.cast.wide ?? 1), s } : null); } else { m.feet.on = false; m.feet.drop = 0; }
           // his palms on the part: from the one table (handling.ts), after everything else is in his bones
           const q = p.handling, held = q ? holding(q, FREE.has(q.phase) ? a : p, q.carId === null ? null : f.cars.find((c) => c.id === q.carId) ?? null) : name === "push" || name === "push_stand" ? pushedTruck(a, f.trucks) : null;
           // at the nut his hand, and the tool in it, goes from the nut of the clip to the nut on the axle
