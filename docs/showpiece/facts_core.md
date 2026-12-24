@@ -66,6 +66,38 @@ work at, so the men who do not fetch an axle stand and wait (D253). In the simul
 Seen over 200 s: the operation takes 5.5 s (median, 7.8 at most), the first axle is on the stand after 5.1 s (6.3 at most, sometimes only after the
 operation's end), and a man stands waiting for about 1 s or less (median), 7.2 s at most. Picture only: the event log of the simulation is the same with and without it.
 
+**Points slid along the same part, 1913** (`places.ts`, search in `core/test/search.ts`). Only operations 4 ("add remaining components") and 5 ("completion"):
+their texts name no fixed place. In every other operation the hands stay at the point. Reason in every row: at the point itself the man's body, clothes included, is deeper
+in a part or a neighbour than after sliding, or (0 cm) all free places there bring him too close to another man. 25 of the 30 men of these operations are slid, all estimates.
+
+| Operation, stretch, man | Part | Hands now (m ahead of mid wheelbase / to the left) | Slid | Depth at the point itself | Depth now |
+|---|---|---|---|---|---|
+| 4, 1, 2 | side rail | 0.85 / 0.25 | 25 cm | 8 cm | 2 cm |
+| 4, 1, 3 | side rail | -0.75 / 0.27 | 40 cm | 5 cm | 2 cm |
+| 4, 2, 2 | side rail | 0.15 / 0.25 | 45 cm | 5 cm | 5 cm |
+| 4, 2, 3 | side rail | -0.05 / -0.33 | 30 cm | 4 cm | 1 cm |
+| 4, 2, 4 | side rail | -0.45 / 0.27 | 10 cm | 3 cm | 2 cm |
+| 4, 3, 1 | side rail | 0.35 / -0.25 | 25 cm | 6 cm | 2 cm |
+| 4, 3, 3 | side rail | -0.55 / 0.27 | 20 cm | 4 cm | 2 cm |
+| 4, 3, 4 | rear axle | -1.35 / 0.50 | 50 cm | 10 cm | 3 cm |
+| 4, 4, 1 | side rail | -0.45 / 0.27 | 10 cm | 5 cm | 5 cm |
+| 4, 4, 2 | side rail | 0.15 / 0.25 | 45 cm | 7 cm | 5 cm |
+| 4, 4, 4 | side rail | 0.35 / -0.25 | 25 cm | 6 cm | 2 cm |
+| 4, 4, 5 | side rail | -0.45 / -0.33 | 10 cm | 0 cm | 2 cm |
+| 4, 5, 2 | side rail | -0.45 / -0.33 | 10 cm | 0 cm | 0 cm |
+| 4, 5, 3 | side rail | 0.15 / 0.25 | 45 cm | 8 cm | 5 cm |
+| 4, 5, 4 | side rail | -0.45 / 0.27 | 10 cm | 5 cm | 5 cm |
+| 4, 5, 5 | side rail | 0.05 / -0.25 | 55 cm | 6 cm | 0 cm |
+| 4, 6, 1 | side rail | 0.15 / 0.25 | 45 cm | 8 cm | 5 cm |
+| 4, 6, 3 | side rail | 0.75 / -0.25 | 15 cm | 6 cm | 4 cm |
+| 4, 6, 4 | side rail | -0.55 / -0.33 | 20 cm | 8 cm | 1 cm |
+| 5, 1, 1 | front cross member | 1.31 / 0.30 | 30 cm | 9 cm | 1 cm |
+| 5, 1, 2 | side rail | -0.45 / -0.33 | 10 cm | 7 cm | 2 cm |
+| 5, 1, 3 | side rail | 0.95 / 0.25 | 35 cm | 5 cm | 0 cm |
+| 5, 2, 1 | side rail | -0.45 / 0.27 | 10 cm | 2 cm | 2 cm |
+| 5, 2, 2 | front cross member | 1.31 / -0.20 | 20 cm | 0 cm | 2 cm |
+| 5, 2, 3 | side rail | 0.85 / -0.25 | 25 cm | 4 cm | 0 cm |
+
 **Drawn and simulated truck trips differ.** The simulation's trip distance is a frozen input
 (D108) that does not depend on the stand. The drawn path does. A truck keeps the simulated
 departure and arrival, so its drawn speed varies; it is capped at 1.9 m/s and a truck that is
@@ -86,6 +118,12 @@ late catches up while unloading.
 | A man steps up to 0.22 m nearer to the frame when a neighbour keeps him from standing opposite his part, and only before the wheels are on (operation 33) | estimate |
 | Side of the car, posture, man's distance 1.02 m from the line axis | estimate |
 | Three men of operation 3 carry the next frame from the stack to the head of the line | estimate; S001 gives the men, not the path |
+| The 1914 motor on its hoist, operation 10 (`hoist.ts`): two chain blocks side by side, slings round both ends, runways across the lines; one man on a raised platform beside the rear end with his hand on the tail, one ahead of the motor with a foot on the rail and his hands on the front end | S001 p.144 = S147 p.23, plate "Lowering Motor to Place on Chassis" |
+| **Deviation from that plate:** the man ahead of the motor has his foot on the LEFT rail, the plate shows the right one; our motors come over from the west, so he comes from there | estimate (D263) |
+| The first man leads the motor over by its front end and stays at that end; nobody leads at the tail, because between brackets, guard irons and tank a man stands up to 16 cm deep in them (measured 24 December). Who works which hand chain, height of the platform (0.20 m), times and speeds | estimate |
+| Places and postures of all men of 1914 and 1913 (`places.ts`): found by search with the drawn bodies, not set by hand; eyes 0.3 to 0.6 m from the work, 0.10 m of air between heads, different postures for neighbours | estimate |
+| A man who walks and gets less than 0.25 m farther in one second looks for a free way round everything within 3.2 m (`free.ts`); no spell on the spot may be longer than 4 s (`spot.test.ts`, F65) | estimate |
+| Whoever puts dash, tank or radiator on first turns to the car, to within 3 degrees | estimate |
 | A finished chassis runs on to the starting drive; the man of operation 45 drives it out through door D into John R Street | start on the drive: S106 p.672; that this man drives: estimate; exit and direction: estimate from the plan |
 | The driver gets on by the step at the car's side (`BOARD_STEPS` in `board.ts`: reach, grip, lift, move, seat, release); the car starts only after that, and at the kerb he gets off the same way backwards, with the car standing. After the last operation, so outside the simulation | estimate |
 | Walking and driving speeds (men up to 1.8 m/s, cars up to 1.8 m/s) | estimate |
