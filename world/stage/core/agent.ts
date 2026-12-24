@@ -165,7 +165,7 @@ export class Agent {
     if (!old || old.key !== g.key || (!g.track && Math.hypot(g.x - old.x, g.z - old.z) > 0.5)) { // another place, or his place is suddenly on the other side of something
       const direct = Math.hypot(g.x - this.x, g.z - this.z);
       this.path = g.track || direct < 0.35 ? [[g.x, g.z]] : [...(g.via ?? []), ...(g.via ? [[g.x, g.z] as P2] : route([this.x, this.z], [g.x, g.z]))];
-      this.off = this.steps = this.free = false;
+      this.off = this.steps = this.free = false; this.least = Infinity; this.stood = this.idle = 0; // a new way: how long he got no nearer on the last one does not count
       const back = !!g.back && this.path.length > 1 && Math.hypot(this.path[0][0] - this.x, this.path[0][1] - this.z) < SHORT;
       if (this.path.length > 1 && !g.led) this.path = back ? [this.path[0], ...rounded(this.path[0], this.path.slice(1))] : rounded([this.x, this.z], this.path);
       this.backing = back ? this.path.length : 0;
